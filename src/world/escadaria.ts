@@ -1,0 +1,94 @@
+// Marco 57 (28/11/2026, D-210): as escadarias (e as rampas) que levam de um lugar a outro andando. Uma escadaria é
+// uma faixa reta de células que muda de altura passo a passo, do lado do chão (o passo 0) ao lado do fim (o último
+// passo), onde fica o gatilho: quem pisa no fim troca de lugar sem apertar nada. A troca acontece no meio da descida:
+// do lado de cá se anda a primeira metade; do lado de lá se chega na outra metade (`passoDeChegada`) e se termina de
+// andar. Vale para a entrada das estruturas no exterior, a chegada e a descida de cada andar e a saída do último.
+// A forma é só o jeito (degraus de pedra ou a rampa acidentada da caverna); a regra de andar é o relevo (world/relevo.ts).
+// Puro.
+
+import type { Celula } from '../core/comandos';
+
+/** Os degraus esculpidos (as construções) ou a rampa de terra e rocha (as cavernas e as minas). */
+export type FormaDaDescida = 'degraus' | 'rampa';
+
+/** Para que serve: chegar ao andar (vem de cima), descer ao próximo, sair (o fim do último), entrar (no exterior) ou
+ * ligar dois níveis do mesmo andar (a interna, sem gatilho). */
+export type PapelDaEscadaria = 'chegada' | 'descida' | 'saida' | 'entrada' | 'interna';
+
+export interface Escadaria {
+  papel: PapelDaEscadaria;
+  forma: FormaDaDescida;
+  /** O centro do passo 0 (o lado do chão). */
+  x: number;
+  y: number;
+  /** O sentido do passo 0 para o fim (uma das quatro direções). */
+  dx: number;
+  dy: number;
+  comprimento: number;
+  /** Quantas células de largura (ímpar; a rampa pode ter as bordas tortas, ver `bordas`). */
+  largura: number;
+  /** A altura do chão de onde ela parte e a do fim (maior que o chão: sobe; menor: desce). */
+  chao: number;
+  fim: number;
+  /** A entrada no exterior: o id da estrutura a que ela leva. */
+  ref?: string;
+  /** A rampa: as células a mais (ou a menos) de cada lado, passo a passo (o contorno acidentado). */
+  bordas?: readonly (readonly [number, number])[];
+}
+
+/** O sentido de quem anda do chão para o fim. */
+export function sobe(e: Pick<Escadaria, 'chao' | 'fim'>): boolean {
+  return e.fim > e.chao;
+}
+
+/** A altura do passo `i` (0 a comprimento − 1): reparte o desnível por igual, o último na altura do fim. */
+export function alturaDoPasso(e: Pick<Escadaria, 'chao' | 'fim' | 'comprimento'>, i: number): number {
+  const t = (Math.max(0, Math.min(e.comprimento - 1, i)) + 1) / e.comprimento;
+  return Math.round(e.chao + (e.fim - e.chao) * t);
+}
+
+/** O centro do passo `i`. */
+export function centroDoPasso(e: Pick<Escadaria, 'x' | 'y' | 'dx' | 'dy'>, i: number): Celula {
+  return { x: e.x + e.dx * i, y: e.y + e.dy * i };
+}
+
+/** As células da escadaria, passo a passo, com o deslocamento lateral de cada uma (0 no meio). */
+export function celulasDaEscadaria(e: Escadaria): { x: number; y: number; passo: number; lado: number }[] {
+  const meia = Math.floor(e.largura / 2);
+  // O lado perpendicular ao sentido.
+  const px = -e.dy;
+  const py = e.dx;
+  const r: { x: number; y: number; passo: number; lado: number }[] = [];
+  for (let i = 0; i < e.comprimento; i++) {
+    const c = centroDoPasso(e, i);
+    const [menos, mais] = e.bordas?.[i] ?? [0, 0];
+    for (let l = -meia - menos; l <= meia + mais; l++) r.push({ x: c.x + px * l, y: c.y + py * l, passo: i, lado: l });
+  }
+  return r;
+}
+
+/** O passo do fim: quem pisa nele troca de lugar. */
+export function ehDoGatilho(e: Escadaria, x: number, y: number): boolean {
+  return passoEm(e, x, y) === e.comprimento - 1;
+}
+
+/** O passo da escadaria em (x, y), ou null fora dela. */
+export function passoEm(e: Escadaria, x: number, y: number): number | null {
+  const ix = Math.round(x);
+  const iy = Math.round(y);
+  for (const c of celulasDaEscadaria(e)) if (c.x === ix && c.y === iy) return c.passo;
+  return null;
+}
+
+/**
+ * Onde se chega vindo do outro lado: a célula do meio, a `recuo` passos do fim (a outra metade da descida, que se
+ * termina andando). Longe o bastante do gatilho para não voltar na hora.
+ */
+export function passoDeChegada(e: Pick<Escadaria, 'x' | 'y' | 'dx' | 'dy' | 'comprimento'>, recuo = 3): Celula {
+  return centroDoPasso(e, Math.max(0, e.comprimento - 1 - recuo));
+}
+
+/** A primeira escadaria com o papel, se houver. */
+export function escadariaDoPapel(lista: readonly Escadaria[] | undefined, papel: PapelDaEscadaria): Escadaria | null {
+  return lista?.find((e) => e.papel === papel) ?? null;
+}

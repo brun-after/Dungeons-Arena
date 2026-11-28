@@ -28,6 +28,8 @@ import { erguerPilares } from './decoracao';
 import { porPeso, type Tema } from './temas';
 import { aplicarEstilo } from './estilo';
 import type { FaseJson, InimigoPosicionado, ObjetoPosicionadoJson, PortaInterna } from './fase';
+import { celulasDaEscadaria } from './escadaria';
+import type { EsbocoDoSubsolo } from './subsolo/esboco';
 
 export interface ParametrosGeracao {
   id: string;
@@ -54,6 +56,8 @@ export interface ParametrosGeracao {
   semChefe?: boolean;
   /** Marco 56 (D-209): sem a loja da primeira sala (os andares de baixo da masmorra). */
   semLoja?: boolean;
+  /** Marco 57 (28/11/2026, D-210): inimigos a mais por área (os andares mais fundos). */
+  inimigosExtra?: number;
 }
 
 /** O que o gerador precisa do catálogo: presets comuns e de chefe, e o estoque da loja. */
@@ -157,23 +161,30 @@ function posicionarSalas(rng: EstadoRng, n: number, largura: number, altura: num
   return salas;
 }
 
-export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao): FaseJson {
+/**
+ * Marco 57 (28/11/2026, D-210): com o `esboco` (um andar do subsolo do Mundo, world/subsolo/), a forma e as escadarias
+ * vêm dele: sem salas nem corredores daqui, o início na chegada e a saída no fim da escadaria de baixo; o povoamento é
+ * o mesmo, pelas áreas dele (a última é a do chefe).
+ */
+export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboco?: EsbocoDoSubsolo): FaseJson {
+  if (esboco) p = { ...p, largura: esboco.largura, altura: esboco.altura };
   // 03/11/2026: o tamanho do recinto acompanha o nível do dragão, também nos covis antigos pequenos.
   const porte=ehDragao(catalogo.boss)?porteDoDragao(p.nivelInimigos,BALANCE_PADRAO):null;
-  if(porte){const base=dimensoes(p),area=p.salas*(porte.sala+BALANCE_PADRAO.dragoes.salaExtra)**2*BALANCE_PADRAO.dragoes.areaPorSala;
+  // Marco 57 (D-210): no subsolo, o andar já vem do tamanho do dragão (world/subsolo/).
+  if(porte&&!esboco){const base=dimensoes(p),area=p.salas*(porte.sala+BALANCE_PADRAO.dragoes.salaExtra)**2*BALANCE_PADRAO.dragoes.areaPorSala;
     p={...p,largura:Math.max(base.largura,Math.ceil(Math.sqrt(area*1.4))),altura:Math.max(base.altura,Math.ceil(Math.sqrt(area/1.4)))};}
   const rng = criarRng(p.semente);
   const { largura, altura } = dimensoes(p);
-  const grade: string[][] = Array.from({ length: altura }, () => Array.from({ length: largura }, () => '#'));
+  const grade: string[][] = esboco ? esboco.grade.map((l) => [...l]) : Array.from({ length: altura }, () => Array.from({ length: largura }, () => '#'));
   const cavar = (x: number, y: number) => {
     const linha = grade[y];
     if (linha && x > 0 && y > 0 && x < largura - 1 && y < altura - 1) linha[x] = '.';
   };
 
-  const salas = p.formato === 'espiral' ? salasEmEspiral(largura, altura, p.salas, cavar,porte) : posicionarSalas(rng, Math.max(1, p.salas), largura, altura,porte?.sala);
-  for (const s of salas) for (let y = s.y; y < s.y + s.a; y++) for (let x = s.x; x < s.x + s.l; x++) cavar(x, y);
+  const salas = esboco ? esboco.salas : p.formato === 'espiral' ? salasEmEspiral(largura, altura, p.salas, cavar,porte) : posicionarSalas(rng, Math.max(1, p.salas), largura, altura,porte?.sala);
+  if (!esboco) for (const s of salas) for (let y = s.y; y < s.y + s.a; y++) for (let x = s.x; x < s.x + s.l; x++) cavar(x, y);
   // Corredores em L: horizontal e vertical, em ordem sorteada.
-  for (let i = 1; p.formato !== 'espiral' && i < salas.length; i++) {
+  for (let i = 1; !esboco && p.formato !== 'espiral' && i < salas.length; i++) {
     const de = centro(salas[i - 1] as Sala);
     const para = centro(salas[i] as Sala);
     const horizontalPrimeiro = inteiro(rng, 0, 1) === 0;
@@ -200,8 +211,10 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao): Fase
   };
 
   const primeira = salas[0] ?? { x: 1, y: 1, l: 1, a: 1 };
-  const spawn = centro(primeira);
+  const spawn = esboco ? esboco.inicio : centro(primeira);
   ocupar(spawn);
+  // Ninguém nasce nem se arma numa escadaria.
+  for (const e of esboco?.escadarias ?? []) for (const c of celulasDaEscadaria(e)) ocupar(c);
   const objetos: ObjetoPosicionadoJson[] = [];
   const loja = { x: primeira.x, y: primeira.y };
   if (!p.semLoja && livre(loja)) {
@@ -213,13 +226,13 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao): Fase
   const ultima = salas.length > 1 ? salas[salas.length - 1] : undefined;
   const comBoss = !p.semChefe && salas.length > 2 && ultima !== undefined;
   let portaSaida: FaseJson['portaSaida'];
-  if (ultima) {
-    const s = { x: ultima.x + ultima.l - 1, y: ultima.y + ultima.a - 1 };
+  if (ultima && (!esboco || esboco.fim)) {
+    const s = esboco?.fim ?? { x: ultima.x + ultima.l - 1, y: ultima.y + ultima.a - 1 };
     const linha = grade[s.y];
     if (linha) linha[s.x] = 'S';
     ocupar(s);
     if (comBoss) {
-      const b = centro(ultima);
+      const b = esboco ? (livre(centro(ultima)) ? centro(ultima) : (celulaNaSala(ultima) ?? centro(ultima))) : centro(ultima);
       ocupar(b);
       inimigos.push({ preset: catalogo.boss, x: b.x, y: b.y, nivel: p.nivelInimigos });
       portaSaida = { x: s.x, y: s.y, tranca: 'boss', bossIndice: 0 };
@@ -229,7 +242,7 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao): Fase
   }
   // Demais salas (nem a do início, nem a do boss).
   for (const s of salas.slice(1, comBoss ? -1 : undefined)) {
-    const n = 1 + Math.floor(aleatorio(rng) * Math.min(3, Math.floor((s.l * s.a) / 8)));
+    const n = 1 + Math.floor(aleatorio(rng) * Math.min(3, Math.floor((s.l * s.a) / 8))) + (p.inimigosExtra ?? 0);
     for (let i = 0; i < n; i++) {
       const c = celulaNaSala(s);
       if (!c || catalogo.comuns.length === 0) continue;
@@ -270,7 +283,7 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao): Fase
   if (p.ambientesVivos) enriquecerFase(json, geracao, catalogo, salas, livre, ocupar);
   if (tema) {
     json.tema = tema.id;
-    if (p.formato !== 'espiral' && !porte) erguerPilares(grade, salas, (c) => !livre(c), criarRng(hashTexto(`${p.semente}:pilares`)));
+    if (!esboco && p.formato !== 'espiral' && !porte) erguerPilares(grade, salas, (c) => !livre(c), criarRng(hashTexto(`${p.semente}:pilares`)));
     json.mapa = grade.map((l) => l.join(''));
   }
   const final = p.estilo && p.estilo.length > 0 ? aplicarEstilo(json, p.estilo, p.semente) : json;

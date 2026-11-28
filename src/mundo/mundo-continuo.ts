@@ -104,6 +104,7 @@ export function* etapasDoMundoContinuo(conteudo: Conteudo, reino: Reino, modoBas
     obstaculos: fase.obstaculos ?? new Uint8Array(0),
     pecas: fase.cenario ?? [],
     ninhos: fase.ninhos ?? [],
+    escadarias: fase.escadarias ?? [],
   };
   const regioesNoAtlas = new Map<string, RegiaoDoMundo>();
   for (const r of reino.regioes) {

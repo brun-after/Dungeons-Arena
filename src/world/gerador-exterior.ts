@@ -10,6 +10,8 @@
 import { ehDragao, porteDoDragao } from './porte-dragoes';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { aleatorio, criarRng, inteiro, escolher, type EstadoRng } from '../core/rng';
+import { escadariaDaEntrada } from '../mundo/entradas';
+import { alturaDoPasso, celulasDaEscadaria, type Escadaria } from './escadaria';
 import { portaDa, type Bioma, type LadoDaRegiao, type PapelNpc, type Reino, type RegiaoDoMundo } from '../mundo/reino';
 import type { Celula } from '../core/comandos';
 import type { FaseJson, InimigoPosicionado, ObjetoPosicionadoJson, SpawnJson, Telhado } from './fase';
@@ -82,6 +84,8 @@ export interface ExteriorGerado {
   pecas: readonly PecaDoCenario[];
   /** Marco 53 (22/11/2026, D-203): os ninhos da região (world/ninhos.ts). */
   ninhos: readonly NinhoDaFase[];
+  /** Marco 57 (28/11/2026, D-210): as escadarias de entrada das estruturas (mundo/entradas.ts). */
+  escadarias: readonly Escadaria[];
 }
 
 class Grade {
@@ -371,6 +375,16 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     }
     const { porta, frente } = portaDa(e);
     g.por(porta.x, porta.y, '=');
+    // Marco 57 (28/11/2026, D-210): a escadaria de entrada, da frente até o arco na base da fachada, com uma célula de
+    // chão de cada lado (a borda de onde se vê descer).
+    const escada = escadariaDaEntrada(e, 0);
+    if (escada) for (const c of celulasDaEscadaria({ ...escada, largura: escada.largura + 2 })) {
+      if (!g.interna(c.x, c.y)) continue;
+      const borda = Math.abs(c.lado) > escada.largura >> 1;
+      if (!borda) g.por(c.x, c.y, '=');
+      else if (g.em(c.x, c.y) !== 'F') g.por(c.x, c.y, perfil.chao);
+      protegidas.add(c.y * n + c.x);
+    }
     pontos.push({ tipo: 'estrutura', estruturaId: e.id, porta, frente, escondida: e.escondida });
   }
   const telhados: Telhado[] = [];
@@ -431,11 +445,12 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const naPassagemDaRegiao = (c: Celula) => emPassagem({ passagens: areas.map((f) => f.area) }, c.x, c.y);
   const alturas = gerarRelevo({
     n, base: geo.alturas, em: (x, y) => g.em(x, y),
-    planas: [...(regiao.vila ? [{ x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio + 6 }] : []), ...(abrigo ? [{ x: abrigo.x, y: abrigo.y, raio: abrigo.raio + 4 }] : []), ...spawns.map((s) => ({ x: s.x, y: s.y, raio: 2 })), ...(continuo ? continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: c.nivel })) : entradas.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: 0 })))],
+    planas: [...platosDasEntradas(regiao, geo.alturas, n), ...(regiao.vila ? [{ x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio + 6 }] : []), ...(abrigo ? [{ x: abrigo.x, y: abrigo.y, raio: abrigo.raio + 4 }] : []), ...spawns.map((s) => ({ x: s.x, y: s.y, raio: 2 })), ...(continuo ? continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: c.nivel })) : entradas.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: 0 })))],
     retangulos: [...telhados, ...regiao.estruturas], passagem: naPassagemDaRegiao, origens: spawns, encostaMax: BALANCE_PADRAO.relevo.encostaMax,
     encostas: regiao.estruturas.filter((e) => !e.escondida && (e.tipo === 'caverna' || e.tipo === 'mina')), alturaDoMorro: BALANCE_PADRAO.relevo.muroAltoMax - 1,
   });
   if (continuo) fixarCostura(alturas, n, continuo.recorte, continuo.abertos);
+  const escadarias = escadariasNoRelevo(regiao, alturas, n);
   const alcance = alcancaveis(g, spawns[0] as Celula, alturas);
   const livres: Celula[] = [];
   const ehLivre = new Uint8Array(n * n);
@@ -587,7 +602,40 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     ...(armadilhas.length > 0 && { objetos: armadilhas }),
     ...(ambientes.length > 0 && { ambientes }),
   };
-  return { fase, alturas, obstaculos, pecas, pontos, passagens, faixas: areas, enfeites, vila: regiao.vila ? { x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio } : null, abrigo, rotas, ninhos: ninhos.ninhos };
+  return { fase, alturas, obstaculos, pecas, pontos, passagens, faixas: areas, enfeites, vila: regiao.vila ? { x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio } : null, abrigo, rotas, ninhos: ninhos.ninhos, escadarias };
+}
+
+/**
+ * Marco 57 (28/11/2026, D-210): o chão em volta da entrada que desce fica alto o bastante para ela descer (um platô
+ * com a saia de encosta, como a vila): a escadaria parte do alto e chega ao arco no fundo.
+ */
+function platosDasEntradas(regiao: RegiaoDoMundo, base: Uint8Array, n: number): { x: number; y: number; raio: number; nivel: number }[] {
+  const r: { x: number; y: number; raio: number; nivel: number }[] = [];
+  for (const e of regiao.estruturas) {
+    const escada = escadariaDaEntrada(e, 0);
+    if (!escada || escada.fim >= escada.chao) continue;
+    const cx = escada.x;
+    const cy = Math.round((e.y + escada.y) / 2);
+    const aqui = base[Math.min(n - 1, Math.max(0, cy)) * n + Math.min(n - 1, Math.max(0, cx))] ?? 0;
+    r.push({ x: cx, y: cy, raio: Math.ceil(Math.max(e.largura, escada.y - e.y + 1) / 2) + 2, nivel: Math.max(aqui, -(escada.fim - escada.chao) + 1) });
+  }
+  return r;
+}
+
+/** As escadarias de entrada com as alturas do relevo: partem do chão da frente e descem (ou sobem) até o arco. */
+function escadariasNoRelevo(regiao: RegiaoDoMundo, alturas: Uint8Array, n: number): Escadaria[] {
+  const r: Escadaria[] = [];
+  for (const e of regiao.estruturas) {
+    const molde = escadariaDaEntrada(e, 0);
+    if (!molde) continue;
+    const frente = portaDa(e).frente;
+    const chao = alturas[Math.min(n - 1, frente.y) * n + frente.x] ?? 0;
+    const escada = escadariaDaEntrada(e, chao);
+    if (!escada) continue;
+    for (const c of celulasDaEscadaria(escada)) if (c.x >= 0 && c.y >= 0 && c.x < n && c.y < n) alturas[c.y * n + c.x] = Math.max(0, alturaDoPasso(escada, c.passo));
+    r.push(escada);
+  }
+  return r;
 }
 
 /**

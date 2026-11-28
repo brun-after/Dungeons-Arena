@@ -52,7 +52,8 @@ export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado): Objet
   for (const [i, p] of exterior.pontos.entries()) {
     const id = `m${i}`;
     if (p.tipo === 'estrutura') {
-      objetos.push(novoObjeto(id, 'porta_estrutura', p.porta.x, p.porta.y, { ref: p.estruturaId, ...(p.escondida && { escondido: true }) }));
+      // Marco 57 (28/11/2026, D-210): a estrutura à vista se entra descendo a escadaria (mundo/escadas.ts); só a escondida tem a porta do E.
+      if (p.escondida) objetos.push(novoObjeto(id, 'porta_estrutura', p.porta.x, p.porta.y, { ref: p.estruturaId, escondido: true }));
     } else if (p.tipo === 'luz') {
       objetos.push(novoObjeto(id, p.objeto, p.x, p.y, {}));
     } else if (p.tipo === 'coleta') {

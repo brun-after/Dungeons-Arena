@@ -65,7 +65,7 @@ const PERFIS: Readonly<Record<Bioma, PerfilGeografico>> = {
 const VIZ8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]] as const;
 
 /** Ruído de valor suave (0 a 1) numa grade de `passo` células. */
-function ruido(rng: EstadoRng, n: number, passo: number): (x: number, y: number) => number {
+export function ruido(rng: EstadoRng, n: number, passo: number): (x: number, y: number) => number {
   const lado = Math.ceil(n / passo) + 2;
   const grade = Float64Array.from({ length: lado * lado }, () => aleatorio(rng));
   const ultimo = lado - 1;

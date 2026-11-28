@@ -16,7 +16,10 @@ import { gerarExterior, type ExteriorGerado } from '../world/gerador-exterior';
 import { FRAGMENTO_DE_PORTAL, objetosDoExterior, PORTAL_TEMPORARIO } from './objetos-mundo';
 import { estruturaDoDestino, territorioDoLugar, vizinha } from './reino';
 import { estoqueDeDungeon } from './lojas-mundo';
-import { andaresDe, escadaPerto, salasDoAndar } from './andares';
+import { andaresDe, pedidoDoAndar, perigoDoAndar, salasDoAndar } from './andares';
+import { esbocarAndar } from '../world/subsolo/andar';
+import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
+import type { EsbocoDoSubsolo } from '../world/subsolo/esboco';
 import type { CovilDoMundo, MasmorraDoMundo, MaterialDeInimigo, Reino, RegiaoDoMundo, RegrasDePerigo } from './reino';
 
 /** Marco 54 (D-207): o id do lugar do Mundo contínuo. */
@@ -100,19 +103,30 @@ export interface LugarMontado {
 
 /**
  * O interior de uma masmorra ou covil: fase gerada com os inimigos e o chefe do reino. Marco 56 (27/11/2026, D-209):
- * um andar por vez; o primeiro mantém a semente de antes, e só o último tem o chefe.
+ * um andar por vez, e só o último tem o chefe. Marco 57 (28/11/2026, D-210): o andar é um lugar só, contínuo, na
+ * forma que o tipo da estrutura pede na profundidade dele (world/subsolo/), com a escadaria de chegada e a de baixo
+ * (a descida, ou a saída no último); mais fundo, os monstros sobem de nível e são mais.
  */
-function interior(conteudo: Conteudo, reino: Reino, d: MasmorraDoMundo | CovilDoMundo, prefixo: string, andar = 1, total = 1) {
+function interior(conteudo: Conteudo, reino: Reino, d: MasmorraDoMundo | CovilDoMundo, prefixo: string, andar = 1, total = 1): { json: ReturnType<typeof gerarFase>; esboco: EsbocoDoSubsolo; torre: boolean } {
   const catalogo = { ...catalogoDeGeracao(conteudo, estoqueDeDungeon(conteudo, territorioDoLugar(reino,d.id), d.nivel)), comuns: [...d.inimigos], boss: d.boss };
-  // 07/11/2026 (D-135): no Mundo, nenhuma masmorra em espiral (o corredor sem fim era só andar); todas são de salas,
-  // no tamanho que as salas pedem.
-  return gerarFase(
-    { id: `mundo_${prefixo}_${d.id}${andar > 1 ? `_a${String(andar)}` : ''}`, nome: d.nome, semente: hashTexto(andar > 1 ? `${prefixo}:${d.id}:${String(andar)}` : `${prefixo}:${d.id}`), salas: salasDoAndar(d.salas, andar, total), nivelInimigos: d.nivel, matizGraus: 0, ...(d.tema && { tema: d.tema }),
-      ...(andar < total && { semChefe: true }), ...(andar > 1 && { semLoja: true }),
+  const semente = hashTexto(andar > 1 ? `${prefixo}:${d.id}:${String(andar)}` : `${prefixo}:${d.id}`);
+  const salas = salasDoAndar(d.salas, andar, total);
+  const tipo = estruturaDoDestino(reino, d.id)?.estrutura.tipo ?? 'caverna';
+  const torre = tipo === 'torre';
+  const regras = BALANCE_PADRAO.mundo.andares;
+  const perigo = perigoDoAndar(regras, andar);
+  const nivel = Math.min(BALANCE_PADRAO.xp.nivelMax, d.nivel + perigo.niveis);
+  const porte = andar === total && ehDragao(d.boss) ? porteDoDragao(nivel, BALANCE_PADRAO) : null;
+  const esboco = esbocarAndar({ ...pedidoDoAndar(regras, { tipo, torre, numero: andar, total, semente, salas }), ...(porte && { porte }) }, regras.subsolo);
+  const json = gerarFase(
+    { id: `mundo_${prefixo}_${d.id}${andar > 1 ? `_a${String(andar)}` : ''}`, nome: d.nome, semente, salas, nivelInimigos: nivel, matizGraus: 0, ...(d.tema && { tema: d.tema }),
+      ...(andar < total && { semChefe: true }), ...(andar > 1 && { semLoja: true }), ...(perigo.inimigosExtra > 0 && { inimigosExtra: perigo.inimigosExtra }),
       // 06/11/2026 (D-135): no Mundo, as armadilhas são parte do perigo de cada sala.
       armadilhasPorSala: BALANCE_PADRAO.armadilhas.mundoPorSala },
     catalogo,
+    esboco,
   );
+  return { json, esboco, torre };
 }
 
 /** Monta o contexto e o estado inicial do lugar (com os objetos do exterior, nas regiões). */
@@ -136,7 +150,7 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
       const la = vizinha(reino, lugar.regiao, f.lado);
       return { ...f.area, lado: f.lado, ...(la && { destino: `regiao:${la.id}` }) };
     });
-    const fase = { ...r.ctx.fase, estruturas, exterior: true, alturas: exterior.alturas, obstaculos: exterior.obstaculos, cenario: exterior.pecas, bioma: lugar.regiao.bioma, escuroBase: lugar.regiao.escuroBase ?? 0, ...(lugar.regiao.matas && { matas: lugar.regiao.matas }), ...(exterior.ninhos.length > 0 && { ninhos: exterior.ninhos }), telhados, ...(refugios.length > 0 && { refugios }), ...(passagens.length > 0 && { passagens, enfeites: exterior.enfeites }) };
+    const fase = { ...r.ctx.fase, estruturas, exterior: true, alturas: exterior.alturas, obstaculos: exterior.obstaculos, cenario: exterior.pecas, bioma: lugar.regiao.bioma, escuroBase: lugar.regiao.escuroBase ?? 0, ...(lugar.regiao.matas && { matas: lugar.regiao.matas }), ...(exterior.ninhos.length > 0 && { ninhos: exterior.ninhos }), telhados, escadarias: exterior.escadarias, ...(refugios.length > 0 && { refugios }), ...(passagens.length > 0 && { passagens, enfeites: exterior.enfeites }) };
     const ctx = { ...r.ctx, fase };
     const estado = estadoInicialDaFase(ctx);
     estado.objetos.push(...objetosDoExterior(territorioDoLugar(reino,lugar.regiao.id), exterior));
@@ -149,11 +163,11 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
   const modo = comMateriais(masmorra ? { ...modoBase, tumuloNaMorte: false, chefeMaior: true } : { ...modoBase, chefeMaior: true }, reino, dados.id);
   const andar = lugar.tipo === 'masmorra' ? (lugar.andar ?? 1) : 1;
   const total = lugar.tipo === 'masmorra' ? andaresDe(lugar.masmorra) : 1;
-  const r = contextoDaFase(conteudo, interior(conteudo, reino, dados, lugar.tipo, andar, total), modo);
+  const gerado = interior(conteudo, reino, dados, lugar.tipo, andar, total);
+  const r = contextoDaFase(conteudo, gerado.json, modo);
   if (!r.ok) throw new Error(`${lugar.tipo} ${dados.id} inválida: ${r.erro}`);
-  // Marco 56 (D-209): a escada para cima ao lado de onde se chega, e o andar (a tela desenha as escadas e o mostra).
-  const spawn = r.ctx.fase.spawns[0];
-  const torre = estruturaDoDestino(reino, dados.id)?.estrutura.tipo === 'torre';
-  const ctx = { ...r.ctx, fase: { ...r.ctx.fase, andar: { numero: andar, total, ...(torre && { torre }) }, ...(spawn && { portaRetorno: escadaPerto(r.ctx.fase, spawn) }) } };
+  // Marco 57 (D-210): o relevo e as escadarias do andar (as que levam a outro lugar trocam quem pisa no fim delas).
+  const torre = gerado.torre;
+  const ctx = { ...r.ctx, fase: { ...r.ctx.fase, alturas: gerado.esboco.alturas, escadarias: gerado.esboco.escadarias, andar: { numero: andar, total, ...(torre && { torre }) } } };
   return { ctx, estado: estadoInicialDaFase(ctx), exterior: null };
 }

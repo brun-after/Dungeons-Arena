@@ -29,7 +29,7 @@ import { vivo, type Entidade, type ItemNaMochila } from '../entities/entidade';
 import { equipeDeEntrada } from '../modos/regras';
 import { concederXpDeProgressao } from '../progression/nivel';
 import { guardarItem } from '../progression/inventario';
-import { passoDaEscada, quemVaiJunto } from './escadas';
+import { instanciaDaEntrada, passoDaEscada, quemVaiJunto } from './escadas';
 import { novoObjeto } from '../world/objeto-novo';
 import { eventoDaRegiao, type EventoAtivo } from './eventos-mundo';
 import { conferirFocosENoite, conferirSonoDoCovil } from './noite';
@@ -233,9 +233,8 @@ export class SalaMundo extends SalaArena {
       const p = this.presencas.get(s.entidadeId);
       if (!e || !p) continue;
       p.ficha = fichaAtualizada(p.ficha, e);
-      if (this.conferirMorte(s, e, p)) continue;
-      if (this.conferirBorda(s, e, p)) continue;
-      this.conferirSaidaDoInterior(s, e, p);
+      if (this.conferirMorte(s, e, p) || this.conferirBorda(s, e, p)) continue;
+      this.conferirEscadas(s, e, p);
       this.conferirEscondidas(s, e, p);
     }
     if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0) {
@@ -493,8 +492,7 @@ export class SalaMundo extends SalaArena {
       if (!estrutura) return;
       descobrir(p.ficha, `${estrutura.destino.tipo}:${estrutura.destino.id}`);
       // A masmorra é instanciada: a do grupo (todos entram na mesma) ou a de quem está só; o covil é um só.
-      const instancia = estrutura.destino.tipo !== 'masmorra' ? null : p.grupo ? `grupo:${p.grupo}:${estrutura.destino.id}` : `${p.identidade}:${this.estado.tick}`;
-      this.trocar(s, p, `${estrutura.destino.tipo}:${estrutura.destino.id}`, null, instancia);
+      this.trocar(s, p, `${estrutura.destino.tipo}:${estrutura.destino.id}`, null, instanciaDaEntrada(estrutura, p, this.estado.tick));
     } else if (tipo === 'caixa_acampamento' && ref === refDoAcampamento(chaveDoDono(e))) {
       const b = this.balcao(s, e, p); if (b) this.avisar(s, avisoDaCaixa(b));
     } else if (tipo === 'portal_temporario') {
@@ -539,15 +537,17 @@ export class SalaMundo extends SalaArena {
     return t !== null;
   }
 
-  /** As escadas e a saída do interior, com o E (D-138); marco 56 (27/11/2026, D-209): mundo/escadas.ts. */
-  private conferirSaidaDoInterior(s: Sessao, e: Entidade, p: Presenca): void {
+  /** Marco 57 (28/11/2026, D-210): as escadarias; quem pisa no fim troca de lugar e leva o grupo perto (mundo/escadas.ts). */
+  private conferirEscadas(s: Sessao, e: Entidade, p: Presenca): void {
     const passo = passoDaEscada(this.reino, this.lugar, this.estado, this.ctx, e);
     if (!passo) return;
     if (passo.concluir && this.lugar.tipo === 'masmorra') this.recompensar(s, e, p, this.lugar.masmorra.nome, this.lugar.masmorra.id, this.lugar.masmorra.recompensa, this.lugar.masmorra.recargaH);
     const todos = [...this.sessoes.values()].flatMap((s2) => { const e2 = buscarEntidade(this.estado, s2.entidadeId), p2 = this.presencas.get(s2.entidadeId); return e2 && p2 ? [{ s: s2, e: e2, p: p2 }] : []; });
-    for (const j of passo.grupo ? quemVaiJunto(todos, e, this.ctx.balance.mundo.andares.raioDoGrupo) : [{ s, e, p }]) {
+    const instancia = passo.estrutura ? instanciaDaEntrada(passo.estrutura, p, this.estado.tick) : passo.instancia === 'mesma' ? (this.opcoesMundo.instancia ?? null) : null;
+    for (const j of quemVaiJunto(todos, e, this.ctx.balance.mundo.andares.raioDoGrupo, passo.estrutura ? p.grupo : undefined)) {
+      if (passo.estrutura) descobrir(j.p.ficha, passo.destino);
       j.p.ficha = fichaAtualizada(j.p.ficha, j.e);
-      this.trocar(j.s, j.p, passo.destino, passo.chegada, passo.grupo ? (this.opcoesMundo.instancia ?? null) : null);
+      this.trocar(j.s, j.p, passo.destino, passo.chegada, instancia);
     }
   }
 

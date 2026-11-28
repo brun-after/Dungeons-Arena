@@ -25,7 +25,7 @@ import type { Conteudo } from './conteudo';
 import type { RegrasEstilos } from '../progression/estilos';
 import type { RegrasPoderBase } from '../combat/poder-base';
 import type { RegrasVinculo } from '../progression/vinculo';
-
+import type { RegrasDosAndares } from '../mundo/andares';
 /** Marco 24 (24/10/2026, D-094): os momentos de cada classe que enchem o medidor da ultimate (balance.ultimate.classe). */
 export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'servoCaiu' | 'falcao';
 
@@ -475,7 +475,7 @@ export interface Balance {
   /** Marco 29 (30/10/2026, D-128): o modo Mundo (túmulo, portais, coleta, covis e o checkpoint). */
   mundo: {
     populacaoMax: number; resgate: { mortesDesconto: number; mortesGratis: number };
-    hibernacao: { raioDormir: number; raioAcordar: number; bloco: number; aCadaTicks: number }; andares: { salasPorAndar: number; raioDoGrupo: number }; // Marcos 54 e 56 (D-207, D-209): mundo/hibernacao.ts, mundo/andares.ts.
+    hibernacao: { raioDormir: number; raioAcordar: number; bloco: number; aCadaTicks: number }; andares: RegrasDosAndares; // Marcos 54, 56 e 57 (D-207, D-209, D-210): mundo/hibernacao.ts, mundo/andares.ts.
     /**
      * 08/11/2026 (D-138): o XP do chefe da masmorra para quem repete: × `fatorPorVez` a cada vez já feita (até 1 XP); o
      * chefe acima do jogador dá `bonusPorNivelPct` por nível (até `bonusMaxPct`); abaixo, cai pela metade a cada
