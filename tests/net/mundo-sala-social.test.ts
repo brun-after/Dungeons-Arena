@@ -3,6 +3,7 @@
 // o PvP que poupa o grupo), os materiais que os monstros deixam e as reservas do mercado.
 
 import { describe, expect, it } from 'vitest';
+import { centroDoPasso } from '../../src/world/escadaria';
 import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
 import type { EntidadeId } from '../../src/core/comandos';
 import { alvoOfensivoValido } from '../../src/combat/acao';
@@ -255,13 +256,15 @@ describe('sala do Mundo: social e economia', () => {
     s.definirGrupo('u2', null);
     expect(b.e().grupo).toBeNull();
     expect(podeFerir(a.e(), b.e(), { ...s.ctx.modo, fogoAmigo: true })).toBe(true);
-    // A porta da masmorra: a instância do grupo (os outros do grupo caem na mesma sala).
-    const porta = obter(s.estado.objetos.find((o) => o.tipo === 'porta_estrutura'), 'porta');
-    posicionar(a.e(), porta.x, porta.y + 1);
-    a.conexao.receber(JSON.stringify({ t: 'cmd', pacote: { sessaoId: a.bem.sessaoId, seq: 1, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } }));
+    // A escadaria da masmorra (marco 57, D-210): a instância do grupo, e quem do grupo está perto desce junto.
+    s.definirGrupo('u2', 'g7');
+    const entrada = obter(s.ctx.fase.escadarias?.find((e) => e.ref === 'porta_toca_goblins'), 'escadaria');
+    const fim = centroDoPasso(entrada, entrada.comprimento - 1);
+    posicionar(a.e(), fim.x, fim.y);
+    posicionar(b.e(), fim.x - 2, fim.y);
     rodar(s, 4);
-    const troca = s.retirarPendencias().find((p) => p.tipo === 'trocar');
-    expect(troca?.tipo === 'trocar' && troca.instancia).toBe('grupo:g7:toca_dos_goblins');
+    const trocas = s.retirarPendencias().filter((p) => p.tipo === 'trocar');
+    expect(trocas.map((t) => t.tipo === 'trocar' && t.instancia)).toEqual(['grupo:g7:toca_dos_goblins', 'grupo:g7:toca_dos_goblins']);
   });
 
   it('a caça do grupo: quem está perto do matador também anda a missão', () => {

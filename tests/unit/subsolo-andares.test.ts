@@ -1,0 +1,107 @@
+// Marco 57 (28/11/2026, D-210): o subsolo do Mundo. Todo andar de toda masmorra e todo covil sai inteiro (contínuo, a
+// pé de ponta a ponta pelo relevo), com as escadarias no lugar; o esboço é o mesmo para a mesma semente; e a escadaria
+// de entrada de cada estrutura à vista cabe na área da região sem invadir a vila nem outra estrutura.
+
+import { describe, expect, it } from 'vitest';
+import { BALANCE_PADRAO } from '../../src/core/contexto';
+import { modoPorId } from '../../src/core/conteudo';
+import { andaresDe, pedidoDoAndar } from '../../src/mundo/andares';
+import { montarAtlas } from '../../src/mundo/atlas';
+import { escadariaDaEntrada } from '../../src/mundo/entradas';
+import { lerLugar, montarLugar } from '../../src/mundo/lugares';
+import { reinoDoConteudo } from '../../src/mundo/reino';
+import { celulasDaEscadaria, centroDoPasso, escadariaDoPapel } from '../../src/world/escadaria';
+import { passavel, type Fase } from '../../src/world/fase';
+import { esbocarAndar } from '../../src/world/subsolo/andar';
+import { CONTEUDO } from '../apoio/fases';
+
+const REINO = reinoDoConteudo(CONTEUDO);
+const MODO = modoPorId(CONTEUDO, 'mundo');
+const REGRAS = BALANCE_PADRAO.mundo.andares;
+
+function alcance(f: Fase, de: { x: number; y: number }): Set<number> {
+  const visto = new Set([de.y * f.largura + de.x]);
+  const fila = [de];
+  const h = (x: number, y: number) => f.alturas?.[y * f.largura + x] ?? 0;
+  for (let i = 0; i < fila.length; i++) {
+    const c = fila[i] as { x: number; y: number };
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const x = c.x + dx;
+      const y = c.y + dy;
+      const k = y * f.largura + x;
+      if (visto.has(k) || !passavel(f, x, y) || h(x, y) - h(c.x, c.y) > BALANCE_PADRAO.relevo.muroAltoMax) continue;
+      visto.add(k);
+      fila.push({ x, y });
+    }
+  }
+  return visto;
+}
+
+function conferirAndar(id: string): void {
+  const lugar = lerLugar(REINO, id);
+  if (!lugar) throw new Error(`${id} não existe`);
+  const f = montarLugar(CONTEUDO, REINO, lugar, MODO).ctx.fase;
+  const spawn = f.spawns[0];
+  if (!spawn) throw new Error(`${id} sem chegada`);
+  const alcancadas = alcance(f, spawn);
+  let andaveis = 0;
+  for (let y = 0; y < f.altura; y++) for (let x = 0; x < f.largura; x++) if (passavel(f, x, y)) andaveis++;
+  expect(alcancadas.size, `${id}: chão fora de alcance`).toBe(andaveis);
+  expect(escadariaDoPapel(f.escadarias, 'chegada'), `${id}: sem chegada`).toBeDefined();
+  for (const e of f.escadarias ?? []) {
+    if (e.papel === 'interna') continue;
+    const fim = centroDoPasso(e, e.comprimento - 1);
+    expect(alcancadas.has(fim.y * f.largura + fim.x), `${id}: fim da ${e.papel} fora de alcance`).toBe(true);
+  }
+}
+
+describe('subsolo do Mundo', () => {
+  it('todo andar de toda masmorra e todo covil é contínuo e alcança as escadarias', () => {
+    for (const m of REINO.masmorras) {
+      for (let n = 1; n <= andaresDe(m); n++) conferirAndar(n === 1 ? `masmorra:${m.id}` : `masmorra:${m.id}:${String(n)}`);
+    }
+    for (const c of REINO.covis) conferirAndar(`covil:${c.id}`);
+  }, 120_000);
+
+  it('o esboço é o mesmo para a mesma semente e muda com ela', () => {
+    for (const tipo of ['caverna', 'cripta'] as const) {
+      const pedido = (semente: number) => pedidoDoAndar(REGRAS, { tipo, torre: false, numero: 1, total: 2, semente, salas: 6 });
+      const a = esbocarAndar(pedido(7), REGRAS.subsolo);
+      const b = esbocarAndar(pedido(7), REGRAS.subsolo);
+      const c = esbocarAndar(pedido(8), REGRAS.subsolo);
+      expect(b.grade).toEqual(a.grade);
+      expect(Array.from(b.alturas)).toEqual(Array.from(a.alturas));
+      expect(b.escadarias).toEqual(a.escadarias);
+      expect(c.grade).not.toEqual(a.grade);
+    }
+  });
+
+  it('a escadaria de entrada de cada estrutura à vista cabe na área e não invade a vila nem outra estrutura', () => {
+    const atlas = montarAtlas(REINO);
+    let vistas = 0;
+    for (const r of REINO.regioes) {
+      const area = atlas.areas.get(r.id);
+      if (!area) throw new Error(`${r.id} fora do atlas`);
+      for (const e of r.estruturas) {
+        const esc = escadariaDaEntrada(e, 10);
+        if (e.escondida) {
+          expect(esc).toBeNull();
+          continue;
+        }
+        if (!esc) throw new Error(`${e.id} sem escadaria`);
+        vistas++;
+        for (const c of celulasDaEscadaria(esc)) {
+          const ax = area.dx + c.x;
+          const ay = area.dy + c.y;
+          expect(ax > 0 && ay > 0 && ax < area.largura - 1 && ay < area.altura - 1, `${e.id}: (${String(c.x)}, ${String(c.y)}) fora da área`).toBe(true);
+          if (r.vila) expect(Math.hypot(c.x - r.vila.x, c.y - r.vila.y), `${e.id} na vila`).toBeGreaterThan(r.vila.raio);
+          for (const o of r.estruturas) {
+            const dentro = c.x >= o.x && c.x < o.x + o.largura && c.y >= o.y && c.y < o.y + o.altura;
+            expect(dentro, `${e.id} invade ${o.id}`).toBe(false);
+          }
+        }
+      }
+    }
+    expect(vistas).toBeGreaterThan(10);
+  });
+});
