@@ -10,6 +10,7 @@
 import { CELULA_PX } from './camera-calculo';
 import { tipoEm, type Fase } from '../world/fase';
 import { BALANCE_PADRAO } from '../core/contexto';
+import { alturaDoPasso, celulasDaEscadaria } from '../world/escadaria';
 
 export interface RelevoDaTela {
   largura: number;
@@ -26,6 +27,27 @@ export interface RelevoDaTela {
 
 const SOLIDO = new Set(['parede', 'vazio', 'fachada']);
 
+/** A rocha encostada nas escadarias do subsolo que levam a outro lugar, com a altura do degrau mais alto ao lado. */
+function rochaAoLadoDasEscadarias(fase: Fase): Map<number, number> {
+  const r = new Map<number, number>();
+  if (!fase.subsolo) return r;
+  const w = fase.largura;
+  for (const e of fase.escadarias ?? []) {
+    if (e.papel === 'interna') continue;
+    for (const c of celulasDaEscadaria(e)) {
+      const h = alturaDoPasso(e, c.passo);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const x = c.x + dx;
+        const y = c.y + dy;
+        if (x < 0 || y < 0 || x >= w || y >= fase.altura || !SOLIDO.has(tipoEm(fase, x, y))) continue;
+        const k = y * w + x;
+        if (h > (r.get(k) ?? -1)) r.set(k, h);
+      }
+    }
+  }
+  return r;
+}
+
 export function criarRelevoDaTela(fase: Fase, encostaMax: number, pxPorNivel: number): RelevoDaTela | null {
   const alturas = fase.alturas;
   if (!alturas) return null;
@@ -34,6 +56,9 @@ export function criarRelevoDaTela(fase: Fase, encostaMax: number, pxPorNivel: nu
   const solido = new Uint8Array(w * h);
   // O obstáculo natural (a montanha, o rochedo, a árvore) fica na altura dele; a parede construída, na do chão.
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) solido[y * w + x] = SOLIDO.has(tipoEm(fase, x, y)) && !(fase.obstaculos?.[y * w + x] ?? 0) ? 1 : 0;
+  const aoLado = rochaAoLadoDasEscadarias(fase);
+  // Marco 57 (D-210): a parede e a fachada não descem ao fundo de uma escadaria ao lado (ficam no chão de cima).
+  const naEscada = new Set((fase.escadarias ?? []).filter((e) => e.papel !== 'interna').flatMap((e) => celulasDaEscadaria(e).map((c) => c.y * w + c.x)));
   // A altura de desenho: o sólido toma a menor altura do chão em volta (até 2 células); sem chão perto, a dele.
   const base = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
@@ -48,11 +73,13 @@ export function criarRelevoDaTela(fase: Fase, encostaMax: number, pxPorNivel: nu
         for (let dx = -2; dx <= 2; dx++) {
           const nx = x + dx;
           const ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h || solido[ny * w + nx]) continue;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h || solido[ny * w + nx] || naEscada.has(ny * w + nx)) continue;
           m = Math.min(m, alturas[ny * w + nx] ?? 0);
         }
       }
-      base[k] = Number.isFinite(m) ? m : (alturas[k] ?? 0);
+      // Marco 57 (28/11/2026, D-210): a rocha do lado de uma escadaria que leva a outro lugar sobe com os degraus.
+      const lado = aoLado.get(k);
+      base[k] = lado !== undefined ? lado : Number.isFinite(m) ? m : (alturas[k] ?? 0);
     }
   }
   // O alisamento: a média 3×3 só entre vizinhas da mesma encosta (o muro fica nítido).

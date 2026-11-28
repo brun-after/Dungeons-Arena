@@ -80,5 +80,5 @@ export function esbocarAndar(p: PedidoDoAndar, r: RegrasDoSubsolo): EsbocoDoSubs
     escadarias.push(e);
     fim = { x: e.x + e.dx * (e.comprimento - 1), y: e.y + e.dy * (e.comprimento - 1) };
   }
-  return { largura, altura, grade, alturas, salas: ordenarSalas(corpo.salas, d, largura), inicio: inicioDa(chegada), fim, escadarias };
+  return { forma: p.forma === 'caverna' && !p.porte ? 'caverna' : 'construido', largura, altura, grade, alturas, salas: ordenarSalas(corpo.salas, d, largura), inicio: inicioDa(chegada), fim, escadarias };
 }

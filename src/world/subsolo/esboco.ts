@@ -24,6 +24,7 @@ export interface DescidaPedida {
 }
 
 export interface EsbocoDoSubsolo {
+  forma: 'caverna' | 'construido';
   largura: number;
   altura: number;
   /** '#' rocha ou parede, '.' chão. */

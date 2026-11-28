@@ -16,6 +16,7 @@ import { CELULA_PX } from './camera-calculo';
 import { escurecer } from './modelos/svg';
 import { pedraDaFace } from './paredes-iso';
 import { profundidade, type Projecao } from './projecao';
+import { relevoDaFase } from './relevo-tela';
 
 const PEDRAS = [0x8a8178, 0x7d7468, 0x6f7480, 0x857766] as const;
 /** O telhado de ardósia da torre. */
@@ -131,9 +132,17 @@ export function criarEstruturasIso(camada: Container, fase: Fase, p: Projecao, t
   const pedraSul = textura ? pedraDaFace(textura, p, true) : null;
   const pedraLeste = textura ? pedraDaFace(textura, p, false) : null;
   const face = (pedra: FillPattern | null, cor: number) => (pedra ? { fill: pedra, color: cor } : { color: cor });
-  const canto = (x: number, y: number) => p.projetar(x * CELULA_PX, y * CELULA_PX);
+  // Marco 57 (28/11/2026, D-210): a fachada assenta plana na altura dela (a escadaria de entrada desce rente a ela, e
+  // a média dos cantos a afundaria); o arco fica no fundo da escadaria.
+  const relevo = relevoDaFase(fase);
+  const alturaEm = (x: number, y: number) => (relevo ? (relevo.celulas[y * fase.largura + x] ?? 0) * relevo.pxPorNivel : 0);
   const graficos: Graphics[] = [];
   for (const r of retangulosDeFachada(fase)) {
+    const base = alturaEm(r.x0, r.y0);
+    const canto = (x: number, y: number, h = base) => {
+      const q = p.projetar(x * CELULA_PX, y * CELULA_PX);
+      return relevo ? { x: q.x, y: q.z - h } : q;
+    };
     const largura = r.x1 - r.x0 + 1;
     const fundo = r.y1 - r.y0 + 1;
     const estilo = ESTILOS[fase.estruturas?.find((e) => e.x === r.x0 && e.y === r.y0)?.tipo ?? 'castelo'] ?? CASTELO;
@@ -160,8 +169,9 @@ export function criarEstruturasIso(camada: Container, fase: Fase, p: Projecao, t
     g.stroke({ width: 1, color: escurecer(pedra, 0.35), alpha: 0.6 });
     desenharTopo(g, estilo, { n, l, s, o }, h, largura, sul, escurecer(pedra, 0.3), contorno);
     if (r.porta) {
-      const e = canto(r.porta.x, r.y1 + 1);
-      const d = canto(r.porta.x + 1, r.y1 + 1);
+      const fundo = Math.min(base, alturaEm(r.porta.x, r.porta.y));
+      const e = canto(r.porta.x, r.y1 + 1, fundo);
+      const d = canto(r.porta.x + 1, r.y1 + 1, fundo);
       const alto = Math.min(h * 0.7, CELULA_PX * 1.1);
       const moldura = estilo.porta === 'escoras' ? { width: 4, color: 0x7a5230 } : { width: 2, color: 0x6d5a40 };
       g.poly([e.x + 3, e.y, d.x - 3, d.y, d.x - 3, d.y - alto, (e.x + d.x) / 2, (e.y + d.y) / 2 - alto - 8, e.x + 3, e.y - alto]).fill(0x140d08).stroke(moldura);

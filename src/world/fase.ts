@@ -286,6 +286,8 @@ export interface Fase {
    * das estruturas; no subsolo, a chegada, a descida ou a saída e as internas. Quem pisa no fim de uma troca de lugar.
    */
   readonly escadarias?: readonly Escadaria[];
+  /** Marco 57 (D-210): a forma do andar do subsolo (a borda dos terraços é alvenaria na construção, rocha na caverna). */
+  readonly subsolo?: 'caverna' | 'construido';
   /** Marco 41 (D-169): enfeites postos pelo gerador (os das passagens), desenhados com ou sem tema. */
   readonly enfeites?: readonly Decoracao[];
 }

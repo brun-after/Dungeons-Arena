@@ -5,7 +5,8 @@
 import { t } from '../i18n';
 import { lerLugar, type Lugar } from '../mundo/lugares';
 import { estruturaDoDestino, type Reino } from '../mundo/reino';
-import type { SentidoDaEscada } from '../render/escadas';
+/** Para onde a escada leva quem a usa. */
+export type SentidoDaEscada = 'descer' | 'subir';
 
 export interface DescidaNaTela {
   sentido: SentidoDaEscada;

@@ -378,13 +378,14 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     // Marco 57 (28/11/2026, D-210): a escadaria de entrada, da frente até o arco na base da fachada, com uma célula de
     // chão de cada lado (a borda de onde se vê descer).
     const escada = escadariaDaEntrada(e, 0);
-    if (escada) for (const c of celulasDaEscadaria({ ...escada, largura: escada.largura + 2 })) {
+    if (escada) for (const c of celulasDaEscadaria({ ...escada, x: escada.x - 1, comprimento: escada.comprimento + 1, largura: escada.largura + 4 })) {
       if (!g.interna(c.x, c.y)) continue;
       const borda = Math.abs(c.lado) > escada.largura >> 1;
       if (!borda) g.por(c.x, c.y, '=');
       else if (g.em(c.x, c.y) !== 'F') g.por(c.x, c.y, perfil.chao);
       protegidas.add(c.y * n + c.x);
     }
+    g.por(porta.x, porta.y, '=');
     pontos.push({ tipo: 'estrutura', estruturaId: e.id, porta, frente, escondida: e.escondida });
   }
   const telhados: Telhado[] = [];
@@ -437,7 +438,9 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     ocupar: (x, y) => { g.por(x, y, '#'); doCenario.add(y * n + x); },
     vila: regiao.vila ? { x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio } : null,
     estruturas: pontos.flatMap((p) => (p.tipo === 'estrutura' ? [{ tipo: regiao.estruturas.find((s) => s.id === p.estruturaId)?.tipo ?? '', frente: p.frente, escondida: p.escondida }] : [])),
-    reservadas: [...spawns, ...entradas, ...pontos.flatMap((p) => (p.tipo === 'estrutura' ? [p.frente, p.porta] : p.tipo === 'npc' ? [p] : []))],
+    reservadas: [...spawns, ...entradas, ...pontos.flatMap((p) => (p.tipo === 'estrutura' ? [p.frente, p.porta] : p.tipo === 'npc' ? [p] : [])),
+      // Marco 57 (D-210): nada em pé na escadaria de entrada nem rente a ela.
+      ...regiao.estruturas.flatMap((e) => { const esc = escadariaDaEntrada(e, 0); return esc ? celulasDaEscadaria({ ...esc, x: esc.x - 1, comprimento: esc.comprimento + 1, largura: esc.largura + 4 }) : []; })],
   });
   // Marco 42 (15/11/2026, D-176): o relevo (RNG próprio), antes do alcance: os monstros e a coleta só onde se anda.
   // 20/11/2026 (D-191): a boca de cada passagem fica na altura da passagem (0) e a saia de encosta sobe dali até o
@@ -451,6 +454,12 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   });
   if (continuo) fixarCostura(alturas, n, continuo.recorte, continuo.abertos);
   const escadarias = escadariasNoRelevo(regiao, alturas, n);
+  // As tochas dos dois lados do alto de cada escadaria de entrada.
+  for (const e of escadarias) for (const lado of [-1, 1]) {
+    const x = e.x - e.dx;
+    const y = e.y + lado * ((e.largura >> 1) + 1);
+    if (g.interna(x, y) && ANDA.has(g.em(x, y))) pontos.push({ tipo: 'luz', objeto: 'poste_tocha', x, y });
+  }
   const alcance = alcancaveis(g, spawns[0] as Celula, alturas);
   const livres: Celula[] = [];
   const ehLivre = new Uint8Array(n * n);
@@ -613,11 +622,11 @@ function platosDasEntradas(regiao: RegiaoDoMundo, base: Uint8Array, n: number): 
   const r: { x: number; y: number; raio: number; nivel: number }[] = [];
   for (const e of regiao.estruturas) {
     const escada = escadariaDaEntrada(e, 0);
-    if (!escada || escada.fim >= escada.chao) continue;
-    const cx = escada.x;
-    const cy = Math.round((e.y + escada.y) / 2);
+    if (!escada || e.tipo === 'torre') continue;
+    const cx = escada.x + (escada.comprimento >> 1);
+    const cy = escada.y;
     const aqui = base[Math.min(n - 1, Math.max(0, cy)) * n + Math.min(n - 1, Math.max(0, cx))] ?? 0;
-    r.push({ x: cx, y: cy, raio: Math.ceil(Math.max(e.largura, escada.y - e.y + 1) / 2) + 2, nivel: Math.max(aqui, -(escada.fim - escada.chao) + 1) });
+    r.push({ x: cx, y: cy, raio: Math.ceil(Math.max(e.largura + escada.comprimento, e.altura + escada.largura) / 2) + 2, nivel: Math.max(aqui, BALANCE_PADRAO.mundo.andares.entrada.desnivel + 1) });
   }
   return r;
 }
@@ -628,11 +637,13 @@ function escadariasNoRelevo(regiao: RegiaoDoMundo, alturas: Uint8Array, n: numbe
   for (const e of regiao.estruturas) {
     const molde = escadariaDaEntrada(e, 0);
     if (!molde) continue;
-    const frente = portaDa(e).frente;
-    const chao = alturas[Math.min(n - 1, frente.y) * n + frente.x] ?? 0;
+    const chao = alturas[Math.min(n - 1, Math.max(0, molde.y)) * n + Math.min(n - 1, Math.max(0, molde.x))] ?? 0;
     const escada = escadariaDaEntrada(e, chao);
     if (!escada) continue;
     for (const c of celulasDaEscadaria(escada)) if (c.x >= 0 && c.y >= 0 && c.x < n && c.y < n) alturas[c.y * n + c.x] = Math.max(0, alturaDoPasso(escada, c.passo));
+    // O arco: o vão na base da fachada, no fundo da escadaria.
+    const { porta } = portaDa(e);
+    if (porta.y >= 0 && porta.y < n) alturas[porta.y * n + porta.x] = escada.fim;
     r.push(escada);
   }
   return r;

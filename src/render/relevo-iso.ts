@@ -13,6 +13,7 @@ import { CELULA_PX } from './camera-calculo';
 import { clarear, escurecer } from './modelos/svg';
 import type { Projecao } from './projecao';
 import { relevoDaFase } from './relevo-tela';
+import { celulasDaEscadaria } from '../world/escadaria';
 
 /** A rocha e a borda de cada bioma. */
 const ROCHA: Readonly<Record<Bioma, { rocha: number; borda: number }>> = {
@@ -55,9 +56,16 @@ interface Face {
   bBaixo: { x: number; y: number };
 }
 
-function desenharFace(g: Graphics, f: Face, cor: number, borda: number, pxPorNivel: number, semente: number, neve: boolean): void {
+/** Marco 57 (28/11/2026, D-210): a face do exterior (rocha com capim), da caverna (rocha nua) ou da construção (alvenaria). */
+type Acabamento = 'natural' | 'rocha' | 'alvenaria';
+
+function desenharFace(g: Graphics, f: Face, cor: number, borda: number, pxPorNivel: number, semente: number, neve: boolean, acabamento: Acabamento = 'natural'): void {
   const alt = Math.max(f.aBaixo.y - f.a.y, f.bBaixo.y - f.b.y);
   const meio = (p: { x: number; y: number }, q: { x: number; y: number }, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+  if (acabamento === 'alvenaria') {
+    desenharAlvenaria(g, f, cor, pxPorNivel, semente);
+    return;
+  }
   // Marco 43 (D-177): o corpo em facetas low-poly (o estilo das rochas e das árvores pré-renderizadas): uma grade
   // torta de blocos, um nível por linha, cada bloco em dois triângulos (o de cima mais claro, a luz vem do alto);
   // mais escuro para o pé. As bordas laterais não entortam (a face vizinha casa sem fresta).
@@ -104,6 +112,11 @@ function desenharFace(g: Graphics, f: Face, cor: number, borda: number, pxPorNiv
     const m1 = meio(topo, pe, 0.4);
     g.moveTo(topo.x, topo.y + 2).lineTo(m1.x + (hash(semente, r, 6) - 0.5) * 5, m1.y).lineTo(pe.x, pe.y - 2).stroke({ width: 1.2, color: escurecer(cor, 0.5), alpha: 0.6 });
   }
+  // Na caverna, a quina é só a rocha mais clara (sem capim).
+  if (acabamento === 'rocha') {
+    g.moveTo(f.a.x, f.a.y).lineTo(f.b.x, f.b.y).stroke({ width: 1.5, color: clarear(cor, 0.25), alpha: 0.6 });
+    return;
+  }
   // A borda de cima: o capim (ou a neve) que pende da quina, em dentes.
   const dentes = 5;
   const pontos: number[] = [f.a.x, f.a.y - 1, f.b.x, f.b.y - 1];
@@ -117,11 +130,52 @@ function desenharFace(g: Graphics, f: Face, cor: number, borda: number, pxPorNiv
   g.moveTo(f.a.x, f.a.y).lineTo(f.b.x, f.b.y).stroke({ width: 1.2, color: clarear(borda, 0.3), alpha: 0.7 });
 }
 
+/**
+ * Marco 57 (28/11/2026, D-210): a face de alvenaria (a borda dos terraços da construção): fiadas de blocos de um nível,
+ * com as juntas desencontradas, a argamassa escura e a laje do coroamento clara em cima.
+ */
+function desenharAlvenaria(g: Graphics, f: Face, cor: number, pxPorNivel: number, semente: number): void {
+  const meio = (p: { x: number; y: number }, q: { x: number; y: number }, t: number) => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t });
+  g.poly([f.a.x, f.a.y, f.b.x, f.b.y, f.bBaixo.x, f.bBaixo.y, f.aBaixo.x, f.aBaixo.y]).fill(escurecer(cor, 0.55));
+  const alt = Math.max(f.aBaixo.y - f.a.y, f.bBaixo.y - f.b.y);
+  const fiadas = Math.max(1, Math.round(alt / pxPorNivel));
+  for (let j = 0; j < fiadas; j++) {
+    const t0 = j / fiadas;
+    const t1 = (j + 1) / fiadas;
+    const blocos = 2 + (j % 2);
+    for (let i = 0; i < blocos; i++) {
+      const u0 = i / blocos + 0.03;
+      const u1 = (i + 1) / blocos - 0.03;
+      const pt = (u: number, t: number) => meio(meio(f.a, f.b, u), meio(f.aBaixo, f.bBaixo, u), t);
+      const v = (hash(semente, i * 5 + j, 13) - 0.5) * 0.22;
+      const tom = escurecer(v >= 0 ? clarear(cor, v) : escurecer(cor, -v), 0.12 * t0);
+      const a = pt(u0, t0 + 0.06);
+      const b = pt(u1, t0 + 0.06);
+      const c = pt(u1, t1 - 0.04);
+      const d = pt(u0, t1 - 0.04);
+      g.poly([a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y]).fill(tom);
+      g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 1, color: clarear(tom, 0.2), alpha: 0.5 });
+    }
+  }
+  // O coroamento: a laje clara na quina de cima.
+  const c0 = meio(f.a, f.aBaixo, Math.min(0.25, 3 / Math.max(1, alt)));
+  const c1 = meio(f.b, f.bBaixo, Math.min(0.25, 3 / Math.max(1, alt)));
+  g.poly([f.a.x, f.a.y - 1.5, f.b.x, f.b.y - 1.5, c1.x, c1.y, c0.x, c0.y]).fill(clarear(cor, 0.22));
+}
+
+/** A cor da rocha da face no subsolo (a do tema seria mais fiel; esta casa com a pedra das paredes das masmorras). */
+const ROCHA_DO_SUBSOLO = { caverna: { rocha: 0x4d4842, borda: 0x5d5850 }, construido: { rocha: 0x7a7266, borda: 0x8a8276 } } as const;
+
 export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao): PenhascosIso | null {
   const relevo = relevoDaFase(fase);
   if (!relevo) return null;
   const { largura: w, altura: h, cantos, pxPorNivel } = relevo;
-  const estilo = (fase.bioma && fase.bioma in ROCHA ? ROCHA[fase.bioma as Bioma] : null) ?? ROCHA.campo;
+  const acabamentoDaFase: Acabamento = fase.subsolo === 'construido' ? 'alvenaria' : fase.subsolo === 'caverna' ? 'rocha' : 'natural';
+  // Marco 57 (D-210): no exterior, as paredes da escadaria de entrada são alvenaria (a rampa, rocha nua).
+  const daEscada = new Map<number, Acabamento>();
+  if (!fase.subsolo) for (const e of fase.escadarias ?? []) for (const c of celulasDaEscadaria(e)) daEscada.set(c.y * w + c.x, e.forma === 'degraus' ? 'alvenaria' : 'rocha');
+  const acabamentoEntre = (a: number, b: number): Acabamento => daEscada.get(a) ?? daEscada.get(b) ?? acabamentoDaFase;
+  const estilo = fase.subsolo ? ROCHA_DO_SUBSOLO[fase.subsolo] : (fase.bioma && fase.bioma in ROCHA ? ROCHA[fase.bioma as Bioma] : null) ?? ROCHA.campo;
   const neve = fase.bioma === 'neve';
   const sul = escurecer(estilo.rocha, 0.2);
   const leste = escurecer(estilo.rocha, 0.42);
@@ -160,7 +214,7 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao): P
         const ne = cantos[kb + 1] ?? 0;
         if ((so - no) * pxPorNivel > VAO_MINIMO || (se - ne) * pxPorNivel > VAO_MINIMO) {
           g ??= new Graphics();
-          desenharFace(g, { a: tela(x, y + 1, so), b: tela(x + 1, y + 1, se), aBaixo: tela(x, y + 1, Math.min(so, no)), bBaixo: tela(x + 1, y + 1, Math.min(se, ne)) }, sul, estilo.borda, pxPorNivel, x * 7 + y * 13, neve);
+          desenharFace(g, { a: tela(x, y + 1, so), b: tela(x + 1, y + 1, se), aBaixo: tela(x, y + 1, Math.min(so, no)), bBaixo: tela(x + 1, y + 1, Math.min(se, ne)) }, sul, estilo.borda, pxPorNivel, x * 7 + y * 13, neve, acabamentoEntre(y * w + x, (y + 1) * w + x));
         }
       }
       // Leste: os cantos nordeste e sudeste daqui contra o noroeste e o sudoeste da do lado.
@@ -172,7 +226,7 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao): P
         const so = cantos[kl + 3] ?? 0;
         if ((ne - no) * pxPorNivel > VAO_MINIMO || (se - so) * pxPorNivel > VAO_MINIMO) {
           g ??= new Graphics();
-          desenharFace(g, { a: tela(x + 1, y, ne), b: tela(x + 1, y + 1, se), aBaixo: tela(x + 1, y, Math.min(ne, no)), bBaixo: tela(x + 1, y + 1, Math.min(se, so)) }, leste, estilo.borda, pxPorNivel, x * 11 + y * 5 + 3, neve);
+          desenharFace(g, { a: tela(x + 1, y, ne), b: tela(x + 1, y + 1, se), aBaixo: tela(x + 1, y, Math.min(ne, no)), bBaixo: tela(x + 1, y + 1, Math.min(se, so)) }, leste, estilo.borda, pxPorNivel, x * 11 + y * 5 + 3, neve, acabamentoEntre(y * w + x, y * w + x + 1));
         }
       }
     }

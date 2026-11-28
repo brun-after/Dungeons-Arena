@@ -19,6 +19,8 @@ import { estoqueDeDungeon } from './lojas-mundo';
 import { andaresDe, pedidoDoAndar, perigoDoAndar, salasDoAndar } from './andares';
 import { esbocarAndar } from '../world/subsolo/andar';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
+import { passavel } from '../world/fase';
+import { novoObjeto } from '../world/objeto-novo';
 import type { EsbocoDoSubsolo } from '../world/subsolo/esboco';
 import type { CovilDoMundo, MasmorraDoMundo, MaterialDeInimigo, Reino, RegiaoDoMundo, RegrasDePerigo } from './reino';
 
@@ -168,6 +170,16 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
   if (!r.ok) throw new Error(`${lugar.tipo} ${dados.id} inválida: ${r.erro}`);
   // Marco 57 (D-210): o relevo e as escadarias do andar (as que levam a outro lugar trocam quem pisa no fim delas).
   const torre = gerado.torre;
-  const ctx = { ...r.ctx, fase: { ...r.ctx.fase, alturas: gerado.esboco.alturas, escadarias: gerado.esboco.escadarias, andar: { numero: andar, total, ...(torre && { torre }) } } };
-  return { ctx, estado: estadoInicialDaFase(ctx), exterior: null };
+  const ctx = { ...r.ctx, fase: { ...r.ctx.fase, alturas: gerado.esboco.alturas, escadarias: gerado.esboco.escadarias, subsolo: gerado.esboco.forma, andar: { numero: andar, total, ...(torre && { torre }) } } };
+  const estado = estadoInicialDaFase(ctx);
+  // As tochas dos dois lados do pé de cada escadaria que leva a outro lugar (a luz que marca a saída no escuro).
+  for (const [i, e] of gerado.esboco.escadarias.entries()) {
+    if (e.papel === 'interna') continue;
+    for (const lado of [-1, 1]) {
+      const x = e.x - e.dx - e.dy * lado * ((e.largura >> 1) + 1);
+      const y = e.y - e.dy + e.dx * lado * ((e.largura >> 1) + 1);
+      if (passavel(ctx.fase, x, y)) estado.objetos.push(novoObjeto(`tocha-escada-${String(i)}-${String(lado)}`, 'poste_tocha', x, y));
+    }
+  }
+  return { ctx, estado, exterior: null };
 }
