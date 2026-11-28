@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.24 · **Data:** 27/11/2026
+**Versão:** 0.25 · **Data:** 28/11/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -82,6 +82,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Andares no id do lugar** (marco 56, D-209): o andar n > 1 de uma masmorra é `masmorra:<id>:<n>`, uma sala por andar
   na mesma instância; quantos e quantas salas vêm de `mundo/andares.ts`, e as escadas (subir, descer, o grupo junto) de
   `mundo/escadas.ts`. Descoberta e aviso usam `idBaseDoLugar`; nada de campo novo na ficha para o andar.
+  Marco 57 (D-210): o andar é contínuo, esboçado em `world/subsolo/` (caverna ou construção, pela profundidade em
+  `balance.mundo.andares.tipos`); escadaria é dado (`world/escadaria.ts`) e troca quem pisa no fim, sem tecla; a
+  entrada à vista sai de `mundo/entradas.ts`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

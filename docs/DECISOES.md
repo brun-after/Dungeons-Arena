@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.67 · **Data:** 27/11/2026
+**Versão:** 1.68 · **Data:** 28/11/2026
 
 > **Histórico**
+> - **1.68 (28/11/2026)**: D-210: as descidas refeitas (a escadaria de entrada à vista, os andares contínuos de caverna ou de terraços, o gatilho pisando, mais fundo mais escuro e perigoso).
 > - **1.67 (27/11/2026)**: D-209: as escadas e os andares das masmorras do Mundo (um andar por sala, o chefe no último, o grupo desce junto, a descida na tela).
 > - **1.66 (26/11/2026)**: D-206, continuação: a fusão refaz a assinatura do núcleo na matéria da liga (o espinho de terra com fogo é lava incandescente).
 > - **1.65 (26/11/2026)**: D-208: o Mundo contínuo no cliente (o carimbo comum, as regiões do trabalhador, uma cena só, mapa, guia e minimapa no atlas) e o `continuo` ligado com 100 por canal.
@@ -6947,6 +6948,53 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-210 — As descidas: andares contínuos e escadarias que se andam (28/11/2026)
+
+**Problema.** As escadas do D-209 não eram o que se pediu: a porta continuava um portal na fachada, a escada era um
+desenho de uma célula que pedia E, e cada andar era o mesmo emaranhado de salas e corredores de antes, só repartido. O
+pedido: a escada à vista no mundo aberto, descida a pé (na metade, o carregamento, e dentro a outra metade até o
+andar 1); cada andar contínuo, não salas ligadas; escadarias grandes, de várias células, percorridas andando, de
+formas variadas; nas cavernas, rampas acidentadas e penhascos curtos no lugar dos degraus; mais fundo, mais escuro e
+mais perigoso, com o tipo podendo mudar no caminho (a cripta que vira caverna lá embaixo); e o grupo levado junto.
+
+**Decisão.**
+- **A escadaria é um dado** (`world/escadaria.ts`): papel (`chegada`, `descida`, `saida`, `entrada`, `interna`), forma
+  (`degraus` ou `rampa`), o passo 0 no chão, o sentido, o comprimento, a largura e as alturas do chão ao fim
+  (`alturaDoPasso`). O fim é o gatilho: **quem pisa no último passo troca de lugar**, sem tecla. Chega-se três passos
+  antes do fim da escadaria do outro lado (`passoDeChegada`), então não se volta na hora. A `Fase` ganha
+  `escadarias` e `subsolo`.
+- **A entrada à vista** (`mundo/entradas.ts`): toda estrutura não escondida ganha a escadaria de entrada no exterior,
+  rente ao lado sul da fachada, descendo de oeste para leste até o arco (no isométrico, quem desce para o norte sobe na
+  tela e a descida some; para leste, ela se vê inteira). A torre sobe. A caverna e a mina descem por rampa
+  (`balance.mundo.andares.tipos`). O gerador do exterior cava a vala com a borda de alvenaria (ou de rocha na rampa),
+  ergue o platô em volta para a descida caber e põe as tochas no pé; a `frente` da porta passa a ser o topo da
+  escadaria (`portaDa`). A estrutura escondida segue com a porta de antes (`porta_estrutura`).
+- **Os andares contínuos** (`world/subsolo/`): um andar é um lugar só, esboçado antes de povoar (`esbocarAndar`), na
+  forma que o tipo pede naquela profundidade (`tipos.<tipo>.andares`: a cripta, o templo e o castelo são construídos
+  nos dois primeiros e caverna daí para baixo). A **caverna** sai de um autômato de células (a maior mancha), com
+  encostas suaves e plataformas que viram penhascos curtos (que se escalam ou se descem num pulo, D-191). A
+  **construção** é um salão de contorno recortado, partido em terraços de alturas diferentes, com escadarias largas de
+  degraus entre eles (`interna`, que não troca nada), arcadas entre os do mesmo nível e colunatas nos grandes. As
+  escadarias de chegada e de baixo são cavadas da borda do andar para fora, pela rocha, a de baixo a pelo menos 60% do
+  caminho a pé. O `gerarFase` povoa o esboço: o chefe na área mais longe, a saída no fim da escadaria de baixo.
+- **Mais fundo** (`perigoDoAndar`, `luzDoAndar`): cada andar soma `nivelPorAndar` (2) ao nível dos monstros e
+  `inimigosExtraACada` (2) inimigos; a luz de quem joga encolhe `luzPctPorAndar` (10%) por andar, até `luzPctMin`
+  (55%).
+- **As trocas** (`mundo/escadas.ts → passoDaEscada`, na sala por `conferirEscadas`): a entrada leva ao andar 1 numa
+  instância (`instanciaDaEntrada`); o fim da descida, ao próximo andar na mesma instância; o fim da chegada, ao de cima
+  (na descida dele) ou, no andar 1, de volta ao topo da escadaria de entrada; a saída do último andar só abre com o
+  chefe morto. **O grupo é levado junto**: quem é do mesmo grupo e está a até `raioDoGrupo` (8) células vai também.
+- **Na tela** (`render/escadarias-iso.ts`): cada célula da escadaria ganha o piso de pedra na altura do passo, o
+  espelho e a quina; as de degraus, o corrimão de ferro dos dois lados; a rampa, pedras soltas. A face do relevo ao
+  lado da escadaria é de alvenaria ou de rocha (`relevo-iso.ts`), a rocha em volta sobe junto com ela
+  (`relevo-tela.ts`), a fachada fica no próprio chão e o arco desce até o pé da escadaria. Na metade, a tela de
+  descida de antes (`ui/escada-tela.ts`) cobre a troca.
+- **Sai do D-209**: o desenho de escada de uma célula (`render/escadas.ts`), as dicas com E e o `escadaPerto`. Ficam o
+  id do andar, a sala por andar, `andaresDe` e `salasDoAndar`.
+
+**Limites conhecidos.** As paredes da vala, no isométrico, só se veem pelas faces sul e leste; a do norte fica atrás
+da escadaria. O covil continua de um andar. O dragão força o andar construído (os terraços grandes e o vão largo dele).
 
 ## D-209 — As escadas e os andares das masmorras do Mundo (27/11/2026)
 

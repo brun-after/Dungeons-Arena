@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.70 · **Data:** 27/11/2026
+**Versão do documento:** 3.71 · **Data:** 28/11/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.71 (28/11/2026)**: marco 57: as descidas das masmorras refeitas, com andares contínuos e escadarias que se andam (D-210).
 > - **3.70 (27/11/2026)**: marco 56: as escadas e os andares das masmorras do Mundo (D-209).
 > - **3.69 (26/11/2026)**: marco 55: o Mundo contínuo no cliente, e ligado (D-208).
 > - **3.68 (26/11/2026)**: marco 54: o Mundo contínuo no núcleo e no servidor, ainda desligado (D-207).
@@ -390,6 +391,20 @@ formas novas (a bola de fogo em parábola, o trovão do céu, o sopro gélido em
 aterrorizado (foge), iludido (as skills caem nele mesmo) ou sem visão (ninguém é alvo; na tela, os outros somem).
 
 Detalhes em D-194 e D-195.
+
+### Marco 57 — as descidas (28/11/2026)
+
+As escadas do 56 refeitas como deviam ser.
+- **A entrada à vista.** A escadaria desce rente à fachada da cripta, do templo ou do castelo, com corrimão e tochas;
+  nas cavernas e minas, uma rampa de pedra. Desce-se andando: na metade, o carregamento, e dentro se anda o resto até o
+  primeiro andar. A torre sobe.
+- **Andares contínuos.** Cada andar é um lugar só: a caverna natural, com encostas e penhascos curtos, ou o salão de
+  pedra em terraços ligados por escadarias largas, com arcadas e colunatas.
+- **Sem botão.** Quem chega ao fim de uma escadaria troca de andar; quem é do grupo e está perto vai junto.
+- **Mais fundo, pior.** Cada andar tem monstros mais fortes, em maior número, e menos luz, e a cripta vira caverna lá
+  embaixo.
+
+Detalhes em D-210.
 
 ### Marco 56 — escadas e andares nas masmorras (27/11/2026)
 
