@@ -21,6 +21,7 @@ import { fonteDoProjetil } from '../projeteis-variacoes';
 import { construirEfeito } from '../registro-efeitos';
 import { criarSolo, soloDaEntrega } from '../solos';
 import { chegarPortador } from './portador';
+import { contarFissura } from '../elos-forma';
 import { direcaoEm, pontoEm } from './rota';
 
 /** Anda `passo` células na rota (a posição, a direção do voo e o que ainda falta). */
@@ -152,6 +153,8 @@ export function depoisDoAcerto(estado: EstadoJogo, ctx: ContextoSimulacao, p: Pr
     }
   }
   const c = celulaOcupada(alvo);
+  // Marco 58 (D-212): cada grão que acerta deixa uma fissura para o elo seguinte.
+  if (e.corpo === 'graos') contarFissura(estado, p);
   const origem = { id: p.donoId, x: Math.round(p.x - p.dirX), y: Math.round(p.y - p.dirY), acaoId: p.acaoId };
   if (e.corpo === 'grande') {
     // O corpo grande quebra o escudo, empurra e respinga em volta.

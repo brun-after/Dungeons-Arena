@@ -299,7 +299,25 @@
     "volta": { "danoPct": 75, "trazPct": 40, "velocidade": 10 },
     "invocacao": { "escudoPctVida": 8, "escudoMs": 4000 },
     "graos": { "quantidade": 10, "pctCada": 11, "espalhamento": 0.6, "intervaloMs": 25, "toque": 0.45 },
-    "grande": { "velocidadePct": 65, "danoPct": 260, "toque": 1, "raioImpacto": 1, "respingoPct": 60, "empurra": 1 }
+    "grande": { "velocidadePct": 65, "danoPct": 260, "toque": 1, "raioImpacto": 1, "respingoPct": 60, "empurra": 1 },
+    "elos": {
+      "_doc": "Marco 58 (29/11/2026, D-212): os elos de forma (o que a anterior deixa e a de agora pede) e o ritmo dos elos seguidos.",
+      "janelaMs": 2500, "raio": 2,
+      "lista": [
+      {"id": "chao_preparado", "sai": ["chao", "trilha"], "pede": "sobe", "danoPct": 30},
+      {"id": "derrubar_e_cair", "sai": ["derruba"], "pede": "ceu", "danoPct": 35},
+      {"id": "preso_nao_desvia", "sai": ["preso"], "pede": "lenta", "danoPct": 25},
+      {"id": "fissuras", "sai": ["fissura"], "pede": "grande", "danoPct": 0},
+      {"id": "exposicao_herdada", "sai": ["exposto"], "pede": "qualquer", "danoPct": 30},
+      {"id": "cerco", "sai": ["cerco"], "pede": "conv", "danoPct": 40},
+      {"id": "orbita_carregada", "sai": ["orbita"], "pede": "salva", "danoPct": 30},
+      {"id": "ida_e_volta", "sai": ["volta"], "pede": "ida", "danoPct": 25}
+      ],
+      "porFissuraPct": 8, "fissuraMaxPct": 60,
+      "ritmoPct": [0, 0, 10, 20, 30], "tetoPct": 90,
+      "pvpFator": 0.5, "pvpRitmoMaxPct": 15,
+      "porPecaPct": 15, "pecaMaxPct": 90
+    }
   },
   "economia": {
     "ouroInicial": 15,

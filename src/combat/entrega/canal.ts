@@ -15,6 +15,7 @@ import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
 import { acaoBloqueada, aplicarEfeito } from '../efeitos';
 import { construirEfeito } from '../registro-efeitos';
+import { registrarExposicao } from '../elos-forma';
 import { celulasDaLinha } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
 import { aplicarImpacto } from '../golpe';
@@ -149,6 +150,7 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
     const tirou = Math.max(0, antes - alvo.hp);
     if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y }, null, saida);
     c.exposicao[alvo.id] = Math.min(r.feixe.exposicaoMaxPct, exp + r.feixe.exposicaoPorPulsoPct);
+    registrarExposicao(ator, c.habilidadeId, c.exposicao[alvo.id] ?? 0);
   });
 }
 

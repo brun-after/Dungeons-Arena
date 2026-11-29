@@ -1,3 +1,4 @@
+import type { EloDeForma } from '../combat/elos-forma';
 import type { Interacao } from './interacao-tipos';
 import type { MemoriaTatica } from '../combat/estado-tatico';
 // Entidade (§2.5). Só dados, para clonar, comparar no digest e gravar em checkpoint.
@@ -474,6 +475,8 @@ export interface Entidade {
    * inimigos atingiu e se abateu.
    */
   ultimaDePapel?: { id: string; papel: string; tick: number; alvoId: EntidadeId | null; atingidos: number; abateu: boolean; alvos: EntidadeId[]; miraX: number; miraY: number };
+  /** Marco 58 (D-212): o que a última skill deixou para o elo de forma seguinte e o ritmo (combat/elos-forma.ts). */
+  elo?: EloDeForma;
   /** Marco 40 (13/11/2026, D-164): o movimento da classe — a mecânica ativa, as recargas das cargas e o modo em curso. */
   movimentoClasse?: EstadoMovimento;
   /** Marco 18 (D-069): a fase em que o renascer do item já foi usado ('' = disponível). */
@@ -754,6 +757,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     } } : {}),
     ...(e.feras ? { feras: Object.fromEntries(Object.entries(e.feras).map(([k, v]) => [k, { ...v }])) } : {}),
     ...(e.ultimaDePapel ? { ultimaDePapel: { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] } } : {}),
+    ...(e.elo ? { elo: { ...e.elo, sai: [...e.elo.sai] } } : {}),
     ...(e.trilhaClasse ? { trilhaClasse: { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus } } : {}),
     ...(e.mira ? { mira: { ...e.mira } } : {}),
     ...(e.deslize ? { deslize: { ...e.deslize } } : {}),

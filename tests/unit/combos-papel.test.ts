@@ -97,14 +97,38 @@ describe('combos de papel (D-163)', () => {
 });
 
 describe('combos assinados das classes (D-163)', () => {
-  it('são seis por classe, entre skills da classe', () => {
-    const porClasse = new Map<string, number>();
+  // Marco 58 (29/11/2026, D-212): todas as classes com os mesmos combos — 10 assinados (classe + classe), 10 de ofício
+  // (classe + qualquer skill comum de um núcleo, metade em cada sentido) e 3 que fecham com o kit inicial.
+  it('são iguais entre as classes: 10 assinados, 10 de ofício e 3 no kit inicial', () => {
+    const nucleos = new Set([...CONTEUDO.definicoes.values()].map((d) => d.nucleo).filter((n) => n !== undefined));
+    const porClasse = new Map<string, { assinados: number; oficio: number; ida: number; kit: number; usos: Map<string, number> }>();
     for (const k of CONTEUDO.combosAssinados.values()) {
-      porClasse.set(k.classe, (porClasse.get(k.classe) ?? 0) + 1);
       const c = obter(CONTEUDO.classes.get(k.classe));
-      for (const id of [k.antes, k.depois]) expect([...c.exclusivas, ...c.saidas]).toContain(id);
+      const daClasse = [...c.exclusivas, ...c.saidas];
+      const conta = porClasse.get(k.classe) ?? { assinados: 0, oficio: 0, ida: 0, kit: 0, usos: new Map<string, number>() };
+      porClasse.set(k.classe, conta);
+      const comum = [k.antes, k.depois].find((x) => x.startsWith('@'));
+      for (const id of [k.antes, k.depois]) {
+        if (id === comum) expect(nucleos, k.id).toContain(id.slice(1));
+        else expect(daClasse, k.id).toContain(id);
+      }
+      const geral = CONTEUDO.definicoes.get(c.geralInicial ?? '')?.nucleo;
+      if (comum) {
+        conta.oficio++;
+        if (k.antes === comum) conta.ida++;
+        if (comum === `@${geral ?? ''}` && [k.antes, k.depois].some((x) => c.iniciais.includes(x))) conta.kit++;
+      } else {
+        conta.assinados++;
+        for (const id of [k.antes, k.depois]) conta.usos.set(id, (conta.usos.get(id) ?? 0) + 1);
+        if (c.iniciais.includes(k.antes) && c.iniciais.includes(k.depois)) conta.kit++;
+      }
     }
-    expect([...porClasse.values()]).toEqual([6, 6, 6, 6, 6]);
+    expect(porClasse.size).toBe(5);
+    for (const [classe, conta] of porClasse) {
+      expect({ classe, assinados: conta.assinados, oficio: conta.oficio, ida: conta.ida, kit: conta.kit }).toEqual({ classe, assinados: 10, oficio: 10, ida: 5, kit: 3 });
+      const c = obter(CONTEUDO.classes.get(classe));
+      for (const id of c.exclusivas.filter((x) => x !== 'retorno_ao_punho' || classe !== 'aventureiro')) expect(conta.usos.get(id) ?? 0, `${classe}: ${id}`).toBeGreaterThanOrEqual(2);
+    }
   });
 
   it('o assinado vem no lugar do de papel: o Aríete aumenta a área do tremor', () => {

@@ -1,4 +1,4 @@
-// D-175 (15/11/2026): o gesto do núcleo. As 89 skills comuns saem de 20 núcleos (projétil, explosão, prisão…), e
+// D-175 (15/11/2026): o gesto do núcleo. As 109 skills comuns (marco 58, D-212) saem de 27 núcleos (projétil, explosão, prisão…), e
 // algumas dividiam a mesma assinatura com outra de núcleo diferente. Agora cada núcleo assina a skill com o seu gesto,
 // feito à mão e na cor do elemento: o que a skill é (o núcleo) se lê junto do que ela é feita (a assinatura e o
 // elemento). Com a troca de matéria das que dividem assinatura (transmutacao.ts), nenhuma skill comum repete o visual
@@ -21,6 +21,8 @@ export interface PalcoDoNucleo {
 export const NUCLEOS_COM_GESTO = [
   'projetil', 'explosao', 'feixe', 'cadeia', 'campo', 'nova', 'investida', 'recuo', 'maldicao', 'prisao',
   'muro', 'escudo', 'cura', 'dreno', 'invocar', 'armadilha', 'marca', 'grito', 'chuva', 'postura',
+  // Marco 58 (29/11/2026, D-212): os sete núcleos das formas.
+  'fragmentos', 'amarra', 'circulo', 'fio', 'lance', 'detonar', 'rastro',
 ] as const;
 export type NucleoComGesto = (typeof NUCLEOS_COM_GESTO)[number];
 export const ehNucleoComGesto = (v: string | null | undefined): v is NucleoComGesto => !!v && (NUCLEOS_COM_GESTO as readonly string[]).includes(v);
@@ -109,6 +111,21 @@ const GESTOS: Readonly<Record<NucleoComGesto, (c: CenaVfx, g: PalcoDoNucleo) => 
     feixe(c, g.em, acima(g.em, 2.2), g.cor, 1.1, 620);
     orbitar(c, () => acima(g.em, 0.6), 'runa2', clarear(g.cor, 0.4), { n: 2, raio: 0.6, ms: 1200, voltas: 1.5, tamanho: 0.5, aditivo: true });
   },
+  // Marco 58 (D-212): os sete núcleos das formas.
+  /** Fragmentos: as trincas ficam no alvo — cinco estilhaços cravados que piscam e somem devagar. */
+  fragmentos: (c, g) => { emVolta(g.em, 0.45, 5, 0.2).forEach((p, k) => { tween(c, { textura: 'estilhaco', de: p, s: [0.35, 0.3], a: [1, 0], rot: [k, k], cor: clarear(g.cor, 0.5), aditivo: true, ms: 1100, atrasoMs: k * 40 }); }); },
+  /** Amarra: a âncora desce sobre o alvo e o círculo de corrente fecha no chão. */
+  amarra: (c, g) => { cair(c, g.em, 'algema', clarear(g.cor, 0.3), { altura: 2.4, ms: 260, tamanho: 0.9, aditivo: true }); circuloNoChao(c, () => g.em, 'elo', g.cor, 1.4, 1400, -0.6); },
+  /** Círculo: os círculos de onde a magia saiu ficam acesos atrás de quem lança. */
+  circulo: (c, g) => { const de = g.de ?? g.em; emVolta(de, 1.2, 4, Math.PI / 4).forEach((p, k) => { tween(c, { textura: 'runa1', de: acima(p, 0.6), s: [0.3, 0.6], a: [1, 0], rot: [0, 1.4], cor: clarear(g.cor, 0.4), aditivo: true, ms: 1600, atrasoMs: k * 60 }); }); },
+  /** Fio: um fio dourado fica esticado entre a mão e o alvo depois do feixe, e se rompe. */
+  fio: (c, g) => { if (g.de) feixe(c, g.de, g.em, clarear(g.cor, 0.6), 0.08, 700); tween(c, { textura: 'olho', de: acima(g.em, 0.9), s: [0.2, 0.6], sy: [0.05, 0.5], a: [1, 0], cor: g.cor, aditivo: true, ms: 600, curva: elastica }); },
+  /** Lance: o peso afunda o chão — uma cratera escura e a poeira que sobe em anel. */
+  lance: (c, g) => { tween(c, { textura: 'choque', de: g.em, s: [0.6, 1.8], sy: [0.3, 0.9], a: [0.9, 0], cor: 0x2a2018, ms: 900, noChao: true }); ondaDeChoque(c, g.em, clarear(g.cor, 0.2), 1.6 + g.raio * 0.3, 420); },
+  /** Detonar: tudo o que estava preparado acende ao mesmo tempo — colunas curtas sobem dos pontos em volta. */
+  detonar: (c, g) => { const r = Math.max(1, g.raio); emVolta(g.em, r * 0.8, 5, 0.6).forEach((p, k) => { brotar(c, p, 'feixe', clarear(g.cor, 0.4), 0.8, 380, true, k * 50); }); cupula(c, () => g.em, g.cor, 420, r * 0.6); },
+  /** Rastro: pegadas da magia ficam no chão atrás dela, apagando uma a uma. */
+  rastro: (c, g) => { const de = g.de ?? g.em; for (let k = 1; k <= 4; k++) tween(c, { textura: 'cintilar', de: { x: de.x + ((g.em.x - de.x) * k) / 5, y: de.y + ((g.em.y - de.y) * k) / 5 }, s: [0.5, 0.3], a: [1, 0], cor: clarear(g.cor, 0.3), aditivo: true, ms: 1400, atrasoMs: k * 120, noChao: true }); },
 };
 
 /** O gesto do núcleo da skill comum (nada para quem não tem núcleo). */

@@ -13,6 +13,7 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { aplicarEfeito } from './efeitos';
 import { aplicarEspeciais, lerEspeciais, type EspecialDeCombo } from './combos-especiais';
 import { comComboDePapel } from './combos-papel';
+import { aplicarElos } from './elos-forma';
 import { agendarFase } from './fases';
 import type { Habilidade } from './habilidades';
 import { ajustar, lerAjustes, type AjustesLeitura } from './leituras';
@@ -71,22 +72,32 @@ export function lerAssinados(json: unknown): { assinados: Map<string, ComboAssin
   return { assinados: saida, erros: l.erros };
 }
 
+/**
+ * Marco 58 (D-212): uma ponta do combo é o id de uma skill ou `@<núcleo>` (o combo de ofício, a skill de classe com
+ * qualquer skill comum daquele núcleo, em qualquer elemento).
+ */
+export const casaPonta = (ctx: ContextoSimulacao, ponta: string, id: string): boolean => ponta === id || (ponta.startsWith('@') && ctx.conteudo.definicoes.get(id)?.nucleo === ponta.slice(1));
+
 /** O assinado que a skill de agora fecha com a anterior (sem olhar o alvo). */
-function assinadoDe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, habId: string): ComboAssinado | null {
+function assinadoDe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): ComboAssinado | null {
   const u = ator.ultimaDePapel;
   if (!u || estado.tick - u.tick > ticksDe(ctx.conteudo.combosDePapel.janelaMs)) return null;
-  for (const k of ctx.conteudo.combosAssinados.values()) if (k.antes === u.id && k.depois === habId) return k;
+  for (const k of ctx.conteudo.combosAssinados.values()) if (casaPonta(ctx, k.antes, u.id) && casaPonta(ctx, k.depois, hab.id)) return k;
   return null;
 }
 
 /** No início da ação: a skill que fecha um assinado "sem conjuração" sai na hora (0), senão inteira (1). */
 export function fatorDeConjuracaoDoCombo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): number {
-  return assinadoDe(estado, ctx, ator, hab.id)?.semConjuracao ? 0 : 1;
+  return assinadoDe(estado, ctx, ator, hab)?.semConjuracao ? 0 : 1;
 }
 
-/** No lançamento: o combo assinado, ou, sem ele, o de papel. Devolve a skill de agora mudada. */
+/** No lançamento: o combo assinado (ou, sem ele, o de papel) e depois o elo de forma (D-212), que soma com os dois. */
 export function comCombosDoLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]): Habilidade {
-  const k = assinadoDe(estado, ctx, ator, hab.id);
+  return aplicarElos(estado, ctx, ator, combosDoLancamento(estado, ctx, ator, hab, alvo, mira, saida), alvo, mira, saida);
+}
+
+function combosDoLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]): Habilidade {
+  const k = assinadoDe(estado, ctx, ator, hab);
   const u = ator.ultimaDePapel;
   if (!k || !u || (k.condicao === 'mesmo_alvo' && !(alvo && u.alvoId === alvo.id))) return comComboDePapel(estado, ctx, ator, hab, alvo, mira, saida);
   let h: Habilidade = k.ajustes ? ajustar({ ...hab }, k.ajustes) : { ...hab };

@@ -48,4 +48,30 @@ export interface RegrasEntrega {
   graos: { quantidade: number; pctCada: number; espalhamento: number; intervaloMs: number; toque: number };
   /** Grande: % da velocidade, % do golpe, o toque, o raio do impacto, o respingo em volta e o empurrão. */
   grande: { velocidadePct: number; danoPct: number; toque: number; raioImpacto: number; respingoPct: number; empurra: number };
+  /** Marco 58 (29/11/2026, D-212): os elos de forma e o ritmo (combat/elos-forma.ts). */
+  elos: RegrasElos;
+}
+
+/** Um elo: o que a skill anterior deixou (`sai`) e o que a de agora pede (`pede`), e o dano a mais. */
+export interface EloDeFormaDef { id: string; sai: readonly string[]; pede: string; danoPct: number }
+
+export interface RegrasElos {
+  /** Quanto tempo depois da anterior a de agora ainda fecha o elo. */
+  janelaMs: number;
+  /** Até que distância (em células) da mira anterior a de agora conta como "no mesmo lugar". */
+  raio: number;
+  lista: readonly EloDeFormaDef[];
+  /** Fissuras: o dano a mais por grão que acertou e o teto. */
+  porFissuraPct: number;
+  fissuraMaxPct: number;
+  /** O dano a mais do ritmo pelo degrau (o índice é quantos elos seguidos, de 0 a 4). */
+  ritmoPct: readonly number[];
+  /** O teto do dano a mais de um golpe pelos elos (elo, ritmo e detonação somados). */
+  tetoPct: number;
+  /** Contra quem tem ficha (o PvP): o fator do bônus e o teto do ritmo. */
+  pvpFator: number;
+  pvpRitmoMaxPct: number;
+  /** O Detonar: o dano a mais por peça consumida (chão, trilha, giro ou pulso no alvo) e o teto. */
+  porPecaPct: number;
+  pecaMaxPct: number;
 }

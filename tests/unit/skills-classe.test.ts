@@ -43,8 +43,9 @@ describe('skills de classe e ultimates (Grimório v1.2)', () => {
   });
 
   // Marco 40 (13/11/2026, D-163): os 48 combos feitos só de skills de uma classe saíram (os assinados ficam no lugar).
-  it('os 119 combos que ficaram do Grimório, sem cruzar classes', () => {
-    expect(CONTEUDO.combos.size).toBe(119);
+  // Marco 58 (29/11/2026, D-212): os 46 que tinham skill de classe saíram (os de ofício, por núcleo, ficam no lugar).
+  it('os 73 combos que ficaram do Grimório, sem skill de classe', () => {
+    expect(CONTEUDO.combos.size).toBe(73);
     const doCatalogo = new Set(catalogo.combos.map((c) => c.nome));
     for (const c of CONTEUDO.combos.values()) expect(doCatalogo.has(c.nome), c.nome).toBe(true);
     const dona = new Map(catalogo.classes.flatMap((c) => c.skills.map((s) => [s, c.id] as const)));

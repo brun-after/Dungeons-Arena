@@ -34,15 +34,16 @@ describe('Diário detalhado', () => {
   });
 
   it('o combo diz as habilidades em ordem, a janela e as condições', () => {
-    // Marco 40 (D-163): o Moedor antigo saiu com os combos de uma classe só; a Chuva ácida fica.
-    const combo = CONTEUDO.combos.get('chuva_acida');
+    // Marco 40 (D-163): o Moedor antigo saiu com os combos de uma classe só. Marco 58 (D-212): a Chuva ácida, que tinha
+    // skill de classe, também; o Pântano aprisionante fica.
+    const combo = CONTEUDO.combos.get('pantano_aprisionante');
     expect(combo).toBeDefined();
     if (!combo) return;
     const [ordem = '', extras = ''] = comoFazerCombo(ctx, combo);
     const nome = (id: string) => CONTEUDO.definicoes.get(id)?.base.nome ?? id;
-    expect(ordem).toBe(`${nome('flecha_venenosa')} › ${nome('chuva_de_flechas')}`);
-    expect(extras).toContain('2,5 s');
-    expect(descreverEntrada(ctx, 'combo:chuva_acida').efeito).toBe(combo.texto);
+    expect(ordem).toBe(`${nome('estaca_de_pedra')} › ${nome('nevoa_venenosa')}`);
+    expect(extras).toContain(`${String(combo.janelaMs / 1000)} s`);
+    expect(descreverEntrada(ctx, 'combo:pantano_aprisionante').efeito).toBe(combo.texto);
     expect(textoDaCondicao('alvo:sangrando')).toMatch(/^com o alvo /);
     // Toda condição usada nos dados tem texto.
     for (const c of CONTEUDO.combos.values()) for (const cond of c.condicoes) expect(textoDaCondicao(cond), cond).not.toBe(cond);

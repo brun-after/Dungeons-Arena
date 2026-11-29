@@ -323,7 +323,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   for (const item of it.itens.values()) if (item.ensina !== null) conferir(`item ${item.id}`, [item.ensina]);
   for (const combo of cb.combos.values()) conferir(`combo ${combo.id}`, combo.sequencia.filter((s) => s !== '@ultimate'));
   // Marco 40 (D-163): os assinados ligam skills e etapas que existem.
-  for (const k of ca.assinados.values()) conferir(`combo assinado ${k.id}`, [k.antes, k.depois, ...k.fases.map((f) => f.ref)]);
+  for (const k of ca.assinados.values()) conferir(`combo assinado ${k.id}`, [k.antes, k.depois, ...k.fases.map((f) => f.ref)].filter((x) => !x.startsWith('@')));
   erros.push(...conferirClassesEUltimates(h.definicoes, c.classes, ul.ultimates, p.presets, it.itens, ul.veiculos));
   erros.push(...si.erros, ...sg.erros);
   for (const s of sg.sinergias) {
