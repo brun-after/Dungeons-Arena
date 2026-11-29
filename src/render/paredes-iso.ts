@@ -19,6 +19,8 @@ import { chaoAberto, tipoEm, type Fase } from '../world/fase';
 import { CELULA_PX } from './camera-calculo';
 import { clarear, escurecer } from './modelos/svg';
 import { profundidade, type Projecao } from './projecao';
+import { temPeca } from './descidas-iso';
+import { celulasDaEscadaria } from '../world/escadaria';
 
 /** Espessura da placa, em células. */
 export const ESPESSURA_PAREDE = 0.3;
@@ -127,11 +129,12 @@ export interface Placa {
  * bloquinho em cada quina que só toca chão na diagonal. Uma face da frente some quando a célula vizinha daquele lado
  * é parede: ali a placa continua (ou vira a quina) e a face ficaria escondida.
  */
-export function placasDaParede(fase: Fase, x: number, y: number): Placa[] {
+/** Marco 57 (D-210): `cobertas` são as células de escadaria com peça de arte, que não contam como chão (a peça tem as paredes dela). */
+export function placasDaParede(fase: Fase, x: number, y: number, cobertas?: ReadonlySet<number>): Placa[] {
   // Marco 26 (D-109): o pilar não ganha placas; fica de pé como coluna alta (render/decoracao-iso.ts).
   if (!ehParede(fase, x, y) || ehPilar(fase, x, y)) return [];
   const t = ESPESSURA_PAREDE;
-  const chao = (dx: number, dy: number) => deAndar(fase, x + dx, y + dy);
+  const chao = (dx: number, dy: number) => deAndar(fase, x + dx, y + dy) && !cobertas?.has((y + dy) * fase.largura + x + dx);
   const abertoSul = !ehParede(fase, x, y + 1);
   const abertoLeste = !ehParede(fase, x + 1, y);
   const norte = chao(0, -1);
@@ -205,12 +208,14 @@ export function criarParedesIso(camada: Container, fase: Fase, p: Projecao, o: O
     // A aresta de cima das faces, um pouco mais clara: dá o volume da pedra.
     if (frenteSul) g.moveTo(ponto.x, ponto.y - h).lineTo(s.x, s.y - h).stroke({ width: 1, color: clarear(base, 0.2), alpha: 0.35 });
   };
+  // Marco 57 (D-210): as escadarias com peça de arte que levam a outro lugar têm as paredes delas.
+  const cobertas = new Set((fase.escadarias ?? []).filter((e) => e.papel !== 'interna' && temPeca(e)).flatMap((e) => celulasDaEscadaria(e).map((c) => c.y * fase.largura + c.x)));
   const faixas: Faixa[] = [];
   for (let d = 0; d <= fase.largura + fase.altura - 2; d++) {
     const porFaixa = new Map<number, Faixa>();
     for (let x = Math.max(0, d - fase.altura + 1); x <= Math.min(d, fase.largura - 1); x++) {
       const y = d - x;
-      const placas = placasDaParede(fase, x, y);
+      const placas = placasDaParede(fase, x, y, cobertas);
       if (placas.length === 0) continue;
       const chave = Math.floor((x - y) / FAIXA);
       let f = porFaixa.get(chave);

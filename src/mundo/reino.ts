@@ -11,6 +11,7 @@
 import { TIPOS_AMBIENTE, type TipoAmbiente } from '../world/ambiente-tipos';
 import { ehObjeto, Leitor, type Objeto } from '../core/validar';
 import { conferirMissoes, lerMissaoDoMundo, type MissaoDoMundo } from './missoes-mundo';
+import { BALANCE_PADRAO } from '../core/contexto';
 
 export type Perigo = 'seguro' | 'normal' | 'perigoso';
 export const PERIGOS: readonly Perigo[] = ['seguro', 'normal', 'perigoso'];
@@ -535,10 +536,16 @@ export function estruturaDoDestino(reino: Reino, destinoId: string): { regiao: R
   return null;
 }
 
-/** A célula da porta (embaixo, no meio da fachada) e a da frente dela, onde se chega ao sair. */
-export function portaDa(e: Pick<EstruturaDoMundo, 'x' | 'y' | 'largura' | 'altura'>): { porta: { x: number; y: number }; frente: { x: number; y: number } } {
+/**
+ * A célula da porta (embaixo, no meio da fachada) e a da frente dela. Marco 57 (28/11/2026, D-210): a frente é o alto
+ * da escadaria de entrada (mundo/entradas.ts, ao sul da porta, descendo até ela), onde a estrada chega; a escondida
+ * segue com a porta no rochedo.
+ */
+export function portaDa(e: Pick<EstruturaDoMundo, 'x' | 'y' | 'largura' | 'altura'> & { escondida?: boolean }): { porta: { x: number; y: number }; frente: { x: number; y: number } } {
   const x = e.x + Math.floor(e.largura / 2);
-  return { porta: { x, y: e.y + e.altura - 1 }, frente: { x, y: e.y + e.altura } };
+  if (e.escondida) return { porta: { x, y: e.y + e.altura - 1 }, frente: { x, y: e.y + e.altura } };
+  const r = BALANCE_PADRAO.mundo.andares;
+  return { porta: { x, y: e.y + e.altura - 1 }, frente: { x, y: e.y + e.altura + r.entrada.comprimento } };
 }
 
 /** O reino do Mundo no conteúdo (marco 29: o Reino Central, o único por enquanto). */

@@ -12,7 +12,9 @@ import type { AvisoDoMundo } from '../../src/mundo/avisos';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
 import { SalaMundo } from '../../src/mundo/sala-mundo';
-import { portaDa, reinoDoConteudo, type Reino } from '../../src/mundo/reino';
+import { reinoDoConteudo, type Reino } from '../../src/mundo/reino';
+import { chegadaNaEntrada } from '../../src/mundo/escadas';
+import { centroDoPasso } from '../../src/world/escadaria';
 import { guardarItem } from '../../src/progression/inventario';
 import { PROFUNDIDADE_PASSAGEM } from '../../src/world/passagens-exterior';
 import { ORIGEM_DE_FORA } from '../../src/mundo/bagagem';
@@ -77,6 +79,8 @@ describe('sala do Mundo', () => {
 
   it('conta dez mortes reais na dungeon por personagem, grava e restaura a assistência', () => {
     const s=sala('masmorra:toca_dos_goblins'), a=entrar(s,'u1'), b=entrar(s,'u2');
+    // Só as mortes de propósito contam: sem os monstros, quem espera na chegada não morre (marco 57).
+    s.estado.entidades=s.estado.entidades.filter(e=>e.controlador!=='ia');
     for(let i=1;i<=10;i++) {
       a.e().hp=0;
       rodar(s);
@@ -222,32 +226,34 @@ describe('sala do Mundo', () => {
     expect(s.retirarPendencias().find((x) => x.tipo === 'trocar')).toMatchObject({ destino: 'regiao:vila_do_centro' });
   });
 
-  it('a porta da estrutura leva à masmorra instanciada; a saída aberta volta à porta com a recompensa', () => {
+  it('o fim da escadaria de entrada leva à masmorra instanciada; a saída do último andar, aberta com o chefe, volta à escadaria com a recompensa', () => {
     const s = sala('regiao:campos_do_oeste');
     const c = entrar(s, 'u1');
-    interagirCom(s, c, 'porta_estrutura');
+    // Marco 57 (D-210): anda-se escadaria abaixo; no fim dela (o arco), troca de lugar sem apertar nada.
+    const entrada = obter(s.ctx.fase.escadarias?.find((e) => e.ref === 'porta_toca_goblins'), 'escadaria de entrada');
+    const fimDaEntrada = centroDoPasso(entrada, entrada.comprimento - 1);
+    posicionar(c.e(), fimDaEntrada.x, fimDaEntrada.y);
+    rodar(s, 2);
     const ida = s.retirarPendencias().find((x) => x.tipo === 'trocar');
     expect(ida).toMatchObject({ destino: 'masmorra:toca_dos_goblins' });
     expect(ida?.instancia).toMatch(/^u1:/);
     expect(ida?.ficha.descobertas).toContain('masmorra:toca_dos_goblins');
 
-    // Marco 56 (D-209): a recompensa sai pelo fim do último andar (a toca tem 3).
+    // A recompensa sai pelo fim do último andar (a toca tem 3).
     const dentro = sala('masmorra:toca_dos_goblins:3');
     expect(dentro.ctx.modo.tumuloNaMorte).toBe(false);
     const d = entrar(dentro, 'u1', obter(ida, 'ida').ficha);
-    // O chefe cai e a saída abre.
-    for (const e of dentro.estado.entidades) if (e.controlador === 'ia') e.hp = 0;
+    const saida = obter(dentro.ctx.fase.escadarias?.find((e) => e.papel === 'saida'), 'escadaria de saída');
+    const fimDaSaida = centroDoPasso(saida, saida.comprimento - 1);
+    // Com o chefe vivo, a saída não abre.
+    posicionar(d.e(), fimDaSaida.x, fimDaSaida.y);
     rodar(dentro, 2);
-    const saida = obter(dentro.ctx.fase.portaSaida, 'porta de saída');
-    posicionar(d.e(), saida.x, saida.y);
-    rodar(dentro, 2);
-    // D-138: parado na saída não volta sozinho; o E volta.
     expect(dentro.retirarPendencias().some((x) => x.tipo === 'trocar')).toBe(false);
-    d.enviar({ t: 'cmd', pacote: { sessaoId: d.bem.sessaoId, seq: ++d.seq.n, epocaSala: dentro.epoca, tickCliente: dentro.estado.tick, cmd: { t: 'interagir' } } });
+    for (const e of dentro.estado.entidades) if (e.controlador === 'ia') e.hp = 0;
     rodar(dentro, 4);
     const volta = dentro.retirarPendencias().find((x) => x.tipo === 'trocar');
-    const estrutura = obter(REINO.regioes.find((r) => r.id === 'campos_do_oeste')?.estruturas[0], 'estrutura');
-    expect(volta).toMatchObject({ destino: 'regiao:campos_do_oeste', chegada: portaDa(estrutura).frente });
+    const estrutura = obter(REINO.regioes.find((r) => r.id === 'campos_do_oeste')?.estruturas.find((e) => e.id === 'porta_toca_goblins'), 'estrutura');
+    expect(volta).toMatchObject({ destino: 'regiao:campos_do_oeste', chegada: chegadaNaEntrada(estrutura) });
     expect(d.avisos()).toContainEqual(expect.objectContaining({ tipo: 'recompensa', nome: 'Toca dos Goblins' }));
     expect(volta?.ficha.personagem.bolsa.mochila.some((m) => m.itemId === 'pergaminho_retorno')).toBe(true);
     expect(volta?.ficha.recargas.toca_dos_goblins).toBeGreaterThan(relogio);

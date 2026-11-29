@@ -72,6 +72,7 @@ export function faseVaziaDoAtlas(reino: Reino, atlas: Atlas): Fase {
     obstaculos: new Uint8Array(total),
     cenario: [],
     telhados: [],
+    escadarias: [],
   };
   return fase;
 }
@@ -91,7 +92,7 @@ export function carimbarCelulas(atlasFase: Fase, p: RegiaoCarimbada): void {
 
 /** As listas da fase do atlas com as regiões carimbadas (na ordem canônica), e os pontos e as rotas do exterior. */
 export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[]): {
-  fase: Pick<Fase, 'spawns' | 'inimigos' | 'objetos' | 'ambientes' | 'refugios' | 'ninhos' | 'cenario' | 'telhados'>;
+  fase: Pick<Fase, 'spawns' | 'inimigos' | 'objetos' | 'ambientes' | 'refugios' | 'ninhos' | 'cenario' | 'telhados' | 'escadarias'>;
   pontos: PontoDoExterior[];
   rotas: Celula[][];
 } {
@@ -116,6 +117,8 @@ export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[]):
       cenario: ordem.flatMap(({ ex, area }) => ex.pecas.map((p) => moverNoAtlas(p, area))),
       // Os telhados vêm do gerador (a leitura da fase não os guarda; mundo/lugares.ts fazia igual).
       telhados: ordem.flatMap(({ fase: f, ex, area }) => (ex.fase.telhados ?? f.telhados ?? []).map((t) => moverNoAtlas(t, area))),
+      // Marco 57 (28/11/2026, D-210): as escadarias de entrada das estruturas.
+      escadarias: ordem.flatMap(({ ex, area }) => ex.escadarias.map((e) => moverNoAtlas(e, area))),
     },
     pontos,
     rotas,

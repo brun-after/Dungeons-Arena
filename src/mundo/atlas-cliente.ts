@@ -80,6 +80,7 @@ export function criarAtlasDoCliente(conteudo: Conteudo, reino: Reino, modoBase: 
         obstaculos: ex.obstaculos,
         cenario: ex.pecas,
         ninhos: ex.ninhos,
+        escadarias: ex.escadarias,
         telhados: ex.fase.telhados ?? [],
         estruturas: (regiao?.estruturas ?? []).map((e) => ({ x: e.x + area.dx, y: e.y + area.dy, tipo: e.tipo })),
         refugios: [...(ex.vila ? [{ x: ex.vila.x, y: ex.vila.y, raio: ex.vila.raio + 0.5 }] : []), ...(ex.abrigo ? [{ x: ex.abrigo.x, y: ex.abrigo.y, raio: ex.abrigo.raio + 0.5 }] : [])],

@@ -10,6 +10,7 @@
 import { CELULA_PX } from './camera-calculo';
 import { tipoEm, type Fase } from '../world/fase';
 import { BALANCE_PADRAO } from '../core/contexto';
+import { celulasDaEscadaria } from '../world/escadaria';
 
 export interface RelevoDaTela {
   largura: number;
@@ -34,6 +35,8 @@ export function criarRelevoDaTela(fase: Fase, encostaMax: number, pxPorNivel: nu
   const solido = new Uint8Array(w * h);
   // O obstáculo natural (a montanha, o rochedo, a árvore) fica na altura dele; a parede construída, na do chão.
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) solido[y * w + x] = SOLIDO.has(tipoEm(fase, x, y)) && !(fase.obstaculos?.[y * w + x] ?? 0) ? 1 : 0;
+  // Marco 57 (D-210): a parede e a fachada não descem ao fundo de uma escadaria ao lado (ficam no chão de cima).
+  const naEscada = new Set((fase.escadarias ?? []).filter((e) => e.papel !== 'interna').flatMap((e) => celulasDaEscadaria(e).map((c) => c.y * w + c.x)));
   // A altura de desenho: o sólido toma a menor altura do chão em volta (até 2 células); sem chão perto, a dele.
   const base = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
@@ -48,7 +51,7 @@ export function criarRelevoDaTela(fase: Fase, encostaMax: number, pxPorNivel: nu
         for (let dx = -2; dx <= 2; dx++) {
           const nx = x + dx;
           const ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= w || ny >= h || solido[ny * w + nx]) continue;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h || solido[ny * w + nx] || naEscada.has(ny * w + nx)) continue;
           m = Math.min(m, alturas[ny * w + nx] ?? 0);
         }
       }

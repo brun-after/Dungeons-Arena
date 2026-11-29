@@ -12,6 +12,7 @@ import type { AreaDePassagem } from './passagem';
 import type { Decoracao } from './decoracao';
 import type { Celula } from '../core/comandos';
 import type { PecaDoCenario } from './composicao-cenario';
+import type { Escadaria } from './escadaria';
 
 /**
  * Marco 29 (30/10/2026, D-128): as células do exterior do Mundo. `agua` permite nadar e o tiro passa por cima;
@@ -280,6 +281,13 @@ export interface Fase {
   readonly telhados?: readonly Telhado[];
   /** Marco 41 (D-169): as passagens entre as regiões do Mundo (world/passagem.ts): sem monstros e sem dano. */
   readonly passagens?: readonly AreaDePassagem[];
+  /**
+   * Marco 57 (28/11/2026, D-210): as escadarias (e as rampas) do lugar (world/escadaria.ts): no exterior, as entradas
+   * das estruturas; no subsolo, a chegada, a descida ou a saída e as internas. Quem pisa no fim de uma troca de lugar.
+   */
+  readonly escadarias?: readonly Escadaria[];
+  /** Marco 57 (D-210): a forma do andar do subsolo (a borda dos terraços é alvenaria na construção, rocha na caverna). */
+  readonly subsolo?: 'caverna' | 'construido';
   /** Marco 41 (D-169): enfeites postos pelo gerador (os das passagens), desenhados com ou sem tema. */
   readonly enfeites?: readonly Decoracao[];
 }

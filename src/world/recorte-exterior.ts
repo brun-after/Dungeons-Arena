@@ -54,5 +54,6 @@ export function recortarExterior(ex: ExteriorGerado, n: number, r: Recorte): Ext
     obstaculos: cortar(ex.obstaculos, n, r),
     pecas: ex.pecas.filter(dentro).map((p) => mover(p, dx, dy)),
     ninhos: ex.ninhos.filter(dentro).map((p) => mover(p, dx, dy)),
+    escadarias: ex.escadarias.filter(dentro).map((p) => mover(p, dx, dy)),
   };
 }

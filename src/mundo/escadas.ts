@@ -1,31 +1,36 @@
-// Marco 56 (27/11/2026, D-209): o que cada escada do interior faz, com o E e a espera na porta (D-099, D-138):
-// - a escada para cima (a porta de retorno): no primeiro andar sai à frente da porta da estrutura; nos outros, volta ao
-//   andar de cima, ao lado da escada para baixo dele;
-// - a saída aberta: antes do último andar é a escada para baixo (chega-se ao lado da escada para cima de lá); no
-//   último, sai à frente da porta e conclui a masmorra (a recompensa).
-// Quem desce ou sobe leva junto quem do grupo está perto (`balance.mundo.andares.raioDoGrupo`). Puro.
+// Marco 56 (27/11/2026, D-209): o que cada escada faz. Marco 57 (28/11/2026, D-210): sem apertar nada; quem pisa no
+// fim de uma escadaria (world/escadaria.ts) troca de lugar, no meio da descida, e chega na outra metade:
+// - a entrada no exterior leva ao primeiro andar da estrutura (a masmorra do grupo, ou a nova de quem está só);
+// - a chegada de um andar sobe: no primeiro sai à escadaria da entrada; nos outros volta ao andar de cima, na descida
+//   dele;
+// - a descida leva ao próximo andar;
+// - a saída (o fim do último andar, aberta com o chefe morto) sai à entrada e conclui a masmorra (a recompensa).
+// Quem troca leva junto quem está perto (`balance.mundo.andares.raioDoGrupo`; na entrada, só os do grupo). Puro.
 
 import type { Celula } from '../core/comandos';
 import type { Conteudo } from '../core/conteudo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
-import { chegadaNaFase } from '../save/retorno';
-import { tipoEm, type Fase } from '../world/fase';
-import { esperouNaPorta, naSaidaAberta } from '../world/portas';
+import { ehDoGatilho, escadariaDoPapel, passoDeChegada, type Escadaria } from '../world/escadaria';
+import type { Fase } from '../world/fase';
+import { naSaidaAberta } from '../world/portas';
+import { escadariaDaEntrada } from './entradas';
 import { idDoLugar, montarLugar, type Lugar } from './lugares';
-import { estruturaDoDestino, portaDa, type Reino } from './reino';
+import { estruturaDoDestino, type EstruturaDoMundo, type Reino } from './reino';
 
 export interface PassoDaEscada {
   destino: string;
   chegada: Celula | null;
-  /** Leva junto quem do grupo está perto (descer e subir entre andares). */
-  grupo: boolean;
+  /** A instância do destino: a nova da masmorra em que se entra, a mesma (entre andares) ou nenhuma (o exterior). */
+  instancia: 'entrar' | 'mesma' | null;
   /** Saiu pelo fim do último andar: a masmorra está concluída. */
   concluir: boolean;
+  /** Entrando de fora: a estrutura (descobre o destino; só o grupo vai junto). */
+  estrutura?: EstruturaDoMundo;
 }
 
-/** As fases dos andares já geradas (para achar a escada para baixo do andar de cima). */
+/** As fases dos andares já geradas (para achar a descida do andar de cima). */
 const ANDARES = new Map<string, Fase>();
 
 function faseDoAndar(conteudo: Conteudo, reino: Reino, lugar: Lugar, ctx: ContextoSimulacao): Fase {
@@ -38,24 +43,47 @@ function faseDoAndar(conteudo: Conteudo, reino: Reino, lugar: Lugar, ctx: Contex
   return fase;
 }
 
-/** O passo da escada (ou da saída) em que `e` esperou, ou null. */
+/** A escadaria (das que levam a outro lugar) cujo fim está debaixo de `e`. */
+export function escadariaSob(fase: Fase, e: { x: number; y: number }): Escadaria | null {
+  return fase.escadarias?.find((x) => x.papel !== 'interna' && ehDoGatilho(x, e.x, e.y)) ?? null;
+}
+
+/** Onde se chega à escadaria de entrada da estrutura ao sair dela (no local da região). */
+export function chegadaNaEntrada(e: EstruturaDoMundo): Celula | null {
+  const escada = escadariaDaEntrada(e, 0);
+  return escada ? passoDeChegada(escada) : null;
+}
+
+/** O passo da escadaria em que `e` pisou no fim, ou null. */
 export function passoDaEscada(reino: Reino, lugar: Lugar, estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): PassoDaEscada | null {
-  if ((lugar.tipo !== 'masmorra' && lugar.tipo !== 'covil') || !esperouNaPorta(estado, ctx, e)) return null;
+  const escada = escadariaSob(ctx.fase, e);
+  if (!escada) return null;
+  if (escada.papel === 'entrada') {
+    const estrutura = reino.regioes.flatMap((r) => r.estruturas).find((x) => x.id === escada.ref);
+    return estrutura ? { destino: `${estrutura.destino.tipo}:${estrutura.destino.id}`, chegada: null, instancia: 'entrar', concluir: false, estrutura } : null;
+  }
+  if (lugar.tipo !== 'masmorra' && lugar.tipo !== 'covil') return null;
   const porta = estruturaDoDestino(reino, lugar.tipo === 'masmorra' ? lugar.masmorra.id : lugar.covil.id);
-  const fora = porta ? { destino: `regiao:${porta.regiao.id}`, chegada: portaDa(porta.estrutura).frente, grupo: false } : null;
+  const fora = porta ? { destino: `regiao:${porta.regiao.id}`, chegada: chegadaNaEntrada(porta.estrutura), instancia: null } : null;
   const andar = lugar.tipo === 'masmorra' ? (lugar.andar ?? 1) : 1;
-  const r = ctx.fase.portaRetorno;
-  if (r && e.x === r.x && e.y === r.y) {
+  if (escada.papel === 'chegada') {
     if (lugar.tipo !== 'masmorra' || andar <= 1) return fora && { ...fora, concluir: false };
     const acima: Lugar = { ...lugar, andar: andar - 1 };
-    return { destino: idDoLugar(acima), chegada: chegadaNaFase(faseDoAndar(ctx.conteudo, reino, acima, ctx), true), grupo: true, concluir: false };
+    const descida = escadariaDoPapel(faseDoAndar(ctx.conteudo, reino, acima, ctx).escadarias, 'descida');
+    return { destino: idDoLugar(acima), chegada: descida && passoDeChegada(descida), instancia: 'mesma', concluir: false };
   }
-  if (tipoEm(ctx.fase, e.x, e.y) !== 'saida' || !naSaidaAberta(estado, ctx, e)) return null;
-  if (lugar.tipo === 'masmorra' && andar < (ctx.fase.andar?.total ?? 1)) return { destino: idDoLugar({ ...lugar, andar: andar + 1 }), chegada: null, grupo: true, concluir: false };
+  if (escada.papel === 'descida' && lugar.tipo === 'masmorra') return { destino: idDoLugar({ ...lugar, andar: andar + 1 }), chegada: null, instancia: 'mesma', concluir: false };
+  // A saída abre com o chefe morto.
+  if (escada.papel !== 'saida' || !naSaidaAberta(estado, ctx, e)) return null;
   return fora && { ...fora, concluir: lugar.tipo === 'masmorra' };
 }
 
-/** Quem vai junto: os vivos a até `raio` células de quem usou a escada (ele incluído). */
-export function quemVaiJunto<T extends { e: Entidade }>(todos: readonly T[], quem: Entidade, raio: number): T[] {
-  return todos.filter((t) => t.e === quem || (!t.e.morto && Math.max(Math.abs(t.e.x - quem.x), Math.abs(t.e.y - quem.y)) <= raio));
+/** Quem vai junto: os vivos a até `raio` células de quem usou a escada (ele incluído); `grupo`, só os desse grupo. */
+export function quemVaiJunto<T extends { e: Entidade; p?: { grupo?: string | null } }>(todos: readonly T[], quem: Entidade, raio: number, grupo?: string | null): T[] {
+  return todos.filter((t) => t.e === quem || (!t.e.morto && (grupo === undefined || (!!grupo && t.p?.grupo === grupo)) && Math.max(Math.abs(t.e.x - quem.x), Math.abs(t.e.y - quem.y)) <= raio));
+}
+
+/** A masmorra é instanciada: a do grupo (todos entram na mesma) ou a de quem está só; o covil é um só. */
+export function instanciaDaEntrada(estrutura: EstruturaDoMundo, p: { grupo: string | null; identidade: string }, tick: number): string | null {
+  return estrutura.destino.tipo !== 'masmorra' ? null : p.grupo ? `grupo:${p.grupo}:${estrutura.destino.id}` : `${p.identidade}:${String(tick)}`;
 }

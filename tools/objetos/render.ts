@@ -4,20 +4,26 @@
 // Os pacotes brutos ficam em .brutos/ (fora do git): .brutos/kaykit-dungeon/x/... e .brutos/quaternius-props/x/...
 // Roda o three.js no Chromium do Playwright (WebGL), sem servidor: as requisições vão direto aos arquivos.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { build } from 'esbuild';
 import { RECEITAS } from './receitas';
 import { RECEITAS_CENARIO } from './receitas-cenario';
-import type { Modelos, Saida } from './pagina';
+import type { Modelos, Saida, SaidaPeca } from './pagina';
+import { conteudoOficial } from '../../src/core/conteudo';
+import { reinoDoConteudo } from '../../src/mundo/reino';
+import { nomeDaPeca } from '../../src/world/pecas-de-descida';
+import { pecasNecessarias } from './descidas';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
 const KAYKIT = join(RAIZ, '.brutos', 'kaykit-dungeon', 'x', 'KayKit-Dungeon-Remastered-1.0-main', 'addons', 'kaykit_dungeon_remastered', 'Assets', 'gltf');
 const QUATERNIUS = join(RAIZ, '.brutos', 'quaternius-props', 'x');
 // Marco 43 (D-177): `--cenario` grava o cenário do Mundo (rochas, árvores, objetos da vila) em src/assets/cenario.
 const CENARIO = process.argv.includes('--cenario');
-const DESTINO = join(RAIZ, 'src', 'assets', CENARIO ? 'cenario' : 'objetos');
+// Marco 57 (28/11/2026, D-210): `--descidas` grava as peças das escadarias em src/assets/descidas (uma imagem por parte).
+const DESCIDAS = process.argv.includes('--descidas');
+const DESTINO = join(RAIZ, 'src', 'assets', DESCIDAS ? 'descidas' : CENARIO ? 'cenario' : 'objetos');
 const QUALIDADE_WEBP = 0.86;
 /**
  * Células por unidade de cada pacote: o KayKit mede o piso em 4 unidades por ladrilho grande (2 por célula do jogo);
@@ -52,7 +58,7 @@ function arquivoNoDisco(caminho: string): string | null {
   return null;
 }
 
-const args = process.argv.slice(2).filter((a) => a !== '--cenario');
+const args = process.argv.slice(2).filter((a) => a !== '--cenario' && a !== '--descidas');
 const pacote = await build({ entryPoints: [join(import.meta.dirname, 'pagina.ts')], bundle: true, format: 'iife', write: false, platform: 'browser' });
 const codigo = pacote.outputFiles[0]?.text ?? '';
 const navegador = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -75,7 +81,41 @@ await pagina.route(`${HOST}**`, async (rota) => {
 });
 await pagina.goto(`${HOST}index.html`);
 
-if (args[0] === '--medir') {
+/** O PNG da página em WebP. */
+async function emWebp(png: string): Promise<Buffer> {
+  const webp = await pagina.evaluate(
+    async ([p, q]) => {
+      const img = new Image();
+      img.src = p;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext('2d')?.drawImage(img, 0, 0);
+      return c.toDataURL('image/webp', q);
+    },
+    [png, QUALIDADE_WEBP] as const,
+  );
+  return Buffer.from(webp.split(',')[1] ?? '', 'base64');
+}
+
+if (DESCIDAS) {
+  mkdirSync(DESTINO, { recursive: true });
+  const so = args[0] === '--so' ? new Set((args[1] ?? '').split(',')) : null;
+  const caminhoCatalogo = join(DESTINO, 'catalogo.json');
+  const catalogo: Record<string, Omit<SaidaPeca, 'partes'> & { partes: string[] }> = existsSync(caminhoCatalogo) ? (JSON.parse(readFileSync(caminhoCatalogo, 'utf8')) as Record<string, Omit<SaidaPeca, 'partes'> & { partes: string[] }>) : {};
+  for (const e of pecasNecessarias(reinoDoConteudo(conteudoOficial()))) {
+    const nome = nomeDaPeca(e);
+    if (so && !so.has(nome)) continue;
+    const saida = await pagina.evaluate(async (esc) => window.objetos.peca(esc), e);
+    for (const [parte, png] of Object.entries(saida.partes)) writeFileSync(join(DESTINO, `${nome}__${parte}.webp`), await emWebp(png));
+    catalogo[nome] = { largura: saida.largura, altura: saida.altura, ancoraX: Math.round(saida.ancoraX * 10) / 10, ancoraY: Math.round(saida.ancoraY * 10) / 10, partes: Object.keys(saida.partes).sort() };
+    console.log(nome, saida.largura, '×', saida.altura, Object.keys(saida.partes).join(','));
+  }
+  const ordenado = Object.fromEntries(Object.entries(catalogo).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(caminhoCatalogo, `${JSON.stringify(ordenado, null, 2)}
+`);
+} else if (args[0] === '--medir') {
   for (const m of args.slice(1)) {
     const r = await pagina.evaluate(async (url) => window.objetos.medir(url), HOST + arquivoDoModelo(m));
     console.log(m, JSON.stringify(r));
