@@ -10,6 +10,7 @@ import type { PontoVisual } from '../../entities/entidade';
 import type { DiretorVfx } from './diretor';
 import { CORES, type Gesto } from './gestos-base';
 import { GESTOS_DOS_COMBOS } from './gestos-combos';
+import { GESTOS_DOS_ELOS } from './gestos-oficios';
 import { GESTOS_DAS_REACOES } from './gestos-reacoes';
 import { GESTOS_DAS_RESSONANCIAS } from './gestos-ressonancias';
 
@@ -43,5 +44,11 @@ export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     if (!g) return;
     const em = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : ((ev.alvoId ? pos(ev.alvoId) : null) ?? pos(ev.id));
     if (em) diretor.gesto(g, { de: pos(ev.id), em, cor: COR_DO_COMBO });
+  });
+  // Marco 58 (29/11/2026, D-212): o elo de forma, no alvo ou no ponto onde fechou.
+  bus.on('eloDeForma', (ev) => {
+    const g = GESTOS_DOS_ELOS[ev.elo];
+    const em = (ev.alvoId ? pos(ev.alvoId) : null) ?? { x: ev.x, y: ev.y };
+    if (g) diretor.gesto(g, { de: pos(ev.id), em, cor: COR_DO_COMBO });
   });
 }

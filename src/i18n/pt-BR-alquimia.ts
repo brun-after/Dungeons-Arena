@@ -142,4 +142,17 @@ export const textosAlquimia = {
   'forja.semReceitas': 'Nenhuma receita na mochila. Elas caem das criaturas de Filo.',
   'forja.pecas': 'Peças',
   'forja.semPecas': 'Nenhuma arma ou peça de equipamento na mochila.',
+  // Marco 58 (29/11/2026, D-212): os elos de forma e o ritmo.
+  'elo.chao_preparado': 'Chão preparado',
+  'elo.derrubar_e_cair': 'Derrubar e cair',
+  'elo.preso_nao_desvia': 'Preso não desvia',
+  'elo.fissuras': 'Fissuras',
+  'elo.exposicao_herdada': 'Exposição herdada',
+  'elo.cerco': 'Cerco',
+  'elo.orbita_carregada': 'Órbita carregada',
+  'elo.ida_e_volta': 'Ida e volta',
+  'elo.detonacao': 'Detonação',
+  'numero.elo': '{nome} +{pct}%',
+  'numero.eloRitmo': '{nome} +{pct}% · ritmo {ritmo}',
+  'log.elo': 'Elo de forma: {nome} (+{pct}% de dano, ritmo {ritmo})',
 } as const;

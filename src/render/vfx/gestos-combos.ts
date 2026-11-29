@@ -6,6 +6,7 @@
 import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, clarear, cupula, feixe, ondaDeChoque, orbitar, relampago, tween } from './blocos';
 import { brasas, cintilar, faiscasMetal, nevoa, poeira } from './emissoes';
 import { acima, cercar, chover, CORES as K, emVolta, estourar, fechar, lancar, soltar, subir, type Gesto } from './gestos-base';
+import { GESTOS_DOS_OFICIOS } from './gestos-oficios';
 import { elastica, sai } from './pincel';
 
 export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
@@ -114,5 +115,7 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
   segundo_folego: (c, g) => { const quem = g.de ?? g.em; orbitar(c, () => acima(quem, 0.5), 'pena', 0xe8f4ff, { n: 5, raio: 0.7, ms: 800, voltas: 1.5, tamanho: 0.6, aditivo: true, rastro: 2 }); cupula(c, () => quem, 0xd8ecff, 520, 0.6); },
   /** Laço: a cura corre do dono ao companheiro por um fio de folhas. */
   laco: (c, g) => { const quem = g.de ?? acima(g.em, 2); for (let i = 0; i < 4; i++) tween(c, { textura: 'folha', de: quem, para: g.em, s: [0.4, 0.5], a: [1, 0.4], cor: 0x8fe08f, ms: 420, atrasoMs: i * 70, subir: -12 }); soltar(c, g.em, [cintilar(5)], K.vida); },
+  // Marco 58 (29/11/2026, D-212): os 20 assinados novos e os 50 de ofício.
+  ...GESTOS_DOS_OFICIOS,
 };
 

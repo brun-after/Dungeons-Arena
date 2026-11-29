@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.71 · **Data:** 29/11/2026
+**Versão:** 1.72 · **Data:** 29/11/2026
 
 > **Histórico**
+> - **1.72 (29/11/2026)**: D-212: as formas nas skills atuais (o portador), sete núcleos e 20 skills das formas, os elos de forma com o ritmo e os combos iguais entre as classes.
 > - **1.71 (29/11/2026)**: D-211: a dungeon dominada por uma dimensão (só os monstros dela), o sorteio da runa na tela de entrada, o chefe em destaque, a loja longe da chegada e a escada de chegada mais baixa.
 > - **1.70 (29/11/2026)**: D-210, correções: todas as entradas descem de verdade (o platô vence o spawn), sem o morro de relevo, o andar do dragão com níveis e colunas, enfeites fora dos degraus.
 > - **1.69 (28/11/2026)**: D-210, continuação: as escadarias viram peças de arte pré-renderizadas (a vala com o arco escuro, a balaustrada de pedra, a fachada da entrada), a entrada desce para o norte na frente da fachada.
@@ -6951,6 +6952,41 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-212 — As formas nas skills, os elos de forma e os combos iguais por classe (29/11/2026)
+
+**Problema.** As formas de lançamento (D-194) estavam em 22 skills, e a ordem das skills pouco valia além dos combos
+de papel e de uns poucos assinados. Os combos de classe eram desiguais: o Mago começava com combos no kit, as outras
+classes não.
+
+**Decisão.**
+- **O portador.** Skill de contato, de campo no próprio corpo e de invocação agora aceita forma. A forma leva o
+  efeito: no contato, o projétil só acerta o alvo mirado (`portaAlvoId`); nas outras, os efeitos do lançamento
+  esperam a chegada do primeiro portador (`chegada: 'efeitos'`; os demais são só visuais). Em `combat/entrega/portador.ts`.
+  Os pulsos e giros de um portador não reaplicam o controle (sem prisão em cadeia).
+- **Formas nas skills atuais.** 33 variantes comuns ganham forma em `nucleos.json → sobre.entrega` (55 das 89 antigas
+  têm forma). Novas e investidas ficam sem: área que sai da mão cai na hora, e o corpo grande daria 260% sem custo.
+  Entre as de classe, só uma por classe, onde a forma melhora sem mudar o jeito dela: Cataclismo (céu), Chuva de
+  flechas (céu, salva de 5), Terremoto (chão), Erguer mortos (sob o alvo) e Armadilha do explorador (parábola).
+  O Tiro carregado e o ataque do companheiro ficam como estão (a forma passaria por cima da Mira firme e do voo do falcão).
+- **Sete núcleos e 20 skills das formas.** Fragmentos, Amarra, Círculo, Fio, Lance, Detonar e Rastro, cada um feito
+  para uma forma, com sigilo, livro (grau A raro, grau B incomum) e a forma natural na alquimia. O Detonar (`consome`)
+  consome o chão, a trilha e o que gira ou pulsa nos alvos de quem lança, na área.
+- **Elos de forma** (`combat/elos-forma.ts`, números em `balance.entrega.elos`). A skill anterior deixa algo (chão,
+  trilha, fissuras dos grãos, alvo derrubado, círculos, exposição do feixe, carga da órbita, vida que voltou, alvo
+  preso) e a de agora, se pede aquilo pela forma dela, ganha dano: Chão preparado, Derrubar e cair, Preso não desvia,
+  Fissuras (8% por grão, até 60%), Exposição herdada, Cerco, Órbita carregada e Ida e volta, numa janela de 2,5 s.
+  Elos seguidos sobem o **ritmo** (0, 0, 10, 20, 30%); uma skill sem elo o zera. Teto de 90%; no PvP, metade, com o
+  ritmo até 15%. O elo vale para cada emissão de uma fusão.
+- **Combos iguais por classe.** Os 46 combos antigos com skill de classe saem de `combos.json` (ficam os 73 só de
+  comuns). Cada classe tem 10 assinados entre skills dela, 10 **de ofício** (a skill de classe com qualquer skill
+  comum de um núcleo, cinco em cada ordem: a ponta `@<núcleo>` em `combos-papel.json`, casada por `casaPonta`) e 3
+  que fecham com o kit inicial. Toda skill de classe entra em pelo menos dois assinados.
+- **Na tela.** Cada combo novo e cada elo têm gesto próprio (`render/vfx/gestos-oficios.ts`); o elo sobe em texto no
+  alvo com o dano a mais e o ritmo, e vai para o registro.
+
+**Fora.** O indicador do ritmo junto da barra (por ora só o texto do elo) e a meta do simulador para a melhor ordem.
+O visual das 20 skills novas reusa assinaturas feitas à mão de outras skills, com a forma por cima.
 
 ## D-211 — A dungeon dominada por uma dimensão (29/11/2026)
 

@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.71 · **Data:** 28/11/2026
+**Versão do documento:** 3.72 · **Data:** 29/11/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.72 (29/11/2026)**: marco 58: as formas nas skills atuais, vinte skills novas, os elos de forma e os combos iguais entre as classes (D-212).
 > - **3.71 (28/11/2026)**: marco 57: as descidas das masmorras refeitas, com andares contínuos e escadarias que se andam (D-210).
 > - **3.70 (27/11/2026)**: marco 56: as escadas e os andares das masmorras do Mundo (D-209).
 > - **3.69 (26/11/2026)**: marco 55: o Mundo contínuo no cliente, e ligado (D-208).
@@ -391,6 +392,20 @@ formas novas (a bola de fogo em parábola, o trovão do céu, o sopro gélido em
 aterrorizado (foge), iludido (as skills caem nele mesmo) ou sem visão (ninguém é alvo; na tela, os outros somem).
 
 Detalhes em D-194 e D-195.
+
+### Marco 58 — formas e combos (29/11/2026)
+
+A ordem das skills passa a valer muito mais.
+- **Formas nas skills atuais.** 33 skills comuns e uma de cada classe ganham forma de lançamento; golpes, campos e
+  invocações também podem viajar pela forma.
+- **Vinte skills novas**, em sete núcleos feitos para as formas: fragmentos, amarras, círculos, fios, lances, a
+  detonação e os rastros.
+- **Elos de forma.** O que uma skill deixa (o chão tomado, as fissuras, o alvo derrubado, a exposição do feixe) dá
+  dano a mais à seguinte que pede aquilo. Elos seguidos sobem o ritmo.
+- **Combos iguais entre as classes.** Cada classe tem 10 combos entre skills dela, 10 com skills comuns e 3 já no kit
+  inicial.
+
+Detalhes em D-212.
 
 ### Marco 57 — as descidas (28/11/2026)
 
