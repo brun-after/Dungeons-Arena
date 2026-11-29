@@ -9,6 +9,7 @@ import type { Celula } from '../core/comandos';
 import { inteiro, type EstadoRng } from '../core/rng';
 import { tipoEm, type Fase } from './fase';
 import { porPeso, type Tema } from './temas';
+import { celulasDaEscadaria } from './escadaria';
 
 export const TIPOS_DECORACAO = [
   'pedras', 'rachadura', 'musgo', 'ossos', 'teia', 'tocha', 'barril', 'corrente', 'tapete', 'estandarte', 'lapide', 'vela',
@@ -80,6 +81,8 @@ export function decoracoesDaFase(fase: Fase, tema: Tema | null): Decoracao[] {
   if (!tema) return lista;
   const ocupadas = new Set(fase.objetos.map((o) => o.y * fase.largura + o.x));
   for (const s of fase.spawns) ocupadas.add(s.y * fase.largura + s.x);
+  // Marco 57 (29/11/2026, D-210): nada de caixote, carrinho nem vaso em cima dos degraus.
+  for (const e of fase.escadarias ?? []) for (const c of celulasDaEscadaria(e)) ocupadas.add(c.y * fase.largura + c.x);
   for (let y = 1; y < fase.altura - 1; y++) for (let x = 1; x < fase.largura - 1; x++) {
     if (tipoEm(fase, x, y) !== 'piso' || ocupadas.has(y * fase.largura + x)) continue;
     if (hashCelula(x, y, 1) >= tema.densidade) continue;

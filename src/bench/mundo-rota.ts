@@ -61,7 +61,10 @@ export async function iniciarRotaNoAtlas(raiz: HTMLElement, params: URLSearchPar
     const lado = antes ? ladoEntre(atlas, antes, id) : null;
     const c = antes && lado ? cruzamento(atlas, antes, lado) : null;
     if (c) pontos.push(c, { x: c.x + (lado === 'leste' ? 2 : lado === 'oeste' ? -2 : 0), y: c.y + (lado === 'sul' ? 2 : lado === 'norte' ? -2 : 0) });
-    const v = chegadaNa(reino, atlas, id);
+    // 29/11/2026: `&x=&y=` põe o começo da primeira região num ponto local dela (ver as entradas das estruturas no atlas).
+    const area = atlas.areas.get(id);
+    const local = i === 0 && params.has('x') && params.has('y') && area ? paraOAtlas(area, Number(params.get('x')), Number(params.get('y'))) : null;
+    const v = local ?? chegadaNa(reino, atlas, id);
     if (v) pontos.push(v);
   }
   const inicio = pontos[0];

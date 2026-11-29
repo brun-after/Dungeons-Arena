@@ -195,10 +195,22 @@ export function alvenaria(m: Montagem, o: { a: THREE.Vector3; b: THREE.Vector3; 
   let topoMax = -Infinity;
   for (let t = 0; t <= 1.0001; t += 0.05) topoMax = Math.max(topoMax, y1(t));
   if (!buraco) {
-    // Mais fino que os blocos dos dois lados: as juntas aparecem nas duas faces e o reboco nunca as cobre.
-    const fundo = new THREE.BoxGeometry(comprimento - 0.04, topoMax - o.y0 - 0.03, Math.max(0.02, o.espessura - 0.1));
-    orientar(fundo, inicio.clone().add(fim).multiplyScalar(0.5).addScaledVector(n, -o.espessura / 2), (o.y0 + topoMax) / 2 - 0.015, ao, n);
-    m.pintar(fundo, 0x1f1b18, o.parte, o.r, 0);
+    // Mais fino que os blocos dos dois lados: as juntas aparecem nas duas faces e o reboco nunca as cobre. Em faixas
+    // que seguem o perfil do topo (senão sobra uma cunha escura acima dos degraus).
+    const faixas = Math.max(1, Math.ceil(comprimento / 0.25));
+    for (let f = 0; f < faixas; f++) {
+      const t0 = f / faixas;
+      const t1 = (f + 1) / faixas;
+      const topo = Math.max(y1(t0), y1(t1), y1((t0 + t1) / 2)) - 0.03;
+      if (topo <= o.y0 + 0.05) continue;
+      // Um pouco para dentro nas pontas (o reboco não aparece de lado onde a parede acaba).
+      const de = Math.max(0.04, t0 * comprimento);
+      const ate = Math.min(comprimento - 0.04, t1 * comprimento);
+      if (ate - de < 0.02) continue;
+      const fundo = new THREE.BoxGeometry(ate - de - 0.01, topo - o.y0, Math.max(0.02, o.espessura - 0.1));
+      orientar(fundo, inicio.clone().addScaledVector(ao, (de + ate) / 2).addScaledVector(n, -o.espessura / 2), (o.y0 + topo) / 2, ao, n);
+      m.pintar(fundo, 0x1f1b18, o.parte, o.r, 0);
+    }
   }
   for (let y = o.y0, k = 0; y < topoMax - 0.01; y += fiada, k++) {
     let s = k % 2 ? -o.r() * 0.3 : 0;

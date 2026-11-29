@@ -238,22 +238,32 @@ describe('relevo das regiões (D-176)', () => {
   });
 });
 
-describe('cavernas no morro (D-176)', () => {
-  it('a caverna se abre no penhasco: o morro atrás sobe um muro alto e a boca fica no nível da frente', () => {
+// Marco 57 (29/11/2026, D-210): o morro de relevo saiu (o morro é a peça de arte); a caverna se abre numa descida, e a
+// porta fica no fim da rampa, abaixo do platô da entrada.
+describe('cavernas na descida (D-176, D-210)', () => {
+  it('a porta fica no fim da rampa de entrada, abaixo do platô, e o chão em volta não faz penhasco solto', () => {
     let vistas = 0;
     for (const reino of CONTEUDO.reinos.values()) {
       for (const regiao of reino.regioes) {
         const cavernas = regiao.estruturas.filter((e) => !e.escondida && (e.tipo === 'caverna' || e.tipo === 'mina'));
         if (cavernas.length === 0) continue;
-        const a = gerarExterior(reino, regiao).alturas;
+        const ex = gerarExterior(reino, regiao);
+        const a = ex.alturas;
         const n = regiao.tamanho ?? reino.tamanhoRegiao;
         for (const e of cavernas) {
+          const escada = ex.escadarias.find((x) => x.ref === e.id);
+          if (!escada) throw new Error(`${e.id} sem escadaria`);
           const x = e.x + Math.floor(e.largura / 2);
-          const frente = a[(e.y + e.altura) * n + x] ?? 0;
           const porta = a[(e.y + e.altura - 1) * n + x] ?? 0;
-          const fachada = a[e.y * n + e.x] ?? 0;
-          expect(porta, `${regiao.id} ${e.id} porta`).toBe(frente);
-          expect(fachada - frente, `${regiao.id} ${e.id} morro`).toBeGreaterThan(R.muroBaixoMax);
+          expect(porta, `${regiao.id} ${e.id} porta`).toBe(escada.fim);
+          expect(escada.chao - escada.fim, `${regiao.id} ${e.id} descida`).toBeGreaterThan(0);
+          // Em volta da fachada o chão desce no máximo um muro baixo por vez (nada de penhasco solto do morro).
+          for (let yy = e.y - 3; yy < e.y; yy++) {
+            for (let xx = e.x - 3; xx < e.x + e.largura + 3; xx++) {
+              const d = Math.abs((a[yy * n + xx] ?? 0) - (a[(yy + 1) * n + xx] ?? 0));
+              expect(d, `${regiao.id} ${e.id} (${String(xx)}, ${String(yy)})`).toBeLessThanOrEqual(R.muroBaixoMax);
+            }
+          }
           vistas++;
         }
       }

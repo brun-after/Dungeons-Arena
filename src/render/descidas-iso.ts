@@ -36,6 +36,19 @@ export function temPeca(e: Escadaria): boolean {
   return Object.hasOwn(PECAS, nomeDaPeca(e));
 }
 
+/** Carrega as imagens das peças da fase antes de a cena aparecer (a escadaria não pipoca depois da tela de carregamento). */
+export async function precarregarDescidas(fase: Fase): Promise<void> {
+  const urls = new Set<string>();
+  for (const e of fase.escadarias ?? []) {
+    const nome = nomeDaPeca(e);
+    for (const parte of PECAS[nome]?.partes ?? []) {
+      const url = urlDa(nome, parte);
+      if (url) urls.add(url);
+    }
+  }
+  await Promise.all([...urls].map((u) => Assets.load<Texture>(u)));
+}
+
 /** As células cobertas pelos degraus das escadarias com peça (o relevo e as paredes não se desenham nelas). */
 export function celulasCobertas(fase: Fase): Set<number> {
   const r = new Set<number>();
