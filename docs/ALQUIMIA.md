@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão:** 1.6 · **Data:** 26/11/2026
+**Versão:** 1.7 · **Data:** 29/11/2026
 
 > **Histórico**
+> - **1.7 (29/11/2026)**: marco 58 (D-212). Cada emissão da fusão fecha elos de forma; os sete núcleos novos têm forma natural.
 > - **1.6 (26/11/2026)**: D-206, continuação. A assinatura do núcleo é refeita na matéria da liga.
 > - **1.5 (26/11/2026)**: D-206. A fusão enche o vínculo de todos os elementos e mostra a mescla deles (as ligas).
 > - **1.4 (22/11/2026)**: marco 53 (D-203). A compreensão conta o acerto em inimigo de qualquer nível.
@@ -197,6 +198,12 @@ Os moldes ficam em `forja.json → moldes`.
 
 **No ferreiro, sem receita**, também se engasta e se extrai. As duas operações custam ouro pelo nível da peça, e o
 material extraído volta 35% das vezes.
+
+## Elos de forma (marco 58)
+
+Cada emissão da fusão conta para os elos de forma (D-212): o que ela deixa (`saiDe`) e o que pede (`pedeDe`) somam
+as da entrega principal. Uma fusão com grãos e corpo grande deixa fissuras e cobra as fissuras da anterior. Os sete
+núcleos novos (fragmentos, amarra, círculo, fio, lance, detonar e rastro) têm a forma natural em `alquimia.json`.
 
 ## Onde mexer
 

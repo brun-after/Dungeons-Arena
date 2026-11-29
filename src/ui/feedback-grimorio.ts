@@ -5,7 +5,7 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
-import { t } from '../i18n';
+import { t, type ChaveTexto } from '../i18n';
 import type { Nuvem } from '../plataforma/nuvem';
 import type { CamadaNumeros } from '../render/numeros';
 import { descreverEntrada } from './diario-detalhes';
@@ -38,6 +38,12 @@ export function ligarFeedbackGrimorio(o: OpcoesFeedbackGrimorio): void {
     if (!combo) return;
     flutuar(ev.alvoId ?? ev.id, t('numero.combo', { nome: combo.nome }));
     if (ev.id === idLocal) hud.registrar(t('log.combo', { nome: combo.nome }));
+  });
+  // Marco 58 (29/11/2026, D-212): o elo de forma e o ritmo dos elos seguidos.
+  bus.on('eloDeForma', (ev) => {
+    const nome = t(`elo.${ev.elo}` as ChaveTexto);
+    flutuar(ev.alvoId ?? ev.id, t(ev.ritmo > 1 ? 'numero.eloRitmo' : 'numero.elo', { nome, pct: ev.pct, ritmo: ev.ritmo }));
+    if (ev.id === idLocal) hud.registrar(t('log.elo', { nome, pct: ev.pct, ritmo: ev.ritmo }));
   });
   bus.on('buffInteragiu', (ev) => {
     const r = ctx.conteudo.regrasDeBuff.get(ev.regra);

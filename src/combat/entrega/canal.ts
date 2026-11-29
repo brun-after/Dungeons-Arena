@@ -13,7 +13,9 @@ import { vivo, type Entidade } from '../../entities/entidade';
 import { podeFerir } from '../../modos/relacao';
 import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
-import { acaoBloqueada } from '../efeitos';
+import { acaoBloqueada, aplicarEfeito } from '../efeitos';
+import { construirEfeito } from '../registro-efeitos';
+import { registrarExposicao } from '../elos-forma';
 import { celulasDaLinha } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
 import { aplicarImpacto } from '../golpe';
@@ -140,9 +142,15 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
   }
   naLinha(estado, ctx, ator, hab, destino).forEach((alvo, indice) => {
     const exp = c.exposicao[alvo.id] ?? 0;
-    const fonte = fonteDoCanal(ator, c, (r.feixe.pulsoPct / 100) * (1 + exp / 100));
+    const volta = hab.entrega?.sentido === 'volta';
+    const fonte = fonteDoCanal(ator, c, (r.feixe.pulsoPct / 100) * (1 + exp / 100) * (volta ? r.volta.danoPct / 100 : 1));
+    const antes = alvo.hp;
     aplicarImpacto(estado, ctx, alvo, { acaoId: c.acaoId, fonte, hab, indice, secundario: indice > 0 }, saida);
+    // Marco 58 (D-212): o feixe que volta (o dreno) traz a cada pulso parte do que tirou, como a volta do golpe.
+    const tirou = Math.max(0, antes - alvo.hp);
+    if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y }, null, saida);
     c.exposicao[alvo.id] = Math.min(r.feixe.exposicaoMaxPct, exp + r.feixe.exposicaoPorPulsoPct);
+    registrarExposicao(ator, c.habilidadeId, c.exposicao[alvo.id] ?? 0);
   });
 }
 

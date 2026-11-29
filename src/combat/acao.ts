@@ -73,7 +73,7 @@ import { registrarRecarga } from './cargas';
 import { lancasDosMortos, temMortos } from './lanca-de-ossos';
 import { impactoEmArea } from './impacto-area';
 import { contraSi, semVisao } from './mente';
-import { lancarEntrega } from './entrega/lancar';
+import { chegaDepois, lancarEntrega } from './entrega/lancar';
 import { soltarCanal, trocarAlvoDoFeixe } from './entrega/canal';
 
 export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
@@ -610,7 +610,7 @@ function lancar(
   // teleporte de quem conjura também (antes, só saíam a cada alvo atingido: sem ninguém na linha, nada de avanço).
   for (const ef of hab.efeitos) {
     const desloca = ef.em === 'conjurador' && REGISTRO_EFEITOS[ef.tipo].deslocaConjurador;
-    if (!REGISTRO_EFEITOS[ef.tipo].aoLancar && !desloca && !ehRetorno(ef)) continue;
+    if ((!REGISTRO_EFEITOS[ef.tipo].aoLancar || chegaDepois(hab, ef)) && !desloca && !ehRetorno(ef)) continue; // D-212: o portador solta na chegada
     // Marco 24: a fase guarda o alvo da ação (o resto do lançamento cai em quem conjura, na célula mirada).
     // `em: conjurador` guarda a célula de onde quem lançou saiu (o eco do Piscar); a fase herda as variantes de agora.
     if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);

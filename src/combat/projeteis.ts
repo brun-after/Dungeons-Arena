@@ -27,6 +27,7 @@ import { aoAcertarTiroCheio, aoFimDoTiroCheio, noCaminhoDoTiroCheio } from './si
 import { quebrar, quebraQuem, quebravelEm } from './quebraveis';
 import { aindaNoAr, aoAcertarVariacao, aoChegarNaMao, guiar, iniciarVolta, naParede, orbitar, prepararVariacao } from './projeteis-variacoes';
 import { aoPararOTiroCarregado, cacadaEmCadeia } from './marcos-arqueiro';
+import { alvoDoPortador } from './entrega/portador';
 import { alvoPerto, andarNaRota, antesDoAcerto, chegar, depoisDoAcerto, noArDaEntrega, passaPorCima, permanecer, toqueDaEntrega, trilhar } from './entrega/no-alvo';
 
 /** Sub-passo máximo da integração, em células: nenhum alvo é atravessado sem teste. */
@@ -174,7 +175,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       // Marco 27 (D-126): o tiro parabólico passa por cima de quem está no caminho.
       // D-194: a espiral e o corpo grande tocam quem está perto da linha.
       const toque = p.rota ? toqueDaEntrega(ctx, hab) : 0;
-      const alvo = noAr ? null : toque > 0.5 ? alvoPerto(estado, ctx, p, toque) : alvoNaCelula(estado, ctx, p, cx, cy);
+      // Marco 58 (D-212): o portador do contato só acerta o alvo dele.
+      const alvo = noAr ? null : p.portaAlvoId ? alvoDoPortador(estado, p, toque) : toque > 0.5 ? alvoPerto(estado, ctx, p, toque) : alvoNaCelula(estado, ctx, p, cx, cy);
       // Marco 24 (D-094): quem intercepta (Vigia, Investida de escudo) gasta uma carga e o projétil para nele.
       const escudo = alvo?.efeitos.find((f) => f.ateTick > estado.tick && f.valor > 0 && REGISTRO_EFEITOS[f.tipo].intercepta);
       if (alvo && escudo) {

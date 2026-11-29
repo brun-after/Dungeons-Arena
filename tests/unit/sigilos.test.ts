@@ -5,7 +5,7 @@ import { svgDoIcone } from '../../src/data/icones';
 import { CONTEUDO } from '../apoio/fases';
 
 describe('os sigilos (D-175)', () => {
-  it('as 89 skills comuns têm, cada uma, o sigilo do seu núcleo e do seu elemento', () => {
+  it('as 109 skills comuns (marco 58, D-212) têm, cada uma, o sigilo do seu núcleo e do seu elemento', () => {
     const vistos = new Set<string>();
     const desenhos = new Set<string>();
     for (const def of CONTEUDO.definicoes.values()) {
@@ -16,8 +16,8 @@ describe('os sigilos (D-175)', () => {
       vistos.add(icone);
       desenhos.add(mioloDoSigilo(icone));
     }
-    expect(vistos.size).toBe(89);
-    expect(desenhos.size).toBe(89);
+    expect(vistos.size).toBe(109);
+    expect(desenhos.size).toBe(109);
   });
 
   it('as 21 famílias de ultimate têm, cada uma, o seu', () => {

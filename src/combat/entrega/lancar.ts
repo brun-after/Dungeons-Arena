@@ -14,6 +14,9 @@ import type { Habilidade } from '../habilidades';
 import { impactoEmArea } from '../impacto-area';
 import { iniciarCanal } from './canal';
 import { deixarNoChao } from './no-alvo';
+import { marcarPortadores, portaContato } from './portador';
+
+export { chegaDepois } from './portador';
 import { criarProjetil, fatorDaEntrega, ligarPares, planejarTiros, rotaDe } from './projetil';
 import { direcaoEm } from './rota';
 import { areaVoa } from './tipos';
@@ -29,7 +32,10 @@ function servoDe(estado: EstadoJogo, ator: Entidade, destino: Celula): Entidade 
 function retorno(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, acaoId: number, de: { x: number; y: number }, traz: NonNullable<Projetil['traz']>, saida: EventoSimulacao[]): void {
   const r = ctx.balance.entrega;
   const id = novoId(estado);
-  const rota = rotaDe({ de, para: celulaOcupada(ator), tipo: 'reta', lado: 1, desvio: 0, mult: 1, saiEmMs: 0 }, r, id);
+  // Marco 58 (D-212): a volta faz o caminho da forma (a mente sai do alvo em espiral); a órbita e o par voltam retos.
+  const t = hab.entrega?.trajetoria;
+  const tipo = t === 'espiral' || t === 'caotica' || t === 'parabola' ? t : 'reta';
+  const rota = rotaDe({ de, para: celulaOcupada(ator), tipo, lado: 1, desvio: 0, mult: 1, saiEmMs: 0 }, r, id);
   const d = direcaoEm(rota, 0);
   const p: Projetil = {
     id, acaoId, donoId: ator.id, equipeDono: ator.equipe, habilidadeId: hab.id, chave: hab.chave,
@@ -82,12 +88,14 @@ function lancarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
   const e = hab.entrega;
   if (!e) return false;
   const r = ctx.balance.entrega;
+  const comAlvo = alvo && alvo !== ator && vivo(alvo) ? alvo : null;
+  // Marco 58 (D-212): o contato sem alvo (mirado numa célula) segue o caminho de sempre (quebra o que houver nela).
+  if (portaContato(hab) && !comAlvo) return false;
   if (e.cadencia === 'rajada' || e.cadencia === 'feixe') {
     // Um canal por vez: o da primeira emissão que canaliza.
     if (!varias || !ator.canal) iniciarCanal(estado, ator, hab, base.fonte, base.acaoId, alvo, mira);
     return true;
   }
-  const comAlvo = alvo && alvo !== ator && vivo(alvo) ? alvo : null;
   const destino = comAlvo ? celulaOcupada(comAlvo) : mira;
   if (e.sentido === 'volta' && comAlvo) {
     golpeDeVolta(estado, ctx, ator, hab, base, comAlvo, saida);
@@ -109,5 +117,6 @@ function lancarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
   const plano = planejarTiros(e, r, de, hab.politicaImpacto === 'area' ? mira : destino, base.acaoId, hab.politicaImpacto === 'area' ? hab.raioArea : 0);
   const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida, varias ? e : undefined));
   ligarPares(criados, plano);
+  marcarPortadores(criados, hab, comAlvo);
   return true;
 }

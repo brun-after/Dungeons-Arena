@@ -17,7 +17,8 @@ import { xpDeCriatura, lerHistoricoXp } from '../../src/progression/xp-antifarm'
 import { processarMortes } from '../../src/progression/morte';
 import { idItemBase } from '../../src/progression/gerar-item-base';
 import { lerRegistro } from '../../src/save/esquema';
-import { ticksDe } from '../../src/core/tempo';
+import { msDe, ticksDe } from '../../src/core/tempo';
+import { moverProjeteis } from '../../src/combat/projeteis';
 import { personagemNoInicio } from '../../src/save/transicao';
 import { aplicarRetratoNoSave, atualizarPersonagemNoSave, conferirPersonagem, pedidoDoPersonagem } from '../../src/coop/personagem';
 import { recolherXp } from '../apoio/xp';
@@ -117,8 +118,10 @@ describe('ajustes das classes (18/10/2026)', () => {
     expect(iniciarAcao(c.estado, c.ctx, c.j, 'chuva_de_flechas', { x: 7, y: 3 }, c.eventos)).toBe(true);
     c.estado.tick = obter(c.j.acao).lancamentoTick;
     processarAcoes(c.estado, c.ctx, c.eventos);
+    // Marco 58 (D-212): a chuva cai do céu em salva — a primeira flecha chega depois da queda.
+    for (let i = 0; i < 40 && !c.eventos.some(e => e.t === 'impacto'); i++) { c.estado.tick++; moverProjeteis(c.estado, c.ctx, c.eventos, msDe(1)); }
     const impactos = c.eventos.filter(e => e.t === 'impacto');
-    expect(impactos.map(e => e.alvoId)).toEqual(['a','z']);
+    expect(impactos.slice(0, 2).map(e => e.alvoId)).toEqual(['a','z']);
     expect(multiplicadorDireto(c.ctx, c.j, c.hab('chuva_de_flechas'), true)).toBe(1.15);
   });
   it('Necromante soma -75 pontos à afinidade de Trevas e a proteção expira sem renovar por onda', () => {

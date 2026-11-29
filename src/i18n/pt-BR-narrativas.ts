@@ -19,12 +19,14 @@ export const textosNarrativas = {
   'nucleo.nova': 'nova', 'nucleo.investida': 'investida', 'nucleo.recuo': 'recuo', 'nucleo.maldicao': 'maldição', 'nucleo.prisao': 'prisão',
   'nucleo.muro': 'muro', 'nucleo.escudo': 'escudo', 'nucleo.cura': 'cura', 'nucleo.dreno': 'dreno', 'nucleo.invocar': 'invocação',
   'nucleo.armadilha': 'armadilha', 'nucleo.marca': 'marca', 'nucleo.grito': 'grito', 'nucleo.chuva': 'chuva', 'nucleo.postura': 'postura',
+  'nucleo.fragmentos': 'fragmentos', 'nucleo.amarra': 'amarra', 'nucleo.circulo': 'círculo', 'nucleo.fio': 'fio', 'nucleo.lance': 'lance',
+  'nucleo.detonar': 'detonação', 'nucleo.rastro': 'rastro',
   'pet.falcao': 'falcão', 'pet.lobo': 'lobo', 'pet.urso': 'urso',
 
   // ----- A matéria de cada elemento (entra em `{materia}`) e a frase dele.
   'narrativa.materia.fogo': 'o fogo', 'narrativa.materia.gelo': 'o gelo', 'narrativa.materia.raio': 'o raio',
   'narrativa.materia.veneno': 'o veneno', 'narrativa.materia.terra': 'a pedra', 'narrativa.materia.trevas': 'a sombra',
-  'narrativa.materia.sagrado': 'a luz', 'narrativa.materia.psiquico': 'o pensamento', 'narrativa.materia.fisico': 'o aço',
+  'narrativa.materia.sagrado': 'a luz', 'narrativa.materia.psiquico': 'o pensamento', 'narrativa.materia.fisico': 'o aço', 'narrativa.materia.vento': 'o vento',
   'narrativa.elemento.fogo': 'O fogo não guarda nada: consome o que toca e segue queimando depois.',
   'narrativa.elemento.gelo': 'O gelo é paciência: tira o passo do inimigo antes de tirar a vida.',
   'narrativa.elemento.raio': 'O raio não espera: chega antes do aviso e salta para quem está perto.',
@@ -33,9 +35,10 @@ export const textosNarrativas = {
   'narrativa.elemento.trevas': 'A sombra cobra um preço e paga outro: o que tira de um, entrega a quem a chamou.',
   'narrativa.elemento.sagrado': 'A luz escolhe um lado: fere o que é impuro e ampara quem está com você.',
   'narrativa.elemento.psiquico': 'O pensamento não deixa marca no corpo: desfaz a vontade por dentro.',
+  'narrativa.elemento.vento': 'O vento não fere sozinho: arrasta, segura e empurra o inimigo para onde o próximo golpe espera.',
   'narrativa.elemento.fisico': 'O aço é o que é: sem truque, sem fraqueza para explorar.',
 
-  // ----- Os 20 núcleos das skills comuns.
+  // ----- Os 27 núcleos das skills comuns.
   'narrativa.nucleo.projetil': 'O gesto mais antigo da magia: juntar {materia} na mão e arremessar em quem está na frente.',
   'narrativa.nucleo.explosao': 'Em vez de mirar em alguém, mira-se num lugar: {materia} se aperta num ponto e estoura para todos os lados.',
   'narrativa.nucleo.feixe': 'Uma linha reta de {materia}, do braço até onde alcançar: tudo o que estiver no caminho é atravessado.',
@@ -56,6 +59,14 @@ export const textosNarrativas = {
   'narrativa.nucleo.grito': 'A voz carregada de {materia}: quem ouve muda, os seus para melhor e os outros para pior.',
   'narrativa.nucleo.chuva': '{materia} cai do alto sobre uma área, de novo e de novo, até não sobrar onde se esconder.',
   'narrativa.nucleo.postura': 'Por um tempo, o corpo deixa de ser só corpo e toma a forma de {materia}.',
+  // Marco 58 (29/11/2026, D-212): os sete núcleos das formas.
+  'narrativa.nucleo.fragmentos': '{materia} partida em mil pedaços pequenos: nenhum fere muito, mas cada um deixa uma trinca para o golpe que vem depois.',
+  'narrativa.nucleo.amarra': 'Uma âncora de {materia} presa ao inimigo: ele não sai do lugar, e o que vem devagar deixa de errar.',
+  'narrativa.nucleo.circulo': 'Círculos de {materia} se abrem às costas de quem lança e disparam juntos, e ficam acesos um instante à espera do próximo tiro.',
+  'narrativa.nucleo.fio': 'Um fio fino de {materia} que fere pouco, mas deixa o alvo aberto para o golpe seguinte.',
+  'narrativa.nucleo.lance': 'Uma peça só de {materia}, pesada e lenta: um acerto que derruba e cobra tudo o que foi preparado.',
+  'narrativa.nucleo.detonar': 'Uma palavra que acende o que já estava ali: o chão tomado, a trilha e o que gira no alvo viram {materia} de uma vez.',
+  'narrativa.nucleo.rastro': '{materia} que corre e deixa o caminho marcado, para a magia seguinte subir dele.',
 
   // ----- Os ataques básicos das classes.
   'narrativa.skill.ataque_basico': 'O golpe de quem aprendeu a lutar antes de aprender a ler: curto, pesado, sempre à mão.',

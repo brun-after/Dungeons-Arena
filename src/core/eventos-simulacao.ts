@@ -209,6 +209,8 @@ export type EventoSimulacao =
   | { t: 'feraDescansou'; tick: number; id: EntidadeId; pet: 'falcao' | 'lobo' | 'urso' }
   /** Marco 40 (D-166): o básico do Aventureiro marcou a caça do companheiro. */
   | { t: 'cacaMarcada'; tick: number; id: EntidadeId; alvoId: EntidadeId }
+  /** Marco 58 (D-212): a skill fechou um elo de forma com a anterior (o ritmo é o degrau, de 1 a 4). */
+  | { t: 'eloDeForma'; tick: number; id: EntidadeId; elo: string; ritmo: number; pct: number; alvoId: EntidadeId | null; x: number; y: number }
   | { t: 'comboFeito'; tick: number; id: EntidadeId; combo: string; alvoId: EntidadeId | null; x?: number; y?: number; origemX?: number; origemY?: number; atorX?: number; atorY?: number; miraX?: number; miraY?: number }
   | { t: 'buffInteragiu'; tick: number; id: EntidadeId; regra: string }
   // Marco 18 (D-070): missões, origens raras, forja e o diário.

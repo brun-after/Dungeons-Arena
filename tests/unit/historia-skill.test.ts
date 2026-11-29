@@ -36,8 +36,8 @@ describe('a história das skills (D-175)', () => {
       vistas.add(h.narrativa);
       n++;
     }
-    expect(n).toBe(89);
-    expect(vistas.size).toBe(89);
+    expect(n).toBe(109);
+    expect(vistas.size).toBe(109);
   });
 
   it('as skills de classe e os básicos de classe têm narrativa própria', () => {

@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.25 · **Data:** 28/11/2026
+**Versão:** 0.26 · **Data:** 29/11/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -85,6 +85,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   Marco 57 (D-210): o andar é contínuo, esboçado em `world/subsolo/` (caverna ou construção, pela profundidade em
   `balance.mundo.andares.tipos`); escadaria é dado (`world/escadaria.ts`) e troca quem pisa no fim, sem tecla; a
   entrada à vista sai de `mundo/entradas.ts`.
+- **Formas e elos** (marco 58, D-212): skill de contato, campo próprio ou invocação com forma é levada pelo portador
+  (`combat/entrega/portador.ts`); elo de forma lê `saiDe`/`pedeDe` da entrega (`combat/elos-forma.ts`), com os números
+  em `balance.entrega.elos`, nunca o id da skill. Combo de ofício tem a ponta `@<núcleo>` (`casaPonta`).
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.
