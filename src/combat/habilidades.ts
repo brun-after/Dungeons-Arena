@@ -183,6 +183,8 @@ export interface Habilidade {
   disparoMs?: number;
   /** Marco 40 (13/11/2026, D-161): a etapa interna usa a runa do encaixe desta skill (a onda do Brado rúnico). */
   runaDe?: string;
+  /** Marco 58 (D-212): o núcleo Detonar consome o que quem lança deixou na área (combat/elos-forma.ts). */
+  consome?: boolean;
   /** D-136: a Lanças da escuridão — a lança sai de cada morto do Necromante (combat/lanca-de-ossos.ts). */
   lanca?: LancaDosMortos;
   /** Marco 39 (12/11/2026, D-151): a runa do encaixe (as skills de classe e as ultimates; combat/runas.ts). */
@@ -580,6 +582,7 @@ export function lerDefinicao(item: unknown, l: Leitor): DefinicaoHabilidade {
   if (o.cargas !== undefined) base.cargas = l.numero(o, 'cargas', { min: 1, max: 6, inteiro: true });
   if (o.disparoMs !== undefined) base.disparoMs = l.numero(o, 'disparoMs', { min: 0, max: 5000 });
   if (o.runaDe !== undefined) base.runaDe = l.texto(o, 'runaDe');
+  if (o.consome !== undefined) base.consome = l.booleano(o, 'consome');
   if (o.lanca !== undefined) {
     const la = l.objeto(o.lanca, 'lanca');
     base.lanca = { alem: l.numero(la, 'alem', { min: 0, max: 4, inteiro: true }), lados: la.lados === undefined ? false : l.booleano(la, 'lados'), ...(la.junto === undefined ? {} : { junto: l.booleano(la, 'junto') }) };
@@ -664,6 +667,8 @@ const CAMPOS_DEFINICAO = [
   'nucleo', 'papel', 'eixos', 'leituras',
   // Marco 49 (D-194)
   'entrega',
+  // Marco 58 (D-212)
+  'consome',
 ];
 
 /** Marco 18 (D-068): sem `escalaCom`, o físico escala com Força e o mágico com Inteligência. */

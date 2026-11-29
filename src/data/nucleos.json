@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "descricao": "Marco 40 (12/11/2026, D-158): os 20 núcleos e as 89 skills comuns (id = núcleo_elemento).",
+ "descricao": "Marco 40 (12/11/2026, D-158): os 27 núcleos e as 109 skills comuns (marco 58, D-212: mais 7 núcleos e 20 skills) (id = núcleo_elemento).",
  "nucleos": [
   {
    "id": "projetil",
@@ -2903,6 +2903,741 @@
         "duracaoMs": 8000
        }
       ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "fragmentos",
+   "papel": "dano",
+   "eixos": [
+    "alvos",
+    "eco",
+    "marca",
+    "area"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "1d10",
+    "formulaCura": null,
+    "alcanceCelulas": 6,
+    "tipoArea": "nenhuma",
+    "raioArea": 0,
+    "custoRecurso": 3,
+    "recargaMs": 5000,
+    "conjuracaoMs": 600,
+    "politicaAlvo": "hostil",
+    "politicaImpacto": "projetil",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 12,
+    "efeitos": [],
+    "grau": "B",
+    "mobilidade": "lenta",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "brutal",
+      "eficiente"
+     ],
+     "5": [
+      "perfurante",
+      "eco"
+     ]
+    }
+   },
+   "variantes": [
+    {
+     "elemento": "fogo",
+     "nome": "Semeadura de brasas",
+     "icone": "sig_fragmentos_fogo",
+     "visual": {
+      "cor": "#ff7b39",
+      "conjuracao": "chamas",
+      "impacto": "explosao",
+      "som": "fogo",
+      "camera": "forte",
+      "assinatura": "chuva_de_brasas"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "ceu",
+       "cadencia": "salva",
+       "quantidade": 3,
+       "marca": "chao"
+      }
+     }
+    },
+    {
+     "elemento": "gelo",
+     "nome": "Garoa de agulhas",
+     "icone": "sig_fragmentos_gelo",
+     "visual": {
+      "cor": "#74b9ff",
+      "conjuracao": "cristais",
+      "impacto": "cristais",
+      "som": "gelo",
+      "viagem": "cristais",
+      "assinatura": "tempestade_de_gelo"
+     },
+     "sobre": {
+      "entrega": {
+       "cadencia": "rajada",
+       "duracaoMs": 1500,
+       "corpo": "graos"
+      }
+     }
+    },
+    {
+     "elemento": "veneno",
+     "nome": "Nuvem de esporos",
+     "icone": "sig_fragmentos_veneno",
+     "visual": {
+      "cor": "#60aa79",
+      "conjuracao": "bolhas",
+      "impacto": "bolhas",
+      "som": "veneno",
+      "viagem": "bolhas",
+      "assinatura": "nevoa_venenosa"
+     },
+     "sobre": {
+      "entrega": {
+       "trajetoria": "caotica",
+       "corpo": "graos"
+      }
+     }
+    },
+    {
+     "elemento": "fisico",
+     "nome": "Anel de lâminas",
+     "icone": "sig_fragmentos_fisico",
+     "visual": {
+      "cor": "#d5d8dc",
+      "conjuracao": "corte",
+      "impacto": "corte",
+      "som": "lamina",
+      "viagem": "esteira",
+      "assinatura": "redemoinho",
+      "projetil": "flecha"
+     },
+     "sobre": {
+      "entrega": {
+       "trajetoria": "orbita",
+       "corpo": "graos"
+      }
+     }
+    },
+    {
+     "elemento": "vento",
+     "nome": "Rajada de penas",
+     "icone": "sig_fragmentos_vento",
+     "visual": {
+      "cor": "#a8f0d8",
+      "conjuracao": "vento",
+      "impacto": "vento",
+      "som": "magia",
+      "assinatura": "revoada"
+     },
+     "sobre": {
+      "entrega": {
+       "cadencia": "salva",
+       "quantidade": 5,
+       "trajetoria": "orbita"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "amarra",
+   "papel": "controle",
+   "eixos": [
+    "controle",
+    "area",
+    "marca",
+    "alvos"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "1d4",
+    "formulaCura": null,
+    "alcanceCelulas": 5,
+    "tipoArea": "nenhuma",
+    "raioArea": 0,
+    "custoRecurso": 3,
+    "recargaMs": 10000,
+    "conjuracaoMs": 500,
+    "politicaAlvo": "hostil",
+    "politicaImpacto": "contato",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 0,
+    "efeitos": [],
+    "grau": "B",
+    "mobilidade": "lenta",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "eficiente",
+      "controle"
+     ],
+     "5": [
+      "longo_alcance",
+      "fortificado"
+     ]
+    }
+   },
+   "variantes": [
+    {
+     "elemento": "terra",
+     "nome": "Âncora rúnica",
+     "icone": "sig_amarra_terra",
+     "visual": {
+      "cor": "#ad885d",
+      "conjuracao": "pedra",
+      "impacto": "pedra",
+      "som": "terra",
+      "assinatura": "estaca_de_pedra"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "sob_alvo",
+       "permanencia": "pulsa"
+      },
+      "efeitos": [
+       {
+        "tipo": "enraizado",
+        "duracaoMs": 2000
+       }
+      ]
+     }
+    },
+    {
+     "elemento": "vento",
+     "nome": "Laço de vento",
+     "icone": "sig_amarra_vento",
+     "visual": {
+      "cor": "#a8f0d8",
+      "conjuracao": "vento",
+      "impacto": "vento",
+      "som": "magia",
+      "assinatura": "laco"
+     },
+     "sobre": {
+      "entrega": {
+       "permanencia": "gira"
+      },
+      "efeitos": [
+       {
+        "tipo": "sem_movimento",
+        "duracaoMs": 1500
+       }
+      ]
+     }
+    },
+    {
+     "elemento": "gelo",
+     "nome": "Convergência gélida",
+     "icone": "sig_amarra_gelo",
+     "visual": {
+      "cor": "#74b9ff",
+      "conjuracao": "cristais",
+      "impacto": "cristais",
+      "som": "gelo",
+      "viagem": "cristais",
+      "assinatura": "lanca_de_gelo"
+     },
+     "sobre": {
+      "formulaDano": "2d4",
+      "entrega": {
+       "trajetoria": "convergente"
+      },
+      "efeitos": [
+       {
+        "tipo": "resfriado",
+        "duracaoMs": 3000
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "circulo",
+   "papel": "dano",
+   "eixos": [
+    "area",
+    "alvos",
+    "eco",
+    "marca"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "2d6",
+    "formulaCura": null,
+    "alcanceCelulas": 6,
+    "tipoArea": "nenhuma",
+    "raioArea": 0,
+    "custoRecurso": 3,
+    "recargaMs": 7000,
+    "conjuracaoMs": 800,
+    "politicaAlvo": "hostil",
+    "politicaImpacto": "projetil",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 12,
+    "efeitos": [],
+    "grau": "A",
+    "mobilidade": "lenta",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "brutal",
+      "eficiente"
+     ],
+     "5": [
+      "perfurante",
+      "eco"
+     ]
+    }
+   },
+   "variantes": [
+    {
+     "elemento": "sagrado",
+     "nome": "Círculo de vigília",
+     "icone": "sig_circulo_sagrado",
+     "visual": {
+      "cor": "#f7e9a0",
+      "conjuracao": "sagrado",
+      "impacto": "sagrado",
+      "som": "sagrado",
+      "assinatura": "circulo_de_amparo"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "circulos_atras",
+       "circulos": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fio",
+   "papel": "dano",
+   "eixos": [
+    "perfuracao",
+    "alvos",
+    "eco",
+    "sustento"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "1d8",
+    "formulaCura": null,
+    "alcanceCelulas": 5,
+    "tipoArea": "linha",
+    "raioArea": 0,
+    "custoRecurso": 4,
+    "recargaMs": 5000,
+    "conjuracaoMs": 800,
+    "politicaAlvo": "hostil",
+    "politicaImpacto": "area",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 0,
+    "efeitos": [],
+    "grau": "A",
+    "mobilidade": "trava",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "brutal",
+      "eficiente"
+     ],
+     "5": [
+      "longo_alcance",
+      "eco"
+     ]
+    }
+   },
+   "variantes": [
+    {
+     "elemento": "sagrado",
+     "nome": "Fio de luz",
+     "icone": "sig_fio_sagrado",
+     "visual": {
+      "cor": "#f7e9a0",
+      "conjuracao": "sagrado",
+      "impacto": "sagrado",
+      "som": "sagrado",
+      "assinatura": "lanca_radiante"
+     },
+     "sobre": {
+      "entrega": {
+       "cadencia": "feixe",
+       "duracaoMs": 2500
+      }
+     }
+    },
+    {
+     "elemento": "fogo",
+     "nome": "Sorver brasa",
+     "icone": "sig_fio_fogo",
+     "visual": {
+      "cor": "#ff7b39",
+      "conjuracao": "chamas",
+      "impacto": "explosao",
+      "som": "fogo",
+      "assinatura": "lanca_chamas"
+     },
+     "sobre": {
+      "entrega": {
+       "cadencia": "feixe",
+       "duracaoMs": 2000,
+       "sentido": "volta"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "lance",
+   "papel": "dano",
+   "eixos": [
+    "area",
+    "eco",
+    "controle",
+    "perfuracao"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "2d8",
+    "formulaCura": null,
+    "alcanceCelulas": 6,
+    "tipoArea": "nenhuma",
+    "raioArea": 0,
+    "custoRecurso": 5,
+    "recargaMs": 9000,
+    "conjuracaoMs": 900,
+    "politicaAlvo": "hostil",
+    "politicaImpacto": "projetil",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 10,
+    "efeitos": [],
+    "grau": "A",
+    "mobilidade": "lenta",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "brutal",
+      "eficiente"
+     ],
+     "5": [
+      "perfurante",
+      "eco"
+     ]
+    }
+   },
+   "variantes": [
+    {
+     "elemento": "terra",
+     "nome": "Martelo de rocha",
+     "icone": "sig_lance_terra",
+     "visual": {
+      "cor": "#ad885d",
+      "conjuracao": "pedra",
+      "impacto": "pedra",
+      "som": "terra",
+      "assinatura": "pedregulho"
+     },
+     "sobre": {
+      "entrega": {
+       "trajetoria": "parabola",
+       "corpo": "grande"
+      }
+     }
+    },
+    {
+     "elemento": "gelo",
+     "nome": "Estilhaçar",
+     "icone": "sig_lance_gelo",
+     "visual": {
+      "cor": "#74b9ff",
+      "conjuracao": "cristais",
+      "impacto": "cristais",
+      "som": "gelo",
+      "viagem": "cristais",
+      "assinatura": "cometa_de_gelo"
+     },
+     "sobre": {
+      "entrega": {
+       "corpo": "grande"
+      }
+     }
+    },
+    {
+     "elemento": "raio",
+     "nome": "Juízo do alto",
+     "icone": "sig_lance_raio",
+     "visual": {
+      "cor": "#f7dc6f",
+      "conjuracao": "relampago",
+      "impacto": "raio",
+      "som": "raio",
+      "camera": "leve",
+      "assinatura": "mergulho_do_trovao"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "ceu",
+       "corpo": "grande"
+      }
+     }
+    },
+    {
+     "elemento": "trevas",
+     "nome": "Sangria devolvida",
+     "icone": "sig_lance_trevas",
+     "visual": {
+      "cor": "#765b9e",
+      "conjuracao": "sombra",
+      "impacto": "sombra",
+      "som": "trevas",
+      "viagem": "sombra",
+      "assinatura": "raio_vampirico"
+     }
+    }
+   ]
+  },
+  {
+   "id": "detonar",
+   "papel": "dano",
+   "eixos": [
+    "area",
+    "eco",
+    "marca",
+    "alvos"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "2d6",
+    "formulaCura": null,
+    "alcanceCelulas": 6,
+    "tipoArea": "quadrado",
+    "raioArea": 2,
+    "custoRecurso": 4,
+    "recargaMs": 10000,
+    "conjuracaoMs": 700,
+    "politicaAlvo": "celula",
+    "politicaImpacto": "area",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 0,
+    "efeitos": [],
+    "grau": "A",
+    "mobilidade": "lenta",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "amplo",
+      "eficiente"
+     ],
+     "5": [
+      "eco",
+      "brutal"
+     ]
+    },
+    "consome": true
+   },
+   "variantes": [
+    {
+     "elemento": "fogo",
+     "nome": "Ignição",
+     "icone": "sig_detonar_fogo",
+     "visual": {
+      "cor": "#ff7b39",
+      "conjuracao": "chamas",
+      "impacto": "explosao",
+      "som": "fogo",
+      "camera": "forte",
+      "assinatura": "pilar_de_fogo"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "sob_alvo"
+      }
+     }
+    },
+    {
+     "elemento": "psiquico",
+     "nome": "Ruptura mental",
+     "icone": "sig_detonar_psiquico",
+     "visual": {
+      "cor": "#c39bd3",
+      "conjuracao": "runas",
+      "impacto": "estrelas",
+      "som": "psiquico",
+      "assinatura": "mente_partida"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "sob_alvo"
+      }
+     }
+    },
+    {
+     "elemento": "trevas",
+     "nome": "Pilar profano",
+     "icone": "sig_detonar_trevas",
+     "visual": {
+      "cor": "#765b9e",
+      "conjuracao": "sombra",
+      "impacto": "sombra",
+      "som": "trevas",
+      "assinatura": "juizo_das_trevas"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "sob_alvo",
+       "permanencia": "erupcao"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "rastro",
+   "papel": "dano",
+   "eixos": [
+    "area",
+    "alvos",
+    "marca",
+    "eco"
+   ],
+   "base": {
+    "tipoAtaque": "magico",
+    "formulaDano": "1d10",
+    "formulaCura": null,
+    "alcanceCelulas": 6,
+    "tipoArea": "nenhuma",
+    "raioArea": 0,
+    "custoRecurso": 3,
+    "recargaMs": 6000,
+    "conjuracaoMs": 600,
+    "politicaAlvo": "hostil",
+    "politicaImpacto": "projetil",
+    "interrupcao": "interrompivel",
+    "velocidadeProjetil": 12,
+    "efeitos": [],
+    "grau": "B",
+    "mobilidade": "lenta",
+    "marcos": {
+     "2": {
+      "texto": "+1 de alcance",
+      "alcance": 1
+     },
+     "4": {
+      "texto": "Custa 20% menos",
+      "custoPct": -20
+     }
+    },
+    "evolucoes": {
+     "3": [
+      "brutal",
+      "eficiente"
+     ],
+     "5": [
+      "perfurante",
+      "eco"
+     ]
+    }
+   },
+   "variantes": [
+    {
+     "elemento": "gelo",
+     "nome": "Sulco de geada",
+     "icone": "sig_rastro_gelo",
+     "visual": {
+      "cor": "#74b9ff",
+      "conjuracao": "cristais",
+      "impacto": "cristais",
+      "som": "gelo",
+      "assinatura": "chao_congelado"
+     },
+     "sobre": {
+      "entrega": {
+       "origem": "chao",
+       "marca": "trilha"
+      }
+     }
+    },
+    {
+     "elemento": "fogo",
+     "nome": "Espiral de cinzas",
+     "icone": "sig_rastro_fogo",
+     "visual": {
+      "cor": "#ff7b39",
+      "conjuracao": "chamas",
+      "impacto": "explosao",
+      "som": "fogo",
+      "viagem": "brasas",
+      "assinatura": "ciclone_de_fogo"
+     },
+     "sobre": {
+      "entrega": {
+       "trajetoria": "espiral",
+       "marca": "trilha"
+      }
      }
     }
    ]

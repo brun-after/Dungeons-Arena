@@ -26,6 +26,14 @@ const NUCLEOS: Readonly<Record<string, string>> = {
   grito: '<path d="M14 20v8l7 5V15Z"/><path d="M25 19a6 6 0 0 1 0 10"/><path d="M29 15a11 11 0 0 1 0 18"/>',
   chuva: '<path d="m16 13-3 9M24 13l-3 9M32 13l-3 9"/><path d="m20 25-3 9M28 25l-3 9M36 25l-3 9"/>',
   postura: '<circle cx="24" cy="15" r="3"/><path d="M24 18v9"/><path d="m15 23 9-2 9 2"/><path d="m24 27-6 8M24 27l6 8"/>',
+  // Marco 58 (29/11/2026, D-212): os sete núcleos das formas.
+  fragmentos: '<path d="m15 17 4-3 2 4ZM27 14l4 2-3 3ZM18 27l4-2 1 4ZM29 26l4 1-2 4ZM23 21l3 1-2 3Z"/>',
+  amarra: '<circle cx="24" cy="14" r="2.4"/><path d="M24 16.5V35"/><path d="M18 21h12"/><path d="M14 28a10 8 0 0 0 20 0"/>',
+  circulo: '<circle cx="24" cy="24" r="5"/><circle cx="14" cy="14" r="2.4"/><circle cx="34" cy="14" r="2.4"/><circle cx="14" cy="34" r="2.4"/><circle cx="34" cy="34" r="2.4"/>',
+  fio: '<path d="M12 34 36 14"/><circle cx="12" cy="34" r="1.6"/><circle cx="36" cy="14" r="1.6"/><path d="M20 24c2 2 4 2 6 0"/>',
+  lance: '<path d="M17 18 26 14l8 6-1 10-9 5-8-5Z"/><path d="m12 36 6-4"/>',
+  detonar: '<path d="M13 34h22"/><path d="M24 33V18"/><path d="m18 22 6-8 6 8"/><path d="m16 30-3-5M32 30l3-5"/>',
+  rastro: '<circle cx="14" cy="32" r="1.6"/><circle cx="20" cy="28" r="1.6"/><circle cx="26" cy="24" r="1.6"/><path d="m28 22 6-6M30 14h4v4"/>',
 };
 
 /** A runa de cada elemento, numa caixa de 12×12 centrada na origem (vai no medalhão). */
@@ -38,6 +46,7 @@ const ELEMENTOS: Readonly<Record<string, { cor: string; runa: string }>> = {
   trevas: { cor: '#a77be0', runa: '<path d="M2-5a5 5 0 1 0 3 8A4 4 0 0 1 2-5Z"/>' },
   sagrado: { cor: '#ffe9a0', runa: '<path d="M0-5 1.3-1.3 5 0 1.3 1.3 0 5-1.3 1.3-5 0-1.3-1.3Z"/>' },
   psiquico: { cor: '#e88be6', runa: '<path d="M-5 0c2-3 8-3 10 0-2 3-8 3-10 0Z"/><circle cx="0" cy="0" r="1"/>' },
+  vento: { cor: '#a8f0d8', runa: '<path d="M-5-2h6a2 2 0 1 0-2-2M-5 2h8a2 2 0 1 1-2 2"/>' },
   fisico: { cor: '#d8dde4', runa: '<path d="M-4-4 4 4M4-4-4 4"/>' },
 };
 

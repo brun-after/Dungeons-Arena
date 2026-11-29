@@ -19,6 +19,8 @@ export const textosNarrativas = {
   'nucleo.nova': 'nova', 'nucleo.investida': 'investida', 'nucleo.recuo': 'recuo', 'nucleo.maldicao': 'maldição', 'nucleo.prisao': 'prisão',
   'nucleo.muro': 'muro', 'nucleo.escudo': 'escudo', 'nucleo.cura': 'cura', 'nucleo.dreno': 'dreno', 'nucleo.invocar': 'invocação',
   'nucleo.armadilha': 'armadilha', 'nucleo.marca': 'marca', 'nucleo.grito': 'grito', 'nucleo.chuva': 'chuva', 'nucleo.postura': 'postura',
+  'nucleo.fragmentos': 'fragmentos', 'nucleo.amarra': 'amarra', 'nucleo.circulo': 'círculo', 'nucleo.fio': 'fio', 'nucleo.lance': 'lance',
+  'nucleo.detonar': 'detonação', 'nucleo.rastro': 'rastro',
   'pet.falcao': 'falcão', 'pet.lobo': 'lobo', 'pet.urso': 'urso',
 
   // ----- A matéria de cada elemento (entra em `{materia}`) e a frase dele.

@@ -264,7 +264,14 @@
   "postura": {
    "trajetoria": "espiral",
    "marca": "trilha"
-  }
+  },
+  "fragmentos": { "corpo": "graos" },
+  "amarra": { "origem": "sob_alvo" },
+  "circulo": { "origem": "circulos_atras", "circulos": 3 },
+  "fio": { "cadencia": "feixe", "duracaoMs": 2000 },
+  "lance": { "corpo": "grande" },
+  "detonar": { "origem": "sob_alvo" },
+  "rastro": { "marca": "trilha" }
  },
  "assinaturas": [
   {

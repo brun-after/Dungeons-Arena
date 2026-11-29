@@ -14,9 +14,9 @@ const comuns = [...CONTEUDO.definicoes.values()].filter((d) => d.nucleo !== unde
 const legado = CONTEUDO.legadoDeSkills;
 
 describe('as skills comuns de núcleo', () => {
-  it('são 89 em 20 núcleos, com id núcleo_elemento, papel e eixos', () => {
-    expect(comuns).toHaveLength(89);
-    expect(new Set(comuns.map((d) => d.nucleo)).size).toBe(20);
+  it('são 109 em 27 núcleos (marco 58, D-212), com id núcleo_elemento, papel e eixos', () => {
+    expect(comuns).toHaveLength(109);
+    expect(new Set(comuns.map((d) => d.nucleo)).size).toBe(27);
     for (const d of comuns) {
       const ponta = d.base.elemento ?? 'fisico';
       expect(d.base.id).toBe(`${String(d.nucleo)}_${ponta}`);
