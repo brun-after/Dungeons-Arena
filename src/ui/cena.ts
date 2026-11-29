@@ -67,6 +67,7 @@ import { Diagnostico, type DadosRede } from './diagnostico';
 import { montarApresentacao } from './apresentacao';
 import { fracaoMira } from '../combat/mira';
 import { corDoNumeroDoEstado, ligarFeedback } from './feedback';
+import { textoDoChefe } from './chefe-da-fase';
 import { ligarFeedbackGrimorio } from './feedback-grimorio';
 import { ligarCinematicaUltimate } from './cinematica-ultimate';
 import { nuvemDoBuild } from '../plataforma/nuvem';
@@ -616,13 +617,11 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     hud,
     agora: () => performance.now(),
     itens: ctx.conteudo.itens,
-    aviso: (texto) => {
-      mostrarAviso(ui, texto);
-    },
+    aviso: (texto) => { mostrarAviso(ui, texto); },
     nomeDaHabilidade: (id) => resolverHabilidade(ctx, id)?.nome ?? id,
     dado,
     opostoDe: (el) => ctx.conteudo.afinidades.elementos.get(el)?.oposto,
-    corDoEstado: (tipo) => corDoNumeroDoEstado(ctx, tipo),
+    corDoEstado: (tipo) => corDoNumeroDoEstado(ctx, tipo), textoDoChefe: () => textoDoChefe(o.estado(), ctx, 'log'),
   });
   // Marco 23 (D-092): o chip do tema e, ao entrar, o aviso do clima.
   const tema = temaDaFase(ctx);

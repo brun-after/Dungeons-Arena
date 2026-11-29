@@ -41,6 +41,7 @@ import { anelDaInvocacao, arcoNaElipse, desenharFolego } from './anel-invocacao'
 import { petDoCompanheiro } from '../combat/pets';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
+import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
 import type { BibliotecaCriaturas, FonteToken } from './texturas-criaturas';
 
@@ -441,7 +442,7 @@ export class CamadaEntidades {
         m.aneis.ellipse(0, 0, r, r * m.achatamento).stroke({ width: 2, color: 0xb7ebf4, alpha: 0.7 * (1 - pulso) });
       }
       this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal);
-      if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null);
+      if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
     }
 
     for (const [id, m] of this.marcadores) {

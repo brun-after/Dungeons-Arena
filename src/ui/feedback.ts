@@ -44,6 +44,8 @@ export interface OpcoesFeedback {
   opostoDe?: (e: Elemento) => Elemento | undefined;
   /** Marco 48 (D-193): a cor do número de um estado (a do elemento dele); null fica na cor padrão. */
   corDoEstado?: (tipo: TipoEfeito) => number | null;
+  /** Marco 57 (D-211): o texto de quem derrotar para abrir a saída (vazio sem chefe). */
+  textoDoChefe?: () => string;
 }
 
 /** Intervalo mínimo entre dois avisos do mesmo efeito (marco 14). */
@@ -364,7 +366,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
   // Marco 10A-1: portas.
   bus.on('saidaTrancada', (ev) => {
     if (ev.id !== idLocal) return;
-    const texto = t(ev.motivo === 'chave' ? 'log.saidaChave' : 'log.saidaBoss');
+    const texto = ev.motivo === 'chave' ? t('log.saidaChave') : (o.textoDoChefe?.() || t('log.saidaBoss'));
     hud.registrar(texto);
     o.aviso(texto);
   });

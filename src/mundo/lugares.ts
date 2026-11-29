@@ -19,6 +19,7 @@ import { estoqueDeDungeon } from './lojas-mundo';
 import { andaresDe, pedidoDoAndar, perigoDoAndar, salasDoAndar } from './andares';
 import { esbocarAndar } from '../world/subsolo/andar';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
+import { comunsDaDimensaoNoNivel } from '../entities/criaturas/dimensoes';
 import { passavel } from '../world/fase';
 import { novoObjeto } from '../world/objeto-novo';
 import type { EsbocoDoSubsolo } from '../world/subsolo/esboco';
@@ -110,7 +111,6 @@ export interface LugarMontado {
  * (a descida, ou a saída no último); mais fundo, os monstros sobem de nível e são mais.
  */
 function interior(conteudo: Conteudo, reino: Reino, d: MasmorraDoMundo | CovilDoMundo, prefixo: string, andar = 1, total = 1): { json: ReturnType<typeof gerarFase>; esboco: EsbocoDoSubsolo; torre: boolean } {
-  const catalogo = { ...catalogoDeGeracao(conteudo, estoqueDeDungeon(conteudo, territorioDoLugar(reino,d.id), d.nivel)), comuns: [...d.inimigos], boss: d.boss };
   const semente = hashTexto(andar > 1 ? `${prefixo}:${d.id}:${String(andar)}` : `${prefixo}:${d.id}`);
   const salas = salasDoAndar(d.salas, andar, total);
   const tipo = estruturaDoDestino(reino, d.id)?.estrutura.tipo ?? 'caverna';
@@ -118,11 +118,14 @@ function interior(conteudo: Conteudo, reino: Reino, d: MasmorraDoMundo | CovilDo
   const regras = BALANCE_PADRAO.mundo.andares;
   const perigo = perigoDoAndar(regras, andar);
   const nivel = Math.min(BALANCE_PADRAO.xp.nivelMax, d.nivel + perigo.niveis);
+  // Marco 57 (29/11/2026, D-211): a dungeon é dominada por uma dimensão: só os monstros dela, no nível do andar.
+  const comuns = d.dimensao ? comunsDaDimensaoNoNivel(conteudo.presets, d.dimensao, nivel) : [...d.inimigos];
+  const catalogo = { ...catalogoDeGeracao(conteudo, estoqueDeDungeon(conteudo, territorioDoLugar(reino,d.id), d.nivel)), comuns, boss: d.boss };
   const porte = andar === total && ehDragao(d.boss) ? porteDoDragao(nivel, BALANCE_PADRAO) : null;
   const esboco = esbocarAndar({ ...pedidoDoAndar(regras, { tipo, torre, numero: andar, total, semente, salas }), ...(porte && { porte }) }, regras.subsolo);
   const json = gerarFase(
     { id: `mundo_${prefixo}_${d.id}${andar > 1 ? `_a${String(andar)}` : ''}`, nome: d.nome, semente, salas, nivelInimigos: nivel, matizGraus: 0, ...(d.tema && { tema: d.tema }),
-      ...(andar < total && { semChefe: true }), ...(andar > 1 && { semLoja: true }), ...(perigo.inimigosExtra > 0 && { inimigosExtra: perigo.inimigosExtra }),
+      ...(andar < total && { semChefe: true }), ...(andar > 1 && { semLoja: true }), ...(perigo.inimigosExtra > 0 && { inimigosExtra: perigo.inimigosExtra }), ...(d.dimensao && { dominada: true }),
       // 06/11/2026 (D-135): no Mundo, as armadilhas são parte do perigo de cada sala.
       armadilhasPorSala: BALANCE_PADRAO.armadilhas.mundoPorSala },
     catalogo,

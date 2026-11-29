@@ -175,6 +175,8 @@ export interface MasmorraDoMundo {
   recargaH: number;
   /** Marco 56 (27/11/2026, D-209): quantos andares; ausente, um a cada `balance.mundo.andares.salasPorAndar` salas. */
   andares?: number;
+  /** Marco 57 (29/11/2026, D-211): a dimensão que domina a dungeon (só os monstros dela); ausente, a do chefe (resolvida ao carregar). */
+  dimensao?: string;
 }
 
 /** Covil de boss: compartilhado; o boss renasce e quem lutou leva o próprio sorteio do drop exclusivo. */
@@ -189,6 +191,8 @@ export interface CovilDoMundo {
   dropExclusivo: string;
   chanceDropPct: number;
   renascerMin: number;
+  /** Marco 57 (29/11/2026, D-211): a dimensão que domina o covil (a do chefe, se ausente). */
+  dimensao?: string;
 }
 
 export interface Reino {
@@ -391,6 +395,7 @@ export function lerReino(json: unknown): { reino: Reino | null; erros: string[] 
         recompensa: l.listaDeTextos(m, 'recompensa'),
         recargaH: l.numero(m, 'recargaH', { min: 0, max: 24 * 14 }),
         ...(m.andares !== undefined && { andares: l.numero(m, 'andares', { min: 1, max: 6, inteiro: true }) }),
+        ...(m.dimensao !== undefined && { dimensao: l.texto(m, 'dimensao') }),
       };
     }),
     covis: l.lista(o, 'covis').map((x) => {
@@ -406,6 +411,7 @@ export function lerReino(json: unknown): { reino: Reino | null; erros: string[] 
         dropExclusivo: l.texto(c, 'dropExclusivo'),
         chanceDropPct: l.numero(c, 'chanceDropPct', { min: 0, max: 100 }),
         renascerMin: l.numero(c, 'renascerMin', { min: 1, max: 24 * 60 }),
+        ...(c.dimensao !== undefined && { dimensao: l.texto(c, 'dimensao') }),
       };
     }),
     missoes: o.missoes === undefined ? [] : l.lista(o, 'missoes').map((x) => lerMissaoDoMundo(l, x)),
