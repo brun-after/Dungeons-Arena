@@ -20,6 +20,7 @@ import { impactoEmArea } from '../impacto-area';
 import { fonteDoProjetil } from '../projeteis-variacoes';
 import { construirEfeito } from '../registro-efeitos';
 import { criarSolo, soloDaEntrega } from '../solos';
+import { chegarPortador } from './portador';
 import { direcaoEm, pontoEm } from './rota';
 
 /** Anda `passo` células na rota (a posição, a direção do voo e o que ainda falta). */
@@ -46,7 +47,7 @@ const chegaEmArea = (p: Projetil, hab: Habilidade): boolean =>
 
 /** Ainda não fere: o retorno, a magia de área que voa (fora o chão), a queda e a coluna, e a parábola subindo. */
 export function noArDaEntrega(ctx: ContextoSimulacao, p: Projetil, hab: Habilidade | undefined): boolean {
-  if (p.traz) return true;
+  if (p.traz || p.chegada) return true;
   if (!p.rota || !hab) return false;
   if (chegaEmArea(p, hab) && hab.entrega?.origem !== 'chao') return true;
   return p.rota.tipo === 'parabola' && (p.t ?? 0) < ctx.balance.entrega.parabola.acertaDe;
@@ -198,8 +199,10 @@ export function permanecer(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projet
     const c = celulaOcupada(alvo);
     alvos.push(...estado.entidades.filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && podeFerir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.gira.raioToque).sort((a, b) => (a.id < b.id ? -1 : 1)));
   }
+  // Marco 58 (D-212): no portador do contato o estado já entrou no acerto; o giro e o pulso só ferem (sem prender de novo).
+  const deVolta = p.portaAlvoId ? { ...hab, efeitos: [] } : hab;
   alvos.forEach((x, indice) => {
-    aplicarImpacto(estado, ctx, x, { acaoId: p.acaoId, fonte: fonteDoProjetil(estado, p, pct / 100), hab, indice, secundario: true }, saida);
+    aplicarImpacto(estado, ctx, x, { acaoId: p.acaoId, fonte: fonteDoProjetil(estado, p, pct / 100), hab: deVolta, indice, secundario: true }, saida);
   });
   return 'segue';
 }
@@ -216,6 +219,12 @@ export function chegar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, 
   }
   if (!hab || !p.rota) return;
   const destino = { x: Math.round(p.rota.dx), y: Math.round(p.rota.dy) };
+  // Marco 58 (D-212): o portador resolve a própria chegada (o campo, a invocação, o contato que vem de cima).
+  const portou = chegarPortador(estado, ctx, p, hab, saida);
+  if (portou && hab.politicaImpacto !== 'area') {
+    if (p.chegada !== 'visual') deixarNoChao(estado, ctx, hab, destino, { id: p.donoId, equipe: p.equipeDono }, p.acaoId, fonteDoProjetil(estado, p), saida);
+    return;
+  }
   if (chegaEmArea(p, hab)) {
     if (!dono) return;
     const r = ctx.balance.entrega;

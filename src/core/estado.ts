@@ -72,6 +72,10 @@ export interface Projetil {
   entrega?: Entrega;
   /** D-194: o retorno (alvo ou servo para quem lançou) não fere; traz vida ou escudo ao chegar. */
   traz?: { tipo: 'vida' | 'escudo'; valor: number };
+  /** Marco 58 (D-212): o portador do contato só acerta este alvo (hostil ou aliado); errou, o efeito se perde. */
+  portaAlvoId?: EntidadeId;
+  /** D-212: o portador da célula não fere no caminho; ao chegar, o primeiro (`efeitos`) solta o campo ou a invocação. */
+  chegada?: 'efeitos' | 'visual';
   /** D-194: o giro e o pulso no alvo depois do acerto. */
   perm?: { alvoId: EntidadeId; ateTick: number; proximoTick: number; voltas: number };
   /** D-194: o par convergente (o irmão) e o alvo e o tick em que o irmão acertou. */

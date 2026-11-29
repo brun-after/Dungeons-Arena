@@ -589,7 +589,9 @@ export function lerDefinicao(item: unknown, l: Leitor): DefinicaoHabilidade {
   // Marco 49 (D-194): a entrega (só nas skills que viajam ou caem numa área).
   const entrega = lerEntrega(l, o.entrega);
   if (entrega) base.entrega = entrega;
-  if (entrega && base.politicaImpacto !== 'projetil' && base.politicaImpacto !== 'area') l.erro('entrega só vale com impacto "projetil" ou "area"');
+  // Marco 58 (29/11/2026, D-212): o portador leva pela forma o efeito do contato e o que a skill de "próprio" deixa
+  // numa célula (o campo, a invocação); a de "próprio" que age só em quem lança continua sem forma.
+  if (entrega && base.politicaImpacto === 'proprio' && base.politicaAlvo === 'proprio' && !base.efeitos.some((ef) => ef.tipo === 'invocar' || ef.tipo === 'invocar_temporario')) l.erro('entrega: a skill de "próprio" sem célula nem invocação não tem forma');
   // Marco 40 (D-157): o papel do núcleo.
   if (o.papel !== undefined) base.papel = l.opcao(o, 'papel', PAPEIS);
   if (o.escalaRolagem !== undefined) base.escalaRolagem = l.listaDeTextos(o, 'escalaRolagem').map((a) => {

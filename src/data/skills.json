@@ -1754,6 +1754,7 @@
     },
     {
       "id": "chuva_de_flechas",
+      "entrega": { "origem": "ceu", "cadencia": "salva", "quantidade": 5 },
       "familiaEvolucao": "tecnica",
       "grau": "A",
       "nome": "Chuva de flechas",
@@ -4734,6 +4735,7 @@
         }
       ],
       "id": "salto_esmagador",
+      "entrega": { "origem": "chao" },
       "nome": "Terremoto",
       "grau": "S",
       "nivelMinimo": 1,
@@ -4996,6 +4998,7 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "id": "sobrecarga_arcana",
+      "entrega": { "origem": "ceu" },
       "nome": "Cataclismo",
       "grau": "A",
       "nivelMinimo": 1,
@@ -5865,6 +5868,7 @@
         }
       ],
       "id": "levante_profano",
+      "entrega": { "origem": "sob_alvo" },
       "nome": "Erguer mortos",
       "grau": "S",
       "nivelMinimo": 1,
@@ -6449,6 +6453,7 @@
         }
       ],
       "id": "vigia",
+      "entrega": { "trajetoria": "parabola" },
       "variantes": {
         "pet_lobo": {
           "nome": "Armadilha de presas",

@@ -347,7 +347,7 @@
       "som": "raio",
       "assinatura": "feixe_eletrico"
      },
-     "sobre": {
+     "sobre": { "entrega": { "cadencia": "feixe", "duracaoMs": 1500 },
       "alcanceCelulas": 6,
       "formulaDano": "1d10"
      }
@@ -428,7 +428,7 @@
       "som": "raio",
       "viagem": "relampago",
       "assinatura": "raio_em_cadeia"
-     }
+     }, "sobre": { "entrega": { "origem": "circulos_frente", "circulos": 2 } }
     },
     {
      "elemento": "trevas",
@@ -537,7 +537,7 @@
       "assinatura": "pilar_de_fogo",
       "variante": "brasas"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "parabola" },
       "efeitos": [
        {
         "tipo": "campo_veneno",
@@ -564,7 +564,7 @@
       "som": "gelo",
       "assinatura": "chao_congelado"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "chao" },
       "efeitos": [
        {
         "tipo": "campo_veneno",
@@ -591,7 +591,7 @@
       "som": "veneno",
       "assinatura": "poca_toxica"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu", "corpo": "graos" },
       "efeitos": [
        {
         "tipo": "campo_veneno",
@@ -612,7 +612,7 @@
       "som": "sagrado",
       "assinatura": "circulo_de_amparo"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "sob_alvo" },
       "efeitos": [
        {
         "tipo": "campo_cura",
@@ -633,7 +633,7 @@
       "som": "trevas",
       "assinatura": "campo_de_ossos"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "chao" },
       "efeitos": [
        {
         "tipo": "campo_veneno",
@@ -1119,7 +1119,7 @@
       "som": "trevas",
       "assinatura": "marca_sombria"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "sob_alvo", "permanencia": "pulsa" },
       "efeitos": [
        {
         "tipo": "exposto",
@@ -1140,7 +1140,7 @@
       "som": "veneno",
       "assinatura": "peste"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "caotica", "corpo": "graos" },
       "efeitos": [
        {
         "tipo": "envenenado",
@@ -1162,7 +1162,7 @@
       "som": "psiquico",
       "assinatura": "mente_partida"
      },
-     "sobre": {
+     "sobre": { "entrega": { "permanencia": "gira" },
       "efeitos": [
        {
         "tipo": "cego",
@@ -1183,7 +1183,7 @@
       "som": "sagrado",
       "assinatura": "juizo_das_trevas"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu" },
       "efeitos": [
        {
         "tipo": "marcado",
@@ -1254,7 +1254,7 @@
       "som": "gelo",
       "assinatura": "toque_de_gelo"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "sob_alvo" },
       "efeitos": [
        {
         "tipo": "congelado",
@@ -1274,7 +1274,7 @@
       "som": "terra",
       "assinatura": "estaca_de_pedra"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "chao" },
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
@@ -1298,7 +1298,7 @@
       "som": "trevas",
       "assinatura": "grilhoes"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "convergente" },
       "efeitos": [
        {
         "tipo": "puxao",
@@ -1322,7 +1322,7 @@
       "som": "psiquico",
       "assinatura": "telecinese"
      },
-     "sobre": {
+     "sobre": { "entrega": { "permanencia": "gira" },
       "efeitos": [
        {
         "tipo": "atordoar",
@@ -1731,7 +1731,7 @@
       "som": "sagrado",
       "assinatura": "cura"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu" },
       "formulaCura": "2d6+4",
       "conjuracaoMs": 900
      }
@@ -1784,7 +1784,7 @@
       "som": "veneno",
       "assinatura": "purificacao"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "parabola" },
       "formulaCura": "1d6",
       "efeitos": [
        {
@@ -1899,7 +1899,7 @@
       "som": "trevas",
       "assinatura": "raio_vampirico"
      },
-     "sobre": {
+     "sobre": { "entrega": { "cadencia": "feixe", "duracaoMs": 2000, "sentido": "volta" },
       "efeitos": [
        {
         "tipo": "cura",
@@ -1920,7 +1920,7 @@
       "som": "veneno",
       "assinatura": "fios_de_vida"
      },
-     "sobre": {
+     "sobre": { "entrega": { "sentido": "volta" },
       "formulaDano": "1d4",
       "efeitos": [
        {
@@ -1949,7 +1949,7 @@
       "som": "psiquico",
       "assinatura": "agulha_mental"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "espiral", "sentido": "volta" },
       "efeitos": [
        {
         "tipo": "recuperar_recurso",
@@ -2021,7 +2021,7 @@
       "som": "invocacao",
       "assinatura": "levante_profano"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "sob_alvo" },
       "tipoAtaque": "magico",
       "efeitos": [
        {
@@ -2045,7 +2045,7 @@
       "assinatura": "invocacao",
       "variante": "brasas"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu" },
       "efeitos": [
        {
         "tipo": "invocar_temporario",
@@ -2067,7 +2067,7 @@
       "som": "invocacao",
       "assinatura": "invocacao"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "sob_alvo" },
       "efeitos": [
        {
         "tipo": "invocar_temporario",
@@ -2111,7 +2111,7 @@
       "som": "invocacao",
       "assinatura": "invocacao"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu" },
       "efeitos": [
        {
         "tipo": "invocar_temporario",
@@ -2183,7 +2183,7 @@
       "som": "lamina",
       "assinatura": "armadilha_de_caca"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "parabola" },
       "efeitos": [
        {
         "tipo": "armadilha",
@@ -2213,7 +2213,7 @@
       "assinatura": "campo_minado",
       "variante": "brasas"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "parabola" },
       "tipoAtaque": "magico",
       "efeitos": [
        {
@@ -2242,7 +2242,7 @@
       "som": "gelo",
       "assinatura": "chao_congelado"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "sob_alvo" },
       "tipoAtaque": "magico",
       "efeitos": [
        {
@@ -2268,7 +2268,7 @@
       "som": "veneno",
       "assinatura": "poca_toxica"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu", "corpo": "graos" },
       "efeitos": [
        {
         "tipo": "armadilha",
@@ -2297,7 +2297,7 @@
       "som": "raio",
       "assinatura": "toque_eletrico"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "chao" },
       "tipoAtaque": "magico",
       "efeitos": [
        {
@@ -2373,7 +2373,7 @@
       "som": "trevas",
       "assinatura": "marca_sombria"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "convergente" },
       "efeitos": [
        {
         "tipo": "marcado",
@@ -2394,7 +2394,7 @@
       "som": "psiquico",
       "assinatura": "olho_de_aguia"
      },
-     "sobre": {
+     "sobre": { "entrega": { "cadencia": "feixe", "duracaoMs": 1000 },
       "efeitos": [
        {
         "tipo": "exposto",
@@ -2415,7 +2415,7 @@
       "som": "raio",
       "assinatura": "toque_eletrico"
      },
-     "sobre": {
+     "sobre": { "entrega": { "origem": "ceu" },
       "efeitos": [
        {
         "tipo": "eletrizado",
@@ -2441,7 +2441,7 @@
       "assinatura": "risco_de_fogo",
       "variante": "brasas"
      },
-     "sobre": {
+     "sobre": { "entrega": { "trajetoria": "parabola", "permanencia": "pulsa" },
       "efeitos": [
        {
         "tipo": "efeito_atrasado",
