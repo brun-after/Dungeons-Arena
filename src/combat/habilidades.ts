@@ -209,6 +209,8 @@ export interface Habilidade {
   aoAbater?: readonly EfeitoCanonico[];
   /** Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/); ausente = reta, da mão, um golpe. */
   entrega?: Entrega;
+  /** 29/11/2026: as outras emissões da fusão (a forma completa de cada parte além da principal, em `entrega`); o dano se divide entre todas. */
+  emissoes?: readonly Entrega[];
   /** Marco 52 (21/11/2026, D-198): o 2º ou o 1º nível de raridade da fusão (ausente = o 3º, o comum), para o visual. */
   raridadeFusao?: 1 | 2;
   /**

@@ -128,7 +128,9 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     let fim: 'acertou' | 'parede' | 'expirou' | null = null;
     const resolvida = resolverHabilidade(ctx, p.chave);
     const base = resolvida && p.magico ? { ...resolvida, tipoAtaque: 'magico' as const } : resolvida;
-    const hab = base && p.saltosExtrasCombo ? { ...base, saltos: { quantidade: (base.saltos?.quantidade ?? 0) + p.saltosExtrasCombo, raio: base.saltos?.raio ?? 3, pct: base.saltos?.pct ?? 60 } } : base;
+    const comSaltos = base && p.saltosExtrasCombo ? { ...base, saltos: { quantidade: (base.saltos?.quantidade ?? 0) + p.saltosExtrasCombo, raio: base.saltos?.raio ?? 3, pct: base.saltos?.pct ?? 60 } } : base;
+    // 29/11/2026: o tiro de uma emissão da fusão anda e impacta pela forma dela, não pela principal da skill.
+    const hab = comSaltos && p.entrega ? { ...comSaltos, entrega: p.entrega } : comSaltos;
     // Marco 27 (D-126): a variação vale só para quem nasceu com ela (o estilhaço é um projétil simples).
     const variacao = p.var ? hab?.variacao : undefined;
     // Marco 27 (D-126): a flecha da salva que ainda espera na mão fica onde está.

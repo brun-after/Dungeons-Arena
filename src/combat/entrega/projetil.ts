@@ -131,7 +131,7 @@ export function rotaDe(t: TiroPlanejado, r: RegrasEntrega, semente: number): Rot
 }
 
 /** Um projétil da entrega, com a fonte congelada (como `lancarProjetil`) e já na rota. */
-export function criarProjetil(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, acaoId: number, fonte: FonteDeDano, t: TiroPlanejado, saida: EventoSimulacao[]): Projetil {
+export function criarProjetil(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, acaoId: number, fonte: FonteDeDano, t: TiroPlanejado, saida: EventoSimulacao[], propria?: Entrega): Projetil {
   const r = ctx.balance.entrega;
   const e = hab.entrega;
   const id = novoId(estado);
@@ -165,6 +165,7 @@ export function criarProjetil(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     rota,
     t: 0,
     ...(t.saiEmMs > 0 && { saiEm: estado.tick + ticksDe(t.saiEmMs) }),
+    ...(propria && { entrega: propria }),
   };
   estado.projeteis.push(p);
   saida.push({ t: 'projetilLancado', tick: estado.tick, projetilId: p.id, acaoId, donoId: ator.id, habilidadeId: hab.id, chave: hab.chave });
