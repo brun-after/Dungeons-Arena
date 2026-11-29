@@ -319,6 +319,8 @@ interface TrocaDeCena {
   cena: CenaDoMundo | null;
   /** Marco 56 (D-209): veio por uma escada (a cena nova sai do escuro). */
   escada?: boolean;
+  /** Marco 57 (D-211): entrando numa dungeon, a runa sorteada; a cena nova só aparece depois que ela pousa. */
+  sorteio?: Promise<void>;
 }
 
 /** Espera o bemVindo (ou a recusa) da sala. */
@@ -560,11 +562,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
         camada.remove();
       };
       // Marco 56 (27/11/2026, D-209): entrar, trocar de andar ou sair de uma masmorra: os degraus na tela.
-      const escada = descidaDaTroca(reino, pedido.lugar, a.lugar);
-      if (escada) mostrarDescida(camada, escada);
+      const escada = descidaDaTroca(reino, pedido.lugar, a.lugar, ctx.conteudo.dimensoes);
+      const mostrada = escada ? mostrarDescida(camada, escada, [...ctx.conteudo.dimensoes.values()], matchMedia('(prefers-reduced-motion: reduce)').matches) : null;
       // A sala de antes já soltou o personagem: a nova conecta sem esperar o fechamento desta.
       void conexao.encerrar();
-      void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, escada: escada !== null });
+      void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, escada: escada !== null, ...(mostrada && { sorteio: mostrada.pronto }) });
     } else {
       const texto = textoDoAviso(a);
       if (texto) avisar(texto, 4000);
@@ -721,8 +723,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   // D-169: a cena de antes sai quando o personagem aparece aqui com o chão à vista pronto (ou em poucos segundos).
   // Na hora, o jogador volta ao ponto da vista em que estava na de antes (a câmera desliza dali até o centro).
   let antes = anterior;
+  let sorteado = !troca?.sorteio;
+  void troca?.sorteio?.then(() => { sorteado = true; });
   const revelar = () => {
     if (!antes && camada.style.visibility !== 'hidden') return;
+    if (!sorteado) return;
     const desvio = troca?.cena?.desvio();
     if (desvio) c.mundo.recentrar(desvio);
     if (troca?.escada) camada.classList.add('chegada-escada');
@@ -730,7 +735,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     antes?.();
     antes = null;
   };
-  if (antes) setTimeout(revelar, REVELAR_EM_MS);
+  if (antes) setTimeout(() => { sorteado = true; revelar(); }, REVELAR_EM_MS);
   pararLaco = iniciarLaco({
     simular: () => {
       eu.passo();

@@ -292,7 +292,18 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
       protegido: (id: string) => p.presets.get(id)?.invocacao?.comportamento === 'escoltado',
     };
     erros.push(...conferirReino(r.reino, existe).map((e) => `mundo/${arquivo}: ${e}`));
-    reinos.set(r.reino.id, r.reino);
+    // Marco 57 (29/11/2026, D-211): a dimensão que domina cada dungeon (a explícita, ou a do chefe) e a conferência dela.
+    const dimensaoDe = (id: string, boss: string, explicita: string | undefined): { dimensao?: string } => {
+      const dim = explicita ?? p.presets.get(boss)?.dimensao ?? undefined;
+      if (dim !== undefined && !dm.dimensoes.has(dim)) erros.push(`mundo/${arquivo}: ${id}: dimensão desconhecida "${dim}"`);
+      if (explicita !== undefined && p.presets.get(boss)?.dimensao !== explicita) erros.push(`mundo/${arquivo}: ${id}: o chefe "${boss}" não é da dimensão "${explicita}"`);
+      return dim === undefined ? {} : { dimensao: dim };
+    };
+    reinos.set(r.reino.id, {
+      ...r.reino,
+      masmorras: r.reino.masmorras.map((m) => ({ ...m, ...dimensaoDe(m.id, m.boss, m.dimensao) })),
+      covis: r.reino.covis.map((c) => ({ ...c, ...dimensaoDe(c.id, c.boss, c.dimensao) })),
+    });
   }
   const modoCampanha = modos.get('campanha');
   if (!modoCampanha) erros.push('modo "campanha" ausente');

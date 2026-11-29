@@ -58,6 +58,8 @@ export interface ParametrosGeracao {
   semLoja?: boolean;
   /** Marco 57 (28/11/2026, D-210): inimigos a mais por área (os andares mais fundos). */
   inimigosExtra?: number;
+  /** Marco 57 (29/11/2026, D-211): dungeon dominada por uma dimensão: os comuns são só os do catálogo, sem a troca pelos pesos do tema. */
+  dominada?: boolean;
 }
 
 /** O que o gerador precisa do catálogo: presets comuns e de chefe, e o estoque da loja. */
@@ -107,6 +109,7 @@ function temperarInimigos(inimigos: InimigoPosicionado[], tema: Tema, catalogo: 
       if (tema.elemento) ini.afinidade = { elemento: tema.elemento, extrema: true };
       continue;
     }
+    if (p.dominada) continue;
     ini.preset = porPeso(tema.inimigos, aleatorio(rng)) ?? ini.preset;
     if (tema.elementosInimigos.length === 0 || aleatorio(rng) >= tema.chanceElemental) continue;
     ini.afinidade = { elemento: escolher(rng, tema.elementosInimigos), extrema: aleatorio(rng) < catalogo.chanceExtrema };
@@ -216,11 +219,16 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
   // Ninguém nasce nem se arma numa escadaria.
   for (const e of esboco?.escadarias ?? []) for (const c of celulasDaEscadaria(e)) ocupar(c);
   const objetos: ObjetoPosicionadoJson[] = [];
-  // Marco 57 (28/11/2026, D-210): no andar esboçado, a loja fica perto da chegada (o canto da área pode ser rocha).
+  // Marco 57 (28/11/2026, D-210): no andar esboçado, a loja fica perto da chegada (o canto da área pode ser rocha). Dia 29/11
+  // (D-211): mas nunca encostada nas escadarias (ela tapava o pé da escada de chegada): a pelo menos 3 células delas.
+  const dasEscadas = (esboco?.escadarias ?? []).filter((e) => e.papel !== 'interna').flatMap((e) => celulasDaEscadaria(e));
+  const longeDasEscadas = (c: Celula) => dasEscadas.every((s) => Math.max(Math.abs(s.x - c.x), Math.abs(s.y - c.y)) >= 3);
   const pertoDaChegada = (): Celula => {
-    for (let r = 2; r <= 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      const c = { x: spawn.x + dx, y: spawn.y + dy };
-      if (Math.max(Math.abs(dx), Math.abs(dy)) === r && livre(c)) return c;
+    const pe = esboco?.escadarias.find((e) => e.papel === 'chegada');
+    const ao = pe ? { x: pe.x - pe.dx, y: pe.y - pe.dy } : spawn;
+    for (let r = 4; r <= 14; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const c = { x: ao.x + dx, y: ao.y + dy };
+      if (Math.max(Math.abs(dx), Math.abs(dy)) === r && livre(c) && longeDasEscadas(c)) return c;
     }
     return { x: primeira.x, y: primeira.y };
   };

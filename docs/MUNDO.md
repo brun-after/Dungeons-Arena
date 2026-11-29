@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.12 · **Data:** 28/11/2026
+**Versão:** 1.13 · **Data:** 29/11/2026
 
 > **Histórico**
+> - **1.13 (29/11/2026)**: D-211: cada dungeon é dominada por uma dimensão (só os monstros dela), o sorteio da runa ao entrar, o chefe em destaque.
 > - **1.12 (28/11/2026)**: marco 57: as descidas (a escadaria à vista na fachada, andares contínuos, o fim da escadaria como gatilho, mais fundo mais escuro).
 > - **1.11 (27/11/2026)**: marco 56: os andares das masmorras e as escadas (o grupo desce junto, o chefe no último).
 > - **1.10 (26/11/2026)**: marco 55: o cliente contínuo e o `continuo` ligado (uma cena só, regiões do trabalhador, mapa, guia e minimapa no atlas).
@@ -307,7 +308,9 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   é contínuo (caverna natural ou terraços de pedra com escadarias), e pisar no fim da escadaria de baixo leva ao
   próximo andar com quem é do grupo e está a até 8 células; a de chegada volta. Mais fundo, mais nível, mais monstros
   e menos luz; a cripta, o templo e o castelo viram caverna do terceiro andar para baixo. O chefe e a recompensa ficam
-  no último andar, a loja no primeiro. Ver um andar sem servidor: `?bench=mundo&lugar=masmorra:toca_dos_goblins:2`.
+  no último andar, a loja no primeiro. Marco 57 (D-211): cada dungeon é dominada por uma dimensão (a do chefe, ou `dimensao`
+  no JSON): só os monstros dela, em todos os andares. Ao entrar, a tela sorteia a runa até parar na dela; o chefe tem o anel
+  vermelho e o selo com a runa, e a saída trancada diz quem derrotar. Ver um andar sem servidor: `?bench=mundo&lugar=masmorra:toca_dos_goblins:2`.
 - Detalhes em D-207, D-208 e D-209.
 
 ## Dia, noite, tocha e relevo (marco 42, 15/11/2026)

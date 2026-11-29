@@ -325,9 +325,9 @@
       "chao"
     ]
   },
-  "portal_degraus_n_3x8d8": {
+  "portal_degraus_n_3x8d4": {
     "largura": 893,
-    "altura": 794,
+    "altura": 698,
     "ancoraX": 579.2,
     "ancoraY": 109.4,
     "partes": [
@@ -335,19 +335,19 @@
       "frente"
     ]
   },
-  "portal_degraus_n_3x8s8": {
+  "portal_degraus_n_3x8s4": {
     "largura": 893,
-    "altura": 853,
+    "altura": 757,
     "ancoraX": 579.2,
-    "ancoraY": 359.6,
+    "ancoraY": 263.6,
     "partes": [
       "chao",
       "frente"
     ]
   },
-  "portal_degraus_o_3x8d8": {
+  "portal_degraus_o_3x8d4": {
     "largura": 893,
-    "altura": 794,
+    "altura": 698,
     "ancoraX": 313.2,
     "ancoraY": 109.4,
     "partes": [
@@ -355,51 +355,51 @@
       "frente"
     ]
   },
-  "portal_degraus_o_3x8s8": {
+  "portal_degraus_o_3x8s4": {
     "largura": 893,
-    "altura": 853,
+    "altura": 757,
     "ancoraX": 313.2,
-    "ancoraY": 359.6,
+    "ancoraY": 263.6,
     "partes": [
       "chao",
       "frente"
     ]
   },
-  "portal_rampa_n_3x8d8": {
-    "largura": 907,
-    "altura": 609,
-    "ancoraX": 616.5,
-    "ancoraY": 107.7,
-    "partes": [
-      "chao",
-      "frente"
-    ]
-  },
-  "portal_rampa_n_3x8s8": {
-    "largura": 896,
-    "altura": 835,
+  "portal_rampa_n_3x8d4": {
+    "largura": 900,
+    "altura": 611,
     "ancoraX": 613.8,
-    "ancoraY": 349.9,
+    "ancoraY": 110.6,
     "partes": [
       "chao",
       "frente"
     ]
   },
-  "portal_rampa_o_3x8d8": {
-    "largura": 895,
-    "altura": 605,
-    "ancoraX": 281.4,
-    "ancoraY": 106.6,
+  "portal_rampa_n_3x8s4": {
+    "largura": 889,
+    "altura": 742,
+    "ancoraX": 609.1,
+    "ancoraY": 250.1,
     "partes": [
       "chao",
       "frente"
     ]
   },
-  "portal_rampa_o_3x8s8": {
-    "largura": 902,
-    "altura": 832,
-    "ancoraX": 285.1,
-    "ancoraY": 335.8,
+  "portal_rampa_o_3x8d4": {
+    "largura": 900,
+    "altura": 600,
+    "ancoraX": 286.5,
+    "ancoraY": 106,
+    "partes": [
+      "chao",
+      "frente"
+    ]
+  },
+  "portal_rampa_o_3x8s4": {
+    "largura": 901,
+    "altura": 739,
+    "ancoraX": 288.9,
+    "ancoraY": 250.5,
     "partes": [
       "chao",
       "frente"

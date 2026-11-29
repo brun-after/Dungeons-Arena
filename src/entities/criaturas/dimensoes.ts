@@ -68,6 +68,20 @@ export function presetNoNivel(presets: ReadonlyMap<string, PresetInimigo>, pedid
   return daRegiao ?? pedido;
 }
 
+/**
+ * Marco 57 (29/11/2026, D-211): os monstros de uma dungeon dominada pela dimensão, no nível do andar: os comuns dela que
+ * cabem no nível; se couberem menos de `minimo`, completa com os mais perto da faixa (a dungeon de nível baixo de uma
+ * dimensão de criaturas fortes não fica com um monstro só).
+ */
+export function comunsDaDimensaoNoNivel(presets: ReadonlyMap<string, PresetInimigo>, dimensao: string, nivel: number, minimo = 3): string[] {
+  const todos = criaturasDaDimensao(presets, dimensao).comuns;
+  const cabem = todos.filter((p) => cabeNoNivel(p, nivel));
+  if (cabem.length >= minimo) return cabem.map((p) => p.id);
+  const distancia = (p: PresetInimigo) => (nivel < p.nivelMin ? p.nivelMin - nivel : p.nivelPico !== null && nivel > p.nivelPico ? nivel - p.nivelPico : 0);
+  const resto = todos.filter((p) => !cabem.includes(p)).sort((a, b) => distancia(a) - distancia(b));
+  return [...cabem, ...resto.slice(0, Math.max(0, minimo - cabem.length))].map((p) => p.id);
+}
+
 /** Cada dimensão traz 4 comuns (um deles fofo, com pico) e 2 chefes; toda criatura aponta para uma dimensão que existe. */
 export function conferirDimensoes(dimensoes: ReadonlyMap<string, Dimensao>, presets: ReadonlyMap<string, PresetInimigo>): string[] {
   const erros: string[] = [];

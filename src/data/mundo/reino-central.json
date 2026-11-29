@@ -273,7 +273,7 @@
     }
   ],
   "masmorras": [
-    {"id": "toca_dos_goblins", "nome": "Toca dos Goblins", "nivel": 5, "salas": 18, "tema": "mina", "inimigos": ["goblin", "slime", "duende_saltador"], "boss": "orc", "recompensa": ["pocao_vida_maior", "pergaminho_retorno", "minerio_prata"], "recargaH": 20},
+    {"id": "toca_dos_goblins", "nome": "Toca dos Goblins", "nivel": 5, "salas": 18, "tema": "mina", "inimigos": ["goblin", "slime", "duende_saltador"], "boss": "goblin", "recompensa": ["pocao_vida_maior", "pergaminho_retorno", "minerio_prata"], "recargaH": 20},
     {"id": "catacumbas_pedravale", "nome": "Catacumbas de Pedravale", "nivel": 9, "salas": 19, "tema": "catacumbas", "inimigos": ["esqueleto", "vampiro", "cultista"], "boss": "boss", "recompensa": ["osso_antigo", "cristal_arcano", "pergaminho_retorno"], "recargaH": 20},
     {"id": "mina_abandonada", "nome": "Mina Abandonada", "nivel": 8, "salas": 20, "tema": "mina", "inimigos": ["aranha", "goblin", "troll", "arremessador"], "boss": "boss", "recompensa": ["minerio_prata", "cristal_arcano", "pocao_mana_maior"], "recargaH": 20},
     {"id": "caverna_de_gelo", "nome": "Caverna de Gelo", "nivel": 14, "salas": 18, "tema": "caverna_gelo", "inimigos": ["slime", "troll", "lobo"], "boss": "boss", "recompensa": ["cristal_arcano", "pocao_mana_maior", "pergaminho_retorno"], "recargaH": 20},
