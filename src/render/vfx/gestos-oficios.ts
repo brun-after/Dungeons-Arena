@@ -48,7 +48,7 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   chao_partido: (c, g) => { c.marca('rachadura', g.em.x, g.em.y, 0x4a2a10, 2.6, 3000, true); lancar(c, g, 'rocha', 0xb89070, 1.2, 220, () => { soltar(c, g.em, [poeira(10)], K.terra); }); },
   /** Pancada final: os que o giro tocou recebem cada um um corte que cai de cima. */
   pancada_final: (c, g) => { emVolta(g.em, 1.2, 4, 0.2).forEach((p, k) => { cair(c, p, 'lamina', 0xffd0a0, { altura: 2.4, ms: 200, tamanho: 0.9, atrasoMs: k * 60, aditivo: true }); }); },
-  /** Rodopio: o rastro da investida enrola num redemoinho de poeira. */
+  /** Rodopio: o giro solta a investida, num redemoinho de poeira que vai junto. */
   rodopio: (c, g) => { orbitar(c, () => g.em, 'arco_golpe', 0xe0d0b8, { n: 3, raio: 1.6, ms: 560, voltas: 2, tamanho: 1.1, aditivo: false }); soltar(c, g.em, [poeira(8)], K.terra); },
   /** Dupla carga: duas setas de vento, a segunda mais longa, empurram o alvo. */
   dupla_carga: (c, g) => { if (g.de) for (let k = 0; k < 2; k++) tween(c, { textura: 'arco_golpe', de: g.de, para: g.em, s: [0.7, 1.3 + k * 0.5], a: [0.9, 0], cor: 0xf0f0ff, aditivo: true, ms: 220, atrasoMs: k * 140 }); },
@@ -58,7 +58,7 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   coro_de_guerra: (c, g) => { const quem = g.de ?? g.em; for (let k = 0; k < 2; k++) ondaDeChoque(c, quem, k ? 0xff9a40 : 0xe8c06a, 1.6 + k * 0.8, 360 + k * 120, 'onda_som', false); },
   /** Muralha em marcha: o escudo racha em pedaços que voam para a frente com a investida. */
   muralha_em_marcha: (c, g) => { const quem = g.de ?? g.em; estourar(c, acima(quem, 0.4), 'hexagono', 0xd8e0e8, 6, 0.9, 260, 0.5); lancar(c, g, 'hexagono', 0xffffff, 1.2, 240); },
-  /** Brasa contida: a brasa do golpe recolhe para dentro do peito. */
+  /** Brasa contida: a postura acende a brasa, que recolhe para dentro do peito. */
   brasa_contida: (c, g) => { const quem = g.de ?? g.em; fechar(c, acima(quem, 0.6), 'cintilar', 0xff7040, 8, 1.3, 420, 0.4, () => { clarao(c, acima(quem, 0.6), K.fogo, 0.8); }); },
   /** Desabamento: o muro tomba em blocos sobre quem está ao lado. */
   desabamento: (c, g) => { cair(c, g.em, 'rocha', 0x8a7458, { altura: 2, ms: 260, tamanho: 2, inclinacao: 0.8, aoChegar: () => { ondaDeChoque(c, g.em, K.terra, 1.8, 360); c.tremor('forte'); } }); },
