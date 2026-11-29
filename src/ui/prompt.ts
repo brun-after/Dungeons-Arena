@@ -14,6 +14,7 @@ import { armadilhaParaDesarmar } from '../world/armadilhas-ocultas';
 import { alvoDeInteracao, podeConverterArmadilha, recargaLojaRestante } from '../world/interacao';
 import { acabouDeSoltar } from '../world/objetos';
 import { destinoDaPorta, esperaNaPorta, naSaidaAberta } from '../world/portas';
+import { textoDoChefe } from './chefe-da-fase';
 
 const INTERVALO_MS = 200;
 
@@ -64,7 +65,7 @@ export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: bool
     if (!ctx.fase.escadarias && naSaidaAberta(estado, ctx, eu)) return t('prompt.saida', { tecla: tecla() });
     const s = ctx.fase.portaSaida;
     if (s && s.x === eu.x && s.y === eu.y && s.tranca !== 'livre' && !estado.saidaAberta) {
-      return t(s.tranca === 'chave' ? 'prompt.saidaChave' : 'prompt.saidaBoss');
+      return s.tranca === 'chave' ? t('prompt.saidaChave') : (textoDoChefe(estado, ctx, 'prompt') || t('prompt.saidaBoss'));
     }
     const ambiente = ctx.fase.ambientes?.find((a) => (a.x - eu.x) ** 2 + (a.y - eu.y) ** 2 <= a.raio ** 2);
     return ambiente ? t(`prompt.${ambiente.tipo}`) : '';

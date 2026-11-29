@@ -384,4 +384,9 @@ export const textosMundo = {
   'mundo.escada.descerAndar': 'Descendo ao andar {numero} de {nome}',
   'mundo.escada.subirAndar': 'Subindo ao andar {numero} de {nome}',
   'mundo.escada.sair': 'Saindo de {nome}',
+  // Marco 57 (29/11/2026, D-211): a saída trancada diz quem é o chefe e de que dimensão.
+  'mundo.chefe.log': 'Derrote {chefe} para abrir a saída',
+  'mundo.chefe.logDim': 'Derrote {chefe}, {runa} {dimensao}, para abrir a saída',
+  'mundo.chefe.prompt': 'Saída trancada: derrote {chefe}',
+  'mundo.chefe.promptDim': 'Saída trancada: derrote {chefe} ({runa} {dimensao})',
 };

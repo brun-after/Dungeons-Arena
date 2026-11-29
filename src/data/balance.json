@@ -723,7 +723,7 @@
     "_docAndares": "Marco 56 (D-209): a masmorra sem `andares` no reino tem um andar a cada `salasPorAndar` salas (arredondado para cima); quem desce ou sobe a escada leva junto quem do grupo está a até `raioDoGrupo` células. Marco 57 (D-210): `subsolo` é o gerador dos andares contínuos (world/subsolo/), `descida` e `entrada` as escadarias (a de entrada no exterior), o perigo e a luz pela profundidade, e `tipos` a forma da entrada e de cada andar por tipo de estrutura (o último vale para os de baixo).",
     "andares": { "salasPorAndar": 6, "raioDoGrupo": 8,
       "subsolo": { "areaPorSala": 170, "base": 12, "encosta": 2, "degrau": 3, "niveis": [0, 0, 0, 3, 3, -3], "larguraDaEscadaria": 3 },
-      "descida": { "comprimento": 8, "desnivel": 8 }, "entrada": { "comprimento": 6, "desnivel": 6 },
+      "descida": { "comprimento": 8, "desnivel": 4 }, "entrada": { "comprimento": 6, "desnivel": 6 },
       "nivelPorAndar": 2, "inimigosExtraACada": 2, "luzPctPorAndar": 10, "luzPctMin": 55,
       "tipos": { "caverna": { "entrada": "rampa", "andares": ["caverna"] }, "mina": { "entrada": "rampa", "andares": ["caverna"] }, "cripta": { "entrada": "degraus", "andares": ["construido", "construido", "caverna"] }, "templo": { "entrada": "degraus", "andares": ["construido", "construido", "caverna"] }, "castelo": { "entrada": "degraus", "andares": ["construido", "construido", "caverna"] }, "torre": { "entrada": "degraus", "andares": ["construido"] } } },
     "refugio": { "combateS": 8 },

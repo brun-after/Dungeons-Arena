@@ -243,35 +243,82 @@ body .minimapa.minimapa-mundo {
   body.toque .camada-mundo .painel-social, body.toque .painel-social { top: calc(186px + var(--seguro-topo)); max-height: calc(100dvh - 196px - var(--seguro-topo)); }
 }
 
-/* Marco 56 (27/11/2026, D-209): a descida (ou a subida) pela escada: os degraus passam escurecendo por cima da cena que
-   sai, com o nome de para onde se vai; a cena nova sai do escuro. */
+/* Marco 57 (29/11/2026, D-211): a tela entre um lugar e outro (entrar numa dungeon, trocar de andar, sair): o véu escuro
+   com o medalhão da runa da dimensão que domina a dungeon. Ao entrar, a runa é sorteada (passa de dimensão em dimensão
+   até parar na certa); a cor `--dim-cor` e o glifo mudam a cada passo (ui/escada-tela.ts). */
 .descida-escada {
+  --dim-cor: #ffe1a0;
   position: fixed;
   inset: 0;
   z-index: 40;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.4vmin, 20px);
   pointer-events: none;
   background:
-    repeating-linear-gradient(180deg, #0000 0 34px, #0007 34px 46px),
-    radial-gradient(ellipse at center, #0b080dcc, #050307f5);
-  background-size: 100% 92px, 100% 100%;
-  animation: descida-escurece .7s ease-in forwards, descida-degraus .9s linear infinite;
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--dim-cor) 14%, #0e0a16) 0%, #07050b 62%, #030206 100%);
+  transition: background .25s linear;
+  animation: descida-escurece .45s ease-out forwards;
 }
-.descida-escada[data-sentido='subir'] { animation: descida-escurece .7s ease-in forwards, subida-degraus .9s linear infinite; }
-.descida-escada span {
+.descida-medalhao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 34vmin, 250px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #1c1430 0%, #0b0813 72%);
+  box-shadow: 0 0 0 2px #51406f, 0 0 0 7px #0b0813, 0 0 0 9px #3d2f58, inset 0 0 38px #000, 0 0 46px color-mix(in srgb, var(--dim-cor) 30%, transparent);
+  transition: box-shadow .25s linear;
+}
+/* O anel de marcas em volta, que gira enquanto a runa é sorteada. */
+.descida-medalhao::before {
+  content: '';
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--dim-cor) 0 1.6deg, transparent 1.6deg 12deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 69%, #000 70% 76%, transparent 77%);
+  mask: radial-gradient(circle, transparent 0 69%, #000 70% 76%, transparent 77%);
+  opacity: .55;
+  animation: descida-anel 7s linear infinite;
+}
+.descida-escada[data-fase='pouso'] .descida-medalhao::before { animation-duration: 40s; opacity: .8; }
+.descida-runa {
   font-family: var(--fonte-titulo);
-  font-size: clamp(1.1rem, 3.2vw, 1.8rem);
-  color: #ffe1a0;
+  font-size: clamp(4.4rem, 17vmin, 9.5rem);
+  line-height: 1;
+  color: var(--dim-cor);
+  text-shadow: 0 0 22px var(--dim-cor), 0 0 3px #000;
+}
+.descida-escada[data-fase='pouso'] .descida-runa { animation: descida-pouso .55s cubic-bezier(.2, 1.4, .4, 1); }
+.descida-dimensao {
+  min-height: 1.6em;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.2rem, 3.6vw, 2rem);
+  letter-spacing: .05em;
+  color: var(--dim-cor);
+  text-shadow: 0 2px 8px #000;
+  opacity: 0;
+  transition: opacity .4s ease-out;
+}
+.descida-escada[data-fase='pouso'] .descida-dimensao { opacity: 1; }
+.descida-lugar {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(.95rem, 2.4vw, 1.3rem);
+  color: #e8dcc0;
   text-shadow: 0 2px 6px #000;
   letter-spacing: .04em;
 }
 @keyframes descida-escurece { from { opacity: 0; } to { opacity: 1; } }
-@keyframes descida-degraus { from { background-position: 0 0, 0 0; } to { background-position: 0 92px, 0 0; } }
-@keyframes subida-degraus { from { background-position: 0 92px, 0 0; } to { background-position: 0 0, 0 0; } }
+@keyframes descida-anel { to { transform: rotate(360deg); } }
+@keyframes descida-pouso { 0% { transform: scale(1.5); filter: brightness(2.4); } 100% { transform: scale(1); filter: none; } }
 .camada-mundo.chegada-escada { animation: chegada-escada .8s ease-out; }
 @keyframes chegada-escada { from { filter: brightness(0); } to { filter: brightness(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .descida-escada, .descida-escada[data-sentido='subir'] { animation: descida-escurece .2s ease-in forwards; }
+  .descida-escada { animation: descida-escurece .2s ease-in forwards; }
+  .descida-medalhao::before, .descida-escada[data-fase='pouso'] .descida-runa { animation: none; }
   .camada-mundo.chegada-escada { animation: none; }
 }

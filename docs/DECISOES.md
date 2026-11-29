@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.70 · **Data:** 29/11/2026
+**Versão:** 1.71 · **Data:** 29/11/2026
 
 > **Histórico**
+> - **1.71 (29/11/2026)**: D-211: a dungeon dominada por uma dimensão (só os monstros dela), o sorteio da runa na tela de entrada, o chefe em destaque, a loja longe da chegada e a escada de chegada mais baixa.
 > - **1.70 (29/11/2026)**: D-210, correções: todas as entradas descem de verdade (o platô vence o spawn), sem o morro de relevo, o andar do dragão com níveis e colunas, enfeites fora dos degraus.
 > - **1.69 (28/11/2026)**: D-210, continuação: as escadarias viram peças de arte pré-renderizadas (a vala com o arco escuro, a balaustrada de pedra, a fachada da entrada), a entrada desce para o norte na frente da fachada.
 > - **1.68 (28/11/2026)**: D-210: as descidas refeitas (a escadaria de entrada à vista, os andares contínuos de caverna ou de terraços, o gatilho pisando, mais fundo mais escuro e perigoso).
@@ -6950,6 +6951,33 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-211 — A dungeon dominada por uma dimensão (29/11/2026)
+
+**Problema.** Testando as descidas, três coisas: a tela de espera para entrar e sair da dungeon era feia (degraus
+escurecendo), a dungeon misturava monstros de qualquer lugar (a Toca dos Goblins tinha troll e aranha), e a saída
+trancada mandava "derrotar o chefe" sem dizer quem era nem destacá-lo; além disso a escada de chegada saía da fase
+(mais alta que as paredes), com a loja no pé dela.
+
+**Decisão.**
+- **Dimensão da dungeon** (`MasmorraDoMundo.dimensao`, `CovilDoMundo.dimensao`): a explícita no JSON do reino ou a do
+  chefe (`presets[boss].dimensao`), resolvida e conferida ao carregar (`core/conteudo.ts`: dimensão que existe, chefe
+  dela). Os monstros comuns de cada andar são os comuns da dimensão que cabem no nível do andar
+  (`entities/criaturas/dimensoes.ts → comunsDaDimensaoNoNivel`, nunca menos de três: completa com os mais perto da
+  faixa), e a geração não troca mais pelos pesos do tema (`ParametrosGeracao.dominada`): o tema fica só no visual. O
+  chefe da Toca dos Goblins passou de `orc` (Hiemália) para `goblin` (Ignárea). Os chefes das outras já eram da
+  dimensão que a região pede (o Eclipse inteiro).
+- **Tela de entrada** (`ui/escada-tela.ts`, `tema-mundo.css`): véu escuro com o medalhão da runa. Entrando de fora, a runa
+  é sorteada: passa pelas nove dimensões (cor e glifo mudam a cada passo), cada vez mais devagar (`atrasoDoPasso`), e
+  para na da dimensão da dungeon, com o nome dela; a cena nova só aparece depois que a runa pousou e ficou parada
+  (`TrocaDeCena.sorteio`), ou em 4 s no máximo. Trocar de andar e sair mostram a runa já parada. Com o movimento
+  reduzido, sem sorteio.
+- **O chefe em destaque** (`render/marca-de-chefe.ts`): o chefe da fase (arquétipo `boss` ou o que a saída trancada espera,
+  `bossIndice`) ganha o anel vermelho pulsando nos pés e, sobre a barra de vida, o selo com a runa da dimensão, na camada
+  dos rótulos (acima do escuro). A saída trancada diz quem derrotar e a dimensão dele, com a runa (`ui/chefe-da-fase.ts`,
+  no aviso e na dica sobre a escadaria).
+- **A chegada**: a escadaria de descida e de chegada sobe 4 níveis em vez de 8 (`balance.mundo.andares.descida`), abaixo da
+  altura das paredes; a loja do andar fica a pelo menos 3 células das escadarias e a 4 do pé da de chegada.
 
 ## D-210 — As descidas: andares contínuos e escadarias que se andam (28/11/2026)
 
