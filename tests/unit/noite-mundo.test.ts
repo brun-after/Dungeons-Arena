@@ -91,9 +91,9 @@ describe('noite perigosa (D-176)', () => {
 
   it('no escuro, os monstros percebem de mais perto (marco 44, D-178)', () => {
     const m = regiao('campos_do_oeste');
-    const e = m.estado.entidades.find((x) => x.arquetipo !== 'jogador');
+    // Um monstro fora da mata fechada (que é escura a qualquer hora).
+    const e = m.estado.entidades.find((x) => x.arquetipo !== 'jogador' && percepcaoNoEscuro(m.ctx, x, 10) === 10);
     if (!e) throw new Error('monstro');
-    expect(percepcaoNoEscuro(m.ctx, e, 10)).toBe(10);
     expect(percepcaoNoEscuro(comEscuro(m.ctx, 1), e, 10)).toBeCloseTo(10 * (1 - m.ctx.balance.mundo.noite.percepcaoMenosPct / 100), 5);
   });
 });
