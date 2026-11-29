@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.69 · **Data:** 28/11/2026
+**Versão:** 1.70 · **Data:** 29/11/2026
 
 > **Histórico**
+> - **1.70 (29/11/2026)**: D-210, correções: todas as entradas descem de verdade (o platô vence o spawn), sem o morro de relevo, o andar do dragão com níveis e colunas, enfeites fora dos degraus.
 > - **1.69 (28/11/2026)**: D-210, continuação: as escadarias viram peças de arte pré-renderizadas (a vala com o arco escuro, a balaustrada de pedra, a fachada da entrada), a entrada desce para o norte na frente da fachada.
 > - **1.68 (28/11/2026)**: D-210: as descidas refeitas (a escadaria de entrada à vista, os andares contínuos de caverna ou de terraços, o gatilho pisando, mais fundo mais escuro e perigoso).
 > - **1.67 (27/11/2026)**: D-209: as escadas e os andares das masmorras do Mundo (um andar por sala, o chefe no último, o grupo desce junto, a descida na tela).
@@ -7016,6 +7017,15 @@ cenário (`tools/objetos/descidas.ts`, `npx tsx tools/objetos/render.ts --descid
   translúcida com o jogador na vala, e a fachada com ele atrás dela. Onde há peça, o relevo não desenha faces nem as
   paredes do andar desenham placas contra os degraus; a fachada procedural sai. A escadaria sem peça fica com o
   desenho simples de antes, de reserva.
+
+**Correções (29/11/2026).** Uma revisão visual e de dados achou: (1) três entradas das regiões do Eclipse ficavam
+rasas e sem peça, porque o spawn achatava o platô: o platô da entrada agora entra por último em `planas`; (2) o morro de
+relevo da caverna e da mina (D-176) saiu, porque a borda dele, na altura do platô, virava um penhasco solto contra o chão
+natural (a peça de arte é o morro); (3) o reboco das paredes de alvenaria seguia o ponto mais alto e deixava uma cunha
+preta acima dos degraus que sobem, e a parede de rocha das rampas flutuava: agora seguem o perfil e descem ao chão; (4) o
+andar do dragão era um salão plano e vazio: ganha níveis, colunas e arcadas com vãos do corredor dele (peças de escadaria
+de 7 de largura); (5) caixotes e carrinhos caíam em cima dos degraus (`decoracoesDaFase` pula as escadarias); (6) as
+peças são carregadas antes de a cena aparecer. Os testes conferem que toda entrada tem peça e fim alcançável a pé.
 
 **Limites conhecidos.** O morro da caverna e da mina ainda é um amontoado de rochedos. O covil continua de um andar.
 O dragão força o andar construído (os terraços grandes e o vão largo dele).
