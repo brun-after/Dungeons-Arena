@@ -32,6 +32,9 @@ export interface Escadaria {
   fim: number;
   /** A entrada no exterior: o id da estrutura a que ela leva. */
   ref?: string;
+  /** A entrada no exterior: a fachada (o tipo, o canto relativo ao passo 0 e o tamanho), para a peça de arte desenhar
+   * as duas juntas (relativo: a escadaria muda de lugar no atlas e a fachada vai junto). */
+  estrutura?: { tipo: string; ox: number; oy: number; largura: number; altura: number };
   /** A rampa: as células a mais (ou a menos) de cada lado, passo a passo (o contorno acidentado). */
   bordas?: readonly (readonly [number, number])[];
 }

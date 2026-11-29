@@ -17,6 +17,7 @@ import { escurecer } from './modelos/svg';
 import { pedraDaFace } from './paredes-iso';
 import { profundidade, type Projecao } from './projecao';
 import { relevoDaFase } from './relevo-tela';
+import { temPeca } from './descidas-iso';
 
 const PEDRAS = [0x8a8178, 0x7d7468, 0x6f7480, 0x857766] as const;
 /** O telhado de ardósia da torre. */
@@ -137,7 +138,10 @@ export function criarEstruturasIso(camada: Container, fase: Fase, p: Projecao, t
   const relevo = relevoDaFase(fase);
   const alturaEm = (x: number, y: number) => (relevo ? (relevo.celulas[y * fase.largura + x] ?? 0) * relevo.pxPorNivel : 0);
   const graficos: Graphics[] = [];
+  // Marco 57 (D-210): a fachada das entradas com peça de arte é a da peça (render/descidas-iso.ts).
+  const daPeca = (fase.escadarias ?? []).filter((e) => e.estrutura && temPeca(e)).map((e) => ({ x: e.x + (e.estrutura?.ox ?? 0), y: e.y + (e.estrutura?.oy ?? 0) }));
   for (const r of retangulosDeFachada(fase)) {
+    if (daPeca.some((c) => c.x >= r.x0 && c.x <= r.x1 && c.y >= r.y0 && c.y <= r.y1)) continue;
     const base = alturaEm(r.x0, r.y0);
     const canto = (x: number, y: number, h = base) => {
       const q = p.projetar(x * CELULA_PX, y * CELULA_PX);

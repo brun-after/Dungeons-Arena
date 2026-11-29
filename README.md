@@ -403,6 +403,8 @@ As escadas do 56 refeitas como deviam ser.
 - **Sem botão.** Quem chega ao fim de uma escadaria troca de andar; quem é do grupo e está perto vai junto.
 - **Mais fundo, pior.** Cada andar tem monstros mais fortes, em maior número, e menos luz, e a cripta vira caverna lá
   embaixo.
+- **Peças de arte.** As escadarias, os arcos, as balaustradas e as fachadas das entradas são modelos 3D
+  pré-renderizados, como o cenário.
 
 Detalhes em D-210.
 

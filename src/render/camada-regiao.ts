@@ -18,6 +18,7 @@ import { criarParedesIso, type ParedesIso } from './paredes-iso';
 import type { PintorDeDesenhos } from './pintura';
 import type { Projecao } from './projecao';
 import { criarPenhascosIso, type PenhascosIso } from './relevo-iso';
+import { criarDescidasIso, type DescidasIso } from './descidas-iso';
 import { criarEscadariasIso, type EscadariasIso } from './escadarias-iso';
 import { soloDaFase } from './solo/solo-da-fase';
 import type { Palco } from './stage';
@@ -88,6 +89,7 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
   const penhascos: PenhascosIso | null = criarPenhascosIso(m.palco.entidades, fase, p);
   // Marco 57 (28/11/2026, D-210): os degraus e os corrimãos das escadarias de entrada.
   const escadarias: EscadariasIso | null = criarEscadariasIso(m.palco.entidades, fase, p);
+  const descidas: DescidasIso | null = criarDescidasIso(m.palco.entidades, fase, p);
   let destruida = false;
   void solo.texturas.then((t) => {
     const img = t.get(solo.tema.parede);
@@ -109,6 +111,7 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
       telhados?.atualizar(la, dtMs);
       cenario?.atualizar(local, la, dtMs);
       penhascos?.atualizar(local);
+      descidas?.atualizar(la, dtMs);
     },
     pronto: () => terreno.pronto(),
     oculto: (x, y) => telhados?.oculto(x - dx, y - dy) ?? false,
@@ -121,6 +124,7 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
       cenario?.destruir();
       penhascos?.destruir();
       escadarias?.destruir();
+      descidas?.destruir();
       terreno.destruir();
       chao.destroy({ children: true });
       pedra?.destroy(true);

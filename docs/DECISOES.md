@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.68 · **Data:** 28/11/2026
+**Versão:** 1.69 · **Data:** 28/11/2026
 
 > **Histórico**
+> - **1.69 (28/11/2026)**: D-210, continuação: as escadarias viram peças de arte pré-renderizadas (a vala com o arco escuro, a balaustrada de pedra, a fachada da entrada), a entrada desce para o norte na frente da fachada.
 > - **1.68 (28/11/2026)**: D-210: as descidas refeitas (a escadaria de entrada à vista, os andares contínuos de caverna ou de terraços, o gatilho pisando, mais fundo mais escuro e perigoso).
 > - **1.67 (27/11/2026)**: D-209: as escadas e os andares das masmorras do Mundo (um andar por sala, o chefe no último, o grupo desce junto, a descida na tela).
 > - **1.66 (26/11/2026)**: D-206, continuação: a fusão refaz a assinatura do núcleo na matéria da liga (o espinho de terra com fogo é lava incandescente).
@@ -6993,8 +6994,31 @@ mais perigoso, com o tipo podendo mudar no caminho (a cripta que vira caverna l�
 - **Sai do D-209**: o desenho de escada de uma célula (`render/escadas.ts`), as dicas com E e o `escadaPerto`. Ficam o
   id do andar, a sala por andar, `andaresDe` e `salasDoAndar`.
 
-**Limites conhecidos.** As paredes da vala, no isométrico, só se veem pelas faces sul e leste; a do norte fica atrás
-da escadaria. O covil continua de um andar. O dragão força o andar construído (os terraços grandes e o vão largo dele).
+**Continuação: as peças de arte (28/11/2026).** Na tela, o desenho por polígonos ficou com cara de escada de escola e
+a escadaria de chegada terminava no vazio. As escadarias passam a ser peças pré-renderizadas de modelos 3D, como o
+cenário (`tools/objetos/descidas.ts`, `npx tsx tools/objetos/render.ts --descidas`, em `src/assets/descidas`):
+- **O que cada peça tem.** Os degraus de lajes gastas e lascadas, com entulho nos cantos; as paredes da vala em
+  alvenaria de fiadas (ou rocha bruta na caverna), com pilastras e tochas acesas; no fim, o arco (ou a boca de rocha)
+  com o escuro atrás e a escada continuando para dentro dele. A interna ganha a balaustrada de pedra torneada. A
+  entrada leva a fachada inteira pelo tipo: a cripta com frontão e urnas, o templo com pórtico de colunas, o castelo
+  com torres e ameias, a torre de telhado cônico com a porta no alto, a caverna e a mina como morro de rocha (a mina
+  com o escoramento, os trilhos e a lanterna).
+- **A geometria acompanha a arte.** O arco do fim precisa ficar virado para quem olha: a chegada e a de baixo de cada
+  andar saem só para o norte ou para o oeste, e a entrada desce para o norte, na frente da fachada, até a porta
+  afundada na base dela (`mundo/entradas.ts`; a `frente` da porta é o alto da escadaria). A rampa da caverna perde as
+  bordas tortas (a peça é fixa).
+- **O nome e a pegada** (`world/pecas-de-descida.ts`): o nome diz o que muda a imagem (o tipo, a forma, o sentido, as
+  medidas e, na entrada, a estrutura); a pegada é o retângulo coberto, e o canto dela, na altura do chão da escadaria, é
+  a âncora. A ferramenta e o jogo usam o mesmo módulo.
+- **No jogo** (`render/descidas-iso.ts`): o `chao` da peça fica no fundo da camada das entidades (por baixo de tudo de
+  pé); a `frente` (a parede do lado de quem olha) e a `fachada` vão em faixas verticais, cada faixa com a profundidade
+  da célula mais à frente debaixo dela, então quem passa atrás some e quem passa na frente fica na frente. A frente fica
+  translúcida com o jogador na vala, e a fachada com ele atrás dela. Onde há peça, o relevo não desenha faces nem as
+  paredes do andar desenham placas contra os degraus; a fachada procedural sai. A escadaria sem peça fica com o
+  desenho simples de antes, de reserva.
+
+**Limites conhecidos.** O morro da caverna e da mina ainda é um amontoado de rochedos. O covil continua de um andar.
+O dragão força o andar construído (os terraços grandes e o vão largo dele).
 
 ## D-209 — As escadas e os andares das masmorras do Mundo (27/11/2026)
 

@@ -7,7 +7,7 @@ import { criarRng, inteiro, type EstadoRng } from '../../core/rng';
 import { celulasDaEscadaria, type Escadaria, type PapelDaEscadaria } from '../escadaria';
 import { gerarCaverna } from './caverna';
 import { gerarConstruido } from './construido';
-import { cavarEscadaria, distancias, inicioDa, ordenarSalas, pontaPara, VIZ4, type DescidaPedida, type EsbocoDoSubsolo } from './esboco';
+import { cavarEscadaria, distancias, inicioDa, ordenarSalas, pontaPara, type DescidaPedida, type EsbocoDoSubsolo } from './esboco';
 
 export type FormaDoAndar = 'caverna' | 'construido';
 
@@ -38,7 +38,9 @@ export interface PedidoDoAndar {
 
 /** Os sentidos em ordem sorteada. */
 function embaralhados(rng: EstadoRng): [number, number][] {
-  const s = VIZ4.map(([x, y]) => [x, y] as [number, number]);
+  // Marco 57 (28/11/2026, D-210): só para o norte e para o oeste, para o arco do fim da escadaria (render/descidas-iso.ts)
+  // ficar virado para quem olha no isométrico.
+  const s: [number, number][] = [[0, -1], [-1, 0]];
   for (let i = s.length - 1; i > 0; i--) {
     const j = inteiro(rng, 0, i);
     [s[i], s[j]] = [s[j] as [number, number], s[i] as [number, number]];
@@ -61,7 +63,7 @@ export function esbocarAndar(p: PedidoDoAndar, r: RegrasDoSubsolo): EsbocoDoSubs
   const ocupadas = new Set(corpo.internas.flatMap((e) => celulasDaEscadaria(e).map((c) => `${String(c.x)},${String(c.y)}`)));
   const ponta = pontaPara(grade, largura, altura, (x, y) => !ocupadas.has(`${String(x)},${String(y)}`), embaralhados(rng), p.chegada.comprimento, r.larguraDaEscadaria);
   if (!ponta) throw new Error('andar sem lugar para a escadaria de chegada');
-  const chegada = cavarEscadaria(esb, ponta.de, ponta.dx, ponta.dy, 'chegada', p.chegada, r.larguraDaEscadaria, rng);
+  const chegada = cavarEscadaria(esb, ponta.de, ponta.dx, ponta.dy, 'chegada', p.chegada, r.larguraDaEscadaria);
   escadarias.push(chegada);
   const d = distancias(grade, largura, altura, ponta.de);
   let maximo = 0;
@@ -76,7 +78,7 @@ export function esbocarAndar(p: PedidoDoAndar, r: RegrasDoSubsolo): EsbocoDoSubs
       if (achada) break;
     }
     if (!achada) throw new Error('andar sem lugar para a escadaria de baixo');
-    const e = cavarEscadaria(esb, achada.de, achada.dx, achada.dy, baixo.papel, baixo.pedida, r.larguraDaEscadaria, rng);
+    const e = cavarEscadaria(esb, achada.de, achada.dx, achada.dy, baixo.papel, baixo.pedida, r.larguraDaEscadaria);
     escadarias.push(e);
     fim = { x: e.x + e.dx * (e.comprimento - 1), y: e.y + e.dy * (e.comprimento - 1) };
   }

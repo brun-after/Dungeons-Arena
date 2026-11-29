@@ -7,6 +7,7 @@ import { ImageSource, Texture, type TextureSource } from 'pixi.js';
 import type { Balance } from '../core/contexto';
 import type { RegrasDaCamuflagem } from '../world/camuflagem';
 import { criarPenhascosIso, type PenhascosIso } from '../render/relevo-iso';
+import { criarDescidasIso, type DescidasIso } from '../render/descidas-iso';
 import { criarEscadariasIso, type EscadariasIso } from '../render/escadarias-iso';
 import { criarCenarioIso, type CenarioIso } from '../render/cenario-iso';
 import { aoMudarImagemToken, lerImagemToken } from '../plataforma/token';
@@ -77,6 +78,7 @@ export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
   let penhascos: PenhascosIso | null = null;
   // Marco 57 (28/11/2026, D-210): os degraus e os corrimãos das escadarias.
   let escadarias: EscadariasIso | null = null;
+  let descidas: DescidasIso | null = null;
   // Marco 43 (15/11/2026, D-177): as árvores, as rochas e os objetos em pé do exterior.
   let cenario: CenarioIso | null = null;
   const corParede = o.corParede ?? paletaDe(fase.matizGraus).paredeTopo;
@@ -91,11 +93,13 @@ export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
     estruturas?.destruir();
     penhascos?.destruir();
     escadarias?.destruir();
+    descidas?.destruir();
     cenario?.destruir();
     paredes = iso ? criarParedes(p) : null;
     cenario = iso ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, fase.cenario ?? [], o.camuflagem) : null;
     penhascos = iso ? criarPenhascosIso(palco.entidades, fase, p) : null;
     escadarias = iso ? criarEscadariasIso(palco.entidades, fase, p) : null;
+    descidas = iso ? criarDescidasIso(palco.entidades, fase, p) : null;
     // Marco 31 (D-130): os telhados das casas.
     telhados?.destruir();
     telhados = fase.telhados?.length ? criarTelhados(palco.entidades, fase, p, { altura: o.paredeIso.altura, perto: o.paredeIso.telhadoPerto }) : null;
@@ -150,6 +154,7 @@ export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
       cenario?.atualizar(vista, jogador, dtMs);
       penhascos?.atualizar(vista);
       telhados?.atualizar(jogador, dtMs);
+      descidas?.atualizar(jogador, dtMs);
     },
     oculto: (x, y) => telhados?.oculto(x, y) ?? false,
     destruir: () => {
@@ -161,6 +166,7 @@ export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
       telhados?.destruir();
       penhascos?.destruir();
       escadarias?.destruir();
+      descidas?.destruir();
       cenario?.destruir();
       pedra?.destroy(true);
     },

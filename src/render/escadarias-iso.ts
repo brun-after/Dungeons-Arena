@@ -13,6 +13,7 @@ import { CELULA_PX } from './camera-calculo';
 import { clarear, escurecer } from './modelos/svg';
 import type { Projecao } from './projecao';
 import { relevoDaFase } from './relevo-tela';
+import { temPeca } from './descidas-iso';
 
 const PEDRA = 0x80786c;
 const FERRO = 0x2b2724;
@@ -33,7 +34,9 @@ export interface EscadariasIso {
 /** As escadarias da fase na camada `camada` (as entidades), ou null sem escadarias ou sem relevo. */
 export function criarEscadariasIso(camada: Container, fase: Fase, p: Projecao): EscadariasIso | null {
   const relevo = relevoDaFase(fase);
-  if (!relevo || !fase.escadarias?.length) return null;
+  // Só as escadarias sem peça de arte (render/descidas-iso.ts): o desenho simples fica de reserva.
+  const simples = (fase.escadarias ?? []).filter((e) => !temPeca(e));
+  if (!relevo || !simples.length) return null;
   const px = relevo.pxPorNivel;
   const tela = (cx: number, cy: number, nivel: number) => {
     const q = p.projetar(cx * CELULA_PX, cy * CELULA_PX);
@@ -41,7 +44,7 @@ export function criarEscadariasIso(camada: Container, fase: Fase, p: Projecao): 
   };
   const quad = (g: Graphics, pts: readonly { x: number; y: number }[]) => g.poly(pts.flatMap((q) => [q.x, q.y]));
   const feitos: Graphics[] = [];
-  for (const e of fase.escadarias) {
+  for (const e of simples) {
     const celulas = celulasDaEscadaria(e);
     const nivelEm = new Map(celulas.map((c) => [`${String(c.x)},${String(c.y)}`, alturaDoPasso(e, c.passo)]));
     const meia = Math.floor(e.largura / 2);

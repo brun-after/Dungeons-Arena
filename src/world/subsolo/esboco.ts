@@ -6,7 +6,6 @@
 // saída, no último andar), cada uma com o gatilho no fim (world/escadaria.ts). Puro e semeado.
 
 import type { Celula } from '../../core/comandos';
-import { inteiro, type EstadoRng } from '../../core/rng';
 import { alturaDoPasso, celulasDaEscadaria, passoDeChegada, type Escadaria, type FormaDaDescida, type PapelDaEscadaria } from '../escadaria';
 
 export interface Sala {
@@ -123,10 +122,9 @@ function cabe(grade: readonly (readonly string[])[], largura: number, altura: nu
  * Cava a escadaria a partir da célula de chão `de`, para fora (pela rocha), no sentido dado: o passo 0 encosta no
  * chão do andar, e o fim fica fechado pela rocha. As alturas vão do chão de `de` ao fim pedido.
  */
-export function cavarEscadaria(esb: Pick<EsbocoDoSubsolo, 'grade' | 'alturas' | 'largura'>, de: Celula, dx: number, dy: number, papel: PapelDaEscadaria, pedida: DescidaPedida, largura: number, rng: EstadoRng): Escadaria {
+export function cavarEscadaria(esb: Pick<EsbocoDoSubsolo, 'grade' | 'alturas' | 'largura'>, de: Celula, dx: number, dy: number, papel: PapelDaEscadaria, pedida: DescidaPedida, largura: number): Escadaria {
   const h0 = esb.alturas[de.y * esb.largura + de.x] ?? 0;
-  const bordas = pedida.forma === 'rampa' ? Array.from({ length: pedida.comprimento }, (_, i) => (i === pedida.comprimento - 1 ? [0, 0] as const : [inteiro(rng, 0, 1), inteiro(rng, 0, 1)] as const)) : undefined;
-  const e: Escadaria = { papel, forma: pedida.forma, x: de.x + dx, y: de.y + dy, dx, dy, comprimento: pedida.comprimento, largura, chao: h0, fim: h0 + pedida.desnivel, ...(bordas && { bordas }) };
+  const e: Escadaria = { papel, forma: pedida.forma, x: de.x + dx, y: de.y + dy, dx, dy, comprimento: pedida.comprimento, largura, chao: h0, fim: h0 + pedida.desnivel };
   for (const c of celulasDaEscadaria(e)) {
     const linha = esb.grade[c.y];
     if (!linha || c.x < 1 || c.x >= linha.length - 1) continue;

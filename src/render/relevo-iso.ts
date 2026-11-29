@@ -14,6 +14,7 @@ import { clarear, escurecer } from './modelos/svg';
 import type { Projecao } from './projecao';
 import { relevoDaFase } from './relevo-tela';
 import { celulasDaEscadaria } from '../world/escadaria';
+import { celulasCobertas } from './descidas-iso';
 
 /** A rocha e a borda de cada bioma. */
 const ROCHA: Readonly<Record<Bioma, { rocha: number; borda: number }>> = {
@@ -171,10 +172,12 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao): P
   if (!relevo) return null;
   const { largura: w, altura: h, cantos, pxPorNivel } = relevo;
   const acabamentoDaFase: Acabamento = fase.subsolo === 'construido' ? 'alvenaria' : fase.subsolo === 'caverna' ? 'rocha' : 'natural';
-  // Marco 57 (D-210): no exterior, as paredes da escadaria de entrada são alvenaria (a rampa, rocha nua).
+  // Marco 57 (D-210): no exterior, as paredes da escadaria de entrada são alvenaria (a rampa, rocha nua); onde a
+  // escadaria tem peça de arte (render/descidas-iso.ts), as paredes são dela e o relevo não desenha nada.
   const daEscada = new Map<number, Acabamento>();
   if (!fase.subsolo) for (const e of fase.escadarias ?? []) for (const c of celulasDaEscadaria(e)) daEscada.set(c.y * w + c.x, e.forma === 'degraus' ? 'alvenaria' : 'rocha');
   const acabamentoEntre = (a: number, b: number): Acabamento => daEscada.get(a) ?? daEscada.get(b) ?? acabamentoDaFase;
+  const cobertas = celulasCobertas(fase);
   const estilo = fase.subsolo ? ROCHA_DO_SUBSOLO[fase.subsolo] : (fase.bioma && fase.bioma in ROCHA ? ROCHA[fase.bioma as Bioma] : null) ?? ROCHA.campo;
   const neve = fase.bioma === 'neve';
   const sul = escurecer(estilo.rocha, 0.2);
@@ -212,7 +215,7 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao): P
         const se = cantos[k + 2] ?? 0;
         const no = cantos[kb] ?? 0;
         const ne = cantos[kb + 1] ?? 0;
-        if ((so - no) * pxPorNivel > VAO_MINIMO || (se - ne) * pxPorNivel > VAO_MINIMO) {
+        if (!cobertas.has(y * w + x) && !cobertas.has((y + 1) * w + x) && ((so - no) * pxPorNivel > VAO_MINIMO || (se - ne) * pxPorNivel > VAO_MINIMO)) {
           g ??= new Graphics();
           desenharFace(g, { a: tela(x, y + 1, so), b: tela(x + 1, y + 1, se), aBaixo: tela(x, y + 1, Math.min(so, no)), bBaixo: tela(x + 1, y + 1, Math.min(se, ne)) }, sul, estilo.borda, pxPorNivel, x * 7 + y * 13, neve, acabamentoEntre(y * w + x, (y + 1) * w + x));
         }
@@ -224,7 +227,7 @@ export function criarPenhascosIso(camada: Container, fase: Fase, p: Projecao): P
         const se = cantos[k + 2] ?? 0;
         const no = cantos[kl] ?? 0;
         const so = cantos[kl + 3] ?? 0;
-        if ((ne - no) * pxPorNivel > VAO_MINIMO || (se - so) * pxPorNivel > VAO_MINIMO) {
+        if (!cobertas.has(y * w + x) && !cobertas.has(y * w + x + 1) && ((ne - no) * pxPorNivel > VAO_MINIMO || (se - so) * pxPorNivel > VAO_MINIMO)) {
           g ??= new Graphics();
           desenharFace(g, { a: tela(x + 1, y, ne), b: tela(x + 1, y + 1, se), aBaixo: tela(x + 1, y, Math.min(ne, no)), bBaixo: tela(x + 1, y + 1, Math.min(se, so)) }, leste, estilo.borda, pxPorNivel, x * 11 + y * 5 + 3, neve, acabamentoEntre(y * w + x, y * w + x + 1));
         }

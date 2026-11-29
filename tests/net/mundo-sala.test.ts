@@ -79,6 +79,8 @@ describe('sala do Mundo', () => {
 
   it('conta dez mortes reais na dungeon por personagem, grava e restaura a assistência', () => {
     const s=sala('masmorra:toca_dos_goblins'), a=entrar(s,'u1'), b=entrar(s,'u2');
+    // Só as mortes de propósito contam: sem os monstros, quem espera na chegada não morre (marco 57).
+    s.estado.entidades=s.estado.entidades.filter(e=>e.controlador!=='ia');
     for(let i=1;i<=10;i++) {
       a.e().hp=0;
       rodar(s);

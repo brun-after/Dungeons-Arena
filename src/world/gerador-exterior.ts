@@ -374,18 +374,17 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
       }
     }
     const { porta, frente } = portaDa(e);
-    g.por(porta.x, porta.y, '=');
+    if (e.escondida) g.por(porta.x, porta.y, '=');
     // Marco 57 (28/11/2026, D-210): a escadaria de entrada, da frente até o arco na base da fachada, com uma célula de
-    // chão de cada lado (a borda de onde se vê descer).
+    // chão de cada lado (a borda de onde se vê descer). O arco fica na fachada: a porta é fachada.
     const escada = escadariaDaEntrada(e, 0);
-    if (escada) for (const c of celulasDaEscadaria({ ...escada, x: escada.x - 1, comprimento: escada.comprimento + 1, largura: escada.largura + 4 })) {
+    if (escada) for (const c of celulasDaEscadaria(comBorda(escada))) {
       if (!g.interna(c.x, c.y)) continue;
       const borda = Math.abs(c.lado) > escada.largura >> 1;
       if (!borda) g.por(c.x, c.y, '=');
       else if (g.em(c.x, c.y) !== 'F') g.por(c.x, c.y, perfil.chao);
       protegidas.add(c.y * n + c.x);
     }
-    g.por(porta.x, porta.y, '=');
     pontos.push({ tipo: 'estrutura', estruturaId: e.id, porta, frente, escondida: e.escondida });
   }
   const telhados: Telhado[] = [];
@@ -440,7 +439,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     estruturas: pontos.flatMap((p) => (p.tipo === 'estrutura' ? [{ tipo: regiao.estruturas.find((s) => s.id === p.estruturaId)?.tipo ?? '', frente: p.frente, escondida: p.escondida }] : [])),
     reservadas: [...spawns, ...entradas, ...pontos.flatMap((p) => (p.tipo === 'estrutura' ? [p.frente, p.porta] : p.tipo === 'npc' ? [p] : [])),
       // Marco 57 (D-210): nada em pé na escadaria de entrada nem rente a ela.
-      ...regiao.estruturas.flatMap((e) => { const esc = escadariaDaEntrada(e, 0); return esc ? celulasDaEscadaria({ ...esc, x: esc.x - 1, comprimento: esc.comprimento + 1, largura: esc.largura + 4 }) : []; })],
+      ...regiao.estruturas.flatMap((e) => { const esc = escadariaDaEntrada(e, 0); return esc ? celulasDaEscadaria(comBorda(esc)) : []; })],
   });
   // Marco 42 (15/11/2026, D-176): o relevo (RNG próprio), antes do alcance: os monstros e a coleta só onde se anda.
   // 20/11/2026 (D-191): a boca de cada passagem fica na altura da passagem (0) e a saia de encosta sobe dali até o
@@ -456,8 +455,8 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const escadarias = escadariasNoRelevo(regiao, alturas, n);
   // As tochas dos dois lados do alto de cada escadaria de entrada.
   for (const e of escadarias) for (const lado of [-1, 1]) {
-    const x = e.x - e.dx;
-    const y = e.y + lado * ((e.largura >> 1) + 1);
+    const x = e.x - e.dx - e.dy * lado * ((e.largura >> 1) + 1);
+    const y = e.y - e.dy + e.dx * lado * ((e.largura >> 1) + 1);
     if (g.interna(x, y) && ANDA.has(g.em(x, y))) pontos.push({ tipo: 'luz', objeto: 'poste_tocha', x, y });
   }
   const alcance = alcancaveis(g, spawns[0] as Celula, alturas);
@@ -623,12 +622,17 @@ function platosDasEntradas(regiao: RegiaoDoMundo, base: Uint8Array, n: number): 
   for (const e of regiao.estruturas) {
     const escada = escadariaDaEntrada(e, 0);
     if (!escada || e.tipo === 'torre') continue;
-    const cx = escada.x + (escada.comprimento >> 1);
-    const cy = escada.y;
+    const cx = escada.x + escada.dx * (escada.comprimento >> 1);
+    const cy = escada.y + escada.dy * (escada.comprimento >> 1);
     const aqui = base[Math.min(n - 1, Math.max(0, cy)) * n + Math.min(n - 1, Math.max(0, cx))] ?? 0;
     r.push({ x: cx, y: cy, raio: Math.ceil(Math.max(e.largura + escada.comprimento, e.altura + escada.largura) / 2) + 2, nivel: Math.max(aqui, BALANCE_PADRAO.mundo.andares.entrada.desnivel + 1) });
   }
   return r;
+}
+
+/** A escadaria com uma célula a mais antes do passo 0 e duas de cada lado (a borda da vala e o chão em volta). */
+function comBorda(e: Escadaria): Escadaria {
+  return { ...e, x: e.x - e.dx, y: e.y - e.dy, comprimento: e.comprimento + 1, largura: e.largura + 4 };
 }
 
 /** As escadarias de entrada com as alturas do relevo: partem do chão da frente e descem (ou sobem) até o arco. */
