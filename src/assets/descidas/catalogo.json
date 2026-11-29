@@ -11,10 +11,10 @@
     ]
   },
   "entrada_caverna_5x4_3x6d6": {
-    "largura": 1058,
-    "altura": 639,
+    "largura": 1075,
+    "altura": 683,
     "ancoraX": 675.8,
-    "ancoraY": 110.6,
+    "ancoraY": 149.8,
     "partes": [
       "chao",
       "fachada",
@@ -22,10 +22,10 @@
     ]
   },
   "entrada_caverna_7x4_3x6d6": {
-    "largura": 1066,
-    "altura": 696,
+    "largura": 1084,
+    "altura": 712,
     "ancoraX": 615.8,
-    "ancoraY": 132.5,
+    "ancoraY": 144.2,
     "partes": [
       "chao",
       "fachada",
@@ -44,10 +44,10 @@
     ]
   },
   "entrada_mina_5x4_3x6d6": {
-    "largura": 1103,
-    "altura": 703,
+    "largura": 1087,
+    "altura": 675,
     "ancoraX": 681.3,
-    "ancoraY": 167.9,
+    "ancoraY": 136.2,
     "partes": [
       "chao",
       "fachada",
@@ -55,10 +55,10 @@
     ]
   },
   "entrada_mina_7x5_3x6d6": {
-    "largura": 1126,
-    "altura": 745,
+    "largura": 1129,
+    "altura": 761,
     "ancoraX": 676.4,
-    "ancoraY": 145.4,
+    "ancoraY": 160.8,
     "partes": [
       "chao",
       "fachada",
@@ -145,6 +145,24 @@
       "chao"
     ]
   },
+  "interna_degraus_l_7x3d3": {
+    "largura": 696,
+    "altura": 496,
+    "ancoraX": 483.5,
+    "ancoraY": 55.3,
+    "partes": [
+      "chao"
+    ]
+  },
+  "interna_degraus_l_7x6d6": {
+    "largura": 900,
+    "altura": 670,
+    "ancoraX": 483.5,
+    "ancoraY": 55.3,
+    "partes": [
+      "chao"
+    ]
+  },
   "interna_degraus_n_3x3d3": {
     "largura": 425,
     "altura": 312,
@@ -175,6 +193,24 @@
   "interna_degraus_n_5x6d6": {
     "largura": 764,
     "altura": 482,
+    "ancoraX": 415.7,
+    "ancoraY": -64.7,
+    "partes": [
+      "chao"
+    ]
+  },
+  "interna_degraus_n_7x3d3": {
+    "largura": 696,
+    "altura": 448,
+    "ancoraX": 212,
+    "ancoraY": 7.3,
+    "partes": [
+      "chao"
+    ]
+  },
+  "interna_degraus_n_7x6d6": {
+    "largura": 900,
+    "altura": 550,
     "ancoraX": 415.7,
     "ancoraY": -64.7,
     "partes": [
@@ -217,6 +253,24 @@
       "chao"
     ]
   },
+  "interna_degraus_o_7x3d3": {
+    "largura": 696,
+    "altura": 448,
+    "ancoraX": 483.5,
+    "ancoraY": 7.3,
+    "partes": [
+      "chao"
+    ]
+  },
+  "interna_degraus_o_7x6d6": {
+    "largura": 900,
+    "altura": 550,
+    "ancoraX": 483.5,
+    "ancoraY": -64.7,
+    "partes": [
+      "chao"
+    ]
+  },
   "interna_degraus_s_3x3d3": {
     "largura": 425,
     "altura": 360,
@@ -247,6 +301,24 @@
   "interna_degraus_s_5x6d6": {
     "largura": 764,
     "altura": 602,
+    "ancoraX": 415.7,
+    "ancoraY": 55.3,
+    "partes": [
+      "chao"
+    ]
+  },
+  "interna_degraus_s_7x3d3": {
+    "largura": 696,
+    "altura": 496,
+    "ancoraX": 212,
+    "ancoraY": 55.3,
+    "partes": [
+      "chao"
+    ]
+  },
+  "interna_degraus_s_7x6d6": {
+    "largura": 900,
+    "altura": 670,
     "ancoraX": 415.7,
     "ancoraY": 55.3,
     "partes": [
@@ -294,40 +366,40 @@
     ]
   },
   "portal_rampa_n_3x8d8": {
-    "largura": 902,
+    "largura": 907,
     "altura": 609,
     "ancoraX": 616.5,
-    "ancoraY": 111.5,
+    "ancoraY": 107.7,
     "partes": [
       "chao",
       "frente"
     ]
   },
   "portal_rampa_n_3x8s8": {
-    "largura": 901,
-    "altura": 833,
+    "largura": 896,
+    "altura": 835,
     "ancoraX": 613.8,
-    "ancoraY": 347.9,
+    "ancoraY": 349.9,
     "partes": [
       "chao",
       "frente"
     ]
   },
   "portal_rampa_o_3x8d8": {
-    "largura": 900,
-    "altura": 598,
-    "ancoraX": 284.4,
-    "ancoraY": 103.3,
+    "largura": 895,
+    "altura": 605,
+    "ancoraX": 281.4,
+    "ancoraY": 106.6,
     "partes": [
       "chao",
       "frente"
     ]
   },
   "portal_rampa_o_3x8s8": {
-    "largura": 894,
-    "altura": 829,
-    "ancoraX": 284.9,
-    "ancoraY": 342.5,
+    "largura": 902,
+    "altura": 832,
+    "ancoraX": 285.1,
+    "ancoraY": 335.8,
     "partes": [
       "chao",
       "frente"

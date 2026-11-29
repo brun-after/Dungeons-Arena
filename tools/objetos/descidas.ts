@@ -222,7 +222,8 @@ function portalDeRampa(m: Montagem, q: Quadro, r: () => number): void {
   pisoDeRampa(m, q, r, 0.6);
   const topo = (u: number) => (sobe ? Math.max(PAREDE, alturaDaRampa(q, u) + PAREDE) : PAREDE + 0.15);
   const topoFrente = (u: number) => Math.max(0.2, alturaDaRampa(q, u) + 0.35);
-  for (const s of [-1, 1]) paredeDeRocha(m, q, r, s, n, (u) => alturaDaRampa(q, u) - 0.25, parteDoLado(q, s) === 'frente' ? topoFrente : topo);
+  // A base desce até o chão em volta (senão a parede flutua sobre o vazio quando a rampa sobe).
+  for (const s of [-1, 1]) paredeDeRocha(m, q, r, s, n, (u) => Math.min(0, alturaDaRampa(q, u)) - 0.3, parteDoLado(q, s) === 'frente' ? topoFrente : topo);
   bocaDeRocha(m, q, r, n, pe, Math.max(PAREDE + 0.2, pe + PAREDE + 0.6), 'chao', ROCHA.parede);
   m.tocha(q.pt(n * 0.5, -ladoDaFrente(e) * (q.meia + 0.05), alturaDaRampa(q, n * 0.5) + 0.8), q.dv.multiplyScalar(ladoDaFrente(e)), 'chao', 1.6);
   tamparEmVolta(m, q, n);
@@ -258,7 +259,7 @@ function entrada(m: Montagem, q: Quadro, r: () => number): void {
   } else {
     pisoDeRampa(m, q, r, 0);
     for (const s of [-1, 1]) {
-      paredeDeRocha(m, q, r, s, n, (u) => alturaDaRampa(q, u) - 0.25, () => 0.15);
+      paredeDeRocha(m, q, r, s, n, (u) => Math.min(0, alturaDaRampa(q, u)) - 0.3, () => 0.15);
       for (let u = 0.3; u < n; u += 0.9 + r() * 0.5) rochedo(m, q.pt(u, s * (q.meia + 0.6), 0.12), new THREE.Vector3(0.32, 0.22 + r() * 0.15, 0.3), ROCHA.parede, parteDoLado(q, s), r, 1);
     }
   }
@@ -446,7 +447,7 @@ export function pecasNecessarias(reino: Reino): Escadaria[] {
   }
   const passos = new Set<number>();
   for (const a of r.subsolo.niveis) for (const b of r.subsolo.niveis) if (a !== b) passos.add(Math.abs(a - b));
-  for (const p of passos) for (const largura of [3, 5]) for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+  for (const p of passos) for (const largura of [3, 5, 7]) for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
     por({ ...base, papel: 'interna', forma: 'degraus', dx, dy, comprimento: p, largura, fim: 20 - p });
   }
   return [...vistas.values()];

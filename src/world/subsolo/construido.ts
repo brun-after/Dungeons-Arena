@@ -102,7 +102,9 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
   // Os terraços, cada um num nível.
   const folhas: No[] = [];
   partir(rng, { x: m, y: m, l: p.largura, a: p.altura }, folhas, ladoMin);
-  const nivel = folhas.map(() => p.base + (p.porte ? 0 : escolher(rng, p.niveis)));
+  // 29/11/2026: o andar do dragão também tem níveis (o salão todo plano era um vazio): o dragão voa, e as escadarias
+  // têm a largura do corredor dele.
+  const nivel = folhas.map(() => p.base + escolher(rng, p.niveis));
   folhas.forEach((f, i) => {
     for (let y = f.y; y < f.y + f.a; y++) for (let x = f.x; x < f.x + f.l; x++) alturas[y * largura + x] = nivel[i] ?? p.base;
   });
@@ -123,15 +125,17 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
     const celula = (t: number, lado: 'a' | 'b') => (fr.vertical ? { x: lado === 'a' ? fr.linha - 1 : fr.linha, y: t } : { x: t, y: lado === 'a' ? fr.linha - 1 : fr.linha });
     const aberto = (t: number) => { const ca = celula(t, 'a'); const cb = celula(t, 'b'); return chao(grade, ca.x, ca.y) && chao(grade, cb.x, cb.y); };
     if (ha === hb) {
-      // A arcada: o muro na fronteira, com vãos de duas células a cada quatro (nunca fecha a passagem).
-      if (p.porte || aleatorio(rng) < 0.55) continue;
-      for (let t = fr.de + 1; t < fr.ate; t++) if ((t - fr.de) % 4 >= 2 && aberto(t)) { const c = celula(t, 'a'); por(c.x, c.y, '#'); }
+      // A arcada: o muro na fronteira, com vãos de duas células a cada quatro (nunca fecha a passagem); para o dragão,
+      // vãos da largura do corredor dele.
+      if (aleatorio(rng) < 0.55) continue;
+      const vao = p.porte?.corredor ?? 2;
+      for (let t = fr.de + 1; t < fr.ate; t++) if ((t - fr.de) % (vao + 2) >= vao && aberto(t)) { const c = celula(t, 'a'); por(c.x, c.y, '#'); }
       continue;
     }
     // As escadarias largas pela borda: uma, ou duas na fronteira longa, do terraço alto para o baixo.
     const altoEhA = ha > hb;
     const passos = Math.abs(ha - hb);
-    const quantas = fr.ate - fr.de > 14 ? 2 : 1;
+    const quantas = fr.ate - fr.de > 14 && !p.porte ? 2 : 1;
     for (let q = 0; q < quantas; q++) {
       const largo = Math.max(p.porte?.corredor ?? 3, escolher(rng, [3, 3, 5]));
       const trecho = Math.floor((fr.ate - fr.de + 1) / quantas);
@@ -147,9 +151,10 @@ export function gerarConstruido(rng: EstadoRng, p: ParametrosConstruido): { grad
   }
   // As colunatas dos terraços grandes: só no chão plano em volta (nunca numa escadaria nem na borda).
   folhas.forEach((f, i) => {
-    if (p.porte || f.l < 9 || f.a < 8 || aleatorio(rng) < 0.35) return;
+    if (f.l < 9 || f.a < 8 || aleatorio(rng) < 0.35) return;
     const h = nivel[i];
-    const passo = escolher(rng, [3, 4]);
+    // Para o dragão, o vão entre as colunas passa ele (corredor).
+    const passo = p.porte ? p.porte.corredor + escolher(rng, [1, 2]) : escolher(rng, [3, 4]);
     for (let y = f.y + 2; y < f.y + f.a - 2; y += passo) {
       for (let x = f.x + 2; x < f.x + f.l - 2; x += passo) {
         let plano = true;
