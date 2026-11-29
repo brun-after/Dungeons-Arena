@@ -1,6 +1,7 @@
 import type { CampoTatico } from '../combat/estado-tatico';
 import type { EstadoVariacao } from '../combat/projeteis-variacoes';
 import type { Rota } from '../combat/entrega/rota';
+import type { Entrega } from '../combat/entrega/tipos';
 import type { Solo } from '../combat/solos';
 import type { TerrenoVivo } from '../world/ambiente-tipos';
 // Estado raiz da simulação (§3.3). Um único objeto tipado, só com dados: sem classes,
@@ -67,6 +68,8 @@ export interface Projetil {
   t?: number;
   /** D-194: a salva e os grãos esperam na mão até este tick. */
   saiEm?: number;
+  /** 29/11/2026: a forma da emissão deste tiro, quando a skill (fusão) emite mais de uma; vale no lugar da `entrega` da skill. */
+  entrega?: Entrega;
   /** D-194: o retorno (alvo ou servo para quem lançou) não fere; traz vida ou escudo ao chegar. */
   traz?: { tipo: 'vida' | 'escudo'; valor: number };
   /** D-194: o giro e o pulso no alvo depois do acerto. */

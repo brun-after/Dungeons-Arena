@@ -64,13 +64,27 @@ function areaNaHora(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, 
   deixarNoChao(estado, ctx, hab, mira, ator, base.acaoId, fonte, saida);
 }
 
-/** Lança pela entrega da skill; devolve false se não há entrega (o lançamento comum segue). */
+/**
+ * Lança pela entrega da skill; devolve false se não há entrega (o lançamento comum segue). A fusão com várias emissões
+ * (29/11/2026) lança cada uma com a forma inteira dela e a sua fatia do golpe (o dano total é o mesmo).
+ */
 export function lancarEntrega(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, base: Omit<Impacto, 'indice'>, partida: Celula, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]): boolean {
+  if (!hab.entrega) return false;
+  const todas = [hab.entrega, ...(hab.emissoes ?? [])];
+  if (todas.length === 1) return lancarUma(estado, ctx, ator, hab, base, partida, alvo, mira, saida, false);
+  const n = todas.length;
+  const fonte = { ...base.fonte, multDano: base.fonte.multDano / n, multCura: base.fonte.multCura / n };
+  todas.forEach((entrega) => lancarUma(estado, ctx, ator, { ...hab, entrega }, { ...base, fonte }, partida, alvo, mira, saida, true));
+  return true;
+}
+
+function lancarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, base: Omit<Impacto, 'indice'>, partida: Celula, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[], varias: boolean): boolean {
   const e = hab.entrega;
   if (!e) return false;
   const r = ctx.balance.entrega;
   if (e.cadencia === 'rajada' || e.cadencia === 'feixe') {
-    iniciarCanal(estado, ator, hab, base.fonte, base.acaoId, alvo, mira);
+    // Um canal por vez: o da primeira emissão que canaliza.
+    if (!varias || !ator.canal) iniciarCanal(estado, ator, hab, base.fonte, base.acaoId, alvo, mira);
     return true;
   }
   const comAlvo = alvo && alvo !== ator && vivo(alvo) ? alvo : null;
@@ -93,7 +107,7 @@ export function lancarEntrega(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     return true;
   }
   const plano = planejarTiros(e, r, de, hab.politicaImpacto === 'area' ? mira : destino, base.acaoId, hab.politicaImpacto === 'area' ? hab.raioArea : 0);
-  const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida));
+  const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida, varias ? e : undefined));
   ligarPares(criados, plano);
   return true;
 }

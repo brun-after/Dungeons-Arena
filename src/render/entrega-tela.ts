@@ -100,7 +100,7 @@ export class EntregaNaTela {
     const r = p.rota;
     const c = this.cor(p.chave);
     if (!r || !c) return;
-    const e = c.h.entrega;
+    const e = p.entrega ?? c.h.entrega;
     const z = pontoEm(r, p.t ?? 0).z;
     const esperando = (p.saiEm ?? 0) > estado.tick;
     // Os círculos atrás e à frente aparecem antes do tiro sair e logo depois.

@@ -1,14 +1,15 @@
 // Marco 50 (21/11/2026, D-196): a definição de uma fusão aberta, refeita do id (a receita). Cada posição dá uma coisa:
 // - 1ª, o núcleo: o papel, a fórmula, o elemento principal, o ícone e o visual;
-// - 2ª, a forma: o desenho do golpe (projétil, área, alcance) e a entrega dela (a própria, ou a forma natural do núcleo
-//   dela em alquimia.json);
-// - 3ª, o eco: os estados dela e a marca ou a permanência da forma dela.
+// - 2ª, a forma: o desenho do golpe (projétil, área, alcance); a entrega dela (a própria, ou a forma natural do núcleo
+//   dela em alquimia.json) é a principal, e as das outras partes saem junto como emissões;
+// - 3ª, o eco: os estados dela e a forma dela, emitida junto.
 // O orçamento (balance.alquimia) divide o poder pelas funções: o par põe 112% em 2 (56% cada), o trio 130% em 3 (cerca
 // de 43%); o par harmônico ganha a ressonância (+15%), o trio só se os 3 pares forem harmônicos; cada par instável
 // encarece. O dano soma a fatia de cada parte que fere (dois golpes num par dão 112%); os estados de cada parte saem na
 // fatia dela. Os elementos além do principal entram como a camada do estado deles. A runa de um elemento presente
 // amplifica os estados dele; a de um elemento novo põe a camada dele (mesmo além de 3). O material soma o efeito dele na
 // magia. Assinaturas (misturas com nome) somam poder e trocam a forma.
+// 29/11/2026: a forma da fusão são as emissões inteiras de cada parte (`emissoesDa`), não eixos soltos misturados.
 // Marco 52 (21/11/2026, D-198): o 2º e o 1º nível de raridade sobem o dano, a cura e a força dos estados (escudo,
 // queimadura…) pelo `balance.alquimia.raridade`; a duração e a forma ficam as mesmas. Puro.
 
@@ -77,19 +78,9 @@ function naFatia(e: EfeitoCanonico, f: number): EfeitoCanonico {
   return { ...e, duracaoMs: e.duracaoMs > 0 ? Math.max(500, Math.round(e.duracaoMs * f)) : 0, valor: e.valor > 0 ? Math.max(1, Math.round(e.valor * f)) : 0 };
 }
 
-/** A entrega da fusão: a forma da 2ª parte por cima do corpo do núcleo, a marca e a permanência do eco; ajustada para valer. */
-function entregaDa(ctx: Ctx, defs: readonly DefinicaoHabilidade[], extra: readonly Readonly<Record<string, unknown>>[]): Entrega | undefined {
-  const formas = ctx.conteudo.alquimia.formas;
-  const natural = (d: DefinicaoHabilidade | undefined): Record<string, unknown> => (d ? { ...(d.base.entrega ?? formas.get(d.nucleo ?? '') ?? {}) } : {});
-  const [nucleo, forma, eco] = defs;
-  const bruto: Record<string, unknown> = { ...natural(forma) };
-  const doNucleo = natural(nucleo);
-  if (doNucleo.corpo !== undefined && bruto.corpo === undefined) bruto.corpo = doNucleo.corpo;
-  const doEco = natural(eco);
-  for (const k of ['marca', 'permanencia'] as const) if (doEco[k] !== undefined && doEco[k] !== 'nenhuma') bruto[k] = doEco[k];
-  for (const e of extra) Object.assign(bruto, e);
-  // As combinações que o motor não aceita se acertam pela ordem: o feixe anda em reta e sem corpo; o céu e o círculo
-  // sob o alvo não andam de lado; quem volta ou invoca sai da mão.
+/** Uma forma de emissão acertada para valer: as combinações que o motor não aceita se resolvem pela ordem. */
+function formaValida(bruto: Record<string, unknown>): Entrega | undefined {
+  // O feixe anda em reta e sem corpo; o céu e o círculo sob o alvo não andam de lado; quem volta ou invoca sai da mão.
   if (bruto.cadencia === 'feixe') {
     bruto.trajetoria = 'reta';
     delete bruto.corpo;
@@ -102,9 +93,29 @@ function entregaDa(ctx: Ctx, defs: readonly DefinicaoHabilidade[], extra: readon
   if (bruto.cadencia !== 'rajada' && bruto.cadencia !== 'feixe') delete bruto.duracaoMs;
   const l = new Leitor('fusao');
   const e = lerEntrega(l, bruto);
-  if (l.erros.length > 0 || !e) return undefined;
-  const igualPadrao = (Object.keys(ENTREGA_PADRAO) as (keyof Entrega)[]).every((k) => ENTREGA_PADRAO[k] === e[k]);
-  return igualPadrao ? undefined : e;
+  return l.erros.length > 0 || !e ? undefined : e;
+}
+
+const mesmaForma = (a: Entrega, b: Entrega): boolean => (Object.keys(ENTREGA_PADRAO) as (keyof Entrega)[]).every((k) => a[k] === b[k]);
+
+/**
+ * 29/11/2026: as emissões da fusão. Cada parte leva a forma inteira dela (a própria `entrega`, ou a natural do núcleo em
+ * alquimia.json) para o resultado: a fusão emite todas, em vez de uma forma montada de eixos soltos de cada parte. A de
+ * quem desenha o golpe vem primeiro (é a principal). A assinatura e o material, que trocam a forma, valem para todas; as
+ * repetidas se juntam e a que é a entrega padrão (a parte não voa nem cai) não conta.
+ */
+function emissoesDa(ctx: Ctx, defs: readonly DefinicaoHabilidade[], primeiro: number, extra: readonly Readonly<Record<string, unknown>>[]): Entrega[] {
+  const formas = ctx.conteudo.alquimia.formas;
+  const ordem = [...defs.keys()].sort((a, b) => (a === primeiro ? -1 : b === primeiro ? 1 : a - b));
+  const saida: Entrega[] = [];
+  for (const i of ordem) {
+    const d = defs[i];
+    const bruto: Record<string, unknown> = d ? { ...(d.base.entrega ?? formas.get(d.nucleo ?? '') ?? {}) } : {};
+    for (const e of extra) Object.assign(bruto, e);
+    const forma = formaValida(bruto);
+    if (forma && !mesmaForma(forma, ENTREGA_PADRAO) && !saida.some((x) => mesmaForma(x, forma))) saida.push(forma);
+  }
+  return saida;
 }
 
 /** O nome: o da assinatura, ou o do núcleo com o jeito da forma e o elemento novo. */
@@ -138,7 +149,8 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const formaDesenha = (forma.politicaImpacto === 'projetil' || forma.politicaImpacto === 'area') && !ehSuporte(nucleo);
   const desenho = formaDesenha ? forma : nucleo;
   const extras = [m.assinatura?.entrega ?? {}, material?.entrega ?? {}];
-  const entrega = desenho.politicaImpacto === 'projetil' || desenho.politicaImpacto === 'area' ? entregaDa(ctx, defs, extras) : undefined;
+  const emissoes = desenho.politicaImpacto === 'projetil' || desenho.politicaImpacto === 'area' ? emissoesDa(ctx, defs, formaDesenha ? 1 : 0, extras) : [];
+  const [entrega, ...outras] = emissoes;
   // Os estados: os de cada parte na fatia; os elementos a mais, como a camada deles; as runas por cima; o material.
   const efeitos: EfeitoCanonico[] = [];
   defs.forEach((d, i) => {
@@ -210,6 +222,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
     nivelMinimo: maior((h) => h.nivelMinimo),
     grau: receita.partes.length === 3 ? 'S' : grauMaior(defs.map((d) => d.base.grau)),
     ...(entrega ? { entrega } : {}),
+    ...(outras.length > 0 ? { emissoes: outras } : {}),
     ...(raro !== 3 && { raridadeFusao: raro }),
     elementosFusao,
   };
