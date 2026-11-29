@@ -10,9 +10,13 @@ import { montarAtlas } from '../../src/mundo/atlas';
 import { escadariaDaEntrada } from '../../src/mundo/entradas';
 import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { reinoDoConteudo } from '../../src/mundo/reino';
+import { alcancaveis } from '../../src/world/navegacao';
+import { nomeDaPeca } from '../../src/world/pecas-de-descida';
+import CATALOGO_DESCIDAS from '../../src/assets/descidas/catalogo.json';
 import { celulasDaEscadaria, centroDoPasso, escadariaDoPapel } from '../../src/world/escadaria';
 import { passavel, type Fase } from '../../src/world/fase';
 import { esbocarAndar } from '../../src/world/subsolo/andar';
+import { decoracoesDaFase } from '../../src/world/decoracao';
 import { CONTEUDO } from '../apoio/fases';
 
 const REINO = reinoDoConteudo(CONTEUDO);
@@ -48,6 +52,9 @@ function conferirAndar(id: string): void {
   for (let y = 0; y < f.altura; y++) for (let x = 0; x < f.largura; x++) if (passavel(f, x, y)) andaveis++;
   expect(alcancadas.size, `${id}: chão fora de alcance`).toBe(andaveis);
   expect(escadariaDoPapel(f.escadarias, 'chegada'), `${id}: sem chegada`).toBeDefined();
+  // Nenhum enfeite (caixote, carrinho, vaso) em cima de uma escadaria.
+  const nasEscadas = new Set((f.escadarias ?? []).flatMap((e) => celulasDaEscadaria(e).map((c) => c.y * f.largura + c.x)));
+  for (const d of decoracoesDaFase(f, f.tema ? (CONTEUDO.temas.get(f.tema) ?? null) : null)) expect(nasEscadas.has(d.y * f.largura + d.x), `${id}: enfeite ${d.tipo} em (${String(d.x)}, ${String(d.y)}) sobre degraus`).toBe(false);
   for (const e of f.escadarias ?? []) {
     if (e.papel === 'interna') continue;
     const fim = centroDoPasso(e, e.comprimento - 1);
@@ -104,4 +111,18 @@ describe('subsolo do Mundo', () => {
     }
     expect(vistas).toBeGreaterThan(10);
   });
+
+  it('toda entrada à vista tem descida de verdade, peça de arte e o fim alcançável a pé do nascimento da região', () => {
+    for (const r of REINO.regioes) {
+      const f = montarLugar(CONTEUDO, REINO, { tipo: 'regiao', regiao: r }, MODO).ctx.fase;
+      const spawn = f.spawns[0];
+      if (!spawn) throw new Error(`${r.id} sem nascimento`);
+      const alcance = alcancaveis(f, spawn);
+      for (const e of f.escadarias ?? []) {
+        expect(Object.hasOwn(CATALOGO_DESCIDAS, nomeDaPeca(e)), `${r.id} ${e.ref ?? ''}: sem peça ${nomeDaPeca(e)}`).toBe(true);
+        const fim = centroDoPasso(e, e.comprimento - 1);
+        expect(alcance[fim.y * f.largura + fim.x], `${r.id} ${e.ref ?? ''}: o fim da escadaria não se alcança`).toBe(1);
+      }
+    }
+  }, 120_000);
 });

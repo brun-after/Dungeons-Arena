@@ -447,9 +447,14 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const naPassagemDaRegiao = (c: Celula) => emPassagem({ passagens: areas.map((f) => f.area) }, c.x, c.y);
   const alturas = gerarRelevo({
     n, base: geo.alturas, em: (x, y) => g.em(x, y),
-    planas: [...platosDasEntradas(regiao, geo.alturas, n), ...(regiao.vila ? [{ x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio + 6 }] : []), ...(abrigo ? [{ x: abrigo.x, y: abrigo.y, raio: abrigo.raio + 4 }] : []), ...spawns.map((s) => ({ x: s.x, y: s.y, raio: 2 })), ...(continuo ? continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: c.nivel })) : entradas.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: 0 })))],
+    planas: [...(regiao.vila ? [{ x: regiao.vila.x, y: regiao.vila.y, raio: regiao.vila.raio + 6 }] : []), ...(abrigo ? [{ x: abrigo.x, y: abrigo.y, raio: abrigo.raio + 4 }] : []), ...spawns.map((s) => ({ x: s.x, y: s.y, raio: 2 })), ...(continuo ? continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: c.nivel })) : entradas.map((c) => ({ x: c.x, y: c.y, raio: BOCA_DA_PASSAGEM, nivel: 0 }))),
+      // Por último (29/11/2026): o platô da entrada vence a chegada (spawn) e o abrigo que caem em cima dele; sem ele a
+      // descida ficava rasa e sem peça de arte (eclipse_almas, eclipse_escamas e eclipse_cinza).
+      ...platosDasEntradas(regiao, geo.alturas, n)],
     retangulos: [...telhados, ...regiao.estruturas], passagem: naPassagemDaRegiao, origens: spawns, encostaMax: BALANCE_PADRAO.relevo.encostaMax,
-    encostas: regiao.estruturas.filter((e) => !e.escondida && (e.tipo === 'caverna' || e.tipo === 'mina')), alturaDoMorro: BALANCE_PADRAO.relevo.muroAltoMax - 1,
+    // Marco 57 (29/11/2026, D-210): sem o morro de relevo; o morro é a peça de arte (render/descidas-iso.ts), assentada no platô
+    // da entrada. Com ele a borda do morro, na altura do platô, virava um penhasco solto contra o chão natural.
+    encostas: [], alturaDoMorro: BALANCE_PADRAO.relevo.muroAltoMax - 1,
   });
   if (continuo) fixarCostura(alturas, n, continuo.recorte, continuo.abertos);
   const escadarias = escadariasNoRelevo(regiao, alturas, n);
