@@ -216,7 +216,15 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
   // Ninguém nasce nem se arma numa escadaria.
   for (const e of esboco?.escadarias ?? []) for (const c of celulasDaEscadaria(e)) ocupar(c);
   const objetos: ObjetoPosicionadoJson[] = [];
-  const loja = { x: primeira.x, y: primeira.y };
+  // Marco 57 (28/11/2026, D-210): no andar esboçado, a loja fica perto da chegada (o canto da área pode ser rocha).
+  const pertoDaChegada = (): Celula => {
+    for (let r = 2; r <= 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const c = { x: spawn.x + dx, y: spawn.y + dy };
+      if (Math.max(Math.abs(dx), Math.abs(dy)) === r && livre(c)) return c;
+    }
+    return { x: primeira.x, y: primeira.y };
+  };
+  const loja = esboco ? pertoDaChegada() : { x: primeira.x, y: primeira.y };
   if (!p.semLoja && livre(loja)) {
     ocupar(loja);
     objetos.push({ tipo: 'loja', x: normalizado(loja.x, largura), y: normalizado(loja.y, altura), estoque: [...catalogo.estoque] });
