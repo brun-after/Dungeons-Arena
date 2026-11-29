@@ -61,7 +61,7 @@ interface Fronteira {
 
 function fronteiras(folhas: readonly No[]): Fronteira[] {
   const r: Fronteira[] = [];
-  folhas.forEach((a, i) => folhas.forEach((b, j) => {
+  folhas.forEach((a, i) => { folhas.forEach((b, j) => {
     if (a.x + a.l === b.x) {
       const de = Math.max(a.y, b.y);
       const ate = Math.min(a.y + a.a, b.y + b.a) - 1;
@@ -72,7 +72,7 @@ function fronteiras(folhas: readonly No[]): Fronteira[] {
       const ate = Math.min(a.x + a.l, b.x + b.l) - 1;
       if (ate - de >= 2) r.push({ a: i, b: j, vertical: false, linha: b.y, de, ate });
     }
-  }));
+  }); });
   return r;
 }
 

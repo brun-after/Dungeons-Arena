@@ -264,7 +264,7 @@ describe('sala do Mundo: social e economia', () => {
     posicionar(b.e(), fim.x - 2, fim.y);
     rodar(s, 4);
     const trocas = s.retirarPendencias().filter((p) => p.tipo === 'trocar');
-    expect(trocas.map((t) => t.tipo === 'trocar' && t.instancia)).toEqual(['grupo:g7:toca_dos_goblins', 'grupo:g7:toca_dos_goblins']);
+    expect(trocas.map((t) => t.instancia)).toEqual(['grupo:g7:toca_dos_goblins', 'grupo:g7:toca_dos_goblins']);
   });
 
   it('a caça do grupo: quem está perto do matador também anda a missão', () => {

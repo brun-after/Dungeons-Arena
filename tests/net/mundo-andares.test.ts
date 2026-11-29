@@ -158,7 +158,8 @@ describe('andares das masmorras', () => {
     posicionar(b.e(), sair.x, sair.y);
     rodar(s1, 3);
     const fora = s1.retirarPendencias().find((x) => x.tipo === 'trocar');
-    expect(fora).toMatchObject({ destino: expect.stringMatching(/^regiao:/) as unknown as string, instancia: null });
+    expect(fora).toMatchObject({ instancia: null });
+    expect(fora?.tipo === 'trocar' ? fora.destino : '').toMatch(/^regiao:/);
     expect(b.avisos().some((x) => x.tipo === 'recompensa')).toBe(false);
   });
 });
