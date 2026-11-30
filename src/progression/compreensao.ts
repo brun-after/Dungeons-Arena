@@ -10,12 +10,28 @@ import type { Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { fundivel } from './alquimia';
 
+/** O acerto em inimigo ensina a skill de dano; o primeiro alvo de cada golpe conta. */
 export function compreender(ctx: ContextoSimulacao, atacante: Entidade | undefined, alvo: Entidade, hab: Habilidade, indice: number): void {
-  const bolsa = atacante?.bolsa;
-  if (!atacante || !bolsa || indice !== 0 || atacante === alvo) return;
-  const r = ctx.balance.alquimia.compreensao;
+  if (!atacante || indice !== 0 || atacante === alvo) return;
   // Marco 53 (22/11/2026, D-203): qualquer inimigo conta, de qualquer nível (antes, só até 10 níveis abaixo).
   if (!podeFerir(atacante, alvo, ctx.modo)) return;
+  somarCompreensao(ctx, atacante, hab);
+}
+
+/**
+ * Marco 58 (29/11/2026, D-212): a skill que não causa dano direto (cura, escudo, postura, recuo, campo, muro,
+ * armadilha, invocação, grito) nunca passava pelo acerto e não enchia a compreensão. Agora cada lançamento dela conta
+ * (a recarga já limita quantos por minuto); a de alvo hostil (maldição, marca) conta quando o efeito pega no inimigo.
+ */
+export function compreenderPorUso(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): void {
+  if (hab.formulaDano !== null || hab.politicaAlvo === 'hostil') return;
+  somarCompreensao(ctx, ator, hab);
+}
+
+function somarCompreensao(ctx: ContextoSimulacao, atacante: Entidade, hab: Habilidade): void {
+  const bolsa = atacante.bolsa;
+  if (!bolsa) return;
+  const r = ctx.balance.alquimia.compreensao;
   const atual = bolsa.compreensao?.[hab.id] ?? 0;
   if (atual >= 100 || !bolsa.conhecidas.some((c) => c.id === hab.id) || !fundivel(ctx, hab.id)) return;
   (bolsa.compreensao ??= {})[hab.id] = Math.min(100, atual + (ehFusao(hab.id) ? r.fusaoPct : r.comumPct));
