@@ -354,6 +354,8 @@ export function aplicarImpacto(
   // Efeitos dependentes de acerto não se aplicam na falha crítica nem com imunidade (§2.7, passo 7). Marco 23: nem
   // no golpe absorvido (o estado do elemento não pega no afim).
   if (falha || imune || absorveu) return;
+  // Marco 58 (D-212): a maldição e a marca (sem dano) também ensinam a skill quando pegam no inimigo.
+  if (hab.formulaDano === null && hab.politicaAlvo === 'hostil') compreender(ctx, atacante, alvo, hab, impacto.indice);
   // D-078 (17/10/2026): só o básico recupera vida, sobre dano efetivo após defesa/escudo e sem excesso letal.
   const curaBasicoPct = conjurador?.bolsa ? (ctx.balance.recursos.curaBasicoPorClassePct[conjurador.bolsa.classeId] ?? 0) : 0;
   const basicoQueFere = !!conjurador && vivo(conjurador) && conjurador !== alvo && ehBasico(conjurador, hab.id) && dano > 0 && podeFerir(conjurador, alvo, ctx.modo);

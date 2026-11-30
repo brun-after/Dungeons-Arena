@@ -6985,6 +6985,10 @@ classes não.
 - **Na tela.** Cada combo novo e cada elo têm gesto próprio (`render/vfx/gestos-oficios.ts`); o elo sobe em texto no
   alvo com o dano a mais e o ritmo, e vai para o registro.
 
+- **Compreensão das skills sem dano.** A cura, o escudo, o campo e as demais skills sem dano direto nunca enchiam a
+  compreensão (só o acerto com dano contava). Agora o lançamento conta (`compreenderPorUso`), e a maldição e a marca
+  contam quando o efeito pega no inimigo.
+
 **Fora.** O indicador do ritmo junto da barra (por ora só o texto do elo) e a meta do simulador para a melhor ordem.
 O visual das 20 skills novas reusa assinaturas feitas à mão de outras skills, com a forma por cima.
 
