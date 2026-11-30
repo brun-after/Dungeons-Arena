@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão:** 1.7 · **Data:** 29/11/2026
+**Versão:** 1.8 · **Data:** 29/11/2026
 
 > **Histórico**
+> - **1.8 (29/11/2026)**: marco 58 (D-212). A skill sem dano (cura, escudo, campo, postura, invocação…) também enche a compreensão.
 > - **1.7 (29/11/2026)**: marco 58 (D-212). Cada emissão da fusão fecha elos de forma; os sete núcleos novos têm forma natural.
 > - **1.6 (26/11/2026)**: D-206, continuação. A assinatura do núcleo é refeita na matéria da liga.
 > - **1.5 (26/11/2026)**: D-206. A fusão enche o vínculo de todos os elementos e mostra a mescla deles (as ligas).
@@ -198,6 +199,13 @@ Os moldes ficam em `forja.json → moldes`.
 
 **No ferreiro, sem receita**, também se engasta e se extrai. As duas operações custam ouro pelo nível da peça, e o
 material extraído volta 35% das vezes.
+
+## Compreensão das skills sem dano (marco 58)
+
+Só o acerto com dano enchia a compreensão, e as skills sem dano direto nunca chegavam a 100%. Agora cada lançamento de
+uma skill sem dano (cura, escudo, campo, muro, armadilha, recuo, postura, invocação, grito) soma o mesmo 2% (1% na
+fusão); a recarga já limita o ritmo. As de alvo hostil sem dano (maldição, marca) contam quando o efeito pega no
+inimigo, como o acerto. Em `progression/compreensao.ts` (`compreenderPorUso`).
 
 ## Elos de forma (marco 58)
 

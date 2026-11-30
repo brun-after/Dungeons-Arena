@@ -14,6 +14,7 @@ import { lerComando } from '../../src/arena/protocolo';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { compreensaoDe, fundir, montarFusao } from '../../src/progression/alquimia';
+import { compreenderPorUso } from '../../src/progression/compreensao';
 import { avancarEstudos } from '../../src/progression/habilidades-personagem';
 import { semSkillsDoLegado } from '../../src/save/migracao-40';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -146,6 +147,22 @@ describe('a transmutação (D-196)', () => {
     aplicarImpacto(c.estado, ctx, fraco, { acaoId: 2, fonte, hab, indice: 0 }, c.saida);
     aplicarImpacto(c.estado, ctx, forte, { acaoId: 3, fonte, hab, indice: 1 }, c.saida);
     expect(compreensaoDe(c.b, 'projetil_fogo')).toBe(4);
+  });
+
+  it('a skill sem dano também ensina: cura, escudo e campo pelo uso; maldição pelo efeito no inimigo (marco 58, D-212)', () => {
+    const c = mago({ cura_sagrado: 1, escudo_terra: 1, campo_fogo: 1, maldicao_trevas: 1, projetil_fogo: 1 }, 0);
+    for (const id of ['cura_sagrado', 'escudo_terra', 'campo_fogo']) compreenderPorUso(ctx, c.j, obter(resolverHabilidade(ctx, id)));
+    for (const id of ['cura_sagrado', 'escudo_terra', 'campo_fogo']) expect(compreensaoDe(c.b, id), id).toBe(2);
+    // A de dano e a de alvo hostil não contam pelo uso: a primeira pelo acerto, a segunda pelo efeito que pega.
+    for (const id of ['projetil_fogo', 'maldicao_trevas']) compreenderPorUso(ctx, c.j, obter(resolverHabilidade(ctx, id)));
+    expect(compreensaoDe(c.b, 'projetil_fogo')).toBe(0);
+    expect(compreensaoDe(c.b, 'maldicao_trevas')).toBe(0);
+    const goblin = criarInimigo(obter(ctx.conteudo.presets.get('goblin')), 'g', 5, 3, ctx.balance);
+    goblin.hp = goblin.hpMax = 9999;
+    c.estado.entidades.push(goblin);
+    const hab = obter(resolverHabilidade(ctx, 'maldicao_trevas'));
+    aplicarImpacto(c.estado, ctx, goblin, { acaoId: 1, fonte: fonteDaHabilidade(c.j, ctx, c.estado.tick, hab), hab, indice: 0 }, c.saida);
+    expect(compreensaoDe(c.b, 'maldicao_trevas')).toBe(2);
   });
 });
 
