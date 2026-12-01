@@ -363,8 +363,7 @@ export function idDoIconeDeMagia(id: string, simbolos: readonly string[]): strin
 }
 
 function glifo(id: string): string | null {
-  if (ehSigilo(id)) return mioloDoSigilo(id);
-  if (!ehIcone(id)) return null;
+  if (!ehIcone(id)) return ehSigilo(id) ? mioloDoSigilo(id) : null;
   const corpo = ICONES[id].replace(/class="F"/g, 'fill="currentColor"');
   return `<g transform="scale(2)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${corpo}</g>`;
 }
@@ -383,11 +382,12 @@ export function mioloDaMagia(id: string): string | null {
   const esmalte = `#${(tinta >>> 8).toString(16).padStart(6, '0')}`;
   const aro = gerada ? '<circle cx="24" cy="24" r="22"/>' : '<path d="m24 1 21 11v24L24 47 3 36V12Z"/>';
   let miolo = `<g fill="#171520" stroke="${cor}" stroke-width="2">${aro}</g>`;
+  const posicoes = [simbolos.length === 1 ? 'translate(6 6) scale(.75)' : 'translate(2 2) scale(.75)',
+    'translate(23 22) scale(.5)', 'translate(0 30) scale(.36)', 'translate(31 0) scale(.35)'];
   for (const [i, simbolo] of simbolos.entries()) {
     const arte = !gerada && simbolo.startsWith('g_') ? mioloDaMagia(simbolo) : glifo(simbolo);
-    if (!arte) return null;
-    const posicao = i === 0 ? (simbolos.length === 1 ? 'translate(6 6) scale(.75)' : 'translate(2 2) scale(.75)')
-      : ['translate(23 22) scale(.5)', 'translate(0 30) scale(.36)', 'translate(31 0) scale(.35)'][i - 1];
+    const posicao = posicoes[i];
+    if (!arte || !posicao) return null;
     miolo += `<g transform="${posicao}" color="#fff1d9">${arte}</g>`;
   }
   const marcas = Array.from({ length: 4 }, (_, i) => {

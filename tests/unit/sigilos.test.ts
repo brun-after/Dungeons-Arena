@@ -72,8 +72,8 @@ describe('ícones das habilidades', () => {
     ];
     const imagens = ids.map((id) => {
       const h = resolverHabilidade(ctx, id);
-      expect(h, id).toBeDefined();
-      const svg = svgDoIcone(h!.icone);
+      if (!h) throw new Error(id);
+      const svg = svgDoIcone(h.icone);
       expect(svg, id).not.toBe(svgDoIcone('desconhecido'));
       return svg;
     });
