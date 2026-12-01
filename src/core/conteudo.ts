@@ -317,7 +317,6 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     if (classe.iniciais.length !== 2) erros.push(`classe ${classe.id}: são 2 skills de classe iniciais (as teclas 1 e 2)`);
     for (const { id } of classe.itensIniciais) if (!it.itens.has(id)) erros.push(`classe ${classe.id}: item inicial desconhecido "${id}"`);
     // Marco 27 (D-126): a arma de partida é uma arma de mão principal com desenho em armas.json.
-    if (classe.secundariaInicial && it.itens.get(classe.secundariaInicial)?.slotPadrao !== 'arma_secundaria') erros.push(`classe ${classe.id}: secundária inicial inválida "${classe.secundariaInicial}"`);
     const arma = classe.armaInicial ? it.itens.get(classe.armaInicial) : undefined;
     if (classe.armaInicial && (arma?.slotPadrao !== 'arma_principal' || !arma.arma)) erros.push(`classe ${classe.id}: arma inicial inválida "${classe.armaInicial}"`);
   }

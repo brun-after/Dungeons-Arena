@@ -16,7 +16,8 @@ export function retratoPersonagem(classeId: string, personagem?: Pick<Entidade, 
   host.className = 'retrato-personagem';
   host.setAttribute('aria-label', 'Aparência do personagem');
   host.textContent = 'Preparando personagem…';
-  const modelo = classes.classes.find(c => c.id === classeId)?.modelo ?? 'aventureiro';
+  const classe = classes.classes.find(c => c.id === classeId);
+  const modelo = classe?.modelo ?? 'aventureiro';
   void (async () => {
     const token = await lerImagemToken();
     if (token) {
@@ -31,13 +32,10 @@ export function retratoPersonagem(classeId: string, personagem?: Pick<Entidade, 
     // 06/11/2026: a skin escolhida para a classe aparece também nos menus (sem o equipamento).
     const skin = skinEscolhida(lerPreferencias().skinsEscolhidas, classeId);
     const vazio = { arma: null, secundaria: null, cabeca: null, corpo: null, capa: null, formaArma: null, elementoArma: null, formaMaxima: null };
-    const classe = classes.classes.find(c => c.id === classeId);
     const conteudo = conteudoOficial();
     const principal = classe && conteudo.itens.get(classe.armaInicial);
-    const secundaria = classe && conteudo.itens.get(classe.secundariaInicial);
-    const inicial = principal && secundaria ? {...vazio, arma:principal.arma ?? null,
-      secundaria:secundaria.icone === 'escudo' ? 'escudo' : null,
-      desenhos:{arma_principal:desenhoEquipado(principal), arma_secundaria:desenhoEquipado(secundaria)}} : null;
+    const inicial = principal ? { ...vazio, arma: principal.arma ?? null,
+      desenhos: { arma_principal: desenhoEquipado(principal) } } : null;
     const aparencia = skin ? { ...vazio, ...personagem?.aparencia, skin } : (personagem?.aparencia ?? inicial);
     await retratoIlustrado(modelo, aparencia, (canvas, vivo) => {
       canvas.className = 'retrato-classe retrato-ilustrado';

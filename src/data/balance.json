@@ -178,7 +178,7 @@
     "raridadeMinBoss": "raro",
     "chanceOrbeEfeito": 0.08,
     "ouroPorXp": 0.6,
-    "pesoRaridade": { "comum": 60, "incomum": 28, "raro": 10, "epico": 2, "lendario": 0, "ultima": 0 }
+    "pesoRaridade": { "comum": 60, "incomum": 28, "raro": 10, "epico": 2, "lendario": 1, "ultima": 0 }
   },
   "seguirAlvo": {
     "folgaDistancia": 0.3333,

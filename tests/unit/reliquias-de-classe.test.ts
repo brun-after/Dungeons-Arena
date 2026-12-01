@@ -29,9 +29,8 @@ function combater(classe: string, item: VarianteDeInstrumento, equipado: boolean
   if (!def || !orc) throw Error(classe);
   const id = habilidadesDosInstrumentos[item];
   const heroi = comKit(criarJogador(def, 'heroi', 4, 5, ctx.balance), [id]);
-  const slot = heroi.bolsa?.equipamento.arma_secundaria;
-  if (!slot) throw Error(item);
-  if (equipado) slot.itemId = item;
+  if (!heroi.bolsa) throw Error(classe);
+  if (equipado) heroi.bolsa.equipamento.arma_secundaria = { invId: 'reliquia', itemId: item, qtd: 1, ref: null };
   heroi.nivel = 24;
   heroi.mana = heroi.manaMax = 200;
   const alvo = criarInimigo(orc, 'alvo', 5, 5, ctx.balance);

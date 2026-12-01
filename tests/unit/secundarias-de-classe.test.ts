@@ -5,6 +5,13 @@ import { criarJogador } from '../../src/entities/fabrica';
 import { basicoSecundario } from '../../src/progression/armas';
 import { dispararGanchosDe, passivosDe } from '../../src/progression/ganchos-do-portador';
 import { faseDoSaque } from '../../src/render/vivos/saque-secundario';
+import { instrumentosBasicos, habilidadesDosInstrumentos } from '../../src/data/instrumentos';
+import { sortearItem } from '../../src/progression/sorteio';
+import { comprar } from '../../src/progression/loja';
+import { novoObjeto } from '../../src/world/objeto-novo';
+import fase01 from '../../src/data/fases/fase-01.json';
+import fase02 from '../../src/data/fases/fase-02.json';
+import central from '../../src/data/mundo/reino-central.json';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 function jogador(classe: string, id = classe) {
@@ -18,22 +25,59 @@ const hab = (id: string) => {
   return h;
 };
 
-it('a peça inicial de cada classe ocupa o slot de apoio e deixa o básico da mão principal ativo', () => {
-  for (const [classe, item] of Object.entries({guerreiro:'escudo_madeira',arqueiro:'aljava_do_batedor',mago:'astrolabio_de_palma',necromante:'lanterna_das_animas',aventureiro:'carretel_de_travessia'})) {
-    const e=jogador(classe);
-    expect(e.bolsa?.equipamento.arma_secundaria?.itemId).toBe(item);
-    expect(basicoSecundario(ctx,e)).toBeNull();
+function equiparApoio(e: ReturnType<typeof jogador>, itemId: string) {
+  if (!e.bolsa) throw Error('Jogador sem bolsa');
+  e.bolsa.equipamento.arma_secundaria = { itemId, invId: 'apoio', qtd: 1, ref: null };
+}
+
+it('cada classe começa apenas com sua arma principal equipada', () => {
+  for (const classe of ctx.conteudo.classes.values()) {
+    const e = jogador(classe.id);
+    if (!e.bolsa) throw Error(classe.id);
+    expect(Object.values(e.bolsa.equipamento).filter(Boolean)).toEqual([expect.objectContaining({ itemId: classe.armaInicial })]);
+    expect(e.bolsa.equipamento.arma_principal?.itemId).toBe(classe.armaInicial);
+    expect(e.bolsa.mochila.every(i => ctx.conteudo.itens.get(i.itemId)?.tipo !== 'equipamento')).toBe(true);
+    expect(basicoSecundario(ctx, e)).toBeNull();
   }
+});
+
+const apoios = ['escudo_madeira', ...instrumentosBasicos, ...Object.keys(habilidadesDosInstrumentos)];
+
+it('vende os secundários no comércio da campanha e no ferreiro do Mundo', () => {
+  const campanha = [...fase01.objetos, ...fase02.objetos].filter(o => o.tipo === 'loja').flatMap(o => o.estoque ?? []);
+  for (const itemId of apoios) {
+    expect(campanha).toContain(itemId);
+    const estado = criarEstado({ semente: 1, faseId: 'teste' });
+    const loja = novoObjeto('ferreiro', 'loja', 3, 3, { itens: central.lojas.ferreiro });
+    estado.objetos.push(loja);
+    const e = jogador('guerreiro');
+    if (!e.bolsa) throw Error('Jogador sem bolsa');
+    e.bolsa.ouro = 10000;
+    e.interacao = { tipo: 'loja', objetoId: loja.objetoId, ateTick: 100 };
+    comprar(estado, ctx, e, itemId, []);
+    expect(e.bolsa.mochila.some(i => i.itemId === itemId), itemId).toBe(true);
+  }
+});
+
+it('sorteia todas as peças de apoio com os pesos oficiais de loot', () => {
+  const estado = criarEstado({ semente: 196, faseId: 'teste' });
+  const faltam = new Set(apoios);
+  for (let i = 0; i < 20000 && faltam.size; i++) {
+    const item = sortearItem(estado, ctx, i % 2 === 0, 24);
+    if (item) faltam.delete(item.id);
+  }
+  expect([...faltam]).toEqual([]);
 });
 
 it('o escudo protege na investida, a aljava marca no tiro carregado e o carretel acompanha o ataque da fera',()=>{
   const estado=criarEstado({semente:1,faseId:'teste'});
-  for (const [classe, id, status, momento] of [
-    ['guerreiro','investida_de_escudo','escudo','aoUsarHabilidade'],
-    ['arqueiro','flecha_perfurante','marca_cacador','aoAcertar'],
-    ['aventureiro','mergulho','acelerado','aoUsarHabilidade']
+  for (const [classe, itemId, id, status, momento] of [
+    ['guerreiro','escudo_madeira','investida_de_escudo','escudo','aoUsarHabilidade'],
+    ['arqueiro','aljava_do_batedor','flecha_perfurante','marca_cacador','aoAcertar'],
+    ['aventureiro','carretel_de_travessia','mergulho','acelerado','aoUsarHabilidade']
   ] as const) {
     const e=jogador(classe), alvo=jogador('mago','alvo');
+    equiparApoio(e, itemId);
     estado.entidades=[e,alvo];
     dispararGanchosDe(estado,ctx,e,momento,{hab:hab('tiro'),outro:alvo},[]);
     const afetado=classe==='arqueiro'?alvo:e;
@@ -45,6 +89,7 @@ it('o escudo protege na investida, a aljava marca no tiro carregado e o carretel
 
 it('o astrolábio acrescenta uma perfuração apenas enquanto equipado',()=>{
   const mago=jogador('mago');
+  equiparApoio(mago, 'astrolabio_de_palma');
   const equipado=passivosDe(ctx,mago).atravessaMagico;
   if (mago.bolsa) mago.bolsa.equipamento.arma_secundaria = null;
   expect(equipado-passivosDe(ctx,mago).atravessaMagico).toBe(1);
@@ -53,6 +98,7 @@ it('o astrolábio acrescenta uma perfuração apenas enquanto equipado',()=>{
 it('a lanterna protege o servo do dono dentro do raio da Colheita',()=>{
   const estado=criarEstado({semente:1,faseId:'teste'});
   const dono=jogador('necromante'), servo=jogador('guerreiro','servo'), fora=jogador('guerreiro','longe');
+  equiparApoio(dono, 'lanterna_das_animas');
   servo.invocacao={donoId:dono.id,expiraTick:9999,dominado:false,comportamento:'agressivo',avatar:false,golpesRestantes:0,abates:0,criadoTick:0,nivelDominacao:0,necromancia:'servo'};
   fora.x=10;
   estado.entidades=[dono,servo,fora];

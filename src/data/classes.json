@@ -25,7 +25,6 @@
         }
       ],
       "armaInicial": "bumerangue_madeira",
-      "secundariaInicial": "carretel_de_travessia",
       "modelo": "aventureiro",
       "descricao": "classe.aventureiro.descricao",
       "afinidades": [
@@ -89,7 +88,6 @@
         }
       ],
       "armaInicial": "espada_curta",
-      "secundariaInicial": "escudo_madeira",
       "exclusivas": [
         "redemoinho",
         "investida_de_escudo",
@@ -144,7 +142,6 @@
         }
       ],
       "armaInicial": "tomo_aprendiz",
-      "secundariaInicial": "astrolabio_de_palma",
       "exclusivas": [
         "lanca_de_gelo",
         "raio_em_cadeia",
@@ -200,7 +197,6 @@
         }
       ],
       "armaInicial": "arco_simples",
-      "secundariaInicial": "aljava_do_batedor",
       "exclusivas": [
         "flecha_perfurante",
         "chuva_de_flechas",
@@ -242,7 +238,6 @@
         }
       ],
       "armaInicial": "cajado_aprendiz",
-      "secundariaInicial": "lanterna_das_animas",
       "modelo": "necromante",
       "descricao": "classe.necromante.descricao",
       "afinidades": [

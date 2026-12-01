@@ -46,7 +46,6 @@ export function criarBolsa(classe: ClasseJogador, ouroInicial = 0): Bolsa {
   for (const { id, qtd } of classe.itensIniciais) bolsa.mochila.push({ invId: `i${bolsa.proximoInv++}`, itemId: id, qtd, ref: null });
   // Marco 27 (29/10/2026, D-126): a arma de partida já vem na mão principal (sem bônus: a ficha segue a da classe).
   if (classe.armaInicial) bolsa.equipamento.arma_principal = { invId: `i${bolsa.proximoInv++}`, itemId: classe.armaInicial, qtd: 1, ref: null };
-  if (classe.secundariaInicial) bolsa.equipamento.arma_secundaria = { invId: `i${bolsa.proximoInv++}`, itemId: classe.secundariaInicial, qtd: 1, ref: null };
   return bolsa;
 }
 
