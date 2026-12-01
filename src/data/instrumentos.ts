@@ -1,4 +1,4 @@
-export const instrumentosBasicos = ['astrolabio_de_palma','lanterna_das_animas','carretel_de_travessia'] as const;
+export const instrumentosBasicos = ['aljava_do_batedor','astrolabio_de_palma','lanterna_das_animas','carretel_de_travessia'] as const;
 export const habilidadesDosInstrumentos = {
   broquel_da_contramare: 'investida_de_escudo',
   paves_do_campanario: 'brado',

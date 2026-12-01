@@ -4,10 +4,12 @@ import type { PedidoVivo } from './palco-vivo';
 
 import { ehVariante, type Instrumento } from '../../data/instrumentos';
 import { construirReliquia } from './reliquias-de-classe';
-import { animarReliquia } from './gesto-das-reliquias';
+import { aljavaDoBatedor } from './escudos-e-aljavas';
+import { animarFlechaDaAljava, animarReliquia } from './gesto-das-reliquias';
 
 export function construirInstrumento(id: Instrumento): THREE.Group {
   if (ehVariante(id)) return construirReliquia(id);
+  if (id === 'aljava_do_batedor') return aljavaDoBatedor();
   const k = new Kit(1, 0xa38159);
   const latao = k.mat(0xb58a4a, { metalness: 0.65 }), ferro = k.aco();
   const volta = Math.PI * 2;
@@ -58,6 +60,10 @@ export function construirInstrumento(id: Instrumento): THREE.Group {
 }
 
 export function animarInstrumento(peca: THREE.Object3D, pedido: PedidoVivo, ativo: boolean): void {
+  if (peca.userData.aljavaDoBatedor) {
+    animarFlechaDaAljava(peca, pedido, ativo);
+    return;
+  }
   const variante = peca.userData.variante as string | undefined;
   if (variante && ehVariante(variante)) {
     animarReliquia(peca,variante,pedido,ativo);

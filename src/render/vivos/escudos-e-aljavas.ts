@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { pano } from './sombrio-base';
 import { Kit } from './armas3d';
 
 type Ponto = [number, number, number];
@@ -26,6 +27,49 @@ function flecha(k: Kit, x: number, y: number, z: number, giro: number, cor: T.Ma
 export function municaoDaAljava(): T.Group {
   const k = new Kit(0, 0x968266);
   flecha(k, 0.02, 0.195, 0.018, -0.12, k.mat(0xccb193)).name = 'flecha-pronta';
+  return k.g;
+}
+
+// Aljava dobrada de couro, com boca oval e tubo de mapas preso ao lado por duas correias.
+export function aljavaDoBatedor(): T.Group {
+  const k = new Kit(0, 0x9c7952);
+  const couro = pano('#ac754d',138), tira = k.mat(0x482d1d), latao = k.aco(0xd2a96a);
+  const lona = pano('#456346',139), costura = k.mat(0xe7ce9b);
+  const contorno = [[0.015,-0.205],[0.048,-0.176],[0.068,0.012],[0.071,0.090],[0.062,0.092],[0.057,0.060]];
+  const bolsa = k.add(new T.Mesh(new T.LatheGeometry(contorno.map(([r,y])=>new T.Vector2(r,y)), 18), couro));
+  bolsa.scale.z = 0.67;
+  const mapa = new T.Group();
+  mapa.add(k.cil(0.023,-0.112,0.108,lona), k.cil(0.026,0.094,0.121,tira),
+    k.cil(0.025,-0.119,-0.109,latao));
+  mapa.add(k.cil(0.019,0.117,0.133,k.mat(0xd9c08d)), k.cil(0.012,0.133,0.135,tira), k.cil(0.008,0.134,0.138,k.mat(0xddcda6)));
+  mapa.position.set(0.069,-0.027,0.004);
+  mapa.rotation.z = -0.15;
+  k.g.add(mapa);
+  for (const y of [-0.09,0.052]) {
+    const cinta = k.curva(0.070,volta,0.007,tira,0.014,y,0);
+    cinta.rotation.x = Math.PI/2;
+    cinta.scale.set(y < 0 ? 1.04 : 1.22,y < 0 ? 0.53 : 0.67,1);
+    k.caixa(0.022,0.015,0.006,latao,0.029,y,0.045);
+  }
+  const aba = k.perfil([[-0.064,0.09],[0.057,0.09],[0.056,0.039],[0.015,-0.025],[-0.042,0.013]],0.007,lona,0.043);
+  aba.rotation.z = -0.08;
+  for (let i=0; i<5; i++) k.caixa(0.003,0.010,0.003,costura,-0.041+i*0.010,0.021-i*0.007,0.050,-0.57);
+  k.bola(0.008,latao,0.015,-0.008,0.052);
+  // Rosa dos caminhos bordada sobre a aba. A ponta clara indica a flecha de marcação.
+  const rumo = k.perfil([[0,0.077],[0.006,0.052],[0.026,0.047],[0.005,0.043],[0,0.022],[-0.004,0.042],[-0.024,0.047],[-0.005,0.052]],0.003,latao,0.055);
+  rumo.rotation.z = -0.13;
+  for (const y of [-0.15,-0.132,-0.114,-0.076,-0.058,-0.040]) {
+    const x = -0.023, z = 0.026+(y+0.15)*0.084;
+    k.caixa(0.003,0.012,0.004,costura,x,y,z,-0.65);
+    k.caixa(0.003,0.012,0.004,costura,x+0.009,y,z+0.003,0.65);
+  }
+  const ponteira = k.cil(0.016,-0.208,-0.171,latao,0,0,0.050);
+  ponteira.scale.z = 0.67;
+  const penas = k.mat(0xb79a67), guia = k.mat(0xd8e5ce);
+  flecha(k,-0.028,0.126,-0.012,0.15,penas);
+  flecha(k,0.026,0.141,-0.006,-0.14,penas);
+  flecha(k,-0.005,0.172,0.008,0.03,guia).name = 'flecha-pronta';
+  k.g.userData.aljavaDoBatedor = true;
   return k.g;
 }
 
