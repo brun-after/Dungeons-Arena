@@ -11,7 +11,7 @@ const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante'] a
 const MAOS = [[85, 316], [77, 327], [82, 315], [98, 295], [84, 310]] as const;
 const armas = import.meta.glob<string>('../assets/retratos/armas/*.webp', { query: '?url', import: 'default' });
 const imagens = new Map<string, Promise<HTMLImageElement>>();
-const METAIS = ['#686561', '#686e58', '#626a70', '#6c6171', '#817151', '#74575f'];
+const METAIS = ['#675b51', '#836b52', '#506f9b', '#75549d', '#357c82', '#994c38'];
 const MARGEM = 75;
 const LARGURA = 397;
 const ALTURA = 793;
@@ -182,8 +182,8 @@ function membros(eq: AparenciaEquipada | null, direita: number, esquerda: number
     'M121 644q13 7 30 0m-33 19q13 7 30 0m-31 19q12 8 30 1m99-40q14 7 31-1m-30 21q15 7 32 0m-30 20q15 7 31-1') : '';
   return `<defs>
     <linearGradient id="couro-membro"><stop stop-color="#352821"/><stop offset=".42" stop-color="#79563b"/><stop offset="1" stop-color="#38271e"/></linearGradient>
-    <linearGradient id="aco-membro"><stop stop-color="#35343b"/><stop offset=".38" stop-color="#737982"/><stop offset="1" stop-color="#2b2d36"/></linearGradient>
-    <linearGradient id="escuro-membro"><stop stop-color="#1e1a20"/><stop offset=".45" stop-color="#514855"/><stop offset="1" stop-color="#211d27"/></linearGradient>
+    <linearGradient id="aco-membro"><stop stop-color="#35343b"/><stop offset=".38" stop-color="#657fa9"/><stop offset="1" stop-color="#2b2d36"/></linearGradient>
+    <linearGradient id="escuro-membro"><stop stop-color="#1e1a20"/><stop offset=".45" stop-color="#367b82"/><stop offset="1" stop-color="#211d27"/></linearGradient>
   </defs>` + calcas + botas + luvas;
 }
 
@@ -240,7 +240,7 @@ async function retratoDesenhado(modelo: string, eq: AparenciaEquipada | null): P
   arte ??= carregar(arteUrl);
   const base = await arte;
   if (eq?.capa) {
-    await camada(ctx, `<defs><linearGradient id="tecido"><stop stop-color="#18121b"/><stop offset=".27" stop-color="${metal(eq.capa)}"/><stop offset=".53" stop-color="#30202e"/><stop offset=".78" stop-color="${metal(eq.capa)}"/><stop offset="1" stop-color="#18121b"/></linearGradient></defs><path fill="url(#tecido)" stroke="#251925" stroke-width="5" d="M121 140 Q197 114 276 140 Q320 340 335 703 Q193 660 63 706 Q82 377 121 140Z"/><path fill="#201620" opacity=".36" d="M199 133 218 682 290 686 246 134Z"/>`);
+    await camada(ctx, `<defs><linearGradient id="tecido"><stop stop-color="#18121b"/><stop offset=".27" stop-color="${metal(eq.capa)}"/><stop offset=".53" stop-color="#30202e"/><stop offset=".78" stop-color="${metal(eq.capa)}"/><stop offset="1" stop-color="#18121b"/></linearGradient></defs><path fill="url(#tecido)" stroke="#251925" stroke-width="5" d="M121 140 Q197 114 276 140 Q320 340 335 695 L294 677 265 707 232 681 198 719 168 681 130 707 103 681 63 706 Q82 377 121 140Z"/><path fill="#201620" opacity=".36" d="M199 133 218 682 290 686 246 134Z"/>`);
   }
   const larguraCelula = base.naturalWidth / CLASSES.length;
   ctx.drawImage(base, larguraCelula * indice, 0, larguraCelula, base.naturalHeight, MARGEM, 0, LARGURA, ALTURA);

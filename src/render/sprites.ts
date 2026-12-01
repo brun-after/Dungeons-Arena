@@ -35,6 +35,7 @@ import { Figura3d } from './figura-3d';
 import { chaveDaSkin, chaveDoChefe, type PalcoVivo } from './vivos/palco-vivo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo, type DonoDoProjetil } from './armas-em-voo';
+import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
 import { quadroDoToken, type MomentoDoQuadro } from './quadro-membros';
 import { anelDaInvocacao, arcoNaElipse, desenharFolego } from './anel-invocacao';
@@ -243,6 +244,7 @@ interface Marcador {
   /** Marco 24 (D-098): o golpe da última ação (pela chave), que a pose anima. */
   golpe: Golpe | null;
   chaveGolpe: string;
+  habilidadeGolpe?: string;
   /**
    * Marco 37 (05/11/2026): o tempo do golpe no corpo 3D e no atlas. Quantos golpes já começaram (alterna as
    * variações), a conjuração da última ação (ms), se ela é física e quanto dela já passou.
@@ -406,6 +408,7 @@ export class CamadaEntidades {
       const escolha = this.fonteDe(e, ctx, iso, { tMs: agoraMs, andando, golpeando, reduzido: reduzido || e.morto, fixo: ajuste?.quadro ?? null }, ajuste?.modelo);
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao && escolha && m.chaveGolpe !== e.acao.chave) {
+        m.habilidadeGolpe = e.acao.habilidadeId;
         m.golpe = golpeDaAcao(ctx, e, e.acao.chave, escolha.modelo);
         m.chaveGolpe = e.acao.chave;
         m.fisico = acaoFisica(ctx, e.acao.chave);
@@ -563,10 +566,8 @@ export class CamadaEntidades {
     };
     // A arma na mão vale também de cima (o projétil das armas de arremesso tem a forma dela).
     const equipamento = equipamento3d(escolha.modelo, e.aparencia, existeArma3d, existeAtlas);
-    m.dono3d = { modelo: escolha.modelo, arma: equipamento?.arma ?? null };
+    m.dono3d = { modelo: escolha.modelo, arma: equipamento?.arma ?? null, secundaria:equipamento?.secundaria ?? null };
     if (!q.iso || escolha.proprio) return esconder();
-    // Marco 37 (05/11/2026): o golpe em três tempos (carga na conjuração, impacto no lançamento e volta), para todos os
-    // modelos; a criatura sem arma de classe prepara o golpe físico dela (não a pose de magia).
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
@@ -579,10 +580,9 @@ export class CamadaEntidades {
     const fracao = peloGolpe(estado)
       ? progressoDoGolpe(perfil, m.preparoAcao, golpeando ? ataqueMs : null, comPreparo)
       : estado === 'conjurar' || estado === 'andarConjurar' ? (m.preparoAcao ?? 0) : 0;
-    const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes };
-    // Marco 37 (04/11/2026): o jogador e o chefe com modelo em tempo real saem do palco 3D; enquanto carrega, o atlas
-    // continua. O chefe usa a chave própria (a veste e a arma dele), não o modelo do monstro comum.
-    // 06/11/2026: a skin do jogador (aparencia.skin) troca o modelo e prevalece sobre o equipamento.
+    const habilidade = m.habilidadeGolpe;
+    const esquerda = !!habilidade && !!e.aparencia?.secundaria && armaPorBasico.get(habilidade)?.id === e.aparencia.secundaria && e.aparencia.secundaria!==e.aparencia.arma;
+    const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda };
     const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
     const vivo = this.o.vivos?.suporta(modeloVivo)
       ? this.o.vivos.pedir(pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe))

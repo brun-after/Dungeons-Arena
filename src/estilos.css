@@ -4111,3 +4111,15 @@ body.movimento-reduzido .borda-controle {
 .icone-item.aura-epico { box-shadow: 0 0 0 1px #bb8fce, 0 0 8px rgba(187, 143, 206, 0.75); }
 .icone-item.aura-lendario { box-shadow: 0 0 0 1px #f39c12, 0 0 10px rgba(243, 156, 18, 0.85); }
 .icone-item.aura-ultima { box-shadow: 0 0 0 1px #ff5e7a, 0 0 12px rgba(255, 94, 122, 0.9); }
+.icone-item.equipamento-ilustrado {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.icone-item.equipamento-ilustrado img.arte-equipamento {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}

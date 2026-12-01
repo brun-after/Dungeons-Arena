@@ -110,7 +110,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
     const c = el('div', itemId ? 'casa-troca' : 'casa-troca vazia');
     if (!itemId) return c;
     const item = itemDe(itemId);
-    c.append(iconeDoItem(item?.icone ?? itemId), el('span', 'nome-casa', item?.nome ?? itemId));
+    c.append(iconeDoItem(item?.icone ?? itemId, item), el('span', 'nome-casa', item?.nome ?? itemId));
     if (qtd > 1) c.append(el('span', 'qtd-casa', `×${String(qtd)}`));
     c.title = item?.nome ?? itemId;
     if (acao && rotuloAcao) {
@@ -235,7 +235,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
         enviarOferta(a.minha.ouro, a.minha.cobra);
         redesenhar();
       }, !posta && cheia, posta ? 'item-mochila-troca posto' : 'item-mochila-troca'), `por-${i.invId}`);
-      b.append(iconeDoItem(item?.icone ?? i.itemId));
+      b.append(iconeDoItem(item?.icone ?? i.itemId, item));
       if (i.qtd > 1) b.append(el('span', 'qtd-casa', `×${String(i.qtd)}`));
       const nome = item?.nome ?? i.itemId;
       b.title = posta ? t('mundo.troca.tirarNome', { nome }) : t('mundo.troca.porNome', { nome });

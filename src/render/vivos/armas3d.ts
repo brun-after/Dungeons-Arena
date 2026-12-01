@@ -9,6 +9,8 @@
 // Os cristais flutuantes e o ouro amarelo vivo saíram; o crescimento por grau caiu de 42% para 18%.
 
 import * as THREE from 'three';
+import { arcoDeRamos, montanteOndulado, sabreDeCesta } from './armas-de-metal-e-folha';
+import { construirPerfil } from './perfis-do-arsenal';
 import { TOMOS, tomoFechado } from '../equipamento-3d';
 import { metal } from './sombrio-base';
 import { gadanhaDoCeifador } from './skin-gadanha';
@@ -18,7 +20,7 @@ import { arcoGlacial } from './skin-arco';
 /** Quanto a arma cresce por grau (0 = comum … 5 = última). */
 export const ESCALA_DO_GRAU = [1, 1.03, 1.06, 1.1, 1.14, 1.18] as const;
 /** O brilho de cada grau: cinza, musgo, azul pálido, violeta pálido, ouro e brasa (o acento da raridade, sóbrio). */
-export const ACENTOS_SOMBRIOS = [0x8a8a8a, 0x9aa88a, 0x8fb0d8, 0xa890c8, 0xe0b060, 0xff8a3a] as const;
+export const ACENTOS_SOMBRIOS = [0x938475, 0xbd9971, 0x539dde, 0xce69ed, 0x4ee1d1, 0xff8b48] as const;
 
 const ACO = 0x8a8d94;
 const ACO_ESCURO = 0x5a5e66;
@@ -57,27 +59,26 @@ export class Kit {
   mat(cor: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}): THREE.MeshStandardMaterial {
     const metalico = (o.metalness ?? 0) >= 0.3;
     const aceso = o.emissive !== undefined;
-    const base = aceso ? sobrio(cor, 0.6, 0.9) : metalico ? cor : sobrio(cor);
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.6, ...o, color: base, ...(aceso ? { emissive: sobrio(cor, 0.6, 0.9) } : {}) });
+    const base = aceso || metalico ? cor : this.n < 2 ? sobrio(cor, 0.52, 0.82) : sobrio(cor, 0.92, 0.97);
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.6, ...o, color: base, ...(aceso ? { emissive: cor } : {}) });
     if (metalico) {
       const riscos = metal('#d0d0d0', 211, 0.9, 0.4);
       m.map = riscos.map;
       m.roughnessMap = riscos.roughnessMap;
-      m.metalness = Math.max(m.metalness, 0.8);
+      m.metalness = Math.min(m.metalness, 0.62);
     }
     return m;
   }
   /** O aço da lâmina pelo grau: gasto (comum), polido (raro e épico), escuro (lendário) e enegrecido (última). */
   aco(base = ACO): THREE.Material {
     const cor = sobrio(base, 0.35, 1);
-    if (this.n >= 5) return this.mat(0x2e2c30, { metalness: 0.85, roughness: 0.38 });
-    if (this.n >= 4) return this.mat(0x5a5a62, { metalness: 0.9, roughness: 0.3 });
-    if (this.n >= 2) return this.mat(cor, { metalness: 0.9, roughness: 0.28 });
-    return this.mat(cor, { metalness: 0.85, roughness: 0.5 });
+    const patina = this.n >= 4 ? 0x5b5858 : 0xaaa79c;
+    const liga = new THREE.Color(cor).lerp(new THREE.Color(patina), this.n >= 4 ? 0.28 : 0.13);
+    return this.mat(liga.getHex(), { metalness: 0.85, roughness: this.n >= 2 ? 0.32 : 0.52 });
   }
   /** Os enfeites: ferro (comum), latão (incomum a épico) e ouro velho (lendário em diante). */
   enfeite(): THREE.Material {
-    return this.mat(this.n >= 4 ? OURO : this.n >= 1 ? LATAO : FERRO, { metalness: 0.9, roughness: 0.4 });
+    return this.mat(this.n >= 4 ? 0xb79863 : this.n >= 2 ? 0xa78049 : this.n === 1 ? LATAO : FERRO, { metalness: 0.9, roughness: 0.4 });
   }
   brilho(cor = this.acento, forca = 0.35 + 0.25 * Math.max(0, this.n - 2)): THREE.Material {
     return this.mat(cor, { emissive: cor, emissiveIntensity: forca, roughness: 0.3 });
@@ -104,6 +105,14 @@ export class Kit {
     const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
     const geo = new THREE.ExtrudeGeometry(s, { depth: esp, bevelEnabled: true, bevelThickness: esp * 0.35, bevelSize: esp * 0.3, bevelSegments: 3 });
     geo.translate(0, 0, -esp / 2);
+    // A face usa o mapa de desgaste inteiro mesmo nas peças de poucos centímetros.
+    const caixa = new THREE.Box2().setFromPoints(s.getPoints());
+    const dimensao = caixa.getSize(new THREE.Vector2());
+    const uv = geo.getAttribute('uv'), pos = geo.getAttribute('position'), normal = geo.getAttribute('normal');
+    for (let i = 0; i < pos.count; i++) {
+      if (Math.abs(normal.getZ(i)) < 0.7) continue;
+      uv.setXY(i, (pos.getX(i)-caixa.min.x)/Math.max(0.001,dimensao.x), (pos.getY(i)-caixa.min.y)/Math.max(0.001,dimensao.y));
+    }
     return this.add(new THREE.Mesh(geo, m), 0, 0, z);
   }
   /** Um arco de toro no plano da face (o arco, a lâmina curva, o aro). */
@@ -136,7 +145,7 @@ export class Kit {
   /** A guarda: a barra; do épico em diante, com asas para cima; no lendário, com a gema no meio. */
   guarda(larg: number, y: number): void {
     const l = larg * (1 + 0.12 * this.n);
-    this.caixa(l, 0.024, 0.03, this.enfeite(), 0, y);
+    this.perfil([[-l / 2, y + 0.025], [-l * 0.18, y + 0.014], [0, y + 0.032], [l * 0.18, y + 0.014], [l / 2, y + 0.025], [l * 0.42, y - 0.01], [0, y - 0.022], [-l * 0.42, y - 0.01]], 0.025, this.enfeite());
     if (this.n >= 3) {
       for (const lado of [-1, 1]) {
         const asa = this.add(new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.07 + 0.012 * this.n, 5), this.enfeite()), (lado * l) / 2, y + 0.025);
@@ -167,8 +176,9 @@ export class Kit {
   cristais(x: number, y: number, raio: number): void {
     if (this.n < 5) return;
     for (let i = 0; i < 3; i++) {
-      const c = this.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.012), this.brilho(this.acento, 1.2)), x + (i - 1) * raio * 0.15, y - i * raio * 0.2, 0.012);
-      c.scale.y = 1.6;
+      const c = this.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.019), this.brilho(this.acento, 1.2)), x + (i - 1) * raio * 0.15, y - i * raio * 0.2, 0.012);
+      c.scale.y = 1.9;
+      c.rotation.z = (i - 1) * -0.38;
     }
   }
 }
@@ -237,31 +247,50 @@ function arcoDe(k: Kit, alto: number, curva: number, cor: number, pontas = false
   const pontaX = curva - raio + raio * Math.cos(ang);
   k.cil(0.0035, -alto, alto, k.mat(0xe5e1d8), pontaX);
   k.cil(0.024, -0.05, 0.05, k.mat(COURO, { roughness: 0.85 }), curva);
+  // Lâminas recurvas reforçam os braços do arco; nos graus altos o veio atravessa a madeira.
+  for (const lado of [-1, 1]) {
+    const y = lado * alto;
+    const reforco = k.n >= 4 ? k.brilho() : k.enfeite();
+    k.perfil([[pontaX, y], [curva * 0.8, y * 0.68], [curva * 0.95, y * 0.46],
+      [curva * 0.8 + 0.032, y * 0.73], [pontaX + 0.018, y * 1.03]], 0.012, reforco);
+  }
   if (pontas || k.n >= 3) for (const s of [-1, 1]) k.add(new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.06, 5), pontas ? k.mat(OSSO) : k.enfeite()), pontaX, s * (alto + 0.025)).rotation.z = s > 0 ? 0 : Math.PI;
   if (k.n >= 2) k.bola(0.018, k.brilho(), curva + 0.02, 0, 0.02);
   if (k.n >= 4) for (const s of [-1, 1]) k.curva(0.05, Math.PI, 0.008, k.enfeite(), curva - 0.01, s * alto * 0.5, s > 0 ? 0 : Math.PI);
   k.cristais(curva, 0, alto * 0.7);
 }
 
-function livroDe(k: Kit, capa: number, simbolo: number): void {
+/** Corte da encadernação (lombada à esquerda), em unidades da meia capa fechada. */
+const CAPAS_DE_TOMO: Readonly<Record<string, P[]>> = {
+  tomo: [[-1,-1],[0.72,-1],[1,-0.65],[1,0.62],[0.35,1.12],[-0.22,1.32],[-1,0.74]],
+  codice: [[-1,-1],[0.73,-1],[0.73,-0.7],[1.13,-0.7],[1.13,-0.46],[0.82,-0.46],[0.82,0.86],[-1,0.86]],
+  mares: [[-1,-0.8],[0.28,-1],[1,-0.54],[0.72,-0.06],[1.12,0.22],[0.83,0.46],[1,0.86],[0.18,0.71],[-1,1]],
+  estelar: [[-1,-0.74],[-0.5,-1],[0.55,-1],[1,-0.57],[1,0.57],[0.55,1],[-0.52,1],[-1,0.74]],
+  prisma: [[-1,-0.53],[-0.42,-1.18],[0.49,-0.99],[1.12,-0.24],[0.88,0.59],[0.18,1.12],[-0.63,0.9],[-1,0.45]],
+  espelhos: [[-1,-0.88],[0.52,-0.88],[1.16,-0.28],[1.16,0.28],[0.52,0.88],[-1,0.88]],
+  orbital: [[-1,-0.70],[-0.18,-1.02],[0.56,-0.87],[1.09,-0.36],[1.17,0.27],[0.68,0.91],[-0.14,1.01],[-1,0.7]],
+  vazio: [[-1,-1],[-0.44,-0.65],[-0.08,-0.94],[0.75,-0.75],[1.09,-1],[0.73,0.04],[1.1,0.86],[0.28,0.64],[-0.04,0.98],[-1,0.77]],
+};
+
+function livroDe(k: Kit, nome: keyof typeof CAPAS_DE_TOMO, capa: number, simbolo: number): void {
+  const corte = CAPAS_DE_TOMO[nome];
+  if (!corte) return;
   if (k.fechado) {
-    const couro = k.mat(capa, { roughness: 0.89 });
-    const papel = k.mat(0xb6a081, { roughness: 0.95 });
-    k.caixa(0.18, 0.235, 0.048, papel, 0, -0.107);
-    for (const z of [-0.03, 0.03]) k.caixa(0.203, 0.252, 0.014, couro, 0, -0.107, z);
-    k.caixa(0.03, 0.25, 0.07, couro, -0.09, -0.107);
-    for (const y of [-0.16, -0.062]) {
-      k.caixa(0.203, 0.019, 0.076, k.mat(0x39291f), 0, y);
-      k.caixa(0.033, 0.022, 0.081, k.enfeite(), 0.065, y);
-    }
-    k.perfil([[0, -0.08], [0.027, -0.11], [0, -0.14], [-0.027, -0.11]], 0.004, k.mat(simbolo), 0.04);
+    const couro = k.mat(capa, { roughness: 0.80 });
+    const papel = k.mat(0xc8b496, { roughness: 0.89 });
+    const contorno = (escala: number): P[] => corte.map(([x,y])=>[x*0.11*escala,y*0.13*escala-0.107]);
+    k.perfil(contorno(0.94),0.048,papel);
+    for (const z of [-0.034,0.034]) k.perfil(contorno(1),0.011,couro,z);
+    k.caixa(0.022,0.19,0.073,couro,-0.103,-0.107);
+    k.caixa(0.044,0.018,0.089,k.enfeite(),0.084,-0.097);
     return;
   }
   // O livro abre sobre a mão e mostra a espessura do papel nas bordas.
   const l = 0.15;
   const a = 0.2;
   for (const s of [-1, 1]) {
-    const c = k.caixa(l, a, 0.02, k.mat(capa, { roughness: 0.7 }), (s * l) / 2, a / 2, -0.012);
+    const c = k.perfil(corte.map(([x,y])=>[s*x*l/2,y*a/2]),0.019,k.mat(capa,{roughness:0.7}));
+    c.position.set(s*l/2,a/2,-0.012);
     c.rotation.y = -s * 0.55;
     const pag = k.caixa(l * 0.76, a * 0.83, 0.029, k.mat(0xad9979, { roughness: 0.94 }), (s * l) / 2.4, a / 2, 0.006);
     pag.rotation.y = -s * 0.55;
@@ -354,7 +383,7 @@ function escudoDeGuerra(k: Kit): void {
   const face: P[] = contorno.map(([x, y]) => [x * 0.89, y * 0.91]);
   casca(face, 0.014, k.mat(k.n >= 3 ? 0x763a33 : 0x514533, { roughness: 0.94 }), 0.013);
   casca(face, 0.012, k.mat(0x523528, { roughness: 0.97 }), -0.014);
-  const tinta = k.mat(0xc9ad77, { roughness: 0.93 });
+  const tinta = k.n >= 4 ? k.brilho(k.acento, 0.65) : k.mat(0xc9ad77, { roughness: 0.75 });
   for (const lado of [-1, 1]) {
     const asa: P[] = [[0.014, 0.004], [0.031, 0.051], [0.092, 0.096], [0.065, 0.036], [0.086, 0.044], [0.058, -0.009], [0.072, 0.001], [0.052, -0.042], [0.017, -0.06]];
     casca(asa.map(([x, y]) => [x * lado, y]), 0.002, tinta, 0.021);
@@ -369,7 +398,7 @@ function escudoDeGuerra(k: Kit): void {
   for (const [x, y] of contorno) k.bola(0.008, aro, x * 0.95, y * 0.95, curvatura(x * 0.95) + 0.017, 0);
 }
 
-export const ARMAS_3D: Readonly<Record<string, Construtor>> = {
+const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   // 06/11/2026: a gadanha da skin Ceifador do necromante (skin-gadanha.ts); só a skin a usa.
   gadanha_ceifador: gadanhaDoCeifador,
   cajado_retorcido: cajadoRetorcido,
@@ -401,20 +430,8 @@ export const ARMAS_3D: Readonly<Record<string, Construtor>> = {
     k.cristais(0, 0.9, 0.1);
   },
   // --- Lâminas do Guerreiro
-  montante: (k) => {
-    k.cabo(-0.16, 0.03, 0.02);
-    k.pomo(-0.17, 0.026);
-    k.guarda(0.24, 0.045);
-    lamina(k, 0.06, 0.74, 0.085);
-    k.cristais(0, 0.5, 0.12);
-  },
-  sabre: (k) => {
-    k.cabo(-0.09, 0.03);
-    k.pomo(-0.1);
-    k.curva(0.07, Math.PI, 0.008, k.enfeite(), 0, 0.03, Math.PI);
-    lamina(k, 0.04, 0.46, 0.05, ACO, 0.09);
-    k.cristais(0.04, 0.3, 0.1);
-  },
+  montante: montanteOndulado,
+  sabre: sabreDeCesta,
   mangual: (k) => {
     haste(k, -0.12, 0.25, COURO, 0.02);
     for (let i = 0; i < 4; i++) k.curva(0.012, Math.PI * 2, 0.004, k.mat(0x99a3a4, { metalness: 0.4 }), 0.02 + i * 0.022, 0.27 + i * 0.03, 0);
@@ -430,6 +447,9 @@ export const ARMAS_3D: Readonly<Record<string, Construtor>> = {
     k.pomo(-0.1, 0.018);
     k.curva(0.05, Math.PI, 0.006, k.mat(OURO, { metalness: 0.5 }), 0, 0.02, Math.PI);
     lamina(k, 0.04, 0.56, 0.024);
+    for (const lado of [-1, 1]) {
+      k.perfil([[0,0.066],[lado*0.062,0.025],[lado*0.082,-0.05],[lado*0.049,-0.014],[lado*0.043,0.019],[0,0.046]],0.009,k.enfeite());
+    }
     k.cristais(0, 0.4, 0.08);
   },
   // --- Arcos do Arqueiro
@@ -450,10 +470,7 @@ export const ARMAS_3D: Readonly<Record<string, Construtor>> = {
     k.bola(0.016, k.mat(0xa9cce3), 0.12, 0.18, 0.02);
   },
   arcocurto: (k) => { arcoDe(k, 0.26, 0.12, 0xa04000); },
-  elfico: (k) => {
-    arcoDe(k, 0.37, 0.16, 0x1e8449);
-    k.curva(0.04, Math.PI, 0.006, k.brilho(0x82e0aa, 0.6), 0.1, 0.24, 0.3);
-  },
+  elfico: arcoDeRamos,
   chifre: (k) => { arcoDe(k, 0.3, 0.2, 0xdc7633, true); },
   arcoguerra: (k) => {
     arcoDe(k, 0.37, 0.15, 0x4d5656);
@@ -464,31 +481,31 @@ export const ARMAS_3D: Readonly<Record<string, Construtor>> = {
     k.bola(0.02, k.mat(0xe8e0d0), 0.13, -0.1, 0.02).scale.y = 1.6;
   },
   // --- Tomos do Mago
-  tomo: (k) => { livroDe(k, 0x5b2c6f, 0x9b8cff); },
+  tomo: (k) => { livroDe(k, 'tomo', 0x5b2c6f, 0x9b8cff); },
   codice: (k) => {
-    livroDe(k, 0x784212, 0xf39c12);
+    livroDe(k, 'codice', 0x784212, 0xf39c12);
     if (k.fechado) return;
     k.caixa(0.26, 0.012, 0.02, k.mat(OURO, { metalness: 0.5 }), 0, 0.17, -0.01);
   },
-  mares: (k) => { livroDe(k, 0x1f618d, 0x5dade2); },
+  mares: (k) => { livroDe(k, 'mares', 0x1f618d, 0x5dade2); },
   estelar: (k) => {
-    livroDe(k, 0x1b2631, 0xf7dc6f);
+    livroDe(k, 'estelar', 0x1b2631, 0xf7dc6f);
     if (k.fechado) return;
     k.bola(0.012, k.brilho(0xf7dc6f, 1), 0.08, 0.2, 0.03);
   },
   prisma: (k) => {
-    livroDe(k, 0x6c3483, 0xbb8fce);
+    livroDe(k, 'prisma', 0x6c3483, 0xbb8fce);
     if (k.fechado) return;
     k.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.03), k.brilho(0xebdef0, 0.7)), 0, 0.23, 0.03).scale.y = 1.6;
   },
-  espelhos: (k) => { livroDe(k, 0xaab7b8, 0xf5eef8); },
+  espelhos: (k) => { livroDe(k, 'espelhos', 0xaab7b8, 0xf5eef8); },
   orbital: (k) => {
-    livroDe(k, 0x21618c, 0x85c1e9);
+    livroDe(k, 'orbital', 0x21618c, 0x85c1e9);
     if (k.fechado) return;
     k.curva(0.07, Math.PI * 2, 0.004, k.brilho(0x85c1e9, 0.7), 0, 0.085, 0, 1).rotation.x = 1.1;
   },
   vazio: (k) => {
-    livroDe(k, 0x17202a, 0x5b2c6f);
+    livroDe(k, 'vazio', 0x17202a, 0x5b2c6f);
     if (k.fechado) return;
     k.bola(0.035, k.mat(0x0d0b12, { roughness: 0.1 }), 0, 0.085, 0.035);
   },
@@ -559,12 +576,28 @@ export const ARMAS_3D: Readonly<Record<string, Construtor>> = {
     k.cristais(0, 0.3, 0.12);
   },
   falcoeiro: (k) => {
-    bumerangueDe(k, 0xd68910);
-    k.bola(0.02, k.mat(0xe8e0d0), 0.2, 0.18, 0.02).scale.y = 1.8;
+    // Asa em leque: as rémiges têm comprimentos diferentes e compartilham um bordo curvo.
+    k.perfil([[-0.06,-0.105],[-0.026,-0.12],[0.053,0.039],[0.134,0.094],
+      [0.276,0.137],[0.192,0.152],[0.112,0.132],[0.214,0.191],[0.129,0.177],
+      [0.055,0.139],[0.117,0.212],[0.055,0.183],[-0.014,0.107]],0.018,k.mat(0xa97d48));
+    k.perfil([[-0.051,-0.078],[-0.02,-0.085],[0.028,0.045],[0.091,0.103],[0.041,0.084]],0.019,k.enfeite(),0.004);
   },
-  serrilhado: (k) => { bumerangueDe(k, 0x1e8449, true); },
+  serrilhado: (k) => {
+    // Serra em crescente: o vão interno deixa livre o punho e o peso se concentra na ponta externa.
+    k.perfil([[-0.112,-0.085],[-0.035,-0.143],[0.082,-0.124],[0.179,-0.047],
+      [0.214,0.062],[0.193,0.149],[0.158,0.081],[0.149,0.12],[0.12,0.037],
+      [0.089,0.061],[0.081,-0.009],[0.047,0.003],[0.025,-0.052],[-0.044,-0.076]],0.018,k.aco(0x63847c));
+  },
   // --- A mão secundária
   escudo: escudoDeGuerra,
 };
+
+export const ARMAS_3D: Readonly<Record<string, Construtor>> = Object.fromEntries(
+  Object.entries(CONSTRUTORES).map(([nome, construir]) => [nome, (kit: Kit) => {
+    construir(kit);
+    construirPerfil(nome, kit);
+
+  }]),
+);
 
 export const TOMOS_FECHADOS = new Map([...TOMOS].map(nome => [tomoFechado(nome), nome]));

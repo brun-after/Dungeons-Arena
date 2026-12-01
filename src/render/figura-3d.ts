@@ -21,6 +21,8 @@ const MS_ABRIR_TOMO = 140;
 /** A cor de destaque dos graus altos (lendário e última: objetos.ts COR_RARIDADE). */
 const BRILHO_DO_GRAU: Readonly<Record<number, number>> = { 4: 0xf39c12, 5: 0xff4d6d };
 
+const TINTAS_DA_ARMADURA = [0xe6d3bf, 0xf1d5ae, 0xbad8ff, 0xe1c1ff, 0xa6f4eb, 0xffc3a7] as const;
+
 export interface QuadroDaFigura {
   modelo: string;
   estado: EstadoPersonagem;
@@ -46,6 +48,9 @@ export class Figura3d {
   private readonly corpo = new Sprite();
   private readonly frente = new Container();
   private readonly camadas: Sprite[] = [];
+  private panoMs = 0;
+  private inclinacao = 0;
+  private velocidadePano = 0;
   private readonly maos = { d: new Sprite(), e: new Sprite() };
   private readonly tomos = { d: { abertura: 0, tempo: 0 }, e: { abertura: 0, tempo: 0 } };
   private readonly brilho = new Sprite();
@@ -116,7 +121,24 @@ export class Figura3d {
       s.visible = t !== null;
       if (!t) continue;
       s.texture = t;
+      // O último dígito da camada é o grau gravado no atlas.
+      const grau = Number(c.nome.slice(-1));
+      s.tint = TINTAS_DA_ARMADURA[grau] ?? 0xffffff;
       s.anchor.copyFrom(this.corpo.anchor);
+      s.position.set(0);
+      s.skew.x = 0;
+      if (c.nome.includes('.capa-') && !q.morto) {
+        const dt = Math.min(0.05, Math.max(0, (q.agoraMs - this.panoMs) / 1000));
+        const anda = q.estado.startsWith('andar') || q.estado === 'correr';
+        const alvo = anda ? -0.12 * Math.cos(q.direcao * Math.PI / 4) : 0;
+        this.velocidadePano += (23 * (alvo - this.inclinacao) - 6 * this.velocidadePano) * dt;
+        this.inclinacao += this.velocidadePano * dt;
+        this.panoMs = q.agoraMs;
+        // Os recortes já têm a oclusão do corpo. Um cisalhamento pequeno parte da gola.
+        s.anchor.y = this.corpo.anchor.y * 0.45;
+        s.y = (s.anchor.y - this.corpo.anchor.y) * t.height;
+        s.skew.x = this.inclinacao;
+      }
     }
     for (let i = camadas.length; i < this.camadas.length; i++) {
       const s = this.camadas[i];

@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { anel, aoLongo, caixa, chifre, Corpo, esfera, grupoEm, nivelDe, seg, torno, V } from './sombrio-base';
+import { ventoso } from './skin-pano';
 import { assinaturaDosMembros } from './membros-assinatura';
 
 type Mat = THREE.Material;
@@ -138,21 +139,25 @@ export function capa(c: Corpo, grau: number, l: LigaDaCapa): Saida {
   const baixo = [0.24, 0.29, 0.33][nivel] ?? 0.3;
   const geo = new THREE.CylinderGeometry(0.19, baixo, comprimento, seg(40), seg(24, 4), true, -Math.PI * 0.6, Math.PI * 1.2);
   const cp = geo.attributes.position as THREE.BufferAttribute;
+  const liberdade = new Float32Array(cp.count);
   for (let i = 0; i < cp.count; i++) {
     const x = cp.getX(i), y = cp.getY(i), z = cp.getZ(i);
+    liberdade[i] = Math.max(0, Math.min(1, 0.5 - y / comprimento)) * Math.min(1, comprimento);
     const ang = Math.atan2(x, z);
     const dobra = Math.sin(ang * 7) * 0.02 * (comprimento / 2 - y) / comprimento;
     cp.setXYZ(i, x + Math.sin(ang) * dobra, y, z + Math.cos(ang) * dobra);
   }
   geo.computeVertexNormals();
   const g = grupoEm(c, s3);
-  const tecido = l.panos[nivel];
+  geo.setAttribute('solto', new THREE.BufferAttribute(liberdade, 1));
+  const tecido = ventoso(l.panos[nivel] ?? l.panos[0]);
+  tecido.userData.capaExterior = true;
   const corpo = new THREE.Mesh(geo, tecido);
   corpo.rotation.y = Math.PI;
   corpo.position.set(0, 0.1 - comprimento / 2, -0.04);
   g.add(corpo);
   if (nivel === 2 && l.forro) {
-    const forro = new THREE.Mesh(geo.clone().scale(0.985, 1, 0.985), l.forro);
+    const forro = new THREE.Mesh(geo.clone().scale(0.985, 1, 0.985), ventoso(l.forro));
     forro.rotation.y = Math.PI;
     forro.position.copy(corpo.position);
     g.add(forro);

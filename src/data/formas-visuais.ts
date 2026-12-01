@@ -1,0 +1,30 @@
+// Construção da forma épica, lendária e última, na ordem do catálogo.
+export const construcoes = {
+  machado:['presa','lua','coroa'], lanca:['flamula','presas','asa'], montante:['bastiao','roda','helice'],
+  espada:['asa','raios','sol'], clava:['bastiao','lasca','orbita'], sabre:['pena','zigue','helice'],
+  mangual:['elos','balanca','grilhao'], rapieira:['cesta','agulhas','flor'],
+  besta:['bastiao','vitral','presas'], composto:['roda','asa','zigue'], arcocurto:['pena','leque','asa'],
+  arco:['galho','raios','orbita'], elfico:['flor','galho','lua'], chifre:['presa','presas','raios'],
+  arcoguerra:['bastiao','agulhas','lasca'], arcocaca:['galho','presa','coroa'],
+  tomo:['fecho','elos','zigue'], codice:['flamula','raios','vitral'], mares:['roda','helice','presa'],
+  estelar:['agulhas','balanca','sol'], prisma:['vitral','lasca','leque'], espelhos:['cesta','orbita','lasca'],
+  orbital:['balanca','roda','orbita'], vazio:['lua','presas','grilhao'],
+  cajado:['elos','bastiao','coroa'], praga:['fecho','galho','agulhas'], foice:['presa','lua','helice'],
+  cova:['flamula','galho','presas'], lamento:['flamula','balanca','leque'], sanguineo:['presa','zigue','flor'],
+  espectro:['fecho','lua','cesta'], colheita:['pena','presas','coroa'],
+  chakram:['flor','zigue','sol'], adaga:['flamula','presa','lua'], machadinha:['lasca','lua','zigue'],
+  shuriken:['agulhas','flor','lasca'], duplo:['balanca','asa','helice'], arpeu:['elos','presas','galho'],
+  falcoeiro:['presa','pena','asa'], serrilhado:['lasca','presas','helice'],
+  escudo:['bastiao','galho','coroa'], aljava:['pena','lasca','sol'], elmo:['pena','coroa','orbita'],
+  capuz:['flamula','leque','lua'], peitoral:['bastiao','orbita','raios'], manto:['fecho','asa','vitral'],
+  luvas:['bastiao','elos','zigue'], calca:['bastiao','lasca','galho'], botas:['pena','asa','helice'],
+  anel:['fecho','orbita','sol'], amuleto:['presa','grilhao','pena'], capa:['flamula','lua','leque'],
+} as const;
+export type Construcao = (typeof construcoes)[keyof typeof construcoes][number];
+export function formaDoDesenho(chave: string | undefined) {
+  const [id = '', forma] = (chave ?? '').split('~');
+  const indice = ['epica','lendaria','ultima'].indexOf(forma ?? '');
+  const base = id.startsWith('arma-') ? id.slice(5) : id.split('-')[0] ?? '';
+  const motivo = Object.hasOwn(construcoes, base) ? construcoes[base as keyof typeof construcoes][indice] : undefined;
+  return { id, base, indice, motivo };
+}

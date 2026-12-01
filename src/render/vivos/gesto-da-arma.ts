@@ -1,0 +1,85 @@
+import type { Bone, Object3D } from 'three';
+import { puxarCorda } from './corda-do-arco';
+import { armaPorBasico } from '../../data/basicos-do-arsenal';
+import type { PedidoVivo } from './palco-vivo';
+
+// Clipe, rotação do peito, abertura do braço, dobra do cotovelo, giro do punho
+// e inclinação da arma longa no preparo e na soltura (radianos).
+type Gesto = readonly [string, number, number, number, number, number, number];
+const gestos: Readonly<Record<string,Gesto>> = {
+  espada_curta:['Sword_Regular_A',0.18,0.12,0.20,-0.22,0,0], espada:['Sword_Regular_B',0.52,-0.22,0.24,0.54,0,0],
+  machado:['TreeChopping_Loop',0.46,-0.50,0.36,-0.40,0,0], montante:['Sword_Regular_C',0.61,-0.28,0.48,0.36,0,0],
+  clava:['Sword_Attack',0.23,-0.63,0.57,-0.27,0,0], sabre:['Sword_Regular_A',-0.32,0.25,-0.17,0.72,0,0],
+  mangual:['Melee_Hook',0.64,0.37,0.45,-0.82,0,0], rapieira:['Punch_Jab',-0.29,0.12,-0.38,0.13,0,0],
+  lanca:['Punch_Cross',0.32,0.13,-0.48,0.20,0.82,0.88],
+  besta:['Pistol_Shoot',0.13,-0.16,0.24,-0.12,0,0],
+  arco_simples:['Pistol_Shoot',0.24,0.19,0.38,0.14,-0.14,0.14],
+  arco:['Pistol_Shoot',0.48,0.32,0.59,0.13,-0.28,0.07], composto:['Pistol_Shoot',0.31,0.17,0.45,-0.19,-0.15,0.21],
+  arcocurto:['Pistol_Shoot',0.21,0.37,0.26,0.33,-0.52,0.27], elfico:['Pistol_Shoot',0.36,-0.19,0.50,-0.16,-0.33,-0.13],
+  chifre:['Pistol_Shoot',0.42,0.26,0.47,0.23,0.28,-0.26], arcoguerra:['Pistol_Shoot',0.55,-0.34,0.65,-0.21,-0.48,0.39],
+  arcocaca:['Pistol_Shoot',0.20,0.41,0.40,-0.24,0.31,0.16],
+  chakram:['Sword_Regular_B',0.58,0.31,-0.23,0.78,0,0], adaga:['OverhandThrow',0.16,-0.31,0.33,0.21,0,0],
+  machadinha:['OverhandThrow',0.38,-0.48,0.52,-0.34,0,0], shuriken:['Punch_Cross',0.24,0.22,-0.29,0.72,0,0],
+  duplo:['Sword_Regular_A',-0.42,0.42,0.37,0.55,0,0], arpeu:['OverhandThrow',0.61,-0.15,0.47,-0.63,0,0],
+  falcoeiro:['OverhandThrow',-0.27,-0.34,0.41,0.47,0,0], serrilhado:['Melee_Hook',0.50,0.34,-0.22,-0.61,0,0],
+  bumerangue:['OverhandThrow',0.29,0.18,0.32,0.45,0,0],
+  tomo:['Spell_Simple_Shoot',0.15,0.13,0.33,0.21,0,0], tomo_aprendiz:['Spell_Simple_Shoot',0.09,0.08,0.19,0.15,0,0],
+  codice:['Spell_Simple_Shoot',-0.22,-0.24,0.38,-0.36,0,0], mares:['Spell_Simple_Shoot',0.46,0.36,0.26,0.54,0,0],
+  estelar:['Spell_Simple_Shoot',0.18,-0.44,0.34,0.28,0,0], prisma:['Spell_Simple_Shoot',-0.26,0.27,-0.30,0.33,0,0],
+  espelhos:['Spell_Simple_Shoot',-0.37,0.28,0.44,-0.45,0,0], orbital:['Spell_Simple_Shoot',0.51,0.24,0.33,0.71,0,0],
+  vazio:['Spell_Simple_Shoot',-0.32,-0.26,0.54,-0.27,0,0],
+  cajado:['Spell_Simple_Shoot',0.32,-0.38,0.28,-0.24,-0.57,0.44], cajado_aprendiz:['Spell_Simple_Shoot',0.18,-0.23,0.21,-0.12,-0.34,0.27],
+  praga:['Spell_Simple_Shoot',-0.31,0.29,0.43,0.33,0.43,-0.37], foice:['Sword_Regular_B',0.56,0.34,0.28,0.61,-0.92,1.12],
+  cova:['Spell_Simple_Shoot',0.16,-0.55,0.37,-0.32,-0.31,0.79], lamento:['Spell_Simple_Shoot',-0.36,-0.41,0.28,0.47,-0.81,0.22],
+  sanguineo:['Spell_Simple_Shoot',0.44,0.24,0.44,-0.32,0.36,0.73], espectro:['Spell_Simple_Shoot',-0.25,0.42,-0.32,0.32,-0.46,-0.25],
+  colheita:['Sword_Regular_C',0.65,-0.36,0.31,-0.58,-1.14,0.87],
+};
+export function gestoDoPedido(p: PedidoVivo) {
+  if (!['guerreiro','arqueiro','mago','necromante','aventureiro'].includes(p.modelo) || p.estado==='golpeGiro') return;
+  const id = p.golpe?.habilidade;
+  // Habilidades especiais conservam a sua coreografia. Pré-visualizações podem pedir a pose pelo desenho.
+  const desenho = id ? armaPorBasico.get(id)?.id : p.desenhos?.arma_principal?.split('~')[0]?.replace(/^arma-/,'');
+  return desenho ? gestos[desenho] : undefined;
+}
+export function faseDoGesto(p: PedidoVivo) {
+  const g=p.golpe;
+  if (!g || g.desdeMs===null) {
+    const t=Math.max(0,Math.min(1,g?.preparo ?? p.fracao));
+    return { carga: Math.sin(Math.PI*Math.min(1,t/0.99)) + 0.6*t, solta:t**4 };
+  }
+  const t=Math.max(0,g.desdeMs);
+  const sai=g.comPreparo?1:Math.min(1,t/120);
+  const volta=Math.max(0,1-Math.max(0,t-(g.comPreparo?65:185))/250);
+  return { carga:(g.comPreparo?0.6:0.6+0.4*(1-sai))*volta, solta:sai*volta };
+}
+export function posarGesto(ossos: readonly Bone[], p: PedidoVivo, gesto: Gesto) {
+  const {carga,solta}=faseDoGesto(p);
+  const [,peito,braco,cotovelo,punho]=gesto;
+  const lado=p.golpe?.esquerda?'l':'r', sinal=lado==='r'?1:-1;
+  const oposto=lado==='r'?'l':'r';
+  for(const osso of ossos) {
+    if(osso.name==='spine_02') osso.rotateY(sinal*peito*(carga-1.4*solta));
+    if(osso.name==='upperarm_'+lado) osso.rotateZ(sinal*braco*(carga-solta));
+    if(osso.name==='lowerarm_'+lado) osso.rotateY(sinal*cotovelo*(carga-1.5*solta));
+    if(osso.name==='hand_'+lado) osso.rotateX(punho*(carga-1.6*solta));
+    if(gesto[0]==='Pistol_Shoot' && osso.name==='upperarm_'+oposto) osso.rotateZ(-sinal*(0.24+carga*0.42)*Math.min(1,carga+solta));
+    if(gesto[0]==='Pistol_Shoot' && osso.name==='lowerarm_'+oposto) osso.rotateY(sinal*cotovelo*(carga-solta)*1.55);
+  }
+}
+
+export function animarEmpunhadura(extras: readonly Object3D[],p: PedidoVivo,ativo: boolean) {
+  const g=p.golpe, lado=g?.esquerda?'l':'r';
+  for(const extra of extras) {
+    if(!extra.name.startsWith('arma-equipada-')) continue;
+    const dispara=ativo && extra.name.endsWith(lado);
+    const tempo=g?.desdeMs ?? null;
+    const arremesso=dispara && (p.estado==='golpeArremesso' || (g?.habilidade && armaPorBasico.get(g.habilidade)?.familia==='arremesso'));
+    const soltura=g?.comPreparo?0:120;
+    extra.visible=!(arremesso && tempo!==null && tempo>=soltura && tempo<soltura+150);
+    const corda=extra.userData.corda as Object3D | undefined;
+    if(corda) {
+      const puxada=tempo===null ? g?.preparo ?? p.fracao : tempo<soltura?0.72+0.28*tempo/soltura:null;
+      puxarCorda(corda,dispara && (p.estado==='golpeDisparo'||gestoDoPedido(p)?.[0]==='Pistol_Shoot')?puxada:null);
+    }
+  }
+}

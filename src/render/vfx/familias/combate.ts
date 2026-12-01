@@ -16,7 +16,6 @@ const PENAS = (n: number, o: Partial<Emissao> = {}) => em({ textura: 'pena', qua
 const VENTO = (n: number, o: Partial<Emissao> = {}) => em({ textura: 'corte', quantidade: n, vidaMs: [260, 420], velocidade: [80, 160], direcao: 'livre', escala: [0.6, 0.3], alpha: [0.7, 0], aditivo: true, raio: 10, cor: 0xe8f4ff, ...o });
 const ESTRELINHAS = (n: number) => em({ textura: 'estrela', quantidade: n, vidaMs: [400, 600], velocidade: [40, 90], direcao: 'cima', gravidade: 160, escala: [0.35, 0.15], alpha: [1, 0], aditivo: true, raio: 6, cor: 0xffe070, giro: [-6, 6] });
 const FLECHA_CORPO = [em({ textura: 'flecha', quantidade: 1, vidaMs: [40, 50], direcao: 'orientada', escala: [0.8, 0.8], alpha: [1, 0.85], cor: COR_MADEIRA })];
-const ESTEIRA = [em({ textura: 'faisca', quantidade: 2, vidaMs: [140, 220], velocidade: [-30, -10], direcao: 'orientada', escala: [0.55, 0.15], alpha: [0.6, 0], aditivo: true, raio: 1, cor: null })];
 
 /** A onda de som: três arcos que crescem para fora, em volta de quem grita. */
 function ondasDeSom(c: Parameters<NonNullable<DefAssinatura['naArea']>>[0], em2: { x: number; y: number }, cor: number, raio: number): void {
@@ -189,7 +188,7 @@ export const COMBATE = {
   flecha: {
     familia: 'arqueiro',
     corpo: FLECHA_CORPO,
-    rastro: ESTEIRA,
+    rastro: [em({textura:'pena',quantidade:1,vidaMs:[125,190],velocidade:[-15,-5],direcao:'orientada',escala:[0.19,0.09],gravidade:22,giro:[-2,2],alpha:[0.58,0],cor:0xcebea2})],
     impacto: [LASCAS(6)],
   },
   /** Flecha perfurante: a flecha que atravessa, com o rastro de ar rasgado e lascas dos dois lados. */

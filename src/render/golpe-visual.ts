@@ -30,7 +30,13 @@ export function golpeDaAcao(ctx: ContextoSimulacao, e: Entidade, chave: string, 
   const h = resolverHabilidade(ctx, chave);
   if (!h) return null;
   if (h.visual?.animacao === 'giro') return 'giro';
-  const golpe = golpeDaArmaNaMao(ctx, e, modelo);
+  const principal = armaNaMao(e,modelo);
+  const secundaria = e.aparencia?.secundaria;
+  const regras = ctx.conteudo.armas;
+  const outra = secundaria ? regras.armas.get(secundaria) : undefined;
+  const arma = outra?.basico === h.id ? outra : principal ? regras.armas.get(principal) : undefined;
+  const golpe = arma?.golpe ?? golpeDaArmaNaMao(ctx, e, modelo);
+  if (arma?.basico === h.id && arma.familia === 'lamina' && h.tipoAtaque === 'fisico') return golpe;
   // Marco 27 (D-126): o tomo lê a magia (o dardo e as de longe); de perto, bate com o livro.
   if (golpe === 'leitura') return h.tipoAtaque === 'magico' || h.alcanceCelulas > ALCANCE_CORPO_A_CORPO ? 'leitura' : 'contundente_leve';
   if (h.tipoAtaque !== 'fisico') return null;

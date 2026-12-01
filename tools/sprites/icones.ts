@@ -3,6 +3,10 @@
 // jogo prende o punho (a origem do modelo) na mão medida em cada quadro e gira a arma para o eixo dela.
 
 import * as THREE from 'three';
+import { AcervoEquipado, temDesenho } from '../../src/render/vivos/acervo-equipado';
+import { armaIlustrada } from '../../src/render/vivos/arma-ilustrada';
+import { abrirFolio } from '../../src/render/vivos/folio-equipado';
+import { TOMOS } from '../../src/render/equipamento-3d';
 import { ARMAS_3D, ESCALA_DO_GRAU, Kit, TOMOS_FECHADOS } from '../../src/render/vivos/armas3d';
 import { posProcessar } from './pos';
 
@@ -20,10 +24,22 @@ export interface SaidaArma {
   pegaY: number;
 }
 
-function montar(nome: string, grau: number): THREE.Group {
+function arteDaArma(nome: string): string {
+  const modelo = TOMOS_FECHADOS.get(nome) ?? nome;
+  const aliases: Record<string,string> = { arco_longo:'arco', arco:'arco_simples', cetro:'lamento', gadanha:'colheita' };
+  return modelo==='escudo'?'escudo-medieval':'arma-'+(aliases[modelo] ?? modelo);
+}
+
+function montar(nome: string, grau: number, acervo: AcervoEquipado): THREE.Group {
   const aberto = TOMOS_FECHADOS.get(nome);
   const k = new Kit(grau, ACENTOS[grau] ?? 0x888888, aberto !== undefined);
-  ARMAS_3D[aberto ?? nome]?.(k);
+  const id=arteDaArma(nome);
+  const forma=['epica','lendaria','ultima'][grau-3];
+  const ilustrada=armaIlustrada(acervo,forma?id+'~'+forma:id,'medieval',grau);
+  if(ilustrada) {
+    if(TOMOS.has(nome)) abrirFolio(ilustrada,0.85);
+    k.g.add(ilustrada);
+  } else ARMAS_3D[aberto ?? nome]?.(k);
   const g = k.g;
   g.scale.setScalar(ESCALA_DO_GRAU[grau] ?? 1);
   // Um pouco de lado e de cima: o volume aparece sem perder a silhueta.
@@ -34,7 +50,14 @@ function montar(nome: string, grau: number): THREE.Group {
   return pai;
 }
 
-export function renderizarArmas(nomes: string[], pxCelula: number, exposicao: number): SaidaArma[] {
+export async function renderizarArmas(nomes: string[], pxCelula: number, exposicao: number): Promise<SaidaArma[]> {
+  const texturas=new Map<string,THREE.Texture>();
+  await Promise.all([...new Set(nomes.map(arteDaArma).filter(temDesenho))].map(async id=>{
+    const textura=await new THREE.TextureLoader().loadAsync('/inventario/'+id+'.webp');
+    textura.colorSpace=THREE.SRGBColorSpace;
+    texturas.set(id,textura);
+  }));
+  const acervo=new AcervoEquipado(id=>texturas.get(id));
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -44,7 +67,7 @@ export function renderizarArmas(nomes: string[], pxCelula: number, exposicao: nu
   const saidas: SaidaArma[] = [];
   const folga = Math.ceil(pxCelula / 24);
   for (const nome of nomes) {
-    const graus = ESCALA_DO_GRAU.map((_, i) => montar(nome, i));
+    const graus = ESCALA_DO_GRAU.map((_, i) => montar(nome, i, acervo));
     // A caixa de todos os graus (o maior manda), com o punho na mesma posição em todos.
     const caixa = new THREE.Box3();
     for (const g of graus) caixa.union(new THREE.Box3().setFromObject(g));
@@ -78,5 +101,7 @@ export function renderizarArmas(nomes: string[], pxCelula: number, exposicao: nu
     saidas.push({ nome, png: atlas.toDataURL('image/png'), celL, celA, pegaX: Math.round(-esq * pxCelula), pegaY: Math.round(topo * pxCelula) });
   }
   renderer.dispose();
+  acervo.destruir();
+  for(const textura of texturas.values()) textura.dispose();
   return saidas;
 }
