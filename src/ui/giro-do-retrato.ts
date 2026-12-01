@@ -1,3 +1,5 @@
+import { icone } from './icones';
+
 const ultimoAngulo = new Map<string, number>();
 export const anguloDoRetrato = (classe: string) => ultimoAngulo.get(classe) ?? -0.42;
 
@@ -30,7 +32,7 @@ export function controlesDeGiro(classe: string, canvas: HTMLCanvasElement, mostr
   for (const sinal of [-1,1]) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = sinal < 0 ? '↶' : '↷';
+    b.append(icone(sinal < 0 ? 'seta_esquerda' : 'seta_direita'));
     b.setAttribute('aria-label','Girar personagem para a '+(sinal < 0 ? 'esquerda' : 'direita'));
     b.addEventListener('click', e => { e.stopPropagation(); girar(sinal*Math.PI/8); });
     controle.append(b);
