@@ -5,6 +5,7 @@
 import { lerAcaoDoMundo, type AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import type { Celula, Comando, ComandoEmpacotado, Dir8 } from '../core/comandos';
+import { lerIdDaFusao } from '../combat/fusao/receita';
 import { ehPonta } from '../combat/runas';
 import { FONTES_OFICIAIS } from '../core/conteudo';
 import { hash53, serializarCanonico } from '../core/digest';
@@ -96,6 +97,7 @@ const inteiro = (v: unknown): v is number => finito(v) && Number.isInteger(v);
 const rumo = (v: unknown): v is number => inteiro(v) && Math.abs(v) <= 1000;
 const ponto = (v: unknown): v is number => finito(v) && Math.abs(v) <= MAX_COORDENADA;
 const coordenada = (v: unknown): v is number => inteiro(v) && Math.abs(v) <= MAX_COORDENADA;
+const idDeSkill = (v: unknown): v is string => id(v) || (typeof v === 'string' && v.length <= 320 && lerIdDaFusao(v) !== null);
 const id = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= MAX_ID;
 
 const ehSlot = (v: unknown): v is Slot => typeof v === 'string' && (SLOTS_DE_EQUIPAMENTO as readonly string[]).includes(v);
@@ -120,7 +122,7 @@ export function lerComando(v: unknown): Comando | null {
     case 'irPara':
       return ponto(v.x) && ponto(v.y) ? { t: 'irPara', x: v.x, y: v.y } : null;
     case 'usarHabilidade': {
-      if (!id(v.id)) return null;
+      if (!idDeSkill(v.id)) return null;
       if (v.alvo === undefined) return { t: 'usarHabilidade', id: v.id };
       const alvo = id(v.alvo) ? v.alvo : lerCelula(v.alvo);
       return alvo ? { t: 'usarHabilidade', id: v.id, alvo } : null;
@@ -178,7 +180,7 @@ export function lerComando(v: unknown): Comando | null {
       return id(v.invId) && inteiro(v.posicao) && v.posicao >= 0 && v.posicao < 1000 ? { t: 'moverItem', invId: v.invId, posicao: v.posicao } : null;
     // Marco 15: os comandos de personagem; quem decide se valem é o modo da sala (`comandosDeRede`).
     case 'subirRank':
-      if (!id(v.id)) return null;
+      if (!idDeSkill(v.id)) return null;
       if (v.caminho !== undefined && !id(v.caminho)) return null;
       if (v.invId !== undefined && !id(v.invId)) return null;
       if (v.rankEsperado !== undefined && (typeof v.rankEsperado !== 'number' || !Number.isInteger(v.rankEsperado) || v.rankEsperado < 1 || v.rankEsperado > 5)) return null;
@@ -190,7 +192,7 @@ export function lerComando(v: unknown): Comando | null {
       if (v.invId === undefined) return { t: 'forjar', receita: v.receita };
       return id(v.invId) ? { t: 'forjar', receita: v.receita, invId: v.invId } : null;
     case 'equiparHabilidade':
-      return (v.id === null || id(v.id)) && inteiro(v.slot) && v.slot >= 0 && v.slot < 16 ? { t: 'equiparHabilidade', id: v.id, slot: v.slot } : null;
+      return (v.id === null || idDeSkill(v.id)) && inteiro(v.slot) && v.slot >= 0 && v.slot < 16 ? { t: 'equiparHabilidade', id: v.id, slot: v.slot } : null;
     case 'definirDificuldade':
       return ehDificuldade(v.nivel) ? { t: 'definirDificuldade', nivel: v.nivel } : null;
     // Marco 24 (D-097): o Parar ataque.
@@ -225,8 +227,8 @@ export function lerComando(v: unknown): Comando | null {
       return id(v.habilidade) && (v.runa === null || ehPonta(v.runa)) ? { t: 'escolherRuna', habilidade: v.habilidade, runa: v.runa } : null;
     // Marco 50 (D-196): a simulação confere as partes, a compreensão, as runas e o material.
     case 'fundir': {
-      const ids = (l: unknown, max: number): l is string[] => Array.isArray(l) && l.length <= max && l.every(id);
-      if (!ids(v.partes, 3) || !ids(v.runas, 2) || !(v.material === null || id(v.material))) return null;
+      const ids = (l: unknown, max: number, valido = id): l is string[] => Array.isArray(l) && l.length <= max && l.every(valido);
+      if (!ids(v.partes, 3, idDeSkill) || !ids(v.runas, 2) || !(v.material === null || id(v.material))) return null;
       return { t: 'fundir', partes: [...v.partes], runas: [...v.runas], material: v.material };
     }
     // Marco 51 (D-197): a forja confere a receita, as peças, os materiais, o ouro e a loja do ferreiro.

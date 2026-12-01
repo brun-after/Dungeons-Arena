@@ -31,7 +31,7 @@ export interface BarraHabilidades {
    * As habilidades da barra por tecla (compiladas: rank e caminhos); `livre` mostra o botão "+". Marco 24 (25/10/2026,
    * D-094): a posição é a tecla — null é tecla vazia (sem botão), para a 4 seguir sendo a 4 com a 3 vazia.
    */
-  definir: (habilidades: readonly (Habilidade | null)[], livre?: boolean) => void;
+  definir: (habilidades: readonly (Habilidade | null)[], livre?: number) => void;
   atualizar: (estado: (h: Habilidade) => EstadoBotao) => void;
 }
 
@@ -41,8 +41,8 @@ const TOQUE_LONGO_MS = 550;
 export function criarBarraHabilidades(
   aoUsar: (id: string) => void,
   corDo: (h: Habilidade) => string | null = () => null,
-  /** D-067: pede o seletor para a tecla do botão (a habilidade nele, ou null no "+"). */
-  aoTrocar?: (id: string | null, ancora: HTMLElement) => void,
+  /** D-067: pede o seletor para a tecla do botão (o índice da tecla, inclusive no "+"). */
+  aoTrocar?: (slot: number, ancora: HTMLElement) => void,
 ): BarraHabilidades {
   const barra = document.createElement('div');
   barra.className = 'barra-habilidades';
@@ -50,25 +50,25 @@ export function criarBarraHabilidades(
   barra.setAttribute('aria-label', t('controles.habilidades'));
   let botoes: { h: Habilidade; b: HTMLButtonElement; ultimo: string }[] = [];
 
-  const pedirTroca = (b: HTMLButtonElement, id: string | null) => {
+  const pedirTroca = (b: HTMLButtonElement, slot: number) => {
     if (!aoTrocar) return;
     b.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
-      aoTrocar(id, b);
+      aoTrocar(slot, b);
     });
     let timer = 0;
     const cancelar = () => { window.clearTimeout(timer); };
     b.addEventListener('pointerdown', (ev) => {
       if (ev.pointerType !== 'touch') return;
       cancelar();
-      timer = window.setTimeout(() => { aoTrocar(id, b); }, TOQUE_LONGO_MS);
+      timer = window.setTimeout(() => { aoTrocar(slot, b); }, TOQUE_LONGO_MS);
     });
     b.addEventListener('pointerup', cancelar);
     b.addEventListener('pointercancel', cancelar);
     b.addEventListener('pointerleave', cancelar);
   };
 
-  const definir = (habilidades: readonly (Habilidade | null)[], livre = false) => {
+  const definir = (habilidades: readonly (Habilidade | null)[], livre = -1) => {
     barra.textContent = '';
     botoes = [];
     habilidades.forEach((h, i) => {
@@ -108,25 +108,24 @@ export function criarBarraHabilidades(
       b.addEventListener('click', (ev) => {
         if (ev.detail === 0) aoUsar(h.id);
       });
-      pedirTroca(b, h.id);
+      pedirTroca(b, i);
       barra.append(b);
       botoes.push({ h, b, ultimo: '' });
     });
-    if (livre && aoTrocar) {
+    if (livre >= 0 && aoTrocar) {
       const mais = document.createElement('button');
       mais.type = 'button';
       mais.className = 'botao-habilidade vazio';
       mais.dataset.testid = 'habilidade-livre';
-      // A primeira tecla geral vazia (3 a 6), ou a seguinte à última.
-      const vazia = habilidades.findIndex((h, i) => i >= 2 && h === null);
-      const slot = vazia >= 0 ? vazia : Math.max(2, habilidades.length);
-      mais.style.setProperty('--angulo', `${180 + (slot - 2) * 30}deg`);
+      const slot = livre;
+      if (slot < 2) mais.classList.add('de-classe');
+      mais.style.setProperty('--angulo', `${180 + (slot < 2 ? slot : slot - 2) * 30}deg`);
       mais.setAttribute('aria-label', t('habilidades.escolherNaBarra', { n: slot + 1 }));
       const simbolo = document.createElement('span');
       simbolo.className = 'icone';
       simbolo.append(icone('mais'));
       mais.append(simbolo);
-      mais.addEventListener('click', () => { aoTrocar(null, mais); });
+      mais.addEventListener('click', () => { aoTrocar(slot, mais); });
       barra.append(mais);
     }
   };

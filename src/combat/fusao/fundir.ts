@@ -14,6 +14,7 @@
 // queimadura…) pelo `balance.alquimia.raridade`; a duração e a forma ficam as mesmas. Puro.
 
 import type { ContextoSimulacao } from '../../core/contexto';
+import { idDoIconeDeMagia } from '../../data/icones';
 import { Leitor } from '../../core/validar';
 import type { Elemento } from '../elementos';
 import { ENTREGA_PADRAO, lerEntrega, type Entrega } from '../entrega/tipos';
@@ -62,7 +63,7 @@ export function misturar(ctx: Ctx, receita: Receita, defs: readonly DefinicaoHab
     }
   }
   const trio = receita.partes.length === 3;
-  const regra = trio ? r.trio : r.par;
+  const regra = receita.partes.length === 1 ? { orcamentoPct: 100, custo: 1, recarga: 1 } : trio ? r.trio : r.par;
   const ressonante = pares.length > 0 && pares.every((p) => p.tipo === 'harmonico');
   const instaveis = pares.filter((p) => p.tipo === 'instavel').length;
   const nucleos = defs.map((d) => d.nucleo ?? '');
@@ -121,6 +122,10 @@ function emissoesDa(ctx: Ctx, defs: readonly DefinicaoHabilidade[], primeiro: nu
 /** O nome: o da assinatura, ou o do núcleo com o jeito da forma e o elemento novo. */
 function nomeDa(ctx: Ctx, m: Mistura, nucleo: Habilidade, entrega: Entrega | undefined): string {
   if (m.assinatura) return m.assinatura.nome;
+  if (m.receita.partes.length === 1 && m.receita.material) {
+    const item = ctx.conteudo.itens.get(m.receita.material);
+    if (item) return `${nucleo.nome} · ${item.nome}`;
+  }
   const n = ctx.conteudo.alquimia.nomes;
   const e = entrega ?? ENTREGA_PADRAO;
   const extra = m.elementos.find((x) => x !== nucleo.elemento) ?? m.receita.runas.find((x) => x !== nucleo.elemento);
@@ -141,9 +146,9 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const r = ctx.balance.alquimia;
   const m = misturar(ctx, receita, defs);
   const [dNucleo, dForma] = defs;
-  if (!dNucleo || !dForma) return null;
+  if (!dNucleo) return null;
   const nucleo = dNucleo.base;
-  const forma = dForma.base;
+  const forma = dForma?.base ?? nucleo;
   const fatia = m.fatiaPct / 100;
   // O desenho do golpe vem da forma quando ela voa ou cai em área (e o núcleo não é de suporte com alvo aliado).
   const formaDesenha = (forma.politicaImpacto === 'projetil' || forma.politicaImpacto === 'area') && !ehSuporte(nucleo);
@@ -197,10 +202,14 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   for (const el of [...defs.map((d) => d.base.elemento ?? 'fisico'), ...receita.runas]) if (!elementosFusao.includes(el)) elementosFusao.push(el);
   const saltosBase = desenho.saltos ?? nucleo.saltos;
   const saltosExtra = (material?.saltos ?? 0) + (m.assinatura?.saltos ?? 0);
+  const simbolos = defs.map((d) => d.base.icone);
+  const iconeMaterial = receita.material && ctx.conteudo.itens.get(receita.material)?.icone;
+  if (iconeMaterial) simbolos.push(iconeMaterial);
   const base: Habilidade = {
     ...nucleo,
     id,
     chave: id,
+    icone: idDoIconeDeMagia(id, simbolos),
     nome: '',
     alcanceCelulas: desenho.alcanceCelulas,
     tipoArea: desenho.tipoArea,

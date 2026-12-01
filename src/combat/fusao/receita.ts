@@ -19,7 +19,7 @@ export type RaridadeFusao = 1 | 2 | 3;
 export const RARIDADES_FUSAO: readonly RaridadeFusao[] = [3, 2, 1];
 
 export interface Receita {
-  /** 2 ou 3 skills de base, na ordem: núcleo, forma e eco. */
+  /** 1 a 3 skills de base, na ordem: núcleo, forma e eco. */
   partes: readonly string[];
   runas: readonly Elemento[];
   material: string | null;
@@ -69,7 +69,7 @@ export function lerIdDaFusao(id: string): Receita | null {
       partes.push(p);
     }
   }
-  if (partes.length < 2 || partes.length > 3) return null;
+  if (partes.length === 0 || (partes.length === 1 && material === null) || partes.length > 3) return null;
   return { partes, runas, material, ...(raridade !== null && { raridade }) };
 }
 
@@ -93,7 +93,7 @@ export function achatar(ids: readonly string[]): string[] | null {
     if (r) partes.push(...r.partes);
     else partes.push(id);
   }
-  return partes.length >= 2 && partes.length <= 3 ? partes : null;
+  return partes.length >= 1 && partes.length <= 3 ? partes : null;
 }
 
 /** As runas e o material que já vêm dentro das fusões que entram de novo (somam aos novos). */

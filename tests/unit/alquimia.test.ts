@@ -6,16 +6,16 @@ import { definicaoDe, resolverHabilidade } from '../../src/combat/compilar-habil
 import { misturar } from '../../src/combat/fusao/fundir';
 import { achatar, idDaFusao, lerIdDaFusao } from '../../src/combat/fusao/receita';
 import { aplicarImpacto } from '../../src/combat/golpe';
-import { fonteDaHabilidade } from '../../src/combat/acao';
+import { iniciarAcao, fonteDaHabilidade } from '../../src/combat/acao';
 import { conferirPersonagem, pedidoDoPersonagem } from '../../src/coop/personagem';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { lerComando } from '../../src/arena/protocolo';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
-import { compreensaoDe, fundir, montarFusao } from '../../src/progression/alquimia';
+import { chanceDeFusao, compreensaoDe, fundir, montarFusao } from '../../src/progression/alquimia';
 import { compreenderPorUso } from '../../src/progression/compreensao';
-import { avancarEstudos } from '../../src/progression/habilidades-personagem';
+import { equiparHabilidade, subirRank, avancarEstudos } from '../../src/progression/habilidades-personagem';
 import { semSkillsDoLegado } from '../../src/save/migracao-40';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -115,10 +115,10 @@ describe('a transmutação (D-196)', () => {
     expect(c.saida.some((e) => e.t === 'fusaoCriada')).toBe(true);
   });
 
-  it('recusa sem compreensão, com runa demais, com skill de classe e acima de 3', () => {
+  it('aceita compreensão parcial e recusa com runa demais, com skill de classe e acima de 3', () => {
     const c = mago({ projetil_fogo: 1, explosao_raio: 1, feixe_gelo: 1, nova_raio: 1 }, 100);
     obter(c.b.compreensao).explosao_raio = 60;
-    expect(montarFusao(ctx, c.b, { partes: ['projetil_fogo', 'explosao_raio'], runas: [], material: null })).toBe('fusao_compreensao');
+    expect(montarFusao(ctx, c.b, { partes: ['projetil_fogo', 'explosao_raio'], runas: [], material: null })).not.toBeTypeOf('string');
     item(c.j, 'r1', 'runa_fogo');
     item(c.j, 'r2', 'runa_gelo');
     expect(montarFusao(ctx, c.b, { partes: ['projetil_fogo', 'feixe_gelo'], runas: ['r1', 'r2'], material: null })).toBe('fusao_runa');
@@ -129,6 +129,68 @@ describe('a transmutação (D-196)', () => {
     obter(c.b.compreensao)['f__feixe_gelo__nova_raio'] = 100;
     expect(montarFusao(ctx, c.b, { partes: ['f__feixe_gelo__nova_raio', 'projetil_fogo', 'nova_raio'], runas: [], material: null })).toBe('fusao_teto');
     expect(montarFusao(ctx, c.b, { partes: ['f__feixe_gelo__nova_raio', 'projetil_fogo'], runas: [], material: null })).not.toBeTypeOf('string');
+  });
+
+  it('calcula a chance sobre as skills escolhidas e garante a mistura com média 100', () => {
+    const c = mago({ projetil_fogo: 1, explosao_raio: 1 }, 20);
+    const ids = ['projetil_fogo', 'explosao_raio'];
+    obter(c.b.compreensao).explosao_raio = 80;
+    expect(chanceDeFusao(c.b, ids, 0)).toBe(50);
+    expect(chanceDeFusao(c.b, ids, 50)).toBe(75);
+    for (const id of ids) obter(c.b.compreensao)[id] = 100;
+    expect(chanceDeFusao(c.b, ids, 0)).toBe(100);
+  });
+
+  it('na falha preserva a pilha de material e permite reaprender com compreensão zero', () => {
+    const c = mago({ projetil_fogo: 2 }, 20);
+    c.b.pontosHabilidade = 0;
+    c.b.consumidas = { projetil_fogo: 4 };
+    c.b.barra[2] = 'projetil_fogo';
+    item(c.j, 'm', 'nucleo_igneo');
+    item(c.j, 'r', 'runa_fogo');
+    const material = obter(c.b.mochila.find((i) => i.invId === 'm'));
+    material.qtd = 3;
+    c.estado.rng = { a: -1, b: 0, c: 0, d: 0 };
+    expect(fundir(c.estado, c.j, ctx, { partes: ['projetil_fogo'], runas: ['r'], material: 'm' }, c.saida)).toBe(true);
+    expect(c.saida.some((e) => e.t === 'fusaoFalhou')).toBe(true);
+    expect(c.b.estudo).toBeFalsy();
+    expect(c.b.barra).not.toContain('projetil_fogo');
+    expect(c.b.conhecidas.some((k) => k.id === 'projetil_fogo')).toBe(false);
+    expect(c.b.mochila).toContain(material);
+    expect(material.qtd).toBe(3);
+    expect(c.b.mochila.some((i) => i.invId === 'r')).toBe(false);
+    c.j.nivel = 50;
+    expect(subirRank(c.j, ctx, 'projetil_fogo', undefined, 0, c.saida)).toBe(true);
+    expect(compreensaoDe(c.b, 'projetil_fogo')).toBe(0);
+  });
+
+  it('uma skill com compreensão parcial pode receber o efeito do material', () => {
+    const c = mago({ projetil_fogo: 2 }, 15);
+    item(c.j, 'm', 'filacterio_rachado');
+    const pedido = { partes: ['projetil_fogo'], runas: [], material: 'm' };
+    expect(montarFusao(ctx, c.b, { ...pedido, material: null })).toBe('fusao_partes');
+    c.estado.rng = { a: 0, b: 0, c: 0, d: 0 };
+    expect(fundir(c.estado, c.j, ctx, pedido, c.saida)).toBe(true);
+    const h = obter(resolverHabilidade(ctx, obter(c.b.estudo).id));
+    expect(h.recargaMs).toBeLessThan(obter(resolverHabilidade(ctx, 'projetil_fogo')).recargaMs);
+    expect(c.b.mochila.some((i) => i.invId === 'm')).toBe(false);
+  });
+
+  it('guerreiro com zero pontos equipa e lança Clarão + Investida já aprendida', () => {
+    const c = mago({});
+    const j = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'guerreiro', 3, 3, ctx.balance);
+    const b = obter(j.bolsa);
+    const id = 'f__explosao_sagrado__investida_fisico';
+    b.conhecidas.push({ id, rank: 1, caminhos: [] });
+    b.pontosHabilidade = 0;
+    c.estado.entidades = [j, criarInimigo(obter(ctx.conteudo.presets.get('goblin')), 'alvo', 4, 3, ctx.balance)];
+    expect(equiparHabilidade(j, ctx, id, 2, 0, c.saida)).toBe(true);
+    expect(iniciarAcao(c.estado, ctx, j, id, 'alvo', c.saida)).toBe(true);
+    expect(b.pontosHabilidade).toBe(0);
+    const longa = id + '__rr_fogo__mm_filacterio_rachado__g1';
+    for (const cmd of [{ t: 'usarHabilidade', id: longa }, { t: 'equiparHabilidade', id: longa, slot: 2 }]) {
+      expect(lerComando(cmd)).toEqual(cmd);
+    }
   });
 
   it('o acerto no inimigo ensina a skill (2% na comum), de qualquer nível (marco 53, D-203)', () => {

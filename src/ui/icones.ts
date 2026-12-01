@@ -9,7 +9,7 @@ import { grauDe } from '../progression/graus';
 import { modeloDaArma3d, TOMOS, tomoFechado } from '../render/equipamento-3d';
 import elementos from '../data/elementos.json';
 import { svgDoItem } from '../data/arte-item';
-import { ehIcone, ICONES } from '../data/icones';
+import { ehIcone, ICONES, mioloDaMagia } from '../data/icones';
 import { ehSigilo, mioloDoSigilo } from '../data/sigilos';
 
 export { svgDoIcone } from '../data/icones';
@@ -25,13 +25,14 @@ export function desenhoDoIcone(id: string): string {
 export function icone(id: string, classe = 'icone'): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   // D-175 (15/11/2026): o sigilo (skill comum e ultimate) é colorido e tem a caixa dele.
-  if (ehSigilo(id)) {
+  const magia = mioloDaMagia(id);
+  if (magia || ehSigilo(id)) {
     svg.setAttribute('viewBox', '0 0 48 48');
     svg.setAttribute('class', `${classe} sigilo`);
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('focusable', 'false');
     // Constante do código (data/sigilos.ts), não texto de usuário.
-    svg.innerHTML = mioloDoSigilo(id);
+    svg.innerHTML = magia ?? mioloDoSigilo(id);
     return svg;
   }
   svg.setAttribute('viewBox', '0 0 24 24');

@@ -2,6 +2,8 @@
 // páginas com a receita, e as assinaturas aparecem como páginas em branco até alguém acertar a mistura (o diário guarda
 // as descobertas). Textos por textContent.
 
+import { botoesDeTecla } from '../botoes-de-tecla';
+import type { Comando } from '../../core/comandos';
 import { definicaoDe, resolverHabilidade } from '../../combat/compilar-habilidade';
 import { ehFusao } from '../../combat/fusao/receita';
 import type { ContextoSimulacao } from '../../core/contexto';
@@ -16,7 +18,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, text
   return e;
 }
 
-export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade): HTMLElement {
+export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cmd: Comando) => void): HTMLElement {
   const bolsa = j.bolsa;
   const caixa = el('section', 'caderno-formulas');
   caixa.append(el('h3', 'subtitulo-modal', t('alquimia.caderno')));
@@ -33,6 +35,8 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade): HTMLElemen
     pagina.append(el('strong', 'nome-item', h.nome));
     pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: partes.map((p) => resolverHabilidade(ctx, p)?.nome ?? p).join(' + ') })));
     pagina.append(el('p', 'detalhe-item', t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));
+    if (bolsa.estudo?.id === id) pagina.append(el('p', 'detalhe-item', t('alquimia.aguardeEstudo')));
+    else pagina.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
     paginas.append(pagina);
   }
   if (ids.length === 0) caixa.append(el('p', 'detalhe-item', t('alquimia.cadernoVazio')));

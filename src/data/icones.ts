@@ -3,10 +3,11 @@
 // um preenchimento suave na mesma cor. Dado puro (sem DOM): o núcleo valida os ids; a interface monta o SVG
 // (ui/icones.ts) e o canvas gera texturas a partir dele.
 
-import { ehSigilo, svgDoSigilo } from './sigilos';
+import { hashTexto } from '../core/rng';
+import { ehSigilo, mioloDoSigilo, svgDoSigilo } from './sigilos';
 
 /** O miolo de cada ícone (dentro de `<svg viewBox="0 0 24 24">`). `F` marca as partes preenchidas. */
-export const ICONES = {
+const SIMBOLOS = {
   // --- Armas e equipamento
   espada: '<path d="M14.5 3.5 20.5 3.5 20.5 9.5 9 21 3 15Z"/><path d="M6.5 13.5 10.5 17.5"/><path d="M4 20 2.5 21.5"/>',
   machado: '<path d="M7 21 16 6"/><path d="M13 4c3 0 6 2 7 5-2.5 0-5 1-6.5 3.5"/><path d="M13 4 11.5 8"/>',
@@ -143,6 +144,211 @@ export const ICONES = {
   girar_tela: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 3h8M16 21H8"/><path d="M19 3l2 2-2 2"/>',
 } as const satisfies Record<string, string>;
 
+function emblema(motivo: keyof typeof SIMBOLOS, marca: keyof typeof SIMBOLOS): string {
+  return `<g transform="translate(-1 -1) scale(.9)">${SIMBOLOS[motivo]}</g><circle cx="18" cy="18" r="5.6" fill="#161722" stroke="#edc680" stroke-width="1.1"/><g transform="translate(13.6 13.6) scale(.37)" stroke="#ffe0a1" stroke-width="2.8">${SIMBOLOS[marca]}</g>`;
+}
+
+export const ICONES = {
+  ...SIMBOLOS,
+  hab_golpe: emblema('ataque', 'espada'),
+  hab_armar_teia: emblema('mao', 'teia'),
+  hab_tiro: emblema('alvo', 'flecha'),
+  hab_raio_em_cadeia: emblema('corrente', 'raio'),
+  hab_flecha_perfurante: emblema('longo', 'flecha'),
+  hab_flecha_arcana: emblema('runa', 'flecha'),
+  hab_lanca_tempestuosa: emblema('lanca', 'raio'),
+  hab_ciclone_flamejante: emblema('fogo', 'redemoinho'),
+  hab_cadeia_sombria: emblema('fantasma', 'corrente'),
+  hab_chuva_de_estrelas: emblema('chuva', 'estrela'),
+  hab_estaca_de_pedra: emblema('lanca', 'pedra'),
+  hab_abalo_sismico: emblema('explosao', 'pedra'),
+  hab_muralha_de_pedra: emblema('barreira', 'pedra'),
+  hab_punhal_das_sombras: emblema('fantasma', 'espada'),
+  hab_lanca_radiante: emblema('lanca', 'estrela'),
+  hab_circulo_de_amparo: emblema('circulo', 'cura'),
+  hab_purificacao: emblema('faisca', 'cura'),
+  hab_dardo_toxico: emblema('adaga', 'veneno'),
+  hab_nevoa_venenosa: emblema('fantasma', 'veneno'),
+  hab_corte_dilacerante: emblema('sangue', 'espada'),
+  hab_onda_de_repulsao: emblema('empurrar', 'runa'),
+  hab_tenacidade: emblema('escudo', 'runa'),
+  hab_disciplina_marcial: emblema('espada', 'runa'),
+  hab_fluxo_restaurador: emblema('cura', 'runa'),
+  hab_toque_funesto: emblema('mao', 'caveira'),
+  hab_dardo_funesto: emblema('caveira', 'runa'),
+  hab_dizimo_vital: emblema('gota', 'espada'),
+  hab_garras_do_ossuario: emblema('caveira', 'pedra'),
+  hab_ceifa_de_almas: emblema('foice', 'espada'),
+  hab_mortalha_funebre: emblema('caveira', 'escudo'),
+  hab_investida_de_escudo: emblema('investida', 'escudo'),
+  hab_brado_onda: emblema('eco', 'grito'),
+  hab_brado_onda_frenesi: emblema('fogo', 'grito'),
+  hab_desafio: emblema('grito', 'caveira'),
+  hab_salto_esmagador: emblema('martelo', 'investida'),
+  hab_contragolpe: emblema('espada', 'escudo'),
+  hab_contragolpe_arco: emblema('arco', 'espada'),
+  hab_contragolpe_giro: emblema('espada', 'redemoinho'),
+  hab_sobrecarga_arcana: emblema('runa', 'cometa'),
+  hab_piscar: emblema('faisca', 'teleporte'),
+  hab_piscar_eco: emblema('teleporte', 'explosao'),
+  hab_orbe_instavel: emblema('relogio', 'cometa'),
+  hab_flecha_explosiva: emblema('flecha', 'explosao'),
+  hab_marca_do_cacador: emblema('olho', 'alvo'),
+  hab_explosao_cadaverica: emblema('explosao', 'caveira'),
+  hab_levante_profano: emblema('caveira', 'invocar'),
+  hab_mergulho: emblema('seta_baixo', 'asa'),
+  hab_grito_do_falcao: emblema('asa', 'grito'),
+  hab_vigia: emblema('olho', 'aviso'),
+  hab_rasante: emblema('asa', 'investida'),
+  hab_tempestade_de_penas: emblema('asa', 'invocar'),
+  hab_retorno_ao_punho: emblema('manopla', 'cura'),
+  hab_presa_dupla: emblema('asa', 'espada'),
+  hab_presa_dupla_falcao: emblema('multi', 'asa'),
+  hab_dissipar: emblema('silencio', 'runa'),
+  hab_runa_amplificadora: emblema('eco', 'runa'),
+  hab_impulso: emblema('seta_cima', 'botas'),
+  hab_rastro_igneo: emblema('botas', 'fogo'),
+  hab_anel_de_chamas: emblema('fogo', 'nova'),
+  hab_anel_de_chamas_pulso: emblema('eco', 'nova'),
+  hab_incinerar: emblema('explosao', 'fogo'),
+  hab_seiva_corrosiva: emblema('gota', 'veneno'),
+  hab_pedregulho: emblema('martelo', 'pedra'),
+  hab_asas_da_aurora: emblema('estrela', 'asa'),
+  hab_agulha_mental: emblema('adaga', 'olho'),
+  hab_pressagio: emblema('ampulheta', 'olho'),
+  hab_foco_arcano: emblema('olho', 'runa'),
+  hab_sangue_quente: emblema('sangue', 'fogo'),
+  hab_brasa_interior: emblema('cura', 'fogo'),
+  hab_imunidade_adquirida: emblema('escudo', 'veneno'),
+  hab_toxinas_potentes: emblema('pocao', 'veneno'),
+  hab_peso_da_rocha: emblema('seta_baixo', 'pedra'),
+  hab_silhueta_esquiva: emblema('botas', 'fantasma'),
+  hab_graca: emblema('cura', 'estrela'),
+  hab_zelo: emblema('escudo', 'estrela'),
+  hab_mente_blindada: emblema('escudo', 'olho'),
+  hab_pressao_mental: emblema('empurrar', 'olho'),
+  hab_basico_montante: emblema('martelo', 'espada'),
+  hab_basico_espada: emblema('escudo', 'espada'),
+  hab_basico_sabre: emblema('redemoinho', 'espada'),
+  hab_basico_mangual: emblema('corrente', 'maca'),
+  hab_basico_rapieira: emblema('lanca', 'adaga'),
+  hab_basico_arcocurto: emblema('botas', 'arco'),
+  hab_basico_arco: emblema('flecha', 'arco'),
+  hab_basico_elfico: emblema('runa', 'arco'),
+  hab_basico_chifre: emblema('caveira', 'arco'),
+  hab_basico_arcoguerra: emblema('espada', 'arco'),
+  hab_basico_arcocaca: emblema('olho', 'arco'),
+  hab_basico_codice: emblema('pergaminho', 'tomo'),
+  hab_basico_mares: emblema('gota', 'tomo'),
+  hab_basico_estelar: emblema('estrela', 'tomo'),
+  hab_basico_prisma: emblema('faisca', 'tomo'),
+  hab_basico_espelhos: emblema('espelhar', 'tomo'),
+  hab_basico_orbital: emblema('ciclo', 'tomo'),
+  hab_basico_vazio: emblema('fantasma', 'tomo'),
+  hab_basico_praga: emblema('veneno', 'cajado'),
+  hab_basico_cova: emblema('caveira', 'cajado'),
+  hab_basico_lamento: emblema('grito', 'cajado'),
+  hab_basico_sanguineo: emblema('sangue', 'cajado'),
+  hab_basico_espectro: emblema('fantasma', 'cajado'),
+  hab_basico_colheita: emblema('gota', 'foice'),
+  hab_basico_adaga: emblema('sangue', 'adaga'),
+  hab_basico_machadinha: emblema('longo', 'machado'),
+  hab_basico_arpeu: emblema('lanca', 'corrente'),
+  hab_basico_falcoeiro: emblema('asa', 'bumerangue'),
+  hab_basico_serrilhado: emblema('espada', 'bumerangue'),
+  hab_solo_amaldicoado: emblema('pedra', 'caveira'),
+  hab_bumerangue: emblema('ciclo', 'bumerangue'),
+  hab_invocar_ossuario: emblema('foice', 'invocar'),
+  hab_pedra_arremessada: emblema('mao', 'pedra'),
+  hab_salto_do_duende: emblema('botas', 'investida'),
+  hab_runa_do_medroso: emblema('aviso', 'runa'),
+  hab_leitura_estouro: emblema('martelo', 'explosao'),
+  hab_leitura_golpe_area: emblema('explosao', 'martelo'),
+  hab_leitura_hesitacao: emblema('relogio', 'mao'),
+  hab_leitura_medo: emblema('olho', 'caveira'),
+  hab_leitura_provocar: emblema('alvo', 'grito'),
+  hab_leitura_onda_runa: emblema('livro', 'runa'),
+  hab_leitura_revelar: emblema('lupa', 'olho'),
+  hab_leitura_contagio: emblema('grupo', 'veneno'),
+  hab_leitura_detonar: emblema('fogo', 'caveira'),
+  hab_leitura_atrair: emblema('corrente', 'puxar'),
+  hab_leitura_armadilha: emblema('botas', 'teia'),
+  hab_leitura_feras_voltam: emblema('grupo', 'invocar'),
+  hab_leitura_sombra: emblema('olho', 'fantasma'),
+  hab_leitura_golpe_ceifador: emblema('espada', 'foice'),
+  hab_combo_saraivada_central: emblema('multi', 'flecha'),
+  hab_combo_missil_do_orbe: emblema('cometa', 'raio'),
+  hab_combo_pulso_orbe: emblema('cometa', 'explosao'),
+  hab_troca_de_companheiro: emblema('grupo', 'troca'),
+  hab_rajada: emblema('flecha', 'redemoinho'),
+  hab_caco_de_vidro: emblema('gelo', 'flecha'),
+  hab_inspirar_fornalha: emblema('mao', 'redemoinho'),
+  hab_soprar_fornalha: emblema('grito', 'fogo'),
+  hab_toque_silente: emblema('silencio', 'gelo'),
+  hab_estilhaco_gelido: emblema('espada', 'gelo'),
+  hab_erguer_estatua: emblema('invocar', 'gelo'),
+  hab_faisca_da_bobina: emblema('faisca', 'raio'),
+  hab_sorver_seiva: emblema('gota', 'sangue'),
+  hab_cogumelo_bomba: emblema('explosao', 'veneno'),
+  hab_cogumelo_bomba_rapido: emblema('relogio', 'veneno'),
+  hab_picadas: emblema('flecha', 'veneno'),
+  hab_mordida_faminta: emblema('luvas', 'caveira'),
+  hab_bocejo: emblema('silencio', 'olho'),
+  hab_lasca_de_espelho: emblema('espelhar', 'olho'),
+  hab_fio_cortante: emblema('espada', 'olho'),
+  hab_olho_do_obelisco: emblema('olho', 'pedra'),
+  hab_faisca_de_vela: emblema('fogo', 'estrela'),
+  hab_pregacao: emblema('pergaminho', 'estrela'),
+  hab_flagelo: emblema('grito', 'espada'),
+  hab_sopro_de_pluma: emblema('asa', 'redemoinho'),
+  hab_flecha_de_vento: emblema('asa', 'flecha'),
+  hab_lufada: emblema('gota', 'redemoinho'),
+  hab_toque_glacial: emblema('mao', 'gelo'),
+  hab_toque_do_vazio: emblema('fantasma', 'caveira'),
+  hab_raio_do_juizo: emblema('raio', 'estrela'),
+  hab_garra_de_harpia: emblema('luvas', 'espada'),
+  hab_chamar_pedras: emblema('pedra', 'invocar'),
+  hab_chamar_enxame: emblema('veneno', 'invocar'),
+  hab_chamar_escultores: emblema('martelo', 'invocar'),
+  hab_ult_aniquilacao_1: emblema('explosao', 'coroa'),
+  hab_ult_execucao_presa_1: emblema('alvo', 'coroa'),
+  hab_ult_contragolpe_1: emblema('espada', 'coroa'),
+  hab_ult_cometa_1: emblema('cometa', 'coroa'),
+  hab_ult_carcere_1: emblema('corrente', 'coroa'),
+  hab_ult_bastiao_1: emblema('escudo', 'coroa'),
+  hab_fusao_invocacao_no_fim: emblema('invocar', 'coroa'),
+  hab_ult_tempestade_de_passos_1: emblema('botas', 'raio'),
+  hab_fusao_borda: emblema('anel', 'coroa'),
+  hab_etapa_glifos_arcanos: emblema('runa', 'coroa'),
+  hab_etapa_circulo_restauracao: emblema('cura', 'coroa'),
+  hab_etapa_barreira_arcana: emblema('barreira', 'coroa'),
+  hab_etapa_onda_de_laminas: emblema('leque', 'espada'),
+  hab_etapa_grito_de_guerra: emblema('grito', 'coroa'),
+  hab_etapa_parede_de_escudos: emblema('escudo', 'barreira'),
+  hab_etapa_saraivada: emblema('chuva', 'flecha'),
+  hab_etapa_unguento_do_cacador: emblema('pocao', 'alvo'),
+  hab_etapa_cerca_de_armadilhas: emblema('teia', 'barreira'),
+  hab_voo_arcano: emblema('asa', 'runa'),
+  hab_acelerar: emblema('botas', 'relogio'),
+  hab_ancora_runica: emblema('corrente', 'runa'),
+  hab_chegada: emblema('flecha', 'corrente'),
+  hab_salto_atras: emblema('botas', 'seta_esquerda'),
+  hab_camuflagem: emblema('capa', 'olho'),
+  hab_salto_de_guerra: emblema('botas', 'martelo'),
+  hab_arremetida: emblema('investida', 'manopla'),
+  hab_marcha_de_guerra: emblema('botas', 'escudo'),
+  hab_forma_de_nevoa: emblema('fantasma', 'gota'),
+  hab_troca_de_corpo: emblema('troca', 'caveira'),
+  hab_posto_dos_mortos: emblema('caveira', 'refugio'),
+  hab_falcao_carrega: emblema('asa', 'mao'),
+  hab_lobo: emblema('investida', 'luvas'),
+  hab_urso: emblema('manopla', 'escudo'),
+  hab_chamado: emblema('grito', 'grupo'),
+  hab_arremesso: emblema('asa', 'seta_cima'),
+  hab_disparada: emblema('botas', 'redemoinho'),
+  hab_contencao: emblema('barreira', 'manopla'),
+} as const;
+
 export type IdIcone = keyof typeof ICONES;
 
 export const IDS_ICONE = Object.keys(ICONES) as IdIcone[];
@@ -151,9 +357,52 @@ export function ehIcone(v: unknown): v is IdIcone {
   return typeof v === 'string' && Object.prototype.hasOwnProperty.call(ICONES, v);
 }
 
+/** Um ícone calculado leva a identidade da magia e os símbolos que entram no desenho. */
+export function idDoIconeDeMagia(id: string, simbolos: readonly string[]): string {
+  return `${id}!${simbolos.join('+')}`;
+}
+
+function glifo(id: string): string | null {
+  if (!ehIcone(id)) return ehSigilo(id) ? mioloDoSigilo(id) : null;
+  const corpo = ICONES[id].replace(/class="F"/g, 'fill="currentColor"');
+  return `<g transform="scale(2)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${corpo}</g>`;
+}
+
+/** Desenha a mesma insígnia no HUD e nas texturas. Somente os desenhos do catálogo entram no SVG. */
+export function mioloDaMagia(id: string): string | null {
+  const corte = id.indexOf('!');
+  if (corte < 0) return null;
+  const chave = id.slice(0, corte);
+  const gerada = /^g_[0-9a-z]+_[0-9]+$/.test(chave);
+  if (!gerada && !/^f__[a-z0-9_]+$/.test(chave)) return null;
+  const simbolos = id.slice(corte + 1).split('+');
+  if (simbolos.length > (gerada ? 1 : 4)) return null;
+  const tinta = hashTexto(chave);
+  const cor = `hsl(${tinta % 360} 72% 72%)`;
+  const esmalte = `#${(tinta >>> 8).toString(16).padStart(6, '0')}`;
+  const aro = gerada ? '<circle cx="24" cy="24" r="22"/>' : '<path d="m24 1 21 11v24L24 47 3 36V12Z"/>';
+  let miolo = `<g fill="#171520" stroke="${cor}" stroke-width="2">${aro}</g>`;
+  const posicoes = [simbolos.length === 1 ? 'translate(6 6) scale(.75)' : 'translate(2 2) scale(.75)',
+    'translate(23 22) scale(.5)', 'translate(0 30) scale(.36)', 'translate(31 0) scale(.35)'];
+  for (const [i, simbolo] of simbolos.entries()) {
+    const arte = !gerada && simbolo.startsWith('g_') ? mioloDaMagia(simbolo) : glifo(simbolo);
+    const posicao = posicoes[i];
+    if (!arte || !posicao) return null;
+    miolo += `<g transform="${posicao}" color="#fff1d9">${arte}</g>`;
+  }
+  const marcas = Array.from({ length: 4 }, (_, i) => {
+    const x = 13 + i * 7;
+    const altura = 2 + ((tinta >>> (i * 4)) & 7);
+    return `M${x} 5v${altura}`;
+  }).join('');
+  return miolo + `<path d="${marcas}" stroke="${esmalte}" stroke-width="2.2" stroke-linecap="round"/>`;
+}
+
 /** O SVG completo (texto), para virar imagem ou textura no canvas; id desconhecido usa `circulo`. */
 export function svgDoIcone(id: string, cor = '#ffffff', tamanho = 48): string {
   // D-175: o sigilo tem as cores dele (não leva a cor pedida).
+  const magia = mioloDaMagia(id);
+  if (magia) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="${tamanho}" height="${tamanho}">${magia}</svg>`;
   if (ehSigilo(id)) return svgDoSigilo(id, tamanho);
   const miolo = (ehIcone(id) ? ICONES[id] : ICONES.circulo).replace(/class="F"/g, `fill="${cor}"`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${tamanho}" height="${tamanho}" fill="none" stroke="${cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${miolo}</svg>`;

@@ -181,7 +181,7 @@ export function aprenderPorLivro(e: Entidade, ctx: ContextoSimulacao, id: string
 }
 
 /** Marco 52 (D-198): a skill foi consumida numa fusão (e por isso volta de graça)? */
-export const reaprendivel = (bolsa: Pick<Bolsa, 'consumidas'>, id: string): boolean => (bolsa.consumidas?.[id] ?? 0) > 0;
+export const reaprendivel = (bolsa: Pick<Bolsa, 'consumidas'>, id: string): boolean => Object.hasOwn(bolsa.consumidas ?? {}, id);
 
 /** D-198: reaprende na hora, no rank 1, com a compreensão adiantada pelas vezes que a skill foi consumida. */
 function reaprender(e: Entidade, ctx: ContextoSimulacao, id: string, tick: number, saida: EventoSimulacao[]): void {

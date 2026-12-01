@@ -3944,7 +3944,6 @@ body:not(.toque) .botao-acao.centralizar.flutuante {
 .orbe-skill { --compreensao: 0%; position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 76px; padding: 8px 4px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--cor-elemento) 60%, transparent); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--cor-elemento) 35%, transparent), rgba(10, 8, 14, 0.9) 70%); color: var(--texto); cursor: grab; font: inherit; font-size: 0.75rem; }
 .orbe-skill::before { content: ''; position: absolute; inset: -3px; border-radius: 14px; padding: 2px; background: conic-gradient(var(--cor-elemento) var(--compreensao), transparent 0); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 .orbe-skill .icone { width: 26px; height: 26px; filter: drop-shadow(0 0 6px var(--cor-elemento)); }
-.orbe-skill.bloqueado { opacity: 0.6; }
 .orbe-skill.na-bancada { outline: 2px solid var(--cor-elemento); }
 .orbe-skill.orbe-fusao { border-style: double; border-width: 3px; }
 .nome-orbe { text-align: center; line-height: 1.1; }
