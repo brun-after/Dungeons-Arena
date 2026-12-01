@@ -1622,7 +1622,7 @@
       "elementos": ["sagrado"],
       "formas": {
         "comum": { "nome": "Escudo", "genero": "m" },
-        "epica": { "nome": "Égide da guarda", "genero": "f" },
+        "epica": { "nome": "Égide da guarda", "genero": "f", "texto": "Seus escudos absorvem 15% mais dano e duram 15% mais.", "ganchos": [{"quando":"passivo","efeito":{"escudoPct":15}}] },
         "lendaria": {
           "nome": "Muralha viva",
           "genero": "f",
@@ -1661,7 +1661,7 @@
       "elementos": [],
       "formas": {
         "comum": { "nome": "Aljava", "genero": "f" },
-        "epica": { "nome": "Aljava do batedor", "genero": "f" },
+        "epica": { "nome": "Aljava do batedor", "genero": "f", "texto": "Um crítico com uma habilidade de flechas acelera você em 15% por 2 s.", "ganchos": [{"quando":"aoCritico","se":{"tag":"flechas"},"efeito":{"aplicar":{"tipo":"acelerado","duracaoMs":2000,"pct":15},"em":"portador"}}] },
         "lendaria": {
           "nome": "Aljava das brasas",
           "genero": "f",

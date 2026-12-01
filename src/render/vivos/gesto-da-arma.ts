@@ -1,3 +1,4 @@
+import { desenhoDeAljava, habilidadesDosInstrumentos, instrumentoDoDesenho, ehVariante } from '../../data/instrumentos';
 import type { Bone, Object3D } from 'three';
 import { puxarCorda } from './corda-do-arco';
 import { armaPorBasico } from '../../data/basicos-do-arsenal';
@@ -34,12 +35,33 @@ const gestos: Readonly<Record<string,Gesto>> = {
   sanguineo:['Spell_Simple_Shoot',0.44,0.24,0.44,-0.32,0.36,0.73], espectro:['Spell_Simple_Shoot',-0.25,0.42,-0.32,0.32,-0.46,-0.25],
   colheita:['Sword_Regular_C',0.65,-0.36,0.31,-0.58,-1.14,0.87],
 };
+const gestosFixos: Readonly<Record<string,Gesto>> = {
+  'fixo-machado_orc': ['TreeChopping_Loop', 0.68, -0.71, 0.52, -0.48, 0, 0],
+  'fixo-adaga': ['OverhandThrow', -0.19, -0.17, 0.47, 0.62, 0, 0],
+  'fixo-arco_de_madeira_antiga': ['Pistol_Shoot', 0.49, -0.13, 0.62, -0.26, -0.32, 0.24],
+};
+const gestosPorForma = new Map<string,Gesto>();
+for (const arma of armaPorBasico.values()) {
+  const g = gestos[arma.id];
+  if (!g) continue;
+  const [clipe, peito, braco, cotovelo, punho, recuo, impacto] = g;
+  const arco = clipe === 'Pistol_Shoot', lancada = arma.familia === 'arremesso';
+  // A forma épica arma o golpe junto ao corpo. A lendária abre a guarda lateralmente.
+  // A última antecipa a rotação do peito e termina com extensão do braço.
+  const chave = 'arma-' + arma.id + '~';
+  gestosPorForma.set(chave + 'epica', [clipe, peito*0.82, braco-0.14, cotovelo+0.16, punho+0.07, recuo-0.12, impacto]);
+  gestosPorForma.set(chave + 'lendaria', [clipe, peito+0.16, braco+0.19, cotovelo*0.76, punho-(arco ? 0.06 : 0.19), recuo, impacto+0.12]);
+  gestosPorForma.set(chave + 'ultima', [clipe, peito+(lancada ? -0.27 : 0.26), braco-0.08, cotovelo-0.21, punho+(arco ? -0.12 : 0.24), recuo-0.17, impacto+0.21]);
+}
 export function gestoDoPedido(p: PedidoVivo) {
-  if (!['guerreiro','arqueiro','mago','necromante','aventureiro'].includes(p.modelo) || p.estado==='golpeGiro') return;
-  const id = p.golpe?.habilidade;
-  // Habilidades especiais conservam a sua coreografia. Pré-visualizações podem pedir a pose pelo desenho.
-  const desenho = id ? armaPorBasico.get(id)?.id : p.desenhos?.arma_principal?.split('~')[0]?.replace(/^arma-/,'');
-  return desenho ? gestos[desenho] : undefined;
+  if (!['guerreiro','arqueiro','mago','necromante','aventureiro'].includes(p.modelo)) return;
+  const habilidade = p.golpe?.habilidade;
+  const basico = habilidade ? armaPorBasico.get(habilidade) : undefined;
+  if (habilidade && !basico) return;
+  const desenho = p.desenhos?.[p.golpe?.esquerda ? 'arma_secundaria' : 'arma_principal'];
+  const id = desenho?.split('~')[0]?.replace(/^arma-/, '');
+  const proprio = desenho ? gestosFixos[desenho] ?? gestosPorForma.get(desenho) : undefined;
+  return proprio ?? gestos[basico?.id ?? id ?? ''];
 }
 export function faseDoGesto(p: PedidoVivo) {
   const g=p.golpe;
@@ -64,6 +86,25 @@ export function posarGesto(ossos: readonly Bone[], p: PedidoVivo, gesto: Gesto) 
     if(osso.name==='hand_'+lado) osso.rotateX(punho*(carga-1.6*solta));
     if(gesto[0]==='Pistol_Shoot' && osso.name==='upperarm_'+oposto) osso.rotateZ(-sinal*(0.24+carga*0.42)*Math.min(1,carga+solta));
     if(gesto[0]==='Pistol_Shoot' && osso.name==='lowerarm_'+oposto) osso.rotateY(sinal*cotovelo*(carga-solta)*1.55);
+  }
+}
+
+export function posarBracoDeApoio(ossos: readonly Bone[], p: PedidoVivo, ativo: boolean) {
+  if (!ativo || !p.golpe) return;
+  const {carga,solta} = faseDoGesto(p);
+  const instrumento = instrumentoDoDesenho(p.desenhos?.arma_secundaria);
+  const especial = instrumento && ehVariante(instrumento) && p.golpe.habilidade === habilidadesDosInstrumentos[instrumento];
+  const defesa = p.secundaria?.modelo === 'escudo' && (especial || p.golpe.habilidade === 'investida_de_escudo');
+  const flecha = desenhoDeAljava(p.desenhos?.arma_secundaria) && (especial || gestoDoPedido(p)?.[0] === 'Pistol_Shoot');
+  const progressao = p.golpe.desdeMs === null ? (p.golpe.preparo ?? 0)/0.3 : p.golpe.comPreparo ? 1 : p.golpe.desdeMs/90;
+  const alcance = (p.golpe.esquerda || flecha) && progressao < 1 ? Math.sin(Math.PI*Math.max(0,progressao)) : 0;
+  if (!defesa && !alcance) return;
+  for (const b of ossos) {
+    if (b.name === 'upperarm_l') {
+      b.rotateZ(-(defesa ? 0.55*(carga+solta) : alcance*0.82));
+      b.rotateY(defesa ? 0.28*solta : -0.44*alcance);
+    }
+    if (b.name === 'lowerarm_l') b.rotateY(defesa ? 0.46*carga : 0.79*alcance);
   }
 }
 

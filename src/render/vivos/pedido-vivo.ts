@@ -4,6 +4,7 @@ import type { AparenciaEquipada } from '../../entities/entidade';
 import type { Equipamento3d } from '../adornos';
 import type { EstadoPersonagem } from '../quadros-personagem';
 import type { PedidoVivo } from './palco-vivo';
+import { grauDe } from '../../progression/graus';
 import { pecasDoPedido, realceDe } from './vestes-vivas';
 
 /** O pedido do quadro a partir do que o desenho das entidades já calcula (sprites.ts). */
@@ -34,7 +35,7 @@ export function pedidoVivo(
   // Só no servidor de desenvolvimento: `&vestir=N` veste todas as peças (e as armas) no grau N, para revisar o visual.
   const vestir = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('vestir') ?? Number.NaN) : Number.NaN;
   if (vestir >= 0 && vestir <= 5) {
-    return { id, modelo, desenhos, acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo, vestir), realce, estado, tempoMs, fracao, angulo, golpe, arma: arma && { ...arma, grau: vestir }, secundaria: secundaria && { ...secundaria, grau: vestir } };
+    return { id, modelo, desenhos, grauDoApoio: grauDe(aparencia?.raridadeSecundaria), acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo, vestir), realce, estado, tempoMs, fracao, angulo, golpe, arma: arma && { ...arma, grau: vestir }, secundaria: secundaria && { ...secundaria, grau: vestir } };
   }
-  return { id, modelo, desenhos, acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo), realce, estado, tempoMs, fracao, angulo, golpe, arma, secundaria };
+  return { id, modelo, desenhos, grauDoApoio: grauDe(aparencia?.raridadeSecundaria), acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo), realce, estado, tempoMs, fracao, angulo, golpe, arma, secundaria };
 }

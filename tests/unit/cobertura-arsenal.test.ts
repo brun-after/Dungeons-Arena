@@ -6,14 +6,21 @@ import legadas from '../../src/data/itens-base.json';
 import armas from '../../src/data/armas.json';
 import habilidades from '../../src/data/skills.json';
 import { gestoDoPedido } from '../../src/render/vivos/gesto-da-arma';
-import { RASTROS_DO_ARSENAL } from '../../src/render/vfx/familias/rastros-do-arsenal';
+import { ASSINATURAS } from '../../src/render/vfx/assinaturas';
+import type { AssinaturaVisual } from '../../src/combat/assinaturas-visuais';
+import { estadoDoPersonagem } from '../../src/render/quadros-personagem';
+import type { Golpe } from '../../src/render/caminhada';
+import { RARIDADES } from '../../src/modos/modo';
+import { idFundido } from '../../src/progression/fusao-elemental';
+import { idEngastado } from '../../src/progression/engaste';
 import { desenhoEquipado, estiloDoEquipamento } from '../../src/data/desenho-equipado';
 import { formaDoDesenho } from '../../src/data/formas-visuais';
-import { FORMAS_ITEM, idItemBase } from '../../src/progression/gerar-item-base';
+import { FORMAS_ITEM, idItemBase, variacoesDeItem } from '../../src/progression/gerar-item-base';
 import { idItemGerado } from '../../src/progression/gerar-item';
 import { contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
-const itens = contexto(faseDeTexto(SALA_ABERTA)).conteudo.itens;
+const conteudo = contexto(faseDeTexto(SALA_ABERTA)).conteudo;
+const itens = conteudo.itens;
 const arte = (id: string) => existsSync(new URL('../../src/assets/inventario/'+id+'.webp',import.meta.url));
 function conferir(id: string) {
   const item=itens.get(id);
@@ -31,7 +38,7 @@ function conferir(id: string) {
 describe('cobertura do inventário e dos modelos equipados',()=>{
   it('resolve os equipamentos fixos e as bases dos itens antigos pelo catálogo real',()=>{
     for(const item of catalogo.itens.filter(i=>i.tipo==='equipamento')) conferir(item.id);
-    for(const b of legadas.bases) conferir(idItemGerado(b.base,1,'comum',1));
+    for(const b of legadas.bases) for (const raridade of RARIDADES) conferir(idItemGerado(b.base,1,raridade,1));
   });
   it('distingue as quatro construções de cada base, com miniatura para a direção sorteada',()=>{
     for(const b of bases.bases) {
@@ -39,14 +46,58 @@ describe('cobertura do inventário e dos modelos equipados',()=>{
       expect(new Set(motivos).size,b.base).toBe(FORMAS_ITEM.length);
     }
   });
-  it('atribui um gesto a cada básico e uma esteira aos projéteis das armas com forma',()=>{
-    for(const arma of Object.values(armas.armas)) {
-      const h=habilidades.habilidades.find(h=>h.id===arma.basico);
-      expect(gestoDoPedido({id:'teste',modelo:'guerreiro',estado:'golpe',arma:null,secundaria:null,pecas:{},fracao:0.5,tempoMs:0,angulo:0,
-        golpe:{habilidade:arma.basico,variacao:0,preparo:null,desdeMs:20,comPreparo:true}}),arma.basico).toBeDefined();
-      const assinatura=h?.visual?.assinatura;
-      if(h?.politicaImpacto==='projetil' && assinatura?.startsWith('arma_'))
-        expect(RASTROS_DO_ARSENAL[assinatura]?.length,arma.basico).toBeGreaterThan(0);
+  it('encontra a miniatura nas três direções para cada forma e afinidade permitida', () => {
+    for (const {base, forma, elemento} of variacoesDeItem(conteudo.itensComFormas)) {
+      const estilos = new Set<string>();
+      for (let semente = 1; semente <= 120 && estilos.size < 3; semente++) {
+        const id = idItemBase(base, forma, elemento, 1, semente);
+        const item = itens.get(id);
+        if (!item) throw Error(id);
+        const estilo = estiloDoEquipamento(item);
+        if (!estilos.has(estilo)) conferir(id);
+        estilos.add(estilo);
+      }
+      expect([...estilos].sort(), [base, forma, elemento].join('/')).toEqual(['arcana','colorida','medieval']);
+    }
+  });
+  it('mantém a família e a construção depois da fusão e do engaste', () => {
+    const ids = [
+      ...catalogo.itens.filter(i => i.tipo === 'equipamento').map(i => i.id),
+      ...legadas.bases.map(b => idItemGerado(b.base, 1, 'raro', 7)),
+      ...variacoesDeItem(conteudo.itensComFormas).map(v => idItemBase(v.base, v.forma, v.elemento, 1, 29)),
+    ];
+    for (const id of ids) {
+      const forma = conferir(id);
+      const fundido = idFundido('fogo', 2, id);
+      for (const derivado of [fundido, idEngastado(['escama_ignea'], id), idEngastado(['escama_ignea'], fundido)]) {
+        const obtida = conferir(derivado);
+        expect([obtida.base, obtida.motivo], derivado).toEqual([forma.base, forma.motivo]);
+      }
+    }
+  });
+  it('resolve o gesto nas duas mãos e os projéteis dos básicos, inclusive os iniciais', () => {
+    for (const [id,arma] of Object.entries(armas.armas)) {
+      const h = habilidades.habilidades.find(h => h.id === arma.basico);
+      if (!h) throw Error(arma.basico);
+      const estado = estadoDoPersonagem({ morto:false, golpeando:true, andando:false, conjurando:false, golpe:arma.golpe as Golpe });
+      for (const modelo of conteudo.classes.keys()) for (const esquerda of [false,true]) {
+        const gestos = new Set<string>();
+        const slot = esquerda ? 'arma_secundaria' : 'arma_principal';
+        const formas = bases.bases.some(b => b.base === id) ? FORMAS_ITEM : ['comum'];
+        for (const forma of formas) {
+          const desenho = 'arma-' + id + (forma === 'comum' ? '' : '~' + forma);
+          const gesto = gestoDoPedido({id:'teste',modelo,estado,arma:null,secundaria:null,pecas:{},desenhos:{[slot]:desenho},fracao:0.5,tempoMs:0,angulo:0,
+            golpe:{habilidade:arma.basico,esquerda,variacao:0,preparo:null,desdeMs:20,comPreparo:true}});
+          expect(gesto, desenho).toBeDefined();
+          gestos.add(JSON.stringify(gesto));
+        }
+        expect(gestos.size, id).toBe(formas.length);
+      }
+      if (h.politicaImpacto === 'projetil') {
+        const visual = ASSINATURAS[h.visual?.assinatura as AssinaturaVisual];
+        expect(visual.corpo?.length, id).toBeGreaterThan(0);
+        expect(visual.rastro?.length, id).toBeGreaterThan(0);
+      }
     }
   });
 });

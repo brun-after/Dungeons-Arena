@@ -1,3 +1,4 @@
+import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara } from './movimento-visual';
@@ -35,6 +36,9 @@ import { Figura3d } from './figura-3d';
 import { chaveDaSkin, chaveDoChefe, type PalcoVivo } from './vivos/palco-vivo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo, type DonoDoProjetil } from './armas-em-voo';
+import { textoIndicador, forcaDoIndicador, faseDe } from './indicador-entidade';
+export { forcaDoIndicador } from './indicador-entidade';
+import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
 import { quadroDoToken, type MomentoDoQuadro } from './quadro-membros';
@@ -106,33 +110,6 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
     case 'jogador':
       return g.circle(0, 0, r).fill(cor).stroke(contorno);
   }
-}
-
-/** "?" enquanto hesita; "!" por um segundo ao começar a perseguir. */
-function textoIndicador(e: Entidade, tick: number): string {
-  if (!e.ia || e.morto) return '';
-  if (e.ia.modo === 'hesitando') return '?';
-  if (e.ia.modo === 'perseguindo' && tick - e.ia.modoDesdeTick < 60) return '!';
-  return e.ia.especial === 'descanso' ? 'z' : ''; // D-135: o armadilheiro descansando (a hora de bater nele).
-}
-
-/**
- * Ajuste de 15/10/2026 (D-060): o "?" ganha força com o progresso da hesitação e fica apagado enquanto o alvo está
- * fora da zona de atenção. Sem os dados (estado público da arena), aparece inteiro.
- */
-export function forcaDoIndicador(e: Entidade, tick: number): number {
-  const ia = e.ia;
-  if (ia?.modo !== 'hesitando' || ia.hesitacaoAteTick <= ia.modoDesdeTick) return 1;
-  if (ia.foraDaZonaTicks > 0) return 0.3;
-  const progresso = Math.min(1, Math.max(0, (tick - ia.modoDesdeTick) / (ia.hesitacaoAteTick - ia.modoDesdeTick)));
-  return 0.45 + 0.55 * progresso;
-}
-
-/** Fase da caminhada por entidade, para criaturas iguais não andarem em uníssono. */
-function faseDe(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return ((h >>> 0) % 1000) / 500;
 }
 
 export interface OpcoesEntidades {
@@ -239,12 +216,13 @@ interface Marcador {
   acaoId: number | null;
   ataqueDesdeMs: number;
   /** D-194: a última ação lançada, quando e para onde, para a pose segurar (e olhar para lá) enquanto a magia vive. */
-  lancada: { acaoId: number; emMs: number; angulo: number; viva?: boolean } | null;
+  lancada: { acaoId: number; emMs: number; angulo: number; secundaria: boolean; viva?: boolean } | null;
   anguloAcao: number;
   /** Marco 24 (D-098): o golpe da última ação (pela chave), que a pose anima. */
   golpe: Golpe | null;
   chaveGolpe: string;
   habilidadeGolpe?: string;
+  maoSecundaria?: boolean;
   /**
    * Marco 37 (05/11/2026): o tempo do golpe no corpo 3D e no atlas. Quantos golpes já começaram (alterna as
    * variações), a conjuração da última ação (ms), se ela é física e quanto dela já passou.
@@ -371,7 +349,7 @@ export class CamadaEntidades {
 
       // O ataque sai no lançamento: a ação em curso some (ou troca) e o empurrão começa.
       const acaoAtual = e.acao?.acaoId ?? null;
-      if (m.acaoId !== null && acaoAtual !== m.acaoId) [m.ataqueDesdeMs, m.lancada] = [agoraMs, { acaoId: m.acaoId, emMs: agoraMs, angulo: m.anguloAcao }];
+      if (m.acaoId !== null && acaoAtual !== m.acaoId) [m.ataqueDesdeMs, m.lancada] = [agoraMs, { acaoId: m.acaoId, emMs: agoraMs, angulo: m.anguloAcao, secundaria: !!m.maoSecundaria }];
       if (acaoAtual !== null && acaoAtual !== m.acaoId) m.golpes++;
       m.acaoId = acaoAtual;
       // 21/11/2026 (D-194): a mão segue estendida, virada para o alvo (mesmo andando para outro lado), enquanto a magia
@@ -407,6 +385,7 @@ export class CamadaEntidades {
       const golpeando = agoraMs - m.ataqueDesdeMs < duracaoDoGolpe(m.golpe) && !e.morto;
       const escolha = this.fonteDe(e, ctx, iso, { tMs: agoraMs, andando, golpeando, reduzido: reduzido || e.morto, fixo: ajuste?.quadro ?? null }, ajuste?.modelo);
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
+      if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
       if (e.acao && escolha && m.chaveGolpe !== e.acao.chave) {
         m.habilidadeGolpe = e.acao.habilidadeId;
         m.golpe = golpeDaAcao(ctx, e, e.acao.chave, escolha.modelo);
@@ -540,6 +519,10 @@ export class CamadaEntidades {
     const branca = !e.morto && (this.o.armaBranca?.(e, q.tick) ?? false);
     const brilho = !branca ? 0 : q.reduzido ? 0.65 : 0.55 + 0.25 * Math.sin((2 * Math.PI * q.agoraMs) / PULSO_ARMA_MS);
     m.rig.adornar(adorno?.atras ?? null, adorno?.frente ?? null, adorno?.arma ?? null, adorno?.pivo, adorno?.armaBranca ?? null, brilho, adorno?.secundaria ?? null);
+    const uso = faseDoSaque({esquerda:!!m.maoSecundaria, preparo:q.preparo, desdeMs:e.acao ? null : ataqueMs, comPreparo:m.conjuraMs>=150, variacao:0}, !e.morto && (!!e.acao || ataqueMs < duracaoDoGolpe(m.golpe)));
+    const secundaria = e.aparencia?.secundaria;
+    const reserva = !!secundaria && secundaria !== 'escudo';
+    m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira,e.aparencia?.acabamentos?.arma_secundaria);
     const f = escolha.fonte;
     m.topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
   }
@@ -566,7 +549,7 @@ export class CamadaEntidades {
     };
     // A arma na mão vale também de cima (o projétil das armas de arremesso tem a forma dela).
     const equipamento = equipamento3d(escolha.modelo, e.aparencia, existeArma3d, existeAtlas);
-    m.dono3d = { modelo: escolha.modelo, arma: equipamento?.arma ?? null, secundaria:equipamento?.secundaria ?? null };
+    m.dono3d = { modelo: escolha.modelo, arma: equipamento?.arma ?? null, secundaria:equipamento?.secundaria ?? null, acaoSecundaria:m.lancada?.secundaria ? m.lancada.acaoId : undefined };
     if (!q.iso || escolha.proprio) return esconder();
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
@@ -581,7 +564,7 @@ export class CamadaEntidades {
       ? progressoDoGolpe(perfil, m.preparoAcao, golpeando ? ataqueMs : null, comPreparo)
       : estado === 'conjurar' || estado === 'andarConjurar' ? (m.preparoAcao ?? 0) : 0;
     const habilidade = m.habilidadeGolpe;
-    const esquerda = !!habilidade && !!e.aparencia?.secundaria && armaPorBasico.get(habilidade)?.id === e.aparencia.secundaria && e.aparencia.secundaria!==e.aparencia.arma;
+    const esquerda = !!m.maoSecundaria;
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda };
     const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
     const vivo = this.o.vivos?.suporta(modeloVivo)
@@ -628,6 +611,10 @@ export class CamadaEntidades {
         alturaPx: q.ajuste?.alturaPx ?? 0,
         tinta,
         equipamento,
+        saque: faseDoSaque(golpe, golpeando || preparando),
+        acessorio: e.aparencia?.desenhos?.arma_secundaria,
+        joias: e.aparencia?.desenhos,
+        grauDoApoio: grauDe(e.aparencia?.raridadeSecundaria),
         branca: branca ? 0.45 + 0.3 * pulso : 0,
         pulso,
         morto: e.morto,

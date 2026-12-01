@@ -6,13 +6,20 @@
 // personagens a 10 ms por quadro e 40 a 23 ms com uma passada só (contra 32 ms para 20 com uma passada por personagem).
 // Enquanto o modelo carrega (ou se falhar), quem pede recebe null e o atlas pré-renderizado continua.
 
+import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
+import { animarFlechaDaAljava, tocarTrompa } from './gesto-das-reliquias';
 import { assar, CLIPES_DA_FERA, FERAS_VIVAS, type Fera } from './feras-vivas';
 import * as THREE from 'three';
 import { EstampasDeCapa } from './estampas-de-capa';
 import { AcervoEquipado } from './acervo-equipado';
 import { pecaIlustrada } from './peca-ilustrada';
+import { CICLO_MS, CLIPES_DO_MOVIMENTO, GOLPES, PREPARO_DA_MAGIA, VARIACOES } from './clipes-de-combate';
+import { espelharBracos } from './espelhar-bracos';
+import { cameraDoRetrato } from './camera-do-retrato';
+import { posarSaque, type Bainha } from './saque-secundario';
+import { animarInstrumento } from './instrumentos-de-classe';
 import { armarAtor } from './armas-do-ator';
-import { animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
+import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -106,45 +113,10 @@ export function chaveDaSkin(skin: string | null | undefined, classe: string): st
 }
 /** A chave do modelo em tempo real do chefe (o preset), se houver. */
 export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CHEFES, preset) || Object.hasOwn(CHEFES_DE_GEOMETRIA, preset) ? `chefe:${preset}` : null);
-/**
- * Os golpes de cada tipo de arma (o primeiro é o do atlas, tools/sprites/receitas.ts VARIANTES). Marco 37
- * (05/11/2026): golpes seguidos alternam entre as variações (corte da direita, corte da esquerda, golpe de cima), para
- * a luta não repetir o mesmo movimento.
- */
-const GOLPES: Readonly<Partial<Record<EstadoPersonagem, readonly string[]>>> = {
-  golpeCorte: ['Sword_Regular_A', 'Sword_Regular_B', 'Sword_Attack'],
-  golpePesado: ['Sword_Attack', 'Sword_Regular_B'],
-  golpeEsmagar: ['TreeChopping_Loop', 'Sword_Attack'],
-  golpeLeve: ['Melee_Hook', 'Punch_Cross'],
-  golpeEstocada: ['Punch_Jab', 'Punch_Cross'],
-  golpeDisparo: ['Pistol_Shoot'],
-  golpeArremesso: ['OverhandThrow'],
-  golpeGiro: ['Sword_Regular_A'],
-};
-/** As variações do golpe genérico (a classe sem arma de tipo conhecido, os chefes) pelo clipe principal. */
-const VARIACOES: Readonly<Record<string, readonly string[]>> = {
-  Sword_Attack: ['Sword_Attack', 'Sword_Regular_A', 'Sword_Regular_B'],
-  Punch_Cross: ['Punch_Cross', 'Punch_Jab', 'Melee_Hook'],
-  // Marco 40 (14/11/2026): o lobo e o urso alternam os três golpes deles (a mordida, a patada, a mordida que sacode; o
-  // urso: o peso das duas patas, o gancho de lado e os golpes de pé).
-  [CLIPES_DA_FERA.golpe]: [CLIPES_DA_FERA.golpe, CLIPES_DA_FERA.golpe2, CLIPES_DA_FERA.golpe3],
-};
-/** A preparação das magias: as mãos sobem e carregam durante a conjuração (o lançamento é o golpe da classe). */
-const PREPARO_DA_MAGIA = 'Spell_Simple_Enter';
-/** A duração dos ciclos no atlas (quadros × ms, quadros-personagem.ts): o modelo anda no mesmo passo. */
-const CICLO_MS: Readonly<Partial<Record<EstadoPersonagem, number>>> = {
-  parado: 880, andar: 760, conjurar: 660, andarConjurar: 660, morte: 660, correr: 460, saltar: 520, voar: 900, montar: 900,
-};
-/**
- * Marco 40 (13/11/2026): os clipes do movimento da classe (os mesmos do atlas, tools/sprites/receitas.ts MOVIMENTOS); a
- * fera corre com o galope dela. Sem o clipe no modelo, vale o estado de reserva (SEM_PASSO).
- */
-const CLIPES_DO_MOVIMENTO: Readonly<Partial<Record<EstadoPersonagem, readonly string[]>>> = {
-  correr: ['Sprint_Loop', CLIPES_DA_FERA.correr], saltar: ['Jump_Loop'], voar: ['Swim_Fwd_Loop'], montar: ['Driving_Loop'],
-};
 const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  grauDoApoio?: number;
   desenhos?: AparenciaEquipada['desenhos'];
   acabamentos?: AparenciaEquipada['acabamentos'];
   id: string;
@@ -195,6 +167,7 @@ interface PecaFundida {
   esconder: RegExp | null;
 }
 interface Ator {
+  bainha: Bainha | null;
   base: Base;
   raiz: THREE.Object3D;
   mixer: THREE.AnimationMixer;
@@ -474,17 +447,18 @@ export class PalcoVivo {
     const vaga = this.livres.shift() ?? 0;
     const originais = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
     for (const m of malhasDe(raiz)) originais.set(m, m.material);
-    return { base, raiz, mixer, ossos, esqueleto, roupa: '', extras: [], folios: [], emPe: [], originais, vento: null, panos: [], vagas: 0, vaga, textura: this.recorte(vaga), pedido: null, semPedido: 0 };
+    return { base, raiz, mixer, ossos, esqueleto, roupa: '', bainha: null, extras: [], folios: [], emPe: [], originais, vento: null, panos: [], vagas: 0, vaga, textura: this.recorte(vaga), pedido: null, semPedido: 0 };
   }
 
   /** Veste as peças e as armas do pedido (só quando mudam). */
   private vestir(a: Ator, p: PedidoVivo): void {
-    const roupa = JSON.stringify([p.pecas, p.desenhos, p.acabamentos, p.arma, p.secundaria, p.realce]);
+    const roupa = JSON.stringify([p.pecas, p.desenhos, p.acabamentos, p.arma, p.secundaria, p.grauDoApoio, p.realce]);
     if (a.roupa === roupa) return;
     a.roupa = roupa;
     for (const x of a.extras) x.removeFromParent();
     a.extras = [];
     a.emPe = [];
+    a.bainha = null;
     a.folios = [];
     for (const x of a.panos) x.dispose();
     a.panos = [];
@@ -505,8 +479,8 @@ export class PalcoVivo {
     });
     if (a.base.pecas.get('veste')) vestidas.push(['veste', true]);
     for (const slot of ['anel','amuleto'] as const) if (p.desenhos?.[slot]) vestidas.push([slot+'||'+p.desenhos[slot],false]);
-    const aljava = p.desenhos?.arma_secundaria?.includes('aljava') ? p.desenhos.arma_secundaria : undefined;
-    if (aljava) vestidas.push(['aljava||'+aljava,false]);
+    const aljava = desenhoDeAljava(p.desenhos?.arma_secundaria) ? p.desenhos?.arma_secundaria : undefined;
+    if (aljava && !instrumentoDoDesenho(aljava)) vestidas.push(['aljava||'+aljava,false]);
     for (const [chave, doCorpo] of vestidas) {
       const f = a.base.montarPeca(chave);
       if (!f) continue;
@@ -612,14 +586,27 @@ export class PalcoVivo {
       if (cParado && guarda > 0 && cParado !== clipe) tocar(cParado, tParado(cParado), guarda);
     }
     a.mixer.update(0);
+    if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
+    for (const x of a.extras) {
+      if (x.name === 'instrumento-de-classe') animarInstrumento(x,p,deGolpe || base==='conjurar');
+      if (x.name === 'municao-da-aljava') animarFlechaDaAljava(x,p,deGolpe);
+    }
     animarEmpunhadura(a.extras,p,deGolpe||base==='conjurar');
+    if (g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
     if (gesto) posarGesto(a.ossos,p,gesto);
+    posarBracoDeApoio(a.ossos,p,deGolpe || base === 'conjurar');
     if(a.folios.length) {
       const abertura=g?.desdeMs!=null ? Math.max(0,1-g.desdeMs/410) : Math.min(1,(g?.preparo ?? p.fracao)*1.8);
       const amplitude=0.80+0.15*Math.abs(gesto?.[4] ?? 0);
-      for(const livro of a.folios) abrirFolio(livro,(base==='conjurar'||deGolpe)?amplitude*abertura:0);
+      for(const livro of a.folios) {
+        const esquerda = livro.parent?.parent?.name === 'arma-equipada-l';
+        const lendo = livro.userData.apoio ? base === 'conjurar' || gesto?.[0] === 'Spell_Simple_Shoot'
+          : esquerda === !!g?.esquerda && (base === 'conjurar' || deGolpe);
+        abrirFolio(livro, lendo ? amplitude*abertura : 0);
+      }
     }
     if ((deGolpe || preparaMagia) && g) this.inclinar(a, g, PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO, preparaMagia || nome.startsWith('Spell'));
+    if (deGolpe || base === 'conjurar') tocarTrompa(a.esqueleto,a.raiz,p);
   }
 
   /**
@@ -671,6 +658,7 @@ export class PalcoVivo {
         g.rotateX(gesto[5]*carga + gesto[6]*solta);
       }
     }
+    if (a.bainha) posarSaque(a.bainha,p,peloGolpe(p.estado) || p.estado.endsWith('onjurar'));
   }
 
   /** O quadro do personagem (null enquanto o modelo carrega: o atlas continua). */
@@ -725,7 +713,7 @@ export class PalcoVivo {
       a.raiz.position.y += (CLASSES[p.modelo]?.elevacao ?? 0) * (1 + 0.12 * Math.sin(performance.now() / 420)); // flutua sobe e desce (06/11/2026)
       if (p.estado === 'voar') a.raiz.position.y += this.acimaDoChao(a);
       posarNaSela(a.raiz, p.estado === 'montar', this.camera); // D-188, adendo: as pernas abraçam o lobo e o urso.
-      if (a.emPe.length > 0) this.endireitar(a,p);
+      if (a.emPe.length > 0 || a.bainha) this.endireitar(a,p);
     }
     this.renderer.render(this.cena, this.camera);
     this.fonte.source.update();
@@ -735,7 +723,9 @@ export class PalcoVivo {
    * O retrato dos menus (04/11/2026, marco 37): o mesmo modelo do jogo, sozinho, de corpo inteiro em perspectiva e a
    * três quartos, na resolução pedida. Espera o modelo carregar; null se ele não existir ou falhar.
    */
-  async retrato(p: PedidoVivo, largura: number, altura: number): Promise<HTMLCanvasElement | null> {
+  private retratoEmCache: { chave: string; ator: Ator } | null = null;
+
+  async retrato(p: PedidoVivo, largura: number, altura: number, giro = -0.42, saida = document.createElement('canvas')): Promise<HTMLCanvasElement | null> {
     let base = this.base(p.modelo);
     for (let i = 0; !base && i < 600 && (this.bases.get(p.modelo) === 'carregando' || this.aquecendo.has(p.modelo)) && !this.destruido; i++) {
       await new Promise((r) => setTimeout(r, 50));
@@ -745,36 +735,43 @@ export class PalcoVivo {
     await Promise.all(Object.values(p.desenhos ?? {}).map(async id => { await this.estampas.ilustracao(id)?.pronta; }));
     if (p.pecas.corpo) await this.estampas.couraca(p.pecas.corpo.split('.')[1] ?? '')?.pronta;
     if (!base || this.destruido) return null;
-    const a = this.novoAtor(base);
+    const chave = JSON.stringify(p);
+    if (this.retratoEmCache?.chave !== chave) {
+      this.liberarRetrato();
+      const ator = this.novoAtor(base);
+      this.vestir(ator,p);
+      this.posar(ator,p);
+      if (ator.vento) ventoParado(ator.vento.u);
+      this.retratoEmCache = {chave, ator};
+    }
+    const a = this.retratoEmCache.ator;
     for (const outro of this.atores.values()) outro.raiz.visible = false;
-    this.vestir(a, p);
-    this.posar(a, p);
-    if (a.vento) ventoParado(a.vento.u);
+    this.cena.add(a.raiz);
     a.raiz.position.set(0, CLASSES[p.modelo]?.elevacao ?? 0, 0);
-    a.raiz.rotation.y = -0.42;
-    if (a.emPe.length > 0) this.endireitar(a,p);
-    // a skin traz a arma maior que o personagem: o enquadramento abre um pouco
+    a.raiz.rotation.y = giro;
+    if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
+    if (a.emPe.length || a.bainha) this.endireitar(a,p);
     const alto = ((CLASSES[p.modelo]?.altura ?? 1.14) + (CLASSES[p.modelo]?.elevacao ?? 0)) * (p.modelo.startsWith('skin:') ? 1.22 : 1);
-    const camera = new THREE.PerspectiveCamera(22, largura / altura, 0.1, 60);
-    // a altura toda com folga para a arma e a coroa; o olho um pouco acima do peito, olhando de leve para baixo
-    // Na antecipação a ponta de uma haste pode passar bem acima da cabeça.
-    const emAtaque = peloGolpe(p.estado) || p.estado.endsWith('onjurar');
-    const distancia = (alto * (emAtaque?1.95:1.5)) / (2 * Math.tan(THREE.MathUtils.degToRad(11)));
-    camera.position.set(0, alto * 0.78, distancia);
-    camera.lookAt(0, alto * (emAtaque?0.68:0.56), 0);
     this.renderer.setSize(largura, altura, false);
-    this.renderer.render(this.cena, camera);
-    const saida = document.createElement('canvas');
-    saida.width = largura;
-    saida.height = altura;
-    saida.getContext('2d')?.drawImage(this.tela, 0, 0);
+    this.renderer.render(this.cena, cameraDoRetrato(alto, largura/altura, peloGolpe(p.estado) || p.estado.endsWith('onjurar')));
+    if (saida.width !== largura) saida.width = largura;
+    if (saida.height !== altura) saida.height = altura;
+    const ctx = saida.getContext('2d');
+    ctx?.clearRect(0,0,largura,altura);
+    ctx?.drawImage(this.tela, 0, 0);
     a.raiz.removeFromParent();
-    for(const material of a.panos) material.dispose();
+    this.renderer.setSize(COLUNAS * this.quadroL, this.linhas * this.quadroA, false);
+    return saida;
+  }
+
+  private liberarRetrato(): void {
+    const a = this.retratoEmCache?.ator;
+    if (!a) return;
+    for (const material of a.panos) material.dispose();
     a.esqueleto.dispose();
     a.textura.destroy(false);
     this.livres.push(a.vaga);
-    this.renderer.setSize(COLUNAS * this.quadroL, this.linhas * this.quadroA, false);
-    return saida;
+    this.retratoEmCache = null;
   }
 
   /** Tira o ator do palco e libera a vaga dele no atlas. */
@@ -787,6 +784,7 @@ export class PalcoVivo {
 
   destruir(): void {
     this.destruido = true;
+    this.liberarRetrato();
     for (const a of this.atores.values()) a.textura.destroy(false);
     this.atores.clear();
     this.fonte.destroy(true);

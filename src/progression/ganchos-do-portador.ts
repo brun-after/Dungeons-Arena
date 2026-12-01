@@ -93,9 +93,9 @@ function mundoDoGancho(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Evento
       const def = ctx.conteudo.elementos.get(h.elemento);
       return def ? { ...def.estado } : null;
     },
-    aliadosPerto: (portador, raio) =>
+    aliadosPerto: (portador, raio, incluirServos) =>
       estado.entidades
-        .filter((x) => x !== portador && vivo(x) && !x.invocacao && chebyshev(x, portador) <= raio && podeAjudar(portador, x, ctx.modo))
+        .filter((x) => x !== portador && vivo(x) && (!x.invocacao || (incluirServos && x.invocacao.donoId === portador.id && x.invocacao.necromancia === 'servo')) && chebyshev(x, portador) <= raio && podeAjudar(portador, x, ctx.modo))
         .sort((a, b) => chebyshev(a, portador) - chebyshev(b, portador) || (a.id < b.id ? -1 : 1)),
     cargaUltimate: (e, valor) => {
       somarCarga(ctx, e, valor, estado.tick, saida);

@@ -242,7 +242,6 @@ function aliadoMaisFerido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Enti
   }
   return melhor;
 }
-
 function habilidadeDisponivel(ator: Entidade, id: string): boolean {
   return ehBasico(ator, id) || ator.habilidades.includes(id);
 }
@@ -388,6 +387,7 @@ export function iniciarAcao(
   if (alvoId && alvo && alvo !== ator && hab.politicaAlvo === 'hostil' && hab.tags.includes('falcao') && marcaComOBasico(ator)) marcar(estado, ctx, ator, alvo.invocacao?.companheiro ? alvo.invocacao.donoId : alvoId);
   ator.acao = {
     acaoId: novoId(estado),
+    ...(hab.id === ator.armas?.secundario && (hab.id !== ator.ataqueBasico || (ator.armas.contador+1) % ctx.balance.armas.secundariaACada === 0) && { maoSecundaria: true }),
     habilidadeId: hab.id,
     chave: hab.chave,
     alvoId,

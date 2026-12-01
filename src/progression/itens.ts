@@ -75,6 +75,10 @@ export interface Item {
   estilo?: string;
 }
 
+/** Armas e aljavas recebem os efeitos ofensivos de engastes e fusões. */
+export const recebeEfeitoDeArma = (item: Pick<Item, 'slotPadrao' | 'icone' | 'arma'>): boolean =>
+  item.slotPadrao === 'arma_principal' || (item.slotPadrao === 'arma_secundaria' && item.icone === 'aljava') || !!item.arma;
+
 /** Marco 27 (D-126): qualquer arma também cabe na mão secundária (o 3º básico sai por ela). */
 export function cabeNoSlot(item: Pick<Item, 'tipo' | 'slotPadrao' | 'arma'>, slot: Slot): boolean {
   if (item.tipo !== 'equipamento') return false;

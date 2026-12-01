@@ -98,6 +98,7 @@ export function baseDaArma(ctx: Pick<ContextoSimulacao, 'conteudo'>, itemId: str
     const base = ctx.conteudo.itensComFormas.bases.get(item.base);
     return base?.arma ?? (item.base === 'escudo' ? 'escudo' : null);
   }
+  if (item.slotPadrao === 'arma_secundaria') return item.icone === 'escudo' ? 'escudo' : null;
   return BASES_DE_ARMA.has(item.icone) ? item.icone : item.icone === 'escudo' ? 'escudo' : 'espada';
 }
 

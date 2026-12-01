@@ -76,7 +76,7 @@ export type EfeitoGancho =
   /** Marco 24: tira `ms` da recarga das skills de classe do portador. */
   | { tipo: 'recargaClasse'; ms: number }
   /** Marco 24: nos aliados do portador a até `raio` células (não nele). */
-  | { tipo: 'aplicarAliados'; efeito: EfeitoCanonico; raio: number }
+  | { tipo: 'aplicarAliados'; efeito: EfeitoCanonico; raio: number; incluirServos?: boolean }
   /** Marco 24: a próxima skill de classe do portador não gasta mana. */
   | { tipo: 'classeSemMana' }
   | { tipo: 'passivo'; passivo: Partial<PassivosDeGancho> };
@@ -177,7 +177,7 @@ export function lerGanchos(l: Leitor, v: unknown): Gancho[] {
     else if (e.aplicarAliados !== undefined) {
       const [ef] = normalizarEfeito(e.aplicarAliados, l);
       if (!ef) return [];
-      efeito = { tipo: 'aplicarAliados', efeito: ef, raio: e.raio === undefined ? 3 : l.numero(e, 'raio', { min: 1, max: 12, inteiro: true }) };
+      efeito = { tipo: 'aplicarAliados', efeito: ef, ...(e.incluirServos === true && { incluirServos: true }), raio: e.raio === undefined ? 3 : l.numero(e, 'raio', { min: 1, max: 12, inteiro: true }) };
     } else if (e.classeSemMana !== undefined) efeito = { tipo: 'classeSemMana' };
     else {
       l.erro('gancho: efeito precisa de "aplicar", "aplicarEmVolta", "aplicarNoProximo", "aplicarAliados", "purificar", "herdarElemento", "curarPct", "mana", "cargaUltimate", "recargaClasseMs" ou "classeSemMana"');
@@ -243,7 +243,7 @@ export interface MundoDoGancho {
   /** O estado do elemento da última magia do portador, se foi há até `janelaMs` (null: nenhuma). */
   elementoRecente: (portador: Entidade, janelaMs: number) => EfeitoCanonico | null;
   /** Marco 24: os aliados do portador a até `raio` células (sem ele). */
-  aliadosPerto: (portador: Entidade, raio: number) => Entidade[];
+  aliadosPerto: (portador: Entidade, raio: number, incluirServos?: boolean) => Entidade[];
   /** Marco 24: soma carga à ultimate de `e`. */
   cargaUltimate: (e: Entidade, valor: number) => void;
   /** Marco 24: tira `ms` da recarga das skills de classe de `e`. */
@@ -295,7 +295,7 @@ export function dispararGanchos(
     } else if (ef.tipo === 'recargaClasse') {
       mundo.reduzirRecargaClasse(portador, ef.ms);
     } else if (ef.tipo === 'aplicarAliados') {
-      for (const x of mundo.aliadosPerto(portador, ef.raio)) aplicar(x, ef.efeito, portador);
+      for (const x of mundo.aliadosPerto(portador, ef.raio, ef.incluirServos)) aplicar(x, ef.efeito, portador);
     } else if (ef.tipo === 'classeSemMana') {
       portador.classeSemMana = true;
     } else if (ef.tipo === 'curarPct') {

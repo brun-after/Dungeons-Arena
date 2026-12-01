@@ -1,3 +1,5 @@
+import { recebeEfeitoDeArma as ehArma } from './itens';
+export { ehArma };
 // Marco 51 (21/11/2026, D-197): os engastes. Uma arma ou peça leva de 1 a 3 materiais alquímicos (pela raridade e pelo
 // nível), gravados no id, como o `fu_` da fusão elemental: `en_<m1>.<m2>.<m3>__<id da peça>`. O catálogo resolve a
 // peça engastada sob demanda, então ela circula por mochila, banco, loja, troca, mercado e certificado sem campo novo.
@@ -85,7 +87,7 @@ export function engastesDaPeca(item: Pick<Item, 'raridade' | 'nivelMinimo'>, r: 
 /** A peça aceita engaste? (equipável) */
 export const engastavel = (item: Item | undefined): item is Item => !!item && item.tipo === 'equipamento' && item.slotPadrao !== null;
 
-export const ehArma = (item: Pick<Item, 'slotPadrao' | 'base' | 'arma'>): boolean => item.slotPadrao === 'arma_principal' || item.base === 'aljava' || !!item.arma;
+
 
 /** O gancho com os efeitos multiplicados (a chance, quando há; senão a duração, o valor e o pct; e os passivos). */
 function escalar(g: Gancho, f: number): Gancho {

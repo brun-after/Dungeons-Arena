@@ -78,7 +78,7 @@ export function texturasDoAdorno(modelo: string, vista: Vista, aparencia: Aparen
   const eq = aparencia ?? vazio;
   // Mãos vazias: a arma da classe (e o escudo dela, se a mão secundária também estiver livre).
   const padrao = ARMA_DE_CLASSE[classe];
-  const ap = eq.arma ? eq : { ...eq, arma: padrao.arma, secundaria: eq.secundaria ?? padrao.secundaria };
+  const ap = eq.arma ? eq : { ...eq, arma: padrao.arma, secundaria: eq.desenhos?.arma_secundaria ? eq.secundaria : eq.secundaria ?? padrao.secundaria };
   const chave = `${modelo}|${vista}|${ap.arma}|${ap.secundaria}|${ap.cabeca}|${ap.corpo}|${ap.capa}|${ap.formaArma}|${ap.elementoArma}|${ap.formaMaxima}`;
   const pronto = cache.get(chave);
   if (pronto === 'carregando') return VAZIO;
