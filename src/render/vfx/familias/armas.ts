@@ -11,6 +11,7 @@ import type { Acerto, CenaVfx, DefAssinatura, FamiliaVfx } from '../cena';
 import { brasas, cintilar, em, faiscasMetal, fumacaEscura, poeira } from '../emissoes';
 import { sai } from '../pincel';
 import type { TexturaRica } from '../texturas';
+import { RASTROS_DO_ARSENAL } from './rastros-do-arsenal';
 
 type Silhueta = 'corte' | 'pesado' | 'estocada' | 'tremor' | 'impacto' | 'runa' | 'onda' | 'orbe' | 'feixe' | 'solo' | 'giro';
 
@@ -106,19 +107,37 @@ function camadasDaRaridade(c: CenaVfx, a: Acerto, s: Spec): void {
   }
 }
 
-function assinatura(s: Spec): DefAssinatura {
+function assinatura(id: string, s: Spec): DefAssinatura {
   return {
     familia: s.familia,
     ...(s.corpo && { corpo: s.corpo }),
-    ...(s.rastro && { rastro: s.rastro }),
+    ...(s.rastro && { rastro: RASTROS_DO_ARSENAL[id] ?? s.rastro }),
     impacto: s.impacto,
     aoAcertar: (c, a) => {
       // O primeiro alvo leva a silhueta inteira; os da área, só o impacto e a raridade.
       const esc = a.escala * (1 + 0.12 * (a.tier ?? 0));
       if (a.indice === 0) silhueta(c, a, s, esc);
+      if (a.indice === 0) vestigioImediato(c,id,a,s.cor);
       camadasDaRaridade(c, a, s);
     },
   };
+}
+
+// Cada magia instantânea deixa o vestígio no local em que a simulação a resolveu.
+function vestigioImediato(c: CenaVfx, id: string, a: Acerto, cor: number) {
+  switch(id) {
+    case 'arma_codice': tween(c,{textura:'runa2',de:a.ate,s:[0.9,0.25],rot:[0.7,0],cor,ms:380,aditivo:true}); break;
+    case 'arma_mares': ondaDeChoque(c,a.ate,cor,1.4,480,'onda_som'); break;
+    case 'arma_prisma': if(a.de) for(const d of [-0.10,0.10]) feixe(c,{x:a.de.x+d,y:a.de.y-d},a.ate,cor,0.24,200); break;
+    case 'arma_cajado': case 'arma_solo_amaldicoado': tween(c,{textura:'osso',de:a.ate,s:[0.26,0.63],subir:14,cor,ms:330}); break;
+    case 'arma_praga': orbitar(c,()=>a.ate,'bolha',cor,{n:3,raio:0.35,voltas:0.4,ms:470,tamanho:0.25}); break;
+    case 'arma_foice': arcoDeGolpe(c,a.de,a.ate,cor,0.92,-1,310); break;
+    case 'arma_cova': tween(c,{textura:'mao_ossea',de:a.ate,s:[0.1,0.76],subir:12,cor:0xd8cfbc,ms:400}); break;
+    case 'arma_lamento': ondaDeChoque(c,a.ate,cor,1.1,390,'onda_som',false); break;
+    case 'arma_sanguineo': if(a.de) tween(c,{textura:'gota_viva',de:a.ate,para:a.de,s:[0.38,0.15],cor,ms:320}); break;
+    case 'arma_espectro': tween(c,{textura:'alma',de:a.ate,s:[0.22,0.78],subir:21,cor,ms:440}); break;
+    case 'arma_colheita': orbitar(c,()=>a.ate,'lamina',cor,{n:2,raio:0.42,voltas:0.8,ms:370,tangente:true,tamanho:0.42}); break;
+  }
 }
 
 const lamina = (cor: number, sil: Silhueta, extra: readonly Emissao[] = []): Spec => ({ familia: 'fisico', cor, silhueta: sil, impacto: [faiscasMetal(5), ...extra], marca: 'rachadura' });
@@ -178,4 +197,4 @@ const SPECS: Readonly<Record<string, Spec>> = {
 };
 
 /** As assinaturas das armas, uma por nome `arma_*` da lista fechada. */
-export const ARMAS_VFX = Object.fromEntries(Object.entries(SPECS).map(([k, s]) => [k, assinatura(s)])) as Readonly<Record<Extract<AssinaturaVisual, `arma_${string}`>, DefAssinatura>>;
+export const ARMAS_VFX = Object.fromEntries(Object.entries(SPECS).map(([k, s]) => [k, assinatura(k,s)])) as Readonly<Record<Extract<AssinaturaVisual, `arma_${string}`>, DefAssinatura>>;

@@ -1,308 +1,326 @@
 {
-  "espada": {
-    "celL": 27,
+  "gadanha_ceifador": {
+    "celL": 70,
+    "celA": 121,
+    "pegaX": 14,
+    "pegaY": 60
+  },
+  "cajado_retorcido": {
+    "celL": 18,
+    "celA": 81,
+    "pegaX": 10,
+    "pegaY": 33
+  },
+  "arco_glacial": {
+    "celL": 20,
     "celA": 76,
-    "pegaX": 13,
-    "pegaY": 58
+    "pegaX": 4,
+    "pegaY": 38
+  },
+  "espada": {
+    "celL": 102,
+    "celA": 100,
+    "pegaX": 45,
+    "pegaY": 82
   },
   "adaga": {
     "celL": 27,
-    "celA": 40,
-    "pegaX": 13,
+    "celA": 36,
+    "pegaX": 11,
     "pegaY": 26
   },
   "clava": {
-    "celL": 24,
-    "celA": 58,
-    "pegaX": 11,
-    "pegaY": 44
+    "celL": 89,
+    "celA": 98,
+    "pegaX": 38,
+    "pegaY": 79
   },
   "machado": {
-    "celL": 37,
-    "celA": 65,
-    "pegaX": 15,
-    "pegaY": 51
+    "celL": 88,
+    "celA": 100,
+    "pegaX": 39,
+    "pegaY": 80
   },
   "foice": {
-    "celL": 40,
-    "celA": 95,
-    "pegaX": 5,
-    "pegaY": 62
+    "celL": 93,
+    "celA": 106,
+    "pegaX": 46,
+    "pegaY": 68
   },
   "arco": {
-    "celL": 70,
-    "celA": 79,
-    "pegaX": 34,
-    "pegaY": 39
-  },
-  "lanca": {
-    "celL": 19,
-    "celA": 133,
-    "pegaX": 9,
-    "pegaY": 95
-  },
-  "montante": {
-    "celL": 44,
-    "celA": 91,
-    "pegaX": 22,
-    "pegaY": 71
-  },
-  "sabre": {
-    "celL": 22,
-    "celA": 60,
-    "pegaX": 9,
-    "pegaY": 45
-  },
-  "mangual": {
-    "celL": 29,
-    "celA": 61,
-    "pegaX": 6,
+    "celL": 87,
+    "celA": 90,
+    "pegaX": 40,
     "pegaY": 47
   },
+  "lanca": {
+    "celL": 60,
+    "celA": 120,
+    "pegaX": 31,
+    "pegaY": 86
+  },
+  "montante": {
+    "celL": 40,
+    "celA": 100,
+    "pegaX": 21,
+    "pegaY": 79
+  },
+  "sabre": {
+    "celL": 47,
+    "celA": 74,
+    "pegaX": 21,
+    "pegaY": 59
+  },
+  "mangual": {
+    "celL": 76,
+    "celA": 77,
+    "pegaX": 33,
+    "pegaY": 59
+  },
   "rapieira": {
-    "celL": 16,
-    "celA": 68,
-    "pegaX": 8,
-    "pegaY": 54
+    "celL": 101,
+    "celA": 99,
+    "pegaX": 44,
+    "pegaY": 81
   },
   "arco_longo": {
-    "celL": 76,
-    "celA": 86,
-    "pegaX": 37,
-    "pegaY": 43
+    "celL": 98,
+    "celA": 100,
+    "pegaX": 45,
+    "pegaY": 53
   },
   "besta": {
-    "celL": 45,
-    "celA": 50,
-    "pegaX": 22,
-    "pegaY": 36
+    "celL": 71,
+    "celA": 88,
+    "pegaX": 34,
+    "pegaY": 62
   },
   "composto": {
-    "celL": 60,
-    "celA": 69,
-    "pegaX": 28,
-    "pegaY": 34
+    "celL": 93,
+    "celA": 99,
+    "pegaX": 41,
+    "pegaY": 53
   },
   "arcocurto": {
-    "celL": 52,
-    "celA": 59,
-    "pegaX": 24,
-    "pegaY": 29
+    "celL": 97,
+    "celA": 99,
+    "pegaX": 44,
+    "pegaY": 53
   },
   "elfico": {
-    "celL": 69,
-    "celA": 78,
-    "pegaX": 33,
-    "pegaY": 39
+    "celL": 32,
+    "celA": 88,
+    "pegaX": 17,
+    "pegaY": 46
   },
   "chifre": {
-    "celL": 52,
-    "celA": 66,
+    "celL": 97,
+    "celA": 99,
+    "pegaX": 44,
+    "pegaY": 53
+  },
+  "arcoguerra": {
+    "celL": 97,
+    "celA": 102,
+    "pegaX": 44,
+    "pegaY": 53
+  },
+  "arcocaca": {
+    "celL": 97,
+    "celA": 101,
+    "pegaX": 44,
+    "pegaY": 54
+  },
+  "tomo": {
+    "celL": 34,
+    "celA": 49,
+    "pegaX": 21,
+    "pegaY": 34
+  },
+  "codice": {
+    "celL": 34,
+    "celA": 47,
+    "pegaX": 21,
+    "pegaY": 31
+  },
+  "mares": {
+    "celL": 34,
+    "celA": 44,
     "pegaX": 21,
     "pegaY": 33
   },
-  "arcoguerra": {
-    "celL": 69,
-    "celA": 78,
-    "pegaX": 33,
-    "pegaY": 39
-  },
-  "arcocaca": {
-    "celL": 66,
-    "celA": 74,
-    "pegaX": 31,
-    "pegaY": 37
-  },
-  "tomo": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
-  },
-  "codice": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
-  },
-  "mares": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
-  },
   "estelar": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
+    "celL": 34,
+    "celA": 41,
+    "pegaX": 21,
+    "pegaY": 31
   },
   "prisma": {
-    "celL": 31,
-    "celA": 36,
-    "pegaX": 16,
-    "pegaY": 27
+    "celL": 34,
+    "celA": 40,
+    "pegaX": 21,
+    "pegaY": 30
   },
   "espelhos": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
+    "celL": 38,
+    "celA": 42,
+    "pegaX": 25,
+    "pegaY": 32
   },
   "orbital": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
+    "celL": 39,
+    "celA": 44,
+    "pegaX": 26,
+    "pegaY": 33
   },
   "vazio": {
-    "celL": 31,
-    "celA": 30,
-    "pegaX": 16,
-    "pegaY": 21
+    "celL": 34,
+    "celA": 43,
+    "pegaX": 21,
+    "pegaY": 32
   },
   "cajado": {
-    "celL": 27,
-    "celA": 106,
-    "pegaX": 13,
-    "pegaY": 73
+    "celL": 92,
+    "celA": 103,
+    "pegaX": 44,
+    "pegaY": 66
   },
   "praga": {
-    "celL": 23,
-    "celA": 102,
-    "pegaX": 11,
-    "pegaY": 69
-  },
-  "cova": {
-    "celL": 28,
-    "celA": 106,
-    "pegaX": 14,
-    "pegaY": 73
-  },
-  "cetro": {
-    "celL": 30,
-    "celA": 83,
-    "pegaX": 15,
-    "pegaY": 69
-  },
-  "sanguineo": {
-    "celL": 24,
-    "celA": 105,
-    "pegaX": 12,
-    "pegaY": 72
-  },
-  "espectro": {
-    "celL": 26,
-    "celA": 104,
-    "pegaX": 13,
+    "celL": 91,
+    "celA": 107,
+    "pegaX": 44,
     "pegaY": 71
   },
-  "gadanha": {
-    "celL": 45,
+  "cova": {
+    "celL": 88,
     "celA": 100,
-    "pegaX": 7,
+    "pegaX": 43,
+    "pegaY": 66
+  },
+  "cetro": {
+    "celL": 83,
+    "celA": 97,
+    "pegaX": 41,
+    "pegaY": 61
+  },
+  "sanguineo": {
+    "celL": 90,
+    "celA": 100,
+    "pegaX": 44,
+    "pegaY": 65
+  },
+  "espectro": {
+    "celL": 88,
+    "celA": 100,
+    "pegaX": 42,
+    "pegaY": 64
+  },
+  "gadanha": {
+    "celL": 90,
+    "celA": 106,
+    "pegaX": 39,
     "pegaY": 67
   },
   "bumerangue": {
-    "celL": 27,
-    "celA": 36,
-    "pegaX": 6,
-    "pegaY": 19
-  },
-  "chakram": {
-    "celL": 35,
+    "celL": 36,
     "celA": 36,
     "pegaX": 17,
-    "pegaY": 29
-  },
-  "machadinha": {
-    "celL": 37,
-    "celA": 48,
-    "pegaX": 15,
-    "pegaY": 34
-  },
-  "shuriken": {
-    "celL": 28,
-    "celA": 31,
-    "pegaX": 14,
     "pegaY": 26
   },
+  "chakram": {
+    "celL": 44,
+    "celA": 45,
+    "pegaX": 21,
+    "pegaY": 35
+  },
+  "machadinha": {
+    "celL": 42,
+    "celA": 59,
+    "pegaX": 18,
+    "pegaY": 45
+  },
+  "shuriken": {
+    "celL": 36,
+    "celA": 36,
+    "pegaX": 17,
+    "pegaY": 21
+  },
   "duplo": {
-    "celL": 31,
-    "celA": 39,
-    "pegaX": 6,
-    "pegaY": 23
+    "celL": 42,
+    "celA": 49,
+    "pegaX": 19,
+    "pegaY": 30
   },
   "arpeu": {
-    "celL": 20,
-    "celA": 40,
-    "pegaX": 10,
-    "pegaY": 32
+    "celL": 45,
+    "celA": 60,
+    "pegaX": 25,
+    "pegaY": 42
   },
   "falcoeiro": {
-    "celL": 28,
-    "celA": 37,
-    "pegaX": 6,
-    "pegaY": 20
+    "celL": 52,
+    "celA": 59,
+    "pegaX": 23,
+    "pegaY": 42
   },
   "serrilhado": {
-    "celL": 27,
-    "celA": 36,
-    "pegaX": 6,
-    "pegaY": 19
+    "celL": 48,
+    "celA": 63,
+    "pegaX": 21,
+    "pegaY": 46
   },
   "escudo": {
     "celL": 39,
-    "celA": 51,
-    "pegaX": 18,
-    "pegaY": 23
+    "celA": 67,
+    "pegaX": 19,
+    "pegaY": 40
   },
   "tomo-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 29,
+    "celA": 48,
+    "pegaX": 13,
+    "pegaY": 31
   },
   "codice-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 29,
+    "celA": 45,
+    "pegaX": 13,
+    "pegaY": 29
   },
   "mares-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 30,
+    "celA": 41,
+    "pegaX": 14,
+    "pegaY": 31
   },
   "estelar-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 29,
+    "celA": 40,
+    "pegaX": 13,
+    "pegaY": 29
   },
   "prisma-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 29,
+    "celA": 38,
+    "pegaX": 13,
+    "pegaY": 27
   },
   "espelhos-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 29,
+    "celA": 39,
+    "pegaX": 13,
+    "pegaY": 29
   },
   "orbital-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 30,
+    "celA": 41,
+    "pegaX": 13,
+    "pegaY": 30
   },
   "vazio-fechado": {
-    "celL": 25,
-    "celA": 30,
-    "pegaX": 12,
-    "pegaY": 6
+    "celL": 29,
+    "celA": 40,
+    "pegaX": 13,
+    "pegaY": 30
   }
 }

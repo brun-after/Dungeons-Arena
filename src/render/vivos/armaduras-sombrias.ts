@@ -249,7 +249,7 @@ export function pecaDoGuerreiro(ossos: Ossos, peca: PecaDeArmadura, grau: number
       esconder: nivel >= 1 ? 'Pauldron' : undefined,
     };
   }
-  if (peca === 'cabeca') return { extras: cabeca(c, grau, m), tecido: grau === 0 ? m.capuz : undefined, esconder: grau >= 2 ? 'Hood|Hair' : undefined };
+  if (peca === 'cabeca') return { extras: cabeca(c, grau, m), tecido: grau === 0 ? m.capuz : undefined, esconder: grau >= 4 ? 'Hood|Hair|Eyes|Eyebrows' : 'Hood|Hair' };
   if (peca === 'capa') {
     return { extras: capa(c, grau, { panos: [m.mantoCurto, m.capaMedia, m.capa], forro: m.forro, fecho: borda, gola: { tipo: 'pele', m: m.pele } }) };
   }

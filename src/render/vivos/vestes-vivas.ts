@@ -11,7 +11,8 @@ import type { AparenciaEquipada } from '../../entities/entidade';
 import { grauDe, ehPecaDeArmadura, PECAS_DE_ARMADURA, type PecaDeArmadura } from '../../progression/graus';
 import { conjuntoDe, corDoElementoDaVeste, vesteDe } from '../vestes';
 import { KITS_POR_PROPOSITO } from './armaduras-sombrias';
-import { estilizar, marcar } from './enfeites-de-peca';
+import { construirVeste } from './cortes-de-veste';
+import { elmoDeEstilo, estilizar, marcar } from './enfeites-de-peca';
 import { Corpo, type Ossos, type PecaSombria } from './sombrio-base';
 
 /** O realce do ator: a cor do elemento do vínculo (null: nenhum), a força (0 a 4) e o conjunto completo. */
@@ -56,14 +57,46 @@ export function lerChaveDaVeste(chave: string): { peca: PecaDeArmadura; proposit
   return { peca, proposito, estilo, marca, grau };
 }
 
+/** Mede a pele ligada ao osso Head, sem cabelo ou capuz, na pose de referência. */
+export function encaixeDaCabeca(ossos: Ossos, modelo: THREE.Object3D): THREE.Matrix4 | null {
+  const pele = modelo.getObjectByName('SuperHero_Male') ?? modelo.getObjectByName('Superhero_Female');
+  const osso = ossos.get('Head');
+  if (!(pele instanceof THREE.SkinnedMesh) || !osso) return null;
+  const indice = pele.skeleton.bones.indexOf(osso);
+  const geometria = pele.geometry as THREE.BufferGeometry;
+  const indices = geometria.getAttribute('skinIndex'), pesos = geometria.getAttribute('skinWeight');
+  if (indice < 0) return null;
+  const limites = new THREE.Box3(), ponto = new THREE.Vector3();
+  for (let i = 0; i < indices.count; i++) {
+    if (indices.getX(i) !== indice || pesos.getX(i) < 0.6) continue;
+    limites.expandByPoint(pele.localToWorld(pele.getVertexPosition(i, ponto)));
+  }
+  if (limites.isEmpty()) return null;
+  const c = new Corpo(ossos);
+  const tamanho = limites.getSize(new THREE.Vector3());
+  const centro = limites.getCenter(new THREE.Vector3());
+  const origem = c.p('Head').add(new THREE.Vector3(0, 0.105, 0.012).multiplyScalar(c.u));
+  // O casco de referência tem 24 × 30 × 28 cm. Reservar folga para o forro.
+  const escala = tamanho.multiplyScalar(1.07 / c.u).divide(new THREE.Vector3(0.24, 0.30, 0.28)).clampScalar(0.68, 1.12);
+  return new THREE.Matrix4().makeTranslation(centro).scale(escala).multiply(new THREE.Matrix4().makeTranslation(origem.negate()));
+}
+
 /** Monta a peça da chave nos ossos (em repouso): o kit do propósito, o estilo e a marca. */
-export function montarVesteViva(ossos: Ossos, chave: string): PecaSombria | null {
+export function montarVesteViva(ossos: Ossos, chave: string, encaixe?: THREE.Matrix4 | null): PecaSombria | null {
   const v = lerChaveDaVeste(chave);
   const kit = v ? KITS_POR_PROPOSITO[v.proposito] : undefined;
   if (!v || !kit) return null;
-  const base = kit(ossos, v.peca, v.grau);
   const c = new Corpo(ossos);
-  base.extras.push(...estilizar(c, v.peca, v.estilo, chave, base), ...marcar(c, v.peca, v.marca, v.grau, null));
+  const casco = v.peca === 'cabeca' && v.grau >= 2 && ['colorida', 'medieval', 'arcana'].includes(v.estilo);
+  const base = casco ? elmoDeEstilo(c, v.estilo) : kit(ossos, v.peca, v.grau);
+  construirVeste(c, v.peca, v.estilo, v.grau, base);
+  base.extras.push(...estilizar(c, v.peca, v.estilo, chave, base, v.grau), ...marcar(c, v.peca, v.marca, v.grau, null));
+  if (encaixe && v.peca === 'cabeca') for (const extra of base.extras) {
+    const pai = extra.parent;
+    if (pai !== ossos.get('Head')) continue;
+    const local = pai.matrixWorld.clone().invert().multiply(encaixe).multiply(pai.matrixWorld);
+    extra.applyMatrix4(local);
+  }
   return base;
 }
 

@@ -17,6 +17,8 @@ import type { Escalada } from '../world/escalada';
 import type { CanalAtivo } from '../combat/entrega/tipos';
 export type { EstadoFera, EstadoMovimento, ModoDeMovimento } from './movimento-estado';
 import type { Slot } from '../modos/modo';
+import { clonarAparencia, type AparenciaEquipada } from './aparencia-equipada';
+export type { AparenciaEquipada } from './aparencia-equipada';
 
 export type TipoEntidade = 'jogador' | 'inimigo' | 'invocacao' | 'avatar';
 export type EquipeId = string;
@@ -539,25 +541,7 @@ export interface BuffArmado {
 }
 
 /** Aparência pelo equipamento: a base da arma e da mão secundária; nas peças, a raridade (ou null). */
-export interface AparenciaEquipada {
-  arma: string | null;
-  secundaria: string | null;
-  cabeca: string | null; corpo: string | null; capa: string | null;
-  maos?: string | null; pernas?: string | null; pes?: string | null;
-  /** Marco 18 (D-069): a forma da arma (null = sem forma) e o elemento dela. */
-  formaArma: string | null;
-  elementoArma: string | null;
-  /** Marco 18: a forma mais alta entre as peças vestidas (o brilho e a aura do token). */
-  formaMaxima: string | null;
-  /** Marco 32 (31/10/2026, D-131): a raridade da arma de cada mão (o modelo 3D cresce e se enfeita com ela). */
-  raridadeArma?: string | null;
-  raridadeSecundaria?: string | null;
-  /** 06/11/2026: a skin ativa; com ela, o equipamento não aparece no personagem (palco-vivo.ts). */
-  skin?: string | null;
-  /** Marco 46 (D-189): o visual de cada peça (`<propósito>.<estilo>.<marca>`) e o elemento do vínculo (degrau 0–4). */
-  vestes?: Partial<Record<'capa' | 'corpo' | 'pernas' | 'pes' | 'maos' | 'cabeca', string>>;
-  elementoVeste?: string | null; vinculoVeste?: number;
-}
+
 
 export const ATRIBUTOS_NEUTROS: Readonly<Atributos> = {
   vontade: 10,
@@ -789,7 +773,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     invocacao: e.invocacao ? { ...e.invocacao, ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }), ...(e.invocacao.descarga && { descarga: { ...e.invocacao.descarga } }) } : null,
     interacao: e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null,
     buffsArmados: e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } })),
-    aparencia: e.aparencia ? { ...e.aparencia, ...(e.aparencia.vestes && { vestes: { ...e.aparencia.vestes } }) } : null,
+    aparencia: clonarAparencia(e.aparencia),
     estilos: [...e.estilos],
     ultimoGolpe: e.ultimoGolpe ? { ...e.ultimoGolpe } : null,
     ...(e.tatica ? { tatica: { ...e.tatica, aparou: e.tatica.aparou ? { ...e.tatica.aparou } : null, etapas: e.tatica.etapas.map((a) => ({ ...a, alvos: [...a.alvos], fatos: [...a.fatos], concluidos: [...a.concluidos] })) } } : {}),

@@ -17,6 +17,8 @@ import { vivo, type AparenciaEquipada, type Entidade } from '../entities/entidad
 import { perseguido } from './recursos';
 import { PECAS_DE_ARMADURA } from './graus';
 import { codigoVisual } from './pecas';
+import { desenhoEquipado, estiloDoEquipamento } from '../data/desenho-equipado';
+import { SLOTS_DE_EQUIPAMENTO } from '../modos/modo';
 import { PONTAS_ELEMENTAIS, vinculoDe } from './vinculo';
 
 /** Os efeitos de orbe que reforçam o ataque: chegam armados. */
@@ -126,6 +128,16 @@ export function aparenciaDe(ctx: ContextoSimulacao, e: Entidade, tick = 0): Apar
   }
   return {
     arma: baseDaArma(ctx, eq.arma_principal?.itemId),
+    acabamentos: Object.fromEntries((['arma_principal','arma_secundaria'] as const).flatMap(slot=>{
+      const entrada=eq[slot];
+      const item=entrada && ctx.conteudo.itens.get(entrada.itemId);
+      return item ? [[slot,estiloDoEquipamento(item)]] : [];
+    })),
+    desenhos: Object.fromEntries(SLOTS_DE_EQUIPAMENTO.flatMap(slot => {
+      const entrada = eq[slot];
+      const item = entrada && ctx.conteudo.itens.get(entrada.itemId);
+      return item ? [[slot, desenhoEquipado(item)]] : [];
+    })),
     secundaria: baseDaArma(ctx, eq.arma_secundaria?.itemId),
     cabeca: raridade(eq.cabeca?.itemId),
     corpo: raridade(eq.corpo?.itemId),
@@ -155,7 +167,9 @@ const iguais = (a: AparenciaEquipada | null, b: AparenciaEquipada | null) =>
     a.formaArma === b.formaArma && a.elementoArma === b.elementoArma && a.formaMaxima === b.formaMaxima &&
     a.raridadeArma === b.raridadeArma && a.raridadeSecundaria === b.raridadeSecundaria && (a.skin ?? null) === (b.skin ?? null) &&
     (a.elementoVeste ?? null) === (b.elementoVeste ?? null) && (a.vinculoVeste ?? 0) === (b.vinculoVeste ?? 0) &&
-    PECAS_DE_ARMADURA.every((p) => a.vestes?.[p] === b.vestes?.[p]));
+    PECAS_DE_ARMADURA.every((p) => a.vestes?.[p] === b.vestes?.[p]) &&
+    SLOTS_DE_EQUIPAMENTO.every(p => a.desenhos?.[p] === b.desenhos?.[p]) &&
+    a.acabamentos?.arma_principal===b.acabamentos?.arma_principal && a.acabamentos?.arma_secundaria===b.acabamentos?.arma_secundaria);
 
 /** Etapa do tick: a aparência pública segue o equipamento de quem tem bolsa. */
 export function atualizarAparencias(estado: EstadoJogo, ctx: ContextoSimulacao): void {

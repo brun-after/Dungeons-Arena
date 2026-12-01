@@ -23,7 +23,7 @@ export const ARCANO = {
     familia: 'arcano',
     conjuracao: CONJURA_ARCANA,
     corpo: [em({ textura: 'cristal', quantidade: 1, vidaMs: [40, 50], direcao: 'orientada', escala: [0.7, 0.7], alpha: [1, 0.9], aditivo: true, cor: null }), em({ textura: 'brasa', quantidade: 1, vidaMs: [60, 80], escala: [0.8, 0.6], alpha: [0.6, 0.3], aditivo: true, cor: null })],
-    rastro: [em({ textura: 'cintilar', quantidade: 1, vidaMs: [200, 320], velocidade: [0, 10], escala: [0.25, 0.05], alpha: [1, 0], aditivo: true, raio: 3, cor: null, giro: [-4, 4] })],
+    rastro: [em({ textura: 'runa2', quantidade: 1, vidaMs: [145, 205], velocidade: [-14,-4], direcao:'orientada', escala: [0.24, 0.07], alpha: [0.85, 0], aditivo: true, cor: null, giro: [2, 4] })],
     impacto: [ESTILHACOS_ARCANOS(6)],
     aoAcertar: (c, a) => { clarao(c, a.ate, a.cor, 1.2); },
   },

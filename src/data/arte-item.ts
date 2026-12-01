@@ -1,3 +1,4 @@
+import { desenhoDaVeste } from './desenhos-de-veste';
 import { ehIcone, ICONES } from './icones';
 
 const DESENHOS: Readonly<Record<string, string>> = {
@@ -24,18 +25,29 @@ const DESENHOS: Readonly<Record<string, string>> = {
 
 const FAMILIAS: Readonly<Record<string, string>> = { tomo: 'livro', manto: 'capa', grevas: 'calca', manopla: 'luvas', adaga: 'espada' };
 
-export function svgDoItem(id: string, tamanho = 64): string {
+/** Acabamento gravado sobre a silhueta; a máscara mantém os vãos de arcos e anéis. */
+function gravura(grau: number, cor: string): string {
+  if (grau < 2) return '<path d="m3 18 5-2m-2 3 3-1m3-9 6-3m-4 4 3-1" stroke="#f2ceb0" opacity=".65" stroke-width=".55"/>';
+  if (grau < 4) return '<path d="m-3 10 13 8L27 4m-29 9 12 8L28 7" fill="none" stroke="#fbd287" stroke-width=".85"/>';
+  return `<path d="m3 23 7-10-1-4 7-2 6-8m-12 14 6-1 5-5" fill="none" stroke="${cor}" stroke-width="1.6"/><path d="m3 23 7-10-1-4 7-2 6-8" fill="none" stroke="#fff5dd" stroke-width=".45"/>`;
+}
+
+export function svgDoItem(id: string, tamanho = 64, grau?: number, elemento?: string, estilo?: string): string {
   const simbolo = ehIcone(id) ? ICONES[id] : ICONES.circulo;
   const familia = Object.hasOwn(FAMILIAS, id) ? FAMILIAS[id] ?? id : id;
   const desenho = Object.hasOwn(DESENHOS, familia) ? DESENHOS[familia] : undefined;
-  const item = desenho ?? `<g fill="none" stroke="#151017" stroke-width="3.3">${simbolo}</g>
+  const corte = estilo ? desenhoDaVeste(id, estilo) : undefined;
+  const item = corte ?? desenho ?? `<g fill="none" stroke="#151017" stroke-width="3.3">${simbolo}</g>
     <g fill="none" stroke="url(#ouro)" stroke-width="1.85">${simbolo.replace(/class="F"/g, 'fill="url(#rubi)"')}</g>`;
+  const pedra = elemento ?? (grau !== undefined && grau >= 4 ? '#62e8de' : '#ce5075');
+  const metal = grau === undefined ? '#a4adb3' : grau < 2 ? '#8e8077' : grau < 4 ? '#587cb5' : '#396572';
+  const gravado = grau === undefined || corte ? item : `<defs><g id="peca">${item}</g><mask id="contorno" style="mask-type:alpha"><use href="#peca"/></mask></defs><use href="#peca"/><g mask="url(#contorno)">${gravura(grau, pedra)}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${tamanho}" height="${tamanho}" stroke="#19131a" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
     <defs>
-      <linearGradient id="aco" x2="1" y2=".9"><stop stop-color="#f3e8cd"/><stop offset=".42" stop-color="#a4adb3"/><stop offset=".51" stop-color="#626978"/><stop offset="1" stop-color="#33303d"/></linearGradient>
+      <linearGradient id="aco" x2="1" y2=".9"><stop stop-color="#f3e8cd"/><stop offset=".42" stop-color="${metal}"/><stop offset=".51" stop-color="#626978"/><stop offset="1" stop-color="#33303d"/></linearGradient>
       <linearGradient id="ouro" x2="1" y2="1"><stop stop-color="#f6ddb2"/><stop offset=".43" stop-color="#bb905c"/><stop offset="1" stop-color="#71503a"/></linearGradient>
       <linearGradient id="couro" x2="1" y2=".7"><stop stop-color="#b08162"/><stop offset=".4" stop-color="#745144"/><stop offset="1" stop-color="#3a2730"/></linearGradient>
-      <linearGradient id="rubi" x2="1" y2="1"><stop stop-color="#f4bd98"/><stop offset=".42" stop-color="#bd4e54"/><stop offset="1" stop-color="#641b45"/></linearGradient>
+      <linearGradient id="rubi" x2="1" y2="1"><stop stop-color="#f4bd98"/><stop offset=".42" stop-color="${grau === undefined ? '#bd4e54' : pedra}"/><stop offset="1" stop-color="#641b45"/></linearGradient>
       <linearGradient id="vidro" x2="1" y2="1"><stop stop-color="#e3eed6"/><stop offset=".52" stop-color="#8badac"/><stop offset="1" stop-color="#47525f"/></linearGradient>
-    </defs>${item}</svg>`;
+    </defs>${gravado}</svg>`;
 }

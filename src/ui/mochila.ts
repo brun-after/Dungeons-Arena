@@ -88,6 +88,7 @@ export function molduraDoItem(item: Item | undefined): string {
   if (!item) return 'icone-item';
   // Marco 53 (D-203): a aura do ícone na cor da raridade.
   const classes = ['icone-item', `aura-${item.raridade}`];
+  if (item.tipo === 'equipamento') classes.push('equipamento-ilustrado');
   if (item.forma) classes.push(`forma-${item.forma}`);
   if (item.elemento) classes.push(`elemento-${item.elemento}`);
   return classes.join(' ');
@@ -191,7 +192,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const conteudo = el('span', 'conteudo-item');
     // D-067: o ícone do item é SVG do conjunto (o campo `icone` é um id).
     const iconeItem = el('span', molduraDoItem(opcoes.item));
-    iconeItem.append(iconeDoItem(opcoes.item?.icone ?? 'circulo'));
+    iconeItem.append(iconeDoItem(opcoes.item?.icone ?? 'circulo', opcoes.item));
     iconeItem.setAttribute('aria-hidden', 'true');
     const textos = el('span', 'textos-item');
     const nome = el('span', `nome-item raridade-${opcoes.item?.raridade ?? 'comum'}`, opcoes.rotulo);

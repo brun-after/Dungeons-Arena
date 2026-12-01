@@ -2,6 +2,12 @@
 // do texto (`currentColor`), o tamanho do CSS (1em por padrão). Os desenhos são constantes do código, não entrada do
 // jogador; mesmo assim o id é conferido e um id desconhecido vira o ícone genérico.
 
+import { desenhoEquipado, estiloDoEquipamento } from '../data/desenho-equipado';
+import { hashTexto } from '../core/rng';
+import type { Item } from '../progression/itens';
+import { grauDe } from '../progression/graus';
+import { modeloDaArma3d, TOMOS, tomoFechado } from '../render/equipamento-3d';
+import elementos from '../data/elementos.json';
 import { svgDoItem } from '../data/arte-item';
 import { ehIcone, ICONES } from '../data/icones';
 import { ehSigilo, mioloDoSigilo } from '../data/sigilos';
@@ -55,11 +61,49 @@ export function comIcone(el: HTMLElement, id: string, texto?: string): HTMLEleme
   return el;
 }
 
+const miniaturas = import.meta.glob<string>('../assets/personagens/armas/*.webp', { eager: true, import: 'default', query: '?url' });
+const miniatura = (modelo: string) => miniaturas[`../assets/personagens/armas/${modelo}.webp`];
+const ilustracoes = import.meta.glob<string>('../assets/inventario/*.webp', { eager: true, import: 'default', query: '?url' });
+const ilustracao = (nome: string) => ilustracoes[`../assets/inventario/${nome}.webp`];
+const formas = import.meta.glob<string>('../assets/inventario/formas/*.webp', { eager:true, import:'default', query:'?url' });
+function ilustracaoEquipada(item: Item) {
+  const chave=desenhoEquipado(item);
+  const [base]=chave.split('~');
+  const estilo=estiloDoEquipamento(item);
+  const versao=item.base && item.forma==='comum' ? chave+'~comum' : chave;
+  const nome=chave.startsWith('arma-')?versao+'~'+estilo:versao;
+  return formas[`../assets/inventario/formas/${nome}.webp`] ?? ilustracao(base ?? chave);
+}
+
 /** Arte colorida para itens; controles e habilidades conservam seus símbolos. */
-export function iconeDoItem(id: string): HTMLImageElement {
+export function iconeDoItem(id: string, item?: Item | null): HTMLImageElement {
   const img = document.createElement('img');
   img.className = 'icone';
   img.alt = '';
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgDoItem(id))}`;
+  const equipamento = item?.tipo === 'equipamento' ? item : undefined;
+  const arte = equipamento && ilustracaoEquipada(equipamento);
+  if (arte) {
+    img.src = arte;
+    img.classList.add('arte-equipamento');
+    return img;
+  }
+  const grau = grauDe(equipamento?.raridade, equipamento?.forma);
+  const cor = elementos.elementos.find(e => e.id === equipamento?.elemento)?.cor;
+  const arma = equipamento?.arma ?? (equipamento?.icone === 'escudo' ? 'escudo' : undefined);
+  if (arma && typeof CSS !== 'undefined' && CSS.supports('object-view-box', 'inset(0 50% 0 0)')) {
+    const modelo = modeloDaArma3d(arma, nome => !!miniatura(nome));
+    const url = miniatura(TOMOS.has(modelo) ? tomoFechado(modelo) : modelo);
+    if (url) {
+      img.src = url;
+      img.style.setProperty('object-view-box', `inset(0 ${(5 - grau) * 100 / 6}% 0 ${grau * 100 / 6}%)`);
+      img.style.objectFit = 'contain';
+      if (cor) img.style.filter = `drop-shadow(0 0 1px ${cor})`;
+      return img;
+    }
+  }
+  const familia = equipamento?.peca?.estilo ?? equipamento?.estilo;
+  const estilo = familia ?? (equipamento ? ['colorida','medieval','arcana'][hashTexto(equipamento.id) % 3] : undefined);
+  const corte = estilo === 'simples' || estilo === 'meme' ? undefined : estilo;
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgDoItem(id === 'manto' && equipamento?.slotPadrao === 'capa' ? 'capa' : id, 64, equipamento ? grau : undefined, cor, corte))}`;
   return img;
 }

@@ -57,6 +57,7 @@ function arquivoNoDisco(caminho: string): string | null {
   const [pacote = '', ...resto] = caminho.split('/');
   const rel = resto.join('/');
   const nome = resto[resto.length - 1] ?? '';
+  if (pacote === 'inventario' && /^[a-z0-9_-]+\.webp$/.test(nome)) return join(RAIZ, 'src/assets/inventario',nome);
   if (pacote === 'cethiel' && nome === 'dragon.png') return join(B, 'dragao-realista', 'x', 'dragon_black.png');
   for (const pasta of PASTAS[pacote] ?? []) {
     for (const f of [join(pasta, rel), join(pasta, nome), join(pasta, nome.replace(/_png\.png$/, '.png'))]) {
@@ -138,6 +139,7 @@ const pacote = await build({ entryPoints: [join(import.meta.dirname, 'pagina.ts'
 const codigo = pacote.outputFiles[0]?.text ?? '';
 // O padrão em software é reproduzível no CI. --gpu permite usar o driver local na geração, fora do jogo.
 const navegador = await chromium.launch({
+  ...(args.includes('--chrome') ? { channel: 'chrome' } : {}),
   args: args.includes('--gpu') ? ['--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
 });
 const pagina = await navegador.newPage();

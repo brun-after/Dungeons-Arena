@@ -128,6 +128,19 @@ describe('comando skin', () => {
     expect(JSON.stringify([c.j().hp, c.j().hpMax, c.j().defesa, c.j().atributos])).toBe(antes);
   });
 
+  it('trocar anéis da mesma raridade atualiza a aparência pública e preserva o desenho no estado anterior', () => {
+    const c = cena('mago');
+    const bolsa = obter(c.j().bolsa, 'bolsa');
+    bolsa.equipamento.anel = {invId:'a',itemId:'anel_do_eco',qtd:1,ref:null};
+    atualizarAparencias(c.estado,c.ctx);
+    const anterior = clonarEntidade(c.j());
+    bolsa.equipamento.anel = {invId:'b',itemId:'anel_de_dente_de_ouro',qtd:1,ref:null};
+    atualizarAparencias(c.estado,c.ctx);
+    expect(c.j().aparencia?.desenhos?.anel).toBe('fixo-anel_de_dente_de_ouro');
+    expect(anterior.aparencia?.desenhos?.anel).toBe('fixo-anel_do_eco');
+    expect(anterior.aparencia?.desenhos).not.toBe(c.j().aparencia?.desenhos);
+  });
+
   it('a skin vai na aparência pública (que vai pela rede) sem apagar o equipamento, e a cópia do estado a leva', () => {
     const c = cena('necromante');
     atualizarAparencias(c.estado, c.ctx);

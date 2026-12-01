@@ -101,7 +101,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     const li = el('li', 'linha-item');
     const conteudo = el('span', 'conteudo-item');
     const iconeItem = el('span', molduraDoItem(item));
-    iconeItem.append(iconeDoItem(item?.icone ?? 'circulo'));
+    iconeItem.append(iconeDoItem(item?.icone ?? 'circulo', item));
     iconeItem.setAttribute('aria-hidden', 'true');
     const textos = el('span', 'textos-item');
     // Marco 26 (28/10/2026, D-116): o livro de skill de classe leva a runa da classe.
