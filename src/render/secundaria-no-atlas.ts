@@ -1,12 +1,11 @@
 import { Assets, Texture, type Sprite } from 'pixi.js';
-import { desenhoDeAljava, instrumentoDoDesenho } from '../data/instrumentos';
-const imagens = import.meta.glob<string>('../assets/inventario/aljava-*.webp',{eager:true,query:'?url',import:'default'});
-const reservas = import.meta.glob<string>('../assets/inventario/{arma-*,fixo-*}.webp',{eager:true,query:'?url',import:'default'});
-export const imagemDaReserva = (id: string) => reservas['../assets/inventario/'+(id.split('~')[0] ?? id)+'.webp'];
-export function imagemDoAcessorio(desenho?: string): string | undefined {
-  const id = desenho?.split('~')[0];
-  if (id && (instrumentoDoDesenho(id) || (id.startsWith('fixo-') && desenhoDeAljava(id)))) return imagemDaReserva(id);
-  return id ? imagens['../assets/inventario/'+id+'.webp'] : undefined;
+import { desenhoDeAljava, instrumentoDoDesenho, tomoDeApoio } from '../data/instrumentos';
+import { ilustracaoEquipada } from './ilustracao-equipada';
+export const imagemDaReserva = ilustracaoEquipada;
+export function imagemDoAcessorio(desenho?: string, modelo?: string | null): string | undefined {
+  if (desenho && (instrumentoDoDesenho(desenho) || desenhoDeAljava(desenho) || modelo === 'escudo' || tomoDeApoio(desenho, modelo)))
+    return ilustracaoEquipada(desenho);
+  return undefined;
 }
 const cache = new Map<string,Texture | null>();
 export function texturaDoAcessorio(url: string): Texture | null {

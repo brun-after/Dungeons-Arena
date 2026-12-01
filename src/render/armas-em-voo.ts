@@ -35,7 +35,7 @@ export interface DonoDoProjetil {
 
 export class ArmasEmVoo {
   private readonly sprites = new Map<number, Sprite>();
-  private readonly lancamentos = new Map<number,{modelo:string;grau:number;imagem:string | undefined}>();
+  private readonly lancamentos = new Map<number,{modelo:string;grau:number;imagem:string | undefined;ajusteDePonta:number}>();
 
   constructor(private readonly camada: Container) {}
 
@@ -62,8 +62,9 @@ export class ArmasEmVoo {
         const usada=secundaria?d.secundaria:d.arma;
         if(!usada) continue;
         const slot=secundaria?'arma_secundaria':'arma_principal';
-        const imagem=imagemDoArremesso(dono.aparencia?.desenhos?.[slot],dono.aparencia?.acabamentos?.[slot]);
-        lancado={modelo:desenho??usada.modelo,grau:usada.grau,imagem};
+        const peca = dono.aparencia?.desenhos?.[slot];
+        const imagem=imagemDoArremesso(peca,dono.aparencia?.acabamentos?.[slot]);
+        lancado={modelo:desenho??usada.modelo,grau:usada.grau,imagem,ajusteDePonta:peca === 'fixo-adaga' ? 137*Math.PI/180 : 0.35};
         this.lancamentos.set(p.id,lancado);
       }
       vistos.add(p.id);
@@ -93,7 +94,7 @@ export class ArmasEmVoo {
       if (DE_PONTA.has(modelo)) {
         const c2 = centroDaCelula(x + p.dirX, y + p.dirY);
         const frente = proj.projetar(c2.x, c2.y);
-        s.rotation = Math.atan2(frente.x - pt.x, -(frente.y - pt.y)) + (propria?0.35:0);
+        s.rotation = Math.atan2(frente.x - pt.x, -(frente.y - pt.y)) + (propria?lancado.ajusteDePonta:0);
       } else s.rotation = ((agoraMs / 1000) * (VOLTAS_POR_S[modelo] ?? 3) * 2 * Math.PI) % (2 * Math.PI);
     }
     for (const [id, s] of this.sprites) {

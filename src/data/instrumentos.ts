@@ -16,6 +16,9 @@ export type Instrumento = typeof instrumentosBasicos[number] | VarianteDeInstrum
 export function ehVariante(id: string): id is VarianteDeInstrumento {
   return Object.hasOwn(habilidadesDosInstrumentos,id);
 }
+export function tomoDeApoio(desenho?: string, modelo?: string | null): boolean {
+  return desenho === 'arma-tomo' && !modelo;
+}
 export function desenhoDeAljava(desenho?: string): boolean {
   return !!desenho && (desenho.startsWith('aljava-') || desenho.startsWith('fixo-aljava_'));
 }

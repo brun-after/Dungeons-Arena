@@ -7,7 +7,7 @@
 // Enquanto o modelo carrega (ou se falhar), quem pede recebe null e o atlas pré-renderizado continua.
 
 import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
-import { tocarTrompa } from './gesto-das-reliquias';
+import { animarFlechaDaAljava, tocarTrompa } from './gesto-das-reliquias';
 import { assar, CLIPES_DA_FERA, FERAS_VIVAS, type Fera } from './feras-vivas';
 import * as THREE from 'three';
 import { EstampasDeCapa } from './estampas-de-capa';
@@ -116,6 +116,7 @@ export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CH
 const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  grauDoApoio?: number;
   desenhos?: AparenciaEquipada['desenhos'];
   acabamentos?: AparenciaEquipada['acabamentos'];
   id: string;
@@ -451,7 +452,7 @@ export class PalcoVivo {
 
   /** Veste as peças e as armas do pedido (só quando mudam). */
   private vestir(a: Ator, p: PedidoVivo): void {
-    const roupa = JSON.stringify([p.pecas, p.desenhos, p.acabamentos, p.arma, p.secundaria, p.realce]);
+    const roupa = JSON.stringify([p.pecas, p.desenhos, p.acabamentos, p.arma, p.secundaria, p.grauDoApoio, p.realce]);
     if (a.roupa === roupa) return;
     a.roupa = roupa;
     for (const x of a.extras) x.removeFromParent();
@@ -586,7 +587,10 @@ export class PalcoVivo {
     }
     a.mixer.update(0);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
-    for (const x of a.extras) if (x.name === 'instrumento-de-classe') animarInstrumento(x,p,deGolpe || base==='conjurar');
+    for (const x of a.extras) {
+      if (x.name === 'instrumento-de-classe') animarInstrumento(x,p,deGolpe || base==='conjurar');
+      if (x.name === 'municao-da-aljava') animarFlechaDaAljava(x,p,deGolpe);
+    }
     animarEmpunhadura(a.extras,p,deGolpe||base==='conjurar');
     if (g?.esquerda && (deGolpe || base === 'conjurar')) espelharBracos(a.esqueleto);
     if (gesto) posarGesto(a.ossos,p,gesto);
@@ -596,7 +600,9 @@ export class PalcoVivo {
       const amplitude=0.80+0.15*Math.abs(gesto?.[4] ?? 0);
       for(const livro of a.folios) {
         const esquerda = livro.parent?.parent?.name === 'arma-equipada-l';
-        abrirFolio(livro, esquerda === !!g?.esquerda && (base==='conjurar'||deGolpe) ? amplitude*abertura : 0);
+        const lendo = livro.userData.apoio ? base === 'conjurar' || gesto?.[0] === 'Spell_Simple_Shoot'
+          : esquerda === !!g?.esquerda && (base === 'conjurar' || deGolpe);
+        abrirFolio(livro, lendo ? amplitude*abertura : 0);
       }
     }
     if ((deGolpe || preparaMagia) && g) this.inclinar(a, g, PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO, preparaMagia || nome.startsWith('Spell'));

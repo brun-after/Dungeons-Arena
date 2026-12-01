@@ -1,3 +1,4 @@
+import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara } from './movimento-visual';
@@ -521,7 +522,7 @@ export class CamadaEntidades {
     const uso = faseDoSaque({esquerda:!!m.maoSecundaria, preparo:q.preparo, desdeMs:e.acao ? null : ataqueMs, comPreparo:m.conjuraMs>=150, variacao:0}, !e.morto && (!!e.acao || ataqueMs < duracaoDoGolpe(m.golpe)));
     const secundaria = e.aparencia?.secundaria;
     const reserva = !!secundaria && secundaria !== 'escudo';
-    m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira);
+    m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira,e.aparencia?.acabamentos?.arma_secundaria);
     const f = escolha.fonte;
     m.topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
   }
@@ -612,6 +613,8 @@ export class CamadaEntidades {
         equipamento,
         saque: faseDoSaque(golpe, golpeando || preparando),
         acessorio: e.aparencia?.desenhos?.arma_secundaria,
+        joias: e.aparencia?.desenhos,
+        grauDoApoio: grauDe(e.aparencia?.raridadeSecundaria),
         branca: branca ? 0.45 + 0.3 * pulso : 0,
         pulso,
         morto: e.morto,

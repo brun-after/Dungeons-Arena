@@ -1,10 +1,11 @@
-import { desenhoDeAljava } from '../data/instrumentos';
+import { desenhoDeAljava, tomoDeApoio } from '../data/instrumentos';
 // A figura pré-renderizada de uma entidade (marco 32, 31/10/2026, D-131): o quadro do corpo, as camadas de armadura
 // por cima dele (já recortadas pelo corpo) e as armas presas nas mãos medidas em cada quadro. A arma vai na frente ou
 // atrás do corpo conforme a mão (nunca some atrás da perna), gira com o pulso e encurta quando aponta para a câmera.
 // O brilho da arma (somado por cima dela): o elemento, o branco da mira cheia do Arqueiro (D-103) ou, do lendário em
 // diante, a cor da raridade. Na conjuração (e no golpe) com tomo, a runa do elemento acende na página.
 
+import { ilustracaoEquipada } from './ilustracao-equipada';
 import { guardarNoAtlas, imagemDoAcessorio, texturaDoAcessorio } from './secundaria-no-atlas';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { Equipamento3d } from './adornos';
@@ -42,6 +43,8 @@ export interface QuadroDaFigura {
   /** A runa da magia em curso (o elemento dela), acesa no tomo enquanto lê; null sem magia. */
   runa: Runa | null;
   agoraMs: number;
+  joias?: Partial<Record<'anel' | 'amuleto', string>> | undefined;
+  grauDoApoio?: number;
   saque?: number;
   acessorio?: string | undefined;
 }
@@ -57,6 +60,7 @@ export class Figura3d {
   private velocidadePano = 0;
   private readonly maos = { d: new Sprite(), e: new Sprite() };
   private readonly tomos = { d: { abertura: 0, tempo: 0 }, e: { abertura: 0, tempo: 0 } };
+  private readonly joias = { anel: new Sprite(), amuleto: new Sprite() };
   private readonly brilho = new Sprite();
   private readonly runa = new Graphics();
   private runaDesenhada: Runa | null = null;
@@ -82,8 +86,9 @@ export class Figura3d {
     const coluna = atlas.coluna(q.modelo, q.estado, q.indice);
     const origem = { x: medidas.ancoraPxX, y: medidas.ancoraPxY };
     const principal = this.empunhar(atlas, q, 'd', eq?.arma ?? null, coluna, origem);
-    const secundaria = this.empunhar(atlas, q, 'e', eq?.secundaria ?? null, coluna, origem);
-    const url = imagemDoAcessorio(q.acessorio);
+    const apoio = tomoDeApoio(q.acessorio, eq?.secundaria?.modelo);
+    const secundaria = this.empunhar(atlas, q, 'e', apoio ? { modelo: 'tomo', grau: q.grauDoApoio ?? 0 } : eq?.secundaria ?? null, coluna, origem);
+    const url = apoio ? undefined : imagemDoAcessorio(q.acessorio, eq?.secundaria?.modelo);
     const uso = q.saque ?? 0;
     if (url) {
       const s = this.maos.e, textura = texturaDoAcessorio(url);
@@ -106,10 +111,30 @@ export class Figura3d {
       const pai = uso < 0.5 ? (frente ? this.frente : this.atras) : s.parent;
       if (pai && s.parent !== pai) pai.addChild(s);
     }
+    this.vestirJoias(q, coluna, origem);
     this.brilhar(principal, q, eq);
-    const tomo = eq && TOMOS.has(eq.arma.modelo) ? principal : eq && TOMOS.has(eq.secundaria?.modelo ?? '') ? secundaria : null;
+    const tomo = eq && TOMOS.has(eq.arma.modelo) ? principal : apoio || (eq && TOMOS.has(eq.secundaria?.modelo ?? '')) ? secundaria : null;
     this.ler(tomo, q);
     return true;
+  }
+
+  private vestirJoias(q: QuadroDaFigura, coluna: number, origem: {x: number; y: number}): void {
+    const mao = maoNoQuadro(q.modelo, 'e', q.direcao, coluna);
+    const rumo = q.direcao * Math.PI/4 - Math.PI/4;
+    for (const slot of ['anel','amuleto'] as const) {
+      const s = this.joias[slot], url = ilustracaoEquipada(q.joias?.[slot]);
+      const textura = url ? texturaDoAcessorio(url) : null;
+      const anel = slot === 'anel';
+      s.visible = !!textura && (anel ? !!mao : !q.morto && Math.cos(rumo) >= 0);
+      if (!s.visible || !textura) continue;
+      const pai = anel && !mao?.frente ? this.atras : this.frente;
+      if (s.parent !== pai) pai.addChild(s);
+      s.anchor.set(0.5);
+      s.texture = textura;
+      s.scale.set(origem.y*(anel ? 0.033 : 0.082)/textura.height);
+      if (anel && mao) s.position.set(mao.x-origem.x, mao.y-origem.y);
+      else s.position.set(-Math.sin(rumo)*origem.y*0.065, -origem.y*0.65);
+    }
   }
 
   /** A runa no meio da página do tomo, pulsando, por cima do livro. */
@@ -188,7 +213,7 @@ export class Figura3d {
     tomo.tempo = q.agoraMs;
     if (arma && TOMOS.has(arma.modelo)) {
       const outroTomoNaPrincipal = lado === 'e' && TOMOS.has(q.equipamento?.arma.modelo ?? '');
-      const lendo = !q.morto && (lado === 'e' ? (q.saque ?? 0) > 0.5 : !outroTomoNaPrincipal && !(q.saque ?? 0)) && LENDO.has(q.estado);
+      const lendo = !q.morto && (lado === 'e' ? tomoDeApoio(q.acessorio, q.equipamento?.secundaria?.modelo) || (q.saque ?? 0) > 0.5 : !outroTomoNaPrincipal && !(q.saque ?? 0)) && LENDO.has(q.estado);
       tomo.abertura = q.morto ? 0 : lendo ? Math.min(1, tomo.abertura + passo) : Math.max(0, tomo.abertura - passo);
       const mao = tomo.abertura > 0 ? maoNoQuadro(q.modelo, lado, q.direcao, coluna) : null;
       const aberto = mao !== null && tomo.abertura >= 0.5;

@@ -30,6 +30,19 @@ export function tocarTrompa(esqueleto: Skeleton, raiz: Object3D, pedido: PedidoV
   }
 }
 
+export function animarFlechaDaAljava(g: Object3D, pedido: PedidoVivo, ativo: boolean, especial = false) {
+  const seta = g.getObjectByName('flecha-pronta');
+  if (!seta) return;
+  const golpe = pedido.golpe;
+  const sacar = ativo && (especial || pedido.estado === 'golpeDisparo' ||
+    golpe?.habilidade === 'flecha_perfurante' || golpe?.habilidade === 'tiro_em_leque');
+  const tempo = golpe?.desdeMs;
+  const soltura = golpe?.comPreparo ? 0 : 120;
+  const preparo = tempo == null ? golpe?.preparo ?? pedido.fracao : Math.min(1, tempo / 120);
+  seta.position.y = Number(seta.userData.repousoY) + (sacar && (tempo == null || tempo < soltura) ? preparo * 0.13 : 0);
+  seta.visible = !(sacar && tempo != null && tempo >= soltura && tempo < soltura + 185);
+}
+
 export function animarReliquia(g: Object3D, id: VarianteDeInstrumento, pedido: PedidoVivo, ativo: boolean) {
   const golpe=pedido.golpe, tempo=pedido.tempoMs/1000;
   const age=golpe?.desdeMs;
@@ -57,12 +70,7 @@ export function animarReliquia(g: Object3D, id: VarianteDeInstrumento, pedido: P
     }
     case 'aljava_da_urze':
     case 'aljava_do_eclipse': {
-      const seta = g.getObjectByName('flecha-pronta');
-      if (seta) {
-        const sacar = aciona || (ativo && pedido.estado === 'golpeDisparo');
-        seta.position.y = Number(seta.userData.repousoY) + (sacar && age == null ? (golpe?.preparo ?? 0)*0.13 : 0);
-        seta.visible = !(sacar && age != null && age < 185);
-      }
+      animarFlechaDaAljava(g, pedido, ativo, aciona);
       const carrossel = g.getObjectByName('carrossel');
       if (carrossel) carrossel.rotation.y = forca*1.05;
       const ponteiro = g.getObjectByName('ponteiro-solar');

@@ -155,10 +155,10 @@ export class RigToken {
     if (frente && this.adornoFrente.texture !== frente) this.adornoFrente.texture = frente;
   }
 
-  posicionarSecundaria(desenho: string | undefined, modelo: string | null | undefined, uso: number, deCima: boolean): void {
+  posicionarSecundaria(desenho: string | undefined, modelo: string | null | undefined, uso: number, deCima: boolean, acabamento?: string): void {
     const s = this.objetoSecundario;
     const reserva = !!modelo && modelo !== 'escudo';
-    const url = imagemDoAcessorio(desenho) ?? (reserva && desenho ? imagemDaReserva(desenho) : undefined);
+    const url = imagemDoAcessorio(desenho, modelo) ?? (reserva && desenho ? imagemDaReserva(desenho, acabamento) : undefined);
     const t = url ? texturaDoAcessorio(url) : null;
     s.visible = !!t;
     if (!t) return;
@@ -168,8 +168,11 @@ export class RigToken {
     const costas = reserva ? 1-uso : desenhoDeAljava(desenho) ? 1 : 0;
     const x = deCima ? 0.64 : 0.69, y = deCima ? 0.32 : 0.54;
     s.position.set((x+(0.49-x)*costas-f.ancoraX)*f.largura, (y+(0.40-y)*costas-f.ancoraY)*f.altura);
+    // A posição da camada da mão já inclui o deslocamento do quadro de ataque.
+    s.x += (1-costas) * (this.secundaria.x + f.ancoraX*f.largura);
+    s.y += (1-costas) * (this.secundaria.y + f.ancoraY*f.altura) - Math.sin(Math.PI*costas)*f.altura*0.08;
     s.anchor.set(0.5);
-    s.rotation = costas*(deCima ? 1.1 : -0.47);
+    s.rotation = costas*(deCima ? 1.1 : -0.47) + (reserva ? uso*this.arma.rotation : 0);
     s.scale.set(f.altura*(reserva ? 0.43 : costas ? 0.31 : modelo === 'escudo' ? 0.34 : 0.17)/t.height);
     const indice = costas > 0.5 && !deCima ? 1 : this.corpo.children.length-1;
     if (this.corpo.getChildIndex(s) !== indice) this.corpo.setChildIndex(s,indice);

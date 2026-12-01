@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { desenhoDeAljava, ehVariante, instrumentoDoDesenho } from '../../data/instrumentos';
+import { desenhoDeAljava, ehVariante, instrumentoDoDesenho, tomoDeApoio } from '../../data/instrumentos';
+import { municaoDaAljava } from './escudos-e-aljavas';
 import { construirInstrumento } from './instrumentos-de-classe';
 import { montarBainha, type Bainha } from './saque-secundario';
 import type { AcervoEquipado } from './acervo-equipado';
@@ -28,15 +29,16 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
   const esquerda = a.esqueleto.getBoneByName('hand_l');
   const nasCostas = desenhoDeAljava(p.desenhos?.arma_secundaria);
   const suporte = nasCostas ? a.esqueleto.getBoneByName('spine_03') : esquerda;
-  if (instrumento && suporte) {
-    const g = acervo.instanciar(instrumento, () => construirInstrumento(instrumento));
-    g.name = 'instrumento-de-classe';
-    g.userData.movel = g.getObjectByName('meridiano') ?? g.getObjectByName('chama') ?? g.getObjectByName('tambor');
+  if ((instrumento || nasCostas) && suporte) {
+    const g = instrumento ? acervo.instanciar(instrumento, () => construirInstrumento(instrumento))
+      : acervo.instanciar('municao-da-aljava', municaoDaAljava);
+    g.name = instrumento ? 'instrumento-de-classe' : 'municao-da-aljava';
+    if (instrumento) g.userData.movel = g.getObjectByName('meridiano') ?? g.getObjectByName('chama') ?? g.getObjectByName('tambor');
     if (nasCostas) {
       const inverso = a.esqueleto.boneInverses[a.esqueleto.bones.indexOf(suporte)];
       if (inverso) {
         const ponto = new THREE.Vector3().setFromMatrixPosition(inverso.clone().invert());
-        ponto.add(new THREE.Vector3(0.093,-0.075,-0.135));
+        ponto.add(instrumento ? new THREE.Vector3(0.093,-0.075,-0.135) : new THREE.Vector3(0.09,-0.10,-0.21));
         const giro = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.07,Math.PI,-0.34));
         const repouso = new THREE.Matrix4().compose(ponto,giro,new THREE.Vector3(1,1,1));
         inverso.clone().multiply(repouso).decompose(g.position,g.quaternion,g.scale);
@@ -47,13 +49,15 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     if (instrumento === 'carretel_de_travessia') g.rotation.z = -Math.PI/2;
     suporte.add(g);
     a.extras.push(g);
-    if (!nasCostas && (instrumento === 'lanterna_das_animas' || ehVariante(instrumento))) {
+    if (instrumento && !nasCostas && (instrumento === 'lanterna_das_animas' || ehVariante(instrumento))) {
       const inclinacao = instrumento === 'trompa_da_alvorada' ? new THREE.Euler(0,-1.08,-0.79)
         : new THREE.Euler(0,p.secundaria?.modelo === 'escudo' ? 0.55 : 0,0);
       a.emPe.push({g, giro:new THREE.Quaternion().setFromEuler(inclinacao)});
     }
   }
-  for (const [lado, arma] of [['r', p.arma ?? daClasse], ['l', p.secundaria]] as const) {
+  const apoio = tomoDeApoio(p.desenhos?.arma_secundaria, p.secundaria?.modelo);
+  const secundaria = apoio ? { modelo: 'tomo', grau: p.grauDoApoio ?? 0 } : p.secundaria;
+  for (const [lado, arma] of [['r', p.arma ?? daClasse], ['l', secundaria]] as const) {
     if (!arma?.modelo)
       continue;
     if (lado === 'l' && (aljava || instrumento))
@@ -71,10 +75,13 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     texturaDoArremesso(imagemDoArremesso(id,selecao));
     const modelo = armaIlustrada(acervo, id, selecao === 'simples' ? 'medieval' : selecao === 'meme' ? 'colorida' : selecao, arma.grau,true);
     if (modelo) {
+      modelo.name = id ?? arma.modelo;
       if (['falcoeiro','arpeu','chakram','duplo','shuriken','serrilhado','bumerangue'].includes(arma.modelo)) modelo.rotateY(0.96);
       k.g.add(modelo);
-      if (modelo.userData.folio)
+      if (modelo.userData.folio) {
+        modelo.userData.apoio = apoio && lado === 'l';
         a.folios.push(modelo);
+      }
     }
     else
       construtor(k);
@@ -93,7 +100,7 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     }).eixoArma : undefined;
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...(ajuste ?? [1, 0, 0])).normalize());
     g.scale.setScalar(1 / (osso.getWorldScale(new THREE.Vector3()).x || 1));
-    if (lado === 'l' && arma.modelo !== 'escudo') {
+    if (lado === 'l' && !apoio && arma.modelo !== 'escudo') {
       const indice = a.esqueleto.bones.findIndex(b => b.name === 'spine_03');
       const espinha = a.esqueleto.bones[indice], repouso = a.esqueleto.boneInverses[indice];
       if (espinha && repouso) {

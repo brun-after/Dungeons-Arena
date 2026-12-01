@@ -23,6 +23,12 @@ function flecha(k: Kit, x: number, y: number, z: number, giro: number, cor: T.Ma
   return k.add(grupo,x,y,z);
 }
 
+export function municaoDaAljava(): T.Group {
+  const k = new Kit(0, 0x968266);
+  flecha(k, 0.02, 0.195, 0.018, -0.12, k.mat(0xccb193)).name = 'flecha-pronta';
+  return k.g;
+}
+
 function broquel(k: Kit) {
   const borda = k.enfeite(), nacar = k.mat(0x7eabae,{metalness:0.38}), sombra = k.aco(0x284852);
   const umbo = k.bola(0.064,borda,0,0,0.060,2);

@@ -1,4 +1,5 @@
 import { desenhoDeAljava } from '../data/instrumentos';
+import { ilustracaoEquipada } from '../render/ilustracao-equipada';
 import { imagemDoAcessorio } from '../render/secundaria-no-atlas';
 import arteUrl from '../assets/retratos/classes-manga.png?url';
 import type { AparenciaEquipada } from '../entities/entidade';
@@ -248,7 +249,7 @@ async function retratoDesenhado(modelo: string, eq: AparenciaEquipada | null): P
   }
   const secundaria = eq ? eq.secundaria : padrao.secundaria;
   const acessorio = eq?.desenhos?.arma_secundaria;
-  const url = imagemDoAcessorio(acessorio);
+  const url = imagemDoAcessorio(acessorio, secundaria);
   const img = url ? await carregar(url) : null;
   if (img && desenhoDeAljava(acessorio)) ctx.drawImage(img, MARGEM+190, 105, 160, 240);
   if (secundaria && secundaria !== 'escudo') {
@@ -266,5 +267,12 @@ async function retratoDesenhado(modelo: string, eq: AparenciaEquipada | null): P
   if (img && secundaria === 'escudo') ctx.drawImage(img, MARGEM+esquerda-77, 315, 158, 158);
   else if (secundaria === 'escudo') await arma(ctx, secundaria, esquerda, eq?.raridadeSecundaria);
   if (img && secundaria !== 'escudo' && !desenhoDeAljava(acessorio)) ctx.drawImage(img, MARGEM+esquerda-35, 372, 76, 76);
+  for (const slot of ['anel', 'amuleto'] as const) {
+    const joia = ilustracaoEquipada(eq?.desenhos?.[slot]);
+    if (joia) {
+      const anel = slot === 'anel', lado = anel ? 18 : 48;
+      ctx.drawImage(await carregar(joia), MARGEM + (anel ? esquerda : LARGURA/2) - lado/2, anel ? 404 : 184, lado, lado);
+    }
+  }
   return canvas;
 }
