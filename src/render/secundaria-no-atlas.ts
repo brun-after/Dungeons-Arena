@@ -1,9 +1,11 @@
 import { Assets, Texture, type Sprite } from 'pixi.js';
-const imagens = import.meta.glob<string>('../assets/inventario/{aljava-*,fixo-astrolabio_de_palma,fixo-lanterna_das_animas,fixo-carretel_de_travessia}.webp',{eager:true,query:'?url',import:'default'});
+import { instrumentoDoDesenho } from '../data/instrumentos';
+const imagens = import.meta.glob<string>('../assets/inventario/aljava-*.webp',{eager:true,query:'?url',import:'default'});
 const reservas = import.meta.glob<string>('../assets/inventario/{arma-*,fixo-*}.webp',{eager:true,query:'?url',import:'default'});
 export const imagemDaReserva = (id: string) => reservas['../assets/inventario/'+(id.split('~')[0] ?? id)+'.webp'];
 export function imagemDoAcessorio(desenho?: string): string | undefined {
   const id = desenho?.split('~')[0];
+  if (id && instrumentoDoDesenho(id)) return imagemDaReserva(id);
   return id ? imagens['../assets/inventario/'+id+'.webp'] : undefined;
 }
 const cache = new Map<string,Texture | null>();

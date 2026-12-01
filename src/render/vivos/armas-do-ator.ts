@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { instrumentoDoDesenho, construirInstrumento } from './instrumentos-de-classe';
+import { ehVariante, instrumentoDoDesenho } from '../../data/instrumentos';
+import { construirInstrumento } from './instrumentos-de-classe';
 import { montarBainha, type Bainha } from './saque-secundario';
 import type { AcervoEquipado } from './acervo-equipado';
 import { armaIlustrada } from './arma-ilustrada';
@@ -33,7 +34,8 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     if (instrumento === 'carretel_de_travessia') g.rotation.z = -Math.PI/2;
     esquerda.add(g);
     a.extras.push(g);
-    if (instrumento === 'lanterna_das_animas') a.emPe.push({g, giro:new THREE.Quaternion()});
+    if (instrumento === 'lanterna_das_animas' || ehVariante(instrumento)) a.emPe.push({g, giro:instrumento === 'trompa_da_alvorada'
+      ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-1.08,-0.79)) : new THREE.Quaternion()});
   }
   for (const [lado, arma] of [['r', p.arma ?? daClasse], ['l', p.secundaria]] as const) {
     if (!arma?.modelo)

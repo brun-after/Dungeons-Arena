@@ -6,6 +6,7 @@
 // personagens a 10 ms por quadro e 40 a 23 ms com uma passada só (contra 32 ms para 20 com uma passada por personagem).
 // Enquanto o modelo carrega (ou se falhar), quem pede recebe null e o atlas pré-renderizado continua.
 
+import { tocarTrompa } from './gesto-das-reliquias';
 import { assar, CLIPES_DA_FERA, FERAS_VIVAS, type Fera } from './feras-vivas';
 import * as THREE from 'three';
 import { EstampasDeCapa } from './estampas-de-capa';
@@ -598,6 +599,7 @@ export class PalcoVivo {
       }
     }
     if ((deGolpe || preparaMagia) && g) this.inclinar(a, g, PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO, preparaMagia || nome.startsWith('Spell'));
+    if (deGolpe || base === 'conjurar') tocarTrompa(a.esqueleto,a.raiz,p);
   }
 
   /**

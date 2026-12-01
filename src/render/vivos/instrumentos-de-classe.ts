@@ -2,13 +2,12 @@ import * as THREE from 'three';
 import { Kit } from './armas3d';
 import type { PedidoVivo } from './palco-vivo';
 
-export const instrumentos = ['astrolabio_de_palma', 'lanterna_das_animas', 'carretel_de_travessia'] as const;
-export type Instrumento = typeof instrumentos[number];
-export function instrumentoDoDesenho(desenho?: string): Instrumento | undefined {
-  return instrumentos.find(id => desenho === 'fixo-' + id);
-}
+import { ehVariante, type Instrumento } from '../../data/instrumentos';
+import { construirReliquia } from './reliquias-de-classe';
+import { animarReliquia } from './gesto-das-reliquias';
 
 export function construirInstrumento(id: Instrumento): THREE.Group {
+  if (ehVariante(id)) return construirReliquia(id);
   const k = new Kit(1, 0xa38159);
   const latao = k.mat(0xb58a4a, { metalness: 0.65 }), ferro = k.aco();
   const volta = Math.PI * 2;
@@ -59,6 +58,11 @@ export function construirInstrumento(id: Instrumento): THREE.Group {
 }
 
 export function animarInstrumento(peca: THREE.Object3D, pedido: PedidoVivo, ativo: boolean): void {
+  const variante = peca.userData.variante as string | undefined;
+  if (variante && ehVariante(variante)) {
+    animarReliquia(peca,variante,pedido,ativo);
+    return;
+  }
   const t = pedido.tempoMs / 1000;
   const uso = ativo ? pedido.golpe?.desdeMs != null ? Math.max(0, 1-pedido.golpe.desdeMs/350) : pedido.golpe?.preparo ?? pedido.fracao : 0;
   const parte = peca.userData.movel as THREE.Object3D | undefined;
