@@ -6,6 +6,7 @@
 // personagens a 10 ms por quadro e 40 a 23 ms com uma passada só (contra 32 ms para 20 com uma passada por personagem).
 // Enquanto o modelo carrega (ou se falhar), quem pede recebe null e o atlas pré-renderizado continua.
 
+import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
 import { tocarTrompa } from './gesto-das-reliquias';
 import { assar, CLIPES_DA_FERA, FERAS_VIVAS, type Fera } from './feras-vivas';
 import * as THREE from 'three';
@@ -477,8 +478,8 @@ export class PalcoVivo {
     });
     if (a.base.pecas.get('veste')) vestidas.push(['veste', true]);
     for (const slot of ['anel','amuleto'] as const) if (p.desenhos?.[slot]) vestidas.push([slot+'||'+p.desenhos[slot],false]);
-    const aljava = p.desenhos?.arma_secundaria?.includes('aljava') ? p.desenhos.arma_secundaria : undefined;
-    if (aljava) vestidas.push(['aljava||'+aljava,false]);
+    const aljava = desenhoDeAljava(p.desenhos?.arma_secundaria) ? p.desenhos?.arma_secundaria : undefined;
+    if (aljava && !instrumentoDoDesenho(aljava)) vestidas.push(['aljava||'+aljava,false]);
     for (const [chave, doCorpo] of vestidas) {
       const f = a.base.montarPeca(chave);
       if (!f) continue;

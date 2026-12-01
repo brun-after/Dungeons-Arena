@@ -1,3 +1,4 @@
+import { desenhoDeAljava, habilidadesDosInstrumentos, instrumentoDoDesenho, ehVariante } from '../../data/instrumentos';
 import type { Bone, Object3D } from 'three';
 import { puxarCorda } from './corda-do-arco';
 import { armaPorBasico } from '../../data/basicos-do-arsenal';
@@ -70,8 +71,10 @@ export function posarGesto(ossos: readonly Bone[], p: PedidoVivo, gesto: Gesto) 
 export function posarBracoDeApoio(ossos: readonly Bone[], p: PedidoVivo, ativo: boolean) {
   if (!ativo || !p.golpe) return;
   const {carga,solta} = faseDoGesto(p);
-  const defesa = p.secundaria?.modelo === 'escudo' && p.golpe.habilidade === 'investida_de_escudo';
-  const flecha = p.desenhos?.arma_secundaria?.startsWith('aljava-') && gestoDoPedido(p)?.[0] === 'Pistol_Shoot';
+  const instrumento = instrumentoDoDesenho(p.desenhos?.arma_secundaria);
+  const especial = instrumento && ehVariante(instrumento) && p.golpe.habilidade === habilidadesDosInstrumentos[instrumento];
+  const defesa = p.secundaria?.modelo === 'escudo' && (especial || p.golpe.habilidade === 'investida_de_escudo');
+  const flecha = desenhoDeAljava(p.desenhos?.arma_secundaria) && (especial || gestoDoPedido(p)?.[0] === 'Pistol_Shoot');
   const progressao = p.golpe.desdeMs === null ? (p.golpe.preparo ?? 0)/0.3 : p.golpe.comPreparo ? 1 : p.golpe.desdeMs/90;
   const alcance = (p.golpe.esquerda || flecha) && progressao < 1 ? Math.sin(Math.PI*Math.max(0,progressao)) : 0;
   if (!defesa && !alcance) return;

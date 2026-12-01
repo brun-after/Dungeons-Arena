@@ -36,6 +36,39 @@ export function animarReliquia(g: Object3D, id: VarianteDeInstrumento, pedido: P
   const aciona=ativo && golpe?.habilidade===habilidadesDosInstrumentos[id];
   const forca=aciona ? age == null ? Math.min(1,(golpe.preparo ?? pedido.fracao)*1.5) : Math.max(0,1-age/450) : 0;
   switch (id) {
+    case 'broquel_da_contramare': {
+      for (let i = 0; i < 7; i++) {
+        const valva = g.getObjectByName('valva'+String(i));
+        if (valva) {
+          valva.rotation.x = forca*0.52;
+          valva.rotation.z = i*Math.PI*2/7 + forca*0.24;
+        }
+      }
+      break;
+    }
+    case 'paves_do_campanario': {
+      for (const lado of [-1,1]) {
+        const ala = g.getObjectByName('postigo'+String(lado));
+        if (ala) ala.rotation.y = lado*(0.78 - 1.02*forca);
+      }
+      const sino = g.getObjectByName('sino');
+      if (sino) sino.rotation.z = Math.sin(tempo*26)*0.62*forca;
+      break;
+    }
+    case 'aljava_da_urze':
+    case 'aljava_do_eclipse': {
+      const seta = g.getObjectByName('flecha-pronta');
+      if (seta) {
+        const sacar = aciona || (ativo && pedido.estado === 'golpeDisparo');
+        seta.position.y = Number(seta.userData.repousoY) + (sacar && age == null ? (golpe?.preparo ?? 0)*0.13 : 0);
+        seta.visible = !(sacar && age != null && age < 185);
+      }
+      const carrossel = g.getObjectByName('carrossel');
+      if (carrossel) carrossel.rotation.y = forca*1.05;
+      const ponteiro = g.getObjectByName('ponteiro-solar');
+      if (ponteiro) ponteiro.rotation.z = forca*Math.PI;
+      break;
+    }
     case 'diapasao_de_geada': {
       for (const lado of [-1,1]) {
         const haste=g.getObjectByName('haste'+String(lado));

@@ -1,3 +1,4 @@
+import { desenhoDeAljava } from '../data/instrumentos';
 // A figura pré-renderizada de uma entidade (marco 32, 31/10/2026, D-131): o quadro do corpo, as camadas de armadura
 // por cima dele (já recortadas pelo corpo) e as armas presas nas mãos medidas em cada quadro. A arma vai na frente ou
 // atrás do corpo conforme a mão (nunca some atrás da perna), gira com o pulso e encurta quando aponta para a câmera.
@@ -93,8 +94,8 @@ export class Figura3d {
         s.anchor.set(0.5);
         s.rotation = 0;
         s.position.set(mao.x-origem.x,mao.y-origem.y);
-        const aljava = !!q.acessorio?.startsWith('aljava-');
-        s.scale.set(origem.y*(aljava ? 0.36 : 0.16)/textura.height);
+        const aljava = desenhoDeAljava(q.acessorio);
+        s.scale.set(origem.y*(aljava || eq?.secundaria?.modelo === 'escudo' ? 0.36 : 0.16)/textura.height);
         const frente = aljava ? guardarNoAtlas(s,q.direcao,origem.y,0) : mao.frente;
         const pai = frente ? this.frente : this.atras;
         if (s.parent !== pai) pai.addChild(s);

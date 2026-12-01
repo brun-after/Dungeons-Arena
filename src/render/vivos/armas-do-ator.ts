@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ehVariante, instrumentoDoDesenho } from '../../data/instrumentos';
+import { desenhoDeAljava, ehVariante, instrumentoDoDesenho } from '../../data/instrumentos';
 import { construirInstrumento } from './instrumentos-de-classe';
 import { montarBainha, type Bainha } from './saque-secundario';
 import type { AcervoEquipado } from './acervo-equipado';
@@ -25,17 +25,33 @@ interface Portador {
 }
 export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, daClasse: PedidoVivo['arma'], aljava: boolean): void {
   const instrumento = instrumentoDoDesenho(p.desenhos?.arma_secundaria);
-  const esquerda = a.raiz.getObjectByName('hand_l');
-  if (instrumento && esquerda) {
+  const esquerda = a.esqueleto.getBoneByName('hand_l');
+  const nasCostas = desenhoDeAljava(p.desenhos?.arma_secundaria);
+  const suporte = nasCostas ? a.esqueleto.getBoneByName('spine_03') : esquerda;
+  if (instrumento && suporte) {
     const g = acervo.instanciar(instrumento, () => construirInstrumento(instrumento));
     g.name = 'instrumento-de-classe';
     g.userData.movel = g.getObjectByName('meridiano') ?? g.getObjectByName('chama') ?? g.getObjectByName('tambor');
-    g.scale.setScalar(1 / esquerda.getWorldScale(new THREE.Vector3()).x);
+    if (nasCostas) {
+      const inverso = a.esqueleto.boneInverses[a.esqueleto.bones.indexOf(suporte)];
+      if (inverso) {
+        const ponto = new THREE.Vector3().setFromMatrixPosition(inverso.clone().invert());
+        ponto.add(new THREE.Vector3(0.093,-0.075,-0.135));
+        const giro = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.07,Math.PI,-0.34));
+        const repouso = new THREE.Matrix4().compose(ponto,giro,new THREE.Vector3(1,1,1));
+        inverso.clone().multiply(repouso).decompose(g.position,g.quaternion,g.scale);
+      }
+    } else {
+      g.scale.setScalar(1 / suporte.getWorldScale(new THREE.Vector3()).x);
+    }
     if (instrumento === 'carretel_de_travessia') g.rotation.z = -Math.PI/2;
-    esquerda.add(g);
+    suporte.add(g);
     a.extras.push(g);
-    if (instrumento === 'lanterna_das_animas' || ehVariante(instrumento)) a.emPe.push({g, giro:instrumento === 'trompa_da_alvorada'
-      ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-1.08,-0.79)) : new THREE.Quaternion()});
+    if (!nasCostas && (instrumento === 'lanterna_das_animas' || ehVariante(instrumento))) {
+      const inclinacao = instrumento === 'trompa_da_alvorada' ? new THREE.Euler(0,-1.08,-0.79)
+        : new THREE.Euler(0,p.secundaria?.modelo === 'escudo' ? 0.55 : 0,0);
+      a.emPe.push({g, giro:new THREE.Quaternion().setFromEuler(inclinacao)});
+    }
   }
   for (const [lado, arma] of [['r', p.arma ?? daClasse], ['l', p.secundaria]] as const) {
     if (!arma?.modelo)

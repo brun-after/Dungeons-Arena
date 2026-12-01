@@ -521,7 +521,7 @@ export class CamadaEntidades {
     const uso = faseDoSaque({esquerda:!!m.maoSecundaria, preparo:q.preparo, desdeMs:e.acao ? null : ataqueMs, comPreparo:m.conjuraMs>=150, variacao:0}, !e.morto && (!!e.acao || ataqueMs < duracaoDoGolpe(m.golpe)));
     const secundaria = e.aparencia?.secundaria;
     const reserva = !!secundaria && secundaria !== 'escudo';
-    m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),reserva,uso,gira);
+    m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira);
     const f = escolha.fonte;
     m.topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
   }

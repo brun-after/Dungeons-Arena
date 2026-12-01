@@ -1,3 +1,4 @@
+import { desenhoDeAljava } from '../data/instrumentos';
 // Montagem de um token fatiado (§2.16). Marco 13 (14/10/2026), D-058.
 // Um container com o quadro inteiro (atalho de qualidade) e as 18 tiras, cada uma com as duas colunas das
 // pernas; aplica a pose de render/caminhada.ts. A origem (0, 0) é a âncora da fonte: os pés na vista em pé,
@@ -154,8 +155,9 @@ export class RigToken {
     if (frente && this.adornoFrente.texture !== frente) this.adornoFrente.texture = frente;
   }
 
-  posicionarSecundaria(desenho: string | undefined, reserva: boolean, uso: number, deCima: boolean): void {
+  posicionarSecundaria(desenho: string | undefined, modelo: string | null | undefined, uso: number, deCima: boolean): void {
     const s = this.objetoSecundario;
+    const reserva = !!modelo && modelo !== 'escudo';
     const url = imagemDoAcessorio(desenho) ?? (reserva && desenho ? imagemDaReserva(desenho) : undefined);
     const t = url ? texturaDoAcessorio(url) : null;
     s.visible = !!t;
@@ -163,12 +165,12 @@ export class RigToken {
     this.secundaria.visible = false;
     s.texture = t;
     const f = this.fonte;
-    const costas = reserva ? 1-uso : desenho?.startsWith('aljava-') ? 1 : 0;
+    const costas = reserva ? 1-uso : desenhoDeAljava(desenho) ? 1 : 0;
     const x = deCima ? 0.64 : 0.69, y = deCima ? 0.32 : 0.54;
     s.position.set((x+(0.49-x)*costas-f.ancoraX)*f.largura, (y+(0.40-y)*costas-f.ancoraY)*f.altura);
     s.anchor.set(0.5);
     s.rotation = costas*(deCima ? 1.1 : -0.47);
-    s.scale.set(f.altura*(reserva ? 0.43 : costas ? 0.31 : 0.17)/t.height);
+    s.scale.set(f.altura*(reserva ? 0.43 : costas ? 0.31 : modelo === 'escudo' ? 0.34 : 0.17)/t.height);
     const indice = costas > 0.5 && !deCima ? 1 : this.corpo.children.length-1;
     if (this.corpo.getChildIndex(s) !== indice) this.corpo.setChildIndex(s,indice);
   }

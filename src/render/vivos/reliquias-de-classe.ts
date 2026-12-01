@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { escudosEAljavas } from './escudos-e-aljavas';
 import { Kit } from './armas3d';
 import type { VarianteDeInstrumento } from '../../data/instrumentos';
 
@@ -152,9 +153,9 @@ function trompa(k: Kit) {
   }
 }
 
-const construtores = {diapasao_de_geada:diapasao, ampulheta_da_imobilidade:ampulheta, turibulo_de_cicuta:turibulo, regente_do_ossuario:regente, laco_das_tres_luas:laco, trompa_da_alvorada:trompa};
+const construtores = {...escudosEAljavas, diapasao_de_geada:diapasao, ampulheta_da_imobilidade:ampulheta, turibulo_de_cicuta:turibulo, regente_do_ossuario:regente, laco_das_tres_luas:laco, trompa_da_alvorada:trompa};
 export function construirReliquia(id: VarianteDeInstrumento): T.Group {
-  const k=new Kit(['ampulheta_da_imobilidade','regente_do_ossuario','trompa_da_alvorada'].includes(id)?4:3,0xc3a768);
+  const k=new Kit(['paves_do_campanario','aljava_do_eclipse','ampulheta_da_imobilidade','regente_do_ossuario','trompa_da_alvorada'].includes(id)?4:3,0xc3a768);
   construtores[id](k);
   k.g.userData.variante=id;
   return k.g;

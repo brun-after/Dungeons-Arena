@@ -11,6 +11,10 @@ import { comKit, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 const casos = [
+  ['guerreiro', 'broquel_da_contramare', 'aparando', 'heroi'],
+  ['guerreiro', 'paves_do_campanario', 'escudo', 'aliado'],
+  ['arqueiro', 'aljava_da_urze', 'enraizado', 'alvo'],
+  ['arqueiro', 'aljava_do_eclipse', 'cego', 'alvo'],
   ['mago', 'diapasao_de_geada', 'resfriado', 'vizinho'],
   ['mago', 'ampulheta_da_imobilidade', 'congelado', 'alvo'],
   ['necromante', 'turibulo_de_cicuta', 'envenenado', 'alvo'],
@@ -37,6 +41,7 @@ function combater(classe: string, item: VarianteDeInstrumento, equipado: boolean
     inimigo.hp = inimigo.hpMax = 2000;
   }
   estado.entidades.push(heroi, alvo, vizinho);
+  if (destinatario === 'aliado') estado.entidades.push(criarJogador(def,'aliado',4,6,ctx.balance));
   expect(basicoSecundario(ctx,heroi)).toBeNull();
   if (esperado === 'purificado') {
     for (const tipo of ['resfriado','exposto','envenenado'] as const)
