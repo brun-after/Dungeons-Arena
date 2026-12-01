@@ -281,8 +281,8 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     conjuracaoMs: Math.max(0, Math.round(b.conjuracaoMs * conjuracao)),
     elemento,
     rank,
-    perfura: false,
-    saltos: null,
+    perfura: b.perfura,
+    saltos: b.saltos,
     escalaVisual: 1 + 0.15 * (rank - 1),
   };
   if (nomeDaVariante) h.nome = nomeDaVariante;

@@ -10,7 +10,7 @@ import type { Comando } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { Entidade, ItemNaMochila } from '../../entities/entidade';
 import { t, type ChaveTexto } from '../../i18n';
-import { compreensaoDe, elementoDaRuna, encaixesDeRuna, fundivel, ID_RUNA_CURINGA, montarFusao } from '../../progression/alquimia';
+import { chanceDeFusao, compreensaoDe, elementoDaRuna, encaixesDeRuna, fundivel, ID_RUNA_CURINGA, montarFusao } from '../../progression/alquimia';
 import { icone, iconeDoItem } from '../icones';
 import { tornarAlvo, tornarArrastavel } from './arrastar';
 import { conferirBancada, misturaProvisoria, partesDa, type EstadoBancada } from './bancada-estado';
@@ -73,13 +73,13 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     const h = resolverHabilidade(ctx, c.id);
     if (!h) continue;
     const pct = compreensaoDe(bolsa, c.id);
-    const orbe = el('button', `orbe-skill${pct < 100 ? ' bloqueado' : ''}${b.vertices.includes(c.id) ? ' na-bancada' : ''}${ehFusao(c.id) ? ' orbe-fusao' : ''}`);
+    const orbe = el('button', `orbe-skill${b.vertices.includes(c.id) ? ' na-bancada' : ''}${ehFusao(c.id) ? ' orbe-fusao' : ''}`);
     orbe.type = 'button';
     orbe.dataset.chave = `orbe-${c.id}`;
     orbe.dataset.habilidade = c.id;
     orbe.style.setProperty('--cor-elemento', corDe(c.id) ?? '#d8d0e8');
     orbe.style.setProperty('--compreensao', `${String(pct)}%`);
-    orbe.title = t(pct < 100 ? 'alquimia.orbeBloqueado' : 'alquimia.orbe', { nome: h.nome, pct });
+    orbe.title = t('alquimia.orbe', { nome: h.nome, pct });
     orbe.append(icone(h.icone), el('span', 'nome-orbe', h.nome));
     tornarArrastavel(orbe, {
       tipo: 'skill',
@@ -170,6 +170,10 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   }, 'botao-cabecalho botao-transmutar');
   transmutar.disabled = !pode;
   if (motivo) transmutar.title = t(`habilidades.motivo.${motivo}` as ChaveTexto);
+  if (pode) {
+    const pct = chanceDeFusao(bolsa, pedido.partes, j.atributos.inteligencia);
+    acoes.append(el('span', 'detalhe-item', t('alquimia.chance', { pct: Math.floor(pct * 10) / 10 })));
+  }
   acoes.append(transmutar);
   roda.append(acoes);
 
@@ -213,5 +217,5 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   else linhaMateriais.append(el('p', 'detalhe-item', t('alquimia.semMateriais')));
   bandeja.append(linhaRunas, linhaMateriais);
   corpo.append(bandeja);
-  corpo.append(desenharCaderno(ctx, j));
+  corpo.append(desenharCaderno(ctx, j, emitir));
 }

@@ -276,6 +276,12 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
   // Marco 18 (D-068): o estudo de habilidades.
   const nomeHab = (id: string) => o.nomeHabilidade?.(id) ?? id;
   // Marco 52 (21/11/2026, D-198): o nível de raridade que a transmutação deu.
+  bus.on('fusaoFalhou', (ev) => {
+    if (ev.id !== idLocal) return;
+    const texto = t('alquimia.falhou');
+    hud.registrar(texto);
+    o.aviso(texto);
+  });
   bus.on('fusaoCriada', (ev) => {
     if (ev.id !== idLocal) return;
     hud.registrar(ev.melhorou ? t('log.fusaoRaridade', { nome: nomeHab(ev.habilidadeId), n: ev.raridade }) : t('log.fusaoSemMelhora', { nome: nomeHab(ev.habilidadeId), n: ev.raridade }), true);

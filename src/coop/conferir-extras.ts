@@ -3,6 +3,7 @@
 // vínculo, o companheiro do Aventureiro, as missões, o diário e as vitórias sobre os chefes. Cada um é conferido
 // contra o conteúdo (o save do aparelho não prova nada, §3.7) e só passa o que cabe. Puro.
 
+import { definicaoDe } from '../combat/compilar-habilidade';
 import { levaRuna, idDoEncaixe } from '../combat/encaixe-runa';
 import { ehPonta } from '../combat/runas';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -101,16 +102,16 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
     if (aceleradas.length) bolsa.compreensaoAcelerada = aceleradas;
   }
   // Marco 52 (21/11/2026, D-198): as skills consumidas (das que existem) e as tentativas de cada fórmula.
-  const contagem = (v: unknown, vale: (k: string) => boolean): Record<string, number> | null => {
+  const contagem = (v: unknown, vale: (k: string) => boolean, minimo = 1): Record<string, number> | null => {
     if (!ehObjeto(v)) return null;
     const saida: Record<string, number> = {};
     for (const [k, n] of Object.entries(v)) {
-      const c = inteiroEntre(n, 1, 1000);
-      if (c && vale(k)) saida[k] = c;
+      const c = inteiroEntre(n, minimo, 1000);
+      if (c !== null && vale(k)) saida[k] = c;
     }
     return Object.keys(saida).length ? saida : null;
   };
-  const consumidas = contagem(b.consumidas, (k) => ctx.conteudo.definicoes.has(k));
+  const consumidas = contagem(b.consumidas, (k) => !!definicaoDe(ctx, k), 0);
   if (consumidas) bolsa.consumidas = consumidas;
   const tentativas = contagem(b.tentativasFusao, (k) => formulaDaFusao(k) === k);
   if (tentativas) bolsa.tentativasFusao = tentativas;

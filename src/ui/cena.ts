@@ -76,6 +76,7 @@ import { criarLoja } from './loja';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
 import { criarBarraHabilidades } from './habilidades';
+import { teclaRecusa } from '../progression/habilidades-classe';
 import { criarSeletorBarra } from './seletor-barra';
 import { Hud } from './hud';
 import { identidadeDaClasse, invocacoesDoNecromante } from './barra-classe';
@@ -388,12 +389,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const corDoElemento = (h: Habilidade) => (h.elemento ? (ctx.conteudo.elementos.get(h.elemento)?.cor ?? null) : null);
   // D-067: o seletor rápido põe uma habilidade ativa conhecida na tecla do botão (clique direito ou toque longo).
   const seletor = criarSeletorBarra(ui, (slot, id) => { emitir({ t: 'equiparHabilidade', id, slot }); });
-  const pedirTroca = (id: string | null, ancora: HTMLElement) => {
+  const pedirTroca = (slot: number, ancora: HTMLElement) => {
     const j = jogador(); const bolsa = j?.bolsa;
     if (!j || !bolsa) return;
-    const slot = id ? bolsa.barra.indexOf(id) : bolsa.barra.indexOf(null);
+    const id = bolsa.barra[slot] ?? null;
     if (slot < 0) return;
     const opcoes = bolsa.conhecidas
+      .filter((c) => teclaRecusa(ctx, bolsa, slot, c.id) === null)
       .map((c) => resolverHabilidade(ctx, c.id))
       .filter((h): h is Habilidade => !!h && !h.passiva)
       .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id) }));
@@ -414,12 +416,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const habs = bolsa
       ? bolsa.barra.map((id) => (id && j.habilidades.includes(id) ? (habilidadeDoAtor(ctx, j, id) ?? null) : null))
       : j.habilidades.map((id) => habilidadeDoAtor(ctx, j, id) ?? null);
-    const ativa = (id: string) => {
-      const h = resolverHabilidade(ctx, id);
-      return !!h && !h.passiva;
-    };
-    // D-067: o "+" aparece com tecla livre e alguma ativa conhecida fora da barra.
-    const livre = !!bolsa?.barra.includes(null) && bolsa.conhecidas.some((c) => !bolsa.barra.includes(c.id) && ativa(c.id));
+    const livre = bolsa?.barra.findIndex((id, slot) => id === null && bolsa.conhecidas.some((c) =>
+      !bolsa.barra.includes(c.id) && teclaRecusa(ctx, bolsa, slot, c.id) === null)) ?? -1;
     const chave = `${habs.map((h) => h?.chave ?? '-').join('|')}/${livre}`;
     if (chave === chaveDaBarra) return;
     chaveDaBarra = chave;

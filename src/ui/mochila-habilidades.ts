@@ -32,6 +32,7 @@ import { ehFusao } from '../combat/fusao/receita';
 import { seletorDeRuna } from './seletor-runa';
 import { listaDeLeituras } from './leituras-skill';
 import { blocoDaHistoria } from './historia-skill';
+import { botoesDeTecla } from './botoes-de-tecla';
 import { teclaRecusa } from '../progression/habilidades-classe';
 
 export interface EstadoAbaHabilidades {
@@ -165,27 +166,6 @@ export function desenharHabilidades(
     if (afinidades.length > 0) dom.append(el('p', 'detalhe-item', t('escolhaClasse.afinidades', { lista: afinidades.join('; ') })));
     avancado.append(dom);
   }
-  /** Os botões 1 2 3 4 de uma habilidade ativa conhecida: põe na tecla; na tecla em que já está, tira. */
-  const botoesDeTecla = (id: string, nome: string): HTMLElement => {
-    const grupo = el('div', 'teclas-da-carta');
-    grupo.setAttribute('role', 'group');
-    grupo.setAttribute('aria-label', t('habilidades.porNaTeclaDe', { nome }));
-    grupo.append(el('span', 'detalhe-item', t('habilidades.porNaTecla')));
-    for (let slot = 0; slot < SLOTS_BARRA; slot++) {
-      const ja = bolsa.barra[slot] === id;
-      const b = botao(String(slot + 1), `tecla-${id}-${slot}`, () => {
-        emitir({ t: 'equiparHabilidade', id: ja ? null : id, slot });
-        redesenhar();
-      });
-      b.classList.add('botao-tecla');
-      b.disabled = !ja && teclaRecusa(ctx, bolsa, slot, id) !== null;
-      b.setAttribute('aria-pressed', String(ja));
-      b.setAttribute('aria-label', ja ? t('habilidades.tirarDaTecla', { n: slot + 1 }) : t('habilidades.porEmTecla', { n: slot + 1, nome }));
-      grupo.append(b);
-    }
-    return grupo;
-  };
-
   const cartao = (id: string, conhecida: { rank: number; caminhos: string[] } | null): HTMLLIElement | null => {
     const h = conhecida ? compilada(id) : resolverHabilidade(ctx, id);
     if (!h) return null;
@@ -310,7 +290,7 @@ export function desenharHabilidades(
         }
       }
     }
-    if (conhecida && !h.passiva) acoes.append(botoesDeTecla(id, h.nome));
+    if (conhecida && !h.passiva) acoes.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
     li.append(acoes);
     return li;
   };

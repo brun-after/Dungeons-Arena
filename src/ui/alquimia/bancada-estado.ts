@@ -31,10 +31,10 @@ export interface Provisoria {
   defs: DefinicaoHabilidade[];
 }
 
-/** A mistura do que está na bancada (null com menos de 2 partes ou quando ela não fecha). */
+/** A mistura do que está na bancada (null quando a receita ainda não fecha). */
 export function misturaProvisoria(ctx: ContextoSimulacao, bolsa: Bolsa, b: EstadoBancada): Provisoria | null {
   const ids = partesDa(b);
-  const partes = ids.length >= 2 ? achatar(ids) : null;
+  const partes = ids.length >= 2 || b.material !== null ? achatar(ids) : null;
   if (!partes) return null;
   const defs = partes.map((p) => definicaoDe(ctx, p));
   if (!defs.every((d): d is DefinicaoHabilidade => !!d)) return null;
@@ -55,6 +55,10 @@ export function misturaProvisoria(ctx: ContextoSimulacao, bolsa: Bolsa, b: Estad
 
 /** Tira da bancada o que saiu da bolsa (a skill consumida, a runa gasta). */
 export function conferirBancada(bolsa: Bolsa, b: EstadoBancada): void {
+  if (b.vertices.some((id) => id !== null && !bolsa.conhecidas.some((c) => c.id === id))) {
+    b.material = null;
+    b.runas = [];
+  }
   b.vertices = b.vertices.map((v) => (v && bolsa.conhecidas.some((c) => c.id === v) ? v : null));
   const tem = (invId: string) => bolsa.mochila.some((i) => i.invId === invId && i.qtd > 0);
   b.runas = b.runas.filter(tem);

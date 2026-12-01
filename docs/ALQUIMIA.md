@@ -24,15 +24,19 @@ Alquimia (artefato). As decisões ficam em [DECISOES.md](DECISOES.md) (D-192 a D
    skill. A carta da skill mostra o sigilo da compreensão.
 2. **Montar a mistura.** Na aba Alquimia da mochila, arraste ou toque os orbes até os vértices do círculo, na ordem
    núcleo, forma e eco. Ponha as runas e o material nos encaixes. A prévia mostra a magia nova contra as partes.
-3. **Transmutar.** As partes, as runas e o material são consumidos e a fusão começa a ser estudada. Ela nasce no rank
-   da média das partes, arredondada para baixo. Não há como desfazer.
+   Uma habilidade sozinha precisa de um material. Com duas ou três, o material é opcional.
+3. **Transmutar.** A bancada mostra a chance de sucesso. A base é a média da compreensão das habilidades selecionadas.
+   A Inteligência cobre uma fração do que falta, igual a `INT / (50 + INT)`. Com média de 100%, o sucesso é garantido.
+   No sucesso, a mistura consome os ingredientes e começa o estudo no rank médio das habilidades, arredondado para baixo.
+   Na falha, o material fica na mochila. As runas são gastas e as skills precisam ser reaprendidas com compreensão zero.
+4. **Equipar.** Depois do estudo, as teclas 3 a 6 ficam disponíveis no caderno de fórmulas e na aba Habilidades.
 
 Ficam de fora das fórmulas as skills de classe, as ultimates, o ataque básico, as passivas e as internas.
 
 ## O id é a receita
 
 ```
-f__<núcleo>__<forma>[__<eco>][__rr_<el>_<el>][__mm_<material>]
+f__<núcleo>[__<forma>][__<eco>][__rr_<el>_<el>][__mm_<material>]
 ```
 
 - `combat/fusao/receita.ts` lê e escreve o id. As runas vão em ordem alfabética, para a mesma mistura dar o mesmo id.

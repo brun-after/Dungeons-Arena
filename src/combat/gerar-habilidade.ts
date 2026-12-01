@@ -5,6 +5,8 @@
 // inimigos das fases geradas e aos livros raros, e a mesma semente dá sempre a mesma habilidade.
 
 import { criarRng, escolher, inteiro, aleatorio, type EstadoRng } from '../core/rng';
+import { idDoIconeDeMagia } from '../data/icones';
+import { idDoSigilo } from '../data/sigilos';
 import { ehGerada, lerIdGerada } from './chave-habilidade';
 import { compilarHabilidade, modificadorCabe, type ContextoHabilidades } from './compilar-habilidade';
 import { ELEMENTOS_DO_GERADOR, FORMAS, type DefinicaoElemento, type Forma } from './elementos';
@@ -13,6 +15,10 @@ import { orcamentoNoNivel, poderDaHabilidade } from './orcamento';
 import { construirEfeito, type EfeitoCanonico } from './registro-efeitos';
 
 const memoria = new WeakMap<object, Map<string, DefinicaoHabilidade | null>>();
+
+const NUCLEO_DA_FORMA: Record<Forma, string> = {
+  contato: 'investida', projetil: 'projetil', quadrado: 'campo', linha: 'feixe', cone: 'fragmentos', ao_redor: 'nova',
+};
 
 function sortearForma(rng: EstadoRng, el: DefinicaoElemento): Forma {
   const total = FORMAS.reduce((s, f) => s + el.formas[f], 0);
@@ -94,7 +100,7 @@ function gerar(id: string, ctx: ContextoHabilidades): DefinicaoHabilidade | null
   const base: Habilidade = {
     id,
     nome: `${escolher(rng, el.nomes.nucleos)} ${escolher(rng, el.nomes.qualidades)}`,
-    icone: el.icone,
+    icone: idDoIconeDeMagia(id, [idDoSigilo(NUCLEO_DA_FORMA[forma], el.id)]),
     ...campos,
     formulaDano: `1d${faces}`,
     formulaCura: null,
