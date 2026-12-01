@@ -13,7 +13,7 @@ import type * as THREE from 'three';
 import type { PecaDeArmadura } from '../equipamento-3d';
 import { aceso, comuns, Corpo, liso, nivelDe, pano, type Comuns, type Ossos, type PecaSombria } from './sombrio-base';
 import {
-  aljava, bandoleira, capa, capuz, chapeu, cinto, coroa, costelas, cristais, estola, galhada, gibao, golaAlta, mascara,
+  bandoleira, capa, capuz, chapeu, cinto, coroa, costelas, cristais, estola, galhada, gibao, golaAlta, mascara,
   membros, ombreira, pingente, saia, veu,
 } from './pecas-sombrias';
 
@@ -76,7 +76,6 @@ const pecaDoArqueiro: Kit = (ossos, peca, grau) => {
   if (peca === 'corpo') {
     extras.push(...cinto(c, k.couro, n === 0 ? k.ferro : borda, 2, k.couroClaro));
     bandoleira(c, k.couro, n >= 1 ? borda : null, extras);
-    aljava(c, grau, k.couroNegro, liso(n === 2 ? 0x2a2a2a : 0x8a7a5a, 0.9), borda, extras);
     if (n >= 1) ombreira(c, 'l', 'couro', k.couroNegro, x.ornato || n === 2 ? borda : null, extras, n + 1);
     if (n === 2) {
       ombreira(c, 'l', 'pele', k.pele, null, extras);

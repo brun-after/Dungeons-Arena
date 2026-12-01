@@ -1,6 +1,10 @@
 {
   "versao": 5,
   "itens": [
+    {"id": "aljava_do_batedor", "nome": "Aljava do batedor de trilhas", "tipo": "equipamento", "descricao": "O Tiro carregado marca o alvo por 3 s. Suas próximas flechas e golpes causam 8% mais dano nele.", "icone": "aljava", "raridade": "comum", "valorBase": 24, "slotPadrao": "arma_secundaria", "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": true, "ganchos": [{"quando": "aoAcertar", "se": {"habilidade": "flecha_perfurante"}, "efeito": {"aplicar": {"tipo": "marca_cacador", "duracaoMs": 3000, "pct": 8}, "em": "alvo"}}]},
+    {"id": "astrolabio_de_palma", "nome": "Astrolábio de palma", "tipo": "equipamento", "descricao": "Os anéis alinham o feitiço. Seus projéteis mágicos atravessam um alvo adicional.", "icone": "faisca", "raridade": "comum", "valorBase": 24, "slotPadrao": "arma_secundaria", "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": true, "ganchos": [{"quando": "passivo", "efeito": {"atravessaMagico": 1}}]},
+    {"id": "lanterna_das_animas", "nome": "Lanterna das ânimas", "tipo": "equipamento", "descricao": "Ao usar Colheita, concede um escudo de 5 por 3 s aos servos e outros aliados a até 3 células.", "icone": "caveira", "raridade": "comum", "valorBase": 24, "slotPadrao": "arma_secundaria", "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": true, "ganchos": [{"quando": "aoUsarHabilidade", "se": {"habilidade": "ceifa_de_almas"}, "efeito": {"aplicarAliados": {"tipo": "escudo", "valor": 5, "duracaoMs": 3000}, "raio": 3, "incluirServos": true}}]},
+    {"id": "carretel_de_travessia", "nome": "Carretel de falcoaria", "tipo": "equipamento", "descricao": "Ao usar Ataque do companheiro, você ganha 15% de velocidade por 2 s para acompanhar a fera.", "icone": "bumerangue", "raridade": "comum", "valorBase": 24, "slotPadrao": "arma_secundaria", "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": true, "ganchos": [{"quando": "aoUsarHabilidade", "se": {"habilidade": "mergulho"}, "efeito": {"aplicar": {"tipo": "acelerado", "duracaoMs": 2000, "pct": 15}, "em": "portador"}}]},
     {
       "id": "espada_curta",
       "nome": "Espada curta",
@@ -121,7 +125,8 @@
       "id": "escudo_madeira",
       "nome": "Escudo de madeira",
       "tipo": "equipamento",
-      "descricao": "Segura um golpe ou dois.",
+      "descricao": "A Investida brutal firma sua guarda e concede um escudo de 4 por 2 s.",
+      "ganchos": [{"quando":"aoUsarHabilidade","se":{"habilidade":"investida_de_escudo"},"efeito":{"aplicar":{"tipo":"escudo","duracaoMs":2000,"valor":4},"em":"portador"}}],
       "icone": "escudo",
       "raridade": "incomum",
       "valorBase": 35,

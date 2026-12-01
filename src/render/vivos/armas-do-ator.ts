@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { instrumentoDoDesenho, construirInstrumento } from './instrumentos-de-classe';
+import { montarBainha, type Bainha } from './saque-secundario';
 import type { AcervoEquipado } from './acervo-equipado';
 import { armaIlustrada } from './arma-ilustrada';
 import { TOMOS } from '../equipamento-3d';
@@ -10,6 +12,8 @@ const EM_PE = new Set(['cajado', 'praga', 'cova', 'cetro', 'sanguineo', 'espectr
   'arco', 'arco_longo', 'composto', 'arcocurto', 'elfico', 'chifre', 'arcoguerra', 'arcocaca', 'arco_glacial']);
 const ARCOS = /^arco|composto|elfico|chifre/;
 interface Portador {
+  bainha: Bainha | null;
+  esqueleto: THREE.Skeleton;
   raiz: THREE.Object3D;
   extras: THREE.Object3D[];
   folios: THREE.Group[];
@@ -19,10 +23,22 @@ interface Portador {
   }[];
 }
 export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, daClasse: PedidoVivo['arma'], aljava: boolean): void {
+  const instrumento = instrumentoDoDesenho(p.desenhos?.arma_secundaria);
+  const esquerda = a.raiz.getObjectByName('hand_l');
+  if (instrumento && esquerda) {
+    const g = acervo.instanciar(instrumento, () => construirInstrumento(instrumento));
+    g.name = 'instrumento-de-classe';
+    g.userData.movel = g.getObjectByName('meridiano') ?? g.getObjectByName('chama') ?? g.getObjectByName('tambor');
+    g.scale.setScalar(1 / esquerda.getWorldScale(new THREE.Vector3()).x);
+    if (instrumento === 'carretel_de_travessia') g.rotation.z = -Math.PI/2;
+    esquerda.add(g);
+    a.extras.push(g);
+    if (instrumento === 'lanterna_das_animas') a.emPe.push({g, giro:new THREE.Quaternion()});
+  }
   for (const [lado, arma] of [['r', p.arma ?? daClasse], ['l', p.secundaria]] as const) {
     if (!arma?.modelo)
       continue;
-    if (lado === 'l' && aljava)
+    if (lado === 'l' && (aljava || instrumento))
       continue;
     const fechado = TOMOS.has(arma.modelo);
     const construtor = ARMAS_3D[arma.modelo];
@@ -59,8 +75,20 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     }).eixoArma : undefined;
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...(ajuste ?? [1, 0, 0])).normalize());
     g.scale.setScalar(1 / (osso.getWorldScale(new THREE.Vector3()).x || 1));
+    if (lado === 'l' && arma.modelo !== 'escudo') {
+      const indice = a.esqueleto.bones.findIndex(b => b.name === 'spine_03');
+      const espinha = a.esqueleto.bones[indice], repouso = a.esqueleto.boneInverses[indice];
+      if (espinha && repouso) {
+        const centro = new THREE.Box3().setFromObject(k.g).getCenter(new THREE.Vector3());
+        a.bainha = montarBainha(g, espinha, repouso, centro, centro.y > 0.10 && !ARCOS.test(arma.modelo));
+        a.extras.push(a.bainha.suporte);
+      }
+    }
     osso.add(g);
     a.extras.push(g);
+    if (arma.modelo === 'escudo' && lado === 'l') {
+      a.emPe.push({g, giro:new THREE.Quaternion().setFromEuler(new THREE.Euler(0.02,0.46,-0.10))});
+    }
     if (EM_PE.has(arma.modelo)) {
       // Inclinada um pouco para a frente e virada para a câmera (o arco de perfil viraria um risco a 48 px).
       // 05/11/2026: o arco meio giro em pé, a madeira para o alvo e a corda para quem atira (estava ao contrário).

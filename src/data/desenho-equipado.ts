@@ -22,6 +22,7 @@ export function desenhoEquipado(item: Item): string {
 }
 function desenhoBase(item: Item): string {
   const fonte=original(item.id);
+  if (fonte === 'aljava_do_batedor') return 'aljava-medieval';
   if (proprios.has(fonte))
     return 'fixo-' + fonte;
   const icone = item.icone;

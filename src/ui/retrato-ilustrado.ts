@@ -1,3 +1,4 @@
+import { imagemDoAcessorio } from '../render/secundaria-no-atlas';
 import arteUrl from '../assets/retratos/classes-manga.png?url';
 import type { AparenciaEquipada } from '../entities/entidade';
 import { grauDe, modeloDaArma3d, SEM_GIRO, TOMOS, tomoFechado } from '../render/equipamento-3d';
@@ -191,15 +192,15 @@ function membros(eq: AparenciaEquipada | null, direita: number, esquerda: number
 // cheio, em perspectiva e na resolução da tela. Um palco só para os retratos, criado na primeira vez; a ilustração
 // antiga (desenho com as camadas em SVG) fica como reserva quando não há WebGL ou o modelo falha.
 let palcoDosRetratos: Promise<import('../render/vivos/palco-vivo').PalcoVivo | null> | undefined;
-function palco(): Promise<import('../render/vivos/palco-vivo').PalcoVivo | null> {
+function palco(sobDemanda: boolean): Promise<import('../render/vivos/palco-vivo').PalcoVivo | null> {
   // 05/11/2026: sem GPU (WebGL em software) fica a ilustração; o 3D travaria o menu.
-  if (!webglAcelerado()) return Promise.resolve(null);
+  if (!sobDemanda && !webglAcelerado()) return Promise.resolve(null);
   palcoDosRetratos ??= import('../render/vivos/palco-vivo').then((m) => new m.PalcoVivo(1, 1)).catch(() => null);
   return palcoDosRetratos;
 }
 
-async function retrato3d(modelo: string, eq: AparenciaEquipada | null): Promise<HTMLCanvasElement | null> {
-  const p = await palco();
+export async function retrato3d(modelo: string, eq: AparenciaEquipada | null, giro = -0.42, destino?: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
+  const p = await palco(!!destino);
   if (!p?.suporta(modelo)) return null;
   const [{ chaveDaSkin }, { pedidoVivo }] = await Promise.all([import('../render/vivos/palco-vivo'), import('../render/vivos/pedido-vivo')]);
   // 06/11/2026: com skin vestida, o retrato é a skin (sem o equipamento).
@@ -207,7 +208,7 @@ async function retrato3d(modelo: string, eq: AparenciaEquipada | null): Promise<
   if (chave !== modelo && !p.suporta(chave)) return null;
   const pedido = pedidoVivo(`retrato:${chave}`, chave, eq, equipamento3d(modelo, eq, existeArma3d, existeAtlas), 'parado', 0, 0, Math.PI / 2);
   const escala = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
-  const canvas = await p.retrato(pedido, Math.round((LARGURA + MARGEM * 2) * escala), Math.round(ALTURA * escala));
+  const canvas = await p.retrato(pedido, Math.round((LARGURA + MARGEM * 2) * escala), Math.round(ALTURA * escala), giro, destino);
   return canvas;
 }
 
@@ -220,8 +221,10 @@ export async function retratoIlustrado(
   modelo: string,
   eq: AparenciaEquipada | null,
   mostrar: (canvas: HTMLCanvasElement, vivo: boolean) => void,
+  giro = -0.42,
 ): Promise<void> {
-  const vivo = await retrato3d(modelo, eq).catch(() => null);
+  const destino = giro === -0.42 ? undefined : document.createElement('canvas');
+  const vivo = await retrato3d(modelo, eq, giro, destino).catch(() => null);
   if (vivo) mostrar(vivo, true);
   else mostrar(await retratoDesenhado(modelo, eq), false);
 }
@@ -242,11 +245,24 @@ async function retratoDesenhado(modelo: string, eq: AparenciaEquipada | null): P
   if (eq?.capa) {
     await camada(ctx, `<defs><linearGradient id="tecido"><stop stop-color="#18121b"/><stop offset=".27" stop-color="${metal(eq.capa)}"/><stop offset=".53" stop-color="#30202e"/><stop offset=".78" stop-color="${metal(eq.capa)}"/><stop offset="1" stop-color="#18121b"/></linearGradient></defs><path fill="url(#tecido)" stroke="#251925" stroke-width="5" d="M121 140 Q197 114 276 140 Q320 340 335 695 L294 677 265 707 232 681 198 719 168 681 130 707 103 681 63 706 Q82 377 121 140Z"/><path fill="#201620" opacity=".36" d="M199 133 218 682 290 686 246 134Z"/>`);
   }
+  const secundaria = eq ? eq.secundaria : padrao.secundaria;
+  const acessorio = eq?.desenhos?.arma_secundaria;
+  const url = imagemDoAcessorio(acessorio);
+  const img = url ? await carregar(url) : null;
+  if (img && acessorio?.startsWith('aljava-')) ctx.drawImage(img, MARGEM+190, 105, 160, 240);
+  if (secundaria && secundaria !== 'escudo') {
+    ctx.save();
+    ctx.translate(156, -57);
+    ctx.rotate(0.43);
+    await arma(ctx, secundaria, esquerda, eq?.raridadeSecundaria);
+    ctx.restore();
+  }
   const larguraCelula = base.naturalWidth / CLASSES.length;
   ctx.drawImage(base, larguraCelula * indice, 0, larguraCelula, base.naturalHeight, MARGEM, 0, LARGURA, ALTURA);
   await camada(ctx, membros(eq, direita, esquerda));
   await camada(ctx, armadura(eq, classe));
   await arma(ctx, eq ? eq.arma : padrao.arma, direita, eq?.raridadeArma, eq?.formaArma);
-  await arma(ctx, eq ? eq.secundaria : padrao.secundaria, esquerda, eq?.raridadeSecundaria);
+  if (secundaria === 'escudo') await arma(ctx, secundaria, esquerda, eq?.raridadeSecundaria);
+  if (img && !acessorio?.startsWith('aljava-')) ctx.drawImage(img, MARGEM+esquerda-35, 372, 76, 76);
   return canvas;
 }

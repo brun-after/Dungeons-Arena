@@ -4,6 +4,7 @@
 // o centro na vista de cima.
 
 import { Container, Sprite, type Texture } from 'pixi.js';
+import { imagemDaReserva, imagemDoAcessorio, texturaDoAcessorio } from './secundaria-no-atlas';
 import type { MaosDoQuadro } from './adornos';
 import { TIRAS, type Pose } from './caminhada';
 import type { FonteToken } from './texturas-criaturas';
@@ -39,6 +40,7 @@ export class RigToken {
   private readonly brilhoArma = new Sprite();
   /** Marco 26 (D-108): a mão secundária (escudo ou segunda arma), seguindo a mão esquerda no quadro. */
   private readonly secundaria = new Sprite();
+  private readonly objetoSecundario = new Sprite();
   private pivo = { x: 0, y: 0 };
   private readonly tiras: Sprite[] = [];
   private readonly colunas: [Sprite, Sprite][] = [];
@@ -57,6 +59,8 @@ export class RigToken {
     }
     this.corpo.addChild(this.adornoFrente, this.secundaria, this.arma, this.brilhoArma);
     this.adornoAtras.visible = this.adornoFrente.visible = this.arma.visible = this.brilhoArma.visible = this.secundaria.visible = false;
+    this.objetoSecundario.visible = false;
+    this.corpo.addChild(this.objetoSecundario);
     this.raiz.addChild(this.corpo);
     this.trocarFonte(fonte);
   }
@@ -148,6 +152,25 @@ export class RigToken {
     if (atras && this.adornoAtras.texture !== atras) this.adornoAtras.texture = atras;
     this.adornoFrente.visible = !!frente;
     if (frente && this.adornoFrente.texture !== frente) this.adornoFrente.texture = frente;
+  }
+
+  posicionarSecundaria(desenho: string | undefined, reserva: boolean, uso: number, deCima: boolean): void {
+    const s = this.objetoSecundario;
+    const url = imagemDoAcessorio(desenho) ?? (reserva && desenho ? imagemDaReserva(desenho) : undefined);
+    const t = url ? texturaDoAcessorio(url) : null;
+    s.visible = !!t;
+    if (!t) return;
+    this.secundaria.visible = false;
+    s.texture = t;
+    const f = this.fonte;
+    const costas = reserva ? 1-uso : desenho?.startsWith('aljava-') ? 1 : 0;
+    const x = deCima ? 0.64 : 0.69, y = deCima ? 0.32 : 0.54;
+    s.position.set((x+(0.49-x)*costas-f.ancoraX)*f.largura, (y+(0.40-y)*costas-f.ancoraY)*f.altura);
+    s.anchor.set(0.5);
+    s.rotation = costas*(deCima ? 1.1 : -0.47);
+    s.scale.set(f.altura*(reserva ? 0.43 : costas ? 0.31 : 0.17)/t.height);
+    const indice = costas > 0.5 && !deCima ? 1 : this.corpo.children.length-1;
+    if (this.corpo.getChildIndex(s) !== indice) this.corpo.setChildIndex(s,indice);
   }
 
   destruir(): void {

@@ -4,6 +4,7 @@
 // O brilho da arma (somado por cima dela): o elemento, o branco da mira cheia do Arqueiro (D-103) ou, do lendário em
 // diante, a cor da raridade. Na conjuração (e no golpe) com tomo, a runa do elemento acende na página.
 
+import { guardarNoAtlas, imagemDoAcessorio, texturaDoAcessorio } from './secundaria-no-atlas';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { Equipamento3d } from './adornos';
 import { SEM_GIRO, TOMOS, tomoFechado } from './equipamento-3d';
@@ -40,6 +41,8 @@ export interface QuadroDaFigura {
   /** A runa da magia em curso (o elemento dela), acesa no tomo enquanto lê; null sem magia. */
   runa: Runa | null;
   agoraMs: number;
+  saque?: number;
+  acessorio?: string | undefined;
 }
 
 export class Figura3d {
@@ -79,6 +82,29 @@ export class Figura3d {
     const origem = { x: medidas.ancoraPxX, y: medidas.ancoraPxY };
     const principal = this.empunhar(atlas, q, 'd', eq?.arma ?? null, coluna, origem);
     const secundaria = this.empunhar(atlas, q, 'e', eq?.secundaria ?? null, coluna, origem);
+    const url = imagemDoAcessorio(q.acessorio);
+    const uso = q.saque ?? 0;
+    if (url) {
+      const s = this.maos.e, textura = texturaDoAcessorio(url);
+      const mao = maoNoQuadro(q.modelo,'e',q.direcao,coluna);
+      s.visible = !!textura && !!mao;
+      if (textura && mao) {
+        s.texture = textura;
+        s.anchor.set(0.5);
+        s.rotation = 0;
+        s.position.set(mao.x-origem.x,mao.y-origem.y);
+        const aljava = !!q.acessorio?.startsWith('aljava-');
+        s.scale.set(origem.y*(aljava ? 0.36 : 0.16)/textura.height);
+        const frente = aljava ? guardarNoAtlas(s,q.direcao,origem.y,0) : mao.frente;
+        const pai = frente ? this.frente : this.atras;
+        if (s.parent !== pai) pai.addChild(s);
+      }
+    } else if (eq?.secundaria && eq.secundaria.modelo !== 'escudo' && this.maos.e.visible && uso < 1) {
+      const s = this.maos.e;
+      const frente = guardarNoAtlas(s,q.direcao,origem.y,uso);
+      const pai = uso < 0.5 ? (frente ? this.frente : this.atras) : s.parent;
+      if (pai && s.parent !== pai) pai.addChild(s);
+    }
     this.brilhar(principal, q, eq);
     const tomo = eq && TOMOS.has(eq.arma.modelo) ? principal : eq && TOMOS.has(eq.secundaria?.modelo ?? '') ? secundaria : null;
     this.ler(tomo, q);
@@ -161,7 +187,7 @@ export class Figura3d {
     tomo.tempo = q.agoraMs;
     if (arma && TOMOS.has(arma.modelo)) {
       const outroTomoNaPrincipal = lado === 'e' && TOMOS.has(q.equipamento?.arma.modelo ?? '');
-      const lendo = !q.morto && !outroTomoNaPrincipal && LENDO.has(q.estado);
+      const lendo = !q.morto && (lado === 'e' ? (q.saque ?? 0) > 0.5 : !outroTomoNaPrincipal && !(q.saque ?? 0)) && LENDO.has(q.estado);
       tomo.abertura = q.morto ? 0 : lendo ? Math.min(1, tomo.abertura + passo) : Math.max(0, tomo.abertura - passo);
       const mao = tomo.abertura > 0 ? maoNoQuadro(q.modelo, lado, q.direcao, coluna) : null;
       const aberto = mao !== null && tomo.abertura >= 0.5;

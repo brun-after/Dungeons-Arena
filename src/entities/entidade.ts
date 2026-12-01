@@ -136,6 +136,7 @@ export interface EstadoArmas {
 }
 
 export interface AcaoEmCurso {
+  maoSecundaria?: boolean;
   raioCombo?: number;
   acaoId: number;
   habilidadeId: string;

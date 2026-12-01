@@ -30,6 +30,7 @@ export interface DonoDoProjetil {
   modelo: string;
   arma: Arma3d | null;
   secundaria?: Arma3d | null;
+  acaoSecundaria?: number | undefined;
 }
 
 export class ArmasEmVoo {
@@ -57,7 +58,7 @@ export class ArmasEmVoo {
         const basico=armaPorBasico.get(p.habilidadeId);
         const desenho=basico?.familia==='arremesso'?basico.id:undefined;
         if(!desenho && golpeDaAcao(ctx,dono,p.chave,d.modelo)!=='arremesso') continue;
-        const secundaria=!!desenho && d.arma?.modelo!==desenho && d.secundaria?.modelo===desenho;
+        const secundaria=d.acaoSecundaria === p.acaoId || (!!desenho && d.arma?.modelo!==desenho && d.secundaria?.modelo===desenho);
         const usada=secundaria?d.secundaria:d.arma;
         if(!usada) continue;
         const slot=secundaria?'arma_secundaria':'arma_principal';

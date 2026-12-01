@@ -2,8 +2,10 @@ import { lerImagemToken } from '../plataforma/token';
 import { lerPreferencias } from '../plataforma/preferencias';
 import { skinEscolhida } from '../entities/skins';
 import { conteudoOficial } from '../core/conteudo';
-import { retratoIlustrado } from './retrato-ilustrado';
+import { anguloDoRetrato, controlesDeGiro } from './giro-do-retrato';
+import { retrato3d, retratoIlustrado } from './retrato-ilustrado';
 import type { Entidade } from '../entities/entidade';
+import { desenhoEquipado } from '../data/desenho-equipado';
 import classes from '../data/classes.json';
 import { NOMES_ATRIBUTOS } from '../progression/itens';
 import { nomeDoAtributo } from './dica-atributo';
@@ -29,15 +31,27 @@ export function retratoPersonagem(classeId: string, personagem?: Pick<Entidade, 
     // 06/11/2026: a skin escolhida para a classe aparece também nos menus (sem o equipamento).
     const skin = skinEscolhida(lerPreferencias().skinsEscolhidas, classeId);
     const vazio = { arma: null, secundaria: null, cabeca: null, corpo: null, capa: null, formaArma: null, elementoArma: null, formaMaxima: null };
-    const aparencia = skin ? { ...vazio, ...personagem?.aparencia, skin } : (personagem?.aparencia ?? null);
+    const classe = classes.classes.find(c => c.id === classeId);
+    const conteudo = conteudoOficial();
+    const principal = classe && conteudo.itens.get(classe.armaInicial);
+    const secundaria = classe && conteudo.itens.get(classe.secundariaInicial);
+    const inicial = principal && secundaria ? {...vazio, arma:principal.arma ?? null,
+      secundaria:secundaria.icone === 'escudo' ? 'escudo' : null,
+      desenhos:{arma_principal:desenhoEquipado(principal), arma_secundaria:desenhoEquipado(secundaria)}} : null;
+    const aparencia = skin ? { ...vazio, ...personagem?.aparencia, skin } : (personagem?.aparencia ?? inicial);
     await retratoIlustrado(modelo, aparencia, (canvas, vivo) => {
       canvas.className = 'retrato-classe retrato-ilustrado';
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', `Aparência de ${classeId}`);
-      host.replaceChildren(canvas);
+      const controles = controlesDeGiro(classeId,canvas,async giro => {
+        const pronto = await retrato3d(modelo,aparencia,giro,canvas);
+        if (pronto) host.dataset.vivo = '1';
+        return !!pronto;
+      });
+      host.replaceChildren(canvas,controles);
       host.dataset.pronto = '1';
       if (vivo) host.dataset.vivo = '1';
-    });
+    }, anguloDoRetrato(classeId));
   })().catch(() => { host.textContent = 'Prévia indisponível'; });
   return host;
 }

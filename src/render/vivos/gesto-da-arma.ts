@@ -67,6 +67,23 @@ export function posarGesto(ossos: readonly Bone[], p: PedidoVivo, gesto: Gesto) 
   }
 }
 
+export function posarBracoDeApoio(ossos: readonly Bone[], p: PedidoVivo, ativo: boolean) {
+  if (!ativo || !p.golpe) return;
+  const {carga,solta} = faseDoGesto(p);
+  const defesa = p.secundaria?.modelo === 'escudo' && p.golpe.habilidade === 'investida_de_escudo';
+  const flecha = p.desenhos?.arma_secundaria?.startsWith('aljava-') && gestoDoPedido(p)?.[0] === 'Pistol_Shoot';
+  const progressao = p.golpe.desdeMs === null ? (p.golpe.preparo ?? 0)/0.3 : p.golpe.comPreparo ? 1 : p.golpe.desdeMs/90;
+  const alcance = (p.golpe.esquerda || flecha) && progressao < 1 ? Math.sin(Math.PI*Math.max(0,progressao)) : 0;
+  if (!defesa && !alcance) return;
+  for (const b of ossos) {
+    if (b.name === 'upperarm_l') {
+      b.rotateZ(-(defesa ? 0.55*(carga+solta) : alcance*0.82));
+      b.rotateY(defesa ? 0.28*solta : -0.44*alcance);
+    }
+    if (b.name === 'lowerarm_l') b.rotateY(defesa ? 0.46*carga : 0.79*alcance);
+  }
+}
+
 export function animarEmpunhadura(extras: readonly Object3D[],p: PedidoVivo,ativo: boolean) {
   const g=p.golpe, lado=g?.esquerda?'l':'r';
   for(const extra of extras) {
