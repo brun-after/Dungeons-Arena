@@ -77,6 +77,19 @@ function doNecromante(estado: EstadoJogo, inv: NonNullable<Entidade['invocacao']
   return (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
 }
 
+function anelDeVida(e: Entidade, estado: EstadoJogo) {
+  const inv = e.invocacao;
+  if (!inv) return null;
+  const necromante = doNecromante(estado, inv);
+  if (!necromante && !inv.pergaminho) return null;
+  const vida = Math.max(0, Math.min(1, e.hp / Math.max(1, e.hpMax)));
+  if (necromante) {
+    const anel = anelDaInvocacao(inv, estado.tick);
+    return { ...anel, fracao: Math.min(vida, anel.fracao) };
+  }
+  return { fracao: vida, cor: inv.dominado ? 0x8e44ad : 0x1abc9c, alpha: 0.9 };
+}
+
 /** Cor da barra de HP por faixa (§2.15). */
 export function corDoHp(fracao: number): number {
   if (fracao > 0.5) return 0x27ae60;
@@ -414,7 +427,8 @@ export class CamadaEntidades {
       if (m.indicador.text !== indicador) m.indicador.text = indicador;
       m.indicador.alpha = forcaDoIndicador(e, estado.tick);
       m.indicador.position.set(0, m.topo - 16);
-      this.desenharAneis(m, e, estado, local?.alvoSelecionado === e.id ? (local.alvoTravado ? 'travado' : 'auto') : null);
+      const anelVida = anelDeVida(e, estado);
+      this.desenharAneis(m, e, estado, local?.alvoSelecionado === e.id ? (local.alvoTravado ? 'travado' : 'auto') : null, anelVida);
       // 01/11/2026: ondulações identificam o nado; a sombra de chão desaparece.
       const nadando = !e.morto && !ajuste?.alturaPx && tipoEm(ctx.fase, e.x, e.y) === 'agua'; // no ar, sem ondas
       m.chao.visible = !nadando;
@@ -423,7 +437,7 @@ export class CamadaEntidades {
         const r = RAIO * m.escala * (1 + pulso);
         m.aneis.ellipse(0, 0, r, r * m.achatamento).stroke({ width: 2, color: 0xb7ebf4, alpha: 0.7 * (1 - pulso) });
       }
-      this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal);
+      this.desenharBarras(m, e, tickVisual, e.id === this.o.idLocal, anelVida === null);
       if (m.runa) this.desenharRunaDe(m, e, coresRunas?.get(e.id) ?? null); atualizarMarcaDoChefe(m.sobre, m.topo, m.achatamento, m.escala, e, ctx, agoraMs, reduzido); // D-211 o destaque do chefe
     }
 
@@ -678,7 +692,7 @@ export class CamadaEntidades {
     g.ellipse(0, 0, r, r * k).fill({ color: m.cor, alpha: 0.08 }).stroke({ width: 1.5, color: m.cor, alpha: 0.6 });
   }
 
-  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, selecao: 'auto' | 'travado' | null): void {
+  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>): void {
     const g = m.aneis.clear();
     const k = m.achatamento;
     desenharPorteDoNivel(g, e, m.escala, k, m.topo, this.o.reduzido() ? 0 : performance.now()); if (e.id === this.o.idLocal && !e.morto) desenharDestaqueProprio(g, RAIO * 1.15 * m.escala, k, this.o.reduzido() ? 0 : performance.now()); // D-135 o grau do nível; D-203 a aura do jogador.
@@ -695,15 +709,13 @@ export class CamadaEntidades {
         g.moveTo(x + dx * 3, y + dy * 3).lineTo(x + dx * 9, y + dy * 9).stroke({ width: 3, color: 0xff7043, alpha: 0.95 });
       }
     }
-    // Marco 8A-2: dominado (lutando do outro lado) ganha um anel roxo.
-    if (e.invocacao?.dominado) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 2, color: 0x8e44ad, alpha: 0.95 });
-    // Marco 25 (25/10/2026, D-103): a do Necromante tem o anel roxo que esvazia com a duração (e clareia no fim).
-    else if (e.invocacao && doNecromante(estado, e.invocacao)) {
-      const a = anelDaInvocacao(e.invocacao, estado.tick);
+    if (anelVida) {
       const r = RAIO * 1.15 * m.escala + 3;
-      if (a.fracao >= 1) anel(r).stroke({ width: 2, color: a.cor, alpha: a.alpha });
-      else if (a.fracao > 0) arcoNaElipse(g, r, k, a.fracao).stroke({ width: 2, color: a.cor, alpha: a.alpha });
+      const { fracao, cor, alpha } = anelVida;
+      if (fracao >= 1) anel(r).stroke({ width: 2, color: cor, alpha });
+      else if (fracao > 0) arcoNaElipse(g, r, k, fracao).stroke({ width: 2, color: cor, alpha });
     }
+    else if (e.invocacao?.dominado) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 2, color: 0x8e44ad, alpha: 0.95 });
     // D-188 (19/11/2026): a fera do Aventureiro tem o anel preto do fôlego (render/anel-invocacao.ts).
     else if (e.invocacao?.companheiro) desenharFolego(g, RAIO * 1.15 * m.escala + 4, k, estado.entidades.find((d) => d.id === e.invocacao?.donoId)?.feras?.[petDoCompanheiro(e)]);
     // Marco 10A-3: invocação com anel verde-azulado; avatar mostra os golpes que ainda aguenta.
@@ -719,7 +731,7 @@ export class CamadaEntidades {
     }
   }
 
-  private desenharBarras(m: Marcador, e: Entidade, tickVisual: number, proprio: boolean): void {
+  private desenharBarras(m: Marcador, e: Entidade, tickVisual: number, proprio: boolean, mostrarVida: boolean): void {
     const g = m.barras.clear();
     if (e.morto) return;
     const largura = LARGURA_BARRA * (m.escala > 1 ? 1.3 : 1);
@@ -734,6 +746,7 @@ export class CamadaEntidades {
       g.rect(x, y - 8, largura * fracao, 5).fill(proprio ? 0x5dade2 : 0xff7b54);
     }
 
+    if (!mostrarVida) return;
     // Marco 31 (D-130): a moldura escura com borda de metal gasto e um brilho no alto da barra (volume).
     const fracaoHp = e.hp / Math.max(1, e.hpMax);
     g.rect(x - 1, y - 1, largura + 2, proprio ? 9 : 6).fill({ color: 0x0b0a0d, alpha: 0.85 }).stroke(proprio ? { width: 1.5, color: 0xf5c542, alpha: 0.95 } : { width: 1, color: 0x5a5046, alpha: 0.7 }); // D-203: a sua, dourada
