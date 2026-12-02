@@ -23,7 +23,7 @@ import { desenharAmbiente } from './ambiente';
 import { desenharDecoracao, desenharPilar } from './decoracao';
 import { decoracoesDaFase, ehDecoracaoEmPe, ehPilar, hashCelula, type Decoracao } from '../world/decoracao';
 import type { Tema } from '../world/temas';
-import { tipoEm, type Fase, type TipoCelula } from '../world/fase';
+import { eixoDaPonte, tipoEm, type Fase, type TipoCelula } from '../world/fase';
 import { pecaDaCelula } from '../world/tileset';
 import { CELULA_PX } from './camera-calculo';
 import { COR_BRILHO_AGUA, desenharBrilhoDaAgua, desenharCelulaExterior, ehCelulaExterior } from './terreno-exterior';
@@ -339,6 +339,18 @@ export function criarTerreno(
     for (let y = b.by; y < fimY; y++) {
       for (let x = b.bx; x < fimX; x++) {
         const tipo = tipoEm(fase, x, y);
+        const eixo = tipo === 'estrada' && eixoDaPonte(fase, x, y);
+        if (eixo) {
+          naAltura(b.g, x, y, () => {
+            const p = CELULA_PX;
+            b.g.rect(x * p, y * p, p, p).fill(0x513824);
+            for (let i = 0; i < 4; i++) {
+              const d = p * i / 4;
+              b.g.rect(x * p + (eixo === 'x' ? d : 0), y * p + (eixo === 'y' ? d : 0), eixo === 'x' ? p / 4 - 1 : p, eixo === 'y' ? p / 4 - 1 : p).fill(i % 2 ? 0xaa8053 : 0x987045);
+            }
+          });
+          continue;
+        }
         // Marco 31 (D-130): com o chão assado, a cor lisa só desenha a saída (o resto já está no canvas).
         if (b.solo) {
           if (tipo === 'saida') naAltura(b.g, x, y, () => { desenharCelula(b.g, fase, paleta, x, y, tipo, tema !== null); });

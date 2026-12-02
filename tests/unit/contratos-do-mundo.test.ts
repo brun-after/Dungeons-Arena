@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { criarEstado } from '../../src/core/estado';
+import { hashTexto } from '../../src/core/rng';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { gerarContratos } from '../../src/mundo/gerar-missoes';
+import { EscoltasDaRegiao } from '../../src/mundo/escoltas';
+import { EncontrosDeMissao } from '../../src/mundo/encontros-de-missao';
+import { aceitarMissao, entregarMissao, progredirMissoes } from '../../src/mundo/missoes-mundo';
+import { fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { reinoDoConteudo } from '../../src/mundo/reino';
+import { idDoInimigo } from '../../src/world/populacao';
+import { CONTEUDO, contexto, faseDeTexto } from '../apoio/fases';
+
+function obter<T>(valor: T | undefined | null): T {
+  if (valor == null) throw Error('Dado de teste ausente');
+  return valor;
+}
+
+const reino = reinoDoConteudo(CONTEUDO);
+const regiao = obter(reino.regioes.find(r => r.id === reino.inicio));
+const ctx = contexto(faseDeTexto(Array.from({ length: 48 }, () => '.'.repeat(48))), undefined, 'mundo');
+const jogador = () => criarJogador(obter(CONTEUDO.classes.get('mago')), 'p', 24, 24, ctx.balance);
+const base = { reino, regiao, conteudo: CONTEUDO, fonte: regiao.id, nivel: 10, janela: 1 };
+
+describe('contratos procedurais', () => {
+  it('compõe objetivos reais em uma região nova e mantém a oferta para todos na janela', () => {
+    const c = { ...base, regiao: { ...regiao, id: 'uma_regiao_futura', nome: 'Ilha Nova' } };
+    const ofertas = gerarContratos(c, 12);
+    expect(gerarContratos(c, 12)).toEqual(ofertas);
+    expect(gerarContratos({ ...c, janela: 2 }, 12)[0]?.id).not.toBe(ofertas[0]?.id);
+    expect(ofertas.some(m => m.alvo.tipo === 'cacar' && m.alvo.regiao === c.regiao.id && m.texto.includes('Ilha Nova'))).toBe(true);
+    expect(ofertas.some(m => m.alvo.tipo === 'dimensao')).toBe(true);
+    expect(ofertas.some(m => m.alvo.tipo === 'escoltar')).toBe(true);
+    expect(ofertas.some(m => m.alvo.tipo === 'entregar' && m.alvo.comprador)).toBe(true);
+    for (const m of ofertas) expect(m.recompensa.itens.every(id => CONTEUDO.itens.has(id))).toBe(true);
+  });
+
+  it('guarda os termos, verifica o comprador e paga só uma vez', () => {
+    const venda = obter(gerarContratos(base, 12).find(m => m.alvo.tipo === 'entregar' && m.alvo.comprador));
+    const a = venda.alvo;
+    if (a.tipo !== 'entregar') throw Error('venda');
+    const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+    aceitarMissao(ficha, [venda.id], venda.id, 1, 5);
+    Object.assign(obter(ficha.missoes.ativas[0]), { contrato: venda, inicio: 1000 });
+    const salva = obter(lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino));
+    expect(salva.missoes.ativas[0]?.contrato).toEqual(venda);
+    const bolsa = [{ invId: 'm', itemId: a.itemId, qtd: a.qtd, ref: null }];
+    const mapa = new Map();
+    expect(entregarMissao(salva, mapa, bolsa, venda.id, 2, 'outro')).toBe('longe');
+    expect(bolsa[0]?.qtd).toBe(a.qtd);
+    expect(entregarMissao(salva, mapa, bolsa, venda.id, 2, a.comprador)).toHaveProperty('id', venda.id);
+    expect(bolsa).toEqual([]);
+    expect(entregarMissao(salva, mapa, bolsa, venda.id, 2, a.comprador)).toBe('missao_invalida');
+  });
+
+  it('só criaturas da dimensão certa contam e a prova material é exigida junto', () => {
+    const m = obter(gerarContratos(base, 12).find(m => m.alvo.tipo === 'dimensao'));
+    if (m.alvo.tipo !== 'dimensao') throw Error('dimensão');
+    const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+    const contrato = { ...m, amostra: { itemId: 'lenha', qtd: 1 }, experiencia: 'desempenho' as const };
+    ficha.missoes.ativas.push({ id: m.id, progresso: 0, dia: 1, contrato, inicio: 10_000 });
+    const mapa = new Map();
+    const fato = { tipo: 'abate' as const, preset: 'teste', regiao: null };
+    expect(progredirMissoes(ficha, mapa, fato)).toHaveLength(0);
+    for (let i = 0; i < m.alvo.qtd; i++) progredirMissoes(ficha, mapa, { ...fato, dimensao: m.alvo.dimensao });
+    expect(entregarMissao(ficha, mapa, [], m.id, 1)).toBe('missao_incompleta');
+    const premio = entregarMissao(ficha, mapa, [{ invId: 'm', itemId: 'lenha', qtd: 1, ref: null }], m.id, 1, null, 10_000);
+    expect(premio).toHaveProperty('recompensa.xp', m.recompensa.xp * 2);
+  });
+
+  it('distingue um chefe de uma criatura comum do mesmo tipo', () => {
+    const m = obter(gerarContratos(base, 12).find(m => m.alvo.tipo === 'cacar' && m.alvo.somenteChefe));
+    if (m.alvo.tipo !== 'cacar') throw Error('chefe');
+    const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+    ficha.missoes.ativas.push({ id: m.id, contrato: m, dia: 1, progresso: 0 });
+    const fato = { tipo: 'abate' as const, regiao: null, preset: m.alvo.preset };
+    expect(progredirMissoes(ficha, new Map(), fato)).toHaveLength(0);
+    expect(progredirMissoes(ficha, new Map(), { ...fato, chefe: true })).toHaveLength(1);
+  });
+
+  it('um encontro público compartilha as vagas e expira pelo relógio da sala', () => {
+    const eu = jogador();
+    for (let janela = 0; janela < 30; janela++) {
+      const estado = criarEstado({ semente: 1, faseId: 'campo' });
+      const eventos = new EncontrosDeMissao();
+      const r = { ...regiao, vila: null };
+      const agora = janela * 900_000;
+      eventos.atualizar(estado, ctx, { tipo: 'regiao', regiao: r }, 'campo', agora, [eu], () => r);
+      const o = estado.objetos.find(o => o.objetoId.startsWith('encontro_emissario'));
+      if (!o) continue;
+      const ofertaDe = (p: string, t = agora) => eventos.oferta(estado, o.objetoId, p, t);
+      const oferta = obter(ofertaDe('a'));
+      expect(ofertaDe('b', oferta.encontro.ate)).toBeNull();
+      oferta.encontro.aceitar();
+      expect(ofertaDe('a')?.encontro.vagas).toBe(0);
+      for (let i = 1; i < oferta.encontro.vagas; i++) obter(ofertaDe(String(i))).encontro.aceitar();
+      expect(ofertaDe('b')).toBeNull();
+      return;
+    }
+    throw Error('nenhum emissário');
+  });
+
+  it('o resgate transfere o sobrevivente ferido para a escolta do jogador', () => {
+    const eu = jogador();
+    const r = { ...regiao, vila: null };
+    const monstro = criarInimigo(obter(CONTEUDO.presets.get(obter(r.inimigos[0]))), 'perseguidor', eu.x + 7, eu.y, ctx.balance);
+    for (let janela = 0; janela < 40; janela++) {
+      const estado = criarEstado({ semente: 1, faseId: 'campo' });
+      estado.entidades.push(eu, monstro);
+      const eventos = new EncontrosDeMissao(), agora = janela * 900_000;
+      eventos.atualizar(estado, ctx, { tipo: 'regiao', regiao: r }, 'campo', agora, [eu], () => r);
+      const o = estado.objetos.find(o => o.objetoId.startsWith('encontro_refugiado'));
+      if (!o) continue;
+      const oferta = obter(eventos.oferta(estado, o.objetoId, 'eu', agora));
+      const ator = obter(oferta.encontro.protegido);
+      ator.hp = 3;
+      const m = obter(gerarContratos({ ...base, regiao: r, janela, protegido: ator.preset, papel: 'refugiado' }, 1)[0]);
+      expect(m.alvo.tipo).toBe('escoltar');
+      const ficha = obter(fichaNova(ctx, reino, 'mago', 'Iara', 'teste'));
+      ficha.missoes.ativas.push({ id: m.id, contrato: m, progresso: 0, dia: 1 });
+      oferta.encontro.aceitar();
+      new EscoltasDaRegiao(r).garantir(estado, ctx, eu, ficha, new Map(), { missao: m.id, ator });
+      expect(estado.entidades.filter(e => e.id === ator.id)).toEqual([ator]);
+      expect(ator.hp).toBe(3);
+      expect(ator.invocacao?.donoId).toBe(eu.id);
+      return;
+    }
+    throw Error('nenhum resgate');
+  });
+
+  it('um chefe ferido oferece a trégua e sai sem gerar abate', () => {
+    const masmorra = obter(reino.masmorras[0]), eu = jogador();
+    const chefe = criarInimigo(obter(CONTEUDO.presets.get(masmorra.boss)), idDoInimigo(0), eu.x, eu.y, ctx.balance);
+    chefe.hp = Math.floor(chefe.hpMax / 2);
+    const estado = criarEstado({ semente: 1, faseId: 'pacto' });
+    estado.entidades.push(eu, chefe);
+    const local = { ...ctx, fase: { ...ctx.fase, portaSaida: { x: 2, y: 2, tranca: 'boss' as const, bossIndice: 0 } } };
+    const semente = obter(['a', 'b', 'c', 'd'].find(s => hashTexto(s + masmorra.id + '0') % 4 === 0));
+    const eventos = new EncontrosDeMissao();
+    eventos.atualizar(estado, local, { tipo: 'masmorra', masmorra }, semente, 0, [eu], () => regiao);
+    expect(chefe.emDialogo).toBe(true);
+    const o = obter(estado.objetos[0]);
+    const pedido = obter(eventos.oferta(estado, o.objetoId, 'p', 1));
+    pedido.encontro.aceitar();
+    expect(estado.saidaAberta).toBe(true);
+    expect(estado.entidades).not.toContain(chefe);
+    expect(chefe.morto).toBe(false);
+  });
+});

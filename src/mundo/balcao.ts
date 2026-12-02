@@ -1,8 +1,13 @@
+import type { EstadoJogo } from '../core/estado';
+import type { EncontrosDeMissao } from './encontros-de-missao';
+import { fonteDeMissoesPerto } from './sala-viagem';
 // O balcão da vila do Mundo (marco 30, 30/10/2026, D-129): o quadro de missões e o banco. A sala monta o balcão de
 // quem pediu (a entidade, a ficha, onde está e o que tem perto) e estes atendimentos fazem o resto, respondendo por
 // avisos. Tudo precisa do NPC perto (o banco abre em qualquer vila; o quadro só oferece as missões da sua vila,
 // mas entrega as de qualquer uma). Puro.
 
+import { gerarContratos, type PapelDeEncontro } from './gerar-missoes';
+import type { RegiaoDoMundo } from './reino';
 import { horaDoMundo } from './ciclo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa, Entidade } from '../entities/entidade';
@@ -26,6 +31,8 @@ export interface Balcao {
    * o andarilho (`npc:<id>`) perto dela; null longe de todos. O falante, quando é um andarilho.
    */
   fonte: string | null;
+  regiao?: RegiaoDoMundo;
+  encontro?: { papel: PapelDeEncontro; ate: number; vagas: number; janela: number; protegido?: Entidade; aceitar: () => void };
   falante?: { nome: string; fala: string };
   /** Relógio de parede do servidor (ms). */
   agora: number;
@@ -51,20 +58,34 @@ export function missoesPorId(reino: Reino): ReadonlyMap<string, MissaoDoMundo> {
   return m;
 }
 
-function ofertas(b: Balcao): string[] {
+function contratos(b: Balcao): MissaoDoMundo[] {
+  if (!b.regiao || !b.fonte || (b.encontro && (b.encontro.ate <= b.agora || b.encontro.vagas <= 0))) return [];
+  return gerarContratos({ reino: b.reino, conteudo: b.ctx.conteudo, regiao: b.regiao, fonte: b.fonte,
+    janela: b.encontro?.janela ?? Math.floor(b.agora / 21_600_000), nivel: b.e.nivel,
+    ...(b.encontro && { papel: b.encontro.papel }), ...(b.encontro?.protegido && { protegido: b.encontro.protegido.preset }) }, b.encontro ? 1 : 3);
+}
+
+function ofertas(b: Balcao, geradas: readonly MissaoDoMundo[]): string[] {
   const m = b.ctx.balance.mundo.missoes;
   const noite = horaDoMundo(b.agora, b.ctx.balance.mundo.ciclo).fase === 'noite';
-  return b.fonte ? ofertasDoQuadro(b.reino.missoes, b.fonte, diaDe(b.agora), m.ofertasPorQuadro, noite ? m.ofertasDaNoite : 0) : [];
+  const antigas = b.fonte && !b.encontro ? ofertasDoQuadro(b.reino.missoes, b.fonte, diaDe(b.agora), m.ofertasPorQuadro, noite ? m.ofertasDaNoite : 0) : [];
+  return [...geradas.map(x => x.id), ...antigas];
 }
 
 /** O quadro da vila (ou do andarilho): as ofertas do dia, as aceitas e as já entregues hoje. */
 export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
+  const geradas = contratos(b);
+  const encomenda = b.ficha.missoes.ativas.find(a => a.contrato?.alvo.tipo === 'entregar' && a.contrato.alvo.comprador === b.fonte)?.contrato;
+  const falante = b.falante && encomenda ? { ...b.falante, fala: 'Veio pela encomenda? Ponha a mercadoria aqui para eu conferir e pagar.' } : b.falante;
   return {
     tipo: 'quadro',
-    ofertas: ofertas(b),
+    ...(b.fonte && { fonte: b.fonte }),
+    contratos: geradas,
+    ...(b.encontro && { encontro: { ate: b.encontro.ate, vagas: b.encontro.vagas } }),
+    ofertas: ofertas(b, geradas),
     ativas: b.ficha.missoes.ativas.map((a) => ({ ...a })),
     feitasHoje: feitasNoDia(b.ficha, diaDe(b.agora)),
-    ...(b.falante ? { falante: { ...b.falante } } : {}),
+    ...(falante && { falante }),
   };
 }
 
@@ -72,20 +93,32 @@ export function avisoDoBanco(b: Balcao): AvisoDoMundo {
   return { tipo: 'banco', itens: b.ficha.banco.itens.map((i) => ({ ...i })), ouro: b.ficha.banco.ouro, slots: b.ctx.balance.mundo.banco.slots };
 }
 
-export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao' }>): void {
+export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao' }>): boolean {
   if (!b.fonte) {
     recusar(b, 'longe');
-    return;
+    return false;
   }
+  let aceitou = false;
   const dia = diaDe(b.agora);
   if (acao.op === 'aceitar') {
-    const motivo = aceitarMissao(b.ficha, ofertas(b), acao.id, dia, b.ctx.balance.mundo.missoes.ativasMax);
+    const geradas = contratos(b);
+    const motivo = aceitarMissao(b.ficha, ofertas(b, geradas), acao.id, dia, b.ctx.balance.mundo.missoes.ativasMax);
     if (motivo) recusar(b, motivo);
+    else {
+      aceitou = true;
+      const contrato = geradas.find(m => m.id === acao.id);
+      const ativa = b.ficha.missoes.ativas.at(-1);
+      if (contrato && ativa) {
+        Object.assign(ativa, { contrato, inicio: b.agora, quedas: 0 });
+        b.encontro?.aceitar();
+        if (b.encontro) b.encontro.vagas = 0;
+      }
+    }
   } else if (acao.op === 'abandonar') {
     const motivo = abandonarMissao(b.ficha, acao.id);
     if (motivo) recusar(b, motivo);
   } else {
-    const r = entregarMissao(b.ficha, missoesPorId(b.reino), b.bolsa.mochila, acao.id, dia);
+    const r = entregarMissao(b.ficha, missoesPorId(b.reino), b.bolsa.mochila, acao.id, dia, b.fonte, b.agora);
     if (typeof r === 'string') {
       recusar(b, r);
     } else {
@@ -96,6 +129,7 @@ export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao
     }
   }
   b.avisar(avisoDoQuadro(b));
+  return aceitou;
 }
 
 export function atenderBanco(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' | 'bancoOuro' }>): void {
@@ -118,4 +152,23 @@ export function atenderBanco(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
   }
   if (motivo) recusar(b, motivo);
   b.avisar(avisoDoBanco(b));
+}
+
+function horaDaTaverna(agora: number): string {
+  const falas = ['Puxe uma cadeira. A caravana chegou cedo e deixou alguns pedidos.', 'A sopa ainda está quente. Quer ouvir o que se anda pedindo por aqui?', 'Deixaram estas encomendas comigo. Leia os detalhes antes de dar sua palavra.'];
+  return falas[Math.floor(agora / 21_600_000) % falas.length] ?? falas[0] ?? '';
+}
+
+export function interlocutorDoBalcao(estado: EstadoJogo, e: Entidade, alcance: number, rz: RegiaoDoMundo | null,
+  regiao: RegiaoDoMundo | null, encontros: EncontrosDeMissao, identidade: string, agora: number, ref?: string) {
+  const vila = rz?.vila ? rz.id : null;
+  const fonte = fonteDeMissoesPerto(estado, e, alcance, vila, ref);
+  const evento = fonte?.andarilho ? encontros.oferta(estado, fonte.andarilho, identidade, agora) : null;
+  const andarilho = fonte?.andarilho ? rz?.andarilhos?.find((a) => a.id === fonte.andarilho) : undefined;
+  const fonteId = fonte?.andarilho?.startsWith('encontro_') && !evento ? null : fonte?.fonte ?? null;
+  return { vila, fonte: fonteId,
+    ...(regiao && { regiao }), ...(evento ?? {}),
+    ...(fonteId === vila && rz?.vila && { falante: { nome: `Taverneira de ${rz.vila.nome}`, fala: horaDaTaverna(agora) } }),
+    ...(andarilho ? { falante: { nome: andarilho.nome, fala: andarilho.fala } } : {}),
+  };
 }

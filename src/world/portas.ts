@@ -206,7 +206,8 @@ export function aoMorrerBoss(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
     saida.push({ t: 'saidaDestrancada', tick: estado.tick, motivo: 'boss', x: p.x, y: p.y });
     return;
   }
-  if (p || e.arquetipo !== 'boss' || e.invocacao || temCelulaDeSaida(ctx)) return;
+  // No Mundo, a viagem usa destinos próprios. Só a campanha avança pela saída improvisada.
+  if (ctx.modo.id === 'mundo' || p || e.arquetipo !== 'boss' || e.invocacao || temCelulaDeSaida(ctx)) return;
   if (estado.objetos.some((o) => o.tipo === 'saida')) return;
   largarPerto(ctx, e.x, e.y, (x, y) => {
     if (estado.objetos.some((o) => o.x === x && o.y === y)) return false;

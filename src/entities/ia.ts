@@ -131,7 +131,7 @@ function ultimaInteracao(e: Entidade, alvo: Entidade): number {
 export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
-    if (e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco' || !acordada(e)) continue;
+    if (e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco' || !acordada(e)) continue;
     const preset = ctx.conteudo.presets.get(e.preset);
     if (!preset) continue;
     e.ia ??= criarEstadoIa(estado, e, ctx.balance.ia);

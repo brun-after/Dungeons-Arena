@@ -58,7 +58,7 @@
     {
       "id": "dunas_do_poente",
       "nome": "Dunas do Poente",
-      "tamanho": 220,
+      "tamanho": 282,
       "gx": 0,
       "gy": 2,
       "bioma": "deserto",
@@ -123,13 +123,26 @@
           "id": "porta_tumba_de_arenito",
           "nome": "Tumba de Arenito",
           "tipo": "cripta",
-          "x": 104,
-          "y": 52,
+          "x": 133,
+          "y": 67,
           "largura": 5,
           "altura": 4,
           "destino": {
             "tipo": "masmorra",
             "id": "tumba_de_arenito"
+          }
+        },
+        {
+          "id": "porta_fortaleza_da_nevoa_serena",
+          "nome": "Fortaleza da Névoa Serena",
+          "tipo": "castelo",
+          "x": 77,
+          "y": 71,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_da_nevoa_serena"
           }
         }
       ],
@@ -147,7 +160,7 @@
     {
       "id": "mar_de_areia",
       "nome": "Mar de Areia",
-      "tamanho": 220,
+      "tamanho": 282,
       "gx": 0,
       "gy": 1,
       "bioma": "deserto",
@@ -220,13 +233,26 @@
           "id": "porta_oasis_soterrado",
           "nome": "Oásis Soterrado",
           "tipo": "caverna",
-          "x": 116,
-          "y": 150,
+          "x": 148,
+          "y": 192,
           "largura": 5,
           "altura": 4,
           "destino": {
             "tipo": "masmorra",
             "id": "oasis_soterrado"
+          }
+        },
+        {
+          "id": "porta_galeria_dos_ossos_brancos",
+          "nome": "Galeria dos Ossos Brancos",
+          "tipo": "mina",
+          "x": 40,
+          "y": 170,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_dos_ossos_brancos"
           }
         }
       ],
@@ -242,9 +268,15 @@
       ]
     },
     {
-      "id": "garganta_do_sol", "ninhos": [{ "preset": "fornalheiro", "nome": "Fornos do sol" }],
+      "id": "garganta_do_sol",
+      "ninhos": [
+        {
+          "preset": "fornalheiro",
+          "nome": "Fornos do sol"
+        }
+      ],
       "nome": "Garganta do Sol",
-      "tamanho": 220,
+      "tamanho": 282,
       "gx": 0,
       "gy": 0,
       "bioma": "deserto",
@@ -309,13 +341,26 @@
           "id": "porta_templo_do_sol",
           "nome": "Templo do Sol Partido",
           "tipo": "templo",
-          "x": 150,
-          "y": 100,
+          "x": 192,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
             "tipo": "masmorra",
             "id": "templo_do_sol_partido"
+          }
+        },
+        {
+          "id": "porta_cripta_dos_nove_arcos",
+          "nome": "Cripta dos Nove Arcos",
+          "tipo": "cripta",
+          "x": 76,
+          "y": 106,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_dos_nove_arcos"
           }
         }
       ],
@@ -391,6 +436,64 @@
         "essencia_fogo",
         "minerio_obsidiana",
         "pergaminho_retorno"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_da_nevoa_serena",
+      "nome": "Fortaleza da Névoa Serena",
+      "nivel": 19,
+      "salas": 14,
+      "tema": "deserto",
+      "inimigos": [
+        "esqueleto",
+        "cultista",
+        "arremessador"
+      ],
+      "boss": "necromante_ancestral",
+      "recompensa": [
+        "pergaminho_retorno",
+        "areia_vitrea",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_dos_ossos_brancos",
+      "nome": "Galeria dos Ossos Brancos",
+      "nivel": 24,
+      "salas": 18,
+      "tema": "deserto",
+      "inimigos": [
+        "cultista",
+        "vampiro",
+        "runista_medroso",
+        "esqueleto"
+      ],
+      "boss": "dragao_fogo",
+      "recompensa": [
+        "essencia_fogo",
+        "minerio_obsidiana",
+        "pergaminho_retorno"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_dos_nove_arcos",
+      "nome": "Cripta dos Nove Arcos",
+      "nivel": 28,
+      "salas": 16,
+      "tema": "deserto",
+      "inimigos": [
+        "troll",
+        "vampiro",
+        "arremessador"
+      ],
+      "boss": "dragao_veneno",
+      "recompensa": [
+        "pocao_vida_maior",
+        "essencia_veneno",
+        "areia_vitrea"
       ],
       "recargaH": 20
     }
@@ -494,6 +597,63 @@
         "xp": 2200,
         "itens": [
           "minerio_obsidiana"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_fortaleza_da_nevoa_serena",
+      "nome": "Expedição · Fortaleza da Névoa Serena",
+      "texto": "Em Dunas do Poente, encontre a entrada de Fortaleza da Névoa Serena e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "npc:caravaneiro_perdido"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "fortaleza_da_nevoa_serena"
+      },
+      "recompensa": {
+        "ouro": 152,
+        "xp": 608,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_galeria_dos_ossos_brancos",
+      "nome": "Expedição · Galeria dos Ossos Brancos",
+      "texto": "Em Mar de Areia, encontre a entrada de Galeria dos Ossos Brancos e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "npc:vulto_das_dunas"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "galeria_dos_ossos_brancos"
+      },
+      "recompensa": {
+        "ouro": 192,
+        "xp": 768,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_cripta_dos_nove_arcos",
+      "nome": "Expedição · Cripta dos Nove Arcos",
+      "texto": "Em Garganta do Sol, encontre a entrada de Cripta dos Nove Arcos e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "npc:guarda_do_sol"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "cripta_dos_nove_arcos"
+      },
+      "recompensa": {
+        "ouro": 224,
+        "xp": 896,
+        "itens": [
+          "pergaminho_retorno"
         ]
       }
     }

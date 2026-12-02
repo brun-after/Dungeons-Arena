@@ -9,8 +9,8 @@ const reino = reinoDoConteudo(conteudoOficial());
 const atlas = montarAtlas(reino);
 
 describe('atlas do Mundo contínuo', () => {
-  it('põe as 24 regiões sem sobreposição e com toda costura aberta larga o bastante', () => {
-    expect(atlas.areas.size).toBe(24);
+  it('põe as 40 regiões sem sobreposição e com toda costura aberta larga o bastante', () => {
+    expect(atlas.areas.size).toBe(40);
     expect(conferirAtlas(atlas)).toEqual([]);
   });
 
@@ -39,13 +39,13 @@ describe('atlas do Mundo contínuo', () => {
   });
 
   it('o Central e o Eclipse só se ligam pela Travessia', () => {
-    const colinas = regiaoPorId(reino, 'colinas_do_sudeste');
+    const colinas = regiaoPorId(reino, 'terracos_do_poente');
     const garganta = regiaoPorId(reino, 'garganta_do_sol');
     if (!colinas || !garganta) throw new Error('regiões');
-    expect(costuraDoLado(atlas, 'colinas_do_sudeste', 'leste')?.b).toBe('dunas_do_poente');
+    expect(costuraDoLado(atlas, 'terracos_do_poente', 'leste')?.b).toBe('dunas_do_poente');
     expect(costuraDoLado(atlas, 'garganta_do_sol', 'leste')?.b).toBe('eclipse_baluarte');
     expect(ladosAbertos(reino, garganta).sort()).toEqual(['leste', 'sul']);
-    const pico = regiaoPorId(reino, 'pico_gelado');
+    const pico = regiaoPorId(reino, 'passo_da_geada');
     if (!pico) throw new Error('pico');
     expect(ladosAbertos(reino, pico)).not.toContain('leste');
   });

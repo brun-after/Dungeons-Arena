@@ -89,11 +89,17 @@
   ],
   "regioes": [
     {
-      "id": "eclipse_baluarte", "ninhos": [{ "preset": "guardiao_de_marmore", "nome": "Pedreira do baluarte" }],
+      "id": "eclipse_baluarte",
+      "ninhos": [
+        {
+          "preset": "guardiao_de_marmore",
+          "nome": "Pedreira do baluarte"
+        }
+      ],
       "andarilhos": [],
       "mercadoresErrantes": 1,
       "nome": "Baluarte da Aurora",
-      "tamanho": 224,
+      "tamanho": 287,
       "gx": 0,
       "gy": 0,
       "bioma": "campo",
@@ -117,8 +123,8 @@
       ],
       "vila": {
         "nome": "Baluarte da Aurora",
-        "x": 60,
-        "y": 60,
+        "x": 77,
+        "y": 77,
         "raio": 18,
         "npcs": [
           "ferreiro",
@@ -135,8 +141,8 @@
           "id": "eclipse_baluarte_1_entrada",
           "nome": "Cavernas de Baluarte da Aurora",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -149,8 +155,8 @@
           "id": "eclipse_baluarte_2_entrada",
           "nome": "Sepulcro de Baluarte da Aurora",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -163,8 +169,8 @@
           "id": "eclipse_baluarte_3_entrada",
           "nome": "Fortaleza de Baluarte da Aurora",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -172,6 +178,45 @@
             "id": "eclipse_baluarte_3"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_santuario_das_rosas_negras",
+          "nome": "Santuário das Rosas Negras",
+          "tipo": "templo",
+          "x": 242,
+          "y": 29,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_das_rosas_negras"
+          }
+        },
+        {
+          "id": "porta_torre_do_sino_partido",
+          "nome": "Torre do Sino Partido",
+          "tipo": "torre",
+          "x": 58,
+          "y": 156,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_do_sino_partido"
+          }
+        },
+        {
+          "id": "porta_gruta_dos_ventos_frios",
+          "nome": "Gruta dos Ventos Frios",
+          "tipo": "caverna",
+          "x": 230,
+          "y": 164,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_dos_ventos_frios"
+          }
         }
       ],
       "coleta": [
@@ -242,7 +287,7 @@
       ],
       "mercadoresErrantes": 1,
       "nome": "Ermos de Obsidiana",
-      "tamanho": 248,
+      "tamanho": 317,
       "gx": 1,
       "gy": 0,
       "bioma": "ruinas",
@@ -270,8 +315,8 @@
           "id": "eclipse_obsidiana_1_entrada",
           "nome": "Cavernas de Ermos de Obsidiana",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -284,8 +329,8 @@
           "id": "eclipse_obsidiana_2_entrada",
           "nome": "Sepulcro de Ermos de Obsidiana",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -298,8 +343,8 @@
           "id": "eclipse_obsidiana_3_entrada",
           "nome": "Fortaleza de Ermos de Obsidiana",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -307,6 +352,45 @@
             "id": "eclipse_obsidiana_3"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_fortaleza_da_rocha_oca",
+          "nome": "Fortaleza da Rocha Oca",
+          "tipo": "castelo",
+          "x": 166,
+          "y": 248,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_da_rocha_oca"
+          }
+        },
+        {
+          "id": "porta_galeria_da_lanca_rubra",
+          "nome": "Galeria da Lança Rubra",
+          "tipo": "mina",
+          "x": 264,
+          "y": 262,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_da_lanca_rubra"
+          }
+        },
+        {
+          "id": "porta_cripta_dos_fios_de_prata",
+          "nome": "Cripta dos Fios de Prata",
+          "tipo": "cripta",
+          "x": 183,
+          "y": 98,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_dos_fios_de_prata"
+          }
         }
       ],
       "coleta": [
@@ -363,7 +447,13 @@
       ]
     },
     {
-      "id": "eclipse_exilados", "ninhos": [{ "preset": "marionetista", "nome": "Teatro dos exilados" }],
+      "id": "eclipse_exilados",
+      "ninhos": [
+        {
+          "preset": "marionetista",
+          "nome": "Teatro dos exilados"
+        }
+      ],
       "escuroBase": 1,
       "andarilhos": [
         {
@@ -375,7 +465,7 @@
       ],
       "mercadoresErrantes": 1,
       "nome": "Floresta dos Exilados",
-      "tamanho": 272,
+      "tamanho": 348,
       "gx": 2,
       "gy": 0,
       "bioma": "floresta",
@@ -399,8 +489,8 @@
       ],
       "vila": {
         "nome": "Floresta dos Exilados",
-        "x": 60,
-        "y": 60,
+        "x": 77,
+        "y": 77,
         "raio": 18,
         "npcs": [
           "ferreiro",
@@ -417,8 +507,8 @@
           "id": "eclipse_exilados_1_entrada",
           "nome": "Cavernas de Floresta dos Exilados",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -431,8 +521,8 @@
           "id": "eclipse_exilados_2_entrada",
           "nome": "Sepulcro de Floresta dos Exilados",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -445,8 +535,8 @@
           "id": "eclipse_exilados_3_entrada",
           "nome": "Fortaleza de Floresta dos Exilados",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -454,6 +544,45 @@
             "id": "eclipse_exilados_3"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_santuario_do_lago_fundo",
+          "nome": "Santuário do Lago Fundo",
+          "tipo": "templo",
+          "x": 317,
+          "y": 284,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_do_lago_fundo"
+          }
+        },
+        {
+          "id": "porta_torre_das_aguas_mortas",
+          "nome": "Torre das Águas Mortas",
+          "tipo": "torre",
+          "x": 31,
+          "y": 232,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_das_aguas_mortas"
+          }
+        },
+        {
+          "id": "porta_gruta_da_chama_azul",
+          "nome": "Gruta da Chama Azul",
+          "tipo": "caverna",
+          "x": 107,
+          "y": 205,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_da_chama_azul"
+          }
         }
       ],
       "coleta": [
@@ -519,7 +648,7 @@
     {
       "id": "eclipse_trovao",
       "nome": "Marchas do Trovão",
-      "tamanho": 296,
+      "tamanho": 379,
       "gx": 3,
       "gy": 0,
       "bioma": "colinas",
@@ -547,8 +676,8 @@
           "id": "eclipse_trovao_1_entrada",
           "nome": "Cavernas de Marchas do Trovão",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -561,8 +690,8 @@
           "id": "eclipse_trovao_2_entrada",
           "nome": "Sepulcro de Marchas do Trovão",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -575,8 +704,8 @@
           "id": "eclipse_trovao_3_entrada",
           "nome": "Fortaleza de Marchas do Trovão",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -584,6 +713,45 @@
             "id": "eclipse_trovao_3"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_fortaleza_dos_votos_quebrados",
+          "nome": "Fortaleza dos Votos Quebrados",
+          "tipo": "castelo",
+          "x": 118,
+          "y": 93,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_dos_votos_quebrados"
+          }
+        },
+        {
+          "id": "porta_galeria_da_nevoa_serena",
+          "nome": "Galeria da Névoa Serena",
+          "tipo": "mina",
+          "x": 302,
+          "y": 127,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_da_nevoa_serena"
+          }
+        },
+        {
+          "id": "porta_cripta_da_coroa_vazia",
+          "nome": "Cripta da Coroa Vazia",
+          "tipo": "cripta",
+          "x": 289,
+          "y": 212,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_da_coroa_vazia"
+          }
         }
       ],
       "coleta": [
@@ -646,7 +814,7 @@
         }
       ],
       "nome": "Pântano das Almas",
-      "tamanho": 224,
+      "tamanho": 287,
       "gx": 0,
       "gy": 1,
       "bioma": "pantano",
@@ -674,8 +842,8 @@
           "id": "eclipse_almas_1_entrada",
           "nome": "Cavernas de Pântano das Almas",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -688,8 +856,8 @@
           "id": "eclipse_almas_2_entrada",
           "nome": "Sepulcro de Pântano das Almas",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -702,8 +870,8 @@
           "id": "eclipse_almas_3_entrada",
           "nome": "Fortaleza de Pântano das Almas",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -716,8 +884,8 @@
           "id": "dominio_almas_entrada",
           "nome": "Domínio: Pântano das Almas",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 114,
+          "y": 228,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -725,6 +893,58 @@
             "id": "dominio_almas"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_santuario_das_sete_chaves",
+          "nome": "Santuário das Sete Chaves",
+          "tipo": "templo",
+          "x": 87,
+          "y": 75,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_das_sete_chaves"
+          }
+        },
+        {
+          "id": "porta_torre_do_sal_negro",
+          "nome": "Torre do Sal Negro",
+          "tipo": "torre",
+          "x": 232,
+          "y": 104,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_do_sal_negro"
+          }
+        },
+        {
+          "id": "porta_gruta_das_mares_secas",
+          "nome": "Gruta das Marés Secas",
+          "tipo": "caverna",
+          "x": 236,
+          "y": 70,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_das_mares_secas"
+          }
+        },
+        {
+          "id": "porta_fortaleza_da_estrela_caida",
+          "nome": "Fortaleza da Estrela Caída",
+          "tipo": "castelo",
+          "x": 236,
+          "y": 229,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_da_estrela_caida"
+          }
         }
       ],
       "coleta": [
@@ -796,7 +1016,7 @@
     {
       "id": "eclipse_crepusculo",
       "nome": "Montes do Crepúsculo",
-      "tamanho": 248,
+      "tamanho": 317,
       "gx": 1,
       "gy": 1,
       "bioma": "colinas",
@@ -820,8 +1040,8 @@
       ],
       "vila": {
         "nome": "Montes do Crepúsculo",
-        "x": 60,
-        "y": 60,
+        "x": 77,
+        "y": 77,
         "raio": 18,
         "npcs": [
           "ferreiro",
@@ -838,8 +1058,8 @@
           "id": "eclipse_crepusculo_1_entrada",
           "nome": "Cavernas de Montes do Crepúsculo",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -852,8 +1072,8 @@
           "id": "eclipse_crepusculo_2_entrada",
           "nome": "Sepulcro de Montes do Crepúsculo",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -866,8 +1086,8 @@
           "id": "eclipse_crepusculo_3_entrada",
           "nome": "Fortaleza de Montes do Crepúsculo",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -880,8 +1100,8 @@
           "id": "dominio_crepusculo_entrada",
           "nome": "Domínio: Montes do Crepúsculo",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 115,
+          "y": 230,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -889,6 +1109,58 @@
             "id": "dominio_crepusculo"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_galeria_da_rocha_oca",
+          "nome": "Galeria da Rocha Oca",
+          "tipo": "mina",
+          "x": 243,
+          "y": 218,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_da_rocha_oca"
+          }
+        },
+        {
+          "id": "porta_cripta_das_fontes_mudas",
+          "nome": "Cripta das Fontes Mudas",
+          "tipo": "cripta",
+          "x": 180,
+          "y": 117,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_das_fontes_mudas"
+          }
+        },
+        {
+          "id": "porta_santuario_do_espelho_cego",
+          "nome": "Santuário do Espelho Cego",
+          "tipo": "templo",
+          "x": 51,
+          "y": 263,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_do_espelho_cego"
+          }
+        },
+        {
+          "id": "porta_torre_do_sol_palido",
+          "nome": "Torre do Sol Pálido",
+          "tipo": "torre",
+          "x": 262,
+          "y": 265,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_do_sol_palido"
+          }
         }
       ],
       "coleta": [
@@ -950,7 +1222,7 @@
     {
       "id": "eclipse_escamas",
       "nome": "Vale das Escamas",
-      "tamanho": 272,
+      "tamanho": 348,
       "gx": 2,
       "gy": 1,
       "bioma": "ruinas",
@@ -976,8 +1248,8 @@
           "id": "eclipse_escamas_1_entrada",
           "nome": "Cavernas de Vale das Escamas",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -990,8 +1262,8 @@
           "id": "eclipse_escamas_2_entrada",
           "nome": "Sepulcro de Vale das Escamas",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1004,8 +1276,8 @@
           "id": "eclipse_escamas_3_entrada",
           "nome": "Fortaleza de Vale das Escamas",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1018,8 +1290,8 @@
           "id": "dominio_escamas_entrada",
           "nome": "Domínio: Vale das Escamas",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 115,
+          "y": 230,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1027,6 +1299,58 @@
             "id": "dominio_escamas"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_gruta_das_sombras_longas",
+          "nome": "Gruta das Sombras Longas",
+          "tipo": "caverna",
+          "x": 135,
+          "y": 92,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_das_sombras_longas"
+          }
+        },
+        {
+          "id": "porta_fortaleza_das_cinzas_vivas",
+          "nome": "Fortaleza das Cinzas Vivas",
+          "tipo": "castelo",
+          "x": 282,
+          "y": 39,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_das_cinzas_vivas"
+          }
+        },
+        {
+          "id": "porta_galeria_dos_votos_quebrados",
+          "nome": "Galeria dos Votos Quebrados",
+          "tipo": "mina",
+          "x": 138,
+          "y": 324,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_dos_votos_quebrados"
+          }
+        },
+        {
+          "id": "porta_cripta_da_pedra_verde",
+          "nome": "Cripta da Pedra Verde",
+          "tipo": "cripta",
+          "x": 292,
+          "y": 105,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_da_pedra_verde"
+          }
         }
       ],
       "coleta": [
@@ -1089,9 +1413,15 @@
       ]
     },
     {
-      "id": "eclipse_geleiras", "ninhos": [{ "preset": "escultor_de_geada", "nome": "Ateliê da geada" }],
+      "id": "eclipse_geleiras",
+      "ninhos": [
+        {
+          "preset": "escultor_de_geada",
+          "nome": "Ateliê da geada"
+        }
+      ],
       "nome": "Geleiras Eternas",
-      "tamanho": 296,
+      "tamanho": 379,
       "gx": 3,
       "gy": 1,
       "bioma": "neve",
@@ -1112,8 +1442,8 @@
       ],
       "vila": {
         "nome": "Geleiras Eternas",
-        "x": 60,
-        "y": 60,
+        "x": 77,
+        "y": 77,
         "raio": 18,
         "npcs": [
           "ferreiro",
@@ -1130,8 +1460,8 @@
           "id": "eclipse_geleiras_1_entrada",
           "nome": "Cavernas de Geleiras Eternas",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1144,8 +1474,8 @@
           "id": "eclipse_geleiras_2_entrada",
           "nome": "Sepulcro de Geleiras Eternas",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1158,8 +1488,8 @@
           "id": "eclipse_geleiras_3_entrada",
           "nome": "Fortaleza de Geleiras Eternas",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1172,8 +1502,8 @@
           "id": "dominio_geleiras_entrada",
           "nome": "Domínio: Geleiras Eternas",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 115,
+          "y": 230,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1181,6 +1511,58 @@
             "id": "dominio_geleiras"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_santuario_do_ultimo_vigia",
+          "nome": "Santuário do Último Vigia",
+          "tipo": "templo",
+          "x": 233,
+          "y": 158,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_do_ultimo_vigia"
+          }
+        },
+        {
+          "id": "porta_torre_dos_ecos_perdidos",
+          "nome": "Torre dos Ecos Perdidos",
+          "tipo": "torre",
+          "x": 312,
+          "y": 190,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_dos_ecos_perdidos"
+          }
+        },
+        {
+          "id": "porta_gruta_dos_ossos_brancos",
+          "nome": "Gruta dos Ossos Brancos",
+          "tipo": "caverna",
+          "x": 324,
+          "y": 158,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_dos_ossos_brancos"
+          }
+        },
+        {
+          "id": "porta_fortaleza_dos_nove_arcos",
+          "nome": "Fortaleza dos Nove Arcos",
+          "tipo": "castelo",
+          "x": 49,
+          "y": 33,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_dos_nove_arcos"
+          }
         }
       ],
       "coleta": [
@@ -1251,7 +1633,7 @@
     {
       "id": "eclipse_cinza",
       "nome": "Campos de Cinza",
-      "tamanho": 224,
+      "tamanho": 287,
       "gx": 0,
       "gy": 2,
       "bioma": "ruinas",
@@ -1276,8 +1658,8 @@
           "id": "eclipse_cinza_1_entrada",
           "nome": "Cavernas de Campos de Cinza",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1290,8 +1672,8 @@
           "id": "eclipse_cinza_2_entrada",
           "nome": "Sepulcro de Campos de Cinza",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1304,8 +1686,8 @@
           "id": "eclipse_cinza_3_entrada",
           "nome": "Fortaleza de Campos de Cinza",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1318,8 +1700,8 @@
           "id": "dominio_cinza_entrada",
           "nome": "Domínio: Campos de Cinza",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 114,
+          "y": 228,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1327,6 +1709,58 @@
             "id": "dominio_cinza"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_galeria_da_estrela_caida",
+          "nome": "Galeria da Estrela Caída",
+          "tipo": "mina",
+          "x": 44,
+          "y": 37,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_da_estrela_caida"
+          }
+        },
+        {
+          "id": "porta_cripta_das_tres_luas",
+          "nome": "Cripta das Três Luas",
+          "tipo": "cripta",
+          "x": 178,
+          "y": 201,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_das_tres_luas"
+          }
+        },
+        {
+          "id": "porta_santuario_da_lua_velada",
+          "nome": "Santuário da Lua Velada",
+          "tipo": "templo",
+          "x": 238,
+          "y": 64,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_da_lua_velada"
+          }
+        },
+        {
+          "id": "porta_torre_dos_reis_de_barro",
+          "nome": "Torre dos Reis de Barro",
+          "tipo": "torre",
+          "x": 95,
+          "y": 205,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_dos_reis_de_barro"
+          }
         }
       ],
       "coleta": [
@@ -1387,7 +1821,7 @@
     {
       "id": "eclipse_mortos",
       "nome": "Domínio dos Mortos",
-      "tamanho": 248,
+      "tamanho": 317,
       "gx": 1,
       "gy": 2,
       "bioma": "ruinas",
@@ -1411,8 +1845,8 @@
           "id": "eclipse_mortos_1_entrada",
           "nome": "Cavernas de Domínio dos Mortos",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1425,8 +1859,8 @@
           "id": "eclipse_mortos_2_entrada",
           "nome": "Sepulcro de Domínio dos Mortos",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1439,8 +1873,8 @@
           "id": "eclipse_mortos_3_entrada",
           "nome": "Fortaleza de Domínio dos Mortos",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1453,8 +1887,8 @@
           "id": "dominio_mortos_entrada",
           "nome": "Domínio: Domínio dos Mortos",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 115,
+          "y": 230,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1462,6 +1896,58 @@
             "id": "dominio_mortos"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_gruta_da_lanca_rubra",
+          "nome": "Gruta da Lança Rubra",
+          "tipo": "caverna",
+          "x": 251,
+          "y": 23,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_da_lanca_rubra"
+          }
+        },
+        {
+          "id": "porta_fortaleza_dos_fios_de_prata",
+          "nome": "Fortaleza dos Fios de Prata",
+          "tipo": "castelo",
+          "x": 209,
+          "y": 46,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_dos_fios_de_prata"
+          }
+        },
+        {
+          "id": "porta_galeria_das_cinzas_vivas",
+          "nome": "Galeria das Cinzas Vivas",
+          "tipo": "mina",
+          "x": 239,
+          "y": 59,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_das_cinzas_vivas"
+          }
+        },
+        {
+          "id": "porta_cripta_dos_veus_de_gelo",
+          "nome": "Cripta dos Véus de Gelo",
+          "tipo": "cripta",
+          "x": 88,
+          "y": 141,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_dos_veus_de_gelo"
+          }
         }
       ],
       "coleta": [
@@ -1520,9 +2006,15 @@
       ]
     },
     {
-      "id": "eclipse_tempestade", "ninhos": [{ "preset": "velejador", "nome": "Destroços do cais" }],
+      "id": "eclipse_tempestade",
+      "ninhos": [
+        {
+          "preset": "velejador",
+          "nome": "Destroços do cais"
+        }
+      ],
       "nome": "Coroa da Tempestade",
-      "tamanho": 272,
+      "tamanho": 348,
       "gx": 2,
       "gy": 2,
       "bioma": "neve",
@@ -1549,8 +2041,8 @@
           "id": "eclipse_tempestade_1_entrada",
           "nome": "Cavernas de Coroa da Tempestade",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1563,8 +2055,8 @@
           "id": "eclipse_tempestade_2_entrada",
           "nome": "Sepulcro de Coroa da Tempestade",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1577,8 +2069,8 @@
           "id": "eclipse_tempestade_3_entrada",
           "nome": "Fortaleza de Coroa da Tempestade",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1591,8 +2083,8 @@
           "id": "dominio_tempestade_entrada",
           "nome": "Domínio: Coroa da Tempestade",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 115,
+          "y": 230,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1600,6 +2092,58 @@
             "id": "dominio_tempestade"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_santuario_das_raizes_fundas",
+          "nome": "Santuário das Raízes Fundas",
+          "tipo": "templo",
+          "x": 281,
+          "y": 186,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_das_raizes_fundas"
+          }
+        },
+        {
+          "id": "porta_torre_do_olho_de_pedra",
+          "nome": "Torre do Olho de Pedra",
+          "tipo": "torre",
+          "x": 81,
+          "y": 307,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_do_olho_de_pedra"
+          }
+        },
+        {
+          "id": "porta_gruta_da_nevoa_serena",
+          "nome": "Gruta da Névoa Serena",
+          "tipo": "caverna",
+          "x": 60,
+          "y": 77,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "gruta_da_nevoa_serena"
+          }
+        },
+        {
+          "id": "porta_fortaleza_da_coroa_vazia",
+          "nome": "Fortaleza da Coroa Vazia",
+          "tipo": "castelo",
+          "x": 158,
+          "y": 278,
+          "largura": 9,
+          "altura": 6,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "fortaleza_da_coroa_vazia"
+          }
         }
       ],
       "coleta": [
@@ -1661,7 +2205,7 @@
     {
       "id": "eclipse_trono",
       "nome": "Trono do Eclipse",
-      "tamanho": 296,
+      "tamanho": 379,
       "gx": 3,
       "gy": 2,
       "bioma": "ruinas",
@@ -1688,8 +2232,8 @@
           "id": "eclipse_trono_1_entrada",
           "nome": "Cavernas de Trono do Eclipse",
           "tipo": "caverna",
-          "x": 110,
-          "y": 100,
+          "x": 141,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1702,8 +2246,8 @@
           "id": "eclipse_trono_2_entrada",
           "nome": "Sepulcro de Trono do Eclipse",
           "tipo": "cripta",
-          "x": 140,
-          "y": 127,
+          "x": 179,
+          "y": 163,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1716,8 +2260,8 @@
           "id": "eclipse_trono_3_entrada",
           "nome": "Fortaleza de Trono do Eclipse",
           "tipo": "torre",
-          "x": 170,
-          "y": 154,
+          "x": 218,
+          "y": 197,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1730,8 +2274,8 @@
           "id": "dominio_trono_entrada",
           "nome": "Domínio: Trono do Eclipse",
           "tipo": "templo",
-          "x": 90,
-          "y": 180,
+          "x": 115,
+          "y": 230,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1739,6 +2283,58 @@
             "id": "dominio_trono"
           },
           "escondida": false
+        },
+        {
+          "id": "porta_galeria_dos_nove_arcos",
+          "nome": "Galeria dos Nove Arcos",
+          "tipo": "mina",
+          "x": 327,
+          "y": 308,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "galeria_dos_nove_arcos"
+          }
+        },
+        {
+          "id": "porta_cripta_das_rosas_negras",
+          "nome": "Cripta das Rosas Negras",
+          "tipo": "cripta",
+          "x": 323,
+          "y": 263,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "cripta_das_rosas_negras"
+          }
+        },
+        {
+          "id": "porta_santuario_do_sino_partido",
+          "nome": "Santuário do Sino Partido",
+          "tipo": "templo",
+          "x": 106,
+          "y": 122,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "santuario_do_sino_partido"
+          }
+        },
+        {
+          "id": "porta_torre_dos_ventos_frios",
+          "nome": "Torre dos Ventos Frios",
+          "tipo": "torre",
+          "x": 290,
+          "y": 148,
+          "largura": 5,
+          "altura": 4,
+          "destino": {
+            "tipo": "masmorra",
+            "id": "torre_dos_ventos_frios"
+          }
         }
       ],
       "coleta": [
@@ -2556,6 +3152,930 @@
         "guardiao_de_marmore"
       ],
       "boss": "hierofante",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_das_rosas_negras",
+      "nome": "Santuário das Rosas Negras",
+      "nivel": 34,
+      "salas": 18,
+      "tema": "mina",
+      "inimigos": [
+        "cultista",
+        "duende_saltador",
+        "zunzum",
+        "bobinadora",
+        "para_raios"
+      ],
+      "boss": "dragao_raio",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_do_sino_partido",
+      "nome": "Torre do Sino Partido",
+      "nivel": 35,
+      "salas": 18,
+      "tema": "ruinas",
+      "inimigos": [
+        "goblin",
+        "vidraceiro",
+        "fornalheiro",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "rei_goblin",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_dos_ventos_frios",
+      "nome": "Gruta dos Ventos Frios",
+      "nivel": 36,
+      "salas": 18,
+      "tema": "floresta_antiga",
+      "inimigos": [
+        "vampiro",
+        "runista_medroso",
+        "esporeiro",
+        "enxame_putrido",
+        "espelhante"
+      ],
+      "boss": "bruxa_do_pantano",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_da_rocha_oca",
+      "nome": "Fortaleza da Rocha Oca",
+      "nivel": 36,
+      "salas": 20,
+      "tema": "ruinas",
+      "inimigos": [
+        "goblin",
+        "vidraceiro",
+        "fornalheiro",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "rei_goblin",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_da_lanca_rubra",
+      "nome": "Galeria da Lança Rubra",
+      "nivel": 37,
+      "salas": 20,
+      "tema": "floresta_antiga",
+      "inimigos": [
+        "vampiro",
+        "runista_medroso",
+        "esporeiro",
+        "enxame_putrido",
+        "espelhante"
+      ],
+      "boss": "mae_colmeia",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_dos_fios_de_prata",
+      "nome": "Cripta dos Fios de Prata",
+      "nivel": 38,
+      "salas": 20,
+      "tema": "canion_cristal",
+      "inimigos": [
+        "duende_saltador",
+        "bobinadora",
+        "para_raios",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_raio",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_do_lago_fundo",
+      "nome": "Santuário do Lago Fundo",
+      "nivel": 40,
+      "salas": 19,
+      "tema": "canion_cristal",
+      "inimigos": [
+        "duende_saltador",
+        "bobinadora",
+        "para_raios",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "maquinista_voltaico",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_das_aguas_mortas",
+      "nome": "Torre das Águas Mortas",
+      "nivel": 41,
+      "salas": 19,
+      "tema": "pantano",
+      "inimigos": [
+        "esqueleto",
+        "vampiro",
+        "aranha",
+        "esporeiro",
+        "enxame_putrido"
+      ],
+      "boss": "necromante_ancestral",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_da_chama_azul",
+      "nome": "Gruta da Chama Azul",
+      "nivel": 42,
+      "salas": 19,
+      "tema": "tundra",
+      "inimigos": [
+        "orc",
+        "runista_medroso",
+        "silente",
+        "escultor_de_geada",
+        "espelhante"
+      ],
+      "boss": "dragao_gelo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_dos_votos_quebrados",
+      "nome": "Fortaleza dos Votos Quebrados",
+      "nivel": 42,
+      "salas": 18,
+      "tema": "tundra",
+      "inimigos": [
+        "orc",
+        "runista_medroso",
+        "silente",
+        "escultor_de_geada",
+        "espelhante"
+      ],
+      "boss": "bruxa_do_pantano",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_da_nevoa_serena",
+      "nome": "Galeria da Névoa Serena",
+      "nivel": 43,
+      "salas": 18,
+      "tema": "ruinas",
+      "inimigos": [
+        "troll",
+        "arremessador",
+        "obelisco_vigia",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_das_ruinas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_da_coroa_vazia",
+      "nome": "Cripta da Coroa Vazia",
+      "nivel": 44,
+      "salas": 18,
+      "tema": "caverna_gelo",
+      "inimigos": [
+        "silente",
+        "escultor_de_geada",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "dragao_gelo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_das_sete_chaves",
+      "nome": "Santuário das Sete Chaves",
+      "nivel": 46,
+      "salas": 20,
+      "tema": "ruinas",
+      "inimigos": [
+        "troll",
+        "arremessador",
+        "obelisco_vigia",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_das_ruinas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_do_sal_negro",
+      "nome": "Torre do Sal Negro",
+      "nivel": 47,
+      "salas": 20,
+      "tema": "caverna_gelo",
+      "inimigos": [
+        "silente",
+        "escultor_de_geada",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "dragao_gelo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_das_mares_secas",
+      "nome": "Gruta das Marés Secas",
+      "nivel": 48,
+      "salas": 20,
+      "tema": "ruinas",
+      "inimigos": [
+        "vidraceiro",
+        "fornalheiro",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "rei_goblin",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_da_estrela_caida",
+      "nome": "Fortaleza da Estrela Caída",
+      "nivel": 49,
+      "salas": 20,
+      "tema": "catacumbas",
+      "inimigos": [
+        "esqueleto",
+        "faminto",
+        "cultista",
+        "vampiro",
+        "troll"
+      ],
+      "boss": "necromante_ancestral",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_da_rocha_oca",
+      "nome": "Galeria da Rocha Oca",
+      "nivel": 48,
+      "salas": 19,
+      "tema": "ruinas",
+      "inimigos": [
+        "vidraceiro",
+        "fornalheiro",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "dragao_fogo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_das_fontes_mudas",
+      "nome": "Cripta das Fontes Mudas",
+      "nivel": 49,
+      "salas": 19,
+      "tema": "catacumbas",
+      "inimigos": [
+        "esqueleto",
+        "faminto",
+        "cultista",
+        "vampiro",
+        "troll"
+      ],
+      "boss": "o_apagador",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_do_espelho_cego",
+      "nome": "Santuário do Espelho Cego",
+      "nivel": 50,
+      "salas": 19,
+      "tema": "tundra",
+      "inimigos": [
+        "silente",
+        "escultor_de_geada",
+        "velejador",
+        "ciclonista",
+        "esqueleto"
+      ],
+      "boss": "imperatriz_das_estatuas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_do_sol_palido",
+      "nome": "Torre do Sol Pálido",
+      "nivel": 51,
+      "salas": 19,
+      "tema": "ruinas",
+      "inimigos": [
+        "cultista",
+        "vidraceiro",
+        "fornalheiro",
+        "penitente",
+        "guardiao_de_marmore"
+      ],
+      "boss": "dragao_fogo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_das_sombras_longas",
+      "nome": "Gruta das Sombras Longas",
+      "nivel": 52,
+      "salas": 18,
+      "tema": "tundra",
+      "inimigos": [
+        "silente",
+        "escultor_de_geada",
+        "velejador",
+        "ciclonista",
+        "esqueleto"
+      ],
+      "boss": "dragao_gelo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_das_cinzas_vivas",
+      "nome": "Fortaleza das Cinzas Vivas",
+      "nivel": 53,
+      "salas": 18,
+      "tema": "ruinas",
+      "inimigos": [
+        "cultista",
+        "vidraceiro",
+        "fornalheiro",
+        "penitente",
+        "guardiao_de_marmore"
+      ],
+      "boss": "rei_goblin",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_dos_votos_quebrados",
+      "nome": "Galeria dos Votos Quebrados",
+      "nivel": 54,
+      "salas": 18,
+      "tema": "mina",
+      "inimigos": [
+        "cultista",
+        "duende_saltador",
+        "zunzum",
+        "bobinadora",
+        "para_raios"
+      ],
+      "boss": "dragao_raio",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_da_pedra_verde",
+      "nome": "Cripta da Pedra Verde",
+      "nivel": 55,
+      "salas": 18,
+      "tema": "ruinas",
+      "inimigos": [
+        "goblin",
+        "vidraceiro",
+        "fornalheiro",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "rei_goblin",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_do_ultimo_vigia",
+      "nome": "Santuário do Último Vigia",
+      "nivel": 54,
+      "salas": 20,
+      "tema": "ruinas",
+      "inimigos": [
+        "cultista",
+        "vidraceiro",
+        "fornalheiro",
+        "penitente",
+        "guardiao_de_marmore"
+      ],
+      "boss": "hierofante",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_dos_ecos_perdidos",
+      "nome": "Torre dos Ecos Perdidos",
+      "nivel": 55,
+      "salas": 20,
+      "tema": "mina",
+      "inimigos": [
+        "cultista",
+        "duende_saltador",
+        "zunzum",
+        "bobinadora",
+        "para_raios"
+      ],
+      "boss": "hierofante",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_dos_ossos_brancos",
+      "nome": "Gruta dos Ossos Brancos",
+      "nivel": 56,
+      "salas": 20,
+      "tema": "ruinas",
+      "inimigos": [
+        "goblin",
+        "vidraceiro",
+        "fornalheiro",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "rei_goblin",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_dos_nove_arcos",
+      "nome": "Fortaleza dos Nove Arcos",
+      "nivel": 57,
+      "salas": 20,
+      "tema": "floresta_antiga",
+      "inimigos": [
+        "vampiro",
+        "runista_medroso",
+        "esporeiro",
+        "enxame_putrido",
+        "espelhante"
+      ],
+      "boss": "mae_colmeia",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_da_estrela_caida",
+      "nome": "Galeria da Estrela Caída",
+      "nivel": 58,
+      "salas": 19,
+      "tema": "ruinas",
+      "inimigos": [
+        "goblin",
+        "vidraceiro",
+        "fornalheiro",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_fogo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_das_tres_luas",
+      "nome": "Cripta das Três Luas",
+      "nivel": 59,
+      "salas": 19,
+      "tema": "floresta_antiga",
+      "inimigos": [
+        "vampiro",
+        "runista_medroso",
+        "esporeiro",
+        "enxame_putrido",
+        "espelhante"
+      ],
+      "boss": "dragao_veneno",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_da_lua_velada",
+      "nome": "Santuário da Lua Velada",
+      "nivel": 60,
+      "salas": 19,
+      "tema": "canion_cristal",
+      "inimigos": [
+        "duende_saltador",
+        "bobinadora",
+        "para_raios",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "maquinista_voltaico",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_dos_reis_de_barro",
+      "nome": "Torre dos Reis de Barro",
+      "nivel": 61,
+      "salas": 19,
+      "tema": "pantano",
+      "inimigos": [
+        "esqueleto",
+        "vampiro",
+        "aranha",
+        "esporeiro",
+        "enxame_putrido"
+      ],
+      "boss": "necromante_ancestral",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_da_lanca_rubra",
+      "nome": "Gruta da Lança Rubra",
+      "nivel": 60,
+      "salas": 18,
+      "tema": "canion_cristal",
+      "inimigos": [
+        "duende_saltador",
+        "bobinadora",
+        "para_raios",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_raio",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_dos_fios_de_prata",
+      "nome": "Fortaleza dos Fios de Prata",
+      "nivel": 61,
+      "salas": 18,
+      "tema": "pantano",
+      "inimigos": [
+        "esqueleto",
+        "vampiro",
+        "aranha",
+        "esporeiro",
+        "enxame_putrido"
+      ],
+      "boss": "dragao_veneno",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_das_cinzas_vivas",
+      "nome": "Galeria das Cinzas Vivas",
+      "nivel": 62,
+      "salas": 18,
+      "tema": "tundra",
+      "inimigos": [
+        "orc",
+        "runista_medroso",
+        "silente",
+        "escultor_de_geada",
+        "espelhante"
+      ],
+      "boss": "bruxa_do_pantano",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_dos_veus_de_gelo",
+      "nome": "Cripta dos Véus de Gelo",
+      "nivel": 63,
+      "salas": 18,
+      "tema": "ruinas",
+      "inimigos": [
+        "troll",
+        "arremessador",
+        "obelisco_vigia",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_das_ruinas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_das_raizes_fundas",
+      "nome": "Santuário das Raízes Fundas",
+      "nivel": 64,
+      "salas": 20,
+      "tema": "pantano",
+      "inimigos": [
+        "esqueleto",
+        "vampiro",
+        "aranha",
+        "esporeiro",
+        "enxame_putrido"
+      ],
+      "boss": "mae_colmeia",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_do_olho_de_pedra",
+      "nome": "Torre do Olho de Pedra",
+      "nivel": 65,
+      "salas": 20,
+      "tema": "tundra",
+      "inimigos": [
+        "orc",
+        "runista_medroso",
+        "silente",
+        "escultor_de_geada",
+        "espelhante"
+      ],
+      "boss": "imperatriz_das_estatuas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "gruta_da_nevoa_serena",
+      "nome": "Gruta da Névoa Serena",
+      "nivel": 66,
+      "salas": 20,
+      "tema": "ruinas",
+      "inimigos": [
+        "troll",
+        "arremessador",
+        "obelisco_vigia",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "dragao_das_ruinas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "fortaleza_da_coroa_vazia",
+      "nome": "Fortaleza da Coroa Vazia",
+      "nivel": 67,
+      "salas": 20,
+      "tema": "caverna_gelo",
+      "inimigos": [
+        "silente",
+        "escultor_de_geada",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "dragao_gelo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "galeria_dos_nove_arcos",
+      "nome": "Galeria dos Nove Arcos",
+      "nivel": 66,
+      "salas": 19,
+      "tema": "ruinas",
+      "inimigos": [
+        "troll",
+        "arremessador",
+        "obelisco_vigia",
+        "orc",
+        "esqueleto"
+      ],
+      "boss": "monarca_de_geodo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "cripta_das_rosas_negras",
+      "nome": "Cripta das Rosas Negras",
+      "nivel": 67,
+      "salas": 19,
+      "tema": "caverna_gelo",
+      "inimigos": [
+        "silente",
+        "escultor_de_geada",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "imperatriz_das_estatuas",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "santuario_do_sino_partido",
+      "nome": "Santuário do Sino Partido",
+      "nivel": 68,
+      "salas": 19,
+      "tema": "ruinas",
+      "inimigos": [
+        "vidraceiro",
+        "fornalheiro",
+        "esqueleto",
+        "cultista",
+        "vampiro"
+      ],
+      "boss": "dragao_fogo",
+      "recompensa": [
+        "pergaminho_retorno",
+        "aceleracao_mente_rara",
+        "cristal_arcano"
+      ],
+      "recargaH": 20
+    },
+    {
+      "id": "torre_dos_ventos_frios",
+      "nome": "Torre dos Ventos Frios",
+      "nivel": 69,
+      "salas": 19,
+      "tema": "catacumbas",
+      "inimigos": [
+        "esqueleto",
+        "faminto",
+        "cultista",
+        "vampiro",
+        "troll"
+      ],
+      "boss": "o_apagador",
       "recompensa": [
         "pergaminho_retorno",
         "aceleracao_mente_rara",
@@ -4029,6 +5549,234 @@
         "xp": 11340,
         "itens": [
           "aceleracao_mente_rara"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_santuario_das_rosas_negras",
+      "nome": "Expedição · Santuário das Rosas Negras",
+      "texto": "Em Baluarte da Aurora, encontre a entrada de Santuário das Rosas Negras e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_baluarte"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "santuario_das_rosas_negras"
+      },
+      "recompensa": {
+        "ouro": 272,
+        "xp": 1088,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_fortaleza_da_rocha_oca",
+      "nome": "Expedição · Fortaleza da Rocha Oca",
+      "texto": "Em Ermos de Obsidiana, encontre a entrada de Fortaleza da Rocha Oca e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_baluarte"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "fortaleza_da_rocha_oca"
+      },
+      "recompensa": {
+        "ouro": 288,
+        "xp": 1152,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_santuario_do_lago_fundo",
+      "nome": "Expedição · Santuário do Lago Fundo",
+      "texto": "Em Floresta dos Exilados, encontre a entrada de Santuário do Lago Fundo e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_exilados"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "santuario_do_lago_fundo"
+      },
+      "recompensa": {
+        "ouro": 320,
+        "xp": 1280,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_fortaleza_dos_votos_quebrados",
+      "nome": "Expedição · Fortaleza dos Votos Quebrados",
+      "texto": "Em Marchas do Trovão, encontre a entrada de Fortaleza dos Votos Quebrados e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_exilados"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "fortaleza_dos_votos_quebrados"
+      },
+      "recompensa": {
+        "ouro": 336,
+        "xp": 1344,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_santuario_das_sete_chaves",
+      "nome": "Expedição · Santuário das Sete Chaves",
+      "texto": "Em Pântano das Almas, encontre a entrada de Santuário das Sete Chaves e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_baluarte"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "santuario_das_sete_chaves"
+      },
+      "recompensa": {
+        "ouro": 368,
+        "xp": 1472,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_galeria_da_rocha_oca",
+      "nome": "Expedição · Galeria da Rocha Oca",
+      "texto": "Em Montes do Crepúsculo, encontre a entrada de Galeria da Rocha Oca e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_crepusculo"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "galeria_da_rocha_oca"
+      },
+      "recompensa": {
+        "ouro": 384,
+        "xp": 1536,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_gruta_das_sombras_longas",
+      "nome": "Expedição · Gruta das Sombras Longas",
+      "texto": "Em Vale das Escamas, encontre a entrada de Gruta das Sombras Longas e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_exilados"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "gruta_das_sombras_longas"
+      },
+      "recompensa": {
+        "ouro": 416,
+        "xp": 1664,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_santuario_do_ultimo_vigia",
+      "nome": "Expedição · Santuário do Último Vigia",
+      "texto": "Em Geleiras Eternas, encontre a entrada de Santuário do Último Vigia e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_geleiras"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "santuario_do_ultimo_vigia"
+      },
+      "recompensa": {
+        "ouro": 432,
+        "xp": 1728,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_galeria_da_estrela_caida",
+      "nome": "Expedição · Galeria da Estrela Caída",
+      "texto": "Em Campos de Cinza, encontre a entrada de Galeria da Estrela Caída e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_baluarte"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "galeria_da_estrela_caida"
+      },
+      "recompensa": {
+        "ouro": 464,
+        "xp": 1856,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_gruta_da_lanca_rubra",
+      "nome": "Expedição · Gruta da Lança Rubra",
+      "texto": "Em Domínio dos Mortos, encontre a entrada de Gruta da Lança Rubra e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_crepusculo"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "gruta_da_lanca_rubra"
+      },
+      "recompensa": {
+        "ouro": 480,
+        "xp": 1920,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_santuario_das_raizes_fundas",
+      "nome": "Expedição · Santuário das Raízes Fundas",
+      "texto": "Em Coroa da Tempestade, encontre a entrada de Santuário das Raízes Fundas e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_exilados"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "santuario_das_raizes_fundas"
+      },
+      "recompensa": {
+        "ouro": 512,
+        "xp": 2048,
+        "itens": [
+          "pergaminho_retorno"
+        ]
+      }
+    },
+    {
+      "id": "expedicao_galeria_dos_nove_arcos",
+      "nome": "Expedição · Galeria dos Nove Arcos",
+      "texto": "Em Trono do Eclipse, encontre a entrada de Galeria dos Nove Arcos e derrote a criatura que guarda o último andar.",
+      "vilas": [
+        "eclipse_geleiras"
+      ],
+      "alvo": {
+        "tipo": "masmorra",
+        "masmorra": "galeria_dos_nove_arcos"
+      },
+      "recompensa": {
+        "ouro": 528,
+        "xp": 2112,
+        "itens": [
+          "pergaminho_retorno"
         ]
       }
     }

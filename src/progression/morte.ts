@@ -161,7 +161,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     zerarMovimento(e);
     // Baú ou loja abertos se fecham: libera o congelamento e arma a recarga da loja (§2.12).
     encerrarInteracao(estado, ctx, e, saida);
-    saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null });
+    saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null, ...(ctx.modo.id === 'mundo' && e.equipe === 'inimigos' && !e.invocacao && !e.bolsa && { preset: e.preset }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.
     espalharAoMorrer(estado, ctx, e, saida);
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).
@@ -376,7 +376,7 @@ function largarDaForja(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) return;
   const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/forja`));
   const noNinho = ninhoDe(ctx.fase.ninhos, e.preset, e.x, e.y) !== null; // Marco 53 (D-203)
-  for (const id of dropsDaForja(ctx, e.preset, e.arquetipo === 'boss', rng, noNinho)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, id, x, y, saida));
+  for (const id of dropsDaForja(ctx, e.preset, e.arquetipo === 'boss', rng, noNinho, ctx.fase.dimensaoDominante)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, id, x, y, saida));
 }
 
 function celulaLivreParaRenascer(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: { x: number; y: number }): { x: number; y: number } {

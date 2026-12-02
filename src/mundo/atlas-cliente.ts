@@ -76,6 +76,11 @@ export function criarAtlasDoCliente(conteudo: Conteudo, reino: Reino, modoBase: 
       const local: Fase = {
         ...r.ctx.fase,
         exterior: true,
+        fronteiras: atlas.costuras.filter(c => c.a === regiaoId || c.b === regiaoId).map(c => {
+          const desloc = c.vertical ? area.y : area.x;
+          const lado = c.a === regiaoId ? c.lado : c.vertical ? 'oeste' : 'norte';
+          return { lado, inicio: c.inicio - desloc, fim: c.fim - desloc };
+        }),
         alturas: ex.alturas,
         obstaculos: ex.obstaculos,
         cenario: ex.pecas,

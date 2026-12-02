@@ -2,12 +2,12 @@ import { marcadorDaEntidade } from './minimapa';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { t } from '../i18n';
-import { portaDa, reinoDoConteudo } from '../mundo/reino';
+import { nomeDaEntrada, portaDa, reinoDoConteudo } from '../mundo/reino';
 import { proximaEtapa } from '../mundo/orientacao';
-import { tipoEm } from '../world/fase';
+import { eixoDaPonte, tipoEm } from '../world/fase';
 import { cartografia, rosaDosVentos } from './cartografia';
 import { lapideAtiva, type OrientacaoMundo } from './orientacao-mundo';
-import { desenharMarco, marcosDaFase, marcosDeCaca, marcosDoEstado, type MarcoDoMapa, type TipoDeMarco } from './marcos-do-mapa';
+import { desenharMarco, marcosDaFase, marcosDoEstado, type MarcoDoMapa, type TipoDeMarco } from './marcos-do-mapa';
 import { FONTE_DO_JOGO } from './runa-texto';
 import { lerLugar } from '../mundo/lugares';
 
@@ -60,7 +60,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     const cores: Record<string, string> = { mato: '#838a5d', estrada: '#e1ba7f', agua: '#486e73', piso: '#a88a64', fachada: '#af7451', parede: '#634634', saida: '#8eb38a' };
     for (let y = 0; y < fase.altura; y++) for (let x = 0; x < fase.largura; x++) {
       const tipo = tipoEm(fase, x, y);
-      fg.fillStyle = cores[tipo] ?? '#816448'; fg.fillRect(x, y, 1.02, 1.02);
+      fg.fillStyle = tipo === 'estrada' && eixoDaPonte(fase, x, y) ? '#774927' : cores[tipo] ?? '#816448'; fg.fillRect(x, y, 1.02, 1.02);
       // Margens dos rios, fachadas e relevos: detalhe derivado do terreno real.
       if (tipo === 'agua' || tipo === 'fachada' || tipo === 'parede') {
         fg.strokeStyle = tipo === 'agua' ? '#6392a0' : '#80917b'; fg.lineWidth = .12;
@@ -92,8 +92,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   };
   const destinos: MarcoDoMapa[] = [
     ...marcosDaFase(fase, nomeDoDestino),
-    ...entradas.map((estrutura): MarcoDoMapa => { const p = portaDa(estrutura).porta; return { tipo: 'masmorra', x: p.x + desvio.x, y: p.y + desvio.y, rotulo: estrutura.nome }; }),
-    ...marcosDeCaca(ctx),
+    ...entradas.map((estrutura): MarcoDoMapa => { const p = portaDa(estrutura).frente; return { tipo: 'masmorra', x: p.x + desvio.x, y: p.y + desvio.y, rotulo: nomeDaEntrada(reino, estrutura, ctx.conteudo.dimensoes) }; }),
   ];
   const seguir = (marco: MarcoDoMapa) => {
     if (!marco.rotulo) return;
@@ -126,10 +125,14 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     g.drawImage(fundo, 0, 0);
     const atual = estado(), eu = atual?.entidades.find(e => e.id === idLocal);
     const etapa = orientacao?.destino ? proximaEtapa(reino, lugar, orientacao.destino, fase) : null;
-    if (eu && etapa?.ponto) {
-      const a = mapa.ponto(eu.x, eu.y), b = mapa.ponto(etapa.ponto.x, etapa.ponto.y);
+    if (etapa?.ponto) {
+      const b = mapa.ponto(etapa.ponto.x, etapa.ponto.y);
       g.strokeStyle = '#f6ce78'; g.lineWidth = 2; g.setLineDash([7, 6]);
-      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]);
+      if (eu) {
+        const a = mapa.ponto(eu.x, eu.y);
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      }
+      g.setLineDash([]);
       g.strokeRect(b.x - 7, b.y - 7, 14, 14);
     }
     const marcos = [...destinos, ...(atual ? marcosDoEstado(atual).filter((x) => x.tipo !== 'masmorra') : [])];
@@ -241,11 +244,10 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   return c;
 }
 
-const COM_ROTULO: ReadonlySet<TipoDeMarco> = new Set<TipoDeMarco>(['saida', 'portao', 'masmorra', 'caca', 'ninho']);
+const COM_ROTULO: ReadonlySet<TipoDeMarco> = new Set<TipoDeMarco>(['saida', 'portao', 'masmorra', 'ninho']);
 
-const GRUPOS_DO_INDICE: readonly { nome: 'mundo.mapa.indice.entradas' | 'mundo.mapa.indice.caca' | 'mundo.mapa.indice.ninhos' | 'mundo.mapa.indice.servicos'; tipos: readonly TipoDeMarco[] }[] = [
+const GRUPOS_DO_INDICE: readonly { nome: 'mundo.mapa.indice.entradas' | 'mundo.mapa.indice.ninhos' | 'mundo.mapa.indice.servicos'; tipos: readonly TipoDeMarco[] }[] = [
   { nome: 'mundo.mapa.indice.entradas', tipos: ['masmorra', 'portao', 'saida'] },
-  { nome: 'mundo.mapa.indice.caca', tipos: ['caca'] },
   { nome: 'mundo.mapa.indice.ninhos', tipos: ['ninho'] },
   { nome: 'mundo.mapa.indice.servicos', tipos: ['banco', 'ferreiro', 'mercado', 'taverna', 'alquimista'] },
 ];
@@ -256,7 +258,7 @@ function preencherIndice(indice: HTMLElement, marcos: readonly MarcoDoMapa[], se
     const pontos = marcos.filter(m => m.rotulo && grupo.tipos.includes(m.tipo));
     if (pontos.length === 0) continue;
     const secao = document.createElement('details');
-    secao.open = i < 2;
+    secao.open = i === 0;
     const titulo = document.createElement('summary');
     titulo.textContent = t(grupo.nome);
     secao.append(titulo);

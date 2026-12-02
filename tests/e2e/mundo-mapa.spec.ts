@@ -40,8 +40,8 @@ test('expande pelo minimapa, marca lugares e pontos e apaga a faixa em cinco seg
   await mapa.getByRole('button',{name:'Reino do Eclipse',exact:true}).click();
   await expect(mapa.locator('.regiao-mapa')).toHaveCount(12);
   await mapa.getByRole('button',{name:'Reino Central',exact:true}).click();
-  await expect(mapa.locator('.regiao-mapa')).toHaveCount(9);
-  const lugar = mapa.locator('.mapa-reino').getByRole('button', { name: 'Marcar: Gruta do Orvalho', exact: true, includeHidden: true });
+  await expect(mapa.locator('.regiao-mapa')).toHaveCount(25);
+  const lugar = mapa.locator('.mapa-reino').getByRole('button', { name: /^Marcar: Gruta do Orvalho(?: · .+)?$/, includeHidden: true });
   await lugar.click();
   await expect(lugar).toHaveAttribute('aria-pressed', 'true');
   await mapa.getByRole('button', { name: 'Fechar', exact: true }).click();

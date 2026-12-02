@@ -519,7 +519,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const ctxDoMapa = noAtlas ? noAtlas.ctxDaRegiao(lugarDoMapa) : ctx;
     const area = noAtlas?.areaDe(lugarDoMapa) ?? { x: 0, y: 0 };
     const estadoDoMapa = noAtlas ? () => noAtlas.estadoNaRegiao(estadoAtual(), lugarDoMapa) : estadoAtual;
-    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, ctxDoMapa ? { ctx: ctxDoMapa, estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
+    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, ctxDoMapa ? { ctx: ctxDoMapa, ctxDe: async (id) => {
+      if (!continuo) return terrenoDe(id);
+      const mundo = noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo);
+      const a = mundo.atlas.atlas.areas.get(id.slice('regiao:'.length));
+      if (a && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(a.x + a.largura / 2, a.y + a.altura / 2, ESPERA_REGIAO_MS);
+      return mundo.ctxDaRegiao(id);
+    }, estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).

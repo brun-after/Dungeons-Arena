@@ -126,7 +126,7 @@ describe('sala do Mundo', () => {
     // Marco 41 (14/11/2026, D-169): a faixa é a mesma nas duas regiões; a sala troca depois do meio dela.
     const s = sala('regiao:vila_do_centro');
     const c = entrar(s, 'u1');
-    const meio = (REINO.regioes.find(r => r.id === 'vila_do_centro')?.tamanho ?? REINO.tamanhoRegiao) / 2;
+    const meio = Math.floor((REINO.regioes.find(r => r.id === 'vila_do_centro')?.tamanho ?? REINO.tamanhoRegiao) / 2);
     const la = REINO.regioes.find(r => r.id === 'campos_do_oeste')?.tamanho ?? REINO.tamanhoRegiao;
     // Na boca da passagem ainda não troca, mas a sala de lá é aquecida.
     posicionar(c.e(), PROFUNDIDADE_PASSAGEM - 2, meio);
@@ -163,7 +163,7 @@ describe('sala do Mundo', () => {
     // Sem a proteção de quem entrou no jogo (ela também viajaria, com o tempo que falta).
     e.efeitos = e.efeitos.filter((x) => x.tipo !== 'imune_dano');
     e.efeitos.push({ tipo: 'queimando', ateTick: s.estado.tick + 200, origemId: 'm999', valor: 1, pct: 0, proximoTick: s.estado.tick + 10, interno: null, ref: null, inicioTick: s.estado.tick, acumulos: 1 });
-    const meio = (REINO.regioes.find(r => r.id === 'vila_do_centro')?.tamanho ?? REINO.tamanhoRegiao) / 2;
+    const meio = Math.floor((REINO.regioes.find(r => r.id === 'vila_do_centro')?.tamanho ?? REINO.tamanhoRegiao) / 2);
     posicionar(e, 3, meio);
     const t0 = s.estado.tick;
     rodar(s);
@@ -296,7 +296,7 @@ it('retorna à vila salva na mesma região e não consome duas pedras em pedidos
   const c = entrar(s, 'retorno');
   const bolsa = obter(c.e().bolsa, 'bolsa');
   guardarItem(bolsa, obter(CONTEUDO.itens.get('pergaminho_retorno'), 'pedra'), 2, BALANCE_PADRAO.inventario);
-  posicionar(c.e(), 40, 40);
+  // A chegada da sala fornece uma célula navegável, inclusive após ampliar a região.
   c.enviar({ t: 'viajar', destino: 'ultima_vila_salva', pagamento: 'pergaminho' });
   c.enviar({ t: 'viajar', destino: 'ultima_vila_salva', pagamento: 'pergaminho' });
   expect(bolsa.mochila.find(m => m.itemId === 'pergaminho_retorno')?.qtd).toBe(1);

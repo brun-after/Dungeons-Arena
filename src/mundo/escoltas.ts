@@ -35,18 +35,20 @@ export class EscoltasDaRegiao {
   constructor(private readonly regiao: RegiaoDoMundo | null) {}
 
   /** Chama os protegidos que faltam das escoltas aceitas desta região (ao aceitar ou ao falar com quem as deu). */
-  garantir(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ficha: FichaDoMundo, missoes: ReadonlyMap<string, MissaoDoMundo>): void {
+  garantir(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ficha: FichaDoMundo, missoes: ReadonlyMap<string, MissaoDoMundo>, resgatado?: { missao: string; ator: Entidade }): void {
     const regiao = this.regiao;
     if (!regiao || !vivo(dono)) return;
     for (const ativa of ficha.missoes.ativas) {
-      const m = missoes.get(ativa.id);
+      const m = ativa.contrato ?? missoes.get(ativa.id);
       if (m?.alvo.tipo !== 'escoltar' || ativa.progresso >= 1) continue;
       const alvo = m.alvo;
       const estrutura = regiao.estruturas.find((x) => x.id === alvo.estrutura);
       if (!estrutura || this.escoltas.some((x) => x.donoId === dono.id && x.missao === m.id)) continue;
       const preset = ctx.conteudo.presets.get(alvo.protegido);
       if (!preset) continue;
-      const p = criarInimigo(preset, `esc${estado.proximoId++}`, dono.x, dono.y, ctx.balance, { nivel: dono.nivel });
+      const recebido = resgatado?.missao === m.id ? resgatado.ator : null;
+      const p = recebido ?? criarInimigo(preset, `esc${estado.proximoId++}`, dono.x, dono.y, ctx.balance, { nivel: dono.nivel });
+      delete p.emDialogo;
       p.tipo = 'invocacao';
       p.equipe = dono.equipe;
       p.xpBase = 0;
@@ -61,7 +63,7 @@ export class EscoltasDaRegiao {
         criadoTick: estado.tick,
         nivelDominacao: 0,
       };
-      colocarEm(p, celulaDeEntrada(estado, ctx, p, { x: dono.x, y: dono.y + 1 }));
+      if (!recebido) colocarEm(p, celulaDeEntrada(estado, ctx, p, { x: dono.x, y: dono.y + 1 }));
       estado.entidades.push(p);
       this.escoltas.push({ donoId: dono.id, missao: m.id, protegidoId: p.id, destino: portaDa(estrutura).frente });
     }

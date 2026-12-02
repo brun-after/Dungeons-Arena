@@ -32,10 +32,10 @@ function fase(extra: Partial<FaseJson> = {}): FaseJson {
   return { id: 'p', nome: 'p', ordem: 1, tipo: 'campanha', mapa: MAPA, spawns: [{ x: 2, y: 2 }], ...extra };
 }
 
-function cenario(extra: Partial<FaseJson> = {}) {
+function cenario(extra: Partial<FaseJson> = {}, modo = 'campanha') {
   const r = validarFase(fase(extra), new Set(CONTEUDO.presets.keys()), CONTEUDO.itens);
   if (!r.ok) throw new Error(JSON.stringify(r.erros));
-  const ctx: ContextoSimulacao = contexto(carregarFase(r.fase));
+  const ctx: ContextoSimulacao = contexto(carregarFase(r.fase), BALANCE_PADRAO, modo);
   const estado = criarEstado({ semente: 4, faseId: 'p' });
   const classe = obter(CONTEUDO.classes.get('aventureiro'), 'classe');
   estado.entidades.push(criarJogador(classe, 'j', 2, 2, ctx.balance));
@@ -147,6 +147,15 @@ describe('porta de saída (§2.1)', () => {
     c.ir(10, 10, 60);
     c.tick({ t: 'interagir' });
     expect(c.de('saidaAlcancada')).toHaveLength(1);
+  });
+
+  it('a morte de um chefe no Mundo sem saída configurada não cria um portal', () => {
+    const c = cenario({ mapa: SALA_ABERTA, inimigos: [{ preset: 'boss', x: 6, y: 6 }] }, 'mundo');
+    obter(buscarEntidade(c.estado, 'i000'), 'chefe').hp = 0;
+    c.tick();
+    expect(c.de('morreu')).toMatchObject([{ id: 'i000' }]);
+    expect(c.estado.objetos.some(o => o.tipo === 'saida')).toBe(false);
+    expect(c.de('saidaDestrancada')).toHaveLength(0);
   });
 
   it('boss morto numa fase sem saída deixa uma porta temporária que leva adiante', () => {

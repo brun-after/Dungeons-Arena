@@ -225,6 +225,20 @@ export type LadoDaRegiao = 'norte' | 'sul' | 'leste' | 'oeste';
 export const LADOS: readonly LadoDaRegiao[] = ['norte', 'sul', 'leste', 'oeste'];
 const PASSO: Readonly<Record<LadoDaRegiao, readonly [number, number]>> = { norte: [0, -1], sul: [0, 1], leste: [1, 0], oeste: [-1, 0] };
 
+export function nomeDaEntrada(reino: Reino, e: EstruturaDoMundo, dimensoes?: ReadonlyMap<string, { nome: string }>): string {
+  const catalogo = e.destino.tipo === 'masmorra' ? reino.masmorras : reino.covis;
+  const dimensao = catalogo.find(d => d.id === e.destino.id)?.dimensao;
+  const nome = dimensao && dimensoes?.get(dimensao)?.nome;
+  return nome ? `${e.nome} · ${nome}` : e.nome;
+}
+
+export function limitesDasCriaturas(reino: Reino, r: RegiaoDoMundo): readonly [number, number] {
+  const perigo = reino.perigos[r.perigo];
+  const faixas = r.faixas?.length ? r.faixas : [r.nivel];
+  const bonus = Math.max(BALANCE_PADRAO.mundo.noite.niveisExtra[1], perigo.elitePct ? perigo.eliteNiveis : 0);
+  return [Math.min(r.nivel[0], ...faixas.map(f => f[0])), Math.min(100, Math.max(...faixas.map(f => f[1]), r.nivel[1] + bonus))];
+}
+
 function lerNivel(l: Leitor, o: Objeto): readonly [number, number] {
   const n = l.lista(o, 'nivel');
   const min = typeof n[0] === 'number' ? n[0] : 1;

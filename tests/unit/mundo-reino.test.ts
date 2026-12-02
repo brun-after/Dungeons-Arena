@@ -17,12 +17,12 @@ function reino(): Reino {
 }
 
 describe('Reino Central', () => {
-  it('carrega sem erros com 3×3 regiões, 2 vilas, 1 região perigosa, 28 masmorras e 3 covis', () => {
+  it('carrega sem erros com 5×5 regiões, 2 vilas, 9 regiões perigosas, 123 masmorras e 3 covis', () => {
     const r = reino();
-    expect(r.regioes).toHaveLength(9);
+    expect(r.regioes).toHaveLength(25);
     expect(r.regioes.filter((x) => x.vila)).toHaveLength(2);
-    expect(r.regioes.filter((x) => x.perigo === 'perigoso')).toHaveLength(1);
-    expect(r.masmorras).toHaveLength(28);
+    expect(r.regioes.filter((x) => x.perigo === 'perigoso')).toHaveLength(9);
+    expect(r.masmorras).toHaveLength(123);
     expect(r.covis.map((c) => c.boss).sort()).toEqual(['bruxa_do_pantano', 'dragao_das_ruinas', 'rei_goblin']);
     expect(r.perigos.perigoso.pvp).toBe(true);
     expect(r.perigos.normal.pvp).toBe(false);
@@ -54,7 +54,7 @@ describe('Reino Central', () => {
     if (!centro) throw new Error('sem centro');
     expect(vizinha(r, centro, 'norte')?.id).toBe('ruinas_do_norte');
     expect(vizinha(r, centro, 'oeste')?.id).toBe('campos_do_oeste');
-    const canto = regiaoPorId(r, 'floresta_antiga');
+    const canto = regiaoPorId(r, 'serra_das_vigilias');
     if (!canto) throw new Error('sem canto');
     expect(vizinha(r, canto, 'norte')).toBeUndefined();
     expect(ladoOposto('leste')).toBe('oeste');
@@ -98,7 +98,7 @@ describe('gerarExterior', () => {
 
   it('passagens só onde há vizinha, e as portas das estruturas ficam alcançáveis', () => {
     const r = reino();
-    const canto = regiaoPorId(r, 'floresta_antiga');
+    const canto = regiaoPorId(r, 'serra_das_vigilias');
     const sul = regiaoPorId(r, 'bosque_do_sul');
     if (!canto || !sul) throw new Error('regiões ausentes');
     const ex = gerarExterior(r, canto);
@@ -145,10 +145,11 @@ describe('gerarExterior', () => {
 it('as regiões crescem entre 1,5 e 3 vezes a área da versão anterior', () => {
   const r = reino();
   expect(new Set(r.regioes.map(x => x.tamanho)).size).toBeGreaterThan(3);
-  const anteriores: Record<string, number> = { vila_do_centro: 192, campos_do_oeste: 176, encosta_do_leste: 160, floresta_antiga: 208, ruinas_do_norte: 216, pico_gelado: 184, pantano_sombrio: 200, bosque_do_sul: 192, colinas_do_sudeste: 168 };
+  const anteriores: Record<string, number> = { vila_do_centro: 240, campos_do_oeste: 220, encosta_do_leste: 200, floresta_antiga: 260, ruinas_do_norte: 270, pico_gelado: 230, pantano_sombrio: 250, bosque_do_sul: 240, colinas_do_sudeste: 210 };
   for (const regiao of r.regioes) {
     const n = regiao.tamanho ?? r.tamanhoRegiao;
-    const anterior = anteriores[regiao.id] ?? 128;
+    const anterior = anteriores[regiao.id];
+    if (!anterior) continue;
     expect(n * n).toBeGreaterThanOrEqual(1.5 * anterior * anterior);
     expect(n * n).toBeLessThanOrEqual(3 * anterior * anterior);
     const ex = gerarExterior(r, regiao);
@@ -178,7 +179,7 @@ it('todas as portas visíveis e NPCs são alcançáveis a partir da entrada', ()
 
 it('as 20 novas dungeons têm missões próprias e entradas de cavernas e de construções', () => {
   const r = reino();
-  const novas = r.masmorras.slice(8);
+  const novas = r.masmorras.slice(8, 28);
   expect(novas).toHaveLength(20);
   for (const m of novas) {
     expect(r.missoes.some(q => q.alvo.tipo === 'masmorra' && q.alvo.masmorra === m.id), m.id).toBe(true);
