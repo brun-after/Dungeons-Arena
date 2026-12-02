@@ -1,3 +1,4 @@
+import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 // Marco 50 (21/11/2026, D-196): a prévia da magia nova, comparada com as partes de forma honesta (dano por mana,
 // recarga e custo), com os pares de elementos, a assinatura, o orçamento e o que o material faz. Textos por
 // textContent.
@@ -60,17 +61,19 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   caixa.append(nome);
   const ul = el('ul', 'descricao-habilidade');
   const linha = (texto: string, classe?: string) => { ul.append(el('li', classe, texto)); };
-  if (m.assinatura) linha(t('alquimia.assinatura', { nome: m.assinatura.nome, texto: m.assinatura.texto }), 'linha-assinatura');
+  const historia = h.fenomeno && historiaDoFenomeno(h.fenomeno);
+  if (historia) linha(historia, 'linha-assinatura');
+  if (m.assinatura && !h.fenomeno) linha(t('alquimia.assinatura', { nome: m.assinatura.nome, texto: m.assinatura.texto }), 'linha-assinatura');
   linha(t('alquimia.orcamento', { total: m.orcamentoPct, n: p.receita.partes.length, fatia: Math.round(m.fatiaPct) }));
   if (m.ressonante) linha(t('alquimia.ressonante', { pct: ctx.balance.alquimia.ressonanciaPct }), 'linha-ressonante');
   else if (m.instaveis > 0) linha(t('alquimia.instavel', { n: m.instaveis }), 'linha-instavel');
   else if (m.pares.length > 0) linha(t('alquimia.neutra'));
   for (const par of m.pares) {
     const info = ctx.conteudo.alquimia.pares.get(par.chave);
-    if (info) linha(t('alquimia.par', { nome: info.nome, texto: info.texto }));
+    if (info) linha(h.fenomeno ? info.nome : t('alquimia.par', { nome: info.nome, texto: info.texto }));
   }
   if (m.elementos.length > 0) linha(t('alquimia.elementos', { lista: m.elementos.map((x) => t(`elemento.${x}` as ChaveTexto)).join(', ') }));
-  linha(t('alquimia.forma', { texto: formaEmPalavras(h.entrega) }));
+  if (!h.fenomeno || h.entrega) linha(t('alquimia.forma', { texto: formaEmPalavras(h.entrega) }));
   if (h.efeitos.length > 0) linha(t('alquimia.efeitos', { lista: [...new Set(h.efeitos.map((e) => nomeDoEfeito(e.tipo)))].join(', ') }));
   const partes = p.receita.partes.map((x) => resolverHabilidade(ctx, x)).filter((x): x is Habilidade => !!x);
   linha(t('alquimia.compararDano', { fusao: porMana(h), partes: partes.map(porMana).join(' / ') }));
@@ -91,7 +94,7 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   if (material && p.receita.material) linha(t('alquimia.materialNaMagia', { nome: ctx.conteudo.itens.get(p.receita.material)?.nome ?? p.receita.material, texto: material.texto }));
   caixa.append(ul);
   const desc = el('ul', 'descricao-habilidade descricao-fusao');
-  for (const l of descreverHabilidade(h, {})) desc.append(el('li', undefined, l));
+  for (const l of descreverHabilidade(h, {})) if (l !== historia) desc.append(el('li', undefined, l));
   caixa.append(desc);
   if (motivo) caixa.append(el('p', 'detalhe-item motivo-fusao', t('alquimia.previaInvalida', { motivo: t(`habilidades.motivo.${motivo}` as ChaveTexto) })));
   return caixa;

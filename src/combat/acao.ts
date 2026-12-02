@@ -1,3 +1,4 @@
+import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
 import { classeDe, conjuracaoDaClasse } from './ajustes-classes';
@@ -9,10 +10,7 @@ import { prepararSequencia, participaDeCombo } from './sequencias';
 // Custo e recarga são pagos no início da conjuração. Durante a conjuração a ação fica telegrafada
 // (ticks publicados no evento `acaoIniciada`) e pode ser interrompida sem devolver o custo.
 // Contato e área consultam a geometria no tick do impacto: sair do alcance ou da área esquiva.
-// Marco 14 (14/10/2026), D-059: a habilidade vem compilada pela chave do ator (rank, caminhos, modificadores;
-// perfil.ts) e a ação guarda a chave. Alvos de suporte (aliado, aliados), formas novas (linha, cone, ao redor;
-// formas.ts), custo em vida, saltos (saltos.ts) e o perfil da classe e das passivas (dano, alcance, custo,
-// recarga).
+// A ação guarda a chave compilada de quem lança (perfil.ts).
 
 import { atributosDeFormula, multiplicadorDeRolagem, perfilDestreza, potenciaDeEfeito, reducaoRecargaBasicoPct } from '../progression/efeitos-atributo';
 import { estilosNaFonte, poderBase } from './poder-base';
@@ -140,13 +138,10 @@ export function fonteDaHabilidade(e: Entidade, ctx: ContextoSimulacao, tick: num
 export function origemDaHabilidade(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Celula {
   // Ajuste de 24/10/2026 (D-091): o falcão tem alcance global. A habilidade sempre sai dele, esteja onde estiver; quem
   // decide se dá para usar é o alcance contado do Aventureiro. O projétil voa do falcão até o alvo (paredes o param).
-  return (!ehBasico(ator, hab.id) ? celulaDoCompanheiro(estado, ator) : null) ?? celulaOcupada(ator);
+  return (!hab.fenomeno && !ehBasico(ator, hab.id) ? celulaDoCompanheiro(estado, ator) : null) ?? celulaOcupada(ator);
 }
 
-/**
- * Marco 25 (25/10/2026, D-102): o golpe de contato que sai do falcão voa até o alvo — o impacto vem quando ele chega,
- * na velocidade de ataque do falcão (nível e Sabedoria). Devolve os ticks do voo (0: não é golpe do falcão).
- */
+/** D-102: ticks até a chegada do golpe de contato do falcão, zero para os outros golpes. */
 function vooDoGolpe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, mira: Celula, alvoId: string | null, saida: EventoSimulacao[]): number {
   if (hab.politicaImpacto !== 'contato' || hab.politicaAlvo !== 'hostil' || ehBasico(ator, hab.id)) return 0;
   // Marco 40 (14/11/2026, D-166): o lobo e o urso correm até o alvo (o bote); o golpe chega com eles.
@@ -458,6 +453,10 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
     const ator = buscarEntidade(estado, f.atorId);
     const hab = ator && vivo(ator) ? resolverHabilidade(ctx, f.chave) : undefined;
     if (!ator || !hab) continue;
+    if (f.pulso) {
+      pulsarFenomeno(estado, ctx, ator, hab, f, f.pulso, saida);
+      continue;
+    }
     const alvo = f.alvoId === null ? null : buscarEntidade(estado, f.alvoId);
     const valido = alvo && vivo(alvo) ? alvo : null;
     const mira = valido && hab.politicaImpacto !== 'area' ? celulaOcupada(valido) : { x: f.x, y: f.y };
@@ -499,10 +498,6 @@ export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   }
 }
 
-/**
- * Marco 40 (14/11/2026, D-166): o básico do Aventureiro só marca a caça; quem fere é o companheiro, e o golpe dele tem a
- * fórmula e a fonte do básico do dono (a arma, o nível, os itens e os estilos), para crescer como o básico crescia.
- */
 /** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. */
 // D-170: o urso do Aventureiro luta nadando (`pets.urso.nadaLutando`).
 const nadaLutando = (ctx: ContextoSimulacao, e: Entidade): boolean => {
@@ -606,6 +601,11 @@ function lancar(
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
   const partida = origemFixa ?? origemDaHabilidade(estado, ator, hab);
+  if (hab.fenomeno) {
+    if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
+    else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
+    return;
+  }
   // Efeitos de lançamento (armadilha, invocação): uma vez, sobre quem conjura, na célula mirada. D-125: o avanço e o
   // teleporte de quem conjura também (antes, só saíam a cada alvo atingido: sem ninguém na linha, nada de avanço).
   for (const ef of hab.efeitos) {

@@ -1,3 +1,4 @@
+import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 // Marco 50 (21/11/2026, D-196): o caderno de fórmulas. As fusões que o personagem conhece (e a em estudo) viram
 // páginas com a receita, e as assinaturas aparecem como páginas em branco até alguém acertar a mistura (o diário guarda
 // as descobertas). Textos por textContent.
@@ -34,7 +35,7 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     if (cor) pagina.style.setProperty('--cor-elemento', cor);
     pagina.append(el('strong', 'nome-item', h.nome));
     pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: partes.map((p) => resolverHabilidade(ctx, p)?.nome ?? p).join(' + ') })));
-    pagina.append(el('p', 'detalhe-item', t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));
+    pagina.append(el('p', 'detalhe-item', h.fenomeno ? historiaDoFenomeno(h.fenomeno) : t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));
     if (bolsa.estudo?.id === id) pagina.append(el('p', 'detalhe-item', t('alquimia.aguardeEstudo')));
     else pagina.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
     paginas.append(pagina);

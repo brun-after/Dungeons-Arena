@@ -1,3 +1,4 @@
+import { celulasDoFenomeno } from '../combat/fusao/figura';
 // Telegrafia no chão e projéteis (§1.3 pilar 2, §2.6): toda ação ofensiva mostra, durante a
 // conjuração, onde vai cair — área com preenchimento que cresce até o impacto, linha de mira
 // para golpe e projétil — e o projétil fica visível durante a viagem. Só lê o estado.
@@ -86,6 +87,17 @@ export class CamadaTelegrafia {
     };
 
     const vistas = new Set<number>();
+    // Laços, círculos em vigília e pulsos já lançados continuam legíveis depois da conjuração.
+    for (const f of estado.fases ?? []) {
+      if (!f.pulso) continue;
+      const h = resolverHabilidade(ctx, f.chave);
+      if (!h?.fenomeno) continue;
+      const raio = (f.pulso.raio + 0.35) * CELULA_PX;
+      const dono = estado.entidades.find(e => e.id === f.atorId);
+      const centro = h.fenomeno.ancora === 'corpo' && dono ? dono : f;
+      const ponto = centroDaCelula(centro.x, centro.y);
+      chao.circle(ponto.x, ponto.y, raio).stroke({ color: visualDe(h).cor, width: 1.5, alpha: 0.48 });
+    }
     for (const e of estado.entidades) {
       const a = e.acao;
       if (!a) continue;
@@ -101,7 +113,8 @@ export class CamadaTelegrafia {
         // Marco 26 (29/10/2026, D-125): a linha da investida mostra a trajetória pelas paredes, como o núcleo a acerta.
         const fase = ctx.fase;
         const pelaParede = ctx.balance.movimento.dashAtravessaParedes && deslocaQuemConjura(hab) ? (c: { x: number; y: number }) => c.x < 0 || c.y < 0 || c.x >= fase.largura || c.y >= fase.altura : undefined;
-        const celulas = celulasDaForma(hab, de, { x: a.alvoX, y: a.alvoY }, fase, pelaParede);
+        const mira = { x: a.alvoX, y: a.alvoY };
+        const celulas = hab.fenomeno ? celulasDoFenomeno(hab, hab.fenomeno.figuras[0] ?? 'disco', de, mira) : celulasDaForma(hab, de, mira, fase, pelaParede);
         let contorno = this.contornos.get(a.acaoId);
         if (!contorno) {
           // Linha e cone saem de quem conjura (o miolo cresce a partir dele); as demais são redondas.

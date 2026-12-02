@@ -1,17 +1,5 @@
-// Marco 50 (21/11/2026, D-196): a definição de uma fusão aberta, refeita do id (a receita). Cada posição dá uma coisa:
-// - 1ª, o núcleo: o papel, a fórmula, o elemento principal, o ícone e o visual;
-// - 2ª, a forma: o desenho do golpe (projétil, área, alcance); a entrega dela (a própria, ou a forma natural do núcleo
-//   dela em alquimia.json) é a principal, e as das outras partes saem junto como emissões;
-// - 3ª, o eco: os estados dela e a forma dela, emitida junto.
-// O orçamento (balance.alquimia) divide o poder pelas funções: o par põe 112% em 2 (56% cada), o trio 130% em 3 (cerca
-// de 43%); o par harmônico ganha a ressonância (+15%), o trio só se os 3 pares forem harmônicos; cada par instável
-// encarece. O dano soma a fatia de cada parte que fere (dois golpes num par dão 112%); os estados de cada parte saem na
-// fatia dela. Os elementos além do principal entram como a camada do estado deles. A runa de um elemento presente
-// amplifica os estados dele; a de um elemento novo põe a camada dele (mesmo além de 3). O material soma o efeito dele na
-// magia. Assinaturas (misturas com nome) somam poder e trocam a forma.
-// 29/11/2026: a forma da fusão são as emissões inteiras de cada parte (`emissoesDa`), não eixos soltos misturados.
-// Marco 52 (21/11/2026, D-198): o 2º e o 1º nível de raridade sobem o dano, a cura e a força dos estados (escudo,
-// queimadura…) pelo `balance.alquimia.raridade`; a duração e a forma ficam as mesmas. Puro.
+// 02/12/2026. O id conserva as partes, as runas, o material e a raridade. Cada par ou trio
+// compila um fenômeno. A infusão de um material numa única skill conserva a habilidade original.
 
 import type { ContextoSimulacao } from '../../core/contexto';
 import { idDoIconeDeMagia } from '../../data/icones';
@@ -19,7 +7,9 @@ import { Leitor } from '../../core/validar';
 import type { Elemento } from '../elementos';
 import { ENTREGA_PADRAO, lerEntrega, type Entrega } from '../entrega/tipos';
 import { GRAUS, type DefinicaoHabilidade, type Grau, type Habilidade } from '../habilidades';
-import type { EfeitoCanonico } from '../registro-efeitos';
+import { encontroDosIngredientes } from './encontros';
+import { encontro, familiaDaParte, tracoDe, type Fenomeno } from './fenomenos';
+import { construirEfeito, type EfeitoCanonico } from '../registro-efeitos';
 import { chaveDoPar, type Assinatura, type TipoPar } from './catalogo';
 import { lerIdDaFusao, type Receita } from './receita';
 import { bonusDaRaridade } from './regras';
@@ -42,10 +32,13 @@ export interface Mistura {
   assinatura: Assinatura | null;
 }
 
-const ehSuporte = (h: Habilidade): boolean => h.formulaDano === null && h.formulaCura !== null;
-
 /** Mesmo multiconjunto de núcleos (a assinatura não depende da ordem). */
 const mesmosNucleos = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+function assinaturaPara(lista: readonly Assinatura[], nucleos: string[]): Assinatura | null {
+  const candidatas = lista.filter(a => mesmosNucleos(a.nucleos, nucleos));
+  return candidatas.find(a => a.nucleos.every((n, i) => n === nucleos[i])) ?? candidatas[0] ?? null;
+}
 
 export function misturar(ctx: Ctx, receita: Receita, defs: readonly DefinicaoHabilidade[]): Mistura {
   const r = ctx.balance.alquimia;
@@ -67,7 +60,8 @@ export function misturar(ctx: Ctx, receita: Receita, defs: readonly DefinicaoHab
   const ressonante = pares.length > 0 && pares.every((p) => p.tipo === 'harmonico');
   const instaveis = pares.filter((p) => p.tipo === 'instavel').length;
   const nucleos = defs.map((d) => d.nucleo ?? '');
-  const assinatura = cat.assinaturas.find((a) => mesmosNucleos(a.nucleos, nucleos)) ?? null;
+  const especial = defs.length === 2 && defs[0] && defs[1] && encontroDosIngredientes(defs[0], defs[1]);
+  const assinatura = especial ? null : assinaturaPara(cat.assinaturas, nucleos);
   const orcamentoPct = regra.orcamentoPct + (ressonante ? r.ressonanciaPct : 0) + (assinatura?.danoPct ?? 0);
   const custoMult = regra.custo + (instaveis * (trio ? r.instavel.custoTrioPct : r.instavel.custoParPct)) / 100;
   const recargaMult = regra.recarga * (instaveis > 0 ? 1 + r.instavel.recargaPct / 100 : 1);
@@ -97,42 +91,6 @@ function formaValida(bruto: Record<string, unknown>): Entrega | undefined {
   return l.erros.length > 0 || !e ? undefined : e;
 }
 
-const mesmaForma = (a: Entrega, b: Entrega): boolean => (Object.keys(ENTREGA_PADRAO) as (keyof Entrega)[]).every((k) => a[k] === b[k]);
-
-/**
- * 29/11/2026: as emissões da fusão. Cada parte leva a forma inteira dela (a própria `entrega`, ou a natural do núcleo em
- * alquimia.json) para o resultado: a fusão emite todas, em vez de uma forma montada de eixos soltos de cada parte. A de
- * quem desenha o golpe vem primeiro (é a principal). A assinatura e o material, que trocam a forma, valem para todas; as
- * repetidas se juntam e a que é a entrega padrão (a parte não voa nem cai) não conta.
- */
-function emissoesDa(ctx: Ctx, defs: readonly DefinicaoHabilidade[], primeiro: number, extra: readonly Readonly<Record<string, unknown>>[]): Entrega[] {
-  const formas = ctx.conteudo.alquimia.formas;
-  const ordem = [...defs.keys()].sort((a, b) => (a === primeiro ? -1 : b === primeiro ? 1 : a - b));
-  const saida: Entrega[] = [];
-  for (const i of ordem) {
-    const d = defs[i];
-    const bruto: Record<string, unknown> = d ? { ...(d.base.entrega ?? formas.get(d.nucleo ?? '') ?? {}) } : {};
-    for (const e of extra) Object.assign(bruto, e);
-    const forma = formaValida(bruto);
-    if (forma && !mesmaForma(forma, ENTREGA_PADRAO) && !saida.some((x) => mesmaForma(x, forma))) saida.push(forma);
-  }
-  return saida;
-}
-
-/** O nome: o da assinatura, ou o do núcleo com o jeito da forma e o elemento novo. */
-function nomeDa(ctx: Ctx, m: Mistura, nucleo: Habilidade, entrega: Entrega | undefined): string {
-  if (m.assinatura) return m.assinatura.nome;
-  if (m.receita.partes.length === 1 && m.receita.material) {
-    const item = ctx.conteudo.itens.get(m.receita.material);
-    if (item) return `${nucleo.nome} · ${item.nome}`;
-  }
-  const n = ctx.conteudo.alquimia.nomes;
-  const e = entrega ?? ENTREGA_PADRAO;
-  const extra = m.elementos.find((x) => x !== nucleo.elemento) ?? m.receita.runas.find((x) => x !== nucleo.elemento);
-  const sufixo = `${n.trajetoria[e.trajetoria] ?? ''}${n.origem[e.origem] ?? ''}${n.cadencia[e.cadencia] ?? ''}`;
-  return `${nucleo.nome}${sufixo}${extra ? ` e ${n.elemento[extra] ?? extra}` : ''}`;
-}
-
 const grauMaior = (gs: readonly Grau[]): Grau => GRAUS[Math.max(...gs.map((g) => GRAUS.indexOf(g)))] ?? 'B';
 
 /** A definição da fusão (null quando o id não é de fusão ou alguma parte não serve). */
@@ -148,24 +106,33 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const [dNucleo, dForma] = defs;
   if (!dNucleo) return null;
   const nucleo = dNucleo.base;
-  const forma = dForma?.base ?? nucleo;
   const fatia = m.fatiaPct / 100;
-  // O desenho do golpe vem da forma quando ela voa ou cai em área (e o núcleo não é de suporte com alvo aliado).
-  const formaDesenha = (forma.politicaImpacto === 'projetil' || forma.politicaImpacto === 'area') && !ehSuporte(nucleo);
-  const desenho = formaDesenha ? forma : nucleo;
-  const extras = [m.assinatura?.entrega ?? {}, material?.entrega ?? {}];
-  const emissoes = desenho.politicaImpacto === 'projetil' || desenho.politicaImpacto === 'area' ? emissoesDa(ctx, defs, formaDesenha ? 1 : 0, extras) : [];
-  const [entrega, ...outras] = emissoes;
-  // Os estados: os de cada parte na fatia; os elementos a mais, como a camada deles; as runas por cima; o material.
-  const efeitos: EfeitoCanonico[] = [];
-  defs.forEach((d, i) => {
-    for (const e of d.base.efeitos) if (i === 0 || e.em === 'alvo' || e.em === 'conjurador') efeitos.push(naFatia(e, fatia));
-  });
+  const eco = defs[2] ? familiaDaParte(defs[2]) : undefined;
+  const autoral = dForma && encontroDosIngredientes(dNucleo, dForma);
+  const assinatura = m.assinatura ?? (!autoral && dForma ? assinaturaPara(ctx.conteudo.alquimia.assinaturas, [dNucleo.nucleo ?? '', dForma.nucleo ?? '']) : null);
+  const par = dForma && (autoral ?? assinatura?.fenomeno ?? encontro(familiaDaParte(dNucleo), familiaDaParte(dForma)));
+  const desenho = defs.length === 3 && m.assinatura ? m.assinatura.fenomeno : par;
+  const luz = dForma && [dNucleo, dForma].some(d => d.base.id === 'explosao_sagrado')
+    && [dNucleo, dForma].some(d => d.nucleo === 'investida');
+  const elemento = luz ? 'sagrado' : nucleo.elemento ?? m.elementos[0] ?? null;
+  const materia = m.pares[0] ? ctx.conteudo.alquimia.pares.get(m.pares[0].chave)?.nome : elemento && ctx.conteudo.alquimia.nomes.elemento[elemento];
+  const nomeDoPar = luz ? 'Passagem do Alvorecer' : desenho ? desenho.nome + (materia && !autoral && !assinatura ? ` · ${materia}` : '') : `${nucleo.nome} · ${ctx.conteudo.itens.get(receita.material ?? '')?.nome ?? ''}`;
+  const nome = eco && !m.assinatura ? nomeDoPar + " · " + (defs[2]?.base.nome ?? eco) : nomeDoPar;
+  const traco = dForma && !autoral && !assinatura && !luz ? tracoDe(dNucleo, dForma) : undefined;
+  const fenomeno: Fenomeno | undefined = desenho && { ...desenho, nome, ...(traco && { traco }), ...(luz && { texto: 'Seu corpo vira um risco de luz durante o avanço. O clarão irrompe no ponto em que você volta a tomar forma.' }), ...(eco && !m.assinatura && { eco }) };
+  const entrega = fenomeno && !material?.entrega ? undefined : formaValida(fenomeno ? { ...material?.entrega } : { ...(nucleo.entrega ?? ctx.conteudo.alquimia.formas.get(dNucleo.nucleo ?? '')), ...material?.entrega });
+  const efeitos: EfeitoCanonico[] = fenomeno ? [] : nucleo.efeitos.map(e => naFatia(e, fatia));
+  if (fenomeno?.efeito && fenomeno.efeito !== 'roubo_de_vida') {
+    const efeito = construirEfeito(fenomeno.efeito);
+    if (efeito.tipo === 'enraizado' && fenomeno.eco === 'selo') efeito.duracaoMs *= 2;
+    efeitos.push(efeito);
+  }
+  if ((fenomeno?.eco === 'selo' || fenomeno?.traco === 'vinculo') && !efeitos.some(e => e.tipo === 'enraizado')) efeitos.push(construirEfeito('enraizado'));
   const camada = (el: Elemento, f: number) => {
     const estado = ctx.conteudo.elementos.get(el)?.estado;
     if (estado && !efeitos.some((e) => e.tipo === estado.tipo)) efeitos.push(naFatia(estado, f));
   };
-  for (const el of m.elementos) if (el !== nucleo.elemento) camada(el, fatia);
+  for (const el of m.elementos) if (fenomeno || el !== nucleo.elemento) camada(el, fatia);
   for (const runa of receita.runas) {
     const estado = ctx.conteudo.elementos.get(runa)?.estado;
     if (!estado) continue;
@@ -188,7 +155,8 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   // O dano soma a fatia de cada parte que fere; a cura, a de cada parte que cura.
   const ferem = Math.max(1, defs.filter((d) => d.base.formulaDano !== null).length);
   const curam = Math.max(1, defs.filter((d) => d.base.formulaCura !== null).length);
-  const formulaDano = nucleo.formulaDano ?? defs.find((d) => d.base.formulaDano !== null)?.base.formulaDano ?? null;
+  const soAmparo = !!fenomeno && defs.every(d => familiaDaParte(d) === 'guarda');
+  const formulaDano = nucleo.formulaDano ?? defs.find((d) => d.base.formulaDano !== null)?.base.formulaDano ?? (fenomeno && !soAmparo ? r.fenomeno.danoBase : null);
   const formulaCura = nucleo.formulaCura ?? defs.find((d) => d.base.formulaCura !== null)?.base.formulaCura ?? null;
   const maior = (f: (h: Habilidade) => number) => Math.max(...defs.map((d) => f(d.base)));
   const custo = Math.round(maior((h) => h.custoRecurso) * m.custoMult * (1 + (material?.custoPct ?? 0) / 100));
@@ -200,8 +168,8 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   // D-206 (26/11/2026): todos os elementos da mistura, na ordem da receita (o vínculo e o visual da mescla).
   const elementosFusao: ('fisico' | Elemento)[] = [];
   for (const el of [...defs.map((d) => d.base.elemento ?? 'fisico'), ...receita.runas]) if (!elementosFusao.includes(el)) elementosFusao.push(el);
-  const saltosBase = desenho.saltos ?? nucleo.saltos;
-  const saltosExtra = (material?.saltos ?? 0) + (m.assinatura?.saltos ?? 0);
+  const saltosBase = fenomeno ? null : nucleo.saltos;
+  const saltosExtra = (traco === 'salto' ? 1 : 0) + (material?.saltos ?? 0) + (assinatura?.saltos ?? 0);
   const simbolos = defs.map((d) => d.base.icone);
   const iconeMaterial = receita.material && ctx.conteudo.itens.get(receita.material)?.icone;
   if (iconeMaterial) simbolos.push(iconeMaterial);
@@ -211,12 +179,16 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
     chave: id,
     icone: idDoIconeDeMagia(id, simbolos),
     nome: '',
-    alcanceCelulas: desenho.alcanceCelulas,
-    tipoArea: desenho.tipoArea,
-    raioArea: Math.max(desenho.raioArea, formaDesenha ? 0 : forma.raioArea),
-    politicaImpacto: desenho.politicaImpacto,
-    velocidadeProjetil: desenho.velocidadeProjetil,
-    perfura: desenho.perfura || nucleo.perfura || !!material?.perfura,
+    ...(fenomeno && {
+      fenomeno, elemento,
+      visual: { cor: elemento ? ctx.conteudo.elementos.get(elemento)?.cor ?? null : null, conjuracao: null, viagem: null, impacto: null, som: nucleo.visual?.som ?? null, camera: 'leve', projetil: null },
+      politicaImpacto: 'area', tipoArea: 'quadrado',
+      politicaAlvo: fenomeno.ancora === 'corpo' && fenomeno.eco !== 'passo' ? (formulaDano ? 'proprio' : 'aliados') : 'celula',
+      alcanceCelulas: Math.max(r.fenomeno.alcanceMin, maior(h => h.alcanceCelulas)),
+      raioArea: Math.min(r.fenomeno.raioMax, Math.max(r.fenomeno.raio, maior(h => h.raioArea))) + (fenomeno.eco === 'onda' ? 1 : 0),
+      velocidadeProjetil: 0,
+    }),
+    perfura: !!material?.perfura || (!fenomeno && nucleo.perfura),
     saltos: saltosBase ? { ...saltosBase, quantidade: saltosBase.quantidade + saltosExtra } : saltosExtra > 0 ? { quantidade: saltosExtra, raio: 3, pct: 75 } : null,
     formulaDano,
     formulaCura,
@@ -227,22 +199,29 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
     recargaMs: Math.max(500, recarga),
     conjuracaoMs: maior((h) => h.conjuracaoMs),
     efeitos: comRaridade,
-    tags: [...new Set([...defs.flatMap((d) => d.base.tags), 'fusao'])],
+    tags: fenomeno ? ['fusao'] : [...nucleo.tags, 'fusao'],
     nivelMinimo: maior((h) => h.nivelMinimo),
     grau: receita.partes.length === 3 ? 'S' : grauMaior(defs.map((d) => d.base.grau)),
     ...(entrega ? { entrega } : {}),
-    ...(outras.length > 0 ? { emissoes: outras } : {}),
     ...(raro !== 3 && { raridadeFusao: raro }),
     elementosFusao,
   };
-  if (!entrega) delete base.entrega;
-  base.nome = `${nomeDa(ctx, m, nucleo, entrega)}${raro === 3 ? '' : (ctx.conteudo.alquimia.nomes.raridade[String(raro)] ?? '')}`;
+  if ((!fenomeno && nucleo.politicaImpacto !== 'projetil' && nucleo.politicaImpacto !== 'area') || !entrega || Object.keys(ENTREGA_PADRAO).every(k => entrega[k as keyof Entrega] === ENTREGA_PADRAO[k as keyof Entrega])) delete base.entrega;
+  if (fenomeno) {
+    delete base.cargas;
+    delete base.disparoMs;
+    delete base.lanca;
+    delete base.consome;
+    delete base.variacao;
+    delete base.formas;
+  }
+  base.nome = `${nome}${raro === 3 ? '' : (ctx.conteudo.alquimia.nomes.raridade[String(raro)] ?? '')}`;
   return {
     familiaEvolucao: 'fusao',
     base,
     basico: false,
     evolucoes: {},
-    mods: [...new Set(defs.flatMap((d) => d.mods))],
+    mods: fenomeno ? [] : dNucleo.mods,
     marcos: {},
     fusao: receita.partes,
     variantes: {},

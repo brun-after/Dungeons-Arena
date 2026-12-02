@@ -1,3 +1,4 @@
+import { desenharFenomeno } from './vfx/fenomeno-alquimico';
 // Efeitos de habilidade (§2.16, §5.3 das sugestões, D-056). Marco 12 (14/10/2026). Só lê eventos e estado:
 // - conjuração: do `acaoIniciada` até o `lancamentoTick` (a telegrafia continua sendo a barra);
 // - viagem: rastro do projétil em voo;
@@ -159,15 +160,19 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(chave);
       return falcao && dono && h && h.id !== dono.ataqueBasico ? falcao.id : atorId;
     };
+    bus.on('pulsoAlquimico', ev => {
+      const h = this.o.habilidades(ev.chave);
+      if (h) desenharFenomeno(this.o.diretor.cena(), h, ev);
+    });
     bus.on('acaoIniciada', (ev) => {
       const h = this.o.habilidades(ev.chave);
-      const lancador = quemLanca(ev.atorId, ev.chave);
+      const lancador = h?.fenomeno ? ev.atorId : quemLanca(ev.atorId, ev.chave);
       const ator = pos(lancador);
       if (this.skillDaAcao.size > 64) this.skillDaAcao.clear();
       this.skillDaAcao.set(ev.acaoId, ev.chave);
       const classe = this.o.classeDaUltimate?.(ev.habilidadeId, ev.atorId) ?? null;
       // D-194: a área que voa (o céu, a parábola, o chão) estoura quando chega, não no lançamento (projetilFim).
-      if (h && ator && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio') && !(h.entrega && areaVoa(h.entrega))) {
+      if (h && !h.fenomeno && ator && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio') && !(h.entrega && areaVoa(h.entrega))) {
         this.areas.set(ev.acaoId, { chave: ev.chave, atorId: lancador, origem: ator, mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo ? { raioCombo: ev.raioCombo } : {}), ateTick: ev.lancamentoTick, ...(h.politicaImpacto === 'proprio' ? { emSi: true } : {}), ...(classe ? { ultimate: true } : {}) });
       }
       if (!h) return;
@@ -178,7 +183,7 @@ export class EfeitosDeHabilidade {
     bus.on('impacto', (ev) => {
       const h = this.o.habilidades(ev.chave);
       const alvo = pos(ev.alvoId);
-      if (!h || !alvo) return;
+      if (!h || !alvo || h.fenomeno) return;
       if (h.entrega && this.repeteEntrega(ev.chave, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
@@ -339,6 +344,10 @@ export class EfeitosDeHabilidade {
       if (h.formas) this.o.diretor.formaNaConjuracao(h.formas, pos, v.cor);
       if (h.raridadeFusao) this.o.diretor.raridadeNaConjuracao(h.raridadeFusao, pos, v.cor);
       this.o.diretor.misturaNaConjuracao(h.elementosFusao, pos);
+      if (h.fenomeno) {
+        if (h.elemento) p.emitir(presetDeConjuracao(h.elemento), pos.x, pos.y, v.cor);
+        continue;
+      }
       // D-124: a conjuração da assinatura (a mão em chamas, a geada, os arcos); sem ela, o preset antigo.
       if (this.o.diretor.naRuna(assinaturaDe(h), this.runaVisual(h), v.cor, (cor) => this.o.diretor.conjurar(assinaturaDe(h), pos, cor), h.elementosFusao)) continue;
       if (v.conjuracao) p.emitir(v.conjuracao, pos.x, pos.y, v.cor);

@@ -62,8 +62,8 @@ describe('a definição da fusão (D-196)', () => {
     const d = obter(definicaoDe(ctx, id));
     expect(d.fusao).toEqual(['projetil_fogo', 'chuva_gelo']);
     expect(d.base.elemento).toBe('fogo');
-    // A forma da chuva: cai do céu.
-    expect(d.base.entrega?.origem).toBe('ceu');
+    expect(d.base.fenomeno?.traco).toBe('queda');
+    expect(d.base.fenomeno?.figuras).toEqual(['cruz', 'miolo']);
     expect(resolverHabilidade(ctx, id)?.nome).toBe(resolverHabilidade(ctx, id)?.nome);
     expect(definicaoDe(ctx, 'f__projetil_fogo__nao_existe')).toBeNull();
   });

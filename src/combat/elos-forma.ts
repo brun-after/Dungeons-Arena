@@ -3,7 +3,7 @@
 // círculos, a exposição do feixe, a carga da órbita, a vida que voltou) e a de agora, se pede aquilo (subir do chão,
 // cair do céu, ser lenta, ter corpo grande, convergir, sair em salva, ir), cobra o elo com dano a mais. Elos seguidos
 // sobem o ritmo; uma skill sem elo o zera. O núcleo Detonar (`consome`) consome o que quem lança deixou na área.
-// Vale para qualquer skill com a forma (as comuns, as de classe com forma, cada emissão da fusão). Números em
+// Vale para qualquer skill com a forma (as comuns, as de classe com forma, os fenômenos da alquimia). Números em
 // `balance.entrega.elos`. Puro e determinístico.
 
 import type { Celula, EntidadeId } from '../core/comandos';
@@ -13,7 +13,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { ESTADOS_DE_CONTROLE } from './eixos';
-import { ENTREGA_PADRAO, type Entrega } from './entrega/tipos';
+import { ENTREGA_PADRAO } from './entrega/tipos';
 import type { EloDeFormaDef } from './entrega/regras';
 import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
@@ -36,21 +36,19 @@ export interface EloDeForma {
   ultimoElo: string | null;
 }
 
-const entregasDe = (hab: Habilidade): readonly Entrega[] => [hab.entrega ?? ENTREGA_PADRAO, ...(hab.emissoes ?? [])];
-
 /** Os selos que a skill deixa ao ser lançada. */
 export function saiDe(hab: Habilidade): string[] {
   const s = new Set<string>();
-  for (const e of entregasDe(hab)) {
-    if (e.marca === 'chao') s.add('chao');
-    if (e.marca === 'trilha') s.add('trilha');
-    if (e.corpo === 'graos') s.add('fissura');
-    if (e.corpo === 'grande') s.add('derruba');
-    if (e.origem === 'circulos_atras' || e.origem === 'circulos_frente') s.add('cerco');
-    if (e.cadencia === 'feixe') s.add('exposto');
-    if (e.trajetoria === 'orbita') s.add('orbita');
-    if (e.sentido === 'volta') s.add('volta');
-  }
+  const e = hab.entrega ?? ENTREGA_PADRAO;
+  if (e.marca === 'chao') s.add('chao');
+  if (e.marca === 'trilha') s.add('trilha');
+  if (e.corpo === 'graos') s.add('fissura');
+  if (e.corpo === 'grande') s.add('derruba');
+  if (e.origem === 'circulos_atras' || e.origem === 'circulos_frente') s.add('cerco');
+  if (e.cadencia === 'feixe') s.add('exposto');
+  if (e.trajetoria === 'orbita') s.add('orbita');
+  if (e.sentido === 'volta') s.add('volta');
+  if (hab.fenomeno?.traco === 'sulco' || hab.fenomeno?.eco === 'terreno') s.add('trilha');
   if (hab.efeitos.some((ef) => ef.em === 'alvo' && ESTADOS_DE_CONTROLE.includes(ef.tipo))) s.add('preso');
   return [...s];
 }
@@ -58,15 +56,14 @@ export function saiDe(hab: Habilidade): string[] {
 /** Os selos que a skill pede (o que ela cobra de um elo). */
 export function pedeDe(hab: Habilidade): Set<string> {
   const s = new Set<string>(['qualquer']);
-  for (const e of entregasDe(hab)) {
-    if (e.origem === 'sob_alvo' || e.origem === 'chao' || e.permanencia === 'erupcao') s.add('sobe');
-    if (e.origem === 'ceu') s.add('ceu').add('lenta');
-    if (e.trajetoria === 'parabola' || e.trajetoria === 'caotica') s.add('lenta');
-    if (e.corpo === 'grande') s.add('grande');
-    if (e.trajetoria === 'convergente' || e.trajetoria === 'espiral') s.add('conv');
-    if (e.cadencia === 'salva' || e.cadencia === 'rajada') s.add('salva');
-    if (e.sentido === 'ida') s.add('ida');
-  }
+  const e = hab.entrega ?? ENTREGA_PADRAO;
+  if (e.origem === 'sob_alvo' || e.origem === 'chao' || e.permanencia === 'erupcao') s.add('sobe');
+  if (e.origem === 'ceu') s.add('ceu').add('lenta');
+  if (e.trajetoria === 'parabola' || e.trajetoria === 'caotica') s.add('lenta');
+  if (e.corpo === 'grande') s.add('grande');
+  if (e.trajetoria === 'convergente' || e.trajetoria === 'espiral') s.add('conv');
+  if (e.cadencia === 'salva' || e.cadencia === 'rajada') s.add('salva');
+  if (e.sentido === 'ida') s.add('ida');
   return s;
 }
 

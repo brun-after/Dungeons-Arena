@@ -73,7 +73,7 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       const eu = o.jogador();
       const estado = o.estado();
       const hab = eu ? habilidadeDoAtor(o.ctx, eu, habilidadeId, estado.tick) : undefined;
-      if (eu && hab && hab.efeitos.some((e) => e.tipo === 'armadilha')) {
+      if (eu && hab && (hab.efeitos.some((e) => e.tipo === 'armadilha') || (hab.fenomeno && hab.politicaAlvo === 'celula'))) {
         const c = o.cursor?.();
         return c ? dentroDoAlcance(celulaOcupada(eu), c, alcanceDe(o.ctx, eu, hab, estado.tick)) : undefined;
       }
