@@ -1,4 +1,8 @@
 import { iniciarAcao, processarAcoes, usarUltimate } from '../../src/combat/acao';
+import { simular } from '../../src/core/simulacao';
+import { DT_MS } from '../../src/core/loop';
+import type { Comando } from '../../src/core/comandos';
+import { alfaDoCorpo, sumidoPara } from '../../src/render/movimento-visual';
 import { processarCampos } from '../../src/combat/tatica';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -44,4 +48,38 @@ export async function preparar(tipo: 'santuario' | 'barreira', reduzido: boolean
     processarCampos(estado, ctx, eventos);
     mostrar();
   } };
+}
+
+export async function prepararCamuflagem(lado: 'dono' | 'hostil') {
+  gravarPreferencias({ ...lerPreferencias(), qualidade: 'alto', movimentoReduzido: 'nunca' });
+  const ctx = contexto(faseDeTexto(SALA_ABERTA), undefined, 'livre');
+  const estado = criarEstado({ semente: 9, faseId: ctx.fase.id });
+  const arqueiro = criarJogador(ctx.conteudo.classes.get('arqueiro')!, 'arqueiro', 4, 6, ctx.balance, 'um');
+  const mago = criarJogador(ctx.conteudo.classes.get('mago')!, 'oponente', 7, 6, ctx.balance, 'dois');
+  arqueiro.equipe = arqueiro.id;
+  mago.equipe = mago.id;
+  arqueiro.autoAtaque = false;
+  mago.autoAtaque = false;
+  comKit(arqueiro, ['projetil_fogo']);
+  estado.entidades.push(arqueiro, mago);
+  const local = lado === 'dono' ? arqueiro : mago;
+  const cena = await montarCena({ raiz: document.querySelector('main')!, ctx, idLocal: local.id, estado: () => estado, emitir: () => undefined });
+  if (!cena) throw Error('Cena PvP indisponível');
+  const quadro = () => cena.quadro({ alpha: 1, agoraMs: performance.now(), posicao: e => ({ x: e.px, y: e.py }) });
+  const passo = (comandos: Comando[] = []) => {
+    const eventos: EventoSimulacao[] = [];
+    simular(estado, ctx, comandos.map(cmd => ({ tick: estado.tick, entidadeId: arqueiro.id, cmd })), eventos, DT_MS);
+    for (const ev of eventos) cena.bus.emitir(ev.t, ev);
+    quadro();
+  };
+  const dados = () => ({ x: arqueiro.x, y: arqueiro.y, oculto: sumidoPara(arqueiro, local, estado.tick, ctx.modo), alfa: alfaDoCorpo(arqueiro, estado.tick) });
+  quadro();
+  return { quadro, dados, andar: async () => {
+    passo([{ t: 'movimentoClasse', botao: 2 }, { t: 'mover', dir: 'N' }]);
+    for (let i = 0; i < 32; i++) {
+      await new Promise(requestAnimationFrame);
+      passo();
+    }
+    passo([{ t: 'mover', dir: 'parado' }]);
+  }, revelar: () => passo([{ t: 'usarHabilidade', id: 'projetil_fogo', alvo: mago.id }]) };
 }

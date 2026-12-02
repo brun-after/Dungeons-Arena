@@ -31,6 +31,9 @@ type MaterialArmadilha = Pick<Armadilha, 'elemento' | 'habilidadeId'>;
 const DO_LIVRO: Readonly<Record<string, Elemento | 'fisico'>> = {
   armadilha_fisico: 'fisico', armadilha_fogo: 'fogo', armadilha_gelo: 'gelo', armadilha_veneno: 'veneno', armadilha_raio: 'raio',
 };
+export function ehArmadilhaDeLivro(id?: string): boolean {
+  return !!id && Object.hasOwn(DO_LIVRO, id);
+}
 export function materialDaArmadilha(a: MaterialArmadilha): Elemento | 'fisico' | undefined {
   return a.elemento ?? DO_LIVRO[a.habilidadeId ?? ''];
 }
@@ -107,6 +110,15 @@ export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armad
   const meio = (lado - 1) / 2;
   const { x: cx, y: cy } = centroNoChao(proj, a.x + meio, a.y + meio);
   const R = CELULA_PX * escala * lado;
+  if (a.habilidadeId === 'ult_armadilha_viva') {
+    const tinta = inerte ? COR_INERTE : (propria ? 0xe8c280 : 0xce885d);
+    for (const sinal of [-1, 1]) {
+      const x = cx + sinal * R * 0.3;
+      g.poly([x, cy-R*0.3, x-sinal*R*0.12, cy-R*0.16, x, cy, x-sinal*R*0.12, cy+R*0.16, x, cy+R*0.3], false)
+        .stroke({ width: 2, color: tinta, alpha: visibilidade });
+    }
+    return;
+  }
   const cor = inerte ? COR_INERTE : corDaArmadilha(a);
   const pulso = inerte ? 0 : 0.5 + 0.5 * Math.sin(tMs / 320 + a.id);
   const giro = tMs / 2600;

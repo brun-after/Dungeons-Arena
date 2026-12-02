@@ -51,6 +51,13 @@ export class CamadaCombosTaticos {
           }
           g.poly([a.x,a.y,b.x,b.y,z.x,z.y,d.x,d.y]).fill({ color: cor, alpha: .07 }).stroke({ color: cor, alpha: .3, width: 1 });
         }
+        if (c.habilidadeId === 'nevoa_venenosa') {
+          for (const deslocamento of [-0.48, 0, 0.48]) {
+            const q = projetar(c.x + deslocamento, c.y - deslocamento * 0.35);
+            const sobe = this.reduzido() ? 0 : 2 * Math.sin(agora / 440 + deslocamento * 6);
+            g.ellipse(q.x, q.y - 3 + sobe, 15, 7).fill({ color: 0x8dbf7d, alpha: 0.25 });
+          }
+        }
         desenharFormaCombo(g, forma, p.x, p.y, 18, forma === 'espiral' && !this.reduzido() ? agora / 900 : 0, cor, .75);
       }
     }

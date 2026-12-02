@@ -60,12 +60,15 @@ export function contarBasico(ator: Entidade, habilidadeId: string): void {
  * O básico como ele sai agora: o giro do Montante a cada n golpes (vira uma área em volta), o elemento que o tomo de
  * outra classe deixou pronto e a riposta da Rapieira (o crítico garantido vem pela fonte, em acao.ts).
  */
+export function preparaGiro(ator: Entidade, hab: Habilidade): boolean {
+  const intervalo = hab.variacao?.giroACada;
+  return !!intervalo && ehBasico(ator, hab.id) && ((ator.armas?.golpes ?? 0) + 1) % intervalo === 0;
+}
+
 export function basicoComVariacao(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Habilidade {
   if (!ehBasico(ator, hab.id)) return hab;
   let h = hab;
-  const golpes = ator.armas?.golpes ?? 0;
-  const giro = hab.variacao?.giroACada;
-  if (giro && (golpes + 1) % giro === 0) h = { ...h, politicaImpacto: 'area', tipoArea: 'ao_redor', raioArea: Math.max(1, h.raioArea) };
+  if (preparaGiro(ator, hab)) h = { ...h, politicaImpacto: 'area', tipoArea: 'ao_redor', raioArea: Math.max(1, h.raioArea) };
   const a = ator.armas;
   if (a?.elemento && (a.elementoAteTick ?? 0) > estado.tick) {
     h = { ...h, elemento: a.elemento };

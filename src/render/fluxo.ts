@@ -9,7 +9,7 @@ import { centroNoChao } from './projecao';
 import { posicaoNoPasso, type Entidade, type PontoVisual } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { desenharArmadilhaEspecial } from './bestiario-chao';
-import { anelDoDesarme, armadilhaExposta, circuloDeConjuracao, graficosDoChao, RunasDePe } from './armadilhas-visual';
+import { anelDoDesarme, armadilhaExposta, circuloDeConjuracao, ehArmadilhaDeLivro, graficosDoChao, RunasDePe } from './armadilhas-visual';
 import type { OpcoesEmPe } from './objetos';
 import type { Habilidade } from '../combat/habilidades';
 import { CirculosNoAr, circulosDoNecromante } from './circulos-necromante';
@@ -69,6 +69,15 @@ export class CamadaFluxo {
     for (const r of this.comParticulas() ? [] : estado.rastros) {
       g.rect(r.x * CELULA_PX + 4, r.y * CELULA_PX + 4, CELULA_PX - 8, CELULA_PX - 8).fill({ color: cor(REGISTRO_EFEITOS[r.tipo].cor), alpha: 0.28 });
     }
+    for (const r of estado.rastros) {
+      if (r.interno?.tipo !== 'cura' && r.interno?.tipo !== 'enraizado') continue;
+      const { x, y } = centroNoChao(proj, r.x, r.y);
+      if (r.interno.tipo === 'cura') {
+        g.moveTo(x - 5, y).lineTo(x + 5, y).moveTo(x, y - 5).lineTo(x, y + 5).stroke({ color: 0x8edfb7, width: 2 });
+      } else {
+        for (const lado of [-1, 1]) g.moveTo(x + lado * 8, y - 5).lineTo(x + lado * 4, y).lineTo(x + lado * 8, y + 5).stroke({ color: 0xd6b278, width: 2 });
+      }
+    }
     // 06/11/2026 (D-135): a armadilha exposta (sua, da equipe, revelada pela Sabedoria ou a runa de pé) é um círculo
     // de conjuração no chão, na cor do elemento (ou de brasa, a de explosão). O desarme em curso mostra o progresso.
     const p = CELULA_PX;
@@ -78,11 +87,12 @@ export class CamadaFluxo {
     const brilho = this.armadilhas.brilho.clear();
     for (const a of estado.armadilhas) {
       const exposta = armadilhaExposta(a, idLocal, local);
-      const giz = a.habilidadeId === 'runa_do_medroso' || a.habilidadeId === 'leitura_armadilha';
+      const idDaArmadilha = a.habilidadeId;
+      const giz = idDaArmadilha === 'runa_do_medroso' || idDaArmadilha === 'leitura_armadilha';
       if (!exposta && a.habilidadeId !== 'runa_do_medroso') continue;
-      if (giz) desenharArmadilhaEspecial(traco, centroNoChao(proj, a.x, a.y), a.habilidadeId!, a.inerteAteTick > estado.tick);
+      if (giz) desenharArmadilhaEspecial(traco, centroNoChao(proj, a.x, a.y), idDaArmadilha, a.inerteAteTick > estado.tick);
       else if (a.habilidadeId !== 'armar_teia') circuloDeConjuracao(traco, brilho, a, tMs, exposta === 'propria', a.inerteAteTick > estado.tick, 1, proj,
-        a.habilidadeId?.startsWith('armadilha_') && !a.permanente ? Math.min(1, (a.ateTick - estado.tick) / 7) : 1);
+        ehArmadilhaDeLivro(a.habilidadeId) && !a.permanente ? Math.min(1, (a.ateTick - estado.tick) / 7) : 1);
       const i = local?.interacao;
       if (exposta === 'hostil' && i?.tipo === 'desarme' && i.objetoId === String(a.id)) {
         anelDoDesarme(traco, a, Math.max(0, Math.min(1, 1 - (i.ateTick - estado.tick) / Math.max(1, this.ticksDesarme()))), proj);

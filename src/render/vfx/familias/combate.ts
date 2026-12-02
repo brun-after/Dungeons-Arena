@@ -40,7 +40,7 @@ export const COMBATE = {
     familia: 'fisico',
     impacto: [faiscasMetal(3)],
     camera: 'leve',
-    aoAcertar: (c, a) => clarao(c, a.ate, 0xfff2b0, 1.3),
+    aoAcertar: (c, a) => { clarao(c, a.ate, 0xfff2b0, 1.3); },
   },
   /** Investida: o rastro de vento e poeira na trajetória (o corpo desliza junto). */
   investida: {

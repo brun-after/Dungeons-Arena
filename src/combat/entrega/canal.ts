@@ -15,6 +15,7 @@ import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
 import { acaoBloqueada, aplicarEfeito } from '../efeitos';
 import { construirEfeito } from '../registro-efeitos';
+import { muralhaEm } from '../tatica';
 import { registrarExposicao } from '../elos-forma';
 import { celulasDaLinha } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
@@ -120,6 +121,7 @@ function naLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab
   const achados: Entidade[] = [];
   let ponta: NonNullable<CanalAtivo['ponta']> = de;
   for (const c of linha) {
+    if (muralhaEm(estado, c.x, c.y)) break;
     const aqui = estado.entidades
       .filter((e) => hostilVisivel(estado, ctx, ator, e))
       .filter((e) => {

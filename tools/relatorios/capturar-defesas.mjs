@@ -54,7 +54,7 @@ try {
     try { await route.fulfill({ path: arq }); } catch { await route.fulfill({ status: 404, body: '' }); }
   });
   const provas = [];
-  for (const tipo of ['santuario', 'barreira']) {
+  for (const tipo of process.argv.includes('--somente-camuflagem') ? [] : ['santuario', 'barreira']) {
     console.log('Abrindo cena de ' + tipo);
     const aba = await contexto.newPage();
     aba.on('pageerror', erro => console.error(erro));
@@ -94,6 +94,35 @@ try {
   await folha.locator('img').evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
   const pasta = resolve(raiz, 'docs/imagens');
   await mkdir(pasta, { recursive: true });
-  await folha.locator('body').screenshot({ path: resolve(pasta, 'aceite-santuario-barreira.png') });
+  if (provas.length) await folha.locator('body').screenshot({ path: resolve(pasta, 'aceite-santuario-barreira.png') });
   console.log(provas.map(({ tipo, antes, depois }) => ({ tipo, antes, depois })));
+  const filas = [];
+  for (const lado of ['dono', 'hostil']) {
+    const aba = await contexto.newPage();
+    await aba.goto('http://prova.local/');
+    await aba.addStyleTag({ content: css + '\n.camada-ui{display:none}' });
+    await aba.evaluate(async lado => { window.prova = await window.Prova.prepararCamuflagem(lado); }, lado);
+    await aba.evaluate(async () => {
+      const inicio = performance.now();
+      do { await new Promise(requestAnimationFrame); window.prova.quadro(); } while (performance.now() - inicio < 750);
+    });
+    const celulas = [];
+    for (const etapa of ['antes', 'durante', 'revelado']) {
+      if (etapa === 'durante') await aba.evaluate(() => window.prova.andar());
+      if (etapa === 'revelado') await aba.evaluate(() => window.prova.revelar());
+      const dados = await aba.evaluate(() => window.prova.dados());
+      if (dados.oculto !== (lado === 'hostil' && etapa === 'durante') || (etapa === 'durante' && (dados.alfa !== 0.5 || dados.y === 6)) ||
+        (etapa === 'revelado' && dados.alfa !== 1)) throw Error('Camuflagem divergente: ' + JSON.stringify({ lado, etapa, dados }));
+      const foto = await aba.locator('.palco canvas').screenshot();
+      const legenda = etapa === 'antes' ? 'Antes de camuflar' : etapa === 'durante' ? 'Durante a rota' : 'Revelação pelo ataque';
+      const corpo = dados.oculto ? 'oculto' : dados.alfa < 1 ? 'translúcido' : 'visível';
+      celulas.push('<article><img src="data:image/png;base64,' + foto.toString('base64') + '"><div><b>' + legenda + '</b><br>Arqueiro ' + corpo + '</div></article>');
+    }
+    filas.push('<h2>' + (lado === 'dono' ? 'Visão de quem lançou' : 'Visão do oponente') + '</h2><section>' + celulas.join('') + '</section>');
+    await aba.close();
+  }
+  await folha.setContent('<meta charset=utf-8><style>*{box-sizing:border-box}body{margin:0;padding:20px 24px;background:#171923;color:#f0eee3;font:16px system-ui}h1{font-size:29px;margin:0 0 5px}p{color:#c5c2ba;margin:0 0 12px}h2{font-size:20px;margin:12px 0 7px}section{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}article{background:#252a36}img{display:block;width:100%}article div{padding:8px 10px;line-height:1.5}b{color:#a9e3be}</style><h1>Camuflagem do Arqueiro em PvP</h1><p>Modo Livre · Duas perspectivas da mesma rota · Simulação local, cena isométrica</p>' + filas.join(''));
+  await folha.locator('img').evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
+  const altura = await folha.locator('section').last().evaluate(el => Math.ceil(el.getBoundingClientRect().bottom + 20));
+  await folha.screenshot({ path: resolve(pasta, 'aceite-camuflagem-pvp.png'), clip: { x: 0, y: 0, width: 1360, height: altura } });
 } finally { await browser.close(); }

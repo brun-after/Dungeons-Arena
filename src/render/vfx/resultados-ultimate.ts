@@ -49,6 +49,13 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
     const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.id);
     if (p) diretor.gesto(c => feixe(c, { x: p.x, y: p.y - 3 }, p, 0xfff4bd, 1.6, 620), { de: null, em: p, cor: 0xfff4bd });
   });
+  bus.on('armadilhaDisparou', ev => {
+    if (ev.habilidadeId !== 'ult_armadilha_viva' || ev.protegido) return;
+    const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.alvoId);
+    if (p) diretor.gesto(c => {
+      for (const lado of [-1, 1]) tween(c, { textura: 'espinho', de: { x: p.x + lado * 0.45, y: p.y }, para: p, s: [0.7, 0.55], a: [1, 0], cor: 0xe5bd78, ms: 160 });
+    }, { de: null, em: p, cor: 0xe5bd78 });
+  });
   bus.on('deslocado', ev => {
     if (ev.causa !== 'puxao' || ev.acaoId === undefined || habilidadeDaAcao(ev.acaoId) !== 'ult_carcereiros') return;
     const de = { x: ev.deX, y: ev.deY };
@@ -62,7 +69,7 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
     const p = ev.origem;
     if (ev.habilidadeId === 'ult_execucao_presa_1') {
       diretor.gesto(c => cair(c, ev.mira, 'lamina', 0xf1e3c5, { altura: 2, ms: 130, tamanho: 1.6 }), { de: null, em: ev.mira, cor: 0xf1e3c5 });
-    } else if (ev.habilidadeId === 'ult_contragolpe_1') {
+    } else if (ev.habilidadeId === 'ult_contragolpe_1' && estado().entidades.find(e => e.id === ev.fonteId)?.efeitos.some(f => f.tipo === 'guardar_absorvido' && f.valor > 0 && f.ateTick > ev.tick)) {
       diretor.gesto(c => ondaDeChoque(c, p, 0xe6d1aa, 2, 330), { de: null, em: p, cor: 0xe6d1aa });
     } else if (ev.habilidadeId === 'ult_aniquilacao_1') {
       diretor.gesto(c => ondaDeChoque(c, ev.mira, 0xc695e4, 2, 380), { de: null, em: ev.mira, cor: 0xc695e4 });

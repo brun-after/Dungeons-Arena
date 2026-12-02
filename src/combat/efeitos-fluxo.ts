@@ -157,7 +157,7 @@ export function armarArmadilha(
     ...(ef.aliado && { aoAliado: { ...ef.aliado } }),
     ...(lado > 1 && { lado }),
   });
-  saida.push({ t: 'armadilhaArmada', tick: estado.tick, donoId: dono.id, armadilhaId: id, x: c.x, y: c.y });
+  saida.push({ t: 'armadilhaArmada', tick: estado.tick, donoId: dono.id, armadilhaId: id, ...(habilidadeId && { habilidadeId }), x: c.x, y: c.y });
 }
 
 /** Células livres ao redor do dono, das mais próximas às mais distantes (até 2), em ordem fixa. */

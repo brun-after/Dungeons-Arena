@@ -57,7 +57,7 @@ import { ligarLancas } from './lancas-visual';
 import { DT_MS } from '../core/loop';
 import { viradoNevoa } from './movimento/corpo-movimento';
 
-import { corDaArmadilha, materialDaArmadilha } from './armadilhas-visual';
+import { corDaArmadilha, ehArmadilhaDeLivro, materialDaArmadilha } from './armadilhas-visual';
 import { particulasDaVeste } from './veste-elemental';
 
 /** 06/11/2026 (D-135): o efeito que cada elemento solta quando o círculo de conjuração dispara. */
@@ -106,6 +106,7 @@ export interface OpcoesEfeitos {
   impacto: ControladorImpacto;
   habilidades: BuscaHabilidade;
   idLocal: string;
+  visivel?: (e: Entidade, local: Entidade | undefined, tick: number) => boolean;
   qualidade: () => PresetQualidade;
   /** Marco 22 (D-089): a Mira firme do Arqueiro está cheia (o brilho na mão)? */
   miraCheia?: (e: Entidade, tick: number) => boolean;
@@ -119,6 +120,7 @@ export interface OpcoesEfeitos {
   diretor: DiretorVfx;
   classeDaUltimate?: (habilidadeId: string, atorId: string) => string | null;
   /** D-175 (15/11/2026): a skill comum — o núcleo dela e se divide a assinatura com outra (então sai no elemento dela). */
+  visivelComum?: (e: Entidade, estado: EstadoJogo) => boolean;
   comum?: (habilidadeId: string) => { nucleo: string; trocar: boolean } | null;
   /** D-174 (14/11/2026): o estilo mais forte e a afinidade dominante de quem lança (render/perfil-visual.ts). */
   perfilVisual?: (atorId: string) => PerfilVisual | null;
@@ -156,7 +158,9 @@ export class EfeitosDeHabilidade {
 
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number): void {
     const pos = (id: string): PontoVisual | null => {
-      const e = estado().entidades.find((x) => x.id === id);
+      const st = estado();
+      const e = st.entidades.find((x) => x.id === id);
+      if (e && this.o.visivel?.(e, st.entidades.find(local => local.id === this.o.idLocal), st.tick) === false) return null;
       return e ? { x: e.x, y: e.y } : (this.posicoes.get(id) ?? null);
     };
     // Marco 22 (D-089): a habilidade do Aventureiro (que não o básico) parte do falcão.
@@ -172,7 +176,12 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(ev.chave);
       if (h) desenharFenomeno(this.o.diretor.cena(), h, ev);
     });
-    ligarResultadosDasComuns(bus, this.o.diretor, pos, this.o.habilidades, id => !!this.o.comum?.(id));
+    const posComum = (id: string): PontoVisual | null => {
+      const st = estado();
+      const e = st.entidades.find(alvo => alvo.id === id);
+      return e && (this.o.visivelComum?.(e, st) ?? true) ? pos(id) : null;
+    };
+    ligarResultadosDasComuns(bus, this.o.diretor, posComum, this.o.habilidades, id => !!this.o.comum?.(id));
     ligarResultadosDeUltimate(bus, this.o.diretor, pos, estado, acaoId => {
       const chave = this.skillDaAcao.get(acaoId);
       return chave ? this.o.habilidades(chave)?.id : undefined;
@@ -203,6 +212,10 @@ export class EfeitosDeHabilidade {
         this.areas.set(ev.acaoId, { chave: ev.chave, atorId: lancador, origem: ator, mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo ? { raioCombo: ev.raioCombo } : {}), ateTick: ev.lancamentoTick, ...(h.politicaImpacto === 'proprio' ? { emSi: true } : {}), ...(classe ? { ultimate: true } : {}) });
       }
       if (!h) return;
+      if (this.o.comum?.(h.id)?.nucleo === 'maldicao') {
+        const origem = posComum(lancador);
+        if (origem) this.o.diretor.nucleo('maldicao', { de: origem, em: origem, cor: visualDe(h).cor, raio: 0 });
+      }
       // D-124: a ultimate conjura no círculo com a runa da classe.
       if (classe) this.o.diretor.circuloDaUltimate(ev.atorId, classe, visualDe(h).cor, (ev.lancamentoTick - ev.tick) * DT_MS);
       this.conjurando.set(ev.acaoId, { atorId: lancador, chave: ev.chave, ateTick: ev.lancamentoTick, ultimoMs: 0 });
@@ -264,8 +277,9 @@ export class EfeitosDeHabilidade {
       const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.alvoId);
       if (!p) return;
       if (ev.habilidadeId === 'vigia' && !ev.protegido) return;
+      if (ev.habilidadeId === 'ult_armadilha_viva' && !ev.protegido) return;
       const material = materialDaArmadilha(ev);
-      if (!ev.protegido && ev.habilidadeId?.startsWith('armadilha_') && material) {
+      if (!ev.protegido && ev.habilidadeId && ehArmadilhaDeLivro(ev.habilidadeId) && material) {
         const h = this.o.habilidades(ev.habilidadeId);
         if (h) this.o.diretor.nucleo('armadilha', { de: null, em: p, cor: corDaArmadilha(ev), raio: 0 });
         const preset: NomePreset = material === 'fisico' ? 'sangue' : material === 'fogo' ? 'brasas' : material === 'gelo' ? 'cristais' : material === 'raio' ? 'faiscas' : 'bolhas';
@@ -358,7 +372,10 @@ export class EfeitosDeHabilidade {
     const q = this.o.qualidade();
     const p = this.o.particulas;
     this.posicoes.clear();
-    for (const e of estado.entidades) this.posicoes.set(e.id, posicao(e));
+    const observador = estado.entidades.find(e => e.id === this.o.idLocal);
+    for (const e of estado.entidades) {
+      if (this.o.visivel?.(e, observador, estado.tick) !== false) this.posicoes.set(e.id, posicao(e));
+    }
     this.o.diretor.definirPosicoes((id) => this.posicoes.get(id) ?? null);
     this.o.diretor.quadro(agoraMs);
     // Marco 26 (29/10/2026, D-122): as marcas por id (cada invocação nova tem o seu) não crescem sem fim.
@@ -400,7 +417,7 @@ export class EfeitosDeHabilidade {
       this.explodirArea(a);
     }
     for (const pr of estado.projeteis) {
-      if (pr.habilidadeId.startsWith('armadilha_')) continue;
+      if (ehArmadilhaDeLivro(pr.habilidadeId)) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;
       if (agoraMs - (this.ultimoRastro.get(pr.id) ?? 0) < INTERVALO_RASTRO_MS) continue;

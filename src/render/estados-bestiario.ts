@@ -1,5 +1,6 @@
 import type { Graphics } from 'pixi.js';
-import type { EfeitoAtivo } from '../entities/entidade';
+import type { EstadoJogo } from '../core/estado';
+import type { EfeitoAtivo, Entidade } from '../entities/entidade';
 import type { Celula } from '../core/comandos';
 
 /** Sinais presos ao efeito vivo. Purificação, resistência, morte e gasto de escudo encurtam o desenho no mesmo quadro. */
@@ -10,6 +11,8 @@ export function sinalDoEstado(f: Pick<EfeitoAtivo, 'tipo' | 'habilidadeId'>): st
     case 'cego': return f.habilidadeId === 'toque_do_vazio' ? 'iris' : undefined;
     case 'atordoar': return f.habilidadeId === 'golpe_atordoante' || f.habilidadeId === 'golpe_demoniaco' ? 'estrelas' : undefined;
     case 'atolado': return f.habilidadeId === 'bocejo' ? 'palpebra' : f.habilidadeId === 'olho_do_obelisco' ? 'passos' : undefined;
+    case 'enraizado': return f.habilidadeId === 'estaca_de_pedra' || f.habilidadeId === 'leitura_armadilha' ? 'raiz' : undefined;
+    case 'eletrizado': return f.habilidadeId === 'faisca_da_bobina' ? 'carga' : undefined;
     case 'sem_ataque': return f.habilidadeId === 'leitura_hesitacao' ? 'hesitar' : undefined;
     case 'desafiado': return f.habilidadeId === 'leitura_provocar' ? 'vinculo' : undefined;
     case 'apavorar': return f.habilidadeId === 'leitura_medo' ? 'sobressalto' : undefined;
@@ -73,6 +76,12 @@ export function desenharEstadoDoBestiario(g: Graphics, sinal: string, q: Celula,
     case 'contagio':
       for (let i=0; i<3; i++) g.circle(x+5*Math.cos(i*2.1),topo+4*Math.sin(i*2.1),2.5).fill(0x9fc967);
       break;
+    case 'raiz':
+      for (const lado of [-1,1]) g.moveTo(x+lado*10,y+2).lineTo(x+lado*5,y-4).lineTo(x+lado*7,y-7).stroke({ ...traco, color: 0xb8a184 });
+      break;
+    case 'carga':
+      g.poly([x+1,topo-7,x-4,topo+1,x,topo+1,x-1,topo+7,x+5,topo-2,x+1,topo-2]).fill(0xe8d57b);
+      break;
     case 'sangue':
       g.ellipse(x+6,y-9+(tempo%650)/90,1.8,2.9).fill(0xc13446);
       break;
@@ -80,5 +89,18 @@ export function desenharEstadoDoBestiario(g: Graphics, sinal: string, q: Celula,
       g.ellipse(x-5,y,10,3).fill({ color: 0x725084, alpha: 0.65 });
       g.moveTo(x-15,y-6).lineTo(x-7,y-8).moveTo(x-15,y-1).lineTo(x-9,y-3).stroke({ ...traco, color: 0xc399ce });
       break;
+  }
+}
+
+export function desenharEstadosDoBestiario(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => Celula,
+  visivel: (e: Entidade) => boolean, tempo: number): void {
+  for (const e of estado.entidades) {
+    if (e.morto || !visivel(e)) continue;
+    for (const f of e.efeitos) {
+      const sinal = f.ateTick > estado.tick && sinalDoEstado(f);
+      if (!sinal) continue;
+      const fonte = sinal === 'vinculo' ? estado.entidades.find(quem => quem.id === f.origemId && !quem.morto && visivel(quem)) : undefined;
+      desenharEstadoDoBestiario(g, sinal, tela(e), fonte ? tela(fonte) : null, tempo);
+    }
   }
 }

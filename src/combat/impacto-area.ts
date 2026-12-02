@@ -24,7 +24,7 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   const barreira = atravessa ? (c: Celula) => c.x < 0 || c.y < 0 || c.x >= ctx.fase.largura || c.y >= ctx.fase.altura || !!muralhaEm(estado, c.x, c.y) : undefined;
   const area = raioAreaDaEncarnacao(ctx, ator, hab, estado.tick);
   const celulas = celulasDaForma(area, partida, mira, ctx.fase, barreira);
-  if (hab.tags.includes('gerada') || hab.id === 'prisao_terra' || ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate') || hab.id === 'inspirar_fornalha' || hab.id === 'salto_do_duende' || hab.id === 'chuva_de_flechas' || hab.id === 'sobrecarga_arcana') {
+  if (hab.tags.includes('gerada') || hab.id === 'prisao_terra' || ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate') || hab.id === 'inspirar_fornalha' || hab.id === 'soprar_fornalha' || hab.id === 'salto_do_duende' || hab.id === 'chuva_de_flechas' || hab.id === 'sobrecarga_arcana') {
     saida.push({ t: 'faseLancada', tick: estado.tick, acaoId: base.acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas, ...(hab.tags.includes('ultimate') && deslocaQuemConjura(hab) && { destinoConjurador: celulaOcupada(ator) }) });
   }
   if (hab.id === 'ult_santuario') {

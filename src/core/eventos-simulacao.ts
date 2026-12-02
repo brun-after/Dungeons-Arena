@@ -127,6 +127,7 @@ export type EventoSimulacao =
   | {
       t: 'acaoIniciada';
       preparaOrbital?: boolean;
+      preparaGiro?: boolean;
       raioCombo?: number;
       tick: number;
       acaoId: number;
@@ -259,7 +260,7 @@ export type EventoSimulacao =
   | { t: 'invocacaoCurou'; tick: number; id: EntidadeId; donoId: EntidadeId; cura: number }
   | { t: 'explodiu'; tick: number; id: EntidadeId; x: number; y: number; raio: number; cadaver?: boolean }
   | { t: 'dispensou'; tick: number; id: EntidadeId; quantidade: number }
-  | { t: 'armadilhaArmada'; tick: number; donoId: EntidadeId; armadilhaId: number; x: number; y: number }
+  | { t: 'armadilhaArmada'; habilidadeId?: string; tick: number; donoId: EntidadeId; armadilhaId: number; x: number; y: number }
   // 06/11/2026 (D-135): o elemento do círculo (sem ele, explosão), se era a runa de pé e se o Passo leve protegeu.
   | { t: 'armadilhaDisparou'; tick: number; donoId: EntidadeId; armadilhaId: number; habilidadeId?: string; alvoId: EntidadeId; x?: number; y?: number; elemento?: Elemento; runa?: boolean; protegido?: boolean }
   // Marco 18 (D-068): a Sabedoria revela e desarma armadilhas.

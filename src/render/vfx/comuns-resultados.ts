@@ -65,7 +65,7 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
     return true;
   }
   if (h.id === 'cura_trevas') return false; // A assinatura conserva as quatro gotas que voltam.
-  if (h.id === 'grito_trevas' || areaPelaSimulacao(h, nucleo) || nucleo === 'maldicao' || nucleo === 'dreno' || h.id === 'chuva_veneno' || h.id === 'nova_sagrado' || h.id === 'explosao_sagrado') {
+  if (h.id === 'grito_trevas' || areaPelaSimulacao(h, nucleo) || nucleo === 'prisao' || nucleo === 'maldicao' || nucleo === 'dreno' || h.id === 'chuva_veneno' || h.id === 'nova_sagrado' || h.id === 'explosao_sagrado') {
     if (ev.dano > 0) {
       if (nucleo === 'dreno' && a.de) feixe(c, a.de, a.ate, a.cor, .12, 160);
       clarao(c, a.ate, a.cor, .75, 170);

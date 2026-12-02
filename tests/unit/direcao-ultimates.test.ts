@@ -32,6 +32,29 @@ function cena(classe = 'mago') {
 }
 
 describe('espaço, equipe e instante de cada resultado', () => {
+  it.each([...CONTEUDO.ultimates.keys()])('emite a abertura na liberação de %s inclusive para as reservas do catálogo', id => {
+    const { hostil, eventos, usar } = cena();
+    const inimigo = hostil('presa', 5, 5);
+    usar(id, inimigo.id);
+    const fases = eventos.filter(e => e.t === 'faseLancada' && e.habilidadeId === id);
+    expect(fases).toHaveLength(1);
+    expect(fases[0]).toMatchObject({ fonteId: 'a', origem: { x: 3, y: 5 } });
+  });
+
+  it('Santuário abre um único campo mesmo sem hostis na borda', () => {
+    const { estado, usar } = cena();
+    usar('ult_santuario', { x: 6, y: 5 });
+    expect(estado.camposTaticos?.filter(c => c.tipo === 'cura')).toHaveLength(1);
+  });
+
+  it('Fortaleza ergue a fileira atrás do olhar do dono mesmo sem mira externa', () => {
+    const { estado, dono, usar } = cena();
+    dono.olhando = 'N';
+    usar('ult_fortaleza', dono.id);
+    expect(estado.camposTaticos?.filter(c => c.tipo === 'muralha').map(c => [c.x, c.y])).toEqual([[2, 7], [3, 7], [4, 7]]);
+    expect(dono.efeitos.some(ef => ef.tipo === 'escudo')).toBe(true);
+  });
+
   it('Santuário cura o interior e prende hostis na borda, com as equipes invertidas nas mesmas células', () => {
     const { estado, eventos, jogador, hostil, usar } = cena();
     const centro = jogador('aliado-centro', 6, 5), beira = jogador('aliado-borda', 8, 5);

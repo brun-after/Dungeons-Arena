@@ -1,5 +1,5 @@
 import type { ASSINATURAS_CRIATURAS } from '../../../combat/assinaturas-criaturas';
-import type { Acerto, AreaVfx, CenaVfx, DefAssinatura, P } from '../cena';
+import type { Acerto, AreaVfx, CenaVfx, DefAssinatura } from '../cena';
 import { arcoDeGolpe, brotar, feixe, ondaDeChoque, tween } from '../blocos';
 import { em, nevoa, poeira } from '../emissoes';
 import type { NomeTextura } from '../pincel';
@@ -49,7 +49,8 @@ function inspirar(c: CenaVfx, a: AreaVfx): void {
   const borda = a.celulas.filter(q => Math.max(Math.abs(q.x - a.origem.x), Math.abs(q.y - a.origem.y)) === a.raio);
   const passo = Math.max(1, Math.ceil(borda.length / (c.reduzido ? 4 : 12)));
   for (let i = 0; i < borda.length; i += passo) {
-    const q = borda[i]!;
+    const q = borda[i];
+    if (!q) continue;
     tween(c, { textura: i % 2 ? 'cinza' : 'fumaca3', de: q, para: a.origem, cor: i % 2 ? 0xe9daca : 0x968676, s: [0.44, 0.14], a: [0.72, 0.16], ms: 280, subir: -6 });
   }
 }
@@ -82,9 +83,9 @@ export const BESTIARIO = {
   fio_tenso: { familia: 'fisico', corpo: [corpo('feixe', 0xf2d7b1, 0.35)], rastro: [], aoAcertar: romperFio },
   caco_de_vidro: { familia: 'fisico', corpo: [corpo('estilhaco', 0xb7eee4, 0.6)], rastro: [], impacto: [fragmentos('estilhaco', 0xc6e9df, 3)] },
   lasca_de_espelho: { familia: 'arcano', corpo: [corpo('estilhaco', ESPELHO, 0.6)], rastro: [], impacto: [fragmentos('cintilar', ESPELHO, 3)] },
-  toque_abafado: { familia: 'arcano', aoAcertar: (c, a) => arcoDeGolpe(c, a.de, a.ate, 0xb5a3bb, 0.5) },
-  toque_de_geada: { familia: 'gelo', aoAcertar: (c, a) => arcoDeGolpe(c, a.de, a.ate, 0xcae8ec, 0.5) },
-  toque_da_iris: { familia: 'trevas', aoAcertar: (c, a) => arcoDeGolpe(c, a.de, a.ate, 0xaa9bb5, 0.5) },
+  toque_abafado: { familia: 'arcano', aoAcertar: (c, a) => { arcoDeGolpe(c, a.de, a.ate, 0xb5a3bb, 0.5); } },
+  toque_de_geada: { familia: 'gelo', aoAcertar: (c, a) => { arcoDeGolpe(c, a.de, a.ate, 0xcae8ec, 0.5); } },
+  toque_da_iris: { familia: 'trevas', aoAcertar: (c, a) => { arcoDeGolpe(c, a.de, a.ate, 0xaa9bb5, 0.5); } },
   picadas_do_enxame: incisoes(5, true),
   garras_paralelas: incisoes(3, false),
   mandibulas: { familia: 'fisico', aoAcertar: (c, a) => {
@@ -110,20 +111,20 @@ export const BESTIARIO = {
   } },
   lufada_em_voo: { familia: 'vento', corpo: [corpo('onda_som', VENTO, 0.65)], rastro: [nevoa(1, { escala: [0.26, 0.45] })], impacto: [fragmentos('folha', VENTO, 3)] },
   flecha_de_vento: { familia: 'vento', corpo: [corpo('flecha', VENTO, 0.65)], rastro: [nevoa(1, { escala: [0.12, 0.3] })], impacto: [nevoa(4, { escala: [0.28, 0.75] })] },
-  halo_de_placas: { familia: 'luz', naArea: (c, a) => ondaDeChoque(c, a.origem, GIZ, a.raio, 340, 'choque') },
+  halo_de_placas: { familia: 'luz', naArea: (c, a) => { ondaDeChoque(c, a.origem, GIZ, a.raio, 340, 'choque'); } },
   pupila_do_obelisco: { familia: 'arcano', corpo: [corpo('espinho', 0xe5d1a8, 0.6)], rastro: [fragmentos('cintilar', GIZ, 1)] },
   pavio: { familia: 'fogo', corpo: [corpo('brasa', 0xffc35b, 0.39)], rastro: [fragmentos('cinza', 0xffebb5, 1)], impacto: [fragmentos('brasa', 0xffd86f, 4)] },
   pedra_de_funda: { familia: 'terra', corpo: [corpo('rocha', 0xa28a6a, 0.9)], rastro: [poeira(1, { escala: [0.16, 0.3] })], impacto: [fragmentos('rocha', 0x9c8874, 4)] },
-  leitura_estouro: { familia: 'arcano', naArea: (c, a) => ondaDeChoque(c, a.mira, a.cor, Math.max(0.45, a.raio), 175) },
+  leitura_estouro: { familia: 'arcano', naArea: (c, a) => { ondaDeChoque(c, a.mira, a.cor, Math.max(0.45, a.raio), 175); } },
   leitura_golpe_area: { familia: 'terra', naArea: golpeDaLeitura },
   leitura_onda_runa: { familia: 'arcano', naArea: (c, a) => {
     for (const escala of [1, 1.6]) tween(c, { textura: 'runa1', de: a.origem, noChao: true, cor: a.cor, s: [0.45, escala], a: [0.85, 0], rot: [0, 0.35], ms: 350 * escala });
   } },
-  leitura_golpe_ceifador: { familia: 'trevas', naArea: (c, a) => arcoDeGolpe(c, a.origem, a.mira, 0xacc6af, 1.3, -1, 270, 'lamina') },
+  leitura_golpe_ceifador: { familia: 'trevas', naArea: (c, a) => { arcoDeGolpe(c, a.origem, a.mira, 0xacc6af, 1.3, -1, 270, 'lamina'); } },
   leitura_hesitacao: noResultado, leitura_medo: noResultado, leitura_provocar: noResultado, leitura_revelar: noResultado,
   leitura_contagio: noResultado, leitura_detonar: noResultado, leitura_atrair: noResultado, leitura_armadilha: noResultado,
   leitura_feras_voltam: noResultado, leitura_sombra: noResultado,
   combo_saraivada_central: { familia: 'arqueiro', naArea: convergir },
-  combo_missil_do_orbe: { familia: 'arcano', naArea: (c, a) => feixe(c, a.origem, a.mira, a.cor, 0.42, 180) },
-  combo_pulso_orbe: { familia: 'arcano', naArea: (c, a) => ondaDeChoque(c, a.mira, a.cor, Math.max(0.54, a.raio), 260) },
+  combo_missil_do_orbe: { familia: 'arcano', naArea: (c, a) => { feixe(c, a.origem, a.mira, a.cor, 0.42, 180); } },
+  combo_pulso_orbe: { familia: 'arcano', naArea: (c, a) => { ondaDeChoque(c, a.mira, a.cor, Math.max(0.54, a.raio), 260); } },
 } satisfies Record<(typeof ASSINATURAS_CRIATURAS)[number], DefAssinatura>;

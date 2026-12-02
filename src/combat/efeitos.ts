@@ -44,6 +44,7 @@ export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } 
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  raioCampo?: number;
   habilidadeId?: string;
   acaoId?: number;
   id: EntidadeId;

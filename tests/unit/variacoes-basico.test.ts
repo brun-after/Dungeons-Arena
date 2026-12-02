@@ -125,6 +125,7 @@ describe('variações do básico', () => {
       c.tick([['j', { t: 'ataqueBasico', alvo: 'b0' }]]);
       c.ticks(ticksDe(2500));
     }
+    expect(c.de('acaoIniciada').map(e => !!e.preparaGiro)).toEqual([false, false, true]);
     const especiais = c.de('variacaoDeArma').filter(e => e.variacao === 'giro');
     expect(especiais.map(e => e.tick)).toEqual([c.de('acaoIniciada')[2]?.lancamentoTick]);
     expect(c.de('impacto').filter((e) => e.alvoId === 'b1')).toHaveLength(1);

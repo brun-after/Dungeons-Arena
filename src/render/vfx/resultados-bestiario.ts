@@ -9,6 +9,7 @@ import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { em } from './emissoes';
 import type { NomeTextura } from './pincel';
+import { ASSINATURAS } from './assinaturas';
 import { assinaturaDe } from './resolver';
 
 /** O fungo explode no solo mesmo que ninguém esteja nele. Os cantos seguem o quadrado efetivo. */
@@ -33,7 +34,7 @@ export function chegadaDoBestiario(id?: string): boolean {
 }
 
 export function faseDoBestiario(id: string): boolean {
-  return id === 'inspirar_fornalha' || id === 'salto_do_duende' || id.startsWith('leitura_') ||
+  return id === 'inspirar_fornalha' || id === 'soprar_fornalha' || id === 'salto_do_duende' || id.startsWith('leitura_') ||
     id === 'combo_saraivada_central' || id === 'combo_missil_do_orbe' || id === 'combo_pulso_orbe';
 }
 
@@ -61,9 +62,21 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
     const centro = h.tipoArea === 'ao_redor' ? ev.origem : ev.mira;
     const raio = h.tipoArea === 'ao_redor' || h.tipoArea === 'quadrado'
       ? ev.celulas.reduce((r, q) => Math.max(r, Math.abs(q.x-centro.x), Math.abs(q.y-centro.y)), 0) : h.raioArea;
+    if (h.id === 'soprar_fornalha') {
+      const c = diretor.cena();
+      const borda = ev.celulas.filter(q => Math.max(Math.abs(q.x-centro.x), Math.abs(q.y-centro.y)) === raio);
+      const passo = Math.max(1, Math.ceil(borda.length / (c.reduzido ? 4 : 8)));
+      for (let i = 0; i < borda.length; i += passo) {
+        const ponta = borda[i];
+        if (ponta) tween(c, { textura: 'cinza', de: centro, para: ponta, cor: 0xcdc2ac, s: [0.17, 0.49], a: [1, 0.18], ms: 240 });
+      }
+    }
     const nome = assinaturaDe(h);
-    diretor.naRuna(nome, h.runa, visualDe(h).cor, cor => diretor.area(nome, { chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, centro,
-      celulas: ev.celulas, cor, raio, escala: 1, tipoArea: h.tipoArea }, h.visual?.variante));
+    diretor.naRuna(nome, h.runa, visualDe(h).cor, cor => {
+      const area = { chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, centro, celulas: ev.celulas, cor, raio, escala: 1, tipoArea: h.tipoArea };
+      if (diretor.ativo) diretor.area(nome, area, h.visual?.variante);
+      else if (h.id === 'inspirar_fornalha' || h.id === 'salto_do_duende') ASSINATURAS[nome].naArea?.({ ...diretor.cena(), reduzido: true }, area);
+    });
   });
   bus.on('obraSurgiu', ev => {
     if (ev.preset === 'estatua_de_gelo') chegada(diretor.cena(), 'erguer_estatua', ev);
@@ -86,6 +99,11 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
     const de = pos(ev.presaDaSeiva), ate = pos(ev.alvoId);
     if (de && ate) for (const atrasoMs of [0,65,130])
       tween(diretor.cena(), { textura: 'gota_viva', de, para: ate, s: [0.43,0.17], cor: 0xb4d961, a: [1,0.3], ms: 225, atrasoMs });
+  });
+  bus.on('armadilhaArmada', ev => {
+    if (ev.habilidadeId !== 'runa_do_medroso') return;
+    const c = diretor.cena();
+    tween(c, { textura: 'runa0', de: ev, noChao: true, cor: 0xe4dbc4, s: [0.18,0.7], a: [0.9,0], ms: 190 });
   });
   bus.on('armadilhaDisparou', ev => {
     if (!armadilhaDoBestiario(ev.habilidadeId) || ev.x === undefined || ev.y === undefined) return;

@@ -35,6 +35,7 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
         const q = c.chao({ x: ev.alvoX, y: ev.alvoY });
         pincel.desenhar('circulo_runico', q.x, q.y, { sx: 2, sy: c.iso ? 1 : 2, alpha: 0.4 + 0.5 * t, cor: 0x9accdf });
       }
+      return true;
     } });
   });
   bus.on('variacaoDeArma', ev => {
@@ -56,6 +57,7 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
       if (!p || a?.armas?.ripostaAteTick !== ateTick || estado().tick >= ateTick) return false;
       const q = c.tela(p);
       pincel.desenhar('lamina', q.x + 8, q.y - 6, { rot: -0.8 + Math.min(1, t * 7) * 0.5, sx: 0.55, cor: 0xcfc7ab });
+      return true;
     } });
   });
   bus.on('faseLancada', ev => {
@@ -147,9 +149,11 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
     if (!textura || ev.ateTick <= ev.tick) return;
     c.tocar({ ms: (ev.ateTick - ev.tick) * DT_MS, desenhar: (_t, _ms, pincel) => {
       const e = entidade(ev.alvoId);
-      if (!e || e.morto || (e.invisivelAteTick > estado().tick && e.id !== idLocal && e.equipe !== entidade(idLocal)?.equipe) || !e.efeitos.some(f => f.tipo === ev.tipo && f.origemId === ev.origemId && f.ateTick === ev.ateTick && f.ateTick > estado().tick)) return false;
-      const q = c.tela(c.ondeEsta(e.id) ?? e);
+      const lugar = pos(ev.alvoId);
+      if (!lugar || !e || e.morto || !e.efeitos.some(f => f.tipo === ev.tipo && f.origemId === ev.origemId && f.ateTick === ev.ateTick && f.ateTick > estado().tick)) return false;
+      const q = c.tela(c.ondeEsta(e.id) ?? lugar);
       pincel.desenhar(textura, q.x, q.y + (textura === 'geada' ? 6 : -6), { sx: textura === 'hexagono' ? 1.08 : 0.58, alpha: 0.63, cor: h === 'marca_do_cacador' ? 0xd9b864 : 0xabcfc8 });
+      return true;
     } });
   });
 }

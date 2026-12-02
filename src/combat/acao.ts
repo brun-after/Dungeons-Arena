@@ -37,11 +37,12 @@ import { quebrarEm } from './quebraveis';
 import { celulaOcupada, chebyshev } from './geometria';
 import { aliadosEmVolta, aplicarImpacto, comPotencia } from './golpe';
 import { aoLancarUltimate } from './ultimates';
+import { raioAreaDaEncarnacao } from './encarnacao-efeitos';
 import type { Habilidade } from './habilidades';
 import { rampaDeInvocacao } from './invocacoes';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
-import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, recargaDoBasicoPct } from './basico';
+import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
 import { celulaDoCompanheiro, temCompanheiro, ticksDoVooDoFalcao } from './companheiro';
 import { boteDoPet, feraAtivaDisponivel, marcaComOBasico, marcar, petDe, petDoCompanheiro } from './pets';
@@ -382,6 +383,7 @@ export function iniciarAcao(
   // Marco 40 (14/11/2026, D-166): a skill do companheiro num inimigo também marca a caça (o companheiro segue nele).
   if (alvoId && alvo && alvo !== ator && hab.politicaAlvo === 'hostil' && hab.tags.includes('falcao') && marcaComOBasico(ator)) marcar(estado, ctx, ator, alvo.invocacao?.companheiro ? alvo.invocacao.donoId : alvoId);
   ator.acao = {
+    ...(preparaGiro(ator, hab) && { preparaGiro: true }),
     acaoId: novoId(estado),
     ...(hab.id === ator.armas?.secundario && (hab.id !== ator.ataqueBasico || (ator.armas.contador+1) % ctx.balance.armas.secundariaACada === 0) && { maoSecundaria: true }),
     habilidadeId: hab.id,
@@ -624,7 +626,8 @@ function lancar(
       if (ef.tipo === 'levantar') continue; // O caído retorna depois da cura coletiva, com 30% dos PV.
       const destinos = ef.em === 'aliados' ? aliadosEmVolta(estado, ctx, ator) : [ator];
       const ponto = hab.id === 'ult_peregrino' ? celulaOcupada(ator) : mira;
-      const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id, acaoId };
+      const raioCampo = hab.id === 'ult_santuario' ? Math.max(0, raioAreaDaEncarnacao(ctx, ator, hab, estado.tick).raioArea - 1) : undefined;
+      const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id, acaoId, ...(raioCampo !== undefined && { raioCampo }) };
       for (const destino of destinos) aplicarEfeito(estado, ctx, destino, comPotencia(ef, fonte.potencia), origem, ponto, saida);
       continue;
     }

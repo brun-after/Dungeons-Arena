@@ -14,9 +14,9 @@ const ESTADOS: Readonly<Record<string, readonly [string, string, number]>> = {
   maldicao_veneno: ['envenenado', 'gota', 0x90ca72], maldicao_sagrado: ['marcado', 'selo', 0xf8dc8c],
 };
 
-export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P): void {
+export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean): void {
   for (const e of estado.entidades) {
-    if (e.morto) continue;
+    if (e.morto || !visivel(e)) continue;
     for (const f of e.efeitos) {
       const id = f.habilidadeId;
       const sinal = id && ESTADOS[id];
@@ -32,7 +32,7 @@ export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e:
   for (const a of estado.atrasados) {
     if (a.habilidadeId !== 'marca_fogo' || a.disparaTick <= estado.tick) continue;
     const alvo = estado.entidades.find(e => e.id === a.alvoId && !e.morto);
-    if (!alvo) continue;
+    if (!alvo || !visivel(alvo)) continue;
     const p = tela(alvo);
     const fracao = Math.min(1, (a.disparaTick - estado.tick) / Math.max(1, a.disparaTick - (a.inicioTick ?? estado.tick)));
     const x = p.x + 6, y = p.y - 13;

@@ -3,7 +3,7 @@ import { idGerada } from '../../src/combat/chave-habilidade';
 import { celulasDaForma } from '../../src/combat/formas';
 import type { Animacao, Pincel } from '../../src/render/vfx/pincel';
 import { aplicarEfeito } from '../../src/combat/efeitos';
-import { construirEfeito } from '../../src/combat/registro-efeitos';
+import { construirEfeito, ehTipoEfeito } from '../../src/combat/registro-efeitos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { criarEstado } from '../../src/core/estado';
 import { Barramento } from '../../src/core/events';
@@ -11,6 +11,7 @@ import type { EventosDaSimulacao, EventoSimulacao } from '../../src/core/eventos
 import { criarJogador } from '../../src/entities/fabrica';
 import { areaDaComum, ligarResultadosDasComuns, usaGestoGenerico, areaPelaSimulacao } from '../../src/render/vfx/comuns-resultados';
 import type { DiretorVfx } from '../../src/render/vfx/diretor';
+import { desenharEstadosComuns } from '../../src/render/estados-comuns';
 import { aspectoDoCampo } from '../../src/render/campos-comuns';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -49,7 +50,8 @@ describe('sinais das variantes comuns', () => {
     const purificar = () => aplicarEfeito(es, ctx, j, construirEfeito('purificar'), origem, null, eventos);
     purificar();
     expect(eventos).toHaveLength(0);
-    const removivel = ctx.balance.tatica.removiveis[0]!;
+    const removivel = ctx.balance.tatica.removiveis.find(ehTipoEfeito);
+    if (!removivel) throw new Error('Nenhum efeito removível reconhecido no balanceamento de teste');
     aplicarEfeito(es, ctx, j, construirEfeito(removivel, { duracaoMs: 3000, valor: 1 }), origem, null, eventos);
     purificar();
     expect(eventos.some(e => e.t === 'efeitoAplicado' && e.tipo === 'purificar')).toBe(true);
@@ -66,9 +68,47 @@ describe('sinais das variantes comuns', () => {
     expect(j.efeitos[0]?.habilidadeId).toBeUndefined();
   });
 
+  it('marcadores e pavio respeitam o corpo oculto ao observador', () => {
+    const estado = criarEstado({ semente: 9, faseId: 'teste' });
+    const j = criarJogador(CONTEUDO.classes.get('mago')!, 'alvo', 3, 3, ctx.balance);
+    estado.entidades.push(j);
+    aplicarEfeito(estado, ctx, j, construirEfeito('enraizado', { duracaoMs: 1000 }), { id: 'mago', x: 2, y: 2, habilidadeId: 'prisao_terra' }, null, []);
+    estado.atrasados.push({ alvoId: j.id, origemId: 'mago', origemX: 2, origemY: 2, inicioTick: 0, disparaTick: 40, efeito: construirEfeito('dano_direto', { valor: 3 }), habilidadeId: 'marca_fogo' });
+    const projetar = vi.fn(() => ({ x: 0, y: 0 }));
+    desenharEstadosComuns({} as Parameters<typeof desenharEstadosComuns>[0], estado, projetar, () => false);
+    expect(projetar).not.toHaveBeenCalled();
+  });
+
   it('as 30 combinações geradas conservam as formas e cada área só emite nas células atingíveis', () => {
     const formas = new Set<string>();
     const origem = { x: 3, y: 5 }, mira = { x: 5, y: 5 };
     for (let i = 1; i <= 3000 && formas.size < 30; i++) {
       const h = resolverHabilidade(ctx, idGerada(Math.imul(i, 2654435761) >>> 0, 4))!;
-      const forma = h.tipoArea === 'nenhuma' ? h.politicaImpacto : h.tipoA
+      const forma = h.tipoArea === 'nenhuma' ? h.politicaImpacto : h.tipoArea;
+      const chave = h.elemento + '/' + forma;
+      if (formas.has(chave)) continue;
+      formas.add(chave);
+      if (h.politicaImpacto !== 'area') continue;
+      const celulas = celulasDaForma(h, origem, mira, ctx.fase);
+      const tocadas: number[][] = [];
+      const pincel = { desenhar: (_: string, x: number, y: number) => tocadas.push([x,y]) };
+      const cena = { tocar: (a: Animacao) => a.desenhar(0, 0, pincel as unknown as Pincel), tela: (p: { x: number; y: number }) => p };
+      const diretor = { cena: () => cena } as unknown as DiretorVfx;
+      expect(areaDaComum(diretor, h, { chave: h.chave, atorId: 'mago', origem, mira, centro: mira, celulas, cor: 0xffffff, escala: 1, tipoArea: h.tipoArea, raio: h.raioArea })).toBe(true);
+      expect(tocadas).toEqual(celulas.map(p => [p.x, p.y]));
+      if (forma === 'linha') expect(tocadas.some(([,y]) => y !== 5)).toBe(false);
+      if (forma === 'cone') expect(tocadas.some(([,y]) => y !== 5)).toBe(true);
+    }
+    expect(formas.size).toBe(30);
+  });
+
+  it('os campos conservam matéria e as armadilhas não fecham no plantio', () => {
+    const forma = (habilidadeId: string) => aspectoDoCampo({ tipo: 'veneno', habilidadeId, efeito: null }).forma;
+    expect(['campo_fogo','campo_gelo','campo_veneno','campo_trevas','muro_fogo'].map(forma)).toEqual(['fissuras','cristais','bolhas','espiral','fissuras']);
+    for (const elemento of ['fisico','fogo','gelo','veneno','raio']) {
+      const h = resolverHabilidade(ctx, 'armadilha_' + elemento)!;
+      expect(areaPelaSimulacao(h, 'armadilha')).toBe(true);
+      expect(usaGestoGenerico(h, 'armadilha')).toBe(false);
+    }
+  });
+});

@@ -45,11 +45,11 @@ function alcancaveis(estado: EstadoJogo, ctx: ContextoSimulacao, origem: Celula,
   }
   return vistos;
 }
-function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, tipo: CampoTatico['tipo'], p: Celula, ef: EfeitoCanonico, habilidadeId?: string): boolean {
+function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, tipo: CampoTatico['tipo'], p: Celula, ef: EfeitoCanonico, habilidadeId?: string, raio = 1): boolean {
   const campos = estado.camposTaticos ??= [];
   const meus = campos.filter((c) => c.donoId === ator.id && c.tipo === tipo && c.ateTick > estado.tick);
   if (meus.length >= ctx.balance.tatica.tetoCampos) return false;
-  campos.push({ ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : 1,
+  campos.push({ ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : raio,
     ateTick: estado.tick + ticksDe(Math.min(ef.duracaoMs, tipo === 'muralha' ? ctx.balance.tatica.muralhaMaxMs : ctx.balance.tatica.campoMaxMs)), proximoPulso: estado.tick, intervaloTicks: ticksDe(1000),
     // Marco 40 (12/11/2026, D-158): o campo hostil pode levar o estado do elemento (`efeito`); sem ele, o veneno.
     efeito: tipo === 'muralha' ? null : tipo === 'veneno' && ef.interno ? ef.interno
@@ -94,7 +94,7 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     fato(ator, 'muralha', undefined, origem.acaoId);
   } else if ((ef.tipo === 'campo_cura' || ef.tipo === 'campo_veneno') && mira && passavel(ctx.fase, mira.x, mira.y)
     && (!muralhaEm(estado, mira.x, mira.y) || (ef.tipo === 'campo_cura' && origem.habilidadeId === 'muro_sagrado'))) {
-    if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef, origem.habilidadeId)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
+    if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef, origem.habilidadeId, origem.raioCampo)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
   }
 }
 

@@ -12,9 +12,11 @@ import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { crescimentoDoFungo, desenharFungo, ehFungo } from './bestiario-chao';
 import { desenharEstadosComuns } from './estados-comuns';
+import { ehArmadilhaDeLivro } from './armadilhas-visual';
 import { ChaoDaEntrega } from './chao-da-entrega';
 import type { SistemaParticulas } from './particulas';
 import { centroDaCelula } from './projecao';
+import { desenharEstadosDoBestiario } from './estados-bestiario';
 import { visualDe } from './visual-habilidade';
 
 interface Opcoes {
@@ -56,10 +58,11 @@ export class EntregaNaTela {
     return h ? { h, cor: visualDe(h).cor } : null;
   }
 
-  quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => Ponto): void {
+  quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => Ponto, visivel: (e: Entidade) => boolean): void {
     this.chao.clear();
     this.ar.clear();
-    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); });
+    desenharEstadosDoBestiario(this.ar, estado, e => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); }, visivel, this.o.reduzido() ? 0 : agoraMs);
+    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel);
     for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
     for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);
     // 21/11/2026: o chão da entrega com a matéria do elemento (cristais, brasa, bolhas), não um clarão chapado.
@@ -107,7 +110,7 @@ export class EntregaNaTela {
   private projetil(p: Projetil, estado: EstadoJogo, agoraMs: number): void {
     const r = p.rota;
     const c = this.cor(p.chave);
-    if (!r || !c || c.h.id.startsWith('armadilha_')) return;
+    if (!r || !c || ehArmadilhaDeLivro(c.h.id)) return;
     const e = p.entrega ?? c.h.entrega;
     const z = pontoEm(r, p.t ?? 0).z;
     const esperando = (p.saiEm ?? 0) > estado.tick;
@@ -177,7 +180,7 @@ export class EntregaNaTela {
     }
     if (!c.ponta) return;
     const alvo = c.ponta.alvoId ? estado.entidades.find((x) => x.id === c.ponta?.alvoId) : undefined;
-    const ate = alvo ? posicao(alvo) : c.ponta;
+    const ate = alvo && alvo.x === c.ponta.x && alvo.y === c.ponta.y ? posicao(alvo) : c.ponta;
     const b = this.noAr(ate.x, ate.y, 0.1);
     const exposicao = alvo ? (c.exposicao[alvo.id] ?? 0) / 60 : 0;
     const respira = 1 + 0.18 * Math.sin(agoraMs / 70);
