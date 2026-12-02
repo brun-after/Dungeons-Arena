@@ -11,7 +11,7 @@ import type { EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
-import { vivo, type Entidade } from '../entities/entidade';
+import { posicaoNoPasso, vivo, type Entidade } from '../entities/entidade';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { aplicarEfeito } from '../combat/efeitos';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -42,11 +42,12 @@ export class RetornosDaSala {
   iniciar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
     const r = ctx.balance.mundo.retorno;
     const fimTick = estado.tick + ticksDe(r.conjuracaoMs);
-    this.conjuracoes.set(e.id, { entidadeId: e.id, x: e.x, y: e.y, inicioTick: estado.tick, fimTick, invisivelAntes: e.invisivelAteTick });
+    const { x, y } = posicaoNoPasso(e);
+    this.conjuracoes.set(e.id, { entidadeId: e.id, x, y, inicioTick: estado.tick, fimTick, invisivelAntes: e.invisivelAteTick });
     e.invisivelAteTick = Math.max(e.invisivelAteTick, fimTick);
     aplicarEfeito(estado, ctx, e, construirEfeito('imune_dano', { duracaoMs: r.conjuracaoMs }), { id: e.id, x: e.x, y: e.y }, null, saida);
     estado.objetos = estado.objetos.filter((o) => o.objetoId !== idDoCirculo(e.id));
-    estado.objetos.push(novoObjeto(idDoCirculo(e.id), 'circulo_retorno', e.x, e.y, { ref: e.id, abertoTick: estado.tick, valor: fimTick }));
+    estado.objetos.push(novoObjeto(idDoCirculo(e.id), 'circulo_retorno', x, y, { ref: e.id, abertoTick: estado.tick, valor: fimTick }));
   }
 
   /** Confere as conjurações do tick; devolve as que acabaram (e como). */
