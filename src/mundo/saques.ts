@@ -13,9 +13,12 @@ import { donoDoAcampamento } from './acampamento';
 import { SELOS, aliadoDoEscudo, protege, seloAtual, type SeloAtivo } from './selos';
 
 import type { RegiaoDoMundo } from './reino';
-import { escolher, criarRng, hashTexto, inteiro } from '../core/rng';
+import { aleatorio, escolher, criarRng, hashTexto, inteiro } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { novoObjeto } from '../world/objeto-novo';
+
+import { largarDropDoSelo, limparDropsAusentes, lootDaIncursao } from './loot-de-selo';
+import { ALCANCE_DA_FOGUEIRA, chanceDeAfastar, recuaDaFogueira } from './repulsao-fogueira';
 
 type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
 
@@ -49,7 +52,7 @@ function saquear(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void
 }
 
 // Cada janela pertence ao relógio do mundo. Restaurar a mesma ficha não sorteia outra incursão.
-export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: RegrasDoSaque): void {
+export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: ContextoSimulacao | (RegrasDoSaque & { contextoDosDrops: () => ContextoSimulacao }), ponto = { x: a.x, y: a.y }): void {
   const inicio = a.simuladoAteMs ?? agora;
   if (inicio > agora) return;
   seloAtual(a, inicio);
@@ -62,6 +65,7 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
     const preset = ctx.conteudo.presets.get(escolher(rng, candidatos));
     if (!preset) continue;
     const nivel = inteiro(rng, ...regiao.nivel);
+    if (a.acesoAteMs > t && aleatorio(rng) * 100 < chanceDeAfastar(a.nivelFogueira ?? 1, nivel)) continue;
     atualizarCirculo(a, t, ctx);
     let atual = seloAtual(a, t);
     let hp = preset.hpBase;
@@ -81,6 +85,7 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
         if (hp <= 0) {
           const anterior = a.xpAusente;
           const acumulado = anterior && anterior.instante + ctx.balance.xp.orbe.prazoMs > t ? anterior.valor : 0;
+          lootDaIncursao(a, 'contextoDosDrops' in ctx ? ctx.contextoDosDrops() : ctx, ponto, preset, nivel, t, dono);
           a.xpAusente = { instante: t, valor: acumulado + Math.max(1, preset.xp) };
           break;
         }
@@ -95,6 +100,7 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
       if (selo?.vida === 0) atual = seloAtual(a, t);
     }
   }
+  limparDropsAusentes(a, agora);
   if (a.xpAusente && a.xpAusente.instante + ctx.balance.xp.orbe.prazoMs <= agora) delete a.xpAusente;
   atualizarCirculo(a, agora, ctx);
   seloAtual(a, agora);
@@ -105,6 +111,10 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   atualizarCirculo(a, agora, ctx);
   let atual = seloAtual(a, agora);
   a.simuladoAteMs = Math.max(a.simuladoAteMs ?? agora, agora);
+  if (a.dropsNoChao) {
+    a.dropsNoChao = a.dropsNoChao.filter(drop => !largarDropDoSelo(estado, ctx, fogo, drop, agora, saida));
+    if (!a.dropsNoChao.length) delete a.dropsNoChao;
+  }
   if (a.xpAusente) {
     const idade = agora - a.xpAusente.instante;
     if (idade < ctx.balance.xp.orbe.prazoMs) {
@@ -134,7 +144,8 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
       saida.push({ t: 'pulsoDeSelo', efeito: 'cura', tick: estado.tick, alvoId: aliado.id, x: aliado.px, y: aliado.py, origem: { x: fogo.x, y: fogo.y } });
     }
   }
-  const raio = fogoAceso(fogo, estado.tick) ? 15 : 6;
+  fogo.nivelFogueira = a.nivelFogueira ?? fogo.nivelFogueira ?? 1;
+  const raio = fogoAceso(fogo, estado.tick) ? ALCANCE_DA_FOGUEIRA : 6;
   for (const e of estado.entidades) {
     if (!vivo(e) || e.invocacao || e.criatura?.donoId) continue;
     const jogador = e.controlador !== 'ia';
@@ -158,7 +169,7 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
         }
       }
     }
-    if (jogador) continue;
+    if (jogador || recuaDaFogueira(e, fogo, estado.tick)) continue;
     if (d <= 4 && atingirDefesa(a, selo, e.nivel)) {
       fogo.impactoRunicoTick = estado.tick;
       const borda = Math.min(3, d * 0.85) / Math.max(d, 0.01);

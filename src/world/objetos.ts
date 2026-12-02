@@ -186,9 +186,10 @@ export function largarItem(
   qtd = 1,
   objetoId = `d:${estado.proximoId++}`,
   ref: string | null = null,
+  prazoMs?: number,
 ): boolean {
   if (ocupada(estado, x, y)) return false;
-  estado.objetos.push(novoObjeto(objetoId, 'item', x, y, { valor: qtd, itemId, ref, largadoTick: estado.tick }));
+  estado.objetos.push(novoObjeto(objetoId, 'item', x, y, { valor: qtd, itemId, ref, largadoTick: estado.tick, ...(prazoMs !== undefined && { prazoMs }) }));
   saida.push({ t: 'objetoSurgiu', tick: estado.tick, objetoId, tipo: 'item', x, y });
   return true;
 }
@@ -218,7 +219,7 @@ export function largarOrbeEfeito(
 }
 
 /** O prazo no chão do drop, em ms (null: não some). Marco 26 (D-122). */
-function prazoNoChaoMs(ctx: ContextoSimulacao, o: ObjetoNoMundo): number | null {
+export function prazoNoChaoMs(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, o: Pick<ObjetoNoMundo, 'tipo' | 'itemId' | 'ref' | 'prazoMs'>): number | null {
   const p = ctx.balance.economia.prazoNoChao;
   switch (o.tipo) {
     case 'orbe_hp':
@@ -230,6 +231,7 @@ function prazoNoChaoMs(ctx: ContextoSimulacao, o: ObjetoNoMundo): number | null 
     case 'orbe_xp':
       return ctx.balance.xp.orbe.prazoMs;
     case 'item': {
+      if (o.prazoMs !== undefined) return o.prazoMs;
       const item = o.itemId ? ctx.conteudo.itens.get(o.itemId) : undefined;
       if (!item || o.ref || item.tipo === 'livro' || item.progressao || RARIDADES.indexOf(item.raridade) >= RARIDADES.indexOf('raro')) return null;
       return p.itemMs;

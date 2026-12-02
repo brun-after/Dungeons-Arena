@@ -1,9 +1,10 @@
 import { limitesDasCriaturas, type Reino } from '../mundo/reino';
 import { t } from '../i18n';
+import { AZUL_BARRACA, TRACADO_BARRACA } from './marcos-do-mapa';
 import { cartografia } from './cartografia';
 
 /** Atlas vetorial: os eixos seguem a mesma projeção do terreno local. */
-export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly string[], escolher: (id: string, nome: string) => void): SVGSVGElement {
+export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly string[], escolher: (id: string, nome: string) => void, acampamentos: readonly string[] = []): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 1000 550');
@@ -27,6 +28,17 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
     const [min, max] = limitesDasCriaturas(reino, r);
     detalhe.textContent = vista ? t('mundo.mapa.niveis', { min, max }) : '· · ·';
     grupo.append(texto, detalhe);
+    if (vista && acampamentos.includes(r.id)) {
+      const barraca = document.createElementNS(ns, 'path');
+      barraca.setAttribute('d', TRACADO_BARRACA);
+      barraca.setAttribute('transform', `translate(${p.x} ${p.y - 28})`);
+      barraca.setAttribute('fill', AZUL_BARRACA);
+      barraca.setAttribute('stroke', '#162438');
+      const titulo = document.createElementNS(ns, 'title');
+      titulo.textContent = t('mapa.marco.acampamento');
+      barraca.append(titulo);
+      grupo.append(barraca);
+    }
     if (vista) {
       grupo.setAttribute('role', 'button'); grupo.setAttribute('tabindex', '0');
       grupo.setAttribute('aria-label', t('mundo.mapa.abrirRegiao', { nome: r.nome }));

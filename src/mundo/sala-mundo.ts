@@ -3,7 +3,7 @@ import { donoDoAcampamento } from './acampamento';
 import { atenderCaixa, avisoDaCaixa } from './acampamento-sala';
 import { ondeRenascer, type LugarDeRenascer } from './renascer';
 import { versaoDoConteudo, type MensagemCliente } from '../arena/protocolo';
-import { SalaDeAcampamentos } from './sala-de-acampamentos';
+import { SalaDeAcampamentos, type RegistroDeAcampamentos } from './sala-de-acampamentos';
 import { type EntradaDePersonagem, type OpcoesSala, type Sessao } from '../arena/sala';
 import { estadoPublico } from '../arena/estado-publico';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
@@ -54,14 +54,10 @@ import type { ExteriorGerado } from '../world/gerador-exterior';
 export const MODO_MUNDO = 'mundo';
 export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
 
-export interface RegistroDeAcampamentos {
-  identidade: string;
-  ficha: FichaDoMundo;
-  salas: Map<string, symbol>;
-  ultimoCheckpoint?: string;
-}
+export type { RegistroDeAcampamentos } from './sala-de-acampamentos';
 
 export interface OpcoesSalaMundo {
+  nivelDoAcampamento?: (identidade: string) => number | undefined;
   grupoDoAcampado?: (identidade: string) => string | null;
   acampados?: Map<string, RegistroDeAcampamentos>;
   gravarAcampamentosAusentes?: (registro: RegistroDeAcampamentos) => void;

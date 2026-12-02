@@ -22,7 +22,7 @@ function acertar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, elemen
   sofrerDano(e, e.controlador === 'ia' ? 12 : 24, estado.tick, fator);
   const efeito = ctx.conteudo.elementos.get(elemento)?.estado;
   if (e.hp <= 0) {
-    if (invasor(e)) e.abatidoPorSelo = true;
+    if (invasor(e)) e.abatidoPorSelo = origemId.slice(5);
   } else if (aplicarEstado && efeito && fator > 0) aplicarEfeito(estado, ctx, e, efeito, { id: origemId, x: origem.x, y: origem.y }, null, saida);
   saida.push({ t: 'pulsoDeSelo', efeito: elemento, tick: estado.tick, alvoId: e.id, x: e.px, y: e.py, origem: { x: origem.x, y: origem.y } });
 }

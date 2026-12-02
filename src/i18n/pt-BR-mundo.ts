@@ -36,6 +36,8 @@ export const textosMundo = {
   'mundo.mapa.oeste': 'Oeste',
   // D-205 (25/11/2026): a cartografia em pergaminho: marcos novos, a legenda curta e o índice dos pontos.
   'mapa.marco.saida': 'Saída',
+  'mapa.marco.acampamento': 'Acampamento',
+  'mundo.mapa.chave.acampamento': 'Acampamento',
   'mapa.marco.retorno': 'Retorno',
   'mapa.marco.caca': 'Caça · Nv. {faixa}',
   'mundo.mapa.travessia': 'Travessia · {lado}',

@@ -226,9 +226,11 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
 
       } else g.drawImage(fundo, ox, oy, fase.largura * escala, fase.altura * escala);
       // Marco 53 (D-203): os marcos do lugar, do tamanho que se lê também ampliado.
+      const marcosVivos = mundo ? marcosDoEstado(estado) : [];
       if (mundo) {
         const lado = 7 / Math.sqrt(zoom);
-        for (const m of [...marcosFixos, ...marcosDoEstado(estado)]) {
+        for (const m of [...marcosFixos, ...marcosVivos]) {
+          if (m.tipo === 'acampamento') continue;
           if (!dentro(m.x, m.y)) continue;
           desenharMarco(g, m.tipo, px(m.x, m.y), py(m.y, m.x), lado);
         }
@@ -250,9 +252,19 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
       for (const o of estado.objetos) if (o.tipo === 'bau' && o.abertoTick === 0) ponto(o.x, o.y, 2, '#d4a017');
       for (const a of estado.armadilhas) if (a.runa || a.reveladaPara.includes(idLocal)) ponto(a.x, a.y, 1.5, '#e67e22');
       // O jogador por último, por cima de todos.
-      for (const e of [...estado.entidades].filter((x) => dentro(x.x, x.y)).sort((a, b) => Number(a.id === idLocal) - Number(b.id === idLocal))) {
+      for (const e of estado.entidades) {
+        if (e.id === idLocal || !dentro(e.x, e.y)) continue;
         const c = marcadorDaEntidade(ctx, idLocal, e, eu, estado);
         if (c) ponto(e.x, e.y, c.r, c.cor);
+      }
+      for (const m of marcosVivos) {
+        if (m.tipo !== 'acampamento' || !dentro(m.x, m.y)) continue;
+        const lado = 12 / Math.sqrt(zoom);
+        desenharMarco(g, m.tipo, px(m.x, m.y), py(m.y, m.x) - lado / 2, lado);
+      }
+      if (eu && dentro(eu.x, eu.y)) {
+        const marcador = marcadorDaEntidade(ctx, idLocal, eu, eu, estado);
+        if (marcador) ponto(eu.x, eu.y, marcador.r, marcador.cor);
       }
       g.restore();
       if (mundo) rosaDosVentos(g, 17, 13, 12);

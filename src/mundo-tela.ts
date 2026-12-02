@@ -46,7 +46,7 @@ import { PORTAL_TEMPORARIO } from './mundo/objetos-mundo';
 import type { ContextoSimulacao } from './core/contexto';
 import { proximaEtapa, type DestinoNoMapa } from './mundo/orientacao';
 import { etapaNoAtlas } from './mundo/orientacao-atlas';
-import { mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
+import { acampamentosNoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
 import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
@@ -436,6 +436,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   let diferencaRelogioMs = 0;
   const horaDaSala = () => Date.now() + diferencaRelogioMs;
   let regioesAcampadas: string[] = [];
+  let pontosAcampados: { regiao: string; x: number; y: number }[] = [];
   let ultimoLugar: Extract<AvisoDoMundo, { tipo: 'lugar' }> | null = null;
   const avisosAntes: AvisoDoMundo[] = [];
   eu.aoMundo = (a) => avisosAntes.push(a);
@@ -518,14 +519,15 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     // Marco 55 (D-208): no Mundo contínuo, o mapa do terreno é o da região da zona, em coordenadas da área dela.
     const ctxDoMapa = noAtlas ? noAtlas.ctxDaRegiao(lugarDoMapa) : ctx;
     const area = noAtlas?.areaDe(lugarDoMapa) ?? { x: 0, y: 0 };
+    const atlasDoMapa = continuo ? noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo) : null;
     const estadoDoMapa = noAtlas ? () => noAtlas.estadoNaRegiao(estadoAtual(), lugarDoMapa) : estadoAtual;
     abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, ctxDoMapa ? { ctx: ctxDoMapa, ctxDe: async (id) => {
-      if (!continuo) return terrenoDe(id);
-      const mundo = noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo);
+      if (!atlasDoMapa) return terrenoDe(id);
+      const mundo = atlasDoMapa;
       const a = mundo.atlas.atlas.areas.get(id.slice('regiao:'.length));
       if (a && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(a.x + a.largura / 2, a.y + a.altura / 2, ESPERA_REGIAO_MS);
       return mundo.ctxDaRegiao(id);
-    }, estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
+    }, acampamentos: acampamentosNoMapa(pontosAcampados, atlasDoMapa), estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
@@ -534,7 +536,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
 
   const tratarAviso = (a: AvisoDoMundo) => {
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
-    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; return; }
+    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; return; }
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
       enviarAcao({a:'grupo',op:'consultar'});

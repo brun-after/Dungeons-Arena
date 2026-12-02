@@ -86,7 +86,7 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
 }
 
 /** O mapa do reino: a grade das regiões, com névoa nas que o personagem ainda não viu. */
-export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { acampamentos?: readonly { regiao: string; x: number; y: number }[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
   if (document.querySelector('.mapa-expandido')) return;
   const d = dialogo(t('mundo.mapa.titulo'));
   d.el.classList.add('mapa-expandido');
@@ -133,7 +133,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   const botoesReinos = new Map<string,HTMLButtonElement>();
   const desenharReino = (mapa: Reino) => {
   grade.textContent='';
-  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }));
+  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, terreno?.acampamentos?.map(a => a.regiao)));
   for(const [id,b] of botoesReinos)b.setAttribute('aria-pressed',String(id===mapa.id));
   grade.style.gridTemplateColumns = `repeat(${String(mapa.largura)}, 1fr)`;
   for (let gy = 0; gy < mapa.altura; gy++) {
@@ -154,6 +154,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
       const marcas: string[] = [];
       for (const m of terreno?.membros ?? []) if (m.lugar === `regiao:${r.id}` || r.estruturas.some(e => m.lugar === `${e.destino.tipo}:${e.destino.id}`)) marcas.push(m.nome);
       if (lugar === `regiao:${r.id}`) marcas.push(t('mundo.mapa.aqui'));
+      if (terreno?.acampamentos?.some(a => a.regiao === r.id)) marcas.push(t('mapa.marco.acampamento'));
       if (vilaSalva === r.id) marcas.push(t('mundo.mapa.vila'));
       if (vista) {
         const b = document.createElement('button');
@@ -229,7 +230,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     const indice = document.createElement('aside');
     indice.className = 'indice-cartografia';
     indice.setAttribute('aria-label', t('mundo.mapa.pontosTerreno'));
-    const canvas = mapaDoLugar(contexto, id === lugar ? terreno.estado : () => null, terreno.idLocal, id, descobertas, terreno.orientacao, undefined, id === lugar ? terreno.andar : undefined, indice);
+    const canvas = mapaDoLugar(contexto, id === lugar ? terreno.estado : () => null, terreno.idLocal, id, descobertas, terreno.orientacao, undefined, id === lugar ? terreno.andar : undefined, indice, terreno.acampamentos?.find(a => id === `regiao:${a.regiao}`));
     // 09/11/2026 (D-143): a janela com zoom é a mesma do Portal temporário (ampliada no celular, o mapa ocupa a tela).
     const { janela, zoom } = janelaComZoom(canvas, d.el, { reduzir: t('mundo.mapa.reduzir'), ampliar: t('mundo.mapa.ampliar') });
     // D-205 (25/11/2026): o mapa e o índice dos pontos lado a lado; a chave curta dos símbolos acima.
@@ -239,7 +240,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     if (indice.childElementCount > 0) prancha.append(indice);
     const legenda = document.createElement('ul');
     legenda.className = 'chaves-cartografia';
-    for (const simbolo of ['eu', 'saida', 'portao', 'ninho', 'ponto'] as const) {
+    for (const simbolo of ['eu', 'acampamento', 'saida', 'portao', 'ninho', 'ponto'] as const) {
       const item = document.createElement('li');
       item.dataset.simbolo = simbolo;
       item.textContent = t(`mundo.mapa.chave.${simbolo}`);

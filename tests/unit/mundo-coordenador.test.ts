@@ -223,10 +223,28 @@ describe('molde do lugar', () => {
   });
 });
 
+it('calcula a média da party entre salas e usa o nível atual de cada personagem', () => {
+  const c = new CoordenadorDoMundo(new Contadora(), CONTEUDO);
+  const sala = { entregar: () => true, definirGrupo: () => true, concluirMercado: () => false, liberarCaida: () => null };
+  let nivel = 21;
+  c.registrarSala('mata', { ...sala, nivelAtual: () => 10 });
+  c.registrarSala('vila', { ...sala, nivelAtual: () => nivel });
+  c.entrar('dono', 'mata');
+  c.entrar('aliado', 'vila');
+  expect(c.nivelDoAcampamento('dono')).toBe(10);
+  c.grupos.criarPorCodigo('dono', 'abc');
+  c.grupos.entrarPorCodigo('aliado', 'abc');
+  expect(c.nivelDoAcampamento('dono')).toBe(15.5);
+  nivel++;
+  expect(c.nivelDoAcampamento('dono')).toBe(16);
+  c.grupos.sair('aliado');
+  expect(c.nivelDoAcampamento('dono')).toBe(10);
+});
+
 it('protege e depois saqueia o acampamento salvo sem abrir sala, inclusive após reinício', async () => {
   const p = new PersistenciaEmMemoria(), c = new CoordenadorDoMundo(p, CONTEUDO), f = ficha();
   const hora = 3600000;
-  f.acampamento = { regiao: 'campos_do_oeste', x: 10, y: 5, ateMs: 12 * hora, acesoAteMs: 12 * hora, simuladoAteMs: 0,
+  f.acampamento = { regiao: 'campos_do_oeste', x: 10, y: 5, nivelFogueira: 23.5, ateMs: 12 * hora, acesoAteMs: 12 * hora, simuladoAteMs: 0,
     caixa: { itens: [{ itemId: 'lenha', invId: 'l', qtd: 99, ref: null }], ouro: 0 },
     selos: [{ tipo: 'vigilia', inicio: 0, ate: hora, vida: 10000 }, { tipo: 'vigilia', inicio: hora, ate: 2 * hora, vida: 10000 }] };
   await p.gravar('local:vigia', 1, f);
@@ -243,6 +261,7 @@ it('protege e depois saqueia o acampamento salvo sem abrir sala, inclusive após
   if (!saqueado) throw new Error('acampamento');
   expect(saqueado.caixa.itens[0]?.qtd ?? 0).toBeLessThan(99);
   expect(saqueado.selos).toHaveLength(0);
+  expect(saqueado.nivelFogueira).toBe(23.5);
   await reiniciado.atualizarAcampamentosAusentes();
   expect((await reiniciado.carregar('local:vigia', 1))?.acampamento).toEqual(saqueado);
 });

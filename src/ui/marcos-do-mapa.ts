@@ -9,11 +9,16 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Fase, TipoPredio } from '../world/fase';
+import { ehDeAcampamento } from '../world/fogo-aceso';
 import { REF_NOTURNO } from '../mundo/vila-noite';
 import { t, type ChaveTexto } from '../i18n';
 import { FONTE_DO_JOGO } from './runa-texto';
 
-export type TipoDeMarco = 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'noturno' | 'ninho' | 'saida' | 'caca';
+export type TipoDeMarco = 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'acampamento' | 'noturno' | 'ninho' | 'saida' | 'caca';
+
+// Silhueta com entrada aberta, compartilhada pelo canvas do terreno e pelo atlas SVG.
+export const TRACADO_BARRACA = 'M -10 8 L -2 -8 L 4 -9 L 11 6 L 5 9 L -2 -3 L -6 8 Z';
+export const AZUL_BARRACA = '#58baff';
 
 export interface MarcoDoMapa {
   tipo: TipoDeMarco;
@@ -72,7 +77,8 @@ export function marcosDeCaca(ctx: Pick<ContextoSimulacao, 'fase' | 'conteudo'>):
 export function marcosDoEstado(estado: EstadoJogo): MarcoDoMapa[] {
   const marcos: MarcoDoMapa[] = [];
   for (const o of estado.objetos) {
-    if (o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'fogueira') marcos.push({ tipo: o.tipo, x: o.x, y: o.y });
+    if (o.tipo === 'fogueira' && ehDeAcampamento(o)) marcos.push({ tipo: 'acampamento', x: o.x, y: o.y, rotulo: t('mapa.marco.acampamento') });
+    else if (o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'fogueira') marcos.push({ tipo: o.tipo, x: o.x, y: o.y });
     else if (o.tipo === 'loja' && o.ref === REF_NOTURNO) marcos.push({ tipo: 'noturno', x: o.x, y: o.y, rotulo: t('mapa.predio.noturno') });
     else if (o.tipo === 'porta_estrutura') marcos.push({ tipo: 'masmorra', x: o.x, y: o.y });
   }
@@ -90,6 +96,7 @@ const COR_PREDIO: Readonly<Record<TipoPredio, string>> = {
 /** A cor do rótulo do marco no mapa grande. */
 export function corDoMarco(tipo: TipoDeMarco): string {
   if (tipo in COR_PREDIO) return COR_PREDIO[tipo as TipoPredio];
+  if (tipo === 'acampamento') return AZUL_BARRACA;
   if (tipo === 'portao') return '#ffd77a';
   if (tipo === 'noturno') return '#c9a0ff';
   if (tipo === 'ninho') return '#ff8a6a';
@@ -185,6 +192,14 @@ export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x:
     g.closePath();
     g.fill();
     g.stroke();
+  } else if (tipo === 'acampamento') {
+    g.translate(x, y);
+    g.scale(l / 21, l / 21);
+    const barraca = new Path2D(TRACADO_BARRACA);
+    g.fillStyle = AZUL_BARRACA;
+    g.lineWidth = 2;
+    g.stroke(barraca);
+    g.fill(barraca);
   } else if (tipo === 'fogueira' || tipo === 'noturno') {
     // A chama (a lanterna do vendedor da noite, em lilás).
     g.fillStyle = tipo === 'fogueira' ? '#ff9a3c' : '#c9a0ff';

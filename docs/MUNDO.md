@@ -352,8 +352,8 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 
 - **Ver no escuro.** Sem luz, você vê os inimigos a até 3 células; com a tocha ou perto do fogo, a até 10. No escuro,
   os monstros também enxergam pela metade, mas quem leva a tocha é visto de longe.
-- **A tocha.** Atrai os monstros de nível maior que o seu e afasta os de nível menor (eles não chegam a menos de 5
-  células, a menos que você os ataque). Os do seu nível decidem na sorte. Quando o tempo acaba, ela queima a sua mana
+- **A tocha.** Atrai os monstros de nível maior que o seu e afasta metade dos de nível menor a uma distância de 5
+  células. Os demais podem avançar com cautela. Atacar uma criatura pode provocá-la. Os do seu nível decidem na sorte. Quando o tempo acaba, ela queima a sua mana
   até apagar.
 - **O que a noite muda.** Dá mais XP e mais saque. Morrer na noite fechada não deixa túmulo.
 - **Montar e guardar.** No ermo, use **Acampar**. Cada personagem pode manter um acampamento por região.
@@ -361,14 +361,21 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   Pelo baú, também é possível abrir um compartimento compartilhado com a party. Cada membro que o utiliza acrescenta
   mais duas mochilas de capacidade. Acampamentos com itens permanecem no local. Um acampamento vazio expira após 120 minutos.
 - **Passar a noite.** Golpeie árvores para obter lenha e madeira antiga, rochas para minério e cristal, e arbustos para ervas e seiva. Nas regiões seguras, as criaturas são a principal fonte de suprimentos. Nas perigosas, a coleta rende mais por golpe. Três feixes acendem a fogueira até o amanhecer.
-  Depois, recolha a fogueira usada e abasteça de novo. Descansar perto do fogo à noite recupera vida e mana,
-  mas a luz também atrai criaturas.
+  Depois, recolha as brasas e abasteça de novo. Descansar perto do fogo à noite recupera vida e mana
+  e pode render um bônus de dano ao amanhecer. A luz atrai criaturas. Ao chegarem a 15 células, 70% dos monstros de nível igual
+  ou inferior ao do acampamento recuam. O nível é a média da party do dono, ou o nível dele quando joga sozinho.
+  Cada nível de vantagem do monstro reduz o afastamento em 5 pontos percentuais. Com 14 níveis a mais, ele pode avançar sempre.
+  Com o dono offline, vale a última média registrada. A mesma chance de recuo vale nas incursões com a sala inativa.
 - **Defender o baú.** O acampamento ganha um círculo fraco a cada amanhecer. Invasores podem rompê-lo,
   atravessar e saquear. Use magias conhecidas para inscrever selos adicionais. O totem central mostra o tempo do fogo, a magia,
   o combustível e a ordem dos selos. Cada unidade de material compra um dia de proteção no fim da fila.
   Apenas o primeiro selo atua. Se ele quebrar antes do prazo, o próximo ativa no instante da ruptura e começa a contar sua duração completa, inclusive com o dono offline.
   Sair da região ou desconectar mantém essa ordem. Mesmo com a sala fechada, a cada cinco minutos reais
   há chance de incursão de uma criatura da região. A fogueira acesa aumenta essa chance.
+  Em abates das barreiras, itens raros ou melhores e itens de nível igual ou superior à média menos três vão direto
+  para o baú pessoal. Se uma pilha não couber, o acampamento tenta o compartimento da party. Excedentes ficam no chão
+  com o prazo normal do item. Itens comuns abaixo desse corte somem em cinco segundos. O XP fica público por três minutos.
+  A barraca azul localiza o acampamento no terreno e no minimapa. O atlas também marca as regiões onde você acampou.
   Quem atravessa as defesas pode levar uma unidade do baú pessoal ou, se ele estiver vazio, do compartilhado.
   Vigília, Guarda, Bastião e Fortaleza são neutros e bloqueiam inimigos até os níveis 15, 35, 60 e 100.
   Sem reforços, um selo neutro se rompe no 60º golpe de uma criatura do nível máximo protegido. Um elemental se rompe no 30º. Criaturas de nível menor podem causar menos desgaste. O círculo diário básico resiste a pelo menos quatro golpes.
