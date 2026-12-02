@@ -138,8 +138,8 @@
           "tipo": "castelo",
           "x": 77,
           "y": 71,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_nevoa_serena"
@@ -246,8 +246,8 @@
           "id": "porta_galeria_dos_ossos_brancos",
           "nome": "Galeria dos Ossos Brancos",
           "tipo": "mina",
-          "x": 38,
-          "y": 163,
+          "x": 40,
+          "y": 170,
           "largura": 5,
           "altura": 4,
           "destino": {

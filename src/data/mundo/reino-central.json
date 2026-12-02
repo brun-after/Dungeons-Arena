@@ -399,10 +399,10 @@
           "id": "porta_fortaleza_da_lua_velada",
           "nome": "Fortaleza da Lua Velada",
           "tipo": "castelo",
-          "x": 32,
-          "y": 127,
-          "largura": 5,
-          "altura": 4,
+          "x": 50,
+          "y": 110,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_lua_velada"
@@ -579,8 +579,8 @@
           "id": "porta_santuario_das_sombras_longas",
           "nome": "Santuário das Sombras Longas",
           "tipo": "templo",
-          "x": 104,
-          "y": 211,
+          "x": 94,
+          "y": 206,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -749,8 +749,8 @@
           "tipo": "castelo",
           "x": 52,
           "y": 123,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_das_raizes_fundas"
@@ -1088,8 +1088,8 @@
           "tipo": "castelo",
           "x": 67,
           "y": 166,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_do_sino_partido"
@@ -1307,8 +1307,8 @@
           "id": "porta_gruta_do_lago_fundo",
           "nome": "Gruta do Lago Fundo",
           "tipo": "caverna",
-          "x": 164,
-          "y": 271,
+          "x": 168,
+          "y": 252,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1322,8 +1322,8 @@
           "tipo": "castelo",
           "x": 254,
           "y": 207,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_das_aguas_mortas"
@@ -1451,8 +1451,8 @@
           "id": "porta_minas_rei_goblin",
           "nome": "Minas do Rei Goblin",
           "tipo": "mina",
-          "x": 211,
-          "y": 206,
+          "x": 210,
+          "y": 198,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1516,8 +1516,8 @@
           "id": "porta_santuario_da_nevoa_serena",
           "nome": "Santuário da Névoa Serena",
           "tipo": "templo",
-          "x": 155,
-          "y": 23,
+          "x": 184,
+          "y": 12,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1687,10 +1687,10 @@
           "id": "porta_fortaleza_do_sal_negro",
           "nome": "Fortaleza do Sal Negro",
           "tipo": "castelo",
-          "x": 225,
-          "y": 99,
-          "largura": 5,
-          "altura": 4,
+          "x": 224,
+          "y": 94,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_do_sal_negro"
@@ -1838,8 +1838,8 @@
           "id": "porta_torre_das_fontes_mudas",
           "nome": "Torre das Fontes Mudas",
           "tipo": "torre",
-          "x": 257,
-          "y": 135,
+          "x": 252,
+          "y": 130,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1870,6 +1870,14 @@
           24,
           29
         ]
+      ],
+      "terrenos": [
+        {
+          "tipo": "campo_eletrico",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     },
     {
@@ -1917,8 +1925,8 @@
           "tipo": "castelo",
           "x": 275,
           "y": 94,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_do_sol_palido"
@@ -1962,6 +1970,14 @@
             "tipo": "masmorra",
             "id": "santuario_dos_votos_quebrados"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "agua",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2015,8 +2031,8 @@
           "id": "porta_gruta_do_ultimo_vigia",
           "nome": "Gruta do Último Vigia",
           "tipo": "caverna",
-          "x": 150,
-          "y": 260,
+          "x": 144,
+          "y": 244,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -2030,8 +2046,8 @@
           "tipo": "castelo",
           "x": 61,
           "y": 275,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_ecos_perdidos"
@@ -2049,6 +2065,14 @@
             "tipo": "masmorra",
             "id": "galeria_do_sal_negro"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "campo_eletrico",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2154,6 +2178,14 @@
           24,
           29
         ]
+      ],
+      "terrenos": [
+        {
+          "tipo": "brasas",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     },
     {
@@ -2198,8 +2230,8 @@
           "tipo": "castelo",
           "x": 181,
           "y": 195,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_reis_de_barro"
@@ -2244,6 +2276,14 @@
             "id": "santuario_das_cinzas_vivas"
           }
         }
+      ],
+      "terrenos": [
+        {
+          "tipo": "gelo_fino",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     },
     {
@@ -2282,8 +2322,8 @@
           "id": "porta_torre_dos_veus_de_gelo",
           "nome": "Torre dos Véus de Gelo",
           "tipo": "torre",
-          "x": 22,
-          "y": 174,
+          "x": 18,
+          "y": 186,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -2310,8 +2350,8 @@
           "tipo": "castelo",
           "x": 235,
           "y": 82,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_do_olho_de_pedra"
@@ -2321,14 +2361,22 @@
           "id": "porta_galeria_dos_ecos_perdidos",
           "nome": "Galeria dos Ecos Perdidos",
           "tipo": "mina",
-          "x": 175,
-          "y": 42,
+          "x": 182,
+          "y": 46,
           "largura": 5,
           "altura": 4,
           "destino": {
             "tipo": "masmorra",
             "id": "galeria_dos_ecos_perdidos"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "agua",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2432,6 +2480,14 @@
           24,
           30
         ]
+      ],
+      "terrenos": [
+        {
+          "tipo": "agua",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     },
     {
@@ -2479,8 +2535,8 @@
           "tipo": "castelo",
           "x": 196,
           "y": 31,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_ventos_frios"
@@ -2524,6 +2580,14 @@
             "tipo": "masmorra",
             "id": "santuario_dos_fios_de_prata"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "miasma",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2583,8 +2647,8 @@
           "id": "porta_gruta_das_aguas_mortas",
           "nome": "Gruta das Águas Mortas",
           "tipo": "caverna",
-          "x": 273,
-          "y": 158,
+          "x": 254,
+          "y": 176,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -2598,8 +2662,8 @@
           "tipo": "castelo",
           "x": 37,
           "y": 92,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_chama_azul"
@@ -2617,6 +2681,14 @@
             "tipo": "masmorra",
             "id": "galeria_do_olho_de_pedra"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "campo_eletrico",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2657,8 +2729,8 @@
           "id": "porta_cripta_da_nevoa_serena",
           "nome": "Cripta da Névoa Serena",
           "tipo": "cripta",
-          "x": 25,
-          "y": 135,
+          "x": 18,
+          "y": 118,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -2715,6 +2787,14 @@
           24,
           30
         ]
+      ],
+      "terrenos": [
+        {
+          "tipo": "campo_eletrico",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     },
     {
@@ -2759,8 +2839,8 @@
           "tipo": "castelo",
           "x": 256,
           "y": 253,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_das_mares_secas"
@@ -2804,6 +2884,14 @@
             "tipo": "masmorra",
             "id": "santuario_das_fontes_mudas"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "gelo_fino",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2877,8 +2965,8 @@
           "tipo": "castelo",
           "x": 107,
           "y": 234,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_das_sombras_longas"
@@ -2896,6 +2984,14 @@
             "tipo": "masmorra",
             "id": "galeria_da_chama_azul"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "agua",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -2942,8 +3038,8 @@
           "id": "porta_cripta_dos_votos_quebrados",
           "nome": "Cripta dos Votos Quebrados",
           "tipo": "cripta",
-          "x": 272,
-          "y": 144,
+          "x": 254,
+          "y": 128,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -2981,8 +3077,8 @@
           "id": "porta_gruta_dos_ecos_perdidos",
           "nome": "Gruta dos Ecos Perdidos",
           "tipo": "caverna",
-          "x": 25,
-          "y": 155,
+          "x": 12,
+          "y": 184,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -3000,6 +3096,14 @@
           24,
           30
         ]
+      ],
+      "terrenos": [
+        {
+          "tipo": "campo_eletrico",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     },
     {
@@ -3047,8 +3151,8 @@
           "tipo": "castelo",
           "x": 277,
           "y": 71,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_ossos_brancos"
@@ -3092,6 +3196,14 @@
             "tipo": "masmorra",
             "id": "santuario_das_tres_luas"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "miasma",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -3159,8 +3271,8 @@
           "tipo": "castelo",
           "x": 142,
           "y": 197,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_lanca_rubra"
@@ -3170,14 +3282,22 @@
           "id": "porta_galeria_das_sombras_longas",
           "nome": "Galeria das Sombras Longas",
           "tipo": "mina",
-          "x": 140,
-          "y": 275,
+          "x": 120,
+          "y": 268,
           "largura": 5,
           "altura": 4,
           "destino": {
             "tipo": "masmorra",
             "id": "galeria_das_sombras_longas"
           }
+        }
+      ],
+      "terrenos": [
+        {
+          "tipo": "agua",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
         }
       ]
     },
@@ -3282,6 +3402,14 @@
           24,
           29
         ]
+      ],
+      "terrenos": [
+        {
+          "tipo": "agua",
+          "perto": "livre",
+          "quantidade": 3,
+          "raio": 2
+        }
       ]
     }
   ],

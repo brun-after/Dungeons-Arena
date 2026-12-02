@@ -177,7 +177,7 @@ describe('D-142: vilas e travessia', () => {
     const atlas = reinoDoConteudo(CONTEUDO);
     const dunas = obter(regiaoPorId(atlas, 'dunas_do_poente'));
     const garganta = obter(regiaoPorId(atlas, 'garganta_do_sol'));
-    expect(vizinha(atlas, dunas, 'oeste')?.id).toBe('colinas_do_sudeste');
+    expect(vizinha(atlas, dunas, 'oeste')?.id).toBe('terracos_do_poente');
     expect(vizinha(atlas, dunas, 'norte')?.id).toBe('mar_de_areia');
     expect(vizinha(atlas, dunas, 'leste')).toBeFalsy();
     expect(vizinha(atlas, garganta, 'leste')?.id).toBe('eclipse_baluarte');

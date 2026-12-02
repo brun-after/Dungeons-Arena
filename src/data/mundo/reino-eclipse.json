@@ -196,8 +196,8 @@
           "id": "porta_torre_do_sino_partido",
           "nome": "Torre do Sino Partido",
           "tipo": "torre",
-          "x": 47,
-          "y": 149,
+          "x": 58,
+          "y": 156,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -209,8 +209,8 @@
           "id": "porta_gruta_dos_ventos_frios",
           "nome": "Gruta dos Ventos Frios",
           "tipo": "caverna",
-          "x": 238,
-          "y": 158,
+          "x": 230,
+          "y": 164,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -357,10 +357,10 @@
           "id": "porta_fortaleza_da_rocha_oca",
           "nome": "Fortaleza da Rocha Oca",
           "tipo": "castelo",
-          "x": 161,
-          "y": 258,
-          "largura": 5,
-          "altura": 4,
+          "x": 166,
+          "y": 248,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_rocha_oca"
@@ -720,8 +720,8 @@
           "tipo": "castelo",
           "x": 118,
           "y": 93,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_votos_quebrados"
@@ -884,8 +884,8 @@
           "id": "dominio_almas_entrada",
           "nome": "Domínio: Pântano das Almas",
           "tipo": "templo",
-          "x": 115,
-          "y": 230,
+          "x": 114,
+          "y": 228,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -939,8 +939,8 @@
           "tipo": "castelo",
           "x": 236,
           "y": 229,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_estrela_caida"
@@ -1319,8 +1319,8 @@
           "tipo": "castelo",
           "x": 282,
           "y": 39,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_das_cinzas_vivas"
@@ -1330,8 +1330,8 @@
           "id": "porta_galeria_dos_votos_quebrados",
           "nome": "Galeria dos Votos Quebrados",
           "tipo": "mina",
-          "x": 148,
-          "y": 318,
+          "x": 138,
+          "y": 324,
           "largura": 5,
           "altura": 4,
           "destino": {
@@ -1529,7 +1529,7 @@
           "id": "porta_torre_dos_ecos_perdidos",
           "nome": "Torre dos Ecos Perdidos",
           "tipo": "torre",
-          "x": 316,
+          "x": 312,
           "y": 190,
           "largura": 5,
           "altura": 4,
@@ -1542,7 +1542,7 @@
           "id": "porta_gruta_dos_ossos_brancos",
           "nome": "Gruta dos Ossos Brancos",
           "tipo": "caverna",
-          "x": 326,
+          "x": 324,
           "y": 158,
           "largura": 5,
           "altura": 4,
@@ -1557,8 +1557,8 @@
           "tipo": "castelo",
           "x": 49,
           "y": 33,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_nove_arcos"
@@ -1700,8 +1700,8 @@
           "id": "dominio_cinza_entrada",
           "nome": "Domínio: Campos de Cinza",
           "tipo": "templo",
-          "x": 115,
-          "y": 230,
+          "x": 114,
+          "y": 228,
           "largura": 7,
           "altura": 5,
           "destino": {
@@ -1916,8 +1916,8 @@
           "tipo": "castelo",
           "x": 209,
           "y": 46,
-          "largura": 5,
-          "altura": 4,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_dos_fios_de_prata"
@@ -2136,10 +2136,10 @@
           "id": "porta_fortaleza_da_coroa_vazia",
           "nome": "Fortaleza da Coroa Vazia",
           "tipo": "castelo",
-          "x": 159,
-          "y": 280,
-          "largura": 5,
-          "altura": 4,
+          "x": 158,
+          "y": 278,
+          "largura": 9,
+          "altura": 6,
           "destino": {
             "tipo": "masmorra",
             "id": "fortaleza_da_coroa_vazia"
