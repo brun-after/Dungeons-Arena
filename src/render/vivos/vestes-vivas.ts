@@ -58,7 +58,7 @@ export function lerChaveDaVeste(chave: string): { peca: PecaDeArmadura; proposit
 }
 
 /** Mede a pele ligada ao osso Head, sem cabelo ou capuz, na pose de referência. */
-export function encaixeDaCabeca(ossos: Ossos, modelo: THREE.Object3D): THREE.Matrix4 | null {
+export function encaixeDaCabeca(ossos: Ossos, modelo: THREE.Object3D, suporte = 'Head'): THREE.Matrix4 | null {
   const pele = modelo.getObjectByName('SuperHero_Male') ?? modelo.getObjectByName('Superhero_Female');
   const osso = ossos.get('Head');
   if (!(pele instanceof THREE.SkinnedMesh) || !osso) return null;
@@ -67,18 +67,24 @@ export function encaixeDaCabeca(ossos: Ossos, modelo: THREE.Object3D): THREE.Mat
   const indices = geometria.getAttribute('skinIndex'), pesos = geometria.getAttribute('skinWeight');
   if (indice < 0) return null;
   const limites = new THREE.Box3(), ponto = new THREE.Vector3();
+  const posicoes = geometria.getAttribute('position');
   for (let i = 0; i < indices.count; i++) {
     if (indices.getX(i) !== indice || pesos.getX(i) < 0.6) continue;
-    limites.expandByPoint(pele.localToWorld(pele.getVertexPosition(i, ponto)));
+    limites.expandByPoint(ponto.fromBufferAttribute(posicoes,i));
   }
   if (limites.isEmpty()) return null;
+  // Medir antes da animação mantém os eixos do rosto mesmo quando o idle vira ou inclina a cabeça.
+  const apoio = ossos.get(suporte);
+  if (!apoio) return null;
+  const inversa = pele.skeleton.boneInverses[pele.skeleton.bones.indexOf(apoio)];
+  if (!inversa) return null;
   const c = new Corpo(ossos);
-  const tamanho = limites.getSize(new THREE.Vector3());
+  const origem = c.p('Head').addScaledVector(new THREE.Vector3(0,0.105,0.012),c.u);
+  const escala = limites.getSize(new THREE.Vector3()).divide(new THREE.Vector3(0.24,0.30,0.28)).divideScalar(c.u);
   const centro = limites.getCenter(new THREE.Vector3());
-  const origem = c.p('Head').add(new THREE.Vector3(0, 0.105, 0.012).multiplyScalar(c.u));
-  // O casco de referência tem 24 × 30 × 28 cm. Reservar folga para o forro.
-  const escala = tamanho.multiplyScalar(1.07 / c.u).divide(new THREE.Vector3(0.24, 0.30, 0.28)).clampScalar(0.68, 1.12);
-  return new THREE.Matrix4().makeTranslation(centro).scale(escala).multiply(new THREE.Matrix4().makeTranslation(origem.negate()));
+  return apoio.matrixWorld.clone().multiply(inversa).multiply(pele.bindMatrix)
+    .multiply(new THREE.Matrix4().makeTranslation(centro)).scale(escala)
+    .multiply(new THREE.Matrix4().makeTranslation(origem.negate()));
 }
 
 /** Monta a peça da chave nos ossos (em repouso): o kit do propósito, o estilo e a marca. */
