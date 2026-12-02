@@ -91,7 +91,6 @@ function partilhaDeGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Enti
 function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, saida: EventoSimulacao[], quemAbateu?: Entidade): void {
   if (morto.xpBase <= 0) return;
   if (morto.abatidoPorSelo) {
-    delete morto.abatidoPorSelo;
     largarOrbeXp(estado, null, Math.max(1, Math.round(morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates)), 1, morto.x, morto.y, saida);
     return;
   }
@@ -165,6 +164,11 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.
     espalharAoMorrer(estado, ctx, e, saida);
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).
+    const selo = e.abatidoPorSelo;
+    const entregar: EntregarDrop = (itemId, qtd = 1, ref = null) => {
+      if (selo) saida.push({ t: 'itemDoSelo', tick: estado.tick, objetoId: selo, x: e.x, y: e.y, itemId, qtd, ref });
+      else largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd, undefined, ref));
+    };
     const quemAbateu = porId ? buscarEntidade(estado, porId.id) : undefined;
     if (e.controlador !== 'ia' || e.invocacao) colherMorto(estado, ctx, e, quemAbateu, saida);
     // Marco 28 (D-127): os marcos do atributo de classe que agem na morte (Legião, Faro do falcão).
@@ -203,7 +207,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       // Marco 40 (D-163): a skill que abateu conta para o Fôlego (combos de papel).
       if (quemAbateu.ultimaDePapel && abate.golpe?.id === quemAbateu.ultimaDePapel.id) quemAbateu.ultimaDePapel.abateu = true;
       // Marco 18 (D-070): os drops que só existem nesta situação.
-      sortearOrigensRaras(estado, ctx, abate, saida);
+      sortearOrigensRaras(estado, ctx, abate, saida, entregar);
     }
 
     if (e.controlador === 'ia') {
@@ -214,11 +218,12 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       // Marco 45 (D-182): o estilhaço, a fome dos Famintos e os objetos de arena dos chefes.
       aoCair(estado, ctx, e, saida);
       concederXp(estado, ctx, e, saida, quemAbateu);
+      delete e.abatidoPorSelo;
       // Boss morto abre a passagem (§2.1, marco 10A-1).
       aoMorrerBoss(estado, ctx, e, saida);
       // Invocações não soltam nada nem voltam (§2.9). Marco 39 (12/11/2026, D-145): onde o modo manda (o Mundo), o
       // renascido também solta, com o ouro e os itens reduzidos pelo desgaste do XP.
-      if (!e.invocacao && !e.criatura?.donoId && (e.abates === 0 || ctx.modo.dropsDeRenascido)) largarDrops(estado, ctx, e, saida, quemAbateu);
+      if (!e.invocacao && !e.criatura?.donoId && (e.abates === 0 || ctx.modo.dropsDeRenascido)) largarDrops(estado, ctx, e, saida, entregar, quemAbateu);
       // Dominação (§2.9, marco 8A-2): volta do lado de quem a marcou, em vez de sair do mundo.
       if (tentarDominar(estado, ctx, e, saida)) {
         e.morto = false;
@@ -253,7 +258,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       // (com o decaimento por abates, contra o farm) e, na primeira queda, o drop.
       if (ctx.modo.recompensaJogador && e.xpBase > 0) {
         concederXp(estado, ctx, e, saida, quemAbateu);
-        if (e.abates === 0) largarDrops(estado, ctx, e, saida);
+        if (e.abates === 0) largarDrops(estado, ctx, e, saida, entregar);
       }
     }
     if (e.controlador !== 'ia' && podeRespawnar(ctx.modo)) {
@@ -285,7 +290,7 @@ function penalizar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, said
  * Drops só na primeira morte (§2.10), sorteados pelo PRNG do estado: orbe de HP ou de recurso e,
  * num sorteio independente, um item (marco 6, só onde o modo solta itens).
  */
-function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], quem?: Entidade): void {
+function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], entregar: EntregarDrop, quem?: Entidade): void {
   if (!ctx.modo.objetosDeFase) return;
   const d = ctx.balance.drops;
   if (aleatorio(estado.rng) < d.chanceOrbeHp) {
@@ -305,11 +310,18 @@ function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
   const lootMult = (lootPctEm(ctx.modo, e.x, e.y) / 100) * renascido * recompensaDaNoite(ctx);
   const ouro = Math.round(e.xpBase * d.ouroPorXp * (0.5 + aleatorio(estado.rng)) * fatoresDoMundo(estado, ctx).recompensa * lootMult);
   if (ouro > 0) largarPerto(ctx, e.x, e.y, (x, y) => largarOuro(estado, ouro, x, y, saida));
+  sortearItensDoAbate(estado, ctx, e, entregar, lootMult, renascido, quem);
+}
+
+type EntregarDrop = (itemId: string, qtd?: number, ref?: string | null) => void;
+
+export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop, lootMult: number, renascido: number, quem?: Entidade): void {
+  const d = ctx.balance.drops;
   // Marco 14: livro raro, com uma habilidade gerada pela semente no nível do inimigo (D-057).
   const livro = ctx.conteudo.itens.get(ID_LIVRO_RARO);
   if (livro && aleatorio(estado.rng) < ctx.balance.geracao.chanceLivroRaro) {
     const ref = idGerada(proximoU32(estado.rng), e.nivel);
-    largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, livro.id, x, y, saida, 1, undefined, ref));
+    entregar(livro.id, 1, ref);
   }
   const boss = e.arquetipo === 'boss';
   // D-075: essências temáticas têm sorteio independente, sem deslocar o RNG do combate e do loot existente.
@@ -319,25 +331,25 @@ function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
     const familias = [...new Set([e.ataqueBasico, ...e.habilidades].map((h) => familiaDaHabilidade(ctx, h)).filter(Boolean))];
     const familia = boss ? 'fusao' : familias[inteiro(rngEssencia, 0, Math.max(0, familias.length - 1))] ?? 'arcana';
     const essencia = ctx.conteudo.itens.get(`essencia_${familia}`);
-    if (essencia) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, essencia.id, x, y, saida));
+    if (essencia) entregar(essencia.id);
   }
-  largarMateriais(estado, ctx, e, saida);
-  largarRunaElemental(estado, ctx, e, saida);
-  largarDaForja(estado, ctx, e, saida);
+  largarMateriais(estado, ctx, e, entregar);
+  largarRunaElemental(estado, ctx, e, entregar);
+  largarDaForja(estado, ctx, e, entregar);
   // Marco 47 (20/11/2026, D-190): as peças de armadura, com a garantia contra azar de quem leva o crédito.
-  for (const id of pecasDoAbate(estado, ctx, e, creditado(estado, quem), lootMult, renascido)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, id, x, y, saida));
+  for (const id of pecasDoAbate(estado, ctx, e, creditado(estado, quem), lootMult, renascido)) entregar(id);
   if (aleatorio(estado.rng) >= Math.min(1, (boss ? d.chanceItemBoss : d.chanceItem) * lootMult)) return;
   // Marco 27 (D-126): a sorte do Aventureiro nos pergaminhos (de quem abateu, ou do dono da invocação).
   const item = sortearItem(estado, ctx, boss, e.nivel, sorteDePergaminhoPct(ctx, quem ? creditado(estado, quem) : undefined));
   if (!item) return;
-  largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, item.id, x, y, saida));
+  entregar(item.id);
 }
 
 /**
  * Marco 30 (30/10/2026, D-129): os materiais que o preset deixa (no Mundo, a tabela do reino), com um RNG próprio pela
  * instância (não desloca o RNG do combate nem o do loot).
  */
-function largarMateriais(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
+function largarMateriais(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop): void {
   // 09/11/2026 (D-143): a lista do preset e a de todos (`*`, o fragmento de portal do Mundo).
   const lista = [...(ctx.modo.materiaisDeInimigos?.[e.preset] ?? []), ...(ctx.modo.materiaisDeInimigos?.[QUALQUER_PRESET] ?? [])];
   if (ctx.modo.acampamento && ctx.fase.exterior && !e.bolsa && !e.invocacao && !e.criatura?.donoId) {
@@ -346,13 +358,13 @@ function largarMateriais(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
     if (aleatorio(sorte) < { seguro: 0.75, normal: 0.42, perigoso: 0.22 }[perigo]) {
       const materiais = ['lenha', 'madeira_antiga', 'minerio_ferro', 'erva_lunar', 'cristal_arcano'];
       const item = materiais[inteiro(sorte, 0, materiais.length - 1)];
-      if (item) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, item, x, y, saida, item === 'lenha' ? 3 : 1));
+      if (item) entregar(item, item === 'lenha' ? 3 : 1);
     }
   }
   if (lista.length === 0) return;
   const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/material`));
   for (const m of lista) {
-    if (aleatorio(rng) * 100 < m.chancePct) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, m.itemId, x, y, saida));
+    if (aleatorio(rng) * 100 < m.chancePct) entregar(m.itemId);
   }
 }
 
@@ -360,7 +372,7 @@ function largarMateriais(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
  * Marco 50 (21/11/2026, D-196): a runa elemental cai da criatura do elemento (o de uma das skills dela, sorteado), com
  * um RNG próprio pela instância. Só onde o estudo avança (as runas são da alquimia).
  */
-function largarRunaElemental(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
+function largarRunaElemental(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop): void {
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) return;
   const elementos = [...new Set([e.ataqueBasico, ...e.habilidades].map((h) => definicaoDe(ctx, h)?.base.elemento).filter((x): x is Elemento => !!x))];
   if (elementos.length === 0) return;
@@ -368,15 +380,15 @@ function largarRunaElemental(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/runa`));
   if (aleatorio(rng) * 100 >= (e.arquetipo === 'boss' ? r.chefePct : r.chancePct)) return;
   const item = ctx.conteudo.itens.get(`runa_${elementos[inteiro(rng, 0, elementos.length - 1)] ?? ''}`);
-  if (item) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, item.id, x, y, saida));
+  if (item) entregar(item.id);
 }
 
 /** Marco 51 (21/11/2026, D-197): a receita da forja e o material da dimensão, onde o estudo avança. */
-function largarDaForja(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
+function largarDaForja(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, entregar: EntregarDrop): void {
   if (!ctx.modo.sobrevivencia.estudoAvanca || e.bolsa) return;
   const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/forja`));
   const noNinho = ninhoDe(ctx.fase.ninhos, e.preset, e.x, e.y) !== null; // Marco 53 (D-203)
-  for (const id of dropsDaForja(ctx, e.preset, e.arquetipo === 'boss', rng, noNinho, ctx.fase.dimensaoDominante)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, id, x, y, saida));
+  for (const id of dropsDaForja(ctx, e.preset, e.arquetipo === 'boss', rng, noNinho, ctx.fase.dimensaoDominante)) entregar(id);
 }
 
 function celulaLivreParaRenascer(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: { x: number; y: number }): { x: number; y: number } {

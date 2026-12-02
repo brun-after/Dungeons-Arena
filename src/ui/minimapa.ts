@@ -230,7 +230,7 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
         const lado = 7 / Math.sqrt(zoom);
         for (const m of [...marcosFixos, ...marcosDoEstado(estado)]) {
           if (!dentro(m.x, m.y)) continue;
-          desenharMarco(g, m.tipo, px(m.x, m.y), py(m.y, m.x), lado);
+          desenharMarco(g, m.tipo, px(m.x, m.y), py(m.y, m.x), m.tipo === 'acampamento' ? lado * 1.6 : lado);
         }
       }
       // Portas e saída: pontos fixos, para a orientação.

@@ -372,6 +372,10 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   Apenas o primeiro selo atua. Se ele quebrar antes do prazo, o próximo ativa no instante da ruptura e começa a contar sua duração completa, inclusive com o dono offline.
   Sair da região ou desconectar mantém essa ordem. Mesmo com a sala fechada, a cada cinco minutos reais
   há chance de incursão de uma criatura da região. A fogueira acesa aumenta essa chance.
+  Em abates das barreiras, itens raros ou melhores e itens de nível igual ou superior à média menos três vão direto
+  para o baú pessoal. Se uma pilha não couber, o acampamento tenta o compartimento da party. Excedentes ficam no chão
+  com o prazo normal do item. Itens comuns abaixo desse corte somem em cinco segundos. O XP fica público por três minutos.
+  A barraca azul localiza o acampamento no terreno e no minimapa. O atlas também marca as regiões onde você acampou.
   Quem atravessa as defesas pode levar uma unidade do baú pessoal ou, se ele estiver vazio, do compartilhado.
   Vigília, Guarda, Bastião e Fortaleza são neutros e bloqueiam inimigos até os níveis 15, 35, 60 e 100.
   Sem reforços, um selo neutro se rompe no 60º golpe de uma criatura do nível máximo protegido. Um elemental se rompe no 30º. Criaturas de nível menor podem causar menos desgaste. O círculo diário básico resiste a pelo menos quatro golpes.

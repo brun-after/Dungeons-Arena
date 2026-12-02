@@ -17,6 +17,7 @@ import { aleatorio, escolher, criarRng, hashTexto, inteiro } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { novoObjeto } from '../world/objeto-novo';
 
+import { largarDropDoSelo, limparDropsAusentes, lootDaIncursao } from './loot-de-selo';
 import { ALCANCE_DA_FOGUEIRA, chanceDeAfastar, recuaDaFogueira } from './repulsao-fogueira';
 
 type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
@@ -51,7 +52,7 @@ function saquear(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void
 }
 
 // Cada janela pertence ao relógio do mundo. Restaurar a mesma ficha não sorteia outra incursão.
-export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: RegrasDoSaque): void {
+export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: ContextoSimulacao | (RegrasDoSaque & { contextoDosDrops: () => ContextoSimulacao }), ponto = { x: a.x, y: a.y }): void {
   const inicio = a.simuladoAteMs ?? agora;
   if (inicio > agora) return;
   seloAtual(a, inicio);
@@ -84,6 +85,7 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
         if (hp <= 0) {
           const anterior = a.xpAusente;
           const acumulado = anterior && anterior.instante + ctx.balance.xp.orbe.prazoMs > t ? anterior.valor : 0;
+          lootDaIncursao(a, 'contextoDosDrops' in ctx ? ctx.contextoDosDrops() : ctx, ponto, preset, nivel, t, dono);
           a.xpAusente = { instante: t, valor: acumulado + Math.max(1, preset.xp) };
           break;
         }
@@ -98,6 +100,7 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
       if (selo?.vida === 0) atual = seloAtual(a, t);
     }
   }
+  limparDropsAusentes(a, agora);
   if (a.xpAusente && a.xpAusente.instante + ctx.balance.xp.orbe.prazoMs <= agora) delete a.xpAusente;
   atualizarCirculo(a, agora, ctx);
   seloAtual(a, agora);
@@ -108,6 +111,10 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   atualizarCirculo(a, agora, ctx);
   let atual = seloAtual(a, agora);
   a.simuladoAteMs = Math.max(a.simuladoAteMs ?? agora, agora);
+  if (a.dropsNoChao) {
+    a.dropsNoChao = a.dropsNoChao.filter(drop => !largarDropDoSelo(estado, ctx, fogo, drop, agora, saida));
+    if (!a.dropsNoChao.length) delete a.dropsNoChao;
+  }
   if (a.xpAusente) {
     const idade = agora - a.xpAusente.instante;
     if (idade < ctx.balance.xp.orbe.prazoMs) {

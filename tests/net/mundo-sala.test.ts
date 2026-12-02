@@ -15,6 +15,8 @@ import { SalaMundo } from '../../src/mundo/sala-mundo';
 import { reinoDoConteudo, type Reino } from '../../src/mundo/reino';
 import { chegadaNaEntrada } from '../../src/mundo/escadas';
 import { centroDoPasso } from '../../src/world/escadaria';
+import { criarInimigo } from '../../src/entities/fabrica';
+import { atacarPeloSelo } from '../../src/mundo/ataques-de-selo';
 import { guardarItem } from '../../src/progression/inventario';
 import { PROFUNDIDADE_PASSAGEM } from '../../src/world/passagens-exterior';
 import { ORIGEM_DE_FORA } from '../../src/mundo/bagagem';
@@ -358,6 +360,33 @@ it('o Portal temporário abre com o item, põe a ponta no chão e leva o dono à
   rodar(s, 4);
   const outraPonta = obter(pontas[1], 'outra ponta');
   expect(Math.max(Math.abs(dono.e().x - outraPonta.x), Math.abs(dono.e().y - outraPonta.y))).toBeLessThanOrEqual(3);
+});
+
+it('guarda o loot do golpe fatal da barreira no mesmo tick, mesmo com o dono longe', () => {
+  const s = sala('regiao:campos_do_oeste'), dono = entrar(s, 'u1');
+  const ponto = obter(s.estado.objetos.find(o => o.tipo === 'coleta' && !(s.ctx.fase.refugios ?? []).some(r => Math.hypot(o.x-r.x, o.y-r.y) <= r.raio + 2)), 'ermo');
+  posicionar(dono.e(), ponto.x, ponto.y);
+  dono.enviar({ t: 'acaoMundo', acao: { a: 'acampar' } });
+  const fogo = obter(s.estado.objetos.find(o => o.tipo === 'fogueira' && o.ref?.startsWith('acampamento:')), 'fogueira');
+  const aviso = dono.avisos().reverse().find(a => a.tipo === 'acampamentos');
+  expect(aviso).toMatchObject({ pontos: [{ regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y }] });
+  const spawn = obter(s.ctx.fase.spawns[0], 'entrada');
+  posicionar(dono.e(), spawn.x, spawn.y);
+  const preset = obter(CONTEUDO.presets.get('goblin'), 'goblin');
+  const itensAntes = s.estado.objetos.filter(o => o.tipo === 'item').length;
+  for (let i = 0; i < 16; i++) {
+    const invasor = criarInimigo(preset, `ataque${i}`, fogo.x + 2, fogo.y, s.ctx.balance);
+    invasor.hp = 1;
+    s.estado.entidades.push(invasor);
+    atacarPeloSelo(s.estado, s.ctx, fogo, invasor, 'terra', []);
+  }
+  rodar(s);
+  expect(s.estado.objetos.filter(o => o.tipo === 'item')).toHaveLength(itensAntes);
+  expect(s.estado.objetos.some(o => o.tipo === 'orbe_xp' && o.ref === null)).toBe(true);
+  interagirCom(s, dono, 'caixa_acampamento');
+  const bau = dono.avisos().at(-1);
+  if (bau?.tipo !== 'banco') throw new Error('baú');
+  expect(bau.itens.length).toBeGreaterThan(0);
 });
 
 it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party', () => {

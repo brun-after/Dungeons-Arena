@@ -117,7 +117,8 @@ export class CoordenadorDoMundo {
       const regiao = this.reino.regioes.find(reg => reg.id === a.regiao);
       if (!regiao) continue;
       a.nivelFogueira ??= r.ficha.personagem.nivel;
-      simularAusencia(a, agora, dono, regiao, { conteudo: this.conteudo, balance: BALANCE_PADRAO });
+      simularAusencia(a, agora, dono, regiao, { conteudo: this.conteudo, balance: BALANCE_PADRAO,
+        contextoDosDrops: () => this.moldeDe({ tipo: 'regiao', regiao }).ctx });
       a.nivelFogueira = this.nivelDoAcampamento(r.identidade) ?? a.nivelFogueira;
       mudou = true;
     }

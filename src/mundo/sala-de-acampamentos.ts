@@ -11,6 +11,7 @@ import { pontoDoPortao } from '../world/refugio';
 import { guardarItem } from '../progression/inventario';
 import { chaveDoDono } from './objetos-mundo';
 import { depositarNoBanco } from './banco';
+import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { calendarioDaVila } from './ciclo';
 import { aliadoDoEscudo, manterDefesa, seloAtual } from './selos';
 import { atingirDefesa, defenderAcampamento, simularAusencia } from './saques';
@@ -154,12 +155,32 @@ export abstract class SalaDeAcampamentos extends SalaArena {
 
   protected registrarAcampamentosDoTick(): void { this.registrarMontagem(this.eventosDoTick); }
 
+  protected override transmitirEventos(lista: EventoSimulacao[]): void {
+    if (!lista.some(ev => ev.t === 'itemDoSelo')) {
+      super.transmitirEventos(lista);
+      return;
+    }
+    const publicos: EventoSimulacao[] = [];
+    const agora = this.opcoesMundo.agora();
+    for (const ev of lista) {
+      if (ev.t !== 'itemDoSelo') { publicos.push(ev); continue; }
+      const fogo = this.estado.objetos.find(o => o.objetoId === ev.objetoId && o.tipo === 'fogueira');
+      const regiao = fogo && this.regiaoDe(fogo);
+      const registro = fogo && this.acampados.get(donoDoAcampamento(fogo));
+      const a = registro && regiao && registro.salas.get(regiao.id) === this.chaveDaSala ? acampamentoValido(registro.ficha, agora, regiao.id) : null;
+      const sobra = a ? destinarDropDoSelo(a, this.ctx, ev, agora) : { ...ev, ateMs: null };
+      if (sobra && !largarDropDoSelo(this.estado, this.ctx, ev, sobra, agora, publicos) && a) (a.dropsNoChao ??= []).push(sobra);
+    }
+    if (publicos.length) super.transmitirEventos(publicos);
+  }
+
   protected registrarMontagem(eventos: typeof this.eventosDoTick): void {
     if (this.lugar.tipo === 'regiao') registrarAcampamentos(eventos, this.lugar.regiao.id, (d) => this.fichaDoDono(d), this.opcoesMundo.agora(), this.estado.tick, this.ctx);
   }
 
   protected avisarAcampamentos(s: Sessao, p: Presenca): void {
-    this.avisar(s, { tipo: 'acampamentos', regioes: acampamentosValidos(p.ficha, this.opcoesMundo.agora()).map(a => a.regiao) });
+    const pontos = acampamentosValidos(p.ficha, this.opcoesMundo.agora()).map(({ regiao, x, y }) => ({ regiao, x, y }));
+    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos });
   }
 
   protected acessoCaixa(e: Entidade): CaixaAberta | null {
@@ -261,7 +282,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       const a = f && registro?.salas.get(r.id) === this.chaveDaSala && acampamentoValido(f, agora, r.id);
       if (a) {
         a.nivelFogueira ??= f.personagem.nivel;
-        if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx);
+        if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx, fogo);
         if (fogo.valor > this.estado.tick && a.acesoAteMs <= agora) fogo.valor = -1;
         a.nivelFogueira = this.nivelDoAcampamento(registro.identidade) ?? a.nivelFogueira;
         defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade));

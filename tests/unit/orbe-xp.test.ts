@@ -9,7 +9,7 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarMortes } from '../../src/progression/morte';
-import { brilhoDoOrbeXp, sorteDoXp } from '../../src/progression/orbe-xp';
+import { brilhoDoOrbeXp, largarOrbeXp, sorteDoXp } from '../../src/progression/orbe-xp';
 import { coletarObjetos, expirarDrops } from '../../src/world/objetos';
 import { ticksDe } from '../../src/core/tempo';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -83,7 +83,7 @@ describe('luz de XP (D-184)', () => {
   it('o abate por selo deixa uma única luz que qualquer jogador vê e coleta', () => {
     const c = cena();
     c.estado.entidades.push(criarJogador(obter(CONTEUDO.classes.get('mago'), 'classe'), 'visitante', 6, 5, BALANCE_PADRAO));
-    c.goblin.abatidoPorSelo = true;
+    c.goblin.abatidoPorSelo = 'acampamento';
     c.matar(['j']);
     const luzes = c.estado.objetos.filter(o => o.tipo === 'orbe_xp');
     expect(luzes).toHaveLength(1);
@@ -91,6 +91,21 @@ describe('luz de XP (D-184)', () => {
     expect(recortarPorInteresse(estadoPublico(c.estado), 'visitante', 20).objetos).toContainEqual(expect.objectContaining({ tipo: 'orbe_xp' }));
     coletarObjetos(c.estado, c.ctx, c.eventos);
     expect(c.ent('visitante').xp).toBeGreaterThan(0);
+    expect(c.estado.objetos.some(o => o.tipo === 'orbe_xp')).toBe(false);
+  });
+
+  it('o XP público expira depois de três minutos mesmo com outro abate na mesma célula', () => {
+    const c = cena();
+    const x = 6, y = 5;
+    c.estado.tick = 0;
+    largarOrbeXp(c.estado, null, 10, 1, x, y, []);
+    c.estado.tick = 60 * 179;
+    largarOrbeXp(c.estado, null, 20, 1, x, y, []);
+    c.estado.tick = 60 * 180;
+    expirarDrops(c.estado, c.ctx);
+    expect(c.estado.objetos.filter(o => o.tipo === 'orbe_xp').map(o => o.valor)).toEqual([20]);
+    c.estado.tick += 60 * 179;
+    expirarDrops(c.estado, c.ctx);
     expect(c.estado.objetos.some(o => o.tipo === 'orbe_xp')).toBe(false);
   });
 

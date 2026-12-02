@@ -35,7 +35,7 @@ export function sorteDoXp(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Enti
 /** Deixa a luz de `xp` para `dono` em (x, y); junta com a dele que já estiver na mesma célula. */
 export function largarOrbeXp(estado: EstadoJogo, dono: Entidade | null, xp: number, sorte: number, x: number, y: number, saida: EventoSimulacao[]): void {
   if (xp <= 0) return;
-  const junto = estado.objetos.find((o) => o.tipo === 'orbe_xp' && o.ref === (dono?.id ?? null) && o.x === x && o.y === y);
+  const junto = estado.objetos.find((o) => o.tipo === 'orbe_xp' && o.ref === (dono?.id ?? null) && o.x === x && o.y === y && (dono !== null || o.largadoTick === estado.tick));
   if (junto) {
     junto.valor += xp;
     junto.largadoTick = estado.tick;

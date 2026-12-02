@@ -145,7 +145,7 @@ export function abateDe(ctx: ContextoSimulacao, quem: Entidade, morto: Entidade)
 }
 
 /** Na queda: as origens raras cujas condições batem sorteiam o drop (ao lado do morto). */
-export function sortearOrigensRaras(estado: EstadoJogo, ctx: ContextoSimulacao, a: Abate, saida: EventoSimulacao[]): void {
+export function sortearOrigensRaras(estado: EstadoJogo, ctx: ContextoSimulacao, a: Abate, saida: EventoSimulacao[], entregarItem?: (id: string) => void): void {
   if (!a.quem.bolsa) return;
   for (const o of ctx.conteudo.origens.values()) {
     const se = o.se;
@@ -158,7 +158,8 @@ export function sortearOrigensRaras(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (se.comEco && !temEco(a.golpe)) continue;
     if (aleatorio(estado.rng) * 100 >= o.chancePct) continue;
     const itemId = idDaRecompensa(o.item, a.quem.nivel, `${o.id}:${estado.tick}:${a.morto.id}`, ctx.balance.itensGerados.nivelMax);
-    largarPerto(ctx, a.morto.x, a.morto.y, (x, y) => largarItem(estado, itemId, x, y, saida));
+    if (entregarItem) entregarItem(itemId);
+    else largarPerto(ctx, a.morto.x, a.morto.y, (x, y) => largarItem(estado, itemId, x, y, saida));
     saida.push({ t: 'origemRara', tick: estado.tick, id: a.quem.id, origem: o.id, itemId });
   }
 }

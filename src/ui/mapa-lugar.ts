@@ -23,7 +23,7 @@ export interface EscolhaNoMapa {
  * D-205 (25/11/2026): a cartografia em pergaminho da entrega visual: papel, moldura, bússola num medalhão, rótulos
  * que não se sobrepõem, clique num marco para segui-lo e o índice dos pontos (`indice`) ao lado do mapa.
  */
-export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement): HTMLCanvasElement {
+export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, acampamento?: { x: number; y: number }): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.className = 'mapa-terreno'; c.width = 1000; c.height = 520; c.tabIndex = 0;
   c.setAttribute('aria-label', t('mundo.mapa.pontos'));
@@ -136,6 +136,9 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       g.strokeRect(b.x - 7, b.y - 7, 14, 14);
     }
     const marcos = [...destinos, ...(atual ? marcosDoEstado(atual).filter((x) => x.tipo !== 'masmorra') : [])];
+    if (acampamento && !marcos.some(m => m.tipo === 'acampamento' && m.x === acampamento.x && m.y === acampamento.y)) {
+      marcos.push({ tipo: 'acampamento', x: acampamento.x, y: acampamento.y, rotulo: t('mapa.marco.acampamento') });
+    }
     for (const m of marcos) {
       const p = mapa.ponto(m.x, m.y);
       desenharMarco(g, m.tipo, p.x, p.y, m.tipo === 'casa' ? 11 : 21);
@@ -244,7 +247,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   return c;
 }
 
-const COM_ROTULO: ReadonlySet<TipoDeMarco> = new Set<TipoDeMarco>(['saida', 'portao', 'masmorra', 'ninho']);
+const COM_ROTULO: ReadonlySet<TipoDeMarco> = new Set<TipoDeMarco>(['saida', 'portao', 'masmorra', 'ninho', 'acampamento']);
 
 const GRUPOS_DO_INDICE: readonly { nome: 'mundo.mapa.indice.entradas' | 'mundo.mapa.indice.ninhos' | 'mundo.mapa.indice.servicos'; tipos: readonly TipoDeMarco[] }[] = [
   { nome: 'mundo.mapa.indice.entradas', tipos: ['masmorra', 'portao', 'saida'] },

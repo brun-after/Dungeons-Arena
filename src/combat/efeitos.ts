@@ -405,7 +405,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           if (dano > 0) registrarParticipacao(e, f.origemId, tick, ctx);
           resultado(saida, tick, e, f.origemId, f, { dano });
           if (e.hp <= 0) {
-            if (f.origemId.startsWith('selo:')) e.abatidoPorSelo = true;
+            if (f.origemId.startsWith('selo:')) e.abatidoPorSelo = f.origemId.slice(5);
             break;
           }
         } else {

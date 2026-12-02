@@ -15,6 +15,7 @@ import type { AcaoDoMundo } from './acoes';
 import type { FichaDoMundo } from './ficha-mundo';
 
 export interface AcampamentoDaFicha {
+  dropsNoChao?: import('./loot-de-selo').DropNoChao[];
   nivelFogueira?: number;
   simuladoAteMs?: number;
   xpAusente?: { instante: number; valor: number };

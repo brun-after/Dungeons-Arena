@@ -436,6 +436,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   let diferencaRelogioMs = 0;
   const horaDaSala = () => Date.now() + diferencaRelogioMs;
   let regioesAcampadas: string[] = [];
+  let pontosAcampados: { regiao: string; x: number; y: number }[] = [];
   let ultimoLugar: Extract<AvisoDoMundo, { tipo: 'lugar' }> | null = null;
   const avisosAntes: AvisoDoMundo[] = [];
   eu.aoMundo = (a) => avisosAntes.push(a);
@@ -525,7 +526,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const a = mundo.atlas.atlas.areas.get(id.slice('regiao:'.length));
       if (a && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(a.x + a.largura / 2, a.y + a.altura / 2, ESPERA_REGIAO_MS);
       return mundo.ctxDaRegiao(id);
-    }, estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
+    }, acampamentos: pontosAcampados, estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
@@ -534,7 +535,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
 
   const tratarAviso = (a: AvisoDoMundo) => {
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
-    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; return; }
+    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; return; }
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
       enviarAcao({a:'grupo',op:'consultar'});

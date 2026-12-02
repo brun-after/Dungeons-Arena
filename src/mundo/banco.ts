@@ -32,11 +32,18 @@ export function guardarNoBanco(banco: Banco, bolsa: Bolsa, item: Item, invId: st
   const i = bolsa.mochila.findIndex((m) => m.invId === invId);
   const origem = bolsa.mochila[i];
   if (!origem || origem.itemId !== item.id || origem.qtd < qtd) return 'sem_item';
-  if (banco.itens.length + pilhasNovas(banco, item, origem.ref, qtd, pilhaMax) > slots) return 'banco_cheio';
+  if (!guardarDropNoBanco(banco, item, origem.ref, qtd, slots, pilhaMax)) return 'banco_cheio';
+  origem.qtd -= qtd;
+  if (origem.qtd <= 0) bolsa.mochila.splice(i, 1);
+  return null;
+}
+
+export function guardarDropNoBanco(banco: Banco, item: Item, ref: string | null, qtd: number, slots: number, pilhaMax: number): boolean {
+  if (banco.itens.length + pilhasNovas(banco, item, ref, qtd, pilhaMax) > slots) return false;
   let resta = qtd;
   if (empilha(item)) {
     for (const b of banco.itens) {
-      if (b.itemId !== item.id || b.ref !== origem.ref || resta === 0) continue;
+      if (b.itemId !== item.id || b.ref !== ref || resta === 0) continue;
       const cabe = Math.min(resta, pilhaMax - b.qtd);
       b.qtd += cabe;
       resta -= cabe;
@@ -44,12 +51,10 @@ export function guardarNoBanco(banco: Banco, bolsa: Bolsa, item: Item, invId: st
   }
   while (resta > 0) {
     const n = empilha(item) ? Math.min(resta, pilhaMax) : 1;
-    banco.itens.push({ invId: proximoId(banco), itemId: item.id, qtd: n, ref: origem.ref });
+    banco.itens.push({ invId: proximoId(banco), itemId: item.id, qtd: n, ref });
     resta -= n;
   }
-  origem.qtd -= qtd;
-  if (origem.qtd <= 0) bolsa.mochila.splice(i, 1);
-  return null;
+  return true;
 }
 
 /** Tira `qtd` da pilha `invId` do banco para a mochila (que segue as regras dela). */

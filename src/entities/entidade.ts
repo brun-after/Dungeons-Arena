@@ -402,7 +402,7 @@ export interface Entidade {
   agressaoAcampamento?: { objetoId: string; tick: number };
   impactoVila?: { x: number; y: number; tick: number };
   nascimentoNoPortao?: { x: number; y: number };
-  abatidoPorSelo?: boolean;
+  abatidoPorSelo?: string; // objetoId da fogueira que originou o golpe fatal
   hp: number;
   hpMax: number;
   mana: number;

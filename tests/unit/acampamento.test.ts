@@ -1,3 +1,8 @@
+import { destinarDropDoSelo, largarDropDoSelo } from '../../src/mundo/loot-de-selo';
+import { expirarDrops } from '../../src/world/objetos';
+import { ID_LIVRO_RARO } from '../../src/progression/itens';
+import { marcosDoEstado } from '../../src/ui/marcos-do-mapa';
+import { novoObjeto } from '../../src/world/objeto-novo';
 import { moverEntidades } from '../../src/world/movimento';
 import { processarIa } from '../../src/entities/ia';
 import { chanceDeAfastar, recuaDaFogueira } from '../../src/mundo/repulsao-fogueira';
@@ -73,6 +78,38 @@ describe('a fogueira de acampamento (D-178)', () => {
     expect(estado.objetos.some((o) => o.tipo === 'caixa_acampamento')).toBe(true);
     expect(apagadaDeAcampamento(fogo, estado.tick)).toBe(true);
     expect(fogoAceso(fogo, estado.tick)).toBe(false);
+  });
+
+  it('mostra uma barraca por acampamento mesmo apagado e mantém a chama nas fogueiras do cenário', () => {
+    const { estado, fogo } = montar();
+    estado.objetos.push(novoObjeto('cenario', 'fogueira', 3, 7));
+    expect(marcosDoEstado(estado)).toEqual([
+      { tipo: 'acampamento', x: fogo.x, y: fogo.y, rotulo: 'Acampamento' },
+      { tipo: 'fogueira', x: 3, y: 7 },
+    ]);
+  });
+
+  it('guarda o raro com referência e o comum no limite de três níveis, e expira o comum inferior em cinco segundos', () => {
+    const { ctx, estado, fogo } = montar();
+    const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, nivelFogueira: 4, ateMs: 90000, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+    const lenha = { itemId: 'lenha', ref: null, qtd: 3 };
+    expect(destinarDropDoSelo(a, ctx, lenha, 1000)).toBeNull();
+    expect(a.caixa.itens).toMatchObject([lenha]);
+    a.nivelFogueira = 5;
+    const noChao = destinarDropDoSelo(a, ctx, lenha, 1000);
+    if (!noChao) throw new Error('sem drop comum');
+    expect(noChao.ateMs).toBe(6000);
+    expect(largarDropDoSelo(estado, ctx, fogo, noChao, 1000, [])).toBe(true);
+    estado.tick = ticksDe(4000);
+    expirarDrops(estado, ctx);
+    expect(estado.objetos.some(o => o.itemId === lenha.itemId)).toBe(true);
+    estado.tick = ticksDe(5000);
+    expirarDrops(estado, ctx);
+    expect(estado.objetos.some(o => o.itemId === lenha.itemId)).toBe(false);
+    a.nivelFogueira = 100;
+    const livro = { itemId: ID_LIVRO_RARO, qtd: 1, ref: 'magia-gerada' };
+    expect(destinarDropDoSelo(a, ctx, livro, 1000)).toBeNull();
+    expect(a.caixa.itens).toMatchObject([lenha, livro]);
   });
 
   it('só acende após pagar três lenhas, mesmo em pilhas diferentes', () => {
@@ -258,7 +295,7 @@ it('o selo exige magia e material, pode ser renovado e recebe reforço arcano', 
   expect(monstro.hp).toBe(1);
   estado.tick += 60;
   resolverOrbesDeSelo(estado, ctx, []);
-  expect(monstro.abatidoPorSelo).toBe(true);
+  expect(monstro.abatidoPorSelo).toBe(fogo.objetoId);
   defenderAcampamento(estado, ctx, fogo, a, b.agora + 2 * dia);
   expect(a.selos).toHaveLength(0);
 });
@@ -339,21 +376,25 @@ it('um abate na ausência deixa XP público e a reativação materializa a luz u
     acesoAteMs: fim, ateMs: fim, caixa: { itens: [], ouro: 0 }, dia: 0, circulo: 0, selos: [{ tipo: 'vigilia', inicio: 0, ate: fim, vida: 1 },
       { tipo: 'brasa', inicio: fim, ate: 2 * fim, vida: 2000 }, { tipo: 'geada', inicio: 2 * fim, ate: 3 * fim, vida: 60 }] };
   const ausenciaContinua = structuredClone(a);
+  const ctxLoot = { ...ctx, balance: { ...ctx.balance, geracao: { ...ctx.balance.geracao, chanceLivroRaro: 1 } } };
   let quebra = 0;
   for (let t = 300000; t < fim && !a.xpAusente; t += 300000) {
-    simularAusencia(a, t, 'p', regiao, ctx);
+    simularAusencia(a, t, 'p', regiao, ctxLoot);
     if (!quebra && a.selos?.[0]?.tipo === 'brasa') quebra = t;
   }
   expect(quebra).toBeGreaterThan(0);
   const xp = a.xpAusente;
   if (!xp) throw new Error('sem abate');
-  simularAusencia(ausenciaContinua, xp.instante + 10000, 'p', regiao, ctx);
+  simularAusencia(ausenciaContinua, xp.instante + 10000, 'p', regiao, ctxLoot);
+  expect(a.caixa.itens).toContainEqual(expect.objectContaining({ itemId: ID_LIVRO_RARO, qtd: 1, ref: expect.any(String) }));
+  expect(ausenciaContinua.caixa).toEqual(a.caixa);
   expect(ausenciaContinua.selos).toEqual(a.selos);
   const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
   if (!ficha) throw new Error('personagem');
   ficha.acampamento = a;
   const salvo = lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino)?.acampamento;
   if (!salvo) throw new Error('acampamento');
+  expect(salvo.caixa).toEqual(a.caixa);
   expect(seloAtual(salvo, xp.instante + 100)).toMatchObject({ tipo: 'brasa', inicio: quebra, ate: quebra + fim });
   expect(salvo.selos?.[1]).toEqual({ tipo: 'geada', inicio: quebra + fim, ate: quebra + 2 * fim, vida: 60 });
   defenderAcampamento(estado, ctx, fogo, a, xp.instante + 100);
