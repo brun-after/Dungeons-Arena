@@ -1,24 +1,28 @@
-// O acampamento na ficha (marco 44, 15/11/2026, D-178). A fogueira que o jogador acende (mundo/acampamento.ts) vira o
-// acampamento da ficha: o lugar onde ele renasce (em vez da vila) e a caixa onde guarda itens, aberta em qualquer das
-// suas fogueiras acesas enquanto o acampamento vale. Vencido o prazo (`duraMin` desde a última vez que acendeu), o
-// que estava na caixa vai para o banco. A sala do Mundo chama estas funções; o relógio é o de parede do servidor. Puro.
-
+import { diaDoCiclo } from './ciclo';
+import { type SeloAtivo, descricaoDaFila, seloAtual, opcoesDoAcampamento } from './selos';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { msDe, ticksDe } from '../core/tempo';
-import type { Entidade } from '../entities/entidade';
 import { PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
-import { depositarNoBanco, guardarNoBanco, tirarDoBanco } from './banco';
+import { guardarNoBanco, tirarDoBanco } from './banco';
 import type { Balcao } from './balcao';
 import type { AcaoDoMundo } from './acoes';
 import type { FichaDoMundo } from './ficha-mundo';
 
 export interface AcampamentoDaFicha {
+  simuladoAteMs?: number;
+  xpAusente?: { instante: number; valor: number };
+  posicaoCaixa?: Celula; // Deslocamento a partir da fogueira.
+  dia?: number;
+  circulo?: number;
+  grau?: number;
+  selos?: SeloAtivo[];
+  compartilhado?: { grupo: string; usuarios: string[]; bau: AcampamentoDaFicha['caixa'] };
   regiao: string;
   x: number;
   y: number;
@@ -32,36 +36,46 @@ export interface AcampamentoDaFicha {
 /** O `ref` dos objetos do acampamento de `dono`. */
 export const refDoAcampamento = (dono: string): string => `${PREFIXO_ACAMPAMENTO}${dono}`;
 
-/** O acampamento que vale agora; o vencido sai da ficha e a caixa dele vai para o banco. */
-export function acampamentoValido(ficha: FichaDoMundo, agoraMs: number): AcampamentoDaFicha | null {
-  const a = ficha.acampamento;
-  if (!a) return null;
-  if (a.ateMs > agoraMs) return a;
-  depositarNoBanco(ficha.banco, a.caixa.itens, a.caixa.ouro);
-  delete ficha.acampamento;
-  return null;
+export function acampamentosValidos(f: FichaDoMundo, agora: number): AcampamentoDaFicha[] {
+  const todos = [...(f.acampamento ? [f.acampamento] : []), ...(f.acampamentos ?? [])];
+  const ativos = todos.filter(a => a.ateMs > agora || a.caixa.itens.length || a.caixa.ouro || a.compartilhado?.bau.itens.length);
+  const [primeiro, ...outros] = ativos;
+  if (primeiro) f.acampamento = primeiro;
+  else delete f.acampamento;
+  f.acampamentos = outros;
+  return ativos;
 }
 
-/** Os eventos do tick: a fogueira de acampamento acesa de `dono` vira (ou renova) o acampamento da ficha. */
+export function acampamentoValido(f: FichaDoMundo, agora: number, regiao?: string): AcampamentoDaFicha | null {
+  return acampamentosValidos(f, agora).find(a => !regiao || a.regiao === regiao) ?? null;
+}
+
 export function registrarAcampamentos(eventos: readonly EventoSimulacao[], regiao: string, ficha: (dono: string) => FichaDoMundo | undefined, agoraMs: number, tick: number, ctx: ContextoSimulacao): void {
   for (const ev of eventos) {
-    if (ev.t !== 'acampamentoAceso') continue;
+    if (ev.t !== 'acampamentoAceso' && ev.t !== 'fogueiraRecolhida' && ev.t !== 'acampamentoMontado') continue;
     const f = ficha(ev.dono);
     if (!f) continue;
-    const caixa = acampamentoValido(f, agoraMs)?.caixa ?? { itens: [], ouro: 0 };
-    f.acampamento = { regiao, x: ev.x, y: ev.y, ateMs: agoraMs + ctx.balance.mundo.acampamento.duraMin * 60_000, acesoAteMs: agoraMs + msDe(ev.ateTick - tick), caixa };
+    const ativos = acampamentosValidos(f, agoraMs);
+    const a: AcampamentoDaFicha = ativos.find(x => x.regiao === regiao) ?? { regiao, simuladoAteMs: agoraMs, x: ev.x, y: ev.y, ateMs: 0, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+    if (!a.ateMs) a.ateMs = agoraMs + ctx.balance.mundo.acampamento.duraMin * 60000;
+    if (ev.t === 'acampamentoMontado') a.posicaoCaixa = { x: ev.caixaDx, y: ev.caixaDy };
+    if (ev.t === 'fogueiraRecolhida') a.acesoAteMs = 0;
+    if (ev.t === 'acampamentoAceso') a.acesoAteMs = agoraMs + msDe(ev.ateTick - tick);
+    f.acampamento = a;
+    f.acampamentos = ativos.filter(x => x !== a);
   }
 }
 
 /** Quem entra na região do seu acampamento encontra a fogueira e a caixa (a sala pode ter sido refeita). */
 export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, ficha: FichaDoMundo, regiao: string, dono: string, agoraMs: number): void {
-  const a = acampamentoValido(ficha, agoraMs);
+  const a = acampamentoValido(ficha, agoraMs, regiao);
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
-  if (a?.regiao !== regiao || estado.objetos.some((o) => o.ref === ref)) return;
-  const id = `acamp_${dono}`;
-  const ateTick = estado.tick + Math.max(0, ticksDe(a.acesoAteMs - agoraMs));
-  estado.objetos.push(novoObjeto(id, 'fogueira', a.x, a.y, { ref, valor: ateTick }));
-  const caixa = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }].map((d) => ({ x: a.x + d.x, y: a.y + d.y })).find((c) => passavel(ctx.fase, c.x, c.y));
+  if (a?.regiao !== regiao || estado.objetos.some((o) => o.ref === ref && o.x === a.x && o.y === a.y)) return;
+  const id = `acamp_${regiao}_${dono}`;
+  const ateTick = a.acesoAteMs > agoraMs ? estado.tick + ticksDe(a.acesoAteMs - agoraMs) : a.acesoAteMs ? -1 : 0;
+  const selo = seloAtual(a, agoraMs);
+  estado.objetos.push(novoObjeto(id, 'fogueira', a.x, a.y, { ref, valor: ateTick, protecao: { circulo: a.dia !== diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo) || (a.circulo ?? 12) > 0, selos: selo ? [selo.tipo] : [] } }));
+  const caixa = [...(a.posicaoCaixa ? [a.posicaoCaixa] : []), { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }].map((d) => ({ x: a.x + d.x, y: a.y + d.y })).find((c) => passavel(ctx.fase, c.x, c.y));
   if (caixa) estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
 }
 
@@ -71,33 +85,35 @@ export function renascerNoAcampamento(ficha: FichaDoMundo, agoraMs: number): (Ce
   return a ? { regiao: a.regiao, x: a.x, y: a.y } : null;
 }
 
-/** A caixa de `dono` ao alcance de `e`. */
-export function pertoDaCaixa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: string): boolean {
-  const alcance = ctx.balance.economia.alcanceInteracao;
-  return estado.objetos.some((o) => o.tipo === 'caixa_acampamento' && o.ref === `${PREFIXO_ACAMPAMENTO}${dono}` && Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) <= alcance);
+export interface CaixaAberta {
+  a: AcampamentoDaFicha;
+  compartilhada: boolean;
+  propria: boolean;
 }
 
-export function avisoDaCaixa(b: Balcao): AvisoDoMundo {
-  const itens = b.ficha.acampamento?.caixa.itens ?? [];
-  return { tipo: 'banco', itens: itens.map((i) => ({ ...i })), ouro: 0, slots: b.ctx.balance.mundo.acampamento.slots, caixa: true };
+function slots(b: Balcao, acesso: CaixaAberta): number {
+  const pessoas = acesso.compartilhada ? acesso.a.compartilhado?.usuarios.length ?? 1 : 1;
+  return b.ctx.balance.inventario.capacidade * 2 * pessoas;
 }
 
-/** Guardar e tirar da caixa do acampamento (perto dela e com o acampamento valendo). */
-export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' }>, perto: boolean): void {
-  const a = acampamentoValido(b.ficha, b.agora);
-  let motivo: MotivoDoMundo | null;
-  if (!a || !perto) {
-    motivo = 'longe';
-  } else {
-    const lista = acao.op === 'guardar' ? b.bolsa.mochila : a.caixa.itens;
-    const item = b.ctx.conteudo.itens.get(lista.find((i) => i.invId === acao.invId)?.itemId ?? '');
-    const regras = b.ctx.balance.inventario;
-    motivo = !item
-      ? 'sem_item'
-      : acao.op === 'guardar'
-        ? guardarNoBanco(a.caixa, b.bolsa, item, acao.invId, acao.qtd, b.ctx.balance.mundo.acampamento.slots, regras.pilhaMax)
-        : tirarDoBanco(a.caixa, b.bolsa, item, acao.invId, acao.qtd, regras);
-  }
+export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
+  const { a, propria, compartilhada } = acesso;
+  const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: 0, slots: slots(b, acesso), caixa: true,
+    titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoesDoAcampamento(b, a, propria, compartilhada),
+    defesa: `Círculo rúnico · ${a.circulo ?? 12} de resistência · Reforço +${a.grau ?? 0} ${descricaoDaFila(a, b.agora)}`.trim() };
+}
+
+export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' }>, acesso: CaixaAberta): void {
+  const { a, compartilhada } = acesso;
+  const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  const lista = acao.op === 'guardar' ? b.bolsa.mochila : bau.itens;
+  const item = b.ctx.conteudo.itens.get(lista.find(i => i.invId === acao.invId)?.itemId ?? '');
+  const regras = b.ctx.balance.inventario;
+  const motivo: MotivoDoMundo | null = !item ? 'sem_item' : acao.op === 'guardar'
+    ? guardarNoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, slots(b, acesso), regras.pilhaMax)
+    : tirarDoBanco(bau, b.bolsa, item, acao.invId, acao.qtd, regras);
   if (motivo) b.avisar({ tipo: 'recusa', motivo });
-  b.avisar(avisoDaCaixa(b));
+  else a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
+  b.avisar(avisoDaCaixa(b, acesso));
 }

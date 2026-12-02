@@ -1,7 +1,3 @@
-// A escolha de onde renascer no Mundo (marco 53, 22/11/2026, D-203). Morto fora de dungeon (onde fica o túmulo), o
-// jogador vê três botões: o acampamento, a vila salva (o último save) e a vila central. A escolha vai ao servidor
-// (`renascer`), que a usa quando o personagem levanta; sem escolha, vale o de antes (o acampamento, ou a vila salva).
-
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { LugarDeRenascer } from '../mundo/renascer';
 import { t } from '../i18n';
@@ -13,7 +9,7 @@ export interface EscolhaDeRenascer {
   atualizar: (morto: boolean) => void;
 }
 
-export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMundo) => void, nomes: () => { save: string; central: string }): EscolhaDeRenascer {
+export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMundo) => void, nomes: () => { save: string; acampamentos: { id: string; nome: string }[] }): EscolhaDeRenascer {
   const el = document.createElement('div');
   el.className = 'escolha-renascer';
   el.setAttribute('role', 'dialog');
@@ -25,40 +21,35 @@ export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMund
   escolhido.className = 'detalhe-item';
   const botoes = document.createElement('div');
   botoes.className = 'acoes-slot';
-  const rotulos = (): Record<LugarDeRenascer, string> => {
-    const n = nomes();
-    return { acampamento: t('renascer.acampamento'), save: t('renascer.save', { nome: n.save }), central: t('renascer.central', { nome: n.central }) };
-  };
-  const todos: HTMLButtonElement[] = [];
-  for (const onde of ['acampamento', 'save', 'central'] as const) {
+  const criarBotao = (onde: LugarDeRenascer, nome: string) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'botao-menu';
     b.dataset.chave = `renascer-${onde}`;
-    b.dataset.onde = onde;
+    b.textContent = nome;
     b.addEventListener('click', () => {
       enviar({ a: 'renascer', onde });
-      for (const x of todos) x.setAttribute('aria-pressed', String(x === b));
+      for (const x of botoes.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
       escolhido.textContent = t('renascer.escolhido', { nome: b.textContent });
     });
-    todos.push(b);
+
     botoes.append(b);
-  }
+  };
   el.append(titulo, botoes, escolhido);
   raiz.append(el);
   let aberto = false;
-  return {
-    abrir: () => {
+  const abrir = () => {
       aberto = true;
       el.hidden = false;
       escolhido.textContent = t('renascer.padrao');
-      const r = rotulos();
-      for (const x of todos) {
-        x.setAttribute('aria-pressed', 'false');
-        x.textContent = r[x.dataset.onde as LugarDeRenascer];
-      }
-    },
+      botoes.replaceChildren();
+      const n = nomes();
+      for (const a of n.acampamentos) criarBotao(`acampamento:${a.id}`, `Acampamento · ${a.nome}`);
+      criarBotao('save', t('renascer.save', { nome: n.save }));
+    };
+  return { abrir,
     atualizar: (morto) => {
+      if (!aberto && morto) abrir();
       if (aberto && !morto) {
         aberto = false;
         el.hidden = true;

@@ -113,6 +113,7 @@ export type TipoObjeto =
  * tick (§3.6): verifica, consome e transfere sem pausa entre os passos.
  */
 export interface ObjetoNoMundo {
+  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[] };
   objetoId: string;
   tipo: TipoObjeto;
   x: number;
@@ -292,6 +293,7 @@ export interface EstadoJogo {
   /** 17/10/2026: índices de inimigos ainda inertes nas fases de enxame. */
   reservaEnxame?: number[];
   atrasados: Atrasado[];
+  orbesDeSelo?: { elemento: import('../mundo/selos').ElementoDeSelo; origemId: string; x: number; y: number; alvoId: string; geracao: number; impacto: number }[];
   /** Marco 10A-1: a porta de saída trancada já foi aberta (boss morto ou chave usada) e fica aberta. */
   saidaAberta: boolean;
   /** Gerador de IDs de ação e de projétil, para não duplicar VFX/som (§3.6). */
@@ -372,6 +374,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     rastros: estado.rastros.map((r) => ({ ...r, interno: copiaEfeito(r.interno), atingidos: [...r.atingidos] })),
     ...(estado.reservaEnxame && { reservaEnxame: [...estado.reservaEnxame] }),
     armadilhas: estado.armadilhas.map((a) => ({ ...a, reveladaPara: [...a.reveladaPara], interno: copiaEfeito(a.interno), ...(a.aoAliado && { aoAliado: { ...a.aoAliado } }), ...(a.pisada && { pisada: { ...a.pisada } }) })),
+    ...(estado.orbesDeSelo && { orbesDeSelo: estado.orbesDeSelo.map(o => ({ ...o })) }),
     atrasados: estado.atrasados.map((a) => ({ ...a, efeito: { ...a.efeito, interno: copiaEfeito(a.efeito.interno) } })),
     saidaAberta: estado.saidaAberta,
     proximoId: estado.proximoId,

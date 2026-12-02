@@ -15,6 +15,8 @@ import { matchMaker, ServerError, type AuthContext, type Client } from '@colyseu
 import { versaoDoConteudo } from '../../src/arena/protocolo';
 import type { Celula } from '../../src/core/comandos';
 import { conteudoOficial, type Conteudo } from '../../src/core/conteudo';
+import { simularAusencia } from '../../src/mundo/saques';
+import { acampamentosValidos } from '../../src/mundo/acampamento-sala';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { ehObjeto } from '../../src/core/validar';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
@@ -95,6 +97,53 @@ export class CoordenadorDoMundo {
   private readonly operacoes = new Map<string, Promise<unknown>>();
   private readonly operacoesMercado = new Map<string, number>();
   /** 09/11/2026 (D-143): os Portais temporários abertos (as duas pontas podem estar em salas diferentes). */
+  private cargaDeAcampamentos?: Promise<void>;
+  prepararAcampamentos(): Promise<void> {
+    return this.cargaDeAcampamentos ??= (async () => {
+      for (const { identidade, ficha } of await this.persistencia.listarAcampados?.() ?? []) {
+        const dono = ficha.personagem.bolsa.personagemId;
+        if (!this.acampados.has(dono)) this.acampados.set(dono, { identidade, ficha, salas: new Map() });
+      }
+    })().catch((erro: unknown) => { delete this.cargaDeAcampamentos; throw erro; });
+  }
+
+  readonly horaDoMundo = () => Date.now() + (Number(process.env.MUNDO_HORA_MIN ?? 0) || 0) * 60_000;
+
+  reconciliarAusencia(dono: string, r: import('../../src/mundo/sala-mundo').RegistroDeAcampamentos, agora: number): boolean {
+    let mudou = false;
+    for (const a of [...(r.ficha.acampamento ? [r.ficha.acampamento] : []), ...(r.ficha.acampamentos ?? [])]) {
+      if (a.simuladoAteMs !== undefined && (agora <= a.simuladoAteMs || (r.salas.has(a.regiao) && agora - a.simuladoAteMs < 2000))) continue;
+      const regiao = this.reino.regioes.find(reg => reg.id === a.regiao);
+      if (!regiao) continue;
+      simularAusencia(a, agora, dono, regiao, { conteudo: this.conteudo, balance: BALANCE_PADRAO });
+      mudou = true;
+    }
+    if (mudou) acampamentosValidos(r.ficha, agora);
+    return mudou;
+  }
+
+  async atualizarAcampamentosAusentes(): Promise<void> {
+    await this.prepararAcampamentos();
+    for (const [dono, registro] of this.acampados) {
+      if (this.reconciliarAusencia(dono, registro, this.horaDoMundo())) await this.gravarAcampamentosAusentes(registro);
+    }
+  }
+
+  readonly acampados = new Map<string, import('../../src/mundo/sala-mundo').RegistroDeAcampamentos>();
+
+  async gravarAcampamentosAusentes(registro: import('../../src/mundo/sala-mundo').RegistroDeAcampamentos): Promise<void> {
+    const { conta, slot } = separar(registro.identidade);
+    await this.noSlot(conta, slot, async () => {
+      if (this.online.has(registro.identidade) || this.emTroca(registro.identidade)) return;
+      const ficha = await this.carregar(conta, slot);
+      if (this.acampados.get(registro.ficha.personagem.bolsa.personagemId) !== registro || !ficha || ficha.personagem.bolsa.personagemId !== registro.ficha.personagem.bolsa.personagemId) return;
+      delete ficha.acampamento;
+      if (registro.ficha.acampamento) ficha.acampamento = registro.ficha.acampamento;
+      ficha.acampamentos = registro.ficha.acampamentos ?? [];
+      this.gravar(conta, slot, ficha);
+    });
+  }
+
   readonly portais = new PortaisTemporarios();
 
   /** Uma compra em trânsito também precisa terminar antes de apagar o personagem. */
@@ -140,6 +189,7 @@ export class CoordenadorDoMundo {
       if ((await this.mercado.doVendedor(identidade)).length) return 'mercado_pendente';
       if (this.operacoesMercado.has(identidade)) return 'mercado_pendente';
       await this.persistencia.excluir(conta, slot);
+      this.acampados.delete(ficha.personagem.bolsa.personagemId);
       this.gravadas.delete(identidade);
       this.cancelarBilhetesDe(identidade);
       this.saiuDoJogo(identidade);
@@ -460,9 +510,14 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       semente: Math.floor(Math.random() * 2 ** 31),
       canal: this.canal,
       // Marco 42 (D-176): MUNDO_HORA_MIN desloca a hora do Mundo (para ver a noite sem esperar).
-      agora: () => Date.now() + (Number(process.env.MUNDO_HORA_MIN ?? 0) || 0) * 60_000,
+      agora: this.coordenador.horaDoMundo,
       versaoConteudo: versaoDoConteudo(),
       portais: this.coordenador.portais,
+      acampados: this.coordenador.acampados,
+      grupoDoAcampado: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.id ?? null,
+      gravarAcampamentosAusentes: (r: import('../../src/mundo/sala-mundo').RegistroDeAcampamentos) => {
+        void this.coordenador.gravarAcampamentosAusentes(r).catch(() => { registrarLog('mundo_gravacao_falhou', { motivo: 'acampamento' }); });
+      },
       ...(this.instancia && { instancia: this.instancia }), // Marco 56 (D-209): as escadas levam o grupo na mesma instância.
     };
     // Marco 54 (D-207): o Mundo contínuo só depois de montado (a entrada tenta de novo, mundo-tela.ts).
@@ -474,6 +529,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
     } else {
       this.mundo = new SalaMundo(this.coordenador.reino, lugar, this.coordenador.conteudo, { ...opcoesDaSala, molde: this.coordenador.moldeDe(lugar) });
     }
+    this.mundo.restaurarAcampamentosDaSala();
     this.clock.setInterval(() => {
       this.processarPendencias();
     }, INTERVALO_PENDENCIAS_MS);
@@ -488,11 +544,13 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       return m.lugar === o.lugar;
     });
     this.canal = mesmas.length + 1;
+    await this.coordenador.atualizarAcampamentosAusentes();
     await super.onCreate(opcoes);
     this.coordenador.registrarSala(this.roomId, this);
   }
 
   override onDispose(): void {
+    this.mundo.liberarAcampamentosDaSala();
     SalaMundoColyseus.coordenador?.registrarSala(this.roomId, null);
     super.onDispose();
   }
@@ -606,8 +664,14 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       if (ficha) await this.coordenador.persistencia.gravar(conta, slot, ficha);
     }
     if (!ficha) throw new ServerError(404, 'sem_personagem');
+    const registro = this.coordenador.acampados.get(ficha.personagem.bolsa.personagemId);
+    if (registro) {
+      this.coordenador.reconciliarAusencia(ficha.personagem.bolsa.personagemId, registro, this.coordenador.horaDoMundo());
+      delete ficha.acampamento;
+      ficha.acampamentos = acampamentosValidos(registro.ficha, this.coordenador.horaDoMundo());
+    }
     // Marco 54 (D-207): no Mundo contínuo, entra-se na sala do atlas, ao lado da pedra da vila salva.
-    if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaNoAtlas(ficha.vilaSalva, null), comitiva: [], viagem: null, decorridoTicks: 0 };
+    if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaInicial(ficha), comitiva: [], viagem: null, decorridoTicks: 0 };
     if (this.mundo.idLugar !== `regiao:${ficha.vilaSalva}`) throw new ServerError(409, 'fora_da_vila_salva');
     return { slot, ficha, chegada: null, comitiva: [], viagem: null, decorridoTicks: 0 };
   }

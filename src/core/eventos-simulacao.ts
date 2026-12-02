@@ -120,6 +120,8 @@ export type MotivoHabilidade =
 export type MotivoCancelamento = 'morte' | 'interrompido' | 'alvo_invalido' | 'substituido';
 
 export type EventoSimulacao =
+  | { t: 'orbeDeSelo'; tick: number; x: number; y: number; alvoId: EntidadeId; origem: { x: number; y: number }; elemento: import('../mundo/selos').ElementoDeSelo; viagemMs: number }
+  | { t: 'pulsoDeSelo'; tick: number; alvoId: EntidadeId; x: number; y: number; origem: { x: number; y: number }; efeito: import('../mundo/selos').ElementoDeSelo | 'cura' }
   | { t: 'moveu'; tick: number; id: EntidadeId; x: number; y: number }
   | { t: 'caminhoFalhou'; tick: number; id: EntidadeId; status: Exclude<StatusCaminho, 'alcancado'> }
   | {
@@ -278,11 +280,12 @@ export type EventoSimulacao =
   /** Marco 9A: baú e loja. `ateTick` é o fim do congelamento (anel de progresso, contagem da janela). */
   | { t: 'interacaoIniciada'; tick: number; id: EntidadeId; objetoId: string; tipo: 'bau' | 'loja' | 'desarme' | 'coleta'; ateTick: number }
   /** Marco 29 (D-128): o Mundo. O pedido vai ao servidor (salvar, portal, entrar na estrutura, o quadro de missões). */
-  | { t: 'pedidoDoMundo'; tick: number; id: EntidadeId; tipo: string; ref: string }
+  | { t: 'pedidoDoMundo'; objetoId?: string; tick: number; id: EntidadeId; tipo: string; ref: string }
   | { t: 'coletado'; tick: number; id: EntidadeId; objetoId: string; itemId: string; qtd: number }
   | { t: 'tumuloCriado'; tick: number; id: EntidadeId; objetoId: string; x: number; y: number; itens: number }
   // Marco 44 (15/11/2026, D-178): a fogueira de acampamento montada (apagada) e acesa (até `ateTick`).
-  | { t: 'acampamentoMontado'; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
+  | { t: 'acampamentoMontado'; caixaDx: number; caixaDy: number; dono: string; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
+  | { t: 'fogueiraRecolhida'; tick: number; dono: string; x: number; y: number }
   | { t: 'acampamentoAceso'; tick: number; objetoId: string; dono: string; x: number; y: number; ateTick: number }
   | { t: 'tumuloAberto'; tick: number; id: EntidadeId; objetoId: string; itens: number }
   /** Marco 10A-2: penalidade de morte (§2.12). */

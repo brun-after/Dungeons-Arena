@@ -138,11 +138,9 @@ describe('marco 53: o condutor, o clique, o renascer, a noite e a roda (D-203)',
 
   it('renasce onde o jogador escolheu (sem escolha, a vila salva)', () => {
     const ficha = { vilaSalva: 'vila_b' } as FichaDoMundo;
-    const reino = { inicio: 'vila_do_centro' };
-    expect(ondeRenascer(ficha, undefined, reino, 0).regiao).toBe('vila_b');
-    expect(ondeRenascer(ficha, 'central', reino, 0).regiao).toBe('vila_do_centro');
-    expect(ondeRenascer(ficha, 'save', reino, 0).regiao).toBe('vila_b');
-    expect(ondeRenascer(ficha, 'acampamento', reino, 0).regiao).toBe('vila_b');
+    expect(ondeRenascer(ficha, undefined, 0).regiao).toBe('vila_b');
+    expect(ondeRenascer(ficha, 'save', 0).regiao).toBe('vila_b');
+    expect(ondeRenascer(ficha, 'acampamento', 0).regiao).toBe('vila_b');
   });
 
   it('à noite, o vendedor da noite e o andarilho cobram mais; de dia e nas outras lojas, não', () => {

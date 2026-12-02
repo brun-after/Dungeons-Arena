@@ -395,7 +395,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   }
   // Marco 38 (D-142): toda região sem vila tem a pedra de save no centro, numa clareira abrigada.
   const abrigo = regiao.vila ? null : abrigoDoCentro(g, centro, protegidas);
-  if (abrigo) pontos.push({ tipo: 'npc', papel: 'save', x: centro.x, y: centro.y });
+
   const { passagens, areas, enfeites, entradas } = continuo
     ? { passagens: { norte: [], sul: [], leste: [], oeste: [] }, areas: [], enfeites: [], entradas: continuo.cruzamentos.map((c) => ({ x: c.x, y: c.y })) }
     : abrirPassagens(g, reino, regiao, protegidas);
@@ -417,6 +417,11 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   // A frente da porta fica sempre livre.
   for (const p of pontos) if (p.tipo === 'estrutura') g.por(p.frente.x, p.frente.y, '=');
 
+  // Garante piso contínuo no portão sul e na célula de nascimento do lado de fora.
+  if (regiao.vila) for (let d = regiao.vila.raio - 1; d <= regiao.vila.raio + 2; d++) {
+    g.por(regiao.vila.x, regiao.vila.y + d, '=');
+    protegidas.add((regiao.vila.y + d) * n + regiao.vila.x);
+  }
   const spawns: SpawnJson[] = regiao.vila
     ? [-2, 0, 2].flatMap((dx) => [-2, 2].map((dy) => ({ x: centro.x + dx, y: centro.y + dy })))
     : entradas.length > 0 && !continuo
@@ -424,7 +429,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
       : [{ x: centro.x, y: centro.y }];
   for (const s of spawns) if (!ANDA.has(g.em(s.x, s.y))) g.por(s.x, s.y, regiao.vila ? '.' : '=');
   const regras = reino.perigos[regiao.perigo];
-  const longeDaVila = (c: Celula) => (!regiao.vila || Math.hypot(c.x - regiao.vila.x, c.y - regiao.vila.y) > regiao.vila.raio + FOLGA_INIMIGOS) && (!abrigo || chebyshev(c, abrigo) > abrigo.raio + FOLGA_INIMIGOS);
+  const longeDaVila = (c: Celula) => (!regiao.vila || Math.hypot(c.x - regiao.vila.x, c.y - regiao.vila.y - regiao.vila.raio - 1) > 8) && (!regiao.vila || Math.hypot(c.x - regiao.vila.x, c.y - regiao.vila.y) > regiao.vila.raio + FOLGA_INIMIGOS) && (!abrigo || chebyshev(c, abrigo) > abrigo.raio + FOLGA_INIMIGOS);
   const abandonadas = casasAbandonadas(g, criarRng(regiao.semente + SEMENTE_CASAS), regiao.inimigos.length > 0 ? regras.casas : 0, perfil.chao, (c) => longeDaVila(c) && spawns.every((s) => chebyshev(s, c) >= FOLGA_INIMIGOS), protegidas,
     (x, y) => g.em(x, y) === '#' && (geo.obstaculos[y * n + x] === OBSTACULO.arvore || geo.obstaculos[y * n + x] === OBSTACULO.rochedo) && !protegidas.has(y * n + x));
   telhados.push(...abandonadas.telhados);
@@ -481,7 +486,7 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     }
     return null;
   };
-  for (const { itemId, quantidade } of regiao.coleta) {
+  for (const { itemId, quantidade } of [...regiao.coleta, { itemId: 'lenha', quantidade: 4 }]) {
     for (let i = 0; i < quantidade; i++) {
       const c = sortearLivre((x) => !naVila(x) || regiao.vila === null);
       if (c) pontos.push({ tipo: 'coleta', itemId, x: c.x, y: c.y });

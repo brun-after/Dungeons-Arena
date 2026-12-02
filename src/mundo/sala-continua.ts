@@ -16,7 +16,7 @@ import { buscarEntidade } from '../core/estado';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import type { Entidade } from '../entities/entidade';
 import type { Sessao } from '../arena/sala';
-import { garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
+import { acampamentosValidos, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
 import { doAtlas, paraOAtlas } from './atlas';
 import { descobrir, type FichaDoMundo } from './ficha-mundo';
 import { eventoDaRegiao, type EventoAtivo } from './eventos-mundo';
@@ -26,7 +26,7 @@ import type { MundoMontado } from './mundo-continuo';
 import { conferirFocosENoite } from './noite';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
-import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
+import { REF_ERRANTE } from './objetos-mundo';
 import { territorioDoLugar, type Reino, type RegiaoDoMundo } from './reino';
 import { SalaMundo, type OpcoesSalaMundo, type Presenca } from './sala-mundo';
 import { regrasDasZonas, zonaEm } from './zonas';
@@ -71,16 +71,17 @@ export class SalaMundoContinuo extends SalaMundo {
   }
 
   /** O acampamento fica na ficha em coordenadas da região; aqui, a fogueira vai ao atlas. */
-  protected override garantirAcampamentoDe(ficha: FichaDoMundo, e: Entidade): void {
-    const a = ficha.acampamento;
-    const area = a ? this.mundo.atlas.areas.get(a.regiao) : undefined;
-    if (!a || !area) return;
-    garantirAcampamento(this.estado, this.ctx, { ...ficha, acampamento: { ...a, ...paraOAtlas(area, a.x, a.y) } }, a.regiao, chaveDoDono(e), this.opcoesMundo.agora());
+  protected override garantirAcampamentoDe(ficha: FichaDoMundo, dono: string): void {
+    const agora = this.opcoesMundo.agora();
+    for (const a of acampamentosValidos(ficha, agora)) {
+      const area = this.mundo.atlas.areas.get(a.regiao);
+      if (area) garantirAcampamento(this.estado, this.ctx, { ...ficha, acampamentos: [], acampamento: { ...a, ...paraOAtlas(area, a.x, a.y) } }, a.regiao, dono, agora);
+    }
   }
 
-  protected override registrarAcampamentosDoTick(): void {
-    for (const ev of this.eventosDoTick) {
-      if (ev.t !== 'acampamentoAceso') continue;
+  protected override registrarMontagem(eventos: typeof this.eventosDoTick): void {
+    for (const ev of eventos) {
+      if (ev.t !== 'acampamentoAceso' && ev.t !== 'fogueiraRecolhida' && ev.t !== 'acampamentoMontado') continue;
       const zona = zonaEm(this.mundo.zonas, ev.x, ev.y);
       const area = zona ? this.mundo.atlas.areas.get(zona) : undefined;
       if (!zona || !area) continue;
@@ -100,15 +101,22 @@ export class SalaMundoContinuo extends SalaMundo {
       super.trocar(s, p, destino, chegada, instancia);
       return;
     }
-    const alvo = chegada ? paraOAtlas(area, chegada.x, chegada.y) : (this.pedraDe(id) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
-    this.levar(e, alvo);
+    const alvo = chegada ? paraOAtlas(area, chegada.x, chegada.y) : (this.chegadaDaCidade(this.pedraDe(id)) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
+    const chegadaPermitida = this.chegadaDaCidade(alvo) ?? alvo;
+    this.levar(e, chegadaPermitida);
+    this.protegerChegada(e, chegadaPermitida);
+  }
+
+  chegadaInicial(ficha: FichaDoMundo): Celula | null {
+    const camp = this.ctx.modo.vilasFechadas ? acampamentosValidos(ficha, this.opcoesMundo.agora())[0] : null;
+    return camp ? this.chegadaNoAtlas(camp.regiao, camp) : this.chegadaNoAtlas(ficha.vilaSalva, null);
   }
 
   /** Onde chega quem vem de fora da sala para a região (a chegada dela, ou a pedra de save), no atlas. */
   chegadaNoAtlas(regiaoId: string, local: Celula | null): Celula | null {
     const area = this.mundo.atlas.areas.get(regiaoId);
     if (!area) return null;
-    return local ? paraOAtlas(area, local.x, local.y) : (this.pedraDe(regiaoId) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
+    return local ? paraOAtlas(area, local.x, local.y) : (this.chegadaDaCidade(this.pedraDe(regiaoId)) ?? { x: area.x + (area.largura >> 1), y: area.y + (area.altura >> 1) });
   }
 
   /** A célula ao lado da pedra de save da região (a vila, ou o abrigo do centro). */
@@ -204,7 +212,13 @@ export class SalaMundoContinuo extends SalaMundo {
   /** A noite e os focos, por zona onde há alguém (o acampamento, uma vez só). */
   protected override conferirFocos(): void {
     let primeira = true;
-    for (const zona of this.zonasComGente().keys()) {
+    const zonas = new Set(this.zonasComGente().keys());
+    for (const o of this.estado.objetos) {
+      if (o.tipo !== 'fogueira' || !o.ref?.startsWith('acampamento:')) continue;
+      const id = zonaEm(this.mundo.zonas, o.x, o.y);
+      if (id) zonas.add(id);
+    }
+    for (const zona of zonas) {
       const r = this.mundo.regioesNoAtlas.get(zona);
       if (!r) continue;
       const naZona = (c: { x: number; y: number }) => zonaEm(this.mundo.zonas, c.x, c.y) === zona;

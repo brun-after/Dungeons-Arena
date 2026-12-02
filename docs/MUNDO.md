@@ -356,15 +356,37 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   células, a menos que você os ataque). Os do seu nível decidem na sorte. Quando o tempo acaba, ela queima a sua mana
   até apagar.
 - **O que a noite muda.** Dá mais XP e mais saque. Morrer na noite fechada não deixa túmulo.
-- **Fogueira de acampamento.**
-  - Use a lenha no ermo e acenda a fogueira com a tocha ou com uma skill de fogo.
-  - Acesa, ela guarda itens na caixa e vira o seu lugar de renascer.
-  - Descansar perto dela à noite cura, e o amanhecer traz um bônus de dano.
-  - O fogo chama monstros.
+- **Montar e guardar.** No ermo, use **Acampar**. Cada personagem pode manter um acampamento por região.
+  O baú pessoal tem o dobro da capacidade da mochila, funciona com o fogo apagado e fica marcado em dourado.
+  Pelo baú, também é possível abrir um compartimento compartilhado com a party. Cada membro que o utiliza acrescenta
+  mais duas mochilas de capacidade. Acampamentos com itens permanecem no local. Um acampamento vazio expira após 120 minutos.
+- **Passar a noite.** Recolha lenha nos pontos de coleta. Três feixes acendem a fogueira até o amanhecer.
+  Depois, recolha a fogueira usada e abasteça de novo. Descansar perto do fogo à noite recupera vida e mana,
+  mas a luz também atrai criaturas.
+- **Defender o baú.** O acampamento ganha um círculo fraco a cada amanhecer. Invasores podem rompê-lo,
+  atravessar e saquear. Use magias conhecidas para inscrever selos adicionais. O painel do baú mostra a magia,
+  o combustível e a ordem dos selos. Cada unidade de material compra um dia de proteção no fim da fila.
+  Apenas o primeiro selo atua. Se ele quebrar antes do prazo, o próximo ativa no instante da ruptura e começa a contar sua duração completa, inclusive com o dono offline.
+  Sair da região ou desconectar mantém essa ordem. Mesmo com a sala fechada, a cada cinco minutos reais
+  há chance de incursão de uma criatura da região. A fogueira acesa aumenta essa chance.
+  Quem atravessa as defesas pode levar uma unidade do baú pessoal ou, se ele estiver vazio, do compartilhado.
+  Vigília, Guarda, Bastião e Fortaleza são neutros e bloqueiam inimigos até os níveis 15, 35, 60 e 100.
+  Qualquer magia aprendida permite inscrevê-los. Nos selos elementais, escolha efeito ou ataque no baú.
+  A aura alcança seis células. Fogo queima, gelo reduz a velocidade, veneno envenena, psíquico confunde a
+  movimentação, terra enraíza e vento arrasta. Trevas aumenta em 25% o dano dos aliados. Com a aura de
+  raio, cada acerto aliado tem 25% de chance de descarregar no alvo e saltar até duas vezes, a até três
+  células por salto. Santuário cura até 12 PV por segundo do dono e dos aliados em até dez células.
+  Os selos de ataque disparam orbes a até seis células. No impacto, causam dano e aplicam o estado normal
+  da habilidade daquele elemento. Terra ergue estacas diretamente sob o invasor e aplica enraizamento. O XP de um inimigo abatido por um selo fica no chão para o primeiro jogador que o alcançar.
+  Madeira antiga, minério de ferro e cristal arcano reforçam a resistência das defesas.
 - **Caça noturna.** Vampiros e esqueletos andam pela noite, e o quadro da taverna tem missões só da noite. De dia, os
   covis e os monstros da noite dormem: chegue de surpresa.
-- **A vila.** À noite, ferreiro, alquimista e mercado fecham, e o vendedor da noite atende na praça. Os portões fecham
-  para os monstros.
+- **As vilas e o renascimento.** Os portões fecham por dez ciclos completos e abrem por um. O relógio do Mundo
+  indica a próxima abertura. Cada personagem recebe uma Pedra de retorno por abertura, com crédito das aberturas
+  pendentes ao voltar ao jogo. Só as vilas têm pedras de salvamento. Ao morrer, escolha seu acampamento pela região
+  ou a última vila salva. Com portões abertos, a chegada à vila é na praça. Com portões fechados, é no portão sul.
+  Monstros ficam a mais de oito células desse ponto. Quem nasce ali permanece protegido até atacar ou se afastar
+  mais de dez células.
 - **Os elementos.** Sombra e gelo ficam mais fortes à noite; luz e fogo, de dia.
 - **Ver sem servidor:** `?bench=mundo&regiao=campos_do_oeste&x=60&y=60&hora=N&tocha=1`.
 

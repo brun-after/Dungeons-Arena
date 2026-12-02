@@ -101,7 +101,7 @@ export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[]):
   const pontos: PontoDoExterior[] = [];
   const rotas: Celula[][] = [];
   for (const { area, ex } of ordem) {
-    if (ex.vila) refugios.push({ x: ex.vila.x + area.x, y: ex.vila.y + area.y, raio: ex.vila.raio + 0.5 });
+    if (ex.vila) refugios.push({ x: ex.vila.x + area.x, y: ex.vila.y + area.y, vila: true, raio: ex.vila.raio + 0.5 });
     if (ex.abrigo) refugios.push({ x: ex.abrigo.x + area.x, y: ex.abrigo.y + area.y, raio: ex.abrigo.raio + 0.5 });
     pontos.push(...ex.pontos.map((p) => moverPonto(p, area)));
     rotas.push(...ex.rotas.map((rota) => rota.map((c) => moverNoAtlas(c, area))));

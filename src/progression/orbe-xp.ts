@@ -33,9 +33,9 @@ export function sorteDoXp(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Enti
 }
 
 /** Deixa a luz de `xp` para `dono` em (x, y); junta com a dele que já estiver na mesma célula. */
-export function largarOrbeXp(estado: EstadoJogo, dono: Entidade, xp: number, sorte: number, x: number, y: number, saida: EventoSimulacao[]): void {
+export function largarOrbeXp(estado: EstadoJogo, dono: Entidade | null, xp: number, sorte: number, x: number, y: number, saida: EventoSimulacao[]): void {
   if (xp <= 0) return;
-  const junto = estado.objetos.find((o) => o.tipo === 'orbe_xp' && o.ref === dono.id && o.x === x && o.y === y);
+  const junto = estado.objetos.find((o) => o.tipo === 'orbe_xp' && o.ref === (dono?.id ?? null) && o.x === x && o.y === y);
   if (junto) {
     junto.valor += xp;
     junto.largadoTick = estado.tick;
@@ -43,7 +43,7 @@ export function largarOrbeXp(estado: EstadoJogo, dono: Entidade, xp: number, sor
     return;
   }
   const objetoId = `d:${estado.proximoId++}`;
-  estado.objetos.push(novoObjeto(objetoId, 'orbe_xp', x, y, { valor: xp, ref: dono.id, largadoTick: estado.tick, ...(sorte > 1 ? { xpSorte: sorte } : {}) }));
+  estado.objetos.push(novoObjeto(objetoId, 'orbe_xp', x, y, { valor: xp, ref: dono?.id ?? null, largadoTick: estado.tick, ...(sorte > 1 ? { xpSorte: sorte } : {}) }));
   saida.push({ t: 'objetoSurgiu', tick: estado.tick, objetoId, tipo: 'orbe_xp', x, y });
 }
 
@@ -53,8 +53,8 @@ export function coletarOrbesXp(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   const raio = ctx.balance.xp.orbe.raioColeta;
   const pegos = new Set<string>();
   for (const o of estado.objetos) {
-    if (o.tipo !== 'orbe_xp' || !o.ref) continue;
-    const dono = estado.entidades.find((e) => e.id === o.ref);
+    if (o.tipo !== 'orbe_xp') continue;
+    const dono = estado.entidades.find(e => (!o.ref || e.id === o.ref) && e.controlador !== 'ia' && vivo(e) && Math.max(Math.abs(e.x - o.x), Math.abs(e.y - o.y)) <= raio);
     if (!dono || dono.controlador === 'ia' || !vivo(dono) || Math.max(Math.abs(dono.x - o.x), Math.abs(dono.y - o.y)) > raio) continue;
     pegos.add(o.objetoId);
     saida.push({ t: 'coletou', tick: estado.tick, id: dono.id, objetoId: o.objetoId, tipo: 'orbe_xp', ganho: Math.max(1, Math.round(o.valor)), itemId: null });

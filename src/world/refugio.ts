@@ -16,6 +16,7 @@ export interface Refugio {
   x: number;
   y: number;
   raio: number;
+  vila?: boolean;
 }
 
 /** O ponto (em células) está dentro de algum refúgio da fase? */
@@ -31,7 +32,7 @@ export function emRefugio(fase: Fase, x: number, y: number): boolean {
  * Marco 44 (15/11/2026, D-178): à noite os portões da vila fecham e só a guarda deixa entrar: o monstro não segue
  * ninguém para dentro nem fere quem está lá, mesmo em combate (de dia, a regra de D-138 vale).
  */
-export const portoesFechados = (ctx: Pick<ContextoSimulacao, 'balance' | 'modo'>): boolean => (ctx.modo.noite ?? 0) >= ctx.balance.mundo.vilaNoite.fechaDesde;
+export const portoesFechados = (ctx: Pick<ContextoSimulacao, 'balance' | 'modo'>): boolean => ctx.modo.vilasFechadas ?? ((ctx.modo.noite ?? 0) >= ctx.balance.mundo.vilaNoite.fechaDesde);
 
 /** Quem os refúgios barram: a IA que não é invocação (os monstros). */
 export const barradoNoRefugio = (e: Entidade): boolean => e.controlador === 'ia' && !e.invocacao;
@@ -53,6 +54,7 @@ export function refugioProtege(estado: Pick<EstadoJogo, 'tick'>, ctx: Pick<Conte
   // Marco 41 (14/11/2026, D-169): na passagem entre as regiões, a trégua vale para todos (monstros e jogadores), sem
   // exceção de combate: ninguém de dentro é alvo, e ninguém de dentro fere quem está fora.
   if (ator.id !== alvo.id && (emPassagem(ctx.fase, alvo.x, alvo.y) || emPassagem(ctx.fase, ator.x, ator.y))) return true;
+  if (barradoNoRefugio(ator) && alvo.nascimentoNoPortao) return true;
   if (!ctx.fase.refugios?.length) return false;
   const monstroNaVila = barradoNoRefugio(ator) && emRefugio(ctx.fase, alvo.x, alvo.y);
   const daVilaNoMonstro = barradoNoRefugio(alvo) && !barradoNoRefugio(ator) && emRefugio(ctx.fase, ator.x, ator.y) && !emRefugio(ctx.fase, alvo.x, alvo.y);
@@ -62,6 +64,13 @@ export function refugioProtege(estado: Pick<EstadoJogo, 'tick'>, ctx: Pick<Conte
 /** O monstro pode pisar em (x, y)? Fora do refúgio, sim; dentro, se já está lá dentro (sai livre) ou se persegue o alvo com quem luta. */
 export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 'balance' | 'fase' | 'modo'>, e: Entidade, x: number, y: number): boolean {
   // Marco 41 (D-169): o monstro nunca pisa na passagem (nem perseguindo); o que já estiver dentro sai livre.
+  for (const r of ctx.fase.refugios ?? []) {
+    if (!r.vila) continue;
+    if (Math.abs(r.x - x) > r.raio + 10 || Math.abs(r.y - y) > r.raio + 10) continue;
+    const portao = pontoDoPortao(r);
+    if (barradoNoRefugio(e) && Math.hypot(x - portao.x, y - portao.y) <= 8 && Math.hypot(x - portao.x, y - portao.y) <= Math.hypot(e.px - portao.x, e.py - portao.y)) return false;
+    if (ctx.modo.vilasFechadas && Math.hypot(x - r.x, y - r.y) <= r.raio && Math.hypot(e.px - r.x, e.py - r.y) > r.raio) return false;
+  }
   if (barradoNoRefugio(e) && emPassagem(ctx.fase, x, y) && !emPassagem(ctx.fase, e.px, e.py)) return false;
   if (!barradoNoRefugio(e) || !emRefugio(ctx.fase, x, y) || emRefugio(ctx.fase, e.px, e.py)) return true;
   const alvoId = e.ia?.alvoId;
@@ -69,3 +78,9 @@ export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulac
   return !!alvo && !portoesFechados(ctx) && emCombateCom(estado, ctx, e, alvo);
 }
 
+
+export const pontoDoPortao = (v: Refugio) => ({ x: v.x, y: v.y + Math.floor(v.raio) + 1 });
+
+export function pertoDoSpawnDaVila(fase: Fase, x: number, y: number): boolean {
+  return fase.refugios?.some(v => v.vila && Math.hypot(x - v.x, y - pontoDoPortao(v).y) <= 8) ?? false;
+}

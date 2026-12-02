@@ -21,6 +21,8 @@ export interface OfertaDeItem {
 }
 
 export type AcaoDoMundo =
+  | { a: 'acampar' }
+  | { a: 'manter'; recurso: string }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
   | { a: 'banco'; op: 'guardar' | 'tirar'; invId: string; qtd: number; caixa?: true }
   | { a: 'bancoOuro'; op: 'guardar' | 'tirar'; valor: number }
@@ -79,6 +81,8 @@ const umDe = <T extends string>(lista: readonly T[], v: unknown): v is T => type
 export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   if (!ehObjeto(v)) return null;
   switch (v.a) {
+    case 'acampar': return { a: 'acampar' };
+    case 'manter': return id(v.recurso) ? { a: 'manter', recurso: v.recurso } : null;
     case 'missao':
       return umDe(OPS_MISSAO, v.op) && id(v.id) ? { a: 'missao', op: v.op, id: v.id } : null;
     case 'banco':
@@ -115,6 +119,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (v.op === 'cancelar' && id(v.id)) return { a: 'mercado', op: 'cancelar', id: v.id };
       return v.op === 'receber' ? { a: 'mercado', op: 'receber' } : null;
     case 'renascer':
+      if (id(v.onde) && v.onde.startsWith('acampamento:') && v.onde.length > 12) return { a: 'renascer', onde: `acampamento:${v.onde.slice(12)}` };
       return umDe(LUGARES_DE_RENASCER, v.onde) ? { a: 'renascer', onde: v.onde } : null;
     case 'portal':
       return id(v.lugar) && inteiro(v.x, 0, 1000) && inteiro(v.y, 0, 1000) ? { a: 'portal', lugar: v.lugar, x: v.x, y: v.y } : null;

@@ -436,7 +436,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     for (const obj of estado.objetos) {
       // 16/11/2026 (D-184): a luz de XP do jogador local brilha no escuro, mais forte quanto mais XP leva.
       if (obj.tipo === 'orbe_xp') {
-        if (obj.ref === idLocal) pontos.push({ x: obj.x, y: obj.y, cor: COR_ORBE_XP, semente: obj.x * 19 + obj.y, intensidade: 0.25 + 0.55 * brilhoDoOrbeXp(obj, nivelLocal, ctx.balance), raio: 0.8 + 1.4 * brilhoDoOrbeXp(obj, nivelLocal, ctx.balance) });
+        if (!obj.ref || obj.ref === idLocal) pontos.push({ x: obj.x, y: obj.y, cor: COR_ORBE_XP, semente: obj.x * 19 + obj.y, intensidade: 0.25 + 0.55 * brilhoDoOrbeXp(obj, nivelLocal, ctx.balance), raio: 0.8 + 1.4 * brilhoDoOrbeXp(obj, nivelLocal, ctx.balance) });
         continue;
       }
       if (obj.tipo === 'loja' || obj.tipo === 'bau' || obj.tipo === 'saida') pontos.push({ x: obj.x, y: obj.y, cor: 0xffc070, semente: obj.x * 31 + obj.y, raio: vis.raioObjeto, ...(ctx.fase.exterior && { intensidade: vis.intensidadeJanela }) });

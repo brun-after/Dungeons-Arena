@@ -1,9 +1,4 @@
-// A fogueira de acampamento (marco 44, 15/11/2026, D-178). Quem leva lenha monta, fora da vila, uma fogueira com uma
-// caixa ao lado; ela nasce apagada e acende com qualquer skill de fogo mirada nela ou com a tocha acesa de quem
-// interage. Acesa, ela ilumina, acende tochas e aquece: à noite, quem descansa perto, fora de combate, recupera vida e
-// mana e, se ficou o bastante, acorda com o bônus do amanhecer. O fogo também chama monstros da noite. A sala do Mundo
-// guarda na ficha o acampamento aceso (a caixa e o lugar de renascer, mundo/acampamento-sala.ts). Puro.
-
+import { gastarMaterial } from './selos';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
@@ -11,6 +6,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aleatorio, criarRng, hashTexto } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { aplicarEfeito } from '../combat/efeitos';
+import { indiceDaZona } from '../modos/regras-por-zona';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { vivo, type Entidade } from '../entities/entidade';
@@ -19,7 +15,7 @@ import { passavel } from '../world/fase';
 import { ehDeAcampamento, fogoAceso, PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
 import { novoObjeto } from '../world/objeto-novo';
 import { emPassagem } from '../world/passagem';
-import { emRefugio } from '../world/refugio';
+import { emRefugio, pertoDoSpawnDaVila } from '../world/refugio';
 
 const chebyshev = (a: Celula, b: Celula) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
@@ -28,42 +24,43 @@ export const donoDoAcampamento = (o: Pick<ObjetoNoMundo, 'ref'>): string => (o.r
 
 function livre(estado: EstadoJogo, ctx: ContextoSimulacao, c: Celula): boolean {
   const f = ctx.fase;
-  return passavel(f, c.x, c.y) && !emRefugio(f, c.x, c.y) && !emPassagem(f, c.x, c.y) && !estado.objetos.some((o) => o.x === c.x && o.y === c.y);
+  return passavel(f, c.x, c.y) && !pertoDoSpawnDaVila(f, c.x, c.y) && !emRefugio(f, c.x, c.y) && !emPassagem(f, c.x, c.y) && !estado.objetos.some((o) => o.x === c.x && o.y === c.y);
 }
 
 const VIZINHAS: readonly Celula[] = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }, { x: 1, y: -1 }, { x: -1, y: -1 }];
 
 /**
- * Monta o acampamento de `dono` perto de `e`: a fogueira (apagada, `valor` 0) e a caixa ao lado. O acampamento antigo
- * do mesmo dono nesta região sai. Devolve false fora do exterior, na vila ou sem lugar.
+ * Monta o acampamento de `dono` perto de `e`: a fogueira (apagada, `valor` 0) e a caixa ao lado. Um segundo acampamento na região é recusado. Devolve false fora do exterior, na vila ou sem lugar.
  */
 export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: string, saida: EventoSimulacao[]): boolean {
   if (!ctx.modo.acampamento || !ctx.fase.exterior || emRefugio(ctx.fase, e.x, e.y)) return false;
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
-  const antigos = estado.objetos.filter((o) => o.ref === ref);
-  estado.objetos = estado.objetos.filter((o) => o.ref !== ref);
+  const zona = ctx.modo.zonas;
+  if (estado.objetos.some(o => o.ref === ref && (!zona || indiceDaZona(zona, o.x, o.y) === indiceDaZona(zona, e.x, e.y)))) return false;
   for (const d of VIZINHAS) {
     const fogo = { x: e.x + d.x, y: e.y + d.y };
-    if (!livre(estado, ctx, fogo)) continue;
-    const caixa = VIZINHAS.map((v) => ({ x: fogo.x + v.x, y: fogo.y + v.y })).find((c) => (c.x !== e.x || c.y !== e.y) && livre(estado, ctx, c));
+    if ((zona && indiceDaZona(zona, fogo.x, fogo.y) !== indiceDaZona(zona, e.x, e.y)) || !livre(estado, ctx, fogo)) continue;
+    const caixa = VIZINHAS.map((v) => ({ x: fogo.x + v.x, y: fogo.y + v.y })).find((c) => (!zona || indiceDaZona(zona, c.x, c.y) === indiceDaZona(zona, fogo.x, fogo.y)) && (c.x !== e.x || c.y !== e.y) && livre(estado, ctx, c));
     if (!caixa) continue;
     const id = `acamp${String(estado.tick)}_${e.id}`;
-    estado.objetos.push(novoObjeto(id, 'fogueira', fogo.x, fogo.y, { ref, valor: 0 }));
+    estado.objetos.push(novoObjeto(id, 'fogueira', fogo.x, fogo.y, { ref, valor: 0, protecao: { circulo: true, selos: [] } }));
     estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
-    saida.push({ t: 'acampamentoMontado', tick: estado.tick, id: e.id, objetoId: id, x: fogo.x, y: fogo.y });
+    saida.push({ t: 'acampamentoMontado', caixaDx: caixa.x - fogo.x, caixaDy: caixa.y - fogo.y, dono, tick: estado.tick, id: e.id, objetoId: id, x: fogo.x, y: fogo.y });
     return true;
   }
-  estado.objetos.push(...antigos);
+
   return false;
 }
 
-/** Acende a fogueira de acampamento por `acesaMin` (ou até o tick dado, quando a sala a refaz). */
-export function acenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, saida: EventoSimulacao[], ateTick?: number): void {
-  o.valor = ateTick ?? estado.tick + ticksDe(ctx.balance.mundo.acampamento.acesaMin * 60_000);
+/** Acende a fogueira de acampamento até o próximo amanhecer, pagando três feixes. */
+export function acenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, saida: EventoSimulacao[], ator: Entidade): boolean {
+  if (o.valor !== 0 || !ator.bolsa || !gastarMaterial(ator.bolsa, 'lenha', ctx.balance.mundo.acampamento.lenhaPorNoite)) return false;
+  o.valor = ctx.modo.amanhecerTick ?? estado.tick + ticksDe(ctx.balance.mundo.ciclo.minutos.noite * 60_000);
   saida.push({ t: 'acampamentoAceso', tick: estado.tick, objetoId: o.objetoId, dono: donoDoAcampamento(o), x: o.x, y: o.y, ateTick: o.valor });
+  return true;
 }
 
-/** A fogueira de acampamento apagada: quem interage com a tocha acesa a acende. */
+/** A fogueira de acampamento apagada: pode receber uma nova carga de lenha. */
 export const apagadaDeAcampamento = (o: ObjetoNoMundo, tick: number): boolean => o.tipo === 'fogueira' && ehDeAcampamento(o) && !fogoAceso(o, tick);
 
 /**
@@ -81,7 +78,7 @@ export function processarAcampamentos(estado: EstadoJogo, ctx: ContextoSimulacao
     for (const o of estado.objetos) {
       if (!apagadaDeAcampamento(o, estado.tick)) continue;
       const mirou = Math.hypot(o.x - ev.alvoX, o.y - ev.alvoY) <= raio;
-      if (mirou || (ator && chebyshev(ator, o) <= 1)) acenderAcampamento(estado, ctx, o, saida);
+      if (ator && (mirou || chebyshev(ator, o) <= 1)) { acenderAcampamento(estado, ctx, o, saida, ator); break; }
     }
   }
 }
@@ -96,13 +93,14 @@ export function conferirAcampamentos(
   ctx: ContextoSimulacao,
   escuro: number,
   nascerPerto: (centro: Celula, de: number, ate: number, id: string) => boolean,
+  naZona: (c: Celula) => boolean = () => true,
 ): void {
   const a = ctx.balance.mundo.acampamento;
   const noite = escuro >= a.noiteDesde;
-  const fogos = estado.objetos.filter((o) => o.tipo === 'fogueira' && fogoAceso(o, estado.tick));
+  const fogos = estado.objetos.filter((o) => o.tipo === 'fogueira' && ehDeAcampamento(o) && naZona(o) && fogoAceso(o, estado.tick));
   const tick = estado.tick;
   for (const e of estado.entidades) {
-    if (!vivo(e) || e.controlador === 'ia' || e.arquetipo !== 'jogador') continue;
+    if (!naZona(e) || !vivo(e) || e.controlador === 'ia' || e.arquetipo !== 'jogador') continue;
     const marca = e.efeitos.find((f) => f.tipo === 'descansado');
     if (!noite) {
       if (!marca) continue;

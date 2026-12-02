@@ -95,6 +95,8 @@ export interface VisaoExternaParty { lugar: string; idLocal: string; estado: Est
 export type AvisoDoMundo =
   | { tipo: 'visoesParty'; visoes: VisaoExternaParty[] }
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
+  | { tipo: 'calendario'; agora: number }
+  | { tipo: 'acampamentos'; regioes: string[] }
   | { tipo: 'lugar'; lugar: string; nome: string; perigo: Perigo | 'dungeon'; pvp: boolean; canal: number; vilaSalva: string; descobertas: string[]; andar?: { numero: number; total: number; torre?: boolean } }
   | { tipo: 'salvo'; vila: string }
   | { tipo: 'portais'; destinos: DestinoDePortal[]; livreEm: number; temPergaminho: boolean }
@@ -107,7 +109,7 @@ export type AvisoDoMundo =
   /** Marco 30: uma missão aceita andou (o cliente atualiza o painel e avisa quando completa). */
   | { tipo: 'missao'; id: string; progresso: number; meta: number }
   // Marco 44 (D-178): `caixa` é a caixa do acampamento (sem ouro), no mesmo painel do banco.
-  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true }
+  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; opcoes?: { chave: string; nome: string; indisponivel?: boolean }[] }
   // D-205: 'troca' é o chat de dentro da troca, só entre os dois.
   | { tipo: 'chat'; canal: CanalDoChat | 'sistema' | 'troca'; de: string; texto: string }
   | { tipo: 'grupo'; id: string | null; codigo?: string; membros: MembroVisto[] }

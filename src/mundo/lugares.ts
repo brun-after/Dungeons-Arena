@@ -149,7 +149,7 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
     // Marco 31 (D-130): os telhados das casas (gerados aqui, fora da validação das fases à mão).
     const telhados = exterior.fase.telhados ?? [];
     // Marco 38 (D-142): a clareira da pedra de save das regiões sem vila também é refúgio.
-    const refugios = [...(v ? [{ x: v.x, y: v.y, raio: v.raio + 0.5 }] : []), ...(exterior.abrigo ? [{ x: exterior.abrigo.x, y: exterior.abrigo.y, raio: exterior.abrigo.raio + 0.5 }] : [])];
+    const refugios = [...(v ? [{ x: v.x, y: v.y, vila: true, raio: v.raio + 0.5 }] : []), ...(exterior.abrigo ? [{ x: exterior.abrigo.x, y: exterior.abrigo.y, raio: exterior.abrigo.raio + 0.5 }] : [])];
     // Marco 41 (14/11/2026, D-169): as passagens para as vizinhas (sem monstros e sem dano) e os enfeites delas.
     const passagens = exterior.faixas.map((f) => {
       const la = vizinha(reino, lugar.regiao, f.lado);

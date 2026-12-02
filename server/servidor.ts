@@ -242,12 +242,21 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     gracefullyShutdown: false,
   });
   await servidor.listen(o.porta);
+  let emAndamento: Promise<void> | undefined;
+  const relogioDosAcampamentos = setInterval(() => {
+    emAndamento ??= coordenador.atualizarAcampamentosAusentes()
+      .catch(() => { registrarLog('mundo_gravacao_falhou', { motivo: 'acampamento' }); })
+      .finally(() => { emAndamento = undefined; });
+  }, 60_000);
+  relogioDosAcampamentos.unref();
   const endereco = httpServer.address();
   const porta = typeof endereco === 'object' && endereco ? endereco.port : o.porta;
   registrarLog('servidor_iniciado', { porta, regiao: o.regiao, versao: versaoDoConteudo() });
   return {
     porta,
     encerrar: async () => {
+      clearInterval(relogioDosAcampamentos);
+      await emAndamento;
       await servidor.gracefullyShutdown(false);
     },
   };

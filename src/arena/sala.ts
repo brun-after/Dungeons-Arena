@@ -546,7 +546,7 @@ export class SalaArena {
     this.eventosDoTick.length = 0;
     this.aplicarTetoDeRecompensa();
     simular(this.estado, this.ctx, comandos, this.eventosDoTick, dtMs);
-    if (this.eventosDoTick.length > 0) this.transmitirEventos();
+    if (this.eventosDoTick.length > 0) this.transmitirEventos(this.eventosDoTick);
     if (this.estado.tick % TICKS_POR_ESTADO === 0) this.transmitirEstado();
     this.depoisDoTick?.();
     if (this.estado.tick % TICKS_POR_ESTADO === 0) this.mandarPrivados();
@@ -636,16 +636,16 @@ export class SalaArena {
   }
 
   /** Marco 54 (26/11/2026, D-207): com a área de interesse, cada sessão recebe só os eventos perto dela. */
-  private transmitirEventos(): void {
+  protected transmitirEventos(lista: EventoSimulacao[]): void {
     const area = this.ctx.modo.areaDeInteresse;
     if (!area) {
-      this.transmitir({ t: 'eventos', tick: this.estado.tick, eventos: this.eventosDoTick });
+      this.transmitir({ t: 'eventos', tick: this.estado.tick, eventos: lista });
       return;
     }
     const posicoes = new Map(this.estado.entidades.map((e) => [e.id, e]));
     for (const s of this.sessoes.values()) {
       if (!s.conectada) continue;
-      const eventos = eventosPorInteresse(this.eventosDoTick, posicoes, s.entidadeId, area.raio + 8);
+      const eventos = eventosPorInteresse(lista, posicoes, s.entidadeId, area.raio + 8);
       if (eventos.length > 0) s.enviar(JSON.stringify({ t: 'eventos', tick: this.estado.tick, eventos }));
     }
   }

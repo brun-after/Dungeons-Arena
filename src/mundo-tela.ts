@@ -1,3 +1,4 @@
+import { calendarioDaVila } from './mundo/ciclo';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import capaSelecao from './assets/dungeons-portao.webp';
 import { normalizarCodigo } from './input/atalhos';
@@ -424,12 +425,16 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   }
   // D-169: o mapa da região pode já estar pronto (preparado enquanto se andava pela passagem).
   const noAtlas: MundoContinuoNaTela | null = continuo && lugar.tipo === 'mundo' ? mundoContinuoNaTela(conteudo, reino, modo) : null;
-  const ctx = noAtlas?.atlas.ctx ?? (lugar.tipo === 'regiao' ? terrenoDe(pedido.lugar) : null) ?? montarLugar(conteudo, reino, lugar, modo).ctx;
+  const base = noAtlas?.atlas.ctx ?? (lugar.tipo === 'regiao' ? terrenoDe(pedido.lugar) : null) ?? montarLugar(conteudo, reino, lugar, modo).ctx;
+  const ctx = { ...base, modo: { ...base.modo } };
   const eu = new ClienteArena({ ctx, transporte: conexao.transporte, nome: '', pedidoFicha: null, agoraMs });
   let visoesExternas: Extract<AvisoDoMundo, { tipo: 'visoesParty' }>['visoes'] = [];
   const consultaParty = new ConsultaParty();
   const pollingParty: { timer?: ReturnType<typeof setInterval> } = {};
   let membrosParty: Extract<AvisoDoMundo, { tipo: 'grupo' }>['membros'] = [];
+  let diferencaRelogioMs = 0;
+  const horaDaSala = () => Date.now() + diferencaRelogioMs;
+  let regioesAcampadas: string[] = [];
   let ultimoLugar: Extract<AvisoDoMundo, { tipo: 'lugar' }> | null = null;
   const avisosAntes: AvisoDoMundo[] = [];
   eu.aoMundo = (a) => avisosAntes.push(a);
@@ -480,7 +485,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     agoraMs: () => Date.now(),
   });
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
-  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); });
+  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala);
   const desmontar = () => {
     clearInterval(pollingParty.timer);
     relogio.destruir();
@@ -512,6 +517,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {
+    if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
+    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; return; }
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
       enviarAcao({a:'grupo',op:'consultar'});
@@ -587,6 +594,12 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       location.href = './?jogo=mundo';
     });
   });
+  const acampar = document.createElement('button');
+  acampar.type = 'button';
+  acampar.className = 'botao-cabecalho';
+  acampar.textContent = 'Acampar';
+  acampar.title = 'Montar um acampamento nesta região';
+  acampar.onclick = () => { enviarAcao({ a: 'acampar' }); };
   const mapa = document.createElement('button');
   mapa.type = 'button';
   mapa.className = 'botao-cabecalho';
@@ -634,7 +647,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       condutor.comandoDoJogador(cmd);
       eu.enviarComando(cmd);
     },
-    acoesExtras: [mapa, portal, retorno, sair],
+    acoesExtras: [mapa, ...(ctx.fase.exterior ? [acampar] : []), portal, retorno, sair],
     pausaOJogo: false,
     partyMundo: true,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),
@@ -659,7 +672,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
   const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
   const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({
-    save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), central: nomeDaRegiao(reino.inicio),
+    save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), acampamentos: regioesAcampadas.map(id => ({ id, nome: nomeDaRegiao(id) })),
   }));
   camada.querySelector('.cabecalho h1')?.remove();
   const mini = camada.querySelector<HTMLElement>('.minimapa');
@@ -684,9 +697,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     for (const ev of eventos) {
       c.bus.emitir(ev.t, ev);
       const meu = 'id' in ev && ev.id === eu.entidadeId;
+      if (ev.t === 'morreu' && meu) renascer.abrir();
       if (ev.t === 'tumuloCriado' && meu) {
         // Marco 53 (22/11/2026, D-203): a escolha de onde renascer.
-        renascer.abrir();
+
         // Marco 44 (15/11/2026, D-178): na noite fechada não fica túmulo (objetoId vazio).
         if (!ev.objetoId) avisar(t('mundo.semTumulo'), 6000);
         else {
@@ -746,7 +760,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const id = eu.entidadeId ?? idLocal;
       const euNoQuadro = eu.previsto ? buscarEntidade(eu.previsto, id) : undefined;
       condutor.atualizar(eu.previsto, euNoQuadro, agoraMs());
-      renascer.atualizar(euNoQuadro?.morto ?? false);
+      ctx.modo.vilasFechadas = calendarioDaVila(horaDaSala(), ctx.balance.mundo.ciclo).fechada;
+      renascer.atualizar(!!euNoQuadro?.morto);
       if (noAtlas && euNoQuadro) noAtlas.seguir(euNoQuadro.x, euNoQuadro.y);
       const conectado = eu.conectado && !!(eu.previsto && buscarEntidade(eu.previsto, id));
       if (monitor.atualizar(agoraMs(), eu.rttMs, conectado)) avisar(t('rede.instavel'));

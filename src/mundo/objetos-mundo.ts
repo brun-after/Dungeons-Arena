@@ -7,8 +7,8 @@
 // Puro.
 
 import { pvpEm } from '../modos/regras-por-zona';
-import { acenderAcampamento, apagadaDeAcampamento } from './acampamento';
-import { temLuzPropria } from '../combat/luz-propria';
+import { acenderAcampamento, apagadaDeAcampamento, donoDoAcampamento } from './acampamento';
+
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo, TipoObjeto } from '../core/estado';
 import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
@@ -57,7 +57,7 @@ export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado): Objet
     } else if (p.tipo === 'luz') {
       objetos.push(novoObjeto(id, p.objeto, p.x, p.y, {}));
     } else if (p.tipo === 'coleta') {
-      objetos.push(novoObjeto(id, 'coleta', p.x, p.y, { itemId: p.itemId }));
+      objetos.push(novoObjeto(id, 'coleta', p.x, p.y, { itemId: p.itemId, valor: p.itemId === 'lenha' ? 3 : 1 }));
     } else if (p.tipo === 'andarilho') {
       objetos.push(novoObjeto(id, 'npc', p.x, p.y, { ref: `${PREFIXO_ANDARILHO}${p.id}`, itemId: p.aparencia }));
     } else if (PAPEIS_DE_LOJA.has(p.papel)) {
@@ -85,16 +85,19 @@ export function chaveDoDono(e: Entidade): string {
 export function interagirNoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: ObjetoNoMundo, saida: EventoSimulacao[]): MotivoItem | null {
   const tick = estado.tick;
   if (PEDIDOS.has(o.tipo)) {
-    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '' });
+    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', ...(o.tipo === 'caixa_acampamento' && { objetoId: o.objetoId }) });
     return null;
   }
   if (o.tipo === 'tumulo') return abrirTumulo(estado, ctx, e, o, saida);
   if (ACENDEM_TOCHA.has(o.tipo)) {
     // Marco 44 (15/11/2026, D-178): a fogueira de acampamento apagada acende com a tocha acesa de quem interage.
     if (apagadaDeAcampamento(o, tick)) {
-      if (!temLuzPropria(e)) return 'fogo_apagado';
-      acenderAcampamento(estado, ctx, o, saida);
-      return null;
+      if (o.valor !== 0) {
+        o.valor = 0;
+        saida.push({ t: 'fogueiraRecolhida', tick, dono: donoDoAcampamento(o), x: o.x, y: o.y });
+        return null;
+      }
+      return acenderAcampamento(estado, ctx, o, saida, e) ? null : 'fogo_apagado';
     }
     const item = ctx.conteudo.itens.get(ITEM_TOCHA);
     if (!item) return 'nao_encontrado';

@@ -101,6 +101,9 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   const banco = (a: Aviso<'banco'>) => {
     pBanco.mostrar((corpo) => {
       // Marco 44 (15/11/2026, D-178): a caixa do acampamento usa o mesmo painel, sem o ouro.
+      if (a.titulo) corpo.append(subtitulo(a.titulo));
+      if (a.defesa) corpo.append(paragrafo(a.defesa));
+      for (const op of a.opcoes ?? []) corpo.append(botao(op.nome, () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel));
       const caixa = a.caixa ? { caixa: true as const } : {};
       corpo.append(paragrafo(a.caixa ? t('mundo.caixa.texto', { usados: a.itens.length, slots: a.slots }) : t('mundo.banco.texto', { usados: a.itens.length, slots: a.slots, ouro: a.ouro, mochila: ouro() })));
       if (!a.caixa) {
