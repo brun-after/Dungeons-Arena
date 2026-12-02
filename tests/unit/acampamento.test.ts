@@ -310,6 +310,7 @@ it('a defesa neutra bloqueia sem dano e a estaca atinge só até o teto de níve
   defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
   expect(a.selos?.[0]?.vida).toBeLessThan(60);
   expect(inimigo.hp).toBe(hp);
+  expect(eventos.splice(0)).toMatchObject([{ t: 'investidaNoEscudo', fonteId: inimigo.id }]);
   inimigo.nivel = 61;
   defenderAcampamento(estado, ctx, fogo, a, 10, eventos);
   expect(inimigo.hp).toBe(hp);
