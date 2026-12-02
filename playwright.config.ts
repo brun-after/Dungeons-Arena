@@ -36,6 +36,8 @@ export default defineConfig({
     {
       // Servidor da arena para os testes online (o lobby em localhost usa ws://localhost:2567).
       command: 'npm run servidor',
+      // A party sai da praça e volta para ela. Inicie o servidor no primeiro dia aberto e deixe o relógio avançar.
+      env: { MUNDO_HORA_MIN: String(5 - Date.now() / 60_000) },
       // Marco 55 (D-208): espera o Mundo contínuo montar (o atlas, ao subir).
       url: 'http://localhost:2567/saude/mundo',
       reuseExistingServer: !process.env.CI,

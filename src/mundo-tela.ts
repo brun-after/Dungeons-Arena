@@ -599,7 +599,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   acampar.className = 'botao-cabecalho';
   acampar.textContent = 'Acampar';
   acampar.title = 'Montar um acampamento nesta região';
-  acampar.onclick = () => enviarAcao({ a: 'acampar' });
+  acampar.onclick = () => { enviarAcao({ a: 'acampar' }); };
   const mapa = document.createElement('button');
   mapa.type = 'button';
   mapa.className = 'botao-cabecalho';

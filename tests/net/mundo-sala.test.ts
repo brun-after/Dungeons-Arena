@@ -364,8 +364,8 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   const s = sala('regiao:campos_do_oeste'), dono = entrar(s, 'u1');
   const f = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'mago', 'Visita', 'pers-visita'), 'ficha');
   const visita = entrar(s, 'u2', f);
-  const acao = (c: ReturnType<typeof entrar>, payload: unknown) => c.enviar({ t: 'acaoMundo', acao: payload });
-  const livre = s.ctx.fase.spawns[0]!;
+  const acao = (c: ReturnType<typeof entrar>, payload: unknown) => { c.enviar({ t: 'acaoMundo', acao: payload }); };
+  const livre = obter(s.ctx.fase.spawns[0], 'spawn');
   // Use o chão alcançável de um nó de coleta fora do abrigo.
   const ponto = s.estado.objetos.find(o => o.tipo === 'coleta' && !(s.ctx.fase.refugios ?? []).some(r => Math.hypot(o.x-r.x, o.y-r.y) <= r.raio + 2)) ?? livre;
   posicionar(dono.e(), ponto.x, ponto.y);
