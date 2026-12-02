@@ -139,7 +139,11 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
     if (acampamento && !marcos.some(m => m.tipo === 'acampamento' && m.x === acampamento.x && m.y === acampamento.y)) {
       marcos.push({ tipo: 'acampamento', x: acampamento.x, y: acampamento.y, rotulo: t('mapa.marco.acampamento') });
     }
+    const barracas = marcos.filter(m => m.tipo === 'acampamento').map(m => mapa.ponto(m.x, m.y));
+    for (const p of barracas) ocupados.push({ x: p.x - 12, y: p.y - 25, largura: 24 });
+    for (const p of barracas) rotulo(t('mapa.marco.acampamento'), p.x, p.y - 22, '#164e80');
     for (const m of marcos) {
+      if (m.tipo === 'acampamento') continue;
       const p = mapa.ponto(m.x, m.y);
       desenharMarco(g, m.tipo, p.x, p.y, m.tipo === 'casa' ? 11 : 21);
     }
@@ -168,6 +172,12 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       g.beginPath();
       g.arc(p.x, p.y, marcador.r * 1.8, 0, Math.PI * 2);
       g.fill();
+    }
+    for (const p of barracas) {
+      g.strokeStyle = '#183d5e';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 6); g.stroke();
+      desenharMarco(g, 'acampamento', p.x, p.y - 15, 24);
     }
     if (eu) {
       const p = mapa.ponto(eu.x, eu.y);
@@ -247,7 +257,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   return c;
 }
 
-const COM_ROTULO: ReadonlySet<TipoDeMarco> = new Set<TipoDeMarco>(['saida', 'portao', 'masmorra', 'ninho', 'acampamento']);
+const COM_ROTULO: ReadonlySet<TipoDeMarco> = new Set<TipoDeMarco>(['saida', 'portao', 'masmorra', 'ninho']);
 
 const GRUPOS_DO_INDICE: readonly { nome: 'mundo.mapa.indice.entradas' | 'mundo.mapa.indice.ninhos' | 'mundo.mapa.indice.servicos'; tipos: readonly TipoDeMarco[] }[] = [
   { nome: 'mundo.mapa.indice.entradas', tipos: ['masmorra', 'portao', 'saida'] },
