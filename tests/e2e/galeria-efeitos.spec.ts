@@ -9,6 +9,7 @@ interface Galeria {
   avancar: (ms: number) => void;
   boneco: () => { x: number; y: number };
   animacoes: () => number;
+  estados: () => string[];
 }
 
 test('a galeria toca uma skill de cada família sem erro', async ({ page }) => {
@@ -21,16 +22,23 @@ test('a galeria toca uma skill de cada família sem erro', async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { __galeria: Galeria }).__galeria.ids.length)).toBeGreaterThan(400);
   const amostra = ['corrente', 'bola_de_fogo', 'raio_em_cadeia', 'nova_glacial', 'abalo_sismico', 'dardo_toxico', 'garras_do_ossuario', 'orbe_instavel', 'barreira', 'golpe_atordoante', 'chuva_de_flechas', 'mergulho', 'ult_cometa'];
   for (const id of amostra) {
-    const vivas = await page.evaluate((skill) => {
+    const previa = await page.evaluate((skill) => {
       const g = (window as unknown as { __galeria: Galeria }).__galeria;
       g.pausar(true);
       g.tocar(skill);
+      const antes = g.estados();
       g.avancar(800);
-      const n = g.animacoes() + Number(document.body.dataset.particulas ?? 0);
+      const vivas = g.animacoes() + Number(document.body.dataset.particulas ?? 0);
+      const durante = g.estados();
       g.avancar(3000);
-      return n;
+      return { vivas, antes, durante, depois: g.estados() };
     }, id);
-    expect(vivas, id).toBeGreaterThan(0);
+    expect(previa.vivas, id).toBeGreaterThan(0);
+    if (id === 'golpe_atordoante') {
+      expect(previa.antes).toEqual([]);
+      expect(previa.durante).toEqual(['estrelas']);
+      expect(previa.depois).toEqual([]);
+    }
   }
   expect(erros).toEqual([]);
 });
