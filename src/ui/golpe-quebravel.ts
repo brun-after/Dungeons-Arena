@@ -17,6 +17,7 @@ const ESPERA_MS = 5000;
 const RETENTAR_MS = 250;
 
 export interface GolpeNoQuebravel {
+  escudoSelecionado: () => Celula | null;
   /** O toque caiu num quebrável? Então cuida dele (golpe ou caminho) e devolve true. */
   tocar: (c: Celula, agoraMs: number) => boolean;
   /** A cada quadro: golpeia o pendente quando ele entra no alcance. */
@@ -31,6 +32,7 @@ export function criarGolpeNoQuebravel(o: {
   jogador: () => Entidade | undefined;
   emitir: (cmd: Comando) => void;
 }): GolpeNoQuebravel {
+  let escudo: (Celula & { id: string }) | null = null;
   let pendente: (Celula & { ateMs: number; tentarEm: number }) | null = null;
   const noAlcance = (e: Entidade, c: Celula): boolean => {
     const hab = habilidadeDoAtor(o.ctx, e, e.ataqueBasico, o.estado().tick);
@@ -42,9 +44,22 @@ export function criarGolpeNoQuebravel(o: {
     o.emitir({ t: 'ataqueBasico', alvo: { x: c.x, y: c.y } });
   };
   return {
+    escudoSelecionado: () => {
+      const e = o.jogador();
+      return escudo && e && quebravelEm(o.estado(), escudo.x, escudo.y, o.ctx, e)?.objetoId === escudo.id ? { x: escudo.x, y: escudo.y } : null;
+    },
     tocar: (c, agoraMs) => {
+      escudo = null;
       const local = o.jogador();
-      if (!local || !quebravelEm(o.estado(), c.x, c.y)) return false;
+      if (!local) return false;
+      const alvo = quebravelEm(o.estado(), c.x, c.y, o.ctx, local);
+      if (!alvo) return false;
+      if (alvo.protecao) {
+        const dx = local.px - alvo.x, dy = local.py - alvo.y;
+        const d = Math.max(1, Math.hypot(dx, dy));
+        c = { x: alvo.x + Math.round(2.4 * dx / d), y: alvo.y + Math.round(2.4 * dy / d) };
+        escudo = { ...c, id: alvo.objetoId };
+      }
       if (noAlcance(local, c)) {
         pendente = null;
         golpear(c);
@@ -57,7 +72,7 @@ export function criarGolpeNoQuebravel(o: {
     atualizar: (agoraMs) => {
       if (!pendente) return;
       const local = o.jogador();
-      if (!local || agoraMs > pendente.ateMs || !quebravelEm(o.estado(), pendente.x, pendente.y)) {
+      if (!local || agoraMs > pendente.ateMs || !quebravelEm(o.estado(), pendente.x, pendente.y, o.ctx, local)) {
         pendente = null;
         return;
       }
@@ -68,6 +83,7 @@ export function criarGolpeNoQuebravel(o: {
     },
     esquecer: () => {
       pendente = null;
+      escudo = null;
     },
   };
 }

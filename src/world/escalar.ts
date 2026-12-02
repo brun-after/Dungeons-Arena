@@ -8,6 +8,8 @@ import { msDe, ticksDe } from '../core/tempo';
 import type { Entidade } from '../entities/entidade';
 import { duracaoDaSubidaMs, lentidaoDaQuedaPct, progressoDaEscalada, travessiaAPe } from './escalada';
 import { passavel } from './fase';
+import { podePisarNoRefugio } from './refugio';
+import { seloImpedePasso } from '../mundo/selos';
 import { alturaEm } from './relevo';
 import { temTronco } from './troncos';
 
@@ -78,8 +80,13 @@ export function andarNaTravessia(e: Entidade, estado: EstadoJogo, ctx: ContextoS
   const p = progressoDaEscalada(s, estado.tick + 1);
   // A subida: as mãos acham a borda e o corpo se ergue (devagar no começo, mais rápido no fim).
   const u = s.tipo === 'subir' ? p * p : p;
-  e.px = s.deX + (s.paraX - s.deX) * u;
-  e.py = s.deY + (s.paraY - s.deY) * u;
+  const x = s.deX + (s.paraX - s.deX) * u, y = s.deY + (s.paraY - s.deY) * u;
+  if (!podePisarNoRefugio(estado, ctx, e, x, y) || (ctx.modo.acampamento && seloImpedePasso(estado, e, x, y))) {
+    e.escalada = null;
+    return true;
+  }
+  e.px = x;
+  e.py = y;
   if (p < 1) return false;
   e.px = s.paraX;
   e.py = s.paraY;

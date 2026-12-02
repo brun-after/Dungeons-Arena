@@ -337,7 +337,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
   const suporte = criarAlvoDeSuporte({ ctx, estado: o.estado, jogador, cursor: () => ponteiro.celulaDoCursor(), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
-  const usarHabilidade = (id: string) => { const alvo = suporte.alvoPara(id); emitir({ t: 'usarHabilidade', id, ...(alvo && { alvo }) }); };
+  const usarHabilidade = (id: string) => { const alvo = suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado(); emitir({ t: 'usarHabilidade', id, ...(alvo && { alvo }) }); };
   // Marco 40 (14/11/2026, D-168): o movimento da classe no Shift (as que miram, no ponteiro) e no botão do celular (dois toques).
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: () => ponteiro.celulaDoCursor(), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); em outra célula, vai até ela.
@@ -570,7 +570,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       const h = habilidadesDaBarra[indice];
       if (h) usarHabilidade(h.id);
     },
-    aoInteragir: () => { emitir({ t: 'interagir' }); }, aoAtacar: () => { emitir({ t: 'ataqueBasico' }); }, aoDispensar: () => { emitir({ t: 'dispensar' }); },
+    aoInteragir: () => { emitir({ t: 'interagir' }); }, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); }, aoDispensar: () => { emitir({ t: 'dispensar' }); },
     aoTrocarAlvo: trocarAlvo,
     aoTravarAlvo: travarAlvo,
     aoUltimate: usarUltimate,

@@ -157,7 +157,7 @@ export function lerComando(v: unknown): Comando | null {
       return { t: 'atualizarSistema', pontos };
     }
     case 'interagir':
-      return { t: 'interagir' };
+      return v.objetoId === undefined ? { t: 'interagir' } : typeof v.objetoId === 'string' && v.objetoId.length <= 250 ? { t: 'interagir', objetoId: v.objetoId } : null;
     case 'abrirMenu':
       return { t: 'abrirMenu' };
     case 'fecharMochila':

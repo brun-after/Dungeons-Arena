@@ -84,11 +84,18 @@ const COR_DO_MATERIAL: Readonly<Record<string, number>> = {
 };
 
 function noDeColeta(g: Graphics, o: ObjetoNoMundo, cx: number, cy: number): void {
+  if (o.ref === 'fonte_natural') return;
   const id = o.itemId ?? '';
   const cor = COR_DO_MATERIAL[id] ?? 0xd8c8a0;
   const colhido = o.abertoTick > 0;
   const rocha = id.startsWith('minerio') || id.startsWith('cristal');
-  if (rocha) minerio(g, cx, cy, colhido ? PEDRA_CLARA : cor);
+  if (id === 'lenha' || id === 'madeira_antiga') {
+    g.roundRect(cx - 4, cy - 13, 8, 14, 2).fill(0x6d4b31);
+    if (!colhido) {
+      g.poly([cx - 16, cy - 11, cx, cy - 39, cx + 16, cy - 11]).fill(0x294931);
+      g.poly([cx - 12, cy - 22, cx, cy - 46, cx + 12, cy - 22]).fill(0x537447);
+    }
+  } else if (rocha) minerio(g, cx, cy, colhido ? PEDRA_CLARA : cor);
   else planta(g, cx, cy, colhido ? 0x5c6b4a : cor);
   if (colhido) g.ellipse(cx, cy - 6, 15, 12).fill({ color: 0x10151c, alpha: 0.35 });
 }
@@ -160,7 +167,7 @@ function posteDeTocha(g: Graphics, cx: number, cy: number, tMs: number): void {
 }
 
 /** Marco 42 (D-176): a fogueira: pedras em roda, lenha cruzada e a chama grande. */
-function fogueira(g: Graphics, cx: number, cy: number, tMs: number): void {
+function fogueira(g: Graphics, cx: number, cy: number, tMs: number, acesa: boolean): void {
   g.ellipse(cx, cy, 17, 7).fill({ color: 0x000000, alpha: 0.35 });
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2;
@@ -168,7 +175,7 @@ function fogueira(g: Graphics, cx: number, cy: number, tMs: number): void {
   }
   g.poly([cx - 10, cy + 1, cx + 8, cy - 4, cx + 10, cy - 1, cx - 8, cy + 4]).fill(0x4a2e1a);
   g.poly([cx - 9, cy - 4, cx + 10, cy + 2, cx + 8, cy + 4, cx - 10, cy - 1]).fill(0x5a3a22);
-  chama(g, cx, cy - 1, 18, tMs);
+  if (acesa) chama(g, cx, cy - 1, 18, tMs);
 }
 
 function porta(g: Graphics, cx: number, cy: number): void {
@@ -177,7 +184,7 @@ function porta(g: Graphics, cx: number, cy: number): void {
 }
 
 /** Desenha o objeto do Mundo com a base em (cx, cy); devolve false se o tipo não é do Mundo. `tMs` 0: parado. */
-export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number, cy: number, pulso: number, tMs = 0): boolean {
+export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number, cy: number, pulso: number, tMs = 0, tick = 0): boolean {
   switch (o.tipo) {
     case 'npc':
       pessoa(g, cx, cy, ROUPA_DO_PAPEL[o.ref ?? ''] ?? 0x777777);
@@ -187,6 +194,9 @@ export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number,
       return true;
     case 'tumulo':
       tumulo(g, cx, cy);
+      return true;
+    case 'totem_acampamento':
+      pedraDeSave(g, cx, cy, 0x88ffdb, pulso, tMs);
       return true;
     case 'pedra_save':
       pedraDeSave(g, cx, cy, 0x6fd3ff, pulso, tMs);
@@ -203,7 +213,7 @@ export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number,
       posteDeTocha(g, cx, cy, tMs);
       return true;
     case 'fogueira':
-      fogueira(g, cx, cy, tMs);
+      fogueira(g, cx, cy, tMs, !o.ref?.startsWith('acampamento:') || o.valor > tick);
       return true;
     case 'porta_estrutura':
       // Marco 30 (D-129): a porta escondida não aparece (quem chega perto acha pelo prompt e pela descoberta).

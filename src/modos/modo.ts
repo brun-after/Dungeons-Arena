@@ -189,6 +189,7 @@ export interface ModoDeJogo {
    * Marco 30 (D-129): o loot do lugar em % (o ouro e a chance de item); o Mundo põe o do perigo da região. Ausente =
    * 100.
    */
+  perigo?: import('../mundo/reino').Perigo;
   lootPct?: number;
   /** Marco 47 (20/11/2026, D-190): o chefe daqui é maior (masmorra e covil do Mundo): solta mais peças de armadura. */
   chefeMaior?: boolean;

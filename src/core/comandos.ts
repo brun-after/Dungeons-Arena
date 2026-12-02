@@ -30,7 +30,7 @@ export type Comando =
   | { t: 'equipar'; invId: string; slot: Slot }
   | { t: 'desequipar'; slot: Slot }
   | { t: 'distribuirPonto'; atributo: keyof Atributos }
-  | { t: 'interagir' }
+  | { t: 'interagir'; objetoId?: string }
   /** Ajuste de 16/10/2026 (D-067): abriu a mochila (gasta a carga de refúgio, se houver). */
   | { t: 'abrirMenu' }
   /** Marco 53 (D-203): a mochila fechou; o que o jogador soltou nela fica recolhível em 5 s. */

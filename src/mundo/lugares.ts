@@ -80,10 +80,10 @@ export function modoDaRegiao(modo: ModoDeJogo, perigo: RegrasDePerigo): ModoDeJo
  * Marco 30 (D-129): o modo em todo lugar do reino leva os materiais que os monstros deixam. Marco 38 (08/11/2026,
  * D-142): os do atlas (os troféus dos chefes valem em todo reino) somados aos do reino do lugar.
  */
-export function comMateriais(modo: ModoDeJogo, reino: Reino, lugarId: string): ModoDeJogo {
-  const proprio = territorioDoLugar(reino, lugarId).materiais;
+export function comMateriais(modo: ModoDeJogo, reino: Reino, lugarId?: string): ModoDeJogo {
+  const territorios = lugarId ? [territorioDoLugar(reino, lugarId)] : reino.territorios ?? [reino];
   const materiais: Record<string, MaterialDeInimigo[]> = {};
-  for (const fonte of proprio === reino.materiais ? [reino.materiais] : [reino.materiais, proprio]) {
+  for (const fonte of new Set([reino.materiais, ...territorios.map(t => t.materiais)])) {
     for (const [preset, lista] of Object.entries(fonte)) {
       const atual = materiais[preset] ?? [];
       materiais[preset] = [...atual, ...lista.filter((m) => !atual.some((a) => a.itemId === m.itemId))];
@@ -140,7 +140,7 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
   if (lugar.tipo === 'mundo') throw new Error('o Mundo contínuo é montado por etapasDoMundoContinuo');
   if (lugar.tipo === 'regiao') {
     const exterior = gerarExterior(reino, lugar.regiao);
-    const r = contextoDaFase(conteudo, exterior.fase, comMateriais(modoDaRegiao(modoBase, reino.perigos[lugar.regiao.perigo]), reino, lugar.regiao.id));
+    const r = contextoDaFase(conteudo, exterior.fase, comMateriais(modoDaRegiao({ ...modoBase, perigo: lugar.regiao.perigo }, reino.perigos[lugar.regiao.perigo]), reino, lugar.regiao.id));
     if (!r.ok) throw new Error(`região ${lugar.regiao.id} inválida: ${r.erro}`);
     // Marco 30 (30/10/2026, D-129): os muros da vila são refúgio (os monstros não entram nem atacam quem está dentro).
     const v = exterior.vila;

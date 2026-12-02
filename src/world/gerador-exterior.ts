@@ -19,6 +19,7 @@ import { armadilhaDeFase } from './armadilhas-de-fase';
 import type { AreaAmbiente, TipoAmbiente } from './ambiente-tipos';
 import { erguerPredios, PREDIO_DO_PAPEL } from './vila-predios';
 import { entradaDoLado, escavarPassagens, type PassagemDoExterior } from './passagens-exterior';
+import { raioDoMuro } from './refugio';
 import { marcarArbustos, rochaDoPenhasco } from './cenario-baixo';
 import type { Decoracao } from './decoracao';
 import { abrigoDoCentro, andarilhosDaRegiao, entradasDosLados, escavarCorredor, nivelDoMonstro, rotasDosErrantes } from './exterior-extras';
@@ -243,8 +244,7 @@ function erguerVila(g: Grade, vila: NonNullable<RegiaoDoMundo['vila']>, protegid
       if (!g.interna(x, y)) continue;
       const d = Math.hypot(x - cx, y - cy);
       const portao = Math.abs(x - cx) <= 1 || Math.abs(y - cy) <= 1;
-      const ang = Math.atan2(y - cy, x - cx);
-      const limite = raio * (0.9 + 0.06 * Math.sin(3 * ang) + 0.04 * Math.cos(5 * ang));
+      const limite = raioDoMuro(raio, x - cx, y - cy);
       if (d <= limite - 1) g.por(x, y, '.');
       else if (d <= limite + 0.5) g.por(x, y, portao ? '=' : '#');
       // 01/11/2026: o terreno externo permanece natural, sem recorte quadrado.

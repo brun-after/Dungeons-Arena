@@ -46,7 +46,7 @@ export function criarAtlasDoCliente(conteudo: Conteudo, reino: Reino, modoBase: 
   const atlas = montarAtlas(reino);
   const zonas = mapaDeZonas(reino, atlas);
   const fase: Fase = faseVaziaDoAtlas(reino, atlas);
-  const modo: ModoDeJogo = { ...comMateriais(modoBase, reino, reino.inicio), fogoAmigo: false, zonas: regrasDasZonas(reino, zonas, () => false, BALANCE_PADRAO.mundo.eventos.luaLootPct) };
+  const modo: ModoDeJogo = { ...comMateriais(modoBase, reino), fogoAmigo: false, zonas: regrasDasZonas(reino, zonas, () => false, BALANCE_PADRAO.mundo.eventos.luaLootPct) };
   const ctx: ContextoSimulacao = { fase, balance: BALANCE_PADRAO, conteudo, modo };
   const regioes = new Map<string, RegiaoNoCliente>();
   const partes: RegiaoCarimbada[] = [];

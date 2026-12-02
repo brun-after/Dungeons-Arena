@@ -1,5 +1,5 @@
 import { dropsDaForja } from './moldes';
-import { lootPctEm } from '../modos/regras-por-zona';
+import { lootPctEm, perigoEm } from '../modos/regras-por-zona';
 import { ninhoDe } from '../world/ninhos';
 import { aplicaAntifarmDeFase, xpDeCriatura, xpDoChefeDaDungeon } from './xp-antifarm';
 import { morteSemTumulo, PREFIXO_NOITE, recompensaDaNoite } from '../mundo/noite';
@@ -340,6 +340,15 @@ function largarDrops(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
 function largarMateriais(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   // 09/11/2026 (D-143): a lista do preset e a de todos (`*`, o fragmento de portal do Mundo).
   const lista = [...(ctx.modo.materiaisDeInimigos?.[e.preset] ?? []), ...(ctx.modo.materiaisDeInimigos?.[QUALQUER_PRESET] ?? [])];
+  if (ctx.modo.acampamento && ctx.fase.exterior && !e.bolsa && !e.invocacao && !e.criatura?.donoId) {
+    const perigo = perigoEm(ctx.modo, e.x, e.y);
+    const sorte = criarRng(hashTexto(`${estado.faseId}/${e.id}/${e.geracao}/suprimentos`));
+    if (aleatorio(sorte) < { seguro: 0.75, normal: 0.42, perigoso: 0.22 }[perigo]) {
+      const materiais = ['lenha', 'madeira_antiga', 'minerio_ferro', 'erva_lunar', 'cristal_arcano'];
+      const item = materiais[inteiro(sorte, 0, materiais.length - 1)];
+      if (item) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, item, x, y, saida, item === 'lenha' ? 3 : 1));
+    }
+  }
   if (lista.length === 0) return;
   const rng = criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/material`));
   for (const m of lista) {

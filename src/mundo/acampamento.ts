@@ -37,15 +37,22 @@ export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e:
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
   const zona = ctx.modo.zonas;
   if (estado.objetos.some(o => o.ref === ref && (!zona || indiceDaZona(zona, o.x, o.y) === indiceDaZona(zona, e.x, e.y)))) return false;
-  for (const d of VIZINHAS) {
-    const fogo = { x: e.x + d.x, y: e.y + d.y };
-    if ((zona && indiceDaZona(zona, fogo.x, fogo.y) !== indiceDaZona(zona, e.x, e.y)) || !livre(estado, ctx, fogo)) continue;
-    const caixa = VIZINHAS.map((v) => ({ x: fogo.x + v.x, y: fogo.y + v.y })).find((c) => (!zona || indiceDaZona(zona, c.x, c.y) === indiceDaZona(zona, fogo.x, fogo.y)) && (c.x !== e.x || c.y !== e.y) && livre(estado, ctx, c));
-    if (!caixa) continue;
+  const mesmaZona = (c: Celula) => !zona || indiceDaZona(zona, c.x, c.y) === indiceDaZona(zona, e.x, e.y);
+  const centros = [{ x: e.x, y: e.y }, ...VIZINHAS.map(d => ({ x: e.x + d.x, y: e.y + d.y }))];
+  for (const totem of centros) {
+    if (!mesmaZona(totem) || !livre(estado, ctx, totem)) continue;
+    const eixo = VIZINHAS.find(d => [1, -1].every(sinal => {
+      const c = { x: totem.x + sinal * d.x, y: totem.y + sinal * d.y };
+      return mesmaZona(c) && livre(estado, ctx, c);
+    }));
+    if (!eixo) continue;
+    const fogo = { x: totem.x + eixo.x, y: totem.y + eixo.y };
+    const caixa = { x: totem.x - eixo.x, y: totem.y - eixo.y };
     const id = `acamp${String(estado.tick)}_${e.id}`;
     estado.objetos.push(novoObjeto(id, 'fogueira', fogo.x, fogo.y, { ref, valor: 0, protecao: { circulo: true, selos: [] } }));
+    estado.objetos.push(novoObjeto(`${id}_totem`, 'totem_acampamento', totem.x, totem.y, { ref }));
     estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
-    saida.push({ t: 'acampamentoMontado', caixaDx: caixa.x - fogo.x, caixaDy: caixa.y - fogo.y, dono, tick: estado.tick, id: e.id, objetoId: id, x: fogo.x, y: fogo.y });
+    saida.push({ t: 'acampamentoMontado', totemDx: totem.x - fogo.x, totemDy: totem.y - fogo.y, caixaDx: caixa.x - fogo.x, caixaDy: caixa.y - fogo.y, dono, tick: estado.tick, id: e.id, objetoId: id, x: fogo.x, y: fogo.y });
     return true;
   }
 

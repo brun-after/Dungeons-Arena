@@ -76,6 +76,7 @@ export const textosMundo = {
   'prompt.mundo.tumulo': '{tecla}: abrir o túmulo',
   'prompt.mundo.poste_tocha': '{tecla}: acender a tocha no poste',
   'prompt.mundo.fogueiraApagada': '{tecla} · Acender até o amanhecer ({qtd} lenhas)',
+  'prompt.mundo.totem_acampamento': '{tecla}: gerir o acampamento',
   'prompt.mundo.caixa_acampamento': '{tecla}: abrir a caixa do acampamento',
   'prompt.mundo.fogueira': '{tecla}: acender a tocha na fogueira',
   'prompt.mundo.pedra_save': '{tecla}: salvar aqui (você volta a esta pedra)',

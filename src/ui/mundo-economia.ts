@@ -15,6 +15,7 @@ import { liquidoDaVenda, taxaDeAnuncio } from '../mundo/mercado';
 import { metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
 import type { Reino } from '../mundo/reino';
 import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, seletorDeQuantidade, subtitulo } from './mundo-dialogos';
+import { SELOS, type Selo } from '../mundo/selos';
 import { nomeDaEntrada } from './nome-do-item';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
@@ -25,6 +26,7 @@ export interface OpcoesDaEconomia {
   eu: () => Entidade | null;
   enviar: (acao: AcaoDoMundo) => void;
   agoraMs: () => number;
+  fogoLocal?: () => { restante: number; usado: boolean } | undefined;
 }
 
 export interface PaineisDaEconomia {
@@ -107,8 +109,59 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     });
   };
 
+  const pTotem = painel('Totem do acampamento');
+  const pCaixa = painel('Baú do acampamento');
+  const categorias = { neutra: 'Proteção', efeito: 'Auras', ataque: 'Ataque', melhoria: 'Reforços' };
+  let categoria: keyof typeof categorias = 'neutra';
   const banco = (a: Aviso<'banco'>) => {
-    pBanco.mostrar((corpo) => {
+    const gestao = a.gestao;
+    if (gestao) {
+      const fim = Date.now() + gestao.fogoMs;
+      pTotem.mostrar(corpo => {
+        corpo.classList.add('gestao-acampamento');
+        const resumo = document.createElement('section');
+        resumo.className = 'resumo-acampamento';
+        const fogo = paragrafo('');
+        const botaoFogo = botao('', () => {
+          const recurso = botaoFogo.dataset.recurso;
+          if (recurso) o.enviar({ a: 'manter', recurso });
+        });
+        const opcoes = a.opcoes ?? [];
+        const contar = () => {
+          const vivo = o.fogoLocal?.();
+          const segundos = Math.max(0, Math.ceil((vivo?.restante ?? (fim - Date.now())) / 1000));
+          fogo.textContent = segundos ? `Fogueira · ${Math.floor(segundos / 60)}min ${segundos % 60}s` : 'Fogueira apagada';
+          const usado = vivo?.usado ?? (gestao.fogoMs > 0 || opcoes.some(op => op.chave === 'recolher'));
+          botaoFogo.hidden = segundos > 0;
+          botaoFogo.dataset.recurso = usado ? 'recolher' : 'acender';
+          botaoFogo.textContent = usado ? 'Recolher as brasas' : `Acender · ${o.ctx.balance.mundo.acampamento.lenhaPorNoite} lenhas`;
+          if (fogo.isConnected) window.setTimeout(contar, 500);
+        };
+        resumo.append(fogo, paragrafo(`Círculo · ${gestao.circulo} de resistência`), paragrafo(`Reforço permanente +${gestao.grau}`), botaoFogo);
+        const abas = linhaDeAcoes();
+        const cartas = document.createElement('div');
+        cartas.className = 'cartas-acampamento';
+        const escolher = (modo: keyof typeof categorias) => {
+          categoria = modo;
+          cartas.replaceChildren();
+          for (const tab of abas.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.chave === modo));
+          for (const op of opcoes) {
+            if (['acender', 'recolher'].includes(op.chave) || (Object.hasOwn(SELOS, op.chave) ? SELOS[op.chave as Selo].modo : 'melhoria') !== modo) continue;
+            const [nome, ...detalhes] = op.nome.split(' · ');
+            const carta = document.createElement('article');
+            carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), botao(modo === 'melhoria' ? 'Reforçar' : 'Inscrever selo', () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel));
+            cartas.append(carta);
+          }
+        };
+        for (const modo of Object.keys(categorias) as (keyof typeof categorias)[]) abas.append(comChave(botao(categorias[modo], () => { escolher(modo); }), modo));
+        corpo.append(resumo, subtitulo('Fila de proteção'), paragrafo(gestao.fila || 'Nenhum selo inscrito'), abas, cartas);
+        contar();
+        escolher(categoria);
+      });
+      return;
+    }
+    (a.caixa ? pCaixa : pBanco).mostrar((corpo) => {
+      if (a.caixa) corpo.classList.add('inventario-acampamento');
       // Marco 44 (15/11/2026, D-178): a caixa do acampamento usa o mesmo painel, sem o ouro.
       if (a.titulo) corpo.append(subtitulo(a.titulo));
       if (a.defesa) corpo.append(paragrafo(a.defesa));

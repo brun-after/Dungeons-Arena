@@ -1,3 +1,4 @@
+import { msDe } from './core/tempo';
 import { calendarioDaVila } from './mundo/ciclo';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import capaSelecao from './assets/dungeons-portao.webp';
@@ -482,6 +483,15 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     reino,
     eu: () => (eu.previsto ? (buscarEntidade(eu.previsto, idDoJogador()) ?? null) : null),
     enviar: enviarAcao,
+    fogoLocal: () => {
+      const estado = eu.previsto;
+      if (!estado) return undefined;
+      const ator = buscarEntidade(estado, idDoJogador());
+      if (!ator) return undefined;
+      const ref = 'acampamento:' + (ator.bolsa?.personagemId || ator.id);
+      const fogo = estado.objetos.find(o => o.tipo === 'fogueira' && o.ref === ref && Math.hypot(o.x - ator.x, o.y - ator.y) < 8);
+      return fogo && { restante: msDe(Math.max(0, fogo.valor - estado.tick)), usado: fogo.valor !== 0 };
+    },
     agoraMs: () => Date.now(),
   });
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.

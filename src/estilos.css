@@ -4126,3 +4126,13 @@ body.movimento-reduzido .borda-controle {
   height: 42px;
   object-fit: contain;
 }
+
+.modal-mundo:has(.gestao-acampamento) { width: min(46rem, 96vw); }
+.modal-mundo .gestao-acampamento, .modal-mundo .inventario-acampamento { display: block; overflow-y: auto; min-height: 0; }
+.gestao-acampamento .acoes-slot { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.gestao-acampamento .botao-menu, .inventario-acampamento .botao-menu { height: auto; white-space: normal; min-height: 2rem; }
+.gestao-acampamento button[aria-pressed=true] { outline: 2px solid #f5cb86; }
+.resumo-acampamento, .cartas-acampamento { display: grid; gap: .65rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.resumo-acampamento, .cartas-acampamento article { padding: .8rem; border: 1px solid #916c49; border-radius: .4rem; background: #28211e; }
+.cartas-acampamento article { display: grid; align-content: space-between; gap: .45rem; }
+.gestao-acampamento p { margin: .3rem 0; color: #e6d5bf; text-align: left; }
