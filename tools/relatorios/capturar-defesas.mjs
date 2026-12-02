@@ -60,19 +60,19 @@ try {
     aba.on('pageerror', erro => console.error(erro));
     await aba.goto('http://prova.local/');
     await aba.addStyleTag({ content: css + '\n.camada-ui{display:none}' });
-    await aba.evaluate(async tipo => { window.prova = await window.Prova.preparar(tipo, false); }, tipo);
-    await aba.evaluate(() => window.prova.quadro());
-    const antes = await aba.evaluate(() => window.prova.dados());
+    await aba.evaluate(async tipo => { globalThis.prova = await globalThis.Prova.preparar(tipo, false); }, tipo);
+    await aba.evaluate(() => globalThis.prova.quadro());
+    const antes = await aba.evaluate(() => globalThis.prova.dados());
     const primeiro = await aba.locator('.palco canvas').screenshot();
     await aba.evaluate(async () => {
-      window.prova.usar();
+      globalThis.prova.usar();
       await new Promise(resolve => {
         const inicio = performance.now();
-        function passo() { window.prova.quadro(); if (performance.now() - inicio < 160) requestAnimationFrame(passo); else resolve(); }
-        requestAnimationFrame(passo);
+        function passo() { globalThis.prova.quadro(); if (performance.now() - inicio < 160) globalThis.requestAnimationFrame(passo); else resolve(); }
+        globalThis.requestAnimationFrame(passo);
       });
     });
-    const depois = await aba.evaluate(() => window.prova.dados());
+    const depois = await aba.evaluate(() => globalThis.prova.dados());
     const segundo = await aba.locator('.palco canvas').screenshot();
     if (depois.aliado <= antes.aliado || (tipo === 'santuario' ? !depois.enraizado || depois.centroPreso || depois.centro !== antes.centro
       : depois.paredes.length !== 3 || depois.cura !== 1)) throw Error('Demonstração divergente: ' + JSON.stringify(depois));
@@ -101,16 +101,16 @@ try {
     const aba = await contexto.newPage();
     await aba.goto('http://prova.local/');
     await aba.addStyleTag({ content: css + '\n.camada-ui{display:none}' });
-    await aba.evaluate(async lado => { window.prova = await window.Prova.prepararCamuflagem(lado); }, lado);
+    await aba.evaluate(async lado => { globalThis.prova = await globalThis.Prova.prepararCamuflagem(lado); }, lado);
     await aba.evaluate(async () => {
       const inicio = performance.now();
-      do { await new Promise(requestAnimationFrame); window.prova.quadro(); } while (performance.now() - inicio < 750);
+      do { await new Promise(globalThis.requestAnimationFrame); globalThis.prova.quadro(); } while (performance.now() - inicio < 750);
     });
     const celulas = [];
     for (const etapa of ['antes', 'durante', 'revelado']) {
-      if (etapa === 'durante') await aba.evaluate(() => window.prova.andar());
-      if (etapa === 'revelado') await aba.evaluate(() => window.prova.revelar());
-      const dados = await aba.evaluate(() => window.prova.dados());
+      if (etapa === 'durante') await aba.evaluate(() => globalThis.prova.andar());
+      if (etapa === 'revelado') await aba.evaluate(() => globalThis.prova.revelar());
+      const dados = await aba.evaluate(() => globalThis.prova.dados());
       if (dados.oculto !== (lado === 'hostil' && etapa === 'durante') || (etapa === 'durante' && (dados.alfa !== 0.5 || dados.y === 6)) ||
         (etapa === 'revelado' && dados.alfa !== 1)) throw Error('Camuflagem divergente: ' + JSON.stringify({ lado, etapa, dados }));
       const foto = await aba.locator('.palco canvas').screenshot();

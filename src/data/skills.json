@@ -1781,7 +1781,7 @@
         "impacto": "chuva",
         "camera": "leve",
         "som": "projetil",
-        "assinatura": "chuva_de_flechas"
+        "assinatura": "salva_de_flechas"
       },
       "marcos": {
         "2": {
@@ -5016,7 +5016,7 @@
         "impacto": "runas",
         "conjuracao": "relampago",
         "som": "magia",
-        "assinatura": "sobrecarga_arcana"
+        "assinatura": "cataclismo"
       },
       "marcos": {
         "2": {

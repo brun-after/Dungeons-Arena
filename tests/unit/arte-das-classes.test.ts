@@ -4,6 +4,8 @@ import { criarEstado } from '../../src/core/estado';
 import { Barramento } from '../../src/core/events';
 import type { EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import type { DiretorVfx } from '../../src/render/vfx/diretor';
+import { CLASSES_VFX } from '../../src/render/vfx/familias/classes';
+import type { AreaVfx, CenaVfx } from '../../src/render/vfx/cena';
 import { ligarResultadosDeClasse } from '../../src/render/vfx/resultados-classes';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -25,9 +27,13 @@ describe('animações das habilidades de classe', () => {
   it('a chegada do Cataclismo marca exatamente as células resolvidas, inclusive sem vítimas', () => {
     const estado = criarEstado({ semente: 1, faseId: ctx.fase.id });
     const bus = new Barramento<EventosDaSimulacao>();
-    const marca = vi.fn();
+    const marca = vi.fn<CenaVfx['marca']>();
     const tocar = vi.fn();
-    const diretor = { cena: () => ({ marca, tocar }) } as unknown as DiretorVfx;
+    const cena = { marca, tocar } as unknown as CenaVfx;
+    const diretor = { area: (nome: string, a: AreaVfx) => {
+      expect(nome).toBe('cataclismo');
+      CLASSES_VFX.cataclismo.naArea(cena, a);
+    } } as unknown as DiretorVfx;
     ligarResultadosDeClasse(bus, () => estado, diretor, chave => CONTEUDO.habilidades.get(chave), () => null, 'j');
     const mira = { x: 4, y: 3 };
     const celulas = [mira, { x: 4, y: 2 }];

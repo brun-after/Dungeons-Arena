@@ -8,24 +8,29 @@ import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
+function exigir<T>(valor: T | null | undefined, nome: string): T {
+  if (valor == null) throw new Error(`Ausente no cenário: ${nome}`);
+  return valor;
+}
+
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 function cena(classe = 'mago') {
   const estado = criarEstado({ semente: 9, faseId: ctx.fase.id });
   const eventos: EventoSimulacao[] = [];
   const jogador = (id: string, x: number, y: number) => {
-    const e = criarJogador(CONTEUDO.classes.get(classe)!, id, x, y, ctx.balance);
+    const e = criarJogador(exigir(CONTEUDO.classes.get(classe), classe), id, x, y, ctx.balance);
     estado.entidades.push(e);
     return e;
   };
   const hostil = (id: string, x: number, y: number) => {
-    const e = criarInimigo(CONTEUDO.presets.get('boneco')!, id, x, y, ctx.balance);
+    const e = criarInimigo(exigir(CONTEUDO.presets.get('boneco'), 'boneco'), id, x, y, ctx.balance);
     estado.entidades.push(e);
     return e;
   };
   const dono = jogador('a', 3, 5);
   const usar = (id: string, mira: string | { x: number; y: number }) => {
     expect(iniciarAcao(estado, ctx, dono, id, mira, eventos, true)).toBe(true);
-    const chegada = dono.acao!.lancamentoTick;
+    const chegada = exigir(dono.acao, 'ação em curso').lancamentoTick;
     for (; estado.tick < chegada;) { estado.tick++; processarAcoes(estado, ctx, eventos); }
   };
   return { estado, eventos, jogador, hostil, dono, usar };
@@ -80,7 +85,7 @@ describe('espaço, equipe e instante de cada resultado', () => {
     const protegido = jogador('na-margem', 5, 5);
     protegido.hp = 10;
     usar('muro_sagrado', { x: 6, y: 5 });
-    const muros = estado.camposTaticos!.filter(c => c.tipo === 'muralha');
+    const muros = (estado.camposTaticos ?? []).filter(c => c.tipo === 'muralha');
     expect(muros.map(c => [c.x, c.y])).toEqual(ocupado ? [[6, 4], [6, 6]] : [[6, 4], [6, 5], [6, 6]]);
     expect(estado.camposTaticos).toContainEqual(expect.objectContaining({ tipo: 'cura', habilidadeId: 'muro_sagrado', x: 6, y: 5, raio: 1 }));
     processarCampos(estado, ctx, eventos);
@@ -92,7 +97,7 @@ describe('espaço, equipe e instante de cada resultado', () => {
     const mira = hostil('mira', 6, 5), vizinho = hostil('junto', 9, 8);
     if (comServo) {
       invocar(estado, ctx, dono, construirEfeito('invocar_temporario', { ref: 'espectro', valor: 1, duracaoMs: 5000 }), eventos);
-      const servo = estado.entidades.find(e => e.invocacao?.donoId === dono.id)!;
+      const servo = exigir(estado.entidades.find(e => e.invocacao?.donoId === dono.id), 'servo invocado');
       servo.x = 9; servo.y = 7;
     }
     const antes = vizinho.hp;

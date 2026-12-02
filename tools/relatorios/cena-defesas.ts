@@ -11,24 +11,29 @@ import { gravarPreferencias, lerPreferencias } from '../../src/plataforma/prefer
 import { montarCena } from '../../src/ui/cena';
 import { contexto, faseDeTexto, SALA_ABERTA, comKit } from '../../tests/apoio/fases';
 
+function exigir<T>(valor: T | null | undefined, nome: string): T {
+  if (valor == null) throw new Error('Indisponível na demonstração: ' + nome);
+  return valor;
+}
+
 export async function preparar(tipo: 'santuario' | 'barreira', reduzido: boolean) {
   gravarPreferencias({ ...lerPreferencias(), qualidade: 'alto', movimentoReduzido: reduzido ? 'sempre' : 'nunca' });
   const ctx = contexto(faseDeTexto(SALA_ABERTA));
   const estado = criarEstado({ semente: 9, faseId: ctx.fase.id });
-  const grupo = ctx.conteudo.classes.get(tipo === 'santuario' ? 'aventureiro' : 'mago')!;
+  const grupo = exigir(ctx.conteudo.classes.get(tipo === 'santuario' ? 'aventureiro' : 'mago'), 'classe do conjurador');
   const ator = criarJogador(grupo, 'conjurador', 4, 5, ctx.balance);
-  const aliado = criarJogador(ctx.conteudo.classes.get('guerreiro')!, 'aliado', tipo === 'santuario' ? 6 : 5, 5, ctx.balance);
-  const inimigo = criarInimigo(ctx.conteudo.presets.get('boneco')!, 'hostil', tipo === 'santuario' ? 8 : 9, 5, ctx.balance);
-  const centro = criarInimigo(ctx.conteudo.presets.get('boneco')!, 'centro', 6, 6, ctx.balance);
+  const aliado = criarJogador(exigir(ctx.conteudo.classes.get('guerreiro'), 'guerreiro'), 'aliado', tipo === 'santuario' ? 6 : 5, 5, ctx.balance);
+  const inimigo = criarInimigo(exigir(ctx.conteudo.presets.get('boneco'), 'boneco'), 'hostil', tipo === 'santuario' ? 8 : 9, 5, ctx.balance);
+  const centro = criarInimigo(exigir(ctx.conteudo.presets.get('boneco'), 'boneco'), 'centro', 6, 6, ctx.balance);
   for (const e of [aliado, inimigo, centro]) e.hp = 10;
-  if (tipo === 'santuario') ator.bolsa!.barra = ['grito_do_falcao', 'retorno_ao_punho', null, null, null, null];
+  if (tipo === 'santuario') exigir(ator.bolsa, 'bolsa do conjurador').barra = ['grito_do_falcao', 'retorno_ao_punho', null, null, null, null];
   else comKit(ator, ['muro_sagrado']);
   ator.cargaUltimate = ctx.balance.ultimate.max;
   estado.entidades.push(ator, aliado, inimigo, ...(tipo === 'santuario' ? [centro] : []));
-  const cena = await montarCena({ raiz: document.querySelector('main')!, ctx, idLocal: ator.id, estado: () => estado, emitir: () => undefined });
+  const cena = await montarCena({ raiz: exigir(document.querySelector('main'), 'palco'), ctx, idLocal: ator.id, estado: () => estado, emitir: () => undefined });
   if (!cena) throw Error('Cena indisponível');
   const eventos: EventoSimulacao[] = [];
-  const quadro = () => cena.quadro({ alpha: 1, agoraMs: performance.now(), posicao: e => ({ x: e.x, y: e.y }) });
+  const quadro = () => { cena.quadro({ alpha: 1, agoraMs: performance.now(), posicao: e => ({ x: e.x, y: e.y }) }); };
   const mostrar = () => { for (const ev of eventos.splice(0)) cena.bus.emitir(ev.t, ev); quadro(); };
   const dados = () => ({
     aliado: aliado.hp, inimigo: inimigo.hp, centro: centro.hp,
@@ -54,8 +59,8 @@ export async function prepararCamuflagem(lado: 'dono' | 'hostil') {
   gravarPreferencias({ ...lerPreferencias(), qualidade: 'alto', movimentoReduzido: 'nunca' });
   const ctx = contexto(faseDeTexto(SALA_ABERTA), undefined, 'livre');
   const estado = criarEstado({ semente: 9, faseId: ctx.fase.id });
-  const arqueiro = criarJogador(ctx.conteudo.classes.get('arqueiro')!, 'arqueiro', 4, 6, ctx.balance, 'um');
-  const mago = criarJogador(ctx.conteudo.classes.get('mago')!, 'oponente', 7, 6, ctx.balance, 'dois');
+  const arqueiro = criarJogador(exigir(ctx.conteudo.classes.get('arqueiro'), 'arqueiro'), 'arqueiro', 4, 6, ctx.balance, 'um');
+  const mago = criarJogador(exigir(ctx.conteudo.classes.get('mago'), 'mago'), 'oponente', 7, 6, ctx.balance, 'dois');
   arqueiro.equipe = arqueiro.id;
   mago.equipe = mago.id;
   arqueiro.autoAtaque = false;
@@ -63,9 +68,9 @@ export async function prepararCamuflagem(lado: 'dono' | 'hostil') {
   comKit(arqueiro, ['projetil_fogo']);
   estado.entidades.push(arqueiro, mago);
   const local = lado === 'dono' ? arqueiro : mago;
-  const cena = await montarCena({ raiz: document.querySelector('main')!, ctx, idLocal: local.id, estado: () => estado, emitir: () => undefined });
+  const cena = await montarCena({ raiz: exigir(document.querySelector('main'), 'palco'), ctx, idLocal: local.id, estado: () => estado, emitir: () => undefined });
   if (!cena) throw Error('Cena PvP indisponível');
-  const quadro = () => cena.quadro({ alpha: 1, agoraMs: performance.now(), posicao: e => ({ x: e.px, y: e.py }) });
+  const quadro = () => { cena.quadro({ alpha: 1, agoraMs: performance.now(), posicao: e => ({ x: e.px, y: e.py }) }); };
   const passo = (comandos: Comando[] = []) => {
     const eventos: EventoSimulacao[] = [];
     simular(estado, ctx, comandos.map(cmd => ({ tick: estado.tick, entidadeId: arqueiro.id, cmd })), eventos, DT_MS);
@@ -81,5 +86,5 @@ export async function prepararCamuflagem(lado: 'dono' | 'hostil') {
       passo();
     }
     passo([{ t: 'mover', dir: 'parado' }]);
-  }, revelar: () => passo([{ t: 'usarHabilidade', id: 'projetil_fogo', alvo: mago.id }]) };
+  }, revelar: () => { passo([{ t: 'usarHabilidade', id: 'projetil_fogo', alvo: mago.id }]); } };
 }

@@ -34,8 +34,8 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     const prisao: Habilidade = { ...hab, formulaCura: null };
     const aliados = alvosDaForma(estado, ctx, ator, amparo, interior);
     const hostis = alvosDaForma(estado, ctx, ator, prisao, borda);
-    aliados.forEach((e, indice) => aplicarImpacto(estado, ctx, e, { ...base, hab: amparo, indice, secundario: indice > 0 }, saida));
-    hostis.forEach((e, indice) => aplicarImpacto(estado, ctx, e, { ...base, hab: prisao, indice: indice + aliados.length, secundario: indice > 0 }, saida));
+    aliados.forEach((e, indice) => { aplicarImpacto(estado, ctx, e, { ...base, hab: amparo, indice, secundario: indice > 0 }, saida); });
+    hostis.forEach((e, indice) => { aplicarImpacto(estado, ctx, e, { ...base, hab: prisao, indice: indice + aliados.length, secundario: indice > 0 }, saida); });
     return [...aliados, ...hostis];
   }
   if (hab.id === 'ult_peregrino') hab = { ...hab, politicaAlvo: 'aliados' };

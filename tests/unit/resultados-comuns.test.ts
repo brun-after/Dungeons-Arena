@@ -17,10 +17,17 @@ import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 
+function exigir<T>(valor: T | null | undefined, nome: string): T {
+  if (valor == null) throw new Error(`Dado ausente no teste: ${nome}`);
+  return valor;
+}
+const mago = exigir(CONTEUDO.classes.get('mago'), 'mago');
+const habilidade = (id: string) => exigir(resolverHabilidade(ctx, id), id);
+
 describe('sinais das variantes comuns', () => {
   it('a cruz de Sangue roubado só aparece no beneficiário de uma cura positiva', () => {
     const es = criarEstado({ semente: 9, faseId: 'teste' });
-    const j = criarJogador(CONTEUDO.classes.get('mago')!, 'mago', 3, 3, ctx.balance);
+    const j = criarJogador(mago, 'mago', 3, 3, ctx.balance);
     es.entidades.push(j);
     const eventos: EventoSimulacao[] = [];
     const origem = { id: j.id, x: j.x, y: j.y, habilidadeId: 'cura_trevas' };
@@ -37,17 +44,17 @@ describe('sinais das variantes comuns', () => {
     j.hp -= 10;
     curar();
     expect(nucleo).toHaveBeenCalledExactlyOnceWith('cura', expect.objectContaining({ em: j }));
-    expect(usaGestoGenerico(resolverHabilidade(ctx, 'cura_trevas')!, 'cura')).toBe(false);
+    expect(usaGestoGenerico(habilidade('cura_trevas'), 'cura')).toBe(false);
     expect(resolverHabilidade(ctx, 'lance_trevas')?.visual?.assinatura).toBe('dardo_de_sangue');
   });
 
   it('somente a purificação que remove um mal confirma o gesto', () => {
     const es = criarEstado({ semente: 5, faseId: 'teste' });
-    const j = criarJogador(CONTEUDO.classes.get('mago')!, 'mago', 3, 3, ctx.balance);
+    const j = criarJogador(mago, 'mago', 3, 3, ctx.balance);
     es.entidades.push(j);
     const eventos: EventoSimulacao[] = [];
     const origem = { id: j.id, x: j.x, y: j.y, habilidadeId: 'cura_veneno' };
-    const purificar = () => aplicarEfeito(es, ctx, j, construirEfeito('purificar'), origem, null, eventos);
+    const purificar = () => { aplicarEfeito(es, ctx, j, construirEfeito('purificar'), origem, null, eventos); };
     purificar();
     expect(eventos).toHaveLength(0);
     const removivel = ctx.balance.tatica.removiveis.find(ehTipoEfeito);
@@ -60,7 +67,7 @@ describe('sinais das variantes comuns', () => {
 
   it('uma renovação sem skill substitui a proveniência anterior do mesmo estado', () => {
     const es = criarEstado({ semente: 5, faseId: 'teste' });
-    const j = criarJogador(CONTEUDO.classes.get('mago')!, 'mago', 3, 3, ctx.balance);
+    const j = criarJogador(mago, 'mago', 3, 3, ctx.balance);
     const efeito = construirEfeito('cura_periodica', { duracaoMs: 4000, valor: 1 });
     aplicarEfeito(es, ctx, j, efeito, { id: 'um', x: 3, y: 3, habilidadeId: 'cura_fisico' }, null, []);
     aplicarEfeito(es, ctx, j, efeito, { id: 'dois', x: 3, y: 3 }, null, []);
@@ -70,7 +77,7 @@ describe('sinais das variantes comuns', () => {
 
   it('marcadores e pavio respeitam o corpo oculto ao observador', () => {
     const estado = criarEstado({ semente: 9, faseId: 'teste' });
-    const j = criarJogador(CONTEUDO.classes.get('mago')!, 'alvo', 3, 3, ctx.balance);
+    const j = criarJogador(mago, 'alvo', 3, 3, ctx.balance);
     estado.entidades.push(j);
     aplicarEfeito(estado, ctx, j, construirEfeito('enraizado', { duracaoMs: 1000 }), { id: 'mago', x: 2, y: 2, habilidadeId: 'prisao_terra' }, null, []);
     estado.atrasados.push({ alvoId: j.id, origemId: 'mago', origemX: 2, origemY: 2, inicioTick: 0, disparaTick: 40, efeito: construirEfeito('dano_direto', { valor: 3 }), habilidadeId: 'marca_fogo' });
@@ -83,9 +90,9 @@ describe('sinais das variantes comuns', () => {
     const formas = new Set<string>();
     const origem = { x: 3, y: 5 }, mira = { x: 5, y: 5 };
     for (let i = 1; i <= 3000 && formas.size < 30; i++) {
-      const h = resolverHabilidade(ctx, idGerada(Math.imul(i, 2654435761) >>> 0, 4))!;
+      const h = habilidade(idGerada(Math.imul(i, 2654435761) >>> 0, 4));
       const forma = h.tipoArea === 'nenhuma' ? h.politicaImpacto : h.tipoArea;
-      const chave = h.elemento + '/' + forma;
+      const chave = `${exigir(h.elemento, h.id)}/${forma}`;
       if (formas.has(chave)) continue;
       formas.add(chave);
       if (h.politicaImpacto !== 'area') continue;
@@ -106,7 +113,7 @@ describe('sinais das variantes comuns', () => {
     const forma = (habilidadeId: string) => aspectoDoCampo({ tipo: 'veneno', habilidadeId, efeito: null }).forma;
     expect(['campo_fogo','campo_gelo','campo_veneno','campo_trevas','muro_fogo'].map(forma)).toEqual(['fissuras','cristais','bolhas','espiral','fissuras']);
     for (const elemento of ['fisico','fogo','gelo','veneno','raio']) {
-      const h = resolverHabilidade(ctx, 'armadilha_' + elemento)!;
+      const h = habilidade(`armadilha_${elemento}`);
       expect(areaPelaSimulacao(h, 'armadilha')).toBe(true);
       expect(usaGestoGenerico(h, 'armadilha')).toBe(false);
     }

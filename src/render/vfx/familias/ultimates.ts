@@ -156,7 +156,7 @@ export const ULTIMATES_VFX = {
   ult_carcereiros: {
     familia: 'corrente',
     impacto: [ELOS(4), ALMAS(2)],
-    naArea: (c, a) => ondaDeChoque(c, a.origem, 0xb9c7cf, raioDe(a), 300, 'onda_som', false),
+    naArea: (c, a) => { ondaDeChoque(c, a.origem, 0xb9c7cf, raioDe(a), 300, 'onda_som', false); },
 
 
   },

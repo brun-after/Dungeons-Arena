@@ -4,7 +4,7 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { armadilhaExposta } from '../armadilhas-visual';
-import { arcoDeGolpe, brotar, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
+import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
 import type { P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { mordida } from './familias/classes';
@@ -62,21 +62,12 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   });
   bus.on('faseLancada', ev => {
     if (!chegadaDeClasse(ev.habilidadeId) && !FASES_DE_CLASSE.has(ev.habilidadeId)) return;
-    const c = diretor.cena();
-    if (ev.habilidadeId === 'chuva_de_flechas') {
-      brotar(c, ev.mira, 'flecha', 0xb5a27a, 0.56, 370);
-    } else if (ev.habilidadeId === 'sobrecarga_arcana') {
-      clarao(c, ev.mira, 0xd3b1f2, 1.7, 140);
-      for (const p of ev.celulas) c.marca('rachadura', p.x, p.y, 0xa584d2, 0.77, 310, true);
-      circuloNoChao(c, () => ev.mira, 'runa2', 0xdfc2ff, 1.5, 240, 0);
-    } else if (FASES_DE_CLASSE.has(ev.habilidadeId)) {
-      const h = habilidades(ev.chave);
-      if (!h || !ev.celulas.length) return;
-      const cor = parseInt(h.visual?.cor?.slice(1) ?? 'd8c7ac', 16);
-      const centro = h.tipoArea === 'ao_redor' ? ev.origem : ev.mira;
-      diretor.area(assinaturaDe(h), { chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, centro, celulas: ev.celulas,
-        cor, tipoArea: h.tipoArea, raio: h.raioArea, escala: 1 }, h.visual?.variante);
-    }
+    const h = habilidades(ev.chave);
+    if (!h || !ev.celulas.length) return;
+    const cor = parseInt(h.visual?.cor?.slice(1) ?? 'd8c7ac', 16);
+    const centro = h.tipoArea === 'ao_redor' ? ev.origem : ev.mira;
+    diretor.area(assinaturaDe(h), { chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, centro, celulas: ev.celulas,
+      cor, tipoArea: h.tipoArea, raio: h.raioArea, escala: 1 }, h.visual?.variante);
   });
   bus.on('projetilLancado', ev => {
     if (ev.habilidadeId !== 'salto_esmagador') return;

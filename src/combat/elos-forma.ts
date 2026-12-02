@@ -120,15 +120,13 @@ function detonar(estado: EstadoJogo, ator: Entidade, hab: Habilidade, destino: C
   const chao = pecasNoChao(estado, ator.id, destino, raio);
   const pontos: Celula[] = [];
   consumirDoChao(estado, chao, pontos);
-  const presos = (p: Projetil): boolean => {
-    if (p.donoId !== ator.id || !p.perm) return false;
-    const a = buscarEntidade(estado, p.perm.alvoId);
-    return !!a && vivo(a) && chebyshev(celulaOcupada(a), destino) <= raio;
-  };
   estado.projeteis = estado.projeteis.filter(p => {
-    if (!presos(p)) return true;
-    const alvo = buscarEntidade(estado, p.perm!.alvoId)!;
-    pontos.push(celulaOcupada(alvo));
+    if (p.donoId !== ator.id || !p.perm) return true;
+    const alvo = buscarEntidade(estado, p.perm.alvoId);
+    if (!alvo || !vivo(alvo)) return true;
+    const ponto = celulaOcupada(alvo);
+    if (chebyshev(ponto, destino) > raio) return true;
+    pontos.push(ponto);
     return false;
   });
   return pontos;

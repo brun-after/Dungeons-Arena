@@ -5,7 +5,7 @@
 import { ASSINATURAS_CRIATURAS } from './assinaturas-criaturas';
 
 export const ASSINATURAS_VISUAIS = [
-  'golpe_de_execucao', 'tiro_de_supressao', 'mordida_do_lobo', 'esmagada_do_urso', 'rosnar_do_lobo', 'rugido_do_urso', 'garras_de_captura', 'carga_do_lobo', 'carga_do_urso', 'chamado_da_matilha', 'instinto_de_sobrevivencia', 'armadilha_do_explorador',
+  'cataclismo', 'salva_de_flechas', 'golpe_de_execucao', 'tiro_de_supressao', 'mordida_do_lobo', 'esmagada_do_urso', 'rosnar_do_lobo', 'rugido_do_urso', 'garras_de_captura', 'carga_do_lobo', 'carga_do_urso', 'chamado_da_matilha', 'instinto_de_sobrevivencia', 'armadilha_do_explorador',
   ...ASSINATURAS_CRIATURAS,
   // Fogo.
   'bola_de_fogo', 'bola_de_fogo_projetil', 'explosao_de_fogo', 'lamina_em_brasa', 'ciclone_de_fogo', 'anel_de_chamas',

@@ -138,7 +138,7 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
     if (!h || !ev.consumidas) return;
     const vistos = new Set<string>();
     for (const p of ev.consumidas) {
-      const k = p.x + ',' + p.y;
+      const k = `${p.x},${p.y}`;
       if (vistos.has(k)) continue;
       vistos.add(k);
       brotar(d.cena(), p, 'feixe', visualDe(h).cor, .7, 280, true);

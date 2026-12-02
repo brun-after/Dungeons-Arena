@@ -194,9 +194,13 @@ export const COMBATE = {
     impacto: [LASCAS(4)],
     camera: 'leve',
     naArea: (c, a) => {
-      for (const cel of sortear(a.celulas, c.reduzido ? 3 : 5)) {
-        brotar(c, cel, 'flecha', COR_MADEIRA, 0.6, 370);
-      }
+      sortear(a.celulas, c.reduzido ? 6 : 12).forEach((cel, i) => {
+        const p = tremido(cel, 0.5);
+        cair(c, p, 'flecha', COR_MADEIRA, { altura: 150, inclinacao: 0.25, ms: 200, tamanho: 0.85, atrasoMs: (i % 6) * 40, aoChegar: () => {
+          c.particulas.emitirLista([poeira(2, { forma: 'ponto', direcao: 'cima', escala: [0.2, 0.5] })], p.x, p.y, a.cor);
+          brotar(c, p, 'flecha', COR_MADEIRA, 0.6, 700);
+        } });
+      });
     },
   },
   /** Tiro em leque: as flechas abrem em cone saindo do arco. */
