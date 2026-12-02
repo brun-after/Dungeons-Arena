@@ -25,7 +25,7 @@ import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 import type { EstadoJogo, ObjetoNoMundo, TipoObjeto } from '../core/estado';
 import type { Raridade } from '../modos/modo';
 import { CELULA_PX } from './camera-calculo';
-import { centroDaCelula, centroNoChao, type Projecao } from './projecao';
+import { centroDaCelula, type Projecao } from './projecao';
 import { hashCelula, ehTipoDecoracao } from '../world/decoracao';
 import type { PaletaTema } from '../world/temas';
 import { desenharDecoracao } from './decoracao';
@@ -277,6 +277,9 @@ export class CamadaObjetos {
     }
     if (v.parent !== camada) camada.addChild(v);
     v.texture = quadro;
+    const emissario = o.objetoId.startsWith('encontro_emissario_');
+    v.blendMode = emissario ? 'add' : 'normal';
+    v.tint = emissario ? 0xffe9a9 : 0xffffff;
     v.anchor.set(medidas.ancoraX, medidas.ancoraY);
     v.scale.set(medidas.escala);
     v.position.set(p.x, p.y - (fig.balcao ? 4 : 0));
@@ -294,6 +297,10 @@ export class CamadaObjetos {
       desenharMochila(alto, medidas.topo);
     } else {
       alto.zIndex = p.z + 0.002;
+      if (emissario) {
+        alto.ellipse(0, -medidas.topo * .45, 21, medidas.topo * .65).fill({ color: 0xffeda0, alpha: .15 });
+        alto.ellipse(0, -medidas.topo, 12, 4).stroke({ color: 0xfff4ba, width: 2 });
+      }
       desenharAviso(alto, medidas.topo, pulso / 2);
     }
     return true;
@@ -492,8 +499,7 @@ export class CamadaObjetos {
       if (o.tipo === 'circulo_retorno') {
         const r = BALANCE_PADRAO.mundo.retorno;
         const { fracao, perigo } = progressoDoCirculo(o, estado.tick, ticksDe(r.conjuracaoMs - r.cancelaAteMs));
-        const centro = centroNoChao(proj, o.x, o.y);
-        desenharCirculoDeRetorno(g, centro.x, centro.y, r.raioCirculo, fracao, perigo, movimentoReduzido ? 0 : agoraMs);
+        desenharCirculoDeRetorno(g, cx, cy, r.raioCirculo, fracao, perigo, movimentoReduzido ? 0 : agoraMs);
         continue;
       }
       // 09/11/2026 (D-143): o Portal temporário, visto de cima (no isométrico, fica em pé como os outros).
@@ -656,6 +662,12 @@ export class CamadaObjetos {
     // Desenhado acima da origem (os pés do objeto ficam no centro da célula).
     const flutua = Math.sin(tMs / 380 + o.x * 1.7 + o.y) * 2.5;
     // Marco 38 (D-142): balconista, banqueiro, andarilhos e o mercador errante com as figuras pré-renderizadas.
+    // Os viajantes, refugiados e chefes já têm corpo de combate. Só a conversa é um objeto.
+    if (o.objetoId.startsWith('encontro_') && !o.objetoId.startsWith('encontro_emissario_')) {
+      alto.clear();
+      desenharAviso(alto, 45, flutua);
+      return;
+    }
     const fig = figuraDoNpc(o);
     if (fig && this.figuraDoMundo(o, fig, proj, camada, alto, tMs, pulso)) return;
     // Marco 43 (15/11/2026, D-177): o poste de tocha e a fogueira com o modelo do cenário e a chama viva por cima.

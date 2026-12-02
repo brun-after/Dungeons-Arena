@@ -47,9 +47,9 @@ export function lugarAoAcaso(reino: Reino, aqui: string, chave: string): { regia
 }
 
 /** A fonte das missões perto de `e` (alcance em células): `npc:<andarilho>`, a vila da balconista, ou null. */
-export function fonteDeMissoesPerto(estado: EstadoJogo, e: Entidade, alcance: number, vila: string | null): { fonte: string; andarilho: string | null } | null {
+export function fonteDeMissoesPerto(estado: EstadoJogo, e: Entidade, alcance: number, vila: string | null, ref?: string): { fonte: string; andarilho: string | null } | null {
   for (const o of estado.objetos) {
-    if (o.tipo !== 'npc' || !o.ref || Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) > alcance) continue;
+    if (o.tipo !== 'npc' || !o.ref || (ref !== undefined && ref !== o.ref) || Math.max(Math.abs(o.x - e.x), Math.abs(o.y - e.y)) > alcance) continue;
     if (o.ref.startsWith(PREFIXO_ANDARILHO)) {
       const id = o.ref.slice(PREFIXO_ANDARILHO.length);
       return { fonte: fonteDoAndarilho(id), andarilho: id };

@@ -14,6 +14,7 @@ export interface PontoDaCostura {
   altura: number;
   /** Ali a borda é serra (fechada). */
   serra: boolean;
+  leito?: number;
 }
 
 export interface PerfilDaCostura {
@@ -47,7 +48,7 @@ function ruido1(t: number, passo: number, s: number): number {
 }
 
 /** O perfil da borda comum `[inicio, fim)` do par (a chave do par vem de `Costura.par`, `mundo/atlas.ts`). */
-export function perfilDaCostura(par: string, inicio: number, fim: number): PerfilDaCostura {
+export function perfilDaCostura(par: string, inicio: number, fim: number, entreReinos = false): PerfilDaCostura {
   const s = hashTexto(`costura:${par}`);
   const cruzamento = Math.floor((inicio + fim) / 2);
   return {
@@ -56,6 +57,10 @@ export function perfilDaCostura(par: string, inicio: number, fim: number): Perfi
       const altura = Math.round(ruido1(t, 40, s) * ALTURA_MAX);
       if (t < inicio + 8 || t >= fim - 8) return { altura, serra: true };
       const serra = Math.abs(t - cruzamento) > LIVRE_NO_CRUZAMENTO && ruido1(t, 30, s + 1) > 1 - SERRA;
+      if ((entreReinos || s % 3 === 0) && !serra) {
+        const curva = (ruido1(t, 25, s + 2) - 0.5) * 12;
+        return { altura, serra, leito: curva * Math.min(1, Math.abs(t - cruzamento) / 18) };
+      }
       return { altura, serra };
     },
   };

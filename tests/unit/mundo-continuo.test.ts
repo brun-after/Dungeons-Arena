@@ -59,6 +59,8 @@ describe('Mundo contínuo montado', () => {
     const eu = criarJogador(classe, 'p1', s.x, s.y, mundo.ctx.balance);
     estado.entidades.push(eu);
     const h = new Hibernacao(mundo.ctx.balance.mundo.hibernacao);
+    const alvo = estado.entidades.find(e => zonaEm(mundo.zonas, e.x, e.y) === 'ruinas_do_norte');
+    if (!alvo) throw new Error('região sem criaturas');
     const antes = estado.entidades.length;
     h.conferir(estado, true);
     expect(estado.entidades.length).toBeLessThan(antes / 10);
@@ -67,10 +69,8 @@ describe('Mundo contínuo montado', () => {
     // Ninguém acordado fica longe demais; ninguém dormindo fica perto.
     for (const e of estado.entidades) if (e !== eu) expect(Math.max(Math.abs(e.x - eu.x), Math.abs(e.y - eu.y))).toBeLessThanOrEqual(r.raioDormir + r.bloco);
     // Andando até outra região, o que estava lá acorda.
-    const c = mundo.atlas.areas.get('ruinas_do_norte');
-    if (!c) throw new Error('area');
-    eu.x = c.x + Math.floor(c.largura / 2);
-    eu.y = c.y + Math.floor(c.altura / 2);
+    eu.x = alvo.x;
+    eu.y = alvo.y;
     const dormindo = h.dormindo().entidades;
     h.conferir(estado, true);
     expect(h.dormindo().entidades).not.toBe(dormindo);
@@ -102,9 +102,12 @@ describe('atlas do cliente', () => {
     }
     const a = cliente.ctx.fase;
     const b = mundo.ctx.fase;
-    expect(a.celulas).toEqual(b.celulas);
-    expect(a.alturas).toEqual(b.alturas);
-    expect(a.obstaculos).toEqual(b.obstaculos);
+    for (const k of ['celulas', 'alturas', 'obstaculos'] as const) {
+      const cliente = a[k], servidor = b[k];
+      if (!cliente || !servidor) throw new Error(k);
+      expect(cliente.length, k).toBe(servidor.length);
+      expect(cliente.every((valor, i) => valor === servidor[i]), k).toBe(true);
+    }
     for (const k of ['spawns', 'ambientes', 'refugios', 'telhados', 'ninhos', 'estruturas'] as const) expect(a[k]).toEqual(b[k]);
     expect(a.cenario?.length).toBe(b.cenario?.length);
     expect(cliente.regiaoEm(b.spawns[0]?.x ?? 0, b.spawns[0]?.y ?? 0)?.regiaoId).toBe(reino.inicio);

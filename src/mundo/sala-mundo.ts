@@ -28,9 +28,11 @@ import type { ModoDeJogo } from '../modos/modo';
 import { largarItem, largarPerto } from '../world/objetos';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo, DestinoDePortal, MotivoDoMundo } from './avisos';
+import { idDoInimigo } from '../world/populacao';
 import { atenderBanco, atenderMissao, avisoDoBanco, avisoDoQuadro, missoesPorId, type Balcao } from './balcao';
 import { LimiteDoChat } from './chat';
 import { reservaDoMercado } from './mercado';
+import { EncontrosDeMissao } from './encontros-de-missao';
 import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
 import { RetornosDaSala } from './retorno';
@@ -48,6 +50,11 @@ import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
 import { capitalDoAtlas, territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
+
+function horaDaTaverna(agora: number): string {
+  const falas = ['Puxe uma cadeira. A caravana chegou cedo e deixou alguns pedidos.', 'A sopa ainda está quente. Quer ouvir o que se anda pedindo por aqui?', 'Deixaram estas encomendas comigo. Leia os detalhes antes de dar sua palavra.'];
+  return falas[Math.floor(agora / 21_600_000) % falas.length] ?? falas[0] ?? '';
+}
 
 export const MODO_MUNDO = 'mundo';
 export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
@@ -85,6 +92,7 @@ const CONFERIR_EVENTO_TICKS = 60;
 const ID_MERCADOR_ERRANTE = 'evento-mercador';
 
 export interface Presenca {
+  interlocutor?: string;
   identidade: string;
   ficha: FichaDoMundo;
   /** Morreu fora de dungeon: ao renascer, volta onde escolheu (marco 53, D-203: `renascerEm`; sem escolha, a vila salva). */
@@ -111,6 +119,7 @@ export class SalaMundo extends SalaDeAcampamentos {
   private readonly trocas = new TrocasDaSala();
   private readonly limiteDoChat: LimiteDoChat;
   private readonly errantes: ErrantesDaRegiao;
+  private readonly encontros = new EncontrosDeMissao();
   private readonly escoltas: EscoltasDaRegiao;
   private readonly retornos = new RetornosDaSala();
   private readonly portais: PortaisTemporarios;
@@ -293,6 +302,14 @@ export class SalaMundo extends SalaDeAcampamentos {
     this.errantes.andar(this.estado, this.ctx);
     if (this.estado.tick % 30 === 0) sincronizarPortais(this.estado, this.ctx, this.portais, this.idLugar, this.opcoesMundo.agora());
     if (this.estado.tick % 15 === 0) {
+      const jogadores = [...this.presencas.keys()].flatMap(id => {
+        const e = buscarEntidade(this.estado, id);
+        return e && vivo(e) ? [e] : [];
+      });
+      this.encontros.atualizar(this.estado, this.ctx, this.lugar, this.idLugar + '/' + (this.opcoesMundo.instancia ?? this.canal),
+        this.opcoesMundo.agora(), jogadores, e => this.lugar.tipo === 'masmorra' ? this.regiaoAtual() : this.regiaoDe(e), (aviso) => {
+          for (const s of this.sessoes.values()) this.avisar(s, aviso);
+        });
       this.escoltas.conferir(this.estado, this.ctx, {
         avisarChegada: (id, missao) => {
           const s = this.sessaoDaEntidade(id);
@@ -450,7 +467,8 @@ export class SalaMundo extends SalaDeAcampamentos {
       if (ev.t === 'pedidoDoMundo') this.atenderPedido(ev.id, ev.tipo, ev.ref, ev.objetoId);
       else if (ev.t === 'impacto' && this.lugar.tipo === 'covil') this.anotarDano(ev.fonteId, ev.alvoId, ev.danoEfetivo ?? ev.dano);
       else if (ev.t === 'morreu' && this.danoNoChefe.has(ev.id)) this.lootDoCovil(ev.id);
-      if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId);
+      if (ev.t === 'impacto' && ev.dano > 0) this.encontros.interromperPacto(this.estado, ev.alvoId);
+      if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId, ev.preset);
     }
     this.registrarAcampamentosDoTick(); // Marco 44 (15/11/2026, D-178): a fogueira acesa vai para a ficha do dono
   }
@@ -486,10 +504,11 @@ export class SalaMundo extends SalaDeAcampamentos {
     } else if (tipo === 'portal_temporario') {
       this.atravessar(s, e, p, ref);
     } else if (tipo === 'npc') {
+      p.interlocutor = ref;
       // Marco 30: o NPC atende pelo papel (o quadro de missões, o banco e o quadro de mercado).
       const b = this.balcao(s, e, p);
       if (!b) return;
-      if (ref === 'missoes' || b.falante) {
+      if (ref === 'missoes' || ref.startsWith('andarilho:')) {
         this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino));
         this.avisar(s, avisoDoQuadro(b));
       } else if (ref === 'banco') this.avisar(s, avisoDoBanco(b));
@@ -531,12 +550,13 @@ export class SalaMundo extends SalaDeAcampamentos {
 
   /** Marco 57 (28/11/2026, D-210): as escadarias; quem pisa no fim troca de lugar e leva o grupo perto (mundo/escadas.ts). */
   private conferirEscadas(s: Sessao, e: Entidade, p: Presenca): void {
+    if (this.despedidos.has(s.sessaoId)) return;
     const passo = passoDaEscada(this.reino, this.lugar, this.estado, this.ctx, e);
     if (!passo) return;
-    if (passo.concluir && this.lugar.tipo === 'masmorra') this.recompensar(s, e, p, this.lugar.masmorra.nome, this.lugar.masmorra.id, this.lugar.masmorra.recompensa, this.lugar.masmorra.recargaH);
     const todos = [...this.sessoes.values()].flatMap((s2) => { const e2 = buscarEntidade(this.estado, s2.entidadeId), p2 = this.presencas.get(s2.entidadeId); return e2 && p2 ? [{ s: s2, e: e2, p: p2 }] : []; });
     const instancia = passo.estrutura ? instanciaDaEntrada(passo.estrutura, p, this.estado.tick) : passo.instancia === 'mesma' ? (this.opcoesMundo.instancia ?? null) : null;
     for (const j of quemVaiJunto(todos, e, this.ctx.balance.mundo.andares.raioDoGrupo, passo.estrutura ? p.grupo : undefined)) {
+      if (!this.encontros.pactuado && passo.concluir && this.lugar.tipo === 'masmorra') this.recompensar(j.s, j.e, j.p, this.lugar.masmorra.nome, this.lugar.masmorra.id, this.lugar.masmorra.recompensa, this.lugar.masmorra.recargaH);
       if (passo.estrutura) descobrir(j.p.ficha, passo.destino);
       j.p.ficha = fichaAtualizada(j.p.ficha, j.e);
       this.trocar(j.s, j.p, passo.destino, passo.chegada, instancia);
@@ -551,13 +571,13 @@ export class SalaMundo extends SalaDeAcampamentos {
 
   private recompensar(s: Sessao, e: Entidade, p: Presenca, nome: string, id: string, itens: readonly string[], recargaH: number): void {
     const agora = this.opcoesMundo.agora();
+    this.progredir(s, p, { tipo: 'masmorra', masmorra: id });
     if (agora < (p.ficha.recargas[id] ?? 0)) {
       this.avisar(s, { tipo: 'recusa', motivo: 'masmorra_em_recarga' });
       return;
     }
     for (const itemId of itens) this.dar(e, itemId);
     p.ficha.recargas[id] = agora + recargaH * 3_600_000;
-    this.progredir(s, p, { tipo: 'masmorra', masmorra: id });
     this.avisar(s, { tipo: 'recompensa', nome, itens: [...itens] });
   }
 
@@ -606,9 +626,10 @@ export class SalaMundo extends SalaDeAcampamentos {
       case 'acampar':
       case 'manter': this.acaoDeAcampamento(s, e, p, b, acao); break;
       case 'missao':
-        if (b) atenderMissao(b, acao);
-        // Marco 38 (D-142): aceitar a escolta chama o protegido; abandonar o dispensa.
-        if (acao.op === 'aceitar') this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino));
+        if (b && atenderMissao(b, acao)) {
+          const ator = b.encontro?.protegido;
+          this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino), ator ? { missao: acao.id, ator } : undefined);
+        }
         if (acao.op === 'abandonar') this.escoltas.dispensar(this.estado, e.id, acao.id);
         break;
       case 'banco':
@@ -691,10 +712,15 @@ export class SalaMundo extends SalaDeAcampamentos {
     if (!bolsa) return null;
     const rz = this.regiaoDe(e);
     const vila = rz?.vila ? rz.id : null;
-    const fonte = fonteDeMissoesPerto(this.estado, e, this.ctx.balance.economia.alcanceInteracao, vila);
+    const fonte = fonteDeMissoesPerto(this.estado, e, this.ctx.balance.economia.alcanceInteracao, vila, p.interlocutor);
+    const evento = fonte?.andarilho ? this.encontros.oferta(this.estado, fonte.andarilho, p.identidade, this.opcoesMundo.agora()) : null;
     const andarilho = fonte?.andarilho ? rz?.andarilhos?.find((a) => a.id === fonte.andarilho) : undefined;
+    const regiao = this.regiaoAtual(e);
+    const fonteId = fonte?.andarilho?.startsWith('encontro_') && !evento ? null : fonte?.fonte ?? null;
     return {
-      ctx: this.ctx, reino: this.reino, e, bolsa, ficha: p.ficha, vila, fonte: fonte?.fonte ?? null,
+      ctx: this.ctx, reino: this.reino, e, bolsa, ficha: p.ficha, vila, fonte: fonteId,
+      ...(regiao && { regiao }), ...(evento ?? {}),
+      ...(fonteId === vila && rz?.vila && { falante: { nome: `Taverneira de ${rz.vila.nome}`, fala: horaDaTaverna(this.opcoesMundo.agora()) } }),
       ...(andarilho ? { falante: { nome: andarilho.nome, fala: andarilho.fala } } : {}),
       agora: this.opcoesMundo.agora(), perto: (papel) => this.pertoDoNpc(e, papel), avisar: (a) => { this.avisar(s, a); }, dar: (itemId) => { this.dar(e, itemId); },
       // Fora do tick: os eventos de nível não vão ao cliente (o estado leva o nível novo).
@@ -743,7 +769,7 @@ export class SalaMundo extends SalaDeAcampamentos {
   }
 
   /** Um monstro caiu: as missões de caça de quem o derrubou (ou do dono da invocação) e do grupo dele por perto. */
-  private aoMorrer(id: EntidadeId, porId: EntidadeId | null): void {
+  private aoMorrer(id: EntidadeId, porId: EntidadeId | null, presetDoAbate?: string): void {
     const p = this.presencas.get(id), e = buscarEntidade(this.estado,id);
     if (p && e?.bolsa && this.lugar.tipo === 'masmorra') {
       const dungeon = this.lugar.masmorra.id;
@@ -754,11 +780,15 @@ export class SalaMundo extends SalaDeAcampamentos {
       this.pendencias.push({tipo:'gravar',identidade:p.identidade,ficha:p.ficha});
     }
     this.contarChefeDaDungeon(id);
-    const preset = this.estado.respawns.find((r) => r.id === id)?.preset;
+    if (p) for (const a of p.ficha.missoes.ativas) if (a.contrato && !a.concluidaEm) a.quedas = (a.quedas ?? 0) + 1;
+    const preset = presetDoAbate ?? (e && !e.bolsa && !e.invocacao && e.equipe === 'inimigos' ? e.preset : this.estado.respawns.find((r) => r.id === id)?.preset);
     const matador = porId ? buscarEntidade(this.estado, porId) : undefined;
     const dono = matador?.invocacao ? buscarEntidade(this.estado, matador.invocacao.donoId) : matador;
     if (!preset || !dono?.bolsa) return;
-    const fato: FatoDeMissao = { tipo: 'abate', preset, regiao: this.regiaoAtual(dono)?.id ?? null };
+    const dimensao = this.ctx.conteudo.presets.get(preset)?.dimensao;
+    const indice = this.ctx.fase.portaSaida?.bossIndice;
+    const chefe = indice !== undefined && id === idDoInimigo(indice) || this.ctx.conteudo.presets.get(preset)?.arquetipo === 'boss';
+    const fato: FatoDeMissao = { tipo: 'abate', preset, chefe, ...(dimensao && { dimensao }), regiao: this.regiaoAtual(dono)?.id ?? null };
     const raio = this.ctx.modo.partilhaXp?.raio ?? 0;
     for (const s of this.sessoes.values()) {
       const e = buscarEntidade(this.estado, s.entidadeId);
@@ -773,7 +803,8 @@ export class SalaMundo extends SalaDeAcampamentos {
   private contarChefeDaDungeon(id: EntidadeId): void {
     if (this.lugar.tipo !== 'masmorra') return;
     const masmorra = this.lugar.masmorra;
-    if (buscarEntidade(this.estado, id)?.preset !== masmorra.boss) return;
+    const indice = this.ctx.fase.portaSaida?.bossIndice;
+    if (indice === undefined || id !== idDoInimigo(indice)) return;
     for (const s of this.sessoes.values()) {
       const e = buscarEntidade(this.estado, s.entidadeId);
       const p = this.presencas.get(s.entidadeId);
@@ -789,7 +820,8 @@ export class SalaMundo extends SalaDeAcampamentos {
 
   private progredir(s: Sessao, p: Presenca, fato: FatoDeMissao): void {
     for (const { ativa, meta } of progredirMissoes(p.ficha, missoesPorId(this.reino), fato)) {
-      this.avisar(s, { tipo: 'missao', id: ativa.id, progresso: ativa.progresso, meta });
+      if (ativa.contrato && !ativa.contrato.amostra && ativa.progresso >= meta) ativa.concluidaEm = this.opcoesMundo.agora();
+      this.avisar(s, { tipo: 'missao', id: ativa.id, ...(ativa.contrato && { nome: ativa.contrato.nome }), progresso: ativa.progresso, meta });
     }
   }
 }

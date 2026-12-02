@@ -2,10 +2,10 @@
 // eventos, o chat da região e as missões leem a zona pela posição, não a sala. O limite entre duas zonas vizinhas
 // segue a costura, mas ondula (world/costura.ts, `desvioDaZona`), para não parecer uma linha reta. Puro.
 
-import { desvioDaZona } from '../world/costura';
+import { desvioDaZona, perfilDaCostura } from '../world/costura';
 import type { RegrasPorZona } from '../modos/regras-por-zona';
 import type { Atlas } from './atlas';
-import type { Reino } from './reino';
+import { territorioDoLugar, type Reino } from './reino';
 
 export interface MapaDeZonas {
   largura: number;
@@ -26,8 +26,9 @@ export function mapaDeZonas(reino: Reino, atlas: Atlas): MapaDeZonas {
   for (const c of atlas.costuras) {
     const ia = ids.indexOf(c.a) + 1;
     const ib = ids.indexOf(c.b) + 1;
+    const perfil = perfilDaCostura(c.par, c.inicio, c.fim, territorioDoLugar(reino, c.a) !== territorioDoLugar(reino, c.b));
     for (let t = c.inicio; t < c.fim; t++) {
-      const s = desvioDaZona(c.par, t);
+      const s = Math.round(perfil.em(t).leito ?? desvioDaZona(c.par, t));
       // A linha é a primeira célula de `b`; o desvio empurra o limite para dentro de um dos dois.
       for (let d = Math.min(0, s); d < Math.max(0, s); d++) {
         const p = c.linha + d;

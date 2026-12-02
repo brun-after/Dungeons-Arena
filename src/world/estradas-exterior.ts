@@ -123,7 +123,7 @@ export function abrirEstrada(t: TerrenoDaEstrada, de: Celula, para: Celula, tril
   const pincel: readonly (readonly [number, number])[] = trilha ? [[0, 0]] : [[0, 0], [1, 0], [0, 1], [1, 1]];
   for (const c of caminho) {
     if (trilha) {
-      if (!t.protegidas.has(c.y * t.n + c.x) && t.em(c.x, c.y) !== '=' && t.em(c.x, c.y) !== '~') t.por(c.x, c.y, trilha);
+      if (!t.protegidas.has(c.y * t.n + c.x) && t.em(c.x, c.y) !== '=') t.por(c.x, c.y, trilha);
       continue;
     }
     for (const [dx, dy] of pincel) {

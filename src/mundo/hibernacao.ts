@@ -84,14 +84,14 @@ export class Hibernacao {
     const longe = (p: { x: number; y: number }) => jogadores.every((j) => Math.max(Math.abs(j.x - p.x), Math.abs(j.y - p.y)) > raioDormir);
     const ficam: Entidade[] = [];
     for (const e of estado.entidades) {
-      const dorme = e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
+      const dorme = !e.id.startsWith('encontro-') && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
       if (dorme) this.bloco(e.x, e.y).entidades.push(e);
       else ficam.push(e);
     }
     estado.entidades = ficam;
     const objetos: ObjetoNoMundo[] = [];
     for (const o of estado.objetos) {
-      if (!SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
+      if (!o.objetoId.startsWith('encontro_') && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);
     }
     estado.objetos = objetos;

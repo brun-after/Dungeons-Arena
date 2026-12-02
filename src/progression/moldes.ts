@@ -259,7 +259,7 @@ export function extrair(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
  * O que a forja deixa no abate (os ids): a receita que a criatura guarda (pelo preset, pela dimensão ou, no chefe,
  * as de chefe) e um material alquímico da dimensão dela. O RNG é o da instância (não desloca o do combate).
  */
-export function dropsDaForja(ctx: Ctx, preset: string, boss: boolean, rng: EstadoRng, noNinho = false): string[] {
+export function dropsDaForja(ctx: Ctx, preset: string, boss: boolean, rng: EstadoRng, noNinho = false, dominante?: string): string[] {
   const r = ctx.balance.engaste;
   const dimensao = ctx.conteudo.presets.get(preset)?.dimensao ?? null;
   const saida: string[] = [];
@@ -270,7 +270,8 @@ export function dropsDaForja(ctx: Ctx, preset: string, boss: boolean, rng: Estad
     const m = guardadas[inteiro(rng, 0, guardadas.length - 1)];
     if (m) saida.push(`${PREFIXO_RECEITA}${m.id}`);
   }
-  if (dimensao !== null && aleatorio(rng) * 100 < (boss ? r.dropMaterialChefePct : r.dropMaterialPct)) {
+  const chanceMaterial = (boss ? r.dropMaterialChefePct : r.dropMaterialPct) * (dominante === dimensao ? 2 : 1);
+  if (dimensao !== null && aleatorio(rng) * 100 < Math.min(100, chanceMaterial)) {
     const daDimensao = [...ctx.conteudo.alquimia.materiais].filter(([, m]) => m.dimensao === dimensao).map(([id]) => id);
     const id = daDimensao[inteiro(rng, 0, daDimensao.length - 1)];
     if (id) saida.push(id);

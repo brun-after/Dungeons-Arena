@@ -24,6 +24,7 @@ function estranhou(a: Entidade, b: Entidade, tick: number): boolean {
 
 /** O alvo que a IA pode escolher: o ofensivo válido, e outro monstro só se um estranhou o outro. */
 export function alvoDaIa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade): boolean {
+  if (e.id.startsWith('encontro-') && (alvo.bolsa || alvo.invocacao || alvo.equipe === e.equipe)) return false;
   if (!alvoOfensivoValido(estado, ctx, e, alvo)) return false;
   return !entreMonstros(ctx, e, alvo) || estranhou(e, alvo, estado.tick) || estranhou(alvo, e, estado.tick);
 }

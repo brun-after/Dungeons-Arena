@@ -173,7 +173,7 @@ export function montarLugar(conteudo: Conteudo, reino: Reino, lugar: Lugar, modo
   if (!r.ok) throw new Error(`${lugar.tipo} ${dados.id} inválida: ${r.erro}`);
   // Marco 57 (D-210): o relevo e as escadarias do andar (as que levam a outro lugar trocam quem pisa no fim delas).
   const torre = gerado.torre;
-  const ctx = { ...r.ctx, fase: { ...r.ctx.fase, alturas: gerado.esboco.alturas, escadarias: gerado.esboco.escadarias, subsolo: gerado.esboco.forma, andar: { numero: andar, total, ...(torre && { torre }) } } };
+  const ctx = { ...r.ctx, fase: { ...r.ctx.fase, ...(dados.dimensao && { dimensaoDominante: dados.dimensao }), alturas: gerado.esboco.alturas, escadarias: gerado.esboco.escadarias, subsolo: gerado.esboco.forma, andar: { numero: andar, total, ...(torre && { torre }) } } };
   const estado = estadoInicialDaFase(ctx);
   // As tochas dos dois lados do pé de cada escadaria que leva a outro lugar (a luz que marca a saída no escuro).
   for (const [i, e] of gerado.esboco.escadarias.entries()) {

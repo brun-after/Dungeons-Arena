@@ -35,6 +35,7 @@ export interface PesosDoBloco {
   /** Na ordem de pintura: a primeira cobre tudo; as outras, por cima, com o seu peso. */
   camadas: { camada: CamadaSolo; pesos: Float32Array }[];
   /** As manchas da textura de variação, sobre o chão de base. */
+  margem?: Float32Array;
   variacao: Float32Array;
   /** O escurecimento junto às paredes (0 a `aoForca`). */
   ao: Float32Array;
@@ -128,6 +129,11 @@ function alturaSuave(fase: Fase, u: number, v: number): number {
 }
 
 export function pesosDoBloco(fase: Fase, solo: SoloTema, bx: number, by: number, celulasX: number, celulasY: number, cfg: ConfigSolo, semente: number): PesosDoBloco {
+  const bordas = (fase.fronteiras ?? []).filter(f => {
+    const vertical = f.lado === 'leste' || f.lado === 'oeste';
+    const distancia = f.lado === 'oeste' ? bx : f.lado === 'norte' ? by : f.lado === 'leste' ? fase.largura - bx - celulasX : fase.altura - by - celulasY;
+    return distancia < 20 && (vertical ? by : bx) < f.fim && (vertical ? by + celulasY : bx + celulasX) > f.inicio;
+  });
   const a = cfg.amostrasPorCelula;
   const largura = celulasX * a;
   const altura = celulasY * a;
@@ -152,6 +158,7 @@ export function pesosDoBloco(fase: Fase, solo: SoloTema, bx: number, by: number,
   }
   const lista = [...presentes].sort((p, q) => ordem(p, solo) - ordem(q, solo));
   const camadas = lista.map((camada) => ({ camada, pesos: new Float32Array(largura * altura) }));
+  const margem = bordas.length ? new Float32Array(largura * altura) : null;
   const variacao = new Float32Array(largura * altura);
   const ao = new Float32Array(largura * altura);
   const macro = new Float32Array(largura * altura);
@@ -178,6 +185,15 @@ export function pesosDoBloco(fase: Fase, solo: SoloTema, bx: number, by: number,
       const tx = pu - x0;
       const ty = pv - y0;
       const n = j * largura + i;
+      if (margem) {
+        const tipo = tipoEm(fase, Math.floor(u), Math.floor(v));
+        if (tipo === 'mato' || tipo === 'piso') for (const f of bordas) {
+          const t = f.lado === 'leste' || f.lado === 'oeste' ? v : u;
+          if (t < f.inicio || t >= f.fim) continue;
+          const d = f.lado === 'oeste' ? u : f.lado === 'norte' ? v : f.lado === 'leste' ? fase.largura - u : fase.altura - v;
+          margem[n] = Math.max(margem[n] ?? 0, 1 - smoothstep(0, 14 + 5 * Math.sin(t / 13), d));
+        }
+      }
       const c00 = camadaEm[celula(x0, y0)];
       const c10 = camadaEm[celula(x0 + 1, y0)];
       const c01 = camadaEm[celula(x0, y0 + 1)];
@@ -239,5 +255,5 @@ export function pesosDoBloco(fase: Fase, solo: SoloTema, bx: number, by: number,
       }
     }
   }
-  return { largura, altura, camadas, variacao, ao, macro, relevoSombra, relevoLuz };
+  return { largura, altura, camadas, ...(margem && { margem }), variacao, ao, macro, relevoSombra, relevoLuz };
 }

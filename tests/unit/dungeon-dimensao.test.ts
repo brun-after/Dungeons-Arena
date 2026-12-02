@@ -34,6 +34,7 @@ describe('dungeons dominadas por uma dimensão', () => {
       if (!lugar || (lugar.tipo !== 'masmorra' && lugar.tipo !== 'covil')) throw new Error(`${id} não existe`);
       const d = lugar.tipo === 'masmorra' ? lugar.masmorra : lugar.covil;
       const f = montarLugar(CONTEUDO, REINO, lugar, MODO).ctx.fase;
+      expect(f.dimensaoDominante).toBe(d.dimensao);
       expect(f.inimigos.length, `${id}: sem monstros`).toBeGreaterThan(0);
       for (const i of f.inimigos) expect(CONTEUDO.presets.get(i.preset)?.dimensao, `${id}: ${i.preset} não é de ${d.dimensao ?? '?'}`).toBe(d.dimensao);
     }

@@ -1,4 +1,4 @@
-import type { Reino } from '../mundo/reino';
+import { limitesDasCriaturas, type Reino } from '../mundo/reino';
 import { t } from '../i18n';
 import { cartografia } from './cartografia';
 
@@ -24,12 +24,12 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
     texto.textContent = vista ? r.nome : t('mundo.mapa.desconhecida');
     const detalhe = document.createElementNS(ns, 'text');
     detalhe.setAttribute('x', String(p.x)); detalhe.setAttribute('y', String(p.y + 17)); detalhe.classList.add('atlas-detalhe');
-    // 27/11/2026: sem a faixa de nível da região (o mapa não ensina onde caçar); fica o aviso de PvP.
-    detalhe.textContent = grupo.dataset.atual === 'true' ? t('mundo.mapa.aqui') : vista ? (r.perigo === 'perigoso' ? 'PvP' : '') : '· · ·';
+    const [min, max] = limitesDasCriaturas(reino, r);
+    detalhe.textContent = vista ? t('mundo.mapa.niveis', { min, max }) : '· · ·';
     grupo.append(texto, detalhe);
     if (vista) {
       grupo.setAttribute('role', 'button'); grupo.setAttribute('tabindex', '0');
-      grupo.setAttribute('aria-label', t('mundo.mapa.marcar', { nome: r.nome }));
+      grupo.setAttribute('aria-label', t('mundo.mapa.abrirRegiao', { nome: r.nome }));
       const selecionar = () => { escolher(`regiao:${r.id}`, r.nome); };
       grupo.addEventListener('click', selecionar);
       grupo.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selecionar(); } });

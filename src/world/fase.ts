@@ -196,6 +196,21 @@ export interface Telhado {
   predio?: TipoPredio;
 }
 
+/** Direção do tabuleiro quando a estrada atravessa água entre duas margens. */
+export function eixoDaPonte(fase: Fase, x: number, y: number): 'x' | 'y' | null {
+  if (!fase.exterior || tipoEm(fase, x, y) !== 'estrada') return null;
+  const agua = (dx: number, dy: number) => {
+    for (let i = 1; i <= 3; i++) {
+      const tipo = tipoEm(fase, x + i * dx, y + i * dy);
+      if (tipo === 'agua') return true;
+      if (tipo !== 'estrada') break;
+    }
+    return false;
+  };
+  if (agua(0, 1) && agua(0, -1)) return 'x';
+  return agua(1, 0) && agua(-1, 0) ? 'y' : null;
+}
+
 /** Formato da fase no JSON oficial e no editor (validado por `validarFase`). */
 export interface FaseJson {
   id: string;
@@ -265,6 +280,8 @@ export interface Fase {
   /** Marco 31 (31/10/2026, D-130): o exterior do Mundo (céu aberto: menos escuro que as masmorras). */
   readonly exterior?: boolean;
   /** Marco 42 (15/11/2026, D-176): o bioma da região do Mundo (a tinta do chão sem tema). */
+  readonly dimensaoDominante?: string;
+  readonly fronteiras?: readonly { lado: 'leste' | 'oeste' | 'norte' | 'sul'; inicio: number; fim: number }[];
   readonly bioma?: string;
   /** Marco 42 (D-176): o escuro próprio da região (0 a 1) e as matas fechadas (sempre escuras). */
   readonly escuroBase?: number;

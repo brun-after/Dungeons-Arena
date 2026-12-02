@@ -103,6 +103,10 @@ export class AssadorDeSolo {
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = hexCss(this.solo.tinta);
     g.fillRect(0, 0, l, a);
+    if (pesos.margem) {
+      g.globalCompositeOperation = 'source-over';
+      this.recortada(g, 'terra', pesos.margem, origemX, origemY, pesos, 3 / this.solo.escala);
+    }
     // As rachaduras acesas depois da tinta (o brilho não escurece com o tema).
     this.veiosDasAreas(g, origemX, origemY, l, a);
     // O vazio por último: apaga (transparente), com a borda macia da máscara.

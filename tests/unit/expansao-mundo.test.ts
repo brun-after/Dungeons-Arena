@@ -35,13 +35,12 @@ describe('Reino do Eclipse',()=>{
    for(const p of ex.pontos)if(p.tipo==='estrutura')expect(caminho(fase,origem,p.frente,fase.largura*fase.altura).status,r.id).toBe('alcancado');
   }
  },30000);
- it('é maior, tem progressão própria e mais dungeons e domínios que o Central',()=>{
+ it('mantém a progressão própria a partir do nível 30 e os domínios do Eclipse',()=>{
   const c=obter(CONTEUDO.reinos.get('reino_central')),a=obter(CONTEUDO.reinos.get('reino_eclipse')),atlas=reinoDoConteudo(CONTEUDO);
-  expect(a.regioes.length).toBeGreaterThan(c.regioes.length);
-  expect(a.masmorras.length).toBeGreaterThan(c.masmorras.length);
+  expect(a.regioes).toHaveLength(12);
+  expect(a.masmorras).toHaveLength(80);
   expect(a.covis.length).toBeGreaterThan(c.covis.length);
-  const area=(r:typeof a)=>r.regioes.reduce((n,x)=>n+(x.tamanho??r.tamanhoRegiao)**2,0);
-  expect(area(a)).toBeGreaterThan(area(c));
+  expect(a.regioes.every(r => (r.tamanho ?? 0) >= 280)).toBe(true);
   expect(a.regioes.every(r=>r.nivel[0]>=30&&r.bosses?.chancePct===100)).toBe(true);
   expect(territorioDoLugar(atlas,a.inicio).id).toBe(a.id);
   expect(capitalDoAtlas(atlas,a.inicio)).toBe(true);

@@ -49,7 +49,8 @@ export function desenharBalcao(g: Graphics, papel: string): void {
   } else {
     g.roundRect(12, -10, 6, 8, 1.5).fill(0xd9a441).stroke({ width: 1, color: 0x4a2f1b });
     g.rect(12, -11, 6, 2).fill(0xf6efe0);
-    g.roundRect(-20, -6, 10, 4, 1).fill(0x6b4a8a);
+    g.poly([-20, -7, -12, -6, -5, -8, -5, -3, -12, -1, -20, -2]).fill(0xe2c899);
+    g.moveTo(-12, -6).lineTo(-12, -1).stroke({ width: 1, color: 0x825f39 });
   }
 }
 
@@ -74,8 +75,7 @@ export function desenharAviso(g: Graphics, topo: number, pulso: number): void {
   const y = -topo - 14 - pulso;
   g.roundRect(-8, y - 10, 16, 16, 5).fill(0xfff4d6).stroke({ width: 1.4, color: 0x7a5a1a });
   g.poly([-3, y + 6, 3, y + 6, 0, y + 11]).fill(0xfff4d6);
-  g.rect(-1.3, y - 7, 2.6, 7).fill(0xc8901a);
-  g.circle(0, y + 3, 1.6).fill(0xc8901a);
+  for (const x of [-4, 0, 4]) g.circle(x, y - 2, 1.2).fill(0x765120);
 }
 
 /** A direção do atlas (0 = +x, girando 45° para +y) do passo (dx, dy) na grade; parado, de frente para a câmera. */

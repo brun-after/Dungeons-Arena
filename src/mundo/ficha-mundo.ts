@@ -8,7 +8,8 @@
 import { lerTipoDeSelo } from './selos';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { ContextoSimulacao } from '../core/contexto';
-import { ehObjeto } from '../core/validar';
+import { lerMissaoDoMundo, type MissaoDoMundo } from './missoes-mundo';
+import { ehObjeto, Leitor } from '../core/validar';
 import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import { criarJogador } from '../entities/fabrica';
 import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem';
@@ -43,6 +44,10 @@ export interface FichaDoMundo {
 }
 
 export interface MissaoAtiva {
+  contrato?: MissaoDoMundo;
+  inicio?: number;
+  concluidaEm?: number;
+  quedas?: number;
   id: string;
   progresso: number;
   /** O dia (desde a época, no relógio do servidor) em que foi aceita. */
@@ -68,10 +73,19 @@ function lerMissoes(v: unknown): FichaDoMundo['missoes'] {
   const o = ehObjeto(v) ? v : {};
   const ativas: MissaoAtiva[] = [];
   for (const x of Array.isArray(o.ativas) ? o.ativas.slice(0, MAX_MISSOES) : []) {
-    if (ehObjeto(x) && typeof x.id === 'string') ativas.push({ id: x.id, progresso: inteiroNaoNegativo(x.progresso), dia: inteiroNaoNegativo(x.dia) });
+    if (!ehObjeto(x) || typeof x.id !== 'string') continue;
+    const ativa: MissaoAtiva = { id: x.id, progresso: inteiroNaoNegativo(x.progresso), dia: inteiroNaoNegativo(x.dia) };
+    if (x.contrato) {
+      const leitor = new Leitor('contrato');
+      const contrato = lerMissaoDoMundo(leitor, x.contrato);
+      if (contrato.id !== x.id || leitor.erros.length) continue;
+      Object.assign(ativa, { contrato, inicio: inteiroNaoNegativo(x.inicio), quedas: inteiroNaoNegativo(x.quedas) });
+      if (typeof x.concluidaEm === 'number') ativa.concluidaEm = inteiroNaoNegativo(x.concluidaEm);
+    }
+    ativas.push(ativa);
   }
   const feitas: Record<string, number> = {};
-  if (ehObjeto(o.feitas)) for (const [k, x] of Object.entries(o.feitas).slice(0, 500)) feitas[k] = inteiroNaoNegativo(x);
+  if (ehObjeto(o.feitas)) for (const [k, x] of Object.entries(o.feitas).slice(-500)) feitas[k] = inteiroNaoNegativo(x);
   return { ativas, feitas };
 }
 

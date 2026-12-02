@@ -29,7 +29,7 @@ import { abrirEstrada, type TerrenoDaEstrada } from './estradas-exterior';
 import { comporCenario, type PecaDoCenario } from './composicao-cenario';
 import { emPassagem } from './passagem';
 import { posicionarNinhos, type NinhoDaFase } from './ninhos';
-import { fixarCostura, type LadoAberto, type Recorte } from './costura';
+import { aoLongoDoLado, costuraPerto, fixarCostura, type LadoAberto, type Recorte } from './costura';
 
 export { LARGURA_PASSAGEM } from './passagens-exterior';
 /** Distância mínima (Chebyshev) entre os inimigos e a vila ou os spawns. */
@@ -361,6 +361,23 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   if (r) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (x < r.x || y < r.y || x >= r.x + r.largura || y >= r.y + r.altura) { g.por(x, y, '#'); protegidas.add(y * n + x); }
   // Marco 38 (D-142): a região estreita é um corredor entre as passagens, com paredões de arenito dos lados.
   if (regiao.estreita) escavarCorredor(g, continuo ? continuo.cruzamentos : entradasDosLados(reino, regiao, n), perfil.chao, regiao.semente);
+  if (continuo) {
+    const { recorte, abertos, cruzamentos } = continuo;
+    for (let y = recorte.y; y < recorte.y + recorte.altura; y++) for (let x = recorte.x; x < recorte.x + recorte.largura; x++) {
+      const c = costuraPerto(recorte, abertos, x, y, 10);
+      if (!c) continue;
+      const lado = c.lado.lado;
+      const t = aoLongoDoLado(lado, x, y);
+      const p = c.lado.em(t);
+      const distancia = (lado === 'sul' || lado === 'leste' ? -1 : 1) * (c.d + 0.5);
+      if (p.leito === undefined || Math.abs(distancia - p.leito) > 3.5) continue;
+      const ponte = cruzamentos.some(q => Math.abs(q.x - x) <= (lado === 'leste' || lado === 'oeste' ? 5 : 1) && Math.abs(q.y - y) <= (lado === 'leste' || lado === 'oeste' ? 1 : 5));
+      g.por(x, y, ponte ? '=' : '~');
+      geo.alturas[y * n + x] = p.altura;
+      geo.obstaculos[y * n + x] = 0;
+      protegidas.add(y * n + x);
+    }
+  }
   const pontos: PontoDoExterior[] = [];
   const centro: Celula = regiao.vila ? { x: regiao.vila.x, y: regiao.vila.y } : { x: Math.floor(n / 2), y: Math.floor(n / 2) };
   // As fachadas primeiro (com uma margem de chão), para a estrada não as cortar.
@@ -411,9 +428,11 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const terreno: TerrenoDaEstrada = { n, em: (x, y) => g.em(x, y), por: (x, y, ch) => { g.por(x, y, ch); }, alturas: geo.alturas, obstaculos: geo.obstaculos, protegidas };
   const ligar = (de: Celula, para: Celula) => { if (!abrirEstrada(terreno, de, para)) estrada(g, rng, de, para, protegidas); };
   for (const alvo of entradas) ligar(saidaDaVila(alvo), alvo);
-  for (const p of pontos) if (p.tipo === 'estrutura' && !p.escondida) ligar(saidaDaVila(p.frente), p.frente);
-  // A escondida ganha só a picada (na montanha, sem ela, ninguém chegaria).
-  for (const p of pontos) if (p.tipo === 'estrutura' && p.escondida) abrirEstrada(terreno, saidaDaVila(p.frente), p.frente, perfil.chao);
+  // Só desobstrui o acesso natural à entrada, sem pavimentar ramais no mapa.
+  const acessoNatural = alcancaveis(g, centro);
+  for (const p of pontos) if (p.tipo === 'estrutura' && !acessoNatural[p.frente.y * n + p.frente.x]) {
+    abrirEstrada(terreno, saidaDaVila(p.frente), p.frente, perfil.chao);
+  }
   // A frente da porta fica sempre livre.
   for (const p of pontos) if (p.tipo === 'estrutura') g.por(p.frente.x, p.frente.y, '=');
 

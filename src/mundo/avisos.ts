@@ -98,6 +98,7 @@ export type AvisoDoMundo =
   | { tipo: 'calendario'; agora: number }
   | { tipo: 'acampamentos'; regioes: string[] }
   | { tipo: 'lugar'; lugar: string; nome: string; perigo: Perigo | 'dungeon'; pvp: boolean; canal: number; vilaSalva: string; descobertas: string[]; andar?: { numero: number; total: number; torre?: boolean } }
+  | { tipo: 'encontroMissao'; nome: string; regiao: string; vagas: number; ate: number }
   | { tipo: 'salvo'; vila: string }
   | { tipo: 'portais'; destinos: DestinoDePortal[]; livreEm: number; temPergaminho: boolean }
   | { tipo: 'descoberta'; lugar: string; nome: string }
@@ -105,9 +106,9 @@ export type AvisoDoMundo =
   | { tipo: 'trocarSala'; lugar: string; bilhete: string; instancia: string | null }
   | { tipo: 'recompensa'; nome: string; itens: string[]; ouro?: number; xp?: number }
   /** Marco 30: o quadro da vila: as ofertas do dia, as aceitas (com o progresso) e as já entregues hoje. */
-  | { tipo: 'quadro'; ofertas: string[]; ativas: MissaoAtiva[]; feitasHoje: string[]; falante?: { nome: string; fala: string } }
+  | { tipo: 'quadro'; fonte?: string; contratos?: import('./missoes-mundo').MissaoDoMundo[]; encontro?: { ate: number; vagas: number }; ofertas: string[]; ativas: MissaoAtiva[]; feitasHoje: string[]; falante?: { nome: string; fala: string } }
   /** Marco 30: uma missão aceita andou (o cliente atualiza o painel e avisa quando completa). */
-  | { tipo: 'missao'; id: string; progresso: number; meta: number }
+  | { tipo: 'missao'; id: string; nome?: string; progresso: number; meta: number }
   // Marco 44 (D-178): `caixa` é a caixa do acampamento (sem ouro), no mesmo painel do banco.
   | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; opcoes?: { chave: string; nome: string; indisponivel?: boolean }[] }
   // D-205: 'troca' é o chat de dentro da troca, só entre os dois.

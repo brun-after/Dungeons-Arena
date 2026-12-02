@@ -42,6 +42,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   const pilha = (i: { itemId: string; qtd: number; ref?: string | null }) => (i.qtd > 1 ? t('mundo.pilha', { nome: nomeDaEntrada(o.ctx, i), qtd: i.qtd }) : nomeDaEntrada(o.ctx, i));
   const missoes = new Map(o.reino.missoes.map((m) => [m.id, m]));
   const mochila = (): ItemNaMochila[] => o.eu()?.bolsa?.mochila ?? [];
+  const quantidadeNaMochila = (id: string) => mochila().reduce((total, item) => total + (item.itemId === id ? item.qtd : 0), 0);
   const ouro = () => o.eu()?.bolsa?.ouro ?? 0;
 
   const pQuadro = painel(t('mundo.quadro.titulo'));
@@ -51,14 +52,20 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
 
   const textoDaRecompensa = (m: MissaoDoMundo) => {
     const partes = [t('mundo.quadro.ouro', { ouro: m.recompensa.ouro }), t('mundo.quadro.xp', { xp: m.recompensa.xp }), ...m.recompensa.itens.map(nomeDoItem)];
+    if (m.experiencia === 'nivel') partes.push('XP calculada pelo seu nível ao aceitar');
+    if (m.experiencia === 'desempenho') partes.push('até o dobro de XP por rapidez e por voltar sem cair');
     return partes.join(' · ');
   };
 
   const quadro = (a: Aviso<'quadro'>) => {
+    for (const id of missoes.keys()) if (id.startsWith('contrato_')) missoes.delete(id);
+    for (const m of a.contratos ?? []) missoes.set(m.id, m);
+    for (const ativa of a.ativas) if (ativa.contrato) missoes.set(ativa.id, ativa.contrato);
     ultimoQuadro = a;
     pQuadro.mostrar((corpo) => {
       const regras = o.ctx.balance.mundo.missoes;
       // Marco 38 (D-142): o andarilho fala antes das missões dele.
+      if (a.encontro) corpo.append(paragrafo(`Vagas disponíveis: ${a.encontro.vagas} · até ${new Date(a.encontro.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`));
       if (a.falante) corpo.append(paragrafo(t('mundo.quadro.falante', { nome: a.falante.nome, fala: a.falante.fala })));
       corpo.append(paragrafo(t('mundo.quadro.texto', { ativas: a.ativas.length, max: regras.ativasMax })));
       corpo.append(subtitulo(t('mundo.quadro.aceitas')));
@@ -68,11 +75,13 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
         const m = missoes.get(ativa.id);
         if (!m) continue;
         const meta = metaDa(m);
-        const completa = ativa.progresso >= meta || m.alvo.tipo === 'entregar';
+        const progresso = m.alvo.tipo === 'entregar' ? quantidadeNaMochila(m.alvo.itemId) : ativa.progresso;
+        const compradorPresente = m.alvo.tipo !== 'entregar' || !m.alvo.comprador || m.alvo.comprador === a.fonte;
+        const completa = progresso >= meta && compradorPresente && (!m.amostra || quantidadeNaMochila(m.amostra.itemId) >= m.amostra.qtd);
         ul.append(
           linhaDeItem(
-            t('mundo.quadro.ativa', { nome: m.nome, progresso: Math.min(ativa.progresso, meta), meta }),
-            comChave(botao(t('mundo.quadro.entregar'), () => { o.enviar({ a: 'missao', op: 'entregar', id: m.id }); }, !completa), `entregar-${m.id}`),
+            t('mundo.quadro.ativa', { nome: m.nome, progresso: Math.min(progresso, meta), meta }) + (ativa.contrato ? ` · ${m.texto} (${textoDaRecompensa(m)})` : ''),
+            comChave(botao(m.alvo.tipo === 'entregar' && m.alvo.comprador ? 'Fechar venda' : t('mundo.quadro.entregar'), () => { o.enviar({ a: 'missao', op: 'entregar', id: m.id }); }, !completa), `entregar-${m.id}`),
             comChave(botao(t('mundo.quadro.abandonar'), () => { o.enviar({ a: 'missao', op: 'abandonar', id: m.id }); }), `abandonar-${m.id}`),
           ),
         );
@@ -103,7 +112,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       // Marco 44 (15/11/2026, D-178): a caixa do acampamento usa o mesmo painel, sem o ouro.
       if (a.titulo) corpo.append(subtitulo(a.titulo));
       if (a.defesa) corpo.append(paragrafo(a.defesa));
-      for (const op of a.opcoes ?? []) corpo.append(botao(op.nome, () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel));
+      for (const op of a.opcoes ?? []) corpo.append(botao(op.nome, () => o.enviar({ a: 'manter', recurso: op.chave }), op.indisponivel));
       const caixa = a.caixa ? { caixa: true as const } : {};
       corpo.append(paragrafo(a.caixa ? t('mundo.caixa.texto', { usados: a.itens.length, slots: a.slots }) : t('mundo.banco.texto', { usados: a.itens.length, slots: a.slots, ouro: a.ouro, mochila: ouro() })));
       if (!a.caixa) {
@@ -230,7 +239,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     if (ultimoQuadro && pQuadro.aberto()) {
       quadro({ ...ultimoQuadro, ativas: ultimoQuadro.ativas.map((x) => (x.id === a.id ? { ...x, progresso: a.progresso } : x)) });
     }
-    const nome = m?.nome ?? a.id;
+    const nome = a.nome ?? m?.nome ?? a.id;
     return a.progresso >= a.meta ? t('mundo.missao.completa', { nome }) : t('mundo.missao.progresso', { nome, progresso: a.progresso, meta: a.meta });
   };
 

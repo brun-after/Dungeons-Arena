@@ -8,7 +8,7 @@ import { perfilDaCostura, type LadoAberto, type Recorte } from '../world/costura
 import { gerarExterior, type ExteriorGerado, type OpcoesContinuas } from '../world/gerador-exterior';
 import { recortarExterior } from '../world/recorte-exterior';
 import { costuraDoLado, ladosAbertos, type AreaNoAtlas, type Atlas } from './atlas';
-import type { Reino, RegiaoDoMundo } from './reino';
+import { territorioDoLugar, type Reino, type RegiaoDoMundo } from './reino';
 
 export interface GeracaoNoAtlas {
   /** A região com o conteúdo deslocado para dentro do quadrado gerado. */
@@ -42,7 +42,7 @@ export function geracaoNoAtlas(reino: Reino, atlas: Atlas, regiao: RegiaoDoMundo
   for (const lado of ladosAbertos(reino, regiao)) {
     const c = costuraDoLado(atlas, regiao.id, lado);
     if (!c) continue;
-    const perfil = perfilDaCostura(c.par, c.inicio, c.fim);
+    const perfil = perfilDaCostura(c.par, c.inicio, c.fim, territorioDoLugar(reino, c.a) !== territorioDoLugar(reino, c.b));
     const vertical = lado === 'leste' || lado === 'oeste';
     // Do local ao longo do lado (no quadrado) para o atlas.
     const desloc = vertical ? area.y - recorte.y : area.x - recorte.x;

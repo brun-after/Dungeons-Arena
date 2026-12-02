@@ -13,7 +13,7 @@ import { icone } from './icones';
 
 import { t, type ChaveTexto } from '../i18n';
 import type { AvisoDoMundo } from '../mundo/avisos';
-import { territorioDoLugar, type Reino } from '../mundo/reino';
+import { nomeDaEntrada, limitesDasCriaturas, territorioDoLugar, type Reino } from '../mundo/reino';
 import { dialogo, paragrafo } from './mundo-dialogos';
 
 /** O portal: um botão por vila descoberta (pagando ouro) e o pergaminho de retorno, quando há. */
@@ -86,7 +86,7 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
 }
 
 /** O mapa do reino: a grade das regiões, com névoa nas que o personagem ainda não viu. */
-export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
   if (document.querySelector('.mapa-expandido')) return;
   const d = dialogo(t('mundo.mapa.titulo'));
   d.el.classList.add('mapa-expandido');
@@ -133,7 +133,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   const botoesReinos = new Map<string,HTMLButtonElement>();
   const desenharReino = (mapa: Reino) => {
   grade.textContent='';
-  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, selecionar));
+  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }));
   for(const [id,b] of botoesReinos)b.setAttribute('aria-pressed',String(id===mapa.id));
   grade.style.gridTemplateColumns = `repeat(${String(mapa.largura)}, 1fr)`;
   for (let gy = 0; gy < mapa.altura; gy++) {
@@ -149,7 +149,6 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
       celula.dataset.vista = vista ? '1' : '0';
       celula.dataset.perigo = vista ? r.perigo : 'desconhecido';
       const nome = document.createElement('span');
-      // 27/11/2026: sem a faixa de nível da região (o mapa não ensina onde caçar).
       nome.textContent = vista ? r.nome : t('mundo.mapa.desconhecida');
       celula.append(nome);
       const marcas: string[] = [];
@@ -160,16 +159,19 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'marcar-lugar';
-        b.textContent = t('mundo.mapa.marcar', { nome: r.nome });
-        marcar(b, `regiao:${r.id}`, r.nome);
+        b.textContent = t('mundo.mapa.abrirRegiao', { nome: r.nome });
+        b.addEventListener('click', () => { void abrirRegiao(`regiao:${r.id}`, r.nome); });
+        const [min, max] = limitesDasCriaturas(mapa, r);
+        marcas.push(t('mundo.mapa.niveis', { min, max }));
         celula.append(b);
         // As estruturas descobertas (as escondidas só depois de achadas).
         for (const e of r.estruturas) if (!e.escondida || descobertas.includes(`${e.destino.tipo}:${e.destino.id}`)) {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'marcar-lugar';
-          b.textContent = t('mundo.mapa.marcar', { nome: e.nome });
-          marcar(b, `${e.destino.tipo}:${e.destino.id}`, e.nome);
+          const nome = nomeDaEntrada(mapa, e, terreno?.ctx.conteudo.dimensoes);
+          b.textContent = t('mundo.mapa.marcar', { nome });
+          marcar(b, `${e.destino.tipo}:${e.destino.id}`, nome);
           celula.append(b);
         }
       }
@@ -210,11 +212,24 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     opcoes.forEach((opcao, i) => { opcao.painel.hidden = opcao.painel !== painel; botoes[i]?.setAttribute('aria-pressed', String(opcao.painel === painel)); });
     escolhas.hidden = painel === local;
   };
-  if (terreno) {
+  let consulta = 0;
+  async function abrirRegiao(id: string, nome: string) {
+    if (!terreno) { selecionar(id, nome); return; }
+    const vez = ++consulta;
+    mostrar(local);
+    d.el.dataset.zoom = '0';
+    local.replaceChildren(paragrafo(t('mundo.mapa.carregando')));
+    const contexto = id === lugar ? terreno.ctx : await terreno.ctxDe?.(id);
+    if (vez !== consulta || !d.el.isConnected) return;
+    if (contexto) desenharLocal(contexto, id, nome);
+    else local.replaceChildren(paragrafo(t('mundo.portalT.semMapa')));
+  }
+  function desenharLocal(contexto: ContextoSimulacao, id: string, nome: string) {
+    if (!terreno) return;
     const indice = document.createElement('aside');
     indice.className = 'indice-cartografia';
     indice.setAttribute('aria-label', t('mundo.mapa.pontosTerreno'));
-    const canvas = mapaDoLugar(terreno.ctx, terreno.estado, terreno.idLocal, lugar, descobertas, terreno.orientacao, undefined, terreno.andar, indice);
+    const canvas = mapaDoLugar(contexto, id === lugar ? terreno.estado : () => null, terreno.idLocal, id, descobertas, terreno.orientacao, undefined, id === lugar ? terreno.andar : undefined, indice);
     // 09/11/2026 (D-143): a janela com zoom é a mesma do Portal temporário (ampliada no celular, o mapa ocupa a tela).
     const { janela, zoom } = janelaComZoom(canvas, d.el, { reduzir: t('mundo.mapa.reduzir'), ampliar: t('mundo.mapa.ampliar') });
     // D-205 (25/11/2026): o mapa e o índice dos pontos lado a lado; a chave curta dos símbolos acima.
@@ -224,15 +239,22 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     if (indice.childElementCount > 0) prancha.append(indice);
     const legenda = document.createElement('ul');
     legenda.className = 'chaves-cartografia';
-    for (const simbolo of ['eu', 'caca', 'saida', 'portao', 'ninho', 'ponto'] as const) {
+    for (const simbolo of ['eu', 'saida', 'portao', 'ninho', 'ponto'] as const) {
       const item = document.createElement('li');
       item.dataset.simbolo = simbolo;
       item.textContent = t(`mundo.mapa.chave.${simbolo}`);
       legenda.append(item);
     }
     zoom.prepend(legenda);
-    local.append(zoom, prancha, ajuda);
+    const regiao = reino.regioes.find(r => id === `regiao:${r.id}`);
+    let titulo = nome;
+    if (regiao && descobertas.includes(id)) {
+      const [min, max] = limitesDasCriaturas(reino, regiao);
+      titulo += ' · ' + t('mundo.mapa.niveis', { min, max });
+    }
+    local.replaceChildren(paragrafo(titulo), zoom, prancha, ajuda);
   }
+  if (terreno) desenharLocal(terreno.ctx, lugar, atual?.nome ?? lugar);
   d.corpo.append(abas, escolhas, local, geografia, lista);
   mostrar(terreno ? local : geografia);
 }
@@ -240,6 +262,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
 /** O texto do aviso curto (o que não abre diálogo); null quando o aviso não é para a faixa de avisos. */
 export function textoDoAviso(a: AvisoDoMundo): string | null {
   switch (a.tipo) {
+    case 'encontroMissao': return `${a.nome} pede ajuda em ${a.regiao}. Há ${a.vagas} vaga(s) até ${new Date(a.ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`;
     case 'salvo':
       return t('mundo.salvo');
     case 'descoberta':

@@ -14,8 +14,9 @@ import type { MotivoDoMundo } from './avisos';
 import type { FichaDoMundo, MissaoAtiva } from './ficha-mundo';
 
 export type AlvoDeMissao =
-  | { tipo: 'cacar'; preset: string; regiao: string | null; qtd: number }
-  | { tipo: 'entregar'; itemId: string; qtd: number }
+  | { tipo: 'cacar'; preset: string; regiao: string | null; qtd: number; somenteChefe?: boolean }
+  | { tipo: 'entregar'; itemId: string; qtd: number; comprador?: string }
+  | { tipo: 'dimensao'; dimensao: string; qtd: number }
   | { tipo: 'covil'; covil: string }
   | { tipo: 'masmorra'; masmorra: string }
   /** Marco 38 (08/11/2026, D-142): levar o protegido (um preset que segue o jogador) até a porta da estrutura. */
@@ -31,11 +32,13 @@ export interface MissaoDoMundo {
   recompensa: { ouro: number; xp: number; itens: readonly string[] };
   /** Marco 44 (15/11/2026, D-178): a missão que só aparece no quadro à noite (a taverna cheia). */
   hora?: 'noite';
+  amostra?: { itemId: string; qtd: number };
+  experiencia?: 'fixa' | 'nivel' | 'desempenho';
 }
 
 /** O que aconteceu no jogo e pode andar uma missão. */
 export type FatoDeMissao =
-  | { tipo: 'abate'; preset: string; regiao: string | null }
+  | { tipo: 'abate'; preset: string; regiao: string | null; dimensao?: string; chefe?: boolean }
   | { tipo: 'covil'; covil: string }
   | { tipo: 'masmorra'; masmorra: string }
   | { tipo: 'escolta'; missao: string };
@@ -46,25 +49,27 @@ const DIA_MS = 86_400_000;
 export const diaDe = (agoraMs: number): number => Math.floor(agoraMs / DIA_MS);
 
 export function metaDa(m: MissaoDoMundo): number {
-  return m.alvo.tipo === 'cacar' || m.alvo.tipo === 'entregar' ? m.alvo.qtd : 1;
+  return m.alvo.tipo === 'cacar' || m.alvo.tipo === 'entregar' || m.alvo.tipo === 'dimensao' ? m.alvo.qtd : 1;
 }
 
 export function lerMissaoDoMundo(l: Leitor, v: unknown): MissaoDoMundo {
   const o: Objeto = l.objeto(v, 'missao');
   const id = l.texto(o, 'id');
   const a = l.objeto(o.alvo, `${id}.alvo`);
-  const tipo = l.opcao(a, 'tipo', ['cacar', 'entregar', 'covil', 'masmorra', 'escoltar'] as const);
+  const tipo = l.opcao(a, 'tipo', ['cacar', 'entregar', 'covil', 'masmorra', 'escoltar', 'dimensao'] as const);
   const qtd = () => l.numero(a, 'qtd', { min: 1, max: 999, inteiro: true });
   const alvo: AlvoDeMissao =
     tipo === 'cacar'
-      ? { tipo, preset: l.texto(a, 'preset'), regiao: a.regiao === undefined || a.regiao === null ? null : l.texto(a, 'regiao'), qtd: qtd() }
+      ? { tipo, ...(a.somenteChefe !== undefined && { somenteChefe: l.booleano(a, 'somenteChefe') }), preset: l.texto(a, 'preset'), regiao: a.regiao === undefined || a.regiao === null ? null : l.texto(a, 'regiao'), qtd: qtd() }
       : tipo === 'entregar'
-        ? { tipo, itemId: l.texto(a, 'itemId'), qtd: qtd() }
+        ? { tipo, itemId: l.texto(a, 'itemId'), qtd: qtd(), ...(a.comprador !== undefined && { comprador: l.texto(a, 'comprador') }) }
+        : tipo === 'dimensao' ? { tipo, dimensao: l.texto(a, 'dimensao'), qtd: qtd() }
         : tipo === 'covil'
           ? { tipo, covil: l.texto(a, 'covil') }
           : tipo === 'escoltar'
             ? { tipo, protegido: l.texto(a, 'protegido'), estrutura: l.texto(a, 'estrutura') }
             : { tipo, masmorra: l.texto(a, 'masmorra') };
+  const amostra = o.amostra === undefined ? null : l.objeto(o.amostra, 'amostra');
   const r = l.objeto(o.recompensa, `${id}.recompensa`);
   return {
     id,
@@ -72,6 +77,8 @@ export function lerMissaoDoMundo(l: Leitor, v: unknown): MissaoDoMundo {
     texto: l.texto(o, 'texto'),
     vilas: l.listaDeTextos(o, 'vilas'),
     alvo,
+    ...(amostra && { amostra: { itemId: l.texto(amostra, 'itemId'), qtd: l.numero(amostra, 'qtd', { min: 1, max: 99, inteiro: true }) } }),
+    ...(o.experiencia !== undefined && { experiencia: l.opcao(o, 'experiencia', ['fixa', 'nivel', 'desempenho'] as const) }),
     ...(o.hora !== undefined && { hora: l.opcao(o, 'hora', ['noite'] as const) }),
     recompensa: {
       ouro: l.numero(r, 'ouro', { min: 0, max: 1_000_000, inteiro: true }),
@@ -83,10 +90,10 @@ export function lerMissaoDoMundo(l: Leitor, v: unknown): MissaoDoMundo {
 
 /** As ofertas do quadro da vila no dia: um sorteio estável entre as missões que listam a vila. */
 export function ofertasDoQuadro(missoes: readonly MissaoDoMundo[], vila: string, dia: number, quantas: number, noturnas = 0): string[] {
-  const doDia = sortearDoDia(missoes.filter((m) => m.vilas.includes(vila) && !m.hora).map((m) => m.id), `quadro:${vila}:${String(dia)}`).slice(0, quantas);
+  const doDia = sortearDoDia(missoes.filter((m) => !m.id.startsWith('expedicao_') && m.vilas.includes(vila) && !m.hora).map((m) => m.id), `quadro:${vila}:${String(dia)}`).slice(0, quantas);
   // Marco 44 (15/11/2026, D-178): à noite (`noturnas` > 0), o quadro ganha as missões que só existem à noite.
   if (noturnas <= 0) return doDia;
-  return [...doDia, ...sortearDoDia(missoes.filter((m) => m.vilas.includes(vila) && m.hora === 'noite').map((m) => m.id), `noite:${vila}:${String(dia)}`).slice(0, noturnas)];
+  return [...doDia, ...sortearDoDia(missoes.filter((m) => !m.id.startsWith('expedicao_') && m.vilas.includes(vila) && m.hora === 'noite').map((m) => m.id), `noite:${vila}:${String(dia)}`).slice(0, noturnas)];
 }
 
 function sortearDoDia(candidatas: string[], semente: string): string[] {
@@ -126,7 +133,8 @@ export function abandonarMissao(ficha: FichaDoMundo, id: string): MotivoDoMundo 
 
 function anda(m: MissaoDoMundo, fato: FatoDeMissao): boolean {
   const a = m.alvo;
-  if (fato.tipo === 'abate') return a.tipo === 'cacar' && a.preset === fato.preset && (a.regiao === null || a.regiao === fato.regiao);
+  if (fato.tipo === 'abate' && a.tipo === 'dimensao') return a.dimensao === fato.dimensao;
+  if (fato.tipo === 'abate') return a.tipo === 'cacar' && a.preset === fato.preset && (!a.somenteChefe || fato.chefe === true) && (a.regiao === null || a.regiao === fato.regiao);
   if (fato.tipo === 'covil') return a.tipo === 'covil' && a.covil === fato.covil;
   if (fato.tipo === 'escolta') return a.tipo === 'escoltar' && m.id === fato.missao;
   return a.tipo === 'masmorra' && a.masmorra === fato.masmorra;
@@ -136,7 +144,7 @@ function anda(m: MissaoDoMundo, fato: FatoDeMissao): boolean {
 export function progredirMissoes(ficha: FichaDoMundo, missoes: ReadonlyMap<string, MissaoDoMundo>, fato: FatoDeMissao): { ativa: MissaoAtiva; meta: number }[] {
   const mudaram: { ativa: MissaoAtiva; meta: number }[] = [];
   for (const ativa of ficha.missoes.ativas) {
-    const m = missoes.get(ativa.id);
+    const m = ativa.contrato ?? missoes.get(ativa.id);
     if (!m || !anda(m, fato)) continue;
     const meta = metaDa(m);
     if (ativa.progresso >= meta) continue;
@@ -152,27 +160,35 @@ const quantidadeNa = (mochila: readonly ItemNaMochila[], itemId: string): number
  * Entrega a missão no quadro: a de material gasta os itens da mochila; as outras precisam do progresso completo.
  * Devolve a missão (a sala dá a recompensa) ou o motivo da recusa.
  */
-export function entregarMissao(ficha: FichaDoMundo, missoes: ReadonlyMap<string, MissaoDoMundo>, mochila: ItemNaMochila[], id: string, dia: number): MissaoDoMundo | MotivoDoMundo {
+export function entregarMissao(ficha: FichaDoMundo, missoes: ReadonlyMap<string, MissaoDoMundo>, mochila: ItemNaMochila[], id: string, dia: number, comprador?: string | null, agora = 0): MissaoDoMundo | MotivoDoMundo {
   const i = ficha.missoes.ativas.findIndex((a) => a.id === id);
   const ativa = ficha.missoes.ativas[i];
-  const m = missoes.get(id);
+  const m = ativa?.contrato ?? missoes.get(id);
   if (!ativa || !m) return 'missao_invalida';
   const a = m.alvo;
-  if (a.tipo === 'entregar') {
-    if (quantidadeNa(mochila, a.itemId) < a.qtd) return 'missao_incompleta';
-    let resta = a.qtd;
+  if (a.tipo === 'entregar' && a.comprador && comprador !== a.comprador) return 'longe';
+  if (a.tipo !== 'entregar' && ativa.progresso < metaDa(m)) return 'missao_incompleta';
+  const custos = new Map<string, number>();
+  if (m.amostra) custos.set(m.amostra.itemId, m.amostra.qtd);
+  if (a.tipo === 'entregar') custos.set(a.itemId, (custos.get(a.itemId) ?? 0) + a.qtd);
+  for (const [id, qtd] of custos) if (quantidadeNa(mochila, id) < qtd) return 'missao_incompleta';
+  for (const [itemId, qtd] of custos) {
+    let resta = qtd;
     for (const x of mochila) {
-      if (x.itemId !== a.itemId || resta === 0) continue;
+      if (x.itemId !== itemId || resta === 0) continue;
       const tira = Math.min(resta, x.qtd);
       x.qtd -= tira;
       resta -= tira;
     }
     for (let k = mochila.length - 1; k >= 0; k--) if ((mochila[k]?.qtd ?? 0) <= 0) mochila.splice(k, 1);
-  } else if (ativa.progresso < metaDa(m)) {
-    return 'missao_incompleta';
   }
   ficha.missoes.ativas.splice(i, 1);
   ficha.missoes.feitas[id] = dia;
+  if (m.experiencia === 'desempenho') {
+    const duracao = Math.max(0, (ativa.concluidaEm ?? agora) - (ativa.inicio ?? agora));
+    const bonus = Math.max(0, 1 - duracao / 1_800_000) / (1 + (ativa.quedas ?? 0));
+    return { ...m, recompensa: { ...m.recompensa, xp: Math.round(m.recompensa.xp * (1 + bonus)) } };
+  }
   return m;
 }
 
