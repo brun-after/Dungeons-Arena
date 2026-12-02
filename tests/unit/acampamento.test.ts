@@ -4,7 +4,7 @@ import { OBSTACULO } from '../../src/world/geografia';
 import { resolverOrbesDeSelo, descarregarNosAtaques } from '../../src/mundo/ataques-de-selo';
 import { manterDefesa, seloAtual, seloImpedePasso } from '../../src/mundo/selos';
 import type { AcampamentoDaFicha } from '../../src/mundo/acampamento-sala';
-import { defenderAcampamento, simularAusencia } from '../../src/mundo/saques';
+import { atingirDefesa, defenderAcampamento, simularAusencia } from '../../src/mundo/saques';
 import { ondeRenascer } from '../../src/mundo/renascer';
 import { lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
 // Marco 44 (15/11/2026, D-178): a fogueira de acampamento: montar com lenha, acender, descansar, a caixa e o renascer.
@@ -201,17 +201,34 @@ it('o selo exige magia e material, pode ser renovado e recebe reforço arcano', 
   expect(a.selos).toHaveLength(0);
 });
 
+it.each([
+  ['vigilia', 15, 60], ['guarda', 35, 60], ['bastiao', 60, 60], ['fortaleza', 100, 60],
+  ['brasa', 35, 30], ['santuario', 60, 30], ['tempestade', 100, 30],
+] as const)('o selo %s resiste até o último golpe no nível %i', (tipo, nivel, golpes) => {
+  const a: AcampamentoDaFicha = { regiao: 'r', x: 0, y: 0, ateMs: 200, acesoAteMs: 0, circulo: 0, caixa: { itens: [], ouro: 0 } };
+  for (const jogador of [false, true]) {
+    const selo = { tipo, vida: 60, inicio: 0, ate: 100 };
+    const total = jogador ? golpes * 2 : golpes;
+    for (let i = 1; i < total; i++) atingirDefesa(a, selo, nivel, jogador);
+    expect(selo.vida).toBeGreaterThan(0);
+    expect(atingirDefesa(a, selo, nivel, jogador)).toBe(true);
+    expect(selo.vida).toBe(0);
+    expect(atingirDefesa(a, selo, nivel, jogador)).toBe(false);
+  }
+});
+
 it('a ruptura ativa o próximo selo para o segundo invasor do mesmo instante', () => {
   const { ctx, estado, fogo } = montar();
   const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 0,
     dia: 0, circulo: 0, caixa: { itens: [], ouro: 0 },
-    selos: [{ tipo: 'vigilia', vida: 1, inicio: 0, ate: 100 }, { tipo: 'brasa', vida: 60, inicio: 100, ate: 200 }] };
+    selos: [{ tipo: 'vigilia', vida: 0.25, inicio: 0, ate: 100 }, { tipo: 'brasa', vida: 60, inicio: 100, ate: 200 }] };
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('goblin');
   const inimigo = criarInimigo(preset, 'invasor', fogo.x + 2, fogo.y, ctx.balance);
   inimigo.hp = 1;
   estado.entidades.push(inimigo);
   const segundo = criarInimigo(preset, 'segundo', fogo.x + 2, fogo.y, ctx.balance);
+  segundo.nivel = 1;
   segundo.hp = 1;
   estado.entidades.push(segundo);
   defenderAcampamento(estado, ctx, fogo, a, 40);
@@ -220,7 +237,7 @@ it('a ruptura ativa o próximo selo para o segundo invasor do mesmo instante', (
   expect(segundo.hp).toBe(0);
   expect(inimigo.hp).toBe(1);
   expect(fogo.protecao?.selos).toEqual(['brasa']);
-  expect(seloAtual(a, 139)).toEqual({ tipo: 'brasa', vida: 59, inicio: 40, ate: 140 });
+  expect(seloAtual(a, 139)).toEqual({ tipo: 'brasa', vida: 59.5, inicio: 40, ate: 140 });
   expect(seloAtual(a, 140)).toBeUndefined();
 });
 
