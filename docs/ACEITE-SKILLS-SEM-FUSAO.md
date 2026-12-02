@@ -25,14 +25,6 @@ Os testes de combate também cobrem o aliado na borda, o hostil fora do Santuár
 
 Cada linha reproduz a mesma rota de semente 9 no modo Livre com o ID local de um dos jogadores. O Arqueiro e o Mago pertencem a equipes hostis. São duas execuções locais da simulação e da apresentação usadas na arena. A captura documenta a visibilidade no cliente. Não mede latência de rede.
 
-## Camuflagem do Arqueiro
-
-**Aceita para PvP.** Antes da ativação, o Arqueiro aparece nas duas perspectivas. Após o comando de Camuflagem e 32 ticks de caminhada para o norte, o dono ainda vê o corpo a 50% de opacidade. Na imagem do adversário, o corpo, o anel e a barra desaparecem e o chão não denuncia a rota com folhas. O ataque revela o Arqueiro nos dois clientes e o corpo volta à opacidade integral. A direção manteve a trilha discreta para o dono.
-
-![O Arqueiro e seu oponente antes, durante e depois da Camuflagem](imagens/aceite-camuflagem-pvp.png)
-
-Cada linha reproduz a mesma rota de semente 9 no modo Livre com o ID local de um dos jogadores. O Arqueiro e o Mago pertencem a equipes hostis. São duas execuções locais da simulação e da apresentação usadas na arena. A captura documenta a visibilidade no cliente. Não mede latência de rede.
-
 ## Reprodução
 
 Com Node 24, as dependências do repositório e Chrome instalado, execute `node tools/relatorios/capturar-defesas.mjs` na raiz. A variável opcional `CHROME_BIN` seleciona outro executável Chromium. O roteiro lê a arte local e gera a captura com os valores efetivamente produzidos. A suíte `tests/unit/direcao-ultimates.test.ts` exercita as regras no motor, inclusive as famílias de catálogo.
