@@ -89,6 +89,8 @@ export function lerEntrega(l: Leitor, v: unknown): Entrega | undefined {
 
 /** O canal em curso (a rajada e o feixe), na entidade que canaliza. Só primitivos (vai para a rede e o save). */
 export interface CanalAtivo {
+  /** Extremidade do último pulso, já recortada por alvos e paredes. */
+  ponta?: { x: number; y: number; alvoId?: string };
   chave: string;
   habilidadeId: string;
   acaoId: number;

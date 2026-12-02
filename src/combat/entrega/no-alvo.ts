@@ -217,7 +217,7 @@ export function chegar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, 
     if (!dono || !vivo(dono)) return;
     const r = ctx.balance.entrega;
     const ef = p.traz.tipo === 'vida' ? construirEfeito('cura', { valor: p.traz.valor }) : construirEfeito('escudo', { valor: p.traz.valor, duracaoMs: r.invocacao.escudoMs });
-    if (p.traz.valor > 0) aplicarEfeito(estado, ctx, dono, ef, { id: dono.id, x: dono.x, y: dono.y }, null, saida);
+    if (p.traz.valor > 0) aplicarEfeito(estado, ctx, dono, ef, { id: dono.id, x: dono.x, y: dono.y, habilidadeId: p.habilidadeId }, null, saida);
     return;
   }
   if (!hab || !p.rota) return;

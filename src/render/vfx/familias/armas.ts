@@ -134,7 +134,6 @@ function vestigioImediato(c: CenaVfx, id: string, a: Acerto, cor: number) {
     case 'arma_foice': arcoDeGolpe(c,a.de,a.ate,cor,0.92,-1,310); break;
     case 'arma_cova': tween(c,{textura:'mao_ossea',de:a.ate,s:[0.1,0.76],subir:12,cor:0xd8cfbc,ms:400}); break;
     case 'arma_lamento': ondaDeChoque(c,a.ate,cor,1.1,390,'onda_som',false); break;
-    case 'arma_sanguineo': if(a.de) tween(c,{textura:'gota_viva',de:a.ate,para:a.de,s:[0.38,0.15],cor,ms:320}); break;
     case 'arma_espectro': tween(c,{textura:'alma',de:a.ate,s:[0.22,0.78],subir:21,cor,ms:440}); break;
     case 'arma_colheita': orbitar(c,()=>a.ate,'lamina',cor,{n:2,raio:0.42,voltas:0.8,ms:370,tangente:true,tamanho:0.42}); break;
   }
@@ -172,7 +171,7 @@ const SPECS: Readonly<Record<string, Spec>> = {
   arma_estelar: { ...tomo(0xf7dc6f, 'orbe', [estrelas(4, 0xf7dc6f)]), corpo: dardo(0xf7dc6f, 1.1) },
   arma_prisma: tomo(0xbb8fce, 'feixe', [em({ textura: 'cristal', quantidade: 4, vidaMs: [300, 500], velocidade: [60, 120], escala: [0.3, 0.15], alpha: [1, 0], aditivo: true, raio: 4, cores: [0xff6b6b, 0x6bcBff, 0x8bff6b] })], false),
   arma_espelhos: tomo(0xd2b4de, 'orbe', [em({ textura: 'estilhaco', quantidade: 4, vidaMs: [260, 420], velocidade: [60, 140], escala: [0.3, 0.2], alpha: [0.9, 0], aditivo: true, raio: 4, cor: 0xf5eef8, giro: [-6, 6] })]),
-  arma_orbital: tomo(0x85c1e9, 'orbe', [cintilar(5)]),
+  arma_orbital: tomo(0x85c1e9, 'impacto', [cintilar(5)]),
   arma_vazio: tomo(0x5b2c6f, 'orbe', [fumacaEscura(4, { cor: 0x2e1a40 })]),
   // Necromante.
   arma_cajado: solo(0x8b68d9, [ossos(3)], 'rachadura'),

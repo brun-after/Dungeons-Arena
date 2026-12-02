@@ -27,8 +27,16 @@ const CORES: Readonly<Record<string, number>> = Object.fromEntries(
   elementosJson.elementos.map((e) => [e.id, Number.parseInt(e.cor.slice(1), 16)]),
 );
 
-export function corDaArmadilha(a: Pick<Armadilha, 'elemento'>): number {
-  return a.elemento ? (CORES[a.elemento] ?? COR_EXPLOSAO) : COR_EXPLOSAO;
+type MaterialArmadilha = Pick<Armadilha, 'elemento' | 'habilidadeId'>;
+const DO_LIVRO: Readonly<Record<string, Elemento | 'fisico'>> = {
+  armadilha_fisico: 'fisico', armadilha_fogo: 'fogo', armadilha_gelo: 'gelo', armadilha_veneno: 'veneno', armadilha_raio: 'raio',
+};
+export function materialDaArmadilha(a: MaterialArmadilha): Elemento | 'fisico' | undefined {
+  return a.elemento ?? DO_LIVRO[a.habilidadeId ?? ''];
+}
+export function corDaArmadilha(a: MaterialArmadilha): number {
+  const el = materialDaArmadilha(a);
+  return el === 'fisico' ? 0xc5b4a8 : el ? (CORES[el] ?? COR_EXPLOSAO) : COR_EXPLOSAO;
 }
 
 /** Quem vê esta armadilha: a dele, a da equipe, a revelada a ele e a runa de pé (à vista de todos). */
@@ -38,10 +46,13 @@ export function armadilhaExposta(a: Armadilha, idLocal: string, local: Entidade 
 }
 
 /** O sinal do elemento no meio do círculo (raio `r`), girado de `giro`. */
-function sinal(g: Graphics, cx: number, cy: number, r: number, el: Elemento | undefined, giro: number, cor: number, alpha: number): void {
+function sinal(g: Graphics, cx: number, cy: number, r: number, el: Elemento | 'fisico' | undefined, giro: number, cor: number, alpha: number): void {
   const pt = (a: number, d: number): [number, number] => [cx + Math.cos(a + giro) * d, cy + Math.sin(a + giro) * d];
   const traco = { width: 1.6, color: cor, alpha };
   switch (el) {
+    case 'fisico':
+      for (const lado of [-1, 1]) g.poly([...pt(lado * .7, r), ...pt(lado * 1.4, r * .7), ...pt(lado * 2.4, r)], false).stroke(traco);
+      return;
     case 'fogo': {
       g.poly([...pt(-Math.PI / 2, r), ...pt(Math.PI / 6, r), ...pt((5 * Math.PI) / 6, r)]).stroke(traco);
       g.poly([...pt(Math.PI / 2, r * 0.55), ...pt(-Math.PI / 6, r * 0.55), ...pt((-5 * Math.PI) / 6, r * 0.55)]).stroke(traco);
@@ -90,7 +101,7 @@ function sinal(g: Graphics, cx: number, cy: number, r: number, el: Elemento | un
 }
 
 /** O círculo de conjuração no chão (coordenadas do plano). */
-export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armadilha, 'x' | 'y' | 'id' | 'elemento' | 'lado'>, tMs: number, propria: boolean, inerte: boolean, escala = 1, proj?: Projecao): void {
+export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armadilha, 'x' | 'y' | 'id' | 'elemento' | 'lado' | 'habilidadeId'>, tMs: number, propria: boolean, inerte: boolean, escala = 1, proj?: Projecao, visibilidade = 1): void {
   // 22/11/2026: a armadilha de quadrado (`lado`) tem o círculo no meio do quadrado, do tamanho dele, e a borda das células
   const lado = a.lado ?? 1;
   const meio = (lado - 1) / 2;
@@ -99,9 +110,9 @@ export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armad
   const cor = inerte ? COR_INERTE : corDaArmadilha(a);
   const pulso = inerte ? 0 : 0.5 + 0.5 * Math.sin(tMs / 320 + a.id);
   const giro = tMs / 2600;
-  const forca = inerte ? 0.35 : 0.85;
+  const forca = (inerte ? 0.35 : 0.85) * visibilidade;
   if (lado > 1) g.rect(cx - lado * CELULA_PX / 2 + 3, cy - lado * CELULA_PX / 2 + 3, lado * CELULA_PX - 6, lado * CELULA_PX - 6).stroke({ width: 1.5, color: cor, alpha: forca * 0.55 });
-  if (!inerte) brilho.circle(cx, cy, R * 0.5).fill({ color: cor, alpha: 0.1 + 0.12 * pulso });
+  if (!inerte) brilho.circle(cx, cy, R * 0.5).fill({ color: cor, alpha: (0.1 + 0.12 * pulso) * visibilidade });
   g.circle(cx, cy, R * 0.46).stroke({ width: 2, color: propria ? COR_PROPRIA : cor, alpha: forca });
   g.circle(cx, cy, R * 0.36).stroke({ width: 1.2, color: cor, alpha: forca * 0.8 });
   // As runas entre os anéis, girando devagar.
@@ -115,8 +126,8 @@ export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armad
     g.moveTo(x - dx, y - dy).lineTo(x + dx, y + dy).stroke({ width: 1.4, color: cor, alpha: forca });
     if (i % 2 === 0) g.circle(x + Math.cos(ang) * 0.1, y, 1.1).fill({ color: cor, alpha: forca });
   }
-  sinal(g, cx, cy, R * 0.25, a.elemento, -giro * 1.6, cor, forca);
-  if (!inerte) sinal(brilho, cx, cy, R * 0.25, a.elemento, -giro * 1.6, cor, 0.25 + 0.35 * pulso);
+  sinal(g, cx, cy, R * 0.25, materialDaArmadilha(a), -giro * 1.6, cor, forca);
+  if (!inerte) sinal(brilho, cx, cy, R * 0.25, materialDaArmadilha(a), -giro * 1.6, cor, (0.25 + 0.35 * pulso) * visibilidade);
 }
 
 /** O anel do desarme em curso (o progresso da Sabedoria). */

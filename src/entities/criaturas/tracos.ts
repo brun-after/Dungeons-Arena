@@ -344,6 +344,7 @@ const anelDeRunas: Manipulador<'anel'> = (estado, ctx, e, t, saida) => {
   const minhas = estado.armadilhas.filter((a) => a.donoId === e.id && chebyshev(a, alvo) <= t.raio);
   if (minhas.length < t.runas) return;
   estado.armadilhas = estado.armadilhas.filter((a) => !minhas.includes(a));
+  saida.push({ t: 'anelDeGizFechado', tick: estado.tick, fonteId: e.id, alvoId: alvo.id, celulas: minhas.map(({ x, y }) => ({ x, y })) });
   dar(estado, ctx, e, alvo, construirEfeito('sem_movimento', { duracaoMs: t.prendeMs }), saida, true);
 };
 

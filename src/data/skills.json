@@ -3949,7 +3949,7 @@
         "conjuracao": "sombra",
         "impacto": "sombra",
         "som": "magia",
-        "assinatura": "garras_do_ossuario"
+        "assinatura": "mortalha"
       },
       "mobilidade": "lenta",
       "nivelMinimo": 3,
@@ -4595,15 +4595,15 @@
         "impacto": "anel",
         "conjuracao": "sangue",
         "som": "nivel",
-        "assinatura": "desafio"
+        "assinatura": "golpe_de_execucao"
       },
       "marcos": {
         "2": {
-          "texto": "O desafio dura 1 s a mais",
+          "texto": "Em Frenesi, a provocação dura 30% mais",
           "duracaoPct": 30
         },
         "4": {
-          "texto": "Os desafiados ficam expostos (+10%)",
+          "texto": "O alvo sobrevivente fica exposto (+10%)",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -5228,7 +5228,7 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "id": "orbe_instavel",
-      "nome": "Orbe errante",
+      "nome": "Orbe instável",
       "grau": "S",
       "nivelMinimo": 1,
       "familiaEvolucao": "arcana",
@@ -5387,12 +5387,12 @@
         "flechas"
       ],
       "visual": {
-        "cor": "#e67e22",
-        "impacto": "explosao",
+        "cor": "#aeb9ba",
+        "impacto": "pedra",
         "viagem": "esteira",
         "camera": "leve",
-        "som": "explosao",
-        "assinatura": "flecha_explosiva"
+        "som": "golpe",
+        "assinatura": "tiro_de_supressao"
       },
       "marcos": {
         "2": {
@@ -5756,10 +5756,10 @@
       "elemento": "trevas",
       "visual": {
         "cor": "#7d3c98",
-        "impacto": "explosao",
+        "impacto": "pedra",
         "conjuracao": "sombra",
         "camera": "leve",
-        "som": "explosao",
+        "som": "golpe",
         "assinatura": "explosao_cadaverica"
       },
       "marcos": {
@@ -5993,6 +5993,7 @@
       "id": "mergulho",
       "variantes": {
         "pet_lobo": {
+          "assinatura": "mordida_do_lobo",
           "nome": "Mordida do lobo",
           "texto": "O lobo morde, segura o alvo por um instante e salta para outros perto.",
           "mods": [
@@ -6006,6 +6007,7 @@
           ]
         },
         "pet_urso": {
+          "assinatura": "esmagada_do_urso",
           "nome": "Esmagada do urso",
           "texto": "O urso esmaga o alvo: bate mais forte, atordoa mais e empurra quem está em volta.",
           "danoPct": 20,
@@ -6194,6 +6196,7 @@
       },
       "variantes": {
         "pet_lobo": {
+          "assinatura": "rosnar_do_lobo",
           "nome": "Rosnar",
           "texto": "O lobo rosna em volta dele: atordoa os inimigos por 0,5 s, mais 0,1 s por nível que o inimigo tem a menos que você.",
           "substituir": true,
@@ -6215,6 +6218,7 @@
           ]
         },
         "pet_urso": {
+          "assinatura": "rugido_do_urso",
           "nome": "Rugido",
           "texto": "O urso ruge em volta dele: os inimigos fogem na direção oposta, sem atacar, por 0,5 s, mais 0,1 s por nível que têm a menos que você.",
           "substituir": true,
@@ -6350,7 +6354,7 @@
         "cor": "#5b5b6e",
         "impacto": "corte",
         "som": "golpe",
-        "assinatura": "garras_cegantes"
+        "assinatura": "garras_de_captura"
       },
       "marcos": {
         "2": {
@@ -6504,7 +6508,7 @@
         "impacto": "vento",
         "conjuracao": "anel",
         "som": "cura",
-        "assinatura": "vigia"
+        "assinatura": "armadilha_do_explorador"
       },
       "marcos": {
         "2": {
@@ -6600,11 +6604,13 @@
       "id": "rasante",
       "variantes": {
         "pet_lobo": {
+          "assinatura": "carga_do_lobo",
           "nome": "Carga do lobo",
           "texto": "Montado no lobo, a carga vai mais longe.",
           "alcance": 2
         },
         "pet_urso": {
+          "assinatura": "carga_do_urso",
           "nome": "Carga do urso",
           "texto": "Montado no urso, a carga é mais lenta, bate mais e empurra quem está na linha.",
           "danoPct": 15,
@@ -6617,7 +6623,7 @@
           ]
         }
       },
-      "nome": "Carga montada",
+      "nome": "Carga do companheiro",
       "grau": "A",
       "nivelMinimo": 1,
       "escalaCom": "destreza",
@@ -6794,7 +6800,7 @@
         "conjuracao": "leque",
         "camera": "leve",
         "som": "golpe",
-        "assinatura": "tempestade_de_penas"
+        "assinatura": "chamado_da_matilha"
       },
       "marcos": {
         "2": {
@@ -6949,7 +6955,7 @@
         "cor": "#a9dfbf",
         "impacto": "sagrado",
         "som": "cura",
-        "assinatura": "retorno"
+        "assinatura": "instinto_de_sobrevivencia"
       },
       "marcos": {
         "2": {
@@ -7436,7 +7442,7 @@
         "impacto": "chamas",
         "conjuracao": "brasas",
         "camera": "leve",
-        "som": "explosao",
+        "som": "golpe",
         "assinatura": "anel_de_chamas"
       },
       "marcos": {
@@ -7532,9 +7538,9 @@
       "elemento": "fogo",
       "visual": {
         "cor": "#ff3d00",
-        "impacto": "explosao",
+        "impacto": "pedra",
         "conjuracao": "chamas",
-        "som": "explosao",
+        "som": "golpe",
         "assinatura": "pilar_de_fogo"
       },
       "marcos": {
@@ -10116,7 +10122,7 @@
         "viagem": "esteira",
         "impacto": "pedra",
         "som": "projetil",
-        "assinatura": "pedregulho"
+        "assinatura": "pedra_de_funda"
       }
     },
     {
@@ -10157,7 +10163,7 @@
         "impacto": "pedra",
         "camera": "leve",
         "som": "golpe",
-        "assinatura": "salto_esmagador"
+        "assinatura": "mola_de_cobre"
       }
     },
     {
@@ -10194,7 +10200,7 @@
         "cor": "#c9a36b",
         "conjuracao": "fumaca",
         "som": "armadilha",
-        "assinatura": "campo_minado"
+        "assinatura": "giz_do_runista"
       }
     },
     {
@@ -10223,7 +10229,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_estouro"
       }
     },
     {
@@ -10252,7 +10258,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_golpe_area"
       }
     },
     {
@@ -10286,7 +10292,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_hesitacao"
       }
     },
     {
@@ -10321,7 +10327,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_medo"
       }
     },
     {
@@ -10356,7 +10362,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_provocar"
       }
     },
     {
@@ -10385,7 +10391,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_onda_runa"
       },
       "runaDe": "brado"
     },
@@ -10421,7 +10427,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_revelar"
       }
     },
     {
@@ -10457,7 +10463,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_contagio"
       }
     },
     {
@@ -10492,7 +10498,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_detonar"
       }
     },
     {
@@ -10526,7 +10532,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_atrair"
       }
     },
     {
@@ -10564,7 +10570,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_armadilha"
       }
     },
     {
@@ -10600,7 +10606,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_feras_voltam"
       }
     },
     {
@@ -10647,7 +10653,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_sombra"
       }
     },
     {
@@ -10676,7 +10682,7 @@
         "cor": "#c9a24a",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "leitura_golpe_ceifador"
       }
     },
     {
@@ -10705,7 +10711,7 @@
         "cor": "#bdc3c7",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "combo_saraivada_central"
       }
     },
     {
@@ -10734,7 +10740,7 @@
         "cor": "#a569bd",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "combo_missil_do_orbe"
       }
     },
     {
@@ -10763,7 +10769,7 @@
         "cor": "#a569bd",
         "impacto": "explosao",
         "som": "golpe",
-        "assinatura": "supernova"
+        "assinatura": "combo_pulso_orbe"
       }
     },
     {
@@ -10933,7 +10939,7 @@
         "cor": "#ffb36b",
         "impacto": "corte",
         "som": "projetil",
-        "assinatura": "golpe",
+        "assinatura": "caco_de_vidro",
         "projetil": "flecha"
       },
       "variacao": {
@@ -10969,7 +10975,7 @@
         "cor": "#ff8a3d",
         "impacto": "vento",
         "som": "magia",
-        "assinatura": "onda_de_repulsao"
+        "assinatura": "inspiracao_de_cinzas"
       }
     },
     {
@@ -11038,7 +11044,7 @@
         "cor": "#cfe9ff",
         "impacto": "cristais",
         "som": "gelo",
-        "assinatura": "golpe"
+        "assinatura": "toque_abafado"
       }
     },
     {
@@ -11106,7 +11112,7 @@
         "cor": "#bfe3ff",
         "impacto": "cristais",
         "som": "invocacao",
-        "assinatura": "invocacao"
+        "assinatura": "escultura_glacial"
       }
     },
     {
@@ -11172,7 +11178,7 @@
         "cor": "#7fbf4d",
         "impacto": "sangue",
         "som": "magia",
-        "assinatura": "raio_vampirico"
+        "assinatura": "marca_de_seiva"
       }
     },
     {
@@ -11210,7 +11216,7 @@
         "cor": "#8fd16a",
         "impacto": "bolhas",
         "som": "projetil",
-        "assinatura": "campo_minado"
+        "assinatura": "fungo_de_esporos"
       },
       "variacao": {
         "solo": {
@@ -11256,7 +11262,7 @@
         "cor": "#8fd16a",
         "impacto": "bolhas",
         "som": "projetil",
-        "assinatura": "campo_minado"
+        "assinatura": "fungo_de_esporos"
       },
       "variacao": {
         "solo": {
@@ -11291,7 +11297,7 @@
         "cor": "#9ad45b",
         "impacto": "bolhas",
         "som": "golpe",
-        "assinatura": "golpe"
+        "assinatura": "picadas_do_enxame"
       }
     },
     {
@@ -11318,7 +11324,7 @@
         "cor": "#3b2a55",
         "impacto": "sombra",
         "som": "golpe",
-        "assinatura": "golpe"
+        "assinatura": "mandibulas"
       }
     },
     {
@@ -11351,7 +11357,7 @@
         "cor": "#e3c7ff",
         "impacto": "fumaca",
         "som": "magia",
-        "assinatura": "onda_de_repulsao"
+        "assinatura": "bocejo_lento"
       }
     },
     {
@@ -11378,7 +11384,7 @@
         "cor": "#e7d8ff",
         "impacto": "cristais",
         "som": "magia",
-        "assinatura": "estilhaco_de_gelo",
+        "assinatura": "lasca_de_espelho",
         "projetil": "orbe"
       }
     },
@@ -11406,7 +11412,7 @@
         "cor": "#f1d0ff",
         "impacto": "corte",
         "som": "magia",
-        "assinatura": "raio_vampirico"
+        "assinatura": "fio_tenso"
       }
     },
     {
@@ -11439,7 +11445,7 @@
         "cor": "#c49bff",
         "impacto": "pedra",
         "som": "magia",
-        "assinatura": "seta_arcana",
+        "assinatura": "pupila_do_obelisco",
         "projetil": "orbe"
       }
     },
@@ -11467,7 +11473,7 @@
         "cor": "#ffe7a3",
         "impacto": "sagrado",
         "som": "magia",
-        "assinatura": "lanca_radiante"
+        "assinatura": "pavio"
       }
     },
     {
@@ -11501,7 +11507,7 @@
         "cor": "#ffd86b",
         "impacto": "sagrado",
         "som": "magia",
-        "assinatura": "circulo_de_amparo"
+        "assinatura": "halo_de_placas"
       }
     },
     {
@@ -11528,7 +11534,7 @@
         "cor": "#f5e6b8",
         "impacto": "corte",
         "som": "golpe",
-        "assinatura": "golpe"
+        "assinatura": "chicote"
       }
     },
     {
@@ -11560,7 +11566,7 @@
         "cor": "#e6f4ff",
         "impacto": "vento",
         "som": "magia",
-        "assinatura": "rajada"
+        "assinatura": "bafo_de_pluma"
       }
     },
     {
@@ -11587,7 +11593,7 @@
         "cor": "#d8f1ff",
         "impacto": "vento",
         "som": "projetil",
-        "assinatura": "golpe",
+        "assinatura": "flecha_de_vento",
         "projetil": "flecha"
       }
     },
@@ -11620,7 +11626,7 @@
         "cor": "#cdeeff",
         "impacto": "vento",
         "som": "magia",
-        "assinatura": "rajada"
+        "assinatura": "lufada_em_voo"
       }
     },
     {
@@ -11653,7 +11659,7 @@
         "cor": "#a8dcff",
         "impacto": "cristais",
         "som": "gelo",
-        "assinatura": "golpe"
+        "assinatura": "toque_de_geada"
       }
     },
     {
@@ -11686,7 +11692,7 @@
         "cor": "#2a1f3d",
         "impacto": "sombra",
         "som": "magia",
-        "assinatura": "golpe"
+        "assinatura": "toque_da_iris"
       }
     },
     {
@@ -11746,7 +11752,7 @@
         "cor": "#cfcfcf",
         "impacto": "corte",
         "som": "golpe",
-        "assinatura": "golpe"
+        "assinatura": "garras_paralelas"
       }
     },
     {

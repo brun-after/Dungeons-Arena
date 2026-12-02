@@ -3438,7 +3438,7 @@
     },
     {
      "elemento": "trevas",
-     "nome": "Sangria devolvida",
+     "nome": "Dardo de sangue",
      "icone": "sig_lance_trevas",
      "visual": {
       "cor": "#765b9e",
@@ -3446,7 +3446,7 @@
       "impacto": "sombra",
       "som": "trevas",
       "viagem": "sombra",
-      "assinatura": "raio_vampirico"
+      "assinatura": "dardo_de_sangue"
      }
     }
    ]

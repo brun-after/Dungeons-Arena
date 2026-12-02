@@ -113,7 +113,8 @@ function combosDoLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   }
   for (const f of k.fases) {
     const onde = f.onde === 'alvo' && alvo ? alvo : f.onde === 'mira_anterior' ? { x: u.miraX, y: u.miraY } : mira;
-    for (let i = 0; i < f.vezes; i++) agendarFase(estado, ator, f.ref, onde, f.atrasoMs + i * f.intervaloMs);
+    const origemDoOrbe = f.ref === 'combo_missil_do_orbe' ? { x: u.miraX, y: u.miraY } : undefined;
+    for (let i = 0; i < f.vezes; i++) agendarFase(estado, ator, f.ref, onde, f.atrasoMs + i * f.intervaloMs, origemDoOrbe);
   }
   h.efeitos = [...h.efeitos, ...extras];
   saida.push({ t: 'comboFeito', tick: estado.tick, id: ator.id, combo: k.id, alvoId: alvo?.id ?? null, ...(alvo && { x: alvo.x, y: alvo.y }) });

@@ -1,3 +1,5 @@
+import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario } from './vfx/resultados-bestiario';
+import { armadilhaDoBestiario } from './bestiario-chao';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
 // Efeitos de habilidade (§2.16, §5.3 das sugestões, D-056). Marco 12 (14/10/2026). Só lê eventos e estado:
 // - conjuração: do `acaoIniciada` até o `lancamentoTick` (a telegrafia continua sendo a barra);
@@ -19,8 +21,13 @@ import { desenharFenomeno } from './vfx/fenomeno-alquimico';
 // saem dela, com silhuetas (a corrente que estica, a bola de fogo, o relâmpago) e marcas no chão. A ultimate conjura no
 // círculo com a runa da classe, e o puxão, o empurrão e o arremesso deslizam o corpo (evento `deslocado`).
 
+import { ehBasico } from '../combat/basico';
 import { areaVoa } from '../combat/entrega/tipos';
+import { acertoDaComum, areaDaComum, areaPelaSimulacao, ligarResultadosDasComuns, usaGestoGenerico } from './vfx/comuns-resultados';
+import { chegadaDeClasse, ligarResultadosDeClasse } from './vfx/resultados-classes';
 import { ligarGestos } from './vfx/gestos';
+import { ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
+import { ULTIMATES_VFX } from './vfx/familias/ultimates';
 import { celulasDaForma } from '../combat/formas';
 import type { BuscaHabilidade } from '../combat/habilidades';
 import type { Fase } from '../world/fase';
@@ -50,7 +57,7 @@ import { ligarLancas } from './lancas-visual';
 import { DT_MS } from '../core/loop';
 import { viradoNevoa } from './movimento/corpo-movimento';
 
-import { corDaArmadilha } from './armadilhas-visual';
+import { corDaArmadilha, materialDaArmadilha } from './armadilhas-visual';
 import { particulasDaVeste } from './veste-elemental';
 
 /** 06/11/2026 (D-135): o efeito que cada elemento solta quando o círculo de conjuração dispara. */
@@ -123,7 +130,7 @@ const ACERTO_DA_ENTREGA_MS = 900;
 export class EfeitosDeHabilidade {
   private readonly conjurando = new Map<number, { atorId: string; chave: string; ateTick: number; ultimoMs: number }>();
   /** Ações de área (e as em si mesmo, D-124) esperando o lançamento: de onde saem e onde caem. */
-  private readonly areas = new Map<number, { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; raioCombo?: number; ateTick: number; emSi?: boolean; ultimate?: boolean }>();
+  private readonly areas = new Map<number, { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; raioCombo?: number; ateTick: number; emSi?: boolean; ultimate?: boolean; celulas?: PontoVisual[]; destinoConjurador?: PontoVisual }>();
   /** D-124: a skill de cada ação, para o deslize do puxão esperar a corrente (some com o tempo). */
   private readonly skillDaAcao = new Map<number, string>();
   private readonly ultimoRastro = new Map<number, number>();
@@ -155,14 +162,34 @@ export class EfeitosDeHabilidade {
     // Marco 22 (D-089): a habilidade do Aventureiro (que não o básico) parte do falcão.
     const quemLanca = (atorId: string, chave: string): string => {
       const st = estado();
-      const dono = st.entidades.find((x) => x.id === atorId);
       const falcao = st.entidades.find((x) => !x.morto && x.invocacao?.companheiro === true && x.invocacao.donoId === atorId);
       const h = this.o.habilidades(chave);
-      return falcao && dono && h && h.id !== dono.ataqueBasico ? falcao.id : atorId;
+      const dono = st.entidades.find((e) => e.id === atorId);
+      return falcao && dono && h && !ehBasico(dono, h.id) && h.id !== 'retorno_ao_punho' ? falcao.id : atorId;
     };
+    ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
       const h = this.o.habilidades(ev.chave);
       if (h) desenharFenomeno(this.o.diretor.cena(), h, ev);
+    });
+    ligarResultadosDasComuns(bus, this.o.diretor, pos, this.o.habilidades, id => !!this.o.comum?.(id));
+    ligarResultadosDeUltimate(bus, this.o.diretor, pos, estado, acaoId => {
+      const chave = this.skillDaAcao.get(acaoId);
+      return chave ? this.o.habilidades(chave)?.id : undefined;
+    });
+    bus.on('faseLancada', ev => {
+      const h = this.o.habilidades(ev.chave);
+      if (h && (h.tags.includes('gerada') || h.id === 'prisao_terra')) {
+        this.explodirArea({ chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, celulas: ev.celulas });
+        return;
+      }
+      if (!(ev.habilidadeId in ULTIMATES_VFX)) return;
+      if (!h || h.politicaImpacto === 'contato') return;
+      const raioCombo = h.id === 'ult_santuario'
+        ? Math.max(1, ...ev.celulas.map(p => Math.max(Math.abs(p.x - ev.mira.x), Math.abs(p.y - ev.mira.y))))
+        : undefined;
+      this.explodirArea({ chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, celulas: ev.celulas, ...(ev.destinoConjurador && { destinoConjurador: ev.destinoConjurador }),
+        emSi: h.politicaImpacto === 'proprio', ultimate: true, ...(raioCombo && { raioCombo }) });
     });
     bus.on('acaoIniciada', (ev) => {
       const h = this.o.habilidades(ev.chave);
@@ -172,7 +199,7 @@ export class EfeitosDeHabilidade {
       this.skillDaAcao.set(ev.acaoId, ev.chave);
       const classe = this.o.classeDaUltimate?.(ev.habilidadeId, ev.atorId) ?? null;
       // D-194: a área que voa (o céu, a parábola, o chão) estoura quando chega, não no lançamento (projetilFim).
-      if (h && !h.fenomeno && ator && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio') && !(h.entrega && areaVoa(h.entrega))) {
+      if (h && !h.fenomeno && !h.tags.includes('ultimate') && !h.tags.includes('gerada') && h.id !== 'prisao_terra' && !faseDoBestiario(h.id) && h.id !== 'armar_teia' && h.id !== 'nevoa_venenosa' && ator && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio') && !(h.entrega && areaVoa(h.entrega))) {
         this.areas.set(ev.acaoId, { chave: ev.chave, atorId: lancador, origem: ator, mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo ? { raioCombo: ev.raioCombo } : {}), ateTick: ev.lancamentoTick, ...(h.politicaImpacto === 'proprio' ? { emSi: true } : {}), ...(classe ? { ultimate: true } : {}) });
       }
       if (!h) return;
@@ -183,20 +210,21 @@ export class EfeitosDeHabilidade {
     bus.on('impacto', (ev) => {
       const h = this.o.habilidades(ev.chave);
       const alvo = pos(ev.alvoId);
-      if (!h || !alvo || h.fenomeno) return;
-      if (h.entrega && this.repeteEntrega(ev.chave, ev.alvoId, ev.tick)) return;
+      if (!h || !alvo || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
+      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano') return;
+      if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
-      const falcao = h.tags.includes('falcao') ? estado().entidades.find((e) => e.invocacao?.companheiro === true && e.invocacao.donoId === ev.fonteId && !e.morto) : undefined;
-      const fonte = (falcao ? (this.posicoes.get(falcao.id) ?? pos(falcao.id)) : null) ?? pos(ev.fonteId);
+      const falcao = h.tags.includes('falcao') && h.id !== 'retorno_ao_punho' ? estado().entidades.find((e) => e.invocacao?.companheiro === true && e.invocacao.donoId === ev.fonteId && !e.morto) : undefined;
+      const fonte = (ev.saltoDeId ? pos(ev.saltoDeId) : null) ?? (falcao ? (this.posicoes.get(falcao.id) ?? pos(falcao.id)) : null) ?? pos(ev.fonteId);
       // Marco 26 (D-124): a assinatura desenha o acerto (silhueta, matéria, marca e o toque da variante). O golpe de
       // arma continua desenhando o próprio rastro no lugar do golpe genérico.
       const nome = assinaturaDe(h);
       const quem = estado().entidades.find((e) => e.id === ev.fonteId);
       const daArma = GENERICOS.has(nome) && !!this.o.golpeDeArma?.(quem, ev.chave);
       const comParticulas = ev.dano > 0 || ev.cura > 0 || ev.d20 === 0;
-      const acerto = { chave: ev.chave, fonteId: ev.fonteId, alvoId: ev.alvoId, de: fonte, ate: alvo, cor: v.cor, escala: escalaDe(h, h.tags.includes('ultimate')), critico: ev.critico, indice: ev.indice };
-      if (!daArma) {
+      const acerto = { chave: ev.chave, fonteId: ev.saltoDeId ?? ev.fonteId, alvoId: ev.alvoId, de: fonte, ate: alvo, cor: v.cor, escala: escalaDe(h, h.tags.includes('ultimate')), critico: ev.critico, indice: ev.indice };
+      if (!daArma && !acertoDaComum(this.o.diretor, h, this.o.comum?.(h.id)?.nucleo, acerto, ev)) {
         const corEtapa = h.elemento && this.o.corElemento ? { corEtapa: this.o.corElemento(h.elemento) } : {};
         // Marco 27 (D-126): o básico da arma fica mais bonito com a raridade dela.
         const tier = nome.startsWith('arma_') ? { tier: tierDaArma(quem) } : {};
@@ -214,7 +242,7 @@ export class EfeitosDeHabilidade {
       if (ev.indice > 0) return;
       // D-175: o gesto do núcleo da skill comum (as de área e em si desenham no lançamento).
       const comum = h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio' ? null : this.o.comum?.(h.id);
-      if (comum) this.o.diretor.naRuna(nome, this.runaVisual(h), v.cor, (cor) => { this.o.diretor.nucleo(comum.nucleo, { de: fonte, em: alvo, cor, raio: 0 }); }, h.elementosFusao);
+      if (comum && usaGestoGenerico(h, comum.nucleo)) this.o.diretor.naRuna(nome, this.runaVisual(h), v.cor, (cor) => { this.o.diretor.nucleo(comum.nucleo, { de: fonte, em: alvo, cor, raio: 0 }); }, h.elementosFusao);
       // D-174: o toque da afinidade dominante do personagem (quando não é a da própria skill).
       const dominante = h.runa ? this.o.perfilVisual?.(ev.fonteId)?.dominante : null;
       if (dominante && dominante.runa !== h.runa) this.o.diretor.toqueNoAcerto(dominante.runa, dominante.faixa, alvo);
@@ -232,8 +260,19 @@ export class EfeitosDeHabilidade {
     });
     // 06/11/2026 (D-135): o círculo disparado explode em brasa ou solta o efeito do elemento; o Passo leve o dissipa.
     bus.on('armadilhaDisparou', (ev) => {
+      if (armadilhaDoBestiario(ev.habilidadeId)) return;
       const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.alvoId);
       if (!p) return;
+      if (ev.habilidadeId === 'vigia' && !ev.protegido) return;
+      const material = materialDaArmadilha(ev);
+      if (!ev.protegido && ev.habilidadeId?.startsWith('armadilha_') && material) {
+        const h = this.o.habilidades(ev.habilidadeId);
+        if (h) this.o.diretor.nucleo('armadilha', { de: null, em: p, cor: corDaArmadilha(ev), raio: 0 });
+        const preset: NomePreset = material === 'fisico' ? 'sangue' : material === 'fogo' ? 'brasas' : material === 'gelo' ? 'cristais' : material === 'raio' ? 'faiscas' : 'bolhas';
+        this.o.particulas.emitir(preset, p.x, p.y, corDaArmadilha(ev));
+        if (ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
+        return;
+      }
       const nome = ev.protegido ? 'dissipar' : ev.elemento ? ASSINATURA_DA_ARMADILHA[ev.elemento] : 'explosao_de_fogo';
       const raio = ev.protegido ? 0 : 1;
       const celulas = [];
@@ -244,7 +283,7 @@ export class EfeitosDeHabilidade {
     });
     bus.on('explodiu', (ev) => {
       const p = { x: ev.x, y: ev.y };
-      this.o.diretor.area('explosao_de_fogo', { chave: '', atorId: ev.id, origem: p, mira: p, centro: p, celulas: [p], cor: 0xff8c42, escala: 1, tipoArea: 'quadrado', raio: ev.raio }, undefined);
+      this.o.diretor.area(ev.cadaver ? 'explosao_cadaverica' : 'explosao_de_fogo', { chave: '', atorId: ev.id, origem: p, mira: p, centro: p, celulas: [p], cor: ev.cadaver ? 0x9a6ad0 : 0xff8c42, escala: 1, tipoArea: 'quadrado', raio: ev.raio }, undefined);
       this.o.impacto.pedir('forte', agora());
     });
     bus.on('deslocado', (ev) => {
@@ -254,6 +293,7 @@ export class EfeitosDeHabilidade {
     });
     // D-173 (14/11/2026): os gestos das reações, das ressonâncias e dos combos de papel e assinados.
     ligarGestos(bus, this.o.diretor, pos);
+    ligarResultadosDeClasse(bus, estado, this.o.diretor, this.o.habilidades, pos, this.o.idLocal);
     bus.on('morreu', (ev) => {
       const e = estado().entidades.find((x) => x.id === ev.id);
       const p = pos(ev.id);
@@ -265,6 +305,7 @@ export class EfeitosDeHabilidade {
       if (p) this.o.particulas.emitir('estrelas', p.x, p.y, 0xf1c40f);
     });
     bus.on('invocou', (ev) => {
+      if (chegadaDoBestiario(ev.habilidadeId)) return;
       const p = pos(ev.id);
       if (p) this.o.particulas.emitir('anel', p.x, p.y, 0x1abc9c);
     });
@@ -287,7 +328,7 @@ export class EfeitosDeHabilidade {
       if (p) this.o.particulas.emitir('estrelas', p.x, p.y, COR_MIRA);
     });
     // Marco 27 (D-126): o solo amaldiçoado e a runa.
-    ligarSolos(bus, estado, this.o.diretor, (chave) => this.o.habilidades(chave), (chave, tick) => this.pulsoDoChao.set(chave, tick));
+    ligarSolos(bus, estado, this.o.diretor, (chave) => this.o.habilidades(chave), this.o.fase, (chave, tick) => this.pulsoDoChao.set(chave, tick));
     // 07/11/2026 (D-136): as lanças de osso dos mortos do Necromante.
     ligarLancas(bus, this.o.diretor, (chave) => this.o.habilidades(chave));
     bus.on('projetilLancado', (ev) => {
@@ -295,9 +336,8 @@ export class EfeitosDeHabilidade {
         this.carregados.add(ev.projetilId);
         this.carregadoDe = null;
       }
-      const dono = estado().entidades.find((x) => x.id === ev.donoId);
       const falcao = estado().entidades.find((x) => !x.morto && x.invocacao?.companheiro === true && x.invocacao.donoId === ev.donoId);
-      const p = falcao && dono && ev.habilidadeId !== dono.ataqueBasico ? pos(falcao.id) : null;
+      const p = falcao?.preset === 'falcao_companheiro' && quemLanca(ev.donoId, ev.chave) === falcao.id ? pos(falcao.id) : null;
       if (p) this.o.particulas.emitir('vento', p.x, p.y, COR_PENAS);
       this.guardarChegada(ev.projetilId, ev.chave, ev.donoId, ev.acaoId, estado());
     });
@@ -360,6 +400,7 @@ export class EfeitosDeHabilidade {
       this.explodirArea(a);
     }
     for (const pr of estado.projeteis) {
+      if (pr.habilidadeId.startsWith('armadilha_')) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;
       if (agoraMs - (this.ultimoRastro.get(pr.id) ?? 0) < INTERVALO_RASTRO_MS) continue;
@@ -395,7 +436,7 @@ export class EfeitosDeHabilidade {
   }
 
   /** A explosão pela área: o impacto do visual e a onda no centro, e faíscas em até 6 células sorteadas. */
-  private explodirArea(a: { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; raioCombo?: number; emSi?: boolean; ultimate?: boolean }): void {
+  private explodirArea(a: { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; raioCombo?: number; emSi?: boolean; ultimate?: boolean; celulas?: PontoVisual[]; destinoConjurador?: PontoVisual }): void {
     const base = this.o.habilidades(a.chave);
     const h = base && a.raioCombo ? { ...base, raioArea: a.raioCombo } : base;
     if (!h) return;
@@ -434,17 +475,17 @@ export class EfeitosDeHabilidade {
    */
   private guardarChegada(projetilId: number, chave: string, atorId: string, acaoId: number, estado: EstadoJogo): void {
     const h = this.o.habilidades(chave);
-    if (!h?.entrega || h.politicaImpacto !== 'area' || !areaVoa(h.entrega) || h.entrega.corpo === 'graos') return;
+    if (!h?.entrega || chegadaDeClasse(h.id) || h.id === 'vigia' || h.politicaImpacto !== 'area' || !areaVoa(h.entrega) || h.entrega.corpo === 'graos') return;
     const p = estado.projeteis.find((x) => x.id === projetilId);
-    if (!p?.rota || p.traz || p.perm) return;
+    if (!p?.rota || p.traz || p.perm || h.tags.includes('gerada') || h.id === 'prisao_terra') return;
     if (this.chegadas.size > 64) this.chegadas.clear();
     if (this.estourouAcao.size > 64) this.estourouAcao.clear();
     this.chegadas.set(projetilId, { chave, atorId, acaoId, origem: { x: p.rota.ox, y: p.rota.oy }, mira: { x: p.rota.dx, y: p.rota.dy } });
   }
 
-  private repeteEntrega(chave: string, alvoId: string, tick: number): boolean {
+  private repeteEntrega(chave: string, fonteId: string, alvoId: string, tick: number): boolean {
     if (this.pulsoDoChao.get(chave) === tick) return true;
-    const k = `${chave}|${alvoId}`;
+    const k = `${fonteId}|${chave}|${alvoId}`;
     const ultimo = this.acertoDaEntrega.get(k);
     if (ultimo !== undefined && (tick - ultimo) * DT_MS < ACERTO_DA_ENTREGA_MS) return true;
     if (this.acertoDaEntrega.size > 256) this.acertoDaEntrega.clear();
@@ -452,18 +493,19 @@ export class EfeitosDeHabilidade {
     return false;
   }
 
-  private desenharArea(a: { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; emSi?: boolean; ultimate?: boolean }, h: Habilidade, nome: AssinaturaVisual, cor: number, escala: number, agoraPos: PontoVisual): void {
+  private desenharArea(a: { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; emSi?: boolean; ultimate?: boolean; celulas?: PontoVisual[]; destinoConjurador?: PontoVisual }, h: Habilidade, nome: AssinaturaVisual, cor: number, escala: number, agoraPos: PontoVisual): void {
     const v = { cor };
+    if (areaPelaSimulacao(h, this.o.comum?.(h.id)?.nucleo)) return;
     // D-124: a skill em si mesmo (buff, postura, invocação) desenha no corpo de quem lança.
     if (a.emSi) {
       this.o.diretor.emSi(nome, { chave: a.chave, id: a.atorId, pos: agoraPos, cor: v.cor, escala }, h.visual?.variante);
       this.o.diretor.misturaEmSi(h.elementosFusao, { chave: a.chave, id: a.atorId, pos: agoraPos, cor: v.cor, escala });
       if (a.ultimate) this.ultimateDeQuem(a, h, agoraPos, 1.5, cor);
       const emSi = this.o.comum?.(h.id);
-      if (emSi) this.o.diretor.nucleo(emSi.nucleo, { de: agoraPos, em: agoraPos, cor, raio: 0 });
+      if (emSi && usaGestoGenerico(h, emSi.nucleo)) this.o.diretor.nucleo(emSi.nucleo, { de: agoraPos, em: agoraPos, cor, raio: 0 });
       return;
     }
-    const celulas = celulasDaForma(h, { x: Math.round(a.origem.x), y: Math.round(a.origem.y) }, a.mira, this.o.fase);
+    const celulas = a.celulas ?? celulasDaForma(h, { x: Math.round(a.origem.x), y: Math.round(a.origem.y) }, a.mira, this.o.fase);
     if (celulas.length === 0) return;
     const centro = {
       x: celulas.reduce((s, c) => s + c.x, 0) / celulas.length,
@@ -472,14 +514,15 @@ export class EfeitosDeHabilidade {
     // Marco 24 (25/10/2026, D-098): o giro (Redemoinho) corre as lâminas da arma em volta de quem gira.
     if (a.ultimate) this.ultimateDeQuem(a, h, centro, h.raioArea, cor);
     const comum = this.o.comum?.(h.id);
-    if (comum) this.o.diretor.nucleo(comum.nucleo, { de: a.origem, em: centro, cor, raio: h.raioArea });
+    if (comum && usaGestoGenerico(h, comum.nucleo)) this.o.diretor.nucleo(comum.nucleo, { de: a.origem, em: centro, cor, raio: h.raioArea });
     if (h.visual?.animacao === 'giro') this.o.aoGirar?.(a.origem, v.cor);
     // Marco 39 (D-156): o anel pesado da forma de área maior, por cima da área da assinatura.
     if (h.formas) this.o.diretor.formaNaArea(h.formas, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea });
     this.o.diretor.misturaNaArea(h.elementosFusao, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea });
     if (h.raridadeFusao) this.o.diretor.raridadeNaArea(h.raridadeFusao, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea });
     // D-124: a área da assinatura (a bola de fogo voando, o meteoro, a nova, a chuva, o leque…).
-    if (this.o.diretor.area(nome, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea }, h.visual?.variante)) return;
+    if (areaDaComum(this.o.diretor, h, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor, escala, tipoArea: h.tipoArea, raio: h.raioArea })) return;
+    if (this.o.diretor.area(nome, { ...(a.destinoConjurador && { destinoConjurador: a.destinoConjurador }), chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea }, h.visual?.variante)) return;
     if (h.visual?.animacao === 'giro') return;
     // D-124: a assinatura sem desenho de área próprio estoura a matéria dela pela área (nunca a bola genérica).
     this.o.diretor.rajada(nome, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea });

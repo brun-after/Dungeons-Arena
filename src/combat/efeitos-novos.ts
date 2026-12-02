@@ -23,7 +23,7 @@ import { apagarLuz } from './luz-propria';
 import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico, type Instantaneo } from './registro-efeitos';
 
 function anunciar(saida: EventoSimulacao[], tick: number, alvo: Entidade, origemId: string, tipo: EfeitoCanonico['tipo'], dano: number): void {
-  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0 });
+  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0, ...(tipo === 'executar' && dano > 0 && alvo.hp === 0 && { executou: true }) });
 }
 
 /** Dano sem rolagem de quem originou (consumir, detonar), respeitando imunidade e contando participação. */
@@ -94,7 +94,7 @@ export function aplicarInstantaneoNovo(
       caido.hp = Math.max(1, Math.round((caido.hpMax * ef.pct) / 100));
       caido.efeitos = [];
       caido.participacao = [];
-      saida.push({ t: 'reviveu', tick, id: caido.id });
+      saida.push({ t: 'reviveu', tick, id: caido.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), x: caido.x, y: caido.y });
       break;
     }
     case 'trocar_companheiro':
@@ -141,6 +141,7 @@ export function aplicarInstantaneoNovo(
         .sort((a, b) => chebyshev(a, alvo) - chebyshev(b, alvo) || (a.id < b.id ? -1 : 1))[0];
       if (!morto) break;
       const dano = Math.round((morto.hp * ef.pct) / 100);
+      saida.push({ t: 'explodiu', tick, id: morto.id, x: morto.x, y: morto.y, raio: ef.valor, cadaver: true });
       for (const e of estado.entidades) {
         if (e === morto || !vivo(e) || chebyshev(e, morto) > ef.valor || !podeFerir(dono, e, ctx.modo)) continue;
         ferir(estado, ctx, e, dano, dono.id, ef.tipo, saida);

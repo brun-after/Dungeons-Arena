@@ -81,15 +81,15 @@ export const textosNarrativas = {
   'narrativa.skill.brado': 'Um grito que vem do fundo do peito. Os seus se lembram de por que estão ali; os outros, de que podem morrer.',
   'narrativa.skill.lamina_em_brasa': 'A raiva de uma luta inteira posta num golpe só, com a lâmina quente de tanto bater.',
   'narrativa.skill.desafio': 'O golpe de misericórdia do campo de batalha: quem já está caindo não se levanta dele.',
-  'narrativa.skill.salto_esmagador': 'O Guerreiro salta e desce com o peso todo. Onde ele cai, o chão responde.',
+  'narrativa.skill.salto_esmagador': 'O Guerreiro bate a arma aos pés. O tremor corre pelo chão e abre uma fenda na mira.',
 
   // ----- Mago.
   'narrativa.skill.lanca_de_gelo': 'O Mago solta de uma vez tudo o que vinha juntando, numa linha que atravessa a sala.',
-  'narrativa.skill.raio_em_cadeia': 'Um projétil que pensa: procura o alvo, acerta e ainda quer o próximo.',
+  'narrativa.skill.raio_em_cadeia': 'O Mago concentra uma faísca na ponta dos dedos e dispara um míssil arcano contra o alvo.',
   'narrativa.skill.nova_glacial': 'O Mago escreve um círculo no chão. Dentro dele, vale a lei que ele quiser — de costume, o frio.',
   'narrativa.skill.afinidade_elemental': 'O Mago para de lançar o elemento e passa a ser o elemento, por um tempo.',
   'narrativa.skill.sobrecarga_arcana': 'A magia mais cara do livro: junta-se devagar, e quando cai, cai sobre tudo.',
-  'narrativa.skill.orbe_instavel': 'Uma esfera de força que o Mago solta e deixa andar. Ela fere o que encontra pelo caminho.',
+  'narrativa.skill.orbe_instavel': 'Uma esfera de força se contrai na célula escolhida e explode, atingindo quem estiver ao redor.',
 
   // ----- Arqueiro.
   'narrativa.skill.flecha_perfurante': 'O arco fica retesado um instante a mais. Essa flecha não foi feita para parar no primeiro.',
@@ -103,7 +103,7 @@ export const textosNarrativas = {
   'narrativa.skill.dardo_funesto': 'O Necromante abre um círculo no ar e dele sai a seta, levando um pouco de cada alma que atravessa.',
   'narrativa.skill.comando_sepulcral': 'Uma palavra, e os mortos mudam de alvo. Eles não discutem.',
   'narrativa.skill.ceifa_de_almas': 'A foice passa pelos vivos e leva o que os mantém de pé; o que sobra é puxado para perto.',
-  'narrativa.skill.mortalha_funebre': 'Os servos se põem na frente do golpe. Para isso foram erguidos.',
+  'narrativa.skill.mortalha_funebre': 'O Necromante se envolve em um véu que intercepta projéteis e envenena quem o atinge de perto.',
   'narrativa.skill.explosao_cadaverica': 'Um morto ainda serve uma última vez: o Necromante desfaz o corpo de uma só vez, no meio dos inimigos.',
   'narrativa.skill.levante_profano': 'O chão devolve o que recebeu. Os mortos se levantam e ficam enquanto o Necromante mandar.',
 
@@ -113,7 +113,7 @@ export const textosNarrativas = {
   'narrativa.skill.mergulho': 'A ordem mais simples: aquele ali. O companheiro vai com tudo o que tem.',
   'narrativa.skill.garras_cegantes': 'O companheiro não solta. Enquanto ele segura, a presa não vai a lugar nenhum.',
   'narrativa.skill.vigia': 'Quem anda no mato sabe onde o inimigo vai pisar, e deixa algo esperando ali.',
-  'narrativa.skill.rasante': 'O Aventureiro sobe no companheiro e os dois atravessam a linha inimiga juntos.',
+  'narrativa.skill.rasante': 'Ao comando do Aventureiro, o companheiro investe em linha contra os inimigos.',
   'narrativa.skill.tempestade_de_penas': 'O chamado vai longe, e o que responde não é um só.',
   'narrativa.skill.retorno_ao_punho': 'Quando tudo dá errado, o corpo sabe o que fazer antes da cabeça.',
 

@@ -7,6 +7,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { centroDaCelula, type Projecao } from './projecao';
+import { aspectoDoCampo, desenharMuralha } from './campos-comuns';
 import { desenharFormaCombo } from './desenhos-combo';
 
 export const VISUAIS_COMBO = new Map(dados.combos.map((c) => [c.id, c.visual]));
@@ -34,18 +35,23 @@ export class CamadaCombosTaticos {
       if (c.ateTick <= estado.tick) continue;
       const p = projetar(c.x, c.y);
       if (c.tipo === 'muralha') {
-        g.poly([p.x - 19, p.y + 6, p.x - 19, p.y - 19, p.x + 17, p.y - 23, p.x + 19, p.y + 6]).fill({ color: 0x786657, alpha: .9 }).stroke({ color: 0xc2a78b, width: 2 });
-        g.moveTo(p.x - 17, p.y - 5).lineTo(p.x + 17, p.y - 7).stroke({ color: 0xc2a78b, alpha: .7, width: 1 });
+        desenharMuralha(g, c.habilidadeId, p.x, p.y);
       } else {
+        const { forma, cor } = aspectoDoCampo(c);
         // Contorno celular mostra o alcance de gameplay, inclusive em qualidade mínima.
         for (let y = -c.raio; y <= c.raio; y++) for (let x = -c.raio; x <= c.raio; x++) {
           const a = this.projecao().projetar((c.x + x) * 48, (c.y + y) * 48);
           const b = this.projecao().projetar((c.x + x + 1) * 48, (c.y + y) * 48);
           const z = this.projecao().projetar((c.x + x + 1) * 48, (c.y + y + 1) * 48);
           const d = this.projecao().projetar((c.x + x) * 48, (c.y + y + 1) * 48);
-          g.poly([a.x,a.y,b.x,b.y,z.x,z.y,d.x,d.y]).fill({ color: c.tipo === 'cura' ? 0x70cfa8 : 0x73ad66, alpha: .07 }).stroke({ color: c.tipo === 'cura' ? 0x70cfa8 : 0x73ad66, alpha: .3, width: 1 });
+          if (forma === 'fissuras') {
+            const meio = projetar(c.x+x,c.y+y);
+            const altura = this.reduzido() ? 5 : 5 + 2 * Math.sin(agora / 200 + x + y);
+            g.moveTo(meio.x-4,meio.y).lineTo(meio.x-2,meio.y-altura).stroke({ color: cor, alpha: .65, width: 1.5 });
+          }
+          g.poly([a.x,a.y,b.x,b.y,z.x,z.y,d.x,d.y]).fill({ color: cor, alpha: .07 }).stroke({ color: cor, alpha: .3, width: 1 });
         }
-        desenharFormaCombo(g, c.tipo === 'cura' ? 'selo' : 'bolhas', p.x, p.y, 18, 0, c.tipo === 'cura' ? 0x70cfa8 : 0x73ad66, .65);
+        desenharFormaCombo(g, forma, p.x, p.y, 18, forma === 'espiral' && !this.reduzido() ? agora / 900 : 0, cor, .75);
       }
     }
     this.ativos = this.ativos.filter((a) => agora - a.inicio < (VISUAIS_COMBO.get(a.id)?.duracaoMs ?? 800));

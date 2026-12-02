@@ -2,7 +2,11 @@
 // `visual.assinatura` aceita (o parser confere) e os toques de `visual.variante`. O desenho de cada uma fica no render
 // (render/vfx/assinaturas.ts), que precisa cobrir todos os nomes daqui.
 
+import { ASSINATURAS_CRIATURAS } from './assinaturas-criaturas';
+
 export const ASSINATURAS_VISUAIS = [
+  'golpe_de_execucao', 'tiro_de_supressao', 'mordida_do_lobo', 'esmagada_do_urso', 'rosnar_do_lobo', 'rugido_do_urso', 'garras_de_captura', 'carga_do_lobo', 'carga_do_urso', 'chamado_da_matilha', 'instinto_de_sobrevivencia', 'armadilha_do_explorador',
+  ...ASSINATURAS_CRIATURAS,
   // Fogo.
   'bola_de_fogo', 'bola_de_fogo_projetil', 'explosao_de_fogo', 'lamina_em_brasa', 'ciclone_de_fogo', 'anel_de_chamas',
   'pilar_de_fogo', 'rastro_de_fogo', 'meteoro', 'chuva_de_brasas', 'lanca_chamas', 'risco_de_fogo', 'mao_em_chamas',
@@ -27,7 +31,7 @@ export const ASSINATURAS_VISUAIS = [
   // 07/11/2026 (D-136): a lança de osso que sai do peito do morto.
   'lanca_de_osso',
   'juizo_das_trevas',
-  'comando_sepulcral', 'golpe_sombrio', 'raio_vampirico', 'passo_sombrio', 'veu_da_noite', 'troca_sombria', 'invocacao',
+  'comando_sepulcral', 'golpe_sombrio', 'raio_vampirico', 'dardo_de_sangue', 'passo_sombrio', 'veu_da_noite', 'troca_sombria', 'invocacao',
   'campo_de_ossos', 'hoste_espectral', 'marca_sombria', 'peste',
   // Arcano e psíquico.
   'dardo_arcano', 'seta_arcana', 'flecha_arcana', 'orbe_instavel', 'piscar', 'mente_partida', 'agulha_mental',

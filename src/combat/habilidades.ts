@@ -62,6 +62,7 @@ export type Variante = (typeof VARIANTES)[number];
 
 /** Marco 24: o que uma variante muda — os ajustes de um marco, mais a conjuração, o elemento e efeitos trocados. */
 export interface AjusteDeVariante extends MarcoDeNivel {
+  assinatura?: AssinaturaVisual;
   conjuracaoPct: number;
   elemento: Elemento | null;
   /** Efeitos que substituem os do mesmo tipo (a Investida que avança 4, o arco do Contragolpe que vira 360°). */
@@ -386,11 +387,12 @@ function lerVariantes(l: Leitor, v: unknown): Partial<Record<Variante, AjusteDeV
     const n = (campo: string, min: number, max: number) => (m[campo] === undefined ? 0 : l.numero(m, campo, { min, max }));
     const elemento = m.elemento === undefined ? null : ehElemento(m.elemento) ? m.elemento : null;
     if (m.elemento !== undefined && !elemento) l.erro(`variantes.${k}: elemento desconhecido`);
-    const resto = Object.fromEntries(Object.entries(m).filter(([c]) => !['conjuracaoPct', 'elemento', 'trocar', 'nome', 'forma', 'substituir'].includes(c)));
+    const resto = Object.fromEntries(Object.entries(m).filter(([c]) => !['conjuracaoPct', 'elemento', 'trocar', 'nome', 'forma', 'substituir', 'assinatura'].includes(c)));
     const base = lerMarcos(l, { 2: { ...resto, texto: m.texto ?? k } })[2];
     if (!base) continue;
     saida[k as Variante] = {
       ...base,
+      ...(m.assinatura !== undefined && { assinatura: l.opcao(m, 'assinatura', ASSINATURAS_VISUAIS) }),
       conjuracaoPct: n('conjuracaoPct', -100, 200),
       elemento,
       trocar: m.trocar === undefined ? [] : normalizarEfeitos(l.lista(m, 'trocar'), l),

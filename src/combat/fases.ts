@@ -10,10 +10,10 @@ import type { Entidade } from '../entities/entidade';
 import { celulaOcupada } from './geometria';
 
 /** Agenda a habilidade `chave` de `ator` contra `alvo` (entidade ou célula) daqui a `atrasoMs`. */
-export function agendarFase(estado: EstadoJogo, ator: Entidade, chave: string, alvo: Entidade | Celula | null, atrasoMs: number): void {
+export function agendarFase(estado: EstadoJogo, ator: Entidade, chave: string, alvo: Entidade | Celula | null, atrasoMs: number, origem?: Celula): void {
   const ehEntidade = alvo !== null && 'id' in alvo;
   const c = ehEntidade ? celulaOcupada(alvo) : (alvo ?? celulaOcupada(ator));
-  (estado.fases ??= []).push({ atorId: ator.id, chave, alvoId: ehEntidade ? alvo.id : null, x: c.x, y: c.y, tick: estado.tick + ticksDe(atrasoMs) });
+  (estado.fases ??= []).push({ atorId: ator.id, chave, alvoId: ehEntidade ? alvo.id : null, x: c.x, y: c.y, ...(origem && { origemX: origem.x, origemY: origem.y }), tick: estado.tick + ticksDe(atrasoMs) });
 }
 
 /** Tira do estado as fases que vencem neste tick, na ordem em que foram agendadas. */

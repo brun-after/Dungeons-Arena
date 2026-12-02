@@ -8,6 +8,7 @@ import type { EstadoJogo } from '../core/estado';
 import { centroNoChao } from './projecao';
 import { posicaoNoPasso, type Entidade, type PontoVisual } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
+import { desenharArmadilhaEspecial } from './bestiario-chao';
 import { anelDoDesarme, armadilhaExposta, circuloDeConjuracao, graficosDoChao, RunasDePe } from './armadilhas-visual';
 import type { OpcoesEmPe } from './objetos';
 import type { Habilidade } from '../combat/habilidades';
@@ -77,8 +78,11 @@ export class CamadaFluxo {
     const brilho = this.armadilhas.brilho.clear();
     for (const a of estado.armadilhas) {
       const exposta = armadilhaExposta(a, idLocal, local);
-      if (!exposta) continue;
-      circuloDeConjuracao(traco, brilho, a, tMs, exposta === 'propria', a.inerteAteTick > estado.tick, 1, proj);
+      const giz = a.habilidadeId === 'runa_do_medroso' || a.habilidadeId === 'leitura_armadilha';
+      if (!exposta && a.habilidadeId !== 'runa_do_medroso') continue;
+      if (giz) desenharArmadilhaEspecial(traco, centroNoChao(proj, a.x, a.y), a.habilidadeId!, a.inerteAteTick > estado.tick);
+      else if (a.habilidadeId !== 'armar_teia') circuloDeConjuracao(traco, brilho, a, tMs, exposta === 'propria', a.inerteAteTick > estado.tick, 1, proj,
+        a.habilidadeId?.startsWith('armadilha_') && !a.permanente ? Math.min(1, (a.ateTick - estado.tick) / 7) : 1);
       const i = local?.interacao;
       if (exposta === 'hostil' && i?.tipo === 'desarme' && i.objetoId === String(a.id)) {
         anelDoDesarme(traco, a, Math.max(0, Math.min(1, 1 - (i.ateTick - estado.tick) / Math.max(1, this.ticksDesarme()))), proj);

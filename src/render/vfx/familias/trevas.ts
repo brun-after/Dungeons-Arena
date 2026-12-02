@@ -3,7 +3,7 @@
 // círculo de onde os mortos levantam, os fios de vida verdes e os olhos que acendem nos servos.
 
 import type { DefAssinatura } from '../cena';
-import { arcoDeGolpe, brotar, circuloNoChao, clarao, ondaDeChoque, orbitar, PX, sortear, tremido, tween } from '../blocos';
+import { arcoDeGolpe, brotar, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, PX, sortear, tremido, tween } from '../blocos';
 import { em, fumacaEscura, nevoa } from '../emissoes';
 import { sai } from '../pincel';
 import type { Emissao } from '../../presets-particula';
@@ -152,13 +152,13 @@ export const TREVAS = {
   explosao_cadaverica: {
     familia: 'trevas',
     conjuracao: CONJURA_TREVAS,
-    impacto: [OSSOS(8, { velocidade: [140, 260] }), SANGUE(8), SOMBRA(3)],
-    marca: 'poca_sangue',
     camera: 'leve',
-    aoAcertar: (c, a) => {
-      if (a.indice > 0) return;
-      ondaDeChoque(c, a.ate, 0x9a6ad0, 1.4, 380);
-      tween(c, { textura: 'brasa', de: a.ate, s: [0.8, 3], a: [0.9, 0], cor: 0x7d3c98, aditivo: true, ms: 280, curva: sai });
+    naArea: (c, a) => {
+      const p = a.centro;
+      ondaDeChoque(c, p, a.cor, a.raio, 380);
+      c.particulas.emitirLista([OSSOS(8, { velocidade: [140, 260] }), SANGUE(8), SOMBRA(3)], p.x, p.y, a.cor);
+      c.marca('poca_sangue', p.x, p.y, 0x862638, 1.2, 2400);
+      tween(c, { textura: 'brasa', de: p, s: [0.8, 3], a: [0.9, 0], cor: 0x7d3c98, aditivo: true, ms: 280, curva: sai });
     },
   },
   /** Levante profano: o círculo rúnico no chão e os mortos emergindo (mãos e almas). */
@@ -205,6 +205,18 @@ export const TREVAS = {
     aoAcertar: (c, a) => {
       arcoDeGolpe(c, a.de, a.ate, a.cor, 1.2 * a.escala, 1, 200);
       arcoDeGolpe(c, a.de, a.ate, 0x2a0a3a, 1.4 * a.escala, -1, 260);
+    },
+  },
+  dardo_de_sangue: {
+    familia: 'trevas',
+    corpo: [em({ textura: 'estilhaco', quantidade: 1, vidaMs: [60, 85], direcao: 'orientada', escala: [0.75, 0.18], cor: 0xd83040 })],
+    rastro: [SANGUE(1)],
+    impacto: [SANGUE(4)],
+    aoAcertar: (c, a) => {
+      if (!a.de) return;
+      const dx = a.ate.x - a.de.x, dy = a.ate.y - a.de.y;
+      const d = Math.hypot(dx, dy) || 1;
+      feixe(c, a.ate, { x: a.ate.x + dx / d * .35, y: a.ate.y + dy / d * .35 }, 0xd83040, .1, 160);
     },
   },
   /** Raio vampírico: o feixe de sangue que vai ao alvo e as gotas que voltam para quem lança. */

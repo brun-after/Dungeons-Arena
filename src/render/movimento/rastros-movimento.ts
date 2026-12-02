@@ -148,7 +148,7 @@ export class RastrosDeMovimento {
       const d = e.invocacao?.descarga;
       if (d && d.golpes > 0 && d.ateTick > estado.tick) this.descarga(chao, ar, this.o.posicao(e), this.o.corDaPonta(d.ponta), agoraMs, reduzido);
       const m = mc?.modo;
-      if (!m) continue;
+      if (!m || (m.tipo === 'camuflado' && !aliado)) continue;
       const pos = this.o.posicao(e);
       if (m.tipo === 'nevoa') {
         const membros = [e, ...estado.entidades.filter((s) => !s.morto && s.invocacao?.donoId === e.id && naNevoa(s, estado))];
@@ -158,7 +158,7 @@ export class RastrosDeMovimento {
         this.cordaDoBalanco(ar, e, pos, m);
       } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'montado' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
-        this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.tipo === 'montado' && m.pesada ? 70 : 110, ultima);
+        this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.tipo === 'montado' && (m.disparada || m.pesada) ? 70 : 110, ultima);
       }
     }
     this.nevoa.quadro(nuvens, agoraMs, reduzido);

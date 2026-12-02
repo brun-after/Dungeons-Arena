@@ -146,6 +146,7 @@ export function naParede(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil
       p.dirX = -p.dirX;
       p.dirY = -p.dirY;
     }
+    if (p.habilidadeId === 'caco_de_vidro') saida.push({ t: 'vidroRefletiu', tick: estado.tick, fonteId: p.donoId, x: p.x, y: p.y, dirX: p.dirX, dirY: p.dirY });
     v.paredes--;
     p.restante = Math.max(p.restante, 3);
     // Quem já foi atingido pode levar de novo depois da tabela.

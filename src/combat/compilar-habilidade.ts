@@ -242,6 +242,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
   let conjuracao = 1;
   let trocados: EfeitoCanonico[] = [];
   // Marco 40 (D-165): o nome e a forma de atingir que a variante troca (a última que troca vale).
+  let assinaturaDaVariante: AjusteDeVariante['assinatura'];
   let nomeDaVariante: string | null = null;
   let formaDaVariante: AjusteDeVariante['forma'] = null;
   let substituir = false;
@@ -260,6 +261,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     if (m.elemento) elemento = m.elemento;
     extras.push(...m.efeitos);
     trocados = [...trocados.filter((t) => !m.trocar.some((x) => x.tipo === t.tipo)), ...m.trocar];
+    if (m.assinatura) assinaturaDaVariante = m.assinatura;
     if (m.nome) nomeDaVariante = m.nome;
     if (m.forma) formaDaVariante = m.forma;
     if (m.substituir) substituir = true;
@@ -285,6 +287,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     saltos: b.saltos,
     escalaVisual: 1 + 0.15 * (rank - 1),
   };
+  if (assinaturaDaVariante && h.visual) h.visual = { ...h.visual, assinatura: assinaturaDaVariante };
   if (nomeDaVariante) h.nome = nomeDaVariante;
   if (formaDaVariante) Object.assign(h, formaDaVariante);
   if (cargas > 1) h.cargas = Math.min(6, cargas);

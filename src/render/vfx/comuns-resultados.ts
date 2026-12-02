@@ -1,0 +1,147 @@
+import type { Habilidade } from '../../combat/habilidades';
+import type { Barramento } from '../../core/events';
+import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
+import { brotar, clarao, feixe, ondaDeChoque, tween } from './blocos';
+import type { Acerto, AreaVfx, P } from './cena';
+import type { DiretorVfx } from './diretor';
+import type { TexturaRica } from './texturas';
+import { visualDe } from '../visual-habilidade';
+
+const COR_VIDA = 0x91ecc3;
+const COR_MANA = 0x83caff;
+const nucleoDe = (id: string) => id.split('_', 1)[0] ?? '';
+
+// Estes gestos têm um momento ou destinatário próprio, descrito pelos eventos abaixo.
+const GESTOS_DE_RESULTADO = new Set(['muro', 'campo', 'armadilha', 'marca', 'prisao', 'amarra', 'escudo', 'maldicao', 'cura', 'dreno', 'feixe', 'fio', 'recuo', 'investida', 'invocar', 'detonar']);
+export function usaGestoGenerico(h: Habilidade, nucleo: string): boolean {
+  return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo'
+    && !(nucleo === 'fragmentos' && h.entrega?.corpo !== 'graos');
+}
+
+export function areaPelaSimulacao(h: Habilidade, nucleo?: string): boolean {
+  return h.id !== 'prisao_terra' && !!nucleo && ['muro', 'campo', 'armadilha', 'recuo', 'investida', 'invocar', 'feixe', 'fio', 'prisao', 'marca', 'amarra', 'escudo', 'cura'].includes(nucleo);
+}
+
+/** Sinal breve em cada célula da área confirmada. O ponto de impacto não deixa um terreno jogável fictício. */
+export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolean {
+  if (h.id === 'prisao_terra') {
+    for (const p of area.celulas) ondaDeChoque(d.cena(), p, area.cor, .35, 240);
+    return true;
+  }
+  if (h.tags.includes('gerada')) {
+    const c = d.cena();
+    const textura: TexturaRica = h.elemento === 'gelo' ? 'gelo' : h.elemento === 'fogo' ? 'chama0' : h.elemento === 'veneno' ? 'gota_viva' : h.elemento === 'raio' ? 'estilhaco' : 'olho';
+    for (const p of area.celulas) {
+      const distancia = Math.max(Math.abs(p.x-area.origem.x), Math.abs(p.y-area.origem.y));
+      const atrasoMs = area.tipoArea === 'linha' || area.tipoArea === 'cone' ? Math.min(150, distancia * 22) : 0;
+      tween(c, { textura, de: p, s: [.2, .55], a: [.9, 0], subir: -5, cor: area.cor, aditivo: true, ms: 240, atrasoMs });
+    }
+    return true;
+  }
+  if (h.id === 'explosao_sagrado') {
+    brotar(d.cena(), area.mira, 'feixe', area.cor, 1.3, 370, true);
+    ondaDeChoque(d.cena(), area.mira, area.cor, area.raio + .3, 330);
+    return true;
+  }
+  if (h.id === 'chuva_veneno' || h.id === 'grito_trevas' || h.id === 'nova_sagrado') return true;
+  if (nucleoDe(h.id) === 'detonar') {
+    brotar(d.cena(), area.mira, 'feixe', area.cor, 1, 370, true);
+    return true;
+  }
+  return false;
+}
+
+export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | undefined, a: Acerto, ev: EventosDaSimulacao['impacto']): boolean {
+  if (h.tags.includes('gerada') && (h.politicaImpacto === 'area' || h.elemento === 'psiquico' && h.politicaImpacto === 'contato')) {
+    if (!ev.falha && !ev.imune && !ev.absorveu) clarao(d.cena(), a.ate, a.cor, .55, 130);
+    return true;
+  }
+  if (!nucleo) return false;
+  if (ev.falha || ev.imune || ev.absorveu) return true;
+  const c = d.cena();
+  if (ev.saltoDeId && a.de) {
+    feixe(c, a.de, a.ate, a.cor, .12, 190);
+    clarao(c, a.ate, a.cor, .6, 135);
+    return true;
+  }
+  if (h.id === 'cura_trevas') return false; // A assinatura conserva as quatro gotas que voltam.
+  if (h.id === 'grito_trevas' || areaPelaSimulacao(h, nucleo) || nucleo === 'maldicao' || nucleo === 'dreno' || h.id === 'chuva_veneno' || h.id === 'nova_sagrado' || h.id === 'explosao_sagrado') {
+    if (ev.dano > 0) {
+      if (nucleo === 'dreno' && a.de) feixe(c, a.de, a.ate, a.cor, .12, 160);
+      clarao(c, a.ate, a.cor, .75, 170);
+    }
+    if (ev.cura > 0) {
+      if (h.id === 'cura_fogo') tween(c, { textura: 'brasa', de: a.ate, cor: 0xffa664, s: [.7, .1], a: [.85, 0], ms: 270 });
+      d.nucleo('cura', { de: null, em: a.ate, cor: COR_VIDA, raio: 0 });
+    }
+    return true;
+  }
+  return false;
+}
+
+const TRACOS: Readonly<Record<string, TexturaRica>> = {
+  congelado: 'gelo', enraizado: 'espinho', sem_movimento: 'algema', atordoar: 'cintilar', resfriado: 'estilhaco',
+  marcado: 'mira_alvo', exposto: 'olho', eletrizado: 'estilhaco', envenenado: 'gota_viva', cego: 'olho',
+  aterrorizado: 'alma', bonus_dano: 'runa0', acelerado: 'estilhaco', fantasma: 'alma', purificar: 'cintilar',
+};
+export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d: DiretorVfx, pos: (id: string) => P | null,
+  buscar: (id: string) => Habilidade | undefined, comum: (id: string) => boolean): void {
+  bus.on('efeitoAplicado', ev => {
+    const id = ev.habilidadeId;
+    if (!id || !comum(id)) return;
+    const h = buscar(id), p = pos(ev.alvoId);
+    if (!h || !p) return;
+    const n = nucleoDe(id), cor = visualDe(h).cor;
+    if (ev.tipo === 'escudo') { d.nucleo('escudo', { de: null, em: p, cor, raio: 0 }); return; }
+    const textura = TRACOS[ev.tipo];
+    if (!textura || !['amarra', 'prisao', 'maldicao', 'marca', 'grito', 'postura', 'escudo', 'cura'].includes(n)) return;
+    if (n === 'marca' && id === 'marca_raio' && ev.tipo === 'exposto') return;
+    if (n === 'marca') d.nucleo('marca', { de: null, em: p, cor, raio: 0 });
+    brotar(d.cena(), p, textura, cor, .55, 290, true);
+  });
+  bus.on('efeitoResultado', ev => {
+    const id = ev.habilidadeId, p = pos(ev.alvoId);
+    if (!id || !p || !comum(id)) return;
+    if (ev.cura > 0) d.nucleo('cura', { de: null, em: p, cor: COR_VIDA, raio: 0 });
+    if (ev.mana > 0) brotar(d.cena(), p, 'runa2', COR_MANA, .65, 320, true);
+    if (ev.dano > 0 && id === 'marca_fogo') clarao(d.cena(), p, 0xff993f, 1.2, 220);
+  });
+  bus.on('deslocado', ev => {
+    const id = ev.habilidadeId;
+    if (!id || !comum(id) || ev.id !== ev.origemId) return;
+    const n = nucleoDe(id), h = buscar(id);
+    if (!h || (n !== 'recuo' && n !== 'investida')) return;
+    const de = { x: ev.deX, y: ev.deY }, em = { x: ev.paraX, y: ev.paraY }, cor = visualDe(h).cor;
+    if (n === 'recuo') {
+      const textura = id === 'recuo_fisico' ? 'fumaca1' : id === 'recuo_gelo' ? 'geada' : 'alma';
+      tween(d.cena(), { textura, de, s: [.75, 1], a: [.8, 0], noChao: id === 'recuo_gelo', cor, ms: 400 });
+      if (id === 'recuo_gelo') feixe(d.cena(), de, em, cor, .11, 220);
+    } else {
+      d.nucleo(n, { de, em, cor, raio: 0 });
+      if (id === 'investida_fogo' || id === 'investida_terra') {
+        const passos = Math.max(Math.abs(em.x-de.x), Math.abs(em.y-de.y));
+        for (let i = 1; i <= passos; i++) {
+          const p = { x: de.x + (em.x-de.x)*i/passos, y: de.y + (em.y-de.y)*i/passos };
+          tween(d.cena(), { textura: id === 'investida_fogo' ? 'chama0' : 'rachadura', de: p, s: [.55, .2], a: [.75, 0], cor, ms: 260, noChao: true });
+        }
+      }
+    }
+  });
+  bus.on('invocou', ev => {
+    const id = ev.habilidadeId;
+    if (!id?.startsWith('invocar_') || !comum(id)) return;
+    const h = buscar(id), p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.id);
+    if (h && p) d.nucleo('invocar', { de: null, em: p, cor: visualDe(h).cor, raio: 0 });
+  });
+  bus.on('eloDeForma', ev => {
+    const h = ev.habilidadeId && buscar(ev.habilidadeId);
+    if (!h || !ev.consumidas) return;
+    const vistos = new Set<string>();
+    for (const p of ev.consumidas) {
+      const k = p.x + ',' + p.y;
+      if (vistos.has(k)) continue;
+      vistos.add(k);
+      brotar(d.cena(), p, 'feixe', visualDe(h).cor, .7, 280, true);
+    }
+  });
+}

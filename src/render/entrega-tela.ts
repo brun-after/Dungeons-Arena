@@ -10,6 +10,8 @@ import type { Habilidade } from '../combat/habilidades';
 import type { EstadoJogo, Projetil } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
+import { crescimentoDoFungo, desenharFungo, ehFungo } from './bestiario-chao';
+import { desenharEstadosComuns } from './estados-comuns';
 import { ChaoDaEntrega } from './chao-da-entrega';
 import type { SistemaParticulas } from './particulas';
 import { centroDaCelula } from './projecao';
@@ -57,11 +59,17 @@ export class EntregaNaTela {
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => Ponto): void {
     this.chao.clear();
     this.ar.clear();
+    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); });
     for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
     for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);
     // 21/11/2026: o chão da entrega com a matéria do elemento (cristais, brasa, bolhas), não um clarão chapado.
     const vivos = new Set<number>();
     for (const s of estado.solos ?? []) {
+      if (ehFungo(s.habilidadeId)) {
+        const solo = this.o.habilidades(s.chave)?.variacao?.solo;
+        if (solo) desenharFungo(this.ar, this.chao, this.o.particulas.noChao(s.x, s.y), centroDaCelula(s.x, s.y), s.raio, crescimentoDoFungo(s.proximoTick, estado.tick, solo.atrasoMs));
+        continue;
+      }
       if (!s.entrega) continue;
       const c = this.cor(s.chave);
       if (!c) continue;
@@ -99,7 +107,7 @@ export class EntregaNaTela {
   private projetil(p: Projetil, estado: EstadoJogo, agoraMs: number): void {
     const r = p.rota;
     const c = this.cor(p.chave);
-    if (!r || !c) return;
+    if (!r || !c || c.h.id.startsWith('armadilha_')) return;
     const e = p.entrega ?? c.h.entrega;
     const z = pontoEm(r, p.t ?? 0).z;
     const esperando = (p.saiEm ?? 0) > estado.tick;
@@ -167,12 +175,13 @@ export class EntregaNaTela {
       this.ar.circle(a.x, a.y, CELULA_PX * (0.28 + 0.05 * Math.sin(agoraMs / 60))).stroke({ width: 2, color: clarear(k.cor, 0.5), alpha: 0.8 });
       return;
     }
-    const alvo = c.alvoId ? estado.entidades.find((x) => x.id === c.alvoId) : undefined;
-    const ate = alvo ? posicao(alvo) : { x: c.miraX, y: c.miraY };
+    if (!c.ponta) return;
+    const alvo = c.ponta.alvoId ? estado.entidades.find((x) => x.id === c.ponta?.alvoId) : undefined;
+    const ate = alvo ? posicao(alvo) : c.ponta;
     const b = this.noAr(ate.x, ate.y, 0.1);
     const exposicao = alvo ? (c.exposicao[alvo.id] ?? 0) / 60 : 0;
     const respira = 1 + 0.18 * Math.sin(agoraMs / 70);
-    const largura = (6 + 6 * exposicao) * respira;
+    const largura = (k.h.id.startsWith('fio_') ? 2 + 2 * exposicao : 5 + 4 * exposicao) * respira;
     this.ar.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: largura * 2.2, color: k.cor, alpha: 0.18 });
     this.ar.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: largura, color: k.cor, alpha: 0.55 });
     this.ar.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: Math.max(1.5, largura * 0.3), color: clarear(k.cor, 0.8), alpha: 0.95 });

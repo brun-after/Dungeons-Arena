@@ -54,6 +54,8 @@ export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     diretor.gesto(gestoDaRessonancia(ev.ressonancia), { de: pos(ev.id), em: pos(ev.alvoId) ?? { x: ev.x, y: ev.y }, cor: COR_DA_RESSONANCIA.get(ev.ressonancia) ?? 0xffffff });
   });
   bus.on('comboFeito', (ev) => {
+    // A assinatura destas três etapas começa no impacto que a simulação agendou.
+    if (ev.combo === 'tempestade_de_aco' || ev.combo === 'enxame_arcano' || ev.combo === 'orbita') return;
     const g = gestoDoCombo(ev.combo);
     if (!g) return;
     const em = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : ((ev.alvoId ? pos(ev.alvoId) : null) ?? pos(ev.id));

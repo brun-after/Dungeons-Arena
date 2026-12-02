@@ -6,6 +6,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import type { Entidade } from '../entities/entidade';
+import { aplicarEfeito } from './efeitos';
 import { raioAreaDaEncarnacao } from './encarnacao-efeitos';
 import { alvosDaForma, celulasDaForma, deSuporte, deslocaQuemConjura } from './formas';
 import { chebyshev, celulaOcupada } from './geometria';
@@ -21,7 +22,23 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   // D-125: a investida acerta a trajetória toda, a partir de onde saiu, passando pelas paredes como o dash.
   const atravessa = ctx.balance.movimento.dashAtravessaParedes && deslocaQuemConjura(hab);
   const barreira = atravessa ? (c: Celula) => c.x < 0 || c.y < 0 || c.x >= ctx.fase.largura || c.y >= ctx.fase.altura || !!muralhaEm(estado, c.x, c.y) : undefined;
-  const celulas = celulasDaForma(raioAreaDaEncarnacao(ctx, ator, hab, estado.tick), partida, mira, ctx.fase, barreira);
+  const area = raioAreaDaEncarnacao(ctx, ator, hab, estado.tick);
+  const celulas = celulasDaForma(area, partida, mira, ctx.fase, barreira);
+  if (hab.tags.includes('gerada') || hab.id === 'prisao_terra' || ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate') || hab.id === 'inspirar_fornalha' || hab.id === 'salto_do_duende' || hab.id === 'chuva_de_flechas' || hab.id === 'sobrecarga_arcana') {
+    saida.push({ t: 'faseLancada', tick: estado.tick, acaoId: base.acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas, ...(hab.tags.includes('ultimate') && deslocaQuemConjura(hab) && { destinoConjurador: celulaOcupada(ator) }) });
+  }
+  if (hab.id === 'ult_santuario') {
+    const interior = celulas.filter(p => chebyshev(p, mira) < area.raioArea);
+    const borda = celulas.filter(p => chebyshev(p, mira) === area.raioArea);
+    const amparo: Habilidade = { ...hab, politicaAlvo: 'aliados', formulaDano: null, efeitos: [] };
+    const prisao: Habilidade = { ...hab, formulaCura: null };
+    const aliados = alvosDaForma(estado, ctx, ator, amparo, interior);
+    const hostis = alvosDaForma(estado, ctx, ator, prisao, borda);
+    aliados.forEach((e, indice) => aplicarImpacto(estado, ctx, e, { ...base, hab: amparo, indice, secundario: indice > 0 }, saida));
+    hostis.forEach((e, indice) => aplicarImpacto(estado, ctx, e, { ...base, hab: prisao, indice: indice + aliados.length, secundario: indice > 0 }, saida));
+    return [...aliados, ...hostis];
+  }
+  if (hab.id === 'ult_peregrino') hab = { ...hab, politicaAlvo: 'aliados' };
   const atingidos = alvosDaForma(estado, ctx, ator, hab, celulas);
   // Marco 26 (D-113): a área quebra os quebráveis que pega.
   if (!deSuporte(hab)) quebrarEm(estado, ctx, celulas, ator, saida);
@@ -31,5 +48,9 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   });
   // Marco 40 (13/11/2026, D-161): a área que salta (as leituras de estilo) pula do alvo principal para os de fora.
   if (principal && hab.saltos) saltar(estado, ctx, ator, hab, principal, hab.saltos.quantidade, { ...base, hab }, atingidos.map((e) => e.id), saida);
+  if (hab.id === 'ult_renascer') {
+    const levantar = hab.efeitos.find(ef => ef.tipo === 'levantar');
+    if (levantar) aplicarEfeito(estado, ctx, ator, levantar, { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id, acaoId: base.acaoId }, mira, saida);
+  }
   return atingidos;
 }

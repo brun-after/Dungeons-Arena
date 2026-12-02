@@ -39,9 +39,13 @@ function andamento(causa: CausaDeslocamento, t: number): number {
 export class Deslizes {
   private readonly ativos = new Map<string, Deslize>();
 
+  duracao(causa: CausaDeslocamento, de: PontoVisual, para: PontoVisual, msForcado?: number): number {
+    return msForcado ?? (causa === 'avanco' ? Math.max(DURACAO_MS.avanco, MS_POR_CELULA_AVANCO * Math.hypot(para.x - de.x, para.y - de.y)) : DURACAO_MS[causa]);
+  }
+
   /** Marco 40 (D-166): `msForcado`, a duração que a simulação mandou (o bote do lobo e do urso, na velocidade deles). */
   anotar(id: string, de: PontoVisual, para: PontoVisual, causa: CausaDeslocamento, agoraMs: number, atrasoMs = 0, msForcado?: number): void {
-    const ms = msForcado ?? (causa === 'avanco' ? Math.max(DURACAO_MS.avanco, MS_POR_CELULA_AVANCO * Math.hypot(para.x - de.x, para.y - de.y)) : DURACAO_MS[causa]);
+    const ms = this.duracao(causa, de, para, msForcado);
     if (ms <= 0) return;
     this.ativos.set(id, { de, para, inicio: agoraMs + atrasoMs, ms, causa });
   }

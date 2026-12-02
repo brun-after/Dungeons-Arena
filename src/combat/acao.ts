@@ -35,7 +35,8 @@ import { excedeLimite } from './efeitos-fluxo';
 import { alvosDaForma, celulasDaLinha, deSuporte } from './formas';
 import { quebrarEm } from './quebraveis';
 import { celulaOcupada, chebyshev } from './geometria';
-import { aplicarImpacto } from './golpe';
+import { aliadosEmVolta, aplicarImpacto, comPotencia } from './golpe';
+import { aoLancarUltimate } from './ultimates';
 import type { Habilidade } from './habilidades';
 import { rampaDeInvocacao } from './invocacoes';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
@@ -397,7 +398,7 @@ export function iniciarAcao(
     if (previa.raioArea !== hab.raioArea) ator.acao.raioCombo = previa.raioArea;
   }
   // Diagnóstico (18/10/2026): registra o custo real, inclusive de ações canceladas depois da cobrança.
-  saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida });
+  saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida, ...(hab.variacao?.multiplosACada && multiplosDaVez(ator, hab)?.quantidade === 3 && { preparaOrbital: true }) });
   return true;
 }
 
@@ -463,7 +464,7 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
     // Marco 25 (D-102): o golpe do falcão que chegou ao alvo é o lançamento completo da ação (só adiado).
     const origem = f.origemX !== undefined && f.origemY !== undefined ? { x: f.origemX, y: f.origemY } : undefined;
     if (f.acaoId !== undefined) lancar(estado, ctx, ator, hab, f.acaoId, mira, valido, saida, false, true, origem);
-    else lancar(estado, ctx, ator, hab, novoId(estado), mira, valido, saida, true);
+    else lancar(estado, ctx, ator, hab, novoId(estado), mira, valido, saida, true, false, origem);
   }
 }
 
@@ -558,6 +559,9 @@ function lancar(
   // 04/11/2026 (D-132): atacar de longe deixa um pouco lento, mais quanto mais longe está o alvo.
   if (!daFase && !falcaoChegou && hab.formulaDano && hab.politicaAlvo === 'hostil') aplicarRecuoDeDistancia(ator, mira, estado.tick, ctx);
   const multiplos = multiplosDaVez(ator, hab);
+  if (!daFase && hab.variacao?.giroACada && habilidadeBase.politicaImpacto !== 'area' && hab.politicaImpacto === 'area') {
+    saida.push({ t: 'variacaoDeArma', tick: estado.tick, fonteId: ator.id, variacao: 'giro', ...celulaOcupada(ator) });
+  }
   if (!daFase) contarBasico(ator, hab.id);
   if (hab.formulaDano) ator.efeitos = ator.efeitos.filter((f) => f.tipo !== 'veu_noturno');
   // Marco 18 (D-068, D-069): o combo (a habilidade anterior em até a janela) fortalece esta; os ganchos "ao usar"
@@ -569,7 +573,10 @@ function lancar(
     const tick = estado.tick;
     if (ator.efeitos.some((f) => f.ateTick > tick && REGISTRO_EFEITOS[f.tipo].criticoGarantido)) fonte = { ...fonte, d20Minimo: 20 };
     // Marco 27 (D-126): a riposta da Rapieira (levou um golpe há pouco) deixa o básico crítico.
-    if (consumirRiposta(estado, ator, hab)) fonte = { ...fonte, d20Minimo: 20 };
+    if (consumirRiposta(estado, ator, hab)) {
+      fonte = { ...fonte, d20Minimo: 20 };
+      saida.push({ t: 'variacaoDeArma', tick, fonteId: ator.id, variacao: 'riposta', ...celulaOcupada(ator) });
+    }
     ator.efeitos = ator.efeitos.filter((f) => !(REGISTRO_EFEITOS[f.tipo].criticoGarantido || REGISTRO_EFEITOS[f.tipo].someAoLancar === hab.tipoAtaque));
   }
   if (!daFase) {
@@ -601,6 +608,9 @@ function lancar(
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
   const partida = origemFixa ?? origemDaHabilidade(estado, ator, hab);
+  if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
+    saida.push({ t: 'faseLancada', tick: estado.tick, acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas: hab.politicaImpacto === 'proprio' ? [partida] : [] });
+  }
   if (hab.fenomeno) {
     if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
     else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
@@ -610,14 +620,22 @@ function lancar(
   // teleporte de quem conjura também (antes, só saíam a cada alvo atingido: sem ninguém na linha, nada de avanço).
   for (const ef of hab.efeitos) {
     const desloca = ef.em === 'conjurador' && REGISTRO_EFEITOS[ef.tipo].deslocaConjurador;
+    if (aoLancarUltimate(hab.id, ef.tipo)) {
+      if (ef.tipo === 'levantar') continue; // O caído retorna depois da cura coletiva, com 30% dos PV.
+      const destinos = ef.em === 'aliados' ? aliadosEmVolta(estado, ctx, ator) : [ator];
+      const ponto = hab.id === 'ult_peregrino' ? celulaOcupada(ator) : mira;
+      const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id, acaoId };
+      for (const destino of destinos) aplicarEfeito(estado, ctx, destino, comPotencia(ef, fonte.potencia), origem, ponto, saida);
+      continue;
+    }
     if ((!REGISTRO_EFEITOS[ef.tipo].aoLancar || chegaDepois(hab, ef)) && !desloca && !ehRetorno(ef)) continue; // D-212: o portador solta na chegada
     // Marco 24: a fase guarda o alvo da ação (o resto do lançamento cai em quem conjura, na célula mirada).
     // `em: conjurador` guarda a célula de onde quem lançou saiu (o eco do Piscar); a fase herda as variantes de agora.
-    if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);
+    if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' || ef.ref === 'ult_cometa_1' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);
     // D-125: quem avança sobre um alvo vai até onde ele está agora (ele pode ter andado durante a conjuração).
     // Marco 40 (13/11/2026, D-161): o retorno de quem conjura guarda a célula de partida (a Investida do Duelista).
-    else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { id: ator.id, x: partida.x, y: partida.y }, mira, saida);
-    else aplicarEfeito(estado, ctx, ator, ef, { id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
+    else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: partida.x, y: partida.y }, mira, saida);
+    else aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
   }
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {

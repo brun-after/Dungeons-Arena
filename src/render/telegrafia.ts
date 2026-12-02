@@ -1,3 +1,8 @@
+import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
+import { desenharEstadoDoBestiario, sinalDoEstado } from './estados-bestiario';
+import { armadilhaExposta } from './armadilhas-visual';
+import { teiaNaLuz } from '../combat/visibilidade-teia';
+import { posicaoNoPasso } from '../entities/entidade';
 import { celulasDoFenomeno } from '../combat/fusao/figura';
 // Telegrafia no chão e projéteis (§1.3 pilar 2, §2.6): toda ação ofensiva mostra, durante a
 // conjuração, onde vai cair — área com preenchimento que cresce até o impacto, linha de mira
@@ -77,6 +82,21 @@ export class CamadaTelegrafia {
     const voo = this.voo.clear();
     const local = estado.entidades.find((e) => e.id === idLocal);
     const tickVisual = estado.tick + alpha;
+    const projecao = this.projecao();
+    const tela = (p: Celula) => { const c = centroDaCelula(p.x, p.y); return projecao.projetar(c.x, c.y); };
+    for (const e of estado.entidades) {
+      if (e.morto || (e.invisivelAteTick > estado.tick && local && local.equipe !== e.equipe)) continue;
+      for (const f of e.efeitos) {
+        const sinal = f.ateTick > estado.tick && sinalDoEstado(f);
+        if (!sinal) continue;
+        const fonte = sinal === 'vinculo' ? estado.entidades.find(quem => quem.id === f.origemId && !quem.morto && quem.invisivelAteTick <= estado.tick) : undefined;
+        desenharEstadoDoBestiario(voo, sinal, tela(posicaoNoPasso(e)), fonte ? tela(posicaoNoPasso(fonte)) : null, tickVisual * DT_MS);
+      }
+    }
+    for (const a of estado.armadilhas) {
+      if (a.habilidadeId !== 'armar_teia') continue;
+      if (armadilhaExposta(a, idLocal, local) || teiaNaLuz(estado, ctx, a)) desenharArmadilhaEspecial(chao, centroDaCelula(a.x, a.y), a.habilidadeId, a.inerteAteTick > estado.tick);
+    }
     const agora = performance.now();
     this.filo.desenhar(chao, estado, ctx, agora);
     const p = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
@@ -191,6 +211,7 @@ export class CamadaTelegrafia {
     const altura = proj.visao === 'iso' ? CELULA_PX * 0.45 : 0;
     const particulas = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     for (const p of estado.projeteis) {
+      if (p.habilidadeId.startsWith('armadilha_')) continue;
       const avanco = (p.velocidade * alpha * DT_MS) / 1000;
       const c = centroDaCelula(p.x + p.dirX * avanco, p.y + p.dirY * avanco);
       const { x, y: yChao } = proj.projetar(c.x, c.y);
@@ -202,6 +223,7 @@ export class CamadaTelegrafia {
       const hab = resolverHabilidade(ctx, p.chave);
       const visual = hab ? visualDe(hab) : null;
       const forma = visual?.projetil ?? 'orbe';
+      if (corpoDeVidro(voo, p.habilidadeId, x, y, Math.atan2(yChao - atras.y, x - atras.x), tickVisual * DT_MS)) continue;
       if (particulas) {
         // Marco 26 (29/10/2026, D-124): o corpo da assinatura (bola de fogo, crânio, estaca de gelo, algema, gota).
         const def = hab ? ASSINATURAS[assinaturaDe(hab)] : undefined;

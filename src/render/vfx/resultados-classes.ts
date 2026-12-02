@@ -1,0 +1,155 @@
+import type { BuscaHabilidade } from '../../combat/habilidades';
+import type { EstadoJogo } from '../../core/estado';
+import type { Barramento } from '../../core/events';
+import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
+import { DT_MS } from '../../core/loop';
+import { armadilhaExposta } from '../armadilhas-visual';
+import { arcoDeGolpe, brotar, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
+import type { P } from './cena';
+import type { DiretorVfx } from './diretor';
+import { mordida } from './familias/classes';
+import { assinaturaDe } from './resolver';
+
+const ESTADOS_DAS_CLASSES = new Set(['comando_sepulcral', 'mortalha_funebre', 'desafio', 'garras_cegantes', 'vigia', 'grito_do_falcao', 'flecha_explosiva', 'retorno_ao_punho', 'marca_do_cacador']);
+const FASES_DE_CLASSE = new Set(['brado_onda', 'brado_onda_frenesi', 'contragolpe_arco', 'contragolpe_giro', 'piscar_eco', 'presa_dupla_falcao', 'anel_de_chamas_pulso']);
+export const chegadaDeClasse = (id: string) => id === 'sobrecarga_arcana' || id === 'chuva_de_flechas';
+
+export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, diretor: DiretorVfx, habilidades: BuscaHabilidade, pos: (id: string) => P | null, idLocal: string): void {
+  const entidade = (id: string) => estado().entidades.find(e => e.id === id);
+  const acaoAtual = (id: string, acaoId: number) => entidade(id)?.acao?.acaoId === acaoId;
+  bus.on('acaoIniciada', ev => {
+    const duracao = (ev.lancamentoTick - ev.tick) * DT_MS;
+    if (duracao <= 0 || (!ev.preparaOrbital && ev.habilidadeId !== 'nova_glacial')) return;
+    const c = diretor.cena();
+    c.tocar({ ms: duracao, desenhar: (t, _ms, pincel) => {
+      if (!acaoAtual(ev.atorId, ev.acaoId)) return false;
+      if (ev.preparaOrbital) {
+        const p = pos(ev.atorId);
+        if (!p) return false;
+        const q = c.tela(p);
+        for (let i = 0; i < 3; i++) {
+          const ang = (t + i / 3) * Math.PI * 2;
+          pincel.desenhar('cintilar', q.x + 11 * Math.cos(ang), q.y - 12 + 5 * Math.sin(ang), { sx: 0.29, cor: 0xb8ddff });
+        }
+      } else {
+        const q = c.chao({ x: ev.alvoX, y: ev.alvoY });
+        pincel.desenhar('circulo_runico', q.x, q.y, { sx: 2, sy: c.iso ? 1 : 2, alpha: 0.4 + 0.5 * t, cor: 0x9accdf });
+      }
+    } });
+  });
+  bus.on('variacaoDeArma', ev => {
+    const c = diretor.cena();
+    if (ev.variacao === 'giro') {
+      orbitar(c, () => pos(ev.fonteId) ?? ev, 'lamina', 0xc5ced1, { n: 1, raio: 1, voltas: 1, ms: 270, tamanho: 1, tangente: true });
+    } else {
+      tween(c, { textura: 'lamina', de: ev, s: [0.6, 0.95], rot: [0.8, -0.35], cor: 0xebdfbc, ms: 140 });
+    }
+  });
+  bus.on('impacto', ev => {
+    if (ev.dano <= 0 || ev.imune || ev.falha) return;
+    const ateTick = entidade(ev.alvoId)?.armas?.ripostaAteTick;
+    if (!ateTick || ateTick <= ev.tick) return;
+    const c = diretor.cena();
+    c.tocar({ ms: (ateTick - ev.tick) * DT_MS, desenhar: (t, _ms, pincel) => {
+      const a = entidade(ev.alvoId);
+      const p = pos(ev.alvoId);
+      if (!p || a?.armas?.ripostaAteTick !== ateTick || estado().tick >= ateTick) return false;
+      const q = c.tela(p);
+      pincel.desenhar('lamina', q.x + 8, q.y - 6, { rot: -0.8 + Math.min(1, t * 7) * 0.5, sx: 0.55, cor: 0xcfc7ab });
+    } });
+  });
+  bus.on('faseLancada', ev => {
+    if (!chegadaDeClasse(ev.habilidadeId) && !FASES_DE_CLASSE.has(ev.habilidadeId)) return;
+    const c = diretor.cena();
+    if (ev.habilidadeId === 'chuva_de_flechas') {
+      brotar(c, ev.mira, 'flecha', 0xb5a27a, 0.56, 370);
+    } else if (ev.habilidadeId === 'sobrecarga_arcana') {
+      clarao(c, ev.mira, 0xd3b1f2, 1.7, 140);
+      for (const p of ev.celulas) c.marca('rachadura', p.x, p.y, 0xa584d2, 0.77, 310, true);
+      circuloNoChao(c, () => ev.mira, 'runa2', 0xdfc2ff, 1.5, 240, 0);
+    } else if (FASES_DE_CLASSE.has(ev.habilidadeId)) {
+      const h = habilidades(ev.chave);
+      if (!h || !ev.celulas.length) return;
+      const cor = parseInt(h.visual?.cor?.slice(1) ?? 'd8c7ac', 16);
+      const centro = h.tipoArea === 'ao_redor' ? ev.origem : ev.mira;
+      diretor.area(assinaturaDe(h), { chave: ev.chave, atorId: ev.fonteId, origem: ev.origem, mira: ev.mira, centro, celulas: ev.celulas,
+        cor, tipoArea: h.tipoArea, raio: h.raioArea, escala: 1 }, h.visual?.variante);
+    }
+  });
+  bus.on('projetilLancado', ev => {
+    if (ev.habilidadeId !== 'salto_esmagador') return;
+    const p = pos(ev.donoId);
+    if (p) ondaDeChoque(diretor.cena(), p, 0xbaa58d, 0.72, 160, 'choque', false);
+  });
+  bus.on('projetilFim', ev => {
+    if (!ev.interceptadoPor || ev.defesa !== 'mortalha_funebre') return;
+    const p = pos(ev.interceptadoPor);
+    if (p) tween(diretor.cena(), { textura: 'fumaca2', de: p, s: [1, 0.12], rot: [-0.6, 1], cor: 0x846199, ms: 200 });
+  });
+  bus.on('efeitoResultado', ev => {
+    const p = pos(ev.alvoId);
+    if (!p || (!ev.executou && ev.habilidadeId !== 'basico_sanguineo' && ev.habilidadeId !== 'retorno_ao_punho')) return;
+    const c = diretor.cena();
+    if (ev.executou) {
+      arcoDeGolpe(c, pos(ev.origemId), p, 0xc43e3e, 1.6, -1, 190);
+    } else if (ev.habilidadeId === 'basico_sanguineo' && ev.de && ev.cura > 0) {
+      tween(c, { textura: 'gota_viva', de: ev.de, para: p, s: [0.4, 0.2], cor: 0xc04651, ms: 260 });
+    } else if (ev.habilidadeId === 'retorno_ao_punho' && ev.cura > 0) {
+      brotar(c, p, 'cintilar', 0xc2e4bb, 0.6, 220);
+    }
+  });
+  bus.on('invocou', ev => {
+    const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.id);
+    if (!p) return;
+    if (ev.habilidadeId === 'levante_profano') brotar(diretor.cena(), p, 'mao_ossea', 0xc6bba2, 0.8, 290);
+    if (ev.habilidadeId === 'tempestade_de_penas') diretor.cena().marca('garra', p.x, p.y, 0xbad9cd, 0.8, 430, true);
+  });
+  bus.on('armadilhaArmada', ev => {
+    const a = estado().armadilhas.find(x => x.id === ev.armadilhaId);
+    if (a?.habilidadeId === 'vigia' && armadilhaExposta(a, idLocal, entidade(idLocal))) {
+      circuloNoChao(diretor.cena(), () => ev, 'elo', 0xb6a37a, 1, 250, 0);
+    }
+  });
+  bus.on('deslocado', ev => {
+    if (ev.habilidadeId !== 'garras_cegantes' || (ev.deX === ev.paraX && ev.deY === ev.paraY)) return;
+    feixe(diretor.cena(), { x: ev.deX, y: ev.deY }, { x: ev.paraX, y: ev.paraY }, 0xb6a384, 0.22, 170);
+  });
+  bus.on('efeitoAplicado', ev => {
+    const h = ev.habilidadeId;
+    const p = pos(ev.alvoId);
+    if (!p || !h || !ESTADOS_DAS_CLASSES.has(h)) return;
+    const c = diretor.cena();
+    if (h === 'comando_sepulcral' && ev.tipo === 'bonus_dano' && entidade(ev.alvoId)?.invocacao) brotar(c, p, 'olho', 0xab95d3, 0.58, 250);
+    if (h === 'mortalha_funebre' && ev.tipo === 'envenenado') brotar(c, p, 'gota_viva', 0x9bbe64, 0.53, 240);
+    if (h === 'desafio' && ev.tipo === 'desafiado' && (entidade(ev.alvoId)?.hp ?? 0) > 0) brotar(c, p, 'mira_alvo', 0xcb6554, 0.8, 260);
+    if (h === 'garras_cegantes' && (ev.tipo === 'sem_movimento' || ev.tipo === 'enraizado')) {
+      if (ev.tipo === 'enraizado') {
+        for (const lado of [-1, 1] as const) arcoDeGolpe(c, pos(ev.origemId), p, 0xc49e70, 0.85, lado, 230, 'garra');
+      } else {
+        circuloNoChao(c, () => p, 'garra', 0xdbcfab, 0.85, 230, 0);
+      }
+    }
+    if (h === 'vigia' && ['enraizado', 'sangrando', 'atordoar'].includes(ev.tipo)) {
+      if (ev.tipo === 'enraizado') circuloNoChao(c, () => p, 'elo', 0xc9b17a, 0.9, 230, 0);
+      else mordida(c, p, ev.tipo === 'sangrando' ? 0x9f423e : 0xa3a8a4);
+    }
+    if (h === 'grito_do_falcao' && ['exposto', 'atordoar', 'aterrorizado'].includes(ev.tipo)) {
+      const textura = ev.tipo === 'exposto' ? 'mira_alvo' : ev.tipo === 'atordoar' ? 'estrela' : 'onda_som';
+      brotar(c, p, textura, 0xd7c99f, 0.65, 170);
+    }
+    if (h === 'flecha_explosiva' && ev.tipo === 'silenciar') {
+      for (const lado of [-1, 1]) tween(c, { textura: 'onda_som', de: p, para: { x: p.x + lado * 0.28, y: p.y }, rot: [lado * 0.8, lado * 1.25], s: [0.55, 0.2], cor: 0xc2ced0, ms: 180 });
+    }
+    const textura = h === 'retorno_ao_punho'
+      ? ({ imune_dano: 'hexagono', acelerado: 'asa', escudo: 'elo' } as const)[ev.tipo as 'imune_dano' | 'acelerado' | 'escudo']
+      : h === 'marca_do_cacador' && ev.tipo === 'marca_cacador' ? 'mira_alvo'
+      : h === 'flecha_explosiva' && ev.tipo === 'resfriado' ? 'geada' : undefined;
+    if (!textura || ev.ateTick <= ev.tick) return;
+    c.tocar({ ms: (ev.ateTick - ev.tick) * DT_MS, desenhar: (_t, _ms, pincel) => {
+      const e = entidade(ev.alvoId);
+      if (!e || e.morto || (e.invisivelAteTick > estado().tick && e.id !== idLocal && e.equipe !== entidade(idLocal)?.equipe) || !e.efeitos.some(f => f.tipo === ev.tipo && f.origemId === ev.origemId && f.ateTick === ev.ateTick && f.ateTick > estado().tick)) return false;
+      const q = c.tela(c.ondeEsta(e.id) ?? e);
+      pincel.desenhar(textura, q.x, q.y + (textura === 'geada' ? 6 : -6), { sx: textura === 'hexagono' ? 1.08 : 0.58, alpha: 0.63, cor: h === 'marca_do_cacador' ? 0xd9b864 : 0xabcfc8 });
+    } });
+  });
+}
