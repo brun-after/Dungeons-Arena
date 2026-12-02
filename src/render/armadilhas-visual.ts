@@ -11,7 +11,7 @@ import type { Armadilha, EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import type { OpcoesEmPe } from './objetos';
-import { centroDaCelula } from './projecao';
+import { centroDaCelula, centroNoChao, type Projecao } from './projecao';
 
 const P = CELULA_PX;
 /** A brasa da armadilha de explosão. */
@@ -90,17 +90,17 @@ function sinal(g: Graphics, cx: number, cy: number, r: number, el: Elemento | un
 }
 
 /** O círculo de conjuração no chão (coordenadas do plano). */
-export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armadilha, 'x' | 'y' | 'id' | 'elemento' | 'lado'>, tMs: number, propria: boolean, inerte: boolean, escala = 1): void {
+export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armadilha, 'x' | 'y' | 'id' | 'elemento' | 'lado'>, tMs: number, propria: boolean, inerte: boolean, escala = 1, proj?: Projecao): void {
   // 22/11/2026: a armadilha de quadrado (`lado`) tem o círculo no meio do quadrado, do tamanho dele, e a borda das células
   const lado = a.lado ?? 1;
-  const cx = (a.x + lado / 2) * CELULA_PX;
-  const cy = (a.y + lado / 2) * CELULA_PX;
+  const meio = (lado - 1) / 2;
+  const { x: cx, y: cy } = centroNoChao(proj, a.x + meio, a.y + meio);
   const R = CELULA_PX * escala * lado;
   const cor = inerte ? COR_INERTE : corDaArmadilha(a);
   const pulso = inerte ? 0 : 0.5 + 0.5 * Math.sin(tMs / 320 + a.id);
   const giro = tMs / 2600;
   const forca = inerte ? 0.35 : 0.85;
-  if (lado > 1) g.rect(a.x * CELULA_PX + 3, a.y * CELULA_PX + 3, lado * CELULA_PX - 6, lado * CELULA_PX - 6).stroke({ width: 1.5, color: cor, alpha: forca * 0.55 });
+  if (lado > 1) g.rect(cx - lado * CELULA_PX / 2 + 3, cy - lado * CELULA_PX / 2 + 3, lado * CELULA_PX - 6, lado * CELULA_PX - 6).stroke({ width: 1.5, color: cor, alpha: forca * 0.55 });
   if (!inerte) brilho.circle(cx, cy, R * 0.5).fill({ color: cor, alpha: 0.1 + 0.12 * pulso });
   g.circle(cx, cy, R * 0.46).stroke({ width: 2, color: propria ? COR_PROPRIA : cor, alpha: forca });
   g.circle(cx, cy, R * 0.36).stroke({ width: 1.2, color: cor, alpha: forca * 0.8 });
@@ -120,9 +120,9 @@ export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armad
 }
 
 /** O anel do desarme em curso (o progresso da Sabedoria). */
-export function anelDoDesarme(g: Graphics, a: Armadilha, fracao: number): void {
-  const cx = (a.x + (a.lado ?? 1) / 2) * P;
-  const cy = (a.y + (a.lado ?? 1) / 2) * P;
+export function anelDoDesarme(g: Graphics, a: Armadilha, fracao: number, proj?: Projecao): void {
+  const meio = ((a.lado ?? 1) - 1) / 2;
+  const { x: cx, y: cy } = centroNoChao(proj, a.x + meio, a.y + meio);
   const inicio = -Math.PI / 2;
   g.moveTo(cx + Math.cos(inicio) * P * 0.52, cy + Math.sin(inicio) * P * 0.52);
   g.arc(cx, cy, P * 0.52, inicio, inicio + Math.PI * 2 * fracao).stroke({ width: 3, color: COR_DESARME, alpha: 0.95 });
@@ -150,7 +150,8 @@ export class RunasDePe {
           this.emPe.camada.addChild(g);
           this.pedras.set(a.id, g);
         }
-        const c = centroDaCelula(a.x, a.y);
+        const meio = ((a.lado ?? 1) - 1) / 2;
+        const c = centroDaCelula(a.x + meio, a.y + meio);
         const pt = proj.projetar(c.x, c.y);
         g.position.set(pt.x, pt.y);
         g.zIndex = pt.z;

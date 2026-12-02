@@ -68,6 +68,19 @@ describe('D-142: pedra de retorno com círculo', () => {
     return { ...c, retornos };
   }
 
+  it('fixa o centro visual e o limite do retorno no ponto exato da conjuracao', () => {
+    const { ctx, estado, j } = cena();
+    const retornos = new RetornosDaSala();
+    j.px = j.x + 0.4;
+    j.py = j.y - 0.3;
+    retornos.iniciar(estado, ctx, j, []);
+    expect(estado.objetos.find(o => o.objetoId === idDoCirculo(j.id))).toMatchObject({ x: j.px, y: j.py });
+    j.px += ctx.balance.mundo.retorno.raioCirculo - 0.1;
+    expect(retornos.conferir(estado, ctx)).toEqual([]);
+    j.px += 0.2;
+    expect(retornos.conferir(estado, ctx)).toEqual([{ entidadeId: j.id, fim: 'cancelado' }]);
+  });
+
   it('abre o círculo, deixa inalvejável e leva à pedra no fim', () => {
     const c = conjurar();
     expect(c.estado.objetos.some((o) => o.objetoId === idDoCirculo(c.j.id) && o.tipo === 'circulo_retorno')).toBe(true);

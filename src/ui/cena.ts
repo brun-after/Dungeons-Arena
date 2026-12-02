@@ -698,7 +698,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const congelado = ap.quadro(estado, q.agoraMs, dtMs, q.posicao);
     const reduzido = ap.movimentoReduzido();
     portas.desenhar(estado, q.agoraMs, reduzido);
-    fluxo.desenhar(estado, idLocal, ap.movimentoReduzido());
+    const posicaoDosCorpos = ap.posicaoVisual(q.posicao);
+    if (!congelado) fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
     if (!congelado) {
       telegrafia.desenhar(estado, ctx, idLocal, q.alpha);
       numeros.atualizar(q.agoraMs);
@@ -715,7 +716,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       terreno.animar(q.agoraMs, reduzido);
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
       objetos.desenhar(estado, q.agoraMs, reduzido, vista);
-      if (!congelado) sprites.desenhar(estado, ctx, ap.posicaoVisual(q.posicao), q.alpha, q.agoraMs, q.aoRemover);
+      if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       palco.renderizar();
     };
     if (grupos.length > 0) {

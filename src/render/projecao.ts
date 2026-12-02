@@ -45,6 +45,13 @@ export function centroDaCelula(cx: number, cy: number): { x: number; y: number }
   return { x: (cx + 0.5) * CELULA_PX, y: (cy + 0.5) * CELULA_PX };
 }
 
+/** Centro para desenhos na camada do plano, erguido até a mesma altura que os pés da entidade. */
+export function centroNoChao(proj: Projecao | undefined, x: number, y: number) {
+  const centro = centroDaCelula(x, y);
+  const d = (proj?.alturaDoChao(centro.x, centro.y) ?? 0) / K;
+  return { x: centro.x - d, y: centro.y - d };
+}
+
 export function criarProjecao(visao: Visao, larguraCelulas: number, alturaCelulas: number, relevo: ((x: number, y: number) => number) | null = null): Projecao {
   const lp = larguraCelulas * CELULA_PX;
   const ap = alturaCelulas * CELULA_PX;

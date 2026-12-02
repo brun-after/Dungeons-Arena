@@ -5,6 +5,8 @@
 import { Graphics, type Container } from 'pixi.js';
 import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 import type { EstadoJogo } from '../core/estado';
+import { centroNoChao } from './projecao';
+import { posicaoNoPasso, type Entidade, type PontoVisual } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { anelDoDesarme, armadilhaExposta, circuloDeConjuracao, graficosDoChao, RunasDePe } from './armadilhas-visual';
 import type { OpcoesEmPe } from './objetos';
@@ -37,7 +39,7 @@ export class CamadaFluxo {
     /** Marco 24 (D-099): a espera na porta de fase, em ticks. */
     private readonly ticksPorta: () => number = () => 180,
     /** 06/11/2026 (D-135): onde a runa de pé do armadilheiro fica (a camada das entidades, no isométrico). */
-    emPe: OpcoesEmPe | null = null,
+    private readonly emPe: OpcoesEmPe | null = null,
     /** 07/11/2026 (D-136): a skill de uma chave (os círculos da Lanças da escuridão e do Dardo funesto). */
     private readonly habilidade: (chave: string) => Habilidade | undefined = () => undefined,
   ) {
@@ -47,12 +49,13 @@ export class CamadaFluxo {
     this.noAr = new CirculosNoAr(emPe);
   }
 
-  desenhar(estado: EstadoJogo, idLocal: string, reduzido = false): void {
+  desenhar(estado: EstadoJogo, idLocal: string, reduzido = false, posicao: (e: Entidade) => PontoVisual = posicaoNoPasso): void {
+    const proj = this.emPe?.projecao();
     const g = this.g.clear();
     while (this.disparos[0] && estado.tick - this.disparos[0].tick > 54) this.disparos.shift();
     for (const d of this.disparos) {
       const idade = Math.max(0, estado.tick - d.tick) / 54;
-      const cx = (d.x + 0.5) * CELULA_PX, cy = (d.y + 0.5) * CELULA_PX;
+      const { x: cx, y: cy } = centroNoChao(proj, d.x, d.y);
       const raio = CELULA_PX * (reduzido ? 0.56 : 0.32 + idade * 0.5);
       g.circle(cx, cy, raio).fill({ color: 0xff5c2c, alpha: (1 - idade) * 0.3 });
       g.circle(cx, cy, raio).stroke({ width: 4, color: 0xffc86b, alpha: 1 - idade });
@@ -75,10 +78,10 @@ export class CamadaFluxo {
     for (const a of estado.armadilhas) {
       const exposta = armadilhaExposta(a, idLocal, local);
       if (!exposta) continue;
-      circuloDeConjuracao(traco, brilho, a, tMs, exposta === 'propria', a.inerteAteTick > estado.tick);
+      circuloDeConjuracao(traco, brilho, a, tMs, exposta === 'propria', a.inerteAteTick > estado.tick, 1, proj);
       const i = local?.interacao;
       if (exposta === 'hostil' && i?.tipo === 'desarme' && i.objetoId === String(a.id)) {
-        anelDoDesarme(traco, a, Math.max(0, Math.min(1, 1 - (i.ateTick - estado.tick) / Math.max(1, this.ticksDesarme()))));
+        anelDoDesarme(traco, a, Math.max(0, Math.min(1, 1 - (i.ateTick - estado.tick) / Math.max(1, this.ticksDesarme()))), proj);
       }
     }
     this.runas.desenhar(estado, tMs);
@@ -87,8 +90,8 @@ export class CamadaFluxo {
     // Marco 24 (25/10/2026, D-099): parado na porta de fase, o anel enche até sair.
     if (local?.naPortaDesdeTick !== undefined) {
       const fracao = Math.max(0, Math.min(1, (estado.tick - local.naPortaDesdeTick) / Math.max(1, this.ticksPorta())));
-      const cx = (local.x + 0.5) * p;
-      const cy = (local.y + 0.5) * p;
+      const ponto = posicao(local);
+      const { x: cx, y: cy } = centroNoChao(proj, ponto.x, ponto.y);
       const inicio = -Math.PI / 2;
       g.circle(cx, cy, p * 0.5).stroke({ width: 3, color: COR_PORTA, alpha: 0.3 });
       g.moveTo(cx + Math.cos(inicio) * p * 0.5, cy + Math.sin(inicio) * p * 0.5);
@@ -98,8 +101,8 @@ export class CamadaFluxo {
       const alvo = estado.entidades.find((e) => e.id === a.alvoId);
       if (!alvo) continue;
       const fracao = Math.max(0, Math.min(1, (a.disparaTick - estado.tick) / 90));
-      const cx = (alvo.x + 0.5) * p;
-      const cy = (alvo.y + 0.5) * p;
+      const ponto = posicao(alvo);
+      const { x: cx, y: cy } = centroNoChao(proj, ponto.x, ponto.y);
       g.circle(cx, cy, p * 0.45).stroke({ width: 2, color: cor(REGISTRO_EFEITOS.efeito_atrasado.cor), alpha: 0.4 });
       // Ajuste de 16/10/2026: moveTo antes do arco (sem ele, o Pixi liga o ponto anterior ao arco com uma linha).
       const inicio = -Math.PI / 2;
