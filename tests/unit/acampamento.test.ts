@@ -1,6 +1,7 @@
 import { destinarDropDoSelo, largarDropDoSelo } from '../../src/mundo/loot-de-selo';
 import { expirarDrops } from '../../src/world/objetos';
 import { ID_LIVRO_RARO } from '../../src/progression/itens';
+import { acampamentosNoMapa } from '../../src/ui/mundo-continuo-tela';
 import { marcosDoEstado } from '../../src/ui/marcos-do-mapa';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { moverEntidades } from '../../src/world/movimento';
@@ -82,6 +83,10 @@ describe('a fogueira de acampamento (D-178)', () => {
 
   it('mostra uma barraca por acampamento mesmo apagado e mantém a chama nas fogueiras do cenário', () => {
     const { estado, fogo } = montar();
+    const pontos = [{ regiao: 'mata', x: 20, y: 10 }];
+    expect(acampamentosNoMapa(pontos, null)).toEqual(pontos);
+    expect(acampamentosNoMapa(pontos, { areaDe: () => ({ x: 400, y: 200, dx: 5, dy: -7 }) }))
+      .toEqual([{ regiao: 'mata', x: 25, y: 3 }]);
     estado.objetos.push(novoObjeto('cenario', 'fogueira', 3, 7));
     expect(marcosDoEstado(estado)).toEqual([
       { tipo: 'acampamento', x: fogo.x, y: fogo.y, rotulo: 'Acampamento' },

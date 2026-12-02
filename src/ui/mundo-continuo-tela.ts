@@ -32,6 +32,16 @@ export interface MundoContinuoNaTela {
   estadoNaRegiao: (estado: EstadoJogo | null, lugar: string) => EstadoJogo | null;
 }
 
+type PontoDeAcampamento = { regiao: string; x: number; y: number };
+
+export function acampamentosNoMapa(pontos: readonly PontoDeAcampamento[], atlas: Pick<MundoContinuoNaTela, 'areaDe'> | null): readonly PontoDeAcampamento[] {
+  if (!atlas) return pontos;
+  return pontos.map(p => {
+    const area = atlas.areaDe(`regiao:${p.regiao}`);
+    return area ? { regiao: p.regiao, x: p.x + area.dx, y: p.y + area.dy } : p;
+  });
+}
+
 let unico: MundoContinuoNaTela | null = null;
 
 export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: ModoDeJogo): MundoContinuoNaTela {
