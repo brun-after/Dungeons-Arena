@@ -14,7 +14,7 @@ import { ladoDoJogador } from '../modos/dificuldade';
 import { sortearEfeitoDeOrbe } from './registro-efeitos';
 import { OBSTACULO } from '../world/geografia';
 import { novoObjeto } from '../world/objeto-novo';
-import { perigoEm } from '../modos/regras-por-zona';
+import { perigoEm, rendimentoDaFonte } from '../modos/regras-por-zona';
 import { aliadoDoEscudo } from '../mundo/selos';
 import { guardarItem } from '../progression/inventario';
 import { largarItem, largarObjeto, largarOrbeEfeito, largarOuro, largarPerto } from '../world/objetos';
@@ -86,12 +86,12 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
   if (o.tipo === 'coleta') {
     const e = estado.entidades.find(e => e.id === porId);
     if (!e?.bolsa || e.controlador === 'ia' || o.abertoTick || o.abridorId || !o.itemId) return;
-    let itemId = o.itemId, qtd = o.valor;
+    let itemId = o.itemId;
+    let qtd = o.valor * rendimentoDaFonte(ctx.modo, o.x, o.y);
     if (o.ref === 'fonte_natural') {
       estado.objetos.push(o);
       const perigo = perigoEm(ctx.modo, o.x, o.y);
       const sorte = criarRng(hashTexto(`${estado.faseId}/${o.objetoId}/${estado.tick}`));
-      qtd = { seguro: 1, normal: 2, perigoso: 4 }[perigo];
       if (aleatorio(sorte) > { seguro: 0.18, normal: 0.55, perigoso: 0.9 }[perigo]) qtd = 0;
       else if (aleatorio(sorte) < 0.33) {
         if (itemId === 'lenha') itemId = 'madeira_antiga';

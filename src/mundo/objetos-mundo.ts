@@ -1,3 +1,4 @@
+import { rendimentoDaFonte } from '../modos/regras-por-zona';
 // Os objetos do Mundo (marco 29, 30/10/2026, D-128), montados a partir do exterior gerado:
 // - as lojas dos NPCs (mercador, ferreiro, alquimista) são objetos `loja` com o papel em `ref` e o estoque do reino;
 // - o quadro de missões é um `npc`; as pedras de save e de portal e as portas das estruturas pedem ao servidor
@@ -130,9 +131,10 @@ export function concluirColeta(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
   const item = o.itemId ? ctx.conteudo.itens.get(o.itemId) : undefined;
   if (!item || !o.itemId) return;
   const itemId = o.itemId;
-  if (!guardarItem(e.bolsa, item, o.valor, ctx.balance.inventario)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida));
-  o.abertoTick = estado.tick;
-  saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId, qtd: o.valor });
+  const qtd = o.valor * rendimentoDaFonte(ctx.modo, o.x, o.y);
+  if (!guardarItem(e.bolsa, item, qtd, ctx.balance.inventario)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd));
+  o.abertoTick = Math.max(1, estado.tick);
+  saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId, qtd });
 }
 
 /**

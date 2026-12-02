@@ -40,3 +40,8 @@ export function lootPctEm(modo: Pick<ModoDeJogo, 'lootPct' | 'zonas'>, x: number
 export function perigoEm(modo: ModoDeJogo, x: number, y: number) {
   return (modo.zonas && modo.zonas.perigos?.[indiceDaZona(modo.zonas, x, y)]) ?? modo.perigo ?? 'normal';
 }
+
+export function rendimentoDaFonte(modo: ModoDeJogo, x: number, y: number): number {
+  if (!modo.perigo && !modo.zonas?.perigos) return 1;
+  return { seguro: 1, normal: 2, perigoso: 4 }[perigoEm(modo, x, y)];
+}

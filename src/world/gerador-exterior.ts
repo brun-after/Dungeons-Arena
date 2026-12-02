@@ -486,9 +486,8 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
     }
     return null;
   };
-  for (const { itemId, quantidade } of [...regiao.coleta, { itemId: 'lenha', quantidade: 3 }]) {
-    const fontes = Math.ceil(quantidade * { seguro: 0.4, normal: 1, perigoso: 2 }[regiao.perigo]);
-    for (let i = 0; i < fontes; i++) {
+  for (const { itemId, quantidade } of [...regiao.coleta, { itemId: 'lenha', quantidade: 4 }]) {
+    for (let i = 0; i < quantidade; i++) {
       const c = sortearLivre((x) => !naVila(x) || regiao.vila === null);
       if (c) pontos.push({ tipo: 'coleta', itemId, x: c.x, y: c.y });
     }
