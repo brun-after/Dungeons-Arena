@@ -1,5 +1,5 @@
 {
- "_doc": "Marco 50 (21/11/2026, D-196): a alquimia — os pares de elementos (harmônico, instável, neutro), a forma natural de cada núcleo (a 2ª parte de uma fusão), as assinaturas (misturas com nome e efeito próprios), o nome gerado e o efeito de cada material na magia. Os números do orçamento ficam em balance.alquimia.",
+ "_doc": "Marco 50 (21/11/2026, D-196): a alquimia — os pares de elementos (harmônico, instável, neutro), as formas das infusões de uma skill, as assinaturas (misturas com nome e efeito próprios), o nome gerado e o efeito de cada material na magia. Os números do orçamento ficam em balance.alquimia.",
  "pares": {
   "fogo+vento": {
    "tipo": "harmonico",
@@ -277,222 +277,155 @@
   {
    "id": "tempestade_viva",
    "nome": "Tempestade viva",
-   "nucleos": [
-    "chuva",
-    "cadeia"
-   ],
-   "texto": "A chuva cai e cada gota salta para o vizinho. Uma tempestade que caça.",
+   "nucleos": ["chuva", "cadeia"],
+   "texto": "A tempestade procura uma presa a cada descarga. Os braços giram da cruz para as diagonais e o raio salta para fora da figura.",
    "danoPct": 10,
-   "entrega": {
-    "origem": "ceu",
-    "cadencia": "salva",
-    "quantidade": 5,
-    "corpo": "graos"
-   },
-   "saltos": 1
+   "saltos": 1,
+   "ancora": "caça",
+   "figuras": ["cruz", "diagonais"],
+   "efeito": "eletrizado"
   },
   {
    "id": "sol_cativo",
    "nome": "Sol cativo",
-   "nucleos": [
-    "feixe",
-    "escudo"
-   ],
-   "texto": "O feixe orbita quem lança como um anel de sol e queima tudo o que encosta.",
+   "nucleos": ["feixe", "escudo"],
+   "texto": "Um sol preso ao seu corpo dilata e contrai a coroa enquanto você anda. A luz fere inimigos e reveste aliados.",
    "danoPct": 10,
-   "entrega": {
-    "trajetoria": "orbita",
-    "permanencia": "gira",
-    "corpo": "grande"
-   }
+   "ancora": "corpo",
+   "figuras": ["aro", "disco", "aro"],
+   "sustento": true
   },
   {
    "id": "coracao_de_inverno",
    "nome": "Coração de inverno",
-   "nucleos": [
-    "prisao",
-    "nova",
-    "explosao"
-   ],
-   "texto": "A jaula implode em estilhaços quando se fecha.",
+   "nucleos": ["prisao", "nova", "explosao"],
+   "texto": "A borda da jaula congela. Os estilhaços atravessam as diagonais e se encontram no coração da prisão.",
    "danoPct": 15,
-   "entrega": {
-    "origem": "sob_alvo",
-    "permanencia": "erupcao",
-    "corpo": "graos"
-   }
+   "ancora": "mira",
+   "figuras": ["aro", "diagonais", "miolo"],
+   "efeito": "congelado"
   },
   {
    "id": "ceifa_das_almas",
    "nome": "Ceifa das almas",
-   "nucleos": [
-    "dreno",
-    "invocar"
-   ],
-   "texto": "O dreno ergue um servo de cada vítima e devolve a vida a quem lançou.",
+   "nucleos": ["dreno", "invocar"],
+   "texto": "Uma foice de almas escolhe a presa mais próxima da mira a cada corte. A vida ceifada retorna ao conjurador.",
    "danoPct": 10,
-   "entrega": {
-    "sentido": "volta",
-    "permanencia": "pulsa"
-   }
+   "ancora": "caça",
+   "figuras": ["asas", "disco"],
+   "efeito": "roubo_de_vida"
   },
   {
    "id": "prece_ardente",
    "nome": "Prece ardente",
-   "nucleos": [
-    "cura",
-    "projetil"
-   ],
-   "texto": "Duas chamas saem em par e se encontram no alvo.",
+   "nucleos": ["cura", "projetil"],
+   "texto": "Duas asas de vitral se fecham sobre a mira. As mesmas células ferem os inimigos e restauram os aliados.",
    "danoPct": 10,
-   "entrega": {
-    "trajetoria": "convergente"
-   }
+   "ancora": "mira",
+   "figuras": ["asas", "miolo"],
+   "sustento": true
   },
   {
    "id": "labirinto_mental",
    "nome": "Labirinto mental",
-   "nucleos": [
-    "maldicao",
-    "muro"
-   ],
-   "texto": "Muros que só o alvo vê: ele se perde entre paredes de mentira.",
+   "nucleos": ["maldicao", "muro"],
+   "texto": "Um intruso acorda o labirinto. Suas paredes mudam de orientação e confundem quem ocupa as passagens.",
    "danoPct": 5,
-   "entrega": {
-    "origem": "sob_alvo",
-    "permanencia": "gira"
-   }
+   "ancora": "vigia",
+   "figuras": ["barra", "diagonais", "barra"],
+   "efeito": "confuso"
   },
   {
    "id": "rio_de_lodo",
    "nome": "Rio de lodo",
-   "nucleos": [
-    "armadilha",
-    "investida"
-   ],
-   "texto": "A investida deixa uma trilha de lodo que prende e envenena.",
+   "nucleos": ["armadilha", "investida"],
+   "texto": "Você se liquefaz durante o avanço. Ao pousar, o leito se fecha e prende os inimigos ao longo do sulco.",
    "danoPct": 10,
-   "entrega": {
-    "origem": "chao",
-    "marca": "trilha"
-   }
+   "ancora": "travessia",
+   "figuras": ["trilho"],
+   "efeito": "enraizado"
   },
   {
    "id": "juizo_final",
    "nome": "Juízo final",
-   "nucleos": [
-    "explosao",
-    "marca",
-    "grito"
-   ],
-   "texto": "Os marcados recebem um raio do céu.",
+   "nucleos": ["explosao", "marca", "grito"],
+   "texto": "Um olho busca a presa perto da mira, grava a sentença e abre uma cruz que protege aliados e marca inimigos.",
    "danoPct": 15,
-   "entrega": {
-    "origem": "ceu",
-    "cadencia": "salva",
-    "quantidade": 3
-   }
+   "ancora": "caça",
+   "figuras": ["miolo", "cruz"],
+   "efeito": "marcado",
+   "sustento": true
   },
   {
    "id": "furacao_de_laminas",
    "nome": "Furacão de lâminas",
-   "nucleos": [
-    "postura",
-    "projetil"
-   ],
-   "texto": "Lâminas em espiral que voltam a quem lançou.",
+   "nucleos": ["postura", "projetil"],
+   "texto": "Uma guarda de lâminas gira com você. Cada quarto de volta corta novos corredores e abriga os aliados entre as lâminas.",
    "danoPct": 10,
-   "entrega": {
-    "trajetoria": "espiral",
-    "sentido": "volta"
-   }
+   "ancora": "corpo",
+   "figuras": ["diagonais", "cruz", "diagonais"],
+   "efeito": "sangrando",
+   "sustento": true
   },
   {
    "id": "eclipse",
    "nome": "Eclipse",
-   "nucleos": [
-    "feixe",
-    "feixe"
-   ],
-   "texto": "Dois feixes que se cruzam no alvo: luz e sombra se anulam e explodem.",
+   "nucleos": ["feixe", "feixe"],
+   "texto": "Um disco escurece a borda do eclipse. As duas frentes se encontram na pupila e cegam quem ficou ali.",
    "danoPct": 15,
-   "entrega": {
-    "trajetoria": "convergente",
-    "corpo": "grande"
-   }
+   "ancora": "mira",
+   "figuras": ["aro", "miolo"],
+   "efeito": "cego"
   },
   {
    "id": "colmeia",
    "nome": "Colmeia",
-   "nucleos": [
-    "invocar",
-    "chuva"
-   ],
-   "texto": "Insetos que caem do céu e perseguem os envenenados.",
+   "nucleos": ["invocar", "chuva"],
+   "texto": "A colmeia sobrevoa a mira. O enxame escolhe uma presa a cada passagem e inocula veneno na figura que cobre.",
    "danoPct": 10,
-   "entrega": {
-    "origem": "ceu",
-    "corpo": "graos",
-    "permanencia": "pulsa"
-   }
+   "ancora": "caça",
+   "figuras": ["diagonais", "miolo", "disco"],
+   "efeito": "envenenado"
   },
   {
    "id": "vulcao",
    "nome": "Vulcão",
-   "nucleos": [
-    "explosao",
-    "nova"
-   ],
-   "texto": "Um círculo sob o alvo vira cratera: sobe magma e chovem pedras.",
+   "nucleos": ["explosao", "nova"],
+   "texto": "A chaminé se abre no centro, a borda incandesce e o magma escorre por quatro fissuras.",
    "danoPct": 15,
-   "entrega": {
-    "origem": "sob_alvo",
-    "marca": "chao",
-    "permanencia": "erupcao"
-   }
+   "ancora": "mira",
+   "figuras": ["miolo", "aro", "cruz"],
+   "efeito": "queimando"
   },
   {
    "id": "coroa_de_granizo",
    "nome": "Coroa de granizo",
-   "nucleos": [
-    "nova",
-    "prisao"
-   ],
-   "texto": "Pedrinhas giram em volta do alvo, uma camada a cada volta.",
+   "nucleos": ["nova", "prisao"],
+   "texto": "Uma coroa acompanha a presa. Pedras frias se fecham em cruz e tornam a ocupar a borda.",
    "danoPct": 10,
-   "entrega": {
-    "trajetoria": "orbita",
-    "permanencia": "gira",
-    "corpo": "graos"
-   }
+   "ancora": "presa",
+   "figuras": ["aro", "cruz", "aro"],
+   "efeito": "resfriado"
   },
   {
    "id": "sino_dos_mortos",
    "nome": "Sino dos mortos",
-   "nucleos": [
-    "invocar",
-    "dreno"
-   ],
-   "texto": "O servo suga o alvo e manda a vida a quem lançou.",
+   "nucleos": ["invocar", "dreno"],
+   "texto": "O servo mais próximo da mira vira o badalo. Duas ondas drenam os inimigos em torno dele. Sem servo, o sino toca na mira.",
    "danoPct": 10,
-   "entrega": {
-    "sentido": "volta",
-    "permanencia": "pulsa"
-   }
+   "ancora": "servo",
+   "figuras": ["disco", "aro"],
+   "efeito": "roubo_de_vida"
   },
   {
    "id": "geiser",
    "nome": "Gêiser",
-   "nucleos": [
-    "campo",
-    "feixe"
-   ],
-   "texto": "Um círculo fica sob o alvo e, a cada pulso, sobe dele um jato.",
+   "nucleos": ["campo", "feixe"],
+   "texto": "O peso de um inimigo rompe a nascente. A coluna se abre numa barra e espirra em cruz, repelindo os atingidos.",
    "danoPct": 10,
-   "entrega": {
-    "origem": "sob_alvo",
-    "permanencia": "erupcao"
-   }
+   "ancora": "vigia",
+   "figuras": ["miolo", "barra", "cruz"],
+   "efeito": "empurrao"
   }
  ],
  "nomes": {

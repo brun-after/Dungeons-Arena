@@ -1,3 +1,4 @@
+import type { Fenomeno } from './fusao/fenomenos';
 // Habilidades (§2.8). Habilidade nova é registro novo em src/data/skills.json, não cirurgia:
 // a lógica lê só estes campos e nunca depende do tempo de uma animação do cliente (§2.7).
 // Marco 12 (14/10/2026): `visual` descreve a aparência como dado (D-055/D-056). É só apresentação: a
@@ -211,8 +212,8 @@ export interface Habilidade {
   aoAbater?: readonly EfeitoCanonico[];
   /** Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/); ausente = reta, da mão, um golpe. */
   entrega?: Entrega;
-  /** 29/11/2026: as outras emissões da fusão (a forma completa de cada parte além da principal, em `entrega`); o dano se divide entre todas. */
-  emissoes?: readonly Entrega[];
+  /** A reação autoral de um par ou trio alquímico. */
+  fenomeno?: Fenomeno;
   /** Marco 52 (21/11/2026, D-198): o 2º ou o 1º nível de raridade da fusão (ausente = o 3º, o comum), para o visual. */
   raridadeFusao?: 1 | 2;
   /**

@@ -70,21 +70,8 @@ function areaNaHora(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, 
   deixarNoChao(estado, ctx, hab, mira, ator, base.acaoId, fonte, saida);
 }
 
-/**
- * Lança pela entrega da skill; devolve false se não há entrega (o lançamento comum segue). A fusão com várias emissões
- * (29/11/2026) lança cada uma com a forma inteira dela e a sua fatia do golpe (o dano total é o mesmo).
- */
+/** Lança a forma da habilidade. */
 export function lancarEntrega(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, base: Omit<Impacto, 'indice'>, partida: Celula, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]): boolean {
-  if (!hab.entrega) return false;
-  const todas = [hab.entrega, ...(hab.emissoes ?? [])];
-  if (todas.length === 1) return lancarUma(estado, ctx, ator, hab, base, partida, alvo, mira, saida, false);
-  const n = todas.length;
-  const fonte = { ...base.fonte, multDano: base.fonte.multDano / n, multCura: base.fonte.multCura / n };
-  todas.forEach((entrega) => lancarUma(estado, ctx, ator, { ...hab, entrega }, { ...base, fonte }, partida, alvo, mira, saida, true));
-  return true;
-}
-
-function lancarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, base: Omit<Impacto, 'indice'>, partida: Celula, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[], varias: boolean): boolean {
   const e = hab.entrega;
   if (!e) return false;
   const r = ctx.balance.entrega;
@@ -92,8 +79,7 @@ function lancarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
   // Marco 58 (D-212): o contato sem alvo (mirado numa célula) segue o caminho de sempre (quebra o que houver nela).
   if (portaContato(hab) && !comAlvo) return false;
   if (e.cadencia === 'rajada' || e.cadencia === 'feixe') {
-    // Um canal por vez: o da primeira emissão que canaliza.
-    if (!varias || !ator.canal) iniciarCanal(estado, ator, hab, base.fonte, base.acaoId, alvo, mira);
+    iniciarCanal(estado, ator, hab, base.fonte, base.acaoId, alvo, mira);
     return true;
   }
   const destino = comAlvo ? celulaOcupada(comAlvo) : mira;
@@ -115,7 +101,7 @@ function lancarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
     return true;
   }
   const plano = planejarTiros(e, r, de, hab.politicaImpacto === 'area' ? mira : destino, base.acaoId, hab.politicaImpacto === 'area' ? hab.raioArea : 0);
-  const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida, varias ? e : undefined));
+  const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida));
   ligarPares(criados, plano);
   marcarPortadores(criados, hab, comAlvo);
   return true;

@@ -243,6 +243,7 @@
     "par": { "orcamentoPct": 112, "custo": 1.1, "recarga": 1, "runas": 1 },
     "trio": { "orcamentoPct": 130, "custo": 1.35, "recarga": 1.25, "runas": 2 },
     "ressonanciaPct": 15,
+    "fenomeno": { "raio": 1, "raioMax": 3, "alcanceMin": 3, "pulsoMs": 360, "vigiaMs": 4200, "raioBusca": 3, "escudo": 6, "escudoMs": 2600, "sifaoPct": 30, "suturaPct": 70, "detonacaoPct": 35, "danoBase": "1d6" },
     "instavel": { "custoParPct": 20, "custoTrioPct": 10, "recargaPct": 15 },
     "runa": { "amplificaPct": 25, "camadaPct": 50 },
     "compreensao": { "comumPct": 2, "fusaoPct": 1, "essenciaPct": 25 },

@@ -16,6 +16,7 @@ export interface RegrasAlquimia {
   par: RegraDaMistura;
   trio: RegraDaMistura;
   ressonanciaPct: number;
+  fenomeno: { raio: number; raioMax: number; alcanceMin: number; pulsoMs: number; vigiaMs: number; raioBusca: number; escudo: number; escudoMs: number; sifaoPct: number; suturaPct: number; detonacaoPct: number; danoBase: string };
   instavel: { custoParPct: number; custoTrioPct: number; recargaPct: number };
   /** A runa de um elemento já presente amplifica; a de um elemento novo põe a camada dele. */
   runa: { amplificaPct: number; camadaPct: number };

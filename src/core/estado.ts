@@ -1,3 +1,4 @@
+import type { PulsoAlquimico } from '../combat/fusao/pulsar';
 import type { CampoTatico } from '../combat/estado-tatico';
 import type { EstadoVariacao } from '../combat/projeteis-variacoes';
 import type { Rota } from '../combat/entrega/rota';
@@ -241,6 +242,7 @@ export interface Atrasado {
  * lançou solta a habilidade `chave` no alvo (ou na célula), sem custo nem recarga.
  */
 export interface FaseAgendada {
+  pulso?: PulsoAlquimico;
   atorId: EntidadeId;
   chave: string;
   alvoId: EntidadeId | null;
@@ -360,7 +362,7 @@ const copiaEfeito = (e: EfeitoCanonico | null): EfeitoCanonico | null => (e ? { 
 // Clone explícito, campo a campo (§5.3 regra 4): nada de ida e volta por JSON em estado vivo.
 export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
-    ...(estado.fases ? { fases: estado.fases.map((x) => ({ ...x })) } : {}),
+    ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
     ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, efeito: copiaEfeito(c.efeito) })) } : {}),

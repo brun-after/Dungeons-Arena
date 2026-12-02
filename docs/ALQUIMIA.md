@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão:** 1.8 · **Data:** 29/11/2026
+**Versão:** 1.9 · **Data:** 02/12/2026
 
 > **Histórico**
+> - **1.9 (02/12/2026)** — Os encontros têm narrativa, figura e impacto próprios.
 > - **1.8 (29/11/2026)**: marco 58 (D-212). A skill sem dano (cura, escudo, campo, postura, invocação…) também enche a compreensão.
 > - **1.7 (29/11/2026)**: marco 58 (D-212). Cada emissão da fusão fecha elos de forma; os sete núcleos novos têm forma natural.
 > - **1.6 (26/11/2026)**: D-206, continuação. A assinatura do núcleo é refeita na matéria da liga.
@@ -45,18 +46,13 @@ f__<núcleo>[__<forma>][__<eco>][__rr_<el>_<el>][__mm_<material>]
 - `definicaoDe` resolve os ids `f__` por `definicaoDaFusao` (`combat/fusao/fundir.ts`), com memória por catálogo. A
   ficha só guarda o id.
 
-## O que cada posição dá
+## O encontro das skills
 
-| Posição | Dá |
-|---|---|
-| 1ª, núcleo | O papel, a fórmula de dano ou cura, o elemento principal, o ícone e o visual. |
-| 2ª, forma | O desenho do golpe (projétil ou área, alcance, raio) e a entrega dela. Sem entrega própria, vale a forma natural do núcleo dela (`alquimia.json → formas`). |
-| 3ª, eco | Os estados, a marca no chão e a permanência no alvo. |
+Na bancada, os dois primeiros ingredientes escolhem uma reação. Clarão e Investida produzem a **Passagem do Alvorecer**. O corpo viaja como luz, e o dano ocorre no pouso real, inclusive se um obstáculo encurtar a corrida. Quem sai do raio antes da chegada pode escapar.
 
-As combinações que o motor de entrega não aceita se acertam pela ordem:
-- o feixe anda em reta e não tem corpo nem giro;
-- o céu e o círculo sob o alvo não andam de lado;
-- o golpe que volta sai da mão.
+Os 27 núcleos se distribuem por oito famílias. Os 36 encontros entre elas determinam onde a magia nasce, quem a conduz e em que ordem atinge o espaço. Um olho acompanha a presa, uma vigília espera um intruso e um casulo segue quem o lançou. Ingredientes específicos podem mudar a própria regra do impacto. Na **Lâmina Votiva**, a vida retirada do primeiro inimigo se transforma em cura para o aliado atrás dele. As skills geradas e os livros antigos entram pela função de combate.
+
+O terceiro ingrediente modifica o mesmo fenômeno. Um eco de terreno grava o último impacto no chão, enquanto um eco de fio estende a figura até a origem. As assinaturas de três ingredientes têm desenho completo. A prévia da bancada e o caderno mostram a história da receita. O material sozinho continua reforçando a skill original.
 
 ## O orçamento
 
@@ -72,7 +68,7 @@ Os números estão em `balance.json → alquimia`.
 - Cada par instável soma custo (+20% no par, +10% por par no trio) e +15% de recarga.
 - O dano soma a fatia de cada parte que fere: dois golpes num par dão 112%, e um golpe e um controle dão 56% de dano
   mais o controle.
-- Os estados de cada parte saem na fatia dela, nunca abaixo de meio segundo.
+- A reação define o controle. A matéria dos ingredientes e das runas acrescenta os estados elementais.
 - Os elementos além do principal entram como a camada do estado deles, na fatia.
 
 Resultado: um par harmônico bem montado compete com um trio. O trio cobre mais situações, mas cada função sai mais fraca
@@ -81,7 +77,7 @@ e mais cara. A skill pura continua a mais eficiente por mana e a única que evol
 ## Assinaturas
 
 São 15 misturas com nome e efeito próprios (`alquimia.json → assinaturas`), definidas pelos núcleos das partes em
-qualquer ordem. Cada uma soma poder (`danoPct`), saltos ou uma forma. Quando alguém acerta uma assinatura, o diário a
+qualquer ordem. Ceifa das almas e Sino dos mortos distinguem qual dos dois núcleos veio primeiro. Cada assinatura soma poder (`danoPct`), saltos ou uma forma. Quando alguém acerta uma assinatura, o diário a
 anota, e o caderno de fórmulas mostra as achadas e deixa as outras em branco.
 
 ## Runas
@@ -123,13 +119,8 @@ A fusão guarda todos os elementos dela (`Habilidade.elementosFusao`: os das par
 novas; a parte sem elemento conta como Físico).
 
 - **Vínculo.** Cada uso soma o uso de todos esses elementos. Na barra, a tecla se divide entre eles.
-- **A skill feita da liga.** A assinatura do núcleo é refeita na liga do elemento dela (`render/vfx/ligas-materia.ts`):
-  as cores caem na rampa da liga, a matéria troca (a chama vira pedra de magma na lava) e as ligas incandescentes
-  desenham a crosta escura com o miolo aceso. As Raízes com fogo brotam como espinhos de lava.
-- **Visual por cima** (`render/vfx/manifestacao-mistura.ts`):
-  - a matéria de cada elemento, na mão, no rastro, no acerto e na área;
-  - a liga de cada par (`render/vfx/ligas.ts`), até três por skill, primeiro as do núcleo;
-  - com três elementos ou mais, a trança, em que a peça de cada um gira em volta do acerto.
+- **No combate.** Cada pulso desenha a figura que ocupa no mapa. A matéria e a cor vêm dos elementos da receita. Na travessia, a matéria substitui o corpo durante o movimento.
+- **Na galeria.** O catálogo de ligas apresenta as matérias e suas cores.
 
 Algumas ligas mudam com o elemento dominante (o do núcleo):
 
@@ -213,9 +204,7 @@ inimigo, como o acerto. Em `progression/compreensao.ts` (`compreenderPorUso`).
 
 ## Elos de forma (marco 58)
 
-Cada emissão da fusão conta para os elos de forma (D-212): o que ela deixa (`saiDe`) e o que pede (`pedeDe`) somam
-as da entrega principal. Uma fusão com grãos e corpo grande deixa fissuras e cobra as fissuras da anterior. Os sete
-núcleos novos (fragmentos, amarra, círculo, fio, lance, detonar e rastro) têm a forma natural em `alquimia.json`.
+O fenômeno interage com os elos pelo controle que aplica, pela trilha que grava e pela entrega conferida pelo material. Os selos de uma infusão de habilidade única seguem sua entrega.
 
 ## Onde mexer
 

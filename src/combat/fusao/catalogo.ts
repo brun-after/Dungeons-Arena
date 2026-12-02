@@ -2,6 +2,7 @@
 // cada núcleo, as assinaturas, as peças do nome gerado e o efeito de cada material na magia. Os números do orçamento
 // ficam em `balance.alquimia` (regras.ts). Puro.
 
+import type { Fenomeno } from './fenomenos';
 import { Leitor } from '../../core/validar';
 import { ELEMENTOS, type Elemento } from '../elementos';
 import { lerEntrega } from '../entrega/tipos';
@@ -24,8 +25,7 @@ export interface Assinatura {
   nucleos: readonly string[];
   danoPct: number;
   saltos: number;
-  /** A forma da assinatura (eixos crus, aplicados por cima da forma da fusão). */
-  entrega: Readonly<Record<string, unknown>>;
+  fenomeno: Fenomeno;
 }
 
 /** O que um material faz na magia em que entra. */
@@ -122,7 +122,14 @@ export function lerAlquimia(json: unknown, nucleos: ReadonlySet<string>, itens: 
     const ns = l.listaDeTextos(o, 'nucleos');
     for (const n of ns) if (!nucleos.has(n)) l.erro(`assinatura ${id}: núcleo desconhecido "${n}"`);
     if (ns.length < 2 || ns.length > 3) l.erro(`assinatura ${id}: de 2 a 3 núcleos`);
-    assinaturas.push({ id, nome: l.texto(o, 'nome'), texto: l.texto(o, 'texto'), nucleos: ns, danoPct: numeroOu(l, o, 'danoPct', 0, 0), saltos: numeroOu(l, o, 'saltos', 0, 0), entrega: conferirEntrega(l, o.entrega ?? {}, `assinatura ${id}`) });
+    const nome = l.texto(o, 'nome');
+    const texto = l.texto(o, 'texto');
+    const figuras = l.lista(o, 'figuras').map(figura => l.opcao({ figura }, 'figura', ['disco', 'aro', 'cruz', 'diagonais', 'trilho', 'barra', 'miolo', 'asas'] as const));
+    if (!figuras.length) l.erro(`assinatura ${id}: falta a figura do golpe`);
+    const efeito = o.efeito === 'roubo_de_vida' || ehTipoEfeito(o.efeito) ? o.efeito : null;
+    if (o.efeito && !efeito) l.erro(`assinatura ${id}: efeito desconhecido`);
+    const ancora = l.opcao(o, 'ancora', ['mira', 'travessia', 'vigia', 'corpo', 'presa', 'servo', 'caça'] as const);
+    assinaturas.push({ id, nome, texto, nucleos: ns, danoPct: numeroOu(l, o, 'danoPct', 0, 0), saltos: numeroOu(l, o, 'saltos', 0, 0), fenomeno: { nome, texto, ancora, figuras, efeito, sustento: o.sustento === true } });
   }
   const n = l.objeto(raiz.nomes, 'nomes');
   const mapa = (v: unknown, onde: string): Record<string, string> => Object.fromEntries(Object.entries(l.objeto(v, onde)).map(([k, x]) => [k, typeof x === 'string' ? x : '']));

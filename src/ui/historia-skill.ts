@@ -1,3 +1,4 @@
+import { historiaDoFenomeno } from '../combat/fusao/fenomenos';
 // D-175 (15/11/2026): a história de uma skill ou ultimate para este personagem, em três partes:
 // - a narrativa: o que ela é no mundo (o núcleo com a matéria do elemento, a da classe ou a da família de ultimate);
 // - o visual: o que se vê na tela agora (a assinatura, a troca pela runa, a classe, o estilo e a afinidade);
@@ -44,6 +45,7 @@ function compilada(ctx: ContextoSimulacao, j: Entidade, id: string, tick: number
 }
 
 function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string {
+  if (h.fenomeno) return historiaDoFenomeno(h.fenomeno);
   if (ctx.conteudo.ultimates.has(id)) return tOu(`narrativa.ultimate.${id}`, t('narrativa.padrao'));
   const propria = tOu(`narrativa.skill.${id}`, '');
   if (propria) return propria;
@@ -58,7 +60,7 @@ function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string 
 }
 
 function visualDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade, tick: number): string {
-  if (h.passiva) return '';
+  if (h.passiva || h.fenomeno) return '';
   const nome = assinaturaDe(h);
   const partes = [ehIdDeArma(nome) ? t('visual.arma') : tOu(`visual.${nome}`, t('visual.padrao'))];
   const troca = trocaDe(ASSINATURAS[nome].familia, h.runa);
@@ -91,7 +93,8 @@ function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidad
   const nomeDaClasse = (c: string) => ctx.conteudo.classes.get(c)?.nome ?? c;
   const nomeDaSkill = (x: string) => resolverHabilidade(ctx, x)?.nome ?? x;
   const papel = h.papel ? t(`papel.${h.papel}` as ChaveTexto) : '';
-  if (def?.nucleo && papel) linhas.push(t('receita.nucleo', { nucleo: tOu(`nucleo.${def.nucleo}`, def.nucleo), papel }));
+  if (def?.fusao) linhas.push(t('alquimia.receita', { partes: def.fusao.map(nomeDaSkill).join(' + ') }));
+  else if (def?.nucleo && papel) linhas.push(t('receita.nucleo', { nucleo: tOu(`nucleo.${def.nucleo}`, def.nucleo), papel }));
   if (classe) linhas.push(t('receita.classe', { classe: nomeDaClasse(classe) }));
   else if (def?.nucleo) linhas.push(t('receita.comum'));
   if (ultimate) {

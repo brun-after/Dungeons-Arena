@@ -1,3 +1,4 @@
+import { historiaDoFenomeno } from '../combat/fusao/fenomenos';
 // Descrições geradas a partir das peças (D-057, D-059). Marco 14 (14/10/2026).
 // Habilidades, efeitos, caminhos, passivas e livros se descrevem sozinhos pelo que são — forma, alcance, dano,
 // elemento, efeitos com os números, custo e tempo —, então uma habilidade nova (escrita, gerada ou evoluída)
@@ -92,7 +93,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     if (o.rankMax !== undefined) linhas.push(t('desc.rank', { rank: h.rank, max: o.rankMax }));
     return linhas;
   }
-  linhas.push(linhaDaForma(h));
+  linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
   const mult = h.multDano * (1 + (o.perfilDanoPct ?? 0) / 100);
   if (h.formulaDano !== null) linhas.push(t('desc.dano', { formula: h.formulaDano, media: numero(media(h.formulaDano) * mult) }));
   if (h.formulaCura !== null) linhas.push(t('desc.cura', { formula: h.formulaCura, media: numero(media(h.formulaCura) * h.multCura) }));

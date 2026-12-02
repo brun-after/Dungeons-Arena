@@ -1,3 +1,4 @@
+import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
@@ -5,12 +6,7 @@ import { alfaDoCorpo, sumidoPara } from './movimento-visual';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
 import { tipoEm } from '../world/fase';
-// Marcadores das entidades: modelo de criatura (ou a imagem do jogador), anel de equipe sob os pés, barra
-// de HP, sub-barra de recurso, **barra de conjuração** (a telegrafia, §2.15), anel de alvo, anéis de
-// invocação e o status principal. A cor de equipe vem da `relacao()` com o jogador local (§2.13).
-// Marco 13 (14/10/2026), D-058: posição pela projeção (de cima ou isométrica), profundidade por `zIndex`,
-// modelos do atlas gerado no build, caminhada por fatias e o token por imagem. A silhueta geométrica por
-// arquétipo continua como substituto quando o modelo não existe ou o atlas não carrega.
+// Corpos e indicadores das entidades em ambas as projeções. A silhueta do arquétipo cobre a ausência de modelo.
 
 import type { Elemento } from '../combat/elementos';
 import { misturarCor } from './decoracao';
@@ -68,7 +64,6 @@ const ANDANDO_MS = 120;
 const PULSO_ARMA_MS = 2000;
 /** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
 const ALTURA_VISTA_DE_CIMA = 0.25;
-/** Troca de quadro das classes jogáveis (2 quadros) enquanto andam. */
 
 /** Marco 25 (D-103): invocação do Necromante (os mortos dele, ou qualquer invocação de dono Necromante). */
 function doNecromante(estado: EstadoJogo, inv: NonNullable<Entidade['invocacao']>): boolean {
@@ -194,7 +189,8 @@ interface EscolhaDeFonte {
   membros: boolean;
 }
 
-interface Marcador {
+export interface Marcador {
+  materia?: Graphics;
   raiz: Container;
   /** Marco 31 (D-130): barras, anéis e indicador (na camada de rótulos, ou dentro da raiz). */
   sobre: Container;
@@ -330,6 +326,7 @@ export class CamadaEntidades {
     const local = estado.entidades.find((e) => e.id === this.o.idLocal);
     const vistos = new Set<string>();
     const tickVisual = estado.tick + alpha;
+    const travessias = estado.fases?.filter(f => f.pulso && f.pulso.chegada > tickVisual);
     const proj = this.o.projecao();
     const iso = proj.visao === 'iso';
     const usarTiras = this.o.usarTiras();
@@ -370,7 +367,8 @@ export class CamadaEntidades {
       const viva = acaoAtual === null && !!m.lancada && !e.morto && !m.fisico && magiaViva(e, estado, m.lancada.acaoId, agoraMs - m.lancada.emMs);
       if (m.lancada) [m.lancada.viva, m.ataqueDesdeMs, m.angulo] = [viva, sustentarGolpe(m.ataqueDesdeMs, agoraMs, m.conjuraMs >= 150, viva), viva ? anguloDaMagia(e, estado, m.lancada.angulo) : m.angulo];
 
-      const p = posicao(e);
+      const voo = !e.morto ? travessias?.find(f => f.atorId === e.id) : undefined;
+      const p = voo ? posicaoDaTravessia(voo, tickVisual) : posicao(e);
       // Marco 26 (25/10/2026, D-108): o primeiro quadro só guarda a posição (com NaN, nunca contava como andando).
       if (Number.isNaN(m.visualX) || Math.abs(p.x - m.visualX) > 0.001 || Math.abs(p.y - m.visualY) > 0.001) {
         if (!Number.isNaN(m.visualX)) m.andandoAteMs = agoraMs + ANDANDO_MS;
@@ -417,7 +415,8 @@ export class CamadaEntidades {
         direcao: { x: dtx / norma, y: dty / norma },
         angulo: Math.atan2(dty, dtx),
       });
-      this.acompanhar(m, ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
+      desenharCorpoElemental(m, voo, ctx, proj, c, pt);
+      this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
       pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta));

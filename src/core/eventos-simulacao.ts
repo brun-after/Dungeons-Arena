@@ -235,6 +235,7 @@ export type EventoSimulacao =
    * Marco 26 (29/10/2026, D-124): alguém foi deslocado por um efeito (puxão, empurrão, arremesso, avanço, teleporte ou
    * troca). Só apresentação: o desenho desliza o corpo e a assinatura da skill (a corrente que recolhe) usa a ação.
    */
+  | { t: 'pulsoAlquimico'; tick: number; fonteId: EntidadeId; chave: string; x: number; y: number; deX: number; deY: number; figura: import('../combat/fusao/fenomenos').Figura; raio: number }
   | { t: 'deslocado'; tick: number; id: EntidadeId; deX: number; deY: number; paraX: number; paraY: number; origemId: EntidadeId; causa: CausaDeslocamento; acaoId?: number; ms?: number }
   | { t: 'descoberta'; tick: number; id: EntidadeId; entrada: string }
   /** D-173 (14/11/2026): uma ressonância (eixo × elemento) disparou no golpe de `id` em `alvoId`. */
