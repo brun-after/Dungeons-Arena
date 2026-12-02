@@ -153,6 +153,9 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (jogador) continue;
     if (d <= 4 && atingirDefesa(a, selo, e.nivel)) {
       fogo.impactoRunicoTick = estado.tick;
+      const borda = Math.min(3, d * 0.85) / Math.max(d, 0.01);
+      saida.push({ t: 'investidaNoEscudo', tick: estado.tick, fonteId: e.id,
+        x: fogo.x + (e.px - fogo.x) * borda, y: fogo.y + (e.py - fogo.y) * borda, ...(elemento && { elemento }) });
       e.caminho = [];
       e.waypoints = [];
       if (selo?.vida === 0) atual = seloAtual(a, agora);

@@ -266,6 +266,7 @@ export type EventoSimulacao =
   | { t: 'iaDesistiu'; tick: number; id: EntidadeId; alvoId: EntidadeId }
   | { t: 'objetoSurgiu'; tick: number; objetoId: string; tipo: TipoObjeto; x: number; y: number }
   /** Marco 26 (D-113): um quebrável quebrou (`forma` é o tipo do enfeite, para as lascas e o som). */
+  | { t: 'investidaNoEscudo'; tick: number; fonteId: EntidadeId; x: number; y: number; elemento?: import('../mundo/selos').ElementoDeSelo }
   | { t: 'golpeNoEscudo'; tick: number; objetoId: string; porId: EntidadeId }
   | { t: 'quebrou'; tick: number; objetoId: string; forma: string; x: number; y: number; porId: EntidadeId }
   | { t: 'coletou'; tick: number; id: EntidadeId; objetoId: string; tipo: TipoObjeto; ganho: number; itemId: string | null }

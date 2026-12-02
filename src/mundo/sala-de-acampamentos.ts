@@ -239,8 +239,8 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       const registro = this.acampados.get(donoDoAcampamento(fogo));
       const a = f && registro?.salas.get(r.id) === this.chaveDaSala && acampamentoValido(f, agora, r.id);
       if (a) {
-        if (fogo.valor > this.estado.tick && a.acesoAteMs <= agora) fogo.valor = -1;
         if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx);
+        if (fogo.valor > this.estado.tick && a.acesoAteMs <= agora) fogo.valor = -1;
         defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade));
         if (this.estado.tick >= this.proximoCheckpoint && !this.sessaoDaIdentidade(registro.identidade)) {
           const versao = JSON.stringify([registro.ficha.acampamento, registro.ficha.acampamentos]);

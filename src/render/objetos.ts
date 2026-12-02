@@ -450,7 +450,11 @@ export class CamadaObjetos {
         vistos.add(o.objetoId);
         continue;
       }
-      if (o.protecao?.circulo || o.protecao?.selos.length) {
+      if (o.protecao && fogoAceso(o, estado.tick)) {
+        const p = centroNoChao(proj, o.x, o.y);
+        g.circle(p.x, p.y, 0.58 * CELULA_PX).fill({ color: 0xffa13a, alpha: 0.12 }).stroke({ color: 0xffbc67, width: 1.5, alpha: 0.62 });
+      }
+      if (o.protecao && (o.protecao.circulo || o.protecao.selos.length || estado.tick - (o.impactoRunicoTick ?? -1000) < 20)) {
         const p = centroNoChao(proj, o.x, o.y);
         const impacto = Math.max(0, 1 - (estado.tick - (o.impactoRunicoTick ?? -1000)) / 20);
         auraRunica(g, p.x, p.y, 3, o.protecao.selos[0], impacto, tempo, iso);

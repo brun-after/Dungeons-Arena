@@ -30,6 +30,11 @@ export function gestoDoCombo(id: string): Gesto | undefined {
 }
 
 export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: (id: string) => PontoVisual | null): void {
+  bus.on('investidaNoEscudo', ev => {
+    const tinta = ev.elemento ? cor(ev.elemento) : 0xc3e7ff;
+    diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 0.8, 130); },
+      { de: pos(ev.fonteId), em: { x: ev.x, y: ev.y }, cor: tinta });
+  });
   bus.on('orbeDeSelo', ev => {
     const tinta = ev.elemento === 'vento' ? 0xcfe8f2 : cor(ev.elemento);
     diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 1, ev.viagemMs); }, { de: ev.origem, em: { x: ev.x, y: ev.y }, cor: tinta });
