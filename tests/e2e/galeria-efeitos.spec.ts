@@ -10,6 +10,8 @@ interface Galeria {
   boneco: () => { x: number; y: number };
   animacoes: () => number;
   estados: () => string[];
+  modeloEspectralPronto: () => boolean;
+  pixelsDoModeloEspectral: () => number;
 }
 
 test('a galeria toca uma skill de cada família sem erro', async ({ page }) => {
@@ -41,6 +43,37 @@ test('a galeria toca uma skill de cada família sem erro', async ({ page }) => {
     }
   }
   expect(erros).toEqual([]);
+});
+
+test('Forma espectral transforma a figura equipada até o fim do efeito', async ({ page }) => {
+  await page.goto('./?galeria=efeitos&visao=iso');
+  await expect(page.locator('body')).toHaveAttribute('data-galeria', 'pronta');
+  await page.evaluate(() => {
+    const g = (window as unknown as { __galeria: Galeria }).__galeria;
+    g.pausar(true);
+    g.tocar('postura_trevas');
+  });
+  await page.waitForFunction(() => {
+    const g = (window as unknown as { __galeria: Galeria }).__galeria;
+    g.avancar(1);
+    return g.modeloEspectralPronto();
+  });
+  const tela = page.locator('.galeria-palco canvas');
+  const pixelsDoCorpo = () => page.evaluate(() => (window as unknown as { __galeria: Galeria }).__galeria.pixelsDoModeloEspectral());
+  const estado = async (ms: number) => page.evaluate(dt => {
+    const g = (window as unknown as { __galeria: Galeria }).__galeria;
+    g.avancar(dt);
+    return g.estados();
+  }, ms);
+  expect(await estado(3000)).toEqual(['forma_espectral']);
+  const pixelsAtivos = await pixelsDoCorpo();
+  const ativa = await tela.screenshot();
+  expect(await estado(3000)).toEqual([]);
+  const solida = await tela.screenshot();
+  const pixelsSolidos = await pixelsDoCorpo();
+  expect(pixelsSolidos).toBeGreaterThan(50);
+  expect(pixelsAtivos).toBeGreaterThan(pixelsSolidos * 0.5);
+  expect(ativa.equals(solida)).toBe(false);
 });
 
 test('a Corrente voa até o boneco e depois o puxa deslizando', async ({ page }) => {

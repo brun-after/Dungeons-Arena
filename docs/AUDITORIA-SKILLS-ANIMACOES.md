@@ -270,7 +270,7 @@ Cada ficha identifica um par de núcleo e elemento existente. A entrega descreve
 | Fúria ardente · `postura_fogo` | 300 ms · chama e brasa | No lançamento, brasas e fumaça escura aparecem junto ao corpo. Um arco quente na pancada solta labaredas. A variante acrescenta brasas. Uma coluna ascende no corpo e duas runas orbitam. | [fogo.ts](../src/render/vfx/familias/fogo.ts#L217) |
 | Forma de pedra · `postura_terra` | 300 ms · pedra | Seis pedras orbitam o corpo e um anel se fecha entre partículas de poeira. No acerto, pedras. Uma coluna ascende no corpo e duas runas orbitam. | [elementos.ts](../src/render/vfx/familias/elementos.ts#L345) |
 | Sobrecarga · `postura_raio` | 300 ms · arcos | Arcos e runas giram em sentidos contrários junto ao corpo e há um clarão. No acerto, runas. Uma coluna ascende no corpo e duas runas orbitam. | [arcano.ts](../src/render/vfx/familias/arcano.ts#L88) |
-| Forma espectral · `postura_trevas` | 300 ms · sombra | Fumaça sobe sobre o corpo e escurece a silhueta. No acerto, fumaça escura. Uma coluna ascende no corpo e duas runas orbitam. | [trevas.ts](../src/render/vfx/familias/trevas.ts#L233) |
+| Forma espectral · `postura_trevas` | 300 ms · fios pálidos junto ao conjurador | O corpo equipado perde opacidade. Uma segunda silhueta se afasta ao andar e se recolhe quando o estado termina. Em movimento reduzido o contorno fica estável. A versão da PR #206 só mostrava fumaça e runas. | [Material do corpo](../src/render/forma-espectral.ts) |
 | Avatar · `postura_sagrado` | 300 ms · sagrado | No lançamento, cintilações e penas aparecem junto ao corpo. Duas asas abrem junto ao alvo, batem uma vez e somem. Uma coluna ascende no corpo e duas runas orbitam. | [arcano.ts](../src/render/vfx/familias/arcano.ts#L309) |
 
 ### Fragmentos

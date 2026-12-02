@@ -31,7 +31,7 @@ export const ASSINATURAS_VISUAIS = [
   // 07/11/2026 (D-136): a lança de osso que sai do peito do morto.
   'lanca_de_osso',
   'juizo_das_trevas',
-  'comando_sepulcral', 'golpe_sombrio', 'raio_vampirico', 'dardo_de_sangue', 'passo_sombrio', 'veu_da_noite', 'troca_sombria', 'invocacao',
+  'comando_sepulcral', 'golpe_sombrio', 'raio_vampirico', 'dardo_de_sangue', 'passo_sombrio', 'veu_da_noite', 'forma_espectral', 'troca_sombria', 'invocacao',
   'campo_de_ossos', 'hoste_espectral', 'marca_sombria', 'peste',
   // Arcano e psíquico.
   'dardo_arcano', 'seta_arcana', 'flecha_arcana', 'orbe_instavel', 'piscar', 'mente_partida', 'agulha_mental',

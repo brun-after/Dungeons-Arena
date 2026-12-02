@@ -3,6 +3,7 @@ import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara } from './movimento-visual';
+import { FormaEspectral } from './forma-espectral';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
 import { tipoEm } from '../world/fase';
@@ -192,6 +193,8 @@ interface EscolhaDeFonte {
 export interface Marcador {
   materia?: Graphics;
   raiz: Container;
+  corpo: Container;
+  formaEspectral: FormaEspectral;
   /** Marco 31 (D-130): barras, anéis e indicador (na camada de rótulos, ou dentro da raiz). */
   sobre: Container;
   chao: Graphics;
@@ -277,7 +280,9 @@ export class CamadaEntidades {
     indicador.anchor.set(0.5, 1);
     silhueta.scale.set(escala);
     seta.scale.set(escala);
-    raiz.addChild(chao, silhueta, seta);
+    const corpo = new Container({ label: `${e.id}:corpo` });
+    corpo.addChild(silhueta, seta);
+    raiz.addChild(chao, corpo);
     const sobre = new Container({ label: `${e.id}:rotulos` });
     sobre.addChild(aneis, barras, indicador);
     if (this.o.rotulos) this.o.rotulos.addChild(sobre);
@@ -286,7 +291,7 @@ export class CamadaEntidades {
     if (runa) raiz.addChild(runa);
     this.camada.addChild(raiz);
     return {
-      raiz, sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
+      raiz, corpo, formaEspectral: new FormaEspectral(corpo), sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
       andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
@@ -311,10 +316,7 @@ export class CamadaEntidades {
     return fonte ? { fonte, estilo: m.estilo, proprio: false, modelo: nome, quadro, membros: m.membros } : null;
   }
 
-  /**
-   * posicao diz onde desenhar cada entidade: na campanha, a interpolação entre ticks; na arena,
-   * a predição para o próprio jogador e a interpolação remota para os outros.
-   */
+  /** A posição interpola os ticks da campanha e dos remotos. Na arena o jogador local usa predição. */
   desenhar(
     estado: EstadoJogo,
     ctx: ContextoSimulacao,
@@ -415,6 +417,7 @@ export class CamadaEntidades {
         direcao: { x: dtx / norma, y: dty / norma },
         angulo: Math.atan2(dty, dtx),
       });
+      m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
@@ -442,6 +445,7 @@ export class CamadaEntidades {
 
     for (const [id, m] of this.marcadores) {
       if (vistos.has(id)) continue;
+      m.formaEspectral.destruir();
       m.sobre.destroy({ children: true });
       m.raiz.destroy({ children: true });
       this.marcadores.delete(id);
@@ -487,7 +491,7 @@ export class CamadaEntidades {
     if (!m.rig) m.rig = new RigToken(escolha.fonte);
     else if (m.rig.fonteAtual !== escolha.fonte) m.rig.trocarFonte(escolha.fonte);
     m.rig.raiz.visible = true;
-    if (!m.rig.raiz.parent) m.raiz.addChildAt(m.rig.raiz, m.raiz.getChildIndex(m.silhueta));
+    if (!m.rig.raiz.parent) m.corpo.addChildAt(m.rig.raiz, m.corpo.getChildIndex(m.silhueta));
     // Marco 23 (D-092): o inimigo afim leva a cor do elemento (o extremo, mais forte).
     // Dragões mantêm as escamas negras mesmo quando o tema atribui afinidade.
     const af = e.preset.startsWith('dragao_') ? undefined : e.afinidade;
@@ -540,11 +544,7 @@ export class CamadaEntidades {
     m.topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
   }
 
-  /**
-   * Marco 32 (31/10/2026, D-131): no isométrico, o modelo com atlas pré-renderizado vira um sprite com o quadro da
-   * direção (pelo rumo na grade) e do estado (morte, golpe, conjuração, andar ou parado). False enquanto o atlas
-   * carrega, na vista de cima e na imagem própria (o token desenhado continua).
-   */
+  /** No isométrico monta a pose equipada do modelo vivo ou do atlas. O token cobre a espera, a vista de cima e a imagem própria. */
   private corpo3d(
     m: Marcador,
     e: Entidade,
@@ -586,7 +586,7 @@ export class CamadaEntidades {
     if (vivo) {
       if (!m.vivo) {
         m.vivo = new Sprite();
-        m.raiz.addChildAt(m.vivo, m.raiz.getChildIndex(m.silhueta));
+        m.corpo.addChildAt(m.vivo, m.corpo.getChildIndex(m.silhueta));
       }
       m.vivo.texture = vivo.textura;
       m.vivo.anchor.set(vivo.ancoraX, vivo.ancoraY);
@@ -604,7 +604,7 @@ export class CamadaEntidades {
     const indice = quadroDoEstado(estado, n, tempo, fracao);
     if (!m.figura3d) {
       m.figura3d = new Figura3d();
-      m.raiz.addChildAt(m.figura3d.raiz, m.raiz.getChildIndex(m.silhueta));
+      m.corpo.addChildAt(m.figura3d.raiz, m.corpo.getChildIndex(m.silhueta));
     }
     const medidas = atlas.medidas(escolha.modelo);
     // Marco 23 (D-092): o inimigo afim leva a cor do elemento, como no token desenhado.
@@ -791,6 +791,7 @@ export class CamadaEntidades {
   destruir(): void {
     this.armasEmVoo.destruir();
     for (const m of this.marcadores.values()) {
+      m.formaEspectral.destruir();
       m.sobre.destroy({ children: true });
       m.raiz.destroy({ children: true });
     }

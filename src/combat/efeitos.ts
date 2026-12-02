@@ -379,10 +379,23 @@ export function aplicarEfeito(
     ef = { ...ef, valor: Math.min(max, ef.valor) };
   }
   // Marco 14: acúmulo, oposições, transformação, teto e imunidade vêm das interações (acumulo.ts).
+  const fantasma = ef.tipo === 'fantasma' ? alvo.efeitos.find(f => f.tipo === 'fantasma' && f.ateTick > tick) : undefined;
+  // Uma partida anterior pode ter apenas o ID da postura. Leia a janela antes de acumular outra fonte.
+  const formaAnterior = fantasma?.formaEspectral ?? (fantasma?.habilidadeId === 'postura_trevas'
+    ? { inicioTick: fantasma.inicioTick, ateTick: fantasma.ateTick } : undefined);
   const ativo = registrarEfeitoAtivo(ctx, alvo, ef, origem.id, tick, (vira) => {
     aplicarEfeito(estado, ctx, alvo, vira, origem, mira, saida);
   });
   if (ativo) {
+    if (ef.tipo === 'fantasma' && origem.habilidadeId === 'postura_trevas') {
+      const aindaEmForma = formaAnterior && formaAnterior.ateTick > tick;
+      ativo.formaEspectral = {
+        inicioTick: aindaEmForma ? formaAnterior.inicioTick : tick,
+        ateTick: Math.max(aindaEmForma ? formaAnterior.ateTick : tick, tick + ticksDe(ef.duracaoMs)),
+      };
+    } else if (formaAnterior && formaAnterior.ateTick > tick) {
+      ativo.formaEspectral = formaAnterior;
+    }
     if (origem.habilidadeId) ativo.habilidadeId = origem.habilidadeId;
     else delete ativo.habilidadeId;
   }

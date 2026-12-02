@@ -1,5 +1,15 @@
 # Aceite da direção de arte e jogabilidade
 
+## Forma espectral
+
+**Aprovada após a segunda revisão visual.** Na PR #206, o Guerreiro conservava a roupa e a arma opacas depois que a fumaça do lançamento se dissipava. A primeira tentativa de correção fez o personagem desaparecer no Chrome e foi reprovada. Na versão aceita, o Guerreiro continua identificável por sua cabeça, punhos, arma e botas. Aos 1,75 s, o piso aparece através da silhueta fria. Aos 2,43 s, a arma e o ombro cruzam o Espantalho, que ainda se distingue atrás dele. Aos 5,57 s, o Guerreiro já está do outro lado com a aparência sólida.
+
+![O mesmo Guerreiro em repouso, atravessando o Espantalho e após a expiração, com a versão da PR #206 para comparação](imagens/forma-espectral.png)
+
+Foi usado um Espantalho invocado porque seu corpo bloqueia a passagem na configuração normal da campanha. A simulação registrou 302 ticks de forma ativa (5,03 s), com acréscimo de 20 pontos percentuais de esquiva. A postura base dura 5 s. Os enquadramentos registram a travessia e a volta da colisão. A janela específica da postura quando equipamento também concede fantasma é verificada em teste.
+
+Para reproduzir a comparação, use `node tools/relatorios/capturar-defesas.mjs --forma-espectral --referencia=../checkout-antigo`, com o checkout de referência no commit `e03a5b44`.
+
 ## Santuário e Barreira de luz
 
 **Aceitas as duas correções.** Na cena isométrica de Santuário, a cúpula indica o interior curativo e o elo fecha no inimigo da borda. Na Barreira de luz, três painéis dourados mostram onde o caminho fecha. O selo verde atravessa a faixa de painéis e deixa uma margem de cura nos dois lados. Um aliado ferido pode ocupá-la e recuperar vida.

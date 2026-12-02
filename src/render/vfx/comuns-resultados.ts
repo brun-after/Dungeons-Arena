@@ -14,7 +14,7 @@ const nucleoDe = (id: string) => id.split('_', 1)[0] ?? '';
 // Estes gestos têm um momento ou destinatário próprio, descrito pelos eventos abaixo.
 const GESTOS_DE_RESULTADO = new Set(['muro', 'campo', 'armadilha', 'marca', 'prisao', 'amarra', 'escudo', 'maldicao', 'cura', 'dreno', 'feixe', 'fio', 'recuo', 'investida', 'invocar', 'detonar']);
 export function usaGestoGenerico(h: Habilidade, nucleo: string): boolean {
-  return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo'
+  return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas'
     && !(nucleo === 'fragmentos' && h.entrega?.corpo !== 'graos');
 }
 
@@ -89,6 +89,7 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
   bus.on('efeitoAplicado', ev => {
     const id = ev.habilidadeId;
     if (!id || !comum(id)) return;
+    if (id === 'postura_trevas' && ev.tipo === 'fantasma') return;
     const h = buscar(id), p = pos(ev.alvoId);
     if (!h || !p) return;
     const n = nucleoDe(id), cor = visualDe(h).cor;
