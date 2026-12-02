@@ -85,12 +85,13 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
   const selos = (Array.isArray(v.selos) ? v.selos : []).flatMap(s => {
     if (!ehObjeto(s)) return [];
     const tipo = lerTipoDeSelo(s.tipo);
-    return tipo ? [{ tipo, ...(typeof s.inicio === 'number' && { inicio: numero(s.inicio) }), vida: inteiroNaoNegativo(s.vida), ate: numero(s.ate) }] : [];
+    return tipo ? [{ tipo, ...(typeof s.inicio === 'number' && { inicio: numero(s.inicio) }), vida: Math.max(0, numero(s.vida)), ate: numero(s.ate) }] : [];
   });
   return { acampamento: {
     ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),
     ...(ehObjeto(v.xpAusente) && { xpAusente: { instante: numero(v.xpAusente.instante), valor: inteiroNaoNegativo(v.xpAusente.valor) } }),
-    ...(ehObjeto(v.posicaoCaixa) && { posicaoCaixa: { x: Math.sign(numero(v.posicaoCaixa.x)), y: Math.sign(numero(v.posicaoCaixa.y)) } }), selos, grau: inteiroNaoNegativo(v.grau), circulo: v.circulo === undefined ? 12 : inteiroNaoNegativo(v.circulo), dia: numero(v.dia),
+    ...(ehObjeto(v.posicaoTotem) && { posicaoTotem: { x: Math.sign(numero(v.posicaoTotem.x)), y: Math.sign(numero(v.posicaoTotem.y)) } }),
+    ...(ehObjeto(v.posicaoCaixa) && { posicaoCaixa: { x: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.x)))), y: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.y)))) } }), selos, grau: inteiroNaoNegativo(v.grau), circulo: v.circulo === undefined ? 12 : Math.max(0, numero(v.circulo)), dia: numero(v.dia),
     ...(ehObjeto(compartilhado) && typeof compartilhado.grupo === 'string' && ehObjeto(compartilhado.bau) && {
       compartilhado: { grupo: compartilhado.grupo, usuarios: Array.isArray(compartilhado.usuarios) ? compartilhado.usuarios.filter((u): u is string => typeof u === 'string') : [],
         bau: { itens: lerItens(compartilhado.bau.itens), ouro: 0 } },

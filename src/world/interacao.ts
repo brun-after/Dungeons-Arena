@@ -34,12 +34,12 @@ function disponivel(o: ObjetoNoMundo): boolean {
 }
 
 /** O interagível disponível mais próximo no alcance; empate pelo `objetoId` (determinístico). */
-export function alvoDeInteracao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): ObjetoNoMundo | null {
+export function alvoDeInteracao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, objetoId?: string): ObjetoNoMundo | null {
   const origem = celulaOcupada(e);
   let melhor: ObjetoNoMundo | null = null;
   let melhorDist = Infinity;
   for (const o of estado.objetos) {
-    if (!interagivel(o) || !disponivel(o)) continue;
+    if ((objetoId !== undefined && o.objetoId !== objetoId) || !interagivel(o) || !disponivel(o)) continue;
     const d = chebyshev(origem, o);
     if (d > ctx.balance.economia.alcanceInteracao) continue;
     // D-079: em empate, um santuário novo não toma a interação de um baú/loja existente.
@@ -76,19 +76,20 @@ function gastarItem(e: Entidade, itemId: string): void {
 export const LOJA_SEM_PRAZO = 2 ** 31 - 1;
 
 /** Comando `interagir`: abre o baú (reserva + congelamento) ou a janela da loja. */
-export function interagir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
-  const motivo = tentarInteragir(estado, ctx, e, saida);
+export function interagir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], objetoId?: string): void {
+  const motivo = tentarInteragir(estado, ctx, e, saida, objetoId);
   if (motivo) recusarItem(e, motivo, estado.tick, saida);
 }
 
-function tentarInteragir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): MotivoItem | null {
+function tentarInteragir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], objetoId?: string): MotivoItem | null {
   const tick = estado.tick;
   // 08/11/2026 (D-138): parado num portal, o E usa o portal (antes de baús e lojas ao lado).
-  if (!e.interacao && usarPortal(estado, ctx, e, saida)) return null;
+  if (!objetoId && !e.interacao && usarPortal(estado, ctx, e, saida)) return null;
   if (!e.bolsa) return 'sem_mochila';
   if (e.interacao) return 'congelado';
-  const o = alvoDeInteracao(estado, ctx, e);
+  const o = alvoDeInteracao(estado, ctx, e, objetoId);
   if (!o) {
+    if (objetoId) return 'nada_perto';
     // Marco 18 (D-068): sem baú nem loja perto, uma armadilha revelada pode ser desarmada.
     const a = armadilhaParaDesarmar(estado, ctx, e);
     if (!a) return 'nada_perto';

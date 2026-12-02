@@ -1,3 +1,4 @@
+import { rendimentoDaFonte } from '../modos/regras-por-zona';
 // Os objetos do Mundo (marco 29, 30/10/2026, D-128), montados a partir do exterior gerado:
 // - as lojas dos NPCs (mercador, ferreiro, alquimista) são objetos `loja` com o papel em `ref` e o estoque do reino;
 // - o quadro de missões é um `npc`; as pedras de save e de portal e as portas das estruturas pedem ao servidor
@@ -37,7 +38,7 @@ export const FRAGMENTO_DE_PORTAL = 'fragmento_portal';
 /** O objeto de cada papel que não é loja. */
 const OBJETO_DO_PAPEL: Readonly<Partial<Record<PapelNpc, TipoObjeto>>> = { missoes: 'npc', save: 'pedra_save', portal: 'pedra_portal' };
 /** Os que só pedem ao servidor (sem efeito no tick). */
-const PEDIDOS: ReadonlySet<TipoObjeto> = new Set(['npc', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'caixa_acampamento']);
+const PEDIDOS: ReadonlySet<TipoObjeto> = new Set(['npc', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'totem_acampamento', 'caixa_acampamento']);
 /** Interagíveis do Mundo sempre disponíveis (sem reserva nem estado de aberto). */
 export const SEMPRE_DISPONIVEIS: ReadonlySet<TipoObjeto> = new Set([...PEDIDOS, 'poste_tocha', 'fogueira', 'tumulo']);
 /** Marco 42 (15/11/2026, D-176): os que acendem a tocha de quem interage (com a duração do item Tocha). */
@@ -85,7 +86,7 @@ export function chaveDoDono(e: Entidade): string {
 export function interagirNoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: ObjetoNoMundo, saida: EventoSimulacao[]): MotivoItem | null {
   const tick = estado.tick;
   if (PEDIDOS.has(o.tipo)) {
-    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', ...(o.tipo === 'caixa_acampamento' && { objetoId: o.objetoId }) });
+    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', ...((o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento') && { objetoId: o.objetoId }) });
     return null;
   }
   if (o.tipo === 'tumulo') return abrirTumulo(estado, ctx, e, o, saida);
@@ -130,9 +131,10 @@ export function concluirColeta(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
   const item = o.itemId ? ctx.conteudo.itens.get(o.itemId) : undefined;
   if (!item || !o.itemId) return;
   const itemId = o.itemId;
-  if (!guardarItem(e.bolsa, item, o.valor, ctx.balance.inventario)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida));
-  o.abertoTick = estado.tick;
-  saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId, qtd: o.valor });
+  const qtd = o.valor * rendimentoDaFonte(ctx.modo, o.x, o.y);
+  if (!guardarItem(e.bolsa, item, qtd, ctx.balance.inventario)) largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd));
+  o.abertoTick = Math.max(1, estado.tick);
+  saida.push({ t: 'coletado', tick: estado.tick, id: e.id, objetoId: o.objetoId, itemId, qtd });
 }
 
 /**
@@ -189,8 +191,11 @@ export function processarObjetosDoMundo(estado: EstadoJogo, ctx: ContextoSimulac
   const dura = ticksDe(regras.tumulo.duracaoS * 1000);
   let some = false;
   for (const o of estado.objetos) {
-    if (o.tipo === 'coleta' && o.abertoTick > 0 && estado.tick >= o.abertoTick + renascer) o.abertoTick = 0;
+    if (o.tipo === 'coleta' && o.abertoTick > 0 && estado.tick >= o.abertoTick + renascer) {
+      o.abertoTick = 0;
+      if (o.ref === 'fonte_natural') some = true;
+    }
     if (o.tipo === 'tumulo' && (o.itens.length === 0 || estado.tick >= (o.largadoTick ?? 0) + dura)) some = true;
   }
-  if (some) estado.objetos = estado.objetos.filter((o) => o.tipo !== 'tumulo' || (o.itens.length > 0 && estado.tick < (o.largadoTick ?? 0) + dura));
+  if (some) estado.objetos = estado.objetos.filter((o) => (o.ref !== 'fonte_natural' || o.abertoTick > 0) && (o.tipo !== 'tumulo' || (o.itens.length > 0 && estado.tick < (o.largadoTick ?? 0) + dura)));
 }

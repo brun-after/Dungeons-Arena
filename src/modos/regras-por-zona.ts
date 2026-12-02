@@ -11,6 +11,7 @@ export interface RegrasPorZona {
   /** O índice da zona + 1 em cada célula (0 = fora de toda zona). */
   celulas: Uint8Array;
   /** Por índice de zona: o PvP (o fogo amigo entre jogadores) e o loot do perigo (com o evento, se houver). */
+  perigos?: readonly import('../mundo/reino').Perigo[];
   pvp: readonly boolean[];
   lootPct: readonly number[];
 }
@@ -34,4 +35,13 @@ export function pvpEm(modo: Pick<ModoDeJogo, 'fogoAmigo' | 'zonas'>, p?: { x?: n
 export function lootPctEm(modo: Pick<ModoDeJogo, 'lootPct' | 'zonas'>, x: number, y: number): number {
   if (!modo.zonas) return modo.lootPct ?? 100;
   return modo.zonas.lootPct[indiceDaZona(modo.zonas, x, y)] ?? modo.lootPct ?? 100;
+}
+
+export function perigoEm(modo: ModoDeJogo, x: number, y: number) {
+  return (modo.zonas && modo.zonas.perigos?.[indiceDaZona(modo.zonas, x, y)]) ?? modo.perigo ?? 'normal';
+}
+
+export function rendimentoDaFonte(modo: ModoDeJogo, x: number, y: number): number {
+  if (!modo.perigo && !modo.zonas?.perigos) return 1;
+  return { seguro: 1, normal: 2, perigoso: 4 }[perigoEm(modo, x, y)];
 }

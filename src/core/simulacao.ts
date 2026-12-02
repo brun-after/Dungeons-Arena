@@ -265,7 +265,7 @@ function aplicarComandos(
         mochilaFechada(estado, ctx, ator.id);
         break;
       case 'interagir':
-        interagir(estado, ctx, ator, saida);
+        interagir(estado, ctx, ator, saida, cmd.objetoId);
         break;
       case 'comprar':
         comprar(estado, ctx, ator, cmd.itemId, saida);

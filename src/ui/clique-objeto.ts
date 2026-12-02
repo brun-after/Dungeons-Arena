@@ -60,7 +60,7 @@ export function criarCliqueEmObjeto(ctx: ContextoSimulacao, estado: () => Estado
       }
       if (perto(eu, o)) {
         pedido = null;
-        emitir({ t: 'interagir' });
+        emitir({ t: 'interagir', objetoId: o.objetoId });
         return true;
       }
       emitir({ t: 'irPara', x: o.x, y: o.y });
@@ -77,7 +77,7 @@ export function criarCliqueEmObjeto(ctx: ContextoSimulacao, estado: () => Estado
       }
       if (!perto(eu, o)) return;
       pedido = null;
-      emitir({ t: 'interagir' });
+      emitir({ t: 'interagir', objetoId: o.objetoId });
     },
     esquecer: () => {
       pedido = null;

@@ -55,7 +55,7 @@ export function regrasDasZonas(reino: Reino, z: MapaDeZonas, comLua: (regiaoId: 
   const regras = z.ids.map((id) => {
     const r = reino.regioes.find((x) => x.id === id);
     const p = r ? reino.perigos[r.perigo] : null;
-    return { pvp: p?.pvp ?? false, lootPct: ((p?.lootPct ?? 100) * (comLua(id) ? luaLootPct : 100)) / 100 };
+    return { perigo: r?.perigo ?? 'normal', pvp: p?.pvp ?? false, lootPct: ((p?.lootPct ?? 100) * (comLua(id) ? luaLootPct : 100)) / 100 };
   });
-  return { largura: z.largura, altura: z.altura, celulas: z.celulas, pvp: regras.map((r) => r.pvp), lootPct: regras.map((r) => r.lootPct) };
+  return { largura: z.largura, altura: z.altura, celulas: z.celulas, perigos: regras.map(r => r.perigo), pvp: regras.map((r) => r.pvp), lootPct: regras.map((r) => r.lootPct) };
 }

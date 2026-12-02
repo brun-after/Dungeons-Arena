@@ -1,5 +1,8 @@
+import { alvoDeInteracao } from '../../src/world/interacao';
+import { quebrarEm, quebravelEm } from '../../src/combat/quebraveis';
+import { OBSTACULO } from '../../src/world/geografia';
 import { resolverOrbesDeSelo, descarregarNosAtaques } from '../../src/mundo/ataques-de-selo';
-import { manterDefesa, seloAtual } from '../../src/mundo/selos';
+import { manterDefesa, seloAtual, seloImpedePasso } from '../../src/mundo/selos';
 import type { AcampamentoDaFicha } from '../../src/mundo/acampamento-sala';
 import { defenderAcampamento, simularAusencia } from '../../src/mundo/saques';
 import { ondeRenascer } from '../../src/mundo/renascer';
@@ -22,7 +25,7 @@ import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 
 import { passavel } from '../../src/world/fase';
 import { fogoAceso } from '../../src/world/fogo-aceso';
-import { emRefugio } from '../../src/world/refugio';
+import { emRefugio, podePisarNoRefugio, raioDoMuro } from '../../src/world/refugio';
 import { CONTEUDO } from '../apoio/fases';
 
 function cena() {
@@ -122,7 +125,7 @@ describe('a fogueira de acampamento (D-178)', () => {
     expect(renascerNoAcampamento(ficha, 2000)).toEqual({ regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y });
     estado.objetos = [];
     garantirAcampamento(estado, ctx, ficha, 'campos_do_oeste', 'pers1', 2000);
-    expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['caixa_acampamento', 'fogueira']);
+    expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['caixa_acampamento', 'fogueira', 'totem_acampamento']);
     ficha.acampamento?.caixa.itens.push({ invId: 'b1', itemId: 'tocha', qtd: 2, ref: null });
     expect(acampamentoValido(ficha, 1000 + ctx.balance.mundo.acampamento.duraMin * 60_000 + 1)).not.toBeNull();
     expect(ficha.banco.itens).toHaveLength(0);
@@ -307,6 +310,7 @@ it('a defesa neutra bloqueia sem dano e a estaca atinge só até o teto de níve
   defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
   expect(a.selos?.[0]?.vida).toBeLessThan(60);
   expect(inimigo.hp).toBe(hp);
+  expect(eventos.splice(0)).toMatchObject([{ t: 'investidaNoEscudo', fonteId: inimigo.id }]);
   inimigo.nivel = 61;
   defenderAcampamento(estado, ctx, fogo, a, 10, eventos);
   expect(inimigo.hp).toBe(hp);
@@ -409,4 +413,67 @@ it('a aura de raio continua protegendo sem inventar ataques de aliados offline',
   expect(ataque.xpAusente?.valor ?? 0).toBeGreaterThan(0);
   expect(a.xpAusente).toBeUndefined();
   expect(a.caixa.itens[0]?.qtd).toBe(5);
+});
+
+it('o clique seleciona o baú ou o totem contíguo e o servidor confere a distância', () => {
+  const { estado, ctx, eu } = montar();
+  for (const o of estado.objetos.filter(o => o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento')) {
+    expect(alvoDeInteracao(estado, ctx, eu, o.objetoId)).toBe(o);
+    expect(alvoDeInteracao(estado, ctx, { ...eu, x: eu.x + 20 }, o.objetoId)).toBeNull();
+  }
+});
+
+it('o monstro rompe o círculo, apaga a fogueira e só depois saqueia', () => {
+  const { estado, ctx, fogo } = montar();
+  fogo.valor = estado.tick + 500;
+  const pilha = { invId: 'i', itemId: 'lenha', qtd: 2, ref: null };
+  const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 900, dia: 0, circulo: 1, caixa: { itens: [pilha], ouro: 0 } };
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  estado.entidades.push(criarInimigo(preset, 'saqueador', fogo.x + 1, fogo.y, ctx.balance));
+  defenderAcampamento(estado, ctx, fogo, a, 40);
+  expect(a.circulo).toBe(0);
+  expect(fogoAceso(fogo, estado.tick)).toBe(true);
+  defenderAcampamento(estado, ctx, fogo, a, 50);
+  expect(fogoAceso(fogo, estado.tick)).toBe(false);
+  expect(pilha.qtd).toBe(2);
+  defenderAcampamento(estado, ctx, fogo, a, 60);
+  expect(pilha.qtd).toBe(1);
+});
+
+it('golpear a mesma árvore em área reserva uma única colheita', () => {
+  const { estado, ctx, eu } = cena();
+  const grade = new Uint8Array(ctx.fase.largura * ctx.fase.altura);
+  const x = eu.x + 1, y = eu.y;
+  grade[y * ctx.fase.largura + x] = OBSTACULO.arvore;
+  const mundo = { ...ctx, fase: { ...ctx.fase, obstaculos: grade } };
+  expect(quebravelEm(estado, x, y, mundo, eu)?.itemId).toBe('lenha');
+  quebrarEm(estado, mundo, [{ x,y }, { x,y }], eu, []);
+  expect(estado.objetos.filter(o => o.ref === 'fonte_natural')).toHaveLength(1);
+  expect(quebravelEm(estado, x, y, mundo, eu)).toBeUndefined();
+});
+
+it('o escudo intercepta o invasor na borda e aceita um golpe de área por atacante', () => {
+  const { estado, ctx, fogo, eu } = montar();
+  const x = fogo.x + 2, y = fogo.y;
+  const rival = { ...eu, id: 'outro', bolsa: eu.bolsa && { ...eu.bolsa, personagemId: 'outro' }, px: x + 2, py: y };
+  expect(seloImpedePasso(estado, rival, x, y)).toBe(true);
+  expect(seloImpedePasso(estado, eu, x, y)).toBe(false);
+  const eventos: EventoSimulacao[] = [];
+  quebrarEm(estado, ctx, [{ x, y }, { x: x - 1, y }], rival, eventos);
+  expect(eventos.filter(ev => ev.t === 'golpeNoEscudo')).toHaveLength(1);
+});
+
+it('a sentinela da vila reage ao portão no muro e deixa livre a aproximação externa', () => {
+  const { estado, ctx, eu } = cena();
+  const vila = { x: 20, y: 20, raio: 20.5, vila: true };
+  const mundo = { ...ctx, modo: { ...ctx.modo, vilasFechadas: true }, fase: { ...ctx.fase, refugios: [vila] } };
+  eu.px = vila.x;
+  eu.py = vila.y + 21;
+  expect(podePisarNoRefugio(estado, mundo, eu, eu.px, eu.py - 1)).toBe(true);
+  const y = vila.y + raioDoMuro(20, 0, 1);
+  eu.py = y + 1;
+  expect(podePisarNoRefugio(estado, mundo, eu, eu.px, y)).toBe(false);
+  expect(eu.impactoVila?.tick).toBe(estado.tick);
+  expect(podePisarNoRefugio(estado, { ...mundo, modo: { ...mundo.modo, vilasFechadas: false } }, eu, eu.px, y)).toBe(true);
 });

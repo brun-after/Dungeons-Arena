@@ -17,6 +17,7 @@ import type { FichaDoMundo } from './ficha-mundo';
 export interface AcampamentoDaFicha {
   simuladoAteMs?: number;
   xpAusente?: { instante: number; valor: number };
+  posicaoTotem?: Celula;
   posicaoCaixa?: Celula; // Deslocamento a partir da fogueira.
   dia?: number;
   circulo?: number;
@@ -58,6 +59,7 @@ export function registrarAcampamentos(eventos: readonly EventoSimulacao[], regia
     const ativos = acampamentosValidos(f, agoraMs);
     const a: AcampamentoDaFicha = ativos.find(x => x.regiao === regiao) ?? { regiao, simuladoAteMs: agoraMs, x: ev.x, y: ev.y, ateMs: 0, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
     if (!a.ateMs) a.ateMs = agoraMs + ctx.balance.mundo.acampamento.duraMin * 60000;
+    if (ev.t === 'acampamentoMontado' && ev.totemDx !== undefined && ev.totemDy !== undefined) a.posicaoTotem = { x: ev.totemDx, y: ev.totemDy };
     if (ev.t === 'acampamentoMontado') a.posicaoCaixa = { x: ev.caixaDx, y: ev.caixaDy };
     if (ev.t === 'fogueiraRecolhida') a.acesoAteMs = 0;
     if (ev.t === 'acampamentoAceso') a.acesoAteMs = agoraMs + msDe(ev.ateTick - tick);
@@ -76,6 +78,8 @@ export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const selo = seloAtual(a, agoraMs);
   estado.objetos.push(novoObjeto(id, 'fogueira', a.x, a.y, { ref, valor: ateTick, protecao: { circulo: a.dia !== diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo) || (a.circulo ?? 12) > 0, selos: selo ? [selo.tipo] : [] } }));
   const caixa = [...(a.posicaoCaixa ? [a.posicaoCaixa] : []), { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }].map((d) => ({ x: a.x + d.x, y: a.y + d.y })).find((c) => passavel(ctx.fase, c.x, c.y));
+  const totem = [...(a.posicaoTotem ? [a.posicaoTotem] : []), { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: 0, y: -1 }].map(d => ({ x: a.x + d.x, y: a.y + d.y })).find(c => passavel(ctx.fase, c.x, c.y) && (c.x !== caixa?.x || c.y !== caixa.y));
+  if (totem) estado.objetos.push(novoObjeto(`${id}_totem`, 'totem_acampamento', totem.x, totem.y, { ref }));
   if (caixa) estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
 }
 
@@ -86,6 +90,7 @@ export function renascerNoAcampamento(ficha: FichaDoMundo, agoraMs: number): (Ce
 }
 
 export interface CaixaAberta {
+  totem?: boolean;
   a: AcampamentoDaFicha;
   compartilhada: boolean;
   propria: boolean;
@@ -98,13 +103,17 @@ function slots(b: Balcao, acesso: CaixaAberta): number {
 
 export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   const { a, propria, compartilhada } = acesso;
+  const opcoes = opcoesDoAcampamento(b, a, propria, compartilhada);
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
+    gestao: { fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: descricaoDaFila(a, b.agora) },
+    opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
   return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: 0, slots: slots(b, acesso), caixa: true,
-    titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoesDoAcampamento(b, a, propria, compartilhada),
-    defesa: `Círculo rúnico · ${a.circulo ?? 12} de resistência · Reforço +${a.grau ?? 0} ${descricaoDaFila(a, b.agora)}`.trim() };
+    titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };
 }
 
 export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' }>, acesso: CaixaAberta): void {
+  if (acesso.totem) return;
   const { a, compartilhada } = acesso;
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   const lista = acao.op === 'guardar' ? b.bolsa.mochila : bau.itens;

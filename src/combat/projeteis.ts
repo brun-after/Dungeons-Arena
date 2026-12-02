@@ -111,9 +111,9 @@ function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, c
 
 /** O quebrável na célula do projétil, fora da célula de quem atirou (quem atira de cima de um barril). */
 function quebrouNoCaminho(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, cx: number, cy: number, saida: EventoSimulacao[]): boolean {
-  const o = quebravelEm(estado, cx, cy);
-  if (!o) return false;
   const dono = buscarEntidade(estado, p.donoId);
+  const o = quebravelEm(estado, cx, cy, ctx, dono);
+  if (!o) return false;
   if (!dono || !quebraQuem(estado, dono)) return false;
   const daqui = celulaOcupada(dono);
   if (daqui.x === cx && daqui.y === cy) return false;
@@ -161,6 +161,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
           ultimoPasso = 0;
           continue;
         }
+        if (!subiuDemais && !muralhaEm(estado, cx, cy)) quebrouNoCaminho(estado, ctx, p, cx, cy, saida);
         fim = 'parede';
         break;
       }
