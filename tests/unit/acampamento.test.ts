@@ -386,7 +386,9 @@ it('um abate na ausência deixa XP público e a reativação materializa a luz u
   const xp = a.xpAusente;
   if (!xp) throw new Error('sem abate');
   simularAusencia(ausenciaContinua, xp.instante + 10000, 'p', regiao, ctxLoot);
-  expect(a.caixa.itens).toContainEqual(expect.objectContaining({ itemId: ID_LIVRO_RARO, qtd: 1, ref: expect.any(String) }));
+  const livro = a.caixa.itens.find(item => item.itemId === ID_LIVRO_RARO);
+  expect(livro?.qtd).toBe(1);
+  expect(typeof livro?.ref).toBe('string');
   expect(ausenciaContinua.caixa).toEqual(a.caixa);
   expect(ausenciaContinua.selos).toEqual(a.selos);
   const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
