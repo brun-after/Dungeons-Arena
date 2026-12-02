@@ -104,6 +104,7 @@ export type TipoObjeto =
   // Marco 42 (15/11/2026, D-176): o poste de tocha e a fogueira (acendem a tocha de quem interage; iluminam em volta).
   | 'poste_tocha' | 'fogueira'
   // Marco 44 (15/11/2026, D-178): a caixa do acampamento (`ref`: `acampamento:<dono>`; o conteúdo fica na ficha).
+  | 'totem_acampamento'
   | 'caixa_acampamento'
   // 16/11/2026 (D-184): a luz de XP do abate (`ref`: o dono, único que vê e pega; `valor`: o XP).
   | 'orbe_xp';
@@ -113,6 +114,7 @@ export type TipoObjeto =
  * tick (§3.6): verifica, consome e transfere sem pausa entre os passos.
  */
 export interface ObjetoNoMundo {
+  impactoRunicoTick?: number;
   protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[] };
   objetoId: string;
   tipo: TipoObjeto;

@@ -19,6 +19,11 @@ export interface Refugio {
   vila?: boolean;
 }
 
+export function raioDoMuro(raio: number, dx: number, dy: number): number {
+  const ang = Math.atan2(dy, dx);
+  return raio * (0.9 + 0.06 * Math.sin(3 * ang) + 0.04 * Math.cos(5 * ang));
+}
+
 /** O ponto (em células) está dentro de algum refúgio da fase? */
 export function emRefugio(fase: Fase, x: number, y: number): boolean {
   const lista = fase.refugios;
@@ -69,7 +74,21 @@ export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulac
     if (Math.abs(r.x - x) > r.raio + 10 || Math.abs(r.y - y) > r.raio + 10) continue;
     const portao = pontoDoPortao(r);
     if (barradoNoRefugio(e) && Math.hypot(x - portao.x, y - portao.y) <= 8 && Math.hypot(x - portao.x, y - portao.y) <= Math.hypot(e.px - portao.x, e.py - portao.y)) return false;
-    if (ctx.modo.vilasFechadas && Math.hypot(x - r.x, y - r.y) <= r.raio && Math.hypot(e.px - r.x, e.py - r.y) > r.raio) return false;
+    if (ctx.modo.vilasFechadas) {
+      const distanciaAoMuro = (px: number, py: number) => Math.hypot(px - r.x, py - r.y) - raioDoMuro(r.raio - 0.5, px - r.x, py - r.y);
+      const de = distanciaAoMuro(e.px, e.py), para = distanciaAoMuro(x, y);
+      if (de >= -1.5 && para <= 1.5 && para < de) {
+        const cx = Math.round(x), cy = Math.round(y);
+        for (let j = cy - 1; j <= cy + 1; j++) for (let i = cx - 1; i <= cx + 1; i++) {
+          const faixa = distanciaAoMuro(i, j);
+          if (faixa <= -1 || faixa > 0.5) continue;
+          const dx = Math.max(0, Math.abs(i - x) - 0.5), dy = Math.max(0, Math.abs(j - y) - 0.5);
+          if (Math.hypot(dx, dy) > ctx.balance.movimento.raioCorpo) continue;
+          e.impactoVila = { x: i, y: j, tick: estado.tick };
+          return false;
+        }
+      }
+    }
   }
   if (barradoNoRefugio(e) && emPassagem(ctx.fase, x, y) && !emPassagem(ctx.fase, e.px, e.py)) return false;
   if (!barradoNoRefugio(e) || !emRefugio(ctx.fase, x, y) || emRefugio(ctx.fase, e.px, e.py)) return true;

@@ -1,4 +1,5 @@
 import { SalaArena, type Sessao, type OpcoesSala } from '../arena/sala';
+import type { EventoSimulacao } from '../core/eventos-simulacao';
 import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -11,9 +12,9 @@ import { guardarItem } from '../progression/inventario';
 import { chaveDoDono } from './objetos-mundo';
 import { depositarNoBanco } from './banco';
 import { calendarioDaVila } from './ciclo';
-import { manterDefesa } from './selos';
-import { defenderAcampamento, simularAusencia } from './saques';
-import { montarAcampamento, donoDoAcampamento } from './acampamento';
+import { aliadoDoEscudo, manterDefesa, seloAtual } from './selos';
+import { atingirDefesa, defenderAcampamento, simularAusencia } from './saques';
+import { acenderAcampamento, montarAcampamento, donoDoAcampamento } from './acampamento';
 import { acampamentoValido, acampamentosValidos, type CaixaAberta, avisoDaCaixa, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
 import type { RegiaoDoMundo } from './reino';
 import type { Balcao } from './balcao';
@@ -54,7 +55,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' }>): void {
     switch (acao.a) {
       case 'acampar': {
-        const eventos: typeof this.eventosDoTick = [];
+        const eventos: EventoSimulacao[] = [];
         if (!vivo(e) || !this.regiaoDe(e) || !montarAcampamento(this.estado, this.ctx, e, chaveDoDono(e), eventos)) {
           this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
           break;
@@ -70,8 +71,21 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       case 'manter': {
         const acesso = this.acessoCaixa(e);
         if (!acesso?.propria || !b) break;
+        const trocaDeBau = acao.recurso === 'pessoal' || acao.recurso === 'party';
+        if (acesso.totem ? trocaDeBau : !trocaDeBau) break;
         const a = acesso.a;
-        if (acao.recurso === 'party' && (e.grupo || a.compartilhado)) {
+        if (acao.recurso === 'acender' || acao.recurso === 'recolher') {
+          const fogo = this.estado.objetos.find(o => o.tipo === 'fogueira' && this.regiaoDe(o)?.id === a.regiao && donoDoAcampamento(o) === chaveDoDono(e));
+          if (!fogo) break;
+          const eventos: EventoSimulacao[] = [];
+          if (acao.recurso === 'acender') {
+            if (!acenderAcampamento(this.estado, this.ctx, fogo, eventos, e)) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
+          } else if (fogo.valor !== 0 && fogo.valor <= this.estado.tick) {
+            fogo.valor = 0;
+            eventos.push({ t: 'fogueiraRecolhida', tick: this.estado.tick, dono: chaveDoDono(e), x: fogo.x, y: fogo.y });
+          }
+          this.registrarMontagem(eventos);
+        } else if (acao.recurso === 'party' && (e.grupo || a.compartilhado)) {
           if (e.grupo && a.compartilhado?.grupo !== e.grupo && !a.compartilhado?.bau.itens.length) a.compartilhado = { grupo: e.grupo, usuarios: [chaveDoDono(e)], bau: { itens: [], ouro: 0 } };
           acesso.compartilhada = true;
         } else if (acao.recurso === 'pessoal') acesso.compartilhada = false;
@@ -130,7 +144,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   protected acessoCaixa(e: Entidade): CaixaAberta | null {
     const sel = this.caixaSelecionada.get(e.id);
     if (!vivo(e) || !sel) return null;
-    const caixa = this.estado.objetos.find(o => o.objetoId === sel.objetoId && o.tipo === 'caixa_acampamento');
+    const caixa = this.estado.objetos.find(o => o.objetoId === sel.objetoId && (o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento'));
     if (!caixa || Math.max(Math.abs(e.x - caixa.x), Math.abs(e.y - caixa.y)) > this.ctx.balance.economia.alcanceInteracao) return null;
     const regiao = this.regiaoDe(caixa);
     if (!regiao) return null;
@@ -140,10 +154,11 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const registro = this.acampados.get(sel.dono);
     if (registro?.salas.get(regiao.id) !== this.chaveDaSala) return null;
     const propria = sel.dono === chaveDoDono(e);
+    if (!propria && caixa.tipo === 'totem_acampamento') return null;
     if (!propria && (!sel.compartilhada || !e.grupo || a.compartilhado?.grupo !== e.grupo)) return null;
     if (sel.compartilhada && !a.compartilhado) return null;
     if (sel.compartilhada && a.compartilhado && !a.compartilhado.usuarios.includes(chaveDoDono(e))) a.compartilhado.usuarios.push(chaveDoDono(e));
-    return { a, propria, compartilhada: sel.compartilhada };
+    return { a, propria, compartilhada: sel.compartilhada, totem: caixa.tipo === 'totem_acampamento' };
   }
 
   protected chegadaDaCidade(ponto: Celula | null): Celula | null {
@@ -193,6 +208,26 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       depositarNoBanco(f.banco, [{ invId: '', itemId: item.id, qtd: quantidade, ref: null }], 0);
     }
     f.ultimaAbertura = c.abertura;
+  }
+
+  protected golpearEscudo(objetoId: string, porId: string): void {
+    const fogo = this.estado.objetos.find(o => o.objetoId === objetoId && o.tipo === 'fogueira');
+    const ator = buscarEntidade(this.estado, porId);
+    if (!fogo || !ator || ator.controlador === 'ia' || aliadoDoEscudo(this.estado, fogo, ator)) return;
+    const regiao = this.regiaoDe(fogo);
+    const registro = this.acampados.get(donoDoAcampamento(fogo));
+    if (!regiao || !registro || registro.salas.get(regiao.id) !== this.chaveDaSala) return;
+    const agora = this.opcoesMundo.agora();
+    const a = acampamentoValido(registro.ficha, agora, regiao.id);
+    if (!a || !fogo.protecao) return;
+    const selo = seloAtual(a, agora);
+    a.circulo ??= fogo.protecao.circulo ? 12 : 0;
+    if (!atingirDefesa(a, selo, ator.nivel, true)) return;
+    fogo.impactoRunicoTick = this.estado.tick;
+    ator.agressaoAcampamento = { objetoId, tick: this.estado.tick };
+    const ativo = seloAtual(a, agora);
+    fogo.protecao.circulo = a.circulo > 0;
+    fogo.protecao.selos = ativo ? [ativo.tipo] : [];
   }
 
   protected conferirDefesas(): void {

@@ -2945,6 +2945,10 @@
     ],
     "sonequinha": [
       {
+        "itemId": "essencia_psiquico",
+        "chancePct": 35
+      },
+      {
         "itemId": "olho_da_bruxa",
         "chancePct": 10
       },
@@ -2964,6 +2968,10 @@
       }
     ],
     "marionetista": [
+      {
+        "itemId": "essencia_psiquico",
+        "chancePct": 35
+      },
       {
         "itemId": "olho_da_bruxa",
         "chancePct": 10
@@ -3025,6 +3033,10 @@
     ],
     "pluminha": [
       {
+        "itemId": "pluma_de_vento",
+        "chancePct": 35
+      },
+      {
         "itemId": "presa_de_lobo",
         "chancePct": 20
       },
@@ -3044,6 +3056,10 @@
       }
     ],
     "ciclonista": [
+      {
+        "itemId": "pluma_de_vento",
+        "chancePct": 35
+      },
       {
         "itemId": "presa_de_lobo",
         "chancePct": 20

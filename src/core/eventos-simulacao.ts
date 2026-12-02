@@ -266,6 +266,7 @@ export type EventoSimulacao =
   | { t: 'iaDesistiu'; tick: number; id: EntidadeId; alvoId: EntidadeId }
   | { t: 'objetoSurgiu'; tick: number; objetoId: string; tipo: TipoObjeto; x: number; y: number }
   /** Marco 26 (D-113): um quebrável quebrou (`forma` é o tipo do enfeite, para as lascas e o som). */
+  | { t: 'golpeNoEscudo'; tick: number; objetoId: string; porId: EntidadeId }
   | { t: 'quebrou'; tick: number; objetoId: string; forma: string; x: number; y: number; porId: EntidadeId }
   | { t: 'coletou'; tick: number; id: EntidadeId; objetoId: string; tipo: TipoObjeto; ganho: number; itemId: string | null }
   | { t: 'equipou'; tick: number; id: EntidadeId; itemId: string; slot: Slot }
@@ -284,7 +285,7 @@ export type EventoSimulacao =
   | { t: 'coletado'; tick: number; id: EntidadeId; objetoId: string; itemId: string; qtd: number }
   | { t: 'tumuloCriado'; tick: number; id: EntidadeId; objetoId: string; x: number; y: number; itens: number }
   // Marco 44 (15/11/2026, D-178): a fogueira de acampamento montada (apagada) e acesa (até `ateTick`).
-  | { t: 'acampamentoMontado'; caixaDx: number; caixaDy: number; dono: string; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
+  | { t: 'acampamentoMontado'; totemDx?: number; totemDy?: number; caixaDx: number; caixaDy: number; dono: string; tick: number; id: EntidadeId; objetoId: string; x: number; y: number }
   | { t: 'fogueiraRecolhida'; tick: number; dono: string; x: number; y: number }
   | { t: 'acampamentoAceso'; tick: number; objetoId: string; dono: string; x: number; y: number; ateTick: number }
   | { t: 'tumuloAberto'; tick: number; id: EntidadeId; objetoId: string; itens: number }

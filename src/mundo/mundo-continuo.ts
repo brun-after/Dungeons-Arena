@@ -40,7 +40,7 @@ export function regiaoNoAtlas(r: RegiaoDoMundo, a: AreaNoAtlas): RegiaoDoMundo {
 
 /** Os materiais que os monstros deixam, de todos os reinos do atlas. */
 function comTodosOsMateriais(modo: ModoDeJogo, reino: Reino): ModoDeJogo {
-  const base = comMateriais(modo, reino, reino.inicio);
+  const base = comMateriais(modo, reino);
   const materiais: Record<string, readonly MaterialDeInimigo[]> = { ...base.materiaisDeInimigos };
   for (const t of reino.territorios ?? []) {
     for (const [preset, lista] of Object.entries(t.materiais)) {

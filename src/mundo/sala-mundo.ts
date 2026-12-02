@@ -448,6 +448,7 @@ export class SalaMundo extends SalaDeAcampamentos {
   private lerEventos(): void {
     for (const ev of this.eventosDoTick) {
       if (ev.t === 'pedidoDoMundo') this.atenderPedido(ev.id, ev.tipo, ev.ref, ev.objetoId);
+      else if (ev.t === 'golpeNoEscudo') this.golpearEscudo(ev.objetoId, ev.porId);
       else if (ev.t === 'impacto' && this.lugar.tipo === 'covil') this.anotarDano(ev.fonteId, ev.alvoId, ev.danoEfetivo ?? ev.dano);
       else if (ev.t === 'morreu' && this.danoNoChefe.has(ev.id)) this.lootDoCovil(ev.id);
       if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId);
@@ -477,7 +478,7 @@ export class SalaMundo extends SalaDeAcampamentos {
       descobrir(p.ficha, `${estrutura.destino.tipo}:${estrutura.destino.id}`);
       // A masmorra é instanciada: a do grupo (todos entram na mesma) ou a de quem está só; o covil é um só.
       this.trocar(s, p, `${estrutura.destino.tipo}:${estrutura.destino.id}`, null, instanciaDaEntrada(estrutura, p, this.estado.tick));
-    } else if (tipo === 'caixa_acampamento' && objetoId) {
+    } else if ((tipo === 'caixa_acampamento' || tipo === 'totem_acampamento') && objetoId) {
       const dono = donoDoAcampamento({ ref });
       this.caixaSelecionada.set(e.id, { dono, objetoId, compartilhada: dono !== chaveDoDono(e) });
       const b = this.balcao(s, e, p), acesso = this.acessoCaixa(e);

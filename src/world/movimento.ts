@@ -385,6 +385,12 @@ function andarNoSalto(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, s
   const dy = m.y - e.py;
   const d = Math.hypot(dx, dy);
   const passo = (dtMs / 1000) * (m.velocidade ?? 16);
+  const k = d > 0 ? Math.min(1, passo / d) : 1;
+  const x = e.px + dx * k, y = e.py + dy * k;
+  if (!podePisarNoRefugio(estado, ctx, e, x, y) || (ctx.modo.acampamento && seloImpedePasso(estado, e, x, y))) {
+    fimDoSalto(estado, ctx, e, saida);
+    return;
+  }
   if (passo >= d) {
     e.px = m.x;
     e.py = m.y;
@@ -621,6 +627,7 @@ function escorregar(e: Entidade, sx: number, sy: number, estado: EstadoJogo, ctx
 
 /** O corpo da entidade cabe em (x, y): terreno, muralhas e quem a bloqueia (só barra quem se aproxima). */
 function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: ContextoSimulacao, grade?: GradeDeCorpos, semTronco = false, h0?: number): boolean {
+  if (!podePisarNoRefugio(estado, ctx, e, x, y)) return false;
   const r = raioNoTerreno(e,ctx);
   // Marco 40 (D-164): quem voa passa por cima dos telhados das casas.
   // Marco 42 (15/11/2026, D-176): o relevo barra pelo desnível desde onde o corpo está (a pé ou voando); D-191: ou da
@@ -631,8 +638,7 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
   if (!noAr(e) && !semTronco && troncoBarra(ctx.fase, e.px, e.py, x, y, r, ctx.balance.movimento.raioTronco)) return false;
   // Marco 30 (30/10/2026, D-129): o monstro não entra no refúgio (os muros da vila do Mundo). D-138: salvo atrás de quem
   // luta com ele; e quem já está dentro sai livre.
-  if (e.controlador === 'ia' && !e.invocacao && ctx.modo.acampamento && seloImpedePasso(estado, e, x, y)) return false;
-  if (!podePisarNoRefugio(estado, ctx, e, x, y)) return false;
+  if (ctx.modo.acampamento && seloImpedePasso(estado, e, x, y)) return false;
   return !bloqueadoPorEntidade(e, x, y, estado, ctx, grade);
 }
 

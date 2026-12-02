@@ -360,18 +360,18 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   O baú pessoal tem o dobro da capacidade da mochila, funciona com o fogo apagado e fica marcado em dourado.
   Pelo baú, também é possível abrir um compartimento compartilhado com a party. Cada membro que o utiliza acrescenta
   mais duas mochilas de capacidade. Acampamentos com itens permanecem no local. Um acampamento vazio expira após 120 minutos.
-- **Passar a noite.** Recolha lenha nos pontos de coleta. Três feixes acendem a fogueira até o amanhecer.
+- **Passar a noite.** Golpeie árvores para obter lenha e madeira antiga, rochas para minério e cristal, e arbustos para ervas e seiva. Nas regiões seguras, as criaturas são a principal fonte de suprimentos. Nas perigosas, a coleta rende mais por golpe. Três feixes acendem a fogueira até o amanhecer.
   Depois, recolha a fogueira usada e abasteça de novo. Descansar perto do fogo à noite recupera vida e mana,
   mas a luz também atrai criaturas.
 - **Defender o baú.** O acampamento ganha um círculo fraco a cada amanhecer. Invasores podem rompê-lo,
-  atravessar e saquear. Use magias conhecidas para inscrever selos adicionais. O painel do baú mostra a magia,
+  atravessar e saquear. Use magias conhecidas para inscrever selos adicionais. O totem central mostra o tempo do fogo, a magia,
   o combustível e a ordem dos selos. Cada unidade de material compra um dia de proteção no fim da fila.
   Apenas o primeiro selo atua. Se ele quebrar antes do prazo, o próximo ativa no instante da ruptura e começa a contar sua duração completa, inclusive com o dono offline.
   Sair da região ou desconectar mantém essa ordem. Mesmo com a sala fechada, a cada cinco minutos reais
   há chance de incursão de uma criatura da região. A fogueira acesa aumenta essa chance.
   Quem atravessa as defesas pode levar uma unidade do baú pessoal ou, se ele estiver vazio, do compartilhado.
   Vigília, Guarda, Bastião e Fortaleza são neutros e bloqueiam inimigos até os níveis 15, 35, 60 e 100.
-  Qualquer magia aprendida permite inscrevê-los. Nos selos elementais, escolha efeito ou ataque no baú.
+  Qualquer magia aprendida permite inscrevê-los. Nos selos elementais, escolha efeito ou ataque no totem. Criaturas rompem a proteção, apagam a chama e então saqueiam. Jogadores podem mirar o escudo com ataques básicos e magias. Contra eles o escudo perde metade da resistência por golpe equivalente e os ataques do selo causam o dobro do dano.
   A aura alcança seis células. Fogo queima, gelo reduz a velocidade, veneno envenena, psíquico confunde a
   movimentação, terra enraíza e vento arrasta. Trevas aumenta em 25% o dano dos aliados. Com a aura de
   raio, cada acerto aliado tem 25% de chance de descarregar no alvo e saltar até duas vezes, a até três

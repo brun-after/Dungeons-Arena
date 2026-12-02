@@ -7,7 +7,7 @@ import { aplicarEfeito, imuneADano, sofrerDano } from '../combat/efeitos';
 import { resistenciaPct } from '../combat/elementos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { donoDoAcampamento } from './acampamento';
-import { protege, type ElementoDeSelo } from './selos';
+import { aliadoDoEscudo, protege, type ElementoDeSelo } from './selos';
 
 type Ponto = { x: number; y: number };
 
@@ -19,10 +19,11 @@ function acertar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, elemen
   origemId: string, saida: EventoSimulacao[], aplicarEstado: boolean): void {
   if (imuneADano(e, estado.tick)) return;
   const fator = Math.max(0, 1 - resistenciaPct(ctx, e, elemento, estado.tick) / 100);
-  sofrerDano(e, 12, estado.tick, fator);
+  sofrerDano(e, e.controlador === 'ia' ? 12 : 24, estado.tick, fator);
   const efeito = ctx.conteudo.elementos.get(elemento)?.estado;
-  if (e.hp <= 0) e.abatidoPorSelo = true;
-  else if (aplicarEstado && efeito && fator > 0) aplicarEfeito(estado, ctx, e, efeito, { id: origemId, x: origem.x, y: origem.y }, null, saida);
+  if (e.hp <= 0) {
+    if (invasor(e)) e.abatidoPorSelo = true;
+  } else if (aplicarEstado && efeito && fator > 0) aplicarEfeito(estado, ctx, e, efeito, { id: origemId, x: origem.x, y: origem.y }, null, saida);
   saida.push({ t: 'pulsoDeSelo', efeito: elemento, tick: estado.tick, alvoId: e.id, x: e.px, y: e.py, origem: { x: origem.x, y: origem.y } });
 }
 
@@ -41,7 +42,8 @@ export function resolverOrbesDeSelo(estado: EstadoJogo, ctx: ContextoSimulacao, 
   estado.orbesDeSelo = (estado.orbesDeSelo ?? []).filter(o => {
     if (o.impacto > estado.tick) return true;
     const e = buscarEntidade(estado, o.alvoId);
-    if (e && vivo(e) && invasor(e) && e.geracao === o.geracao) acertar(estado, ctx, e, o.elemento, o, o.origemId, saida, true);
+    const fogo = e && e.controlador !== 'ia' ? estado.objetos.find(f => 'selo:' + f.objetoId === o.origemId) : undefined;
+    if (e && vivo(e) && (invasor(e) || (fogo && !aliadoDoEscudo(estado, fogo, e))) && e.geracao === o.geracao) acertar(estado, ctx, e, o.elemento, o, o.origemId, saida, true);
     return false;
   });
   if (!estado.orbesDeSelo.length) delete estado.orbesDeSelo;

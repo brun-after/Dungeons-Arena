@@ -104,11 +104,11 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
   if (!propria) return ops;
   if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
   else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
-  for (const [id, ganho] of Object.entries(reforcos)) ops.push({ chave: id, nome: `Reforçar +${ganho} · 1 ${b.ctx.conteudo.itens.get(id)?.nome}` });
+  for (const [id, ganho] of Object.entries(reforcos)) ops.push({ chave: id, indisponivel: !b.bolsa.mochila.some(i => i.itemId === id && i.qtd > 0), nome: `Reforçar +${ganho} · 1 ${b.ctx.conteudo.itens.get(id)?.nome}` });
   for (const [id, def] of Object.entries(SELOS)) {
     const conhece = conheceMagia(b, def.elemento);
     const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
-    ops.push({ chave: id, indisponivel: !conhece, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${b.ctx.conteudo.itens.get(def.material)?.nome}${requisito}` });
+    ops.push({ chave: id, indisponivel: !conhece || !b.bolsa.mochila.some(i => i.itemId === def.material && i.qtd > 0), nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${b.ctx.conteudo.itens.get(def.material)?.nome}${requisito}` });
   }
   return ops;
 }
@@ -137,6 +137,12 @@ export function protege(s: Selo, nivel: number): boolean {
 
 const barreirasPorEstado = new WeakMap<EstadoJogo, { tick: number; fogos: ObjetoNoMundo[] }>();
 
+export function aliadoDoEscudo(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entidade): boolean {
+  const donoId = e.invocacao?.donoId ?? e.criatura?.donoId;
+  const jogador = donoId ? estado.entidades.find(p => p.id === donoId) : e;
+  return !!jogador && (fogo.ref === 'acampamento:' + (jogador.bolsa?.personagemId || jogador.id) || (!!jogador.grupo && jogador.grupo === fogo.protecao?.grupo));
+}
+
 export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
   let cache = barreirasPorEstado.get(estado);
   if (cache?.tick !== estado.tick) {
@@ -148,7 +154,11 @@ export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: n
     if (!escudo || Math.abs(o.x - x) >= 3 || Math.abs(o.y - y) >= 3) continue;
     const distancia = Math.hypot(o.x - x, o.y - y);
     if (distancia >= 3 || distancia >= Math.hypot(o.x - e.px, o.y - e.py)) continue;
-    if (escudo.circulo || escudo.selos.some(s => protege(s, e.nivel))) return true;
+    if (!aliadoDoEscudo(estado, o, e) && (escudo.circulo || escudo.selos.some(s => e.controlador !== 'ia' || protege(s, e.nivel)))) {
+      o.impactoRunicoTick = estado.tick;
+      if (e.controlador !== 'ia') e.agressaoAcampamento = { objetoId: o.objetoId, tick: estado.tick };
+      return true;
+    }
   }
   return false;
 }

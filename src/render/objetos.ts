@@ -19,6 +19,7 @@
 // ouro, o santuário e os quebráveis que têm modelo usam os sprites pré-renderizados de modelos 3D CC0
 // (render/objetos-3d.ts); sem a imagem, o desenho repintado de antes.
 
+import { auraRunica, portaoDaVila } from './protecoes';
 import { fogoAceso } from '../world/fogo-aceso';
 import { CanvasSource, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
@@ -70,7 +71,7 @@ export const COR_RARIDADE: Readonly<Record<Raridade, number>> = {
 
 /** Os que ficam em pé no isométrico (D-058: baú e loja; D-109: ouro, orbes e santuário). */
 // Marco 29 (D-128): os objetos do Mundo também ficam em pé no isométrico.
-const EM_PE: ReadonlySet<TipoObjeto> = new Set<TipoObjeto>(['bau', 'loja', 'ouro', 'santuario', 'orbe_hp', 'orbe_recurso', 'orbe_efeito', 'orbe_refugio', 'npc', 'coleta', 'tumulo', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'poste_tocha', 'fogueira', 'caixa_acampamento']);
+const EM_PE: ReadonlySet<TipoObjeto> = new Set<TipoObjeto>(['bau', 'loja', 'ouro', 'santuario', 'orbe_hp', 'orbe_recurso', 'orbe_efeito', 'orbe_refugio', 'npc', 'coleta', 'tumulo', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'poste_tocha', 'fogueira', 'totem_acampamento', 'caixa_acampamento']);
 
 /** Onde desenhar os objetos altos no isométrico. */
 export interface OpcoesEmPe {
@@ -306,7 +307,8 @@ export class CamadaObjetos {
     if (o.tipo === 'loja') return `loja:${o.ref ?? ''}`;
     if (o.tipo === 'ouro') return 'ouro';
     if (o.tipo === 'santuario') return `santuario:${o.abertoTick === 0 ? 'aceso' : 'apagado'}`;
-    if (o.tipo === 'npc' || o.tipo === 'coleta' || o.tipo === 'tumulo' || o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'porta_estrutura') {
+    if (o.tipo === 'coleta') return `fonte:${o.itemId}:${o.ref}:${o.abertoTick > 0}`;
+    if (o.tipo === 'npc' || o.tipo === 'tumulo' || o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'porta_estrutura') {
       return `mundo:${o.tipo}:${o.ref ?? ''}:${o.escondido ? 1 : 0}`;
     }
     return null;
@@ -314,7 +316,7 @@ export class CamadaObjetos {
 
   /** O desenho do objeto com a origem nos pés (o centro da célula), como os de pé do isométrico. */
   private desenhoDe(g: Graphics, o: ObjetoNoMundo, estado: EstadoJogo): void {
-    if (o.tipo === 'bau') this.bau(g, estado, o, 0, -10);
+    if (o.tipo === 'bau' || o.tipo === 'caixa_acampamento') this.bau(g, estado, o, 0, -10);
     else if (o.tipo === 'loja') {
       this.loja(g, 0, -12);
       desenharVendedor(g, o, 0, -12);
@@ -419,27 +421,26 @@ export class CamadaObjetos {
     const g = this.g.clear();
     const folga = CELULA_PX * 2;
     const naVista = (cx: number, cy: number) => !vista || (cx >= vista[0] - folga && cx <= vista[2] + folga && cy >= vista[1] - folga && cy <= vista[3] + folga);
-    for (const vila of portoes ?? []) {
-      if (!vila.vila) continue;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        const x = (vila.x + dx * Math.floor(vila.raio) + 0.5) * CELULA_PX;
-        const y = (vila.y + dy * Math.floor(vila.raio) + 0.5) * CELULA_PX;
-        if (!naVista(x, y)) continue;
-        for (let i = -4; i <= 4; i++) {
-          const tx = x + dy * i * CELULA_PX / 3, ty = y + dx * i * CELULA_PX / 3;
-          g.circle(tx, ty, 4).fill(0x574136).stroke({ width: 2, color: 0xb98d60 });
-        }
-        g.moveTo(x - 1.4 * dy * CELULA_PX, y - 1.4 * dx * CELULA_PX).lineTo(x + 1.4 * dy * CELULA_PX, y + 1.4 * dx * CELULA_PX).stroke({ width: 3, color: 0x554a49 });
-      }
-    }
     const pulso = movimentoReduzido ? 0 : Math.sin(agoraMs / 260) * 2;
     const proj = this.emPe?.projecao();
     const iso = proj?.visao === 'iso';
+    const tempo = movimentoReduzido ? 0 : agoraMs;
+    for (const vila of portoes ?? []) {
+      if (!vila.vila) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) portaoDaVila(g, vila, dx, dy, proj, naVista);
+    }
+    for (const e of estado.entidades) {
+      const golpe = e.impactoVila;
+      if (!golpe || estado.tick - golpe.tick > 20) continue;
+      const p = centroNoChao(proj, golpe.x, golpe.y);
+      if (naVista(p.x, p.y)) auraRunica(g, p.x, p.y, 1, undefined, 1 - (estado.tick - golpe.tick) / 20, tempo, iso);
+    }
     const vistos = new Set<string>();
     const local = estado.entidades.find(e => e.id === this.idLocal);
     this.nivelLocal = local?.nivel ?? 1;
     this.tMs = movimentoReduzido ? 0 : agoraMs;
     for (const o of estado.objetos) {
+      if (o.ref === 'fonte_natural') continue;
       const cx = (o.x + 0.5) * CELULA_PX;
       const cy = (o.y + 0.5) * CELULA_PX;
       // D-184: a luz de XP de outro jogador não aparece (some como se estivesse fora da vista).
@@ -450,13 +451,14 @@ export class CamadaObjetos {
         continue;
       }
       if (o.protecao?.circulo || o.protecao?.selos.length) {
-        g.circle(cx, cy, 3 * CELULA_PX).stroke({ color: o.protecao.selos.length ? 0x83cdf8 : 0xb6a3cc, width: 2, alpha: 0.65 });
-        for (let i = 0; i < 8; i++) {
-          const ang = i * Math.PI / 4;
-          g.circle(cx + Math.cos(ang) * 3 * CELULA_PX, cy + Math.sin(ang) * 3 * CELULA_PX, 3).fill(0xe1d4fa);
-        }
+        const p = centroNoChao(proj, o.x, o.y);
+        const impacto = Math.max(0, 1 - (estado.tick - (o.impactoRunicoTick ?? -1000)) / 20);
+        auraRunica(g, p.x, p.y, 3, o.protecao.selos[0], impacto, tempo, iso);
       }
-      if (o.tipo === 'caixa_acampamento' && o.ref === `acampamento:${local?.bolsa?.personagemId || this.idLocal}`) g.circle(cx, cy, CELULA_PX * 0.65).stroke({ color: 0xffcd74, width: 3 });
+      if (o.tipo === 'caixa_acampamento' && o.ref === `acampamento:${local?.bolsa?.personagemId || this.idLocal}`) {
+        const p = centroNoChao(proj, o.x, o.y);
+        g.circle(p.x, p.y, CELULA_PX * 0.65).stroke({ color: 0xffcd74, width: 3 });
+      }
       // 02/11/2026: título acima de cada dungeon visível nas duas projeções.
       if (o.tipo === 'porta_estrutura') {
         let titulo = this.titulos.get(o.objetoId);
@@ -536,7 +538,7 @@ export class CamadaObjetos {
         desenharVendedor(g, o, cx, cy);
         continue;
       }
-      if (desenharObjetoDoMundo(g, o, cx, cy + CELULA_PX * 0.3, pulso, movimentoReduzido ? 0 : agoraMs)) continue;
+      if (desenharObjetoDoMundo(g, o, cx, cy + CELULA_PX * 0.3, pulso, movimentoReduzido ? 0 : agoraMs, estado.tick)) continue;
       // A porta temporária do boss é desenhada com as outras portas (render/portas.ts).
       if (o.tipo === 'santuario') {
         this.santuario(g, o, cx, cy);
@@ -717,7 +719,7 @@ export class CamadaObjetos {
     } else if (o.tipo === 'santuario') {
       alto.clear().ellipse(0, 0, 18, 8).fill({ color: 0x000000, alpha: 0.3 });
       this.santuario(alto, o, 0, -14);
-    } else if (desenharObjetoDoMundo(alto.clear(), o, 0, 0, pulso, tMs)) {
+    } else if (desenharObjetoDoMundo(alto.clear(), o, 0, 0, pulso, tMs, estado.tick)) {
       // Marco 29 (D-128): NPC, coleta, túmulo, pedras e a porta da estrutura.
     } else {
       // O orbe flutua sobre a sombra (a sombra encolhe quando ele sobe).
