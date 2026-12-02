@@ -40,6 +40,7 @@ import { criarProjecao, longeDaVista } from '../render/projecao';
 import { relevoDaFase } from '../render/relevo-tela';
 import { definirCoresDosElementos } from '../render/adornos';
 import { CamadaNumeros } from '../render/numeros';
+import { armadilhaDoBestiario } from '../render/bestiario-chao';
 import { CamadaFluxo } from '../render/fluxo';
 import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
@@ -308,6 +309,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   const fluxo = new CamadaFluxo(palco.chao, () => ap.particulas.limite > 0, () => ticksDe(ctx.balance.armadilhas.desarmeMs), () => ticksDe(ctx.balance.portas.esperaMs), { camada: palco.entidades, projecao }, (chave) => resolverHabilidade(ctx, chave));
   bus.on('armadilhaDisparou', (ev) => {
+    if (armadilhaDoBestiario(ev.habilidadeId)) return;
     if (ev.x !== undefined && ev.y !== undefined) fluxo.disparou(ev.x, ev.y, ev.tick);
   });
   const temaPorId = (id: string | null | undefined) => (id ? (ctx.conteudo.temas.get(id) ?? null) : null);

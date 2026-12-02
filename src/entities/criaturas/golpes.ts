@@ -91,9 +91,9 @@ function aposGolpeDado(estado: EstadoJogo, ctx: ContextoSimulacao, atacante: Ent
   // O Bebedor só bebe de quem ele marcou (a sangria); no miasma, bebe em dobro.
   const bebe = tracoDe(ctx, atacante, 'bebe');
   if (bebe && dano > 0 && alvo.efeitos.some((f) => f.tipo === 'marcado' && f.origemId === atacante.id && f.ateTick > estado.tick)) {
-    const cura = Math.round((dano * bebe.curaPct * (r.marcas.includes('dobra') ? 2 : 1)) / 100);
+    const cura = Math.min(atacante.hpMax - atacante.hp, Math.round((dano * bebe.curaPct * (r.marcas.includes('dobra') ? 2 : 1)) / 100));
     atacante.hp = Math.min(atacante.hpMax, atacante.hp + cura);
-    if (cura > 0) saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: atacante.id, origemId: atacante.id, tipo: 'cura', dano: 0, cura, mana: 0 });
+    if (cura > 0) saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: atacante.id, origemId: atacante.id, presaDaSeiva: alvo.id, tipo: 'cura', dano: 0, cura, mana: 0 });
   }
 }
 

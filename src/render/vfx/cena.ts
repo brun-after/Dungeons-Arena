@@ -56,6 +56,7 @@ export interface AreaVfx {
   mira: P;
   centro: P;
   celulas: readonly P[];
+  destinoConjurador?: P;
   cor: number;
   escala: number;
   tipoArea: string;

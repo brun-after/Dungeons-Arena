@@ -44,6 +44,8 @@ export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } 
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  raioCampo?: number;
+  habilidadeId?: string;
   acaoId?: number;
   id: EntidadeId;
   x: number;
@@ -58,7 +60,7 @@ export function anotarDeslocamento(saida: EventoSimulacao[], tick: number, e: En
   if (e.x === deX && e.y === deY) return;
   // 14/11/2026 (D-171): quem se move sozinho (avanço, teleporte curto) respeita o deslize até o fim.
   if (ctx && origem.id === e.id) comecarDeslize(ctx, e, tick, causa, deX, deY);
-  saida.push({ t: 'deslocado', tick, id: e.id, deX, deY, paraX: e.x, paraY: e.y, origemId: origem.id, causa, ...(origem.acaoId === undefined ? {} : { acaoId: origem.acaoId }) });
+  saida.push({ t: 'deslocado', tick, id: e.id, deX, deY, paraX: e.x, paraY: e.y, origemId: origem.id, causa, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), ...(origem.acaoId === undefined ? {} : { acaoId: origem.acaoId }) });
 }
 
 const ativos = (e: Entidade, tick: number): EfeitoAtivo[] => e.efeitos.filter((f) => f.ateTick > tick);
@@ -181,8 +183,9 @@ function resultado(
   origemId: EntidadeId,
   ef: { tipo: EfeitoAtivo['tipo'] },
   r: { dano?: number; cura?: number; mana?: number },
+  habilidadeId?: string,
 ): void {
-  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, tipo: ef.tipo, dano: r.dano ?? 0, cura: r.cura ?? 0, mana: r.mana ?? 0 });
+  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, ...(habilidadeId && { habilidadeId }), tipo: ef.tipo, dano: r.dano ?? 0, cura: r.cura ?? 0, mana: r.mana ?? 0 });
 }
 
 /** Cura ou recurso de uma vez: `valor` fixo mais `pct` do máximo. A cura passa pelo veneno (marco 14). */
@@ -255,17 +258,23 @@ export function aplicarEfeito(
         }, saida);
         break;
       case 'purificar': case 'passo_sombrio': case 'muralha_pedra': case 'campo_cura': case 'campo_veneno':
-        executarTatica(estado, ctx, alvo, ef, origem, mira);
+        {
+          const antes = { x: alvo.x, y: alvo.y };
+          const negativosAntes = alvo.efeitos.length;
+          executarTatica(estado, ctx, alvo, ef, origem, mira);
+          if (ef.tipo === 'passo_sombrio') anotarDeslocamento(saida, tick, alvo, antes.x, antes.y, origem, 'teleporte');
+          if (ef.tipo === 'purificar' && negativosAntes === alvo.efeitos.length) return;
+        }
         break;
       case 'cura': {
         const cura = restaurar(alvo, 'cura', ef.valor, ef.pct, tick);
-        resultado(saida, tick, alvo, origem.id, ef, { cura });
+        resultado(saida, tick, alvo, origem.id, ef, { cura }, origem.habilidadeId);
         const ator = buscarEntidade(estado, origem.id);
         if (ator) fluxoRestaurador(estado, ctx, ator, alvo, cura, saida);
         break;
       }
       case 'recurso':
-        resultado(saida, tick, alvo, origem.id, ef, { mana: restaurar(alvo, 'recurso', ef.valor, ef.pct, tick) });
+        resultado(saida, tick, alvo, origem.id, ef, { mana: restaurar(alvo, 'recurso', ef.valor, ef.pct, tick) }, origem.habilidadeId);
         break;
       case 'teleporte': {
         const { x, y } = alvo;
@@ -318,13 +327,13 @@ export function aplicarEfeito(
         const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem));
         if (quem) pulsarAura(estado, ctx, quem, alvo, dano, saida);
         if (dano > 0) registrarParticipacao(alvo, origem.id, tick, ctx);
-        resultado(saida, tick, alvo, origem.id, ef, { dano });
+        resultado(saida, tick, alvo, origem.id, ef, { dano }, origem.habilidadeId);
         break;
       }
       default:
         aplicarInstantaneoNovo(estado, ctx, alvo, ef, instantaneo, origem, saida);
     }
-    saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, tipo: ef.tipo, ateTick: tick });
+    saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), tipo: ef.tipo, ateTick: tick });
     return;
   }
   // Marco 8A-2: fluxos próprios de um disparo (efeitos-fluxo.ts).
@@ -334,17 +343,17 @@ export function aplicarEfeito(
         agendarAtrasado(estado, alvo, ef, origem);
         break;
       case 'armadilha':
-        if (!excedeLimite(estado, ctx, alvo, [ef])) armarArmadilha(estado, ctx, alvo, ef, mira, saida);
+        if (!excedeLimite(estado, ctx, alvo, [ef])) armarArmadilha(estado, ctx, alvo, ef, mira, saida, origem.habilidadeId);
         break;
       case 'invocar':
-        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida);
+        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
         break;
       case 'fase':
         // Marco 24: a fase vinda de gancho ou de outro efeito sai de quem aplicou, na célula mirada.
         if (ef.ref) agendarFase(estado, alvo, ef.ref, mira, ef.duracaoMs);
         break;
     }
-    saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, tipo: ef.tipo, ateTick: tick });
+    saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), tipo: ef.tipo, ateTick: tick });
     return;
   }
   // Marco 24 (D-094): o escudo de cada acerto soma ao que já existe, até o teto (`pct`).
@@ -373,7 +382,11 @@ export function aplicarEfeito(
   const ativo = registrarEfeitoAtivo(ctx, alvo, ef, origem.id, tick, (vira) => {
     aplicarEfeito(estado, ctx, alvo, vira, origem, mira, saida);
   });
-  if (ativo && notificar) saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, tipo: ef.tipo, ateTick: ativo.ateTick });
+  if (ativo) {
+    if (origem.habilidadeId) ativo.habilidadeId = origem.habilidadeId;
+    else delete ativo.habilidadeId;
+  }
+  if (ativo && notificar) saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), tipo: ef.tipo, ateTick: ativo.ateTick });
 }
 
 /**
@@ -403,14 +416,14 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           const dano = sofrerDano(e, f.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick));
           if (quem) pulsarAura(estado, ctx, quem, e, dano, saida);
           if (dano > 0) registrarParticipacao(e, f.origemId, tick, ctx);
-          resultado(saida, tick, e, f.origemId, f, { dano });
+          resultado(saida, tick, e, f.origemId, f, { dano }, f.habilidadeId);
           if (e.hp <= 0) {
             if (f.origemId.startsWith('selo:')) e.abatidoPorSelo = f.origemId.slice(5);
             break;
           }
         } else {
           const ganho = restaurar(e, periodico, f.valor, f.pct, tick);
-          resultado(saida, tick, e, f.origemId, f, periodico === 'cura' ? { cura: ganho } : { mana: ganho });
+          resultado(saida, tick, e, f.origemId, f, periodico === 'cura' ? { cura: ganho } : { mana: ganho }, f.habilidadeId);
           const ator = buscarEntidade(estado, f.origemId);
           if (periodico === 'cura' && ator) fluxoRestaurador(estado, ctx, ator, e, ganho, saida);
         }

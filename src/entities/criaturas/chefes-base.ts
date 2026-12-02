@@ -41,6 +41,7 @@ export function porNaArena(estado: EstadoJogo, ctx: ContextoSimulacao, chefe: En
   estado.entidades.push(o);
   const cc = criaturaDoChefe(chefe);
   cc.objetos = [...(cc.objetos ?? []).filter((id) => estado.entidades.some((x) => x.id === id && vivo(x))), o.id];
+  if (presetId === 'pedregulho' || presetId === 'estatua_de_gelo') saida.push({ t: 'obraSurgiu', tick: estado.tick, fonteId: chefe.id, x: c.x, y: c.y, preset: presetId });
   if (p.dimensao) saida.push({ t: 'fenda', tick: estado.tick, id: o.id, dimensao: p.dimensao, x: c.x, y: c.y });
   return o;
 }

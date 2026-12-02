@@ -38,18 +38,9 @@ export const COMBATE = {
   /** O golpe atordoante: a pancada com clarão e as estrelas girando sobre a cabeça. */
   golpe_atordoante: {
     familia: 'fisico',
-    impacto: [ESTRELINHAS(5), faiscasMetal(3)],
+    impacto: [faiscasMetal(3)],
     camera: 'leve',
-    aoAcertar: (c, a) => {
-      clarao(c, a.ate, 0xfff2b0, 1.6);
-      c.tocar({ ms: 1100, desenhar: (t, ms, p) => {
-        const q = c.tela(c.ondeEsta(a.alvoId) ?? a.ate);
-        for (let i = 0; i < 3; i++) {
-          const ang = ms * 0.008 + (i / 3) * Math.PI * 2;
-          p.desenhar('estrela', q.x + Math.cos(ang) * 14, q.y - 26 + Math.sin(ang) * 5, { sx: 0.4, alpha: t > 0.8 ? (1 - t) / 0.2 : 1, cor: 0xffe070, aditivo: true, rot: ms * 0.01 });
-        }
-      } });
-    },
+    aoAcertar: (c, a) => { clarao(c, a.ate, 0xfff2b0, 1.3); },
   },
   /** Investida: o rastro de vento e poeira na trajetória (o corpo desliza junto). */
   investida: {
@@ -140,7 +131,6 @@ export const COMBATE = {
   corte_dilacerante: {
     familia: 'fisico',
     impacto: [SANGUE(8)],
-    marca: 'poca_sangue',
     aoAcertar: (c, a) => {
       for (let i = 0; i < 3; i++) {
         c.tocar({ ms: 1, atrasoMs: i * 70, desenhar: () => false, aoFim: () => { arcoDeGolpe(c, a.de, a.ate, a.cor, 0.9, i % 2 === 0 ? 1 : -1, 160); } });

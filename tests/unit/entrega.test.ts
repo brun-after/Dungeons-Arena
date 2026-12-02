@@ -184,6 +184,28 @@ describe('a entrega no núcleo', () => {
     expect(impactosEm(c.saida, vizinho.id)).toHaveLength(1);
   });
 
+  it.each([false, true])('a ponta acompanha os alvos realmente interceptados (perfura=%s)', (perfura) => {
+    const c = cena({ cadencia: 'feixe', duracaoMs: 1500 }, 'projetil_fogo', { perfura });
+    const perto = c.inimigo('perto', 4, 5);
+    const longe = c.inimigo('longe', 7, 5);
+    c.lancar(longe);
+    c.passar(100);
+    const fim = perfura ? longe : perto;
+    expect(c.j.canal?.ponta).toEqual({ x: fim.x, y: fim.y, alvoId: fim.id });
+    expect(impactosEm(c.saida, perto.id).length).toBeGreaterThan(0);
+    expect(impactosEm(c.saida, longe.id).length > 0).toBe(perfura);
+  });
+
+  it('a parede encerra a linha antes da mira, mesmo com perfuração', () => {
+    const mapa = SALA_ABERTA.map((linha, i) => i === 5 ? linha.slice(0, 6) + '#' + linha.slice(7) : linha);
+    const c = cena({ cadencia: 'feixe', duracaoMs: 1500 }, 'projetil_fogo', { perfura: true }, mapa);
+    const longe = c.inimigo('longe', 7, 5);
+    c.lancar(longe);
+    c.passar(100);
+    expect(c.j.canal?.ponta).toEqual({ x: 5, y: 5 });
+    expect(impactosEm(c.saida, longe.id)).toHaveLength(0);
+  });
+
   it('o feixe pulsa enquanto dura, paga mana e a exposição cresce; pedir de novo solta', () => {
     const c = cena({ cadencia: 'feixe', duracaoMs: 2000 });
     const alvo = c.inimigo('b', 6, 5);

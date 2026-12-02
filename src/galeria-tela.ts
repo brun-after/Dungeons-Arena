@@ -11,6 +11,7 @@ import type { Habilidade } from './combat/habilidades';
 import { conteudoOficial } from './core/conteudo';
 import { BALANCE_PADRAO } from './core/contexto';
 import { CELULA_PX } from './render/camera-calculo';
+import { desenharEstadoDoBestiario, sinalDoEstado } from './render/estados-bestiario';
 import { ControladorImpacto } from './render/impacto';
 import { SistemaParticulas } from './render/particulas';
 import { centroDaCelula, criarProjecao, type Projecao } from './render/projecao';
@@ -172,11 +173,16 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   // As tarefas no tempo (a conjuração, o voo do projétil e o acerto), pelo relógio da galeria.
   const agenda: { em: number; fazer: (agora: number) => boolean | undefined }[] = [];
   const depois = (ms: number, fazer: (agora: number) => boolean | undefined) => agenda.push({ em: relogio + ms, fazer });
+  const estados: { sinal: string; alvo: 'boneco' | 'conjurador'; fim: number }[] = [];
 
   const { grupos: gs, habilidade } = grupos();
   const tocar = (id: string) => {
     const h = habilidade(id);
     if (!h) return;
+    agenda.length = 0;
+    estados.length = 0;
+    diretor.limpar();
+    particulas.limpar();
     const nome: AssinaturaVisual = assinaturaDe(h);
     const def = ASSINATURAS[nome];
     const cor = visualDe(h).cor;
@@ -191,10 +197,19 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const naLiga = (fn: (c: number) => void) => { diretor.naRuna(nome, h.runa, cor, fn, els); };
     for (let t = 0; t < conjuraMs; t += 120) depois(t, () => (naLiga((c) => diretor.conjurar(nome, CONJURADOR, c)), diretor.misturaNaConjuracao(els, CONJURADOR), undefined));
     const forma = formaVfx(h);
+    const mostrarEstados = () => {
+      for (const ef of h.efeitos) {
+        const sinal = sinalDoEstado({ tipo: ef.tipo, habilidadeId: h.id });
+        if (!sinal || ef.duracaoMs <= 0) continue;
+        const alvo = ef.em === 'alvo' && forma !== 'proprio' ? 'boneco' : 'conjurador';
+        estados.push({ sinal, alvo, fim: relogio + ef.duracaoMs });
+      }
+    };
     const acerto = () => {
       const a = { chave: h.id, fonteId: 'conjurador', alvoId: 'boneco', de: CONJURADOR, ate: boneco, cor, escala: ultimate ? 1.25 : 1, critico: false, indice: 0, tier };
       naLiga((c) => { diretor.acertar(nome, { ...a, cor: c }, h.visual?.variante, true); });
       diretor.misturaNoAcerto(els, a);
+      mostrarEstados();
       if (def.camera) impacto.pedir(def.camera, relogio);
       // O puxão e o empurrão deslizam o boneco (a corrente espera o gancho chegar).
       const tipos = h.efeitos.map((e) => e.tipo);
@@ -237,7 +252,13 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
         return undefined;
       });
     } else if (forma === 'contato') depois(conjuraMs, () => (acerto(), undefined));
-    else if (forma === 'proprio') depois(conjuraMs, () => (naLiga((c) => { diretor.emSi(nome, { chave: h.id, id: 'conjurador', pos: CONJURADOR, cor: c, escala: 1 }, h.visual?.variante); }), diretor.misturaEmSi(els, { chave: h.id, id: 'conjurador', pos: CONJURADOR, cor, escala: 1 }), undefined));
+    else if (forma === 'proprio') depois(conjuraMs, () => {
+      const a = { chave: h.id, id: 'conjurador', pos: CONJURADOR, cor, escala: 1 };
+      naLiga((c) => { diretor.emSi(nome, { ...a, cor: c }, h.visual?.variante); });
+      diretor.misturaEmSi(els, a);
+      mostrarEstados();
+      return undefined;
+    });
     else {
       depois(conjuraMs, () => {
         const mira = h.tipoArea === 'ao_redor' ? CONJURADOR : boneco;
@@ -303,11 +324,18 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   };
   const desenhar = (agora: number) => {
     corpos.clear();
-    for (const [p, c] of [[diretor.ponto('conjurador', CONJURADOR), 0x5dade2], [diretor.ponto('boneco', boneco), 0xc0392b]] as const) {
+    const naTela = (p: P) => {
       const q = centroDaCelula(p.x, p.y);
-      const t = projecao.projetar(q.x, q.y);
+      return projecao.projetar(q.x, q.y);
+    };
+    const conjurador = naTela(diretor.ponto('conjurador', CONJURADOR));
+    const atingido = naTela(diretor.ponto('boneco', boneco));
+    for (const [t, c] of [[conjurador, 0x5dade2], [atingido, 0xc0392b]] as const) {
       corpos.ellipse(t.x, t.y, 14, 7).fill({ color: 0x000000, alpha: 0.35 });
       corpos.circle(t.x, t.y - (projecao.visao === 'iso' ? 18 : 0), 13).fill(c).stroke({ width: 2, color: 0xffffff, alpha: 0.6 });
+    }
+    for (const estado of estados) if (agora < estado.fim) {
+      desenharEstadoDoBestiario(corpos, estado.sinal, estado.alvo === 'boneco' ? atingido : conjurador, conjurador, agora);
     }
     const q = impacto.quadro(agora);
     palco.mundo.pivot.set(-q.dx, -q.dy);
@@ -334,6 +362,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     },
     /** Onde o boneco aparece agora (em células, com o deslize). */
     boneco: () => diretor.ponto('boneco', boneco),
-    animacoes: () => diretor.animacoes,
+    animacoes: () => diretor.animacoes + estados.filter(e => relogio < e.fim).length,
+    estados: () => estados.filter(e => relogio < e.fim).map(e => e.sinal),
   };
 }

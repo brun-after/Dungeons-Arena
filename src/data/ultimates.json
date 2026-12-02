@@ -19,7 +19,7 @@
         "controle",
         "dano"
       ],
-      "texto": "Prende tudo na área; o golpe seguinte bate mais nos presos e executa os fracos."
+      "texto": "Prende os inimigos da área. O segundo golpe executa quem ficar com até 20% de vida."
     },
     {
       "id": "ult_sangria",
@@ -29,7 +29,7 @@
         "cura",
         "dano"
       ],
-      "texto": "Golpe em área; parte do dano vira cura do grupo."
+      "texto": "Golpeia os inimigos na área e restaura vida a quem lançou e aos aliados próximos a cada acerto."
     },
     {
       "id": "ult_contragolpe",
@@ -59,7 +59,7 @@
         "dano",
         "invocacao"
       ],
-      "texto": "As invocações atacam juntas e explodem ao cair.",
+      "texto": "Comanda as invocações presentes e marca aliados para explodir ao cair. Sua classe fornece reforços.",
       "invocacao": "ataque"
     },
     {
@@ -90,7 +90,7 @@
         "controle",
         "defesa"
       ],
-      "texto": "Muros em volta que atordoam quem bate neles."
+      "texto": "Ergue uma fileira de pedra atrás de você. Seu escudo protege você e o reflexo atordoa quem ferir você por contato."
     },
     {
       "id": "ult_armadilha_viva",
@@ -110,7 +110,7 @@
         "controle",
         "invocacao"
       ],
-      "texto": "Duas criaturas da classe surgem arrastando correntes: puxam os inimigos em volta para perto e os prendem.",
+      "texto": "As correntes puxam e prendem inimigos próximos. Sua classe fornece os reforços.",
       "invocacao": "guarda"
     },
     {
@@ -131,7 +131,7 @@
         "cura",
         "defesa"
       ],
-      "texto": "Escudo do grupo que se renova."
+      "texto": "Protege o grupo e renova os escudos após 2, 4 e 6 segundos."
     },
     {
       "id": "ult_peregrino",
@@ -151,7 +151,7 @@
         "cura",
         "invocacao"
       ],
-      "texto": "Espíritos que seguem e curam os aliados.",
+      "texto": "Uma bênção cura os aliados ao redor. Sua classe fornece reforços por alguns segundos.",
       "invocacao": "cura"
     },
     {
@@ -182,7 +182,7 @@
         "defesa",
         "invocacao"
       ],
-      "texto": "Invocações em fila que interceptam os golpes.",
+      "texto": "Você intercepta projéteis, seus aliados recebem escudo e sua classe fornece reforços.",
       "invocacao": "guarda"
     },
     {
@@ -193,7 +193,7 @@
         "mobilidade",
         "mobilidade"
       ],
-      "texto": "Vários saltos seguidos, batendo em cada um."
+      "texto": "Teleporta você até a presa e desfere três golpes sucessivos na área marcada."
     },
     {
       "id": "ult_matilha",

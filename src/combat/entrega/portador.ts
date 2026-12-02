@@ -69,7 +69,7 @@ export function chegarPortador(estado: EstadoJogo, ctx: ContextoSimulacao, p: Pr
   const dono = buscarEntidade(estado, p.donoId);
   if (p.chegada === 'efeitos' && dono && vivo(dono)) {
     for (const ef of hab.efeitos) {
-      if (chegaDepois(hab, ef)) aplicarEfeito(estado, ctx, dono, ef, { id: dono.id, x: dono.x, y: dono.y }, destino, saida);
+      if (chegaDepois(hab, ef)) aplicarEfeito(estado, ctx, dono, ef, { habilidadeId: hab.id, id: dono.id, x: dono.x, y: dono.y }, destino, saida);
     }
   }
   if (!p.portaAlvoId) return hab.politicaImpacto !== 'area';

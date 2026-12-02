@@ -6,8 +6,10 @@ import type { AssinaturaVisual, VarianteVisual } from '../../combat/assinaturas-
 import type { Emissao } from '../presets-particula';
 import type { DefAssinatura } from './cena';
 import { brasas, em, faiscasMetal } from './emissoes';
+import { BESTIARIO } from './familias/bestiario';
 import { ARCANO } from './familias/arcano';
 import { ARMAS_VFX } from './familias/armas';
+import { CLASSES_VFX } from './familias/classes';
 import { COMBATE } from './familias/combate';
 import { CORRENTE } from './familias/corrente';
 import { ELEMENTOS_VFX } from './familias/elementos';
@@ -16,7 +18,7 @@ import { TREVAS } from './familias/trevas';
 import { ULTIMATES_VFX } from './familias/ultimates';
 import { VENTO_VFX } from './familias/vento';
 
-const TODAS = { ...FOGO, ...CORRENTE, ...ELEMENTOS_VFX, ...TREVAS, ...ARCANO, ...COMBATE, ...ARMAS_VFX, ...ULTIMATES_VFX, ...VENTO_VFX };
+const TODAS = { ...CLASSES_VFX, ...BESTIARIO, ...FOGO, ...CORRENTE, ...ELEMENTOS_VFX, ...TREVAS, ...ARCANO, ...COMBATE, ...ARMAS_VFX, ...ULTIMATES_VFX, ...VENTO_VFX };
 
 /** Todas as assinaturas: o tipo exige uma por nome da lista fechada (e o teste confere que nenhuma sobra). */
 export const ASSINATURAS: Readonly<Record<AssinaturaVisual, DefAssinatura>> = TODAS;

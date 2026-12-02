@@ -22,6 +22,7 @@ import { t, tOu, type ChaveTexto } from '../i18n';
 import { formasDosEstilos } from '../progression/estilos';
 import { perfilVisualDe } from '../render/perfil-visual';
 import { visualDasComuns } from '../render/visual-comum';
+import { historiasComuns, visuaisComuns } from '../i18n/pt-BR-comuns';
 import { ASSINATURAS } from '../render/vfx/assinaturas';
 import { assinaturaDe } from '../render/vfx/resolver';
 import { trocaDe } from '../render/vfx/transmutacao';
@@ -47,7 +48,7 @@ function compilada(ctx: ContextoSimulacao, j: Entidade, id: string, tick: number
 function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string {
   if (h.fenomeno) return historiaDoFenomeno(h.fenomeno);
   if (ctx.conteudo.ultimates.has(id)) return tOu(`narrativa.ultimate.${id}`, t('narrativa.padrao'));
-  const propria = tOu(`narrativa.skill.${id}`, '');
+  const propria = historiasComuns[id] ?? tOu(`narrativa.skill.${id}`, '');
   if (propria) return propria;
   const def = definicaoDe(ctx, id);
   if (def?.nucleo) {
@@ -62,7 +63,8 @@ function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string 
 function visualDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade, tick: number): string {
   if (h.passiva || h.fenomeno) return '';
   const nome = assinaturaDe(h);
-  const partes = [ehIdDeArma(nome) ? t('visual.arma') : tOu(`visual.${nome}`, t('visual.padrao'))];
+  const especifica = visuaisComuns[id];
+  const partes = [especifica ?? (ehIdDeArma(nome) ? t('visual.arma') : tOu(`visual.${nome}`, t('visual.padrao')))];
   const troca = trocaDe(ASSINATURAS[nome].familia, h.runa);
   if (troca) partes.push(t('visualExtra.runa', { elemento: nomeDoElemento(troca.para), materia: materia(troca.para) }));
   // D-175: a skill comum leva o gesto do núcleo e, quando divide a assinatura com outra, sai na matéria do elemento.
@@ -70,7 +72,7 @@ function visualDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade
   if (comum) {
     const propria = comum.trocar ? trocaDe(ASSINATURAS[nome].familia, h.elemento ?? 'fisico') : null;
     if (propria) partes.push(t('visualExtra.materia', { materia: materia(propria.para) }));
-    partes.push(t('visualExtra.nucleo', { nucleo: tOu(`nucleo.${comum.nucleo}`, comum.nucleo), gesto: tOu(`visualNucleo.${comum.nucleo}`, '') }));
+    if (!especifica) partes.push(t('visualExtra.nucleo', { nucleo: tOu(`nucleo.${comum.nucleo}`, comum.nucleo), gesto: tOu(`visualNucleo.${comum.nucleo}`, '') }));
   }
   if (h.runa && h.faixaRuna !== undefined) partes.push(t('visualExtra.faixa', { elemento: nomeDoElemento(h.runa), faixa: h.faixaRuna }));
   if (h.formas?.length) partes.push(t('visualExtra.forma', { formas: h.formas.map((f) => t(`eixo.${eixoDaForma(f.mod)}` as ChaveTexto)).join(', ') }));

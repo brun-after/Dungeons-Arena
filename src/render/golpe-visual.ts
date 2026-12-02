@@ -29,7 +29,7 @@ export function golpeDaArmaNaMao(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: En
 export function golpeDaAcao(ctx: ContextoSimulacao, e: Entidade, chave: string, modelo: string): Golpe | null {
   const h = resolverHabilidade(ctx, chave);
   if (!h) return null;
-  if (h.visual?.animacao === 'giro') return 'giro';
+  if (h.visual?.animacao === 'giro' || (e.acao?.chave === chave && e.acao.preparaGiro)) return 'giro';
   const principal = armaNaMao(e,modelo);
   const secundaria = e.aparencia?.secundaria;
   const regras = ctx.conteudo.armas;

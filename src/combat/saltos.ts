@@ -38,6 +38,7 @@ export function saltar(
   const raio = hab.saltos?.raio ?? RAIO_ELETRIZADO;
   const pct = hab.saltos?.pct ?? PCT_ELETRIZADO;
   const fonte = { ...impacto.fonte, multDano: (impacto.fonte.multDano * pct) / 100 };
+  let deId = primeiro.id;
   let de = celulaOcupada(primeiro);
   for (let i = 0; i < quantos; i++) {
     let proximo: Entidade | null = null;
@@ -52,8 +53,9 @@ export function saltar(
       }
     }
     if (!proximo) return;
-    aplicarImpacto(estado, ctx, proximo, { ...impacto, fonte, indice: atingidos.length }, saida);
+    aplicarImpacto(estado, ctx, proximo, { ...impacto, fonte, saltoDeId: deId, indice: atingidos.length }, saida);
     atingidos.push(proximo.id);
+    deId = proximo.id;
     de = celulaOcupada(proximo);
   }
 }

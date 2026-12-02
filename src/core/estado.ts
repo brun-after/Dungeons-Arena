@@ -190,6 +190,7 @@ export const DONO_FASE = 'fase';
  * permanente, única ou com rearme) ou do spawner (única, expira). Marco 9A-2 (14/10/2026).
  */
 export interface Armadilha {
+  habilidadeId?: string;
   id: number;
   donoId: EntidadeId;
   equipeDono: string;
@@ -231,6 +232,8 @@ export function armadilhaCobre(a: Pick<Armadilha, 'x' | 'y' | 'lado'>, x: number
 
 /** Efeito agendado para disparar numa entidade (§2.8, `efeito_atrasado`). */
 export interface Atrasado {
+  inicioTick?: number;
+  habilidadeId?: string;
   alvoId: EntidadeId;
   origemId: EntidadeId;
   origemX: number;

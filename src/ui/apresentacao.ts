@@ -20,6 +20,7 @@ import { CamadaCombosTaticos } from '../render/combos-taticos';
 import { hashTexto } from '../core/rng';
 import { MotorAudio } from '../audio/motor';
 import type { BuscaHabilidade } from '../combat/habilidades';
+import { sumidoPara } from '../render/movimento-visual';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
@@ -177,6 +178,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const visualComum = visualDasComuns(ctx.conteudo);
   const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
+  const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
+    e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);
   const entregaTela = new EntregaNaTela({ chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido });
   // Marco 40 (13/11/2026, D-164): o movimento da classe no corpo (voo alto, salto, corrida, montaria, névoa) e o que ele
   // deixa no mundo (a nuvem de escuridão, os símbolos de conjuração, a corda, a poeira e as rachaduras).
@@ -210,6 +213,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   });
   rastrosMovimento.ligar(o.bus, o.estado, () => performance.now());  const efeitos = new EfeitosDeHabilidade({
     particulas, impacto, habilidades: o.habilidades, idLocal, qualidade, fase: ctx.fase, diretor,
+    visivel: (e, local, tick) => !sumidoPara(e, local, tick, ctx.modo),
+    visivelComum: visivelParaLocal,
     // Marco 40 (D-160): a classe da ultimate é a de quem a lança (a família vem do par dele).
     classeDaUltimate: (id, atorId) => {
       if (!ctx.conteudo.ultimates.has(id.replace(/_\d+$/, ''))) return null;
@@ -525,7 +530,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       som.quadro(pos, agoraMs);
       camera.enquadrar(focoDoQuadro(estado, posicao), agoraMs);
       efeitos.quadro(estado, agoraMs, posicao);
-      entregaTela.quadro(estado, agoraMs, posicao);
+      entregaTela.quadro(estado, agoraMs, posicao, e => visivelParaLocal(e, estado, eu));
       rastrosMovimento.quadro(estado, agoraMs);
       efeitosClasse.quadro(estado, agoraMs, posicao);
       efeitosDominio.quadro(estado, agoraMs, posicao);

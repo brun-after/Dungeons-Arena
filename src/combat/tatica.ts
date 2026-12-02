@@ -10,6 +10,7 @@ import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeAjudar, podeFerir } from '../modos/relacao';
 import { reservaCelula } from '../world/colisao';
+import { VETOR_DIR } from '../world/movimento';
 import { passavel, tipoEm } from '../world/fase';
 import { aplicarEfeito, type OrigemDoEfeito } from './efeitos';
 import { avancar } from './efeitos-instantaneos';
@@ -44,11 +45,11 @@ function alcancaveis(estado: EstadoJogo, ctx: ContextoSimulacao, origem: Celula,
   }
   return vistos;
 }
-function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, tipo: CampoTatico['tipo'], p: Celula, ef: EfeitoCanonico): boolean {
+function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, tipo: CampoTatico['tipo'], p: Celula, ef: EfeitoCanonico, habilidadeId?: string, raio = 1): boolean {
   const campos = estado.camposTaticos ??= [];
   const meus = campos.filter((c) => c.donoId === ator.id && c.tipo === tipo && c.ateTick > estado.tick);
   if (meus.length >= ctx.balance.tatica.tetoCampos) return false;
-  campos.push({ id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : 1,
+  campos.push({ ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : raio,
     ateTick: estado.tick + ticksDe(Math.min(ef.duracaoMs, tipo === 'muralha' ? ctx.balance.tatica.muralhaMaxMs : ctx.balance.tatica.campoMaxMs)), proximoPulso: estado.tick, intervaloTicks: ticksDe(1000),
     // Marco 40 (12/11/2026, D-158): o campo hostil pode levar o estado do elemento (`efeito`); sem ele, o veneno.
     efeito: tipo === 'muralha' ? null : tipo === 'veneno' && ef.interno ? ef.interno
@@ -71,7 +72,12 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     }
   } else if (ef.tipo === 'muralha_pedra' && mira) {
     // Marco 40 (13/11/2026, D-161): a muralha de quem usa (`em: conjurador`) sai atrás dele, do lado oposto da mira.
-    const m: Celula = ef.em === 'conjurador' ? { x: ator.x - Math.sign(mira.x - ator.x) * 2, y: ator.y - Math.sign(mira.y - ator.y) * 2 } : mira;
+    let m = mira;
+    if (ef.em === 'conjurador') {
+      const [dx, dy] = ator.x === mira.x && ator.y === mira.y
+        ? VETOR_DIR[ator.olhando ?? 'S'] : [Math.sign(mira.x - ator.x), Math.sign(mira.y - ator.y)];
+      m = { x: ator.x - dx * 2, y: ator.y - dy * 2 };
+    }
     const horizontal = Math.abs(m.x - ator.x) < Math.abs(m.y - ator.y);
     const candidatos = [-1, 0, 1].map((d) => ({ x: m.x + (horizontal ? d : 0), y: m.y + (horizontal ? 0 : d) }));
     const livres = candidatos.filter((p) => passavel(ctx.fase, p.x, p.y) && !muralhaEm(estado, p.x, p.y)
@@ -84,10 +90,11 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     const antes = alcancaveis(estado, ctx, ator, []);
     const depois = alcancaveis(estado, ctx, ator, livres);
     if ([...antes].some((k) => !livres.some((p) => `${p.x},${p.y}` === k) && !depois.has(k))) return;
-    for (const p of livres) criarCampo(estado, ctx, ator, 'muralha', p, ef);
+    for (const p of livres) criarCampo(estado, ctx, ator, 'muralha', p, ef, origem.habilidadeId);
     fato(ator, 'muralha', undefined, origem.acaoId);
-  } else if ((ef.tipo === 'campo_cura' || ef.tipo === 'campo_veneno') && mira && passavel(ctx.fase, mira.x, mira.y) && !muralhaEm(estado, mira.x, mira.y)) {
-    if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
+  } else if ((ef.tipo === 'campo_cura' || ef.tipo === 'campo_veneno') && mira && passavel(ctx.fase, mira.x, mira.y)
+    && (!muralhaEm(estado, mira.x, mira.y) || (ef.tipo === 'campo_cura' && origem.habilidadeId === 'muro_sagrado'))) {
+    if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef, origem.habilidadeId, origem.raioCampo)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
   }
 }
 
@@ -102,7 +109,7 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
     for (const e of estado.entidades) {
       // Marco 40 (13/11/2026, D-164): o campo no chão não pega quem voa.
       if (!vivo(e) || (c.tipo !== 'cura' && noAr(e)) || chebyshev(e, c) > c.raio || !(c.tipo === 'cura' ? podeAjudar(dono, e, ctx.modo) : podeFerir(dono, e, ctx.modo))) continue;
-      aplicarEfeito(estado, ctx, e, c.efeito, dono, e, saida);
+      aplicarEfeito(estado, ctx, e, c.efeito, { id: dono.id, x: dono.x, y: dono.y, ...(c.habilidadeId && { habilidadeId: c.habilidadeId }) }, e, saida);
     }
   }
 }

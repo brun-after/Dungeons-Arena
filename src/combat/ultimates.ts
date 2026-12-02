@@ -145,3 +145,18 @@ export function ultimateDosPapeis(ultimates: ReadonlyMap<string, Ultimate>, a: P
   for (const u of ultimates.values()) if (chaveDosPapeis(u.papeis[0], u.papeis[1]) === chave) return u;
   return null;
 }
+
+/** Benefícios e campos que nascem uma vez por lançamento, mesmo se a área não encontrou vítimas. */
+export function aoLancarUltimate(id: string, tipo: string): boolean {
+  switch (id) {
+    case 'ult_santuario': return tipo === 'campo_cura';
+    case 'ult_renascer': return tipo === 'levantar';
+    case 'ult_peregrino': return tipo === 'campo_cura' || tipo === 'rastro_efeito';
+    case 'ult_cometa_1': return tipo === 'campo_veneno';
+    case 'ult_armadilha_viva': return tipo === 'rastro_efeito';
+    case 'ult_avanco_blindado': return tipo === 'escudo';
+    case 'ult_inabalavel': return tipo === 'imune_dano';
+    case 'ult_exercito_em_furia': return tipo === 'comandar_mortos' || tipo === 'explodir_ao_cair';
+    default: return false;
+  }
+}

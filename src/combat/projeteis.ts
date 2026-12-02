@@ -126,6 +126,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
   for (const p of estado.projeteis) {
     let distancia = (p.velocidade * dtMs) / 1000;
+    let interceptacao: { interceptadoPor: string; defesa?: string } | undefined;
     let fim: 'acertou' | 'parede' | 'expirou' | null = null;
     const resolvida = resolverHabilidade(ctx, p.chave);
     const base = resolvida && p.magico ? { ...resolvida, tipoAtaque: 'magico' as const } : resolvida;
@@ -181,6 +182,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       // Marco 24 (D-094): quem intercepta (Vigia, Investida de escudo) gasta uma carga e o projétil para nele.
       const escudo = alvo?.efeitos.find((f) => f.ateTick > estado.tick && f.valor > 0 && REGISTRO_EFEITOS[f.tipo].intercepta);
       if (alvo && escudo) {
+        interceptacao = { interceptadoPor: alvo.id, ...(escudo.habilidadeId && { defesa: escudo.habilidadeId }) };
         escudo.valor -= 1;
         if (escudo.valor <= 0) alvo.efeitos = alvo.efeitos.filter((f) => f !== escudo);
         fim = 'parede';
@@ -249,7 +251,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       distancia -= passo;
       ultimoPasso = passo;
     }
-    if (fim) saida.push({ t: 'projetilFim', tick: estado.tick, projetilId: p.id, motivo: fim });
+    if (fim) saida.push({ t: 'projetilFim', tick: estado.tick, projetilId: p.id, motivo: fim, ...interceptacao });
     else restantes.push(p);
     if (fim && p.carregado) aoFimDoTiroCheio(estado, ctx, p, saida);
     if (fim && p.carregado) aoPararOTiroCarregado(estado, ctx, p, saida);

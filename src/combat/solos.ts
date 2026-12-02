@@ -66,7 +66,7 @@ const hostil = (estado: EstadoJogo, ctx: ContextoSimulacao, s: Pick<Solo, 'donoI
   vivo(e) && e.id !== s.donoId && podeFerir({ id: s.donoId, equipe: s.equipeDono }, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
 
 /** As células do solo agora: um quadrado em volta do centro, ou a meia-lua aberta para a frente. */
-export function celulasDoSolo(ctx: ContextoSimulacao, s: Solo, forma: SoloDaVariacao['forma']): Celula[] {
+export function celulasDoSolo(ctx: Pick<ContextoSimulacao, 'fase'>, s: Pick<Solo, 'raio' | 'dirX' | 'dirY' | 'x' | 'y'>, forma: SoloDaVariacao['forma']): Celula[] {
   const celulas: Celula[] = [];
   const r = forma === 'cone' ? s.raio + 1 : s.raio;
   for (let dy = -r; dy <= r; dy++) {
@@ -144,7 +144,7 @@ export function soloDaEntrega(ctx: ContextoSimulacao, tipo: 'marca' | 'erupcao')
 
 export function criarSolo(estado: EstadoJogo, def: SoloDaVariacao, s: Solo, saida: EventoSimulacao[]): void {
   (estado.solos ??= []).push(s);
-  saida.push({ t: 'soloCriado', tick: estado.tick, soloId: s.id, acaoId: s.acaoId, donoId: s.donoId, habilidadeId: s.habilidadeId, chave: s.chave, x: s.x, y: s.y, raio: s.raio, forma: def.forma, atrasoMs: def.atrasoMs });
+  saida.push({ t: 'soloCriado', tick: estado.tick, soloId: s.id, acaoId: s.acaoId, donoId: s.donoId, habilidadeId: s.habilidadeId, chave: s.chave, x: s.x, y: s.y, raio: s.raio, forma: def.forma, dirX: s.dirX, dirY: s.dirY, atrasoMs: def.atrasoMs });
 }
 
 /** Um pulso: fere os hostis no solo; o primeiro enraíza; o dreno cura; a colheita marca quem cai. */
@@ -155,7 +155,7 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, s: Solo, def: SoloDa
     return celulas.some((k) => k.x === c.x && k.y === c.y);
   };
   const alvos = estado.entidades.filter((e) => hostil(estado, ctx, s, e) && dentro(e)).sort((a, b) => (a.id < b.id ? -1 : 1));
-  saida.push({ t: 'soloPulsou', tick: estado.tick, soloId: s.id, x: s.x, y: s.y, raio: s.raio, atingidos: alvos.length });
+  saida.push({ t: 'soloPulsou', tick: estado.tick, soloId: s.id, habilidadeId: s.habilidadeId, x: s.x, y: s.y, raio: s.raio, atingidos: alvos.length });
   // Correção de 31/10/2026 (D-113): o solo quebra os quebráveis que cobre, como a área (o básico do Necromante é
   // um solo e, antes, passava pelos barris sem quebrar).
   const dono = buscarEntidade(estado, s.donoId);
@@ -187,7 +187,7 @@ function drenar(estado: EstadoJogo, s: Solo, total: number, saida: EventoSimulac
     const cura = Math.min(parte, e.hpMax - e.hp);
     if (cura <= 0) continue;
     e.hp += cura;
-    saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: s.donoId, tipo: 'cura', dano: 0, cura, mana: 0 });
+    saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: s.donoId, habilidadeId: s.habilidadeId, de: { x: s.x, y: s.y }, tipo: 'cura', dano: 0, cura, mana: 0 });
   }
 }
 

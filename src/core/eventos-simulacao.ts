@@ -4,7 +4,7 @@
 
 import type { TipoTerrenoVivo } from '../world/ambiente-tipos';
 import type { Dificuldade } from '../modos/dificuldade';
-import type { EntidadeId } from './comandos';
+import type { Celula, EntidadeId } from './comandos';
 import type { TipoObjeto } from './estado';
 import type { TipoEfeito } from '../combat/registro-efeitos';
 import type { Elemento } from '../combat/elementos';
@@ -126,6 +126,8 @@ export type EventoSimulacao =
   | { t: 'caminhoFalhou'; tick: number; id: EntidadeId; status: Exclude<StatusCaminho, 'alcancado'> }
   | {
       t: 'acaoIniciada';
+      preparaOrbital?: boolean;
+      preparaGiro?: boolean;
       raioCombo?: number;
       tick: number;
       acaoId: number;
@@ -142,13 +144,18 @@ export type EventoSimulacao =
       lancamentoTick: number;
       impactoPrevistoTick: number;
     }
+  | { t: 'variacaoDeArma'; tick: number; fonteId: EntidadeId; variacao: 'giro' | 'riposta'; x: number; y: number }
+  | { t: 'faseLancada'; tick: number; acaoId: number; fonteId: EntidadeId; habilidadeId: string; chave: string; origem: Celula; mira: Celula; celulas: Celula[]; destinoConjurador?: Celula }
+  | { t: 'obraSurgiu'; tick: number; fonteId: EntidadeId; x: number; y: number; preset: 'pedregulho' | 'estatua_de_gelo' }
+  | { t: 'vidroRefletiu'; tick: number; fonteId: EntidadeId; x: number; y: number; dirX: number; dirY: number }
+  | { t: 'anelDeGizFechado'; tick: number; fonteId: EntidadeId; alvoId: EntidadeId; celulas: Celula[] }
   | { t: 'acaoRecusada'; tick: number; atorId: EntidadeId; habilidadeId: string; motivo: MotivoRecusa }
   | { t: 'acaoCancelada'; tick: number; acaoId: number; atorId: EntidadeId; motivo: MotivoCancelamento }
   | { t: 'projetilLancado'; tick: number; projetilId: number; acaoId: number; donoId: EntidadeId; habilidadeId: string; chave: string }
-  | { t: 'projetilFim'; tick: number; projetilId: number; motivo: 'acertou' | 'parede' | 'expirou' }
+  | { t: 'projetilFim'; interceptadoPor?: EntidadeId; defesa?: string; tick: number; projetilId: number; motivo: 'acertou' | 'parede' | 'expirou' }
   // Marco 27 (29/10/2026, D-126): o solo amaldiçoado e a runa (combat/solos.ts).
-  | { t: 'soloCriado'; tick: number; soloId: number; acaoId: number; donoId: EntidadeId; habilidadeId: string; chave: string; x: number; y: number; raio: number; forma: 'quadrado' | 'cone'; atrasoMs: number }
-  | { t: 'soloPulsou'; tick: number; soloId: number; x: number; y: number; raio: number; atingidos: number }
+  | { t: 'soloCriado'; tick: number; soloId: number; acaoId: number; donoId: EntidadeId; habilidadeId: string; chave: string; x: number; y: number; raio: number; forma: 'quadrado' | 'cone'; dirX?: number; dirY?: number; atrasoMs: number }
+  | { t: 'soloPulsou'; habilidadeId?: string; tick: number; soloId: number; x: number; y: number; raio: number; atingidos: number }
   | { t: 'soloFim'; tick: number; soloId: number }
   /** 07/11/2026 (D-136): uma lança de osso saiu do peito de um morto (o render desenha da origem ao fim). */
   | { t: 'lancaDeOsso'; tick: number; acaoId: number; chave: string; donoId: EntidadeId; mortoId: EntidadeId; deX: number; deY: number; paraX: number; paraY: number }
@@ -156,6 +163,7 @@ export type EventoSimulacao =
   | { t: 'marcoDeClasse'; tick: number; id: EntidadeId; marco: string; celulas: { x: number; y: number }[]; itemId?: string }
   | {
       t: 'impacto';
+      saltoDeId?: EntidadeId;
       tick: number;
       acaoId: number;
       fonteId: EntidadeId;
@@ -212,7 +220,7 @@ export type EventoSimulacao =
   /** Marco 40 (D-166): o básico do Aventureiro marcou a caça do companheiro. */
   | { t: 'cacaMarcada'; tick: number; id: EntidadeId; alvoId: EntidadeId }
   /** Marco 58 (D-212): a skill fechou um elo de forma com a anterior (o ritmo é o degrau, de 1 a 4). */
-  | { t: 'eloDeForma'; tick: number; id: EntidadeId; elo: string; ritmo: number; pct: number; alvoId: EntidadeId | null; x: number; y: number }
+  | { t: 'eloDeForma'; tick: number; id: EntidadeId; elo: string; ritmo: number; pct: number; consumidas?: { x: number; y: number }[]; habilidadeId?: string; alvoId: EntidadeId | null; x: number; y: number }
   | { t: 'comboFeito'; tick: number; id: EntidadeId; combo: string; alvoId: EntidadeId | null; x?: number; y?: number; origemX?: number; origemY?: number; atorX?: number; atorY?: number; miraX?: number; miraY?: number }
   | { t: 'buffInteragiu'; tick: number; id: EntidadeId; regra: string }
   // Marco 18 (D-070): missões, origens raras, forja e o diário.
@@ -236,7 +244,7 @@ export type EventoSimulacao =
    * troca). Só apresentação: o desenho desliza o corpo e a assinatura da skill (a corrente que recolhe) usa a ação.
    */
   | { t: 'pulsoAlquimico'; tick: number; fonteId: EntidadeId; chave: string; x: number; y: number; deX: number; deY: number; figura: import('../combat/fusao/fenomenos').Figura; raio: number }
-  | { t: 'deslocado'; tick: number; id: EntidadeId; deX: number; deY: number; paraX: number; paraY: number; origemId: EntidadeId; causa: CausaDeslocamento; acaoId?: number; ms?: number }
+  | { t: 'deslocado'; tick: number; id: EntidadeId; deX: number; deY: number; paraX: number; paraY: number; origemId: EntidadeId; causa: CausaDeslocamento; habilidadeId?: string; acaoId?: number; ms?: number }
   | { t: 'descoberta'; tick: number; id: EntidadeId; entrada: string }
   /** D-173 (14/11/2026): uma ressonância (eixo × elemento) disparou no golpe de `id` em `alvoId`. */
   | { t: 'ressonancia'; tick: number; id: EntidadeId; ressonancia: string; alvoId: EntidadeId; x: number; y: number }
@@ -244,22 +252,22 @@ export type EventoSimulacao =
   | { t: 'barraMudou'; tick: number; id: EntidadeId }
   /** Marco 15: a dificuldade do mundo mudou. */
   | { t: 'dificuldadeMudou'; tick: number; nivel: Dificuldade }
-  | { t: 'efeitoAplicado'; tick: number; alvoId: EntidadeId; origemId: EntidadeId; tipo: TipoEfeito; ateTick: number }
+  | { t: 'efeitoAplicado'; tick: number; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; ateTick: number }
   /** Marco 8A-2: invocação, dominação e armadilhas. */
-  | { t: 'invocou'; tick: number; donoId: EntidadeId; id: EntidadeId }
+  | { t: 'invocou'; tick: number; donoId: EntidadeId; id: EntidadeId; habilidadeId?: string; x?: number; y?: number }
   | { t: 'dominou'; tick: number; donoId: EntidadeId; id: EntidadeId }
   /** Marco 10A-3: cura do curador, explosão da isca e dispensa. */
   | { t: 'invocacaoCurou'; tick: number; id: EntidadeId; donoId: EntidadeId; cura: number }
-  | { t: 'explodiu'; tick: number; id: EntidadeId; x: number; y: number; raio: number }
+  | { t: 'explodiu'; tick: number; id: EntidadeId; x: number; y: number; raio: number; cadaver?: boolean }
   | { t: 'dispensou'; tick: number; id: EntidadeId; quantidade: number }
-  | { t: 'armadilhaArmada'; tick: number; donoId: EntidadeId; armadilhaId: number; x: number; y: number }
+  | { t: 'armadilhaArmada'; habilidadeId?: string; tick: number; donoId: EntidadeId; armadilhaId: number; x: number; y: number }
   // 06/11/2026 (D-135): o elemento do círculo (sem ele, explosão), se era a runa de pé e se o Passo leve protegeu.
-  | { t: 'armadilhaDisparou'; tick: number; donoId: EntidadeId; armadilhaId: number; alvoId: EntidadeId; x?: number; y?: number; elemento?: Elemento; runa?: boolean; protegido?: boolean }
+  | { t: 'armadilhaDisparou'; tick: number; donoId: EntidadeId; armadilhaId: number; habilidadeId?: string; alvoId: EntidadeId; x?: number; y?: number; elemento?: Elemento; runa?: boolean; protegido?: boolean }
   // Marco 18 (D-068): a Sabedoria revela e desarma armadilhas.
   | { t: 'armadilhaRevelada'; tick: number; id: EntidadeId; armadilhaId: number; x: number; y: number }
   | { t: 'armadilhaDesarmada'; tick: number; id: EntidadeId; armadilhaId: number; sucesso: boolean }
   /** Marco 8A: o que um efeito periódico ou instantâneo fez (números na tela). */
-  | { t: 'efeitoResultado'; tick: number; alvoId: EntidadeId; origemId: EntidadeId; tipo: TipoEfeito; dano: number; cura: number; mana: number }
+  | { t: 'efeitoResultado'; executou?: boolean; de?: Celula; presaDaSeiva?: EntidadeId; tick: number; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; dano: number; cura: number; mana: number }
   | { t: 'morreu'; tick: number; id: EntidadeId; porId: EntidadeId | null; preset?: string }
   | { t: 'xpGanho'; tick: number; id: EntidadeId; xp: number }
   | { t: 'iaNotou'; tick: number; id: EntidadeId; alvoId: EntidadeId; hesitacaoAteTick: number }
@@ -312,7 +320,7 @@ export type EventoSimulacao =
   | { t: 'saidaTrancada'; tick: number; id: EntidadeId; motivo: 'chave' | 'boss' }
   | { t: 'saidaDestrancada'; tick: number; motivo: 'chave' | 'boss'; x: number; y: number }
   | { t: 'subiuNivel'; tick: number; id: EntidadeId; nivel: number }
-  | { t: 'reviveu'; tick: number; id: EntidadeId }
+  | { t: 'reviveu'; tick: number; id: EntidadeId; habilidadeId?: string; x?: number; y?: number }
   /**
    * Marco 45 (16/11/2026, D-182): a marca no chão de uma mecânica de chefe (a zona de silêncio, o ponto do bombardeio,
    * a coluna que vai cair, o mergulho) e a regra que o chefe declara (o pecado, a máscara). `tipo` escolhe o desenho e o

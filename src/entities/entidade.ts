@@ -46,6 +46,7 @@ export interface TrilhaDeClasse {
 }
 
 export interface EfeitoAtivo {
+  habilidadeId?: string;
   tipo: TipoEfeito;
   /** Tick em que o efeito expira (§2.7: tempo em ticks, nunca relógio de parede). */
   ateTick: number;
@@ -136,6 +137,7 @@ export interface EstadoArmas {
 }
 
 export interface AcaoEmCurso {
+  preparaGiro?: boolean;
   maoSecundaria?: boolean;
   raioCombo?: number;
   acaoId: number;

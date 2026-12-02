@@ -76,7 +76,14 @@ function pecasNoChao(estado: EstadoJogo, donoId: EntidadeId, c: Celula, raio: nu
   return { solos, rastros };
 }
 
-function consumirDoChao(estado: EstadoJogo, p: { solos: number[]; rastros: number[] }): void {
+function consumirDoChao(estado: EstadoJogo, p: { solos: number[]; rastros: number[] }, pontos?: Celula[]): void {
+  if (pontos) {
+    for (const s of estado.solos ?? []) if (p.solos.includes(s.id)) pontos.push({ x: s.x, y: s.y });
+    for (const i of p.rastros) {
+      const r = estado.rastros[i];
+      if (r) pontos.push({ x: r.x, y: r.y });
+    }
+  }
   if (p.solos.length > 0 && estado.solos) estado.solos = estado.solos.filter((s) => !p.solos.includes(s.id));
   if (p.rastros.length > 0) estado.rastros = estado.rastros.filter((_, i) => !p.rastros.includes(i));
 }
@@ -108,18 +115,21 @@ function eloFechado(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, 
 }
 
 /** O Detonar consome o chão, a trilha e o que gira ou pulsa nos alvos (de quem lança) na área; devolve quantas peças. */
-function detonar(estado: EstadoJogo, ator: Entidade, hab: Habilidade, destino: Celula): number {
+function detonar(estado: EstadoJogo, ator: Entidade, hab: Habilidade, destino: Celula): Celula[] {
   const raio = Math.max(1, hab.raioArea);
   const chao = pecasNoChao(estado, ator.id, destino, raio);
-  consumirDoChao(estado, chao);
-  const presos = (p: Projetil): boolean => {
-    if (p.donoId !== ator.id || !p.perm) return false;
-    const a = buscarEntidade(estado, p.perm.alvoId);
-    return !!a && vivo(a) && chebyshev(celulaOcupada(a), destino) <= raio;
-  };
-  const noAlvo = estado.projeteis.filter(presos).length;
-  if (noAlvo > 0) estado.projeteis = estado.projeteis.filter((p) => !presos(p));
-  return chao.solos.length + chao.rastros.length + noAlvo;
+  const pontos: Celula[] = [];
+  consumirDoChao(estado, chao, pontos);
+  estado.projeteis = estado.projeteis.filter(p => {
+    if (p.donoId !== ator.id || !p.perm) return true;
+    const alvo = buscarEntidade(estado, p.perm.alvoId);
+    if (!alvo || !vivo(alvo)) return true;
+    const ponto = celulaOcupada(alvo);
+    if (chebyshev(ponto, destino) > raio) return true;
+    pontos.push(ponto);
+    return false;
+  });
+  return pontos;
 }
 
 /**
@@ -133,8 +143,12 @@ export function aplicarElos(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   const prev = ator.elo && estado.tick - ator.elo.tick <= ticksDe(r.janelaMs) && ator.elo.habilidadeId !== hab.id ? ator.elo : null;
   const elo = prev ? eloFechado(estado, ctx, ator, prev, hab, comAlvo, destino) : null;
   // O chão e a trilha que o elo usou são consumidos (a magia sobe deles).
-  if (elo && (elo.def.sai.includes('chao') || elo.def.sai.includes('trilha'))) consumirDoChao(estado, pecasNoChao(estado, ator.id, destino, r.raio));
-  const pecas = hab.consome ? detonar(estado, ator, hab, destino) : 0;
+  const usadasNoElo: Celula[] = [];
+  if (elo && (elo.def.sai.includes('chao') || elo.def.sai.includes('trilha'))) {
+    consumirDoChao(estado, pecasNoChao(estado, ator.id, destino, r.raio), hab.consome ? usadasNoElo : undefined);
+  }
+  const consumidas = hab.consome ? detonar(estado, ator, hab, destino) : [];
+  const pecas = consumidas.length;
   const pecasPct = Math.min(r.pecaMaxPct, pecas * r.porPecaPct);
   const id = elo?.def.id ?? (pecas > 0 ? 'detonacao' : null);
   const ritmo = id && prev ? (prev.ultimoElo === id ? prev.ritmo : Math.min(prev.ritmo + 1, r.ritmoPct.length - 1)) : id ? 1 : 0;
@@ -143,7 +157,7 @@ export function aplicarElos(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   const total = id ? Math.min(r.tetoPct, (elo?.pct ?? 0) + pecasPct + ritmoPct) * (pvp ? r.pvpFator : 1) : 0;
   ator.elo = { habilidadeId: hab.id, tick: estado.tick, sai: saiDe(hab), alvoId: comAlvo?.id ?? null, x: destino.x, y: destino.y, fissuras: 0, exposicao: 0, ritmo, ultimoElo: id };
   if (!id || total <= 0) return hab;
-  saida.push({ t: 'eloDeForma', tick: estado.tick, id: ator.id, elo: id, ritmo, pct: Math.round(total), alvoId: comAlvo?.id ?? null, x: destino.x, y: destino.y });
+  saida.push({ t: 'eloDeForma', tick: estado.tick, id: ator.id, elo: id, ritmo, pct: Math.round(total), ...((pecas || usadasNoElo.length) && { consumidas: [...usadasNoElo, ...consumidas], habilidadeId: hab.id }), alvoId: comAlvo?.id ?? null, x: destino.x, y: destino.y });
   return { ...hab, multDano: hab.multDano * (1 + total / 100) };
 }
 

@@ -22,8 +22,8 @@ const PENAS = (n: number, o: Partial<Emissao> = {}) => em({ textura: 'pena', qua
 const anel = (centro: P, raio: number, n: number): P[] => Array.from({ length: n }, (_, i) => ({ x: centro.x + Math.cos((i / n) * Math.PI * 2) * raio, y: centro.y + Math.sin((i / n) * Math.PI * 2) * raio }));
 const angulo = (c: CenaVfx, de: P, ate: P): number => Math.atan2(c.tela(ate).y - c.tela(de).y, c.tela(ate).x - c.tela(de).x);
 const raioDe = (a: { raio: number }, min = 1.5): number => Math.max(min, a.raio);
-const ponta = (a: { celulas: readonly P[]; origem: P; mira: P }): P =>
-  a.celulas.reduce((m, p) => (Math.hypot(p.x - a.origem.x, p.y - a.origem.y) > Math.hypot(m.x - a.origem.x, m.y - a.origem.y) ? p : m), a.mira);
+const ponta = (a: { celulas: readonly P[]; origem: P; mira: P; destinoConjurador?: P }): P =>
+  a.destinoConjurador ?? a.celulas.reduce((m, p) => (Math.hypot(p.x - a.origem.x, p.y - a.origem.y) > Math.hypot(m.x - a.origem.x, m.y - a.origem.y) ? p : m), a.origem);
 
 export const ULTIMATES_VFX = {
   /** Aniquilação: dois sóis descem girando um em volta do outro, fundem-se no centro e estouram em dois anéis. */
@@ -47,10 +47,9 @@ export const ULTIMATES_VFX = {
     impacto: [ELOS(4), GOTAS(3)],
     camera: 'leve',
     naArea: (c, a) => {
-      for (const p of sortear(a.celulas, Math.min(6, a.celulas.length))) tween(c, { textura: 'algema', de: { x: p.x, y: p.y - 0.8 }, para: p, s: [1.2, 0.7], a: [0, 1], cor: 0xc8d0d8, ms: 220, curva: elastica });
-      cair(c, a.centro, 'lamina', 0xf4f8ff, { altura: 5, ms: 300, tamanho: 2.2, atrasoMs: 260, aoChegar: () => { ondaDeChoque(c, a.centro, a.cor, raioDe(a), 320); c.tremor('forte'); } });
+      circuloNoChao(c, () => a.centro, 'circulo_runico', a.cor, raioDe(a) * 2, 440, 0.3);
     },
-    aoAcertar: (c, a) => { arcoDeGolpe(c, { x: a.ate.x, y: a.ate.y - 1 }, a.ate, 0xffffff, 1.3 * a.escala); },
+
   },
   /** Sangria: o corte largo abre a área e o sangue sobe em fios até quem lançou, como cura. */
   ult_sangria: {
@@ -62,10 +61,7 @@ export const ULTIMATES_VFX = {
       arcoDeGolpe(c, a.origem, a.centro, 0xff5060, 1.6 * a.escala, -1, 260);
       c.particulas.emitirLista([GOTAS(14, { raio: raioDe(a) * PX * 0.6 })], a.centro.x, a.centro.y, a.cor);
     },
-    aoAcertar: (c, a) => {
-      const volta = c.ondeEsta(a.fonteId) ?? a.de;
-      if (volta) tween(c, { textura: 'gota_viva', de: a.ate, para: volta, s: [0.5, 0.2], a: [1, 0.4], cor: 0xff4050, aditivo: true, ms: 420, atrasoMs: 80 + a.indice * 40, subir: -18, aoFim: () => { clarao(c, volta, 0x70e0a0, 0.9); } });
-    },
+
   },
   /** Contragolpe: a casca de hexágonos se fecha, pulsa a cada golpe guardado e, no fim, estilhaça para fora. */
   ult_contragolpe: {
@@ -108,7 +104,7 @@ export const ULTIMATES_VFX = {
       c.particulas.emitirLista([ALMAS(8, { raio: 30 })], a.pos.x, a.pos.y, a.cor);
     },
     naArea: (c, a) => {
-      for (const p of sortear(a.celulas, Math.min(5, a.celulas.length))) tween(c, { textura: 'olho', de: { x: p.x, y: p.y - 0.9 }, s: [0.2, 0.7], sy: [0.05, 0.6], a: [1, 0], cor: 0xff4040, aditivo: true, ms: 600, curva: elastica });
+      ondaDeChoque(c, a.origem, 0xc85850, 1.8, 360, 'onda_som', false);
     },
   },
   /** Cárcere: as grades caem do alto em volta da área, uma a uma, e o cadeado fecha no centro. */
@@ -127,11 +123,14 @@ export const ULTIMATES_VFX = {
     familia: 'luz',
     impacto: [cintilar(5), FOLHAS(2)],
     naArea: (c, a) => {
-      const r = raioDe(a, 2);
-      circuloNoChao(c, () => a.centro, 'circulo_runico', a.cor, r * 2, 1600, 0.4);
-      cupula(c, () => a.centro, clarear(a.cor, 0.4), 1200, r * 0.8);
-      orbitar(c, () => a.centro, 'elo', 0xfff0b0, { n: 10, raio: r, ms: 1600, voltas: 0.6, tamanho: 0.5, aditivo: true, tangente: true });
-      c.particulas.emitirLista([cintilar(12, { raio: r * PX * 0.5, direcao: 'cima' })], a.centro.x, a.centro.y, 0xfff4c0);
+      const centro = a.mira;
+      const interior = Math.max(0.5, a.raio - 1);
+      circuloNoChao(c, () => centro, 'circulo_runico', 0x80dfb0, interior * 2, 1100, 0.25);
+      cupula(c, () => centro, clarear(a.cor, 0.4), 950, interior);
+      for (const p of a.celulas) {
+        if (Math.max(Math.abs(p.x - centro.x), Math.abs(p.y - centro.y)) !== a.raio) continue;
+        c.marca('elo', p.x, p.y, 0xffdfa0, 0.46, 900, true);
+      }
     },
   },
   /** Fortaleza: os muros brotam em volta, pedra por pedra, com ameias e poeira. */
@@ -140,13 +139,8 @@ export const ULTIMATES_VFX = {
     impacto: [PEDRAS(5), cintilar(2)],
     marca: 'rachadura',
     camera: 'leve',
-    naArea: (c, a) => {
-      const r = raioDe(a);
-      anel(a.centro, r, 10).forEach((p, i) => {
-        brotar(c, p, 'rocha', escurecer(a.cor, 0.2), 1.5, 1400, false, i * 40);
-        brotar(c, { x: p.x, y: p.y - 0.45 }, 'hexagono', clarear(a.cor, 0.3), 0.6, 1200, true, i * 40 + 120);
-      });
-      c.particulas.emitirLista([poeira(14, { raio: r * PX * 0.9 })], a.centro.x, a.centro.y, a.cor);
+    emSi: (c, a) => {
+      cupula(c, () => c.ondeEsta(a.id) ?? a.pos, 0xc9b18c, 650, 0.9);
     },
   },
   /** Armadilha viva: o avanço risca a linha e, atrás, as mandíbulas de espinho se fecham uma a uma. */
@@ -155,30 +149,16 @@ export const ULTIMATES_VFX = {
     impacto: [em({ textura: 'espinho', quantidade: 5, vidaMs: [300, 500], velocidade: [80, 160], direcao: 'cima', gravidade: 420, escala: [0.4, 0.25], alpha: [1, 0], raio: 4, cor: 0xb8a070, giro: [-8, 8] })],
     naArea: (c, a) => {
       const fim = ponta(a);
-      const n = 5;
-      for (let i = 0; i < n; i++) {
-        const p = { x: a.origem.x + ((fim.x - a.origem.x) * i) / n, y: a.origem.y + ((fim.y - a.origem.y) * i) / n };
-        brotar(c, { x: p.x - 0.25, y: p.y }, 'espinho', a.cor, 1, 900, false, i * 70);
-        brotar(c, { x: p.x + 0.25, y: p.y }, 'espinho', a.cor, 1, 900, false, i * 70 + 40);
-      }
-      tween(c, { textura: 'arco_golpe', de: a.origem, para: fim, s: [0.8, 1.2], a: [0.9, 0], rot: [angulo(c, a.origem, fim), angulo(c, a.origem, fim)], cor: 0xf0e8d8, aditivo: true, ms: 280 });
+      feixe(c, a.origem, fim, 0xc3ad74, 0.45, 210);
     },
   },
   /** Carcereiros: dois ganchos saem de quem lança, cravam longe e voltam arrastando as correntes. */
   ult_carcereiros: {
     familia: 'corrente',
     impacto: [ELOS(4), ALMAS(2)],
-    emSi: (c, a) => {
-      for (const lado of [-1, 1]) {
-        const longe = { x: a.pos.x + lado * 3, y: a.pos.y - 0.5 };
-        tween(c, { textura: 'gancho', de: a.pos, para: longe, s: [0.8, 1], a: [1, 1], rot: [lado > 0 ? 0 : Math.PI, lado > 0 ? 0 : Math.PI], cor: 0xc8d0d8, ms: 260, curva: sai, aoFim: () => {
-          tween(c, { textura: 'gancho', de: longe, para: a.pos, s: [1, 0.7], a: [1, 0], cor: 0xc8d0d8, ms: 420 });
-          c.particulas.emitirLista([ELOS(4)], longe.x, longe.y, a.cor, a.pos);
-        } });
-      }
-      circuloNoChao(c, () => c.ondeEsta(a.id) ?? a.pos, 'circulo_runico', a.cor, 2.2, 900, -1);
-    },
-    aoAcertar: (c, a) => { tween(c, { textura: 'algema', de: { x: a.ate.x, y: a.ate.y - 0.7 }, para: a.ate, s: [1.2, 0.7], a: [0, 1], cor: 0xc8d0d8, ms: 240, curva: elastica }); },
+    naArea: (c, a) => { ondaDeChoque(c, a.origem, 0xb9c7cf, raioDe(a), 300, 'onda_som', false); },
+
+
   },
   /** Renascer: duas asas de luz se abrem, as penas sobem e um pilar claro desce no aliado caído. */
   ult_renascer: {
@@ -186,11 +166,10 @@ export const ULTIMATES_VFX = {
     impacto: [PENAS(4), cintilar(4)],
     naArea: (c, a) => {
       for (const lado of [-1, 1]) tween(c, { textura: 'asa', de: { x: a.origem.x + lado * 0.3, y: a.origem.y - 0.6 }, para: { x: a.origem.x + lado * 1.1, y: a.origem.y - 0.9 }, s: [0.4, 2], sy: [0.4, 2], a: [1, 0], rot: [0, lado * 0.3], cor: 0xfff6dc, aditivo: true, ms: 900, curva: sai });
-      feixe(c, { x: a.origem.x, y: a.origem.y - 5 }, a.origem, 0xfff4c0, 2.2, 700);
       ondaDeChoque(c, a.origem, 0xfff0a0, raioDe(a, 2), 600);
       c.particulas.emitirLista([PENAS(12, { raio: 30, direcao: 'cima', gravidade: -30 }), cintilar(10, { raio: 40 })], a.origem.x, a.origem.y, 0xfff4c0);
     },
-    aoAcertar: (c, a) => { feixe(c, { x: a.ate.x, y: a.ate.y - 3 }, a.ate, 0xfff4c0, 0.8, 420); },
+
   },
   /** Bastião: três anéis de escudos giram em volta do grupo e batem, um depois do outro, a cada renovação. */
   ult_bastiao: {
@@ -223,11 +202,11 @@ export const ULTIMATES_VFX = {
     impacto: [ALMAS(2, { cor: 0xfff4c0 }), cintilar(3)],
     naArea: (c, a) => {
       const centro = () => c.ondeEsta(a.atorId) ?? a.origem;
-      anel(a.origem, 1.4, 3).forEach((p, i) => { cair(c, p, 'alma', 0xfff4c0, { altura: 5, ms: 520, tamanho: 1.3, atrasoMs: i * 120, aditivo: true, aoChegar: () => { clarao(c, p, 0xfff4c0, 1.1); } }); });
-      orbitar(c, centro, 'alma', 0xfff4c0, { n: 3, raio: 1.4, ms: 2400, voltas: 1.5, tamanho: 0.9, aditivo: true, rastro: 2 });
+      anel(a.origem, 1.4, 3).forEach((p, i) => { cair(c, p, 'runa1', 0xfff4c0, { altura: 5, ms: 520, tamanho: 1.3, atrasoMs: i * 120, aditivo: true, aoChegar: () => { clarao(c, p, 0xfff4c0, 1.1); } }); });
+      orbitar(c, centro, 'runa1', 0xfff4c0, { n: 3, raio: 1.4, ms: 2400, voltas: 1.5, tamanho: 0.9, aditivo: true, rastro: 2 });
       circuloNoChao(c, centro, 'circulo_runico', a.cor, 3, 1800, 0.3);
     },
-    emSi: (c, a) => { orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'alma', 0xfff4c0, { n: 3, raio: 1.2, ms: 2000, voltas: 1.5, tamanho: 0.9, aditivo: true }); },
+    emSi: (c, a) => { orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'runa1', 0xfff4c0, { n: 3, raio: 1.2, ms: 2000, voltas: 1.5, tamanho: 0.9, aditivo: true }); },
   },
   /** Inabalável: o corpo vira pedra de baixo para cima, o olho da fúria abre e a provocação corre em volta. */
   ult_inabalavel: {
@@ -259,30 +238,17 @@ export const ULTIMATES_VFX = {
   ult_muralha_viva: {
     familia: 'fisico',
     impacto: [faiscasMetal(6), cintilar(2)],
-    naArea: (c, a) => {
-      const n = 5;
-      for (let i = 0; i < n; i++) {
-        const p = { x: a.origem.x + (i - (n - 1) / 2) * 0.8, y: a.origem.y - 0.4 };
-        cair(c, p, 'hexagono', clarear(a.cor, 0.3), { altura: 2.5, ms: 240, tamanho: 1.2, atrasoMs: i * 70, aditivo: true, aoChegar: () => { clarao(c, p, a.cor, 0.9); c.particulas.emitirLista([poeira(3, { forma: 'ponto' })], p.x, p.y, a.cor); } });
-      }
+
+    emSi: (c, a) => {
+      orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'hexagono', clarear(a.cor, 0.3), { n: 3, raio: 0.6, ms: 1000, voltas: 0.7, tamanho: 0.62, aditivo: true });
     },
-    emSi: (c, a) => { for (let i = 0; i < 3; i++) brotar(c, { x: a.pos.x + (i - 1) * 0.8, y: a.pos.y - 0.3 }, 'hexagono', clarear(a.cor, 0.3), 1.1, 1200, true, i * 80); },
   },
   /** Tempestade de passos: a cada salto fica uma silhueta de luz, e os cortes ligam uma na outra. */
   ult_tempestade_de_passos: {
     familia: 'fisico',
     impacto: [LAMINAS(5), faiscasMetal(3)],
     camera: 'leve',
-    naArea: (c, a) => {
-      const pontos = sortear(a.celulas, Math.min(4, a.celulas.length));
-      let anterior = a.origem;
-      pontos.forEach((p, i) => {
-        const de = anterior;
-        tween(c, { textura: 'arco_golpe', de, para: p, s: [0.6, 1.4], a: [1, 0], rot: [angulo(c, de, p), angulo(c, de, p)], cor: clarear(a.cor, 0.4), aditivo: true, ms: 220, atrasoMs: i * 110 });
-        tween(c, { textura: 'clarao', de: p, s: [0.5, 1.5], a: [0.9, 0], cor: a.cor, aditivo: true, ms: 380, atrasoMs: i * 110 + 60 });
-        anterior = p;
-      });
-    },
+
     aoAcertar: (c, a) => { arcoDeGolpe(c, a.de, a.ate, clarear(a.cor, 0.4), 1.2 * a.escala, a.indice % 2 ? -1 : 1); },
   },
   /** Matilha: três rasgos de garra cruzam a área em onda, com poeira e pelos no rastro. */

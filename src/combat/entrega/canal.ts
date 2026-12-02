@@ -15,6 +15,7 @@ import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
 import { acaoBloqueada, aplicarEfeito } from '../efeitos';
 import { construirEfeito } from '../registro-efeitos';
+import { muralhaEm } from '../tatica';
 import { registrarExposicao } from '../elos-forma';
 import { celulasDaLinha } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
@@ -43,6 +44,7 @@ export function trocarAlvoDoFeixe(estado: EstadoJogo, ctx: ContextoSimulacao, at
   const hab = resolverHabilidade(ctx, c.chave);
   if (!novo || !hab || !hostilVisivel(estado, ctx, ator, novo) || chebyshev(celulaOcupada(ator), celulaOcupada(novo)) > hab.alcanceCelulas) return false;
   c.alvoId = novo.id;
+  delete c.ponta;
   return true;
 }
 
@@ -113,11 +115,13 @@ function fonteDoCanal(ator: Entidade, c: CanalAtivo, mult: number): FonteDeDano 
 }
 
 /** Os hostis na linha do feixe, do mais perto ao mais longe (o primeiro, ou todos se a skill atravessa). */
-function naLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, destino: { x: number; y: number }): Entidade[] {
+function naLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, destino: { x: number; y: number }): { alvos: Entidade[]; ponta: NonNullable<CanalAtivo['ponta']> } {
   const de = celulaOcupada(ator);
   const linha = celulasDaLinha(de, destino, Math.max(1, chebyshev(de, destino)), ctx.fase);
   const achados: Entidade[] = [];
+  let ponta: NonNullable<CanalAtivo['ponta']> = de;
   for (const c of linha) {
+    if (muralhaEm(estado, c.x, c.y)) break;
     const aqui = estado.entidades
       .filter((e) => hostilVisivel(estado, ctx, ator, e))
       .filter((e) => {
@@ -125,10 +129,11 @@ function naLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab
         return k.x === c.x && k.y === c.y;
       })
       .sort((a, b) => (a.id < b.id ? -1 : 1));
+    ponta = { x: c.x, y: c.y, ...(aqui[0] && { alvoId: aqui[0].id }) };
     achados.push(...aqui);
     if (achados.length > 0 && !hab.perfura) break;
   }
-  return achados;
+  return { alvos: achados, ponta };
 }
 
 /** Um pulso do canal: a rajada solta um projétil; o feixe fere quem está na linha, com a exposição. */
@@ -140,7 +145,9 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
     criarProjetil(estado, ctx, ator, hab, c.acaoId, fonte, { de: celulaOcupada(ator), para: destino, tipo: e?.trajetoria ?? 'reta', lado: c.pulsos % 2 === 0 ? 1 : -1, desvio: 0, mult: 1, saiEmMs: 0 }, saida);
     return;
   }
-  naLinha(estado, ctx, ator, hab, destino).forEach((alvo, indice) => {
+  const { alvos, ponta } = naLinha(estado, ctx, ator, hab, destino);
+  c.ponta = ponta;
+  alvos.forEach((alvo, indice) => {
     const exp = c.exposicao[alvo.id] ?? 0;
     const volta = hab.entrega?.sentido === 'volta';
     const fonte = fonteDoCanal(ator, c, (r.feixe.pulsoPct / 100) * (1 + exp / 100) * (volta ? r.volta.danoPct / 100 : 1));
@@ -148,7 +155,7 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
     aplicarImpacto(estado, ctx, alvo, { acaoId: c.acaoId, fonte, hab, indice, secundario: indice > 0 }, saida);
     // Marco 58 (D-212): o feixe que volta (o dreno) traz a cada pulso parte do que tirou, como a volta do golpe.
     const tirou = Math.max(0, antes - alvo.hp);
-    if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y }, null, saida);
+    if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
     c.exposicao[alvo.id] = Math.min(r.feixe.exposicaoMaxPct, exp + r.feixe.exposicaoPorPulsoPct);
     registrarExposicao(ator, c.habilidadeId, c.exposicao[alvo.id] ?? 0);
   });

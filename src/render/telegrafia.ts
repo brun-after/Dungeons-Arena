@@ -1,3 +1,6 @@
+import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
+import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
+import { teiaNaLuz } from '../combat/visibilidade-teia';
 import { celulasDoFenomeno } from '../combat/fusao/figura';
 // Telegrafia no chão e projéteis (§1.3 pilar 2, §2.6): toda ação ofensiva mostra, durante a
 // conjuração, onde vai cair — área com preenchimento que cresce até o impacto, linha de mira
@@ -77,6 +80,10 @@ export class CamadaTelegrafia {
     const voo = this.voo.clear();
     const local = estado.entidades.find((e) => e.id === idLocal);
     const tickVisual = estado.tick + alpha;
+    for (const a of estado.armadilhas) {
+      if (a.habilidadeId !== 'armar_teia') continue;
+      if (armadilhaExposta(a, idLocal, local) || teiaNaLuz(estado, ctx, a)) desenharArmadilhaEspecial(chao, centroDaCelula(a.x, a.y), a.habilidadeId, a.inerteAteTick > estado.tick);
+    }
     const agora = performance.now();
     this.filo.desenhar(chao, estado, ctx, agora);
     const p = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
@@ -191,6 +198,7 @@ export class CamadaTelegrafia {
     const altura = proj.visao === 'iso' ? CELULA_PX * 0.45 : 0;
     const particulas = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     for (const p of estado.projeteis) {
+      if (ehArmadilhaDeLivro(p.habilidadeId)) continue;
       const avanco = (p.velocidade * alpha * DT_MS) / 1000;
       const c = centroDaCelula(p.x + p.dirX * avanco, p.y + p.dirY * avanco);
       const { x, y: yChao } = proj.projetar(c.x, c.y);
@@ -202,6 +210,12 @@ export class CamadaTelegrafia {
       const hab = resolverHabilidade(ctx, p.chave);
       const visual = hab ? visualDe(hab) : null;
       const forma = visual?.projetil ?? 'orbe';
+      if (p.habilidadeId === 'projetil_fisico') {
+        const ang = tickVisual * .28, dx = 8 * Math.cos(ang), dy = 8 * Math.sin(ang);
+        voo.poly([x+dx,y+dy,x-dy*.3,y+dx*.3,x-dx,y-dy,x+dy*.3,y-dx*.3]).fill({ color: 0xcbd3dd }).stroke({ color: 0xffffff, width: 1 });
+        continue;
+      }
+      if (corpoDeVidro(voo, p.habilidadeId, x, y, Math.atan2(yChao - atras.y, x - atras.x), tickVisual * DT_MS)) continue;
       if (particulas) {
         // Marco 26 (29/10/2026, D-124): o corpo da assinatura (bola de fogo, crânio, estaca de gelo, algema, gota).
         const def = hab ? ASSINATURAS[assinaturaDe(hab)] : undefined;

@@ -1,3 +1,4 @@
+import { aoLancarUltimate } from './ultimates';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
 import { ehCopiaDoPet, fatorDasCopias, golpeAlcancaOPet, loboIntercepta, marcarACaca, petDoCompanheiro } from './pets';
@@ -62,6 +63,7 @@ import { aposEfeitosDaCriatura, aposGolpeDaCriatura, fatorCausadoDaCriatura, fat
 import { forcaDoChefe } from '../entities/criaturas/chefes';
 
 export interface Impacto {
+  saltoDeId?: string;
   acaoId: number;
   fonte: FonteDeDano;
   hab: Habilidade;
@@ -228,7 +230,7 @@ export function aplicarImpacto(
   let critico = false;
   let imune = false;
   const conjurador = buscarEntidade(estado, fonte.id);
-  const origem = { acaoId: impacto.acaoId, id: fonte.id, x: conjurador?.x ?? alvo.x, y: conjurador?.y ?? alvo.y };
+  const origem = { habilidadeId: hab.id, acaoId: impacto.acaoId, id: fonte.id, x: conjurador?.x ?? alvo.x, y: conjurador?.y ?? alvo.y };
   const mira = impacto.mira ?? { x: alvo.x, y: alvo.y };
   // Marco 40 (13/11/2026, D-162): o golpe físico sem elemento reage como Físico (o mágico sem elemento não reage).
   const ponta = hab.elemento ?? (hab.tipoAtaque === 'fisico' ? 'fisico' : null);
@@ -332,6 +334,7 @@ export function aplicarImpacto(
     tick,
     acaoId: impacto.acaoId,
     fonteId: fonte.id,
+    ...(impacto.saltoDeId && { saltoDeId: impacto.saltoDeId }),
     alvoId: alvo.id,
     habilidadeId: hab.id,
     chave: hab.chave,
@@ -409,7 +412,7 @@ export function aplicarImpacto(
     alvo.efeitos = alvo.efeitos.filter((f) => !REGISTRO_EFEITOS[f.tipo].someAoLevarGolpe);
     // Marco 24: o reflexo do alvo cai em quem golpeou de perto.
     if (conjurador && conjurador !== alvo && hab.politicaImpacto === 'contato') {
-      for (const f of alvo.efeitos) if (f.ateTick > tick && f.interno && REGISTRO_EFEITOS[f.tipo].reflexo) aplicarEfeito(estado, ctx, conjurador, f.interno, { id: alvo.id, x: alvo.x, y: alvo.y }, null, saida);
+      for (const f of alvo.efeitos) if (f.ateTick > tick && f.interno && REGISTRO_EFEITOS[f.tipo].reflexo) aplicarEfeito(estado, ctx, conjurador, f.interno, { id: alvo.id, x: alvo.x, y: alvo.y, ...(f.habilidadeId && { habilidadeId: f.habilidadeId }) }, null, saida);
     }
     // Marco 24 (D-095): as passivas de quem bate que aplicam estado por chance.
     if (conjurador && conjurador !== alvo) for (const ef of estadosAoAcertar(estado, ctx, conjurador)) aplicarEfeito(estado, ctx, alvo, ef, origem, mira, saida);
@@ -420,7 +423,7 @@ export function aplicarImpacto(
   for (const efeito of hab.efeitos) {
     // Armadilha e invocação saem uma vez no lançamento (acao.ts), não por alvo atingido.
     // Marco 26 (D-125): nem o avanço e o teleporte de quem conjura (saem uma vez, no lançamento).
-    if (REGISTRO_EFEITOS[efeito.tipo].aoLancar || (efeito.em === 'conjurador' && REGISTRO_EFEITOS[efeito.tipo].deslocaConjurador) || ehRetorno(efeito)) continue;
+    if (aoLancarUltimate(hab.id, efeito.tipo) || REGISTRO_EFEITOS[efeito.tipo].aoLancar || (efeito.em === 'conjurador' && REGISTRO_EFEITOS[efeito.tipo].deslocaConjurador) || ehRetorno(efeito)) continue;
     // Marco 23 (D-092): no clima do elemento, o estado dele dura mais.
     const reforco = efeito.tipo === 'escudo' || efeito.tipo === 'escudo_acumulado' ? reforcoDaGeral(ctx, conjurador, hab, tick) : 1;
     // Marco 24 (D-096): a sinergia passiva alonga o estado (Disciplina férrea).
@@ -458,7 +461,7 @@ export function aplicarImpacto(
 }
 
 /** Marco 40 (12/11/2026, D-157): os aliados vivos em volta de quem conjurou (sem ele), no raio da forma de grupo. */
-function aliadosEmVolta(estado: EstadoJogo, ctx: ContextoSimulacao, conjurador: Entidade | null): Entidade[] {
+export function aliadosEmVolta(estado: EstadoJogo, ctx: ContextoSimulacao, conjurador: Entidade | null): Entidade[] {
   if (!conjurador) return [];
   const raio = ctx.balance.habilidades.eixos.grupo.raio;
   return estado.entidades.filter((e) => e !== conjurador && vivo(e) && chebyshev(e, conjurador) <= raio && podeAjudar(conjurador, e, ctx.modo));

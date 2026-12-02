@@ -1,3 +1,5 @@
+import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
+export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
@@ -24,10 +26,9 @@ import type { EventoSimulacao, MotivoCancelamento, MotivoRecusa } from '../core/
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { fatoresDoMundo, ladoDoJogador } from '../modos/dificuldade';
-import { podeAjudar, podeFerir } from '../modos/relacao';
+import { podeFerir } from '../modos/relacao';
 import { bonusDeAtributo } from '../progression/ficha';
 import { ordemRotativa } from '../world/colisao';
-import { vizinhosDe } from '../entities/vizinhanca';
 import { resolverHabilidade } from './compilar-habilidade';
 import type { FonteDeDano } from './dano';
 import { acaoBloqueada, aplicarEfeito, bonusAtaqueBasico, multiplicadorDanoCausado, REGISTRO_EFEITOS } from './efeitos';
@@ -35,12 +36,14 @@ import { excedeLimite } from './efeitos-fluxo';
 import { alvosDaForma, celulasDaLinha, deSuporte } from './formas';
 import { quebrarEm } from './quebraveis';
 import { celulaOcupada, chebyshev } from './geometria';
-import { aplicarImpacto } from './golpe';
+import { aliadosEmVolta, aplicarImpacto, comPotencia } from './golpe';
+import { aoLancarUltimate } from './ultimates';
+import { raioAreaDaEncarnacao } from './encarnacao-efeitos';
 import type { Habilidade } from './habilidades';
 import { rampaDeInvocacao } from './invocacoes';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
-import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, recargaDoBasicoPct } from './basico';
+import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
 import { celulaDoCompanheiro, temCompanheiro, ticksDoVooDoFalcao } from './companheiro';
 import { boteDoPet, feraAtivaDisponivel, marcaComOBasico, marcar, petDe, petDoCompanheiro } from './pets';
@@ -52,7 +55,7 @@ import { prepararTiroCheio } from './sintonia-arqueiro';
 import { comBuffsDeLeitura, ehRetorno } from './buffs-de-leitura';
 import { papelDe } from './combos-papel';
 import { comCombosDoLancamento, fatorDeConjuracaoDoCombo } from './combos-assinados';
-import { aoAgir, motivoDoMovimento, naTirolesa, noAr, ocultoDosMonstros } from './movimento-classe';
+import { aoAgir, motivoDoMovimento, naTirolesa, noAr } from './movimento-classe';
 import { basicoElemental } from './movimento-extras';
 import { quantidadeDeSaltos, saltar } from './saltos';
 import { dispararGanchosDe, passivosDe } from '../progression/ganchos-do-portador';
@@ -66,12 +69,11 @@ import { cargaDaClasse, medidorCheio, ultimateDe } from './carga-ultimate';
 import { fatorDeDominio, fatorDeSkillDeClasse } from '../progression/dominio';
 import { alcanceDoTiroCarregado } from './marcos-arqueiro';
 import { ressonanciaArcana } from './marcos-mago';
-import { refugioProtege } from '../world/refugio';
 import { semLinha } from './linha-de-tiro';
 import { registrarRecarga } from './cargas';
 import { lancasDosMortos, temMortos } from './lanca-de-ossos';
 import { impactoEmArea } from './impacto-area';
-import { contraSi, semVisao } from './mente';
+import { contraSi } from './mente';
 import { chegaDepois, lancarEntrega } from './entrega/lancar';
 import { soltarCanal, trocarAlvoDoFeixe } from './entrega/canal';
 
@@ -168,75 +170,6 @@ export function emMovimento(e: Entidade): boolean {
   return e.direcao !== 'parado' || e.waypoints.length > 0 || e.caminho.length > 0;
 }
 
-/** Alvo ofensivo válido: vivo, visível e passível de dano pela relação do modo (§2.5). */
-export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
-  // Marco 24 (D-094): quem tem a marca do caçador de quem ataca não some para ele.
-  const visivel = alvo.invisivelAteTick <= estado.tick || alvo.efeitos.some((f) => f.ateTick > estado.tick && f.origemId === ator.id && REGISTRO_EFEITOS[f.tipo].revela);
-  // Marco 24 (25/10/2026, D-098): o falcão não atrai ninguém; só vira alvo de quem já está perseguindo.
-  const falcaoFora = !!alvo.invocacao?.companheiro && ator.controlador === 'ia' && ator.ia?.modo !== 'perseguindo';
-  // Marco 30 (30/10/2026, D-129): quem está no refúgio (a vila do Mundo) não é alvo dos monstros. D-138: salvo em
-  // combate com eles; e quem está dentro, sem combate, não fere o monstro de fora.
-  const refugiado = refugioProtege(estado, ctx, ator, alvo);
-  // Marco 40 (14/11/2026, D-168): o servo do Posto dos Mortos não chama a atenção dos monstros.
-  // Marco 49 (D-195): sem visão, ninguém é alvo.
-  return vivo(alvo) && visivel && !falcaoFora && !refugiado && !ocultoDosMonstros(ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
-}
-
-/** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */
-export function alvoDeSuporteValido(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
-  // Marco 22: o falcão divide a vida do dono; curá-lo não faria nada.
-  return vivo(alvo) && !alvo.invocacao?.companheiro && podeAjudar(ator, alvo, ctx.modo);
-}
-
-function alvoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
-  return deSuporte(hab) ? alvoDeSuporteValido(ctx, ator, alvo) : alvoOfensivoValido(estado, ctx, ator, alvo);
-}
-
-/** Avatar hostil vem antes de qualquer outro alvo (§2.9): é regra de alvo, não de hostilidade. */
-export function prioridadeDeAlvo(e: Entidade): number {
-  // Marco 22 (D-089): o falcão alheio só é escolhido sozinho quando não há outro alvo (golpeá-lo fere o dono).
-  return e.invocacao?.avatar ? 0 : e.invocacao?.companheiro ? 2 : 1;
-}
-
-/** Auto-alvo (§4.7): hostil no alcance por Chebyshev; avatar primeiro, depois mais próximo, menor HP e id. */
-export function autoAlvo(
-  estado: EstadoJogo,
-  ctx: ContextoSimulacao,
-  ator: Entidade,
-  alcance: number,
-  filtro: (e: Entidade) => boolean = () => true,
-  origem: Celula = celulaOcupada(ator),
-): Entidade | null {
-  let melhor: Entidade | null = null;
-  let melhorDist = Infinity;
-  // Marco 54 (26/11/2026, D-207): só os vizinhos e a distância antes da validação (o empate é por id, a ordem não importa).
-  for (const e of vizinhosDe(estado, origem.x, origem.y, alcance)) {
-    if (e.id === ator.id) continue;
-    const d = chebyshev(origem, celulaOcupada(e));
-    if (d > alcance || !alvoOfensivoValido(estado, ctx, ator, e) || !filtro(e)) continue;
-    const p = prioridadeDeAlvo(e);
-    const pm = melhor ? prioridadeDeAlvo(melhor) : Infinity;
-    const melhorQue =
-      !melhor || p < pm || (p === pm && (d < melhorDist || (d === melhorDist && (e.hp < melhor.hp || (e.hp === melhor.hp && e.id < melhor.id)))));
-    if (melhorQue) {
-      melhor = e;
-      melhorDist = d;
-    }
-  }
-  return melhor;
-}
-
-/** Marco 14: o aliado (ou o próprio) no alcance com a menor fração de vida; empate pelo id. */
-function aliadoMaisFerido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alcance: number, origem: Celula): Entidade | null {
-  let melhor: Entidade | null = null;
-  for (const e of vizinhosDe(estado, origem.x, origem.y, alcance)) {
-    if (chebyshev(origem, celulaOcupada(e)) > alcance || !alvoDeSuporteValido(ctx, ator, e)) continue;
-    const f = e.hp / Math.max(1, e.hpMax);
-    const fm = melhor ? melhor.hp / Math.max(1, melhor.hpMax) : Infinity;
-    if (!melhor || f < fm || (f === fm && e.id < melhor.id)) melhor = e;
-  }
-  return melhor;
-}
 function habilidadeDisponivel(ator: Entidade, id: string): boolean {
   return ehBasico(ator, id) || ator.habilidades.includes(id);
 }
@@ -381,6 +314,7 @@ export function iniciarAcao(
   // Marco 40 (14/11/2026, D-166): a skill do companheiro num inimigo também marca a caça (o companheiro segue nele).
   if (alvoId && alvo && alvo !== ator && hab.politicaAlvo === 'hostil' && hab.tags.includes('falcao') && marcaComOBasico(ator)) marcar(estado, ctx, ator, alvo.invocacao?.companheiro ? alvo.invocacao.donoId : alvoId);
   ator.acao = {
+    ...(preparaGiro(ator, hab) && { preparaGiro: true }),
     acaoId: novoId(estado),
     ...(hab.id === ator.armas?.secundario && (hab.id !== ator.ataqueBasico || (ator.armas.contador+1) % ctx.balance.armas.secundariaACada === 0) && { maoSecundaria: true }),
     habilidadeId: hab.id,
@@ -397,7 +331,7 @@ export function iniciarAcao(
     if (previa.raioArea !== hab.raioArea) ator.acao.raioCombo = previa.raioArea;
   }
   // Diagnóstico (18/10/2026): registra o custo real, inclusive de ações canceladas depois da cobrança.
-  saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida });
+  saida.push({ t: 'acaoIniciada', tick: estado.tick, atorId: ator.id, ...ator.acao, custoMana, custoVida, ...(hab.variacao?.multiplosACada && multiplosDaVez(ator, hab)?.quantidade === 3 && { preparaOrbital: true }) });
   return true;
 }
 
@@ -463,7 +397,7 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
     // Marco 25 (D-102): o golpe do falcão que chegou ao alvo é o lançamento completo da ação (só adiado).
     const origem = f.origemX !== undefined && f.origemY !== undefined ? { x: f.origemX, y: f.origemY } : undefined;
     if (f.acaoId !== undefined) lancar(estado, ctx, ator, hab, f.acaoId, mira, valido, saida, false, true, origem);
-    else lancar(estado, ctx, ator, hab, novoId(estado), mira, valido, saida, true);
+    else lancar(estado, ctx, ator, hab, novoId(estado), mira, valido, saida, true, false, origem);
   }
 }
 
@@ -558,6 +492,9 @@ function lancar(
   // 04/11/2026 (D-132): atacar de longe deixa um pouco lento, mais quanto mais longe está o alvo.
   if (!daFase && !falcaoChegou && hab.formulaDano && hab.politicaAlvo === 'hostil') aplicarRecuoDeDistancia(ator, mira, estado.tick, ctx);
   const multiplos = multiplosDaVez(ator, hab);
+  if (!daFase && hab.variacao?.giroACada && habilidadeBase.politicaImpacto !== 'area' && hab.politicaImpacto === 'area') {
+    saida.push({ t: 'variacaoDeArma', tick: estado.tick, fonteId: ator.id, variacao: 'giro', ...celulaOcupada(ator) });
+  }
   if (!daFase) contarBasico(ator, hab.id);
   if (hab.formulaDano) ator.efeitos = ator.efeitos.filter((f) => f.tipo !== 'veu_noturno');
   // Marco 18 (D-068, D-069): o combo (a habilidade anterior em até a janela) fortalece esta; os ganchos "ao usar"
@@ -569,7 +506,10 @@ function lancar(
     const tick = estado.tick;
     if (ator.efeitos.some((f) => f.ateTick > tick && REGISTRO_EFEITOS[f.tipo].criticoGarantido)) fonte = { ...fonte, d20Minimo: 20 };
     // Marco 27 (D-126): a riposta da Rapieira (levou um golpe há pouco) deixa o básico crítico.
-    if (consumirRiposta(estado, ator, hab)) fonte = { ...fonte, d20Minimo: 20 };
+    if (consumirRiposta(estado, ator, hab)) {
+      fonte = { ...fonte, d20Minimo: 20 };
+      saida.push({ t: 'variacaoDeArma', tick, fonteId: ator.id, variacao: 'riposta', ...celulaOcupada(ator) });
+    }
     ator.efeitos = ator.efeitos.filter((f) => !(REGISTRO_EFEITOS[f.tipo].criticoGarantido || REGISTRO_EFEITOS[f.tipo].someAoLancar === hab.tipoAtaque));
   }
   if (!daFase) {
@@ -601,6 +541,9 @@ function lancar(
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
   const partida = origemFixa ?? origemDaHabilidade(estado, ator, hab);
+  if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
+    saida.push({ t: 'faseLancada', tick: estado.tick, acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas: hab.politicaImpacto === 'proprio' ? [partida] : [] });
+  }
   if (hab.fenomeno) {
     if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
     else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
@@ -610,14 +553,23 @@ function lancar(
   // teleporte de quem conjura também (antes, só saíam a cada alvo atingido: sem ninguém na linha, nada de avanço).
   for (const ef of hab.efeitos) {
     const desloca = ef.em === 'conjurador' && REGISTRO_EFEITOS[ef.tipo].deslocaConjurador;
+    if (aoLancarUltimate(hab.id, ef.tipo)) {
+      if (ef.tipo === 'levantar') continue; // O caído retorna depois da cura coletiva, com 30% dos PV.
+      const destinos = ef.em === 'aliados' ? aliadosEmVolta(estado, ctx, ator) : [ator];
+      const ponto = hab.id === 'ult_peregrino' ? celulaOcupada(ator) : mira;
+      const raioCampo = hab.id === 'ult_santuario' ? Math.max(0, raioAreaDaEncarnacao(ctx, ator, hab, estado.tick).raioArea - 1) : undefined;
+      const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id, acaoId, ...(raioCampo !== undefined && { raioCampo }) };
+      for (const destino of destinos) aplicarEfeito(estado, ctx, destino, comPotencia(ef, fonte.potencia), origem, ponto, saida);
+      continue;
+    }
     if ((!REGISTRO_EFEITOS[ef.tipo].aoLancar || chegaDepois(hab, ef)) && !desloca && !ehRetorno(ef)) continue; // D-212: o portador solta na chegada
     // Marco 24: a fase guarda o alvo da ação (o resto do lançamento cai em quem conjura, na célula mirada).
     // `em: conjurador` guarda a célula de onde quem lançou saiu (o eco do Piscar); a fase herda as variantes de agora.
-    if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);
+    if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' || ef.ref === 'ult_cometa_1' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);
     // D-125: quem avança sobre um alvo vai até onde ele está agora (ele pode ter andado durante a conjuração).
     // Marco 40 (13/11/2026, D-161): o retorno de quem conjura guarda a célula de partida (a Investida do Duelista).
-    else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { id: ator.id, x: partida.x, y: partida.y }, mira, saida);
-    else aplicarEfeito(estado, ctx, ator, ef, { id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
+    else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: partida.x, y: partida.y }, mira, saida);
+    else aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
   }
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {

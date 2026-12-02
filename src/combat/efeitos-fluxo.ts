@@ -34,6 +34,7 @@ import { fatorDeDominio, marcoDe } from '../progression/dominio';
 import { efeitosDeEstiloDe } from '../progression/estilos';
 
 export interface OrigemFluxo {
+  habilidadeId?: string;
   id: EntidadeId;
   x: number;
   y: number;
@@ -98,10 +99,12 @@ export function excedeLimite(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
 export function agendarAtrasado(estado: EstadoJogo, alvo: Entidade, ef: EfeitoCanonico, origem: OrigemFluxo): void {
   if (!ef.interno) return;
   estado.atrasados.push({
+    ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }),
     alvoId: alvo.id,
     origemId: origem.id,
     origemX: origem.x,
     origemY: origem.y,
+    ...(origem.habilidadeId === 'marca_fogo' && { inicioTick: estado.tick }),
     disparaTick: estado.tick + ticksDe(ef.duracaoMs),
     efeito: { ...ef.interno, interno: null },
   });
@@ -114,6 +117,7 @@ export function armarArmadilha(
   ef: EfeitoCanonico,
   mira: Celula | null,
   saida: EventoSimulacao[],
+  habilidadeId?: string,
 ): void {
   const ocupada = (x: number, y: number) => estado.armadilhas.some((a) => armadilhaCobre(a, x, y));
   let c = mira ?? { x: dono.x, y: dono.y };
@@ -132,6 +136,7 @@ export function armarArmadilha(
   // 06/11/2026 (D-135): a runa de pé do armadilheiro leva o elemento dele (o estado do elemento no lugar do interno).
   const estilo = estiloDaArmadilha(ctx, dono);
   estado.armadilhas.push({
+    ...(habilidadeId && { habilidadeId }),
     ...(estilo.runa && { runa: true }),
     ...(estilo.elemento && { elemento: estilo.elemento }),
     id,
@@ -152,7 +157,7 @@ export function armarArmadilha(
     ...(ef.aliado && { aoAliado: { ...ef.aliado } }),
     ...(lado > 1 && { lado }),
   });
-  saida.push({ t: 'armadilhaArmada', tick: estado.tick, donoId: dono.id, armadilhaId: id, x: c.x, y: c.y });
+  saida.push({ t: 'armadilhaArmada', tick: estado.tick, donoId: dono.id, armadilhaId: id, ...(habilidadeId && { habilidadeId }), x: c.x, y: c.y });
 }
 
 /** Células livres ao redor do dono, das mais próximas às mais distantes (até 2), em ordem fixa. */
@@ -171,7 +176,7 @@ export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
   return livres;
 }
 
-export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ef: EfeitoCanonico, saida: EventoSimulacao[]): void {
+export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ef: EfeitoCanonico, saida: EventoSimulacao[], habilidadeId?: string): void {
   const reserva = ef.ref ? ctx.conteudo.presets.get(ef.ref) : undefined;
   // D-204 (22/11/2026): a ultimate do Aventureiro traz cópias da fera ativa (com ela cansada, a criatura de reserva).
   const copia = ef.copiaDoPet === true && !dono.invocacao && feraAtivaDisponivel(dono) ? ctx.conteudo.presets.get(presetDoPet(petDe(dono))) : undefined;
@@ -223,7 +228,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
     e.origemX = lugar.x;
     e.origemY = lugar.y;
     estado.entidades.push(e);
-    saida.push({ t: 'invocou', tick: estado.tick, donoId: dono.id, id: e.id });
+    saida.push({ t: 'invocou', tick: estado.tick, donoId: dono.id, id: e.id, ...(habilidadeId && { habilidadeId, x: lugar.x, y: lugar.y }) });
   }
 }
 
@@ -281,7 +286,7 @@ export function processarFluxo(estado: EstadoJogo, aplicar: AplicarDireto): void
     estado.atrasados = estado.atrasados.filter((a) => a.disparaTick > tick);
     for (const a of vencidos) {
       const alvo = buscarEntidade(estado, a.alvoId);
-      if (alvo && vivo(alvo)) aplicar(alvo, a.efeito, { id: a.origemId, x: a.origemX, y: a.origemY }, { x: alvo.x, y: alvo.y });
+      if (alvo && vivo(alvo)) aplicar(alvo, a.efeito, { id: a.origemId, x: a.origemX, y: a.origemY, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) }, { x: alvo.x, y: alvo.y });
     }
   }
   for (const e of estado.entidades) {
@@ -320,10 +325,11 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
   const ordem = ordemRotativa(estado.entidades, tick);
   for (const r of estado.rastros) {
     const dono = { id: r.donoId, equipe: r.equipeDono };
+    const podeReceber = r.interno?.tipo === 'cura' ? podeAjudar : podeFerir;
     for (const e of ordem) {
       // Ajuste de 24/10/2026 (D-091): o falcão do Aventureiro voa por cima de rastros e armadilhas.
       // Marco 40 (13/11/2026, D-164): quem voa (o Voo Arcano) também.
-      if (!vivo(e) || e.invocacao?.companheiro || noAr(e) || e.x !== r.x || e.y !== r.y || r.atingidos.includes(e.id) || !podeFerir(dono, e, ctx.modo)) continue;
+      if (!vivo(e) || e.invocacao?.companheiro || noAr(e) || e.x !== r.x || e.y !== r.y || r.atingidos.includes(e.id) || !podeReceber(dono, e, ctx.modo)) continue;
       r.atingidos.push(e.id);
       const efeito = r.tipo === 'rastro_dano' ? null : r.interno;
       const origem = { id: r.donoId, x: r.x, y: r.y };
@@ -353,7 +359,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       const quem = buscarEntidade(estado, id);
       if (quem && vivo(quem)) {
         if ((quem.movimentoClasse?.recuoTick ?? -1) >= desdeTick) {
-          saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: quem.id, x: a.x, y: a.y, ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }), protegido: true });
+          saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: quem.id, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }), x: a.x, y: a.y, ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }), protegido: true });
           disparadas.add(a.id);
         } else if (dispararArmadilha(estado, ctx, a, quem, aplicar, saida)) disparadas.add(a.id);
         continue;
@@ -393,7 +399,7 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
     a.rearmes = (a.rearmes ?? 0) - 1;
     a.inerteAteTick = tick + ticksDe(1000);
   } else if (!some) a.inerteAteTick = tick + a.rearmeTicks;
-  const visual = { ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }) };
+  const visual = { ...(a.habilidadeId && { habilidadeId: a.habilidadeId }), ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }) };
   // 06/11/2026 (D-135): o Passo leve gasta-se aqui; a armadilha some (ou rearma) sem ferir.
   if (gastarPassoLeve(estado, alvo)) {
     saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: alvo.id, x: a.x, y: a.y, ...visual, protegido: true });
@@ -402,7 +408,7 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
   // 06/11/2026 (D-135): o valor mais uma parte da vida atual; o estado do elemento (ou o atordoar da explosão) e o
   // puxão na direção do hostil mais perto de quem pisou.
   causarDano(estado, ctx, alvo, danoDaArmadilha(ctx, a, alvo), a.donoId, 'armadilha', saida);
-  const origem = { id: a.donoId, x: a.x, y: a.y };
+  const origem = { id: a.donoId, x: a.x, y: a.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
   if (a.interno && vivo(alvo)) aplicar(alvo, a.interno, origem, null);
   const doDisparo = efeitoDoDisparo(ctx, a);
   if (doDisparo && vivo(alvo)) aplicar(alvo, doDisparo, origem, null);

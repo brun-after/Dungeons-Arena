@@ -125,7 +125,18 @@ describe('variações do básico', () => {
       c.tick([['j', { t: 'ataqueBasico', alvo: 'b0' }]]);
       c.ticks(ticksDe(2500));
     }
+    expect(c.de('acaoIniciada').map(e => !!e.preparaGiro)).toEqual([false, false, true]);
+    const especiais = c.de('variacaoDeArma').filter(e => e.variacao === 'giro');
+    expect(especiais.map(e => e.tick)).toEqual([c.de('acaoIniciada')[2]?.lancamentoTick]);
     expect(c.de('impacto').filter((e) => e.alvoId === 'b1')).toHaveLength(1);
+  });
+
+  it('o Orbital prepara os três pontos somente na ação que dispara três projéteis', () => {
+    const c = cena('mago', 'orbital', [[5, 5]]);
+    for (let i = 0; i < 3; i++) c.basico('b0');
+    const acoes = c.de('acaoIniciada').filter(e => e.habilidadeId === 'basico_orbital');
+    expect(acoes.map(e => !!e.preparaOrbital)).toEqual([false, false, true]);
+    expect(acoes.map(a => c.de('projetilLancado').filter(e => e.acaoId === a.acaoId).length)).toEqual([1, 1, 3]);
   });
 
   it('a Rapieira deixa o próximo básico crítico depois de levar um golpe', () => {
@@ -134,6 +145,7 @@ describe('variações do básico', () => {
     c.j.armas = { contador: 0, golpes: 0, ripostaAteTick: 200 };
     c.basico('b0');
     expect(c.de('impacto').find((e) => e.alvoId === 'b0')?.critico).toBe(true);
+    expect(c.de('variacaoDeArma').map(e => e.variacao)).toEqual(['riposta']);
   });
 
   it('o 3º básico sai pela mão secundária (o Arqueiro de espada golpeia de perto)', () => {
