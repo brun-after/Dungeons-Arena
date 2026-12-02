@@ -13,9 +13,11 @@ import { donoDoAcampamento } from './acampamento';
 import { SELOS, aliadoDoEscudo, protege, seloAtual, type SeloAtivo } from './selos';
 
 import type { RegiaoDoMundo } from './reino';
-import { escolher, criarRng, hashTexto, inteiro } from '../core/rng';
+import { aleatorio, escolher, criarRng, hashTexto, inteiro } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { novoObjeto } from '../world/objeto-novo';
+
+import { ALCANCE_DA_FOGUEIRA, chanceDeAfastar, recuaDaFogueira } from './repulsao-fogueira';
 
 type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
 
@@ -62,6 +64,7 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
     const preset = ctx.conteudo.presets.get(escolher(rng, candidatos));
     if (!preset) continue;
     const nivel = inteiro(rng, ...regiao.nivel);
+    if (a.acesoAteMs > t && aleatorio(rng) * 100 < chanceDeAfastar(a.nivelFogueira ?? 1, nivel)) continue;
     atualizarCirculo(a, t, ctx);
     let atual = seloAtual(a, t);
     let hp = preset.hpBase;
@@ -134,7 +137,8 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
       saida.push({ t: 'pulsoDeSelo', efeito: 'cura', tick: estado.tick, alvoId: aliado.id, x: aliado.px, y: aliado.py, origem: { x: fogo.x, y: fogo.y } });
     }
   }
-  const raio = fogoAceso(fogo, estado.tick) ? 15 : 6;
+  fogo.nivelFogueira = a.nivelFogueira ?? fogo.nivelFogueira ?? 1;
+  const raio = fogoAceso(fogo, estado.tick) ? ALCANCE_DA_FOGUEIRA : 6;
   for (const e of estado.entidades) {
     if (!vivo(e) || e.invocacao || e.criatura?.donoId) continue;
     const jogador = e.controlador !== 'ia';
@@ -158,7 +162,7 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
         }
       }
     }
-    if (jogador) continue;
+    if (jogador || recuaDaFogueira(e, fogo, estado.tick)) continue;
     if (d <= 4 && atingirDefesa(a, selo, e.nivel)) {
       fogo.impactoRunicoTick = estado.tick;
       const borda = Math.min(3, d * 0.85) / Math.max(d, 0.01);

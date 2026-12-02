@@ -23,6 +23,8 @@ import { celulaDeParada, celulaLivre, pararMovimento, planejarCaminho, VETOR_DIR
 import { emPasso, vivo, type Entidade, type EstadoIa, type ModoIa } from './entidade';
 import { emCamuflagem } from '../combat/movimento-classe';
 import { podeFerir } from '../modos/relacao';
+import { recuaDaFogueira } from '../mundo/repulsao-fogueira';
+import { ehDeAcampamento, fogoAceso } from '../world/fogo-aceso';
 import { fogoQueAfasta, processarExercitoNecromante, raioContra, raioDeAtencao } from './ia-mundo';
 import { processarInvocacao } from './ia-invocacao';
 import { alvoMaisFerido, celulaDeCerco, destinoDeCura, fugaDoAviso, perigoDoCaminho } from './ia-tatica';
@@ -130,8 +132,11 @@ function ultimaInteracao(e: Entidade, alvo: Entidade): number {
 
 export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
+  const fogueiras = ctx.modo.acampamento ? estado.objetos.filter(o => ehDeAcampamento(o) && fogoAceso(o, estado.tick)) : [];
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
-    if (e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco' || !acordada(e)) continue;
+    if (e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco') continue;
+    const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick));
+    if (!fogueira && !acordada(e)) continue;
     const preset = ctx.conteudo.presets.get(e.preset);
     if (!preset) continue;
     e.ia ??= criarEstadoIa(estado, e, ctx.balance.ia);
@@ -142,6 +147,13 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
       continue;
     }
     processarExercitoNecromante(estado,ctx,e,saida);
+    if (fogueira) {
+      const passo = e.waypoints[0] ?? e.caminho[0];
+      if (ia.modo !== 'patrulha') voltarAPatrulhar(estado, e, ia);
+      else if (passo && manhattan(passo, fogueira) <= manhattan({ x: e.px, y: e.py }, fogueira)) pararMovimento(e);
+      recuar(estado, ctx, e, fogueira);
+      continue;
+    }
     revidar(estado, ctx, e, ia, saida);
     // 09/11/2026 (D-143): onde há fogo amigo, às vezes dois monstros se estranham e brigam.
     const estranho = sortearEstranhamento(estado, ctx, e, ia);

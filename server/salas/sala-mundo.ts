@@ -69,6 +69,7 @@ export const reinoDoMundo = (conteudo: Conteudo): Reino => reinoDoConteudo(conte
 
 /** O que o coordenador pede a uma sala: soltar a sessão caída e entregar a quem está nela (false = não está). */
 interface SalaDoCoordenador {
+  nivelAtual?(identidade: string): number | undefined;
   visaoParty?(identidade: string): import('../../src/mundo/avisos').VisaoExternaParty | null;
   /** null: a sessão está ativa; senão, a ficha que estava pendente (null se a sessão já tinha sido despedida). */
   liberarCaida(identidade: string): { ficha: FichaDoMundo | null } | null;
@@ -115,7 +116,9 @@ export class CoordenadorDoMundo {
       if (a.simuladoAteMs !== undefined && (agora <= a.simuladoAteMs || (r.salas.has(a.regiao) && agora - a.simuladoAteMs < 2000))) continue;
       const regiao = this.reino.regioes.find(reg => reg.id === a.regiao);
       if (!regiao) continue;
+      a.nivelFogueira ??= r.ficha.personagem.nivel;
       simularAusencia(a, agora, dono, regiao, { conteudo: this.conteudo, balance: BALANCE_PADRAO });
+      a.nivelFogueira = this.nivelDoAcampamento(r.identidade) ?? a.nivelFogueira;
       mudou = true;
     }
     if (mudou) acampamentosValidos(r.ficha, agora);
@@ -301,6 +304,18 @@ export class CoordenadorDoMundo {
   private salaDe(identidade: string): SalaDoCoordenador | undefined {
     const id = this.online.get(identidade);
     return id === undefined ? undefined : this.salas.get(id);
+  }
+
+  nivelDoAcampamento(identidade: string): number | undefined {
+    if (!this.online.has(identidade)) return undefined;
+    const membros = this.grupos.grupoDe(identidade)?.membros ?? [identidade];
+    let soma = 0;
+    for (const membro of membros) {
+      const nivel = this.salaDe(membro)?.nivelAtual?.(membro) ?? this.perfil(membro)?.nivel;
+      if (nivel === undefined) return undefined;
+      soma += nivel;
+    }
+    return soma / membros.length;
   }
 
   entregarA(identidade: string, aviso: AvisoDoMundo): boolean {
@@ -514,6 +529,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       versaoConteudo: versaoDoConteudo(),
       portais: this.coordenador.portais,
       acampados: this.coordenador.acampados,
+      nivelDoAcampamento: (identidade: string) => this.coordenador.nivelDoAcampamento(identidade),
       grupoDoAcampado: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.id ?? null,
       gravarAcampamentosAusentes: (r: import('../../src/mundo/sala-mundo').RegistroDeAcampamentos) => {
         void this.coordenador.gravarAcampamentosAusentes(r).catch(() => { registrarLog('mundo_gravacao_falhou', { motivo: 'acampamento' }); });
@@ -557,6 +573,10 @@ export class SalaMundoColyseus extends SalaColyseusBase {
 
   entregar(identidade: string, aviso: AvisoDoMundo): boolean {
     return this.mundo.entregar(identidade, aviso);
+  }
+
+  nivelAtual(identidade: string): number | undefined {
+    return this.mundo.nivelAtual(identidade);
   }
 
   visaoParty(identidade: string): import('../../src/mundo/avisos').VisaoExternaParty | null {

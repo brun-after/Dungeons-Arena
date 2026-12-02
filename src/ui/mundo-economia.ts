@@ -137,7 +137,8 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
           botaoFogo.textContent = usado ? 'Recolher as brasas' : `Acender · ${o.ctx.balance.mundo.acampamento.lenhaPorNoite} lenhas`;
           if (fogo.isConnected) window.setTimeout(contar, 500);
         };
-        resumo.append(fogo, paragrafo(`Círculo · ${gestao.circulo} de resistência`), paragrafo(`Reforço permanente +${gestao.grau}`), botaoFogo);
+        const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+        resumo.append(fogo, paragrafo(`Nível do acampamento · ${nivel}`), paragrafo(`Círculo · ${gestao.circulo} de resistência`), paragrafo(`Reforço permanente +${gestao.grau}`), botaoFogo);
         const abas = linhaDeAcoes();
         const cartas = document.createElement('div');
         cartas.className = 'cartas-acampamento';

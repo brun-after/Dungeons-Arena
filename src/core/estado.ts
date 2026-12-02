@@ -115,6 +115,7 @@ export type TipoObjeto =
  * tick (§3.6): verifica, consome e transfere sem pausa entre os passos.
  */
 export interface ObjetoNoMundo {
+  nivelFogueira?: number;
   impactoRunicoTick?: number;
   protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[] };
   objetoId: string;

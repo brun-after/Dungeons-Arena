@@ -102,6 +102,7 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
     return tipo ? [{ tipo, ...(typeof s.inicio === 'number' && { inicio: numero(s.inicio) }), vida: Math.max(0, numero(s.vida)), ate: numero(s.ate) }] : [];
   });
   return { acampamento: {
+    ...(typeof v.nivelFogueira === 'number' && { nivelFogueira: Math.max(1, numero(v.nivelFogueira)) }),
     ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),
     ...(ehObjeto(v.xpAusente) && { xpAusente: { instante: numero(v.xpAusente.instante), valor: inteiroNaoNegativo(v.xpAusente.valor) } }),
     ...(ehObjeto(v.posicaoTotem) && { posicaoTotem: { x: Math.sign(numero(v.posicaoTotem.x)), y: Math.sign(numero(v.posicaoTotem.y)) } }),

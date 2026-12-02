@@ -1,3 +1,6 @@
+import { moverEntidades } from '../../src/world/movimento';
+import { processarIa } from '../../src/entities/ia';
+import { chanceDeAfastar, recuaDaFogueira } from '../../src/mundo/repulsao-fogueira';
 import { alvoDeInteracao } from '../../src/world/interacao';
 import { quebrarEm, quebravelEm } from '../../src/combat/quebraveis';
 import { OBSTACULO } from '../../src/world/geografia';
@@ -87,6 +90,65 @@ describe('a fogueira de acampamento (D-178)', () => {
     const saida: EventoSimulacao[] = [{ t: 'acaoIniciada', tick: 0, acaoId: 1, atorId: eu.id, habilidadeId: 'bola_de_fogo', chave: 'bola_de_fogo@1', alvoId: null, alvoX: fogo.x, alvoY: fogo.y, inicioTick: 0, lancamentoTick: 0, impactoPrevistoTick: 0 }];
     processarAcampamentos(estado, ctx, saida, 0);
     expect(fogoAceso(fogo, estado.tick)).toBe(false);
+  });
+
+  it('afasta pela diferença de nível, inclusive quando a média é fracionária', () => {
+    expect([1, 20, 21, 27, 33, 34, 99].map(n => chanceDeAfastar(20, n))).toEqual([70, 70, 65, 35, 5, 0, 0]);
+    expect(chanceDeAfastar(20.5, 21)).toBe(67.5);
+  });
+
+  it('o monstro repelido recua na sala vazia e só volta a atacar as defesas ao apagar', () => {
+    const { ctx, estado, fogo } = montar();
+    const preset = CONTEUDO.presets.get('goblin');
+    if (!preset) throw new Error('goblin');
+    fogo.valor = 5000;
+    const monstros = Array.from({ length: 100 }, (_, i) => criarInimigo(preset, String(i), fogo.x, fogo.y + 1, ctx.balance));
+    const repelidos = monstros.filter(e => recuaDaFogueira(e, fogo, estado.tick));
+    expect(repelidos.length).toBeGreaterThan(50);
+    expect(repelidos.length).toBeLessThan(90);
+    const e = repelidos[0];
+    if (!e) throw new Error('sem monstro');
+    estado.entidades = [e];
+    e.waypoints = [{ x: fogo.x, y: fogo.y }];
+    const a = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 10000, acesoAteMs: 10000, dia: 0, circulo: 2, caixa: { itens: [], ouro: 0 } };
+    for (let i = 0; i < 12; i++) {
+      estado.tick++;
+      defenderAcampamento(estado, ctx, fogo, a, i);
+      processarIa(estado, ctx, []);
+      moverEntidades(estado, ctx, [], 1000 / 60);
+    }
+    expect(Math.hypot(e.px - fogo.x, e.py - fogo.y)).toBeGreaterThan(1);
+    expect(a.circulo).toBe(2);
+    expect(fogo.valor).toBe(5000);
+    fogo.valor = estado.tick;
+    defenderAcampamento(estado, ctx, fogo, a, 100);
+    expect(a.circulo).toBeLessThan(2);
+  });
+
+  it('a incursão offline usa a média salva antes de atacar o círculo', () => {
+    const { reino, ctx } = cena();
+    const base = reino.regioes[0];
+    if (!base) throw new Error('região');
+    const regiao = { ...base, inimigos: ['goblin'], nivel: [20, 20] as const };
+    const janela = 300000;
+    const ataques = (nivelFogueira: number, acesoAteMs: number) => {
+      let total = 0;
+      for (let i = 0; i < 300; i++) {
+        const a = { nivelFogueira, acesoAteMs, simuladoAteMs: 0, regiao: regiao.id, x: 1, y: 1,
+          ateMs: 3 * janela, dia: 0, circulo: 100, caixa: { itens: [], ouro: 0 } };
+        simularAusencia(a, janela, String(i), regiao, ctx);
+        if (a.circulo < 100) total++;
+      }
+      return total;
+    };
+    const todos = ataques(6, 2 * janela);
+    const metade = ataques(13, 2 * janela);
+    const fracos = ataques(20, 2 * janela);
+    expect(todos).toBeGreaterThan(metade);
+    expect(metade).toBeGreaterThan(fracos);
+    expect(fracos / todos).toBeGreaterThan(0.2);
+    expect(fracos / todos).toBeLessThan(0.4);
+    expect(ataques(1, 0)).toBe(ataques(20, 0));
   });
 
   it('à noite, descansar perto do fogo cura e, ao clarear, dá o bônus do amanhecer', () => {
@@ -277,7 +339,12 @@ it('um abate na ausência deixa XP público e a reativação materializa a luz u
     acesoAteMs: fim, ateMs: fim, caixa: { itens: [], ouro: 0 }, dia: 0, circulo: 0, selos: [{ tipo: 'vigilia', inicio: 0, ate: fim, vida: 1 },
       { tipo: 'brasa', inicio: fim, ate: 2 * fim, vida: 2000 }, { tipo: 'geada', inicio: 2 * fim, ate: 3 * fim, vida: 60 }] };
   const ausenciaContinua = structuredClone(a);
-  for (let t = 300000; t < fim && !a.xpAusente; t += 300000) simularAusencia(a, t, 'p', regiao, ctx);
+  let quebra = 0;
+  for (let t = 300000; t < fim && !a.xpAusente; t += 300000) {
+    simularAusencia(a, t, 'p', regiao, ctx);
+    if (!quebra && a.selos?.[0]?.tipo === 'brasa') quebra = t;
+  }
+  expect(quebra).toBeGreaterThan(0);
   const xp = a.xpAusente;
   if (!xp) throw new Error('sem abate');
   simularAusencia(ausenciaContinua, xp.instante + 10000, 'p', regiao, ctx);
@@ -287,8 +354,8 @@ it('um abate na ausência deixa XP público e a reativação materializa a luz u
   ficha.acampamento = a;
   const salvo = lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino)?.acampamento;
   if (!salvo) throw new Error('acampamento');
-  expect(seloAtual(salvo, xp.instante + 100)).toMatchObject({ tipo: 'brasa', inicio: xp.instante, ate: xp.instante + fim });
-  expect(salvo.selos?.[1]).toEqual({ tipo: 'geada', inicio: xp.instante + fim, ate: xp.instante + 2 * fim, vida: 60 });
+  expect(seloAtual(salvo, xp.instante + 100)).toMatchObject({ tipo: 'brasa', inicio: quebra, ate: quebra + fim });
+  expect(salvo.selos?.[1]).toEqual({ tipo: 'geada', inicio: quebra + fim, ate: quebra + 2 * fim, vida: 60 });
   defenderAcampamento(estado, ctx, fogo, a, xp.instante + 100);
   defenderAcampamento(estado, ctx, fogo, a, xp.instante + 1100);
   expect(estado.objetos.filter(o => o.tipo === 'orbe_xp')).toMatchObject([{ valor: xp.valor, ref: null, x: fogo.x, y: fogo.y }]);
@@ -447,7 +514,9 @@ it('o monstro rompe o círculo, apaga a fogueira e só depois saqueia', () => {
   const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 900, dia: 0, circulo: 1, caixa: { itens: [pilha], ouro: 0 } };
   const preset = CONTEUDO.presets.get('goblin');
   if (!preset) throw new Error('goblin');
-  estado.entidades.push(criarInimigo(preset, 'saqueador', fogo.x + 1, fogo.y, ctx.balance));
+  const saqueador = criarInimigo(preset, 'saqueador', fogo.x + 1, fogo.y, ctx.balance);
+  saqueador.nivel = 15; // Avança mesmo com a fogueira de nível 1 acesa.
+  estado.entidades.push(saqueador);
   defenderAcampamento(estado, ctx, fogo, a, 40);
   expect(a.circulo).toBe(0);
   expect(fogoAceso(fogo, estado.tick)).toBe(true);

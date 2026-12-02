@@ -32,7 +32,7 @@ const VIZINHAS: readonly Celula[] = [{ x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y:
 /**
  * Monta o acampamento de `dono` perto de `e`: a fogueira (apagada, `valor` 0) e a caixa ao lado. Um segundo acampamento na região é recusado. Devolve false fora do exterior, na vila ou sem lugar.
  */
-export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: string, saida: EventoSimulacao[]): boolean {
+export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dono: string, saida: EventoSimulacao[], nivelFogueira = e.nivel): boolean {
   if (!ctx.modo.acampamento || !ctx.fase.exterior || emRefugio(ctx.fase, e.x, e.y)) return false;
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
   const zona = ctx.modo.zonas;
@@ -49,10 +49,10 @@ export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e:
     const fogo = { x: totem.x + eixo.x, y: totem.y + eixo.y };
     const caixa = { x: totem.x - eixo.x, y: totem.y - eixo.y };
     const id = `acamp${String(estado.tick)}_${e.id}`;
-    estado.objetos.push(novoObjeto(id, 'fogueira', fogo.x, fogo.y, { ref, valor: 0, protecao: { circulo: true, selos: [] } }));
+    estado.objetos.push(novoObjeto(id, 'fogueira', fogo.x, fogo.y, { ref, valor: 0, nivelFogueira, protecao: { circulo: true, selos: [] } }));
     estado.objetos.push(novoObjeto(`${id}_totem`, 'totem_acampamento', totem.x, totem.y, { ref }));
     estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
-    saida.push({ t: 'acampamentoMontado', totemDx: totem.x - fogo.x, totemDy: totem.y - fogo.y, caixaDx: caixa.x - fogo.x, caixaDy: caixa.y - fogo.y, dono, tick: estado.tick, id: e.id, objetoId: id, x: fogo.x, y: fogo.y });
+    saida.push({ t: 'acampamentoMontado', nivelFogueira, totemDx: totem.x - fogo.x, totemDy: totem.y - fogo.y, caixaDx: caixa.x - fogo.x, caixaDy: caixa.y - fogo.y, dono, tick: estado.tick, id: e.id, objetoId: id, x: fogo.x, y: fogo.y });
     return true;
   }
 

@@ -22,7 +22,14 @@ import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo } from './avisos';
 import type { Lugar } from './lugares';
 import type { FichaDoMundo } from './ficha-mundo';
-import type { RegistroDeAcampamentos, Presenca, OpcoesSalaMundo } from './sala-mundo';
+import type { Presenca, OpcoesSalaMundo } from './sala-mundo';
+
+export interface RegistroDeAcampamentos {
+  identidade: string;
+  ficha: FichaDoMundo;
+  salas: Map<string, symbol>;
+  ultimoCheckpoint?: string;
+}
 
 export abstract class SalaDeAcampamentos extends SalaArena {
   protected proximoCheckpoint: number;
@@ -52,11 +59,25 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     this.garantirAcampamentoDe(ficha, dono); // D-178
   }
 
+  nivelAtual(identidade: string): number | undefined {
+    const s = this.sessaoDaIdentidade(identidade);
+    return s && buscarEntidade(this.estado, s.entidadeId)?.nivel;
+  }
+
+  private nivelDoAcampamento(identidade: string): number | undefined {
+    if (this.opcoesMundo.nivelDoAcampamento) return this.opcoesMundo.nivelDoAcampamento(identidade);
+    const sessao = this.sessaoDaIdentidade(identidade);
+    const dono = sessao && buscarEntidade(this.estado, sessao.entidadeId);
+    if (!dono?.grupo) return dono?.nivel;
+    const membros = this.estado.entidades.filter(e => e.controlador !== 'ia' && e.grupo === dono.grupo);
+    return membros.reduce((soma, e) => soma + e.nivel, 0) / membros.length;
+  }
+
   protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' }>): void {
     switch (acao.a) {
       case 'acampar': {
         const eventos: EventoSimulacao[] = [];
-        if (!vivo(e) || !this.regiaoDe(e) || !montarAcampamento(this.estado, this.ctx, e, chaveDoDono(e), eventos)) {
+        if (!vivo(e) || !this.regiaoDe(e) || !montarAcampamento(this.estado, this.ctx, e, chaveDoDono(e), eventos, this.nivelDoAcampamento(p.identidade))) {
           this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
           break;
         }
@@ -239,8 +260,10 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       const registro = this.acampados.get(donoDoAcampamento(fogo));
       const a = f && registro?.salas.get(r.id) === this.chaveDaSala && acampamentoValido(f, agora, r.id);
       if (a) {
+        a.nivelFogueira ??= f.personagem.nivel;
         if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx);
         if (fogo.valor > this.estado.tick && a.acesoAteMs <= agora) fogo.valor = -1;
+        a.nivelFogueira = this.nivelDoAcampamento(registro.identidade) ?? a.nivelFogueira;
         defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade));
         if (this.estado.tick >= this.proximoCheckpoint && !this.sessaoDaIdentidade(registro.identidade)) {
           const versao = JSON.stringify([registro.ficha.acampamento, registro.ficha.acampamentos]);
