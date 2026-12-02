@@ -25,7 +25,7 @@ import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 import type { EstadoJogo, ObjetoNoMundo, TipoObjeto } from '../core/estado';
 import type { Raridade } from '../modos/modo';
 import { CELULA_PX } from './camera-calculo';
-import { centroDaCelula, type Projecao } from './projecao';
+import { centroDaCelula, centroNoChao, type Projecao } from './projecao';
 import { hashCelula, ehTipoDecoracao } from '../world/decoracao';
 import type { PaletaTema } from '../world/temas';
 import { desenharDecoracao } from './decoracao';
@@ -492,7 +492,8 @@ export class CamadaObjetos {
       if (o.tipo === 'circulo_retorno') {
         const r = BALANCE_PADRAO.mundo.retorno;
         const { fracao, perigo } = progressoDoCirculo(o, estado.tick, ticksDe(r.conjuracaoMs - r.cancelaAteMs));
-        desenharCirculoDeRetorno(g, cx, cy, r.raioCirculo, fracao, perigo, movimentoReduzido ? 0 : agoraMs);
+        const centro = centroNoChao(proj, o.x, o.y);
+        desenharCirculoDeRetorno(g, centro.x, centro.y, r.raioCirculo, fracao, perigo, movimentoReduzido ? 0 : agoraMs);
         continue;
       }
       // 09/11/2026 (D-143): o Portal temporário, visto de cima (no isométrico, fica em pé como os outros).

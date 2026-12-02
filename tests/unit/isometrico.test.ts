@@ -15,7 +15,7 @@ import { ESPESSURA_PAREDE, paredesDaSala, paredeDeBorda, placasDaParede } from '
 import { alfaDoTelhado, dentroDoTelhado } from '../../src/render/telhados-iso';
 import type { Telhado } from '../../src/world/fase';
 import balance from '../../src/data/balance.json';
-import { celulaSobProjetado, centroDaCelula, criarProjecao, profundidade, type Visao } from '../../src/render/projecao';
+import { celulaSobProjetado, centroDaCelula, centroNoChao, criarProjecao, profundidade, type Visao } from '../../src/render/projecao';
 import { caixaVisivel, encaixar, LIMITE_BYTES, validarArquivo, validarDimensoes } from '../../src/render/token-imagem';
 import { criarBotAleatorio, criarCenario, rodar, type Produtor } from '../sim/harness';
 import { CONTEUDO, faseDeTexto } from '../apoio/fases';
@@ -24,6 +24,20 @@ const VISOES: readonly Visao[] = ['cima', 'iso'];
 const DIRECOES: readonly Dir8[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
 
 describe('projeção (§2.16, §4.5)', () => {
+  it('alinha a marca do piso aos pes em posicoes fracionarias, inclusive sobre relevo', () => {
+    for (const visao of VISOES) {
+      for (const altura of [0, 24, 96]) {
+        const proj = criarProjecao(visao, 60, 40, (x, y) => altura + (x - y) / 64);
+        const marca = centroNoChao(proj, 24.4, 18.7);
+        const centro = centroDaCelula(24.4, 18.7);
+        const pes = proj.projetar(centro.x, centro.y);
+        const m = proj.matriz;
+        expect(m.a * marca.x + m.c * marca.y + m.tx).toBeCloseTo(pes.x, 8);
+        expect(m.b * marca.x + m.d * marca.y + m.ty).toBeCloseTo(pes.y, 8);
+      }
+    }
+  });
+
   it('ida e volta em todas as células de uma fase 60×40, nas duas visões', () => {
     for (const v of VISOES) {
       const p = criarProjecao(v, 60, 40);
