@@ -38,6 +38,7 @@ import { msDe, ticksDe } from '../core/tempo';
 import { bloqueia, celulaLivrePara, ordemRotativa } from './colisao';
 import { corpoCabe, suavizarCaminho, type Barreira } from './corpo';
 import { passavel, tipoEm } from './fase';
+import { seloImpedePasso } from '../mundo/selos';
 import { podePisarNoRefugio } from './refugio';
 import { GradeDeCorpos } from './grade-corpos';
 import { alcancavelMaisPerto, caminho, caminhoComCusto } from './navegacao';
@@ -630,6 +631,7 @@ function cabe(e: Entidade, x: number, y: number, estado: EstadoJogo, ctx: Contex
   if (!noAr(e) && !semTronco && troncoBarra(ctx.fase, e.px, e.py, x, y, r, ctx.balance.movimento.raioTronco)) return false;
   // Marco 30 (30/10/2026, D-129): o monstro não entra no refúgio (os muros da vila do Mundo). D-138: salvo atrás de quem
   // luta com ele; e quem já está dentro sai livre.
+  if (e.controlador === 'ia' && !e.invocacao && ctx.modo.acampamento && seloImpedePasso(estado, e, x, y)) return false;
   if (!podePisarNoRefugio(estado, ctx, e, x, y)) return false;
   return !bloqueadoPorEntidade(e, x, y, estado, ctx, grade);
 }

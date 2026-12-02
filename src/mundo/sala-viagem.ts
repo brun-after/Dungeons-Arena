@@ -28,7 +28,8 @@ import type { PendenciaDoMundo } from './pendencias';
 
 /** Onde chega quem não veio por uma passagem: ao lado da pedra de save do centro (null: o spawn da região). */
 export function chegadaNaPedra(exterior: ExteriorGerado | null): Celula | null {
-  return exterior?.abrigo ? { x: exterior.abrigo.x, y: exterior.abrigo.y + 1 } : null;
+  const centro = exterior?.vila ?? exterior?.abrigo;
+  return centro ? { x: centro.x, y: centro.y + 1 } : null;
 }
 
 /** Uma região do reino de `aqui` e uma célula alcançável dela, sorteadas por `chave`. */

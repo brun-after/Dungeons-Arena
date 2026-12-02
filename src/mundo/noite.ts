@@ -20,7 +20,7 @@ import { criarInimigo } from '../entities/fabrica';
 import { presetNaFenda } from '../world/populacao';
 import { passavel } from '../world/fase';
 import { emPassagem } from '../world/passagem';
-import { emRefugio } from '../world/refugio';
+import { emRefugio, pertoDoSpawnDaVila } from '../world/refugio';
 import { ehDragao } from '../world/porte-dragoes';
 import { diaDoCiclo, escuroDoLugar, horaDoMundo } from './ciclo';
 import { marcarVitrinesDaVila } from './lojas-mundo';
@@ -135,7 +135,7 @@ export function nivelDaNoite(ctx: ContextoSimulacao, regiao: RegiaoDoMundo, c: C
 }
 
 function lugarLivre(ctx: ContextoSimulacao, c: Celula): boolean {
-  return passavel(ctx.fase, c.x, c.y) && !emRefugio(ctx.fase, c.x, c.y) && !emPassagem(ctx.fase, c.x, c.y);
+  return passavel(ctx.fase, c.x, c.y) && !pertoDoSpawnDaVila(ctx.fase, c.x, c.y) && !emRefugio(ctx.fase, c.x, c.y) && !emPassagem(ctx.fase, c.x, c.y);
 }
 
 /** Uma célula livre entre `de` e `ate` do centro (num círculo de `raio` se dado). */
@@ -248,8 +248,7 @@ export function conferirFocosENoite(estado: EstadoJogo, ctx: ContextoSimulacao, 
   // Marco 47 (20/11/2026, D-190): a vitrine do ferreiro renova a cada dia do Mundo.
   marcarVitrinesDaVila(estado.objetos, novo, diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo), regiao.nivel);
   conferirNoite(estado, novo, regiao, escuro, zona);
-  if (zona.semAcampamentos) return novo;
-  conferirSonoDoCovil(estado, novo, agoraMs, new Set(ctx.balance.mundo.noite.noturnos));
+  if (!zona.semAcampamentos) conferirSonoDoCovil(estado, novo, agoraMs, new Set(ctx.balance.mundo.noite.noturnos));
   // Marco 44 (15/11/2026, D-178): o descanso junto ao fogo e os monstros que o fogo de acampamento chama.
   const r = ctx.balance.mundo.noite;
   const presets = regiao.inimigos.length > 0 ? regiao.inimigos : r.presetsDaMata;
@@ -257,8 +256,8 @@ export function conferirFocosENoite(estado: EstadoJogo, ctx: ContextoSimulacao, 
     const rng = criarRng(hashTexto(id));
     const c = sortearPerto(novo, centro, de, ate, () => aleatorio(rng));
     const preset = presets[inteiro(rng, 0, presets.length - 1)];
-    return !!c && !!preset && nascer(estado, novo, `${PREFIXO_NOITE}${id}`, preset, c, regiao.nivel[1] + inteiro(rng, r.niveisExtra[0], r.niveisExtra[1]));
-  });
+    return !!c && (!zona.naZona || zona.naZona(c)) && !!preset && nascer(estado, novo, `${PREFIXO_NOITE}${id}`, preset, c, regiao.nivel[1] + inteiro(rng, r.niveisExtra[0], r.niveisExtra[1]));
+  }, zona.naZona);
   return novo;
 }
 

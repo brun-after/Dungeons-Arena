@@ -222,3 +222,27 @@ describe('molde do lugar', () => {
     expect(molde.estado.entidades).toHaveLength(total);
   });
 });
+
+it('protege e depois saqueia o acampamento salvo sem abrir sala, inclusive após reinício', async () => {
+  const p = new PersistenciaEmMemoria(), c = new CoordenadorDoMundo(p, CONTEUDO), f = ficha();
+  const hora = 3600000;
+  f.acampamento = { regiao: 'campos_do_oeste', x: 10, y: 5, ateMs: 12 * hora, acesoAteMs: 12 * hora, simuladoAteMs: 0,
+    caixa: { itens: [{ itemId: 'lenha', invId: 'l', qtd: 99, ref: null }], ouro: 0 },
+    selos: [{ tipo: 'vigilia', inicio: 0, ate: hora, vida: 10000 }, { tipo: 'vigilia', inicio: hora, ate: 2 * hora, vida: 10000 }] };
+  await p.gravar('local:vigia', 1, f);
+  vi.spyOn(c, 'horaDoMundo').mockReturnValue(hora / 2);
+  await c.atualizarAcampamentosAusentes();
+  const protegido = (await c.carregar('local:vigia', 1))?.acampamento;
+  if (!protegido) throw new Error('acampamento');
+  expect(protegido.caixa.itens[0]?.qtd).toBe(99);
+  expect(protegido.selos?.[1]?.vida).toBe(10000);
+  const reiniciado = new CoordenadorDoMundo(p, CONTEUDO);
+  vi.spyOn(reiniciado, 'horaDoMundo').mockReturnValue(6 * hora);
+  await reiniciado.atualizarAcampamentosAusentes();
+  const saqueado = (await reiniciado.carregar('local:vigia', 1))?.acampamento;
+  if (!saqueado) throw new Error('acampamento');
+  expect(saqueado.caixa.itens[0]?.qtd ?? 0).toBeLessThan(99);
+  expect(saqueado.selos).toHaveLength(0);
+  await reiniciado.atualizarAcampamentosAusentes();
+  expect((await reiniciado.carregar('local:vigia', 1))?.acampamento).toEqual(saqueado);
+});

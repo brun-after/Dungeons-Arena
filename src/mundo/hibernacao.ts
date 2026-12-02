@@ -44,7 +44,7 @@ export class Hibernacao {
   /** Confere quem dorme e quem acorda (a sala chama a cada tique; só age a cada `aCadaTicks`). */
   conferir(estado: EstadoJogo, forcar = false): void {
     if (!forcar && estado.tick % this.regras.aCadaTicks !== 0) return;
-    const jogadores = estado.entidades.filter((e) => e.controlador !== 'ia');
+    const jogadores = [...estado.entidades.filter(e => e.controlador !== 'ia'), ...estado.objetos.filter(o => o.tipo === 'fogueira' && o.ref?.startsWith('acampamento:'))];
     this.acordar(estado, jogadores);
     this.adormecer(estado, jogadores);
   }
@@ -64,7 +64,7 @@ export class Hibernacao {
     return b;
   }
 
-  private acordar(estado: EstadoJogo, jogadores: readonly Entidade[]): void {
+  private acordar(estado: EstadoJogo, jogadores: readonly { x: number; y: number }[]): void {
     const { bloco: lado, raioAcordar } = this.regras;
     for (const [k, b] of this.blocos) {
       const bx = (k % 65_536) * lado;
@@ -79,7 +79,7 @@ export class Hibernacao {
     }
   }
 
-  private adormecer(estado: EstadoJogo, jogadores: readonly Entidade[]): void {
+  private adormecer(estado: EstadoJogo, jogadores: readonly { x: number; y: number }[]): void {
     const { raioDormir } = this.regras;
     const longe = (p: { x: number; y: number }) => jogadores.every((j) => Math.max(Math.abs(j.x - p.x), Math.abs(j.y - p.y)) > raioDormir);
     const ficam: Entidade[] = [];

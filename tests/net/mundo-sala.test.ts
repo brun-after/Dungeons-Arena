@@ -58,7 +58,7 @@ const rodar = (s: SalaMundo, n = 1) => {
 /** Põe a entidade ao lado do objeto e interage (o comando vai pela agenda da sala). */
 function interagirCom(s: SalaMundo, c: ReturnType<typeof entrar>, tipo: string) {
   const o = obter(s.estado.objetos.find((x) => x.tipo === tipo), tipo);
-  posicionar(c.e(), o.x, o.y + 1);
+  posicionar(c.e(), o.x, o.y + (tipo === 'caixa_acampamento' ? 0 : 1));
   c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } });
   rodar(s, 4);
 }
@@ -86,6 +86,7 @@ describe('sala do Mundo', () => {
       rodar(s);
       expect(a.e().bolsa?.mortesNaDungeon).toBe(i);
       expect(b.e().bolsa?.mortesNaDungeon).toBe(0);
+      a.enviar({t:'acaoMundo',acao:{a:'renascer',onde:'save'}});
       rodar(s,Math.max(1,a.e().reviverEmTick-s.estado.tick+1));
       expect(a.e().morto).toBe(false);
     }
@@ -272,6 +273,9 @@ describe('sala do Mundo', () => {
     rodar(s, 2);
     expect(s.estado.objetos.some((o) => o.tipo === 'tumulo')).toBe(true);
     rodar(s, 400);
+    expect(c.e().morto).toBe(true);
+    c.enviar({ t: 'acaoMundo', acao: { a: 'renascer', onde: 'save' } });
+    rodar(s, 3);
     expect(s.retirarPendencias().find((x) => x.tipo === 'trocar')).toMatchObject({ destino: 'regiao:vila_do_centro' });
   });
 
@@ -354,4 +358,56 @@ it('o Portal temporário abre com o item, põe a ponta no chão e leva o dono à
   rodar(s, 4);
   const outraPonta = obter(pontas[1], 'outra ponta');
   expect(Math.max(Math.abs(dono.e().x - outraPonta.x), Math.abs(dono.e().y - outraPonta.y))).toBeLessThanOrEqual(3);
+});
+
+it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party', () => {
+  const s = sala('regiao:campos_do_oeste'), dono = entrar(s, 'u1');
+  const f = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'mago', 'Visita', 'pers-visita'), 'ficha');
+  const visita = entrar(s, 'u2', f);
+  const acao = (c: ReturnType<typeof entrar>, payload: unknown) => c.enviar({ t: 'acaoMundo', acao: payload });
+  const livre = s.ctx.fase.spawns[0]!;
+  // Use o chão alcançável de um nó de coleta fora do abrigo.
+  const ponto = s.estado.objetos.find(o => o.tipo === 'coleta' && !(s.ctx.fase.refugios ?? []).some(r => Math.hypot(o.x-r.x, o.y-r.y) <= r.raio + 2)) ?? livre;
+  posicionar(dono.e(), ponto.x, ponto.y);
+  acao(dono, { a: 'acampar' });
+  expect(s.estado.objetos.filter(o => o.tipo === 'caixa_acampamento')).toHaveLength(1);
+  acao(dono, { a: 'acampar' });
+  expect(s.estado.objetos.filter(o => o.tipo === 'caixa_acampamento')).toHaveLength(1);
+  s.definirGrupo('u1', 'party');
+  s.definirGrupo('u2', 'party');
+  interagirCom(s, dono, 'caixa_acampamento');
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', slots: 40, titulo: 'Meu baú pessoal' });
+  acao(dono, { a: 'manter', recurso: 'party' });
+  const bolsa = obter(dono.e().bolsa, 'bolsa');
+  bolsa.mochila.push({ invId: 'deposito', itemId: 'lenha', ref: null, qtd: 3 });
+  acao(dono, { a: 'banco', op: 'guardar', invId: 'deposito', qtd: 3, caixa: true });
+  acao(dono, { a: 'manter', recurso: 'pessoal' });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [] });
+  interagirCom(s, visita, 'caixa_acampamento');
+  const bau = visita.avisos().at(-1);
+  expect(bau).toMatchObject({ tipo: 'banco', slots: 80, itens: [{ itemId: 'lenha', qtd: 3 }] });
+  if (bau?.tipo !== 'banco') throw new Error('baú');
+  s.definirGrupo('u2', null);
+  acao(visita, { a: 'banco', op: 'tirar', invId: bau.itens[0]?.invId, qtd: 3, caixa: true });
+  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa' });
+});
+
+it('nasce fora da vila fechada, perde a proteção ao sair e recebe uma pedra na abertura', () => {
+  const dia = 40 * 60000;
+  let agora = dia;
+  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:vila_do_centro'), 'vila'), CONTEUDO, { semente: 9, agora: () => agora });
+  const c = entrar(s, 'guardado'), v = obter(s.ctx.fase.refugios?.find(r => r.vila), 'refúgio');
+  expect(c.e().nascimentoNoPortao).toEqual({ x: v.x, y: v.y + Math.floor(v.raio) + 1 });
+  expect(Math.hypot(c.e().x - v.x, c.e().y - v.y)).toBeGreaterThan(v.raio);
+  const pedras = () => c.e().bolsa?.mochila.reduce((n, i) => n + (i.itemId === 'pergaminho_retorno' ? i.qtd : 0), 0) ?? 0;
+  rodar(s, 60);
+  const antes = pedras();
+  posicionar(c.e(), v.x, v.y + Math.floor(v.raio) + 12);
+  rodar(s);
+  expect(c.e().nascimentoNoPortao).toBeUndefined();
+  agora = dia * 11;
+  rodar(s, 120);
+  expect(pedras()).toBe(antes + 1);
+  const outro = entrar(s, 'recem-chegado');
+  expect(Math.hypot(outro.e().x-v.x, outro.e().y-v.y)).toBeLessThan(v.raio);
 });

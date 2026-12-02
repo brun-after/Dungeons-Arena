@@ -151,18 +151,12 @@ describe('D-142: vilas e travessia', () => {
     }
   });
 
-  it('toda região sem vila tem a pedra de save no centro', () => {
+  it('as regiões sem vila têm abrigo e nenhum ponto de salvamento', () => {
     const r = reino();
-    for (const regiao of r.regioes.filter((x) => !x.vila)) {
+    for (const regiao of r.regioes.filter(x => !x.vila)) {
       const ex = gerarExterior(r, regiao);
-      const n = regiao.tamanho ?? r.tamanhoRegiao;
-      const save = ex.pontos.find((p) => p.tipo === 'npc' && p.papel === 'save');
-      expect(save, regiao.id).toBeDefined();
+      expect(ex.pontos.some(p => p.tipo === 'npc' && p.papel === 'save'), regiao.id).toBe(false);
       expect(ex.abrigo).not.toBeNull();
-      if (save && 'x' in save) {
-        expect(Math.abs(save.x - Math.floor(n / 2))).toBeLessThanOrEqual(2);
-        expect(Math.abs(save.y - Math.floor(n / 2))).toBeLessThanOrEqual(2);
-      }
     }
   });
 

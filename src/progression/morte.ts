@@ -90,6 +90,11 @@ function partilhaDeGrupo(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Enti
 /** XP a quem abateu e a quem participou na janela (§2.7), com antifarm (§2.12). */
 function concederXp(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, saida: EventoSimulacao[], quemAbateu?: Entidade): void {
   if (morto.xpBase <= 0) return;
+  if (morto.abatidoPorSelo) {
+    delete morto.abatidoPorSelo;
+    largarOrbeXp(estado, null, Math.max(1, Math.round(morto.xpBase * ctx.balance.xp.decaimentoAntifarm ** morto.abates)), 1, morto.x, morto.y, saida);
+    return;
+  }
   const janela = ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
   const lutaram = morto.participacao
     .filter((p) => estado.tick - p.tick <= janela)
@@ -142,7 +147,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       }
     }
     // Marco 45 (16/11/2026, D-182): o Arqueiro de Osso desmonta em vez de cair (uma vez).
-    if (antesDeCair(estado, ctx, e, saida)) continue;
+    if (antesDeCair(estado, ctx, e, saida)) { delete e.abatidoPorSelo; continue; }
     const porId = e.participacao.reduce<{ id: string; tick: number } | null>(
       // A participação é inserida na ordem dos golpes: o último do mesmo tick dá o abate.
       (ultimo, p) => (!ultimo || p.tick >= ultimo.tick ? p : ultimo),

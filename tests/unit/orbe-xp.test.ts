@@ -80,6 +80,20 @@ describe('luz de XP (D-184)', () => {
     expect(recortarPorInteresse(publico, 'j', 20).objetos.some((o) => o.tipo === 'orbe_xp')).toBe(true);
   });
 
+  it('o abate por selo deixa uma única luz que qualquer jogador vê e coleta', () => {
+    const c = cena();
+    c.estado.entidades.push(criarJogador(obter(CONTEUDO.classes.get('mago'), 'classe'), 'visitante', 6, 5, BALANCE_PADRAO));
+    c.goblin.abatidoPorSelo = true;
+    c.matar(['j']);
+    const luzes = c.estado.objetos.filter(o => o.tipo === 'orbe_xp');
+    expect(luzes).toHaveLength(1);
+    expect(luzes[0]?.ref).toBeNull();
+    expect(recortarPorInteresse(estadoPublico(c.estado), 'visitante', 20).objetos).toContainEqual(expect.objectContaining({ tipo: 'orbe_xp' }));
+    coletarObjetos(c.estado, c.ctx, c.eventos);
+    expect(c.ent('visitante').xp).toBeGreaterThan(0);
+    expect(c.estado.objetos.some(o => o.tipo === 'orbe_xp')).toBe(false);
+  });
+
   it('cada um que teve parte ganha a sua luz', () => {
     const c = cena();
     const classe = obter(CONTEUDO.classes.get('mago'), 'mago');

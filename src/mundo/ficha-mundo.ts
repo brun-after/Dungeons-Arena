@@ -5,6 +5,7 @@
 // Marco 30 (30/10/2026, D-129): a ficha ganha o baú do banco (fora da mochila: a morte não leva) e as missões do
 // quadro (as aceitas, com o progresso, e as feitas por dia). A versão 1 lê com os dois vazios.
 
+import { lerTipoDeSelo } from './selos';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { ContextoSimulacao } from '../core/contexto';
 import { ehObjeto } from '../core/validar';
@@ -37,6 +38,8 @@ export interface FichaDoMundo {
   missoes: { ativas: MissaoAtiva[]; feitas: Record<string, number> };
   /** Marco 44 (15/11/2026, D-178): a fogueira acesa onde renasce e a caixa dela (mundo/acampamento-sala.ts). */
   acampamento?: AcampamentoDaFicha;
+  acampamentos?: AcampamentoDaFicha[];
+  ultimaAbertura?: number;
 }
 
 export interface MissaoAtiva {
@@ -78,7 +81,20 @@ const numero = (v: unknown): number => (typeof v === 'number' && Number.isFinite
 function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDaFicha } {
   if (!ehObjeto(v) || typeof v.regiao !== 'string' || !reino.regioes.some((r) => r.id === v.regiao)) return {};
   const caixa = ehObjeto(v.caixa) ? v.caixa : {};
-  return { acampamento: { regiao: v.regiao, x: inteiroNaoNegativo(v.x), y: inteiroNaoNegativo(v.y), ateMs: numero(v.ateMs), acesoAteMs: numero(v.acesoAteMs), caixa: { itens: lerItens(caixa.itens), ouro: inteiroNaoNegativo(caixa.ouro) } } };
+  const compartilhado = v.compartilhado;
+  const selos = (Array.isArray(v.selos) ? v.selos : []).flatMap(s => {
+    if (!ehObjeto(s)) return [];
+    const tipo = lerTipoDeSelo(s.tipo);
+    return tipo ? [{ tipo, ...(typeof s.inicio === 'number' && { inicio: numero(s.inicio) }), vida: inteiroNaoNegativo(s.vida), ate: numero(s.ate) }] : [];
+  });
+  return { acampamento: {
+    ...(typeof v.simuladoAteMs === 'number' && { simuladoAteMs: numero(v.simuladoAteMs) }),
+    ...(ehObjeto(v.xpAusente) && { xpAusente: { instante: numero(v.xpAusente.instante), valor: inteiroNaoNegativo(v.xpAusente.valor) } }),
+    ...(ehObjeto(v.posicaoCaixa) && { posicaoCaixa: { x: Math.sign(numero(v.posicaoCaixa.x)), y: Math.sign(numero(v.posicaoCaixa.y)) } }), selos, grau: inteiroNaoNegativo(v.grau), circulo: v.circulo === undefined ? 12 : inteiroNaoNegativo(v.circulo), dia: numero(v.dia),
+    ...(ehObjeto(compartilhado) && typeof compartilhado.grupo === 'string' && ehObjeto(compartilhado.bau) && {
+      compartilhado: { grupo: compartilhado.grupo, usuarios: Array.isArray(compartilhado.usuarios) ? compartilhado.usuarios.filter((u): u is string => typeof u === 'string') : [],
+        bau: { itens: lerItens(compartilhado.bau.itens), ouro: 0 } },
+    }), regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)), ateMs: numero(v.ateMs), acesoAteMs: numero(v.acesoAteMs), caixa: { itens: lerItens(caixa.itens), ouro: inteiroNaoNegativo(caixa.ouro) } } };
 }
 
 /** O personagem novo do Mundo: nível 1 da classe, na vila de início do reino. */
@@ -106,7 +122,7 @@ export function fichaNova(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, 
 export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
   if (!ehObjeto(v) || !ehObjeto(v.personagem) || !ehObjeto(v.personagem.bolsa)) return null;
   // Marco 38 (08/11/2026, D-142): toda região tem a pedra de save (a das sem vila fica no centro).
-  const vila = typeof v.vilaSalva === 'string' && reino.regioes.some((r) => r.id === v.vilaSalva) ? v.vilaSalva : reino.inicio;
+  const vila = typeof v.vilaSalva === 'string' && reino.regioes.some((r) => r.id === v.vilaSalva && r.vila) ? v.vilaSalva : reino.inicio;
   const descobertas = Array.isArray(v.descobertas) ? v.descobertas.filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
   const recargas: Record<string, number> = {};
   if (ehObjeto(v.recargas)) for (const [k, x] of Object.entries(v.recargas)) if (typeof x === 'number' && Number.isFinite(x)) recargas[k] = x;
@@ -120,6 +136,8 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     banco: { itens: lerItens(ehObjeto(v.banco) ? v.banco.itens : null), ouro: inteiroNaoNegativo(ehObjeto(v.banco) ? v.banco.ouro : 0) },
     missoes: lerMissoes(v.missoes),
     ...lerAcampamento(v.acampamento, reino),
+    acampamentos: (Array.isArray(v.acampamentos) ? v.acampamentos : []).flatMap(x => lerAcampamento(x, reino).acampamento ?? []),
+    ...(typeof v.ultimaAbertura === 'number' && { ultimaAbertura: v.ultimaAbertura }),
     chefesDungeon: ehObjeto(v.chefesDungeon) ? Object.fromEntries(Object.entries(v.chefesDungeon).filter(([k]) => reino.masmorras.some((m) => m.id === k)).map(([k, n]) => [k, inteiroNaoNegativo(n)])) : {},
     mortesDungeon: ehObjeto(v.mortesDungeon) ? Object.fromEntries(Object.entries(v.mortesDungeon).filter(([k])=>reino.masmorras.some(m=>m.id===k)).map(([k,n])=>[k,inteiroNaoNegativo(n)])) : {},
   };

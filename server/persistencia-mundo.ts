@@ -21,6 +21,7 @@ export interface PersistenciaMundo {
   /** A conta do token, ou null se não confere. */
   autenticar(token: string): Promise<string | null>;
   listar(conta: string): Promise<ResumoDoMundo[]>;
+  listarAcampados?(): Promise<{ identidade: string; ficha: FichaDoMundo }[]>;
   carregar(conta: string, slot: number): Promise<FichaDoMundo | null>;
   gravar(conta: string, slot: number, ficha: FichaDoMundo): Promise<void>;
   excluir(conta: string, slot: number): Promise<void>;
@@ -37,6 +38,10 @@ export function resumoDaFicha(slot: number, f: FichaDoMundo): ResumoDoMundo {
 
 export class PersistenciaEmMemoria implements PersistenciaMundo {
   private readonly fichas = new Map<string, FichaDoMundo>();
+
+  listarAcampados(): Promise<{ identidade: string; ficha: FichaDoMundo }[]> {
+    return Promise.resolve([...this.fichas].filter(([, f]) => f.acampamento || f.acampamentos?.length).map(([identidade, ficha]) => ({ identidade, ficha: structuredClone(ficha) })));
+  }
 
   excluir(conta: string, slot: number): Promise<void> {
     this.fichas.delete(`${conta}#${String(slot)}`);
@@ -81,6 +86,21 @@ export class PersistenciaSupabase implements PersistenciaMundo {
   async autenticar(token: string): Promise<string | null> {
     const { data, error } = await this.cliente.auth.getUser(token);
     return error ? null : data.user.id;
+  }
+
+  async listarAcampados(): Promise<{ identidade: string; ficha: FichaDoMundo }[]> {
+    const ativos: { identidade: string; ficha: FichaDoMundo }[] = [];
+    const pagina = 200;
+    for (let inicio = 0; ; inicio += pagina) {
+      const { data, error } = await this.cliente.from('personagens_mundo').select('user_id,slot,ficha')
+        .not('ficha->acampamento', 'is', null).order('user_id').order('slot').range(inicio, inicio + pagina - 1);
+      if (error) throw new Error(error.message);
+      for (const linha of data) {
+        const ficha = lerFichaDoMundo(linha.ficha, this.reino);
+        if (ficha) ativos.push({ identidade: `${linha.user_id}#${linha.slot}`, ficha });
+      }
+      if (data.length < pagina) return ativos;
+    }
   }
 
   async listar(conta: string): Promise<ResumoDoMundo[]> {

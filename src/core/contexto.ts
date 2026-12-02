@@ -512,9 +512,9 @@ export interface Balance {
     /** Marco 53 (D-203): `sobretaxa`, o quanto a mais cobram à noite as lojas da lista (o vendedor da noite e o andarilho). */
     vilaNoite: { fechaDesde: number; fecham: readonly string[]; estoque: readonly string[]; sobretaxa: { lojas: readonly string[]; pct: number } };
     acampamento: {
-      acesaMin: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
+      lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
       descansoMinS: number; marcaMin: number; bonusDanoPct: number; bonusMin: number; atraiChancePorMinPct: number;
-      atraiDistancia: [number, number]; slots: number;
+      atraiDistancia: [number, number];
     };
     ofertas: { periodoS: number; duracaoS: number; quantidade: number; centrais: string[]; avancadas: string[] };
     /**

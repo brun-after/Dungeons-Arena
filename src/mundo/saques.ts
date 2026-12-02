@@ -1,0 +1,151 @@
+import type { ContextoSimulacao } from '../core/contexto';
+import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
+import { vivo } from '../entities/entidade';
+import { atacarPeloSelo } from './ataques-de-selo';
+import { construirEfeito } from '../combat/registro-efeitos';
+import { planejarCaminho } from '../world/movimento';
+import { fogoAceso } from '../world/fogo-aceso';
+import type { AcampamentoDaFicha } from './acampamento-sala';
+import { diaDoCiclo } from './ciclo';
+import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { aplicarEfeito, multiplicadorCuraRecebida } from '../combat/efeitos';
+import { donoDoAcampamento } from './acampamento';
+import { SELOS, protege, seloAtual, type SeloAtivo } from './selos';
+
+import type { RegiaoDoMundo } from './reino';
+import { escolher, criarRng, hashTexto, inteiro } from '../core/rng';
+import { ticksDe } from '../core/tempo';
+import { novoObjeto } from '../world/objeto-novo';
+
+type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
+
+function atualizarCirculo(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void {
+  const dia = diaDoCiclo(agora, ctx.balance.mundo.ciclo);
+  if (a.dia !== dia) { a.dia = dia; a.circulo = 12 + (a.grau ?? 0); }
+}
+
+function atingirDefesa(a: AcampamentoDaFicha, selo: SeloAtivo | undefined, nivel: number): boolean {
+  const desgaste = Math.max(1, Math.ceil(nivel / 4));
+  if ((a.circulo ?? 0) > 0) a.circulo = Math.max(0, (a.circulo ?? 0) - desgaste);
+  else if (selo && selo.vida > 0) selo.vida = Math.max(0, selo.vida - desgaste);
+  else return false;
+  return true;
+}
+
+function saquear(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void {
+  const itens = a.caixa.itens.length ? a.caixa.itens : a.compartilhado?.bau.itens;
+  const pilha = itens?.[0];
+  if (!pilha) return;
+  if (--pilha.qtd <= 0) itens.shift();
+  a.ateMs = agora + ctx.balance.mundo.acampamento.duraMin * 60000;
+}
+
+// Cada janela pertence ao relógio do mundo. Restaurar a mesma ficha não sorteia outra incursão.
+export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: string, regiao: RegiaoDoMundo, ctx: RegrasDoSaque): void {
+  const inicio = a.simuladoAteMs ?? agora;
+  if (inicio > agora) return;
+  seloAtual(a, inicio);
+  const intervalo = 5 * 60000;
+  const candidatos = regiao.inimigos.length ? regiao.inimigos : ctx.balance.mundo.noite.presetsDaMata;
+  for (let t = (Math.floor(inicio / intervalo) + 1) * intervalo; t <= agora && candidatos.length; t += intervalo) {
+    if (a.ateMs <= t && !a.caixa.itens.length && !a.compartilhado?.bau.itens.length && !a.caixa.ouro) break;
+    const rng = criarRng(hashTexto(`${dono}/${a.regiao}/${a.x}/${a.y}/${t}`));
+    if (inteiro(rng, 1, 100) > (a.acesoAteMs > t ? 80 : 35)) continue;
+    const preset = ctx.conteudo.presets.get(escolher(rng, candidatos));
+    if (!preset) continue;
+    const nivel = inteiro(rng, ...regiao.nivel);
+    atualizarCirculo(a, t, ctx);
+    let atual = seloAtual(a, t);
+    let hp = preset.hpBase;
+    for (let golpe = 0; golpe < 18; golpe++) {
+      const selo = atual && protege(atual.tipo, nivel) ? atual : undefined;
+      const regra = selo && SELOS[selo.tipo];
+      const elemento = regra?.elemento;
+      const efeito = elemento && ctx.conteudo.elementos.get(elemento)?.estado;
+      const aplicaEstado = efeito && !preset.imunidades.includes(elemento === 'psiquico' && regra.modo === 'efeito' ? 'confuso' : efeito.tipo);
+      let dano = regra?.modo === 'ataque' ? 12 : 0;
+      if (aplicaEstado && golpe > 0 && (elemento === 'fogo' || elemento === 'veneno')) {
+        const camadas = elemento === 'veneno' ? Math.min(golpe, ctx.balance.elementosFerem.camadasMax.envenenado ?? 1) : 1;
+        dano += efeito.valor * camadas;
+      }
+      if (elemento && dano) {
+        hp -= Math.round(dano * (1 - (preset.resistencias[elemento] ?? 0) / 100));
+        if (hp <= 0) {
+          const anterior = a.xpAusente;
+          const acumulado = anterior && anterior.instante + ctx.balance.xp.orbe.prazoMs > t ? anterior.valor : 0;
+          a.xpAusente = { instante: t, valor: acumulado + Math.max(1, preset.xp) };
+          break;
+        }
+      }
+      if (regra?.modo === 'efeito' && (elemento === 'psiquico' || elemento === 'terra' || elemento === 'gelo' || elemento === 'vento') && golpe % 2 === 1
+        && aplicaEstado) continue;
+      if (!atingirDefesa(a, selo, nivel)) { saquear(a, t, ctx); break; }
+      if (selo?.vida === 0) atual = seloAtual(a, t);
+    }
+  }
+  if (a.xpAusente && a.xpAusente.instante + ctx.balance.xp.orbe.prazoMs <= agora) delete a.xpAusente;
+  atualizarCirculo(a, agora, ctx);
+  seloAtual(a, agora);
+  a.simuladoAteMs = agora;
+}
+
+export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, a: AcampamentoDaFicha, agora: number, saida: EventoSimulacao[] = [], grupoDoDono?: string | null): void {
+  atualizarCirculo(a, agora, ctx);
+  let atual = seloAtual(a, agora);
+  a.simuladoAteMs = Math.max(a.simuladoAteMs ?? agora, agora);
+  if (a.xpAusente) {
+    const idade = agora - a.xpAusente.instante;
+    if (idade < ctx.balance.xp.orbe.prazoMs) {
+      estado.objetos.push(novoObjeto(`d:${estado.proximoId++}`, 'orbe_xp', fogo.x, fogo.y, {
+        valor: a.xpAusente.valor, largadoTick: estado.tick - ticksDe(idade),
+      }));
+    }
+    delete a.xpAusente;
+  }
+  if (atual?.tipo === 'santuario' || atual?.tipo === 'eclipse') {
+    const dono = donoDoAcampamento(fogo);
+    const jogadores = estado.entidades.filter(e => e.controlador !== 'ia');
+    const proprietario = jogadores.find(e => (e.bolsa?.personagemId || e.id) === dono);
+    const grupo = grupoDoDono === undefined ? proprietario?.grupo : grupoDoDono;
+    const aliados = new Set(jogadores.filter(e => e === proprietario || (grupo && e.grupo === grupo)).map(e => e.id));
+    for (const aliado of estado.entidades) {
+      if (!aliados.has(aliado.invocacao?.donoId ?? aliado.criatura?.donoId ?? aliado.id) || !vivo(aliado)) continue;
+      if (Math.hypot(aliado.px - fogo.x, aliado.py - fogo.y) > (atual.tipo === 'santuario' ? 10 : 6)) continue;
+      if (atual.tipo === 'eclipse') {
+        aplicarEfeito(estado, ctx, aliado, construirEfeito('bonus_dano', { duracaoMs: 1100, pct: 25 }), { id: 'selo:' + fogo.objetoId, x: fogo.x, y: fogo.y }, null, saida);
+        continue;
+      }
+      if (aliado.hp >= aliado.hpMax) continue;
+      const cura = Math.round(12 * multiplicadorCuraRecebida(aliado, estado.tick));
+      if (cura <= 0) continue;
+      aliado.hp = Math.min(aliado.hpMax, aliado.hp + cura);
+      saida.push({ t: 'pulsoDeSelo', efeito: 'cura', tick: estado.tick, alvoId: aliado.id, x: aliado.px, y: aliado.py, origem: { x: fogo.x, y: fogo.y } });
+    }
+  }
+  const raio = fogoAceso(fogo, estado.tick) ? 15 : 6;
+  for (const e of estado.entidades) {
+    if (!vivo(e) || e.controlador !== 'ia' || e.invocacao || e.bolsa || e.criatura?.donoId) continue;
+    const d = Math.hypot(e.px - fogo.x, e.py - fogo.y);
+    if (d > raio) continue;
+    const selo = atual && atual.vida > 0 && protege(atual.tipo, e.nivel) ? atual : undefined;
+    const elemento = selo && SELOS[selo.tipo].elemento;
+    if (d <= 6 && selo && elemento) {
+      if (SELOS[selo.tipo].modo === 'ataque') {
+        atacarPeloSelo(estado, ctx, fogo, e, elemento, saida);
+        if (!e.hp) continue;
+      } else if (elemento !== 'sagrado' && elemento !== 'trevas' && elemento !== 'raio') {
+        const efeito = elemento === 'psiquico' ? construirEfeito('confuso') : ctx.conteudo.elementos.get(elemento)?.estado;
+        if (efeito) {
+          const origem = { id: 'selo:' + fogo.objetoId, x: fogo.x, y: fogo.y };
+          const frio = elemento === 'gelo' && e.efeitos.find(f => f.tipo === 'resfriado' && f.origemId === origem.id && f.ateTick > estado.tick);
+          if (frio) frio.ateTick = estado.tick + ticksDe(1050);
+          else aplicarEfeito(estado, ctx, e, { ...efeito, duracaoMs: elemento === 'gelo' ? 1050 : efeito.duracaoMs }, origem, null, saida);
+        }
+      }
+    }
+    if (d <= 4 && !atingirDefesa(a, selo, e.nivel) && d <= 2) saquear(a, agora, ctx);
+    if (selo?.vida === 0) atual = seloAtual(a, agora);
+    if (!e.ia?.alvoId && !e.caminho.length && d > 1) planejarCaminho(e, fogo, ctx, estado.tick, []);
+  }
+  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [] };
+}

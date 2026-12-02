@@ -404,7 +404,10 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           if (quem) pulsarAura(estado, ctx, quem, e, dano, saida);
           if (dano > 0) registrarParticipacao(e, f.origemId, tick, ctx);
           resultado(saida, tick, e, f.origemId, f, { dano });
-          if (e.hp <= 0) break;
+          if (e.hp <= 0) {
+            if (f.origemId.startsWith('selo:')) e.abatidoPorSelo = true;
+            break;
+          }
         } else {
           const ganho = restaurar(e, periodico, f.valor, f.pct, tick);
           resultado(saida, tick, e, f.origemId, f, periodico === 'cura' ? { cura: ganho } : { mana: ganho });

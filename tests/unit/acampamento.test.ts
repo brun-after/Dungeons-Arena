@@ -1,19 +1,25 @@
+import { resolverOrbesDeSelo, descarregarNosAtaques } from '../../src/mundo/ataques-de-selo';
+import { manterDefesa, seloAtual } from '../../src/mundo/selos';
+import type { AcampamentoDaFicha } from '../../src/mundo/acampamento-sala';
+import { defenderAcampamento, simularAusencia } from '../../src/mundo/saques';
+import { ondeRenascer } from '../../src/mundo/renascer';
+import { lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
 // Marco 44 (15/11/2026, D-178): a fogueira de acampamento: montar com lenha, acender, descansar, a caixa e o renascer.
 import { describe, expect, it } from 'vitest';
 import { modoPorId } from '../../src/core/conteudo';
 import type { ContextoSimulacao } from '../../src/core/contexto';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { ticksDe } from '../../src/core/tempo';
-import { aplicarEfeito } from '../../src/combat/efeitos';
-import { construirEfeito } from '../../src/combat/registro-efeitos';
-import { criarJogador } from '../../src/entities/fabrica';
+import { calendarioDaVila, duracaoDoCiclo } from '../../src/mundo/ciclo';
+import { montarAcampamento } from '../../src/mundo/acampamento';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { apagadaDeAcampamento, conferirAcampamentos, processarAcampamentos } from '../../src/mundo/acampamento';
 import { acampamentoValido, garantirAcampamento, registrarAcampamentos, renascerNoAcampamento } from '../../src/mundo/acampamento-sala';
 import { fichaNova } from '../../src/mundo/ficha-mundo';
 import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { interagirNoMundo } from '../../src/mundo/objetos-mundo';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
-import { usarItem } from '../../src/progression/inventario';
+
 import { passavel } from '../../src/world/fase';
 import { fogoAceso } from '../../src/world/fogo-aceso';
 import { emRefugio } from '../../src/world/refugio';
@@ -46,16 +52,16 @@ function montar() {
   const c = cena();
   const bolsa = c.eu.bolsa;
   if (!bolsa) throw new Error('bolsa');
-  bolsa.mochila.push({ invId: 'l1', itemId: 'lenha', qtd: 1, ref: null });
+
   const saida: EventoSimulacao[] = [];
-  usarItem(c.estado, c.eu, c.ctx, 'l1', saida);
+  montarAcampamento(c.estado, c.ctx, c.eu, 'pers1', saida);
   const fogo = c.estado.objetos.find((o) => o.tipo === 'fogueira');
   if (!fogo) throw new Error(`sem fogueira: ${JSON.stringify(saida.filter((e) => e.t === 'itemRecusado'))}`);
   return { ...c, fogo, saida };
 }
 
 describe('a fogueira de acampamento (D-178)', () => {
-  it('a lenha monta a fogueira apagada com a caixa ao lado, e a lenha é gasta', () => {
+  it('o jogador monta o acampamento e o baú sem consumir lenha', () => {
     const { estado, eu, fogo } = montar();
     expect(eu.bolsa?.mochila.some((m) => m.itemId === 'lenha')).toBe(false);
     expect(estado.objetos.some((o) => o.tipo === 'caixa_acampamento')).toBe(true);
@@ -63,21 +69,21 @@ describe('a fogueira de acampamento (D-178)', () => {
     expect(fogoAceso(fogo, estado.tick)).toBe(false);
   });
 
-  it('apagada, pede a tocha acesa; com ela, acende', () => {
+  it('só acende após pagar três lenhas, mesmo em pilhas diferentes', () => {
     const { ctx, estado, eu, fogo } = montar();
     expect(interagirNoMundo(estado, ctx, eu, fogo, [])).toBe('fogo_apagado');
-    aplicarEfeito(estado, ctx, eu, construirEfeito('tocha', { duracaoMs: 60_000 }), { id: eu.id, x: eu.x, y: eu.y }, null, []);
+    eu.bolsa?.mochila.push({ invId: '1', itemId: 'lenha', qtd: 2, ref: null }, { invId: '2', itemId: 'lenha', qtd: 1, ref: null });
     const saida: EventoSimulacao[] = [];
     expect(interagirNoMundo(estado, ctx, eu, fogo, saida)).toBeNull();
     expect(fogoAceso(fogo, estado.tick)).toBe(true);
     expect(saida.some((e) => e.t === 'acampamentoAceso' && e.dono === 'pers1')).toBe(true);
   });
 
-  it('uma skill de fogo mirada nela acende', () => {
+  it('magia de fogo sem combustível mantém a fogueira apagada', () => {
     const { ctx, estado, eu, fogo } = montar();
     const saida: EventoSimulacao[] = [{ t: 'acaoIniciada', tick: 0, acaoId: 1, atorId: eu.id, habilidadeId: 'bola_de_fogo', chave: 'bola_de_fogo@1', alvoId: null, alvoX: fogo.x, alvoY: fogo.y, inicioTick: 0, lancamentoTick: 0, impactoPrevistoTick: 0 }];
     processarAcampamentos(estado, ctx, saida, 0);
-    expect(fogoAceso(fogo, estado.tick)).toBe(true);
+    expect(fogoAceso(fogo, estado.tick)).toBe(false);
   });
 
   it('à noite, descansar perto do fogo cura e, ao clarear, dá o bônus do amanhecer', () => {
@@ -105,7 +111,7 @@ describe('a fogueira de acampamento (D-178)', () => {
     expect(chamados).toBeGreaterThan(0);
   });
 
-  it('a ficha guarda o acampamento aceso: renasce nele, a sala refaz a fogueira e, vencido, a caixa vai ao banco', () => {
+  it('a ficha guarda o acampamento aceso: renasce nele, a sala refaz a fogueira e, um baú com conteúdo mantém o acampamento', () => {
     const { reino, ctx, estado, fogo } = montar();
     const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
     if (!ficha) throw new Error('ficha');
@@ -118,7 +124,289 @@ describe('a fogueira de acampamento (D-178)', () => {
     garantirAcampamento(estado, ctx, ficha, 'campos_do_oeste', 'pers1', 2000);
     expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['caixa_acampamento', 'fogueira']);
     ficha.acampamento?.caixa.itens.push({ invId: 'b1', itemId: 'tocha', qtd: 2, ref: null });
-    expect(acampamentoValido(ficha, 1000 + ctx.balance.mundo.acampamento.duraMin * 60_000 + 1)).toBeNull();
-    expect(ficha.banco.itens.some((i) => i.itemId === 'tocha')).toBe(true);
+    expect(acampamentoValido(ficha, 1000 + ctx.balance.mundo.acampamento.duraMin * 60_000 + 1)).not.toBeNull();
+    expect(ficha.banco.itens).toHaveLength(0);
   });
+});
+
+it('abre durante um ciclo a cada onze amanheceres', () => {
+  const { ctx } = cena(), regras = ctx.balance.mundo.ciclo, dia = duracaoDoCiclo(regras);
+  for (let i = 1; i <= 10; i++) expect(calendarioDaVila(dia * i, regras).fechada).toBe(true);
+  expect(calendarioDaVila(11 * dia, regras).fechada).toBe(false);
+  expect(calendarioDaVila(12 * dia, regras).fechada).toBe(true);
+});
+
+it('só saqueia depois da ruptura e renova o círculo no próximo dia', () => {
+  const { ctx, estado, fogo } = montar();
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('preset');
+  const e = criarInimigo(preset, 'invasor', fogo.x + 1, fogo.y, ctx.balance);
+  estado.entidades.push(e);
+  const a = { x: fogo.x, y: fogo.y, regiao: 'r', ateMs: 0, acesoAteMs: 0, dia: 0, circulo: 1, caixa: { ouro: 0, itens: [{ itemId: 'lenha', invId: 'a', ref: null, qtd: 2 }] } };
+  defenderAcampamento(estado, ctx, fogo, a, 1);
+  expect(a.circulo).toBe(0);
+  expect(a.caixa.itens[0]?.qtd).toBe(2);
+  defenderAcampamento(estado, ctx, fogo, a, 2);
+  expect(a.caixa.itens[0]?.qtd).toBe(1);
+  defenderAcampamento(estado, ctx, fogo, a, duracaoDoCiclo(ctx.balance.mundo.ciclo));
+  expect(a.circulo).toBeGreaterThan(0);
+  expect(a.caixa.itens[0]?.qtd).toBe(1);
+});
+
+it('restaura dois acampamentos e escolhe o destino regional sem misturar os baús', () => {
+  const { ctx, reino, saida } = montar();
+  const f = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
+  if (!f) throw new Error('f');
+  for (const r of ['campos_do_oeste', 'ruinas_do_norte']) registrarAcampamentos(saida, r, () => f, 10, 0, ctx);
+  const salvo = lerFichaDoMundo(JSON.parse(JSON.stringify(f)), reino);
+  if (!salvo) throw new Error('salvo');
+  expect(ondeRenascer(salvo, 'acampamento:campos_do_oeste', 20).regiao).toBe('campos_do_oeste');
+  expect(ondeRenascer(salvo, 'acampamento:ruinas_do_norte', 20).regiao).toBe('ruinas_do_norte');
+  expect(acampamentoValido(salvo, Number.MAX_SAFE_INTEGER)).toBeNull();
+});
+
+it('o selo exige magia e material, pode ser renovado e recebe reforço arcano', () => {
+  const { reino, ctx, eu, estado, fogo } = montar();
+  const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1'), bolsa = eu.bolsa;
+  if (!ficha || !bolsa) throw new Error('personagem');
+  const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+  const b = { reino, ctx, ficha, e: eu, bolsa, agora: 100, vila: null, fonte: null, perto: () => true, avisar: () => {}, dar: () => {}, darXp: () => {} };
+  bolsa.conhecidas = [];
+  bolsa.mochila = [{ itemId: 'pano_cultista', invId: 'combustivel', qtd: 2, ref: null }];
+  expect(manterDefesa(b, a, 'brasa')).toBe(false);
+  expect(bolsa.mochila[0]?.qtd).toBe(2);
+  bolsa.conhecidas.push({ id: 'bola_de_fogo', rank: 1, caminhos: [] });
+  expect(manterDefesa(b, a, 'brasa')).toBe(true);
+  expect(manterDefesa(b, a, 'brasa')).toBe(true);
+  expect(manterDefesa(b, a, 'brasa')).toBe(false);
+  const dia = duracaoDoCiclo(ctx.balance.mundo.ciclo);
+  expect(a.selos).toMatchObject([{ tipo: 'brasa', inicio: b.agora, ate: b.agora + dia, vida: 60 }, { tipo: 'brasa', inicio: b.agora + dia, ate: b.agora + 2 * dia, vida: 60 }]);
+  bolsa.mochila.push({ itemId: 'cristal_arcano', invId: 'reforco', qtd: 1, ref: null });
+  expect(manterDefesa(b, a, 'cristal_arcano')).toBe(true);
+  expect(a.selos?.[0]?.vida).toBe(70);
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  const monstro = criarInimigo(preset, 'invasor', fogo.x + 3, fogo.y, ctx.balance);
+  monstro.hp = 1;
+  estado.entidades.push(monstro);
+  defenderAcampamento(estado, ctx, fogo, a, b.agora);
+  expect(monstro.hp).toBe(1);
+  estado.tick += 60;
+  resolverOrbesDeSelo(estado, ctx, []);
+  expect(monstro.abatidoPorSelo).toBe(true);
+  defenderAcampamento(estado, ctx, fogo, a, b.agora + 2 * dia);
+  expect(a.selos).toHaveLength(0);
+});
+
+it('a ruptura ativa o próximo selo para o segundo invasor do mesmo instante', () => {
+  const { ctx, estado, fogo } = montar();
+  const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y, ateMs: 1000, acesoAteMs: 0,
+    dia: 0, circulo: 0, caixa: { itens: [], ouro: 0 },
+    selos: [{ tipo: 'vigilia', vida: 1, inicio: 0, ate: 100 }, { tipo: 'brasa', vida: 60, inicio: 100, ate: 200 }] };
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  const inimigo = criarInimigo(preset, 'invasor', fogo.x + 2, fogo.y, ctx.balance);
+  inimigo.hp = 1;
+  estado.entidades.push(inimigo);
+  const segundo = criarInimigo(preset, 'segundo', fogo.x + 2, fogo.y, ctx.balance);
+  segundo.hp = 1;
+  estado.entidades.push(segundo);
+  defenderAcampamento(estado, ctx, fogo, a, 40);
+  estado.tick += 60;
+  resolverOrbesDeSelo(estado, ctx, []);
+  expect(segundo.hp).toBe(0);
+  expect(inimigo.hp).toBe(1);
+  expect(fogo.protecao?.selos).toEqual(['brasa']);
+  expect(seloAtual(a, 139)).toEqual({ tipo: 'brasa', vida: 59, inicio: 40, ate: 140 });
+  expect(seloAtual(a, 140)).toBeUndefined();
+});
+
+it('migra os prazos antigos em ordem e conserva o saldo de cada selo', () => {
+  const a: AcampamentoDaFicha = { regiao: 'campos_do_oeste', x: 0, y: 0, ateMs: 1000, acesoAteMs: 0,
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'guarda', ate: 200, vida: 40 }, { tipo: 'brasa', ate: 300, vida: 60 }] };
+  expect(seloAtual(a, 100)?.tipo).toBe('guarda');
+  expect(seloAtual(a, 200)).toMatchObject({ tipo: 'brasa', inicio: 200, ate: 400, vida: 60 });
+  expect(seloAtual(a, 400)).toBeUndefined();
+});
+
+it('simula os baús pessoal e da party igualmente em uma ausência longa ou várias curtas', () => {
+  const { ctx, reino } = cena();
+  const regiao = reino.regioes[0];
+  if (!regiao) throw new Error('regiao');
+  const fim = 24 * 3600000;
+  const item = { invId: 'lenha1', itemId: 'lenha', qtd: 1, ref: null };
+  const a: AcampamentoDaFicha = { regiao: regiao.id, x: 0, y: 0, ateMs: fim, acesoAteMs: fim, simuladoAteMs: 0,
+    caixa: { itens: [item], ouro: 0 }, compartilhado: { grupo: 'g', usuarios: [], bau: { itens: [{ ...item, qtd: 150 }], ouro: 0 } } };
+  const b = structuredClone(a);
+  simularAusencia(a, fim, 'p', regiao, ctx);
+  for (let t = 60000; t <= fim; t += 60000) simularAusencia(b, t, 'p', regiao, ctx);
+  expect(b).toEqual(a);
+  expect(a.caixa.itens).toHaveLength(0);
+  expect(a.compartilhado?.bau.itens[0]?.qtd ?? 0).toBeLessThan(150);
+  simularAusencia(b, fim, 'p', regiao, ctx);
+  expect(b).toEqual(a);
+});
+
+it('um abate na ausência deixa XP público e a reativação materializa a luz uma só vez', () => {
+  const { ctx, reino, estado, fogo } = montar();
+  const base = reino.regioes[0];
+  if (!base) throw new Error('regiao');
+  const regiao = { ...base, inimigos: ['goblin'], nivel: [1, 1] as const };
+  const fim = 7200000;
+  const a: AcampamentoDaFicha = { regiao: regiao.id, x: fogo.x, y: fogo.y, simuladoAteMs: 0,
+    acesoAteMs: fim, ateMs: fim, caixa: { itens: [], ouro: 0 }, dia: 0, circulo: 0, selos: [{ tipo: 'vigilia', inicio: 0, ate: fim, vida: 1 },
+      { tipo: 'brasa', inicio: fim, ate: 2 * fim, vida: 2000 }, { tipo: 'geada', inicio: 2 * fim, ate: 3 * fim, vida: 60 }] };
+  const ausenciaContinua = structuredClone(a);
+  for (let t = 300000; t < fim && !a.xpAusente; t += 300000) simularAusencia(a, t, 'p', regiao, ctx);
+  const xp = a.xpAusente;
+  if (!xp) throw new Error('sem abate');
+  simularAusencia(ausenciaContinua, xp.instante + 10000, 'p', regiao, ctx);
+  expect(ausenciaContinua.selos).toEqual(a.selos);
+  const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
+  if (!ficha) throw new Error('personagem');
+  ficha.acampamento = a;
+  const salvo = lerFichaDoMundo(JSON.parse(JSON.stringify(ficha)), reino)?.acampamento;
+  if (!salvo) throw new Error('acampamento');
+  expect(seloAtual(salvo, xp.instante + 100)).toMatchObject({ tipo: 'brasa', inicio: xp.instante, ate: xp.instante + fim });
+  expect(salvo.selos?.[1]).toEqual({ tipo: 'geada', inicio: xp.instante + fim, ate: xp.instante + 2 * fim, vida: 60 });
+  defenderAcampamento(estado, ctx, fogo, a, xp.instante + 100);
+  defenderAcampamento(estado, ctx, fogo, a, xp.instante + 1100);
+  expect(estado.objetos.filter(o => o.tipo === 'orbe_xp')).toMatchObject([{ valor: xp.valor, ref: null, x: fogo.x, y: fogo.y }]);
+  expect(a.xpAusente).toBeUndefined();
+});
+
+it('o Santuário cura a party até a décima célula mesmo sem o dono presente', () => {
+  const { estado, ctx, fogo, eu } = montar();
+  const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 500, acesoAteMs: 0,
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'santuario', vida: 60, inicio: 0, ate: 100 }] };
+  const jogador = (id: string, grupo: string, dx: number, dy: number) => ({
+    ...eu, id, bolsa: null, grupo, px: fogo.x + dx, py: fogo.y + dy, hp: 5, hpMax: 15,
+  });
+  const aliado = jogador('aliado', 'g', 6, 8), longe = jogador('longe', 'g', 8, 8), rival = jogador('rival', 'outra', 0, 0);
+  estado.entidades = [aliado, longe, rival];
+  const eventos: EventoSimulacao[] = [];
+  defenderAcampamento(estado, ctx, fogo, a, 1, eventos, 'g');
+  expect([aliado.hp, longe.hp, rival.hp]).toEqual([15, 5, 5]);
+  expect(eventos).toMatchObject([{ t: 'pulsoDeSelo', alvoId: 'aliado', efeito: 'cura' }]);
+  aliado.hp = 5;
+  defenderAcampamento(estado, ctx, fogo, a, 100, eventos, 'g');
+  expect(aliado.hp).toBe(5);
+});
+
+it('a defesa neutra bloqueia sem dano e a estaca atinge só até o teto de nível', () => {
+  const { estado, ctx, fogo } = montar();
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('preset');
+  const inimigo = criarInimigo(preset, 'invasor', fogo.x + 2, fogo.y, ctx.balance);
+  inimigo.nivel = 35;
+  estado.entidades.push(inimigo);
+  const hp = inimigo.hp;
+  const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, ateMs: 500, acesoAteMs: 0, dia: 0, circulo: 0,
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'guarda', vida: 60, inicio: 0, ate: 10 }, { tipo: 'estaca', vida: 60, inicio: 10, ate: 20 }] };
+  const eventos: EventoSimulacao[] = [];
+  defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
+  expect(a.selos?.[0]?.vida).toBeLessThan(60);
+  expect(inimigo.hp).toBe(hp);
+  inimigo.nivel = 61;
+  defenderAcampamento(estado, ctx, fogo, a, 10, eventos);
+  expect(inimigo.hp).toBe(hp);
+  expect(eventos).toHaveLength(0);
+  inimigo.nivel = 60;
+  defenderAcampamento(estado, ctx, fogo, a, 11, eventos);
+  expect(inimigo.hp).toBeLessThan(hp);
+  expect(eventos.filter(ev => ev.t === 'pulsoDeSelo')).toMatchObject([{ t: 'pulsoDeSelo', efeito: 'terra', x: inimigo.px, y: inimigo.py }]);
+});
+
+it('preserva duração, ordem e resistência dos antigos selos de espécie e dimensão', () => {
+  const { ctx, reino } = cena();
+  const ficha = fichaNova(ctx, reino, 'mago', 'Teste', 'pers1');
+  const selos = [{ tipo: 'cacador', vida: 22, inicio: 100, ate: 200 }, { tipo: 'umbral', vida: 55, inicio: 200, ate: 300 }];
+  const salvo = lerFichaDoMundo({ ...ficha, acampamento: { regiao: 'campos_do_oeste', selos } }, reino);
+  expect(salvo?.acampamento?.selos).toEqual([{ ...selos[0], tipo: 'estaca' }, { ...selos[1], tipo: 'fortaleza' }]);
+});
+
+it.each([
+  ['incendio', 'queimando'], ['frio', 'resfriado'], ['miasma', 'envenenado'], ['vertigem', 'confuso'],
+] as const)('a aura %s aplica %s no alcance sem lançar um ataque', (tipo, efeito) => {
+  const { ctx, estado, fogo } = montar();
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  const alvo = criarInimigo(preset, 'alvo', fogo.x + 6, fogo.y, ctx.balance);
+  const fora = criarInimigo(preset, 'fora', fogo.x + 7, fogo.y, ctx.balance);
+  estado.entidades.push(alvo, fora);
+  const hp = alvo.hp;
+  const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, acesoAteMs: 0, ateMs: 2000,
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo, inicio: 0, ate: 2000, vida: 60 }] };
+  const eventos: EventoSimulacao[] = [];
+  defenderAcampamento(estado, ctx, fogo, a, 10, eventos);
+  expect(alvo.efeitos.some(f => f.tipo === efeito)).toBe(true);
+  expect(alvo.hp).toBe(hp);
+  expect(fora.efeitos).toHaveLength(0);
+  expect(estado.orbesDeSelo).toBeUndefined();
+});
+
+it.each(['brasa', 'geada', 'trovao', 'orbe_sombrio', 'radiante', 'orbe_toxico', 'orbe_mental', 'orbe_vento'] as const)('o ataque %s aplica o estado da habilidade no impacto', tipo => {
+  const { ctx, estado, fogo } = montar();
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  const alvo = criarInimigo(preset, 'alvo', fogo.x + 4, fogo.y, ctx.balance);
+  alvo.hp = alvo.hpMax = 500;
+  estado.entidades.push(alvo);
+  const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, acesoAteMs: 0, ateMs: 2000,
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo, inicio: 0, ate: 2000, vida: 60 }] };
+  const eventos: EventoSimulacao[] = [];
+  defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
+  const voo = estado.orbesDeSelo?.[0];
+  if (!voo) throw new Error('sem orbe');
+  estado.tick = voo.impacto - 1;
+  resolverOrbesDeSelo(estado, ctx, eventos);
+  expect(alvo.hp).toBe(500);
+  estado.tick++;
+  resolverOrbesDeSelo(estado, ctx, eventos);
+  expect(alvo.hp).toBeLessThan(500);
+  expect(alvo.efeitos.some(f => f.tipo === ctx.conteudo.elementos.get(voo.elemento)?.estado.tipo)).toBe(true);
+});
+
+it('trevas reforça o dono e raio só descarrega após acerto aliado, saltando entre invasores', () => {
+  const { ctx, estado, fogo, eu } = montar();
+  const preset = CONTEUDO.presets.get('goblin');
+  if (!preset) throw new Error('goblin');
+  const alvos = [3, 6, 9].map((dx, i) => criarInimigo(preset, 'invasor' + String(i), fogo.x + dx, fogo.y, ctx.balance));
+  const primeiro = alvos[0];
+  if (!primeiro) throw new Error('invasor');
+  for (const e of alvos) e.hp = e.hpMax = 500;
+  estado.entidades.push(...alvos);
+  const a: AcampamentoDaFicha = { regiao: 'r', x: fogo.x, y: fogo.y, acesoAteMs: 0, ateMs: 2000,
+    caixa: { itens: [], ouro: 0 }, selos: [{ tipo: 'eclipse', inicio: 0, ate: 5, vida: 60 }, { tipo: 'tempestade', inicio: 5, ate: 2000, vida: 60 }] };
+  const eventos: EventoSimulacao[] = [];
+  defenderAcampamento(estado, ctx, fogo, a, 1, eventos);
+  expect(eu.efeitos).toContainEqual(expect.objectContaining({ tipo: 'bonus_dano', pct: 25 }));
+  defenderAcampamento(estado, ctx, fogo, a, 6, eventos);
+  expect(alvos.map(e => e.hp)).toEqual([500, 500, 500]);
+  const acerto: EventoSimulacao = { t: 'impacto', tick: estado.tick, acaoId: 1, fonteId: eu.id, alvoId: primeiro.id,
+    habilidadeId: 'basico', chave: 'basico', dano: 10, cura: 0, d20: 15, mult: 1, falha: false, critico: false, imune: false, indice: 0, sinergias: [] };
+  for (let i = 0; i < 100 && primeiro.hp === 500; i++) descarregarNosAtaques(estado, ctx, [acerto], 0);
+  expect(alvos.every(e => e.hp < 500)).toBe(true);
+});
+
+it('a aura de raio continua protegendo sem inventar ataques de aliados offline', () => {
+  const { ctx, reino } = cena();
+  const base = reino.regioes[0];
+  if (!base) throw new Error('região');
+  const regiao = { ...base, inimigos: ['goblin'], nivel: [1, 1] as const };
+  const fim = 2 * 3600000;
+  const a: AcampamentoDaFicha = { regiao: regiao.id, x: 1, y: 1, simuladoAteMs: 0, ateMs: fim, acesoAteMs: fim,
+    caixa: { itens: [{ itemId: 'lenha', invId: '1', ref: null, qtd: 5 }], ouro: 0 },
+    selos: [{ tipo: 'tempestade', vida: 5000, inicio: 0, ate: fim }] };
+  const ataque = structuredClone(a);
+  ataque.selos = [{ tipo: 'trovao', vida: 5000, inicio: 0, ate: fim }];
+  let t = 0;
+  while (t < fim - 300000 && !ataque.xpAusente) {
+    t += 300000;
+    simularAusencia(a, t, 'p', regiao, ctx);
+    simularAusencia(ataque, t, 'p', regiao, ctx);
+  }
+  expect(ataque.xpAusente?.valor ?? 0).toBeGreaterThan(0);
+  expect(a.xpAusente).toBeUndefined();
+  expect(a.caixa.itens[0]?.qtd).toBe(5);
 });

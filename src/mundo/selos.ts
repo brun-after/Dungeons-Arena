@@ -1,0 +1,154 @@
+import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
+import type { Bolsa, Entidade } from '../entities/entidade';
+import type { AcampamentoDaFicha } from './acampamento-sala';
+import type { Balcao } from './balcao';
+import { definicaoDe } from '../combat/compilar-habilidade';
+import { duracaoDoCiclo } from './ciclo';
+
+export const SELOS = {
+  vigilia: { nome: 'Vigília · neutra', modo: 'neutra', elemento: null, nivel: 15, material: 'erva_lunar' },
+  guarda: { nome: 'Guarda · neutra', modo: 'neutra', elemento: null, nivel: 35, material: 'minerio_ferro' },
+  bastiao: { nome: 'Bastião · neutra', modo: 'neutra', elemento: null, nivel: 60, material: 'cristal_arcano' },
+  fortaleza: { nome: 'Fortaleza · neutra', modo: 'neutra', elemento: null, nivel: 100, material: 'cinza_de_alma' },
+  brasa: { nome: 'Orbe de fogo · ataque', modo: 'ataque', elemento: 'fogo', nivel: 35, material: 'pano_cultista' },
+  incendio: { nome: 'Aura de fogo · queimadura', modo: 'efeito', elemento: 'fogo', nivel: 35, material: 'pano_cultista' },
+  geada: { nome: 'Orbe de gelo · ataque', modo: 'ataque', elemento: 'gelo', nivel: 35, material: 'cristal_de_gelo' },
+  frio: { nome: 'Aura de gelo · lentidão', modo: 'efeito', elemento: 'gelo', nivel: 35, material: 'cristal_de_gelo' },
+  estaca: { nome: 'Estacas de terra · ataque', modo: 'ataque', elemento: 'terra', nivel: 60, material: 'madeira_antiga' },
+  raizes: { nome: 'Aura de terra · enraizamento', modo: 'efeito', elemento: 'terra', nivel: 60, material: 'madeira_antiga' },
+  trovao: { nome: 'Orbe de raio · ataque', modo: 'ataque', elemento: 'raio', nivel: 100, material: 'escama_trovejante' },
+  tempestade: { nome: 'Aura de raio · descarga nos ataques aliados', modo: 'efeito', elemento: 'raio', nivel: 100, material: 'escama_trovejante' },
+  radiante: { nome: 'Orbe de sagrado · ataque', modo: 'ataque', elemento: 'sagrado', nivel: 60, material: 'erva_lunar' },
+  santuario: { nome: 'Santuário · aura sagrada de cura a 10 células', modo: 'efeito', elemento: 'sagrado', nivel: 60, material: 'erva_lunar' },
+  orbe_sombrio: { nome: 'Orbe de trevas · ataque', modo: 'ataque', elemento: 'trevas', nivel: 60, material: 'cinza_de_alma' },
+  eclipse: { nome: 'Aura de trevas · aumento de dano aliado', modo: 'efeito', elemento: 'trevas', nivel: 60, material: 'cinza_de_alma' },
+  orbe_toxico: { nome: 'Orbe de veneno · ataque', modo: 'ataque', elemento: 'veneno', nivel: 35, material: 'seiva_venenosa' },
+  miasma: { nome: 'Aura de veneno · envenenamento', modo: 'efeito', elemento: 'veneno', nivel: 35, material: 'seiva_venenosa' },
+  orbe_mental: { nome: 'Orbe de psiquico · ataque', modo: 'ataque', elemento: 'psiquico', nivel: 60, material: 'essencia_psiquico' },
+  vertigem: { nome: 'Aura psíquica · confusão de movimento', modo: 'efeito', elemento: 'psiquico', nivel: 60, material: 'essencia_psiquico' },
+  orbe_vento: { nome: 'Orbe de vento · ataque', modo: 'ataque', elemento: 'vento', nivel: 35, material: 'pluma_de_vento' },
+  vendaval: { nome: 'Aura de vento · arrasto', modo: 'efeito', elemento: 'vento', nivel: 35, material: 'pluma_de_vento' },
+} as const;
+export type Selo = keyof typeof SELOS;
+export type ElementoDeSelo = NonNullable<(typeof SELOS)[Selo]['elemento']>;
+export function lerTipoDeSelo(tipo: unknown): Selo | undefined {
+  if (tipo === 'cacador') return 'estaca';
+  if (tipo === 'umbral') return 'fortaleza';
+  return typeof tipo === 'string' && Object.hasOwn(SELOS, tipo) ? tipo as Selo : undefined;
+}
+
+export interface SeloAtivo { tipo: Selo; inicio?: number; ate: number; vida: number }
+
+/** Converte os prazos paralelos das fichas antigas uma única vez, preservando o saldo. */
+export function filaDeSelos(a: AcampamentoDaFicha, agora: number): SeloAtivo[] {
+  let cauda = agora;
+  for (const s of a.selos ?? []) {
+    if (s.inicio === undefined && s.ate > agora) {
+      const restante = s.ate - agora;
+      s.inicio = cauda;
+      s.ate = cauda + restante;
+    }
+    cauda = Math.max(cauda, s.ate);
+  }
+  a.selos = (a.selos ?? []).filter(s => s.ate > agora);
+  // A ruptura antecipa o restante da fila pelo tempo que sobrou do selo destruído.
+  while (a.selos[0] && a.selos[0].vida <= 0) {
+    const antecipacao = a.selos[0].ate - agora;
+    a.selos.shift();
+    for (const seguinte of a.selos) {
+      seguinte.inicio = (seguinte.inicio ?? agora) - antecipacao;
+      seguinte.ate -= antecipacao;
+    }
+  }
+  return a.selos;
+}
+
+export function seloAtual(a: AcampamentoDaFicha, agora: number): SeloAtivo | undefined {
+  const primeiro = filaDeSelos(a, agora)[0];
+  if (primeiro && primeiro.vida > 0 && (primeiro.inicio ?? agora) <= agora) return primeiro;
+  return undefined;
+}
+
+export function descricaoDaFila(a: AcampamentoDaFicha, agora: number): string {
+  return filaDeSelos(a, agora).map((s, i) => {
+    const minutos = Math.ceil((s.ate - Math.max(agora, s.inicio ?? agora)) / 60000);
+    const estado = i ? 'na fila' : 'ativo';
+    return `${SELOS[s.tipo].nome} · até nv. ${SELOS[s.tipo].nivel} (${estado}, ${minutos} min, resistência ${s.vida})`;
+  }).join(' → ');
+}
+
+export function gastarMaterial(b: Bolsa, id: string, unidades: number): boolean {
+  if (b.mochila.reduce((n, i) => n + (i.itemId === id ? i.qtd : 0), 0) < unidades) return false;
+  for (const i of b.mochila) {
+    if (i.itemId !== id) continue;
+    const qtd = Math.min(unidades, i.qtd);
+    i.qtd -= qtd;
+    unidades -= qtd;
+    if (!unidades) break;
+  }
+  b.mochila = b.mochila.filter(i => i.qtd > 0);
+  return true;
+}
+
+const reforcos = { madeira_antiga: 4, minerio_ferro: 6, cristal_arcano: 10 };
+
+function conheceMagia(b: Balcao, elemento: ElementoDeSelo | null): boolean {
+  return b.bolsa.conhecidas.some(h => {
+    const magia = definicaoDe(b.ctx, h.id);
+    return magia && (elemento === null || magia.base.elemento === elemento);
+  });
+}
+
+export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean) {
+  const ops: { chave: string; nome: string; indisponivel?: boolean }[] = [];
+  if (!propria) return ops;
+  if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
+  else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
+  for (const [id, ganho] of Object.entries(reforcos)) ops.push({ chave: id, nome: `Reforçar +${ganho} · 1 ${b.ctx.conteudo.itens.get(id)?.nome}` });
+  for (const [id, def] of Object.entries(SELOS)) {
+    const conhece = conheceMagia(b, def.elemento);
+    const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
+    ops.push({ chave: id, indisponivel: !conhece, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${b.ctx.conteudo.itens.get(def.material)?.nome}${requisito}` });
+  }
+  return ops;
+}
+
+export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string): boolean {
+  if (Object.hasOwn(reforcos, id)) {
+    if (!gastarMaterial(b.bolsa, id, 1)) return false;
+    const incremento = reforcos[id as keyof typeof reforcos];
+    a.grau = (a.grau ?? 0) + incremento;
+    a.circulo = (a.circulo ?? 12) + incremento;
+    for (const s of a.selos ?? []) if (s.vida > 0 && s.ate > b.agora) s.vida += incremento;
+    return true;
+  }
+  if (!Object.hasOwn(SELOS, id)) return false;
+  const tipo = id as Selo, def = SELOS[tipo];
+  if (!conheceMagia(b, def.elemento) || !gastarMaterial(b.bolsa, def.material, 1)) return false;
+  const fila = filaDeSelos(a, b.agora);
+  const inicio = fila.at(-1)?.ate ?? b.agora;
+  fila.push({ tipo, inicio, ate: inicio + duracaoDoCiclo(b.ctx.balance.mundo.ciclo), vida: 60 + (a.grau ?? 0) });
+  return true;
+}
+
+export function protege(s: Selo, nivel: number): boolean {
+  return nivel <= SELOS[s].nivel;
+}
+
+const barreirasPorEstado = new WeakMap<EstadoJogo, { tick: number; fogos: ObjetoNoMundo[] }>();
+
+export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
+  let cache = barreirasPorEstado.get(estado);
+  if (cache?.tick !== estado.tick) {
+    cache = { tick: estado.tick, fogos: estado.objetos.filter(o => o.protecao) };
+    barreirasPorEstado.set(estado, cache);
+  }
+  for (const o of cache.fogos) {
+    const escudo = o.protecao;
+    if (!escudo || Math.abs(o.x - x) >= 3 || Math.abs(o.y - y) >= 3) continue;
+    const distancia = Math.hypot(o.x - x, o.y - y);
+    if (distancia >= 3 || distancia >= Math.hypot(o.x - e.px, o.y - e.py)) continue;
+    if (escudo.circulo || escudo.selos.some(s => protege(s, e.nivel))) return true;
+  }
+  return false;
+}

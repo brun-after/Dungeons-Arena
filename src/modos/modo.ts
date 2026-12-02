@@ -161,6 +161,8 @@ export interface ModoDeJogo {
   /** Marco 42 (15/11/2026, D-176): a luz em volta do jogador só com a tocha acesa (no Mundo); ausente = sempre. */
   luzSoComTocha?: boolean;
   /** Marco 44 (15/11/2026, D-178): a lenha monta a fogueira de acampamento (no Mundo); ausente = não monta. */
+  amanhecerTick?: number;
+  vilasFechadas?: boolean;
   acampamento?: boolean;
   /** Marco 42 (D-176): o escuro da região agora (0 a 1), posto pela sala do Mundo a cada segundo (não vem dos dados). */
   escuro?: number;

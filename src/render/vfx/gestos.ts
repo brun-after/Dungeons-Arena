@@ -8,7 +8,7 @@ import interacoes from '../../data/interacoes.json';
 import ressonancias from '../../data/ressonancias.json';
 import type { PontoVisual } from '../../entities/entidade';
 import type { DiretorVfx } from './diretor';
-import { CORES, type Gesto } from './gestos-base';
+import { CORES, lancar, type Gesto } from './gestos-base';
 import { GESTOS_DOS_COMBOS } from './gestos-combos';
 import { GESTOS_DOS_ELOS } from './gestos-oficios';
 import { GESTOS_DAS_REACOES } from './gestos-reacoes';
@@ -30,6 +30,15 @@ export function gestoDoCombo(id: string): Gesto | undefined {
 }
 
 export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: (id: string) => PontoVisual | null): void {
+  bus.on('orbeDeSelo', ev => {
+    const tinta = ev.elemento === 'vento' ? 0xcfe8f2 : cor(ev.elemento);
+    diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 1, ev.viagemMs); }, { de: ev.origem, em: { x: ev.x, y: ev.y }, cor: tinta });
+  });
+  bus.on('pulsoDeSelo', ev => {
+    const visual = { terra: 'estaca_de_pedra', fogo: 'bola_de_fogo', gelo: 'estilhaco_de_gelo', raio: 'relampago', sagrado: 'lanca_radiante', cura: 'cura', psiquico: 'agulha_mental', veneno: 'dardo_toxico', trevas: 'golpe_sombrio', vento: 'lufada' } as const;
+    diretor.acertar(visual[ev.efeito], { chave: visual[ev.efeito], fonteId: '', alvoId: ev.alvoId, de: ev.origem,
+      ate: { x: ev.x, y: ev.y }, cor: cor(ev.efeito === 'cura' ? 'sagrado' : ev.efeito), escala: 1, critico: false, indice: 0 }, undefined, true);
+  });
   bus.on('impacto', (ev) => {
     if (ev.sinergias.length === 0 || ev.falha) return;
     const em = pos(ev.alvoId);

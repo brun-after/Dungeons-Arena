@@ -415,26 +415,48 @@ export class CamadaObjetos {
   }
 
   /** `vista`: o retângulo visível em px de plano (`Camera.retanguloVisivel`); sem ele, desenha tudo. */
-  desenhar(estado: EstadoJogo, agoraMs: number, movimentoReduzido: boolean, vista?: readonly [number, number, number, number]): void {
+  desenhar(estado: EstadoJogo, agoraMs: number, movimentoReduzido: boolean, vista?: readonly [number, number, number, number], portoes?: readonly import('../world/refugio').Refugio[]): void {
     const g = this.g.clear();
     const folga = CELULA_PX * 2;
     const naVista = (cx: number, cy: number) => !vista || (cx >= vista[0] - folga && cx <= vista[2] + folga && cy >= vista[1] - folga && cy <= vista[3] + folga);
+    for (const vila of portoes ?? []) {
+      if (!vila.vila) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const x = (vila.x + dx * Math.floor(vila.raio) + 0.5) * CELULA_PX;
+        const y = (vila.y + dy * Math.floor(vila.raio) + 0.5) * CELULA_PX;
+        if (!naVista(x, y)) continue;
+        for (let i = -4; i <= 4; i++) {
+          const tx = x + dy * i * CELULA_PX / 3, ty = y + dx * i * CELULA_PX / 3;
+          g.circle(tx, ty, 4).fill(0x574136).stroke({ width: 2, color: 0xb98d60 });
+        }
+        g.moveTo(x - 1.4 * dy * CELULA_PX, y - 1.4 * dx * CELULA_PX).lineTo(x + 1.4 * dy * CELULA_PX, y + 1.4 * dx * CELULA_PX).stroke({ width: 3, color: 0x554a49 });
+      }
+    }
     const pulso = movimentoReduzido ? 0 : Math.sin(agoraMs / 260) * 2;
     const proj = this.emPe?.projecao();
     const iso = proj?.visao === 'iso';
     const vistos = new Set<string>();
-    this.nivelLocal = estado.entidades.find((e) => e.id === this.idLocal)?.nivel ?? 1;
+    const local = estado.entidades.find(e => e.id === this.idLocal);
+    this.nivelLocal = local?.nivel ?? 1;
     this.tMs = movimentoReduzido ? 0 : agoraMs;
     for (const o of estado.objetos) {
       const cx = (o.x + 0.5) * CELULA_PX;
       const cy = (o.y + 0.5) * CELULA_PX;
       // D-184: a luz de XP de outro jogador não aparece (some como se estivesse fora da vista).
-      const visivel = naVista(cx, cy) && (o.tipo !== 'orbe_xp' || o.ref === this.idLocal);
+      const visivel = naVista(cx, cy) && (o.tipo !== 'orbe_xp' || !o.ref || o.ref === this.idLocal);
       this.mostrarProprios(o.objetoId, visivel);
       if (!visivel) {
         vistos.add(o.objetoId);
         continue;
       }
+      if (o.protecao?.circulo || o.protecao?.selos.length) {
+        g.circle(cx, cy, 3 * CELULA_PX).stroke({ color: o.protecao.selos.length ? 0x83cdf8 : 0xb6a3cc, width: 2, alpha: 0.65 });
+        for (let i = 0; i < 8; i++) {
+          const ang = i * Math.PI / 4;
+          g.circle(cx + Math.cos(ang) * 3 * CELULA_PX, cy + Math.sin(ang) * 3 * CELULA_PX, 3).fill(0xe1d4fa);
+        }
+      }
+      if (o.tipo === 'caixa_acampamento' && o.ref === `acampamento:${local?.bolsa?.personagemId || this.idLocal}`) g.circle(cx, cy, CELULA_PX * 0.65).stroke({ color: 0xffcd74, width: 3 });
       // 02/11/2026: título acima de cada dungeon visível nas duas projeções.
       if (o.tipo === 'porta_estrutura') {
         let titulo = this.titulos.get(o.objetoId);

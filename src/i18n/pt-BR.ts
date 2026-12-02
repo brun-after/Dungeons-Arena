@@ -176,7 +176,7 @@ export const ptBR = {
   'item.nada_perto': 'Nada para abrir aqui perto',
   'item.congelado': 'Espere terminar o que está fazendo',
   'item.sem_acampamento': 'A fogueira só se monta no ermo, fora da vila, com um lugar livre em volta',
-  'item.fogo_apagado': 'A fogueira está apagada: acenda com a tocha acesa ou com uma skill de fogo',
+  'item.fogo_apagado': 'Reúna 3 lenhas para acender a fogueira até o próximo amanhecer',
   'item.sem_espaco_no_chao': 'Não há espaço livre no chão por perto',
   'mochila.soltar': 'Soltar 1',
   'mochila.soltarPilha': 'Soltar pilha',
