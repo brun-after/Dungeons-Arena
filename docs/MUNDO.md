@@ -371,6 +371,7 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   há chance de incursão de uma criatura da região. A fogueira acesa aumenta essa chance.
   Quem atravessa as defesas pode levar uma unidade do baú pessoal ou, se ele estiver vazio, do compartilhado.
   Vigília, Guarda, Bastião e Fortaleza são neutros e bloqueiam inimigos até os níveis 15, 35, 60 e 100.
+  Sem reforços, um selo neutro se rompe no 60º golpe de uma criatura do nível máximo protegido. Um elemental se rompe no 30º. Criaturas de nível menor podem causar menos desgaste. O círculo diário básico resiste a pelo menos quatro golpes.
   Qualquer magia aprendida permite inscrevê-los. Nos selos elementais, escolha efeito ou ataque no totem. Criaturas rompem a proteção, apagam a chama e então saqueiam. Jogadores podem mirar o escudo com ataques básicos e magias. Contra eles o escudo perde metade da resistência por golpe equivalente e os ataques do selo causam o dobro do dano.
   A aura alcança seis células. Fogo queima, gelo reduz a velocidade, veneno envenena, psíquico confunde a
   movimentação, terra enraíza e vento arrasta. Trevas aumenta em 25% o dano dos aliados. Com a aura de

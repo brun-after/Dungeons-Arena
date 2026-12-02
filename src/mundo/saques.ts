@@ -25,10 +25,18 @@ function atualizarCirculo(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaq
 }
 
 export function atingirDefesa(a: AcampamentoDaFicha, selo: SeloAtivo | undefined, nivel: number, jogador = false): boolean {
-  const desgaste = Math.max(1, Math.ceil(nivel / 4)) * (jogador ? 0.5 : 1);
-  if ((a.circulo ?? 0) > 0) a.circulo = Math.max(0, (a.circulo ?? 0) - desgaste);
-  else if (selo && selo.vida > 0) selo.vida = Math.max(0, selo.vida - desgaste);
-  else return false;
+  const fatorPvp = jogador ? 0.5 : 1;
+  if ((a.circulo ?? 0) > 0) {
+    const desgaste = Math.min(3, Math.max(1, Math.ceil(nivel / 8)));
+    a.circulo = Math.max(0, (a.circulo ?? 0) - desgaste * fatorPvp);
+    return true;
+  }
+  if (!selo || selo.vida <= 0) return false;
+  const regra = SELOS[selo.tipo];
+  // Cada quarto do nível protegido acrescenta 0,25 de desgaste ao neutro ou 0,5 ao elemental.
+  const faixa = Math.max(1, Math.ceil(4 * nivel / regra.nivel));
+  const desgaste = faixa * (regra.modo === 'neutra' ? 0.25 : 0.5);
+  selo.vida = Math.max(0, selo.vida - desgaste * fatorPvp);
   return true;
 }
 
