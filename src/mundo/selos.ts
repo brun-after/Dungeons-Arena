@@ -74,7 +74,7 @@ export function descricaoDaFila(a: AcampamentoDaFicha, agora: number): string {
     const minutos = Math.ceil((s.ate - Math.max(agora, s.inicio ?? agora)) / 60000);
     const estado = i ? 'na fila' : 'ativo';
     return `${SELOS[s.tipo].nome} · até nv. ${SELOS[s.tipo].nivel} (${estado}, ${minutos} min, resistência ${s.vida})`;
-  }).join(' → ');
+  }).join(' / ');
 }
 
 export function gastarMaterial(b: Bolsa, id: string, unidades: number): boolean {
