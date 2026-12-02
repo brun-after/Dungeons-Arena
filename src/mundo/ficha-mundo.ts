@@ -169,3 +169,21 @@ export function descobrir(ficha: FichaDoMundo, lugar: string): boolean {
   ficha.descobertas.push(lugar);
   return true;
 }
+
+export function fichaAposMorteNaDungeon(ficha: FichaDoMundo, e: Entidade, id: string): FichaDoMundo {
+  if (!e.bolsa) return ficha;
+  ficha.mortesDungeon ??= {};
+  const mortes = (ficha.mortesDungeon[id] ?? 0) + 1;
+  ficha.mortesDungeon[id] = mortes;
+  e.bolsa.mortesNaDungeon = mortes;
+  return fichaAtualizada(ficha, e);
+}
+
+export function fichaAposChefeDaDungeon(ficha: FichaDoMundo, e: Entidade, id: string, preset: string): FichaDoMundo {
+  if (!e.bolsa) return ficha;
+  ficha.chefesDungeon ??= {};
+  const vezes = (ficha.chefesDungeon[id] ?? 0) + 1;
+  ficha.chefesDungeon[id] = vezes;
+  e.bolsa.dungeonChefe = { preset, vezes };
+  return fichaAtualizada(ficha, e);
+}

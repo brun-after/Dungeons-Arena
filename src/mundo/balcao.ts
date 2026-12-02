@@ -1,3 +1,6 @@
+import type { EstadoJogo } from '../core/estado';
+import type { EncontrosDeMissao } from './encontros-de-missao';
+import { fonteDeMissoesPerto } from './sala-viagem';
 // O balcão da vila do Mundo (marco 30, 30/10/2026, D-129): o quadro de missões e o banco. A sala monta o balcão de
 // quem pediu (a entidade, a ficha, onde está e o que tem perto) e estes atendimentos fazem o resto, respondendo por
 // avisos. Tudo precisa do NPC perto (o banco abre em qualquer vila; o quadro só oferece as missões da sua vila,
@@ -149,4 +152,23 @@ export function atenderBanco(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
   }
   if (motivo) recusar(b, motivo);
   b.avisar(avisoDoBanco(b));
+}
+
+function horaDaTaverna(agora: number): string {
+  const falas = ['Puxe uma cadeira. A caravana chegou cedo e deixou alguns pedidos.', 'A sopa ainda está quente. Quer ouvir o que se anda pedindo por aqui?', 'Deixaram estas encomendas comigo. Leia os detalhes antes de dar sua palavra.'];
+  return falas[Math.floor(agora / 21_600_000) % falas.length] ?? falas[0] ?? '';
+}
+
+export function interlocutorDoBalcao(estado: EstadoJogo, e: Entidade, alcance: number, rz: RegiaoDoMundo | null,
+  regiao: RegiaoDoMundo | null, encontros: EncontrosDeMissao, identidade: string, agora: number, ref?: string) {
+  const vila = rz?.vila ? rz.id : null;
+  const fonte = fonteDeMissoesPerto(estado, e, alcance, vila, ref);
+  const evento = fonte?.andarilho ? encontros.oferta(estado, fonte.andarilho, identidade, agora) : null;
+  const andarilho = fonte?.andarilho ? rz?.andarilhos?.find((a) => a.id === fonte.andarilho) : undefined;
+  const fonteId = fonte?.andarilho?.startsWith('encontro_') && !evento ? null : fonte?.fonte ?? null;
+  return { vila, fonte: fonteId,
+    ...(regiao && { regiao }), ...(evento ?? {}),
+    ...(fonteId === vila && rz?.vila && { falante: { nome: `Taverneira de ${rz.vila.nome}`, fala: horaDaTaverna(agora) } }),
+    ...(andarilho ? { falante: { nome: andarilho.nome, fala: andarilho.fala } } : {}),
+  };
 }

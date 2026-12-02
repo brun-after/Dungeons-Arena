@@ -1,3 +1,6 @@
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import type { ContextoSimulacao } from '../core/contexto';
+import { idDoInimigo } from '../world/populacao';
 // As missões do quadro do Mundo (marco 30, 30/10/2026, D-129). Sempre com combate:
 // - caçar N de um preset (numa região ou em qualquer uma);
 // - entregar N de um material (os de bicho só caem dos monstros: `reino.materiais`);
@@ -9,7 +12,7 @@
 
 import { aleatorio, criarRng, hashTexto } from '../core/rng';
 import type { Leitor, Objeto } from '../core/validar';
-import type { ItemNaMochila } from '../entities/entidade';
+import type { Entidade, ItemNaMochila } from '../entities/entidade';
 import type { MotivoDoMundo } from './avisos';
 import type { FichaDoMundo, MissaoAtiva } from './ficha-mundo';
 
@@ -215,4 +218,17 @@ export function conferirMissoes(
     if (a.tipo === 'escoltar' && !existe.estrutura(a.estrutura)) erros.push(`missão ${m.id}: estrutura desconhecida "${a.estrutura}"`);
   }
   return erros;
+}
+
+export function abateDeMissao(estado: EstadoJogo, ctx: ContextoSimulacao, id: string, porId: string | null, presetDoAbate: string | undefined, regiaoDe: (e: Entidade) => string | null) {
+  const e = buscarEntidade(estado, id);
+  const preset = presetDoAbate ?? (e && !e.bolsa && !e.invocacao && e.equipe === 'inimigos' ? e.preset : estado.respawns.find((r) => r.id === id)?.preset);
+  const matador = porId ? buscarEntidade(estado, porId) : undefined;
+  const dono = matador?.invocacao ? buscarEntidade(estado, matador.invocacao.donoId) : matador;
+  if (!preset || !dono?.bolsa) return null;
+  const dimensao = ctx.conteudo.presets.get(preset)?.dimensao;
+  const indice = ctx.fase.portaSaida?.bossIndice;
+  const chefe = indice !== undefined && id === idDoInimigo(indice) || ctx.conteudo.presets.get(preset)?.arquetipo === 'boss';
+  const fato: FatoDeMissao = { tipo: 'abate', preset, chefe, ...(dimensao && { dimensao }), regiao: regiaoDe(dono) };
+  return { fato, dono };
 }

@@ -29,7 +29,7 @@ import { largarItem, largarPerto } from '../world/objetos';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo, DestinoDePortal, MotivoDoMundo } from './avisos';
 import { idDoInimigo } from '../world/populacao';
-import { atenderBanco, atenderMissao, avisoDoBanco, avisoDoQuadro, missoesPorId, type Balcao } from './balcao';
+import { interlocutorDoBalcao, atenderBanco, atenderMissao, avisoDoBanco, avisoDoQuadro, missoesPorId, type Balcao } from './balcao';
 import { LimiteDoChat } from './chat';
 import { reservaDoMercado } from './mercado';
 import { EncontrosDeMissao } from './encontros-de-missao';
@@ -37,24 +37,19 @@ import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
 import { RetornosDaSala } from './retorno';
 import { celulaDoPortal, destinoDaPonta, gastarPortal, PortaisTemporarios, recusaDoPortal, sincronizarPortais } from './portais-temporarios';
-import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, fonteDeMissoesPerto, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
+import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
 import { aplicarBagagem, type EstadoQueViaja } from './bagagem';
 import { naPassagem } from '../world/passagem';
-import { progredirMissoes, type FatoDeMissao } from './missoes-mundo';
+import { abateDeMissao, progredirMissoes, type FatoDeMissao } from './missoes-mundo';
 import type { AcaoSocial, PendenciaDoMundo, ResultadoDoMercado } from './pendencias';
 import { atenderChat, atenderTroca, cancelarTrocaDe, limparTrocas, type Participante, type SalaSocial } from './sala-social';
 import { TrocasDaSala } from './troca';
-import { descobrir, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
+import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
 import { idBaseDoLugar, idDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
 import { capitalDoAtlas, territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
-
-function horaDaTaverna(agora: number): string {
-  const falas = ['Puxe uma cadeira. A caravana chegou cedo e deixou alguns pedidos.', 'A sopa ainda está quente. Quer ouvir o que se anda pedindo por aqui?', 'Deixaram estas encomendas comigo. Leia os detalhes antes de dar sua palavra.'];
-  return falas[Math.floor(agora / 21_600_000) % falas.length] ?? falas[0] ?? '';
-}
 
 export const MODO_MUNDO = 'mundo';
 export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
@@ -306,7 +301,7 @@ export class SalaMundo extends SalaDeAcampamentos {
         const e = buscarEntidade(this.estado, id);
         return e && vivo(e) ? [e] : [];
       });
-      this.encontros.atualizar(this.estado, this.ctx, this.lugar, this.idLugar + '/' + (this.opcoesMundo.instancia ?? this.canal),
+      this.encontros.atualizar(this.estado, this.ctx, this.lugar, this.idLugar + '/' + String(this.opcoesMundo.instancia ?? this.canal),
         this.opcoesMundo.agora(), jogadores, e => this.lugar.tipo === 'masmorra' ? this.regiaoAtual() : this.regiaoDe(e), (aviso) => {
           for (const s of this.sessoes.values()) this.avisar(s, aviso);
         });
@@ -705,24 +700,14 @@ export class SalaMundo extends SalaDeAcampamentos {
     return s ? { lugar: this.idLugar, idLocal: s.entidadeId, estado: estadoPublico(this.visaoDe(s, this.estado)) } : null;
   }
 
-
-
   private balcao(s: Sessao, e: Entidade, p: Presenca): Balcao | null {
     const bolsa = e.bolsa;
     if (!bolsa) return null;
-    const rz = this.regiaoDe(e);
-    const vila = rz?.vila ? rz.id : null;
-    const fonte = fonteDeMissoesPerto(this.estado, e, this.ctx.balance.economia.alcanceInteracao, vila, p.interlocutor);
-    const evento = fonte?.andarilho ? this.encontros.oferta(this.estado, fonte.andarilho, p.identidade, this.opcoesMundo.agora()) : null;
-    const andarilho = fonte?.andarilho ? rz?.andarilhos?.find((a) => a.id === fonte.andarilho) : undefined;
-    const regiao = this.regiaoAtual(e);
-    const fonteId = fonte?.andarilho?.startsWith('encontro_') && !evento ? null : fonte?.fonte ?? null;
+    const agora = this.opcoesMundo.agora();
     return {
-      ctx: this.ctx, reino: this.reino, e, bolsa, ficha: p.ficha, vila, fonte: fonteId,
-      ...(regiao && { regiao }), ...(evento ?? {}),
-      ...(fonteId === vila && rz?.vila && { falante: { nome: `Taverneira de ${rz.vila.nome}`, fala: horaDaTaverna(this.opcoesMundo.agora()) } }),
-      ...(andarilho ? { falante: { nome: andarilho.nome, fala: andarilho.fala } } : {}),
-      agora: this.opcoesMundo.agora(), perto: (papel) => this.pertoDoNpc(e, papel), avisar: (a) => { this.avisar(s, a); }, dar: (itemId) => { this.dar(e, itemId); },
+      ctx: this.ctx, reino: this.reino, e, bolsa, ficha: p.ficha,
+      ...interlocutorDoBalcao(this.estado, e, this.ctx.balance.economia.alcanceInteracao, this.regiaoDe(e), this.regiaoAtual(e), this.encontros, p.identidade, agora, p.interlocutor),
+      agora, perto: (papel) => this.pertoDoNpc(e, papel), avisar: (a) => { this.avisar(s, a); }, dar: (itemId) => { this.dar(e, itemId); },
       // Fora do tick: os eventos de nível não vão ao cliente (o estado leva o nível novo).
       darXp: (xp) => { concederXpDeProgressao(e, this.ctx, xp, this.estado.tick, []); },
     };
@@ -772,23 +757,14 @@ export class SalaMundo extends SalaDeAcampamentos {
   private aoMorrer(id: EntidadeId, porId: EntidadeId | null, presetDoAbate?: string): void {
     const p = this.presencas.get(id), e = buscarEntidade(this.estado,id);
     if (p && e?.bolsa && this.lugar.tipo === 'masmorra') {
-      const dungeon = this.lugar.masmorra.id;
-      p.ficha.mortesDungeon ??= {};
-      p.ficha.mortesDungeon[dungeon] = (p.ficha.mortesDungeon[dungeon] ?? 0) + 1;
-      e.bolsa.mortesNaDungeon = p.ficha.mortesDungeon[dungeon];
-      p.ficha = fichaAtualizada(p.ficha,e);
+      p.ficha = fichaAposMorteNaDungeon(p.ficha, e, this.lugar.masmorra.id);
       this.pendencias.push({tipo:'gravar',identidade:p.identidade,ficha:p.ficha});
     }
     this.contarChefeDaDungeon(id);
     if (p) for (const a of p.ficha.missoes.ativas) if (a.contrato && !a.concluidaEm) a.quedas = (a.quedas ?? 0) + 1;
-    const preset = presetDoAbate ?? (e && !e.bolsa && !e.invocacao && e.equipe === 'inimigos' ? e.preset : this.estado.respawns.find((r) => r.id === id)?.preset);
-    const matador = porId ? buscarEntidade(this.estado, porId) : undefined;
-    const dono = matador?.invocacao ? buscarEntidade(this.estado, matador.invocacao.donoId) : matador;
-    if (!preset || !dono?.bolsa) return;
-    const dimensao = this.ctx.conteudo.presets.get(preset)?.dimensao;
-    const indice = this.ctx.fase.portaSaida?.bossIndice;
-    const chefe = indice !== undefined && id === idDoInimigo(indice) || this.ctx.conteudo.presets.get(preset)?.arquetipo === 'boss';
-    const fato: FatoDeMissao = { tipo: 'abate', preset, chefe, ...(dimensao && { dimensao }), regiao: this.regiaoAtual(dono)?.id ?? null };
+    const abate = abateDeMissao(this.estado, this.ctx, id, porId, presetDoAbate, dono => this.regiaoAtual(dono)?.id ?? null);
+    if (!abate) return;
+    const { fato, dono } = abate;
     const raio = this.ctx.modo.partilhaXp?.raio ?? 0;
     for (const s of this.sessoes.values()) {
       const e = buscarEntidade(this.estado, s.entidadeId);
@@ -809,11 +785,7 @@ export class SalaMundo extends SalaDeAcampamentos {
       const e = buscarEntidade(this.estado, s.entidadeId);
       const p = this.presencas.get(s.entidadeId);
       if (!e?.bolsa || !p) continue;
-      p.ficha.chefesDungeon ??= {};
-      const vezes = (p.ficha.chefesDungeon[masmorra.id] ?? 0) + 1;
-      p.ficha.chefesDungeon[masmorra.id] = vezes;
-      e.bolsa.dungeonChefe = { preset: masmorra.boss, vezes };
-      p.ficha = fichaAtualizada(p.ficha, e);
+      p.ficha = fichaAposChefeDaDungeon(p.ficha, e, masmorra.id, masmorra.boss);
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
     }
   }
