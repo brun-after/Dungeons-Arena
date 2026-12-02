@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { AcervoEquipado, temDesenho } from './acervo-equipado';
-import { Corpo, grupoEm, pano, metal, chifre, type Ossos, type PecaSombria } from './sombrio-base';
-import { coroa, ombreira, saia } from './pecas-sombrias';
-import { elmoDeEstilo, marcar } from './enfeites-de-peca';
+import { Corpo, grupoEm, pano, metal, type Ossos, type PecaSombria } from './sombrio-base';
+import { ombreira, saia } from './pecas-sombrias';
+import { marcar } from './enfeites-de-peca';
 import { construirVeste } from './cortes-de-veste';
 import { lerChaveDaVeste } from './vestes-vivas';
 import { formaDoDesenho } from '../../data/formas-visuais';
 import { construirForma } from './construcao-da-forma';
-type Casco = 'cabeca' | 'corpo' | 'capa' | 'pernas' | 'pes' | 'maos';
+import { cabecaIlustrada } from './cabecas-ilustradas';
+type Casco = 'corpo' | 'capa' | 'pernas' | 'pes' | 'maos';
 interface Medida {
   largura: number;
   altura: number;
@@ -16,16 +17,12 @@ interface Medida {
 function superficie(id: string, parte: Casco, estilo: string, medida: Medida, lado: number, indice = -1): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(1, 1, 36, 22), pos = geo.getAttribute('position'), uv = geo.getAttribute('uv');
   const solto = new Float32Array(pos.count);
-  const coroa = id.includes('coroa'), aberta = parte === 'cabeca' && !coroa && (id.includes('capuz') || (!id.includes('medieval') && !id.includes('arcana')));
-  const frente = new Float32Array(pos.count), alturas = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
     const u = uv.getX(i), v = uv.getY(i), t = 1 - v;
     const a = (u - 0.5) * (parte === 'capa' ? 3.05 : 2 * Math.PI);
     const face = Math.cos(a);
     const dobra = parte === 'capa' ? Math.cos(a * (estilo === 'arcana' ? 9 : 6)) * 0.046 * t : 0;
     let raio = 1;
-    if (parte === 'cabeca' && !coroa)
-      raio = 0.14 + 0.86 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.48) / 0.52) ** 2));
     if (parte === 'corpo')
       raio = 0.76 + 0.24 * Math.sin(Math.PI * t);
     if (parte==='corpo' && indice>=0)
@@ -49,20 +46,6 @@ function superficie(id: string, parte: Casco, estilo: string, medida: Medida, la
       fotoX = 0.5 + fotoX * 0.48;
     uv.setXY(i, fotoX, 0.03 + v * 0.94);
     solto[i] = t * t;
-    frente[i] = face;
-    alturas[i] = v;
-  }
-  const index = geo.getIndex();
-  if (aberta && index) {
-    const indices = index.array, mantidos: number[] = [];
-    for (let i = 0; i < indices.length; i += 3) {
-      const a = indices[i] ?? 0, b = indices[i + 1] ?? 0, c = indices[i + 2] ?? 0;
-      const v = ((alturas[a] ?? 0) + (alturas[b] ?? 0) + (alturas[c] ?? 0)) / 3, f = ((frente[a] ?? 0) + (frente[b] ?? 0) + (frente[c] ?? 0)) / 3;
-      if (v < 0.69 && f > 0.49 + 0.12 * v)
-        continue;
-      mantidos.push(a, b, c);
-    }
-    geo.setIndex(mantidos);
   }
   if (parte === 'capa')
     geo.setAttribute('solto', new THREE.BufferAttribute(solto, 1));
@@ -70,7 +53,7 @@ function superficie(id: string, parte: Casco, estilo: string, medida: Medida, la
   geo.computeBoundingSphere();
   return geo;
 }
-export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: string, encaixe?: THREE.Matrix4 | null): PecaSombria | null {
+export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: string, encaixe?: THREE.Matrix4 | null, gola?: THREE.Matrix4 | null): PecaSombria | null {
   const [parte, codigo, desenho] = chave.split('|');
   const {id, motivo, indice} = formaDoDesenho(desenho);
   if (!temDesenho(id))
@@ -111,7 +94,8 @@ export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: strin
     }
     return saida;
   }
-  if (!codigo || !['cabeca', 'corpo', 'capa', 'pernas', 'pes', 'maos'].includes(parte ?? ''))
+  if (parte === 'cabeca' && desenho) return cabecaIlustrada(c, desenho, estilo, acervo.superficieDeCabeca(id), encaixe, gola);
+  if (!codigo || !['corpo', 'capa', 'pernas', 'pes', 'maos'].includes(parte ?? ''))
     return null;
   const slot = parte as Casco;
   const adicionar = (osso: string, w: number, h: number, d: number, y: number, z: number, lado = 0) => {
@@ -122,48 +106,7 @@ export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: strin
       mat.userData.vento = true;
     prender(osso, new THREE.Mesh(geo, mat), 0, y, z);
   };
-  if (slot === 'cabeca') {
-    aplicar('Head',0,0.228,0.065,0.075);
-    const real = id.includes('coroa'), tecido = id.includes('capuz');
-    if (real) {
-      coroa(c, metal('#926d4c', 71), estilo === 'medieval' ? 8 : 5, 0.072, saida.extras);
-      adicionar('Head', 0.129, 0.105, 0.144, 0.207, 0.009);
-    }
-    else if (tecido) {
-      const forro=pano(estilo==='colorida'?'#253e62':estilo==='arcana'?'#8a8274':'#302b35',72);
-      const forma=superficie(id,'cabeca',estilo,{largura:0.124,altura:0.256,fundo:0.14},0);
-      const interior=new THREE.Mesh(forma,forro);
-      prender('Head',interior,0,0.125,-0.012);
-      adicionar('Head', 0.133, 0.27, 0.15, 0.125, -0.01);
-    }
-    else {
-      const desenho = id === 'fixo-elmo_ferro' ? 'medieval' : estilo === 'simples' ? 'medieval' : estilo;
-      if (id.startsWith('fixo-')) {
-        adicionar('Head', 0.128, 0.296, 0.148, 0.125, 0.011);
-        const domo = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), metal('#685f54', 103));
-        domo.scale.set(0.112, 0.137, 0.13);
-        prender('Head', domo, 0, 0.124, 0.002);
-      }
-      else
-        saida.extras.push(...elmoDeEstilo(c, desenho).extras);
-      if (id.includes('chifrudo') || id.includes('presas')) {
-        for (const lado of [-1, 1]) {
-          const presa = id.includes('presas'), ch = chifre(presa ? 0.117 : 0.154, 0.028, 0.83, pano('#9d896f', 73), 8);
-          ch.rotation.z = lado * (presa ? 2.72 : 0.76);
-          prender('Head', ch, lado * 0.106, presa ? 0.087 : 0.184, presa ? 0.081 : 0.004);
-        }
-      }
-    }
-    if (encaixe)
-      for (const extra of saida.extras) {
-        if (!extra.parent)
-          continue;
-        const m = extra.parent.matrixWorld;
-        extra.applyMatrix4(m.clone().invert().multiply(encaixe).multiply(m));
-      }
-    saida.esconder = real ? 'Hood' : 'Hood|Hair';
-  }
-  else if (slot === 'corpo') {
+  if (slot === 'corpo') {
     aplicar('spine_03',0,-0.035,0.17,0.15);
     const manto = id.includes('manto'), liga = metal(estilo === 'colorida' ? '#8a754b' : estilo === 'arcana' ? '#504e4a' : '#605d65', 74);
     const bacia=c.p('pelvis'), pescoco=c.p('neck_01'), espinha=c.p('spine_02');

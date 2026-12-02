@@ -24,6 +24,20 @@ export class AcervoEquipado {
     }
     return mat;
   }
+  superficieDeCabeca(id: string): THREE.MeshStandardMaterial {
+    const chave = 'painel:' + id;
+    let material = this.materiais.get(chave);
+    if (!material) {
+      material = new THREE.MeshStandardMaterial({
+        map: this.textura(id) ?? null, side: THREE.DoubleSide,
+        color: id.includes('capuz') ? 0xc5bcb1 : 0x969297,
+        metalness: id.includes('capuz') ? 0.02 : 0.24,
+        roughness: id.includes('capuz') ? 0.90 : 0.66,
+      });
+      this.materiais.set(chave, material);
+    }
+    return material;
+  }
   // Frente, verso e bisel compartilham o recorte, inclusive vãos de aros e correntes.
   relevo(id: string, espessura: number): THREE.Mesh {
     const chave = id + '/' + String(espessura);

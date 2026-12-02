@@ -404,14 +404,15 @@ export class PalcoVivo {
       esconder: r.esconder ? new RegExp(r.esconder) : null,
     });
     const pecas = new Map<string, PecaFundida | null>();
-    let encaixe: THREE.Matrix4 | null | undefined;
+    let encaixe: THREE.Matrix4 | null | undefined, gola: THREE.Matrix4 | null | undefined;
     const montarPeca = (chave: string): PecaFundida | null => {
       const pronta = pecas.get(chave);
       if (pronta !== undefined) return pronta;
       // Marco 46 (D-189): a peça do propósito (o kit), com o estilo e a marca; a chave diz tudo.
       const f = emRepouso((inverso) => {
         if (chave.startsWith('cabeca|') && encaixe === undefined) encaixe = encaixeDaCabeca(ossos, modelo);
-        const v = pecaIlustrada(this.acervo, ossos, chave, encaixe) ?? montarVesteViva(ossos, chave, encaixe);
+        if (chave.startsWith('cabeca|') && chave.includes('capuz') && gola === undefined) gola = encaixeDaCabeca(ossos, modelo, 'spine_03');
+        const v = pecaIlustrada(this.acervo, ossos, chave, encaixe, gola) ?? montarVesteViva(ossos, chave, encaixe);
         return v ? fundida(v, inverso) : null;
       });
       pecas.set(chave, f);
