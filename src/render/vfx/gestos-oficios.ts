@@ -4,7 +4,7 @@
 // fecha a mandíbula do lobo no agarrado. Só desenho.
 
 import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, cupula, ondaDeChoque, orbitar, relampago, tween } from './blocos';
-import { brasas, cintilar, faiscasMetal, fumacaEscura, nevoa, poeira } from './emissoes';
+import { brasas, faiscasMetal, fumacaEscura, nevoa, poeira } from './emissoes';
 import { acima, cercar, chover, CORES as K, emVolta, estourar, fechar, lancar, soltar, subir, type Gesto } from './gestos-base';
 import { elastica, sai } from './pincel';
 
