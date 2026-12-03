@@ -1,7 +1,7 @@
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
-import { pintarInvocacao } from './tom-dos-mortos';
+import { doNecromante, pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
 import { PosturasElementais } from './posturas-elementais';
@@ -67,12 +67,6 @@ const PULSO_ARMA_MS = 2000;
 /** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
 const ALTURA_VISTA_DE_CIMA = 0.25;
 
-/** Marco 25 (D-103): invocação do Necromante (os mortos dele, ou qualquer invocação de dono Necromante). */
-function doNecromante(estado: EstadoJogo, inv: NonNullable<Entidade['invocacao']>): boolean {
-  if (inv.necromancia) return true;
-  const dono = estado.entidades.find((x) => x.id === inv.donoId);
-  return (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
-}
 
 function anelDeVida(e: Entidade, estado: EstadoJogo) {
   const inv = e.invocacao;

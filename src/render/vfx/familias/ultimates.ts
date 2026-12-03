@@ -5,7 +5,7 @@
 // (`a.cor`) tinge tudo, e a classe ainda soma as criaturas ou as etapas dela por cima.
 
 import type { CenaVfx, DefAssinatura, P } from '../cena';
-import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, clarear, cupula, escurecer, feixe, ondaDeChoque, orbitar, PX, sortear, tremido, tween } from '../blocos';
+import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, clarear, cupula, escurecer, ondaDeChoque, orbitar, PX, sortear, tremido, tween } from '../blocos';
 import { cintilar, em, faiscasMetal, nevoa, poeira } from '../emissoes';
 import { elastica, sai } from '../pincel';
 import type { Emissao } from '../../presets-particula';
@@ -126,7 +126,7 @@ export const ULTIMATES_VFX = {
         for (const [i, p] of pilares.entries()) {
           const q = c.chao(p);
           const topo = { x: q.x, y: q.y - 26 - 17 * (1 - Math.min(1, t * 4)) };
-          const proximo = c.chao(pilares[(i + 1) % pilares.length]!);
+          const proximo = c.chao(pilares[(i + 1) % pilares.length] ?? p);
           const alpha = Math.min(1, (1 - t) * 4);
           pincel.esticar('feixe', q, topo, 3, { cor: 0x697a89, alpha });
           pincel.esticar('feixe', topo, { x: proximo.x, y: proximo.y + topo.y - q.y }, 2, { cor: 0xa1aab2, alpha });

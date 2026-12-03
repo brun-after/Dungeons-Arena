@@ -5,6 +5,14 @@
 
 import { ColorMatrixFilter, type Container } from 'pixi.js';
 import { TOM_DOS_MORTOS } from './cores-necromancia';
+import type { EstadoJogo } from '../core/estado';
+import type { Entidade } from '../entities/entidade';
+
+export function doNecromante(estado: EstadoJogo, inv: NonNullable<Entidade['invocacao']>): boolean {
+  if (inv.necromancia) return true;
+  const dono = estado.entidades.find(e => e.id === inv.donoId);
+  return (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
+}
 
 let filtro: ColorMatrixFilter | null = null;
 
