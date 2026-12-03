@@ -14,7 +14,17 @@ const ESTADOS: Readonly<Record<string, readonly [string, string, number]>> = {
   maldicao_veneno: ['envenenado', 'gota', 0x90ca72], maldicao_sagrado: ['marcado', 'selo', 0xf8dc8c],
 };
 
-export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean): void {
+function desenharGrilhoes(g: Graphics, p: P): void {
+  for (let i = 0; i < 4; i++) {
+    const x = p.x + 2 + i * 3.3, y = p.y - 4 + i * .8;
+    const rx = i % 2 === 0 ? 3.6 : 1.7, ry = i % 2 === 0 ? 1.8 : 3.1;
+    g.ellipse(x, y, rx, ry).stroke({ color: 0x32283e, width: 2.8 });
+    g.ellipse(x, y, rx, ry).stroke({ color: 0xcab1da, width: 1.3 });
+  }
+  g.poly([p.x+12,p.y+1,p.x+15,p.y-4,p.x+17,p.y+1,p.x+14,p.y+3]).fill(0x665876).stroke({ color: 0xb9a7bf, width: 1 });
+}
+
+export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean, chao: (e: Entidade) => P = tela): void {
   for (const e of estado.entidades) {
     if (e.morto || !visivel(e)) continue;
     const materia = e.invocacao?.materiaDoLivro;
@@ -51,6 +61,10 @@ export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e:
       }
       const sinal = id && ESTADOS[id];
       if (!sinal || sinal[0] !== f.tipo || f.ateTick <= estado.tick) continue;
+      if (id === 'prisao_trevas') {
+        desenharGrilhoes(g, chao(e));
+        continue;
+      }
       const p = tela(e);
       const cabeca = id.startsWith('marca_') || id.startsWith('maldicao_') || id === 'prisao_psiquico';
       const y = p.y + (cabeca ? -15 : 6);

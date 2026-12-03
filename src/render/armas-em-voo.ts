@@ -5,6 +5,7 @@
 import { Container, Sprite } from 'pixi.js';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
+import type { PontoVisual } from '../entities/entidade';
 import { msDe } from '../core/tempo';
 import type { Arma3d } from './adornos';
 import { CELULA_PX } from './camera-calculo';
@@ -47,6 +48,7 @@ export class ArmasEmVoo {
     proj: Projecao,
     atlas: AtlasDePersonagens | null,
     donoDe: (id: string) => DonoDoProjetil | null,
+    falcaoDe: (id: string) => { celula: PontoVisual; corpo: PontoVisual } | null,
   ): void {
     const vistos = new Set<number>();
     for (const p of estado.projeteis) {
@@ -89,6 +91,16 @@ export class ArmasEmVoo {
       s.texture = propria ?? t.textura;
       s.anchor.set(0.5);
       s.position.set(pt.x, pt.y - altura);
+      if (modelo === 'falcoeiro' && p.var?.fase === 'volta') {
+        const ave = falcaoDe(p.donoId);
+        if (ave) {
+          // A regra recebe o objeto a 0,6 célula. Nos dois últimos quadrados, fechar o voo no corpo visível.
+          const distancia = Math.hypot(ave.celula.x - x, ave.celula.y - y);
+          const progresso = Math.max(0, Math.min(1, (2.6 - distancia) / 2));
+          const curva = progresso * progresso * (3 - 2 * progresso);
+          s.position.set(pt.x + (ave.corpo.x - pt.x) * curva, pt.y - altura + (ave.corpo.y - pt.y + altura) * curva);
+        }
+      }
       s.zIndex = pt.z + 1;
       s.scale.set(propria ? ESCALA*Math.max(t.textura.width,t.textura.height)/propria.width : ESCALA);
       if (DE_PONTA.has(modelo)) {

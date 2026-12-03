@@ -42,6 +42,11 @@ describe('a natureza do golpe pela arma (marco 24)', () => {
     expect(golpeDaAcao(ctx, comArma('cajado'), 'dardo_arcano', 'mago')).toBeNull();
     expect(golpeDaAcao(ctx, comArma('espada'), 'nao_existe', 'guerreiro')).toBeNull();
   });
+
+  it('a guarda do contra-ataque e a mandíbula no piso dispensam o corte da arma equipada', () => {
+    expect(golpeDaAcao(ctx, comArma('espada'), 'contragolpe', 'guerreiro')).toBeNull();
+    expect(golpeDaAcao(ctx, comArma('machado'), 'ult_armadilha_viva', 'guerreiro')).toBeNull();
+  });
 });
 
 describe('as poses dos golpes (marco 24)', () => {

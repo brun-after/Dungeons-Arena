@@ -83,8 +83,14 @@ export function roteiro(caso: Caso) {
         instantesReais.push({tick:ev.tick+6,etapa:ev.tick<inicio+600?'Arremesso em terreno livre':'Colisão com a parede'});
       }
       if (caso.id==='telecinese' && daSkill && ev.t==='efeitoAplicado' && ev.tipo==='atordoar') instantesReais.push({tick:ev.tick+12,etapa:'Atordoamento após a colisão'});
+      if (caso.id === 'prisao_trevas' && daSkill && ev.t === 'efeitoAplicado' && ev.tipo === 'sem_movimento') {
+        instantesReais.push({tick: ev.tick + 17, etapa: 'Grilhões no pé da presa puxada'}, {tick: ev.ateTick + 2, etapa: 'Presa solta, ainda marcada'});
+      }
       if (caso.id === 'contencao' && ev.t === 'esquivou' && ev.alvoId === ator.id) instantesReais.push({tick: ev.tick + 2, etapa: 'Magia de fora barrada pelo urso'});
-      const chave = [f.t, f.id, f.tipo, f.alvo, f.motivo,f.resultado,'acaoId' in ev ? ev.acaoId : '', 'projetilId' in ev ? ev.projetilId : '', f.cura === 0 ? 'cheio' : '', caso.grupo==='arsenal' && ev.t==='impacto' ? ev.tick : ''].join('/');
+      const pulsoDeCura = caso.id==='asas_da_aurora' && ev.t==='efeitoResultado' && ev.tipo==='cura_periodica' && ev.cura>0;
+      if (pulsoDeCura) instantesReais.push({tick:ev.tick+3,etapa:'Cura periódica no aliado'});
+      if (caso.id==='rajada' && ev.t==='efeitoAplicado' && ev.tipo==='apagar_luz') instantesReais.push({tick:ev.tick+1,etapa:'Tocha apagada e dardo disperso'});
+      const chave = [f.t, f.id, f.tipo, f.alvo, f.motivo,f.resultado,'acaoId' in ev ? ev.acaoId : '', 'projetilId' in ev ? ev.projetilId : '', f.cura === 0 ? 'cheio' : '', pulsoDeCura || caso.grupo==='arsenal' && ev.t==='impacto' ? ev.tick : ''].join('/');
       if (!tipos.has(chave)) { tipos.add(chave); eventos.push(f); }
       if(ev.t==='projetilFim' && ev.defesa===caso.id) instantesReais.push({tick:ev.tick+2,etapa:caso.id==='ult_muralha_viva'?'Interceptação pelo portador da Muralha':'Interceptação do projétil pelo véu'});
       if (caso.id==='ult_muralha_viva' && ev.t==='projetilFim' && ev.interceptadoPor) instantesReais.push({tick:ev.tick-6,etapa:'Flecha se aproxima da guarda'});

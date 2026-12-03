@@ -234,6 +234,8 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(ev.chave);
       const alvo = pos(ev.alvoId);
       if (h && amparoDaUltimate(h.id)) return; // Cada beneficiário recebe o gesto do escudo, da cura ou da ressurreição.
+      if (h?.id === 'contragolpe' && ev.fonteId === ev.alvoId) return;
+      if (h?.id === 'ult_armadilha_viva') return; // A pisada real já fecha a mandíbula na célula.
       if (!h || !alvo || ev.giroDaArma || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
       if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || h.id === 'fusao_borda' || impactoDoVeiculo(h.id) || impactoDeArqueiro(h.id)) return;
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
@@ -489,7 +491,7 @@ export class EfeitosDeHabilidade {
     const nome = assinaturaDe(h);
     const escala = escalaDe(h, !!a.ultimate);
     const agoraPos = this.posicoes.get(a.atorId) ?? a.origem;
-    if (amparoDaUltimate(h.id)) {
+    if (amparoDaUltimate(h.id) || h.id === 'ult_armadilha_viva') {
       const celulas = a.celulas ?? celulasDaForma(h, a.origem, a.mira, this.o.fase);
       this.o.diretor.area(nome, { chave:a.chave, atorId:a.atorId, origem:a.origem, mira:a.mira, centro:a.origem, celulas, cor:v.cor, escala, tipoArea:h.tipoArea, raio:h.raioArea }, undefined);
       return;

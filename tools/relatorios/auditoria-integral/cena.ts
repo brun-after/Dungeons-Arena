@@ -97,7 +97,7 @@ export async function preparar() {
     g.font = 'bold 20px system-ui'; g.fillStyle = '#f5f1ed'; g.fillText(caso.nome, 12, 24);
     g.font = '13px system-ui'; g.fillStyle = '#bcc7d5'; g.fillText(caso.grupo + ' / ' + caso.id + '  ·  ' + dados.rota, 12, 44, folha.width - 24);
     const assinaturaPixels: number[] = [];
-    const estadosDosQuadros: { tick: number; corpos: unknown[]; solos: number; armadilhas: number; campos:unknown[] }[] = [];
+    const estadosDosQuadros: { tick: number; corpos: unknown[]; solos: number; armadilhas: number; campos:unknown[]; projeteis?:unknown[] }[] = [];
     const registrar = (i: number) => {
       const q = dados.quadros[i]; if (!q) return;
       const x = i % colunas * largura, y = cabecalho + Math.floor(i / colunas) * (altura + legenda);
@@ -119,6 +119,7 @@ export async function preparar() {
           desde:e.invocacao.criadoTick,expira:e.invocacao.expiraTick===Number.MAX_SAFE_INTEGER?null:e.invocacao.expiraTick}:{}),
         estados:e.efeitos.filter(f=>f.ateTick>estado.tick).map(f=>({tipo:f.tipo,valor:f.valor,pct:f.pct,fim:f.ateTick})),
       })), solos:estado.solos?.length ?? 0, armadilhas:estado.armadilhas.length,
+      ...(caso.id==='rajada'?{projeteis:estado.projeteis.map(p=>({id:p.id,habilidade:p.habilidadeId,x:p.x,y:p.y}))}:{}),
       campos:(estado.camposTaticos??[]).map(f=>({x:f.x,y:f.y,raio:f.raio,tipo:f.tipo,id:f.habilidadeId,fim:f.ateTick})) });
       g.fillStyle = '#eff2f4'; g.font = 'bold 13px system-ui'; g.fillText(q.etapa, x + 9, y + altura + 18);
       g.fillStyle = '#b3bece'; g.font = '12px monospace'; g.textAlign='right';

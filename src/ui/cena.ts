@@ -93,9 +93,6 @@ import { classeDaHabilidade } from './runa-dom';
 import { presetDaQuebra } from '../render/presets-mundo';
 
 const LEITURA_FAIXA_MS = 1000;
-/** Teclas 1–4 são das habilidades; as seguintes, dos consumíveis (D-050). */
-// Marco 24 (D-094): 1–6 são as habilidades da barra; 7–9 e 0, os consumíveis.
-const ATALHOS_DE_HABILIDADE = SLOTS_BARRA;
 
 export interface OpcoesCena {
   raiz: HTMLElement;
@@ -567,8 +564,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
     // 1–6: habilidades; 7–9 e 0: consumíveis na ordem da mochila (D-050, marco 24).
     aoAtalho: (indice) => {
-      if (indice >= ATALHOS_DE_HABILIDADE) {
-        usarAtalhoDeConsumivel(indice - ATALHOS_DE_HABILIDADE);
+      if (indice >= SLOTS_BARRA) {
+        usarAtalhoDeConsumivel(indice - SLOTS_BARRA);
         return;
       }
       const h = habilidadesDaBarra[indice];

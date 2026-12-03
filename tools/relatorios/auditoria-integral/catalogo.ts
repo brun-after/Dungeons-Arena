@@ -7,7 +7,6 @@ import skills from '../../../src/data/skills.json';
 import ultimates from '../../../src/data/ultimates.json';
 
 export const ctx = contexto(faseDeTexto(SALA_ABERTA));
-export const EXCLUIDAS = ['flecha_arcana', 'lanca_tempestuosa', 'ciclone_flamejante', 'cadeia_sombria'];
 export interface Caso {
   id: string;
   nome: string;
@@ -68,7 +67,7 @@ export function catalogo(): Caso[] {
   const registros: Caso[] = [];
   const origens=origensDasEtapas();
   for (const [id, def] of CONTEUDO.definicoes) {
-    if (def.fusao || EXCLUIDAS.includes(id)) continue;
+    if (def.fusao || CONTEUDO.alquimia.legado.has(id)) continue;
     const h = def.base;
     const migrada = CONTEUDO.legadoDeSkills.get(id);
     const classe = donoDe(id);

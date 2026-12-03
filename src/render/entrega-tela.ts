@@ -64,8 +64,9 @@ export class EntregaNaTela {
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => Ponto, visivel: (e: Entidade) => boolean): void {
     this.chao.clear();
     this.ar.clear();
-    desenharEstadosDoBestiario(this.ar, estado, e => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); }, visivel, this.o.reduzido() ? 0 : agoraMs);
-    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel);
+    const chao = (e: Entidade) => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); };
+    desenharEstadosDoBestiario(this.ar, estado, chao, visivel, this.o.reduzido() ? 0 : agoraMs);
+    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel, chao);
     for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
     for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);
     // 21/11/2026: o chão da entrega com a matéria do elemento (cristais, brasa, bolhas), não um clarão chapado.

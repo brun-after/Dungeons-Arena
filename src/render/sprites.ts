@@ -17,6 +17,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { efeitosAtivos } from '../combat/efeitos';
 import type { Arquetipo, Entidade } from '../entities/entidade';
+import { celulaDoCompanheiro, companheiroDe } from '../combat/companheiro';
+import { petDoCompanheiro } from '../combat/pets';
 import { relacao } from '../modos/relacao';
 import { duracaoDoGolpe, pose, type EstiloCaminhada, type Golpe } from './caminhada';
 import { acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
@@ -407,7 +409,7 @@ export class CamadaEntidades {
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
-      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta));
+      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario');
       this.desenharChao(m, iso);
 
       const indicador = textoIndicador(e, estado.tick);
@@ -438,7 +440,17 @@ export class CamadaEntidades {
       aoRemover?.(id);
     }
     this.o.vivos?.desenhar();
-    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, (id) => this.marcadores.get(id)?.dono3d ?? null);
+    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null, id => {
+      const dono = estado.entidades.find(e => e.id === id);
+      const celula = dono && celulaDoCompanheiro(estado, dono);
+      const ave = dono && celula && companheiroDe(estado, dono);
+      if (!celula || !ave || petDoCompanheiro(ave) !== 'falcao') return null;
+      const m = this.marcadores.get(ave.id);
+      if (!m?.raiz.visible) return null;
+      const altura = this.o.ajuste?.(ave, agoraMs)?.alturaPx ?? 0;
+      const corpo = { x: m.raiz.x, y: m.raiz.y - altura * (proj.visao === 'iso' ? 1 : ALTURA_VISTA_DE_CIMA) - 7 };
+      return { celula, corpo };
+    });
   }
 
   private desenharCorpo(

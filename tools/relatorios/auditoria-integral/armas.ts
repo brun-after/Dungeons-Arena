@@ -86,7 +86,7 @@ export function quadrosDoEventoDeArma(id: string, ev: EventoSimulacao): { tick: 
     {tick:ev.tick-4,etapa:'Gancho se aproxima da presa'}, {tick:ev.tick+8,etapa:'Presa puxada na volta do arpéu'},
   ];
   if (id === 'basico_falcoeiro' && ev.t === 'impacto' && ev.habilidadeId === id && ev.indice === 1) {
-    return [{tick:ev.tick-3,etapa:'Objeto retorna ao falcão'}, {tick:ev.tick+3,etapa:'Golpe adicional do falcão'}];
+    return [{tick:ev.tick-3,etapa:'Início da volta à ave'}, {tick:ev.tick-1,etapa:'Lâmina sobe ao corpo do falcão'}, {tick:ev.tick+3,etapa:'Golpe adicional do falcão'}];
   }
   if (id === 'bumerangue' && ev.t === 'impacto' && ev.habilidadeId === id) {
     return [{tick:ev.tick-6,etapa:'Arremesso do osso'}, {tick:ev.tick+9,etapa:'Osso volta à mão em movimento'}];

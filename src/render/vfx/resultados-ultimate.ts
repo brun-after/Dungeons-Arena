@@ -201,7 +201,18 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
     if (ev.habilidadeId !== 'ult_armadilha_viva' || ev.protegido) return;
     const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.alvoId);
     if (p) diretor.gesto(c => {
-      for (const lado of [-1, 1]) tween(c, { textura: 'espinho', de: { x: p.x + lado * 0.45, y: p.y }, para: p, s: [0.7, 0.55], a: [1, 0], cor: 0xe5bd78, ms: 160 });
+      c.tocar({ ms: 440, desenhar(t, _ms, pincel) {
+        const q = c.chao(p);
+        const fechar = Math.min(1, t * 4);
+        const alpha = Math.min(1, (1 - t) * 5);
+        for (const lado of [-1, 1]) {
+          const x = q.x + lado * (14 - fechar * 7);
+          const y = q.y - 3 - fechar * 3;
+          pincel.desenhar('gancho', x, y, { sx: lado * .60, sy: .56, rot: lado * (.55 - fechar * .45), cor: 0xb79a68, alpha });
+          pincel.desenhar('espinho', x - lado * 2, y - 5, { sx: .23, sy: .37, rot: -lado * .27, cor: 0xf0d49a, alpha });
+          pincel.desenhar('elo', q.x + lado * 6, q.y - 1, { sx: .30, sy: .20, cor: 0xc2a56c, alpha });
+        }
+      } });
     }, { de: null, em: p, cor: 0xe5bd78 });
   });
   bus.on('deslocado', ev => {

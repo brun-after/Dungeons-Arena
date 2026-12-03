@@ -107,6 +107,25 @@ describe('sinais das variantes comuns', () => {
     expect(projetar).not.toHaveBeenCalled();
   });
 
+  it('os elos dos Grilhões acompanham o pé puxado e somem quando o movimento é liberado', () => {
+    const estado = criarEstado({ semente: 9, faseId: 'teste' });
+    const alvo = criarJogador(mago, 'alvo', 5, 3, ctx.balance);
+    estado.entidades.push(alvo);
+    const origem = { id: 'fonte', x: 2, y: 3, habilidadeId: 'prisao_trevas' };
+    aplicarEfeito(estado, ctx, alvo, construirEfeito('sem_movimento', { duracaoMs: 1000 }), origem, null, []);
+    aplicarEfeito(estado, ctx, alvo, construirEfeito('marcado', { duracaoMs: 4000 }), origem, null, []);
+    const g = { ellipse: vi.fn().mockReturnThis(), stroke: vi.fn().mockReturnThis(), poly: vi.fn().mockReturnThis(), fill: vi.fn().mockReturnThis() };
+    const chao = vi.fn(() => ({x: 81, y: 41})), peito = vi.fn(() => ({x: 81, y: 20}));
+    const quadro = () => { desenharEstadosComuns(g as unknown as Parameters<typeof desenharEstadosComuns>[0], estado, peito, () => true, chao); };
+    quadro();
+    expect(g.ellipse).toHaveBeenCalledWith(83, 37, 3.6, 1.8);
+    expect(peito).not.toHaveBeenCalled();
+    chao.mockClear();
+    estado.tick = 61;
+    quadro();
+    expect(chao).not.toHaveBeenCalled();
+  });
+
   it('as 30 combinações geradas conservam as formas e cada área só emite nas células atingíveis', () => {
     const formas = new Set<string>();
     const origem = { x: 3, y: 5 }, mira = { x: 5, y: 5 };
