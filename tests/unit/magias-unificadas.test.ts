@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { definicaoDe } from '../../src/combat/compilar-habilidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { criarEstado } from '../../src/core/estado';
+import { conferirPersonagem } from '../../src/coop/personagem';
+import { fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { sortearItensDoAbate } from '../../src/progression/morte';
 import { aprenderPorLivro } from '../../src/progression/habilidades-personagem';
 import { assinaturaDoLivro } from '../../src/progression/livros-equivalentes';
@@ -62,6 +64,31 @@ describe('retirada de magias repetidas', () => {
     const bolsa = unificarBolsa({ ...ficha }, ctx);
     expect(bolsa.conhecidas).toEqual([{ id: original, rank: 3, caminhos: ['amplo'] }]);
     expect(unificarBolsa(bolsa, ctx)).toBe(bolsa);
+  });
+
+  it('um Guerreiro com Esqueleto conserva o rank em Sombra e recupera o ponto do estudo duplicado ao entrar online', () => {
+    const { bolsa } = jogador();
+    bolsa.conhecidas.push({ id: 'invocar_fisico', rank: 5, caminhos: ['fortificado', 'controle'] });
+    bolsa.liberadas = ['invocar_fisico', 'invocar_trevas'];
+    bolsa.pontosHabilidade = 1;
+    bolsa.estudo = { id: 'invocar_trevas', totalTicks: 7200, restanteTicks: 1600, aceleracoes: 0, velocidade12: 12, fracao12: 0 };
+    const recebida = conferirPersonagem({ nivel: 30, bolsa }, ctx, 'j_1', 'guerreiro')?.entidade.bolsa;
+    expect(recebida?.conhecidas).toContainEqual({ id: 'invocar_trevas', rank: 5, caminhos: ['fortificado', 'controle'] });
+    expect(recebida?.conhecidas.some(c => c.id === 'levante_profano' || c.id === 'invocar_fisico')).toBe(false);
+    expect(recebida).toMatchObject({ liberadas: ['invocar_trevas'], pontosHabilidade: 2, estudo: null });
+  });
+
+  it('preserva os livros do banco, caixas e chão dos acampamentos ao reabrir a ficha do Mundo', () => {
+    const reino = CONTEUDO.reinos.get('reino_central');
+    if (!reino) throw Error('reino ausente');
+    const ficha = fichaNova(ctx, reino, 'guerreiro', 'Teste', 'aventureiro');
+    const item = { invId: 'i1', itemId: 'livro_explosao_fogo', qtd: 3, ref: null };
+    const banco = { itens: [item], ouro: 31 };
+    const acampamento = { regiao: reino.inicio, caixa: banco, compartilhado: { grupo: 'g', bau: banco }, dropsNoChao: [{ ...item, ateMs: null }] };
+    const lida = lerFichaDoMundo({ ...ficha, banco, acampamento, acampamentos: [acampamento] }, reino);
+    for (const livro of [lida?.banco.itens[0], lida?.acampamento?.caixa.itens[0], lida?.acampamento?.compartilhado?.bau.itens[0], lida?.acampamento?.dropsNoChao?.[0], lida?.acampamentos?.[0]?.caixa.itens[0]]) {
+      expect(livro).toMatchObject({ itemId: 'livro_chuva_fogo', qtd: 3 });
+    }
   });
 
   it('o abate sorteia outro livro raro quando o primeiro já está na mochila', () => {
