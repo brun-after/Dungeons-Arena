@@ -77,6 +77,23 @@ export function duracaoDaProvaDaArma(id: string): number {
   return CICLO.includes(id) ? 380 : id === 'basico_rapieira' ? 230 : 0;
 }
 
+export function quadrosDoEventoDeArma(id: string, ev: EventoSimulacao): { tick: number; etapa: string }[] {
+  if (id === 'basico_colheita') {
+    if (ev.t === 'morreu' && ev.id === 'presa_ferida') return [{tick:ev.tick+2,etapa:'Morte no segundo pulso'}];
+    if (ev.t === 'invocou') return [{tick:ev.tick+11,etapa:'Reanimado erguido perto do dono'}];
+  }
+  if (id === 'basico_arpeu' && ev.t === 'deslocado' && ev.causa === 'puxao') return [
+    {tick:ev.tick-4,etapa:'Gancho se aproxima da presa'}, {tick:ev.tick+8,etapa:'Presa puxada na volta do arpéu'},
+  ];
+  if (id === 'basico_falcoeiro' && ev.t === 'impacto' && ev.habilidadeId === id && ev.indice === 1) {
+    return [{tick:ev.tick-3,etapa:'Objeto retorna ao falcão'}, {tick:ev.tick+3,etapa:'Golpe adicional do falcão'}];
+  }
+  if (id === 'bumerangue' && ev.t === 'impacto' && ev.habilidadeId === id) {
+    return [{tick:ev.tick-6,etapa:'Arremesso do osso'}, {tick:ev.tick+9,etapa:'Osso volta à mão em movimento'}];
+  }
+  return [];
+}
+
 export function momentosDaProvaDaArma(id: string, inicio: number, liberacao: number): { tick: number; etapa: string }[] {
   if (id === 'basico_arco') return [{tick:liberacao+2,etapa:'Subida da flecha'}, {tick:liberacao+7,etapa:'Acima da presa intermediária'}, {tick:liberacao+11,etapa:'Descida junto ao segundo boneco'}];
   if (id === 'basico_shuriken') return [{tick:liberacao+29,etapa:'Estrela ao lado da vítima'}, {tick:liberacao+35,etapa:'Órbita no lado oposto'}, {tick:liberacao+106,etapa:'Mão depois da volta'}];

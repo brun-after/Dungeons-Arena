@@ -1,4 +1,4 @@
-import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario } from './vfx/resultados-bestiario';
+import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario, prepararGestoDoBestiario } from './vfx/resultados-bestiario';
 import { armadilhaDoBestiario } from './bestiario-chao';
 import { sinalDoEstado } from './estados-bestiario';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
@@ -420,6 +420,7 @@ export class EfeitosDeHabilidade {
       }
       if (h.tags.includes('gerada') && prepararGerada(this.o.diretor.cena(),h,pos,v.cor)) continue;
       if (prepararLivro(this.o.diretor, h.id, pos) || prepararPostura(this.o.diretor, h.id, pos)) continue;
+      if (prepararGestoDoBestiario(this.o.diretor.cena(), h.id, pos)) continue;
       // Marco 39 (D-151): o fio da runa na mão, além da conjuração da assinatura.
       if (h.runa && h.faixaRuna !== undefined) this.o.diretor.runaNaConjuracao(h.runa, h.faixaRuna, pos);
       if (h.formas) this.o.diretor.formaNaConjuracao(h.formas, pos, v.cor);

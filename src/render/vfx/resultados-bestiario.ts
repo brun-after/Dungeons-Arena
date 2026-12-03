@@ -12,6 +12,25 @@ import type { NomeTextura } from './pincel';
 import { ASSINATURAS } from './assinaturas';
 import { assinaturaDe } from './resolver';
 
+/** Gesto curto da mão: o fio se estica, a lasca reflete e o selo de silêncio se contrai. */
+export function prepararGestoDoBestiario(c: CenaVfx, id: string, origem: P): boolean {
+  if (id !== 'fio_cortante' && id !== 'lasca_de_espelho' && id !== 'toque_silente' && id !== 'agulha_mental') return false;
+  c.tocar({ ms: 145, desenhar(t, _ms, pincel) {
+    const q = c.tela(origem), x = q.x + 10, y = q.y - 8;
+    const alpha = (1 - t) * .9;
+    if (id === 'fio_cortante') {
+      pincel.esticar('feixe', {x:x-3,y:y+3}, {x:x+5+t*4,y:y-3}, 2.2, {cor:0xb7d8d4,alpha});
+    } else if (id === 'lasca_de_espelho') {
+      pincel.desenhar('estilhaco', x, y, {sx:.32, sy:.46, rot:.25+t*.7, cor:0xe0c9de, alpha});
+    } else if (id === 'agulha_mental') {
+      pincel.esticar('feixe', {x:x-4,y:y+5}, {x:x+5,y:y-5}, 2.5, {cor:0xd285cf,alpha});
+    } else {
+      pincel.desenhar('runa2', x, y, {sx:.39-t*.13, sy:.28, cor:0x9c8bb8, alpha});
+    }
+  }});
+  return true;
+}
+
 /** O fungo explode no solo mesmo que ninguém esteja nele. Os cantos seguem o quadrado efetivo. */
 export function esporosDoFungo(c: CenaVfx, centro: P, raio: number): void {
   const n = c.reduzido ? 8 : 16;

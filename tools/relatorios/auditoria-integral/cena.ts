@@ -27,9 +27,10 @@ export async function preparar() {
   const real = performance.now.bind(performance);
   let tempo = real();
   let simulado = false;
+  let focoDaCamera: {x:number;y:number} | undefined;
   const aquecidos = new Set<string>();
   Object.defineProperty(performance, 'now', { configurable: true, value: () => simulado ? tempo : real() });
-  const desenhar = () => { cena.quadro({ alpha: 0, agoraMs: tempo, posicao: e => ({ x: e.px, y: e.py }) }); };
+  const desenhar = () => { cena.quadro({ alpha: 0, agoraMs: tempo, posicao: e => ({ x: e.px, y: e.py }), ...(focoDaCamera && {focoDaCamera}) }); };
   const temFigura = (corpo: Container): boolean => corpo.visible && corpo.renderable &&
     ((corpo instanceof Sprite && corpo.texture !== Texture.EMPTY && corpo.texture !== Texture.WHITE) || corpo.children.some(temFigura));
   const provaCorpo = (id: string): number => {
@@ -63,6 +64,10 @@ export async function preparar() {
     estado = criarEstado({ semente: 153, faseId: ctx.fase.id });
     desenhar(); tempo += 1000; desenhar();
     const c = montarCombate(caso);
+    focoDaCamera = undefined;
+    if (caso.id==='basico_colheita') focoDaCamera={x:5.5,y:6};
+    else if (['basico_arco','basico_arpeu','basico_falcoeiro','basico_shuriken','bumerangue'].includes(caso.id))
+      focoDaCamera={x:(c.ator.x+c.inimigo.x)/2,y:(c.ator.y+c.inimigo.y)/2};
     estado = c.es;
     tempo = base;
     // Dá ao cliente quadros para receber as texturas do GLB e seu atlas nativo.
@@ -96,11 +101,11 @@ export async function preparar() {
     const registrar = (i: number) => {
       const q = dados.quadros[i]; if (!q) return;
       const x = i % colunas * largura, y = cabecalho + Math.floor(i / colunas) * (altura + legenda);
-      const ampla = ['salto_do_duende','sorver_seiva','fusao_borda','erguer_estatua','pedra_arremessada','caco_de_vidro','armar_teia','inspirar_fornalha','soprar_fornalha','pregacao','runa_do_medroso'].includes(caso.id) ||
+      const ampla = ['circulo_de_amparo','dizimo_vital','telecinese','purificacao','salto_do_duende','sorver_seiva','fusao_borda','erguer_estatua','pedra_arremessada','caco_de_vidro','armar_teia','inspirar_fornalha','soprar_fornalha','pregacao','runa_do_medroso'].includes(caso.id) ||
         c.hab?.efeitos.some(e => e.tipo === 'invocar_temporario' || e.tipo==='invocar') || caso.grupo === 'movimentos' || caso.id.startsWith('cogumelo_bomba') ||
         /^(campo|muro)_/.test(caso.id) || caso.grupo==='geradas' && c.hab?.politicaImpacto==='area' ||
         ['leitura_medo','leitura_sombra','leitura_hesitacao','leitura_onda_runa'].includes(caso.id);
-      const escala = ampla ? 0.96 : c.hab?.politicaImpacto === 'proprio' || caso.grupo === 'passivas' ? 0.52 : 0.80;
+      const escala = ampla || caso.id === 'basico_colheita' ? 0.96 : c.hab?.politicaImpacto === 'proprio' || caso.grupo === 'passivas' ? 0.52 : 0.80;
       const sw = fonte.width * escala, sh = fonte.height * escala;
       g.drawImage(fonte, (fonte.width-sw)/2, (fonte.height-sh)*0.48, sw, sh, x, y, largura, altura);
       const dadosCor = g.getImageData(x,y,largura,altura).data;

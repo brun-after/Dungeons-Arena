@@ -65,8 +65,9 @@ export function desenharEstadoDoBestiario(g: Graphics, sinal: string, q: Celula,
     case 'pressagio':
     case 'iris': {
       const abertura = 1.8 + 0.6*Math.cos(fase);
-      g.ellipse(x,topo,8,4.5).stroke({ ...traco, color: 0xc4a9da });
-      g.ellipse(x,topo,abertura,4).fill(0x45304f);
+      const alturaOlho = sinal === 'iris' ? topo - 11 : topo;
+      g.ellipse(x,alturaOlho,8,4.5).stroke({ ...traco, color: 0xc4a9da });
+      g.ellipse(x,alturaOlho,abertura,4).fill(0x45304f);
       break;
     }
     case 'palpebra':

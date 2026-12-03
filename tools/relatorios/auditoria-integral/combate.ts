@@ -27,7 +27,8 @@ function exigir<T>(valor: T | undefined | null): T {
 
 export function montarCombate(caso: Caso) {
   const { id, grupo } = caso;
-  const es = criarEstado({ semente: 153, faseId: ctx.fase.id });
+  // Na semente 1 o segundo pulso vence a chance de 35% da Colheita. A testemunha fora do solo continua viva.
+  const es = criarEstado({ semente: id === 'basico_colheita' ? 1 : 153, faseId: ctx.fase.id });
   const eventos: EventoSimulacao[] = [];
   const ehMov = grupo === 'movimentos';
   const hab = ehMov ? undefined : exigir(resolverHabilidade(ctx, id));
@@ -133,6 +134,11 @@ export function montarCombate(caso: Caso) {
     grupo === 'legadas' ? (caso.legado ?? 'Definição sem portador identificado') + ' · uso equipado na prova' :
     caso.preset ? 'Ação dirigida do preset ' + caso.preset + (id==='toque_funesto'?' por afinidade trevas':'') : 'Lançamento pelo portador';
   const iniciar = () => {
+    if (id === 'rajada') {
+      aplicarEfeito(es, ctx, inimigo, construirEfeito('tocha', { duracaoMs: 10000 }), inimigo, null, eventos);
+      comKit(inimigo, ['dardo_arcano']);
+      iniciarAcao(es, ctx, inimigo, 'dardo_arcano', ator.id, eventos);
+    }
     if (ehMov) return usarMovimentoDaProva(es, ctx, ator, id, mira, eventos);
     if(comboOrbe) return iniciarAcao(es,ctx,ator,'orbe_instavel',{x:ator.x+1,y:ator.y-1},eventos);
     const h = exigir(entrada);
@@ -154,7 +160,8 @@ export function montarCombate(caso: Caso) {
     if (ehMov) continuarMovimentoDaProva(es, ctx, ator, id, mira, eventos, es.tick - inicio);
     avancarCondicional(ctx,es,ator,inimigo,aliado,id,es.tick-inicio,eventos);
     const t=es.tick-inicio;
-    if (ehMov && id === 'troca_de_companheiro' && t === 18) {
+    if (id === 'asas_da_aurora' && t === 38) planejarCaminho(aliado, { x: aliado.x+2, y: aliado.y-1 }, ctx, es.tick, eventos);
+    if (id === 'troca_de_companheiro' && t === 18) {
       const lobo = es.entidades.find(e => !e.morto && e.invocacao?.donoId === ator.id && e.preset === 'lobo_companheiro');
       if (lobo) {
         lobo.emDialogo = true;

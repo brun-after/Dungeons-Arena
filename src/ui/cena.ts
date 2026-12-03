@@ -130,6 +130,8 @@ export interface OpcoesCena {
 export interface QuadroCena {
   alpha: number;
   agoraMs: number;
+  /** Centro de observação opcional para acompanhar ações distantes em uma reprodução. */
+  focoDaCamera?: PontoVisual;
   /** Onde desenhar cada entidade. */
   posicao: (e: Entidade) => PontoVisual;
   aoRemover?: (id: string) => void;
@@ -668,7 +670,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       }
       camera.seguirCelula({ x: j.x, y: j.y });
       posicaoVisual = q.posicao(j);
-      camera.atualizar(dtS, posicaoVisual, velocidade(j.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, false, ctx.balance.movimento.velocidadeMaxMult));
+      camera.atualizar(dtS, q.focoDaCamera ?? posicaoVisual, velocidade(j.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, false, ctx.balance.movimento.velocidadeMaxMult));
       sincronizarBarra(j);
       barra.atualizar((h) => ({
         recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,

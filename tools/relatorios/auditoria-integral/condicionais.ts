@@ -71,7 +71,12 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
     aplicarEfeito(estado, ctx, alvo, construirEfeito('bonus_dano', { pct: 20, duracaoMs: 8000 }), alvo, null, []);
   }
   if (id === 'purificacao' || id === 'impulso') {
-    aplicarEfeito(estado, ctx, aliado, construirEfeito('enraizado', { duracaoMs: 8000 }), alvo, null, []);
+    const efeito = id === 'purificacao' ? construirEfeito('envenenado', {valor:2,duracaoMs:8000}) : construirEfeito('enraizado', {duracaoMs:8000});
+    aplicarEfeito(estado, ctx, aliado, efeito, alvo, null, []);
+  }
+  if (id === 'telecinese') {
+    posicionar(ator, 3, 6);
+    posicionar(alvo, 5, 6);
   }
   if (id === 'incinerar') {
     aplicarEfeito(estado, ctx, alvo, construirEfeito('queimando', { valor: 2, duracaoMs: 8000 }), ator, null, []);
@@ -83,7 +88,12 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
   }
   if (id === 'dizimo_vital') {
     const servo = estado.entidades.find(e => e.invocacao?.donoId === ator.id);
-    if (servo) posicionar(servo, ator.x - 1, ator.y + 1);
+    if (servo) {
+      posicionar(servo, ator.x - 1, ator.y + 2);
+      servo.emDialogo = true;
+      posicionar(alvo, ator.x + 2, ator.y + 2);
+      ator.alvoSelecionado = alvo.id;
+    }
   }
   if (id === 'tiro_em_leque' || id === 'rolamento' || id === 'ceifa_de_almas') {
     posicionar(alvo, ator.x + 2, ator.y);
@@ -110,6 +120,11 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
 }
 
 export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, t: number, eventos: EventoSimulacao[]): void {
+  if (id === 'telecinese' && t === 670) {
+    posicionar(ator, 7, 6);
+    posicionar(alvo, 9, 6);
+    if (!iniciarAcao(estado, ctx, ator, id, alvo.id, eventos)) throw Error('Telecinese recusada na prova de colisão.');
+  }
   continuarProvaDaArma(ctx, estado, ator, alvo, id, t, eventos);
   if (id === 'ult_muralha_viva' && t === 24) {
     const guardas = estado.entidades.filter(e => e.invocacao?.donoId === ator.id);
@@ -156,6 +171,7 @@ export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, a
 }
 
 export function duracaoMinimaCondicional(id: string): number {
+  if (id === 'telecinese') return 760;
   if (dreno(id)) return SEGUNDO_DRENO + 180;
   if (id === 'desafio' || id === 'mergulho') return 730;
   if (ARMADILHAS_COM_PRESA.includes(id)) return 245;
@@ -163,6 +179,7 @@ export function duracaoMinimaCondicional(id: string): number {
 }
 
 export function quadrosCondicionais(id: string, inicio: number, liberacao: number): { tick: number; etapa: string }[] {
+  if (id === 'asas_da_aurora') return [{tick:inicio+102,etapa:'Beneficiário afastado durante a cura'}];
   if (['voo_arcano','marcha_de_guerra','disparada','acelerar'].includes(id)) return [{ tick: inicio+32, etapa: 'Durante o percurso' }, { tick: inicio+70, etapa: 'Extremidade do percurso' }, { tick: inicio+93, etapa: 'Depois do deslocamento' }];
   if (id === 'contencao') return [{tick: inicio + 30, etapa: 'Conjuração inimiga fora da guarda'}, {tick: inicio + 82, etapa: 'Círculo após a chegada do dardo'}, {tick: inicio + 138, etapa: 'Aproximação do adversário'}];
   if (['arremesso','salto_atras','chamado','troca_de_companheiro'].includes(id)) return [{ tick: inicio+6, etapa: 'Partida' }, { tick: inicio+16, etapa: 'Durante a ordem' }, { tick: inicio+110, etapa: 'Posições finais' }];

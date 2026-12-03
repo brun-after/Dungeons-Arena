@@ -1,7 +1,8 @@
 // 01/11/2026: mortos com reservas mostram o menor saldo; outras invocações mantêm o prazo.
 
 import type { Graphics } from 'pixi.js';
-import type { DadosInvocacao, EstadoFera } from '../entities/entidade';
+import type { DadosInvocacao, Entidade, EstadoFera } from '../entities/entidade';
+import type { EstadoJogo } from '../core/estado';
 import { misturarCor } from './decoracao';
 
 export const COR_ANEL_NECROMANTE = 0x8e44ad;
@@ -13,6 +14,20 @@ export interface AnelDaInvocacao {
   fracao: number;
   cor: number;
   alpha: number;
+}
+
+export function anelDeVida(e: Entidade, estado: EstadoJogo): AnelDaInvocacao | null {
+  const inv = e.invocacao;
+  if (!inv) return null;
+  const dono = inv.necromancia ? undefined : estado.entidades.find(outro => outro.id === inv.donoId);
+  const necromante = inv.necromancia || (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
+  if (!necromante && !inv.pergaminho) return null;
+  const vida = Math.max(0, Math.min(1, e.hp / Math.max(1, e.hpMax)));
+  if (necromante) {
+    const anel = anelDaInvocacao(inv, estado.tick);
+    return { ...anel, fracao: Math.min(vida, anel.fracao) };
+  }
+  return { fracao: vida, cor: inv.dominado ? 0x8e44ad : 0x1abc9c, alpha: 0.9 };
 }
 
 export function anelDaInvocacao(inv: Pick<DadosInvocacao, 'criadoTick' | 'expiraTick' | 'ataquesRestantes' | 'ataquesTotal' | 'resistenciaRestante' | 'resistenciaTotal'>, tick: number): AnelDaInvocacao {

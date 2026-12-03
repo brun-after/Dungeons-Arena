@@ -4,6 +4,7 @@ import type { Caso } from './catalogo';
 import { duracaoMinimaCondicional, quadrosCondicionais } from './condicionais';
 import { SEGUNDO_LEQUE } from './leques';
 import { quadrosDoChamado } from './chamados-do-bestiario';
+import { quadrosDoEventoDeArma } from './armas';
 
 export interface Quadro { tick: number; etapa: string }
 export interface Fato { tick: number; t: string; alvo?: string; tipo?: string; dano?: number; cura?: number; fim?: number; id?: string; motivo?: string; x?: number; y?: number; atingidos?: number; resultado?: string }
@@ -19,6 +20,8 @@ export function fato(ev: EventoSimulacao): Fato {
     ...(ev.t==='efeitoResultado' && ev.presaDoDreno?{presaDoDreno:ev.presaDoDreno}:{}),
     ...(ev.t==='impacto' && ev.absorvidoEscudo!==undefined?{absorvidoEscudo:ev.absorvidoEscudo}:{}),
     ...(ev.t==='faseLancada' ? {origem:ev.origem,mira:ev.mira,celulas:ev.celulas}:{}),
+    ...(ev.t==='lancaDeOsso'||ev.t==='deslocado'?{origem:{x:ev.deX,y:ev.deY},mira:{x:ev.paraX,y:ev.paraY}}:{}),
+    ...(ev.t==='lancaDeOsso'?{fonte:ev.mortoId}:{}),
     ...('habilidadeId' in ev && ev.habilidadeId ? { id: ev.habilidadeId } : {}),
     ...('tipo' in ev ? { tipo: ev.tipo } : {}), ...('fase' in ev ? { tipo: ev.fase } : {}),
     ...('dano' in ev ? { dano: ev.dano } : {}), ...('cura' in ev ? { cura: ev.cura } : {}),
@@ -48,8 +51,15 @@ export function roteiro(caso: Caso) {
   const ler = () => {
     for (const ev of c.eventos.splice(0)) {
       const daSkill = 'habilidadeId' in ev && ev.habilidadeId === caso.id;
+      if (caso.id === 'anel_de_chamas' && ev.t === 'faseLancada' && ev.habilidadeId === 'anel_de_chamas_pulso') {
+        eventos.push(fato(ev)); instantesReais.push({tick:ev.tick+3,etapa:'Pulso do anel em '+String(ev.tick)}); continue;
+      }
+      if (caso.id === 'rajada' && ev.t === 'projetilLancado' && ev.donoId === c.inimigo.id) {
+        eventos.push(fato(ev)); instantesReais.push({tick:ev.tick+1,etapa:'Dardo inimigo em voo antes do sopro'}); continue;
+      }
       const abertura = c.pai && 'habilidadeId' in ev && ev.habilidadeId===c.pai;
       const anterior = caso.id==='combo_missil_do_orbe' && ('habilidadeId' in ev && (ev.habilidadeId==='orbe_instavel'||ev.habilidadeId==='raio_em_cadeia') || ev.t==='comboFeito');
+      const lancaDoServo = caso.id==='dizimo_vital' && ev.t==='lancaDeOsso' && ev.donoId===ator.id;
       const movimento = ev.t === 'movimentoClasse' && ev.mov === caso.id;
       const material = (ev.t === 'vidroRefletiu' || ev.t === 'obraSurgiu') && ev.fonteId === ator.id;
       const variacao=caso.grupo==='arsenal'&&ev.t==='variacaoDeArma'&&ev.fonteId===ator.id;
@@ -64,12 +74,17 @@ export function roteiro(caso: Caso) {
         || (caso.id==='desafio'||caso.id==='ult_execucao_presa_1') && ev.t==='efeitoResultado' && ev.tipo==='executar' && ev.origemId===ator.id
         || caso.id==='ult_contragolpe_1' && ev.t==='efeitoResultado' && ev.tipo==='devolver_absorvido' && ev.origemId===ator.id;
       const tentativa = caso.id==='leitura_hesitacao' && (ev.t==='acaoIniciada'||ev.t==='acaoRecusada') && ev.tick>=inicio+12;
-      const chamado = quadrosDoChamado(caso.id, ev);
-      if (!daSkill && !movimento && !material && !respostaInimiga && !abertura && !tentativa && !testemunha && !anterior && !variacao && !chamado.length) continue;
+      const chamado = caso.grupo === 'arsenal' ? quadrosDoEventoDeArma(caso.id, ev) : quadrosDoChamado(caso.id, ev);
+      if (!daSkill && !movimento && !material && !respostaInimiga && !abertura && !tentativa && !testemunha && !anterior && !variacao && !chamado.length && !lancaDoServo) continue;
       instantesReais.push(...chamado);
       const f = fato(ev);
+      if (lancaDoServo) instantesReais.push({tick:ev.tick+3,etapa:'Lança do servo atravessa a presa'});
+      if (caso.id==='telecinese' && daSkill && ev.t==='deslocado') {
+        instantesReais.push({tick:ev.tick+6,etapa:ev.tick<inicio+600?'Arremesso em terreno livre':'Colisão com a parede'});
+      }
+      if (caso.id==='telecinese' && daSkill && ev.t==='efeitoAplicado' && ev.tipo==='atordoar') instantesReais.push({tick:ev.tick+12,etapa:'Atordoamento após a colisão'});
       if (caso.id === 'contencao' && ev.t === 'esquivou' && ev.alvoId === ator.id) instantesReais.push({tick: ev.tick + 2, etapa: 'Magia de fora barrada pelo urso'});
-      const chave = [f.t, f.id, f.tipo, f.alvo, f.motivo,f.resultado,'acaoId' in ev ? ev.acaoId : '', 'projetilId' in ev ? ev.projetilId : '', f.cura === 0 ? 'cheio' : ''].join('/');
+      const chave = [f.t, f.id, f.tipo, f.alvo, f.motivo,f.resultado,'acaoId' in ev ? ev.acaoId : '', 'projetilId' in ev ? ev.projetilId : '', f.cura === 0 ? 'cheio' : '', caso.grupo==='arsenal' && ev.t==='impacto' ? ev.tick : ''].join('/');
       if (!tipos.has(chave)) { tipos.add(chave); eventos.push(f); }
       if(ev.t==='projetilFim' && ev.defesa===caso.id) instantesReais.push({tick:ev.tick+2,etapa:caso.id==='ult_muralha_viva'?'Interceptação pelo portador da Muralha':'Interceptação do projétil pelo véu'});
       if (caso.id==='ult_muralha_viva' && ev.t==='projetilFim' && ev.interceptadoPor) instantesReais.push({tick:ev.tick-6,etapa:'Flecha se aproxima da guarda'});

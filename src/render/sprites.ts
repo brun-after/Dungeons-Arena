@@ -1,7 +1,7 @@
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
-import { doNecromante, pintarInvocacao } from './tom-dos-mortos';
+import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
 import { PosturasElementais } from './posturas-elementais';
@@ -40,7 +40,7 @@ import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
 import { quadroDoToken, type MomentoDoQuadro } from './quadro-membros';
-import { anelDaInvocacao, arcoNaElipse, desenharFolego } from './anel-invocacao';
+import { anelDeVida, arcoNaElipse, desenharFolego } from './anel-invocacao';
 import { petDoCompanheiro } from '../combat/pets';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
@@ -67,19 +67,6 @@ const PULSO_ARMA_MS = 2000;
 /** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
 const ALTURA_VISTA_DE_CIMA = 0.25;
 
-
-function anelDeVida(e: Entidade, estado: EstadoJogo) {
-  const inv = e.invocacao;
-  if (!inv) return null;
-  const necromante = doNecromante(estado, inv);
-  if (!necromante && !inv.pergaminho) return null;
-  const vida = Math.max(0, Math.min(1, e.hp / Math.max(1, e.hpMax)));
-  if (necromante) {
-    const anel = anelDaInvocacao(inv, estado.tick);
-    return { ...anel, fracao: Math.min(vida, anel.fracao) };
-  }
-  return { fracao: vida, cor: inv.dominado ? 0x8e44ad : 0x1abc9c, alpha: 0.9 };
-}
 
 /** Cor da barra de HP por faixa (§2.15). */
 export function corDoHp(fracao: number): number {
@@ -539,8 +526,7 @@ export class CamadaEntidades {
     const secundaria = e.aparencia?.secundaria;
     const reserva = !!secundaria && secundaria !== 'escudo';
     m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira,e.aparencia?.acabamentos?.arma_secundaria);
-    const f = escolha.fonte;
-    const topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
+    const topo = gira ? -alturaPx * 0.42 : escolha.fonte.ancoraY === 1 ? -alturaPx : -alturaPx * escolha.fonte.ancoraY * 0.9;
     m.topo = topoDosRotulosEmVoo(e, topo, -m.rig.raiz.position.y);
   }
 

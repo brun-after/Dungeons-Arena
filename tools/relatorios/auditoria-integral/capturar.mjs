@@ -97,7 +97,7 @@ try{
       const c=fila.shift();if(!c)break;
       try {
         if(erros.length)throw Error(erros.join(' | '));
-        const amplo = ['chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios','levante_profano','invocar_ossuario','leitura_feras_voltam','fusao_invocacao_no_fim','tempestade_de_penas','ceifa_de_almas'].includes(c.id) ||
+        const amplo = ['circulo_de_amparo','dizimo_vital','telecinese','purificacao','chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios','levante_profano','invocar_ossuario','leitura_feras_voltam','fusao_invocacao_no_fim','tempestade_de_penas','ceifa_de_almas'].includes(c.id) ||
           c.grupo==='geradas' && /\/(cone|linha|quadrado|ao_redor)$/.test(c.forma);
         const aereo = c.id === 'voo_arcano' || c.id === 'troca_de_companheiro';
         await aba.setViewportSize(aereo ? {width:560,height:382} : amplo?{width:520,height:332}:{width:448,height:256});
