@@ -1,0 +1,222 @@
+{
+ "id": "estilhaco_gelido",
+ "nome": "Estilhaço gélido",
+ "classe": "guerreiro",
+ "preset": "escultor_de_geada",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "escultor_de_geada"
+ ],
+ "rota": "Ação dirigida do preset escultor_de_geada",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "estilhaco_gelido"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "id": "estilhaco_gelido"
+  },
+  {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "estilhaco_gelido",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "estilhaco_gelido",
+   "tipo": "resfriado",
+   "fim": 169
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 43,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 53,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 109,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 175,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 169,
+ "pixelsCorpos": {
+  "criatura": 2434,
+  "observador": 2698
+ },
+ "assinaturaPixels": [
+  2246,
+  2405,
+  2360,
+  2206,
+  2214
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "escultor_de_geada",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "escultor_de_geada",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "escultor_de_geada",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 169
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 109,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "escultor_de_geada",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 169
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "escultor_de_geada",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "3b1f85bf7bb0cde62a1b1b22bded4a0dbc79f2420249f0b16cb87471e5177ba0",
+ "arquivo": "criaturas/estilhaco_gelido.webp"
+}

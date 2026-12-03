@@ -1,0 +1,286 @@
+{
+ "id": "invocar_lacaios",
+ "nome": "Chamar lacaios",
+ "classe": "guerreiro",
+ "preset": "boss",
+ "grupo": "criaturas",
+ "forma": "proprio/nenhuma",
+ "presets": [
+  "boss",
+  "rei_goblin"
+ ],
+ "rota": "Ação dirigida do preset boss",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "criatura",
+   "id": "invocar_lacaios"
+  },
+  {
+   "tick": 55,
+   "t": "invocou",
+   "id": "invocar_lacaios",
+   "x": 3,
+   "y": 5,
+   "resultado": "v2"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "invocar_lacaios",
+   "tipo": "invocar",
+   "fim": 55
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "criatura",
+   "id": "invocar_lacaios",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 67,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 1261,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1255,
+ "pixelsCorpos": {
+  "criatura": 8332,
+  "observador": 2678,
+  "v2": 150
+ },
+ "assinaturaPixels": [
+  2059,
+  2067,
+  2051,
+  2024,
+  2012,
+  2143
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "goblin",
+     "x": 3.12,
+     "y": 5.04,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 67,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 1000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "goblin",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 2,
+     "y": 6,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "goblin",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 2,
+     "y": 6,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 393
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "preset": "goblin",
+     "x": 5.95,
+     "y": 5.98,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 1261,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 2,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1447,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "4eb1b493107e2ac365ab9dfc0ce760085d16e0977ca75c120b51ee2ddbfc8c29",
+ "arquivo": "criaturas/invocar_lacaios.webp"
+}

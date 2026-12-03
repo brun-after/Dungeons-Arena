@@ -1,0 +1,185 @@
+{
+ "id": "punhal_das_sombras",
+ "nome": "Punhal das sombras",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "contato/nenhuma",
+ "legado": "Migrada para dreno_trevas",
+ "rota": "Migrada para dreno_trevas · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "punhal_das_sombras"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "punhal_das_sombras",
+   "dano": 27,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "punhal_das_sombras",
+   "tipo": "marcado",
+   "fim": 273
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 279,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 273,
+ "pixelsCorpos": {
+  "observador": 2631,
+  "hostil": 1238
+ },
+ "assinaturaPixels": [
+  2410,
+  2585,
+  2373,
+  2379
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 273
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 273
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 279,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "249d44860269b22403fc4b39722c1f88f8a11ce36a99fa60dbe9f89758839bfa",
+ "arquivo": "legadas/punhal_das_sombras.webp"
+}

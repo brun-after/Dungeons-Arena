@@ -1,0 +1,221 @@
+{
+ "id": "explosao_sagrado",
+ "nome": "Clarão",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "presets": [
+  "hierofante"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "explosao_sagrado"
+  },
+  {
+   "tick": 58,
+   "t": "projetilLancado",
+   "id": "explosao_sagrado"
+  },
+  {
+   "tick": 81,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "explosao_sagrado",
+   "dano": 23,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 81,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_sagrado",
+   "tipo": "consagrado",
+   "fim": 262
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 34,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 70,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 85,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 172,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 268,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 262,
+ "pixelsCorpos": {
+  "observador": 2628,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2415,
+  2558,
+  2585,
+  2336,
+  2349
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 70,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 85,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "consagrado",
+       "valor": 2,
+       "pct": 0,
+       "fim": 262
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 172,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "consagrado",
+       "valor": 2,
+       "pct": 0,
+       "fim": 262
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 268,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "d88144a2fcf3f232b1d22cdaf428e5ab194439227a6e8a7b7310df593253483c",
+ "arquivo": "comuns/explosao_sagrado.webp"
+}

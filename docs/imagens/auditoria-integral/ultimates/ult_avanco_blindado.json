@@ -1,0 +1,254 @@
+{
+ "id": "ult_avanco_blindado",
+ "nome": "Avanço blindado",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "ultimates",
+ "forma": "area/linha",
+ "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "ult_avanco_blindado"
+  },
+  {
+   "tick": 20,
+   "t": "deslocado",
+   "id": "ult_avanco_blindado"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_avanco_blindado",
+   "tipo": "avanco",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_avanco_blindado",
+   "tipo": "escudo",
+   "fim": 262
+  },
+  {
+   "tick": 20,
+   "t": "faseLancada",
+   "id": "ult_avanco_blindado"
+  },
+  {
+   "tick": 20,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "ult_avanco_blindado",
+   "dano": 33,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_avanco_blindado",
+   "tipo": "empurrao",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_avanco_blindado",
+   "tipo": "atordoar",
+   "fim": 36
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_avanco_blindado",
+   "tipo": "sangrando",
+   "fim": 260
+  },
+  {
+   "tick": 80,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ult_avanco_blindado",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 12,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 24,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 128,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 268,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 262,
+ "pixelsCorpos": {
+  "observador": 2603,
+  "hostil": 1207
+ },
+ "assinaturaPixels": [
+  2489,
+  2451,
+  2296,
+  2267
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 12,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 16,
+       "pct": 0,
+       "fim": 262
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 36
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 260
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 128,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 16,
+       "pct": 0,
+       "fim": 262
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1566,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 260
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 268,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "959127a6192ba932a926efc7d457a572f491fe0b59da8928e7554f88956a11ef",
+ "arquivo": "ultimates/ult_avanco_blindado.webp"
+}

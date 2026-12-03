@@ -1,0 +1,261 @@
+{
+ "id": "prisao_psiquico",
+ "nome": "Paralisia mental",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "prisao_psiquico"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "id": "prisao_psiquico"
+  },
+  {
+   "tick": 42,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "prisao_psiquico",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "prisao_psiquico",
+   "tipo": "atordoar",
+   "fim": 115
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "prisao_psiquico",
+   "tipo": "exposto",
+   "fim": 223
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "prisao_psiquico",
+   "tipo": "confuso",
+   "fim": 103
+  },
+  {
+   "tick": 132,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "prisao_psiquico",
+   "tipo": "iludido",
+   "fim": 312
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 37,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 46,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 150,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 318,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 312,
+ "pixelsCorpos": {
+  "observador": 2658,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2380,
+  2714,
+  2744,
+  2693,
+  2351
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 37,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 46,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 115
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 223
+      },
+      {
+       "tipo": "confuso",
+       "valor": 0,
+       "pct": 0,
+       "fim": 103
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 150,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 223
+      },
+      {
+       "tipo": "iludido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 312
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 318,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "5c454d39ed49c6a2fd52043fe06066022b9a9fe2971abb14f9b63373c16ca934",
+ "arquivo": "comuns/prisao_psiquico.webp"
+}

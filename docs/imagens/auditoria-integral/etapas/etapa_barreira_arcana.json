@@ -1,0 +1,251 @@
+{
+ "id": "etapa_barreira_arcana",
+ "nome": "Barreira arcana",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/ao_redor",
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "id": "etapa_barreira_arcana"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "aliado",
+   "id": "etapa_barreira_arcana",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "etapa_barreira_arcana",
+   "tipo": "escudo",
+   "fim": 243
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "etapa_barreira_arcana",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "etapa_barreira_arcana",
+   "tipo": "escudo",
+   "fim": 243
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 109,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 249,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 243,
+ "pixelsCorpos": {
+  "observador": 2629,
+  "hostil": 1222,
+  "aliado": 1824
+ },
+ "assinaturaPixels": [
+  2353,
+  2645,
+  2340,
+  2347
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 243
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 243
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 109,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 243
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 243
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 249,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "bd4db2b55f609b4329dabfab454557651d2a937616ee5f94140a395f01b41d31",
+ "arquivo": "etapas/etapa_barreira_arcana.webp"
+}

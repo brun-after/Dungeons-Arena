@@ -1,0 +1,260 @@
+{
+ "id": "mergulho",
+ "nome": "Ataque do companheiro",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "mergulho"
+  },
+  {
+   "tick": 67,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "atordoar",
+   "fim": 85
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "efeito_atrasado",
+   "fim": 67
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "enraizado",
+   "fim": 112
+  },
+  {
+   "tick": 103,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 103,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "dano_direto",
+   "fim": 103
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 71,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 90,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 118,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 112,
+ "pixelsCorpos": {
+  "observador": 1555,
+  "hostil": 1201,
+  "v1": 214
+ },
+ "assinaturaPixels": [
+  2382,
+  2496,
+  2418,
+  2506
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.34,
+     "y": 5.45,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 71,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      },
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 112
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 90,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 112
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 118,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1546,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "40ff6173071c2c218c5c3db8a73b41d95bb41681899df89fa0cb2e288045a437",
+ "arquivo": "classes/mergulho.webp"
+}

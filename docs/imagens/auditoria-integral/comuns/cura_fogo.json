@@ -1,0 +1,160 @@
+{
+ "id": "cura_fogo",
+ "nome": "Cauterizar",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "aliado",
+   "id": "cura_fogo"
+  },
+  {
+   "tick": 43,
+   "t": "impacto",
+   "alvo": "aliado",
+   "id": "cura_fogo",
+   "dano": 0,
+   "cura": 8,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 47,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 59,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2627,
+  "hostil": 1209,
+  "aliado": 1818
+ },
+ "assinaturaPixels": [
+  2375,
+  2666,
+  2574
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "e34734e73bf5a749c6d9c2bee20d246c825b9320aa95b2e9e4a5321b25bbacc7",
+ "arquivo": "comuns/cura_fogo.webp"
+}

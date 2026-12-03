@@ -1,0 +1,304 @@
+{
+ "id": "armadilha_raio",
+ "nome": "Fio elétrico",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "armadilha_raio"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "id": "armadilha_raio"
+  },
+  {
+   "tick": 39,
+   "t": "armadilhaArmada",
+   "id": "armadilha_raio",
+   "x": 6,
+   "y": 6
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "armadilha_raio",
+   "tipo": "armadilha",
+   "fim": 39
+  },
+  {
+   "tick": 39,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "armadilha_raio",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "armadilha_raio",
+   "tipo": "silenciar",
+   "fim": 85
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "armadilha_raio",
+   "tipo": "atordoar",
+   "fim": 87
+  },
+  {
+   "tick": 39,
+   "t": "armadilhaDisparou",
+   "alvo": "hostil",
+   "id": "armadilha_raio",
+   "x": 6,
+   "y": 6
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 16,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 33,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 41,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 43,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 63,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 93,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 87,
+ "pixelsCorpos": {
+  "observador": 2657,
+  "hostil": 1197
+ },
+ "assinaturaPixels": [
+  2354,
+  2616,
+  2630,
+  2635,
+  2394,
+  2359
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 33,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1403,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 87
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1403,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 87
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 63,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1403,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 87
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 93,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1403,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "aa0f354dad9891da9b9ad547af7f4e219bffa661a07cf2ef7c84733219b615b8",
+ "arquivo": "comuns/armadilha_raio.webp"
+}

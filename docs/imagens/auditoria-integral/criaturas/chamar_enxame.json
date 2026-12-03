@@ -1,0 +1,278 @@
+{
+ "id": "chamar_enxame",
+ "nome": "Chamar enxame",
+ "classe": "guerreiro",
+ "preset": "mae_colmeia",
+ "grupo": "criaturas",
+ "forma": "proprio/nenhuma",
+ "presets": [
+  "mae_colmeia"
+ ],
+ "rota": "Ação dirigida do preset mae_colmeia",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "criatura",
+   "id": "chamar_enxame"
+  },
+  {
+   "tick": 55,
+   "t": "invocou",
+   "id": "chamar_enxame",
+   "x": 3,
+   "y": 5,
+   "resultado": "v2"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "chamar_enxame",
+   "tipo": "invocar",
+   "fim": 55
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "criatura",
+   "id": "chamar_enxame",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 67,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 1261,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1255,
+ "pixelsCorpos": {
+  "criatura": 21784,
+  "observador": 2681,
+  "v2": 1346
+ },
+ "assinaturaPixels": [
+  2067,
+  2121,
+  2094,
+  2080,
+  2049,
+  2065
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 3.12,
+     "y": 5.04,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 67,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 4,
+     "y": 6,
+     "hp": 1000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 2,
+     "y": 6,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 2,
+     "y": 6,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 5.95,
+     "y": 5.98,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 1261,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 2,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1255,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "7b78befef93aefbae74c6e3e77e49c690bc56c6725f74add14773a5e6d84e58a",
+ "arquivo": "criaturas/chamar_enxame.webp"
+}

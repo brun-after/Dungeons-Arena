@@ -1,0 +1,167 @@
+{
+ "id": "basico_composto",
+ "nome": "Leque",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "basico_composto"
+  },
+  {
+   "tick": 35,
+   "t": "projetilLancado",
+   "id": "basico_composto"
+  },
+  {
+   "tick": 44,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "basico_composto",
+   "dano": 14,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 21,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 40,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 48,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 60,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1538,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2348,
+  2675,
+  2588,
+  2481
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 21,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 40,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1586,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 60,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1586,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "30422e1480351ca89891bd596c49a9a4191eaf45788f955a1ce48a8a05a18d66",
+ "arquivo": "arsenal/basico_composto.webp"
+}

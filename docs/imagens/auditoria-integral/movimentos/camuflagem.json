@@ -1,0 +1,157 @@
+{
+ "id": "camuflagem",
+ "nome": "camuflagem",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "movimentos",
+ "forma": "camuflagem",
+ "rota": "Comando de movimento da classe",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "movimentoClasse",
+   "tipo": "inicio"
+  },
+  {
+   "tick": 22,
+   "t": "movimentoClasse",
+   "tipo": "fim"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Início"
+  },
+  {
+   "tick": 7,
+   "etapa": "Em movimento"
+  },
+  {
+   "tick": 13,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 28,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 361,
+ "pixelsCorpos": {
+  "observador": 1844,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2287,
+  2302,
+  2323,
+  2261
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 7,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.09,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 13,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.2,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 28,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.65,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "8246875706be7692217e601d08638d77aef389255a289222ca11991697d4a5e5",
+ "arquivo": "movimentos/camuflagem.webp"
+}

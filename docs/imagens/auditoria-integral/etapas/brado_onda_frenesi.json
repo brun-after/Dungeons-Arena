@@ -1,0 +1,205 @@
+{
+ "id": "brado_onda_frenesi",
+ "nome": "Brado (onda no Frenesi)",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/ao_redor",
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "id": "brado_onda_frenesi"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "brado_onda_frenesi",
+   "dano": 25,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "deslocado",
+   "id": "brado_onda_frenesi"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "brado_onda_frenesi",
+   "tipo": "empurrao",
+   "fim": 1
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "brado_onda_frenesi",
+   "tipo": "sangrando",
+   "fim": 241
+  },
+  {
+   "tick": 61,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "brado_onda_frenesi",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 109,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 247,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 241,
+ "pixelsCorpos": {
+  "observador": 2644,
+  "hostil": 1239
+ },
+ "assinaturaPixels": [
+  2340,
+  2332,
+  2385,
+  2373
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 241
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 109,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 241
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 247,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "0a09fea56adc9e925e6886469e81029b66a4eee9cb8c175b3563e80320002339",
+ "arquivo": "etapas/brado_onda_frenesi.webp"
+}

@@ -1,0 +1,222 @@
+{
+ "id": "redemoinho",
+ "nome": "Redemoinho",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/ao_redor",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "redemoinho"
+  },
+  {
+   "tick": 33,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "redemoinho",
+   "dano": 23,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "redemoinho",
+   "tipo": "escudo_acumulado",
+   "fim": 335
+  },
+  {
+   "tick": 33,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "redemoinho",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 1
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "redemoinho",
+   "tipo": "cura",
+   "fim": 33
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "redemoinho",
+   "tipo": "exposto",
+   "fim": 214
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 37,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 141,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 341,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 335,
+ "pixelsCorpos": {
+  "observador": 2635,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2450,
+  2539,
+  2335,
+  2330
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 897,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 37,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 898,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 2,
+       "pct": 10,
+       "fim": 335
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 214
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 141,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 898,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 2,
+       "pct": 10,
+       "fim": 335
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 214
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 341,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 898,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "ad77a5695c223efb316747ccb0ccb3757c6f35856ca979394e516835b717e969",
+ "arquivo": "classes/redemoinho.webp"
+}

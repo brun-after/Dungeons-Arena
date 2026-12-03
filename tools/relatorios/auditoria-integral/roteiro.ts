@@ -1,0 +1,118 @@
+import type { EventoSimulacao } from '../../../src/core/eventos-simulacao';
+import { montarCombate } from './combate';
+import type { Caso } from './catalogo';
+import { duracaoMinimaCondicional, quadrosCondicionais } from './condicionais';
+
+export interface Quadro { tick: number; etapa: string }
+export interface Fato { tick: number; t: string; alvo?: string; tipo?: string; dano?: number; cura?: number; fim?: number; id?: string; motivo?: string; x?: number; y?: number; atingidos?: number; resultado?: string }
+export function fato(ev: EventoSimulacao): Fato {
+  return { tick: ev.tick, t: ev.t, ...('alvoId' in ev && ev.alvoId ? { alvo: ev.alvoId } : {}),
+    ...('acaoId' in ev && ev.acaoId ? {acaoId:ev.acaoId}:{}), ...('fonteId' in ev && ev.fonteId ? {fonte:ev.fonteId}:{}),
+    ...(ev.t==='faseLancada' ? {origem:ev.origem,mira:ev.mira,celulas:ev.celulas}:{}),
+    ...('habilidadeId' in ev && ev.habilidadeId ? { id: ev.habilidadeId } : {}),
+    ...('tipo' in ev ? { tipo: ev.tipo } : {}), ...('fase' in ev ? { tipo: ev.fase } : {}),
+    ...('dano' in ev ? { dano: ev.dano } : {}), ...('cura' in ev ? { cura: ev.cura } : {}),
+    ...('ateTick' in ev ? { fim: ev.ateTick } : {}), ...('motivo' in ev && ev.motivo ? { motivo: ev.motivo } : {}),
+    ...('x' in ev ? {x:ev.x} : {}), ...('y' in ev ? {y:ev.y} : {}),
+    ...('atingidos' in ev ? {atingidos:Array.isArray(ev.atingidos)?ev.atingidos.length:ev.atingidos} : {}), ...(ev.t==='invocou' ? {resultado:ev.id} : {}),
+    ...(ev.t==='obraSurgiu' ? {resultado:ev.preset} : {}), ...(ev.t==='impacto' ? {resultado:ev.falha?'falha':ev.imune?'imune':'acerto'} : {}) };
+}
+export function roteiro(caso: Caso) {
+  const c = montarCombate(caso);
+  const { es, hab, ator, inicio } = c;
+  const ok = c.iniciar();
+  const eventos: Fato[] = [];
+  const tipos = new Set<string>();
+  let preparo = 0, lib = inicio, voo = 0, impacto = 0, fim = 0, fimMov = 0, ultimo = inicio;
+  let reflexo=0, obra=0, nascimento=0, plantio=0, estouro=0, pisada=0;
+  let atordoamento = 0;
+  const retornos: number[] = [];
+  const teto = inicio + 7500;
+  let limite = inicio + Math.max(duracaoMinimaCondicional(caso.id), caso.grupo === 'movimentos' ? 365 : Math.max(150, Math.ceil((hab?.conjuracaoMs ?? 0) / (1000/60)) + 150));
+  const ler = () => {
+    for (const ev of c.eventos.splice(0)) {
+      const daSkill = 'habilidadeId' in ev && ev.habilidadeId === caso.id;
+      const movimento = ev.t === 'movimentoClasse' && ev.mov === caso.id;
+      const material = (ev.t === 'vidroRefletiu' || ev.t === 'obraSurgiu') && ev.fonteId === ator.id;
+      const respostaInimiga=['contragolpe','postura_de_aparo','seiva_corrosiva','pressagio'].includes(caso.id)
+        && ev.t==='impacto' && ev.alvoId===ator.id;
+      if (!daSkill && !movimento && !material && !respostaInimiga) continue;
+      const f = fato(ev);
+      const chave = [f.t, f.tipo, f.alvo, f.motivo,'acaoId' in ev ? ev.acaoId : '', f.cura === 0 ? 'cheio' : ''].join('/');
+      if (!tipos.has(chave)) { tipos.add(chave); eventos.push(f); }
+      if(respostaInimiga && !daSkill)continue;
+      ultimo = Math.max(ultimo, ev.tick);
+      if (ev.t === 'acaoIniciada' && ev.inicioTick === inicio) { preparo = ev.lancamentoTick - ev.inicioTick; lib = ev.lancamentoTick; }
+      if(ev.t==='vidroRefletiu') reflexo ||= ev.tick;
+      if(ev.t==='obraSurgiu') obra ||= ev.tick;
+      if(ev.t==='invocou') nascimento ||= ev.tick;
+      if(ev.t==='soloCriado') plantio ||= ev.tick;
+      if(ev.t==='soloPulsou') estouro ||= ev.tick;
+      if(ev.t==='armadilhaDisparou') pisada ||= ev.tick;
+      if(ev.t==='efeitoAplicado' && ev.tipo==='atordoar') atordoamento ||= ev.tick;
+      if(ev.t==='efeitoResultado' && ev.tipo==='cura' && (caso.id==='raio_vampirico' || caso.id==='cura_trevas')) retornos.push(ev.tick);
+      if (ev.t === 'faseLancada' || ev.t === 'projetilLancado' || ev.t === 'soloCriado') { if (ev.t === 'projetilLancado') voo ||= ev.tick; }
+      if (ev.t === 'impacto' || ev.t === 'efeitoAplicado' || ev.t === 'soloPulsou') impacto ||= ev.tick;
+      if (ev.t === 'efeitoAplicado' && ev.ateTick > ev.tick + 1) fim = Math.max(fim, ev.ateTick);
+      if (ev.t === 'movimentoClasse' && ev.fase === 'fim') fimMov = ev.tick;
+    }
+    for (const campo of es.camposTaticos ?? []) if (campo.habilidadeId === caso.id) fim = Math.max(fim, campo.ateTick);
+    for (const a of es.armadilhas) if (a.habilidadeId === caso.id) fim = Math.max(fim, a.ateTick);
+    for (const f of es.atrasados) if (f.habilidadeId === caso.id) limite = Math.max(limite, f.disparaTick + 12);
+    if (ator.movimentoClasse?.modo?.id === caso.id) fim = Math.max(fim, ator.movimentoClasse.modo.ateTick ?? 0);
+    if (es.tick < inicio + 90) {
+      for (const e of es.entidades) if (e.invocacao?.donoId === ator.id && e.invocacao.criadoTick >= inicio && e.invocacao.expiraTick < teto) fim = Math.max(fim, e.invocacao.expiraTick);
+    }
+    limite = Math.min(teto, Math.max(limite, fim + 8));
+  };
+  ler();
+  if (caso.grupo === 'passivas' || !ok) limite = inicio + 8;
+  while (es.tick < limite) { c.passo(); ler(); }
+  const quadros: Quadro[] = [];
+  const adicionar = (tick: number, etapa: string) => {
+    const q = Math.min(teto, Math.max(inicio, Math.round(tick)));
+    if (!quadros.some(f => f.tick === q)) quadros.push({ tick: q, etapa });
+  };
+  if (!ok || caso.grupo === 'passivas') {
+    adicionar(inicio, caso.grupo === 'passivas' ? 'Estado sem conjuração' : 'Tentativa de comando');
+    adicionar(inicio + 8, eventos.find(e => e.t === 'acaoRecusada')?.motivo ?? 'Sem fase visual própria');
+  } else {
+    adicionar(preparo > 3 ? inicio + preparo * 0.58 : inicio, preparo > 3 ? 'Conjuração' : caso.grupo === 'etapas' ? 'Antes da etapa' : 'Início');
+    if (voo && impacto > voo + 4) adicionar((voo + impacto)/2, 'Em voo');
+    if (impacto) adicionar(impacto + 4, 'Primeiro resultado');
+    else adicionar(lib + 6, caso.grupo === 'movimentos' ? 'Em movimento' : 'Liberação');
+    if (fim > (impacto || lib) + 25 || fimMov) {
+      const termino = fimMov || fim;
+      adicionar(Math.min(termino - 1, (impacto || lib) + Math.max(12, Math.min(108, (termino-(impacto || lib))*0.5))), 'Sustentação');
+      adicionar(termino + 6, termino > teto ? 'Ainda ativo no limite' : 'Após o fim');
+    } else {
+      adicionar(Math.max(impacto, lib, ultimo) + 16, 'Desfecho');
+    }
+    for (const q of quadrosCondicionais(caso.id,inicio,lib)) {
+      if (retornos.length && /uso, portador/.test(q.etapa)) continue;
+      adicionar(q.tick,q.etapa);
+    }
+    for(const [i,r] of retornos.slice(0,2).entries()) adicionar(r+12,i===0?'Retorno com vida faltando':'Retorno testado com vida cheia');
+    if(pisada) adicionar(pisada+2,'Disparo ao pisar');
+    if(caso.id==='golpe_demoniaco' && atordoamento) adicionar(atordoamento+6,'Durante o atordoamento atrasado');
+    if(['etapa_glifos_arcanos','etapa_onda_de_laminas','etapa_saraivada','etapa_grito_de_guerra','etapa_unguento_do_cacador','etapa_parede_de_escudos','etapa_cerca_de_armadilhas'].includes(caso.id)) {
+      adicionar((impacto || lib)+3,'Abertura do veículo'); adicionar((impacto || lib)+7,'Trajetória e desenho do veículo');
+    }
+    if(reflexo) adicionar(reflexo+3,'Ricochete na parede');
+    if(obra) adicionar(obra+8,'Obra materializada');
+    if(nascimento) adicionar(nascimento+12,'Nascimento do reforço');
+    if(nascimento || obra) adicionar(Math.max(inicio+144,ultimo < inicio+150 ? ultimo + 20 : inicio+144),'Portador afastado da criação');
+    if(caso.id==='armar_teia' || caso.id==='runa_do_medroso') adicionar(inicio+90,'Armada no piso vazio');
+    if(caso.id==='golpe_viscoso') adicionar(inicio+119,'Passada depois do acerto');
+    if(caso.grupo==='movimentos' && ['ancora_runica','posto_dos_mortos','disparada'].includes(caso.id)) {
+      adicionar(inicio+16,'Antes do segundo comando'); adicionar(inicio+26,'Depois do segundo comando');
+    }
+    if(caso.id.startsWith('cogumelo_bomba') && plantio && estouro) {
+      adicionar(plantio+3,'Fungo plantado'); adicionar(estouro-8,'Fungo armado, presa afastada'); adicionar(estouro+3,'Detonação do piso');
+    }
+    if(caso.id==='postura_terra') adicionar(lib+144,'Escudo consumido; botas em atolado');
+    if(caso.id==='postura_raio') adicionar(lib+141,'Sobrecarga durante a caminhada');
+    if(caso.id==='postura_sagrado') { adicionar(lib+64,'Pulso com vida faltando'); adicionar(lib+124,'Pulso previsto com vida cheia'); }
+  }
+  return { rota: c.rota, ok, inicio, eventos, quadros: quadros.sort((a,b) => a.tick - b.tick), estadoAte: fim || null };
+}

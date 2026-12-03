@@ -1,0 +1,223 @@
+{
+ "id": "faisca_da_bobina",
+ "nome": "Faísca da bobina",
+ "classe": "guerreiro",
+ "preset": "bobinadora",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "bobinadora",
+  "maquinista_voltaico"
+ ],
+ "rota": "Ação dirigida do preset bobinadora",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "faisca_da_bobina"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "id": "faisca_da_bobina"
+  },
+  {
+   "tick": 46,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "faisca_da_bobina",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 46,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "faisca_da_bobina",
+   "tipo": "eletrizado",
+   "fim": 166
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 42,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 50,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 106,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 172,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 166,
+ "pixelsCorpos": {
+  "criatura": 961,
+  "observador": 2699
+ },
+ "assinaturaPixels": [
+  2190,
+  2373,
+  2335,
+  2198,
+  2183
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bobinadora",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bobinadora",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 50,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bobinadora",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 166
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 106,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bobinadora",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 166
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 172,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bobinadora",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "114b17e8a45bbf3262dfd700bef0959a42474e7c45f99b2304db38c73ed7ef92",
+ "arquivo": "criaturas/faisca_da_bobina.webp"
+}

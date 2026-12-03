@@ -1,0 +1,243 @@
+{
+ "id": "grito_do_falcao",
+ "nome": "Grito do falcão",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "grito_do_falcao"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "grito_do_falcao",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "grito_do_falcao",
+   "tipo": "exposto",
+   "fim": 361
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "grito_do_falcao",
+   "tipo": "sem_ataque",
+   "fim": 64
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "grito_do_falcao",
+   "tipo": "enraizado",
+   "fim": 121
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 8,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 65,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 169,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 367,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 361,
+ "pixelsCorpos": {
+  "observador": 1564,
+  "hostil": 1207,
+  "v1": 192
+ },
+ "assinaturaPixels": [
+  2403,
+  2471,
+  2439,
+  2376
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 8,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.96,
+     "y": 5.32,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1586,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 15,
+       "fim": 361
+      },
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 121
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 169,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 15,
+       "fim": 361
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 367,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1528,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "4ea0c8e6a80fcab732b9bbbfd023d191467251bf71441f5a6b95a6914d8b8ba2",
+ "arquivo": "classes/grito_do_falcao.webp"
+}

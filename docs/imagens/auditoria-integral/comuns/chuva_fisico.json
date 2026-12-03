@@ -1,0 +1,221 @@
+{
+ "id": "chuva_fisico",
+ "nome": "Chuva de lâminas",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "presets": [
+  "almirante_dos_ventos"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "chuva_fisico"
+  },
+  {
+   "tick": 39,
+   "t": "projetilLancado",
+   "id": "chuva_fisico"
+  },
+  {
+   "tick": 79,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "chuva_fisico",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 79,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "chuva_fisico",
+   "tipo": "exposto",
+   "fim": 260
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 23,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 83,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 171,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 269,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 263,
+ "pixelsCorpos": {
+  "observador": 2620,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2413,
+  2602,
+  2383,
+  2337,
+  2355
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 83,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 263
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 171,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 263
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 269,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "6f77b94a8b1da1b1779c5cbb5564b6ca6cb0bd2276b2787a3c95acc1ff614485",
+ "arquivo": "comuns/chuva_fisico.webp"
+}

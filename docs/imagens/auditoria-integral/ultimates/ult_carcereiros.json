@@ -1,0 +1,240 @@
+{
+ "id": "ult_carcereiros",
+ "nome": "Carcereiros",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "ultimates",
+ "forma": "area/ao_redor",
+ "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "ult_carcereiros"
+  },
+  {
+   "tick": 20,
+   "t": "faseLancada",
+   "id": "ult_carcereiros"
+  },
+  {
+   "tick": 20,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "ult_carcereiros",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 20,
+   "t": "deslocado",
+   "id": "ult_carcereiros"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcereiros",
+   "tipo": "puxao",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcereiros",
+   "tipo": "enraizado",
+   "fim": 111
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 12,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 24,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 66,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 117,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 111,
+ "pixelsCorpos": {
+  "observador": 2653,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2304,
+  2371,
+  2295,
+  2238
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 12,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 10,
+       "pct": 0,
+       "fim": 263
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 130
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 111
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 66,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 10,
+       "pct": 0,
+       "fim": 263
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 130
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 111
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 117,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.49,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 10,
+       "pct": 0,
+       "fim": 263
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 130
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "2517d25bb3aad669ec6c22eaf597daecb6be929e82a0489bde2557a325727aea",
+ "arquivo": "ultimates/ult_carcereiros.webp"
+}

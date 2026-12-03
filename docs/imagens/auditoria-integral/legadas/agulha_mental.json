@@ -1,0 +1,185 @@
+{
+ "id": "agulha_mental",
+ "nome": "Agulha mental",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "projetil/nenhuma",
+ "legado": "Migrada para marca_psiquico",
+ "rota": "Migrada para marca_psiquico · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "agulha_mental"
+  },
+  {
+   "tick": 19,
+   "t": "projetilLancado",
+   "id": "agulha_mental"
+  },
+  {
+   "tick": 27,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "agulha_mental",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 27,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "agulha_mental",
+   "tipo": "dano_direto",
+   "dano": 6,
+   "cura": 0
+  },
+  {
+   "tick": 27,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "agulha_mental",
+   "tipo": "dano_direto",
+   "fim": 27
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 31,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 43,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2644,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2362,
+  2722,
+  2733,
+  2636
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "4b6f51164e00dd0f17e4a902cd9e683c450c0f0584e33d8107840471ed7dfaec",
+ "arquivo": "legadas/agulha_mental.webp"
+}

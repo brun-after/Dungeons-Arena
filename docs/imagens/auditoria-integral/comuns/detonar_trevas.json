@@ -1,0 +1,250 @@
+{
+ "id": "detonar_trevas",
+ "nome": "Pilar profano",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "detonar_trevas"
+  },
+  {
+   "tick": 46,
+   "t": "projetilLancado",
+   "id": "detonar_trevas"
+  },
+  {
+   "tick": 69,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "detonar_trevas",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 69,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "detonar_trevas",
+   "tipo": "marcado",
+   "fim": 250
+  },
+  {
+   "tick": 69,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "detonar_trevas",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 69,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "detonar_trevas",
+   "tipo": "cura",
+   "fim": 69
+  },
+  {
+   "tick": 69,
+   "t": "soloCriado",
+   "id": "detonar_trevas",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 123,
+   "t": "soloPulsou",
+   "id": "detonar_trevas",
+   "x": 7,
+   "y": 6,
+   "atingidos": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 27,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 58,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 73,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 160,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 256,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 250,
+ "pixelsCorpos": {
+  "observador": 2607,
+  "hostil": 1196
+ },
+ "assinaturaPixels": [
+  2476,
+  2679,
+  2771,
+  2487,
+  2478
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 27,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1403,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1403,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 73,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1385,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 250
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0
+  },
+  {
+   "tick": 160,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1385,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 250
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0
+  },
+  {
+   "tick": 256,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1385,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "c23792018811bb5f04d2da90c2d25f89baa2040cedf8b831b1535a0c24cd5994",
+ "arquivo": "comuns/detonar_trevas.webp"
+}

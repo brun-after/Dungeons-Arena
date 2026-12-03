@@ -1,0 +1,170 @@
+{
+ "id": "fio_cortante",
+ "nome": "Fio cortante",
+ "classe": "guerreiro",
+ "preset": "marionetista",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "marionetista"
+ ],
+ "rota": "Ação dirigida do preset marionetista",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "fio_cortante"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "id": "fio_cortante"
+  },
+  {
+   "tick": 47,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "fio_cortante",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 42,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 51,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 63,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "criatura": 1716,
+  "observador": 2666
+ },
+ "assinaturaPixels": [
+  2235,
+  2372,
+  2323,
+  2310
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "marionetista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "marionetista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 51,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "marionetista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 63,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "marionetista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "4a782dd0672ae005814e2b5fffdf2c091349707a39e8d2aacc274adebc326b09",
+ "arquivo": "criaturas/fio_cortante.webp"
+}

@@ -1,0 +1,99 @@
+{
+ "id": "pele_de_pedra",
+ "nome": "Pele de pedra",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "passivas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para escudo_terra",
+ "rota": "Passiva equipada ou conhecida; tentativa de conjurar",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "passivaDefinida",
+   "id": "pele_de_pedra"
+  },
+  {
+   "tick": 1,
+   "t": "acaoRecusada",
+   "id": "pele_de_pedra",
+   "motivo": "sem_habilidade"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Estado sem conjuração"
+  },
+  {
+   "tick": 9,
+   "etapa": "sem_habilidade"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2614,
+  "hostil": 1212
+ },
+ "assinaturaPixels": [
+  2101,
+  2049
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 103,
+     "hpMax": 103,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 9,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 103,
+     "hpMax": 103,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "ebf73e00cd665b58e4453fdeec8478e5f9ae610558700bf67f88665ba6ef4a80",
+ "arquivo": "passivas/pele_de_pedra.webp"
+}

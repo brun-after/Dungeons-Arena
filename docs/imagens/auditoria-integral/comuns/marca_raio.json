@@ -1,0 +1,239 @@
+{
+ "id": "marca_raio",
+ "nome": "Para-raios",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "marca_raio"
+  },
+  {
+   "tick": 19,
+   "t": "projetilLancado",
+   "id": "marca_raio"
+  },
+  {
+   "tick": 48,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "marca_raio",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 48,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "marca_raio",
+   "tipo": "eletrizado",
+   "fim": 320
+  },
+  {
+   "tick": 48,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "marca_raio",
+   "tipo": "exposto",
+   "fim": 410
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 34,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 52,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 156,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 416,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 410,
+ "pixelsCorpos": {
+  "observador": 2635,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2355,
+  2634,
+  2613,
+  2355,
+  2376
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 52,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 320
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 10,
+       "fim": 410
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 156,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 320
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 10,
+       "fim": 410
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 416,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "b86107ee4f44c43611e507576d58cbead0056f91e22ded9204dc5c3221cfcfb0",
+ "arquivo": "comuns/marca_raio.webp"
+}

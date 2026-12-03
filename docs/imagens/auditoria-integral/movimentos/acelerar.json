@@ -1,0 +1,122 @@
+{
+ "id": "acelerar",
+ "nome": "acelerar",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "movimentos",
+ "forma": "acelerar",
+ "rota": "Comando de movimento da classe",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "movimentoClasse",
+   "tipo": "inicio"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Início"
+  },
+  {
+   "tick": 7,
+   "etapa": "Em movimento"
+  },
+  {
+   "tick": 17,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1739,
+  "hostil": 1207
+ },
+ "assinaturaPixels": [
+  2273,
+  2308,
+  2279
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 7,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.15,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.48,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "2e756378d4a57a9e156427ee6e088e6feeefb8566f713c22bfad63c2538e159b",
+ "arquivo": "movimentos/acelerar.webp"
+}

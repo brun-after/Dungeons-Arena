@@ -1,0 +1,278 @@
+{
+ "id": "raio_vampirico",
+ "nome": "Raio vampírico",
+ "classe": "guerreiro",
+ "preset": "bruxa_do_pantano",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "bruxa_do_pantano",
+  "necromante_ancestral",
+  "espectro_tempestade"
+ ],
+ "rota": "Ação dirigida do preset bruxa_do_pantano",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "raio_vampirico"
+  },
+  {
+   "tick": 32,
+   "t": "projetilLancado",
+   "id": "raio_vampirico"
+  },
+  {
+   "tick": 50,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "raio_vampirico",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 50,
+   "t": "efeitoResultado",
+   "alvo": "criatura",
+   "id": "raio_vampirico",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 50,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "raio_vampirico",
+   "tipo": "cura",
+   "fim": 50
+  },
+  {
+   "tick": 641,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "raio_vampirico"
+  },
+  {
+   "tick": 672,
+   "t": "projetilLancado",
+   "id": "raio_vampirico"
+  },
+  {
+   "tick": 690,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "raio_vampirico",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 690,
+   "t": "efeitoResultado",
+   "alvo": "criatura",
+   "id": "raio_vampirico",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 19,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 54,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 62,
+   "etapa": "Retorno com vida faltando"
+  },
+  {
+   "tick": 702,
+   "etapa": "Retorno testado com vida cheia"
+  },
+  {
+   "tick": 706,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "criatura": 4795,
+  "observador": 2681
+ },
+ "assinaturaPixels": [
+  2276,
+  2460,
+  2348,
+  2352,
+  2362,
+  2285
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 19,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bruxa_do_pantano",
+     "x": 4,
+     "y": 6,
+     "hp": 1000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bruxa_do_pantano",
+     "x": 4,
+     "y": 6,
+     "hp": 1000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 54,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bruxa_do_pantano",
+     "x": 4,
+     "y": 6,
+     "hp": 1002,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 62,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bruxa_do_pantano",
+     "x": 4,
+     "y": 6,
+     "hp": 1002,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 702,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bruxa_do_pantano",
+     "x": 4,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 706,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "bruxa_do_pantano",
+     "x": 4,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "f6093ef9b9b254b7188f36a875fbc2030cffe3d383880848eefd301e698cbe81",
+ "arquivo": "criaturas/raio_vampirico.webp"
+}

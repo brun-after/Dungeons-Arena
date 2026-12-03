@@ -1,0 +1,242 @@
+{
+ "id": "chuva_fogo",
+ "nome": "Chuva de meteoros",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "chuva_fogo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "id": "chuva_fogo"
+  },
+  {
+   "tick": 93,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "chuva_fogo",
+   "dano": 16,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 93,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "chuva_fogo",
+   "tipo": "queimando",
+   "fim": 229
+  },
+  {
+   "tick": 93,
+   "t": "soloCriado",
+   "id": "chuva_fogo",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 138,
+   "t": "soloPulsou",
+   "id": "chuva_fogo",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 153,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "chuva_fogo",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 38,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 79,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 97,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 201,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 460,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 454,
+ "pixelsCorpos": {
+  "observador": 2610,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2462,
+  2676,
+  2592,
+  2631,
+  2350
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 79,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 97,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1584,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 229
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0
+  },
+  {
+   "tick": 201,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 319
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0
+  },
+  {
+   "tick": 460,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "6c231e10a3c198f233a2a02f62cc3368f61cbf55f5cc555343caef3dcfe8431e",
+ "arquivo": "comuns/chuva_fogo.webp"
+}

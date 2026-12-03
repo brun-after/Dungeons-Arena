@@ -1,0 +1,218 @@
+{
+ "id": "explosao_raio",
+ "nome": "Trovão",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "explosao_raio"
+  },
+  {
+   "tick": 71,
+   "t": "projetilLancado",
+   "id": "explosao_raio"
+  },
+  {
+   "tick": 100,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "explosao_raio",
+   "dano": 26,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 100,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_raio",
+   "tipo": "eletrizado",
+   "fim": 213
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 42,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 86,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 104,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 157,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 219,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 213,
+ "pixelsCorpos": {
+  "observador": 2642,
+  "hostil": 1202
+ },
+ "assinaturaPixels": [
+  2428,
+  2615,
+  2449,
+  2333,
+  2323
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 86,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 104,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 213
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 157,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 213
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 219,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "2f78297b19246e43918613faf5e711ca88cd483d62b3e98e87f9be91d6434ec5",
+ "arquivo": "comuns/explosao_raio.webp"
+}

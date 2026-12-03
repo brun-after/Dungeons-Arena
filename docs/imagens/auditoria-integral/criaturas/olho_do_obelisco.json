@@ -1,0 +1,243 @@
+{
+ "id": "olho_do_obelisco",
+ "nome": "Olho do obelisco",
+ "classe": "guerreiro",
+ "preset": "obelisco_vigia",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "obelisco_vigia"
+ ],
+ "rota": "Ação dirigida do preset obelisco_vigia",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "olho_do_obelisco"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "id": "olho_do_obelisco"
+  },
+  {
+   "tick": 53,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "olho_do_obelisco",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 53,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "olho_do_obelisco",
+   "tipo": "atolado",
+   "fim": 173
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 45,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 57,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 113,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 179,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 173,
+ "pixelsCorpos": {
+  "criatura": 3411,
+  "observador": 2629
+ },
+ "assinaturaPixels": [
+  2235,
+  2442,
+  2332,
+  2220,
+  2233
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "obelisco_vigia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 48
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 45,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "obelisco_vigia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 78
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 57,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "obelisco_vigia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 173
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 113,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "obelisco_vigia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 173
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 179,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "obelisco_vigia",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 198
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "03cdfb4bbf097ad8243d4eab295e5790737ec1b22d02fb86a754752a71cff499",
+ "arquivo": "criaturas/olho_do_obelisco.webp"
+}

@@ -1,0 +1,233 @@
+{
+ "id": "amarra_gelo",
+ "nome": "Convergência gélida",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "amarra_gelo"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "id": "amarra_gelo"
+  },
+  {
+   "tick": 46,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "amarra_gelo",
+   "dano": 11,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 46,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "amarra_gelo",
+   "tipo": "resfriado",
+   "fim": 182
+  },
+  {
+   "tick": 46,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "amarra_gelo",
+   "tipo": "congelado",
+   "fim": 92
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 39,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 50,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 114,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 188,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 182,
+ "pixelsCorpos": {
+  "observador": 2656,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2387,
+  2797,
+  2759,
+  2355,
+  2320
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 39,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 50,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 182
+      },
+      {
+       "tipo": "congelado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 92
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 114,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 182
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 188,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "6e46e00159b779202c59889b537096ad4d611c7b4aed4a7e9478f000e1140c17",
+ "arquivo": "comuns/amarra_gelo.webp"
+}

@@ -1,0 +1,136 @@
+import { iniciarAcao, usarUltimate } from '../../../src/combat/acao';
+import { resolverHabilidade } from '../../../src/combat/compilar-habilidade';
+import { agendarFase } from '../../../src/combat/fases';
+import { invocar } from '../../../src/combat/efeitos-fluxo';
+import { absorverEscudo, aplicarEfeito } from '../../../src/combat/efeitos';
+import { construirEfeito } from '../../../src/combat/registro-efeitos';
+import { criarEstado } from '../../../src/core/estado';
+import type { EventoSimulacao } from '../../../src/core/eventos-simulacao';
+import { DT_MS } from '../../../src/core/loop';
+import { simular } from '../../../src/core/simulacao';
+import { criarInimigo, criarJogador } from '../../../src/entities/fabrica';
+import { posicionar } from '../../../src/entities/entidade';
+import { definirPassiva } from '../../../src/progression/passivas-gerais';
+import { planejarCaminho } from '../../../src/world/movimento';
+import { opcoesDoPosicionado } from '../../../src/world/populacao';
+import { comKit } from '../../../tests/apoio/fases';
+import { ctx, type Caso } from './catalogo';
+import { equiparBasico, prepararMovimentoDaProva, usarMovimentoDaProva, continuarMovimentoDaProva } from './portadores';
+import { prepararCondicional, avancarCondicional } from './condicionais';
+
+function exigir<T>(valor: T | undefined | null): T {
+  if (valor == null) throw Error('Conteúdo da prova ausente');
+  return valor;
+}
+
+export function montarCombate(caso: Caso) {
+  const { id, grupo } = caso;
+  const es = criarEstado({ semente: 153, faseId: ctx.fase.id });
+  const eventos: EventoSimulacao[] = [];
+  const ehMov = grupo === 'movimentos';
+  const hab = ehMov ? undefined : exigir(resolverHabilidade(ctx, id));
+  const jogador = (classe: string, nome: string, x: number, y: number) =>
+    criarJogador(exigir(ctx.conteudo.classes.get(classe)), nome, x, y, ctx.balance, nome);
+  const criatura = (preset: string, nome: string, x: number, y: number) => {
+    const p = exigir(ctx.conteudo.presets.get(preset));
+    const nivel = nome === 'criatura' ? p.habilidadesPorNivel.find(h=>h.id===id)?.aPartirDoNivel : undefined;
+    const afinidade = nome === 'criatura' && id==='toque_funesto' ? {elemento:'trevas' as const, extrema:false} : undefined;
+    return criarInimigo(p, nome, x, y, ctx.balance, opcoesDoPosicionado(ctx,p,{preset,x,y,...(nivel?{nivel}:{}),...(afinidade?{afinidade}:{})}));
+  };
+  const nascimento = hab?.efeitos.some(e => e.tipo === 'invocar_temporario' || e.tipo === 'invocar') || id === 'erguer_estatua';
+  const fornalha = id === 'soprar_fornalha' || id === 'inspirar_fornalha';
+  const distancia = nascimento ? 3 : fornalha ? Math.max(1,Math.min(3,hab?.raioArea ?? 3)) : Math.max(1, Math.min(3, hab?.alcanceCelulas ?? 3));
+  const ator = caso.preset ? criatura(caso.preset, 'criatura', 4, 6) : jogador(caso.classe, 'observador', 4, 6);
+  const inimigo = caso.preset ? jogador('guerreiro', 'observador', 4 + distancia, 6) : criatura('boneco', 'hostil', 4 + distancia, 6);
+  const apoiar = hab?.politicaAlvo === 'aliado' || hab?.politicaAlvo === 'aliados';
+  const aliado = caso.preset ? criatura('goblin', 'aliado', 5, 5) : jogador('arqueiro', 'aliado', 5, 5);
+  const alvo = apoiar ? aliado : inimigo;
+  const mira = { x: alvo.x, y: alvo.y };
+  es.entidades.push(ator, inimigo);
+  if (apoiar || id === 'pregacao') es.entidades.push(aliado);
+  for (const e of es.entidades) {
+    e.autoAtaque = false;
+    // A ordem da IA é substituída pelo disparo dirigido da mesma ação.
+    if (e.controlador === 'ia') e.emDialogo = true;
+    e.hpMax = 2000; e.hp = e === inimigo ? 1600 : 900;
+    e.mana = e.manaMax = 2000;
+  }
+  if (ator.bolsa) comKit(ator, [id]);
+  else if (!ator.habilidades.includes(id)) ator.habilidades.push(id);
+  if (grupo === 'arsenal') equiparBasico(ctx, ator, id);
+  if (grupo === 'ultimates') {
+    const familia = exigir(ctx.conteudo.ultimates.get(id));
+    const daClasse = (p: string) => [...ctx.conteudo.definicoes.values()].filter(d => d.base.papel === p).map(d => d.base.id);
+    const [a, b] = familia.papeis;
+    const primeira = exigir(daClasse(a)[0]);
+    const segunda = exigir(daClasse(b).find(ref => ref !== primeira));
+    comKit(ator, [primeira, segunda]);
+    ator.cargaUltimate = ctx.balance.ultimate.max;
+  }
+  // Um tick inicial materializa os companheiros da classe e a aparência equipada.
+  simular(es, ctx, [], eventos, DT_MS);
+  if (grupo === 'movimentos') prepararMovimentoDaProva(es, ctx, ator, id, mira);
+  if (id === 'explosao_cadaverica' || id === 'dizimo') {
+    invocar(es, ctx, ator, construirEfeito('invocar_temporario', { ref: 'esqueleto', duracaoMs: 60000, valor: 1 }), eventos);
+    const servo = es.entidades.find(e => e.invocacao?.donoId === ator.id);
+    if (servo) posicionar(servo, inimigo.x, inimigo.y);
+  }
+  if (hab?.efeitos.some(e => e.tipo === 'levantar')) { aliado.hp = 0; aliado.morto = true; }
+  if (hab?.consome) {
+    const presa = construirEfeito('armadilha', { duracaoMs: 10000, valor: 5 });
+    aplicarEfeito(es, ctx, ator, presa, { id: ator.id, x: ator.x, y: ator.y }, mira, eventos);
+  }
+  const inicio = es.tick;
+  eventos.length = 0;
+  prepararCondicional(ctx,es,ator,inimigo,aliado,id,mira);
+  const teia = id === 'armar_teia' || id === 'runa_do_medroso';
+  if (teia) { mira.x=ator.x+2; mira.y=ator.y; posicionar(inimigo,ator.x+2,ator.y+2); }
+  if (id==='caco_de_vidro') {
+    posicionar(ator,8,6); posicionar(inimigo,9,7); mira.x=10; mira.y=6;
+  }
+  let saiu = false, caminhou = false;
+  const rota = grupo === 'etapas' ? 'Etapa agendada isoladamente pelo motor' : grupo === 'passivas' ? 'Passiva equipada ou conhecida; tentativa de conjurar' :
+    ehMov ? 'Comando de movimento da classe' : grupo === 'ultimates' ? 'Comando de ultimate, par de papéis e medidor cheio' :
+    grupo === 'legadas' ? (caso.legado ?? 'Definição sem portador identificado') + ' · uso equipado na prova' :
+    caso.preset ? 'Ação dirigida do preset ' + caso.preset + (id==='toque_funesto'?' por afinidade trevas':'') : 'Lançamento pelo portador';
+  const iniciar = () => {
+    if (ehMov) return usarMovimentoDaProva(es, ctx, ator, id, mira, eventos);
+    const h = exigir(hab);
+    if (grupo === 'passivas') {
+      definirPassiva(es, ctx, ator, id, true, eventos);
+      iniciarAcao(es, ctx, ator, id, undefined, eventos);
+      return true;
+    }
+    if (grupo === 'etapas') {
+      const destino = h.politicaAlvo==='celula' ? mira : h.politicaAlvo==='proprio' ? ator : alvo;
+      agendarFase(es, ator, h.chave, destino, 0);
+      return true;
+    }
+    const pedido = h.politicaAlvo === 'celula' || teia || id==='caco_de_vidro' ? mira : alvo.id;
+    if (grupo === 'ultimates') return usarUltimate(es, ctx, ator, pedido, eventos);
+    return iniciarAcao(es, ctx, ator, id, pedido, eventos);
+  };
+  const passo = () => {
+    if (ehMov) continuarMovimentoDaProva(es, ctx, ator, id, mira, eventos, es.tick - inicio);
+    avancarCondicional(ctx,es,ator,inimigo,aliado,id,es.tick-inicio,eventos);
+    if(teia && es.tick-inicio===105) {
+      const a=es.armadilhas.find(a=>a.habilidadeId===id);
+      if(a) planejarCaminho(inimigo,a,ctx,es.tick,eventos);
+    }
+    if(id.startsWith('cogumelo_bomba') && !saiu && es.solos?.some(s=>s.habilidadeId===id)) {
+      saiu=true;
+      planejarCaminho(inimigo,{x:inimigo.x,y:inimigo.y-3},ctx,es.tick,eventos);
+    }
+    if(!caminhou && es.tick-inicio>74 && (id==='golpe_viscoso' || nascimento || id==='pedra_arremessada')){
+      caminhou=true;
+      planejarCaminho(ator,{x:Math.max(1,ator.x-2),y:ator.y},ctx,es.tick,eventos);
+    }
+    const ativo = ator.efeitos.find(e => e.habilidadeId === id);
+    const idade = ativo ? es.tick - ativo.inicioTick : -1;
+    if (id === 'postura_terra' && idade === 135) absorverEscudo(ator,1000,es.tick);
+    if (id === 'postura_sagrado' && idade === 105) ator.hp = ator.hpMax;
+    const andar = id === 'postura_raio' && (idade === 126 || idade === 155);
+    simular(es, ctx, andar ? [{tick:es.tick,entidadeId:ator.id,cmd:{t:'mover',dir:idade === 126 ? 'E' : 'parado'}}] : [], eventos, DT_MS);
+  };
+  return { es, ator, inimigo, aliado, eventos, inicio, hab, rota, iniciar, passo };
+}

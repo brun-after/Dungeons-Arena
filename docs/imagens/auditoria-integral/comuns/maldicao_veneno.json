@@ -1,0 +1,248 @@
+{
+ "id": "maldicao_veneno",
+ "nome": "Praga",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 51,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "tipo": "envenenado",
+   "fim": 323
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "tipo": "modificar_dano",
+   "fim": 293
+  },
+  {
+   "tick": 111,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "tipo": "envenenado",
+   "dano": 8,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 55,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 159,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 359,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 353,
+ "pixelsCorpos": {
+  "observador": 2564,
+  "hostil": 1202
+ },
+ "assinaturaPixels": [
+  2371,
+  2704,
+  2791,
+  2362,
+  2333
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 55,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 325
+      },
+      {
+       "tipo": "modificar_dano",
+       "valor": 0,
+       "pct": 12.5,
+       "fim": 295
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 159,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 8,
+       "pct": 50,
+       "fim": 353
+      },
+      {
+       "tipo": "modificar_dano",
+       "valor": 0,
+       "pct": 12.5,
+       "fim": 323
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 359,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "ed7a72df2b69748822c6772b51682b5dbf636bfc195aad960eeab88297fc4be1",
+ "arquivo": "comuns/maldicao_veneno.webp"
+}

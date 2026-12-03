@@ -1,0 +1,307 @@
+{
+ "id": "armadilha_fisico",
+ "nome": "Armadilha de dentes",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "armadilha_fisico"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "id": "armadilha_fisico"
+  },
+  {
+   "tick": 41,
+   "t": "armadilhaArmada",
+   "id": "armadilha_fisico",
+   "x": 6,
+   "y": 6
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "armadilha_fisico",
+   "tipo": "armadilha",
+   "fim": 41
+  },
+  {
+   "tick": 41,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "armadilha_fisico",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "armadilha_fisico",
+   "tipo": "atordoar",
+   "fim": 66
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "armadilha_fisico",
+   "tipo": "sangrando",
+   "fim": 281
+  },
+  {
+   "tick": 41,
+   "t": "armadilhaDisparou",
+   "alvo": "hostil",
+   "id": "armadilha_fisico",
+   "x": 6,
+   "y": 6
+  },
+  {
+   "tick": 101,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "armadilha_fisico",
+   "tipo": "sangrando",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 16,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 34,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 43,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 45,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 149,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 287,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 281,
+ "pixelsCorpos": {
+  "observador": 2646,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2382,
+  2614,
+  2645,
+  2593,
+  2357,
+  2356
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1402,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 66
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 281
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 45,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1402,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 66
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 281
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 149,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1400,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 281
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 287,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1394,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "8d230a13dbe06ec44f67f6ef8aa227d2fa82c48340421c696e0fea97afd6a0fa",
+ "arquivo": "comuns/armadilha_fisico.webp"
+}

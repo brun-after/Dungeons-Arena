@@ -1,0 +1,220 @@
+{
+ "id": "golpe_atordoante",
+ "nome": "Golpe atordoante",
+ "classe": "guerreiro",
+ "preset": "goblin",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "goblin",
+  "orc",
+  "troll",
+  "cavaleiro_profano"
+ ],
+ "legado": "Migrada para prisao_psiquico",
+ "rota": "Ação dirigida do preset goblin",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "golpe_atordoante"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "golpe_atordoante",
+   "dano": 70,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe_atordoante",
+   "tipo": "atordoar",
+   "fim": 180
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe_atordoante",
+   "tipo": "sangrando",
+   "fim": 277
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "golpe_atordoante",
+   "tipo": "sangrando",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 283,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 277,
+ "pixelsCorpos": {
+  "criatura": 1653,
+  "observador": 2655
+ },
+ "assinaturaPixels": [
+  2241,
+  2175,
+  2280,
+  2295
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1530,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 180
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1528,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 180
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 283,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1522,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "4f37b3fd069ace6b5938dcd7d3a94a9fe7b3b7e7d5e4056c6f39cb4008a69c50",
+ "arquivo": "criaturas/golpe_atordoante.webp"
+}

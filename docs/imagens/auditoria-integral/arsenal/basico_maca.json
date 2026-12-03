@@ -1,0 +1,223 @@
+{
+ "id": "basico_maca",
+ "nome": "Tremor",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "basico_maca"
+  },
+  {
+   "tick": 41,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "basico_maca",
+   "dano": 28,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 41,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "basico_maca",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 0
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "basico_maca",
+   "tipo": "cura",
+   "fim": 41
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_maca",
+   "tipo": "atordoar",
+   "fim": 60
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_maca",
+   "tipo": "sangrando",
+   "fim": 281
+  },
+  {
+   "tick": 101,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_maca",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 24,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 45,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 149,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 287,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 281,
+ "pixelsCorpos": {
+  "observador": 2074,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2355,
+  2334,
+  2369,
+  2350
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 45,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 60
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 281
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 149,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 281
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 287,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "35ea8fd14559f5cd34556034ce8f31c558fdb4b7b108c9b5cf44f854059b5f07",
+ "arquivo": "arsenal/basico_maca.webp"
+}

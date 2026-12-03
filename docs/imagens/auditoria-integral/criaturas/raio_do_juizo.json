@@ -1,0 +1,170 @@
+{
+ "id": "raio_do_juizo",
+ "nome": "Raio do juízo",
+ "classe": "guerreiro",
+ "preset": "hierofante",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "hierofante"
+ ],
+ "rota": "Ação dirigida do preset hierofante",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "raio_do_juizo"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "id": "raio_do_juizo"
+  },
+  {
+   "tick": 47,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "raio_do_juizo",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 42,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 51,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 63,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "criatura": 8312,
+  "observador": 2669
+ },
+ "assinaturaPixels": [
+  2267,
+  2419,
+  2440,
+  2303
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "hierofante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "hierofante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 51,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "hierofante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 63,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "hierofante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "7d3a174350f9046a39155a375d539c629be1a087037a369cd58b66a11bb87290",
+ "arquivo": "criaturas/raio_do_juizo.webp"
+}

@@ -1,0 +1,245 @@
+{
+ "id": "rasante",
+ "nome": "Carga do companheiro",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "id": "rasante"
+  },
+  {
+   "tick": 25,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "rasante",
+   "dano": 25,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "efeito_atrasado",
+   "fim": 25
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "enraizado",
+   "fim": 70
+  },
+  {
+   "tick": 61,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "dano_direto",
+   "fim": 61
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 15,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 29,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 48,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 76,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 70,
+ "pixelsCorpos": {
+  "observador": 1560,
+  "hostil": 1207,
+  "v1": 396
+ },
+ "assinaturaPixels": [
+  2453,
+  2551,
+  2378,
+  2386
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 15,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.19,
+     "y": 5.4,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 70
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.29,
+     "y": 5.76,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 70
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 76,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6.33,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "26637b78db91533251e6323bcba692ee4eae48ceb26885e4c8f4d4078fb13fcb",
+ "arquivo": "classes/rasante.webp"
+}

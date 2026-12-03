@@ -1,0 +1,252 @@
+{
+ "id": "raio_em_cadeia",
+ "nome": "Míssil arcano",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "dragao_raio",
+  "necromante_ancestral",
+  "espectro_tempestade"
+ ],
+ "afinidades": [
+  "raio"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia"
+  },
+  {
+   "tick": 54,
+   "t": "projetilLancado",
+   "id": "raio_em_cadeia"
+  },
+  {
+   "tick": 63,
+   "t": "impacto",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "dano": 37,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 63,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "efeito_atrasado",
+   "fim": 63
+  },
+  {
+   "tick": 63,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "eletrizado",
+   "fim": 183
+  },
+  {
+   "tick": 99,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 99,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "dano_direto",
+   "fim": 99
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 67,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 123,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 189,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 183,
+ "pixelsCorpos": {
+  "observador": 1757,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2325,
+  2547,
+  2613,
+  2364,
+  2343
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 67,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 183
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 123,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1562,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 183
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 189,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1562,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "dc58429356ce86205ef59b48698a99d6b5720cf6e916019a67f248763ce8fb6e",
+ "arquivo": "classes/raio_em_cadeia.webp"
+}

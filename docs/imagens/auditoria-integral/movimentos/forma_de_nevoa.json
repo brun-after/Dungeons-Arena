@@ -1,0 +1,254 @@
+{
+ "id": "forma_de_nevoa",
+ "nome": "forma de nevoa",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "movimentos",
+ "forma": "nevoa",
+ "rota": "Comando de movimento da classe",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "movimentoClasse",
+   "tipo": "inicio"
+  },
+  {
+   "tick": 22,
+   "t": "movimentoClasse",
+   "tipo": "fim"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Início"
+  },
+  {
+   "tick": 7,
+   "etapa": "Em movimento"
+  },
+  {
+   "tick": 13,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 28,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 241,
+ "pixelsCorpos": {
+  "observador": 1919,
+  "hostil": 1204,
+  "v1": 1378
+ },
+ "assinaturaPixels": [
+  2305,
+  2313,
+  2342,
+  2262
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 43
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.04,
+     "y": 5.01,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 43
+      },
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 60,
+       "fim": 43
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 7,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.24,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 43
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.98,
+     "y": 5.36,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 43
+      },
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 60,
+       "fim": 43
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 13,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.55,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 43
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.93,
+     "y": 5.66,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 43
+      },
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 60,
+       "fim": 43
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 28,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5.29,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6.4,
+     "y": 5.97,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "59dfd82e88e7e24c4c7e248e913eb56a92f33afd81b0b55050dcaa63937c48b4",
+ "arquivo": "movimentos/forma_de_nevoa.webp"
+}

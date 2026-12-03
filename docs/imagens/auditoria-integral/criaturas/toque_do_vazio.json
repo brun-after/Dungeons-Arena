@@ -1,0 +1,187 @@
+{
+ "id": "toque_do_vazio",
+ "nome": "Toque do vazio",
+ "classe": "guerreiro",
+ "preset": "o_apagador",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "o_apagador"
+ ],
+ "rota": "Ação dirigida do preset o_apagador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "id": "toque_do_vazio"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "id": "toque_do_vazio",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "toque_do_vazio",
+   "tipo": "cego",
+   "fim": 187
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 112,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 193,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 187,
+ "pixelsCorpos": {
+  "criatura": 10059,
+  "observador": 2639
+ },
+ "assinaturaPixels": [
+  2386,
+  2415,
+  2324,
+  2325
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cego",
+       "valor": 0,
+       "pct": 30,
+       "fim": 187
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 112,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cego",
+       "valor": 0,
+       "pct": 30,
+       "fim": 187
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 193,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  }
+ ],
+ "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
+ "imagemSha256": "e381955814d9248aceea191f2039f1c4409b1990dcddbb0daef547218af7382d",
+ "arquivo": "criaturas/toque_do_vazio.webp"
+}
