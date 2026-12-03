@@ -8,6 +8,7 @@ const pasta = fileURLToPath(new URL('../../../docs/imagens/auditoria-integral/',
 const catalogo = JSON.parse(await readFile(join(pasta,'catalogo.json'),'utf8'));
 const esperadas = new Set();
 const clientes = new Set();
+const ticksPorFicha = new Map();
 const problemas = [];
 const matriz = new Set(catalogo.filter(c=>c.grupo==='geradas').map(c=>c.forma));
 for (const elemento of ['gelo', 'fogo', 'raio', 'veneno', 'psiquico']) {
@@ -24,6 +25,7 @@ for (const caso of catalogo) {
   try {
     const [texto,imagem] = await Promise.all([readFile(join(pasta,base+'.json'),'utf8'),readFile(join(pasta,base+'.webp'))]);
     const ficha = JSON.parse(texto);
+    ticksPorFicha.set(base, new Set([...ficha.quadros, ...ficha.eventos].map(item => item.tick)));
     const sha = createHash('sha256').update(imagem).digest('hex');
     if (ficha.imagemSha256!==sha || !/^[0-9a-f]{64}$/.test(ficha.clienteSha256)) problemas.push(base+' sem proveniência íntegra');
     if (ficha.id!==caso.id || ficha.grupo!==caso.grupo || ficha.arquivo!==base+'.webp' || !ficha.rota) problemas.push(base+' com identificação incorreta');
@@ -47,6 +49,30 @@ for(const entrada of await readdir(pasta,{withFileTypes:true})){
   for(const nome of await readdir(join(pasta,entrada.name))){
     if(/\.(json|webp)$/.test(nome)&&!esperadas.has(entrada.name+'/'+nome.replace(/\.[^.]+$/,''))) problemas.push(entrada.name+'/'+nome+' fora do catálogo');
   }
+}
+const decisoes = new Set();
+for (const nome of ['DIRECAO', 'JOGADOR', 'CRIATURAS']) {
+  const relatorio = await readFile(join(pasta, '..', '..', 'AUDITORIA-INTEGRAL-' + nome + '.md'), 'utf8');
+  for (const linha of relatorio.split('\n')) {
+    if (!linha.startsWith('|')) continue;
+    const caminho = linha.match(/\(imagens\/auditoria-integral\/([^)]+)\.webp\)/)?.[1];
+    if (!caminho) continue;
+    const ticks = ticksPorFicha.get(caminho);
+    if (!ticks) {
+      problemas.push(nome + ' aponta para uma ficha ausente: ' + caminho);
+      continue;
+    }
+    if (nome === 'DIRECAO') {
+      if (decisoes.has(caminho)) problemas.push('Parecer duplicado para ' + caminho);
+      decisoes.add(caminho);
+    }
+    for (const [,tick] of linha.matchAll(/\bt(\d+)\b/gi)) {
+      if (!ticks.has(Number(tick))) problemas.push(nome + ' cita t' + tick + ' fora da gravação de ' + caminho);
+    }
+  }
+}
+for (const caminho of esperadas) {
+  if (!decisoes.has(caminho)) problemas.push('Falta o parecer da direção para ' + caminho);
 }
 if (process.argv.includes('--cliente-unico') && clientes.size !== 1) {
   problemas.push('O lote final contém ' + clientes.size + ' compilações diferentes.');
