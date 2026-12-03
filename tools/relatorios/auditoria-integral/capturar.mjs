@@ -42,6 +42,10 @@ const arte = {name:'arte-do-cliente', setup(p) {
 const codigo = await build({absWorkingDir:raiz,entryPoints:['tools/relatorios/auditoria-integral/cena.ts'],bundle:true,platform:'browser',format:'iife',globalName:'Auditoria',minify:true,plugins:[arte],write:false,define:{'import.meta.env':'{}'}});
 const css = await readFile(resolve(raiz,'src/estilos.css'),'utf8');
 const clienteSha256 = createHash('sha256').update(codigo.outputFiles[0].contents).update(css).digest('hex');
+if (process.argv.includes('--hash-cliente')) {
+  console.log(clienteSha256);
+  process.exit(0);
+}
 const mime = {'.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.json':'application/json','.glb':'model/gltf-binary','.otf':'font/otf'};
 const url='http://auditoria.local';
 async function servir(route){
@@ -115,6 +119,8 @@ try{
   }
   await Promise.all(Array.from({length:Math.min(trabalhadores,fila.length)},trabalhador));
   const linhas=['# Evidências individuais no cliente','', 'Cada linha abre uma prancha de uma habilidade. Leia os quadros da esquerda para a direita e de cima para baixo. O relógio parte da ordem de lançamento ou do agendamento. O JSON inclui os eventos e os PV, estados e posições de cada participante. A coluna de rota distingue o lançamento, a etapa isolada, a passiva e a definição histórica inserida para observação.', '', 'As geradas são 30 sementes reais de grau 4, uma para cada par de elemento e forma. O espaço de sementes admite outras combinações numéricas. Cada ID fixo aparece uma vez por rota catalogada. Os portadores que compartilham a habilidade e as afinidades que também a concedem aparecem nas fichas JSON.','','| Grupo | ID | Rota | Prova | Fases |','| --- | --- | --- | --- | --- |'];
+  linhas.splice(linhas.indexOf('| Grupo | ID | Rota | Prova | Fases |'), 0,
+    'Na raiz do projeto, `node tools/relatorios/auditoria-integral/verificar.mjs --cliente-unico` confere as fichas e imprime o SHA-256 da compilação gravada. Para comparar com o código atual, execute `node tools/relatorios/auditoria-integral/capturar.mjs --hash-cliente`.','');
   for(const c of todos){
     if(!existsSync(arquivo(c,'.json')))continue;
     const m=JSON.parse(await readFile(arquivo(c,'.json'),'utf8'));

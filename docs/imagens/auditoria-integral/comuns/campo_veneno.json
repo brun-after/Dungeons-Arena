@@ -19,6 +19,70 @@
    "tick": 31,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "campo_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
    "id": "campo_veneno"
   },
   {
@@ -83,18 +147,18 @@
  ],
  "estadoAte": 540,
  "pixelsCorpos": {
-  "observador": 2617,
-  "hostil": 1205
+  "observador": 2647,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2296,
-  2501,
-  2480,
-  2478,
-  2314,
-  2362,
-  2256,
-  2273
+  2322,
+  2504,
+  2453,
+  2477,
+  2335,
+  2371,
+  2274,
+  2274
  ],
  "estadosDosQuadros": [
   {
@@ -363,7 +427,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "e6864ec383b5281e5fa7baff6bd78c9381f2af2f594138111f28b752d710c0c7",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "71acb2f9aaeed9ab8abd05852690125a769c71e95ac28db10601563f35c745f1",
  "arquivo": "comuns/campo_veneno.webp"
 }

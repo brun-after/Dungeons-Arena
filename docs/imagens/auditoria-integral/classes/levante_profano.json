@@ -80,20 +80,20 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1944,
-  "hostil": 1203,
-  "v1": 2272,
-  "v5": 1306,
-  "v6": 1916
+  "observador": 1618,
+  "hostil": 1206,
+  "v1": 2266,
+  "v5": 1073,
+  "v6": 1682
  },
  "assinaturaPixels": [
-  2122,
-  2246,
-  2230,
-  2180,
-  2204,
-  1994,
-  2010
+  2139,
+  2243,
+  2238,
+  2179,
+  2208,
+  2016,
+  1965
  ],
  "estadosDosQuadros": [
   {
@@ -124,6 +124,10 @@
      "y": 5.35,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -159,6 +163,10 @@
      "y": 5.76,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -194,6 +202,10 @@
      "y": 5.85,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -203,6 +215,10 @@
      "y": 5.03,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     },
     {
@@ -212,6 +228,10 @@
      "y": 5,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     }
    ],
@@ -247,6 +267,10 @@
      "y": 5.85,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -256,6 +280,10 @@
      "y": 5.09,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     },
     {
@@ -265,6 +293,10 @@
      "y": 5,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     }
    ],
@@ -300,6 +332,10 @@
      "y": 5.85,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -309,6 +345,10 @@
      "y": 5.09,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     },
     {
@@ -318,6 +358,10 @@
      "y": 5.13,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     }
    ],
@@ -353,6 +397,10 @@
      "y": 4.61,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -362,6 +410,10 @@
      "y": 5,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     },
     {
@@ -371,6 +423,10 @@
      "y": 7,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     }
    ],
@@ -406,6 +462,10 @@
      "y": 4,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -415,6 +475,10 @@
      "y": 5,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     },
     {
@@ -424,6 +488,10 @@
      "y": 7,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
      "estados": []
     }
    ],
@@ -432,7 +500,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "1200cd5d5fcf4f258ebdfe83899cda215b8ae48367969ee9fa286b3ece8cf672",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "964b7ba8f45a4952ce193802489719e6c3d014024d96705a18f9be76a9adc465",
  "arquivo": "classes/levante_profano.webp"
 }

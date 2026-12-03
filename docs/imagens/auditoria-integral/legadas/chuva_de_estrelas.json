@@ -13,12 +13,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "chuva_de_estrelas"
   },
   {
    "tick": 46,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "chuva_de_estrelas",
    "dano": 33,
    "cura": 0,
@@ -53,14 +57,14 @@
  ],
  "estadoAte": 288,
  "pixelsCorpos": {
-  "observador": 2558,
-  "hostil": 1205
+  "observador": 2611,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2415,
-  2413,
-  2372,
-  2369
+  2423,
+  2403,
+  2324,
+  2347
  ],
  "estadosDosQuadros": [
   {
@@ -86,7 +90,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 50,
@@ -118,7 +123,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 154,
@@ -150,7 +156,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 294,
@@ -175,10 +182,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e78f80c448af04286d23ca5395652bb713d756f1edd3a1a8d54389ff0d1b1f04",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "6ebc02f6699e36c84ab7ccf07a156765f762bc88aa26924c424b0956cb2506d4",
  "arquivo": "legadas/chuva_de_estrelas.webp"
 }

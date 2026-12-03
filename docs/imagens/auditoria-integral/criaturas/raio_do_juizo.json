@@ -16,17 +16,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "raio_do_juizo"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "raio_do_juizo"
   },
   {
    "tick": 47,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "raio_do_juizo",
    "dano": 15,
    "cura": 0,
@@ -53,14 +59,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 8312,
-  "observador": 2669
+  "criatura": 8516,
+  "observador": 2695
  },
  "assinaturaPixels": [
-  2267,
-  2419,
-  2440,
-  2303
+  2266,
+  2409,
+  2491,
+  2352
  ],
  "estadosDosQuadros": [
   {
@@ -86,7 +92,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 42,
@@ -111,7 +118,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 51,
@@ -136,7 +144,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 63,
@@ -161,10 +170,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "7d3a174350f9046a39155a375d539c629be1a087037a369cd58b66a11bb87290",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "335a0bc9a3a8e77c65b66b2edb449edbec94c40d9c00ba0e721de6b00762d887",
  "arquivo": "criaturas/raio_do_juizo.webp"
 }

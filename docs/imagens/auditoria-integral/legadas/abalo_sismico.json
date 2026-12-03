@@ -13,12 +13,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "abalo_sismico"
   },
   {
    "tick": 33,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "abalo_sismico",
    "dano": 28,
    "cura": 0,
@@ -61,14 +65,14 @@
  ],
  "estadoAte": 184,
  "pixelsCorpos": {
-  "observador": 2587,
-  "hostil": 1207
+  "observador": 2646,
+  "hostil": 1212
  },
  "assinaturaPixels": [
-  2396,
-  2324,
-  2321,
-  2340
+  2422,
+  2391,
+  2344,
+  2366
  ],
  "estadosDosQuadros": [
   {
@@ -94,7 +98,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -132,7 +137,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -164,7 +170,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 190,
@@ -189,10 +196,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "b772a60f53ccec34221f17c6ebc78bc34dd52601c015d5156abe23e028173857",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1345cadfe3990451ef2b057b9a364c1be568375e724b8dc3abdca0fd5329c640",
  "arquivo": "legadas/abalo_sismico.webp"
 }

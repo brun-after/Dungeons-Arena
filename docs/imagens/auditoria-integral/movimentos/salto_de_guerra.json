@@ -40,14 +40,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2666,
-  "hostil": 1204
+  "observador": 2647,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2311,
-  2323,
-  2153,
-  1913
+  2329,
+  2297,
+  2152,
+  1931
  ],
  "estadosDosQuadros": [
   {
@@ -73,7 +73,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -98,7 +99,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 43,
@@ -123,7 +125,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 90,
@@ -155,10 +158,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "084356b98d903cd3f9b0adcadca804f0a48cbcb177cc25577341bbf59713b7f3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8003d14157f2d92b7863208e2a2359ea75596e6487129d5cc58cff5eb14bdcb2",
  "arquivo": "movimentos/salto_de_guerra.webp"
 }

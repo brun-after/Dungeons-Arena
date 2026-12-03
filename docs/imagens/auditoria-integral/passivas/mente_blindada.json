@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2576,
-  "hostil": 1207
+  "observador": 2574,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2078,
-  2157
+  2158,
+  2152
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "0991dc78d6f4a6723340aaedaae0f2472ef107b7b252b219c64816bd385d992f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a05996d7301e018b6f323ea49a4f09a6cfececaa1b1461e423ab1869ec688331",
  "arquivo": "passivas/mente_blindada.webp"
 }

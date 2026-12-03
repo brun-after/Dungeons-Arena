@@ -80,6 +80,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_estouro",
    "dano": 37,
    "cura": 0,
@@ -102,13 +103,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1766,
-  "hostil": 1204
+  "observador": 1768,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2349,
-  2327,
-  2407
+  2342,
+  2379,
+  2396
  ],
  "estadosDosQuadros": [
   {
@@ -134,7 +135,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -159,7 +161,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -184,10 +187,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "49c3cea4bd4d0c537bce0f57569c0372cfe3f05982d54a564cd5302af5efae42",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "afe713039f054b79dd6d1a69db9deacbaeb1f584e6cff4256ead6c5eb0fb92aa",
  "arquivo": "etapas/leitura_estouro.webp"
 }

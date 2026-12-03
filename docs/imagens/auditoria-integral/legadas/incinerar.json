@@ -23,6 +23,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "incinerar",
    "dano": 26,
    "cura": 0,
@@ -83,14 +84,14 @@
  ],
  "estadoAte": 152,
  "pixelsCorpos": {
-  "observador": 2647,
-  "hostil": 1142
+  "observador": 2563,
+  "hostil": 1189
  },
  "assinaturaPixels": [
-  2336,
-  2528,
-  2357,
-  2352
+  2360,
+  2532,
+  2366,
+  2350
  ],
  "estadosDosQuadros": [
   {
@@ -123,7 +124,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -155,7 +157,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 92,
@@ -187,7 +190,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 158,
@@ -212,10 +216,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "e14498bf4cf6e9314da9da9606c843c25aeaa94b8cd055bd52b30eb000b24833",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e957b246f9bbde3bc3ab19e92348310d77333ba275e4b03880f0c68a54463553",
  "arquivo": "legadas/incinerar.webp"
 }

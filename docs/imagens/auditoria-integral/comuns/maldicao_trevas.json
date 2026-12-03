@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "maldicao_trevas"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "maldicao_trevas"
   },
   {
    "tick": 54,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "maldicao_trevas",
    "dano": 0,
    "cura": 0,
@@ -70,15 +76,15 @@
  ],
  "estadoAte": 416,
  "pixelsCorpos": {
-  "observador": 2617,
-  "hostil": 1202
+  "observador": 2663,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2373,
-  2656,
-  2686,
-  2376,
-  2343
+  2382,
+  2696,
+  2702,
+  2355,
+  2342
  ],
  "estadosDosQuadros": [
   {
@@ -104,7 +110,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 43,
@@ -129,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 58,
@@ -167,7 +175,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 162,
@@ -205,7 +214,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 422,
@@ -230,10 +240,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "2803a1b19487b33ed4fd8fa1c6fc74a3b2f7d64db61c7a98ee461132774254e2",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "87309b7e24ff4ca5cd8720e43afa37cd23759c5fca066a3a827f88ef185c369f",
  "arquivo": "comuns/maldicao_trevas.webp"
 }

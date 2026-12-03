@@ -17,16 +17,20 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "pedra_arremessada"
   },
   {
    "tick": 46,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "pedra_arremessada"
   },
   {
    "tick": 67,
    "t": "obraSurgiu",
+   "fonte": "criatura",
    "x": 8,
    "y": 6,
    "resultado": "pedregulho"
@@ -35,6 +39,9 @@
    "tick": 67,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "pedra_arremessada",
    "dano": 18,
    "cura": 0,
@@ -90,18 +97,18 @@
  ],
  "estadoAte": 307,
  "pixelsCorpos": {
-  "criatura": 898,
-  "observador": 2640,
-  "a3": 176
+  "criatura": 910,
+  "observador": 2670,
+  "a3": 202
  },
  "assinaturaPixels": [
-  2120,
-  2253,
-  2227,
-  2205,
-  2136,
-  2100,
-  2133
+  2127,
+  2292,
+  2154,
+  2160,
+  2132,
+  2124,
+  2136
  ],
  "estadosDosQuadros": [
   {
@@ -127,7 +134,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 57,
@@ -152,7 +160,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 71,
@@ -193,7 +202,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 75,
@@ -234,7 +244,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -275,7 +286,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 175,
@@ -316,7 +328,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 313,
@@ -350,10 +363,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8d43065c71b13b6f56a61708084a14c8fb2191331ae661fba84b9793b3337023",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "48cfd3d22c5642bd6917f6034d5f01bc185763dbd8fa7684d3b2d1276392a4d7",
  "arquivo": "criaturas/pedra_arremessada.webp"
 }

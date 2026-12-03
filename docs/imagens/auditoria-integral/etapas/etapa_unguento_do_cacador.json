@@ -231,6 +231,7 @@
    "alvo": "aliado",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_unguento_do_cacador",
    "dano": 0,
    "cura": 8,
@@ -250,6 +251,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_unguento_do_cacador",
    "dano": 0,
    "cura": 8,
@@ -292,17 +294,17 @@
  ],
  "estadoAte": 181,
  "pixelsCorpos": {
-  "observador": 1849,
-  "hostil": 1218,
-  "aliado": 1824
+  "observador": 1845,
+  "hostil": 1217,
+  "aliado": 1841
  },
  "assinaturaPixels": [
-  2352,
-  2603,
-  2588,
-  2568,
-  2379,
-  2342
+  2356,
+  2591,
+  2566,
+  2574,
+  2327,
+  2349
  ],
  "estadosDosQuadros": [
   {
@@ -337,7 +339,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 4,
@@ -385,7 +388,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -433,7 +437,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 8,
@@ -481,7 +486,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 91,
@@ -529,7 +535,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 187,
@@ -563,10 +570,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "60831dbf5fd028976b871b831d1ae181adf39fc6b8e6913b7f7b90ed636caa97",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f8977dea55814785aaaa36336a2cdbad4f262915431878b4137c52a75279b36d",
  "arquivo": "etapas/etapa_unguento_do_cacador.webp"
 }

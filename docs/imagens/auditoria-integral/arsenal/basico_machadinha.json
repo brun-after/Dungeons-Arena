@@ -60,16 +60,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1506,
-  "hostil": 1205,
-  "v1": 467
+  "observador": 1527,
+  "hostil": 1206,
+  "v1": 582
  },
  "assinaturaPixels": [
-  2371,
-  2529,
-  2561,
-  2506,
-  2380
+  2362,
+  2522,
+  2516,
+  2517,
+  2416
  ],
  "estadosDosQuadros": [
   {
@@ -100,6 +100,9 @@
      "y": 5.53,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -135,6 +138,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -170,6 +176,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -205,6 +214,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -240,6 +252,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -248,7 +263,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "fae422bb7609ef6f4bf5f3b52a26af9f1ca72ed2bfe50c66fad03758449171d9",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "87a970a00d70023188d045b9f70aeb55895b9b0bb932cd073b1cc84957804037",
  "arquivo": "arsenal/basico_machadinha.webp"
 }

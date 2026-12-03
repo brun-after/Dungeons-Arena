@@ -12,7 +12,6 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
-   "alvo": "hostil",
    "acaoId": 1,
    "id": "basico_chifre"
   },
@@ -24,7 +23,7 @@
    "id": "basico_chifre"
   },
   {
-   "tick": 42,
+   "tick": 51,
    "t": "impacto",
    "alvo": "hostil",
    "acaoId": 1,
@@ -36,15 +35,15 @@
    "resultado": "acerto"
   },
   {
-   "tick": 42,
+   "tick": 51,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "basico_chifre",
    "tipo": "sangrando",
-   "fim": 282
+   "fim": 291
   },
   {
-   "tick": 102,
+   "tick": 111,
    "t": "efeitoResultado",
    "alvo": "hostil",
    "id": "basico_chifre",
@@ -59,33 +58,38 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 38,
+   "tick": 42,
    "etapa": "Em voo"
   },
   {
-   "tick": 46,
+   "tick": 47,
+   "etapa": "Ricochete 1 na parede"
+  },
+  {
+   "tick": 55,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 150,
+   "tick": 159,
    "etapa": "Sustentação"
   },
   {
-   "tick": 288,
+   "tick": 297,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 282,
+ "estadoAte": 291,
  "pixelsCorpos": {
-  "observador": 1522,
-  "hostil": 1206
+  "observador": 1599,
+  "hostil": 1261
  },
  "assinaturaPixels": [
-  2343,
-  2548,
-  2519,
-  2310,
-  2346
+  2196,
+  2464,
+  2478,
+  2377,
+  2180,
+  2200
  ],
  "estadosDosQuadros": [
   {
@@ -94,7 +98,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 96,
      "hpMax": 96,
@@ -103,8 +107,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 8,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -115,12 +119,12 @@
    "campos": []
   },
   {
-   "tick": 38,
+   "tick": 42,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 96,
      "hpMax": 96,
@@ -129,8 +133,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 8,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -141,12 +145,12 @@
    "campos": []
   },
   {
-   "tick": 46,
+   "tick": 47,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 96,
      "hpMax": 96,
@@ -155,8 +159,34 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 8,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 55,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 8,
      "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 8,
      "hp": 1571,
      "hpMax": 2000,
      "estados": [
@@ -164,7 +194,7 @@
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 282
+       "fim": 291
       }
      ]
     }
@@ -174,12 +204,12 @@
    "campos": []
   },
   {
-   "tick": 150,
+   "tick": 159,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 96,
      "hpMax": 96,
@@ -188,16 +218,16 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
-     "hp": 1552,
+     "x": 8,
+     "y": 8,
+     "hp": 1570,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 282
+       "fim": 291
       }
      ]
     }
@@ -207,12 +237,12 @@
    "campos": []
   },
   {
-   "tick": 288,
+   "tick": 297,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 96,
      "hpMax": 96,
@@ -221,9 +251,9 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
-     "hp": 1549,
+     "x": 8,
+     "y": 8,
+     "hp": 1567,
      "hpMax": 2000,
      "estados": []
     }
@@ -233,7 +263,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "bb5b45ac463407bd9b537d5c145e3d498c1689b19ee5778dca29caed0c672f25",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f4d17dd4d0bb0c004fbcd865fb001dcd668d866ebf49c8be5149f71a26caa327",
  "arquivo": "arsenal/basico_chifre.webp"
 }

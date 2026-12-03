@@ -93,18 +93,18 @@
  ],
  "estadoAte": 502,
  "pixelsCorpos": {
-  "observador": 2615,
-  "hostil": 1212,
-  "aliado": 1822
+  "observador": 2654,
+  "hostil": 1213,
+  "aliado": 1824
  },
  "assinaturaPixels": [
-  2380,
-  2486,
-  2378,
-  2374,
-  2353,
-  2391,
-  2366
+  2370,
+  2471,
+  2344,
+  2364,
+  2376,
+  2392,
+  2358
  ],
  "estadosDosQuadros": [
   {
@@ -388,7 +388,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "c3b8ff3d0080d73e0a9a45a444347d39a6a26834f0cad55dcf9cda95a753d0ee",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1bd48e1293c39171c32b705a8ac2f1ef39ea7c9441f1f8ccd1c51a792be7145d",
  "arquivo": "comuns/escudo_sagrado.webp"
 }

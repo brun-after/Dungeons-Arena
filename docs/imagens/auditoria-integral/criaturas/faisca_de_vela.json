@@ -16,17 +16,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "faisca_de_vela"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "faisca_de_vela"
   },
   {
    "tick": 51,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "faisca_de_vela",
    "dano": 15,
    "cura": 0,
@@ -53,14 +59,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 879,
-  "observador": 2677
+  "criatura": 894,
+  "observador": 2664
  },
  "assinaturaPixels": [
-  2239,
-  2479,
-  2331,
-  2250
+  2220,
+  2415,
+  2351,
+  2283
  ],
  "estadosDosQuadros": [
   {
@@ -86,7 +92,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 44,
@@ -111,7 +118,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -136,7 +144,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 67,
@@ -161,10 +170,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "c8d709f786f624b916a24e64eaf16ebe1f3bdbec812670751bf256a1dff14193",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f62b143235c306597d9a6a5f03820569beb1c33b49667c8a9d23052bb131f489",
  "arquivo": "criaturas/faisca_de_vela.webp"
 }

@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "nova_terra"
   },
   {
    "tick": 27,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "nova_terra",
    "dano": 28,
    "cura": 0,
@@ -60,14 +64,14 @@
  ],
  "estadoAte": 178,
  "pixelsCorpos": {
-  "observador": 2636,
-  "hostil": 1206
+  "observador": 2602,
+  "hostil": 1211
  },
  "assinaturaPixels": [
-  2385,
-  2399,
-  2333,
-  2372
+  2361,
+  2352,
+  2339,
+  2349
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +97,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 31,
@@ -131,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 103,
@@ -163,7 +169,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 184,
@@ -188,10 +195,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "25ddda1bdf0cff1013d388b711e751ab65d7c1e323df4700b34b823a709b6a6f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b145aab14eea16f4f1595ff63508772ddcd0078afac14a2a3f648b79a4b328ff",
  "arquivo": "comuns/nova_terra.webp"
 }

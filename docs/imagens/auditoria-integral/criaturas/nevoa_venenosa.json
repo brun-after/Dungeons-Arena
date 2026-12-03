@@ -17,12 +17,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "nevoa_venenosa"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "criatura",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "nevoa_venenosa",
    "dano": 0,
    "cura": 0,
@@ -74,14 +78,14 @@
  ],
  "estadoAte": 571,
  "pixelsCorpos": {
-  "criatura": 2075,
-  "observador": 2690
+  "criatura": 2064,
+  "observador": 2702
  },
  "assinaturaPixels": [
-  1987,
-  2319,
-  2271,
-  2080
+  2021,
+  2394,
+  2227,
+  1959
  ],
  "estadosDosQuadros": [
   {
@@ -107,7 +111,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -139,7 +144,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "nevoa_venenosa",
+     "fim": 493
+    }
+   ]
   },
   {
    "tick": 139,
@@ -171,7 +186,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "nevoa_venenosa",
+     "fim": 493
+    }
+   ]
   },
   {
    "tick": 577,
@@ -196,10 +221,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "37a6fe616f5f8c30e81e08da4ebdd21b40d5579d250201a177b20be65311fb28",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9b1a52159e959123f2d3ae52cb09d9c72a6f17d89b15655dcdfdbaaa5bd0c989",
  "arquivo": "criaturas/nevoa_venenosa.webp"
 }

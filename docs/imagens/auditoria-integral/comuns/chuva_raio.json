@@ -22,6 +22,28 @@
    "tick": 64,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
+   "id": "chuva_raio"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "chuva_raio"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "chuva_raio"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
    "id": "chuva_raio"
   },
   {
@@ -69,15 +91,15 @@
  ],
  "estadoAte": 228,
  "pixelsCorpos": {
-  "observador": 2659,
+  "observador": 2658,
   "hostil": 1204
  },
  "assinaturaPixels": [
-  2432,
-  2652,
-  2467,
-  2365,
-  2364
+  2449,
+  2676,
+  2483,
+  2370,
+  2370
  ],
  "estadosDosQuadros": [
   {
@@ -225,7 +247,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "fdd132c3115b16074f2b657b0b087de9ae36874658ff9e8cef652b1512f5c09b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f9120b6767754ef8715a88a65bf504c5dc99a1c933ed66c48b5a37de6a7f9db9",
  "arquivo": "comuns/chuva_raio.webp"
 }

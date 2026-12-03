@@ -151,25 +151,35 @@
    "etapa": "Terceiro uso da arma"
   },
   {
+   "tick": 307,
+   "etapa": "Montante passa pelas costas do portador"
+  },
+  {
+   "tick": 313,
+   "etapa": "Lâmina completa a volta"
+  },
+  {
    "tick": 543,
    "etapa": "Após o fim"
   }
  ],
  "estadoAte": 537,
  "pixelsCorpos": {
-  "observador": 2441,
-  "hostil": 1208,
-  "presa_as_costas": 1211
+  "observador": 2455,
+  "hostil": 1206,
+  "presa_as_costas": 1210
  },
  "assinaturaPixels": [
-  2341,
-  2301,
-  2380,
-  2451,
-  2341,
+  2391,
   2330,
-  2368,
-  2370
+  2377,
+  2511,
+  2601,
+  2529,
+  2573,
+  2558,
+  2523,
+  2347
  ],
  "estadosDosQuadros": [
   {
@@ -460,6 +470,90 @@
    "campos": []
   },
   {
+   "tick": 307,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1507,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 537
+      }
+     ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1971,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 313,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1507,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 537
+      }
+     ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1971,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
    "tick": 543,
    "corpos": [
     {
@@ -495,7 +589,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "65526a54e265b0de4acc8bbf0ef2182439a7afa742efda6bac97e3570205ccc9",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9f59e204f1f6eeb16ddd3b5ff8042a1c18796d03c3c96bc13ac340ebd68a2794",
  "arquivo": "arsenal/basico_montante.webp"
 }

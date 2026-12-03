@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2572,
-  "hostil": 1196
+  "observador": 2565,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2162,
-  2097
+  2099,
+  2109
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "b7d0102b7dbe230913cc09665acc36b07c4148b1aa56d51c7b85fa4d672fb545",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7bbcfa0dbffa480bcc6a70e997ec2aa3161b304b191918265e390b01498a91c4",
  "arquivo": "passivas/couraca_treinada.webp"
 }

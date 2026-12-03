@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "marca_fogo"
   },
   {
    "tick": 19,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "marca_fogo"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "marca_fogo",
    "dano": 0,
    "cura": 0,
@@ -75,14 +81,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2582,
-  "hostil": 1208
+  "observador": 2647,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2374,
-  2735,
-  2759,
-  2693
+  2360,
+  2733,
+  2743,
+  2712
  ],
  "estadosDosQuadros": [
   {
@@ -108,7 +114,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 25,
@@ -133,7 +140,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -158,7 +166,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 227,
@@ -183,10 +192,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "ff1b005b4854a6d29197fe6fc4cb3b3243ce737cba8a1fc99419745251034a28",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "765a99a70c4d278ddf4ab8701054210c3f6177e2cfad7e944637747b285aa019",
  "arquivo": "comuns/marca_fogo.webp"
 }

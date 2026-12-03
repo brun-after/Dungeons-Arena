@@ -24,6 +24,14 @@
    "tick": 20,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_peregrino"
   },
   {
@@ -127,6 +135,23 @@
    "id": "ult_peregrino",
    "tipo": "cura",
    "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "ult_peregrino",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "ult_peregrino",
+   "tipo": "cura",
+   "fim": 20
   }
  ],
  "quadros": [
@@ -149,14 +174,15 @@
  ],
  "estadoAte": 322,
  "pixelsCorpos": {
-  "observador": 2614,
-  "hostil": 1205
+  "observador": 2646,
+  "hostil": 1207,
+  "aliado": 1878
  },
  "assinaturaPixels": [
-  2463,
-  2568,
-  2354,
-  2288
+  2217,
+  2485,
+  2303,
+  2271
  ],
  "estadosDosQuadros": [
   {
@@ -177,6 +203,15 @@
      "x": 7,
      "y": 6,
      "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 900,
      "hpMax": 2000,
      "estados": []
     }
@@ -216,6 +251,15 @@
      "x": 7,
      "y": 6,
      "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 903,
      "hpMax": 2000,
      "estados": []
     }
@@ -260,6 +304,15 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -295,6 +348,15 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 918,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -302,7 +364,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "3576df892cc4470c9c93ee61c36aaf58600b0edfc13f43811d3edcd33dc28702",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "88f045a3fe47013490a795650dee3f2e1afaf672d9204d57813076b151930dad",
  "arquivo": "ultimates/ult_peregrino.webp"
 }

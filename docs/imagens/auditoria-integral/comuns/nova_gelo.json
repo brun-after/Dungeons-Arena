@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "nova_gelo"
   },
   {
    "tick": 27,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "nova_gelo",
    "dano": 20,
    "cura": 0,
@@ -34,6 +38,7 @@
   {
    "tick": 27,
    "t": "soloCriado",
+   "acaoId": 1,
    "id": "nova_gelo",
    "x": 4,
    "y": 6
@@ -75,14 +80,14 @@
  ],
  "estadoAte": 343,
  "pixelsCorpos": {
-  "observador": 2601,
-  "hostil": 1211
+  "observador": 2589,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2392,
-  2485,
-  2509,
-  2360
+  2428,
+  2516,
+  2475,
+  2323
  ],
  "estadosDosQuadros": [
   {
@@ -108,7 +113,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 31,
@@ -140,7 +146,8 @@
     }
    ],
    "solos": 1,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 135,
@@ -172,7 +179,8 @@
     }
    ],
    "solos": 1,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 349,
@@ -197,10 +205,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8bc54b5aaefffa0b94ce379ba6a72795677788d6e4c4224da9233b7fad84d908",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "55a710103579674a438300e6d5dd544aff05eb6b07a13c455b15c8c423f65a2d",
  "arquivo": "comuns/nova_gelo.webp"
 }

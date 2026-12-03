@@ -22,6 +22,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "garras_cegantes",
    "dano": 26,
    "cura": 0,
@@ -39,6 +40,14 @@
    "tick": 43,
    "t": "deslocado",
    "acaoId": 2,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
    "id": "garras_cegantes"
   },
   {
@@ -111,17 +120,17 @@
  ],
  "estadoAte": 103,
  "pixelsCorpos": {
-  "observador": 1852,
-  "hostil": 1205,
-  "v1": 299
+  "observador": 1848,
+  "hostil": 1206,
+  "v1": 181
  },
  "assinaturaPixels": [
-  2393,
-  2391,
-  2351,
-  2462,
-  2447,
-  2516
+  2413,
+  2389,
+  2365,
+  2467,
+  2469,
+  2508
  ],
  "estadosDosQuadros": [
   {
@@ -152,11 +161,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 15,
@@ -186,11 +199,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 40,
@@ -220,11 +237,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -267,11 +288,15 @@
      "y": 5.68,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 73,
@@ -314,11 +339,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -348,14 +377,18 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "4670935794e5a7c79bfb0d2025e604c9507fdf22a123e514ed6a9fff662c2aa3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "bb045e6fa26b0c09242bfc8f4afd868ceb9e83abe7e0cf6db46e4f64f25db31b",
  "arquivo": "classes/garras_cegantes.webp"
 }

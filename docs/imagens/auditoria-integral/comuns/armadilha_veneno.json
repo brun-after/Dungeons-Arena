@@ -12,18 +12,84 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "armadilha_veneno"
   },
   {
    "tick": 27,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "armadilha_veneno"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
    "id": "armadilha_veneno"
   },
   {
    "tick": 56,
    "t": "armadilhaArmada",
    "id": "armadilha_veneno",
-   "x": 5,
+   "x": 4,
    "y": 6
   },
   {
@@ -35,21 +101,37 @@
    "fim": 56
   },
   {
-   "tick": 59,
-   "t": "impacto",
-   "alvo": "hostil",
-   "id": "armadilha_veneno",
-   "dano": 0,
-   "cura": 0,
-   "resultado": "acerto"
-  },
-  {
-   "tick": 59,
+   "tick": 161,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "armadilha_veneno",
-   "tipo": "modificar_dano",
-   "fim": 301
+   "tipo": "envenenado",
+   "fim": 461
+  },
+  {
+   "tick": 161,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "armadilha_veneno",
+   "tipo": "atordoar",
+   "fim": 185
+  },
+  {
+   "tick": 161,
+   "t": "armadilhaDisparou",
+   "alvo": "hostil",
+   "id": "armadilha_veneno",
+   "x": 4,
+   "y": 6
+  },
+  {
+   "tick": 221,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "armadilha_veneno",
+   "tipo": "envenenado",
+   "dano": 2,
+   "cura": 0
   }
  ],
  "quadros": [
@@ -66,6 +148,14 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 96,
+   "etapa": "Armada, antes de a presa entrar"
+  },
+  {
+   "tick": 163,
+   "etapa": "Disparo ao pisar"
+  },
+  {
    "tick": 164,
    "etapa": "Sustentação"
   },
@@ -76,15 +166,17 @@
  ],
  "estadoAte": 1856,
  "pixelsCorpos": {
-  "observador": 2654,
-  "hostil": 1206
+  "observador": 2643,
+  "hostil": 1250
  },
  "assinaturaPixels": [
-  2389,
-  2722,
-  2706,
-  2427,
-  2372
+  2361,
+  2718,
+  2689,
+  2373,
+  2325,
+  2333,
+  2345
  ],
  "estadosDosQuadros": [
   {
@@ -103,14 +195,15 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 42,
@@ -128,14 +221,15 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 60,
@@ -153,21 +247,80 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 96,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 9,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5.5,
+     "y": 7.5,
+     "hp": 1399,
      "hpMax": 2000,
      "estados": [
       {
-       "tipo": "modificar_dano",
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 461
+      },
+      {
+       "tipo": "atordoar",
        "valor": 0,
-       "pct": 12.5,
-       "fim": 301
+       "pct": 0,
+       "fim": 185
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 164,
@@ -177,29 +330,36 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 900,
+     "hp": 901,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
-     "hp": 1600,
+     "x": 5.5,
+     "y": 7.5,
+     "hp": 1399,
      "hpMax": 2000,
      "estados": [
       {
-       "tipo": "modificar_dano",
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 461
+      },
+      {
+       "tipo": "atordoar",
        "valor": 0,
-       "pct": 12.5,
-       "fim": 312
+       "pct": 0,
+       "fim": 185
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1862,
@@ -209,25 +369,26 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 900,
+     "hp": 901,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 4,
      "y": 6,
-     "hp": 1600,
+     "hp": 1388,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8809b17c53b1e97e23326be14d79dca74804f11ca367157aef2a10d15fada717",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d3c898c52e4aab996760dbee74c23a29553128f98a2482a88f30c4553ed0e9b5",
  "arquivo": "comuns/armadilha_veneno.webp"
 }

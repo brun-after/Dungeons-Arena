@@ -12,17 +12,65 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "g_k5d42p_4"
   },
   {
    "tick": 43,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
    "id": "g_k5d42p_4"
   },
   {
    "tick": 43,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "g_k5d42p_4",
    "dano": 40,
    "cura": 0,
@@ -99,14 +147,14 @@
  ],
  "estadoAte": 235,
  "pixelsCorpos": {
-  "observador": 1744,
-  "hostil": 1238
+  "observador": 1745,
+  "hostil": 1234
  },
  "assinaturaPixels": [
-  2442,
-  2677,
-  2340,
-  2352
+  2127,
+  2244,
+  2139,
+  2132
  ],
  "estadosDosQuadros": [
   {
@@ -132,7 +180,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -170,7 +219,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -202,7 +252,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 241,
@@ -227,10 +278,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "685eae99f8c420c3125047f0020fcdaf2f2e2e824a71fb3782ac729199f5b479",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d72f583cf1bec3057dd757ea23d8189a910c3d3f134cc9ffb5c1ad827eb2945b",
  "arquivo": "geradas/g_k5d42p_4.webp"
 }

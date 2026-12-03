@@ -1060,16 +1060,16 @@
  ],
  "estadoAte": 561,
  "pixelsCorpos": {
-  "observador": 2629,
-  "hostil": 1218,
-  "aliado": 1814
+  "observador": 2674,
+  "hostil": 1221,
+  "aliado": 1852
  },
  "assinaturaPixels": [
-  2463,
-  2398,
-  2464,
-  2334,
-  2373
+  2286,
+  2596,
+  2611,
+  2378,
+  2341
  ],
  "estadosDosQuadros": [
   {
@@ -1326,7 +1326,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "c14233618845bdd32e49b3cbf2ae878b59043de80eb95972cd2aac7900564a90",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7886b8ee1fd7c3b1ca9b463e60854bb97dea6009456e81b052f60835385b901c",
  "arquivo": "etapas/ult_bastiao_1.webp"
 }

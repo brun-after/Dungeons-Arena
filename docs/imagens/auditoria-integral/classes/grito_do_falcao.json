@@ -22,6 +22,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "grito_do_falcao",
    "dano": 0,
    "cura": 0,
@@ -80,17 +81,17 @@
  ],
  "estadoAte": 337,
  "pixelsCorpos": {
-  "observador": 1824,
-  "hostil": 1205,
-  "v1": 434
+  "observador": 1792,
+  "hostil": 1208,
+  "v1": 481
  },
  "assinaturaPixels": [
-  2374,
-  2397,
-  2386,
-  2506,
-  2394,
-  2365
+  2362,
+  2381,
+  2388,
+  2482,
+  2387,
+  2395
  ],
  "estadosDosQuadros": [
   {
@@ -121,11 +122,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -155,11 +160,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 34,
@@ -189,11 +198,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -236,11 +249,15 @@
      "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -277,11 +294,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 343,
@@ -311,14 +332,18 @@
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "1600bd6671cdce918f23bf20dbc8e0e754b1cb3755daed50aae7c3a6e4107d47",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cff9b51254eb4c8f2eff90a41d093ac8b5c992aa3516d4cfdb2c4c1ca073b713",
  "arquivo": "classes/grito_do_falcao.webp"
 }

@@ -54,10 +54,34 @@
   },
   {
    "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_lamento",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
    "t": "projetilLancado",
    "acaoId": 2,
    "projetilId": 5,
    "id": "basico_lamento"
+  },
+  {
+   "tick": 62,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_lamento",
+   "dano": 6,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -80,15 +104,15 @@
  ],
  "estadoAte": 313,
  "pixelsCorpos": {
-  "observador": 1988,
-  "hostil": 1205,
-  "v1": 1916
+  "observador": 1647,
+  "hostil": 1202,
+  "v1": 1828
  },
  "assinaturaPixels": [
-  2415,
-  2602,
-  2407,
-  2410
+  2416,
+  2587,
+  2396,
+  2397
  ],
  "estadosDosQuadros": [
   {
@@ -119,6 +143,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -161,6 +189,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -196,6 +228,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -238,6 +274,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -246,7 +286,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "516417e149e9721eecc13823e74ea71c0b9af1927b0f0108550dcc19a939fa6b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5bc32c5eb3e5474548e4097ffdc3b1f61a371f6f50c9b9e2bf2be49002b3d0b4",
  "arquivo": "arsenal/basico_lamento.webp"
 }

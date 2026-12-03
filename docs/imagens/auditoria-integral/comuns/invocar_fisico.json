@@ -13,11 +13,14 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "invocar_fisico"
   },
   {
    "tick": 43,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "invocar_fisico"
   },
   {
@@ -27,6 +30,14 @@
    "x": 3,
    "y": 5,
    "resultado": "v3"
+  },
+  {
+   "tick": 66,
+   "t": "invocou",
+   "id": "invocar_fisico",
+   "x": 4,
+   "y": 5,
+   "resultado": "v4"
   },
   {
    "tick": 66,
@@ -69,19 +80,19 @@
  ],
  "estadoAte": 786,
  "pixelsCorpos": {
-  "observador": 2563,
-  "hostil": 1205,
-  "v3": 1315,
-  "v4": 2070
+  "observador": 2647,
+  "hostil": 1204,
+  "v3": 1332,
+  "v4": 2111
  },
  "assinaturaPixels": [
-  2269,
-  2451,
-  2416,
-  2396,
-  2192,
-  2163,
-  2164
+  2294,
+  2415,
+  2383,
+  2351,
+  2178,
+  2174,
+  2167
  ],
  "estadosDosQuadros": [
   {
@@ -107,7 +118,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -132,7 +144,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 70,
@@ -162,6 +175,9 @@
      "y": 5.04,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     },
     {
@@ -171,11 +187,15 @@
      "y": 5.03,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 78,
@@ -205,6 +225,9 @@
      "y": 5.15,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     },
     {
@@ -214,11 +237,15 @@
      "y": 5.12,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -255,6 +282,9 @@
      "y": 5.85,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     },
     {
@@ -264,11 +294,15 @@
      "y": 5.45,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 174,
@@ -305,6 +339,9 @@
      "y": 5.98,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     },
     {
@@ -314,11 +351,15 @@
      "y": 5.76,
      "hp": 98,
      "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 792,
@@ -350,10 +391,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "5a4220c25f44580b50b59542442a26a7f6a2c38f5d657eb14fa376650ad1a24e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "032b42f6c557f594aa2d601c28c11d5ceb5ef4e03df70b57f33ba30b79e0fd0f",
  "arquivo": "comuns/invocar_fisico.webp"
 }

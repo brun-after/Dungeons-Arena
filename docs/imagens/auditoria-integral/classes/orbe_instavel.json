@@ -21,6 +21,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "orbe_instavel",
    "dano": 37,
    "cura": 0,
@@ -97,16 +98,16 @@
  ],
  "estadoAte": 211,
  "pixelsCorpos": {
-  "observador": 1767,
+  "observador": 1768,
   "hostil": 1205
  },
  "assinaturaPixels": [
-  2446,
-  2460,
-  2698,
-  2643,
-  2374,
-  2370
+  2462,
+  2421,
+  2684,
+  2641,
+  2362,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -132,7 +133,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 61,
@@ -157,7 +159,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 71,
@@ -189,7 +192,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 80,
@@ -221,7 +225,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -253,7 +258,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 217,
@@ -278,10 +284,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "ec83035c52d27cf261645bdad5de7e105ba12e8b835b013ca5609995dbd1947f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d331fd2c03b148f119ecef2cafc9b205e5b97120a8f308c96d908b85c5e9ab78",
  "arquivo": "classes/orbe_instavel.webp"
 }

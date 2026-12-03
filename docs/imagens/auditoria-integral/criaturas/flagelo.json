@@ -16,12 +16,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "flagelo"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "flagelo",
    "dano": 30,
    "cura": 0,
@@ -65,14 +69,14 @@
  ],
  "estadoAte": 277,
  "pixelsCorpos": {
-  "criatura": 2881,
-  "observador": 2649
+  "criatura": 2924,
+  "observador": 2644
  },
  "assinaturaPixels": [
-  2331,
+  2280,
+  2250,
   2278,
-  2281,
-  2281
+  2283
  ],
  "estadosDosQuadros": [
   {
@@ -105,7 +109,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -144,7 +149,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -183,7 +189,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 283,
@@ -215,10 +222,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "36a81d462e7b430b4c445fb250e06a260169d4105196eb68b8e5987093c24ea9",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "152ad312603d62b35b59ba4f2adff6f6ed19fdb9922c69d37736d98264f2a036",
  "arquivo": "criaturas/flagelo.webp"
 }

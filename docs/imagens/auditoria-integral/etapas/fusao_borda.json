@@ -5,6 +5,9 @@
  "preset": null,
  "grupo": "etapas",
  "forma": "area/quadrado",
+ "disparadores": [
+  "Eixos area + controle"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,12 +15,127 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 9,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 9,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 9,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 9,
+     "y": 8
+    }
+   ],
    "id": "fusao_borda"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "borda",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "fusao_borda",
    "dano": 0,
    "cura": 0,
@@ -35,6 +153,9 @@
    "tick": 1,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "fusao_borda",
    "dano": 0,
    "cura": 0,
@@ -73,17 +194,17 @@
  ],
  "estadoAte": 74,
  "pixelsCorpos": {
-  "observador": 2635,
-  "hostil": 1204,
-  "borda": 1186,
-  "fora": 1130
+  "observador": 2551,
+  "hostil": 1206,
+  "borda": 1190,
+  "fora": 1133
  },
  "assinaturaPixels": [
-  2308,
-  2458,
-  2435,
-  2333,
-  2320
+  2297,
+  2471,
+  2462,
+  2323,
+  2304
  ],
  "estadosDosQuadros": [
   {
@@ -127,7 +248,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -184,7 +306,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 8,
@@ -241,7 +364,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -298,7 +422,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 80,
@@ -341,10 +466,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "3b13d4d73a6b892715bf320950efdfa9cfff7935056cd20a06b096477d681760",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ae3f82f473ab44fd7140ecda6dca021ecbb2e46a1ce8adc38206f54e375662ad",
  "arquivo": "etapas/fusao_borda.webp"
 }

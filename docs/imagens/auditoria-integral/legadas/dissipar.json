@@ -22,6 +22,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "dissipar",
    "dano": 0,
    "cura": 0,
@@ -52,13 +53,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2617,
-  "hostil": 1196
+  "observador": 2610,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2416,
-  2506,
-  2482
+  2401,
+  2550,
+  2472
  ],
  "estadosDosQuadros": [
   {
@@ -97,7 +98,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -122,7 +124,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -147,10 +150,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "7a550d5273a3cc60e1813880d227af8f821cac1b75f75cae4bd7d3d17f73e605",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d40eb122035c2cfd2280a9a2d629ff4c277823eea0ec9d781525d84ff0bcc541",
  "arquivo": "legadas/dissipar.webp"
 }

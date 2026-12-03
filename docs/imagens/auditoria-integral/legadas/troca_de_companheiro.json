@@ -23,6 +23,7 @@
    "alvo": "observador",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "troca_de_companheiro",
    "dano": 0,
    "cura": 0,
@@ -68,8 +69,20 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 7,
+   "etapa": "Partida"
+  },
+  {
+   "tick": 17,
+   "etapa": "Durante a ordem"
+  },
+  {
    "tick": 91,
    "etapa": "Sustentação"
+  },
+  {
+   "tick": 111,
+   "etapa": "Posições finais"
   },
   {
    "tick": 187,
@@ -78,16 +91,19 @@
  ],
  "estadoAte": 181,
  "pixelsCorpos": {
-  "observador": 1849,
-  "hostil": 1207,
-  "v1": 554,
-  "v3": 1377
+  "observador": 1750,
+  "hostil": 1230,
+  "v1": 576,
+  "v3": 1338
  },
  "assinaturaPixels": [
-  2148,
-  2372,
-  2128,
-  2163
+  2360,
+  2492,
+  2503,
+  2477,
+  2392,
+  2423,
+  2406
  ],
  "estadosDosQuadros": [
   {
@@ -118,11 +134,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -165,14 +185,18 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 2,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 91,
+   "tick": 7,
    "corpos": [
     {
      "id": "observador",
@@ -212,11 +236,168 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 2,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 1.5,
+       "fim": 181
+      },
+      {
+       "tipo": "escudo",
+       "valor": 4,
+       "pct": 0,
+       "fim": 181
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_companheiro",
+     "x": 3,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 2,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 91,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 1.5,
+       "fim": 181
+      },
+      {
+       "tipo": "escudo",
+       "valor": 4,
+       "pct": 0,
+       "fim": 181
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_companheiro",
+     "x": 3,
+     "y": 6.99,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 2,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 111,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 1.5,
+       "fim": 181
+      },
+      {
+       "tipo": "escudo",
+       "valor": 4,
+       "pct": 0,
+       "fim": 181
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_companheiro",
+     "x": 3,
+     "y": 6.99,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 2,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 187,
@@ -243,17 +424,21 @@
      "id": "v3",
      "preset": "lobo_companheiro",
      "x": 3,
-     "y": 5,
+     "y": 6.99,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 2,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "08695244b2e1d73d8a041e3a5e509d65ec642cd91e657159b3ef0ba1347c1875",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ab34a1f101bb8a267e0e337ea4a55d16e657121f1d625f584cc13bba36b428b9",
  "arquivo": "legadas/troca_de_companheiro.webp"
 }

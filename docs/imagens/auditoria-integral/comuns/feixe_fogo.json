@@ -12,17 +12,23 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "feixe_fogo"
   },
   {
    "tick": 49,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "feixe_fogo"
   },
   {
    "tick": 61,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "feixe_fogo",
    "dano": 5,
    "cura": 0,
@@ -45,6 +51,41 @@
    "fim": 303
   },
   {
+   "tick": 63,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "feixe_fogo"
+  },
+  {
+   "tick": 77,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "feixe_fogo"
+  },
+  {
+   "tick": 91,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "feixe_fogo"
+  },
+  {
+   "tick": 105,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "feixe_fogo"
+  },
+  {
+   "tick": 119,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "feixe_fogo"
+  },
+  {
    "tick": 121,
    "t": "efeitoResultado",
    "alvo": "hostil",
@@ -52,6 +93,13 @@
    "tipo": "queimando",
    "dano": 3,
    "cura": 0
+  },
+  {
+   "tick": 133,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "feixe_fogo"
   }
  ],
  "quadros": [
@@ -78,15 +126,15 @@
  ],
  "estadoAte": 303,
  "pixelsCorpos": {
-  "observador": 2548,
+  "observador": 2579,
   "hostil": 1206
  },
  "assinaturaPixels": [
-  2391,
-  2747,
-  2806,
-  2378,
-  2358
+  2358,
+  2744,
+  2829,
+  2351,
+  2329
  ],
  "estadosDosQuadros": [
   {
@@ -112,7 +160,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -137,7 +186,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 65,
@@ -176,7 +226,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 169,
@@ -215,7 +266,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 309,
@@ -247,10 +299,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "a97e1261348a2a38bd397f016678990fd768c9b7732c161eaa32d889d0a2acbf",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f9ff6c581bf3805a800126ade54e0a2e5e3dffcc7e6de06a37d5ceeb400d1e16",
  "arquivo": "comuns/feixe_fogo.webp"
 }

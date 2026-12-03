@@ -24,6 +24,14 @@
    "tick": 20,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_cometa"
   },
   {
@@ -133,14 +141,14 @@
  ],
  "estadoAte": 260,
  "pixelsCorpos": {
-  "observador": 2642,
+  "observador": 2583,
   "hostil": 1204
  },
  "assinaturaPixels": [
-  2450,
-  2289,
-  2337,
-  2391
+  2250,
+  2275,
+  2379,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -305,7 +313,7 @@
    ]
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "1354b66f088d7787a9479c55dddc965ad04d8701808c208b782ba2aa85f0cdf8",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d73c88eb0ed59b364173c84d2e3e7ddf76cc0aa92032776e883f665971304860",
  "arquivo": "ultimates/ult_cometa.webp"
 }

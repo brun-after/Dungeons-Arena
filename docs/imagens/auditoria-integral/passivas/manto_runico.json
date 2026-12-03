@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2659,
-  "hostil": 1206
+  "observador": 2602,
+  "hostil": 1211
  },
  "assinaturaPixels": [
-  2050,
-  2064
+  2102,
+  2156
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "23b7ac9d80c5f191f2f15976d701204f13d882a75afa7ebedc1205a715002a1f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3a80e393bda6ebde420e20bb0c440dbe018560e1755fc68962e61d1e6616a15d",
  "arquivo": "passivas/manto_runico.webp"
 }

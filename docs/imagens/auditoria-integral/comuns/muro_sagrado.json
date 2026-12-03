@@ -72,16 +72,16 @@
  ],
  "estadoAte": 273,
  "pixelsCorpos": {
-  "observador": 2653,
-  "hostil": 1201
+  "observador": 2642,
+  "hostil": 1204
  },
  "assinaturaPixels": [
   2291,
-  2429,
-  2464,
-  2344,
-  2262,
-  2247
+  2424,
+  2418,
+  2343,
+  2269,
+  2288
  ],
  "estadosDosQuadros": [
   {
@@ -340,7 +340,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "4c101f536c4fd05e9726b7325d1a446b67120a78915154d43dee38af40d9c35b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c9916da0d3dc713adc4c84394c38f6070c70056b8fd337d147ba679bedc00460",
  "arquivo": "comuns/muro_sagrado.webp"
 }

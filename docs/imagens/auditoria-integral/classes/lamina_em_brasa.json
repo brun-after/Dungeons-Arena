@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "lamina_em_brasa"
   },
   {
    "tick": 33,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "lamina_em_brasa",
    "dano": 30,
    "cura": 0,
@@ -27,6 +31,7 @@
    "tick": 33,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "lamina_em_brasa",
    "tipo": "cura",
    "dano": 0,
@@ -78,14 +83,14 @@
  ],
  "estadoAte": 169,
  "pixelsCorpos": {
-  "observador": 2656,
+  "observador": 2518,
   "hostil": 1203
  },
  "assinaturaPixels": [
-  2402,
-  2542,
-  2360,
-  2322
+  2441,
+  2551,
+  2378,
+  2374
  ],
  "estadosDosQuadros": [
   {
@@ -111,7 +116,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -143,7 +149,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 101,
@@ -175,7 +182,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 175,
@@ -200,10 +208,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "175b2d0f8639946b51046a0fa0f2ae4373a06c6449858945f176775b6c69d3b0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8e4521e9431c5269980a3166e411542a50f8ed0e98ddc6bbcb21babe8709c1a8",
  "arquivo": "classes/lamina_em_brasa.webp"
 }

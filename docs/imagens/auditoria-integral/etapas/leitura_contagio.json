@@ -231,6 +231,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_contagio",
    "dano": 0,
    "cura": 0,
@@ -274,15 +275,15 @@
  ],
  "estadoAte": 252,
  "pixelsCorpos": {
-  "observador": 1952,
-  "hostil": 1205,
-  "v1": 1604
+  "observador": 1902,
+  "hostil": 1206,
+  "v1": 1429
  },
  "assinaturaPixels": [
-  2386,
-  2520,
-  2397,
-  2352
+  2348,
+  2533,
+  2450,
+  2402
  ],
  "estadosDosQuadros": [
   {
@@ -313,11 +314,16 @@
      "y": 5.01,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -354,11 +360,16 @@
      "y": 5.07,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -401,11 +412,16 @@
      "y": 6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 258,
@@ -442,14 +458,19 @@
      "y": 6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "cf9fa7858ae3250e3ed61a4754e089044f51009577255cb31b15e8103cefb9df",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2618e54ea289dcd95cbe7d3893fd642b8912be809886601a9f9ff25b7e36474e",
  "arquivo": "etapas/leitura_contagio.webp"
 }

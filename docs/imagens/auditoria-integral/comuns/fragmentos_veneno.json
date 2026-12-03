@@ -13,17 +13,86 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "fragmentos_veneno"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "fragmentos_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
    "id": "fragmentos_veneno"
   },
   {
    "tick": 58,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "fragmentos_veneno",
    "dano": 3,
    "cura": 0,
@@ -36,6 +105,18 @@
    "id": "fragmentos_veneno",
    "tipo": "envenenado",
    "fim": 284
+  },
+  {
+   "tick": 87,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fragmentos_veneno",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
   },
   {
    "tick": 118,
@@ -71,15 +152,15 @@
  ],
  "estadoAte": 310,
  "pixelsCorpos": {
-  "observador": 2650,
+  "observador": 2556,
   "hostil": 1205
  },
  "assinaturaPixels": [
-  2384,
-  2667,
-  2685,
-  2356,
-  2351
+  2373,
+  2636,
+  2717,
+  2375,
+  2369
  ],
  "estadosDosQuadros": [
   {
@@ -105,7 +186,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 48,
@@ -130,7 +212,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 62,
@@ -162,7 +245,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 166,
@@ -194,7 +278,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 316,
@@ -219,10 +304,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "fd8e65fe19fa87f7aca4abafd8bbac44ff01b9a3b01453e014280be5cd7c49ac",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4c795fbc0a41e26228dc5c7a8e6bbc54180940e070266d0428c7ef2f581f9312",
  "arquivo": "comuns/fragmentos_veneno.webp"
 }

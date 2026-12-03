@@ -81,14 +81,14 @@
  ],
  "estadoAte": 230,
  "pixelsCorpos": {
-  "observador": 1750,
-  "hostil": 1234
+  "observador": 1762,
+  "hostil": 1244
  },
  "assinaturaPixels": [
   2422,
-  2388,
-  2355,
-  2368
+  2394,
+  2357,
+  2347
  ],
  "estadosDosQuadros": [
   {
@@ -210,7 +210,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "6d31cdd26d4e0025bb90f47694dace97f4cc91d8760b4c298f37839b9bb9c852",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e4e23f8dc63d92b7f2f28d3252a97b8bf841e33753ab8b4352d6f7d4154a8f9f",
  "arquivo": "arsenal/basico_mares.webp"
 }

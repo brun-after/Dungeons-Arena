@@ -72,16 +72,16 @@
  ],
  "estadoAte": 514,
  "pixelsCorpos": {
-  "observador": 2655,
+  "observador": 2654,
   "hostil": 1206
  },
  "assinaturaPixels": [
-  2252,
-  2334,
-  2317,
-  2279,
-  2317,
-  2277
+  2307,
+  2355,
+  2367,
+  2297,
+  2269,
+  2294
  ],
  "estadosDosQuadros": [
   {
@@ -344,7 +344,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "5f7cde93fae56a91188863cd2f6fb7a78ea9773f428dc1a754b8bc7b2b8a4659",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3de046806c0a5d2450a8ee89e3078f6653f403697de80b9bd454542a42b45fe1",
  "arquivo": "comuns/muro_terra.webp"
 }

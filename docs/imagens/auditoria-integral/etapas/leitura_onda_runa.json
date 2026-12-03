@@ -135,6 +135,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_onda_runa",
    "dano": 25,
    "cura": 0,
@@ -161,15 +162,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2623,
-  "hostil": 1214,
-  "fora": 1205
+  "observador": 2643,
+  "hostil": 1203,
+  "fora": 1202
  },
  "assinaturaPixels": [
-  2312,
-  2320,
-  2316,
-  2383
+  2281,
+  2280,
+  2313,
+  2375
  ],
  "estadosDosQuadros": [
   {
@@ -204,7 +205,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -238,7 +240,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 11,
@@ -272,7 +275,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -306,10 +310,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "8bb186d0f04bf5a702124a1a18f56bc14ff7696ebfbb9f49e1923c571bdb0916",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "78c680ba7e0b309b8ac057dcd66dc9e1f273bb5c228306318fe294c6317620ec",
  "arquivo": "etapas/leitura_onda_runa.webp"
 }

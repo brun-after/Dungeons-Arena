@@ -89,16 +89,16 @@
  ],
  "estadoAte": 421,
  "pixelsCorpos": {
-  "observador": 2561,
-  "hostil": 1203
+  "observador": 2625,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2316,
-  2548,
-  2546,
-  2355,
-  2288,
-  2279
+  2287,
+  2451,
+  2520,
+  2373,
+  2251,
+  2295
  ],
  "estadosDosQuadros": [
   {
@@ -334,7 +334,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "386dc183ce3afb6ea8b8bef279280568ed6d1b71bb8696e48e267815e6abb0a0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9422662ebc5da8093f6fd702cf3dc20969086352d67cc4189c88574d166c3007",
  "arquivo": "comuns/muro_fogo.webp"
 }

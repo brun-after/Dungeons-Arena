@@ -20,17 +20,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "estaca_de_pedra"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "estaca_de_pedra"
   },
   {
    "tick": 45,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "estaca_de_pedra",
    "dano": 85,
    "cura": 0,
@@ -69,15 +75,15 @@
  ],
  "estadoAte": 235,
  "pixelsCorpos": {
-  "criatura": 5997,
-  "observador": 2693
+  "criatura": 5900,
+  "observador": 2698
  },
  "assinaturaPixels": [
-  2240,
-  2454,
-  2334,
-  2230,
-  2262
+  2228,
+  2469,
+  2309,
+  2265,
+  2242
  ],
  "estadosDosQuadros": [
   {
@@ -103,7 +109,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -128,7 +135,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -160,7 +168,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 140,
@@ -192,7 +201,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 241,
@@ -217,10 +227,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "70ebf08d65afc5c65fdea192a9406ef7b91953b61a89181b5c879b3c796cff5d",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f174e6d0d1ae689a3ffdf0a12ff5063fd5befae03ae4d5d6cdc9f24333f494ce",
  "arquivo": "criaturas/estaca_de_pedra.webp"
 }

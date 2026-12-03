@@ -102,20 +102,20 @@
  ],
  "estadoAte": 361,
  "pixelsCorpos": {
-  "observador": 1552,
-  "hostil": 1202,
-  "v1": 578,
-  "v3": 677,
-  "v4": 1543
+  "observador": 1495,
+  "hostil": 1207,
+  "v1": 533,
+  "v3": 704,
+  "v4": 1600
  },
  "assinaturaPixels": [
-  2164,
-  2222,
-  2175,
-  2105,
-  1982,
-  1996,
-  1986
+  2123,
+  2205,
+  2184,
+  2033,
+  2000,
+  1972,
+  1959
  ],
  "estadosDosQuadros": [
   {
@@ -146,6 +146,9 @@
      "y": 5.03,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -181,6 +184,9 @@
      "y": 5.13,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -190,6 +196,9 @@
      "y": 5.04,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     },
     {
@@ -199,6 +208,9 @@
      "y": 5.03,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     }
    ],
@@ -234,6 +246,9 @@
      "y": 5.34,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -243,6 +258,9 @@
      "y": 5.15,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     },
     {
@@ -252,6 +270,9 @@
      "y": 5.12,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     }
    ],
@@ -294,6 +315,9 @@
      "y": 4.71,
      "hp": 901,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -303,6 +327,9 @@
      "y": 5.48,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     },
     {
@@ -312,6 +339,9 @@
      "y": 6.62,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     }
    ],
@@ -354,6 +384,9 @@
      "y": 4,
      "hp": 902,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -363,6 +396,9 @@
      "y": 5,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     },
     {
@@ -372,6 +408,9 @@
      "y": 7,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     }
    ],
@@ -414,6 +453,9 @@
      "y": 4,
      "hp": 902,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -423,6 +465,9 @@
      "y": 5,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     },
     {
@@ -432,6 +477,9 @@
      "y": 7,
      "hp": 104,
      "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
      "estados": []
     }
    ],
@@ -474,6 +522,9 @@
      "y": 6.65,
      "hp": 902,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -482,7 +533,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "00c345eb494dea7460f408a78cde1324b24a974c88b08fe2c846dcaffd4a3ee8",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4df6f2d865fa4c5b80261a47d49a5c67ae77ab28a76afa1026a924e3eb4d7c9e",
  "arquivo": "etapas/leitura_feras_voltam.webp"
 }

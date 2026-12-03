@@ -12,17 +12,69 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "g_c8cw6p_4"
   },
   {
    "tick": 49,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    }
+   ],
    "id": "g_c8cw6p_4"
   },
   {
    "tick": 49,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "g_c8cw6p_4",
    "dano": 38,
    "cura": 0,
@@ -82,14 +134,14 @@
  ],
  "estadoAte": 241,
  "pixelsCorpos": {
-  "observador": 1760,
-  "hostil": 1205
+  "observador": 1767,
+  "hostil": 1212
  },
  "assinaturaPixels": [
-  2398,
-  2716,
-  2355,
-  2355
+  2134,
+  2269,
+  2123,
+  2163
  ],
  "estadosDosQuadros": [
   {
@@ -115,7 +167,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -147,7 +200,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -179,7 +233,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 247,
@@ -211,10 +266,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "5d8873f14ab226728121e0d3ff777f274531e3923bb63cecf88d3fee39a19573",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "32dbecab957a164738c3ac08ae8c22d1b07a54346b0fd82e0b5dde9dabdfbcc2",
  "arquivo": "geradas/g_c8cw6p_4.webp"
 }

@@ -15,16 +15,20 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "caco_de_vidro"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "caco_de_vidro"
   },
   {
    "tick": 52,
    "t": "vidroRefletiu",
+   "fonte": "criatura",
    "x": 10.499999999999991,
    "y": 6
   }
@@ -49,14 +53,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 1088,
-  "observador": 2593
+  "criatura": 1056,
+  "observador": 2631
  },
  "assinaturaPixels": [
-  1920,
-  2101,
-  2195,
-  2077
+  1944,
+  2071,
+  2205,
+  2094
  ],
  "estadosDosQuadros": [
   {
@@ -82,7 +86,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 43,
@@ -107,7 +112,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -132,7 +138,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 68,
@@ -157,10 +164,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "cdd4b059406dd545e08135e7579e14c05a5682a34d182f2adc3142752aff1c7b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "96d217ebf4e4758ac468ec9e4cff634e3e40feca776c476751c5db4ad1658d3b",
  "arquivo": "criaturas/caco_de_vidro.webp"
 }

@@ -264,6 +264,7 @@
   {
    "tick": 20,
    "t": "reviveu",
+   "resultado": "aliado",
    "id": "ult_renascer",
    "x": 5,
    "y": 5
@@ -306,15 +307,15 @@
  ],
  "estadoAte": 382,
  "pixelsCorpos": {
-  "observador": 2570,
+  "observador": 2556,
   "hostil": 1207,
-  "aliado": 511
+  "aliado": 1745
  },
  "assinaturaPixels": [
-  2464,
-  2328,
-  2346,
-  2369
+  2301,
+  2527,
+  2361,
+  2350
  ],
  "estadosDosQuadros": [
   {
@@ -478,7 +479,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "d07c3f52c15a5ecf9d6536e332a7aec7f31fdf07d38a67194367edac0caf6c85",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "97bb3c54b6f223ef6a1283d12c39475ecd1a42a5ffacdbd179176048e6a245a1",
  "arquivo": "ultimates/ult_renascer.webp"
 }

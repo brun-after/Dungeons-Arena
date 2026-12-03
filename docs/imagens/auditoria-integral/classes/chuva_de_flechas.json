@@ -22,6 +22,35 @@
    "tick": 50,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
+   "id": "chuva_de_flechas"
+  },
+  {
+   "tick": 50,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "chuva_de_flechas"
+  },
+  {
+   "tick": 50,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "chuva_de_flechas"
+  },
+  {
+   "tick": 50,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "chuva_de_flechas"
+  },
+  {
+   "tick": 50,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
    "id": "chuva_de_flechas"
   },
   {
@@ -186,15 +215,15 @@
  ],
  "estadoAte": 221,
  "pixelsCorpos": {
-  "observador": 1848,
+  "observador": 1602,
   "hostil": 1205
  },
  "assinaturaPixels": [
-  2399,
-  2638,
-  2513,
-  2351,
-  2337
+  2411,
+  2612,
+  2495,
+  2371,
+  2361
  ],
  "estadosDosQuadros": [
   {
@@ -342,7 +371,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "c4c369484ecd8bbb967ed40450b890055e9afb5585618d843c147fb97d3bb488",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "419bd9b06b47f2ec9966d5f8f85c4149e20dbe4808269b9c4c8640e32ad8ac15",
  "arquivo": "classes/chuva_de_flechas.webp"
 }

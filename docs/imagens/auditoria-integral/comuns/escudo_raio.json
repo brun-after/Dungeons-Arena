@@ -109,17 +109,17 @@
  ],
  "estadoAte": 502,
  "pixelsCorpos": {
-  "observador": 2643,
-  "hostil": 1206
+  "observador": 2610,
+  "hostil": 1209
  },
  "assinaturaPixels": [
-  2158,
-  2470,
-  2065,
-  2086,
-  2200,
-  2273,
-  2130
+  2112,
+  2402,
+  2122,
+  2111,
+  2190,
+  2261,
+  2177
  ],
  "estadosDosQuadros": [
   {
@@ -384,7 +384,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "dc5e627a578f7f04aed7b3e71edca01cb08711d7d9a312e5e7983e02b525fb94",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "66c5de9ce51848b641c479f5534dc53b1bf5f4a809276387fa5c3b007f98e35b",
  "arquivo": "comuns/escudo_raio.webp"
 }

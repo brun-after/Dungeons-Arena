@@ -98,16 +98,16 @@
  ],
  "estadoAte": 274,
  "pixelsCorpos": {
-  "observador": 2440,
-  "hostil": 1234,
-  "presa_no_caminho": 1187
+  "observador": 2065,
+  "hostil": 1239,
+  "presa_no_caminho": 1214
  },
  "assinaturaPixels": [
-  2387,
-  2484,
-  2482,
-  2352,
-  2355
+  2399,
+  2485,
+  2507,
+  2343,
+  2351
  ],
  "estadosDosQuadros": [
   {
@@ -307,7 +307,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "a340f9265e50521b186c590c8a93955e1fad9275a4f3867d46b3539ff61daab3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7674c0c35ba9e082cd963445363e51ce6b109b9040267dce06ee7cfbbadbaacc",
  "arquivo": "arsenal/basico_lanca.webp"
 }

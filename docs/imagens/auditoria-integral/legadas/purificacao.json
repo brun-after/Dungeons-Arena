@@ -23,10 +23,19 @@
    "alvo": "aliado",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "purificacao",
    "dano": 0,
    "cura": 0,
    "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "purificacao",
+   "tipo": "purificar",
+   "fim": 31
   }
  ],
  "quadros": [
@@ -45,14 +54,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2614,
-  "hostil": 1209,
-  "aliado": 1507
+  "observador": 2641,
+  "hostil": 1208,
+  "aliado": 1780
  },
  "assinaturaPixels": [
-  2366,
-  2531,
-  2492
+  2173,
+  2229,
+  2193
  ],
  "estadosDosQuadros": [
   {
@@ -85,16 +94,17 @@
      "hpMax": 2000,
      "estados": [
       {
-       "tipo": "enraizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 470
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 477
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -124,18 +134,12 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "enraizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 470
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -165,21 +169,15 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "enraizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 470
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "d064376fb7a66e8871e2422c36f38f145389716d46ffb22a76ea3ed398022342",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "15f7b90731cb61ff11e45e3a0eccfdd97ab7789dd5bd86ada975b5157a423132",
  "arquivo": "legadas/purificacao.webp"
 }

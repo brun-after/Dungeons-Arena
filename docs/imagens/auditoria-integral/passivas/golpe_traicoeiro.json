@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2635,
-  "hostil": 1204
+  "observador": 2617,
+  "hostil": 1211
  },
  "assinaturaPixels": [
-  2110,
-  2172
+  2102,
+  2114
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "bb4461427b728dc789056de903097d5cf50dcdd6476911fe2c73e8c2af31f66e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "db14943df070b68dbd600158e2f4c93169ec49677e326cf106401b52a6f1b7bc",
  "arquivo": "passivas/golpe_traicoeiro.webp"
 }

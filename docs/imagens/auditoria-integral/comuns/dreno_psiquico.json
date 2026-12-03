@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "dreno_psiquico"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "dreno_psiquico",
    "dano": 20,
    "cura": 0,
@@ -60,6 +64,8 @@
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "dreno_psiquico"
   },
   {
@@ -100,14 +106,14 @@
  ],
  "estadoAte": 279,
  "pixelsCorpos": {
-  "observador": 2558,
-  "hostil": 1201
+  "observador": 2649,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2352,
-  2655,
-  2330,
-  2344
+  2336,
+  2657,
+  2348,
+  2346
  ],
  "estadosDosQuadros": [
   {
@@ -133,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -172,7 +179,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -211,7 +219,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 285,
@@ -236,10 +245,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e431586b6ca75f27c79917e84c55ab33c086899cdb850a6b94b1cf5e749a6c33",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7eff0e2ff20717cd348a26a4495f1a866791b25f462bbcf035fb59ac1a277cdf",
  "arquivo": "comuns/dreno_psiquico.webp"
 }

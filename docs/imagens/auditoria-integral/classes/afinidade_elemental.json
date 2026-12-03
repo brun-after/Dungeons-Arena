@@ -22,6 +22,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "afinidade_elemental",
    "dano": 0,
    "cura": 0,
@@ -76,15 +77,15 @@
  ],
  "estadoAte": 531,
  "pixelsCorpos": {
-  "observador": 1725,
+  "observador": 1745,
   "hostil": 1206
  },
  "assinaturaPixels": [
-  2122,
-  2609,
-  2598,
-  2578,
-  2053
+  2065,
+  2630,
+  2633,
+  2670,
+  2061
  ],
  "estadosDosQuadros": [
   {
@@ -110,7 +111,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -154,7 +156,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 121,
@@ -217,7 +220,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 127,
@@ -280,7 +284,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 537,
@@ -305,10 +310,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "7c391f805af0cc060b98291387ecbebf0fd77111d6c9fca322a09406050a07a9",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5a0ee4a506fc8e168fa9c2ee3d1d9989b02c9f5d5d8244ed7e70e32df0c02a89",
  "arquivo": "classes/afinidade_elemental.webp"
 }

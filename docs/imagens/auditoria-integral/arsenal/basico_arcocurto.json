@@ -58,6 +58,30 @@
    "fim": 278
   },
   {
+   "tick": 41,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_arcocurto",
+   "dano": 8,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 44,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_arcocurto",
+   "dano": 9,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
    "tick": 98,
    "t": "efeitoResultado",
    "alvo": "hostil",
@@ -73,8 +97,20 @@
    "etapa": "Conjuração"
   },
   {
+   "tick": 33,
+   "etapa": "Flecha 1 deixa a mão"
+  },
+  {
    "tick": 34,
    "etapa": "Em voo"
+  },
+  {
+   "tick": 36,
+   "etapa": "Flecha 2 deixa a mão"
+  },
+  {
+   "tick": 39,
+   "etapa": "Flecha 3 deixa a mão"
   },
   {
    "tick": 42,
@@ -91,19 +127,48 @@
  ],
  "estadoAte": 278,
  "pixelsCorpos": {
-  "observador": 1577,
-  "hostil": 1208
+  "observador": 1881,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2363,
-  2677,
-  2604,
-  2355,
-  2353
+  2353,
+  2698,
+  2700,
+  2710,
+  2546,
+  2626,
+  2333,
+  2337
  ],
  "estadosDosQuadros": [
   {
    "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 33,
    "corpos": [
     {
      "id": "observador",
@@ -148,6 +213,65 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 39,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 278
+      }
+     ]
     }
    ],
    "solos": 0,
@@ -247,7 +371,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "344d3337c95e2a640743172b242cbcecd0d15f82de47038af103db408ef3928f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4f0b9e37b9ae83b5bb9bad9d1ae2a7d1f410a150f3b8efd3448db0610f31b86f",
  "arquivo": "arsenal/basico_arcocurto.webp"
 }

@@ -15,6 +15,7 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "runa_do_medroso"
   },
   {
@@ -77,16 +78,16 @@
  ],
  "estadoAte": 1330,
  "pixelsCorpos": {
-  "criatura": 706,
-  "observador": 2597
+  "criatura": 728,
+  "observador": 2674
  },
  "assinaturaPixels": [
-  2057,
-  2083,
-  2072,
-  2091,
-  2287,
-  2298
+  2051,
+  2086,
+  2059,
+  2094,
+  2312,
+  2338
  ],
  "estadosDosQuadros": [
   {
@@ -112,7 +113,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 14,
@@ -137,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 91,
@@ -162,7 +165,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 118,
@@ -187,7 +191,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 148,
@@ -219,7 +224,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1336,
@@ -244,10 +250,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "4dc2b89bce49703c0198525897df93362d3cc061bafe8f35db03a9c8405acc3c",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "29918f9e2bdb70092c4c5b545e685503b8c7944111889a3ae5e1e2e4f04ad496",
  "arquivo": "criaturas/runa_do_medroso.webp"
 }

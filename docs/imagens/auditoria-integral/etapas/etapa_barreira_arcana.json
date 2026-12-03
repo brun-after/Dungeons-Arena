@@ -231,6 +231,7 @@
    "alvo": "aliado",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_barreira_arcana",
    "dano": 0,
    "cura": 0,
@@ -250,6 +251,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_barreira_arcana",
    "dano": 0,
    "cura": 0,
@@ -284,15 +286,15 @@
  ],
  "estadoAte": 258,
  "pixelsCorpos": {
-  "observador": 1756,
-  "hostil": 1219,
-  "aliado": 1852
+  "observador": 1763,
+  "hostil": 1218,
+  "aliado": 1828
  },
  "assinaturaPixels": [
-  2368,
-  2629,
-  2351,
-  2339
+  2354,
+  2616,
+  2378,
+  2361
  ],
  "estadosDosQuadros": [
   {
@@ -327,7 +329,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -375,7 +378,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -423,7 +427,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 264,
@@ -457,10 +462,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "176384ab5bcf78c481e689c36df4dd15c99158a35d92630f34d932831fed93db",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d09178cb6607a36e95bdebc8c14d70ca60b110ff62c90e4b8f0a2b714112a9fb",
  "arquivo": "etapas/etapa_barreira_arcana.webp"
 }

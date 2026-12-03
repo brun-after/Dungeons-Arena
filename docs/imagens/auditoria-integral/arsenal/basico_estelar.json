@@ -122,16 +122,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1764,
+  "observador": 1769,
   "hostil": 1205,
-  "presa_no_caminho": 1237
+  "presa_no_caminho": 1234
  },
  "assinaturaPixels": [
-  2394,
-  2587,
-  2564,
-  2606,
-  2346
+  2337,
+  2577,
+  2589,
+  2547,
+  2406
  ],
  "estadosDosQuadros": [
   {
@@ -310,7 +310,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "6230e2d63ce8726afc6f7935a70dc68e5e46cf1d412b49c7e04a756bf062ba52",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "953d78281f6d13de7f05b8b8cdf1d5e2d1404d53e5e42a108af048c8787f7293",
  "arquivo": "arsenal/basico_estelar.webp"
 }

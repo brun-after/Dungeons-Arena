@@ -23,6 +23,7 @@
    "tick": 34,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "flecha_perfurante"
   },
   {
@@ -70,15 +71,15 @@
  ],
  "estadoAte": 156,
  "pixelsCorpos": {
-  "observador": 1795,
-  "hostil": 1205
+  "observador": 1801,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2341,
-  2591,
-  2664,
-  2365,
-  2354
+  2354,
+  2597,
+  2696,
+  2363,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -226,7 +227,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "44cd7f8155e0d228069b9f7d58a36eed1d51df3c6e6109304fc822cfa8370913",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "86b847badf272cf4fa330754bf28a93acbecfe889689d1b435a3c7f179541ab9",
  "arquivo": "classes/flecha_perfurante.webp"
 }

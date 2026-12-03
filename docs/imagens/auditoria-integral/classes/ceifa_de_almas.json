@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 2,
    "id": "ceifa_de_almas"
   },
   {
    "tick": 25,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ceifa_de_almas",
    "dano": 9,
    "cura": 0,
@@ -26,6 +30,15 @@
   {
    "tick": 25,
    "t": "deslocado",
+   "acaoId": 2,
+   "origem": {
+    "x": 6,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
    "id": "ceifa_de_almas"
   },
   {
@@ -48,6 +61,7 @@
    "tick": 25,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "ceifa_de_almas",
    "tipo": "cura",
    "dano": 0,
@@ -60,6 +74,30 @@
    "id": "ceifa_de_almas",
    "tipo": "cura",
    "fim": 25
+  },
+  {
+   "tick": 25,
+   "t": "impacto",
+   "alvo": "vitima_aranha",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ceifa_de_almas",
+   "dano": 8,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 25,
+   "t": "impacto",
+   "alvo": "vitima_lobo",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ceifa_de_almas",
+   "dano": 14,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -76,21 +114,30 @@
    "etapa": "Sustentação"
   },
   {
+   "tick": 175,
+   "etapa": "Figuras em posições separadas"
+  },
+  {
    "tick": 219,
    "etapa": "Após o fim"
   }
  ],
  "estadoAte": 213,
  "pixelsCorpos": {
-  "observador": 1917,
-  "hostil": 1237,
-  "v1": 1863
+  "observador": 1902,
+  "hostil": 1240,
+  "v1": 1432,
+  "vitima_lobo": 1257,
+  "vitima_aranha": 1353,
+  "v9": 101,
+  "v16": 527
  },
  "assinaturaPixels": [
-  2436,
-  2625,
-  2399,
-  2371
+  2387,
+  2585,
+  2528,
+  2520,
+  2442
  ],
  "estadosDosQuadros": [
   {
@@ -117,15 +164,38 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.59,
-     "y": 5.29,
+     "x": 3.47,
+     "y": 5.45,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "vitima_lobo",
+     "preset": "lobo",
+     "x": 6,
+     "y": 5,
+     "hp": 1,
+     "hpMax": 98,
+     "estados": []
+    },
+    {
+     "id": "vitima_aranha",
+     "preset": "aranha",
+     "x": 6,
+     "y": 7,
+     "hp": 1,
+     "hpMax": 91,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 29,
@@ -135,7 +205,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 902,
+     "hp": 906,
      "hpMax": 2000,
      "estados": []
     },
@@ -158,15 +228,48 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 4.02,
-     "y": 5.51,
+     "x": 3.81,
+     "y": 5.79,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v9",
+     "preset": "servo_ossuario",
+     "x": 3.13,
+     "y": 5,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "galgo_do_vendaval",
+     "desde": 25,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v16",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 5,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "tecela_do_vazio",
+     "desde": 25,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 119,
@@ -176,7 +279,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 908,
+     "hp": 910,
      "hpMax": 2000,
      "estados": []
     },
@@ -185,22 +288,122 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1568,
+     "hp": 1566,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 5,
-     "y": 6,
+     "x": 3.46,
+     "y": 4.8,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v9",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 5,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "galgo_do_vendaval",
+     "desde": 25,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v16",
+     "preset": "servo_ossuario",
+     "x": 4.78,
+     "y": 6.57,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "tecela_do_vazio",
+     "desde": 25,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 910,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1566,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4.01,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v9",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 5,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "galgo_do_vendaval",
+     "desde": 25,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v16",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 7,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "tecela_do_vazio",
+     "desde": 25,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 219,
@@ -219,25 +422,58 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1552,
+     "hp": 1559,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 5,
-     "y": 6,
+     "x": 3.51,
+     "y": 5.03,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v9",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 5,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "galgo_do_vendaval",
+     "desde": 25,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v16",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 7,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "tecela_do_vazio",
+     "desde": 25,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "51229dc2f9d28e6dca3c422de61aadee235d1ec6d48a110cb3b99fdf761a7fd4",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "eec05e96ae17f5c5ea4ecfef6b92222fe8a87e18c1d229600329096267679860",
  "arquivo": "classes/ceifa_de_almas.webp"
 }

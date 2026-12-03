@@ -13,17 +13,30 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "marca_trevas"
   },
   {
    "tick": 19,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "marca_trevas"
+  },
+  {
+   "tick": 19,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
    "id": "marca_trevas"
   },
   {
    "tick": 34,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "marca_trevas",
    "dano": 0,
    "cura": 0,
@@ -41,6 +54,7 @@
    "tick": 34,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "marca_trevas",
    "tipo": "cura",
    "dano": 0,
@@ -79,15 +93,15 @@
  ],
  "estadoAte": 306,
  "pixelsCorpos": {
-  "observador": 2545,
+  "observador": 2630,
   "hostil": 1204
  },
  "assinaturaPixels": [
-  2381,
-  2834,
-  2770,
-  2350,
-  2327
+  2356,
+  2802,
+  2774,
+  2355,
+  2345
  ],
  "estadosDosQuadros": [
   {
@@ -113,7 +127,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 27,
@@ -138,7 +153,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -170,7 +186,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 142,
@@ -202,7 +219,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 312,
@@ -227,10 +245,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8ea05b83bcb4708497a094248446d9512577b9112ab0c4a0575d4487667ac002",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a0d7f2b9970023a5c8adf68e757f3ee57f6e4735b005003efce08296f35527d2",
  "arquivo": "comuns/marca_trevas.webp"
 }

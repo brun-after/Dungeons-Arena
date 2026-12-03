@@ -17,17 +17,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "flecha_de_vento"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "flecha_de_vento"
   },
   {
    "tick": 47,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "flecha_de_vento",
    "dano": 18,
    "cura": 0,
@@ -75,15 +81,15 @@
  ],
  "estadoAte": 287,
  "pixelsCorpos": {
-  "criatura": 1634,
-  "observador": 2675
+  "criatura": 1650,
+  "observador": 2656
  },
  "assinaturaPixels": [
-  2218,
-  2385,
-  2312,
-  2210,
-  2210
+  2221,
+  2433,
+  2301,
+  2219,
+  2225
  ],
  "estadosDosQuadros": [
   {
@@ -109,7 +115,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 42,
@@ -134,7 +141,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 51,
@@ -166,7 +174,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 155,
@@ -198,7 +207,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 293,
@@ -223,10 +233,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "c6bbba68e646437083a2bb5171aeff80465291566b83673ef3c0d2a8f5f93d08",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "29c7f0b679420e37659781f21f69fa745dd4021f4908a7fe5b6a675710c78c71",
  "arquivo": "criaturas/flecha_de_vento.webp"
 }

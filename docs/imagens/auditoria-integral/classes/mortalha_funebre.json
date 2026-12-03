@@ -64,6 +64,7 @@
    "tick": 77,
    "t": "projetilLancado",
    "acaoId": 4,
+   "projetilId": 5,
    "id": "flecha"
   },
   {
@@ -116,18 +117,18 @@
  ],
  "estadoAte": 401,
  "pixelsCorpos": {
-  "observador": 2039,
+  "observador": 2117,
   "hostil": 1205,
-  "v1": 2403
+  "v1": 2343
  },
  "assinaturaPixels": [
-  2109,
-  2601,
-  2516,
-  2348,
-  2296,
-  2169,
-  2155
+  2089,
+  2600,
+  2549,
+  2358,
+  2307,
+  2157,
+  2158
  ],
  "estadosDosQuadros": [
   {
@@ -158,6 +159,10 @@
      "y": 5.1,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -212,6 +217,10 @@
      "y": 5.31,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "intercepta",
@@ -280,6 +289,10 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "intercepta",
@@ -348,6 +361,10 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -409,6 +426,10 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -470,6 +491,10 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -512,6 +537,10 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -520,7 +549,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "1875b541a741b61874318090614aa1d76688cba771dc4462731c84932531ee58",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e84b98ec40e479eafe237613bc6f18766fb1dbd4dc20d24ceb989658b13b1a10",
  "arquivo": "classes/mortalha_funebre.webp"
 }

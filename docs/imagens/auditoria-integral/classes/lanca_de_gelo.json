@@ -28,6 +28,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "lanca_de_gelo",
    "dano": 31,
    "cura": 0,
@@ -87,14 +88,14 @@
  ],
  "estadoAte": 190,
  "pixelsCorpos": {
-  "observador": 1752,
-  "hostil": 1206
+  "observador": 1749,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2418,
-  2633,
-  2354,
-  2364
+  2438,
+  2634,
+  2391,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -120,7 +121,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 50,
@@ -152,7 +154,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 118,
@@ -184,7 +187,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 196,
@@ -209,10 +213,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "7f361b9e5a8880893c35e580492a68e3ce393abb9d554b820d66194469d824bc",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "378f9b9b0a1e78671faeb582ca49c118bb72accd01b78526cfdcb39731dffff4",
  "arquivo": "classes/lanca_de_gelo.webp"
 }

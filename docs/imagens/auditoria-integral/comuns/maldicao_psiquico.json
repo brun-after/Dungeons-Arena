@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "maldicao_psiquico"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "maldicao_psiquico"
   },
   {
    "tick": 42,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "maldicao_psiquico",
    "dano": 0,
    "cura": 0,
@@ -70,15 +76,15 @@
  ],
  "estadoAte": 344,
  "pixelsCorpos": {
-  "observador": 2647,
-  "hostil": 1206
+  "observador": 2653,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2360,
-  2759,
-  2819,
-  2682,
-  2375
+  2383,
+  2781,
+  2806,
+  2680,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -104,7 +110,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -129,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 46,
@@ -167,7 +175,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 150,
@@ -199,7 +208,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 350,
@@ -224,10 +234,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "d0f8b7261745e1f959a0e2ee2420ee56b3ceb17a422fdaf4653a8d56b45dda2a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c2557927a67b6571461bd8841318107a8f3c189d1f3b6d2842bed2bb9563adb4",
  "arquivo": "comuns/maldicao_psiquico.webp"
 }

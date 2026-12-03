@@ -41,6 +41,14 @@
    "tick": 19,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
    "id": "ult_tempestade_de_passos"
   },
   {
@@ -88,13 +96,13 @@
  ],
  "estadoAte": 35,
  "pixelsCorpos": {
-  "observador": 2653,
-  "hostil": 1204
+  "observador": 2563,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2437,
-  2357,
-  2346
+  2248,
+  2282,
+  2247
  ],
  "estadosDosQuadros": [
   {
@@ -183,7 +191,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "b6b94f5ac3d9a6cf4f6778be80dc82c550630a4d3c74c3cdd4de97b0a9f9942e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "61597b3eb40a9f4f0851eb637f2127361c06934ebae2e056b945cffd1ad4fa6b",
  "arquivo": "ultimates/ult_tempestade_de_passos.webp"
 }

@@ -90,14 +90,14 @@
  ],
  "estadoAte": 281,
  "pixelsCorpos": {
-  "observador": 2073,
+  "observador": 2074,
   "hostil": 1205
  },
  "assinaturaPixels": [
+  2403,
   2385,
-  2357,
-  2350,
-  2357
+  2356,
+  2359
  ],
  "estadosDosQuadros": [
   {
@@ -225,7 +225,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "4ca39339241988612761952f5d79cf8b8c6a6e359985c0d975c417966acd7381",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ba6e03539cad8aff805d79db2cc790d45fec9e1c2f9d438c7364c33aad80f04a",
  "arquivo": "arsenal/basico_maca.webp"
 }

@@ -57,21 +57,26 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 54,
+   "etapa": "Duas peças separadas na volta"
+  },
+  {
    "tick": 61,
    "etapa": "Desfecho"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1501,
-  "hostil": 1206,
-  "v1": 542
+  "observador": 1511,
+  "hostil": 1207,
+  "v1": 595
  },
  "assinaturaPixels": [
-  2340,
-  2555,
-  2593,
-  2632
+  2337,
+  2529,
+  2603,
+  2663,
+  2625
  ],
  "estadosDosQuadros": [
   {
@@ -102,6 +107,9 @@
      "y": 5.53,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -137,6 +145,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -172,6 +183,47 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 54,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -207,6 +259,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -215,7 +270,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "99963451b8948343863c5cfceab3e775793d9b27dfedee164e6e47edcd59fcdc",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e39db7d76a54bcfc0a47d564ac1ef06b7186db6596d786d237ae84321508df11",
  "arquivo": "arsenal/basico_duplo.webp"
 }

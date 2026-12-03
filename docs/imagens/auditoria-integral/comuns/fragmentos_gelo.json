@@ -20,6 +20,7 @@
    "tick": 37,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "fragmentos_gelo"
   },
   {
@@ -43,12 +44,54 @@
    "fim": 185
   },
   {
+   "tick": 51,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "fragmentos_gelo"
+  },
+  {
+   "tick": 65,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "fragmentos_gelo"
+  },
+  {
    "tick": 77,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "fragmentos_gelo",
    "tipo": "congelado",
    "fim": 167
+  },
+  {
+   "tick": 79,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "fragmentos_gelo"
+  },
+  {
+   "tick": 93,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "fragmentos_gelo"
+  },
+  {
+   "tick": 107,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "fragmentos_gelo"
+  },
+  {
+   "tick": 121,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "fragmentos_gelo"
   }
  ],
  "quadros": [
@@ -75,15 +118,15 @@
  ],
  "estadoAte": 269,
  "pixelsCorpos": {
-  "observador": 2660,
-  "hostil": 1208
+  "observador": 2657,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2374,
-  2401,
-  2506,
-  2365,
-  2376
+  2385,
+  2438,
+  2510,
+  2392,
+  2327
  ],
  "estadosDosQuadros": [
   {
@@ -237,7 +280,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "47c032f86e826a9f9eba88924a6d5ddfe88fbea7aa12a596af139ff3b53de11e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "309d3898b631952f99f38ba22481881c37ed2eabf7666aa45fc62e8ed1580eb2",
  "arquivo": "comuns/fragmentos_gelo.webp"
 }

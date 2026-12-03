@@ -547,15 +547,15 @@
  ],
  "estadoAte": 184,
  "pixelsCorpos": {
-  "observador": 2581,
-  "hostil": 1206
+  "observador": 2533,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2444,
-  2585,
-  2467,
-  2358,
-  2357
+  2321,
+  2539,
+  2518,
+  2379,
+  2378
  ],
  "estadosDosQuadros": [
   {
@@ -734,7 +734,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "4624653587ef6b5a7bd9f0357b4fb1bfa7ab5afafeb8f12563ca59948deb07c0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "755ad92f07b5889e495365c751dfdafdaa4f3a81533e221b68d802433f0bfb10",
  "arquivo": "etapas/ult_carcere_1.webp"
 }

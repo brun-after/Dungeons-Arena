@@ -106,15 +106,15 @@
  ],
  "estadoAte": 251,
  "pixelsCorpos": {
-  "observador": 2648,
-  "hostil": 1205
+  "observador": 2552,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2336,
-  2748,
-  2736,
-  2359,
-  2324
+  2368,
+  2730,
+  2714,
+  2358,
+  2371
  ],
  "estadosDosQuadros": [
   {
@@ -262,7 +262,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "4335a55ae1d599d7adb91a83488d3e8b55c46406b04f74ea8fa20b69b970005b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c6012d597b439fc7ea0fb86e0f738433c628f8032badade3d64da4c464bc4533",
  "arquivo": "comuns/circulo_sagrado.webp"
 }

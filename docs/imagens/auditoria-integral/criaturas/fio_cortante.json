@@ -16,17 +16,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "fio_cortante"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "fio_cortante"
   },
   {
    "tick": 47,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "fio_cortante",
    "dano": 17,
    "cura": 0,
@@ -53,14 +59,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 1716,
-  "observador": 2666
+  "criatura": 1725,
+  "observador": 2676
  },
  "assinaturaPixels": [
-  2235,
-  2372,
-  2323,
-  2310
+  2220,
+  2423,
+  2320,
+  2305
  ],
  "estadosDosQuadros": [
   {
@@ -86,7 +92,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 42,
@@ -111,7 +118,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 51,
@@ -136,7 +144,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 63,
@@ -161,10 +170,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "4a782dd0672ae005814e2b5fffdf2c091349707a39e8d2aacc274adebc326b09",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fcb87c658fc008acb6c9045ea3d8ddb3e6af85380fa948c54393da0bfc59262d",
  "arquivo": "criaturas/fio_cortante.webp"
 }

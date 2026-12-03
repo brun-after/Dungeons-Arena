@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2659,
-  "hostil": 1206
+  "observador": 2627,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2060,
-  2054
+  2126,
+  2117
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "2fe633321cf7b54030017f5a4b14b865bb50a3923975061671b4f02df0022a7a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "133ae433edcb0bcf49d5a2dceb2ee176d4fd312ec69fa864796e5f38c4964363",
  "arquivo": "passivas/sangue_quente.webp"
 }

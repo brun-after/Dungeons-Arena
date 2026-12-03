@@ -22,6 +22,7 @@
    "alvo": "observador",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "retorno_ao_punho",
    "dano": 0,
    "cura": 8,
@@ -57,6 +58,7 @@
    "alvo": "observador",
    "acaoId": 3,
    "fonte": "hostil",
+   "absorvidoEscudo": 0,
    "id": "golpe",
    "dano": 0,
    "cura": 0,
@@ -91,17 +93,17 @@
  ],
  "estadoAte": 373,
  "pixelsCorpos": {
-  "observador": 1848,
-  "hostil": 1212,
-  "v1": 496
+  "observador": 1835,
+  "hostil": 1207,
+  "v1": 455
  },
  "assinaturaPixels": [
-  2198,
-  2260,
-  2394,
-  2423,
-  2105,
-  2088
+  2078,
+  2262,
+  2383,
+  2378,
+  2159,
+  2084
  ],
  "estadosDosQuadros": [
   {
@@ -132,11 +134,15 @@
      "y": 5.07,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -185,11 +191,15 @@
      "y": 5.68,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 56,
@@ -232,11 +242,15 @@
      "y": 6,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 57,
@@ -279,11 +293,15 @@
      "y": 6,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 121,
@@ -320,11 +338,15 @@
      "y": 7,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 379,
@@ -354,14 +376,18 @@
      "y": 6,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "20b71681f85aec2baf0d9bf77d9dec3b56108c07c0d604084b2ce9f279042ff3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "69563585910884fecae0749ffe6e1522110cfd122fba31bdc3c65de6e07c12eb",
  "arquivo": "classes/retorno_ao_punho.webp"
 }

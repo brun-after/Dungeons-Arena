@@ -51,6 +51,30 @@
    "id": "basico_espectro",
    "tipo": "marcado",
    "fim": 282
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_espectro",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_espectro",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -77,16 +101,16 @@
  ],
  "estadoAte": 342,
  "pixelsCorpos": {
-  "observador": 1599,
-  "hostil": 1204,
-  "v1": 1940
+  "observador": 1960,
+  "hostil": 1205,
+  "v1": 1795
  },
  "assinaturaPixels": [
-  2391,
-  2607,
-  2688,
-  2332,
-  2335
+  2358,
+  2586,
+  2701,
+  2357,
+  2340
  ],
  "estadosDosQuadros": [
   {
@@ -117,6 +141,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -159,6 +187,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -201,6 +233,10 @@
      "y": 5.38,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -236,6 +272,10 @@
      "y": 3.66,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -278,6 +318,10 @@
      "y": 3.01,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -286,7 +330,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "7876e45c6dd2bed25a7052801c20a18f57be6497fbcf7ee0612154a5bffdf625",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "50409975d9fe3080cd5dc0b485f828dcc3364afc6d271b0cca27ced2c0f5a1e0",
  "arquivo": "arsenal/basico_espectro.webp"
 }

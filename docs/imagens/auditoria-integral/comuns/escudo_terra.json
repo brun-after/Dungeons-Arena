@@ -101,17 +101,17 @@
  ],
  "estadoAte": 502,
  "pixelsCorpos": {
-  "observador": 2655,
-  "hostil": 1207
+  "observador": 2572,
+  "hostil": 1213
  },
  "assinaturaPixels": [
-  2134,
-  2343,
-  2124,
-  2085,
-  2137,
-  2202,
-  2094
+  2163,
+  2299,
+  2066,
+  2059,
+  2227,
+  2186,
+  2154
  ],
  "estadosDosQuadros": [
   {
@@ -362,7 +362,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "6e13ccd6e396db192c1dc7fd33715f2e66f368efb7877595c55c296ada714881",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "6302ad79ef9cb6569f5b8eef7dc28505d4ca28d1886f964717d636c35de1852d",
  "arquivo": "comuns/escudo_terra.webp"
 }

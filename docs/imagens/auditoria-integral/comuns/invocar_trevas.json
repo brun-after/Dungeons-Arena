@@ -13,6 +13,7 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "invocar_trevas"
   },
   {
@@ -35,6 +36,9 @@
    "tick": 43,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "invocar_trevas",
    "dano": 0,
    "cura": 0,
@@ -69,17 +73,17 @@
  ],
  "estadoAte": 763,
  "pixelsCorpos": {
-  "observador": 2653,
-  "hostil": 1207,
-  "v2": 1377
+  "observador": 2641,
+  "hostil": 1205,
+  "v2": 1313
  },
  "assinaturaPixels": [
-  2308,
-  2440,
-  2419,
-  2122,
-  2164,
-  2189
+  2281,
+  2493,
+  2502,
+  2106,
+  2156,
+  2143
  ],
  "estadosDosQuadros": [
   {
@@ -105,7 +109,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -135,11 +140,15 @@
      "y": 5.04,
      "hp": 91,
      "hpMax": 91,
+     "dono": "observador",
+     "desde": 43,
+     "expira": 763,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -169,11 +178,15 @@
      "y": 5.15,
      "hp": 91,
      "hpMax": 91,
+     "dono": "observador",
+     "desde": 43,
+     "expira": 763,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -210,11 +223,15 @@
      "y": 5.9,
      "hp": 91,
      "hpMax": 91,
+     "dono": "observador",
+     "desde": 43,
+     "expira": 763,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 151,
@@ -251,11 +268,15 @@
      "y": 5.98,
      "hp": 91,
      "hpMax": 91,
+     "dono": "observador",
+     "desde": 43,
+     "expira": 763,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 769,
@@ -287,10 +308,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "63f1ff9aabff7cf13976c4df73523e03944ad70ce8ae15468fd54b97c3598c87",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1b6c7db7d3264b1abee1662e5107de19785cf6b4413884e359e2c59cc9d10d96",
  "arquivo": "comuns/invocar_trevas.webp"
 }

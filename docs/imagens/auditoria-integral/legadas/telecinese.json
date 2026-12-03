@@ -14,12 +14,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "telecinese"
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "telecinese",
    "dano": 0,
    "cura": 0,
@@ -28,6 +32,15 @@
   {
    "tick": 19,
    "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 8,
+    "y": 6
+   },
    "id": "telecinese"
   },
   {
@@ -37,6 +50,47 @@
    "id": "telecinese",
    "tipo": "arremessar",
    "fim": 19
+  },
+  {
+   "tick": 671,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "telecinese"
+  },
+  {
+   "tick": 689,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "telecinese",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 689,
+   "t": "deslocado",
+   "acaoId": 2,
+   "origem": {
+    "x": 9,
+    "y": 6
+   },
+   "mira": {
+    "x": 10,
+    "y": 6
+   },
+   "id": "telecinese"
+  },
+  {
+   "tick": 689,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "telecinese",
+   "tipo": "atordoar",
+   "fim": 719
   }
  ],
  "quadros": [
@@ -49,19 +103,39 @@
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 35,
-   "etapa": "Desfecho"
+   "tick": 25,
+   "etapa": "Arremesso em terreno livre"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 695,
+   "etapa": "Colisão com a parede"
+  },
+  {
+   "tick": 701,
+   "etapa": "Atordoamento após a colisão"
+  },
+  {
+   "tick": 725,
+   "etapa": "Após o fim"
   }
  ],
- "estadoAte": null,
+ "estadoAte": 719,
  "pixelsCorpos": {
-  "observador": 2652,
-  "hostil": 1206
+  "observador": 2616,
+  "hostil": 1218
  },
  "assinaturaPixels": [
-  2351,
-  2481,
-  2451
+  2091,
+  2243,
+  2236,
+  2084,
+  2208,
+  2172,
+  1993
  ],
  "estadosDosQuadros": [
   {
@@ -70,7 +144,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 3,
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
@@ -79,7 +153,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -87,7 +161,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -95,7 +170,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 3,
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
@@ -104,7 +179,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 10,
+     "x": 8,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -112,15 +187,134 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 35,
+   "tick": 25,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 3,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 695,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 10,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 719
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 701,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 10,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 719
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 725,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
@@ -137,10 +331,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "c2b55c303a95bc58f2efb3786c3af149c084cb64b7c302e0b354e888eb5d649f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4ed50fc92e03295b71639d3dabf0552be919206432f27eb997cacba618e8917e",
  "arquivo": "legadas/telecinese.webp"
 }

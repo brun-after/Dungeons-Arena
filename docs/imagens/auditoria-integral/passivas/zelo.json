@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2660,
-  "hostil": 1205
+  "observador": 2587,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2099,
-  2093
+  2019,
+  2049
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "098f35e53b22c74bc476d1d15deb664a0328736f773ab8744fd125b9ac3da0b6",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4ebd92caf2c73e94ae8c3dcef2ec3367c354f8a12c3ef73763dd4cd36492715f",
  "arquivo": "passivas/zelo.webp"
 }

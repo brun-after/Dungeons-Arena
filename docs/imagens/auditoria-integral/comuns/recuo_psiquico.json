@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "recuo_psiquico"
   },
   {
    "tick": 22,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "recuo_psiquico",
    "dano": 0,
    "cura": 0,
@@ -26,6 +30,15 @@
   {
    "tick": 22,
    "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "recuo_psiquico"
   },
   {
@@ -61,13 +74,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2638,
-  "hostil": 1203
+  "observador": 2605,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2123,
-  2655,
-  2414
+  2044,
+  2698,
+  2440
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +106,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 26,
@@ -118,7 +132,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -143,10 +158,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e5f4c8ed5f71a50f69e0680d794103c6c8a7a40fa5c201c8e4ad5cf701509f33",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "6e322b155766dd264ed22d6fb01a17e7d07560efa9b772bbb8d2d264a2d9ab73",
  "arquivo": "comuns/recuo_psiquico.webp"
 }

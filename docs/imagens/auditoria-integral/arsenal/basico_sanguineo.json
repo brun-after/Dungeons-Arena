@@ -60,6 +60,30 @@
    "tipo": "cura",
    "dano": 0,
    "cura": 1
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_sanguineo",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_sanguineo",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -82,15 +106,15 @@
  ],
  "estadoAte": 342,
  "pixelsCorpos": {
-  "observador": 1641,
-  "hostil": 1207,
-  "v1": 1964
+  "observador": 1887,
+  "hostil": 1204,
+  "v1": 1805
  },
  "assinaturaPixels": [
-  2420,
-  2612,
-  2451,
-  2395
+  2397,
+  2642,
+  2423,
+  2403
  ],
  "estadosDosQuadros": [
   {
@@ -121,6 +145,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -163,6 +191,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -198,6 +230,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -240,6 +276,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -248,7 +288,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "73bcafb3f61aa5fd8017df1527dffb3d4d33cdca816fb435e87273e47fd487f6",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b6d4e1a3d06dec261d593a0ef124da5c0789fcbeb0e1296268fc7f3d4d1cea2e",
  "arquivo": "arsenal/basico_sanguineo.webp"
 }

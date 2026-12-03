@@ -13,17 +13,86 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "cadeia_veneno"
   },
   {
    "tick": 49,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "cadeia_veneno"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
    "id": "cadeia_veneno"
   },
   {
    "tick": 58,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cadeia_veneno",
    "dano": 3,
    "cura": 0,
@@ -38,9 +107,50 @@
    "fim": 284
   },
   {
+   "tick": 58,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_veneno",
+   "dano": 1,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 58,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_veneno",
+   "tipo": "envenenado",
+   "fim": 284
+  },
+  {
+   "tick": 64,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_veneno",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
+  },
+  {
    "tick": 118,
    "t": "efeitoResultado",
    "alvo": "hostil",
+   "id": "cadeia_veneno",
+   "tipo": "envenenado",
+   "dano": 8,
+   "cura": 0
+  },
+  {
+   "tick": 118,
+   "t": "efeitoResultado",
+   "alvo": "presa_lateral",
    "id": "cadeia_veneno",
    "tipo": "envenenado",
    "dano": 8,
@@ -65,21 +175,22 @@
    "etapa": "Sustentação"
   },
   {
-   "tick": 302,
+   "tick": 304,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 296,
+ "estadoAte": 298,
  "pixelsCorpos": {
-  "observador": 2641,
-  "hostil": 1203
+  "observador": 2616,
+  "hostil": 1205,
+  "presa_lateral": 1224
  },
  "assinaturaPixels": [
-  2377,
-  2637,
-  2721,
-  2352,
-  2353
+  2376,
+  2636,
+  2761,
+  2397,
+  2398
  ],
  "estadosDosQuadros": [
   {
@@ -102,10 +213,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -127,10 +248,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 62,
@@ -149,8 +280,24 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1592,
+     "hp": 1593,
      "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 287
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 256,
+     "hpMax": 260,
      "estados": [
       {
        "tipo": "envenenado",
@@ -162,7 +309,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 166,
@@ -181,23 +329,40 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1569,
+     "hp": 1565,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "envenenado",
        "valor": 8,
        "pct": 50,
-       "fim": 296
+       "fim": 298
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 241,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 8,
+       "pct": 50,
+       "fim": 298
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 302,
+   "tick": 304,
    "corpos": [
     {
      "id": "observador",
@@ -213,16 +378,26 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1553,
+     "hp": 1541,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 217,
+     "hpMax": 260,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "5dbeb010c554756dc36c938ebfa0b6526acff5ac885e1d0436eca9d5eaf4b203",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2172162ff919dc08298110425719d44b78426eedc1cf5fe637a08ff50eba5c78",
  "arquivo": "comuns/cadeia_veneno.webp"
 }

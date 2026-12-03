@@ -40,15 +40,15 @@
  ],
  "estadoAte": 241,
  "pixelsCorpos": {
-  "observador": 1919,
-  "hostil": 1204,
-  "v1": 1378
+  "observador": 1915,
+  "hostil": 1208,
+  "v1": 1169
  },
  "assinaturaPixels": [
-  2305,
-  2313,
-  2342,
-  2262
+  2362,
+  2312,
+  2303,
+  2249
  ],
  "estadosDosQuadros": [
   {
@@ -86,6 +86,10 @@
      "y": 5.01,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "imune_dano",
@@ -103,7 +107,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -140,6 +145,10 @@
      "y": 5.36,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "imune_dano",
@@ -157,7 +166,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 13,
@@ -194,6 +204,10 @@
      "y": 5.66,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "imune_dano",
@@ -211,7 +225,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 28,
@@ -241,14 +256,19 @@
      "y": 5.97,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "59dfd82e88e7e24c4c7e248e913eb56a92f33afd81b0b55050dcaa63937c48b4",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "11bd4d6d6dbd8a9ff7cb73a835c67c3c1218e9f943f0ede23698a545b3cfb9b9",
  "arquivo": "movimentos/forma_de_nevoa.webp"
 }

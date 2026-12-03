@@ -153,6 +153,7 @@
    "tick": 19,
    "t": "efeitoResultado",
    "alvo": "v1",
+   "presaDoDreno": "hostil",
    "id": "ult_sangria",
    "tipo": "cura",
    "dano": 0,
@@ -170,6 +171,7 @@
    "tick": 19,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "ult_sangria",
    "tipo": "cura",
    "dano": 0,
@@ -237,15 +239,15 @@
  ],
  "estadoAte": 64,
  "pixelsCorpos": {
-  "observador": 1537,
-  "hostil": 1206,
-  "v1": 497
+  "observador": 1514,
+  "hostil": 1204,
+  "v1": 582
  },
  "assinaturaPixels": [
-  2451,
-  2450,
-  2423,
-  2398
+  2299,
+  2375,
+  2439,
+  2377
  ],
  "estadosDosQuadros": [
   {
@@ -276,6 +278,9 @@
      "y": 5.29,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -318,6 +323,9 @@
      "y": 5.61,
      "hp": 906,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -360,6 +368,9 @@
      "y": 6,
      "hp": 906,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -395,6 +406,9 @@
      "y": 6,
      "hp": 906,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -403,7 +417,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "464f7ed037993bcdfa403ee5d3136810f980ee1de7c63ff8bfddd59c07077673",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fef63aae939879083605b65c0c256800aa4d7cc416468cae5508a0bc5af7adb3",
  "arquivo": "ultimates/ult_sangria.webp"
 }

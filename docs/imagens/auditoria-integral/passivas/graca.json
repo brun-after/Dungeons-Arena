@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2645,
-  "hostil": 1208
+  "observador": 2658,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2115,
-  2182
+  2055,
+  2118
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "c43712a2e0f411177bcfbb8dd9e1b6db99681c964a3af9f103a43491e02f4280",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1b380c63adec298d81a2679a46a4fb0f013a7d9e9f12ff37116fa2fcaf41adf7",
  "arquivo": "passivas/graca.webp"
 }

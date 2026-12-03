@@ -16,12 +16,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "toque_do_vazio"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "toque_do_vazio",
    "dano": 18,
    "cura": 0,
@@ -56,14 +60,14 @@
  ],
  "estadoAte": 187,
  "pixelsCorpos": {
-  "criatura": 10059,
-  "observador": 2639
+  "criatura": 10404,
+  "observador": 2566
  },
  "assinaturaPixels": [
-  2386,
-  2415,
   2324,
-  2325
+  2408,
+  2337,
+  2309
  ],
  "estadosDosQuadros": [
   {
@@ -89,7 +93,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -121,7 +126,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 112,
@@ -153,7 +159,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 193,
@@ -178,10 +185,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e381955814d9248aceea191f2039f1c4409b1990dcddbb0daef547218af7382d",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ff967dae7167bbb2569654bb435c5d9a341e03881c90a9576910990cd64df7d0",
  "arquivo": "criaturas/toque_do_vazio.webp"
 }

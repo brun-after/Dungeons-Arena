@@ -25,6 +25,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "sopro_de_pluma",
    "dano": 15,
    "cura": 0,
@@ -34,6 +35,14 @@
    "tick": 37,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 6,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
    "id": "sopro_de_pluma"
   },
   {
@@ -61,13 +70,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 976,
-  "observador": 2594
+  "criatura": 1075,
+  "observador": 2627
  },
  "assinaturaPixels": [
-  2277,
-  2246,
-  2277
+  2272,
+  2208,
+  2305
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +102,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -118,7 +128,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -143,10 +154,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "6b7110c6b0f4fe033dcc68eff5ee9b2e7af21738bde4f423f76e273c4cf42f3a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "08afdb43b1e1e7aa82a0a98309d715f16bb7b28924af6494ba7b5345b9d6c984",
  "arquivo": "criaturas/sopro_de_pluma.webp"
 }

@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "nova_raio"
   },
   {
    "tick": 27,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "nova_raio",
    "dano": 28,
    "cura": 0,
@@ -60,14 +64,14 @@
  ],
  "estadoAte": 140,
  "pixelsCorpos": {
-  "observador": 2627,
-  "hostil": 1207
+  "observador": 2629,
+  "hostil": 1211
  },
  "assinaturaPixels": [
-  2413,
-  2424,
-  2385,
-  2358
+  2375,
+  2478,
+  2357,
+  2334
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +97,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 31,
@@ -131,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 84,
@@ -163,7 +169,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 146,
@@ -188,10 +195,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "9f0b0f457a9d8bf117b4e917fc377d1b229479832fe4eb09583e3d3100ed0a14",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "19c2103bee6102634ab19cb921c70e7db267629747b25764dd75dc029f8b010d",
  "arquivo": "comuns/nova_raio.webp"
 }

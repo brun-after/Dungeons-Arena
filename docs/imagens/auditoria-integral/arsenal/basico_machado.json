@@ -98,16 +98,16 @@
  ],
  "estadoAte": 277,
  "pixelsCorpos": {
-  "observador": 2740,
-  "hostil": 1207,
-  "presa_lateral": 1215
+  "observador": 2076,
+  "hostil": 1205,
+  "presa_lateral": 1214
  },
  "assinaturaPixels": [
-  2391,
-  2434,
-  2469,
-  2379,
-  2412
+  2392,
+  2423,
+  2386,
+  2374,
+  2373
  ],
  "estadosDosQuadros": [
   {
@@ -307,7 +307,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "56fed072005866eb2e8820fda6d59590cdd9775bd598a6ffd8ee61cd4c9151cc",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "62856342fe2cc541128c9b324df626f7b318f94d6482c712f4c30b6546d826bb",
  "arquivo": "arsenal/basico_machado.webp"
 }

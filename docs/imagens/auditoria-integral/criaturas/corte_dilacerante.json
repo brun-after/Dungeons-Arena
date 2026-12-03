@@ -18,12 +18,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "corte_dilacerante"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "corte_dilacerante",
    "dano": 45,
    "cura": 0,
@@ -67,14 +71,14 @@
  ],
  "estadoAte": 365,
  "pixelsCorpos": {
-  "criatura": 1517,
-  "observador": 2549
+  "criatura": 1514,
+  "observador": 2633
  },
  "assinaturaPixels": [
-  2276,
-  2245,
-  2281,
-  2231
+  2308,
+  2286,
+  2266,
+  2288
  ],
  "estadosDosQuadros": [
   {
@@ -100,7 +104,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -132,7 +137,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -164,7 +170,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 371,
@@ -189,10 +196,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "82ecfebc9bafb7b9b36edf92b9c9b711fac9ae62c52a053fdd63b70943f223d7",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2f6dd54871eee16548a0d906fe37cdaa46a94f6a7b113a9fa801686629284f7a",
  "arquivo": "criaturas/corte_dilacerante.webp"
 }

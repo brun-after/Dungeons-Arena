@@ -178,16 +178,16 @@
  ],
  "estadoAte": 91,
  "pixelsCorpos": {
-  "observador": 1842,
-  "hostil": 1205
+  "observador": 1857,
+  "hostil": 1211
  },
  "assinaturaPixels": [
+  2375,
+  2512,
+  2495,
+  2451,
   2345,
-  2519,
-  2509,
-  2491,
-  2352,
-  2364
+  2354
  ],
  "estadosDosQuadros": [
   {
@@ -375,7 +375,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "3610fcd06e905f53c967ca70b2bd463cc8720810de7ecaa4d32f49b1db530e78",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c8c1e073d51c77a8a65d49d01d6df6989f92a84bde83986cf6790694a349e7bc",
  "arquivo": "etapas/etapa_cerca_de_armadilhas.webp"
 }

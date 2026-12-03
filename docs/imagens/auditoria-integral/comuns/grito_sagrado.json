@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "grito_sagrado"
   },
   {
    "tick": 20,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "grito_sagrado",
    "dano": 0,
    "cura": 0,
@@ -35,6 +39,9 @@
    "tick": 20,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "grito_sagrado",
    "dano": 0,
    "cura": 0,
@@ -87,15 +94,15 @@
  ],
  "estadoAte": 382,
  "pixelsCorpos": {
-  "observador": 2595,
-  "hostil": 1207,
-  "aliado": 1829
+  "observador": 2639,
+  "hostil": 1205,
+  "aliado": 1825
  },
  "assinaturaPixels": [
-  2381,
-  2521,
-  2374,
-  2388
+  2405,
+  2597,
+  2384,
+  2371
  ],
  "estadosDosQuadros": [
   {
@@ -130,7 +137,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 24,
@@ -178,7 +186,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 128,
@@ -226,7 +235,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 388,
@@ -260,10 +270,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "4b0cf2d27b42652cc3d0034396b2073ca5c2fbf10fcb31a301ca55cc0bb9d295",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0b2df27107212cea8630d4414949beeb37abe6debae07e8acc85bbccc93718fb",
  "arquivo": "comuns/grito_sagrado.webp"
 }

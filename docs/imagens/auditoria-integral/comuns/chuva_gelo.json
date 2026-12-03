@@ -15,17 +15,86 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "chuva_gelo"
   },
   {
    "tick": 64,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "chuva_gelo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
    "id": "chuva_gelo"
   },
   {
    "tick": 104,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "chuva_gelo",
    "dano": 3,
    "cura": 0,
@@ -64,15 +133,15 @@
  ],
  "estadoAte": 243,
  "pixelsCorpos": {
-  "observador": 2635,
-  "hostil": 1204
+  "observador": 2542,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2468,
-  2561,
-  2486,
-  2370,
-  2352
+  2483,
+  2583,
+  2507,
+  2375,
+  2367
  ],
  "estadosDosQuadros": [
   {
@@ -98,7 +167,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 84,
@@ -123,7 +193,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 108,
@@ -155,7 +226,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 174,
@@ -187,7 +259,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 249,
@@ -212,10 +285,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "b0c164d52fa437f51d425d26212e1c8378bc3e5b6611d3388874bfa508e39c85",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "abbd2058b57871789455a10727a7baf5f0355bdcc7c6030e77839fb3bc2ea353",
  "arquivo": "comuns/chuva_gelo.webp"
 }

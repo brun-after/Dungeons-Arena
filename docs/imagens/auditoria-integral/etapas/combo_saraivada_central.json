@@ -135,6 +135,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "combo_saraivada_central",
    "dano": 22,
    "cura": 0,
@@ -157,13 +158,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1869,
-  "hostil": 1204
+  "observador": 1822,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2354,
-  2499,
-  2424
+  2314,
+  2474,
+  2408
  ],
  "estadosDosQuadros": [
   {
@@ -189,7 +190,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -214,7 +216,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -239,10 +242,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "d90942005ffe1906e7d8957f407940930878d7fb42cbc83050e0c461da1c8097",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fce77d9148ab9da83c06dc286670281d2396ea69b9cee83d4b5c31c76d94e930",
  "arquivo": "etapas/combo_saraivada_central.webp"
 }

@@ -145,6 +145,14 @@
    "tick": 1,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "etapa_onda_de_laminas"
   },
   {
@@ -180,15 +188,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2630,
-  "hostil": 1214
+  "observador": 2647,
+  "hostil": 1201
  },
  "assinaturaPixels": [
-  2374,
-  2555,
-  2491,
-  2492,
-  2453
+  2338,
+  2506,
+  2531,
+  2448,
+  2429
  ],
  "estadosDosQuadros": [
   {
@@ -322,7 +330,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "b6d6a5a1d819d3c14be912d541324a511b80efb671c582533cf16eb7677971da",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7ab47b713c8e86034bb7626c7264003d6cd34deec9e93c2728357034f2d76e55",
  "arquivo": "etapas/etapa_onda_de_laminas.webp"
 }

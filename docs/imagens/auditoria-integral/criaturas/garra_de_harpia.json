@@ -25,6 +25,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "garra_de_harpia",
    "dano": 18,
    "cura": 0,
@@ -68,14 +69,14 @@
  ],
  "estadoAte": 217,
  "pixelsCorpos": {
-  "criatura": 5522,
-  "observador": 2643
+  "criatura": 5501,
+  "observador": 2637
  },
  "assinaturaPixels": [
-  2335,
-  2406,
-  2321,
-  2333
+  2317,
+  2413,
+  2343,
+  2325
  ],
  "estadosDosQuadros": [
   {
@@ -101,7 +102,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -133,7 +135,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 127,
@@ -165,7 +168,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 223,
@@ -190,10 +194,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "d5458f1e34e29362fd0f756544473c53953e16b7f00ca90b4490bcb95189f324",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5c6cec29a4bcb84572e93470aac81804a151598ba53fd4a99096f375f052bea2",
  "arquivo": "criaturas/garra_de_harpia.webp"
 }

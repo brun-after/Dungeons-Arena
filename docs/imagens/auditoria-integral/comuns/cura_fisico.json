@@ -66,14 +66,14 @@
  ],
  "estadoAte": 369,
  "pixelsCorpos": {
-  "observador": 2630,
-  "hostil": 1205
+  "observador": 2643,
+  "hostil": 1201
  },
  "assinaturaPixels": [
-  2118,
-  2357,
-  2099,
-  2094
+  2166,
+  2309,
+  2088,
+  2151
  ],
  "estadosDosQuadros": [
   {
@@ -195,7 +195,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "daef4b17240f9582b2c281224f491127982bf08a5a321e251a7da1678954564e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "79aa0771536d5d0bd4c103405b255f96e840af82522505928fa76b7e2639b062",
  "arquivo": "comuns/cura_fisico.webp"
 }

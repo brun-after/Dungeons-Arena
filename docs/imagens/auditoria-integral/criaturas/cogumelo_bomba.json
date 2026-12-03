@@ -16,11 +16,13 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "cogumelo_bomba"
   },
   {
    "tick": 37,
    "t": "soloCriado",
+   "acaoId": 1,
    "id": "cogumelo_bomba",
    "x": 7,
    "y": 6
@@ -62,16 +64,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 1700,
-  "observador": 2691
+  "criatura": 1698,
+  "observador": 2681
  },
  "assinaturaPixels": [
-  2110,
-  2260,
-  2211,
-  2203,
-  2208,
-  2219
+  2138,
+  2212,
+  2229,
+  2229,
+  2234,
+  2178
  ],
  "estadosDosQuadros": [
   {
@@ -97,7 +99,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 40,
@@ -122,7 +125,8 @@
     }
    ],
    "solos": 1,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 149,
@@ -147,7 +151,8 @@
     }
    ],
    "solos": 1,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 160,
@@ -172,7 +177,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 161,
@@ -197,7 +203,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 173,
@@ -222,10 +229,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "6838ca493777aec187649f1624b9669e2a28168b66cf173e86f1d46c3f083328",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "36b23bb68f1dbe739836df3cde7927138b11a13fc93d3e080a14c787964e2cee",
  "arquivo": "criaturas/cogumelo_bomba.webp"
 }

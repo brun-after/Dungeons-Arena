@@ -39,6 +39,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_golpe_ceifador",
    "dano": 6,
    "cura": 0,
@@ -61,14 +62,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1918,
-  "hostil": 1205,
-  "v1": 1599
+  "observador": 1937,
+  "hostil": 1203,
+  "v1": 1403
  },
  "assinaturaPixels": [
-  2355,
-  2496,
-  2461
+  2341,
+  2469,
+  2450
  ],
  "estadosDosQuadros": [
   {
@@ -99,11 +100,16 @@
      "y": 5.01,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -133,11 +139,16 @@
      "y": 5.07,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -167,14 +178,19 @@
      "y": 5.24,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "fc0db7f37bfe5910b1e256b1372b18c11df278796e907b28bd51dddd8f7a8bdb",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1604ffadf5d27843f6c1821a5c88fd6c1a712e64f6dd7d4562ffa54cba76f750",
  "arquivo": "etapas/leitura_golpe_ceifador.webp"
 }

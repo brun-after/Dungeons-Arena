@@ -231,6 +231,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_glifos_arcanos",
    "dano": 32,
    "cura": 0,
@@ -261,15 +262,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1704,
-  "hostil": 1207
+  "observador": 1741,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2355,
-  2544,
-  2523,
-  2498,
-  2493
+  2312,
+  2526,
+  2497,
+  2486,
+  2436
  ],
  "estadosDosQuadros": [
   {
@@ -295,7 +296,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 4,
@@ -320,7 +322,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -345,7 +348,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 8,
@@ -370,7 +374,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -395,10 +400,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "01e3b4cb2966b6d7c45f71fb0bfa07b6cfce283dde9fe80a8ef643e7690cc7f2",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "6af986caf8663c2e0acd1f3786593fd363841316a5c92dd8ae5504f363297fb4",
  "arquivo": "etapas/etapa_glifos_arcanos.webp"
 }

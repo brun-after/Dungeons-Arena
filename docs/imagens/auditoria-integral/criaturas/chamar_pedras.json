@@ -16,14 +16,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "criatura",
+   "acaoId": 1,
    "id": "chamar_pedras"
   },
   {
    "tick": 55,
    "t": "invocou",
    "id": "chamar_pedras",
-   "x": 3,
-   "y": 5,
+   "x": 4,
+   "y": 4,
    "resultado": "v2"
   },
   {
@@ -38,6 +39,9 @@
    "tick": 55,
    "t": "impacto",
    "alvo": "criatura",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "chamar_pedras",
    "dano": 0,
    "cura": 0,
@@ -48,6 +52,10 @@
   {
    "tick": 32,
    "etapa": "Conjuração"
+  },
+  {
+   "tick": 58,
+   "etapa": "Material da chegada do reforço"
   },
   {
    "tick": 59,
@@ -66,25 +74,30 @@
    "etapa": "Sustentação"
   },
   {
+   "tick": 199,
+   "etapa": "Invocador e reforço separados"
+  },
+  {
    "tick": 1261,
    "etapa": "Após o fim"
   }
  ],
  "estadoAte": 1255,
  "pixelsCorpos": {
-  "criatura": 1253,
-  "observador": 2681,
-  "v2": 504,
-  "a20": 388,
-  "a23": 581
+  "criatura": 1178,
+  "observador": 2601,
+  "v2": 524,
+  "a5": 566
  },
  "assinaturaPixels": [
-  2004,
-  2029,
-  2038,
-  2007,
-  2088,
-  1999
+  2128,
+  2185,
+  2189,
+  2174,
+  2161,
+  2182,
+  2152,
+  2136
  ],
  "estadosDosQuadros": [
   {
@@ -93,8 +106,8 @@
     {
      "id": "criatura",
      "preset": "dragao_das_ruinas",
-     "x": 4,
-     "y": 6,
+     "x": 5,
+     "y": 5,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -102,7 +115,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -110,7 +123,46 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 4.09,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -118,8 +170,8 @@
     {
      "id": "criatura",
      "preset": "dragao_das_ruinas",
-     "x": 4,
-     "y": 6,
+     "x": 5,
+     "y": 5,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -127,7 +179,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -136,15 +188,19 @@
     {
      "id": "v2",
      "preset": "arremessador",
-     "x": 3.12,
-     "y": 5.04,
+     "x": 4,
+     "y": 4.13,
      "hp": 107,
      "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 67,
@@ -152,8 +208,8 @@
     {
      "id": "criatura",
      "preset": "dragao_das_ruinas",
-     "x": 4,
-     "y": 6,
+     "x": 5,
+     "y": 5,
      "hp": 1000,
      "hpMax": 2000,
      "estados": []
@@ -161,7 +217,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -170,15 +226,19 @@
     {
      "id": "v2",
      "preset": "arremessador",
-     "x": 3.46,
-     "y": 5.15,
+     "x": 4,
+     "y": 4.48,
      "hp": 107,
      "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -186,8 +246,8 @@
     {
      "id": "criatura",
      "preset": "dragao_das_ruinas",
-     "x": 2,
-     "y": 6,
+     "x": 3,
+     "y": 5,
      "hp": 1100,
      "hpMax": 2000,
      "estados": []
@@ -195,24 +255,44 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
-     "hp": 1600,
+     "hp": 1582,
      "hpMax": 2000,
-     "estados": []
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 359
+      }
+     ]
     },
     {
      "id": "v2",
      "preset": "arremessador",
-     "x": 5.54,
-     "y": 5.85,
+     "x": 5.38,
+     "y": 4.28,
      "hp": 107,
      "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    },
+    {
+     "id": "a5",
+     "preset": "pedregulho",
+     "x": 6,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 163,
@@ -220,8 +300,8 @@
     {
      "id": "criatura",
      "preset": "dragao_das_ruinas",
-     "x": 2,
-     "y": 6,
+     "x": 3,
+     "y": 5,
      "hp": 1100,
      "hpMax": 2000,
      "estados": []
@@ -229,24 +309,98 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
-     "hp": 1600,
+     "hp": 1582,
      "hpMax": 2000,
-     "estados": []
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 359
+      }
+     ]
     },
     {
      "id": "v2",
      "preset": "arremessador",
-     "x": 5.58,
-     "y": 5.86,
+     "x": 6.16,
+     "y": 4.15,
      "hp": 107,
      "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    },
+    {
+     "id": "a5",
+     "preset": "pedregulho",
+     "x": 6,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 199,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 3,
+     "y": 5,
+     "hp": 1200,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 359
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 6.98,
+     "y": 4,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    },
+    {
+     "id": "a5",
+     "preset": "pedregulho",
+     "x": 6,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1261,
@@ -254,8 +408,8 @@
     {
      "id": "criatura",
      "preset": "dragao_das_ruinas",
-     "x": 2,
-     "y": 6,
+     "x": 3,
+     "y": 5,
      "hp": 2000,
      "hpMax": 2000,
      "estados": []
@@ -263,36 +417,19 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
-     "hp": 1486,
+     "hp": 1578,
      "hpMax": 2000,
-     "estados": []
-    },
-    {
-     "id": "a20",
-     "preset": "pedregulho",
-     "x": 7,
-     "y": 5,
-     "hp": 104,
-     "hpMax": 104,
-     "estados": []
-    },
-    {
-     "id": "a23",
-     "preset": "pedregulho",
-     "x": 8,
-     "y": 6,
-     "hp": 104,
-     "hpMax": 104,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "3b7df9089cc0d31e28d85790954ed65bc6daff65ee0006a21e0ae1d2691b1d7e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "46285d46c9fda1fa794f3e6c5ab9d924be19886c81b3b753828d39f2d5fcc843",
  "arquivo": "criaturas/chamar_pedras.webp"
 }

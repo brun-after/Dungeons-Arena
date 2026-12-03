@@ -99,14 +99,14 @@
  ],
  "estadoAte": 405,
  "pixelsCorpos": {
-  "observador": 1745,
-  "hostil": 1204
+  "observador": 1728,
+  "hostil": 1213
  },
  "assinaturaPixels": [
-  2366,
-  2499,
-  1998,
-  2034
+  1967,
+  2534,
+  1981,
+  2051
  ],
  "estadosDosQuadros": [
   {
@@ -290,7 +290,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "1724e2ac29233da67de670a3d0da70110a68bda333177ede9facd4e49045d5b7",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "07d6052366241ecb2960925fc10a6d2d8e75c3b950f48d8730997ad192e54568",
  "arquivo": "ultimates/ult_fortaleza.webp"
 }

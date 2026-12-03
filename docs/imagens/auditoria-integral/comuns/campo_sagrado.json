@@ -19,6 +19,7 @@
    "tick": 31,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "campo_sagrado"
   },
   {
@@ -83,19 +84,19 @@
  ],
  "estadoAte": 414,
  "pixelsCorpos": {
-  "observador": 2611,
-  "hostil": 1206,
-  "aliado": 1579
+  "observador": 2666,
+  "hostil": 1208,
+  "aliado": 1826
  },
  "assinaturaPixels": [
+  2332,
+  2484,
+  2453,
+  2430,
+  2412,
+  2394,
   2319,
-  2485,
-  2495,
-  2474,
-  2367,
-  2406,
-  2326,
-  2296
+  2321
  ],
  "estadosDosQuadros": [
   {
@@ -415,7 +416,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "2d6adab540baf19a542c68e4710bc1d63d945bf8446d35252e664b4013628f5a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1a214005de448a5316b1549125c2a8e0700f8204122da861eb22705da9210b03",
  "arquivo": "comuns/campo_sagrado.webp"
 }

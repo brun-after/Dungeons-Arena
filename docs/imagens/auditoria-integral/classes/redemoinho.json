@@ -39,6 +39,7 @@
    "tick": 33,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "redemoinho",
    "tipo": "cura",
    "dano": 0,
@@ -81,14 +82,14 @@
  ],
  "estadoAte": 335,
  "pixelsCorpos": {
-  "observador": 2658,
-  "hostil": 1206
+  "observador": 2554,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2414,
-  2585,
-  2356,
-  2348
+  2408,
+  2495,
+  2371,
+  2369
  ],
  "estadosDosQuadros": [
   {
@@ -224,7 +225,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "5d512a33bbd23a6062daf4b018161275630bb044dfc048b1123cb2ad6f8a7d1e",
- "imagemSha256": "4c3a3d80ea33d756be66781b5f6d489248f857e03bf223187f0843c3e114e683",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "94f04e4897b7c8f9b6d266608c8804ad2c8eb863a29ae92c23344fbd0b8607d3",
  "arquivo": "classes/redemoinho.webp"
 }

@@ -14,12 +14,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "aliado",
+   "acaoId": 1,
    "id": "curar"
   },
   {
    "tick": 43,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "curar",
    "dano": 0,
    "cura": 10,
@@ -42,14 +46,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2655,
-  "hostil": 1207,
-  "aliado": 1829
+  "observador": 2641,
+  "hostil": 1208,
+  "aliado": 1852
  },
  "assinaturaPixels": [
-  2420,
-  2520,
-  2449
+  2358,
+  2532,
+  2450
  ],
  "estadosDosQuadros": [
   {
@@ -84,7 +88,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -118,7 +123,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -152,10 +158,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e245220119a4a2a3da835df19a026522925d6152cbadfd3b817b700b7d01ea99",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0de1f2eeebca22f60b711ac96571f85cca07243755103ca9797d65cfac9f25f2",
  "arquivo": "legadas/curar.webp"
 }

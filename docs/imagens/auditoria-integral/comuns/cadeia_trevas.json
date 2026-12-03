@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "cadeia_trevas"
   },
   {
    "tick": 49,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "cadeia_trevas"
   },
   {
    "tick": 65,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cadeia_trevas",
    "dano": 27,
    "cura": 0,
@@ -41,6 +47,7 @@
    "tick": 65,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "cadeia_trevas",
    "tipo": "cura",
    "dano": 0,
@@ -53,6 +60,26 @@
    "id": "cadeia_trevas",
    "tipo": "cura",
    "fim": 65
+  },
+  {
+   "tick": 65,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_trevas",
+   "dano": 12,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 65,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_trevas",
+   "tipo": "marcado",
+   "fim": 246
   }
  ],
  "quadros": [
@@ -79,15 +106,16 @@
  ],
  "estadoAte": 246,
  "pixelsCorpos": {
-  "observador": 2630,
-  "hostil": 1206
+  "observador": 2545,
+  "hostil": 1204,
+  "presa_lateral": 1220
  },
  "assinaturaPixels": [
-  2366,
-  2747,
-  2667,
-  2350,
-  2368
+  2402,
+  2695,
+  2672,
+  2376,
+  2366
  ],
  "estadosDosQuadros": [
   {
@@ -110,10 +138,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 57,
@@ -135,10 +173,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 69,
@@ -148,7 +196,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 902,
+     "hp": 904,
      "hpMax": 2000,
      "estados": []
     },
@@ -157,8 +205,24 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1573,
+     "hp": 1572,
      "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 246
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 247,
+     "hpMax": 260,
      "estados": [
       {
        "tipo": "marcado",
@@ -170,7 +234,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 156,
@@ -180,7 +245,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 902,
+     "hp": 904,
      "hpMax": 2000,
      "estados": []
     },
@@ -189,8 +254,24 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1573,
+     "hp": 1572,
      "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 246
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 247,
+     "hpMax": 260,
      "estados": [
       {
        "tipo": "marcado",
@@ -202,7 +283,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 252,
@@ -212,7 +294,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 902,
+     "hp": 904,
      "hpMax": 2000,
      "estados": []
     },
@@ -221,16 +303,26 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1573,
+     "hp": 1572,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 247,
+     "hpMax": 260,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "c34b0cf54ead7fae974a5f27bfff214838168bb8d9e2da2def9d664fd6ee72d9",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0c48d3c8a49aa9fcb27dda249800b11860762e3f870027b250a79e0d59ea1aab",
  "arquivo": "comuns/cadeia_trevas.webp"
 }

@@ -27,6 +27,14 @@
    "tick": 20,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_cometa"
   },
   {
@@ -293,15 +301,15 @@
  ],
  "estadoAte": 398,
  "pixelsCorpos": {
-  "observador": 2568,
-  "hostil": 1203
+  "observador": 2622,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2433,
-  2342,
-  2447,
-  2350,
-  2297
+  2314,
+  2277,
+  2339,
+  2358,
+  2268
  ],
  "estadosDosQuadros": [
   {
@@ -504,7 +512,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "9ee1d32e16e4cc5d882f0501035fa94a9d15f59c9e7510c0ca2f6a98f7207781",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fc9574ca748fa84045442ac1b0b74dcb38e20b50dca08e16a9787cf836d527ed",
  "arquivo": "etapas/ult_cometa_1.webp"
 }

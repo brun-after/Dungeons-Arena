@@ -4,7 +4,7 @@ Na raiz do jogo, rode `node tools/relatorios/auditoria-integral/capturar.mjs --r
 
 `node tools/relatorios/auditoria-integral/verificar.mjs` confere o catálogo, os pares de arquivos, seus hashes, a correspondência entre ticks e fotografias e os corpos carregados. O hash do cliente combina JavaScript compilado e CSS. O hash da imagem é calculado sobre o WebP publicado. Capturas dirigidas após uma mudança podem ter um hash de cliente diferente das demais.
 
-Para fechar o lote integral, use `node tools/relatorios/auditoria-integral/verificar.mjs --cliente-unico`. A verificação exige que todas as fichas tenham saído da mesma compilação e imprime o SHA-256 correspondente.
+Para fechar o lote integral, use `node tools/relatorios/auditoria-integral/verificar.mjs --cliente-unico`. A verificação exige que todas as fichas tenham saído da mesma compilação e imprime o SHA-256 correspondente. Compare esse valor com o obtido de `node tools/relatorios/auditoria-integral/capturar.mjs --hash-cliente`, que compila o cliente de auditoria a partir do código atual.
 
 ## O que a prova registra
 

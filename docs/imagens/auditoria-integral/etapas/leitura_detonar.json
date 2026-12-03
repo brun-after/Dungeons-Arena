@@ -39,6 +39,7 @@
    "alvo": "hostil",
    "acaoId": 4,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_detonar",
    "dano": 0,
    "cura": 0,
@@ -69,15 +70,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2119,
-  "hostil": 1204,
-  "v1": 2330,
-  "v2": 1138
+  "observador": 2101,
+  "hostil": 1208,
+  "v1": 2383,
+  "v2": 1142
  },
  "assinaturaPixels": [
-  2397,
-  2425,
-  2562
+  2396,
+  2431,
+  2539
  ],
  "estadosDosQuadros": [
   {
@@ -108,6 +109,10 @@
      "y": 5,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -117,11 +122,16 @@
      "y": 5,
      "hp": 125,
      "hpMax": 125,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -151,11 +161,16 @@
      "y": 5.04,
      "hp": 125,
      "hpMax": 125,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -185,14 +200,19 @@
      "y": 5.17,
      "hp": 125,
      "hpMax": 125,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "75bddf9b3a39463500d89e693fb949e29182a67ae93932af8837330db40850c0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e0c4b399a0f30c020e7da69b32aa7be24e40b8254a0ebd1cc3edec274ff4e089",
  "arquivo": "etapas/leitura_detonar.webp"
 }

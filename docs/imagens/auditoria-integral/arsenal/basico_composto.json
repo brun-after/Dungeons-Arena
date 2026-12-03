@@ -70,14 +70,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1594,
-  "hostil": 1207
+  "observador": 1600,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2369,
+  2335,
   2690,
-  2549,
-  2455
+  2616,
+  2468
  ],
  "estadosDosQuadros": [
   {
@@ -185,7 +185,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "4f2cd3df617da0303f29d238ef91c59d950460db97208aa4fd2692e552ac63b3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a6c9389edde68ef779392391f841ff9593e6fbd2db81b48c8b7347e0edbd955b",
  "arquivo": "arsenal/basico_composto.webp"
 }

@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2664,
-  "hostil": 1207
+  "observador": 2545,
+  "hostil": 1209
  },
  "assinaturaPixels": [
-  2043,
-  2102
+  2172,
+  2169
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "97b3f29852cbc57830fda9a4ca13e0cf5d00032f80ecad82b6ec0031205e7311",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "138936d0aee27972f1775fa35df1f16a30ab11c1776b7104bc6fdbefeb0dd5d1",
  "arquivo": "passivas/imunidade_adquirida.webp"
 }

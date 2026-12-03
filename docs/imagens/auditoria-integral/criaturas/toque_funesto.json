@@ -16,17 +16,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "toque_funesto"
   },
   {
    "tick": 28,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "toque_funesto"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "toque_funesto",
    "dano": 20,
    "cura": 0,
@@ -65,15 +71,15 @@
  ],
  "estadoAte": 277,
  "pixelsCorpos": {
-  "criatura": 1450,
-  "observador": 2702
+  "criatura": 1477,
+  "observador": 2665
  },
  "assinaturaPixels": [
-  2216,
-  2614,
-  2475,
-  2208,
-  2227
+  2219,
+  2590,
+  2503,
+  2190,
+  2188
  ],
  "estadosDosQuadros": [
   {
@@ -99,7 +105,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 33,
@@ -124,7 +131,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -156,7 +164,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -188,7 +197,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 283,
@@ -213,10 +223,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "360543493e5618bb1cad93c5b365e896601814c0454319151e38cb8aa73d6da5",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "53a60c2f30d26084c2fc6059707c052d20f68aa153fa1db1d848ea6428ab9b5e",
  "arquivo": "criaturas/toque_funesto.webp"
 }

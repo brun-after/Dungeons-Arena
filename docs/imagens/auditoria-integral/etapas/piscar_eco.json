@@ -71,6 +71,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "piscar_eco",
    "dano": 37,
    "cura": 0,
@@ -93,13 +94,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1755,
-  "hostil": 1208
+  "observador": 1737,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2360,
-  2327,
-  2501
+  2357,
+  2303,
+  2516
  ],
  "estadosDosQuadros": [
   {
@@ -125,7 +126,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -150,7 +152,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -175,10 +178,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "88746884bb8ea9fd31d0336f201e18ff74934c50a34ec71bef7f1d2591b1336f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4cc545139ed7ad87314960d11046e4f965e3b8c1bb6b3c0a9b45c547e33d22c8",
  "arquivo": "etapas/piscar_eco.webp"
 }

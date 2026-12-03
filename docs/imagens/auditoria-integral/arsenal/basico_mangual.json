@@ -49,6 +49,14 @@
    "tick": 35,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 6,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
    "id": "basico_mangual"
   },
   {
@@ -97,14 +105,14 @@
  ],
  "estadoAte": 275,
  "pixelsCorpos": {
-  "observador": 2682,
-  "hostil": 1238
+  "observador": 2685,
+  "hostil": 1235
  },
  "assinaturaPixels": [
   2337,
-  2325,
-  2366,
-  2362
+  2338,
+  2365,
+  2369
  ],
  "estadosDosQuadros": [
   {
@@ -226,7 +234,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "bc2f43d8622181bfa22a9dfb7e7cfbaa644f90816aec3df8d9dcd8bc5b4ea310",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "27bbb050c144c7b0c4d9e6f4596c79b4a26c0a54873c4206b88fd8c6f84e6175",
  "arquivo": "arsenal/basico_mangual.webp"
 }

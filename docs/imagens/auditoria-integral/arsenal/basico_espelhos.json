@@ -51,6 +51,18 @@
    "fim": 49
   },
   {
+   "tick": 54,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_espelhos",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
    "tick": 85,
    "t": "efeitoResultado",
    "alvo": "hostil",
@@ -78,6 +90,10 @@
    "etapa": "Em voo"
   },
   {
+   "tick": 48,
+   "etapa": "Dardo e imagem atrasada em voo"
+  },
+  {
    "tick": 53,
    "etapa": "Primeiro resultado"
   },
@@ -88,14 +104,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1718,
-  "hostil": 1201
+  "observador": 1743,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2317,
-  2613,
-  2589,
-  2362
+  2358,
+  2621,
+  2684,
+  2556,
+  2361
  ],
  "estadosDosQuadros": [
   {
@@ -126,6 +143,32 @@
   },
   {
    "tick": 44,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 48,
    "corpos": [
     {
      "id": "observador",
@@ -203,7 +246,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "1d9ef95c35cfc31436570b5c2af39ffc2f5a179227191d31f355a6f2ae090b52",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "107b4e4fb6ceb3947458332f856f08635bd3947a9fe39ed70c885528297af758",
  "arquivo": "arsenal/basico_espelhos.webp"
 }

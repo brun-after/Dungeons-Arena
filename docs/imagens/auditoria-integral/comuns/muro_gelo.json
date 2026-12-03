@@ -72,16 +72,16 @@
  ],
  "estadoAte": 273,
  "pixelsCorpos": {
-  "observador": 2643,
-  "hostil": 1205
+  "observador": 2524,
+  "hostil": 1204
  },
  "assinaturaPixels": [
   2249,
-  2461,
-  2459,
-  2271,
-  2300,
-  2278
+  2422,
+  2407,
+  2278,
+  2291,
+  2290
  ],
  "estadosDosQuadros": [
   {
@@ -337,7 +337,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "a7f1d1e6e221a8b894c1222d38b793f360e6c38cb99e4f1c74ceb75ee07b64fb",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "858b619777d7a5d402d71068fe1f7e50d1dd8980fb9d95bb8146ab449808f53d",
  "arquivo": "comuns/muro_gelo.webp"
 }

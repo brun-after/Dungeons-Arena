@@ -39,15 +39,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1740,
-  "hostil": 1207
+  "observador": 1751,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2284,
-  2283,
-  2310,
-  2265,
-  2295
+  2301,
+  2314,
+  2309,
+  2269,
+  2265
  ],
  "estadosDosQuadros": [
   {
@@ -73,7 +73,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -98,7 +99,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -123,7 +125,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 27,
@@ -148,7 +151,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -173,10 +177,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "d5df1258b26fab033834ed00f3f46ebcef1ae1cc540ee1ee8c1913c9c8ed4afa",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "390276a3ba23e76a77c4338121a37d4596c4edd4292eb743545b696af4a88b2f",
  "arquivo": "movimentos/ancora_runica.webp"
 }

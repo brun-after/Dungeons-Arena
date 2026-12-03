@@ -172,7 +172,7 @@
    "tick": 31,
    "t": "invocou",
    "id": "fusao_invocacao_no_fim",
-   "x": 3,
+   "x": 6,
    "y": 5,
    "resultado": "v4"
   },
@@ -238,14 +238,14 @@
    "tick": 67,
    "t": "invocou",
    "id": "fusao_invocacao_no_fim",
-   "x": 3,
+   "x": 7,
    "y": 5,
-   "resultado": "v7"
+   "resultado": "v8"
   },
   {
    "tick": 67,
    "t": "faseLancada",
-   "acaoId": 6,
+   "acaoId": 7,
    "fonte": "observador",
    "origem": {
     "x": 6,
@@ -267,7 +267,7 @@
    "tick": 67,
    "t": "impacto",
    "alvo": "hostil",
-   "acaoId": 6,
+   "acaoId": 7,
    "fonte": "observador",
    "absorvidoEscudo": 0,
    "id": "fusao_invocacao_no_fim",
@@ -308,20 +308,20 @@
  ],
  "estadoAte": 457,
  "pixelsCorpos": {
-  "observador": 1536,
+  "observador": 1573,
   "hostil": 1206,
-  "v1": 570,
-  "v4": 1038,
-  "v7": 1222
+  "v1": 485,
+  "v4": 968,
+  "v8": 1759
  },
  "assinaturaPixels": [
-  2153,
-  2244,
-  2302,
-  2289,
-  2035,
-  2005,
-  1989
+  2114,
+  2242,
+  2272,
+  2233,
+  1969,
+  1968,
+  1981
  ],
  "estadosDosQuadros": [
   {
@@ -352,6 +352,9 @@
      "y": 5.41,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -400,6 +403,9 @@
      "y": 5.79,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -448,15 +454,21 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
      "id": "v4",
      "preset": "espectro",
-     "x": 3.12,
-     "y": 5.04,
+     "x": 6,
+     "y": 5,
      "hp": 136,
      "hpMax": 136,
+     "dono": "observador",
+     "desde": 31,
+     "expira": 421,
      "estados": []
     }
    ],
@@ -505,15 +517,21 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
      "id": "v4",
      "preset": "espectro",
-     "x": 3.46,
-     "y": 5.15,
+     "x": 6,
+     "y": 5,
      "hp": 136,
      "hpMax": 136,
+     "dono": "observador",
+     "desde": 31,
+     "expira": 421,
      "estados": []
     }
    ],
@@ -538,7 +556,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1510,
+     "hp": 1474,
      "hpMax": 2000,
      "estados": [
       {
@@ -546,6 +564,12 @@
        "valor": 0,
        "pct": 0,
        "fim": 176
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 344
       }
      ]
     },
@@ -556,24 +580,33 @@
      "y": 6.99,
      "hp": 902,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
      "id": "v4",
      "preset": "espectro",
-     "x": 5.95,
-     "y": 5.98,
+     "x": 6,
+     "y": 5,
      "hp": 136,
      "hpMax": 136,
+     "dono": "observador",
+     "desde": 31,
+     "expira": 421,
      "estados": []
     },
     {
-     "id": "v7",
+     "id": "v8",
      "preset": "espectro",
-     "x": 5.54,
-     "y": 5.51,
+     "x": 7,
+     "y": 5,
      "hp": 136,
      "hpMax": 136,
+     "dono": "observador",
+     "desde": 67,
+     "expira": 457,
      "estados": []
     }
    ],
@@ -598,7 +631,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1510,
+     "hp": 1474,
      "hpMax": 2000,
      "estados": [
       {
@@ -606,6 +639,12 @@
        "valor": 0,
        "pct": 0,
        "fim": 176
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 344
       }
      ]
     },
@@ -616,24 +655,33 @@
      "y": 6.92,
      "hp": 902,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
      "id": "v4",
      "preset": "espectro",
      "x": 6,
-     "y": 6,
+     "y": 5,
      "hp": 136,
      "hpMax": 136,
+     "dono": "observador",
+     "desde": 31,
+     "expira": 421,
      "estados": []
     },
     {
-     "id": "v7",
+     "id": "v8",
      "preset": "espectro",
-     "x": 5.54,
-     "y": 5.51,
+     "x": 7,
+     "y": 5,
      "hp": 136,
      "hpMax": 136,
+     "dono": "observador",
+     "desde": 67,
+     "expira": 457,
      "estados": []
     }
    ],
@@ -665,7 +713,7 @@
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 691
+       "fim": 632
       }
      ]
     },
@@ -676,6 +724,9 @@
      "y": 4.72,
      "hp": 902,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -684,7 +735,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "1cb7c02eabd559f45794b17c1dfffc8891600920c726216102b58c8235320958",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "aa97f291524efa91e65ae7b4bf9fde5dcd14ff6aa4458ec88ab93b87ba0ba721",
  "arquivo": "etapas/fusao_invocacao_no_fim.webp"
 }

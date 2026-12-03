@@ -24,6 +24,14 @@
    "tick": 20,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_avanco_blindado"
   },
   {
@@ -149,14 +157,14 @@
  ],
  "estadoAte": 262,
  "pixelsCorpos": {
-  "observador": 2647,
-  "hostil": 1205
+  "observador": 2571,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2499,
-  2415,
-  2321,
-  2307
+  2276,
+  2361,
+  2268,
+  2230
  ],
  "estadosDosQuadros": [
   {
@@ -298,7 +306,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "08e27ca2481b93b33bbc52678d87b7ab62654e841884aa20e6ee22a8e014be4e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c3e80341624931bf846f5188316c909566918788644a9a43cfa4d0d2cf2352ef",
  "arquivo": "ultimates/ult_avanco_blindado.webp"
 }

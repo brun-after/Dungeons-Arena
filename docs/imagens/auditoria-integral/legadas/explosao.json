@@ -13,12 +13,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "explosao"
   },
   {
    "tick": 58,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "explosao",
    "dano": 26,
    "cura": 0,
@@ -41,13 +45,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2548,
+  "observador": 2625,
   "hostil": 1204
  },
  "assinaturaPixels": [
-  2441,
-  2393,
-  2517
+  2436,
+  2363,
+  2468
  ],
  "estadosDosQuadros": [
   {
@@ -73,7 +77,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 62,
@@ -98,7 +103,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 74,
@@ -123,10 +129,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "f4d6f02dee461cc058cf48437d8b9b1b4690f3c2fd027c326d64a07b849753d6",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b4853fbf46795fd39def79fe0fc5cecce74a2c1fa2c6d7491354e2df4f4c6a7e",
  "arquivo": "legadas/explosao.webp"
 }

@@ -81,16 +81,16 @@
  ],
  "estadoAte": 283,
  "pixelsCorpos": {
-  "observador": 1533,
-  "hostil": 1203
+  "observador": 1587,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2354,
-  2524,
-  2523,
-  2564,
-  2388,
-  2446
+  2358,
+  2528,
+  2537,
+  2559,
+  2377,
+  2427
  ],
  "estadosDosQuadros": [
   {
@@ -271,7 +271,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "7691a86814c1aefef2c9b13323e02a995f177c58b221c3f4a9d31ec70f622295",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a259e6293951502cd07eeabe888de8a073d1f6f6063761f7792b791489340412",
  "arquivo": "arsenal/basico_elfico.webp"
 }

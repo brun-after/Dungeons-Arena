@@ -22,6 +22,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "rastro_igneo",
    "dano": 0,
    "cura": 0,
@@ -39,6 +40,14 @@
    "tick": 10,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "rastro_igneo"
   },
   {
@@ -74,15 +83,15 @@
  ],
  "estadoAte": 191,
  "pixelsCorpos": {
-  "observador": 2659,
-  "hostil": 1207
+  "observador": 2560,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2103,
-  2691,
-  2224,
-  2394,
-  2355
+  2132,
+  2662,
+  2243,
+  2371,
+  2351
  ],
  "estadosDosQuadros": [
   {
@@ -108,7 +117,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 14,
@@ -140,7 +150,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 62,
@@ -172,7 +183,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 101,
@@ -204,7 +216,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 197,
@@ -229,10 +242,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "495d14074a15ca68d9380de485b09911923266efc2b0ebf6333f8c248b9274c6",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9e23610c4685c224e6970d0d094d2be4308a0c91064adff894502b02cf3b9eee",
  "arquivo": "legadas/rastro_igneo.webp"
 }

@@ -12,11 +12,14 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "armadilha_gelo"
   },
   {
    "tick": 27,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "armadilha_gelo"
   },
   {
@@ -38,6 +41,9 @@
    "tick": 50,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "armadilha_gelo",
    "dano": 0,
    "cura": 0,
@@ -96,16 +102,16 @@
  ],
  "estadoAte": 96,
  "pixelsCorpos": {
-  "observador": 2646,
+  "observador": 2606,
   "hostil": 1205
  },
  "assinaturaPixels": [
-  2384,
-  2680,
-  2720,
-  2675,
-  2437,
-  2376
+  2388,
+  2659,
+  2689,
+  2682,
+  2406,
+  2400
  ],
  "estadosDosQuadros": [
   {
@@ -131,7 +137,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 39,
@@ -156,7 +163,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 52,
@@ -194,7 +202,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -232,7 +241,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 73,
@@ -270,7 +280,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 102,
@@ -295,10 +306,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "be4b2f843582007fb671f3224311372412dd181f2c2ec064eabd216b0f2e0b46",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ca89e49583cadab986d4c1c5e9af6f055398a68031fa9a1334c78a19fe27b09c",
  "arquivo": "comuns/armadilha_gelo.webp"
 }

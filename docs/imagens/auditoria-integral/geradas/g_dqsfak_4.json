@@ -12,17 +12,69 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "g_dqsfak_4"
   },
   {
    "tick": 55,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    }
+   ],
    "id": "g_dqsfak_4"
   },
   {
    "tick": 55,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "g_dqsfak_4",
    "dano": 44,
    "cura": 0,
@@ -80,6 +132,10 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 64,
+   "etapa": "Trajetória da descarga"
+  },
+  {
    "tick": 135,
    "etapa": "Sustentação"
   },
@@ -90,14 +146,15 @@
  ],
  "estadoAte": 215,
  "pixelsCorpos": {
-  "observador": 1717,
-  "hostil": 1206
+  "observador": 1754,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2390,
-  2399,
-  2370,
-  2374
+  2184,
+  2187,
+  2135,
+  2125,
+  2117
  ],
  "estadosDosQuadros": [
   {
@@ -123,7 +180,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -161,7 +219,47 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 132
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 215
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 135,
@@ -193,7 +291,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 221,
@@ -218,10 +317,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "f0c5799e1068a8f3b717568674f2460132c052dcd322eb2276256a8994f5b2b2",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ced7d4231bfe57a26e965050554567bc9af43c79073434e7676c74d3eb388dae",
  "arquivo": "geradas/g_dqsfak_4.webp"
 }

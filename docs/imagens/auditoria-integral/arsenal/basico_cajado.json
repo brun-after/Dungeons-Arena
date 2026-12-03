@@ -55,6 +55,18 @@
   {
    "tick": 61,
    "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
    "alvo": "presa_lateral",
    "acaoId": 2,
    "fonte": "observador",
@@ -71,6 +83,30 @@
    "id": "basico_cajado",
    "tipo": "marcado",
    "fim": 312
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 5,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -101,18 +137,18 @@
  ],
  "estadoAte": 342,
  "pixelsCorpos": {
-  "observador": 1901,
+  "observador": 1951,
   "hostil": 1204,
-  "v1": 1853,
-  "presa_lateral": 1217
+  "v1": 1843,
+  "presa_lateral": 1220
  },
  "assinaturaPixels": [
-  2387,
-  2626,
-  2716,
-  2691,
-  2459,
-  2393
+  2388,
+  2603,
+  2728,
+  2701,
+  2468,
+  2407
  ],
  "estadosDosQuadros": [
   {
@@ -143,6 +179,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -194,6 +234,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -245,6 +289,10 @@
      "y": 5.85,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -303,6 +351,10 @@
      "y": 5.85,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -361,6 +413,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -419,6 +475,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -436,7 +496,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "9732ce2f4c6a99cf5b4faa0846e4968446f222d9231656006477519356a40149",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0ba03c682d599cee7f1c6b46d10fc1c7b81dc5e4e6e17ef0f0e9beba7ce149d1",
  "arquivo": "arsenal/basico_cajado.webp"
 }

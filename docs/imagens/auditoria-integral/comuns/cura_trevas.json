@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "cura_trevas"
   },
   {
    "tick": 43,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cura_trevas",
    "dano": 26,
    "cura": 0,
@@ -28,6 +32,7 @@
    "tick": 43,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "cura_trevas",
    "tipo": "cura",
    "dano": 0,
@@ -53,12 +58,16 @@
    "tick": 641,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "cura_trevas"
   },
   {
    "tick": 683,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cura_trevas",
    "dano": 17,
    "cura": 0,
@@ -68,6 +77,7 @@
    "tick": 683,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "cura_trevas",
    "tipo": "cura",
    "dano": 0,
@@ -102,16 +112,16 @@
  ],
  "estadoAte": 864,
  "pixelsCorpos": {
-  "observador": 2648,
-  "hostil": 1205
+  "observador": 2656,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2325,
-  2505,
-  2560,
-  2344,
-  2619,
-  2346
+  2347,
+  2535,
+  2569,
+  2343,
+  2624,
+  2339
  ],
  "estadosDosQuadros": [
   {
@@ -137,7 +147,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -169,7 +180,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -201,7 +213,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 151,
@@ -233,7 +246,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 695,
@@ -265,7 +279,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 870,
@@ -290,10 +305,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e4f492acb923cc140a90ae8a65354f01a78bff140bd63b4630593511eef6859c",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d603c436ebb0c782aa0fd28c1baa62da165626d8266df419322a4db199469a9c",
  "arquivo": "comuns/cura_trevas.webp"
 }

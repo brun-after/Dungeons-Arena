@@ -68,15 +68,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1795,
+  "observador": 1591,
   "hostil": 1205,
-  "presa_no_caminho": 1236
+  "presa_no_caminho": 1240
  },
  "assinaturaPixels": [
   2377,
-  2535,
-  2593,
-  2490
+  2502,
+  2577,
+  2467
  ],
  "estadosDosQuadros": [
   {
@@ -220,7 +220,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "c6842d09b3d41713b3126abbf05f492654161a5f4d995e9597d9167a18fddab4",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "44edb37130563953591af3a8392fd6d723faf5d57c11d878567742c879c1a45d",
  "arquivo": "arsenal/basico_besta.webp"
 }

@@ -100,16 +100,16 @@
  ],
  "estadoAte": 473,
  "pixelsCorpos": {
-  "observador": 2607,
-  "hostil": 1203,
-  "presa_lateral": 1219
+  "observador": 2603,
+  "hostil": 1206,
+  "presa_lateral": 1223
  },
  "assinaturaPixels": [
-  2373,
-  2730,
-  2690,
-  2716,
-  2341
+  2370,
+  2737,
+  2710,
+  2697,
+  2331
  ],
  "estadosDosQuadros": [
   {
@@ -316,7 +316,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "5339a0a626572f427c4cf4c223acb067e36b351c7aa74d95c0539866b4a5024f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "08bbc128f82b0285a5138063872905046a51214cbfc776fea9f784e3abb99dd3",
  "arquivo": "comuns/cadeia_psiquico.webp"
 }

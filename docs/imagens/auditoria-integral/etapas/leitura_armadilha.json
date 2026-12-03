@@ -49,23 +49,23 @@
    "id": "leitura_armadilha"
   },
   {
-   "tick": 127,
+   "tick": 151,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "leitura_armadilha",
    "tipo": "enraizado",
-   "fim": 217
+   "fim": 241
   },
   {
-   "tick": 127,
+   "tick": 151,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "leitura_armadilha",
    "tipo": "atordoar",
-   "fim": 151
+   "fim": 175
   },
   {
-   "tick": 127,
+   "tick": 151,
    "t": "armadilhaDisparou",
    "alvo": "hostil",
    "id": "leitura_armadilha",
@@ -91,7 +91,7 @@
    "etapa": "Sustentação"
   },
   {
-   "tick": 129,
+   "tick": 153,
    "etapa": "Disparo ao pisar"
   },
   {
@@ -101,17 +101,17 @@
  ],
  "estadoAte": 1801,
  "pixelsCorpos": {
-  "observador": 1574,
-  "hostil": 1206,
-  "v1": 540
+  "observador": 1551,
+  "hostil": 1249,
+  "v1": 513
  },
  "assinaturaPixels": [
   2358,
-  2385,
-  2372,
-  2325,
-  2385,
-  2356
+  2362,
+  2336,
+  2339,
+  2412,
+  2360
  ],
  "estadosDosQuadros": [
   {
@@ -130,7 +130,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -142,11 +142,15 @@
      "y": 5.03,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -164,7 +168,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -176,11 +180,15 @@
      "y": 5.13,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 96,
@@ -198,7 +206,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -210,11 +218,15 @@
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 109,
@@ -232,7 +244,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -244,14 +256,18 @@
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
-   "tick": 129,
+   "tick": 153,
    "corpos": [
     {
      "id": "observador",
@@ -274,13 +290,13 @@
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 217
+       "fim": 241
       },
       {
        "tipo": "atordoar",
        "valor": 0,
        "pct": 0,
-       "fim": 151
+       "fim": 175
       }
      ]
     },
@@ -288,14 +304,18 @@
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 5,
-     "y": 7,
+     "y": 6.25,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1807,
@@ -325,14 +345,18 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "338a46029251606e9d5cbbe507ea246c81c764638f156e94742510fd099b3cbc",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2ddff9b5bc9d0146267efc96a2c036c875667264723690cbb75436a1f08adb33",
  "arquivo": "etapas/leitura_armadilha.webp"
 }

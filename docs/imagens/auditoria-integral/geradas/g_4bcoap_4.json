@@ -12,17 +12,57 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "g_4bcoap_4"
   },
   {
    "tick": 49,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
    "id": "g_4bcoap_4"
   },
   {
    "tick": 49,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "g_4bcoap_4",
    "dano": 51,
    "cura": 0,
@@ -90,14 +130,14 @@
  ],
  "estadoAte": 305,
  "pixelsCorpos": {
-  "observador": 1754,
-  "hostil": 1204
+  "observador": 1752,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2424,
-  2519,
-  2349,
-  2365
+  2154,
+  2278,
+  2118,
+  2143
  ],
  "estadosDosQuadros": [
   {
@@ -123,7 +163,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -161,7 +202,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 157,
@@ -199,7 +241,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 311,
@@ -224,10 +267,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e999d217eea6e5f6e0286f81af1fa63aba314301d4f168e5106cc8340a1b51cf",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5b71a2bbff9efe30f2f5922faf65ff2e6d2519662fb3ce18e9282c484481b663",
  "arquivo": "geradas/g_4bcoap_4.webp"
 }

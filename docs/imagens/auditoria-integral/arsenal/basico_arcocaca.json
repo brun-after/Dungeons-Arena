@@ -34,23 +34,6 @@
    "dano": 29,
    "cura": 0,
    "resultado": "acerto"
-  },
-  {
-   "tick": 42,
-   "t": "efeitoAplicado",
-   "alvo": "hostil",
-   "id": "basico_arcocaca",
-   "tipo": "sangrando",
-   "fim": 282
-  },
-  {
-   "tick": 102,
-   "t": "efeitoResultado",
-   "alvo": "hostil",
-   "id": "basico_arcocaca",
-   "tipo": "sangrando",
-   "dano": 1,
-   "cura": 0
   }
  ],
  "quadros": [
@@ -67,25 +50,30 @@
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 150,
-   "etapa": "Sustentação"
+   "tick": 58,
+   "etapa": "Desfecho"
   },
   {
-   "tick": 288,
-   "etapa": "Após o fim"
+   "tick": 93,
+   "etapa": "Presa cravada na parede"
+  },
+  {
+   "tick": 165,
+   "etapa": "Marcha após soltar a flecha"
   }
  ],
- "estadoAte": 282,
+ "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1634,
-  "hostil": 1132
+  "observador": 1912,
+  "hostil": 1134
  },
  "assinaturaPixels": [
-  2190,
-  2391,
-  2391,
-  2195,
-  2223
+  2180,
+  2378,
+  2434,
+  2376,
+  2233,
+  2177
  ],
  "estadosDosQuadros": [
   {
@@ -161,11 +149,38 @@
      "hpMax": 2000,
      "estados": [
       {
-       "tipo": "sangrando",
-       "valor": 1,
+       "tipo": "enraizado",
+       "valor": 0,
        "pct": 0,
-       "fim": 282
-      },
+       "fim": 114
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 10,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
       {
        "tipo": "enraizado",
        "valor": 0,
@@ -180,7 +195,7 @@
    "campos": []
   },
   {
-   "tick": 150,
+   "tick": 93,
    "corpos": [
     {
      "id": "observador",
@@ -196,14 +211,14 @@
      "preset": "boneco",
      "x": 10,
      "y": 6,
-     "hp": 1570,
+     "hp": 1571,
      "hpMax": 2000,
      "estados": [
       {
-       "tipo": "sangrando",
-       "valor": 1,
+       "tipo": "enraizado",
+       "valor": 0,
        "pct": 0,
-       "fim": 282
+       "fim": 114
       }
      ]
     }
@@ -213,7 +228,7 @@
    "campos": []
   },
   {
-   "tick": 288,
+   "tick": 165,
    "corpos": [
     {
      "id": "observador",
@@ -228,8 +243,8 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 10,
-     "y": 6,
-     "hp": 1567,
+     "y": 3.87,
+     "hp": 1573,
      "hpMax": 2000,
      "estados": []
     }
@@ -239,7 +254,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "3a1b34f38ccd1b14b8cdd773bc889904ab19c4fdaa6341eb613a7df6db1c53ef",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8c745f29bb67e3a346344a85c31411daa89bb6dfb150b53a9485026832eb4188",
  "arquivo": "arsenal/basico_arcocaca.webp"
 }

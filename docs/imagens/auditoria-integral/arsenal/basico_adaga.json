@@ -12,7 +12,6 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
-   "alvo": "hostil",
    "acaoId": 2,
    "id": "basico_adaga"
   },
@@ -24,7 +23,7 @@
    "id": "basico_adaga"
   },
   {
-   "tick": 45,
+   "tick": 57,
    "t": "impacto",
    "alvo": "hostil",
    "acaoId": 2,
@@ -42,29 +41,34 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 39,
+   "tick": 45,
    "etapa": "Em voo"
   },
   {
-   "tick": 49,
-   "etapa": "Primeiro resultado"
+   "tick": 50,
+   "etapa": "Ricochete 1 na parede"
   },
   {
    "tick": 61,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 73,
    "etapa": "Desfecho"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1522,
-  "hostil": 1203,
-  "v1": 446
+  "observador": 1843,
+  "hostil": 1259,
+  "v1": 98
  },
  "assinaturaPixels": [
-  2378,
-  2525,
-  2581,
-  2490
+  2214,
+  2440,
+  2466,
+  2394,
+  2269
  ],
  "estadosDosQuadros": [
   {
@@ -73,7 +77,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 101,
      "hpMax": 101,
@@ -82,8 +86,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 8,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -95,6 +99,9 @@
      "y": 5.53,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -103,12 +110,12 @@
    "campos": []
   },
   {
-   "tick": 39,
+   "tick": 45,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 101,
      "hpMax": 101,
@@ -117,8 +124,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 8,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -130,6 +137,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -138,12 +148,12 @@
    "campos": []
   },
   {
-   "tick": 49,
+   "tick": 50,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 101,
      "hpMax": 101,
@@ -152,9 +162,9 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
-     "hp": 1598,
+     "x": 8,
+     "y": 8,
+     "hp": 1600,
      "hpMax": 2000,
      "estados": []
     },
@@ -165,6 +175,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -178,7 +191,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 8,
      "y": 6,
      "hp": 101,
      "hpMax": 101,
@@ -187,8 +200,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 8,
      "hp": 1598,
      "hpMax": 2000,
      "estados": []
@@ -196,10 +209,51 @@
     {
      "id": "v1",
      "preset": "falcao_companheiro",
-     "x": 6,
+     "x": 6.18,
+     "y": 6.36,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 73,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 8,
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 8,
+     "hp": 1598,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6.54,
+     "y": 7.07,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -208,7 +262,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "7e661a81b988cb857075c685e137b1b4dd8ee15f33d9b7fc629fb2cd693ea2ec",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5058028712c909884de8e349e49118b7948d515ab2c988dc03d74de48b7e765f",
  "arquivo": "arsenal/basico_adaga.webp"
 }

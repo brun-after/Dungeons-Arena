@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "fio_sagrado"
   },
   {
    "tick": 49,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "fio_sagrado",
    "dano": 4,
    "cura": 0,
@@ -55,6 +59,18 @@
    "id": "fio_sagrado",
    "tipo": "cura",
    "fim": 64
+  },
+  {
+   "tick": 184,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fio_sagrado",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
   }
  ],
  "quadros": [
@@ -77,14 +93,14 @@
  ],
  "estadoAte": 350,
  "pixelsCorpos": {
-  "observador": 2600,
-  "hostil": 1204
+  "observador": 2620,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2387,
-  2387,
-  2525,
-  2365
+  2383,
+  2372,
+  2519,
+  2374
  ],
  "estadosDosQuadros": [
   {
@@ -110,7 +126,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -149,7 +166,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 157,
@@ -188,7 +206,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 356,
@@ -220,10 +239,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "6e2f6fda7cda87e2f59673f6cc0f8a6092c07f0fec3a1679c83438e29afc0b57",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cc3ea34878b99743a24e382dbee8311d1fb1fe500a025d783812ba9d989eb720",
  "arquivo": "comuns/fio_sagrado.webp"
 }

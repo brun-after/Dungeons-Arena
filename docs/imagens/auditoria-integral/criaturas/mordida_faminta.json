@@ -26,6 +26,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "mordida_faminta",
    "dano": 20,
    "cura": 0,
@@ -69,14 +70,14 @@
  ],
  "estadoAte": 277,
  "pixelsCorpos": {
-  "criatura": 1706,
-  "observador": 2583
+  "criatura": 1728,
+  "observador": 2625
  },
  "assinaturaPixels": [
-  2297,
-  2260,
-  2262,
-  2282
+  2276,
+  2221,
+  2302,
+  2272
  ],
  "estadosDosQuadros": [
   {
@@ -102,7 +103,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -134,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -166,7 +169,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 283,
@@ -191,10 +195,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "0f8c26ee5a25c48b65ec5e56c5c775e7a5ce8e8139c8616962a04402c4d2e9eb",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "79f7c03967fd38e461090da8bc4566beb577d365ea919870a54f2e13211c194b",
  "arquivo": "criaturas/mordida_faminta.webp"
 }

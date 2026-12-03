@@ -310,15 +310,15 @@
  ],
  "estadoAte": 201,
  "pixelsCorpos": {
-  "observador": 2092,
-  "hostil": 1221,
-  "aliado": 1580
+  "observador": 2574,
+  "hostil": 1219,
+  "aliado": 1815
  },
  "assinaturaPixels": [
-  2418,
+  2228,
+  2606,
   2353,
-  2375,
-  2335
+  2345
  ],
  "estadosDosQuadros": [
   {
@@ -540,7 +540,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "9dd91aa62d752cee10860507bededbe59c7e5e36e6d100cb3f4697229dd0b875",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3d7632b19598b106482d43f477be94ab10850ac9ff3a482e9f441724f98908a4",
  "arquivo": "ultimates/ult_bastiao.webp"
 }

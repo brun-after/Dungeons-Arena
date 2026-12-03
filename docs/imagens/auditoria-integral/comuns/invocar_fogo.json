@@ -13,11 +13,14 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "invocar_fogo"
   },
   {
    "tick": 43,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "invocar_fogo"
   },
   {
@@ -69,18 +72,18 @@
  ],
  "estadoAte": 792,
  "pixelsCorpos": {
-  "observador": 2657,
-  "hostil": 1206,
-  "v3": 822
+  "observador": 2549,
+  "hostil": 1204,
+  "v3": 749
  },
  "assinaturaPixels": [
-  2285,
-  2506,
-  2408,
-  2354,
-  2126,
-  2240,
-  2126
+  2294,
+  2523,
+  2386,
+  2334,
+  2156,
+  2231,
+  2168
  ],
  "estadosDosQuadros": [
   {
@@ -106,7 +109,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 58,
@@ -131,7 +135,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 76,
@@ -161,11 +166,15 @@
      "y": 5.04,
      "hp": 117,
      "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 84,
@@ -195,11 +204,15 @@
      "y": 5.15,
      "hp": 117,
      "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -229,11 +242,15 @@
      "y": 5.92,
      "hp": 117,
      "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 180,
@@ -263,11 +280,15 @@
      "y": 6,
      "hp": 117,
      "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 798,
@@ -292,10 +313,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "02ae3bf18f2f1c69d5fdb7f97490f3925d66d88a728b13a6b5201812b51682f3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "53038f9ed73c358d0895e0a955551ca4c31d8482407b70338f867684845458f0",
  "arquivo": "comuns/invocar_fogo.webp"
 }

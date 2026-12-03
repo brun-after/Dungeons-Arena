@@ -23,6 +23,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "presa_dupla",
    "dano": 25,
    "cura": 0,
@@ -90,17 +91,17 @@
  ],
  "estadoAte": 76,
  "pixelsCorpos": {
-  "observador": 1846,
-  "hostil": 1141,
-  "v1": 94
+  "observador": 1826,
+  "hostil": 1095,
+  "v1": 99
  },
  "assinaturaPixels": [
-  2391,
-  2394,
-  2484,
-  2564,
-  2544,
-  2447
+  2461,
+  2414,
+  2481,
+  2570,
+  2537,
+  2429
  ],
  "estadosDosQuadros": [
   {
@@ -131,11 +132,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 15,
@@ -165,11 +170,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -206,11 +215,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 40,
@@ -247,11 +260,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -288,11 +305,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 82,
@@ -322,14 +343,18 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "336e3d434f10e9157647947619fcd9c4e682ee9798acbeba0eea7e1386f55625",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5c820111b42c1d2df594f4f75547eca0f9d8baec5f0968bc1ffda8af48267f9f",
  "arquivo": "legadas/presa_dupla.webp"
 }

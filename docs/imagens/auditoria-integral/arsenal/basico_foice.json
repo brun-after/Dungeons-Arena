@@ -71,6 +71,30 @@
    "id": "basico_foice",
    "tipo": "marcado",
    "fim": 282
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_foice",
+   "dano": 5,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_foice",
+   "dano": 6,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -101,18 +125,18 @@
  ],
  "estadoAte": 312,
  "pixelsCorpos": {
-  "observador": 1647,
-  "hostil": 1203,
-  "v1": 1979,
-  "presa_lateral": 1221
+  "observador": 1899,
+  "hostil": 1207,
+  "v1": 1833,
+  "presa_lateral": 1222
  },
  "assinaturaPixels": [
-  2418,
-  2647,
-  2626,
-  2755,
-  2433,
-  2392
+  2428,
+  2638,
+  2646,
+  2711,
+  2438,
+  2415
  ],
  "estadosDosQuadros": [
   {
@@ -143,6 +167,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -194,6 +222,10 @@
      "y": 5.47,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -252,6 +284,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -310,6 +346,10 @@
      "y": 5.85,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -368,6 +408,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -426,6 +470,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -443,7 +491,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "7bda69b7ac3852d86f7ff74577afda12ad9312e0dd73bb74207f2da1d65beca6",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e6bee32085f1e420b451c79d35e692999115d6680837ec07771451f60a98c991",
  "arquivo": "arsenal/basico_foice.webp"
 }

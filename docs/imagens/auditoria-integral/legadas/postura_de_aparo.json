@@ -14,12 +14,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "postura_de_aparo"
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "postura_de_aparo",
    "dano": 0,
    "cura": 0,
@@ -32,6 +36,18 @@
    "id": "postura_de_aparo",
    "tipo": "aparando",
    "fim": 128
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "hostil",
+   "absorvidoEscudo": 0,
+   "id": "golpe",
+   "dano": 7,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -42,6 +58,10 @@
   {
    "tick": 23,
    "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 64,
+   "etapa": "Contato do agressor"
   },
   {
    "tick": 65,
@@ -58,15 +78,16 @@
  ],
  "estadoAte": 128,
  "pixelsCorpos": {
-  "observador": 2550,
-  "hostil": 1207
+  "observador": 2636,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2095,
-  2340,
-  2151,
-  2298,
-  2038
+  2057,
+  2347,
+  2113,
+  2105,
+  2263,
+  2078
  ],
  "estadosDosQuadros": [
   {
@@ -92,7 +113,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -124,7 +146,47 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 893,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resposta_aparo",
+       "valor": 0,
+       "pct": 20,
+       "fim": 241
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 301
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 65,
@@ -162,7 +224,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 74,
@@ -200,7 +263,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 134,
@@ -238,10 +302,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "9d9d48941eb78d668c8dbb06cab43a907ffa5ab510ae8ecd377f050e7a40a49a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fc2f3b44375696f3d1c455559c31994b510b55725a8880aa0ce7a8fee92dc715",
  "arquivo": "legadas/postura_de_aparo.webp"
 }

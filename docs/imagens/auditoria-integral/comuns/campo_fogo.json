@@ -19,6 +19,7 @@
    "tick": 31,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "campo_fogo"
   },
   {
@@ -83,17 +84,17 @@
  ],
  "estadoAte": 312,
  "pixelsCorpos": {
-  "observador": 2658,
-  "hostil": 1205
+  "observador": 2648,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2307,
-  2553,
-  2469,
-  2467,
+  2319,
+  2554,
+  2523,
+  2504,
+  2342,
   2352,
-  2388,
-  2290,
+  2282,
   2311
  ],
  "estadosDosQuadros": [
@@ -377,7 +378,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "91a99a5944bccba3efaefffa104b8724a9556bc992d45a1014d58a2a9546f189",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b76a6753102a901546d3368a1e94818f7e32d13f848d572ad0ba6c21990400fe",
  "arquivo": "comuns/campo_fogo.webp"
 }

@@ -40,16 +40,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1711,
-  "hostil": 1205,
-  "v1": 77,
-  "v2": 1726
+  "observador": 1698,
+  "hostil": 1208,
+  "v1": 55,
+  "v2": 1731
  },
  "assinaturaPixels": [
-  2311,
-  2324,
-  2361,
-  2321
+  2306,
+  2290,
+  2362,
+  2314
  ],
  "estadosDosQuadros": [
   {
@@ -80,6 +80,9 @@
      "y": 5.03,
      "hp": 0,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -89,11 +92,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -123,11 +130,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 13,
@@ -157,11 +168,15 @@
      "y": 6,
      "hp": 901,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 28,
@@ -191,14 +206,18 @@
      "y": 6,
      "hp": 901,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "a4a38a6e3a5ff84c288b8ac1c52293c67e5e18ebe6103625f5808375efdc7c2c",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d429cd23732a8fbb65cd960d8578cf0ad0b96d05dc631da1e079ac99b384d0f5",
  "arquivo": "movimentos/lobo.webp"
 }

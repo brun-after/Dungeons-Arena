@@ -81,14 +81,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1748,
+  "observador": 1758,
   "hostil": 1202
  },
  "assinaturaPixels": [
-  2343,
-  2554,
-  2429,
-  2361
+  2329,
+  2535,
+  2446,
+  2357
  ],
  "estadosDosQuadros": [
   {
@@ -196,7 +196,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "d09dbc529367f7733290d16eb76a8988506394d720b82bd822b386fc66095946",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f6fea3b398ba1349d91159833b28a641ed18c5c6e3d609b469ce74a6995ed80c",
  "arquivo": "arsenal/dardo_arcano.webp"
 }

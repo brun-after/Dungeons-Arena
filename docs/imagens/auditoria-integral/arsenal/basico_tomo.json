@@ -122,16 +122,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1755,
-  "hostil": 1204,
-  "presa_lateral": 1222
+  "observador": 1754,
+  "hostil": 1203,
+  "presa_lateral": 1220
  },
  "assinaturaPixels": [
-  2363,
-  2561,
-  2476,
-  2503,
-  2378
+  2382,
+  2569,
+  2472,
+  2493,
+  2372
  ],
  "estadosDosQuadros": [
   {
@@ -310,7 +310,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "ed9980d40ac8db55d9b7b24ccc715a7a62d993de2e4a646eedcafdba331a0512",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fae892020a9b952d209601734fb98b49846945cf78ffc43b38305b741b41b59a",
  "arquivo": "arsenal/basico_tomo.webp"
 }

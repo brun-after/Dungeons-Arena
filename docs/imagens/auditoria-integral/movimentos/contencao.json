@@ -13,6 +13,19 @@
    "tick": 1,
    "t": "movimentoClasse",
    "tipo": "inicio"
+  },
+  {
+   "tick": 45,
+   "t": "projetilLancado",
+   "acaoId": 3,
+   "projetilId": 4,
+   "id": "dardo_arcano"
+  },
+  {
+   "tick": 60,
+   "t": "esquivou",
+   "alvo": "observador",
+   "acaoId": 3
   }
  ],
  "quadros": [
@@ -27,19 +40,39 @@
   {
    "tick": 17,
    "etapa": "Desfecho"
+  },
+  {
+   "tick": 31,
+   "etapa": "Conjuração inimiga fora da guarda"
+  },
+  {
+   "tick": 62,
+   "etapa": "Magia de fora barrada pelo urso"
+  },
+  {
+   "tick": 83,
+   "etapa": "Círculo após a chegada do dardo"
+  },
+  {
+   "tick": 139,
+   "etapa": "Aproximação do adversário"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 800,
-  "hostil": 1205,
-  "v1": 233,
-  "v2": 5747
+  "observador": 782,
+  "hostil": 1180,
+  "v1": 202,
+  "v2": 5603
  },
  "assinaturaPixels": [
-  2360,
-  2346,
-  2347
+  2321,
+  2334,
+  2351,
+  2352,
+  2479,
+  2321,
+  2334
  ],
  "estadosDosQuadros": [
   {
@@ -57,7 +90,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 9,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -70,6 +103,9 @@
      "y": 5.03,
      "hp": 0,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -79,11 +115,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -100,7 +140,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 9,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -113,14 +153,170 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "urso_companheiro",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "urso_companheiro",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 62,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "urso_companheiro",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 83,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 9,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "urso_companheiro",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
    "corpos": [
     {
      "id": "observador",
@@ -147,14 +343,18 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "9c5957dae56cd48059f2d84329cda67d1afbfcba40bf8acc8dd893a8ba7157c8",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8e464ec8e7f6f7343b6da599dc290f5b8bd6528c6c3a5ced012c6f290a95612a",
  "arquivo": "movimentos/contencao.webp"
 }

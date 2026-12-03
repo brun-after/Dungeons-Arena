@@ -13,17 +13,86 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "fragmentos_fisico"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "fragmentos_fisico"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
    "id": "fragmentos_fisico"
   },
   {
    "tick": 70,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "fragmentos_fisico",
    "dano": 4,
    "cura": 0,
@@ -36,6 +105,18 @@
    "id": "fragmentos_fisico",
    "tipo": "exposto",
    "fim": 251
+  },
+  {
+   "tick": 84,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fragmentos_fisico",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
   }
  ],
  "quadros": [
@@ -62,15 +143,15 @@
  ],
  "estadoAte": 263,
  "pixelsCorpos": {
-  "observador": 2564,
-  "hostil": 1205
+  "observador": 2575,
+  "hostil": 1208
  },
  "assinaturaPixels": [
-  2371,
-  2598,
-  2580,
-  2377,
-  2345
+  2357,
+  2610,
+  2543,
+  2360,
+  2379
  ],
  "estadosDosQuadros": [
   {
@@ -96,7 +177,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -121,7 +203,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 74,
@@ -153,7 +236,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 167,
@@ -185,7 +269,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 269,
@@ -210,10 +295,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "542eddfccf41bf5d4accaa193c98ad643e0dfa3f1ffe2e149992cba9f78a339a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "55f9cb390ccf8399b8189a1a4a4651075a3b88997c8c27bb8065dca51ed8bda2",
  "arquivo": "comuns/fragmentos_fisico.webp"
 }

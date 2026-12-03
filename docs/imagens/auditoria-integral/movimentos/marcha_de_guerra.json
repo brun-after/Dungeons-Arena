@@ -15,7 +15,7 @@
    "tipo": "inicio"
   },
   {
-   "tick": 22,
+   "tick": 78,
    "t": "movimentoClasse",
    "tipo": "fim"
   }
@@ -30,24 +30,39 @@
    "etapa": "Em movimento"
   },
   {
-   "tick": 13,
+   "tick": 33,
+   "etapa": "Durante o percurso"
+  },
+  {
+   "tick": 40,
    "etapa": "Sustentação"
   },
   {
-   "tick": 28,
+   "tick": 71,
+   "etapa": "Extremidade do percurso"
+  },
+  {
+   "tick": 84,
    "etapa": "Após o fim"
+  },
+  {
+   "tick": 94,
+   "etapa": "Depois do deslocamento"
   }
  ],
  "estadoAte": 241,
  "pixelsCorpos": {
-  "observador": 2565,
-  "hostil": 1205
+  "observador": 2631,
+  "hostil": 1193
  },
  "assinaturaPixels": [
-  2292,
-  2322,
-  2328,
-  2276
+  2303,
+  2277,
+  2243,
+  2151,
+  2034,
+  1902,
+  1917
  ],
  "estadosDosQuadros": [
   {
@@ -65,15 +80,16 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -90,68 +106,149 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 13,
+   "tick": 33,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4.55,
+     "x": 5.75,
      "y": 6,
-     "hp": 901,
+     "hp": 902,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 28,
+   "tick": 40,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 5.29,
+     "x": 6.22,
      "y": 6,
-     "hp": 901,
+     "hp": 902,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 71,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 8.29,
+     "y": 6,
+     "hp": 904,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 84,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 9,
+     "y": 6,
+     "hp": 905,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 94,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 9,
+     "y": 6,
+     "hp": 905,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8566136d035265609650496c866e3d19f754b3ccbb449fd6930611cb26594f28",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "696d3c1b373191afc9e3a1884f8c5a8d95099ecfbaf49e3781e277fdd53d9f7d",
  "arquivo": "movimentos/marcha_de_guerra.webp"
 }

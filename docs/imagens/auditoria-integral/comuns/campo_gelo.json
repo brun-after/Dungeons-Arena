@@ -19,6 +19,7 @@
    "tick": 31,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "campo_gelo"
   },
   {
@@ -82,18 +83,18 @@
  ],
  "estadoAte": 430,
  "pixelsCorpos": {
-  "observador": 2638,
-  "hostil": 1205
+  "observador": 2558,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2300,
-  2441,
-  2379,
-  2391,
-  2377,
-  2360,
-  2279,
-  2290
+  2273,
+  2466,
+  2388,
+  2388,
+  2359,
+  2367,
+  2290,
+  2322
  ],
  "estadosDosQuadros": [
   {
@@ -376,7 +377,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "0f59c18f383fc88801c1f1df948c3b4d7a09fe5a94b1d555ffca1dca7abf3f21",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9c4fc075cfc44ca69f04d069f2856bd8ac03da061cff215bfd52943ffc96141f",
  "arquivo": "comuns/campo_gelo.webp"
 }

@@ -12,17 +12,23 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "explosao_fisico"
   },
   {
    "tick": 58,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "explosao_fisico"
   },
   {
    "tick": 70,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "explosao_fisico",
    "dano": 21,
    "cura": 0,
@@ -61,15 +67,15 @@
  ],
  "estadoAte": 251,
  "pixelsCorpos": {
-  "observador": 2639,
-  "hostil": 1208
+  "observador": 2628,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2432,
-  2626,
-  2518,
-  2372,
-  2324
+  2438,
+  2621,
+  2482,
+  2357,
+  2370
  ],
  "estadosDosQuadros": [
   {
@@ -95,7 +101,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 64,
@@ -120,7 +127,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 74,
@@ -152,7 +160,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 161,
@@ -184,7 +193,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 257,
@@ -209,10 +219,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "aa76f6ef806575053623a97cfd2ba56538a8451c9b7cae5c3aa9f48cd6d2cc31",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9984d0abd31c2adc6660670b2a800431615dec180110d82d403dfaf8633a5d72",
  "arquivo": "comuns/explosao_fisico.webp"
 }

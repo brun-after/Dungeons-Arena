@@ -42,8 +42,16 @@
    "etapa": "Conjuração"
   },
   {
+   "tick": 36,
+   "etapa": "Arma serrilhada na ida"
+  },
+  {
    "tick": 39,
    "etapa": "Em voo"
+  },
+  {
+   "tick": 48,
+   "etapa": "Arma serrilhada na volta"
   },
   {
    "tick": 49,
@@ -56,15 +64,17 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1489,
-  "hostil": 1205,
-  "v1": 424
+  "observador": 1498,
+  "hostil": 1204,
+  "v1": 599
  },
  "assinaturaPixels": [
-  2354,
-  2494,
-  2527,
-  2510
+  2376,
+  2563,
+  2514,
+  2559,
+  2531,
+  2513
  ],
  "estadosDosQuadros": [
   {
@@ -95,6 +105,47 @@
      "y": 5.53,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.85,
+     "y": 5.95,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -130,6 +181,47 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1595,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -165,6 +257,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -200,6 +295,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -208,7 +306,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "9884397f84b0ff2f50fad274379d8d2143c1febe3a644df55d8efe91c4107d60",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "24db3b9e9abeefa736c8fe2703d4a4daaeb365d91e6d7221b93adedf857925c0",
  "arquivo": "arsenal/basico_serrilhado.webp"
 }

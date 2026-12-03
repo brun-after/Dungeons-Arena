@@ -94,15 +94,15 @@
  ],
  "estadoAte": 284,
  "pixelsCorpos": {
-  "observador": 2011,
-  "hostil": 1202
+  "observador": 2631,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2353,
-  2577,
-  2521,
-  2333,
-  2311
+  2370,
+  2574,
+  2534,
+  2379,
+  2383
  ],
  "estadosDosQuadros": [
   {
@@ -250,7 +250,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "d046f055bfca5d899d688214b8a81fdfeca01b348936c1c8650e15caaba3e9a8",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ee78a56dd741787124717484e3137938cf6a99bd06374caafbd549184132138c",
  "arquivo": "arsenal/basico_espada.webp"
 }

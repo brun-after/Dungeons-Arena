@@ -71,6 +71,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_golpe_area",
    "dano": 23,
    "cura": 0,
@@ -93,13 +94,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2658,
+  "observador": 2522,
   "hostil": 1204
  },
  "assinaturaPixels": [
-  2329,
-  2505,
-  2407
+  2371,
+  2508,
+  2426
  ],
  "estadosDosQuadros": [
   {
@@ -125,7 +126,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -150,7 +152,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -175,10 +178,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "a1472571258b0edc6f5b509182851ddbc1265609aca091ae52e9d2840c4cd237",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "bab84935bc63feb2ae0f0b3cc6c89e66ac4a42e211e15a8000a2c6e823713430",
  "arquivo": "etapas/leitura_golpe_area.webp"
 }

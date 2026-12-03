@@ -22,6 +22,7 @@
    "alvo": "observador",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "comando_sepulcral",
    "dano": 0,
    "cura": 0,
@@ -84,16 +85,16 @@
  ],
  "estadoAte": 276,
  "pixelsCorpos": {
-  "observador": 2120,
-  "hostil": 1187,
-  "v1": 2240
+  "observador": 1820,
+  "hostil": 1190,
+  "v1": 2207
  },
  "assinaturaPixels": [
-  2182,
-  2598,
-  2802,
-  2319,
-  2101
+  2243,
+  2479,
+  2823,
+  2294,
+  2192
  ],
  "estadosDosQuadros": [
   {
@@ -124,11 +125,16 @@
      "y": 4.6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 29,
@@ -158,6 +164,10 @@
      "y": 4.6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "bonus_dano",
@@ -181,7 +191,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 52,
@@ -218,6 +229,10 @@
      "y": 4.6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "bonus_dano",
@@ -235,7 +250,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 133,
@@ -272,6 +288,10 @@
      "y": 4.6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "bonus_dano",
@@ -289,7 +309,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 282,
@@ -326,14 +347,19 @@
      "y": 4.6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "d8a67ca344df080b0e06c6f82dd334871420bed2d7ce3bb36d0a443d1fcb7dde",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "01bcf1f47a3adfc86aedf45d293a88281d52d3e64d413d4b3a05f6042d385ad6",
  "arquivo": "classes/comando_sepulcral.webp"
 }

@@ -16,17 +16,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "dardo_funesto"
   },
   {
    "tick": 139,
    "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 4,
    "id": "dardo_funesto"
   },
   {
    "tick": 148,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "dardo_funesto",
    "dano": 8,
    "cura": 0,
@@ -84,6 +90,7 @@
    "tick": 148,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "dardo_funesto",
    "tipo": "cura",
    "dano": 0,
@@ -122,16 +129,16 @@
  ],
  "estadoAte": 524,
  "pixelsCorpos": {
-  "observador": 1668,
-  "hostil": 1203,
-  "v1": 1723
+  "observador": 1918,
+  "hostil": 1205,
+  "v1": 1483
  },
  "assinaturaPixels": [
-  2406,
-  2688,
-  2586,
-  2391,
-  2399
+  2381,
+  2680,
+  2620,
+  2394,
+  2402
  ],
  "estadosDosQuadros": [
   {
@@ -162,11 +169,16 @@
      "y": 5.15,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 144,
@@ -203,11 +215,16 @@
      "y": 6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 152,
@@ -262,6 +279,10 @@
      "y": 6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "bonus_dano",
@@ -279,7 +300,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 256,
@@ -328,6 +350,10 @@
      "y": 6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": [
       {
        "tipo": "bonus_dano",
@@ -345,7 +371,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 530,
@@ -382,14 +409,19 @@
      "y": 6,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "c9e1c3c7e644e2d9fda56a46fdceef7f48cadd00247f30c1d4f043cfe7dddbd5",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "48a028fcad82140deee05bde16de1b2de9328ef06936e96a30a0fdda44a43415",
  "arquivo": "classes/dardo_funesto.webp"
 }

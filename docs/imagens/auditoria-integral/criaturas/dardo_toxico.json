@@ -20,17 +20,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "dardo_toxico"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "dardo_toxico"
   },
   {
    "tick": 45,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "dardo_toxico",
    "dano": 50,
    "cura": 0,
@@ -78,15 +84,15 @@
  ],
  "estadoAte": 323,
  "pixelsCorpos": {
-  "criatura": 1722,
-  "observador": 2680
+  "criatura": 1756,
+  "observador": 2684
  },
  "assinaturaPixels": [
-  2228,
-  2669,
-  2575,
-  2216,
-  2251
+  2235,
+  2657,
+  2618,
+  2220,
+  2218
  ],
  "estadosDosQuadros": [
   {
@@ -112,7 +118,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -137,7 +144,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -169,7 +177,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 153,
@@ -201,7 +210,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 329,
@@ -226,10 +236,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "a0f40b450130c42ddc595967dc2b2860fa0cd6f813231a437bd09dd011d11f6c",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a804f60eca293d2d6a89420a979f0b0decdb4e94ea307b021dffe1d0a7492b72",
  "arquivo": "criaturas/dardo_toxico.webp"
 }

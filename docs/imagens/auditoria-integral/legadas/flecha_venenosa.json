@@ -14,17 +14,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "flecha_venenosa"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "flecha_venenosa"
   },
   {
    "tick": 41,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "flecha_venenosa",
    "dano": 26,
    "cura": 0,
@@ -72,15 +78,15 @@
  ],
  "estadoAte": 403,
  "pixelsCorpos": {
-  "observador": 2622,
-  "hostil": 1206
+  "observador": 2642,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2340,
-  2707,
-  2586,
-  2356,
-  2381
+  2364,
+  2743,
+  2602,
+  2362,
+  2352
  ],
  "estadosDosQuadros": [
   {
@@ -106,7 +112,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 36,
@@ -131,7 +138,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 45,
@@ -163,7 +171,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 149,
@@ -195,7 +204,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 409,
@@ -220,10 +230,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "3b66d27d4b8ed8b774f624f3f033d8c5d77028b95693094ba677b8626635d889",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d3511cabf4a24908d282555eaba84fa88aaf688a69c82ef5243539df3e8e49c9",
  "arquivo": "legadas/flecha_venenosa.webp"
 }

@@ -12,11 +12,21 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "investida_fogo"
   },
   {
    "tick": 24,
    "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "investida_fogo"
   },
   {
@@ -31,6 +41,9 @@
    "tick": 24,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "investida_fogo",
    "dano": 28,
    "cura": 0,
@@ -82,14 +95,14 @@
  ],
  "estadoAte": 160,
  "pixelsCorpos": {
-  "observador": 2629,
-  "hostil": 1206
+  "observador": 2582,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2391,
-  2558,
-  2253,
-  2273
+  2389,
+  2559,
+  2270,
+  2281
  ],
  "estadosDosQuadros": [
   {
@@ -115,7 +128,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 28,
@@ -154,7 +168,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 92,
@@ -193,7 +208,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 166,
@@ -218,10 +234,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "84f27c3b2d3544270bee0389d79102260a8be9c37b231fb89eb2814ec387fa8f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a05af35682861ec9da49952138500c2f3db10c8a469692678fd2f24f9bb49d51",
  "arquivo": "comuns/investida_fogo.webp"
 }

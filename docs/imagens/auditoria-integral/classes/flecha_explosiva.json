@@ -17,6 +17,59 @@
   },
   {
    "tick": 34,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    }
+   ],
+   "id": "flecha_explosiva"
+  },
+  {
+   "tick": 34,
    "t": "impacto",
    "alvo": "hostil",
    "acaoId": 1,
@@ -72,14 +125,14 @@
  ],
  "estadoAte": 154,
  "pixelsCorpos": {
-  "observador": 1856,
-  "hostil": 1203
+  "observador": 1831,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2404,
-  2566,
-  2314,
-  2343
+  2399,
+  2572,
+  2361,
+  2370
  ],
  "estadosDosQuadros": [
   {
@@ -219,7 +272,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "010778a9f64de016286d0618ac761d556ea034232350dea0bff642bb1e94e311",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b8320a29a5870f7ae2619bb14ea23839ee78cb725bac8c69015044f6f37da102",
  "arquivo": "classes/flecha_explosiva.webp"
 }

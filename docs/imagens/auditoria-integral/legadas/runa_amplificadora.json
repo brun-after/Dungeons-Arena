@@ -13,12 +13,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "runa_amplificadora"
   },
   {
    "tick": 33,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "runa_amplificadora",
    "dano": 0,
    "cura": 0,
@@ -44,6 +48,9 @@
    "tick": 33,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "runa_amplificadora",
    "dano": 0,
    "cura": 0,
@@ -86,15 +93,15 @@
  ],
  "estadoAte": 395,
  "pixelsCorpos": {
-  "observador": 2632,
-  "hostil": 1211,
-  "aliado": 1430
+  "observador": 2597,
+  "hostil": 1222,
+  "aliado": 1463
  },
  "assinaturaPixels": [
-  2432,
-  2631,
-  2340,
-  2350
+  2398,
+  2619,
+  2352,
+  2377
  ],
  "estadosDosQuadros": [
   {
@@ -129,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -189,7 +197,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 141,
@@ -249,7 +258,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 401,
@@ -283,10 +293,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "d62ea819e94898564f461852fed10a198b855d25f0703b2fc723a9ec7f9d6b2d",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f5f3dc50a286a0d6d2159227b9c37ed4609ec9e8bd619bb2b96a81db35ad630e",
  "arquivo": "legadas/runa_amplificadora.webp"
 }

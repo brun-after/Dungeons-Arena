@@ -17,17 +17,30 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "cadeia_raio"
   },
   {
    "tick": 49,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "cadeia_raio"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
    "id": "cadeia_raio"
   },
   {
    "tick": 53,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cadeia_raio",
    "dano": 15,
    "cura": 0,
@@ -40,6 +53,43 @@
    "id": "cadeia_raio",
    "tipo": "eletrizado",
    "fim": 166
+  },
+  {
+   "tick": 53,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_raio",
+   "dano": 6,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 53,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_raio",
+   "tipo": "eletrizado",
+   "fim": 166
+  },
+  {
+   "tick": 53,
+   "t": "efeitoResultado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_raio",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 53,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_raio",
+   "tipo": "dano_direto",
+   "fim": 53
   }
  ],
  "quadros": [
@@ -62,14 +112,15 @@
  ],
  "estadoAte": 166,
  "pixelsCorpos": {
-  "observador": 2623,
-  "hostil": 1204
+  "observador": 2644,
+  "hostil": 1203,
+  "presa_lateral": 1222
  },
  "assinaturaPixels": [
-  2381,
-  2543,
-  2336,
-  2358
+  2378,
+  2611,
+  2383,
+  2379
  ],
  "estadosDosQuadros": [
   {
@@ -92,10 +143,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 57,
@@ -114,13 +175,23 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1573,
+     "hp": 1575,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 246,
+     "hpMax": 260,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 110,
@@ -139,13 +210,23 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1573,
+     "hp": 1575,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 246,
+     "hpMax": 260,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 172,
@@ -164,16 +245,26 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1573,
+     "hp": 1575,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 246,
+     "hpMax": 260,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "30ec7b5d9cf7e2bc6e02020053f60bb563e93becfa4230f02c65ab82a301ffae",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "314e0584d920ff4b9a8750d41e76c19311f844f287e15a12923e0db93813a57a",
  "arquivo": "comuns/cadeia_raio.webp"
 }

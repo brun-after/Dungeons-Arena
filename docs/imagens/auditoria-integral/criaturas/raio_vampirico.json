@@ -18,17 +18,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "raio_vampirico"
   },
   {
    "tick": 32,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "raio_vampirico"
   },
   {
    "tick": 50,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "raio_vampirico",
    "dano": 18,
    "cura": 0,
@@ -38,6 +44,7 @@
    "tick": 50,
    "t": "efeitoResultado",
    "alvo": "criatura",
+   "presaDoDreno": "observador",
    "id": "raio_vampirico",
    "tipo": "cura",
    "dano": 0,
@@ -55,17 +62,23 @@
    "tick": 641,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 3,
    "id": "raio_vampirico"
   },
   {
    "tick": 672,
    "t": "projetilLancado",
+   "acaoId": 3,
+   "projetilId": 4,
    "id": "raio_vampirico"
   },
   {
    "tick": 690,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 3,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "raio_vampirico",
    "dano": 15,
    "cura": 0,
@@ -75,6 +88,7 @@
    "tick": 690,
    "t": "efeitoResultado",
    "alvo": "criatura",
+   "presaDoDreno": "observador",
    "id": "raio_vampirico",
    "tipo": "cura",
    "dano": 0,
@@ -109,16 +123,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 4795,
-  "observador": 2681
+  "criatura": 4700,
+  "observador": 2669
  },
  "assinaturaPixels": [
-  2276,
+  2245,
   2460,
+  2367,
   2348,
-  2352,
-  2362,
-  2285
+  2302,
+  2324
  ],
  "estadosDosQuadros": [
   {
@@ -144,7 +158,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -169,7 +184,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -194,7 +210,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 62,
@@ -219,7 +236,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 702,
@@ -244,7 +262,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 706,
@@ -269,10 +288,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "f6093ef9b9b254b7188f36a875fbc2030cffe3d383880848eefd301e698cbe81",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cf9956bbed88c9a2a8450effd4e82ebf3f74f0f51e1c63777e2ab131bbd0ee91",
  "arquivo": "criaturas/raio_vampirico.webp"
 }

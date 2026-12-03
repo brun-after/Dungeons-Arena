@@ -13,12 +13,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "muralha_de_pedra"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "muralha_de_pedra",
    "dano": 0,
    "cura": 0,
@@ -53,14 +57,14 @@
  ],
  "estadoAte": 333,
  "pixelsCorpos": {
-  "observador": 2639,
-  "hostil": 1207
+  "observador": 2632,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2061,
-  2252,
-  1994,
-  2084
+  2032,
+  2261,
+  1984,
+  2118
  ],
  "estadosDosQuadros": [
   {
@@ -86,7 +90,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -111,7 +116,33 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    }
+   ]
   },
   {
    "tick": 139,
@@ -136,7 +167,33 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    }
+   ]
   },
   {
    "tick": 339,
@@ -161,10 +218,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "69e3defdd12eb06ba53519669321694acac6a022d2b4b5705dd2188b901c9353",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8213f98a2c0defd70afb448fc8949523a5a6c95cdf5f71c14ee23a37f0ca73f5",
  "arquivo": "legadas/muralha_de_pedra.webp"
 }

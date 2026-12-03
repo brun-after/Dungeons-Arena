@@ -17,17 +17,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "faisca_da_bobina"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "faisca_da_bobina"
   },
   {
    "tick": 46,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "faisca_da_bobina",
    "dano": 17,
    "cura": 0,
@@ -66,15 +72,15 @@
  ],
  "estadoAte": 166,
  "pixelsCorpos": {
-  "criatura": 961,
-  "observador": 2699
+  "criatura": 955,
+  "observador": 2664
  },
  "assinaturaPixels": [
-  2190,
-  2373,
-  2335,
-  2198,
-  2183
+  2192,
+  2407,
+  2366,
+  2196,
+  2210
  ],
  "estadosDosQuadros": [
   {
@@ -100,7 +106,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 42,
@@ -125,7 +132,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 50,
@@ -157,7 +165,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 106,
@@ -189,7 +198,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 172,
@@ -214,10 +224,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "114b17e8a45bbf3262dfd700bef0959a42474e7c45f99b2304db38c73ed7ef92",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "def3532e893beccc1c3bea471db2663945aaa66f1eb424a9cd2b3232f2ef6920",
  "arquivo": "criaturas/faisca_da_bobina.webp"
 }

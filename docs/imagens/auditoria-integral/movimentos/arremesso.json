@@ -30,26 +30,36 @@
    "etapa": "Em movimento"
   },
   {
+   "tick": 17,
+   "etapa": "Durante a ordem"
+  },
+  {
    "tick": 19,
    "etapa": "Sustentação"
   },
   {
    "tick": 43,
    "etapa": "Após o fim"
+  },
+  {
+   "tick": 111,
+   "etapa": "Posições finais"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1161,
-  "hostil": 1204,
-  "v1": 359,
-  "v2": 1248
+  "observador": 1284,
+  "hostil": 1198,
+  "v1": 352,
+  "v2": 1319
  },
  "assinaturaPixels": [
-  2297,
-  2321,
-  2279,
-  2132
+  2278,
+  2307,
+  2333,
+  2319,
+  2143,
+  2155
  ],
  "estadosDosQuadros": [
   {
@@ -67,8 +77,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -80,11 +90,15 @@
      "y": 6,
      "hp": 0,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -101,8 +115,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -114,11 +128,53 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5.33,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "lobo_companheiro",
+     "x": 3,
+     "y": 5,
+     "hp": 901,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 19,
@@ -135,8 +191,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -148,11 +204,15 @@
      "y": 5,
      "hp": 901,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 43,
@@ -169,8 +229,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -182,14 +242,56 @@
      "y": 6.04,
      "hp": 903,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 111,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "lobo_companheiro",
+     "x": 4.99,
+     "y": 6.99,
+     "hp": 903,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "020e883837f0860443587eccfe404c7d21d0cc8de049e92e52a1288a4fd7e9ea",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b7bdf23ab74e0294e42e1750fd220f482bf2428f6d3b6d2962effa7940ce5032",
  "arquivo": "movimentos/arremesso.webp"
 }

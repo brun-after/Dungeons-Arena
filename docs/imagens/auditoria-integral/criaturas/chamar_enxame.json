@@ -16,14 +16,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "criatura",
+   "acaoId": 1,
    "id": "chamar_enxame"
   },
   {
    "tick": 55,
    "t": "invocou",
    "id": "chamar_enxame",
-   "x": 3,
-   "y": 5,
+   "x": 4,
+   "y": 4,
    "resultado": "v2"
   },
   {
@@ -38,6 +39,9 @@
    "tick": 55,
    "t": "impacto",
    "alvo": "criatura",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "chamar_enxame",
    "dano": 0,
    "cura": 0,
@@ -48,6 +52,10 @@
   {
    "tick": 32,
    "etapa": "Conjuração"
+  },
+  {
+   "tick": 58,
+   "etapa": "Material da chegada do reforço"
   },
   {
    "tick": 59,
@@ -66,23 +74,29 @@
    "etapa": "Sustentação"
   },
   {
+   "tick": 199,
+   "etapa": "Invocador e reforço separados"
+  },
+  {
    "tick": 1261,
    "etapa": "Após o fim"
   }
  ],
  "estadoAte": 1255,
  "pixelsCorpos": {
-  "criatura": 21784,
-  "observador": 2681,
-  "v2": 1346
+  "criatura": 19903,
+  "observador": 2437,
+  "v2": 1408
  },
  "assinaturaPixels": [
-  2067,
-  2121,
-  2094,
-  2080,
-  2049,
-  2065
+  2186,
+  2243,
+  2220,
+  2210,
+  2195,
+  2184,
+  2201,
+  2208
  ],
  "estadosDosQuadros": [
   {
@@ -91,8 +105,8 @@
     {
      "id": "criatura",
      "preset": "mae_colmeia",
-     "x": 4,
-     "y": 6,
+     "x": 5,
+     "y": 5,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -100,7 +114,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -108,7 +122,46 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 4,
+     "y": 4.09,
+     "hp": 96,
+     "hpMax": 96,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -116,8 +169,8 @@
     {
      "id": "criatura",
      "preset": "mae_colmeia",
-     "x": 4,
-     "y": 6,
+     "x": 5,
+     "y": 5,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -125,7 +178,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -134,15 +187,19 @@
     {
      "id": "v2",
      "preset": "enxame_putrido",
-     "x": 3.12,
-     "y": 5.04,
+     "x": 4,
+     "y": 4.13,
      "hp": 96,
      "hpMax": 96,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 67,
@@ -150,8 +207,8 @@
     {
      "id": "criatura",
      "preset": "mae_colmeia",
-     "x": 4,
-     "y": 6,
+     "x": 5,
+     "y": 5,
      "hp": 1000,
      "hpMax": 2000,
      "estados": []
@@ -159,7 +216,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -168,15 +225,19 @@
     {
      "id": "v2",
      "preset": "enxame_putrido",
-     "x": 3.46,
-     "y": 5.15,
+     "x": 4,
+     "y": 4.48,
      "hp": 96,
      "hpMax": 96,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -184,8 +245,8 @@
     {
      "id": "criatura",
      "preset": "mae_colmeia",
-     "x": 2,
-     "y": 6,
+     "x": 3,
+     "y": 5,
      "hp": 1100,
      "hpMax": 2000,
      "estados": []
@@ -193,41 +254,7 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
-     "y": 6,
-     "hp": 1600,
-     "hpMax": 2000,
-     "estados": []
-    },
-    {
-     "id": "v2",
-     "preset": "enxame_putrido",
-     "x": 5.54,
-     "y": 5.85,
-     "hp": 96,
-     "hpMax": 96,
-     "estados": []
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 163,
-   "corpos": [
-    {
-     "id": "criatura",
-     "preset": "mae_colmeia",
-     "x": 2,
-     "y": 6,
-     "hp": 1100,
-     "hpMax": 2000,
-     "estados": []
-    },
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
      "hp": 1577,
      "hpMax": 2000,
@@ -236,15 +263,95 @@
     {
      "id": "v2",
      "preset": "enxame_putrido",
-     "x": 5.95,
-     "y": 5.98,
+     "x": 5.77,
+     "y": 4.22,
      "hp": 96,
      "hpMax": 96,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 3,
+     "y": 5,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 6.55,
+     "y": 4.08,
+     "hp": 96,
+     "hpMax": 96,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 199,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "mae_colmeia",
+     "x": 3,
+     "y": 5,
+     "hp": 1200,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "enxame_putrido",
+     "x": 6.98,
+     "y": 4,
+     "hp": 96,
+     "hpMax": 96,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1261,
@@ -252,8 +359,8 @@
     {
      "id": "criatura",
      "preset": "mae_colmeia",
-     "x": 2,
-     "y": 6,
+     "x": 3,
+     "y": 5,
      "hp": 2000,
      "hpMax": 2000,
      "estados": []
@@ -261,18 +368,19 @@
     {
      "id": "observador",
      "preset": "",
-     "x": 7,
+     "x": 5,
      "y": 6,
-     "hp": 1255,
+     "hp": 1577,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "7b78befef93aefbae74c6e3e77e49c690bc56c6725f74add14773a5e6d84e58a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ff252f63cd7782571147a9eae3cac5008f74dc04ffb13c2dae4534dac67899f3",
  "arquivo": "criaturas/chamar_enxame.webp"
 }

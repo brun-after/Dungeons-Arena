@@ -34,6 +34,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "presa_dupla_falcao",
    "dano": 29,
    "cura": 0,
@@ -81,16 +82,16 @@
  ],
  "estadoAte": 241,
  "pixelsCorpos": {
-  "observador": 1837,
+  "observador": 1834,
   "hostil": 1207,
-  "v1": 524
+  "v1": 545
  },
  "assinaturaPixels": [
-  2390,
-  2380,
-  2466,
-  2381,
-  2363
+  2356,
+  2325,
+  2448,
+  2382,
+  2378
  ],
  "estadosDosQuadros": [
   {
@@ -121,11 +122,15 @@
      "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -162,11 +167,15 @@
      "y": 4.87,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 22,
@@ -203,11 +212,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -244,11 +257,15 @@
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 247,
@@ -278,14 +295,18 @@
      "y": 6.83,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "12f4135611710bc5168a496f5c7443d5e574413ada6837368a787d838bc9ae3b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8d9bd97ae1710aed9813d84f90bca1777a1db8f207f7bedd6ebe41d02bcee70a",
  "arquivo": "etapas/presa_dupla_falcao.webp"
 }

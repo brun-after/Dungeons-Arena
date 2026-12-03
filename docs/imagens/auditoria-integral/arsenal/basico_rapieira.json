@@ -131,17 +131,17 @@
  ],
  "estadoAte": 417,
  "pixelsCorpos": {
-  "observador": 2471,
-  "hostil": 1237
+  "observador": 2026,
+  "hostil": 1245
  },
  "assinaturaPixels": [
-  2358,
-  2360,
-  2384,
-  2506,
-  2354,
-  2392,
-  2382
+  2349,
+  2372,
+  2351,
+  2497,
+  2372,
+  2379,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -362,7 +362,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "576b7299dfba7ae0bce7fbcce050667e9122677fe3e643d0472902bd7cc13bf3",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "510df337e0e28bb8d617e85fed225e38db5599226f2a50fc550b6a428aaba9e3",
  "arquivo": "arsenal/basico_rapieira.webp"
 }

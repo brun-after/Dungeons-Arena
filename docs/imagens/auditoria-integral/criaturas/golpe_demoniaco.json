@@ -30,6 +30,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "golpe_demoniaco",
    "dano": 18,
    "cura": 0,
@@ -76,15 +77,15 @@
  ],
  "estadoAte": 181,
  "pixelsCorpos": {
-  "criatura": 8412,
-  "observador": 2633
+  "criatura": 8415,
+  "observador": 2643
  },
  "assinaturaPixels": [
-  2373,
-  2415,
-  2380,
-  2326,
-  2326
+  2324,
+  2412,
+  2348,
+  2361,
+  2340
  ],
  "estadosDosQuadros": [
   {
@@ -110,7 +111,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -135,7 +137,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 112,
@@ -160,7 +163,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -192,7 +196,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 187,
@@ -217,10 +222,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "ce4fa0f76df9634b2911b52f19d891173dff2adfc7d90e26c6cb1bbaf05ef21e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "233032a4db4b4bfd61880231147e399ad648f6f96de36d79febcb9e2317f7368",
  "arquivo": "criaturas/golpe_demoniaco.webp"
 }

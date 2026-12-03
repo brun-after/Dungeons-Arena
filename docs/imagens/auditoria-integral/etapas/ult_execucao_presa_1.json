@@ -644,19 +644,19 @@
  ],
  "estadoAte": 237,
  "pixelsCorpos": {
-  "observador": 2652,
-  "hostil": 1207
+  "observador": 2507,
+  "hostil": 1202
  },
  "assinaturaPixels": [
-  2503,
-  2592,
-  2306,
-  2338,
-  2357,
-  2370,
-  2520,
-  2241,
-  2179
+  2291,
+  2500,
+  2332,
+  2361,
+  2348,
+  2367,
+  2405,
+  2230,
+  2241
  ],
  "estadosDosQuadros": [
   {
@@ -935,7 +935,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "5b0bca4df1d0c7b3e7a2e0b6b4380df49bfc6557d014fbe09afb5e2bd7a2e751",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "90a16d6c415e6f1c3fc966e2792730ebba1c73238c6a770b25b1593ac4b23603",
  "arquivo": "etapas/ult_execucao_presa_1.webp"
 }

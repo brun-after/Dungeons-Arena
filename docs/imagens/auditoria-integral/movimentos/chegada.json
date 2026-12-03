@@ -40,14 +40,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1789,
-  "hostil": 1204
+  "observador": 1850,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2269,
-  2288,
-  2097,
-  1996
+  2297,
+  2294,
+  2137,
+  1956
  ],
  "estadosDosQuadros": [
   {
@@ -73,7 +73,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -98,7 +99,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 16,
@@ -123,7 +125,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -148,10 +151,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "774edd77cbf1d17a10395be172987a5ed54ce165fc70cdaecb8818b6dd391ee4",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "eaed58110f282dddae76d48db34f07a64d3b5581a64373326b390b306d9ec62f",
  "arquivo": "movimentos/chegada.webp"
 }

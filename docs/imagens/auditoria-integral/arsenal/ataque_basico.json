@@ -83,14 +83,14 @@
  ],
  "estadoAte": 272,
  "pixelsCorpos": {
-  "observador": 2641,
-  "hostil": 1241
+  "observador": 2601,
+  "hostil": 1239
  },
  "assinaturaPixels": [
-  2358,
-  2351,
-  2349,
-  2348
+  2322,
+  2346,
+  2376,
+  2349
  ],
  "estadosDosQuadros": [
   {
@@ -212,7 +212,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "b08b398dc5d0e34eea30cc1b570f3ca7da1d2068358b138b57d88913ea1287ea",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "63752b68b01045ba42274f7e718d5d6574bcc76d98ba9374cd12ad0d8701f05c",
  "arquivo": "arsenal/ataque_basico.webp"
 }

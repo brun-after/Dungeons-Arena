@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2559,
-  "hostil": 1203
+  "observador": 2657,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2173,
-  2181
+  2179,
+  2061
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8c4a3765e4334d13772c218dd36f9610fafda712ff616965491290b117587049",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3a540d1ecc2c10cd2c9692fd858edf799b9fdcf3847651c438df52c1af7a54d1",
  "arquivo": "passivas/silhueta_esquiva.webp"
 }

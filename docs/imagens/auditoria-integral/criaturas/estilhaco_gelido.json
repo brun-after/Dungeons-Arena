@@ -16,17 +16,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "estilhaco_gelido"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "estilhaco_gelido"
   },
   {
    "tick": 49,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "estilhaco_gelido",
    "dano": 17,
    "cura": 0,
@@ -65,15 +71,15 @@
  ],
  "estadoAte": 169,
  "pixelsCorpos": {
-  "criatura": 2434,
-  "observador": 2698
+  "criatura": 2429,
+  "observador": 2688
  },
  "assinaturaPixels": [
-  2246,
-  2405,
-  2360,
-  2206,
-  2214
+  2222,
+  2471,
+  2376,
+  2236,
+  2217
  ],
  "estadosDosQuadros": [
   {
@@ -99,7 +105,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 43,
@@ -124,7 +131,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -156,7 +164,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -188,7 +197,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 175,
@@ -213,10 +223,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "3b1f85bf7bb0cde62a1b1b22bded4a0dbc79f2420249f0b16cb87471e5177ba0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2ae965d65bd1d7a112e71b3601d675dc909764957fa3f45bd345d41f90b70baa",
  "arquivo": "criaturas/estilhaco_gelido.webp"
 }

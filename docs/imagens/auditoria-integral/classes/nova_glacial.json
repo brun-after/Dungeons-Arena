@@ -21,6 +21,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "nova_glacial",
    "dano": 38,
    "cura": 0,
@@ -105,14 +106,14 @@
  ],
  "estadoAte": 181,
  "pixelsCorpos": {
-  "observador": 1761,
-  "hostil": 1206
+  "observador": 1733,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2441,
-  2531,
-  2324,
-  2328
+  2443,
+  2534,
+  2371,
+  2384
  ],
  "estadosDosQuadros": [
   {
@@ -138,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -176,7 +178,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 109,
@@ -208,7 +211,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 187,
@@ -233,10 +237,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "21950cce935017577991666412fc96346ee352b649017ee3d3fdef54d310cad8",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0dfa819e07b98905dd1610c5bdffdd8222f0907f64b22d352f0865231850114d",
  "arquivo": "classes/nova_glacial.webp"
 }

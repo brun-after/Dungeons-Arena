@@ -73,6 +73,54 @@
    "fim": 345
   },
   {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 2,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
    "tick": 91,
    "t": "efeitoResultado",
    "alvo": "hostil",
@@ -123,19 +171,19 @@
  ],
  "estadoAte": 405,
  "pixelsCorpos": {
-  "observador": 1668,
-  "hostil": 1202,
-  "v1": 1983,
-  "presa_lateral": 1220
+  "observador": 1662,
+  "hostil": 1203,
+  "v1": 1819,
+  "presa_lateral": 1223
  },
  "assinaturaPixels": [
-  2374,
-  2663,
-  2664,
-  2762,
-  2603,
-  2442,
-  2423
+  2428,
+  2671,
+  2681,
+  2730,
+  2563,
+  2430,
+  2379
  ],
  "estadosDosQuadros": [
   {
@@ -166,6 +214,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -217,6 +269,10 @@
      "y": 5.47,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -275,6 +331,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -333,6 +393,10 @@
      "y": 5.85,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -391,6 +455,10 @@
      "y": 5.85,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -449,6 +517,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -507,6 +579,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -524,7 +600,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "4ccb6f44de28c21e9feaaf63eec0b1e053efd2da0f420c99f0681cd693a50439",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d9f97844595f67cacaf519be8483f8022569e4fc3ef8486548c875099321ee48",
  "arquivo": "arsenal/basico_praga.webp"
 }

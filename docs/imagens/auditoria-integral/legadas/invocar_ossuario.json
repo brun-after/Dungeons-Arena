@@ -38,6 +38,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "invocar_ossuario",
    "dano": 0,
    "cura": 0,
@@ -72,17 +73,17 @@
  ],
  "estadoAte": 1255,
  "pixelsCorpos": {
-  "observador": 2519,
-  "hostil": 1202,
-  "v2": 1532
+  "observador": 2631,
+  "hostil": 1203,
+  "v2": 1093
  },
  "assinaturaPixels": [
-  2119,
-  2204,
-  2203,
-  1971,
-  1935,
-  2021
+  2128,
+  2194,
+  2219,
+  1958,
+  1931,
+  2023
  ],
  "estadosDosQuadros": [
   {
@@ -108,7 +109,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -138,11 +140,15 @@
      "y": 5.04,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 67,
@@ -172,11 +178,15 @@
      "y": 5.15,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -206,11 +216,15 @@
      "y": 5.85,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 163,
@@ -247,11 +261,15 @@
      "y": 5.9,
      "hp": 111,
      "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1261,
@@ -283,10 +301,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "bf95ebe5a2802be3df2f0bd7a61b942c93b133f005f0bcb839792eec12d6fe7b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cbdbc7ca2ac013802eda115aef90af701b4d9979c97048ce8ef2e0e11e23b997",
  "arquivo": "legadas/invocar_ossuario.webp"
 }

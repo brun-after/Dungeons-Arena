@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "amarra_vento"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "amarra_vento"
   },
   {
    "tick": 42,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "amarra_vento",
    "dano": 17,
    "cura": 0,
@@ -53,6 +59,18 @@
    "tipo": "arrastado",
    "dano": 1,
    "cura": 0
+  },
+  {
+   "tick": 162,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "amarra_vento",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
   }
  ],
  "quadros": [
@@ -79,15 +97,15 @@
  ],
  "estadoAte": 133,
  "pixelsCorpos": {
-  "observador": 2558,
-  "hostil": 1205
+  "observador": 2652,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2380,
-  2571,
-  2588,
-  2588,
-  2662
+  2374,
+  2590,
+  2564,
+  2608,
+  2689
  ],
  "estadosDosQuadros": [
   {
@@ -113,7 +131,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -138,7 +157,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 46,
@@ -176,7 +196,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 88,
@@ -214,7 +235,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -239,10 +261,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "7740a66e41d9a36289454510841d549e3fa6c494aad64dbaf23da3905a471501",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "24a365e9afc6858b7ecb28313f669f04f85cf0e1946c193be8c1b1c687366142",
  "arquivo": "comuns/amarra_vento.webp"
 }

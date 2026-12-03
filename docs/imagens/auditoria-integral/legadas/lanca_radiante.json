@@ -24,6 +24,7 @@
    "tick": 31,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "lanca_radiante"
   },
   {
@@ -32,6 +33,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "lanca_radiante",
    "dano": 27,
    "cura": 0,
@@ -70,15 +72,15 @@
  ],
  "estadoAte": 287,
  "pixelsCorpos": {
-  "observador": 2650,
-  "hostil": 1204
+  "observador": 2656,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2341,
-  2536,
-  2407,
-  2360,
-  2319
+  2371,
+  2590,
+  2429,
+  2375,
+  2365
  ],
  "estadosDosQuadros": [
   {
@@ -104,7 +106,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -129,7 +132,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -161,7 +165,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 153,
@@ -193,7 +198,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 293,
@@ -218,10 +224,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "5f6c074459490b29b1aeac0a27ce7b13233cf37759b29716f60daa7ab87ed8a0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b54b6966c7183c2972c58fd85fbe0e47475ecd6248f7abe01a8d553a98a32e77",
  "arquivo": "legadas/lanca_radiante.webp"
 }

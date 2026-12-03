@@ -105,15 +105,15 @@
  ],
  "estadoAte": 190,
  "pixelsCorpos": {
-  "observador": 2539,
-  "hostil": 1203
+  "observador": 2649,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2385,
-  2764,
-  2550,
-  2367,
-  2349
+  2368,
+  2794,
+  2547,
+  2368,
+  2345
  ],
  "estadosDosQuadros": [
   {
@@ -261,7 +261,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "3e003e592c2222e6f1e64d0ecb1e6928089ec5f2702f2f397bc315230255221e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "325b62552c8095949c6840a772cfc05b0c8bb33fb4ece1c1e20824689b1f28e2",
  "arquivo": "comuns/fragmentos_vento.webp"
 }

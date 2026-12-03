@@ -468,15 +468,15 @@
  ],
  "estadoAte": 238,
  "pixelsCorpos": {
-  "observador": 2657,
-  "hostil": 1204
+  "observador": 2610,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2457,
-  2417,
-  2337,
-  2336,
-  2371
+  2412,
+  2382,
+  2322,
+  2369,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -649,7 +649,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
- "imagemSha256": "d697349c592dfb996b6b77268f5bd5034d2585173742173addac3a51188f2d02",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "730467ea76669044157a668dd2d3061ea096195ef35e935c47ac3bf5e20aa85d",
  "arquivo": "etapas/ult_aniquilacao_1.webp"
 }

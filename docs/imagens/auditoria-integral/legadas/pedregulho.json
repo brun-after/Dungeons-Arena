@@ -13,12 +13,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "pedregulho"
   },
   {
    "tick": 39,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "pedregulho",
    "dano": 23,
    "cura": 0,
@@ -27,6 +31,15 @@
   {
    "tick": 39,
    "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 8,
+    "y": 6
+   },
    "id": "pedregulho"
   },
   {
@@ -66,14 +79,14 @@
  ],
  "estadoAte": 100,
  "pixelsCorpos": {
-  "observador": 2634,
-  "hostil": 1204
+  "observador": 2517,
+  "hostil": 1203
  },
  "assinaturaPixels": [
+  2386,
+  2440,
   2406,
-  2515,
-  2383,
-  2349
+  2369
  ],
  "estadosDosQuadros": [
   {
@@ -99,7 +112,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 43,
@@ -131,7 +145,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 70,
@@ -163,7 +178,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 106,
@@ -188,10 +204,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "81f49ff42bace4f628adb347a133402afb2f5f64aedf87ac630fc023d58a6d89",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f5409d06c4970d294ac13c940c5b531c05e7512b9a43cc0f7031358d11e14a65",
  "arquivo": "legadas/pedregulho.webp"
 }

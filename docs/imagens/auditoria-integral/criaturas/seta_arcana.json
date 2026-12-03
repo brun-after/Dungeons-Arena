@@ -24,6 +24,7 @@
    "tick": 37,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "seta_arcana"
   },
   {
@@ -32,6 +33,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "seta_arcana",
    "dano": 15,
    "cura": 0,
@@ -58,14 +60,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 1726,
-  "observador": 2691
+  "criatura": 1755,
+  "observador": 2650
  },
  "assinaturaPixels": [
-  2232,
-  2424,
-  2467,
-  2329
+  2217,
+  2411,
+  2511,
+  2297
  ],
  "estadosDosQuadros": [
   {
@@ -91,7 +93,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 44,
@@ -116,7 +119,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -141,7 +145,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 67,
@@ -166,10 +171,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "b34085fa1456c6e7c8925ef46bb91b0108f07eb772e624d54bb2b4ba69c0f768",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "399867985b714deb02ba81afc797c9edddf7a504092207ab7bf4a76f05933355",
  "arquivo": "criaturas/seta_arcana.webp"
 }

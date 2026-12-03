@@ -69,13 +69,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1737,
-  "hostil": 1204
+  "observador": 1757,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2418,
-  2384,
-  2334
+  2383,
+  2336,
+  2349
  ],
  "estadosDosQuadros": [
   {
@@ -157,7 +157,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "1fbd25543a45bb909c22e617ef5f2f1466e1dafb46c06a2e46b57a1ee39c861e",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2c97e5359517c1bad9d970a2f2d1b647ba1edcbe0e156d32c5f2d502b5684ded",
  "arquivo": "arsenal/basico_prisma.webp"
 }

@@ -19,6 +19,7 @@
    "tick": 13,
    "t": "projetilLancado",
    "acaoId": 2,
+   "projetilId": 3,
    "id": "vigia"
   },
   {
@@ -93,18 +94,18 @@
  ],
  "estadoAte": 1822,
  "pixelsCorpos": {
-  "observador": 1559,
-  "hostil": 1207,
-  "v1": 633
+  "observador": 1567,
+  "hostil": 1211,
+  "v1": 530
  },
  "assinaturaPixels": [
-  2402,
-  2556,
-  2524,
-  2408,
-  2380,
   2403,
-  2348
+  2573,
+  2523,
+  2383,
+  2390,
+  2388,
+  2336
  ],
  "estadosDosQuadros": [
   {
@@ -135,11 +136,15 @@
      "y": 5.21,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 18,
@@ -169,11 +174,15 @@
      "y": 5.47,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 26,
@@ -203,11 +212,15 @@
      "y": 5.69,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 96,
@@ -237,11 +250,15 @@
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 130,
@@ -271,11 +288,15 @@
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 1
+   "armadilhas": 1,
+   "campos": []
   },
   {
    "tick": 148,
@@ -318,11 +339,15 @@
      "y": 6.67,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 1828,
@@ -352,14 +377,18 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "dfc6a748cfef98e4c9c6ca3073acb76c0195a58d1832180f91107373e41e277a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2931d045cfb39a5830b65986512aff025e5b84c86ef5fe31aa1acc34792d70a4",
  "arquivo": "classes/vigia.webp"
 }

@@ -51,6 +51,18 @@
    "id": "solo_amaldicoado",
    "tipo": "marcado",
    "fim": 282
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "solo_amaldicoado",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -77,16 +89,16 @@
  ],
  "estadoAte": 312,
  "pixelsCorpos": {
-  "observador": 1630,
-  "hostil": 1207,
-  "v1": 1895
+  "observador": 1635,
+  "hostil": 1206,
+  "v1": 1864
  },
  "assinaturaPixels": [
-  2413,
-  2615,
-  2711,
-  2378,
-  2347
+  2415,
+  2589,
+  2759,
+  2344,
+  2357
  ],
  "estadosDosQuadros": [
   {
@@ -117,6 +129,10 @@
      "y": 5.25,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -159,6 +175,10 @@
      "y": 5.49,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -201,6 +221,10 @@
      "y": 5.38,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -236,6 +260,10 @@
      "y": 3.66,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -278,6 +306,10 @@
      "y": 3.01,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -286,7 +318,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "a9fa8397e01fc5a94378e47e5253ff2a47cb930524c5b6ff76b2bf3f40c36a10",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d98e6f59ba07b491bebbd9825888086cf718b77ebf6355503f4bb75d04b629ef",
  "arquivo": "arsenal/solo_amaldicoado.webp"
 }

@@ -77,15 +77,15 @@
  ],
  "estadoAte": 281,
  "pixelsCorpos": {
-  "observador": 1856,
-  "hostil": 1203
+  "observador": 1548,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2366,
-  2599,
-  2513,
-  2328,
-  2321
+  2324,
+  2563,
+  2520,
+  2350,
+  2359
  ],
  "estadosDosQuadros": [
   {
@@ -233,7 +233,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "da8ca7b8e1bf8b2c3a65e72e9ab24ba67c0b5de1a507ef6bb870924d8aaf7ce0",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c0e7be7124868de837f8b4c09eb778917b3d7f800f3241818dd6ae9ff278f170",
  "arquivo": "arsenal/tiro.webp"
 }

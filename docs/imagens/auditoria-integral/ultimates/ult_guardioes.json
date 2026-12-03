@@ -439,21 +439,21 @@
  ],
  "estadoAte": 619,
  "pixelsCorpos": {
-  "observador": 1570,
-  "hostil": 1205,
-  "aliado": 1840,
-  "v1": 559,
-  "v3": 139,
-  "v4": 145,
-  "v5": 320
+  "observador": 1583,
+  "hostil": 1207,
+  "aliado": 1814,
+  "v1": 573,
+  "v3": 98,
+  "v4": 233,
+  "v5": 284
  },
  "assinaturaPixels": [
-  2402,
-  2565,
-  2537,
-  2249,
-  2241,
-  2202
+  2265,
+  2581,
+  2576,
+  2228,
+  2225,
+  2203
  ],
  "estadosDosQuadros": [
   {
@@ -493,6 +493,9 @@
      "y": 5.29,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -551,6 +554,9 @@
      "y": 5.61,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -560,6 +566,9 @@
      "y": 5,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -576,6 +585,9 @@
      "y": 5,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -592,6 +604,9 @@
      "y": 6.09,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -657,6 +672,9 @@
      "y": 5.82,
      "hp": 908,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -666,6 +684,9 @@
      "y": 5,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -682,6 +703,9 @@
      "y": 5,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -698,6 +722,9 @@
      "y": 6.34,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -763,6 +790,9 @@
      "y": 7,
      "hp": 912,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -772,6 +802,9 @@
      "y": 6.28,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -788,6 +821,9 @@
      "y": 5.83,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -804,6 +840,9 @@
      "y": 6.99,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -869,6 +908,9 @@
      "y": 6.94,
      "hp": 914,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -878,6 +920,9 @@
      "y": 6.93,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -894,6 +939,9 @@
      "y": 6.27,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -910,6 +958,9 @@
      "y": 6.99,
      "hp": 85,
      "hpMax": 85,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 619,
      "estados": [
       {
        "tipo": "cura_periodica",
@@ -961,6 +1012,9 @@
      "y": 6,
      "hp": 930,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -969,7 +1023,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "eb0ecdb5f8076a87a2df06290c993a96c1b49cf41d864bbccd5b9dcaa5f3d4f5",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cfd0a79a2f7054f9ba6279def79c4ae611afb54c3eb7dcfeb6137a1259eccf1a",
  "arquivo": "ultimates/ult_guardioes.webp"
 }

@@ -39,6 +39,14 @@
    "tick": 20,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_armadilha_viva"
   },
   {
@@ -159,15 +167,15 @@
  ],
  "estadoAte": 201,
  "pixelsCorpos": {
-  "observador": 2634,
+  "observador": 2655,
   "hostil": 1205
  },
  "assinaturaPixels": [
-  2466,
-  2537,
-  2482,
-  2271,
-  2277
+  2273,
+  2409,
+  2442,
+  2254,
+  2250
  ],
  "estadosDosQuadros": [
   {
@@ -348,7 +356,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "49b1e9a937a8b9c9616490fca743513d91ebd5062b3e6f05021a99ec7fb520f4",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "09f7a6be46757696427d5c3e980ddb35ede4cb30c5f1bd9934a8552eb304b44b",
  "arquivo": "ultimates/ult_armadilha_viva.webp"
 }

@@ -72,17 +72,17 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1545,
-  "hostil": 1203,
-  "v1": 357,
-  "presa_lateral": 1222
+  "observador": 1566,
+  "hostil": 1202,
+  "v1": 560,
+  "presa_lateral": 1220
  },
  "assinaturaPixels": [
-  2383,
-  2541,
-  2564,
-  2570,
-  2548
+  2396,
+  2551,
+  2545,
+  2595,
+  2549
  ],
  "estadosDosQuadros": [
   {
@@ -113,6 +113,9 @@
      "y": 5.53,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -157,6 +160,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -201,6 +207,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -245,6 +254,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -289,6 +301,9 @@
      "y": 6,
      "hp": 101,
      "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     },
     {
@@ -306,7 +321,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "212f9da2466afc45d60ecb98c5811cac21af5b03e85e75abd90bc9b0db5dc81f",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7c424d8fb14974cd3bd8bc9b88ae2f9a801dd6bf40a94be8e7940f011d82b033",
  "arquivo": "arsenal/basico_chakram.webp"
 }

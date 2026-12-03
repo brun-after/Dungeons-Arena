@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "nova_sagrado"
   },
   {
    "tick": 27,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "nova_sagrado",
    "dano": 27,
    "cura": 0,
@@ -52,14 +56,14 @@
  ],
  "estadoAte": 208,
  "pixelsCorpos": {
-  "observador": 2653,
-  "hostil": 1206
+  "observador": 2565,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2395,
-  2319,
-  2348,
-  2375
+  2396,
+  2446,
+  2349,
+  2346
  ],
  "estadosDosQuadros": [
   {
@@ -85,7 +89,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 31,
@@ -117,7 +122,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 118,
@@ -149,7 +155,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 214,
@@ -174,10 +181,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "1c0389e02fae4ec80e302add3d7776463c31f68364214ab31f38b757082a1522",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b36506080a4f306cdf5c4d27bbb29120f19d0990d0f6f98e35dfb437a1eb7b18",
  "arquivo": "comuns/nova_sagrado.webp"
 }

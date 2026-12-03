@@ -54,6 +54,18 @@
   },
   {
    "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cova",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "basico_cova",
@@ -67,6 +79,18 @@
    "id": "basico_cova",
    "tipo": "definhando",
    "fim": 312
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cova",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -89,15 +113,15 @@
  ],
  "estadoAte": 342,
  "pixelsCorpos": {
-  "observador": 1656,
-  "hostil": 1205,
-  "v1": 1919
+  "observador": 1627,
+  "hostil": 1203,
+  "v1": 1885
  },
  "assinaturaPixels": [
-  2401,
-  2649,
-  2468,
-  2407
+  2415,
+  2636,
+  2442,
+  2409
  ],
  "estadosDosQuadros": [
   {
@@ -128,6 +152,10 @@
      "y": 5.25,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -176,6 +204,10 @@
      "y": 5.49,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -224,6 +256,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -266,6 +302,10 @@
      "y": 6,
      "hp": 31,
      "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -274,7 +314,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "3eb82152567fe2758a13c7a999cc906f8ac1c0a7a6bb21a88ff52f050d4f855b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d78ab6ff30718c7d7fa68e0cc79fa26c29616dfe71723b39287dc1aae2453342",
  "arquivo": "arsenal/basico_cova.webp"
 }

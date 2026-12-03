@@ -12,71 +12,57 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "armadilha_fogo"
   },
   {
    "tick": 27,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "armadilha_fogo"
   },
   {
-   "tick": 41,
+   "tick": 38,
    "t": "armadilhaArmada",
    "id": "armadilha_fogo",
-   "x": 6,
+   "x": 5,
    "y": 6
   },
   {
-   "tick": 41,
+   "tick": 38,
    "t": "efeitoAplicado",
    "alvo": "observador",
    "id": "armadilha_fogo",
    "tipo": "armadilha",
-   "fim": 41
+   "fim": 38
   },
   {
-   "tick": 41,
-   "t": "impacto",
-   "alvo": "hostil",
-   "id": "armadilha_fogo",
-   "dano": 0,
-   "cura": 0,
-   "resultado": "acerto"
-  },
-  {
-   "tick": 41,
-   "t": "efeitoAplicado",
-   "alvo": "hostil",
-   "id": "armadilha_fogo",
-   "tipo": "aterrorizado",
-   "fim": 102
-  },
-  {
-   "tick": 41,
+   "tick": 154,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "armadilha_fogo",
    "tipo": "queimando",
-   "fim": 221
+   "fim": 334
   },
   {
-   "tick": 41,
+   "tick": 154,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "armadilha_fogo",
    "tipo": "atordoar",
-   "fim": 65
+   "fim": 178
   },
   {
-   "tick": 41,
+   "tick": 154,
    "t": "armadilhaDisparou",
    "alvo": "hostil",
    "id": "armadilha_fogo",
-   "x": 6,
+   "x": 5,
    "y": 6
   },
   {
-   "tick": 101,
+   "tick": 214,
    "t": "efeitoResultado",
    "alvo": "hostil",
    "id": "armadilha_fogo",
@@ -91,38 +77,43 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 34,
+   "tick": 33,
    "etapa": "Em voo"
   },
   {
-   "tick": 43,
-   "etapa": "Disparo ao pisar"
-  },
-  {
-   "tick": 45,
+   "tick": 42,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 131,
+   "tick": 96,
+   "etapa": "Armada, antes de a presa entrar"
+  },
+  {
+   "tick": 146,
    "etapa": "Sustentação"
   },
   {
-   "tick": 227,
+   "tick": 156,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 1844,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 221,
+ "estadoAte": 1838,
  "pixelsCorpos": {
-  "observador": 2659,
-  "hostil": 1205
+  "observador": 2571,
+  "hostil": 1250
  },
  "assinaturaPixels": [
-  2362,
-  2755,
-  2766,
-  2771,
-  2384,
-  2366
+  2356,
+  2711,
+  2566,
+  2399,
+  2426,
+  2383,
+  2385
  ],
  "estadosDosQuadros": [
   {
@@ -141,17 +132,18 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 34,
+   "tick": 33,
    "corpos": [
     {
      "id": "observador",
@@ -166,17 +158,18 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 9,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 43,
+   "tick": 42,
    "corpos": [
     {
      "id": "observador",
@@ -190,44 +183,117 @@
     {
      "id": "hostil",
      "preset": "boneco",
+     "x": 7,
+     "y": 9,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 96,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 9,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 146,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6.19,
+     "y": 7.79,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 156,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1400,
+     "hp": 1394,
      "hpMax": 2000,
      "estados": [
-      {
-       "tipo": "aterrorizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 102
-      },
       {
        "tipo": "queimando",
        "valor": 3,
        "pct": 0,
-       "fim": 221
+       "fim": 334
       },
       {
        "tipo": "atordoar",
        "valor": 0,
        "pct": 0,
-       "fim": 65
+       "fim": 178
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 45,
+   "tick": 1844,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 900,
+     "hp": 901,
      "hpMax": 2000,
      "estados": []
     },
@@ -236,92 +302,17 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1400,
-     "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "aterrorizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 102
-      },
-      {
-       "tipo": "queimando",
-       "valor": 3,
-       "pct": 0,
-       "fim": 221
-      },
-      {
-       "tipo": "atordoar",
-       "valor": 0,
-       "pct": 0,
-       "fim": 65
-      }
-     ]
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 131,
-   "corpos": [
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 4,
-     "y": 6,
-     "hp": 900,
-     "hpMax": 2000,
-     "estados": []
-    },
-    {
-     "id": "hostil",
-     "preset": "boneco",
-     "x": 5,
-     "y": 6,
-     "hp": 1397,
-     "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "queimando",
-       "valor": 3,
-       "pct": 0,
-       "fim": 221
-      }
-     ]
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 227,
-   "corpos": [
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 4,
-     "y": 6,
-     "hp": 900,
-     "hpMax": 2000,
-     "estados": []
-    },
-    {
-     "id": "hostil",
-     "preset": "boneco",
-     "x": 5,
-     "y": 6,
-     "hp": 1391,
+     "hp": 1385,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "9966dfe28d45031dfe26e85a731e5c8165de38412e07cecc1cdfe971d2700751",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8cacbc4ef12a835539509d6a7852d0ef998850d1d9969a5b5ebefab75eac73de",
  "arquivo": "comuns/armadilha_fogo.webp"
 }

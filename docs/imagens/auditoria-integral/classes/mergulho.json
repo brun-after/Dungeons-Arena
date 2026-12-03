@@ -22,6 +22,7 @@
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "mergulho",
    "dano": 30,
    "cura": 0,
@@ -86,6 +87,7 @@
    "alvo": "hostil",
    "acaoId": 9,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "mergulho",
    "dano": 33,
    "cura": 0,
@@ -117,6 +119,7 @@
    "alvo": "hostil",
    "acaoId": 19,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "mergulho",
    "dano": 40,
    "cura": 0,
@@ -126,6 +129,14 @@
    "tick": 643,
    "t": "deslocado",
    "acaoId": 19,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 8,
+    "y": 6
+   },
    "id": "mergulho"
   },
   {
@@ -165,19 +176,19 @@
  ],
  "estadoAte": 688,
  "pixelsCorpos": {
-  "observador": 1580,
+  "observador": 1485,
   "hostil": 1206,
-  "v1": 219,
-  "v8": 484,
-  "v18": 3276
+  "v1": 249,
+  "v8": 464,
+  "v18": 3257
  },
  "assinaturaPixels": [
-  2415,
-  2471,
-  2389,
-  2373,
-  2379,
-  2391
+  2409,
+  2458,
+  2380,
+  2376,
+  2369,
+  2393
  ],
  "estadosDosQuadros": [
   {
@@ -208,11 +219,15 @@
      "y": 5.45,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 71,
@@ -255,11 +270,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 175,
@@ -289,11 +308,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 323,
@@ -323,11 +346,15 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 301,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 623,
@@ -357,11 +384,15 @@
      "y": 5,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 601,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 694,
@@ -391,14 +422,18 @@
      "y": 5.76,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 601,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "70ccc20c737115f5b30cdca6aa671e07465aa8426cc15a4eaeee5628c375326b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a32fe21c56f9b132a487c563bd76262f402836002c6dc5a5e2e6b2de488dc21a",
  "arquivo": "classes/mergulho.webp"
 }

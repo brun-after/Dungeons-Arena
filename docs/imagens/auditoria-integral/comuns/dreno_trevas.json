@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "dreno_trevas"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "dreno_trevas",
    "dano": 3,
    "cura": 0,
@@ -28,6 +32,7 @@
    "tick": 37,
    "t": "efeitoResultado",
    "alvo": "observador",
+   "presaDoDreno": "hostil",
    "id": "dreno_trevas",
    "tipo": "cura",
    "dano": 0,
@@ -56,6 +61,18 @@
    "id": "dreno_trevas",
    "tipo": "escudo_acumulado",
    "fim": 279
+  },
+  {
+   "tick": 97,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "dreno_trevas",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
   }
  ],
  "quadros": [
@@ -78,14 +95,14 @@
  ],
  "estadoAte": 323,
  "pixelsCorpos": {
-  "observador": 2554,
-  "hostil": 1207
+  "observador": 2514,
+  "hostil": 1202
  },
  "assinaturaPixels": [
-  2353,
-  2555,
-  2667,
-  2355
+  2343,
+  2526,
+  2692,
+  2363
  ],
  "estadosDosQuadros": [
   {
@@ -111,7 +128,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -150,7 +168,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -189,7 +208,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 329,
@@ -221,10 +241,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "5ea313488c60aa0b29a6f8b0270691e94f04449431e361f307bbf9966d99373c",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "322cef7e4b86cb6a65cff7a065b0b57a79b6a74f6ca3846e49619fb481db9f61",
  "arquivo": "comuns/dreno_trevas.webp"
 }

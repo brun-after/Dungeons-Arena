@@ -65,6 +65,18 @@
    "id": "basico_arcoguerra"
   },
   {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_arcoguerra",
+   "dano": 6,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
    "tick": 105,
    "t": "efeitoResultado",
    "alvo": "hostil",
@@ -84,8 +96,16 @@
    "etapa": "Em voo"
   },
   {
+   "tick": 48,
+   "etapa": "Abertura dos estilhaços"
+  },
+  {
    "tick": 49,
    "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 52,
+   "etapa": "Contato na presa lateral"
   },
   {
    "tick": 153,
@@ -98,15 +118,18 @@
  ],
  "estadoAte": 285,
  "pixelsCorpos": {
-  "observador": 1875,
-  "hostil": 1205
+  "observador": 1601,
+  "hostil": 1208,
+  "presa_lateral": 1216
  },
  "assinaturaPixels": [
-  2367,
-  2565,
-  2431,
-  2332,
-  2344
+  2328,
+  2516,
+  2453,
+  2450,
+  2498,
+  2373,
+  2358
  ],
  "estadosDosQuadros": [
   {
@@ -127,6 +150,15 @@
      "x": 7,
      "y": 6,
      "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 2000,
      "hpMax": 2000,
      "estados": []
     }
@@ -153,6 +185,57 @@
      "x": 7,
      "y": 6,
      "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 285
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 2000,
      "hpMax": 2000,
      "estados": []
     }
@@ -188,6 +271,57 @@
        "fim": 285
       }
      ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 52,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 285
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 1994,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -221,6 +355,15 @@
        "fim": 285
       }
      ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 1994,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -247,6 +390,15 @@
      "hp": 1567,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 9,
+     "y": 7,
+     "hp": 1994,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -254,7 +406,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "943e1449613e08efb5f538a27de60bc9902edf6bf60760d70e39e331deed24b9",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e7b74f62a3790c0bf25acac98ea40a159e803ee3447f7cfd12332b94a5792472",
  "arquivo": "arsenal/basico_arcoguerra.webp"
 }

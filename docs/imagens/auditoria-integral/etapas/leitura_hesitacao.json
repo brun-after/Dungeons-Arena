@@ -135,6 +135,7 @@
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_hesitacao",
    "dano": 0,
    "cura": 0,
@@ -179,15 +180,15 @@
  ],
  "estadoAte": 65,
  "pixelsCorpos": {
-  "observador": 1750,
-  "hostil": 1212
+  "observador": 1754,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2281,
-  2366,
-  2285,
-  2308,
-  2266
+  2297,
+  2381,
+  2286,
+  2283,
+  2290
  ],
  "estadosDosQuadros": [
   {
@@ -213,7 +214,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -245,7 +247,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 32,
@@ -277,7 +280,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 33,
@@ -309,7 +313,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 71,
@@ -334,10 +339,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "13635eea89397d282000f2984e4fae7f1cfac0cbf233993074e7b36e34cea729",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cc7877147ca519ba73c63ec7fc40403829dccdb26696dd0d22172f634257ed37",
  "arquivo": "etapas/leitura_hesitacao.webp"
 }

@@ -39,6 +39,7 @@
    "alvo": "observador",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "leitura_sombra",
    "dano": 0,
    "cura": 0,
@@ -97,16 +98,16 @@
  ],
  "estadoAte": 189,
  "pixelsCorpos": {
-  "observador": 1934,
-  "hostil": 1213,
-  "v1": 1630
+  "observador": 1941,
+  "hostil": 1206,
+  "v1": 1428
  },
  "assinaturaPixels": [
-  2343,
-  2414,
-  2298,
-  2201,
-  2169,
+  2315,
+  2428,
+  2305,
+  2190,
+  2168,
   2168
  ],
  "estadosDosQuadros": [
@@ -138,11 +139,16 @@
      "y": 5.03,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -191,11 +197,16 @@
      "y": 5.16,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 34,
@@ -244,11 +255,16 @@
      "y": 5.53,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 74,
@@ -304,11 +320,16 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 95,
@@ -364,11 +385,16 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 195,
@@ -405,14 +431,19 @@
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "503a70e2792c28c9032c8eaa1ef99b6efe3d01ceeb034ecbf8d2591990633418",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4128ac078143cd32de576e3ccdf54bbfd379bf1b879348ee98ca788ff21e5a28",
  "arquivo": "etapas/leitura_sombra.webp"
 }

@@ -34,12 +34,12 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2627,
-  "hostil": 1213
+  "observador": 2566,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2057,
-  2118
+  2059,
+  2039
  ],
  "estadosDosQuadros": [
   {
@@ -65,7 +65,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 9,
@@ -90,10 +91,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "90a901cec72156dd33515d0e6c5b1a2c24918c634ed5884b3680e1aa8326e55b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1f8011d6ab05a75043407716ad0e19a4ff78716ace308e4878d5b30177732077",
  "arquivo": "passivas/brasa_interior.webp"
 }

@@ -19,6 +19,7 @@
    "tick": 31,
    "t": "projetilLancado",
    "acaoId": 1,
+   "projetilId": 2,
    "id": "campo_trevas"
   },
   {
@@ -74,17 +75,17 @@
  ],
  "estadoAte": 430,
  "pixelsCorpos": {
-  "observador": 2585,
-  "hostil": 1207
+  "observador": 2558,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2289,
-  2477,
-  2423,
-  2410,
-  2345,
-  2379,
-  2277,
+  2314,
+  2502,
+  2431,
+  2425,
+  2343,
+  2362,
+  2283,
   2293
  ],
  "estadosDosQuadros": [
@@ -368,7 +369,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "4ad808f8e0b21c7115d7094dab07d5aa40655e3e3e7a0ee8157a53a10b4e7169",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "34bcb97cc4c895d63889c4867e19c688d3a08f54051f630b3b1992a66a0a81aa",
  "arquivo": "comuns/campo_trevas.webp"
 }

@@ -13,11 +13,14 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "invocar_terra"
   },
   {
    "tick": 43,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "invocar_terra"
   },
   {
@@ -69,18 +72,18 @@
  ],
  "estadoAte": 966,
  "pixelsCorpos": {
-  "observador": 2656,
-  "hostil": 1205,
-  "v3": 1840
+  "observador": 2646,
+  "hostil": 1204,
+  "v3": 3899
  },
  "assinaturaPixels": [
-  2284,
-  2443,
-  2359,
-  2373,
-  2173,
-  2155,
-  2159
+  2269,
+  2447,
+  2410,
+  2315,
+  2198,
+  2181,
+  2142
  ],
  "estadosDosQuadros": [
   {
@@ -106,7 +109,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 55,
@@ -131,7 +135,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 70,
@@ -161,11 +166,15 @@
      "y": 5,
      "hp": 143,
      "hpMax": 143,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 966,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 78,
@@ -195,11 +204,15 @@
      "y": 5,
      "hp": 143,
      "hpMax": 143,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 966,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -229,11 +242,15 @@
      "y": 5,
      "hp": 143,
      "hpMax": 143,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 966,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 174,
@@ -263,11 +280,15 @@
      "y": 5,
      "hp": 143,
      "hpMax": 143,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 966,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 972,
@@ -292,10 +313,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "53122fef36979a71df3e6fbc7cf8a34ec64b1691e37e96cd4e67ce99b3e79081",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "dd10280850d052ca4e07150356250740098e67ae08595e3ffb93b00da27000d8",
  "arquivo": "comuns/invocar_terra.webp"
 }

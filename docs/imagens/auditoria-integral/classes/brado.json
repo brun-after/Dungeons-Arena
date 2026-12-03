@@ -76,15 +76,15 @@
  ],
  "estadoAte": 502,
  "pixelsCorpos": {
-  "observador": 2677,
-  "hostil": 1224,
-  "aliado": 1456
+  "observador": 2662,
+  "hostil": 1222,
+  "aliado": 1231
  },
  "assinaturaPixels": [
-  2400,
-  2559,
-  2374,
-  2362
+  2386,
+  2524,
+  2378,
+  2380
  ],
  "estadosDosQuadros": [
   {
@@ -270,7 +270,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "5d512a33bbd23a6062daf4b018161275630bb044dfc048b1123cb2ad6f8a7d1e",
- "imagemSha256": "e3a5df8d91e38fad5992f3f08f70bf8aa3f546185f0e7451a0c3cc7290ff1730",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e0e719015a8aab476094e47fbd5ee4e05edc2206f96bd07c3c5e2798442789ab",
  "arquivo": "classes/brado.webp"
 }

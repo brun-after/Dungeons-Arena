@@ -20,6 +20,14 @@
    "tick": 30,
    "t": "deslocado",
    "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
    "id": "basico_sabre"
   },
   {
@@ -97,14 +105,14 @@
  ],
  "estadoAte": 270,
  "pixelsCorpos": {
-  "observador": 2021,
-  "hostil": 1237
+  "observador": 2233,
+  "hostil": 1240
  },
  "assinaturaPixels": [
-  2337,
-  2279,
-  2294,
-  2314
+  2354,
+  2223,
+  2308,
+  2304
  ],
  "estadosDosQuadros": [
   {
@@ -226,7 +234,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "bf03f9b06b2a1d4db76703689798dddf3f7aa4dd160df8c725c0f6915b9e48ea",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b95f4c052e3adf63e074f306b06e2a23d32ffdb0e267af1363b31d8e1389afb8",
  "arquivo": "arsenal/basico_sabre.webp"
 }

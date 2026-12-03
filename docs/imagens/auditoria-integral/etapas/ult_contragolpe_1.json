@@ -230,6 +230,14 @@
    "tick": 199,
    "t": "deslocado",
    "acaoId": 2,
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_contragolpe_1"
   },
   {
@@ -474,6 +482,14 @@
    "tick": 2049,
    "t": "deslocado",
    "acaoId": 8,
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
    "id": "ult_contragolpe_1"
   }
  ],
@@ -517,19 +533,19 @@
  ],
  "estadoAte": 2174,
  "pixelsCorpos": {
-  "observador": 1760,
-  "hostil": 1211
+  "observador": 1757,
+  "hostil": 1213
  },
  "assinaturaPixels": [
-  2407,
-  2610,
-  2705,
-  2661,
-  2376,
-  2621,
-  2503,
-  2679,
-  2363
+  2242,
+  2617,
+  2656,
+  2663,
+  2380,
+  2642,
+  2506,
+  2708,
+  2386
  ],
  "estadosDosQuadros": [
   {
@@ -915,7 +931,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "abaf24bc60553eae55164ed647b678014b60b2b661e0bb0ba6a660983ffad1b8",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5dfe420a468bbfe168fedb0fba452ce320200c50333fe3a501ec0623b5389700",
  "arquivo": "etapas/ult_contragolpe_1.webp"
 }

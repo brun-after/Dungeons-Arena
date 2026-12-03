@@ -105,16 +105,16 @@
  ],
  "estadoAte": 194,
  "pixelsCorpos": {
-  "observador": 2630,
-  "hostil": 1244
+  "observador": 2517,
+  "hostil": 1240
  },
  "assinaturaPixels": [
-  2385,
-  2518,
-  2364,
-  2378,
-  2366,
-  2237,
+  2368,
+  2476,
+  2359,
+  2359,
+  2377,
+  2244,
   2276
  ],
  "estadosDosQuadros": [
@@ -297,7 +297,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "d99fa02fb5b788748641c1816689de9614d3a140cbf9328923c4b4670d46dc0a",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5e5208ae35b905a46931b5fc3a7e1044bbbbadb669e9a1b6c59751c2492df2f6",
  "arquivo": "classes/desafio.webp"
 }

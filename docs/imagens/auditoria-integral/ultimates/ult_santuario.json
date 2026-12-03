@@ -146,6 +146,35 @@
    "id": "ult_santuario"
   },
   {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "aliado",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_santuario",
+   "dano": 0,
+   "cura": 8,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "ult_santuario",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 4
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "ult_santuario",
+   "tipo": "cura",
+   "fim": 19
+  },
+  {
    "tick": 79,
    "t": "efeitoResultado",
    "alvo": "v1",
@@ -183,15 +212,16 @@
  ],
  "estadoAte": 379,
  "pixelsCorpos": {
-  "observador": 1540,
+  "observador": 1550,
   "hostil": 1208,
-  "v1": 662
+  "aliado": 1878,
+  "v1": 647
  },
  "assinaturaPixels": [
-  2472,
-  2657,
-  2478,
-  2348
+  2228,
+  2575,
+  2466,
+  2255
  ],
  "estadosDosQuadros": [
   {
@@ -216,12 +246,24 @@
      "estados": []
     },
     {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 3.87,
      "y": 5.29,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -251,12 +293,24 @@
      "estados": []
     },
     {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 4.82,
      "y": 5.61,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -295,12 +349,24 @@
      "estados": []
     },
     {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 916,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 5,
      "y": 7,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -339,12 +405,24 @@
      "estados": []
     },
     {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 932,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 4,
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
@@ -353,7 +431,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
- "imagemSha256": "71ea7e936d1c4d5b3eac98f20fe17c756be4079919bfca4cdb5c58a4696bb9ac",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3a3f6bbba89c22e398950d0deb1f33a9ff501d5b74393b01ed0c9209b93dc526",
  "arquivo": "ultimates/ult_santuario.webp"
 }

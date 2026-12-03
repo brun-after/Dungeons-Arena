@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 2,
    "id": "rasante"
   },
   {
    "tick": 25,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "rasante",
    "dano": 25,
    "cura": 0,
@@ -77,15 +81,15 @@
  ],
  "estadoAte": 70,
  "pixelsCorpos": {
-  "observador": 1560,
-  "hostil": 1207,
-  "v1": 396
+  "observador": 1566,
+  "hostil": 1205,
+  "v1": 488
  },
  "assinaturaPixels": [
-  2453,
-  2551,
-  2378,
-  2386
+  2477,
+  2582,
+  2399,
+  2409
  ],
  "estadosDosQuadros": [
   {
@@ -116,11 +120,15 @@
      "y": 5.4,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 29,
@@ -157,11 +165,15 @@
      "y": 5.76,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 48,
@@ -198,11 +210,15 @@
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 76,
@@ -232,14 +248,18 @@
      "y": 6.33,
      "hp": 900,
      "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "26637b78db91533251e6323bcba692ee4eae48ceb26885e4c8f4d4078fb13fcb",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f9abe78be19990c5f906741a9d1767bbc500588c8ec421b669f6e238e95e801e",
  "arquivo": "classes/rasante.webp"
 }

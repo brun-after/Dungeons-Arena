@@ -22,6 +22,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "circulo_de_amparo",
    "dano": 0,
    "cura": 0,
@@ -73,15 +74,15 @@
  ],
  "estadoAte": 393,
  "pixelsCorpos": {
-  "observador": 2645,
-  "hostil": 1206,
-  "aliado": 1610
+  "observador": 2606,
+  "hostil": 1207,
+  "aliado": 1630
  },
  "assinaturaPixels": [
-  2081,
-  2446,
-  2178,
-  2102
+  2131,
+  2257,
+  2180,
+  2133
  ],
  "estadosDosQuadros": [
   {
@@ -116,7 +117,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -150,7 +152,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "circulo_de_amparo",
+     "fim": 393
+    }
+   ]
   },
   {
    "tick": 139,
@@ -184,7 +196,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "circulo_de_amparo",
+     "fim": 393
+    }
+   ]
   },
   {
    "tick": 399,
@@ -218,10 +240,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "e5349f0ae38ef9c96eae54bd497deab655f124873601d476ff0ae89abcb521b6",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "696dcd2e9ab1f9816d9c24f79e2a2fec207ada116693c28a9b40201a3e45b3d3",
  "arquivo": "legadas/circulo_de_amparo.webp"
 }

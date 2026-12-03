@@ -89,14 +89,14 @@
  ],
  "estadoAte": 372,
  "pixelsCorpos": {
-  "observador": 1831,
+  "observador": 1546,
   "hostil": 1208
  },
  "assinaturaPixels": [
-  2037,
-  2414,
-  2189,
-  2032
+  2070,
+  2427,
+  2114,
+  2133
  ],
  "estadosDosQuadros": [
   {
@@ -260,7 +260,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "e6dfc1e311fbc10b15a79d63e6867cc04207faa2988deb561a1c095f14924570",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "76e5e39a57a38b9a6d309b8c73f03f5f57592f4bd53a2db88a7fee6648113051",
  "arquivo": "classes/olho_de_aguia.webp"
 }

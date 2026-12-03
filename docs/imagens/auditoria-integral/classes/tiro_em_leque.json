@@ -17,13 +17,90 @@
   },
   {
    "tick": 28,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 9
+    }
+   ],
+   "id": "tiro_em_leque"
+  },
+  {
+   "tick": 28,
    "t": "impacto",
    "alvo": "hostil",
    "acaoId": 1,
    "fonte": "observador",
    "absorvidoEscudo": 0,
    "id": "tiro_em_leque",
-   "dano": 27,
+   "dano": 25,
    "cura": 0,
    "resultado": "acerto"
   },
@@ -34,6 +111,93 @@
    "id": "tiro_em_leque",
    "tipo": "eletrizado",
    "fim": 141
+  },
+  {
+   "tick": 28,
+   "t": "impacto",
+   "alvo": "lateral--1",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "tiro_em_leque",
+   "dano": 24,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 28,
+   "t": "efeitoAplicado",
+   "alvo": "lateral--1",
+   "id": "tiro_em_leque",
+   "tipo": "eletrizado",
+   "fim": 141
+  },
+  {
+   "tick": 28,
+   "t": "impacto",
+   "alvo": "lateral-1",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "tiro_em_leque",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 28,
+   "t": "efeitoAplicado",
+   "alvo": "lateral-1",
+   "id": "tiro_em_leque",
+   "tipo": "eletrizado",
+   "fim": 141
+  },
+  {
+   "tick": 441,
+   "t": "acaoIniciada",
+   "acaoId": 2,
+   "id": "tiro_em_leque"
+  },
+  {
+   "tick": 468,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    }
+   ],
+   "id": "tiro_em_leque"
+  },
+  {
+   "tick": 468,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "tiro_em_leque",
+   "dano": 32,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -46,24 +210,36 @@
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 85,
+   "tick": 33,
+   "etapa": "Cone original e presas laterais"
+  },
+  {
+   "tick": 136,
    "etapa": "Sustentação"
   },
   {
-   "tick": 147,
+   "tick": 473,
+   "etapa": "Linha de Mira Firme"
+  },
+  {
+   "tick": 601,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 141,
+ "estadoAte": 595,
  "pixelsCorpos": {
-  "observador": 1851,
-  "hostil": 1239
+  "observador": 1817,
+  "hostil": 1234,
+  "lateral--1": 1193,
+  "lateral-1": 1206
  },
  "assinaturaPixels": [
-  2381,
+  2452,
+  2701,
+  2706,
+  2388,
   2577,
-  2325,
-  2344
+  2397
  ],
  "estadosDosQuadros": [
   {
@@ -86,6 +262,24 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "lateral--1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "lateral-1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -109,7 +303,39 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1573,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    },
+    {
+     "id": "lateral--1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1976,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    },
+    {
+     "id": "lateral-1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1982,
      "hpMax": 2000,
      "estados": [
       {
@@ -126,7 +352,7 @@
    "campos": []
   },
   {
-   "tick": 85,
+   "tick": 33,
    "corpos": [
     {
      "id": "observador",
@@ -142,7 +368,39 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1573,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    },
+    {
+     "id": "lateral--1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1976,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    },
+    {
+     "id": "lateral-1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1982,
      "hpMax": 2000,
      "estados": [
       {
@@ -159,7 +417,7 @@
    "campos": []
   },
   {
-   "tick": 147,
+   "tick": 136,
    "corpos": [
     {
      "id": "observador",
@@ -175,7 +433,141 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1573,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    },
+    {
+     "id": "lateral--1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1976,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    },
+    {
+     "id": "lateral-1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1982,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 141
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 473,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1543,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 595
+      }
+     ]
+    },
+    {
+     "id": "lateral--1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1976,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "lateral-1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1982,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 601,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1543,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "lateral--1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1976,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "lateral-1",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1982,
      "hpMax": 2000,
      "estados": []
     }
@@ -185,7 +577,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
- "imagemSha256": "74b821b0c300d576a8bd3bca7ff6ce91ae0870c0a17213c16e5c87071673bc47",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "134866ec0ec94589ddfbfc77739cb53a45fffe968714e2962e9ada69cd3eeb52",
  "arquivo": "classes/tiro_em_leque.webp"
 }

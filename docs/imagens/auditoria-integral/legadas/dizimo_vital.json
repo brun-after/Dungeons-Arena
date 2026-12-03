@@ -19,10 +19,25 @@
   },
   {
    "tick": 43,
+   "t": "lancaDeOsso",
+   "acaoId": 2,
+   "origem": {
+    "x": 3,
+    "y": 8
+   },
+   "mira": {
+    "x": 7,
+    "y": 8
+   },
+   "fonte": "v1"
+  },
+  {
+   "tick": 43,
    "t": "impacto",
    "alvo": "hostil",
    "acaoId": 2,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "dizimo_vital",
    "dano": 11,
    "cura": 0,
@@ -50,7 +65,7 @@
    "alvo": "hostil",
    "id": "dizimo_vital",
    "tipo": "sangrando",
-   "dano": 2,
+   "dano": 3,
    "cura": 0
   }
  ],
@@ -58,6 +73,10 @@
   {
    "tick": 25,
    "etapa": "Conjuração"
+  },
+  {
+   "tick": 46,
+   "etapa": "Lança do servo atravessa a presa"
   },
   {
    "tick": 47,
@@ -74,15 +93,16 @@
  ],
  "estadoAte": 231,
  "pixelsCorpos": {
-  "observador": 2113,
-  "hostil": 1207,
-  "v1": 2419
+  "observador": 2111,
+  "hostil": 1235,
+  "v1": 2308
  },
  "assinaturaPixels": [
-  2266,
-  2435,
-  2087,
-  2409
+  2137,
+  2237,
+  2247,
+  2133,
+  2140
  ],
  "estadosDosQuadros": [
   {
@@ -100,8 +120,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
-     "y": 6,
+     "x": 6,
+     "y": 8,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -109,18 +129,23 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.53,
-     "y": 6.47,
+     "x": 3,
+     "y": 8,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 47,
+   "tick": 46,
    "corpos": [
     {
      "id": "observador",
@@ -134,8 +159,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
-     "y": 6,
+     "x": 6,
+     "y": 8,
      "hp": 1589,
      "hpMax": 2000,
      "estados": [
@@ -156,15 +181,72 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.53,
-     "y": 6.47,
+     "x": 3,
+     "y": 8,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 8,
+     "hp": 1589,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 231
+      },
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 231
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 8,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 137,
@@ -174,16 +256,16 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 905,
+     "hp": 900,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
-     "y": 6,
-     "hp": 1568,
+     "x": 6,
+     "y": 8,
+     "hp": 1586,
      "hpMax": 2000,
      "estados": [
       {
@@ -191,21 +273,32 @@
        "valor": 2,
        "pct": 0,
        "fim": 231
+      },
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 231
       }
      ]
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.99,
-     "y": 6.01,
+     "x": 3,
+     "y": 8,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 237,
@@ -215,41 +308,39 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 908,
+     "hp": 900,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
-     "y": 6,
-     "hp": 1531,
+     "x": 6,
+     "y": 8,
+     "hp": 1580,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "sangrando",
-       "valor": 2,
-       "pct": 0,
-       "fim": 384
-      }
-     ]
+     "estados": []
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.99,
-     "y": 6.01,
+     "x": 3,
+     "y": 8,
      "hp": 30,
      "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "925068c2aa090c87857f82c20fe757663d0980f4bacfbb8f87dc77ddafd1d690",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "68b2294e2db73368945f2f17896aa5e54633f6c8afc5c12a861e61e2e9ba11fa",
  "arquivo": "legadas/dizimo_vital.webp"
 }

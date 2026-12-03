@@ -27,17 +27,34 @@
   {
    "tick": 17,
    "etapa": "Desfecho"
+  },
+  {
+   "tick": 33,
+   "etapa": "Durante o percurso"
+  },
+  {
+   "tick": 71,
+   "etapa": "Extremidade do percurso"
+  },
+  {
+   "tick": 94,
+   "etapa": "Depois do deslocamento"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1739,
-  "hostil": 1207
+  "observador": 1782,
+  "hostil": 1198,
+  "aliado": 1624,
+  "fora_da_aura": 1560
  },
  "assinaturaPixels": [
-  2273,
-  2308,
-  2279
+  2334,
+  2361,
+  2402,
+  2570,
+  2404,
+  2213
  ],
  "estadosDosQuadros": [
   {
@@ -55,15 +72,34 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 4,
+     "y": 5,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    },
+    {
+     "id": "fora_da_aura",
+     "preset": "",
+     "x": 4,
+     "y": 3,
+     "hp": 95,
+     "hpMax": 95,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 7,
@@ -80,15 +116,34 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 4.14,
+     "y": 5,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    },
+    {
+     "id": "fora_da_aura",
+     "preset": "",
+     "x": 4.14,
+     "y": 3,
+     "hp": 95,
+     "hpMax": 95,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -105,18 +160,197 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 8,
+     "y": 7,
      "hp": 1600,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 4.51,
+     "y": 5,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    },
+    {
+     "id": "fora_da_aura",
+     "preset": "",
+     "x": 4.51,
+     "y": 3,
+     "hp": 95,
+     "hpMax": 95,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 33,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5.1,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5.21,
+     "y": 5,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    },
+    {
+     "id": "fora_da_aura",
+     "preset": "",
+     "x": 5.21,
+     "y": 3,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 71,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6.68,
+     "y": 6,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 80,
+       "fim": 79
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7.03,
+     "y": 5,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    },
+    {
+     "id": "fora_da_aura",
+     "preset": "",
+     "x": 7.03,
+     "y": 3,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 94,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 8.27,
+     "y": 6,
+     "hp": 904,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 80,
+       "fim": 109
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 80,
+       "fim": 109
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 8.86,
+     "y": 5,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 80,
+       "fim": 109
+      }
+     ]
+    },
+    {
+     "id": "fora_da_aura",
+     "preset": "",
+     "x": 8.14,
+     "y": 3,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "2e756378d4a57a9e156427ee6e088e6feeefb8566f713c22bfad63c2538e159b",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "616a53111cecdd951b8272632e1dcebe38ba05f24ff552b85f5f3a0f0eefd3b0",
  "arquivo": "movimentos/acelerar.webp"
 }

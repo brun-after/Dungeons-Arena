@@ -231,6 +231,7 @@
    "alvo": "aliado",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_circulo_restauracao",
    "dano": 0,
    "cura": 8,
@@ -242,6 +243,7 @@
    "alvo": "observador",
    "acaoId": 1,
    "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_circulo_restauracao",
    "dano": 0,
    "cura": 9,
@@ -264,14 +266,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1750,
-  "hostil": 1220,
-  "aliado": 1822
+  "observador": 1736,
+  "hostil": 1216,
+  "aliado": 1818
  },
  "assinaturaPixels": [
-  2374,
-  2607,
-  2487
+  2351,
+  2601,
+  2494
  ],
  "estadosDosQuadros": [
   {
@@ -306,7 +308,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -340,7 +343,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -374,10 +378,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
- "imagemSha256": "79fdc8d0179855bb3307bc966aa71771492b88981c77c73f0ed87f2009de1c35",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f9889838c0f649f0c2b5844f0020166c17a04dcc41a7ef50dc951096f6a59f26",
  "arquivo": "etapas/etapa_circulo_restauracao.webp"
 }

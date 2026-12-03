@@ -45,14 +45,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2570,
-  "hostil": 1206,
-  "aliado": 1577
+  "observador": 2583,
+  "hostil": 1205,
+  "aliado": 1828
  },
  "assinaturaPixels": [
-  2362,
-  2662,
-  2587
+  2387,
+  2640,
+  2591
  ],
  "estadosDosQuadros": [
   {
@@ -161,7 +161,7 @@
    "campos": []
   }
  ],
- "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
- "imagemSha256": "c07cf4a81b115697d84189a7221d5e0ab7c158a8229349a8a5986a112b2bb8bd",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b4f658d0bc6ec2213483a806b2b2e7e5689004cbb11cb90ea5acdb4309947f54",
  "arquivo": "comuns/cura_fogo.webp"
 }

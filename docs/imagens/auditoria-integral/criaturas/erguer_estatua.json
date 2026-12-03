@@ -16,6 +16,7 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "criatura",
+   "acaoId": 1,
    "id": "erguer_estatua"
   },
   {
@@ -38,6 +39,9 @@
    "tick": 49,
    "t": "impacto",
    "alvo": "criatura",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
    "id": "erguer_estatua",
    "dano": 0,
    "cura": 0,
@@ -72,16 +76,16 @@
  ],
  "estadoAte": 949,
  "pixelsCorpos": {
-  "criatura": 2434,
-  "observador": 2688,
-  "v2": 1162
+  "criatura": 2447,
+  "observador": 2673,
+  "v2": 1214
  },
  "assinaturaPixels": [
-  1980,
-  2034,
-  2019,
-  2010,
-  2043,
+  1973,
+  2033,
+  2021,
+  2013,
+  2012,
   1994
  ],
  "estadosDosQuadros": [
@@ -108,7 +112,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -138,11 +143,15 @@
      "y": 5,
      "hp": 91,
      "hpMax": 91,
+     "dono": "criatura",
+     "desde": 49,
+     "expira": 949,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 61,
@@ -172,11 +181,15 @@
      "y": 5,
      "hp": 91,
      "hpMax": 91,
+     "dono": "criatura",
+     "desde": 49,
+     "expira": 949,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -206,11 +219,15 @@
      "y": 5,
      "hp": 91,
      "hpMax": 91,
+     "dono": "criatura",
+     "desde": 49,
+     "expira": 949,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 157,
@@ -240,11 +257,15 @@
      "y": 5,
      "hp": 91,
      "hpMax": 91,
+     "dono": "criatura",
+     "desde": 49,
+     "expira": 949,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 955,
@@ -269,10 +290,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "b3911a635b0cb0d9cd0e36fbfb6c1dd0e6b441bd6366793b25791f48e90dfda2",
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b2d9f044dc46768591468dfd4961d5608581e9ba3fabfa5c61b652d1f524e358",
  "arquivo": "criaturas/erguer_estatua.webp"
 }
