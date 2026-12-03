@@ -66,14 +66,13 @@ export class CamadaFluxo {
         g.poly([x - 4, y + 5, x, y - 10, x + 4, y + 5]).fill({ color: 0xffe4b8, alpha: 1 - idade });
       }
     }
-    for (const r of this.comParticulas() ? [] : estado.rastros) {
-      if (r.habilidadeId === 'rastro_gelo') continue;
-      g.rect(r.x * CELULA_PX + 4, r.y * CELULA_PX + 4, CELULA_PX - 8, CELULA_PX - 8).fill({ color: cor(REGISTRO_EFEITOS[r.tipo].cor), alpha: 0.28 });
-    }
+    const semParticulas = !this.comParticulas();
     for (const r of estado.rastros) {
+      if (r.ateTick <= estado.tick) continue;
+      if (!semParticulas && r.habilidadeId !== 'rastro_gelo' && r.interno?.tipo !== 'cura' && r.interno?.tipo !== 'enraizado') continue;
+      const {x,y} = centroNoChao(proj,r.x,r.y);
+      const alpha = Math.min(1, (r.ateTick-estado.tick)/12);
       if (r.habilidadeId === 'rastro_gelo') {
-        const {x,y} = centroNoChao(proj,r.x,r.y);
-        const alpha = Math.min(1, Math.max(0, (r.ateTick-estado.tick)/12));
         for (const lado of [-1,1]) {
           const cx = x + lado*8, cy = y + lado*3;
           g.poly([cx-8,cy+2,cx+3,cy-4,cx+9,cy-2,cx-3,cy+4]).fill({ color:0x65a8bb, alpha:.76*alpha });
@@ -81,12 +80,25 @@ export class CamadaFluxo {
         }
         continue;
       }
-      if (r.interno?.tipo !== 'cura' && r.interno?.tipo !== 'enraizado') continue;
-      const { x, y } = centroNoChao(proj, r.x, r.y);
-      if (r.interno.tipo === 'cura') {
+      if (r.interno?.tipo === 'cura') {
         g.moveTo(x - 5, y).lineTo(x + 5, y).moveTo(x, y - 5).lineTo(x, y + 5).stroke({ color: 0x8edfb7, width: 2 });
-      } else {
+      } else if (r.interno?.tipo === 'enraizado') {
         for (const lado of [-1, 1]) g.moveTo(x + lado * 8, y - 5).lineTo(x + lado * 4, y).lineTo(x + lado * 8, y + 5).stroke({ color: 0xd6b278, width: 2 });
+      } else if (semParticulas) {
+        const brasa = r.tipo === 'rastro_dano' && !r.interno;
+        const tom = cor(REGISTRO_EFEITOS[r.interno?.tipo ?? r.tipo].cor);
+        const fase = r.x*2.3 + r.y*4.9;
+        for (let i=0; i<3; i++) {
+          const ang = fase + i*2.18, raio = 6 + i*2.6;
+          const px = x + Math.cos(ang)*raio, py = y + Math.sin(ang)*raio;
+          if (brasa) {
+            g.poly([px-6,py+1,px-3,py-3,px+2,py-2,px+5,py+1,px+1,py+4,px-4,py+3]).fill({color:0x39302e,alpha:.87*alpha});
+            g.moveTo(px-3,py+1).lineTo(px,py).lineTo(px+2,py-1.5).stroke({color:0xfb9a52,width:1.6,alpha});
+          } else {
+            g.ellipse(px,py,4+i*.5,2.6).fill({color:tom,alpha:.56*alpha});
+            g.ellipse(px-1,py-.9,1.4,.65).fill({color:0xffedc9,alpha:.62*alpha});
+          }
+        }
       }
     }
     // 06/11/2026 (D-135): a armadilha exposta (sua, da equipe, revelada pela Sabedoria ou a runa de pé) é um círculo

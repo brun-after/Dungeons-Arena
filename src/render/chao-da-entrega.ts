@@ -4,13 +4,14 @@
 // outros elementos tingem o chão com um anel. A erupção acende as runas e, a cada pulso, sobe um jorro curto.
 // Tudo é sorteado pela semente do solo (o mesmo desenho a cada quadro) e lido do estado.
 
-import type { Graphics } from 'pixi.js';
+import type { Graphics, Texture } from 'pixi.js';
 import { hash01 } from '../combat/entrega/rota';
 import type { Elemento } from '../combat/elementos';
 import type { Solo } from '../combat/solos';
 import { CELULA_PX } from './camera-calculo';
 import type { SistemaParticulas } from './particulas';
-import { centroDaCelula } from './projecao';
+import { centroNoChao, type Projecao } from './projecao';
+import { texturaDoCampo } from './superficie-magica';
 
 type Ponto = { x: number; y: number };
 
@@ -35,18 +36,27 @@ interface Pecas {
   chao: Graphics;
   ar: Graphics;
   particulas: SistemaParticulas;
+  projecao?: () => Projecao;
 }
 
 export class ChaoDaEntrega {
   private readonly nasceu = new Map<number, number>();
   private readonly pulso = new Map<number, { n: number; em: number }>();
+  private readonly brasasNesteQuadro = new Set<string>();
+  private carvao: Texture | undefined;
 
   constructor(private readonly o: Pecas) {}
 
   /** Esquece os solos que já acabaram. */
   limpar(vivos: ReadonlySet<number>): void {
+    this.brasasNesteQuadro.clear();
     for (const id of this.nasceu.keys()) if (!vivos.has(id)) this.nasceu.delete(id);
     for (const id of this.pulso.keys()) if (!vivos.has(id)) this.pulso.delete(id);
+  }
+
+  destruir(): void {
+    this.carvao?.destroy(true);
+    this.carvao = undefined;
   }
 
   desenhar(s: Solo, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number, reduzido = false): void {
@@ -82,8 +92,7 @@ export class ChaoDaEntrega {
 
   /** Um ponto do solo no plano (a camada do chão tem a projeção) a `d` células do centro, no ângulo `a`. */
   private noPlano(s: Solo, a: number, d: number): Ponto {
-    const c = centroDaCelula(s.x, s.y);
-    return { x: c.x + Math.cos(a) * d * CELULA_PX, y: c.y + Math.sin(a) * d * CELULA_PX };
+    return centroNoChao(this.o.projecao?.(), s.x + Math.cos(a)*d, s.y + Math.sin(a)*d);
   }
 
   /** O mesmo ponto já projetado na tela (onde o que se ergue do chão nasce). */
@@ -92,7 +101,7 @@ export class ChaoDaEntrega {
   }
 
   private manchar(s: Solo, raio: number, cor: number, alfa: number): void {
-    const c = centroDaCelula(s.x, s.y);
+    const c = centroNoChao(this.o.projecao?.(), s.x, s.y);
     const fase = hash01(s.id, 167) * Math.PI * 2;
     for (const escala of [1, 0.91, 0.75]) {
       const contorno: number[] = [];
@@ -178,19 +187,23 @@ export class ChaoDaEntrega {
     }
   }
 
-  /** O chão em brasa: queimado, rachado em vermelho vivo que respira, e chamas baixas que tremulam. */
+  /** Vários grãos podem queimar o mesmo chão. A fuligem e as brasas ocupam esse lugar uma só vez. */
   private brasa(s: Solo, raio: number, cor: number, agoraMs: number): void {
-    this.manchar(s, raio, 0x140804, 0.35);
-    const respira = 0.5 + 0.5 * Math.sin(agoraMs / 300);
-    this.rachaduras(s, raio, 0xff6a20, 0.25 + 0.2 * respira, 1.5, 7);
+    const chave = `${s.x},${s.y},${s.raio}`;
+    if (this.brasasNesteQuadro.has(chave)) return;
+    this.brasasNesteQuadro.add(chave);
+    this.carvao ??= texturaDoCampo('brasas');
+    const c = centroNoChao(this.o.projecao?.(), s.x, s.y), r = raio * CELULA_PX;
+    this.o.chao.rect(c.x-r, c.y-r, r*2, r*2).fill({ texture: this.carvao, textureSpace: 'local', alpha: 0.88 });
     const g = this.o.ar;
-    const n = 4 + s.raio * 2;
+    const n = Math.min(12, 5 + s.raio * 2);
+    const semente = Math.round(s.x*127 + s.y*719);
     for (let i = 0; i < n; i++) {
-      const b = this.naTela(s, hash01(s.id, i) * Math.PI * 2, Math.sqrt(hash01(s.id, 200 + i)) * raio * 0.8);
-      const h = CELULA_PX * (0.16 + 0.1 * Math.sin(agoraMs / 90 + i * 2.3));
-      const w = CELULA_PX * 0.07;
-      g.poly([b.x - w, b.y, b.x - w * 0.5, b.y - h * 0.6, b.x, b.y - h, b.x + w * 0.5, b.y - h * 0.6, b.x + w, b.y]).fill({ color: cor, alpha: 0.5 });
-      g.poly([b.x - w * 0.5, b.y, b.x, b.y - h * 0.6, b.x + w * 0.5, b.y]).fill({ color: 0xffd27a, alpha: 0.65 });
+      const b = this.naTela(s, hash01(semente, i) * Math.PI * 2, Math.sqrt(hash01(semente, 200 + i)) * raio * 0.83);
+      const fase = (agoraMs/1370 + hash01(semente,400+i)) % 1, luz = Math.sin(fase * Math.PI);
+      g.ellipse(b.x,b.y,3.8,1.7).fill({ color: 0x57352a, alpha: 0.8 });
+      g.moveTo(b.x-2,b.y).lineTo(b.x+0.5,b.y-0.6).lineTo(b.x+2,b.y).stroke({ color: cor, width: 1.6, alpha: 0.43 + 0.4*luz });
+      g.circle(b.x+2*fase,b.y-1-fase*6,1.1).fill({ color: 0xffc77c, alpha: luz*0.8 });
     }
   }
 
@@ -218,14 +231,14 @@ export class ChaoDaEntrega {
 
   /** O anel do elemento na borda do chão tomado (os elementos sem matéria própria). */
   private anel(s: Solo, raio: number, cor: number, agoraMs: number): void {
-    const c = centroDaCelula(s.x, s.y);
+    const c = centroNoChao(this.o.projecao?.(), s.x, s.y);
     const respira = 0.75 + 0.25 * Math.sin(agoraMs / 260);
     this.o.chao.circle(c.x, c.y, raio * CELULA_PX).stroke({ width: 2, color: clarear(cor, 0.3), alpha: 0.35 * respira });
   }
 
   /** O chão concentra o pulso; a matéria se ergue apenas quando o combate confirma outra descarga. */
   private erupcao(s: Solo, raio: number, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number, reduzido: boolean): void {
-    const c = centroDaCelula(s.x, s.y);
+    const c = centroNoChao(this.o.projecao?.(), s.x, s.y);
     const r = raio * CELULA_PX;
     const g = this.o.chao;
     this.manchar(s, raio, escurecer(cor, 0.37), 0.28);

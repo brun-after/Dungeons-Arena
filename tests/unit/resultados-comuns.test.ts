@@ -167,4 +167,20 @@ describe('sinais das variantes comuns', () => {
       expect(usaGestoGenerico(h, 'armadilha')).toBe(false);
     }
   });
+
+  it.each(['nova_terra', 'prisao_terra'])('%s abre o piso somente nas células atingidas', (id) => {
+    const origem = { x: 3, y: 3 }, mira = { x: 5, y: 4 };
+    const celulas = [origem, {x: 4, y: 3}, mira];
+    const h = habilidade(id), desenhos = vi.fn<Pincel['desenhar']>();
+    const cena = {
+      chao: (p: {x: number; y: number}) => ({x: p.x * 30, y: p.y * 20}),
+      tocar: (a: Animacao) => a.desenhar(.35, 170, {desenhar: desenhos, esticar: vi.fn()} as unknown as Pincel),
+    };
+    const diretor = { cena: () => cena } as unknown as DiretorVfx;
+    expect(usaGestoGenerico(h, id.split('_')[0] ?? '')).toBe(false);
+    expect(areaDaComum(diretor, h, {chave: id, atorId:'mago', origem, mira, centro:mira, celulas, cor:0xffffff, escala:1, tipoArea:h.tipoArea, raio:2})).toBe(true);
+    const fraturas = desenhos.mock.calls.filter(([textura]) => textura === 'rachadura');
+    expect(fraturas.map(([, x, y]) => [x,y])).toEqual(celulas.map(p => [p.x * 30, p.y * 20]));
+    expect(desenhos.mock.calls.map(([textura]) => textura)).not.toContain('choque');
+  });
 });

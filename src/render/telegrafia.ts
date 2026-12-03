@@ -1,7 +1,7 @@
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
-import { corpoDaEntrega } from './materia-da-entrega';
+import { corpoDaEntrega, desenharPecaDoLivro } from './materia-da-entrega';
 import { vooDeMateria } from './materia-em-voo';
 import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
 import { teiaNaLuz } from '../combat/visibilidade-teia';
@@ -215,6 +215,10 @@ export class CamadaTelegrafia {
       const visual = hab ? visualDe(hab) : null;
       const forma = visual?.projetil ?? 'orbe';
       const flecha = tipoDaFlecha(p.habilidadeId);
+      if (p.habilidadeId === 'prisao_terra') {
+        desenharPecaDoLivro(voo, p.habilidadeId, {x,y}, {x:atras.x,y:atras.y-altura}, 0);
+        continue;
+      }
       if (p.habilidadeId === 'basico_serrilhado') {
         desenharSerrilhado(voo, x, y, tickVisual * DT_MS * .0039 * 2 * Math.PI);
         continue;

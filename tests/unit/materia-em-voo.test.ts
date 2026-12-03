@@ -1,6 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { fonteDaHabilidade } from '../../src/combat/acao';
+import { formatarChave } from '../../src/combat/chave-habilidade';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { lancarEntrega } from '../../src/combat/entrega/lancar';
 import { moverProjeteis } from '../../src/combat/projeteis';
@@ -23,6 +24,28 @@ function obter<T>(v: T | null | undefined): T {
 }
 
 describe('matéria da magia em voo', () => {
+  it('a salva elétrica só reflete perto do piso e não deixa luzes empilhadas na célula', () => {
+    const estado = criarEstado({ semente: 39, faseId: 'teste' });
+    const ator = criarJogador(obter(CONTEUDO.classes.get('arqueiro')), 'a', 2, 4, ctx.balance);
+    const alvo = criarInimigo(obter(CONTEUDO.presets.get('goblin')), 'g', 6, 4, ctx.balance);
+    estado.entidades.push(ator, alvo);
+    const chave = formatarChave({ id: 'chuva_de_flechas', rank: 1, caminhos: [], mods: [], runa: { runa: 'raio', faixa: 5 } });
+    const hab = obter(resolverHabilidade(ctx, chave));
+    const fonte = fonteDaHabilidade(ator, ctx, 0, hab);
+    expect(lancarEntrega(estado, ctx, ator, hab, { acaoId: 1, fonte, hab, mira: alvo }, ator, alvo, alvo, [])).toBe(true);
+    expect(estado.projeteis.length).toBeGreaterThan(1);
+    const luzes = criarLuzesDeMagia(ctx, new Barramento(), () => estado, () => 0xffd982, 4);
+    estado.tick = Math.max(...estado.projeteis.map(p => p.saiEm ?? 0));
+    for (const p of estado.projeteis) p.t = 0.12;
+    expect(luzes.pontos(estado, 100)).toEqual([]);
+    for (const p of estado.projeteis) p.t = 0.95;
+    const reflexos = luzes.pontos(estado, 200);
+    expect(reflexos).toHaveLength(estado.projeteis.length);
+    expect(reflexos.every(l => (l.raio ?? 0) <= 1 && (l.intensidade ?? 0) < 0.15)).toBe(true);
+    estado.projeteis.length = 0;
+    expect(luzes.pontos(estado, 201)).toEqual([]);
+  });
+
   it.each([0, 100])('o aviso de Praga acompanha os pés do alvo antes da soltura (limite de partículas %i)', limite => {
     const estado = criarEstado({ semente: 41, faseId: 'teste' });
     const ator = criarJogador(obter(CONTEUDO.classes.get('mago')), 'm', 2, 4, ctx.balance);
@@ -82,6 +105,38 @@ describe('matéria da magia em voo', () => {
       expect(particulas.emitir).not.toHaveBeenCalled();
       tel.destruir();
     }
+  });
+
+  it('Laço de vento usa a fita vazada tanto no voo como na órbita criada pelo acerto', () => {
+    const estado = criarEstado({ semente: 39, faseId: 'teste' });
+    const ator = criarJogador(obter(CONTEUDO.classes.get('mago')), 'm', 2, 4, ctx.balance);
+    const alvo = criarInimigo(obter(CONTEUDO.presets.get('goblin')), 'g', 6, 4, ctx.balance);
+    estado.entidades.push(ator, alvo);
+    const hab = obter(resolverHabilidade(ctx, 'amarra_vento'));
+    const fonte = fonteDaHabilidade(ator, ctx, 0, hab);
+    expect(lancarEntrega(estado, ctx, ator, hab, { acaoId: 1, fonte, hab, mira: alvo }, ator, alvo, alvo, [])).toBe(true);
+    const ar = new Container();
+    const naTela = (x: number, y: number) => ({ x: x*48, y: y*48 });
+    const particulas = { naTela, noChao: naTela, limite: 0 } as unknown as SistemaParticulas;
+    const entrega = new EntregaNaTela({ chao: new Container(), ar, particulas, habilidades: () => hab, reduzido: () => true });
+    const luzes = criarLuzesDeMagia(ctx, new Barramento(), () => estado, () => 0xa8f0d8, 4);
+    const g = ar.children[0];
+    if (!(g instanceof Graphics)) throw Error('Camada da entrega ausente');
+    const curva = vi.spyOn(g, 'bezierCurveTo'), preenchimento = vi.spyOn(g, 'fill');
+    const conferirFita = () => {
+      curva.mockClear();
+      entrega.quadro(estado, estado.tick * DT_MS, e => e, () => true);
+      expect(curva).toHaveBeenCalled();
+      expect(preenchimento).not.toHaveBeenCalled();
+      expect(luzes.pontos(estado, estado.tick * DT_MS)).toEqual([]);
+    };
+    conferirFita();
+    while (!estado.projeteis.some(p => p.perm) && estado.tick < 90) {
+      estado.tick++;
+      moverProjeteis(estado, ctx, [], DT_MS);
+    }
+    expect(estado.projeteis[0]?.perm?.alvoId).toBe(alvo.id);
+    conferirFita();
   });
 
   it('separa o sopro, a marca e a absorção dos canais de luz e eletricidade', () => {

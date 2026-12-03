@@ -11,6 +11,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { pontoEm } from '../combat/entrega/rota';
 import type { PontoDeLuz } from '../render/luz';
 import { CORES_TERRENO_VIVO } from '../world/ambiente-tipos';
 import { vooDeMateria } from '../render/materia-em-voo';
@@ -77,6 +78,13 @@ export function criarLuzesDeMagia(ctx: ContextoSimulacao, bus: Barramento<Evento
         const luz = perfil(p.chave);
         if (!p.traz && vooDeMateria(p) && !luz.luminoso) continue;
         const c = luz.cor;
+        if (p.habilidadeId === 'chuva_de_flechas' && p.rota?.tipo === 'queda') {
+          // As flechas rúnicas caem na mesma célula. O chão só reflete a ponta quando ela se aproxima.
+          const altura = pontoEm(p.rota, p.t ?? 0).z;
+          if (altura < 0.75) pontos.push({ x: p.x, y: p.y, cor: c, semente: p.id,
+            intensidade: 0.13 * (1 - altura / 0.75), raio: 0.8 });
+          continue;
+        }
         const f = luz.grao || p.traz ? LUZ_DO_GRAO : 1;
         pontos.push({ x: p.x, y: p.y, cor: c, semente: p.id, intensidade: 0.6 * f, raio: raioMagia * (f < 1 ? 0.6 : 1) });
         const ultimo = ultimoRastro.get(p.id);

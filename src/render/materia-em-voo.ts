@@ -5,7 +5,7 @@ import { arcoEletrico } from './materia-da-entrega';
 
 type P = { x: number; y: number };
 type Materia = Elemento | 'fisico' | null;
-const CORPOS_ELEMENTAIS = new Set(['cadeia_veneno', 'fragmentos_veneno', 'fragmentos_fisico', 'cura_veneno', 'rastro_fogo', 'rastro_gelo', 'prisao_psiquico']);
+const CORPOS_ELEMENTAIS = new Set(['cadeia_veneno', 'fragmentos_veneno', 'fragmentos_fisico', 'cura_veneno', 'rastro_fogo', 'rastro_gelo', 'prisao_psiquico', 'amarra_vento']);
 
 /** Uma só camada desenha o corpo destas rotas, na altura e posição da simulação. */
 export function vooDeMateria(p: Projetil): boolean {
@@ -13,6 +13,20 @@ export function vooDeMateria(p: Projetil): boolean {
   return !!p.traz || p.rota.tipo === 'queda' || p.rota.tipo === 'coluna'
     || p.habilidadeId.startsWith('campo_') || p.habilidadeId.startsWith('maldicao_')
     || p.habilidadeId.startsWith('marca_') || CORPOS_ELEMENTAIS.has(p.habilidadeId);
+}
+
+/** O laço se enrola na direção do voo e continua tangente à órbita depois do acerto. */
+export function desenharLacoDeAr(g: Graphics, ponta: P, anterior: P, fase: number, cor: number): void {
+  const angulo = Math.atan2(ponta.y - anterior.y, ponta.x - anterior.x);
+  const u = Math.cos(angulo), v = Math.sin(angulo);
+  const p = (frente: number, lado: number): [number, number] =>
+    [ponta.x + u*frente - v*lado, ponta.y + v*frente + u*lado];
+  const abertura = 4.5 + 1.2*Math.sin(fase);
+  g.moveTo(...p(-13, 2)).bezierCurveTo(...p(-7, abertura + 2), ...p(8, abertura + 1), ...p(7, -1))
+    .bezierCurveTo(...p(6, -abertura - 3), ...p(-6, -abertura), ...p(-3, 0))
+    .stroke({ color: cor, width: 1.7, alpha: .92 });
+  g.moveTo(...p(-9, -3)).quadraticCurveTo(...p(-5, -abertura - 3), ...p(2, -abertura))
+    .stroke({ color: cor, width: .9, alpha: .65 });
 }
 
 /** Matéria suspensa, pequena o bastante para que os grãos continuem separados. */

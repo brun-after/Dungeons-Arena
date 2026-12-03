@@ -180,7 +180,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
   const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);
-  const entregaTela = new EntregaNaTela({ chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido });
+  const entregaTela = new EntregaNaTela({ chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido, projecao: () => camera.projecaoAtual });
   // Marco 40 (13/11/2026, D-164): o movimento da classe no corpo (voo alto, salto, corrida, montaria, névoa) e o que ele
   // deixa no mundo (a nuvem de escuridão, os símbolos de conjuração, a corda, a poeira e as rachaduras).
   const tiposDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.tipo] as const));
@@ -478,6 +478,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     particulas,
     encerrar: () => {
       combos.destruir();
+      entregaTela.destruir();
       diretor.destruir();
       rastrosMovimento.destruir();
       areaDaAura.destruir();

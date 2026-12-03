@@ -38,10 +38,10 @@ export class CamadaCombosTaticos {
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
     const campos = estado.camposTaticos ?? [];
     this.pisos.desenhar(campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples());
-    for (const c of campos) {
-      if (c.tipo !== 'muralha' || c.ateTick <= estado.tick) continue;
-      const p = projetar(c.x, c.y);
-      desenharMuralha(g, c.habilidadeId, p.x, p.y);
+    const paredes = campos.filter(c => c.tipo === 'muralha' && c.ateTick > estado.tick);
+    paredes.sort((a,b) => projetar(a.x,a.y).y - projetar(b.x,b.y).y);
+    for (const c of paredes) {
+      desenharMuralha(g, c.habilidadeId, c.x, c.y, projetar);
     }
     this.ativos = this.ativos.filter((a) => agora - a.inicio < (VISUAIS_COMBO.get(a.id)?.duracaoMs ?? 800));
     for (const a of this.ativos) {

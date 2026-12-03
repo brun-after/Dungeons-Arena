@@ -68,7 +68,17 @@ export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e:
       const p = tela(e);
       const cabeca = id.startsWith('marca_') || id.startsWith('maldicao_') || id === 'prisao_psiquico';
       const y = p.y + (cabeca ? -15 : 6);
-      if (id === 'amarra_gelo') {
+      if (id === 'prisao_terra' || id === 'amarra_terra') {
+        const pe = chao(e);
+        for (const lado of [-1,1]) {
+          const x = pe.x + 2*lado;
+          g.moveTo(x+lado*15,pe.y+3).quadraticCurveTo(x+lado*9,pe.y+5,x+lado*6,pe.y-.8)
+            .quadraticCurveTo(x+lado*2,pe.y-5,x-lado,pe.y-9).stroke({color:0x564433,width:2.9});
+          g.moveTo(x+lado*13,pe.y+3).quadraticCurveTo(x+lado*8,pe.y+3,x+lado*5,pe.y-1.2)
+            .quadraticCurveTo(x+lado*2,pe.y-3,x,pe.y-7).stroke({color:0xb09a69,width:1});
+          g.moveTo(x+lado*8,pe.y+1.4).quadraticCurveTo(x+lado*8,pe.y-2,x+lado*11,pe.y-4).stroke({color:0x88744f,width:1.2});
+        }
+      } else if (id === 'amarra_gelo') {
         for (const dx of [-9, 9]) g.poly([p.x+dx,y,p.x+dx+2,y-6,p.x+dx+4,y]).stroke({ color: sinal[2], alpha: .8, width: 1.2 });
       } else desenharFormaCombo(g, sinal[1], p.x, y, cabeca ? 6 : 11, 0, sinal[2], .77);
     }

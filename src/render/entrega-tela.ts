@@ -3,7 +3,7 @@
 
 import { Container, Graphics } from 'pixi.js';
 import { arcoEletrico, desenharPecaDoLivro } from './materia-da-entrega';
-import { desenharCanalDeMateria, desenharMateria, vooDeMateria } from './materia-em-voo';
+import { desenharCanalDeMateria, desenharLacoDeAr, desenharMateria, vooDeMateria } from './materia-em-voo';
 import { pontoEm } from '../combat/entrega/rota';
 import type { Habilidade } from '../combat/habilidades';
 import type { EstadoJogo, Projetil } from '../core/estado';
@@ -16,7 +16,7 @@ import { desenharEstadosComuns } from './estados-comuns';
 import { ehArmadilhaDeLivro } from './armadilhas-visual';
 import { ChaoDaEntrega } from './chao-da-entrega';
 import type { SistemaParticulas } from './particulas';
-import { centroDaCelula } from './projecao';
+import { centroDaCelula, type Projecao } from './projecao';
 import { desenharEstadosDoBestiario } from './estados-bestiario';
 import { visualDe } from './visual-habilidade';
 
@@ -26,6 +26,7 @@ interface Opcoes {
   particulas: SistemaParticulas;
   habilidades: (chave: string) => Habilidade | undefined;
   reduzido: () => boolean;
+  projecao?: () => Projecao;
 }
 
 type Ponto = { x: number; y: number };
@@ -45,7 +46,13 @@ export class EntregaNaTela {
   constructor(private readonly o: Opcoes) {
     o.chao.addChild(this.chao);
     o.ar.addChild(this.ar);
-    this.chaoDaEntrega = new ChaoDaEntrega({ chao: this.chao, ar: this.ar, particulas: o.particulas });
+    this.chaoDaEntrega = new ChaoDaEntrega({ ...o, chao: this.chao, ar: this.ar });
+  }
+
+  destruir(): void {
+    this.chaoDaEntrega.destruir();
+    this.chao.destroy();
+    this.ar.destroy();
   }
 
   /** O ponto na tela de uma célula, erguido `z` células acima do voo comum. */
@@ -100,13 +107,19 @@ export class EntregaNaTela {
       this.ar.circle(a.x, a.y, CELULA_PX * 0.12).fill({ color: clarear(c.cor, 0.7), alpha: 0.5 + 0.3 * Math.sin(agoraMs / 80) });
     }
     if (esperando) return;
+    if (p.habilidadeId === 'amarra_vento') {
+      const ponta = this.noAr(p.x, p.y, z);
+      const anterior = this.noAr(p.x - p.dirX * .2, p.y - p.dirY * .2, z);
+      desenharLacoDeAr(this.ar, ponta, anterior, this.o.reduzido() ? 0 : agoraMs / 170, c.cor);
+      return;
+    }
     if (p.habilidadeId === 'explosao_fisico') {
       const a = centroDaCelula(p.x, p.y);
       for (const lado of [-1,1]) this.chao.poly([a.x-4,a.y+lado*4,a.x+3,a.y+lado*7,a.x+9,a.y+lado*3])
         .stroke({ color:0x93785f, width:2.2 });
       return;
     }
-    if (['chuva_fisico', 'lance_raio', 'lance_gelo', 'lance_terra'].includes(p.habilidadeId)) {
+    if (['prisao_terra', 'chuva_fisico', 'lance_raio', 'lance_gelo', 'lance_terra'].includes(p.habilidadeId)) {
       const ultimo = pontoEm(r, Math.max(0, (p.t ?? 0) - 0.03));
       desenharPecaDoLivro(this.ar, p.habilidadeId, this.noAr(p.x, p.y, z), this.noAr(ultimo.x, ultimo.y, ultimo.z), Math.floor(agoraMs / 55));
       return;

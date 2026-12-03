@@ -45,7 +45,7 @@ export function prepararPostura(d: DiretorVfx, id: string, p: P): boolean {
 // Estes gestos têm um momento ou destinatário próprio, descrito pelos eventos abaixo.
 const GESTOS_DE_RESULTADO = new Set(['muro', 'campo', 'armadilha', 'marca', 'prisao', 'amarra', 'escudo', 'maldicao', 'cura', 'dreno', 'feixe', 'fio', 'recuo', 'investida', 'invocar', 'detonar']);
 export function usaGestoGenerico(h: Habilidade, nucleo: string): boolean {
-  if (['nova_fisico', 'nova_sagrado', 'explosao_fisico', 'chuva_fisico', 'chuva_raio', 'rastro_gelo', 'grito_fisico', 'grito_sagrado', 'lance_terra', 'lance_gelo', 'lance_raio'].includes(h.id)) return false;
+  if (['nova_fisico', 'nova_sagrado', 'nova_terra', 'explosao_fisico', 'chuva_fisico', 'chuva_raio', 'rastro_gelo', 'grito_fisico', 'grito_sagrado', 'lance_terra', 'lance_gelo', 'lance_raio'].includes(h.id)) return false;
   return !GESTOS_DE_RESULTADO.has(nucleo) && nucleo !== 'chuva' && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas' && !ehPosturaElemental(h.id)
     && !(nucleo === 'fragmentos' && h.entrega?.corpo !== 'graos');
 }
@@ -58,10 +58,6 @@ export function areaPelaSimulacao(h: Habilidade, nucleo?: string): boolean {
 /** Sinal breve em cada célula da área confirmada. O ponto de impacto não deixa um terreno jogável fictício. */
 export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolean {
   if (areaDoLivro(d, h.id, area)) return true;
-  if (h.id === 'prisao_terra') {
-    for (const p of area.celulas) ondaDeChoque(d.cena(), p, area.cor, .35, 240);
-    return true;
-  }
   if (h.tags.includes('gerada')) {
     areaGerada(d.cena(),h,area);
     return true;
@@ -104,6 +100,10 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
   if (ehPosturaElemental(h.id)) return true;
   if (ev.falha || ev.imune || ev.absorveu) return true;
   const c = d.cena();
+  if (h.id === 'amarra_vento') {
+    if (ev.dano > 0) tween(c, { textura: 'corte', de: a.ate, cor: a.cor, s: [.46, .24], a: [.76, 0], rot: [.5, 1.6], ms: 210 });
+    return true;
+  }
   if (corpoLeveDoLivro(h.id)) {
     if (ev.saltoDeId && a.de) saltoDoLivro(c, h.elemento, a.de, a.ate, a.cor);
     const textura = h.id === 'fragmentos_vento' ? 'pena' : h.id === 'circulo_sagrado' ? 'runa0' : 'elo';
@@ -158,6 +158,7 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
     const h = buscar(id), p = pos(ev.alvoId);
     if (!h || !p) return;
     const n = nucleoDe(id), cor = visualDe(h).cor;
+    if (id === 'amarra_vento' && ev.tipo === 'sem_movimento') return; // Os anéis já acompanham os pés da presa.
     if (ev.tipo === 'escudo') { d.nucleo('escudo', { de: null, em: p, cor, raio: 0 }); return; }
     const textura = TRACOS[ev.tipo];
     if (!textura || !['amarra', 'prisao', 'maldicao', 'marca', 'grito', 'postura', 'escudo', 'cura'].includes(n)) return;

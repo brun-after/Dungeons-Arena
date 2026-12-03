@@ -77,6 +77,12 @@ const ASSINATURA_DA_ARMADILHA: Readonly<Record<Elemento, AssinaturaVisual>> = {
   vento: 'lufada',
 };
 
+// Estas chegadas já mostram os servos, garras, mãos de osso ou o gesto da ultimate.
+const INVOCACOES_COM_CHEGADA = new Set([
+  'levante_profano', 'tempestade_de_penas', 'ult_carcereiros', 'ult_exercito_em_furia',
+  'ult_guardioes', 'ult_legiao', 'ult_matilha', 'ult_muralha_viva',
+]);
+
 const INTERVALO_CONJURACAO_MS = 120;
 const INTERVALO_RASTRO_MS = 30;
 const INTERVALO_AURA_MS = 320;
@@ -296,10 +302,17 @@ export class EfeitosDeHabilidade {
       if (ev.habilidadeId === 'ult_armadilha_viva' && !ev.protegido) return;
       const material = materialDaArmadilha(ev);
       if (!ev.protegido && ev.habilidadeId && ehArmadilhaDeLivro(ev.habilidadeId) && material) {
-        const h = this.o.habilidades(ev.habilidadeId);
-        if (h) this.o.diretor.nucleo('armadilha', { de: null, em: p, cor: corDaArmadilha(ev), raio: 0 });
-        const preset: NomePreset = material === 'fisico' ? 'sangue' : material === 'fogo' ? 'brasas' : material === 'gelo' ? 'cristais' : material === 'raio' ? 'faiscas' : 'bolhas';
-        this.o.particulas.emitir(preset, p.x, p.y, corDaArmadilha(ev));
+        if (ev.habilidadeId === 'armadilha_fisico') {
+          // A origem do quadrado pode ficar a uma célula do pé que acionou os dentes.
+          const pe = pos(ev.alvoId) ?? p;
+          fecharArmadilhaDeCaca(this.o.diretor.cena(), pe);
+          this.o.particulas.emitir('sangue', pe.x, pe.y, 0xa83334);
+        } else {
+          const h = this.o.habilidades(ev.habilidadeId);
+          if (h) this.o.diretor.nucleo('armadilha', { de: null, em: p, cor: corDaArmadilha(ev), raio: 0 });
+          const preset: NomePreset = material === 'fogo' ? 'brasas' : material === 'gelo' ? 'cristais' : material === 'raio' ? 'faiscas' : 'bolhas';
+          this.o.particulas.emitir(preset, p.x, p.y, corDaArmadilha(ev));
+        }
         if (ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
         return;
       }
@@ -336,7 +349,9 @@ export class EfeitosDeHabilidade {
       if (p) this.o.particulas.emitir('estrelas', p.x, p.y, 0xf1c40f);
     });
     bus.on('invocou', (ev) => {
-      if (chegadaDoBestiario(ev.habilidadeId)) return;
+      // Os livros elementais também abrem o próprio selo sob cada servo.
+      const id = ev.habilidadeId;
+      if (chegadaDoBestiario(id) || (id && (INVOCACOES_COM_CHEGADA.has(id) || this.o.comum?.(id)?.nucleo === 'invocar'))) return;
       const p = pos(ev.id);
       if (p) this.o.particulas.emitir('anel', p.x, p.y, 0x1abc9c);
     });
