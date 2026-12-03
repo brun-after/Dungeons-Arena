@@ -149,7 +149,15 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
     if (ev.habilidadeId === 'salto_do_duende' && ev.causa === 'avanco') {
       const c = diretor.cena();
       const atrasoMs = diretor.deslizes.duracao('avanco', de, ate, ev.ms);
-      tween(c, { textura: 'onda_som', de: ate, noChao: true, s: [0.28,1.35], a: [1,0], cor: 0xf4a570, ms: 220, atrasoMs });
+      c.tocar({ ms: atrasoMs + 240, desenhar(_t, ms, pincel) {
+        if (ms < atrasoMs) return;
+        const t = (ms-atrasoMs)/240, q = c.chao(ate), raio = 4 + 14*t;
+        for (let i = 0; i < 8; i++) {
+          const a = i*Math.PI/4, b = a+.55;
+          const ponto = (ang: number) => ({x:q.x+raio*Math.cos(ang), y:q.y+raio*Math.sin(ang)*(c.iso?.52:1)});
+          pincel.esticar('feixe', ponto(a), ponto(b), 3, { cor: 0xe39a62, alpha: 1-t });
+        }
+      } });
     }
   });
 }

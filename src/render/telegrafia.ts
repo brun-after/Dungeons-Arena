@@ -220,7 +220,12 @@ export class CamadaTelegrafia {
         continue;
       }
       if (flecha && !hab?.elementosFusao?.length) {
-        desenharFlechaEmVoo(voo, x, y, Math.atan2(yChao - atras.y, x - atras.x), flecha);
+        const arco = p.var?.distanciaDoArco;
+        const t = arco ? Math.max(0,Math.min(1,1 - (p.restante - .5 - avanco)/arco)) : 0;
+        const alto = arco ? Math.min(48,11*arco) : 0;
+        const declive = arco ? .6 * Math.PI * alto * Math.cos(t*Math.PI)/arco : 0;
+        if (arco) voo.ellipse(x,yChao,3.5,1.6).fill({color:0x323329,alpha:.55});
+        desenharFlechaEmVoo(voo, x, y-alto*Math.sin(t*Math.PI), Math.atan2(yChao - atras.y-declive, x - atras.x), flecha);
         continue;
       }
       if (p.habilidadeId === 'projetil_fisico') {

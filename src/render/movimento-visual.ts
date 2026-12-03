@@ -6,6 +6,11 @@ import type { Entidade } from '../entities/entidade';
 import type { ModoDeJogo } from '../modos/modo';
 import { relacao } from '../modos/relacao';
 
+/** Vida, mana e runa acompanham a altura projetada da figura durante o voo. */
+export function topoDosRotulosEmVoo(e: Entidade, topo: number, alturaProjetada: number): number {
+  return e.movimentoClasse?.modo?.tipo === 'voo' ? topo - alturaProjetada : topo;
+}
+
 /** D-170: o invisível (o Arqueiro camuflado) some para o jogador hostil; o aliado o vê translúcido. */
 export function sumidoPara(e: Entidade, local: Entidade | undefined, tick: number, modo: ModoDeJogo): boolean {
   // Marco 49 (21/11/2026, D-195): sem visão, todos os outros somem para o jogador.

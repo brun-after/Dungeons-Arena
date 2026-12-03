@@ -89,7 +89,7 @@ export class EfeitosDeArma {
       this.giros.set(e.id, { ateMs: agora() + Math.max(0, ate) + GIRO_MS, cor: this.corDoRastro(e, ev.tick), ultimoMs: 0 });
     });
     bus.on('impacto', (ev) => {
-      if (ev.indice > 2 || ev.falha || ev.imune || ev.absorveu || ev.habilidadeId === 'redemoinho') return;
+      if (ev.indice > 2 || ev.falha || ev.imune || ev.absorveu || ev.giroDaArma || ev.habilidadeId === 'redemoinho') return;
       const fonte = entidade(ev.fonteId);
       if (!fonte) return;
       const golpe = this.o.golpeDe(fonte, ev.chave);

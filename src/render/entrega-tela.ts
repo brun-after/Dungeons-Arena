@@ -125,6 +125,12 @@ export class EntregaNaTela {
       this.ar.circle(a.x, a.y, CELULA_PX * 0.12).fill({ color: clarear(c.cor, 0.7), alpha: 0.5 + 0.3 * Math.sin(agoraMs / 80) });
     }
     if (esperando) return;
+    if (p.habilidadeId === 'explosao_fisico') {
+      const a = centroDaCelula(p.x, p.y);
+      for (const lado of [-1,1]) this.chao.poly([a.x-4,a.y+lado*4,a.x+3,a.y+lado*7,a.x+9,a.y+lado*3])
+        .stroke({ color:0x93785f, width:2.2 });
+      return;
+    }
     if (['chuva_fisico', 'lance_raio', 'lance_gelo', 'lance_terra'].includes(p.habilidadeId)) {
       const ultimo = pontoEm(r, Math.max(0, (p.t ?? 0) - 0.03));
       if (r.tipo === 'queda') this.circuloNoChao(r.dx, r.dy, 0.55, c.cor, agoraMs, 'runas', 0.45);

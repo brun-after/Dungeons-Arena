@@ -17,6 +17,17 @@ const materia = (elemento: Habilidade['elemento']): TexturaRica => {
 /** Uma indicação pequena à mão conserva a silhueta. O volume maior pertence à forma que sai dela. */
 export function prepararGerada(c: CenaVfx, h: Habilidade, pos: P, cor: number): boolean {
   if (!h.tags.includes('gerada')) return false;
+  if (h.elemento === 'psiquico' && h.politicaImpacto === 'projetil') {
+    c.tocar({
+      ms: 145, desenhar(t, _ms, pincel) {
+        const centro = c.tela(pos);
+        pincel.desenhar('olho', centro.x + 9, centro.y - 7, {
+          sx: .31, sy: .22, cor, alpha: (1 - t) * .86
+        });
+      }
+    });
+    return true;
+  }
   const garra = h.politicaImpacto === 'contato' && (h.elemento === 'veneno' || h.elemento === 'psiquico');
   if (h.elemento !== 'gelo' && h.elemento !== 'raio' && !garra) return false;
   const textura = garra ? 'garra' : h.elemento === 'raio' ? 'arco' : 'estilhaco';

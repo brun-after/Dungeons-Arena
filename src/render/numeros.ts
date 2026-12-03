@@ -22,7 +22,7 @@ export const ESCALONAMENTO_MS = 80;
 // Marco 48 (20/11/2026, D-193): 'estado' é o tique de um estado (na cor do elemento) e 'reacao' o dano que o
 // elemento faz além do golpe (descarga, estilhaço, eco, reação), maior e separado do número do golpe.
 // Marco 53 (22/11/2026, D-203): 'xp' é o XP ganho, subindo do personagem como o ouro (antes, só no registro).
-export type TipoNumero = 'dano' | 'critico' | 'falha' | 'cura' | 'recurso' | 'esquiva' | 'ouro' | 'estado' | 'reacao' | 'xp';
+export type TipoNumero = 'dano' | 'critico' | 'falha' | 'cura' | 'recurso' | 'esquiva' | 'ouro' | 'estado' | 'reacao' | 'xp' | 'tecnica';
 
 const ESTILO: Readonly<Record<TipoNumero, { cor: number; tamanho: number }>> = {
   dano: { cor: 0xece8f4, tamanho: 18 },
@@ -34,6 +34,7 @@ const ESTILO: Readonly<Record<TipoNumero, { cor: number; tamanho: number }>> = {
   ouro: { cor: 0xf1c40f, tamanho: 18 },
   estado: { cor: 0xece8f4, tamanho: 15 },
   reacao: { cor: 0xffd27a, tamanho: 21 },
+  tecnica: { cor: 0xf4cf88, tamanho: 13 },
   xp: { cor: 0xb98cff, tamanho: 18 },
 };
 
@@ -54,6 +55,7 @@ interface Numero {
   celulaX: number;
   celulaY: number;
   desvio: number;
+  linha?: number;
 }
 
 export class CamadaNumeros {
@@ -85,7 +87,15 @@ export class CamadaNumeros {
     texto.alpha = 1;
     // Pequeno desvio horizontal para números simultâneos não se sobreporem.
     const desvio = ((this.vivos.length % 3) - 1) * 10;
-    this.vivos.push({ texto, tipo, inicioMs: agoraMs + atrasoMs, celulaX, celulaY, desvio, dado: false });
+    const inicioMs = agoraMs + atrasoMs;
+    let linha: number | undefined;
+    if (tipo === 'tecnica') {
+      const ocupadas = new Set(this.vivos.filter(n => n.linha !== undefined && Math.abs(n.inicioMs-inicioMs) < VIDA_MS &&
+        Math.max(Math.abs(n.celulaX-celulaX), Math.abs(n.celulaY-celulaY)) <= 3).map(n => n.linha));
+      linha = 0;
+      while (ocupadas.has(linha)) linha++;
+    }
+    this.vivos.push({ texto, tipo, inicioMs, celulaX, celulaY, desvio, dado: false, ...(linha !== undefined && { linha }) });
   }
 
   /** Um Text do estoque do tipo, ou um novo. */
@@ -100,7 +110,7 @@ export class CamadaNumeros {
         fontSize: estilo.tamanho,
         fontWeight: '700',
         fill: estilo.cor,
-        stroke: { color: 0x000000, width: 4 },
+        stroke: { color: 0x000000, width: tipo === 'tecnica' ? 2 : 4 },
       },
     });
     texto.anchor.set(0.5);
@@ -166,7 +176,7 @@ export class CamadaNumeros {
       n.texto.visible = true;
       const c = centroDaCelula(n.celulaX, n.celulaY);
       const p = proj.projetar(c.x, c.y);
-      const y = p.y - acima;
+      const y = p.y - acima - (n.linha === undefined ? 0 : 28 + 17 * n.linha);
       n.texto.position.set(p.x + n.desvio, reduzido ? y : y - (n.dado ? SUBIDA_PX * 0.5 : SUBIDA_PX) * t);
       n.texto.alpha = reduzido ? 1 : 1 - Math.max(0, (t - 0.6) / 0.4);
       // O dado entra com um pulo: cresce até 1,3 e assenta em 1 nos primeiros 25% da vida.

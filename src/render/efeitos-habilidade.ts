@@ -32,7 +32,7 @@ import { areaArqueira, chegadaDeClasse, impactoDeArqueiro, ligarResultadosDeClas
 import { corpoDaEntrega } from './materia-da-entrega';
 import { prepararLivro } from './vfx/gestos-dos-livros';
 import { ligarGestos } from './vfx/gestos';
-import { impactoDoVeiculo, ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
+import { amparoDaUltimate, impactoDoVeiculo, ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
 import { ULTIMATES_VFX } from './vfx/familias/ultimates';
 import { celulasDaForma } from '../combat/formas';
 import type { BuscaHabilidade } from '../combat/habilidades';
@@ -233,7 +233,8 @@ export class EfeitosDeHabilidade {
     bus.on('impacto', (ev) => {
       const h = this.o.habilidades(ev.chave);
       const alvo = pos(ev.alvoId);
-      if (!h || !alvo || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
+      if (h && amparoDaUltimate(h.id)) return; // Cada beneficiário recebe o gesto do escudo, da cura ou da ressurreição.
+      if (!h || !alvo || ev.giroDaArma || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
       if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || h.id === 'fusao_borda' || impactoDoVeiculo(h.id) || impactoDeArqueiro(h.id)) return;
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
@@ -440,6 +441,7 @@ export class EfeitosDeHabilidade {
       this.explodirArea(a);
     }
     for (const pr of estado.projeteis) {
+      if (pr.var?.distanciaDoArco) continue;
       if (ehArmadilhaDeLivro(pr.habilidadeId) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;
@@ -462,7 +464,9 @@ export class EfeitosDeHabilidade {
     // Marco 11A: os rastros no chão são partícula na cor do efeito (não quadrados pintados).
     if (agoraMs - this.ultimoChao >= INTERVALO_CHAO_MS) {
       this.ultimoChao = agoraMs;
-      for (const r of estado.rastros) p.emitir('chao', r.x, r.y, cor(REGISTRO_EFEITOS[r.tipo].cor));
+      for (const r of estado.rastros) {
+        if (r.habilidadeId !== 'rastro_gelo') p.emitir('chao', r.x, r.y, cor(REGISTRO_EFEITOS[r.tipo].cor));
+      }
     }
     const clima = this.o.clima;
     if (clima ? q.auras : q.poeira) {
@@ -484,6 +488,11 @@ export class EfeitosDeHabilidade {
     const nome = assinaturaDe(h);
     const escala = escalaDe(h, !!a.ultimate);
     const agoraPos = this.posicoes.get(a.atorId) ?? a.origem;
+    if (amparoDaUltimate(h.id)) {
+      const celulas = a.celulas ?? celulasDaForma(h, a.origem, a.mira, this.o.fase);
+      this.o.diretor.area(nome, { chave:a.chave, atorId:a.atorId, origem:a.origem, mira:a.mira, centro:a.origem, celulas, cor:v.cor, escala, tipoArea:h.tipoArea, raio:h.raioArea }, undefined);
+      return;
+    }
     if (a.ultimate) this.o.diretor.lancouUltimate(agoraPos, v.cor);
     // D-174: a assinatura sai no elemento da runa; a ultimate leva a classe, o estilo e a afinidade de quem lança.
     this.o.diretor.naRuna(nome, this.runaVisual(h), v.cor, (cor) => { this.desenharArea(a, h, nome, cor, escala, agoraPos); }, h.elementosFusao);

@@ -74,11 +74,12 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
         const a = -.9 + t * Math.PI * 2;
         const ponta = ponto(a, 35), punho = ponto(a, 7);
         const alpha = Math.min(1, (1-t)*7);
-        pincel.esticar('feixe', punho, ponta, 3.2, { cor: 0xdfe6dc, alpha });
+        pincel.esticar('feixe', punho, ponta, 5, { cor: 0xbdc9be, alpha });
+        pincel.desenhar('lamina', ponta.x, ponta.y, { rot: Math.atan2(ponta.y-punho.y,ponta.x-punho.x)+Math.PI/2, sx: .57, cor: 0xf4ecda, alpha });
         const cauda = Math.min(t * Math.PI * 2, 2.5);
         for (let i = 0; i < 8; i++) {
           const anterior = ponto(a-cauda*(i+1)/8, 35), atual = ponto(a-cauda*i/8, 35);
-          pincel.esticar('feixe', anterior, atual, 3.2, { cor: 0xbdcec9, alpha: alpha*(1-i/9) });
+          pincel.esticar('feixe', anterior, atual, 4, { cor: 0xbdcec9, alpha: alpha*(1-i/9) });
         }
       } });
     } else {

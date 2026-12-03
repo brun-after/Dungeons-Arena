@@ -23,6 +23,13 @@ const area:AreaVfx={chave:'prova',atorId:'m',origem:{x:1,y:1},centro:{x:3,y:1},m
 const acerto:Acerto={chave:'prova',fonteId:'m',alvoId:'a',de:{x:1,y:1},ate:{x:3,y:2},cor:0xbbeedd,escala:1,critico:false,indice:0};
 
 describe('forma e matéria nas habilidades procedurais',()=>{
+  it('prepara a seta de memória com um único sinal pequeno fora da face',()=>{
+    const p=palco(), h=obter('g_4w55oa_4');
+    expect(prepararGerada(p.c,h,{x:1,y:1},acerto.cor)).toBe(true);
+    p.render();
+    expect(p.desenhar).toHaveBeenCalledExactlyOnceWith('olho',49,33,expect.objectContaining({sx:.31,sy:.22}));
+    expect(p.emitirLista).not.toHaveBeenCalled();
+  });
   it.each(['g_1selg63_4','g_6ekos5_4','g_n686af_4'])('mantém a mão visível e as três garras de %s na vítima',id=>{
     const p=palco(true), h=obter(id);
     expect(prepararGerada(p.c,h,{x:1,y:1},acerto.cor)).toBe(true);

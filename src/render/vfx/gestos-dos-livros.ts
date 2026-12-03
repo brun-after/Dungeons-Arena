@@ -19,8 +19,23 @@ export function prepararLivro(d: DiretorVfx, id: string, p: P): boolean {
 
 export function areaDoLivro(d: DiretorVfx, id: string, a: AreaVfx): boolean {
   if (id === 'explosao_fisico') {
-    for (const dx of [-0.35,0.33]) tween(d.cena(), { textura: 'rachadura', de: { x: a.mira.x + dx, y: a.mira.y }, s: [0.34, 1.1],
-      rot: [dx,dx], a: [1, 0], noChao: true, cor: 0x574a3a, ms: 580 });
+    const cena = d.cena(), miolo = a.mira;
+    cena.tocar({ms:620, desenhar(t, _ms, pincel) {
+      const abre = Math.min(1, .5+t*4), alpha = Math.min(1,(1-t)*3);
+      for (const destino of a.celulas) {
+        const dx = destino.x-miolo.x, dy = destino.y-miolo.y;
+        if (!dx && !dy) continue;
+        let de = cena.chao(miolo);
+        for (let i=1; i<=3; i++) {
+          const k = i*abre/3, desvio = i===2 ? .12 : -.04;
+          const ate = cena.chao({x:miolo.x+dx*k-dy*desvio, y:miolo.y+dy*k+dx*desvio});
+          pincel.esticar('feixe', {x:de.x,y:de.y+1.4}, {x:ate.x,y:ate.y+1.4}, 5, {cor:0xd3b991, alpha});
+          pincel.esticar('feixe', de, ate, 4, {cor:0x30261e, alpha});
+          de = ate;
+        }
+        pincel.desenhar('rocha', de.x, de.y-6*Math.sin(t*Math.PI), {sx:.3,cor:0xac9274, alpha});
+      }
+    } });
   } else if (id === 'nova_fisico') {
     orbitar(d.cena(), () => a.origem, 'lamina', 0xc4c3b4, { n: 2, raio: Math.max(0.8,a.raio), ms: 290, voltas: 0.9, tamanho: 0.68, tangente: true });
   } else if (id === 'grito_fisico' || id === 'grito_sagrado' || id === 'nova_sagrado') {

@@ -331,6 +331,7 @@ export function aplicarImpacto(
   if (disparadas.length > 0) alvo.ultimaSinergia = disparadas[0] ?? null;
   saida.push({
     t: 'impacto',
+    ...(hab.variacao?.giroACada && hab.politicaImpacto === 'area' ? { giroDaArma: true } : {}),
     tick,
     acaoId: impacto.acaoId,
     fonteId: fonte.id,

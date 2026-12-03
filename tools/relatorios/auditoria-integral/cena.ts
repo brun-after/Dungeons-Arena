@@ -96,7 +96,7 @@ export async function preparar() {
     const registrar = (i: number) => {
       const q = dados.quadros[i]; if (!q) return;
       const x = i % colunas * largura, y = cabecalho + Math.floor(i / colunas) * (altura + legenda);
-      const ampla = ['fusao_borda','erguer_estatua','pedra_arremessada','caco_de_vidro','armar_teia','inspirar_fornalha','soprar_fornalha','pregacao','runa_do_medroso'].includes(caso.id) ||
+      const ampla = ['salto_do_duende','sorver_seiva','fusao_borda','erguer_estatua','pedra_arremessada','caco_de_vidro','armar_teia','inspirar_fornalha','soprar_fornalha','pregacao','runa_do_medroso'].includes(caso.id) ||
         c.hab?.efeitos.some(e => e.tipo === 'invocar_temporario' || e.tipo==='invocar') || caso.grupo === 'movimentos' || caso.id.startsWith('cogumelo_bomba') ||
         /^(campo|muro)_/.test(caso.id) || caso.grupo==='geradas' && c.hab?.politicaImpacto==='area' ||
         ['leitura_medo','leitura_sombra','leitura_hesitacao','leitura_onda_runa'].includes(caso.id);
@@ -110,7 +110,8 @@ export async function preparar() {
       assinaturaPixels.push(cores.size);
       estadosDosQuadros.push({ tick: estado.tick, corpos:estado.entidades.map(e=>({
         id:e.id, preset:e.preset, x:+e.px.toFixed(2), y:+e.py.toFixed(2), hp:e.hp, hpMax:e.hpMax,
-        ...(e.invocacao?{dono:e.invocacao.donoId,necromancia:e.invocacao.necromancia,modeloOriginal:e.invocacao.modeloOriginal}:{}),
+        ...(e.invocacao?{dono:e.invocacao.donoId,necromancia:e.invocacao.necromancia,modeloOriginal:e.invocacao.modeloOriginal,
+          desde:e.invocacao.criadoTick,expira:e.invocacao.expiraTick===Number.MAX_SAFE_INTEGER?null:e.invocacao.expiraTick}:{}),
         estados:e.efeitos.filter(f=>f.ateTick>estado.tick).map(f=>({tipo:f.tipo,valor:f.valor,pct:f.pct,fim:f.ateTick})),
       })), solos:estado.solos?.length ?? 0, armadilhas:estado.armadilhas.length,
       campos:(estado.camposTaticos??[]).map(f=>({x:f.x,y:f.y,raio:f.raio,tipo:f.tipo,id:f.habilidadeId,fim:f.ateTick})) });
@@ -120,6 +121,10 @@ export async function preparar() {
       g.textAlign='left';
     };
     let index = 0;
+    if (caso.grupo === 'movimentos' && caso.id === 'troca_de_companheiro') {
+      desenhar();
+      registrar(index++);
+    }
     c.iniciar();
     while (index < dados.quadros.length) {
       const proximo = dados.quadros[index];

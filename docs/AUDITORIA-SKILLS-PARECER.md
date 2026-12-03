@@ -1,5 +1,7 @@
 # Parecer narrativo e de jogabilidade das habilidades sem fusão
 
+A revisão no cliente registra cada decisão de direção e mostra o que aconteceu na partida em uma sequência de quadros. Consulte as [fichas com imagens e eventos](imagens/auditoria-integral/README.md) e o [parecer individual da direção](AUDITORIA-INTEGRAL-DIRECAO.md) para acompanhar as correções feitas depois deste diagnóstico.
+
 O critério é o que um jogador pode concluir enquanto luta. O desenho deve indicar quem agiu, onde a ação valeu e qual resultado ocorreu. O parecer parte das definições, da compilação e dos eventos do cliente local. As propostas abaixo são recomendações do auditor submetidas à direção. A percepção em jogo precisa ser conferida nas condições de aceite do relatório.
 
 **Prioridades.** P1 indica um sinal capaz de induzir uma decisão tática errada, como identificar a célula de perigo, o beneficiário ou um estado que não entrou. P2 indica uma fantasia pouco reconhecível ou uma oportunidade de encenação. **Manter** indica que o gesto principal já serve ao uso descrito.

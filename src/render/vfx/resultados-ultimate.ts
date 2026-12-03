@@ -16,6 +16,10 @@ export function impactoDoVeiculo(id: string): boolean {
   return VEICULOS_COM_GESTO.has(id);
 }
 
+export function amparoDaUltimate(id: string): boolean {
+  return id === 'ult_bastiao' || id === 'ult_renascer';
+}
+
 /** O contorno sai das células resolvidas, inclusive quando a sala corta a forma. */
 function glifosDaArea(c: CenaVfx, celulas: readonly P[]): void {
   const chave = (x: number, y: number) => `${x},${y}`;
@@ -167,7 +171,11 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
       }, { de: null, em: p, cor: 0xddb966 });
     } else if ((ev.tipo === 'enraizado' || ev.tipo === 'sem_movimento') && ['ult_carcere', 'ult_carcere_1', 'ult_carcereiros', 'ult_santuario', 'ult_execucao_presa'].includes(ev.habilidadeId)) {
       diretor.gesto(c => { circuloNoChao(c, () => pos(ev.alvoId), 'algema', 0xf0d8ac, 0.94, ms, 0); }, { de: null, em: p, cor: 0xf0d8ac });
-    } else if (ev.tipo === 'escudo' && ['ult_avanco_blindado', 'ult_bastiao_1', 'ult_muralha_viva'].includes(ev.habilidadeId)) {
+    } else if (ev.tipo === 'escudo' && (id === 'ult_bastiao' || id === 'ult_bastiao_1')) {
+      diretor.gesto(c => {
+        for (const lado of [-1, 1]) tween(c, { textura: 'hexagono', de: {x:p.x + lado*.32,y:p.y}, s:[.38,.58], a:[.85,0], subir:-12, cor:0xa7bdca, ms:420 });
+      }, {de:null, em:p, cor:0xa7bdca});
+    } else if (ev.tipo === 'escudo' && ['ult_avanco_blindado', 'ult_muralha_viva'].includes(ev.habilidadeId)) {
       diretor.gesto(c => { cupula(c, () => pos(ev.alvoId), 0xf7deb0, 450, 0.84); }, { de: null, em: p, cor: 0xf7deb0 });
     } else if (ev.habilidadeId === 'ult_exercito_em_furia' && ev.tipo === 'bonus_dano') {
       diretor.gesto(c => { tween(c, { textura: 'olho', de: { x: p.x, y: p.y - 0.5 }, s: [0.25, 0.65], a: [1, 0], cor: 0xff7759, aditivo: true, ms: 400 }); }, { de: null, em: p, cor: 0xff7759 });
@@ -179,7 +187,15 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
   bus.on('reviveu', ev => {
     if (ev.habilidadeId !== 'ult_renascer') return;
     const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.id);
-    if (p) diretor.gesto(c => { feixe(c, { x: p.x, y: p.y - 3 }, p, 0xfff4bd, 1.6, 620); }, { de: null, em: p, cor: 0xfff4bd });
+    if (p) diretor.gesto(c => {
+      c.tocar({ms: 560, desenhar(t, _ms, pincel) {
+        const base = c.tela(p);
+        const alpha = Math.sin(Math.PI * t) * .8;
+        const ponta = {x:base.x, y:base.y-65};
+        pincel.esticar('feixe', ponta, {x:base.x,y:base.y-5}, 4, { cor:0xe7c885, alpha });
+        pincel.desenhar('pena', ponta.x, ponta.y + t * 38, { sx:.47, cor:0xffdfa2, alpha });
+      }});
+    }, { de: null, em: p, cor: 0xfff4bd });
   });
   bus.on('armadilhaDisparou', ev => {
     if (ev.habilidadeId !== 'ult_armadilha_viva' || ev.protegido) return;

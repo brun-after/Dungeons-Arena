@@ -184,8 +184,7 @@ export const ULTIMATES_VFX = {
     impacto: [PENAS(4), cintilar(4)],
     naArea: (c, a) => {
       for (const lado of [-1, 1]) tween(c, { textura: 'asa', de: { x: a.origem.x + lado * 0.5, y: a.origem.y - 0.5 }, para: { x: a.origem.x + lado * 1.1, y: a.origem.y - 0.9 }, s: [0.36, 1.05], sy: [0.36, 1.05], a: [0.95, 0], rot: [0, lado * 0.3], cor: 0xe8d5a6, ms: 680, curva: sai });
-      ondaDeChoque(c, a.origem, 0xfff0a0, raioDe(a, 2), 600);
-      c.particulas.emitirLista([PENAS(12, { raio: 30, direcao: 'cima', gravidade: -30 }), cintilar(10, { raio: 40 })], a.origem.x, a.origem.y, 0xfff4c0);
+      c.particulas.emitirLista([PENAS(5, { raio: 23, direcao: 'cima', gravidade: -30 })], a.origem.x, a.origem.y, 0xfff4c0);
     },
 
   },
@@ -196,7 +195,6 @@ export const ULTIMATES_VFX = {
     naArea: (c, a) => {
       const centro = () => c.ondeEsta(a.atorId) ?? a.origem;
       for (let i = 0; i < 2; i++) orbitar(c, centro, 'hexagono', a.cor, { n: 3, raio: 1 + i * 0.65, ms: 900, voltas: i ? -0.6 : 0.6, tamanho: 0.45 });
-      ondaDeChoque(c, a.origem, a.cor, raioDe(a, 2), 500);
     },
     aoAcertar: (c, a) => { tween(c, { textura: 'hexagono', de: a.ate, s: [.3, .49], a: [.7, 0], cor: 0x9189ac, subir: -12, ms: 340 }); },
   },

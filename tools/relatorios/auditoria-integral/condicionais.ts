@@ -22,6 +22,12 @@ const COMPANHEIROS = ['comando_sepulcral', 'mortalha_funebre', 'retorno_ao_punho
 
 export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, mira: Celula): void {
   prepararProvaDaArma(ctx, estado, ator, alvo, id);
+  if (id === 'ult_muralha_viva') {
+    posicionar(aliado, ator.x - 1, ator.y);
+    if (!estado.entidades.includes(aliado)) estado.entidades.push(aliado);
+    if (!alvo.habilidades.includes('flecha')) alvo.habilidades.push('flecha');
+    posicionar(alvo, ator.x + 4, ator.y);
+  }
   if (id === 'cura_veneno') aplicarEfeito(estado, ctx, aliado, construirEfeito('envenenado', { valor: 2, duracaoMs: 8000 }), alvo, null, []);
   if (id === 'grito_psiquico') {
     posicionar(alvo, ator.x + 1, ator.y);
@@ -105,6 +111,15 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
 
 export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, t: number, eventos: EventoSimulacao[]): void {
   continuarProvaDaArma(ctx, estado, ator, alvo, id, t, eventos);
+  if (id === 'ult_muralha_viva' && t === 24) {
+    const guardas = estado.entidades.filter(e => e.invocacao?.donoId === ator.id);
+    guardas.forEach((e,i) => { posicionar(e, ator.x - 1 + i, ator.y - 2); e.emDialogo = true; });
+    iniciarAcao(estado, ctx, alvo, 'flecha', aliado.id, eventos);
+  }
+  if (id === 'ult_muralha_viva' && t === 152) {
+    posicionar(alvo, aliado.x, aliado.y + 1);
+    iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, aliado.id, eventos);
+  }
   if (t === 2 && id === 'acelerar') {
     for (const e of estado.entidades.filter(e => e === aliado || e.id === 'fora_da_aura')) planejarCaminho(e, { x: e.x + 5, y: e.y }, ctx, estado.tick, eventos);
   }

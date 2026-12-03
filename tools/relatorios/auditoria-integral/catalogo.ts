@@ -45,7 +45,7 @@ function parDaFamilia(id:string) {
   const ids=[...CONTEUDO.definicoes.values()].map(d=>d.base);
   const primeiro=ids.find(h=>h.papel===a), segundo=ids.find(h=>h.papel===b && h.id!==primeiro?.id);
   if(!primeiro||!segundo)throw Error('Família sem par técnico: '+id);
-  return {classe:'guerreiro',par:[primeiro.id,segundo.id] as [string,string],reserva:true};
+  return {classe:id==='ult_matilha'?'necromante':'guerreiro',par:[primeiro.id,segundo.id] as [string,string],reserva:true};
 }
 function origensDasEtapas() {
   const origens = new Map<string, { nomes:Set<string>; classes:Set<string> }>();

@@ -119,11 +119,18 @@ describe('sinais das variantes comuns', () => {
       if (h.politicaImpacto !== 'area') continue;
       const celulas = celulasDaForma(h, origem, mira, ctx.fase);
       const tocadas: number[][] = [];
-      const pincel = { desenhar: (_: string, x: number, y: number) => tocadas.push([x,y]) };
-      const cena = { tocar: (a: Animacao) => a.desenhar(0, 0, pincel as unknown as Pincel), tela: (p: { x: number; y: number }) => p };
+      // As marcas ficam nas células da simulação. Cinza em queda e raios entre elas também desenham em pixels de tela.
+      const pixels: number[][] = [];
+      const pincel = { desenhar: (_: string, x: number, y: number) => pixels.push([x, y]), esticar: () => {} };
+      const cena = {
+        tocar: (a: Animacao) => a.desenhar(0, 0, pincel as unknown as Pincel),
+        tela: (p: { x: number; y: number }) => { tocadas.push([p.x, p.y]); return p; },
+        chao: (p: { x: number; y: number }) => p,
+      };
       const diretor = { cena: () => cena } as unknown as DiretorVfx;
       expect(areaDaComum(diretor, h, { chave: h.chave, atorId: 'mago', origem, mira, centro: mira, celulas, cor: 0xffffff, escala: 1, tipoArea: h.tipoArea, raio: h.raioArea })).toBe(true);
       expect(tocadas).toEqual(celulas.map(p => [p.x, p.y]));
+      expect(pixels).toEqual(expect.arrayContaining(tocadas));
       if (forma === 'linha') expect(tocadas.some(([,y]) => y !== 5)).toBe(false);
       if (forma === 'cone') expect(tocadas.some(([,y]) => y !== 5)).toBe(true);
     }

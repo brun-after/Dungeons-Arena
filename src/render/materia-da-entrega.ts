@@ -4,7 +4,7 @@ import { corpoLeveDoLivro } from './corpos-livros-comuns';
 type Ponto = { x: number; y: number };
 
 export function corpoDaEntrega(id: string): boolean {
-  return id === 'fragmentos_gelo' || id === 'chuva_raio' || id === 'chuva_fisico' || id === 'lance_raio' || id === 'lance_gelo' || id === 'lance_terra' || corpoLeveDoLivro(id);
+  return id === 'explosao_fisico' || id === 'fragmentos_gelo' || id === 'chuva_raio' || id === 'chuva_fisico' || id === 'lance_raio' || id === 'lance_gelo' || id === 'lance_terra' || corpoLeveDoLivro(id);
 }
 
 export function desenharPecaDoLivro(g: Graphics, id: string, p: Ponto, anterior: Ponto, fase: number): boolean {

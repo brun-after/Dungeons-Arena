@@ -2,7 +2,7 @@ import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { doNecromante, pintarInvocacao } from './tom-dos-mortos';
-import { alfaDoCorpo, sumidoPara } from './movimento-visual';
+import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
 import { PosturasElementais } from './posturas-elementais';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
@@ -302,7 +302,8 @@ export class CamadaEntidades {
     if (!biblioteca) return null;
     // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
-    const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? e.invocacao?.modeloOriginal ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
+    const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
+    const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
     // Marco 45 (16/11/2026, D-182): a criatura de Filo desenha o 2D parecido, mas segue com o nome dela (o atlas 3D).
     const nome2d = modelo2d(nome);
     if (!nome2d) return null;
@@ -539,7 +540,8 @@ export class CamadaEntidades {
     const reserva = !!secundaria && secundaria !== 'escudo';
     m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira,e.aparencia?.acabamentos?.arma_secundaria);
     const f = escolha.fonte;
-    m.topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
+    const topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
+    m.topo = topoDosRotulosEmVoo(e, topo, -m.rig.raiz.position.y);
   }
 
   /** No isométrico monta a pose equipada do modelo vivo ou do atlas. O token cobre a espera, a vista de cima e a imagem própria. */
@@ -593,7 +595,7 @@ export class CamadaEntidades {
       m.vivo.visible = true;
       if (m.figura3d) m.figura3d.raiz.visible = false;
       if (m.rig) m.rig.raiz.visible = false;
-      m.topo = -vivo.topo * m.escalaAtlas * 1.02;
+      m.topo = topoDosRotulosEmVoo(e, -vivo.topo * m.escalaAtlas * 1.02, -m.vivo.position.y);
       return true;
     }
     if (m.vivo) m.vivo.visible = false;
@@ -640,7 +642,7 @@ export class CamadaEntidades {
     if (gira) m.figura3d.raiz.position.y -= MEIO_DO_GIRO_PX * m.figura3d.raiz.scale.y;
     m.figura3d.raiz.visible = true;
     if (m.rig) m.rig.raiz.visible = false;
-    m.topo = -medidas.topo * m.escalaAtlas * 1.02;
+    m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0);
     return true;
   }
 

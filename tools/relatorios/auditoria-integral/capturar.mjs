@@ -99,7 +99,8 @@ try{
         if(erros.length)throw Error(erros.join(' | '));
         const amplo = ['chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios','levante_profano','invocar_ossuario','leitura_feras_voltam','fusao_invocacao_no_fim','tempestade_de_penas','ceifa_de_almas'].includes(c.id) ||
           c.grupo==='geradas' && /\/(cone|linha|quadrado|ao_redor)$/.test(c.forma);
-        await aba.setViewportSize(amplo?{width:520,height:332}:{width:448,height:256});
+        const aereo = c.id === 'voo_arcano' || c.id === 'troca_de_companheiro';
+        await aba.setViewportSize(aereo ? {width:560,height:382} : amplo?{width:520,height:332}:{width:448,height:256});
         const {imagem,...meta}=await aba.evaluate(c=>window.prova.captura(c),c);
         if(erros.length)throw Error(erros.join(' | '));
         await mkdir(dirname(arquivo(c,'.webp')),{recursive:true});

@@ -7,7 +7,7 @@ export function tipoDaFlecha(id: string): Flecha | null {
   if (id === 'seta_arcana') return 'arcana';
   if (id === 'lanca_radiante') return 'radiante';
   if (id === 'flecha_de_vento') return 'vento';
-  return id === 'flecha' || id === 'tiro' ? 'madeira' : null;
+  return id === 'flecha' || id === 'tiro' || id === 'basico_arco' ? 'madeira' : null;
 }
 
 /** Uma haste por projétil vivo. A ponta marca a posição e a esteira de ar termina nas penas. */

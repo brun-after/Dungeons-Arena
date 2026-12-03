@@ -170,6 +170,7 @@ export interface ObjetoNoMundo {
 
 /** Célula de rastro (§2.8): aplica dano ou efeito a quem é hostil ao dono e entra nela. */
 export interface Rastro {
+  habilidadeId?: string;
   x: number;
   y: number;
   donoId: EntidadeId;

@@ -154,14 +154,22 @@ export function montarCombate(caso: Caso) {
     if (ehMov) continuarMovimentoDaProva(es, ctx, ator, id, mira, eventos, es.tick - inicio);
     avancarCondicional(ctx,es,ator,inimigo,aliado,id,es.tick-inicio,eventos);
     const t=es.tick-inicio;
+    if (ehMov && id === 'troca_de_companheiro' && t === 18) {
+      const lobo = es.entidades.find(e => !e.morto && e.invocacao?.donoId === ator.id && e.preset === 'lobo_companheiro');
+      if (lobo) {
+        lobo.emDialogo = true;
+        planejarCaminho(lobo, {x:ator.x-1,y:ator.y+1}, ctx, es.tick, eventos);
+      }
+    }
     acompanharChamado(ctx,es,ator,inimigo,id,t,eventos);
     if(id==='tiro_em_leque' && t===SEGUNDO_LEQUE) segundoLeque(ctx,es,ator,inimigo,eventos);
     if(grupo==='comuns' && id.startsWith('escudo_') && (t===90||t===230)){
       iniciarAcao(es,ctx,inimigo,inimigo.ataqueBasico,(apoiar?aliado:ator).id,eventos);
     }
-    if(['levante_profano','leitura_feras_voltam','ceifa_de_almas'].includes(id)&&t===78){
+    const mostrarInvocados=['levante_profano','leitura_feras_voltam','ceifa_de_almas','ult_carcereiros','ult_exercito_em_furia','ult_matilha','ult_legiao','tempestade_de_penas'].includes(id);
+    if(mostrarInvocados&&t===78){
       const convocados=es.entidades.filter(e=>e.invocacao?.donoId===ator.id && !e.morto);
-      const pontos=[{x:3,y:4},{x:5,y:5},{x:5,y:7},{x:7,y:4}];
+      const pontos=[{x:3,y:4},{x:5,y:5},{x:5,y:7},{x:7,y:4},{x:3,y:7},{x:7,y:7},{x:4,y:3}];
       convocados.forEach((e,i)=>{
         const ponto=pontos[i];
         if(!ponto)return;
@@ -169,7 +177,7 @@ export function montarCombate(caso: Caso) {
         planejarCaminho(e,ponto,ctx,es.tick,eventos);
       });
     }
-    if(['levante_profano','leitura_feras_voltam','ceifa_de_almas'].includes(id)&&t===180) for(const e of es.entidades) if(e.invocacao?.donoId===ator.id)e.emDialogo=false;
+    if(mostrarInvocados&&t===180) for(const e of es.entidades) if(e.invocacao?.donoId===ator.id)e.emDialogo=false;
     if(comboOrbe && t===83 && !iniciarAcao(es,ctx,ator,'raio_em_cadeia',inimigo.id,eventos)) throw Error('O raio do combo real foi recusado');
     if(livroDeCampo && t===90) planejarCaminho(id==='campo_sagrado'?aliado:inimigo,mira,ctx,es.tick,eventos);
     if(id==='leitura_hesitacao' && t===12) {
@@ -193,7 +201,7 @@ export function montarCombate(caso: Caso) {
       saiu=true;
       planejarCaminho(inimigo,{x:inimigo.x,y:inimigo.y-3},ctx,es.tick,eventos);
     }
-    if(!caminhou && es.tick-inicio>74 && (id==='golpe_viscoso' || nascimento || id==='pedra_arremessada')){
+    if(!caminhou && es.tick-inicio>74 && id!=='ult_muralha_viva' && (id==='golpe_viscoso' || nascimento || id==='pedra_arremessada')){
       caminhou=true;
       planejarCaminho(ator,{x:Math.max(1,ator.x-2),y:ator.y},ctx,es.tick,eventos);
     }

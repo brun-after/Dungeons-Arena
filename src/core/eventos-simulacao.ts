@@ -163,6 +163,7 @@ export type EventoSimulacao =
   | { t: 'marcoDeClasse'; tick: number; id: EntidadeId; marco: string; celulas: { x: number; y: number }[]; itemId?: string }
   | {
       t: 'impacto';
+      giroDaArma?: boolean;
       saltoDeId?: EntidadeId;
       tick: number;
       acaoId: number;

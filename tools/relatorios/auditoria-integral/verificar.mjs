@@ -9,6 +9,12 @@ const catalogo = JSON.parse(await readFile(join(pasta,'catalogo.json'),'utf8'));
 const esperadas = new Set();
 const clientes = new Set();
 const problemas = [];
+const matriz = new Set(catalogo.filter(c=>c.grupo==='geradas').map(c=>c.forma));
+for (const elemento of ['gelo', 'fogo', 'raio', 'veneno', 'psiquico']) {
+  for (const forma of ['contato', 'projetil', 'linha', 'cone', 'quadrado', 'ao_redor']) {
+    if (!matriz.has(elemento+'/'+forma)) problemas.push('Falta a semente de '+elemento+'/'+forma+'.');
+  }
+}
 let fotos = 0, bytes = 0;
 for (const caso of catalogo) {
   const nome = caso.id.replace(/[^a-zA-Z0-9_-]/g,'_');

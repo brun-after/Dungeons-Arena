@@ -66,7 +66,10 @@ function inspirar(c: CenaVfx, a: AreaVfx): void {
 }
 
 function golpeDaLeitura(c: CenaVfx, a: AreaVfx): void {
-  for (const cel of a.celulas) tween(c, { textura: 'rachadura', de: cel, noChao: true, s: [0.4, 0.66], a: [0.87, 0], cor: 0xdfc49b, ms: 280 });
+  for (const cel of a.celulas) {
+    tween(c, { textura: 'rachadura', de: cel, noChao: true, s: [.65, .9], a: [1, 0], cor: 0x3c302b, ms: 340 });
+    tween(c, { textura: 'rachadura', de: cel, noChao: true, s: [.4, .62], a: [.87, 0], cor: 0xf4ce99, ms: 300 });
+  }
   brotar(c, a.mira, 'rachadura', 0x8b6f58, 1, 230);
   c.particulas.emitirLista([poeira(6)], a.mira.x, a.mira.y, 0xbba386);
 }
@@ -163,7 +166,16 @@ export const BESTIARIO = {
   leitura_estouro: { familia: 'arcano', naArea: (c, a) => { ondaDeChoque(c, a.mira, a.cor, Math.max(0.45, a.raio), 175); } },
   leitura_golpe_area: { familia: 'terra', naArea: golpeDaLeitura },
   leitura_onda_runa: { familia: 'arcano', naArea: (c, a) => {
-    for (const escala of [1, 1.6]) tween(c, { textura: 'runa1', de: a.origem, noChao: true, cor: a.cor, s: [0.45, escala], a: [0.85, 0], rot: [0, 0.35], ms: 350 * escala });
+    c.tocar({ms:420, desenhar(t, _ms, pincel) {
+      const limite = Math.max(1, a.raio) * Math.min(1, t * 1.18);
+      const alpha = Math.min(1, (1-t)*4);
+      for (let i = 0; i < 20; i++) {
+        const ponta = (n: number) => c.chao({x:a.origem.x + Math.cos(n*Math.PI/10)*limite, y:a.origem.y + Math.sin(n*Math.PI/10)*limite});
+        const de = ponta(i), ate = ponta(i+.79);
+        pincel.esticar('feixe', de, ate, 5, {cor:0x41334e,alpha});
+        pincel.esticar('feixe', de, ate, 2, {cor:0xd9a7ef,alpha});
+      }
+    }});
   } },
   leitura_golpe_ceifador: { familia: 'trevas', naArea: (c, a) => {
     arcoDeGolpe(c, a.origem, a.mira, 0x402f48, 1.55, -1, 315, 'arco_golpe');

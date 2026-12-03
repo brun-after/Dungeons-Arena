@@ -18,18 +18,13 @@ export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e:
   for (const e of estado.entidades) {
     if (e.morto || !visivel(e)) continue;
     const materia = e.invocacao?.materiaDoLivro;
-    if (materia) {
+    if (materia === 'fogo') {
       const p = tela(e);
       for (const lado of [-1, 1]) {
         const x = p.x + lado * 7.5, y = p.y - 6;
-        if (materia === 'terra') {
-          g.poly([x-4,y-3, x+1,y-5, x+5,y-1, x+3,y+3, x-3,y+2]).fill(0x90775e).stroke({ width: 1, color: 0x594a3d });
-          g.poly([x-2,y+4, x+3,y+3, x+4,y+8, x-1,y+9]).fill(0xae9474);
-        } else {
-          const alta = Math.sin(estado.tick * 0.14 + lado) * 2;
-          g.poly([x-3,y+2, x-2,y-2, x+1,y-7+alta, x+1,y-1, x+3,y-3, x+3,y+2]).fill(0xc45629);
-          g.poly([x-1,y+1, x+1,y-3, x+2,y+1]).fill(0xf0b759);
-        }
+        const alta = Math.sin(estado.tick * 0.14 + lado) * 2;
+        g.poly([x-3,y+2, x-2,y-2, x+1,y-7+alta, x+1,y-1, x+3,y-3, x+3,y+2]).fill(0xc45629);
+        g.poly([x-1,y+1, x+1,y-3, x+2,y+1]).fill(0xf0b759);
       }
     }
     for (const f of e.efeitos) {

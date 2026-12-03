@@ -30,7 +30,7 @@ export function ligarFeedbackGrimorio(o: OpcoesFeedbackGrimorio): void {
   const nomeHabilidade = (id: string) => ctx.conteudo.definicoes.get(id)?.base.nome ?? id;
   const flutuar = (id: string, texto: string) => {
     const p = o.posicao(id);
-    if (p) o.numeros.mostrar(texto, 'critico', p.x, p.y, o.agora());
+    if (p) o.numeros.mostrar(texto, 'tecnica', p.x, p.y, o.agora());
   };
   bus.on('comboFeito', (ev) => {
     // Marco 40 (D-163): ou um combo de papel.
