@@ -41,10 +41,14 @@ function incisoes(n: number, curtinhas: boolean): DefAssinatura {
         const dx = curtinhas ? Math.cos(i * 2.4) * 7 : (i - 1) * 5;
         const dy = curtinhas ? Math.sin(i * 2.4) * 5 : 0;
         const x = q.x + (curtinhas ? -8 : 9) + dx, y = q.y + dy - 2;
-        const rot = curtinhas ? i * 1.8 : -0.45;
-        const textura = curtinhas ? 'espinho' : 'garra';
-        p.desenhar(textura, x, y + 1, { sx: curtinhas ? 0.34 : 0.61, sy: curtinhas ? 0.24 : 0.32, rot, cor: 0x493533, alpha: 1 - t*t });
-        p.desenhar(textura, x, y, { sx: curtinhas ? 0.29 : 0.56, sy: curtinhas ? 0.19 : 0.25, rot, cor: curtinhas ? 0xf6d364 : 0xfff3dc, alpha: 1 - t*t });
+        if (!curtinhas) {
+          const inicio = { x: x + 6, y: y - 9 }, fim = { x: x - 3, y: y + 4 };
+          p.esticar('feixe', inicio, fim, 7.5, { cor: 0x4b2830, alpha: 1 - t*t });
+          p.esticar('feixe', inicio, fim, 3.6, { cor: 0xfff0d2, alpha: 1 - t*t, aditivo: true });
+          continue;
+        }
+        p.desenhar('espinho', x, y + 1, { sx: 0.34, sy: 0.24, rot: i*1.8, cor: 0x493533, alpha: 1 - t*t });
+        p.desenhar('espinho', x, y, { sx: 0.29, sy: 0.19, rot: i*1.8, cor: 0xf6d364, alpha: 1 - t*t });
       }
     } });
   } };
@@ -62,6 +66,7 @@ function inspirar(c: CenaVfx, a: AreaVfx): void {
 }
 
 function golpeDaLeitura(c: CenaVfx, a: AreaVfx): void {
+  for (const cel of a.celulas) tween(c, { textura: 'rachadura', de: cel, noChao: true, s: [0.4, 0.66], a: [0.87, 0], cor: 0xdfc49b, ms: 280 });
   brotar(c, a.mira, 'rachadura', 0x8b6f58, 1, 230);
   c.particulas.emitirLista([poeira(6)], a.mira.x, a.mira.y, 0xbba386);
 }
@@ -106,11 +111,15 @@ export const BESTIARIO = {
   mandibulas: { familia: 'fisico', aoAcertar: (c, a) => {
     c.tocar({ ms: 285, desenhar: (t, _ms, p) => {
       const q = c.tela(a.ate);
-      const abertura = Math.max(0, 1 - t * 2.8) * 13;
+      const abertura = 4 + Math.max(0, 1 - t * 1.8) * 15;
       for (const lado of [-1, 1]) {
         const y = q.y + lado * (abertura + 2);
-        p.desenhar('arco_golpe', q.x - 6, y, { sx: 0.68, sy: lado * 0.34, cor: 0x66484a, alpha: 1 - t*t });
-        for (const dx of [-6, 0, 6]) p.desenhar('espinho', q.x - 6 + dx, y + lado * 2, { sx: 0.23, sy: lado * 0.2, cor: 0xffebcd, alpha: 1 - t*t });
+        const esquerda = { x: q.x - 23, y: y - lado*3 }, meio = { x: q.x - 10, y: y + lado*3 }, direita = { x: q.x + 2, y: y - lado*3 };
+        p.esticar('feixe', esquerda, meio, 7, { cor: 0xe8c19b, alpha: 1 - t*t });
+        p.esticar('feixe', meio, direita, 7, { cor: 0xe8c19b, alpha: 1 - t*t });
+        for (const x of [esquerda.x + 4, direita.x - 4]) {
+          p.esticar('feixe', { x, y }, { x: x + 1, y: y - lado*6 }, 4, { cor: 0xffeed2, alpha: 1 - t*t, aditivo: true });
+        }
       }
     } });
   } },
@@ -125,8 +134,11 @@ export const BESTIARIO = {
       p.esticar('feixe', cotovelo, r, 6, { cor: 0xffc898, alpha: 1 - t*t });
     } });
   } },
-  bafo_de_pluma: { familia: 'vento', aoAcertar: (c, a) => {
+  bafo_de_pluma: { familia: 'vento', conjuracao: [em({ textura: 'pena', quantidade: 1, raio: 3, alturaInicial: 8, escala: [0.18, 0.08], vidaMs: [120, 160], cor: VENTO })], aoAcertar: (c, a) => {
     c.particulas.emitirLista([fragmentos('pena', VENTO, 3)], a.ate.x, a.ate.y, VENTO);
+    if (a.de) for (const d of [-0.16, 0.06, 0.21]) {
+      tween(c, { textura: 'pena', de: { x:a.de.x+d, y:a.de.y }, para: { x:a.ate.x+d, y:a.ate.y }, s: [0.33,0.6], a: [1,0.35], cor: 0xf5ffeb, ms: 210 });
+    }
     tween(c, { textura: 'fumaca3', de: a.de ?? a.ate, para: a.ate, cor: VENTO, s: [0.2, 0.85], ms: 210 });
   } },
   lufada_em_voo: { familia: 'vento', corpo: [corpo('onda_som', VENTO, 0.65)], rastro: [nevoa(1, { escala: [0.26, 0.45] })], impacto: [fragmentos('folha', VENTO, 3)] },
@@ -153,7 +165,10 @@ export const BESTIARIO = {
   leitura_onda_runa: { familia: 'arcano', naArea: (c, a) => {
     for (const escala of [1, 1.6]) tween(c, { textura: 'runa1', de: a.origem, noChao: true, cor: a.cor, s: [0.45, escala], a: [0.85, 0], rot: [0, 0.35], ms: 350 * escala });
   } },
-  leitura_golpe_ceifador: { familia: 'trevas', naArea: (c, a) => { arcoDeGolpe(c, a.origem, a.mira, 0xacc6af, 1.3, -1, 270, 'lamina'); } },
+  leitura_golpe_ceifador: { familia: 'trevas', naArea: (c, a) => {
+    arcoDeGolpe(c, a.origem, a.mira, 0x402f48, 1.55, -1, 315, 'arco_golpe');
+    arcoDeGolpe(c, a.origem, a.mira, 0xccdec7, 1.25, -1, 300, 'arco_golpe');
+  } },
   leitura_hesitacao: noResultado, leitura_medo: noResultado, leitura_provocar: noResultado, leitura_revelar: noResultado,
   leitura_contagio: noResultado, leitura_detonar: noResultado, leitura_atrair: noResultado, leitura_armadilha: noResultado,
   leitura_feras_voltam: noResultado, leitura_sombra: noResultado,

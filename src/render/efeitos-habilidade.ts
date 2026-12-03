@@ -27,9 +27,10 @@ import { efeitoDaPostura } from '../combat/posturas-elementais';
 import { fecharArmadilhaDeCaca } from './vfx/familias/combate';
 import { areaVoa } from '../combat/entrega/tipos';
 import { acertoDaComum, areaDaComum, areaPelaSimulacao, ligarResultadosDasComuns, prepararPostura, usaGestoGenerico } from './vfx/comuns-resultados';
-import { chegadaDeClasse, ligarResultadosDeClasse } from './vfx/resultados-classes';
+import { areaArqueira, chegadaDeClasse, impactoDeArqueiro, ligarResultadosDeClasse } from './vfx/resultados-classes';
+import { corpoDaEntrega } from './materia-da-entrega';
 import { ligarGestos } from './vfx/gestos';
-import { ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
+import { impactoDoVeiculo, ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
 import { ULTIMATES_VFX } from './vfx/familias/ultimates';
 import { celulasDaForma } from '../combat/formas';
 import type { BuscaHabilidade } from '../combat/habilidades';
@@ -56,6 +57,8 @@ import type { DiretorVfx } from './vfx/diretor';
 import type { PerfilVisual } from './perfil-visual';
 import type { Runa } from './vfx/manifestacao-runa';
 import { assinaturaDe } from './vfx/resolver';
+import { orbitar } from './vfx/blocos';
+import type { NomeTextura } from './vfx/pincel';
 import { ligarSolos, tierDaArma } from './solos-visual';
 import { ligarLancas } from './lancas-visual';
 import { DT_MS } from '../core/loop';
@@ -91,14 +94,14 @@ const GENERICOS: ReadonlySet<AssinaturaVisual> = new Set(['golpe']);
 
 /** Marco 22 (D-089): a aura e a cor de cada encarnação do Mago. */
 // Marco 24 (24/10/2026, D-095): as encarnações de terra, veneno, trevas e luz.
-const ENCARNACAO: Record<ElementoEncarnado, { preset: NomePreset; cor: number }> = {
-  fogo: { preset: 'brasas', cor: 0xff6b3d },
-  gelo: { preset: 'cristais', cor: 0x85c1e9 },
-  raio: { preset: 'faiscas', cor: 0xbb8fce },
-  terra: { preset: 'pedra', cor: 0xb08d57 },
-  veneno: { preset: 'bolhas', cor: 0x58d68d },
-  trevas: { preset: 'sombra', cor: 0x6c3483 },
-  sagrado: { preset: 'sagrado', cor: 0xf7dc6f },
+const ENCARNACAO: Record<ElementoEncarnado, { textura: NomeTextura; cor: number }> = {
+  fogo: { textura: 'chama2', cor: 0xff6b3d },
+  gelo: { textura: 'gelo', cor: 0x85c1e9 },
+  raio: { textura: 'arco', cor: 0xbb8fce },
+  terra: { textura: 'rocha', cor: 0xb08d57 },
+  veneno: { textura: 'bolha', cor: 0x58d68d },
+  trevas: { textura: 'fumaca2', cor: 0x6c3483 },
+  sagrado: { textura: 'runa2', cor: 0xf7dc6f },
 };
 const COR_MIRA = 0xf9e79f;
 const COR_PENAS = 0xc8a165;
@@ -211,7 +214,7 @@ export class EfeitosDeHabilidade {
       this.skillDaAcao.set(ev.acaoId, ev.chave);
       const classe = this.o.classeDaUltimate?.(ev.habilidadeId, ev.atorId) ?? null;
       // D-194: a área que voa (o céu, a parábola, o chão) estoura quando chega, não no lançamento (projetilFim).
-      if (h && !h.fenomeno && !h.tags.includes('ultimate') && !h.tags.includes('gerada') && h.id !== 'prisao_terra' && !faseDoBestiario(h.id) && h.id !== 'armar_teia' && h.id !== 'nevoa_venenosa' && ator && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio') && !(h.entrega && areaVoa(h.entrega))) {
+      if (h && !h.fenomeno && !h.tags.includes('ultimate') && !h.tags.includes('gerada') && h.id !== 'prisao_terra' && !faseDoBestiario(h.id) && !areaArqueira(h.id) && h.id !== 'armar_teia' && h.id !== 'nevoa_venenosa' && ator && (h.politicaImpacto === 'area' || h.politicaImpacto === 'proprio') && !(h.entrega && areaVoa(h.entrega))) {
         this.areas.set(ev.acaoId, { chave: ev.chave, atorId: lancador, origem: ator, mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo ? { raioCombo: ev.raioCombo } : {}), ateTick: ev.lancamentoTick, ...(h.politicaImpacto === 'proprio' ? { emSi: true } : {}), ...(classe ? { ultimate: true } : {}) });
       }
       if (!h) return;
@@ -227,12 +230,13 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(ev.chave);
       const alvo = pos(ev.alvoId);
       if (!h || !alvo || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
-      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || h.id === 'fusao_borda') return;
+      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || h.id === 'fusao_borda' || impactoDoVeiculo(h.id) || impactoDeArqueiro(h.id)) return;
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
       const emissor = quemLanca(ev.fonteId, ev.chave);
-      const fonte = pos(ev.saltoDeId ?? emissor);
+      const visivel = pos(ev.saltoDeId ?? emissor);
+      const fonte = !ev.saltoDeId && emissor !== ev.fonteId && visivel ? this.posicoes.get(emissor) ?? visivel : visivel;
       // Marco 26 (D-124): a assinatura desenha o acerto (silhueta, matéria, marca e o toque da variante). O golpe de
       // arma continua desenhando o próprio rastro no lugar do golpe genérico.
       const nome = assinaturaDe(h);
@@ -335,8 +339,7 @@ export class EfeitosDeHabilidade {
       const p = pos(ev.id);
       const e = ENCARNACAO[ev.elemento];
       if (!p) return;
-      this.o.particulas.emitir('onda', p.x, p.y, e.cor);
-      this.o.particulas.emitir(e.preset, p.x, p.y, e.cor);
+      orbitar(this.o.diretor.cena(), () => pos(ev.id), e.textura, e.cor, { n: 2, raio: 0.58, ms: 460, voltas: 0.75, tamanho: 0.42 });
     });
     // Marco 22 (D-090): o morto longe demais some numa fumaça e reaparece ao lado do Necromante.
     bus.on('invocacaoRetornou', (ev) => {
@@ -426,7 +429,7 @@ export class EfeitosDeHabilidade {
       this.explodirArea(a);
     }
     for (const pr of estado.projeteis) {
-      if (ehArmadilhaDeLivro(pr.habilidadeId)) continue;
+      if (ehArmadilhaDeLivro(pr.habilidadeId) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;
       if (agoraMs - (this.ultimoRastro.get(pr.id) ?? 0) < INTERVALO_RASTRO_MS) continue;

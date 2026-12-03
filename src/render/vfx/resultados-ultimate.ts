@@ -3,8 +3,103 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { arcoDeGolpe, cair, circuloNoChao, cupula, feixe, ondaDeChoque, tween } from './blocos';
-import type { P } from './cena';
+import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
+
+const VEICULOS_COM_GESTO = new Set([
+  'etapa_glifos_arcanos', 'etapa_onda_de_laminas', 'etapa_grito_de_guerra',
+  'etapa_parede_de_escudos', 'etapa_saraivada', 'etapa_unguento_do_cacador',
+  'etapa_cerca_de_armadilhas',
+]);
+
+export function impactoDoVeiculo(id: string): boolean {
+  return VEICULOS_COM_GESTO.has(id);
+}
+
+/** O contorno sai das células resolvidas, inclusive quando a sala corta a forma. */
+function glifosDaArea(c: CenaVfx, celulas: readonly P[]): void {
+  const chave = (x: number, y: number) => `${x},${y}`;
+  const area = new Set(celulas.map(p => chave(p.x, p.y)));
+  const bordas: { a: P; b: P }[] = [];
+  for (const p of celulas) {
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]] as const) {
+      if (area.has(chave(p.x + dx, p.y + dy))) continue;
+      const meio = { x: p.x + dx / 2, y: p.y + dy / 2 };
+      bordas.push({ a: { x: meio.x - dy / 2, y: meio.y + dx / 2 }, b: { x: meio.x + dy / 2, y: meio.y - dx / 2 } });
+    }
+  }
+  c.tocar({ ms: 510, desenhar(t, _ms, pincel) {
+    const alpha = (1 - t) * .8;
+    for (const { a, b } of bordas) pincel.esticar('feixe', c.chao(a), c.chao(b), 3, { cor: 0xd8b6ff, aditivo: true, alpha });
+    for (const cel of celulas) {
+      if ((cel.x + cel.y) % 2) continue;
+      const q = c.chao(cel);
+      pincel.desenhar('runa2', q.x, q.y, { sx: .34, sy: c.iso ? .2 : .34, cor: 0xceadff, alpha, aditivo: true });
+    }
+  } });
+}
+
+function desenharVeiculo(c: CenaVfx, id: string, origem: P, celulas: readonly P[]): void {
+  if (id === 'etapa_glifos_arcanos') {
+    glifosDaArea(c, celulas);
+  } else if (id === 'etapa_saraivada') {
+    // Amostras da área vazia desenham a chuva; o acerto marca a flecha que realmente feriu.
+    const passo = Math.max(1, Math.ceil(celulas.length / 12));
+    celulas.forEach((cel, i) => {
+      if (i % passo) return;
+      cair(c, cel, 'flecha', 0xe4d1ad, { altura: 47, inclinacao: .27, ms: 140 + i % 4 * 15, tamanho: .69 });
+    });
+  } else if (id === 'etapa_onda_de_laminas') {
+    const destinos = new Map<number, P>();
+    for (const cel of celulas) {
+      const dx = cel.x - origem.x, dy = cel.y - origem.y;
+      if (!dx && !dy) continue;
+      const rumo = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+      const ant = destinos.get(rumo);
+      if (!ant || Math.hypot(dx, dy) > Math.hypot(ant.x - origem.x, ant.y - origem.y)) destinos.set(rumo, cel);
+    }
+    for (const cel of destinos.values()) {
+      const de = c.chao(origem), ate = c.chao(cel);
+      const angulo = Math.atan2(ate.y - de.y, ate.x - de.x) + Math.PI / 2;
+      tween(c, { textura: 'lamina', de: origem, para: cel, noChao: true, s: [.35, .79], a: [1, .12], rot: [angulo, angulo + .15], cor: 0xe1e8f1, ms: 285 });
+    }
+  } else if (id === 'etapa_grito_de_guerra') {
+    c.tocar({ ms: 390, desenhar(t, _ms, pincel) {
+      const q = c.tela(origem);
+      for (const lado of [-1, 1]) {
+        const raio = .35 + t * 1.3;
+        pincel.desenhar('onda_som', q.x + lado * t * 14, q.y - 15, { sx: raio * lado, sy: raio, cor: 0xffbc6b, alpha: 1 - t, aditivo: true });
+      }
+    } });
+  }
+}
+
+function noBeneficiario(c: CenaVfx, id: string, onde: () => P | null, ms: number): void {
+  c.tocar({ ms, desenhar(t, decorrido, pincel) {
+    const p = onde();
+    if (!p) return;
+    const q = c.chao(p);
+    const alpha = Math.min(1, (1 - t) * 9);
+    for (const lado of [-1, 1]) {
+      if (id === 'etapa_parede_de_escudos') {
+        const x = q.x + lado * 10, y = q.y - 10;
+        const placa = { sx: .31, sy: .57, rot: lado * .2, alpha };
+        pincel.desenhar('cristal', x, y, { ...placa, cor: 0x637687 });
+        pincel.desenhar('hexagono', x, y, { ...placa, cor: 0xe4c483 });
+        pincel.esticar('feixe', { x: x - lado * 2, y: y - 6 }, { x: x + lado * 2, y: y + 5 }, 2, { cor: 0xffedb4, alpha });
+      } else if (id === 'etapa_cerca_de_armadilhas') {
+        pincel.desenhar('gancho', q.x + lado * 8, q.y - 7, { sx: lado * .53, sy: .55, rot: lado * .3, cor: 0xe9d5a6, alpha });
+        pincel.desenhar('espinho', q.x + lado * 7, q.y - 10, { sx: .21, sy: .35, rot: -lado * .28, cor: 0xffedc3, alpha });
+        pincel.desenhar('elo', q.x + lado * 3, q.y - 2, { sx: .26, sy: .23, cor: 0xe4d4b6, alpha });
+      } else {
+        const passo = (decorrido % 520) / 520;
+        const erva = id === 'etapa_unguento_do_cacador';
+        pincel.desenhar(erva ? 'folha' : 'faisca', q.x + lado * (5 + passo * 4), q.y - 3 - passo * 5,
+          { sx: (erva ? .27 : .13) * lado, sy: .25, rot: lado * .6, cor: erva ? 0x90d77d : 0xfaca76, alpha: alpha * (1 - passo) });
+      }
+    }
+  } });
+}
 
 /** As etapas usam as células da simulação. Os sinais de cura, prisão e retorno dependem do destinatário do evento. */
 export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: (id: string) => P | null,
@@ -20,6 +115,18 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
   bus.on('impacto', ev => {
     const p = pos(ev.alvoId);
     if (!p) return;
+    if (impactoDoVeiculo(ev.habilidadeId) && !ev.falha && !ev.imune) {
+      const id = ev.habilidadeId;
+      if (id === 'etapa_saraivada' && ev.dano > 0) {
+        diretor.gesto(c => { cair(c, p, 'flecha', 0xf2ddaf, { altura: 19, inclinacao: .27, ms: 98, tamanho: .87 }); }, { de: null, em: p, cor: 0xf2ddaf });
+      } else if (ev.cura > 0 && (id === 'etapa_grito_de_guerra' || id === 'etapa_unguento_do_cacador')) {
+        const erva = id === 'etapa_unguento_do_cacador';
+        diretor.gesto(c => {
+          for (const lado of [-1, 1]) tween(c, { textura: erva ? 'gota_viva' : 'cintilar', de: { x: p.x + lado * .22, y: p.y }, subir: -16, s: [.41, .25], a: [1, 0], cor: erva ? 0x93df86 : 0xffca77, ms: 330 });
+        }, { de: null, em: p, cor: erva ? 0x93df86 : 0xffca77 });
+      }
+      return;
+    }
     if (ev.cura > 0 && ['ult_santuario', 'ult_renascer', 'ult_guardioes', 'ult_peregrino'].includes(ev.habilidadeId)) amparar(p);
     if ((ev.absorvidoEscudo ?? 0) > 0 && estado().entidades.find(e => e.id === ev.alvoId)?.efeitos.some(f => f.tipo === 'guardar_absorvido' && f.ateTick > ev.tick)) {
       diretor.gesto(c => { cupula(c, () => pos(ev.alvoId), 0xe1dbad, 190, 0.6); }, { de: null, em: p, cor: 0xe1dbad });
@@ -30,6 +137,19 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
   });
   bus.on('efeitoAplicado', ev => {
     if (ev.ateTick <= ev.tick || !ev.habilidadeId) return;
+    const id = ev.habilidadeId;
+    if (impactoDoVeiculo(id)) {
+      const aplica = (id === 'etapa_parede_de_escudos' && ev.tipo === 'escudo')
+        || (id === 'etapa_cerca_de_armadilhas' && ev.tipo === 'enraizado')
+        || (['etapa_grito_de_guerra', 'etapa_unguento_do_cacador'].includes(id) && ev.tipo === 'acelerado');
+      const p = pos(ev.alvoId);
+      if (aplica && p) diretor.gesto(c => { noBeneficiario(c, id, () => {
+        const st = estado();
+        const ativo = st.entidades.find(e => e.id === ev.alvoId)?.efeitos.some(f => f.tipo === ev.tipo && f.ateTick > st.tick);
+        return ativo ? pos(ev.alvoId) : null;
+      }, (ev.ateTick - ev.tick) * DT_MS); }, { de: null, em: p, cor: 0xe2c998 });
+      return;
+    }
     if (!ev.habilidadeId.startsWith('ult_') && ev.habilidadeId !== 'fusao_borda') return;
     const p = pos(ev.alvoId);
     if (!p) return;
@@ -73,7 +193,9 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
   });
   bus.on('faseLancada', ev => {
     const p = ev.origem;
-    if (ev.habilidadeId === 'fusao_borda') {
+    if (impactoDoVeiculo(ev.habilidadeId)) {
+      diretor.gesto(c => { desenharVeiculo(c, ev.habilidadeId, p, ev.celulas); }, { de: null, em: p, cor: 0xf0dfa4 });
+    } else if (ev.habilidadeId === 'fusao_borda') {
       diretor.gesto(c => {
         for (const cel of ev.celulas) {
           tween(c, { textura: 'elo', de: cel, noChao: true, s: [0.12, 0.43], a: [0.65, 0], cor: 0xc9a24a, ms: 230 });

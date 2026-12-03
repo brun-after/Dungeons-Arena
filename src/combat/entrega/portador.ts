@@ -32,7 +32,9 @@ export function adiaLancamento(hab: Habilidade): boolean {
 /** Este efeito de lançamento sai na chegada da forma (não a fase, nem o que move quem conjura). */
 export function chegaDepois(hab: Habilidade, ef: EfeitoCanonico): boolean {
   const reg = REGISTRO_EFEITOS[ef.tipo];
-  return adiaLancamento(hab) && reg.aoLancar && reg.fluxo !== 'fase' && ef.em !== 'conjurador' && !reg.deslocaConjurador;
+  const terrenoNaMira = hab.politicaImpacto === 'proprio' && hab.politicaAlvo === 'celula' &&
+    (ef.tipo === 'campo_veneno' || ef.tipo === 'campo_cura' || ef.tipo === 'muralha_pedra');
+  return adiaLancamento(hab) && (reg.aoLancar || terrenoNaMira) && reg.fluxo !== 'fase' && ef.em !== 'conjurador' && !reg.deslocaConjurador;
 }
 
 /** Marca os projéteis da forma como portadores: o do contato leva o alvo; o da célula, a chegada. */
@@ -69,7 +71,7 @@ export function chegarPortador(estado: EstadoJogo, ctx: ContextoSimulacao, p: Pr
   const dono = buscarEntidade(estado, p.donoId);
   if (p.chegada === 'efeitos' && dono && vivo(dono)) {
     for (const ef of hab.efeitos) {
-      if (chegaDepois(hab, ef)) aplicarEfeito(estado, ctx, dono, ef, { habilidadeId: hab.id, id: dono.id, x: dono.x, y: dono.y }, destino, saida);
+      if (chegaDepois(hab, ef)) aplicarEfeito(estado, ctx, dono, ef, { habilidadeId: hab.id, acaoId: p.acaoId, id: dono.id, x: dono.x, y: dono.y }, destino, saida);
     }
   }
   if (!p.portaAlvoId) return hab.politicaImpacto !== 'area';

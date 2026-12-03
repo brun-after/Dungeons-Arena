@@ -9,6 +9,7 @@ export function sinalDoEstado(f: Pick<EfeitoAtivo, 'tipo' | 'habilidadeId'>): st
     case 'dano_periodico': return f.habilidadeId === 'marca_de_area' ? 'glifo_sombrio' : undefined;
     case 'aparando': return f.habilidadeId === 'postura_de_aparo' ? 'guarda' : undefined;
     case 'contragolpe': return f.habilidadeId === 'contragolpe' ? 'resposta' : undefined;
+    case 'presagio': return f.habilidadeId === 'pressagio' ? 'pressagio' : undefined;
     case 'silenciar': return f.habilidadeId === 'mente_partida' || f.habilidadeId === 'toque_silente' ? 'silencio' : undefined;
     case 'resfriado': return f.habilidadeId === 'toque_glacial' || f.habilidadeId === 'estilhaco_gelido' ? 'frio' : undefined;
     case 'cego': return f.habilidadeId === 'toque_do_vazio' ? 'iris' : undefined;
@@ -61,6 +62,7 @@ export function desenharEstadoDoBestiario(g: Graphics, sinal: string, q: Celula,
     case 'frio':
       for (const d of [-7,0,7]) g.poly([x+d-3,y+2,x+d-1,y-5-Math.abs(d)*0.4,x+d+4,y+2]).fill(0xa4e2f0).stroke({ width: 1, color: 0xf1fbfc });
       break;
+    case 'pressagio':
     case 'iris': {
       const abertura = 1.8 + 0.6*Math.cos(fase);
       g.ellipse(x,topo,8,4.5).stroke({ ...traco, color: 0xc4a9da });

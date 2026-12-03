@@ -1,5 +1,6 @@
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
+import { corpoDaEntrega } from './materia-da-entrega';
 import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
 import { teiaNaLuz } from '../combat/visibilidade-teia';
 import { celulasDoFenomeno } from '../combat/fusao/figura';
@@ -199,7 +200,7 @@ export class CamadaTelegrafia {
     const altura = proj.visao === 'iso' ? CELULA_PX * 0.45 : 0;
     const particulas = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     for (const p of estado.projeteis) {
-      if (ehArmadilhaDeLivro(p.habilidadeId)) continue;
+      if (ehArmadilhaDeLivro(p.habilidadeId) || p.rota && (corpoDaEntrega(p.habilidadeId) || p.habilidadeId === 'chuva_de_flechas' && p.rota.tipo === 'queda')) continue;
       const avanco = (p.velocidade * alpha * DT_MS) / 1000;
       const c = centroDaCelula(p.x + p.dirX * avanco, p.y + p.dirY * avanco);
       const { x, y: yChao } = proj.projetar(c.x, c.y);

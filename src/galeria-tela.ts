@@ -146,7 +146,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   espectral.selecionar(false);
   palco.entidades.addChild(espectral.corpo);
   let boneco: P = { ...BONECO_INICIAL };
-  let flecha: { tipo: 'madeira' | 'vento'; pos: P } | undefined;
+  let flecha: { tipo: NonNullable<ReturnType<typeof tipoDaFlecha>>; pos: P } | undefined;
   const posicoes = (id: string): P | null => (id === 'conjurador' ? diretor.ponto('conjurador', CONJURADOR) : id === 'boneco' ? diretor.ponto('boneco', boneco) : null);
   diretor.definirPosicoes(posicoes);
 

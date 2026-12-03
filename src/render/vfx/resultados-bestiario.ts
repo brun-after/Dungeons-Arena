@@ -95,6 +95,13 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
     tween(c, { textura: 'estilhaco', de: ev, para: ponta, cor: 0xc8efdd, s: [0.55,0.09], ms: 110 });
   });
   bus.on('efeitoResultado', ev => {
+    if (ev.tipo === 'consumir' && ev.habilidadeId === 'incinerar' && ev.dano > 0) {
+      const alvo = pos(ev.alvoId);
+      if (alvo) for (const lado of [-1, 1]) {
+        const ponta = { x: alvo.x + lado * 0.32, y: alvo.y - 0.16 };
+        tween(diretor.cena(), { textura: 'chama2', de: ponta, para: alvo, s: [0.62, 0.13], sy: [0.9, 0.35], cor: 0xff9938, a: [0.9, 0], ms: 360, subir: -14 });
+      }
+    }
     if (ev.cura > 0 && ev.presaDoDreno && (ev.habilidadeId === 'raio_vampirico' || ev.habilidadeId === 'cura_trevas')) {
       const presa = pos(ev.presaDoDreno), portador = pos(ev.alvoId);
       if (presa && portador) {
@@ -132,7 +139,13 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
   });
   bus.on('deslocado', ev => {
     const de = { x: ev.deX, y: ev.deY }, ate = { x: ev.paraX, y: ev.paraY };
-    if (ev.habilidadeId === 'leitura_atrair' && ev.causa === 'puxao') tween(diretor.cena(), { textura: 'elo', de, para: ate, cor: 0xd8bd9a, ms: 180, s: [0.5,0.19] });
+    if (ev.habilidadeId === 'leitura_atrair' && ev.causa === 'puxao') {
+      const c = diretor.cena();
+      for (let i = 0; i < 5; i++) {
+        const t = i / 5, elo = { x: de.x + (ate.x - de.x)*t, y: de.y + (ate.y - de.y)*t };
+        tween(c, { textura: 'elo', de: elo, para: ate, cor: 0xe5c5a4, ms: 250, s: [0.44,0.18] });
+      }
+    }
     if (ev.habilidadeId === 'salto_do_duende' && ev.causa === 'avanco') {
       const c = diretor.cena();
       const atrasoMs = diretor.deslizes.duracao('avanco', de, ate, ev.ms);

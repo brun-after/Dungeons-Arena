@@ -126,7 +126,15 @@ export const FOGO = {
       c.marca('queimado', a.origem.x, a.origem.y, 0x1a1210, r * 2.4, 2400);
     },
   },
-  /** Incinerar: o pilar de fogo que irrompe do chão sob o alvo. */
+  incinerar: {
+    familia: 'fogo',
+    conjuracao: [brasas(2)],
+    impacto: [brasas(2, { escala: [0.25, 0.07], velocidade: [25, 65] })],
+    aoAcertar: (c, a) => {
+      if (a.indice === 0) tween(c, { textura: 'chama0', quadros: QUADROS_CHAMA, de: a.ate, s: [0.42, 0.18], sy: [0.76, 0.43], a: [0.95, 0], cor: 0xff7633, ms: 420, subir: -8 });
+    },
+  },
+  /** Pilar de fogo que irrompe do chão sob o alvo. */
   pilar_de_fogo: {
     familia: 'fogo',
     conjuracao: MAO_EM_CHAMAS,

@@ -5,7 +5,7 @@ import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { armadilhaExposta } from '../armadilhas-visual';
 import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
-import type { P } from './cena';
+import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { mordida } from './familias/classes';
 import { assinaturaDe } from './resolver';
@@ -13,6 +13,32 @@ import { assinaturaDe } from './resolver';
 const ESTADOS_DAS_CLASSES = new Set(['comando_sepulcral', 'mortalha_funebre', 'desafio', 'garras_cegantes', 'vigia', 'grito_do_falcao', 'flecha_explosiva', 'retorno_ao_punho', 'marca_do_cacador']);
 const FASES_DE_CLASSE = new Set(['brado_onda', 'brado_onda_frenesi', 'contragolpe_arco', 'contragolpe_giro', 'piscar_eco', 'presa_dupla_falcao', 'anel_de_chamas_pulso']);
 export const chegadaDeClasse = (id: string) => id === 'sobrecarga_arcana' || id === 'chuva_de_flechas';
+
+export const areaArqueira = (id: string) => id === 'flecha_explosiva' || id === 'tiro_em_leque';
+export const impactoDeArqueiro = (id: string) => areaArqueira(id) || id === 'chuva_de_flechas' || id === 'flecha_perfurante' || id === 'olho_de_aguia';
+
+function flechasDaArea(c: CenaVfx, origem: P, mira: P, celulas: readonly P[], leque: boolean): void {
+  let destinos = [mira];
+  if (leque) {
+    const borda = new Map<number, P>();
+    for (const p of celulas) {
+      const dx = p.x - origem.x, dy = p.y - origem.y;
+      if (!dx && !dy) continue;
+      const angulo = Math.round(Math.atan2(dy, dx) * 10);
+      const anterior = borda.get(angulo);
+      if (!anterior || Math.hypot(dx, dy) > Math.hypot(anterior.x - origem.x, anterior.y - origem.y)) borda.set(angulo, p);
+    }
+    destinos = [...borda.values()];
+  }
+  c.tocar({ ms: 230, desenhar(t, _ms, pincel) {
+    const de = c.tela(origem);
+    for (const p of destinos) {
+      const ate = c.tela(p), dx = ate.x - de.x, dy = ate.y - de.y;
+      const k = Math.min(1, t * 1.6);
+      pincel.desenhar('flecha', de.x + dx * k, de.y + dy * k, { rot: Math.atan2(dy, dx) + Math.PI / 2, sx: .88, cor: leque ? 0xe9d29f : 0xd6e1e4, alpha: Math.min(1, (1 - t) * 4) });
+    }
+  } });
+}
 
 export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, diretor: DiretorVfx, habilidades: BuscaHabilidade, pos: (id: string) => P | null, idLocal: string): void {
   const entidade = (id: string) => estado().entidades.find(e => e.id === id);
@@ -61,6 +87,12 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
     } });
   });
   bus.on('faseLancada', ev => {
+    if (areaArqueira(ev.habilidadeId)) {
+      const c = diretor.cena();
+      flechasDaArea(c, ev.origem, ev.mira, ev.celulas, ev.habilidadeId === 'tiro_em_leque');
+      if (ev.habilidadeId === 'flecha_explosiva') ondaDeChoque(c, ev.mira, 0x9fb8bf, .82, 260, 'onda_som');
+      return;
+    }
     if (!chegadaDeClasse(ev.habilidadeId) && !FASES_DE_CLASSE.has(ev.habilidadeId)) return;
     const h = habilidades(ev.chave);
     if (!h || !ev.celulas.length) return;
@@ -110,6 +142,17 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   bus.on('efeitoAplicado', ev => {
     const h = ev.habilidadeId;
     const p = pos(ev.alvoId);
+    if (h === 'olho_de_aguia' && p && ev.tipo === 'critico_garantido' && ev.ateTick > ev.tick) {
+      const c = diretor.cena();
+      c.tocar({ ms: (ev.ateTick - ev.tick) * DT_MS, desenhar: (_t, _ms, pincel) => {
+        const lugar = pos(ev.alvoId), e = entidade(ev.alvoId);
+        if (!lugar || !e || e.morto || !e.efeitos.some(f => f.tipo === ev.tipo && f.ateTick > estado().tick)) return false;
+        const cabeca = c.tela(c.ondeEsta(e.id) ?? lugar);
+        pincel.desenhar('olho', cabeca.x, cabeca.y - 27, { sx: .56, sy: .36, cor: 0xffdc81, alpha: .9 });
+        return true;
+      } });
+      return;
+    }
     if (!p || !h || !ESTADOS_DAS_CLASSES.has(h)) return;
     const c = diretor.cena();
     if (h === 'comando_sepulcral' && ev.tipo === 'bonus_dano' && entidade(ev.alvoId)?.invocacao) brotar(c, p, 'olho', 0xab95d3, 0.58, 250);

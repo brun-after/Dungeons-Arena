@@ -126,6 +126,16 @@ const impactosEm = (saida: readonly EventoSimulacao[], id: string) => saida.filt
 const projeteisDe = (estado: EstadoJogo) => estado.projeteis.filter((p) => p.habilidadeId === 'teste_entrega');
 
 describe('a entrega no núcleo', () => {
+  it.each(['campo_fogo', 'campo_gelo', 'campo_trevas', 'campo_veneno', 'campo_sagrado'])('a salva de %s forma um único campo onde chega', id => {
+    const c = cena({ cadencia: 'salva', quantidade: 3 }, id);
+    const mira = { x: 6, y: 5 };
+    expect(c.lancar(null, mira)).toBe(true);
+    expect(c.estado.camposTaticos ?? []).toHaveLength(0);
+    c.passar(1500);
+    expect(c.estado.camposTaticos).toHaveLength(1);
+    expect(c.estado.camposTaticos?.[0]).toMatchObject({ ...mira, tipo: id === 'campo_sagrado' ? 'cura' : 'veneno' });
+  });
+
   it('a parábola passa por cima de quem está no caminho e acerta onde cai', () => {
     const c = cena({ trajetoria: 'parabola' });
     const noCaminho = c.inimigo('a', 5, 5);

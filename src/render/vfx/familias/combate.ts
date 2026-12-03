@@ -20,11 +20,12 @@ const FLECHA_CORPO = [em({ textura: 'flecha', quantidade: 1, vidaMs: [40, 50], d
 
 /** A onda de som: três arcos que crescem para fora, em volta de quem grita. */
 function ondasDeSom(c: Parameters<NonNullable<DefAssinatura['naArea']>>[0], em2: { x: number; y: number }, cor: number, raio: number): void {
-  for (let i = 0; i < 3; i++) ondaDeChoque(c, em2, cor, raio * (0.6 + i * 0.25), 420, 'choque', false);
-  const n = 8;
+  ondaDeChoque(c, em2, cor, raio, 320, 'choque', false);
+  const n = 5;
   for (let i = 0; i < n; i++) {
     const ang = (i / n) * Math.PI * 2;
-    tween(c, { textura: 'onda_som', de: em2, para: { x: em2.x + Math.cos(ang) * raio, y: em2.y + Math.sin(ang) * raio }, s: [0.4, 1], a: [1, 0], rot: [ang + Math.PI / 2, ang + Math.PI / 2], cor, aditivo: true, ms: 420, curva: sai });
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    tween(c, { textura: 'onda_som', de: { x: em2.x + dx * 0.4, y: em2.y + dy * 0.4 }, para: { x: em2.x + dx * raio, y: em2.y + dy * raio }, s: [0.24, 0.62], a: [0.85, 0], rot: [ang + Math.PI / 2, ang + Math.PI / 2], cor, ms: 300, curva: sai });
   }
 }
 
@@ -85,13 +86,14 @@ export const COMBATE = {
     camera: 'leve',
     naArea: (c, a) => {
       const centro = () => c.ondeEsta(a.atorId) ?? a.origem;
-      orbitar(c, centro, 'arco_golpe', 0xf4f0e8, { n: 3, raio: Math.max(0.9, a.raio * 0.8), ms: 420, voltas: 1.6, tamanho: 1.1, aditivo: true, rastro: 2 });
-      c.particulas.emitirLista([VENTO(12, { forma: 'espiral', raio: Math.max(1, a.raio) * PX * 0.7 }), poeira(8, { raio: Math.max(1, a.raio) * PX * 0.5 })], a.origem.x, a.origem.y, a.cor);
+      orbitar(c, centro, 'lamina', 0xc8c4b5, { n: 1, raio: Math.max(0.9, a.raio * 0.8), ms: 420, voltas: 1.4, tamanho: 0.72, tangente: true, rastro: 1 });
+      c.particulas.emitirLista([VENTO(4, { forma: 'espiral', aditivo: false, escala: [0.26, 0.08], raio: Math.max(1, a.raio) * PX * 0.7 }), poeira(4, { raio: Math.max(1, a.raio) * PX * 0.65 })], a.origem.x, a.origem.y, a.cor);
     },
   },
   /** Brado: ondas de som visíveis saem de quem grita, e o chão treme. */
   brado: {
     familia: 'fisico',
+    conjuracao: [],
     impacto: [ESTRELINHAS(2)],
     camera: 'leve',
     naArea: (c, a) => { ondasDeSom(c, a.origem, a.cor, Math.max(1.5, a.raio)); },
@@ -193,7 +195,7 @@ export const COMBATE = {
   flecha_perfurante: {
     familia: 'arqueiro',
     corpo: [em({ textura: 'flecha', quantidade: 1, vidaMs: [40, 50], direcao: 'orientada', escala: [0.95, 0.95], alpha: [1, 0.85], cor: 0xf0e0b0 }), em({ textura: 'feixe', quantidade: 1, vidaMs: [60, 90], direcao: 'orientada', escala: [0.5, 0.5], alpha: [0.5, 0], aditivo: true, cor: null })],
-    rastro: [em({ textura: 'faisca', quantidade: 3, vidaMs: [240, 360], velocidade: [-40, -10], direcao: 'orientada', abertura: 0.05, escala: [0.8, 0.2], alpha: [0.8, 0], aditivo: true, raio: 1, cor: null })],
+    rastro: [em({ textura: 'pena', quantidade: 1, vidaMs: [65, 100], velocidade: [-14, -5], direcao: 'orientada', escala: [.16, .06], alpha: [.55, 0], cor: 0xcab590 })],
     impacto: [LASCAS(8), SANGUE(3)],
   },
   /** Chuva de flechas: a salva sobe e cai inclinada na área, com pó onde crava. */
@@ -259,8 +261,10 @@ export const COMBATE = {
     familia: 'arqueiro',
     impacto: [em({ textura: 'cintilar', quantidade: 3, vidaMs: [300, 500], escala: [0.1, 0.4], curvaEscala: 'pulso', alpha: [1, 0], aditivo: true, raio: 10, cor: null })],
     emSi: (c, a) => {
-      tween(c, { textura: 'olho', de: { x: a.pos.x, y: a.pos.y - 1 }, s: [0.4, 1], sy: [0.05, 0.85], a: [1, 0], cor: 0xf4c430, aditivo: true, ms: 800, curva: elastica });
-      tween(c, { textura: 'choque', de: a.pos, s: [3.2, 1], a: [0.1, 0.7], cor: 0xf4c430, aditivo: true, ms: 420, curva: sai });
+      c.tocar({ ms: 450, desenhar(t, _ms, pincel) {
+        const q = c.tela(c.ondeEsta(a.id) ?? a.pos);
+        pincel.desenhar('olho', q.x, q.y - 27, { sx: .65, sy: .3 + Math.sin(t * Math.PI) * .17, cor: 0xf7d97a, alpha: 1 - t });
+      } });
     },
   },
   /** Teia: a rede que gira no voo e se abre grudando no alvo. */
@@ -375,8 +379,7 @@ export const COMBATE = {
     familia: 'falcao',
     impacto: [SANGUE(4), PENAS(2)],
     aoAcertar: (c, a) => {
-      arcoDeGolpe(c, a.de, a.ate, a.cor, 0.9, 1, 160);
-      c.tocar({ ms: 1, atrasoMs: 90, desenhar: () => false, aoFim: () => { arcoDeGolpe(c, a.de, a.ate, a.cor, 0.9, -1, 160); } });
+      arcoDeGolpe(c, a.de, a.ate, a.cor, 0.48, 1, 125);
     },
   },
   /** Furacão: a coluna de vento girando, levando penas e poeira para cima. */

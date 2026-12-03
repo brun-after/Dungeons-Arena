@@ -61,6 +61,16 @@ export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolea
     ondaDeChoque(d.cena(), area.mira, area.cor, area.raio + .3, 330);
     return true;
   }
+  if (h.id === 'chuva_raio') {
+    const c = d.cena();
+    const celulas = area.celulas.length ? area.celulas : [area.mira];
+    const passo = Math.max(1, Math.ceil(celulas.length / (c.reduzido ? 3 : 7)));
+    for (let i = 0; i < celulas.length; i += passo) {
+      const p = celulas[i];
+      if (p) tween(c, { textura: 'arco', de: p, cor: area.cor, s: [0.42,0.12], a: [0.95,0], ms: 135, atrasoMs: (i % 3)*30, noChao: true });
+    }
+    return true;
+  }
   if (h.id === 'chuva_veneno' || h.id === 'grito_trevas' || h.id === 'nova_sagrado') return true;
   if (nucleoDe(h.id) === 'detonar') {
     brotar(d.cena(), area.mira, 'feixe', area.cor, 1, 370, true);
@@ -78,6 +88,10 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
   if (ehPosturaElemental(h.id)) return true;
   if (ev.falha || ev.imune || ev.absorveu) return true;
   const c = d.cena();
+  if (h.id === 'fragmentos_gelo' || h.id === 'chuva_raio' || h.id === 'feixe_raio') {
+    if (ev.dano > 0) tween(c, { textura: h.id === 'fragmentos_gelo' ? 'estilhaco' : 'arco', de: a.ate, cor: a.cor, s: [0.48, 0.12], a: [0.9, 0], ms: 130 });
+    return true;
+  }
   if (ev.saltoDeId && a.de) {
     feixe(c, a.de, a.ate, a.cor, .12, 190);
     clarao(c, a.ate, a.cor, .6, 135);
