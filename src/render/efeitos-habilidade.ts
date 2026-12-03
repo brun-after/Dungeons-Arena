@@ -2,6 +2,7 @@ import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario, prepar
 import { armadilhaDoBestiario } from './bestiario-chao';
 import { sinalDoEstado } from './estados-bestiario';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
+import { vooDeMateria } from './materia-em-voo';
 // Efeitos de habilidade (§2.16, §5.3 das sugestões, D-056). Marco 12 (14/10/2026). Só lê eventos e estado:
 // - conjuração: do `acaoIniciada` até o `lancamentoTick` (a telegrafia continua sendo a barra);
 // - viagem: rastro do projétil em voo;
@@ -220,10 +221,6 @@ export class EfeitosDeHabilidade {
         this.areas.set(ev.acaoId, { chave: ev.chave, atorId: lancador, origem: ator, mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo ? { raioCombo: ev.raioCombo } : {}), ateTick: ev.lancamentoTick, ...(h.politicaImpacto === 'proprio' ? { emSi: true } : {}), ...(classe ? { ultimate: true } : {}) });
       }
       if (!h) return;
-      if (this.o.comum?.(h.id)?.nucleo === 'maldicao') {
-        const origem = posComum(lancador);
-        if (origem) this.o.diretor.nucleo('maldicao', { de: origem, em: origem, cor: visualDe(h).cor, raio: 0 });
-      }
       // D-124: a ultimate conjura no círculo com a runa da classe.
       if (classe) this.o.diretor.circuloDaUltimate(ev.atorId, classe, visualDe(h).cor, (ev.lancamentoTick - ev.tick) * DT_MS);
       const chuvaDeCinzas=h.tags.includes('gerada') && h.elemento==='fogo' && h.tipoArea==='quadrado';
@@ -445,7 +442,7 @@ export class EfeitosDeHabilidade {
     }
     for (const pr of estado.projeteis) {
       if (pr.var?.distanciaDoArco) continue;
-      if (ehArmadilhaDeLivro(pr.habilidadeId) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
+      if (ehArmadilhaDeLivro(pr.habilidadeId) || vooDeMateria(pr) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;
       if (agoraMs - (this.ultimoRastro.get(pr.id) ?? 0) < INTERVALO_RASTRO_MS) continue;

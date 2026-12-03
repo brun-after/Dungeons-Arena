@@ -1,5 +1,18 @@
 # Direção de arte e jogabilidade das habilidades sem fusão
 
+## Revisão dos feixes e das áreas persistentes
+
+Na versão anterior, a conjuração de Praga ligava a mira ao alvo, e o gesto de maldição desenhava um risco branco na mão. Pântano tóxico sobrepunha grãos, colunas de luz e uma grade no piso. As capturas desta revisão acompanham a conjuração, o voo, o primeiro acerto e o fim do efeito no cliente do jogo.
+
+| Magia | Leitura em combate | Qualidade alta | Qualidade mínima |
+| --- | --- | --- | --- |
+| Praga | Esporos verdes saem da mão, chegam à presa e deixam nela o envenenamento. | [Ver sequência](imagens/revisao-feixes-e-campos/praga-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/praga-minimo.webp) |
+| Pântano tóxico | As bolsas caem e formam lodo com bolhas. O piso reaparece quando o campo expira, enquanto a vítima ainda carrega o veneno. | [Ver sequência](imagens/revisao-feixes-e-campos/pantano-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/pantano-minimo.webp) |
+| Sopro gélido | Uma baforada se alarga em direção à vítima, com névoa e lascas de gelo. | [Ver sequência](imagens/revisao-feixes-e-campos/sopro-gelido-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/sopro-gelido-minimo.webp) |
+| Solo consagrado | Um selo dourado delimita a região em que o aliado recebe cura. | [Ver sequência](imagens/revisao-feixes-e-campos/solo-consagrado-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/solo-consagrado-minimo.webp) |
+
+## Registro da auditoria original
+
 As imagens abaixo registram o catálogo da [revisão original](https://github.com/brun-after/Dungeons-Arena/tree/536be2e33e1c27a0f8e459b9c55c4148c1fdd708). Depois dela, o catálogo passou de 109 para 105 livros comuns. Fio de luz, Forma de pedra, Esqueleto e Estouro de brasas saíram da progressão. Feixe de luz, Pele de pedra, Erguer mortos e Chuva de meteoros preservam essas funções. Erguer mortos continua exclusivo do Necromante. Personagens que já haviam investido no livro comum Esqueleto recebem Sombra, invocação comum, no mesmo rank.
 
 **Resultado da revisão individual — 408 fichas examinadas.** A direção aceitou 390 ações, comandos e etapas no cenário descrito em cada linha. As outras 18 são passivas sem conjuração própria. Um aceite de etapa isolada vale para o gesto e o resultado que aparecem naquela cena. As diferenças de classe, equipamento, alvo, ponto de vista e semente que limitam um veredito estão registradas na ficha correspondente.

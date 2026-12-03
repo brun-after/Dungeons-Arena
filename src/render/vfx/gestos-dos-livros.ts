@@ -1,9 +1,25 @@
 import type { DiretorVfx } from './diretor';
-import type { AreaVfx, P } from './cena';
+import type { AreaVfx, CenaVfx, P } from './cena';
+import type { Elemento } from '../../combat/elementos';
 import type { NomeTextura } from './pincel';
-import { orbitar, tween } from './blocos';
+import { orbitar, relampago, tween } from './blocos';
+
+/** Um único salto confirmado. A matéria sai da presa anterior e a seguinte recebe o impacto. */
+export function saltoDoLivro(c: CenaVfx, elemento: Elemento | null, de: P, ate: P, cor: number): void {
+  if (elemento === 'raio') {
+    relampago(c, () => de, () => ate, cor, 180, .65);
+    return;
+  }
+  const textura = elemento === 'trevas' ? 'alma' : elemento === 'psiquico' ? 'onda_som' : elemento === 'veneno' ? 'gota_viva' : 'cintilar';
+  const n = c.reduzido ? 1 : 3;
+  for (let i = 0; i < n; i++) {
+    tween(c, { textura, de, para: ate, s: [.31, .16], a: [.92, .6], cor, ms: 145 + i*22, atrasoMs: i*35, subir: -(n-1-i)*2 });
+  }
+}
 
 const PREPAROS: Readonly<Record<string, readonly [NomeTextura, number]>> = {
+  maldicao_veneno: ['bolha', 0x84a357], maldicao_trevas: ['alma', 0x8d79a2],
+  maldicao_psiquico: ['olho', 0xc198b7], maldicao_sagrado: ['runa2', 0xd8c182],
   dreno_psiquico: ['elo', 0xab76ae], prisao_psiquico: ['elo', 0xc594c6], marca_psiquico: ['mira_alvo', 0xbb8bb8],
   grito_fisico: ['onda_som', 0xbda990], grito_sagrado: ['onda_som', 0xc9b883], nova_sagrado: ['runa2', 0xc9ba82],
   recuo_fisico: ['lasca', 0x998b76], recuo_gelo: ['estilhaco', 0x87b7cc], recuo_psiquico: ['runa1', 0xae86bb],
@@ -13,7 +29,9 @@ export function prepararLivro(d: DiretorVfx, id: string, p: P): boolean {
   const sinal = PREPAROS[id];
   if (!sinal) return false;
   const [textura, cor] = sinal;
-  tween(d.cena(), { textura, de: { x: p.x + 0.26, y: p.y - 0.27 }, cor, s: [0.18, 0.34], a: [0.8, 0], ms: 175, subir: -2 });
+  if (id === 'maldicao_veneno') {
+    for (const lado of [-1, 1]) tween(d.cena(), { textura, de: {x:p.x+.16*lado, y:p.y-.12}, cor, s:[.12,.28], a:[.85,0], subir:-7, ms:235, atrasoMs:lado===1?65:0 });
+  } else tween(d.cena(), { textura, de: { x: p.x + 0.26, y: p.y - 0.27 }, cor, s: [0.18, 0.34], a: [0.8, 0], ms: 175, subir: -2 });
   return true;
 }
 

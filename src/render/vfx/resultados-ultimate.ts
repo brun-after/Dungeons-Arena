@@ -2,7 +2,7 @@ import type { EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
-import { arcoDeGolpe, cair, circuloNoChao, cupula, feixe, ondaDeChoque, tween } from './blocos';
+import { arcoDeGolpe, cair, circuloNoChao, corrente, cupula, ondaDeChoque, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 
@@ -220,8 +220,8 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
     const de = { x: ev.deX, y: ev.deY };
     const fonte = pos(ev.origemId);
     if (fonte) diretor.gesto(c => {
-      feixe(c, de, fonte, 0xbfcbd6, 0.45, 240);
-      tween(c, { textura: 'gancho', de, para: { x: ev.paraX, y: ev.paraY }, s: [0.75, 0.42], a: [1, 0], cor: 0xd6dfdf, ms: 240 });
+      corrente(c, { de: () => fonte, ate: () => de, ponta: 'gancho', cor: 0x9c9e9a,
+        vooMs: 12, presoMs: 32, recolheMs: 205 });
     }, { de: null, em: de, cor: 0xbfcbd6 });
   });
   bus.on('faseLancada', ev => {

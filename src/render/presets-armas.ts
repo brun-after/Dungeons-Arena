@@ -55,11 +55,11 @@ export const PRESETS_ARMAS: Readonly<Record<NomePresetArma, readonly Emissao[]>>
     { ...poeira, quantidade: 3, escala: [0.3, 0.8] },
   ],
   golpe_estocada: [
-    { textura: 'faisca', quantidade: 3, vidaMs: [160, 220], velocidade: [220, 320], direcao: 'orientada', abertura: 0.05, gravidade: 0, escala: [1.6, 0.4], alpha: [1, 0], aditivo: true, raio: 1, cor: null, arrasto: 0.6 },
+    { textura: 'faisca', quantidade: 1, vidaMs: [90, 135], velocidade: [45, 80], direcao: 'orientada', abertura: 0.14, gravidade: 60, escala: [0.29, 0.08], alpha: [0.82, 0], aditivo: false, raio: 1, cor: 0xdad9c8, arrasto: 1 },
     { textura: 'lasca', quantidade: 4, vidaMs: [200, 340], velocidade: [80, 160], direcao: 'orientada', abertura: 0.5, gravidade: 300, escala: [0.45, 0.25], alpha: [1, 0], aditivo: false, raio: 2, cor: 0xc9b79c },
   ],
   golpe_estocada_rapida: [
-    { textura: 'faisca', quantidade: 4, vidaMs: [110, 170], velocidade: [200, 300], direcao: 'orientada', abertura: 0.25, gravidade: 0, escala: [1.1, 0.3], alpha: [1, 0], aditivo: true, raio: 3, cor: null, arrasto: 0.6 },
+    { textura: 'faisca', quantidade: 2, vidaMs: [75, 125], velocidade: [36, 74], direcao: 'orientada', abertura: 0.32, gravidade: 60, escala: [0.2, 0.06], alpha: [0.8, 0], aditivo: false, raio: 2, cor: 0xdac599, arrasto: 1 },
   ],
   golpe_faiscas: [faiscaDoMetal],
   // As formas da arma por cima do golpe.

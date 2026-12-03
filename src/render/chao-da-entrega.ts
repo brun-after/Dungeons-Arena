@@ -49,33 +49,34 @@ export class ChaoDaEntrega {
     for (const id of this.pulso.keys()) if (!vivos.has(id)) this.pulso.delete(id);
   }
 
-  desenhar(s: Solo, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number): void {
+  desenhar(s: Solo, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number, reduzido = false): void {
     const nasceu = this.nasceu.get(s.id) ?? agoraMs;
     this.nasceu.set(s.id, nasceu);
-    const idade = agoraMs - nasceu;
+    const idade = reduzido ? Infinity : agoraMs - nasceu;
+    const tempoVisual = reduzido ? 0 : agoraMs;
     const raio = 0.45 + s.raio;
     if (s.entrega === 'erupcao') {
-      this.erupcao(s, raio, cor, agoraMs);
+      this.erupcao(s, raio, elemento, cor, agoraMs, reduzido);
       return;
     }
     switch (elemento) {
       case 'gelo':
         this.geada(s, raio, cor);
-        this.cristais(s, raio, cor, idade, agoraMs, false);
+        this.cristais(s, raio, cor, idade, tempoVisual, false);
         return;
       case 'terra':
         this.manchar(s, raio, escurecer(cor, 0.4), 0.2);
-        this.cristais(s, raio, cor, idade, agoraMs, true);
+        this.cristais(s, raio, cor, idade, tempoVisual, true);
         return;
       case 'fogo':
-        this.brasa(s, raio, cor, agoraMs);
+        this.brasa(s, raio, cor, tempoVisual);
         return;
       case 'veneno':
-        this.borbulhar(s, raio, cor, agoraMs);
+        this.borbulhar(s, raio, cor, tempoVisual);
         return;
       default:
         this.manchar(s, raio, cor, 0.12);
-        this.anel(s, raio, cor, agoraMs);
+        this.anel(s, raio, cor, tempoVisual);
     }
   }
 
@@ -92,8 +93,16 @@ export class ChaoDaEntrega {
 
   private manchar(s: Solo, raio: number, cor: number, alfa: number): void {
     const c = centroDaCelula(s.x, s.y);
-    this.o.chao.circle(c.x, c.y, raio * CELULA_PX).fill({ color: cor, alpha: alfa });
-    this.o.chao.circle(c.x, c.y, raio * CELULA_PX * 0.6).fill({ color: cor, alpha: alfa * 0.6 });
+    const fase = hash01(s.id, 167) * Math.PI * 2;
+    for (const escala of [1, 0.91, 0.75]) {
+      const contorno: number[] = [];
+      for (let i = 0; i < 36; i++) {
+        const a = i * Math.PI / 18;
+        const r = raio * CELULA_PX * escala * (0.95 + 0.033 * Math.sin(3*a + fase) + 0.025 * Math.cos(7*a - fase));
+        contorno.push(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r);
+      }
+      this.o.chao.poly(contorno).fill({ color: cor, alpha: alfa * 0.65 });
+    }
   }
 
   /** Rachaduras que saem do centro, quebradas em dois joelhos sorteados. */
@@ -187,7 +196,7 @@ export class ChaoDaEntrega {
 
   /** O chão envenenado: a poça e as bolhas que sobem, crescem e estouram. */
   private borbulhar(s: Solo, raio: number, cor: number, agoraMs: number): void {
-    this.manchar(s, raio, cor, 0.15);
+    this.manchar(s, raio, 0x354c31, 0.39);
     const g = this.o.ar;
     const n = 6 + s.raio * 3;
     for (let i = 0; i < n; i++) {
@@ -195,10 +204,14 @@ export class ChaoDaEntrega {
       const b = this.naTela(s, hash01(s.id, i) * Math.PI * 2, Math.sqrt(hash01(s.id, 200 + i)) * raio * 0.8);
       if (fase < 0.85) {
         const r = 1.5 + 4.5 * (fase / 0.85);
-        g.circle(b.x, b.y - r - fase * 3, r).stroke({ width: 1, color: clarear(cor, 0.5), alpha: 0.75 }).fill({ color: cor, alpha: 0.25 });
+        const y = b.y - r * 0.6;
+        g.ellipse(b.x, y, r, r * 0.78).fill({ color: 0x566a39, alpha: 0.86 });
+        const borda = r*0.55;
+        g.moveTo(b.x + borda*Math.cos(3.4), y + borda*Math.sin(3.4)).arc(b.x, y, borda, 3.4, 4.95)
+          .stroke({ width: 1, color: clarear(cor, 0.5), alpha: 0.8 });
       } else {
         const k = (fase - 0.85) / 0.15;
-        g.circle(b.x, b.y - 8, 6 + 4 * k).stroke({ width: 1, color: clarear(cor, 0.6), alpha: 0.6 * (1 - k) });
+        g.ellipse(b.x, b.y, 5 + 5 * k, 2 + 2 * k).stroke({ width: 1, color: clarear(cor, 0.6), alpha: 0.6 * (1 - k) });
       }
     }
   }
@@ -210,29 +223,44 @@ export class ChaoDaEntrega {
     this.o.chao.circle(c.x, c.y, raio * CELULA_PX).stroke({ width: 2, color: clarear(cor, 0.3), alpha: 0.35 * respira });
   }
 
-  /** A erupção: as runas acesas no chão e, a cada pulso do solo, um jorro curto que sobe e um anel que abre. */
-  private erupcao(s: Solo, raio: number, cor: number, agoraMs: number): void {
+  /** O chão concentra o pulso; a matéria se ergue apenas quando o combate confirma outra descarga. */
+  private erupcao(s: Solo, raio: number, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number, reduzido: boolean): void {
     const c = centroDaCelula(s.x, s.y);
     const r = raio * CELULA_PX;
-    const giro = (agoraMs / 900) % (Math.PI * 2);
     const g = this.o.chao;
-    g.circle(c.x, c.y, r).stroke({ width: 2, color: clarear(cor, 0.4), alpha: 0.7 });
-    g.circle(c.x, c.y, r * 0.72).stroke({ width: 1, color: cor, alpha: 0.5 });
-    for (let i = 0; i < 6; i++) {
-      const a = giro + (i * Math.PI) / 3;
-      const px = c.x + Math.cos(a) * r * 0.86;
-      const py = c.y + Math.sin(a) * r * 0.86;
-      g.moveTo(px - Math.sin(a) * 4, py + Math.cos(a) * 4).lineTo(px + Math.sin(a) * 4, py - Math.cos(a) * 4).stroke({ width: 2, color: clarear(cor, 0.6), alpha: 0.8 });
+    this.manchar(s, raio, escurecer(cor, 0.37), 0.28);
+    if (elemento === 'terra' || elemento === 'fogo') this.rachaduras(s, raio, cor, 0.68, 1.7, 7);
+    else for (let i = 0; i < 3; i++) {
+      const a = (i / 3 + hash01(s.id, 11) + (reduzido ? 0 : agoraMs / 21000)) * Math.PI * 2;
+      const margem = r*0.82;
+      g.moveTo(c.x + Math.cos(a)*margem,c.y + Math.sin(a)*margem).arc(c.x, c.y, margem, a, a + 1.4)
+        .stroke({ width: 1.4, color: clarear(cor, 0.36), alpha: 0.53 });
     }
     const p = this.pulso.get(s.id);
     if (!p || p.n !== s.pulsados) this.pulso.set(s.id, { n: s.pulsados, em: p ? agoraMs : -JORRO_MS });
     const desde = agoraMs - (this.pulso.get(s.id)?.em ?? -JORRO_MS);
     if (desde < 0 || desde > JORRO_MS) return;
-    const k = desde / JORRO_MS;
-    g.circle(c.x, c.y, r * (0.3 + 0.9 * k)).stroke({ width: 3 * (1 - k) + 0.5, color: clarear(cor, 0.5), alpha: 0.7 * (1 - k) });
-    const base = this.o.particulas.noChao(s.x, s.y);
-    const alto = CELULA_PX * 1.1 * suave(Math.min(1, k * 2.5));
-    this.o.ar.moveTo(base.x, base.y).lineTo(base.x, base.y - alto).stroke({ width: 9 * (1 - k), color: cor, alpha: 0.3 * (1 - k) });
-    this.o.ar.moveTo(base.x, base.y).lineTo(base.x, base.y - alto).stroke({ width: 2.5 * (1 - k) + 0.5, color: clarear(cor, 0.7), alpha: 0.8 * (1 - k) });
+    const k = reduzido ? 0.5 : desde / JORRO_MS;
+    const onda = r * (0.2 + 0.8 * suave(k));
+    g.circle(c.x, c.y, onda).stroke({ width: 2.5 - 1.7*k, color: clarear(cor, 0.5), alpha: 0.67 * (1 - k) });
+    if (elemento === 'psiquico') {
+      // Onda mental: um segundo front de pressão segue o primeiro, rente ao chão.
+      g.circle(c.x, c.y, onda * 0.76).stroke({ width: 1.2, color: cor, alpha: 0.55 * (1 - k) });
+      return;
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = hash01(s.id, i + 300) * Math.PI * 2;
+      const b = this.naTela(s, a, raio * (0.1 + hash01(s.id, i + 330) * 0.33));
+      const alto = CELULA_PX * (0.45 + hash01(s.id, i + 360) * 0.55) * Math.sin(k * Math.PI);
+      if (elemento === 'trevas') {
+        // O Pilar profano enrola mantos de fumaça em torno do chão corrompido.
+        const dx = Math.sin(a + k * 3) * 8;
+        this.o.ar.moveTo(b.x-4, b.y).quadraticCurveTo(b.x+dx+7,b.y-alto*0.48,b.x+dx,b.y-alto)
+          .quadraticCurveTo(b.x+dx+1,b.y-alto*0.41,b.x+4,b.y).fill({ color: escurecer(cor,0.35), alpha: 0.62*(1-k) });
+      } else {
+        const ponta = b.x + Math.cos(a) * k * 7;
+        this.o.ar.poly([ponta-2,b.y-alto+2,ponta+1,b.y-alto-4,ponta+3,b.y-alto]).fill({ color: clarear(cor,0.28), alpha: 0.83*(1-k) });
+      }
+    }
   }
 }

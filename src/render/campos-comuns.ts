@@ -1,13 +1,15 @@
 import type { Graphics } from 'pixi.js';
 import type { CampoTatico } from '../combat/estado-tatico';
 import { desenharFormaCombo } from './desenhos-combo';
+import type { MateriaDoCampo } from './superficie-magica';
 
-export function aspectoDoCampo(c: Pick<CampoTatico, 'tipo' | 'habilidadeId' | 'efeito'>) {
-  if (c.tipo === 'cura') return { forma: 'selo', cor: 0x70cfa8 };
-  if (c.habilidadeId === 'muro_fogo' || c.habilidadeId === 'campo_fogo' || c.efeito?.tipo === 'queimando') return { forma: 'fissuras', cor: 0xfa753e };
-  if (c.habilidadeId === 'campo_gelo' || c.efeito?.tipo === 'resfriado') return { forma: 'cristais', cor: 0x92d9ff };
-  if (c.habilidadeId === 'campo_trevas') return { forma: 'espiral', cor: 0xae7ce1 };
-  return { forma: 'bolhas', cor: 0x73ad66 };
+export function materiaDoCampo(c: Pick<CampoTatico, 'tipo' | 'habilidadeId' | 'efeito' | 'pantano'>): MateriaDoCampo {
+  if (c.tipo === 'cura') return 'consagrado';
+  if (c.habilidadeId === 'muro_fogo' || c.habilidadeId === 'campo_fogo' || c.efeito?.tipo === 'queimando') return 'brasas';
+  if (c.habilidadeId === 'campo_gelo' || c.efeito?.tipo === 'resfriado') return 'geada';
+  if (c.habilidadeId === 'campo_trevas' || c.efeito?.tipo === 'definhando') return 'sombra';
+  if (c.habilidadeId === 'nevoa_venenosa' && !c.pantano) return 'nevoa';
+  return 'pantano';
 }
 
 export function desenharMuralha(g: Graphics, id: string | undefined, x: number, y: number): void {

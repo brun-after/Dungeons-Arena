@@ -273,7 +273,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // 08/11/2026 (D-138): os terrenos vivos (a água congelada, o vapor, os focos do Mundo).
   const terrenosVivos = new TerrenosVivosVisual(particulas);
   terrenosVivos.ligar(o.bus);
-  const combos = new CamadaCombosTaticos(palco.efeitos, () => camera.projecaoAtual, reduzido, () => qualidade().particulas === 0, 24, particulas);
+  const combos = new CamadaCombosTaticos(palco.efeitos, () => camera.projecaoAtual, reduzido, () => qualidade().particulas === 0, 24, particulas, palco.entidades);
   combos.ligar(o.bus, o.estado, () => performance.now());
   const luz = new CamadaLuz(palco.luz);
   // Marco 31 (31/10/2026, D-130): o escuro fora da luz. O exterior do Mundo é céu aberto (menos escuro).

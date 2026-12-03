@@ -58,8 +58,8 @@ export const GESTOS_DAS_RESSONANCIAS: Readonly<Record<string, Gesto>> = {
   controle_terra: com(K.terra, (c, g) => { cercar(c, g.em, 'espinho', 0x6f8a4a, 7, 1, 0.9, 1200); fechar(c, g.em, 'folha', 0x8fe08f, 5, 1, 420, 0.5); }),
   /** Sombras que prendem: as mãos da sombra sobem e seguram as pernas. */
   controle_trevas: com(K.trevas, (c, g) => { cercar(c, g.em, 'mao_ossea', 0x5a4080, 4, 0.5, 1, 1200); c.marca('poca_sangue', g.em.x, g.em.y, 0x18102a, 1.6, 2500); }),
-  /** Domínio: o olho abre sobre a cabeça e os fios descem até ela. */
-  controle_psiquico: com(K.psiquico, (c, g) => { tween(c, { textura: 'olho', de: acima(g.em, 1.8), s: [0.3, 1.2], sy: [0.05, 1], a: [1, 0.2], cor: K.psiquico, aditivo: true, ms: 900, curva: elastica }); for (const d of [-0.3, 0, 0.3]) feixe(c, acima(g.em, 1.7), { x: g.em.x + d, y: g.em.y - 0.5 }, K.psiquico, 0.25, 700); }),
+  /** O olho gira fora de eixo enquanto a vítima perde a orientação. */
+  controle_psiquico: com(K.psiquico, (c, g) => { tween(c, { textura: 'olho', de: g.em, subir: -17, s: [.32, .74], sy: [.09, .46], a: [.95, 0], rot: [-.42, .59], cor: K.psiquico, ms: 780, curva: elastica }); }),
 
   // ----- Sustento (em quem lançou).
   /** Graça: a luz desce devagar e fica rodando em volta de você. */

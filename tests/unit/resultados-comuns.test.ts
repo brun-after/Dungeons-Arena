@@ -12,7 +12,7 @@ import { criarJogador } from '../../src/entities/fabrica';
 import { areaDaComum, ligarResultadosDasComuns, usaGestoGenerico, areaPelaSimulacao } from '../../src/render/vfx/comuns-resultados';
 import type { DiretorVfx } from '../../src/render/vfx/diretor';
 import { desenharEstadosComuns } from '../../src/render/estados-comuns';
-import { aspectoDoCampo } from '../../src/render/campos-comuns';
+import { materiaDoCampo } from '../../src/render/campos-comuns';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -157,8 +157,10 @@ describe('sinais das variantes comuns', () => {
   });
 
   it('os campos conservam matéria e as armadilhas não fecham no plantio', () => {
-    const forma = (habilidadeId: string) => aspectoDoCampo({ tipo: 'veneno', habilidadeId, efeito: null }).forma;
-    expect(['campo_fogo','campo_gelo','campo_veneno','campo_trevas','muro_fogo'].map(forma)).toEqual(['fissuras','cristais','bolhas','espiral','fissuras']);
+    const materia = (habilidadeId: string) => materiaDoCampo({ tipo: 'veneno', habilidadeId, efeito: null });
+    expect(['campo_fogo','campo_gelo','campo_veneno','campo_trevas','muro_fogo','nevoa_venenosa'].map(materia)).toEqual(['brasas','geada','pantano','sombra','brasas','nevoa']);
+    expect(materiaDoCampo({ tipo: 'cura', habilidadeId: 'campo_sagrado', efeito: null })).toBe('consagrado');
+    expect(materiaDoCampo({ tipo: 'veneno', habilidadeId: 'nevoa_venenosa', pantano: true, efeito: null })).toBe('pantano');
     for (const elemento of ['fisico','fogo','gelo','veneno','raio']) {
       const h = habilidade(`armadilha_${elemento}`);
       expect(areaPelaSimulacao(h, 'armadilha')).toBe(true);
