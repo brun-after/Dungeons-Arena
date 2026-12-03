@@ -1,0 +1,231 @@
+{
+ "id": "pregacao",
+ "nome": "Pregação",
+ "classe": "guerreiro",
+ "preset": "cultista",
+ "grupo": "criaturas",
+ "forma": "area/ao_redor",
+ "presets": [
+  "cultista"
+ ],
+ "rota": "Ação dirigida do preset cultista",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "pregacao"
+  },
+  {
+   "tick": 151,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "pregacao",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 151,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "pregacao",
+   "tipo": "escudo",
+   "fim": 511
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 88,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 155,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 259,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 517,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 511,
+ "pixelsCorpos": {
+  "criatura": 2522,
+  "observador": 2607,
+  "aliado": 1365
+ },
+ "assinaturaPixels": [
+  2365,
+  2449,
+  2328,
+  2345
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 88,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "goblin",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 155,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "goblin",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 10,
+       "pct": 0,
+       "fim": 511
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 259,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "goblin",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 10,
+       "pct": 0,
+       "fim": 511
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 517,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "goblin",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "dbc8fe11fe3b3a73e02e98d0c0d054e3b474eafc51d0d27d3bd738d301366600",
+ "arquivo": "criaturas/pregacao.webp"
+}

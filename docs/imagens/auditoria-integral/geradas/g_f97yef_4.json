@@ -1,0 +1,265 @@
+{
+ "id": "g_f97yef_4",
+ "nome": "Rajada perene de sussurros",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "psiquico/cone",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_f97yef_4"
+  },
+  {
+   "tick": 49,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "g_f97yef_4"
+  },
+  {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_f97yef_4",
+   "dano": 39,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_f97yef_4",
+   "tipo": "exposto",
+   "fim": 305
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_f97yef_4",
+   "tipo": "efeito_atrasado",
+   "fim": 49
+  },
+  {
+   "tick": 85,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_f97yef_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 85,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_f97yef_4",
+   "tipo": "dano_direto",
+   "fim": 85
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 29,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 53,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 157,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 311,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 305,
+ "pixelsCorpos": {
+  "observador": 1702,
+  "hostil": 1234
+ },
+ "assinaturaPixels": [
+  2153,
+  2272,
+  2125,
+  2135
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1561,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 305
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 157,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 305
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 311,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e7a7f5fa1bce314af5f13fce6f9b7c992507c615c6bba30fb6b0d5b7839fddde",
+ "arquivo": "geradas/g_f97yef_4.webp"
+}

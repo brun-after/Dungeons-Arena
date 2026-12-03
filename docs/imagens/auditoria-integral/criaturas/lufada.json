@@ -1,0 +1,202 @@
+{
+ "id": "lufada",
+ "nome": "Lufada",
+ "classe": "guerreiro",
+ "preset": "ciclonista",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "ciclonista"
+ ],
+ "rota": "Ação dirigida do preset ciclonista",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "lufada"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "lufada"
+  },
+  {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "lufada",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 49,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 8,
+    "y": 6
+   },
+   "id": "lufada"
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "lufada",
+   "tipo": "empurrao",
+   "fim": 49
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 43,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 53,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 65,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "criatura": 2235,
+  "observador": 2690
+ },
+ "assinaturaPixels": [
+  2243,
+  2472,
+  2218,
+  2267
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 8,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 8,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2549e08c45aaed9165980e21cfef5281a277c9a66f72e39aaa68c969d3e687a3",
+ "arquivo": "criaturas/lufada.webp"
+}

@@ -1,0 +1,365 @@
+{
+ "id": "comando_sepulcral",
+ "nome": "Ordem",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 2,
+   "id": "comando_sepulcral"
+  },
+  {
+   "tick": 25,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "comando_sepulcral",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "comando_sepulcral",
+   "tipo": "bonus_dano",
+   "fim": 276
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "comando_sepulcral",
+   "tipo": "ab_recarga",
+   "fim": 276
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "comando_sepulcral",
+   "tipo": "comandar_mortos",
+   "fim": 25
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "comando_sepulcral",
+   "tipo": "critico_garantido",
+   "fim": 51
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 15,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 29,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 52,
+   "etapa": "Posição dos invocados depois da ordem"
+  },
+  {
+   "tick": 133,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 282,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 276,
+ "pixelsCorpos": {
+  "observador": 1820,
+  "hostil": 1190,
+  "v1": 2207
+ },
+ "assinaturaPixels": [
+  2243,
+  2479,
+  2823,
+  2294,
+  2192
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 15,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4.6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4.6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 30,
+       "fim": 276
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 276
+      },
+      {
+       "tipo": "critico_garantido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 51
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 52,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4.6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 30,
+       "fim": 276
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 276
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 133,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 905,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1529,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 367
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4.6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 30,
+       "fim": 276
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 276
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 282,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 907,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1506,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 367
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4.6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "01bcf1f47a3adfc86aedf45d293a88281d52d3e64d413d4b3a05f6042d385ad6",
+ "arquivo": "classes/comando_sepulcral.webp"
+}

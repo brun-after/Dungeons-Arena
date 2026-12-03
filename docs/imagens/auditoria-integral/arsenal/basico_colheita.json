@@ -1,0 +1,904 @@
+{
+ "id": "basico_colheita",
+ "nome": "Solo da colheita",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "basico_colheita"
+  },
+  {
+   "tick": 31,
+   "t": "soloCriado",
+   "acaoId": 2,
+   "id": "basico_colheita",
+   "x": 8,
+   "y": 6
+  },
+  {
+   "tick": 31,
+   "t": "soloPulsou",
+   "id": "basico_colheita",
+   "x": 8,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_colheita",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_colheita",
+   "tipo": "marcado",
+   "fim": 282
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_colheita",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "presa_ferida",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_colheita",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "morreu"
+  },
+  {
+   "tick": 61,
+   "t": "invocou",
+   "resultado": "v8"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_colheita",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 36,
+   "etapa": "Uma presa deixou o primeiro pulso"
+  },
+  {
+   "tick": 63,
+   "etapa": "Morte no segundo pulso"
+  },
+  {
+   "tick": 64,
+   "etapa": "Contato na presa ferida"
+  },
+  {
+   "tick": 72,
+   "etapa": "Reanimado erguido perto do dono"
+  },
+  {
+   "tick": 73,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 99,
+   "etapa": "Vítima colhida, controle fora do solo"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 318,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 312,
+ "pixelsCorpos": {
+  "observador": 2245,
+  "hostil": 1175,
+  "v1": 2421,
+  "presa_ferida": 1234,
+  "presa_que_sai": 1190,
+  "v8": 393
+ },
+ "assinaturaPixels": [
+  2338,
+  2584,
+  2602,
+  2697,
+  2679,
+  2658,
+  2658,
+  2585,
+  2533,
+  2473,
+  2466
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.78,
+     "y": 4.95,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "goblin",
+     "x": 9,
+     "y": 8,
+     "hp": 1,
+     "hpMax": 104,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 4.29,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.95,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1596,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 282
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.49,
+     "y": 4.74,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "goblin",
+     "x": 9,
+     "y": 8,
+     "hp": 1,
+     "hpMax": 104,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3.58,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.92,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1596,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 282
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.54,
+     "y": 4.73,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "goblin",
+     "x": 9,
+     "y": 8,
+     "hp": 1,
+     "hpMax": 104,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3.54,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 63,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.16,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.51,
+     "y": 4.06,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.13,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 4.03,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 72,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 1.87,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.83,
+     "y": 3.83,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 73,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 1.83,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.87,
+     "y": 3.8,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 99,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 1.01,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6.51,
+     "y": 3.35,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 1.01,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6.94,
+     "y": 3.04,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 1.01,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 3,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 8,
+     "y": 3,
+     "hp": 1,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 318,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 1.01,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 5.81,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_que_sai",
+     "preset": "boneco",
+     "x": 1,
+     "y": 1,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "servo_ossuario",
+     "x": 1,
+     "y": 5,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "modeloOriginal": "fagulheiro",
+     "desde": 61,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4aeca2358c3023da4c05531c522dbef628d3fb00412287ac8b509f1128923758",
+ "arquivo": "arsenal/basico_colheita.webp"
+}

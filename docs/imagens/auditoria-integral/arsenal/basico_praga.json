@@ -1,0 +1,606 @@
+{
+ "id": "basico_praga",
+ "nome": "Solo da praga",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "basico_praga"
+  },
+  {
+   "tick": 31,
+   "t": "soloCriado",
+   "acaoId": 2,
+   "id": "basico_praga",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 31,
+   "t": "soloPulsou",
+   "id": "basico_praga",
+   "x": 7,
+   "y": 6,
+   "atingidos": 2
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_praga",
+   "tipo": "envenenado",
+   "fim": 345
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 2,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "basico_praga",
+   "tipo": "envenenado",
+   "fim": 345
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 2,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_praga",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_praga",
+   "tipo": "envenenado",
+   "dano": 6,
+   "cura": 0
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "presa_lateral",
+   "id": "basico_praga",
+   "tipo": "envenenado",
+   "dano": 6,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 34,
+   "etapa": "Contato na presa lateral"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 64,
+   "etapa": "Contato na presa lateral"
+  },
+  {
+   "tick": 94,
+   "etapa": "Contato na presa lateral"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 411,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 405,
+ "pixelsCorpos": {
+  "observador": 1662,
+  "hostil": 1203,
+  "v1": 1819,
+  "presa_lateral": 1223
+ },
+ "assinaturaPixels": [
+  2428,
+  2671,
+  2681,
+  2730,
+  2563,
+  2430,
+  2379
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.75,
+     "y": 5.25,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1596,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 345
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.41,
+     "y": 5.47,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1998,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 345
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1596,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 345
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.46,
+     "y": 5.49,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1998,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 345
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 4,
+       "pct": 50,
+       "fim": 375
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1995,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 4,
+       "pct": 50,
+       "fim": 375
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 94,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 405
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1986,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 405
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1566,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 405
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1986,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 405
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 411,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1474,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 517
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1956,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d9f97844595f67cacaf519be8483f8022569e4fc3ef8486548c875099321ee48",
+ "arquivo": "arsenal/basico_praga.webp"
+}

@@ -1,0 +1,531 @@
+{
+ "id": "sobrecarga_arcana",
+ "nome": "Cataclismo",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "sobrecarga_arcana"
+  },
+  {
+   "tick": 109,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "sobrecarga_arcana"
+  },
+  {
+   "tick": 138,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 8,
+     "y": 3
+    },
+    {
+     "x": 9,
+     "y": 3
+    },
+    {
+     "x": 10,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 9,
+     "y": 4
+    },
+    {
+     "x": 10,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 9,
+     "y": 5
+    },
+    {
+     "x": 10,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 9,
+     "y": 7
+    },
+    {
+     "x": 10,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 9,
+     "y": 8
+    },
+    {
+     "x": 10,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    },
+    {
+     "x": 8,
+     "y": 9
+    },
+    {
+     "x": 9,
+     "y": 9
+    },
+    {
+     "x": 10,
+     "y": 9
+    }
+   ],
+   "id": "sobrecarga_arcana"
+  },
+  {
+   "tick": 138,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "sobrecarga_arcana",
+   "dano": 46,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 138,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "efeito_atrasado",
+   "fim": 138
+  },
+  {
+   "tick": 138,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "campo_veneno",
+   "fim": 138
+  },
+  {
+   "tick": 138,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "queimando",
+   "fim": 282
+  },
+  {
+   "tick": 138,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "envenenado",
+   "fim": 258
+  },
+  {
+   "tick": 174,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 174,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "dano_direto",
+   "fim": 174
+  },
+  {
+   "tick": 198,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  },
+  {
+   "tick": 198,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "sobrecarga_arcana",
+   "tipo": "envenenado",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 64,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 124,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 142,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 246,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 504,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 498,
+ "pixelsCorpos": {
+  "observador": 1754,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2417,
+  2720,
+  2558,
+  2481,
+  2346
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 895,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 124,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 895,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 142,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 895,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1554,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 282
+      },
+      {
+       "tipo": "envenenado",
+       "valor": 1,
+       "pct": 30,
+       "fim": 258
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "sobrecarga_arcana",
+     "fim": 394
+    }
+   ]
+  },
+  {
+   "tick": 246,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 895,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1549,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 282
+      },
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 30,
+       "fim": 318
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "sobrecarga_arcana",
+     "fim": 394
+    }
+   ]
+  },
+  {
+   "tick": 504,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 895,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1529,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "dd5b955b9246a1274f36777236c85ac4f32c9ec084e11a4b90f5441ef9af8dc0",
+ "arquivo": "classes/sobrecarga_arcana.webp"
+}

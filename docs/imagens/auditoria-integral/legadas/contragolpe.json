@@ -1,0 +1,326 @@
+{
+ "id": "contragolpe",
+ "nome": "Contragolpe",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "legado": "Removida do kit da classe",
+ "rota": "Removida do kit da classe · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "contragolpe"
+  },
+  {
+   "tick": 7,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "contragolpe",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 7,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "contragolpe",
+   "tipo": "contragolpe",
+   "fim": 98
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "hostil",
+   "absorvidoEscudo": 0,
+   "id": "golpe",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 4,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 11,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 23,
+   "etapa": "Guarda antes do golpe inimigo"
+  },
+  {
+   "tick": 53,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 64,
+   "etapa": "Contato do agressor"
+  },
+  {
+   "tick": 65,
+   "etapa": "Depois do golpe de contato"
+  },
+  {
+   "tick": 104,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 98,
+ "pixelsCorpos": {
+  "observador": 2658,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2158,
+  2323,
+  2240,
+  2134,
+  2330,
+  2320,
+  2085
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 4,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "contragolpe",
+       "valor": 0,
+       "pct": 0,
+       "fim": 98
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "contragolpe",
+       "valor": 0,
+       "pct": 0,
+       "fim": 98
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "contragolpe",
+       "valor": 0,
+       "pct": 0,
+       "fim": 98
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 121
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 121
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 104,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 121
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "af90dbea8910009e0ee9684b36454e24ce9547a4c698ae7ea470d3be8d7119c7",
+ "arquivo": "legadas/contragolpe.webp"
+}

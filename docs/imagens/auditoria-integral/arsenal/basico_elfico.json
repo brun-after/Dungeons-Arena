@@ -1,0 +1,277 @@
+{
+ "id": "basico_elfico",
+ "nome": "Flecha teleguiada",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_elfico"
+  },
+  {
+   "tick": 33,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "basico_elfico"
+  },
+  {
+   "tick": 43,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_elfico",
+   "dano": 29,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_elfico",
+   "tipo": "sangrando",
+   "fim": 283
+  },
+  {
+   "tick": 103,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_elfico",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 38,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 47,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 69,
+   "etapa": "Deslocamento durante o ataque"
+  },
+  {
+   "tick": 151,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 289,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 283,
+ "pixelsCorpos": {
+  "observador": 1587,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2358,
+  2528,
+  2537,
+  2559,
+  2377,
+  2427
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5.67,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 283
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 69,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4.75,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 283
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 151,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 283
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 289,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a259e6293951502cd07eeabe888de8a073d1f6f6063761f7792b791489340412",
+ "arquivo": "arsenal/basico_elfico.webp"
+}

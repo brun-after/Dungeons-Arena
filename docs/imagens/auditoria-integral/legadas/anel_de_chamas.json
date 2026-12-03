@@ -1,0 +1,681 @@
+{
+ "id": "anel_de_chamas",
+ "nome": "Anel de chamas",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "area/ao_redor",
+ "legado": "Migrada para muro_fogo",
+ "rota": "Migrada para muro_fogo · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "anel_de_chamas"
+  },
+  {
+   "tick": 27,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "anel_de_chamas",
+   "dano": 27,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 27,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 6,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "id": "anel_de_chamas"
+  },
+  {
+   "tick": 27,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "anel_de_chamas",
+   "tipo": "empurrao",
+   "fim": 27
+  },
+  {
+   "tick": 27,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "anel_de_chamas",
+   "tipo": "queimando",
+   "fim": 208
+  },
+  {
+   "tick": 87,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "anel_de_chamas_pulso"
+  },
+  {
+   "tick": 87,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "anel_de_chamas",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  },
+  {
+   "tick": 147,
+   "t": "faseLancada",
+   "acaoId": 3,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "anel_de_chamas_pulso"
+  },
+  {
+   "tick": 207,
+   "t": "faseLancada",
+   "acaoId": 4,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "anel_de_chamas_pulso"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 16,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 31,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 90,
+   "etapa": "Pulso do anel em 87"
+  },
+  {
+   "tick": 118,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 150,
+   "etapa": "Pulso do anel em 147"
+  },
+  {
+   "tick": 210,
+   "etapa": "Pulso do anel em 207"
+  },
+  {
+   "tick": 214,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 208,
+ "pixelsCorpos": {
+  "observador": 2561,
+  "hostil": 1239
+ },
+ "assinaturaPixels": [
+  2392,
+  2668,
+  2440,
+  2510,
+  2440,
+  2456,
+  2570
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 208
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 90,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 208
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 118,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 208
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 150,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 208
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 210,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 214,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3123fd978547b8047635fcb003f9f27cd81b71ea864e0eb0a8fd8e40c31832d8",
+ "arquivo": "legadas/anel_de_chamas.webp"
+}

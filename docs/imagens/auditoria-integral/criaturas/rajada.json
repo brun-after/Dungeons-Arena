@@ -1,0 +1,350 @@
+{
+ "id": "rajada",
+ "nome": "Rajada",
+ "classe": "guerreiro",
+ "preset": "ciclonista",
+ "grupo": "criaturas",
+ "forma": "area/cone",
+ "presets": [
+  "ciclonista",
+  "o_apagador",
+  "almirante_dos_ventos",
+  "harpia_soberana"
+ ],
+ "afinidades": [
+  "vento"
+ ],
+ "rota": "Ação dirigida do preset ciclonista",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 2,
+   "id": "rajada"
+  },
+  {
+   "tick": 39,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "dardo_arcano"
+  },
+  {
+   "tick": 43,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "rajada",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 43,
+   "t": "deslocado",
+   "acaoId": 2,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 9,
+    "y": 6
+   },
+   "id": "rajada"
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "rajada",
+   "tipo": "empurrao",
+   "fim": 43
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "rajada",
+   "tipo": "arrastado",
+   "fim": 133
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "rajada",
+   "tipo": "apagar_luz",
+   "fim": 43
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "rajada",
+   "tipo": "dispersar_tiros",
+   "fim": 43
+  },
+  {
+   "tick": 103,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "rajada",
+   "tipo": "arrastado",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 40,
+   "etapa": "Dardo inimigo em voo antes do sopro"
+  },
+  {
+   "tick": 44,
+   "etapa": "Tocha apagada e dardo disperso"
+  },
+  {
+   "tick": 47,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 88,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 139,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 133,
+ "pixelsCorpos": {
+  "criatura": 2198,
+  "observador": 2665
+ },
+ "assinaturaPixels": [
+  2326,
+  2492,
+  2202,
+  2277,
+  2057,
+  2044
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "tocha",
+       "valor": 0,
+       "pct": 0,
+       "fim": 601
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "projeteis": [],
+   "campos": []
+  },
+  {
+   "tick": 40,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "tocha",
+       "valor": 0,
+       "pct": 0,
+       "fim": 601
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "projeteis": [
+    {
+     "id": 3,
+     "habilidade": "dardo_arcano",
+     "x": 6.766666666666667,
+     "y": 6
+    }
+   ],
+   "campos": []
+  },
+  {
+   "tick": 44,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 9,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "arrastado",
+       "valor": 1,
+       "pct": 25,
+       "fim": 133
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "projeteis": [],
+   "campos": []
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 9,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "arrastado",
+       "valor": 1,
+       "pct": 25,
+       "fim": 133
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "projeteis": [],
+   "campos": []
+  },
+  {
+   "tick": 88,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 9,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "arrastado",
+       "valor": 1,
+       "pct": 25,
+       "fim": 133
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "projeteis": [],
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "ciclonista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 9,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "projeteis": [],
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4277fed31d6f9451d191d8796ff215cb1b04a38cc5f354d6adfdd079959c790d",
+ "arquivo": "criaturas/rajada.webp"
+}

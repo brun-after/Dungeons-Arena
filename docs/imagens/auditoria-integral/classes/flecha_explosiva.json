@@ -1,0 +1,278 @@
+{
+ "id": "flecha_explosiva",
+ "nome": "Tiro de supressão",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "flecha_explosiva"
+  },
+  {
+   "tick": 34,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    }
+   ],
+   "id": "flecha_explosiva"
+  },
+  {
+   "tick": 34,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "flecha_explosiva",
+   "dano": 22,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 34,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "flecha_explosiva",
+   "tipo": "resfriado",
+   "fim": 154
+  },
+  {
+   "tick": 34,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "flecha_explosiva",
+   "tipo": "silenciar",
+   "fim": 70
+  },
+  {
+   "tick": 34,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "flecha_explosiva",
+   "tipo": "eletrizado",
+   "fim": 147
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 38,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 94,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 160,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 154,
+ "pixelsCorpos": {
+  "observador": 1831,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2399,
+  2572,
+  2361,
+  2370
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 154
+      },
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 70
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 147
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 94,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 154
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 147
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 160,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b8320a29a5870f7ae2619bb14ea23839ee78cb725bac8c69015044f6f37da102",
+ "arquivo": "classes/flecha_explosiva.webp"
+}

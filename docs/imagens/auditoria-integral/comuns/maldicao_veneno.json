@@ -1,0 +1,322 @@
+{
+ "id": "maldicao_veneno",
+ "nome": "Praga",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 7,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 8,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 9,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 10,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 11,
+   "id": "maldicao_veneno"
+  },
+  {
+   "tick": 51,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "maldicao_veneno",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "tipo": "envenenado",
+   "fim": 323
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "tipo": "modificar_dano",
+   "fim": 293
+  },
+  {
+   "tick": 111,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "maldicao_veneno",
+   "tipo": "envenenado",
+   "dano": 8,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 55,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 159,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 359,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 353,
+ "pixelsCorpos": {
+  "observador": 2650,
+  "hostil": 1208
+ },
+ "assinaturaPixels": [
+  2348,
+  2681,
+  2777,
+  2331,
+  2370
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 55,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 325
+      },
+      {
+       "tipo": "modificar_dano",
+       "valor": 0,
+       "pct": 12.5,
+       "fim": 295
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 159,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 8,
+       "pct": 50,
+       "fim": 353
+      },
+      {
+       "tipo": "modificar_dano",
+       "valor": 0,
+       "pct": 12.5,
+       "fim": 323
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 359,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a9f2b37debcb2ac8e73fcf26adf914749d0e3c72af8a2748734255f2b044eaec",
+ "arquivo": "comuns/maldicao_veneno.webp"
+}

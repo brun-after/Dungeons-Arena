@@ -37,6 +37,8 @@ export interface EstadoVariacao {
   /** A célula mirada: a teleguiada escolhe o alvo nela no primeiro passo. */
   miraX?: number;
   miraY?: number;
+  /** Distância da flecha que passa sobre as criaturas entre a mão e a célula de queda. */
+  distanciaDoArco?: number;
   paredes: number;
   ricochetes: number;
   /** Na órbita: até quando gira e o próximo golpe. */
@@ -65,6 +67,7 @@ export function prepararVariacao(p: Projetil, hab: Habilidade, mira: Celula, des
   const def = hab.variacao;
   if (!def) return;
   p.var = { fase: 'ida', ...(def.guiado && { miraX: mira.x, miraY: mira.y }), ...(esperaAte > 0 && { esperaAte }), paredes: def.ricocheteParede ?? 0, ricochetes: def.ricochetes ?? 0 };
+  if (def.porCima) p.var.distanciaDoArco = Math.max(.5, p.restante-.5);
   // A tabela voa o alcance todo (para achar a parede).
   if (def.ricocheteParede) p.restante = Math.max(p.restante, hab.alcanceCelulas + 0.5);
   if (desvioExtra) {

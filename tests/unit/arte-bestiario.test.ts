@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
-import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
-import { criarInimigo } from '../../src/entities/fabrica';
+import type { EventoSimulacao, EventosDaSimulacao } from '../../src/core/eventos-simulacao';
+import { Barramento } from '../../src/core/events';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { emissorDaHabilidade } from '../../src/combat/acao';
+import { companheiroDe, processarCompanheiros } from '../../src/combat/companheiro';
+import { aplicarImpacto } from '../../src/combat/golpe';
+import { ligarResultadosDoBestiario } from '../../src/render/vfx/resultados-bestiario';
+import type { DiretorVfx } from '../../src/render/vfx/diretor';
 import { posicionar } from '../../src/entities/entidade';
 import { aplicarEfeito, processarEfeitos, processarGatilhosDeEfeito } from '../../src/combat/efeitos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
@@ -36,6 +42,49 @@ function cenario() {
 }
 
 describe('animação e resultado no bestiário', () => {
+  it.each(['raio_vampirico', 'cura_trevas'])('%s devolve sangue da presa ao portador apenas quando ele recupera vida', id => {
+    for (const falta of [0, 1]) {
+      const { estado, ctx, ator, alvo, eventos, fonte } = cenario();
+      ator.hp = ator.hpMax - falta;
+      aplicarImpacto(estado, ctx, alvo, { hab: habilidade(id), fonte, acaoId: 1, indice: 0 }, eventos);
+      const retorno = eventos.find(e => e.t === 'efeitoResultado' && e.tipo === 'cura');
+      expect(retorno).toMatchObject({ habilidadeId: id, alvoId: ator.id, presaDoDreno: alvo.id, cura: falta });
+      const tocar = vi.fn();
+      const bus = new Barramento<EventosDaSimulacao>();
+      ligarResultadosDoBestiario(bus, { cena: () => ({ tocar }) } as unknown as DiretorVfx, () => estado, ref => estado.entidades.find(e => e.id === ref) ?? null, habilidade);
+      if (retorno?.t === 'efeitoResultado') bus.emitir('efeitoResultado', retorno);
+      expect(tocar).toHaveBeenCalledTimes(falta ? 4 : 0);
+    }
+  });
+
+  it('ancora a postura no Aventureiro e o disparo no companheiro', () => {
+    const { estado, ctx, eventos } = cenario();
+    const dono = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'dono-do-falcao', 3, 2, ctx.balance);
+    estado.entidades.push(dono);
+    processarCompanheiros(estado, ctx, eventos);
+    const fera = obter(companheiroDe(estado, dono));
+    for (const id of ['postura_fogo', 'postura_terra', 'postura_trevas', 'postura_raio', 'postura_sagrado', 'retorno_ao_punho']) {
+      expect(emissorDaHabilidade(estado, dono, habilidade(id)), id).toBe(dono);
+    }
+    expect(emissorDaHabilidade(estado, dono, habilidade('projetil_fogo'))).toBe(fera);
+    expect(emissorDaHabilidade(estado, dono, habilidade('tempestade_de_penas'))).toBe(fera);
+    fera.hp = 0;
+    expect(emissorDaHabilidade(estado, dono, habilidade('projetil_fogo'))).toBe(dono);
+  });
+
+  it('o Fecho de correntes prende no centro e na borda do quadrado', () => {
+    const { estado, ctx, ator, alvo, eventos, fonte } = cenario();
+    const h = habilidade('fusao_borda');
+    const boneco = obter(CONTEUDO.presets.get('boneco'));
+    const borda = criarInimigo(boneco, 'borda', 6, 2, ctx.balance);
+    const fora = criarInimigo(boneco, 'fora', 7, 2, ctx.balance);
+    borda.equipe = fora.equipe = alvo.equipe;
+    estado.entidades.push(borda, fora);
+    impactoEmArea(estado, ctx, ator, h, { hab: h, fonte, acaoId: 9 }, ator, alvo, eventos);
+    const presos = eventos.filter(e => e.t === 'efeitoAplicado' && e.habilidadeId === h.id && e.tipo === 'enraizado');
+    expect(presos.map(e => 'alvoId' in e ? e.alvoId : '')).toEqual(expect.arrayContaining([alvo.id, borda.id]));
+    expect(presos).not.toContainEqual(expect.objectContaining({ alvoId: fora.id }));
+  });
   it.each([['cogumelo_bomba', 2000], ['cogumelo_bomba_rapido', 800]] as const)('o chapéu de %s infla até o pulso e estoura na célula vazia', (id, atraso) => {
     const { estado, ator, alvo, ctx, eventos, fonte } = cenario();
     lancarSolo(estado, ator, habilidade(id), 8, fonte, alvo, alvo, eventos);

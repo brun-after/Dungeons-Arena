@@ -1,0 +1,256 @@
+{
+ "id": "basico_espada",
+ "nome": "Onda de corte",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_espada"
+  },
+  {
+   "tick": 32,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "basico_espada"
+  },
+  {
+   "tick": 44,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_espada",
+   "dano": 27,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 44,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "basico_espada",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 0
+  },
+  {
+   "tick": 44,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "basico_espada",
+   "tipo": "cura",
+   "fim": 44
+  },
+  {
+   "tick": 44,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_espada",
+   "tipo": "sangrando",
+   "fim": 284
+  },
+  {
+   "tick": 104,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_espada",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 19,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 38,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 48,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 152,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 290,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 284,
+ "pixelsCorpos": {
+  "observador": 2631,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2370,
+  2574,
+  2534,
+  2379,
+  2383
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 19,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 284
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 152,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 284
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 290,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1569,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ee78a56dd741787124717484e3137938cf6a99bd06374caafbd549184132138c",
+ "arquivo": "arsenal/basico_espada.webp"
+}

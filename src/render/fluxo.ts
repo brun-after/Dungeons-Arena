@@ -67,9 +67,20 @@ export class CamadaFluxo {
       }
     }
     for (const r of this.comParticulas() ? [] : estado.rastros) {
+      if (r.habilidadeId === 'rastro_gelo') continue;
       g.rect(r.x * CELULA_PX + 4, r.y * CELULA_PX + 4, CELULA_PX - 8, CELULA_PX - 8).fill({ color: cor(REGISTRO_EFEITOS[r.tipo].cor), alpha: 0.28 });
     }
     for (const r of estado.rastros) {
+      if (r.habilidadeId === 'rastro_gelo') {
+        const {x,y} = centroNoChao(proj,r.x,r.y);
+        const alpha = Math.min(1, Math.max(0, (r.ateTick-estado.tick)/12));
+        for (const lado of [-1,1]) {
+          const cx = x + lado*8, cy = y + lado*3;
+          g.poly([cx-8,cy+2,cx+3,cy-4,cx+9,cy-2,cx-3,cy+4]).fill({ color:0x65a8bb, alpha:.76*alpha });
+          g.moveTo(cx-7,cy+2).lineTo(cx+5,cy-2).lineTo(cx+5,cy-4).stroke({color:0xe5f6f0, width:1.4, alpha});
+        }
+        continue;
+      }
       if (r.interno?.tipo !== 'cura' && r.interno?.tipo !== 'enraizado') continue;
       const { x, y } = centroNoChao(proj, r.x, r.y);
       if (r.interno.tipo === 'cura') {

@@ -1,0 +1,322 @@
+{
+ "id": "cadeia_psiquico",
+ "nome": "Eco mental",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "cadeia_psiquico"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "cadeia_psiquico"
+  },
+  {
+   "tick": 58,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_psiquico",
+   "dano": 19,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 58,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "cadeia_psiquico",
+   "tipo": "exposto",
+   "fim": 239
+  },
+  {
+   "tick": 58,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_psiquico",
+   "dano": 7,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 58,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_psiquico",
+   "tipo": "exposto",
+   "fim": 239
+  },
+  {
+   "tick": 253,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_psiquico",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 29,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 54,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 62,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 166,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 479,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 473,
+ "pixelsCorpos": {
+  "observador": 2603,
+  "hostil": 1206,
+  "presa_lateral": 1223
+ },
+ "assinaturaPixels": [
+  2370,
+  2737,
+  2710,
+  2697,
+  2331
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 54,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 62,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 239
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 253,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 239
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 166,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 317
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 253,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 239
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 479,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 252,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "08bbc128f82b0285a5138063872905046a51214cbfc776fea9f784e3abb99dd3",
+ "arquivo": "comuns/cadeia_psiquico.webp"
+}

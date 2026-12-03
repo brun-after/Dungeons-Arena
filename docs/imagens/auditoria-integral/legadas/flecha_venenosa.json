@@ -1,0 +1,240 @@
+{
+ "id": "flecha_venenosa",
+ "nome": "Flecha venenosa",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "projetil/nenhuma",
+ "legado": "Migrada para maldicao_veneno",
+ "rota": "Migrada para maldicao_veneno · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "flecha_venenosa"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "flecha_venenosa"
+  },
+  {
+   "tick": 41,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "flecha_venenosa",
+   "dano": 26,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 41,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "flecha_venenosa",
+   "tipo": "envenenado",
+   "fim": 403
+  },
+  {
+   "tick": 101,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "flecha_venenosa",
+   "tipo": "envenenado",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 36,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 45,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 149,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 409,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 403,
+ "pixelsCorpos": {
+  "observador": 2642,
+  "hostil": 1207
+ },
+ "assinaturaPixels": [
+  2364,
+  2743,
+  2602,
+  2362,
+  2352
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 45,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 1,
+       "pct": 30,
+       "fim": 403
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 149,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 1,
+       "pct": 30,
+       "fim": 403
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 409,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d3511cabf4a24908d282555eaba84fa88aaf688a69c82ef5243539df3e8e49c9",
+ "arquivo": "legadas/flecha_venenosa.webp"
+}

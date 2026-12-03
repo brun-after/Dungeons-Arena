@@ -9,7 +9,7 @@ export const ASSINATURAS_VISUAIS = [
   ...ASSINATURAS_CRIATURAS,
   // Fogo.
   'bola_de_fogo', 'bola_de_fogo_projetil', 'explosao_de_fogo', 'lamina_em_brasa', 'ciclone_de_fogo', 'anel_de_chamas',
-  'pilar_de_fogo', 'rastro_de_fogo', 'meteoro', 'chuva_de_brasas', 'lanca_chamas', 'risco_de_fogo', 'mao_em_chamas',
+  'pilar_de_fogo', 'incinerar', 'rastro_de_fogo', 'meteoro', 'chuva_de_brasas', 'lanca_chamas', 'risco_de_fogo', 'mao_em_chamas',
   'chamas_sombrias',
   // Corrente.
   'corrente', 'corrente_sombria', 'grilhoes', 'turbilhao_de_correntes', 'ariete', 'laco',

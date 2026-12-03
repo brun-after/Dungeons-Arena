@@ -1,0 +1,232 @@
+{
+ "id": "flagelo",
+ "nome": "Flagelo",
+ "classe": "guerreiro",
+ "preset": "penitente",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "penitente"
+ ],
+ "rota": "Ação dirigida do preset penitente",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "flagelo"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "flagelo",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "flagelo",
+   "tipo": "sangrando",
+   "fim": 277
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "flagelo",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 283,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 277,
+ "pixelsCorpos": {
+  "criatura": 2924,
+  "observador": 2644
+ },
+ "assinaturaPixels": [
+  2280,
+  2250,
+  2278,
+  2283
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "penitente",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 55,
+       "fim": 48
+      }
+     ]
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "penitente",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 55,
+       "fim": 78
+      }
+     ]
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "penitente",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 55,
+       "fim": 168
+      }
+     ]
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1569,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 283,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "penitente",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 55,
+       "fim": 318
+      }
+     ]
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1566,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "152ad312603d62b35b59ba4f2adff6f6ed19fdb9922c69d37736d98264f2a036",
+ "arquivo": "criaturas/flagelo.webp"
+}

@@ -1,0 +1,228 @@
+{
+ "id": "investida_terra",
+ "nome": "Avalanche",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "investida_terra"
+  },
+  {
+   "tick": 39,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "investida_terra"
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_terra",
+   "tipo": "avanco",
+   "fim": 39
+  },
+  {
+   "tick": 39,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "investida_terra",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_terra",
+   "tipo": "enraizado",
+   "fim": 85
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_terra",
+   "tipo": "escudo",
+   "fim": 220
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 23,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 43,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 130,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 226,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 220,
+ "pixelsCorpos": {
+  "observador": 2575,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2398,
+  2264,
+  2265,
+  2279
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 4,
+       "pct": 0,
+       "fim": 220
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 130,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 4,
+       "pct": 0,
+       "fim": 220
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 226,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "649368f1e46b04bee61abac5acc9465cc4f13660addd1f13786f50a6413cdb35",
+ "arquivo": "comuns/investida_terra.webp"
+}

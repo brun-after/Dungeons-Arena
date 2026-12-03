@@ -1,0 +1,181 @@
+{
+ "id": "lasca_de_espelho",
+ "nome": "Lasca de espelho",
+ "classe": "guerreiro",
+ "preset": "espelhante",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "espelhante",
+  "rei_das_mascaras"
+ ],
+ "rota": "Ação dirigida do preset espelhante",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "lasca_de_espelho"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "lasca_de_espelho"
+  },
+  {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "lasca_de_espelho",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 43,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 53,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 65,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "criatura": 1425,
+  "observador": 2702
+ },
+ "assinaturaPixels": [
+  2224,
+  2430,
+  2403,
+  2311
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "espelhante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "espelhante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "espelhante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "espelhante",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9d4bc430a5fd26904f0577f42084cea1a39a4e4aa7e8009ff2d50e60b2007c5d",
+ "arquivo": "criaturas/lasca_de_espelho.webp"
+}

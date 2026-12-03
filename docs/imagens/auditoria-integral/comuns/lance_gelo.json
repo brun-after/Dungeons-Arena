@@ -1,0 +1,230 @@
+{
+ "id": "lance_gelo",
+ "nome": "Estilhaçar",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "lance_gelo"
+  },
+  {
+   "tick": 55,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "lance_gelo"
+  },
+  {
+   "tick": 73,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "lance_gelo",
+   "dano": 66,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 73,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "lance_gelo",
+   "tipo": "resfriado",
+   "fim": 209
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 64,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 77,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 141,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 215,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 209,
+ "pixelsCorpos": {
+  "observador": 2595,
+  "hostil": 1202
+ },
+ "assinaturaPixels": [
+  2357,
+  2673,
+  2526,
+  2364,
+  2337
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 77,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1533,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 209
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 141,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1533,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 209
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 215,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1533,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2e30898b01c4bb8f686cbd1fa1f3668710d9a0cb1e111c351e087dcc3ba4dc11",
+ "arquivo": "comuns/lance_gelo.webp"
+}

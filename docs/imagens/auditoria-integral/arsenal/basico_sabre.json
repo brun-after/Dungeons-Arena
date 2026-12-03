@@ -1,0 +1,240 @@
+{
+ "id": "basico_sabre",
+ "nome": "Passo de investida",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_sabre"
+  },
+  {
+   "tick": 30,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "id": "basico_sabre"
+  },
+  {
+   "tick": 30,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "basico_sabre",
+   "tipo": "avanco",
+   "fim": 30
+  },
+  {
+   "tick": 30,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_sabre",
+   "dano": 29,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 30,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "basico_sabre",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 0
+  },
+  {
+   "tick": 30,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "basico_sabre",
+   "tipo": "cura",
+   "fim": 30
+  },
+  {
+   "tick": 30,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_sabre",
+   "tipo": "sangrando",
+   "fim": 270
+  },
+  {
+   "tick": 90,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_sabre",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 34,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 138,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 276,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 270,
+ "pixelsCorpos": {
+  "observador": 2233,
+  "hostil": 1240
+ },
+ "assinaturaPixels": [
+  2354,
+  2223,
+  2308,
+  2304
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 270
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 138,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 270
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 276,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b95f4c052e3adf63e074f306b06e2a23d32ffdb0e267af1363b31d8e1389afb8",
+ "arquivo": "arsenal/basico_sabre.webp"
+}

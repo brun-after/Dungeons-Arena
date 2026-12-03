@@ -1,0 +1,375 @@
+{
+ "id": "campo_trevas",
+ "nome": "Poça de sombra",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "campo_trevas"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "campo_trevas"
+  },
+  {
+   "tick": 40,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "campo_trevas",
+   "tipo": "campo_veneno",
+   "fim": 40
+  },
+  {
+   "tick": 40,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "campo_trevas",
+   "tipo": "definhando",
+   "fim": 130
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 36,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 44,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 45,
+   "etapa": "Campo formado no destino"
+  },
+  {
+   "tick": 140,
+   "etapa": "Entrada e permanência no campo"
+  },
+  {
+   "tick": 148,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 402,
+   "etapa": "Chão após a expiração do campo"
+  },
+  {
+   "tick": 436,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 430,
+ "pixelsCorpos": {
+  "observador": 2558,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2314,
+  2502,
+  2431,
+  2425,
+  2343,
+  2362,
+  2283,
+  2293
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 44,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 130
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_trevas",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 45,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 130
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_trevas",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_trevas",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 148,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_trevas",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 402,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 430
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 436,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "34bcb97cc4c895d63889c4867e19c688d3a08f54051f630b3b1992a66a0a81aa",
+ "arquivo": "comuns/campo_trevas.webp"
+}

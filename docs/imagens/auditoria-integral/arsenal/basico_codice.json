@@ -1,0 +1,180 @@
+{
+ "id": "basico_codice",
+ "nome": "Runa",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_codice"
+  },
+  {
+   "tick": 37,
+   "t": "soloCriado",
+   "acaoId": 1,
+   "id": "basico_codice",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 79,
+   "t": "soloPulsou",
+   "id": "basico_codice",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 79,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_codice",
+   "dano": 53,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 79,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_codice",
+   "tipo": "efeito_atrasado",
+   "fim": 79
+  },
+  {
+   "tick": 115,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_codice",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 115,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_codice",
+   "tipo": "dano_direto",
+   "fim": 115
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 83,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 131,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1753,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2376,
+  2307,
+  2333
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 83,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1547,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 131,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1546,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1fe890e451c4125d731c1ea0a3530b28ccd5947f925a58b6c6b810dd6c53df80",
+ "arquivo": "arsenal/basico_codice.webp"
+}

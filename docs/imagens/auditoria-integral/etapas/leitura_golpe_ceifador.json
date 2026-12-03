@@ -1,0 +1,196 @@
+{
+ "id": "leitura_golpe_ceifador",
+ "nome": "Golpe do Ceifador",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/quadrado",
+ "disparadores": [
+  "comando_sepulcral"
+ ],
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 7,
+     "y": 6
+    }
+   ],
+   "id": "leitura_golpe_ceifador"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "leitura_golpe_ceifador",
+   "dano": 6,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 17,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1937,
+  "hostil": 1203,
+  "v1": 1403
+ },
+ "assinaturaPixels": [
+  2341,
+  2469,
+  2450
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.04,
+     "y": 5.01,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.21,
+     "y": 5.07,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1594,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.71,
+     "y": 5.24,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1604ffadf5d27843f6c1821a5c88fd6c1a712e64f6dd7d4562ffa54cba76f750",
+ "arquivo": "etapas/leitura_golpe_ceifador.webp"
+}

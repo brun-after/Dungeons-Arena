@@ -1,0 +1,276 @@
+{
+ "id": "dreno_veneno",
+ "nome": "Sanguessuga",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "dreno_veneno"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "dreno_veneno",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "dreno_veneno",
+   "tipo": "envenenado",
+   "fim": 309
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "dreno_veneno",
+   "tipo": "cura_periodica",
+   "fim": 399
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "dreno_veneno",
+   "tipo": "escudo_acumulado",
+   "fim": 279
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "dreno_veneno"
+  },
+  {
+   "tick": 54,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "dreno_veneno",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 7
+  },
+  {
+   "tick": 54,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "dreno_veneno",
+   "tipo": "cura",
+   "fim": 54
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "dreno_veneno",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 1
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "dreno_veneno",
+   "tipo": "envenenado",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 405,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 399,
+ "pixelsCorpos": {
+  "observador": 2656,
+  "hostil": 1208
+ },
+ "assinaturaPixels": [
+  2353,
+  2639,
+  2373,
+  2366
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 399
+      },
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 1,
+       "pct": 3,
+       "fim": 279
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 309
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 399
+      },
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 1,
+       "pct": 3,
+       "fim": 279
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 309
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 405,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 913,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1b0ccf779768233b514767513d1fab7f02ab4bfc3a989ae6c7418c13ffad7284",
+ "arquivo": "comuns/dreno_veneno.webp"
+}

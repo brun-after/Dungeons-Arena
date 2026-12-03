@@ -1,0 +1,305 @@
+{
+ "id": "sorver_seiva",
+ "nome": "Sorver",
+ "classe": "guerreiro",
+ "preset": "vampiro",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "vampiro"
+ ],
+ "rota": "Ação dirigida do preset vampiro",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "sorver_seiva"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "sorver_seiva"
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "sorver_seiva",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "sorver_seiva",
+   "tipo": "marcado",
+   "fim": 415
+  },
+  {
+   "tick": 191,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 3,
+   "id": "sorver_seiva"
+  },
+  {
+   "tick": 227,
+   "t": "projetilLancado",
+   "acaoId": 3,
+   "projetilId": 4,
+   "id": "sorver_seiva"
+  },
+  {
+   "tick": 245,
+   "t": "efeitoResultado",
+   "alvo": "criatura",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 7
+  },
+  {
+   "tick": 245,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 3,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "sorver_seiva",
+   "dano": 17,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 46,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 252,
+   "etapa": "Seiva retorna da presa ao Bebedor"
+  },
+  {
+   "tick": 611,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 605,
+ "pixelsCorpos": {
+  "criatura": 1988,
+  "observador": 2679
+ },
+ "assinaturaPixels": [
+  2144,
+  2279,
+  2136,
+  2135,
+  2164,
+  2131
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "vampiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 46,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "vampiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "vampiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 10,
+       "fim": 415
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "vampiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 10,
+       "fim": 415
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 252,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "vampiro",
+     "x": 4,
+     "y": 6,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 10,
+       "fim": 605
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 611,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "vampiro",
+     "x": 4,
+     "y": 6,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5298c26bbb9a6f2218e23555464eb169a52ca35a7d3680c69dab7275648dffd0",
+ "arquivo": "criaturas/sorver_seiva.webp"
+}

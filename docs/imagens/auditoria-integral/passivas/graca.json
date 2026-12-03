@@ -1,0 +1,101 @@
+{
+ "id": "graca",
+ "nome": "Graça",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "passivas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para cura_sagrado",
+ "rota": "Passiva equipada ou conhecida; tentativa de conjurar",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "passivaDefinida",
+   "id": "graca"
+  },
+  {
+   "tick": 1,
+   "t": "acaoRecusada",
+   "id": "graca",
+   "motivo": "sem_habilidade"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Estado sem conjuração"
+  },
+  {
+   "tick": 9,
+   "etapa": "sem_habilidade"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2658,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2055,
+  2118
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 9,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1b380c63adec298d81a2679a46a4fb0f013a7d9e9f12ff37116fa2fcaf41adf7",
+ "arquivo": "passivas/graca.webp"
+}

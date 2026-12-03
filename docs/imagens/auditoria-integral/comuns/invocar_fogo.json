@@ -1,0 +1,323 @@
+{
+ "id": "invocar_fogo",
+ "nome": "Elemental de fogo",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "invocar_fogo"
+  },
+  {
+   "tick": 43,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "invocar_fogo"
+  },
+  {
+   "tick": 72,
+   "t": "invocou",
+   "id": "invocar_fogo",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 72,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "invocar_fogo",
+   "tipo": "invocar_temporario",
+   "fim": 72
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 58,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 76,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 84,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 180,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 798,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 792,
+ "pixelsCorpos": {
+  "observador": 2549,
+  "hostil": 1204,
+  "v3": 749
+ },
+ "assinaturaPixels": [
+  2294,
+  2523,
+  2386,
+  2334,
+  2156,
+  2231,
+  2168
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 76,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "piromante_profano",
+     "x": 3.12,
+     "y": 5.04,
+     "hp": 117,
+     "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 84,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3.76,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "piromante_profano",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 117,
+     "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "piromante_profano",
+     "x": 5.77,
+     "y": 5.92,
+     "hp": 117,
+     "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 180,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "piromante_profano",
+     "x": 6,
+     "y": 6,
+     "hp": 117,
+     "hpMax": 117,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 792,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 798,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1549,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "53038f9ed73c358d0895e0a955551ca4c31d8482407b70338f867684845458f0",
+ "arquivo": "comuns/invocar_fogo.webp"
+}

@@ -1,0 +1,228 @@
+{
+ "id": "muralha_de_pedra",
+ "nome": "Muralha de pedra",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para muro_terra",
+ "rota": "Migrada para muro_terra · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "muralha_de_pedra"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "muralha_de_pedra",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "muralha_de_pedra",
+   "tipo": "muralha_pedra",
+   "fim": 31
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 339,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 333,
+ "pixelsCorpos": {
+  "observador": 2632,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2032,
+  2261,
+  1984,
+  2118
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    }
+   ]
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muralha_de_pedra",
+     "fim": 333
+    }
+   ]
+  },
+  {
+   "tick": 339,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8213f98a2c0defd70afb448fc8949523a5a6c95cdf5f71c14ee23a37f0ca73f5",
+ "arquivo": "legadas/muralha_de_pedra.webp"
+}

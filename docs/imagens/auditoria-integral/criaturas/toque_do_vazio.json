@@ -1,0 +1,195 @@
+{
+ "id": "toque_do_vazio",
+ "nome": "Toque do vazio",
+ "classe": "guerreiro",
+ "preset": "o_apagador",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "o_apagador"
+ ],
+ "rota": "Ação dirigida do preset o_apagador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "toque_do_vazio"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "toque_do_vazio",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "toque_do_vazio",
+   "tipo": "cego",
+   "fim": 187
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 112,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 193,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 187,
+ "pixelsCorpos": {
+  "criatura": 10404,
+  "observador": 2566
+ },
+ "assinaturaPixels": [
+  2324,
+  2408,
+  2337,
+  2309
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cego",
+       "valor": 0,
+       "pct": 30,
+       "fim": 187
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 112,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cego",
+       "valor": 0,
+       "pct": 30,
+       "fim": 187
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 193,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "o_apagador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ff967dae7167bbb2569654bb435c5d9a341e03881c90a9576910990cd64df7d0",
+ "arquivo": "criaturas/toque_do_vazio.webp"
+}

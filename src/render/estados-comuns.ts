@@ -14,13 +14,57 @@ const ESTADOS: Readonly<Record<string, readonly [string, string, number]>> = {
   maldicao_veneno: ['envenenado', 'gota', 0x90ca72], maldicao_sagrado: ['marcado', 'selo', 0xf8dc8c],
 };
 
-export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean): void {
+function desenharGrilhoes(g: Graphics, p: P): void {
+  for (let i = 0; i < 4; i++) {
+    const x = p.x + 2 + i * 3.3, y = p.y - 4 + i * .8;
+    const rx = i % 2 === 0 ? 3.6 : 1.7, ry = i % 2 === 0 ? 1.8 : 3.1;
+    g.ellipse(x, y, rx, ry).stroke({ color: 0x32283e, width: 2.8 });
+    g.ellipse(x, y, rx, ry).stroke({ color: 0xcab1da, width: 1.3 });
+  }
+  g.poly([p.x+12,p.y+1,p.x+15,p.y-4,p.x+17,p.y+1,p.x+14,p.y+3]).fill(0x665876).stroke({ color: 0xb9a7bf, width: 1 });
+}
+
+export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean, chao: (e: Entidade) => P = tela): void {
   for (const e of estado.entidades) {
     if (e.morto || !visivel(e)) continue;
+    const materia = e.invocacao?.materiaDoLivro;
+    if (materia === 'fogo') {
+      const p = tela(e);
+      for (const lado of [-1, 1]) {
+        const x = p.x + lado * 7.5, y = p.y - 6;
+        const alta = Math.sin(estado.tick * 0.14 + lado) * 2;
+        g.poly([x-3,y+2, x-2,y-2, x+1,y-7+alta, x+1,y-1, x+3,y-3, x+3,y+2]).fill(0xc45629);
+        g.poly([x-1,y+1, x+1,y-3, x+2,y+1]).fill(0xf0b759);
+      }
+    }
     for (const f of e.efeitos) {
       const id = f.habilidadeId;
+      if (id?.startsWith('escudo_') && f.tipo === 'escudo' && f.valor > 0 && f.ateTick > estado.tick) {
+        const p = tela(e);
+        for (const lado of [-1, 1]) {
+          const x = p.x + lado * 10, y = p.y - 5;
+          if (id === 'escudo_terra') {
+            g.poly([x-lado*2,y-7, x+lado*3,y-11, x+lado*6,y-5, x+lado*5,y+3, x,y+5])
+              .fill({ color: 0x9b856c, alpha: .92 }).stroke({ color: 0x514742, width: 1 });
+            g.moveTo(x-lado,y-6).lineTo(x+lado*3,y-4).lineTo(x+lado*4,y-1).stroke({ color: 0xe8dbb1, width: 1 });
+          } else if (id === 'escudo_gelo') {
+            g.poly([x,y-10,x+lado*4,y-4,x+lado*2,y+5,x-lado*2,y+2]).fill({ color: 0x86ceed, alpha: .65 }).stroke({ color: 0xd7efff, width: 1 });
+          } else if (id === 'escudo_raio') {
+            g.moveTo(x,y-9).lineTo(x+lado*3,y-4).lineTo(x,y-3).lineTo(x+lado*3,y+3).stroke({ color: 0xf4db63, width: 1.3 });
+          } else if (id === 'escudo_trevas') {
+            g.moveTo(x,y-9).quadraticCurveTo(x+lado*8,y-1,x,y+6).quadraticCurveTo(x+lado*4,y-1,x,y-9)
+              .fill({ color: 0x856798, alpha: .85 }).stroke({ color: 0xc6a1db, width: .8 });
+          } else if (id === 'escudo_sagrado') {
+            g.moveTo(x,y-8).lineTo(x+lado*3,y-3).lineTo(x,y+4).lineTo(x-lado*3,y-3).closePath().stroke({ color: 0xffde88, width: 1.2 });
+          }
+        }
+      }
       const sinal = id && ESTADOS[id];
       if (!sinal || sinal[0] !== f.tipo || f.ateTick <= estado.tick) continue;
+      if (id === 'prisao_trevas') {
+        desenharGrilhoes(g, chao(e));
+        continue;
+      }
       const p = tela(e);
       const cabeca = id.startsWith('marca_') || id.startsWith('maldicao_') || id === 'prisao_psiquico';
       const y = p.y + (cabeca ? -15 : 6);

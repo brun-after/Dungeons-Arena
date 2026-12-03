@@ -1,0 +1,250 @@
+{
+ "id": "postura_terra",
+ "nome": "Forma de pedra",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "postura_terra"
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "postura_terra",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_terra",
+   "tipo": "escudo",
+   "fim": 381
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_terra",
+   "tipo": "atolado",
+   "fim": 381
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 163,
+   "etapa": "Escudo consumido; botas em atolado"
+  },
+  {
+   "tick": 387,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 381,
+ "pixelsCorpos": {
+  "observador": 2598,
+  "hostil": 1212
+ },
+ "assinaturaPixels": [
+  2186,
+  2238,
+  2060,
+  2097,
+  2124
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 14,
+       "pct": 0,
+       "fim": 381
+      },
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 381
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 14,
+       "pct": 0,
+       "fim": 381
+      },
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 381
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 381
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 387,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "eb847a163d8264f8891993898c5b371b7951b5b6635165b8ba181513a319ad7f",
+ "arquivo": "comuns/postura_terra.webp"
+}

@@ -22,16 +22,13 @@ import { registrarParticipacao } from './participacao';
 import { apagarLuz } from './luz-propria';
 import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico, type Instantaneo } from './registro-efeitos';
 
-function anunciar(saida: EventoSimulacao[], tick: number, alvo: Entidade, origemId: string, tipo: EfeitoCanonico['tipo'], dano: number): void {
-  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0, ...(tipo === 'executar' && dano > 0 && alvo.hp === 0 && { executou: true }) });
-}
-
 /** Dano sem rolagem de quem originou (consumir, detonar), respeitando imunidade e contando participação. */
-function ferir(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, valor: number, origemId: string, tipo: EfeitoCanonico['tipo'], saida: EventoSimulacao[]): void {
+function ferir(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, valor: number, origemId: string, tipo: EfeitoCanonico['tipo'], saida: EventoSimulacao[], habilidadeId?: string): void {
   if (valor <= 0 || imuneADano(alvo, estado.tick)) return;
   const dano = sofrerDano(alvo, valor, estado.tick);
   if (dano > 0) registrarParticipacao(alvo, origemId, estado.tick, ctx);
-  anunciar(saida, estado.tick, alvo, origemId, tipo, dano);
+  saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: alvo.id, origemId, tipo, dano, cura: 0, mana: 0,
+    ...(habilidadeId && { habilidadeId }), ...(tipo === 'executar' && dano > 0 && alvo.hp === 0 && { executou: true }) });
 }
 
 export function aplicarInstantaneoNovo(
@@ -129,7 +126,7 @@ export function aplicarInstantaneoNovo(
       if (!f) break;
       alvo.efeitos = alvo.efeitos.filter((x) => x !== f);
       const pulsos = Math.max(1, Math.ceil((f.ateTick - tick) / Math.max(1, ticksDe(ctx.balance.efeitos.intervaloPeriodicoMs))));
-      ferir(estado, ctx, alvo, Math.round(f.valor * pulsos * (1 + ef.pct / 100)), origem.id, ef.tipo, saida);
+      ferir(estado, ctx, alvo, Math.round(f.valor * pulsos * (1 + ef.pct / 100)), origem.id, ef.tipo, saida, origem.habilidadeId);
       break;
     }
     case 'detonar': {

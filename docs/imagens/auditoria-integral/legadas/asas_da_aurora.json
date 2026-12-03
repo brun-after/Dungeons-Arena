@@ -1,0 +1,516 @@
+{
+ "id": "asas_da_aurora",
+ "nome": "Asas da aurora",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "contato/nenhuma",
+ "legado": "Migrada para cura_fogo",
+ "rota": "Migrada para cura_fogo · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "aliado",
+   "acaoId": 1,
+   "id": "asas_da_aurora"
+  },
+  {
+   "tick": 13,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 5
+   },
+   "id": "asas_da_aurora"
+  },
+  {
+   "tick": 13,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "asas_da_aurora",
+   "tipo": "avanco",
+   "fim": 13
+  },
+  {
+   "tick": 13,
+   "t": "impacto",
+   "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "asas_da_aurora",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 13,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "asas_da_aurora",
+   "tipo": "cura_periodica",
+   "fim": 255
+  },
+  {
+   "tick": 73,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "asas_da_aurora",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 133,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "asas_da_aurora",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 193,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "asas_da_aurora",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 253,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "asas_da_aurora",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 3
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 8,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 17,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 76,
+   "etapa": "Cura periódica no aliado"
+  },
+  {
+   "tick": 103,
+   "etapa": "Beneficiário afastado durante a cura"
+  },
+  {
+   "tick": 121,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 136,
+   "etapa": "Cura periódica no aliado"
+  },
+  {
+   "tick": 196,
+   "etapa": "Cura periódica no aliado"
+  },
+  {
+   "tick": 256,
+   "etapa": "Cura periódica no aliado"
+  },
+  {
+   "tick": 261,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 255,
+ "pixelsCorpos": {
+  "observador": 2667,
+  "hostil": 1205,
+  "aliado": 1841
+ },
+ "assinaturaPixels": [
+  2380,
+  2474,
+  2353,
+  2294,
+  2327,
+  2350,
+  2329,
+  2341,
+  2367
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 8,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 255
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 76,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.38,
+     "y": 4.31,
+     "hp": 905,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 255
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 103,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.98,
+     "y": 4.01,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 255
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 121,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.98,
+     "y": 4.01,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 255
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 136,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.98,
+     "y": 4.01,
+     "hp": 909,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 255
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 196,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.98,
+     "y": 4.01,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 255
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 256,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.98,
+     "y": 4.01,
+     "hp": 915,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 261,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 6.98,
+     "y": 4.01,
+     "hp": 915,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0c6f56cc2488cfdda44ef06a7ef6f19650ba53d7195dc40bc847192e665e0b75",
+ "arquivo": "legadas/asas_da_aurora.webp"
+}

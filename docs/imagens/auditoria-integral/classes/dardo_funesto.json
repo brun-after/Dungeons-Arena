@@ -1,0 +1,427 @@
+{
+ "id": "dardo_funesto",
+ "nome": "Seta de almas",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "vampiro"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "dardo_funesto"
+  },
+  {
+   "tick": 139,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 4,
+   "id": "dardo_funesto"
+  },
+  {
+   "tick": 148,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "dardo_funesto",
+   "dano": 8,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "dardo_funesto",
+   "tipo": "definhando",
+   "fim": 399
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "dardo_funesto",
+   "tipo": "marca_estilo",
+   "fim": 524
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "dardo_funesto",
+   "tipo": "bonus_dano",
+   "fim": 336
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "dardo_funesto",
+   "tipo": "ab_recarga",
+   "fim": 336
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "dardo_funesto",
+   "tipo": "comandar_mortos",
+   "fim": 148
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "dardo_funesto",
+   "tipo": "marcado",
+   "fim": 336
+  },
+  {
+   "tick": 148,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "presaDoDreno": "hostil",
+   "id": "dardo_funesto",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 148,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "dardo_funesto",
+   "tipo": "cura",
+   "fim": 148
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 144,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 152,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 256,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 530,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 524,
+ "pixelsCorpos": {
+  "observador": 1918,
+  "hostil": 1205,
+  "v1": 1483
+ },
+ "assinaturaPixels": [
+  2381,
+  2680,
+  2620,
+  2394,
+  2402
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 144,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 337
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 152,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 337
+      },
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 399
+      },
+      {
+       "tipo": "marca_estilo",
+       "valor": 1,
+       "pct": 0.2,
+       "fim": 524
+      },
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 336
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 2,
+       "fim": 336
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 336
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 256,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 911,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1542,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 427
+      },
+      {
+       "tipo": "definhando",
+       "valor": 0,
+       "pct": 20,
+       "fim": 399
+      },
+      {
+       "tipo": "marca_estilo",
+       "valor": 1,
+       "pct": 0.2,
+       "fim": 524
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 2,
+       "fim": 336
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 336
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 530,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 916,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1473,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 607
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "48a028fcad82140deee05bde16de1b2de9328ef06936e96a30a0fdda44a43415",
+ "arquivo": "classes/dardo_funesto.webp"
+}

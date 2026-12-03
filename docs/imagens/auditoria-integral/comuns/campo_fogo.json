@@ -1,0 +1,384 @@
+{
+ "id": "campo_fogo",
+ "nome": "Chão em brasa",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "campo_fogo"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "campo_fogo"
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "campo_fogo",
+   "tipo": "campo_veneno",
+   "fim": 42
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "campo_fogo",
+   "tipo": "queimando",
+   "fim": 132
+  },
+  {
+   "tick": 102,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "campo_fogo",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 37,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 46,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 47,
+   "etapa": "Campo formado no destino"
+  },
+  {
+   "tick": 140,
+   "etapa": "Entrada e permanência no campo"
+  },
+  {
+   "tick": 150,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 284,
+   "etapa": "Chão após a expiração do campo"
+  },
+  {
+   "tick": 318,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 312,
+ "pixelsCorpos": {
+  "observador": 2648,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2319,
+  2554,
+  2523,
+  2504,
+  2342,
+  2352,
+  2282,
+  2311
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 37,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 46,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 132
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_fogo",
+     "fim": 282
+    }
+   ]
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 132
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_fogo",
+     "fim": 282
+    }
+   ]
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 192
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_fogo",
+     "fim": 282
+    }
+   ]
+  },
+  {
+   "tick": 150,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 192
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_fogo",
+     "fim": 282
+    }
+   ]
+  },
+  {
+   "tick": 284,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1588,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 312
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 318,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1588,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "b76a6753102a901546d3368a1e94818f7e32d13f848d572ad0ba6c21990400fe",
+ "arquivo": "comuns/campo_fogo.webp"
+}

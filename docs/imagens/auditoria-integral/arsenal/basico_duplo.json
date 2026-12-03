@@ -1,0 +1,276 @@
+{
+ "id": "basico_duplo",
+ "nome": "Bumerangue que se divide",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "basico_duplo"
+  },
+  {
+   "tick": 33,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
+   "id": "basico_duplo"
+  },
+  {
+   "tick": 45,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_duplo",
+   "dano": 1,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 45,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 4,
+   "id": "basico_duplo"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 39,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 49,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 54,
+   "etapa": "Duas peças separadas na volta"
+  },
+  {
+   "tick": 61,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1511,
+  "hostil": 1207,
+  "v1": 595
+ },
+ "assinaturaPixels": [
+  2337,
+  2529,
+  2603,
+  2663,
+  2625
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.58,
+     "y": 5.53,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 39,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 49,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 54,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 61,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e39db7d76a54bcfc0a47d564ac1ef06b7186db6596d786d237ae84321508df11",
+ "arquivo": "arsenal/basico_duplo.webp"
+}

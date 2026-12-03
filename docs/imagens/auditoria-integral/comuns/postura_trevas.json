@@ -1,0 +1,241 @@
+{
+ "id": "postura_trevas",
+ "nome": "Forma espectral",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "postura_trevas"
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "postura_trevas",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_trevas",
+   "tipo": "fantasma",
+   "fim": 321
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_trevas",
+   "tipo": "esquiva",
+   "fim": 321
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_trevas",
+   "tipo": "cura_periodica",
+   "fim": 381
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "postura_trevas",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 1
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 387,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 381,
+ "pixelsCorpos": {
+  "observador": 2657,
+  "hostil": 1207
+ },
+ "assinaturaPixels": [
+  2040,
+  2510,
+  2222,
+  2115
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 321
+      },
+      {
+       "tipo": "esquiva",
+       "valor": 0,
+       "pct": 20,
+       "fim": 321
+      },
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 381
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 321
+      },
+      {
+       "tipo": "esquiva",
+       "valor": 0,
+       "pct": 20,
+       "fim": 321
+      },
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 381
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 387,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9e648c0a79857d5dca3036737c86654e24a218b9cfc331f1f16199ed9c28ee0e",
+ "arquivo": "comuns/postura_trevas.webp"
+}

@@ -1,0 +1,101 @@
+{
+ "id": "couraca_treinada",
+ "nome": "Couraça treinada",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "passivas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para escudo_terra",
+ "rota": "Passiva equipada ou conhecida; tentativa de conjurar",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "passivaDefinida",
+   "id": "couraca_treinada"
+  },
+  {
+   "tick": 1,
+   "t": "acaoRecusada",
+   "id": "couraca_treinada",
+   "motivo": "sem_habilidade"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Estado sem conjuração"
+  },
+  {
+   "tick": 9,
+   "etapa": "sem_habilidade"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2565,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2099,
+  2109
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 9,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7bbcfa0dbffa480bcc6a70e997ec2aa3161b304b191918265e390b01498a91c4",
+ "arquivo": "passivas/couraca_treinada.webp"
+}

@@ -1,0 +1,323 @@
+{
+ "id": "invocar_sagrado",
+ "nome": "Espírito guardião",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "invocar_sagrado"
+  },
+  {
+   "tick": 43,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "invocar_sagrado"
+  },
+  {
+   "tick": 72,
+   "t": "invocou",
+   "id": "invocar_sagrado",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 72,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "invocar_sagrado",
+   "tipo": "invocar_temporario",
+   "fim": 72
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 58,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 76,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 84,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 180,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 978,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 972,
+ "pixelsCorpos": {
+  "observador": 2657,
+  "hostil": 1205,
+  "v3": 344
+ },
+ "assinaturaPixels": [
+  2270,
+  2455,
+  2358,
+  2304,
+  2170,
+  2156,
+  2173
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 76,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "fada",
+     "x": 3,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 972,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 84,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3.76,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "fada",
+     "x": 3,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 972,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 910,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "fada",
+     "x": 3,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 972,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 180,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 910,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "fada",
+     "x": 3,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "dono": "observador",
+     "desde": 72,
+     "expira": 972,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 978,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 934,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "1c7cf88a1d1232f76e44cf37657b979b109c559812e29fd9ddfb136698e234ff",
+ "arquivo": "comuns/invocar_sagrado.webp"
+}

@@ -1,0 +1,202 @@
+{
+ "id": "basico_vazio",
+ "nome": "Dardo do vazio",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_vazio"
+  },
+  {
+   "tick": 40,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "basico_vazio"
+  },
+  {
+   "tick": 52,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_vazio",
+   "dano": 35,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 52,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_vazio",
+   "tipo": "efeito_atrasado",
+   "fim": 52
+  },
+  {
+   "tick": 88,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_vazio",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 88,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_vazio",
+   "tipo": "dano_direto",
+   "fim": 88
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 24,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 46,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 56,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 104,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1743,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2387,
+  2600,
+  2478,
+  2354
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 46,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 56,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 104,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ceb89ba3e809c4aef12645147b78f2805a9df7621f24bcff89ec8a9b306a0de6",
+ "arquivo": "arsenal/basico_vazio.webp"
+}

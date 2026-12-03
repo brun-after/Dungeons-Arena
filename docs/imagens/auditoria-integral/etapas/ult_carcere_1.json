@@ -1,0 +1,740 @@
+{
+ "id": "ult_carcere_1",
+ "nome": "Cárcere (correntes)",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/quadrado",
+ "disparadores": [
+  "ult_carcere"
+ ],
+ "par": [
+  "brado",
+  "salto_esmagador"
+ ],
+ "reserva": false,
+ "rota": "Etapa de ult_carcere · par de exclusivas do guerreiro",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "ult_carcere"
+  },
+  {
+   "tick": 33,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 8,
+     "y": 3
+    },
+    {
+     "x": 9,
+     "y": 3
+    },
+    {
+     "x": 10,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 9,
+     "y": 4
+    },
+    {
+     "x": 10,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 9,
+     "y": 5
+    },
+    {
+     "x": 10,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 9,
+     "y": 7
+    },
+    {
+     "x": 10,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 9,
+     "y": 8
+    },
+    {
+     "x": 10,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    },
+    {
+     "x": 8,
+     "y": 9
+    },
+    {
+     "x": 9,
+     "y": 9
+    },
+    {
+     "x": 10,
+     "y": 9
+    }
+   ],
+   "id": "ult_carcere"
+  },
+  {
+   "tick": 33,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_carcere",
+   "dano": 23,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcere",
+   "tipo": "enraizado",
+   "fim": 184
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcere",
+   "tipo": "atordoar",
+   "fim": 58
+  },
+  {
+   "tick": 123,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 8,
+     "y": 3
+    },
+    {
+     "x": 9,
+     "y": 3
+    },
+    {
+     "x": 10,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 9,
+     "y": 4
+    },
+    {
+     "x": 10,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 9,
+     "y": 5
+    },
+    {
+     "x": 10,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 9,
+     "y": 7
+    },
+    {
+     "x": 10,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 9,
+     "y": 8
+    },
+    {
+     "x": 10,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    },
+    {
+     "x": 8,
+     "y": 9
+    },
+    {
+     "x": 9,
+     "y": 9
+    },
+    {
+     "x": 10,
+     "y": 9
+    }
+   ],
+   "id": "ult_carcere_1"
+  },
+  {
+   "tick": 123,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_carcere_1",
+   "dano": 19,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 123,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcere_1",
+   "tipo": "sem_movimento",
+   "fim": 184
+  },
+  {
+   "tick": 123,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcere_1",
+   "tipo": "atordoar",
+   "fim": 148
+  },
+  {
+   "tick": 123,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ult_carcere_1",
+   "tipo": "dano_direto",
+   "dano": 2,
+   "cura": 0
+  },
+  {
+   "tick": 123,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcere_1",
+   "tipo": "dano_direto",
+   "fim": 123
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 36,
+   "etapa": "Abertura da ultimate de origem"
+  },
+  {
+   "tick": 127,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 154,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 190,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 184,
+ "pixelsCorpos": {
+  "observador": 2533,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2321,
+  2539,
+  2518,
+  2379,
+  2378
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 184
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 58
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 184
+      },
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 184
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 148
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 154,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 184
+      },
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 184
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 190,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "755ad92f07b5889e495365c751dfdafdaa4f3a81533e221b68d802433f0bfb10",
+ "arquivo": "etapas/ult_carcere_1.webp"
+}

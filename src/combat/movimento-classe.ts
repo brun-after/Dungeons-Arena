@@ -230,7 +230,7 @@ function rumoDeFuga(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): { 
 
 /** A célula a `n` células no rumo. */
 const aFrente = (e: Entidade, r: { dx: number; dy: number }, n: number) => ({ x: Math.round(e.x + r.dx * n), y: Math.round(e.y + r.dy * n) });
-const cabeAli = (ctx: ContextoSimulacao, x: number, y: number) => passavel(ctx.fase, x, y) && corpoCabe(ctx.fase, x, y, ctx.balance.movimento.raioCorpo);
+const cabeAli = (ctx: ContextoSimulacao, x: number, y: number) => passavel(ctx.fase, Math.round(x), Math.round(y)) && corpoCabe(ctx.fase, x, y, ctx.balance.movimento.raioCorpo);
 
 /** O voo acabou em cima de um telhado: desce na célula livre mais perto. */
 function pousar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): void {

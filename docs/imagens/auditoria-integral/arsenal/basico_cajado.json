@@ -1,0 +1,502 @@
+{
+ "id": "basico_cajado",
+ "nome": "Solo que cresce",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "basico_cajado"
+  },
+  {
+   "tick": 31,
+   "t": "soloCriado",
+   "acaoId": 2,
+   "id": "basico_cajado",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 31,
+   "t": "soloPulsou",
+   "id": "basico_cajado",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_cajado",
+   "tipo": "marcado",
+   "fim": 282
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "basico_cajado",
+   "tipo": "marcado",
+   "fim": 312
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 4,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 91,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_cajado",
+   "dano": 5,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 64,
+   "etapa": "Contato na presa lateral"
+  },
+  {
+   "tick": 94,
+   "etapa": "Contato na presa lateral"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 348,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 342,
+ "pixelsCorpos": {
+  "observador": 1951,
+  "hostil": 1204,
+  "v1": 1843,
+  "presa_lateral": 1220
+ },
+ "assinaturaPixels": [
+  2388,
+  2603,
+  2728,
+  2701,
+  2468,
+  2407
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.75,
+     "y": 5.25,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1596,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 282
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.46,
+     "y": 5.49,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1592,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1997,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 312
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 94,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1588,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 342
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1992,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 342
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 337
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1992,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 342
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 348,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1518,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 427
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 31,
+     "hpMax": 31,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1992,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0ba03c682d599cee7f1c6b46d10fc1c7b81dc5e4e6e17ef0f0e9beba7ce149d1",
+ "arquivo": "arsenal/basico_cajado.webp"
+}

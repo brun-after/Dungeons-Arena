@@ -1,0 +1,247 @@
+{
+ "id": "nova_glacial",
+ "nome": "Círculo rúnico",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "nova_glacial"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "nova_glacial",
+   "dano": 38,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "nova_glacial",
+   "tipo": "efeito_atrasado",
+   "fim": 37
+  },
+  {
+   "tick": 37,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "nova_glacial",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 1
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "nova_glacial",
+   "tipo": "cura",
+   "fim": 37
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "nova_glacial",
+   "tipo": "resfriado",
+   "fim": 181
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "nova_glacial",
+   "tipo": "congelado",
+   "fim": 85
+  },
+  {
+   "tick": 73,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "nova_glacial",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 73,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "nova_glacial",
+   "tipo": "dano_direto",
+   "fim": 73
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 109,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 187,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 181,
+ "pixelsCorpos": {
+  "observador": 1733,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2443,
+  2534,
+  2371,
+  2384
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1562,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 181
+      },
+      {
+       "tipo": "congelado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 109,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1561,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 181
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 187,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1561,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0dfa819e07b98905dd1610c5bdffdd8222f0907f64b22d352f0865231850114d",
+ "arquivo": "classes/nova_glacial.webp"
+}

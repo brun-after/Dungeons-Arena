@@ -1,0 +1,101 @@
+{
+ "id": "mente_blindada",
+ "nome": "Mente blindada",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "passivas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para maldicao_psiquico",
+ "rota": "Passiva equipada ou conhecida; tentativa de conjurar",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "passivaDefinida",
+   "id": "mente_blindada"
+  },
+  {
+   "tick": 1,
+   "t": "acaoRecusada",
+   "id": "mente_blindada",
+   "motivo": "sem_habilidade"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Estado sem conjuração"
+  },
+  {
+   "tick": 9,
+   "etapa": "sem_habilidade"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2574,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2158,
+  2152
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 9,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a05996d7301e018b6f323ea49a4f09a6cfececaa1b1461e423ab1869ec688331",
+ "arquivo": "passivas/mente_blindada.webp"
+}

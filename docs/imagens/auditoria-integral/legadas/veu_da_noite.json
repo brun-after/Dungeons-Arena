@@ -1,0 +1,357 @@
+{
+ "id": "veu_da_noite",
+ "nome": "Véu da noite",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para postura_trevas",
+ "rota": "Migrada para postura_trevas · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "veu_da_noite"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "veu_da_noite",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "veu_da_noite",
+   "tipo": "veu_noturno",
+   "fim": 212
+  },
+  {
+   "tick": 77,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
+   "id": "flecha"
+  },
+  {
+   "tick": 95,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "hostil",
+   "absorvidoEscudo": 0,
+   "id": "flecha",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 95,
+   "t": "projetilFim",
+   "projetilId": 3,
+   "motivo": "acertou"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 78,
+   "etapa": "Flecha lançada contra o portador"
+  },
+  {
+   "tick": 98,
+   "etapa": "Contato do agressor"
+  },
+  {
+   "tick": 99,
+   "etapa": "Após a chegada da flecha"
+  },
+  {
+   "tick": 122,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 218,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 212,
+ "pixelsCorpos": {
+  "observador": 2658,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2143,
+  2404,
+  2461,
+  2234,
+  2252,
+  2062,
+  2148
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 78,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 98,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 882,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 212
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 99,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 882,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 212
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 122,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 882,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 212
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 218,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 880,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "dc088e73984c27f5aaeb1f25a5eae17430af3979cfdc78e59e81c4992af8b81e",
+ "arquivo": "legadas/veu_da_noite.webp"
+}

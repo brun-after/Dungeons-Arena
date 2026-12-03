@@ -1,0 +1,195 @@
+{
+ "id": "toque_glacial",
+ "nome": "Toque glacial",
+ "classe": "guerreiro",
+ "preset": "imperatriz_das_estatuas",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "imperatriz_das_estatuas"
+ ],
+ "rota": "Ação dirigida do preset imperatriz_das_estatuas",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "toque_glacial"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "toque_glacial",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "toque_glacial",
+   "tipo": "resfriado",
+   "fim": 217
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 223,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 217,
+ "pixelsCorpos": {
+  "criatura": 6896,
+  "observador": 2648
+ },
+ "assinaturaPixels": [
+  2289,
+  2403,
+  2319,
+  2384
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "imperatriz_das_estatuas",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "imperatriz_das_estatuas",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 217
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "imperatriz_das_estatuas",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 217
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 223,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "imperatriz_das_estatuas",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c6c0e937c80a5b10894927be597bcfedbb71645038fafc8134ba1191c011b46d",
+ "arquivo": "criaturas/toque_glacial.webp"
+}

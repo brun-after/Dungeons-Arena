@@ -1,0 +1,194 @@
+{
+ "id": "bocejo",
+ "nome": "Bocejo",
+ "classe": "guerreiro",
+ "preset": "sonequinha",
+ "grupo": "criaturas",
+ "forma": "area/ao_redor",
+ "presets": [
+  "sonequinha"
+ ],
+ "rota": "Ação dirigida do preset sonequinha",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "bocejo"
+  },
+  {
+   "tick": 43,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "bocejo",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "bocejo",
+   "tipo": "atolado",
+   "fim": 193
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 47,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 118,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 199,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 193,
+ "pixelsCorpos": {
+  "criatura": 1233,
+  "observador": 2551
+ },
+ "assinaturaPixels": [
+  2372,
+  2480,
+  2358,
+  2352
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "sonequinha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "sonequinha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 193
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 118,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "sonequinha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 193
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 199,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "sonequinha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "82373276a6b8324206bd1b0048455d54249ca85a57d498147bf46a90dbe8db3d",
+ "arquivo": "criaturas/bocejo.webp"
+}

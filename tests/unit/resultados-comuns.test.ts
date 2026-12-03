@@ -107,6 +107,25 @@ describe('sinais das variantes comuns', () => {
     expect(projetar).not.toHaveBeenCalled();
   });
 
+  it('os elos dos Grilhões acompanham o pé puxado e somem quando o movimento é liberado', () => {
+    const estado = criarEstado({ semente: 9, faseId: 'teste' });
+    const alvo = criarJogador(mago, 'alvo', 5, 3, ctx.balance);
+    estado.entidades.push(alvo);
+    const origem = { id: 'fonte', x: 2, y: 3, habilidadeId: 'prisao_trevas' };
+    aplicarEfeito(estado, ctx, alvo, construirEfeito('sem_movimento', { duracaoMs: 1000 }), origem, null, []);
+    aplicarEfeito(estado, ctx, alvo, construirEfeito('marcado', { duracaoMs: 4000 }), origem, null, []);
+    const g = { ellipse: vi.fn().mockReturnThis(), stroke: vi.fn().mockReturnThis(), poly: vi.fn().mockReturnThis(), fill: vi.fn().mockReturnThis() };
+    const chao = vi.fn(() => ({x: 81, y: 41})), peito = vi.fn(() => ({x: 81, y: 20}));
+    const quadro = () => { desenharEstadosComuns(g as unknown as Parameters<typeof desenharEstadosComuns>[0], estado, peito, () => true, chao); };
+    quadro();
+    expect(g.ellipse).toHaveBeenCalledWith(83, 37, 3.6, 1.8);
+    expect(peito).not.toHaveBeenCalled();
+    chao.mockClear();
+    estado.tick = 61;
+    quadro();
+    expect(chao).not.toHaveBeenCalled();
+  });
+
   it('as 30 combinações geradas conservam as formas e cada área só emite nas células atingíveis', () => {
     const formas = new Set<string>();
     const origem = { x: 3, y: 5 }, mira = { x: 5, y: 5 };
@@ -119,11 +138,18 @@ describe('sinais das variantes comuns', () => {
       if (h.politicaImpacto !== 'area') continue;
       const celulas = celulasDaForma(h, origem, mira, ctx.fase);
       const tocadas: number[][] = [];
-      const pincel = { desenhar: (_: string, x: number, y: number) => tocadas.push([x,y]) };
-      const cena = { tocar: (a: Animacao) => a.desenhar(0, 0, pincel as unknown as Pincel), tela: (p: { x: number; y: number }) => p };
+      // As marcas ficam nas células da simulação. Cinza em queda e raios entre elas também desenham em pixels de tela.
+      const pixels: number[][] = [];
+      const pincel = { desenhar: (_: string, x: number, y: number) => pixels.push([x, y]), esticar: () => {} };
+      const cena = {
+        tocar: (a: Animacao) => a.desenhar(0, 0, pincel as unknown as Pincel),
+        tela: (p: { x: number; y: number }) => { tocadas.push([p.x, p.y]); return p; },
+        chao: (p: { x: number; y: number }) => p,
+      };
       const diretor = { cena: () => cena } as unknown as DiretorVfx;
       expect(areaDaComum(diretor, h, { chave: h.chave, atorId: 'mago', origem, mira, centro: mira, celulas, cor: 0xffffff, escala: 1, tipoArea: h.tipoArea, raio: h.raioArea })).toBe(true);
       expect(tocadas).toEqual(celulas.map(p => [p.x, p.y]));
+      expect(pixels).toEqual(expect.arrayContaining(tocadas));
       if (forma === 'linha') expect(tocadas.some(([,y]) => y !== 5)).toBe(false);
       if (forma === 'cone') expect(tocadas.some(([,y]) => y !== 5)).toBe(true);
     }

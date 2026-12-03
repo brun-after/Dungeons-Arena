@@ -1,0 +1,231 @@
+{
+ "id": "nevoa_venenosa",
+ "nome": "Névoa venenosa",
+ "classe": "guerreiro",
+ "preset": "slime",
+ "grupo": "criaturas",
+ "forma": "proprio/nenhuma",
+ "presets": [
+  "slime",
+  "dragao_veneno"
+ ],
+ "legado": "Migrada para campo_veneno",
+ "rota": "Ação dirigida do preset slime",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "nevoa_venenosa"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "criatura",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "nevoa_venenosa",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "nevoa_venenosa",
+   "tipo": "campo_veneno",
+   "fim": 31
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "nevoa_venenosa",
+   "tipo": "envenenado",
+   "fim": 151
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "nevoa_venenosa",
+   "tipo": "envenenado",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 577,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 571,
+ "pixelsCorpos": {
+  "criatura": 2064,
+  "observador": 2702
+ },
+ "assinaturaPixels": [
+  2021,
+  2394,
+  2227,
+  1959
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "slime",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "slime",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 3,
+       "pct": 30,
+       "fim": 151
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "nevoa_venenosa",
+     "fim": 493
+    }
+   ]
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "slime",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 30,
+       "fim": 211
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "nevoa_venenosa",
+     "fim": 493
+    }
+   ]
+  },
+  {
+   "tick": 577,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "slime",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1502,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9b1a52159e959123f2d3ae52cb09d9c72a6f17d89b15655dcdfdbaaa5bd0c989",
+ "arquivo": "criaturas/nevoa_venenosa.webp"
+}

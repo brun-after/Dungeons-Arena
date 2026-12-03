@@ -1,0 +1,218 @@
+{
+ "id": "ataque_basico",
+ "nome": "Golpe",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "ataque_basico"
+  },
+  {
+   "tick": 32,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ataque_basico",
+   "dano": 29,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 32,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "ataque_basico",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 0
+  },
+  {
+   "tick": 32,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ataque_basico",
+   "tipo": "cura",
+   "fim": 32
+  },
+  {
+   "tick": 32,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ataque_basico",
+   "tipo": "sangrando",
+   "fim": 272
+  },
+  {
+   "tick": 92,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ataque_basico",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 19,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 36,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 140,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 278,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 272,
+ "pixelsCorpos": {
+  "observador": 2601,
+  "hostil": 1239
+ },
+ "assinaturaPixels": [
+  2322,
+  2346,
+  2376,
+  2349
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 19,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 272
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 272
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 278,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "63752b68b01045ba42274f7e718d5d6574bcc76d98ba9374cd12ad0d8701f05c",
+ "arquivo": "arsenal/ataque_basico.webp"
+}

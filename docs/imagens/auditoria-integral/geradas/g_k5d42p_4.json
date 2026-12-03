@@ -1,0 +1,288 @@
+{
+ "id": "g_k5d42p_4",
+ "nome": "Rajada incandescente de brasas",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "fogo/cone",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_k5d42p_4"
+  },
+  {
+   "tick": 43,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "g_k5d42p_4"
+  },
+  {
+   "tick": 43,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_k5d42p_4",
+   "dano": 40,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_k5d42p_4",
+   "tipo": "silenciar",
+   "fim": 120
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_k5d42p_4",
+   "tipo": "queimando",
+   "fim": 235
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_k5d42p_4",
+   "tipo": "efeito_atrasado",
+   "fim": 43
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_k5d42p_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 79,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_k5d42p_4",
+   "tipo": "dano_direto",
+   "fim": 79
+  },
+  {
+   "tick": 103,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_k5d42p_4",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 47,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 241,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 235,
+ "pixelsCorpos": {
+  "observador": 1745,
+  "hostil": 1234
+ },
+ "assinaturaPixels": [
+  2127,
+  2244,
+  2139,
+  2132
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 120
+      },
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 235
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 235
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 241,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1550,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d72f583cf1bec3057dd757ea23d8189a910c3d3f134cc9ffb5c1ad827eb2945b",
+ "arquivo": "geradas/g_k5d42p_4.webp"
+}

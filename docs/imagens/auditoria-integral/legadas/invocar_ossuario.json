@@ -1,0 +1,311 @@
+{
+ "id": "invocar_ossuario",
+ "nome": "Erguer ossuário",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "rota": "Definição sem portador identificado · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "invocar_ossuario"
+  },
+  {
+   "tick": 55,
+   "t": "invocou",
+   "id": "invocar_ossuario",
+   "x": 3,
+   "y": 5,
+   "resultado": "v2"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "invocar_ossuario",
+   "tipo": "invocar",
+   "fim": 55
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "invocar_ossuario",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 67,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 1261,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1255,
+ "pixelsCorpos": {
+  "observador": 2631,
+  "hostil": 1203,
+  "v2": 1093
+ },
+ "assinaturaPixels": [
+  2128,
+  2194,
+  2219,
+  1958,
+  1931,
+  2023
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto_do_ossuario",
+     "x": 3.12,
+     "y": 5.04,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 67,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto_do_ossuario",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto_do_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 402
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto_do_ossuario",
+     "x": 5.7,
+     "y": 5.9,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 1261,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1465,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 1302
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cbdbc7ca2ac013802eda115aef90af701b4d9979c97048ce8ef2e0e11e23b997",
+ "arquivo": "legadas/invocar_ossuario.webp"
+}

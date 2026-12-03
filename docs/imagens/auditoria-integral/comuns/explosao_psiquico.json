@@ -1,0 +1,243 @@
+{
+ "id": "explosao_psiquico",
+ "nome": "Onda mental",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "presets": [
+  "rei_das_mascaras"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "explosao_psiquico"
+  },
+  {
+   "tick": 58,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "explosao_psiquico",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 58,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_psiquico",
+   "tipo": "exposto",
+   "fim": 239
+  },
+  {
+   "tick": 58,
+   "t": "soloCriado",
+   "acaoId": 1,
+   "id": "explosao_psiquico",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 112,
+   "t": "soloPulsou",
+   "id": "explosao_psiquico",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 220,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_psiquico",
+   "tipo": "efeito_atrasado",
+   "fim": 220
+  },
+  {
+   "tick": 250,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "explosao_psiquico",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 250,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_psiquico",
+   "tipo": "dano_direto",
+   "fim": 250
+  },
+  {
+   "tick": 274,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_psiquico",
+   "tipo": "iludido",
+   "fim": 454
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 34,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 62,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 166,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 461,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 455,
+ "pixelsCorpos": {
+  "observador": 2589,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2420,
+  2673,
+  2533,
+  2338
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 62,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 239
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 166,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 293
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 461,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a6f67188daf21d7675686e971d0c9280c3e44aa0ab7202d5800388171ac331f2",
+ "arquivo": "comuns/explosao_psiquico.webp"
+}

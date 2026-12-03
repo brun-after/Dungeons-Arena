@@ -1,0 +1,259 @@
+{
+ "id": "garras_do_ossuario",
+ "nome": "Garras do ossuário",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "area/quadrado",
+ "legado": "Removida do kit da classe",
+ "rota": "Removida do kit da classe · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 2,
+   "id": "garras_do_ossuario"
+  },
+  {
+   "tick": 25,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "garras_do_ossuario",
+   "dano": 10,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "garras_do_ossuario",
+   "tipo": "enraizado",
+   "fim": 126
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "garras_do_ossuario",
+   "tipo": "marcado",
+   "fim": 213
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 15,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 29,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 119,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 219,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 213,
+ "pixelsCorpos": {
+  "observador": 1908,
+  "hostil": 1202,
+  "v1": 1776
+ },
+ "assinaturaPixels": [
+  2425,
+  2542,
+  2485,
+  2386
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 15,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.62,
+     "y": 5.21,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1590,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 126
+      },
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 213
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.21,
+     "y": 5.4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 119,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 905,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 126
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 219,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 907,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1550,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "54e65214c73a72d12a9dc5569c13ef1435a9fb787066bf54b05becea8eae0ab1",
+ "arquivo": "legadas/garras_do_ossuario.webp"
+}

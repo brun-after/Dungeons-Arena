@@ -1,0 +1,280 @@
+{
+ "id": "investida_de_escudo",
+ "nome": "Investida brutal",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "investida_de_escudo"
+  },
+  {
+   "tick": 17,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "id": "investida_de_escudo"
+  },
+  {
+   "tick": 17,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_de_escudo",
+   "tipo": "avanco",
+   "fim": 17
+  },
+  {
+   "tick": 17,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "investida_de_escudo",
+   "dano": 28,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 17,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_de_escudo",
+   "tipo": "empurrao",
+   "fim": 17
+  },
+  {
+   "tick": 17,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_de_escudo",
+   "tipo": "escudo_acumulado",
+   "fim": 379
+  },
+  {
+   "tick": 17,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_de_escudo",
+   "tipo": "intercepta",
+   "fim": 54
+  },
+  {
+   "tick": 17,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_de_escudo",
+   "tipo": "atordoar",
+   "fim": 33
+  },
+  {
+   "tick": 17,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_de_escudo",
+   "tipo": "sangrando",
+   "fim": 257
+  },
+  {
+   "tick": 77,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "investida_de_escudo",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 10,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 21,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 125,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 385,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 379,
+ "pixelsCorpos": {
+  "observador": 2574,
+  "hostil": 1240
+ },
+ "assinaturaPixels": [
+  2352,
+  2288,
+  2359,
+  2311
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 10,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 21,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 4,
+       "pct": 16,
+       "fim": 379
+      },
+      {
+       "tipo": "intercepta",
+       "valor": 3,
+       "pct": 0,
+       "fim": 54
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 33
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 257
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 125,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 4,
+       "pct": 16,
+       "fim": 379
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 257
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 385,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "598277dc82e2a4558ebe65a3092cd8628ea3631bdc4cb4789fd534e08add1be7",
+ "arquivo": "classes/investida_de_escudo.webp"
+}

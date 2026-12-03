@@ -1,0 +1,476 @@
+{
+ "id": "fusao_borda",
+ "nome": "Fecho de correntes",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/quadrado",
+ "disparadores": [
+  "Eixos area + controle"
+ ],
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 9,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 9,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 9,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 9,
+     "y": 8
+    }
+   ],
+   "id": "fusao_borda"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "borda",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fusao_borda",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "borda",
+   "id": "fusao_borda",
+   "tipo": "enraizado",
+   "fim": 74
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fusao_borda",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "fusao_borda",
+   "tipo": "enraizado",
+   "fim": 74
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 8,
+   "etapa": "Centro, limite e exterior"
+  },
+  {
+   "tick": 38,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 80,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 74,
+ "pixelsCorpos": {
+  "observador": 2551,
+  "hostil": 1206,
+  "borda": 1190,
+  "fora": 1133
+ },
+ "assinaturaPixels": [
+  2297,
+  2471,
+  2462,
+  2323,
+  2304
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "borda",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    },
+    {
+     "id": "fora",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 74
+      }
+     ]
+    },
+    {
+     "id": "borda",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 74
+      }
+     ]
+    },
+    {
+     "id": "fora",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 8,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 74
+      }
+     ]
+    },
+    {
+     "id": "borda",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 74
+      }
+     ]
+    },
+    {
+     "id": "fora",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 74
+      }
+     ]
+    },
+    {
+     "id": "borda",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 74
+      }
+     ]
+    },
+    {
+     "id": "fora",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 80,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "borda",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    },
+    {
+     "id": "fora",
+     "preset": "boneco",
+     "x": 7,
+     "y": 3,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ae3f82f473ab44fd7140ecda6dca021ecbb2e46a1ce8adc38206f54e375662ad",
+ "arquivo": "etapas/fusao_borda.webp"
+}

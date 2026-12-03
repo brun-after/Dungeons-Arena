@@ -1,0 +1,283 @@
+{
+ "id": "g_1v2ly14_4",
+ "nome": "Rede insana de delírios",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "psiquico/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_1v2ly14_4"
+  },
+  {
+   "tick": 31,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    }
+   ],
+   "id": "g_1v2ly14_4"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_1v2ly14_4",
+   "dano": 39,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1v2ly14_4",
+   "tipo": "sem_movimento",
+   "fim": 95
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1v2ly14_4",
+   "tipo": "exposto",
+   "fim": 287
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1v2ly14_4",
+   "tipo": "efeito_atrasado",
+   "fim": 31
+  },
+  {
+   "tick": 67,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_1v2ly14_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1v2ly14_4",
+   "tipo": "dano_direto",
+   "fim": 67
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 293,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 287,
+ "pixelsCorpos": {
+  "observador": 1746,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2139,
+  2324,
+  2117,
+  2125
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1561,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 95
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 287
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 287
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 293,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1560,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7d88b88d6266d291accbd02e89b0a74311d8a3c72ae4478e76af4e406d2b2a99",
+ "arquivo": "geradas/g_1v2ly14_4.webp"
+}

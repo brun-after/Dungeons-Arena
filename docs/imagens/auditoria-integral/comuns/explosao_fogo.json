@@ -1,0 +1,238 @@
+{
+ "id": "explosao_fogo",
+ "nome": "Estouro de brasas",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "explosao_fogo"
+  },
+  {
+   "tick": 58,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "explosao_fogo"
+  },
+  {
+   "tick": 72,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "explosao_fogo",
+   "dano": 22,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 72,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "explosao_fogo",
+   "tipo": "queimando",
+   "fim": 208
+  },
+  {
+   "tick": 132,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "explosao_fogo",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 34,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 65,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 76,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 140,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 214,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 208,
+ "pixelsCorpos": {
+  "observador": 2645,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2451,
+  2777,
+  2635,
+  2337,
+  2336
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 76,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 208
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 208
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 214,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d357da400c49acd5f3c2614c8bccd8b5c7a6147afa33c2875d7b1bbd61358fcd",
+ "arquivo": "comuns/explosao_fogo.webp"
+}

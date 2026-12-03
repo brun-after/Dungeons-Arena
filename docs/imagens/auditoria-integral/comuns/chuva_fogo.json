@@ -1,0 +1,254 @@
+{
+ "id": "chuva_fogo",
+ "nome": "Chuva de meteoros",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "chuva_fogo"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "chuva_fogo"
+  },
+  {
+   "tick": 93,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "chuva_fogo",
+   "dano": 16,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 93,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "chuva_fogo",
+   "tipo": "queimando",
+   "fim": 229
+  },
+  {
+   "tick": 93,
+   "t": "soloCriado",
+   "acaoId": 1,
+   "id": "chuva_fogo",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 138,
+   "t": "soloPulsou",
+   "id": "chuva_fogo",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 153,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "chuva_fogo",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 38,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 79,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 97,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 201,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 460,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 454,
+ "pixelsCorpos": {
+  "observador": 2607,
+  "hostil": 1201
+ },
+ "assinaturaPixels": [
+  2443,
+  2685,
+  2611,
+  2639,
+  2380
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 79,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 97,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1584,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 229
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 201,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 319
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 460,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7790d09193517a9b9acac5ce4fa466bf3ddefbecb9960271c50d3224660e531f",
+ "arquivo": "comuns/chuva_fogo.webp"
+}

@@ -1,0 +1,447 @@
+{
+ "id": "leitura_medo",
+ "nome": "Medo",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/ao_redor",
+ "disparadores": [
+  "brado"
+ ],
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 2,
+     "y": 3
+    },
+    {
+     "x": 3,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 1,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 1,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 1,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 1,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 1,
+     "y": 8
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 1,
+     "y": 9
+    },
+    {
+     "x": 2,
+     "y": 9
+    },
+    {
+     "x": 3,
+     "y": 9
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    }
+   ],
+   "id": "leitura_medo"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "leitura_medo",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "leitura_medo",
+   "tipo": "aterrorizado",
+   "fim": 122
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "leitura_medo",
+   "tipo": "apavorar",
+   "fim": 1
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 59,
+   "etapa": "Posição da presa ferida durante o medo"
+  },
+  {
+   "tick": 62,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 128,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 122,
+ "pixelsCorpos": {
+  "observador": 2524,
+  "hostil": 1400
+ },
+ "assinaturaPixels": [
+  2286,
+  2374,
+  2303,
+  2321,
+  2310
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "goblin",
+     "x": 5,
+     "y": 6,
+     "hp": 360,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "goblin",
+     "x": 5.13,
+     "y": 6,
+     "hp": 360,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "aterrorizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 122
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "goblin",
+     "x": 7.29,
+     "y": 6,
+     "hp": 360,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "aterrorizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 122
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 62,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "goblin",
+     "x": 7.42,
+     "y": 6,
+     "hp": 360,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "aterrorizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 122
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 128,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "goblin",
+     "x": 10,
+     "y": 6,
+     "hp": 360,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "80eee662d77e5aaa8c3f4022fd6dd0c7b333b0cfb2c6acd4d9ce8f0697bd8307",
+ "arquivo": "etapas/leitura_medo.webp"
+}

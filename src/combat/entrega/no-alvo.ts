@@ -102,7 +102,7 @@ export function trilhar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil,
   p.trilhaY = cy;
   const r = ctx.balance.entrega.trilha;
   const valor = Math.max(1, Math.round((golpeMedio(p, hab) * r.pctDoGolpe) / 100));
-  estado.rastros.push({ x: cx, y: cy, donoId: p.donoId, equipeDono: p.equipeDono, tipo: 'rastro_dano', valor, interno: null, ateTick: estado.tick + ticksDe(r.duracaoMs), atingidos: [] });
+  estado.rastros.push({ x: cx, y: cy, donoId: p.donoId, equipeDono: p.equipeDono, habilidadeId: hab.id, tipo: 'rastro_dano', valor, interno: null, ateTick: estado.tick + ticksDe(r.duracaoMs), atingidos: [] });
 }
 
 /** O par convergente: se o irmão acertou o mesmo alvo há pouco, este chega com o bônus do encontro. */

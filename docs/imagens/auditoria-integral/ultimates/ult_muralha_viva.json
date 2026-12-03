@@ -1,0 +1,1274 @@
+{
+ "id": "ult_muralha_viva",
+ "nome": "Muralha viva",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "ultimates",
+ "forma": "proprio/nenhuma",
+ "par": [
+  "mortalha_funebre",
+  "comando_sepulcral"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do necromante",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 2,
+   "id": "ult_muralha_viva"
+  },
+  {
+   "tick": 19,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
+   "id": "ult_muralha_viva"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_muralha_viva",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_muralha_viva",
+   "x": 5,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_muralha_viva",
+   "x": 5,
+   "y": 6,
+   "resultado": "v5"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_muralha_viva",
+   "tipo": "invocar_temporario",
+   "fim": 19
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_muralha_viva",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_muralha_viva",
+   "tipo": "intercepta",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v3",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v4",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v5",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 67,
+   "t": "projetilLancado",
+   "acaoId": 6,
+   "projetilId": 7,
+   "id": "flecha"
+  },
+  {
+   "tick": 93,
+   "t": "projetilFim",
+   "projetilId": 7,
+   "interceptadoPor": "observador",
+   "defesa": "ult_muralha_viva",
+   "motivo": "parede"
+  },
+  {
+   "tick": 189,
+   "t": "impacto",
+   "alvo": "aliado",
+   "acaoId": 8,
+   "fonte": "hostil",
+   "absorvidoEscudo": 8,
+   "id": "golpe",
+   "dano": 14,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 31,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 87,
+   "etapa": "Flecha se aproxima da guarda"
+  },
+  {
+   "tick": 95,
+   "etapa": "Interceptação pelo portador da Muralha"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 192,
+   "etapa": "O escudo do aliado absorve o golpe"
+  },
+  {
+   "tick": 401,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 395,
+ "pixelsCorpos": {
+  "observador": 1950,
+  "hostil": 1230,
+  "aliado": 1817,
+  "v1": 1673,
+  "v3": 854,
+  "v4": 1345,
+  "v5": 900
+ },
+ "assinaturaPixels": [
+  2242,
+  2502,
+  2614,
+  2573,
+  2536,
+  2436,
+  2425,
+  2452,
+  2440
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.47,
+     "y": 5.12,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 12,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.98,
+     "y": 5.25,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 3.13,
+     "y": 5.02,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5.13,
+     "y": 5,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 5.12,
+     "y": 6.04,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 12,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 87,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 12,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 95,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 11,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 11,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 11,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 95,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 192,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 11,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 3,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 81,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 427
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 401,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 3,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 3,
+     "y": 6,
+     "hp": 78,
+     "hpMax": 95,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 427
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 4,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 4,
+     "hp": 94,
+     "hpMax": 94,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 19,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e595eb7d97428c47250a316bb9ad630453900de767e19192e185d757f625bb64",
+ "arquivo": "ultimates/ult_muralha_viva.webp"
+}

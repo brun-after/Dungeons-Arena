@@ -1,0 +1,233 @@
+{
+ "id": "golpe_pesado",
+ "nome": "Golpe pesado",
+ "classe": "guerreiro",
+ "preset": "orc",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "orc",
+  "cavaleiro_da_morte",
+  "rei_goblin",
+  "cavaleiro_profano",
+  "fornalheiro",
+  "para_raios",
+  "guardiao_de_marmore",
+  "monarca_de_geodo"
+ ],
+ "rota": "Ação dirigida do preset orc",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "golpe_pesado"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "golpe_pesado",
+   "dano": 20,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 6,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "id": "golpe_pesado"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe_pesado",
+   "tipo": "empurrao",
+   "fim": 37
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe_pesado",
+   "tipo": "sangrando",
+   "fim": 277
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "golpe_pesado",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 283,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 277,
+ "pixelsCorpos": {
+  "criatura": 4013,
+  "observador": 2594
+ },
+ "assinaturaPixels": [
+  2286,
+  2268,
+  2245,
+  2239
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 283,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1576,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e0b82518fba09444cd032d345ab7abcd7c23809072ce90b86a7a02233f36f69d",
+ "arquivo": "criaturas/golpe_pesado.webp"
+}

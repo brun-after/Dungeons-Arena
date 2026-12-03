@@ -1,0 +1,163 @@
+{
+ "id": "basico_prisma",
+ "nome": "Feixe",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "basico_prisma"
+  },
+  {
+   "tick": 40,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_prisma",
+   "dano": 36,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 40,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_prisma",
+   "tipo": "efeito_atrasado",
+   "fim": 40
+  },
+  {
+   "tick": 76,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_prisma",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 76,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_prisma",
+   "tipo": "dano_direto",
+   "fim": 76
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 24,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 44,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 92,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1757,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2383,
+  2336,
+  2349
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 44,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 92,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2c97e5359517c1bad9d970a2f2d1b647ba1edcbe0e156d32c5f2d502b5684ded",
+ "arquivo": "arsenal/basico_prisma.webp"
+}

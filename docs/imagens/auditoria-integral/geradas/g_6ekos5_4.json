@@ -1,0 +1,215 @@
+{
+ "id": "g_6ekos5_4",
+ "nome": "Garra pútrida de peçonha",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "veneno/contato",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "g_6ekos5_4"
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_6ekos5_4",
+   "dano": 26,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_6ekos5_4",
+   "tipo": "silenciar",
+   "fim": 132
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_6ekos5_4",
+   "tipo": "envenenado",
+   "fim": 375
+  },
+  {
+   "tick": 115,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_6ekos5_4",
+   "tipo": "envenenado",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 381,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 375,
+ "pixelsCorpos": {
+  "observador": 1758,
+  "hostil": 1240
+ },
+ "assinaturaPixels": [
+  2367,
+  2641,
+  2350,
+  2325
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 132
+      },
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 375
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 375
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 381,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2f67d371a12a1a905463ca4e326fd076beec8c9ae01a6af3ce0d51aa4cf4ae30",
+ "arquivo": "geradas/g_6ekos5_4.webp"
+}

@@ -1,0 +1,239 @@
+{
+ "id": "cogumelo_bomba_rapido",
+ "nome": "Cogumelo-bomba de estouro rápido",
+ "classe": "guerreiro",
+ "preset": "esporeiro",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "esporeiro"
+ ],
+ "rota": "Ação dirigida do preset esporeiro",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "cogumelo_bomba_rapido"
+  },
+  {
+   "tick": 37,
+   "t": "soloCriado",
+   "acaoId": 1,
+   "id": "cogumelo_bomba_rapido",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 85,
+   "t": "soloPulsou",
+   "id": "cogumelo_bomba_rapido",
+   "x": 7,
+   "y": 6,
+   "atingidos": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 40,
+   "etapa": "Fungo plantado"
+  },
+  {
+   "tick": 77,
+   "etapa": "Fungo armado, presa afastada"
+  },
+  {
+   "tick": 88,
+   "etapa": "Detonação do piso"
+  },
+  {
+   "tick": 89,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 101,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "criatura": 1700,
+  "observador": 2642
+ },
+ "assinaturaPixels": [
+  2130,
+  2237,
+  2294,
+  2207,
+  2236,
+  2208
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esporeiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 40,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esporeiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 5.94,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 77,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esporeiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 4.57,
+     "hp": 1601,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 88,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esporeiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 4.11,
+     "hp": 1602,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 89,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esporeiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 4.07,
+     "hp": 1602,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 101,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esporeiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 3.57,
+     "hp": 1602,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "03a1340712255686ee07a34b71aa8c972cce6d0deda1d90673405b0cfe7edc29",
+ "arquivo": "criaturas/cogumelo_bomba_rapido.webp"
+}

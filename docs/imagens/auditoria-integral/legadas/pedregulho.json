@@ -1,0 +1,214 @@
+{
+ "id": "pedregulho",
+ "nome": "Pedregulho",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "area/linha",
+ "legado": "Migrada para investida_terra",
+ "rota": "Migrada para investida_terra · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "pedregulho"
+  },
+  {
+   "tick": 39,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "pedregulho",
+   "dano": 23,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 39,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 8,
+    "y": 6
+   },
+   "id": "pedregulho"
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "pedregulho",
+   "tipo": "empurrao",
+   "fim": 39
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "pedregulho",
+   "tipo": "enraizado",
+   "fim": 100
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 23,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 43,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 70,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 106,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 100,
+ "pixelsCorpos": {
+  "observador": 2517,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2386,
+  2440,
+  2406,
+  2369
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 100
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 70,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 100
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 106,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f5409d06c4970d294ac13c940c5b531c05e7512b9a43cc0f7031358d11e14a65",
+ "arquivo": "legadas/pedregulho.webp"
+}

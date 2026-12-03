@@ -1,0 +1,274 @@
+{
+ "id": "g_1eaygiu_4",
+ "nome": "Baforada amarga de peçonha",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "veneno/cone",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_1eaygiu_4"
+  },
+  {
+   "tick": 37,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "g_1eaygiu_4"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_1eaygiu_4",
+   "dano": 39,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1eaygiu_4",
+   "tipo": "envenenado",
+   "fim": 357
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1eaygiu_4",
+   "tipo": "efeito_atrasado",
+   "fim": 37
+  },
+  {
+   "tick": 73,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_1eaygiu_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 73,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1eaygiu_4",
+   "tipo": "dano_direto",
+   "fim": 73
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_1eaygiu_4",
+   "tipo": "envenenado",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 363,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 357,
+ "pixelsCorpos": {
+  "observador": 1732,
+  "hostil": 1236
+ },
+ "assinaturaPixels": [
+  2154,
+  2212,
+  2137,
+  2136
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1561,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 357
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 357
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 363,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1550,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5e7ee655e7f54454b339592e149d884f506ddfa3006de2b45fc8ff4334b0652b",
+ "arquivo": "geradas/g_1eaygiu_4.webp"
+}

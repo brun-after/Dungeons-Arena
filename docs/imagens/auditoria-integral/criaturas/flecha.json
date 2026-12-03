@@ -1,0 +1,245 @@
+{
+ "id": "flecha",
+ "nome": "Flecha",
+ "classe": "guerreiro",
+ "preset": "esqueleto",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "esqueleto",
+  "flecha_ancora",
+  "esqueleto_do_ossuario",
+  "arcanista_glacial"
+ ],
+ "rota": "Ação dirigida do preset esqueleto",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "flecha"
+  },
+  {
+   "tick": 43,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "flecha"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "flecha",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "flecha",
+   "tipo": "sangrando",
+   "fim": 301
+  },
+  {
+   "tick": 121,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "flecha",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 52,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 65,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 169,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 307,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 301,
+ "pixelsCorpos": {
+  "criatura": 1063,
+  "observador": 2659
+ },
+ "assinaturaPixels": [
+  2205,
+  2391,
+  2364,
+  2186,
+  2225
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esqueleto",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 52,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esqueleto",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esqueleto",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 301
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 169,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esqueleto",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 301
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 307,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "esqueleto",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f5bf7191a19eeba83984846b65fbc4645a6c21de67b39a49cc2ef3fac7552888",
+ "arquivo": "criaturas/flecha.webp"
+}

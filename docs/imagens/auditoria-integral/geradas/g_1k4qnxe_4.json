@@ -1,0 +1,307 @@
+{
+ "id": "g_1k4qnxe_4",
+ "nome": "Chuva trovejante de coriscos",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "raio/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_1k4qnxe_4"
+  },
+  {
+   "tick": 31,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    }
+   ],
+   "id": "g_1k4qnxe_4"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_1k4qnxe_4",
+   "dano": 42,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1k4qnxe_4",
+   "tipo": "eletrizado",
+   "fim": 191
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1k4qnxe_4",
+   "tipo": "efeito_atrasado",
+   "fim": 31
+  },
+  {
+   "tick": 67,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_1k4qnxe_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1k4qnxe_4",
+   "tipo": "dano_direto",
+   "fim": 67
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 40,
+   "etapa": "Trajetória da descarga"
+  },
+  {
+   "tick": 111,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 197,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 191,
+ "pixelsCorpos": {
+  "observador": 1749,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2137,
+  2258,
+  2216,
+  2129,
+  2152
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 191
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 40,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 191
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 111,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 191
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 197,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7c5b315bfac17cbb8f5676c7662e5e42b59d168eb4c114db90db9e3e18ec7381",
+ "arquivo": "geradas/g_1k4qnxe_4.webp"
+}

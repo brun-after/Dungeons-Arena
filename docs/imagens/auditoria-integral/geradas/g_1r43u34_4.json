@@ -1,0 +1,275 @@
+{
+ "id": "g_1r43u34_4",
+ "nome": "Seta veloz de relâmpago",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "raio/projetil",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "g_1r43u34_4"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "g_1r43u34_4"
+  },
+  {
+   "tick": 51,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_1r43u34_4",
+   "dano": 48,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1r43u34_4",
+   "tipo": "modificar_dano",
+   "fim": 243
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1r43u34_4",
+   "tipo": "eletrizado",
+   "fim": 211
+  },
+  {
+   "tick": 51,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1r43u34_4",
+   "tipo": "efeito_atrasado",
+   "fim": 51
+  },
+  {
+   "tick": 87,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_1r43u34_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 87,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_1r43u34_4",
+   "tipo": "dano_direto",
+   "fim": 87
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 44,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 55,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 147,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 249,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 243,
+ "pixelsCorpos": {
+  "observador": 1734,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2343,
+  2661,
+  2666,
+  2358,
+  2344
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 44,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 55,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1552,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "modificar_dano",
+       "valor": 0,
+       "pct": 20,
+       "fim": 243
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 211
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 147,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1551,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "modificar_dano",
+       "valor": 0,
+       "pct": 20,
+       "fim": 243
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 211
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 249,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1551,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "61d669d59609993352f4a539ec9101df0b3269c66e73c41920979cac105cde28",
+ "arquivo": "geradas/g_1r43u34_4.webp"
+}

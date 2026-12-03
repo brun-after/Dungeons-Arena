@@ -1,0 +1,214 @@
+{
+ "id": "rolamento",
+ "nome": "Rolamento",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "legado": "Removida do kit da classe",
+ "rota": "Removida do kit da classe · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "rolamento"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "rolamento",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "id": "rolamento"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "rolamento",
+   "tipo": "passo_sombrio",
+   "fim": 1
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "rolamento",
+   "tipo": "critico_garantido",
+   "fim": 181
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Início"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 91,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 187,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 181,
+ "pixelsCorpos": {
+  "observador": 1865,
+  "hostil": 1238
+ },
+ "assinaturaPixels": [
+  2105,
+  2416,
+  2075,
+  2133
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "critico_garantido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 181
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 91,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "critico_garantido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 181
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 187,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "57809a5a6f54b3cf72a8491190984d8b26bd67aac9f4cef49ad6bdce50cf7bd6",
+ "arquivo": "legadas/rolamento.webp"
+}

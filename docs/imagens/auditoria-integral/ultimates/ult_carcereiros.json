@@ -1,0 +1,755 @@
+{
+ "id": "ult_carcereiros",
+ "nome": "Carcereiros",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "ultimates",
+ "forma": "area/ao_redor",
+ "par": [
+  "grito_do_falcao",
+  "tempestade_de_penas"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do aventureiro",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 2,
+   "id": "ult_carcereiros"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_carcereiros",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_carcereiros",
+   "x": 4,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_carcereiros",
+   "tipo": "invocar_temporario",
+   "fim": 19
+  },
+  {
+   "tick": 19,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 3
+    },
+    {
+     "x": 3,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 8,
+     "y": 3
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 2,
+     "y": 9
+    },
+    {
+     "x": 3,
+     "y": 9
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    },
+    {
+     "x": 8,
+     "y": 9
+    }
+   ],
+   "id": "ult_carcereiros"
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_carcereiros",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "deslocado",
+   "acaoId": 2,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "id": "ult_carcereiros"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcereiros",
+   "tipo": "puxao",
+   "fim": 19
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_carcereiros",
+   "tipo": "enraizado",
+   "fim": 109
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 31,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 175,
+   "etapa": "Figuras em posições separadas"
+  },
+  {
+   "tick": 505,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 499,
+ "pixelsCorpos": {
+  "observador": 1586,
+  "hostil": 1206,
+  "v1": 528,
+  "v3": 28,
+  "v4": 164
+ },
+ "assinaturaPixels": [
+  2222,
+  2383,
+  2436,
+  2147,
+  2144,
+  2165,
+  2138
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.87,
+     "y": 5.29,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 109
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.82,
+     "y": 5.61,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 3.13,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 4.09,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 109
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.45,
+     "y": 5.82,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 3.48,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 4.44,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.07,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3,
+     "y": 4,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3,
+     "y": 4,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3,
+     "y": 4,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 5,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 143,
+     "hpMax": 143,
+     "dono": "observador",
+     "desde": 19,
+     "expira": 499,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 505,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "7b86479a4673e67e11c8087d637315f7914f521b017a1b3fbf53fe56a9f6c3b8",
+ "arquivo": "ultimates/ult_carcereiros.webp"
+}

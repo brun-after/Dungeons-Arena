@@ -1,0 +1,364 @@
+{
+ "id": "salto_do_duende",
+ "nome": "Salto do duende",
+ "classe": "guerreiro",
+ "preset": "duende_saltador",
+ "grupo": "criaturas",
+ "forma": "area/linha",
+ "presets": [
+  "duende_saltador"
+ ],
+ "rota": "Ação dirigida do preset duende_saltador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "salto_do_duende"
+  },
+  {
+   "tick": 34,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 3,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "salto_do_duende"
+  },
+  {
+   "tick": 34,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "salto_do_duende",
+   "tipo": "avanco",
+   "fim": 34
+  },
+  {
+   "tick": 34,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "origem": {
+    "x": 3,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    }
+   ],
+   "id": "salto_do_duende"
+  },
+  {
+   "tick": 34,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "salto_do_duende",
+   "dano": 20,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 34,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "salto_do_duende",
+   "tipo": "sem_movimento",
+   "fim": 64
+  },
+  {
+   "tick": 34,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "salto_do_duende",
+   "tipo": "sangrando",
+   "fim": 274
+  },
+  {
+   "tick": 94,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "salto_do_duende",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 38,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 40,
+   "etapa": "Duende no ápice da travessia"
+  },
+  {
+   "tick": 51,
+   "etapa": "Mola de cobre no pouso"
+  },
+  {
+   "tick": 142,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 280,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 274,
+ "pixelsCorpos": {
+  "criatura": 601,
+  "observador": 2644
+ },
+ "assinaturaPixels": [
+  2148,
+  2145,
+  2193,
+  2157,
+  2143,
+  2116
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "duende_saltador",
+     "x": 3,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "duende_saltador",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 64
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 274
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 40,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "duende_saltador",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 64
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 274
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 51,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "duende_saltador",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 64
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 274
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 142,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "duende_saltador",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 274
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 280,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "duende_saltador",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1576,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a1230b53accc8ccad0201829020fda8b94cd29d1a9548191ad4b01803a97be59",
+ "arquivo": "criaturas/salto_do_duende.webp"
+}

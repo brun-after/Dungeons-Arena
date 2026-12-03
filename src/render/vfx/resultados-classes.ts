@@ -4,8 +4,8 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { armadilhaExposta } from '../armadilhas-visual';
-import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
-import type { P } from './cena';
+import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, tween } from './blocos';
+import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { mordida } from './familias/classes';
 import { assinaturaDe } from './resolver';
@@ -13,6 +13,32 @@ import { assinaturaDe } from './resolver';
 const ESTADOS_DAS_CLASSES = new Set(['comando_sepulcral', 'mortalha_funebre', 'desafio', 'garras_cegantes', 'vigia', 'grito_do_falcao', 'flecha_explosiva', 'retorno_ao_punho', 'marca_do_cacador']);
 const FASES_DE_CLASSE = new Set(['brado_onda', 'brado_onda_frenesi', 'contragolpe_arco', 'contragolpe_giro', 'piscar_eco', 'presa_dupla_falcao', 'anel_de_chamas_pulso']);
 export const chegadaDeClasse = (id: string) => id === 'sobrecarga_arcana' || id === 'chuva_de_flechas';
+
+export const areaArqueira = (id: string) => id === 'flecha_explosiva' || id === 'tiro_em_leque';
+export const impactoDeArqueiro = (id: string) => areaArqueira(id) || id === 'chuva_de_flechas' || id === 'flecha_perfurante' || id === 'olho_de_aguia';
+
+function flechasDaArea(c: CenaVfx, origem: P, mira: P, celulas: readonly P[], leque: boolean): void {
+  let destinos = [mira];
+  if (leque) {
+    const borda = new Map<number, P>();
+    for (const p of celulas) {
+      const dx = p.x - origem.x, dy = p.y - origem.y;
+      if (!dx && !dy) continue;
+      const angulo = Math.round(Math.atan2(dy, dx) * 10);
+      const anterior = borda.get(angulo);
+      if (!anterior || Math.hypot(dx, dy) > Math.hypot(anterior.x - origem.x, anterior.y - origem.y)) borda.set(angulo, p);
+    }
+    destinos = [...borda.values()];
+  }
+  c.tocar({ ms: 230, desenhar(t, _ms, pincel) {
+    const de = c.tela(origem);
+    for (const p of destinos) {
+      const ate = c.tela(p), dx = ate.x - de.x, dy = ate.y - de.y;
+      const k = Math.min(1, t * 1.6);
+      pincel.desenhar('flecha', de.x + dx * k, de.y + dy * k, { rot: Math.atan2(dy, dx) + Math.PI / 2, sx: .88, cor: leque ? 0xe9d29f : 0xd6e1e4, alpha: Math.min(1, (1 - t) * 4) });
+    }
+  } });
+}
 
 export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, diretor: DiretorVfx, habilidades: BuscaHabilidade, pos: (id: string) => P | null, idLocal: string): void {
   const entidade = (id: string) => estado().entidades.find(e => e.id === id);
@@ -41,7 +67,21 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   bus.on('variacaoDeArma', ev => {
     const c = diretor.cena();
     if (ev.variacao === 'giro') {
-      orbitar(c, () => pos(ev.fonteId) ?? ev, 'lamina', 0xc5ced1, { n: 1, raio: 1, voltas: 1, ms: 270, tamanho: 1, tangente: true });
+      // Só o terceiro uso varre as costas. O gume permanece ligado à empunhadura do portador.
+      c.tocar({ ms: 350, desenhar(t, _ms, pincel) {
+        const centro = c.tela(pos(ev.fonteId) ?? ev);
+        const ponto = (a: number, raio: number) => ({ x: centro.x + Math.cos(a) * raio, y: centro.y + Math.sin(a) * raio * (c.iso ? .51 : 1) });
+        const a = -.9 + t * Math.PI * 2;
+        const ponta = ponto(a, 35), punho = ponto(a, 7);
+        const alpha = Math.min(1, (1-t)*7);
+        pincel.esticar('feixe', punho, ponta, 5, { cor: 0xbdc9be, alpha });
+        pincel.desenhar('lamina', ponta.x, ponta.y, { rot: Math.atan2(ponta.y-punho.y,ponta.x-punho.x)+Math.PI/2, sx: .57, cor: 0xf4ecda, alpha });
+        const cauda = Math.min(t * Math.PI * 2, 2.5);
+        for (let i = 0; i < 8; i++) {
+          const anterior = ponto(a-cauda*(i+1)/8, 35), atual = ponto(a-cauda*i/8, 35);
+          pincel.esticar('feixe', anterior, atual, 4, { cor: 0xbdcec9, alpha: alpha*(1-i/9) });
+        }
+      } });
     } else {
       tween(c, { textura: 'lamina', de: ev, s: [0.6, 0.95], rot: [0.8, -0.35], cor: 0xebdfbc, ms: 140 });
     }
@@ -61,6 +101,12 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
     } });
   });
   bus.on('faseLancada', ev => {
+    if (areaArqueira(ev.habilidadeId)) {
+      const c = diretor.cena();
+      flechasDaArea(c, ev.origem, ev.mira, ev.celulas, ev.habilidadeId === 'tiro_em_leque');
+      if (ev.habilidadeId === 'flecha_explosiva') ondaDeChoque(c, ev.mira, 0x9fb8bf, .82, 260, 'onda_som');
+      return;
+    }
     if (!chegadaDeClasse(ev.habilidadeId) && !FASES_DE_CLASSE.has(ev.habilidadeId)) return;
     const h = habilidades(ev.chave);
     if (!h || !ev.celulas.length) return;
@@ -110,6 +156,17 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   bus.on('efeitoAplicado', ev => {
     const h = ev.habilidadeId;
     const p = pos(ev.alvoId);
+    if (h === 'olho_de_aguia' && p && ev.tipo === 'critico_garantido' && ev.ateTick > ev.tick) {
+      const c = diretor.cena();
+      c.tocar({ ms: (ev.ateTick - ev.tick) * DT_MS, desenhar: (_t, _ms, pincel) => {
+        const lugar = pos(ev.alvoId), e = entidade(ev.alvoId);
+        if (!lugar || !e || e.morto || !e.efeitos.some(f => f.tipo === ev.tipo && f.ateTick > estado().tick)) return false;
+        const cabeca = c.tela(c.ondeEsta(e.id) ?? lugar);
+        pincel.desenhar('olho', cabeca.x, cabeca.y - 27, { sx: .56, sy: .36, cor: 0xffdc81, alpha: .9 });
+        return true;
+      } });
+      return;
+    }
     if (!p || !h || !ESTADOS_DAS_CLASSES.has(h)) return;
     const c = diretor.cena();
     if (h === 'comando_sepulcral' && ev.tipo === 'bonus_dano' && entidade(ev.alvoId)?.invocacao) brotar(c, p, 'olho', 0xab95d3, 0.58, 250);

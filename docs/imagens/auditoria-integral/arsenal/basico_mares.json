@@ -1,0 +1,216 @@
+{
+ "id": "basico_mares",
+ "nome": "Onda",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "area/cone",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "basico_mares"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_mares",
+   "dano": 36,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_mares",
+   "tipo": "molhado",
+   "fim": 230
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_mares",
+   "tipo": "efeito_atrasado",
+   "fim": 37
+  },
+  {
+   "tick": 73,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_mares",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 73,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_mares",
+   "tipo": "dano_direto",
+   "fim": 73
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 134,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 236,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 230,
+ "pixelsCorpos": {
+  "observador": 1762,
+  "hostil": 1244
+ },
+ "assinaturaPixels": [
+  2422,
+  2394,
+  2357,
+  2347
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "molhado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 230
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 134,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "molhado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 230
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 236,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e4e23f8dc63d92b7f2f28d3252a97b8bf841e33753ab8b4352d6f7d4154a8f9f",
+ "arquivo": "arsenal/basico_mares.webp"
+}

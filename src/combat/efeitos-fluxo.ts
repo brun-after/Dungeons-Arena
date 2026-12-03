@@ -176,7 +176,7 @@ export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
   return livres;
 }
 
-export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ef: EfeitoCanonico, saida: EventoSimulacao[], habilidadeId?: string): void {
+export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ef: EfeitoCanonico, saida: EventoSimulacao[], habilidadeId?: string, destino?: Celula): void {
   const reserva = ef.ref ? ctx.conteudo.presets.get(ef.ref) : undefined;
   // D-204 (22/11/2026): a ultimate do Aventureiro traz cópias da fera ativa (com ela cansada, a criatura de reserva).
   const copia = ef.copiaDoPet === true && !dono.invocacao && feraAtivaDisponivel(dono) ? ctx.conteudo.presets.get(presetDoPet(petDe(dono))) : undefined;
@@ -198,7 +198,8 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
     if (p?.avatar) e.tipo = 'avatar';
     // Marco 28 (30/10/2026, D-127): aliado não bloqueia invocação, então a 1ª vizinha "livre" era a mesma para todas e as
     // criaturas iguais nasciam empilhadas. Prefere a célula que ninguém vivo ocupa.
-    const livres = vizinhasLivres(estado, ctx, e, celulaOcupada(dono));
+    const livres = vizinhasLivres(estado, ctx, e, destino ?? celulaOcupada(dono));
+    if (destino && passavel(ctx.fase, destino.x, destino.y) && celulaLivrePara(e, destino.x, destino.y, estado.entidades, ctx.balance.colisao)) livres.unshift(destino);
     const lugar = livres.find((c) => !estado.entidades.some((o) => vivo(o) && !o.invocacao?.companheiro && reservaCelula(o, c.x, c.y))) ?? livres[0];
     if (!lugar) return;
     // D-173: com o lobo do Mestre de Feras, as feras chamadas duram mais.
@@ -212,6 +213,7 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
     }
     if (e.invocacao && ef.tipo === 'invocar_temporario') e.invocacao.extra = !mortoAtivo;
     if (e.invocacao && copia) e.invocacao.copiaDoPet = true;
+    if (e.invocacao && (habilidadeId === 'invocar_fogo' || habilidadeId === 'invocar_terra')) e.invocacao.materiaDoLivro = habilidadeId === 'invocar_fogo' ? 'fogo' : 'terra';
     // Marco 39 (D-148): a força das invocações do estilo do dono (dano e vida), fixada ao invocar.
     const estiloInvoc = efeitosDeEstiloDe(ctx, dono).invoc;
     if (e.invocacao && estiloInvoc > 0) {

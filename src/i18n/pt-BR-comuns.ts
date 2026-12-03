@@ -1,5 +1,8 @@
 /** A ficha da variante acompanha a entrega e os destinatários reais da expressão base. */
 export const historiasComuns: Readonly<Record<string, string>> = {
+  postura_fogo: 'O conjurador guarda a brasa nas mãos e na arma. Por oito segundos, seus golpes causam mais dano.',
+  postura_terra: 'O corpo ganha uma couraça de pedra que absorve dano. As botas continuam pesadas até a lentidão passar, mesmo que a couraça se quebre primeiro.',
+  postura_sagrado: 'Um manto de luz cobre os ombros. Seus golpes ganham força enquanto a luz lhe restaura a vida aos poucos.',
   postura_trevas: 'Por alguns instantes, carne e aço perdem a solidez. O conjurador atravessa as criaturas que lhe barram o passo e alguns golpes passam por ele.',
   projetil_fisico: 'O aço falha de propósito o caminho mais curto. A lâmina desenha uma órbita antes de chegar à presa.',
   projetil_trevas: 'A sombra já está no inimigo. Ao chamá-la para casa, o conjurador recolhe parte da vida que seu golpe arrancou.',
@@ -45,11 +48,15 @@ export const historiasComuns: Readonly<Record<string, string>> = {
   grito_psiquico: 'O grito invade a mente de quem o enfrenta e pode fazer o inimigo fugir.',
   grito_sagrado: 'A voz sustenta um hino. Cada pulso que alcança seus aliados lhes devolve um pouco de vida.',
   grito_trevas: 'O lamento marca e enfraquece os inimigos que o escutam.',
-  postura_raio: 'O corpo paga com vida pela aceleração. Uma descarga curta acompanha a entrada nessa postura.',
+  postura_raio: 'O conjurador paga com vida para acelerar a passada e usar o ataque básico com mais frequência.',
   nova_sagrado: 'A luz parte do corpo e alcança quem está por perto. Fere os inimigos e socorre os aliados ao seu alcance.',
 };
 
 export const visuaisComuns: Readonly<Record<string, string>> = {
+  postura_fogo: 'As mãos e a arma ganham bordas de brasa. O fogo acompanha os movimentos enquanto o bônus de dano dura.',
+  postura_terra: 'Veios de pedra cobrem corpo e equipamento enquanto a couraça protege. O peso mineral nas botas acompanha a lentidão.',
+  postura_raio: 'Um circuito dourado liga peito e punhos. Os calcanhares brilham e deixam faíscas curtas a cada passada.',
+  postura_sagrado: 'Um manto de duas abas douradas acompanha os ombros. A cruz de cura aparece quando a vida do portador aumenta.',
   postura_trevas: 'O vulto conserva a forma do personagem e da arma. O cenário transparece pelo corpo até a postura terminar.',
   projetil_fisico: 'Uma lâmina metálica acompanha a órbita do projétil.',
   projetil_trevas: 'A seta escura parte da vítima. A energia recolhida percorre o caminho de volta.',

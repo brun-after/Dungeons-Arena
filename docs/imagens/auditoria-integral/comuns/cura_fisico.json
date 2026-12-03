@@ -1,0 +1,201 @@
+{
+ "id": "cura_fisico",
+ "nome": "Fôlego",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "cura_fisico"
+  },
+  {
+   "tick": 7,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cura_fisico",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 7,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "cura_fisico",
+   "tipo": "cura_periodica",
+   "fim": 369
+  },
+  {
+   "tick": 67,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "cura_fisico",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 3
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 4,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 11,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 115,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 375,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 369,
+ "pixelsCorpos": {
+  "observador": 2643,
+  "hostil": 1201
+ },
+ "assinaturaPixels": [
+  2166,
+  2309,
+  2088,
+  2151
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 4,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 369
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 115,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 3,
+       "pct": 0,
+       "fim": 369
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 375,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 918,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "79aa0771536d5d0bd4c103405b255f96e840af82522505928fa76b7e2639b062",
+ "arquivo": "comuns/cura_fisico.webp"
+}

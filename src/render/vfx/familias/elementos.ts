@@ -290,12 +290,15 @@ export const ELEMENTOS_VFX = {
     conjuracao: [PEDRAS(1, { velocidade: [20, 50], gravidade: 200 }), poeira(1, { forma: 'ponto' })],
     corpo: [em({ textura: 'espinho', quantidade: 1, vidaMs: [40, 50], direcao: 'orientada', escala: [0.7, 0.7], alpha: [1, 0.9], cor: 0xa08468 })],
     rastro: [poeira(1, { forma: 'ponto', escala: [0.2, 0.5] })],
-    impacto: [PEDRAS(6), poeira(4)],
+    impacto: [PEDRAS(3, { escala: [0.3, 0.12] }), poeira(2)],
     marca: 'rachadura',
     aoAcertar: (c, a) => {
       if (a.indice > 0) return;
-      brotar(c, a.ate, 'espinho', 0xb09070, 1.6 * a.escala, 700);
-      brotar(c, tremido(a.ate, 0.5), 'espinho', 0x8a7258, 1.1, 650, false, 40);
+      const escala = Math.min(1.15, a.escala);
+      for (const lado of [-1, 1]) {
+        const pe = { x: a.ate.x + 0.17 * lado, y: a.ate.y - 0.17 * lado };
+        brotar(c, pe, 'espinho', lado < 0 ? 0xcbbba1 : 0x796655, (lado < 0 ? 0.65 : 0.43) * escala, 420);
+      }
     },
   },
   /** Abalo sísmico: o chão racha em volta, pedras saltam e a poeira corre em anel. */
@@ -317,11 +320,8 @@ export const ELEMENTOS_VFX = {
   muralha_de_pedra: {
     familia: 'terra',
     conjuracao: [poeira(2, { forma: 'ponto' })],
-    impacto: [PEDRAS(3)],
-    emSi: (c, a) => {
-      for (let i = -1; i <= 1; i++) brotar(c, { x: a.pos.x + i * 0.9, y: a.pos.y - 1 }, 'rocha', 0x9a8068, 1.4, 1400, false, (i + 1) * 70);
-      c.particulas.emitirLista([poeira(10)], a.pos.x, a.pos.y - 1, a.cor);
-    },
+    // A camada de campos desenha os blocos nas células livres escolhidas pelo combate.
+    emSi: () => {},
     naArea: (c, a) => {
       a.celulas.forEach((cel, i) => { brotar(c, cel, 'rocha', 0x9a8068, 1.4, 1400, false, i * 50); });
       c.particulas.emitirLista([poeira(10)], a.centro.x, a.centro.y, a.cor);

@@ -1,0 +1,260 @@
+{
+ "id": "runa_do_medroso",
+ "nome": "Runa do medroso",
+ "classe": "guerreiro",
+ "preset": "runista_medroso",
+ "grupo": "criaturas",
+ "forma": "area/quadrado",
+ "presets": [
+  "runista_medroso"
+ ],
+ "rota": "Ação dirigida do preset runista_medroso",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "runa_do_medroso"
+  },
+  {
+   "tick": 10,
+   "t": "armadilhaArmada",
+   "id": "runa_do_medroso",
+   "x": 6,
+   "y": 6
+  },
+  {
+   "tick": 10,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "runa_do_medroso",
+   "tipo": "armadilha",
+   "fim": 10
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "runa_do_medroso",
+   "tipo": "atordoar",
+   "fim": 167
+  },
+  {
+   "tick": 146,
+   "t": "armadilhaDisparou",
+   "alvo": "observador",
+   "id": "runa_do_medroso",
+   "x": 6,
+   "y": 6
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 6,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 14,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 91,
+   "etapa": "Armada no piso vazio"
+  },
+  {
+   "tick": 118,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 148,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 1336,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1330,
+ "pixelsCorpos": {
+  "criatura": 728,
+  "observador": 2674
+ },
+ "assinaturaPixels": [
+  2051,
+  2086,
+  2059,
+  2094,
+  2312,
+  2338
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 6,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "runista_medroso",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 14,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "runista_medroso",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 91,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "runista_medroso",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 118,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "runista_medroso",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 7.62,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 148,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "runista_medroso",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1402,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 170
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 1336,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "runista_medroso",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1402,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "29918f9e2bdb70092c4c5b545e685503b8c7944111889a3ae5e1e2e4f04ad496",
+ "arquivo": "criaturas/runa_do_medroso.webp"
+}

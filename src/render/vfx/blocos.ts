@@ -293,7 +293,7 @@ export function corrente(c: CenaVfx, o: OpcoesCorrente): void {
       if (comp < 2) return undefined;
       const nx = -dy / comp;
       const ny = dx / comp;
-      const passo = 18;
+      const passo = o.ponta === 'algema' ? 10 : 18;
       const elos = Math.max(2, Math.floor((comp * alcance) / passo));
       const ang = Math.atan2(dy, dx);
       // A barriga cede para baixo na tela (a gravidade), mais no meio.
@@ -307,7 +307,7 @@ export function corrente(c: CenaVfx, o: OpcoesCorrente): void {
         const q = ponto(f);
         const prox = ponto(Math.min(1, f + 1 / elos));
         const rot = Math.atan2(prox.y - q.y, prox.x - q.x) + Math.PI / 2;
-        if (o.brilho !== undefined && i % 2 === 0) p.desenhar('brasa', q.x, q.y, { sx: 1.2, alpha: 0.4, cor: o.brilho, aditivo: true });
+        if (o.brilho !== undefined && i % 2 === 0) p.desenhar('brasa', q.x, q.y, { sx: o.ponta === 'algema' ? 0.36 : 1.2, alpha: 0.4, cor: o.brilho, aditivo: true });
         p.desenhar(i % 2 === 0 ? 'elo' : 'elo_lado', q.x, q.y, { rot, sx: 0.7, sy: 0.78, cor: o.cor });
       }
       const fim = ponto(1);

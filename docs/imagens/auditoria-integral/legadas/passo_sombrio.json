@@ -1,0 +1,161 @@
+{
+ "id": "passo_sombrio",
+ "nome": "Passo sombrio",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para recuo_trevas",
+ "rota": "Migrada para recuo_trevas · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "passo_sombrio"
+  },
+  {
+   "tick": 22,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "passo_sombrio",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 22,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "passo_sombrio"
+  },
+  {
+   "tick": 22,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "passo_sombrio",
+   "tipo": "passo_sombrio",
+   "fim": 22
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 13,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 26,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 38,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2606,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2106,
+  2439,
+  2353
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 13,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 26,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "3af912e8ad1937672ad67ec4367ebb646a9d74f89e735dd9e5cf8d90b0b826bb",
+ "arquivo": "legadas/passo_sombrio.webp"
+}

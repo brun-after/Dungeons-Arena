@@ -1,0 +1,237 @@
+{
+ "id": "feixe_sagrado",
+ "nome": "Feixe de luz",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "feixe_sagrado"
+  },
+  {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "feixe_sagrado",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "feixe_sagrado",
+   "tipo": "consagrado",
+   "fim": 230
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "feixe_sagrado",
+   "tipo": "escudo_acumulado",
+   "fim": 291
+  },
+  {
+   "tick": 64,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "feixe_sagrado",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 64,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "feixe_sagrado",
+   "tipo": "cura",
+   "fim": 64
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 29,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 53,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 157,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 371,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 365,
+ "pixelsCorpos": {
+  "observador": 2632,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2406,
+  2524,
+  2424,
+  2334
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 1,
+       "pct": 3,
+       "fim": 291
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1597,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "consagrado",
+       "valor": 2,
+       "pct": 0,
+       "fim": 230
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 157,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 914,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 3,
+       "pct": 3,
+       "fim": 396
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1562,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "consagrado",
+       "valor": 2,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 371,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 918,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 3,
+       "pct": 3,
+       "fim": 426
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1552,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "45790a338146d8ba8e3b872e913f84ae875a3595b7b959f1d5440914f880ad59",
+ "arquivo": "comuns/feixe_sagrado.webp"
+}

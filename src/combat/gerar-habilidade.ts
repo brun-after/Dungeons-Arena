@@ -97,9 +97,12 @@ function gerar(id: string, ctx: ContextoHabilidades): DefinicaoHabilidade | null
   const campos = camposDaForma(rng, forma);
   const faces = escolher(rng, [4, 6, 8]);
   const efeitos = aleatorio(rng) < ctx.balance.geracao.chanceSecundario ? [secundario(rng, forma)] : [];
+  // Mantém os dois sorteios na mesma posição da sequência usada pelos livros já gravados.
+  const titulo = escolher(rng, el.nomes.porForma?.[forma] ?? el.nomes.nucleos);
+  const qualidade = escolher(rng, el.nomes.qualidades);
   const base: Habilidade = {
     id,
-    nome: `${escolher(rng, el.nomes.nucleos)} ${escolher(rng, el.nomes.qualidades)}`,
+    nome: titulo.includes('{qualidade}') ? titulo.replace('{qualidade}', qualidade) : `${titulo} ${qualidade}`,
     icone: idDoIconeDeMagia(id, [idDoSigilo(NUCLEO_DA_FORMA[forma], el.id)]),
     ...campos,
     formulaDano: `1d${faces}`,

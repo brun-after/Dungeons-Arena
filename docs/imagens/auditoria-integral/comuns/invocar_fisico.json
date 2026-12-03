@@ -1,0 +1,401 @@
+{
+ "id": "invocar_fisico",
+ "nome": "Esqueleto",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "invocar_fisico"
+  },
+  {
+   "tick": 43,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "invocar_fisico"
+  },
+  {
+   "tick": 66,
+   "t": "invocou",
+   "id": "invocar_fisico",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 66,
+   "t": "invocou",
+   "id": "invocar_fisico",
+   "x": 4,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 66,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "invocar_fisico",
+   "tipo": "invocar_temporario",
+   "fim": 66
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 55,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 70,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 78,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 174,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 792,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 786,
+ "pixelsCorpos": {
+  "observador": 2647,
+  "hostil": 1204,
+  "v3": 1332,
+  "v4": 2111
+ },
+ "assinaturaPixels": [
+  2294,
+  2415,
+  2383,
+  2351,
+  2178,
+  2174,
+  2167
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 55,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 70,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 3.12,
+     "y": 5.04,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 4.13,
+     "y": 5.03,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 78,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3.94,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 4.47,
+     "y": 5.12,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1577,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 379
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 5.79,
+     "y": 5.45,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 174,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 404
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 5.95,
+     "y": 5.98,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 7.02,
+     "y": 5.76,
+     "hp": 98,
+     "hpMax": 98,
+     "dono": "observador",
+     "desde": 66,
+     "expira": 786,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 792,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1328,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 1009
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "032b42f6c557f594aa2d601c28c11d5ceb5ef4e03df70b57f33ba30b79e0fd0f",
+ "arquivo": "comuns/invocar_fisico.webp"
+}

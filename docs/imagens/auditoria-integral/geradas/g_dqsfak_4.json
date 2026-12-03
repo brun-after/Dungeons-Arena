@@ -1,0 +1,327 @@
+{
+ "id": "g_dqsfak_4",
+ "nome": "Roda ofuscante de faíscas",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "raio/ao_redor",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_dqsfak_4"
+  },
+  {
+   "tick": 55,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    }
+   ],
+   "id": "g_dqsfak_4"
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_dqsfak_4",
+   "dano": 44,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_dqsfak_4",
+   "tipo": "silenciar",
+   "fim": 132
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_dqsfak_4",
+   "tipo": "eletrizado",
+   "fim": 215
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_dqsfak_4",
+   "tipo": "efeito_atrasado",
+   "fim": 55
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_dqsfak_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 91,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_dqsfak_4",
+   "tipo": "dano_direto",
+   "fim": 91
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 64,
+   "etapa": "Trajetória da descarga"
+  },
+  {
+   "tick": 135,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 221,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 215,
+ "pixelsCorpos": {
+  "observador": 1754,
+  "hostil": 1207
+ },
+ "assinaturaPixels": [
+  2184,
+  2187,
+  2135,
+  2125,
+  2117
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 132
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 215
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 132
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 215
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 135,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 215
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 221,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "ced7d4231bfe57a26e965050554567bc9af43c79073434e7676c74d3eb388dae",
+ "arquivo": "geradas/g_dqsfak_4.webp"
+}

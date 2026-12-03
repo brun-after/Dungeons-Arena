@@ -1,0 +1,269 @@
+{
+ "id": "g_12fg4ou_4",
+ "nome": "Nevasca gélida de agulhas",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "gelo/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "g_12fg4ou_4"
+  },
+  {
+   "tick": 55,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    }
+   ],
+   "id": "g_12fg4ou_4"
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_12fg4ou_4",
+   "dano": 42,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_12fg4ou_4",
+   "tipo": "resfriado",
+   "fim": 247
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_12fg4ou_4",
+   "tipo": "efeito_atrasado",
+   "fim": 55
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_12fg4ou_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 91,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_12fg4ou_4",
+   "tipo": "dano_direto",
+   "fim": 91
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 151,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 253,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 247,
+ "pixelsCorpos": {
+  "observador": 1764,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2147,
+  2278,
+  2113,
+  2144
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 247
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 151,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 247
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 253,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "63d5a61741421a9f65f00e9132167e03a5c3909075de86cf081ece2eaac707f7",
+ "arquivo": "geradas/g_12fg4ou_4.webp"
+}

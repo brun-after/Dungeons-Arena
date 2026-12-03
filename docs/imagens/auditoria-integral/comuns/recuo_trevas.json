@@ -1,0 +1,168 @@
+{
+ "id": "recuo_trevas",
+ "nome": "Passo sombrio",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "recuo_trevas"
+  },
+  {
+   "tick": 22,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "recuo_trevas",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 22,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "recuo_trevas"
+  },
+  {
+   "tick": 22,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "recuo_trevas",
+   "tipo": "passo_sombrio",
+   "fim": 22
+  },
+  {
+   "tick": 22,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "recuo_trevas",
+   "tipo": "invisivel",
+   "fim": 22
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 13,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 26,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 38,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2610,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2101,
+  2573,
+  2466
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 13,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 26,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "bbb93b2ac1d323d117f587b2c9066de8039d5aefcc1f2c66515c3c57f5095502",
+ "arquivo": "comuns/recuo_trevas.webp"
+}

@@ -203,7 +203,7 @@
         "invocacao",
         "mobilidade"
       ],
-      "texto": "Uma onda de criaturas corre e atropela.",
+      "texto": "Uma carga empurra os inimigos em linha. Sua classe envia criaturas ou uma sequência de ataques para acompanhá-la.",
       "invocacao": "ataque"
     },
     {
@@ -214,7 +214,7 @@
         "invocacao",
         "invocacao"
       ],
-      "texto": "Um exército de curta duração.",
+      "texto": "Convoca reforços para atacar. Os mortos do Necromante lutam até esgotar suas reservas de ataque ou resistência.",
       "invocacao": "ataque"
     }
   ],
@@ -321,7 +321,7 @@
         "area",
         "controle"
       ],
-      "texto": "A borda da área se fecha e prende quem tenta sair.",
+      "texto": "Após um breve intervalo, correntes prendem os inimigos que ainda estiverem na área.",
       "efeitos": [
         {
           "tipo": "fase",
@@ -2200,7 +2200,7 @@
         "ultimate"
       ],
       "id": "fusao_borda",
-      "nome": "Borda que prende",
+      "nome": "Fecho de correntes",
       "papel": "controle",
       "efeitos": [
         {

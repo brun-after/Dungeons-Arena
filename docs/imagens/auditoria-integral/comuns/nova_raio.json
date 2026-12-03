@@ -1,0 +1,205 @@
+{
+ "id": "nova_raio",
+ "nome": "Pulso",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/ao_redor",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "nova_raio"
+  },
+  {
+   "tick": 27,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "nova_raio",
+   "dano": 28,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 27,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "nova_raio",
+   "tipo": "silenciar",
+   "fim": 76
+  },
+  {
+   "tick": 27,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "nova_raio",
+   "tipo": "eletrizado",
+   "fim": 140
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 16,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 31,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 84,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 146,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 140,
+ "pixelsCorpos": {
+  "observador": 2629,
+  "hostil": 1211
+ },
+ "assinaturaPixels": [
+  2375,
+  2478,
+  2357,
+  2334
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 76
+      },
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 140
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 84,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 140
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 146,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "19c2103bee6102634ab19cb921c70e7db267629747b25764dd75dc029f8b010d",
+ "arquivo": "comuns/nova_raio.webp"
+}

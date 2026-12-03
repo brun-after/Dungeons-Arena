@@ -1,0 +1,243 @@
+{
+ "id": "salto_esmagador",
+ "nome": "Terremoto",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "salto_esmagador"
+  },
+  {
+   "tick": 27,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "salto_esmagador"
+  },
+  {
+   "tick": 39,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "salto_esmagador",
+   "dano": 21,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "salto_esmagador",
+   "tipo": "atordoar",
+   "fim": 70
+  },
+  {
+   "tick": 39,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "salto_esmagador",
+   "tipo": "atolado",
+   "fim": 190
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 16,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 33,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 43,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 115,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 196,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 190,
+ "pixelsCorpos": {
+  "observador": 2643,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2415,
+  2590,
+  2420,
+  2369,
+  2370
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 33,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 70
+      },
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 2.5,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 115,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 2.5,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 196,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "17fd626b7a07c30ba861ff9ac0812ad4893390bb23dacba9bd18501044719391",
+ "arquivo": "classes/salto_esmagador.webp"
+}

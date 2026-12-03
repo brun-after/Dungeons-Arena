@@ -1,0 +1,318 @@
+{
+ "id": "postura_sagrado",
+ "nome": "Avatar",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "postura_sagrado"
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "postura_sagrado",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_sagrado",
+   "tipo": "cura_periodica",
+   "fim": 502
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_sagrado",
+   "tipo": "bonus_dano",
+   "fim": 502
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "postura_sagrado",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 139,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "postura_sagrado",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 83,
+   "etapa": "Pulso com vida faltando"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 143,
+   "etapa": "Pulso previsto com vida cheia"
+  },
+  {
+   "tick": 508,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 502,
+ "pixelsCorpos": {
+  "observador": 2640,
+  "hostil": 1201
+ },
+ "assinaturaPixels": [
+  2186,
+  2310,
+  2226,
+  2090,
+  2209,
+  2171
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 502
+      },
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 10,
+       "fim": 502
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 83,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 502
+      },
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 10,
+       "fim": 502
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 502
+      },
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 10,
+       "fim": 502
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 143,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 502
+      },
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 10,
+       "fim": 502
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 508,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "00dae76e2628d547af21432b9eabd95c666d114e6e36787c29662c7656dc00d0",
+ "arquivo": "comuns/postura_sagrado.webp"
+}

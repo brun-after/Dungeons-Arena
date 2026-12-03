@@ -1,0 +1,3920 @@
+[
+ {
+  "id": "ataque_basico",
+  "nome": "Golpe",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_adaga",
+  "nome": "Adaga de tabela",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_arco",
+  "nome": "Tiro parabólico",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_arcocaca",
+  "nome": "Flecha que crava",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_arcocurto",
+  "nome": "Salva",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_arcoguerra",
+  "nome": "Flecha de estilhaço",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_arpeu",
+  "nome": "Arpéu",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_besta",
+  "nome": "Virote perfurante",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_cajado",
+  "nome": "Solo que cresce",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_chakram",
+  "nome": "Chakram em ricochete",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_chifre",
+  "nome": "Flecha de tabela",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_codice",
+  "nome": "Runa",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_colheita",
+  "nome": "Solo da colheita",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_composto",
+  "nome": "Leque",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_cova",
+  "nome": "Mãos da cova",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_duplo",
+  "nome": "Bumerangue que se divide",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_elfico",
+  "nome": "Flecha teleguiada",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_espada",
+  "nome": "Onda de corte",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_espectro",
+  "nome": "Solo que persegue",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_espelhos",
+  "nome": "Dardo e imagem",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_estelar",
+  "nome": "Orbe pulsante",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_falcoeiro",
+  "nome": "Bumerangue do falcão",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_foice",
+  "nome": "Meia-lua",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_lamento",
+  "nome": "Solo do lamento",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_lanca",
+  "nome": "Estocada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "area/linha"
+ },
+ {
+  "id": "basico_maca",
+  "nome": "Tremor",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "area/linha"
+ },
+ {
+  "id": "basico_machadinha",
+  "nome": "Machadinha em curva",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_machado",
+  "nome": "Arco amplo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "area/cone"
+ },
+ {
+  "id": "basico_mangual",
+  "nome": "Arrasto",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_mares",
+  "nome": "Onda",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "area/cone"
+ },
+ {
+  "id": "basico_montante",
+  "nome": "Giro",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_orbital",
+  "nome": "Dardos orbitais",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_praga",
+  "nome": "Solo da praga",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_prisma",
+  "nome": "Feixe",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "area/linha"
+ },
+ {
+  "id": "basico_rapieira",
+  "nome": "Riposta",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_sabre",
+  "nome": "Passo de investida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_sanguineo",
+  "nome": "Solo que drena",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "basico_serrilhado",
+  "nome": "Bumerangue serrilhado",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_shuriken",
+  "nome": "Shuriken em órbita",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_tomo",
+  "nome": "Dardo encadeado",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "basico_vazio",
+  "nome": "Dardo do vazio",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "bumerangue",
+  "nome": "Bumerangue",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "dardo_arcano",
+  "nome": "Dardo arcano",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "solo_amaldicoado",
+  "nome": "Solo amaldiçoado",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "tiro",
+  "nome": "Tiro",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "arsenal",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "afinidade_elemental",
+  "nome": "Encarnar",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "brado",
+  "nome": "Brado",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "ceifa_de_almas",
+  "nome": "Colheita",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/cone"
+ },
+ {
+  "id": "chuva_de_flechas",
+  "nome": "Chuva de flechas",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado",
+  "presets": [
+   "esqueleto"
+  ]
+ },
+ {
+  "id": "comando_sepulcral",
+  "nome": "Ordem",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "dardo_funesto",
+  "nome": "Seta de almas",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "vampiro"
+  ]
+ },
+ {
+  "id": "desafio",
+  "nome": "Execução",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "explosao_cadaverica",
+  "nome": "Explosão de cadáver",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "flecha_explosiva",
+  "nome": "Tiro de supressão",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "flecha_perfurante",
+  "nome": "Tiro carregado",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "esqueleto"
+  ]
+ },
+ {
+  "id": "garras_cegantes",
+  "nome": "Ordem: Agarrar",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "grito_do_falcao",
+  "nome": "Grito do falcão",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "investida_de_escudo",
+  "nome": "Investida brutal",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/linha"
+ },
+ {
+  "id": "lamina_em_brasa",
+  "nome": "Golpe furioso",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/cone"
+ },
+ {
+  "id": "lanca_de_gelo",
+  "nome": "Descarga",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/linha",
+  "presets": [
+   "dragao_gelo",
+   "arcanista_glacial"
+  ],
+  "afinidades": [
+   "gelo"
+  ]
+ },
+ {
+  "id": "levante_profano",
+  "nome": "Erguer mortos",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "marca_do_cacador",
+  "nome": "Flecha marcadora",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "mergulho",
+  "nome": "Ataque do companheiro",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "mortalha_funebre",
+  "nome": "Véu sombrio",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "nova_glacial",
+  "nome": "Círculo rúnico",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "olho_de_aguia",
+  "nome": "Olho da tempestade",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "orbe_instavel",
+  "nome": "Orbe instável",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "raio_em_cadeia",
+  "nome": "Míssil arcano",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "dragao_raio",
+   "necromante_ancestral",
+   "espectro_tempestade"
+  ],
+  "afinidades": [
+   "raio"
+  ]
+ },
+ {
+  "id": "rasante",
+  "nome": "Carga do companheiro",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/linha"
+ },
+ {
+  "id": "redemoinho",
+  "nome": "Redemoinho",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "retorno_ao_punho",
+  "nome": "Instinto de sobrevivência",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "salto_esmagador",
+  "nome": "Terremoto",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "sobrecarga_arcana",
+  "nome": "Cataclismo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "tempestade_de_penas",
+  "nome": "Chamado da matilha",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "tiro_em_leque",
+  "nome": "Saraivada",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/cone"
+ },
+ {
+  "id": "vigia",
+  "nome": "Armadilha do explorador",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "classes",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "amarra_gelo",
+  "nome": "Convergência gélida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "amarra_terra",
+  "nome": "Âncora rúnica",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "amarra_vento",
+  "nome": "Laço de vento",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "armadilha_fisico",
+  "nome": "Armadilha de dentes",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "armadilha_fogo",
+  "nome": "Mina",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "armadilha_gelo",
+  "nome": "Runa de geada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "armadilha_raio",
+  "nome": "Fio elétrico",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "armadilha_veneno",
+  "nome": "Espinhos",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "cadeia_psiquico",
+  "nome": "Eco mental",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "cadeia_raio",
+  "nome": "Raio em cadeia",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "bobinadora",
+   "maquinista_voltaico"
+  ]
+ },
+ {
+  "id": "cadeia_trevas",
+  "nome": "Corrente de almas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "cadeia_veneno",
+  "nome": "Contágio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "campo_fogo",
+  "nome": "Chão em brasa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "campo_gelo",
+  "nome": "Geada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "campo_sagrado",
+  "nome": "Solo consagrado",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "campo_trevas",
+  "nome": "Poça de sombra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "campo_veneno",
+  "nome": "Pântano tóxico",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "chuva_fisico",
+  "nome": "Chuva de lâminas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado",
+  "presets": [
+   "almirante_dos_ventos"
+  ]
+ },
+ {
+  "id": "chuva_fogo",
+  "nome": "Chuva de meteoros",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "chuva_gelo",
+  "nome": "Granizo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado",
+  "presets": [
+   "imperatriz_das_estatuas"
+  ]
+ },
+ {
+  "id": "chuva_raio",
+  "nome": "Tempestade",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado",
+  "presets": [
+   "maquinista_voltaico"
+  ]
+ },
+ {
+  "id": "chuva_veneno",
+  "nome": "Chuva ácida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado",
+  "presets": [
+   "mae_colmeia"
+  ]
+ },
+ {
+  "id": "circulo_sagrado",
+  "nome": "Círculo de vigília",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "cura_fisico",
+  "nome": "Fôlego",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "cura_fogo",
+  "nome": "Cauterizar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "cura_sagrado",
+  "nome": "Prece",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "cura_trevas",
+  "nome": "Sangue roubado",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "cura_veneno",
+  "nome": "Antídoto",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "detonar_fogo",
+  "nome": "Ignição",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "detonar_psiquico",
+  "nome": "Ruptura mental",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "detonar_trevas",
+  "nome": "Pilar profano",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "dreno_psiquico",
+  "nome": "Drenar mente",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "dreno_trevas",
+  "nome": "Drenar vida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "dreno_veneno",
+  "nome": "Sanguessuga",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "escudo_gelo",
+  "nome": "Armadura de gelo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "escudo_raio",
+  "nome": "Escudo estático",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "escudo_sagrado",
+  "nome": "Égide",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "escudo_terra",
+  "nome": "Pele de pedra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "escudo_trevas",
+  "nome": "Manto de sombras",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "explosao_fisico",
+  "nome": "Abalo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "explosao_fogo",
+  "nome": "Estouro de brasas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "explosao_psiquico",
+  "nome": "Onda mental",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado",
+  "presets": [
+   "rei_das_mascaras"
+  ]
+ },
+ {
+  "id": "explosao_raio",
+  "nome": "Trovão",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "explosao_sagrado",
+  "nome": "Clarão",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado",
+  "presets": [
+   "hierofante"
+  ]
+ },
+ {
+  "id": "feixe_fogo",
+  "nome": "Jato de chamas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "feixe_gelo",
+  "nome": "Sopro gélido",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "feixe_raio",
+  "nome": "Arco elétrico",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "feixe_sagrado",
+  "nome": "Feixe de luz",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "fio_fogo",
+  "nome": "Sorver brasa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "fio_sagrado",
+  "nome": "Fio de luz",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "fragmentos_fisico",
+  "nome": "Anel de lâminas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "fragmentos_fogo",
+  "nome": "Semeadura de brasas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "fragmentos_gelo",
+  "nome": "Garoa de agulhas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "fragmentos_veneno",
+  "nome": "Nuvem de esporos",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "fragmentos_vento",
+  "nome": "Rajada de penas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "grito_fisico",
+  "nome": "Grito de guerra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "grito_psiquico",
+  "nome": "Intimidar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "grito_sagrado",
+  "nome": "Hino",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "grito_trevas",
+  "nome": "Lamento",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "investida_fisico",
+  "nome": "Investida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "investida_fogo",
+  "nome": "Cometa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "investida_raio",
+  "nome": "Relâmpago",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "investida_terra",
+  "nome": "Avalanche",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/linha"
+ },
+ {
+  "id": "invocar_fisico",
+  "nome": "Esqueleto",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "invocar_fogo",
+  "nome": "Elemental de fogo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "invocar_sagrado",
+  "nome": "Espírito guardião",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "invocar_terra",
+  "nome": "Golem",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "invocar_trevas",
+  "nome": "Sombra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "lance_gelo",
+  "nome": "Estilhaçar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "lance_raio",
+  "nome": "Juízo do alto",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "lance_terra",
+  "nome": "Martelo de rocha",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "lance_trevas",
+  "nome": "Dardo de sangue",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "maldicao_psiquico",
+  "nome": "Pesadelo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "maldicao_sagrado",
+  "nome": "Julgamento",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "maldicao_trevas",
+  "nome": "Maldição",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "maldicao_veneno",
+  "nome": "Praga",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "marca_fogo",
+  "nome": "Pavio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "marca_psiquico",
+  "nome": "Exposição",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "marca_raio",
+  "nome": "Para-raios",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "marca_trevas",
+  "nome": "Marca da morte",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "muro_fogo",
+  "nome": "Muro de fogo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "muro_gelo",
+  "nome": "Parede de gelo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "muro_sagrado",
+  "nome": "Barreira de luz",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "muro_terra",
+  "nome": "Muralha",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "nova_fisico",
+  "nome": "Redemoinho de aço",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "nova_gelo",
+  "nome": "Nova glacial",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "nova_raio",
+  "nome": "Pulso",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "nova_sagrado",
+  "nome": "Coroa de luz",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "nova_terra",
+  "nome": "Tremor",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/ao_redor"
+ },
+ {
+  "id": "postura_fogo",
+  "nome": "Fúria ardente",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "postura_raio",
+  "nome": "Sobrecarga",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "postura_sagrado",
+  "nome": "Avatar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "postura_terra",
+  "nome": "Forma de pedra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "postura_trevas",
+  "nome": "Forma espectral",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "prisao_gelo",
+  "nome": "Túmulo de gelo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "prisao_psiquico",
+  "nome": "Paralisia mental",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "prisao_terra",
+  "nome": "Raízes",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "area/quadrado"
+ },
+ {
+  "id": "prisao_trevas",
+  "nome": "Grilhões",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "contato/nenhuma"
+ },
+ {
+  "id": "projetil_fisico",
+  "nome": "Lâmina arremessada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "projetil_fogo",
+  "nome": "Bola de fogo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "projetil_gelo",
+  "nome": "Lança de gelo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "projetil_raio",
+  "nome": "Dardo voltaico",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "projetil_trevas",
+  "nome": "Seta sombria",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "rastro_fogo",
+  "nome": "Espiral de cinzas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "rastro_gelo",
+  "nome": "Sulco de geada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "recuo_fisico",
+  "nome": "Cambalhota",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "recuo_gelo",
+  "nome": "Deslize",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "recuo_psiquico",
+  "nome": "Desvio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "recuo_trevas",
+  "nome": "Passo sombrio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "comuns",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "armar_teia",
+  "nome": "Armar teia",
+  "classe": "guerreiro",
+  "preset": "aranha",
+  "grupo": "criaturas",
+  "forma": "area/quadrado",
+  "presets": [
+   "aranha",
+   "bruxa_do_pantano"
+  ]
+ },
+ {
+  "id": "bocejo",
+  "nome": "Bocejo",
+  "classe": "guerreiro",
+  "preset": "sonequinha",
+  "grupo": "criaturas",
+  "forma": "area/ao_redor",
+  "presets": [
+   "sonequinha"
+  ]
+ },
+ {
+  "id": "bola_de_fogo",
+  "nome": "Bola de fogo",
+  "classe": "guerreiro",
+  "preset": "cultista",
+  "grupo": "criaturas",
+  "forma": "area/quadrado",
+  "presets": [
+   "cultista",
+   "dragao_fogo",
+   "piromante_profano"
+  ],
+  "afinidades": [
+   "fogo"
+  ],
+  "legado": "Migrada para projetil_fogo"
+ },
+ {
+  "id": "caco_de_vidro",
+  "nome": "Caco de vidro",
+  "classe": "guerreiro",
+  "preset": "vidraceiro",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "vidraceiro"
+  ]
+ },
+ {
+  "id": "chamar_enxame",
+  "nome": "Chamar enxame",
+  "classe": "guerreiro",
+  "preset": "mae_colmeia",
+  "grupo": "criaturas",
+  "forma": "proprio/nenhuma",
+  "presets": [
+   "mae_colmeia"
+  ]
+ },
+ {
+  "id": "chamar_escultores",
+  "nome": "Chamar escultores",
+  "classe": "guerreiro",
+  "preset": "imperatriz_das_estatuas",
+  "grupo": "criaturas",
+  "forma": "proprio/nenhuma",
+  "presets": [
+   "imperatriz_das_estatuas"
+  ]
+ },
+ {
+  "id": "chamar_pedras",
+  "nome": "Chamar fundeiros",
+  "classe": "guerreiro",
+  "preset": "dragao_das_ruinas",
+  "grupo": "criaturas",
+  "forma": "proprio/nenhuma",
+  "presets": [
+   "dragao_das_ruinas"
+  ]
+ },
+ {
+  "id": "cogumelo_bomba",
+  "nome": "Cogumelo-bomba",
+  "classe": "guerreiro",
+  "preset": "esporeiro",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "esporeiro"
+  ]
+ },
+ {
+  "id": "cogumelo_bomba_rapido",
+  "nome": "Cogumelo-bomba de estouro rápido",
+  "classe": "guerreiro",
+  "preset": "esporeiro",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "esporeiro"
+  ]
+ },
+ {
+  "id": "corte_dilacerante",
+  "nome": "Corte dilacerante",
+  "classe": "guerreiro",
+  "preset": "goblin",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "goblin",
+   "lobo"
+  ],
+  "legado": "Migrada para armadilha_fisico"
+ },
+ {
+  "id": "dardo_toxico",
+  "nome": "Dardo tóxico",
+  "classe": "guerreiro",
+  "preset": "aranha",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "aranha"
+  ],
+  "afinidades": [
+   "veneno"
+  ],
+  "legado": "Migrada para dreno_veneno"
+ },
+ {
+  "id": "erguer_estatua",
+  "nome": "Erguer estátua",
+  "classe": "guerreiro",
+  "preset": "escultor_de_geada",
+  "grupo": "criaturas",
+  "forma": "proprio/nenhuma",
+  "presets": [
+   "escultor_de_geada"
+  ]
+ },
+ {
+  "id": "estaca_de_pedra",
+  "nome": "Estaca de pedra",
+  "classe": "guerreiro",
+  "preset": "troll",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "troll"
+  ],
+  "afinidades": [
+   "terra"
+  ],
+  "legado": "Migrada para prisao_terra"
+ },
+ {
+  "id": "estilhaco_gelido",
+  "nome": "Estilhaço gélido",
+  "classe": "guerreiro",
+  "preset": "escultor_de_geada",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "escultor_de_geada"
+  ]
+ },
+ {
+  "id": "faisca_da_bobina",
+  "nome": "Faísca da bobina",
+  "classe": "guerreiro",
+  "preset": "bobinadora",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "bobinadora",
+   "maquinista_voltaico"
+  ]
+ },
+ {
+  "id": "faisca_de_vela",
+  "nome": "Faísca de vela",
+  "classe": "guerreiro",
+  "preset": "candelinha",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "candelinha"
+  ]
+ },
+ {
+  "id": "fio_cortante",
+  "nome": "Fio cortante",
+  "classe": "guerreiro",
+  "preset": "marionetista",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "marionetista"
+  ]
+ },
+ {
+  "id": "flagelo",
+  "nome": "Flagelo",
+  "classe": "guerreiro",
+  "preset": "penitente",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "penitente"
+  ]
+ },
+ {
+  "id": "flecha",
+  "nome": "Flecha",
+  "classe": "guerreiro",
+  "preset": "esqueleto",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "esqueleto",
+   "flecha_ancora",
+   "esqueleto_do_ossuario",
+   "arcanista_glacial"
+  ]
+ },
+ {
+  "id": "flecha_de_vento",
+  "nome": "Flecha de vento",
+  "classe": "guerreiro",
+  "preset": "velejador",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "velejador",
+   "almirante_dos_ventos"
+  ]
+ },
+ {
+  "id": "garra_de_harpia",
+  "nome": "Garra",
+  "classe": "guerreiro",
+  "preset": "harpia_soberana",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "harpia_soberana"
+  ]
+ },
+ {
+  "id": "golpe",
+  "nome": "Golpe",
+  "classe": "guerreiro",
+  "preset": "goblin",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "goblin",
+   "troll",
+   "lobo",
+   "boneco",
+   "peregrino",
+   "lobo_espiritual",
+   "sombra",
+   "sentinela",
+   "guerreiro_espectral",
+   "fada",
+   "espantalho",
+   "eco_arcano",
+   "servo_ossuario",
+   "falcao_companheiro",
+   "lobo_companheiro",
+   "urso_companheiro",
+   "esqueleto_profano",
+   "espectro",
+   "coruja_ancia",
+   "javali_espiritual",
+   "copia_ilusoria",
+   "falcao_espectral",
+   "duende_saltador",
+   "runista_medroso",
+   "ticaozinho",
+   "floquinho",
+   "zunzum",
+   "breuzinho",
+   "sonequinha",
+   "pedrico",
+   "estatua_de_gelo",
+   "torre_engrenada",
+   "cabo_voltaico",
+   "cogumelo_pulmao",
+   "casulo",
+   "braseiro",
+   "coluna_antiga",
+   "pilar_de_cristal",
+   "pedregulho",
+   "reflexo_do_sonho"
+  ]
+ },
+ {
+  "id": "golpe_atordoante",
+  "nome": "Golpe atordoante",
+  "classe": "guerreiro",
+  "preset": "goblin",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "goblin",
+   "orc",
+   "troll",
+   "cavaleiro_profano"
+  ],
+  "legado": "Migrada para prisao_psiquico"
+ },
+ {
+  "id": "golpe_demoniaco",
+  "nome": "Golpe demoníaco",
+  "classe": "guerreiro",
+  "preset": "boss",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "boss",
+   "dragao_das_ruinas",
+   "dragao_fogo",
+   "dragao_gelo",
+   "dragao_raio",
+   "dragao_veneno"
+  ]
+ },
+ {
+  "id": "golpe_pesado",
+  "nome": "Golpe pesado",
+  "classe": "guerreiro",
+  "preset": "orc",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "orc",
+   "cavaleiro_da_morte",
+   "rei_goblin",
+   "cavaleiro_profano",
+   "fornalheiro",
+   "para_raios",
+   "guardiao_de_marmore",
+   "monarca_de_geodo"
+  ]
+ },
+ {
+  "id": "golpe_viscoso",
+  "nome": "Golpe viscoso",
+  "classe": "guerreiro",
+  "preset": "slime",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "slime",
+   "mae_colmeia"
+  ]
+ },
+ {
+  "id": "inspirar_fornalha",
+  "nome": "Inspirar",
+  "classe": "guerreiro",
+  "preset": "fornalheiro",
+  "grupo": "criaturas",
+  "forma": "area/ao_redor",
+  "presets": [
+   "fornalheiro"
+  ]
+ },
+ {
+  "id": "investida",
+  "nome": "Investida",
+  "classe": "guerreiro",
+  "preset": "orc",
+  "grupo": "criaturas",
+  "forma": "area/linha",
+  "presets": [
+   "orc",
+   "lobo"
+  ],
+  "legado": "Migrada para investida_fisico"
+ },
+ {
+  "id": "invocar_lacaios",
+  "nome": "Chamar lacaios",
+  "classe": "guerreiro",
+  "preset": "boss",
+  "grupo": "criaturas",
+  "forma": "proprio/nenhuma",
+  "presets": [
+   "boss",
+   "rei_goblin"
+  ]
+ },
+ {
+  "id": "lasca_de_espelho",
+  "nome": "Lasca de espelho",
+  "classe": "guerreiro",
+  "preset": "espelhante",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "espelhante",
+   "rei_das_mascaras"
+  ]
+ },
+ {
+  "id": "lufada",
+  "nome": "Lufada",
+  "classe": "guerreiro",
+  "preset": "ciclonista",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "ciclonista"
+  ]
+ },
+ {
+  "id": "marca_de_area",
+  "nome": "Marca sombria",
+  "classe": "guerreiro",
+  "preset": "cultista",
+  "grupo": "criaturas",
+  "forma": "area/quadrado",
+  "presets": [
+   "cultista",
+   "boss",
+   "rei_goblin",
+   "bruxa_do_pantano",
+   "dragao_das_ruinas",
+   "dragao_fogo",
+   "dragao_gelo",
+   "dragao_raio",
+   "dragao_veneno",
+   "necromante_ancestral",
+   "piromante_profano",
+   "o_apagador",
+   "hierofante"
+  ]
+ },
+ {
+  "id": "mente_partida",
+  "nome": "Mente partida",
+  "classe": "mago",
+  "preset": "vampiro",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "vampiro"
+  ],
+  "afinidades": [
+   "psiquico"
+  ],
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "mordida_faminta",
+  "nome": "Mordida faminta",
+  "classe": "guerreiro",
+  "preset": "faminto",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "faminto",
+   "sombra_roubada"
+  ]
+ },
+ {
+  "id": "nevoa_venenosa",
+  "nome": "Névoa venenosa",
+  "classe": "guerreiro",
+  "preset": "slime",
+  "grupo": "criaturas",
+  "forma": "proprio/nenhuma",
+  "presets": [
+   "slime",
+   "dragao_veneno"
+  ],
+  "legado": "Migrada para campo_veneno"
+ },
+ {
+  "id": "olho_do_obelisco",
+  "nome": "Olho do obelisco",
+  "classe": "guerreiro",
+  "preset": "obelisco_vigia",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "obelisco_vigia"
+  ]
+ },
+ {
+  "id": "pedra_arremessada",
+  "nome": "Pedra arremessada",
+  "classe": "guerreiro",
+  "preset": "arremessador",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "arremessador",
+   "monarca_de_geodo"
+  ]
+ },
+ {
+  "id": "picadas",
+  "nome": "Picadas",
+  "classe": "guerreiro",
+  "preset": "enxame_putrido",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "enxame_putrido"
+  ]
+ },
+ {
+  "id": "pregacao",
+  "nome": "Pregação",
+  "classe": "guerreiro",
+  "preset": "cultista",
+  "grupo": "criaturas",
+  "forma": "area/ao_redor",
+  "presets": [
+   "cultista"
+  ]
+ },
+ {
+  "id": "raio_do_juizo",
+  "nome": "Raio do juízo",
+  "classe": "guerreiro",
+  "preset": "hierofante",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "hierofante"
+  ]
+ },
+ {
+  "id": "raio_vampirico",
+  "nome": "Raio vampírico",
+  "classe": "guerreiro",
+  "preset": "bruxa_do_pantano",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "bruxa_do_pantano",
+   "necromante_ancestral",
+   "espectro_tempestade"
+  ]
+ },
+ {
+  "id": "rajada",
+  "nome": "Rajada",
+  "classe": "guerreiro",
+  "preset": "ciclonista",
+  "grupo": "criaturas",
+  "forma": "area/cone",
+  "presets": [
+   "ciclonista",
+   "o_apagador",
+   "almirante_dos_ventos",
+   "harpia_soberana"
+  ],
+  "afinidades": [
+   "vento"
+  ]
+ },
+ {
+  "id": "runa_do_medroso",
+  "nome": "Runa do medroso",
+  "classe": "guerreiro",
+  "preset": "runista_medroso",
+  "grupo": "criaturas",
+  "forma": "area/quadrado",
+  "presets": [
+   "runista_medroso"
+  ]
+ },
+ {
+  "id": "salto_do_duende",
+  "nome": "Salto do duende",
+  "classe": "guerreiro",
+  "preset": "duende_saltador",
+  "grupo": "criaturas",
+  "forma": "area/linha",
+  "presets": [
+   "duende_saltador"
+  ]
+ },
+ {
+  "id": "seta_arcana",
+  "nome": "Seta arcana",
+  "classe": "guerreiro",
+  "preset": "piromante_profano",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "piromante_profano"
+  ],
+  "legado": "Migrada para projetil_raio"
+ },
+ {
+  "id": "soprar_fornalha",
+  "nome": "Sopro da fornalha",
+  "classe": "guerreiro",
+  "preset": "fornalheiro",
+  "grupo": "criaturas",
+  "forma": "area/ao_redor",
+  "presets": [
+   "fornalheiro"
+  ]
+ },
+ {
+  "id": "sopro_de_pluma",
+  "nome": "Sopro de pluma",
+  "classe": "guerreiro",
+  "preset": "pluminha",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "pluminha"
+  ]
+ },
+ {
+  "id": "sorver_seiva",
+  "nome": "Sorver",
+  "classe": "guerreiro",
+  "preset": "vampiro",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "vampiro"
+  ]
+ },
+ {
+  "id": "teia",
+  "nome": "Teia",
+  "classe": "guerreiro",
+  "preset": "aranha",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "presets": [
+   "aranha"
+  ]
+ },
+ {
+  "id": "toque_do_vazio",
+  "nome": "Toque do vazio",
+  "classe": "guerreiro",
+  "preset": "o_apagador",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "o_apagador"
+  ]
+ },
+ {
+  "id": "toque_funesto",
+  "nome": "Toque funesto",
+  "classe": "guerreiro",
+  "preset": "goblin",
+  "grupo": "criaturas",
+  "forma": "projetil/nenhuma",
+  "afinidades": [
+   "trevas"
+  ]
+ },
+ {
+  "id": "toque_glacial",
+  "nome": "Toque glacial",
+  "classe": "guerreiro",
+  "preset": "imperatriz_das_estatuas",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "imperatriz_das_estatuas"
+  ]
+ },
+ {
+  "id": "toque_silente",
+  "nome": "Toque silente",
+  "classe": "guerreiro",
+  "preset": "silente",
+  "grupo": "criaturas",
+  "forma": "contato/nenhuma",
+  "presets": [
+   "silente"
+  ]
+ },
+ {
+  "id": "anel_de_chamas_pulso",
+  "nome": "Anel de chamas (pulso)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "anel_de_chamas"
+  ]
+ },
+ {
+  "id": "brado_onda",
+  "nome": "Brado (onda)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
+ },
+ {
+  "id": "brado_onda_frenesi",
+  "nome": "Brado (onda no Frenesi)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
+ },
+ {
+  "id": "combo_missil_do_orbe",
+  "nome": "Míssil do orbe",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "enxame_arcano"
+  ]
+ },
+ {
+  "id": "combo_pulso_orbe",
+  "nome": "Pulso do orbe",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "orbita"
+  ]
+ },
+ {
+  "id": "combo_saraivada_central",
+  "nome": "Saraivada central",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "tempestade_de_aco"
+  ]
+ },
+ {
+  "id": "contragolpe_arco",
+  "nome": "Contragolpe (arco)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/cone",
+  "disparadores": [
+   "contragolpe"
+  ]
+ },
+ {
+  "id": "contragolpe_giro",
+  "nome": "Contragolpe (giro)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "contragolpe"
+  ]
+ },
+ {
+  "id": "etapa_barreira_arcana",
+  "nome": "Barreira arcana",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de mago"
+  ]
+ },
+ {
+  "id": "etapa_cerca_de_armadilhas",
+  "nome": "Cerca de armadilhas",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de arqueiro"
+  ]
+ },
+ {
+  "id": "etapa_circulo_restauracao",
+  "nome": "Círculo de restauração",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de mago"
+  ]
+ },
+ {
+  "id": "etapa_glifos_arcanos",
+  "nome": "Glifos arcanos",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de mago"
+  ]
+ },
+ {
+  "id": "etapa_grito_de_guerra",
+  "nome": "Grito de guerra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de guerreiro"
+  ]
+ },
+ {
+  "id": "etapa_onda_de_laminas",
+  "nome": "Onda de lâminas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de guerreiro"
+  ]
+ },
+ {
+  "id": "etapa_parede_de_escudos",
+  "nome": "Parede de escudos",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de guerreiro"
+  ]
+ },
+ {
+  "id": "etapa_saraivada",
+  "nome": "Saraivada",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de arqueiro"
+  ]
+ },
+ {
+  "id": "etapa_unguento_do_cacador",
+  "nome": "Unguento do caçador",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de arqueiro"
+  ]
+ },
+ {
+  "id": "fusao_borda",
+  "nome": "Fecho de correntes",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "Eixos area + controle"
+  ]
+ },
+ {
+  "id": "fusao_invocacao_no_fim",
+  "nome": "Invocação no fim do traço",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "Eixos perfuracao + invocacao"
+  ],
+  "par": [
+   "grito_do_falcao",
+   "mergulho"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "leitura_armadilha",
+  "nome": "Armadilha em linha",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "vigia"
+  ]
+ },
+ {
+  "id": "leitura_atrair",
+  "nome": "Atração",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "vigia"
+  ]
+ },
+ {
+  "id": "leitura_contagio",
+  "nome": "Contágio",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "comando_sepulcral"
+  ]
+ },
+ {
+  "id": "leitura_detonar",
+  "nome": "Detonação",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "explosao_cadaverica"
+  ]
+ },
+ {
+  "id": "leitura_estouro",
+  "nome": "Estouro",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "raio_em_cadeia",
+   "flecha_perfurante",
+   "tiro_em_leque",
+   "marca_do_cacador",
+   "mergulho",
+   "grito_do_falcao",
+   "garras_cegantes",
+   "Eixos area + eco",
+   "Eixos area + invocacao",
+   "Eixos eco + grupo"
+  ]
+ },
+ {
+  "id": "leitura_feras_voltam",
+  "nome": "Feras que voltam",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "proprio/nenhuma",
+  "disparadores": [
+   "tempestade_de_penas"
+  ]
+ },
+ {
+  "id": "leitura_golpe_area",
+  "nome": "Golpe em área",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "desafio"
+  ]
+ },
+ {
+  "id": "leitura_golpe_ceifador",
+  "nome": "Golpe do Ceifador",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "comando_sepulcral"
+  ]
+ },
+ {
+  "id": "leitura_hesitacao",
+  "nome": "Hesitação",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "afinidade_elemental"
+  ]
+ },
+ {
+  "id": "leitura_medo",
+  "nome": "Medo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
+ },
+ {
+  "id": "leitura_onda_runa",
+  "nome": "Onda da runa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
+ },
+ {
+  "id": "leitura_provocar",
+  "nome": "Provocação",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
+ },
+ {
+  "id": "leitura_revelar",
+  "nome": "Revelação",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "olho_de_aguia"
+  ]
+ },
+ {
+  "id": "leitura_sombra",
+  "nome": "Sombra rápida",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "proprio/nenhuma",
+  "disparadores": [
+   "mortalha_funebre"
+  ]
+ },
+ {
+  "id": "piscar_eco",
+  "nome": "Eco do Piscar",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "piscar"
+  ]
+ },
+ {
+  "id": "presa_dupla_falcao",
+  "nome": "Presa dupla (falcão)",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "contato/nenhuma",
+  "disparadores": [
+   "presa_dupla"
+  ]
+ },
+ {
+  "id": "ult_aniquilacao_1",
+  "nome": "Aniquilação (impacto)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_aniquilacao"
+  ],
+  "par": [
+   "redemoinho",
+   "lamina_em_brasa"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_bastiao_1",
+  "nome": "Bastião (renovação)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "ult_bastiao"
+  ],
+  "par": [
+   "retorno_ao_punho",
+   "afinidade_elemental"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_carcere_1",
+  "nome": "Cárcere (correntes)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_carcere"
+  ],
+  "par": [
+   "brado",
+   "salto_esmagador"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_cometa_1",
+  "nome": "Cometa (cratera)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_cometa"
+  ],
+  "par": [
+   "redemoinho",
+   "investida_de_escudo"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_contragolpe_1",
+  "nome": "Contragolpe (devolução)",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "ult_contragolpe"
+  ],
+  "par": [
+   "lanca_de_gelo",
+   "afinidade_elemental"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_execucao_presa_1",
+  "nome": "Execução presa (golpe)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_execucao_presa"
+  ],
+  "par": [
+   "brado",
+   "redemoinho"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_tempestade_de_passos_1",
+  "nome": "Tempestade de passos (salto)",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "etapas",
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "ult_tempestade_de_passos"
+  ],
+  "par": [
+   "investida_de_escudo",
+   "troca_de_companheiro"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "g_12fg4ou_4",
+  "nome": "Nevasca gélida de agulhas",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "gelo/quadrado"
+ },
+ {
+  "id": "g_17wdrqp_4",
+  "nome": "Roda oculta de ecos",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "psiquico/ao_redor"
+ },
+ {
+  "id": "g_1acgcku_4",
+  "nome": "Lança silenciosa de cristal",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "gelo/projetil"
+ },
+ {
+  "id": "g_1csixez_4",
+  "nome": "Agulha pútrida de cicuta",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "veneno/projetil"
+ },
+ {
+  "id": "g_1eaygiu_4",
+  "nome": "Baforada amarga de peçonha",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "veneno/cone"
+ },
+ {
+  "id": "g_1k4qnxe_4",
+  "nome": "Chuva trovejante de coriscos",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "raio/quadrado"
+ },
+ {
+  "id": "g_1kpj5az_4",
+  "nome": "Linha trovejante de plasma",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "raio/linha"
+ },
+ {
+  "id": "g_1oo198z_4",
+  "nome": "Rajada gélida de gelo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "gelo/cone"
+ },
+ {
+  "id": "g_1r43u34_4",
+  "nome": "Seta veloz de relâmpago",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "raio/projetil"
+ },
+ {
+  "id": "g_1selg63_4",
+  "nome": "Garra cortante de gelo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "gelo/contato"
+ },
+ {
+  "id": "g_1v2ly14_4",
+  "nome": "Rede insana de delírios",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "psiquico/quadrado"
+ },
+ {
+  "id": "g_1xioiv9_4",
+  "nome": "Coroa amarga de toxinas",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "veneno/ao_redor"
+ },
+ {
+  "id": "g_2g2ku5_4",
+  "nome": "Palma rubra de fogo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "fogo/contato"
+ },
+ {
+  "id": "g_4bcoap_4",
+  "nome": "Fenda oculta de memória",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "psiquico/linha"
+ },
+ {
+  "id": "g_4w55oa_4",
+  "nome": "Seta lancinante de memória",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "psiquico/projetil"
+ },
+ {
+  "id": "g_6ekos5_4",
+  "nome": "Garra pútrida de peçonha",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "veneno/contato"
+ },
+ {
+  "id": "g_bapugf_4",
+  "nome": "Fenda incandescente de fogo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "fogo/linha"
+ },
+ {
+  "id": "g_c8cw6p_4",
+  "nome": "Roda ardente de brasas",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "fogo/ao_redor"
+ },
+ {
+  "id": "g_dqsfak_4",
+  "nome": "Roda ofuscante de faíscas",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "raio/ao_redor"
+ },
+ {
+  "id": "g_f97yef_4",
+  "nome": "Rajada perene de sussurros",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "psiquico/cone"
+ },
+ {
+  "id": "g_grnhia_4",
+  "nome": "Esfera bruxuleante de brasa",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "fogo/projetil"
+ },
+ {
+  "id": "g_k5d42p_4",
+  "nome": "Rajada incandescente de brasas",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "fogo/cone"
+ },
+ {
+  "id": "g_l305sz_4",
+  "nome": "Língua ofuscante de raios",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "raio/cone"
+ },
+ {
+  "id": "g_n686af_4",
+  "nome": "Garra insana de pesadelo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "psiquico/contato"
+ },
+ {
+  "id": "g_pmar4k_4",
+  "nome": "Roda pálida de granizo",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "gelo/ao_redor"
+ },
+ {
+  "id": "g_tksv2k_4",
+  "nome": "Palma veloz de trovão",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "raio/contato"
+ },
+ {
+  "id": "g_uifwsu_4",
+  "nome": "Nuvem pútrida de esporos",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "veneno/quadrado"
+ },
+ {
+  "id": "g_w0vfwp_4",
+  "nome": "Fenda pálida de geada",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "gelo/linha"
+ },
+ {
+  "id": "g_xjaz0k_4",
+  "nome": "Chuva voraz de cinzas",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "fogo/quadrado"
+ },
+ {
+  "id": "g_ygy0qu_4",
+  "nome": "Estria acre de veneno",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "geradas",
+  "forma": "veneno/linha"
+ },
+ {
+  "id": "abalo_sismico",
+  "nome": "Abalo sísmico",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/ao_redor",
+  "legado": "Migrada para nova_terra"
+ },
+ {
+  "id": "agulha_mental",
+  "nome": "Agulha mental",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "projetil/nenhuma",
+  "legado": "Migrada para marca_psiquico"
+ },
+ {
+  "id": "anel_de_chamas",
+  "nome": "Anel de chamas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/ao_redor",
+  "legado": "Migrada para muro_fogo"
+ },
+ {
+  "id": "armadilha_de_caca",
+  "nome": "Armadilha de caça",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/quadrado",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "asas_da_aurora",
+  "nome": "Asas da aurora",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para cura_fogo"
+ },
+ {
+  "id": "barreira",
+  "nome": "Barreira",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para escudo_sagrado"
+ },
+ {
+  "id": "chuva_de_estrelas",
+  "nome": "Chuva de estrelas",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/quadrado",
+  "legado": "Migrada para explosao_sagrado"
+ },
+ {
+  "id": "circulo_de_amparo",
+  "nome": "Círculo de amparo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para campo_sagrado"
+ },
+ {
+  "id": "contragolpe",
+  "nome": "Contragolpe",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "corrente",
+  "nome": "Corrente",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "curar",
+  "nome": "Curar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para cura_sagrado"
+ },
+ {
+  "id": "dissipar",
+  "nome": "Dissipar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/quadrado",
+  "legado": "Migrada para maldicao_sagrado"
+ },
+ {
+  "id": "dizimo_vital",
+  "nome": "Lanças da escuridão",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "explosao",
+  "nome": "Explosão",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/quadrado",
+  "legado": "Migrada para explosao_fogo"
+ },
+ {
+  "id": "flecha_venenosa",
+  "nome": "Flecha venenosa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "projetil/nenhuma",
+  "legado": "Migrada para maldicao_veneno"
+ },
+ {
+  "id": "garras_do_ossuario",
+  "nome": "Garras do ossuário",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/quadrado",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "impulso",
+  "nome": "Impulso",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/ao_redor",
+  "legado": "Migrada para investida_raio"
+ },
+ {
+  "id": "incinerar",
+  "nome": "Incinerar",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para marca_fogo"
+ },
+ {
+  "id": "invocar_ossuario",
+  "nome": "Erguer ossuário",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma"
+ },
+ {
+  "id": "lanca_radiante",
+  "nome": "Lança radiante",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "projetil/nenhuma",
+  "afinidades": [
+   "sagrado"
+  ],
+  "legado": "Migrada para feixe_sagrado"
+ },
+ {
+  "id": "muralha_de_pedra",
+  "nome": "Muralha de pedra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para muro_terra"
+ },
+ {
+  "id": "onda_de_repulsao",
+  "nome": "Onda de repulsão",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/cone",
+  "legado": "Migrada para explosao_fisico"
+ },
+ {
+  "id": "passo_sombrio",
+  "nome": "Passo sombrio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para recuo_trevas"
+ },
+ {
+  "id": "pedregulho",
+  "nome": "Pedregulho",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/linha",
+  "legado": "Migrada para investida_terra"
+ },
+ {
+  "id": "piscar",
+  "nome": "Piscar",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "postura_de_aparo",
+  "nome": "Postura de aparo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para postura_terra"
+ },
+ {
+  "id": "presa_dupla",
+  "nome": "Presa dupla",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "pressagio",
+  "nome": "Presságio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para recuo_fisico"
+ },
+ {
+  "id": "punhal_das_sombras",
+  "nome": "Punhal das sombras",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para dreno_trevas"
+ },
+ {
+  "id": "purificacao",
+  "nome": "Purificação",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para cura_veneno"
+ },
+ {
+  "id": "raio",
+  "nome": "Raio",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "projetil/nenhuma"
+ },
+ {
+  "id": "rastro_igneo",
+  "nome": "Rastro ígneo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para investida_fogo"
+ },
+ {
+  "id": "rolamento",
+  "nome": "Rolamento",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "runa_amplificadora",
+  "nome": "Runa amplificadora",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "area/ao_redor",
+  "legado": "Migrada para grito_sagrado"
+ },
+ {
+  "id": "seiva_corrosiva",
+  "nome": "Seiva corrosiva",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para escudo_raio"
+ },
+ {
+  "id": "telecinese",
+  "nome": "Telecinese",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para prisao_trevas"
+ },
+ {
+  "id": "troca_de_companheiro",
+  "nome": "Troca de companheiro",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Removida do kit da classe"
+ },
+ {
+  "id": "troca_sombria",
+  "nome": "Troca sombria",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "contato/nenhuma",
+  "legado": "Migrada para recuo_psiquico"
+ },
+ {
+  "id": "veu_da_noite",
+  "nome": "Véu da noite",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "legadas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para postura_trevas"
+ },
+ {
+  "id": "acelerar",
+  "nome": "acelerar",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "acelerar"
+ },
+ {
+  "id": "ancora_runica",
+  "nome": "ancora runica",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "ancora"
+ },
+ {
+  "id": "arremesso",
+  "nome": "arremesso",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "arremesso"
+ },
+ {
+  "id": "arremetida",
+  "nome": "arremetida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "avanco"
+ },
+ {
+  "id": "camuflagem",
+  "nome": "camuflagem",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "camuflagem"
+ },
+ {
+  "id": "chamado",
+  "nome": "chamado",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "chamado"
+ },
+ {
+  "id": "chegada",
+  "nome": "chegada",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "tirolesa"
+ },
+ {
+  "id": "contencao",
+  "nome": "contencao",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "contencao"
+ },
+ {
+  "id": "disparada",
+  "nome": "disparada",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "disparada"
+ },
+ {
+  "id": "falcao_carrega",
+  "nome": "falcao carrega",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "voo"
+ },
+ {
+  "id": "forma_de_nevoa",
+  "nome": "forma de nevoa",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "nevoa"
+ },
+ {
+  "id": "lobo",
+  "nome": "lobo",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "montaria"
+ },
+ {
+  "id": "marcha_de_guerra",
+  "nome": "marcha de guerra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "marcha"
+ },
+ {
+  "id": "posto_dos_mortos",
+  "nome": "posto dos mortos",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "posto"
+ },
+ {
+  "id": "salto_atras",
+  "nome": "salto atras",
+  "classe": "arqueiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "recuo"
+ },
+ {
+  "id": "salto_de_guerra",
+  "nome": "salto de guerra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "salto"
+ },
+ {
+  "id": "troca_de_companheiro",
+  "nome": "troca de companheiro",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "troca_pet"
+ },
+ {
+  "id": "troca_de_corpo",
+  "nome": "troca de corpo",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "troca"
+ },
+ {
+  "id": "urso",
+  "nome": "urso",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "montaria"
+ },
+ {
+  "id": "voo_arcano",
+  "nome": "voo arcano",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "movimentos",
+  "forma": "voo"
+ },
+ {
+  "id": "brasa_interior",
+  "nome": "Brasa interior",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para campo_fogo"
+ },
+ {
+  "id": "couraca_treinada",
+  "nome": "Couraça treinada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para escudo_terra"
+ },
+ {
+  "id": "disciplina_marcial",
+  "nome": "Disciplina marcial",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para grito_fisico"
+ },
+ {
+  "id": "fluxo_restaurador",
+  "nome": "Fluxo restaurador",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para cura_fisico"
+ },
+ {
+  "id": "foco_arcano",
+  "nome": "Foco arcano",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para feixe_raio"
+ },
+ {
+  "id": "golpe_traicoeiro",
+  "nome": "Golpe traiçoeiro",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para marca_trevas"
+ },
+ {
+  "id": "graca",
+  "nome": "Graça",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para cura_sagrado"
+ },
+ {
+  "id": "imunidade_adquirida",
+  "nome": "Imunidade adquirida",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para cura_veneno"
+ },
+ {
+  "id": "manto_runico",
+  "nome": "Manto rúnico",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para escudo_gelo"
+ },
+ {
+  "id": "mente_blindada",
+  "nome": "Mente blindada",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para maldicao_psiquico"
+ },
+ {
+  "id": "pele_de_pedra",
+  "nome": "Pele de pedra",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para escudo_terra"
+ },
+ {
+  "id": "peso_da_rocha",
+  "nome": "Peso da rocha",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para nova_terra"
+ },
+ {
+  "id": "pressao_mental",
+  "nome": "Pressão mental",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para explosao_psiquico"
+ },
+ {
+  "id": "sangue_quente",
+  "nome": "Sangue quente",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para postura_fogo"
+ },
+ {
+  "id": "silhueta_esquiva",
+  "nome": "Silhueta esquiva",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para recuo_gelo"
+ },
+ {
+  "id": "tenacidade",
+  "nome": "Tenacidade",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para grito_fisico"
+ },
+ {
+  "id": "toxinas_potentes",
+  "nome": "Toxinas potentes",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para chuva_veneno"
+ },
+ {
+  "id": "zelo",
+  "nome": "Zelo",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "passivas",
+  "forma": "proprio/nenhuma",
+  "legado": "Migrada para grito_sagrado"
+ },
+ {
+  "id": "ult_aniquilacao",
+  "nome": "Aniquilação",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/quadrado",
+  "par": [
+   "redemoinho",
+   "lamina_em_brasa"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_armadilha_viva",
+  "nome": "Armadilha viva",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/linha",
+  "par": [
+   "brado",
+   "investida_de_escudo"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_avanco_blindado",
+  "nome": "Avanço blindado",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/linha",
+  "par": [
+   "afinidade_elemental",
+   "investida_de_escudo"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_bastiao",
+  "nome": "Bastião",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/ao_redor",
+  "par": [
+   "retorno_ao_punho",
+   "afinidade_elemental"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_carcere",
+  "nome": "Cárcere",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/quadrado",
+  "par": [
+   "brado",
+   "salto_esmagador"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_carcereiros",
+  "nome": "Carcereiros",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/ao_redor",
+  "par": [
+   "grito_do_falcao",
+   "tempestade_de_penas"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_cometa",
+  "nome": "Cometa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/linha",
+  "par": [
+   "redemoinho",
+   "investida_de_escudo"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_contragolpe",
+  "nome": "Contragolpe",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "proprio/nenhuma",
+  "par": [
+   "lanca_de_gelo",
+   "afinidade_elemental"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_execucao_presa",
+  "nome": "Execução presa",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/quadrado",
+  "par": [
+   "brado",
+   "redemoinho"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_exercito_em_furia",
+  "nome": "Exército em fúria",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/quadrado",
+  "par": [
+   "mergulho",
+   "tempestade_de_penas"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_fortaleza",
+  "nome": "Fortaleza",
+  "classe": "mago",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "proprio/nenhuma",
+  "par": [
+   "nova_glacial",
+   "afinidade_elemental"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_guardioes",
+  "nome": "Guardiões",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/ao_redor",
+  "par": [
+   "retorno_ao_punho",
+   "tempestade_de_penas"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_inabalavel",
+  "nome": "Inabalável",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/ao_redor",
+  "par": [
+   "afinidade_elemental",
+   "olho_de_aguia"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_legiao",
+  "nome": "Legião",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "proprio/nenhuma",
+  "par": [
+   "comando_sepulcral",
+   "levante_profano"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_matilha",
+  "nome": "Matilha",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/linha",
+  "par": [
+   "comando_sepulcral",
+   "investida_de_escudo"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_muralha_viva",
+  "nome": "Muralha viva",
+  "classe": "necromante",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "proprio/nenhuma",
+  "par": [
+   "mortalha_funebre",
+   "comando_sepulcral"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_peregrino",
+  "nome": "Peregrino",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/linha",
+  "par": [
+   "retorno_ao_punho",
+   "investida_de_escudo"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_renascer",
+  "nome": "Renascer",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/ao_redor",
+  "par": [
+   "retorno_ao_punho",
+   "cura_sagrado"
+  ],
+  "reserva": true
+ },
+ {
+  "id": "ult_sangria",
+  "nome": "Sangria",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/quadrado",
+  "par": [
+   "retorno_ao_punho",
+   "mergulho"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_santuario",
+  "nome": "Santuário",
+  "classe": "aventureiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "area/quadrado",
+  "par": [
+   "grito_do_falcao",
+   "retorno_ao_punho"
+  ],
+  "reserva": false
+ },
+ {
+  "id": "ult_tempestade_de_passos",
+  "nome": "Tempestade de passos",
+  "classe": "guerreiro",
+  "preset": null,
+  "grupo": "ultimates",
+  "forma": "contato/nenhuma",
+  "par": [
+   "investida_de_escudo",
+   "troca_de_companheiro"
+  ],
+  "reserva": true
+ }
+]

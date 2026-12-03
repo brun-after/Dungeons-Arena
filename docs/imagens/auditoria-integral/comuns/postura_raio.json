@@ -1,0 +1,282 @@
+{
+ "id": "postura_raio",
+ "nome": "Sobrecarga",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "postura_raio"
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "postura_raio",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_raio",
+   "tipo": "acelerado",
+   "fim": 381
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_raio",
+   "tipo": "ab_recarga",
+   "fim": 381
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "postura_raio",
+   "tipo": "reflexo",
+   "fim": 200
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 127,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 160,
+   "etapa": "Sobrecarga durante a caminhada"
+  },
+  {
+   "tick": 387,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 381,
+ "pixelsCorpos": {
+  "observador": 2654,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2089,
+  2421,
+  2127,
+  2057,
+  2129
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 896,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 896,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 381
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 381
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 200
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 896,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 381
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 381
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 200
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 160,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.63,
+     "y": 6,
+     "hp": 897,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 381
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 381
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 200
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 387,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5.32,
+     "y": 6,
+     "hp": 897,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "0331d76116759cf52ba10acae04c05ee0f0add5308e29f2494b76bdc0629a0a6",
+ "arquivo": "comuns/postura_raio.webp"
+}

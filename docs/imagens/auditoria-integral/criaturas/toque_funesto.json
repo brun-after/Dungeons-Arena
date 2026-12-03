@@ -1,0 +1,233 @@
+{
+ "id": "toque_funesto",
+ "nome": "Toque funesto",
+ "classe": "guerreiro",
+ "preset": "goblin",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "afinidades": [
+  "trevas"
+ ],
+ "rota": "Ação dirigida do preset goblin por afinidade trevas",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "toque_funesto"
+  },
+  {
+   "tick": 28,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "toque_funesto"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "toque_funesto",
+   "dano": 20,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "toque_funesto",
+   "tipo": "marcado",
+   "fim": 277
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 17,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 33,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 283,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 277,
+ "pixelsCorpos": {
+  "criatura": 1477,
+  "observador": 2665
+ },
+ "assinaturaPixels": [
+  2219,
+  2590,
+  2503,
+  2190,
+  2188
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 33,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 283,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "53a60c2f30d26084c2fc6059707c052d20f68aa153fa1db1d848ea6428ab9b5e",
+ "arquivo": "criaturas/toque_funesto.webp"
+}

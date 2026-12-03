@@ -120,6 +120,7 @@ export const ARCANO = {
   /** Afinidade elemental: quatro elementos orbitam o mago (chama, gelo, raio e folha). */
   afinidade_elemental: {
     familia: 'arcano',
+    conjuracao: [RUNAS(1, { escala: [0.19, 0.11], aditivo: false, raio: 14 })],
     impacto: [RUNAS(2)],
     emSi: (c, a) => {
       const centro = () => c.ondeEsta(a.id) ?? a.pos;
@@ -180,11 +181,8 @@ export const ARCANO = {
   /** Presságio: o olho que se abre sobre quem conjura e estrelas girando. */
   pressagio: {
     familia: 'arcano',
-    impacto: [cintilar(3)],
-    emSi: (c, a) => {
-      tween(c, { textura: 'olho', de: { x: a.pos.x, y: a.pos.y - 1 }, s: [0.3, 1.2], sy: [0.05, 1], a: [1, 0], cor: a.cor, aditivo: true, ms: 900, curva: sai });
-      orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'cintilar', a.cor, { n: 5, raio: 0.8, ms: 900, voltas: 1, tamanho: 0.4, aditivo: true, tangente: false });
-    },
+    conjuracao: [cintilar(1, { escala: [0.08, 0.15] })],
+    emSi: () => {},
   },
   /** Impulso: a rajada de vento azul-verde que sobe em espiral e empurra. */
   impulso: {
@@ -297,8 +295,7 @@ export const ARCANO = {
     rastro: [cintilar(1, { raio: 2, velocidade: [0, 10] })],
     impacto: [cintilar(6, { direcao: 'livre', velocidade: [60, 140] })],
     aoAcertar: (c, a) => {
-      if (a.de && a.indice === 0) feixe(c, a.de, a.ate, a.cor, 0.7, 260);
-      clarao(c, a.ate, 0xfff4c0, 1.6);
+      circuloNoChao(c, () => a.ate, 'runa2', 0xf9d372, 0.75, 320, 0.3);
     },
     naArea: (c, a) => {
       const ponta = a.celulas.reduce((m, p) => (Math.hypot(p.x - a.origem.x, p.y - a.origem.y) > Math.hypot(m.x - a.origem.x, m.y - a.origem.y) ? p : m), a.mira);

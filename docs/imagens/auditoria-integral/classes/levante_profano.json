@@ -1,0 +1,506 @@
+{
+ "id": "levante_profano",
+ "nome": "Erguer mortos",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 2,
+   "id": "levante_profano"
+  },
+  {
+   "tick": 43,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
+   "id": "levante_profano"
+  },
+  {
+   "tick": 66,
+   "t": "invocou",
+   "id": "levante_profano",
+   "x": 3,
+   "y": 5,
+   "resultado": "v5"
+  },
+  {
+   "tick": 66,
+   "t": "invocou",
+   "id": "levante_profano",
+   "x": 4,
+   "y": 5,
+   "resultado": "v6"
+  },
+  {
+   "tick": 66,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "levante_profano",
+   "tipo": "invocar_temporario",
+   "fim": 66
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 55,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 70,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 78,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 82,
+   "etapa": "Desfecho"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 175,
+   "etapa": "Figuras em posições separadas"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1618,
+  "hostil": 1206,
+  "v1": 2266,
+  "v5": 1073,
+  "v6": 1682
+ },
+ "assinaturaPixels": [
+  2139,
+  2243,
+  2238,
+  2179,
+  2208,
+  2016,
+  1965
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.04,
+     "y": 5.35,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 55,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.29,
+     "y": 5.76,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 70,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 3.13,
+     "y": 5.03,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 4.13,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 78,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3.94,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 3.47,
+     "y": 5.09,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 4.48,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 82,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 3.82,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.54,
+     "y": 5.85,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 3.65,
+     "y": 5.09,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 4.56,
+     "y": 5.13,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1591,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.84,
+     "y": 4.61,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 5,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 5,
+     "y": 7,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1591,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3,
+     "y": 4,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 5,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 5,
+     "y": 7,
+     "hp": 111,
+     "hpMax": 111,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 66,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "964b7ba8f45a4952ce193802489719e6c3d014024d96705a18f9be76a9adc465",
+ "arquivo": "classes/levante_profano.webp"
+}

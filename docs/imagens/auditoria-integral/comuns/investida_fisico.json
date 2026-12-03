@@ -1,0 +1,236 @@
+{
+ "id": "investida_fisico",
+ "nome": "Investida",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "investida_fisico"
+  },
+  {
+   "tick": 24,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "investida_fisico"
+  },
+  {
+   "tick": 24,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_fisico",
+   "tipo": "avanco",
+   "fim": 24
+  },
+  {
+   "tick": 24,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "investida_fisico",
+   "dano": 28,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 24,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_fisico",
+   "tipo": "atordoar",
+   "fim": 40
+  },
+  {
+   "tick": 24,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_fisico",
+   "tipo": "sangrando",
+   "fim": 264
+  },
+  {
+   "tick": 84,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "investida_fisico",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 14,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 28,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 132,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 270,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 264,
+ "pixelsCorpos": {
+  "observador": 2652,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2388,
+  2244,
+  2307,
+  2313
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 14,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 28,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 40
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 264
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 132,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 264
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 270,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4ef2fbba98c5db99b2d653eb7acd682294ad7014735cae93ef86dc07d19c6bd7",
+ "arquivo": "comuns/investida_fisico.webp"
+}

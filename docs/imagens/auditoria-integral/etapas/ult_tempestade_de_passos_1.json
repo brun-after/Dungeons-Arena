@@ -1,0 +1,533 @@
+{
+ "id": "ult_tempestade_de_passos_1",
+ "nome": "Tempestade de passos (salto)",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/ao_redor",
+ "disparadores": [
+  "ult_tempestade_de_passos"
+ ],
+ "par": [
+  "investida_de_escudo",
+  "troca_de_companheiro"
+ ],
+ "reserva": true,
+ "rota": "Etapa de ult_tempestade_de_passos · reserva sem par nos kits; par técnico equipado",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "ult_tempestade_de_passos"
+  },
+  {
+   "tick": 19,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [],
+   "id": "ult_tempestade_de_passos"
+  },
+  {
+   "tick": 19,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "id": "ult_tempestade_de_passos"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_tempestade_de_passos",
+   "tipo": "teleporte",
+   "fim": 19
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_tempestade_de_passos",
+   "dano": 22,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos",
+   "tipo": "atordoar",
+   "fim": 35
+  },
+  {
+   "tick": 37,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    }
+   ],
+   "id": "ult_tempestade_de_passos_1"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_tempestade_de_passos_1",
+   "dano": 24,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos_1",
+   "tipo": "exposto",
+   "fim": 218
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos_1",
+   "tipo": "sangrando",
+   "fim": 277
+  },
+  {
+   "tick": 55,
+   "t": "faseLancada",
+   "acaoId": 3,
+   "fonte": "observador",
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    }
+   ],
+   "id": "ult_tempestade_de_passos_1"
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_tempestade_de_passos_1",
+   "dano": 40,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos_1",
+   "tipo": "efeito_atrasado",
+   "fim": 55
+  },
+  {
+   "tick": 73,
+   "t": "faseLancada",
+   "acaoId": 4,
+   "fonte": "observador",
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    }
+   ],
+   "id": "ult_tempestade_de_passos_1"
+  },
+  {
+   "tick": 73,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 4,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_tempestade_de_passos_1",
+   "dano": 26,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 85,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos_1",
+   "tipo": "dano_direto",
+   "dano": 5,
+   "cura": 0
+  },
+  {
+   "tick": 85,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos_1",
+   "tipo": "dano_direto",
+   "fim": 85
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ult_tempestade_de_passos_1",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 22,
+   "etapa": "Abertura da ultimate de origem"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 301,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 295,
+ "pixelsCorpos": {
+  "observador": 2559,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2253,
+  2380,
+  2283,
+  2300,
+  2302
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 35
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1553,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 218
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1479,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 254
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 295
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 301,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1476,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a86a768876e7bb4fc13aadbe91b34be0207391f40808946bad59c64ad0bffa34",
+ "arquivo": "etapas/ult_tempestade_de_passos_1.webp"
+}

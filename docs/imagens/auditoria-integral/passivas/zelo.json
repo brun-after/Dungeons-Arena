@@ -1,0 +1,101 @@
+{
+ "id": "zelo",
+ "nome": "Zelo",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "passivas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para grito_sagrado",
+ "rota": "Passiva equipada ou conhecida; tentativa de conjurar",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "passivaDefinida",
+   "id": "zelo"
+  },
+  {
+   "tick": 1,
+   "t": "acaoRecusada",
+   "id": "zelo",
+   "motivo": "sem_habilidade"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Estado sem conjuração"
+  },
+  {
+   "tick": 9,
+   "etapa": "sem_habilidade"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2587,
+  "hostil": 1208
+ },
+ "assinaturaPixels": [
+  2019,
+  2049
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 9,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4ebd92caf2c73e94ae8c3dcef2ec3367c354f8a12c3ef73763dd4cd36492715f",
+ "arquivo": "passivas/zelo.webp"
+}

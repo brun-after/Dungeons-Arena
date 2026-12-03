@@ -1,0 +1,362 @@
+{
+ "id": "ult_armadilha_viva",
+ "nome": "Armadilha viva",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "ultimates",
+ "forma": "area/linha",
+ "par": [
+  "brado",
+  "investida_de_escudo"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do guerreiro",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "ult_armadilha_viva"
+  },
+  {
+   "tick": 20,
+   "t": "armadilhaArmada",
+   "id": "ult_armadilha_viva",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_armadilha_viva",
+   "tipo": "armadilha",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "ult_armadilha_viva"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_armadilha_viva",
+   "tipo": "avanco",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_armadilha_viva",
+   "tipo": "rastro_efeito",
+   "fim": 201
+  },
+  {
+   "tick": 20,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
+   "id": "ult_armadilha_viva"
+  },
+  {
+   "tick": 20,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_armadilha_viva",
+   "dano": 23,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_armadilha_viva",
+   "tipo": "atordoar",
+   "fim": 36
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_armadilha_viva",
+   "tipo": "enraizado",
+   "fim": 110
+  },
+  {
+   "tick": 20,
+   "t": "armadilhaDisparou",
+   "alvo": "hostil",
+   "id": "ult_armadilha_viva",
+   "x": 7,
+   "y": 6
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 12,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 22,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 24,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 111,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 207,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 201,
+ "pixelsCorpos": {
+  "observador": 2655,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2273,
+  2409,
+  2442,
+  2254,
+  2250
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 12,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_efeito",
+       "valor": 0,
+       "pct": 0,
+       "fim": 201
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1374,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 44
+      },
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 110
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_efeito",
+       "valor": 0,
+       "pct": 0,
+       "fim": 201
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1374,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 44
+      },
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 110
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 111,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_efeito",
+       "valor": 0,
+       "pct": 0,
+       "fim": 201
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1374,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 207,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1374,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "09f7a6be46757696427d5c3e980ddb35ede4cb30c5f1bd9934a8552eb304b44b",
+ "arquivo": "ultimates/ult_armadilha_viva.webp"
+}

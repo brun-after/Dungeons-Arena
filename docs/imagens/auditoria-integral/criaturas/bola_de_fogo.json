@@ -1,0 +1,209 @@
+{
+ "id": "bola_de_fogo",
+ "nome": "Bola de fogo",
+ "classe": "guerreiro",
+ "preset": "cultista",
+ "grupo": "criaturas",
+ "forma": "area/quadrado",
+ "presets": [
+  "cultista",
+  "dragao_fogo",
+  "piromante_profano"
+ ],
+ "afinidades": [
+  "fogo"
+ ],
+ "legado": "Migrada para projetil_fogo",
+ "rota": "Ação dirigida do preset cultista",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "bola_de_fogo"
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "bola_de_fogo",
+   "dano": 39,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "bola_de_fogo",
+   "tipo": "queimando",
+   "fim": 312
+  },
+  {
+   "tick": 121,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "bola_de_fogo",
+   "tipo": "queimando",
+   "dano": 4,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 36,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 65,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 169,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 318,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 312,
+ "pixelsCorpos": {
+  "criatura": 2560,
+  "observador": 2686
+ },
+ "assinaturaPixels": [
+  2293,
+  2390,
+  2227,
+  2217
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1561,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 4,
+       "pct": 0,
+       "fim": 312
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 169,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 4,
+       "pct": 0,
+       "fim": 312
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 318,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1545,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "752c1158470be3ddf63be3f4ada6bca6e3178cb241b40df350b28f7523626fee",
+ "arquivo": "criaturas/bola_de_fogo.webp"
+}

@@ -1,0 +1,218 @@
+{
+ "id": "leitura_detonar",
+ "nome": "Detonação",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/quadrado",
+ "disparadores": [
+  "explosao_cadaverica"
+ ],
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "acaoId": 4,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 7,
+     "y": 6
+    }
+   ],
+   "id": "leitura_detonar"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 4,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "leitura_detonar",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "leitura_detonar",
+   "tipo": "detonar_invocacao",
+   "fim": 1
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 17,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 2101,
+  "hostil": 1208,
+  "v1": 2383,
+  "v2": 1142
+ },
+ "assinaturaPixels": [
+  2396,
+  2431,
+  2539
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 5,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto",
+     "x": 4,
+     "y": 5,
+     "hp": 125,
+     "hpMax": 125,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1588,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto",
+     "x": 4.17,
+     "y": 5.04,
+     "hp": 125,
+     "hpMax": 125,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1588,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "esqueleto",
+     "x": 4.68,
+     "y": 5.17,
+     "hp": 125,
+     "hpMax": 125,
+     "dono": "observador",
+     "necromancia": "reanimado",
+     "desde": 1,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e0c4b399a0f30c020e7da69b32aa7be24e40b8254a0ebd1cc3edec274ff4e089",
+ "arquivo": "etapas/leitura_detonar.webp"
+}

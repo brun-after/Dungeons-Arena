@@ -1,0 +1,316 @@
+{
+ "id": "basico_estelar",
+ "nome": "Orbe pulsante",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_estelar"
+  },
+  {
+   "tick": 40,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "basico_estelar"
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "presa_no_caminho",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_estelar",
+   "dano": 35,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "presa_no_caminho",
+   "id": "basico_estelar",
+   "tipo": "efeito_atrasado",
+   "fim": 55
+  },
+  {
+   "tick": 65,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_estelar",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 65,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_estelar",
+   "tipo": "efeito_atrasado",
+   "fim": 65
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "presa_no_caminho",
+   "id": "basico_estelar",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 91,
+   "t": "efeitoAplicado",
+   "alvo": "presa_no_caminho",
+   "id": "basico_estelar",
+   "tipo": "dano_direto",
+   "fim": 91
+  },
+  {
+   "tick": 101,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_estelar",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 101,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_estelar",
+   "tipo": "dano_direto",
+   "fim": 101
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 24,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 48,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 58,
+   "etapa": "Contato na presa no caminho"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 117,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1769,
+  "hostil": 1205,
+  "presa_no_caminho": 1234
+ },
+ "assinaturaPixels": [
+  2337,
+  2577,
+  2589,
+  2547,
+  2406
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1965,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1965,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 117,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1569,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1964,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "953d78281f6d13de7f05b8b8cdf1d5e2d1404d53e5e42a108af048c8787f7293",
+ "arquivo": "arsenal/basico_estelar.webp"
+}

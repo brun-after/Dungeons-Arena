@@ -1,0 +1,394 @@
+{
+ "id": "vigia",
+ "nome": "Armadilha do explorador",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/quadrado",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 2,
+   "id": "vigia"
+  },
+  {
+   "tick": 13,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
+   "id": "vigia"
+  },
+  {
+   "tick": 22,
+   "t": "armadilhaArmada",
+   "id": "vigia",
+   "x": 6,
+   "y": 5
+  },
+  {
+   "tick": 22,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "vigia",
+   "tipo": "armadilha",
+   "fim": 22
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "vigia",
+   "tipo": "enraizado",
+   "fim": 236
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "vigia",
+   "tipo": "atordoar",
+   "fim": 170
+  },
+  {
+   "tick": 146,
+   "t": "armadilhaDisparou",
+   "alvo": "hostil",
+   "id": "vigia",
+   "x": 6,
+   "y": 5
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 8,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 18,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 26,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 96,
+   "etapa": "Armada, antes de a presa entrar"
+  },
+  {
+   "tick": 130,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 148,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 1828,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1822,
+ "pixelsCorpos": {
+  "observador": 1567,
+  "hostil": 1211,
+  "v1": 530
+ },
+ "assinaturaPixels": [
+  2403,
+  2573,
+  2523,
+  2383,
+  2390,
+  2388,
+  2336
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 8,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.63,
+     "y": 5.21,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.42,
+     "y": 5.47,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 26,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.06,
+     "y": 5.69,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 96,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 130,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6.21,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 148,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1402,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 236
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 170
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 6.67,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 1828,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1402,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2931d045cfb39a5830b65986512aff025e5b84c86ef5fe31aa1acc34792d70a4",
+ "arquivo": "classes/vigia.webp"
+}

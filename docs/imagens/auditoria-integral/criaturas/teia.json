@@ -1,0 +1,255 @@
+{
+ "id": "teia",
+ "nome": "Teia",
+ "classe": "guerreiro",
+ "preset": "aranha",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "aranha"
+ ],
+ "rota": "Ação dirigida do preset aranha",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "teia"
+  },
+  {
+   "tick": 32,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "teia"
+  },
+  {
+   "tick": 53,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "teia",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 53,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "teia",
+   "tipo": "sem_movimento",
+   "fim": 125
+  },
+  {
+   "tick": 53,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "id": "teia"
+  },
+  {
+   "tick": 53,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "teia",
+   "tipo": "puxao",
+   "fim": 53
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 19,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 43,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 57,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 89,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 131,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 125,
+ "pixelsCorpos": {
+  "criatura": 1607,
+  "observador": 2673
+ },
+ "assinaturaPixels": [
+  2245,
+  2455,
+  2387,
+  2385,
+  2346
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 19,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 57,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 125
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 89,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 125
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 131,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "050d5337acadb26651178e7a8420df6180501308438848f3095a783486030579",
+ "arquivo": "criaturas/teia.webp"
+}

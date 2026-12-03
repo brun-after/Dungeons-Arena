@@ -1,0 +1,235 @@
+{
+ "id": "investida_raio",
+ "nome": "Relâmpago",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "investida_raio"
+  },
+  {
+   "tick": 14,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "investida_raio"
+  },
+  {
+   "tick": 14,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_raio",
+   "tipo": "avanco",
+   "fim": 14
+  },
+  {
+   "tick": 14,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "investida_raio",
+   "dano": 28,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 14,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_raio",
+   "tipo": "eletrizado",
+   "fim": 127
+  },
+  {
+   "tick": 14,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_raio",
+   "tipo": "acelerado",
+   "fim": 105
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 9,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 18,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 71,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 133,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 127,
+ "pixelsCorpos": {
+  "observador": 2560,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2393,
+  2390,
+  2255,
+  2250
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 9,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 20,
+       "fim": 105
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 127
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 71,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 20,
+       "fim": 105
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 127
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 133,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "9c6d4fad4315cf1a5c94650718a4a3b18e9ac5b2217dd2feb654b29ef05c4459",
+ "arquivo": "comuns/investida_raio.webp"
+}

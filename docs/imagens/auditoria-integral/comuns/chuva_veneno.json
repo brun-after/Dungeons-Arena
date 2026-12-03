@@ -1,0 +1,291 @@
+{
+ "id": "chuva_veneno",
+ "nome": "Chuva ácida",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/quadrado",
+ "presets": [
+  "mae_colmeia"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "chuva_veneno"
+  },
+  {
+   "tick": 64,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "chuva_veneno"
+  },
+  {
+   "tick": 93,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "chuva_veneno",
+   "dano": 19,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 93,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "chuva_veneno",
+   "tipo": "exposto",
+   "fim": 274
+  },
+  {
+   "tick": 93,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "chuva_veneno",
+   "tipo": "envenenado",
+   "fim": 319
+  },
+  {
+   "tick": 93,
+   "t": "soloCriado",
+   "acaoId": 1,
+   "id": "chuva_veneno",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 138,
+   "t": "soloPulsou",
+   "id": "chuva_veneno",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 138,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "chuva_veneno",
+   "tipo": "confuso",
+   "fim": 229
+  },
+  {
+   "tick": 153,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "chuva_veneno",
+   "tipo": "envenenado",
+   "dano": 4,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 38,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 79,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 97,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 201,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 550,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 544,
+ "pixelsCorpos": {
+  "observador": 2648,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2448,
+  2689,
+  2552,
+  2602,
+  2360
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 79,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 97,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 10,
+       "fim": 274
+      },
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 319
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 201,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 10,
+       "fim": 364
+      },
+      {
+       "tipo": "envenenado",
+       "valor": 6,
+       "pct": 50,
+       "fim": 409
+      },
+      {
+       "tipo": "confuso",
+       "valor": 0,
+       "pct": 0,
+       "fim": 229
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 550,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1519,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "e5c5447d48a141acccebd45db95a8ea9bb001c043fae40f56e284acbb3d7d242",
+ "arquivo": "comuns/chuva_veneno.webp"
+}

@@ -1,0 +1,231 @@
+{
+ "id": "grito_trevas",
+ "nome": "Lamento",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/ao_redor",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "grito_trevas"
+  },
+  {
+   "tick": 20,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "grito_trevas",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "grito_trevas",
+   "tipo": "resfriado",
+   "fim": 201
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "grito_trevas",
+   "tipo": "marcado",
+   "fim": 201
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "grito_trevas",
+   "tipo": "cego",
+   "fim": 201
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 12,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 24,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 111,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 207,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 201,
+ "pixelsCorpos": {
+  "observador": 2605,
+  "hostil": 1206
+ },
+ "assinaturaPixels": [
+  2403,
+  2625,
+  2327,
+  2352
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 12,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 201
+      },
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 15,
+       "fim": 201
+      },
+      {
+       "tipo": "cego",
+       "valor": 0,
+       "pct": 15,
+       "fim": 201
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 111,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 201
+      },
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 15,
+       "fim": 201
+      },
+      {
+       "tipo": "cego",
+       "valor": 0,
+       "pct": 15,
+       "fim": 201
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 207,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "c7b87d10ae1b0be19ed0850976e257edc76e34e99c45c0bdc00f37c2ead66e66",
+ "arquivo": "comuns/grito_trevas.webp"
+}

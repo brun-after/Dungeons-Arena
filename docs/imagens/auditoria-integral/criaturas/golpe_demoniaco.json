@@ -1,0 +1,232 @@
+{
+ "id": "golpe_demoniaco",
+ "nome": "Golpe demoníaco",
+ "classe": "guerreiro",
+ "preset": "boss",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "boss",
+  "dragao_das_ruinas",
+  "dragao_fogo",
+  "dragao_gelo",
+  "dragao_raio",
+  "dragao_veneno"
+ ],
+ "rota": "Ação dirigida do preset boss",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "golpe_demoniaco"
+  },
+  {
+   "tick": 43,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "golpe_demoniaco",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 43,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe_demoniaco",
+   "tipo": "efeito_atrasado",
+   "fim": 43
+  },
+  {
+   "tick": 133,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe_demoniaco",
+   "tipo": "atordoar",
+   "fim": 181
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 25,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 47,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 112,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 139,
+   "etapa": "Durante o atordoamento atrasado"
+  },
+  {
+   "tick": 187,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 181,
+ "pixelsCorpos": {
+  "criatura": 8415,
+  "observador": 2643
+ },
+ "assinaturaPixels": [
+  2324,
+  2412,
+  2348,
+  2361,
+  2340
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 25,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 47,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 112,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 181
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 187,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "boss",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "233032a4db4b4bfd61880231147e399ad648f6f96de36d79febcb9e2317f7368",
+ "arquivo": "criaturas/golpe_demoniaco.webp"
+}

@@ -1,0 +1,393 @@
+{
+ "id": "retorno_ao_punho",
+ "nome": "Instinto de sobrevivência",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 2,
+   "id": "retorno_ao_punho"
+  },
+  {
+   "tick": 13,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "retorno_ao_punho",
+   "dano": 0,
+   "cura": 8,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 13,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "retorno_ao_punho",
+   "tipo": "imune_dano",
+   "fim": 61
+  },
+  {
+   "tick": 13,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "retorno_ao_punho",
+   "tipo": "contragolpe",
+   "fim": 31
+  },
+  {
+   "tick": 13,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "retorno_ao_punho",
+   "tipo": "escudo",
+   "fim": 373
+  },
+  {
+   "tick": 53,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 3,
+   "fonte": "hostil",
+   "absorvidoEscudo": 0,
+   "id": "golpe",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "imune"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 8,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 17,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 56,
+   "etapa": "Contato do agressor"
+  },
+  {
+   "tick": 57,
+   "etapa": "Contato inimigo na janela de proteção"
+  },
+  {
+   "tick": 121,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 379,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 373,
+ "pixelsCorpos": {
+  "observador": 1835,
+  "hostil": 1207,
+  "v1": 455
+ },
+ "assinaturaPixels": [
+  2078,
+  2262,
+  2383,
+  2378,
+  2159,
+  2084
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 8,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.34,
+     "y": 5.07,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 17,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 61
+      },
+      {
+       "tipo": "contragolpe",
+       "valor": 0,
+       "pct": 0,
+       "fim": 31
+      },
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 373
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.77,
+     "y": 5.68,
+     "hp": 908,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 56,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 61
+      },
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 373
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 57,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "imune_dano",
+       "valor": 0,
+       "pct": 0,
+       "fim": 61
+      },
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 373
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 121,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 373
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 908,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 379,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "69563585910884fecae0749ffe6e1522110cfd122fba31bdc3c65de6e07c12eb",
+ "arquivo": "classes/retorno_ao_punho.webp"
+}

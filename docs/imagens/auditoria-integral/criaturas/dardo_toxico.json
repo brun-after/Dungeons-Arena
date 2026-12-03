@@ -1,0 +1,246 @@
+{
+ "id": "dardo_toxico",
+ "nome": "Dardo tóxico",
+ "classe": "guerreiro",
+ "preset": "aranha",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "aranha"
+ ],
+ "afinidades": [
+  "veneno"
+ ],
+ "legado": "Migrada para dreno_veneno",
+ "rota": "Ação dirigida do preset aranha",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "dardo_toxico"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "dardo_toxico"
+  },
+  {
+   "tick": 45,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "dardo_toxico",
+   "dano": 50,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 45,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "dardo_toxico",
+   "tipo": "envenenado",
+   "fim": 323
+  },
+  {
+   "tick": 105,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "dardo_toxico",
+   "tipo": "envenenado",
+   "dano": 6,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 38,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 49,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 153,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 329,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 323,
+ "pixelsCorpos": {
+  "criatura": 1756,
+  "observador": 2684
+ },
+ "assinaturaPixels": [
+  2235,
+  2657,
+  2618,
+  2220,
+  2218
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 49,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1550,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 5,
+       "pct": 50,
+       "fim": 323
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 153,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1544,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 5,
+       "pct": 50,
+       "fim": 323
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 329,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1526,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a804f60eca293d2d6a89420a979f0b0decdb4e94ea307b021dffe1d0a7492b72",
+ "arquivo": "criaturas/dardo_toxico.webp"
+}

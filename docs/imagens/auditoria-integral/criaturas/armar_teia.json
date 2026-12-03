@@ -1,0 +1,288 @@
+{
+ "id": "armar_teia",
+ "nome": "Armar teia",
+ "classe": "guerreiro",
+ "preset": "aranha",
+ "grupo": "criaturas",
+ "forma": "area/quadrado",
+ "presets": [
+  "aranha",
+  "bruxa_do_pantano"
+ ],
+ "rota": "Ação dirigida do preset aranha",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "armar_teia"
+  },
+  {
+   "tick": 49,
+   "t": "armadilhaArmada",
+   "id": "armar_teia",
+   "x": 6,
+   "y": 6
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "armar_teia",
+   "tipo": "armadilha",
+   "fim": 49
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "armar_teia",
+   "tipo": "sem_movimento",
+   "fim": 235
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "armar_teia",
+   "tipo": "atordoar",
+   "fim": 170
+  },
+  {
+   "tick": 146,
+   "t": "armadilhaDisparou",
+   "alvo": "observador",
+   "id": "armar_teia",
+   "x": 6,
+   "y": 6
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 29,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 53,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 91,
+   "etapa": "Armada no piso vazio"
+  },
+  {
+   "tick": 148,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 157,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 1255,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1249,
+ "pixelsCorpos": {
+  "criatura": 1185,
+  "observador": 2685
+ },
+ "assinaturaPixels": [
+  2062,
+  2072,
+  2051,
+  2314,
+  2303,
+  2302
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 53,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 91,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 8,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1,
+   "campos": []
+  },
+  {
+   "tick": 148,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1407,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 235
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 170
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 157,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1407,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sem_movimento",
+       "valor": 0,
+       "pct": 0,
+       "fim": 235
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 170
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 1255,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "aranha",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1407,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "cac266250662992b7fd3f4040a728b3b8860c66de222c20daf80ebf677ce2ac7",
+ "arquivo": "criaturas/armar_teia.webp"
+}

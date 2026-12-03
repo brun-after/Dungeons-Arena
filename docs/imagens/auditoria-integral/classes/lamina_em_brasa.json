@@ -1,0 +1,218 @@
+{
+ "id": "lamina_em_brasa",
+ "nome": "Golpe furioso",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/cone",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "lamina_em_brasa"
+  },
+  {
+   "tick": 33,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "lamina_em_brasa",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 33,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "presaDoDreno": "hostil",
+   "id": "lamina_em_brasa",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 1
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "lamina_em_brasa",
+   "tipo": "cura",
+   "fim": 33
+  },
+  {
+   "tick": 33,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "lamina_em_brasa",
+   "tipo": "queimando",
+   "fim": 169
+  },
+  {
+   "tick": 93,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "lamina_em_brasa",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 20,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 37,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 101,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 175,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 169,
+ "pixelsCorpos": {
+  "observador": 2518,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2441,
+  2551,
+  2378,
+  2374
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 20,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 37,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1570,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 169
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 101,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 169
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "8e4521e9431c5269980a3166e411542a50f8ed0e98ddc6bbcb21babe8709c1a8",
+ "arquivo": "classes/lamina_em_brasa.webp"
+}

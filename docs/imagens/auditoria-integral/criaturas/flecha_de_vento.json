@@ -1,0 +1,243 @@
+{
+ "id": "flecha_de_vento",
+ "nome": "Flecha de vento",
+ "classe": "guerreiro",
+ "preset": "velejador",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "velejador",
+  "almirante_dos_ventos"
+ ],
+ "rota": "Ação dirigida do preset velejador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "flecha_de_vento"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "flecha_de_vento"
+  },
+  {
+   "tick": 47,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "flecha_de_vento",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 47,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "flecha_de_vento",
+   "tipo": "sangrando",
+   "fim": 287
+  },
+  {
+   "tick": 107,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "flecha_de_vento",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 42,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 51,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 155,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 293,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 287,
+ "pixelsCorpos": {
+  "criatura": 1650,
+  "observador": 2656
+ },
+ "assinaturaPixels": [
+  2221,
+  2433,
+  2301,
+  2219,
+  2225
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "velejador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "velejador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 51,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "velejador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 287
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 155,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "velejador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 287
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 293,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "velejador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "29c7f0b679420e37659781f21f69fa745dd4021f4908a7fe5b6a675710c78c71",
+ "arquivo": "criaturas/flecha_de_vento.webp"
+}

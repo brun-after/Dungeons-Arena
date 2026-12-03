@@ -1,0 +1,237 @@
+{
+ "id": "estaca_de_pedra",
+ "nome": "Estaca de pedra",
+ "classe": "guerreiro",
+ "preset": "troll",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "troll"
+ ],
+ "afinidades": [
+  "terra"
+ ],
+ "legado": "Migrada para prisao_terra",
+ "rota": "Ação dirigida do preset troll",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "estaca_de_pedra"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "estaca_de_pedra"
+  },
+  {
+   "tick": 45,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "estaca_de_pedra",
+   "dano": 85,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 45,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "estaca_de_pedra",
+   "tipo": "enraizado",
+   "fim": 235
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 38,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 49,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 140,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 241,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 235,
+ "pixelsCorpos": {
+  "criatura": 5900,
+  "observador": 2698
+ },
+ "assinaturaPixels": [
+  2228,
+  2469,
+  2309,
+  2265,
+  2242
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "troll",
+     "x": 4,
+     "y": 6,
+     "hp": 940,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 38,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "troll",
+     "x": 4,
+     "y": 6,
+     "hp": 940,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 49,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "troll",
+     "x": 4,
+     "y": 6,
+     "hp": 940,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1515,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 235
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "troll",
+     "x": 4,
+     "y": 6,
+     "hp": 1020,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1515,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 235
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 241,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "troll",
+     "x": 4,
+     "y": 6,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1515,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f174e6d0d1ae689a3ffdf0a12ff5063fd5befae03ae4d5d6cdc9f24333f494ce",
+ "arquivo": "criaturas/estaca_de_pedra.webp"
+}

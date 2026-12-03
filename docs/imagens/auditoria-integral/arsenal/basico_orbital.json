@@ -1,0 +1,330 @@
+{
+ "id": "basico_orbital",
+ "nome": "Dardos orbitais",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "arsenal",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 47,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_orbital",
+   "dano": 35,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 47,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_orbital",
+   "tipo": "efeito_atrasado",
+   "fim": 47
+  },
+  {
+   "tick": 83,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "basico_orbital",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 83,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "basico_orbital",
+   "tipo": "dano_direto",
+   "fim": 83
+  },
+  {
+   "tick": 131,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 167,
+   "t": "projetilLancado",
+   "acaoId": 3,
+   "projetilId": 4,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 177,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_orbital",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 261,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 5,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 297,
+   "t": "projetilLancado",
+   "acaoId": 5,
+   "projetilId": 6,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 297,
+   "t": "projetilLancado",
+   "acaoId": 5,
+   "projetilId": 7,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 297,
+   "t": "projetilLancado",
+   "acaoId": 5,
+   "projetilId": 8,
+   "id": "basico_orbital"
+  },
+  {
+   "tick": 307,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 5,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_orbital",
+   "dano": 24,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 42,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 51,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 172,
+   "etapa": "Segundo uso da arma"
+  },
+  {
+   "tick": 302,
+   "etapa": "Terceiro uso da arma"
+  },
+  {
+   "tick": 359,
+   "etapa": "Desfecho"
+  }
+ ],
+ "estadoAte": null,
+ "pixelsCorpos": {
+  "observador": 1769,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2366,
+  2516,
+  2421,
+  2596,
+  2640,
+  2355
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 51,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 172,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1564,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 302,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1533,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 359,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1508,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "5703191c24ce744273624338281a72595a39895471d25f0ebf2681b31ec26ea6",
+ "arquivo": "arsenal/basico_orbital.webp"
+}

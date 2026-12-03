@@ -2,8 +2,9 @@ import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
-import { alfaDoCorpo, sumidoPara } from './movimento-visual';
+import { alfaDoCorpo, sumidoPara, topoDosRotulosEmVoo } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
+import { PosturasElementais } from './posturas-elementais';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
 import { tipoEm } from '../world/fase';
@@ -16,6 +17,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { efeitosAtivos } from '../combat/efeitos';
 import type { Arquetipo, Entidade } from '../entities/entidade';
+import { celulaDoCompanheiro, companheiroDe } from '../combat/companheiro';
+import { petDoCompanheiro } from '../combat/pets';
 import { relacao } from '../modos/relacao';
 import { duracaoDoGolpe, pose, type EstiloCaminhada, type Golpe } from './caminhada';
 import { acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
@@ -39,8 +42,7 @@ import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
 import { quadroDoToken, type MomentoDoQuadro } from './quadro-membros';
-import { anelDaInvocacao, arcoNaElipse, desenharFolego } from './anel-invocacao';
-import { petDoCompanheiro } from '../combat/pets';
+import { anelDeVida, arcoNaElipse, desenharFolego } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
@@ -66,25 +68,6 @@ const PULSO_ARMA_MS = 2000;
 /** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
 const ALTURA_VISTA_DE_CIMA = 0.25;
 
-/** Marco 25 (D-103): invocação do Necromante (os mortos dele, ou qualquer invocação de dono Necromante). */
-function doNecromante(estado: EstadoJogo, inv: NonNullable<Entidade['invocacao']>): boolean {
-  if (inv.necromancia) return true;
-  const dono = estado.entidades.find((x) => x.id === inv.donoId);
-  return (dono?.bolsa?.classeId ?? dono?.classeId) === 'necromante';
-}
-
-function anelDeVida(e: Entidade, estado: EstadoJogo) {
-  const inv = e.invocacao;
-  if (!inv) return null;
-  const necromante = doNecromante(estado, inv);
-  if (!necromante && !inv.pergaminho) return null;
-  const vida = Math.max(0, Math.min(1, e.hp / Math.max(1, e.hpMax)));
-  if (necromante) {
-    const anel = anelDaInvocacao(inv, estado.tick);
-    return { ...anel, fracao: Math.min(vida, anel.fracao) };
-  }
-  return { fracao: vida, cor: inv.dominado ? 0x8e44ad : 0x1abc9c, alpha: 0.9 };
-}
 
 /** Cor da barra de HP por faixa (§2.15). */
 export function corDoHp(fracao: number): number {
@@ -195,6 +178,7 @@ export interface Marcador {
   raiz: Container;
   corpo: Container;
   formaEspectral: FormaEspectral;
+  posturas: PosturasElementais;
   /** Marco 31 (D-130): barras, anéis e indicador (na camada de rótulos, ou dentro da raiz). */
   sobre: Container;
   chao: Graphics;
@@ -291,7 +275,7 @@ export class CamadaEntidades {
     if (runa) raiz.addChild(runa);
     this.camada.addChild(raiz);
     return {
-      raiz, corpo, formaEspectral: new FormaEspectral(corpo), sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
+      raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
       andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
@@ -306,7 +290,8 @@ export class CamadaEntidades {
     if (!biblioteca) return null;
     // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
-    const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? e.invocacao?.modeloOriginal ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
+    const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
+    const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
     // Marco 45 (16/11/2026, D-182): a criatura de Filo desenha o 2D parecido, mas segue com o nome dela (o atlas 3D).
     const nome2d = modelo2d(nome);
     if (!nome2d) return null;
@@ -418,11 +403,12 @@ export class CamadaEntidades {
         angulo: Math.atan2(dty, dtx),
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
+      m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
-      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta));
+      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario');
       this.desenharChao(m, iso);
 
       const indicador = textoIndicador(e, estado.tick);
@@ -446,13 +432,24 @@ export class CamadaEntidades {
     for (const [id, m] of this.marcadores) {
       if (vistos.has(id)) continue;
       m.formaEspectral.destruir();
+      m.posturas.destruir();
       m.sobre.destroy({ children: true });
       m.raiz.destroy({ children: true });
       this.marcadores.delete(id);
       aoRemover?.(id);
     }
     this.o.vivos?.desenhar();
-    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, (id) => this.marcadores.get(id)?.dono3d ?? null);
+    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null, id => {
+      const dono = estado.entidades.find(e => e.id === id);
+      const celula = dono && celulaDoCompanheiro(estado, dono);
+      const ave = dono && celula && companheiroDe(estado, dono);
+      if (!celula || !ave || petDoCompanheiro(ave) !== 'falcao') return null;
+      const m = this.marcadores.get(ave.id);
+      if (!m?.raiz.visible) return null;
+      const altura = this.o.ajuste?.(ave, agoraMs)?.alturaPx ?? 0;
+      const corpo = { x: m.raiz.x, y: m.raiz.y - altura * (proj.visao === 'iso' ? 1 : ALTURA_VISTA_DE_CIMA) - 7 };
+      return { celula, corpo };
+    });
   }
 
   private desenharCorpo(
@@ -540,8 +537,8 @@ export class CamadaEntidades {
     const secundaria = e.aparencia?.secundaria;
     const reserva = !!secundaria && secundaria !== 'escudo';
     m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira,e.aparencia?.acabamentos?.arma_secundaria);
-    const f = escolha.fonte;
-    m.topo = gira ? -alturaPx * 0.42 : f.ancoraY === 1 ? -alturaPx : -alturaPx * f.ancoraY * 0.9;
+    const topo = gira ? -alturaPx * 0.42 : escolha.fonte.ancoraY === 1 ? -alturaPx : -alturaPx * escolha.fonte.ancoraY * 0.9;
+    m.topo = topoDosRotulosEmVoo(e, topo, -m.rig.raiz.position.y);
   }
 
   /** No isométrico monta a pose equipada do modelo vivo ou do atlas. O token cobre a espera, a vista de cima e a imagem própria. */
@@ -595,7 +592,7 @@ export class CamadaEntidades {
       m.vivo.visible = true;
       if (m.figura3d) m.figura3d.raiz.visible = false;
       if (m.rig) m.rig.raiz.visible = false;
-      m.topo = -vivo.topo * m.escalaAtlas * 1.02;
+      m.topo = topoDosRotulosEmVoo(e, -vivo.topo * m.escalaAtlas * 1.02, -m.vivo.position.y);
       return true;
     }
     if (m.vivo) m.vivo.visible = false;
@@ -642,7 +639,7 @@ export class CamadaEntidades {
     if (gira) m.figura3d.raiz.position.y -= MEIO_DO_GIRO_PX * m.figura3d.raiz.scale.y;
     m.figura3d.raiz.visible = true;
     if (m.rig) m.rig.raiz.visible = false;
-    m.topo = -medidas.topo * m.escalaAtlas * 1.02;
+    m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0);
     return true;
   }
 
@@ -792,6 +789,7 @@ export class CamadaEntidades {
     this.armasEmVoo.destruir();
     for (const m of this.marcadores.values()) {
       m.formaEspectral.destruir();
+      m.posturas.destruir();
       m.sobre.destroy({ children: true });
       m.raiz.destroy({ children: true });
     }

@@ -1,0 +1,206 @@
+{
+ "id": "corte_dilacerante",
+ "nome": "Corte dilacerante",
+ "classe": "guerreiro",
+ "preset": "goblin",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "goblin",
+  "lobo"
+ ],
+ "legado": "Migrada para armadilha_fisico",
+ "rota": "Ação dirigida do preset goblin",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "corte_dilacerante"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "corte_dilacerante",
+   "dano": 45,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "corte_dilacerante",
+   "tipo": "sangrando",
+   "fim": 365
+  },
+  {
+   "tick": 91,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "corte_dilacerante",
+   "tipo": "sangrando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 371,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 365,
+ "pixelsCorpos": {
+  "criatura": 1514,
+  "observador": 2633
+ },
+ "assinaturaPixels": [
+  2308,
+  2286,
+  2266,
+  2288
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 365
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1552,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 365
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 371,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1540,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2f6dd54871eee16548a0d906fe37cdaa46a94f6a7b113a9fa801686629284f7a",
+ "arquivo": "criaturas/corte_dilacerante.webp"
+}

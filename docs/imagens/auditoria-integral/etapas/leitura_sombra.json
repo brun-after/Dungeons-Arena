@@ -1,0 +1,449 @@
+{
+ "id": "leitura_sombra",
+ "nome": "Sombra rápida",
+ "classe": "necromante",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "proprio/nenhuma",
+ "disparadores": [
+  "mortalha_funebre"
+ ],
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
+   "id": "leitura_sombra"
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "leitura_sombra",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "leitura_sombra",
+   "tipo": "acelerado",
+   "fim": 189
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "leitura_sombra",
+   "tipo": "fantasma",
+   "fim": 189
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "leitura_sombra",
+   "tipo": "veu_noturno",
+   "fim": 127
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 34,
+   "etapa": "Travessia do corpo"
+  },
+  {
+   "tick": 74,
+   "etapa": "Saída da travessia"
+  },
+  {
+   "tick": 95,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 195,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 189,
+ "pixelsCorpos": {
+  "observador": 1941,
+  "hostil": 1206,
+  "v1": 1428
+ },
+ "assinaturaPixels": [
+  2315,
+  2428,
+  2305,
+  2190,
+  2168,
+  2168
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.03,
+     "y": 5.03,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 189
+      },
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 189
+      },
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 127
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.16,
+     "y": 5.16,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4.98,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 189
+      },
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 189
+      },
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 127
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.53,
+     "y": 5.53,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 74,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7.23,
+     "y": 6,
+     "hp": 904,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 189
+      },
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 189
+      },
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 127
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 293
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 95,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7.23,
+     "y": 6,
+     "hp": 904,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 189
+      },
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 189
+      },
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 127
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 293
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 195,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7.23,
+     "y": 6,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 383
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "dono": "observador",
+     "necromancia": "servo",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4128ac078143cd32de576e3ccdf54bbfd379bf1b879348ee98ca788ff21e5a28",
+ "arquivo": "etapas/leitura_sombra.webp"
+}

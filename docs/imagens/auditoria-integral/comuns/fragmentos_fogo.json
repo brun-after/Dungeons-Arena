@@ -1,0 +1,281 @@
+{
+ "id": "fragmentos_fogo",
+ "nome": "Semeadura de brasas",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "projetil/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "fragmentos_fogo"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "fragmentos_fogo"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "fragmentos_fogo"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "fragmentos_fogo"
+  },
+  {
+   "tick": 66,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fragmentos_fogo",
+   "dano": 7,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 66,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "fragmentos_fogo",
+   "tipo": "queimando",
+   "fim": 202
+  },
+  {
+   "tick": 66,
+   "t": "soloCriado",
+   "acaoId": 1,
+   "id": "fragmentos_fogo",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 111,
+   "t": "soloPulsou",
+   "id": "fragmentos_fogo",
+   "x": 7,
+   "y": 6,
+   "atingidos": 1
+  },
+  {
+   "tick": 126,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "fragmentos_fogo",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  },
+  {
+   "tick": 201,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "fragmentos_fogo",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 52,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 70,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 174,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 448,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 442,
+ "pixelsCorpos": {
+  "observador": 2627,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2378,
+  2716,
+  2601,
+  2585,
+  2372
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 52,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 70,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1593,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 202
+      }
+     ]
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 174,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1573,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 307
+      }
+     ]
+    }
+   ],
+   "solos": 3,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 448,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1550,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "080f03683724960d8634796130caaf7fe6bc440793cd7f9877fd2cf0c63923cc",
+ "arquivo": "comuns/fragmentos_fogo.webp"
+}

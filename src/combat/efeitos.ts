@@ -31,6 +31,7 @@ import { congelada, vivo, type EfeitoAtivo, type Entidade } from '../entities/en
 import { agendarAtrasado, armarArmadilha, dispararArmadilha, excedeLimite, invocar, processarFluxo, processarGatilhos } from './efeitos-fluxo';
 import { fatorDoGolpe } from '../modos/dificuldade';
 import { registrarEfeitoAtivo } from './acumulo';
+import { efeitoDaPostura, janelasDaPostura } from './posturas-elementais';
 import { avancar, empurrar, puxar, teleportar, trocarLugar } from './efeitos-instantaneos';
 import { registrarParticipacao } from './participacao';
 import { sustentarLuzComMana } from './luz-propria';
@@ -44,6 +45,7 @@ export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } 
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  presaDoDreno?: EntidadeId;
   raioCampo?: number;
   habilidadeId?: string;
   acaoId?: number;
@@ -184,8 +186,9 @@ function resultado(
   ef: { tipo: EfeitoAtivo['tipo'] },
   r: { dano?: number; cura?: number; mana?: number },
   habilidadeId?: string,
+  presaDoDreno?: EntidadeId,
 ): void {
-  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, ...(habilidadeId && { habilidadeId }), tipo: ef.tipo, dano: r.dano ?? 0, cura: r.cura ?? 0, mana: r.mana ?? 0 });
+  saida.push({ t: 'efeitoResultado', tick, alvoId: alvo.id, origemId, ...(habilidadeId && { habilidadeId }), ...(presaDoDreno && { presaDoDreno }), tipo: ef.tipo, dano: r.dano ?? 0, cura: r.cura ?? 0, mana: r.mana ?? 0 });
 }
 
 /** Cura ou recurso de uma vez: `valor` fixo mais `pct` do máximo. A cura passa pelo veneno (marco 14). */
@@ -268,7 +271,7 @@ export function aplicarEfeito(
         break;
       case 'cura': {
         const cura = restaurar(alvo, 'cura', ef.valor, ef.pct, tick);
-        resultado(saida, tick, alvo, origem.id, ef, { cura }, origem.habilidadeId);
+        resultado(saida, tick, alvo, origem.id, ef, { cura }, origem.habilidadeId, origem.presaDoDreno);
         const ator = buscarEntidade(estado, origem.id);
         if (ator) fluxoRestaurador(estado, ctx, ator, alvo, cura, saida);
         break;
@@ -346,7 +349,7 @@ export function aplicarEfeito(
         if (!excedeLimite(estado, ctx, alvo, [ef])) armarArmadilha(estado, ctx, alvo, ef, mira, saida, origem.habilidadeId);
         break;
       case 'invocar':
-        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
+        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId, origem.habilidadeId === 'fusao_invocacao_no_fim' ? mira ?? undefined : undefined);
         break;
       case 'fase':
         // Marco 24: a fase vinda de gancho ou de outro efeito sai de quem aplicou, na célula mirada.
@@ -383,10 +386,16 @@ export function aplicarEfeito(
   // Uma partida anterior pode ter apenas o ID da postura. Leia a janela antes de acumular outra fonte.
   const formaAnterior = fantasma?.formaEspectral ?? (fantasma?.habilidadeId === 'postura_trevas'
     ? { inicioTick: fantasma.inicioTick, ateTick: fantasma.ateTick } : undefined);
+  const postura = origem.habilidadeId;
+  const anterior = alvo.efeitos.find(f => f.tipo === ef.tipo && f.ateTick > tick);
+  const janelas = janelasDaPostura(anterior);
   const ativo = registrarEfeitoAtivo(ctx, alvo, ef, origem.id, tick, (vira) => {
     aplicarEfeito(estado, ctx, alvo, vira, origem, mira, saida);
   });
   if (ativo) {
+    if (efeitoDaPostura(postura, ef.tipo)) {
+      ativo.posturasAte = { ...janelas, [postura]: Math.max(janelas?.[postura] ?? tick, tick + ticksDe(ef.duracaoMs)) };
+    } else if (janelas) ativo.posturasAte = janelas;
     if (ef.tipo === 'fantasma' && origem.habilidadeId === 'postura_trevas') {
       const aindaEmForma = formaAnterior && formaAnterior.ateTick > tick;
       ativo.formaEspectral = {

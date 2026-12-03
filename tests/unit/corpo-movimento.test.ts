@@ -6,13 +6,44 @@ import { Barramento } from '../../src/core/events';
 import type { EventoSimulacao, EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import { DT_MS } from '../../src/core/loop';
 import { simular } from '../../src/core/simulacao';
-import { criarJogador } from '../../src/entities/fabrica';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { CorpoEmMovimento } from '../../src/render/movimento/corpo-movimento';
+import { topoDosRotulosEmVoo } from '../../src/render/movimento-visual';
+import { movimentosDosBotoes, usarMovimento } from '../../src/combat/movimento-classe';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 
 describe('corpo do movimento da classe (D-164)', () => {
+  it('a barra e a runa acompanham a projeção do voo do Mago e voltam no pouso', () => {
+    const classe = CONTEUDO.classes.get('mago');
+    if (!classe) throw Error('Mago ausente');
+    const estado = criarEstado({ semente: 3, faseId: ctx.fase.id });
+    const mago = criarJogador(classe, 'mago', 2, 5, ctx.balance);
+    estado.entidades.push(mago);
+    const botao = movimentosDosBotoes(ctx, mago).findIndex(m => m.id === 'voo_arcano');
+    expect(botao).toBeGreaterThanOrEqual(0);
+    expect(topoDosRotulosEmVoo(mago, -40, 62)).toBe(-40);
+    usarMovimento(estado, ctx, mago, [], undefined, undefined, {x:5,y:5}, botao);
+    expect(topoDosRotulosEmVoo(mago, -40, 62)).toBe(-102);
+    estado.tick += 80;
+    usarMovimento(estado, ctx, mago, [], undefined, undefined, {x:5,y:5}, botao);
+    expect(topoDosRotulosEmVoo(mago, -40, 62)).toBe(-40);
+  });
+  it('sincroniza o ápice do duende com a metade do avanço e aterrissa no fim declarado', () => {
+    const estado = criarEstado({ semente: 3, faseId: ctx.fase.id });
+    const preset = CONTEUDO.presets.get('duende_saltador');
+    if (!preset) throw Error('Duende ausente.');
+    const duende = criarInimigo(preset, 'duende', 4, 5, ctx.balance);
+    estado.entidades.push(duende);
+    const bus = new Barramento<EventosDaSimulacao>();
+    const corpo = new CorpoEmMovimento({ tipoDe: () => null, posicao: e => ({ x:e.px, y:e.py }), petDoMovimento: () => null });
+    corpo.ligar(bus, () => estado, () => 10);
+    bus.emitir('deslocado', { t:'deslocado', tick:0, id:duende.id, origemId:duende.id, habilidadeId:'salto_do_duende', deX:2,deY:5,paraX:4,paraY:5,causa:'avanco',ms:200 });
+    expect(corpo.ajuste(duende, 10, estado)?.alturaPx).toBe(0);
+    expect(corpo.ajuste(duende, 110, estado)).toMatchObject({ estado:'saltar', alturaPx:36 });
+    expect(corpo.ajuste(duende, 210, estado)?.alturaPx ?? 0).toBe(0);
+  });
   const saltar = (comEventos: boolean) => {
     const estado = criarEstado({ semente: 3, faseId: ctx.fase.id });
     const classe = CONTEUDO.classes.get('guerreiro');

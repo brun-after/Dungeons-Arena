@@ -1,0 +1,373 @@
+{
+ "id": "pedra_arremessada",
+ "nome": "Pedra arremessada",
+ "classe": "guerreiro",
+ "preset": "arremessador",
+ "grupo": "criaturas",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "arremessador",
+  "monarca_de_geodo"
+ ],
+ "rota": "Ação dirigida do preset arremessador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "pedra_arremessada"
+  },
+  {
+   "tick": 46,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "pedra_arremessada"
+  },
+  {
+   "tick": 67,
+   "t": "obraSurgiu",
+   "fonte": "criatura",
+   "x": 8,
+   "y": 6,
+   "resultado": "pedregulho"
+  },
+  {
+   "tick": 67,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "pedra_arremessada",
+   "dano": 18,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "pedra_arremessada",
+   "tipo": "sangrando",
+   "fim": 307
+  },
+  {
+   "tick": 127,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "pedra_arremessada",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 27,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 57,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 71,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 75,
+   "etapa": "Obra materializada"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 175,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 313,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 307,
+ "pixelsCorpos": {
+  "criatura": 910,
+  "observador": 2670,
+  "a3": 202
+ },
+ "assinaturaPixels": [
+  2127,
+  2292,
+  2154,
+  2160,
+  2132,
+  2124,
+  2136
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 27,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 57,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 71,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 307
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "preset": "pedregulho",
+     "x": 8,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 75,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 307
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "preset": "pedregulho",
+     "x": 8,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 2,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 307
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "preset": "pedregulho",
+     "x": 8,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 2,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 307
+      }
+     ]
+    },
+    {
+     "id": "a3",
+     "preset": "pedregulho",
+     "x": 8,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 313,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "arremessador",
+     "x": 2,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "a3",
+     "preset": "pedregulho",
+     "x": 8,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "48cfd3d22c5642bd6917f6034d5f01bc185763dbd8fa7684d3b2d1276392a4d7",
+ "arquivo": "criaturas/pedra_arremessada.webp"
+}

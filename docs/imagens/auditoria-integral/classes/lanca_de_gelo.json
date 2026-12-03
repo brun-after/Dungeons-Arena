@@ -1,0 +1,223 @@
+{
+ "id": "lanca_de_gelo",
+ "nome": "Descarga",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/linha",
+ "presets": [
+  "dragao_gelo",
+  "arcanista_glacial"
+ ],
+ "afinidades": [
+  "gelo"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "lanca_de_gelo"
+  },
+  {
+   "tick": 46,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "lanca_de_gelo",
+   "dano": 31,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 46,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "lanca_de_gelo",
+   "tipo": "efeito_atrasado",
+   "fim": 46
+  },
+  {
+   "tick": 46,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "lanca_de_gelo",
+   "tipo": "resfriado",
+   "fim": 190
+  },
+  {
+   "tick": 82,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "lanca_de_gelo",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 82,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "lanca_de_gelo",
+   "tipo": "dano_direto",
+   "fim": 82
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 27,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 50,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 118,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 196,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 190,
+ "pixelsCorpos": {
+  "observador": 1749,
+  "hostil": 1205
+ },
+ "assinaturaPixels": [
+  2438,
+  2634,
+  2391,
+  2348
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 27,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 50,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1569,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 118,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 196,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "378f9b9b0a1e78671faeb582ca49c118bb72accd01b78526cfdcb39731dffff4",
+ "arquivo": "classes/lanca_de_gelo.webp"
+}

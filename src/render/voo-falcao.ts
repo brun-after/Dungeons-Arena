@@ -179,6 +179,19 @@ export class VooDoFalcao {
       const st = falcao ? this.estados.get(falcao.id) : undefined;
       if (st) st.voo = null;
     });
+    bus.on('faseLancada', ev => {
+      if (ev.habilidadeId !== 'presa_dupla_falcao') return;
+      const falcao = falcaoDe(ev.fonteId);
+      const st = falcao && this.estados.get(falcao.id);
+      if (!st) return;
+      const corpo = st.magico && st.pombo ? st.pombo : st;
+      const dx = ev.mira.x - ev.origem.x, dy = ev.mira.y - ev.origem.y;
+      const distancia = Math.hypot(dx, dy) || 1;
+      const ms = agora();
+      st.voo = { forma: 'rasante', cor: 0xbca47e, tinge: false, de: { x: corpo.x, y: corpo.y },
+        alvoId: null, alvo: { x: ev.mira.x + dx / distancia * 0.65, y: ev.mira.y + dy / distancia * 0.65 - 0.2 },
+        inicioMs: ms, fimMs: ms + 220, ultimoRastroMs: 0, pombo: st.magico };
+    });
   }
 
   /** Por quadro, antes de desenhar: avança a mola e os voos. `base` é a posição interpolada da regra. */

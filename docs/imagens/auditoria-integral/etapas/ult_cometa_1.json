@@ -1,0 +1,518 @@
+{
+ "id": "ult_cometa_1",
+ "nome": "Cometa (cratera)",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "area/quadrado",
+ "disparadores": [
+  "ult_cometa"
+ ],
+ "par": [
+  "redemoinho",
+  "investida_de_escudo"
+ ],
+ "reserva": false,
+ "rota": "Etapa de ult_cometa · par de exclusivas do guerreiro",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "ult_cometa"
+  },
+  {
+   "tick": 20,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "ult_cometa"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_cometa",
+   "tipo": "avanco",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
+   "id": "ult_cometa"
+  },
+  {
+   "tick": 20,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_cometa",
+   "dano": 33,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_cometa",
+   "tipo": "atordoar",
+   "fim": 36
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_cometa",
+   "tipo": "sangrando",
+   "fim": 260
+  },
+  {
+   "tick": 38,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_cometa_1",
+   "tipo": "campo_veneno",
+   "fim": 38
+  },
+  {
+   "tick": 38,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 6,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    }
+   ],
+   "id": "ult_cometa_1"
+  },
+  {
+   "tick": 38,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_cometa_1",
+   "dano": 21,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 38,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_cometa_1",
+   "tipo": "exposto",
+   "fim": 219
+  },
+  {
+   "tick": 38,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_cometa_1",
+   "tipo": "atolado",
+   "fim": 158
+  },
+  {
+   "tick": 80,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ult_cometa",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 12,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 23,
+   "etapa": "Abertura da ultimate de origem"
+  },
+  {
+   "tick": 42,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 146,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 404,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 398,
+ "pixelsCorpos": {
+  "observador": 2622,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2314,
+  2277,
+  2339,
+  2358,
+  2268
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 12,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 23,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 36
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 260
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 42,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1545,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 260
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 219
+      },
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 158
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "ult_cometa_1",
+     "fim": 280
+    }
+   ]
+  },
+  {
+   "tick": 146,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1543,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 260
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 5,
+       "fim": 219
+      },
+      {
+       "tipo": "atolado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 218
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "ult_cometa_1",
+     "fim": 280
+    }
+   ]
+  },
+  {
+   "tick": 404,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1541,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "fc9574ca748fa84045442ac1b0b74dcb38e20b50dca08e16a9787cf836d527ed",
+ "arquivo": "etapas/ult_cometa_1.webp"
+}

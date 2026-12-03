@@ -1,0 +1,439 @@
+{
+ "id": "mergulho",
+ "nome": "Ataque do companheiro",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "mergulho"
+  },
+  {
+   "tick": 67,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "mergulho",
+   "dano": 30,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "atordoar",
+   "fim": 85
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "efeito_atrasado",
+   "fim": 67
+  },
+  {
+   "tick": 67,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "enraizado",
+   "fim": 112
+  },
+  {
+   "tick": 103,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 103,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "dano_direto",
+   "fim": 103
+  },
+  {
+   "tick": 301,
+   "t": "companheiroTrocado",
+   "resultado": "lobo"
+  },
+  {
+   "tick": 301,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 9,
+   "id": "mergulho"
+  },
+  {
+   "tick": 329,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 9,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "mergulho",
+   "dano": 33,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 329,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "sem_movimento",
+   "fim": 359
+  },
+  {
+   "tick": 601,
+   "t": "companheiroTrocado",
+   "resultado": "urso"
+  },
+  {
+   "tick": 601,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 19,
+   "id": "mergulho"
+  },
+  {
+   "tick": 643,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 19,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "mergulho",
+   "dano": 40,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 643,
+   "t": "deslocado",
+   "acaoId": 19,
+   "origem": {
+    "x": 7,
+    "y": 6
+   },
+   "mira": {
+    "x": 8,
+    "y": 6
+   },
+   "id": "mergulho"
+  },
+  {
+   "tick": 643,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "mergulho",
+   "tipo": "empurrao",
+   "fim": 643
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 11,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 71,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 175,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 323,
+   "etapa": "Ataque do lobo"
+  },
+  {
+   "tick": 623,
+   "etapa": "Ataque do urso"
+  },
+  {
+   "tick": 694,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 688,
+ "pixelsCorpos": {
+  "observador": 1485,
+  "hostil": 1206,
+  "v1": 249,
+  "v8": 464,
+  "v18": 3257
+ },
+ "assinaturaPixels": [
+  2409,
+  2458,
+  2380,
+  2376,
+  2369,
+  2393
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 11,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.34,
+     "y": 5.45,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 71,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1556,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 85
+      },
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 112
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1546,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.99,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 323,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1506,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "lobo_companheiro",
+     "x": 6,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 301,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 623,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1424,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v18",
+     "preset": "urso_companheiro",
+     "x": 6,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 601,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 694,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 8,
+     "y": 6,
+     "hp": 1374,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v18",
+     "preset": "urso_companheiro",
+     "x": 6.76,
+     "y": 5.76,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 601,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a32fe21c56f9b132a487c563bd76262f402836002c6dc5a5e2e6b2de488dc21a",
+ "arquivo": "classes/mergulho.webp"
+}

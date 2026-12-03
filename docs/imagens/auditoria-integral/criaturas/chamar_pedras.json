@@ -1,0 +1,435 @@
+{
+ "id": "chamar_pedras",
+ "nome": "Chamar fundeiros",
+ "classe": "guerreiro",
+ "preset": "dragao_das_ruinas",
+ "grupo": "criaturas",
+ "forma": "proprio/nenhuma",
+ "presets": [
+  "dragao_das_ruinas"
+ ],
+ "rota": "Ação dirigida do preset dragao_das_ruinas",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "criatura",
+   "acaoId": 1,
+   "id": "chamar_pedras"
+  },
+  {
+   "tick": 55,
+   "t": "invocou",
+   "id": "chamar_pedras",
+   "x": 4,
+   "y": 4,
+   "resultado": "v2"
+  },
+  {
+   "tick": 55,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "chamar_pedras",
+   "tipo": "invocar",
+   "fim": 55
+  },
+  {
+   "tick": 55,
+   "t": "impacto",
+   "alvo": "criatura",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "chamar_pedras",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 58,
+   "etapa": "Material da chegada do reforço"
+  },
+  {
+   "tick": 59,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 67,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 199,
+   "etapa": "Invocador e reforço separados"
+  },
+  {
+   "tick": 1261,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 1255,
+ "pixelsCorpos": {
+  "criatura": 1178,
+  "observador": 2601,
+  "v2": 524,
+  "a5": 566
+ },
+ "assinaturaPixels": [
+  2128,
+  2185,
+  2189,
+  2174,
+  2161,
+  2182,
+  2152,
+  2136
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 58,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 4.09,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 4.13,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 67,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 5,
+     "y": 5,
+     "hp": 1000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 4,
+     "y": 4.48,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 3,
+     "y": 5,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 359
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 5.38,
+     "y": 4.28,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    },
+    {
+     "id": "a5",
+     "preset": "pedregulho",
+     "x": 6,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 3,
+     "y": 5,
+     "hp": 1100,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1582,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 359
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 6.16,
+     "y": 4.15,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    },
+    {
+     "id": "a5",
+     "preset": "pedregulho",
+     "x": 6,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 199,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 3,
+     "y": 5,
+     "hp": 1200,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1581,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 359
+      }
+     ]
+    },
+    {
+     "id": "v2",
+     "preset": "arremessador",
+     "x": 6.98,
+     "y": 4,
+     "hp": 107,
+     "hpMax": 107,
+     "dono": "criatura",
+     "desde": 55,
+     "expira": 1255,
+     "estados": []
+    },
+    {
+     "id": "a5",
+     "preset": "pedregulho",
+     "x": 6,
+     "y": 6,
+     "hp": 104,
+     "hpMax": 104,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 1261,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "dragao_das_ruinas",
+     "x": 3,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 5,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "46285d46c9fda1fa794f3e6c5ab9d924be19886c81b3b753828d39f2d5fcc843",
+ "arquivo": "criaturas/chamar_pedras.webp"
+}

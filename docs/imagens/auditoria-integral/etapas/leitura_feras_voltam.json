@@ -1,0 +1,539 @@
+{
+ "id": "leitura_feras_voltam",
+ "nome": "Feras que voltam",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "etapas",
+ "forma": "proprio/nenhuma",
+ "disparadores": [
+  "tempestade_de_penas"
+ ],
+ "rota": "Etapa agendada isoladamente pelo motor",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
+   "id": "leitura_feras_voltam"
+  },
+  {
+   "tick": 1,
+   "t": "invocou",
+   "id": "leitura_feras_voltam",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 1,
+   "t": "invocou",
+   "id": "leitura_feras_voltam",
+   "x": 4,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 1,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "leitura_feras_voltam",
+   "tipo": "invocar_temporario",
+   "fim": 1
+  },
+  {
+   "tick": 1,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "leitura_feras_voltam",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 1,
+   "etapa": "Antes da etapa"
+  },
+  {
+   "tick": 5,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 13,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 109,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 175,
+   "etapa": "Figuras em posições separadas"
+  },
+  {
+   "tick": 367,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 361,
+ "pixelsCorpos": {
+  "observador": 1495,
+  "hostil": 1207,
+  "v1": 533,
+  "v3": 704,
+  "v4": 1600
+ },
+ "assinaturaPixels": [
+  2123,
+  2205,
+  2184,
+  2033,
+  2000,
+  1972,
+  1959
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 1,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.08,
+     "y": 5.03,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 5,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.4,
+     "y": 5.13,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_espiritual",
+     "x": 3.12,
+     "y": 5.04,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "lobo_espiritual",
+     "x": 4.13,
+     "y": 5.03,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 13,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.03,
+     "y": 5.34,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_espiritual",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "lobo_espiritual",
+     "x": 4.47,
+     "y": 5.12,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 109,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.82,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1558,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 339
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.76,
+     "y": 4.71,
+     "hp": 901,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_espiritual",
+     "x": 5.3,
+     "y": 5.48,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "lobo_espiritual",
+     "x": 5.18,
+     "y": 6.62,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 339
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3,
+     "y": 4,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_espiritual",
+     "x": 5,
+     "y": 5,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "lobo_espiritual",
+     "x": 5,
+     "y": 7,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 175,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1557,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 339
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3,
+     "y": 4,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "lobo_espiritual",
+     "x": 5,
+     "y": 5,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "lobo_espiritual",
+     "x": 5,
+     "y": 7,
+     "hp": 104,
+     "hpMax": 104,
+     "dono": "observador",
+     "desde": 1,
+     "expira": 361,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 367,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 902,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1478,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 558
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 1.35,
+     "y": 6.65,
+     "hp": 902,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "4df6f2d865fa4c5b80261a47d49a5c67ae77ab28a76afa1026a924e3eb4d7c9e",
+ "arquivo": "etapas/leitura_feras_voltam.webp"
+}

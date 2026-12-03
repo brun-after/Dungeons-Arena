@@ -1,0 +1,265 @@
+{
+ "id": "rasante",
+ "nome": "Carga do companheiro",
+ "classe": "aventureiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 2,
+   "id": "rasante"
+  },
+  {
+   "tick": 25,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "rasante",
+   "dano": 25,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "efeito_atrasado",
+   "fim": 25
+  },
+  {
+   "tick": 25,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "enraizado",
+   "fim": 70
+  },
+  {
+   "tick": 61,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 61,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "rasante",
+   "tipo": "dano_direto",
+   "fim": 61
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 15,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 29,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 48,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 76,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 70,
+ "pixelsCorpos": {
+  "observador": 1566,
+  "hostil": 1205,
+  "v1": 488
+ },
+ "assinaturaPixels": [
+  2477,
+  2582,
+  2399,
+  2409
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 15,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.19,
+     "y": 5.4,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 29,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 70
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.29,
+     "y": 5.76,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 48,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1575,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 70
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 76,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1574,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6.33,
+     "hp": 900,
+     "hpMax": 2000,
+     "dono": "observador",
+     "desde": 0,
+     "expira": null,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "f9abe78be19990c5f906741a9d1767bbc500588c8ec421b669f6e238e95e801e",
+ "arquivo": "classes/rasante.webp"
+}

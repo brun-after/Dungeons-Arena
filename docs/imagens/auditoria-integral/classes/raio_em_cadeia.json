@@ -1,0 +1,263 @@
+{
+ "id": "raio_em_cadeia",
+ "nome": "Míssil arcano",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "projetil/nenhuma",
+ "presets": [
+  "dragao_raio",
+  "necromante_ancestral",
+  "espectro_tempestade"
+ ],
+ "afinidades": [
+  "raio"
+ ],
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "raio_em_cadeia"
+  },
+  {
+   "tick": 54,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "raio_em_cadeia"
+  },
+  {
+   "tick": 63,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "raio_em_cadeia",
+   "dano": 37,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 63,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "efeito_atrasado",
+   "fim": 63
+  },
+  {
+   "tick": 63,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "eletrizado",
+   "fim": 183
+  },
+  {
+   "tick": 99,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 99,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "dano_direto",
+   "fim": 99
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 32,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 59,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 67,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 123,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 189,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 183,
+ "pixelsCorpos": {
+  "observador": 1743,
+  "hostil": 1208
+ },
+ "assinaturaPixels": [
+  2352,
+  2605,
+  2514,
+  2326,
+  2305
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 32,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 67,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 183
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 123,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1562,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 183
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 189,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1562,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a8d63be3d3ec70ab8002c5cc8b0e8c96b329637017daf331b156b19d4de8d4cc",
+ "arquivo": "classes/raio_em_cadeia.webp"
+}

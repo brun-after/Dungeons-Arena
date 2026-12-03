@@ -109,11 +109,9 @@ export const PRESETS_ELEMENTOS: Readonly<Record<NomePresetElemento, Lista>> = {
   aura_vertente: [{ textura: 'runa', quantidade: 1, vidaMs: [900, 1300], velocidade: [6, 14], direcao: 'cima', gravidade: -4, escala: [0.4, 0.55], alpha: [0.55, 0], aditivo: true, raio: 14, cor: null, giro: [-1, 1] }],
   // A ultimate: a explosão de luz em volta de quem lança (o material do elemento vem junto, em efeitos-classe.ts).
   ultimate: [
-    { textura: 'brilho', quantidade: 40, vidaMs: [420, 620], velocidade: [220, 300], direcao: 'fora', gravidade: 0, escala: [0.9, 0.2], alpha: [1, 0], aditivo: true, raio: 12, cor: null, forma: 'anel', arrasto: 0.7 },
-    { textura: 'estrela', quantidade: 12, vidaMs: [600, 900], velocidade: [40, 90], direcao: 'cima', gravidade: -20, escala: [0.7, 0.2], alpha: [1, 0], aditivo: true, raio: 20, cor: 0xfff3c4, giro: [-4, 4] },
-    { textura: 'faisca', quantidade: 20, vidaMs: [260, 420], velocidade: [260, 420], direcao: 'livre', gravidade: 0, escala: [1.1, 0.2], alpha: [1, 0], aditivo: true, raio: 4, cor: null, arrasto: 0.8 },
+    { textura: 'faisca', quantidade: 8, vidaMs: [240, 370], velocidade: [55, 95], direcao: 'fora', gravidade: 0, escala: [0.28, 0.08], alpha: [0.8, 0], aditivo: false, raio: 17, cor: null, forma: 'anel', arrasto: 0.7 },
   ],
-  ultimate_eco: [{ textura: 'anel', quantidade: 2, vidaMs: [520, 700], velocidade: [0, 0], direcao: 'livre', gravidade: 0, escala: [0.4, 3.2], alpha: [0.9, 0], aditivo: true, raio: 0, cor: null }],
+  ultimate_eco: [{ textura: 'anel', quantidade: 1, vidaMs: [260, 320], velocidade: [0, 0], direcao: 'livre', gravidade: 0, escala: [0.8, 1.5], alpha: [0.35, 0], aditivo: false, raio: 0, cor: null }],
   // O Frenesi: brasas subindo do corpo e os olhos acesos.
   frenesi: [
     { textura: 'ponto', quantidade: 3, vidaMs: [500, 800], velocidade: [30, 60], direcao: 'cima', gravidade: -60, escala: [0.45, 0.05], alpha: [1, 0], aditivo: true, raio: 12, cor: 0xffb347, corFinal: 0xff3b1f },

@@ -1,7 +1,7 @@
 import { consumirAtaque, retirarVida } from '../../src/combat/reserva-necromante';
 import { invocar, processarFluxo } from '../../src/combat/efeitos-fluxo';
 import { describe, expect, it } from 'vitest';
-import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -21,6 +21,21 @@ import { GeradorDePatches, aplicarPatch } from '../../src/arena/patches';
 import { recolherXp } from '../apoio/xp';
 
 function obter<T>(v: T | null | undefined): T { if (v == null) throw Error('ausente'); return v; }
+
+it('a foice de Colheita atinge a frente e puxa uma célula, conservando o flanco de fora', () => {
+  const { ctx, estado, j, npc, eventos } = cena();
+  comKit(j, ['ceifa_de_almas']);
+  const presa = npc('na-frente'), flanco = npc('no-flanco');
+  flanco.y = flanco.py = j.y + 3;
+  flanco.x = flanco.px = j.x;
+  expect(iniciarAcao(estado, ctx, j, 'ceifa_de_almas', presa.id, eventos)).toBe(true);
+  estado.tick = obter(j.acao).lancamentoTick;
+  processarAcoes(estado, ctx, eventos);
+  const golpes = eventos.filter(e => e.t === 'impacto' && e.habilidadeId === 'ceifa_de_almas');
+  expect(golpes).toHaveLength(1);
+  expect(golpes[0]).toMatchObject({ alvoId: presa.id });
+  expect(presa.x).toBe(j.x + 1);
+});
 function cena() {
   const ctx = contexto(faseDeTexto(SALA_ABERTA), undefined, 'cooperativo');
   const estado = criarEstado({ faseId: 'teste', semente: 9 });

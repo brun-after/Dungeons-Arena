@@ -1,0 +1,244 @@
+{
+ "id": "investida_fogo",
+ "nome": "Cometa",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "area/linha",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "investida_fogo"
+  },
+  {
+   "tick": 24,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "investida_fogo"
+  },
+  {
+   "tick": 24,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_fogo",
+   "tipo": "avanco",
+   "fim": 24
+  },
+  {
+   "tick": 24,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "investida_fogo",
+   "dano": 28,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 24,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "investida_fogo",
+   "tipo": "queimando",
+   "fim": 160
+  },
+  {
+   "tick": 24,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida_fogo",
+   "tipo": "rastro_dano",
+   "fim": 145
+  },
+  {
+   "tick": 84,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "investida_fogo",
+   "tipo": "queimando",
+   "dano": 3,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 14,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 28,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 92,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 166,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 160,
+ "pixelsCorpos": {
+  "observador": 2582,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2389,
+  2559,
+  2270,
+  2281
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 14,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 28,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_dano",
+       "valor": 2,
+       "pct": 0,
+       "fim": 145
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1572,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 160
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 92,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_dano",
+       "valor": 2,
+       "pct": 0,
+       "fim": 145
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1569,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 160
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 166,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "a05af35682861ec9da49952138500c2f3db10c8a469692678fd2f24f9bb49d51",
+ "arquivo": "comuns/investida_fogo.webp"
+}

@@ -1,0 +1,215 @@
+{
+ "id": "marca_de_area",
+ "nome": "Marca sombria",
+ "classe": "guerreiro",
+ "preset": "cultista",
+ "grupo": "criaturas",
+ "forma": "area/quadrado",
+ "presets": [
+  "cultista",
+  "boss",
+  "rei_goblin",
+  "bruxa_do_pantano",
+  "dragao_das_ruinas",
+  "dragao_fogo",
+  "dragao_gelo",
+  "dragao_raio",
+  "dragao_veneno",
+  "necromante_ancestral",
+  "piromante_profano",
+  "o_apagador",
+  "hierofante"
+ ],
+ "rota": "Ação dirigida do preset cultista",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "marca_de_area"
+  },
+  {
+   "tick": 73,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "marca_de_area",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 73,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "marca_de_area",
+   "tipo": "dano_periodico",
+   "fim": 253
+  },
+  {
+   "tick": 133,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "marca_de_area",
+   "tipo": "dano_periodico",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 43,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 77,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 163,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 259,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 253,
+ "pixelsCorpos": {
+  "criatura": 2511,
+  "observador": 2673
+ },
+ "assinaturaPixels": [
+  2293,
+  2442,
+  2247,
+  2223
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 43,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 77,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1585,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "dano_periodico",
+       "valor": 2,
+       "pct": 0,
+       "fim": 253
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 163,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1583,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "dano_periodico",
+       "valor": 2,
+       "pct": 0,
+       "fim": 253
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 259,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "cultista",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2afed67b9efd00cdf20c5064717190f4b4162fa505c3478988a6b44dea83a3e7",
+ "arquivo": "criaturas/marca_de_area.webp"
+}

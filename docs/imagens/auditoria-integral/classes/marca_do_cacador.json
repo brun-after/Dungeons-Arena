@@ -1,0 +1,241 @@
+{
+ "id": "marca_do_cacador",
+ "nome": "Flecha marcadora",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "contato/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "marca_do_cacador"
+  },
+  {
+   "tick": 12,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "marca_do_cacador",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "marca_do_cacador",
+   "tipo": "marca_cacador",
+   "fim": 492
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "marca_do_cacador",
+   "tipo": "atravessar",
+   "fim": 60
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "marca_do_cacador",
+   "tipo": "exposto",
+   "fim": 492
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "marca_do_cacador",
+   "tipo": "silenciar",
+   "fim": 57
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 7,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 16,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 120,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 498,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 492,
+ "pixelsCorpos": {
+  "observador": 1794,
+  "hostil": 1202
+ },
+ "assinaturaPixels": [
+  2334,
+  2565,
+  2372,
+  2335
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 7,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "atravessar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 60
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marca_cacador",
+       "valor": 0,
+       "pct": 20,
+       "fim": 492
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 0.5,
+       "fim": 492
+      },
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 57
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 120,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marca_cacador",
+       "valor": 0,
+       "pct": 20,
+       "fim": 492
+      },
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 0.5,
+       "fim": 492
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 498,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "2eb862423c46a6044e200264f57d296731877e28b50fb51ef11656c0ed611466",
+ "arquivo": "classes/marca_do_cacador.webp"
+}

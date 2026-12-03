@@ -3803,7 +3803,7 @@
       "formulaCura": null,
       "alcanceCelulas": 4,
       "tipoArea": "cone",
-      "raioArea": 0,
+      "raioArea": 4,
       "custoRecurso": 6,
       "recargaMs": 10000,
       "conjuracaoMs": 400,
@@ -7541,7 +7541,7 @@
         "impacto": "pedra",
         "conjuracao": "chamas",
         "som": "golpe",
-        "assinatura": "pilar_de_fogo"
+        "assinatura": "incinerar"
       },
       "marcos": {
         "2": {

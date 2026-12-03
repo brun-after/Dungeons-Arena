@@ -4,13 +4,32 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { armadilhaDoBestiario } from '../bestiario-chao';
 import { visualDe } from '../visual-habilidade';
-import { brotar, feixe, ondaDeChoque, tween } from './blocos';
+import { brotar, feixe, ondaDeChoque, tremido, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { em } from './emissoes';
 import type { NomeTextura } from './pincel';
 import { ASSINATURAS } from './assinaturas';
 import { assinaturaDe } from './resolver';
+
+/** Gesto curto da mão: o fio se estica, a lasca reflete e o selo de silêncio se contrai. */
+export function prepararGestoDoBestiario(c: CenaVfx, id: string, origem: P): boolean {
+  if (id !== 'fio_cortante' && id !== 'lasca_de_espelho' && id !== 'toque_silente' && id !== 'agulha_mental') return false;
+  c.tocar({ ms: 145, desenhar(t, _ms, pincel) {
+    const q = c.tela(origem), x = q.x + 10, y = q.y - 8;
+    const alpha = (1 - t) * .9;
+    if (id === 'fio_cortante') {
+      pincel.esticar('feixe', {x:x-3,y:y+3}, {x:x+5+t*4,y:y-3}, 2.2, {cor:0xb7d8d4,alpha});
+    } else if (id === 'lasca_de_espelho') {
+      pincel.desenhar('estilhaco', x, y, {sx:.32, sy:.46, rot:.25+t*.7, cor:0xe0c9de, alpha});
+    } else if (id === 'agulha_mental') {
+      pincel.esticar('feixe', {x:x-4,y:y+5}, {x:x+5,y:y-5}, 2.5, {cor:0xd285cf,alpha});
+    } else {
+      pincel.desenhar('runa2', x, y, {sx:.39-t*.13, sy:.28, cor:0x9c8bb8, alpha});
+    }
+  }});
+  return true;
+}
 
 /** O fungo explode no solo mesmo que ninguém esteja nele. Os cantos seguem o quadrado efetivo. */
 export function esporosDoFungo(c: CenaVfx, centro: P, raio: number): void {
@@ -95,6 +114,19 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
     tween(c, { textura: 'estilhaco', de: ev, para: ponta, cor: 0xc8efdd, s: [0.55,0.09], ms: 110 });
   });
   bus.on('efeitoResultado', ev => {
+    if (ev.tipo === 'consumir' && ev.habilidadeId === 'incinerar' && ev.dano > 0) {
+      const alvo = pos(ev.alvoId);
+      if (alvo) for (const lado of [-1, 1]) {
+        const ponta = { x: alvo.x + lado * 0.32, y: alvo.y - 0.16 };
+        tween(diretor.cena(), { textura: 'chama2', de: ponta, para: alvo, s: [0.62, 0.13], sy: [0.9, 0.35], cor: 0xff9938, a: [0.9, 0], ms: 360, subir: -14 });
+      }
+    }
+    if (ev.cura > 0 && ev.presaDoDreno && (ev.habilidadeId === 'raio_vampirico' || ev.habilidadeId === 'cura_trevas')) {
+      const presa = pos(ev.presaDoDreno), portador = pos(ev.alvoId);
+      if (presa && portador) {
+        for (let i = 0; i < 4; i++) tween(diretor.cena(), { textura: 'gota_viva', de: tremido(presa), para: portador, s: [0.4, 0.3], a: [1, 0.6], cor: 0xd83040, ms: 360, atrasoMs: 80 + i * 50, curva: t => t * t, subir: -24 });
+      }
+    }
     if (ev.cura <= 0 || !ev.presaDaSeiva) return;
     const de = pos(ev.presaDaSeiva), ate = pos(ev.alvoId);
     if (de && ate) for (const atrasoMs of [0,65,130])
@@ -126,11 +158,25 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
   });
   bus.on('deslocado', ev => {
     const de = { x: ev.deX, y: ev.deY }, ate = { x: ev.paraX, y: ev.paraY };
-    if (ev.habilidadeId === 'leitura_atrair' && ev.causa === 'puxao') tween(diretor.cena(), { textura: 'elo', de, para: ate, cor: 0xd8bd9a, ms: 180, s: [0.5,0.19] });
+    if (ev.habilidadeId === 'leitura_atrair' && ev.causa === 'puxao') {
+      const c = diretor.cena();
+      for (let i = 0; i < 5; i++) {
+        const t = i / 5, elo = { x: de.x + (ate.x - de.x)*t, y: de.y + (ate.y - de.y)*t };
+        tween(c, { textura: 'elo', de: elo, para: ate, cor: 0xe5c5a4, ms: 250, s: [0.44,0.18] });
+      }
+    }
     if (ev.habilidadeId === 'salto_do_duende' && ev.causa === 'avanco') {
       const c = diretor.cena();
       const atrasoMs = diretor.deslizes.duracao('avanco', de, ate, ev.ms);
-      tween(c, { textura: 'onda_som', de: ate, noChao: true, s: [0.28,1.35], a: [1,0], cor: 0xf4a570, ms: 220, atrasoMs });
+      c.tocar({ ms: atrasoMs + 240, desenhar(_t, ms, pincel) {
+        if (ms < atrasoMs) return;
+        const t = (ms-atrasoMs)/240, q = c.chao(ate), raio = 4 + 14*t;
+        for (let i = 0; i < 8; i++) {
+          const a = i*Math.PI/4, b = a+.55;
+          const ponto = (ang: number) => ({x:q.x+raio*Math.cos(ang), y:q.y+raio*Math.sin(ang)*(c.iso?.52:1)});
+          pincel.esticar('feixe', ponto(a), ponto(b), 3, { cor: 0xe39a62, alpha: 1-t });
+        }
+      } });
     }
   });
 }

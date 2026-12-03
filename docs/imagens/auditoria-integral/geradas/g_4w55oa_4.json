@@ -1,0 +1,255 @@
+{
+ "id": "g_4w55oa_4",
+ "nome": "Seta lancinante de memória",
+ "classe": "mago",
+ "preset": null,
+ "grupo": "geradas",
+ "forma": "psiquico/projetil",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "id": "g_4w55oa_4"
+  },
+  {
+   "tick": 31,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "g_4w55oa_4"
+  },
+  {
+   "tick": 42,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "g_4w55oa_4",
+   "dano": 46,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_4w55oa_4",
+   "tipo": "exposto",
+   "fim": 298
+  },
+  {
+   "tick": 42,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_4w55oa_4",
+   "tipo": "efeito_atrasado",
+   "fim": 42
+  },
+  {
+   "tick": 78,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "g_4w55oa_4",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 78,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "g_4w55oa_4",
+   "tipo": "dano_direto",
+   "fim": 78
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 37,
+   "etapa": "Em voo"
+  },
+  {
+   "tick": 46,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 150,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 304,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 298,
+ "pixelsCorpos": {
+  "observador": 1734,
+  "hostil": 1203
+ },
+ "assinaturaPixels": [
+  2327,
+  2764,
+  2766,
+  2348,
+  2318
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 37,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 46,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1554,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 298
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 150,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1553,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 298
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 304,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1553,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "acaa9f2a14d0f07368269b5b84ede94a8c3467075c695ead576a91c86ee345ad",
+ "arquivo": "geradas/g_4w55oa_4.webp"
+}

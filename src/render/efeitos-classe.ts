@@ -65,7 +65,6 @@ export class EfeitosDeClasse {
       const cor = h ? visualDe(h).cor : 0xfff3c4;
       p.emitir('ultimate', onde.x, onde.y, cor);
       p.emitir('ultimate_eco', onde.x, onde.y, cor);
-      if (h?.elemento) p.emitir(presetDeImpacto(h.elemento), onde.x, onde.y, cor);
       this.o.impacto.pedir('ultimate', agora());
     });
     bus.on('impacto', (ev) => {

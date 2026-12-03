@@ -1,0 +1,250 @@
+{
+ "id": "circulo_de_amparo",
+ "nome": "Círculo de amparo",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "legadas",
+ "forma": "proprio/nenhuma",
+ "legado": "Migrada para campo_sagrado",
+ "rota": "Migrada para campo_sagrado · uso equipado na prova",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "circulo_de_amparo"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "circulo_de_amparo",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "circulo_de_amparo",
+   "tipo": "campo_cura",
+   "fim": 31
+  },
+  {
+   "tick": 31,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "circulo_de_amparo",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "circulo_de_amparo",
+   "tipo": "cura",
+   "fim": 31
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 399,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 393,
+ "pixelsCorpos": {
+  "observador": 2606,
+  "hostil": 1207,
+  "aliado": 1630
+ },
+ "assinaturaPixels": [
+  2131,
+  2257,
+  2180,
+  2133
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 5,
+     "hp": 47,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 5,
+     "hp": 50,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "circulo_de_amparo",
+     "fim": 393
+    }
+   ]
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 5,
+     "hp": 53,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 7,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "circulo_de_amparo",
+     "fim": 393
+    }
+   ]
+  },
+  {
+   "tick": 399,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 5,
+     "hp": 68,
+     "hpMax": 95,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "696dcd2e9ab1f9816d9c24f79e2a2fec207ada116693c28a9b40201a3e45b3d3",
+ "arquivo": "legadas/circulo_de_amparo.webp"
+}

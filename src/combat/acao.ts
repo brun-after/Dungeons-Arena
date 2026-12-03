@@ -45,7 +45,7 @@ import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
 import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
-import { celulaDoCompanheiro, temCompanheiro, ticksDoVooDoFalcao } from './companheiro';
+import { celulaDoCompanheiro, companheiroDe, temCompanheiro, ticksDoVooDoFalcao } from './companheiro';
 import { boteDoPet, feraAtivaDisponivel, marcaComOBasico, marcar, petDe, petDoCompanheiro } from './pets';
 import { gastarFolego, gastoDaSkill } from './feras';
 import { ehDaClasse } from '../progression/habilidades-classe';
@@ -133,14 +133,17 @@ export function fonteDaHabilidade(e: Entidade, ctx: ContextoSimulacao, tick: num
 }
 
 /**
- * Marco 22 (23/10/2026, D-089): de onde a habilidade parte. As do Aventureiro (fora o ataque básico, a espada) saem
- * do falcão quando ele está em campo: o projétil nasce nele e a área "em volta" é em volta dele. O alcance continua
- * medido a partir do Aventureiro (quem joga não precisa calcular onde o pássaro está).
+ * O Aventureiro realiza os próprios golpes básicos e as posturas no corpo. A fera disponível é a origem das
+ * habilidades lançadas à distância e das técnicas do companheiro. O alcance é medido a partir do Aventureiro.
  */
+export function emissorDaHabilidade(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Entidade {
+  if (hab.fenomeno || !temCompanheiro(ator) || !feraAtivaDisponivel(ator) || ehBasico(ator, hab.id)) return ator;
+  if (hab.id === 'retorno_ao_punho' || hab.politicaImpacto === 'proprio' && !hab.tags.includes('falcao')) return ator;
+  return companheiroDe(estado, ator) ?? ator;
+}
+
 export function origemDaHabilidade(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Celula {
-  // Ajuste de 24/10/2026 (D-091): o falcão tem alcance global. A habilidade sempre sai dele, esteja onde estiver; quem
-  // decide se dá para usar é o alcance contado do Aventureiro. O projétil voa do falcão até o alvo (paredes o param).
-  return (!hab.fenomeno && !ehBasico(ator, hab.id) ? celulaDoCompanheiro(estado, ator) : null) ?? celulaOcupada(ator);
+  return celulaOcupada(emissorDaHabilidade(estado, ator, hab));
 }
 
 /** D-102: ticks até a chegada do golpe de contato do falcão, zero para os outros golpes. */

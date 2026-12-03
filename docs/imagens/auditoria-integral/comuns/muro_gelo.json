@@ -1,0 +1,343 @@
+{
+ "id": "muro_gelo",
+ "nome": "Parede de gelo",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "comuns",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "muro_gelo"
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "muro_gelo",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "muro_gelo",
+   "tipo": "muralha_pedra",
+   "fim": 31
+  },
+  {
+   "tick": 31,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "muro_gelo",
+   "tipo": "reflexo",
+   "fim": 212
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 18,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 35,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 36,
+   "etapa": "Muralha formada na mira"
+  },
+  {
+   "tick": 139,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 275,
+   "etapa": "Chão após a expiração do campo"
+  },
+  {
+   "tick": 279,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 273,
+ "pixelsCorpos": {
+  "observador": 2524,
+  "hostil": 1204
+ },
+ "assinaturaPixels": [
+  2249,
+  2422,
+  2407,
+  2278,
+  2291,
+  2290
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 18,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 275,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 279,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "858b619777d7a5d402d71068fe1f7e50d1dd8980fb9d95bb8146ab449808f53d",
+ "arquivo": "comuns/muro_gelo.webp"
+}

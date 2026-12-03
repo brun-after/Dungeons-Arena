@@ -72,6 +72,7 @@ export class RastrosDeMovimento {
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number): void {
     bus.on('deslocado', (ev) => {
       if (ev.origemId !== ev.id) return;
+      if (ev.habilidadeId === 'recuo_fisico' || ev.habilidadeId === 'recuo_gelo' || ev.habilidadeId === 'recuo_psiquico') return;
       const ms = agora();
       const quem = estado().entidades.find((e) => e.id === ev.id);
       if (ev.causa === 'teleporte') {

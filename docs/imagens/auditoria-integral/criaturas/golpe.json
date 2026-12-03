@@ -1,0 +1,243 @@
+{
+ "id": "golpe",
+ "nome": "Golpe",
+ "classe": "guerreiro",
+ "preset": "goblin",
+ "grupo": "criaturas",
+ "forma": "contato/nenhuma",
+ "presets": [
+  "goblin",
+  "troll",
+  "lobo",
+  "boneco",
+  "peregrino",
+  "lobo_espiritual",
+  "sombra",
+  "sentinela",
+  "guerreiro_espectral",
+  "fada",
+  "espantalho",
+  "eco_arcano",
+  "servo_ossuario",
+  "falcao_companheiro",
+  "lobo_companheiro",
+  "urso_companheiro",
+  "esqueleto_profano",
+  "espectro",
+  "coruja_ancia",
+  "javali_espiritual",
+  "copia_ilusoria",
+  "falcao_espectral",
+  "duende_saltador",
+  "runista_medroso",
+  "ticaozinho",
+  "floquinho",
+  "zunzum",
+  "breuzinho",
+  "sonequinha",
+  "pedrico",
+  "estatua_de_gelo",
+  "torre_engrenada",
+  "cabo_voltaico",
+  "cogumelo_pulmao",
+  "casulo",
+  "braseiro",
+  "coluna_antiga",
+  "pilar_de_cristal",
+  "pedregulho",
+  "reflexo_do_sonho"
+ ],
+ "rota": "Ação dirigida do preset goblin",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "golpe"
+  },
+  {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "golpe",
+   "dano": 20,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 37,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "golpe",
+   "tipo": "sangrando",
+   "fim": 277
+  },
+  {
+   "tick": 97,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "golpe",
+   "tipo": "sangrando",
+   "dano": 1,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 22,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 41,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 145,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 283,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 277,
+ "pixelsCorpos": {
+  "criatura": 1483,
+  "observador": 2628
+ },
+ "assinaturaPixels": [
+  2281,
+  2262,
+  2265,
+  2261
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1580,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1579,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 283,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "goblin",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 1576,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "665a555a905f9b8acdaffe890bf5de2c946b825dd93fc5699c80b0baa0870fa0",
+ "arquivo": "criaturas/golpe.webp"
+}

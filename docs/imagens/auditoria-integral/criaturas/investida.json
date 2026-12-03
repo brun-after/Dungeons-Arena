@@ -1,0 +1,227 @@
+{
+ "id": "investida",
+ "nome": "Investida",
+ "classe": "guerreiro",
+ "preset": "orc",
+ "grupo": "criaturas",
+ "forma": "area/linha",
+ "presets": [
+  "orc",
+  "lobo"
+ ],
+ "legado": "Migrada para investida_fisico",
+ "rota": "Ação dirigida do preset orc",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "investida"
+  },
+  {
+   "tick": 22,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "investida"
+  },
+  {
+   "tick": 22,
+   "t": "efeitoAplicado",
+   "alvo": "criatura",
+   "id": "investida",
+   "tipo": "avanco",
+   "fim": 22
+  },
+  {
+   "tick": 22,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
+   "absorvidoEscudo": 0,
+   "id": "investida",
+   "dano": 79,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 22,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "investida",
+   "tipo": "sangrando",
+   "fim": 262
+  },
+  {
+   "tick": 82,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "investida",
+   "tipo": "sangrando",
+   "dano": 2,
+   "cura": 0
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 13,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 26,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 130,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 268,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 262,
+ "pixelsCorpos": {
+  "criatura": 4737,
+  "observador": 2695
+ },
+ "assinaturaPixels": [
+  2272,
+  2289,
+  2260,
+  2264
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 13,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 26,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1521,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 262
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 130,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1519,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 262
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 268,
+   "corpos": [
+    {
+     "id": "criatura",
+     "preset": "orc",
+     "x": 6,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7,
+     "y": 6,
+     "hp": 1513,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "d7d41f2dd9c6aafa76758cb44ac556e49c4f4a965c2a1a059a6a51f996423946",
+ "arquivo": "criaturas/investida.webp"
+}

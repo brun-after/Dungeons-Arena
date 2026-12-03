@@ -10,7 +10,7 @@ export const RASTROS_DO_ARSENAL: Readonly<Record<string,readonly Emissao[]>> = {
   arma_espada:[marca('arco_golpe',185,0.46,-4,0)],
   arma_besta:[marca('lasca',105,0.22,1,32,{esticar:0.12})],
   arma_composto:[marca('onda_som',150,0.30,0,0,{escala:[0.13,0.34],aditivo:true})],
-  arma_arcocurto:[marca('faisca',82,0.25,0,0,{abertura:0.28,quantidade:2})],
+  arma_arcocurto:[marca('lasca',55,0.09,0,12,{cor:0x97836b,alpha:[0.23,0]})],
   arma_arco:[marca('flecha',155,0.43,0,0,{alpha:[0.40,0]})],
   arma_elfico:[marca('folha',390,0.28,5,46,{abertura:0.5})],
   arma_chifre:[marca('fumaca2',215,0.24,-3,25,{escala:[0.16,0.37]})],
@@ -28,6 +28,6 @@ export const RASTROS_DO_ARSENAL: Readonly<Record<string,readonly Emissao[]>> = {
   arma_duplo:[marca('arco_golpe',165,0.31,-7,0,{quantidade:2,abertura:0.66})],
   arma_arpeu:[marca('elo',260,0.30,0,28,{velocidade:[0,0],escala:[0.30,0.25]})],
   arma_falcoeiro:[marca('pena',320,0.35,6,48)],
-  arma_serrilhado:[marca('estilhaco',150,0.32,12,86,{quantidade:2,abertura:0.44})],
+  arma_serrilhado:[marca('estilhaco',65,0.16,6,18,{quantidade:1,abertura:0.3})],
   arma_bumerangue:[marca('arco_golpe',185,0.29,-4,12,{alpha:[0.45,0]})],
 };

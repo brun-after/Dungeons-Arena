@@ -163,6 +163,7 @@ export type EventoSimulacao =
   | { t: 'marcoDeClasse'; tick: number; id: EntidadeId; marco: string; celulas: { x: number; y: number }[]; itemId?: string }
   | {
       t: 'impacto';
+      giroDaArma?: boolean;
       saltoDeId?: EntidadeId;
       tick: number;
       acaoId: number;
@@ -267,7 +268,7 @@ export type EventoSimulacao =
   | { t: 'armadilhaRevelada'; tick: number; id: EntidadeId; armadilhaId: number; x: number; y: number }
   | { t: 'armadilhaDesarmada'; tick: number; id: EntidadeId; armadilhaId: number; sucesso: boolean }
   /** Marco 8A: o que um efeito periódico ou instantâneo fez (números na tela). */
-  | { t: 'efeitoResultado'; executou?: boolean; de?: Celula; presaDaSeiva?: EntidadeId; tick: number; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; dano: number; cura: number; mana: number }
+  | { t: 'efeitoResultado'; executou?: boolean; de?: Celula; presaDaSeiva?: EntidadeId; presaDoDreno?: EntidadeId; tick: number; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; dano: number; cura: number; mana: number }
   | { t: 'morreu'; tick: number; id: EntidadeId; porId: EntidadeId | null; preset?: string }
   | { t: 'xpGanho'; tick: number; id: EntidadeId; xp: number }
   | { t: 'iaNotou'; tick: number; id: EntidadeId; alvoId: EntidadeId; hesitacaoAteTick: number }

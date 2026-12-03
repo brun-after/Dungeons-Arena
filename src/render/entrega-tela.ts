@@ -5,12 +5,15 @@
 // peça pesada e brilhante) e os grãos (uma nuvem de pedrinhas). A posição vem de `pontoEm`, a mesma do núcleo.
 
 import { Container, Graphics } from 'pixi.js';
+import { arcoEletrico, desenharPecaDoLivro } from './materia-da-entrega';
 import { pontoEm } from '../combat/entrega/rota';
 import type { Habilidade } from '../combat/habilidades';
 import type { EstadoJogo, Projetil } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { crescimentoDoFungo, desenharFungo, ehFungo } from './bestiario-chao';
+import { desenharFlechaEmVoo } from './flecha-em-voo';
+import { corpoLeveDoLivro, desenharCorpoLeveDoLivro } from './corpos-livros-comuns';
 import { desenharEstadosComuns } from './estados-comuns';
 import { ehArmadilhaDeLivro } from './armadilhas-visual';
 import { ChaoDaEntrega } from './chao-da-entrega';
@@ -61,8 +64,9 @@ export class EntregaNaTela {
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => Ponto, visivel: (e: Entidade) => boolean): void {
     this.chao.clear();
     this.ar.clear();
-    desenharEstadosDoBestiario(this.ar, estado, e => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); }, visivel, this.o.reduzido() ? 0 : agoraMs);
-    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel);
+    const chao = (e: Entidade) => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); };
+    desenharEstadosDoBestiario(this.ar, estado, chao, visivel, this.o.reduzido() ? 0 : agoraMs);
+    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel, chao);
     for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
     for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);
     // 21/11/2026: o chão da entrega com a matéria do elemento (cristais, brasa, bolhas), não um clarão chapado.
@@ -122,6 +126,25 @@ export class EntregaNaTela {
       this.ar.circle(a.x, a.y, CELULA_PX * 0.12).fill({ color: clarear(c.cor, 0.7), alpha: 0.5 + 0.3 * Math.sin(agoraMs / 80) });
     }
     if (esperando) return;
+    if (p.habilidadeId === 'explosao_fisico') {
+      const a = centroDaCelula(p.x, p.y);
+      for (const lado of [-1,1]) this.chao.poly([a.x-4,a.y+lado*4,a.x+3,a.y+lado*7,a.x+9,a.y+lado*3])
+        .stroke({ color:0x93785f, width:2.2 });
+      return;
+    }
+    if (['chuva_fisico', 'lance_raio', 'lance_gelo', 'lance_terra'].includes(p.habilidadeId)) {
+      const ultimo = pontoEm(r, Math.max(0, (p.t ?? 0) - 0.03));
+      if (r.tipo === 'queda') this.circuloNoChao(r.dx, r.dy, 0.55, c.cor, agoraMs, 'runas', 0.45);
+      desenharPecaDoLivro(this.ar, p.habilidadeId, this.noAr(p.x, p.y, z), this.noAr(ultimo.x, ultimo.y, ultimo.z), Math.floor(agoraMs / 55));
+      return;
+    }
+    if (corpoLeveDoLivro(p.habilidadeId)) {
+      const pos = this.noAr(p.x, p.y, z);
+      const ultima = pontoEm(r, Math.max(0, (p.t ?? 0) - .02));
+      const anterior = this.noAr(ultima.x, ultima.y, ultima.z);
+      desenharCorpoLeveDoLivro(this.ar, p.habilidadeId, pos, { x: pos.x-anterior.x, y: pos.y-anterior.y }, agoraMs / 120);
+      return;
+    }
     // A sombra no chão do que voa alto e o aviso de onde o céu cai.
     if (r.tipo === 'queda' || (r.tipo === 'parabola' && z > 0.05)) {
       const chao = centroDaCelula(p.x, p.y);
@@ -129,10 +152,18 @@ export class EntregaNaTela {
       this.chao.circle(chao.x, chao.y, CELULA_PX * (0.4 - 0.22 * k)).fill({ color: 0x000000, alpha: 0.35 - 0.2 * k });
     }
     if (r.tipo === 'queda') {
+      if (p.habilidadeId === 'chuva_de_flechas') {
+        const ponto = this.noAr(p.x, p.y, z);
+        const chao = centroDaCelula(r.dx, r.dy);
+        this.chao.circle(chao.x, chao.y, CELULA_PX * .36).stroke({ color: 0xc7ab78, width: 1, alpha: .55 });
+        for (const lado of [-1, 0, 1]) desenharFlechaEmVoo(this.ar, ponto.x + lado * 10 - z * 2, ponto.y - Math.abs(lado) * 6, 1.32, 'madeira');
+        return;
+      }
       this.circuloNoChao(r.dx, r.dy, 0.55 + (p.t ?? 0) * 0.5, c.cor, agoraMs, 'runas', 0.4 + 0.6 * (p.t ?? 0));
       const topo = this.noAr(p.x, p.y, z);
       const fim = this.noAr(p.x, p.y, Math.max(0, z - 1.2));
-      this.ar.moveTo(topo.x, topo.y).lineTo(fim.x, fim.y).stroke({ width: 4, color: clarear(c.cor, 0.5), alpha: 0.8 });
+      if (c.h.id === 'chuva_raio') arcoEletrico(this.ar, { x: topo.x - 6, y: topo.y - 20 }, fim, c.cor, Math.floor(agoraMs/55) + p.id);
+      else this.ar.moveTo(topo.x, topo.y).lineTo(fim.x, fim.y).stroke({ width: 4, color: clarear(c.cor, 0.5), alpha: 0.8 });
     }
     if (r.tipo === 'coluna') {
       this.circuloNoChao(r.dx, r.dy, 0.6, c.cor, agoraMs, 'runas', 0.5 + 0.5 * (p.t ?? 0));
@@ -156,6 +187,14 @@ export class EntregaNaTela {
     }
     // O corpo: a peça grande e pesada; a nuvem de grãos; o retorno que traz vida.
     const aqui = this.noAr(p.x, p.y, z);
+    if (c.h.id === 'fragmentos_gelo') {
+      const antes = this.noAr(p.x - p.dirX * 0.4, p.y - p.dirY * 0.4, z);
+      const angulo = Math.atan2(aqui.y - antes.y, aqui.x - antes.x);
+      const dx = Math.cos(angulo), dy = Math.sin(angulo);
+      this.ar.poly([aqui.x + dx*6, aqui.y + dy*6, aqui.x - dx*4 - dy*1.6, aqui.y - dy*4 + dx*1.6, aqui.x - dx*5 + dy, aqui.y - dy*5 - dx]).fill(0x9ed9ee);
+      this.ar.moveTo(aqui.x - dx*3, aqui.y - dy*3).lineTo(aqui.x + dx*5, aqui.y + dy*5).stroke({ width: 0.8, color: 0xedfcff });
+      return;
+    }
     if (e?.corpo === 'grande') {
       this.ar.circle(aqui.x, aqui.y, CELULA_PX * 0.42).fill({ color: c.cor, alpha: 0.35 });
       this.ar.circle(aqui.x, aqui.y, CELULA_PX * 0.28).fill({ color: clarear(c.cor, 0.35), alpha: 0.85 });
@@ -182,6 +221,10 @@ export class EntregaNaTela {
     const alvo = c.ponta.alvoId ? estado.entidades.find((x) => x.id === c.ponta?.alvoId) : undefined;
     const ate = alvo && alvo.x === c.ponta.x && alvo.y === c.ponta.y ? posicao(alvo) : c.ponta;
     const b = this.noAr(ate.x, ate.y, 0.1);
+    if (k.h.id === 'feixe_raio') {
+      arcoEletrico(this.ar, a, b, k.cor, this.o.reduzido() ? 0 : Math.floor(agoraMs/60));
+      return;
+    }
     const exposicao = alvo ? (c.exposicao[alvo.id] ?? 0) / 60 : 0;
     const respira = 1 + 0.18 * Math.sin(agoraMs / 70);
     const largura = (k.h.id.startsWith('fio_') ? 2 + 2 * exposicao : 5 + 4 * exposicao) * respira;

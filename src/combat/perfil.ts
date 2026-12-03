@@ -98,7 +98,7 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
     if (def?.leituras) {
       if (leitura) {
         juntar(formaDoEixo(leitura.eixo), f.faixa);
-        if (leitura.efeitos.length > 0) leituras.push({ estilo: f.estilo.id, faixa: f.faixa });
+        if (leitura.efeitos.length > 0 || leitura.ajustes || leitura.aoAbater?.length) leituras.push({ estilo: f.estilo.id, faixa: f.faixa });
       }
     } else if (def?.eixos) {
       if (def.eixos.includes(principal)) juntar(formaDoEixo(principal), f.faixa);
@@ -109,7 +109,8 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
   const quando = tick ?? ultimoTickDeUso(bolsa);
   const runa = runaDoAtor(ctx, ator, id, quando);
   // Marco 40 (D-157): a skill comum com papel leva a faixa da sintonia com o elemento dela.
-  const sintonia = !runa && def?.base.papel ? Math.max(0, Math.min(10, Math.round(vinculoDe(ctx, ator, quando)[def.base.elemento ?? 'fisico'] * 10))) : undefined;
+  const afinidade = !runa && def?.base.papel ? vinculoDe(ctx, ator, quando)[def.base.elemento ?? 'fisico'] : undefined;
+  const sintonia = afinidade === undefined ? undefined : Math.max(0, Math.min(10, Math.round(afinidade * 10)));
   // D-160: os fios de elemento (o par) e a fusão dos dois estilos mais fortes.
   const fios = ehUltimate ? fiosDoAtor(ctx, ator, quando) : null;
   return formatarChave({ id, rank: conhecida?.rank ?? 1, caminhos: conhecida?.caminhos ?? [], mods, variantes: variantesDoAtor(ctx, ator, def, tick), ...(formas.length > 0 && { formas }), ...(leituras.length > 0 && { leituras }), ...(fios && { fios }), ...(sintonia !== undefined && { sintonia }), ...(runa && { runa }) });

@@ -109,7 +109,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     const alvo = posicao(ev.alvoId);
     for (const s of ev.sinergias) {
       const texto = t(`sinergia.${s}` as ChaveTexto);
-      if (alvo) numeros.mostrar(texto, 'critico', alvo.x, alvo.y, o.agora(), ESCALONAMENTO_MS);
+      if (alvo) numeros.mostrar(texto, 'tecnica', alvo.x, alvo.y, o.agora(), ESCALONAMENTO_MS);
       if (ev.fonteId === idLocal || ev.alvoId === idLocal) hud.registrar(t('log.sinergia', { nome: texto, alvo: nome(ev.alvoId) }));
     }
   });

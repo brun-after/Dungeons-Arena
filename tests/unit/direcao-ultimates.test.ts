@@ -37,6 +37,15 @@ function cena(classe = 'mago') {
 }
 
 describe('espaço, equipe e instante de cada resultado', () => {
+  it.each([false, true])('o espectro nasce no fim do traço ou ao lado da mira ocupada (%s)', ocupado => {
+    const { estado, usar, hostil } = cena();
+    const mira = { x: 7, y: 5 };
+    if (ocupado) hostil('guarda', mira.x, mira.y);
+    usar('fusao_invocacao_no_fim', mira);
+    const espectro = exigir(estado.entidades.find(e => e.invocacao?.donoId === 'a'), 'espectro');
+    expect(Math.max(Math.abs(espectro.x - mira.x), Math.abs(espectro.y - mira.y))).toBe(ocupado ? 1 : 0);
+  });
+
   it.each([...CONTEUDO.ultimates.keys()])('emite a abertura na liberação de %s inclusive para as reservas do catálogo', id => {
     const { hostil, eventos, usar } = cena();
     const inimigo = hostil('presa', 5, 5);

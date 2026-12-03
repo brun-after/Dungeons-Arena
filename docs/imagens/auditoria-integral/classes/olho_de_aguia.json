@@ -1,0 +1,266 @@
+{
+ "id": "olho_de_aguia",
+ "nome": "Olho da tempestade",
+ "classe": "arqueiro",
+ "preset": null,
+ "grupo": "classes",
+ "forma": "proprio/nenhuma",
+ "rota": "Lançamento pelo portador",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "olho_de_aguia"
+  },
+  {
+   "tick": 12,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "olho_de_aguia",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "olho_de_aguia",
+   "tipo": "ab_recarga",
+   "fim": 372
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "olho_de_aguia",
+   "tipo": "critico_garantido",
+   "fim": 372
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "olho_de_aguia",
+   "tipo": "atravessar",
+   "fim": 48
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "olho_de_aguia",
+   "tipo": "ab_alcance",
+   "fim": 372
+  },
+  {
+   "tick": 12,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "olho_de_aguia",
+   "tipo": "reflexo",
+   "fim": 192
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 7,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 16,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 120,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 378,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 372,
+ "pixelsCorpos": {
+  "observador": 1546,
+  "hostil": 1208
+ },
+ "assinaturaPixels": [
+  2070,
+  2427,
+  2114,
+  2133
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 7,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 16,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 30,
+       "fim": 372
+      },
+      {
+       "tipo": "critico_garantido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 372
+      },
+      {
+       "tipo": "atravessar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 48
+      },
+      {
+       "tipo": "ab_alcance",
+       "valor": 1,
+       "pct": 0,
+       "fim": 372
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 192
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 120,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 30,
+       "fim": 372
+      },
+      {
+       "tipo": "critico_garantido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 372
+      },
+      {
+       "tipo": "ab_alcance",
+       "valor": 1,
+       "pct": 0,
+       "fim": 372
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 192
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 378,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "76e5e39a57a38b9a6d309b8c73f03f5f57592f4bd53a2db88a7fee6648113051",
+ "arquivo": "classes/olho_de_aguia.webp"
+}

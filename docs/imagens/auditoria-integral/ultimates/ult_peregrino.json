@@ -1,0 +1,370 @@
+{
+ "id": "ult_peregrino",
+ "nome": "Peregrino",
+ "classe": "guerreiro",
+ "preset": null,
+ "grupo": "ultimates",
+ "forma": "area/linha",
+ "par": [
+  "retorno_ao_punho",
+  "investida_de_escudo"
+ ],
+ "reserva": true,
+ "rota": "Ultimate com medidor cheio · reserva sem par nos kits; par técnico equipado",
+ "ok": true,
+ "inicio": 1,
+ "eventos": [
+  {
+   "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "ult_peregrino"
+  },
+  {
+   "tick": 20,
+   "t": "deslocado",
+   "acaoId": 1,
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 6,
+    "y": 6
+   },
+   "id": "ult_peregrino"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_peregrino",
+   "tipo": "avanco",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_peregrino",
+   "tipo": "campo_cura",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_peregrino",
+   "tipo": "rastro_efeito",
+   "fim": 322
+  },
+  {
+   "tick": 20,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
+   "id": "ult_peregrino"
+  },
+  {
+   "tick": 20,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_peregrino",
+   "dano": 0,
+   "cura": 8,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_peregrino",
+   "tipo": "atordoar",
+   "fim": 35
+  },
+  {
+   "tick": 20,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "ult_peregrino",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_peregrino",
+   "tipo": "cura",
+   "fim": 20
+  },
+  {
+   "tick": 20,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "ult_peregrino",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 20,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "ult_peregrino",
+   "tipo": "cura",
+   "fim": 20
+  }
+ ],
+ "quadros": [
+  {
+   "tick": 12,
+   "etapa": "Conjuração"
+  },
+  {
+   "tick": 24,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 128,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 328,
+   "etapa": "Após o fim"
+  }
+ ],
+ "estadoAte": 322,
+ "pixelsCorpos": {
+  "observador": 2646,
+  "hostil": 1207,
+  "aliado": 1878
+ },
+ "assinaturaPixels": [
+  2217,
+  2485,
+  2303,
+  2271
+ ],
+ "estadosDosQuadros": [
+  {
+   "tick": 12,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 24,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 914,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_efeito",
+       "valor": 0,
+       "pct": 0,
+       "fim": 322
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 35
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "ult_peregrino",
+     "fim": 322
+    }
+   ]
+  },
+  {
+   "tick": 128,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 917,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "rastro_efeito",
+       "valor": 0,
+       "pct": 0,
+       "fim": 322
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "ult_peregrino",
+     "fim": 322
+    }
+   ]
+  },
+  {
+   "tick": 328,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 6,
+     "y": 6,
+     "hp": 929,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 7,
+     "y": 7,
+     "hp": 918,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  }
+ ],
+ "clienteSha256": "b240e874c6ae7ec3c773dfb6d764eb042be89ae9f8555c8d5d4c6fa385b41024",
+ "imagemSha256": "88f045a3fe47013490a795650dee3f2e1afaf672d9204d57813076b151930dad",
+ "arquivo": "ultimates/ult_peregrino.webp"
+}
