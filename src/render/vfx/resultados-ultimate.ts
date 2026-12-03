@@ -29,11 +29,17 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
     }
   });
   bus.on('efeitoAplicado', ev => {
-    if (!ev.habilidadeId?.startsWith('ult_') || ev.ateTick <= ev.tick) return;
+    if (ev.ateTick <= ev.tick || !ev.habilidadeId) return;
+    if (!ev.habilidadeId.startsWith('ult_') && ev.habilidadeId !== 'fusao_borda') return;
     const p = pos(ev.alvoId);
     if (!p) return;
     const ms = (ev.ateTick - ev.tick) * DT_MS;
-    if ((ev.tipo === 'enraizado' || ev.tipo === 'sem_movimento') && ['ult_carcere', 'ult_carcere_1', 'ult_carcereiros', 'ult_santuario', 'ult_execucao_presa'].includes(ev.habilidadeId)) {
+    if (ev.habilidadeId === 'fusao_borda' && ev.tipo === 'enraizado') {
+      diretor.gesto(c => {
+        for (const lado of [-1, 1]) tween(c, { textura: 'elo', de: { x: p.x + lado * 0.5, y: p.y }, para: p, s: [0.62, 0.3], a: [1, 0.75], cor: 0xddb966, ms: 140 });
+        circuloNoChao(c, () => pos(ev.alvoId), 'algema', 0xddb966, 0.8, ms, 0);
+      }, { de: null, em: p, cor: 0xddb966 });
+    } else if ((ev.tipo === 'enraizado' || ev.tipo === 'sem_movimento') && ['ult_carcere', 'ult_carcere_1', 'ult_carcereiros', 'ult_santuario', 'ult_execucao_presa'].includes(ev.habilidadeId)) {
       diretor.gesto(c => { circuloNoChao(c, () => pos(ev.alvoId), 'algema', 0xf0d8ac, 0.94, ms, 0); }, { de: null, em: p, cor: 0xf0d8ac });
     } else if (ev.tipo === 'escudo' && ['ult_avanco_blindado', 'ult_bastiao_1', 'ult_muralha_viva'].includes(ev.habilidadeId)) {
       diretor.gesto(c => { cupula(c, () => pos(ev.alvoId), 0xf7deb0, 450, 0.84); }, { de: null, em: p, cor: 0xf7deb0 });
@@ -67,7 +73,13 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
   });
   bus.on('faseLancada', ev => {
     const p = ev.origem;
-    if (ev.habilidadeId === 'ult_execucao_presa_1') {
+    if (ev.habilidadeId === 'fusao_borda') {
+      diretor.gesto(c => {
+        for (const cel of ev.celulas) {
+          tween(c, { textura: 'elo', de: cel, noChao: true, s: [0.12, 0.43], a: [0.65, 0], cor: 0xc9a24a, ms: 230 });
+        }
+      }, { de: null, em: ev.mira, cor: 0xc9a24a });
+    } else if (ev.habilidadeId === 'ult_execucao_presa_1') {
       diretor.gesto(c => { cair(c, ev.mira, 'lamina', 0xf1e3c5, { altura: 2, ms: 130, tamanho: 1.6 }); }, { de: null, em: ev.mira, cor: 0xf1e3c5 });
     } else if (ev.habilidadeId === 'ult_contragolpe_1' && estado().entidades.find(e => e.id === ev.fonteId)?.efeitos.some(f => f.tipo === 'guardar_absorvido' && f.valor > 0 && f.ateTick > ev.tick)) {
       diretor.gesto(c => { ondaDeChoque(c, p, 0xe6d1aa, 2, 330); }, { de: null, em: p, cor: 0xe6d1aa });

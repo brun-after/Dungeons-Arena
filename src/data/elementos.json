@@ -8,7 +8,16 @@
       "icone": "fogo",
       "formas": { "projetil": 3, "quadrado": 3, "linha": 2, "ao_redor": 1, "contato": 1, "cone": 2 },
       "visual": { "conjuracao": "chamas", "viagem": "brasas", "impacto": "explosao", "som": "explosao" },
-      "nomes": { "nucleos": ["Brasa", "Chama", "Labareda", "Fornalha", "Centelha"], "qualidades": ["ardente", "rubra", "voraz", "do braseiro", "incandescente"] }
+      "nomes": { "nucleos": ["Brasa", "Chama", "Labareda", "Fornalha", "Centelha"], "qualidades": ["ardente", "rubra", "voraz", "bruxuleante", "incandescente"],
+        "porForma": {
+          "contato": ["Garra {qualidade} de cinzas", "Palma {qualidade} de fogo"],
+          "projetil": ["Esfera {qualidade} de brasa", "Seta {qualidade} de fogo"],
+          "quadrado": ["Chuva {qualidade} de cinzas", "Fornalha {qualidade} de carvão"],
+          "linha": ["Fenda {qualidade} de fogo", "Estria {qualidade} de brasas"],
+          "cone": ["Língua {qualidade} de fogo", "Rajada {qualidade} de brasas"],
+          "ao_redor": ["Coroa {qualidade} de fogo", "Roda {qualidade} de brasas"]
+        }
+      }
     },
     {
       "id": "gelo",
@@ -17,7 +26,16 @@
       "icone": "gelo",
       "formas": { "projetil": 3, "quadrado": 2, "linha": 3, "ao_redor": 2, "contato": 1, "cone": 2 },
       "visual": { "conjuracao": "brilho", "viagem": "rastro", "impacto": "cristais", "som": "magia" },
-      "nomes": { "nucleos": ["Geada", "Lança", "Nevasca", "Cristal", "Inverno"], "qualidades": ["gélida", "cortante", "do norte", "silenciosa", "pálida"] }
+      "nomes": { "nucleos": ["Geada", "Lança", "Nevasca", "Cristal", "Inverno"], "qualidades": ["gélida", "cortante", "boreal", "silenciosa", "pálida"],
+        "porForma": {
+          "contato": ["Garra {qualidade} de gelo", "Palma {qualidade} de geada"],
+          "projetil": ["Agulha {qualidade} de gelo", "Lança {qualidade} de cristal"],
+          "quadrado": ["Nevasca {qualidade} de agulhas", "Chuva {qualidade} de granizo"],
+          "linha": ["Fenda {qualidade} de geada", "Estria {qualidade} de gelo"],
+          "cone": ["Rajada {qualidade} de gelo", "Lufada {qualidade} de neve"],
+          "ao_redor": ["Coroa {qualidade} de geada", "Roda {qualidade} de granizo"]
+        }
+      }
     },
     {
       "id": "raio",
@@ -26,7 +44,16 @@
       "icone": "raio",
       "formas": { "projetil": 3, "quadrado": 1, "linha": 3, "ao_redor": 1, "contato": 2, "cone": 1 },
       "visual": { "conjuracao": "faiscas", "viagem": "faiscas", "impacto": "relampago", "som": "magia" },
-      "nomes": { "nucleos": ["Faísca", "Trovão", "Relâmpago", "Descarga", "Corisco"], "qualidades": ["estrondosa", "veloz", "da tempestade", "ofuscante", "errante"] }
+      "nomes": { "nucleos": ["Faísca", "Trovão", "Relâmpago", "Descarga", "Corisco"], "qualidades": ["estrondosa", "veloz", "trovejante", "ofuscante", "errante"],
+        "porForma": {
+          "contato": ["Palma {qualidade} de trovão", "Picada {qualidade} de faísca"],
+          "projetil": ["Seta {qualidade} de relâmpago", "Esfera {qualidade} de plasma"],
+          "quadrado": ["Tormenta {qualidade} de raios", "Chuva {qualidade} de coriscos"],
+          "linha": ["Linha {qualidade} de plasma", "Fenda {qualidade} de trovão"],
+          "cone": ["Rajada {qualidade} de coriscos", "Língua {qualidade} de raios"],
+          "ao_redor": ["Coroa {qualidade} de plasma", "Roda {qualidade} de faíscas"]
+        }
+      }
     },
     {
       "id": "veneno",
@@ -35,7 +62,16 @@
       "icone": "veneno",
       "formas": { "projetil": 3, "quadrado": 3, "linha": 1, "ao_redor": 2, "contato": 2, "cone": 2 },
       "visual": { "conjuracao": "bolhas", "viagem": "rastro", "impacto": "bolhas", "som": "projetil" },
-      "nomes": { "nucleos": ["Peçonha", "Miasma", "Ferrão", "Toxina", "Musgo"], "qualidades": ["pútrida", "lenta", "do pântano", "amarga", "rastejante"] }
+      "nomes": { "nucleos": ["Peçonha", "Miasma", "Ferrão", "Toxina", "Musgo"], "qualidades": ["pútrida", "lenta", "acre", "amarga", "rastejante"],
+        "porForma": {
+          "contato": ["Picada {qualidade} de víbora", "Garra {qualidade} de peçonha"],
+          "projetil": ["Agulha {qualidade} de cicuta", "Seta {qualidade} de toxina"],
+          "quadrado": ["Nuvem {qualidade} de esporos", "Poça {qualidade} de cicuta"],
+          "linha": ["Estria {qualidade} de veneno", "Linha {qualidade} de cicuta"],
+          "cone": ["Baforada {qualidade} de peçonha", "Rajada {qualidade} de esporos"],
+          "ao_redor": ["Coroa {qualidade} de toxinas", "Roda {qualidade} de miasma"]
+        }
+      }
     },
     {
       "id": "psiquico",
@@ -44,7 +80,16 @@
       "icone": "olho",
       "formas": { "projetil": 2, "quadrado": 2, "linha": 2, "ao_redor": 2, "contato": 2, "cone": 1 },
       "visual": { "conjuracao": "runas", "viagem": "rastro", "impacto": "estrelas", "som": "magia" },
-      "nomes": { "nucleos": ["Eco", "Pesadelo", "Sussurro", "Vertigem", "Visão"], "qualidades": ["insana", "oculta", "da mente", "lancinante", "sem fim"] }
+      "nomes": { "nucleos": ["Eco", "Pesadelo", "Sussurro", "Vertigem", "Visão"], "qualidades": ["insana", "oculta", "inquietante", "lancinante", "perene"],
+        "porForma": {
+          "contato": ["Palma {qualidade} de vertigem", "Garra {qualidade} de pesadelo"],
+          "projetil": ["Agulha {qualidade} de delírio", "Seta {qualidade} de memória"],
+          "quadrado": ["Trama {qualidade} de pesadelos", "Rede {qualidade} de delírios"],
+          "linha": ["Fenda {qualidade} de memória", "Linha {qualidade} de delírio"],
+          "cone": ["Rajada {qualidade} de sussurros", "Lufada {qualidade} de pesadelos"],
+          "ao_redor": ["Coroa {qualidade} de visões", "Roda {qualidade} de ecos"]
+        }
+      }
     },
     {
       "id": "terra",

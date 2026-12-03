@@ -4,7 +4,7 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { armadilhaDoBestiario } from '../bestiario-chao';
 import { visualDe } from '../visual-habilidade';
-import { brotar, feixe, ondaDeChoque, tween } from './blocos';
+import { brotar, feixe, ondaDeChoque, tremido, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { em } from './emissoes';
@@ -95,6 +95,12 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
     tween(c, { textura: 'estilhaco', de: ev, para: ponta, cor: 0xc8efdd, s: [0.55,0.09], ms: 110 });
   });
   bus.on('efeitoResultado', ev => {
+    if (ev.cura > 0 && ev.presaDoDreno && (ev.habilidadeId === 'raio_vampirico' || ev.habilidadeId === 'cura_trevas')) {
+      const presa = pos(ev.presaDoDreno), portador = pos(ev.alvoId);
+      if (presa && portador) {
+        for (let i = 0; i < 4; i++) tween(diretor.cena(), { textura: 'gota_viva', de: tremido(presa), para: portador, s: [0.4, 0.3], a: [1, 0.6], cor: 0xd83040, ms: 360, atrasoMs: 80 + i * 50, curva: t => t * t, subir: -24 });
+      }
+    }
     if (ev.cura <= 0 || !ev.presaDaSeiva) return;
     const de = pos(ev.presaDaSeiva), ate = pos(ev.alvoId);
     if (de && ate) for (const atrasoMs of [0,65,130])

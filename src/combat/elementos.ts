@@ -35,7 +35,7 @@ export interface DefinicaoElemento {
   icone: string;
   formas: Readonly<Record<Forma, number>>;
   visual: { conjuracao: PresetVisual | null; viagem: PresetVisual | null; impacto: PresetVisual | null; som: string };
-  nomes: { nucleos: readonly string[]; qualidades: readonly string[] };
+  nomes: { nucleos: readonly string[]; qualidades: readonly string[]; porForma?: Partial<Record<Forma, readonly string[]>> };
 }
 
 export function ehElemento(v: unknown): v is Elemento {
@@ -58,6 +58,16 @@ export function lerElementos(json: unknown): { elementos: Map<Elemento, Definica
     const v = l.objeto(o.visual, 'visual');
     const preset = (campo: string): PresetVisual | null => (v[campo] === undefined ? null : l.opcao(v, campo, PRESETS_VISUAIS));
     const n = l.objeto(o.nomes, 'nomes');
+    const porForma: Partial<Record<Forma, readonly string[]>> = {};
+    if (n.porForma !== undefined) {
+      const grupos = l.objeto(n.porForma, 'porForma');
+      for (const f of FORMAS) {
+        if (grupos[f] === undefined) continue;
+        const nomes = l.listaDeTextos(grupos, f);
+        if (!nomes.length || nomes.some(nome => !nome.includes('{qualidade}'))) l.erro('nome por forma precisa conter {qualidade}');
+        porForma[f] = nomes;
+      }
+    }
     const def: DefinicaoElemento = {
       id: elemento,
       estado: estado ?? { tipo: 'queimando', duracaoMs: 0, valor: 0, pct: 0, em: 'alvo', interno: null, ref: null },
@@ -65,7 +75,7 @@ export function lerElementos(json: unknown): { elementos: Map<Elemento, Definica
       icone: l.icone(o, 'icone'),
       formas,
       visual: { conjuracao: preset('conjuracao'), viagem: preset('viagem'), impacto: preset('impacto'), som: l.texto(v, 'som') },
-      nomes: { nucleos: l.listaDeTextos(n, 'nucleos'), qualidades: l.listaDeTextos(n, 'qualidades') },
+      nomes: { nucleos: l.listaDeTextos(n, 'nucleos'), qualidades: l.listaDeTextos(n, 'qualidades'), porForma },
     };
     if (!/^#[0-9a-f]{6}$/i.test(def.cor)) l.erro(`cor precisa ser #rrggbb ("${def.cor}")`);
     if (Object.values(formas).every((p) => p <= 0)) l.erro('precisa de ao menos uma forma com peso');

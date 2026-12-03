@@ -110,6 +110,20 @@ export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armad
   const meio = (lado - 1) / 2;
   const { x: cx, y: cy } = centroNoChao(proj, a.x + meio, a.y + meio);
   const R = CELULA_PX * escala * lado;
+  if (a.habilidadeId === 'armadilha_de_caca') {
+    const traco = { width: 2, color: inerte ? COR_INERTE : 0xb6aea1, alpha: visibilidade };
+    const r = R * 0.36;
+    for (const ladoMandibula of [-1, 1]) {
+      g.moveTo(cx - r, cy);
+      for (let i = 1; i <= 12; i++) {
+        const angulo = Math.PI * i / 12;
+        const dente = i % 2 ? 0.56 : 1;
+        g.lineTo(cx - Math.cos(angulo) * r, cy + ladoMandibula * Math.sin(angulo) * r * dente);
+      }
+      g.stroke(traco);
+    }
+    return;
+  }
   if (a.habilidadeId === 'ult_armadilha_viva') {
     const tinta = inerte ? COR_INERTE : (propria ? 0xe8c280 : 0xce885d);
     for (const sinal of [-1, 1]) {

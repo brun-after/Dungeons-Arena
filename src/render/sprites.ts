@@ -4,6 +4,7 @@ import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
 import { alfaDoCorpo, sumidoPara } from './movimento-visual';
 import { FormaEspectral } from './forma-espectral';
+import { PosturasElementais } from './posturas-elementais';
 import { desenharDestaqueProprio } from './destaque-proprio'; import { desenharPorteDoNivel, escalaDoNivel, tintaDoNivel } from './porte-nivel';
 import { ehDragao, porteDoDragao } from '../world/porte-dragoes';
 import { tipoEm } from '../world/fase';
@@ -195,6 +196,7 @@ export interface Marcador {
   raiz: Container;
   corpo: Container;
   formaEspectral: FormaEspectral;
+  posturas: PosturasElementais;
   /** Marco 31 (D-130): barras, anéis e indicador (na camada de rótulos, ou dentro da raiz). */
   sobre: Container;
   chao: Graphics;
@@ -291,7 +293,7 @@ export class CamadaEntidades {
     if (runa) raiz.addChild(runa);
     this.camada.addChild(raiz);
     return {
-      raiz, corpo, formaEspectral: new FormaEspectral(corpo), sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
+      raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
       andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
@@ -418,6 +420,7 @@ export class CamadaEntidades {
         angulo: Math.atan2(dty, dtx),
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
+      m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
       desenharCorpoElemental(m, voo, ctx, proj, c, pt);
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
@@ -446,6 +449,7 @@ export class CamadaEntidades {
     for (const [id, m] of this.marcadores) {
       if (vistos.has(id)) continue;
       m.formaEspectral.destruir();
+      m.posturas.destruir();
       m.sobre.destroy({ children: true });
       m.raiz.destroy({ children: true });
       this.marcadores.delete(id);
@@ -792,6 +796,7 @@ export class CamadaEntidades {
     this.armasEmVoo.destruir();
     for (const m of this.marcadores.values()) {
       m.formaEspectral.destruir();
+      m.posturas.destruir();
       m.sobre.destroy({ children: true });
       m.raiz.destroy({ children: true });
     }

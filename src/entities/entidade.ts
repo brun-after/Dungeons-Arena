@@ -47,6 +47,7 @@ export interface TrilhaDeClasse {
 
 export interface EfeitoAtivo {
   habilidadeId?: string;
+  posturasAte?: import('../combat/posturas-elementais').JanelasDePostura;
   /** Janela da postura dentro de fantasma, que pode ser renovado também por equipamento. */
   formaEspectral?: Readonly<{ inicioTick: number; ateTick: number }>;
   tipo: TipoEfeito;

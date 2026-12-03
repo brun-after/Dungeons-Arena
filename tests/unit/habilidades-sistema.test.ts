@@ -156,6 +156,17 @@ describe('habilidades geradas por semente', () => {
       }
     }
   });
+
+  it.each([
+    ['g_12fg4ou_4', 'quadrado', 'Nevasca', '4d6', 900, 9000],
+    ['g_1oo198z_4', 'cone', 'Rajada', '3d6', 500, 7500],
+    ['g_1selg63_4', 'contato', 'Garra', '5d8', 700, 7000],
+  ] as const)('%s anuncia a forma e preserva potência, conjuração e recarga da semente', (id, forma, nome, dano, conjura, recarga) => {
+    const h = hab(id);
+    expect(h.nome.split(' ')[0]).toBe(nome);
+    expect(h.politicaImpacto === 'area' ? h.tipoArea : h.politicaImpacto).toBe(forma);
+    expect([h.formulaDano, h.conjuracaoMs, h.recargaMs]).toEqual([dano, conjura, recarga]);
+  });
 });
 
 describe('formas de área', () => {

@@ -21,6 +21,9 @@ import { ASSINATURAS } from './render/vfx/assinaturas';
 import type { P } from './render/vfx/cena';
 import { DiretorVfx } from './render/vfx/diretor';
 import { PreviaFormaEspectral } from './render/previa-forma-espectral';
+import { ehPosturaElemental } from './combat/posturas-elementais';
+import { prepararPostura } from './render/vfx/comuns-resultados';
+import { desenharFlechaEmVoo, tipoDaFlecha } from './render/flecha-em-voo';
 import { assinaturaDe, formaVfx } from './render/vfx/resolver';
 import { retratoDaMistura, trocaDaMistura } from './render/vfx/manifestacao-mistura';
 import { naRunaDaSkill } from './render/vfx/transmutacao';
@@ -143,6 +146,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   espectral.selecionar(false);
   palco.entidades.addChild(espectral.corpo);
   let boneco: P = { ...BONECO_INICIAL };
+  let flecha: { tipo: 'madeira' | 'vento'; pos: P } | undefined;
   const posicoes = (id: string): P | null => (id === 'conjurador' ? diretor.ponto('conjurador', CONJURADOR) : id === 'boneco' ? diretor.ponto('boneco', boneco) : null);
   diretor.definirPosicoes(posicoes);
 
@@ -185,7 +189,9 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     if (!h) return;
     agenda.length = 0;
     estados.length = 0;
-    espectral.selecionar(h.id === 'postura_trevas');
+    flecha = undefined;
+    const postura = ehPosturaElemental(h.id);
+    espectral.selecionar(postura || h.id === 'postura_trevas');
     diretor.limpar();
     particulas.limpar();
     const nome: AssinaturaVisual = assinaturaDe(h);
@@ -195,14 +201,19 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
     boneco = { ...BONECO_INICIAL };
     const ultimate = /^ult_|^dom_/.test(h.id);
-    const conjuraMs = h.id === 'postura_trevas' ? h.conjuracaoMs : ultimate ? 700 : 360;
+    const conjuraMs = postura || h.id === 'postura_trevas' ? h.conjuracaoMs : ultimate ? 700 : 360;
     if (ultimate) diretor.circuloDaUltimate('conjurador', 'mago', cor, conjuraMs);
     // D-206 (26/11/2026): a fusão mostra a mescla dos elementos em cada fase (manifestacao-mistura.ts).
     const els = h.elementosFusao;
     const naLiga = (fn: (c: number) => void) => { diretor.naRuna(nome, h.runa, cor, fn, els); };
-    for (let t = 0; t < conjuraMs; t += 120) depois(t, () => (naLiga((c) => diretor.conjurar(nome, CONJURADOR, c)), diretor.misturaNaConjuracao(els, CONJURADOR), undefined));
+    for (let t = 0; t < conjuraMs; t += 120) depois(t, () => {
+      if (!prepararPostura(diretor, h.id, CONJURADOR)) naLiga(c => diretor.conjurar(nome, CONJURADOR, c));
+      diretor.misturaNaConjuracao(els, CONJURADOR);
+      return undefined;
+    });
     const forma = formaVfx(h);
     const mostrarEstados = () => {
+      if (postura) espectral.aplicarPostura(h.id, h.efeitos, relogio);
       for (const ef of h.efeitos) {
         const formaEspectral = h.id === 'postura_trevas' && ef.tipo === 'fantasma';
         if (formaEspectral) espectral.aplicar(relogio, ef.duracaoMs);
@@ -240,7 +251,9 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
           const x = CONJURADOR.x + (boneco.x - CONJURADOR.x) * f;
           const y = CONJURADOR.y + (boneco.y - CONJURADOR.y) * f;
           const dir = { x: Math.sign(boneco.x - CONJURADOR.x), y: 0 };
-          if (def.corpo) {
+          const haste = tipoDaFlecha(h.id);
+          if (haste) flecha = { tipo: haste, pos: { x, y } };
+          else if (def.corpo) {
             const r = retratoDaMistura(els);
             const corpo = naRunaDaSkill(def.familia, h.runa, def.corpo, cor, r ? trocaDaMistura(r, def.familia) : null);
             particulas.emitirLista(corpo.lista, x, y, corpo.cor, undefined, dir);
@@ -251,6 +264,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
             diretor.misturaNoRastro(els, x, y);
           }
           if (f >= 1) {
+            flecha = undefined;
             acerto();
             return true;
           }
@@ -261,7 +275,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     } else if (forma === 'contato') depois(conjuraMs, () => (acerto(), undefined));
     else if (forma === 'proprio') depois(conjuraMs, () => {
       const a = { chave: h.id, id: 'conjurador', pos: CONJURADOR, cor, escala: 1 };
-      naLiga((c) => { diretor.emSi(nome, { ...a, cor: c }, h.visual?.variante); });
+      if (!postura) naLiga((c) => { diretor.emSi(nome, { ...a, cor: c }, h.visual?.variante); });
       diretor.misturaEmSi(els, a);
       mostrarEstados();
       return undefined;
@@ -337,6 +351,11 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     };
     const conjurador = naTela(diretor.ponto('conjurador', CONJURADOR));
     const atingido = naTela(diretor.ponto('boneco', boneco));
+    if (flecha) {
+      const pt = naTela(flecha.pos), de = naTela(CONJURADOR);
+      desenharFlechaEmVoo(corpos, pt.x, pt.y - (iso.checked ? CELULA_PX * .45 : 0),
+        Math.atan2(atingido.y - de.y, atingido.x - de.x), flecha.tipo);
+    }
     const temModelo = espectral.quadro(conjurador, iso.checked, agora);
     for (const [t, c] of [[conjurador, 0x5dade2], [atingido, 0xc0392b]] as const) {
       corpos.ellipse(t.x, t.y, 14, 7).fill({ color: 0x000000, alpha: 0.35 });

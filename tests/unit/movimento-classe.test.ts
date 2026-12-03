@@ -94,6 +94,15 @@ describe('movimento da classe (D-164)', () => {
     expect(modo(j)).toBeUndefined();
   });
 
+  it('pousa mesmo entre centros de células quando há piso para o corpo', () => {
+    const { j, eventos, passo } = cena('mago');
+    passo([{ t: 'movimentoClasse' }]);
+    j.px = j.x + 0.25;
+    passo([{ t: 'movimentoClasse' }]);
+    expect(modo(j)).toBeUndefined();
+    expect(eventos.some(e => e.t === 'movimentoClasse' && e.fase === 'recusado')).toBe(false);
+  });
+
   it('o golpe de perto, do chão, não alcança quem voa', () => {
     const c = cena('mago');
     const o = c.orc(3, 5);

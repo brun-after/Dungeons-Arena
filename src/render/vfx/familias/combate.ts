@@ -3,7 +3,8 @@
 // e o grito são ondas de som visíveis; a flecha é flecha (perfura com lascas, chove do alto, abre em leque, explode
 // com pavio); a armadilha é uma mandíbula dentada; o falcão mergulha, rasga com três garras e solta penas.
 
-import type { DefAssinatura } from '../cena';
+import type { CenaVfx, DefAssinatura } from '../cena';
+import type { Celula } from '../../../core/comandos';
 import { arcoDeGolpe, bolaDeFogo, brotar, cair, clarao, ondaDeChoque, orbitar, PX, sortear, tremido, tween } from '../blocos';
 import { brasas, em, faiscasMetal, poeira } from '../emissoes';
 import { elastica, sai } from '../pincel';
@@ -25,6 +26,17 @@ function ondasDeSom(c: Parameters<NonNullable<DefAssinatura['naArea']>>[0], em2:
     const ang = (i / n) * Math.PI * 2;
     tween(c, { textura: 'onda_som', de: em2, para: { x: em2.x + Math.cos(ang) * raio, y: em2.y + Math.sin(ang) * raio }, s: [0.4, 1], a: [1, 0], rot: [ang + Math.PI / 2, ang + Math.PI / 2], cor, aditivo: true, ms: 420, curva: sai });
   }
+}
+
+export function fecharArmadilhaDeCaca(c: CenaVfx, em: Celula): void {
+  c.tocar({ ms: 235, desenhar: (t, _ms, p) => {
+    const q = c.chao(em);
+    const abertura = 1 - sai(Math.min(1, t * 3));
+    for (const lado of [-1, 1]) {
+      p.desenhar('arco_golpe', q.x, q.y + lado * 10 * abertura, { sx: 1.1, sy: 0.8 * lado, alpha: 1 - t * t, cor: 0xa8a29a });
+    }
+  } });
+  c.particulas.emitirLista([faiscasMetal(6)], em.x, em.y, 0xbeb9b0);
 }
 
 export const COMBATE = {
@@ -107,14 +119,10 @@ export const COMBATE = {
   /** Contragolpe: o clarão do aparo (lâmina que brilha) e o corte de volta. */
   contragolpe: {
     familia: 'fisico',
-    impacto: [faiscasMetal(8)],
+    conjuracao: [faiscasMetal(1, { escala: [0.11, 0.05] })],
     emSi: (c, a) => {
-      tween(c, { textura: 'lamina', de: a.pos, s: [0.7, 0.9], a: [1, 0], rot: [-0.8, 0.4], cor: 0xffffff, aditivo: true, ms: 360 });
-      clarao(c, a.pos, 0xffffff, 1.8);
-    },
-    aoAcertar: (c, a) => {
-      clarao(c, a.ate, 0xffffff, 1.4);
-      arcoDeGolpe(c, a.de, a.ate, a.cor, 1.1, -1, 180);
+      const mao = { x: a.pos.x + 0.18, y: a.pos.y - 0.18 };
+      tween(c, { textura: 'lamina', de: mao, s: [0.46, 0.57], sy: [0.19, 0.19], a: [0.85, 0], rot: [0.25, -0.7], cor: 0xe3d7ba, ms: 240 });
     },
   },
   /** O contragolpe em arco: o corte largo de volta, em leque, com faíscas. */
@@ -140,10 +148,10 @@ export const COMBATE = {
   /** Postura de aparo: a guarda com o brilho correndo pela lâmina e um escudo fino. */
   postura_de_aparo: {
     familia: 'fisico',
-    impacto: [faiscasMetal(3)],
+    conjuracao: [faiscasMetal(1, { escala: [0.12, 0.06] })],
     emSi: (c, a) => {
-      tween(c, { textura: 'lamina', de: a.pos, s: [0.9, 0.9], a: [0.2, 1], rot: [-0.3, -0.3], cor: a.cor, aditivo: true, ms: 420, aoFim: () => { clarao(c, a.pos, 0xffffff, 1.2); } });
-      c.particulas.emitirLista([em({ textura: 'cintilar', quantidade: 3, vidaMs: [300, 500], velocidade: [10, 30], escala: [0.05, 0.4], curvaEscala: 'pulso', alpha: [1, 0], aditivo: true, raio: 10, cor: 0xffffff })], a.pos.x, a.pos.y, a.cor);
+      const mao = { x: a.pos.x + 0.18, y: a.pos.y - 0.18 };
+      tween(c, { textura: 'lamina', de: mao, s: [0.52, 0.61], sy: [0.19, 0.19], a: [0.85, 0], rot: [-0.8, -0.3], cor: 0xc5dae9, ms: 240 });
     },
   },
   /** A muralha de aço (Parede de aço, Formação): escudos sobem em fileira e se travam. */
@@ -226,16 +234,7 @@ export const COMBATE = {
   armadilha_de_caca: {
     familia: 'arqueiro',
     impacto: [faiscasMetal(6), SANGUE(3)],
-    naArea: (c, a) => {
-      for (const lado of [1, -1]) {
-        c.tocar({ ms: 600, desenhar: (t, _ms, p) => {
-          const q = c.chao(a.centro);
-          const fecha = t < 0.5 ? 1 : 1 - elastica((t - 0.5) / 0.5);
-          p.desenhar('arco_golpe', q.x, q.y + lado * 10 * fecha, { sx: 1.1, sy: 0.8 * lado, alpha: t > 0.85 ? (1 - t) / 0.15 : 1, cor: 0xa8a29a });
-        } });
-      }
-      c.tocar({ ms: 1, atrasoMs: 300, desenhar: () => false, aoFim: () => { c.particulas.emitirLista([faiscasMetal(8)], a.centro.x, a.centro.y, a.cor); } });
-    },
+    naArea: (c, a) => { c.particulas.emitirLista([poeira(3)], a.centro.x, a.centro.y, 0x877967); },
   },
   /** Marca do caçador: a mira gira e trava sobre o alvo. */
   marca_do_cacador: {

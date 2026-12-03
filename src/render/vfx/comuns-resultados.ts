@@ -1,9 +1,11 @@
 import type { Habilidade } from '../../combat/habilidades';
+import { ehPosturaElemental } from '../../combat/posturas-elementais';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { brotar, clarao, feixe, ondaDeChoque, tween } from './blocos';
 import type { Acerto, AreaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
+import { em } from './emissoes';
 import type { TexturaRica } from './texturas';
 import { visualDe } from '../visual-habilidade';
 
@@ -11,14 +13,30 @@ const COR_VIDA = 0x91ecc3;
 const COR_MANA = 0x83caff;
 const nucleoDe = (id: string) => id.split('_', 1)[0] ?? '';
 
+/** A roupa sustentada começa na aplicação. Na preparação ficam só pequenos indícios de matéria. */
+export function prepararPostura(d: DiretorVfx, id: string, p: P): boolean {
+  if (!ehPosturaElemental(id)) return false;
+  const particula = {
+    postura_fogo: { textura: 'brasa', cor: 0xeeb148, altura: 7 },
+    postura_terra: { textura: 'rocha', cor: 0xad957b, altura: 1 },
+    postura_raio: { textura: 'arco', cor: 0xfad75b, altura: 6 },
+    postura_sagrado: { textura: 'pena', cor: 0xe8b765, altura: 8 },
+  } as const;
+  const { textura, cor, altura } = particula[id];
+  d.cena().particulas.emitirLista([em({ textura, cor, quantidade: 1, alturaInicial: altura, raio: 5,
+    direcao: 'cima', velocidade: [3, 6], vidaMs: [120, 180], escala: [.09, .04], alpha: [.55, 0] })], p.x, p.y, cor);
+  return true;
+}
+
 // Estes gestos têm um momento ou destinatário próprio, descrito pelos eventos abaixo.
 const GESTOS_DE_RESULTADO = new Set(['muro', 'campo', 'armadilha', 'marca', 'prisao', 'amarra', 'escudo', 'maldicao', 'cura', 'dreno', 'feixe', 'fio', 'recuo', 'investida', 'invocar', 'detonar']);
 export function usaGestoGenerico(h: Habilidade, nucleo: string): boolean {
-  return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas'
+  return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas' && !ehPosturaElemental(h.id)
     && !(nucleo === 'fragmentos' && h.entrega?.corpo !== 'graos');
 }
 
 export function areaPelaSimulacao(h: Habilidade, nucleo?: string): boolean {
+  if (ehPosturaElemental(h.id)) return true;
   return h.id !== 'prisao_terra' && !!nucleo && ['muro', 'campo', 'armadilha', 'recuo', 'investida', 'invocar', 'feixe', 'fio', 'prisao', 'marca', 'amarra', 'escudo', 'cura'].includes(nucleo);
 }
 
@@ -57,6 +75,7 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
     return true;
   }
   if (!nucleo) return false;
+  if (ehPosturaElemental(h.id)) return true;
   if (ev.falha || ev.imune || ev.absorveu) return true;
   const c = d.cena();
   if (ev.saltoDeId && a.de) {
@@ -88,7 +107,7 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
   buscar: (id: string) => Habilidade | undefined, comum: (id: string) => boolean): void {
   bus.on('efeitoAplicado', ev => {
     const id = ev.habilidadeId;
-    if (!id || !comum(id)) return;
+    if (!id || !comum(id) || ehPosturaElemental(id)) return;
     if (id === 'postura_trevas' && ev.tipo === 'fantasma') return;
     const h = buscar(id), p = pos(ev.alvoId);
     if (!h || !p) return;

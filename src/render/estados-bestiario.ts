@@ -6,6 +6,9 @@ import type { Celula } from '../core/comandos';
 /** Sinais presos ao efeito vivo. Purificação, resistência, morte e gasto de escudo encurtam o desenho no mesmo quadro. */
 export function sinalDoEstado(f: Pick<EfeitoAtivo, 'tipo' | 'habilidadeId'>): string | undefined {
   switch (f.tipo) {
+    case 'dano_periodico': return f.habilidadeId === 'marca_de_area' ? 'glifo_sombrio' : undefined;
+    case 'aparando': return f.habilidadeId === 'postura_de_aparo' ? 'guarda' : undefined;
+    case 'contragolpe': return f.habilidadeId === 'contragolpe' ? 'resposta' : undefined;
     case 'silenciar': return f.habilidadeId === 'mente_partida' || f.habilidadeId === 'toque_silente' ? 'silencio' : undefined;
     case 'resfriado': return f.habilidadeId === 'toque_glacial' || f.habilidadeId === 'estilhaco_gelido' ? 'frio' : undefined;
     case 'cego': return f.habilidadeId === 'toque_do_vazio' ? 'iris' : undefined;
@@ -30,13 +33,25 @@ export function desenharEstadoDoBestiario(g: Graphics, sinal: string, q: Celula,
   const topo = y - 27, fase = tempo / 220;
   const traco = { width: 2, color: 0xe8d8b4, alpha: 0.93 };
   switch (sinal) {
+    case 'guarda':
+    case 'resposta': {
+      const lado = sinal === 'guarda' ? 1 : -1;
+      g.moveTo(x+lado*4,y-9).lineTo(x+lado*12,y-22).lineTo(x+lado*10,y-11)
+        .stroke({ width: 1.8, color: sinal === 'guarda' ? 0xc5dae9 : 0xe3d7ba });
+      g.moveTo(x+lado*3,y-12).lineTo(x+lado*10,y-8).stroke({ width: 1.7, color: 0xbda77f });
+      break;
+    }
+    case 'glifo_sombrio':
+      g.ellipse(x, y, 11, 4.5).fill({ color: 0x271934, alpha: 0.82 }).stroke({ width: 1.4, color: 0xc8a0ec });
+      g.moveTo(x-5,y-1).lineTo(x,y+2).lineTo(x+5,y-1).moveTo(x,y+2).lineTo(x,y-5).stroke({ width: 1.5, color: 0xe0c9fb });
+      break;
     case 'placa':
       g.poly([x-9,y-21,x-1,y-24,x+8,y-20,x+6,y-9,x,y-5,x-7,y-9]).fill({ color: 0xbe954a, alpha: 0.8 }).stroke({ ...traco, color: 0xffeaaa });
       break;
     case 'estrelas':
       for (let i=0; i<3; i++) {
-        const a = fase + i * Math.PI * 2 / 3, cx = x + Math.cos(a)*11, cy = topo + Math.sin(a)*3;
-        g.star(cx, cy, 4, 3.8, 1.4, a).fill(0xffdf68);
+        const a = fase + i * Math.PI * 2 / 3, cx = x + Math.cos(a)*10, cy = topo - 4 + Math.sin(a)*2.5;
+        g.star(cx, cy, 4, 2.9, 1.2, a).fill(0xffdf68);
       }
       break;
     case 'silencio':

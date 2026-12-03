@@ -1,4 +1,5 @@
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
+import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
 import { teiaNaLuz } from '../combat/visibilidade-teia';
 import { celulasDoFenomeno } from '../combat/fusao/figura';
@@ -210,6 +211,11 @@ export class CamadaTelegrafia {
       const hab = resolverHabilidade(ctx, p.chave);
       const visual = hab ? visualDe(hab) : null;
       const forma = visual?.projetil ?? 'orbe';
+      const flecha = tipoDaFlecha(p.habilidadeId);
+      if (flecha && !hab?.elementosFusao?.length) {
+        desenharFlechaEmVoo(voo, x, y, Math.atan2(yChao - atras.y, x - atras.x), flecha);
+        continue;
+      }
       if (p.habilidadeId === 'projetil_fisico') {
         const ang = tickVisual * .28, dx = 8 * Math.cos(ang), dy = 8 * Math.sin(ang);
         voo.poly([x+dx,y+dy,x-dy*.3,y+dx*.3,x-dx,y-dy,x+dy*.3,y-dx*.3]).fill({ color: 0xcbd3dd }).stroke({ color: 0xffffff, width: 1 });

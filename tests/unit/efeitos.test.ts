@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acaoBloqueada, aplicarEfeito, bonusAtaqueBasico, imuneADano, movimentoBloqueado, multiplicadorDanoCausado, projeteisAtravessam } from '../../src/combat/efeitos';
 import { normalizarEfeito } from '../../src/combat/normalizar-efeito';
+import { iniciarAcao } from '../../src/combat/acao';
 import {
   construirEfeito,
   elegiveisParaOrbe,
@@ -25,7 +26,7 @@ import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { lerRegistro, VERSAO_SCHEMA } from '../../src/save/esquema';
 import { bloqueia } from '../../src/world/colisao';
 import { largarOrbeEfeito } from '../../src/world/objetos';
-import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | undefined | null, nome: string): T {
   if (v === undefined || v === null) throw new Error(`${nome} ausente`);
@@ -328,6 +329,17 @@ describe('orbe de efeito', () => {
 });
 
 describe('conteúdo que exercita os efeitos', () => {
+  it.each(['amarra_vento', 'fragmentos_vento'])('permite usar o livro %s pela barra mesmo sem ponta de vento no vínculo', id => {
+    const ctx = contexto(faseDeTexto(SALA_ABERTA));
+    const estado = criarEstado({ semente: 7, faseId: ctx.fase.id });
+    const ator = comKit(criarJogador(obter(CONTEUDO.classes.get('guerreiro'), 'guerreiro'), 'leitor', 3, 4, ctx.balance), [id]);
+    const alvo = criarInimigo(obter(CONTEUDO.presets.get('boneco'), 'boneco'), 'alvo', 5, 4, ctx.balance);
+    estado.entidades.push(ator, alvo);
+    const eventos: EventoSimulacao[] = [];
+    expect(iniciarAcao(estado, ctx, ator, id, alvo.id, eventos)).toBe(true);
+    for (let i = 0; i < 180; i++) simular(estado, ctx, [], eventos, DT_MS);
+    expect(eventos).toContainEqual(expect.objectContaining({ t: 'impacto', habilidadeId: id, alvoId: alvo.id }));
+  });
   it('as habilidades dos inimigos trazem os efeitos do 8A', () => {
     const efeitosDe = (id: string) => obter(CONTEUDO.habilidades.get(id), id).efeitos.map((e) => e.tipo);
     expect(efeitosDe('teia')).toEqual(['sem_movimento', 'puxao']);

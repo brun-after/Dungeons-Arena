@@ -227,10 +227,6 @@ export const TREVAS = {
     rastro: [SANGUE(1, { velocidade: [0, 10], gravidade: 200 })],
     impacto: [SANGUE(8)],
     marca: 'poca_sangue',
-    aoAcertar: (c, a) => {
-      if (!a.de || a.indice > 0) return;
-      for (let i = 0; i < 4; i++) tween(c, { textura: 'gota_viva', de: tremido(a.ate), para: a.de, s: [0.4, 0.3], a: [1, 0.6], cor: 0xd83040, ms: 360, atrasoMs: 80 + i * 50, curva: (t) => t * t, subir: -24 });
-    },
   },
   /** Passo sombrio: a sombra se fecha onde estava e abre onde reaparece. */
   passo_sombrio: {
@@ -315,9 +311,9 @@ export const TREVAS = {
     impacto: [SOMBRA(3), ALMAS(1)],
     camera: 'leve',
     naArea: (c, a) => {
-      circuloNoChao(c, () => a.centro, 'runa2', a.cor, Math.max(2, a.raio * 2.2), 600, 0);
-      ondaDeChoque(c, a.centro, a.cor, Math.max(1, a.raio) + 0.4, 420);
-      c.particulas.emitirLista([SOMBRA(12, { raio: Math.max(1, a.raio) * PX * 0.6, velocidade: [30, 80] })], a.centro.x, a.centro.y, a.cor);
+      circuloNoChao(c, () => a.centro, 'runa2', 0xc7a6ea, Math.max(1.2, a.raio * 1.55), 660, 0);
+      ondaDeChoque(c, a.centro, 0x715085, Math.max(1, a.raio) + 0.4, 420);
+      c.particulas.emitirLista([SOMBRA(6, { raio: Math.max(1, a.raio) * PX * 0.6, velocidade: [20, 55] })], a.centro.x, a.centro.y, 0x6d4679);
     },
   },
   /** A peste: a nuvem doente esverdeada com moscas (pontos) e caveiras pequenas. */

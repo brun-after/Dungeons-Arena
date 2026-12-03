@@ -1,5 +1,6 @@
 import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario } from './vfx/resultados-bestiario';
 import { armadilhaDoBestiario } from './bestiario-chao';
+import { sinalDoEstado } from './estados-bestiario';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
 // Efeitos de habilidade (§2.16, §5.3 das sugestões, D-056). Marco 12 (14/10/2026). Só lê eventos e estado:
 // - conjuração: do `acaoIniciada` até o `lancamentoTick` (a telegrafia continua sendo a barra);
@@ -21,9 +22,11 @@ import { desenharFenomeno } from './vfx/fenomeno-alquimico';
 // saem dela, com silhuetas (a corrente que estica, a bola de fogo, o relâmpago) e marcas no chão. A ultimate conjura no
 // círculo com a runa da classe, e o puxão, o empurrão e o arremesso deslizam o corpo (evento `deslocado`).
 
-import { ehBasico } from '../combat/basico';
+import { emissorDaHabilidade } from '../combat/acao';
+import { efeitoDaPostura } from '../combat/posturas-elementais';
+import { fecharArmadilhaDeCaca } from './vfx/familias/combate';
 import { areaVoa } from '../combat/entrega/tipos';
-import { acertoDaComum, areaDaComum, areaPelaSimulacao, ligarResultadosDasComuns, usaGestoGenerico } from './vfx/comuns-resultados';
+import { acertoDaComum, areaDaComum, areaPelaSimulacao, ligarResultadosDasComuns, prepararPostura, usaGestoGenerico } from './vfx/comuns-resultados';
 import { chegadaDeClasse, ligarResultadosDeClasse } from './vfx/resultados-classes';
 import { ligarGestos } from './vfx/gestos';
 import { ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
@@ -167,10 +170,9 @@ export class EfeitosDeHabilidade {
     // Marco 22 (D-089): a habilidade do Aventureiro (que não o básico) parte do falcão.
     const quemLanca = (atorId: string, chave: string): string => {
       const st = estado();
-      const falcao = st.entidades.find((x) => !x.morto && x.invocacao?.companheiro === true && x.invocacao.donoId === atorId);
       const h = this.o.habilidades(chave);
       const dono = st.entidades.find((e) => e.id === atorId);
-      return falcao && dono && h && !ehBasico(dono, h.id) && h.id !== 'retorno_ao_punho' && h.id !== 'postura_trevas' ? falcao.id : atorId;
+      return h && dono ? emissorDaHabilidade(st, dono, h).id : atorId;
     };
     ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
@@ -225,12 +227,12 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(ev.chave);
       const alvo = pos(ev.alvoId);
       if (!h || !alvo || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
-      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano') return;
+      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || h.id === 'fusao_borda') return;
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
-      const falcao = h.tags.includes('falcao') && h.id !== 'retorno_ao_punho' ? estado().entidades.find((e) => e.invocacao?.companheiro === true && e.invocacao.donoId === ev.fonteId && !e.morto) : undefined;
-      const fonte = (ev.saltoDeId ? pos(ev.saltoDeId) : null) ?? (falcao ? (this.posicoes.get(falcao.id) ?? pos(falcao.id)) : null) ?? pos(ev.fonteId);
+      const emissor = quemLanca(ev.fonteId, ev.chave);
+      const fonte = pos(ev.saltoDeId ?? emissor);
       // Marco 26 (D-124): a assinatura desenha o acerto (silhueta, matéria, marca e o toque da variante). O golpe de
       // arma continua desenhando o próprio rastro no lugar do golpe genérico.
       const nome = assinaturaDe(h);
@@ -277,6 +279,11 @@ export class EfeitosDeHabilidade {
       if (armadilhaDoBestiario(ev.habilidadeId)) return;
       const p = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : pos(ev.alvoId);
       if (!p) return;
+      if (ev.habilidadeId === 'armadilha_de_caca' && !ev.protegido) {
+        fecharArmadilhaDeCaca(this.o.diretor.cena(), p);
+        if (ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
+        return;
+      }
       if (ev.habilidadeId === 'vigia' && !ev.protegido) return;
       if (ev.habilidadeId === 'ult_armadilha_viva' && !ev.protegido) return;
       const material = materialDaArmadilha(ev);
@@ -397,6 +404,7 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(c.chave);
       const v = h ? visualDe(h) : null;
       if (!pos || !h || !v) continue;
+      if (prepararPostura(this.o.diretor, h.id, pos)) continue;
       // Marco 39 (D-151): o fio da runa na mão, além da conjuração da assinatura.
       if (h.runa && h.faixaRuna !== undefined) this.o.diretor.runaNaConjuracao(h.runa, h.faixaRuna, pos);
       if (h.formas) this.o.diretor.formaNaConjuracao(h.formas, pos, v.cor);
@@ -575,6 +583,8 @@ export class EfeitosDeHabilidade {
       if (e.morto || viradoNevoa(e, estado)) continue;
       const emForma = formaEspectralAtiva(e, estado.tick);
       const primeiro = e.efeitos.find(f => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].ehStatus
+        && !sinalDoEstado(f)
+        && !efeitoDaPostura(f.habilidadeId, f.tipo)
         && !(emForma && (f.tipo === 'fantasma' || (f.tipo === 'esquiva' && f.habilidadeId === 'postura_trevas'))));
       if (!primeiro || agoraMs - (this.ultimaAura.get(e.id) ?? 0) < INTERVALO_AURA_MS) continue;
       this.ultimaAura.set(e.id, agoraMs);

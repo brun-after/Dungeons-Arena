@@ -436,7 +436,10 @@ export function aplicarImpacto(
       continue;
     }
     const sobre = efeito.em === 'conjurador' ? conjurador : alvo;
-    if (sobre) aplicarEfeito(estado, ctx, sobre, pronto, origem, mira, saida);
+    if (sobre) {
+      const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && hab.politicaAlvo === 'hostil';
+      aplicarEfeito(estado, ctx, sobre, pronto, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
+    }
   }
   aposEfeitosDaCriatura(estado, ctx, alvo, atacante, hab);
   // Marco 48 (D-193): o que cada elemento faz com o estado que já estava no alvo, e a natureza dele reagindo.
