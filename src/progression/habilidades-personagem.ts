@@ -24,6 +24,7 @@ import { ticksDe } from '../core/tempo';
 import { estudoAvanca } from '../modos/regras';
 import { substituirFusaoAntiga } from './fusao-raridade';
 import { acelerarCompreensao } from './compreensao';
+import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
 
 /** As habilidades ativas na barra, na ordem das teclas (só as conhecidas). */
 export function habilidadesDaBarra(bolsa: Bolsa): string[] {
@@ -165,6 +166,8 @@ export function equiparHabilidade(e: Entidade, ctx: ContextoSimulacao, id: strin
 export function aprenderPorLivro(e: Entidade, ctx: ContextoSimulacao, id: string, tick: number, saida: EventoSimulacao[]): 'ok' | 'ja_conhece' | 'outra_classe' {
   const bolsa = e.bolsa;
   if (!bolsa || !definicaoDe(ctx, id) || bolsa.conhecidas.some((c) => c.id === id) || bolsa.estudo?.id === id) return 'ja_conhece';
+  const assinatura = assinaturaDoLivro(ctx, id);
+  if (assinatura && assinaturasNaBolsa(ctx, bolsa).has(assinatura)) return 'ja_conhece';
   if (ehDeAlgumaClasse(ctx, id)) {
     if (!ehDaClasse(ctx, bolsa, id)) return 'outra_classe';
     const rank = Math.max(1, rankDeClassePeloNivel(ctx, id, e.nivel, []));

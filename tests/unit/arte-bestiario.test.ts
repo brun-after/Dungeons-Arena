@@ -63,7 +63,7 @@ describe('animação e resultado no bestiário', () => {
     estado.entidades.push(dono);
     processarCompanheiros(estado, ctx, eventos);
     const fera = obter(companheiroDe(estado, dono));
-    for (const id of ['postura_fogo', 'postura_terra', 'postura_trevas', 'postura_raio', 'postura_sagrado', 'retorno_ao_punho']) {
+    for (const id of ['postura_fogo', 'postura_trevas', 'postura_raio', 'postura_sagrado', 'retorno_ao_punho']) {
       expect(emissorDaHabilidade(estado, dono, habilidade(id)), id).toBe(dono);
     }
     expect(emissorDaHabilidade(estado, dono, habilidade('projetil_fogo'))).toBe(fera);

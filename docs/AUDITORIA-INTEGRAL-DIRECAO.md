@@ -1,5 +1,7 @@
 # Direção de arte e jogabilidade das habilidades sem fusão
 
+As imagens abaixo registram o catálogo da [revisão original](https://github.com/brun-after/Dungeons-Arena/tree/536be2e33e1c27a0f8e459b9c55c4148c1fdd708). Depois dela, o catálogo passou de 109 para 105 livros comuns. Fio de luz, Forma de pedra, Esqueleto e Estouro de brasas saíram da progressão. Feixe de luz, Pele de pedra, Erguer mortos e Chuva de meteoros preservam essas funções. Erguer mortos continua exclusivo do Necromante. Personagens que já haviam investido no livro comum Esqueleto recebem Sombra, invocação comum, no mesmo rank.
+
 **Resultado da revisão individual — 408 fichas examinadas.** A direção aceitou 390 ações, comandos e etapas no cenário descrito em cada linha. As outras 18 são passivas sem conjuração própria. Um aceite de etapa isolada vale para o gesto e o resultado que aparecem naquela cena. As diferenças de classe, equipamento, alvo, ponto de vista e semente que limitam um veredito estão registradas na ficha correspondente.
 
 O parecer considera a figura do personagem, a origem do ataque, o espaço percorrido e o alvo que efetivamente recebeu o resultado. Cada ID pode ter sua implementação aprovada, devolvida com um ajuste específico, ter uma demonstração inconclusiva ou ficar registrado como efeito sem lançamento próprio. O livro migrado, o comando de movimento e a fase agendada têm rotas diferentes, mesmo quando seus nomes se parecem.

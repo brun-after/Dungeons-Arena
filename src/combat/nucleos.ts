@@ -12,6 +12,8 @@ const PONTAS: readonly PontaElemental[] = ['fisico', ...ELEMENTOS];
 export interface NucleosExpandidos {
   /** As skills comuns, no formato do skills.json. */
   habilidades: Objeto[];
+  ingredientesAntigos: Objeto[];
+  retiradas: ReadonlyMap<string, string>;
   /** Geral antiga -> skill comum que a substitui (saves e livros). */
   legado: ReadonlyMap<string, string>;
   /** Núcleo de cada skill comum gerada (id -> núcleo). */
@@ -28,9 +30,15 @@ export const idDaVariante = (nucleo: string, ponta: PontaElemental): string => `
 export function expandirNucleos(json: unknown): NucleosExpandidos {
   const erros: string[] = [];
   const habilidades: Objeto[] = [];
+  const ingredientesAntigos: Objeto[] = [];
+  const retiradas = new Map<string, string>();
   const nucleoDe = new Map<string, string>();
   const legado = new Map<string, string>();
-  if (!ehObjeto(json) || !Array.isArray(json.nucleos)) return { habilidades, legado, nucleoDe, erros: ['nucleos.json: falta a lista "nucleos"'] };
+  if (!ehObjeto(json) || !Array.isArray(json.nucleos)) return { habilidades, ingredientesAntigos, retiradas, legado, nucleoDe, erros: ['nucleos.json: falta a lista "nucleos"'] };
+  if (ehObjeto(json.retiradas)) for (const [id, destino] of Object.entries(json.retiradas)) {
+    if (typeof destino === 'string') retiradas.set(id, destino);
+    else erros.push(`nucleos.json: destino inválido para ${id}`);
+  }
   for (const n of json.nucleos) {
     if (!ehObjeto(n) || typeof n.id !== 'string' || !ehObjeto(n.base) || !Array.isArray(n.variantes)) {
       erros.push('nucleos.json: núcleo sem id, base ou variantes');
@@ -63,6 +71,10 @@ export function expandirNucleos(json: unknown): NucleosExpandidos {
         ...(v.visual !== undefined && { visual: v.visual }),
         ...(ponta !== 'fisico' && { elemento: ponta }),
       };
+      if (retiradas.has(id)) {
+        ingredientesAntigos.push(skill);
+        continue;
+      }
       habilidades.push(skill);
       nucleoDe.set(id, n.id);
     }
@@ -73,5 +85,9 @@ export function expandirNucleos(json: unknown): NucleosExpandidos {
       else legado.set(antiga, nova);
     }
   }
-  return { habilidades, legado, nucleoDe, erros };
+  for (const [id, substituta] of retiradas) {
+    if (!ingredientesAntigos.some(h => h.id === id)) erros.push(`nucleos.json: falta a definição histórica de ${id}`);
+    if (!nucleoDe.has(substituta)) erros.push(`nucleos.json: substituta desconhecida de ${id}: ${substituta}`);
+  }
+  return { habilidades, ingredientesAntigos, retiradas, legado, nucleoDe, erros };
 }

@@ -23,7 +23,7 @@ function preparar(id: string) {
 }
 
 it.each([
-  ['postura_fogo', SINAL.fogo], ['postura_terra', SINAL.couraca | SINAL.botas],
+  ['postura_fogo', SINAL.fogo],
   ['postura_raio', SINAL.marcha | SINAL.punhos], ['postura_sagrado', SINAL.manto],
 ] as const)('%s mostra somente as partes válidas entre a aplicação e o fim', (id, sinais) => {
   const { ator, estado, antes } = preparar(id);
@@ -33,8 +33,10 @@ it.each([
   if (id === 'postura_raio') expect(ator.hp).toBeLessThan(antes);
 });
 
-it('a quebra da couraça remove a pele mineral mas mantém o peso nos pés', () => {
-  const { ator, estado } = preparar('postura_terra');
+it('um efeito da antiga Forma de pedra ainda expira corretamente ao retomar a fase', () => {
+  const { ator, estado } = preparar('escudo_terra');
+  for (const e of ator.efeitos) if (e.habilidadeId === 'escudo_terra') e.habilidadeId = 'postura_terra';
+  expect(sinaisDasPosturas(ator.efeitos, estado.tick)).toBe(SINAL.couraca | SINAL.botas);
   absorverEscudo(ator, 1000, estado.tick);
   expect(sinaisDasPosturas(ator.efeitos, estado.tick)).toBe(SINAL.botas);
 });

@@ -2,7 +2,7 @@
 // provisória que a prévia e o círculo leem. A mistura ignora a compreensão (a prévia mostra a magia mesmo antes); quem
 // diz se dá para transmutar é `montarFusao`, o mesmo que a simulação usa. Só lê.
 
-import { definicaoDe } from '../../combat/compilar-habilidade';
+import { ingredienteDaReceita, definicaoDe } from '../../combat/compilar-habilidade';
 import type { Elemento } from '../../combat/elementos';
 import { misturar, type Mistura } from '../../combat/fusao/fundir';
 import { achatar, herancaDasFusoes, idDaFusao, type Receita } from '../../combat/fusao/receita';
@@ -36,7 +36,7 @@ export function misturaProvisoria(ctx: ContextoSimulacao, bolsa: Bolsa, b: Estad
   const ids = partesDa(b);
   const partes = ids.length >= 2 || b.material !== null ? achatar(ids) : null;
   if (!partes) return null;
-  const defs = partes.map((p) => definicaoDe(ctx, p));
+  const defs = partes.map((p) => ingredienteDaReceita(ctx, p));
   if (!defs.every((d): d is DefinicaoHabilidade => !!d)) return null;
   const heranca = herancaDasFusoes(ids);
   const nucleo = defs[0]?.base.elemento ?? defs.map((d) => d.base.elemento).find((x) => !!x) ?? null;

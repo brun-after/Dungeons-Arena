@@ -34,7 +34,7 @@ describe('elos de forma (D-212)', () => {
   it('a forma diz o que a skill deixa e o que pede', () => {
     expect(saiDe(hab('lance_raio'))).toContain('derruba');
     expect(pedeDe(hab('lance_raio')).has('ceu')).toBe(true);
-    expect(saiDe(hab('fio_sagrado'))).toContain('exposto');
+    expect(saiDe(hab('fio_fogo'))).toContain('exposto');
     expect(saiDe(hab('fragmentos_gelo'))).toContain('fissura');
   });
 

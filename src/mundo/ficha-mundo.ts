@@ -6,6 +6,7 @@
 // quadro (as aceitas, com o progresso, e as feitas por dia). A versão 1 lê com os dois vazios.
 
 import { lerTipoDeSelo } from './selos';
+import { livroAtual } from '../progression/livros-retirados';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { ContextoSimulacao } from '../core/contexto';
 import { lerMissaoDoMundo, type MissaoDoMundo } from './missoes-mundo';
@@ -62,7 +63,7 @@ function lerItens(v: unknown): ItemNaMochila[] {
   const itens: ItemNaMochila[] = [];
   for (const x of v.slice(0, MAX_ITENS_BANCO)) {
     if (!ehObjeto(x) || typeof x.invId !== 'string' || typeof x.itemId !== 'string' || typeof x.qtd !== 'number' || !Number.isInteger(x.qtd) || x.qtd < 1) continue;
-    itens.push({ invId: x.invId, itemId: x.itemId, qtd: x.qtd, ref: typeof x.ref === 'string' ? x.ref : null });
+    itens.push({ invId: x.invId, itemId: livroAtual(x.itemId), qtd: x.qtd, ref: typeof x.ref === 'string' ? x.ref : null });
   }
   return itens;
 }
@@ -103,7 +104,7 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
   });
   const dropsNoChao = (Array.isArray(v.dropsNoChao) ? v.dropsNoChao : []).flatMap(d => {
     if (!ehObjeto(d) || typeof d.itemId !== 'string' || inteiroNaoNegativo(d.qtd) < 1 || (d.ateMs !== null && typeof d.ateMs !== 'number')) return [];
-    return [{ itemId: d.itemId, qtd: inteiroNaoNegativo(d.qtd), ref: typeof d.ref === 'string' ? d.ref : null, ateMs: d.ateMs === null ? null : numero(d.ateMs) }];
+    return [{ itemId: livroAtual(d.itemId), qtd: inteiroNaoNegativo(d.qtd), ref: typeof d.ref === 'string' ? d.ref : null, ateMs: d.ateMs === null ? null : numero(d.ateMs) }];
   });
   return { acampamento: {
     ...(dropsNoChao.length > 0 && { dropsNoChao }),

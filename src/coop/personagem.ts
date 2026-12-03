@@ -23,6 +23,7 @@ import { ticksDe } from '../core/tempo';
 import { jogadorDoSave, type RegistroProgresso } from '../save/esquema';
 import { vontadeNoLugarDaForca } from '../save/migracao-39';
 import { semSkillsDoLegado } from '../save/migracao-40';
+import { unificarBolsa } from '../save/magias-unificadas';
 import { conferirExtras, reancorarVinculoUso } from './conferir-extras';
 import { pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
 
@@ -177,7 +178,7 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
 export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: string, jogadorId: string, tickDestino = 0): PersonagemConferido | null {
   if (!ehObjeto(pedido) || !ehObjeto(pedido.bolsa)) return null;
   // Marco 40 (D-158): a ficha antiga (Mundo, grupo, certificado) troca as gerais antigas pelas skills de núcleo.
-  const b = semSkillsDoLegado(pedido.bolsa, ctx.conteudo.legadoDeSkills, ctx.conteudo.skillsQueSairam);
+  const b = unificarBolsa(semSkillsDoLegado(pedido.bolsa, ctx.conteudo.legadoDeSkills, ctx.conteudo.skillsQueSairam), ctx);
   const classe = typeof b.classeId === 'string' ? ctx.conteudo.classes.get(b.classeId) : undefined;
   if (!classe) return null;
   const e = criarJogador(classe, id, 0, 0, ctx.balance, jogadorId);
