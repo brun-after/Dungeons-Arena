@@ -20,6 +20,7 @@ import { visualDe } from './render/visual-habilidade';
 import { ASSINATURAS } from './render/vfx/assinaturas';
 import type { P } from './render/vfx/cena';
 import { DiretorVfx } from './render/vfx/diretor';
+import { PreviaFormaEspectral } from './render/previa-forma-espectral';
 import { assinaturaDe, formaVfx } from './render/vfx/resolver';
 import { retratoDaMistura, trocaDaMistura } from './render/vfx/manifestacao-mistura';
 import { naRunaDaSkill } from './render/vfx/transmutacao';
@@ -138,6 +139,9 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   const corpos = new Graphics();
   palco.terreno.addChild(chao);
   palco.entidades.addChild(corpos);
+  const espectral = new PreviaFormaEspectral();
+  espectral.selecionar(false);
+  palco.entidades.addChild(espectral.corpo);
   let boneco: P = { ...BONECO_INICIAL };
   const posicoes = (id: string): P | null => (id === 'conjurador' ? diretor.ponto('conjurador', CONJURADOR) : id === 'boneco' ? diretor.ponto('boneco', boneco) : null);
   diretor.definirPosicoes(posicoes);
@@ -181,6 +185,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     if (!h) return;
     agenda.length = 0;
     estados.length = 0;
+    espectral.selecionar(h.id === 'postura_trevas');
     diretor.limpar();
     particulas.limpar();
     const nome: AssinaturaVisual = assinaturaDe(h);
@@ -190,7 +195,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
     boneco = { ...BONECO_INICIAL };
     const ultimate = /^ult_|^dom_/.test(h.id);
-    const conjuraMs = ultimate ? 700 : 360;
+    const conjuraMs = h.id === 'postura_trevas' ? h.conjuracaoMs : ultimate ? 700 : 360;
     if (ultimate) diretor.circuloDaUltimate('conjurador', 'mago', cor, conjuraMs);
     // D-206 (26/11/2026): a fusão mostra a mescla dos elementos em cada fase (manifestacao-mistura.ts).
     const els = h.elementosFusao;
@@ -199,7 +204,9 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const forma = formaVfx(h);
     const mostrarEstados = () => {
       for (const ef of h.efeitos) {
-        const sinal = sinalDoEstado({ tipo: ef.tipo, habilidadeId: h.id });
+        const formaEspectral = h.id === 'postura_trevas' && ef.tipo === 'fantasma';
+        if (formaEspectral) espectral.aplicar(relogio, ef.duracaoMs);
+        const sinal = formaEspectral ? 'forma_espectral' : sinalDoEstado({ tipo: ef.tipo, habilidadeId: h.id });
         if (!sinal || ef.duracaoMs <= 0) continue;
         const alvo = ef.em === 'alvo' && forma !== 'proprio' ? 'boneco' : 'conjurador';
         estados.push({ sinal, alvo, fim: relogio + ef.duracaoMs });
@@ -330,8 +337,10 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     };
     const conjurador = naTela(diretor.ponto('conjurador', CONJURADOR));
     const atingido = naTela(diretor.ponto('boneco', boneco));
+    const temModelo = espectral.quadro(conjurador, iso.checked, agora);
     for (const [t, c] of [[conjurador, 0x5dade2], [atingido, 0xc0392b]] as const) {
       corpos.ellipse(t.x, t.y, 14, 7).fill({ color: 0x000000, alpha: 0.35 });
+      if (temModelo && t === conjurador) continue;
       corpos.circle(t.x, t.y - (projecao.visao === 'iso' ? 18 : 0), 13).fill(c).stroke({ width: 2, color: 0xffffff, alpha: 0.6 });
     }
     for (const estado of estados) if (agora < estado.fim) {
@@ -364,5 +373,12 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     boneco: () => diretor.ponto('boneco', boneco),
     animacoes: () => diretor.animacoes + estados.filter(e => relogio < e.fim).length,
     estados: () => estados.filter(e => relogio < e.fim).map(e => e.sinal),
+    modeloEspectralPronto: () => espectral.pronta,
+    pixelsDoModeloEspectral: () => {
+      const { pixels } = palco.app.renderer.extract.pixels({ target: espectral.corpo });
+      let visiveis = 0;
+      for (let i = 3; i < pixels.length; i += 4) if ((pixels[i] ?? 0) > 63) visiveis++;
+      return visiveis;
+    },
   };
 }

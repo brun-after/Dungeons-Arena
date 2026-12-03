@@ -62,6 +62,8 @@ Grito do falcão e Instinto de sobrevivência formam Santuário. Círculo rúnic
 
 ## Veredito por habilidade e próxima revisão
 
+A revisão de Forma espectral revoga o aceite coletivo das cinco posturas. A fumaça identificava o elemento trevas, mas o portador seguia com a aparência habitual durante a travessia. As outras quatro posturas voltam à revisão individual. As condições de cada uma estão no [parecer criativo](AUDITORIA-SKILLS-PARECER.md).
+
 Li o inventário do observador, o parecer do auditor e o complemento do bestiário. **Para cada ID sem exceção explícita acima, fica aceita a conclusão da linha correspondente do parecer ou do bestiário.** Onde o autor pediu manter, o veredito é **Manter**. Onde propôs uma correção específica para parte de uma linha, a aceitação vale para aqueles IDs. Entradas de compatibilidade listadas só no inventário ficam em **Manter** até ser identificado um uso vivo afetado. Nos sete casos de ultimate sem par, a conclusão vale como parecer de catálogo. Havendo recomendações tanto para jogador como para criatura, as condições de equipe, visibilidade e equipamento pertencem a quem lançou.
 
 O auditor incorporou as devoluções sobre a cura de Sangue roubado, as duas respostas do Véu, os efeitos simultâneos da Execução em Frenesi e o destino real da Explosão de cadáver. Para Santuário e Barreira de luz, a proposta revista já reconhece o problema mecânico. **Fica aceita a direção de correção**. O desenho definitivo das células de borda e centro do Santuário e da posição de cura da Barreira de luz continua **devolvido para demonstração**. A próxima revisão deve mostrar os casos de teste das duas primeiras tabelas com as barras de vida e os estados visíveis.

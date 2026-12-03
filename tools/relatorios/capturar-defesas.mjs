@@ -6,11 +6,15 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { globSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { capturarFormaEspectral } from './capturar-forma-espectral.mjs';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
+const espectral = process.argv.includes('--forma-espectral');
+const referencia = process.argv.find(arg => arg.startsWith('--referencia='))?.slice('--referencia='.length);
+const raizReferencia = espectral && referencia ? resolve(referencia) : null;
 const publico = resolve(raiz, 'public');
 const assets = resolve(raiz, 'src/assets');
-const urlAsset = arquivo => '/arte/' + relative(assets, arquivo).split(sep).join('/');
+const urlAsset = arquivo => '/arte/' + relative(raizReferencia && arquivo.startsWith(raizReferencia + sep) ? resolve(raizReferencia, 'src/assets') : assets, arquivo).split(sep).join('/');
 const atlas = await build({ absWorkingDir: raiz, entryPoints: ['src/render/modelos/atlas.ts'], bundle: true, platform: 'node', format: 'esm', write: false });
 const { moduloDoAtlas } = await import('data:text/javascript;base64,' + Buffer.from(atlas.outputFiles[0].contents).toString('base64'));
 // O cliente usa import.meta.glob do Vite para localizar a arte. Aqui as URLs apontam para os mesmos arquivos no disco.
@@ -33,26 +37,35 @@ const arte = { name: 'arte-local', setup(plugin) {
     return { contents, loader: 'ts' };
   });
 } };
-const codigo = await build({ absWorkingDir: raiz, entryPoints: ['tools/relatorios/cena-defesas.ts'], bundle: true,
-  format: 'iife', globalName: 'Prova', write: false, minify: true, plugins: [arte], define: { 'import.meta.env': '{}' } });
+const opcoes = { absWorkingDir: raiz, bundle: true, format: 'iife', globalName: 'Prova', write: false, minify: true, plugins: [arte], define: { 'import.meta.env': '{}' } };
+const entradaEspectral = 'tools/relatorios/cena-forma-espectral.ts';
+const codigo = await build({ ...opcoes, entryPoints: [espectral ? entradaEspectral : 'tools/relatorios/cena-defesas.ts'] });
+const codigoReferencia = raizReferencia ? await build({ ...opcoes, stdin: {
+  contents: await readFile(resolve(raiz, entradaEspectral), 'utf8'), resolveDir: resolve(raizReferencia, 'tools/relatorios'), loader: 'ts',
+} }) : null;
 const roteiro = codigo.outputFiles[0].text;
 const browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }),
   args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader'] });
-try {
-  const contexto = await browser.newContext({ viewport: { width: 650, height: 360 }, reducedMotion: 'no-preference' });
+async function capturar() {
+  const contexto = await browser.newContext({ viewport: espectral ? { width: 720, height: 440 } : { width: 650, height: 360 }, deviceScaleFactor: espectral ? 2 : 1, reducedMotion: 'no-preference' });
   const css = await readFile(resolve(raiz, 'src/estilos.css'), 'utf8');
   const pagina = '<meta charset=utf-8><main id="app"></main><script src="/cena.js"></script>';
   await contexto.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.host !== 'prova.local') return route.abort();
     const caminho = decodeURIComponent(url.pathname);
-    if (caminho === '/') return route.fulfill({ contentType: 'text/html', body: pagina });
+    if (caminho === '/') return route.fulfill({ contentType: 'text/html', body: url.searchParams.has('referencia') ? pagina.replace('/cena.js', '/referencia.js') : pagina });
+    if (caminho === '/referencia.js' && codigoReferencia) return route.fulfill({ contentType: 'text/javascript', body: codigoReferencia.outputFiles[0].text });
     if (caminho === '/cena.js') return route.fulfill({ contentType: 'text/javascript', body: roteiro });
     const base = caminho.startsWith('/arte/') ? assets : publico;
     const arq = resolve(base, '.' + (base === assets ? caminho.slice(5) : caminho));
     if (!arq.startsWith(base + sep)) return route.abort();
     try { await route.fulfill({ path: arq }); } catch { await route.fulfill({ status: 404, body: '' }); }
   });
+  if (espectral) {
+    await capturarFormaEspectral({ contexto, browser, css, raiz, comparar: !!codigoReferencia });
+    return;
+  }
   const provas = [];
   for (const tipo of process.argv.includes('--somente-camuflagem') ? [] : ['santuario', 'barreira']) {
     console.log('Abrindo cena de ' + tipo);
@@ -125,4 +138,5 @@ try {
   await folha.locator('img').evaluateAll(imgs => Promise.all(imgs.map(img => img.decode())));
   const altura = await folha.locator('section').last().evaluate(el => Math.ceil(el.getBoundingClientRect().bottom + 20));
   await folha.screenshot({ path: resolve(pasta, 'aceite-camuflagem-pvp.png'), clip: { x: 0, y: 0, width: 1360, height: altura } });
-} finally { await browser.close(); }
+}
+try { await capturar(); } finally { await browser.close(); }

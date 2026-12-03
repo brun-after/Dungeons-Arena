@@ -75,6 +75,27 @@ describe('sinais das variantes comuns', () => {
     expect(j.efeitos[0]?.habilidadeId).toBeUndefined();
   });
 
+  it('preserva a janela da postura quando o equipamento também concede fantasma', () => {
+    const es = criarEstado({ semente: 5, faseId: 'teste' });
+    const j = criarJogador(mago, 'mago', 3, 3, ctx.balance);
+    const aplicar = (tick: number, duracaoMs: number, postura: boolean) => {
+      es.tick = tick;
+      aplicarEfeito(es, ctx, j, construirEfeito('fantasma', { duracaoMs }),
+        { id: j.id, x: j.x, y: j.y, ...(postura && { habilidadeId: 'postura_trevas' }) }, null, []);
+      expect(j.efeitos).toHaveLength(1);
+      return j.efeitos[0];
+    };
+    expect(aplicar(0, 5000, true)?.formaEspectral).toEqual({ inicioTick: 0, ateTick: 300 });
+    expect(aplicar(60, 8000, false)?.formaEspectral).toEqual({ inicioTick: 0, ateTick: 300 });
+    expect(aplicar(120, 5000, true)?.formaEspectral).toEqual({ inicioTick: 0, ateTick: 420 });
+    expect(j.efeitos[0]?.ateTick).toBe(540);
+    expect(aplicar(450, 5000, true)?.formaEspectral).toEqual({ inicioTick: 450, ateTick: 750 });
+    j.efeitos = [];
+    expect(aplicar(800, 8000, false)?.formaEspectral).toBeUndefined();
+    expect(aplicar(810, 5000, true)?.formaEspectral).toEqual({ inicioTick: 810, ateTick: 1110 });
+    expect(j.efeitos[0]?.ateTick).toBe(1280);
+  });
+
   it('marcadores e pavio respeitam o corpo oculto ao observador', () => {
     const estado = criarEstado({ semente: 9, faseId: 'teste' });
     const j = criarJogador(mago, 'alvo', 3, 3, ctx.balance);

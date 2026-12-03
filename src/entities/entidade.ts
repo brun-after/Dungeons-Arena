@@ -47,6 +47,8 @@ export interface TrilhaDeClasse {
 
 export interface EfeitoAtivo {
   habilidadeId?: string;
+  /** Janela da postura dentro de fantasma, que pode ser renovado também por equipamento. */
+  formaEspectral?: Readonly<{ inicioTick: number; ateTick: number }>;
   tipo: TipoEfeito;
   /** Tick em que o efeito expira (§2.7: tempo em ticks, nunca relógio de parede). */
   ateTick: number;

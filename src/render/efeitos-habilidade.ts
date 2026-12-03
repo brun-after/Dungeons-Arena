@@ -45,6 +45,7 @@ import type { ParticulaClima } from '../world/temas';
 import type { Elemento } from '../combat/elementos';
 import type { PresetQualidade } from './qualidade';
 import { visualDe } from './visual-habilidade';
+import { formaEspectralAtiva } from './forma-espectral';
 import { AURA_DO_ESTADO, presetDeConjuracao } from './materiais';
 import type { AssinaturaVisual } from '../combat/assinaturas-visuais';
 import type { Habilidade } from '../combat/habilidades';
@@ -169,7 +170,7 @@ export class EfeitosDeHabilidade {
       const falcao = st.entidades.find((x) => !x.morto && x.invocacao?.companheiro === true && x.invocacao.donoId === atorId);
       const h = this.o.habilidades(chave);
       const dono = st.entidades.find((e) => e.id === atorId);
-      return falcao && dono && h && !ehBasico(dono, h.id) && h.id !== 'retorno_ao_punho' ? falcao.id : atorId;
+      return falcao && dono && h && !ehBasico(dono, h.id) && h.id !== 'retorno_ao_punho' && h.id !== 'postura_trevas' ? falcao.id : atorId;
     };
     ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
@@ -572,8 +573,9 @@ export class EfeitosDeHabilidade {
     for (const e of estado.entidades) {
       // Marco 40 (13/11/2026): quem virou névoa não pisca aura (a nuvem de escuridão é o corpo dele).
       if (e.morto || viradoNevoa(e, estado)) continue;
-      const status = e.efeitos.filter((f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].ehStatus);
-      const primeiro = status[0];
+      const emForma = formaEspectralAtiva(e, estado.tick);
+      const primeiro = e.efeitos.find(f => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].ehStatus
+        && !(emForma && (f.tipo === 'fantasma' || (f.tipo === 'esquiva' && f.habilidadeId === 'postura_trevas'))));
       if (!primeiro || agoraMs - (this.ultimaAura.get(e.id) ?? 0) < INTERVALO_AURA_MS) continue;
       this.ultimaAura.set(e.id, agoraMs);
       const pos = this.posicoes.get(e.id);

@@ -241,6 +241,17 @@ export const TREVAS = {
       c.particulas.emitirLista([SOMBRA(10, { velocidade: [20, 60] }), ALMAS(2)], a.pos.x, a.pos.y, a.cor);
     },
   },
+  forma_espectral: {
+    familia: 'trevas',
+    conjuracao: [em({ textura: 'feixe', quantidade: 2, direcao: 'cima', raio: 7, alturaInicial: 5,
+      vidaMs: [120, 190], velocidade: [8, 15], escala: [0.13, 0.05], alpha: [0.55, 0], cor: 0xc7b3ef })],
+    emSi: (c, a) => {
+      // As fibras se soltam junto à pele. A aparência que permanece é desenhada no próprio modelo.
+      c.particulas.emitirLista([em({ textura: 'feixe', quantidade: c.reduzido ? 2 : 6, forma: 'anel', direcao: 'fora',
+        raio: 6, alturaInicial: 12, vidaMs: [160, 270], velocidade: [12, 24], escala: [0.23, 0.05],
+        alpha: [0.65, 0], cores: [0xa68ddd, 0xd2ecff], aditivo: true })], a.pos.x, a.pos.y, a.cor);
+    },
+  },
   /** Véu da noite: a fumaça escura sobe e cobre o corpo, que some no breu. */
   veu_da_noite: {
     familia: 'trevas',

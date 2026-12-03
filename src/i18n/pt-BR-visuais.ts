@@ -68,6 +68,7 @@ export const textosVisuais = {
   'visual.raio_vampirico': 'Raio vampírico: o feixe de sangue que vai ao alvo e as gotas que voltam para quem lança.',
   'visual.passo_sombrio': 'Passo sombrio: a sombra se fecha onde estava e abre onde reaparece.',
   'visual.veu_da_noite': 'Véu da noite: a fumaça escura sobe e cobre o corpo, que some no breu.',
+  'visual.forma_espectral': 'Fios frios se desprendem do corpo. O personagem e a arma ficam translúcidos até recuperarem a solidez.',
   'visual.troca_sombria': 'Troca sombria: duas fendas de sombra, uma em cada ponta, e um fio entre elas.',
   'visual.invocacao': 'Invocação: o círculo verde no chão e o lacaio surgindo de uma coluna de luz.',
   'visual.campo_de_ossos': 'Campo de ossos: costelas e ossos irrompem pela área como estacas.',

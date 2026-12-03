@@ -1,5 +1,6 @@
 /** A ficha da variante acompanha a entrega e os destinatários reais da expressão base. */
 export const historiasComuns: Readonly<Record<string, string>> = {
+  postura_trevas: 'Por alguns instantes, carne e aço perdem a solidez. O conjurador atravessa as criaturas que lhe barram o passo e alguns golpes passam por ele.',
   projetil_fisico: 'O aço falha de propósito o caminho mais curto. A lâmina desenha uma órbita antes de chegar à presa.',
   projetil_trevas: 'A sombra já está no inimigo. Ao chamá-la para casa, o conjurador recolhe parte da vida que seu golpe arrancou.',
   explosao_sagrado: 'Um clarão sepultado no ponto escolhido rompe o chão e abre espaço à força.',
@@ -49,6 +50,7 @@ export const historiasComuns: Readonly<Record<string, string>> = {
 };
 
 export const visuaisComuns: Readonly<Record<string, string>> = {
+  postura_trevas: 'O vulto conserva a forma do personagem e da arma. O cenário transparece pelo corpo até a postura terminar.',
   projetil_fisico: 'Uma lâmina metálica acompanha a órbita do projétil.',
   projetil_trevas: 'A seta escura parte da vítima. A energia recolhida percorre o caminho de volta.',
   explosao_sagrado: 'Um pilar sobe da célula atingida e um anel de luz corre pelo chão.',
