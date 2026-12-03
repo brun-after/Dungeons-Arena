@@ -30,7 +30,8 @@ it('o rastro sem partículas deixa carvão ou gotas dentro da célula e some na 
     expect(limites.maxX).toBeLessThan(x+CELULA_PX/2);
     expect(limites.minY).toBeGreaterThan(y-CELULA_PX/2);
     expect(limites.maxY).toBeLessThan(y+CELULA_PX/2);
-    const rastro = estado.rastros[0]!;
+    const rastro = estado.rastros[0];
+    if (!rastro) throw Error('Rastro do ensaio ausente');
     rastro.tipo = 'rastro_efeito'; rastro.interno = construirEfeito('envenenado');
     fluxo.desenhar(estado, 'm');
     const veneno = Number.parseInt(REGISTRO_EFEITOS.envenenado.cor.slice(1),16);

@@ -14,6 +14,8 @@ Na versão anterior, a conjuração de Praga ligava a mira ao alvo, e o gesto de
 | Armadilha de dentes | A chapa de pressão fica entre duas mandíbulas abertas. O mecanismo fecha no pé de quem aciona a armadilha. | [Ver sequência](imagens/revisao-feixes-e-campos/armadilha-de-dentes-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/armadilha-de-dentes-minimo.webp) |
 | Semeadura de brasas | Os grãos deixam carvão fissurado e fagulhas baixas. Quando chegam ao mesmo ponto, compartilham o leito de brasas. | [Ver sequência](imagens/revisao-feixes-e-campos/semeadura-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/semeadura-minimo.webp) |
 
+A revisão também encontrou um holofote sob as flechas da Arqueira com runa elétrica, um clarão ciano sobre as invocações de classe e um piso quadrado no Rastro ígneo em qualidade mínima. Nas novas capturas, a luz acompanha a chegada das flechas ao chão, o morto surge com a própria animação e as pegadas do portador deixam carvão. [Chuva de flechas](imagens/revisao-feixes-e-campos/chuva-de-flechas.webp) · [Levante profano](imagens/revisao-feixes-e-campos/levante-profano.webp) · [Rastro ígneo, qualidade mínima](imagens/revisao-feixes-e-campos/rastro-igneo-minimo.webp)
+
 ### Catálogo dos 105 livros comuns
 
 Cada linha das pranchas acompanha uma habilidade no cliente do jogo. A legenda de cada quadro indica o evento de combate e o instante da captura. A sala usa visão isométrica, qualidade alta e um cenário preparado para a mecânica de cada livro.
