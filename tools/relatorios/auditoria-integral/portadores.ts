@@ -33,6 +33,17 @@ export function equiparBasico(ctx: ContextoSimulacao, ator: Entidade, id: string
 export function prepararMovimentoDaProva(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, id: string, alvo: Celula): void {
   const m = movimentosLiberados(ctx, ator).find(op => op.id === id);
   if (!m) throw Error('Movimento indisponível ao portador: ' + id);
+  if (['marcha_de_guerra', 'voo_arcano', 'acelerar', 'disparada', 'arremesso'].includes(id)) {
+    alvo.x = ator.x + 5;
+    alvo.y = ator.y;
+    const referencia = estado.entidades.find(e => e.id === 'hostil');
+    if (referencia) posicionar(referencia, alvo.x - 1, alvo.y + 1);
+  }
+  if (id === 'salto_atras') {
+    posicionar(ator, 6, 5);
+    ator.olhando = 'O';
+    alvo.x = 3; alvo.y = 5;
+  }
   if (ator.bolsa?.classeId === 'necromante') {
     processarServosNecromantes(estado, ctx, []);
     const servo = estado.entidades.find(e => e.invocacao?.donoId === ator.id && e.invocacao.necromancia);
@@ -65,7 +76,8 @@ export function continuarMovimentoDaProva(estado: EstadoJogo, ctx: ContextoSimul
   if (ticksDesdeUso === 1 && (modo && ['voo', 'montado', 'marcha', 'nevoa', 'camuflado'].includes(modo.tipo) || id === 'ancora_runica' || id === 'acelerar')) {
     planejarCaminho(ator, alvo, ctx, estado.tick, eventos);
   }
-  if (ticksDesdeUso === 21 && (id === 'ancora_runica' || id === 'posto_dos_mortos' || id === 'disparada' || modo?.id === id && ['voo', 'montado', 'marcha', 'nevoa', 'camuflado'].includes(modo.tipo))) {
+  const termino = ['voo_arcano','marcha_de_guerra','disparada'].includes(id) ? 77 : 21;
+  if (ticksDesdeUso === termino && (id === 'ancora_runica' || id === 'posto_dos_mortos' || id === 'disparada' || modo?.id === id && ['voo', 'montado', 'marcha', 'nevoa', 'camuflado'].includes(modo.tipo))) {
     usarMovimentoDaProva(estado, ctx, ator, id, alvo, eventos);
   }
 }

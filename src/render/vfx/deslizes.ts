@@ -21,6 +21,10 @@ const DERIVA_MAX = 1.5;
 /** Marco 40 (13/11/2026): o avanço do movimento da classe atravessa o caminho no tempo da distância. */
 const MS_POR_CELULA_AVANCO = 70;
 
+export function duracaoDoAvancoVisual(de: PontoVisual, para: PontoVisual, ms?: number): number {
+  return ms ?? Math.max(DURACAO_MS.avanco, MS_POR_CELULA_AVANCO * Math.hypot(para.x - de.x, para.y - de.y));
+}
+
 interface Deslize {
   de: PontoVisual;
   para: PontoVisual;
@@ -40,7 +44,7 @@ export class Deslizes {
   private readonly ativos = new Map<string, Deslize>();
 
   duracao(causa: CausaDeslocamento, de: PontoVisual, para: PontoVisual, msForcado?: number): number {
-    return msForcado ?? (causa === 'avanco' ? Math.max(DURACAO_MS.avanco, MS_POR_CELULA_AVANCO * Math.hypot(para.x - de.x, para.y - de.y)) : DURACAO_MS[causa]);
+    return causa === 'avanco' ? duracaoDoAvancoVisual(de, para, msForcado) : msForcado ?? DURACAO_MS[causa];
   }
 
   /** Marco 40 (D-166): `msForcado`, a duração que a simulação mandou (o bote do lobo e do urso, na velocidade deles). */

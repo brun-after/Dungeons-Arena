@@ -1,7 +1,8 @@
 import type { Graphics } from 'pixi.js';
 
-type Flecha = 'madeira' | 'vento' | 'arcana' | 'radiante' | 'perfurante';
+type Flecha = 'madeira' | 'curta' | 'vento' | 'arcana' | 'radiante' | 'perfurante';
 export function tipoDaFlecha(id: string): Flecha | null {
+  if (id === 'basico_arcocurto') return 'curta';
   if (id === 'flecha_perfurante') return 'perfurante';
   if (id === 'seta_arcana') return 'arcana';
   if (id === 'lanca_radiante') return 'radiante';
@@ -14,6 +15,14 @@ export function desenharFlechaEmVoo(g: Graphics, x: number, y: number, angulo: n
   const cos = Math.cos(angulo), sin = Math.sin(angulo);
   const p = (eixo: number, lado: number): [number, number] => [x + eixo * cos - lado * sin, y + eixo * sin + lado * cos];
   const vento = tipo === 'vento';
+  if (tipo === 'curta') {
+    // O recuo da salva é menor que o comprimento de três flechas longas.
+    g.moveTo(...p(-10,0)).lineTo(...p(-2,0)).stroke({ color: 0x392e25, width: 3.4 });
+    g.moveTo(...p(-10,0)).lineTo(...p(-2,0)).stroke({ color: 0xe6bd7f, width: 1.7 });
+    g.poly([...p(2,0),...p(-3,-2.3),...p(-3,2.3)]).fill(0xf0e3cb).stroke({ color: 0x382f29, width: .8 });
+    for (const lado of [-1,1]) g.moveTo(...p(-8,0)).lineTo(...p(-11,lado*2.4)).stroke({ color: 0xe3cba8, width: 1.5 });
+    return;
+  }
   if (tipo === 'arcana' || tipo === 'radiante') {
     const luz = tipo === 'arcana' ? 0xe5caff : 0xffe799;
     const sombra = tipo === 'arcana' ? 0x634386 : 0x947345;

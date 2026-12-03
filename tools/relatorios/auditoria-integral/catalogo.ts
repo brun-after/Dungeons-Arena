@@ -28,6 +28,7 @@ export function familiaDaProva(id:string): string | undefined {
   if(id==='fusao_invocacao_no_fim')return 'ult_execucao_presa';
   if(CONTEUDO.ultimates.has(id))return id;
   if(id.endsWith('_1') && CONTEUDO.ultimates.has(id.slice(0,-2)))return id.slice(0,-2);
+  return undefined;
 }
 function parDaFamilia(id:string) {
   const familia=familiaDaProva(id);

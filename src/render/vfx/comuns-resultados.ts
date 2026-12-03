@@ -8,13 +8,27 @@ import type { DiretorVfx } from './diretor';
 import { em } from './emissoes';
 import type { TexturaRica } from './texturas';
 import { visualDe } from '../visual-habilidade';
+import { areaDoLivro } from './gestos-dos-livros';
+import { corpoLeveDoLivro } from '../corpos-livros-comuns';
+import { areaGerada, contatoGerado } from './geradas';
 
 const COR_VIDA = 0x91ecc3;
 const COR_MANA = 0x83caff;
 const nucleoDe = (id: string) => id.split('_', 1)[0] ?? '';
+const INDICIOS: Readonly<Record<string, readonly [TexturaRica, number]>> = {
+  cura_fisico: ['fumaca1', 0xc8d8d1], cura_fogo: ['brasa', 0xff9452], escudo_terra: ['rocha', 0xb3a388],
+  circulo_sagrado: ['runa0', 0xe6cf8b], fragmentos_vento: ['pena', 0xc0e4d5], cadeia_psiquico: ['elo', 0xd19ec7],
+};
 
 /** A roupa sustentada começa na aplicação. Na preparação ficam só pequenos indícios de matéria. */
 export function prepararPostura(d: DiretorVfx, id: string, p: P): boolean {
+  const indicio = INDICIOS[id];
+  if (indicio) {
+    const [textura, cor] = indicio;
+    d.cena().particulas.emitirLista([em({ textura, cor, quantidade: 2, alturaInicial: 6, raio: 4,
+      direcao: 'cima', velocidade: [5, 11], vidaMs: [170, 255], escala: [.24, .11], alpha: [.68, 0] })], p.x, p.y, cor);
+    return true;
+  }
   if (!ehPosturaElemental(id)) return false;
   const particula = {
     postura_fogo: { textura: 'brasa', cor: 0xeeb148, altura: 7 },
@@ -31,6 +45,7 @@ export function prepararPostura(d: DiretorVfx, id: string, p: P): boolean {
 // Estes gestos têm um momento ou destinatário próprio, descrito pelos eventos abaixo.
 const GESTOS_DE_RESULTADO = new Set(['muro', 'campo', 'armadilha', 'marca', 'prisao', 'amarra', 'escudo', 'maldicao', 'cura', 'dreno', 'feixe', 'fio', 'recuo', 'investida', 'invocar', 'detonar']);
 export function usaGestoGenerico(h: Habilidade, nucleo: string): boolean {
+  if (['nova_fisico', 'nova_sagrado', 'explosao_fisico', 'chuva_fisico', 'chuva_raio', 'rastro_gelo', 'grito_fisico', 'grito_sagrado', 'lance_terra', 'lance_gelo', 'lance_raio'].includes(h.id)) return false;
   return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas' && !ehPosturaElemental(h.id)
     && !(nucleo === 'fragmentos' && h.entrega?.corpo !== 'graos');
 }
@@ -42,18 +57,13 @@ export function areaPelaSimulacao(h: Habilidade, nucleo?: string): boolean {
 
 /** Sinal breve em cada célula da área confirmada. O ponto de impacto não deixa um terreno jogável fictício. */
 export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolean {
+  if (areaDoLivro(d, h.id, area)) return true;
   if (h.id === 'prisao_terra') {
     for (const p of area.celulas) ondaDeChoque(d.cena(), p, area.cor, .35, 240);
     return true;
   }
   if (h.tags.includes('gerada')) {
-    const c = d.cena();
-    const textura: TexturaRica = h.elemento === 'gelo' ? 'gelo' : h.elemento === 'fogo' ? 'chama0' : h.elemento === 'veneno' ? 'gota_viva' : h.elemento === 'raio' ? 'estilhaco' : 'olho';
-    for (const p of area.celulas) {
-      const distancia = Math.max(Math.abs(p.x-area.origem.x), Math.abs(p.y-area.origem.y));
-      const atrasoMs = area.tipoArea === 'linha' || area.tipoArea === 'cone' ? Math.min(150, distancia * 22) : 0;
-      tween(c, { textura, de: p, s: [.2, .55], a: [.9, 0], subir: -5, cor: area.cor, aditivo: true, ms: 240, atrasoMs });
-    }
+    areaGerada(d.cena(),h,area);
     return true;
   }
   if (h.id === 'explosao_sagrado') {
@@ -80,14 +90,25 @@ export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolea
 }
 
 export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | undefined, a: Acerto, ev: EventosDaSimulacao['impacto']): boolean {
-  if (h.tags.includes('gerada') && (h.politicaImpacto === 'area' || h.elemento === 'psiquico' && h.politicaImpacto === 'contato')) {
-    if (!ev.falha && !ev.imune && !ev.absorveu) clarao(d.cena(), a.ate, a.cor, .55, 130);
+  if (h.tags.includes('gerada')) return ev.falha || ev.imune || ev.absorveu || contatoGerado(d.cena(),h,a);
+  if (!nucleo) return false;
+  if (h.id === 'lance_gelo' || h.id === 'lance_raio' || h.id === 'lance_terra') {
+    if (ev.dano > 0 && !ev.imune && !ev.falha) {
+      const textura = h.id === 'lance_gelo' ? 'estilhaco' : h.id === 'lance_raio' ? 'arco' : 'rocha';
+      for (const dx of [-0.42,0.42]) tween(d.cena(), { textura, de: a.ate, para: { x: a.ate.x + dx, y: a.ate.y - 0.17 }, cor: a.cor, s: [0.44,0.12], ms: 200 });
+    }
     return true;
   }
-  if (!nucleo) return false;
+  if (h.id === 'nova_fisico' || h.id === 'explosao_fisico' || h.id === 'chuva_fisico') return true;
   if (ehPosturaElemental(h.id)) return true;
   if (ev.falha || ev.imune || ev.absorveu) return true;
   const c = d.cena();
+  if (corpoLeveDoLivro(h.id)) {
+    if (ev.saltoDeId && a.de) feixe(c, a.de, a.ate, a.cor, .09, 130);
+    const textura = h.id === 'fragmentos_vento' ? 'pena' : h.id === 'circulo_sagrado' ? 'runa0' : 'elo';
+    for (const lado of [-1, 1]) tween(c, { textura, de: a.ate, para: { x: a.ate.x + lado * .18, y: a.ate.y }, s: [.37, .17], a: [.75, 0], rot: [lado * .4, lado * .9], cor: a.cor, ms: 180 });
+    return true;
+  }
   if (h.id === 'fragmentos_gelo' || h.id === 'chuva_raio' || h.id === 'feixe_raio') {
     if (ev.dano > 0) tween(c, { textura: h.id === 'fragmentos_gelo' ? 'estilhaco' : 'arco', de: a.ate, cor: a.cor, s: [0.48, 0.12], a: [0.9, 0], ms: 130 });
     return true;
@@ -104,7 +125,16 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
       clarao(c, a.ate, a.cor, .75, 170);
     }
     if (ev.cura > 0) {
-      if (h.id === 'cura_fogo') tween(c, { textura: 'brasa', de: a.ate, cor: 0xffa664, s: [.7, .1], a: [.85, 0], ms: 270 });
+      if (h.id === 'cura_fogo') {
+        c.tocar({ ms: 560, desenhar(t, _ms, pincel) {
+          const q = c.tela(c.ondeEsta(a.alvoId) ?? a.ate);
+          for (const lado of [-1, 1]) {
+            const x = q.x + lado * (7 - t * 3);
+            pincel.desenhar('chama0', x, q.y - 5 - 3*t, { sx: .24, sy: .42, cor: 0xff8a40, alpha: 1-t });
+            pincel.esticar('feixe', { x, y: q.y - 5 }, { x: q.x + lado * 2, y: q.y - 7 }, 2.6, { cor: 0xffae65, alpha: 1-t });
+          }
+        } });
+      }
       d.nucleo('cura', { de: null, em: a.ate, cor: COR_VIDA, raio: 0 });
     }
     return true;

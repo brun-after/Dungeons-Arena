@@ -50,7 +50,7 @@ export class ArmasEmVoo {
   ): void {
     const vistos = new Set<number>();
     for (const p of estado.projeteis) {
-      if (!atlas || (p.saiEm ?? 0)>estado.tick) continue;
+      if (!atlas || (p.saiEm ?? 0)>estado.tick || (p.var?.esperaAte ?? 0)>estado.tick) continue;
       let lancado=this.lancamentos.get(p.id);
       if(!lancado) {
         const dono=estado.entidades.find(e=>e.id===p.donoId), d=donoDe(p.donoId);

@@ -9,7 +9,7 @@ import type { PontoVisual } from '../../entities/entidade';
 import type { ControladorImpacto } from '../impacto';
 import type { SistemaParticulas } from '../particulas';
 import { ASSINATURAS, VARIANTES } from './assinaturas';
-import { circuloNoChao, clarao, ondaDeChoque, sortear } from './blocos';
+import { circuloNoChao, ondaDeChoque, sortear } from './blocos';
 import type { Acerto, AreaVfx, CenaVfx, DefAssinatura, EmSi, P } from './cena';
 import { Deslizes } from './deslizes';
 import { formaNaArea, formaNaConjuracao, formaNoAcerto, type FormaVisual } from './manifestacao-forma';
@@ -141,16 +141,15 @@ export class DiretorVfx {
     if (!this.ativo) return;
     const c = this.cena();
     const onde = () => this.ondeEsta(atorId);
-    circuloNoChao(c, onde, 'circulo_runico', cor, 3.4, Math.max(600, ms), 0.5);
-    circuloNoChao(c, onde, `runa_${classe}` as TexturaRica, cor, 1.6, Math.max(600, ms), 0);
+    circuloNoChao(c, onde, 'circulo_runico', cor, 2.4, Math.max(280, ms), 0.5);
+    circuloNoChao(c, onde, `runa_${classe}` as TexturaRica, cor, 0.95, Math.max(280, ms), 0);
   }
 
   /** O lançamento da ultimate: o círculo estoura num clarão e numa onda. */
   lancouUltimate(pos: P, cor: number): void {
     if (!this.ativo) return;
     const c = this.cena();
-    clarao(c, pos, cor, 2.2);
-    ondaDeChoque(c, pos, cor, 1.6, 380);
+    ondaDeChoque(c, pos, cor, 1.3, 230);
   }
 
   rastro(nome: AssinaturaVisual, x: number, y: number, cor: number, dir: P): boolean {

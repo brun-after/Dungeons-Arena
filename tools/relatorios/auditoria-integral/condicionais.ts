@@ -9,7 +9,7 @@ import type { ContextoSimulacao } from '../../../src/core/contexto';
 import type { EstadoJogo } from '../../../src/core/estado';
 import type { EventoSimulacao } from '../../../src/core/eventos-simulacao';
 import { posicionar, type Entidade } from '../../../src/entities/entidade';
-import { criarInimigo } from '../../../src/entities/fabrica';
+import { criarInimigo, criarJogador } from '../../../src/entities/fabrica';
 import { planejarCaminho } from '../../../src/world/movimento';
 import { comKit } from '../../../tests/apoio/fases';
 import { prepararProvaDaArma, continuarProvaDaArma, duracaoDaProvaDaArma, momentosDaProvaDaArma } from './armas';
@@ -17,10 +17,29 @@ import { prepararProvaDaArma, continuarProvaDaArma, duracaoDaProvaDaArma, moment
 const dreno = (id: string) => id === 'raio_vampirico' || id === 'cura_trevas';
 const SEGUNDO_DRENO = 640;
 const VEUS = ['veu_da_noite', 'mortalha_funebre'];
+const ARMADILHAS_COM_PRESA = ['armadilha_de_caca', 'leitura_armadilha', 'vigia', 'armadilha_fisico', 'armadilha_fogo', 'armadilha_veneno'];
 const COMPANHEIROS = ['comando_sepulcral', 'mortalha_funebre', 'retorno_ao_punho', 'grito_do_falcao', 'garras_cegantes', 'presa_dupla', 'presa_dupla_falcao', 'troca_de_companheiro', 'tempestade_de_penas'];
 
 export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, mira: Celula): void {
   prepararProvaDaArma(ctx, estado, ator, alvo, id);
+  if (id === 'cura_veneno') aplicarEfeito(estado, ctx, aliado, construirEfeito('envenenado', { valor: 2, duracaoMs: 8000 }), alvo, null, []);
+  if (id === 'grito_psiquico') {
+    posicionar(alvo, ator.x + 1, ator.y);
+    alvo.emDialogo = false;
+    mira.x = alvo.x; mira.y = alvo.y;
+  }
+  if (id === 'acelerar') {
+    posicionar(aliado, ator.x, ator.y - 1);
+    if (!estado.entidades.includes(aliado)) estado.entidades.push(aliado);
+    const classe = ctx.conteudo.classes.get('arqueiro');
+    if (!classe) throw Error('Falta o arqueiro de comparação');
+    const controle = criarJogador(classe, 'fora_da_aura', ator.x, ator.y - 3, ctx.balance, 'fora_da_aura');
+    estado.entidades.push(controle);
+  }
+  if (id === 'contencao') {
+    posicionar(alvo, ator.x + 5, ator.y);
+    if (!alvo.habilidades.includes('dardo_arcano')) alvo.habilidades.push('dardo_arcano');
+  }
   if (COMPANHEIROS.includes(id)) {
     const servo = estado.entidades.find(e => e.invocacao?.donoId === ator.id && !e.morto);
     if (servo) posicionar(servo, ator.x + 1, ator.y - 1.4);
@@ -66,9 +85,10 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
     mira.y = alvo.y;
   }
   if (dreno(id)) ator.hp = Math.max(1, Math.floor(ator.hpMax / 2));
-  if (id === 'armadilha_de_caca' || id === 'muralha_de_pedra' || id === 'leitura_armadilha') {
+  if ((ARMADILHAS_COM_PRESA.includes(id) && id !== 'vigia') || id === 'muralha_de_pedra') {
     mira.x = ator.x + 2;
     mira.y = ator.y + 1;
+    if (id !== 'muralha_de_pedra') posicionar(alvo, mira.x + 1, mira.y + 2);
   }
   if (id !== 'fusao_borda') return;
   const preset = ctx.conteudo.presets.get('boneco');
@@ -85,6 +105,11 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
 
 export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, t: number, eventos: EventoSimulacao[]): void {
   continuarProvaDaArma(ctx, estado, ator, alvo, id, t, eventos);
+  if (t === 2 && id === 'acelerar') {
+    for (const e of estado.entidades.filter(e => e === aliado || e.id === 'fora_da_aura')) planejarCaminho(e, { x: e.x + 5, y: e.y }, ctx, estado.tick, eventos);
+  }
+  if (id === 'contencao' && t === 6) iniciarAcao(estado, ctx, alvo, 'dardo_arcano', ator.id, eventos);
+  if (id === 'contencao' && t === 90) planejarCaminho(alvo, { x: ator.x, y: ator.y }, ctx, estado.tick, eventos);
   if (id === 'afinidade_elemental' && t === 65) iniciarAcao(estado, ctx, ator, 'lanca_de_gelo', alvo.id, eventos);
   if (id === 'desafio' && t === 660) {
     alvo.hp = Math.max(1, Math.floor(alvo.hpMax * 0.15));
@@ -102,7 +127,7 @@ export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, a
   if (['contragolpe', 'postura_de_aparo', 'seiva_corrosiva', 'pressagio'].includes(id) && t === 24) {
     if (!iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, ator.id, eventos)) throw Error('Ataque de resposta recusado: ' + id);
   }
-  if (['armadilha_de_caca', 'leitura_armadilha', 'vigia'].includes(id) && t === 110) {
+  if (ARMADILHAS_COM_PRESA.includes(id) && t === 110) {
     const a = estado.armadilhas.find(obj => obj.habilidadeId === id && obj.donoId === ator.id);
     if (a) planejarCaminho(alvo, a, ctx, estado.tick, eventos);
   }
@@ -118,11 +143,14 @@ export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, a
 export function duracaoMinimaCondicional(id: string): number {
   if (dreno(id)) return SEGUNDO_DRENO + 180;
   if (id === 'desafio' || id === 'mergulho') return 730;
-  if (['armadilha_de_caca', 'leitura_armadilha', 'vigia'].includes(id)) return 245;
+  if (ARMADILHAS_COM_PRESA.includes(id)) return 245;
   return duracaoDaProvaDaArma(id);
 }
 
 export function quadrosCondicionais(id: string, inicio: number, liberacao: number): { tick: number; etapa: string }[] {
+  if (['voo_arcano','marcha_de_guerra','disparada','acelerar'].includes(id)) return [{ tick: inicio+32, etapa: 'Durante o percurso' }, { tick: inicio+70, etapa: 'Extremidade do percurso' }, { tick: inicio+93, etapa: 'Depois do deslocamento' }];
+  if (id === 'contencao') return [{tick: inicio + 30, etapa: 'Conjuração inimiga fora da guarda'}, {tick: inicio + 82, etapa: 'Círculo após a chegada do dardo'}, {tick: inicio + 138, etapa: 'Aproximação do adversário'}];
+  if (['arremesso','salto_atras','chamado','troca_de_companheiro'].includes(id)) return [{ tick: inicio+6, etapa: 'Partida' }, { tick: inicio+16, etapa: 'Durante a ordem' }, { tick: inicio+110, etapa: 'Posições finais' }];
   if (id === 'afinidade_elemental') return [{ tick: inicio + 120, etapa: 'Magia glacial durante o bônus' }];
   if (id === 'desafio') return [{ tick: inicio + 659, etapa: 'Primeiro contato resolvido' }, { tick: liberacao + 666, etapa: 'Segundo contato sob o limiar' }];
   if (id === 'mergulho') return [{ tick: liberacao + 304, etapa: 'Ataque do lobo' }, { tick: liberacao + 604, etapa: 'Ataque do urso' }];
@@ -135,7 +163,7 @@ export function quadrosCondicionais(id: string, inicio: number, liberacao: numbe
     { tick: inicio + 22, etapa: 'Guarda antes do golpe inimigo' },
     { tick: inicio + 64, etapa: 'Depois do golpe de contato' },
   ];
-  if (['armadilha_de_caca', 'leitura_armadilha', 'vigia'].includes(id)) return [{ tick: inicio + 95, etapa: 'Armada, antes de a presa entrar' }];
+  if (ARMADILHAS_COM_PRESA.includes(id)) return [{ tick: inicio + 95, etapa: 'Armada, antes de a presa entrar' }];
   if (id === 'rastro_igneo') return [{ tick: inicio + 61, etapa: 'Rastro deixado no percurso' }];
   if (id === 'impulso') return [{ tick: inicio + 63, etapa: 'Aliado livre caminhando' }];
   if (id === 'fusao_borda') return [{ tick: inicio + 7, etapa: 'Centro, limite e exterior' }];

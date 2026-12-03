@@ -1,24 +1,21 @@
 // 15/11/2026 (D-179): o tom único dos mortos do Necromante jogador. O `tint` do Pixi multiplica a cor original, então
 // um modelo escuro saía vinho e um claro saía vermelho vivo, e os dois se confundiam com os demais. Este filtro tira a
-// cor de baixo (fica só a luminosidade, com o contraste comprimido) e pinta tudo do mesmo vermelho. Um filtro só,
+// cor de baixo e conserva a luminosidade das dobras, dentes e articulações dentro do vermelho de facção. Um filtro só,
 // compartilhado por todos os mortos. Só apresentação.
 
 import { ColorMatrixFilter, type Container } from 'pixi.js';
 import { TOM_DOS_MORTOS } from './cores-necromancia';
-
-/** O vermelho dos mortos (0 a 1 por canal). */
-const COR = { r: 1, g: 0.2, b: 0.17 } as const;
-/** A luminosidade final vai de PISO (o mais escuro) a PISO + FAIXA (o mais claro): perto, para o tom ser um só. */
-const PISO = 0.55;
-const FAIXA = 0.5;
 
 let filtro: ColorMatrixFilter | null = null;
 
 function filtroDosMortos(): ColorMatrixFilter {
   if (filtro) return filtro;
   const f = new ColorMatrixFilter();
-  const k = (c: number) => ({ r: c * FAIXA * 0.299, g: c * FAIXA * 0.587, b: c * FAIXA * 0.114, o: c * PISO });
-  const r = k(COR.r), g = k(COR.g), b = k(COR.b);
+  const k = (sombra: number, luz: number) => {
+    const faixa = luz - sombra;
+    return { r: faixa * .299, g: faixa * .587, b: faixa * .114, o: sombra };
+  };
+  const r = k(.22, 1), g = k(.027, .48), b = k(.035, .37);
   f.matrix = [r.r, r.g, r.b, 0, r.o, g.r, g.g, g.b, 0, g.o, b.r, b.g, b.b, 0, b.o, 0, 0, 0, 1, 0];
   filtro = f;
   return f;

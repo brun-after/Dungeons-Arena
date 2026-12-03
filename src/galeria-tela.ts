@@ -23,6 +23,7 @@ import { DiretorVfx } from './render/vfx/diretor';
 import { PreviaFormaEspectral } from './render/previa-forma-espectral';
 import { ehPosturaElemental } from './combat/posturas-elementais';
 import { prepararPostura } from './render/vfx/comuns-resultados';
+import { prepararLivro } from './render/vfx/gestos-dos-livros';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './render/flecha-em-voo';
 import { assinaturaDe, formaVfx } from './render/vfx/resolver';
 import { retratoDaMistura, trocaDaMistura } from './render/vfx/manifestacao-mistura';
@@ -207,7 +208,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const els = h.elementosFusao;
     const naLiga = (fn: (c: number) => void) => { diretor.naRuna(nome, h.runa, cor, fn, els); };
     for (let t = 0; t < conjuraMs; t += 120) depois(t, () => {
-      if (!prepararPostura(diretor, h.id, CONJURADOR)) naLiga(c => diretor.conjurar(nome, CONJURADOR, c));
+      if (!prepararLivro(diretor, h.id, CONJURADOR) && !prepararPostura(diretor, h.id, CONJURADOR)) naLiga(c => diretor.conjurar(nome, CONJURADOR, c));
       diretor.misturaNaConjuracao(els, CONJURADOR);
       return undefined;
     });

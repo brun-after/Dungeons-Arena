@@ -67,6 +67,11 @@ const browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:
 const nomeArquivo=c=>c.id.replace(/[^a-zA-Z0-9_-]/g,'_');
 const caminhoFicha=c=>c.grupo+'/'+nomeArquivo(c)+'.webp';
 const arquivo=(c,ext)=>resolve(pasta,c.grupo,nomeArquivo(c)+ext);
+async function publicar(caminho,dados) {
+  const temporario=caminho+'.'+process.pid+'.tmp';
+  await writeFile(temporario,dados);
+  await rename(temporario,caminho);
+}
 await mkdir(pasta,{recursive:true});
 const novaAba=async()=>{
   const aba=await browser.newPage({viewport:{width:448,height:256},deviceScaleFactor:1.5,reducedMotion:'no-preference'});
@@ -81,7 +86,7 @@ let falhas=0;
 try{
   const {aba}=await novaAba();
   const todos=await aba.evaluate(()=>window.Auditoria.catalogo());await aba.close();
-  await writeFile(resolve(pasta,'catalogo.json'),JSON.stringify(todos,null,1)+'\n');
+  await publicar(resolve(pasta,'catalogo.json'),JSON.stringify(todos,null,1)+'\n');
   const fila=todos.filter(c=>(!grupos||grupos.includes(c.grupo))&&(!ids||ids.includes(c.id))&&(refazer||!existsSync(arquivo(c,'.webp'))||!existsSync(arquivo(c,'.json'))));
   fila.sort((a,b)=>Number(prioridade.has(b.id))-Number(prioridade.has(a.id)));
   console.log('Cobertura:',todos.length,' / nesta execução:',fila.length, ' /',url);
@@ -92,16 +97,16 @@ try{
       const c=fila.shift();if(!c)break;
       try {
         if(erros.length)throw Error(erros.join(' | '));
-        const amplo = ['chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios','levante_profano','invocar_ossuario','leitura_feras_voltam','fusao_invocacao_no_fim','tempestade_de_penas'].includes(c.id);
+        const amplo = ['chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios','levante_profano','invocar_ossuario','leitura_feras_voltam','fusao_invocacao_no_fim','tempestade_de_penas','ceifa_de_almas'].includes(c.id) ||
+          c.grupo==='geradas' && /\/(cone|linha|quadrado|ao_redor)$/.test(c.forma);
         await aba.setViewportSize(amplo?{width:520,height:332}:{width:448,height:256});
         const {imagem,...meta}=await aba.evaluate(c=>window.prova.captura(c),c);
         if(erros.length)throw Error(erros.join(' | '));
         await mkdir(dirname(arquivo(c,'.webp')),{recursive:true});
         const img=Buffer.from(imagem,'base64');
-        await writeFile(arquivo(c,'.webp.'+process.pid+'.tmp'),img);await rename(arquivo(c,'.webp.'+process.pid+'.tmp'),arquivo(c,'.webp'));
+        await publicar(arquivo(c,'.webp'),img);
         const ficha = {...c,...meta,clienteSha256,imagemSha256:createHash('sha256').update(img).digest('hex'),arquivo:caminhoFicha(c)};
-        await writeFile(arquivo(c,'.json.'+process.pid+'.tmp'),JSON.stringify(ficha,null,1)+'\n');
-        await rename(arquivo(c,'.json.'+process.pid+'.tmp'),arquivo(c,'.json'));
+        await publicar(arquivo(c,'.json'),JSON.stringify(ficha,null,1)+'\n');
         console.log(c.grupo,c.id,meta.ok?'OK':'RECUSA',meta.quadros.map(q=>q.etapa+'@'+q.tick).join(' / '),img.length);
       } catch(e) {falhas++;console.error('FALHA',c.grupo,c.id,String(e));if(erros.length)throw e;}
     }
@@ -114,6 +119,6 @@ try{
     const m=JSON.parse(await readFile(arquivo(c,'.json'),'utf8'));
     linhas.push('| '+c.grupo+' | '+c.id+' | '+m.rota+' | [Quadros]('+m.arquivo+') · [Eventos]('+m.arquivo.replace('.webp','.json')+') | '+m.quadros.map(q=>q.etapa+' t'+q.tick).join(' · ')+' |');
   }
-  await writeFile(resolve(pasta,'README.md'),linhas.join('\n')+'\n');
+  await publicar(resolve(pasta,'README.md'),linhas.join('\n')+'\n');
 } finally {await browser.close();}
 if(falhas)process.exitCode=1;

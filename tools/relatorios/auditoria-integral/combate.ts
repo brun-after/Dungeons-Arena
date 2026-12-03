@@ -13,10 +13,12 @@ import { posicionar } from '../../../src/entities/entidade';
 import { definirPassiva } from '../../../src/progression/passivas-gerais';
 import { planejarCaminho } from '../../../src/world/movimento';
 import { opcoesDoPosicionado } from '../../../src/world/populacao';
+import { prepararLeque, segundoLeque, SEGUNDO_LEQUE } from './leques';
 import { comKit } from '../../../tests/apoio/fases';
 import { ctx, familiaDaProva, type Caso } from './catalogo';
 import { equiparBasico, prepararMovimentoDaProva, usarMovimentoDaProva, continuarMovimentoDaProva } from './portadores';
 import { prepararCondicional, avancarCondicional } from './condicionais';
+import { prepararChamado, acompanharChamado } from './chamados-do-bestiario';
 
 function exigir<T>(valor: T | undefined | null): T {
   if (valor == null) throw Error('Conteúdo da prova ausente');
@@ -34,6 +36,7 @@ export function montarCombate(caso: Caso) {
   const entrada = pai ? exigir(resolverHabilidade(ctx,pai)) : hab;
   const livroDeCampo = grupo==='comuns' && id.startsWith('campo_');
   const livroDeMuro = grupo==='comuns' && id.startsWith('muro_');
+  const campoDeApoio=id==='ult_santuario'||id==='ult_peregrino';
   const jogador = (classe: string, nome: string, x: number, y: number) =>
     criarJogador(exigir(ctx.conteudo.classes.get(classe)), nome, x, y, ctx.balance, nome);
   const criatura = (preset: string, nome: string, x: number, y: number) => {
@@ -46,13 +49,13 @@ export function montarCombate(caso: Caso) {
   const fornalha = id === 'soprar_fornalha' || id === 'inspirar_fornalha';
   const distancia = nascimento ? 3 : fornalha ? Math.max(1,Math.min(3,hab?.raioArea ?? 3)) : Math.max(1, Math.min(3, hab?.alcanceCelulas ?? 3));
   const ator = caso.preset ? criatura(caso.preset, 'criatura', 4, 6) : jogador(caso.classe, 'observador', 4, 6);
-  const inimigo = caso.preset ? jogador('guerreiro', 'observador', 4 + distancia, 6) : criatura(id==='leitura_medo'?'goblin':'boneco', 'hostil', 4 + distancia, 6);
+  const inimigo = caso.preset ? jogador('guerreiro', 'observador', 4 + distancia, 6) : criatura(['leitura_medo','grito_psiquico'].includes(id)?'goblin':'boneco', 'hostil', 4 + distancia, 6);
   const apoiar = hab?.politicaAlvo === 'aliado' || hab?.politicaAlvo === 'aliados';
   const aliado = caso.preset ? criatura('goblin', 'aliado', 5, 5) : jogador('arqueiro', 'aliado', 5, 5);
   const alvo = apoiar ? aliado : inimigo;
   const mira = { x: alvo.x, y: alvo.y };
   es.entidades.push(ator, inimigo);
-  if (apoiar || id === 'pregacao' || id==='campo_sagrado') es.entidades.push(aliado);
+  if (apoiar || id === 'pregacao' || id==='campo_sagrado' || campoDeApoio) es.entidades.push(aliado);
   for (const e of es.entidades) {
     e.autoAtaque = false;
     // A ordem da IA é substituída pelo disparo dirigido da mesma ação.
@@ -89,11 +92,20 @@ export function montarCombate(caso: Caso) {
   const inicio = es.tick;
   eventos.length = 0;
   prepararCondicional(ctx,es,ator,inimigo,aliado,id,mira);
+  prepararChamado(id, ator, inimigo);
+  if(id==='ceifa_de_almas') {
+    for(const [especie,lado] of [['lobo',-1],['aranha',1]] as const){
+      const vitima=criatura(especie,'vitima_'+especie,ator.x+2,ator.y+lado);
+      vitima.hp=1; vitima.emDialogo=true; vitima.autoAtaque=false; es.entidades.push(vitima);
+    }
+  }
+  if(id==='tiro_em_leque') prepararLeque(ctx,es,ator,inimigo);
+  if(campoDeApoio) posicionar(aliado,mira.x,mira.y+1);
   if(grupo==='comuns' && id.startsWith('escudo_')){
     const protegido=apoiar?aliado:ator;
     posicionar(inimigo,protegido.x+1,protegido.y);
   }
-  if(id==='cadeia_psiquico'){
+  if(grupo==='comuns' && id.startsWith('cadeia_')){
     const salto=criatura('boneco','presa_lateral',inimigo.x,inimigo.y-1);
     salto.emDialogo=true; salto.autoAtaque=false; es.entidades.push(salto);
   }
@@ -112,6 +124,8 @@ export function montarCombate(caso: Caso) {
   if (id==='caco_de_vidro') {
     posicionar(ator,8,6); posicionar(inimigo,9,7); mira.x=10; mira.y=6;
   }
+  const tabela = id === 'basico_chifre' || id === 'basico_adaga';
+  if (tabela) { mira.x = 10; mira.y = 7; }
   let saiu = false, caminhou = false;
   const origemDoPar=caso.reserva?'reserva sem par nos kits; par técnico equipado':'par de exclusivas do '+caso.classe;
   const rota = comboOrbe ? 'Combo real: Orbe instável seguido de Raio em cadeia' : pai ? 'Etapa de '+pai+' · '+origemDoPar : grupo === 'etapas' ? 'Etapa agendada isoladamente pelo motor' : grupo === 'passivas' ? 'Passiva equipada ou conhecida; tentativa de conjurar' :
@@ -132,7 +146,7 @@ export function montarCombate(caso: Caso) {
       agendarFase(es, ator, h.chave, destino, 0);
       return true;
     }
-    const pedido = h.politicaAlvo === 'celula' || teia || id==='caco_de_vidro' ? mira : alvo.id;
+    const pedido = h.politicaAlvo === 'celula' || teia || tabela || id==='caco_de_vidro' ? mira : alvo.id;
     if (grupo === 'ultimates' || pai) return usarUltimate(es, ctx, ator, pedido, eventos);
     return iniciarAcao(es, ctx, ator, id, pedido, eventos);
   };
@@ -140,10 +154,12 @@ export function montarCombate(caso: Caso) {
     if (ehMov) continuarMovimentoDaProva(es, ctx, ator, id, mira, eventos, es.tick - inicio);
     avancarCondicional(ctx,es,ator,inimigo,aliado,id,es.tick-inicio,eventos);
     const t=es.tick-inicio;
+    acompanharChamado(ctx,es,ator,inimigo,id,t,eventos);
+    if(id==='tiro_em_leque' && t===SEGUNDO_LEQUE) segundoLeque(ctx,es,ator,inimigo,eventos);
     if(grupo==='comuns' && id.startsWith('escudo_') && (t===90||t===230)){
       iniciarAcao(es,ctx,inimigo,inimigo.ataqueBasico,(apoiar?aliado:ator).id,eventos);
     }
-    if((id==='levante_profano'||id==='leitura_feras_voltam')&&t===78){
+    if(['levante_profano','leitura_feras_voltam','ceifa_de_almas'].includes(id)&&t===78){
       const convocados=es.entidades.filter(e=>e.invocacao?.donoId===ator.id && !e.morto);
       const pontos=[{x:3,y:4},{x:5,y:5},{x:5,y:7},{x:7,y:4}];
       convocados.forEach((e,i)=>{
@@ -153,7 +169,7 @@ export function montarCombate(caso: Caso) {
         planejarCaminho(e,ponto,ctx,es.tick,eventos);
       });
     }
-    if((id==='levante_profano'||id==='leitura_feras_voltam')&&t===180) for(const e of es.entidades) if(e.invocacao?.donoId===ator.id)e.emDialogo=false;
+    if(['levante_profano','leitura_feras_voltam','ceifa_de_almas'].includes(id)&&t===180) for(const e of es.entidades) if(e.invocacao?.donoId===ator.id)e.emDialogo=false;
     if(comboOrbe && t===83 && !iniciarAcao(es,ctx,ator,'raio_em_cadeia',inimigo.id,eventos)) throw Error('O raio do combo real foi recusado');
     if(livroDeCampo && t===90) planejarCaminho(id==='campo_sagrado'?aliado:inimigo,mira,ctx,es.tick,eventos);
     if(id==='leitura_hesitacao' && t===12) {

@@ -27,8 +27,10 @@ import { efeitoDaPostura } from '../combat/posturas-elementais';
 import { fecharArmadilhaDeCaca } from './vfx/familias/combate';
 import { areaVoa } from '../combat/entrega/tipos';
 import { acertoDaComum, areaDaComum, areaPelaSimulacao, ligarResultadosDasComuns, prepararPostura, usaGestoGenerico } from './vfx/comuns-resultados';
+import { anunciarCinzas, prepararGerada } from './vfx/geradas';
 import { areaArqueira, chegadaDeClasse, impactoDeArqueiro, ligarResultadosDeClasse } from './vfx/resultados-classes';
 import { corpoDaEntrega } from './materia-da-entrega';
+import { prepararLivro } from './vfx/gestos-dos-livros';
 import { ligarGestos } from './vfx/gestos';
 import { impactoDoVeiculo, ligarResultadosDeUltimate } from './vfx/resultados-ultimate';
 import { ULTIMATES_VFX } from './vfx/familias/ultimates';
@@ -137,7 +139,7 @@ export interface OpcoesEfeitos {
 const ACERTO_DA_ENTREGA_MS = 900;
 
 export class EfeitosDeHabilidade {
-  private readonly conjurando = new Map<number, { atorId: string; chave: string; ateTick: number; ultimoMs: number }>();
+  private readonly conjurando = new Map<number, { atorId: string; chave: string; ateTick: number; ultimoMs: number; cinzasEm?: PontoVisual }>();
   /** Ações de área (e as em si mesmo, D-124) esperando o lançamento: de onde saem e onde caem. */
   private readonly areas = new Map<number, { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; raioCombo?: number; ateTick: number; emSi?: boolean; ultimate?: boolean; celulas?: PontoVisual[]; destinoConjurador?: PontoVisual }>();
   /** D-124: a skill de cada ação, para o deslize do puxão esperar a corrente (some com o tempo). */
@@ -224,7 +226,9 @@ export class EfeitosDeHabilidade {
       }
       // D-124: a ultimate conjura no círculo com a runa da classe.
       if (classe) this.o.diretor.circuloDaUltimate(ev.atorId, classe, visualDe(h).cor, (ev.lancamentoTick - ev.tick) * DT_MS);
-      this.conjurando.set(ev.acaoId, { atorId: lancador, chave: ev.chave, ateTick: ev.lancamentoTick, ultimoMs: 0 });
+      const chuvaDeCinzas=h.tags.includes('gerada') && h.elemento==='fogo' && h.tipoArea==='quadrado';
+      this.conjurando.set(ev.acaoId, { atorId: lancador, chave: ev.chave, ateTick: ev.lancamentoTick, ultimoMs: 0,
+        ...(chuvaDeCinzas?{cinzasEm:{x:ev.alvoX,y:ev.alvoY}}:{}) });
     });
     bus.on('impacto', (ev) => {
       const h = this.o.habilidades(ev.chave);
@@ -315,7 +319,8 @@ export class EfeitosDeHabilidade {
     bus.on('deslocado', (ev) => {
       const chave = ev.acaoId === undefined ? undefined : this.skillDaAcao.get(ev.acaoId);
       const h = chave ? this.o.habilidades(chave) : undefined;
-      this.o.diretor.deslocado(ev.id, { x: ev.deX, y: ev.deY }, { x: ev.paraX, y: ev.paraY }, ev.causa, h ? assinaturaDe(h) : null, ev.ms);
+      const causa = ev.habilidadeId === 'recuo_fisico' || ev.habilidadeId === 'recuo_gelo' ? 'recuo' : ev.causa;
+      this.o.diretor.deslocado(ev.id, { x: ev.deX, y: ev.deY }, { x: ev.paraX, y: ev.paraY }, causa, h ? assinaturaDe(h) : null, ev.ms);
     });
     // D-173 (14/11/2026): os gestos das reações, das ressonâncias e dos combos de papel e assinados.
     ligarGestos(bus, this.o.diretor, pos);
@@ -407,7 +412,13 @@ export class EfeitosDeHabilidade {
       const h = this.o.habilidades(c.chave);
       const v = h ? visualDe(h) : null;
       if (!pos || !h || !v) continue;
-      if (prepararPostura(this.o.diretor, h.id, pos)) continue;
+      if (h.tags.includes('ultimate')) continue; // O selo da classe já revela o preparo na posição do portador.
+      if(c.cinzasEm && (c.ateTick-estado.tick)*DT_MS<=265) {
+        anunciarCinzas(this.o.diretor.cena(),c.cinzasEm);
+        delete c.cinzasEm;
+      }
+      if (h.tags.includes('gerada') && prepararGerada(this.o.diretor.cena(),h,pos,v.cor)) continue;
+      if (prepararLivro(this.o.diretor, h.id, pos) || prepararPostura(this.o.diretor, h.id, pos)) continue;
       // Marco 39 (D-151): o fio da runa na mão, além da conjuração da assinatura.
       if (h.runa && h.faixaRuna !== undefined) this.o.diretor.runaNaConjuracao(h.runa, h.faixaRuna, pos);
       if (h.formas) this.o.diretor.formaNaConjuracao(h.formas, pos, v.cor);
@@ -544,7 +555,7 @@ export class EfeitosDeHabilidade {
     if (a.ultimate) this.ultimateDeQuem(a, h, centro, h.raioArea, cor);
     const comum = this.o.comum?.(h.id);
     if (comum && usaGestoGenerico(h, comum.nucleo)) this.o.diretor.nucleo(comum.nucleo, { de: a.origem, em: centro, cor, raio: h.raioArea });
-    if (h.visual?.animacao === 'giro') this.o.aoGirar?.(a.origem, v.cor);
+    if (h.visual?.animacao === 'giro' && nome !== 'redemoinho') this.o.aoGirar?.(a.origem, v.cor);
     // Marco 39 (D-156): o anel pesado da forma de área maior, por cima da área da assinatura.
     if (h.formas) this.o.diretor.formaNaArea(h.formas, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea });
     this.o.diretor.misturaNaArea(h.elementosFusao, { chave: a.chave, atorId: a.atorId, origem: a.origem, mira: a.mira, centro, celulas, cor: v.cor, escala, tipoArea: h.tipoArea, raio: h.raioArea });

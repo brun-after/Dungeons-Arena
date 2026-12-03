@@ -22,7 +22,8 @@ for (const caso of catalogo) {
     if (ficha.imagemSha256!==sha || !/^[0-9a-f]{64}$/.test(ficha.clienteSha256)) problemas.push(base+' sem proveniência íntegra');
     if (ficha.id!==caso.id || ficha.grupo!==caso.grupo || ficha.arquivo!==base+'.webp' || !ficha.rota) problemas.push(base+' com identificação incorreta');
     if (imagem.toString('ascii',0,4)!=='RIFF' || imagem.toString('ascii',8,12)!=='WEBP') problemas.push(base+' sem imagem WebP');
-    if (!ficha.ok || !ficha.eventos.length || ficha.quadros.length<2 || ficha.estadosDosQuadros.length!==ficha.quadros.length) problemas.push(base+' sem ação ou sequência completa');
+    if (!ficha.ok || !ficha.eventos.length || ficha.quadros.length<2 || ficha.estadosDosQuadros.length!==ficha.quadros.length ||
+      ficha.assinaturaPixels.length!==ficha.quadros.length) problemas.push(base+' sem ação ou sequência completa');
     if (caso.grupo==='passivas' && !ficha.eventos.some(e=>e.t==='passivaDefinida')) problemas.push(base+' sem equipar a passiva');
     if (caso.grupo==='ultimates' && (!ficha.par || ficha.reserva!==caso.reserva)) problemas.push(base+' sem par de papéis identificado');
     if (caso.grupo==='etapas' && !caso.disparadores?.length) problemas.push(base+' sem disparador no catálogo');
@@ -41,6 +42,10 @@ for(const entrada of await readdir(pasta,{withFileTypes:true})){
     if(/\.(json|webp)$/.test(nome)&&!esperadas.has(entrada.name+'/'+nome.replace(/\.[^.]+$/,''))) problemas.push(entrada.name+'/'+nome+' fora do catálogo');
   }
 }
+if (process.argv.includes('--cliente-unico') && clientes.size !== 1) {
+  problemas.push('O lote final contém ' + clientes.size + ' compilações diferentes.');
+}
 console.log(catalogo.length+' fichas, '+fotos+' quadros, '+(bytes/1048576).toFixed(1)+' MiB de imagens, '+clientes.size+' '+(clientes.size===1?'compilação':'compilações')+'.');
+if (clientes.size === 1) console.log('SHA-256 do cliente ' + [...clientes][0]);
 for(const erro of problemas) console.error(erro);
 if(problemas.length)process.exitCode=1;

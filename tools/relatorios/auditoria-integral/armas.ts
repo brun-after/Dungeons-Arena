@@ -24,6 +24,11 @@ export function prepararProvaDaArma(ctx: ContextoSimulacao, estado: EstadoJogo, 
   if (SALTO.includes(id) || id === 'basico_cajado' || id === 'basico_foice' || id === 'basico_machado') presa(alvo.x, alvo.y - 1, 'presa_lateral');
   if (id === 'basico_montante') presa(ator.x - 1, ator.y, 'presa_as_costas');
   if (id === 'basico_colheita') presa(alvo.x, alvo.y + 1, 'presa_ferida').hp = 1;
+  if (id === 'basico_arcoguerra') presa(alvo.x + 2, alvo.y + 1, 'presa_lateral');
+  if (id === 'basico_chifre' || id === 'basico_adaga') {
+    posicionar(ator, 8, 6);
+    posicionar(alvo, 8, 8);
+  }
   if (id === 'basico_arcocaca') {
     posicionar(ator, 7, 6);
     posicionar(alvo, 10, 6);
@@ -32,6 +37,7 @@ export function prepararProvaDaArma(ctx: ContextoSimulacao, estado: EstadoJogo, 
     const fera = estado.entidades.find(e => e.invocacao?.companheiro && e.invocacao.donoId === ator.id);
     if (fera) posicionar(fera, ator.x, ator.y - 2);
   }
+  if (id === 'basico_arcocaca') alvo.controlador = 'remoto';
   if (id === 'basico_sanguineo') ator.hp = Math.round(ator.hpMax / 2);
 }
 
@@ -41,6 +47,7 @@ export function continuarProvaDaArma(ctx: ContextoSimulacao, estado: EstadoJogo,
   if (id === 'basico_rapieira' && t === 150) iniciarAcao(estado, ctx, ator, id, alvo.id, eventos);
   if (MOVEL.includes(id) && t === 38) planejarCaminho(alvo, { x: alvo.x, y: alvo.y - 3 }, ctx, estado.tick, eventos);
   if (id === 'bumerangue' && t === 32) planejarCaminho(ator, { x: ator.x, y: ator.y + 2 }, ctx, estado.tick, eventos);
+  if (id === 'basico_arcocaca' && (t === 76 || t === 140)) planejarCaminho(alvo, { x: alvo.x, y: alvo.y - 2 }, ctx, estado.tick, eventos);
 }
 
 export function duracaoDaProvaDaArma(id: string): number {
@@ -50,6 +57,7 @@ export function duracaoDaProvaDaArma(id: string): number {
 export function momentosDaProvaDaArma(id: string, inicio: number, liberacao: number): { tick: number; etapa: string }[] {
   if (CICLO.includes(id)) return [{ tick: liberacao + 135, etapa: 'Segundo uso da arma' }, { tick: liberacao + 265, etapa: 'Terceiro uso da arma' }];
   if (id === 'basico_rapieira') return [{ tick: inicio + 148, etapa: 'Janela de resposta' }, { tick: liberacao + 155, etapa: 'Estocada de resposta' }];
+  if (id === 'basico_arcocaca') return [{ tick: inicio + 92, etapa: 'Presa cravada na parede' }, { tick: inicio + 164, etapa: 'Marcha após soltar a flecha' }];
   if (MOVEL.includes(id) || id === 'bumerangue') return [{ tick: inicio + 68, etapa: 'Deslocamento durante o ataque' }];
   return [];
 }

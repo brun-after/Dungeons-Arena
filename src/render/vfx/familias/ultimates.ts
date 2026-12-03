@@ -34,11 +34,11 @@ export const ULTIMATES_VFX = {
     camera: 'forte',
     naArea: (c, a) => {
       const r = raioDe(a);
-      orbitar(c, () => a.centro, 'clarao', clarear(a.cor, 0.3), { n: 2, raio: r * 0.7, ms: 380, voltas: 1.2, tamanho: 1.4, aditivo: true, rastro: 3 });
-      tween(c, { textura: 'clarao', de: a.centro, s: [0.4, 3.2], a: [1, 0], cor: 0xffffff, aditivo: true, ms: 320, atrasoMs: 360, curva: sai });
+      orbitar(c, () => a.centro, 'clarao', a.cor, { n: 2, raio: r * 0.7, ms: 380, voltas: 1.2, tamanho: .72, rastro: 2 });
+      tween(c, { textura: 'clarao', de: a.centro, s: [.22, 1], a: [.75, 0], cor: 0xc684d9, ms: 260, atrasoMs: 360, curva: sai });
       ondaDeChoque(c, a.centro, a.cor, r + 0.5, 460);
       ondaDeChoque(c, a.centro, clarear(a.cor, 0.5), r * 0.6, 340);
-      c.particulas.emitirLista([cintilar(16, { raio: r * PX * 0.8 }), RUNAS(5, { raio: r * PX * 0.6 })], a.centro.x, a.centro.y, a.cor);
+      c.particulas.emitirLista([cintilar(5, { raio: r * PX * 0.8 }), RUNAS(3, { raio: r * PX * 0.6 })], a.centro.x, a.centro.y, a.cor);
     },
   },
   /** Execução da presa: as algemas fecham nos presos e a lâmina do carrasco cai do alto no centro. */
@@ -57,9 +57,8 @@ export const ULTIMATES_VFX = {
     impacto: [GOTAS(8)],
     marca: 'poca_sangue',
     naArea: (c, a) => {
-      arcoDeGolpe(c, a.origem, a.centro, 0xff5060, 2 * a.escala, 1, 260);
-      arcoDeGolpe(c, a.origem, a.centro, 0xff5060, 1.6 * a.escala, -1, 260);
-      c.particulas.emitirLista([GOTAS(14, { raio: raioDe(a) * PX * 0.6 })], a.centro.x, a.centro.y, a.cor);
+      arcoDeGolpe(c, a.origem, a.centro, 0xae3849, 0.78, 1, 220);
+      c.particulas.emitirLista([GOTAS(7, { raio: raioDe(a) * PX * 0.6 })], a.centro.x, a.centro.y, a.cor);
     },
 
   },
@@ -84,11 +83,19 @@ export const ULTIMATES_VFX = {
     camera: 'forte',
     naArea: (c, a) => {
       const fim = ponta(a);
-      feixe(c, a.origem, fim, clarear(a.cor, 0.3), 1.4, 320);
-      cair(c, fim, 'rocha', a.cor, { altura: 6, ms: 340, tamanho: 2.6, inclinacao: 0.5, aoChegar: () => {
+      c.tocar({ ms: 260, desenhar(t, _ms, pincel) {
+        const de = c.tela(a.origem), ate = c.tela(fim);
+        for (let i = 3; i >= 0; i--) {
+          const u = t - i * .055;
+          if (u < 0) continue;
+          const x = de.x + (ate.x - de.x) * u, y = de.y + (ate.y - de.y) * u - 34 * Math.sin(Math.PI * u);
+          pincel.desenhar(i ? 'chama2' : 'rocha', x, y, { sx: .69 - i * .14, alpha: 1 - i * .18, cor: i ? 0xe88346 : 0x956847, rot: u * 3 });
+        }
+      } });
+      cair(c, fim, 'rocha', a.cor, { altura: 20, ms: 95, atrasoMs: 165, tamanho: .65, inclinacao: 0.5, aoChegar: () => {
         ondaDeChoque(c, fim, a.cor, 2.2, 420);
         c.marca('rachadura', fim.x, fim.y, escurecer(a.cor, 0.5), 2.4, 5000);
-        c.particulas.emitirLista([PEDRAS(14, { raio: 20 }), poeira(12, { raio: 30 })], fim.x, fim.y, a.cor);
+        c.particulas.emitirLista([PEDRAS(6, { raio: 14 }), poeira(4, { raio: 18 })], fim.x, fim.y, a.cor);
         c.tremor('forte');
       } });
     },
@@ -114,8 +121,19 @@ export const ULTIMATES_VFX = {
     camera: 'leve',
     naArea: (c, a) => {
       const r = raioDe(a);
-      anel(a.centro, r, 12).forEach((p, i) => { cair(c, p, 'feixe', 0xb8c4d0, { altura: 4, ms: 220, tamanho: 1.3, atrasoMs: i * 25, inclinacao: Math.PI / 2, aoChegar: () => { c.particulas.emitirLista([faiscasMetal(2)], p.x, p.y, a.cor); } }); });
-      tween(c, { textura: 'algema', de: { x: a.centro.x, y: a.centro.y - 1.4 }, para: a.centro, s: [2.4, 1.4], a: [0, 1], cor: clarear(a.cor, 0.3), aditivo: true, ms: 380, atrasoMs: 320, curva: elastica, aoFim: () => { ondaDeChoque(c, a.centro, a.cor, r, 300); } });
+      const pilares = anel(a.centro, r, 8);
+      c.tocar({ ms: 620, desenhar(t, _ms, pincel) {
+        for (const [i, p] of pilares.entries()) {
+          const q = c.chao(p);
+          const topo = { x: q.x, y: q.y - 26 - 17 * (1 - Math.min(1, t * 4)) };
+          const proximo = c.chao(pilares[(i + 1) % pilares.length]!);
+          const alpha = Math.min(1, (1 - t) * 4);
+          pincel.esticar('feixe', q, topo, 3, { cor: 0x697a89, alpha });
+          pincel.esticar('feixe', topo, { x: proximo.x, y: proximo.y + topo.y - q.y }, 2, { cor: 0xa1aab2, alpha });
+          pincel.desenhar('elo', topo.x, topo.y, { sx: .28, cor: 0xc6c9d1, alpha });
+        }
+      } });
+      tween(c, { textura: 'algema', de: a.centro, s: [.61, .4], a: [1, 0], cor: 0xb9b7ae, ms: 390, atrasoMs: 180 });
     },
   },
   /** Santuário: o círculo rúnico acende, a cúpula sobe do chão e a borda fica de correntes de luz. */
@@ -149,7 +167,7 @@ export const ULTIMATES_VFX = {
     impacto: [em({ textura: 'espinho', quantidade: 5, vidaMs: [300, 500], velocidade: [80, 160], direcao: 'cima', gravidade: 420, escala: [0.4, 0.25], alpha: [1, 0], raio: 4, cor: 0xb8a070, giro: [-8, 8] })],
     naArea: (c, a) => {
       const fim = ponta(a);
-      feixe(c, a.origem, fim, 0xc3ad74, 0.45, 210);
+      for (const lado of [-1, 1]) tween(c, { textura: 'espinho', de: a.origem, para: fim, rot: [lado * .55, lado * .25], s: [.34, .48], a: [.86, 0], cor: 0xa58e5c, ms: 280 });
     },
   },
   /** Carcereiros: dois ganchos saem de quem lança, cravam longe e voltam arrastando as correntes. */
@@ -165,7 +183,7 @@ export const ULTIMATES_VFX = {
     familia: 'luz',
     impacto: [PENAS(4), cintilar(4)],
     naArea: (c, a) => {
-      for (const lado of [-1, 1]) tween(c, { textura: 'asa', de: { x: a.origem.x + lado * 0.3, y: a.origem.y - 0.6 }, para: { x: a.origem.x + lado * 1.1, y: a.origem.y - 0.9 }, s: [0.4, 2], sy: [0.4, 2], a: [1, 0], rot: [0, lado * 0.3], cor: 0xfff6dc, aditivo: true, ms: 900, curva: sai });
+      for (const lado of [-1, 1]) tween(c, { textura: 'asa', de: { x: a.origem.x + lado * 0.5, y: a.origem.y - 0.5 }, para: { x: a.origem.x + lado * 1.1, y: a.origem.y - 0.9 }, s: [0.36, 1.05], sy: [0.36, 1.05], a: [0.95, 0], rot: [0, lado * 0.3], cor: 0xe8d5a6, ms: 680, curva: sai });
       ondaDeChoque(c, a.origem, 0xfff0a0, raioDe(a, 2), 600);
       c.particulas.emitirLista([PENAS(12, { raio: 30, direcao: 'cima', gravidade: -30 }), cintilar(10, { raio: 40 })], a.origem.x, a.origem.y, 0xfff4c0);
     },
@@ -177,10 +195,10 @@ export const ULTIMATES_VFX = {
     impacto: [cintilar(4), faiscasMetal(2)],
     naArea: (c, a) => {
       const centro = () => c.ondeEsta(a.atorId) ?? a.origem;
-      for (let i = 0; i < 3; i++) orbitar(c, centro, 'hexagono', clarear(a.cor, 0.2 + i * 0.2), { n: 5 + i, raio: 0.9 + i * 0.7, ms: 1400, voltas: i % 2 ? -0.8 : 0.8, tamanho: 0.7, aditivo: true });
+      for (let i = 0; i < 2; i++) orbitar(c, centro, 'hexagono', a.cor, { n: 3, raio: 1 + i * 0.65, ms: 900, voltas: i ? -0.6 : 0.6, tamanho: 0.45 });
       ondaDeChoque(c, a.origem, a.cor, raioDe(a, 2), 500);
     },
-    aoAcertar: (c, a) => { cupula(c, () => c.ondeEsta(a.alvoId) ?? a.ate, a.cor, 520, 0.7); },
+    aoAcertar: (c, a) => { tween(c, { textura: 'hexagono', de: a.ate, s: [.3, .49], a: [.7, 0], cor: 0x9189ac, subir: -12, ms: 340 }); },
   },
   /** Peregrino: os passos acendem no chão, um a um, e deles brotam folhas que curam quem pisa. */
   ult_peregrino: {
@@ -229,9 +247,9 @@ export const ULTIMATES_VFX = {
     naArea: (c, a) => {
       const fim = ponta(a);
       const ang = angulo(c, a.origem, fim);
-      for (const d of [-0.35, 0, 0.35]) tween(c, { textura: 'hexagono', de: { x: a.origem.x, y: a.origem.y + d }, para: { x: fim.x, y: fim.y + d }, s: [1, 1.3], a: [1, 0.1], rot: [ang, ang], cor: clarear(a.cor, 0.3), aditivo: true, ms: 300 });
-      tween(c, { textura: 'onda_som', de: fim, s: [0.8, 2.6], a: [1, 0], rot: [ang + Math.PI / 2, ang + Math.PI / 2], cor: 0xffffff, aditivo: true, ms: 340, atrasoMs: 240, curva: sai });
-      c.particulas.emitirLista([poeira(14, { forma: 'ponto', direcao: 'cima', raio: 6 }), faiscasMetal(8)], a.origem.x, a.origem.y, a.cor, fim);
+      tween(c, { textura: 'hexagono', de: a.origem, para: fim, s: [.55, .83], a: [.9, .3], rot: [ang, ang], cor: 0xa7b5c4, ms: 300 });
+      tween(c, { textura: 'onda_som', de: fim, s: [.35, .97], a: [.6, 0], rot: [ang + Math.PI / 2, ang + Math.PI / 2], cor: 0xb3a28e, ms: 260, atrasoMs: 240, curva: sai });
+      c.particulas.emitirLista([poeira(5, { forma: 'ponto', direcao: 'cima', raio: 6 }), faiscasMetal(3)], a.origem.x, a.origem.y, a.cor, fim);
     },
   },
   /** Muralha viva: os escudos se plantam em fila, um a um, cada um com um clarão quando encaixa. */

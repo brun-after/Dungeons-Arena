@@ -98,7 +98,7 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
     if (def?.leituras) {
       if (leitura) {
         juntar(formaDoEixo(leitura.eixo), f.faixa);
-        if (leitura.efeitos.length > 0) leituras.push({ estilo: f.estilo.id, faixa: f.faixa });
+        if (leitura.efeitos.length > 0 || leitura.ajustes || leitura.aoAbater?.length) leituras.push({ estilo: f.estilo.id, faixa: f.faixa });
       }
     } else if (def?.eixos) {
       if (def.eixos.includes(principal)) juntar(formaDoEixo(principal), f.faixa);

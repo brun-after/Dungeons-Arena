@@ -29,6 +29,8 @@ export function golpeDaArmaNaMao(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: En
 export function golpeDaAcao(ctx: ContextoSimulacao, e: Entidade, chave: string, modelo: string): Golpe | null {
   const h = resolverHabilidade(ctx, chave);
   if (!h) return null;
+  if (h.id.startsWith('recuo_') || h.id === 'nova_fisico' || h.id === 'grito_fisico' || h.id === 'grito_sagrado') return null;
+  if (h.visual?.assinatura === 'brado' || h.visual?.assinatura === 'onda_de_brado') return null;
   // A etapa agendada tem sua própria figura; seu alcance zero descreve a origem da área.
   if (h.id.startsWith('etapa_') && h.tags.includes('ultimate')) return null;
   if (h.visual?.animacao === 'giro' || (e.acao?.chave === chave && e.acao.preparaGiro)) return 'giro';

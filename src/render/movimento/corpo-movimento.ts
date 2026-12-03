@@ -19,6 +19,7 @@ import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import type { Entidade, PontoVisual } from '../../entities/entidade';
 import type { AjusteVisual } from '../sprites';
+import { duracaoDoAvancoVisual } from '../vfx/deslizes';
 
 /** Um movimento em curso ou recém-feito, visto pelo desenho. */
 export interface Lance {
@@ -90,6 +91,14 @@ export class CorpoEmMovimento {
       const de = { x: ev.deX, y: ev.deY };
       const para = { x: ev.paraX, y: ev.paraY };
       this.ultimoDesloc.set(ev.id, { de, para, causa: ev.causa, tick: ev.tick });
+      if (ev.habilidadeId === 'salto_do_duende' && ev.causa === 'avanco') {
+        this.lances.set(ev.id, { mov: ev.habilidadeId, tipo: 'avanco', inicioMs: agora(), de, para, durMs: duracaoDoAvancoVisual(de, para, ev.ms), fimMs: null });
+        return;
+      }
+      if (ev.habilidadeId === 'recuo_fisico' || ev.habilidadeId === 'recuo_gelo') {
+        this.lances.set(ev.id, { mov: ev.habilidadeId, tipo: 'recuo', inicioMs: agora(), de, para, durMs: 270, fimMs: null });
+        return;
+      }
       if (ev.causa === 'teleporte') this.chegadas.set(ev.id, { ms: agora(), de, para });
     });
     bus.on('movimentoClasse', (ev) => {
@@ -210,12 +219,17 @@ export class CorpoEmMovimento {
       const t = l.durMs > 0 ? desde / l.durMs : 1;
       if (t < 1 && l.tipo === 'avanco') {
         mudou = true;
-        a.estado = 'correr';
+        if (l.mov === 'salto_do_duende') {
+          a.alturaPx = 36 * Math.sin(Math.PI * t);
+          a.inclina = .19 * Math.sin(2 * Math.PI * t);
+          a.estado = 'saltar';
+          a.zMais = NO_AR;
+        } else a.estado = 'correr';
       } else if (t < 1 && l.tipo === 'recuo') {
         mudou = true;
-        a.alturaPx = Math.sin(Math.PI * t) * ALTURA_RECUO;
-        a.estado = 'saltar';
-        a.inclina = -0.12 * Math.sin(Math.PI * t);
+        a.alturaPx = Math.sin(Math.PI * t) * (l.mov === 'recuo_gelo' ? 1 : ALTURA_RECUO);
+        a.estado = l.mov === 'recuo_gelo' ? 'correr' : 'saltar';
+        a.inclina = l.mov === 'recuo_fisico' ? -2 * Math.PI * t : -0.12 * Math.sin(Math.PI * t);
         a.zMais = NO_AR;
       } else if (l.tipo === 'nevoa' && l.fimMs !== null && agoraMs - l.fimMs < 320) {
         // Fim da névoa: o corpo volta a se formar da escuridão.

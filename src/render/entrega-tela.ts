@@ -5,7 +5,7 @@
 // peça pesada e brilhante) e os grãos (uma nuvem de pedrinhas). A posição vem de `pontoEm`, a mesma do núcleo.
 
 import { Container, Graphics } from 'pixi.js';
-import { arcoEletrico } from './materia-da-entrega';
+import { arcoEletrico, desenharPecaDoLivro } from './materia-da-entrega';
 import { pontoEm } from '../combat/entrega/rota';
 import type { Habilidade } from '../combat/habilidades';
 import type { EstadoJogo, Projetil } from '../core/estado';
@@ -125,6 +125,12 @@ export class EntregaNaTela {
       this.ar.circle(a.x, a.y, CELULA_PX * 0.12).fill({ color: clarear(c.cor, 0.7), alpha: 0.5 + 0.3 * Math.sin(agoraMs / 80) });
     }
     if (esperando) return;
+    if (['chuva_fisico', 'lance_raio', 'lance_gelo', 'lance_terra'].includes(p.habilidadeId)) {
+      const ultimo = pontoEm(r, Math.max(0, (p.t ?? 0) - 0.03));
+      if (r.tipo === 'queda') this.circuloNoChao(r.dx, r.dy, 0.55, c.cor, agoraMs, 'runas', 0.45);
+      desenharPecaDoLivro(this.ar, p.habilidadeId, this.noAr(p.x, p.y, z), this.noAr(ultimo.x, ultimo.y, ultimo.z), Math.floor(agoraMs / 55));
+      return;
+    }
     if (corpoLeveDoLivro(p.habilidadeId)) {
       const pos = this.noAr(p.x, p.y, z);
       const ultima = pontoEm(r, Math.max(0, (p.t ?? 0) - .02));

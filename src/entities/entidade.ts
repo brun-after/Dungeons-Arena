@@ -103,6 +103,7 @@ export interface DadosInvocacao {
   /** Marco 22 (D-089): o falcão do Aventureiro. Divide a vida do dono (o dano nele sai do dono) e tem vaga própria. */
   companheiro?: boolean;
   copiaDoPet?: boolean; // D-204 (22/11/2026): a cópia da fera que a ultimate do Aventureiro trouxe (pets.ts).
+  materiaDoLivro?: 'fogo' | 'terra';
   /** A vida do dono copiada no fim do último tick; a diferença é o dano que o falcão levou. */
   hpEspelhado?: number;
   /** Marco 24 (24/10/2026): invocação temporária fora do limite (Levante profano). */

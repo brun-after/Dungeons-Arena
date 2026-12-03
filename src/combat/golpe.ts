@@ -432,12 +432,13 @@ export function aplicarImpacto(
     const pronto = escalarEstado(ctx, estenderNoClima(ctx, hab, reforcarEstado(ctx, conjurador, comPotencia(final, fonte.potencia))), golpeBruto);
     // Marco 40 (12/11/2026, D-157): `aliados` cai em cada aliado em volta de quem conjurou (pela relação, nunca pelo tipo).
     if (efeito.em === 'aliados') {
-      for (const a of aliadosEmVolta(estado, ctx, conjurador ?? null)) aplicarEfeito(estado, ctx, a, { ...pronto, em: 'alvo' }, origem, mira, saida);
+      const fonteDaCura = hab.id === 'ult_sangria' && efeito.tipo === 'cura' ? { ...origem, presaDoDreno: alvo.id } : origem;
+      for (const a of aliadosEmVolta(estado, ctx, conjurador ?? null)) aplicarEfeito(estado, ctx, a, { ...pronto, em: 'alvo' }, fonteDaCura, mira, saida);
       continue;
     }
     const sobre = efeito.em === 'conjurador' ? conjurador : alvo;
     if (sobre) {
-      const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && hab.politicaAlvo === 'hostil';
+      const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && (hab.politicaAlvo === 'hostil' || hab.id === 'ult_sangria');
       aplicarEfeito(estado, ctx, sobre, pronto, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
     }
   }

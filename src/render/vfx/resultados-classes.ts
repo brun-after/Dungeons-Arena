@@ -4,7 +4,7 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { armadilhaExposta } from '../armadilhas-visual';
-import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
+import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { mordida } from './familias/classes';
@@ -67,7 +67,20 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   bus.on('variacaoDeArma', ev => {
     const c = diretor.cena();
     if (ev.variacao === 'giro') {
-      orbitar(c, () => pos(ev.fonteId) ?? ev, 'lamina', 0xc5ced1, { n: 1, raio: 1, voltas: 1, ms: 270, tamanho: 1, tangente: true });
+      // Só o terceiro uso varre as costas. O gume permanece ligado à empunhadura do portador.
+      c.tocar({ ms: 350, desenhar(t, _ms, pincel) {
+        const centro = c.tela(pos(ev.fonteId) ?? ev);
+        const ponto = (a: number, raio: number) => ({ x: centro.x + Math.cos(a) * raio, y: centro.y + Math.sin(a) * raio * (c.iso ? .51 : 1) });
+        const a = -.9 + t * Math.PI * 2;
+        const ponta = ponto(a, 35), punho = ponto(a, 7);
+        const alpha = Math.min(1, (1-t)*7);
+        pincel.esticar('feixe', punho, ponta, 3.2, { cor: 0xdfe6dc, alpha });
+        const cauda = Math.min(t * Math.PI * 2, 2.5);
+        for (let i = 0; i < 8; i++) {
+          const anterior = ponto(a-cauda*(i+1)/8, 35), atual = ponto(a-cauda*i/8, 35);
+          pincel.esticar('feixe', anterior, atual, 3.2, { cor: 0xbdcec9, alpha: alpha*(1-i/9) });
+        }
+      } });
     } else {
       tween(c, { textura: 'lamina', de: ev, s: [0.6, 0.95], rot: [0.8, -0.35], cor: 0xebdfbc, ms: 140 });
     }

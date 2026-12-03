@@ -110,7 +110,13 @@ export function ligarResultadosDeUltimate(bus: Barramento<EventosDaSimulacao>, d
   bus.on('efeitoResultado', ev => {
     if (ev.cura <= 0 || !['ult_sangria', 'ult_santuario', 'ult_peregrino'].includes(ev.habilidadeId ?? '')) return;
     const p = pos(ev.alvoId);
-    if (p) amparar(p);
+    if (!p) return;
+    if (ev.habilidadeId === 'ult_sangria' && ev.presaDoDreno) {
+      const presa = pos(ev.presaDoDreno);
+      if (presa) diretor.gesto(c => {
+        for (const atrasoMs of [0, 72, 144]) tween(c, { textura: 'gota_viva', de: presa, para: p, s: [.42, .23], a: [1, .8], subir: -16, cor: 0xe75462, ms: 330, atrasoMs });
+      }, { de: presa, em: p, cor: 0xe75462 });
+    } else amparar(p);
   });
   bus.on('impacto', ev => {
     const p = pos(ev.alvoId);

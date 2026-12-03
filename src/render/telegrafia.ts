@@ -1,5 +1,6 @@
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
+import { desenharSerrilhado } from './serrilhado-em-voo';
 import { corpoDaEntrega } from './materia-da-entrega';
 import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
 import { teiaNaLuz } from '../combat/visibilidade-teia';
@@ -200,6 +201,7 @@ export class CamadaTelegrafia {
     const altura = proj.visao === 'iso' ? CELULA_PX * 0.45 : 0;
     const particulas = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     for (const p of estado.projeteis) {
+      if ((p.var?.esperaAte ?? 0) > estado.tick || (p.saiEm ?? 0) > estado.tick) continue;
       if (ehArmadilhaDeLivro(p.habilidadeId) || p.rota && (corpoDaEntrega(p.habilidadeId) || p.habilidadeId === 'chuva_de_flechas' && p.rota.tipo === 'queda')) continue;
       const avanco = (p.velocidade * alpha * DT_MS) / 1000;
       const c = centroDaCelula(p.x + p.dirX * avanco, p.y + p.dirY * avanco);
@@ -213,6 +215,10 @@ export class CamadaTelegrafia {
       const visual = hab ? visualDe(hab) : null;
       const forma = visual?.projetil ?? 'orbe';
       const flecha = tipoDaFlecha(p.habilidadeId);
+      if (p.habilidadeId === 'basico_serrilhado') {
+        desenharSerrilhado(voo, x, y, tickVisual * DT_MS * .0039 * 2 * Math.PI);
+        continue;
+      }
       if (flecha && !hab?.elementosFusao?.length) {
         desenharFlechaEmVoo(voo, x, y, Math.atan2(yChao - atras.y, x - atras.x), flecha);
         continue;
