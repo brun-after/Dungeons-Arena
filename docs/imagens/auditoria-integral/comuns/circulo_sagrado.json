@@ -13,17 +13,44 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "circulo_sagrado"
   },
   {
    "tick": 49,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "circulo_sagrado"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "circulo_sagrado"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "circulo_sagrado"
+  },
+  {
+   "tick": 49,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
    "id": "circulo_sagrado"
   },
   {
    "tick": 68,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "circulo_sagrado",
    "dano": 6,
    "cura": 0,
@@ -79,15 +106,15 @@
  ],
  "estadoAte": 251,
  "pixelsCorpos": {
-  "observador": 2647,
+  "observador": 2648,
   "hostil": 1205
  },
  "assinaturaPixels": [
-  2367,
-  2494,
-  2638,
-  2367,
-  2318
+  2336,
+  2748,
+  2736,
+  2359,
+  2324
  ],
  "estadosDosQuadros": [
   {
@@ -113,7 +140,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -138,7 +166,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 72,
@@ -170,7 +199,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 160,
@@ -202,7 +232,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 257,
@@ -227,10 +258,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "7473eae7d923308b8ac7a0914059303ccb8c41dc4fc1558e05f68e4d24e6d8d4",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "4335a55ae1d599d7adb91a83488d3e8b55c46406b04f74ea8fa20b69b970005b",
  "arquivo": "comuns/circulo_sagrado.webp"
 }

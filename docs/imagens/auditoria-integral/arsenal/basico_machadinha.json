@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "basico_machadinha"
   },
   {
    "tick": 33,
    "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
    "id": "basico_machadinha"
   },
   {
    "tick": 45,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_machadinha",
    "dano": 1,
    "cura": 0,
@@ -46,19 +52,24 @@
   {
    "tick": 61,
    "etapa": "Desfecho"
+  },
+  {
+   "tick": 69,
+   "etapa": "Deslocamento durante o ataque"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1545,
-  "hostil": 1206,
-  "v1": 572
+  "observador": 1506,
+  "hostil": 1205,
+  "v1": 467
  },
  "assinaturaPixels": [
-  2384,
+  2371,
   2529,
-  2532,
-  2511
+  2561,
+  2506,
+  2380
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +104,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 39,
@@ -127,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -145,7 +158,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 5.58,
      "hp": 1598,
      "hpMax": 2000,
      "estados": []
@@ -161,7 +174,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 61,
@@ -179,7 +193,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 5.08,
      "hp": 1598,
      "hpMax": 2000,
      "estados": []
@@ -195,10 +209,46 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 69,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4.75,
+     "hp": 1598,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "519f60b87bb3ecaf7819b521cff51304976bd6c2197459f62ae5d7c16037846e",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "fae422bb7609ef6f4bf5f3b52a26af9f1ca72ed2bfe50c66fad03758449171d9",
  "arquivo": "arsenal/basico_machadinha.webp"
 }

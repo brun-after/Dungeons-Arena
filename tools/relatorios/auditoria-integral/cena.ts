@@ -92,12 +92,13 @@ export async function preparar() {
     g.font = 'bold 20px system-ui'; g.fillStyle = '#f5f1ed'; g.fillText(caso.nome, 12, 24);
     g.font = '13px system-ui'; g.fillStyle = '#bcc7d5'; g.fillText(caso.grupo + ' / ' + caso.id + '  ·  ' + dados.rota, 12, 44, folha.width - 24);
     const assinaturaPixels: number[] = [];
-    const estadosDosQuadros: { tick: number; corpos: unknown[]; solos: number; armadilhas: number }[] = [];
+    const estadosDosQuadros: { tick: number; corpos: unknown[]; solos: number; armadilhas: number; campos:unknown[] }[] = [];
     const registrar = (i: number) => {
       const q = dados.quadros[i]; if (!q) return;
       const x = i % colunas * largura, y = cabecalho + Math.floor(i / colunas) * (altura + legenda);
       const ampla = ['fusao_borda','erguer_estatua','pedra_arremessada','caco_de_vidro','armar_teia','inspirar_fornalha','soprar_fornalha','pregacao','runa_do_medroso'].includes(caso.id) ||
-        c.hab?.efeitos.some(e => e.tipo === 'invocar_temporario' || e.tipo==='invocar') || caso.grupo === 'movimentos' || caso.id.startsWith('cogumelo_bomba');
+        c.hab?.efeitos.some(e => e.tipo === 'invocar_temporario' || e.tipo==='invocar') || caso.grupo === 'movimentos' || caso.id.startsWith('cogumelo_bomba') ||
+        /^(campo|muro)_/.test(caso.id) || ['leitura_medo','leitura_sombra','leitura_hesitacao','leitura_onda_runa'].includes(caso.id);
       const escala = ampla ? 0.96 : c.hab?.politicaImpacto === 'proprio' || caso.grupo === 'passivas' ? 0.52 : 0.80;
       const sw = fonte.width * escala, sh = fonte.height * escala;
       g.drawImage(fonte, (fonte.width-sw)/2, (fonte.height-sh)*0.48, sw, sh, x, y, largura, altura);
@@ -109,7 +110,8 @@ export async function preparar() {
       estadosDosQuadros.push({ tick: estado.tick, corpos:estado.entidades.map(e=>({
         id:e.id, preset:e.preset, x:+e.px.toFixed(2), y:+e.py.toFixed(2), hp:e.hp, hpMax:e.hpMax,
         estados:e.efeitos.filter(f=>f.ateTick>estado.tick).map(f=>({tipo:f.tipo,valor:f.valor,pct:f.pct,fim:f.ateTick})),
-      })), solos:estado.solos?.length ?? 0, armadilhas:estado.armadilhas.length });
+      })), solos:estado.solos?.length ?? 0, armadilhas:estado.armadilhas.length,
+      campos:(estado.camposTaticos??[]).map(f=>({x:f.x,y:f.y,raio:f.raio,tipo:f.tipo,id:f.habilidadeId,fim:f.ateTick})) });
       g.fillStyle = '#eff2f4'; g.font = 'bold 13px system-ui'; g.fillText(q.etapa, x + 9, y + altura + 18);
       g.fillStyle = '#b3bece'; g.font = '12px monospace'; g.textAlign='right';
       g.fillText(`+${Math.round((q.tick-inicio)*DT_MS)} ms  ·  t${q.tick}`, x+largura-8,y+altura+18);

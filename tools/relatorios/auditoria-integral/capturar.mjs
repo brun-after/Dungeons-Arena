@@ -92,7 +92,7 @@ try{
       const c=fila.shift();if(!c)break;
       try {
         if(erros.length)throw Error(erros.join(' | '));
-        const amplo = ['chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios'].includes(c.id);
+        const amplo = ['chamar_enxame','chamar_escultores','chamar_pedras','erguer_estatua','invocar_lacaios','levante_profano','invocar_ossuario','leitura_feras_voltam','fusao_invocacao_no_fim','tempestade_de_penas'].includes(c.id);
         await aba.setViewportSize(amplo?{width:520,height:332}:{width:448,height:256});
         const {imagem,...meta}=await aba.evaluate(c=>window.prova.captura(c),c);
         if(erros.length)throw Error(erros.join(' | '));

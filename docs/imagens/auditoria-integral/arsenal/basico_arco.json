@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_arco"
   },
   {
    "tick": 35,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "basico_arco"
   },
   {
    "tick": 46,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_arco",
    "dano": 29,
    "cura": 0,
@@ -71,15 +77,16 @@
  ],
  "estadoAte": 286,
  "pixelsCorpos": {
-  "observador": 1799,
-  "hostil": 1204
+  "observador": 1848,
+  "hostil": 1204,
+  "presa_no_caminho": 1245
  },
  "assinaturaPixels": [
-  2329,
-  2565,
-  2465,
-  2334,
-  2304
+  2372,
+  2603,
+  2479,
+  2382,
+  2372
  ],
  "estadosDosQuadros": [
   {
@@ -102,10 +109,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -127,10 +144,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 50,
@@ -159,10 +186,20 @@
        "fim": 286
       }
      ]
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 154,
@@ -191,10 +228,20 @@
        "fim": 286
       }
      ]
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 292,
@@ -216,13 +263,23 @@
      "hp": 1567,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "918c0bd210e4d082e53c00a502233b3d83476e870fc1ab4bf9e6a0a1026a9bb7",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "1417bd30c8d01387b76d4d3408dede5b64ce52da06a422ba2e460d306c45e958",
  "arquivo": "arsenal/basico_arco.webp"
 }

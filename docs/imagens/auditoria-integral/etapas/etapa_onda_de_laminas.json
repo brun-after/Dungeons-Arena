@@ -5,6 +5,9 @@
  "preset": null,
  "grupo": "etapas",
  "forma": "area/ao_redor",
+ "disparadores": [
+  "Veículo de guerreiro"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,12 +15,127 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
    "id": "etapa_onda_de_laminas"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_onda_de_laminas",
    "dano": 23,
    "cura": 0,
@@ -26,6 +144,7 @@
   {
    "tick": 1,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "etapa_onda_de_laminas"
   },
   {
@@ -61,15 +180,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2662,
-  "hostil": 1205
+  "observador": 2630,
+  "hostil": 1214
  },
  "assinaturaPixels": [
-  2344,
-  2525,
-  2498,
-  2467,
-  2456
+  2374,
+  2555,
+  2491,
+  2492,
+  2453
  ],
  "estadosDosQuadros": [
   {
@@ -95,7 +214,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 4,
@@ -120,7 +240,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -145,7 +266,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 8,
@@ -170,7 +292,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 17,
@@ -195,10 +318,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "181e6e349483afd49bb5fa985d8c907ca2783b02cd691d576c179cd0cf022a26",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "b6d6a5a1d819d3c14be912d541324a511b80efb671c582533cf16eb7677971da",
  "arquivo": "etapas/etapa_onda_de_laminas.webp"
 }

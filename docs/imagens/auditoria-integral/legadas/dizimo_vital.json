@@ -14,12 +14,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 2,
    "id": "dizimo_vital"
   },
   {
    "tick": 43,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
    "id": "dizimo_vital",
    "dano": 11,
    "cura": 0,
@@ -71,15 +74,15 @@
  ],
  "estadoAte": 231,
  "pixelsCorpos": {
-  "observador": 2091,
-  "hostil": 1212,
-  "v1": 2407
+  "observador": 2113,
+  "hostil": 1207,
+  "v1": 2419
  },
  "assinaturaPixels": [
-  2306,
-  2437,
-  2072,
-  2394
+  2266,
+  2435,
+  2087,
+  2409
  ],
  "estadosDosQuadros": [
   {
@@ -246,7 +249,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "50dea1b5d51fcda3c509592f34076b63ebdf6873026a18d6583a06c07ef6d8fe",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "925068c2aa090c87857f82c20fe757663d0980f4bacfbb8f87dc77ddafd1d690",
  "arquivo": "legadas/dizimo_vital.webp"
 }

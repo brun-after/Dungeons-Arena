@@ -13,12 +13,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "impulso"
   },
   {
    "tick": 14,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "impulso",
    "dano": 0,
    "cura": 0,
@@ -44,6 +47,8 @@
    "tick": 14,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "impulso",
    "dano": 0,
    "cura": 0,
@@ -90,16 +95,16 @@
  ],
  "estadoAte": 195,
  "pixelsCorpos": {
-  "observador": 2582,
-  "hostil": 1204,
-  "aliado": 1624
+  "observador": 2657,
+  "hostil": 1207,
+  "aliado": 1621
  },
  "assinaturaPixels": [
-  2421,
-  2576,
-  2298,
-  2310,
-  2335
+  2414,
+  2580,
+  2343,
+  2333,
+  2310
  ],
  "estadosDosQuadros": [
   {
@@ -322,7 +327,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "96aa821b95e4e3a4cf894d041f215bcab018e7764fdf7a63bea4d6b7ec9aab5e",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "66963d0a06112b9d09d972572bce417a0ca56e514067388c0af613780090a754",
  "arquivo": "legadas/impulso.webp"
 }

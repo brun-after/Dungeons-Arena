@@ -13,12 +13,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "circulo_de_amparo"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "circulo_de_amparo",
    "dano": 0,
    "cura": 0,
@@ -70,15 +73,15 @@
  ],
  "estadoAte": 393,
  "pixelsCorpos": {
-  "observador": 2555,
-  "hostil": 1204,
+  "observador": 2645,
+  "hostil": 1206,
   "aliado": 1610
  },
  "assinaturaPixels": [
-  2063,
-  2438,
-  2215,
-  2077
+  2081,
+  2446,
+  2178,
+  2102
  ],
  "estadosDosQuadros": [
   {
@@ -218,7 +221,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "531167a72488bb1c81cdbcfcba1ffdcf47590889abb2de927b6c03b48ca7d72b",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "e5349f0ae38ef9c96eae54bd497deab655f124873601d476ff0ae89abcb521b6",
  "arquivo": "legadas/circulo_de_amparo.webp"
 }

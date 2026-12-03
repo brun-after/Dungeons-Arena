@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "redemoinho"
   },
   {
    "tick": 33,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "redemoinho",
    "dano": 23,
    "cura": 0,
@@ -77,14 +81,14 @@
  ],
  "estadoAte": 335,
  "pixelsCorpos": {
-  "observador": 2635,
+  "observador": 2658,
   "hostil": 1206
  },
  "assinaturaPixels": [
-  2450,
-  2539,
-  2335,
-  2330
+  2414,
+  2585,
+  2356,
+  2348
  ],
  "estadosDosQuadros": [
   {
@@ -110,7 +114,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 37,
@@ -149,7 +154,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 141,
@@ -188,7 +194,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 341,
@@ -213,10 +220,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "ad77a5695c223efb316747ccb0ccb3757c6f35856ca979394e516835b717e969",
+ "clienteSha256": "5d512a33bbd23a6062daf4b018161275630bb044dfc048b1123cb2ad6f8a7d1e",
+ "imagemSha256": "4c3a3d80ea33d756be66781b5f6d489248f857e03bf223187f0843c3e114e683",
  "arquivo": "classes/redemoinho.webp"
 }

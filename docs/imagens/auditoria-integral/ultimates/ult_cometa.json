@@ -5,18 +5,25 @@
  "preset": null,
  "grupo": "ultimates",
  "forma": "area/linha",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "redemoinho",
+  "investida_de_escudo"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do guerreiro",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "ult_cometa"
   },
   {
    "tick": 20,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "ult_cometa"
   },
   {
@@ -30,12 +37,51 @@
   {
    "tick": 20,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
    "id": "ult_cometa"
   },
   {
    "tick": 20,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_cometa",
    "dano": 33,
    "cura": 0,
@@ -87,14 +133,14 @@
  ],
  "estadoAte": 260,
  "pixelsCorpos": {
-  "observador": 2587,
-  "hostil": 1205
+  "observador": 2642,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2491,
-  2320,
-  2328,
-  2348
+  2450,
+  2289,
+  2337,
+  2391
  ],
  "estadosDosQuadros": [
   {
@@ -120,7 +166,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 24,
@@ -158,7 +205,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 128,
@@ -202,7 +250,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "ult_cometa_1",
+     "fim": 280
+    }
+   ]
   },
   {
    "tick": 266,
@@ -234,10 +292,20 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "ult_cometa_1",
+     "fim": 280
+    }
+   ]
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "263e30f2d9c53cfc78e87ebe6efe64e5427006773d4517b81d2a957d7b8e1514",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "1354b66f088d7787a9479c55dddc965ad04d8701808c208b782ba2aa85f0cdf8",
  "arquivo": "ultimates/ult_cometa.webp"
 }

@@ -1,10 +1,13 @@
 {
  "id": "etapa_unguento_do_cacador",
  "nome": "Unguento do caçador",
- "classe": "guerreiro",
+ "classe": "arqueiro",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/ao_redor",
+ "disparadores": [
+  "Veículo de arqueiro"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,12 +15,222 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 5
+   },
+   "celulas": [
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 2,
+     "y": 3
+    },
+    {
+     "x": 3,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 1,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 1,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 1,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 1,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 1,
+     "y": 8
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 1,
+     "y": 9
+    },
+    {
+     "x": 2,
+     "y": 9
+    },
+    {
+     "x": 3,
+     "y": 9
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    }
+   ],
    "id": "etapa_unguento_do_cacador"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "etapa_unguento_do_cacador",
    "dano": 0,
    "cura": 8,
@@ -29,12 +242,14 @@
    "alvo": "aliado",
    "id": "etapa_unguento_do_cacador",
    "tipo": "acelerado",
-   "fim": 182
+   "fim": 181
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "etapa_unguento_do_cacador",
    "dano": 0,
    "cura": 8,
@@ -46,7 +261,7 @@
    "alvo": "observador",
    "id": "etapa_unguento_do_cacador",
    "tipo": "acelerado",
-   "fim": 182
+   "fim": 181
   }
  ],
  "quadros": [
@@ -67,27 +282,27 @@
    "etapa": "Trajetória e desenho do veículo"
   },
   {
-   "tick": 92,
+   "tick": 91,
    "etapa": "Sustentação"
   },
   {
-   "tick": 188,
+   "tick": 187,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 182,
+ "estadoAte": 181,
  "pixelsCorpos": {
-  "observador": 2649,
+  "observador": 1849,
   "hostil": 1218,
-  "aliado": 1828
+  "aliado": 1824
  },
  "assinaturaPixels": [
-  2368,
-  2597,
-  2604,
-  2579,
-  2354,
-  2363
+  2352,
+  2603,
+  2588,
+  2568,
+  2379,
+  2342
  ],
  "estadosDosQuadros": [
   {
@@ -139,7 +354,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     },
@@ -164,7 +379,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     }
@@ -187,7 +402,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     },
@@ -212,7 +427,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     }
@@ -235,7 +450,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     },
@@ -260,7 +475,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     }
@@ -269,7 +484,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 92,
+   "tick": 91,
    "corpos": [
     {
      "id": "observador",
@@ -283,7 +498,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     },
@@ -308,7 +523,7 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 20,
-       "fim": 182
+       "fim": 181
       }
      ]
     }
@@ -317,7 +532,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 188,
+   "tick": 187,
    "corpos": [
     {
      "id": "observador",
@@ -351,7 +566,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "bc20ab12cdd707390fec07fbeecf85145cd839735240faedc242d2f65dd960da",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "60831dbf5fd028976b871b831d1ae181adf39fc6b8e6913b7f7b90ed636caa97",
  "arquivo": "etapas/etapa_unguento_do_cacador.webp"
 }

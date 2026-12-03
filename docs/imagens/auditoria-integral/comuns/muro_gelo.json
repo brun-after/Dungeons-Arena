@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "muro_gelo"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "muro_gelo",
    "dano": 0,
    "cura": 0,
@@ -50,8 +54,16 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 36,
+   "etapa": "Muralha formada na mira"
+  },
+  {
    "tick": 139,
    "etapa": "Sustentação"
+  },
+  {
+   "tick": 275,
+   "etapa": "Chão após a expiração do campo"
   },
   {
    "tick": 279,
@@ -60,14 +72,16 @@
  ],
  "estadoAte": 273,
  "pixelsCorpos": {
-  "observador": 2665,
-  "hostil": 1201
+  "observador": 2643,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2092,
-  2347,
-  2009,
-  2023
+  2249,
+  2461,
+  2459,
+  2271,
+  2300,
+  2278
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +107,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -125,7 +140,91 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    }
+   ]
   },
   {
    "tick": 139,
@@ -157,7 +256,59 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_gelo",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 275,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 279,
@@ -182,10 +333,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "457f484f1c73458c7747c67e397810f7c9c459d6b58101be15fd55cace78de7b",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "a7f1d1e6e221a8b894c1222d38b793f360e6c38cb99e4f1c74ceb75ee07b64fb",
  "arquivo": "comuns/muro_gelo.webp"
 }

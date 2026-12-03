@@ -2225,7 +2225,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "anel_de_chamas"
+  ]
  },
  {
   "id": "brado_onda",
@@ -2233,7 +2236,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
  },
  {
   "id": "brado_onda_frenesi",
@@ -2241,31 +2247,43 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
  },
  {
   "id": "combo_missil_do_orbe",
   "nome": "Míssil do orbe",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "enxame_arcano"
+  ]
  },
  {
   "id": "combo_pulso_orbe",
   "nome": "Pulso do orbe",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "orbita"
+  ]
  },
  {
   "id": "combo_saraivada_central",
   "nome": "Saraivada central",
-  "classe": "guerreiro",
+  "classe": "arqueiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "tempestade_de_aco"
+  ]
  },
  {
   "id": "contragolpe_arco",
@@ -2273,7 +2291,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/cone"
+  "forma": "area/cone",
+  "disparadores": [
+   "contragolpe"
+  ]
  },
  {
   "id": "contragolpe_giro",
@@ -2281,39 +2302,54 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "contragolpe"
+  ]
  },
  {
   "id": "etapa_barreira_arcana",
   "nome": "Barreira arcana",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de mago"
+  ]
  },
  {
   "id": "etapa_cerca_de_armadilhas",
   "nome": "Cerca de armadilhas",
-  "classe": "guerreiro",
+  "classe": "arqueiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de arqueiro"
+  ]
  },
  {
   "id": "etapa_circulo_restauracao",
   "nome": "Círculo de restauração",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de mago"
+  ]
  },
  {
   "id": "etapa_glifos_arcanos",
   "nome": "Glifos arcanos",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de mago"
+  ]
  },
  {
   "id": "etapa_grito_de_guerra",
@@ -2321,7 +2357,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de guerreiro"
+  ]
  },
  {
   "id": "etapa_onda_de_laminas",
@@ -2329,7 +2368,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de guerreiro"
+  ]
  },
  {
   "id": "etapa_parede_de_escudos",
@@ -2337,23 +2379,32 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de guerreiro"
+  ]
  },
  {
   "id": "etapa_saraivada",
   "nome": "Saraivada",
-  "classe": "guerreiro",
+  "classe": "arqueiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de arqueiro"
+  ]
  },
  {
   "id": "etapa_unguento_do_cacador",
   "nome": "Unguento do caçador",
-  "classe": "guerreiro",
+  "classe": "arqueiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "Veículo de arqueiro"
+  ]
  },
  {
   "id": "fusao_borda",
@@ -2361,63 +2412,101 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "Eixos area + controle"
+  ]
  },
  {
   "id": "fusao_invocacao_no_fim",
   "nome": "Invocação no fim do traço",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "Eixos perfuracao + invocacao"
+  ],
+  "par": [
+   "grito_do_falcao",
+   "mergulho"
+  ],
+  "reserva": false
  },
  {
   "id": "leitura_armadilha",
   "nome": "Armadilha em linha",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "vigia"
+  ]
  },
  {
   "id": "leitura_atrair",
   "nome": "Atração",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "vigia"
+  ]
  },
  {
   "id": "leitura_contagio",
   "nome": "Contágio",
-  "classe": "guerreiro",
+  "classe": "necromante",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "comando_sepulcral"
+  ]
  },
  {
   "id": "leitura_detonar",
   "nome": "Detonação",
-  "classe": "guerreiro",
+  "classe": "necromante",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "explosao_cadaverica"
+  ]
  },
  {
   "id": "leitura_estouro",
   "nome": "Estouro",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "raio_em_cadeia",
+   "flecha_perfurante",
+   "tiro_em_leque",
+   "marca_do_cacador",
+   "mergulho",
+   "grito_do_falcao",
+   "garras_cegantes",
+   "Eixos area + eco",
+   "Eixos area + invocacao",
+   "Eixos eco + grupo"
+  ]
  },
  {
   "id": "leitura_feras_voltam",
   "nome": "Feras que voltam",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "proprio/nenhuma"
+  "forma": "proprio/nenhuma",
+  "disparadores": [
+   "tempestade_de_penas"
+  ]
  },
  {
   "id": "leitura_golpe_area",
@@ -2425,23 +2514,32 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "desafio"
+  ]
  },
  {
   "id": "leitura_golpe_ceifador",
   "nome": "Golpe do Ceifador",
-  "classe": "guerreiro",
+  "classe": "necromante",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "comando_sepulcral"
+  ]
  },
  {
   "id": "leitura_hesitacao",
   "nome": "Hesitação",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "afinidade_elemental"
+  ]
  },
  {
   "id": "leitura_medo",
@@ -2449,7 +2547,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
  },
  {
   "id": "leitura_onda_runa",
@@ -2457,7 +2558,10 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
  },
  {
   "id": "leitura_provocar",
@@ -2465,39 +2569,54 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "brado"
+  ]
  },
  {
   "id": "leitura_revelar",
   "nome": "Revelação",
-  "classe": "guerreiro",
+  "classe": "arqueiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "olho_de_aguia"
+  ]
  },
  {
   "id": "leitura_sombra",
   "nome": "Sombra rápida",
-  "classe": "guerreiro",
+  "classe": "necromante",
   "preset": null,
   "grupo": "etapas",
-  "forma": "proprio/nenhuma"
+  "forma": "proprio/nenhuma",
+  "disparadores": [
+   "mortalha_funebre"
+  ]
  },
  {
   "id": "piscar_eco",
   "nome": "Eco do Piscar",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "piscar"
+  ]
  },
  {
   "id": "presa_dupla_falcao",
   "nome": "Presa dupla (falcão)",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "contato/nenhuma"
+  "forma": "contato/nenhuma",
+  "disparadores": [
+   "presa_dupla"
+  ]
  },
  {
   "id": "ult_aniquilacao_1",
@@ -2505,7 +2624,15 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_aniquilacao"
+  ],
+  "par": [
+   "redemoinho",
+   "lamina_em_brasa"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_bastiao_1",
@@ -2513,7 +2640,15 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "ult_bastiao"
+  ],
+  "par": [
+   "retorno_ao_punho",
+   "afinidade_elemental"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_carcere_1",
@@ -2521,7 +2656,15 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_carcere"
+  ],
+  "par": [
+   "brado",
+   "salto_esmagador"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_cometa_1",
@@ -2529,15 +2672,31 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_cometa"
+  ],
+  "par": [
+   "redemoinho",
+   "investida_de_escudo"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_contragolpe_1",
   "nome": "Contragolpe (devolução)",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "ult_contragolpe"
+  ],
+  "par": [
+   "lanca_de_gelo",
+   "afinidade_elemental"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_execucao_presa_1",
@@ -2545,7 +2704,15 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "disparadores": [
+   "ult_execucao_presa"
+  ],
+  "par": [
+   "brado",
+   "redemoinho"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_tempestade_de_passos_1",
@@ -2553,7 +2720,15 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "etapas",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "disparadores": [
+   "ult_tempestade_de_passos"
+  ],
+  "par": [
+   "investida_de_escudo",
+   "troca_de_companheiro"
+  ],
+  "reserva": true
  },
  {
   "id": "g_12fg4ou_4",
@@ -3475,7 +3650,12 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "par": [
+   "redemoinho",
+   "lamina_em_brasa"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_armadilha_viva",
@@ -3483,7 +3663,12 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/linha"
+  "forma": "area/linha",
+  "par": [
+   "brado",
+   "investida_de_escudo"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_avanco_blindado",
@@ -3491,7 +3676,12 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/linha"
+  "forma": "area/linha",
+  "par": [
+   "afinidade_elemental",
+   "investida_de_escudo"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_bastiao",
@@ -3499,7 +3689,12 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "par": [
+   "retorno_ao_punho",
+   "afinidade_elemental"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_carcere",
@@ -3507,15 +3702,25 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "par": [
+   "brado",
+   "salto_esmagador"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_carcereiros",
   "nome": "Carcereiros",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "par": [
+   "grito_do_falcao",
+   "tempestade_de_penas"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_cometa",
@@ -3523,15 +3728,25 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/linha"
+  "forma": "area/linha",
+  "par": [
+   "redemoinho",
+   "investida_de_escudo"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_contragolpe",
   "nome": "Contragolpe",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "proprio/nenhuma"
+  "forma": "proprio/nenhuma",
+  "par": [
+   "lanca_de_gelo",
+   "afinidade_elemental"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_execucao_presa",
@@ -3539,31 +3754,51 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "par": [
+   "brado",
+   "redemoinho"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_exercito_em_furia",
   "nome": "Exército em fúria",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "par": [
+   "mergulho",
+   "tempestade_de_penas"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_fortaleza",
   "nome": "Fortaleza",
-  "classe": "guerreiro",
+  "classe": "mago",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "proprio/nenhuma"
+  "forma": "proprio/nenhuma",
+  "par": [
+   "nova_glacial",
+   "afinidade_elemental"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_guardioes",
   "nome": "Guardiões",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "par": [
+   "retorno_ao_punho",
+   "tempestade_de_penas"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_inabalavel",
@@ -3571,15 +3806,25 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "par": [
+   "afinidade_elemental",
+   "olho_de_aguia"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_legiao",
   "nome": "Legião",
-  "classe": "guerreiro",
+  "classe": "necromante",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "proprio/nenhuma"
+  "forma": "proprio/nenhuma",
+  "par": [
+   "comando_sepulcral",
+   "levante_profano"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_matilha",
@@ -3587,15 +3832,25 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/linha"
+  "forma": "area/linha",
+  "par": [
+   "comando_sepulcral",
+   "investida_de_escudo"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_muralha_viva",
   "nome": "Muralha viva",
-  "classe": "guerreiro",
+  "classe": "necromante",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "proprio/nenhuma"
+  "forma": "proprio/nenhuma",
+  "par": [
+   "mortalha_funebre",
+   "comando_sepulcral"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_peregrino",
@@ -3603,7 +3858,12 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/linha"
+  "forma": "area/linha",
+  "par": [
+   "retorno_ao_punho",
+   "investida_de_escudo"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_renascer",
@@ -3611,23 +3871,38 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/ao_redor"
+  "forma": "area/ao_redor",
+  "par": [
+   "retorno_ao_punho",
+   "cura_sagrado"
+  ],
+  "reserva": true
  },
  {
   "id": "ult_sangria",
   "nome": "Sangria",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "par": [
+   "retorno_ao_punho",
+   "mergulho"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_santuario",
   "nome": "Santuário",
-  "classe": "guerreiro",
+  "classe": "aventureiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "area/quadrado"
+  "forma": "area/quadrado",
+  "par": [
+   "grito_do_falcao",
+   "retorno_ao_punho"
+  ],
+  "reserva": false
  },
  {
   "id": "ult_tempestade_de_passos",
@@ -3635,6 +3910,11 @@
   "classe": "guerreiro",
   "preset": null,
   "grupo": "ultimates",
-  "forma": "contato/nenhuma"
+  "forma": "contato/nenhuma",
+  "par": [
+   "investida_de_escudo",
+   "troca_de_companheiro"
+  ],
+  "reserva": true
  }
 ]

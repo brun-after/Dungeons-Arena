@@ -24,6 +24,10 @@ for (const caso of catalogo) {
     if (imagem.toString('ascii',0,4)!=='RIFF' || imagem.toString('ascii',8,12)!=='WEBP') problemas.push(base+' sem imagem WebP');
     if (!ficha.ok || !ficha.eventos.length || ficha.quadros.length<2 || ficha.estadosDosQuadros.length!==ficha.quadros.length) problemas.push(base+' sem ação ou sequência completa');
     if (caso.grupo==='passivas' && !ficha.eventos.some(e=>e.t==='passivaDefinida')) problemas.push(base+' sem equipar a passiva');
+    if (caso.grupo==='ultimates' && (!ficha.par || ficha.reserva!==caso.reserva)) problemas.push(base+' sem par de papéis identificado');
+    if (caso.grupo==='etapas' && !caso.disparadores?.length) problemas.push(base+' sem disparador no catálogo');
+    if (/^(campo|muro)_/.test(caso.id) && caso.grupo==='comuns' &&
+      (!ficha.estadosDosQuadros.some(q=>q.campos?.length) || ficha.estadosDosQuadros.at(-1)?.campos?.length)) problemas.push(base+' sem formação e encerramento do chão');
     if (!Object.values(ficha.pixelsCorpos).some(n=>n>=20)) problemas.push(base+' sem corpo verificável');
     ficha.quadros.forEach((q,i)=>{
       if (q.tick!==ficha.estadosDosQuadros[i]?.tick || (i>0 && q.tick<=ficha.quadros[i-1].tick) || ficha.assinaturaPixels[i]<16) problemas.push(base+' com quadro inconsistente '+i);
@@ -37,6 +41,6 @@ for(const entrada of await readdir(pasta,{withFileTypes:true})){
     if(/\.(json|webp)$/.test(nome)&&!esperadas.has(entrada.name+'/'+nome.replace(/\.[^.]+$/,''))) problemas.push(entrada.name+'/'+nome+' fora do catálogo');
   }
 }
-console.log(catalogo.length+' fichas, '+fotos+' quadros, '+(bytes/1048576).toFixed(1)+' MiB de imagens, '+clientes.size+' compilações.');
+console.log(catalogo.length+' fichas, '+fotos+' quadros, '+(bytes/1048576).toFixed(1)+' MiB de imagens, '+clientes.size+' '+(clientes.size===1?'compilação':'compilações')+'.');
 for(const erro of problemas) console.error(erro);
 if(problemas.length)process.exitCode=1;

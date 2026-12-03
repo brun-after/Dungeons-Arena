@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_tomo"
   },
   {
    "tick": 39,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "basico_tomo"
   },
   {
    "tick": 49,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_tomo",
    "dano": 35,
    "cura": 0,
@@ -33,6 +39,26 @@
    "tick": 49,
    "t": "efeitoAplicado",
    "alvo": "hostil",
+   "id": "basico_tomo",
+   "tipo": "efeito_atrasado",
+   "fim": 49
+  },
+  {
+   "tick": 49,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_tomo",
+   "dano": 15,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 49,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
    "id": "basico_tomo",
    "tipo": "efeito_atrasado",
    "fim": 49
@@ -53,6 +79,23 @@
    "id": "basico_tomo",
    "tipo": "dano_direto",
    "fim": 85
+  },
+  {
+   "tick": 85,
+   "t": "efeitoResultado",
+   "alvo": "presa_lateral",
+   "id": "basico_tomo",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 85,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "basico_tomo",
+   "tipo": "dano_direto",
+   "fim": 85
   }
  ],
  "quadros": [
@@ -65,6 +108,10 @@
    "etapa": "Em voo"
   },
   {
+   "tick": 52,
+   "etapa": "Contato na presa lateral"
+  },
+  {
    "tick": 53,
    "etapa": "Primeiro resultado"
   },
@@ -75,14 +122,16 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1751,
-  "hostil": 1206
+  "observador": 1755,
+  "hostil": 1204,
+  "presa_lateral": 1222
  },
  "assinaturaPixels": [
-  2353,
-  2522,
-  2424,
-  2340
+  2363,
+  2561,
+  2476,
+  2503,
+  2378
  ],
  "estadosDosQuadros": [
   {
@@ -105,10 +154,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 44,
@@ -130,10 +189,55 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 52,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1565,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1985,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -155,10 +259,20 @@
      "hp": 1565,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1985,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 101,
@@ -180,13 +294,23 @@
      "hp": 1564,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 1984,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8706afecf7fc9f5d998f73fc62b7bd96f81dea7913d42e8f791535ead872266d",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "ed9980d40ac8db55d9b7b24ccc715a7a62d993de2e4a646eedcafdba331a0512",
  "arquivo": "arsenal/basico_tomo.webp"
 }

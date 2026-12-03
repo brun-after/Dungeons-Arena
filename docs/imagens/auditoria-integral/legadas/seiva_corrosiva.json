@@ -14,12 +14,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "seiva_corrosiva"
   },
   {
    "tick": 13,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "seiva_corrosiva",
    "dano": 0,
    "cura": 0,
@@ -32,6 +35,17 @@
    "id": "seiva_corrosiva",
    "tipo": "reflexo",
    "fim": 315
+  },
+  {
+   "tick": 61,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "hostil",
+   "id": "golpe",
+   "dano": 20,
+   "cura": 0,
+   "resultado": "acerto"
   },
   {
    "tick": 61,
@@ -65,6 +79,10 @@
    "etapa": "Guarda antes do golpe inimigo"
   },
   {
+   "tick": 64,
+   "etapa": "Contato do agressor"
+  },
+  {
    "tick": 65,
    "etapa": "Depois do golpe de contato"
   },
@@ -79,16 +97,17 @@
  ],
  "estadoAte": 315,
  "pixelsCorpos": {
-  "observador": 2520,
-  "hostil": 1213
+  "observador": 2584,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2068,
-  2355,
-  2339,
-  2167,
-  2197,
-  2216
+  2206,
+  2337,
+  2317,
+  2212,
+  2209,
+  2070,
+  2151
  ],
  "estadosDosQuadros": [
   {
@@ -175,6 +194,51 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 64,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 880,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 315
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 301
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 50,
+       "fim": 301
+      }
+     ]
     }
    ],
    "solos": 0,
@@ -296,7 +360,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "02b2cf6e1a07bf9fe23c676a15436aa600048d809c5bec32e5d31819a158e717",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "271df8a9dfce9a076a7c8ea87068bbf1d6e856be9fe0d142ab131d54acb4731b",
  "arquivo": "legadas/seiva_corrosiva.webp"
 }

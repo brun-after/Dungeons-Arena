@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "flecha_explosiva"
   },
   {
    "tick": 34,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "flecha_explosiva",
    "dano": 22,
    "cura": 0,
@@ -68,14 +72,14 @@
  ],
  "estadoAte": 154,
  "pixelsCorpos": {
-  "observador": 1553,
-  "hostil": 1205
+  "observador": 1856,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2423,
-  2585,
-  2338,
-  2361
+  2404,
+  2566,
+  2314,
+  2343
  ],
  "estadosDosQuadros": [
   {
@@ -101,7 +105,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -145,7 +150,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 94,
@@ -183,7 +189,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 160,
@@ -208,10 +215,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "d089d2cd681e02c1335714d579995b3ed999d3c672261560773fee461b22f34b",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "010778a9f64de016286d0618ac761d556ea034232350dea0bff642bb1e94e311",
  "arquivo": "classes/flecha_explosiva.webp"
 }

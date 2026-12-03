@@ -5,18 +5,25 @@
  "preset": null,
  "grupo": "ultimates",
  "forma": "area/linha",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "afinidade_elemental",
+  "investida_de_escudo"
+ ],
+ "reserva": true,
+ "rota": "Ultimate com medidor cheio · reserva sem par nos kits; par técnico equipado",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "ult_avanco_blindado"
   },
   {
    "tick": 20,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "ult_avanco_blindado"
   },
   {
@@ -38,12 +45,51 @@
   {
    "tick": 20,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
    "id": "ult_avanco_blindado"
   },
   {
    "tick": 20,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_avanco_blindado",
    "dano": 33,
    "cura": 0,
@@ -103,14 +149,14 @@
  ],
  "estadoAte": 262,
  "pixelsCorpos": {
-  "observador": 2603,
-  "hostil": 1207
+  "observador": 2647,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2489,
-  2451,
-  2296,
-  2267
+  2499,
+  2415,
+  2321,
+  2307
  ],
  "estadosDosQuadros": [
   {
@@ -136,7 +182,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 24,
@@ -181,7 +228,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 128,
@@ -220,7 +268,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 268,
@@ -245,10 +294,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "959127a6192ba932a926efc7d457a572f491fe0b59da8928e7554f88956a11ef",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "08e27ca2481b93b33bbc52678d87b7ab62654e841884aa20e6ee22a8e014be4e",
  "arquivo": "ultimates/ult_avanco_blindado.webp"
 }

@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "basico_machado"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_machado",
    "dano": 30,
    "cura": 0,
@@ -49,6 +53,18 @@
    "fim": 277
   },
   {
+   "tick": 37,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_machado",
+   "dano": 25,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
    "tick": 97,
    "t": "efeitoResultado",
    "alvo": "hostil",
@@ -62,6 +78,10 @@
   {
    "tick": 22,
    "etapa": "Conjuração"
+  },
+  {
+   "tick": 40,
+   "etapa": "Contato na presa lateral"
   },
   {
    "tick": 41,
@@ -78,14 +98,16 @@
  ],
  "estadoAte": 277,
  "pixelsCorpos": {
-  "observador": 2714,
-  "hostil": 1203
+  "observador": 2740,
+  "hostil": 1207,
+  "presa_lateral": 1215
  },
  "assinaturaPixels": [
-  2381,
-  2393,
-  2332,
-  2325
+  2391,
+  2434,
+  2469,
+  2379,
+  2412
  ],
  "estadosDosQuadros": [
   {
@@ -108,45 +130,23 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 41,
-   "corpos": [
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 4,
-     "y": 6,
-     "hp": 94,
-     "hpMax": 94,
-     "estados": []
     },
     {
-     "id": "hostil",
+     "id": "presa_lateral",
      "preset": "boneco",
      "x": 5,
-     "y": 6,
-     "hp": 1570,
+     "y": 5,
+     "hp": 2000,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "sangrando",
-       "valor": 1,
-       "pct": 0,
-       "fim": 277
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 145,
+   "tick": 40,
    "corpos": [
     {
      "id": "observador",
@@ -172,10 +172,104 @@
        "fim": 277
       }
      ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 5,
+     "y": 5,
+     "hp": 1974,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 41,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1569,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 5,
+     "y": 5,
+     "hp": 1974,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 5,
+     "y": 5,
+     "hp": 1974,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 283,
@@ -197,13 +291,23 @@
      "hp": 1565,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 5,
+     "y": 5,
+     "hp": 1974,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "abc19bf505538fcdc629a0e04056b7277f655c806993ecbcbb40cdf549fcb0b2",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "56fed072005866eb2e8820fda6d59590cdd9775bd598a6ffd8ee61cd4c9151cc",
  "arquivo": "arsenal/basico_machado.webp"
 }

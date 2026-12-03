@@ -13,12 +13,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 2,
    "id": "comando_sepulcral"
   },
   {
    "tick": 25,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
    "id": "comando_sepulcral",
    "dano": 0,
    "cura": 0,
@@ -67,6 +70,10 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 52,
+   "etapa": "Posição dos invocados depois da ordem"
+  },
+  {
    "tick": 133,
    "etapa": "Sustentação"
   },
@@ -77,15 +84,16 @@
  ],
  "estadoAte": 276,
  "pixelsCorpos": {
-  "observador": 1923,
-  "hostil": 1205,
-  "v1": 1482
+  "observador": 2120,
+  "hostil": 1187,
+  "v1": 2240
  },
  "assinaturaPixels": [
-  2218,
-  2456,
-  2105,
-  2159
+  2182,
+  2598,
+  2802,
+  2319,
+  2101
  ],
  "estadosDosQuadros": [
   {
@@ -112,8 +120,8 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.47,
-     "y": 5.47,
+     "x": 5,
+     "y": 4.6,
      "hp": 30,
      "hpMax": 30,
      "estados": []
@@ -146,8 +154,8 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.53,
-     "y": 5.53,
+     "x": 5,
+     "y": 4.6,
      "hp": 30,
      "hpMax": 30,
      "estados": [
@@ -176,14 +184,14 @@
    "armadilhas": 0
   },
   {
-   "tick": 133,
+   "tick": 52,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 902,
+     "hp": 903,
      "hpMax": 2000,
      "estados": []
     },
@@ -192,22 +200,76 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1567,
+     "hp": 1557,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 293
+       "fim": 277
       }
      ]
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.99,
-     "y": 5.99,
+     "x": 5,
+     "y": 4.6,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 30,
+       "fim": 276
+      },
+      {
+       "tipo": "ab_recarga",
+       "valor": 0,
+       "pct": 20,
+       "fim": 276
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 133,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 905,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1529,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 367
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5,
+     "y": 4.6,
      "hp": 30,
      "hpMax": 30,
      "estados": [
@@ -237,7 +299,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 906,
+     "hp": 907,
      "hpMax": 2000,
      "estados": []
     },
@@ -246,22 +308,22 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1518,
+     "hp": 1506,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 383
+       "fim": 367
       }
      ]
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.99,
-     "y": 5.99,
+     "x": 5,
+     "y": 4.6,
      "hp": 30,
      "hpMax": 30,
      "estados": []
@@ -271,7 +333,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "7c076af11f6927bb6bf708c6ceb0be22a8871655097bc811413e3933d5eccd3a",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "d8a67ca344df080b0e06c6f82dd334871420bed2d7ce3bb36d0a443d1fcb7dde",
  "arquivo": "classes/comando_sepulcral.webp"
 }

@@ -19,12 +19,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "lanca_de_gelo"
   },
   {
    "tick": 46,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "lanca_de_gelo",
    "dano": 31,
    "cura": 0,
@@ -84,14 +87,14 @@
  ],
  "estadoAte": 190,
  "pixelsCorpos": {
-  "observador": 1765,
+  "observador": 1752,
   "hostil": 1206
  },
  "assinaturaPixels": [
-  2406,
-  2580,
-  2370,
-  2382
+  2418,
+  2633,
+  2354,
+  2364
  ],
  "estadosDosQuadros": [
   {
@@ -209,7 +212,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "b66f5f2ecd707b49ae2fe2b50d3818cacacc4407be1ea1100c55323688300265",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "7f361b9e5a8880893c35e580492a68e3ce393abb9d554b820d66194469d824bc",
  "arquivo": "classes/lanca_de_gelo.webp"
 }

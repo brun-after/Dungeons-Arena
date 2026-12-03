@@ -1,10 +1,13 @@
 {
  "id": "etapa_cerca_de_armadilhas",
  "nome": "Cerca de armadilhas",
- "classe": "guerreiro",
+ "classe": "arqueiro",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/ao_redor",
+ "disparadores": [
+  "Veículo de arqueiro"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,12 +15,127 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
    "id": "etapa_cerca_de_armadilhas"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "etapa_cerca_de_armadilhas",
    "dano": 0,
    "cura": 0,
@@ -29,7 +147,7 @@
    "alvo": "hostil",
    "id": "etapa_cerca_de_armadilhas",
    "tipo": "enraizado",
-   "fim": 92
+   "fim": 91
   }
  ],
  "quadros": [
@@ -50,26 +168,26 @@
    "etapa": "Trajetória e desenho do veículo"
   },
   {
-   "tick": 47,
+   "tick": 46,
    "etapa": "Sustentação"
   },
   {
-   "tick": 98,
+   "tick": 97,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 92,
+ "estadoAte": 91,
  "pixelsCorpos": {
-  "observador": 2664,
-  "hostil": 1206
+  "observador": 1842,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2378,
-  2525,
-  2513,
-  2479,
-  2351,
-  2355
+  2345,
+  2519,
+  2509,
+  2491,
+  2352,
+  2364
  ],
  "estadosDosQuadros": [
   {
@@ -95,7 +213,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 4,
@@ -121,13 +240,14 @@
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 92
+       "fim": 91
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 5,
@@ -153,13 +273,14 @@
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 92
+       "fim": 91
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 8,
@@ -185,16 +306,17 @@
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 92
+       "fim": 91
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 47,
+   "tick": 46,
    "corpos": [
     {
      "id": "observador",
@@ -217,16 +339,17 @@
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 92
+       "fim": 91
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 98,
+   "tick": 97,
    "corpos": [
     {
      "id": "observador",
@@ -248,10 +371,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "8a83b88ee699c662da434f0f1739b181600218484a310bb3e01d88afe2eb41d4",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "3610fcd06e905f53c967ca70b2bd463cc8720810de7ecaa4d32f49b1db530e78",
  "arquivo": "etapas/etapa_cerca_de_armadilhas.webp"
 }

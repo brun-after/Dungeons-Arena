@@ -12,12 +12,39 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "campo_sagrado"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
    "id": "campo_sagrado"
+  },
+  {
+   "tick": 54,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "campo_sagrado",
+   "tipo": "campo_cura",
+   "fim": 54
+  },
+  {
+   "tick": 114,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "campo_sagrado",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 3
+  },
+  {
+   "tick": 114,
+   "t": "efeitoAplicado",
+   "alvo": "aliado",
+   "id": "campo_sagrado",
+   "tipo": "cura",
+   "fim": 114
   }
  ],
  "quadros": [
@@ -26,23 +53,49 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 37,
-   "etapa": "Liberação"
+   "tick": 43,
+   "etapa": "Em voo"
   },
   {
-   "tick": 47,
-   "etapa": "Desfecho"
+   "tick": 58,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 59,
+   "etapa": "Campo formado no destino"
+  },
+  {
+   "tick": 140,
+   "etapa": "Entrada e permanência no campo"
+  },
+  {
+   "tick": 162,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 416,
+   "etapa": "Chão após a expiração do campo"
+  },
+  {
+   "tick": 420,
+   "etapa": "Após o fim"
   }
  ],
- "estadoAte": null,
+ "estadoAte": 414,
  "pixelsCorpos": {
-  "observador": 2646,
-  "hostil": 1203
+  "observador": 2611,
+  "hostil": 1206,
+  "aliado": 1579
  },
  "assinaturaPixels": [
-  2083,
-  2242,
-  2271
+  2319,
+  2485,
+  2495,
+  2474,
+  2367,
+  2406,
+  2326,
+  2296
  ],
  "estadosDosQuadros": [
   {
@@ -65,13 +118,23 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 37,
+   "tick": 43,
    "corpos": [
     {
      "id": "observador",
@@ -90,13 +153,23 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 47,
+   "tick": 58,
    "corpos": [
     {
      "id": "observador",
@@ -115,13 +188,234 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "campo_sagrado",
+     "fim": 414
+    }
+   ]
+  },
+  {
+   "tick": 59,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "campo_sagrado",
+     "fim": 414
+    }
+   ]
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5.95,
+     "y": 6.9,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "campo_sagrado",
+     "fim": 414
+    }
+   ]
+  },
+  {
+   "tick": 162,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5.99,
+     "y": 6.98,
+     "hp": 906,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "campo_sagrado",
+     "fim": 414
+    }
+   ]
+  },
+  {
+   "tick": 416,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5.99,
+     "y": 6.98,
+     "hp": 918,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 420,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5.99,
+     "y": 6.98,
+     "hp": 918,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "13418c407fd99dc499fda144bfe2343d17d8e9a51c5ec868b439d540e56da545",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "2d6adab540baf19a542c68e4710bc1d63d945bf8446d35252e664b4013628f5a",
  "arquivo": "comuns/campo_sagrado.webp"
 }

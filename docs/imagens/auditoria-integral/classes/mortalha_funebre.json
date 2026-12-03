@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 2,
    "id": "mortalha_funebre"
   },
   {
    "tick": 25,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "mortalha_funebre",
    "dano": 0,
    "cura": 0,
@@ -57,6 +61,20 @@
    "fim": 401
   },
   {
+   "tick": 77,
+   "t": "projetilLancado",
+   "acaoId": 4,
+   "id": "flecha"
+  },
+  {
+   "tick": 80,
+   "t": "projetilFim",
+   "projetilId": 5,
+   "interceptadoPor": "v1",
+   "defesa": "mortalha_funebre",
+   "motivo": "parede"
+  },
+  {
    "tick": 85,
    "t": "efeitoResultado",
    "alvo": "observador",
@@ -76,6 +94,18 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 78,
+   "etapa": "Flecha lançada contra o portador"
+  },
+  {
+   "tick": 82,
+   "etapa": "Interceptação do projétil pelo véu"
+  },
+  {
+   "tick": 84,
+   "etapa": "Após a chegada da flecha"
+  },
+  {
    "tick": 133,
    "etapa": "Sustentação"
   },
@@ -86,15 +116,18 @@
  ],
  "estadoAte": 401,
  "pixelsCorpos": {
-  "observador": 1927,
-  "hostil": 1206,
-  "v1": 1519
+  "observador": 2039,
+  "hostil": 1205,
+  "v1": 2403
  },
  "assinaturaPixels": [
-  2157,
-  2549,
-  2238,
-  2179
+  2109,
+  2601,
+  2516,
+  2348,
+  2296,
+  2169,
+  2155
  ],
  "estadosDosQuadros": [
   {
@@ -112,7 +145,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
+     "x": 7,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -121,15 +154,16 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.47,
-     "y": 5.47,
+     "x": 5.36,
+     "y": 5.1,
      "hp": 30,
      "hpMax": 30,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 29,
@@ -165,7 +199,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
+     "x": 7,
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
@@ -174,8 +208,8 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.53,
-     "y": 5.53,
+     "x": 5.51,
+     "y": 5.31,
      "hp": 30,
      "hpMax": 30,
      "estados": [
@@ -189,7 +223,198 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 78,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 5,
+       "pct": 0,
+       "fim": 401
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 401
+      },
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 401
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 297
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 1,
+       "pct": 0,
+       "fim": 401
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 82,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 5,
+       "pct": 0,
+       "fim": 401
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 401
+      },
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 401
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 297
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 84,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 901,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 5,
+       "pct": 0,
+       "fim": 401
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 401
+      },
+      {
+       "tipo": "cura_periodica",
+       "valor": 1,
+       "pct": 0,
+       "fim": 401
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 297
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 5.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 133,
@@ -225,7 +450,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
+     "x": 7,
      "y": 6,
      "hp": 1577,
      "hpMax": 2000,
@@ -234,29 +459,23 @@
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 293
+       "fim": 297
       }
      ]
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.99,
+     "x": 5.99,
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
-     "estados": [
-      {
-       "tipo": "intercepta",
-       "valor": 1,
-       "pct": 0,
-       "fim": 401
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 407,
@@ -273,7 +492,7 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
+     "x": 7,
      "y": 6,
      "hp": 1523,
      "hpMax": 2000,
@@ -282,14 +501,14 @@
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 563
+       "fim": 567
       }
      ]
     },
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.99,
+     "x": 5.99,
      "y": 5.99,
      "hp": 30,
      "hpMax": 30,
@@ -297,10 +516,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "0110aa2b802745c8fda459f3d0ebea9545c38c051cd36b4abfe63e1f2037765a",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "1875b541a741b61874318090614aa1d76688cba771dc4462731c84932531ee58",
  "arquivo": "classes/mortalha_funebre.webp"
 }

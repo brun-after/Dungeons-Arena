@@ -13,56 +13,60 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "garras_cegantes"
   },
   {
-   "tick": 67,
+   "tick": 43,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
    "id": "garras_cegantes",
-   "dano": 23,
+   "dano": 26,
    "cura": 0,
    "resultado": "acerto"
   },
   {
-   "tick": 67,
+   "tick": 43,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "garras_cegantes",
    "tipo": "sem_movimento",
-   "fim": 127
+   "fim": 103
   },
   {
-   "tick": 67,
+   "tick": 43,
    "t": "deslocado",
+   "acaoId": 2,
    "id": "garras_cegantes"
   },
   {
-   "tick": 67,
+   "tick": 43,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "garras_cegantes",
    "tipo": "puxao",
-   "fim": 67
+   "fim": 43
   },
   {
-   "tick": 67,
+   "tick": 43,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "garras_cegantes",
    "tipo": "efeito_atrasado",
-   "fim": 67
+   "fim": 43
   },
   {
-   "tick": 67,
+   "tick": 43,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "garras_cegantes",
    "tipo": "enraizado",
-   "fim": 112
+   "fim": 88
   },
   {
-   "tick": 103,
+   "tick": 79,
    "t": "efeitoResultado",
    "alvo": "hostil",
    "id": "garras_cegantes",
@@ -71,12 +75,12 @@
    "cura": 0
   },
   {
-   "tick": 103,
+   "tick": 79,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "garras_cegantes",
    "tipo": "dano_direto",
-   "fim": 103
+   "fim": 79
   }
  ],
  "quadros": [
@@ -85,29 +89,39 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 71,
+   "tick": 15,
+   "etapa": "Aproximação lateral"
+  },
+  {
+   "tick": 40,
+   "etapa": "Saída após o contato"
+  },
+  {
+   "tick": 47,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 97,
+   "tick": 73,
    "etapa": "Sustentação"
   },
   {
-   "tick": 133,
+   "tick": 109,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 127,
+ "estadoAte": 103,
  "pixelsCorpos": {
-  "observador": 1506,
+  "observador": 1852,
   "hostil": 1205,
-  "v1": 351
+  "v1": 299
  },
  "assinaturaPixels": [
   2393,
-  2418,
-  2434,
-  2457
+  2391,
+  2351,
+  2462,
+  2447,
+  2516
  ],
  "estadosDosQuadros": [
   {
@@ -134,8 +148,8 @@
     {
      "id": "v1",
      "preset": "falcao_companheiro",
-     "x": 4.34,
-     "y": 5.45,
+     "x": 5.54,
+     "y": 5.36,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -145,7 +159,75 @@
    "armadilhas": 0
   },
   {
-   "tick": 71,
+   "tick": 15,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.54,
+     "y": 5.36,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 40,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.54,
+     "y": 5.36,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 47,
    "corpos": [
     {
      "id": "observador",
@@ -161,28 +243,28 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1563,
+     "hp": 1561,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "sem_movimento",
        "valor": 0,
        "pct": 0,
-       "fim": 127
+       "fim": 103
       },
       {
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 112
+       "fim": 88
       }
      ]
     },
     {
      "id": "v1",
      "preset": "falcao_companheiro",
-     "x": 5.99,
-     "y": 6,
+     "x": 5.77,
+     "y": 5.68,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -192,7 +274,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 97,
+   "tick": 73,
    "corpos": [
     {
      "id": "observador",
@@ -208,27 +290,27 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1563,
+     "hp": 1561,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "sem_movimento",
        "valor": 0,
        "pct": 0,
-       "fim": 127
+       "fim": 103
       },
       {
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 112
+       "fim": 88
       }
      ]
     },
     {
      "id": "v1",
      "preset": "falcao_companheiro",
-     "x": 5.99,
+     "x": 6,
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
@@ -239,7 +321,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 133,
+   "tick": 109,
    "corpos": [
     {
      "id": "observador",
@@ -255,14 +337,14 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1553,
+     "hp": 1551,
      "hpMax": 2000,
      "estados": []
     },
     {
      "id": "v1",
      "preset": "falcao_companheiro",
-     "x": 5.99,
+     "x": 6,
      "y": 6,
      "hp": 900,
      "hpMax": 2000,
@@ -273,7 +355,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "7c60fd50217d9f87614036278a9cebfc012f69ead31f7f320e20487b296b2df4",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "4670935794e5a7c79bfb0d2025e604c9507fdf22a123e514ed6a9fff662c2aa3",
  "arquivo": "classes/garras_cegantes.webp"
 }

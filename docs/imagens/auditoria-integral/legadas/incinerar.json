@@ -14,16 +14,28 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "incinerar"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "incinerar",
    "dano": 26,
    "cura": 0,
    "resultado": "acerto"
+  },
+  {
+   "tick": 31,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "incinerar",
+   "tipo": "consumir",
+   "dano": 24,
+   "cura": 0
   },
   {
    "tick": 31,
@@ -71,14 +83,14 @@
  ],
  "estadoAte": 152,
  "pixelsCorpos": {
-  "observador": 2639,
-  "hostil": 1200
+  "observador": 2647,
+  "hostil": 1142
  },
  "assinaturaPixels": [
-  2350,
-  2542,
-  2370,
-  2348
+  2336,
+  2528,
+  2357,
+  2352
  ],
  "estadosDosQuadros": [
   {
@@ -203,7 +215,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "09240da05b2513309f07c5b9851589562b0a31b6a4a3f8b09b76eb69cb083527",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "e14498bf4cf6e9314da9da9606c843c25aeaa94b8cd055bd52b30eb000b24833",
  "arquivo": "legadas/incinerar.webp"
 }

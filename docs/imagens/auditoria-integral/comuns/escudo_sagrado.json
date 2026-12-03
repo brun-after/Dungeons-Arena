@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "aliado",
+   "acaoId": 1,
    "id": "escudo_sagrado"
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "escudo_sagrado",
    "dano": 0,
    "cura": 0,
@@ -31,6 +35,30 @@
    "id": "escudo_sagrado",
    "tipo": "escudo",
    "fim": 502
+  },
+  {
+   "tick": 127,
+   "t": "impacto",
+   "alvo": "aliado",
+   "acaoId": 2,
+   "fonte": "hostil",
+   "absorvidoEscudo": 12,
+   "id": "golpe",
+   "dano": 10,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 267,
+   "t": "impacto",
+   "alvo": "aliado",
+   "acaoId": 3,
+   "fonte": "hostil",
+   "absorvidoEscudo": 0,
+   "id": "golpe",
+   "dano": 19,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -43,8 +71,20 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 123,
+   "etapa": "Escudo antes do contato"
+  },
+  {
    "tick": 127,
    "etapa": "Sustentação"
+  },
+  {
+   "tick": 130,
+   "etapa": "Contato do agressor"
+  },
+  {
+   "tick": 132,
+   "etapa": "Escudo após absorver o golpe"
   },
   {
    "tick": 508,
@@ -53,15 +93,18 @@
  ],
  "estadoAte": 502,
  "pixelsCorpos": {
-  "observador": 2655,
-  "hostil": 1206,
-  "aliado": 1829
+  "observador": 2615,
+  "hostil": 1212,
+  "aliado": 1822
  },
  "assinaturaPixels": [
+  2380,
+  2486,
   2378,
-  2490,
-  2413,
-  2386
+  2374,
+  2353,
+  2391,
+  2366
  ],
  "estadosDosQuadros": [
   {
@@ -79,8 +122,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 6,
+     "y": 5,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -96,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -113,8 +157,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 6,
+     "y": 5,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -137,7 +181,50 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 123,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 12,
+       "pct": 0,
+       "fim": 502
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 127,
@@ -154,8 +241,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 6,
+     "y": 5,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -178,7 +265,92 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 130,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 890,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 365
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 132,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 5,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 890,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 365
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 508,
@@ -195,8 +367,8 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
-     "y": 6,
+     "x": 6,
+     "y": 5,
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
@@ -206,16 +378,17 @@
      "preset": "",
      "x": 5,
      "y": 5,
-     "hp": 900,
+     "hp": 865,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "f1cad78394204e11bfaeb9cedb7e2605f1ef54259ed5777b751769e403227887",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "c3b8ff3d0080d73e0a9a45a444347d39a6a26834f0cad55dcf9cda95a753d0ee",
  "arquivo": "comuns/escudo_sagrado.webp"
 }

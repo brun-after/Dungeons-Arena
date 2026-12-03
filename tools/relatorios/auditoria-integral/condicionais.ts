@@ -1,6 +1,8 @@
 import { iniciarAcao } from '../../../src/combat/acao';
 import { aplicarEfeito } from '../../../src/combat/efeitos';
 import { invocar } from '../../../src/combat/efeitos-fluxo';
+import { processarCompanheiros } from '../../../src/combat/companheiro';
+import { trocarPara } from '../../../src/combat/feras';
 import { construirEfeito } from '../../../src/combat/registro-efeitos';
 import type { Celula } from '../../../src/core/comandos';
 import type { ContextoSimulacao } from '../../../src/core/contexto';
@@ -9,11 +11,31 @@ import type { EventoSimulacao } from '../../../src/core/eventos-simulacao';
 import { posicionar, type Entidade } from '../../../src/entities/entidade';
 import { criarInimigo } from '../../../src/entities/fabrica';
 import { planejarCaminho } from '../../../src/world/movimento';
+import { comKit } from '../../../tests/apoio/fases';
+import { prepararProvaDaArma, continuarProvaDaArma, duracaoDaProvaDaArma, momentosDaProvaDaArma } from './armas';
 
 const dreno = (id: string) => id === 'raio_vampirico' || id === 'cura_trevas';
 const SEGUNDO_DRENO = 640;
+const VEUS = ['veu_da_noite', 'mortalha_funebre'];
+const COMPANHEIROS = ['comando_sepulcral', 'mortalha_funebre', 'retorno_ao_punho', 'grito_do_falcao', 'garras_cegantes', 'presa_dupla', 'presa_dupla_falcao', 'troca_de_companheiro', 'tempestade_de_penas'];
 
 export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, mira: Celula): void {
+  prepararProvaDaArma(ctx, estado, ator, alvo, id);
+  if (COMPANHEIROS.includes(id)) {
+    const servo = estado.entidades.find(e => e.invocacao?.donoId === ator.id && !e.morto);
+    if (servo) posicionar(servo, ator.x + 1, ator.y - 1.4);
+    if (id === 'comando_sepulcral') ator.alvoSelecionado = alvo.id;
+  }
+  if (VEUS.includes(id)) {
+    if (!alvo.habilidades.includes('flecha')) alvo.habilidades.push('flecha');
+    posicionar(alvo, ator.x + 3, ator.y);
+  }
+  if (id === 'afinidade_elemental') comKit(ator, [id, 'lanca_de_gelo']);
+  if (id === 'vigia') {
+    mira.x = ator.x + 2; mira.y = ator.y - 1;
+    posicionar(alvo, mira.x, mira.y + 2);
+  }
+  if (id === 'retorno_ao_punho') posicionar(alvo, ator.x + 1, ator.y);
   if (id === 'circulo_de_amparo') {
     if (!estado.entidades.includes(aliado)) estado.entidades.push(aliado);
     posicionar(aliado, mira.x, mira.y - 1);
@@ -62,15 +84,31 @@ export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, 
 }
 
 export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, t: number, eventos: EventoSimulacao[]): void {
+  continuarProvaDaArma(ctx, estado, ator, alvo, id, t, eventos);
+  if (id === 'afinidade_elemental' && t === 65) iniciarAcao(estado, ctx, ator, 'lanca_de_gelo', alvo.id, eventos);
+  if (id === 'desafio' && t === 660) {
+    alvo.hp = Math.max(1, Math.floor(alvo.hpMax * 0.15));
+    iniciarAcao(estado, ctx, ator, id, alvo.id, eventos);
+  }
+  if (VEUS.includes(id) && t === 34) iniciarAcao(estado, ctx, alvo, 'flecha', ator.id, eventos);
+  if (id === 'retorno_ao_punho' && t === 16) iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, ator.id, eventos);
+  if (id === 'mergulho' && (t === 300 || t === 600)) {
+    trocarPara(estado, ator, t === 300 ? 'lobo' : 'urso', eventos);
+    processarCompanheiros(estado, ctx, eventos);
+    const fera = estado.entidades.find(e => e.invocacao?.donoId === ator.id && e.invocacao.companheiro && e.hp > 0);
+    if (fera) posicionar(fera, ator.x + 1, ator.y - 1);
+    iniciarAcao(estado, ctx, ator, id, alvo.id, eventos);
+  }
   if (['contragolpe', 'postura_de_aparo', 'seiva_corrosiva', 'pressagio'].includes(id) && t === 24) {
     if (!iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, ator.id, eventos)) throw Error('Ataque de resposta recusado: ' + id);
   }
-  if ((id === 'armadilha_de_caca' || id === 'leitura_armadilha') && t === 110) {
+  if (['armadilha_de_caca', 'leitura_armadilha', 'vigia'].includes(id) && t === 110) {
     const a = estado.armadilhas.find(obj => obj.habilidadeId === id && obj.donoId === ator.id);
     if (a) planejarCaminho(alvo, a, ctx, estado.tick, eventos);
   }
   if (id === 'impulso' && t === 27) planejarCaminho(aliado, { x: aliado.x + 2, y: aliado.y }, ctx, estado.tick, eventos);
   if (id === 'rastro_igneo' && t === 24) planejarCaminho(ator, { x: ator.x, y: ator.y - 3 }, ctx, estado.tick, eventos);
+  if (id === 'rastro_igneo' && t === 47) planejarCaminho(alvo, { x: ator.x, y: ator.y + 1 }, ctx, estado.tick, eventos);
   if (dreno(id) && t === SEGUNDO_DRENO) {
     ator.hp = ator.hpMax;
     if (!iniciarAcao(estado, ctx, ator, id, alvo.id, eventos)) throw Error('Segundo uso recusado: ' + id);
@@ -78,19 +116,30 @@ export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, a
 }
 
 export function duracaoMinimaCondicional(id: string): number {
-  return dreno(id) ? SEGUNDO_DRENO + 180 : id === 'armadilha_de_caca' ? 245 : 0;
+  if (dreno(id)) return SEGUNDO_DRENO + 180;
+  if (id === 'desafio' || id === 'mergulho') return 730;
+  if (['armadilha_de_caca', 'leitura_armadilha', 'vigia'].includes(id)) return 245;
+  return duracaoDaProvaDaArma(id);
 }
 
 export function quadrosCondicionais(id: string, inicio: number, liberacao: number): { tick: number; etapa: string }[] {
+  if (id === 'afinidade_elemental') return [{ tick: inicio + 120, etapa: 'Magia glacial durante o bônus' }];
+  if (id === 'desafio') return [{ tick: inicio + 659, etapa: 'Primeiro contato resolvido' }, { tick: liberacao + 666, etapa: 'Segundo contato sob o limiar' }];
+  if (id === 'mergulho') return [{ tick: liberacao + 304, etapa: 'Ataque do lobo' }, { tick: liberacao + 604, etapa: 'Ataque do urso' }];
+  if (VEUS.includes(id)) return [{ tick: inicio + 77, etapa: 'Flecha lançada contra o portador' }, { tick: inicio + (id === 'mortalha_funebre' ? 83 : 98), etapa: 'Após a chegada da flecha' }];
+  if (id === 'retorno_ao_punho') return [{ tick: inicio + 56, etapa: 'Contato inimigo na janela de proteção' }];
+  if (id === 'orbe_instavel') return [{ tick: liberacao - 6, etapa: 'Últimos instantes de preparo' }, { tick: liberacao + 13, etapa: 'Instante da contração' }];
+  if (['garras_cegantes', 'grito_do_falcao', 'presa_dupla', 'presa_dupla_falcao'].includes(id)) return [{ tick: Math.max(inicio, liberacao - 4), etapa: 'Aproximação lateral' }, { tick: liberacao + 21, etapa: 'Saída após o contato' }];
+  if (id === 'tempestade_de_penas' || id === 'comando_sepulcral') return [{ tick: liberacao + 27, etapa: 'Posição dos invocados depois da ordem' }];
   if (['contragolpe', 'postura_de_aparo', 'seiva_corrosiva', 'pressagio'].includes(id)) return [
     { tick: inicio + 22, etapa: 'Guarda antes do golpe inimigo' },
     { tick: inicio + 64, etapa: 'Depois do golpe de contato' },
   ];
-  if (id === 'armadilha_de_caca' || id === 'leitura_armadilha') return [{ tick: inicio + 95, etapa: 'Armada, antes de a presa entrar' }];
+  if (['armadilha_de_caca', 'leitura_armadilha', 'vigia'].includes(id)) return [{ tick: inicio + 95, etapa: 'Armada, antes de a presa entrar' }];
   if (id === 'rastro_igneo') return [{ tick: inicio + 61, etapa: 'Rastro deixado no percurso' }];
   if (id === 'impulso') return [{ tick: inicio + 63, etapa: 'Aliado livre caminhando' }];
   if (id === 'fusao_borda') return [{ tick: inicio + 7, etapa: 'Centro, limite e exterior' }];
-  if (!dreno(id)) return [];
+  if (!dreno(id)) return momentosDaProvaDaArma(id, inicio, liberacao);
   const ateChegar = id === 'raio_vampirico' ? 23 : 0;
   const tempoAteRetorno = Math.max(0, liberacao - inicio) + ateChegar + 12;
   return [

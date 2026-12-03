@@ -14,35 +14,38 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "presa_dupla"
   },
   {
-   "tick": 55,
+   "tick": 31,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
    "id": "presa_dupla",
    "dano": 25,
    "cura": 0,
    "resultado": "acerto"
   },
   {
-   "tick": 55,
+   "tick": 31,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "presa_dupla",
    "tipo": "efeito_atrasado",
-   "fim": 55
+   "fim": 31
   },
   {
-   "tick": 55,
+   "tick": 31,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "presa_dupla",
    "tipo": "enraizado",
-   "fim": 100
+   "fim": 76
   },
   {
-   "tick": 91,
+   "tick": 67,
    "t": "efeitoResultado",
    "alvo": "hostil",
    "id": "presa_dupla",
@@ -51,12 +54,12 @@
    "cura": 0
   },
   {
-   "tick": 91,
+   "tick": 67,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "presa_dupla",
    "tipo": "dano_direto",
-   "fim": 91
+   "fim": 67
   }
  ],
  "quadros": [
@@ -65,29 +68,39 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 59,
+   "tick": 15,
+   "etapa": "Aproximação lateral"
+  },
+  {
+   "tick": 35,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 78,
+   "tick": 40,
+   "etapa": "Saída após o contato"
+  },
+  {
+   "tick": 54,
    "etapa": "Sustentação"
   },
   {
-   "tick": 106,
+   "tick": 82,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 100,
+ "estadoAte": 76,
  "pixelsCorpos": {
-  "observador": 1509,
-  "hostil": 1196,
-  "v1": 400
+  "observador": 1846,
+  "hostil": 1141,
+  "v1": 94
  },
  "assinaturaPixels": [
-  2490,
-  2435,
-  2482,
-  2421
+  2391,
+  2394,
+  2484,
+  2564,
+  2544,
+  2447
  ],
  "estadosDosQuadros": [
   {
@@ -114,8 +127,8 @@
     {
      "id": "v1",
      "preset": "falcao_companheiro",
-     "x": 4.27,
-     "y": 5.63,
+     "x": 5,
+     "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -125,7 +138,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 59,
+   "tick": 15,
    "corpos": [
     {
      "id": "observador",
@@ -141,14 +154,48 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1561,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 4.6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 35,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1575,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 100
+       "fim": 76
       }
      ]
     },
@@ -156,7 +203,7 @@
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 5,
-     "y": 6,
+     "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -166,7 +213,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 78,
+   "tick": 40,
    "corpos": [
     {
      "id": "observador",
@@ -182,14 +229,14 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1539,
+     "hp": 1562,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "enraizado",
        "valor": 0,
        "pct": 0,
-       "fim": 100
+       "fim": 76
       }
      ]
     },
@@ -197,7 +244,7 @@
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 5,
-     "y": 6,
+     "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -207,7 +254,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 106,
+   "tick": 54,
    "corpos": [
     {
      "id": "observador",
@@ -223,7 +270,48 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1537,
+     "hp": 1545,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 76
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 4.6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 82,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1543,
      "hpMax": 2000,
      "estados": []
     },
@@ -231,7 +319,7 @@
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 5,
-     "y": 6,
+     "y": 4.6,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
@@ -241,7 +329,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "69ab880d35b15f37920d9f68a71bafa44231e23dd7e93a06da76ca698432d01a",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "336e3d434f10e9157647947619fcd9c4e682ee9798acbeba0eea7e1386f55625",
  "arquivo": "legadas/presa_dupla.webp"
 }

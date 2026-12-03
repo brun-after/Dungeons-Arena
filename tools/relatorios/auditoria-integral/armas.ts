@@ -1,0 +1,55 @@
+import { iniciarAcao } from '../../../src/combat/acao';
+import type { ContextoSimulacao } from '../../../src/core/contexto';
+import type { EstadoJogo } from '../../../src/core/estado';
+import type { EventoSimulacao } from '../../../src/core/eventos-simulacao';
+import { posicionar, type Entidade } from '../../../src/entities/entidade';
+import { criarInimigo } from '../../../src/entities/fabrica';
+import { planejarCaminho } from '../../../src/world/movimento';
+
+const CICLO = ['basico_montante', 'basico_orbital'];
+const LINHA = ['basico_lanca', 'basico_besta', 'basico_estelar'];
+const SALTO = ['basico_chakram', 'basico_praga', 'basico_tomo'];
+const MOVEL = ['basico_elfico', 'basico_machadinha', 'basico_espectro', 'solo_amaldicoado'];
+
+export function prepararProvaDaArma(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, id: string): void {
+  const presa = (x: number, y: number, nome: string) => {
+    const def = ctx.conteudo.presets.get('boneco');
+    if (!def) throw Error('Preset boneco ausente na prova da arma');
+    const e = criarInimigo(def, nome, x, y, ctx.balance);
+    e.controlador = 'remoto'; e.equipe = alvo.equipe; e.autoAtaque = false; e.hp = e.hpMax = 2000;
+    estado.entidades.push(e);
+    return e;
+  };
+  if (LINHA.includes(id) || id === 'basico_arco') presa(alvo.x - 1, alvo.y, 'presa_no_caminho');
+  if (SALTO.includes(id) || id === 'basico_cajado' || id === 'basico_foice' || id === 'basico_machado') presa(alvo.x, alvo.y - 1, 'presa_lateral');
+  if (id === 'basico_montante') presa(ator.x - 1, ator.y, 'presa_as_costas');
+  if (id === 'basico_colheita') presa(alvo.x, alvo.y + 1, 'presa_ferida').hp = 1;
+  if (id === 'basico_arcocaca') {
+    posicionar(ator, 7, 6);
+    posicionar(alvo, 10, 6);
+  }
+  if (id === 'basico_falcoeiro') {
+    const fera = estado.entidades.find(e => e.invocacao?.companheiro && e.invocacao.donoId === ator.id);
+    if (fera) posicionar(fera, ator.x, ator.y - 2);
+  }
+  if (id === 'basico_sanguineo') ator.hp = Math.round(ator.hpMax / 2);
+}
+
+export function continuarProvaDaArma(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, id: string, t: number, eventos: EventoSimulacao[]): void {
+  if (CICLO.includes(id) && (t === 130 || t === 260)) iniciarAcao(estado, ctx, ator, id, alvo.id, eventos);
+  if (id === 'basico_rapieira' && t === 105) iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, ator.id, eventos);
+  if (id === 'basico_rapieira' && t === 150) iniciarAcao(estado, ctx, ator, id, alvo.id, eventos);
+  if (MOVEL.includes(id) && t === 38) planejarCaminho(alvo, { x: alvo.x, y: alvo.y - 3 }, ctx, estado.tick, eventos);
+  if (id === 'bumerangue' && t === 32) planejarCaminho(ator, { x: ator.x, y: ator.y + 2 }, ctx, estado.tick, eventos);
+}
+
+export function duracaoDaProvaDaArma(id: string): number {
+  return CICLO.includes(id) ? 380 : id === 'basico_rapieira' ? 230 : 0;
+}
+
+export function momentosDaProvaDaArma(id: string, inicio: number, liberacao: number): { tick: number; etapa: string }[] {
+  if (CICLO.includes(id)) return [{ tick: liberacao + 135, etapa: 'Segundo uso da arma' }, { tick: liberacao + 265, etapa: 'Terceiro uso da arma' }];
+  if (id === 'basico_rapieira') return [{ tick: inicio + 148, etapa: 'Janela de resposta' }, { tick: liberacao + 155, etapa: 'Estocada de resposta' }];
+  if (MOVEL.includes(id) || id === 'bumerangue') return [{ tick: inicio + 68, etapa: 'Deslocamento durante o ataque' }];
+  return [];
+}

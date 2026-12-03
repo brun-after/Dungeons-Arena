@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "cadeia_psiquico"
   },
   {
    "tick": 49,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "cadeia_psiquico"
   },
   {
    "tick": 58,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cadeia_psiquico",
    "dano": 19,
    "cura": 0,
@@ -36,6 +42,38 @@
    "id": "cadeia_psiquico",
    "tipo": "exposto",
    "fim": 239
+  },
+  {
+   "tick": 58,
+   "t": "impacto",
+   "alvo": "presa_lateral",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_psiquico",
+   "dano": 7,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 58,
+   "t": "efeitoAplicado",
+   "alvo": "presa_lateral",
+   "id": "cadeia_psiquico",
+   "tipo": "exposto",
+   "fim": 239
+  },
+  {
+   "tick": 253,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "cadeia_psiquico",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "falha"
   }
  ],
  "quadros": [
@@ -56,21 +94,22 @@
    "etapa": "Sustentação"
   },
   {
-   "tick": 440,
+   "tick": 479,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 434,
+ "estadoAte": 473,
  "pixelsCorpos": {
-  "observador": 2592,
-  "hostil": 1201
+  "observador": 2607,
+  "hostil": 1203,
+  "presa_lateral": 1219
  },
  "assinaturaPixels": [
-  2381,
-  2697,
-  2638,
-  2657,
-  2344
+  2373,
+  2730,
+  2690,
+  2716,
+  2341
  ],
  "estadosDosQuadros": [
   {
@@ -93,10 +132,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -118,10 +167,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 260,
+     "hpMax": 260,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 62,
@@ -150,10 +209,27 @@
        "fim": 239
       }
      ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 253,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 239
+      }
+     ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 166,
@@ -172,7 +248,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1579,
+     "hp": 1578,
      "hpMax": 2000,
      "estados": [
       {
@@ -182,13 +258,30 @@
        "fim": 317
       }
      ]
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 253,
+     "hpMax": 260,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 20,
+       "fim": 239
+      }
+     ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 440,
+   "tick": 479,
    "corpos": [
     {
      "id": "observador",
@@ -204,16 +297,26 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1575,
+     "hp": 1573,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_lateral",
+     "preset": "boneco",
+     "x": 7,
+     "y": 5,
+     "hp": 252,
+     "hpMax": 260,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "a7054e2a44e9daaefc68e0b10be56f62aee75afac786ecd4de5b3bcad75faf12",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "5339a0a626572f427c4cf4c223acb067e36b351c7aa74d95c0539866b4a5024f",
  "arquivo": "comuns/cadeia_psiquico.webp"
 }

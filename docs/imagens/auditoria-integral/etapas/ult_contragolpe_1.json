@@ -1,77 +1,539 @@
 {
  "id": "ult_contragolpe_1",
  "nome": "Contragolpe (devolução)",
- "classe": "guerreiro",
+ "classe": "mago",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/ao_redor",
- "rota": "Etapa agendada isoladamente pelo motor",
+ "disparadores": [
+  "ult_contragolpe"
+ ],
+ "par": [
+  "lanca_de_gelo",
+  "afinidade_elemental"
+ ],
+ "reserva": false,
+ "rota": "Etapa de ult_contragolpe · par de exclusivas do mago",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
-   "t": "faseLancada",
-   "id": "ult_contragolpe_1"
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 1,
+   "id": "ult_contragolpe"
   },
   {
-   "tick": 1,
+   "tick": 19,
+   "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
+   "id": "ult_contragolpe"
+  },
+  {
+   "tick": 19,
    "t": "impacto",
-   "alvo": "hostil",
-   "id": "ult_contragolpe_1",
-   "dano": 23,
+   "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_contragolpe",
+   "dano": 0,
    "cura": 0,
    "resultado": "acerto"
   },
   {
-   "tick": 1,
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_contragolpe",
+   "tipo": "guardar_absorvido",
+   "fim": 243
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_contragolpe",
+   "tipo": "escudo_acumulado",
+   "fim": 212
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_contragolpe",
+   "tipo": "escudo",
+   "fim": 212
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_contragolpe",
+   "tipo": "reflexo",
+   "fim": 135
+  },
+  {
+   "tick": 199,
+   "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "ult_contragolpe_1"
+  },
+  {
+   "tick": 199,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_contragolpe_1",
+   "dano": 32,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 199,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "ult_contragolpe_1",
    "tipo": "devolver_absorvido",
-   "fim": 1
+   "fim": 199
   },
   {
-   "tick": 1,
+   "tick": 199,
    "t": "deslocado",
+   "acaoId": 2,
    "id": "ult_contragolpe_1"
   },
   {
-   "tick": 1,
+   "tick": 199,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "ult_contragolpe_1",
    "tipo": "empurrao",
-   "fim": 1
+   "fim": 199
+  },
+  {
+   "tick": 199,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_contragolpe_1",
+   "tipo": "efeito_atrasado",
+   "fim": 199
+  },
+  {
+   "tick": 199,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_contragolpe_1",
+   "tipo": "queimando",
+   "fim": 324
+  },
+  {
+   "tick": 199,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_contragolpe_1",
+   "tipo": "resfriado",
+   "fim": 324
+  },
+  {
+   "tick": 235,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "ult_contragolpe_1",
+   "tipo": "dano_direto",
+   "dano": 1,
+   "cura": 0
+  },
+  {
+   "tick": 235,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "ult_contragolpe_1",
+   "tipo": "dano_direto",
+   "fim": 235
+  },
+  {
+   "tick": 1851,
+   "t": "acaoIniciada",
+   "alvo": "observador",
+   "acaoId": 6,
+   "id": "ult_contragolpe"
+  },
+  {
+   "tick": 1869,
+   "t": "faseLancada",
+   "acaoId": 6,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
+   "id": "ult_contragolpe"
+  },
+  {
+   "tick": 1869,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 6,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_contragolpe",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 1927,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 7,
+   "fonte": "hostil",
+   "absorvidoEscudo": 16,
+   "id": "golpe",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 2049,
+   "t": "faseLancada",
+   "acaoId": 8,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    }
+   ],
+   "id": "ult_contragolpe_1"
+  },
+  {
+   "tick": 2049,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 8,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_contragolpe_1",
+   "dano": 31,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 2049,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "tipo": "devolver_absorvido",
+   "dano": 10,
+   "cura": 0
+  },
+  {
+   "tick": 2049,
+   "t": "deslocado",
+   "acaoId": 8,
+   "id": "ult_contragolpe_1"
   }
  ],
  "quadros": [
   {
-   "tick": 1,
-   "etapa": "Antes da etapa"
+   "tick": 11,
+   "etapa": "Conjuração"
   },
   {
-   "tick": 5,
+   "tick": 22,
+   "etapa": "Abertura da ultimate de origem"
+  },
+  {
+   "tick": 202,
+   "etapa": "Contra-ataque sem golpe absorvido"
+  },
+  {
+   "tick": 203,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 17,
-   "etapa": "Desfecho"
+   "tick": 307,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 1872,
+   "etapa": "Segundo uso para comparação"
+  },
+  {
+   "tick": 1930,
+   "etapa": "Contato do agressor"
+  },
+  {
+   "tick": 2052,
+   "etapa": "Contra-ataque após absorver o golpe"
+  },
+  {
+   "tick": 2180,
+   "etapa": "Após o fim"
   }
  ],
- "estadoAte": null,
+ "estadoAte": 2174,
  "pixelsCorpos": {
-  "observador": 2645,
-  "hostil": 1205
+  "observador": 1760,
+  "hostil": 1211
  },
  "assinaturaPixels": [
-  2350,
-  2492,
-  2409
+  2407,
+  2610,
+  2705,
+  2661,
+  2376,
+  2621,
+  2503,
+  2679,
+  2363
  ],
  "estadosDosQuadros": [
   {
-   "tick": 1,
+   "tick": 11,
    "corpos": [
     {
      "id": "observador",
@@ -93,10 +555,166 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 5,
+   "tick": 22,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "guardar_absorvido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 243
+      },
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 4,
+       "pct": 25,
+       "fim": 212
+      },
+      {
+       "tipo": "escudo",
+       "valor": 17,
+       "pct": 0,
+       "fim": 212
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 135
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 202,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "guardar_absorvido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 243
+      },
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 4,
+       "pct": 25,
+       "fim": 212
+      },
+      {
+       "tipo": "escudo",
+       "valor": 17,
+       "pct": 0,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 324
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 203,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "guardar_absorvido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 243
+      },
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 4,
+       "pct": 25,
+       "fim": 212
+      },
+      {
+       "tipo": "escudo",
+       "valor": 17,
+       "pct": 0,
+       "fim": 212
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1568,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 324
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 307,
    "corpos": [
     {
      "id": "observador",
@@ -112,16 +730,166 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1577,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 324
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 1872,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "guardar_absorvido",
+       "valor": 0,
+       "pct": 0,
+       "fim": 2093
+      },
+      {
+       "tipo": "escudo_acumulado",
+       "valor": 4,
+       "pct": 25,
+       "fim": 2062
+      },
+      {
+       "tipo": "escudo",
+       "valor": 17,
+       "pct": 0,
+       "fim": 2062
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 1985
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1567,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 17,
+   "tick": 1930,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "guardar_absorvido",
+       "valor": 16,
+       "pct": 0,
+       "fim": 2093
+      },
+      {
+       "tipo": "escudo",
+       "valor": 5,
+       "pct": 0,
+       "fim": 2062
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 1985
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1567,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 2052,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "guardar_absorvido",
+       "valor": 16,
+       "pct": 0,
+       "fim": 2093
+      },
+      {
+       "tipo": "escudo",
+       "valor": 5,
+       "pct": 0,
+       "fim": 2062
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1526,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 2174
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 2180,
    "corpos": [
     {
      "id": "observador",
@@ -137,16 +905,17 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1577,
+     "hp": 1525,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "45e0cd18e253783be157a3a7e90f6cd37ff879c5f7dd9c4fcf2406e7b69b1438",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "abaf24bc60553eae55164ed647b678014b60b2b661e0bb0ba6a660983ffad1b8",
  "arquivo": "etapas/ult_contragolpe_1.webp"
 }

@@ -12,12 +12,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "orbe_instavel"
   },
   {
    "tick": 67,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "orbe_instavel",
    "dano": 37,
    "cura": 0,
@@ -72,8 +75,16 @@
    "etapa": "Conjuração"
   },
   {
+   "tick": 61,
+   "etapa": "Últimos instantes de preparo"
+  },
+  {
    "tick": 71,
    "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 80,
+   "etapa": "Instante da contração"
   },
   {
    "tick": 139,
@@ -86,14 +97,16 @@
  ],
  "estadoAte": 211,
  "pixelsCorpos": {
-  "observador": 1747,
-  "hostil": 1204
+  "observador": 1767,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2432,
-  2720,
-  2341,
-  2346
+  2446,
+  2460,
+  2698,
+  2643,
+  2374,
+  2370
  ],
  "estadosDosQuadros": [
   {
@@ -122,7 +135,64 @@
    "armadilhas": 0
   },
   {
+   "tick": 61,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
    "tick": 71,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 3,
+       "pct": 0,
+       "fim": 211
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 80,
    "corpos": [
     {
      "id": "observador",
@@ -211,7 +281,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "15148c2eb1a966dcd05f85e9c66f39f45326bee72b3b1dfeb2e70267bfb3f760",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "ec83035c52d27cf261645bdad5de7e105ba12e8b835b013ca5609995dbd1947f",
  "arquivo": "classes/orbe_instavel.webp"
 }

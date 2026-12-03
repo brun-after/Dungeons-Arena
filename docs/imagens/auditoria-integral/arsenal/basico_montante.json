@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_montante"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_montante",
    "dano": 31,
    "cura": 0,
@@ -57,6 +61,64 @@
    "tipo": "sangrando",
    "dano": 1,
    "cura": 0
+  },
+  {
+   "tick": 131,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "basico_montante"
+  },
+  {
+   "tick": 167,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_montante",
+   "dano": 20,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 261,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "id": "basico_montante"
+  },
+  {
+   "tick": 297,
+   "t": "variacaoDeArma",
+   "fonte": "observador",
+   "resultado": "giro",
+   "x": 4,
+   "y": 6
+  },
+  {
+   "tick": 297,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_montante",
+   "dano": 35,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 297,
+   "t": "impacto",
+   "alvo": "presa_as_costas",
+   "acaoId": 3,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_montante",
+   "dano": 26,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -73,20 +135,41 @@
    "etapa": "Sustentação"
   },
   {
-   "tick": 283,
+   "tick": 172,
+   "etapa": "Segundo uso da arma"
+  },
+  {
+   "tick": 300,
+   "etapa": "Contato na presa as costas"
+  },
+  {
+   "tick": 301,
+   "etapa": "Giro efetivo da arma"
+  },
+  {
+   "tick": 302,
+   "etapa": "Terceiro uso da arma"
+  },
+  {
+   "tick": 543,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 277,
+ "estadoAte": 537,
  "pixelsCorpos": {
-  "observador": 2066,
-  "hostil": 1210
+  "observador": 2441,
+  "hostil": 1208,
+  "presa_as_costas": 1211
  },
  "assinaturaPixels": [
-  2347,
+  2341,
+  2301,
+  2380,
+  2451,
+  2341,
   2330,
-  2353,
-  2358
+  2368,
+  2370
  ],
  "estadosDosQuadros": [
   {
@@ -109,10 +192,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -141,10 +234,20 @@
        "fim": 277
       }
      ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 145,
@@ -173,13 +276,23 @@
        "fim": 277
       }
      ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 283,
+   "tick": 172,
    "corpos": [
     {
      "id": "observador",
@@ -195,16 +308,194 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1564,
+     "hp": 1546,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 277
+      }
+     ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1999,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 300,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1507,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 537
+      }
+     ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1971,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 301,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1507,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 537
+      }
+     ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1971,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 302,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1507,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 537
+      }
+     ]
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1971,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 543,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1503,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "presa_as_costas",
+     "preset": "boneco",
+     "x": 3,
+     "y": 6,
+     "hp": 1971,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "ed3be6a92cfadf84e9bc0bf56d248a276babae66f7a4cd9c01e1c1737de44a54",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "65526a54e265b0de4acc8bbf0ef2182439a7afa742efda6bac97e3570205ccc9",
  "arquivo": "arsenal/basico_montante.webp"
 }

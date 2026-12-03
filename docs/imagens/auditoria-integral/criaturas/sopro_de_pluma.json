@@ -16,12 +16,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "sopro_de_pluma"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
    "id": "sopro_de_pluma",
    "dano": 15,
    "cura": 0,
@@ -30,6 +33,7 @@
   {
    "tick": 37,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "sopro_de_pluma"
   },
   {
@@ -57,13 +61,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 1056,
-  "observador": 2635
+  "criatura": 976,
+  "observador": 2594
  },
  "assinaturaPixels": [
-  2293,
-  2249,
-  2300
+  2277,
+  2246,
+  2277
  ],
  "estadosDosQuadros": [
   {
@@ -142,7 +146,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e27147afe85f11b968f1d7eab790d520ffeb0bc07cea4911532ed73b133a0140",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "6b7110c6b0f4fe033dcc68eff5ee9b2e7af21738bde4f423f76e273c4cf42f3a",
  "arquivo": "criaturas/sopro_de_pluma.webp"
 }

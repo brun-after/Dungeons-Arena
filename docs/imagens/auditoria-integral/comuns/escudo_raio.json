@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "escudo_raio"
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "escudo_raio",
    "dano": 0,
    "cura": 0,
@@ -39,6 +43,38 @@
    "id": "escudo_raio",
    "tipo": "reflexo",
    "fim": 381
+  },
+  {
+   "tick": 127,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "hostil",
+   "absorvidoEscudo": 10,
+   "id": "golpe",
+   "dano": 10,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 127,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "escudo_raio",
+   "tipo": "eletrizado",
+   "fim": 247
+  },
+  {
+   "tick": 267,
+   "t": "impacto",
+   "alvo": "observador",
+   "acaoId": 3,
+   "fonte": "hostil",
+   "absorvidoEscudo": 0,
+   "id": "golpe",
+   "dano": 16,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -51,8 +87,20 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 123,
+   "etapa": "Escudo antes do contato"
+  },
+  {
    "tick": 127,
    "etapa": "Sustentação"
+  },
+  {
+   "tick": 130,
+   "etapa": "Contato do agressor"
+  },
+  {
+   "tick": 132,
+   "etapa": "Escudo após absorver o golpe"
   },
   {
    "tick": 508,
@@ -61,14 +109,17 @@
  ],
  "estadoAte": 502,
  "pixelsCorpos": {
-  "observador": 2636,
-  "hostil": 1207
+  "observador": 2643,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2143,
-  2444,
-  2049,
-  2109
+  2158,
+  2470,
+  2065,
+  2086,
+  2200,
+  2273,
+  2130
  ],
  "estadosDosQuadros": [
   {
@@ -94,7 +145,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -132,7 +184,47 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 123,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 10,
+       "pct": 0,
+       "fim": 502
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 381
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 127,
@@ -170,7 +262,100 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 130,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 890,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 381
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 367
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 247
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 132,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 890,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 381
+      },
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 367
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "eletrizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 247
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 508,
@@ -180,7 +365,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 900,
+     "hp": 870,
      "hpMax": 2000,
      "estados": []
     },
@@ -195,10 +380,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "9de51dddba2459adb3172fcaf414a1a79ad6a493929ddd99c24461d352ad3856",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "dc5e627a578f7f04aed7b3e71edca01cb08711d7d9a312e5e7983e02b525fb94",
  "arquivo": "comuns/escudo_raio.webp"
 }

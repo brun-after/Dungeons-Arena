@@ -5,7 +5,12 @@
  "preset": null,
  "grupo": "ultimates",
  "forma": "contato/nenhuma",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "investida_de_escudo",
+  "troca_de_companheiro"
+ ],
+ "reserva": true,
+ "rota": "Ultimate com medidor cheio · reserva sem par nos kits; par técnico equipado",
  "ok": true,
  "inicio": 1,
  "eventos": [
@@ -13,16 +18,29 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "ult_tempestade_de_passos"
   },
   {
    "tick": 19,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [],
    "id": "ult_tempestade_de_passos"
   },
   {
    "tick": 19,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "ult_tempestade_de_passos"
   },
   {
@@ -37,6 +55,9 @@
    "tick": 19,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_tempestade_de_passos",
    "dano": 22,
    "cura": 0,
@@ -67,13 +88,13 @@
  ],
  "estadoAte": 35,
  "pixelsCorpos": {
-  "observador": 2609,
-  "hostil": 1203
+  "observador": 2653,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2424,
-  2361,
-  2326
+  2437,
+  2357,
+  2346
  ],
  "estadosDosQuadros": [
   {
@@ -99,7 +120,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -131,7 +153,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -156,10 +179,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "787735a8820c733d23e7e4e0e8da8aa23043384105ccfcc125e4fbc3a7487c83",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "b6b94f5ac3d9a6cf4f6778be80dc82c550630a4d3c74c3cdd4de97b0a9f9942e",
  "arquivo": "ultimates/ult_tempestade_de_passos.webp"
 }

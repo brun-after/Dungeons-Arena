@@ -5,13 +5,19 @@
  "preset": null,
  "grupo": "ultimates",
  "forma": "area/linha",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "brado",
+  "investida_de_escudo"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do guerreiro",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "ult_armadilha_viva"
   },
   {
@@ -32,6 +38,7 @@
   {
    "tick": 20,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "ult_armadilha_viva"
   },
   {
@@ -53,14 +60,53 @@
   {
    "tick": 20,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
    "id": "ult_armadilha_viva"
   },
   {
    "tick": 20,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_armadilha_viva",
-   "dano": 24,
+   "dano": 23,
    "cura": 0,
    "resultado": "acerto"
   },
@@ -70,23 +116,7 @@
    "alvo": "hostil",
    "id": "ult_armadilha_viva",
    "tipo": "atordoar",
-   "fim": 30
-  },
-  {
-   "tick": 20,
-   "t": "efeitoAplicado",
-   "alvo": "hostil",
-   "id": "ult_armadilha_viva",
-   "tipo": "resfriado",
-   "fim": 138
-  },
-  {
-   "tick": 20,
-   "t": "efeitoAplicado",
-   "alvo": "observador",
-   "id": "ult_armadilha_viva",
-   "tipo": "acelerado",
-   "fim": 141
+   "fim": 36
   },
   {
    "tick": 20,
@@ -129,15 +159,15 @@
  ],
  "estadoAte": 201,
  "pixelsCorpos": {
-  "observador": 2607,
-  "hostil": 1203
+  "observador": 2634,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2444,
-  2528,
-  2503,
-  2274,
-  2273
+  2466,
+  2537,
+  2482,
+  2271,
+  2277
  ],
  "estadosDosQuadros": [
   {
@@ -163,7 +193,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 22,
@@ -181,12 +212,6 @@
        "valor": 0,
        "pct": 0,
        "fim": 201
-      },
-      {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 6,
-       "fim": 141
       }
      ]
     },
@@ -195,7 +220,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1373,
+     "hp": 1374,
      "hpMax": 2000,
      "estados": [
       {
@@ -203,12 +228,6 @@
        "valor": 0,
        "pct": 0,
        "fim": 44
-      },
-      {
-       "tipo": "resfriado",
-       "valor": 0,
-       "pct": 30,
-       "fim": 138
       },
       {
        "tipo": "enraizado",
@@ -220,7 +239,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 24,
@@ -238,12 +258,6 @@
        "valor": 0,
        "pct": 0,
        "fim": 201
-      },
-      {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 6,
-       "fim": 141
       }
      ]
     },
@@ -252,7 +266,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1373,
+     "hp": 1374,
      "hpMax": 2000,
      "estados": [
       {
@@ -260,12 +274,6 @@
        "valor": 0,
        "pct": 0,
        "fim": 44
-      },
-      {
-       "tipo": "resfriado",
-       "valor": 0,
-       "pct": 30,
-       "fim": 138
       },
       {
        "tipo": "enraizado",
@@ -277,7 +285,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 111,
@@ -295,12 +304,6 @@
        "valor": 0,
        "pct": 0,
        "fim": 201
-      },
-      {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 6,
-       "fim": 141
       }
      ]
     },
@@ -309,20 +312,14 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1373,
+     "hp": 1374,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "resfriado",
-       "valor": 0,
-       "pct": 30,
-       "fim": 138
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 207,
@@ -341,16 +338,17 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1373,
+     "hp": 1374,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "b010d83728612b58db8d6cdf1ca1c110f3f52799480794b75be347fc47dca78a",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "49b1e9a937a8b9c9616490fca743513d91ebd5062b3e6f05021a99ec7fb520f4",
  "arquivo": "ultimates/ult_armadilha_viva.webp"
 }

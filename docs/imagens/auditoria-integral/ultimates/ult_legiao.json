@@ -1,11 +1,16 @@
 {
  "id": "ult_legiao",
  "nome": "Legião",
- "classe": "guerreiro",
+ "classe": "necromante",
  "preset": null,
  "grupo": "ultimates",
  "forma": "proprio/nenhuma",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "comando_sepulcral",
+  "levante_profano"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do necromante",
  "ok": true,
  "inicio": 1,
  "eventos": [
@@ -13,17 +18,93 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 2,
    "id": "ult_legiao"
   },
   {
    "tick": 19,
    "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
    "id": "ult_legiao"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_legiao",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_legiao",
+   "x": 5,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_legiao",
+   "x": 3,
+   "y": 6,
+   "resultado": "v5"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_legiao",
+   "x": 5,
+   "y": 6,
+   "resultado": "v6"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_legiao",
+   "x": 3,
+   "y": 7,
+   "resultado": "v7"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_legiao",
+   "x": 4,
+   "y": 7,
+   "resultado": "v8"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_legiao",
+   "tipo": "invocar_temporario",
+   "fim": 19
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_legiao",
    "dano": 0,
    "cura": 0,
@@ -40,19 +121,36 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 31,
+   "etapa": "Nascimento do reforço"
+  },
+  {
    "tick": 35,
    "etapa": "Desfecho"
+  },
+  {
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2607,
-  "hostil": 1205
+  "observador": 1914,
+  "hostil": 1205,
+  "v1": 876,
+  "v3": 1292,
+  "v4": 2185,
+  "v5": 1392,
+  "v6": 880,
+  "v7": 1610,
+  "v8": 1701
  },
  "assinaturaPixels": [
-  2295,
-  2329,
-  2398
+  2275,
+  2353,
+  2460,
+  2517,
+  2205
  ],
  "estadosDosQuadros": [
   {
@@ -75,10 +173,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -100,10 +208,163 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.96,
+     "y": 5.32,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 3.13,
+     "y": 5.03,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 5.13,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 3.13,
+     "y": 6.03,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 5.09,
+     "y": 5.91,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v7",
+     "preset": "esqueleto_profano",
+     "x": 3.12,
+     "y": 6.95,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "esqueleto_profano",
+     "x": 4.13,
+     "y": 7,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.29,
+     "y": 5.43,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 3.47,
+     "y": 5.09,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 5.48,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 3.47,
+     "y": 6.12,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 5.34,
+     "y": 5.66,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v7",
+     "preset": "esqueleto_profano",
+     "x": 3.45,
+     "y": 6.82,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "esqueleto_profano",
+     "x": 4.48,
+     "y": 7,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -125,13 +386,166 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.46,
+     "y": 5.49,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 3.65,
+     "y": 5.13,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 5.53,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 3.64,
+     "y": 6.16,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 5.47,
+     "y": 5.53,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v7",
+     "preset": "esqueleto_profano",
+     "x": 3.61,
+     "y": 6.76,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "esqueleto_profano",
+     "x": 4.66,
+     "y": 7,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 903,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1576,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "esqueleto_profano",
+     "x": 6.83,
+     "y": 5.77,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "esqueleto_profano",
+     "x": 7,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "esqueleto_profano",
+     "x": 6.79,
+     "y": 6.95,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v6",
+     "preset": "esqueleto_profano",
+     "x": 7.66,
+     "y": 5,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v7",
+     "preset": "esqueleto_profano",
+     "x": 6.62,
+     "y": 5.55,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    },
+    {
+     "id": "v8",
+     "preset": "esqueleto_profano",
+     "x": 7.89,
+     "y": 7,
+     "hp": 111,
+     "hpMax": 111,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "3bda0577cb3f7e10db8f050af9bc5e70f05b2d8ce604a56a4d681d0c465367b9",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "703e8934800e0fc9340c79e739aed8977629d2a36c482f8da557d374c1a0f404",
  "arquivo": "ultimates/ult_legiao.webp"
 }

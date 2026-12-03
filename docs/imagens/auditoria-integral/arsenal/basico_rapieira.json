@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_rapieira"
   },
   {
    "tick": 27,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_rapieira",
    "dano": 27,
    "cura": 0,
@@ -57,6 +61,42 @@
    "tipo": "sangrando",
    "dano": 1,
    "cura": 0
+  },
+  {
+   "tick": 151,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "id": "basico_rapieira"
+  },
+  {
+   "tick": 177,
+   "t": "variacaoDeArma",
+   "fonte": "observador",
+   "resultado": "riposta",
+   "x": 4,
+   "y": 6
+  },
+  {
+   "tick": 177,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 3,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_rapieira",
+   "dano": 41,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 177,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "basico_rapieira",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 4
   }
  ],
  "quadros": [
@@ -73,20 +113,35 @@
    "etapa": "Sustentação"
   },
   {
-   "tick": 273,
+   "tick": 149,
+   "etapa": "Janela de resposta"
+  },
+  {
+   "tick": 181,
+   "etapa": "Riposta efetiva"
+  },
+  {
+   "tick": 182,
+   "etapa": "Estocada de resposta"
+  },
+  {
+   "tick": 423,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 267,
+ "estadoAte": 417,
  "pixelsCorpos": {
-  "observador": 2049,
-  "hostil": 1238
+  "observador": 2471,
+  "hostil": 1237
  },
  "assinaturaPixels": [
-  2333,
-  2332,
-  2378,
-  2378
+  2358,
+  2360,
+  2384,
+  2506,
+  2354,
+  2392,
+  2382
  ],
  "estadosDosQuadros": [
   {
@@ -112,7 +167,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 31,
@@ -144,7 +200,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 135,
@@ -176,17 +233,18 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 273,
+   "tick": 149,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 94,
+     "hp": 83,
      "hpMax": 94,
      "estados": []
     },
@@ -195,16 +253,116 @@
      "preset": "boneco",
      "x": 6,
      "y": 6,
-     "hp": 1569,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 267
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 181,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 87,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1528,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 417
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 182,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 87,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1528,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 417
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 423,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 87,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1524,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "55cf4a2650d8ce3c101e13927430f1e82621155d0245643de94a90aa931f8e7b",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "576b7299dfba7ae0bce7fbcce050667e9122677fe3e643d0472902bd7cc13bf3",
  "arquivo": "arsenal/basico_rapieira.webp"
 }

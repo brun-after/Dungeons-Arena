@@ -13,12 +13,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "rastro_igneo"
   },
   {
    "tick": 10,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "rastro_igneo",
    "dano": 0,
    "cura": 0,
@@ -35,6 +38,7 @@
   {
    "tick": 10,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "rastro_igneo"
   },
   {
@@ -70,15 +74,15 @@
  ],
  "estadoAte": 191,
  "pixelsCorpos": {
-  "observador": 2569,
-  "hostil": 1204
+  "observador": 2659,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2097,
-  2717,
-  2203,
-  2372,
-  2338
+  2103,
+  2691,
+  2224,
+  2394,
+  2355
  ],
  "estadosDosQuadros": [
   {
@@ -160,9 +164,9 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 6.42,
      "y": 6,
-     "hp": 1600,
+     "hp": 1597,
      "hpMax": 2000,
      "estados": []
     }
@@ -192,9 +196,9 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 6,
      "y": 6,
-     "hp": 1600,
+     "hp": 1597,
      "hpMax": 2000,
      "estados": []
     }
@@ -217,9 +221,9 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 7,
+     "x": 6,
      "y": 6,
-     "hp": 1600,
+     "hp": 1597,
      "hpMax": 2000,
      "estados": []
     }
@@ -228,7 +232,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "f4612b1622cfcdeb144487435223c2899616301bdde45d7074d55017f8184e9b",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "495d14074a15ca68d9380de485b09911923266efc2b0ebf6333f8c248b9274c6",
  "arquivo": "legadas/rastro_igneo.webp"
 }

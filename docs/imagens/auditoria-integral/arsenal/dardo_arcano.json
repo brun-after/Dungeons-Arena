@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "dardo_arcano"
   },
   {
    "tick": 39,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "dardo_arcano"
   },
   {
    "tick": 49,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "dardo_arcano",
    "dano": 23,
    "cura": 0,
@@ -75,14 +81,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1756,
-  "hostil": 1206
+  "observador": 1748,
+  "hostil": 1202
  },
  "assinaturaPixels": [
-  2372,
-  2516,
-  2439,
-  2348
+  2343,
+  2554,
+  2429,
+  2361
  ],
  "estadosDosQuadros": [
   {
@@ -108,7 +114,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 44,
@@ -133,7 +140,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 53,
@@ -158,7 +166,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 101,
@@ -183,10 +192,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "79c9715884e2c5952cb4e2d2b484b37cec1e5d3adbd5ef995a8f598292d5f516",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "d09dbc529367f7733290d16eb76a8988506394d720b82bd822b386fc66095946",
  "arquivo": "arsenal/dardo_arcano.webp"
 }

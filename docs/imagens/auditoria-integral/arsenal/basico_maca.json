@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "basico_maca"
   },
   {
    "tick": 41,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_maca",
    "dano": 28,
    "cura": 0,
@@ -86,14 +90,14 @@
  ],
  "estadoAte": 281,
  "pixelsCorpos": {
-  "observador": 2074,
-  "hostil": 1204
+  "observador": 2073,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2355,
-  2334,
-  2369,
-  2350
+  2385,
+  2357,
+  2350,
+  2357
  ],
  "estadosDosQuadros": [
   {
@@ -119,7 +123,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 45,
@@ -157,7 +162,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 149,
@@ -189,7 +195,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 287,
@@ -214,10 +221,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "35ea8fd14559f5cd34556034ce8f31c558fdb4b7b108c9b5cf44f854059b5f07",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "4ca39339241988612761952f5d79cf8b8c6a6e359985c0d975c417966acd7381",
  "arquivo": "arsenal/basico_maca.webp"
 }

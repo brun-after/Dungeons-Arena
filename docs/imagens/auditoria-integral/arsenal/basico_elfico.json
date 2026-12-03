@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_elfico"
   },
   {
    "tick": 33,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "basico_elfico"
   },
   {
    "tick": 43,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_elfico",
    "dano": 29,
    "cura": 0,
@@ -61,6 +67,10 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 69,
+   "etapa": "Deslocamento durante o ataque"
+  },
+  {
    "tick": 151,
    "etapa": "Sustentação"
   },
@@ -71,15 +81,16 @@
  ],
  "estadoAte": 283,
  "pixelsCorpos": {
-  "observador": 1609,
+  "observador": 1533,
   "hostil": 1203
  },
  "assinaturaPixels": [
-  2312,
-  2519,
-  2494,
-  2521,
-  2497
+  2354,
+  2524,
+  2523,
+  2564,
+  2388,
+  2446
  ],
  "estadosDosQuadros": [
   {
@@ -105,7 +116,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 38,
@@ -130,7 +142,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -148,7 +161,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 5.67,
      "hp": 1571,
      "hpMax": 2000,
      "estados": [
@@ -162,7 +175,41 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 69,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 96,
+     "hpMax": 96,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 4.75,
+     "hp": 1571,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 283
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 151,
@@ -180,7 +227,7 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 3,
      "hp": 1570,
      "hpMax": 2000,
      "estados": [
@@ -194,7 +241,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 289,
@@ -212,17 +260,18 @@
      "id": "hostil",
      "preset": "boneco",
      "x": 7,
-     "y": 6,
+     "y": 3,
      "hp": 1567,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "20554cf2191a5f84a44e5577287a5b3402050ed5abc9076000ed683ee2a93ff8",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "7691a86814c1aefef2c9b13323e02a995f177c58b221c3f4a9d31ec70f622295",
  "arquivo": "arsenal/basico_elfico.webp"
 }

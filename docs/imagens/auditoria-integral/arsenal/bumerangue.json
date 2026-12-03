@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "bumerangue"
   },
   {
    "tick": 33,
    "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
    "id": "bumerangue"
   },
   {
    "tick": 45,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "bumerangue",
    "dano": 1,
    "cura": 0,
@@ -46,19 +52,24 @@
   {
    "tick": 61,
    "etapa": "Desfecho"
+  },
+  {
+   "tick": 69,
+   "etapa": "Deslocamento durante o ataque"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1532,
-  "hostil": 1205,
-  "v1": 545
+  "observador": 1491,
+  "hostil": 1203,
+  "v1": 450
  },
  "assinaturaPixels": [
-  2398,
-  2528,
-  2531,
-  2537
+  2339,
+  2560,
+  2521,
+  2416,
+  2380
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +104,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 39,
@@ -102,7 +114,7 @@
      "id": "observador",
      "preset": "",
      "x": 4,
-     "y": 6,
+     "y": 6.18,
      "hp": 101,
      "hpMax": 101,
      "estados": []
@@ -127,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -136,7 +149,7 @@
      "id": "observador",
      "preset": "",
      "x": 4,
-     "y": 6,
+     "y": 6.52,
      "hp": 101,
      "hpMax": 101,
      "estados": []
@@ -161,7 +174,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 61,
@@ -170,7 +184,7 @@
      "id": "observador",
      "preset": "",
      "x": 4,
-     "y": 6,
+     "y": 6.97,
      "hp": 101,
      "hpMax": 101,
      "estados": []
@@ -195,10 +209,46 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 69,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 7.3,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1598,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 6,
+     "y": 6,
+     "hp": 101,
+     "hpMax": 101,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "6d5628a3d006ae3e1ffd58c76206c97f87cca5cd0960db4a76bf1e5437550b93",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "483cc29ad955f9b9bd9dd861a0da9f6b8c68b77ed1a251e44c823c9417df6988",
  "arquivo": "arsenal/bumerangue.webp"
 }

@@ -8,6 +8,12 @@ export interface Fato { tick: number; t: string; alvo?: string; tipo?: string; d
 export function fato(ev: EventoSimulacao): Fato {
   return { tick: ev.tick, t: ev.t, ...('alvoId' in ev && ev.alvoId ? { alvo: ev.alvoId } : {}),
     ...('acaoId' in ev && ev.acaoId ? {acaoId:ev.acaoId}:{}), ...('fonteId' in ev && ev.fonteId ? {fonte:ev.fonteId}:{}),
+    ...(ev.t==='projetilFim'?{projetilId:ev.projetilId,...(ev.interceptadoPor?{interceptadoPor:ev.interceptadoPor}:{}),...(ev.defesa?{defesa:ev.defesa}:{})}:{}),
+    ...(ev.t==='companheiroTrocado'?{resultado:ev.pet}:{}),
+    ...(ev.t==='variacaoDeArma'?{resultado:ev.variacao}:{}),
+    ...(ev.t==='projetilLancado'?{projetilId:ev.projetilId}:{}),
+    ...(ev.t==='efeitoResultado' && ev.executou!==undefined?{executou:ev.executou}:{}),
+    ...(ev.t==='impacto' && ev.absorvidoEscudo!==undefined?{absorvidoEscudo:ev.absorvidoEscudo}:{}),
     ...(ev.t==='faseLancada' ? {origem:ev.origem,mira:ev.mira,celulas:ev.celulas}:{}),
     ...('habilidadeId' in ev && ev.habilidadeId ? { id: ev.habilidadeId } : {}),
     ...('tipo' in ev ? { tipo: ev.tipo } : {}), ...('fase' in ev ? { tipo: ev.fase } : {}),
@@ -26,21 +32,61 @@ export function roteiro(caso: Caso) {
   let preparo = 0, lib = inicio, voo = 0, impacto = 0, fim = 0, fimMov = 0, ultimo = inicio;
   let reflexo=0, obra=0, nascimento=0, plantio=0, estouro=0, pisada=0;
   let atordoamento = 0;
+  let disparoDoPai=0, campoNasceu=0, campoAte=0, golpeRecebido=0;
+  const instantesReais:Quadro[]=[];
   const retornos: number[] = [];
   const teto = inicio + 7500;
-  let limite = inicio + Math.max(duracaoMinimaCondicional(caso.id), caso.grupo === 'movimentos' ? 365 : Math.max(150, Math.ceil((hab?.conjuracaoMs ?? 0) / (1000/60)) + 150));
+  const comparar=c.pai && ['ult_execucao_presa_1','ult_contragolpe_1'].includes(caso.id);
+  let limite = inicio + Math.max(duracaoMinimaCondicional(caso.id), c.pai ? 600 : caso.grupo === 'movimentos' ? 365 : Math.max(150, Math.ceil((hab?.conjuracaoMs ?? 0) / (1000/60)) + 150));
+  if(comparar) limite=inicio+2450;
   const ler = () => {
     for (const ev of c.eventos.splice(0)) {
       const daSkill = 'habilidadeId' in ev && ev.habilidadeId === caso.id;
+      const abertura = c.pai && 'habilidadeId' in ev && ev.habilidadeId===c.pai;
+      const anterior = caso.id==='combo_missil_do_orbe' && ('habilidadeId' in ev && (ev.habilidadeId==='orbe_instavel'||ev.habilidadeId==='raio_em_cadeia') || ev.t==='comboFeito');
       const movimento = ev.t === 'movimentoClasse' && ev.mov === caso.id;
       const material = (ev.t === 'vidroRefletiu' || ev.t === 'obraSurgiu') && ev.fonteId === ator.id;
-      const respostaInimiga=['contragolpe','postura_de_aparo','seiva_corrosiva','pressagio'].includes(caso.id)
-        && ev.t==='impacto' && ev.alvoId===ator.id;
-      if (!daSkill && !movimento && !material && !respostaInimiga) continue;
+      const variacao=caso.grupo==='arsenal'&&ev.t==='variacaoDeArma'&&ev.fonteId===ator.id;
+      const respostaInimiga=['ult_contragolpe_1','contragolpe','postura_de_aparo','seiva_corrosiva','pressagio','retorno_ao_punho','veu_da_noite','mortalha_funebre'].includes(caso.id)
+        && ev.t==='impacto' && ev.alvoId===ator.id && ev.fonteId!==ator.id ||
+        caso.grupo==='comuns' && caso.id.startsWith('escudo_') && ev.t==='impacto' && ev.fonteId===c.inimigo.id;
+      const veus=caso.id==='mortalha_funebre'||caso.id==='veu_da_noite';
+      const testemunha=veus && (ev.t==='projetilFim'||ev.t==='projetilLancado'&&ev.habilidadeId==='flecha')
+        || ev.t==='companheiroTrocado'&&['mergulho','troca_de_companheiro'].includes(caso.id)
+        || (caso.id==='desafio'||caso.id==='ult_execucao_presa_1') && ev.t==='efeitoResultado' && ev.tipo==='executar' && ev.origemId===ator.id
+        || caso.id==='ult_contragolpe_1' && ev.t==='efeitoResultado' && ev.tipo==='devolver_absorvido' && ev.origemId===ator.id;
+      const tentativa = caso.id==='leitura_hesitacao' && (ev.t==='acaoIniciada'||ev.t==='acaoRecusada') && ev.tick>=inicio+12;
+      if (!daSkill && !movimento && !material && !respostaInimiga && !abertura && !tentativa && !testemunha && !anterior && !variacao) continue;
       const f = fato(ev);
-      const chave = [f.t, f.tipo, f.alvo, f.motivo,'acaoId' in ev ? ev.acaoId : '', f.cura === 0 ? 'cheio' : ''].join('/');
+      const chave = [f.t, f.id, f.tipo, f.alvo, f.motivo,f.resultado,'acaoId' in ev ? ev.acaoId : '', 'projetilId' in ev ? ev.projetilId : '', f.cura === 0 ? 'cheio' : ''].join('/');
       if (!tipos.has(chave)) { tipos.add(chave); eventos.push(f); }
-      if(respostaInimiga && !daSkill)continue;
+      if(ev.t==='projetilFim' && ev.defesa===caso.id) instantesReais.push({tick:ev.tick+2,etapa:'Interceptação do projétil pelo véu'});
+      if(ev.t==='efeitoResultado' && ev.executou) instantesReais.push({tick:ev.tick+4,etapa:'Execução confirmada'});
+      if(caso.grupo==='comuns' && caso.id.startsWith('escudo_') && ev.t==='impacto' && ev.absorvidoEscudo) {
+        instantesReais.push({tick:ev.tick-4,etapa:'Escudo antes do contato'},{tick:ev.tick+5,etapa:'Escudo após absorver o golpe'});
+      }
+      if(variacao) instantesReais.push({tick:ev.tick+4,etapa:ev.variacao==='riposta'?'Riposta efetiva':'Giro efetivo da arma'});
+      if(caso.grupo==='arsenal' && ev.t==='impacto' && ['presa_lateral','presa_no_caminho','presa_as_costas','presa_ferida'].includes(ev.alvoId)){
+        instantesReais.push({tick:ev.tick+3,etapa:'Contato na '+ev.alvoId.replaceAll('_',' ')});
+      }
+      if(respostaInimiga && !daSkill){ golpeRecebido ||=ev.tick; continue; }
+      if((tentativa || testemunha) && !daSkill)continue;
+      if(anterior){
+        if(ev.t==='acaoIniciada') instantesReais.push({tick:ev.lancamentoTick-2,etapa:ev.habilidadeId==='orbe_instavel'?'Orbe na primeira mira':'Raio na segunda mira'});
+        if(ev.t==='comboFeito') instantesReais.push({tick:ev.tick+2,etapa:'Combo confirmado pelo combate'});
+        continue;
+      }
+      if(abertura) {
+        if(ev.t==='acaoIniciada' && ev.inicioTick===inicio) {preparo=ev.lancamentoTick-ev.inicioTick; lib=ev.lancamentoTick;}
+        else if(ev.t==='acaoIniciada' && comparar)instantesReais.push({tick:ev.lancamentoTick+3,etapa:'Segundo uso para comparação'});
+        if(ev.t==='faseLancada' || ev.t==='impacto') disparoDoPai ||= ev.tick;
+        continue;
+      }
+      if(comparar && daSkill && ev.t==='faseLancada'){
+        const segundo=ev.tick>inicio+1850;
+        const etapa=caso.id==='ult_execucao_presa_1'?(segundo?'Execução contra a presa ferida':'Golpe final contra a presa saudável'):(segundo?'Contra-ataque após absorver o golpe':'Contra-ataque sem golpe absorvido');
+        instantesReais.push({tick:ev.tick+3,etapa});
+      }
       ultimo = Math.max(ultimo, ev.tick);
       if (ev.t === 'acaoIniciada' && ev.inicioTick === inicio) { preparo = ev.lancamentoTick - ev.inicioTick; lib = ev.lancamentoTick; }
       if(ev.t==='vidroRefletiu') reflexo ||= ev.tick;
@@ -56,7 +102,11 @@ export function roteiro(caso: Caso) {
       if (ev.t === 'efeitoAplicado' && ev.ateTick > ev.tick + 1) fim = Math.max(fim, ev.ateTick);
       if (ev.t === 'movimentoClasse' && ev.fase === 'fim') fimMov = ev.tick;
     }
-    for (const campo of es.camposTaticos ?? []) if (campo.habilidadeId === caso.id) fim = Math.max(fim, campo.ateTick);
+    for (const campo of es.camposTaticos ?? []) if (campo.habilidadeId === caso.id || /^(campo|muro)_/.test(caso.id) && campo.donoId===ator.id) {
+      campoNasceu ||= es.tick;
+      campoAte = Math.max(campoAte,campo.ateTick);
+      fim = Math.max(fim, campo.ateTick);
+    }
     for (const a of es.armadilhas) if (a.habilidadeId === caso.id) fim = Math.max(fim, a.ateTick);
     for (const f of es.atrasados) if (f.habilidadeId === caso.id) limite = Math.max(limite, f.disparaTick + 12);
     if (ator.movimentoClasse?.modo?.id === caso.id) fim = Math.max(fim, ator.movimentoClasse.modo.ateTick ?? 0);
@@ -71,7 +121,9 @@ export function roteiro(caso: Caso) {
   const quadros: Quadro[] = [];
   const adicionar = (tick: number, etapa: string) => {
     const q = Math.min(teto, Math.max(inicio, Math.round(tick)));
-    if (!quadros.some(f => f.tick === q)) quadros.push({ tick: q, etapa });
+    const existente=quadros.find(f=>f.tick===q);
+    if (!existente) quadros.push({ tick: q, etapa });
+    else if(etapa==='Execução confirmada') existente.etapa='Impacto e execução confirmada';
   };
   if (!ok || caso.grupo === 'passivas') {
     adicionar(inicio, caso.grupo === 'passivas' ? 'Estado sem conjuração' : 'Tentativa de comando');
@@ -94,6 +146,16 @@ export function roteiro(caso: Caso) {
     }
     for(const [i,r] of retornos.slice(0,2).entries()) adicionar(r+12,i===0?'Retorno com vida faltando':'Retorno testado com vida cheia');
     if(pisada) adicionar(pisada+2,'Disparo ao pisar');
+    if(disparoDoPai) adicionar(disparoDoPai+3,'Abertura da ultimate de origem');
+    if(golpeRecebido) adicionar(golpeRecebido+3,'Contato do agressor');
+    for(const q of instantesReais) adicionar(q.tick,q.etapa);
+    if(campoNasceu && caso.id.startsWith('campo_')) {adicionar(campoNasceu+4,'Campo formado no destino'); adicionar(inicio+139,'Entrada e permanência no campo');}
+    if(campoNasceu && caso.id.startsWith('muro_')) adicionar(campoNasceu+4,'Muralha formada na mira');
+    if(campoAte && /^(muro|campo)_/.test(caso.id)) adicionar(campoAte+2,'Chão após a expiração do campo');
+    if(caso.id==='leitura_hesitacao') adicionar(inicio+31,'Após a tentativa de ataque e a passada');
+    if(caso.id==='leitura_onda_runa') adicionar(inicio+10,'Alvo dentro e alvo fora do raio');
+    if(caso.id==='leitura_medo') adicionar(inicio+58,'Posição da presa ferida durante o medo');
+    if(caso.id==='leitura_sombra') { adicionar(inicio+33,'Travessia do corpo'); adicionar(inicio+73,'Saída da travessia'); }
     if(caso.id==='golpe_demoniaco' && atordoamento) adicionar(atordoamento+6,'Durante o atordoamento atrasado');
     if(['etapa_glifos_arcanos','etapa_onda_de_laminas','etapa_saraivada','etapa_grito_de_guerra','etapa_unguento_do_cacador','etapa_parede_de_escudos','etapa_cerca_de_armadilhas'].includes(caso.id)) {
       adicionar((impacto || lib)+3,'Abertura do veículo'); adicionar((impacto || lib)+7,'Trajetória e desenho do veículo');
@@ -102,6 +164,7 @@ export function roteiro(caso: Caso) {
     if(obra) adicionar(obra+8,'Obra materializada');
     if(nascimento) adicionar(nascimento+12,'Nascimento do reforço');
     if(nascimento || obra) adicionar(Math.max(inicio+144,ultimo < inicio+150 ? ultimo + 20 : inicio+144),'Portador afastado da criação');
+    if(caso.id==='levante_profano'||caso.id==='leitura_feras_voltam') adicionar(inicio+174,'Figuras em posições separadas');
     if(caso.id==='armar_teia' || caso.id==='runa_do_medroso') adicionar(inicio+90,'Armada no piso vazio');
     if(caso.id==='golpe_viscoso') adicionar(inicio+119,'Passada depois do acerto');
     if(caso.grupo==='movimentos' && ['ancora_runica','posto_dos_mortos','disparada'].includes(caso.id)) {

@@ -13,12 +13,16 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "aliado",
+   "acaoId": 1,
    "id": "cura_fogo"
   },
   {
    "tick": 43,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "cura_fogo",
    "dano": 0,
    "cura": 8,
@@ -41,14 +45,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2627,
-  "hostil": 1209,
-  "aliado": 1818
+  "observador": 2570,
+  "hostil": 1206,
+  "aliado": 1577
  },
  "assinaturaPixels": [
-  2375,
-  2666,
-  2574
+  2362,
+  2662,
+  2587
  ],
  "estadosDosQuadros": [
   {
@@ -83,7 +87,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 47,
@@ -117,7 +122,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 59,
@@ -151,10 +157,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e34734e73bf5a749c6d9c2bee20d246c825b9320aa95b2e9e4a5321b25bbacc7",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "c07cf4a81b115697d84189a7221d5e0ab7c158a8229349a8a5986a112b2bb8bd",
  "arquivo": "comuns/cura_fogo.webp"
 }

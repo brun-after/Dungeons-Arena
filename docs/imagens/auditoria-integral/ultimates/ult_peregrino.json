@@ -5,18 +5,25 @@
  "preset": null,
  "grupo": "ultimates",
  "forma": "area/linha",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "retorno_ao_punho",
+  "investida_de_escudo"
+ ],
+ "reserva": true,
+ "rota": "Ultimate com medidor cheio · reserva sem par nos kits; par técnico equipado",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "ult_peregrino"
   },
   {
    "tick": 20,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "ult_peregrino"
   },
   {
@@ -46,12 +53,51 @@
   {
    "tick": 20,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
    "id": "ult_peregrino"
   },
   {
    "tick": 20,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_peregrino",
    "dano": 0,
    "cura": 8,
@@ -103,14 +149,14 @@
  ],
  "estadoAte": 322,
  "pixelsCorpos": {
-  "observador": 2646,
-  "hostil": 1207
+  "observador": 2614,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2442,
-  2492,
-  2390,
-  2266
+  2463,
+  2568,
+  2354,
+  2288
  ],
  "estadosDosQuadros": [
   {
@@ -136,7 +182,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 24,
@@ -174,7 +221,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "ult_peregrino",
+     "fim": 322
+    }
+   ]
   },
   {
    "tick": 128,
@@ -206,7 +263,17 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "ult_peregrino",
+     "fim": 322
+    }
+   ]
   },
   {
    "tick": 328,
@@ -231,10 +298,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "4f96151a4a483b8dc5697fbc5461212773c61e274a2a5316747ed0e39d20b522",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "3576df892cc4470c9c93ee61c36aaf58600b0edfc13f43811d3edcd33dc28702",
  "arquivo": "ultimates/ult_peregrino.webp"
 }

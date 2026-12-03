@@ -19,9 +19,33 @@ export interface Caso {
   afinidades?: string[];
   legado?: string;
   disparadores?: string[];
+  par?: [string,string];
+  reserva?: boolean;
 }
 const donoDe = (id: string) => [...CONTEUDO.classes.values()].find(c => c.exclusivas.includes(id) || c.saidas.includes(id));
 const criaturasDe = (id: string) => [...CONTEUDO.presets.values()].filter(p => p.habilidades.includes(id) || p.ataqueBasico === id || p.habilidadesPorNivel.some(h => h.id === id));
+export function familiaDaProva(id:string): string | undefined {
+  if(id==='fusao_invocacao_no_fim')return 'ult_execucao_presa';
+  if(CONTEUDO.ultimates.has(id))return id;
+  if(id.endsWith('_1') && CONTEUDO.ultimates.has(id.slice(0,-2)))return id.slice(0,-2);
+}
+function parDaFamilia(id:string) {
+  const familia=familiaDaProva(id);
+  const u=familia && CONTEUDO.ultimates.get(familia);
+  if(!u)return;
+  const [a,b]=u.papeis;
+  const ordem=id==='fusao_invocacao_no_fim'?['aventureiro']:['guerreiro','mago','arqueiro','aventureiro','necromante'];
+  for(const classe of ordem){
+    const lista=CONTEUDO.classes.get(classe)?.exclusivas??[];
+    const primeiro=lista.find(s=>CONTEUDO.definicoes.get(s)?.base.papel===a);
+    const segundo=lista.find(s=>s!==primeiro && CONTEUDO.definicoes.get(s)?.base.papel===b);
+    if(primeiro && segundo)return {classe,par:[primeiro,segundo] as [string,string],reserva:false};
+  }
+  const ids=[...CONTEUDO.definicoes.values()].map(d=>d.base);
+  const primeiro=ids.find(h=>h.papel===a), segundo=ids.find(h=>h.papel===b && h.id!==primeiro?.id);
+  if(!primeiro||!segundo)throw Error('Família sem par técnico: '+id);
+  return {classe:'guerreiro',par:[primeiro.id,segundo.id] as [string,string],reserva:true};
+}
 function origensDasEtapas() {
   const origens = new Map<string, { nomes:Set<string>; classes:Set<string> }>();
   const registrar = (id:string,nome:string,classe?:string) => {
@@ -55,10 +79,11 @@ export function catalogo(): Caso[] {
       classe?.exclusivas.includes(id) ? 'classes' : arma || def.basico && !criatura ? 'arsenal' : def.nucleo ? 'comuns' :
       criatura ? 'criaturas' : 'legadas';
     const origem=def.interna?origens.get(id):undefined;
-    registros.push({ id, nome: h.nome, classe: classeDoPortador(ctx,id) ?? classe?.id ?? Array.from(origem?.classes ?? [])[0] ?? 'guerreiro',
+    registros.push({ id, nome: h.nome, classe: id==='fusao_invocacao_no_fim' ? 'aventureiro' : classeDoPortador(ctx,id) ?? classe?.id ?? Array.from(origem?.classes ?? [])[0] ?? 'guerreiro',
       preset: grupo === 'criaturas' ? criatura ?? null : null, grupo, forma: h.politicaImpacto + '/' + h.tipoArea,
       ...(presets.length ? {presets} : {}), ...(afinidades.length?{afinidades}:{}),
       ...(origem?{disparadores:[...origem.nomes]}:{}),
+      ...parDaFamilia(id),
       ...(migrada ? {legado:'Migrada para ' + migrada} :
         CONTEUDO.skillsQueSairam.has(id) ? {legado:'Removida do kit da classe'} : {}) });
   }

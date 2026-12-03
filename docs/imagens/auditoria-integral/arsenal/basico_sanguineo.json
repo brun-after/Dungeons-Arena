@@ -13,11 +13,13 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "basico_sanguineo"
   },
   {
    "tick": 31,
    "t": "soloCriado",
+   "acaoId": 2,
    "id": "basico_sanguineo",
    "x": 7,
    "y": 6
@@ -34,6 +36,9 @@
    "tick": 31,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_sanguineo",
    "dano": 4,
    "cura": 0,
@@ -46,6 +51,15 @@
    "id": "basico_sanguineo",
    "tipo": "marcado",
    "fim": 282
+  },
+  {
+   "tick": 31,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "basico_sanguineo",
+   "tipo": "cura",
+   "dano": 0,
+   "cura": 1
   }
  ],
  "quadros": [
@@ -68,15 +82,15 @@
  ],
  "estadoAte": 342,
  "pixelsCorpos": {
-  "observador": 1592,
+  "observador": 1641,
   "hostil": 1207,
-  "v1": 1891
+  "v1": 1964
  },
  "assinaturaPixels": [
-  2418,
-  2658,
-  2429,
-  2367
+  2420,
+  2612,
+  2451,
+  2395
  ],
  "estadosDosQuadros": [
   {
@@ -87,7 +101,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 105,
+     "hp": 53,
      "hpMax": 105,
      "estados": []
     },
@@ -111,7 +125,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -121,7 +136,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 105,
+     "hp": 54,
      "hpMax": 105,
      "estados": []
     },
@@ -152,7 +167,8 @@
     }
    ],
    "solos": 1,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -162,7 +178,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 105,
+     "hp": 67,
      "hpMax": 105,
      "estados": []
     },
@@ -186,7 +202,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 348,
@@ -196,7 +213,7 @@
      "preset": "",
      "x": 4,
      "y": 6,
-     "hp": 105,
+     "hp": 70,
      "hpMax": 105,
      "estados": []
     },
@@ -227,10 +244,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "d3c207528bc6bc1e906db466e9fb7ab2b97e1d0ebf89597c39f6ed0be1447304",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "73bcafb3f61aa5fd8017df1527dffb3d4d33cdca816fb435e87273e47fd487f6",
  "arquivo": "arsenal/basico_sanguineo.webp"
 }

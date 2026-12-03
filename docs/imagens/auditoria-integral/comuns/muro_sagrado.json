@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "muro_sagrado"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "muro_sagrado",
    "dano": 0,
    "cura": 0,
@@ -50,8 +54,16 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 36,
+   "etapa": "Muralha formada na mira"
+  },
+  {
    "tick": 139,
    "etapa": "Sustentação"
+  },
+  {
+   "tick": 275,
+   "etapa": "Chão após a expiração do campo"
   },
   {
    "tick": 279,
@@ -60,14 +72,16 @@
  ],
  "estadoAte": 273,
  "pixelsCorpos": {
-  "observador": 2559,
-  "hostil": 1204
+  "observador": 2653,
+  "hostil": 1201
  },
  "assinaturaPixels": [
-  2045,
-  2470,
-  2244,
-  2111
+  2291,
+  2429,
+  2464,
+  2344,
+  2262,
+  2247
  ],
  "estadosDosQuadros": [
   {
@@ -93,7 +107,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -118,7 +133,100 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "muro_sagrado",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 36,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "muro_sagrado",
+     "fim": 273
+    }
+   ]
   },
   {
    "tick": 139,
@@ -143,7 +251,67 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 6,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "muro_sagrado",
+     "fim": 273
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "cura",
+     "id": "muro_sagrado",
+     "fim": 273
+    }
+   ]
+  },
+  {
+   "tick": 275,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 279,
@@ -168,10 +336,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "f8b6503049ac509d1037da58313936c864f43875fa27218dcad6a22ecb658567",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "4c101f536c4fd05e9726b7325d1a446b67120a78915154d43dee38af40d9c35b",
  "arquivo": "comuns/muro_sagrado.webp"
 }

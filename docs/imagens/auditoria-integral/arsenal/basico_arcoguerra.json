@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_arcoguerra"
   },
   {
    "tick": 36,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "basico_arcoguerra"
   },
   {
    "tick": 45,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_arcoguerra",
    "dano": 29,
    "cura": 0,
@@ -36,6 +42,27 @@
    "id": "basico_arcoguerra",
    "tipo": "sangrando",
    "fim": 285
+  },
+  {
+   "tick": 45,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "basico_arcoguerra"
+  },
+  {
+   "tick": 45,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "basico_arcoguerra"
+  },
+  {
+   "tick": 45,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "basico_arcoguerra"
   },
   {
    "tick": 105,
@@ -71,15 +98,15 @@
  ],
  "estadoAte": 285,
  "pixelsCorpos": {
-  "observador": 1899,
-  "hostil": 1204
+  "observador": 1875,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2369,
-  2547,
-  2417,
-  2309,
-  2330
+  2367,
+  2565,
+  2431,
+  2332,
+  2344
  ],
  "estadosDosQuadros": [
   {
@@ -105,7 +132,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 41,
@@ -130,7 +158,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 49,
@@ -162,7 +191,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 153,
@@ -194,7 +224,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 291,
@@ -219,10 +250,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "389036eef1eca24d4b3a980c779b4d3b2a5a86e4033a520a6c53185ade22e536",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "943e1449613e08efb5f538a27de60bc9902edf6bf60760d70e39e331deed24b9",
  "arquivo": "arsenal/basico_arcoguerra.webp"
 }

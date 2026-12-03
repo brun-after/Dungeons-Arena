@@ -12,12 +12,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "nova_glacial"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "nova_glacial",
    "dano": 38,
    "cura": 0,
@@ -102,14 +105,14 @@
  ],
  "estadoAte": 181,
  "pixelsCorpos": {
-  "observador": 1756,
-  "hostil": 1208
+  "observador": 1761,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2469,
-  2466,
-  2337,
-  2341
+  2441,
+  2531,
+  2324,
+  2328
  ],
  "estadosDosQuadros": [
   {
@@ -233,7 +236,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "ea00ca1bb5f51023d0b5b0437cced566f9c0fe1bf7c020b442884aa92d72c2a6",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "21950cce935017577991666412fc96346ee352b649017ee3d3fdef54d310cad8",
  "arquivo": "classes/nova_glacial.webp"
 }

@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "tiro_em_leque"
   },
   {
    "tick": 28,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "tiro_em_leque",
    "dano": 27,
    "cura": 0,
@@ -52,14 +56,14 @@
  ],
  "estadoAte": 141,
  "pixelsCorpos": {
-  "observador": 1807,
-  "hostil": 1236
+  "observador": 1851,
+  "hostil": 1239
  },
  "assinaturaPixels": [
-  2378,
-  2505,
-  2332,
-  2343
+  2381,
+  2577,
+  2325,
+  2344
  ],
  "estadosDosQuadros": [
   {
@@ -85,7 +89,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 32,
@@ -117,7 +122,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 85,
@@ -149,7 +155,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 147,
@@ -174,10 +181,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "fbe6975e69aad85395712f98eb89f1724fdd35cc37435f2802cd597419432f43",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "74b821b0c300d576a8bd3bca7ff6ce91ae0870c0a17213c16e5c87071673bc47",
  "arquivo": "classes/tiro_em_leque.webp"
 }

@@ -12,12 +12,39 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "campo_veneno"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
    "id": "campo_veneno"
+  },
+  {
+   "tick": 60,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "campo_veneno",
+   "tipo": "campo_veneno",
+   "fim": 60
+  },
+  {
+   "tick": 120,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "campo_veneno",
+   "tipo": "envenenado",
+   "fim": 240
+  },
+  {
+   "tick": 180,
+   "t": "efeitoResultado",
+   "alvo": "hostil",
+   "id": "campo_veneno",
+   "tipo": "envenenado",
+   "dano": 2,
+   "cura": 0
   }
  ],
  "quadros": [
@@ -26,23 +53,48 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 37,
-   "etapa": "Liberação"
+   "tick": 46,
+   "etapa": "Em voo"
   },
   {
-   "tick": 47,
-   "etapa": "Desfecho"
+   "tick": 64,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 65,
+   "etapa": "Campo formado no destino"
+  },
+  {
+   "tick": 140,
+   "etapa": "Entrada e permanência no campo"
+  },
+  {
+   "tick": 168,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 482,
+   "etapa": "Chão após a expiração do campo"
+  },
+  {
+   "tick": 546,
+   "etapa": "Após o fim"
   }
  ],
- "estadoAte": null,
+ "estadoAte": 540,
  "pixelsCorpos": {
-  "observador": 2654,
-  "hostil": 1203
+  "observador": 2617,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2079,
-  2178,
-  2322
+  2296,
+  2501,
+  2480,
+  2478,
+  2314,
+  2362,
+  2256,
+  2273
  ],
  "estadosDosQuadros": [
   {
@@ -68,10 +120,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 37,
+   "tick": 46,
    "corpos": [
     {
      "id": "observador",
@@ -93,10 +146,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 47,
+   "tick": 64,
    "corpos": [
     {
      "id": "observador",
@@ -118,10 +172,198 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 5,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_veneno",
+     "fim": 480
+    }
+   ]
+  },
+  {
+   "tick": 65,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 5,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_veneno",
+     "fim": 480
+    }
+   ]
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 30,
+       "fim": 240
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 5,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_veneno",
+     "fim": 480
+    }
+   ]
+  },
+  {
+   "tick": 168,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 2,
+       "pct": 30,
+       "fim": 240
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 5,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_veneno",
+     "fim": 480
+    }
+   ]
+  },
+  {
+   "tick": 482,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1563,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "envenenado",
+       "valor": 8,
+       "pct": 30,
+       "fim": 540
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 546,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1555,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "fa5058443854dbbd54e4c8caf5510ba36a18aae7a940cccf288c29b895182b9d",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "e6864ec383b5281e5fa7baff6bd78c9381f2af2f594138111f28b752d710c0c7",
  "arquivo": "comuns/campo_veneno.webp"
 }

@@ -1,11 +1,16 @@
 {
  "id": "ult_fortaleza",
  "nome": "Fortaleza",
- "classe": "guerreiro",
+ "classe": "mago",
  "preset": null,
  "grupo": "ultimates",
  "forma": "proprio/nenhuma",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "nova_glacial",
+  "afinidade_elemental"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do mago",
  "ok": true,
  "inicio": 1,
  "eventos": [
@@ -13,17 +18,37 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "ult_fortaleza"
   },
   {
    "tick": 19,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
    "id": "ult_fortaleza"
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_fortaleza",
    "dano": 0,
    "cura": 0,
@@ -43,7 +68,7 @@
    "alvo": "observador",
    "id": "ult_fortaleza",
    "tipo": "escudo",
-   "fim": 381
+   "fim": 405
   },
   {
    "tick": 19,
@@ -51,7 +76,7 @@
    "alvo": "observador",
    "id": "ult_fortaleza",
    "tipo": "reflexo",
-   "fim": 381
+   "fim": 403
   }
  ],
  "quadros": [
@@ -68,20 +93,20 @@
    "etapa": "Sustentação"
   },
   {
-   "tick": 387,
+   "tick": 411,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 381,
+ "estadoAte": 405,
  "pixelsCorpos": {
-  "observador": 2555,
-  "hostil": 1213
+  "observador": 1745,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2419,
-  2234,
-  2003,
-  2104
+  2366,
+  2499,
+  1998,
+  2034
  ],
  "estadosDosQuadros": [
   {
@@ -107,7 +132,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -122,15 +148,15 @@
      "estados": [
       {
        "tipo": "escudo",
-       "valor": 14,
+       "valor": 15,
        "pct": 0,
-       "fim": 381
+       "fim": 405
       },
       {
        "tipo": "reflexo",
        "valor": 0,
        "pct": 0,
-       "fim": 381
+       "fim": 403
       }
      ]
     },
@@ -145,7 +171,33 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 3,
+     "y": 4,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "ult_fortaleza",
+     "fim": 403
+    },
+    {
+     "x": 4,
+     "y": 4,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "ult_fortaleza",
+     "fim": 403
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "ult_fortaleza",
+     "fim": 403
+    }
+   ]
   },
   {
    "tick": 127,
@@ -160,15 +212,15 @@
      "estados": [
       {
        "tipo": "escudo",
-       "valor": 14,
+       "valor": 15,
        "pct": 0,
-       "fim": 381
+       "fim": 405
       },
       {
        "tipo": "reflexo",
        "valor": 0,
        "pct": 0,
-       "fim": 381
+       "fim": 403
       }
      ]
     },
@@ -183,10 +235,36 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 3,
+     "y": 4,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "ult_fortaleza",
+     "fim": 403
+    },
+    {
+     "x": 4,
+     "y": 4,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "ult_fortaleza",
+     "fim": 403
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "raio": 0,
+     "tipo": "muralha",
+     "id": "ult_fortaleza",
+     "fim": 403
+    }
+   ]
   },
   {
-   "tick": 387,
+   "tick": 411,
    "corpos": [
     {
      "id": "observador",
@@ -208,10 +286,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "5f794faa2abd0e44fef57f08f753c173d1c54887f82f09e3901c70a3fb670408",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "1724e2ac29233da67de670a3d0da70110a68bda333177ede9facd4e49045d5b7",
  "arquivo": "ultimates/ult_fortaleza.webp"
 }

@@ -1,92 +1,463 @@
 {
  "id": "ult_guardioes",
  "nome": "Guardiões",
- "classe": "guerreiro",
+ "classe": "aventureiro",
  "preset": null,
  "grupo": "ultimates",
  "forma": "area/ao_redor",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "retorno_ao_punho",
+  "tempestade_de_penas"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do aventureiro",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 2,
    "id": "ult_guardioes"
   },
   {
-   "tick": 20,
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_guardioes",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_guardioes",
+   "x": 4,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_guardioes",
+   "x": 3,
+   "y": 6,
+   "resultado": "v5"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_guardioes",
+   "tipo": "invocar_temporario",
+   "fim": 19
+  },
+  {
+   "tick": 19,
    "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 5,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 2,
+     "y": 3
+    },
+    {
+     "x": 3,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 8,
+     "y": 3
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 2,
+     "y": 9
+    },
+    {
+     "x": 3,
+     "y": 9
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    },
+    {
+     "x": 8,
+     "y": 9
+    }
+   ],
    "id": "ult_guardioes"
   },
   {
-   "tick": 20,
+   "tick": 19,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_guardioes",
    "dano": 0,
    "cura": 8,
    "resultado": "acerto"
   },
   {
-   "tick": 20,
+   "tick": 19,
    "t": "efeitoAplicado",
    "alvo": "aliado",
    "id": "ult_guardioes",
    "tipo": "cura_periodica",
-   "fim": 623
+   "fim": 619
   },
   {
-   "tick": 20,
+   "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_guardioes",
    "dano": 0,
    "cura": 8,
    "resultado": "acerto"
   },
   {
-   "tick": 20,
+   "tick": 19,
    "t": "efeitoAplicado",
    "alvo": "observador",
    "id": "ult_guardioes",
    "tipo": "cura_periodica",
-   "fim": 623
+   "fim": 619
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "v3",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_guardioes",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v3",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "fim": 619
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "v4",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_guardioes",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v4",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "fim": 619
+  },
+  {
+   "tick": 19,
+   "t": "impacto",
+   "alvo": "v5",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "ult_guardioes",
+   "dano": 0,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v5",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "fim": 619
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "observador",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "aliado",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 2
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "v3",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 0
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "v4",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 0
+  },
+  {
+   "tick": 79,
+   "t": "efeitoResultado",
+   "alvo": "v5",
+   "id": "ult_guardioes",
+   "tipo": "cura_periodica",
+   "dano": 0,
+   "cura": 0
   }
  ],
  "quadros": [
   {
-   "tick": 12,
+   "tick": 11,
    "etapa": "Conjuração"
   },
   {
-   "tick": 24,
+   "tick": 23,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 128,
+   "tick": 31,
+   "etapa": "Nascimento do reforço"
+  },
+  {
+   "tick": 127,
    "etapa": "Sustentação"
   },
   {
-   "tick": 629,
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 625,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 623,
+ "estadoAte": 619,
  "pixelsCorpos": {
-  "observador": 2577,
-  "hostil": 1207,
-  "aliado": 1825
+  "observador": 1570,
+  "hostil": 1205,
+  "aliado": 1840,
+  "v1": 559,
+  "v3": 139,
+  "v4": 145,
+  "v5": 320
  },
  "assinaturaPixels": [
-  2393,
-  2396,
-  2194,
-  2217
+  2402,
+  2565,
+  2537,
+  2249,
+  2241,
+  2202
  ],
  "estadosDosQuadros": [
   {
-   "tick": 12,
+   "tick": 11,
    "corpos": [
     {
      "id": "observador",
@@ -114,19 +485,347 @@
      "hp": 900,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.87,
+     "y": 5.29,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 24,
+   "tick": 23,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
      "x": 4,
      "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.82,
+     "y": 5.61,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 3.13,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 4.09,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "falcao_companheiro",
+     "x": 2.91,
+     "y": 6.09,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5.45,
+     "y": 5.82,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 3.48,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 4.44,
+     "y": 5,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "falcao_companheiro",
+     "x": 2.66,
+     "y": 6.34,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 127,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2.07,
+     "y": 6,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "aliado",
+     "preset": "",
+     "x": 5,
+     "y": 5,
+     "hp": 910,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 4.15,
+     "y": 6.28,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 3.76,
+     "y": 5.83,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "falcao_companheiro",
+     "x": 2.01,
+     "y": 6.99,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 145,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
      "hp": 914,
      "hpMax": 2000,
      "estados": [
@@ -134,13 +833,7 @@
        "tipo": "cura_periodica",
        "valor": 2,
        "pct": 0,
-       "fim": 623
-      },
-      {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 15,
-       "fim": 202
+       "fim": 619
       }
      ]
     },
@@ -158,51 +851,90 @@
      "preset": "",
      "x": 5,
      "y": 5,
+     "hp": 912,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4.94,
+     "y": 6.94,
      "hp": 914,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "falcao_companheiro",
+     "x": 3.71,
+     "y": 6.93,
+     "hp": 85,
+     "hpMax": 85,
      "estados": [
       {
        "tipo": "cura_periodica",
        "valor": 2,
        "pct": 0,
-       "fim": 623
-      },
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "falcao_companheiro",
+     "x": 3.1,
+     "y": 6.27,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
       {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 15,
-       "fim": 202
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "falcao_companheiro",
+     "x": 2.01,
+     "y": 6.99,
+     "hp": 85,
+     "hpMax": 85,
+     "estados": [
+      {
+       "tipo": "cura_periodica",
+       "valor": 2,
+       "pct": 0,
+       "fim": 619
       }
      ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 128,
+   "tick": 625,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
      "x": 2,
      "y": 6,
-     "hp": 918,
+     "hp": 930,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "cura_periodica",
-       "valor": 2,
-       "pct": 0,
-       "fim": 623
-      },
-      {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 15,
-       "fim": 202
-      }
-     ]
+     "estados": []
     },
     {
      "id": "hostil",
@@ -218,77 +950,26 @@
      "preset": "",
      "x": 5,
      "y": 5,
-     "hp": 916,
-     "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "cura_periodica",
-       "valor": 2,
-       "pct": 0,
-       "fim": 623
-      },
-      {
-       "tipo": "acelerado",
-       "valor": 0,
-       "pct": 15,
-       "fim": 202
-      }
-     ]
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 629,
-   "corpos": [
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 2,
-     "y": 6,
-     "hp": 957,
-     "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "cura_periodica",
-       "valor": 2,
-       "pct": 0,
-       "fim": 662
-      }
-     ]
-    },
-    {
-     "id": "hostil",
-     "preset": "boneco",
-     "x": 7,
-     "y": 6,
-     "hp": 1600,
+     "hp": 928,
      "hpMax": 2000,
      "estados": []
     },
     {
-     "id": "aliado",
-     "preset": "",
-     "x": 5,
-     "y": 5,
-     "hp": 951,
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 2,
+     "y": 6,
+     "hp": 930,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "cura_periodica",
-       "valor": 2,
-       "pct": 0,
-       "fim": 662
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "dc5193ca8dd45359b2cb766cf0f83ecb6e8f6a4ac46815a771286dcb498ccf99",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "eb0ecdb5f8076a87a2df06290c993a96c1b49cf41d864bbccd5b9dcaa5f3d4f5",
  "arquivo": "ultimates/ult_guardioes.webp"
 }

@@ -17,17 +17,21 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "lanca_radiante"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
    "id": "lanca_radiante"
   },
   {
    "tick": 45,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "lanca_radiante",
    "dano": 27,
    "cura": 0,
@@ -66,15 +70,15 @@
  ],
  "estadoAte": 287,
  "pixelsCorpos": {
-  "observador": 2611,
-  "hostil": 1203
+  "observador": 2650,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2359,
-  2542,
-  2416,
-  2328,
-  2334
+  2341,
+  2536,
+  2407,
+  2360,
+  2319
  ],
  "estadosDosQuadros": [
   {
@@ -217,7 +221,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "a5bff5b7db56e2d50fc71ea2e8ed877d60b57fe8b4aa7e365254139ea8ff31db",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "5f6c074459490b29b1aeac0a27ce7b13233cf37759b29716f60daa7ab87ed8a0",
  "arquivo": "legadas/lanca_radiante.webp"
 }

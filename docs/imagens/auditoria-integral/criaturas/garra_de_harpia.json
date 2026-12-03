@@ -16,12 +16,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "garra_de_harpia"
   },
   {
    "tick": 37,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
    "id": "garra_de_harpia",
    "dano": 18,
    "cura": 0,
@@ -65,14 +68,14 @@
  ],
  "estadoAte": 217,
  "pixelsCorpos": {
-  "criatura": 5426,
-  "observador": 2594
+  "criatura": 5522,
+  "observador": 2643
  },
  "assinaturaPixels": [
-  2334,
-  2435,
-  2309,
-  2335
+  2335,
+  2406,
+  2321,
+  2333
  ],
  "estadosDosQuadros": [
   {
@@ -190,7 +193,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "982b9ce12744a3a7d5185beeb8bf512bcb932274bc9389a5d716fcdf057de384",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "d5458f1e34e29362fd0f756544473c53953e16b7f00ca90b4490bcb95189f324",
  "arquivo": "criaturas/garra_de_harpia.webp"
 }

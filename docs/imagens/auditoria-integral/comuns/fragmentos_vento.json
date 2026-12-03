@@ -13,17 +13,51 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "fragmentos_vento"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
+   "id": "fragmentos_vento"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 3,
+   "id": "fragmentos_vento"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 4,
+   "id": "fragmentos_vento"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 5,
+   "id": "fragmentos_vento"
+  },
+  {
+   "tick": 37,
+   "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 6,
    "id": "fragmentos_vento"
   },
   {
    "tick": 70,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "fragmentos_vento",
    "dano": 8,
    "cura": 0,
@@ -71,15 +105,15 @@
  ],
  "estadoAte": 190,
  "pixelsCorpos": {
-  "observador": 2541,
-  "hostil": 1202
+  "observador": 2539,
+  "hostil": 1203
  },
  "assinaturaPixels": [
-  2375,
-  2566,
-  2405,
-  2381,
-  2364
+  2385,
+  2764,
+  2550,
+  2367,
+  2349
  ],
  "estadosDosQuadros": [
   {
@@ -105,7 +139,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 54,
@@ -130,7 +165,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 74,
@@ -162,7 +198,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 130,
@@ -194,7 +231,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 196,
@@ -219,10 +257,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "5268c07ba077a224db5c306234cb0a260343ce26066d2f21d02dcc8815567087",
+ "clienteSha256": "b02cae539084677f6610795d69b73760e131291c2ae9c8d9a7ead41f543d71f6",
+ "imagemSha256": "3e003e592c2222e6f1e64d0ecb1e6928089ec5f2702f2f397bc315230255221e",
  "arquivo": "comuns/fragmentos_vento.webp"
 }

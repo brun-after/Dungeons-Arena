@@ -13,12 +13,15 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "dissipar"
   },
   {
    "tick": 33,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "dissipar",
    "dano": 0,
    "cura": 0,
@@ -49,13 +52,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2570,
-  "hostil": 1205
+  "observador": 2617,
+  "hostil": 1196
  },
  "assinaturaPixels": [
-  2426,
-  2514,
-  2486
+  2416,
+  2506,
+  2482
  ],
  "estadosDosQuadros": [
   {
@@ -147,7 +150,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "01943d38223cb9f2cfb7b47b2064880d68f138d25cced65ddcbf2837acc3802f",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "7a550d5273a3cc60e1813880d227af8f821cac1b75f75cae4bd7d3d17f73e605",
  "arquivo": "legadas/dissipar.webp"
 }

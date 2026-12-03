@@ -11,6 +11,11 @@
  "eventos": [
   {
    "tick": 1,
+   "t": "companheiroTrocado",
+   "resultado": "lobo"
+  },
+  {
+   "tick": 1,
    "t": "movimentoClasse",
    "tipo": "inicio"
   }
@@ -31,15 +36,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1831,
-  "hostil": 1204,
-  "v1": 330,
-  "v2": 1354
+  "observador": 1821,
+  "hostil": 1207,
+  "v1": 357,
+  "v2": 1297
  },
  "assinaturaPixels": [
-  2300,
-  2347,
-  2327
+  2280,
+  2276,
+  2316
  ],
  "estadosDosQuadros": [
   {
@@ -67,7 +72,7 @@
      "id": "v1",
      "preset": "falcao_companheiro",
      "x": 5,
-     "y": 6,
+     "y": 4.6,
      "hp": 0,
      "hpMax": 2000,
      "estados": []
@@ -145,7 +150,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "36edeb891d589591183a83c36dfa6e740c6b30e50b61230323b1905033cbf1b9",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "0305480c512819b60a6ebf8f46e1a6913468ffcb8d4be782449a97988314fe4c",
  "arquivo": "movimentos/troca_de_companheiro.webp"
 }

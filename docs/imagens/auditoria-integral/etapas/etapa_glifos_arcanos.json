@@ -1,10 +1,13 @@
 {
  "id": "etapa_glifos_arcanos",
  "nome": "Glifos arcanos",
- "classe": "guerreiro",
+ "classe": "mago",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/ao_redor",
+ "disparadores": [
+  "Veículo de mago"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,14 +15,224 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 5,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 2,
+     "y": 3
+    },
+    {
+     "x": 3,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 1,
+     "y": 4
+    },
+    {
+     "x": 2,
+     "y": 4
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 1,
+     "y": 5
+    },
+    {
+     "x": 2,
+     "y": 5
+    },
+    {
+     "x": 3,
+     "y": 5
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 1,
+     "y": 6
+    },
+    {
+     "x": 2,
+     "y": 6
+    },
+    {
+     "x": 3,
+     "y": 6
+    },
+    {
+     "x": 4,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 1,
+     "y": 7
+    },
+    {
+     "x": 2,
+     "y": 7
+    },
+    {
+     "x": 3,
+     "y": 7
+    },
+    {
+     "x": 4,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 1,
+     "y": 8
+    },
+    {
+     "x": 2,
+     "y": 8
+    },
+    {
+     "x": 3,
+     "y": 8
+    },
+    {
+     "x": 4,
+     "y": 8
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 1,
+     "y": 9
+    },
+    {
+     "x": 2,
+     "y": 9
+    },
+    {
+     "x": 3,
+     "y": 9
+    },
+    {
+     "x": 4,
+     "y": 9
+    },
+    {
+     "x": 5,
+     "y": 9
+    },
+    {
+     "x": 6,
+     "y": 9
+    },
+    {
+     "x": 7,
+     "y": 9
+    }
+   ],
    "id": "etapa_glifos_arcanos"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "etapa_glifos_arcanos",
-   "dano": 23,
+   "dano": 32,
    "cura": 0,
    "resultado": "acerto"
   }
@@ -48,15 +261,15 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2644,
-  "hostil": 1205
+  "observador": 1704,
+  "hostil": 1207
  },
  "assinaturaPixels": [
-  2360,
-  2492,
-  2497,
-  2495,
-  2422
+  2355,
+  2544,
+  2523,
+  2498,
+  2493
  ],
  "estadosDosQuadros": [
   {
@@ -101,7 +314,7 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1577,
+     "hp": 1568,
      "hpMax": 2000,
      "estados": []
     }
@@ -126,7 +339,7 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1577,
+     "hp": 1568,
      "hpMax": 2000,
      "estados": []
     }
@@ -151,7 +364,7 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1577,
+     "hp": 1568,
      "hpMax": 2000,
      "estados": []
     }
@@ -176,7 +389,7 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1577,
+     "hp": 1568,
      "hpMax": 2000,
      "estados": []
     }
@@ -185,7 +398,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "fc1ac86a6b4cace4e09d7636ce96a5f384085cbf907e7f4c36cef59343fb9c0a",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "01e3b4cb2966b6d7c45f71fb0bfa07b6cfce283dde9fe80a8ef643e7690cc7f2",
  "arquivo": "etapas/etapa_glifos_arcanos.webp"
 }

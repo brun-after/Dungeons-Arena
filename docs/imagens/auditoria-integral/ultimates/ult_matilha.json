@@ -5,24 +5,69 @@
  "preset": null,
  "grupo": "ultimates",
  "forma": "area/linha",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "comando_sepulcral",
+  "investida_de_escudo"
+ ],
+ "reserva": true,
+ "rota": "Ultimate com medidor cheio · reserva sem par nos kits; par técnico equipado",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "ult_matilha"
   },
   {
    "tick": 20,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 6
+    }
+   ],
    "id": "ult_matilha"
   },
   {
    "tick": 20,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_matilha",
    "dano": 33,
    "cura": 0,
@@ -31,6 +76,7 @@
   {
    "tick": 20,
    "t": "deslocado",
+   "acaoId": 1,
    "id": "ult_matilha"
   },
   {
@@ -58,13 +104,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2635,
-  "hostil": 1204
+  "observador": 2624,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2316,
-  2420,
-  2530
+  2366,
+  2424,
+  2516
  ],
  "estadosDosQuadros": [
   {
@@ -90,7 +136,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 24,
@@ -115,7 +162,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 36,
@@ -140,10 +188,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "0afafa5e3c51f230f47aec5fcc97577f7b0e2b0f9b46511fc0eabfb5ea7f44d4",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "f648c6e54ec56d97dc2eab69d0b711939c85e33ed64ff72db8e3fe8bb023f00b",
  "arquivo": "ultimates/ult_matilha.webp"
 }

@@ -1,10 +1,13 @@
 {
  "id": "leitura_armadilha",
  "nome": "Armadilha em linha",
- "classe": "guerreiro",
+ "classe": "aventureiro",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/quadrado",
+ "disparadores": [
+  "vigia"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -13,8 +16,8 @@
    "tick": 1,
    "t": "armadilhaArmada",
    "id": "leitura_armadilha",
-   "x": 7,
-   "y": 6
+   "x": 6,
+   "y": 7
   },
   {
    "tick": 1,
@@ -27,40 +30,47 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 3,
+    "y": 5
+   },
+   "mira": {
+    "x": 6,
+    "y": 7
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 7
+    }
+   ],
    "id": "leitura_armadilha"
   },
   {
-   "tick": 1,
-   "t": "impacto",
-   "alvo": "hostil",
-   "id": "leitura_armadilha",
-   "dano": 0,
-   "cura": 0,
-   "resultado": "acerto"
-  },
-  {
-   "tick": 1,
+   "tick": 127,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "leitura_armadilha",
    "tipo": "enraizado",
-   "fim": 91
+   "fim": 217
   },
   {
-   "tick": 1,
+   "tick": 127,
    "t": "efeitoAplicado",
    "alvo": "hostil",
    "id": "leitura_armadilha",
    "tipo": "atordoar",
-   "fim": 25
+   "fim": 151
   },
   {
-   "tick": 1,
+   "tick": 127,
    "t": "armadilhaDisparou",
    "alvo": "hostil",
    "id": "leitura_armadilha",
-   "x": 7,
-   "y": 6
+   "x": 6,
+   "y": 7
   }
  ],
  "quadros": [
@@ -69,38 +79,39 @@
    "etapa": "Antes da etapa"
   },
   {
-   "tick": 3,
-   "etapa": "Disparo ao pisar"
-  },
-  {
    "tick": 5,
    "etapa": "Primeiro resultado"
-  },
-  {
-   "tick": 46,
-   "etapa": "Sustentação"
   },
   {
    "tick": 96,
    "etapa": "Armada, antes de a presa entrar"
   },
   {
-   "tick": 97,
+   "tick": 109,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 129,
+   "etapa": "Disparo ao pisar"
+  },
+  {
+   "tick": 1807,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 91,
+ "estadoAte": 1801,
  "pixelsCorpos": {
-  "observador": 2612,
-  "hostil": 1202
+  "observador": 1574,
+  "hostil": 1206,
+  "v1": 540
  },
  "assinaturaPixels": [
-  2352,
-  2543,
-  2472,
-  2380,
-  2353,
-  2366
+  2358,
+  2385,
+  2372,
+  2325,
+  2385,
+  2356
  ],
  "estadosDosQuadros": [
   {
@@ -123,44 +134,15 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 3,
-   "corpos": [
+    },
     {
-     "id": "observador",
-     "preset": "",
-     "x": 4,
-     "y": 6,
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.08,
+     "y": 5.03,
      "hp": 900,
      "hpMax": 2000,
      "estados": []
-    },
-    {
-     "id": "hostil",
-     "preset": "boneco",
-     "x": 5,
-     "y": 6,
-     "hp": 1402,
-     "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "enraizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 91
-      },
-      {
-       "tipo": "atordoar",
-       "valor": 0,
-       "pct": 0,
-       "fim": 25
-      }
-     ]
     }
    ],
    "solos": 0,
@@ -181,60 +163,24 @@
     {
      "id": "hostil",
      "preset": "boneco",
-     "x": 5,
+     "x": 7,
      "y": 6,
-     "hp": 1402,
-     "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "enraizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 91
-      },
-      {
-       "tipo": "atordoar",
-       "valor": 0,
-       "pct": 0,
-       "fim": 25
-      }
-     ]
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 46,
-   "corpos": [
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 4,
-     "y": 6,
-     "hp": 900,
+     "hp": 1600,
      "hpMax": 2000,
      "estados": []
     },
     {
-     "id": "hostil",
-     "preset": "boneco",
-     "x": 5,
-     "y": 6,
-     "hp": 1402,
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 3.4,
+     "y": 5.13,
+     "hp": 900,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "enraizado",
-       "valor": 0,
-       "pct": 0,
-       "fim": 91
-      }
-     ]
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 1
   },
   {
    "tick": 96,
@@ -251,9 +197,99 @@
     {
      "id": "hostil",
      "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1
+  },
+  {
+   "tick": 109,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 1
+  },
+  {
+   "tick": 129,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
      "x": 5,
      "y": 6,
      "hp": 1402,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "enraizado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 217
+      },
+      {
+       "tipo": "atordoar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 151
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 5,
+     "y": 7,
+     "hp": 900,
      "hpMax": 2000,
      "estados": []
     }
@@ -262,7 +298,7 @@
    "armadilhas": 0
   },
   {
-   "tick": 97,
+   "tick": 1807,
    "corpos": [
     {
      "id": "observador",
@@ -281,13 +317,22 @@
      "hp": 1402,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "falcao_companheiro",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "fe4c8fda98182ff2a87baa5688b0ccaac4c763969f190f0ce0250438b1ceed1f",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "338a46029251606e9d5cbbe507ea246c81c764638f156e94742510fd099b3cbc",
  "arquivo": "etapas/leitura_armadilha.webp"
 }

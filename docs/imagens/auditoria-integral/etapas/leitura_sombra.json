@@ -1,10 +1,13 @@
 {
  "id": "leitura_sombra",
  "nome": "Sombra rápida",
- "classe": "guerreiro",
+ "classe": "necromante",
  "preset": null,
  "grupo": "etapas",
  "forma": "proprio/nenhuma",
+ "disparadores": [
+  "mortalha_funebre"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,12 +15,30 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
    "id": "leitura_sombra"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
    "id": "leitura_sombra",
    "dano": 0,
    "cura": 0,
@@ -29,7 +50,7 @@
    "alvo": "observador",
    "id": "leitura_sombra",
    "tipo": "acelerado",
-   "fim": 182
+   "fim": 189
   },
   {
    "tick": 1,
@@ -37,7 +58,7 @@
    "alvo": "observador",
    "id": "leitura_sombra",
    "tipo": "fantasma",
-   "fim": 182
+   "fim": 189
   },
   {
    "tick": 1,
@@ -45,7 +66,7 @@
    "alvo": "observador",
    "id": "leitura_sombra",
    "tipo": "veu_noturno",
-   "fim": 122
+   "fim": 127
   }
  ],
  "quadros": [
@@ -58,24 +79,35 @@
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 92,
+   "tick": 34,
+   "etapa": "Travessia do corpo"
+  },
+  {
+   "tick": 74,
+   "etapa": "Saída da travessia"
+  },
+  {
+   "tick": 95,
    "etapa": "Sustentação"
   },
   {
-   "tick": 188,
+   "tick": 195,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 182,
+ "estadoAte": 189,
  "pixelsCorpos": {
-  "observador": 2655,
-  "hostil": 1206
+  "observador": 1934,
+  "hostil": 1213,
+  "v1": 1630
  },
  "assinaturaPixels": [
-  2083,
-  2325,
-  2051,
-  2180
+  2343,
+  2414,
+  2298,
+  2201,
+  2169,
+  2168
  ],
  "estadosDosQuadros": [
   {
@@ -98,6 +130,15 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.03,
+     "y": 5.03,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
     }
    ],
    "solos": 0,
@@ -118,19 +159,19 @@
        "tipo": "acelerado",
        "valor": 0,
        "pct": 40,
-       "fim": 182
+       "fim": 189
       },
       {
        "tipo": "fantasma",
        "valor": 0,
        "pct": 0,
-       "fim": 182
+       "fim": 189
       },
       {
        "tipo": "veu_noturno",
        "valor": 0,
        "pct": 35,
-       "fim": 122
+       "fim": 127
       }
      ]
     },
@@ -142,39 +183,48 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.16,
+     "y": 5.16,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
     }
    ],
    "solos": 0,
    "armadilhas": 0
   },
   {
-   "tick": 92,
+   "tick": 34,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 4.98,
      "y": 6,
-     "hp": 900,
+     "hp": 901,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "acelerado",
        "valor": 0,
        "pct": 40,
-       "fim": 182
+       "fim": 189
       },
       {
        "tipo": "fantasma",
        "valor": 0,
        "pct": 0,
-       "fim": 182
+       "fim": 189
       },
       {
        "tipo": "veu_noturno",
        "valor": 0,
        "pct": 35,
-       "fim": 122
+       "fim": 127
       }
      ]
     },
@@ -186,20 +236,149 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.53,
+     "y": 5.53,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
     }
    ],
    "solos": 0,
    "armadilhas": 0
   },
   {
-   "tick": 188,
+   "tick": 74,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
-     "x": 4,
+     "x": 7.23,
      "y": 6,
-     "hp": 900,
+     "hp": 904,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 189
+      },
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 189
+      },
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 127
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 293
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 95,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7.23,
+     "y": 6,
+     "hp": 904,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "acelerado",
+       "valor": 0,
+       "pct": 40,
+       "fim": 189
+      },
+      {
+       "tipo": "fantasma",
+       "valor": 0,
+       "pct": 0,
+       "fim": 189
+      },
+      {
+       "tipo": "veu_noturno",
+       "valor": 0,
+       "pct": 35,
+       "fim": 127
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1578,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 293
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 195,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 7.23,
+     "y": 6,
+     "hp": 906,
      "hpMax": 2000,
      "estados": []
     },
@@ -208,8 +387,24 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1600,
+     "hp": 1557,
      "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "sangrando",
+       "valor": 1,
+       "pct": 0,
+       "fim": 383
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.99,
+     "y": 5.99,
+     "hp": 30,
+     "hpMax": 30,
      "estados": []
     }
    ],
@@ -217,7 +412,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "2658ef8930d38b58f40638deb6dc6eb0ff966281c7a740000a47f18450995ea3",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "503a70e2792c28c9032c8eaa1ef99b6efe3d01ceeb034ecbf8d2591990633418",
  "arquivo": "etapas/leitura_sombra.webp"
 }

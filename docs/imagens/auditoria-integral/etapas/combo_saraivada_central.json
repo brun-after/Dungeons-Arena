@@ -1,10 +1,13 @@
 {
  "id": "combo_saraivada_central",
  "nome": "Saraivada central",
- "classe": "guerreiro",
+ "classe": "arqueiro",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/quadrado",
+ "disparadores": [
+  "tempestade_de_aco"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,14 +15,128 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 9,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 9,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 9,
+     "y": 6
+    },
+    {
+     "x": 5,
+     "y": 7
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    },
+    {
+     "x": 9,
+     "y": 7
+    },
+    {
+     "x": 5,
+     "y": 8
+    },
+    {
+     "x": 6,
+     "y": 8
+    },
+    {
+     "x": 7,
+     "y": 8
+    },
+    {
+     "x": 8,
+     "y": 8
+    },
+    {
+     "x": 9,
+     "y": 8
+    }
+   ],
    "id": "combo_saraivada_central"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "combo_saraivada_central",
-   "dano": 23,
+   "dano": 22,
    "cura": 0,
    "resultado": "acerto"
   }
@@ -40,13 +157,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2647,
-  "hostil": 1206
+  "observador": 1869,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2358,
-  2519,
-  2413
+  2354,
+  2499,
+  2424
  ],
  "estadosDosQuadros": [
   {
@@ -91,7 +208,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1577,
+     "hp": 1578,
      "hpMax": 2000,
      "estados": []
     }
@@ -116,7 +233,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1577,
+     "hp": 1578,
      "hpMax": 2000,
      "estados": []
     }
@@ -125,7 +242,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "969a71989d52ee9ca2bf1f111a47563c886bff5287ff78b6378bd001728df474",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "d90942005ffe1906e7d8957f407940930878d7fb42cbc83050e0c461da1c8097",
  "arquivo": "etapas/combo_saraivada_central.webp"
 }

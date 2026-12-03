@@ -1,11 +1,16 @@
 {
  "id": "ult_muralha_viva",
  "nome": "Muralha viva",
- "classe": "guerreiro",
+ "classe": "necromante",
  "preset": null,
  "grupo": "ultimates",
  "forma": "proprio/nenhuma",
- "rota": "Comando de ultimate, par de papéis e medidor cheio",
+ "par": [
+  "mortalha_funebre",
+  "comando_sepulcral"
+ ],
+ "reserva": false,
+ "rota": "Ultimate com medidor cheio · par de exclusivas do necromante",
  "ok": true,
  "inicio": 1,
  "eventos": [
@@ -13,17 +18,69 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 2,
    "id": "ult_muralha_viva"
   },
   {
    "tick": 19,
    "t": "faseLancada",
+   "acaoId": 2,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 4,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 4,
+     "y": 6
+    }
+   ],
    "id": "ult_muralha_viva"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_muralha_viva",
+   "x": 3,
+   "y": 5,
+   "resultado": "v3"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_muralha_viva",
+   "x": 5,
+   "y": 5,
+   "resultado": "v4"
+  },
+  {
+   "tick": 19,
+   "t": "invocou",
+   "id": "ult_muralha_viva",
+   "x": 3,
+   "y": 6,
+   "resultado": "v5"
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "ult_muralha_viva",
+   "tipo": "invocar_temporario",
+   "fim": 19
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "ult_muralha_viva",
    "dano": 0,
    "cura": 0,
@@ -35,7 +92,39 @@
    "alvo": "observador",
    "id": "ult_muralha_viva",
    "tipo": "intercepta",
-   "fim": 381
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v1",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v3",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v4",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
+  },
+  {
+   "tick": 19,
+   "t": "efeitoAplicado",
+   "alvo": "v5",
+   "id": "ult_muralha_viva",
+   "tipo": "escudo",
+   "fim": 395
   }
  ],
  "quadros": [
@@ -48,24 +137,38 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 31,
+   "etapa": "Nascimento do reforço"
+  },
+  {
    "tick": 127,
    "etapa": "Sustentação"
   },
   {
-   "tick": 387,
+   "tick": 145,
+   "etapa": "Portador afastado da criação"
+  },
+  {
+   "tick": 401,
    "etapa": "Após o fim"
   }
  ],
- "estadoAte": 381,
+ "estadoAte": 395,
  "pixelsCorpos": {
-  "observador": 2647,
-  "hostil": 1205
+  "observador": 1946,
+  "hostil": 1206,
+  "v1": 963,
+  "v3": 433,
+  "v4": 1930,
+  "v5": 1359
  },
  "assinaturaPixels": [
-  2310,
-  2460,
-  2159,
-  2155
+  2353,
+  2428,
+  2472,
+  2215,
+  2221,
+  2237
  ],
  "estadosDosQuadros": [
   {
@@ -88,10 +191,20 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.46,
+     "y": 5.15,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 23,
@@ -108,19 +221,7 @@
        "tipo": "intercepta",
        "valor": 12,
        "pct": 0,
-       "fim": 381
-      },
-      {
-       "tipo": "escudo",
-       "valor": 10,
-       "pct": 0,
-       "fim": 262
-      },
-      {
-       "tipo": "reflexo",
-       "valor": 0,
-       "pct": 0,
-       "fim": 201
+       "fim": 395
       }
      ]
     },
@@ -132,10 +233,172 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 3.96,
+     "y": 5.32,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 3.13,
+     "y": 5.03,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5.13,
+     "y": 5,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 3.13,
+     "y": 6.03,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 31,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "intercepta",
+       "valor": 12,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.29,
+     "y": 5.43,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 3.47,
+     "y": 5.09,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 5.48,
+     "y": 5,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 3.47,
+     "y": 6.12,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 127,
@@ -145,26 +408,14 @@
      "preset": "",
      "x": 2.07,
      "y": 6,
-     "hp": 902,
+     "hp": 903,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "intercepta",
        "valor": 12,
        "pct": 0,
-       "fim": 381
-      },
-      {
-       "tipo": "escudo",
-       "valor": 10,
-       "pct": 0,
-       "fim": 262
-      },
-      {
-       "tipo": "reflexo",
-       "valor": 0,
-       "pct": 0,
-       "fim": 201
+       "fim": 395
       }
      ]
     },
@@ -173,36 +424,95 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1600,
+     "hp": 1579,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 6.05,
+     "y": 5.61,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 5,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6.02,
+     "y": 6.76,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 387,
+   "tick": 145,
    "corpos": [
     {
      "id": "observador",
      "preset": "",
      "x": 2,
      "y": 6,
-     "hp": 902,
+     "hp": 903,
      "hpMax": 2000,
      "estados": [
       {
-       "tipo": "escudo",
-       "valor": 10,
+       "tipo": "intercepta",
+       "valor": 12,
        "pct": 0,
-       "fim": 501
-      },
-      {
-       "tipo": "reflexo",
-       "valor": 0,
-       "pct": 0,
-       "fim": 440
+       "fim": 395
       }
      ]
     },
@@ -211,16 +521,143 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1600,
+     "hp": 1579,
      "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 6.83,
+     "y": 5.77,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 5,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 6.79,
+     "y": 6.95,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": [
+      {
+       "tipo": "escudo",
+       "valor": 8,
+       "pct": 0,
+       "fim": 395
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 401,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 2,
+     "y": 6,
+     "hp": 908,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1522,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 6,
+     "y": 6,
+     "hp": 30,
+     "hpMax": 30,
+     "estados": []
+    },
+    {
+     "id": "v3",
+     "preset": "servo_ossuario",
+     "x": 7.99,
+     "y": 6,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "v4",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 5,
+     "hp": 94,
+     "hpMax": 94,
+     "estados": []
+    },
+    {
+     "id": "v5",
+     "preset": "servo_ossuario",
+     "x": 7,
+     "y": 7,
+     "hp": 94,
+     "hpMax": 94,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e705d0d2ff97fa6de19c606ca234bdeb16107b3fe20924d5c423e59a88ca2f79",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "3e5b605e179609cd78af10c42e4892087ac8836675903cd0e74fc7685d53e73b",
  "arquivo": "ultimates/ult_muralha_viva.webp"
 }

@@ -13,17 +13,23 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 1,
    "id": "basico_besta"
   },
   {
    "tick": 39,
    "t": "projetilLancado",
+   "acaoId": 1,
+   "projetilId": 2,
    "id": "basico_besta"
   },
   {
-   "tick": 46,
+   "tick": 43,
    "t": "impacto",
-   "alvo": "hostil",
+   "alvo": "presa_no_caminho",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_besta",
    "dano": 31,
    "cura": 0,
@@ -31,20 +37,15 @@
   },
   {
    "tick": 46,
-   "t": "efeitoAplicado",
+   "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_besta",
-   "tipo": "sangrando",
-   "fim": 286
-  },
-  {
-   "tick": 106,
-   "t": "efeitoResultado",
-   "alvo": "hostil",
-   "id": "basico_besta",
-   "tipo": "sangrando",
-   "dano": 1,
-   "cura": 0
+   "dano": 19,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
@@ -53,33 +54,29 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 43,
-   "etapa": "Em voo"
+   "tick": 46,
+   "etapa": "Contato na presa no caminho"
   },
   {
-   "tick": 50,
+   "tick": 47,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 154,
-   "etapa": "Sustentação"
-  },
-  {
-   "tick": 292,
-   "etapa": "Após o fim"
+   "tick": 62,
+   "etapa": "Desfecho"
   }
  ],
- "estadoAte": 286,
+ "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1825,
-  "hostil": 1205
+  "observador": 1795,
+  "hostil": 1205,
+  "presa_no_caminho": 1236
  },
  "assinaturaPixels": [
-  2360,
-  2514,
-  2490,
-  2363,
-  2346
+  2377,
+  2535,
+  2593,
+  2490
  ],
  "estadosDosQuadros": [
   {
@@ -102,13 +99,23 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 43,
+   "tick": 46,
    "corpos": [
     {
      "id": "observador",
@@ -127,13 +134,23 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1969,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 50,
+   "tick": 47,
    "corpos": [
     {
      "id": "observador",
@@ -149,23 +166,26 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1569,
+     "hp": 1581,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "sangrando",
-       "valor": 1,
-       "pct": 0,
-       "fim": 286
-      }
-     ]
+     "estados": []
+    },
+    {
+     "id": "presa_no_caminho",
+     "preset": "boneco",
+     "x": 6,
+     "y": 6,
+     "hp": 1969,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 154,
+   "tick": 62,
    "corpos": [
     {
      "id": "observador",
@@ -181,48 +201,26 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1568,
+     "hp": 1581,
      "hpMax": 2000,
-     "estados": [
-      {
-       "tipo": "sangrando",
-       "valor": 1,
-       "pct": 0,
-       "fim": 286
-      }
-     ]
-    }
-   ],
-   "solos": 0,
-   "armadilhas": 0
-  },
-  {
-   "tick": 292,
-   "corpos": [
-    {
-     "id": "observador",
-     "preset": "",
-     "x": 4,
-     "y": 6,
-     "hp": 96,
-     "hpMax": 96,
      "estados": []
     },
     {
-     "id": "hostil",
+     "id": "presa_no_caminho",
      "preset": "boneco",
-     "x": 7,
+     "x": 6,
      "y": 6,
-     "hp": 1565,
+     "hp": 1969,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "a07b4376ed341bff43988d6cecad63a5f6384205f2bf5f77dabd69ff396a91c2",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "c6842d09b3d41713b3126abbf05f492654161a5f4d995e9597d9167a18fddab4",
  "arquivo": "arsenal/basico_besta.webp"
 }

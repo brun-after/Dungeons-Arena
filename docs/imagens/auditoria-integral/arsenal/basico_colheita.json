@@ -13,11 +13,13 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "hostil",
+   "acaoId": 2,
    "id": "basico_colheita"
   },
   {
    "tick": 31,
    "t": "soloCriado",
+   "acaoId": 2,
    "id": "basico_colheita",
    "x": 7,
    "y": 6
@@ -28,12 +30,15 @@
    "id": "basico_colheita",
    "x": 7,
    "y": 6,
-   "atingidos": 1
+   "atingidos": 2
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_colheita",
    "dano": 4,
    "cura": 0,
@@ -46,12 +51,28 @@
    "id": "basico_colheita",
    "tipo": "marcado",
    "fim": 282
+  },
+  {
+   "tick": 31,
+   "t": "impacto",
+   "alvo": "presa_ferida",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "basico_colheita",
+   "dano": 3,
+   "cura": 0,
+   "resultado": "acerto"
   }
  ],
  "quadros": [
   {
    "tick": 18,
    "etapa": "Conjuração"
+  },
+  {
+   "tick": 34,
+   "etapa": "Contato na presa ferida"
   },
   {
    "tick": 35,
@@ -68,15 +89,17 @@
  ],
  "estadoAte": 342,
  "pixelsCorpos": {
-  "observador": 2064,
-  "hostil": 1205,
-  "v1": 1943
+  "observador": 2084,
+  "hostil": 1206,
+  "v1": 1531,
+  "presa_ferida": 1239
  },
  "assinaturaPixels": [
-  2416,
-  2621,
-  2430,
-  2369
+  2429,
+  2628,
+  2656,
+  2433,
+  2366
  ],
  "estadosDosQuadros": [
   {
@@ -103,15 +126,76 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 3.75,
-     "y": 5.25,
+     "x": 3.66,
+     "y": 5.43,
      "hp": 31,
      "hpMax": 31,
+     "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "boneco",
+     "x": 7,
+     "y": 7,
+     "hp": 1,
+     "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 34,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 105,
+     "hpMax": 105,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1596,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "marcado",
+       "valor": 0,
+       "pct": 25,
+       "fim": 282
+      }
+     ]
+    },
+    {
+     "id": "v1",
+     "preset": "servo_ossuario",
+     "x": 4.26,
+     "y": 5.78,
+     "hp": 31,
+     "hpMax": 31,
+     "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "boneco",
+     "x": 7,
+     "y": 7,
+     "hp": 0,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 1,
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 35,
@@ -144,15 +228,25 @@
     {
      "id": "v1",
      "preset": "servo_ossuario",
-     "x": 4.46,
-     "y": 5.49,
+     "x": 4.3,
+     "y": 5.79,
      "hp": 31,
      "hpMax": 31,
+     "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "boneco",
+     "x": 7,
+     "y": 7,
+     "hp": 0,
+     "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 1,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 139,
@@ -171,7 +265,7 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1561,
+     "hp": 1556,
      "hpMax": 2000,
      "estados": []
     },
@@ -183,10 +277,20 @@
      "hp": 31,
      "hpMax": 31,
      "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "boneco",
+     "x": 1,
+     "y": 1,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 348,
@@ -205,14 +309,14 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1520,
+     "hp": 1518,
      "hpMax": 2000,
      "estados": [
       {
        "tipo": "sangrando",
        "valor": 1,
        "pct": 0,
-       "fim": 517
+       "fim": 519
       }
      ]
     },
@@ -224,13 +328,23 @@
      "hp": 31,
      "hpMax": 31,
      "estados": []
+    },
+    {
+     "id": "presa_ferida",
+     "preset": "boneco",
+     "x": 1,
+     "y": 1,
+     "hp": 2000,
+     "hpMax": 2000,
+     "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "e358b0afc8b6598a87b4de1d4db61c3287a16991bdf11d35ae76b7c2fe79d131",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "0e2c6d4e92b0f9c4398681f3399c9bd318476a40343c06258c03805889d55fab",
  "arquivo": "arsenal/basico_colheita.webp"
 }

@@ -5,6 +5,9 @@
  "preset": null,
  "grupo": "etapas",
  "forma": "area/quadrado",
+ "disparadores": [
+  "desafio"
+ ],
  "rota": "Etapa agendada isoladamente pelo motor",
  "ok": true,
  "inicio": 1,
@@ -12,12 +15,62 @@
   {
    "tick": 1,
    "t": "faseLancada",
+   "acaoId": 1,
+   "fonte": "observador",
+   "origem": {
+    "x": 4,
+    "y": 6
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 8,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 6
+    },
+    {
+     "x": 7,
+     "y": 6
+    },
+    {
+     "x": 8,
+     "y": 6
+    },
+    {
+     "x": 6,
+     "y": 7
+    },
+    {
+     "x": 7,
+     "y": 7
+    },
+    {
+     "x": 8,
+     "y": 7
+    }
+   ],
    "id": "leitura_golpe_area"
   },
   {
    "tick": 1,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "leitura_golpe_area",
    "dano": 23,
    "cura": 0,
@@ -40,13 +93,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2574,
-  "hostil": 1206
+  "observador": 2658,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2353,
+  2329,
   2505,
-  2434
+  2407
  ],
  "estadosDosQuadros": [
   {
@@ -125,7 +178,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "55ad16940ee63d26a0cba23cf063d63d017d9e521eebfa7b6b4ee9b0aa62ee0d",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "a1472571258b0edc6f5b509182851ddbc1265609aca091ae52e9d2840c4cd237",
  "arquivo": "etapas/leitura_golpe_area.webp"
 }

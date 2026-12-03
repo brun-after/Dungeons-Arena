@@ -12,12 +12,38 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "campo_gelo"
   },
   {
    "tick": 31,
    "t": "projetilLancado",
+   "acaoId": 1,
    "id": "campo_gelo"
+  },
+  {
+   "tick": 40,
+   "t": "efeitoAplicado",
+   "alvo": "observador",
+   "id": "campo_gelo",
+   "tipo": "campo_veneno",
+   "fim": 40
+  },
+  {
+   "tick": 40,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "campo_gelo",
+   "tipo": "resfriado",
+   "fim": 130
+  },
+  {
+   "tick": 160,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "campo_gelo",
+   "tipo": "congelado",
+   "fim": 250
   }
  ],
  "quadros": [
@@ -26,23 +52,48 @@
    "etapa": "Conjuração"
   },
   {
-   "tick": 37,
-   "etapa": "Liberação"
+   "tick": 36,
+   "etapa": "Em voo"
   },
   {
-   "tick": 47,
-   "etapa": "Desfecho"
+   "tick": 44,
+   "etapa": "Primeiro resultado"
+  },
+  {
+   "tick": 45,
+   "etapa": "Campo formado no destino"
+  },
+  {
+   "tick": 140,
+   "etapa": "Entrada e permanência no campo"
+  },
+  {
+   "tick": 148,
+   "etapa": "Sustentação"
+  },
+  {
+   "tick": 402,
+   "etapa": "Chão após a expiração do campo"
+  },
+  {
+   "tick": 436,
+   "etapa": "Após o fim"
   }
  ],
- "estadoAte": null,
+ "estadoAte": 430,
  "pixelsCorpos": {
-  "observador": 2657,
-  "hostil": 1208
+  "observador": 2638,
+  "hostil": 1205
  },
  "assinaturaPixels": [
-  2051,
-  2703,
-  2428
+  2300,
+  2441,
+  2379,
+  2391,
+  2377,
+  2360,
+  2279,
+  2290
  ],
  "estadosDosQuadros": [
   {
@@ -68,10 +119,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 37,
+   "tick": 36,
    "corpos": [
     {
      "id": "observador",
@@ -93,10 +145,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 47,
+   "tick": 44,
    "corpos": [
     {
      "id": "observador",
@@ -114,14 +167,216 @@
      "y": 6,
      "hp": 1600,
      "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 35,
+       "fim": 130
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_gelo",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 45,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 35,
+       "fim": 130
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_gelo",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 140,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6.06,
+     "y": 6.94,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 35,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_gelo",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 148,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 35,
+       "fim": 190
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": [
+    {
+     "x": 6,
+     "y": 7,
+     "raio": 1,
+     "tipo": "veneno",
+     "id": "campo_gelo",
+     "fim": 400
+    }
+   ]
+  },
+  {
+   "tick": 402,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "congelado",
+       "valor": 0,
+       "pct": 0,
+       "fim": 430
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 436,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 6,
+     "y": 7,
+     "hp": 1600,
+     "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "741789eefc453e9ee03e542e6bca539f844e534ac95c37e7424e68a503bcb717",
+ "clienteSha256": "b0a2d5a0d41c10b1739c25808468b4c41fa2f081f062811147d9ffb3e0acf3da",
+ "imagemSha256": "0f59c18f383fc88801c1f1df948c3b4d7a09fe5a94b1d555ffca1dca7abf3f21",
  "arquivo": "comuns/campo_gelo.webp"
 }

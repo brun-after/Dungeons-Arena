@@ -17,17 +17,21 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "seta_arcana"
   },
   {
    "tick": 37,
    "t": "projetilLancado",
+   "acaoId": 1,
    "id": "seta_arcana"
   },
   {
    "tick": 51,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "criatura",
    "id": "seta_arcana",
    "dano": 15,
    "cura": 0,
@@ -54,14 +58,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "criatura": 1742,
-  "observador": 2689
+  "criatura": 1726,
+  "observador": 2691
  },
  "assinaturaPixels": [
-  2187,
-  2380,
-  2466,
-  2283
+  2232,
+  2424,
+  2467,
+  2329
  ],
  "estadosDosQuadros": [
   {
@@ -165,7 +169,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "d7a5b40eda205d3048c6687de89f89bc92d562ff953957815e77618b593fc848",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "b34085fa1456c6e7c8925ef46bb91b0108f07eb772e624d54bb2b4ba69c0f768",
  "arquivo": "criaturas/seta_arcana.webp"
 }

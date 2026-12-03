@@ -13,12 +13,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "observador",
+   "acaoId": 1,
    "id": "afinidade_elemental"
   },
   {
    "tick": 19,
    "t": "impacto",
    "alvo": "observador",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "afinidade_elemental",
    "dano": 0,
    "cura": 0,
@@ -46,7 +49,7 @@
    "alvo": "observador",
    "id": "afinidade_elemental",
    "tipo": "reflexo",
-   "fim": 211
+   "fim": 135
   }
  ],
  "quadros": [
@@ -59,6 +62,10 @@
    "etapa": "Primeiro resultado"
   },
   {
+   "tick": 121,
+   "etapa": "Magia glacial durante o bônus"
+  },
+  {
    "tick": 127,
    "etapa": "Sustentação"
   },
@@ -69,14 +76,15 @@
  ],
  "estadoAte": 531,
  "pixelsCorpos": {
-  "observador": 1746,
-  "hostil": 1207
+  "observador": 1725,
+  "hostil": 1206
  },
  "assinaturaPixels": [
-  2144,
-  2601,
-  2062,
-  2156
+  2122,
+  2609,
+  2598,
+  2578,
+  2053
  ],
  "estadosDosQuadros": [
   {
@@ -131,7 +139,7 @@
        "tipo": "reflexo",
        "valor": 0,
        "pct": 0,
-       "fim": 211
+       "fim": 135
       }
      ]
     },
@@ -143,6 +151,69 @@
      "hp": 1600,
      "hpMax": 2000,
      "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0
+  },
+  {
+   "tick": 121,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "bonus_dano",
+       "valor": 0,
+       "pct": 20,
+       "fim": 531
+      },
+      {
+       "tipo": "ecoando",
+       "valor": 0,
+       "pct": 4,
+       "fim": 531
+      },
+      {
+       "tipo": "reflexo",
+       "valor": 0,
+       "pct": 0,
+       "fim": 135
+      }
+     ]
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 5,
+     "y": 6,
+     "hp": 1548,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 10,
+       "fim": 231
+      },
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 207
+      },
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 236
+      }
+     ]
     }
    ],
    "solos": 0,
@@ -175,7 +246,7 @@
        "tipo": "reflexo",
        "valor": 0,
        "pct": 0,
-       "fim": 211
+       "fim": 135
       }
      ]
     },
@@ -184,9 +255,28 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1600,
+     "hp": 1548,
      "hpMax": 2000,
-     "estados": []
+     "estados": [
+      {
+       "tipo": "exposto",
+       "valor": 0,
+       "pct": 10,
+       "fim": 231
+      },
+      {
+       "tipo": "silenciar",
+       "valor": 0,
+       "pct": 0,
+       "fim": 207
+      },
+      {
+       "tipo": "resfriado",
+       "valor": 0,
+       "pct": 30,
+       "fim": 236
+      }
+     ]
     }
    ],
    "solos": 0,
@@ -209,7 +299,7 @@
      "preset": "boneco",
      "x": 5,
      "y": 6,
-     "hp": 1600,
+     "hp": 1539,
      "hpMax": 2000,
      "estados": []
     }
@@ -218,7 +308,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "842720d3157cf860399824223c8f32c66d8e37e7d1843563f107677de93db65c",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "7c391f805af0cc060b98291387ecbebf0fd77111d6c9fca322a09406050a07a9",
  "arquivo": "classes/afinidade_elemental.webp"
 }

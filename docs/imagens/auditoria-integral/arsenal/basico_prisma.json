@@ -12,12 +12,16 @@
   {
    "tick": 1,
    "t": "acaoIniciada",
+   "acaoId": 1,
    "id": "basico_prisma"
   },
   {
    "tick": 40,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 1,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "basico_prisma",
    "dano": 36,
    "cura": 0,
@@ -65,13 +69,13 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 1739,
-  "hostil": 1205
+  "observador": 1737,
+  "hostil": 1204
  },
  "assinaturaPixels": [
-  2398,
-  2331,
-  2369
+  2418,
+  2384,
+  2334
  ],
  "estadosDosQuadros": [
   {
@@ -97,7 +101,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 44,
@@ -122,7 +127,8 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
    "tick": 92,
@@ -147,10 +153,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "967ef4e9a44b7195c96211ad6129d864c3c5f6951dfa6c7e5ead5f2c6ccaf8e7",
+ "clienteSha256": "0d716ccc77249e6840eeb5fd51e15178c0de13a5168301991facf299b16bcb11",
+ "imagemSha256": "1fbd25543a45bb909c22e617ef5f2f1466e1dafb46c06a2e46b57a1ee39c861e",
  "arquivo": "arsenal/basico_prisma.webp"
 }

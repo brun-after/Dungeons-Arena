@@ -14,12 +14,15 @@
    "tick": 1,
    "t": "acaoIniciada",
    "alvo": "aliado",
+   "acaoId": 1,
    "id": "purificacao"
   },
   {
    "tick": 31,
    "t": "impacto",
    "alvo": "aliado",
+   "acaoId": 1,
+   "fonte": "observador",
    "id": "purificacao",
    "dano": 0,
    "cura": 0,
@@ -42,14 +45,14 @@
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2676,
+  "observador": 2614,
   "hostil": 1209,
-  "aliado": 1709
+  "aliado": 1507
  },
  "assinaturaPixels": [
-  2392,
-  2526,
-  2476
+  2366,
+  2531,
+  2492
  ],
  "estadosDosQuadros": [
   {
@@ -176,7 +179,7 @@
    "armadilhas": 0
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "51c9a5b2c55e565760cd6885e7645d2097983549e87338ed17e0a0818c5a11f4",
+ "clienteSha256": "e65b9190803793bfd28b202dc47010e2fe9f95c25bfcd4ff548387ffc3b2d742",
+ "imagemSha256": "d064376fb7a66e8871e2422c36f38f145389716d46ffb22a76ea3ed398022342",
  "arquivo": "legadas/purificacao.webp"
 }

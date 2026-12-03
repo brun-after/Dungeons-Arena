@@ -1,25 +1,102 @@
 {
  "id": "combo_missil_do_orbe",
  "nome": "Míssil do orbe",
- "classe": "guerreiro",
+ "classe": "mago",
  "preset": null,
  "grupo": "etapas",
  "forma": "area/quadrado",
- "rota": "Etapa agendada isoladamente pelo motor",
+ "disparadores": [
+  "enxame_arcano"
+ ],
+ "rota": "Combo real: Orbe instável seguido de Raio em cadeia",
  "ok": true,
  "inicio": 1,
  "eventos": [
   {
    "tick": 1,
+   "t": "acaoIniciada",
+   "acaoId": 1,
+   "id": "orbe_instavel"
+  },
+  {
+   "tick": 84,
+   "t": "acaoIniciada",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "id": "raio_em_cadeia"
+  },
+  {
+   "tick": 137,
+   "t": "comboFeito",
+   "alvo": "hostil",
+   "x": 7,
+   "y": 6
+  },
+  {
+   "tick": 137,
+   "t": "projetilLancado",
+   "acaoId": 2,
+   "projetilId": 3,
+   "id": "raio_em_cadeia"
+  },
+  {
+   "tick": 146,
+   "t": "impacto",
+   "alvo": "hostil",
+   "acaoId": 2,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
+   "id": "raio_em_cadeia",
+   "dano": 37,
+   "cura": 0,
+   "resultado": "acerto"
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "efeito_atrasado",
+   "fim": 146
+  },
+  {
+   "tick": 146,
+   "t": "efeitoAplicado",
+   "alvo": "hostil",
+   "id": "raio_em_cadeia",
+   "tipo": "eletrizado",
+   "fim": 250
+  },
+  {
+   "tick": 155,
    "t": "faseLancada",
+   "acaoId": 4,
+   "fonte": "observador",
+   "origem": {
+    "x": 5,
+    "y": 5
+   },
+   "mira": {
+    "x": 7,
+    "y": 6
+   },
+   "celulas": [
+    {
+     "x": 7,
+     "y": 6
+    }
+   ],
    "id": "combo_missil_do_orbe"
   },
   {
-   "tick": 1,
+   "tick": 155,
    "t": "impacto",
    "alvo": "hostil",
+   "acaoId": 4,
+   "fonte": "observador",
+   "absorvidoEscudo": 0,
    "id": "combo_missil_do_orbe",
-   "dano": 23,
+   "dano": 32,
    "cura": 0,
    "resultado": "acerto"
   }
@@ -30,23 +107,38 @@
    "etapa": "Antes da etapa"
   },
   {
-   "tick": 5,
+   "tick": 65,
+   "etapa": "Orbe na primeira mira"
+  },
+  {
+   "tick": 135,
+   "etapa": "Raio na segunda mira"
+  },
+  {
+   "tick": 139,
+   "etapa": "Combo confirmado pelo combate"
+  },
+  {
+   "tick": 159,
    "etapa": "Primeiro resultado"
   },
   {
-   "tick": 17,
+   "tick": 171,
    "etapa": "Desfecho"
   }
  ],
  "estadoAte": null,
  "pixelsCorpos": {
-  "observador": 2647,
-  "hostil": 1206
+  "observador": 1756,
+  "hostil": 1202
  },
  "assinaturaPixels": [
-  2333,
-  2499,
-  2418
+  2348,
+  2474,
+  2376,
+  2539,
+  2501,
+  2490
  ],
  "estadosDosQuadros": [
   {
@@ -72,10 +164,11 @@
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 5,
+   "tick": 65,
    "corpos": [
     {
      "id": "observador",
@@ -91,16 +184,17 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1577,
+     "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
   },
   {
-   "tick": 17,
+   "tick": 135,
    "corpos": [
     {
      "id": "observador",
@@ -116,16 +210,109 @@
      "preset": "boneco",
      "x": 7,
      "y": 6,
-     "hp": 1577,
+     "hp": 1600,
      "hpMax": 2000,
      "estados": []
     }
    ],
    "solos": 0,
-   "armadilhas": 0
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 139,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1600,
+     "hpMax": 2000,
+     "estados": []
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 159,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1531,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
+  },
+  {
+   "tick": 171,
+   "corpos": [
+    {
+     "id": "observador",
+     "preset": "",
+     "x": 4,
+     "y": 6,
+     "hp": 900,
+     "hpMax": 2000,
+     "estados": []
+    },
+    {
+     "id": "hostil",
+     "preset": "boneco",
+     "x": 7,
+     "y": 6,
+     "hp": 1531,
+     "hpMax": 2000,
+     "estados": [
+      {
+       "tipo": "queimando",
+       "valor": 2,
+       "pct": 0,
+       "fim": 335
+      }
+     ]
+    }
+   ],
+   "solos": 0,
+   "armadilhas": 0,
+   "campos": []
   }
  ],
- "clienteSha256": "4d254bd2cc392070f32e2ae23b3e73db590fc1457998437770d8f583c2f0cf4a",
- "imagemSha256": "eddf90bfd6c4c82d90bb7ef6b52c957297d378944641b65af9caba590c547578",
+ "clienteSha256": "e0b738c8ebf09acb7fc544e44cb3360ff545741b0e2db83221f6ee0fdc0c4ded",
+ "imagemSha256": "69563ae99b2bdc76cfee64720d01a99a9e4c8de658298475dfe7cdd907f8846c",
  "arquivo": "etapas/combo_missil_do_orbe.webp"
 }
