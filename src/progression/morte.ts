@@ -49,6 +49,7 @@ import { aoMorrerBoss } from '../world/portas';
 import { largarItem, largarObjeto, largarOrbeEfeito, largarOuro, largarPerto } from '../world/objetos';
 import { concederXpDeProgressao, perderXp } from './nivel';
 import { ID_LIVRO_RARO } from './itens';
+import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
 import { familiaDaHabilidade } from './itens-progressao';
 import { sortearItem } from './sorteio';
 import { pecasDoAbate } from './loot-pecas';
@@ -59,6 +60,7 @@ import { espalharAoMorrer } from '../combat/elementos-ferem';
 function zerarMovimento(e: Entidade): void {
   e.acao = null;
   e.direcao = 'parado';
+  if (e.miraChuva) e.miraChuva = null;
   e.caminho = [];
   e.waypoints = [];
   posicionar(e, e.x, e.y);
@@ -320,8 +322,14 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
   // Marco 14: livro raro, com uma habilidade gerada pela semente no nível do inimigo (D-057).
   const livro = ctx.conteudo.itens.get(ID_LIVRO_RARO);
   if (livro && aleatorio(estado.rng) < ctx.balance.geracao.chanceLivroRaro) {
-    const ref = idGerada(proximoU32(estado.rng), e.nivel);
-    entregar(livro.id, 1, ref);
+    const bolsa = creditado(estado, quem)?.bolsa;
+    const presentes = bolsa && assinaturasNaBolsa(ctx, bolsa, true);
+    for (let tentativa = 0; tentativa < 16; tentativa++) {
+      const ref = idGerada(proximoU32(estado.rng), e.nivel);
+      if (presentes?.size && presentes.has(assinaturaDoLivro(ctx, ref) ?? '')) continue;
+      entregar(livro.id, 1, ref);
+      break;
+    }
   }
   const boss = e.arquetipo === 'boss';
   // D-075: essências temáticas têm sorteio independente, sem deslocar o RNG do combate e do loot existente.

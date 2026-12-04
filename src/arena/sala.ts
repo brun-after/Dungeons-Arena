@@ -13,7 +13,7 @@ import { teiaNaLuz } from '../combat/visibilidade-teia';
 import { posicionar } from '../entities/entidade';
 import type { Comando, ComandoDoTick, Dir8, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
-import { criarEstado, type EstadoJogo } from '../core/estado';
+import { buscarEntidade, criarEstado, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { criarRng, proximoU32, type EstadoRng } from '../core/rng';
 import { simular } from '../core/simulacao';
@@ -200,6 +200,15 @@ export class SalaArena {
         sessao.desconectadaEmTick = this.estado.tick;
         // Personagem desconectado fica parado e vulnerável (§2.13).
         this.agendar(sessao, { t: 'mover', dir: 'parado' }, this.estado.tick);
+        // Uma pressão ainda na fila também pertence ao controle que acabou de desconectar.
+        const cancelarChuva = { t: 'usarHabilidade', id: 'chuva_de_flechas', pressao: 'cancelar' } as const;
+        for (const item of this.agenda) {
+          if (item.sessaoId === sessao.sessaoId && item.cmd.t === 'usarHabilidade' && item.cmd.pressao) {
+            item.cmd = cancelarChuva;
+            item.tickAplicacao = this.estado.tick;
+          }
+        }
+        if (buscarEntidade(this.estado, sessao.entidadeId)?.miraChuva) this.agendar(sessao, cancelarChuva, this.estado.tick);
         sessao.direcao = 'parado';
       },
       retomar: () => {

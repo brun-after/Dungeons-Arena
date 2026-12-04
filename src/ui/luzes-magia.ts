@@ -11,8 +11,10 @@ import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { pontoEm } from '../combat/entrega/rota';
 import type { PontoDeLuz } from '../render/luz';
 import { CORES_TERRENO_VIVO } from '../world/ambiente-tipos';
+import { vooDeMateria } from '../render/materia-em-voo';
 
 /** Quanto dura o rastro de luz do projétil e o clarão do impacto (ms). */
 const RASTRO_MS = 320;
@@ -42,23 +44,16 @@ export interface LuzesDeMagia {
 
 export function criarLuzesDeMagia(ctx: ContextoSimulacao, bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, corDoElemento: (el: string | null | undefined) => number | null, raioMagia: number): LuzesDeMagia {
   const marcas: Marca[] = [];
-  const cores = new Map<string, number>();
-  const cor = (chave: string): number => {
-    let c = cores.get(chave);
-    if (c === undefined) {
-      c = corDoElemento(resolverHabilidade(ctx, chave)?.elemento) ?? LUZ_NEUTRA;
-      cores.set(chave, c);
-    }
-    return c;
-  };
-  const grao = new Map<string, boolean>();
-  const ehGrao = (chave: string): boolean => {
-    let g = grao.get(chave);
-    if (g === undefined) {
-      g = resolverHabilidade(ctx, chave)?.entrega?.corpo === 'graos';
-      grao.set(chave, g);
-    }
-    return g;
+  const perfis = new Map<string, { cor: number; grao: boolean; luminoso: boolean }>();
+  const perfil = (chave: string) => {
+    const anterior = perfis.get(chave);
+    if (anterior) return anterior;
+    const h = resolverHabilidade(ctx, chave);
+    const elemento = h?.runa ?? h?.elemento;
+    const luz = { cor: corDoElemento(elemento) ?? LUZ_NEUTRA, grao: h?.entrega?.corpo === 'graos',
+      luminoso: elemento === 'fogo' || elemento === 'raio' || elemento === 'sagrado' || elemento === 'psiquico' };
+    perfis.set(chave, luz);
+    return luz;
   };
   const ultimoRastro = new Map<number, number>();
   bus.on('impacto', (ev) => {
@@ -73,15 +68,24 @@ export function criarLuzesDeMagia(ctx: ContextoSimulacao, bus: Barramento<Evento
       viva.y = alvo.y;
       return;
     }
-    marcas.push({ x: alvo.x, y: alvo.y, cor: cor(ev.chave), ate, raio: 2.2, intensidade: 0.8, dura: CLARAO_MS, chave });
+    marcas.push({ x: alvo.x, y: alvo.y, cor: perfil(ev.chave).cor, ate, raio: 2.2, intensidade: 0.8, dura: CLARAO_MS, chave });
   });
   return {
     pontos: (est, agoraMs) => {
       const pontos: PontoDeLuz[] = [];
       for (const p of est.projeteis) {
         if ((p.saiEm ?? 0) > est.tick) continue;
-        const c = cor(p.chave);
-        const f = ehGrao(p.chave) ? LUZ_DO_GRAO : 1;
+        const luz = perfil(p.chave);
+        if (!p.traz && vooDeMateria(p) && !luz.luminoso) continue;
+        const c = luz.cor;
+        if (p.habilidadeId === 'chuva_de_flechas' && p.rota?.tipo === 'queda') {
+          // As flechas rúnicas caem na mesma célula. O chão só reflete a ponta quando ela se aproxima.
+          const altura = pontoEm(p.rota, p.t ?? 0).z;
+          if (altura < 0.75) pontos.push({ x: p.x, y: p.y, cor: c, semente: p.id,
+            intensidade: 0.13 * (1 - altura / 0.75), raio: 0.8 });
+          continue;
+        }
+        const f = luz.grao || p.traz ? LUZ_DO_GRAO : 1;
         pontos.push({ x: p.x, y: p.y, cor: c, semente: p.id, intensidade: 0.6 * f, raio: raioMagia * (f < 1 ? 0.6 : 1) });
         const ultimo = ultimoRastro.get(p.id);
         if (f === 1 && (ultimo === undefined || agoraMs - ultimo >= RASTRO_PASSO_MS)) {
@@ -90,7 +94,7 @@ export function criarLuzesDeMagia(ctx: ContextoSimulacao, bus: Barramento<Evento
         }
       }
       if (ultimoRastro.size > 256) ultimoRastro.clear();
-      for (const s of est.solos ?? []) pontos.push({ x: s.x, y: s.y, cor: cor(s.chave), semente: s.id, intensidade: s.entrega ? 0.2 : 0.45, raio: s.raio + (s.entrega ? 0.6 : 1.2) });
+      for (const s of est.solos ?? []) pontos.push({ x: s.x, y: s.y, cor: perfil(s.chave).cor, semente: s.id, intensidade: s.entrega ? 0.2 : 0.45, raio: s.raio + (s.entrega ? 0.6 : 1.2) });
       for (const t of est.terrenos ?? []) pontos.push({ x: t.x, y: t.y, cor: CORES_TERRENO_VIVO[t.tipo], semente: t.id, intensidade: 0.35, raio: t.raio + 1 });
       // As marcas (os rastros e os clarões) apagam com o tempo; as vencidas saem.
       let k = 0;

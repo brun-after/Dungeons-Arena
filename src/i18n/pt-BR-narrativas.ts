@@ -93,7 +93,7 @@ export const textosNarrativas = {
 
   // ----- Arqueiro.
   'narrativa.skill.flecha_perfurante': 'O arco fica retesado um instante a mais. Essa flecha não foi feita para parar no primeiro.',
-  'narrativa.skill.chuva_de_flechas': 'O Arqueiro atira para o céu e deixa a queda fazer a pontaria.',
+  'narrativa.skill.chuva_de_flechas': 'Segure para avançar a mira até a presa ou, em campo aberto, para a frente. Solte para fazer chover flechas na área marcada. No alcance máximo do Tiro carregado, as flechas causam metade do dano. A armadilha do Caçador mantém a força total.',
   'narrativa.skill.tiro_em_leque': 'Várias flechas numa puxada só, abertas como os dedos de uma mão.',
   'narrativa.skill.olho_de_aguia': 'O mundo fica lento para quem olha direito. Por um tempo, cada flecha sabe aonde vai.',
   'narrativa.skill.flecha_explosiva': 'Uma flecha que não quer matar: quer calar e atrasar quem está do outro lado.',

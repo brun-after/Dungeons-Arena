@@ -76,7 +76,7 @@ import type { AcaoDaPausa, OpcaoDificuldade } from './pausa';
 import { criarLoja } from './loja';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
-import { criarBarraHabilidades } from './habilidades';
+import { controlesDeSkill, criarBarraHabilidades } from './habilidades';
 import { teclaRecusa } from '../progression/habilidades-classe';
 import { criarSeletorBarra } from './seletor-barra';
 import { Hud } from './hud';
@@ -215,6 +215,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     toque,
     direcional,
     pausaOJogo: o.pausaOJogo ?? false,
+    aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); },
     acoesDaPausa: o.acoesDaPausa ?? [],
     dificuldade: o.dificuldade,
     aviso: (texto) => {
@@ -338,7 +339,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
   const suporte = criarAlvoDeSuporte({ ctx, estado: o.estado, jogador, cursor: () => ponteiro.celulaDoCursor(), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
-  const usarHabilidade = (id: string) => { const alvo = suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado(); emitir({ t: 'usarHabilidade', id, ...(alvo && { alvo }) }); };
+  const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado());
   // Marco 40 (14/11/2026, D-168): o movimento da classe no Shift (as que miram, no ponteiro) e no botão do celular (dois toques).
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: () => ponteiro.celulaDoCursor(), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
   // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); em outra célula, vai até ela.
@@ -402,7 +403,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id) }));
     seletor.abrir(slot, id, opcoes, ancora);
   };
-  const barra = criarBarraHabilidades(usarHabilidade, corDoElemento, pedirTroca);
+  const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, pedirTroca);
   // Ajuste de 15/10/2026 (D-060): o d20 perto da barra (o chip do canto saiu).
   const dado = new DadoD20();
   ui.append(dado.elemento);
@@ -427,6 +428,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   };
   // Marco 6: mochila e ficha. Ao abrir, o jogador para; enquanto aberta, o teclado não chega ao jogo.
   let teclado: Teclado | null = null;
+  const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); };
   const mochila = criarMochila({
     ctx,
     jogador,
@@ -434,7 +436,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     estado: o.estado,
     toque,
     aoAbrir: () => {
-      teclado?.soltarTudo();
+      cancelarControles();
       emitir({ t: 'mover', dir: 'parado' });
     },
   });
@@ -446,7 +448,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     emitir, ...(o.abrirAnuncios ? { abrirAnuncios: o.abrirAnuncios } : {}),
     aoAbrir: () => {
       if (mochila.aberta()) mochila.alternar();
-      teclado?.soltarTudo();
+      cancelarControles();
     },
   });
   // D-067: poções e pergaminhos à direita, sem abrir a mochila.
@@ -556,9 +558,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
 
   teclado = ligarTeclado({
-    aoCentralizar: () => {
-      centralizar.tocar(performance.now());
-    },
+    aoCentralizar: () => { centralizar.tocar(performance.now()); },
     aoMudarDirecao: (rumo) => {
       emitir(comandoMover(rumo));
     },
@@ -569,7 +569,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         return;
       }
       const h = habilidadesDaBarra[indice];
-      if (h) usarHabilidade(h.id);
+      return h ? controleSkill.usar(h.id) : undefined;
     },
     aoInteragir: () => { emitir({ t: 'interagir' }); }, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); }, aoDispensar: () => { emitir({ t: 'dispensar' }); },
     aoTrocarAlvo: trocarAlvo,
@@ -580,6 +580,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     aoMovimento: movToque.doTeclado,
     // `Esc` contextual (§2.15): com alvo, cancela a mira; sem alvo, pausa (ou abre o menu, na arena).
     aoCancelar: () => {
+      if (controleSkill.cancelar()) { barra.soltar(); return; }
       if (jogador()?.alvoSelecionado) emitir({ t: 'selecionarAlvo', alvo: null });
       else ap.abrirPausa();
     },
@@ -780,7 +781,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     desmontar: () => {
       paineisParty.limpar();
       clearTimeout(releitura);
-      teclado.desligar(); suporte.destruir(); movToque.desligar();
+      teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();
       hud.destruir();
       visao.destruir();

@@ -76,6 +76,7 @@ import { impactoEmArea } from './impacto-area';
 import { contraSi } from './mente';
 import { chegaDepois, lancarEntrega } from './entrega/lancar';
 import { soltarCanal, trocarAlvoDoFeixe } from './entrega/canal';
+import { forcaDaChuva, pontoDaChuva } from './mira-da-chuva';
 
 export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
   return `${entidadeId}_${habilidadeId}`;
@@ -157,10 +158,21 @@ function vooDoGolpe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, 
 }
 
 /** Alcance com o perfil (marco 14) e o `ab_alcance` quando é o ataque básico (§2.8, marco 8A). */
-export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
+function alcanceInteiro(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, tick).alcance : 0;
   // Marco 27 (D-126): sem o arco, o básico do Arqueiro perde o alcance característico.
-  const alcance = Math.max(0, hab.alcanceCelulas + perfilPara(ctx, ator, hab).alcance + basico + alcanceSemArma(ctx, ator, hab));
+  return Math.max(0, hab.alcanceCelulas + perfilPara(ctx, ator, hab).alcance + basico + alcanceSemArma(ctx, ator, hab));
+}
+
+export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
+  if (hab.id === 'chuva_de_flechas' && temMira(ator)) {
+    const basico = habilidadeDoAtor(ctx, ator, ator.ataqueBasico, tick);
+    if (basico) {
+      const cheio = alcanceCarregado(ctx, ator, alcanceInteiro(ctx, ator, basico, tick));
+      return basico.politicaImpacto === 'projetil' ? cheio : Math.round(cheio * ctx.balance.armas.carregadoAlcanceMult);
+    }
+  }
+  const alcance = alcanceInteiro(ctx, ator, hab, tick);
   // 05/11/2026 (D-132): o Arqueiro andando alcança menos (parado, o alcance inteiro).
   // 14/11/2026 (D-171): sem a Mira cheia, alcança 30% menos; cheia (o tiro carregado), o alcance inteiro, andando ou não.
   if (deSuporte(hab) || !temMira(ator) || miraCheia(ctx, ator, tick)) return alcance;
@@ -190,7 +202,13 @@ export function iniciarAcao(
   saida: EventoSimulacao[],
   /** Marco 24 (D-094): a ultimate não fica na barra; quem chama já conferiu o par e o medidor. */
   ultimate = false,
+  pressao?: 'iniciar' | 'soltar' | 'cancelar',
 ): boolean {
+  const miraChuva = ator.miraChuva;
+  if (pressao && habilidadeId !== 'chuva_de_flechas') return false;
+  if (pressao === 'iniciar' && miraChuva) return false;
+  if ((pressao === 'soltar' || pressao === 'cancelar') && miraChuva) ator.miraChuva = null;
+  if (pressao === 'cancelar' || (pressao === 'soltar' && !miraChuva)) return false;
   const recusar = (motivo: MotivoRecusa) => {
     saida.push({ t: 'acaoRecusada', tick: estado.tick, atorId: ator.id, habilidadeId, motivo });
     return false;
@@ -229,6 +247,17 @@ export function iniciarAcao(
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');
 
   const origem = celulaOcupada(ator);
+  const alcance = alcanceDe(ctx, ator, hab, estado.tick);
+  if (pressao === 'iniciar') {
+    if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
+    ator.miraChuva = {
+      desdeTick: estado.tick, ticksAteMaximo: Math.max(1, ticksDe(hab.conjuracaoMs)),
+      alcance: Math.floor(alcance),
+      raio: (hab.tipoArea === 'quadrado' ? hab.raioArea : 0) + ctx.balance.entrega.ceu.raioExtra,
+    };
+    return true;
+  }
+  if (pressao === 'soltar' && miraChuva) alvoPedido = pontoDaChuva(estado, ctx, ator, { ...miraChuva, alcance: Math.floor(alcance) });
   let alvo: Entidade | null = null;
   let celula: Celula | null = null;
   // Em volta de quem conjura (ao redor, aliados) não precisa de alvo: a área sai de onde ele está.
@@ -253,7 +282,6 @@ export function iniciarAcao(
   if (hab.lanca && !hab.lanca.junto && !temMortos(estado, ator)) return recusar('sem_invocacao');
   // Em volta de quem conjura (ao redor, aliados): a mira é a própria célula.
   let mira = hab.tipoArea === 'ao_redor' ? origem : (celula ?? celulaOcupada(alvo as Entidade));
-  const alcance = alcanceDe(ctx, ator, hab, estado.tick);
   if (chebyshev(origem, mira) > alcance) {
     // Marco 26 (28/10/2026, D-119): o alvo longe demais dá lugar ao mais próximo no alcance (hostil ou, no suporte,
     // o aliado mais ferido); só a mira numa célula continua sendo recusada.
@@ -276,6 +304,7 @@ export function iniciarAcao(
   // cortaria a animação do salto para trás). No mesmo rumo (o dash até o alvo) e as skills saem na hora: segurar tudo
   // deixava o guerreiro forte demais nas metas.
   if (ehBasico(ator, hab.id) && !andarCabeNoDeslize(ctx, ator, estado.tick, mira.x - origem.x, mira.y - origem.y)) return recusar('movimento');
+  if (ator.miraChuva) ator.miraChuva = null;
   if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
   // Marco 24 (D-097): quem ataca olha para o alvo (decide o "pelas costas" de quem bate nele).
   if (mira.x !== origem.x || mira.y !== origem.y) virarPara(ator, mira);
@@ -305,7 +334,7 @@ export function iniciarAcao(
   const pressa = encadeioDoGuerreiro(estado, ctx, ator, hab);
   // Marco 40 (13/11/2026, D-163): o combo assinado que sai sem conjuração.
   // 14/11/2026 (D-171): o Arqueiro conjura as skills mais rápido (menos que o encadeio do guerreiro).
-  const lancamentoTick = estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
+  const lancamentoTick = pressao === 'soltar' ? estado.tick : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.
@@ -408,6 +437,14 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
 export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   processarFases(estado, ctx, saida);
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
+    if (ator.miraChuva) {
+      const hab = habilidadeDoAtor(ctx, ator, 'chuva_de_flechas', estado.tick);
+      if (!hab || !vivo(ator) || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) ator.miraChuva = null;
+      else {
+        const alcance = Math.floor(alcanceDe(ctx, ator, hab, estado.tick));
+        if (alcance !== ator.miraChuva.alcance) ator.miraChuva = { ...ator.miraChuva, alcance };
+      }
+    }
     const a = ator.acao;
     if (!a) continue;
     const hab = resolverHabilidade(ctx, a.chave);
@@ -603,6 +640,7 @@ function lancar(
     return;
   }
   // Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/) assume o lançamento.
+  if (hab.id === 'chuva_de_flechas') base.fonte = { ...fonte, multDano: fonte.multDano * forcaDaChuva(partida, mira, alcance) };
   if (hab.entrega && lancarEntrega(estado, ctx, ator, hab, base, partida, alvo, mira, saida)) return;
   switch (hab.politicaImpacto) {
     case 'proprio':
@@ -673,7 +711,7 @@ function lancar(
 export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
-    if (!ator.autoAtaque || !vivo(ator) || ator.acao || ator.canal || nadando(ctx, ator)) continue;
+    if (!ator.autoAtaque || !vivo(ator) || ator.acao || ator.canal || ator.miraChuva || nadando(ctx, ator)) continue;
     const hab = habilidadeDoAtor(ctx, ator, ator.ataqueBasico);
     if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, hab.id) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {
       continue;

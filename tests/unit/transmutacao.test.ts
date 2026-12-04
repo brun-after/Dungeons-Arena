@@ -99,7 +99,7 @@ describe('o perfil visual de quem lança (D-174)', () => {
 describe('o visual das skills comuns (D-175)', () => {
   it('nenhuma repete o visual de outra: a assinatura, a matéria e o gesto do núcleo formam um trio único', () => {
     const comuns = visualDasComuns(CONTEUDO);
-    expect(comuns.size).toBe(109); // Marco 58 (D-212): mais as 20 das formas.
+    expect(comuns.size).toBe(105); // Marco 58 (D-212): mais as 20 das formas.
     const trios = new Set<string>();
     for (const [id, v] of comuns) {
       const h = obter(CONTEUDO.habilidades.get(id));
@@ -108,7 +108,7 @@ describe('o visual das skills comuns (D-175)', () => {
       expect(ehNucleoComGesto(v.nucleo), id).toBe(true);
       trios.add(`${nome}|${troca?.para ?? ''}|${v.nucleo}`);
     }
-    expect(trios.size).toBe(109);
+    expect(trios.size).toBe(105);
   });
 
   it('os 27 núcleos têm gesto', () => {

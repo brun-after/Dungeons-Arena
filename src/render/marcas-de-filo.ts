@@ -24,6 +24,52 @@ const ZONAS: Readonly<Record<string, number>> = {
 
 const cor = (hex: string): number => Number.parseInt(hex.replace('#', ''), 16) || 0xffffff;
 
+/** As marcas de chefe são avisos de combate. Os cantos guardam o alcance quadrado mesmo no instante mais fraco. */
+function marcarZona(g: Graphics, tipo: string, x: number, y: number, r: number, falta: number): void {
+  const c = ZONAS[tipo] ?? 0xffffff;
+  const iminente = 1 - falta;
+  g.roundRect(x-r, y-r, r*2, r*2, Math.min(12,r*0.14)).fill({ color: c, alpha: 0.065 })
+    .stroke({ color: c, width: 1.3, alpha: 0.34 + iminente * 0.2 });
+  for (const dx of [-1,1]) for (const dy of [-1,1]) {
+    g.moveTo(x+dx*r*0.72,y+dy*r*0.97).lineTo(x+dx*r*0.91,y+dy*r*0.97)
+      .lineTo(x+dx*r*0.97,y+dy*r*0.91).lineTo(x+dx*r*0.97,y+dy*r*0.72).stroke({ color: c, width: 2.4, alpha: 0.82 });
+  }
+  if (tipo === 'coluna') {
+    for (let i = 0; i < 7; i++) {
+      const a = i * Math.PI * 2 / 7, d = r * (0.48 + iminente*0.42);
+      g.moveTo(x+Math.cos(a)*8,y+Math.sin(a)*8).lineTo(x+Math.cos(a+0.21)*d*0.48,y+Math.sin(a+0.21)*d*0.48)
+        .lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d).stroke({ color: c, width: 1.8, alpha: 0.8 });
+    }
+  } else if (tipo === 'mergulho') {
+    // Duas asas em V convergem sobre o ponto onde a Harpia pousa.
+    for (const lado of [-1,1]) {
+      const d = r * (0.45 + falta*0.48);
+      g.moveTo(x+lado*4,y+5).quadraticCurveTo(x+lado*d*0.55,y-d*0.65,x+lado*d,y-d*0.58)
+        .lineTo(x+lado*d*0.65,y-d*0.12).lineTo(x+lado*d*0.52,y-d*0.22).lineTo(x+lado*10,y+8)
+        .fill({ color: c, alpha: 0.45 + iminente*0.24 });
+    }
+  } else if (tipo === 'bombardeio') {
+    const alvo = r * (0.29 + falta * 0.55);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI/2;
+      g.moveTo(x+Math.cos(a+0.13)*alvo,y+Math.sin(a+0.13)*alvo).arc(x,y,alvo,a+0.13,a+1.23).stroke({ color: c, alpha: 0.86, width: 2.2 });
+      g.moveTo(x+Math.cos(a)*alvo*0.92,y+Math.sin(a)*alvo*0.92).lineTo(x+Math.cos(a)*alvo*0.64,y+Math.sin(a)*alvo*0.64).stroke({ color: c, alpha: 0.83, width: 2 });
+    }
+  } else if (tipo === 'sonho') {
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4, d = r * Math.sqrt((i+1)/6) * 0.82;
+      const px = x + Math.cos(a)*d, py = y + Math.sin(a)*d, s = 3 + i*0.6;
+      g.poly([px,py-s*2,px+s*0.4,py-s*0.3,px+s*1.5,py,px+s*0.4,py+s*0.3,px,py+s*2,px-s*0.4,py+s*0.3,px-s*1.5,py,px-s*0.4,py-s*0.3]).fill({color:c,alpha:0.75});
+    }
+  } else {
+    // No silêncio a oscilação amortece em direção ao centro.
+    for (const lado of [-1,1]) for (let i = 1; i <= 4; i++) {
+      const px = x + lado*i*r*0.17, h = 2 + i*i*0.95;
+      g.moveTo(px,y-h).quadraticCurveTo(px+lado*2,y,px,y+h).stroke({color:c,width:1.7,alpha:0.8});
+    }
+  }
+}
+
 interface Fenda { x: number; y: number; cor: number; borda: number; jeito: string; desde: number; semente: number }
 
 export class MarcasDeFilo {
@@ -39,14 +85,12 @@ export class MarcasDeFilo {
     for (const e of estado.entidades) {
       for (const z of e.criatura?.zonas ?? []) {
         if (z.ateTick <= tick) continue;
-        const c = ZONAS[z.tipo] ?? 0xffffff;
         const cx = (z.x + 0.5) * CELULA_PX;
         const cy = (z.y + 0.5) * CELULA_PX;
         const r = (z.raio + 0.5) * CELULA_PX;
-        // Nos 2 s do fim, enche do centro para a borda (o aviso de quando cai).
+        // Os avisos de impacto convergem nos últimos 2 s.
         const falta = Math.max(0, Math.min(1, (z.ateTick - tick) / 120));
-        g.circle(cx, cy, r).fill({ color: c, alpha: 0.1 }).stroke({ width: 2, color: c, alpha: 0.7 });
-        g.circle(cx, cy, r * (1 - 0.85 * falta)).fill({ color: c, alpha: 0.16 });
+        marcarZona(g, z.tipo, cx, cy, r, falta);
       }
     }
   }

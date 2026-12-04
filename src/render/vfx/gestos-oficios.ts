@@ -3,8 +3,8 @@
 // feito à mão: o Míssil guia acende a mira onde o Cataclismo vai cair; o Cadafalso ergue a forca sobre o preso; o Bote
 // fecha a mandíbula do lobo no agarrado. Só desenho.
 
-import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, cupula, feixe, ondaDeChoque, orbitar, relampago, tween } from './blocos';
-import { brasas, cintilar, faiscasMetal, fumacaEscura, nevoa, poeira } from './emissoes';
+import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, cupula, ondaDeChoque, orbitar, relampago, tween } from './blocos';
+import { brasas, faiscasMetal, fumacaEscura, nevoa, poeira } from './emissoes';
 import { acima, cercar, chover, CORES as K, emVolta, estourar, fechar, lancar, soltar, subir, type Gesto } from './gestos-base';
 import { elastica, sai } from './pincel';
 
@@ -20,8 +20,8 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   selo_da_cratera: (c, g) => { c.marca('rachadura', g.em.x, g.em.y, 0x2a1838, 2.4, 3000); circuloNoChao(c, () => g.em, 'runa0', 0xa080ff, 2.6, 1000, 0.4); c.tremor('leve'); },
   /** Rastro arcano: o projétil deixa um rastro de estrelas que o míssil segue. */
   rastro_arcano: (c, g) => { const de = g.de ?? g.em; for (let k = 1; k <= 5; k++) tween(c, { textura: 'cintilar', de: { x: de.x + ((g.em.x - de.x) * k) / 6, y: de.y + ((g.em.y - de.y) * k) / 6 }, s: [0.4, 0.1], a: [1, 0], cor: 0xd8c0ff, aditivo: true, ms: 500, atrasoMs: k * 40 }); },
-  /** Condutor: a linha da Descarga fica azul por um instante e o projétil corre por ela. */
-  condutor: (c, g) => { if (g.de) feixe(c, g.de, g.em, 0x9fd8ff, 0.35, 420); soltar(c, g.em, [cintilar(6)], K.gelo); },
+  /** O projétil que perfura desprende gelo onde passa pela vítima. */
+  condutor: (c, g) => { estourar(c, g.em, 'gelo', K.gelo, 3, .35, 210, .27); },
   /** Alvo imóvel: o preso ganha um alvo no chão, e a sombra do Cataclismo cresce sobre ele. */
   alvo_imovel: (c, g) => { circuloNoChao(c, () => g.em, 'mira_alvo', 0xff8060, 1.8, 700, 0); tween(c, { textura: 'choque', de: g.em, s: [0.4, 1.8], sy: [0.2, 0.9], a: [0, 0.7], cor: 0x200818, ms: 600, noChao: true }); },
   /** Pele elemental: o escudo se veste da cor da encarnação, em hexágonos que fecham. */
@@ -53,7 +53,7 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   /** Dupla carga: duas setas de vento, a segunda mais longa, empurram o alvo. */
   dupla_carga: (c, g) => { if (g.de) for (let k = 0; k < 2; k++) tween(c, { textura: 'arco_golpe', de: g.de, para: g.em, s: [0.7, 1.3 + k * 0.5], a: [0.9, 0], cor: 0xf0f0ff, aditivo: true, ms: 220, atrasoMs: k * 140 }); },
   /** Cadafalso: a forca se ergue sobre o preso e a lâmina desce. */
-  cadafalso: (c, g) => { brotar(c, acima(g.em, 0.2), 'feixe', 0x3a2a20, 1.6, 700); cair(c, g.em, 'lamina', 0xd83040, { altura: 3, ms: 220, tamanho: 1.5, atrasoMs: 300, aditivo: true }); },
+  cadafalso: (c, g) => { fechar(c, g.em, 'algema', K.aco, 2, .54, 260, .42); cair(c, g.em, 'lamina', 0xc49884, { altura: 2, ms: 175, tamanho: 1.1, atrasoMs: 210 }); },
   /** Coro de guerra: as ondas do grito e do brado se somam e chegam aos aliados. */
   coro_de_guerra: (c, g) => { const quem = g.de ?? g.em; for (let k = 0; k < 2; k++) ondaDeChoque(c, quem, k ? 0xff9a40 : 0xe8c06a, 1.6 + k * 0.8, 360 + k * 120, 'onda_som', false); },
   /** Muralha em marcha: o escudo racha em pedaços que voam para a frente com a investida. */
@@ -64,8 +64,8 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   desabamento: (c, g) => { cair(c, g.em, 'rocha', 0x8a7458, { altura: 2, ms: 260, tamanho: 2, inclinacao: 0.8, aoChegar: () => { ondaDeChoque(c, g.em, K.terra, 1.8, 360); c.tremor('forte'); } }); },
   /** Ferida aberta: a maldição entra pelo corte e escorre em gotas escuras. */
   ferida_aberta: (c, g) => { arcoDeGolpe(c, g.de, g.em, K.sangue, 1.2, -1); subir(c, g.em, 'gota_viva', 0x5a0a20, 4, -0.8, 700, 0.4, false); },
-  /** Céu que cai: o chão rachado puxa a chuva — riscos verticais finos sobre os derrubados. */
-  ceu_que_cai: (c, g) => { emVolta(g.em, 1, 5, 0).forEach((p, k) => { cair(c, p, 'feixe', 0xd8e0ff, { altura: 5, ms: 180, tamanho: 0.5, atrasoMs: k * 30, aditivo: true }); }); },
+  /** O tremor deixa a terra rachada sob a chuva da habilidade. */
+  ceu_que_cai: (c, g) => { c.marca('rachadura', g.em.x, g.em.y, 0x604c3e, .78, 550); soltar(c, g.em, [poeira(4)], K.terra); },
   /** Turbilhão: o giro vira funil e puxa tudo para o centro antes da nova. */
   turbilhao: (c, g) => { fechar(c, g.em, 'arco_golpe', 0xe8f4ff, 8, 2.2, 460, 0.7, () => { ondaDeChoque(c, g.em, 0xffffff, 2.2, 300); }); },
 
@@ -74,8 +74,8 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   alvo_da_chuva: (c, g) => { cercar(c, g.em, 'espinho', 0xd8c8a8, 8, 1.4, 0.6, 1200); },
   /** Silêncio marcado: o selo da marca fecha a boca do alvo, num risco que cruza. */
   silencio_marcado: (c, g) => { for (const rot of [0.8, -0.8]) tween(c, { textura: 'feixe', de: acima(g.em, 0.8), s: [0.9, 0.9], sy: [0.15, 0.15], a: [1, 0], rot: [rot, rot], cor: 0xff6050, aditivo: true, ms: 600 }); },
-  /** Rede de aço: as flechas da saraivada esticam fios de geada entre si. */
-  rede_de_aco: (c, g) => { const ps = emVolta(g.em, 1.2, 4, 0.3); ps.forEach((p, k) => { const q = ps[(k + 1) % ps.length] ?? p; feixe(c, p, q, 0xc8e8ff, 0.15, 600); }); },
+  /** A geada fecha em volta do alvo atingido pela saraivada. */
+  rede_de_aco: (c, g) => { fechar(c, g.em, 'gelo', 0xa4cede, 4, .5, 340, .35); },
   /** Calmaria: o vento para — penas pousam devagar em volta do arqueiro. */
   calmaria: (c, g) => { const quem = g.de ?? g.em; chover(c, quem, 'pena', 0xe8f4ff, 4, 0.8, 0.5); },
   /** Presa no laço: a mira fecha sobre quem a armadilha prendeu. */
@@ -92,8 +92,8 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   flechas_embebidas: (c, g) => { chover(c, g.em, 'espinho', 0x8fd14f, 5, 1, 0.5, (p) => { soltar(c, p, [nevoa(2)], K.veneno); }); },
   /** Pregado: uma flecha prega o preso no chão, o elo aperta. */
   pregado: (c, g) => { cair(c, g.em, 'espinho', 0xe0d8c8, { altura: 2, ms: 160, tamanho: 1.1, aditivo: false }); fechar(c, g.em, 'algema', 0xc8c0b0, 3, 0.8, 360, 0.5); },
-  /** Mira longa: o olho da tempestade estica a linha do feixe para mais longe. */
-  mira_longa: (c, g) => { if (g.de) feixe(c, g.de, { x: g.em.x + (g.em.x - g.de.x) * 0.5, y: g.em.y + (g.em.y - g.de.y) * 0.5 }, 0xfff2a0, 0.1, 500); },
+  /** A mira assinala o destino que a canalização alcançou. */
+  mira_longa: (c, g) => { tween(c, { textura: 'mira_alvo', de: g.em, s: [.85, .34], a: [.78, 0], cor: 0xe5c577, ms: 360 }); },
   /** Rastro: do marcado, uma pegada brilhante aponta o próximo da cadeia. */
   rastro_de_caca: (c, g) => { brotar(c, g.em, 'garra', 0xffa040, 0.6, 700, true); relampago(c, () => g.em, () => acima(g.em, -1.4), 0xffe070, 240, 0.4); },
   /** Silêncio estrondoso: a explosão sai muda — um anel claro sem som, e o tremor depois. */
@@ -116,8 +116,8 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   sangue_que_levanta: (c, g) => { soltar(c, g.em, [fumacaEscura(4)], K.sangue); brotar(c, g.em, 'mao_ossea', K.osso, 1, 800, false, 200); },
   /** Cinza fúnebre: a cinza da explosão assenta e vira o chão do campo. */
   cinza_funebre: (c, g) => { soltar(c, g.em, [nevoa(10), poeira(6)], 0x6a6070); circuloNoChao(c, () => g.em, 'hexagono', 0x5a5060, 2, 1200, 0.2); },
-  /** Legião: a ordem corre pelo chão até cada criatura, em linhas verdes. */
-  legiao: (c, g) => { const quem = g.de ?? g.em; for (const p of emVolta(quem, 1.8, 5, 0.1)) feixe(c, quem, p, 0x70e0a0, 0.12, 420); },
+  /** A ordem do Necromante ergue uma coroa de ossos sobre o comandante. */
+  legiao: (c, g) => { const quem = g.de ?? g.em; orbitar(c, () => quem, 'osso', K.osso, { n: 4, raio: .48, ms: 430, voltas: .23, tamanho: .34 }); },
   /** Ceifa presa: a foice prende o puxado — o cabo fica cravado no chão. */
   ceifa_presa: (c, g) => { tween(c, { textura: 'lamina', de: g.em, s: [1.6, 1.2], a: [1, 0], rot: [0.4, 0.4], cor: 0xa080d0, ms: 700 }); fechar(c, g.em, 'elo', 0x7a4fb0, 4, 1, 300, 0.4); },
   /** Passo fantasma: o recuo some dentro do véu, deixando só os olhos. */
@@ -142,8 +142,11 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   fera_curada: (c, g) => { chover(c, g.em, 'folha', 0x8fe08f, 3, 0.5, 0.6); arcoDeGolpe(c, g.de, g.em, 0x70e0a0, 1.1); },
   /** Olhar atento: o olho do falcão abre sobre o grupo e as folhas giram em volta. */
   olhar_atento: (c, g) => { const quem = g.de ?? g.em; tween(c, { textura: 'olho', de: acima(quem, 1.6), s: [0.4, 1], sy: [0.05, 0.9], a: [1, 0], cor: 0x8fe0c0, aditivo: true, ms: 700 }); orbitar(c, () => quem, 'folha', 0x8fe08f, { n: 3, raio: 1.2, ms: 900, voltas: 1, tamanho: 0.4 }); },
-  /** Trilha de caça: uma corda corre de armadilha a armadilha. */
-  trilha_de_caca: (c, g) => { if (g.de) feixe(c, g.de, g.em, 0xb09070, 0.1, 900); brotar(c, g.em, 'espinho', 0xa08060, 0.6, 500); },
+  /** O laço torna a fechar no ponto da armadilha rearmada. */
+  trilha_de_caca: (c, g) => {
+    tween(c, { textura: 'elo', de: g.em, noChao: true, s: [.8, .32], sy: [.64, .25], a: [.88, 0], cor: 0xb09070, ms: 430 });
+    brotar(c, g.em, 'espinho', 0xa08060, 0.5, 380);
+  },
   /** Bote: a mandíbula do lobo fecha sobre o agarrado. */
   bote: (c, g) => { for (const lado of [-1, 1]) tween(c, { textura: 'garra', de: acima(g.em, lado * 0.6), para: acima(g.em, 0), s: [1, 0.8], a: [1, 0], rot: [lado * 1.57, lado * 1.57], cor: 0xffffff, aditivo: true, ms: 200 }); },
   /** Clamor de cavalgada: a poeira da carga ecoa em ondas de som atrás dela. */
@@ -170,14 +173,13 @@ export const GESTOS_DOS_ELOS: Readonly<Record<string, Gesto>> = {
   preso_nao_desvia: (c, g) => { tween(c, { textura: 'algema', de: acima(g.em, 0.5), s: [0.6, 1.1], a: [1, 0], cor: 0xffe070, aditivo: true, ms: 380 }); },
   /** Fissuras: as trincas dos grãos se abrem todas ao mesmo tempo. */
   fissuras: (c, g) => { estourar(c, g.em, 'estilhaco', 0xffffff, 9, 1.2, 280, 0.4); c.tremor('leve'); },
-  /** Exposição herdada: o fio do feixe ainda brilha e o golpe entra por ele. */
-  exposicao_herdada: (c, g) => { if (g.de) feixe(c, g.de, g.em, g.cor, 0.2, 260); clarao(c, g.em, g.cor, 1.2); },
-  /** Cerco: os círculos que ficaram disparam de novo, em linhas finas até o alvo. */
-  cerco: (c, g) => { const de = g.de ?? g.em; for (const p of emVolta(de, 1.2, 4, Math.PI / 4)) feixe(c, acima(p, 0.6), g.em, g.cor, 0.15, 300); },
+  /** O novo golpe encontra a abertura deixada na vítima exposta. */
+  exposicao_herdada: (c, g) => { tween(c, { textura: 'olho', de: g.em, s: [.42, .68], sy: [.18, .39], a: [.88, 0], cor: g.cor, ms: 275 }); },
+  cerco: (c, g) => { fechar(c, g.em, 'elo', 0xb8a885, 4, .65, 295, .4); },
   /** Órbita carregada: a carga que girou em volta solta faíscas na salva. */
   orbita_carregada: (c, g) => { const de = g.de ?? g.em; orbitar(c, () => de, 'cintilar', g.cor, { n: 4, raio: 0.9, ms: 300, voltas: 1, tamanho: 0.4, aditivo: true }); },
   /** Ida e volta: a vida que voltou sai de novo, em gotas que vão até o alvo. */
   ida_e_volta: (c, g) => { if (g.de) for (let k = 0; k < 3; k++) tween(c, { textura: 'gota_viva', de: g.de, para: g.em, s: [0.4, 0.3], a: [1, 0.3], cor: K.vida, aditivo: true, ms: 300, atrasoMs: k * 60 }); },
-  /** Detonação: tudo o que estava preparado sobe em colunas. */
-  detonacao: (c, g) => { for (const p of emVolta(g.em, 1.2, 6, 0.2)) brotar(c, p, 'feixe', g.cor, 1, 420, true); ondaDeChoque(c, g.em, g.cor, 2, 360); },
+  /** As cargas explodem em estilhaços na área preparada. */
+  detonacao: (c, g) => { estourar(c, g.em, 'estilhaco', g.cor, 6, 1.2, 280, .35); ondaDeChoque(c, g.em, g.cor, 1.4, 320); },
 };

@@ -5,7 +5,7 @@
 import { RUNAS, TRACO_RUNA } from '../runas';
 import type { TexturaRica } from './texturas';
 import { branco, C, cinza, LADO_RICO, radial, sorteador, type C2D } from './pintura-base';
-import { alma, arcoGolpe, asa, choque, cintilar, circuloRunico, clarao, cranio, espinho, estilhaco, feixe, folha, garra, geada, gelo, gotaViva, hexagono, lamina, mancha, maoOssea, miraAlvo, olho, ondaSom, osso, pena, rachadura, rocha, runa } from './pintura-formas';
+import { alma, arcoGolpe, asa, choque, cintilar, circuloRunico, clarao, cranio, espinho, estilhaco, feixe, folha, garra, geada, gelo, gotaViva, hexagono, lamina, mancha, maoOssea, miraAlvo, olho, ondaSom, osso, pena, poca, rachadura, rocha, runa } from './pintura-formas';
 
 export { LADO_RICO };
 
@@ -285,7 +285,7 @@ export function desenharTextura(g: C2D, nome: TexturaRica): void {
     case 'poca_sangue':
       { mancha(g, 17, 255, 220, 9); return; }
     case 'poca_veneno':
-      { mancha(g, 29, 255, 235, 4); return; }
+      { poca(g); return; }
     case 'asa':
       { asa(g); return; }
     default:

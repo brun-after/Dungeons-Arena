@@ -59,8 +59,10 @@ function silhueta(c: CenaVfx, a: Acerto, s: Spec, esc: number): void {
       ondaDeChoque(c, a.ate, cor, 0.8 * esc, 320);
       break;
     case 'estocada':
-      if (a.de) feixe(c, a.de, a.ate, cor, 0.5 * esc, 200);
-      clarao(c, a.ate, cor, 0.8 * esc, 120);
+      if (a.de) {
+        const r = angulo(c, a.de, a.ate) + Math.PI / 2;
+        tween(c, { textura: 'lamina', de: a.ate, s: [.18, .11], sy: [.78 * esc, .32], a: [.9, 0], rot: [r, r], cor, ms: 145 });
+      }
       break;
     case 'tremor':
       c.marca('rachadura', a.ate.x, a.ate.y, 0x5a4636, 0.9 * esc, 900);
@@ -165,7 +167,7 @@ const SPECS: Readonly<Record<string, Spec>> = {
   arma_arcoguerra: arco(0x922b21, [brasas(5), em({ textura: 'estilhaco', quantidade: 3, vidaMs: [260, 400], velocidade: [80, 160], gravidade: 200, escala: [0.3, 0.2], alpha: [1, 0], raio: 3, cor: 0xbdc3c7, giro: [-8, 8] })]),
   arma_arcocaca: arco(0x7d6608, [penas(3)]),
   // Mago.
-  arma_tomo: tomo(0x9b8cff, 'feixe', [em({ textura: 'faisca', quantidade: 4, vidaMs: [160, 260], velocidade: [80, 160], escala: [0.4, 0.15], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xd6eaf8 })]),
+  arma_tomo: tomo(0x9b8cff, 'runa', [em({ textura: 'cristal', quantidade: 3, vidaMs: [160, 260], velocidade: [45, 90], escala: [0.27, 0.1], alpha: [0.9, 0], raio: 3, cor: 0xb0a3df })]),
   arma_codice: tomo(0xf39c12, 'runa', [brasas(4)], false),
   arma_mares: tomo(0x5dade2, 'onda', [gotas(8, 0x5dade2)], false),
   arma_estelar: { ...tomo(0xf7dc6f, 'orbe', [estrelas(4, 0xf7dc6f)]), corpo: dardo(0xf7dc6f, 1.1) },

@@ -7,7 +7,8 @@ import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { centroDaCelula, type Projecao } from './projecao';
-import { aspectoDoCampo, desenharMuralha } from './campos-comuns';
+import { desenharMuralha } from './campos-comuns';
+import { PisosDosCampos } from './pisos-dos-campos';
 import { desenharFormaCombo } from './desenhos-combo';
 
 export const VISUAIS_COMBO = new Map(dados.combos.map((c) => [c.id, c.visual]));
@@ -15,7 +16,11 @@ interface Ativo { id: string; x: number; y: number; ox: number; oy: number; ax: 
 export class CamadaCombosTaticos {
   private readonly g = new Graphics();
   private ativos: Ativo[] = [];
-  constructor(camada: Container, private readonly projecao: () => Projecao, private readonly reduzido: () => boolean, private readonly simples: () => boolean, private readonly limite = 24, private readonly particulas?: SistemaParticulas) { camada.addChild(this.g); }
+  private readonly pisos: PisosDosCampos;
+  constructor(camada: Container, private readonly projecao: () => Projecao, private readonly reduzido: () => boolean, private readonly simples: () => boolean, private readonly limite = 24, private readonly particulas?: SistemaParticulas, chao = camada) {
+    this.pisos = new PisosDosCampos(chao);
+    camada.addChild(this.g);
+  }
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number): void {
     bus.on('comboFeito', (ev) => {
       const ator = estado().entidades.find((e) => e.id === ev.id);
@@ -31,35 +36,12 @@ export class CamadaCombosTaticos {
   desenhar(estado: EstadoJogo, agora: number): void {
     const g = this.g.clear();
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
-    for (const c of estado.camposTaticos ?? []) {
-      if (c.ateTick <= estado.tick) continue;
-      const p = projetar(c.x, c.y);
-      if (c.tipo === 'muralha') {
-        desenharMuralha(g, c.habilidadeId, p.x, p.y);
-      } else {
-        const { forma, cor } = aspectoDoCampo(c);
-        // Contorno celular mostra o alcance de gameplay, inclusive em qualidade mínima.
-        for (let y = -c.raio; y <= c.raio; y++) for (let x = -c.raio; x <= c.raio; x++) {
-          const a = this.projecao().projetar((c.x + x) * 48, (c.y + y) * 48);
-          const b = this.projecao().projetar((c.x + x + 1) * 48, (c.y + y) * 48);
-          const z = this.projecao().projetar((c.x + x + 1) * 48, (c.y + y + 1) * 48);
-          const d = this.projecao().projetar((c.x + x) * 48, (c.y + y + 1) * 48);
-          if (forma === 'fissuras') {
-            const meio = projetar(c.x+x,c.y+y);
-            const altura = this.reduzido() ? 5 : 5 + 2 * Math.sin(agora / 200 + x + y);
-            g.moveTo(meio.x-4,meio.y).lineTo(meio.x-2,meio.y-altura).stroke({ color: cor, alpha: .65, width: 1.5 });
-          }
-          g.poly([a.x,a.y,b.x,b.y,z.x,z.y,d.x,d.y]).fill({ color: cor, alpha: .07 }).stroke({ color: cor, alpha: .3, width: 1 });
-        }
-        if (c.habilidadeId === 'nevoa_venenosa') {
-          for (const deslocamento of [-0.48, 0, 0.48]) {
-            const q = projetar(c.x + deslocamento, c.y - deslocamento * 0.35);
-            const sobe = this.reduzido() ? 0 : 2 * Math.sin(agora / 440 + deslocamento * 6);
-            g.ellipse(q.x, q.y - 3 + sobe, 15, 7).fill({ color: 0x8dbf7d, alpha: 0.25 });
-          }
-        }
-        desenharFormaCombo(g, forma, p.x, p.y, 18, forma === 'espiral' && !this.reduzido() ? agora / 900 : 0, cor, .75);
-      }
+    const campos = estado.camposTaticos ?? [];
+    this.pisos.desenhar(campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples());
+    const paredes = campos.filter(c => c.tipo === 'muralha' && c.ateTick > estado.tick);
+    paredes.sort((a,b) => projetar(a.x,a.y).y - projetar(b.x,b.y).y);
+    for (const c of paredes) {
+      desenharMuralha(g, c.habilidadeId, c.x, c.y, projetar);
     }
     this.ativos = this.ativos.filter((a) => agora - a.inicio < (VISUAIS_COMBO.get(a.id)?.duracaoMs ?? 800));
     for (const a of this.ativos) {
@@ -80,5 +62,5 @@ export class CamadaCombosTaticos {
       }
     }
   }
-  destruir(): void { this.g.destroy(); this.ativos = []; }
+  destruir(): void { this.pisos.destruir(); this.g.destroy(); this.ativos = []; }
 }

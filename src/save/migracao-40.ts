@@ -33,6 +33,7 @@ export function semSkillsDoLegado(b: Objeto, legado: ReadonlyMap<string, string>
   let devolvidos = 0;
   const conhecidas: unknown[] = [];
   const vistas = new Set<string>();
+  const nativas = new Set(conhecidasBrutas.filter(ehObjeto).map(c => c.id).filter(id => !antiga(id) && !saiu(id)));
   for (const c of conhecidasBrutas) {
     if (!ehObjeto(c) || typeof c.id !== 'string' || saiu(c.id)) continue;
     const rank = typeof c.rank === 'number' && Number.isFinite(c.rank) ? Math.max(1, Math.round(c.rank)) : 1;
@@ -42,7 +43,7 @@ export function semSkillsDoLegado(b: Objeto, legado: ReadonlyMap<string, string>
     }
     devolvidos += rank - 1;
     const id = String(novo(c.id));
-    if (vistas.has(id)) continue;
+    if (vistas.has(id) || nativas.has(id)) continue;
     vistas.add(id);
     conhecidas.push({ id, rank: 1, caminhos: [] });
   }

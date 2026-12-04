@@ -2,13 +2,13 @@ import type { Habilidade } from '../../combat/habilidades';
 import { ehPosturaElemental } from '../../combat/posturas-elementais';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
-import { brotar, clarao, feixe, ondaDeChoque, tween } from './blocos';
+import { brotar, clarao, ondaDeChoque, tween } from './blocos';
 import type { Acerto, AreaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { em } from './emissoes';
 import type { TexturaRica } from './texturas';
 import { visualDe } from '../visual-habilidade';
-import { areaDoLivro } from './gestos-dos-livros';
+import { areaDoLivro, saltoDoLivro } from './gestos-dos-livros';
 import { corpoLeveDoLivro } from '../corpos-livros-comuns';
 import { areaGerada, contatoGerado } from './geradas';
 
@@ -45,8 +45,8 @@ export function prepararPostura(d: DiretorVfx, id: string, p: P): boolean {
 // Estes gestos têm um momento ou destinatário próprio, descrito pelos eventos abaixo.
 const GESTOS_DE_RESULTADO = new Set(['muro', 'campo', 'armadilha', 'marca', 'prisao', 'amarra', 'escudo', 'maldicao', 'cura', 'dreno', 'feixe', 'fio', 'recuo', 'investida', 'invocar', 'detonar']);
 export function usaGestoGenerico(h: Habilidade, nucleo: string): boolean {
-  if (['nova_fisico', 'nova_sagrado', 'explosao_fisico', 'chuva_fisico', 'chuva_raio', 'rastro_gelo', 'grito_fisico', 'grito_sagrado', 'lance_terra', 'lance_gelo', 'lance_raio'].includes(h.id)) return false;
-  return !GESTOS_DE_RESULTADO.has(nucleo) && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas' && !ehPosturaElemental(h.id)
+  if (['nova_fisico', 'nova_sagrado', 'nova_terra', 'explosao_fisico', 'chuva_fisico', 'chuva_raio', 'rastro_gelo', 'grito_fisico', 'grito_sagrado', 'lance_terra', 'lance_gelo', 'lance_raio'].includes(h.id)) return false;
+  return !GESTOS_DE_RESULTADO.has(nucleo) && nucleo !== 'chuva' && h.id !== 'lance_trevas' && h.id !== 'rastro_fogo' && h.id !== 'postura_trevas' && !ehPosturaElemental(h.id)
     && !(nucleo === 'fragmentos' && h.entrega?.corpo !== 'graos');
 }
 
@@ -58,10 +58,6 @@ export function areaPelaSimulacao(h: Habilidade, nucleo?: string): boolean {
 /** Sinal breve em cada célula da área confirmada. O ponto de impacto não deixa um terreno jogável fictício. */
 export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolean {
   if (areaDoLivro(d, h.id, area)) return true;
-  if (h.id === 'prisao_terra') {
-    for (const p of area.celulas) ondaDeChoque(d.cena(), p, area.cor, .35, 240);
-    return true;
-  }
   if (h.tags.includes('gerada')) {
     areaGerada(d.cena(),h,area);
     return true;
@@ -83,7 +79,8 @@ export function areaDaComum(d: DiretorVfx, h: Habilidade, area: AreaVfx): boolea
   }
   if (h.id === 'chuva_veneno' || h.id === 'grito_trevas' || h.id === 'nova_sagrado') return true;
   if (nucleoDe(h.id) === 'detonar') {
-    brotar(d.cena(), area.mira, 'feixe', area.cor, 1, 370, true);
+    const textura = h.elemento === 'fogo' ? 'chama0' : h.elemento === 'trevas' ? 'fumaca2' : 'estilhaco';
+    brotar(d.cena(), area.mira, textura, area.cor, 1, 370, h.elemento === 'fogo');
     return true;
   }
   return false;
@@ -103,8 +100,12 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
   if (ehPosturaElemental(h.id)) return true;
   if (ev.falha || ev.imune || ev.absorveu) return true;
   const c = d.cena();
+  if (h.id === 'amarra_vento') {
+    if (ev.dano > 0) tween(c, { textura: 'corte', de: a.ate, cor: a.cor, s: [.46, .24], a: [.76, 0], rot: [.5, 1.6], ms: 210 });
+    return true;
+  }
   if (corpoLeveDoLivro(h.id)) {
-    if (ev.saltoDeId && a.de) feixe(c, a.de, a.ate, a.cor, .09, 130);
+    if (ev.saltoDeId && a.de) saltoDoLivro(c, h.elemento, a.de, a.ate, a.cor);
     const textura = h.id === 'fragmentos_vento' ? 'pena' : h.id === 'circulo_sagrado' ? 'runa0' : 'elo';
     for (const lado of [-1, 1]) tween(c, { textura, de: a.ate, para: { x: a.ate.x + lado * .18, y: a.ate.y }, s: [.37, .17], a: [.75, 0], rot: [lado * .4, lado * .9], cor: a.cor, ms: 180 });
     return true;
@@ -114,15 +115,16 @@ export function acertoDaComum(d: DiretorVfx, h: Habilidade, nucleo: string | und
     return true;
   }
   if (ev.saltoDeId && a.de) {
-    feixe(c, a.de, a.ate, a.cor, .12, 190);
-    clarao(c, a.ate, a.cor, .6, 135);
+    saltoDoLivro(c, h.elemento, a.de, a.ate, a.cor);
     return true;
   }
   if (h.id === 'cura_trevas') return false; // A assinatura conserva as quatro gotas que voltam.
   if (h.id === 'grito_trevas' || areaPelaSimulacao(h, nucleo) || nucleo === 'prisao' || nucleo === 'maldicao' || nucleo === 'dreno' || h.id === 'chuva_veneno' || h.id === 'nova_sagrado' || h.id === 'explosao_sagrado') {
     if (ev.dano > 0) {
-      if (nucleo === 'dreno' && a.de) feixe(c, a.de, a.ate, a.cor, .12, 160);
-      clarao(c, a.ate, a.cor, .75, 170);
+      if (nucleo === 'dreno' || nucleo === 'maldicao') {
+        const textura = h.elemento === 'veneno' ? 'bolha' : h.elemento === 'psiquico' ? 'olho' : h.elemento === 'trevas' ? 'alma' : 'runa2';
+        brotar(c, a.ate, textura, a.cor, .52, 230);
+      } else clarao(c, a.ate, a.cor, .75, 170);
     }
     if (ev.cura > 0) {
       if (h.id === 'cura_fogo') {
@@ -156,6 +158,7 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
     const h = buscar(id), p = pos(ev.alvoId);
     if (!h || !p) return;
     const n = nucleoDe(id), cor = visualDe(h).cor;
+    if (id === 'amarra_vento' && ev.tipo === 'sem_movimento') return; // Os anéis já acompanham os pés da presa.
     if (ev.tipo === 'escudo') { d.nucleo('escudo', { de: null, em: p, cor, raio: 0 }); return; }
     const textura = TRACOS[ev.tipo];
     if (!textura || !['amarra', 'prisao', 'maldicao', 'marca', 'grito', 'postura', 'escudo', 'cura'].includes(n)) return;
@@ -179,7 +182,9 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
     if (n === 'recuo') {
       const textura = id === 'recuo_fisico' ? 'fumaca1' : id === 'recuo_gelo' ? 'geada' : 'alma';
       tween(d.cena(), { textura, de, s: [.75, 1], a: [.8, 0], noChao: id === 'recuo_gelo', cor, ms: 400 });
-      if (id === 'recuo_gelo') feixe(d.cena(), de, em, cor, .11, 220);
+      if (id === 'recuo_gelo') {
+        for (const t of [.25, .55, .8]) tween(d.cena(), { textura: 'geada', de: { x: de.x+(em.x-de.x)*t, y: de.y+(em.y-de.y)*t }, s: [.3,.13], a:[.72,0], cor, noChao:true, ms:240 });
+      }
     } else {
       d.nucleo(n, { de, em, cor, raio: 0 });
       if (id === 'investida_fogo' || id === 'investida_terra') {
@@ -205,7 +210,8 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
       const k = `${p.x},${p.y}`;
       if (vistos.has(k)) continue;
       vistos.add(k);
-      brotar(d.cena(), p, 'feixe', visualDe(h).cor, .7, 280, true);
+      const textura = h.elemento === 'fogo' ? 'brasa' : h.elemento === 'trevas' ? 'alma' : 'estilhaco';
+      brotar(d.cena(), p, textura, visualDe(h).cor, .7, 280);
     }
   });
 }

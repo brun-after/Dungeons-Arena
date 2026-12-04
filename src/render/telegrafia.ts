@@ -1,13 +1,15 @@
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
-import { corpoDaEntrega } from './materia-da-entrega';
+import { corpoDaEntrega, desenharPecaDoLivro } from './materia-da-entrega';
+import { vooDeMateria } from './materia-em-voo';
+import { pontoDaChuva } from '../combat/mira-da-chuva';
 import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
 import { teiaNaLuz } from '../combat/visibilidade-teia';
 import { celulasDoFenomeno } from '../combat/fusao/figura';
 // Telegrafia no chão e projéteis (§1.3 pilar 2, §2.6): toda ação ofensiva mostra, durante a
-// conjuração, onde vai cair — área com preenchimento que cresce até o impacto, linha de mira
-// para golpe e projétil — e o projétil fica visível durante a viagem. Só lê o estado.
+// conjuração, onde vai cair. Uma área se enche até o impacto; um alvo individual recebe um aviso nos pés.
+// Depois do lançamento, o projétil fica visível durante a viagem. Só lê o estado.
 // Marco 13 (14/10/2026): a telegrafia do chão segue a matriz do plano; o projétil, em pé, é projetado.
 // Marco 14 (14/10/2026): a habilidade vem pela chave da ação; linha, cone e ao redor desenham as mesmas células
 // que a simulação atinge (combat/formas.ts); as de suporte ficam na cor própria.
@@ -15,8 +17,7 @@ import { celulasDoFenomeno } from '../combat/fusao/figura';
 // (render/formas-visuais.ts): preenchimento suave na cor do elemento, borda na cor da equipe e o miolo crescendo até
 // o impacto. "Mostrar a área exata" (Configurações) desenha as células por cima.
 // Marco 11A (16/10/2026, D-066): com partículas ligadas, nada de forma plana — a área enche de luz na cor do elemento
-// (mais densa conforme o impacto chega), o contorno é feito de pontos na cor de quem ataca, a mira é um fio de
-// partículas e o projétil é um núcleo de luz. As formas desenhadas ficam só para a qualidade sem partículas.
+// (mais densa conforme o impacto chega) e o contorno é feito de pontos na cor de quem ataca.
 
 import { naRunaDaSkill } from './vfx/transmutacao';
 import { retratoDaMistura, trocaDaMistura } from './vfx/manifestacao-mistura';
@@ -32,7 +33,7 @@ import { relacao } from '../modos/relacao';
 import { CELULA_PX } from './camera-calculo';
 import { contornoDaArea, escalarContorno, type Contorno } from './formas-visuais';
 import type { SistemaParticulas } from './particulas';
-import { centroDaCelula, type Projecao } from './projecao';
+import { centroDaCelula, centroNoChao, type Projecao } from './projecao';
 import { visualDe } from './visual-habilidade';
 import { ASSINATURAS } from './vfx/assinaturas';
 import { assinaturaDe } from './vfx/resolver';
@@ -40,7 +41,6 @@ import type { Celula } from '../core/comandos';
 
 /** De quanto em quanto tempo cada ação solta as partículas da telegrafia. */
 const INTERVALO_TELEGRAFO_MS = 70;
-const INTERVALO_MIRA_MS = 90;
 
 const sortear = <T>(lista: readonly T[]): T | undefined => lista[Math.floor(Math.random() * lista.length)];
 
@@ -82,6 +82,21 @@ export class CamadaTelegrafia {
     const chao = this.chao.clear();
     const voo = this.voo.clear();
     const local = estado.entidades.find((e) => e.id === idLocal);
+    if (local?.miraChuva) {
+      const mira = local.miraChuva;
+      const centro = pontoDaChuva(estado, ctx, local, mira);
+      const proj = this.projecao();
+      const ponto = (x: number, y: number) => centroNoChao(proj, x, y);
+      const r = mira.raio + 0.5;
+      for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+        const x = Math.max(-0.5, Math.min(ctx.fase.largura - 0.5, centro.x + dx * r));
+        const y = Math.max(-0.5, Math.min(ctx.fase.altura - 0.5, centro.y + dy * r));
+        const a = ponto(x - dx * 0.48, y), b = ponto(x, y), c = ponto(x, y - dy * 0.48);
+        chao.moveTo(a.x, a.y).lineTo(b.x, b.y).lineTo(c.x, c.y).stroke({ color: 0xffdf93, width: 3 });
+      }
+      const p = ponto(centro.x, centro.y);
+      chao.circle(p.x, p.y, 7).stroke({ color: 0xffdf93, width: 2.6 });
+    }
     const tickVisual = estado.tick + alpha;
     for (const a of estado.armadilhas) {
       if (a.habilidadeId !== 'armar_teia') continue;
@@ -179,18 +194,19 @@ export class CamadaTelegrafia {
           for (const c of celulas) chao.rect(c.x * CELULA_PX + 2, c.y * CELULA_PX + 2, CELULA_PX - 4, CELULA_PX - 4).stroke({ width: 1, color: cor, alpha: 0.6 });
         }
       } else {
-        const ox = (e.x + 0.5) * CELULA_PX;
-        const oy = (e.y + 0.5) * CELULA_PX;
         const alvo = a.alvoId ? estado.entidades.find((x) => x.id === a.alvoId) : undefined;
-        const tx = ((alvo?.x ?? a.alvoX) + 0.5) * CELULA_PX;
-        const ty = ((alvo?.y ?? a.alvoY) + 0.5) * CELULA_PX;
-        if (p) {
-          // A mira em partículas: um fio de pontos de quem ataca até o alvo.
-          if (vez(a.acaoId, INTERVALO_MIRA_MS)) p.emitir('mira', e.x, e.y, cor, { x: alvo?.x ?? a.alvoX, y: alvo?.y ?? a.alvoY });
-          vistas.add(a.acaoId);
-          continue;
+        const x = alvo?.x ?? a.alvoX, y = alvo?.y ?? a.alvoY;
+        const centro = centroNoChao(this.projecao(), x, y);
+        const rumo = Math.atan2(e.y - y, e.x - x);
+        const raio = CELULA_PX * (0.49 - 0.14 * fracao);
+        // Os arcos se fecham sobre a presa. A abertura maior olha para quem está conjurando.
+        for (const lado of [-1, 1]) {
+          const ang = rumo + lado * Math.PI * 0.60;
+          const abertura = 0.58 + fracao * 0.47;
+          chao.moveTo(centro.x + raio * Math.cos(ang - abertura), centro.y + raio * Math.sin(ang - abertura))
+            .arc(centro.x, centro.y, raio, ang - abertura, ang + abertura)
+            .stroke({ width: 1.6, color: cor, alpha: 0.48 + 0.34 * fracao });
         }
-        chao.moveTo(ox, oy).lineTo(tx, ty).stroke({ width: 2, color: cor, alpha: 0.35 + 0.5 * fracao });
       }
     }
 
@@ -202,7 +218,7 @@ export class CamadaTelegrafia {
     const particulas = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     for (const p of estado.projeteis) {
       if ((p.var?.esperaAte ?? 0) > estado.tick || (p.saiEm ?? 0) > estado.tick) continue;
-      if (ehArmadilhaDeLivro(p.habilidadeId) || p.rota && (corpoDaEntrega(p.habilidadeId) || p.habilidadeId === 'chuva_de_flechas' && p.rota.tipo === 'queda')) continue;
+      if (ehArmadilhaDeLivro(p.habilidadeId) || vooDeMateria(p) || p.rota && corpoDaEntrega(p.habilidadeId)) continue;
       const avanco = (p.velocidade * alpha * DT_MS) / 1000;
       const c = centroDaCelula(p.x + p.dirX * avanco, p.y + p.dirY * avanco);
       const { x, y: yChao } = proj.projetar(c.x, c.y);
@@ -215,6 +231,10 @@ export class CamadaTelegrafia {
       const visual = hab ? visualDe(hab) : null;
       const forma = visual?.projetil ?? 'orbe';
       const flecha = tipoDaFlecha(p.habilidadeId);
+      if (p.habilidadeId === 'prisao_terra') {
+        desenharPecaDoLivro(voo, p.habilidadeId, {x,y}, {x:atras.x,y:atras.y-altura}, 0);
+        continue;
+      }
       if (p.habilidadeId === 'basico_serrilhado') {
         desenharSerrilhado(voo, x, y, tickVisual * DT_MS * .0039 * 2 * Math.PI);
         continue;

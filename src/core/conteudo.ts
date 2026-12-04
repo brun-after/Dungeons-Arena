@@ -88,6 +88,8 @@ export interface Conteudo {
   habilidades: Catalogo<Habilidade>;
   /** Marco 14: as definições (camadas, ranks e evoluções) e os moldes de caminho. */
   definicoes: Catalogo<DefinicaoHabilidade>;
+  ingredientesAntigos: Catalogo<DefinicaoHabilidade>;
+  magiasRetiradas: ReadonlyMap<string, string>;
   caminhos: Catalogo<Caminho>;
   presets: Catalogo<PresetInimigo>;
   /** Marco 48 (20/11/2026, D-193): as naturezas das criaturas (fraquezas, imunidades e reações aos estados). */
@@ -210,6 +212,8 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   const skills = ehObjeto(fontes.skills) && Array.isArray(fontes.skills.habilidades)
     ? { ...fontes.skills, habilidades: [...(fontes.skills.habilidades as unknown[]), ...nu.habilidades] } : fontes.skills;
   const h = lerHabilidades(skills);
+  const ingredientesAntigos = lerHabilidades({ habilidades: nu.ingredientesAntigos });
+  h.erros.push(...ingredientesAntigos.erros);
   const ul = lerUltimates(fontes.ultimates);
   const si = lerSintonia(fontes.sintonia);
   const sg = lerSinergias(fontes.sinergias);
@@ -367,6 +371,8 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     conteudo: {
       habilidades,
       definicoes: h.definicoes,
+      ingredientesAntigos: ingredientesAntigos.definicoes,
+      magiasRetiradas: nu.retiradas,
       caminhos: cm.caminhos,
       presets: p.presets,
       naturezas: nt.naturezas,

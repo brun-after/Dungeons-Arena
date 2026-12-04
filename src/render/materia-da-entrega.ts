@@ -4,7 +4,7 @@ import { corpoLeveDoLivro } from './corpos-livros-comuns';
 type Ponto = { x: number; y: number };
 
 export function corpoDaEntrega(id: string): boolean {
-  return id === 'explosao_fisico' || id === 'fragmentos_gelo' || id === 'chuva_raio' || id === 'chuva_fisico' || id === 'lance_raio' || id === 'lance_gelo' || id === 'lance_terra' || corpoLeveDoLivro(id);
+  return id === 'prisao_terra' || id === 'explosao_fisico' || id === 'fragmentos_gelo' || id === 'chuva_raio' || id === 'chuva_fisico' || id === 'lance_raio' || id === 'lance_gelo' || id === 'lance_terra' || corpoLeveDoLivro(id);
 }
 
 export function desenharPecaDoLivro(g: Graphics, id: string, p: Ponto, anterior: Ponto, fase: number): boolean {
@@ -12,11 +12,15 @@ export function desenharPecaDoLivro(g: Graphics, id: string, p: Ponto, anterior:
     arcoEletrico(g, { x: p.x - 7, y: p.y - 34 }, p, 0xdfb64c, fase);
     return true;
   }
-  if (id !== 'chuva_fisico' && id !== 'lance_terra' && id !== 'lance_gelo') return false;
+  if (id !== 'prisao_terra' && id !== 'chuva_fisico' && id !== 'lance_terra' && id !== 'lance_gelo') return false;
   const a = Math.atan2(p.y - anterior.y, p.x - anterior.x);
   const u = Math.cos(a), v = Math.sin(a);
   const ponto = (frente: number, lado: number): [number, number] => [p.x + u*frente - v*lado, p.y + v*frente + u*lado];
-  if (id === 'lance_terra') {
+  if (id === 'prisao_terra') {
+    g.moveTo(...ponto(-9,3)).quadraticCurveTo(...ponto(-6,0),...ponto(1,0)).stroke({width:1.8,color:0x795c3c});
+    g.poly([...ponto(-3,1),...ponto(-1,-2),...ponto(5,-3),...ponto(3,1)]).fill(0x938054).stroke({width:1,color:0x4c4936});
+    g.poly([...ponto(-2,0),...ponto(-5,-4),...ponto(-7,-5),...ponto(-6,-1)]).fill(0x859060);
+  } else if (id === 'lance_terra') {
     g.poly([...ponto(-9,-4), ...ponto(-2,-9), ...ponto(8,-5), ...ponto(10,3), ...ponto(3,8), ...ponto(-7,6)]).fill(0x876b50).stroke({ width: 1.6, color: 0x45382c });
     g.poly([...ponto(-7,-3), ...ponto(-2,-7), ...ponto(6,-4), ...ponto(1,0)]).fill(0xb49b77);
   } else {

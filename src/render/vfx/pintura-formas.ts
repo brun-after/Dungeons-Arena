@@ -550,6 +550,33 @@ export function mancha(g: C2D, semente: number, miolo: number, borda: number, re
   }
 }
 
+/** Película de líquido com menisco, reflexos quebrados e respingos. O atlas recebe a cor no impacto. */
+export function poca(g: C2D): void {
+  const r = sorteador(233);
+  g.beginPath();
+  for (let i = 0; i <= 64; i++) {
+    const a = i * Math.PI / 32;
+    const raio = 21 + Math.sin(3*a + 0.7)*3.3 + Math.cos(5*a)*2.6 + Math.sin(8*a+0.5)*1.2;
+    const x = C + Math.cos(a)*raio, y = C + Math.sin(a)*raio*0.84;
+    if (i === 0) g.moveTo(x,y); else g.lineTo(x,y);
+  }
+  g.closePath();
+  g.fillStyle = radial(g, C-4, C-3, 31, [[0, cinza(110,0.92)], [0.6,cinza(153,0.85)], [0.86,cinza(213,0.77)], [1,cinza(220,0.28)]]);
+  g.fill(); g.strokeStyle = cinza(196,0.58); g.lineWidth = 1.2; g.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = r()*Math.PI*2, d = Math.sqrt(r()) * 16;
+    const x = C+Math.cos(a)*d, y = C+Math.sin(a)*d*0.8, tamanho = 1.3+r()*2.1;
+    g.beginPath(); g.ellipse(x,y,tamanho*1.5,tamanho,0.27,0,Math.PI*2);
+    g.fillStyle = cinza(78,0.55); g.fill();
+    g.beginPath(); g.ellipse(x,y,tamanho*1.5,tamanho,0.27,3.4,5.1); g.strokeStyle = branco(0.68); g.lineWidth = 1; g.stroke();
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = r()*Math.PI*2;
+    g.beginPath(); g.ellipse(C+Math.cos(a)*27,C+Math.sin(a)*23,1+r()*1.2,1,0,0,Math.PI*2);
+    g.fillStyle = cinza(183,0.66); g.fill();
+  }
+}
+
 export function geada(g: C2D): void {
   mancha(g, 71, 255, 230, 0);
   const r = sorteador(73);

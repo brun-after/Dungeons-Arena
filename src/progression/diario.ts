@@ -9,7 +9,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import type { Entidade } from '../entities/entidade';
 import { bonusAtivos } from './conjuntos';
 import { variacoesDeItem } from './gerar-item-base';
-import { definicaoDe } from '../combat/compilar-habilidade';
+import { ingredienteDaReceita } from '../combat/compilar-habilidade';
 import { assinaturaDaFusao } from '../combat/fusao/fundir';
 
 // Marco 26 (26/10/2026, D-111): as sinergias passivas (data/sinergias.json) também entram.
@@ -104,7 +104,7 @@ export function registrarDescobertas(estado: EstadoJogo, ctx: ContextoSimulacao,
       }
       case 'fusaoCriada': {
         const quem = porId(ev.id);
-        const a = quem ? assinaturaDaFusao(ctx, ev.habilidadeId, (p) => definicaoDe(ctx, p)) : null;
+        const a = quem ? assinaturaDaFusao(ctx, ev.habilidadeId, (p) => ingredienteDaReceita(ctx, p)) : null;
         if (quem && a) anotar(estado, quem, `fusao:${a.id}`, saida);
         break;
       }

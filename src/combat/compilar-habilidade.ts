@@ -361,9 +361,14 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
 /** O contexto que a resolução precisa (conteúdo e regras de rank). */
 export type ContextoHabilidades = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
 
+/** Uma receita já gravada continua a produzir a magia mesmo após a retirada de um ingrediente. */
+export function ingredienteDaReceita(ctx: ContextoHabilidades, id: string): DefinicaoHabilidade | null {
+  return ctx.conteudo.definicoes.get(id) ?? ctx.conteudo.ingredientesAntigos.get(id) ?? gerarDefinicao(id, ctx);
+}
+
 /** A definição do catálogo ou, para os ids `g_`, a gerada pela semente; Marco 50 (D-196): para os `f__`, a da receita. */
 export function definicaoDe(ctx: ContextoHabilidades, id: string): DefinicaoHabilidade | null {
-  return ctx.conteudo.definicoes.get(id) ?? gerarDefinicao(id, ctx) ?? definicaoDaFusaoMemo(ctx, id, (p) => ctx.conteudo.definicoes.get(p) ?? gerarDefinicao(p, ctx));
+  return ctx.conteudo.definicoes.get(id) ?? gerarDefinicao(id, ctx) ?? definicaoDaFusaoMemo(ctx, id, p => ingredienteDaReceita(ctx, p));
 }
 
 const memoria = new WeakMap<object, WeakMap<object, Map<string, Habilidade | null>>>();

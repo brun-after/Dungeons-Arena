@@ -1,5 +1,47 @@
 # Direção de arte e jogabilidade das habilidades sem fusão
 
+## Revisão dos feixes e das áreas persistentes
+
+Na versão anterior, a conjuração de Praga ligava a mira ao alvo, e o gesto de maldição desenhava um risco branco na mão. Pântano tóxico sobrepunha grãos, colunas de luz e uma grade no piso. As capturas desta revisão acompanham a conjuração, o voo, o primeiro acerto e o fim do efeito no cliente do jogo.
+
+| Magia | Leitura em combate | Qualidade alta | Qualidade mínima |
+| --- | --- | --- | --- |
+| Praga | Esporos verdes saem da mão, chegam à presa e deixam nela o envenenamento. | [Ver sequência](imagens/revisao-feixes-e-campos/praga-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/praga-minimo.webp) |
+| Pântano tóxico | As bolsas caem e formam lodo com bolhas. O piso reaparece quando o campo expira, enquanto a vítima ainda carrega o veneno. | [Ver sequência](imagens/revisao-feixes-e-campos/pantano-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/pantano-minimo.webp) |
+| Sopro gélido | Uma baforada se alarga em direção à vítima, com névoa e lascas de gelo. | [Ver sequência](imagens/revisao-feixes-e-campos/sopro-gelido-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/sopro-gelido-minimo.webp) |
+| Solo consagrado | Um selo dourado delimita a região em que o aliado recebe cura. | [Ver sequência](imagens/revisao-feixes-e-campos/solo-consagrado-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/solo-consagrado-minimo.webp) |
+| Laço de vento | Uma fita de ar vazada viaja até a presa e gira em volta dela. Os anéis junto aos pés acompanham a imobilização. | [Ver sequência](imagens/revisao-feixes-e-campos/laco-de-vento-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/laco-de-vento-minimo.webp) |
+| Armadilha de dentes | A chapa de pressão fica entre duas mandíbulas abertas. O mecanismo fecha no pé de quem aciona a armadilha. | [Ver sequência](imagens/revisao-feixes-e-campos/armadilha-de-dentes-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/armadilha-de-dentes-minimo.webp) |
+| Semeadura de brasas | Os grãos deixam carvão fissurado e fagulhas baixas. Quando chegam ao mesmo ponto, compartilham o leito de brasas. | [Ver sequência](imagens/revisao-feixes-e-campos/semeadura-alto.webp) | [Ver sequência](imagens/revisao-feixes-e-campos/semeadura-minimo.webp) |
+
+A revisão também encontrou um holofote sob as flechas da Arqueira com runa elétrica, um clarão ciano sobre as invocações de classe e um piso quadrado no Rastro ígneo em qualidade mínima. Nas novas capturas, a luz acompanha a chegada das flechas ao chão, o morto surge com a própria animação e as pegadas do portador deixam carvão. [Chuva de flechas](imagens/revisao-feixes-e-campos/chuva-de-flechas.webp) · [Levante profano](imagens/revisao-feixes-e-campos/levante-profano.webp) · [Rastro ígneo, qualidade mínima](imagens/revisao-feixes-e-campos/rastro-igneo-minimo.webp)
+
+### Catálogo dos 105 livros comuns
+
+Cada linha das pranchas acompanha uma habilidade no cliente do jogo. A legenda de cada quadro indica o evento de combate e o instante da captura. A sala usa visão isométrica, qualidade alta e um cenário preparado para a mecânica de cada livro.
+
+| Prancha | Livros |
+| --- | --- |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-01.webp) | Convergência gélida, Âncora rúnica, Laço de vento, Armadilha de dentes, Mina, Runa de geada, Fio elétrico |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-02.webp) | Espinhos, Eco mental, Raio em cadeia, Corrente de almas, Contágio, Chão em brasa, Geada |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-03.webp) | Solo consagrado, Poça de sombra, Pântano tóxico, Chuva de lâminas, Chuva de meteoros, Granizo, Tempestade |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-04.webp) | Chuva ácida, Círculo de vigília, Fôlego, Cauterizar, Prece, Sangue roubado, Antídoto |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-05.webp) | Ignição, Ruptura mental, Pilar profano, Drenar mente, Drenar vida, Sanguessuga, Armadura de gelo |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-06.webp) | Escudo estático, Égide, Pele de pedra, Manto de sombras, Abalo, Onda mental, Trovão |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-07.webp) | Clarão, Jato de chamas, Sopro gélido, Arco elétrico, Feixe de luz, Sorver brasa, Anel de lâminas |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-08.webp) | Semeadura de brasas, Garoa de agulhas, Nuvem de esporos, Rajada de penas, Grito de guerra, Intimidar, Hino |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-09.webp) | Lamento, Investida, Cometa, Relâmpago, Avalanche, Elemental de fogo, Espírito guardião |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-10.webp) | Golem, Sombra, Estilhaçar, Juízo do alto, Martelo de rocha, Dardo de sangue, Pesadelo |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-11.webp) | Julgamento, Maldição, Praga, Pavio, Exposição, Para-raios, Marca da morte |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-12.webp) | Muro de fogo, Parede de gelo, Barreira de luz, Muralha, Redemoinho de aço, Nova glacial, Pulso |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-13.webp) | Coroa de luz, Tremor, Fúria ardente, Sobrecarga, Avatar, Forma espectral, Túmulo de gelo |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-14.webp) | Paralisia mental, Raízes, Grilhões, Lâmina arremessada, Bola de fogo, Lança de gelo, Dardo voltaico |
+| [Abrir sequência](imagens/revisao-feixes-e-campos/comuns-15.webp) | Seta sombria, Espiral de cinzas, Sulco de geada, Cambalhota, Deslize, Desvio, Passo sombrio |
+
+## Registro da auditoria original
+
+As imagens abaixo registram o catálogo da [revisão original](https://github.com/brun-after/Dungeons-Arena/tree/536be2e33e1c27a0f8e459b9c55c4148c1fdd708). Depois dela, o catálogo passou de 109 para 105 livros comuns. Fio de luz, Forma de pedra, Esqueleto e Estouro de brasas saíram da progressão. Feixe de luz, Pele de pedra, Erguer mortos e Chuva de meteoros preservam essas funções. Erguer mortos continua exclusivo do Necromante. Personagens que já haviam investido no livro comum Esqueleto recebem Sombra, invocação comum, no mesmo rank.
+
 **Resultado da revisão individual — 408 fichas examinadas.** A direção aceitou 390 ações, comandos e etapas no cenário descrito em cada linha. As outras 18 são passivas sem conjuração própria. Um aceite de etapa isolada vale para o gesto e o resultado que aparecem naquela cena. As diferenças de classe, equipamento, alvo, ponto de vista e semente que limitam um veredito estão registradas na ficha correspondente.
 
 O parecer considera a figura do personagem, a origem do ataque, o espaço percorrido e o alvo que efetivamente recebeu o resultado. Cada ID pode ter sua implementação aprovada, devolvida com um ajuste específico, ter uma demonstração inconclusiva ou ficar registrado como efeito sem lançamento próprio. O livro migrado, o comando de movimento e a fase agendada têm rotas diferentes, mesmo quando seus nomes se parecem.

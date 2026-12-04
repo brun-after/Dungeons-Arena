@@ -1,6 +1,6 @@
 import type { ASSINATURAS_CRIATURAS } from '../../../combat/assinaturas-criaturas';
 import type { Acerto, AreaVfx, CenaVfx, DefAssinatura } from '../cena';
-import { arcoDeGolpe, brotar, feixe, ondaDeChoque, tween } from '../blocos';
+import { arcoDeGolpe, brotar, ondaDeChoque, tween } from '../blocos';
 import { em, nevoa, poeira } from '../emissoes';
 import type { NomeTextura } from '../pincel';
 
@@ -185,6 +185,8 @@ export const BESTIARIO = {
   leitura_contagio: noResultado, leitura_detonar: noResultado, leitura_atrair: noResultado, leitura_armadilha: noResultado,
   leitura_feras_voltam: noResultado, leitura_sombra: noResultado,
   combo_saraivada_central: { familia: 'arqueiro', naArea: convergir },
-  combo_missil_do_orbe: { familia: 'arcano', naArea: (c, a) => { feixe(c, a.origem, a.mira, a.cor, 0.42, 180); } },
+  combo_missil_do_orbe: { familia: 'arcano', naArea: (c, a) => {
+    tween(c, { textura: 'runa2', de: a.origem, para: a.mira, s: [.46,.28], a: [1,.82], rot: [0,1.4], cor: a.cor, ms: 160 });
+  } },
   combo_pulso_orbe: { familia: 'arcano', naArea: (c, a) => { ondaDeChoque(c, a.mira, a.cor, Math.max(0.54, a.raio), 260); } },
 } satisfies Record<(typeof ASSINATURAS_CRIATURAS)[number], DefAssinatura>;

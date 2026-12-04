@@ -42,7 +42,10 @@ export const GESTOS_DAS_REACOES: Readonly<Record<string, Gesto>> = {
   /** Magma: a terra que prendia derrete — o chão fica em brasa e cospe pedra. */
   magma: (c, g) => { c.marca('queimado', g.em.x, g.em.y, 0xff5a10, 1.8, 3500, true); cercar(c, g.em, 'rocha', 0x5a2a10, 4, 0.5, 0.7, 800); soltar(c, g.em, [brasas(10, { direcao: 'cima' }), chamaViva(4)], K.fogo); },
   /** Pira fúnebre: a coluna de fogo roxo sobe com a caveira no meio. */
-  pira_funebre: (c, g) => { feixe(c, g.em, acima(g.em, 3.5), 0xb060ff, 1.4, 520); tween(c, { textura: 'cranio', de: acima(g.em, 0.4), para: acima(g.em, 2), s: [0.7, 1.1], a: [1, 0], cor: 0xf0d8ff, aditivo: true, ms: 620 }); soltar(c, g.em, [chamaViva(6, { cores: [0xffffff, 0xd8a0ff, 0x8a40d0, 0x30104a] })], K.trevas); },
+  pira_funebre: (c, g) => {
+    tween(c, { textura: 'cranio', de: g.em, subir: -22, s: [.35, .68], a: [.85, 0], cor: 0xc4accf, ms: 570 });
+    soltar(c, g.em, [chamaViva(6, { cores: [0xffc686, 0xca826f, 0x80578e, 0x36203c] })], K.trevas);
+  },
   /** Fogo purificador: a chama branca gira subindo e deixa só luz. */
   fogo_purificador: (c, g) => { orbitar(c, () => g.em, 'chama4', 0xfff4d0, { n: 4, raio: 0.6, ms: 620, voltas: 1.5, tamanho: 0.8, aditivo: true, rastro: 2 }); subir(c, g.em, 'cintilar', K.sagrado, 5, 1.6, 700, 0.6); },
 

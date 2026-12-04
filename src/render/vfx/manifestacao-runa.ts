@@ -3,7 +3,7 @@
 // - a matéria do elemento (9: o Físico e os 8), com o que cada um deixa no mundo: a brasa sobe e o chão fica queimado,
 //   o gelo estilhaça e deixa geada, o raio salta de volta para quem lançou, a terra racha o chão, as trevas puxam almas;
 // - o veículo da classe, o jeito de cada uma carregar o elemento: o Guerreiro na lâmina (o arco do golpe na cor da
-//   runa), o Mago no círculo rúnico que gira sob o alvo, o Arqueiro no traço da flecha, o Necromante nas almas que
+//   runa), o Mago no círculo rúnico que gira sob o alvo, o Arqueiro na mira fechando no impacto, o Necromante nas almas que
 //   sobem do golpe, o Aventureiro nas penas do falcão.
 // Tudo cresce com o vínculo (a faixa 0 a 10 que vem na chave): a quantidade, o tamanho, a marca no chão (da faixa 5) e
 // o floreio do especialista (da faixa 8: o clarão, o relâmpago de volta, o tremor). O estado do elemento já tem a aura
@@ -11,7 +11,7 @@
 
 import type { Elemento } from '../../combat/elementos';
 import type { Emissao } from '../presets-particula';
-import { arcoDeGolpe, brotar, circuloNoChao, clarao, feixe, ondaDeChoque, relampago } from './blocos';
+import { arcoDeGolpe, brotar, circuloNoChao, clarao, ondaDeChoque, relampago, tween } from './blocos';
 import type { Acerto, CenaVfx, P } from './cena';
 import { brasas, chamaViva, cintilar, em, faiscasMetal, fumacaEscura, nevoa, poeira } from './emissoes';
 import type { TexturaRica } from './texturas';
@@ -95,7 +95,8 @@ function veiculo(c: CenaVfx, classe: ClasseComRuna, a: Acerto, cor: number, i: n
       circuloNoChao(c, () => a.ate, 'circulo_runico', cor, 1.1 * tam, 520, 1.4);
       return;
     case 'arqueiro':
-      if (a.de) feixe(c, a.de, a.ate, cor, 0.35 * tam, 220);
+      // A marca do arqueiro fecha no ponto de impacto mesmo quando a habilidade é uma maldição.
+      tween(c, { textura: 'mira_alvo', de: a.ate, s: [.78 * tam, .28 * tam], a: [.66, 0], rot: [-.12, 0], cor, ms: 245 });
       return;
     case 'necromante':
       c.particulas.emitirLista([em({ textura: 'alma', quantidade: vezes(3, i), vidaMs: [600, 900], velocidade: [20, 50], direcao: 'cima', gravidade: -60, escala: [0.3, 0.55 * tam], alpha: [0.85, 0], aditivo: true, raio: 6, cor })], a.ate.x, a.ate.y, cor);

@@ -61,14 +61,17 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
   ordem_de_avanco: (c, g) => { const quem = g.de ?? g.em; brotar(c, quem, 'lamina', 0xe8c06a, 1.4, 900, true); for (const d of [-0.5, 0, 0.5]) tween(c, { textura: 'arco_golpe', de: { x: quem.x, y: quem.y + d }, para: { x: g.em.x, y: g.em.y + d }, s: [0.6, 1], a: [0.8, 0], cor: 0xe8f4ff, aditivo: true, ms: 360 }); },
 
   // ===================== Arqueiro.
-  /** Presa marcada: a mira fecha no marcado e o tiro sai num risco só. */
-  presa_marcada: (c, g) => { tween(c, { textura: 'mira_alvo', de: acima(g.em, 0.5), s: [2, 0.7], a: [0.5, 1], rot: [1.5, 0], cor: 0xffe070, aditivo: true, ms: 240 }); feixe(c, g.de ?? acima(g.em, 3), g.em, 0xfff2a0, 0.5, 240); },
+  /** A mira fecha na presa. O tiro carregado já tem flecha própria. */
+  presa_marcada: (c, g) => { tween(c, { textura: 'mira_alvo', de: g.em, s: [1.15, 0.38], a: [0.8, 0], rot: [0.45, 0], cor: 0xffdc80, ms: 270 }); },
   /** Céu fechado: as flechas caem em roda e fecham a saída. */
   ceu_fechado: (c, g) => { chover(c, g.em, 'espinho', 0xd8c39a, 8, 1.5, 1, (p) => { soltar(c, p, [poeira(2, { forma: 'ponto' })], K.terra); }); },
   /** Tempestade de aço: do centro da chuva, as flechas saem para todos os lados. */
   tempestade_de_aco: (c, g) => { estourar(c, g.em, 'espinho', 0xe8eef4, 12, 2.2, 340, 0.8); clarao(c, g.em, 0xffffff, 1.2); },
-  /** Fio da navalha: uma linha fina atravessa todos os que a saraivada tocou. */
-  fio_da_navalha: (c, g) => { const de = g.de ?? { x: g.em.x - 2, y: g.em.y }; const ate = { x: g.em.x + (g.em.x - de.x) * 0.6, y: g.em.y + (g.em.y - de.y) * 0.6 }; feixe(c, de, ate, 0xffffff, 0.35, 300); soltar(c, g.em, [faiscasMetal(6)], K.aco); },
+  /** A ponta que atravessa abre um talho curto no ponto atingido. */
+  fio_da_navalha: (c, g) => {
+    arcoDeGolpe(c, g.de, g.em, K.aco, .56, 1, 165, 'corte');
+    soltar(c, g.em, [faiscasMetal(4)], K.aco);
+  },
   /** Olho no alvo: três marcas caem em fila sobre o alvo. */
   olho_no_alvo: (c, g) => { for (let i = 0; i < 3; i++) tween(c, { textura: 'mira_alvo', de: acima(g.em, 1.6), para: acima(g.em, 0.5), s: [1.2, 0.6 + i * 0.2], a: [0, 1], cor: 0xff7050, aditivo: true, ms: 260, atrasoMs: i * 110, curva: elastica }); },
   /** Leque de tempestade: cada flecha do leque leva um raio na ponta. */

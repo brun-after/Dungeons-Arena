@@ -4,7 +4,7 @@ import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import { armadilhaExposta } from '../armadilhas-visual';
-import { arcoDeGolpe, brotar, circuloNoChao, feixe, ondaDeChoque, tween } from './blocos';
+import { arcoDeGolpe, brotar, circuloNoChao, ondaDeChoque, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
 import type { DiretorVfx } from './diretor';
 import { mordida } from './familias/classes';
@@ -151,7 +151,12 @@ export function ligarResultadosDeClasse(bus: Barramento<EventosDaSimulacao>, est
   });
   bus.on('deslocado', ev => {
     if (ev.habilidadeId !== 'garras_cegantes' || (ev.deX === ev.paraX && ev.deY === ev.paraY)) return;
-    feixe(diretor.cena(), { x: ev.deX, y: ev.deY }, { x: ev.paraX, y: ev.paraY }, 0xb6a384, 0.22, 170);
+    // O corpo arrastado raspa o piso entre as duas posições reais, com qualquer companheiro.
+    for (const t of [0.2, 0.55, 0.85]) {
+      const de = { x: ev.deX + (ev.paraX - ev.deX) * t, y: ev.deY + (ev.paraY - ev.deY) * t };
+      tween(diretor.cena(), { textura: 'fumaca1', de, noChao: true, s: [.18, .45], sy: [.12, .25],
+        a: [.52, 0], cor: 0xb29777, ms: 270, atrasoMs: t * 95 });
+    }
   });
   bus.on('efeitoAplicado', ev => {
     const h = ev.habilidadeId;

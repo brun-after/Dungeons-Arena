@@ -79,9 +79,9 @@ export interface Emissao {
 /**
  * `onda` (a explosão pela área, D-060), `poeira` e `aura` são internos; os demais, os das habilidades. Marco 11A: a
  * forma do ataque também é partícula — `telegrafo` (o miolo da área enchendo), `borda` (o contorno, na cor de quem
- * ataca), `mira` (a linha do golpe e do projétil), `projetil` (o núcleo que voa) e `chao` (os rastros no chão).
+ * ataca), `projetil` (o núcleo que voa) e `chao` (os rastros no chão).
  */
-export type NomePreset = PresetVisual | 'poeira' | 'aura' | 'onda' | 'telegrafo' | 'borda' | 'mira' | 'projetil' | 'chao' | 'projetil_flecha' | 'projetil_teia' | 'aura_forma' | 'trilha_elemental' | 'aura_sutil' | 'esteira_carregada' | NomeClima | 'aura_afinidade' | 'aura_afinidade_extrema' | NomePresetElemento | NomePresetArma | NomePresetMundo;
+export type NomePreset = PresetVisual | 'poeira' | 'aura' | 'onda' | 'telegrafo' | 'borda' | 'projetil' | 'chao' | 'projetil_flecha' | 'projetil_teia' | 'aura_forma' | 'trilha_elemental' | 'aura_sutil' | 'esteira_carregada' | NomeClima | 'aura_afinidade' | 'aura_afinidade_extrema' | NomePresetElemento | NomePresetArma | NomePresetMundo;
 
 /** Marco 23 (D-092): as partículas do ar de cada tema (render/efeitos-habilidade.ts, perto do jogador). */
 export type NomeClima = `clima_${ParticulaClima}`;
@@ -172,7 +172,6 @@ export const PRESETS_PARTICULA: Readonly<Record<NomePreset, readonly Emissao[]>>
   ],
   telegrafo: [{ textura: 'brilho', quantidade: 1, vidaMs: [420, 680], velocidade: [4, 14], direcao: 'cima', gravidade: 0, escala: [0.7, 0.25], alpha: [0.55, 0], aditivo: true, raio: 16, cor: null }],
   borda: [{ textura: 'ponto', quantidade: 1, vidaMs: [260, 420], velocidade: [0, 6], direcao: 'livre', gravidade: 0, escala: [0.45, 0.15], alpha: [0.95, 0], aditivo: true, raio: 14, cor: null }],
-  mira: [{ textura: 'ponto', quantidade: 5, vidaMs: [220, 340], velocidade: [0, 8], direcao: 'livre', gravidade: 0, escala: [0.35, 0.1], alpha: [0.8, 0], aditivo: true, raio: 2, cor: null }],
   projetil: [
     { textura: 'brilho', quantidade: 2, vidaMs: [90, 150], velocidade: [0, 12], direcao: 'livre', gravidade: 0, escala: [1, 0.3], alpha: [1, 0], aditivo: true, raio: 2, cor: null },
     { textura: 'ponto', quantidade: 1, vidaMs: [60, 90], velocidade: [0, 0], direcao: 'livre', gravidade: 0, escala: [0.45, 0.3], alpha: [1, 0], aditivo: true, raio: 0, cor: 0xffffff },

@@ -15,6 +15,7 @@ import type { PontaElemental } from '../progression/vinculo';
 import type { EstadoFera, EstadoMovimento } from './movimento-estado';
 import type { Escalada } from '../world/escalada';
 import type { CanalAtivo } from '../combat/entrega/tipos';
+import type { MiraDaChuva } from '../combat/mira-da-chuva';
 export type { EstadoFera, EstadoMovimento, ModoDeMovimento } from './movimento-estado';
 import type { Slot } from '../modos/modo';
 import { clonarAparencia, type AparenciaEquipada } from './aparencia-equipada';
@@ -501,6 +502,7 @@ export interface Entidade {
   encontro?: { faseId: string; inicioTick: number };
   /** Marco 49 (21/11/2026, D-194): a rajada ou o feixe em curso (combat/entrega/canal.ts). */
   canal?: CanalAtivo;
+  miraChuva?: MiraDaChuva | null;
   auraFracoes?: Record<string, number>;
   auraCuraFracao?: number;
   /** Marco 23 (D-092): a afinidade elemental do inimigo (absorve o elemento, fraco ao oposto). */

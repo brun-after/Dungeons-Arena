@@ -2,6 +2,7 @@ import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario, prepar
 import { armadilhaDoBestiario } from './bestiario-chao';
 import { sinalDoEstado } from './estados-bestiario';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
+import { vooDeMateria } from './materia-em-voo';
 // Efeitos de habilidade (§2.16, §5.3 das sugestões, D-056). Marco 12 (14/10/2026). Só lê eventos e estado:
 // - conjuração: do `acaoIniciada` até o `lancamentoTick` (a telegrafia continua sendo a barra);
 // - viagem: rastro do projétil em voo;
@@ -75,6 +76,12 @@ const ASSINATURA_DA_ARMADILHA: Readonly<Record<Elemento, AssinaturaVisual>> = {
   psiquico: 'mente_partida', terra: 'abalo_sismico', trevas: 'golpe_sombrio', sagrado: 'lanca_radiante',
   vento: 'lufada',
 };
+
+// Estas chegadas já mostram os servos, garras, mãos de osso ou o gesto da ultimate.
+const INVOCACOES_COM_CHEGADA = new Set([
+  'levante_profano', 'tempestade_de_penas', 'ult_carcereiros', 'ult_exercito_em_furia',
+  'ult_guardioes', 'ult_legiao', 'ult_matilha', 'ult_muralha_viva',
+]);
 
 const INTERVALO_CONJURACAO_MS = 120;
 const INTERVALO_RASTRO_MS = 30;
@@ -220,10 +227,6 @@ export class EfeitosDeHabilidade {
         this.areas.set(ev.acaoId, { chave: ev.chave, atorId: lancador, origem: ator, mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo ? { raioCombo: ev.raioCombo } : {}), ateTick: ev.lancamentoTick, ...(h.politicaImpacto === 'proprio' ? { emSi: true } : {}), ...(classe ? { ultimate: true } : {}) });
       }
       if (!h) return;
-      if (this.o.comum?.(h.id)?.nucleo === 'maldicao') {
-        const origem = posComum(lancador);
-        if (origem) this.o.diretor.nucleo('maldicao', { de: origem, em: origem, cor: visualDe(h).cor, raio: 0 });
-      }
       // D-124: a ultimate conjura no círculo com a runa da classe.
       if (classe) this.o.diretor.circuloDaUltimate(ev.atorId, classe, visualDe(h).cor, (ev.lancamentoTick - ev.tick) * DT_MS);
       const chuvaDeCinzas=h.tags.includes('gerada') && h.elemento==='fogo' && h.tipoArea==='quadrado';
@@ -299,10 +302,17 @@ export class EfeitosDeHabilidade {
       if (ev.habilidadeId === 'ult_armadilha_viva' && !ev.protegido) return;
       const material = materialDaArmadilha(ev);
       if (!ev.protegido && ev.habilidadeId && ehArmadilhaDeLivro(ev.habilidadeId) && material) {
-        const h = this.o.habilidades(ev.habilidadeId);
-        if (h) this.o.diretor.nucleo('armadilha', { de: null, em: p, cor: corDaArmadilha(ev), raio: 0 });
-        const preset: NomePreset = material === 'fisico' ? 'sangue' : material === 'fogo' ? 'brasas' : material === 'gelo' ? 'cristais' : material === 'raio' ? 'faiscas' : 'bolhas';
-        this.o.particulas.emitir(preset, p.x, p.y, corDaArmadilha(ev));
+        if (ev.habilidadeId === 'armadilha_fisico') {
+          // A origem do quadrado pode ficar a uma célula do pé que acionou os dentes.
+          const pe = pos(ev.alvoId) ?? p;
+          fecharArmadilhaDeCaca(this.o.diretor.cena(), pe);
+          this.o.particulas.emitir('sangue', pe.x, pe.y, 0xa83334);
+        } else {
+          const h = this.o.habilidades(ev.habilidadeId);
+          if (h) this.o.diretor.nucleo('armadilha', { de: null, em: p, cor: corDaArmadilha(ev), raio: 0 });
+          const preset: NomePreset = material === 'fogo' ? 'brasas' : material === 'gelo' ? 'cristais' : material === 'raio' ? 'faiscas' : 'bolhas';
+          this.o.particulas.emitir(preset, p.x, p.y, corDaArmadilha(ev));
+        }
         if (ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
         return;
       }
@@ -339,7 +349,9 @@ export class EfeitosDeHabilidade {
       if (p) this.o.particulas.emitir('estrelas', p.x, p.y, 0xf1c40f);
     });
     bus.on('invocou', (ev) => {
-      if (chegadaDoBestiario(ev.habilidadeId)) return;
+      // Os livros elementais também abrem o próprio selo sob cada servo.
+      const id = ev.habilidadeId;
+      if (chegadaDoBestiario(id) || (id && (INVOCACOES_COM_CHEGADA.has(id) || this.o.comum?.(id)?.nucleo === 'invocar'))) return;
       const p = pos(ev.id);
       if (p) this.o.particulas.emitir('anel', p.x, p.y, 0x1abc9c);
     });
@@ -445,7 +457,7 @@ export class EfeitosDeHabilidade {
     }
     for (const pr of estado.projeteis) {
       if (pr.var?.distanciaDoArco) continue;
-      if (ehArmadilhaDeLivro(pr.habilidadeId) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
+      if (ehArmadilhaDeLivro(pr.habilidadeId) || vooDeMateria(pr) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;
       if (agoraMs - (this.ultimoRastro.get(pr.id) ?? 0) < INTERVALO_RASTRO_MS) continue;

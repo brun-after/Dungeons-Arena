@@ -169,22 +169,12 @@ describe('integridade da execução completa', () => {
     expect(() => { validarAmostras([base], 1); }).toThrow('vida restaurada entre ondas');
   });
   it('mantém morte simultânea como derrota sem contar a onda como concluída', () => {
-    // 08/11/2026 (D-141): no atrito, o arqueiro desta semente cai junto com o inimigo da terceira onda (3 abates, só 2
-    // ondas concluídas). Marco 39 (12/11/2026, D-148): com o poder base, o caso está no nível 2; com a classe nos estilos
-    // e o arqueiro recalibrado (D-155), na semente 25. Marco 40 (D-158): com as gerais iniciais novas, o caso é o do
-    // aventureiro no nível 2, no Difícil, semente 53. Com as skills de classe novas (D-159), no Normal, semente 26
-    // (5 abates, só 4 ondas concluídas). Com os combos de papel e os assinados (D-163), no nível 3, semente 13
-    // (4 abates, só 3 ondas concluídas). Com os companheiros do Aventureiro (D-165), na semente 21 (5 abates, 4 ondas).
-    // Com a caça marcada (D-166), o atrito não tem mais o caso nas sementes baixas; na pressão (várias por onda), o
-    // aventureiro do nível 1 no Difícil, semente 5, cai com 2 abates e nenhuma onda concluída (14/11/2026: com o
-    // companheiro seguindo a skill, a semente 3 virou vitória). Marco 45 (16/11/2026, D-182): com os traços das
-    // criaturas de Filo, o caso é o do Normal, semente 5 (2 abates, nenhuma onda concluída). D-188 (19/11/2026): com o
-    // fôlego das feras, na semente 4. Marco 48 (20/11/2026, D-193): com os elementos ferindo (o estado sai do golpe), o
-    // caso é o do arqueiro do nível 1, semente 1 (2 abates, nenhuma onda concluída).
-    const base = simularDiagnostico({ ...configuracao, cenario: 'pressao', classe: 'arqueiro', nivel: 1, dificuldade: 'normal', semente: 1, intervencao: 'sem_pocoes' });
+    // Com o alcance do Tiro carregado na Chuva, o Arqueiro e o quinto inimigo desta série caem no mesmo tick.
+    const base = simularDiagnostico({ ...configuracao, cenario: 'atrito', classe: 'arqueiro', nivel: 1, dificuldade: 'normal', semente: 4, intervencao: 'sem_pocoes' });
     expect(base.resultado).toBe('morte');
-    expect(base.abates).toBe(2);
-    expect(base.ondasConcluidas).toBe(0);
+    expect(base.abates).toBe(5);
+    expect(base.ondasConcluidas).toBe(4);
+    expect(base.ondas.at(-1)).toMatchObject({ numero: 5, hpSaida: 0, resultado: 'morte' });
     const controle = simularDiagnostico({ ...base.configuracao, intervencao: 'base' });
     expect(() => { validarAmostras([controle, base], 2); }).not.toThrow();
   });

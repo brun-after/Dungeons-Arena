@@ -103,6 +103,30 @@ function sinal(g: Graphics, cx: number, cy: number, r: number, el: Elemento | 'f
   }
 }
 
+/** As duas mandíbulas ficam abertas sobre a chapa de pressão até alguém pisar na área. */
+function armadilhaDeDentes(g: Graphics, cx: number, cy: number, raio: number, inerte: boolean, alpha: number): void {
+  const ferro = inerte ? COR_INERTE : 0x635b54;
+  const gume = inerte ? 0x868884 : 0xe2d7bd;
+  const contorno = { width: 1.6, color: 0x332d2b, alpha };
+  g.moveTo(cx - raio, cy).lineTo(cx + raio, cy).stroke({ width: 4, color: ferro, alpha });
+  g.ellipse(cx, cy, raio * 0.26, raio * 0.2).fill({ color: inerte ? ferro : 0x986e43, alpha }).stroke(contorno);
+  for (const lado of [-1, 1]) {
+    const ponto = (angulo: number, distancia: number): [number, number] =>
+      [cx + Math.cos(angulo) * distancia, cy + lado * Math.sin(angulo) * distancia];
+    const aro: number[] = [];
+    for (let i = 0; i <= 12; i++) aro.push(...ponto(i * Math.PI / 12, raio));
+    for (let i = 12; i >= 0; i--) aro.push(...ponto(i * Math.PI / 12, raio * 0.83));
+    g.poly(aro).fill({ color: ferro, alpha }).stroke(contorno);
+    for (let i = 1; i <= 5; i++) {
+      const a = i * Math.PI / 6;
+      g.poly([...ponto(a - 0.12, raio * 0.91), ...ponto(a, raio * 0.55), ...ponto(a + 0.12, raio * 0.91)])
+        .fill({ color: gume, alpha }).stroke({ ...contorno, width: 1 });
+    }
+  }
+  for (const lado of [-1, 1]) g.circle(cx + lado * raio * 0.91, cy, raio * 0.085)
+    .fill({ color: gume, alpha }).stroke(contorno);
+}
+
 /** O círculo de conjuração no chão (coordenadas do plano). */
 export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armadilha, 'x' | 'y' | 'id' | 'elemento' | 'lado' | 'habilidadeId'>, tMs: number, propria: boolean, inerte: boolean, escala = 1, proj?: Projecao, visibilidade = 1): void {
   // 22/11/2026: a armadilha de quadrado (`lado`) tem o círculo no meio do quadrado, do tamanho dele, e a borda das células
@@ -110,6 +134,14 @@ export function circuloDeConjuracao(g: Graphics, brilho: Graphics, a: Pick<Armad
   const meio = (lado - 1) / 2;
   const { x: cx, y: cy } = centroNoChao(proj, a.x + meio, a.y + meio);
   const R = CELULA_PX * escala * lado;
+  if (a.habilidadeId === 'armadilha_fisico') {
+    const alcance = lado * CELULA_PX - 6;
+    const borda = inerte ? COR_INERTE : propria ? COR_PROPRIA : corDaArmadilha(a);
+    g.rect(cx - alcance / 2, cy - alcance / 2, alcance, alcance)
+      .stroke({ width: 1.5, color: borda, alpha: visibilidade * 0.57 });
+    armadilhaDeDentes(g, cx, cy, R * 0.37, inerte, visibilidade);
+    return;
+  }
   if (a.habilidadeId === 'armadilha_de_caca') {
     const traco = { width: 2, color: inerte ? COR_INERTE : 0xb6aea1, alpha: visibilidade };
     const r = R * 0.36;

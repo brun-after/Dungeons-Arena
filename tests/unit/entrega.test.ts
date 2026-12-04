@@ -298,7 +298,7 @@ describe('a entrega no núcleo', () => {
   });
 
   it('a área que cai do céu espera a queda e fere a área toda', () => {
-    const c = cena({ origem: 'ceu' }, 'explosao_fogo');
+    const c = cena({ origem: 'ceu' }, 'chuva_fogo');
     const alvo = c.inimigo('b', 8, 5);
     c.lancar(alvo, { x: 8, y: 5 });
     expect(impactosEm(c.saida, alvo.id)).toHaveLength(0);

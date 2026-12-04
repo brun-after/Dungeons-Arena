@@ -67,10 +67,9 @@ const GESTOS: Readonly<Record<NucleoComGesto, (c: CenaVfx, g: PalcoDoNucleo) => 
   },
   /** Recuo: um vulto fica no lugar de onde se saiu e desbota. */
   recuo: (c, g) => { tween(c, { textura: 'alma', de: acima(g.de ?? g.em, 0.5), s: [1.2, 1.5], a: [0.8, 0], cor: clarear(g.cor, 0.3), aditivo: true, ms: 520 }); },
-  /** Maldição: um olho abre sobre o alvo e um fio desce até ele. */
+  /** O presságio aparece sobre o portador da maldição. */
   maldicao: (c, g) => {
     tween(c, { textura: 'olho', de: acima(g.em, 1.5), s: [0.2, 0.9], sy: [0.05, 0.8], a: [1, 0], cor: g.cor, aditivo: true, ms: 700, curva: elastica });
-    feixe(c, acima(g.em, 1.4), acima(g.em, 0.5), g.cor, 0.2, 520);
   },
   /** Prisão: quatro barras caem em volta do alvo. */
   prisao: (c, g) => { emVolta(g.em, 0.5, 4, Math.PI / 4).forEach((p, k) => { cair(c, p, 'feixe', clarear(g.cor, 0.4), { altura: 2.5, ms: 200, tamanho: 0.9, atrasoMs: k * 30, inclinacao: Math.PI / 2, aditivo: true }); }); },

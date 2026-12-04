@@ -11,7 +11,7 @@ import { ehTeclaDeMovimento, rumoDasTeclas, teclaDeInteragir, type TeclasMovimen
 export interface OpcoesTeclado {
   aoMudarDirecao: (rumo: Rumo) => void;
   /** Os atalhos das habilidades (índice 0 a 5) e dos consumíveis (6 a 9) (§2.10). */
-  aoAtalho: (indice: number) => void;
+  aoAtalho: (indice: number) => undefined | ((cancelar?: boolean) => void);
   /** A tecla de pausar (o `Esc`, por padrão) é contextual (§2.15): cancela a mira antes de pausar. */
   aoCancelar: () => void;
   isometrico: () => boolean;
@@ -71,6 +71,7 @@ export function indiceDoAtalho(codigo: string): number {
 /** Liga o teclado. */
 export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
   const pressionadas = new Set<string>();
+  const aoSoltarAtalho = new Map<string, (cancelar?: boolean) => void>();
   let atual: Rumo = PARADO;
 
   const modo = (): TeclasMovimento => opcoes.teclas?.() ?? 'wasd';
@@ -122,7 +123,10 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     const acao = normalizarCodigo(ev.code) === teclaDeInteragir(mapa, modo(), iso) ? 'interagir' : acaoDaTecla(mapa, ev.code);
     if (!acao) return;
     const atalho = indiceDoAtalhoDaAcao(acao);
-    const funcao = atalho >= 0 ? () => { opcoes.aoAtalho(atalho); } : funcoes[acao];
+    const funcao = atalho >= 0 ? () => {
+      const soltar = opcoes.aoAtalho(atalho);
+      if (typeof soltar === 'function') aoSoltarAtalho.set(ev.code, soltar);
+    } : funcoes[acao];
     if (!funcao) return;
     // Marco 12: sem isto, a ação padrão deste mesmo Esc fecharia na hora a pausa que ele abre. D-187: vale para
     // qualquer tecla com ação (o Espaço não rola a página, o Alt não abre o menu).
@@ -131,10 +135,17 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     funcao();
   };
   const aoSoltar = (ev: KeyboardEvent) => {
+    aoSoltarAtalho.get(ev.code)?.();
+    aoSoltarAtalho.delete(ev.code);
     if (pressionadas.delete(ev.code)) recalcular();
   };
-  // Perder o foco solta tudo (§3.6: parar em perda de foco e suspensão).
+  const cancelarAtalhos = () => {
+    for (const soltar of aoSoltarAtalho.values()) soltar(true);
+    aoSoltarAtalho.clear();
+  };
+  // Perder o foco solta tudo; a troca de cena herda as teclas de movimento mantidas.
   const soltarTudo = () => {
+    cancelarAtalhos();
     pressionadas.clear();
     recalcular();
   };
@@ -147,6 +158,7 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
   document.addEventListener('visibilitychange', soltarTudo);
   return {
     desligar: () => {
+      cancelarAtalhos();
       window.removeEventListener('keydown', aoBaixar);
       window.removeEventListener('keyup', aoSoltar);
       window.removeEventListener('blur', soltarTudo);

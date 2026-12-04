@@ -4,7 +4,7 @@
 // (com ponto) para refazer a mesma fórmula, e o que fica é o melhor nível entre a fusão que já tem e a nova.
 
 import { aleatorio } from '../core/rng';
-import { definicaoDe } from '../combat/compilar-habilidade';
+import { ingredienteDaReceita, definicaoDe } from '../combat/compilar-habilidade';
 import { ehElemento, type Elemento } from '../combat/elementos';
 import { achatar, ehFusao, herancaDasFusoes, idDaFusao, lerIdDaFusao, raridadeDaFusao, type RaridadeFusao, type Receita } from '../combat/fusao/receita';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -79,16 +79,16 @@ export function montarFusao(ctx: Ctx, bolsa: Bolsa, pedido: PedidoDeFusao): Mont
   }
   const partes = achatar(ids);
   if (!partes) return 'fusao_teto';
-  if (new Set(partes).size !== partes.length || !partes.every((p) => fundivel(ctx, p) && !ehFusao(p))) return 'fusao_partes';
+  if (new Set(partes).size !== partes.length || !partes.every(p => ctx.conteudo.ingredientesAntigos.has(p) || (fundivel(ctx, p) && !ehFusao(p)))) return 'fusao_partes';
   // As runas: os itens pedidos existem, são runas, e cabem nos encaixes (somadas às que já vêm dentro da fusão).
   const heranca = herancaDasFusoes(ids);
-  const nucleo = definicaoDe(ctx, partes[0] ?? '')?.base.elemento ?? null;
+  const nucleo = ingredienteDaReceita(ctx, partes[0] ?? '')?.base.elemento ?? null;
   const runas: Elemento[] = [...heranca.runas];
   for (const invId of pedido.runas) {
     // A mesma pilha pode dar duas runas, se tiver duas.
     const item = bolsa.mochila.find((i) => i.invId === invId);
     if (!item || item.qtd < pedido.runas.filter((x) => x === invId).length) return 'fusao_runa';
-    const el = item.itemId === ID_RUNA_CURINGA ? (nucleo ?? partes.map((p) => definicaoDe(ctx, p)?.base.elemento).find((x) => !!x) ?? null) : elementoDaRuna(item.itemId);
+    const el = item.itemId === ID_RUNA_CURINGA ? (nucleo ?? partes.map((p) => ingredienteDaReceita(ctx, p)?.base.elemento).find((x) => !!x) ?? null) : elementoDaRuna(item.itemId);
     if (!el) return 'fusao_runa';
     runas.push(el);
   }

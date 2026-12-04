@@ -44,6 +44,7 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id): Entidade 
   delete p.encarnacao;
   delete p.encarnacaoAteTick;
   delete p.mira;
+  delete p.miraChuva;
   if (p.tatica) p.tatica = novaMemoria();
   p.ultimaHabilidade = null;
   return p;

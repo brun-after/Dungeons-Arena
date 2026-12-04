@@ -183,7 +183,7 @@ function aplicarComandos(
         iniciarAcao(estado, ctx, ator, ator.ataqueBasico, cmd.alvo, saida);
         break;
       case 'usarHabilidade':
-        iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida);
+        iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida, false, cmd.pressao);
         break;
       case 'selecionarAlvo': {
         const alvo = cmd.alvo === null ? undefined : buscarEntidade(estado, cmd.alvo);
