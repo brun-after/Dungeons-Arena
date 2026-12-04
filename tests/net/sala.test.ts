@@ -45,6 +45,37 @@ describe('entrada na sala', () => {
 });
 
 describe('validação de comandos (§3.6)', () => {
+  it('sincroniza a mira da Chuva e cancela a pressão ativa ou enfileirada ao desconectar', () => {
+    const sala = novaSala(), j = entrar(sala, { classeId: 'arqueiro' });
+    const chuva = (pressao: 'iniciar' | 'soltar', atraso = 0) => j.cmd(
+      { t: 'usarHabilidade', id: 'chuva_de_flechas', pressao }, { tickCliente: sala.estado.tick + atraso },
+    );
+    const avancar = (ticks: number) => { for (let i = 0; i < ticks; i++) sala.tick(DT_MS); };
+    chuva('iniciar');
+    avancar(20);
+    j.enviar({ t: 'ressincronizar' });
+    avancar(3);
+    const publico = j.de('estado').at(-1)?.estado.entidades.find(e => e.id === j.bem.entidadeId);
+    expect(publico?.miraChuva).toBeTruthy();
+    const flechas = () => sala.estado.projeteis.filter(p => p.habilidadeId === 'chuva_de_flechas');
+    expect(flechas()).toHaveLength(0);
+    chuva('soltar');
+    avancar(1);
+    expect(flechas()).toHaveLength(5);
+    avancar(ticksDe(8000));
+    chuva('iniciar', 4);
+    j.conexao.fechar();
+    j.conexao.retomar();
+    avancar(10);
+    expect(j.entidade()?.miraChuva).toBeFalsy();
+    chuva('iniciar');
+    avancar(1);
+    expect(j.entidade()?.miraChuva).toBeTruthy();
+    j.conexao.fechar();
+    avancar(2);
+    expect(j.entidade()?.miraChuva).toBeFalsy();
+  });
+
   it('estado completo e patch só confirmam comandos depois da execução', () => {
     const sala = novaSala();
     const j = entrar(sala);
