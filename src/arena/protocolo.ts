@@ -123,6 +123,10 @@ export function lerComando(v: unknown): Comando | null {
       return ponto(v.x) && ponto(v.y) ? { t: 'irPara', x: v.x, y: v.y } : null;
     case 'usarHabilidade': {
       if (!idDeSkill(v.id)) return null;
+      if (v.pressao !== undefined) {
+        if (v.id !== 'chuva_de_flechas' || (v.pressao !== 'iniciar' && v.pressao !== 'soltar' && v.pressao !== 'cancelar')) return null;
+        return { t: 'usarHabilidade', id: v.id, pressao: v.pressao };
+      }
       if (v.alvo === undefined) return { t: 'usarHabilidade', id: v.id };
       const alvo = id(v.alvo) ? v.alvo : lerCelula(v.alvo);
       return alvo ? { t: 'usarHabilidade', id: v.id, alvo } : null;

@@ -60,6 +60,7 @@ import { espalharAoMorrer } from '../combat/elementos-ferem';
 function zerarMovimento(e: Entidade): void {
   e.acao = null;
   e.direcao = 'parado';
+  if (e.miraChuva) e.miraChuva = null;
   e.caminho = [];
   e.waypoints = [];
   posicionar(e, e.x, e.y);

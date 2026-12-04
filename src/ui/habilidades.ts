@@ -8,6 +8,7 @@
 // um botão "+" no fim abre o mesmo seletor.
 
 import type { Habilidade } from '../combat/habilidades';
+import type { Celula, Comando } from '../core/comandos';
 import { t } from '../i18n';
 import { icone } from './icones';
 import { acaoDoAtalho } from '../input/atalhos';
@@ -27,6 +28,7 @@ export interface EstadoBotao {
 
 export interface BarraHabilidades {
   elemento: HTMLElement;
+  soltar: () => void;
   /**
    * As habilidades da barra por tecla (compiladas: rank e caminhos); `livre` mostra o botão "+". Marco 24 (25/10/2026,
    * D-094): a posição é a tecla — null é tecla vazia (sem botão), para a 4 seguir sendo a 4 com a 3 vazia.
@@ -38,8 +40,30 @@ export interface BarraHabilidades {
 /** Tempo do toque longo que abre o seletor (o iOS não dispara `contextmenu`). */
 const TOQUE_LONGO_MS = 550;
 
+export function controlesDeSkill(emitir: (cmd: Comando) => void, alvoPara: (id: string) => string | Celula | null | undefined) {
+  type Soltar = (cancelar?: boolean) => void;
+  let ativa: Soltar | undefined;
+  function usar(id: string): Soltar | undefined {
+    if (id !== 'chuva_de_flechas') {
+      const alvo = alvoPara(id);
+      emitir({ t: 'usarHabilidade', id, ...(alvo && { alvo }) });
+      return undefined;
+    }
+    if (ativa) return undefined;
+    emitir({ t: 'usarHabilidade', id, pressao: 'iniciar' });
+    const soltar: Soltar = (cancelar) => {
+      if (ativa !== soltar) return;
+      ativa = undefined;
+      emitir({ t: 'usarHabilidade', id, pressao: cancelar ? 'cancelar' : 'soltar' });
+    };
+    ativa = soltar;
+    return soltar;
+  }
+  return { usar, cancelar: () => { if (!ativa) return false; ativa(true); return true; } };
+}
+
 export function criarBarraHabilidades(
-  aoUsar: (id: string) => void,
+  aoUsar: (id: string) => undefined | ((cancelar?: boolean) => void),
   corDo: (h: Habilidade) => string | null = () => null,
   /** D-067: pede o seletor para a tecla do botão (o índice da tecla, inclusive no "+"). */
   aoTrocar?: (slot: number, ancora: HTMLElement) => void,
@@ -49,13 +73,16 @@ export function criarBarraHabilidades(
   barra.setAttribute('role', 'group');
   barra.setAttribute('aria-label', t('controles.habilidades'));
   let botoes: { h: Habilidade; b: HTMLButtonElement; ultimo: string }[] = [];
+  let soltarMantida: (() => void) | undefined;
 
-  const pedirTroca = (b: HTMLButtonElement, slot: number) => {
+  const pedirTroca = (b: HTMLButtonElement, slot: number, usaPressao: boolean) => {
     if (!aoTrocar) return;
     b.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
+      if (usaPressao && soltarMantida) return;
       aoTrocar(slot, b);
     });
+    if (usaPressao) return;
     let timer = 0;
     const cancelar = () => { window.clearTimeout(timer); };
     b.addEventListener('pointerdown', (ev) => {
@@ -69,6 +96,7 @@ export function criarBarraHabilidades(
   };
 
   const definir = (habilidades: readonly (Habilidade | null)[], livre = -1) => {
+    soltarMantida?.();
     barra.textContent = '';
     botoes = [];
     habilidades.forEach((h, i) => {
@@ -101,14 +129,50 @@ export function criarBarraHabilidades(
         rank.setAttribute('aria-hidden', 'true');
         b.append(rank);
       }
+      const iniciarPressao = (ev: PointerEvent | KeyboardEvent) => {
+        const soltar = aoUsar(h.id);
+        if (typeof soltar !== 'function') return;
+        const ouvintes = new AbortController();
+        const opcoes = { signal: ouvintes.signal };
+        const encerrar = (cancelar: boolean) => {
+          ouvintes.abort();
+          soltarMantida = undefined;
+          soltar(cancelar);
+        };
+        const abandonar = () => { encerrar(true); };
+        soltarMantida = abandonar;
+        window.addEventListener('blur', abandonar, opcoes);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) abandonar(); }, opcoes);
+        if (ev instanceof KeyboardEvent) {
+          b.addEventListener('blur', abandonar, opcoes);
+          b.addEventListener('keyup', (fim) => {
+            if (fim.code !== ev.code) return;
+            fim.preventDefault();
+            encerrar(false);
+          }, opcoes);
+        } else {
+          b.setPointerCapture(ev.pointerId);
+          const fimDoPonteiro = (fim: PointerEvent) => { if (fim.pointerId === ev.pointerId) encerrar(fim.type !== 'pointerup'); };
+          b.addEventListener('pointerup', fimDoPonteiro, opcoes);
+          b.addEventListener('pointercancel', fimDoPonteiro, opcoes);
+          b.addEventListener('lostpointercapture', fimDoPonteiro, opcoes);
+        }
+      };
       b.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0 || soltarMantida && h.id === 'chuva_de_flechas') return;
         ev.preventDefault();
-        aoUsar(h.id);
+        iniciarPressao(ev);
+      });
+      b.addEventListener('keydown', (ev) => {
+        if (h.id !== 'chuva_de_flechas' || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!ev.repeat && !soltarMantida) iniciarPressao(ev);
       });
       b.addEventListener('click', (ev) => {
-        if (ev.detail === 0) aoUsar(h.id);
+        if (ev.detail === 0) aoUsar(h.id)?.();
       });
-      pedirTroca(b, i);
+      pedirTroca(b, i, h.id === 'chuva_de_flechas');
       barra.append(b);
       botoes.push({ h, b, ultimo: '' });
     });
@@ -132,6 +196,7 @@ export function criarBarraHabilidades(
 
   return {
     elemento: barra,
+    soltar: () => soltarMantida?.(),
     definir,
     atualizar: (estado) => {
       for (const item of botoes) {

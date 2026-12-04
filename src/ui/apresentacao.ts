@@ -101,6 +101,7 @@ export interface OpcoesApresentacao {
   dificuldade?: OpcaoDificuldade | undefined;
   /** Ao mudar câmera ou controle nas Configurações. */
   aoMudarPreferencias: (p: Preferencias) => void;
+  aoAbrirPausa: () => void;
 }
 
 export interface Apresentacao {
@@ -370,6 +371,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     },
     aoMudarEstado: (aberta) => {
       pausaAberta = aberta;
+      if (aberta) o.aoAbrirPausa();
       if (o.pausaOJogo) motor.pausar(aberta);
     },
   });

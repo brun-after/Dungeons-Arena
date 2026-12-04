@@ -179,6 +179,7 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
   const contextoBase = montarContexto(conteudo, validacao.fase);
   const ctx = { ...contextoBase, fase: comRetorno(contextoBase.fase, faseRef) };
   const estado = leitura?.estado ?? novoEstado(ctx, teste ? await personagemAtual() : null, opcoes.classe);
+  if (leitura) for (const e of estado.entidades) delete e.miraChuva;
   // Marco 26 (D-113): a fase gravada antes dos quebráveis ganha os seus uma vez (as de depois já os têm).
   if (ctx.modo.objetosDeFase) povoarQuebraveis(estado, ctx);
   const idJogador = jogadorDoSave(estado)?.id ?? ID_JOGADOR;

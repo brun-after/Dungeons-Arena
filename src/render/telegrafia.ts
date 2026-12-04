@@ -3,6 +3,7 @@ import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
 import { corpoDaEntrega, desenharPecaDoLivro } from './materia-da-entrega';
 import { vooDeMateria } from './materia-em-voo';
+import { pontoDaChuva } from '../combat/mira-da-chuva';
 import { armadilhaExposta, ehArmadilhaDeLivro } from './armadilhas-visual';
 import { teiaNaLuz } from '../combat/visibilidade-teia';
 import { celulasDoFenomeno } from '../combat/fusao/figura';
@@ -81,6 +82,21 @@ export class CamadaTelegrafia {
     const chao = this.chao.clear();
     const voo = this.voo.clear();
     const local = estado.entidades.find((e) => e.id === idLocal);
+    if (local?.miraChuva) {
+      const mira = local.miraChuva;
+      const centro = pontoDaChuva(estado, ctx, local, mira);
+      const proj = this.projecao();
+      const ponto = (x: number, y: number) => centroNoChao(proj, x, y);
+      const r = mira.raio + 0.5;
+      for (const dx of [-1, 1]) for (const dy of [-1, 1]) {
+        const x = Math.max(-0.5, Math.min(ctx.fase.largura - 0.5, centro.x + dx * r));
+        const y = Math.max(-0.5, Math.min(ctx.fase.altura - 0.5, centro.y + dy * r));
+        const a = ponto(x - dx * 0.48, y), b = ponto(x, y), c = ponto(x, y - dy * 0.48);
+        chao.moveTo(a.x, a.y).lineTo(b.x, b.y).lineTo(c.x, c.y).stroke({ color: 0xffdf93, width: 3 });
+      }
+      const p = ponto(centro.x, centro.y);
+      chao.circle(p.x, p.y, 7).stroke({ color: 0xffdf93, width: 2.6 });
+    }
     const tickVisual = estado.tick + alpha;
     for (const a of estado.armadilhas) {
       if (a.habilidadeId !== 'armar_teia') continue;
