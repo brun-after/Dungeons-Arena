@@ -139,10 +139,13 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     aoSoltarAtalho.delete(ev.code);
     if (pressionadas.delete(ev.code)) recalcular();
   };
-  // Perder o foco solta tudo (§3.6: parar em perda de foco e suspensão).
-  const soltarTudo = () => {
+  const cancelarAtalhos = () => {
     for (const soltar of aoSoltarAtalho.values()) soltar(true);
     aoSoltarAtalho.clear();
+  };
+  // Perder o foco solta tudo; a troca de cena herda as teclas de movimento mantidas.
+  const soltarTudo = () => {
+    cancelarAtalhos();
     pressionadas.clear();
     recalcular();
   };
@@ -155,7 +158,7 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
   document.addEventListener('visibilitychange', soltarTudo);
   return {
     desligar: () => {
-      soltarTudo();
+      cancelarAtalhos();
       window.removeEventListener('keydown', aoBaixar);
       window.removeEventListener('keyup', aoSoltar);
       window.removeEventListener('blur', soltarTudo);
