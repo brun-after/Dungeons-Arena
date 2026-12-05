@@ -33,11 +33,11 @@ function cena(classe = 'guerreiro', gerais: (string | null)[] = []) {
 }
 
 describe('sintonia (D-095)', () => {
-  it('os dados: 9 Domínios, a sintonia de cada classe com as 9 famílias, 15 vertentes e 21 encarnações duplas', () => {
+  it('os dados: 9 Domínios, a sintonia de cada classe com as 9 famílias, 18 vertentes e 21 encarnações duplas', () => {
     const s = CONTEUDO.sintonia;
     expect(Object.keys(s.dominios)).toHaveLength(9);
     for (const c of CONTEUDO.classes.values()) expect(Object.keys(obter(s.classes[c.id], c.id))).toHaveLength(9);
-    expect(s.vertentes).toHaveLength(15);
+    expect(s.vertentes).toHaveLength(18); // marco 60 (D-215): as 3 do Alquimista
     for (const c of CONTEUDO.classes.values()) expect(s.vertentes.filter((v) => v.classe === c.id)).toHaveLength(3);
     expect(s.encarnacoesDuplas).toHaveLength(21);
   });

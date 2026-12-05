@@ -46,7 +46,7 @@ export const CENAS_BENCH: Readonly<Record<TipoBench, RequisitosBench>> = {
 };
 
 /** As classes dos avatares, em rodízio: atiradores e conjuradores para haver projéteis no ar. */
-const CLASSES = ['arqueiro', 'mago', 'guerreiro', 'aventureiro'] as const;
+const CLASSES = ['arqueiro', 'mago', 'guerreiro', 'aventureiro', 'alquimista'] as const;
 const SEMENTE = 2026;
 
 export interface CenaBench {

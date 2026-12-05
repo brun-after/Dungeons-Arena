@@ -89,6 +89,7 @@ const CLASSES: Record<string, Classe> = {
   arqueiro: classe('arqueiro', 1.08, MAGIA),
   necromante: classe('necromante', 1.14, MAGIA),
   aventureiro: classe('aventureiro', 1.12, HUMANO),
+  alquimista: classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }),
   ...FERAS,
   // Marco 45 (16/11/2026, D-182): os chefes de geometria de Filo (os dragões e a Mãe-Colmeia).
   ...Object.fromEntries(Object.entries(CHEFES_DE_GEOMETRIA).flatMap(([preset, modelo]) => { const c = PROCS_FILO[modelo]; return c ? [[`chefe:${preset}`, deFera(c.altura, c.criar)]] : []; })),

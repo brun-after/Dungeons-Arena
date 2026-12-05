@@ -36,6 +36,11 @@ registrar('duplo', ['retorno', 0.41, 0.57, -18, 0.40]);
 registrar('arpeu', ['retorno', 0.47, 0.30, 157, 0.43]);
 registrar('falcoeiro serrilhado', ['retorno', 0.29, 0.68, -32, 0.42]);
 registrar('bumerangue', ['retorno', 0.48, 0.78, 0, 0.39]);
+// Marco 60 (05/12/2026, D-215): as ombreiras (a placa desce da mão pelo braço) e os porta-frascos do Alquimista.
+registrar('ombreira ombreiralatao ombreiracobre ombreiraprata ombreiraoricalco', ['retorno', 0.50, 0.30, 0, 0.58]);
+registrar('bandoleira', ['retorno', 0.44, 0.48, 0, 0.50]);
+registrar('cinturao', ['retorno', 0.45, 0.58, 0, 0.41]);
+registrar('alforje', ['retorno', 0.45, 0.55, 0, 0.43]);
 registrar('escudo', ['escudo', 0.48, 0.51, 0, 0.54]);
 registrar('fixo-machado_orc', ['lamina', 0.27, 0.75, -36, 0.75]);
 registrar('fixo-adaga', ['lamina', 0.75, 0.25, 137, 0.40]);

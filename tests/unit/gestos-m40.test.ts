@@ -13,9 +13,9 @@ describe('os gestos (D-173)', () => {
   it('as 30 ressonâncias', () => {
     expect(Object.keys(GESTOS_DAS_RESSONANCIAS).sort()).toEqual([...CONTEUDO.ressonancias.keys()].sort());
   });
-  it('os 17 combos de papel e os 100 assinados (marco 58: 50 de ofício)', () => {
+  it('os 17 combos de papel e os 120 assinados (marco 58: 50 de ofício; marco 60: os 20 do Alquimista)', () => {
     const ids = [...CONTEUDO.combosDePapel.combos.keys(), ...CONTEUDO.combosAssinados.keys()];
-    expect(ids).toHaveLength(117);
+    expect(ids).toHaveLength(137);
     expect(Object.keys(GESTOS_DOS_COMBOS).sort()).toEqual(ids.sort());
   });
   it('cada gesto é um desenho próprio (nenhum repete o código de outro)', () => {

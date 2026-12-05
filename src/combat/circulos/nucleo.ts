@@ -14,7 +14,9 @@ import { podeAjudar } from '../../modos/relacao';
 import { fatorDeDominio, marcoDe } from '../../progression/dominio';
 import type { FonteDeDano } from '../dano';
 import { ehElemento } from '../elementos';
+import { aplicarEfeito } from '../efeitos';
 import { celulaOcupada } from '../geometria';
+import { aliadosEmVolta } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { perfilPara } from '../perfil';
 import { somaDeSintonia } from '../../progression/sintonia';
@@ -155,6 +157,11 @@ function inscrever(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
     par.parId = c.id;
     lista.push(par);
     eventoDoCirculo(estado, par, 'inscrito', saida, { elemento: par.runa, deX: c.x, deY: c.y });
+  }  // O círculo não fere ao nascer: o que a skill (ou o combo dela) põe em quem conjura e nos aliados vale na inscrição.
+  const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id };
+  for (const ef of hab.efeitos) {
+    if (ef.em === 'conjurador') aplicarEfeito(estado, ctx, ator, ef, origem, mira, saida);
+    else if (ef.em === 'aliados') for (const a of aliadosEmVolta(estado, ctx, ator)) aplicarEfeito(estado, ctx, a, ef, origem, mira, saida);
   }
 }
 

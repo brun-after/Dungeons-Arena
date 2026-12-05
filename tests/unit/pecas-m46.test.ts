@@ -59,10 +59,10 @@ const ativo = (estado: EstadoJogo, e: Entidade, tipo: string) => e.efeitos.find(
 const hab = (h: Partial<Habilidade>): Pick<Habilidade, 'elemento' | 'tipoAtaque' | 'politicaImpacto'> => ({ elemento: null, tipoAtaque: 'magico', politicaImpacto: 'projetil', ...h });
 
 describe('o modelo de dados das peças (D-189)', () => {
-  it('pecas.json é válido e cobre as 6 peças, os 5 propósitos e os 5 estilos', () => {
+  it('pecas.json é válido e cobre as 6 peças, os 6 propósitos (marco 60: a Retorta) e os 5 estilos', () => {
     const { pecas, erros } = lerPecas(pecasJson);
     expect(erros).toEqual([]);
-    expect([...pecas.propositos.keys()].sort()).toEqual(['arcano', 'baluarte', 'batedor', 'espreita', 'ossuario']);
+    expect([...pecas.propositos.keys()].sort()).toEqual(['arcano', 'baluarte', 'batedor', 'espreita', 'ossuario', 'retorta']);
     expect([...pecas.estilos.keys()].sort()).toEqual(['arcana', 'colorida', 'medieval', 'meme', 'simples']);
     for (const p of PECAS_DE_ARMADURA) expect(pecas.receitas.some((r) => r.peca === p)).toBe(true);
   });
@@ -102,7 +102,7 @@ describe('o modelo de dados das peças (D-189)', () => {
       elementos.add(p.elemento);
       combos.add(p.efeitos.map((x) => x.receita).sort().join('+'));
     }
-    expect(propositos.size).toBe(5);
+    expect(propositos.size).toBe(6);
     expect(estilos.size).toBe(5);
     expect(elementos.size).toBe(8);
     expect(combos.size).toBeGreaterThanOrEqual(8);
