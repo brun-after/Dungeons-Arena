@@ -25,6 +25,8 @@ export const TEXTURAS_RICAS = [
   'queimado', 'geada', 'rachadura', 'poca_sangue', 'poca_veneno', 'asa',
   // As runas das classes (D-116), para o círculo da ultimate.
   'runa_guerreiro', 'runa_mago', 'runa_arqueiro', 'runa_necromante', 'runa_aventureiro',
+  // Marco 60 (05/12/2026, D-215): o Alquimista: a runa, o frasco, o caco de vidro, o círculo de transmutação e a fatia do aro.
+  'runa_alquimista', 'frasco', 'caco', 'circulo_alquimico', 'fatia_aro',
 ] as const;
 export type TexturaRica = (typeof TEXTURAS_RICAS)[number];
 

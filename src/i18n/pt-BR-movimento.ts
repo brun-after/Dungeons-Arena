@@ -70,4 +70,11 @@ export const textosMovimento = {
   'movimento.falcao_carrega.texto': 'O falcão (perto de você) te agarra pelos ombros e te leva voando com o dobro da velocidade enquanto tiver fôlego: cheio, aguenta o tempo de andar o alcance (10 células, mais 1 a cada 10 níveis). Cansado, ele pousa e descansa 15 s. A partir do nível 30, ao pousar, ele solta o seu elemento nos próximos golpes.',
   'movimento.urso': 'Urso',
   'movimento.urso.texto': 'Monta o urso (ele precisa estar perto): 30% mais rápido, firme, aguentando 1 min 30 de fôlego cheio (2 min no nível 100). Cansado, ele te desce e descansa 1 min 30. A partir do nível 30, ele solta o seu elemento nos próximos golpes.',
+  // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista.
+  'movimento.solve_et_coagula': 'Solve et Coagula',
+  'movimento.solve_et_coagula.texto': 'Atira um frasco até o ponto mirado (6 células, mais 1 a cada 20 níveis), se desfaz e se refaz onde ele quebra; nada o fere no caminho. Cair dentro do próprio círculo o alimenta pela metade. A partir do nível 30, guarda 2 usos.',
+  'movimento.caminho_de_prata': 'Caminho de Prata',
+  'movimento.caminho_de_prata.texto': 'Dentro de um círculo seu, com outro no chão: vai até o outro na hora e liga os dois por 6 s (cada golpe que alimenta um alimenta o outro). Fora: desliza no mercúrio por 10 células (mais 1 a cada 10 níveis), e quem está no caminho fica 40% mais lento por 1,5 s.',
+  'movimento.vestir_filo': 'Vestir Filo',
+  'movimento.vestir_filo.texto': 'Veste a matéria do chão por 6 s (8 s no nível 50): os seres das outras dimensões não o veem (o chefe delas sente a até 2 células). Correr não desfaz, e você passa por baixo dos corpos. Atacar desfaz. Sair de propósito (o mesmo botão) ou no fim do tempo embosca quem está a até 2 células com a matéria do chão.',
 };

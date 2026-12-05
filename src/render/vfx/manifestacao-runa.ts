@@ -17,7 +17,7 @@ import { brasas, chamaViva, cintilar, em, faiscasMetal, fumacaEscura, nevoa, poe
 import type { TexturaRica } from './texturas';
 
 export type Runa = 'fisico' | Elemento;
-export const CLASSES_COM_RUNA = ['guerreiro', 'mago', 'arqueiro', 'necromante', 'aventureiro'] as const;
+export const CLASSES_COM_RUNA = ['guerreiro', 'mago', 'arqueiro', 'necromante', 'aventureiro', 'alquimista'] as const;
 export type ClasseComRuna = (typeof CLASSES_COM_RUNA)[number];
 export const RUNAS_VFX: readonly Runa[] = ['fisico', 'fogo', 'gelo', 'raio', 'veneno', 'psiquico', 'terra', 'trevas', 'sagrado'];
 
@@ -103,6 +103,11 @@ function veiculo(c: CenaVfx, classe: ClasseComRuna, a: Acerto, cor: number, i: n
       return;
     case 'aventureiro':
       c.particulas.emitirLista([em({ textura: 'pena', quantidade: vezes(4, i), vidaMs: [600, 900], velocidade: [40, 110], gravidade: 40, arrasto: 1.5, escala: [0.4 * tam, 0.3], alpha: [1, 0], raio: 6, cor, giro: [-4, 4] })], a.ate.x, a.ate.y, cor);
+      return;
+    case 'alquimista':
+      // Marco 60 (D-215): o Alquimista leva o elemento no vidro: o círculo se traça sob o alvo e os cacos voam.
+      circuloNoChao(c, () => a.ate, 'circulo_alquimico', cor, 0.9 * tam, 480, 0.9);
+      c.particulas.emitirLista([em({ textura: 'caco', quantidade: vezes(4, i), vidaMs: [300, 520], velocidade: [80, 170], direcao: 'cima', abertura: 1.2, gravidade: 520, escala: [0.3 * tam, 0.18], alpha: [1, 0.2], raio: 4, cor: 0xe8f4f0, giro: [-10, 10] })], a.ate.x, a.ate.y, cor);
       return;
   }
 }

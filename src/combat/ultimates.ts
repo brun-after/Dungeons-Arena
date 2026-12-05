@@ -41,6 +41,8 @@ export interface Veiculo {
    * tempo; as `invocacoes` ficam para quando a fera da vez está cansada.
    */
   copiasDoPet?: boolean;
+  /** Marco 60 (05/12/2026, D-215): a ultimate libera os círculos do Alquimista e abre o Círculo Maior por tanto tempo. */
+  circulos?: { maiorMs: number };
 }
 
 /** Marco 40 (D-160): o que o par dos dois estilos mais fortes junta na ultimate, gradual pela faixa do mais fraco. */
@@ -128,7 +130,8 @@ export function lerUltimates(json: unknown): UltimatesLidas {
     const etapasVezes = o.etapasVezes === undefined ? undefined : l.numero(o, 'etapasVezes', { min: 1, max: 6, inteiro: true });
     const copiasDoPet = o.copiasDoPet === undefined ? false : l.booleano(o, 'copiasDoPet');
     if (copiasDoPet && !invocacoes) l.erro(`veículo ${classe}: "copiasDoPet" precisa de "invocacoes"`);
-    veiculos.set(classe, { ...(invocacoes && { invocacoes }), ...(etapas && { etapas }), ...(etapasVezes && { etapasVezes }), ...(lanca && { lanca }), ...(copiasDoPet && { copiasDoPet }) });
+    const circulos = o.circulos === undefined ? undefined : { maiorMs: l.numero(l.objeto(o.circulos, 'circulos'), 'maiorMs', { min: 0, max: 20_000 }) };
+    veiculos.set(classe, { ...(invocacoes && { invocacoes }), ...(etapas && { etapas }), ...(etapasVezes && { etapasVezes }), ...(lanca && { lanca }), ...(copiasDoPet && { copiasDoPet }), ...(circulos && { circulos }) });
   }
   const h = lerHabilidades({ versao: raiz.versao, habilidades: raiz.habilidades });
   for (const u of ultimates.values()) {

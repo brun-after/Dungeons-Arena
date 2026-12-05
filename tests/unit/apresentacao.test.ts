@@ -170,7 +170,8 @@ describe('efeitos visuais como dado (D-055)', () => {
     // Marco 40 (D-163): mais as 3 etapas dos combos assinados (saraivada central, míssil e pulso do orbe).
     // D-173: mais a borda que prende (fusão área + controle) e as 9 etapas que trocam a invocação nas classes que não invocam.
     // Das 109 comuns acumuladas até o marco 58, quatro saíram da progressão e permanecem apenas nas receitas antigas.
-    expect(CONTEUDO.habilidades.size).toBe(358);
+    // Marco 60 (05/12/2026, D-215): mais o Alquimista: os 7 círculos, os 8 frascos das armas e as 3 etapas da ultimate.
+    expect(CONTEUDO.habilidades.size).toBe(376);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

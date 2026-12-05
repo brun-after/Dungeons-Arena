@@ -123,7 +123,7 @@ describe('combos assinados das classes (D-163)', () => {
         if (c.iniciais.includes(k.antes) && c.iniciais.includes(k.depois)) conta.kit++;
       }
     }
-    expect(porClasse.size).toBe(5);
+    expect(porClasse.size).toBe(6); // marco 60 (D-215): o Alquimista
     for (const [classe, conta] of porClasse) {
       expect({ classe, assinados: conta.assinados, oficio: conta.oficio, ida: conta.ida, kit: conta.kit }).toEqual({ classe, assinados: 10, oficio: 10, ida: 5, kit: 3 });
       const c = obter(CONTEUDO.classes.get(classe));

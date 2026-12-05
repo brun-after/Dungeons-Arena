@@ -4,6 +4,7 @@
 
 import { RUNAS, TRACO_RUNA } from '../runas';
 import type { TexturaRica } from './texturas';
+import { caco, circuloAlquimico, fatiaDoAro, frasco } from './pintura-alquimia';
 import { branco, C, cinza, LADO_RICO, radial, sorteador, type C2D } from './pintura-base';
 import { alma, arcoGolpe, asa, choque, cintilar, circuloRunico, clarao, cranio, espinho, estilhaco, feixe, folha, garra, geada, gelo, gotaViva, hexagono, lamina, mancha, maoOssea, miraAlvo, olho, ondaSom, osso, pena, poca, rachadura, rocha, runa } from './pintura-formas';
 
@@ -288,6 +289,14 @@ export function desenharTextura(g: C2D, nome: TexturaRica): void {
       { poca(g); return; }
     case 'asa':
       { asa(g); return; }
+    case 'frasco':
+      { frasco(g); return; }
+    case 'caco':
+      { caco(g); return; }
+    case 'circulo_alquimico':
+      { circuloAlquimico(g); return; }
+    case 'fatia_aro':
+      { fatiaDoAro(g); return; }
     default:
       return;
   }

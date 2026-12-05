@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.72 · **Data:** 29/11/2026
+**Versão do documento:** 3.73 · **Data:** 05/12/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.73 (05/12/2026)**: marco 60: o Alquimista, sexta classe, com os círculos de transmutação (D-215).
 > - **3.72 (29/11/2026)**: marco 58: as formas nas skills atuais, vinte skills novas, os elos de forma e os combos iguais entre as classes (D-212).
 > - **3.71 (28/11/2026)**: marco 57: as descidas das masmorras refeitas, com andares contínuos e escadarias que se andam (D-210).
 > - **3.70 (27/11/2026)**: marco 56: as escadas e os andares das masmorras do Mundo (D-209).
@@ -392,6 +393,23 @@ formas novas (a bola de fogo em parábola, o trovão do céu, o sopro gélido em
 aterrorizado (foge), iludido (as skills caem nele mesmo) ou sem visão (ninguém é alvo; na tela, os outros somem).
 
 Detalhes em D-194 e D-195.
+
+### Marco 60 — o Alquimista (05/12/2026)
+
+A sexta classe: quem estuda a magia que os mercadores de Filo só sabem usar no básico.
+- **Sete círculos de transmutação.** A skill inscreve o círculo no chão; apertada de novo, **libera** o efeito final.
+  Refração, Condensação, Petrificação, Inversão, Transposição, Espelho de Mercúrio e Natureza.
+- **O círculo é alvo.** Q (ou o clique) escolhe o círculo; o golpe mirado nele nunca erra e o alimenta. O golpe que
+  passa pelo círculo, ou que sai de dentro dele, alimenta pela metade e ainda fere.
+- **A mistura.** O círculo guarda os elementos que recebeu e mostra a mistura em fatias na borda; o que domina dá o
+  golpe, os outros põem os estados deles.
+- **Dentro do próprio círculo** o Alquimista recebe menos dano, se cura pela vida que falta e a dor alimenta o círculo.
+- **Movimentos:** Solve et Coagula (o frasco que leva), Caminho de Prata (o fio entre dois círculos) e Vestir Filo (o
+  véu que esconde dos seres das outras dimensões).
+- **Ombreiras e porta-frascos**, oito armas novas; a ombreira cresce com a raridade até cobrir o braço inteiro. A
+  armadura ganha o propósito **Retorta**. Runa padrão: veneno.
+
+Detalhes em D-215.
 
 ### Marco 58 — formas e combos (29/11/2026)
 

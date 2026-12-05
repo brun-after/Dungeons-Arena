@@ -5,7 +5,9 @@
 // - Batedor: as tiras de couro cruzadas no antebraço, a bolsa na coxa e as faixas enroladas no cano;
 // - Arcano: o punho que abre em sino, a aba de pano na frente da coxa e a ponta da sapatilha virada para cima;
 // - Espreita: a braçadeira de arqueiro e a tira dos dedos, a bainha da faca na coxa e o bico macio da bota;
-// - Ossuário: os esporões de osso no antebraço, a rótula de osso e as falanges na ponta do pé.
+// - Ossuário: os esporões de osso no antebraço, a rótula de osso e as falanges na ponta do pé;
+// - Retorta (marco 60, 05/12/2026, D-215): os dois frascos presos no antebraço, a bolsa de frascos na coxa e a polaina
+//   de fivelas do Alquimista.
 // Cresce um pouco com o nível visual (0 a 2), para a peça subir de grau sem perder a forma.
 
 import * as THREE from 'three';
@@ -16,6 +18,8 @@ type Mat = THREE.Material;
 /** A correia clara do Batedor e o couro pardo-esverdeado da Espreita: leem no sprite pequeno contra o couro escuro. */
 const correia = (): Mat => liso(0x8a6a42, 0.85);
 const camufla = (): Mat => liso(0x4e5a3c, 0.9);
+/** O vidro esverdeado dos frascos do Alquimista (claro, para ler no sprite pequeno). */
+const vidro = (): Mat => liso(0x9ccc65, 0.25, 0.1);
 type Saida = THREE.Object3D[];
 type Membro = 'maos' | 'pernas' | 'pes';
 
@@ -122,6 +126,26 @@ const DESENHOS: Readonly<Record<string, Desenho>> = {
       falange.position.set((i - 1) * 0.025, 0.95, 0.005);
       falange.rotation.x = 0.2;
       pe.add(falange);
+    }
+  },
+  retorta: (g, pe, membro, k, sx, m) => {
+    if (membro === 'maos') {
+      for (let i = 0; i < 2; i++) {
+        const frasco = torno([[0, 0], [0.018 * k, 0.01], [0.02 * k, 0.05], [0.008, 0.075], [0.009, 0.09], [0, 0.09]], vidro(), 12);
+        frasco.position.set(sx * 0.02, 0.22 + i * 0.22, 0.05 * k);
+        g.add(frasco);
+        aro(g, 0.058 * k, 0.009, correia(), 0.26 + i * 0.22);
+      }
+      aro(g, 0.07 * k, 0.014, m.borda, 0.86);
+    } else if (membro === 'pernas') {
+      g.add(caixa(0.075, 0.12 * k, 0.05, correia(), sx * 0.105, 0.36, 0.02));
+      for (let i = 0; i < 3; i++) g.add(caixa(0.014, 0.05, 0.014, vidro(), sx * 0.105 + (i - 1) * 0.022, 0.45, 0.03));
+      aro(g, 0.098, 0.01, correia(), 0.36);
+    } else {
+      for (let i = 0; i < 2; i++) {
+        aro(g, 0.07 * k, 0.01, correia(), 0.45 + i * 0.2);
+        g.add(caixa(0.02, 0.02, 0.012, m.borda, sx * 0.06, 0.45 + i * 0.2, 0.02));
+      }
     }
   },
 };

@@ -1,5 +1,6 @@
 // Marco 26 (28/10/2026, D-116, D-117): a seleção de classe em colunas com runa e retrato, a runa nas skills de classe
 // e a câmera solta depois do arrasto, que só o toque duplo no botão de centralizar recentraliza.
+// Marco 60 (05/12/2026, D-215): seis classes, com o Alquimista.
 import { expect, test } from '@playwright/test';
 
 test('a seleção mostra runa, retrato, atributos e habilidades de cada classe', async ({ page }) => {
@@ -8,12 +9,12 @@ test('a seleção mostra runa, retrato, atributos e habilidades de cada classe',
   await page.goto('./?jogo=campanha&slot=1&diag=1');
   await expect(page.getByRole('heading', { name: 'Escolha a classe' })).toBeVisible();
   const colunas = page.locator('.classe-coluna');
-  await expect(colunas).toHaveCount(5);
-  await expect(page.locator('.classe-coluna svg[data-runa]')).toHaveCount(5);
+  await expect(colunas).toHaveCount(6);
+  await expect(page.locator('.classe-coluna svg[data-runa]')).toHaveCount(6);
   // Marco 32 (D-131): o retrato pré-renderizado (canvas) troca o desenho (img) quando carrega.
   const retratos = page.locator('.classe-coluna .retrato-classe');
-  await expect(retratos).toHaveCount(5);
-  await expect.poll(() => page.locator('.classe-coluna canvas.retrato-ilustrado').count()).toBe(5);
+  await expect(retratos).toHaveCount(6);
+  await expect.poll(() => page.locator('.classe-coluna canvas.retrato-ilustrado').count()).toBe(6);
 
   const guerreiro = page.locator('[data-classe="guerreiro"]');
   await expect(guerreiro.getByRole('heading', { name: 'Atributos', exact: true })).toBeVisible();

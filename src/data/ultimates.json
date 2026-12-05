@@ -260,6 +260,17 @@
         "guarda": "javali_espiritual"
       },
       "copiasDoPet": true
+    },
+    "alquimista": {
+      "etapas": {
+        "ataque": "etapa_chuva_de_frascos",
+        "cura": "etapa_elixir_volatil",
+        "guarda": "etapa_muralha_de_sal"
+      },
+      "etapasVezes": 3,
+      "circulos": {
+        "maiorMs": 5000
+      }
     }
   },
   "fusoes": [
@@ -2527,6 +2538,111 @@
         "impacto": "runas",
         "som": "golpe",
         "assinatura": "armadilha_de_caca"
+      }
+    },
+    {
+      "formulaCura": null,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "tipoAtaque": "magico",
+      "alcanceCelulas": 0,
+      "tags": [
+        "ultimate"
+      ],
+      "interna": true,
+      "formulaDano": "2d6",
+      "icone": "hab_etapa_chuva_de_frascos",
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "id": "etapa_chuva_de_frascos",
+      "nome": "Chuva de frascos",
+      "papel": "dano",
+      "efeitos": [
+        {
+          "tipo": "exposto",
+          "pct": 10,
+          "duracaoMs": 3000
+        }
+      ],
+      "visual": {
+        "cor": "#8fd37a",
+        "impacto": "bolhas",
+        "som": "golpe",
+        "assinatura": "etapa_chuva_de_frascos"
+      }
+    },
+    {
+      "formulaCura": "2d6",
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "tipoAtaque": "magico",
+      "alcanceCelulas": 0,
+      "tags": [
+        "ultimate"
+      ],
+      "interna": true,
+      "formulaDano": null,
+      "icone": "hab_etapa_elixir_volatil",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "id": "etapa_elixir_volatil",
+      "nome": "Elixir volátil",
+      "papel": "cura",
+      "efeitos": [],
+      "visual": {
+        "cor": "#f2e6a0",
+        "impacto": "bolhas",
+        "som": "nivel",
+        "assinatura": "etapa_elixir_volatil"
+      }
+    },
+    {
+      "formulaCura": null,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "tipoAtaque": "magico",
+      "alcanceCelulas": 0,
+      "tags": [
+        "ultimate"
+      ],
+      "interna": true,
+      "formulaDano": null,
+      "icone": "hab_etapa_muralha_de_sal",
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 3,
+      "id": "etapa_muralha_de_sal",
+      "nome": "Muralha de sal",
+      "papel": "defesa",
+      "efeitos": [
+        {
+          "tipo": "escudo",
+          "valor": 10,
+          "duracaoMs": 4000
+        }
+      ],
+      "visual": {
+        "cor": "#e8e4d8",
+        "impacto": "cristais",
+        "som": "golpe",
+        "assinatura": "etapa_muralha_de_sal"
       }
     }
   ]

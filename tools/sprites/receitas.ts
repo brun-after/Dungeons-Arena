@@ -242,6 +242,20 @@ export const RECEITAS: Receita[] = [
     animacoes: HUMANO,
     equipamento: DO_CAMPONES,
   },
+  // Marco 60 (05/12/2026, D-215): o Alquimista, o estudioso de barba e veste ocre; o golpe é o arremesso do frasco.
+  {
+    nome: 'alquimista',
+    manga: true,
+    adornosCabeca: ['cabelo:Hair_SimpleParted', 'cabelo:Hair_Beard'],
+    corpo: CAMPONES_M,
+    cabeca: CABECA_M,
+    altura: 1.12,
+    sombrio: true,
+    cores: { Peasant: 0x8a7444, Hair: 0x6a5a48 },
+    exposicao: 1.8,
+    animacoes: { ...HUMANO, golpe: 'ual2:OverhandThrow' },
+    equipamento: DO_CAMPONES,
+  },
   // O vendedor da loja (parado e conversando; a loja usa só a direção de frente para a câmera).
   {
     nome: 'vendedor',

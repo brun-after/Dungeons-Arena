@@ -60,6 +60,13 @@ export function classeNaUltimate(c: CenaVfx, classe: ClasseComRuna, g: PalcoDaUl
       circuloNoChao(c, () => g.centro, 'runa_necromante', g.cor, r * 0.9, ms, -0.3);
       return;
     }
+    case 'alquimista': {
+      // Marco 60 (D-215): um círculo de transmutação se traça sob a área e os frascos quebram nas bordas.
+      circuloNoChao(c, () => g.centro, 'circulo_alquimico', g.cor, r * 2.1, ms, 0.6);
+      if (i > 0.5) circuloNoChao(c, () => g.centro, 'runa_alquimista', clarear(g.cor, 0.5), r * 0.8, ms, -0.4);
+      emVolta(g.centro, r, vezes(6, i), 0.2).forEach((p, k) => { cair(c, p, 'frasco', clarear(g.cor, 0.3), { altura: 3, ms: 260, tamanho: 0.7 * tam, atrasoMs: k * 50, aoChegar: () => { c.particulas.emitirLista([em({ textura: 'caco', quantidade: 4, vidaMs: [300, 500], velocidade: [80, 160], direcao: 'cima', abertura: 1.2, gravidade: 520, escala: [0.3, 0.15], alpha: [1, 0.2], raio: 4, cor: 0xe8f4f0, giro: [-10, 10] })], p.x, p.y, g.cor); } }); });
+      return;
+    }
     case 'aventureiro': {
       orbitar(c, () => g.centro, 'garra', clarear(g.cor, 0.3), { n: vezes(3, i), raio: r, ms: 700, voltas: 1.2, tamanho: 0.8 * tam, aditivo: true, tangente: true, rastro: 2 });
       c.particulas.emitirLista([em({ textura: 'pena', quantidade: vezes(8, i), vidaMs: [700, 1100], velocidade: [30, 90], gravidade: 40, arrasto: 1.5, escala: [0.4 * tam, 0.3], alpha: [1, 0], raio: r * 30, cor: null, giro: [-4, 4] })], g.centro.x, g.centro.y, clarear(g.cor, 0.4));

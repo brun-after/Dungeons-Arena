@@ -46,8 +46,9 @@ describe('leituras fiéis à mecânica (D-161)', () => {
     expect(eventos.filter(e => e.t === 'impacto')).toHaveLength(atingidos);
   });
 
-  it('são as 160 leituras das 32 skills de classe (marco 40, D-165: a Troca e o Grito do Aventureiro)', () => {
-    expect(casos).toHaveLength(160);
+  // Marco 60 (D-215): mais as 35 dos 7 círculos do Alquimista.
+  it('são as 195 leituras das 39 skills de classe (marco 40, D-165: a Troca e o Grito do Aventureiro)', () => {
+    expect(casos).toHaveLength(195);
   });
 
   it.each(casos)('%s / %s muda a skill', (id, estilo) => {

@@ -3,7 +3,7 @@ import catalogo from './itens.json';
 import type { Item } from '../progression/itens';
 import { lerIdEngastado } from '../progression/engaste';
 import { lerIdFundido } from '../progression/fusao-elemental';
-const iniciais = new Set(['espada_curta', 'cajado_aprendiz', 'arco_simples', 'tomo_aprendiz', 'bumerangue_madeira']);
+const iniciais = new Set(['espada_curta', 'cajado_aprendiz', 'arco_simples', 'tomo_aprendiz', 'bumerangue_madeira', 'ombreira_couro']);
 const proprios = new Set(catalogo.itens.filter(i => i.tipo === 'equipamento' && !iniciais.has(i.id)).map(i => i.id));
 function original(id: string) {
   const semEngastes=lerIdEngastado(id)?.base ?? id;

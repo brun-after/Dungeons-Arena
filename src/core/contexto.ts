@@ -285,8 +285,9 @@ export interface Balance {
   elementosFerem: RegrasElementosFerem;
   /** Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/). */
   entrega: RegrasEntrega;
-  /** Marco 50 (21/11/2026, D-196): as fusões abertas, a compreensão e as runas elementais (combat/fusao/). */
-  alquimia: RegrasAlquimia;
+  alquimia: RegrasAlquimia; // Marco 50 (D-196): as fusões abertas, a compreensão e as runas elementais (combat/fusao/).
+  /** Marco 60 (05/12/2026, D-215): os círculos de transmutação do Alquimista (combat/circulos/). */
+  circulosAlquimicos: import('../combat/circulos/tipos').RegrasCirculos;
   /** Marco 51 (21/11/2026, D-197): os engastes e as receitas da forja como loot (progression/engaste.ts, moldes.ts). */
   engaste: RegrasDeEngaste;
   /** Economia (§2.10, marco 9A): loja, baús e ouro. */
@@ -437,7 +438,7 @@ export interface Balance {
     /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
     carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
-    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number };
+    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */
     emprestimo: {
       curaAoAbaterChancePct: number;
@@ -781,8 +782,7 @@ export interface RegrasIa {
   armadilheiro: { fugaMs: number; descansoMs: number; fugaPct: number; raioCerco: number; passoRad: number; plantarACadaCelulas: number };
 }
 
-// O JSON importado tipa `raridadeMinBoss` como string e as tuplas como listas; o leitor de conteúdo e os testes
-// conferem os valores.
+// O JSON importado tipa `raridadeMinBoss` como string e as tuplas como listas; o leitor de conteúdo e os testes conferem.
 /** Marco 25 (D-102): um valor nos níveis 1, 20 e 30 (linear entre eles). */
 export interface CurvaPorNivel {
   n1: number;
