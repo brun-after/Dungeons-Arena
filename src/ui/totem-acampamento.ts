@@ -2,7 +2,7 @@
 // Antes a fila era uma linha só de texto, sem como mudar a ordem; agora cada selo é uma linha da lista ordenada,
 // com o estado (ativo ou quando começa), quanto dura, a resistência e o nível que segura, e se move pelos botões
 // (topo, subir, descer, fim) ou arrastando. Apagar pede confirmação e diz se o material volta (só o que não
-// começou). Quem decide é a sala (`mundo/selos.ts → mexerNaFila`); aqui só se emitem as intenções.
+// começou). Quem decide é a sala (`mexerNaFila`, em `mundo/selos.ts`); aqui só se emitem as intenções.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import { t, type ChaveTexto } from '../i18n';
@@ -12,6 +12,7 @@ import { SELOS, type Selo, type SeloNaFila } from '../mundo/selos';
 import { botao, comChave, linhaDeAcoes, paragrafo, subtitulo } from './mundo-dialogos';
 import { duracaoLegivel } from './tempo';
 import { nomeDoElemento } from './descrever';
+import { icone } from './icones';
 import './gestao-mundo.css';
 
 type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
@@ -112,18 +113,20 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { nivel: s.nivel, vida: s.vida }));
     info.append(titulo, prazo, detalhes);
     const acoes = el('div', 'acoes-selo');
-    const mover = (para: number, rotulo: string, simbolo: string, desligado: boolean) => {
-      const b = comChave(botao(simbolo, () => { o.enviar({ a: 'fila', op: 'mover', i, para, tipo: s.tipo }); }, desligado, 'botao-selo'), `mover-${chave}-${String(para)}`);
+    // Ícones do jogo (sem pictograma, D-067): setas para subir e descer, texto curto para topo e fim.
+    const mover = (para: number, rotulo: string, conteudo: string | Element, desligado: boolean) => {
+      const b = comChave(botao('', () => { o.enviar({ a: 'fila', op: 'mover', i, para, tipo: s.tipo }); }, desligado, 'botao-selo'), `mover-${chave}-${String(para)}`);
+      b.append(conteudo);
       b.title = rotulo;
       b.setAttribute('aria-label', `${rotulo}: ${s.nome}`);
       return b;
     };
     const ultimo = fila.length - 1;
     acoes.append(
-      mover(0, t('totem.topo'), '⤒', i === 0),
-      mover(i - 1, t('totem.subir'), '↑', i === 0),
-      mover(i + 1, t('totem.descer'), '↓', i === ultimo),
-      mover(ultimo, t('totem.fim'), '⤓', i === ultimo),
+      mover(0, t('totem.topo'), t('totem.topoCurto'), i === 0),
+      mover(i - 1, t('totem.subir'), icone('seta_cima'), i === 0),
+      mover(i + 1, t('totem.descer'), icone('seta_baixo'), i === ultimo),
+      mover(ultimo, t('totem.fim'), t('totem.fimCurto'), i === ultimo),
     );
     const material = itens.get(SELOS[s.tipo].material)?.nome ?? SELOS[s.tipo].material;
     const devolve = !s.ativo;
@@ -133,7 +136,8 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       const aviso = el('span', 'aviso-apagar', devolve ? t('totem.devolve', { material }) : t('totem.semDevolucao'));
       acoes.append(aviso, sim, nao);
     } else {
-      const apagar = comChave(botao('✕', () => { ui.confirmando = chave; o.redesenhar(); }, false, 'botao-selo apagar'), `apagar-${chave}`);
+      const apagar = comChave(botao('', () => { ui.confirmando = chave; o.redesenhar(); }, false, 'botao-selo apagar'), `apagar-${chave}`);
+      apagar.append(icone('fechar'));
       apagar.title = t('totem.apagar');
       apagar.setAttribute('aria-label', `${t('totem.apagar')}: ${s.nome}`);
       acoes.append(apagar);

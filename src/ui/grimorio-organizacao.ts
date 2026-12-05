@@ -15,7 +15,7 @@ export interface PastaDoGrimorio { id: string; nome: string }
 
 export interface OrganizacaoDoGrimorio {
   pastas: PastaDoGrimorio[];
-  /** A pasta de cada skill (id da skill → id da pasta). */
+  /** A pasta de cada skill (do id da skill para o id da pasta). */
   daSkill: Record<string, string>;
   agrupar: Agrupamento;
   ordem: Ordem;

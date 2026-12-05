@@ -40,6 +40,8 @@
   min-width: 1.9rem; height: 1.9rem; padding: 0 .45rem; border: 1px solid #7a5838; border-radius: .3rem;
   background: #2f241d; color: #f1e0cb; font: inherit; cursor: pointer;
 }
+.botao-selo { display: inline-grid; place-items: center; font-size: .78rem; }
+.botao-selo .icone { width: 1rem; height: 1rem; }
 .botao-selo:hover:not(:disabled), .botao-selo:focus-visible { background: #4a3626; border-color: #c39356; }
 .botao-selo:disabled { opacity: .35; cursor: default; }
 .botao-selo.apagar:hover:not(:disabled) { border-color: #c4553f; color: #ffb3a1; }
