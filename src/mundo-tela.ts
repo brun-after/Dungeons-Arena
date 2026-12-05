@@ -531,7 +531,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
-    if (normalizarCodigo(ev.code) === lerPreferencias().atalhos.mapa && !(ev.target instanceof HTMLInputElement)) verMapa();
+    if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+    const codigo = normalizarCodigo(ev.code), atalhos = lerPreferencias().atalhos;
+    if (codigo === atalhos.mapa) verMapa();
+    else if (codigo === atalhos.missoes) economia.abrirDiario(); // 04/12/2026: o diário das missões.
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {
@@ -550,8 +553,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     } else if (a.tipo === 'visoesParty') {
       consultaParty.concluir();
       visoesExternas = a.visoes;
-    } else if (a.tipo === 'quadro') {
-      economia.quadro(a);
+    } else if (a.tipo === 'quadro' || a.tipo === 'missoes') {
+      if (a.tipo === 'quadro') economia.quadro(a); else economia.missoes(a);
     } else if (a.tipo === 'banco') {
       economia.banco(a);
     } else if (a.tipo === 'mercado') {
@@ -612,12 +615,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       location.href = './?jogo=mundo';
     });
   });
-  const acampar = document.createElement('button');
-  acampar.type = 'button';
-  acampar.className = 'botao-cabecalho';
-  acampar.textContent = 'Acampar';
-  acampar.title = 'Montar um acampamento nesta região';
-  acampar.onclick = () => { enviarAcao({ a: 'acampar' }); };
+  const botaoDoCabecalho = (texto: string, dica: string, fazer: () => void) => Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: texto, title: dica, onclick: fazer });
+  const acampar = botaoDoCabecalho('Acampar', 'Montar um acampamento nesta região', () => { enviarAcao({ a: 'acampar' }); });
+  const diario = botaoDoCabecalho(t('diarioMissoes.botao'), t('diarioMissoes.dica'), () => { economia.abrirDiario(); }); // 04/12/2026
   const mapa = document.createElement('button');
   mapa.type = 'button';
   mapa.className = 'botao-cabecalho';
@@ -665,7 +665,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       condutor.comandoDoJogador(cmd);
       eu.enviarComando(cmd);
     },
-    acoesExtras: [mapa, ...(ctx.fase.exterior ? [acampar] : []), portal, retorno, sair],
+    acoesExtras: [mapa, diario, ...(ctx.fase.exterior ? [acampar] : []), portal, retorno, sair],
     pausaOJogo: false,
     partyMundo: true,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),

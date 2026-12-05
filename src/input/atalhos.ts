@@ -9,7 +9,7 @@ export const ACOES_DO_TECLADO = [
   'atacar', 'alternarBasico',
   'trocarAlvo', 'alvoAnterior', 'travarAlvo',
   'consumivel1', 'consumivel2', 'consumivel3', 'consumivel4',
-  'interagir', 'mochila', 'mapa', 'dispensar', 'centralizar', 'pausar',
+  'interagir', 'mochila', 'mapa', 'missoes', 'dispensar', 'centralizar', 'pausar',
 ] as const;
 
 export type AcaoTeclado = (typeof ACOES_DO_TECLADO)[number];
@@ -24,7 +24,7 @@ export const TECLAS_PADRAO: Readonly<MapaTeclas> = {
   atacar: null, alternarBasico: 'KeyF',
   trocarAlvo: 'KeyQ', alvoAnterior: 'KeyZ', travarAlvo: 'KeyT',
   consumivel1: 'Digit7', consumivel2: 'Digit8', consumivel3: 'Digit9', consumivel4: 'Digit0',
-  interagir: 'KeyE', mochila: 'KeyI', mapa: 'KeyM', dispensar: null, centralizar: 'KeyC', pausar: 'Escape',
+  interagir: 'KeyE', mochila: 'KeyI', mapa: 'KeyM', missoes: 'KeyJ', dispensar: null, centralizar: 'KeyC', pausar: 'Escape',
 };
 
 /** As ações que não podem ficar sem tecla (sem o Esc, não há como pausar no teclado). */
