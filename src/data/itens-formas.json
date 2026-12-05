@@ -2043,6 +2043,613 @@
           ]
         }
       }
+    },
+    {
+      "base": "ombreira_couro",
+      "slot": "arma_principal",
+      "icone": "ombreira",
+      "arma": "ombreira_couro",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "veneno"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Ombreira de couro curtido",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Ombreira do boticário",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Ombreira das marés verdes",
+          "genero": "f",
+          "texto": "O frasco tem 25% de chance de envenenar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_essencia",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "envenenado",
+                  "duracaoMs": 3000,
+                  "valor": 2
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Braço da primeira obra",
+          "genero": "f",
+          "texto": "O frasco tem 40% de chance de envenenar; o crítico devolve 2 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_essencia",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "envenenado",
+                  "duracaoMs": 3000,
+                  "valor": 3
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "ombreira_latao",
+      "slot": "arma_principal",
+      "icone": "ombreira",
+      "arma": "ombreira_latao",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "raio"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Ombreira de latão",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Ombreira do fundidor",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Ombreira do eco metálico",
+          "genero": "f",
+          "texto": "O frasco que quica tem 25% de chance de eletrizar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_latao",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "eletrizado",
+                  "duracaoMs": 3000
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Braço de latão cantante",
+          "genero": "f",
+          "texto": "O frasco tem 40% de chance de eletrizar; o crítico atordoa.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_latao",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "eletrizado",
+                  "duracaoMs": 3000
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "atordoar",
+                  "duracaoMs": 500
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "ombreira_cobre",
+      "slot": "arma_principal",
+      "icone": "ombreira",
+      "arma": "ombreira_cobre",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "fogo"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Ombreira de cobre",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Ombreira do caldeireiro",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Ombreira das brasas gêmeas",
+          "genero": "f",
+          "texto": "Os frascos gêmeos têm 20% de chance de queimar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_cobre",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "queimando",
+                  "duracaoMs": 2000,
+                  "valor": 2
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Braço do alambique rubro",
+          "genero": "f",
+          "texto": "Os frascos têm 35% de chance de queimar; abater devolve 3 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_cobre",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "queimando",
+                  "duracaoMs": 3000,
+                  "valor": 3
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "mana": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "ombreira_prata",
+      "slot": "arma_principal",
+      "icone": "ombreira",
+      "arma": "ombreira_prata",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "gelo"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Ombreira de prata viva",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Ombreira do argentário",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Ombreira do metal que segue",
+          "genero": "f",
+          "texto": "O frasco tem 25% de chance de resfriar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_prata",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "resfriado",
+                  "duracaoMs": 3000,
+                  "pct": 30
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Braço de mercúrio",
+          "genero": "f",
+          "texto": "O frasco tem 40% de chance de resfriar; o crítico congela por 0,6 s.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_prata",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "resfriado",
+                  "duracaoMs": 3000,
+                  "pct": 30
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "congelado",
+                  "duracaoMs": 600
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "ombreira_oricalco",
+      "slot": "arma_principal",
+      "icone": "ombreira",
+      "arma": "ombreira_oricalco",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "sagrado"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Ombreira de oricalco",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Ombreira do transmutador",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Ombreira do ouro filosofal",
+          "genero": "f",
+          "texto": "O crítico cura 3% da vida.",
+          "ganchos": [
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "curarPct": 3
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Braço da grande obra",
+          "genero": "f",
+          "texto": "O crítico cura 5% da vida e devolve 3 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "curarPct": 5
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "mana": 3
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "bandoleira",
+      "slot": "arma_principal",
+      "icone": "frascos",
+      "arma": "bandoleira",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "veneno"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Bandoleira de frascos",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Bandoleira do mercador",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Bandoleira da salva verde",
+          "genero": "f",
+          "texto": "A salva tem 20% de chance de envenenar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_bandoleira",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "envenenado",
+                  "duracaoMs": 3000,
+                  "valor": 2
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Bandoleira das cem misturas",
+          "genero": "f",
+          "texto": "A salva tem 35% de chance de envenenar e de deixar exposto.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_bandoleira",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "envenenado",
+                  "duracaoMs": 3000,
+                  "valor": 3
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_bandoleira",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "duracaoMs": 3000,
+                  "pct": 10
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "cinto_de_frascos",
+      "slot": "arma_principal",
+      "icone": "frascos",
+      "arma": "cinto_de_frascos",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "terra"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Cinto de frascos",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Cinto do salitreiro",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Cinto do frasco de chumbo",
+          "genero": "m",
+          "texto": "O frasco pesado tem 25% de chance de enraizar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_cinto",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "enraizado",
+                  "duracaoMs": 1000
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Cinto da pedra que pesa",
+          "genero": "m",
+          "texto": "O frasco pesado tem 40% de chance de enraizar; o crítico atordoa.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_cinto",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "enraizado",
+                  "duracaoMs": 1200
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoCritico",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "atordoar",
+                  "duracaoMs": 600
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "alforje_alquimico",
+      "slot": "arma_principal",
+      "icone": "frascos",
+      "arma": "alforje_alquimico",
+      "defesa": 0,
+      "atributos": [
+        [
+          "inteligencia",
+          "sabedoria"
+        ]
+      ],
+      "elementos": [
+        "trevas"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Alforje alquímico",
+          "genero": "m"
+        },
+        "epica": {
+          "nome": "Alforje do destilador",
+          "genero": "m"
+        },
+        "lendaria": {
+          "nome": "Alforje da poça negra",
+          "genero": "m",
+          "texto": "A poça tem 25% de chance de fazer definhar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_alforje",
+                "chancePct": 25
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "definhando",
+                  "duracaoMs": 3000,
+                  "pct": 30
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Alforje do caldo profundo",
+          "genero": "m",
+          "texto": "A poça tem 40% de chance de fazer definhar; abater devolve 3 de mana.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "frasco_alforje",
+                "chancePct": 40
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "definhando",
+                  "duracaoMs": 3000,
+                  "pct": 30
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "mana": 3
+              }
+            }
+          ]
+        }
+      }
     }
   ]
 }

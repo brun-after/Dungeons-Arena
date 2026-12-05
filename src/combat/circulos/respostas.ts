@@ -1,0 +1,267 @@
+// O que cada círculo faz com o golpe que o alimenta e com o Liberar (marco 60, 05/12/2026, D-215). A regra é do tipo
+// (`circulo.tipo` da skill), nunca do id. O Liberar lê a mistura: o elemento dominante é o do golpe final; os
+// secundários (≥ `mistura.secundarioPct`) deixam o estado deles antes, na medida da proporção, e assim dois elementos
+// fortes (≥ `mistura.parPct`) reagem no golpe como reagiriam em qualquer golpe. Puro e determinístico.
+
+import type { ContextoSimulacao } from '../../core/contexto';
+import { buscarEntidade, type EstadoJogo } from '../../core/estado';
+import type { EventoSimulacao } from '../../core/eventos-simulacao';
+import { ticksDe } from '../../core/tempo';
+import { vivo, type Entidade } from '../../entities/entidade';
+import { vizinhosDe } from '../../entities/vizinhanca';
+import { podeAjudar, podeFerir } from '../../modos/relacao';
+import { resolverHabilidade } from '../compilar-habilidade';
+import { aplicarEfeito } from '../efeitos';
+import { ehElemento, type Elemento } from '../elementos';
+import { celulaOcupada } from '../geometria';
+import { aplicarImpacto } from '../golpe';
+import type { Habilidade } from '../habilidades';
+import { construirEfeito, REGISTRO_EFEITOS } from '../registro-efeitos';
+import { circuloDe, eventoDoCirculo, marcoDaMelhoria as marcoDe, melhoria, regrasDosCirculos, removerCirculo } from './nucleo';
+import { dentroDoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
+
+/** Os hostis (ao dono) dentro do círculo, mais `alem` células, do mais perto do centro ao mais longe. */
+function hostisEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alem = 0): Entidade[] {
+  const lado = { id: c.donoId, equipe: c.equipeDono };
+  const raio = c.raio + alem;
+  return vizinhosDe(estado, c.x, c.y, raio + 1)
+    .filter((e) => vivo(e) && e.id !== c.donoId && e.invisivelAteTick <= estado.tick && podeFerir(lado, e, ctx.modo) && distanciaAoCentro(c, celulaOcupada(e)) <= raio + 0.5)
+    .sort((a, b) => distanciaAoCentro(c, a) - distanciaAoCentro(c, b) || (a.id < b.id ? -1 : 1));
+}
+
+/** Os aliados do dono (ele incluído) dentro do círculo. */
+function aliadosEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico): Entidade[] {
+  const dono = buscarEntidade(estado, c.donoId);
+  if (!dono) return [];
+  return vizinhosDe(estado, c.x, c.y, c.raio + 1)
+    .filter((e) => vivo(e) && podeAjudar(dono, e, ctx.modo) && dentroDoCirculo(c, celulaOcupada(e)))
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+/** A skill do círculo com o elemento da vez e sem os efeitos de lançamento (o golpe da resposta e do liberar). */
+function habDoGolpe(ctx: ContextoSimulacao, c: CirculoAlquimico, elemento: Elemento | null, cura = false): Habilidade | null {
+  const base = resolverHabilidade(ctx, c.chave);
+  if (!base) return null;
+  const hab: Habilidade = { ...base, elemento, efeitos: [], ...(cura ? { formulaDano: null, formulaCura: base.formulaCura ?? '1d6' } : { formulaCura: null }) };
+  delete hab.fracaoElemental;
+  return hab;
+}
+
+/** Fere (ou cura) com a força congelada do círculo, em `pct` % da fórmula da skill. */
+function golpe(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alvo: Entidade, pct: number, elemento: Elemento | null, indice: number, saida: EventoSimulacao[], cura = false): void {
+  const hab = habDoGolpe(ctx, c, elemento, cura);
+  if (!hab || pct <= 0) return;
+  const dono = buscarEntidade(estado, c.donoId);
+  const fonte = { id: c.donoId, equipe: dono?.equipe ?? c.equipeDono, ...c.fonte, multDano: (c.fonte.multDano * pct) / 100, multCura: (c.fonte.multCura * pct) / 100 };
+  aplicarImpacto(estado, ctx, alvo, { acaoId: c.id, fonte, hab, indice, secundario: indice > 0, mira: { x: c.x, y: c.y } }, saida);
+}
+
+/** O elemento de uma alimentação: o primeiro elemento das partes (o neutro só dilui) ou a runa do círculo. */
+const elementoDe = (c: CirculoAlquimico, p: Pick<AlimentacaoPendente, 'partes'>): Elemento | null => p.partes.find(ehElemento) ?? c.runa;
+
+const opostoDe = (ctx: ContextoSimulacao, e: Elemento | null): Elemento | null => (e ? (ctx.conteudo.afinidades.elementos.get(e)?.oposto ?? e) : null);
+
+/** Resolve uma alimentação que chegou: soma a carga e a mistura, responde e, ligado pelo Caminho de Prata, divide. */
+export function alimentar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, p: AlimentacaoPendente, saida: EventoSimulacao[], eco = false): void {
+  c.carga = Math.min(c.cargaMax, c.carga + p.peso);
+  for (const parte of p.partes) c.mistura[parte] = (c.mistura[parte] ?? 0) + p.peso / Math.max(1, p.partes.length);
+  eventoDoCirculo(estado, c, 'alimentado', saida, { peso: p.peso, elemento: elementoDe(c, p) });
+  responder(estado, ctx, c, p, saida);
+  if (!eco && c.ligadoA !== undefined && (c.ligadoAteTick ?? 0) > estado.tick) {
+    const outro = circuloDe(estado, c.ligadoA);
+    if (outro) alimentar(estado, ctx, outro, p, saida, true);
+  }
+}
+
+/** A resposta do tipo a uma alimentação (a força segue o peso: o frasco direto vale inteiro, o golpe que passa, metade). */
+function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, p: AlimentacaoPendente, saida: EventoSimulacao[]): void {
+  const def = resolverHabilidade(ctx, c.chave)?.circulo;
+  if (!def) return;
+  const r = regrasDosCirculos(ctx);
+  const elemento = elementoDe(c, p);
+  const pct = def.respostaPct * p.peso;
+  const alvos: string[] = [];
+  const origem = { id: c.donoId, x: c.x, y: c.y, habilidadeId: c.habilidadeId, acaoId: c.id };
+  switch (def.tipo) {
+    case 'refracao': {
+      // Os fragmentos saem aos hostis mais perto (o mesmo pode levar mais de um, se for o único).
+      const perto = hostisEm(estado, ctx, c, def.busca);
+      const n = Math.max(1, Math.round(def.quantidade * p.peso));
+      c.guardado += r.refracao.guardadosPorCarga * p.peso;
+      for (let i = 0; i < n && perto.length > 0; i++) {
+        const alvo = perto[i % perto.length] as Entidade;
+        golpe(estado, ctx, c, alvo, pct, elemento, i, saida);
+        alvos.push(alvo.id);
+      }
+      break;
+    }
+    case 'condensacao':
+      c.guardado += p.peso;
+      break;
+    case 'petrificacao':
+      // A dose: lento a cada uma; com `quantidade` doses, preso no lugar.
+      hostisEm(estado, ctx, c).forEach((alvo, i) => {
+        const dose = (c.doses[alvo.id] ?? 0) + p.peso;
+        c.doses[alvo.id] = dose;
+        golpe(estado, ctx, c, alvo, pct, elemento, i, saida);
+        aplicarEfeito(estado, ctx, alvo, construirEfeito(dose >= def.quantidade ? 'enraizado' : 'atolado', { duracaoMs: def.estadoMs }), origem, null, saida);
+        alvos.push(alvo.id);
+      });
+      break;
+    case 'inversao': {
+      // O que entra sai do avesso: o golpe cura os aliados de dentro, e os hostis de dentro levam o elemento oposto.
+      aliadosEm(estado, ctx, c).forEach((a, i) => golpe(estado, ctx, c, a, pct, null, i, saida, true));
+      hostisEm(estado, ctx, c).forEach((alvo, i) => {
+        golpe(estado, ctx, c, alvo, pct, opostoDe(ctx, elemento), i, saida);
+        alvos.push(alvo.id);
+      });
+      break;
+    }
+    case 'transposicao': {
+      // O que entra num sai pelo outro: os hostis no par levam o golpe.
+      const par = circuloDe(estado, c.parId);
+      if (!par) break;
+      hostisEm(estado, ctx, par).forEach((alvo, i) => {
+        golpe(estado, ctx, par, alvo, pct, elemento, i, saida);
+        alvos.push(alvo.id);
+      });
+      if (alvos.length > 0) eventoDoCirculo(estado, par, 'resposta', saida, { elemento, alvos: [...alvos], deX: c.x, deY: c.y });
+      return;
+    }
+    case 'espelho':
+      c.guardado += p.peso;
+      break;
+    case 'natureza':
+      // O hostil de dentro passa a ser da natureza do golpe: perde a resistência a ele e fica fraco.
+      if (!elemento) break;
+      hostisEm(estado, ctx, c).forEach((alvo, i) => {
+        alvo.alquimia = { ...alvo.alquimia, natureza: { elemento, ateTick: estado.tick + ticksDe(def.estadoMs), pct: def.fraquezaPct } };
+        golpe(estado, ctx, c, alvo, pct, elemento, i, saida);
+        alvos.push(alvo.id);
+      });
+      break;
+  }
+  if (alvos.length > 0 || c.tipo === 'condensacao' || c.tipo === 'espelho') eventoDoCirculo(estado, c, 'resposta', saida, { elemento, alvos, peso: p.peso });
+}
+
+/** A mistura no Liberar: o dominante, os secundários (com a proporção) e as partes para o desenho. */
+function misturaDoLiberar(ctx: ContextoSimulacao, c: CirculoAlquimico): { dominante: Elemento | null; secundarios: { elemento: Elemento; pct: number }[]; partes: ReturnType<typeof proporcoes> } {
+  const m = regrasDosCirculos(ctx).mistura;
+  const partes = proporcoes(c);
+  const elementos = partes.filter((x): x is { parte: Elemento; pct: number } => x.parte !== 'neutro').slice(0, m.maxElementos);
+  const dominante = elementos[0]?.parte ?? c.runa;
+  const secundarios = elementos.slice(1).filter((x) => x.pct * 100 >= m.secundarioPct).map((x) => ({ elemento: x.parte, pct: x.pct }));
+  return { dominante, secundarios, partes };
+}
+
+/**
+ * Libera o círculo: os secundários deixam o estado deles nos atingidos, o golpe final sai com o dominante, quem
+ * inscreveu ganha escudo pela carga, e a recarga cheia começa. O efeito final é do tipo.
+ */
+export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
+  const def = resolverHabilidade(ctx, c.chave)?.circulo;
+  const dono = buscarEntidade(estado, c.donoId);
+  if (!def || !dono) {
+    removerCirculo(estado, c);
+    return;
+  }
+  const r = regrasDosCirculos(ctx);
+  const { dominante, secundarios, partes } = misturaDoLiberar(ctx, c);
+  const cheio = c.carga / Math.max(1, c.cargaMax);
+  const pct = def.liberarPct * (1 + cheio) * (1 + melhoria(ctx, dono, 'liberarPct') / 100);
+  const origem = { id: c.donoId, x: c.x, y: c.y, habilidadeId: c.habilidadeId, acaoId: c.id };
+  const secundar = (alvo: Entidade) => {
+    for (const s of secundarios) {
+      const est = ctx.conteudo.elementos.get(s.elemento)?.estado;
+      if (est) aplicarEfeito(estado, ctx, alvo, { ...est, duracaoMs: Math.round(r.liberar.estadoSecundarioMs * s.pct * 2) }, origem, null, saida);
+    }
+  };
+  const ferir = (alvos: readonly Entidade[], forca: number, elemento = dominante) => alvos.forEach((a, i) => {
+    secundar(a);
+    golpe(estado, ctx, c, a, forca, elemento, i, saida);
+  });
+  const atingidos: Entidade[] = [];
+  const par = circuloDe(estado, c.parId);
+  switch (def.tipo) {
+    case 'refracao': {
+      const perto = hostisEm(estado, ctx, c, def.busca);
+      const n = Math.round(c.guardado) + def.quantidade + marcoDe(ctx, dono, 'fragmentos');
+      for (let i = 0; i < n && perto.length > 0; i++) {
+        const alvo = perto[i % perto.length] as Entidade;
+        if (!atingidos.includes(alvo)) secundar(alvo);
+        golpe(estado, ctx, c, alvo, pct, dominante, i, saida);
+        atingidos.push(alvo);
+      }
+      break;
+    }
+    case 'condensacao': {
+      // Um golpe só, concentrado, no hostil mais forte em volta.
+      const forte = hostisEm(estado, ctx, c, def.busca).sort((a, b) => b.hpMax - a.hpMax || b.hp - a.hp || (a.id < b.id ? -1 : 1))[0];
+      if (forte) ferir([forte], pct * (1 + (c.guardado * r.condensacao.porDosePct) / 100));
+      if (forte) atingidos.push(forte);
+      break;
+    }
+    case 'petrificacao': {
+      const dentro = hostisEm(estado, ctx, c);
+      dentro.forEach((alvo) => aplicarEfeito(estado, ctx, alvo, construirEfeito('petrificado', { duracaoMs: def.estadoMs }), origem, null, saida));
+      dentro.forEach((alvo, i) => {
+        secundar(alvo);
+        golpe(estado, ctx, c, alvo, pct * (1 + (c.doses[alvo.id] ?? 0) / Math.max(1, def.quantidade)), dominante, i, saida);
+      });
+      atingidos.push(...dentro);
+      break;
+    }
+    case 'inversao': {
+      // Os aliados perdem os estados ruins; os hostis, os bons.
+      for (const a of aliadosEm(estado, ctx, c)) {
+        a.efeitos = a.efeitos.filter((f) => f.ateTick <= estado.tick || REGISTRO_EFEITOS[f.tipo].positivo);
+        golpe(estado, ctx, c, a, pct, null, 0, saida, true);
+      }
+      const dentro = hostisEm(estado, ctx, c);
+      for (const h of dentro) h.efeitos = h.efeitos.filter((f) => f.ateTick <= estado.tick || !REGISTRO_EFEITOS[f.tipo].positivo);
+      ferir(dentro, pct, opostoDe(ctx, dominante));
+      atingidos.push(...dentro);
+      break;
+    }
+    case 'transposicao': {
+      // Troca tudo o que está nos dois círculos de lugar (cada um vai à mesma posição relativa no outro).
+      if (!par) break;
+      const daqui = [...hostisEm(estado, ctx, c), ...aliadosEm(estado, ctx, c)];
+      const dali = [...hostisEm(estado, ctx, par), ...aliadosEm(estado, ctx, par)];
+      for (const e of daqui) Object.assign(e, { x: e.x - c.x + par.x, y: e.y - c.y + par.y, caminho: [] });
+      for (const e of dali) Object.assign(e, { x: e.x - par.x + c.x, y: e.y - par.y + c.y, caminho: [] });
+      eventoDoCirculo(estado, c, 'trocou', saida, { deX: par.x, deY: par.y, alvos: [...daqui, ...dali].map((e) => e.id) });
+      const hostis = [...hostisEm(estado, ctx, c), ...hostisEm(estado, ctx, par)];
+      ferir(hostis, Math.max(pct, def.respostaPct));
+      atingidos.push(...hostis);
+      break;
+    }
+    case 'espelho': {
+      // O espelho desaba para fora: fere e empurra quem está dentro, mais forte quanto mais grosso.
+      const dentro = hostisEm(estado, ctx, c, def.busca);
+      ferir(dentro, pct * (1 + c.guardado / 4));
+      for (const alvo of dentro) aplicarEfeito(estado, ctx, alvo, construirEfeito('empurrao', { valor: r.espelho.empurrao }), origem, { x: c.x, y: c.y }, saida);
+      atingidos.push(...dentro);
+      break;
+    }
+    case 'natureza': {
+      // A natureza trocada fica por muito tempo.
+      const dentro = hostisEm(estado, ctx, c);
+      if (dominante) for (const alvo of dentro) alvo.alquimia = { ...alvo.alquimia, natureza: { elemento: dominante, ateTick: estado.tick + ticksDe(def.fixarMs), pct: def.fraquezaPct } };
+      ferir(dentro, Math.max(pct, def.respostaPct));
+      atingidos.push(...dentro);
+      break;
+    }
+  }
+  // O escudo pela carga (o Condensador guarda mais).
+  const escudo = Math.round((dono.hpMax * r.escudo.porCargaPct * c.carga * (1 + melhoria(ctx, dono, 'escudoLiberarPct') / 100)) / 100);
+  if (escudo > 0 && vivo(dono)) aplicarEfeito(estado, ctx, dono, construirEfeito('escudo', { duracaoMs: r.escudo.duracaoMs, valor: escudo }), origem, null, saida);
+  eventoDoCirculo(estado, c, 'liberado', saida, { elemento: dominante, partes, peso: c.carga, alvos: atingidos.map((e) => e.id), ...(par && { deX: par.x, deY: par.y }) });
+  removerCirculo(estado, c);
+}
+
+/** O círculo que o tempo apagou some sem o efeito final; a recarga cheia começa. */
+export function apagar(estado: EstadoJogo, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
+  eventoDoCirculo(estado, c, 'sumiu', saida);
+  removerCirculo(estado, c);
+}

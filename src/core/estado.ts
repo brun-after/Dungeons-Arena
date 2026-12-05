@@ -4,6 +4,7 @@ import type { EstadoVariacao } from '../combat/projeteis-variacoes';
 import type { Rota } from '../combat/entrega/rota';
 import type { Entrega } from '../combat/entrega/tipos';
 import type { Solo } from '../combat/solos';
+import { clonarCirculo, type CirculoAlquimico } from '../combat/circulos/tipos';
 import type { TerrenoVivo } from '../world/ambiente-tipos';
 // Estado raiz da simulação (§3.3). Um único objeto tipado, só com dados: sem classes,
 // sem funções e sem referências cíclicas, para clonar, comparar (digest) e gravar em checkpoint.
@@ -283,6 +284,8 @@ export interface EstadoJogo {
   camposTaticos?: CampoTatico[];
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado do Necromante e a runa do Mago (combat/solos.ts). */
   solos?: Solo[];
+  /** Marco 60 (05/12/2026, D-215): os círculos de transmutação do Alquimista (combat/circulos/). */
+  circulos?: CirculoAlquimico[];
   /** 08/11/2026 (D-138): os terrenos vivos (reações dos elementos e focos do Mundo, world/terrenos-vivos.ts). */
   terrenos?: TerrenoVivo[];
   /** Marco 24: fases agendadas (ausente = nenhuma). */
@@ -370,6 +373,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
     ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
+    ...(estado.circulos ? { circulos: estado.circulos.map(clonarCirculo) } : {}),
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
     ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, efeito: copiaEfeito(c.efeito) })) } : {}),
     versao: estado.versao,

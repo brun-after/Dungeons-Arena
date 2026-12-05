@@ -12,11 +12,11 @@ import { Leitor } from '../core/validar';
 import type { Entidade } from '../entities/entidade';
 import { baseDaArma } from './buffs';
 
-export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso'] as const;
+export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso', 'ombreira'] as const;
 export type FamiliaDeArma = (typeof FAMILIAS_DE_ARMA)[number];
 
 /** A passiva de classe que a família alimenta (e que se perde em parte sem ela). */
-export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'pergaminhos'] as const;
+export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'pergaminhos', 'circulos'] as const;
 export type PassivaDeFamilia = (typeof PASSIVAS_DE_FAMILIA)[number];
 
 /** A fração da passiva que a arma dá a quem é de outra classe. */

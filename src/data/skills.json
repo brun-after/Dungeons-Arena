@@ -11856,6 +11856,1060 @@
         "som": "invocacao",
         "assinatura": "invocacao"
       }
+    },
+    {
+      "id": "circulo_refracao",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Círculo de Refração",
+      "icone": "hab_circulo_refracao",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#7fe0d0",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_refracao"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "dano",
+      "circulo": {
+        "tipo": "refracao",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 4,
+        "quantidade": 3,
+        "respostaPct": 60,
+        "liberarPct": 70
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "O círculo cresce 1 célula e os fragmentos buscam mais longe.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Os fragmentos deixam lento.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 25,
+              "duracaoMs": 1500
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Liberar dá aos aliados em volta +10% de dano.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 10,
+              "duracaoMs": 3000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "Os fragmentos batem 20% mais.",
+          "ajustes": {
+            "danoPct": 120
+          }
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Recarrega 20% mais rápido.",
+          "ajustes": {
+            "recargaPct": 80
+          }
+        }
+      }
+    },
+    {
+      "id": "circulo_condensacao",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Círculo de Condensação",
+      "icone": "hab_circulo_condensacao",
+      "tipoAtaque": "magico",
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#c9a0ff",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_condensacao"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "dano",
+      "circulo": {
+        "tipo": "condensacao",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 4,
+        "quantidade": 1,
+        "respostaPct": 0,
+        "liberarPct": 55
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "O golpe concentrado espirra em volta do alvo.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "O golpe concentrado atordoa por 0,6 s.",
+          "efeitos": [
+            {
+              "tipo": "atordoar",
+              "duracaoMs": 600
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Liberar protege os aliados em volta com 6 de escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 6,
+              "duracaoMs": 4000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "perfuracao",
+          "texto": "O golpe concentrado bate 25% mais.",
+          "ajustes": {
+            "danoPct": 125
+          }
+        },
+        "andarilho_de_prata": {
+          "eixo": "eco",
+          "texto": "Alcança 2 células mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "circulo_petrificacao",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Círculo de Petrificação",
+      "icone": "hab_circulo_petrificacao",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b9a27a",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_petrificacao"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "controle",
+      "circulo": {
+        "tipo": "petrificacao",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 0,
+        "quantidade": 3,
+        "respostaPct": 40,
+        "liberarPct": 60,
+        "estadoMs": 1800
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "O círculo cresce 1 célula.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "A estátua dura mais e enfraquece quem sai dela.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Liberar dá aos aliados em volta 6 de escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 6,
+              "duracaoMs": 4000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "A pedra quebra com 20% mais força.",
+          "ajustes": {
+            "danoPct": 120
+          }
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Recarrega 20% mais rápido.",
+          "ajustes": {
+            "recargaPct": 80
+          }
+        }
+      }
+    },
+    {
+      "id": "circulo_inversao",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Círculo de Inversão",
+      "icone": "hab_circulo_inversao",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": "1d6",
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#f2e6a0",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_inversao"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "cura",
+      "circulo": {
+        "tipo": "inversao",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 0,
+        "quantidade": 3,
+        "respostaPct": 100,
+        "liberarPct": 100
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "O círculo cresce 1 célula.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "sustento",
+          "texto": "Liberar dá 8 de escudo a quem estiver dentro.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 8,
+              "duracaoMs": 4000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "A cura do círculo vale 20% mais.",
+          "ajustes": {
+            "danoPct": 120
+          }
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "Liberar deixa os inimigos expostos.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Recarrega 20% mais rápido.",
+          "ajustes": {
+            "recargaPct": 80
+          }
+        }
+      }
+    },
+    {
+      "id": "circulo_transposicao",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Círculo de Transposição",
+      "icone": "hab_circulo_transposicao",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#8fc1ff",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_transposicao"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "mobilidade",
+      "circulo": {
+        "tipo": "transposicao",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 0,
+        "quantidade": 1,
+        "respostaPct": 80,
+        "liberarPct": 0
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "Os dois círculos crescem 1 célula.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Quem é trocado de lugar fica confuso por 1 s.",
+          "efeitos": [
+            {
+              "tipo": "confuso",
+              "duracaoMs": 1000
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Aliados trocados de lugar ganham pressa.",
+          "efeitos": [
+            {
+              "tipo": "acelerado",
+              "pct": 20,
+              "duracaoMs": 2500,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "O eco do outro lado bate 20% mais.",
+          "ajustes": {
+            "danoPct": 120
+          }
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "O segundo círculo nasce até 2 células mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "circulo_espelho",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Espelho de Mercúrio",
+      "icone": "hab_circulo_espelho",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#c8d3dc",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_espelho"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "defesa",
+      "circulo": {
+        "tipo": "espelho",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 1,
+        "quantidade": 1,
+        "respostaPct": 0,
+        "liberarPct": 60
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "O espelho cresce 1 célula.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "sustento",
+          "texto": "Liberar dá 8 de escudo a quem estiver dentro.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 8,
+              "duracaoMs": 4000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Recarrega 20% mais rápido.",
+          "ajustes": {
+            "recargaPct": 80
+          }
+        },
+        "condensador": {
+          "eixo": "perfuracao",
+          "texto": "A parede desaba com 25% mais força.",
+          "ajustes": {
+            "danoPct": 125
+          }
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Alcança 2 células mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "circulo_natureza",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "nome": "Círculo da Natureza",
+      "icone": "hab_circulo_natureza",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d4",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 3,
+      "recargaMs": 7000,
+      "conjuracaoMs": 200,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#9fd36a",
+        "conjuracao": "brilho",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "circulo_natureza"
+      },
+      "mobilidade": "livre",
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "amplo",
+          "controle"
+        ],
+        "5": [
+          "eco",
+          "eficiente"
+        ]
+      },
+      "papel": "controle",
+      "circulo": {
+        "tipo": "natureza",
+        "duracaoMs": 12000,
+        "cargaMax": 6,
+        "busca": 0,
+        "quantidade": 1,
+        "respostaPct": 30,
+        "liberarPct": 0,
+        "estadoMs": 5000,
+        "fraquezaPct": 25,
+        "fixarMs": 12000
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "O círculo cresce 1 célula.",
+          "ajustes": {
+            "raio": 1
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Quem troca de natureza fica atolado por 1,5 s.",
+          "efeitos": [
+            {
+              "tipo": "atolado",
+              "pct": 40,
+              "duracaoMs": 1500
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Liberar dá aos aliados em volta +10% de dano.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 10,
+              "duracaoMs": 3000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "O toque do círculo bate 20% mais.",
+          "ajustes": {
+            "danoPct": 120
+          }
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Recarrega 20% mais rápido.",
+          "ajustes": {
+            "recargaPct": 80
+          }
+        }
+      }
+    },
+    {
+      "id": "frasco_essencia",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frasco de essência",
+      "icone": "hab_frasco_essencia",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [],
+      "visual": {
+        "cor": "#7fd37a",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_essencia"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "porCima": true
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_latao",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frasco que quica",
+      "icone": "hab_frasco_latao",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [],
+      "visual": {
+        "cor": "#d9b45a",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_latao"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "porCima": true,
+        "ricochetes": 1,
+        "ricochetePct": 60
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_cobre",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frascos gêmeos",
+      "icone": "hab_frasco_cobre",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [],
+      "visual": {
+        "cor": "#d98a5a",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_cobre"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "porCima": true,
+        "multiplos": {
+          "quantidade": 2,
+          "aberturaGraus": 18,
+          "recuo": 0,
+          "pctExtras": 70
+        }
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_prata",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frasco de prata viva",
+      "icone": "hab_frasco_prata",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [],
+      "visual": {
+        "cor": "#c8d3dc",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_prata"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "guiado": 6
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_oricalco",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frasco de oricalco",
+      "icone": "hab_frasco_oricalco",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [],
+      "visual": {
+        "cor": "#e8c060",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_oricalco"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "porCima": true,
+        "alternaElemento": true
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_bandoleira",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Salva de frascos",
+      "icone": "hab_frasco_bandoleira",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [],
+      "visual": {
+        "cor": "#a5c96a",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_bandoleira"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "porCima": true,
+        "multiplos": {
+          "quantidade": 3,
+          "aberturaGraus": 30,
+          "recuo": 0,
+          "pctExtras": 55
+        }
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_cinto",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frasco pesado",
+      "icone": "hab_frasco_cinto",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1800,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 11,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "cor": "#8a7f6a",
+        "viagem": "rastro",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_cinto"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "porCima": true
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "id": "frasco_alforje",
+      "familiaEvolucao": "arcana",
+      "grau": "B",
+      "nome": "Frasco de poça",
+      "icone": "hab_frasco_alforje",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 5,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1550,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#6ab07a",
+        "impacto": "bolhas",
+        "som": "magia",
+        "assinatura": "arma_frasco_alforje"
+      },
+      "escalaCom": "inteligencia",
+      "escalaRolagem": [
+        "inteligencia"
+      ],
+      "variacao": {
+        "solo": {
+          "pulsos": 2,
+          "intervaloMs": 600,
+          "atrasoMs": 500,
+          "raio": 1,
+          "pctPulso": 70
+        }
+      },
+      "basico": true,
+      "mobilidade": "livre"
     }
   ]
 }

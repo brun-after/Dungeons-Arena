@@ -30,6 +30,7 @@ import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { dispensarInvocacoes } from '../combat/invocacoes';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSolos } from '../combat/solos';
+import { aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
 import { processarCanais } from '../combat/entrega/canal';
 import { vivo } from '../entities/entidade';
 import { skinValida } from '../entities/skins';
@@ -97,6 +98,8 @@ export function simular(
   moverProjeteis(estado, ctx, saida, dtMs);
   // Marco 27 (D-126): o solo amaldiçoado e a runa pulsam.
   processarSolos(estado, ctx, saida);
+  // Marco 60 (05/12/2026, D-215): os círculos do Alquimista (alimentações que chegam, o tempo, o espelho).
+  processarCirculosAlquimicos(estado, ctx, saida);
   processarAutoAtaque(estado, ctx, saida);
   // Marco 26 (D-121): o personagem anda atrás do alvo selecionado (opção seguir alvo).
   processarSeguirAlvo(estado, ctx, saida);
@@ -186,6 +189,12 @@ function aplicarComandos(
         iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida, false, cmd.pressao);
         break;
       case 'selecionarAlvo': {
+        // Marco 60 (D-215): o círculo do Alquimista como alvo; escolher outra coisa larga o círculo.
+        if (cmd.circulo !== undefined) {
+          selecionarCirculo(estado, ctx, ator, cmd.circulo);
+          break;
+        }
+        if (ator.alquimia) delete ator.alquimia.alvoCirculo;
         const alvo = cmd.alvo === null ? undefined : buscarEntidade(estado, cmd.alvo);
         ator.alvoSelecionado = alvo && alvoOfensivoValido(estado, ctx, ator, alvo) ? alvo.id : null;
         // Marco 26 (D-121): escolher um alvo de propósito desfaz o cancelamento do seguir alvo.
@@ -221,7 +230,7 @@ function aplicarComandos(
         definirPassiva(estado, ctx, ator, cmd.id, cmd.t === 'ativarPassiva', saida);
         break;
       case 'usarUltimate':
-        usarUltimate(estado, ctx, ator, cmd.alvo, saida);
+        if (usarUltimate(estado, ctx, ator, cmd.alvo, saida)) aoUsarUltimateAlquimica(estado, ctx, ator, saida);
         break;
       // Marco 6 (13/10/2026): mochila, equipamento e pontos de atributo.
       case 'equipar':

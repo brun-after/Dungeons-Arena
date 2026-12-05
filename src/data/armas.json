@@ -35,6 +35,13 @@
       "maos": "principal",
       "passiva": "pergaminhos",
       "emprestimo": "invocacaoDuracao"
+    },
+    "ombreira": {
+      "basico": "frasco_essencia",
+      "classe": "alquimista",
+      "maos": "qualquer",
+      "passiva": "circulos",
+      "emprestimo": "basicoElemental"
     }
   },
   "armas": {
@@ -268,6 +275,46 @@
     "bumerangue": {
       "familia": "arremesso",
       "basico": "bumerangue",
+      "golpe": "arremesso"
+    },
+    "ombreira_couro": {
+      "familia": "ombreira",
+      "basico": "frasco_essencia",
+      "golpe": "arremesso"
+    },
+    "ombreira_latao": {
+      "familia": "ombreira",
+      "basico": "frasco_latao",
+      "golpe": "arremesso"
+    },
+    "ombreira_cobre": {
+      "familia": "ombreira",
+      "basico": "frasco_cobre",
+      "golpe": "arremesso"
+    },
+    "ombreira_prata": {
+      "familia": "ombreira",
+      "basico": "frasco_prata",
+      "golpe": "arremesso"
+    },
+    "ombreira_oricalco": {
+      "familia": "ombreira",
+      "basico": "frasco_oricalco",
+      "golpe": "arremesso"
+    },
+    "bandoleira": {
+      "familia": "ombreira",
+      "basico": "frasco_bandoleira",
+      "golpe": "arremesso"
+    },
+    "cinto_de_frascos": {
+      "familia": "ombreira",
+      "basico": "frasco_cinto",
+      "golpe": "arremesso"
+    },
+    "alforje_alquimico": {
+      "familia": "ombreira",
+      "basico": "frasco_alforje",
       "golpe": "arremesso"
     }
   },

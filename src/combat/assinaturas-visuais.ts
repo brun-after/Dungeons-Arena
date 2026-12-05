@@ -61,6 +61,10 @@ export const ASSINATURAS_VISUAIS = [
   'ult_carcere', 'ult_santuario', 'ult_fortaleza', 'ult_armadilha_viva', 'ult_carcereiros', 'ult_renascer',
   'ult_bastiao', 'ult_peregrino', 'ult_guardioes', 'ult_inabalavel', 'ult_avanco_blindado', 'ult_muralha_viva',
   'ult_tempestade_de_passos', 'ult_matilha', 'ult_legiao',
+  // Marco 60 (05/12/2026, D-215): o Alquimista: os sete círculos, os oito frascos e as etapas da ultimate.
+  'circulo_refracao', 'circulo_condensacao', 'circulo_petrificacao', 'circulo_inversao', 'circulo_transposicao', 'circulo_espelho', 'circulo_natureza',
+  'arma_frasco_essencia', 'arma_frasco_latao', 'arma_frasco_cobre', 'arma_frasco_prata', 'arma_frasco_oricalco', 'arma_frasco_bandoleira', 'arma_frasco_cinto', 'arma_frasco_alforje',
+  'etapa_chuva_de_frascos', 'etapa_elixir_volatil', 'etapa_muralha_de_sal',
 ] as const;
 export type AssinaturaVisual = (typeof ASSINATURAS_VISUAIS)[number];
 

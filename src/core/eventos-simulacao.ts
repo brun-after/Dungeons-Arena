@@ -3,6 +3,7 @@
 // Eventos visuais não são autoridade sobre HP: o estado basta para reconstruir a tela (§3.6).
 
 import type { TipoTerrenoVivo } from '../world/ambiente-tipos';
+import type { FaseDoCirculo, ParteDaMistura, TipoCirculo } from '../combat/circulos/tipos';
 import type { Dificuldade } from '../modos/dificuldade';
 import type { Celula, EntidadeId } from './comandos';
 import type { TipoObjeto } from './estado';
@@ -156,6 +157,11 @@ export type EventoSimulacao =
   // Marco 27 (29/10/2026, D-126): o solo amaldiçoado e a runa (combat/solos.ts).
   | { t: 'soloCriado'; tick: number; soloId: number; acaoId: number; donoId: EntidadeId; habilidadeId: string; chave: string; x: number; y: number; raio: number; forma: 'quadrado' | 'cone'; dirX?: number; dirY?: number; atrasoMs: number }
   | { t: 'soloPulsou'; habilidadeId?: string; tick: number; soloId: number; x: number; y: number; raio: number; atingidos: number }
+  /**
+   * Marco 60 (05/12/2026, D-215): um círculo do Alquimista inscrito, alimentado (o frasco ou o golpe que passou), que
+   * respondeu, bloqueou um tiro, foi liberado ou sumiu; `partes` é a mistura no liberar (do maior para o menor).
+   */
+  | { t: 'circulo'; tick: number; fase: FaseDoCirculo; circuloId: number; donoId: EntidadeId; habilidadeId: string; tipo: TipoCirculo; x: number; y: number; raio: number; peso?: number; deX?: number; deY?: number; chegaTick?: number; elemento?: Elemento | null; partes?: { parte: ParteDaMistura; pct: number }[]; alvos?: EntidadeId[] }
   | { t: 'soloFim'; tick: number; soloId: number }
   /** 07/11/2026 (D-136): uma lança de osso saiu do peito de um morto (o render desenha da origem ao fim). */
   | { t: 'lancaDeOsso'; tick: number; acaoId: number; chave: string; donoId: EntidadeId; mortoId: EntidadeId; deX: number; deY: number; paraX: number; paraY: number }
@@ -212,7 +218,7 @@ export type EventoSimulacao =
   /** Marco 39 (D-149): o personagem antigo passou pela tela de atualização. */
   | { t: 'personagemAtualizado'; tick: number; id: EntidadeId; sistema: number }
   /** Marco 40 (13/11/2026, D-164): o movimento da classe (ativo = trocado no G; início, fim, recusado ou o bônus perdido). */
-  | { t: 'movimentoClasse'; tick: number; id: EntidadeId; mov: string; fase: 'ativo' | 'inicio' | 'fim' | 'recusado' | 'perdeu'; motivo?: string; ponta?: PontaElemental; eco?: boolean }
+  | { t: 'movimentoClasse'; tick: number; id: EntidadeId; mov: string; fase: 'ativo' | 'inicio' | 'fim' | 'recusado' | 'perdeu' | 'emboscada'; motivo?: string; ponta?: PontaElemental; eco?: boolean; elemento?: Elemento | null; alvos?: EntidadeId[] }
   /** Marco 40 (D-165): o Aventureiro trocou de companheiro. */
   | { t: 'companheiroTrocado'; tick: number; id: EntidadeId; pet: 'falcao' | 'lobo' | 'urso' }
   /** D-188 (19/11/2026): a fera do Aventureiro cansou (desce, não luta, descansa) e voltou descansada. */
