@@ -277,27 +277,27 @@
       "basico": "bumerangue",
       "golpe": "arremesso"
     },
-    "ombreira_couro": {
+    "ombreira": {
       "familia": "ombreira",
       "basico": "frasco_essencia",
       "golpe": "arremesso"
     },
-    "ombreira_latao": {
+    "ombreiralatao": {
       "familia": "ombreira",
       "basico": "frasco_latao",
       "golpe": "arremesso"
     },
-    "ombreira_cobre": {
+    "ombreiracobre": {
       "familia": "ombreira",
       "basico": "frasco_cobre",
       "golpe": "arremesso"
     },
-    "ombreira_prata": {
+    "ombreiraprata": {
       "familia": "ombreira",
       "basico": "frasco_prata",
       "golpe": "arremesso"
     },
-    "ombreira_oricalco": {
+    "ombreiraoricalco": {
       "familia": "ombreira",
       "basico": "frasco_oricalco",
       "golpe": "arremesso"
@@ -307,12 +307,12 @@
       "basico": "frasco_bandoleira",
       "golpe": "arremesso"
     },
-    "cinto_de_frascos": {
+    "cinturao": {
       "familia": "ombreira",
       "basico": "frasco_cinto",
       "golpe": "arremesso"
     },
-    "alforje_alquimico": {
+    "alforje": {
       "familia": "ombreira",
       "basico": "frasco_alforje",
       "golpe": "arremesso"

@@ -58,7 +58,7 @@ export interface CirculoAlquimico {
   mistura: Partial<Record<ParteDaMistura, number>>;
   /** O que o tipo acumula: fragmentos guardados, doses condensadas, espessura do espelho. */
   guardado: number;
-  /** Petrificação e Natureza: a dose em cada hostil (id → dose). */
+  /** Petrificação e Natureza: a dose em cada hostil (id > dose). */
   doses: Record<EntidadeId, number>;
   /** O elemento da runa do encaixe da skill (o frasco básico alimenta com ele). */
   runa: Elemento | null;

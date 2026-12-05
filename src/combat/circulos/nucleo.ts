@@ -17,6 +17,7 @@ import { ehElemento } from '../elementos';
 import { celulaOcupada } from '../geometria';
 import type { Habilidade } from '../habilidades';
 import { perfilPara } from '../perfil';
+import { somaDeSintonia } from '../../progression/sintonia';
 import {
   dentroDoCirculo, segmentoCruza, type CirculoAlquimico, type FaseDoCirculo, type ParteDaMistura, type RegrasCirculos,
 } from './tipos';
@@ -98,7 +99,7 @@ export function enfileirar(estado: EstadoJogo, c: CirculoAlquimico, origemId: st
 }
 
 /**
- * No lançamento (combat/acao.ts → lancar): a skill de círculo inscreve; o golpe no círculo escolhido o alimenta sem
+ * No lançamento (combat/acao.ts > lancar): a skill de círculo inscreve; o golpe no círculo escolhido o alimenta sem
  * ferir (true: o lançamento acaba aqui); o golpe que passa ou sai de dentro alimenta e segue (false).
  */
 export function aoLancarNoCirculo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, fonte: FonteDeDano, mira: Celula, saida: EventoSimulacao[]): boolean {
@@ -139,7 +140,7 @@ function inscrever(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
   const { id: _id, equipe: _equipe, ...forca } = fonte;
   const novo = (x: number, y: number): CirculoAlquimico => ({
     id: novoId(estado), donoId: ator.id, equipeDono: ator.equipe, habilidadeId: hab.id, chave: hab.chave, tipo: def.tipo, x, y,
-    raio: hab.raioArea, desdeTick: estado.tick, ateTick: estado.tick + ticksDe(def.duracaoMs), carga: 0, cargaMax: def.cargaMax,
+    raio: hab.raioArea, desdeTick: estado.tick, ateTick: estado.tick + ticksDe(def.duracaoMs + somaDeSintonia(ctx, ator, 'circuloDuracao', 'ms', estado.tick)), carga: 0, cargaMax: def.cargaMax,
     mistura: {}, guardado: def.tipo === 'espelho' ? r.espelho.espessuraInicial : 0, doses: {}, runa: hab.elemento,
     recargaMs: hab.recargaMs * (1 + perfilPara(ctx, ator, hab).recargaPct / 100), pendentes: [], fonte: { ...forca },
   });

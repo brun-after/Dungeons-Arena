@@ -11969,7 +11969,7 @@
       "nome": "Círculo de Condensação",
       "icone": "hab_circulo_condensacao",
       "tipoAtaque": "magico",
-      "formulaDano": "2d6",
+      "formulaDano": "1d8",
       "formulaCura": null,
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",

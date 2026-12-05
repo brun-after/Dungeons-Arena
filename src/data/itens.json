@@ -79,6 +79,7 @@
       "dropavel": true,
       "arma": "tomo_aprendiz"
     },
+    {"id": "ombreira_couro", "nome": "Ombreira de couro", "tipo": "equipamento", "descricao": "Couro curtido com um círculo gravado: o braço guarda a magia e os frascos.", "icone": "ombreira", "raridade": "comum", "valorBase": 20, "slotPadrao": "arma_principal", "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": true, "arma": "ombreira"},
     {
       "id": "bumerangue_madeira",
       "nome": "Bumerangue de madeira",

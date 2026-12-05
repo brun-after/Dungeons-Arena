@@ -17,6 +17,7 @@ import { celulaOcupada } from '../geometria';
 import { aplicarImpacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { construirEfeito, REGISTRO_EFEITOS } from '../registro-efeitos';
+import { efeitosDeSintonia, somaDeSintonia } from '../../progression/sintonia';
 import { circuloDe, eventoDoCirculo, marcoDaMelhoria as marcoDe, melhoria, regrasDosCirculos, removerCirculo } from './nucleo';
 import { dentroDoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
 
@@ -54,6 +55,9 @@ function golpe(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, 
   const dono = buscarEntidade(estado, c.donoId);
   const fonte = { id: c.donoId, equipe: dono?.equipe ?? c.equipeDono, ...c.fonte, multDano: (c.fonte.multDano * pct) / 100, multCura: (c.fonte.multCura * pct) / 100 };
   aplicarImpacto(estado, ctx, alvo, { acaoId: c.id, fonte, hab, indice, secundario: indice > 0, mira: { x: c.x, y: c.y } }, saida);
+  // A sintonia (o fogo queima, o veneno envenena...): o estado vem junto de cada golpe do círculo.
+  if (cura || !dono || !vivo(alvo)) return;
+  for (const ef of efeitosDeSintonia(ctx, dono, 'circuloAplica', estado.tick)) if (ef.efeito) aplicarEfeito(estado, ctx, alvo, ef.efeito, { id: c.donoId, x: c.x, y: c.y, habilidadeId: c.habilidadeId }, null, saida);
 }
 
 /** O elemento de uma alimentação: o primeiro elemento das partes (o neutro só dilui) ou a runa do círculo. */
@@ -62,7 +66,10 @@ const elementoDe = (c: CirculoAlquimico, p: Pick<AlimentacaoPendente, 'partes'>)
 const opostoDe = (ctx: ContextoSimulacao, e: Elemento | null): Elemento | null => (e ? (ctx.conteudo.afinidades.elementos.get(e)?.oposto ?? e) : null);
 
 /** Resolve uma alimentação que chegou: soma a carga e a mistura, responde e, ligado pelo Caminho de Prata, divide. */
-export function alimentar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, p: AlimentacaoPendente, saida: EventoSimulacao[], eco = false): void {
+export function alimentar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alimentacao: AlimentacaoPendente, saida: EventoSimulacao[], eco = false): void {
+  // A sintonia técnica (e a Mercurial) faz cada golpe alimentar mais.
+  const dono = buscarEntidade(estado, c.donoId);
+  const p = eco || !dono ? alimentacao : { ...alimentacao, peso: alimentacao.peso * (1 + somaDeSintonia(ctx, dono, 'circuloPeso', 'pct', estado.tick) / 100) };
   c.carga = Math.min(c.cargaMax, c.carga + p.peso);
   for (const parte of p.partes) c.mistura[parte] = (c.mistura[parte] ?? 0) + p.peso / Math.max(1, p.partes.length);
   eventoDoCirculo(estado, c, 'alimentado', saida, { peso: p.peso, elemento: elementoDe(c, p) });
@@ -251,6 +258,15 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
       ferir(dentro, Math.max(pct, def.respostaPct));
       atingidos.push(...dentro);
       break;
+    }
+  }
+  // A sintonia de suporte e a sagrada: Liberar cura e protege os aliados de dentro.
+  const curaPct = somaDeSintonia(ctx, dono, 'circuloCuraAliados', 'pct', estado.tick);
+  const escudoPct = somaDeSintonia(ctx, dono, 'circuloEscudoAliados', 'pct', estado.tick);
+  if (curaPct > 0 || escudoPct > 0) {
+    for (const a of [...aliadosEm(estado, ctx, c), ...(par ? aliadosEm(estado, ctx, par) : [])]) {
+      if (curaPct > 0) aplicarEfeito(estado, ctx, a, construirEfeito('cura', { valor: Math.max(1, Math.round((a.hpMax * curaPct) / 100)) }), origem, null, saida);
+      if (escudoPct > 0) aplicarEfeito(estado, ctx, a, construirEfeito('escudo', { duracaoMs: r.escudo.duracaoMs, valor: Math.max(1, Math.round((a.hpMax * escudoPct) / 100)) }), origem, null, saida);
     }
   }
   // O escudo pela carga (o Condensador guarda mais).

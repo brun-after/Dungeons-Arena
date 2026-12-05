@@ -66,6 +66,17 @@
       "sombra": "O falcão fica invisível entre ataques, e o primeiro golpe dele é crítico.",
       "sagrado": "O Retorno ao punho também cura os aliados a até 2 células.",
       "psiquico": "O Grito do falcão também silencia por 0,5 s."
+    },
+    "alquimista": {
+      "tecnica": "Os golpes alimentam os círculos 25% a mais.",
+      "arcana": "Os círculos ficam 3 s a mais no chão.",
+      "suporte": "Liberar cura os aliados de dentro do círculo em 4% da vida.",
+      "fogo": "As respostas dos círculos queimam.",
+      "veneno": "As respostas dos círculos envenenam.",
+      "terra": "As respostas dos círculos deixam lento.",
+      "sombra": "As respostas dos círculos deixam o hostil exposto.",
+      "sagrado": "Liberar dá a você e aos aliados de dentro um escudo de 5% da vida.",
+      "psiquico": "As respostas dos círculos silenciam por 0,5 s."
     }
   },
   "vertentes": [
@@ -218,6 +229,36 @@
         "psiquico"
       ],
       "texto": "O falcão repete as suas magias gerais com 50% do dano e silencia por 0,5 s quem acerta."
+    },
+    {
+      "id": "transmutador",
+      "nome": "Transmutador",
+      "classe": "alquimista",
+      "familias": [
+        "arcana",
+        "fogo"
+      ],
+      "texto": "Os círculos ficam 6 s a mais no chão, e cada resposta queima."
+    },
+    {
+      "id": "mestre_do_sal",
+      "nome": "Mestre do sal",
+      "classe": "alquimista",
+      "familias": [
+        "suporte",
+        "sagrado"
+      ],
+      "texto": "Liberar cura os aliados de dentro em 8% da vida e dá a eles um escudo de 8%."
+    },
+    {
+      "id": "mercurial",
+      "nome": "Mercurial",
+      "classe": "alquimista",
+      "familias": [
+        "tecnica",
+        "terra"
+      ],
+      "texto": "Os golpes alimentam os círculos 50% a mais, e cada resposta enraíza por 0,4 s."
     }
   ],
   "encarnacoesDuplas": [
@@ -1128,6 +1169,90 @@
             }
           }
         ]
+      },
+      "alquimista": {
+        "tecnica": [
+          {
+            "t": "circuloPeso",
+            "pct": 25,
+            "dobra": true
+          }
+        ],
+        "arcana": [
+          {
+            "t": "circuloDuracao",
+            "ms": 3000,
+            "dobra": true
+          }
+        ],
+        "suporte": [
+          {
+            "t": "circuloCuraAliados",
+            "pct": 4,
+            "dobra": true
+          }
+        ],
+        "fogo": [
+          {
+            "t": "circuloAplica",
+            "efeito": {
+              "tipo": "queimando",
+              "valor": 2,
+              "duracaoMs": 2000
+            },
+            "dobra": true
+          }
+        ],
+        "veneno": [
+          {
+            "t": "circuloAplica",
+            "efeito": {
+              "tipo": "envenenado",
+              "valor": 2,
+              "pct": 50,
+              "duracaoMs": 3000
+            },
+            "dobra": true
+          }
+        ],
+        "terra": [
+          {
+            "t": "circuloAplica",
+            "efeito": {
+              "tipo": "atolado",
+              "pct": 30,
+              "duracaoMs": 1000
+            },
+            "dobra": true
+          }
+        ],
+        "sombra": [
+          {
+            "t": "circuloAplica",
+            "efeito": {
+              "tipo": "exposto",
+              "pct": 8,
+              "duracaoMs": 2000
+            },
+            "dobra": true
+          }
+        ],
+        "sagrado": [
+          {
+            "t": "circuloEscudoAliados",
+            "pct": 5,
+            "dobra": true
+          }
+        ],
+        "psiquico": [
+          {
+            "t": "circuloAplica",
+            "efeito": {
+              "tipo": "silenciar",
+              "duracaoMs": 500
+            }
+          }
+        ]
       }
     },
     "vertentes": {
@@ -1290,6 +1415,43 @@
             "duracaoMs": 2000
           },
           "quando": "parado"
+        }
+      ],
+      "transmutador": [
+        {
+          "t": "circuloDuracao",
+          "ms": 6000
+        },
+        {
+          "t": "circuloAplica",
+          "efeito": {
+            "tipo": "queimando",
+            "valor": 3,
+            "duracaoMs": 2000
+          }
+        }
+      ],
+      "mestre_do_sal": [
+        {
+          "t": "circuloCuraAliados",
+          "pct": 8
+        },
+        {
+          "t": "circuloEscudoAliados",
+          "pct": 8
+        }
+      ],
+      "mercurial": [
+        {
+          "t": "circuloPeso",
+          "pct": 50
+        },
+        {
+          "t": "circuloAplica",
+          "efeito": {
+            "tipo": "enraizado",
+            "duracaoMs": 400
+          }
         }
       ]
     },

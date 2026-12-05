@@ -2045,10 +2045,10 @@
       }
     },
     {
-      "base": "ombreira_couro",
+      "base": "ombreira",
       "slot": "arma_principal",
       "icone": "ombreira",
-      "arma": "ombreira_couro",
+      "arma": "ombreira",
       "defesa": 0,
       "atributos": [
         [
@@ -2121,10 +2121,10 @@
       }
     },
     {
-      "base": "ombreira_latao",
+      "base": "ombreiralatao",
       "slot": "arma_principal",
       "icone": "ombreira",
-      "arma": "ombreira_latao",
+      "arma": "ombreiralatao",
       "defesa": 0,
       "atributos": [
         [
@@ -2199,10 +2199,10 @@
       }
     },
     {
-      "base": "ombreira_cobre",
+      "base": "ombreiracobre",
       "slot": "arma_principal",
       "icone": "ombreira",
-      "arma": "ombreira_cobre",
+      "arma": "ombreiracobre",
       "defesa": 0,
       "atributos": [
         [
@@ -2275,10 +2275,10 @@
       }
     },
     {
-      "base": "ombreira_prata",
+      "base": "ombreiraprata",
       "slot": "arma_principal",
       "icone": "ombreira",
-      "arma": "ombreira_prata",
+      "arma": "ombreiraprata",
       "defesa": 0,
       "atributos": [
         [
@@ -2355,10 +2355,10 @@
       }
     },
     {
-      "base": "ombreira_oricalco",
+      "base": "ombreiraoricalco",
       "slot": "arma_principal",
       "icone": "ombreira",
-      "arma": "ombreira_oricalco",
+      "arma": "ombreiraoricalco",
       "defesa": 0,
       "atributos": [
         [
@@ -2498,10 +2498,10 @@
       }
     },
     {
-      "base": "cinto_de_frascos",
+      "base": "cinturao",
       "slot": "arma_principal",
       "icone": "frascos",
-      "arma": "cinto_de_frascos",
+      "arma": "cinturao",
       "defesa": 0,
       "atributos": [
         [
@@ -2576,10 +2576,10 @@
       }
     },
     {
-      "base": "alforje_alquimico",
+      "base": "alforje",
       "slot": "arma_principal",
       "icone": "frascos",
-      "arma": "alforje_alquimico",
+      "arma": "alforje",
       "defesa": 0,
       "atributos": [
         [

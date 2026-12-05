@@ -20,7 +20,7 @@ export { reducaoNoCirculoPct, sustentoAoSofrer } from './sustento';
 export { liberar } from './respostas';
 
 /**
- * No pedido da skill (combat/acao.ts → iniciarAcao): a skill de círculo com o círculo já no chão libera na hora (true);
+ * No pedido da skill (combat/acao.ts > iniciarAcao): a skill de círculo com o círculo já no chão libera na hora (true);
  * com um círculo escolhido como alvo, o golpe sem alvo próprio (ou mirado dentro dele) vai ao centro (a célula devolvida).
  */
 export function pedidoDeCirculo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, alvoPedido: string | Celula | undefined, saida: EventoSimulacao[]): true | Celula | undefined {
