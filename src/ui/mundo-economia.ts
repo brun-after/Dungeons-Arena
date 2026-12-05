@@ -15,8 +15,9 @@ import { liquidoDaVenda, taxaDeAnuncio } from '../mundo/mercado';
 import { metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
 import type { Reino } from '../mundo/reino';
 import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, seletorDeQuantidade, subtitulo } from './mundo-dialogos';
-import { SELOS, type Selo } from '../mundo/selos';
+import { desenharTotem, novoEstadoDoTotem } from './totem-acampamento';
 import { nomeDaEntrada } from './nome-do-item';
+import { criarDiarioDeMissoes } from './diario-missoes';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
 
@@ -35,6 +36,9 @@ export interface PaineisDaEconomia {
   mercado(a: Aviso<'mercado'>): void;
   /** O progresso de uma missão aceita: o texto para a faixa de avisos (e o quadro aberto se redesenha). */
   missao(a: Aviso<'missao'>): string;
+  /** 04/12/2026: o diário das missões em andamento (abre de qualquer lugar). */
+  missoes(a: Aviso<'missoes'>): void;
+  abrirDiario(): void;
 }
 
 export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
@@ -109,56 +113,16 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     });
   };
 
-  const pTotem = painel('Totem do acampamento');
+  const pTotem = painel(t('totem.titulo'));
   const pCaixa = painel('Baú do acampamento');
-  const categorias = { neutra: 'Proteção', efeito: 'Auras', ataque: 'Ataque', melhoria: 'Reforços' };
-  let categoria: keyof typeof categorias = 'neutra';
-  const banco = (a: Aviso<'banco'>) => {
+  // 04/12/2026: o totem ficou num módulo próprio (a fila de proteção com ordem editável).
+  const estadoTotem = novoEstadoDoTotem();
+  const banco = (a: Aviso<'banco'>, recebidoEm = Date.now()) => {
     const gestao = a.gestao;
     if (gestao) {
-      const fim = Date.now() + gestao.fogoMs;
-      pTotem.mostrar(corpo => {
-        corpo.classList.add('gestao-acampamento');
-        const resumo = document.createElement('section');
-        resumo.className = 'resumo-acampamento';
-        const fogo = paragrafo('');
-        const botaoFogo = botao('', () => {
-          const recurso = botaoFogo.dataset.recurso;
-          if (recurso) o.enviar({ a: 'manter', recurso });
-        });
-        const opcoes = a.opcoes ?? [];
-        const contar = () => {
-          const vivo = o.fogoLocal?.();
-          const segundos = Math.max(0, Math.ceil((vivo?.restante ?? (fim - Date.now())) / 1000));
-          fogo.textContent = segundos ? `Fogueira · ${Math.floor(segundos / 60)}min ${segundos % 60}s` : 'Fogueira apagada';
-          const usado = vivo?.usado ?? (gestao.fogoMs > 0 || opcoes.some(op => op.chave === 'recolher'));
-          botaoFogo.hidden = segundos > 0;
-          botaoFogo.dataset.recurso = usado ? 'recolher' : 'acender';
-          botaoFogo.textContent = usado ? 'Recolher as brasas' : `Acender · ${o.ctx.balance.mundo.acampamento.lenhaPorNoite} lenhas`;
-          if (fogo.isConnected) window.setTimeout(contar, 500);
-        };
-        const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-        resumo.append(fogo, paragrafo(`Nível do acampamento · ${nivel}`), paragrafo(`Círculo · ${gestao.circulo} de resistência`), paragrafo(`Reforço permanente +${gestao.grau}`), botaoFogo);
-        const abas = linhaDeAcoes();
-        const cartas = document.createElement('div');
-        cartas.className = 'cartas-acampamento';
-        const escolher = (modo: keyof typeof categorias) => {
-          categoria = modo;
-          cartas.replaceChildren();
-          for (const tab of abas.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.chave === modo));
-          for (const op of opcoes) {
-            if (['acender', 'recolher'].includes(op.chave) || (Object.hasOwn(SELOS, op.chave) ? SELOS[op.chave as Selo].modo : 'melhoria') !== modo) continue;
-            const [nome, ...detalhes] = op.nome.split(' · ');
-            const carta = document.createElement('article');
-            carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), botao(modo === 'melhoria' ? 'Reforçar' : 'Inscrever selo', () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel));
-            cartas.append(carta);
-          }
-        };
-        for (const modo of Object.keys(categorias) as (keyof typeof categorias)[]) abas.append(comChave(botao(categorias[modo], () => { escolher(modo); }), modo));
-        corpo.append(resumo, subtitulo('Fila de proteção'), paragrafo(gestao.fila || 'Nenhum selo inscrito'), abas, cartas);
-        contar();
-        escolher(categoria);
-      });
+      // Redesenhar (a confirmação de apagar) reusa o último aviso, com os prazos contados de quando chegou.
+      const redesenhar = () => { banco(a, recebidoEm); };
+      pTotem.mostrar((corpo) => { desenharTotem(corpo, gestao, a.opcoes ?? [], estadoTotem, { ctx: o.ctx, enviar: o.enviar, redesenhar, recebidoEm, ...(o.fogoLocal && { fogoLocal: o.fogoLocal }) }); });
       return;
     }
     (a.caixa ? pCaixa : pBanco).mostrar((corpo) => {
@@ -288,7 +252,9 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     });
   };
 
+  const diario = criarDiarioDeMissoes({ ctx: o.ctx, reino: o.reino, enviar: o.enviar, mochila });
   const missao = (a: Aviso<'missao'>): string => {
+    diario.progresso(a);
     const m = missoes.get(a.id);
     if (ultimoQuadro && pQuadro.aberto()) {
       quadro({ ...ultimoQuadro, ativas: ultimoQuadro.ativas.map((x) => (x.id === a.id ? { ...x, progresso: a.progresso } : x)) });
@@ -297,5 +263,5 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     return a.progresso >= a.meta ? t('mundo.missao.completa', { nome }) : t('mundo.missao.progresso', { nome, progresso: a.progresso, meta: a.meta });
   };
 
-  return { quadro, banco, mercado, missao };
+  return { quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); } };
 }

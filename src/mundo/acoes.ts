@@ -12,7 +12,7 @@
 import { LUGARES_DE_RENASCER, type LugarDeRenascer } from './renascer';
 import { ehObjeto } from '../core/validar';
 
-export type CanalDoChat = 'local' | 'regiao' | 'grupo';
+export type CanalDoChat ='local' | 'regiao' | 'grupo';
 export const CANAIS_DO_CHAT: readonly CanalDoChat[] = ['local', 'regiao', 'grupo'];
 
 export interface OfertaDeItem {
@@ -23,7 +23,12 @@ export interface OfertaDeItem {
 export type AcaoDoMundo =
   | { a: 'acampar' }
   | { a: 'manter'; recurso: string }
+  /** 04/12/2026: mexer na fila de selos pelo totem (a posição e o tipo que o jogador via). */
+  | { a: 'fila'; op: 'mover'; i: number; para: number; tipo: string }
+  | { a: 'fila'; op: 'remover'; i: number; tipo: string }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
+  /** 04/12/2026: as missões em andamento, de qualquer lugar (só leitura). */
+  | { a: 'missao'; op: 'listar' }
   | { a: 'banco'; op: 'guardar' | 'tirar'; invId: string; qtd: number; caixa?: true }
   | { a: 'bancoOuro'; op: 'guardar' | 'tirar'; valor: number }
   | { a: 'chat'; canal: CanalDoChat; texto: string }
@@ -83,7 +88,12 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   switch (v.a) {
     case 'acampar': return { a: 'acampar' };
     case 'manter': return id(v.recurso) ? { a: 'manter', recurso: v.recurso } : null;
+    case 'fila':
+      if (!inteiro(v.i, 0, 999) || !id(v.tipo)) return null;
+      if (v.op === 'remover') return { a: 'fila', op: 'remover', i: v.i, tipo: v.tipo };
+      return v.op === 'mover' && inteiro(v.para, 0, 999) ? { a: 'fila', op: 'mover', i: v.i, para: v.para, tipo: v.tipo } : null;
     case 'missao':
+      if (v.op === 'listar') return { a: 'missao', op: 'listar' };
       return umDe(OPS_MISSAO, v.op) && id(v.id) ? { a: 'missao', op: v.op, id: v.id } : null;
     case 'banco':
       return umDe(OPS_GUARDAR, v.op) && id(v.invId) && inteiro(v.qtd, 1, MAX_QTD) ? { a: 'banco', op: v.op, invId: v.invId, qtd: v.qtd, ...(v.caixa === true && { caixa: true as const }) } : null;
