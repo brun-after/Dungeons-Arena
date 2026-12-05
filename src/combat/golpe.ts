@@ -1,4 +1,5 @@
 import { aoLancarUltimate } from './ultimates';
+import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
 import { ehCopiaDoPet, fatorDasCopias, golpeAlcancaOPet, loboIntercepta, marcarACaca, petDoCompanheiro } from './pets';
@@ -115,7 +116,7 @@ function multiplicadorRecebido(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
   const elemental = passa(comPenetracao(resistenciaPct(ctx, alvo, hab.elemento, tick), penPct));
   const m = partesDoGolpe(ctx, alvo, hab, tick, elemental, passa);
   if (m <= 0) return 0;
-  return multiplicadorDanoRecebido(alvo, tick) * m * (1 + sinergiaPct / 100) * (1 - auraDeDefesaPct(estado, ctx, alvo) / 100);
+  return multiplicadorDanoRecebido(alvo, tick) * m * (1 + sinergiaPct / 100) * (1 - auraDeDefesaPct(estado, ctx, alvo) / 100) * (1 - reducaoNoCirculoPct(estado, ctx, alvo) / 100);
 }
 
 /**
@@ -298,6 +299,7 @@ export function aplicarImpacto(
     vinculoDosMortos(estado, ctx, atacante, alvo, efetivo, saida);
     // 15/11/2026 (D-179): e com o que o próprio básico dele tira.
     curaDoBasico(estado, ctx, atacante, alvo, hab.id, efetivo, saida);
+    sustentoAoSofrer(estado, ctx, alvo, efetivo, hab.elemento, saida); // Marco 60 (D-215): o Alquimista no próprio círculo.
     if (dano > 0) {
       registrarParticipacao(alvo, fonte.id, tick, ctx);
       alvo.ultimoGolpe = { fonteId: fonte.id, chave: hab.chave };

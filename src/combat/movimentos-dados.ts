@@ -3,7 +3,7 @@
 
 import { Leitor } from '../core/validar';
 
-export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'montaria', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'camuflagem', 'troca_pet', 'chamado', 'arremesso', 'disparada', 'contencao'] as const;
+export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'montaria', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'camuflagem', 'troca_pet', 'chamado', 'arremesso', 'disparada', 'contencao', 'coagula', 'prata', 'vestir'] as const;
 export type TipoMovimento = (typeof TIPOS_MOVIMENTO)[number];
 
 /** Os números de uma mecânica (os marcos sobrescrevem a partir do nível deles). */

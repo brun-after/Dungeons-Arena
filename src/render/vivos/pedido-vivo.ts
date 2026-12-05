@@ -29,7 +29,7 @@ export function pedidoVivo(
   if (!desenhos.arma_principal && aparencia?.arma) desenhos.arma_principal='arma-'+aparencia.arma;
   if (!desenhos.arma_secundaria && aparencia?.secundaria) desenhos.arma_secundaria=aparencia.secundaria==='escudo'?'escudo-medieval':'arma-'+aparencia.secundaria;
   if (!desenhos.arma_principal && arma) {
-    const inicial: Record<string,string> = {guerreiro:'espada_curta',arqueiro:'arco_simples',mago:'tomo_aprendiz',necromante:'cajado_aprendiz',aventureiro:'bumerangue'};
+    const inicial: Record<string,string> = {guerreiro:'espada_curta',arqueiro:'arco_simples',mago:'tomo_aprendiz',necromante:'cajado_aprendiz',aventureiro:'bumerangue',alquimista:'ombreira'};
     if(inicial[modelo]) desenhos.arma_principal='arma-'+inicial[modelo];
   }
   // Só no servidor de desenvolvimento: `&vestir=N` veste todas as peças (e as armas) no grau N, para revisar o visual.

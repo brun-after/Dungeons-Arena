@@ -19,6 +19,8 @@ export const TIPOS_SINTONIA = [
   'mortoAterroriza', 'mortoAtira', 'estadoDobraEm', 'retornoDoServo', 'mortoInamovivel',
   // Aventureiro
   'falcaoGolpeiaComGeral', 'escudoNoFalcao', 'habilidadeAplica', 'falcaoCritico', 'habilidadeCuraAliados', 'falcaoGuardiao',
+  // Alquimista (marco 60, D-215): os círculos (combat/circulos/)
+  'circuloAplica', 'circuloPeso', 'circuloDuracao', 'circuloCuraAliados', 'circuloEscudoAliados',
   // Mago: a sintonia e as vertentes
   'encarnar', 'encarnacaoEstende', 'encarnacaoRenova', 'suporteHerdaEncarnacao', 'duplaFixa', 'encarnacaoDuracao',
   'duplaDuracao', 'contaComoElemento', 'dardoConcentra',

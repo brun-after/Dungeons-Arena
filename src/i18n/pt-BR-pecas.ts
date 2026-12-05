@@ -6,6 +6,7 @@ export const textosPecas = {
   'peca.proposito.arcano': 'Arcano',
   'peca.proposito.espreita': 'Espreita',
   'peca.proposito.ossuario': 'Ossuário',
+  'peca.proposito.retorta': 'Retorta',
   'peca.estilo.simples': 'simples',
   'peca.estilo.medieval': 'medieval',
   'peca.estilo.colorida': 'colorida',

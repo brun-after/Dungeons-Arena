@@ -35,7 +35,8 @@ describe('as armas de classe', () => {
     const armas = [...CONTEUDO.itensComFormas.bases.values()].filter((b) => b.arma && CONTEUDO.armas.armas.has(b.arma));
     for (const f of FAMILIAS_DE_ARMA) expect(armas.filter((b) => CONTEUDO.armas.armas.get(b.arma ?? '')?.familia === f)).toHaveLength(8);
     const basicos = armas.map((b) => obter(CONTEUDO.armas.armas.get(b.arma ?? '')).basico);
-    expect(new Set(basicos).size).toBe(40);
+    // Marco 60 (D-215): mais as 8 do Alquimista (ombreiras e porta-frascos).
+    expect(new Set(basicos).size).toBe(48);
     for (const id of basicos) {
       const h = obter(CONTEUDO.habilidades.get(id));
       expect(h.escalaRolagem?.length, id).toBeGreaterThan(0);

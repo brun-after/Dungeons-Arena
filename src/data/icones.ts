@@ -8,6 +8,12 @@ import { ehSigilo, mioloDoSigilo, svgDoSigilo } from './sigilos';
 
 /** O miolo de cada ícone (dentro de `<svg viewBox="0 0 24 24">`). `F` marca as partes preenchidas. */
 const SIMBOLOS = {
+  // Marco 60 (05/12/2026, D-215): o Alquimista: a ombreira, o porta-frascos, o frasco, o círculo de transmutação e o mercúrio.
+  ombreira: '<path d="M4 10c1-4 5-6 9-6s6 2 7 5l-2 2-3-1-4 1-4-1Z"/><path d="M6 11v6l3 3h4"/><circle cx="13" cy="8" r="1.6" class="F"/>',
+  frascos: '<path d="M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M7 9V5h2v4M11 9V4h2v5M15 9V5h2v4"/>',
+  frasco: '<path d="M10 3h4M11 3v4a6 6 0 1 0 2 0V3"/><path d="M7.5 15h9"/>',
+  transmutacao: '<circle cx="12" cy="12" r="9"/><path d="M12 4 19 16H5Z"/><circle cx="12" cy="12" r="3"/>',
+  mercurio: '<path d="M3 15c3-3 5 3 9 0s6 3 9 0"/><path d="M3 10c3-3 5 3 9 0s6 3 9 0"/><circle cx="12" cy="5" r="1.5" class="F"/>',
   // --- Armas e equipamento
   espada: '<path d="M14.5 3.5 20.5 3.5 20.5 9.5 9 21 3 15Z"/><path d="M6.5 13.5 10.5 17.5"/><path d="M4 20 2.5 21.5"/>',
   machado: '<path d="M7 21 16 6"/><path d="M13 4c3 0 6 2 7 5-2.5 0-5 1-6.5 3.5"/><path d="M13 4 11.5 8"/>',
@@ -151,6 +157,28 @@ function emblema(motivo: keyof typeof SIMBOLOS, marca: keyof typeof SIMBOLOS): s
 export const ICONES = {
   ...SIMBOLOS,
   hab_golpe: emblema('ataque', 'espada'),
+  // Marco 60 (05/12/2026, D-215): o Alquimista.
+  hab_circulo_refracao: emblema('transmutacao', 'leque'),
+  hab_circulo_condensacao: emblema('transmutacao', 'gota'),
+  hab_circulo_petrificacao: emblema('transmutacao', 'pedra'),
+  hab_circulo_inversao: emblema('transmutacao', 'troca'),
+  hab_circulo_transposicao: emblema('transmutacao', 'teleporte'),
+  hab_circulo_espelho: emblema('transmutacao', 'barreira'),
+  hab_circulo_natureza: emblema('transmutacao', 'ciclo'),
+  hab_frasco_essencia: emblema('frasco', 'veneno'),
+  hab_frasco_latao: emblema('frasco', 'eco'),
+  hab_frasco_cobre: emblema('frasco', 'multi'),
+  hab_frasco_prata: emblema('frasco', 'seta_ne'),
+  hab_frasco_oricalco: emblema('frasco', 'estrela'),
+  hab_frasco_bandoleira: emblema('frascos', 'leque'),
+  hab_frasco_cinto: emblema('frasco', 'empurrar'),
+  hab_frasco_alforje: emblema('frasco', 'gota'),
+  hab_etapa_chuva_de_frascos: emblema('chuva', 'pocao'),
+  hab_etapa_elixir_volatil: emblema('pocao', 'cura'),
+  hab_etapa_muralha_de_sal: emblema('pedra', 'escudo'),
+  hab_solve_et_coagula: emblema('frasco', 'teleporte'),
+  hab_caminho_de_prata: emblema('mercurio', 'investida'),
+  hab_vestir_filo: emblema('manto', 'olho'),
   hab_armar_teia: emblema('mao', 'teia'),
   hab_tiro: emblema('alvo', 'flecha'),
   hab_raio_em_cadeia: emblema('corrente', 'raio'),

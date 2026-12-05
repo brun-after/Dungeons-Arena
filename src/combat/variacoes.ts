@@ -81,10 +81,12 @@ export interface VariacaoBasico {
   /** Ao acertar, puxa os hostis a até tantas células do alvo para perto dele (Grimório do vazio). */
   implosao?: number;
   solo?: SoloDaVariacao;
+  /** Marco 60 (05/12/2026, D-215): o frasco alterna o elemento a cada lance, entre a runa e o elemento da arma (oricalco). */
+  alternaElemento?: boolean;
 }
 
 const CAMPOS = ['multiplos', 'porCima', 'guiado', 'desvioGraus', 'ricocheteParede', 'ricochetes', 'ricochetePct', 'estilhacos', 'cravarMs', 'retorna', 'voltaPct',
-  'orbita', 'divisor', 'puxaNaVolta', 'voltaAoFalcao', 'rastro', 'giroACada', 'multiplosACada', 'ripostaMs', 'implosao', 'solo'];
+  'orbita', 'divisor', 'puxaNaVolta', 'voltaAoFalcao', 'rastro', 'giroACada', 'multiplosACada', 'ripostaMs', 'implosao', 'solo', 'alternaElemento'];
 
 function lerSolo(l: Leitor, v: unknown): SoloDaVariacao {
   const o = l.objeto(v, 'variacao.solo');
@@ -150,6 +152,7 @@ export function lerVariacao(l: Leitor, v: unknown): VariacaoBasico | undefined {
   if (o.ripostaMs !== undefined) x.ripostaMs = n('ripostaMs', 200, 3000);
   if (o.implosao !== undefined) x.implosao = l.numero(o, 'implosao', { min: 1, max: 3, inteiro: true });
   if (o.solo !== undefined) x.solo = lerSolo(l, o.solo);
+  if (o.alternaElemento !== undefined) x.alternaElemento = l.booleano(o, 'alternaElemento');
   return x;
 }
 

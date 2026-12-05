@@ -128,6 +128,9 @@ const soMembros = args.includes('--so-membros');
 // Use só em revisões que preservam os rigs, a arma, a pose e a geometria do tronco.
 const reusarMaos = args.includes('--reusar-maos');
 const comArmas = args.includes('--armas');
+// Marco 60 (05/12/2026): `--armas a,b` grava só essas armas e mantém as outras no catálogo.
+const proximoDeArmas = args[args.indexOf('--armas') + 1];
+const soArmas = comArmas && proximoDeArmas && !proximoDeArmas.startsWith('--') ? new Set(proximoDeArmas.split(',')) : null;
 const iProposito = args.indexOf('--proposito');
 const soPropositos = iProposito >= 0 ? new Set((args[iProposito + 1] ?? '').split(',')) : null;
 const iModelos = args.indexOf('--modelos');
@@ -182,10 +185,11 @@ const caminhoCatalogo = join(DESTINO, 'catalogo.json');
 type Entrada = Omit<SaidaAtlas, 'png' | 'camadas' | 'maos'> & { altura: number; maos?: SaidaAtlas['maos'] };
 
 if (comArmas) {
-  const nomes = [...Object.keys(ARMAS_3D), ...TOMOS_FECHADOS.keys()];
+  const nomes = [...Object.keys(ARMAS_3D), ...TOMOS_FECHADOS.keys()].filter((n) => !soArmas || soArmas.has(n));
   for (const [pastaArmas, px] of [[join(DESTINO, 'armas'), 72], [join(RAIZ, 'src/assets/retratos/armas'), 288]] as const) {
     mkdirSync(pastaArmas, { recursive: true });
-    const cat: Record<string, { celL: number; celA: number; pegaX: number; pegaY: number }> = {};
+    const arquivoDoCatalogo = join(pastaArmas, 'catalogo.json');
+    const cat: Record<string, { celL: number; celA: number; pegaX: number; pegaY: number }> = soArmas && existsSync(arquivoDoCatalogo) ? (JSON.parse(readFileSync(arquivoDoCatalogo, 'utf8')) as Record<string, { celL: number; celA: number; pegaX: number; pegaY: number }>) : {};
     for (let i = 0; i < nomes.length; i += LOTE) {
       const saidas = await pagina.evaluate(([lote, escala]) => window.personagens.renderizarArmas(lote, escala, 1.25),
         [nomes.slice(i, i + LOTE), px] as const);
@@ -194,7 +198,7 @@ if (comArmas) {
         cat[a.nome] = { celL: a.celL, celA: a.celA, pegaX: a.pegaX, pegaY: a.pegaY };
       }
     }
-    writeFileSync(join(pastaArmas, 'catalogo.json'), `${JSON.stringify(cat, null, 2)}
+    writeFileSync(arquivoDoCatalogo, `${JSON.stringify(cat, null, 2)}
 `);
     console.log('armas', px, nomes.length);
   }

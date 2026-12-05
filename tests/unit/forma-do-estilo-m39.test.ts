@@ -32,7 +32,7 @@ const faixaDoArtilheiro = (j: Entidade) => formasDosEstilos(ctx, j).find((f) => 
 describe('forma do estilo, gradual (D-156)', () => {
   it('todo estilo tem dois eixos, e a forma de cada eixo cobra dano (marco 40, D-157)', () => {
     const estilos = [...CONTEUDO.estilos.values()].flat();
-    expect(estilos).toHaveLength(25);
+    expect(estilos).toHaveLength(30); // marco 60 (D-215): os 5 do Alquimista
     for (const e of estilos) {
       expect(e.eixos[0]).not.toBe(e.eixos[1]);
       for (const x of e.eixos) expect(ctx.balance.habilidades.eixos.custoPct[formaDoEixo(x)]).toBeLessThan(0);

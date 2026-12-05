@@ -31,6 +31,8 @@ export const OPCOES_JOGAVEIS = {
   guerreiro: { pele: 0xe8b98f, roupa: 0x7f8c8d, olho: 0x1b2631, perna: 15, tronco: 15, ombro: 10, quadril: 7, cabeca: 7, capa: 0x922b21 },
   mago: { pele: 0xf3d2b3, roupa: 0x2e4a8c, olho: 0x1b2631, perna: 17, tronco: 13, ombro: 7.5, quadril: 6, cabeca: 7, veste: true, chapeu: 0x24396b },
   arqueiro: { pele: 0xd9a77a, roupa: 0x27632a, olho: 0x1b2631, perna: 15, tronco: 14, ombro: 8, quadril: 6, cabeca: 7, capuz: 0x1e5631 },
+  // Marco 60 (05/12/2026, D-215): o Alquimista de veste ocre, com o capuz de couro.
+  alquimista: { pele: 0xe6bf98, roupa: 0x8a7444, olho: 0x1b2631, perna: 15, tronco: 14, ombro: 8.5, quadril: 6.5, cabeca: 7, veste: true, capuz: 0x5a4a30 },
 } as const satisfies Readonly<Record<string, OpcoesBipede>>;
 
 /** D-067: a arma da classe, desenhada enquanto a mão está vazia (as habilidades da classe não pedem item). */
@@ -41,6 +43,7 @@ export const ARMA_DE_CLASSE: Readonly<Record<keyof typeof OPCOES_JOGAVEIS, { arm
   guerreiro: { arma: 'machado', secundaria: 'escudo' },
   mago: { arma: 'tomo', secundaria: null },
   arqueiro: { arma: 'arco', secundaria: null },
+  alquimista: { arma: 'ombreira', secundaria: null },
 };
 
 export const MODELOS = {
@@ -126,6 +129,11 @@ export const MODELOS = {
     estilo: 'passada',
     quadros: QUADROS_MEMBROS, membros: true,
     desenhar: bipede(OPCOES_JOGAVEIS.aventureiro),
+  },
+  alquimista: {
+    estilo: 'passada',
+    quadros: QUADROS_MEMBROS, membros: true,
+    desenhar: bipede(OPCOES_JOGAVEIS.alquimista),
   },
   // Marco 14: as classes jogáveis (§2.16).
   guerreiro: {

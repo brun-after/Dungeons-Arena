@@ -9,6 +9,7 @@ import { deSuporte } from './formas';
 import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { ocultoDosMonstros } from './movimento-classe';
+import { veuOculta } from './movimento-alquimista'; // Marco 60 (D-215): o Véu do Alquimista.
 import { refugioProtege } from '../world/refugio';
 import { semVisao } from './mente';
 
@@ -23,7 +24,7 @@ export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, a
   const refugiado = refugioProtege(estado, ctx, ator, alvo);
   // Marco 40 (14/11/2026, D-168): o servo do Posto dos Mortos não chama a atenção dos monstros.
   // Marco 49 (D-195): sem visão, ninguém é alvo.
-  return vivo(alvo) && visivel && !falcaoFora && !refugiado && !ocultoDosMonstros(ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
+  return vivo(alvo) && visivel && !falcaoFora && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
 }
 
 /** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */

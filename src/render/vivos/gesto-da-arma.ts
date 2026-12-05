@@ -34,6 +34,11 @@ const gestos: Readonly<Record<string,Gesto>> = {
   cova:['Spell_Simple_Shoot',0.16,-0.55,0.37,-0.32,-0.31,0.79], lamento:['Spell_Simple_Shoot',-0.36,-0.41,0.28,0.47,-0.81,0.22],
   sanguineo:['Spell_Simple_Shoot',0.44,0.24,0.44,-0.32,0.36,0.73], espectro:['Spell_Simple_Shoot',-0.25,0.42,-0.32,0.32,-0.46,-0.25],
   colheita:['Sword_Regular_C',0.65,-0.36,0.31,-0.58,-1.14,0.87],
+  // Marco 60 (05/12/2026, D-215): o Alquimista lança o frasco; a ombreira mais pesada abre mais o braço.
+  ombreira:['OverhandThrow',0.22,0.14,0.30,0.36,0,0], ombreiralatao:['OverhandThrow',0.31,-0.12,0.36,0.28,0,0],
+  ombreiracobre:['OverhandThrow',0.40,0.22,0.27,-0.31,0,0], ombreiraprata:['OverhandThrow',-0.24,0.31,0.42,0.52,0,0],
+  ombreiraoricalco:['OverhandThrow',0.52,-0.36,0.48,-0.42,0,0], bandoleira:['OverhandThrow',0.18,0.38,0.22,0.61,0,0],
+  cinturao:['Punch_Cross',0.27,0.19,-0.33,0.44,0,0], alforje:['OverhandThrow',-0.33,-0.27,0.51,0.37,0,0],
 };
 const gestosFixos: Readonly<Record<string,Gesto>> = {
   'fixo-machado_orc': ['TreeChopping_Loop', 0.68, -0.71, 0.52, -0.48, 0, 0],
@@ -54,7 +59,7 @@ for (const arma of armaPorBasico.values()) {
   gestosPorForma.set(chave + 'ultima', [clipe, peito+(lancada ? -0.27 : 0.26), braco-0.08, cotovelo-0.21, punho+(arco ? -0.12 : 0.24), recuo-0.17, impacto+0.21]);
 }
 export function gestoDoPedido(p: PedidoVivo) {
-  if (!['guerreiro','arqueiro','mago','necromante','aventureiro'].includes(p.modelo)) return;
+  if (!['guerreiro','arqueiro','mago','necromante','aventureiro','alquimista'].includes(p.modelo)) return;
   const habilidade = p.golpe?.habilidade;
   const basico = habilidade ? armaPorBasico.get(habilidade) : undefined;
   if (habilidade && !basico) return;

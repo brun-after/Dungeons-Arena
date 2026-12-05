@@ -8,6 +8,9 @@
 //   véu; no grau 5 os olhos e a pedra acendem em chama-fantasma. A capa ganha gola de penas.
 // - aventureiro: o andarilho. Gambeson e bolsas, depois brigandina, e por fim o peito de ferro aberto; o capuz dá lugar
 //   ao chapéu de ferro e ao chapéu de aba larga com o pano no rosto.
+// - alquimista (marco 60, 05/12/2026, D-215): o estudioso dos círculos. Avental de couro sobre a veste ocre, cinto de
+//   bolsas e a bandoleira de frascos; o chapéu de abas curtas dá lugar, no alto, à máscara de bico com o vidro aceso
+//   em verde. O braço direito fica livre para a ombreira (a arma), e só o esquerdo leva ombreira de armadura.
 
 import type * as THREE from 'three';
 import type { PecaDeArmadura } from '../equipamento-3d';
@@ -186,10 +189,51 @@ const pecaDoAventureiro: Kit = (ossos, peca, grau) => {
   return { extras: membros(c, peca, grau, { leve: k.couro, placa: k.couroNegro, junta: k.ferro, luva: [k.couro, k.ferro], borda, proposito: 'batedor' }) };
 };
 
+// ---------- alquimista ----------
+const pecaDoAlquimista: Kit = (ossos, peca, grau) => {
+  const x = contexto(ossos, grau);
+  const { c, k, n, borda, extras } = x;
+  const vestes = [pano('#5a4a30', 211, { aspereza: 0.9 }), pano('#4a3c28', 213, { barra: '#5a6a34' }), pano('#3a3022', 217, { barra: '#7a8a40' })] as const;
+  const vidro = aceso(0x9ccc65, x.ouro ? 1.8 : 0.9);
+  const sombra = liso(0x07080a, 1);
+  if (peca === 'corpo') {
+    extras.push(...saia(c, de([0.36, 0.48, 0.58], n), k.couroNegro, 0.7));
+    extras.push(...cinto(c, k.couro, n === 0 ? k.ferro : borda, 2 + n, k.couroClaro));
+    bandoleira(c, k.couroClaro, n >= 1 ? borda : null, extras);
+    if (n >= 1) ombreira(c, 'l', 'couro', k.couroNegro, x.ornato || n === 2 ? borda : null, extras, n);
+    if (n === 2) golaAlta(c, vestes[2], 0.12, extras, borda);
+    if (x.ornato || x.ouro) pingente(c, borda, vidro, extras, x.ouro ? 1.4 : 1);
+    return { extras, tecido: de(vestes, n) };
+  }
+  if (peca === 'cabeca') {
+    const capuzM = de([pano('#4a3c28', 219), pano('#3e3224', 221), pano('#32291e', 223)], n);
+    if (grau === 0) {
+      capuz(c, capuzM, 0, false, extras);
+      return { extras, esconder: 'Hood|Hair' };
+    }
+    if (grau <= 3) {
+      chapeu(c, 0.17, 0.12, pano('#2e2620', 227, { aspereza: 0.9 }), grau === 3 ? k.latao : k.couro, extras, 0.08);
+      if (grau >= 2) mascara(c, 'pano', pano('#4a3e2c', 229), sombra, extras);
+      return { extras, esconder: 'Hood|Hair' };
+    }
+    capuz(c, capuzM, 0.1, true, extras, sombra);
+    mascara(c, 'bico', grau === 5 ? k.latao : k.couroNegro, vidro, extras);
+    return { extras, esconder: 'Hood|Hair' };
+  }
+  if (peca === 'capa') {
+    return { extras: capa(c, grau, {
+      panos: [pano('#4a3e2c', 231, { rasgo: 0.88 }), pano('#3c3226', 233, { rasgo: 0.86 }), pano('#2e2820', 237, { rasgo: 0.84 })],
+      forro: pano('#3a4a26', 239, { rasgo: 0.84 }), fecho: borda, gola: { tipo: 'alta', m: vestes[2] }, comprimentos: [0.6, 0.9, 1.2],
+    }) };
+  }
+  return { extras: membros(c, peca, grau, { leve: k.couro, placa: k.couroNegro, junta: k.couro, luva: [k.couroNegro, k.couroNegro], borda, proposito: 'retorta' }) };
+};
+
 /** Marco 46 (D-189): os kits viraram propósitos (o do mago é o arcano, o do arqueiro a espreita, e assim por diante). */
 export const KITS_DAS_CLASSES: Readonly<Record<string, Kit>> = {
   arcano: pecaDoMago,
   espreita: pecaDoArqueiro,
   ossuario: pecaDoNecromante,
   batedor: pecaDoAventureiro,
+  retorta: pecaDoAlquimista,
 };
