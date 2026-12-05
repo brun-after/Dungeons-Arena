@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.73 · **Data:** 04/12/2026
+**Versão:** 1.74 · **Data:** 05/12/2026
 
 > **Histórico**
+> - **1.74 (05/12/2026)**: D-215: o Alquimista, a classe dos círculos de transmutação que viram alvo, com a mistura dos elementos, o sustento, os três movimentos e o propósito Retorta.
 > - **1.73 (04/12/2026)**: D-213: a fila de selos do totem com ordem editável, as pastas e a ordem do grimório por personagem e o diário das missões em andamento.
 > - **1.72 (29/11/2026)**: D-212: as formas nas skills atuais (o portador), sete núcleos e 20 skills das formas, os elos de forma com o ritmo e os combos iguais entre as classes.
 > - **1.71 (29/11/2026)**: D-211: a dungeon dominada por uma dimensão (só os monstros dela), o sorteio da runa na tela de entrada, o chefe em destaque, a loja longe da chegada e a escada de chegada mais baixa.
@@ -6953,6 +6954,55 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-215 — O Alquimista: os círculos de transmutação (05/12/2026)
+
+**Problema.** As cinco classes lutam pela skill que sai e acerta. Faltava uma classe que prepare o chão e decida a luta
+pelo que alimenta: a de quem estuda a magia que os mercadores de Filo só sabem usar no básico. O planejamento (doc
+"Alquimista — planejamento da classe", v0.3) fechou a classe em volta de uma ideia: o círculo vira alvo.
+
+**Decisão.**
+- **A skill de classe é um círculo** (`skills.json → circulo`, `combat/circulos/`). A primeira tecla inscreve o
+  círculo na célula mirada; a segunda é **Liberar**, o efeito final mais forte. Um círculo por skill; se o tempo
+  acaba, ele some sem efeito e a recarga começa. Os inimigos não rasgam círculos.
+- **O círculo é alvo.** Q troca entre os hostis e, depois deles, os círculos do jogador; o clique no círculo também
+  serve (`ui/escolha-de-circulo.ts`, o comando `selecionarAlvo.circulo`). O golpe mirado no círculo nunca erra, não
+  fere ninguém e alimenta 100%. O golpe que **passa** pelo círculo (ou a área cujo centro cai nele) alimenta 50% e
+  ainda fere; o golpe que sai **de dentro** dele também alimenta 50%. Cada golpe alimenta cada círculo uma vez só.
+  As skills das teclas 3 a 6 também alimentam. Só o dono alimenta, menos no Círculo Maior.
+- **A mistura.** O círculo guarda a proporção de cada elemento que recebeu (até 3). O elemento que domina dá o golpe
+  da resposta e do Liberar; os outros com 25% ou mais põem o estado deles; dois com 30% ou mais cada disparam a
+  reação do par. A borda do círculo mostra a mistura em fatias coloridas (`render/circulos-alquimicos.ts`).
+- **Os sete círculos**, cada um com a resposta ao ser alimentado e o Liberar:
+  Refração (cacos nos hostis mais perto; Liberar solta os cacos guardados), Condensação (guarda os golpes; Liberar
+  dá um golpe só no hostil mais forte), Petrificação (lento, depois preso; Liberar faz estátua), Inversão (cura os
+  aliados e põe o elemento oposto nos hostis; Liberar limpa os estados ruins dos aliados e os bons dos hostis),
+  Transposição (um par: alimentar um dispara pelo outro; Liberar troca tudo de lugar), Espelho de Mercúrio (a parede
+  segura os projéteis e engrossa; Liberar desaba para fora, empurrando) e Natureza (troca a natureza do inimigo para
+  o elemento do golpe; Liberar fixa a troca por muito tempo).
+- **O sustento** (`circulos/sustento.ts`). Dentro do próprio círculo o Alquimista recebe 20% menos dano, cura 3% da
+  vida que falta a cada golpe (no máximo a cada 0,5 s), e a dor alimenta o círculo (com teto por segundo). O Liberar
+  dá escudo pela carga. Os estilos mudam o sustento.
+- **Os movimentos** (`combat/movimento-alquimista.ts`): Solve et Coagula (o frasco que leva o Alquimista, imune na
+  viagem, e alimenta o círculo onde cai), Caminho de Prata (liga dois círculos e passa de um ao outro, ou desliza no
+  mercúrio prendendo quem fica no caminho) e Vestir Filo (o véu: invisível para os seres das outras dimensões; os
+  chefes sentem de perto; atacar acaba o véu; sair por vontade embosca com o elemento do chão).
+- **Estilos** (`estilos.json`): Prismático (passagem e cacos), Hermético (a cura da vida que falta e o véu),
+  Artífice (o sustento dos aliados no círculo), Condensador (Liberar e o escudo dele) e Andarilho de Prata (os
+  movimentos).
+- **Armas e armadura.** A família `ombreira` (passiva `circulos`): cinco ombreiras que crescem com a raridade, do
+  antebraço ao braço inteiro, e três porta-frascos. O básico é o frasco. A armadura tem o propósito novo **Retorta**
+  (avental, bandoleira de frascos, máscara de bico no alto). Runa padrão: veneno.
+- **Ultimates** como veículo da classe (`ultimates.json → veiculos.alquimista`): a ultimate abre o **Círculo Maior**
+  (os aliados também alimentam por 5 s) e libera todos os círculos do dono de uma vez.
+- **Kit de 7 exclusivas e nenhuma saída.** As outras classes têm 6 + 2; o Alquimista não tem skill de saída: os
+  sete círculos são o kit. Os testes de contagem passam a aceitar o kit do Alquimista.
+- **Combos.** Os 20 de sempre (10 entre círculos, 10 de ofício, 3 no kit inicial). A inscrição aplica os efeitos do
+  combo em quem conjura e nos aliados, porque o círculo não fere ao nascer.
+
+**Fora.** O marco 59 (D-214) troca os veículos das ultimates por ultimates por par de skills; o Alquimista vai
+precisar das ultimates por par dos sete círculos quando os dois marcos se encontrarem. A vertente de sintonia do Mago
+chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balanceamento.
 
 ## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
 
