@@ -47,7 +47,7 @@ import reinoEclipseJson from '../data/mundo/reino-eclipse.json';
 import travessiaJson from '../data/mundo/travessia-das-areias.json';
 import { conferirReino, lerReino, type Reino } from '../mundo/reino';
 import { lerArmas, type RegrasDeArmas } from '../progression/armas';
-import { lerUltimates, type Fusao, type Ultimate, type Veiculo } from '../combat/ultimates';
+import { lerUltimates, type Ultimate } from '../combat/ultimates';
 import { lerSintonia, type RegrasSintonia } from '../progression/sintonia';
 import { lerSinergias, type SinergiaPassiva } from '../progression/sinergias-passivas';
 import { conferirClassesEUltimates } from './conteudo-classes';
@@ -138,12 +138,11 @@ export interface Conteudo {
   afinidades: CatalogoAfinidades;
   /** Marco 23 (D-093): as famílias de arma e o básico de cada uma. */
   armas: RegrasDeArmas;
-  /** Marco 24 (D-094): as ultimates (as definições delas e das etapas ficam em `definicoes`). Marco 40 (D-160): as 21 famílias. */
+  /**
+   * Marco 24 (D-094): as ultimates (as definições delas e das etapas ficam em `definicoes`). Marco 59 (05/12/2026,
+   * D-214): uma por par das skills de cada classe.
+   */
   ultimates: Catalogo<Ultimate>;
-  /** Marco 40 (D-160): as fusões de eixos das ultimates, pela chave `eixoA+eixoB`. */
-  fusoes: Catalogo<Fusao>;
-  /** Marco 40 (D-161): o que cada classe dá às ultimates (as criaturas e as lanças). */
-  veiculos: Catalogo<Veiculo>;
   /** Marco 24 (D-095): data/sintonia.json (Domínios, sintonias por classe, vertentes e encarnações duplas). */
   sintonia: RegrasSintonia;
   /** Marco 24 (D-096): data/sinergias.json (as sinergias passivas). */
@@ -328,7 +327,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   for (const combo of cb.combos.values()) conferir(`combo ${combo.id}`, combo.sequencia.filter((s) => s !== '@ultimate'));
   // Marco 40 (D-163): os assinados ligam skills e etapas que existem.
   for (const k of ca.assinados.values()) conferir(`combo assinado ${k.id}`, [k.antes, k.depois, ...k.fases.map((f) => f.ref)].filter((x) => !x.startsWith('@')));
-  erros.push(...conferirClassesEUltimates(h.definicoes, c.classes, ul.ultimates, p.presets, it.itens, ul.veiculos));
+  erros.push(...conferirClassesEUltimates(h.definicoes, c.classes, ul.ultimates, p.presets, it.itens, es.estilos, BALANCE_PADRAO.ultimate.duracaoMinMs));
   erros.push(...si.erros, ...sg.erros);
   for (const s of sg.sinergias) {
     if (!h.definicoes.get(s.passiva)?.base.passiva) erros.push(`sinergias.json: ${s.id} pede a passiva "${s.passiva}"`);
@@ -404,8 +403,6 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
       afinidades: af.afinidades,
       armas: ar.armas,
       ultimates: ul.ultimates,
-      fusoes: ul.fusoes,
-      veiculos: ul.veiculos,
       sintonia: si.sintonia,
       sinergias: sg.sinergias,
       reinos,

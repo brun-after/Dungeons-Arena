@@ -15,6 +15,7 @@ import { textosEstilos } from './pt-BR-estilos';
 import { textosPecas } from './pt-BR-pecas';
 import { textosAlquimia } from './pt-BR-alquimia';
 import { textosPortal } from './pt-BR-portal';
+import { textosUltimates } from './pt-BR-ultimates';
 
 export const ptBR = {
   'progressao.selecionarHabilidade': 'Escolha uma habilidade compatível e o caminho de evolução, quando necessário.',
@@ -792,6 +793,7 @@ export const ptBR = {
   ...textosPecas,
   ...textosAlquimia,
   ...textosPortal,
+  ...textosUltimates,
 } as const;
 
 export type ChaveTexto = keyof typeof ptBR;

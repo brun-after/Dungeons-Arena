@@ -1,9 +1,11 @@
-// A ultimate do par da barra (marco 40, 13/11/2026, D-160): as duas skills das teclas 1 e 2 e a família dos papéis
-// delas. Separado do medidor (carga-ultimate.ts) para a runa e os fios consultarem sem depender dele. Puro.
+// A ultimate do par da barra (marco 40, 13/11/2026, D-160): as duas skills das teclas 1 e 2. Separado do medidor
+// (carga-ultimate.ts) para a runa consultar sem depender dele. Puro.
+// Marco 59 (05/12/2026, D-214): a ultimate é a da classe para aquele par de skills (ultimates.ts), não mais a família
+// dos papéis.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import { SLOTS_CLASSE, type Entidade } from '../entities/entidade';
-import { ultimateDosPapeis, type Ultimate } from './ultimates';
+import { ultimateDoPar, type Ultimate } from './ultimates';
 
 /** O par da ultimate: as duas skills das teclas 1 e 2 (sem bolsa, como na arena, as duas primeiras habilidades). */
 export function parDaUltimate(e: Pick<Entidade, 'bolsa' | 'habilidades'>): readonly [string, string] | null {
@@ -11,13 +13,9 @@ export function parDaUltimate(e: Pick<Entidade, 'bolsa' | 'habilidades'>): reado
   return a && b ? [a, b] : null;
 }
 
-/**
- * A ultimate do par nas teclas 1 e 2; null sem par. Marco 40 (13/11/2026, D-160): a família vem dos papéis das duas
- * skills (a skill sem papel, como as dos inimigos, não forma par).
- */
-export function ultimateDe(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Pick<Entidade, 'bolsa' | 'habilidades'>): Ultimate | null {
+/** A ultimate da classe para o par das teclas 1 e 2; null sem classe ou sem par (as skills dos inimigos não formam). */
+export function ultimateDe(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Pick<Entidade, 'bolsa' | 'habilidades' | 'classeId'>): Ultimate | null {
   const par = parDaUltimate(e);
-  const pa = par ? ctx.conteudo.definicoes.get(par[0])?.base.papel : undefined;
-  const pb = par ? ctx.conteudo.definicoes.get(par[1])?.base.papel : undefined;
-  return pa && pb ? ultimateDosPapeis(ctx.conteudo.ultimates, pa, pb) : null;
+  const classe = e.bolsa?.classeId ?? e.classeId;
+  return par && classe ? ultimateDoPar(ctx.conteudo.ultimates, classe, par[0], par[1]) : null;
 }

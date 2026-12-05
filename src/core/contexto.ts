@@ -137,8 +137,11 @@ export interface Balance {
     /** Marco 24 (D-097): abertura do cone de trás, em graus (135 = a célula de trás e as duas diagonais). */
     costasConeGraus: number;
   };
-  /** Marco 24 (D-094): o medidor da ultimate; `classe`, o ganho do jeito de cada classe (com intervalo mínimo). */
-  ultimate: { max: number; vidaBaixaPct: number; ganhos: { habilidade: number; basico: number; cura: number; abate: number; combo: number }; classe: Record<MomentoCargaClasse, { valor: number; intervaloMs: number }> };
+  /**
+   * Marco 24 (D-094): o medidor da ultimate; `classe`, o ganho do jeito de cada classe (com intervalo mínimo). Marco 59
+   * (05/12/2026, D-214): o nível mínimo de cada rank da ultimate, o tempo imune do começo e a duração mínima.
+   */
+  ultimate: { max: number; vidaBaixaPct: number; nivelPorRank: readonly number[]; imuneMs: number; duracaoMinMs: number; ganhos: { habilidade: number; basico: number; cura: number; abate: number; combo: number }; classe: Record<MomentoCargaClasse, { valor: number; intervaloMs: number }> };
   /** Marco 24 (24/10/2026, D-097): tetos e números dos estados novos. */
   estados: { esquivaMaxPct: number; cegoMaxPct: number; contragolpeAtordoarMs: number; contragolpeFuria: number };
   /** Marco 24 (D-095): quantas passivas gerais ficam ligadas ao mesmo tempo. */

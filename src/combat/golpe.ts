@@ -1,4 +1,3 @@
-import { aoLancarUltimate } from './ultimates';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
 import { ehCopiaDoPet, fatorDasCopias, golpeAlcancaOPet, loboIntercepta, marcarACaca, petDoCompanheiro } from './pets';
@@ -424,7 +423,7 @@ export function aplicarImpacto(
   for (const efeito of hab.efeitos) {
     // Armadilha e invocação saem uma vez no lançamento (acao.ts), não por alvo atingido.
     // Marco 26 (D-125): nem o avanço e o teleporte de quem conjura (saem uma vez, no lançamento).
-    if (aoLancarUltimate(hab.id, efeito.tipo) || REGISTRO_EFEITOS[efeito.tipo].aoLancar || (efeito.em === 'conjurador' && REGISTRO_EFEITOS[efeito.tipo].deslocaConjurador) || ehRetorno(efeito)) continue;
+    if (REGISTRO_EFEITOS[efeito.tipo].aoLancar || (efeito.em === 'conjurador' && REGISTRO_EFEITOS[efeito.tipo].deslocaConjurador) || ehRetorno(efeito)) continue;
     // Marco 23 (D-092): no clima do elemento, o estado dele dura mais.
     const reforco = efeito.tipo === 'escudo' || efeito.tipo === 'escudo_acumulado' ? reforcoDaGeral(ctx, conjurador, hab, tick) : 1;
     // Marco 24 (D-096): a sinergia passiva alonga o estado (Disciplina férrea).
@@ -433,13 +432,13 @@ export function aplicarImpacto(
     const pronto = escalarEstado(ctx, estenderNoClima(ctx, hab, reforcarEstado(ctx, conjurador, comPotencia(final, fonte.potencia))), golpeBruto);
     // Marco 40 (12/11/2026, D-157): `aliados` cai em cada aliado em volta de quem conjurou (pela relação, nunca pelo tipo).
     if (efeito.em === 'aliados') {
-      const fonteDaCura = hab.id === 'ult_sangria' && efeito.tipo === 'cura' ? { ...origem, presaDoDreno: alvo.id } : origem;
+      const fonteDaCura = hab.tags.includes('ultimate') && efeito.tipo === 'cura' ? { ...origem, presaDoDreno: alvo.id } : origem;
       for (const a of aliadosEmVolta(estado, ctx, conjurador ?? null)) aplicarEfeito(estado, ctx, a, { ...pronto, em: 'alvo' }, fonteDaCura, mira, saida);
       continue;
     }
     const sobre = efeito.em === 'conjurador' ? conjurador : alvo;
     if (sobre) {
-      const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && (hab.politicaAlvo === 'hostil' || hab.id === 'ult_sangria');
+      const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && (hab.politicaAlvo === 'hostil' || hab.tags.includes('ultimate'));
       aplicarEfeito(estado, ctx, sobre, pronto, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
     }
   }

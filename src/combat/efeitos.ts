@@ -349,7 +349,7 @@ export function aplicarEfeito(
         if (!excedeLimite(estado, ctx, alvo, [ef])) armarArmadilha(estado, ctx, alvo, ef, mira, saida, origem.habilidadeId);
         break;
       case 'invocar':
-        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId, origem.habilidadeId === 'fusao_invocacao_no_fim' ? mira ?? undefined : undefined);
+        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
         break;
       case 'fase':
         // Marco 24: a fase vinda de gancho ou de outro efeito sai de quem aplicou, na célula mirada.
