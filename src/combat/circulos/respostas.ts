@@ -117,7 +117,7 @@ function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
       break;
     case 'inversao': {
       // O que entra sai do avesso: o golpe cura os aliados de dentro, e os hostis de dentro levam o elemento oposto.
-      aliadosEm(estado, ctx, c).forEach((a, i) => golpe(estado, ctx, c, a, pct, null, i, saida, true));
+      aliadosEm(estado, ctx, c).forEach((a, i) => { golpe(estado, ctx, c, a, pct, null, i, saida, true); });
       hostisEm(estado, ctx, c).forEach((alvo, i) => {
         golpe(estado, ctx, c, alvo, pct, opostoDe(ctx, elemento), i, saida);
         alvos.push(alvo.id);
@@ -183,10 +183,10 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
       if (est) aplicarEfeito(estado, ctx, alvo, { ...est, duracaoMs: Math.round(r.liberar.estadoSecundarioMs * s.pct * 2) }, origem, null, saida);
     }
   };
-  const ferir = (alvos: readonly Entidade[], forca: number, elemento = dominante) => alvos.forEach((a, i) => {
+  const ferir = (alvos: readonly Entidade[], forca: number, elemento = dominante) => { alvos.forEach((a, i) => {
     secundar(a);
     golpe(estado, ctx, c, a, forca, elemento, i, saida);
-  });
+  }); };
   const atingidos: Entidade[] = [];
   const par = circuloDe(estado, c.parId);
   switch (def.tipo) {
@@ -210,7 +210,7 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
     }
     case 'petrificacao': {
       const dentro = hostisEm(estado, ctx, c);
-      dentro.forEach((alvo) => aplicarEfeito(estado, ctx, alvo, construirEfeito('petrificado', { duracaoMs: def.estadoMs }), origem, null, saida));
+      dentro.forEach((alvo) => { aplicarEfeito(estado, ctx, alvo, construirEfeito('petrificado', { duracaoMs: def.estadoMs }), origem, null, saida); });
       dentro.forEach((alvo, i) => {
         secundar(alvo);
         golpe(estado, ctx, c, alvo, pct * (1 + (c.doses[alvo.id] ?? 0) / Math.max(1, def.quantidade)), dominante, i, saida);

@@ -13,7 +13,7 @@ import type { Habilidade } from '../habilidades';
 import { circuloDaSkill, circuloMirado, golpeQueAlimenta } from './nucleo';
 import { alimentar, apagar, liberar } from './respostas';
 import { renovarGraca } from './sustento';
-import { dentroDoCirculo, segmentoCruza } from './tipos';
+import { dentroDoCirculo, segmentoCruza, type CirculoAlquimico } from './tipos';
 
 export { aoLancarNoCirculo, circuloMirado, rearmarCirculo, selecionarCirculo } from './nucleo';
 export { reducaoNoCirculoPct, sustentoAoSofrer } from './sustento';
@@ -53,8 +53,10 @@ export function aoUsarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimulac
 /** A cada tick: as alimentações que chegam, o tempo que apaga, o espelho que segura os tiros, a graça do Andarilho. */
 export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (!estado.circulos) return;
+  // A lista muda no meio (o círculo liberado ou apagado sai): conferir a cada passo.
+  const noChao = (c: CirculoAlquimico): boolean => estado.circulos?.includes(c) === true;
   for (const c of [...estado.circulos]) {
-    if (!estado.circulos?.includes(c)) continue;
+    if (!noChao(c)) continue;
     const dono = estado.entidades.find((e) => e.id === c.donoId);
     if (!dono || !vivo(dono)) {
       apagar(estado, c, saida);
@@ -63,9 +65,9 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
     const chegam = c.pendentes.filter((p) => p.tick <= estado.tick);
     if (chegam.length > 0) {
       c.pendentes = c.pendentes.filter((p) => p.tick > estado.tick);
-      for (const p of chegam) if (estado.circulos?.includes(c)) alimentar(estado, ctx, c, p, saida);
+      for (const p of chegam) if (noChao(c)) alimentar(estado, ctx, c, p, saida);
     }
-    if (!estado.circulos?.includes(c)) continue;
+    if (!noChao(c)) continue;
     if (c.ateTick <= estado.tick) {
       apagar(estado, c, saida);
       continue;

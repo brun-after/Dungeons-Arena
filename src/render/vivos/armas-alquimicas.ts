@@ -95,12 +95,12 @@ function portaFrascos(k: Kit, liquido: number, suporte: 'tira' | 'cinto' | 'alfo
 }
 
 export const ARMAS_ALQUIMICAS: Readonly<Record<string, Construtor>> = {
-  ombreira: (k) => ombreiraDe(k, 0x5e4630, false, 0x9ccc65),
-  ombreiralatao: (k) => ombreiraDe(k, 0x7e6236, true, 0x9ccc65),
-  ombreiracobre: (k) => ombreiraDe(k, 0x8a4a22, true, 0x7ee0bb),
-  ombreiraprata: (k) => ombreiraDe(k, 0x9aa2aa, true, 0x85c1e9),
-  ombreiraoricalco: (k) => ombreiraDe(k, 0xa07a2a, true, 0xff8a65),
-  bandoleira: (k) => portaFrascos(k, VIDRO, 'tira'),
-  cinturao: (k) => portaFrascos(k, 0xc0392b, 'cinto'),
-  alforje: (k) => portaFrascos(k, 0x5dade2, 'alforje'),
+  ombreira: (k) => { ombreiraDe(k, 0x5e4630, false, 0x9ccc65); },
+  ombreiralatao: (k) => { ombreiraDe(k, 0x7e6236, true, 0x9ccc65); },
+  ombreiracobre: (k) => { ombreiraDe(k, 0x8a4a22, true, 0x7ee0bb); },
+  ombreiraprata: (k) => { ombreiraDe(k, 0x9aa2aa, true, 0x85c1e9); },
+  ombreiraoricalco: (k) => { ombreiraDe(k, 0xa07a2a, true, 0xff8a65); },
+  bandoleira: (k) => { portaFrascos(k, VIDRO, 'tira'); },
+  cinturao: (k) => { portaFrascos(k, 0xc0392b, 'cinto'); },
+  alforje: (k) => { portaFrascos(k, 0x5dade2, 'alforje'); },
 };

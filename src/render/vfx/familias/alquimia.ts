@@ -113,8 +113,8 @@ function circulo(cor: number, giro: number, gesto: Gesto, impacto: readonly Emis
     familia: 'arcano',
     conjuracao: [em({ textura: 'runa1', quantidade: 1, vidaMs: [400, 600], velocidade: [10, 30], direcao: 'cima', escala: [0.2, 0.35], alpha: [1, 0], aditivo: true, raio: 6, cor })],
     impacto,
-    naArea: (c, a) => tracar(c, a, cor, giro),
-    aoAcertar: (c, a) => gesto(c, a, a.cor || cor),
+    naArea: (c, a) => { tracar(c, a, cor, giro); },
+    aoAcertar: (c, a) => { gesto(c, a, a.cor || cor); },
   };
 }
 
@@ -160,7 +160,7 @@ const ETAPAS: Readonly<Record<'etapa_chuva_de_frascos' | 'etapa_elixir_volatil' 
     familia: 'veneno',
     impacto: [cacos(4), respingos(5)],
     naArea: (c, a) => {
-      a.celulas.slice(0, 9).forEach((p, k) => cair(c, p, 'frasco', a.cor, { altura: 4, ms: 280, tamanho: 0.6, atrasoMs: k * 45, aoChegar: () => { c.particulas.emitirLista([cacos(3), respingos(3)], p.x, p.y, a.cor); } }));
+      a.celulas.slice(0, 9).forEach((p, k) => { cair(c, p, 'frasco', a.cor, { altura: 4, ms: 280, tamanho: 0.6, atrasoMs: k * 45, aoChegar: () => { c.particulas.emitirLista([cacos(3), respingos(3)], p.x, p.y, a.cor); } }); });
     },
   },
   // O frasco estoura no alto e a névoa clara desce.

@@ -164,7 +164,7 @@ export function segmentoCruza(c: Pick<CirculoAlquimico, 'x' | 'y' | 'raio'>, a: 
 
 /** As partes da mistura em proporção (0 a 1), da maior para a menor; o neutro conta, mas não vira elemento. */
 export function proporcoes(c: Pick<CirculoAlquimico, 'mistura'>): { parte: ParteDaMistura; pct: number }[] {
-  const total = Object.values(c.mistura).reduce((s, v) => s + (v ?? 0), 0);
+  const total = Object.values(c.mistura).reduce((s, v) => s + v, 0);
   if (total <= 0) return [];
   return (Object.entries(c.mistura) as [ParteDaMistura, number][])
     .filter(([, v]) => v > 0)

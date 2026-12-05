@@ -21,7 +21,7 @@ import type { Habilidade } from '../habilidades';
 import { perfilPara } from '../perfil';
 import { somaDeSintonia } from '../../progression/sintonia';
 import {
-  dentroDoCirculo, segmentoCruza, type CirculoAlquimico, type FaseDoCirculo, type ParteDaMistura, type RegrasCirculos,
+  dentroDoCirculo, segmentoCruza, type CirculoAlquimico, type FonteDoCirculo, type FaseDoCirculo, type ParteDaMistura, type RegrasCirculos,
 } from './tipos';
 
 export const regrasDosCirculos = (ctx: Pick<ContextoSimulacao, 'balance'>): RegrasCirculos => ctx.balance.circulosAlquimicos;
@@ -139,12 +139,15 @@ function inscrever(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, h
   const r = regrasDosCirculos(ctx);
   const antigo = circuloDaSkill(estado, ator.id, hab.id);
   if (antigo && estado.circulos) estado.circulos = estado.circulos.filter((c) => c.habilidadeId !== hab.id || c.donoId !== ator.id);
-  const { id: _id, equipe: _equipe, ...forca } = fonte;
+  // A força do golpe fica no círculo; quem fere e de que lado é o dono, lido na hora.
+  const forca: Partial<FonteDeDano> = { ...fonte };
+  delete forca.id;
+  delete forca.equipe;
   const novo = (x: number, y: number): CirculoAlquimico => ({
     id: novoId(estado), donoId: ator.id, equipeDono: ator.equipe, habilidadeId: hab.id, chave: hab.chave, tipo: def.tipo, x, y,
     raio: hab.raioArea, desdeTick: estado.tick, ateTick: estado.tick + ticksDe(def.duracaoMs + somaDeSintonia(ctx, ator, 'circuloDuracao', 'ms', estado.tick)), carga: 0, cargaMax: def.cargaMax,
     mistura: {}, guardado: def.tipo === 'espelho' ? r.espelho.espessuraInicial : 0, doses: {}, runa: hab.elemento,
-    recargaMs: hab.recargaMs * (1 + perfilPara(ctx, ator, hab).recargaPct / 100), pendentes: [], fonte: { ...forca },
+    recargaMs: hab.recargaMs * (1 + perfilPara(ctx, ator, hab).recargaPct / 100), pendentes: [], fonte: { ...(forca as FonteDoCirculo) },
   });
   const c = novo(mira.x, mira.y);
   const lista = (estado.circulos ??= []);
