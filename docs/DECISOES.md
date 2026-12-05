@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.72 · **Data:** 29/11/2026
+**Versão:** 1.73 · **Data:** 04/12/2026
 
 > **Histórico**
+> - **1.73 (04/12/2026)**: D-213: a fila de selos do totem com ordem editável, as pastas e a ordem do grimório por personagem e o diário das missões em andamento.
 > - **1.72 (29/11/2026)**: D-212: as formas nas skills atuais (o portador), sete núcleos e 20 skills das formas, os elos de forma com o ritmo e os combos iguais entre as classes.
 > - **1.71 (29/11/2026)**: D-211: a dungeon dominada por uma dimensão (só os monstros dela), o sorteio da runa na tela de entrada, o chefe em destaque, a loja longe da chegada e a escada de chegada mais baixa.
 > - **1.70 (29/11/2026)**: D-210, correções: todas as entradas descem de verdade (o platô vence o spawn), sem o morro de relevo, o andar do dragão com níveis e colunas, enfeites fora dos degraus.
@@ -6952,6 +6953,36 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
+
+**Problema.** No totem, a fila de proteção era uma linha só de texto (« Orbe de fogo · até nv. 35 (ativo, 600 min,
+resistência 60) / Guarda … »), e o selo inscrito ficava preso à ordem em que entrou. No grimório, as skills
+conhecidas só se dividiam em ativas e passivas, na ordem em que foram aprendidas. As missões aceitas só se viam
+abrindo o quadro da vila.
+
+**Decisão.**
+- **A fila ordenável.** O aviso do totem leva a fila estruturada (`selos.ts → itensDaFila`: o tipo, o modo, o
+  elemento, o nível, se está ativo, quando começa, quanto dura, a resistência). A ação `{ a: 'fila', op: 'mover' |
+  'remover', i, tipo }` (só pelo totem do próprio acampamento) muda a ordem e refaz os prazos
+  (`mexerNaFila`): cada selo leva o tempo que ainda lhe restava, e a resistência vai junto. O `tipo` confere que a
+  posição ainda é do selo que o jogador via. Apagar devolve o material só do selo que ainda não começou; o ativo
+  apagado some sem devolução (senão inscrever e apagar viraria proteção de graça).
+- **Na tela** (`ui/totem-acampamento.ts`): o resumo em fichas (fogueira, nível, círculo, reforço), a lista
+  ordenada com a posição, o modo e o elemento na cor dele, o prazo correndo, e os botões topo, subir, descer, fim e
+  apagar (com confirmação que diz se o material volta). As linhas também se arrastam.
+- **O grimório organizado** (`ui/grimorio-organizacao.ts`, puro; `ui/grimorio-pastas.ts`, a tela): pastas criadas
+  pelo jogador (criar, renomear, mover, apagar; até 24), o agrupamento (ativas e passivas, pasta, elemento, grau,
+  classe ou nenhum), a ordem (de aprender, nome, rank, grau, elemento), o filtro por pasta e a busca pelo nome.
+  Cada carta ganha a escolha da pasta, e o nome arrastado até uma pasta a guarda ali. É preferência de tela: fica
+  por personagem (`personagemId`) no `localStorage` deste aparelho, fora da bolsa e do save.
+- **O diário das missões** (`ui/diario-missoes.ts`): a tecla J (configurável, `missoes`) ou o botão « Missões » do
+  cabeçalho pedem `{ a: 'missao', op: 'listar' }`, que a sala atende de qualquer lugar com o aviso `missoes` (as
+  aceitas e o máximo). Cada missão mostra o tipo, o objetivo com o lugar, a barra de progresso, onde entregar e a
+  recompensa; o progresso que chega pelos avisos redesenha o diário aberto. Entregar e abandonar seguem no quadro.
+
+**Fora.** As pastas não viajam entre aparelhos (iriam para a nuvem com o save, se pedirem). A missão não se marca
+no mapa a partir do diário.
 
 ## D-212 — As formas nas skills, os elos de forma e os combos iguais por classe (29/11/2026)
 
