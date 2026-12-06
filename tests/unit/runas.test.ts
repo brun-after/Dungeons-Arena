@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FONTES_OFICIAIS, lerConteudo } from '../../src/core/conteudo';
 import type { Entidade } from '../../src/entities/entidade';
 import { normalizarPreferencias, PREFERENCIAS_PADRAO } from '../../src/plataforma/preferencias';
-import { mioloDoRetrato } from '../../src/render/retrato';
+import { ARMA_DE_CLASSE, ehClasseJogavel } from '../../src/render/classes-jogaveis';
 import { coresDasRunas, girarMatiz, RUNAS, runaDe } from '../../src/render/runas';
 import { classeDaHabilidade, classeDoItem } from '../../src/ui/runa-dom';
 
@@ -58,13 +58,12 @@ describe('runas das classes', () => {
 });
 
 describe('seleção de classe', () => {
-  it('cada classe tem retrato com a arma', () => {
+  it('cada classe é jogável e tem a arma da mão vazia', () => {
     for (const c of conteudo.classes.values()) {
-      const svg = mioloDoRetrato(c.modelo);
-      expect(svg, c.id).toBeTruthy();
-      expect(svg?.length).toBeGreaterThan(200);
+      expect(ehClasseJogavel(c.modelo), c.id).toBe(true);
+      if (ehClasseJogavel(c.modelo)) expect(ARMA_DE_CLASSE[c.modelo].arma, c.id).toBeTruthy();
     }
-    expect(mioloDoRetrato('nada')).toBeNull();
+    expect(ehClasseJogavel('nada')).toBe(false);
   });
 
 });

@@ -1,22 +1,19 @@
-// Marco 13 (14/10/2026), D-058: projeção, câmera nas duas visões, profundidade, caminhada por fatias, token por
-// imagem, atlas dos modelos e a garantia de que a visão não muda o jogo.
+// Marco 13 (14/10/2026), D-058: projeção, câmera nas duas visões, profundidade, o atlas 3D de cada modelo e a garantia
+// de que a visão não muda o jogo. 06/12/2026: a caminhada por tiras, o token por imagem e o atlas 2D saíram.
 
 import { describe, expect, it } from 'vitest';
 import type { ComandoDoTick, Dir8 } from '../../src/core/comandos';
 import { digest } from '../../src/core/digest';
 import { rumoDaTela } from '../../src/input/direcao';
-import { normalizarPreferencias } from '../../src/plataforma/preferencias';
-import { alturaDaTira, pose, TIRAS, type EntradaPose, type EstiloCaminhada } from '../../src/render/caminhada';
 import { Camera } from '../../src/render/camera';
 import { CELULA_PX } from '../../src/render/camera-calculo';
-import { chaveQuadro, gerarAtlas, LADO_PX, VISTAS } from '../../src/render/modelos/atlas';
-import { ehModelo, MODELO_JOGADOR, MODELOS, modelo2d } from '../../src/render/modelos';
+import { MODELO_JOGADOR } from '../../src/render/classes-jogaveis';
+import catalogoDosPersonagens from '../../src/assets/personagens/catalogo.json';
 import { ESPESSURA_PAREDE, paredesDaSala, paredeDeBorda, placasDaParede } from '../../src/render/paredes-iso';
 import { alfaDoTelhado, dentroDoTelhado } from '../../src/render/telhados-iso';
 import type { Telhado } from '../../src/world/fase';
 import balance from '../../src/data/balance.json';
 import { celulaSobProjetado, centroDaCelula, centroNoChao, criarProjecao, profundidade, type Visao } from '../../src/render/projecao';
-import { caixaVisivel, encaixar, LIMITE_BYTES, validarArquivo, validarDimensoes } from '../../src/render/token-imagem';
 import { criarBotAleatorio, criarCenario, rodar, type Produtor } from '../sim/harness';
 import { CONTEUDO, faseDeTexto } from '../apoio/fases';
 
@@ -218,134 +215,11 @@ describe('profundidade e paredes em prisma', () => {
   });
 });
 
-describe('caminhada por fatias (§2.16)', () => {
-  const base: EntradaPose = { estilo: 'passada', tMs: 1234, andando: true, ataqueMs: null, fase: 0, tiras: true, reduzido: false };
-
-  it('é determinística pelo tempo e tem 18 tiras', () => {
-    expect(pose(base)).toEqual(pose({ ...base }));
-    expect(pose(base).tiras).toHaveLength(TIRAS);
-    expect(alturaDaTira(0)).toBeGreaterThan(alturaDaTira(TIRAS - 1));
-  });
-
-  it('bípede: abaixo do corte, duas colunas em fase oposta; acima, sem colunas', () => {
-    for (const estilo of ['passada', 'marcha'] as const) {
-      const p = pose({ ...base, estilo, tMs: 95 });
-      const pernas = p.tiras.filter((t) => t.colunas);
-      expect(pernas.length).toBeGreaterThan(0);
-      for (const t of pernas) {
-        if (!t.colunas) continue;
-        expect(t.colunas.esquerda.dx).toBeCloseTo(-t.colunas.direita.dx, 12);
-      }
-      expect(p.tiras[0]?.colunas).toBeNull();
-    }
-  });
-
-  it('cada estilo tem o seu motor; flutuar paira mesmo parado', () => {
-    const estilos: EstiloCaminhada[] = ['quique', 'passada', 'marcha', 'flutuar', 'deslizar'];
-    const assinaturas = new Set(estilos.map((estilo) => JSON.stringify(pose({ ...base, estilo, tMs: 333 }))));
-    expect(assinaturas.size).toBe(estilos.length);
-    const parado = pose({ ...base, estilo: 'flutuar', andando: false, tMs: 700 });
-    expect(parado.dy).toBeLessThan(0);
-    // O quique sobe e desce.
-    expect(pose({ ...base, estilo: 'quique', tMs: 105 }).dy).toBeLessThan(0);
-  });
-
-  it('ataque: empurrão até 0,20 da largura e esticamento até 1,06 em 400 ms, igual para todos', () => {
-    for (const estilo of ['quique', 'passada', 'deslizar'] as const) {
-      const meio = pose({ ...base, estilo, ataqueMs: 200 });
-      expect(meio.empurrao).toBeCloseTo(0.2, 9);
-      expect(meio.escalaY).toBeCloseTo(1.06, 9);
-      expect(pose({ ...base, estilo, ataqueMs: 0 }).empurrao).toBeCloseTo(0, 9);
-    }
-  });
-
-  it('atalho de qualidade: um desenho só; movimento reduzido: parado', () => {
-    expect(pose({ ...base, tiras: false }).tiras).toEqual([]);
-    const reduzida = pose({ ...base, reduzido: true });
-    expect([reduzida.dy, reduzida.empurrao, reduzida.rotacao, reduzida.escalaX, reduzida.escalaY]).toEqual([0, 0, 0, 1, 1]);
-    expect(reduzida.tiras.every((t) => t.dx === 0 && t.dy === 0 && !t.colunas)).toBe(true);
-  });
-});
-
-describe('personagem por imagem', () => {
-  const imagem = (l: number, a: number, visiveis: readonly [number, number][]) => {
-    const d = new Uint8ClampedArray(l * a * 4);
-    for (const [x, y] of visiveis) d[(y * l + x) * 4 + 3] = 255;
-    return d;
-  };
-
-  it('recorta a transparência pela caixa dos pixels visíveis', () => {
-    expect(caixaVisivel(imagem(10, 8, [[3, 2], [6, 5], [4, 4]]), 10, 8)).toEqual({ x: 3, y: 2, l: 4, a: 4 });
-    expect(caixaVisivel(imagem(4, 4, [[0, 0]]), 4, 4)).toEqual({ x: 0, y: 0, l: 1, a: 1 });
-    // Borda quase transparente (antialias) não conta.
-    const quase = imagem(4, 4, [[1, 1]]);
-    quase[(3 * 4 + 3) * 4 + 3] = 3;
-    expect(caixaVisivel(quase, 4, 4)).toEqual({ x: 1, y: 1, l: 1, a: 1 });
-  });
-
-  it('recusa vazia, gigante, de formato estranho e corrompida', () => {
-    expect(caixaVisivel(new Uint8ClampedArray(16 * 4), 4, 4)).toBeNull();
-    expect(validarArquivo('image/png', 1000)).toBeNull();
-    expect(validarArquivo('image/svg+xml', 1000)).toBe('formato');
-    expect(validarArquivo('text/plain', 10)).toBe('formato');
-    expect(validarArquivo('image/png', LIMITE_BYTES + 1)).toBe('grande');
-    expect(validarArquivo('image/webp', 0)).toBe('corrompida');
-    expect(validarDimensoes(1024, 1024)).toBeNull();
-    expect(validarDimensoes(1025, 10)).toBe('dimensoes');
-    expect(validarDimensoes(0, 10)).toBe('corrompida');
-  });
-
-  it('normaliza a altura para 1,12 célula com origem nos pés', () => {
-    const e = encaixar({ x: 0, y: 0, l: 50, a: 200 }, CELULA_PX * 1.12);
-    expect(e.escala * 200).toBeCloseTo(CELULA_PX * 1.12, 9);
-    expect([e.ancoraX, e.ancoraY]).toEqual([0.5, 1]);
-  });
-
-  it('a aparência é preferência normalizada', () => {
-    expect(normalizarPreferencias({ tamanhoToken: 2, sentidoToken: 'esquerda' })).toMatchObject({ tamanhoToken: 1.3, sentidoToken: 'esquerda' });
-    expect(normalizarPreferencias({ tamanhoToken: 'x' })).toMatchObject({ tamanhoToken: 1, sentidoToken: 'direita' });
-    // Marco 31 (D-130): o jogo é só isométrico; a visão guardada antes some das preferências.
-    expect(normalizarPreferencias({ visao: 'cima', versaoVisual: 1 })).not.toHaveProperty('visao');
-  });
-});
-
-describe('atlas dos modelos (gerado no build)', () => {
-  const atlas = gerarAtlas();
-
-  it('todo modelo dos presets, das classes e o do jogador existem, nas duas vistas', () => {
-    // Marco 14: os modelos das classes jogáveis também.
-    const usados = new Set([...[...CONTEUDO.presets.values()].map((p) => p.modelo), ...[...CONTEUDO.classes.values()].map((c) => c.modelo)]);
-    // Marco 45 (D-182): as criaturas de Filo usam o desenho 2D parecido (modelo2d).
-    for (const nome of [...usados, MODELO_JOGADOR]) {
-      const m = modelo2d(nome);
-      expect(m, nome).not.toBeNull();
-      if (!m) continue;
-      for (const v of VISTAS) for (let q = 0; q < MODELOS[m].quadros; q++) expect(atlas.quadros[chaveQuadro(m, v, q)], `${m}/${v}/${q}`).toBeDefined();
-    }
-    // Os 11 da spec.
-    for (const m of ['goblin', 'esqueleto', 'orc', 'troll', 'vampiro', 'demonio', 'generico', 'lobo', 'aranha', 'slime', 'cultista']) expect(ehModelo(m), m).toBe(true);
-    // Marco 26 (D-108): os quadros de braços e pernas (parado, quatro da passada e o golpe); o falcão segue com as asas.
-    expect(MODELOS.aventureiro.quadros).toBe(6);
-    expect(MODELOS.falcao.membros).toBe(false);
-    for (const m of Object.values(MODELOS)) if (m.membros) expect(m.quadros).toBe(6);
-    expect(Math.max(atlas.largura, atlas.altura)).toBeLessThanOrEqual(4096);
-  });
-
-  it('o JSON aponta quadros dentro da imagem, sem sobreposição, e o SVG é limpo', () => {
-    const quadros = Object.values(atlas.quadros);
-    expect(quadros.length).toBe(Object.values(MODELOS).reduce((s, m) => s + m.quadros * VISTAS.length, 0));
-    const cantos = new Set<string>();
-    for (const q of quadros) {
-      expect(q.x + q.l).toBeLessThanOrEqual(atlas.largura);
-      expect(q.y + q.a).toBeLessThanOrEqual(atlas.altura);
-      expect([q.l, q.a]).toEqual([LADO_PX, LADO_PX]);
-      expect(LADO_PX % TIRAS).toBe(0);
-      cantos.add(`${q.x},${q.y}`);
-    }
-    expect(cantos.size).toBe(quadros.length);
-    expect(atlas.svg.startsWith('<svg')).toBe(true);
-    expect(atlas.svg).not.toMatch(/NaN|undefined|Infinity/);
-    expect(gerarAtlas().svg).toBe(atlas.svg);
+// 06/12/2026: sem o desenho 2D, quem não tem o atlas 3D vira só a silhueta; todo modelo em uso precisa do dele.
+describe('atlas 3D dos modelos', () => {
+  it('todo modelo dos presets, das classes e o do jogador tem atlas pré-renderizado', () => {
+    const usados = new Set([...[...CONTEUDO.presets.values()].map((p) => p.modelo), ...[...CONTEUDO.classes.values()].map((c) => c.modelo), MODELO_JOGADOR]);
+    for (const nome of usados) if (nome) expect(Object.hasOwn(catalogoDosPersonagens, nome), nome).toBe(true);
   });
 });
 

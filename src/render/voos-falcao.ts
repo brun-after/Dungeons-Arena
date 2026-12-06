@@ -122,20 +122,3 @@ export function pontoDoVoo(forma: FormaVoo, t: number, de: { x: number; y: numbe
       return { ...em(suave(t)), altura: 0.35 * Math.sin(Math.PI * t) };
   }
 }
-
-/** Batida das asas em rajadas: 3 ou 4 batidas a cada 1,5 a 3 s (sorteadas pelo ciclo); entre elas, plana aberto. */
-export function quadroDasAsas(agoraMs: number, semente: number, pousado: boolean, rapido: boolean): number {
-  if (pousado) return 2;
-  const batidaMs = rapido ? 110 : 150;
-  if (rapido) return Math.floor(agoraMs / batidaMs) % 2;
-  const cicloMs = 2600;
-  const ciclo = Math.floor((agoraMs + semente * 997) / cicloMs);
-  const h = Math.abs(Math.sin(ciclo * 12.9898 + semente * 78.233)) % 1;
-  const batidas = h < 0.5 ? 3 : 4;
-  const noCiclo = (agoraMs + semente * 997) % cicloMs;
-  // A rajada começa num ponto sorteado do ciclo (de 0 a 1,1 s): o intervalo entre rajadas fica entre 1,5 e 3 s.
-  const inicio = h * 1100;
-  const dentro = noCiclo - inicio;
-  if (dentro < 0 || dentro >= batidas * 2 * batidaMs) return 0;
-  return Math.floor(dentro / batidaMs) % 2;
-}

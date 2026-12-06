@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.76 · **Data:** 06/12/2026
+**Versão:** 1.77 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.77 (06/12/2026)**: D-216, sai o desenho 2D (os modelos vetoriais, o token por tiras, a imagem própria do personagem e o retrato em SVG).
 > - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
 > - **1.75 (05/12/2026)**: D-215, ajustes do teste: o círculo nasce no cursor, o Liberar cresce com a carga, a Petrificação e a Natureza não ferem ao alimentar, o frasco em arco, o desenho do Liberar por tipo, os movimentos desenhados, os sons, a Transmutação Total dupla e o Artífice.
 > - **1.74 (05/12/2026)**: D-215: o Alquimista, a classe dos círculos de transmutação que viram alvo, com a mistura dos elementos, o sustento, os três movimentos e o propósito Retorta.
@@ -6956,6 +6957,24 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-216 — Sai o desenho 2D (06/12/2026)
+
+O jogo é só o personagem pré-renderizado (o atlas 3D, D-131) e o vivo (marco 37); o desenho vetorial que sobrava
+(D-058, D-067, D-108, D-182) não aparecia mais e saiu do código.
+
+- **Fora:** `render/modelos` (os modelos em SVG, o atlas gerado no build pelo `virtual:atlas-criaturas` e as armas
+  desenhadas), o token por tiras (`rig-token.ts`, `texturas-criaturas.ts`, a caminhada procedural de `caminhada.ts`,
+  o quadro de membros e o das asas do falcão), o retrato em SVG da classe, o equipamento desenhado no token
+  (`texturasDoAdorno`) e o atalho de qualidade das tiras.
+- **A imagem própria do personagem (D-058) saiu junto**: a escolha da imagem e as preferências `sentidoToken` e
+  `tamanhoToken`. Quem já tinha gravado uma imagem fica com o arquivo esquecido no IndexedDB do aparelho, sem uso.
+- **Sem 3D, a silhueta.** Antes o registro 2D decidia quem podia ser desenhado; agora o modelo da entidade vai direto
+  ao atlas 3D ou ao vivo, e quem não tem nenhum dos dois (ou enquanto a vista é a de cima) fica com a silhueta do
+  arquétipo. Um teste garante que todo modelo dos presets e das classes tem atlas.
+- **Ficam:** a projeção de cima (o editor de fases usa); o golpe e a duração de cada golpe (`caminhada.ts`, usados
+  pelo atlas e pelos rastros); clarear e escurecer cores (`render/tons.ts`); a arma de cada classe com a mão vazia
+  (`render/classes-jogaveis.ts`). A prévia da forma espectral na galeria passou a usar o guerreiro do atlas.
 
 ## D-215 — O Alquimista: os círculos de transmutação (05/12/2026)
 

@@ -175,8 +175,7 @@ it.each(['cima', 'iso'] as const)('na cena %s o estado real pertence apenas ao g
   const rotulos = new Container();
   const projecao = criarProjecao(vista, 12, 12);
   const camada = new CamadaEntidades(mundo, {
-    idLocal: ator.id, rotulos, projecao: () => projecao, biblioteca: () => null, tokenProprio: () => null,
-    reduzido: () => false, usarTiras: () => false, aparencia: () => ({ tamanho: 1, imagemOlhaEsquerda: false }),
+    idLocal: ator.id, rotulos, projecao: () => projecao, reduzido: () => false,
   });
   try {
     const quadro = () => { camada.desenhar(estado, ctx, e => ({ x: e.x, y: e.y }), 0, 500); };

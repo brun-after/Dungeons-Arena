@@ -9,14 +9,14 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import type { GolpeDeArma } from '../progression/armas';
 import type { Golpe } from './caminhada';
-import { ARMA_DE_CLASSE } from './modelos';
+import { ARMA_DE_CLASSE, ehClasseJogavel } from './classes-jogaveis';
 
 /** Até onde (células) uma habilidade física ainda é golpe de arma, e não ataque de longe. */
 const ALCANCE_CORPO_A_CORPO = 2;
 
 /** A arma na mão: a do equipamento, ou a da classe do modelo com a mão vazia (null: criatura sem arma de classe). */
 export function armaNaMao(e: Entidade, modelo: string): string | null {
-  return e.aparencia?.arma ?? (Object.hasOwn(ARMA_DE_CLASSE, modelo) ? ARMA_DE_CLASSE[modelo as keyof typeof ARMA_DE_CLASSE].arma : null);
+  return e.aparencia?.arma ?? (ehClasseJogavel(modelo) ? ARMA_DE_CLASSE[modelo].arma : null);
 }
 
 /** A natureza do golpe da arma na mão (null: sem arma conhecida). */

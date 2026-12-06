@@ -48,7 +48,7 @@ import { COR_DA_PEDRA, pedraDe } from '../render/circulos-alquimicos';
  */
 function comPedra(a: AjusteVisual | null, k: number): AjusteVisual | null {
   if (k <= 0) return a;
-  const base = a ?? { alturaPx: 0, inclina: 0, escala: 1, tinta: null, quadro: null, zMais: 0 };
+  const base = a ?? { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0 };
   if (k >= 1) return { ...base, tinta: null, pedra: true };
   return { ...base, tinta: misturarCor(base.tinta ?? 0xffffff, COR_DA_PEDRA, k) };
 }
@@ -527,7 +527,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       // Marco 44 (D-178): no escuro, o inimigo além da visão some.
       const v = alfaNoEscuro(ctx, estado, estado.entidades.find((x) => x.id === idLocal), e);
       if (v >= 1) return a;
-      return a ? { ...a, alfa: (a.alfa ?? 1) * v } : { alturaPx: 0, inclina: 0, escala: 1, tinta: null, quadro: null, zMais: 0, alfa: v };
+      return a ? { ...a, alfa: (a.alfa ?? 1) * v } : { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, alfa: v };
     },
     quadro: (estado, agoraMs, dtMs, base) => {
       diretor.relogio(agoraMs);

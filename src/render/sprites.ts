@@ -20,17 +20,16 @@ import type { Arquetipo, Entidade } from '../entities/entidade';
 import { celulaDoCompanheiro, companheiroDe } from '../combat/companheiro';
 import { petDoCompanheiro } from '../combat/pets';
 import { relacao } from '../modos/relacao';
-import { duracaoDoGolpe, pose, type EstiloCaminhada, type Golpe } from './caminhada';
+import type { Golpe } from './caminhada';
 import { acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
 import { msDe } from '../core/tempo';
 import { runaDoElemento } from './runas-elementos';
 import type { Runa } from './runas';
 import { CELULA_PX } from './camera-calculo';
 import type { PontoVisual } from './interpolacao';
-import { MODELO_JOGADOR, MODELOS, modelo2d } from './modelos';
+import { MODELO_JOGADOR } from './classes-jogaveis';
 import { centroDaCelula, type Projecao } from './projecao';
-import { equipamento3d, texturasDoAdorno } from './adornos';
-import { RigToken } from './rig-token';
+import { equipamento3d } from './adornos';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
 import { Figura3d } from './figura-3d';
 import { chaveDaSkin, chaveDoChefe, type PalcoVivo } from './vivos/palco-vivo';
@@ -41,13 +40,11 @@ export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
-import { quadroDoToken, type MomentoDoQuadro } from './quadro-membros';
 import { anelDeVida, arcoNaElipse, desenharFolego } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
-import type { BibliotecaCriaturas, FonteToken } from './texturas-criaturas';
 
 // Marco 31 (31/10/2026, D-130): a marca de equipe no chão fica discreta, em tons sóbrios (dourado para o próprio,
 // cinza-azulado para o aliado, vermelho escuro para o hostil) em vez do anel saturado.
@@ -112,13 +109,6 @@ export interface OpcoesEntidades {
    */
   rotulos?: Container;
   projecao: () => Projecao;
-  biblioteca: () => BibliotecaCriaturas | null;
-  /** A imagem do jogador local, já fatiada (null: usa o modelo). */
-  tokenProprio: () => { emPe: FonteToken; cima: FonteToken } | null;
-  /** Tamanho do personagem neste aparelho e se a imagem própria olha para a esquerda. */
-  aparencia: () => { tamanho: number; imagemOlhaEsquerda: boolean };
-  /** Atalho de qualidade (§4.10): false = um desenho só. */
-  usarTiras: () => boolean;
   reduzido: () => boolean;
   /** Marco 23 (D-092): a cor de cada elemento (o inimigo afim fica tingido dela). */
   corElemento?: (e: Elemento) => number;
@@ -126,7 +116,7 @@ export interface OpcoesEntidades {
   armaBranca?: (e: Entidade, tick: number) => boolean;
   /** Marco 24 (D-098): o ajuste do voo (o falcão); null para quem anda no chão. */
   ajuste?: (e: Entidade, agoraMs: number) => AjusteVisual | null;
-  /** Marco 32 (D-131): os atlas dos personagens pré-renderizados (no isométrico, no lugar do token desenhado). */
+  /** Marco 32 (D-131): os atlas dos personagens pré-renderizados (no isométrico). */
   personagens?: AtlasDePersonagens | null;
   /** Marco 37 (04/11/2026): os personagens 3D em tempo real (os jogadores), no lugar do atlas quando o modelo existe. */
   vivos?: PalcoVivo | null;
@@ -146,8 +136,6 @@ export interface AjusteVisual { estado?: MovimentoDoAtlas | null; alfa?: number;
   escala: number;
   /** Cor que tinge o desenho (null: a de sempre). */
   tinta: number | null;
-  /** Quadro do modelo (as asas), em vez do da caminhada. */
-  quadro: number | null;
   /** Soma à profundidade (o falcão no ombro fica na frente do dono). */
   zMais: number;
   /** 06/11/2026: outro modelo no lugar do da entidade (o falcão da skin do Mágico é a cartola). */
@@ -164,14 +152,9 @@ export interface Acompanhante { modelo: string; x: number; y: number; alturaPx: 
 /** O meio da figura do atlas acima da âncora (px do atlas), em volta do qual o `gira` roda: o da cartola que voa. */
 const MEIO_DO_GIRO_PX = 15;
 
-/** O que desenhar no token: a fonte, o estilo de passo e (Marco 26, D-108) o quadro de membros escolhido. */
+/** O modelo da entidade (o atlas 3D ou o personagem vivo). 06/12/2026: sem o token 2D, quem não tem 3D é a silhueta. */
 interface EscolhaDeFonte {
-  fonte: FonteToken;
-  estilo: EstiloCaminhada;
-  proprio: boolean;
   modelo: string;
-  quadro: number;
-  membros: boolean;
 }
 
 export interface Marcador {
@@ -185,12 +168,11 @@ export interface Marcador {
   chao: Graphics;
   silhueta: Graphics;
   seta: Graphics;
-  rig: RigToken | null;
-  /** Marco 32 (D-131): a figura pré-renderizada, com a armadura e as armas (null: o token desenhado). */
+  /** Marco 32 (D-131): a figura pré-renderizada, com a armadura e as armas (null: ainda não montada). */
   figura3d: Figura3d | null;
   /** 06/11/2026: a figura do acompanhante do ajuste (o pombo do Mágico). */
   acomp3d: Figura3d | null;
-  /** Marco 37: o quadrinho do personagem 3D em tempo real (null: atlas ou token). */
+  /** Marco 37: o quadrinho do personagem 3D em tempo real (null: o atlas). */
   vivo: Sprite | null;
   /** Marco 32 (D-131): o modelo e a arma da figura 3D (o desenho do projétil das armas de arremesso). */
   dono3d: DonoDoProjetil | null;
@@ -276,30 +258,19 @@ export class CamadaEntidades {
     if (runa) raiz.addChild(runa);
     this.camada.addChild(raiz);
     return {
-      raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, rig: null, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
+      raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
       andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
   }
 
-  /** Modelo e fonte de desenho da entidade na visão atual (null: silhueta). Marco 26 (D-108): e o quadro dos membros. */
-  private fonteDe(e: Entidade, ctx: ContextoSimulacao, iso: boolean, momento: Omit<MomentoDoQuadro, 'fase'>, trocado?: string): EscolhaDeFonte | null {
-    const vista = iso ? '34' : 'cima';
-    const token = e.id === this.o.idLocal ? this.o.tokenProprio() : null;
-    if (token) return { fonte: iso ? token.emPe : token.cima, estilo: 'passada', proprio: true, modelo: '', quadro: 0, membros: false };
-    const biblioteca = this.o.biblioteca();
-    if (!biblioteca) return null;
+  /** O modelo da entidade (null: silhueta). */
+  private fonteDe(e: Entidade, ctx: ContextoSimulacao, trocado?: string): EscolhaDeFonte | null {
     // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
     const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
-    // Marco 45 (16/11/2026, D-182): a criatura de Filo desenha o 2D parecido, mas segue com o nome dela (o atlas 3D).
-    const nome2d = modelo2d(nome);
-    if (!nome2d) return null;
-    const m = MODELOS[nome2d];
-    const quadro = quadroDoToken(m, { ...momento, fase: faseDe(e.id) });
-    const fonte = biblioteca.fonte(nome2d, vista, quadro);
-    return fonte ? { fonte, estilo: m.estilo, proprio: false, modelo: nome, quadro, membros: m.membros } : null;
+    return nome ? { modelo: nome } : null;
   }
 
   /** A posição interpola os ticks da campanha e dos remotos. Na arena o jogador local usa predição. */
@@ -317,9 +288,7 @@ export class CamadaEntidades {
     const travessias = estado.fases?.filter(f => f.pulso && f.pulso.chegada > tickVisual);
     const proj = this.o.projecao();
     const iso = proj.visao === 'iso';
-    const usarTiras = this.o.usarTiras();
     const reduzido = this.o.reduzido();
-    const aparencia = this.o.aparencia();
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
 
@@ -381,8 +350,7 @@ export class CamadaEntidades {
       }
 
       const andando = agoraMs < m.andandoAteMs && !e.morto;
-      const golpeando = agoraMs - m.ataqueDesdeMs < duracaoDoGolpe(m.golpe) && !e.morto;
-      const escolha = this.fonteDe(e, ctx, iso, { tMs: agoraMs, andando, golpeando, reduzido: reduzido || e.morto, fixo: ajuste?.quadro ?? null }, ajuste?.modelo);
+      const escolha = this.fonteDe(e, ctx, ajuste?.modelo);
       // Marco 24 (D-098): o golpe da arma (ou o giro) da ação em curso, e quanto da conjuração já passou.
       if (e.acao) m.maoSecundaria = e.acao.maoSecundaria ?? (!!e.aparencia?.secundaria && e.aparencia.secundaria !== e.aparencia.arma && armaPorBasico.get(e.acao.habilidadeId)?.id === e.aparencia.secundaria);
       if (e.acao && escolha && m.chaveGolpe !== e.acao.chave) {
@@ -399,8 +367,7 @@ export class CamadaEntidades {
       m.preparoAcao = preparoAcao;
       if (e.acao) m.conjuraMs = msDe(conjura);
       if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
-        iso, usarTiras, reduzido, agoraMs, andando, aparencia, preparo, ajuste, tick: estado.tick,
-        direcao: { x: dtx / norma, y: dty / norma },
+        iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
         angulo: Math.atan2(dty, dtx),
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
@@ -409,7 +376,7 @@ export class CamadaEntidades {
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
-      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
+      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
       this.desenharChao(m, iso);
 
       const indicador = textoIndicador(e, estado.tick);
@@ -459,90 +426,26 @@ export class CamadaEntidades {
     escolha: EscolhaDeFonte | null,
     q: {
       iso: boolean;
-      usarTiras: boolean;
       reduzido: boolean;
       agoraMs: number;
       andando: boolean;
-      aparencia: { tamanho: number; imagemOlhaEsquerda: boolean };
-      direcao: { x: number; y: number };
       angulo: number;
       preparo: number | null;
       ajuste: AjusteVisual | null;
       tick: number;
     },
   ): void {
-    m.silhueta.visible = !escolha;
-    m.seta.visible = !escolha && e.arquetipo !== 'boneco';
+    // 06/12/2026: sem o token 2D, o corpo é o personagem vivo ou o atlas 3D; enquanto o atlas carrega, nada; sem 3D
+    // (ou na vista de cima), a silhueta do arquétipo.
+    const desenhado = !!escolha && this.corpo3d(m, e, escolha, q);
+    const carregando = !desenhado && !!escolha && q.iso && !!this.o.personagens?.carregando(escolha.modelo);
+    m.silhueta.visible = !desenhado && !carregando;
+    m.seta.visible = m.silhueta.visible && e.arquetipo !== 'boneco';
     m.seta.rotation = q.angulo;
-    if (!escolha) {
-      m.rig?.raiz.removeFromParent();
-      if (m.figura3d) m.figura3d.raiz.visible = false;
-      if (m.vivo) m.vivo.visible = false;
-      m.topo = -RAIO * m.escala;
-      return;
-    }
-    if (this.corpo3d(m, e, escolha, q)) return;
-    if (q.iso && !escolha.proprio && this.o.personagens?.carregando(escolha.modelo)) {
-      if (m.rig) m.rig.raiz.visible = false;
-      return;
-    }
-    if (!m.rig) m.rig = new RigToken(escolha.fonte);
-    else if (m.rig.fonteAtual !== escolha.fonte) m.rig.trocarFonte(escolha.fonte);
-    m.rig.raiz.visible = true;
-    if (!m.rig.raiz.parent) m.corpo.addChildAt(m.rig.raiz, m.corpo.getChildIndex(m.silhueta));
-    // Marco 23 (D-092): o inimigo afim leva a cor do elemento (o extremo, mais forte).
-    // Dragões mantêm as escamas negras mesmo quando o tema atribui afinidade.
-    const af = e.preset.startsWith('dragao_') ? undefined : e.afinidade;
-    m.rig.raiz.tint = tintaDoNivel(e, q.ajuste?.tinta != null ? misturarCor(0xffffff, q.ajuste.tinta, 0.75) : af && this.o.corElemento ? misturarCor(0xffffff, this.o.corElemento(af.elemento), af.extrema ? 0.6 : 0.42) : 0xffffff);
-    // Marco 24 (D-098): o voo solto do falcão (altura, inclinação na curva e o tamanho no ombro).
-    // Marco 32 (D-131): de cima, a altura do voo aparece menor (a câmera olha de cima; a sombra marca o chão).
-    m.rig.raiz.position.y = -(q.ajuste?.alturaPx ?? 0) * (q.iso ? 1 : ALTURA_VISTA_DE_CIMA);
-    m.rig.raiz.rotation = q.ajuste?.inclina ?? 0;
-    m.rig.raiz.scale.set(q.ajuste?.escala ?? 1);
-    const tamanho = escolha.proprio ? q.aparencia.tamanho : 1;
-    const alturaPx = ALTURA_TOKEN * m.escala * tamanho;
-    const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
-    const p = pose({
-      estilo: escolha.estilo,
-      tMs: q.agoraMs,
-      andando: q.andando,
-      ataqueMs: ataqueMs < duracaoDoGolpe(m.golpe) ? ataqueMs : null,
-      fase: faseDe(e.id),
-      tiras: q.iso && q.usarTiras,
-      reduzido: q.reduzido || e.morto,
-      golpe: m.golpe,
-      preparo: q.preparo,
-      membros: escolha.membros,
-    });
-    // De cima, o modelo gira para o olhar; a imagem própria (sem vista de cima) fica em pé e espelha.
-    const gira = !q.iso && !escolha.proprio;
-    const espelho = escolha.proprio && q.aparencia.imagemOlhaEsquerda ? -1 : 1;
-    // D-067: o equipamento aparece no token (modelos de classe; a imagem própria fica como o jogador a fez).
-    const adorno = escolha.proprio ? null : texturasDoAdorno(escolha.modelo, q.iso ? '34' : 'cima', e.aparencia);
-    m.rig.aplicar({
-      pose: p,
-      alturaPx,
-      sentido: gira ? 1 : m.sentido * espelho,
-      rotacao: gira ? q.angulo : 0,
-      direcao: q.direcao,
-      usarTiras: q.iso && q.usarTiras,
-      vistaDeCima: gira,
-      // Marco 26 (D-108): a arma e a mão secundária acompanham a mão no quadro de membros.
-      maos: adorno?.maos[escolha.quadro] ?? null,
-    });
-    // Marco 25 (25/10/2026, D-103): o arco branco com a mira cheia, num pulso suave de 2 s (fixo com movimento reduzido).
-    const branca = !e.morto && (this.o.armaBranca?.(e, q.tick) ?? false);
-    const brilho = !branca ? 0 : q.reduzido ? 0.65 : 0.55 + 0.25 * Math.sin((2 * Math.PI * q.agoraMs) / PULSO_ARMA_MS);
-    m.rig.adornar(adorno?.atras ?? null, adorno?.frente ?? null, adorno?.arma ?? null, adorno?.pivo, adorno?.armaBranca ?? null, brilho, adorno?.secundaria ?? null);
-    const uso = faseDoSaque({esquerda:!!m.maoSecundaria, preparo:q.preparo, desdeMs:e.acao ? null : ataqueMs, comPreparo:m.conjuraMs>=150, variacao:0}, !e.morto && (!!e.acao || ataqueMs < duracaoDoGolpe(m.golpe)));
-    const secundaria = e.aparencia?.secundaria;
-    const reserva = !!secundaria && secundaria !== 'escudo';
-    m.rig.posicionarSecundaria(escolha.proprio ? undefined : e.aparencia?.desenhos?.arma_secundaria ?? (reserva ? 'arma-'+secundaria : undefined),secundaria,uso,gira,e.aparencia?.acabamentos?.arma_secundaria);
-    const topo = gira ? -alturaPx * 0.42 : escolha.fonte.ancoraY === 1 ? -alturaPx : -alturaPx * escolha.fonte.ancoraY * 0.9;
-    m.topo = topoDosRotulosEmVoo(e, topo, -m.rig.raiz.position.y);
+    if (!desenhado) m.topo = -RAIO * m.escala;
   }
 
-  /** No isométrico monta a pose equipada do modelo vivo ou do atlas. O token cobre a espera, a vista de cima e a imagem própria. */
+  /** No isométrico monta a pose equipada do modelo vivo ou do atlas (false: não há o que mostrar). */
   private corpo3d(
     m: Marcador,
     e: Entidade,
@@ -561,7 +464,7 @@ export class CamadaEntidades {
     // A arma na mão vale também de cima (o projétil das armas de arremesso tem a forma dela).
     const equipamento = equipamento3d(escolha.modelo, e.aparencia, existeArma3d, existeAtlas);
     m.dono3d = { modelo: escolha.modelo, arma: equipamento?.arma ?? null, secundaria:equipamento?.secundaria ?? null, acaoSecundaria:m.lancada?.secundaria ? m.lancada.acaoId : undefined };
-    if (!q.iso || escolha.proprio) return esconder();
+    if (!q.iso) return esconder();
     const ataqueMs = q.agoraMs - m.ataqueDesdeMs;
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
@@ -592,7 +495,6 @@ export class CamadaEntidades {
       m.vivo.position.y = -(q.ajuste?.alturaPx ?? 0);
       m.vivo.visible = true;
       if (m.figura3d) m.figura3d.raiz.visible = false;
-      if (m.rig) m.rig.raiz.visible = false;
       m.topo = topoDosRotulosEmVoo(e, -vivo.topo * m.escalaAtlas * 1.02, -m.vivo.position.y);
       return true;
     }
@@ -605,7 +507,7 @@ export class CamadaEntidades {
       m.corpo.addChildAt(m.figura3d.raiz, m.corpo.getChildIndex(m.silhueta));
     }
     const medidas = atlas.medidas(escolha.modelo);
-    // Marco 23 (D-092): o inimigo afim leva a cor do elemento, como no token desenhado.
+    // Marco 23 (D-092): o inimigo afim leva a cor do elemento, como no personagem vivo.
     // Dragões mantêm as escamas negras mesmo quando o tema atribui afinidade.
     const af = e.preset.startsWith('dragao_') ? undefined : e.afinidade;
     const tinta = tintaDoNivel(e, q.ajuste?.tinta != null ? misturarCor(0xffffff, q.ajuste.tinta, 0.75) : af && this.o.corElemento ? misturarCor(0xffffff, this.o.corElemento(af.elemento), af.extrema ? 0.6 : 0.42) : 0xffffff);
@@ -639,7 +541,6 @@ export class CamadaEntidades {
     m.figura3d.raiz.pivot.y = gira ? -MEIO_DO_GIRO_PX : 0;
     if (gira) m.figura3d.raiz.position.y -= MEIO_DO_GIRO_PX * m.figura3d.raiz.scale.y;
     m.figura3d.raiz.visible = true;
-    if (m.rig) m.rig.raiz.visible = false;
     m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0);
     return true;
   }
@@ -775,15 +676,6 @@ export class CamadaEntidades {
       m.runaDesenhada = chave;
     }
     g.position.set(0, m.topo - 22 - tamanho / 2);
-  }
-
-  /** Visão trocada ou token novo: refaz o chão de todos e solta as fontes antigas. */
-  reiniciarVisual(): void {
-    for (const m of this.marcadores.values()) {
-      m.chaoDesenhado = '';
-      m.rig?.destruir();
-      m.rig = null;
-    }
   }
 
   destruir(): void {

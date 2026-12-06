@@ -1,7 +1,6 @@
 // Marco 24 (25/10/2026, D-098): as trajetórias do falcão nas skills, as ultimates tingidas e as asas em rajadas.
 import { describe, expect, it } from 'vitest';
-import { MODELOS } from '../../src/render/modelos';
-import { pontoDoVoo, quadroDasAsas, VOOS_SKILL, vooDaUltimate, type FormaVoo } from '../../src/render/voos-falcao';
+import { pontoDoVoo, VOOS_SKILL, vooDaUltimate, type FormaVoo } from '../../src/render/voos-falcao';
 import { CONTEUDO } from '../apoio/fases';
 
 const DE = { x: 0, y: 0 };
@@ -50,17 +49,5 @@ describe('o voo do falcão (marco 24)', () => {
     expect(vooDaUltimate('ult_x', ['rasante', 'vigia'], 0xf2f2f2)?.cor).toBe(0xf5b041);
     expect(vooDaUltimate('ult_x', ['rasante', 'vigia'], 0x9fd3ff)?.cor).toBe(0x9fd3ff);
     expect(vooDaUltimate('ult_x', ['outra', 'coisa'], null)).toBeNull();
-  });
-
-  it('as asas batem em rajadas: na maior parte do tempo, planam; pousado, ficam fechadas', () => {
-    expect(MODELOS.falcao.quadros).toBe(3);
-    let batendo = 0;
-    for (let ms = 0; ms < 20_000; ms += 10) if (quadroDasAsas(ms, 1, false, false) === 1) batendo++;
-    expect(batendo).toBeGreaterThan(100);
-    expect(batendo).toBeLessThan(1000);
-    expect(quadroDasAsas(1234, 1, true, false)).toBe(2);
-    // Voando rápido, bate sem parar.
-    const rapido = new Set([0, 55, 110, 165, 220].map((ms) => quadroDasAsas(ms, 1, false, true)));
-    expect(rapido.size).toBe(2);
   });
 });
