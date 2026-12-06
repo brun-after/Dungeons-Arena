@@ -3,7 +3,7 @@
 **Versão:** 1.79 · **Data:** 06/12/2026
 
 > **Histórico**
-> - **1.79 (06/12/2026)**: D-216: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento e a manutenção pelo baú da party.
+> - **1.79 (06/12/2026)**: D-216: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento, a manutenção pelo baú da party, o baú e o banco em grade lado a lado e o banco com 10 vezes a mochila.
 > - **1.78 (06/12/2026)**: D-214, a mesma filosofia nas fusões: uma parte conduz e a outra doa (corpo, caminho, chegada, alvo, retorno), sem somar; sigilo próprio por ultimate.
 > - **1.77 (06/12/2026)**: D-214: as ultimates próprias, uma por par de skills de classe (102, com as 21 do Alquimista), com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
 > - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
@@ -6986,6 +6986,11 @@ não podia ser levantado nem mudado de lugar e a lenha do baú da party não ser
   para o lugar novo, sem perder nada. Assim o dono escolhe o lugar andando, sem depender do totem antigo.
 - **Manutenção.** A lenha para acender sai primeiro da mochila de quem acende e depois do baú da party
   (`gastarParaManter`).
+- **Baú e banco lado a lado** (`ui/janela-cofre.ts`). As duas listas de texto viraram dois inventários em grade,
+  na linguagem da troca (D-205): o baú (ou o banco) à esquerda, com todas as casas, e a mochila à direita. Um clique
+  escolhe o item e a barra de baixo diz quantos vão; dois cliques levam a pilha inteira. O ouro do banco fica embaixo.
+- **Banco limitado.** O banco tinha 40 pilhas fixas; agora tem `balance.mundo.banco.mochilas` (10) vezes o espaço da
+  mochila, 200 pilhas hoje (`slotsDoBanco`).
 
 **Fora.** Os itens de um membro que está offline quando a party acaba esperam que ele volte ao alcance da sala.
 

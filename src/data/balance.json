@@ -770,7 +770,7 @@
     "retorno": { "conjuracaoMs": 5000, "cancelaAteMs": 4000, "raioCirculo": 1.5 },
     "portalTemporario": { "duracaoS": 60, "fragmentoChancePct": 1.5, "inteiroChancePct": 0.05, "lapideMin": 5 },
     "fusao": { "chanceArmaPct": [12, 20, 30], "resistenciaPct": [12, 20, 30], "valorPct": [25, 50, 90] },
-    "banco": { "slots": 40 },
+    "banco": { "mochilas": 10 },
     "missoes": { "ativasMax": 5, "ofertasPorQuadro": 6, "ofertasDaNoite": 2 },
     "chat": { "raioLocal": 20, "maxTexto": 160, "porJanela": 5, "janelaS": 10, "historico": 50 },
     "grupo": { "max": 6, "conviteS": 60 },

@@ -550,7 +550,7 @@ export interface Balance {
     /** Marco 38: a fusão elemental: o efeito na arma e a resistência nas peças, por grau (1 a 3). */
     fusao: { chanceArmaPct: number[]; resistenciaPct: number[]; valorPct: number[] };
     /** Marco 30 (D-129): o baú do banco (por personagem, em qualquer vila). */
-    banco: { slots: number };
+    banco: { mochilas: number }; // 06/12/2026 (D-216): o banco tem `mochilas` vezes o espaço da mochila.
     /** Missões aceitas ao mesmo tempo e quantas o quadro oferece por dia. */
     /** Marco 44 (D-178): `ofertasDaNoite` são as missões a mais que o quadro mostra à noite. */
     missoes: { ativasMax: number; ofertasPorQuadro: number; ofertasDaNoite: number };

@@ -1,0 +1,99 @@
+/* O baú e o banco lado a lado (06/12/2026, D-216): as grades da troca (troca.css) com casas fixas e a barra do item
+   escolhido embaixo. */
+
+.modal:has(.corpo-cofre) {
+  width: min(920px, calc(100vw - 24px));
+  max-width: none;
+}
+
+.corpo-cofre {
+  display: grid;
+  gap: 10px;
+}
+
+.acoes-cofre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.grade-cofre {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.casa-cofre {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.casa-cofre.vazia {
+  border: 1px dashed rgba(195, 147, 86, 0.22);
+  border-radius: 6px;
+  background: rgba(10, 8, 8, 0.25);
+}
+
+.barra-cofre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid rgba(195, 147, 86, 0.35);
+  border-radius: 8px;
+  background: rgba(10, 8, 8, 0.45);
+}
+
+.barra-cofre .icone {
+  width: 28px;
+  height: 28px;
+}
+
+.barra-cofre .vazio-modal {
+  margin: 0;
+}
+
+.nome-cofre {
+  flex: 1;
+  min-width: 8rem;
+  color: #f0dbaf;
+}
+
+.coluna-cofre .ouro-troca label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.coluna-cofre .ouro-troca input {
+  width: 96px;
+}
+
+@media (max-width: 640px) {
+  .grade-cofre-lados {
+    grid-template-columns: 1fr;
+  }
+
+  .grade-cofre-lados .seta-troca {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .grade-cofre {
+    max-height: 200px;
+  }
+}
+
+.coluna-cofre .saldo-troca {
+  flex-basis: 100%;
+}
+
+.barra-cofre .botao-menu {
+  width: auto;
+  margin: 0;
+}
