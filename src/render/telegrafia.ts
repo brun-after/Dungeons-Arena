@@ -1,6 +1,7 @@
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
+import { alturaDoArco, desenharFrascoEmVoo, ehFrasco, fracaoDoVoo } from './frasco-em-voo';
 import { corpoDaEntrega, desenharPecaDoLivro } from './materia-da-entrega';
 import { vooDeMateria } from './materia-em-voo';
 import { pontoDaChuva } from '../combat/mira-da-chuva';
@@ -20,6 +21,7 @@ import { celulasDoFenomeno } from '../combat/fusao/figura';
 // (mais densa conforme o impacto chega) e o contorno é feito de pontos na cor de quem ataca.
 
 import { naRunaDaSkill } from './vfx/transmutacao';
+import { COR_DA_RUNA } from './vfx/manifestacao-runa';
 import { retratoDaMistura, trocaDaMistura } from './vfx/manifestacao-mistura';
 import { MarcasDeFilo } from './marcas-de-filo';
 import { Graphics, type Container } from 'pixi.js';
@@ -64,6 +66,8 @@ export class CamadaTelegrafia {
   private readonly ultimaEmissao = new Map<number, number>();
   /** Marco 45 (16/11/2026, D-182): a fenda de Filo e as marcas dos chefes no chão. */
   private readonly filo = new MarcasDeFilo();
+  /** Marco 60 (05/12/2026, D-215): o caminho total de cada frasco em voo (a parábola sai da fração já feita). */
+  private readonly voosDeFrasco = new Map<number, number>();
 
   constructor(
     camadaChao: Container,
@@ -211,6 +215,10 @@ export class CamadaTelegrafia {
     }
 
     for (const id of this.contornos.keys()) if (!vistas.has(id)) this.contornos.delete(id);
+    if (this.voosDeFrasco.size > 0) {
+      const noAr = new Set(estado.projeteis.map((p) => p.id));
+      for (const id of this.voosDeFrasco.keys()) if (!noAr.has(id)) this.voosDeFrasco.delete(id);
+    }
     for (const id of this.ultimaEmissao.keys()) if (!vistas.has(id)) this.ultimaEmissao.delete(id);
     const proj = this.projecao();
     // No isométrico o projétil voa um pouco acima do chão (na altura do peito).
@@ -233,6 +241,15 @@ export class CamadaTelegrafia {
       const flecha = tipoDaFlecha(p.habilidadeId);
       if (p.habilidadeId === 'prisao_terra') {
         desenharPecaDoLivro(voo, p.habilidadeId, {x,y}, {x:atras.x,y:atras.y-altura}, 0);
+        continue;
+      }
+      // Marco 60 (05/12/2026, D-215): o frasco do Alquimista sobe em arco e cai no alvo, girando.
+      if (ehFrasco(p.habilidadeId)) {
+        const total = this.voosDeFrasco.get(p.id) ?? p.restante + avanco;
+        this.voosDeFrasco.set(p.id, total);
+        const t = fracaoDoVoo(p.restante - avanco, total);
+        const corDoLiquido = hab?.elemento ? COR_DA_RUNA[hab.elemento] : visual?.cor ?? 0x7fd37a;
+        desenharFrascoEmVoo(voo, x, yChao, t, alturaDoArco(total), tickVisual * DT_MS * 0.012, corDoLiquido, proj.visao === 'iso' ? 1.15 : 1);
         continue;
       }
       if (p.habilidadeId === 'basico_serrilhado') {

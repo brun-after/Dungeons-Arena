@@ -55,4 +55,15 @@ export const textosEstilos = {
   'atualizacao.comoAntes': 'Como antes (mesma proporção)',
   'atualizacao.zerar': 'Começar do zero',
   'atualizacao.confirmar': 'Confirmar a build',
+  // Marco 60 (05/12/2026, D-215): as melhorias de classe dos estilos do Alquimista (o texto da ficha e do radar).
+  'marco.passagemPct': 'o golpe que passa por um círculo alimenta {valor}% mais',
+  'marco.fragmentos': 'Liberar a Refração solta +{valor} fragmento(s)',
+  'marco.curaPerdidaPct': 'dentro do próprio círculo, cura +{valor}% da vida perdida a cada pulso',
+  'marco.veuMs': 'Vestir Filo dura +{s} s',
+  'marco.veuAliados': 'Vestir Filo também esconde os aliados que estão no seu círculo',
+  'marco.aliadosNoCirculoPct': 'os aliados dentro do seu círculo recebem {valor}% do sustento dele e levam na arma o elemento do último frasco',
+  'marco.liberarPct': 'Liberar bate {valor}% mais',
+  'marco.escudoLiberarPct': 'o escudo de Liberar fica {valor}% maior',
+  'marco.posCirculoMs': 'o sustento do círculo segue por {s} s depois que você sai dele',
+  'marco.solveAlimenta': 'Coagula alimenta o círculo como um frasco direto',
 } as const;

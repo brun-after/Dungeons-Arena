@@ -801,12 +801,14 @@
     "mistura": { "secundarioPct": 25, "parPct": 30, "maxElementos": 3 },
     "sustento": { "reducaoPct": 20, "curaVidaPerdidaPct": 3, "curaIntervaloMs": 500, "alimentaPeso": 0.5, "alimentaPorSegundo": 2 },
     "escudo": { "porCargaPct": 4, "duracaoMs": 5000 },
-    "liberar": { "estadoSecundarioMs": 3000 },
+    "liberar": { "estadoSecundarioMs": 3000, "vazioPct": 25 },
     "espelho": { "espessuraInicial": 1, "gastoPorTiro": 0.5, "empurrao": 2 },
     "refracao": { "guardadosPorCarga": 3 },
     "condensacao": { "porDosePct": 45 },
     "veu": { "chefeRaio": 2, "emboscadaRaio": 2, "emboscadaPct": 80 , "porTerreno": { "piso": "terra", "estrada": "terra", "saida": "terra", "fachada": "terra", "mato": "veneno", "agua": "gelo" }},
     "prata": { "lentidaoPct": 40, "lentidaoMs": 1500, "rastroMs": 4000, "ligadoMs": 6000 },
-    "coagula": { "alimentaPeso": 0.5 }
+    "coagula": { "alimentaPeso": 0.5 },
+    "transmutacaoTotal": { "segundaMs": 600 },
+    "artifice": { "armaMs": 4000 }
   }
 }

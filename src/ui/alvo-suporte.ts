@@ -73,7 +73,8 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       const eu = o.jogador();
       const estado = o.estado();
       const hab = eu ? habilidadeDoAtor(o.ctx, eu, habilidadeId, estado.tick) : undefined;
-      if (eu && hab && (hab.efeitos.some((e) => e.tipo === 'armadilha') || (hab.fenomeno && hab.politicaAlvo === 'celula'))) {
+      // Marco 60 (05/12/2026, D-215): o círculo do Alquimista também nasce onde o cursor aponta, sem depender de alvo.
+      if (eu && hab && (hab.efeitos.some((e) => e.tipo === 'armadilha') || (hab.fenomeno && hab.politicaAlvo === 'celula') || !!hab.circulo)) {
         const c = o.cursor?.();
         return c ? dentroDoAlcance(celulaOcupada(eu), c, alcanceDe(o.ctx, eu, hab, estado.tick)) : undefined;
       }

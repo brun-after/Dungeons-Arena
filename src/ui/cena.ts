@@ -41,7 +41,7 @@ import { relevoDaFase } from '../render/relevo-tela';
 import { definirCoresDosElementos } from '../render/adornos';
 import { CamadaNumeros } from '../render/numeros';
 import { armadilhaDoBestiario } from '../render/bestiario-chao';
-import { CamadaFluxo } from '../render/fluxo'; import { donoHostil, tocarCirculo, trocarAlvoComCirculos } from './escolha-de-circulo';
+import { CamadaFluxo } from '../render/fluxo'; import { donoHostil, modoDoCirculo, tocarCirculo, trocarAlvoComCirculos } from './escolha-de-circulo';
 import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
 import { CamadaPortas } from '../render/portas';
@@ -674,7 +674,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
         semMana: j.mana < h.custoRecurso,
         // 07/11/2026 (D-136): as cargas prontas (o Dardo funesto); o Dízimo que erguia um morto virou a Lanças da escuridão.
-        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
+        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...modoDoCirculo(estado, j, h),
       }));
     }
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);

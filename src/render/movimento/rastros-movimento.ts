@@ -32,7 +32,10 @@ type Efemero =
   | { t: 'risco'; x: number; y: number; x2: number; y2: number; inicio: number; dur: number }
   | { t: 'poeira'; x: number; y: number; inicio: number; dur: number; dx: number }
   | { t: 'folha'; x: number; y: number; inicio: number; dur: number; dx: number }
-  | { t: 'faisca'; x: number; y: number; x2: number; y2: number; inicio: number; dur: number; cor: number };
+  | { t: 'faisca'; x: number; y: number; x2: number; y2: number; inicio: number; dur: number; cor: number }
+  // Marco 60 (05/12/2026, D-215): o mercúrio do Caminho de Prata no chão e a ondulação do Véu (Vestir Filo).
+  | { t: 'mercurio'; x: number; y: number; inicio: number; dur: number; dx: number }
+  | { t: 'ondula'; x: number; y: number; inicio: number; dur: number; dx: number };
 
 type Ponto = { x: number; y: number };
 
@@ -41,6 +44,8 @@ const POEIRA = 0x8a7a66;
 /** D-181: as cinzas de quem não tem afinidade nenhuma. */
 const CINZA = 0x77707e;
 const LIMITE = 160;
+/** Quanto cada rastro de passo dura (ms); o mercúrio, o tempo do rio (balance.circulosAlquimicos.prata.rastroMs). */
+const DURACAO_DO_RASTRO = { poeira: 560, folha: 900, mercurio: 4000, ondula: 700 } as const;
 
 export interface OpcoesRastros {
   projecao: () => Projecao;
@@ -76,7 +81,9 @@ export class RastrosDeMovimento {
       const ms = agora();
       const quem = estado().entidades.find((e) => e.id === ev.id);
       if (ev.causa === 'teleporte') {
-        // O Necromante troca de lugar pela escuridão; o Mago, pelo símbolo de conjuração.
+        // O Necromante troca de lugar pela escuridão; o Mago, pelo símbolo de conjuração. O Alquimista se desfaz e se
+        // refaz (marco 60, D-215): o desenho é do gesto do movimento (render/vfx/gestos-movimento-alquimista.ts).
+        if ((quem?.classeId ?? quem?.bolsa?.classeId) === 'alquimista') return;
         if (quem?.bolsa?.classeId === 'necromante') {
           this.por({ t: 'treva', x: ev.deX, y: ev.deY, inicio: ms, dur: 700 });
           this.por({ t: 'treva', x: ev.paraX, y: ev.paraY, inicio: ms + 60, dur: 700 });
@@ -155,6 +162,12 @@ export class RastrosDeMovimento {
         const membros = [e, ...estado.entidades.filter((s) => !s.morto && s.invocacao?.donoId === e.id && naNevoa(s, estado))];
         const cor = this.o.corDasAfinidades?.(e) ?? (m.ponta ? this.o.corDaPonta(m.ponta) : CINZA);
         nuvens.push({ id: e.id, membros: membros.map((s) => { const q = this.o.posicao(s); return this.tela(q.x, q.y); }), cor });
+      } else if (m.tipo === 'tirolesa' && m.prata) {
+        // D-215: o rio de mercúrio fica no chão por onde ele desliza e some devagar.
+        if (!reduzido) this.levantar(e, pos, agoraMs, 'mercurio', 45, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
+      } else if (m.tipo === 'vestido') {
+        // D-215: vestido do chão, só a ondulação por onde escorre (para todos: no PvP é o que se vê dele).
+        if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
       } else if (m.tipo === 'tirolesa') {
         this.cordaDoBalanco(ar, e, pos, m);
       } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'montado' || m.tipo === 'camuflado')) {
@@ -167,7 +180,9 @@ export class RastrosDeMovimento {
     for (const f of this.efemeros) {
       const u = Math.max(0, (agoraMs - f.inicio) / f.dur);
       if (agoraMs < f.inicio) continue;
-      if (f.t === 'sigilo') sigilo(chao, centroDaCelula(f.x, f.y), u, f.abre ? 0.55 + 0.55 * Math.min(1, u * 3) : 1.05 - 0.6 * u, f.cor, giro, 1 - u);
+      if (f.t === 'mercurio') this.mercurio(chao, centroDaCelula(f.x, f.y), u, f.dx, agoraMs);
+      else if (f.t === 'ondula') this.ondula(chao, centroDaCelula(f.x, f.y), u);
+      else if (f.t === 'sigilo') sigilo(chao, centroDaCelula(f.x, f.y), u, f.abre ? 0.55 + 0.55 * Math.min(1, u * 3) : 1.05 - 0.6 * u, f.cor, giro, 1 - u);
       else if (f.t === 'pouso') {
         const c = centroDaCelula(f.x, f.y);
         rachaduras(chao, c, 1 - u, f.semente);
@@ -184,14 +199,14 @@ export class RastrosDeMovimento {
   }
 
   /** Poeira (ou folhas) a cada passo de quem corre. */
-  private levantar(e: Entidade, pos: PontoVisual, agoraMs: number, t: 'poeira' | 'folha', intervalo: number, ultima: { x: number; y: number; ms: number }): void {
+  private levantar(e: Entidade, pos: PontoVisual, agoraMs: number, t: 'poeira' | 'folha' | 'mercurio' | 'ondula', intervalo: number, ultima: { x: number; y: number; ms: number }): void {
     const andou = Math.hypot(pos.x - ultima.x, pos.y - ultima.y) > 0.05;
     if (!andou || agoraMs - ultima.ms < intervalo) {
       if (!andou) this.ultimaPoeira.set(e.id, { ...ultima, x: pos.x, y: pos.y });
       return;
     }
     this.ultimaPoeira.set(e.id, { x: pos.x, y: pos.y, ms: agoraMs });
-    this.por({ t, x: pos.x, y: pos.y, inicio: agoraMs, dur: t === 'folha' ? 900 : 560, dx: (Math.random() - 0.5) * 0.4 });
+    this.por({ t, x: pos.x, y: pos.y, inicio: agoraMs, dur: DURACAO_DO_RASTRO[t], dx: (Math.random() - 0.5) * 0.4 });
   }
 
   /**
@@ -269,6 +284,19 @@ export class RastrosDeMovimento {
   private nuvemDePoeira(g: Graphics, p: Ponto, u: number, dx: number): void {
     const f = 1 - u;
     g.circle(p.x + dx * 28 * u, p.y - 3 - 8 * u, 3 + 7 * u).fill({ color: POEIRA, alpha: 0.32 * f });
+  }
+
+  /** D-215: a poça de mercúrio do Caminho de Prata (prata com o brilho que corre), que seca devagar. */
+  private mercurio(g: Graphics, c: Ponto, u: number, dx: number, agoraMs: number): void {
+    const f = 1 - u;
+    g.ellipse(c.x + dx * 10, c.y, 13 * (0.7 + 0.3 * f), 6 * (0.7 + 0.3 * f)).fill({ color: 0xb8c4cc, alpha: 0.55 * f });
+    const brilho = 0.5 + 0.5 * Math.sin(agoraMs / 160 + dx * 9);
+    g.ellipse(c.x + dx * 10 - 3, c.y - 1.5, 5 * f, 1.6 * f).fill({ color: 0xffffff, alpha: 0.5 * f * brilho });
+  }
+
+  /** D-215: a ondulação do Véu no chão: um anel cor de terra que abre e some. */
+  private ondula(g: Graphics, c: Ponto, u: number): void {
+    g.ellipse(c.x, c.y, 6 + 14 * u, 3 + 6 * u).stroke({ color: 0x9a8a6a, width: 1.4, alpha: 0.45 * (1 - u) });
   }
 
   private folha(g: Graphics, p: Ponto, u: number, dx: number): void {

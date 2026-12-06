@@ -73,6 +73,8 @@ export interface CirculoAlquimico {
   pendentes: AlimentacaoPendente[];
   /** A força de quem inscreveu, congelada na inscrição (como a do solo): as respostas e o liberar ferem com ela. */
   fonte: FonteDoCirculo;
+  /** Transmutação Total (05/12/2026): o eco do círculo liberado pela ultimate, que libera de novo neste tick. */
+  liberarNoTick?: number;
 }
 
 export type FonteDoCirculo = Omit<FonteDeDano, 'id' | 'equipe'>;
@@ -104,10 +106,12 @@ export interface EstadoAlquimico {
   alternados?: number;
   /** A natureza trocada pelo círculo da Natureza (no hostil): o elemento novo e a fraqueza a ele. */
   natureza?: { elemento: Elemento; ateTick: number; pct: number };
+  /** Artífice (05/12/2026): o aliado no círculo leva na arma o elemento do último frasco, até o tick. */
+  armaAlquimica?: { elemento: Elemento; ateTick: number };
 }
 
 export function clonarAlquimico(a: EstadoAlquimico): EstadoAlquimico {
-  return { ...a, ...(a.natureza && { natureza: { ...a.natureza } }) };
+  return { ...a, ...(a.natureza && { natureza: { ...a.natureza } }), ...(a.armaAlquimica && { armaAlquimica: { ...a.armaAlquimica } }) };
 }
 
 /** `balance.circulosAlquimicos`. */
@@ -119,7 +123,7 @@ export interface RegrasCirculos {
   mistura: { secundarioPct: number; parPct: number; maxElementos: number };
   sustento: { reducaoPct: number; curaVidaPerdidaPct: number; curaIntervaloMs: number; alimentaPeso: number; alimentaPorSegundo: number };
   escudo: { porCargaPct: number; duracaoMs: number };
-  liberar: { estadoSecundarioMs: number };
+  liberar: { estadoSecundarioMs: number; vazioPct: number };
   espelho: { espessuraInicial: number; gastoPorTiro: number; empurrao: number };
   refracao: { guardadosPorCarga: number };
   condensacao: { porDosePct: number };
@@ -127,6 +131,10 @@ export interface RegrasCirculos {
   veu: { chefeRaio: number; emboscadaRaio: number; emboscadaPct: number; porTerreno: Partial<Record<string, Elemento>> };
   prata: { lentidaoPct: number; lentidaoMs: number; rastroMs: number; ligadoMs: number };
   coagula: { alimentaPeso: number };
+  /** A ultimate: quanto depois da primeira liberação vem a segunda (a Transmutação Total libera duas vezes). */
+  transmutacaoTotal: { segundaMs: number };
+  /** O Artífice: quanto dura o elemento do frasco na arma dos aliados de dentro. */
+  artifice: { armaMs: number };
 }
 
 export function lerCirculo(l: Leitor, v: unknown): DefinicaoCirculo | undefined {

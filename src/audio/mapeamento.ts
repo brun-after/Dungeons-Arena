@@ -40,6 +40,9 @@ export const SONS = [
   'golpe_mordida', 'golpe_garra', 'golpe_garra_pesada', 'golpe_gosma', 'golpe_sombra',
   // O acerto da flecha (e da seta da besta): o baque surdo, um pouco mais agudo que o dos mortos.
   'golpe_flecha',
+  // Marco 60 (05/12/2026, D-215): o Alquimista (tools/audio/alquimia.py): o frasco que quebra, o giz do círculo e o
+  // acorde que se resolve ao liberar.
+  'alq_vidro', 'alq_giz', 'alq_acorde',
 ] as const;
 export type SomId = (typeof SONS)[number];
 
@@ -80,6 +83,8 @@ export function somDaHabilidade(h: Pick<Habilidade, 'id' | 'tipoAtaque' | 'polit
   if (h.formulaCura !== null && h.politicaImpacto === 'proprio') return 'cura';
   // 05/11/2026: o básico se repete a cada segundo e meio; o som do elemento (as trevas duram 3 a 4 s) fica para as
   // habilidades. 06/11/2026: o básico mágico é um zunido; o físico segue o som da arma.
+  // D-215: o frasco do Alquimista quebra (o básico e as skills de frasco).
+  if (h.id.startsWith('frasco_')) return 'alq_vidro';
   if (basico && h.tipoAtaque === 'magico') return 'zunido';
   const necro = basico ? null : somDoNecromante(h);
   if (necro) return necro;
@@ -204,6 +209,12 @@ export function sonsDoEvento(
       return [{ som: 'explosao', origemId: ev.id }];
     case 'invocacaoCurou':
       return [{ som: 'cura', origemId: ev.donoId }];
+    // D-215: o giz ao inscrever, o vidro do frasco que chega ao centro e o acorde ao liberar (vazio, só o vidro).
+    case 'circulo':
+      if (ev.fase === 'inscrito' && ev.deX === undefined) return [{ som: 'alq_giz', origemId: ev.donoId }];
+      if (ev.fase === 'alimentado' && (ev.peso ?? 0) >= 1) return [{ som: 'alq_vidro', origemId: ev.donoId }];
+      if (ev.fase === 'liberado') return [{ som: (ev.peso ?? 0) > 0 ? 'alq_acorde' : 'alq_vidro', origemId: ev.donoId }];
+      return [];
     default:
       return [];
   }

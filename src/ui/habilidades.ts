@@ -201,13 +201,16 @@ export function criarBarraHabilidades(
     atualizar: (estado) => {
       for (const item of botoes) {
         const s = estado(item.h);
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}`;
+        // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}`;
         if (chave === item.ultimo) continue;
-        const iconeAntes = item.ultimo.split('/')[2] ?? '';
+        const [, , iconeAntes = '', , dicaAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
         if ((s.icone ?? '') !== iconeAntes) {
           item.b.querySelector('.icone')?.replaceChildren(icone(s.icone ?? item.h.icone));
           item.b.dataset.modo = s.icone ?? '';
+        }
+        if ((s.dica ?? '') !== dicaAntes) {
           item.b.title = s.dica ?? '';
           if (s.dica) item.b.setAttribute('aria-description', s.dica);
           else item.b.removeAttribute('aria-description');
