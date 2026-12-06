@@ -128,11 +128,11 @@ const CIRCULOS: Readonly<Record<Exclude<Extract<AssinaturaVisual, `circulo_${str
   circulo_condensacao: circulo(0x7ac8e8, -1, (c, a, cor) => {
     cair(c, a.ate, 'gota_viva', cor, { altura: 3.5, ms: 240, tamanho: 1.2 * a.escala, aoChegar: () => { ondaDeChoque(c, a.ate, cor, 1.4 * a.escala, 380); c.tremor('leve'); } });
   }, [respingos(8, 0x9ad8f0)]),
-  // Petrificação: as rachaduras sobem pelas pernas.
-  circulo_petrificacao: circulo(0xb08a5a, 1, (c, a, cor) => {
-    c.marca('rachadura', a.ate.x, a.ate.y, 0x5a4636, 0.8, 900);
-    tween(c, { textura: 'rocha', de: a.ate, s: [0.3, 0.6], a: [1, 0], cor, ms: 420, subir: -12 });
-  }, [em({ textura: 'rocha', quantidade: 4, vidaMs: [450, 700], velocidade: [80, 160], direcao: 'cima', abertura: 1.1, gravidade: 620, escala: [0.26, 0.18], alpha: [1, 0.7], raio: 6, cor: 0x8a7258, giro: [-6, 6] })]),
+  // Petrificação (05/12/2026): sem terra; o corpo fica cinza pelo tempo da estátua (render/circulos-alquimicos.ts >
+  // pedraDe). No golpe, só o lampejo cinza e o pó claro de pedra.
+  circulo_petrificacao: circulo(0xb8b8b4, 1, (c, a, cor) => {
+    clarao(c, a.ate, cor, 0.9, 180);
+  }, [em({ textura: 'cinza', quantidade: 5, vidaMs: [400, 650], velocidade: [20, 60], direcao: 'cima', gravidade: 40, escala: [0.25, 0.12], alpha: [0.9, 0], raio: 6, cor: 0xc8c8c4 })]),
   // Inversão: dois anéis giram em sentidos opostos no alvo.
   circulo_inversao: circulo(0xe0a8f0, -1, (c, a, cor) => {
     for (const g of [1, -1]) tween(c, { textura: 'circulo_runico', de: a.ate, s: [0.9, 0.6], a: [0.9, 0], rot: [0, g * 2.4], cor: g > 0 ? cor : 0xa8f0e0, aditivo: true, ms: 380, noChao: true });

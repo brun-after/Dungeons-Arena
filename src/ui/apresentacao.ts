@@ -37,6 +37,21 @@ import { raioDaAura } from '../combat/ajustes-classes';
 import { marcoAMostra } from '../progression/dominio';
 import { EfeitosDeArma } from '../render/efeitos-arma';
 import type { AjusteVisual } from '../render/sprites';
+import type { CirculoAlquimico } from '../combat/circulos/tipos';
+import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { misturarCor } from '../render/decoracao';
+import { COR_DA_PEDRA, pedraDe } from '../render/circulos-alquimicos';
+
+/**
+ * D-215 (05/12/2026): o corpo que vira pedra fica cinza. Petrificado (`k` = 1), o filtro de pedra tira toda a cor
+ * (render/tom-dos-mortos.ts); nas doses (`k` < 1), a tinta vai acinzentando aos poucos.
+ */
+function comPedra(a: AjusteVisual | null, k: number): AjusteVisual | null {
+  if (k <= 0) return a;
+  const base = a ?? { alturaPx: 0, inclina: 0, escala: 1, tinta: null, quadro: null, zMais: 0 };
+  if (k >= 1) return { ...base, tinta: null, pedra: true };
+  return { ...base, tinta: misturarCor(base.tinta ?? 0xffffff, COR_DA_PEDRA, k) };
+}
 import { VooDoFalcao } from '../render/voo-falcao';
 import { golpeDaAcao } from '../render/golpe-visual';
 import { corDaFuria } from '../render/materiais';
@@ -146,6 +161,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
 
   const motor = new MotorAudio({ musica: prefs.volumeMusica, efeitos: prefs.volumeEfeitos, mudo: o.observador || prefs.mudo });
   const ehBasico = (id: string) => ctx.conteudo.definicoes.get(id)?.basico === true;
+  // D-215 (05/12/2026): as doses que fecham a estátua, por círculo da Petrificação (a skill compilada dele).
+  const quantidadeDaPedra = (c: CirculoAlquimico): number => resolverHabilidade(ctx, c.chave)?.circulo?.quantidade ?? 3;
   const som = ligarSom({ motor, bus: o.bus, estado: o.estado, idLocal, habilidades: o.habilidades,
     basico: ehBasico, timbre: timbrePeloEstado(ctx, o.estado, ehBasico), fase: ctx.fase });
   const particulas = new SistemaParticulas(palco.efeitos, palco.app.renderer, () => camera.projecaoAtual);
@@ -505,9 +522,9 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     // D-124: o corpo puxado, empurrado ou arremessado desliza em vez de pular.
     posicaoVisual: (base) => comVeiculo(deslizando(voo.posicao(base))),
     ajusteVisual: (e, agoraMs) => {
-      const a = corpoMovimento.ajusteForcado(e, agoraMs, o.estado()) ?? voo.ajuste(e, agoraMs) ?? corpoMovimento.ajuste(e, agoraMs, o.estado());
-      // Marco 44 (D-178): no escuro, o inimigo além da visão some.
       const estado = o.estado();
+      const a = comPedra(corpoMovimento.ajusteForcado(e, agoraMs, estado) ?? voo.ajuste(e, agoraMs) ?? corpoMovimento.ajuste(e, agoraMs, estado), pedraDe(estado, e, quantidadeDaPedra));
+      // Marco 44 (D-178): no escuro, o inimigo além da visão some.
       const v = alfaNoEscuro(ctx, estado, estado.entidades.find((x) => x.id === idLocal), e);
       if (v >= 1) return a;
       return a ? { ...a, alfa: (a.alfa ?? 1) * v } : { alturaPx: 0, inclina: 0, escala: 1, tinta: null, quadro: null, zMais: 0, alfa: v };

@@ -14,7 +14,7 @@ import type { PontoVisual } from '../../entities/entidade';
 import { COR_DA_RUNA } from './manifestacao-runa';
 import { cair, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
-import { cercar, emVolta, estourar, fechar, subir, type Gesto } from './gestos-base';
+import { emVolta, estourar, fechar, subir, type Gesto } from './gestos-base';
 import { sai } from './pincel';
 
 type EventoCirculo = Extract<EventoSimulacao, { t: 'circulo' }>;
@@ -24,6 +24,10 @@ const COR: Readonly<Record<TipoCirculo, number>> = {
   refracao: 0xd8e8ff, condensacao: 0x7ac8e8, petrificacao: 0xb08a5a, inversao: 0xe0a8f0, transposicao: 0xc8d3dc, espelho: 0xb8c4cc, natureza: 0x8fd16a,
 };
 const PRATA = 0xdfe8f0;
+/** As cores do prisma da Refração (a luz que se parte), do vermelho ao violeta. */
+const PRISMA = [0xff7a6b, 0xffc86b, 0xf4f08a, 0x8df0a0, 0x7ad8ff, 0xb59bff] as const;
+/** A pedra da Petrificação: o cinza claro do golpe que fecha em estátua. */
+const PEDRA = 0xb8b8b4;
 const NEUTRO = 0x9a9488;
 /** A carga que conta como "cheio" no desenho (a maior `cargaMax` dos círculos). */
 const CHEIO = 6;
@@ -38,7 +42,7 @@ function paleta(ev: EventoCirculo): number[] {
 const tinta = (cores: readonly number[], i: number): number => cores[i % cores.length] ?? 0xffffff;
 
 /** Uma peça que voa em arco de `de` a `para` (o frasco, o caco), com a sombra e o giro. */
-function emArco(c: CenaVfx, de: P, para: P, textura: 'frasco' | 'caco' | 'rocha', cor: number, ms: number, altura = 1.2, aoChegar?: () => void): void {
+function emArco(c: CenaVfx, de: P, para: P, textura: 'frasco' | 'caco' | 'rocha' | 'gota_viva', cor: number, ms: number, altura = 1.2, aoChegar?: () => void, tamanho = 0.55): void {
   c.tocar({
     ms,
     ...(aoChegar ? { aoFim: aoChegar } : {}),
@@ -48,7 +52,7 @@ function emArco(c: CenaVfx, de: P, para: P, textura: 'frasco' | 'caco' | 'rocha'
       const ar = c.tela(chao);
       const h = altura * 48 * 4 * t * (1 - t);
       p.desenhar('ponto', s.x, s.y, { sx: 0.35, sy: 0.15, alpha: 0.35, cor: 0x1c1a14 });
-      p.desenhar(textura, ar.x, ar.y - h, { sx: 0.55, sy: 0.55, alpha: 1, rot: t * 9, cor });
+      p.desenhar(textura, ar.x, ar.y - h, { sx: tamanho, sy: tamanho, alpha: 1, rot: t * 9, cor });
     },
   });
 }
@@ -82,6 +86,36 @@ const alimentar = (ev: EventoCirculo): Gesto => (c, g) => {
   if (!forte) fechar(c, g.em, 'cintilar', cor, 4, ev.raio + 0.5, 320, 0.25);
 };
 
+/**
+ * A Refração responde (05/12/2026): o golpe entra no centro, o prisma gira e se parte; cada fragmento é um respingo do
+ * que foi lançado (a gota do líquido, na cor do golpe) que sai do centro em arco e respinga no hostil no tick em que o
+ * núcleo fere (`chegaEm`), com um caco de vidro que brilha junto.
+ */
+function refratar(ev: EventoCirculo, pos: (id: string) => PontoVisual | null): Gesto {
+  return (c, g) => {
+    const cor = corDe(ev);
+    // O prisma no centro: o losango de luz que gira e o clarão que se abre.
+    tween(c, { textura: 'hexagono', de: g.em, s: [0.3, 0.75], a: [1, 0], rot: [0, 2.6], cor: 0xffffff, aditivo: true, ms: 300, curva: sai });
+    clarao(c, g.em, cor, 0.9, 140);
+    emVolta(g.em, 0.5, 6, Math.random()).forEach((p, i) => {
+      tween(c, { textura: 'cintilar', de: g.em, para: p, s: [0.35, 0.1], a: [1, 0], cor: PRISMA[i % PRISMA.length] ?? cor, aditivo: true, ms: 220, curva: sai });
+    });
+    const ids = ev.alvos ?? [];
+    ids.forEach((id, i) => {
+      const p = pos(id);
+      if (!p) return;
+      const ms = Math.max(80, ((ev.chegaEm?.[i] ?? ev.tick + 6) - ev.tick) * DT_MS);
+      const brilho = PRISMA[(i * 2) % PRISMA.length] ?? cor;
+      emArco(c, g.em, p, 'gota_viva', cor, ms, 0.7, () => {
+        estourar(c, p, 'gota_viva', cor, 6, 0.55, 300, 0.25);
+        estourar(c, p, 'cintilar', brilho, 3, 0.4, 220, 0.2);
+        c.marca('poca_veneno', p.x, p.y, cor, 0.35, 500, true);
+      }, 0.42);
+      emArco(c, g.em, p, 'caco', brilho, ms, 0.9, undefined, 0.3);
+    });
+  };
+}
+
 /** O efeito final, um por tipo; `k` vai de 0 (vazio) a 1 (cheio). */
 function liberar(ev: EventoCirculo, pos: (id: string) => PontoVisual | null): Gesto {
   return (c, g) => {
@@ -104,12 +138,19 @@ function liberar(ev: EventoCirculo, pos: (id: string) => PontoVisual | null): Ge
     });
     switch (ev.tipo) {
       case 'refracao': {
-        // Os fragmentos guardados saem todos de uma vez, em volta, e os que têm alvo voam até ele.
-        const n = Math.round(6 + 12 * k);
-        emVolta(g.em, ev.raio + 1.5 + k, n, Math.random()).forEach((p, i) => {
-          tween(c, { textura: 'estilhaco', de: g.em, para: p, s: [0.5, 0.25], a: [1, 0], rot: [0, 8], cor: tinta(cores, i), aditivo: true, ms: 300, atrasoMs: (i % 4) * 25, curva: sai });
+        // O prisma grande gira, se carrega e estoura: os fragmentos guardados saem todos de uma vez, em volta, nas
+        // faixas do prisma alternadas com as cores da mistura, e os que têm alvo voam até ele deixando o fio de luz.
+        tween(c, { textura: 'hexagono', de: g.em, s: [0.6, 1.4 + k], a: [1, 0], rot: [0, 5], cor: 0xffffff, aditivo: true, ms: 380, curva: sai });
+        const n = Math.round(6 + 14 * k);
+        emVolta(g.em, ev.raio + 1.5 + 1.5 * k, n, Math.random()).forEach((p, i) => {
+          const faixa = i % 2 ? (PRISMA[i % PRISMA.length] ?? cor) : tinta(cores, i);
+          tween(c, { textura: 'estilhaco', de: g.em, para: p, s: [0.55, 0.25], a: [1, 0], rot: [0, 8], cor: faixa, aditivo: true, ms: 320, atrasoMs: 120 + (i % 4) * 25, curva: sai });
         });
-        alvos.forEach((p, i) => { tween(c, { textura: 'estilhaco', de: g.em, para: p, s: [0.6, 0.4], a: [1, 0.7], rot: [0, 6], cor: tinta(cores, i), aditivo: true, ms: 220, atrasoMs: i * 40 }); });
+        alvos.forEach((p, i) => {
+          const faixa = PRISMA[i % PRISMA.length] ?? cor;
+          tween(c, { textura: 'feixe', de: g.em, para: p, s: [0.3, 0.1], a: [0.7, 0], cor: faixa, aditivo: true, ms: 260, atrasoMs: 120 + i * 35 });
+          tween(c, { textura: 'estilhaco', de: g.em, para: p, s: [0.65, 0.45], a: [1, 0.8], rot: [0, 6], cor: faixa, aditivo: true, ms: 200, atrasoMs: 120 + i * 35, aoFim: () => { estourar(c, p, 'cintilar', faixa, 5, 0.5, 260, 0.3); } });
+        });
         break;
       }
       case 'condensacao': {
@@ -121,11 +162,11 @@ function liberar(ev: EventoCirculo, pos: (id: string) => PontoVisual | null): Ge
         break;
       }
       case 'petrificacao': {
-        // A pedra brota em anel e sobe por quem estava preso: a estátua racha e desmancha.
-        cercar(c, g.em, 'rocha', 0x8a7258, Math.round(5 + 7 * k), ev.raio + 0.2, 0.6 + 0.6 * k, 900);
+        // 05/12/2026: sem a terra; quem estava dentro vira estátua (o corpo fica cinza pelo tempo do estado,
+        // render/circulos-alquimicos.ts > pedraDe). Aqui, só o lampejo cinza que fecha a pedra e o pó claro que assenta.
         for (const p of alvos) {
-          tween(c, { textura: 'rocha', de: p, s: [0.4, 1 + 0.4 * k], sy: [0.3, 1.4 + 0.5 * k], a: [1, 0], cor: 0x9a8268, ms: 900, subir: -8 });
-          c.marca('rachadura', p.x, p.y, 0x5a4636, 0.8 + 0.4 * k, 1400);
+          clarao(c, p, PEDRA, 1 + 0.5 * k, 220);
+          estourar(c, p, 'cinza', PEDRA, 6, 0.5, 420, 0.3);
         }
         break;
       }
@@ -181,6 +222,7 @@ export function gestoDoCirculo(ev: EventoCirculo, pos: (id: string) => PontoVisu
       estourar(c, em, 'gota_viva', PRATA, 4, 0.5, 260, 0.25);
     };
     case 'trocou': return (c, g) => { orbitar(c, () => g.em, 'gota_viva', PRATA, { n: 6, raio: ev.raio + 0.5, ms: 500, voltas: 1, tamanho: 0.35, aditivo: true }); };
-    case 'resposta': return (c, g) => { tween(c, { textura: 'circulo_runico', de: g.em, s: [ev.raio * 1.6, ev.raio * 2.2 + 1], a: [0.5, 0], cor: corDe(ev), aditivo: true, ms: 240, noChao: true }); };
+    case 'resposta': if (ev.tipo === 'refracao') return refratar(ev, pos);
+      return (c, g) => { tween(c, { textura: 'circulo_runico', de: g.em, s: [ev.raio * 1.6, ev.raio * 2.2 + 1], a: [0.5, 0], cor: corDe(ev), aditivo: true, ms: 240, noChao: true }); };
   }
 }

@@ -11,7 +11,7 @@ import { vivo, type Entidade } from '../../entities/entidade';
 import { podeFerir } from '../../modos/relacao';
 import type { Habilidade } from '../habilidades';
 import { circuloDaSkill, circuloMirado, golpeQueAlimenta, regrasDosCirculos } from './nucleo';
-import { alimentar, apagar, liberar } from './respostas';
+import { alimentar, apagar, chegarRespingos, liberar } from './respostas';
 import { renovarGraca } from './sustento';
 import { dentroDoCirculo, segmentoCruza, type CirculoAlquimico } from './tipos';
 
@@ -62,6 +62,7 @@ export function aoUsarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimulac
 /** A cópia do círculo para a segunda liberação (clone explícito: a mistura, as doses e a força, sem o par nem a ligação). */
 function ecoDoCirculo(estado: EstadoJogo, c: CirculoAlquimico, tick: number): CirculoAlquimico {
   const eco: CirculoAlquimico = { ...c, id: novoId(estado), mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: [], fonte: { ...c.fonte }, liberarNoTick: tick, ateTick: Math.max(c.ateTick, tick + 1) };
+  delete eco.respingos;
   delete eco.parId;
   delete eco.ligadoA;
   delete eco.ligadoAteTick;
@@ -77,7 +78,7 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
     if (!noChao(c)) continue;
     const dono = estado.entidades.find((e) => e.id === c.donoId);
     if (!dono || !vivo(dono)) {
-      apagar(estado, c, saida);
+      apagar(estado, ctx, c, saida);
       continue;
     }
     const chegam = c.pendentes.filter((p) => p.tick <= estado.tick);
@@ -86,12 +87,13 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
       for (const p of chegam) if (noChao(c)) alimentar(estado, ctx, c, p, saida);
     }
     if (!noChao(c)) continue;
+    chegarRespingos(estado, ctx, c, saida);
     if (c.liberarNoTick !== undefined && c.liberarNoTick <= estado.tick) {
       liberar(estado, ctx, c, saida);
       continue;
     }
     if (c.ateTick <= estado.tick) {
-      apagar(estado, c, saida);
+      apagar(estado, ctx, c, saida);
       continue;
     }
     renovarGraca(estado, ctx, dono);

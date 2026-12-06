@@ -13,7 +13,10 @@ import { ticksDe } from '../../src/core/tempo';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { basicoElemental } from '../../src/combat/movimento-extras';
-import { processarRiosDePrata } from '../../src/combat/movimento-alquimista';
+import { processarRiosDePrata, usarMovimentoAlquimico, type FerramentasDoMovimento } from '../../src/combat/movimento-alquimista';
+import type { ParametrosMovimento } from '../../src/combat/movimentos-dados';
+import { pedraDe } from '../../src/render/circulos-alquimicos';
+import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { dentroDoAlcance } from '../../src/ui/alvo-suporte';
 import { ptBR } from '../../src/i18n/pt-BR';
@@ -176,5 +179,82 @@ describe('círculos do Alquimista', () => {
     a.estado.tick += ticksDe(p.rastroMs) + 1;
     processarRiosDePrata(a.estado, ctx, []);
     expect(j.alquimia.rio).toBeUndefined();
+  });
+
+  it('a Refração fere com o respingo só quando ele chega ao hostil', () => {
+    const a = arena([{ x: 9, y: 5 }]);
+    const c = inscrever(a, 'circulo_refracao', { x: 6, y: 5 });
+    const saida: EventoSimulacao[] = [];
+    alimentar(a.estado, ctx, c, { tick: a.estado.tick, peso: 1, partes: ['fogo'], origemId: 'j', direta: true }, saida);
+    expect(saida.filter((e) => e.t === 'impacto')).toHaveLength(0);
+    const resposta = saida.find((e) => e.t === 'circulo' && e.fase === 'resposta');
+    expect(resposta?.t === 'circulo' && resposta.chegaEm?.length).toBe(3);
+    expect(c.respingos?.every((r) => r.tick > a.estado.tick)).toBe(true);
+    a.eventos.length = 0;
+    a.ticks(ticksDe(600));
+    expect(a.de('impacto').filter((e) => e.alvoId === 'b0' && e.dano > 0).length).toBe(3);
+    expect(c.respingos).toBeUndefined();
+  });
+
+  describe('Solve et Coagula só entre os círculos', () => {
+    const def = obter(CONTEUDO.movimentos.get('alquimista')?.find((m) => m.id === 'solve_et_coagula'), 'solve');
+    const params = { alcance: 6, velocidade: 14 } as ParametrosMovimento;
+    function usar(a: ReturnType<typeof arena>, mira: { x: number; y: number }) {
+      const recusas: string[] = [];
+      const f: FerramentasDoMovimento = { gastar: () => true, recusar: (m) => { recusas.push(m); }, iniciar: () => undefined, destino: mira, mira, rumo: { dx: 1, dy: 0 } };
+      const saida: EventoSimulacao[] = [];
+      usarMovimentoAlquimico(a.estado, ctx, a.ent('j'), def, params, 6, f, saida);
+      return { recusas, saida };
+    }
+
+    it('sem círculo, recusa (não é um teleporte solto)', () => {
+      const a = arena([{ x: 9, y: 9 }]);
+      const r = usar(a, { x: 5, y: 5 });
+      expect(r.recusas).toEqual(['sem_circulo']);
+      expect(a.ent('j').x).toBe(2);
+    });
+
+    it('de fora, vai ao círculo a até 5 células e o libera na chegada; mais longe, recusa', () => {
+      const perto = arena([{ x: 9, y: 9 }]);
+      inscrever(perto, 'circulo_refracao', { x: 8, y: 5 });
+      const r = usar(perto, { x: 8, y: 5 });
+      expect(r.recusas).toEqual([]);
+      expect({ x: perto.ent('j').x, y: perto.ent('j').y }).toEqual({ x: 8, y: 5 });
+      expect(r.saida.some((e) => e.t === 'circulo' && e.fase === 'liberado')).toBe(true);
+      expect(perto.estado.circulos ?? []).toHaveLength(0);
+
+      const longe = arena([{ x: 9, y: 9 }]);
+      inscrever(longe, 'circulo_refracao', { x: 7, y: 3 });
+      longe.ent('j').x = 1;
+      longe.ent('j').y = 10;
+      expect(usar(longe, { x: 7, y: 3 }).recusas).toEqual(['circulo_longe']);
+    });
+
+    it('de dentro de um círculo, vai a outro a qualquer distância', () => {
+      const a = arena([{ x: 1, y: 1 }]);
+      inscrever(a, 'circulo_refracao', { x: 2, y: 5 });
+      a.ticks(ticksDe(400));
+      const j = a.ent('j');
+      j.x = 9;
+      j.y = 9;
+      inscrever(a, 'circulo_petrificacao', { x: 9, y: 9 });
+      j.x = 9;
+      j.y = 9;
+      const r = usar(a, { x: 2, y: 5 });
+      expect(r.recusas).toEqual([]);
+      expect({ x: j.x, y: j.y }).toEqual({ x: 2, y: 5 });
+      expect(a.estado.circulos?.map((c) => c.habilidadeId)).toEqual(['circulo_petrificacao']);
+    });
+  });
+
+  it('a pedra pinta o corpo: inteiro no petrificado, aos poucos com as doses', () => {
+    const a = arena([{ x: 6, y: 5 }]);
+    const b = a.ent('b0');
+    expect(pedraDe(a.estado, b, () => 3)).toBe(0);
+    const c = inscrever(a, 'circulo_petrificacao', { x: 6, y: 5 });
+    c.doses.b0 = 1.5;
+    expect(pedraDe(a.estado, b, () => 3)).toBeCloseTo(0.35);
+    b.efeitos.push({ ...construirEfeito('petrificado', { duracaoMs: 1000 }), ateTick: a.estado.tick + 60 } as (typeof b.efeitos)[number]);
+    expect(pedraDe(a.estado, b, () => 3)).toBe(1);
   });
 });

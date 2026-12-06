@@ -7025,6 +7025,14 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
   aliados de dentro o elemento do último frasco (`artifice.armaMs`).
 - O botão da skill com o círculo no chão mostra o Liberar e quanto ele já foi alimentado; a ficha ganhou os textos
   das melhorias dos cinco estilos (faltavam e derrubavam a aba).
+- (Mesma data, segunda rodada.) A Refração fere com o **respingo**: cada fragmento voa do centro ao hostil
+  (`refracao.velocidadeRespingo`) e só fere quando chega; os guardados têm teto (`guardadosPorCarga × cargaMax`). O
+  desenho é a gota do líquido lançado, em arco, que respinga no tick do dano, com o prisma girando no centro.
+- A Petrificação pinta de cinza: o petrificado (de qualquer origem) fica todo em pedra pelo tempo do estado (o filtro
+  de render/tom-dos-mortos.ts), e as doses vão acinzentando o corpo; sai a terra (rochas e rachaduras) do efeito.
+- O **Solve et Coagula só vai a um círculo próprio** e o libera na chegada. De fora de um círculo, alcança um a até
+  `coagula.alcanceSemCirculo` (5) células da borda; de dentro de um, vai a outro a qualquer distância. Sem círculo, é
+  recusado (deixou de ser um teleporte curto solto).
 
 ## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
 

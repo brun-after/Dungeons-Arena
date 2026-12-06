@@ -73,11 +73,22 @@ export interface CirculoAlquimico {
   pendentes: AlimentacaoPendente[];
   /** A força de quem inscreveu, congelada na inscrição (como a do solo): as respostas e o liberar ferem com ela. */
   fonte: FonteDoCirculo;
+  /** A Refração (05/12/2026): os respingos do golpe que voam do centro aos hostis e ferem quando chegam. */
+  respingos?: RespingoEmVoo[];
   /** Transmutação Total (05/12/2026): o eco do círculo liberado pela ultimate, que libera de novo neste tick. */
   liberarNoTick?: number;
 }
 
 export type FonteDoCirculo = Omit<FonteDeDano, 'id' | 'equipe'>;
+
+/** Um respingo da Refração no ar: o hostil, o tick em que chega, a força e o elemento do golpe que o soltou. */
+export interface RespingoEmVoo {
+  alvoId: EntidadeId;
+  tick: number;
+  pct: number;
+  elemento: Elemento | null;
+  indice: number;
+}
 
 /** Uma alimentação que ainda está no ar. */
 export interface AlimentacaoPendente {
@@ -127,13 +138,15 @@ export interface RegrasCirculos {
   escudo: { porCargaPct: number; duracaoMs: number };
   liberar: { estadoSecundarioMs: number; vazioPct: number };
   espelho: { espessuraInicial: number; gastoPorTiro: number; empurrao: number };
-  refracao: { guardadosPorCarga: number };
+  /** A Refração: os fragmentos guardados por carga e a velocidade do respingo (células por segundo). */
+  refracao: { guardadosPorCarga: number; velocidadeRespingo: number };
   condensacao: { porDosePct: number };
   /** O Véu: até onde o chefe de uma dimensão sente quem está vestido; a emboscada ao sair, pelo chão em que ele está. */
   veu: { chefeRaio: number; emboscadaRaio: number; emboscadaPct: number; porTerreno: Partial<Record<string, Elemento>> };
   /** O rio do Caminho de Prata: a lentidão nos hostis, quanto dura, a velocidade dos aliados e o pulso que aplica. */
   prata: { lentidaoPct: number; lentidaoMs: number; rastroMs: number; ligadoMs: number; aliadosPct: number; pulsoMs: number };
-  coagula: { alimentaPeso: number };
+  /** O Solve et Coagula: quanto o frasco dele alimenta e até onde vai sem partir de dentro de um círculo (células). */
+  coagula: { alimentaPeso: number; alcanceSemCirculo: number };
   /** A ultimate: quanto depois da primeira liberação vem a segunda (a Transmutação Total libera duas vezes). */
   transmutacaoTotal: { segundaMs: number };
   /** O Artífice: quanto dura o elemento do frasco na arma dos aliados de dentro. */
@@ -185,5 +198,5 @@ export function proporcoes(c: Pick<CirculoAlquimico, 'mistura'>): { parte: Parte
 
 /** Clone explícito de um círculo (estado só com dados). */
 export function clonarCirculo(c: CirculoAlquimico): CirculoAlquimico {
-  return { ...c, mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: c.pendentes.map((p) => ({ ...p, partes: [...p.partes] })), fonte: { ...c.fonte } };
+  return { ...c, mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: c.pendentes.map((p) => ({ ...p, partes: [...p.partes] })), fonte: { ...c.fonte }, ...(c.respingos && { respingos: c.respingos.map((r) => ({ ...r })) }) };
 }

@@ -101,17 +101,22 @@ function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
   const elemento = elementoDe(c, p);
   const pct = def.respostaPct * p.peso;
   const alvos: string[] = [];
+  const chegaEm: number[] = [];
   const origem = { id: c.donoId, x: c.x, y: c.y, habilidadeId: c.habilidadeId, acaoId: c.id };
   switch (def.tipo) {
     case 'refracao': {
       // Os fragmentos saem aos hostis mais perto (o mesmo pode levar mais de um, se for o único).
       const perto = hostisEm(estado, ctx, c, def.busca);
       const n = Math.max(1, Math.round(def.quantidade * p.peso));
-      c.guardado += r.refracao.guardadosPorCarga * p.peso;
+      // Os fragmentos guardados têm o teto da carga cheia (05/12/2026): alimentar além dela não acumula mais.
+      c.guardado = Math.min(r.refracao.guardadosPorCarga * c.cargaMax, c.guardado + r.refracao.guardadosPorCarga * p.peso);
+      // 05/12/2026: cada fragmento é um respingo do golpe que voa do centro até o hostil e só fere quando chega.
       for (let i = 0; i < n && perto.length > 0; i++) {
         const alvo = perto[i % perto.length] as Entidade;
-        golpe(estado, ctx, c, alvo, pct, elemento, i, saida);
+        const tick = estado.tick + Math.max(1, ticksDe((distanciaAoCentro(c, alvo) / r.refracao.velocidadeRespingo) * 1000));
+        (c.respingos ??= []).push({ alvoId: alvo.id, tick, pct, elemento, indice: i });
         alvos.push(alvo.id);
+        chegaEm.push(tick);
       }
       break;
     }
@@ -160,7 +165,20 @@ function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
       });
       break;
   }
-  if (alvos.length > 0 || c.tipo === 'condensacao' || c.tipo === 'espelho') eventoDoCirculo(estado, c, 'resposta', saida, { elemento, alvos, peso: p.peso });
+  if (alvos.length > 0 || c.tipo === 'condensacao' || c.tipo === 'espelho') eventoDoCirculo(estado, c, 'resposta', saida, { elemento, alvos, peso: p.peso, ...(chegaEm.length > 0 && { chegaEm }) });
+}
+
+/** Os respingos da Refração que chegaram (todos, com `todos`: o círculo vai sair do chão) ferem quem ainda está vivo. */
+export function chegarRespingos(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[], todos = false): void {
+  if (!c.respingos?.length) return;
+  const chegam = todos ? c.respingos : c.respingos.filter((r) => r.tick <= estado.tick);
+  if (chegam.length === 0) return;
+  c.respingos = todos ? [] : c.respingos.filter((r) => r.tick > estado.tick);
+  for (const r of chegam) {
+    const alvo = buscarEntidade(estado, r.alvoId);
+    if (alvo && vivo(alvo)) golpe(estado, ctx, c, alvo, r.pct, r.elemento, r.indice, saida);
+  }
+  if (c.respingos.length === 0) delete c.respingos;
 }
 
 /** A mistura no Liberar: o dominante, os secundários (com a proporção) e as partes para o desenho. */
@@ -178,6 +196,7 @@ function misturaDoLiberar(ctx: ContextoSimulacao, c: CirculoAlquimico): { domina
  * inscreveu ganha escudo pela carga, e a recarga cheia começa. O efeito final é do tipo.
  */
 export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
+  chegarRespingos(estado, ctx, c, saida, true);
   const def = resolverHabilidade(ctx, c.chave)?.circulo;
   const dono = buscarEntidade(estado, c.donoId);
   if (!def || !dono) {
@@ -292,7 +311,8 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
 }
 
 /** O círculo que o tempo apagou some sem o efeito final; a recarga cheia começa. */
-export function apagar(estado: EstadoJogo, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
+export function apagar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
+  chegarRespingos(estado, ctx, c, saida, true);
   eventoDoCirculo(estado, c, 'sumiu', saida);
   removerCirculo(estado, c);
 }

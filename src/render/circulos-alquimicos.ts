@@ -10,6 +10,7 @@
 import type { Graphics } from 'pixi.js';
 import { proporcoes, type CirculoAlquimico, type TipoCirculo } from '../combat/circulos/tipos';
 import type { EstadoJogo } from '../core/estado';
+import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 import { COR_DA_RUNA } from './vfx/manifestacao-runa';
@@ -135,6 +136,23 @@ export function desenharCirculosAlquimicos(g: Graphics, brilho: Graphics, v: Vis
       }
     }
   }
+}
+
+/** O cinza da pedra no corpo de quem a Petrificação pegou. */
+export const COR_DA_PEDRA = 0x8c8c88;
+
+/**
+ * Quanto do corpo já é pedra (05/12/2026), de 0 a 1: petrificado (o estado, de qualquer origem), inteiro pela duração;
+ * enquanto a Petrificação dá as doses, cresce com elas até `quantidade` (quem lê passa a de cada círculo).
+ */
+export function pedraDe(estado: EstadoJogo, e: Pick<Entidade, 'id' | 'efeitos'>, quantidade: (c: CirculoAlquimico) => number): number {
+  if (e.efeitos.some((f) => f.tipo === 'petrificado' && f.ateTick > estado.tick)) return 1;
+  let k = 0;
+  for (const c of estado.circulos ?? []) {
+    const dose = c.tipo === 'petrificacao' ? c.doses[e.id] : undefined;
+    if (dose) k = Math.max(k, Math.min(1, dose / Math.max(1, quantidade(c))) * 0.7);
+  }
+  return k;
 }
 
 /** O círculo do estado sob um ponto do chão (em células), o mais perto do centro; para o clique escolher. */

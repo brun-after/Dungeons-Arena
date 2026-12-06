@@ -72,7 +72,9 @@ export const textosMovimento = {
   'movimento.urso.texto': 'Monta o urso (ele precisa estar perto): 30% mais rápido, firme, aguentando 1 min 30 de fôlego cheio (2 min no nível 100). Cansado, ele te desce e descansa 1 min 30. A partir do nível 30, ele solta o seu elemento nos próximos golpes.',
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista.
   'movimento.solve_et_coagula': 'Solve et Coagula',
-  'movimento.solve_et_coagula.texto': 'Atira um frasco até o ponto mirado (6 células, mais 1 a cada 20 níveis), se desfaz e se refaz onde ele quebra; nada o fere no caminho. Cair dentro do próprio círculo o alimenta pela metade. A partir do nível 30, guarda 2 usos.',
+  'movimento.solve_et_coagula.texto': 'Só vai a um círculo seu: atira o frasco no círculo mirado (ou no mais perto da mira), se desfaz e se refaz no centro dele, e o círculo é liberado na chegada; nada o fere no caminho. De fora de um círculo, alcança um círculo a até 5 células; de dentro de um, vai a outro círculo seu a qualquer distância. A partir do nível 30, guarda 2 usos.',
+  'movimento.recusa.sem_circulo': 'Sem círculo seu no chão para ir',
+  'movimento.recusa.circulo_longe': 'Nenhum círculo seu a até 5 células: parta de dentro de um círculo para ir mais longe',
   'movimento.caminho_de_prata': 'Caminho de Prata',
   'movimento.caminho_de_prata.texto': 'Dentro de um círculo seu, com outro no chão: vai até o outro na hora e liga os dois por 6 s (cada golpe que alimenta um alimenta o outro). Fora: desliza no mercúrio por 10 células (mais 1 a cada 10 níveis), e quem está no caminho fica 40% mais lento por 1,5 s.',
   'movimento.vestir_filo': 'Vestir Filo',
