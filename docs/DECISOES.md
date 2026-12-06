@@ -7017,7 +7017,8 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
   o aro que acende, e um Liberar próprio de cada tipo, mais forte com a carga e nas cores da mistura.
 - Os movimentos têm desenho próprio: o Solve (o corpo se desfaz, o frasco voa, o vidro quebra e a matéria se junta),
   o Caminho de Prata (o deslize rente ao chão com o rio de mercúrio, sem a corda do Aventureiro; o fio entre dois
-  círculos) e o Vestir Filo (translúcido para os aliados, quase invisível para os outros, a ondulação no chão e a
+  círculos; o rio fica no chão por `prata.rastroMs`, e a cada `prata.pulsoMs` os aliados em cima ganham
+  `prata.aliadosPct` de velocidade e os hostis atolam) e o Vestir Filo (translúcido para os aliados, quase invisível para os outros, a ondulação no chão e a
   emboscada no material do terreno).
 - Sons sintetizados (tools/audio/alquimia.py): o vidro, o giz e o acorde que se resolve no Liberar.
 - A Transmutação Total libera cada círculo duas vezes (`transmutacaoTotal.segundaMs`), e o Artífice põe na arma dos

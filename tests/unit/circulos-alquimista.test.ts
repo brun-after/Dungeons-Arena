@@ -13,6 +13,7 @@ import { ticksDe } from '../../src/core/tempo';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { basicoElemental } from '../../src/combat/movimento-extras';
+import { processarRiosDePrata } from '../../src/combat/movimento-alquimista';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { dentroDoAlcance } from '../../src/ui/alvo-suporte';
 import { ptBR } from '../../src/i18n/pt-BR';
@@ -156,5 +157,24 @@ describe('círculos do Alquimista', () => {
     expect(chaves.length).toBeGreaterThan(5);
     const dicionario: Readonly<Record<string, string>> = ptBR;
     for (const c of chaves) expect(dicionario[`marco.${c}`], c).toBeTypeOf('string');
+  });
+
+  it('o rio do Caminho de Prata acelera os aliados em cima dele, atola os hostis e seca no fim', () => {
+    const a = arena([{ x: 7, y: 5 }]);
+    const classe = obter(CONTEUDO.classes.get('guerreiro'), 'guerreiro');
+    const aliado = criarJogador(classe, 'g', 5, 5, ctx.balance);
+    aliado.equipe = a.ent('j').equipe;
+    a.estado.entidades.push(aliado);
+    const j = a.ent('j');
+    const p = ctx.balance.circulosAlquimicos.prata;
+    a.estado.tick = ticksDe(p.pulsoMs) * 4;
+    j.alquimia = { rio: { celulas: [5, 6, 7].map((x) => ({ x, y: 5 })), ateTick: a.estado.tick + ticksDe(p.rastroMs) } };
+    processarRiosDePrata(a.estado, ctx, []);
+    expect(aliado.efeitos.some((f) => f.tipo === 'acelerado' && f.pct === p.aliadosPct)).toBe(true);
+    expect(a.ent('b0').efeitos.some((f) => f.tipo === 'atolado')).toBe(true);
+    expect(j.efeitos.some((f) => f.tipo === 'acelerado')).toBe(false);
+    a.estado.tick += ticksDe(p.rastroMs) + 1;
+    processarRiosDePrata(a.estado, ctx, []);
+    expect(j.alquimia.rio).toBeUndefined();
   });
 });
