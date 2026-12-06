@@ -131,7 +131,6 @@ describe('skin Mágico: a cartola', () => {
     c.quadro(3000);
     const a = obter(c.ajuste(), 'ajuste');
     expect(a.modelo).toBe('cartola');
-    expect(a.quadro).toBe(2);
     // a aba entra no alto da cabeça (0,91 célula de tela), descontada a elevação do modelo: abaixo do ombro do falcão
     expect(a.alturaPx).toBeCloseTo((0.91 - 0.094 * 0.8) * CELULA_PX, 0);
   });

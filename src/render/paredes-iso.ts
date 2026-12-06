@@ -17,7 +17,7 @@ import { FillPattern, Graphics, Matrix, type Container, type Texture } from 'pix
 import { ehPilar } from '../world/decoracao';
 import { chaoAberto, tipoEm, type Fase } from '../world/fase';
 import { CELULA_PX } from './camera-calculo';
-import { clarear, escurecer } from './modelos/svg';
+import { clarear, escurecer } from './tons';
 import { profundidade, type Projecao } from './projecao';
 import { temPeca } from './descidas-iso';
 import { celulasDaEscadaria } from '../world/escadaria';

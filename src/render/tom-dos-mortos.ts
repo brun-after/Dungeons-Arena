@@ -43,11 +43,8 @@ function aplicarTom(obj: Container, tom: number | null): void {
   else if (!ativo && tem) obj.filters = [];
 }
 
-/**
- * A cor da invocação no corpo: o tom único dos mortos (filtro) ou a tinta comum. O rig só recebe a tinta quando há
- * uma (ele tem a própria cor por baixo).
- */
-export function pintarInvocacao(partes: readonly (Container | null | undefined)[], rig: Container | null | undefined, tinta: number | null, ossuario = false, pedra = false): void {
+/** A cor da invocação no corpo: o tom único dos mortos (filtro) ou a tinta comum. */
+export function pintarInvocacao(partes: readonly (Container | null | undefined)[], tinta: number | null, ossuario = false, pedra = false): void {
   // D-215: a estátua vale sobre qualquer outra cor (é o estado da vez).
   const tom = pedra ? TOM_DA_PEDRA : tinta === TOM_DOS_MORTOS || (ossuario && tinta === TOM_DO_OSSUARIO) ? tinta : null;
   const comum = tom !== null ? null : tinta;
@@ -56,8 +53,4 @@ export function pintarInvocacao(partes: readonly (Container | null | undefined)[
     p.tint = comum ?? 0xffffff;
     aplicarTom(p, tom);
   }
-  if (!rig) return;
-  if (comum !== null) rig.tint = comum;
-  else if (tom !== null) rig.tint = 0xffffff;
-  aplicarTom(rig, tom);
 }

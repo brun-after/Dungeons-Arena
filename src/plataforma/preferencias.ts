@@ -4,8 +4,8 @@
 // dois, valem só nesta sessão. Falha de armazenamento nunca quebra o jogo.
 // Marco 12 (14/10/2026): gráficos, áudio, câmera e acessibilidade, sempre normalizados (valor fora do
 // esperado volta ao padrão).
-// Marco 13 (14/10/2026): visão (de cima ou isométrica) e a aparência do personagem por imagem (sentido e
-// tamanho neste aparelho, D-058). A imagem em si fica no store `perfil` (plataforma/token.ts).
+// Marco 13 (14/10/2026): visão (de cima ou isométrica). 06/12/2026: a imagem própria do personagem (D-058) saiu com o
+// desenho 2D.
 // Marco 20 (21/10/2026, D-087): modo de desempenho (teto de fps, escala da resolução, medidor) e o servidor da rede
 // local escolhido neste aparelho (o app Android não tem barra de endereço para o `?servidor=`).
 
@@ -23,8 +23,6 @@ export type MovimentoReduzido = 'sistema' | 'sempre' | 'nunca';
 export type EscolhaFps = 'auto' | '60' | '30';
 /** Escala da resolução do palco; `auto`: média no toque, alta no desktop. */
 export type EscolhaResolucao = 'auto' | 'alta' | 'media' | 'baixa';
-/** Para onde a imagem do personagem olha no arquivo original. */
-export type SentidoToken = 'direita' | 'esquerda';
 
 /** Marco 26 (D-107): WASD (direções de tela) ou EWAS (a inclinação do isométrico). */
 export type TeclasMovimento = 'wasd' | 'ewas';
@@ -48,9 +46,6 @@ export interface Preferencias {
   /** Escala da interface, de 0,8 a 1,5 (§5.4). */
   escalaInterface: number;
   movimentoReduzido: MovimentoReduzido;
-  sentidoToken: SentidoToken;
-  /** Tamanho do personagem neste aparelho, de 0,8 a 1,3 (§2.16). */
-  tamanhoToken: number;
   /** Ajuste de 15/10/2026 (D-060): desenhar as células exatas das áreas por cima da mancha. */
   areaExata: boolean;
   /** Marco 11A (D-066): as fases geradas seguem o estilo aprendido no editor deste aparelho (opcional). */
@@ -100,8 +95,6 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   mudo: false,
   escalaInterface: 1,
   movimentoReduzido: 'sistema',
-  sentidoToken: 'direita',
-  tamanhoToken: 1,
   areaExata: false,
   estiloNasGeradas: false,
   fps: 'auto',
@@ -143,8 +136,6 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
     mudo: booleano(d.mudo, PADRAO.mudo),
     escalaInterface: numeroEntre(d.escalaInterface, 0.8, 1.5, PADRAO.escalaInterface),
     movimentoReduzido: opcao(d.movimentoReduzido, ['sistema', 'sempre', 'nunca'] as const, PADRAO.movimentoReduzido),
-    sentidoToken: opcao(d.sentidoToken, ['direita', 'esquerda'] as const, PADRAO.sentidoToken),
-    tamanhoToken: numeroEntre(d.tamanhoToken, 0.8, 1.3, PADRAO.tamanhoToken),
     areaExata: booleano(d.areaExata, PADRAO.areaExata),
     estiloNasGeradas: booleano(d.estiloNasGeradas, PADRAO.estiloNasGeradas),
     sensibilidadeZoom: numeroEntre(d.sensibilidadeZoom, 0.25, 2, PADRAO.sensibilidadeZoom),

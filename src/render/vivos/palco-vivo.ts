@@ -108,7 +108,7 @@ for (const [id, k] of Object.entries(SKINS_VIVAS)) {
 /** A chave do palco da skin (só se existir o modelo e a skin for da classe), ou null. */
 export function chaveDaSkin(skin: string | null | undefined, classe: string): string | null {
   // Só no servidor de desenvolvimento: `&skin=<id>` veste a skin no jogador da classe dela, para revisar o visual.
-  skin ||= import.meta.env.DEV ? new URLSearchParams(location.search).get('skin') : null;
+  skin ||= import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('skin') : null;
   if (!skin) return null;
   const k = Object.hasOwn(SKINS_VIVAS, skin) ? SKINS_VIVAS[skin] : undefined;
   return k?.classe === classe && skinPorId(skin)?.classe === classe ? `skin:${skin}` : null;

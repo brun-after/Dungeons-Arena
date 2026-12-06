@@ -2,7 +2,6 @@
 // testáveis sem navegador. Os efeitos só leem o preset; a simulação nunca sabe da qualidade.
 //   mínimo -> sem partículas, luz, poeira, presets de impacto nem auras;
 //   baixo  -> poucas partículas, sem luz nem poeira;
-//   (mínimo e baixo usam um desenho só por token, sem as 18 tiras: o atalho de sprite, marco 13)
 //   médio  -> partículas, luz e presets de impacto;
 //   alto   -> tudo, inclusive poeira.
 // Degradação (com a escolha "automática"): buffer circular de 240 quadros, verificação a cada 5 s;
@@ -31,8 +30,6 @@ export interface PresetQualidade {
   auras: boolean;
   /** Animações decorativas de CSS (menu, pulsos de botão). */
   animacoesCss: boolean;
-  /** Caminhada por 18 tiras (§2.16); sem ela, um desenho só por token (atalho de sprite, marco 13). */
-  tiras: boolean;
   /**
    * Marco 31 (31/10/2026, D-130): a escuridão. `mapa` é o mapa de luz em render texture (as luzes recortam o escuro);
    * `vinheta`, um escuro pré-pintado em volta do jogador (barato, para o celular).
@@ -43,10 +40,10 @@ export interface PresetQualidade {
 }
 
 export const PRESETS_QUALIDADE: Readonly<Record<NivelQualidade, PresetQualidade>> = {
-  minimo: { particulas: 0, luz: false, poeira: false, impacto: false, auras: false, animacoesCss: false, tiras: false, escuridao: 'vinheta', soloEscala: 0.375 },
-  baixo: { particulas: 120, luz: false, poeira: false, impacto: true, auras: true, animacoesCss: false, tiras: false, escuridao: 'vinheta', soloEscala: 0.5 },
-  medio: { particulas: 300, luz: true, poeira: false, impacto: true, auras: true, animacoesCss: true, tiras: true, escuridao: 'mapa', soloEscala: 0.625 },
-  alto: { particulas: 600, luz: true, poeira: true, impacto: true, auras: true, animacoesCss: true, tiras: true, escuridao: 'mapa', soloEscala: 0.75 },
+  minimo: { particulas: 0, luz: false, poeira: false, impacto: false, auras: false, animacoesCss: false, escuridao: 'vinheta', soloEscala: 0.375 },
+  baixo: { particulas: 120, luz: false, poeira: false, impacto: true, auras: true, animacoesCss: false, escuridao: 'vinheta', soloEscala: 0.5 },
+  medio: { particulas: 300, luz: true, poeira: false, impacto: true, auras: true, animacoesCss: true, escuridao: 'mapa', soloEscala: 0.625 },
+  alto: { particulas: 600, luz: true, poeira: true, impacto: true, auras: true, animacoesCss: true, escuridao: 'mapa', soloEscala: 0.75 },
 };
 
 const ORDEM: readonly NivelQualidade[] = ['minimo', 'baixo', 'medio', 'alto'];
