@@ -36,6 +36,28 @@ jobs:
       - name: Testes de unidade e simulação
         run: npm test
 
+      - name: Build
+        run: npm run build
+
+      - name: Servidor empacotado
+        run: npm run build:server
+
+  # 06/12/2026 (D-215): o balanceamento em job próprio, em paralelo. Com o Alquimista (sexta classe), o simulador
+  # passou de 7 para 12 min e, somado aos testes e ao diagnóstico, estourava os 30 min do job de verificação.
+  balanceamento:
+    name: Balanceamento (metas e diagnóstico)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
       - name: Metas do simulador completo de balanceamento
         run: npm run balancear
 
@@ -53,12 +75,6 @@ jobs:
           path: ${{ runner.temp }}/balanceamento/
           if-no-files-found: warn
           retention-days: 7
-
-      - name: Build
-        run: npm run build
-
-      - name: Servidor empacotado
-        run: npm run build:server
 
   # Marco 32 (31/10/2026): o smoke passou de 20 min num runner só (WebGL por software, 1 worker) e estourava os
   # 30 min do job (no main também, depois do marco 31). Em 3 fatias paralelas, cada uma no seu runner.
