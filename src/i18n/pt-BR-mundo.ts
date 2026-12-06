@@ -187,6 +187,7 @@ export const textosMundo = {
   'mundo.recusa.masmorra_em_recarga': 'A recompensa desta dungeon ainda não voltou para você.',
   'mundo.recusa.mesmo_lugar': 'Você já está aqui.',
   'mundo.recusa.longe': 'Chegue mais perto.',
+  'mundo.recusa.sem_permissao': 'O dono deste acampamento ainda não liberou isso para você.',
   'mundo.recusa.escolta_falhou': 'Quem você escoltava caiu. A missão falhou.',
   'mundo.recusa.portal_dungeon': 'O Portal temporário não abre dentro de dungeons.',
   'mundo.recusa.portal_fechado': 'Este portal já se fechou.',

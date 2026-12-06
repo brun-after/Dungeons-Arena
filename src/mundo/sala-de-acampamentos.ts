@@ -14,15 +14,21 @@ import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { calendarioDaVila } from './ciclo';
 import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual } from './selos';
+import { pode, gastarParaManter } from './acampamento-party';
+import { aceitarMescla, convidarMescla, levantarAcampamento, mudarAcesso, partyNoTotem, reconciliarParty, type ConviteDeMescla, type JogadorNaSala, type SalaDaParty } from './acampamento-party-sala';
+import type { MotivoDoMundo } from './avisos';
+import { largarItem, largarPerto } from '../world/objetos';
+import type { ItemNaMochila } from '../entities/entidade';
 import { atingirDefesa, defenderAcampamento, simularAusencia } from './saques';
 import { acenderAcampamento, montarAcampamento, donoDoAcampamento } from './acampamento';
-import { acampamentoValido, acampamentosValidos, type CaixaAberta, avisoDaCaixa, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
+import { acampamentoValido, acampamentosValidos, type CaixaAberta, avisoDaCaixa, garantirAcampamento, registrarAcampamentos, sincronizarBarracas } from './acampamento-sala';
 import type { RegiaoDoMundo } from './reino';
 import type { Balcao } from './balcao';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo } from './avisos';
 import type { Lugar } from './lugares';
 import type { FichaDoMundo } from './ficha-mundo';
+import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { Presenca, OpcoesSalaMundo } from './sala-mundo';
 
 export interface RegistroDeAcampamentos {
@@ -38,6 +44,10 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   private readonly acampados: Map<string, RegistroDeAcampamentos>;
   protected readonly caixaSelecionada = new Map<string, { dono: string; objetoId: string; compartilhada: boolean }>();
   protected readonly presencas = new Map<EntidadeId, Presenca>();
+  /** D-216: os convites de mescla de acampamento em aberto (do convidado para o anfitrião). */
+  private readonly convitesDeMescla = new Map<string, ConviteDeMescla>();
+  /** D-216: quem pediu no totem para mudar o acampamento; o próximo « Acampar » (no prazo) leva o acampamento. */
+  private readonly mudancas = new Map<string, { a: AcampamentoDaFicha; expira: number }>();
 
   constructor(ctx: ContextoSimulacao, opcoes: OpcoesSala, estado: EstadoJogo, readonly lugar: Lugar, protected readonly opcoesMundo: OpcoesSalaMundo) {
     super(ctx, opcoes, estado);
@@ -60,6 +70,12 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     this.garantirAcampamentoDe(ficha, dono); // D-178
   }
 
+  /** D-216: a ficha viva de quem está na sala (a reservada é copiada na entrada). */
+  fichaDaIdentidade(identidade: string): FichaDoMundo | undefined {
+    for (const p of this.presencas.values()) if (p.identidade === identidade) return p.ficha;
+    return undefined;
+  }
+
   nivelAtual(identidade: string): number | undefined {
     const s = this.sessaoDaIdentidade(identidade);
     return s && buscarEntidade(this.estado, s.entidadeId)?.nivel;
@@ -74,11 +90,18 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     return membros.reduce((soma, e) => soma + e.nivel, 0) / membros.length;
   }
 
-  protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' | 'fila' }>): void {
+  protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' | 'fila' | 'acampamento' }>): void {
     switch (acao.a) {
       case 'acampar': {
+        const mudanca = this.mudancas.get(chaveDoDono(e));
+        this.mudancas.delete(chaveDoDono(e));
+        if (mudanca && mudanca.expira > this.opcoesMundo.agora()) {
+          if (!this.mudarAcampamento(e, p, mudanca.a)) this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
+          break;
+        }
         const eventos: EventoSimulacao[] = [];
-        if (!vivo(e) || !this.regiaoDe(e) || !montarAcampamento(this.estado, this.ctx, e, chaveDoDono(e), eventos, this.nivelDoAcampamento(p.identidade))) {
+        // D-216: com o acampamento guardado numa mescla, monta-se um novo só depois que ela acabar.
+        if (!vivo(e) || !this.regiaoDe(e) || acampamentosValidos(p.ficha, this.opcoesMundo.agora()).some(x => x.mesclado) || !montarAcampamento(this.estado, this.ctx, e, chaveDoDono(e), eventos, this.nivelDoAcampamento(p.identidade))) {
           this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
           break;
         }
@@ -92,39 +115,45 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       }
       case 'manter': {
         const acesso = this.acessoCaixa(e);
-        if (!acesso?.propria || !b) break;
+        // D-216: o membro com a gestão liberada mantém o acampamento do dono; trocar de baú é só do dono.
+        if (!acesso?.gere || !b) break;
         const trocaDeBau = acao.recurso === 'pessoal' || acao.recurso === 'party';
         if (acesso.totem ? trocaDeBau : !trocaDeBau) break;
+        if (trocaDeBau && !acesso.propria) break;
         const a = acesso.a;
         if (acao.recurso === 'acender' || acao.recurso === 'recolher') {
-          const fogo = this.estado.objetos.find(o => o.tipo === 'fogueira' && this.regiaoDe(o)?.id === a.regiao && donoDoAcampamento(o) === chaveDoDono(e));
+          const fogo = this.estado.objetos.find(o => o.tipo === 'fogueira' && this.regiaoDe(o)?.id === a.regiao && donoDoAcampamento(o) === acesso.dono);
           if (!fogo) break;
           const eventos: EventoSimulacao[] = [];
           if (acao.recurso === 'acender') {
-            if (!acenderAcampamento(this.estado, this.ctx, fogo, eventos, e)) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
+            if (!acenderAcampamento(this.estado, this.ctx, fogo, eventos, e, (n) => gastarParaManter(b.bolsa, a, chaveDoDono(e), 'lenha', n))) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
           } else if (fogo.valor !== 0 && fogo.valor <= this.estado.tick) {
             fogo.valor = 0;
-            eventos.push({ t: 'fogueiraRecolhida', tick: this.estado.tick, dono: chaveDoDono(e), x: fogo.x, y: fogo.y });
+            eventos.push({ t: 'fogueiraRecolhida', tick: this.estado.tick, dono: acesso.dono, x: fogo.x, y: fogo.y });
           }
           this.registrarMontagem(eventos);
         } else if (acao.recurso === 'party' && (e.grupo || a.compartilhado)) {
-          if (e.grupo && a.compartilhado?.grupo !== e.grupo && !a.compartilhado?.bau.itens.length) a.compartilhado = { grupo: e.grupo, usuarios: [chaveDoDono(e)], bau: { itens: [], ouro: 0 } };
+          // D-216: o baú da party guarda os acessos, as cotas e as barracas: muda só o grupo.
+          if (e.grupo) (a.compartilhado ??= { grupo: e.grupo, usuarios: [], bau: { itens: [], ouro: 0 } }).grupo = e.grupo;
           acesso.compartilhada = true;
         } else if (acao.recurso === 'pessoal') acesso.compartilhada = false;
         else if (!manterDefesa(b, a, acao.recurso)) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
         const selecao = this.caixaSelecionada.get(e.id);
         if (selecao) selecao.compartilhada = acesso.compartilhada;
-        this.avisar(s, avisoDaCaixa(b, acesso));
+        this.avisarCaixa(s, b, acesso);
         break;
       }
-      // 04/12/2026: reordenar ou apagar um selo da fila, só pelo totem do próprio acampamento.
+      // 04/12/2026: reordenar ou apagar um selo da fila, pelo totem (D-216: o dono ou quem tem a gestão).
       case 'fila': {
         const acesso = this.acessoCaixa(e);
-        if (!acesso?.propria || !acesso.totem || !b) break;
+        if (!acesso?.gere || !acesso.totem || !b) break;
         if (!mexerNaFila(b, acesso.a, acao.i, acao.tipo, acao.op === 'mover' ? acao.para : 'remover')) this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
-        this.avisar(s, avisoDaCaixa(b, acesso));
+        this.avisarCaixa(s, b, acesso);
         break;
       }
+      case 'acampamento':
+        this.acaoDaParty(s, e, p, b, acao);
+        break;
     }
   }
 
@@ -192,23 +221,174 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   protected acessoCaixa(e: Entidade): CaixaAberta | null {
+    const r = this.abrirCaixa(e);
+    return typeof r === 'string' ? null : r;
+  }
+
+  /** D-216: por que a caixa ou o totem não abre (a sala diz isso em vez de sempre « chegue mais perto »). */
+  protected motivoDaCaixa(e: Entidade): MotivoDoMundo {
+    const r = this.abrirCaixa(e);
+    return typeof r === 'string' ? r : 'longe';
+  }
+
+  /**
+   * A caixa ou o totem selecionado, se dá para usar. D-216: o membro da party usa o baú da party só com o acesso que o
+   * dono liberou, e o totem só com a gestão.
+   */
+  private abrirCaixa(e: Entidade): CaixaAberta | MotivoDoMundo {
     const sel = this.caixaSelecionada.get(e.id);
-    if (!vivo(e) || !sel) return null;
+    if (!vivo(e) || !sel) return 'longe';
     const caixa = this.estado.objetos.find(o => o.objetoId === sel.objetoId && (o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento'));
-    if (!caixa || Math.max(Math.abs(e.x - caixa.x), Math.abs(e.y - caixa.y)) > this.ctx.balance.economia.alcanceInteracao) return null;
+    if (!caixa || Math.max(Math.abs(e.x - caixa.x), Math.abs(e.y - caixa.y)) > this.ctx.balance.economia.alcanceInteracao) return 'longe';
     const regiao = this.regiaoDe(caixa);
-    if (!regiao) return null;
+    if (!regiao) return 'longe';
     const f = this.fichaDoDono(sel.dono);
     const a = f && acampamentoValido(f, this.opcoesMundo.agora(), regiao.id);
-    if (!a) return null;
+    if (!a) return 'longe';
     const registro = this.acampados.get(sel.dono);
-    if (registro?.salas.get(regiao.id) !== this.chaveDaSala) return null;
-    const propria = sel.dono === chaveDoDono(e);
-    if (!propria && caixa.tipo === 'totem_acampamento') return null;
-    if (!propria && (!sel.compartilhada || !e.grupo || a.compartilhado?.grupo !== e.grupo)) return null;
-    if (sel.compartilhada && !a.compartilhado) return null;
-    if (sel.compartilhada && a.compartilhado && !a.compartilhado.usuarios.includes(chaveDoDono(e))) a.compartilhado.usuarios.push(chaveDoDono(e));
-    return { a, propria, compartilhada: sel.compartilhada, totem: caixa.tipo === 'totem_acampamento' };
+    if (registro?.salas.get(regiao.id) !== this.chaveDaSala) return 'longe';
+    const quem = chaveDoDono(e);
+    const propria = sel.dono === quem;
+    const totem = caixa.tipo === 'totem_acampamento';
+    if (!propria) {
+      const daParty = !!e.grupo && a.compartilhado?.grupo === e.grupo;
+      if (!daParty || !pode(a, quem, false, totem ? 'gestao' : 'bau')) return 'sem_permissao';
+      sel.compartilhada = true;
+    }
+    if (sel.compartilhada && !a.compartilhado) return 'sem_permissao';
+    if (sel.compartilhada && a.compartilhado && !a.compartilhado.usuarios.includes(quem)) a.compartilhado.usuarios.push(quem);
+    return { a, propria, compartilhada: sel.compartilhada, totem, dono: sel.dono, gere: pode(a, quem, propria, 'gestao') };
+  }
+
+  /** O aviso da caixa ou do totem (D-216: o totem leva a party). */
+  protected avisarCaixa(s: Sessao, b: Balcao, acesso: CaixaAberta): void {
+    const aviso = avisoDaCaixa(b, acesso);
+    if (aviso.tipo === 'banco' && aviso.gestao) {
+      const party = partyNoTotem(this.salaDaParty(), acesso.dono, acesso.a, chaveDoDono(b.e), this.convitesDeMescla);
+      if (party) aviso.gestao.party = party;
+    }
+    this.avisar(s, aviso);
+  }
+
+  /** D-216: as ações da party pelo totem (acesso, mescla, levantar e mudar de lugar). */
+  private acaoDaParty(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampamento' }>): void {
+    const sala = this.salaDaParty();
+    const eu = sala.jogadores().find(j => j.e.id === e.id);
+    if (!eu || !b) return;
+    let motivo: MotivoDoMundo | null = null;
+    if (acao.op === 'aceitarMescla') motivo = aceitarMescla(sala, eu, acao.nome, this.convitesDeMescla);
+    else if (acao.op === 'recusarMescla') {
+      const convite = this.convitesDeMescla.get(eu.chave);
+      this.convitesDeMescla.delete(eu.chave);
+      if (convite) sala.avisar(convite.host, { tipo: 'chat', canal: 'sistema', de: '', texto: `${e.nome} recusou mesclar os acampamentos.` });
+    } else {
+      // O resto é do dono, pelo totem do próprio acampamento.
+      const acesso = this.acessoCaixa(e);
+      if (!acesso?.propria || !acesso.totem) { this.avisar(s, { tipo: 'recusa', motivo: acesso ? 'sem_permissao' : this.motivoDaCaixa(e) }); return; }
+      if (acao.op === 'acesso') motivo = mudarAcesso(sala, eu, acesso.a, acao.nome, acao.nivel);
+      else if (acao.op === 'mesclar') motivo = convidarMescla(sala, eu, acesso.a, acao.nome, this.convitesDeMescla);
+      else if (acao.op === 'levantar') {
+        levantarAcampamento(sala, eu, acesso.a);
+        this.caixaSelecionada.delete(e.id);
+        return;
+      } else {
+        // Mudar: o dono vai até o lugar novo e usa « Acampar » (dentro de 10 minutos).
+        this.mudancas.set(eu.chave, { a: acesso.a, expira: this.opcoesMundo.agora() + 600_000 });
+        this.avisar(s, { tipo: 'chat', canal: 'sistema', de: '', texto: 'Vá até o lugar novo e use Acampar: o acampamento inteiro vai junto.' });
+        return;
+      }
+      if (!motivo) this.avisarCaixa(s, b, acesso);
+    }
+    if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
+  }
+
+  /**
+   * D-216: muda o acampamento para onde o dono está (pedido no totem, feito no « Acampar »), sem perder nada: a fogueira (acesa ou não), o baú, os selos, a
+   * party e as barracas vão juntos. Recusa (e deixa onde estava) se ali não cabe.
+   */
+  private mudarAcampamento(e: Entidade, p: Presenca, a: AcampamentoDaFicha): boolean {
+    const dono = chaveDoDono(e), ref = `acampamento:${dono}`, regiao = this.regiaoDe(e);
+    if (!regiao || !vivo(e)) return false;
+    const antigos = this.estado.objetos.filter(o => o.ref === ref);
+    this.estado.objetos = this.estado.objetos.filter(o => o.ref !== ref);
+    const eventos: EventoSimulacao[] = [];
+    if (!montarAcampamento(this.estado, this.ctx, e, dono, eventos, a.nivelFogueira ?? e.nivel)) {
+      this.estado.objetos.push(...antigos);
+      return false;
+    }
+    this.estado.objetos = this.estado.objetos.filter(o => o.ref !== ref);
+    a.regiao = regiao.id;
+    this.registrarMontagem(eventos);
+    const registro = this.acampados.get(dono) ?? { identidade: p.identidade, ficha: p.ficha, salas: new Map<string, symbol>() };
+    registro.salas.set(regiao.id, this.chaveDaSala);
+    this.acampados.set(dono, registro);
+    this.garantirAcampamentoDe(p.ficha, dono);
+    // Quem tem barraca ou acampamento mesclado aqui renasce no lugar novo.
+    for (const m of [...Object.keys(a.compartilhado?.acessos ?? {}), ...(a.compartilhado?.mesclados ?? [])]) {
+      const f = this.fichaDoDono(m);
+      for (const ponto of [f?.barraca, ...(f ? acampamentosValidos(f, this.opcoesMundo.agora()).map(x => x.mesclado) : [])]) {
+        if (ponto?.dono === dono) Object.assign(ponto, { regiao: a.regiao, x: a.x, y: a.y });
+      }
+    }
+    const s = this.sessaoDaIdentidade(p.identidade);
+    if (s) this.avisarAcampamentos(s, p);
+    return true;
+  }
+
+  /** D-216: o que as regras da party precisam da sala. */
+  protected salaDaParty(): SalaDaParty {
+    const jogadores = (): JogadorNaSala[] => [...this.presencas].flatMap(([id, pr]) => {
+      const e = buscarEntidade(this.estado, id);
+      return e ? [{ e, ficha: pr.ficha, chave: chaveDoDono(e) }] : [];
+    });
+    const sessaoDe = (chave: string) => {
+      const j = jogadores().find(x => x.chave === chave);
+      const pr = j && this.presencas.get(j.e.id);
+      const s = pr && this.sessaoDaIdentidade(pr.identidade);
+      return s ? { s, pr } : undefined;
+    };
+    return {
+      estado: this.estado,
+      ctx: this.ctx,
+      agora: this.opcoesMundo.agora(),
+      jogadores,
+      fichaDoDono: (chave) => this.fichaDoDono(chave),
+      grupoAtual: (chave) => {
+        const j = jogadores().find(x => x.chave === chave);
+        if (j) return j.e.grupo ?? null;
+        const registro = this.acampados.get(chave);
+        return registro && this.opcoesMundo.grupoDoAcampado ? this.opcoesMundo.grupoDoAcampado(registro.identidade) : undefined;
+      },
+      garantir: (ficha, chave) => {
+        const pr = sessaoDe(chave)?.pr;
+        const registro = this.acampados.get(chave) ?? (pr ? { identidade: pr.identidade, ficha, salas: new Map<string, symbol>() } : undefined);
+        if (!registro) return;
+        for (const a of acampamentosValidos(ficha, this.opcoesMundo.agora())) {
+          if (this.lugar.tipo === 'mundo' || (this.lugar.tipo === 'regiao' && this.lugar.regiao.id === a.regiao)) registro.salas.set(a.regiao, this.chaveDaSala);
+        }
+        this.acampados.set(chave, registro);
+        this.garantirAcampamentoDe(ficha, chave);
+      },
+      tirarObjetos: (chave) => { this.estado.objetos = this.estado.objetos.filter(o => o.ref !== `acampamento:${chave}`); },
+      arrumarBarracas: (chave) => {
+        const f = this.fichaDoDono(chave);
+        const a = f && acampamentoValido(f, this.opcoesMundo.agora());
+        if (a) sincronizarBarracas(this.estado, this.ctx, a, chave);
+        else this.estado.objetos = this.estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || o.ref !== `acampamento:${chave}`);
+      },
+      largar: (ponto, itens) => { this.largarNoChao(ponto, itens); },
+      avisar: (chave, aviso) => { const x = sessaoDe(chave); if (x) this.avisar(x.s, aviso); },
+      avisarAcampamentos: (chave) => { const x = sessaoDe(chave); if (x) this.avisarAcampamentos(x.s, x.pr); },
+    };
+  }
+
+  /** D-216: o que sobrou ao levantar ou ao desfazer a party vira loot no chão (o que não achar chão se perde). */
+  private largarNoChao(ponto: Celula, itens: readonly ItemNaMochila[]): void {
+    const eventos: EventoSimulacao[] = [];
+    for (const i of itens) {
+      largarPerto(this.ctx, ponto.x, ponto.y, (x, y) => !this.estado.objetos.some(o => o.x === x && o.y === y) && largarItem(this.estado, i.itemId, x, y, eventos, i.qtd, undefined, i.ref));
+    }
+    if (eventos.length) this.transmitirEventos(eventos);
   }
 
   protected chegadaDaCidade(ponto: Celula | null): Celula | null {
@@ -281,6 +461,8 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   protected conferirDefesas(): void {
+    // D-216: quem saiu da party (ou cujo acampamento acabou) leva o que é seu e volta ao próprio acampamento.
+    reconciliarParty(this.salaDaParty());
     const pulsos: typeof this.eventosDoTick = [];
     const agora = this.opcoesMundo.agora();
     for (const fogo of this.estado.objetos.filter(o => o.tipo === 'fogueira' && o.ref?.startsWith('acampamento:'))) {

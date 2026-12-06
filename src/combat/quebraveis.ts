@@ -28,7 +28,7 @@ export function quebravelEm(estado: EstadoJogo, x: number, y: number, ctx?: Cont
   if (!ctx?.modo.acampamento || !ator || ator.controlador === 'ia') return;
   for (const fogo of estado.objetos) {
     const escudo = fogo.protecao;
-    if (!escudo || (!escudo.circulo && !escudo.selos.length) || Math.hypot(fogo.x - x, fogo.y - y) > 3 || aliadoDoEscudo(estado, fogo, ator)) continue;
+    if (!escudo || (!escudo.circulo && !escudo.selos.length) || Math.hypot(fogo.x - x, fogo.y - y) > (escudo.raio ?? 3) || aliadoDoEscudo(estado, fogo, ator)) continue;
     return fogo;
   }
   const f = ctx.fase;

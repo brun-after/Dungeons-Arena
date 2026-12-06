@@ -11,6 +11,7 @@
 
 import { LUGARES_DE_RENASCER, type LugarDeRenascer } from './renascer';
 import { ehObjeto } from '../core/validar';
+import { NIVEIS_DE_ACESSO, type NivelDeAcesso } from './acampamento-party';
 
 export type CanalDoChat ='local' | 'regiao' | 'grupo';
 export const CANAIS_DO_CHAT: readonly CanalDoChat[] = ['local', 'regiao', 'grupo'];
@@ -26,6 +27,13 @@ export type AcaoDoMundo =
   /** 04/12/2026: mexer na fila de selos pelo totem (a posição e o tipo que o jogador via). */
   | { a: 'fila'; op: 'mover'; i: number; para: number; tipo: string }
   | { a: 'fila'; op: 'remover'; i: number; tipo: string }
+  /**
+   * 06/12/2026 (D-216): o acampamento da party pelo totem: o dono libera o baú ou a gestão a um membro (pelo nome),
+   * convida a mesclar, levanta ou muda o acampamento de lugar; o convidado aceita ou recusa a mescla.
+   */
+  | { a: 'acampamento'; op: 'acesso'; nome: string; nivel: NivelDeAcesso }
+  | { a: 'acampamento'; op: 'mesclar' | 'aceitarMescla' | 'recusarMescla'; nome: string }
+  | { a: 'acampamento'; op: 'levantar' | 'mudar' }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
   /** 04/12/2026: as missões em andamento, de qualquer lugar (só leitura). */
   | { a: 'missao'; op: 'listar' }
@@ -88,6 +96,11 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   switch (v.a) {
     case 'acampar': return { a: 'acampar' };
     case 'manter': return id(v.recurso) ? { a: 'manter', recurso: v.recurso } : null;
+    case 'acampamento':
+      if (v.op === 'levantar' || v.op === 'mudar') return { a: 'acampamento', op: v.op };
+      if (!texto(v.nome) || typeof v.nome !== 'string' || v.nome.length === 0 || v.nome.length > 40) return null;
+      if (v.op === 'acesso') return umDe(NIVEIS_DE_ACESSO, v.nivel) ? { a: 'acampamento', op: 'acesso', nome: v.nome, nivel: v.nivel } : null;
+      return v.op === 'mesclar' || v.op === 'aceitarMescla' || v.op === 'recusarMescla' ? { a: 'acampamento', op: v.op, nome: v.nome } : null;
     case 'fila':
       if (!inteiro(v.i, 0, 999) || !id(v.tipo)) return null;
       if (v.op === 'remover') return { a: 'fila', op: 'remover', i: v.i, tipo: v.tipo };

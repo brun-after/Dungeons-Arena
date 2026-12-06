@@ -13,6 +13,7 @@ import { botao, comChave, linhaDeAcoes, paragrafo, subtitulo } from './mundo-dia
 import { duracaoLegivel } from './tempo';
 import { nomeDoElemento } from './descrever';
 import { icone } from './icones';
+import { desenharPartyNoTotem, type EstadoDaPartyNoTotem } from './party-no-totem';
 import './gestao-mundo.css';
 
 type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
@@ -24,6 +25,8 @@ export interface EstadoDoTotem {
   categoria: Categoria;
   /** O selo cujo "apagar" espera a confirmação (`posição:tipo`). */
   confirmando: string | null;
+  /** D-216: a confirmação de mudar ou levantar o acampamento. */
+  party: EstadoDaPartyNoTotem;
 }
 
 export interface OpcoesDoTotem {
@@ -36,7 +39,7 @@ export interface OpcoesDoTotem {
 }
 
 export function novoEstadoDoTotem(): EstadoDoTotem {
-  return { categoria: 'neutra', confirmando: null };
+  return { categoria: 'neutra', confirmando: null, party: { confirmando: null } };
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
@@ -166,7 +169,9 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   };
   for (const modo of CATEGORIAS) abas.append(comChave(botao(rotuloCategoria(modo), () => { escolher(modo); }), modo));
 
-  corpo.append(resumo, cabecalho, lista, subtitulo(t('totem.inscreverTitulo')), paragrafo(t('totem.inscreverDica')), abas, cartas);
+  // D-216: a party (acessos, mescla) e mudar ou levantar o acampamento, para o dono; para o membro, de quem é.
+  const party = desenharPartyNoTotem(gestao.party, ui.party, o.enviar, o.redesenhar);
+  corpo.append(resumo, cabecalho, lista, subtitulo(t('totem.inscreverTitulo')), paragrafo(t('totem.inscreverDica')), abas, cartas, party);
 
   // Os relógios: a fogueira e os prazos da fila correm enquanto o painel está aberto.
   const contar = () => {

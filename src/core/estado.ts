@@ -108,6 +108,8 @@ export type TipoObjeto =
   // Marco 44 (15/11/2026, D-178): a caixa do acampamento (`ref`: `acampamento:<dono>`; o conteúdo fica na ficha).
   | 'totem_acampamento'
   | 'caixa_acampamento'
+  // 06/12/2026 (D-216): a barraca de um integrante da party (`ref`: o acampamento; `inquilino`: de quem é).
+  | 'barraca_acampamento'
   // 16/11/2026 (D-184): a luz de XP do abate (`ref`: o dono, único que vê e pega; `valor`: o XP).
   | 'orbe_xp';
 
@@ -118,7 +120,11 @@ export type TipoObjeto =
 export interface ObjetoNoMundo {
   nivelFogueira?: number;
   impactoRunicoTick?: number;
-  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[] };
+  /** D-216: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */
+  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number };
+  /** D-216: de quem é a barraca (`barraca_acampamento`), e o nome que aparece. */
+  inquilino?: string;
+  nomeInquilino?: string;
   objetoId: string;
   tipo: TipoObjeto;
   x: number;

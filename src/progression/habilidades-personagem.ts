@@ -253,6 +253,18 @@ export function acelerarEstudo(e: Entidade, _ctx: ContextoSimulacao, tick: numbe
 export const velocidadeDoEstudo = (estudo: NonNullable<Entidade['bolsa']>['estudo']): number => (estudo?.velocidade12 ?? 12) / 12;
 export const ticksRestantesDoEstudo = (estudo: NonNullable<Entidade['bolsa']>['estudo']): number => estudo ? Math.ceil((estudo.restanteTicks * 12 - (estudo.fracao12 ?? 0)) / (estudo.velocidade12 ?? 12)) : 0;
 
+/**
+ * 06/12/2026 (D-216): dormir na barraca do acampamento faz o estudo andar `pct`% a mais pelo tempo dormido (`ticks`).
+ * O fim do estudo fica para o tique seguinte (`avancarEstudos`), que avisa a conclusão.
+ */
+export function acelerarEstudoPor(e: Entidade, ticks: number, pct: number): void {
+  const estudo = e.bolsa?.estudo;
+  if (!estudo || pct <= 0 || ticks <= 0) return;
+  const total = (estudo.fracao12 ?? 0) + Math.round((ticks * (estudo.velocidade12 ?? 12) * pct) / 100);
+  estudo.restanteTicks = Math.max(1, estudo.restanteTicks - Math.floor(total / 12));
+  estudo.fracao12 = total % 12;
+}
+
 /** Etapa do tick (D-068): o estudo anda um tick por tick de jogo, nos modos em que vale. */
 export function avancarEstudos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (!estudoAvanca(ctx.modo)) return;

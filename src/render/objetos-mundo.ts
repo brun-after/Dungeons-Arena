@@ -178,6 +178,22 @@ function fogueira(g: Graphics, cx: number, cy: number, tMs: number, acesa: boole
   if (acesa) chama(g, cx, cy - 1, 18, tMs);
 }
 
+/**
+ * 06/12/2026 (D-216): a barraca de um integrante da party: lona em A sobre duas varas, a porta aberta escura e as
+ * estacas. A cor da lona sai do nome de quem dorme nela (cada um reconhece a sua).
+ */
+function barraca(g: Graphics, cx: number, cy: number, inquilino: string): void {
+  const LONAS = [0x7a5a3a, 0x5d6b45, 0x6b4a5e, 0x4f5f73, 0x806b3f, 0x6e3f3a];
+  let h = 0;
+  for (const c of inquilino) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const lona = LONAS[h % LONAS.length] ?? 0x7a5a3a;
+  g.ellipse(cx, cy, 20, 7).fill({ color: 0x000000, alpha: 0.35 });
+  g.poly([cx - 18, cy, cx, cy - 24, cx + 18, cy]).fill(lona).stroke({ width: 1.2, color: 0x2a1c12 });
+  g.poly([cx - 6, cy, cx, cy - 13, cx + 6, cy]).fill(0x1a120c);
+  g.moveTo(cx, cy - 24).lineTo(cx, cy - 28).stroke({ width: 1.6, color: 0x4a2e1a });
+  g.moveTo(cx - 18, cy).lineTo(cx - 22, cy + 2).moveTo(cx + 18, cy).lineTo(cx + 22, cy + 2).stroke({ width: 1, color: 0x3a2516 });
+}
+
 function porta(g: Graphics, cx: number, cy: number): void {
   g.roundRect(cx - 9, cy - 22, 18, 22, 9).fill(0x1a120c).stroke({ width: 2, color: 0x6d5a40 });
   g.rect(cx - 9, cy - 2, 18, 2).fill(0x6d5a40);
@@ -194,6 +210,9 @@ export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number,
       return true;
     case 'tumulo':
       tumulo(g, cx, cy);
+      return true;
+    case 'barraca_acampamento':
+      barraca(g, cx, cy, o.inquilino ?? '');
       return true;
     case 'totem_acampamento':
       pedraDeSave(g, cx, cy, 0x88ffdb, pulso, tMs);

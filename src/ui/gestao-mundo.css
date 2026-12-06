@@ -88,3 +88,17 @@
 .barra-missao > span { display: block; height: 100%; background: linear-gradient(90deg, #a9773f, #f0c27a); }
 .missao-andamento.completa .barra-missao > span { background: linear-gradient(90deg, #6d9a49, #b6dc8b); }
 .missao-andamento .rodape-missao { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; font-size: .8rem; color: #b9a283; }
+
+/* — Party no totem (06/12/2026, D-216) — */
+.party-totem { display: grid; gap: .5rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #5d4430; }
+.aviso-party-totem { padding: .5rem .7rem; border: 1px solid var(--arena-borda); border-radius: .35rem; background: #28211e; }
+.membros-party-totem { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.membro-party-totem { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; padding: .5rem .6rem; border: 1px solid #5d4430; border-radius: .35rem; background: #221b18; }
+.membro-party-totem .nome-membro { display: flex; align-items: baseline; gap: .5rem; color: var(--arena-papel); }
+.etiqueta-membro { padding: 0 .4rem; border-radius: 1rem; border: 1px solid #8fb46a; font-size: .75rem; color: #b6dc8b; }
+.niveis-acesso { display: inline-flex; gap: .2rem; }
+.botao-selo.nivel-acesso { padding: 0 .55rem; }
+.botao-selo.nivel-acesso[aria-pressed=true] { background: #c39356; border-color: #f5cb86; color: #2a1a10; }
+.membro-vazio { color: #cbb593; font-size: .85rem; }
+.acoes-acampamento { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem; }
+.acoes-acampamento .botao-selo { padding: 0 .7rem; }

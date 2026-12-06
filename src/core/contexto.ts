@@ -515,7 +515,7 @@ export interface Balance {
     acampamento: {
       lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
       descansoMinS: number; marcaMin: number; bonusDanoPct: number; bonusMin: number; atraiChancePorMinPct: number;
-      atraiDistancia: [number, number];
+      atraiDistancia: [number, number]; /** D-216 (06/12/2026): a party no acampamento. */ party: { raioBase: number; raioPorBarraca: number; estudoDormindoPct: number; mesclaExpiraS: number };
     };
     ofertas: { periodoS: number; duracaoS: number; quantidade: number; centrais: string[]; avancadas: string[] };
     /**

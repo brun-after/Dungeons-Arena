@@ -41,6 +41,8 @@ export interface FichaDoMundo {
   /** Marco 44 (15/11/2026, D-178): a fogueira acesa onde renasce e a caixa dela (mundo/acampamento-sala.ts). */
   acampamento?: AcampamentoDaFicha;
   acampamentos?: AcampamentoDaFicha[];
+  /** D-216: a barraca no acampamento de outro membro da party (onde renasce quem não tem acampamento próprio ativo). */
+  barraca?: import('./acampamento-party').Mescla;
   ultimaAbertura?: number;
 }
 
@@ -92,6 +94,27 @@ function lerMissoes(v: unknown): FichaDoMundo['missoes'] {
 
 const numero = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
+/** D-216: o ponto no acampamento de outro membro (a mescla e a barraca). */
+function lerMescla(v: unknown): import('./acampamento-party').Mescla | undefined {
+  if (!ehObjeto(v) || typeof v.dono !== 'string' || typeof v.grupo !== 'string' || typeof v.regiao !== 'string') return undefined;
+  return { dono: v.dono, grupo: v.grupo, regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)) };
+}
+
+/** D-216: o campo só entra quando há valor (com `exactOptionalPropertyTypes`, ausente não é undefined). */
+function comMescla<K extends string>(chave: K, m: import('./acampamento-party').Mescla | undefined): Partial<Record<K, import('./acampamento-party').Mescla>> {
+  return m ? ({ [chave]: m } as Partial<Record<K, import('./acampamento-party').Mescla>>) : {};
+}
+
+/** D-216: o que é da party no acampamento (acessos, cotas, barracas e mesclados); o que vier torto some. */
+function lerDaParty(c: Record<string, unknown>): Partial<NonNullable<AcampamentoDaFicha['compartilhado']>> {
+  const texto = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80;
+  const acessos = ehObjeto(c.acessos) ? Object.fromEntries(Object.entries(c.acessos).filter((e): e is [string, 'bau' | 'gestao'] => e[1] === 'bau' || e[1] === 'gestao')) : {};
+  const cotas = ehObjeto(c.cotas) ? Object.fromEntries(Object.entries(c.cotas).flatMap(([quem, v]) => ehObjeto(v) ? [[quem, Object.fromEntries(Object.entries(v).flatMap(([k, n]) => inteiroNaoNegativo(n) > 0 ? [[k, inteiroNaoNegativo(n)]] : []))]] : [])) : {};
+  const barracas = (Array.isArray(c.barracas) ? c.barracas : []).flatMap((b) => ehObjeto(b) && texto(b.dono) && typeof b.nome === 'string' ? [{ dono: b.dono, nome: b.nome.slice(0, 40), dx: Math.max(-3, Math.min(3, Math.trunc(numero(b.dx)))), dy: Math.max(-3, Math.min(3, Math.trunc(numero(b.dy)))) }] : []);
+  const mesclados = (Array.isArray(c.mesclados) ? c.mesclados : []).filter(texto);
+  return { acessos, cotas, barracas, mesclados };
+}
+
 /** Marco 44 (D-178): o acampamento guardado (o que vier torto some; a caixa segue as regras do banco). */
 function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDaFicha } {
   if (!ehObjeto(v) || typeof v.regiao !== 'string' || !reino.regioes.some((r) => r.id === v.regiao)) return {};
@@ -115,8 +138,8 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
     ...(ehObjeto(v.posicaoCaixa) && { posicaoCaixa: { x: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.x)))), y: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.y)))) } }), selos, grau: inteiroNaoNegativo(v.grau), circulo: v.circulo === undefined ? 12 : Math.max(0, numero(v.circulo)), dia: numero(v.dia),
     ...(ehObjeto(compartilhado) && typeof compartilhado.grupo === 'string' && ehObjeto(compartilhado.bau) && {
       compartilhado: { grupo: compartilhado.grupo, usuarios: Array.isArray(compartilhado.usuarios) ? compartilhado.usuarios.filter((u): u is string => typeof u === 'string') : [],
-        bau: { itens: lerItens(compartilhado.bau.itens), ouro: 0 } },
-    }), regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)), ateMs: numero(v.ateMs), acesoAteMs: numero(v.acesoAteMs), caixa: { itens: lerItens(caixa.itens), ouro: inteiroNaoNegativo(caixa.ouro) } } };
+        bau: { itens: lerItens(compartilhado.bau.itens), ouro: 0 }, ...lerDaParty(compartilhado) },
+    }), ...comMescla('mesclado', lerMescla(v.mesclado)), regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)), ateMs: numero(v.ateMs), acesoAteMs: numero(v.acesoAteMs), caixa: { itens: lerItens(caixa.itens), ouro: inteiroNaoNegativo(caixa.ouro) } } };
 }
 
 /** O personagem novo do Mundo: nível 1 da classe, na vila de início do reino. */
@@ -160,6 +183,7 @@ export function lerFichaDoMundo(v: unknown, reino: Reino): FichaDoMundo | null {
     ...lerAcampamento(v.acampamento, reino),
     acampamentos: (Array.isArray(v.acampamentos) ? v.acampamentos : []).flatMap(x => lerAcampamento(x, reino).acampamento ?? []),
     ...(typeof v.ultimaAbertura === 'number' && { ultimaAbertura: v.ultimaAbertura }),
+    ...comMescla('barraca', lerMescla(v.barraca)),
     chefesDungeon: ehObjeto(v.chefesDungeon) ? Object.fromEntries(Object.entries(v.chefesDungeon).filter(([k]) => reino.masmorras.some((m) => m.id === k)).map(([k, n]) => [k, inteiroNaoNegativo(n)])) : {},
     mortesDungeon: ehObjeto(v.mortesDungeon) ? Object.fromEntries(Object.entries(v.mortesDungeon).filter(([k])=>reino.masmorras.some(m=>m.id===k)).map(([k,n])=>[k,inteiroNaoNegativo(n)])) : {},
   };

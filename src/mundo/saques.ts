@@ -1,3 +1,4 @@
+import { raioDoAcampamento } from './acampamento-party';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import { vivo } from '../entities/entidade';
@@ -190,5 +191,5 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     else if (d > 2 && (temSaque || fogoAceso(fogo, estado.tick) || selo || a.circulo) && !e.ia?.alvoId && !e.caminho.length) planejarCaminho(e, fogo, ctx, estado.tick, []);
 
   }
-  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [] };
+  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: raioDoAcampamento(a, ctx.balance.mundo.acampamento.party) };
 }

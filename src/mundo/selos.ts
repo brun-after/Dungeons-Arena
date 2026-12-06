@@ -4,6 +4,8 @@ import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { Balcao } from './balcao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { duracaoDoCiclo } from './ciclo';
+import { gastarParaManter, temParaManter } from './acampamento-party';
+import { chaveDoDono } from './objetos-mundo';
 
 export const SELOS = {
   vigilia: { nome: 'Vigília · neutra', modo: 'neutra', elemento: null, nivel: 15, material: 'erva_lunar' },
@@ -146,23 +148,29 @@ function conheceMagia(b: Balcao, elemento: ElementoDeSelo | null): boolean {
   });
 }
 
-export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean) {
+/**
+ * O que o totem oferece. `gere`: o dono ou o membro com a gestão liberada (D-216); só o dono troca entre o baú pessoal
+ * e o da party. O material vale da mochila e, no que faltar, do baú da party.
+ */
+export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean, gere = propria) {
   const ops: { chave: string; nome: string; indisponivel?: boolean }[] = [];
-  if (!propria) return ops;
-  if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
-  else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
-  for (const [id, ganho] of Object.entries(reforcos)) ops.push({ chave: id, indisponivel: !b.bolsa.mochila.some(i => i.itemId === id && i.qtd > 0), nome: `Reforçar +${ganho} · 1 ${b.ctx.conteudo.itens.get(id)?.nome}` });
+  if (propria) {
+    if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
+    else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
+  }
+  if (!gere) return ops;
+  for (const [id, ganho] of Object.entries(reforcos)) ops.push({ chave: id, indisponivel: !temParaManter(b.bolsa, a, id, 1), nome: `Reforçar +${ganho} · 1 ${b.ctx.conteudo.itens.get(id)?.nome}` });
   for (const [id, def] of Object.entries(SELOS)) {
     const conhece = conheceMagia(b, def.elemento);
     const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
-    ops.push({ chave: id, indisponivel: !conhece || !b.bolsa.mochila.some(i => i.itemId === def.material && i.qtd > 0), nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${b.ctx.conteudo.itens.get(def.material)?.nome}${requisito}` });
+    ops.push({ chave: id, indisponivel: !conhece || !temParaManter(b.bolsa, a, def.material, 1), nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${b.ctx.conteudo.itens.get(def.material)?.nome}${requisito}` });
   }
   return ops;
 }
 
 export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string): boolean {
   if (Object.hasOwn(reforcos, id)) {
-    if (!gastarMaterial(b.bolsa, id, 1)) return false;
+    if (!gastarParaManter(b.bolsa, a, chaveDoDono(b.e), id, 1)) return false;
     const incremento = reforcos[id as keyof typeof reforcos];
     a.grau = (a.grau ?? 0) + incremento;
     a.circulo = (a.circulo ?? 12) + incremento;
@@ -171,7 +179,7 @@ export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string): bool
   }
   if (!Object.hasOwn(SELOS, id)) return false;
   const tipo = id as Selo, def = SELOS[tipo];
-  if (!conheceMagia(b, def.elemento) || !gastarMaterial(b.bolsa, def.material, 1)) return false;
+  if (!conheceMagia(b, def.elemento) || !gastarParaManter(b.bolsa, a, chaveDoDono(b.e), def.material, 1)) return false;
   const fila = filaDeSelos(a, b.agora);
   const inicio = fila.at(-1)?.ate ?? b.agora;
   fila.push({ tipo, inicio, ate: inicio + duracaoDoCiclo(b.ctx.balance.mundo.ciclo), vida: 60 + (a.grau ?? 0) });
@@ -198,9 +206,11 @@ export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: n
   }
   for (const o of cache.fogos) {
     const escudo = o.protecao;
-    if (!escudo || Math.abs(o.x - x) >= 3 || Math.abs(o.y - y) >= 3) continue;
+    // D-216: a barreira alarga com as barracas da party (`raio`).
+    const raio = escudo?.raio ?? 3;
+    if (!escudo || Math.abs(o.x - x) >= raio || Math.abs(o.y - y) >= raio) continue;
     const distancia = Math.hypot(o.x - x, o.y - y);
-    if (distancia >= 3 || distancia >= Math.hypot(o.x - e.px, o.y - e.py)) continue;
+    if (distancia >= raio || distancia >= Math.hypot(o.x - e.px, o.y - e.py)) continue;
     if (!aliadoDoEscudo(estado, o, e) && (escudo.circulo || escudo.selos.some(s => e.controlador !== 'ia' || protege(s, e.nivel)))) {
       o.impactoRunicoTick = estado.tick;
       if (e.controlador !== 'ia') e.agressaoAcampamento = { objetoId: o.objetoId, tick: estado.tick };

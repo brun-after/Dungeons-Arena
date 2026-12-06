@@ -39,6 +39,8 @@ export interface PaineisDaEconomia {
   /** 04/12/2026: o diário das missões em andamento (abre de qualquer lugar). */
   missoes(a: Aviso<'missoes'>): void;
   abrirDiario(): void;
+  /** 06/12/2026 (D-216): o convite de um membro da party para mesclar os acampamentos. */
+  mescla(a: Aviso<'mesclaAcampamento'>): void;
 }
 
 export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
@@ -263,5 +265,16 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     return a.progresso >= a.meta ? t('mundo.missao.completa', { nome }) : t('mundo.missao.progresso', { nome, progresso: a.progresso, meta: a.meta });
   };
 
-  return { quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); } };
+  const pMescla = painel(t('mescla.titulo'));
+  const mescla = (a: Aviso<'mesclaAcampamento'>) => {
+    pMescla.mostrar((corpo, fechar) => {
+      const responder = (op: 'aceitarMescla' | 'recusarMescla') => { o.enviar({ a: 'acampamento', op, nome: a.de }); fechar(); };
+      corpo.append(paragrafo(t('mescla.texto', { de: a.de }), 'texto-mundo'), linhaDeAcoes(
+        comChave(botao(t('mescla.aceitar'), () => { responder('aceitarMescla'); }), 'aceitar-mescla'),
+        comChave(botao(t('mescla.recusar'), () => { responder('recusarMescla'); }), 'recusar-mescla'),
+      ));
+    });
+  };
+
+  return { quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); }, mescla };
 }

@@ -60,7 +60,7 @@ const rodar = (s: SalaMundo, n = 1) => {
 /** Põe a entidade ao lado do objeto e interage (o comando vai pela agenda da sala). */
 function interagirCom(s: SalaMundo, c: ReturnType<typeof entrar>, tipo: string) {
   const o = obter(s.estado.objetos.find((x) => x.tipo === tipo), tipo);
-  posicionar(c.e(), o.x, o.y + (tipo === 'caixa_acampamento' ? 0 : 1));
+  posicionar(c.e(), o.x, o.y + (tipo === 'caixa_acampamento' || tipo === 'totem_acampamento' ? 0 : 1));
   c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } });
   rodar(s, 4);
 }
@@ -412,6 +412,14 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   acao(dono, { a: 'banco', op: 'guardar', invId: 'deposito', qtd: 3, caixa: true });
   acao(dono, { a: 'manter', recurso: 'pessoal' });
   expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [] });
+  // D-216: sem a permissão do dono, o membro da party não abre o baú (e o motivo não é mais « chegue mais perto »).
+  interagirCom(s, visita, 'caixa_acampamento');
+  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
+  interagirCom(s, dono, 'totem_acampamento');
+  acao(dono, { a: 'acampamento', op: 'acesso', nome: 'Visita', nivel: 'bau' });
+  expect(s.estado.objetos.filter(o => o.tipo === 'barraca_acampamento')).toHaveLength(2);
+  interagirCom(s, visita, 'totem_acampamento');
+  expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   interagirCom(s, visita, 'caixa_acampamento');
   const bau = visita.avisos().at(-1);
   expect(bau).toMatchObject({ tipo: 'banco', slots: 80, itens: [{ itemId: 'lenha', qtd: 3 }] });
