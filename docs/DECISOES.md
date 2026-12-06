@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.79 · **Data:** 06/12/2026
+**Versão:** 1.80 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.80 (06/12/2026)**: D-215, o balanceamento do Alquimista (simulador, bot dos círculos, um fragmento da Refração por hostil, lados trocados no duelo de fichas) e a ida até o círculo escolhido.
 > - **1.79 (06/12/2026)**: D-216, sai o desenho 2D (os modelos vetoriais, o token por tiras, a imagem própria do personagem e o retrato em SVG).
 > - **1.78 (06/12/2026)**: D-214, a mesma filosofia nas fusões: uma parte conduz e a outra doa (corpo, caminho, chegada, alvo, retorno), sem somar; sigilo próprio por ultimate.
 > - **1.77 (06/12/2026)**: D-214: as ultimates próprias, uma por par de skills de classe (102, com as 21 do Alquimista), com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
@@ -7061,6 +7062,22 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
   cotoveleira; o avambraço; a manopla (o braço inteiro); e, no oricalco lendário, o braço artificial (placas fechadas,
   juntas e veios acesos, dedos de placa). No atlas é a camada `alquimista~ombreira.<modelo>-<cobertura>` (17 delas);
   a mão fica vazia (o frasco do básico é o que voa), e a peça do inventário mostra o braço armado, sem frasco.
+- **Balanceamento** (06/12/2026): o Alquimista entrou no simulador (`tools/balanceamento`, arma `ombreira`, atributo
+  típico Inteligência) e no `tests/sim/ritmo.test.ts`. O bot do duelo (`bench/bot-duelo.ts`) inscreve o círculo e só o
+  libera com o alvo dentro e a carga a partir de 35% (ou 1,5 s antes de apagar). A Refração manda **um fragmento por
+  hostil**: com um alvo só, os fragmentos do Liberar que sobram reforçam o golpe em `refracao.sobraPct` (15) % cada,
+  até `sobraMaxPct` (60) %. Antes, o único hostil levava todos e o duelo caía em 4,3 s.
+- Os números: Refração `respostaPct` 55 e `liberarPct` 42 (eram 60 e 70); frasco 1d10 (era 1d6); `hpBase` 68 (era 56)
+  e `poderPct` 104 (era 92), a força passando do estouro do círculo para o golpe sustentado. O Hermético cura menos da
+  vida perdida no círculo (`curaPerdidaPct` 0,15 por degrau, teto 3), e o Hermético e o Artífice ficaram com menos
+  `ehp`/`dano` no radar.
+- O **duelo de fichas** (`dueloDeFichas`) troca os lados em metade das sementes: quem saía em x 6 vencia 94% do espelho
+  idêntico do Alquimista (8% com os lados trocados), e a meta das builds media o ponto de saída, não a build.
+- Resultado (`npm run balancear`, 246/246): comum de 4 a 5 golpes e de 5,6 a 6,5 s; aguenta 8 golpes; chefe sozinho em
+  29,5 s; PvP no Livre em 7,3 s; builds dirigidas de 3% a 58% contra a dispersa.
+- **Ir até o círculo escolhido** (06/12/2026): com o círculo como alvo e o básico automático ligado, quem está fora do
+  alcance anda até ter o centro no alcance e então joga o frasco (`combat/circulos/rumo.ts`). O direcional e o `irPara`
+  cancelam a ida até o círculo ser escolhido de novo, como no seguir alvo.
 
 ## D-214 — As ultimates próprias de cada classe (06/12/2026)
 

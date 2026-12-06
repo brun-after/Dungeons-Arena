@@ -1,6 +1,6 @@
 # Balanceamento
 
-**Versão:** 1.4 · **Data:** 21/11/2026
+**Versão:** 1.4 · **Data:** 06/12/2026
 
 > Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em
 > `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram
@@ -8,7 +8,7 @@
 
 Sementes: 8 por cenário (1000, 8919, 16838, 24757, 32676, 40595, 48514, 56433). Balance versão 39.
 
-## Resultado: 202/202 metas aprovadas
+## Resultado: 246/246 metas aprovadas
 
 
 ## Tabelas
@@ -17,21 +17,24 @@ Sementes: 8 por cenário (1000, 8919, 16838, 24757, 32676, 40595, 48514, 56433).
 
 | Classe | Nível | Golpes | Tempo | Derrotas do jogador |
 |---|---|---|---|---|
-| aventureiro | 1 | 3 | 6,1 s | 0 |
-| aventureiro | 5 | 4 | 6,9 s | 0 |
-| aventureiro | 10 | 3 | 6 s | 0 |
-| guerreiro | 1 | 5 | 5,5 s | 0 |
-| guerreiro | 5 | 5 | 6,4 s | 0 |
-| guerreiro | 10 | 4 | 3,9 s | 0 |
-| mago | 1 | 4 | 5,9 s | 0 |
-| mago | 5 | 4 | 5,2 s | 0 |
-| mago | 10 | 3 | 5,2 s | 1 |
-| arqueiro | 1 | 5 | 5,2 s | 0 |
-| arqueiro | 5 | 4 | 5,8 s | 0 |
-| arqueiro | 10 | 3 | 4 s | 0 |
-| necromante | 1 | 3 | 4,4 s | 0 |
-| necromante | 5 | 4 | 4,8 s | 0 |
-| necromante | 10 | 4 | 4,7 s | 0 |
+| aventureiro | 1 | 4 | 6,6 s | 0 |
+| aventureiro | 5 | 4 | 6,7 s | 0 |
+| aventureiro | 10 | 4 | 5,9 s | 0 |
+| guerreiro | 1 | 5 | 5,8 s | 0 |
+| guerreiro | 5 | 5 | 6,8 s | 0 |
+| guerreiro | 10 | 3 | 3,8 s | 0 |
+| mago | 1 | 5 | 5,4 s | 0 |
+| mago | 5 | 5 | 5,8 s | 0 |
+| mago | 10 | 4 | 5 s | 0 |
+| arqueiro | 1 | 5 | 6,2 s | 0 |
+| arqueiro | 5 | 4 | 5 s | 0 |
+| arqueiro | 10 | 5 | 5,5 s | 0 |
+| necromante | 1 | 4 | 4,3 s | 0 |
+| necromante | 5 | 4 | 4,3 s | 0 |
+| necromante | 10 | 4 | 4 s | 0 |
+| alquimista | 1 | 5 | 6,5 s | 0 |
+| alquimista | 5 | 5 | 6,3 s | 0 |
+| alquimista | 10 | 4 | 5,6 s | 0 |
 
 ### Quanto o jogador aguenta de um comum (mediana)
 
@@ -52,50 +55,58 @@ Sementes: 8 por cenário (1000, 8919, 16838, 24757, 32676, 40595, 48514, 56433).
 | necromante | 1 | 7 | 16 s |
 | necromante | 5 | 7 | 16,9 s |
 | necromante | 10 | 8 | 16,3 s |
+| alquimista | 1 | 8 | 19,2 s |
+| alquimista | 5 | 8 | 17,8 s |
+| alquimista | 10 | 8 | 16,3 s |
 
 ### Chefe (nível 1, como na fase 1; jogadores no nível 2; grupo com classes misturadas)
 
 | Classe | Grupo | Tempo | Derrotas do grupo |
 |---|---|---|---|
-| aventureiro | 1 | 37,3 s | 0 |
-| aventureiro | 2 | 26,3 s | 0 |
-| aventureiro | 4 | 22,3 s | 0 |
-| aventureiro | 6 | 18,7 s | 0 |
-| guerreiro | 1 | 31,1 s | 0 |
-| guerreiro | 2 | 23,2 s | 0 |
+| aventureiro | 1 | 33,9 s | 1 |
+| aventureiro | 2 | 25,4 s | 0 |
+| aventureiro | 4 | 24,4 s | 0 |
+| aventureiro | 6 | 20,2 s | 0 |
+| guerreiro | 1 | 27,9 s | 0 |
+| guerreiro | 2 | 22,2 s | 0 |
 | guerreiro | 4 | 22,8 s | 0 |
-| guerreiro | 6 | 18,5 s | 0 |
-| mago | 1 | 33,5 s | 1 |
-| mago | 2 | 28,8 s | 0 |
-| mago | 4 | 24,5 s | 0 |
-| mago | 6 | 19,2 s | 0 |
-| arqueiro | 1 | 28,8 s | 0 |
-| arqueiro | 2 | 23,7 s | 0 |
-| arqueiro | 4 | 25,1 s | 0 |
-| arqueiro | 6 | 19,4 s | 0 |
-| necromante | 1 | 29,3 s | 0 |
-| necromante | 2 | 25,4 s | 0 |
-| necromante | 4 | 22,3 s | 0 |
-| necromante | 6 | 16,8 s | 0 |
+| guerreiro | 6 | 20 s | 0 |
+| mago | 1 | 35 s | 1 |
+| mago | 2 | 29 s | 0 |
+| mago | 4 | 25,5 s | 0 |
+| mago | 6 | 19,6 s | 0 |
+| arqueiro | 1 | 29 s | 0 |
+| arqueiro | 2 | 24,7 s | 0 |
+| arqueiro | 4 | 23,8 s | 0 |
+| arqueiro | 6 | 17,6 s | 0 |
+| necromante | 1 | 29,5 s | 0 |
+| necromante | 2 | 26,9 s | 0 |
+| necromante | 4 | 21,3 s | 0 |
+| necromante | 6 | 18,9 s | 0 |
+| alquimista | 1 | 29,5 s | 3 |
+| alquimista | 2 | 24,1 s | 0 |
+| alquimista | 4 | 20,4 s | 0 |
+| alquimista | 6 | 18,7 s | 0 |
 
 ### Dificuldades (aventureiro; comum no nível 5, chefe sozinho)
 
 | Dificuldade | Tempo no comum | Golpes que aguenta | Chefe (vitórias) | Derrotas no chefe |
 |---|---|---|---|---|
-| facil | 5,3 s | 12 | 26,1 s | 0/4 |
-| normal | 6,9 s | 8 | 44,9 s | 0/4 |
-| dificil | 10,3 s | 7 | 51,7 s | 2/4 |
-| pesadelo | 14,1 s | 6 | — | 4/4 |
+| facil | 4 s | 12 | 29,9 s | 0/4 |
+| normal | 7,6 s | 8 | 43 s | 1/4 |
+| dificil | 8,4 s | 7 | 61,5 s | 2/4 |
+| pesadelo | 13,6 s | 6 | — | 4/4 |
 
 ### PvP no Livre (nível 10, com o clamp do modo)
 
 | Classe | Tempo para cair |
 |---|---|
-| aventureiro | 5,5 s |
-| guerreiro | 8,4 s |
-| mago | 6,6 s |
+| aventureiro | 5,2 s |
+| guerreiro | 8,1 s |
+| mago | 7,3 s |
 | arqueiro | 7,3 s |
 | necromante | 7 s |
+| alquimista | 7,3 s |
 
 ### Aviso útil das habilidades inimigas (p95 aproximado da rede)
 
@@ -151,144 +162,177 @@ Sementes: 8 por cenário (1000, 8919, 16838, 24757, 32676, 40595, 48514, 56433).
 
 | Classe | Dirigida vence a dispersa (nível 8) | Dirigida vence a dispersa (nível 30) | Dirigida vence a dispersa (nível 60) | Equipado (raro) vence o sem equipamento (nível 8) |
 |---|---|---|---|---|
-| aventureiro | Mestre de Feras 78,1% · Batedor 71,9% · Implacável 64,1% · Sobrevivente 67,2% · Pergaminhista 54,7% | Mestre de Feras 28,1% · Batedor 68,8% · Implacável 23,4% · Sobrevivente 43,8% · Pergaminhista 18,8% | Mestre de Feras 0% · Batedor 65,6% · Implacável 20,3% · Sobrevivente 21,9% · Pergaminhista 0% | 100% |
-| guerreiro | Carniceiro 59,4% · Duelista 26,6% · Rúnico 34,4% · Comandante 84,4% · Baluarte 73,4% | Carniceiro 79,7% · Duelista 79,7% · Rúnico 0% · Comandante 4,7% · Baluarte 53,1% | Carniceiro 71,9% · Duelista 0% · Rúnico 81,3% · Comandante 3,1% · Baluarte 65,6% | 78,1% |
-| mago | Artilheiro arcano 43% · Ocultista 36,7% · Encantador 58,6% · Guardião arcano 67,2% · Lâmina rúnica 28,9% | Artilheiro arcano 27,3% · Ocultista 17,2% · Encantador 39,1% · Guardião arcano 43,8% · Lâmina rúnica 14,1% | Artilheiro arcano 0% · Ocultista 0% · Encantador 3,1% · Guardião arcano 77,3% · Lâmina rúnica 0% | 92,2% |
-| arqueiro | Atirador 70,3% · Mira firme 35,9% · Inabalável 83,6% · Caçador 33,6% · Flecheiro arcano 33,6% | Atirador 32% · Mira firme 25,8% · Inabalável 81,3% · Caçador 7,8% · Flecheiro arcano 28,9% | Atirador 3,1% · Mira firme 11,7% · Inabalável 90,6% · Caçador 0,8% · Flecheiro arcano 14,1% | 98,4% |
-| necromante | Senhor da Horda 42,2% · Mestre de Elite 71,9% · Pestilento 35,2% · Pacto de Sangue 6,3% · Ceifador 4,7% | Senhor da Horda 26,6% · Mestre de Elite 67,2% · Pestilento 4,7% · Pacto de Sangue 0% · Ceifador 0% | Senhor da Horda 40,6% · Mestre de Elite 90,6% · Pestilento 10,9% · Pacto de Sangue 0% · Ceifador 0% | 100% |
+| aventureiro | Mestre de Feras 75% · Batedor 73,4% · Implacável 57,8% · Sobrevivente 71,9% · Pergaminhista 42,2% | Mestre de Feras 32,8% · Batedor 75% · Implacável 32,8% · Sobrevivente 39,1% · Pergaminhista 21,9% | Mestre de Feras 0% · Batedor 81,3% · Implacável 40,6% · Sobrevivente 12,5% · Pergaminhista 1,6% | 100% |
+| guerreiro | Carniceiro 50% · Duelista 29,7% · Rúnico 39,1% · Comandante 84,4% · Baluarte 82,8% | Carniceiro 48,4% · Duelista 43,8% · Rúnico 35,9% · Comandante 50% · Baluarte 76,6% | Carniceiro 39,1% · Duelista 15,6% · Rúnico 43,8% · Comandante 50% · Baluarte 65,6% | 79,7% |
+| mago | Artilheiro arcano 45,3% · Ocultista 35,9% · Encantador 58,6% · Guardião arcano 64,8% · Lâmina rúnica 30,5% | Artilheiro arcano 27,3% · Ocultista 17,2% · Encantador 39,1% · Guardião arcano 43,8% · Lâmina rúnica 14,1% | Artilheiro arcano 0% · Ocultista 0% · Encantador 3,1% · Guardião arcano 78,9% · Lâmina rúnica 0% | 97,7% |
+| arqueiro | Atirador 32% · Mira firme 39,8% · Inabalável 86,7% · Caçador 25% · Flecheiro arcano 43,8% | Atirador 32% · Mira firme 12,5% · Inabalável 54,7% · Caçador 0,8% · Flecheiro arcano 33,6% | Atirador 0% · Mira firme 18,8% · Inabalável 79,7% · Caçador 24,2% · Flecheiro arcano 68% | 98,4% |
+| necromante | Senhor da Horda 71,9% · Mestre de Elite 81,3% · Pestilento 70,3% · Pacto de Sangue 53,1% · Ceifador 46,9% | Senhor da Horda 25% · Mestre de Elite 81,3% · Pestilento 13,3% · Pacto de Sangue 15,6% · Ceifador 0% | Senhor da Horda 67,2% · Mestre de Elite 95,3% · Pestilento 54,7% · Pacto de Sangue 6,3% · Ceifador 0% | 100% |
+| alquimista | Prismático 49,2% · Hermético 46,9% · Artífice 57,8% · Condensador 47,7% · Andarilho de Prata 44,5% | Prismático 45,3% · Hermético 46,9% · Artífice 34,4% · Condensador 37,5% · Andarilho de Prata 12,5% | Prismático 43,8% · Hermético 46,9% · Artífice 25% · Condensador 43,8% · Andarilho de Prata 3,1% | 70,3% |
 
 ### Economia (nível 5, comuns em sequência)
 
 | Classe | XP por minuto | Ouro por minuto (estimado) |
 |---|---|---|
 | aventureiro | 176 | 105,6 |
-| guerreiro | 187,9 | 112,7 |
-| mago | 156,5 | 93,9 |
-| arqueiro | 152,6 | 91,6 |
-| necromante | 168,7 | 101,2 |
+| guerreiro | 200,2 | 120,1 |
+| mago | 139,4 | 83,6 |
+| arqueiro | 162,2 | 97,3 |
+| necromante | 209,8 | 125,9 |
+| alquimista | 161,9 | 97,1 |
 | invocação | 24,4% do dano | — |
 
 ### Faixa avançada (equipamento raro, Normal, duas sementes; informativo)
 
 | Classe | Nível | Build | Tempo no comum (s) | Vitórias |
 |---|---|---|---|---|
-| aventureiro | 20 | focada | 8,3 | 12/12 |
-| aventureiro | 20 | dispersa | 4,9 | 12/12 |
-| aventureiro | 25 | focada | 6,4 | 12/12 |
-| aventureiro | 25 | dispersa | 4,3 | 12/12 |
-| aventureiro | 30 | focada | 8,9 | 12/12 |
-| aventureiro | 30 | dispersa | 2,5 | 12/12 |
+| aventureiro | 20 | focada | 8,5 | 12/12 |
+| aventureiro | 20 | dispersa | 6,2 | 12/12 |
+| aventureiro | 25 | focada | 6,3 | 12/12 |
+| aventureiro | 25 | dispersa | 4,7 | 12/12 |
+| aventureiro | 30 | focada | 5,3 | 12/12 |
+| aventureiro | 30 | dispersa | 4,3 | 12/12 |
 | guerreiro | 20 | focada | 4,9 | 12/12 |
 | guerreiro | 20 | dispersa | 2,6 | 12/12 |
 | guerreiro | 25 | focada | 3,1 | 12/12 |
 | guerreiro | 25 | dispersa | 2,6 | 12/12 |
 | guerreiro | 30 | focada | 3,6 | 12/12 |
 | guerreiro | 30 | dispersa | 1,6 | 12/12 |
-| mago | 20 | focada | 2,7 | 12/12 |
-| mago | 20 | dispersa | 4,8 | 12/12 |
-| mago | 25 | focada | 4 | 12/12 |
-| mago | 25 | dispersa | 5,3 | 12/12 |
-| mago | 30 | focada | 4 | 12/12 |
-| mago | 30 | dispersa | 4 | 12/12 |
-| arqueiro | 20 | focada | 6 | 12/12 |
+| mago | 20 | focada | 4,6 | 12/12 |
+| mago | 20 | dispersa | 4,3 | 12/12 |
+| mago | 25 | focada | 2,7 | 12/12 |
+| mago | 25 | dispersa | 4,5 | 12/12 |
+| mago | 30 | focada | 3,1 | 12/12 |
+| mago | 30 | dispersa | 3 | 12/12 |
+| arqueiro | 20 | focada | 4,6 | 12/12 |
 | arqueiro | 20 | dispersa | 3,6 | 12/12 |
-| arqueiro | 25 | focada | 3,9 | 12/12 |
-| arqueiro | 25 | dispersa | 4,1 | 12/12 |
-| arqueiro | 30 | focada | 4,6 | 12/12 |
-| arqueiro | 30 | dispersa | 3,7 | 12/12 |
-| necromante | 20 | focada | 5,1 | 12/12 |
-| necromante | 20 | dispersa | 6,7 | 12/12 |
-| necromante | 25 | focada | 4,9 | 12/12 |
-| necromante | 25 | dispersa | 5,7 | 12/12 |
-| necromante | 30 | focada | 5,1 | 12/12 |
-| necromante | 30 | dispersa | 6 | 12/12 |
+| arqueiro | 25 | focada | 5,9 | 12/12 |
+| arqueiro | 25 | dispersa | 2,8 | 12/12 |
+| arqueiro | 30 | focada | 3,5 | 12/12 |
+| arqueiro | 30 | dispersa | 4,7 | 12/12 |
+| necromante | 20 | focada | 4,9 | 12/12 |
+| necromante | 20 | dispersa | 6,2 | 12/12 |
+| necromante | 25 | focada | 5 | 12/12 |
+| necromante | 25 | dispersa | 4,2 | 12/12 |
+| necromante | 30 | focada | 5,2 | 12/12 |
+| necromante | 30 | dispersa | 6,5 | 12/12 |
+| alquimista | 20 | focada | 5 | 12/12 |
+| alquimista | 20 | dispersa | 6,3 | 12/12 |
+| alquimista | 25 | focada | 5,2 | 12/12 |
+| alquimista | 25 | dispersa | 4,4 | 12/12 |
+| alquimista | 30 | focada | 5,6 | 12/12 |
+| alquimista | 30 | dispersa | 3,6 | 12/12 |
 
 ### XP por minuto na faixa avançada (build focada, equipamento raro)
 
 | Classe | Nível | Fácil | Normal | Difícil | Pesadelo |
 |---|---|---|---|---|---|
 | aventureiro | 20 | 21,9 | 44,7 | 142,2 | 484,4 |
-| aventureiro | 25 | 30,3 | 70,9 | 174,5 | 664,7 |
-| aventureiro | 30 | 42,2 | 65,3 | 189,3 | 762,5 |
-| guerreiro | 20 | 102,9 | 65 | 175,8 | 383,6 |
-| guerreiro | 25 | 141,2 | 93,5 | 180,1 | 822,9 |
-| guerreiro | 30 | 191,6 | 123,2 | 243,8 | 681,2 |
-| mago | 20 | 26,4 | 53,6 | 187,7 | 865,3 |
-| mago | 25 | 38,4 | 82,4 | 220,5 | 1183,1 |
-| mago | 30 | 76,5 | 82,6 | 245,6 | 1519,9 |
-| arqueiro | 20 | 46,5 | 71,1 | 146,3 | 591 |
-| arqueiro | 25 | 65,1 | 99,7 | 211,8 | 641,5 |
-| arqueiro | 30 | 60,1 | 131 | 256,6 | 885,2 |
-| necromante | 20 | 23,5 | 45,2 | 130,8 | 430,2 |
-| necromante | 25 | 31,5 | 67,2 | 160,2 | 747,5 |
-| necromante | 30 | 45,7 | 78,9 | 197,7 | 881,1 |
+| aventureiro | 25 | 30,4 | 68,1 | 174,5 | 664,7 |
+| aventureiro | 30 | 41,2 | 69,1 | 207,9 | 811,6 |
+| guerreiro | 20 | 102,9 | 72,8 | 144,3 | 489,5 |
+| guerreiro | 25 | 141,2 | 104,4 | 154,1 | 851 |
+| guerreiro | 30 | 191,6 | 140 | 268,7 | 758,8 |
+| mago | 20 | 26,9 | 46,7 | 165 | 944,8 |
+| mago | 25 | 38,8 | 68,5 | 248,3 | 830,1 |
+| mago | 30 | 76,5 | 93,5 | 280,9 | 1054,1 |
+| arqueiro | 20 | 39,1 | 90 | 316,1 | 904,2 |
+| arqueiro | 25 | 37,3 | 63,3 | 184,7 | 513,9 |
+| arqueiro | 30 | 55,2 | 82,8 | 205,1 | 593 |
+| necromante | 20 | 23,2 | 47,1 | 143,2 | 482,4 |
+| necromante | 25 | 33 | 66,6 | 160,2 | 627,5 |
+| necromante | 30 | 45,4 | 79,6 | 203,2 | 573,1 |
+| alquimista | 20 | 25,7 | 40,3 | 148,9 | 611 |
+| alquimista | 25 | 31,9 | 57,6 | 186,5 | 656,4 |
+| alquimista | 30 | 46,4 | 66,9 | 223,8 | 947,4 |
 
 ### Níveis altos (equipamento raro do nível, Normal, duas sementes)
 
 | Classe | Nível | Vitórias | Tempo no comum (s) |
 |---|---|---|---|
-| aventureiro | 50 | 100% | 5,2 |
-| aventureiro | 75 | 100% | 4,3 |
-| aventureiro | 100 | 100% | 5 |
+| aventureiro | 50 | 100% | 4,6 |
+| aventureiro | 75 | 100% | 4,4 |
+| aventureiro | 100 | 100% | 4,3 |
 | guerreiro | 50 | 100% | 3,6 |
-| guerreiro | 75 | 100% | 4,6 |
-| guerreiro | 100 | 100% | 4,5 |
-| mago | 50 | 100% | 2,8 |
-| mago | 75 | 100% | 3,8 |
-| mago | 100 | 100% | 3,4 |
-| arqueiro | 50 | 100% | 2,9 |
-| arqueiro | 75 | 100% | 3,2 |
-| arqueiro | 100 | 100% | 2,9 |
+| guerreiro | 75 | 100% | 4,4 |
+| guerreiro | 100 | 100% | 3,5 |
+| mago | 50 | 100% | 3,8 |
+| mago | 75 | 100% | 3,5 |
+| mago | 100 | 100% | 4 |
+| arqueiro | 50 | 100% | 3,9 |
+| arqueiro | 75 | 100% | 3,8 |
+| arqueiro | 100 | 100% | 3,2 |
 | necromante | 50 | 100% | 4,6 |
-| necromante | 75 | 100% | 5,4 |
-| necromante | 100 | 100% | 5,7 |
+| necromante | 75 | 100% | 5,7 |
+| necromante | 100 | 100% | 5,3 |
+| alquimista | 50 | 100% | 6,8 |
+| alquimista | 75 | 100% | 6 |
+| alquimista | 100 | 100% | 9,3 |
 
 ### Ritmo até o 100 (só combate, mediana das classes)
 
 | Trecho | Minutos de combate |
 |---|---|
-| 1 › 30 | 467,8 |
-| 30 › 100 | 5810,4 |
+| 1 › 30 | 485 |
+| 30 › 100 | 5685,6 |
 
 ### Mundo: regiões (meio da faixa, equipamento incomum; informativo além das vitórias)
 
 | Região | Nível | Vitórias | XP por hora de combate | Min de combate por nível |
 |---|---|---|---|---|
-| vila_do_centro | 3 | 100% | 8474 | 0,7 |
-| campos_do_oeste | 4 | 100% | 9663 | 0,9 |
-| encosta_do_leste | 7 | 100% | 10067 | 2,4 |
+| vila_do_centro | 3 | 100% | 9572 | 0,6 |
+| campos_do_oeste | 4 | 100% | 12447 | 0,7 |
+| encosta_do_leste | 7 | 100% | 10766 | 2,2 |
 | floresta_antiga | 7 | 100% | 15185 | 1,6 |
-| ruinas_do_norte | 23 | 97,8% | 4570 | 30,2 |
-| pico_gelado | 13 | 98% | 19008 | 4,1 |
-| pantano_sombrio | 15 | 98,8% | 30924 | 2,9 |
-| bosque_do_sul | 8 | 100% | 17008 | 1,8 |
-| colinas_do_sudeste | 11 | 97,5% | 15050 | 4,4 |
+| ruinas_do_norte | 23 | 99,1% | 3819 | 36,1 |
+| pico_gelado | 13 | 96,7% | 26529 | 2,9 |
+| pantano_sombrio | 15 | 100% | 32400 | 2,8 |
+| bosque_do_sul | 8 | 100% | 19209 | 1,6 |
+| colinas_do_sudeste | 11 | 96,9% | 16456 | 4 |
+| serra_das_vigilias | 21 | 96,9% | 2673 | 47,1 |
+| mata_dos_enforcados | 25 | 99% | 3750 | 40 |
+| escarpa_do_corvo | 25 | 97,2% | 3072 | 48,8 |
+| fortes_da_cinza | 21 | 99,1% | 3733 | 33,8 |
+| passo_da_geada | 25 | 98,3% | 3915 | 38,3 |
+| vale_dos_sinos | 25 | 100% | 3584 | 41,8 |
+| salgueiros_de_cobre | 21 | 100% | 3205 | 39,3 |
+| brejo_das_lanternas | 26 | 96,9% | 4561 | 34,2 |
+| terracos_do_poente | 25 | 96,9% | 2947 | 50,9 |
+| vau_do_sal | 21 | 88,9% | 2646 | 47,6 |
+| penhascos_da_bruma | 25 | 98,3% | 3915 | 38,3 |
+| charneca_dos_tordos | 26 | 95,2% | 3997 | 39 |
+| pedralva | 21 | 96,9% | 2673 | 47,1 |
+| pantano_das_mascaras | 25 | 95,8% | 4177 | 35,9 |
+| campinas_do_ambar | 26 | 100% | 3677 | 42,4 |
+| bosque_de_vidro | 21 | 100% | 3284 | 38,4 |
 
 ### Mundo: covis de boss (no nível do covil; grupo de 3 com classes misturadas)
 
 | Covil | Boss | Nível | Sozinho | Em grupo | Vitórias do grupo |
 |---|---|---|---|---|---|
-| minas_do_rei_goblin | rei_goblin | 12 | 40,5 s | 32 s | 100% |
-| cabana_da_bruxa | bruxa_do_pantano | 18 | 65,5 s | 32,7 s | 100% |
-| ninho_do_dragao | dragao_das_ruinas | 28 | 41,3 s | 52,3 s | 100% |
+| minas_do_rei_goblin | rei_goblin | 12 | 40,5 s | 34,1 s | 100% |
+| cabana_da_bruxa | bruxa_do_pantano | 18 | 64,8 s | 36,9 s | 100% |
+| ninho_do_dragao | dragao_das_ruinas | 28 | 50,3 s | 46,3 s | 100% |
 
 ### Ouro por minuto e custo do primeiro tomo (sem desconto; só ouro direto, sem venda de loot)
 
 | Classe | Nível | Fácil | Normal | Difícil | Pesadelo | Tomo no Normal (min) | Tomo no Pesadelo (min) |
 |---|---|---|---|---|---|---|---|
 | aventureiro | 20 | 339,6 | 273,6 | 253,9 | 232,1 | 36,5 | 43,1 |
-| aventureiro | 25 | 370,2 | 507,2 | 393,7 | 389,5 | 19,7 | 25,7 |
-| aventureiro | 30 | 410,6 | 383,3 | 409,4 | 401,7 | 26,1 | 24,9 |
-| guerreiro | 20 | 1347,4 | 378,9 | 339 | 213,4 | 26,4 | 46,9 |
-| guerreiro | 25 | 1593,3 | 504,6 | 340,1 | 287 | 19,8 | 34,8 |
-| guerreiro | 30 | 1936,1 | 637,9 | 563,7 | 399,5 | 15,7 | 25 |
-| mago | 20 | 377,1 | 359,3 | 402,1 | 497,5 | 27,8 | 20,1 |
-| mago | 25 | 515,5 | 496,8 | 446,7 | 630,2 | 20,1 | 15,9 |
-| mago | 30 | 761,1 | 516,7 | 433,7 | 964 | 19,4 | 10,4 |
-| arqueiro | 20 | 562,8 | 450 | 310,6 | 283,2 | 22,2 | 35,3 |
-| arqueiro | 25 | 693 | 537,6 | 472,4 | 323 | 18,6 | 31 |
-| arqueiro | 30 | 527,8 | 722 | 575,1 | 427,8 | 13,9 | 23,4 |
-| necromante | 20 | 260,5 | 267,6 | 296,2 | 277,8 | 37,4 | 36 |
-| necromante | 25 | 403,3 | 388,9 | 353,2 | 381,4 | 25,7 | 26,2 |
-| necromante | 30 | 408,5 | 414,6 | 409,3 | 505,2 | 24,1 | 19,8 |
+| aventureiro | 25 | 338,3 | 476,6 | 402,7 | 398,6 | 21 | 25,1 |
+| aventureiro | 30 | 399,3 | 407,5 | 451,3 | 438,2 | 24,5 | 22,8 |
+| guerreiro | 20 | 1347,4 | 418,9 | 278,3 | 255 | 23,9 | 39,2 |
+| guerreiro | 25 | 1593,3 | 553,6 | 359,5 | 301,2 | 18,1 | 33,2 |
+| guerreiro | 30 | 1936,1 | 710,7 | 588,9 | 417,4 | 14,1 | 24 |
+| mago | 20 | 384,8 | 309,4 | 331,7 | 600,3 | 32,3 | 16,7 |
+| mago | 25 | 493,7 | 355 | 526,4 | 487,8 | 28,2 | 20,5 |
+| mago | 30 | 761,1 | 608,8 | 506 | 520,2 | 16,4 | 19,2 |
+| arqueiro | 20 | 582,4 | 727,5 | 571 | 486 | 13,7 | 20,6 |
+| arqueiro | 25 | 524,2 | 437,5 | 407,4 | 323,2 | 22,9 | 30,9 |
+| arqueiro | 30 | 612,6 | 564,6 | 453,8 | 370,9 | 17,7 | 27 |
+| necromante | 20 | 303,3 | 351 | 330,2 | 352,8 | 28,5 | 28,3 |
+| necromante | 25 | 415,2 | 417,9 | 369,6 | 336,4 | 23,9 | 29,7 |
+| necromante | 30 | 489,7 | 465,6 | 495,8 | 367,7 | 21,5 | 27,2 |
+| alquimista | 20 | 355,1 | 251,6 | 322 | 365,3 | 39,7 | 27,4 |
+| alquimista | 25 | 380,7 | 308,7 | 427,3 | 339,5 | 32,4 | 29,5 |
+| alquimista | 30 | 463,7 | 310,4 | 498,4 | 431,8 | 32,2 | 23,2 |
 

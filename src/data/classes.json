@@ -272,9 +272,9 @@
     {
       "id": "alquimista",
       "runaPadrao": "veneno",
-      "poderPct": 92,
+      "poderPct": 104,
       "nome": "Alquimista",
-      "hpBase": 56,
+      "hpBase": 68,
       "defesa": 1,
       "classe": "conjurador",
       "atributos": {

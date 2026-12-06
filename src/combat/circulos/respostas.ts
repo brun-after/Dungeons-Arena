@@ -105,14 +105,15 @@ function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
   const origem = { id: c.donoId, x: c.x, y: c.y, habilidadeId: c.habilidadeId, acaoId: c.id };
   switch (def.tipo) {
     case 'refracao': {
-      // Os fragmentos saem aos hostis mais perto (o mesmo pode levar mais de um, se for o único).
+      // Os fragmentos saem aos hostis mais perto, um em cada (06/12/2026: o único hostil levava todos e a Refração
+      // virava um golpe dobrado contra um alvo só; balanceamento do D-215).
       const perto = hostisEm(estado, ctx, c, def.busca);
-      const n = Math.max(1, Math.round(def.quantidade * p.peso));
+      const n = Math.min(perto.length, Math.max(1, Math.round(def.quantidade * p.peso)));
       // Os fragmentos guardados têm o teto da carga cheia (05/12/2026): alimentar além dela não acumula mais.
       c.guardado = Math.min(r.refracao.guardadosPorCarga * c.cargaMax, c.guardado + r.refracao.guardadosPorCarga * p.peso);
       // 05/12/2026: cada fragmento é um respingo do golpe que voa do centro até o hostil e só fere quando chega.
       for (let i = 0; i < n && perto.length > 0; i++) {
-        const alvo = perto[i % perto.length] as Entidade;
+        const alvo = perto[i] as Entidade;
         const tick = estado.tick + Math.max(1, ticksDe((distanciaAoCentro(c, alvo) / r.refracao.velocidadeRespingo) * 1000));
         (c.respingos ??= []).push({ alvoId: alvo.id, tick, pct, elemento, indice: i });
         alvos.push(alvo.id);
@@ -227,12 +228,15 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
     case 'refracao': {
       const perto = hostisEm(estado, ctx, c, def.busca);
       const n = Math.round(c.guardado) + (alimentado ? def.quantidade : 1) + marcoDe(ctx, dono, 'fragmentos');
-      for (let i = 0; i < n && perto.length > 0; i++) {
-        const alvo = perto[i % perto.length] as Entidade;
-        if (!atingidos.includes(alvo)) secundar(alvo);
-        golpe(estado, ctx, c, alvo, pct, dominante, i, saida);
+      // 06/12/2026 (balanceamento do D-215): um fragmento por hostil; os que sobram (menos hostis que fragmentos)
+      // reforçam o golpe em `refracao.sobraPct` % cada (até `sobraMaxPct`), em vez de cair todos no mesmo (o único alvo levava o círculo inteiro).
+      const alvosDoLiberar = perto.slice(0, Math.min(n, perto.length));
+      const forca = pct * (1 + Math.min(r.refracao.sobraMaxPct, Math.max(0, n - alvosDoLiberar.length) * r.refracao.sobraPct) / 100);
+      alvosDoLiberar.forEach((alvo, i) => {
+        secundar(alvo);
+        golpe(estado, ctx, c, alvo, forca, dominante, i, saida);
         atingidos.push(alvo);
-      }
+      });
       break;
     }
     case 'condensacao': {

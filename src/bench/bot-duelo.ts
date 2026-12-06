@@ -15,6 +15,9 @@ import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { dizimoErgue, invocacaoParaDrenar, podeErguerNoDizimo } from '../combat/necromancia';
+import { circuloDaSkill } from '../combat/circulos/nucleo';
+import { dentroDoCirculo } from '../combat/circulos/tipos';
+import { ticksDe } from '../core/tempo';
 
 /** Quanto tempo o bot espera antes de reavaliar o caminho (para não mandar `irPara` a cada tick). */
 const REAVALIAR_CAMINHO_TICKS = 15;
@@ -22,6 +25,10 @@ const REAVALIAR_CAMINHO_TICKS = 15;
 const DISTANCIA_DE_KITE = 2;
 /** Abaixo desta fração da vida, o bot toma uma poção (quando tem). */
 const VIDA_PARA_POCAO = 0.35;
+/** 06/12/2026 (D-215): o Alquimista libera o círculo com esta fração da carga e o alvo dentro dele. */
+const CARGA_PARA_LIBERAR = 0.35;
+/** ...ou quando falta isto para o círculo apagar sozinho (com o alvo dentro). */
+const LIBERAR_ANTES_DE_APAGAR_MS = 1500;
 
 const DIRECOES: Record<string, Dir8> = { '0,-1': 'N', '1,-1': 'NE', '1,0': 'E', '1,1': 'SE', '0,1': 'S', '-1,1': 'SO', '-1,0': 'O', '-1,-1': 'NO' };
 
@@ -104,6 +111,17 @@ export class BotDeDuelo {
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < h.custoRecurso) continue;
         // Marco 22 (D-090): os rituais do Necromante. O Comando vai quando há mortos perto e um hostil no alcance
         // deles; o Dízimo ergue um morto quando não há nenhum ao alcance, e drena para curar com a vida pela metade.
+        // 06/12/2026 (D-215): o círculo do Alquimista no chão é alimentado pelos golpes que passam por ele; o segundo
+        // aperto libera, então o bot espera a carga (ou o fim do círculo) com o alvo dentro, como faz quem joga.
+        if (h.circulo) {
+          const c = circuloDaSkill(estado, eu.id, h.id);
+          if (c) {
+            const pronto = c.carga >= c.cargaMax * CARGA_PARA_LIBERAR || c.ateTick - estado.tick <= ticksDe(LIBERAR_ANTES_DE_APAGAR_MS);
+            if (!pronto || !dentroDoCirculo(c, celulaOcupada(alvo))) continue;
+            cmds.push({ t: 'usarHabilidade', id: h.id, alvo: celulaOcupada(alvo) });
+            break;
+          }
+        }
         const ritual = this.ritual(estado, ctx, eu, h.efeitos.map((ef) => ef.tipo), distancia);
         if (ritual !== null) {
           if (!ritual) continue;
