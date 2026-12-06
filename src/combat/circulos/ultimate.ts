@@ -20,7 +20,7 @@ import { ultimateDaEtapa } from '../ultimates';
 import { circuloDe, circuloMirado, eventoDoCirculo, regrasDosCirculos, removerCirculo } from './nucleo';
 import { cheioDe, dentroDoCirculo, type CirculoAlquimico } from './tipos';
 
-/** A classe tem a regra dos círculos na ultimate (o Alquimista, `ultimates.json → classes`). */
+/** A classe tem a regra dos círculos na ultimate (o Alquimista, `ultimates.json`, campo `classes`). */
 const temCirculos = (ctx: ContextoSimulacao, e: Pick<Entidade, 'classeId'>): boolean => !!ctx.conteudo.ultimatesDaClasse.get(e.classeId ?? '')?.circulos;
 
 /**
