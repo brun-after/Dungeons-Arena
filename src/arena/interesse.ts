@@ -15,6 +15,8 @@ function perto(a: Posicionado, b: Posicionado, raio: number): boolean {
 }
 
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
+const SO_DO_DONO: ReadonlySet<string> = new Set(['orbe_xp', 'lobo_entregador']);
+
 export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number): EstadoJogo {
   const propria = publico.entidades.find((e) => e.id === propriaId);
   if (!propria) return { ...publico, entidades: [], objetos: [], projeteis: [], rastros: [], respawns: [] };
@@ -24,8 +26,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   return {
     ...publico,
     entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
-    // 16/11/2026 (D-184): a luz de XP só vai ao dono.
-    objetos: publico.objetos.filter((o) => ve(o) && (o.tipo !== 'orbe_xp' || !o.ref || o.ref === propriaId)),
+    // 16/11/2026 (D-184): a luz de XP só vai ao dono. 06/12/2026 (D-217): o lobo entregador também.
+    objetos: publico.objetos.filter((o) => ve(o) && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId)),
     projeteis: publico.projeteis.filter(ve),
     rastros: publico.rastros.filter(ve),
     respawns: publico.respawns.filter(ve),
