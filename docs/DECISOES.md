@@ -3,7 +3,7 @@
 **Versão:** 1.82 · **Data:** 06/12/2026
 
 > **Histórico**
-> - **1.82 (06/12/2026)**: D-218: o painel Acampamentos (saúde, ataque, projeção e a ida por 3 fragmentos), o Portal temporário mais curto e só dos aliados, o filtro de loot com a lista de loots próximos, os ícones do loot no chão e o NPC aliado que não serve de fazenda.
+> - **1.82 (06/12/2026)**: D-218: personagens da mesma conta como party no acampamento, ataque a acampamento só com PvP, a barraca do dono sempre, o painel Acampamentos (saúde, ataque, projeção e a ida por 3 fragmentos), o Portal temporário mais curto e só dos aliados, o filtro de loot com a lista de loots próximos, os ícones do loot no chão e o NPC aliado que não serve de fazenda.
 > - **1.81 (06/12/2026)**: D-217: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento, a manutenção pelo baú da party, o baú e o banco em grade lado a lado e o banco com 10 vezes a mochila.
 > - **1.80 (06/12/2026)**: D-215, o balanceamento do Alquimista (simulador, bot dos círculos, um fragmento da Refração por hostil, lados trocados no duelo de fichas) e a ida até o círculo escolhido.
 > - **1.79 (06/12/2026)**: D-216, sai o desenho 2D (os modelos vetoriais, o token por tiras, a imagem própria do personagem e o retrato em SVG).
@@ -6984,7 +6984,7 @@ seguir um NPC que luta (o viajante dos encontros) para pegar o loot dos abates d
 - **Filtro de loot** (`progression/filtro-loot.ts`, onde `modo.loot.filtro`, o Mundo). Pisar pega só o que entra no
   filtro do personagem: magias que ele não conhece, equipamentos e armas de até 5 níveis abaixo a 5 acima, e o resto
   (consumíveis, materiais, outros) até 3 do mesmo na mochila, o fragmento de portal até 10. Tudo marcado por padrão
-  (`balance.coletaLoot`). O jogador muda pelo « ⚙ Loot » do cabeçalho; o filtro fica no aparelho, vai pelo comando
+  (`balance.coletaLoot`). O jogador muda pelo « Loot » (com a engrenagem) do cabeçalho; o filtro fica no aparelho, vai pelo comando
   `filtroLoot` e viaja na bagagem; a tela reenvia se a entidade (refeita a cada sala) não o tem. O resto sai pela lista
   de loots próximos (`ui/loot-proximo.ts`, até 5 células), pelo comando `pegarLoot`, que confere a distância e a
   mochila. Passar o cursor num loot mostra o nome e se o filtro o pega.
@@ -6995,6 +6995,16 @@ seguir um NPC que luta (o viajante dos encontros) para pegar o loot dos abates d
   inimigos, tem no máximo 3 perseguidores (a detecção da IA pula o NPC cercado), e o abate em que nenhum personagem
   feriu o morto na janela do loot é « de NPC »: solta loot com 10% da chance (sorteio à parte, sem mexer no RNG) e o
   drop fica só `abateNpcMs` (15 s). Números em `balance.npcAliado`.
+
+- **Personagens da mesma conta.** A identidade da sala é `conta#slot`; dois personagens da mesma conta contam como
+  da mesma party no acampamento, sem pedir permissão: o outro usa o baú, gere o totem e pode mesclar o acampamento
+  dele no do primeiro (« Mesclar meu acampamento a este », no totem; o dono pode estar fora do jogo,
+  `mesclarDaConta`). Ao abrir pela primeira vez, ele vira participante (gestão e barraca). O escudo os trata como
+  aliados por `protecao.aliados` (as chaves da conta postas pela sala), e a conferência da party nunca os separa.
+- **Ataque a acampamento só com PvP.** O golpe de jogador no escudo e o revide do selo contra jogador só valem onde
+  `pvpEm` (regiões hostis); fora delas a barreira só barra a passagem.
+- **A barraca do dono existe sempre** (`barracasNoChao`), mesmo sem companheiros, já ao acampar; ela não soma baú nem
+  raio (só as da party somam).
 
 **Por quê assim.** A saúde e a projeção saem do que já existia (o círculo e os selos), sem vida nova no acampamento.
 O filtro roda no núcleo para a coleta ao pisar continuar determinística, e fica no aparelho (não na ficha) porque é

@@ -77,3 +77,5 @@
   white-space: nowrap;
 }
 .dica-loot[hidden] { display: none; }
+/* No toque, os botões de skill ocupam o canto de baixo: a lista sobe para baixo do relógio. */
+body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px)); max-height: 40vh; overflow-y: auto; }

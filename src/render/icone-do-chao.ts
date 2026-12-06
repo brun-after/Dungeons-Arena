@@ -1,4 +1,4 @@
-// O ícone do loot no chão (06/12/2026, D-218): cada item mostra o mesmo desenho da mochila (ui/icones.ts →
+// O ícone do loot no chão (06/12/2026, D-218): cada item mostra o mesmo desenho da mochila (ui/icones.ts,
 // iconeDoItem: a arte do equipamento, a miniatura da arma no grau dela, o SVG do resto), numa versão leve: uma vez por
 // item, a imagem é reduzida a `LADO` px num canvas e vira textura. Até ficar pronta (ou se falhar), quem desenha usa
 // o ícone genérico do tipo (icones-textura.ts).

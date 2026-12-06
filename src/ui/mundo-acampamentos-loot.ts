@@ -1,5 +1,5 @@
 // O que a tela do Mundo ganhou em 06/12/2026 (D-218), num lugar só para o mundo-tela.ts não passar do limite: os
-// botões « Acampamentos » (no lugar de « Acampar ») e « ⚙ Loot » do cabeçalho, o resumo dos acampamentos que a sala
+// botões « Acampamentos » (no lugar de « Acampar ») e « Loot » (com a engrenagem) do cabeçalho, o resumo dos acampamentos que a sala
 // manda e, com a cena montada, a lista de loots próximos e o nome do loot sob o cursor.
 
 import type { Comando } from '../core/comandos';

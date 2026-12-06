@@ -121,7 +121,7 @@ export interface ObjetoNoMundo {
   nivelFogueira?: number;
   impactoRunicoTick?: number;
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */
-  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number };
+  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number; aliados?: string[] };
   /** D-217: de quem é a barraca (`barraca_acampamento`), e o nome que aparece. */
   inquilino?: string;
   nomeInquilino?: string;

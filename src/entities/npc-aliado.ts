@@ -10,21 +10,34 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
-import { ladoDoJogador } from '../modos/dificuldade';
 import { vizinhosDe } from './vizinhanca';
 import { vivo, type Entidade } from './entidade';
 
+/**
+ * As equipes com personagem (o lado dos jogadores), uma vez por tique: o teste roda a cada golpe e a cada alvo que a
+ * IA considera, e varrer as centenas de entidades do Mundo contínuo a cada vez pesaria.
+ */
+const equipesPorEstado = new WeakMap<EstadoJogo, { tick: number; n: number; equipes: Set<string> }>();
+function ladoDoJogadorRapido(estado: EstadoJogo, e: Entidade): boolean {
+  let c = equipesPorEstado.get(estado);
+  if (c?.tick !== estado.tick || c.n !== estado.entidades.length) {
+    c = { tick: estado.tick, n: estado.entidades.length, equipes: new Set(estado.entidades.filter((x) => x.bolsa !== null).map((x) => x.equipe)) };
+    equipesPorEstado.set(estado, c);
+  }
+  return c.equipes.has(e.equipe);
+}
+
 /** O NPC aliado: a IA no lado dos jogadores, sem dono (não é invocação, criatura domada nem personagem). */
 export function ehNpcAliado(estado: EstadoJogo, e: Entidade): boolean {
-  return e.controlador === 'ia' && !e.bolsa && !e.invocacao && !e.criatura?.donoId && ladoDoJogador(estado, e);
+  return e.controlador === 'ia' && !e.bolsa && !e.invocacao && !e.criatura?.donoId && ladoDoJogadorRapido(estado, e);
 }
 
 /** O fator do NPC aliado no golpe entre ele e um inimigo (1 nos outros casos). */
 export function fatorDoNpcAliado(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 'balance'>, fonte: Entidade | undefined, alvo: Entidade): number {
-  if (!fonte || ladoDoJogador(estado, fonte) === ladoDoJogador(estado, alvo)) return 1;
+  if (!fonte) return 1;
   const r = ctx.balance.npcAliado;
-  if (ehNpcAliado(estado, alvo)) return r.danoRecebidoPct / 100;
-  if (ehNpcAliado(estado, fonte)) return r.danoCausadoPct / 100;
+  if (ehNpcAliado(estado, alvo) && !ladoDoJogadorRapido(estado, fonte)) return r.danoRecebidoPct / 100;
+  if (ehNpcAliado(estado, fonte) && !ladoDoJogadorRapido(estado, alvo)) return r.danoCausadoPct / 100;
   return 1;
 }
 

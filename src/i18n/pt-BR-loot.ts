@@ -23,7 +23,10 @@ export const textosLoot = {
   'acampamentos.irDica': 'Você tem {tem} fragmento(s) de portal.',
   'acampamentos.aqui': 'Você está aqui',
 
-  'loot.botao': '⚙ Loot',
+  'totem.mesclarConta': 'Mesclar meu acampamento a este',
+  'totem.mesclarContaDica': 'Este acampamento é de {nome}, outro personagem da sua conta: você usa e gere sem pedir, e pode mesclar o seu a ele.',
+
+  'loot.botao': 'Loot',
   'loot.dica': 'Escolher o que o personagem pega sozinho ao passar por cima',
   'loot.titulo': 'Loot automático',
   'loot.explica': 'Ao passar por cima, o personagem pega sozinho só o que estiver marcado aqui. O resto continua no chão por pouco tempo e sai pela lista de loots próximos.',

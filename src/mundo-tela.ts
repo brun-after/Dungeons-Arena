@@ -498,7 +498,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   });
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
   const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala);
-  // 06/12/2026 (D-218): os botões Acampamentos e ⚙ Loot e, com a cena, a lista de loots próximos.
+  // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
   const extras = criarAcampamentosELoot({ ctx, reino, enviar: (a) => { enviarAcao(a); }, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada });
   const desmontar = () => {
     clearInterval(pollingParty.timer);

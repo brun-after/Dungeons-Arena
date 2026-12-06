@@ -1,4 +1,4 @@
-// O « ⚙ Loot » do cabeçalho do Mundo (06/12/2026, D-218): o jogador escolhe o que o personagem pega sozinho ao pisar
+// O « Loot » com a engrenagem, no cabeçalho do Mundo (06/12/2026, D-218): o jogador escolhe o que o personagem pega sozinho ao pisar
 // (progression/filtro-loot.ts). Fica guardado por personagem neste aparelho (`localStorage`, opcional) e vai à sala
 // pelo comando `filtroLoot`; a tela confere de tempos em tempos se a entidade do servidor tem o mesmo filtro (a
 // entidade é refeita a cada sala) e reenvia quando não tem.
@@ -10,6 +10,7 @@ import { t, type ChaveTexto } from '../i18n';
 import { filtroPadrao, lerFiltroDeLoot, type FiltroDeLoot } from '../progression/filtro-loot';
 import { botao, campoNumero, dialogo, linhaDeAcoes, paragrafo } from './mundo-dialogos';
 import { mostrarAviso } from './aviso';
+import { icone } from './icones';
 
 const PREFIXO = 'dungeons-arena:filtro-loot:';
 /** Quanto esperar entre dois reenvios do mesmo filtro (a resposta da sala leva alguns tiques). */
@@ -89,6 +90,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; regras: R
     montar(filtro());
   };
   const b = botao(t('loot.botao'), abrir, false, 'botao-cabecalho');
+  b.prepend(icone('engrenagem'), ' ');
   b.title = t('loot.dica');
   return {
     botao: b,

@@ -11,6 +11,8 @@ const SIMBOLOS = {
   // Marco 60 (05/12/2026, D-215): o Alquimista: a ombreira, o porta-frascos, o frasco, o círculo de transmutação e o mercúrio.
   ombreira: '<path d="M4 10c1-4 5-6 9-6s6 2 7 5l-2 2-3-1-4 1-4-1Z"/><path d="M6 11v6l3 3h4"/><circle cx="13" cy="8" r="1.6" class="F"/>',
   frascos: '<path d="M3 9h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M7 9V5h2v4M11 9V4h2v5M15 9V5h2v4"/>',
+  // 06/12/2026 (D-218): a engrenagem do « Loot » (o filtro de loot, no cabeçalho do Mundo).
+  engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
   frasco: '<path d="M10 3h4M11 3v4a6 6 0 1 0 2 0V3"/><path d="M7.5 15h9"/>',
   transmutacao: '<circle cx="12" cy="12" r="9"/><path d="M12 4 19 16H5Z"/><circle cx="12" cy="12" r="3"/>',
   mercurio: '<path d="M3 15c3-3 5 3 9 0s6 3 9 0"/><path d="M3 10c3-3 5 3 9 0s6 3 9 0"/><circle cx="12" cy="5" r="1.5" class="F"/>',

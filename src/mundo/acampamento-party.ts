@@ -105,6 +105,18 @@ export function tirarMembro(c: Compartilhado, chave: string, dono: string): void
 }
 
 /** A barraca do dono só existe enquanto há outro integrante. */
+/**
+ * 06/12/2026 (D-218): as barracas no chão: as da party e, sempre, a do dono (mesmo sozinho; sem party, ela fica no
+ * primeiro lugar livre e não muda o baú nem a barreira, que crescem só com as barracas da party).
+ */
+export function barracasNoChao(a: AcampamentoDaFicha, dono: string, nomeDono: string): BarracaDoAcampamento[] {
+  const daParty = a.compartilhado?.barracas ?? [];
+  if (daParty.some((b) => b.dono === dono)) return daParty;
+  const usados = new Set(daParty.map((b) => `${String(b.dx)},${String(b.dy)}`));
+  const lugar = LUGARES_DAS_BARRACAS.find((l) => !usados.has(`${String(l.x)},${String(l.y)}`));
+  return lugar ? [{ dono, nome: nomeDono, dx: lugar.x, dy: lugar.y }, ...daParty] : daParty;
+}
+
 function arrumarBarracaDoDono(c: Compartilhado, dono: string): void {
   if ((c.barracas ?? []).every((b) => b.dono === dono)) c.barracas = [];
 }

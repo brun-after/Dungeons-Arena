@@ -6,7 +6,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { msDe, ticksDe } from '../core/tempo';
 import { PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
-import { membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
+import { barracasNoChao, membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
 import { chaveDoDono } from './objetos-mundo';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
@@ -98,7 +98,7 @@ export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const a = acampamentosValidos(ficha, agoraMs).find(x => x.regiao === regiao && !x.mesclado);
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
   if (a?.regiao !== regiao) return;
-  if (estado.objetos.some((o) => o.ref === ref && o.x === a.x && o.y === a.y)) { sincronizarBarracas(estado, ctx, a, dono); return; }
+  if (estado.objetos.some((o) => o.ref === ref && o.x === a.x && o.y === a.y)) { sincronizarBarracas(estado, ctx, a, dono, ficha.personagem.nome); return; }
   const id = `acamp_${regiao}_${dono}`;
   const ateTick = a.acesoAteMs > agoraMs ? estado.tick + ticksDe(a.acesoAteMs - agoraMs) : a.acesoAteMs ? -1 : 0;
   const selo = seloAtual(a, agoraMs);
@@ -107,7 +107,7 @@ export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const totem = [...(a.posicaoTotem ? [a.posicaoTotem] : []), { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: 0, y: -1 }].map(d => ({ x: a.x + d.x, y: a.y + d.y })).find(c => passavel(ctx.fase, c.x, c.y) && (c.x !== caixa?.x || c.y !== caixa.y));
   if (totem) estado.objetos.push(novoObjeto(`${id}_totem`, 'totem_acampamento', totem.x, totem.y, { ref }));
   if (caixa) estado.objetos.push(novoObjeto(`${id}_caixa`, 'caixa_acampamento', caixa.x, caixa.y, { ref }));
-  sincronizarBarracas(estado, ctx, a, dono);
+  sincronizarBarracas(estado, ctx, a, dono, ficha.personagem.nome);
 }
 
 /** As células em volta da fogueira para a barraca que não cabe no lugar dela (do anel de 2 ao de 3). */
@@ -117,10 +117,10 @@ const EM_VOLTA: readonly Celula[] = [2, 3].flatMap(r => Array.from({ length: 8 *
 }));
 
 /** D-217: as barracas da party em volta da fogueira, como estão no acampamento (sai a de quem saiu, entra a nova). */
-export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, a: AcampamentoDaFicha, dono: string): void {
+export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, a: AcampamentoDaFicha, dono: string, nomeDono = ''): void {
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
   const fogo = estado.objetos.find(o => o.tipo === 'fogueira' && o.ref === ref);
-  const barracas = fogo ? a.compartilhado?.barracas ?? [] : [];
+  const barracas = fogo ? barracasNoChao(a, dono, nomeDono) : []; // D-218: a do dono existe mesmo sem party
   const lugar = (b: BarracaDoAcampamento) => ({ x: (fogo?.x ?? a.x) + b.dx, y: (fogo?.y ?? a.y) + b.dy });
   estado.objetos = estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || o.ref !== ref || barracas.some(b => b.dono === o.inquilino));
   for (const b of barracas) {
@@ -150,6 +150,8 @@ export interface CaixaAberta {
   /** D-217: o dono do acampamento e se quem abriu pode gerir (o dono, ou o membro com a gestão liberada). */
   dono: string;
   gere: boolean;
+  /** D-218: quem abriu é outro personagem da conta do dono (usa e gere sem permissão). */
+  daConta?: boolean;
 }
 
 function slots(b: Balcao, acesso: CaixaAberta): number {

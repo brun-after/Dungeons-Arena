@@ -12,7 +12,10 @@ import type { AcampamentoDaFicha } from '../../src/mundo/acampamento-sala';
 import { fichaNova } from '../../src/mundo/ficha-mundo';
 import { gastarFragmentos, idaAoAcampamento, registrarGolpeNoAcampamento, resumoDoAcampamento } from '../../src/mundo/painel-acampamentos';
 import { PortaisTemporarios, sincronizarPortais } from '../../src/mundo/portais-temporarios';
-import { atingirDefesa } from '../../src/mundo/saques';
+import { atingirDefesa, defenderAcampamento } from '../../src/mundo/saques';
+import { aliadoDoEscudo } from '../../src/mundo/selos';
+import { barracasNoChao } from '../../src/mundo/acampamento-party';
+import { novoObjeto } from '../../src/world/objeto-novo';
 import { entraNoFiltro, filtroPadrao, lerFiltroDeLoot, pegarLoot } from '../../src/progression/filtro-loot';
 import { coletarObjetos, largarItem } from '../../src/world/objetos';
 import { CONTEUDO, contexto, faseDeTexto } from '../apoio/fases';
@@ -176,5 +179,36 @@ describe('o painel Acampamentos (D-218)', () => {
     expect(lerAcaoDoMundo({ a: 'acampamentos', op: 'ver' })).toEqual({ a: 'acampamentos', op: 'ver' });
     expect(lerAcaoDoMundo({ a: 'acampamentos', op: 'ir', regiao: 'x' })).toEqual({ a: 'acampamentos', op: 'ir', regiao: 'x' });
     expect(lerAcaoDoMundo({ a: 'acampamentos', op: 'ir' })).toBeNull();
+  });
+});
+
+describe('acampamento entre personagens da mesma conta e PvP (D-218)', () => {
+  it('o personagem da mesma conta (aliados) é aliado do escudo; o estranho não', () => {
+    const { estado, eu } = cena();
+    const fogo = novoObjeto('f', 'fogueira', 6, 6, { ref: 'acampamento:outro', protecao: { circulo: true, selos: [], aliados: ['pers1'] } });
+    estado.objetos.push(fogo);
+    expect(aliadoDoEscudo(estado, fogo, eu)).toBe(true);
+    fogo.protecao = { circulo: true, selos: [] };
+    expect(aliadoDoEscudo(estado, fogo, eu)).toBe(false);
+  });
+
+  it('sem PvP no lugar, o acampamento não revida o jogador que o golpeou', () => {
+    const { ctx, estado, eu } = cena();
+    const a: AcampamentoDaFicha = { regiao: 'r', x: 6, y: 6, ateMs: 1e12, acesoAteMs: 0, caixa: { itens: [], ouro: 0 }, circulo: 12, grau: 0, selos: [{ tipo: 'brasa', inicio: 0, ate: 1e12, vida: 60 }] };
+    const fogo = novoObjeto('f', 'fogueira', 6, 6, { ref: 'acampamento:outro', protecao: { circulo: true, selos: [] } });
+    estado.objetos.push(fogo);
+    eu.x = eu.y = 5; eu.px = eu.py = 5;
+    eu.agressaoAcampamento = { objetoId: 'f', tick: estado.tick };
+    const semPvp = { ...ctx, modo: { ...ctx.modo, fogoAmigo: false } };
+    const saida: EventoSimulacao[] = [];
+    defenderAcampamento(estado, semPvp, fogo, a, 0, saida, null);
+    expect(saida.some((ev) => ev.t === 'orbeDeSelo' || ev.t === 'pulsoDeSelo')).toBe(false);
+    defenderAcampamento(estado, { ...ctx, modo: { ...ctx.modo, fogoAmigo: true } }, fogo, a, 0, saida, null);
+    expect(saida.some((ev) => ev.t === 'orbeDeSelo' || ev.t === 'pulsoDeSelo')).toBe(true);
+  });
+
+  it('a barraca do dono existe mesmo sem companheiros', () => {
+    const a: AcampamentoDaFicha = { regiao: 'r', x: 6, y: 6, ateMs: 1e12, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+    expect(barracasNoChao(a, 'pers1', 'Eu')).toEqual([{ dono: 'pers1', nome: 'Eu', dx: 2, dy: 0 }]);
   });
 });
