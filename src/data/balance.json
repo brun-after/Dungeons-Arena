@@ -806,7 +806,7 @@
     "refracao": { "guardadosPorCarga": 3 },
     "condensacao": { "porDosePct": 45 },
     "veu": { "chefeRaio": 2, "emboscadaRaio": 2, "emboscadaPct": 80 , "porTerreno": { "piso": "terra", "estrada": "terra", "saida": "terra", "fachada": "terra", "mato": "veneno", "agua": "gelo" }},
-    "prata": { "lentidaoPct": 40, "lentidaoMs": 1500, "rastroMs": 4000, "ligadoMs": 6000 },
+    "prata": { "lentidaoPct": 40, "lentidaoMs": 1500, "rastroMs": 4000, "ligadoMs": 6000, "aliadosPct": 40, "pulsoMs": 250 },
     "coagula": { "alimentaPeso": 0.5 },
     "transmutacaoTotal": { "segundaMs": 600 },
     "artifice": { "armaMs": 4000 }

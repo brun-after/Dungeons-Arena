@@ -1,7 +1,8 @@
 // Os movimentos do Alquimista (marco 60, 05/12/2026, D-215). Separado de movimento-classe.ts (o limite de linhas).
 // - Solve et Coagula: atira o frasco, se dissolve e se refaz onde ele quebra; cair no próprio círculo o alimenta.
 // - Caminho de Prata: dentro de um círculo com outro no chão, vai a ele na hora e liga os dois (a alimentação se
-//   divide por um tempo); fora, desliza no mercúrio, que deixa lento quem está no caminho.
+//   divide por um tempo); fora, desliza no mercúrio e deixa o rio no caminho: os aliados deslizam nele (mais rápidos)
+//   e os hostis atolam, enquanto ele durar.
 // - Vestir Filo: veste a matéria do chão e some para os seres das outras dimensões (o chefe sente de perto); correr não
 //   desfaz, passa por baixo dos corpos; atacar desfaz; sair de propósito embosca com a matéria do chão.
 // Puro e determinístico.
@@ -77,16 +78,14 @@ export function usarMovimentoAlquimico(estado: EstadoJogo, ctx: ContextoSimulaca
       }
       if (!f.gastar()) { f.recusar('recarga'); return; }
       f.iniciar('tirolesa', { rumoX: f.rumo.dx, rumoY: f.rumo.dy, restante: alcance, velocidade: p.velocidade, prata: true });
-      // O mercúrio que fica no caminho deixa lento quem está nele.
-      const vistos = new Set<string>();
+      // O rio de mercúrio fica no caminho (05/12/2026): os aliados deslizam nele e os hostis atolam (processarRiosDePrata).
+      const celulas: Celula[] = [];
       for (let k = 0; k <= alcance; k++) {
         const c = { x: Math.round(e.x + f.rumo.dx * k), y: Math.round(e.y + f.rumo.dy * k) };
-        for (const h of vizinhosDe(estado, c.x, c.y, 2)) {
-          if (vistos.has(h.id) || !vivo(h) || chebyshev(c, celulaOcupada(h)) > 1 || !podeFerir(e, h, ctx.modo)) continue;
-          vistos.add(h.id);
-          aplicarEfeito(estado, ctx, h, construirEfeito('atolado', { duracaoMs: r.prata.lentidaoMs, pct: r.prata.lentidaoPct }), { id: e.id, x: e.x, y: e.y }, null, saida);
-        }
+        if (!celulas.some((x) => x.x === c.x && x.y === c.y)) celulas.push(c);
       }
+      e.alquimia = { ...e.alquimia, rio: { celulas, ateTick: tick + ticksDe(r.prata.rastroMs) } };
+      banharNoRio(estado, ctx, e, saida);
       return;
     }
     case 'vestir': {
@@ -94,6 +93,37 @@ export function usarMovimentoAlquimico(estado: EstadoJogo, ctx: ContextoSimulaca
       f.iniciar('vestido', { ateTick: tick + ticksDe(p.duracaoMs + melhoria(ctx, e, 'veuMs')) });
       return;
     }
+  }
+}
+
+/** Quem está no rio, a cada pulso: o aliado (não o dono, que já desliza) ganha velocidade; o hostil atola. */
+function banharNoRio(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, saida: EventoSimulacao[]): void {
+  const rio = dono.alquimia?.rio;
+  if (!rio) return;
+  const p = regrasDosCirculos(ctx).prata;
+  const origem = { id: dono.id, x: dono.x, y: dono.y };
+  const vistos = new Set<string>([dono.id]);
+  for (const c of rio.celulas) {
+    for (const h of vizinhosDe(estado, c.x, c.y, 1)) {
+      if (vistos.has(h.id) || !vivo(h) || chebyshev(c, celulaOcupada(h)) > 0) continue;
+      vistos.add(h.id);
+      if (podeAjudar(dono, h, ctx.modo)) aplicarEfeito(estado, ctx, h, construirEfeito('acelerado', { pct: p.aliadosPct, duracaoMs: p.pulsoMs + 100 }), origem, null, saida, false);
+      else if (podeFerir(dono, h, ctx.modo)) aplicarEfeito(estado, ctx, h, construirEfeito('atolado', { duracaoMs: p.lentidaoMs, pct: p.lentidaoPct }), origem, null, saida);
+    }
+  }
+}
+
+/** A cada tick: os rios de mercúrio pulsam (a cada `pulsoMs`) e secam no fim. */
+export function processarRiosDePrata(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
+  const pulso = Math.max(1, ticksDe(regrasDosCirculos(ctx).prata.pulsoMs));
+  for (const e of estado.entidades) {
+    const rio = e.alquimia?.rio;
+    if (!rio) continue;
+    if (rio.ateTick <= estado.tick || !vivo(e)) {
+      if (e.alquimia) delete e.alquimia.rio;
+      continue;
+    }
+    if (estado.tick % pulso === 0) banharNoRio(estado, ctx, e, saida);
   }
 }
 

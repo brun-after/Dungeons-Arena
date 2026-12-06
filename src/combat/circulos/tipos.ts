@@ -108,10 +108,12 @@ export interface EstadoAlquimico {
   natureza?: { elemento: Elemento; ateTick: number; pct: number };
   /** Artífice (05/12/2026): o aliado no círculo leva na arma o elemento do último frasco, até o tick. */
   armaAlquimica?: { elemento: Elemento; ateTick: number };
+  /** Caminho de Prata (05/12/2026): o rio de mercúrio que ficou no chão, as células dele e até quando dura. */
+  rio?: { celulas: { x: number; y: number }[]; ateTick: number };
 }
 
 export function clonarAlquimico(a: EstadoAlquimico): EstadoAlquimico {
-  return { ...a, ...(a.natureza && { natureza: { ...a.natureza } }), ...(a.armaAlquimica && { armaAlquimica: { ...a.armaAlquimica } }) };
+  return { ...a, ...(a.natureza && { natureza: { ...a.natureza } }), ...(a.armaAlquimica && { armaAlquimica: { ...a.armaAlquimica } }), ...(a.rio && { rio: { celulas: a.rio.celulas.map((c) => ({ ...c })), ateTick: a.rio.ateTick } }) };
 }
 
 /** `balance.circulosAlquimicos`. */
@@ -129,7 +131,8 @@ export interface RegrasCirculos {
   condensacao: { porDosePct: number };
   /** O Véu: até onde o chefe de uma dimensão sente quem está vestido; a emboscada ao sair, pelo chão em que ele está. */
   veu: { chefeRaio: number; emboscadaRaio: number; emboscadaPct: number; porTerreno: Partial<Record<string, Elemento>> };
-  prata: { lentidaoPct: number; lentidaoMs: number; rastroMs: number; ligadoMs: number };
+  /** O rio do Caminho de Prata: a lentidão nos hostis, quanto dura, a velocidade dos aliados e o pulso que aplica. */
+  prata: { lentidaoPct: number; lentidaoMs: number; rastroMs: number; ligadoMs: number; aliadosPct: number; pulsoMs: number };
   coagula: { alimentaPeso: number };
   /** A ultimate: quanto depois da primeira liberação vem a segunda (a Transmutação Total libera duas vezes). */
   transmutacaoTotal: { segundaMs: number };
