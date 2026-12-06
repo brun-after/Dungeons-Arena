@@ -456,7 +456,7 @@ export class EfeitosDeHabilidade {
       this.explodirArea(a);
     }
     for (const pr of estado.projeteis) {
-      if (pr.var?.distanciaDoArco) continue;
+      if (pr.var?.distanciaDoArco || pr.habilidadeId.startsWith('frasco_')) continue;
       if (ehArmadilhaDeLivro(pr.habilidadeId) || vooDeMateria(pr) || pr.rota && corpoDaEntrega(pr.habilidadeId)) continue;
       // Marco 49 (21/11/2026, D-194): o tiro da salva que ainda espera não deixa rastro; da nuvem de grãos, um em três.
       if ((pr.saiEm ?? 0) > estado.tick || (pr.rota && this.o.habilidades(pr.chave)?.entrega?.corpo === 'graos' && pr.id % 3 !== 0)) continue;

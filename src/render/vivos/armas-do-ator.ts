@@ -5,6 +5,7 @@ import { construirInstrumento } from './instrumentos-de-classe';
 import { montarBainha, type Bainha } from './saque-secundario';
 import type { AcervoEquipado } from './acervo-equipado';
 import { armaIlustrada } from './arma-ilustrada';
+import { ehOmbreira } from './ombreira-no-braco';
 import { TOMOS } from '../equipamento-3d';
 import { ARMAS_3D, ESCALA_DO_GRAU, Kit } from './armas3d';
 import type { PedidoVivo } from './palco-vivo';
@@ -62,6 +63,7 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
       continue;
     if (lado === 'l' && (aljava || instrumento))
       continue;
+    if (ehOmbreira(arma.modelo)) continue; // 05/12/2026 (D-215): vestida no braço (ombreira-no-braco.ts)
     const fechado = TOMOS.has(arma.modelo);
     const construtor = ARMAS_3D[arma.modelo];
     const osso = a.raiz.getObjectByName(`hand_${lado}`);

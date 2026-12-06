@@ -31,6 +31,7 @@ import { dispensarInvocacoes } from '../combat/invocacoes';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSolos } from '../combat/solos';
 import { aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
+import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { vivo } from '../entities/entidade';
 import { skinValida } from '../entities/skins';
@@ -100,6 +101,7 @@ export function simular(
   processarSolos(estado, ctx, saida);
   // Marco 60 (05/12/2026, D-215): os círculos do Alquimista (alimentações que chegam, o tempo, o espelho).
   processarCirculosAlquimicos(estado, ctx, saida);
+  processarRiosDePrata(estado, ctx, saida);
   processarAutoAtaque(estado, ctx, saida);
   // Marco 26 (D-121): o personagem anda atrás do alvo selecionado (opção seguir alvo).
   processarSeguirAlvo(estado, ctx, saida);

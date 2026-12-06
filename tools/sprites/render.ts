@@ -14,6 +14,8 @@ import type { PedidoDeCamada, SaidaAtlas } from './pagina';
 import { ARMAS_3D, TOMOS_FECHADOS } from '../../src/render/vivos/armas3d';
 import { GRAUS, nomeDaCamada, pecaDeMembro, PECAS_DE_ARMADURA } from '../../src/render/equipamento-3d';
 import { camadaDaPeca, PROPOSITOS } from '../../src/render/vestes';
+import { camadasDeOmbreira } from '../../src/render/ombreira-camada';
+import { chaveDaCobertura } from '../../src/render/vivos/ombreira-no-braco';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
 const B = join(RAIZ, '.brutos');
@@ -82,7 +84,10 @@ const ACENTOS = [0x888888, 0x2ecc71, 0x3498db, 0x9b59b6, 0xf39c12, 0xff4d6d];
 function camadasDe(r: Receita): PedidoDeCamada[] {
   const eq = r.equipamento;
   if (!eq) return [];
-  return PROPOSITOS.filter((p) => !soPropositos || soPropositos.has(p)).flatMap((proposito) => PECAS_DE_ARMADURA.flatMap((peca) =>
+  // 06/12/2026 (D-215): as ombreiras do Alquimista, vestidas no braço (`--proposito ombreira` grava só elas).
+  const ombreiras: PedidoDeCamada[] = r.nome === 'alquimista' && (!soPropositos || soPropositos.has('ombreira'))
+    ? camadasDeOmbreira().map((o) => ({ nome: o.nome, tingir: false, ombreira: chaveDaCobertura(o.modelo, o.cobertura) })) : [];
+  return ombreiras.concat(PROPOSITOS.filter((p) => !soPropositos || soPropositos.has(p)).flatMap((proposito) => PECAS_DE_ARMADURA.flatMap((peca) =>
     GRAUS.flatMap((_, grau) => {
       if (pecaDeMembro(peca) && grau % 2 !== 0) return [];
       const armadura = { peca, grau, acento: ACENTOS[grau] ?? 0x888888, proposito };
@@ -96,7 +101,7 @@ function camadasDe(r: Receita): PedidoDeCamada[] {
       if (grau >= 2) return { nome, tingir: false, armadura, esconder: 'Hood|Hair' };
       return { nome, tingir: false, armadura, ...eq.cabeca };
     }),
-  ));
+  )));
 }
 
 function urlsDe(r: Receita, camadas: PedidoDeCamada[], comVariantes = !!r.equipamento): Record<string, string> {
@@ -203,6 +208,7 @@ if (comArmas) {
     console.log('armas', px, nomes.length);
   }
 }
+const escritos = new Set<string>();
 const catalogo: Record<string, Entrada> = existsSync(caminhoCatalogo) ? (JSON.parse(readFileSync(caminhoCatalogo, 'utf8')) as Record<string, Entrada>) : {};
 for (const receita of RECEITAS) {
   if ((so && !so.has(receita.nome)) || (comArmas && !so)) continue;
@@ -243,12 +249,14 @@ for (const receita of RECEITAS) {
       const bytes = await webpDe(png);
       writeFileSync(join(DESTINO, `${nome}.webp`), bytes);
       catalogo[nome] = entrada;
+      escritos.add(nome);
       bytesTotal += bytes.length;
     };
     // Marco 46 (D-189): com `--proposito`, só as camadas novas; o atlas do corpo fica como está.
     if (k === 0 && !soPropositos) {
       await gravar(receita.nome, saida.png);
       if (saida.maos) catalogo[receita.nome] = { ...entrada, maos: saida.maos };
+      escritos.add(receita.nome);
     }
     for (const [j, png] of saida.camadas.entries()) {
       const nome = nomeDaCamada(receita.nome, lote[j]?.nome ?? '');
@@ -265,6 +273,11 @@ for (const receita of RECEITAS) {
   }
   console.log(' ', receita.nome, `${camadas.length} camadas`, `${Math.round(bytesTotal / 1024)} KB`, `${Date.now() - inicio} ms`);
   // Marco 40 (14/11/2026): o catálogo sai a cada modelo pronto (uma geração interrompida não perde os anteriores).
-  if (!pastaModelos) writeFileSync(caminhoCatalogo, `${JSON.stringify(Object.fromEntries(Object.entries(catalogo).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  // 06/12/2026: mescla com o catálogo do disco (outra geração em paralelo pode ter gravado as dela nesse meio tempo).
+  if (!pastaModelos) {
+    const noDisco = existsSync(caminhoCatalogo) ? (JSON.parse(readFileSync(caminhoCatalogo, 'utf8')) as Record<string, Entrada>) : {};
+    for (const nome of escritos) if (catalogo[nome]) noDisco[nome] = catalogo[nome];
+    writeFileSync(caminhoCatalogo, `${JSON.stringify(Object.fromEntries(Object.entries(noDisco).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  }
 }
 await navegador.close();

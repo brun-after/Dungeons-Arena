@@ -32,7 +32,9 @@ type Efemero =
   | { t: 'risco'; x: number; y: number; x2: number; y2: number; inicio: number; dur: number }
   | { t: 'poeira'; x: number; y: number; inicio: number; dur: number; dx: number }
   | { t: 'folha'; x: number; y: number; inicio: number; dur: number; dx: number }
-  | { t: 'faisca'; x: number; y: number; x2: number; y2: number; inicio: number; dur: number; cor: number };
+  | { t: 'faisca'; x: number; y: number; x2: number; y2: number; inicio: number; dur: number; cor: number }
+  // Marco 60 (05/12/2026, D-215): a ondulação do Véu (Vestir Filo).
+  | { t: 'ondula'; x: number; y: number; inicio: number; dur: number; dx: number };
 
 type Ponto = { x: number; y: number };
 
@@ -41,6 +43,8 @@ const POEIRA = 0x8a7a66;
 /** D-181: as cinzas de quem não tem afinidade nenhuma. */
 const CINZA = 0x77707e;
 const LIMITE = 160;
+/** Quanto cada rastro de passo dura (ms). */
+const DURACAO_DO_RASTRO = { poeira: 560, folha: 900, ondula: 700 } as const;
 
 export interface OpcoesRastros {
   projecao: () => Projecao;
@@ -76,7 +80,9 @@ export class RastrosDeMovimento {
       const ms = agora();
       const quem = estado().entidades.find((e) => e.id === ev.id);
       if (ev.causa === 'teleporte') {
-        // O Necromante troca de lugar pela escuridão; o Mago, pelo símbolo de conjuração.
+        // O Necromante troca de lugar pela escuridão; o Mago, pelo símbolo de conjuração. O Alquimista se desfaz e se
+        // refaz (marco 60, D-215): o desenho é do gesto do movimento (render/vfx/gestos-movimento-alquimista.ts).
+        if ((quem?.classeId ?? quem?.bolsa?.classeId) === 'alquimista') return;
         if (quem?.bolsa?.classeId === 'necromante') {
           this.por({ t: 'treva', x: ev.deX, y: ev.deY, inicio: ms, dur: 700 });
           this.por({ t: 'treva', x: ev.paraX, y: ev.paraY, inicio: ms + 60, dur: 700 });
@@ -146,6 +152,9 @@ export class RastrosDeMovimento {
         marcaDoPosto(chao, centro, giro);
         if (aliado) linhaDeAlcance(chao, centro, this.o.limitePosto, true);
       }
+      // D-215 (05/12/2026): o rio de mercúrio do Caminho de Prata, pelo estado (todos veem o mesmo), secando no fim.
+      const rio = e.alquimia?.rio;
+      if (rio && rio.ateTick > estado.tick) this.rioDePrata(chao, rio.celulas, Math.min(1, ((rio.ateTick - estado.tick) * DT_MS) / 1000), agoraMs);
       const d = e.invocacao?.descarga;
       if (d && d.golpes > 0 && d.ateTick > estado.tick) this.descarga(chao, ar, this.o.posicao(e), this.o.corDaPonta(d.ponta), agoraMs, reduzido);
       const m = mc?.modo;
@@ -155,6 +164,11 @@ export class RastrosDeMovimento {
         const membros = [e, ...estado.entidades.filter((s) => !s.morto && s.invocacao?.donoId === e.id && naNevoa(s, estado))];
         const cor = this.o.corDasAfinidades?.(e) ?? (m.ponta ? this.o.corDaPonta(m.ponta) : CINZA);
         nuvens.push({ id: e.id, membros: membros.map((s) => { const q = this.o.posicao(s); return this.tela(q.x, q.y); }), cor });
+      } else if (m.tipo === 'tirolesa' && m.prata) {
+        // D-215: o deslize no mercúrio; o rio em si vem do estado (logo abaixo, mesmo depois do deslize).
+      } else if (m.tipo === 'vestido') {
+        // D-215: vestido do chão, só a ondulação por onde escorre (para todos: no PvP é o que se vê dele).
+        if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
       } else if (m.tipo === 'tirolesa') {
         this.cordaDoBalanco(ar, e, pos, m);
       } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'montado' || m.tipo === 'camuflado')) {
@@ -167,7 +181,8 @@ export class RastrosDeMovimento {
     for (const f of this.efemeros) {
       const u = Math.max(0, (agoraMs - f.inicio) / f.dur);
       if (agoraMs < f.inicio) continue;
-      if (f.t === 'sigilo') sigilo(chao, centroDaCelula(f.x, f.y), u, f.abre ? 0.55 + 0.55 * Math.min(1, u * 3) : 1.05 - 0.6 * u, f.cor, giro, 1 - u);
+      if (f.t === 'ondula') this.ondula(chao, centroDaCelula(f.x, f.y), u);
+      else if (f.t === 'sigilo') sigilo(chao, centroDaCelula(f.x, f.y), u, f.abre ? 0.55 + 0.55 * Math.min(1, u * 3) : 1.05 - 0.6 * u, f.cor, giro, 1 - u);
       else if (f.t === 'pouso') {
         const c = centroDaCelula(f.x, f.y);
         rachaduras(chao, c, 1 - u, f.semente);
@@ -184,14 +199,14 @@ export class RastrosDeMovimento {
   }
 
   /** Poeira (ou folhas) a cada passo de quem corre. */
-  private levantar(e: Entidade, pos: PontoVisual, agoraMs: number, t: 'poeira' | 'folha', intervalo: number, ultima: { x: number; y: number; ms: number }): void {
+  private levantar(e: Entidade, pos: PontoVisual, agoraMs: number, t: 'poeira' | 'folha' | 'ondula', intervalo: number, ultima: { x: number; y: number; ms: number }): void {
     const andou = Math.hypot(pos.x - ultima.x, pos.y - ultima.y) > 0.05;
     if (!andou || agoraMs - ultima.ms < intervalo) {
       if (!andou) this.ultimaPoeira.set(e.id, { ...ultima, x: pos.x, y: pos.y });
       return;
     }
     this.ultimaPoeira.set(e.id, { x: pos.x, y: pos.y, ms: agoraMs });
-    this.por({ t, x: pos.x, y: pos.y, inicio: agoraMs, dur: t === 'folha' ? 900 : 560, dx: (Math.random() - 0.5) * 0.4 });
+    this.por({ t, x: pos.x, y: pos.y, inicio: agoraMs, dur: DURACAO_DO_RASTRO[t], dx: (Math.random() - 0.5) * 0.4 });
   }
 
   /**
@@ -269,6 +284,21 @@ export class RastrosDeMovimento {
   private nuvemDePoeira(g: Graphics, p: Ponto, u: number, dx: number): void {
     const f = 1 - u;
     g.circle(p.x + dx * 28 * u, p.y - 3 - 8 * u, 3 + 7 * u).fill({ color: POEIRA, alpha: 0.32 * f });
+  }
+
+  /** D-215: o rio de mercúrio do Caminho de Prata: as poças ligadas pelas células, com o brilho que corre por ele. */
+  private rioDePrata(g: Graphics, celulas: readonly Ponto[], resta: number, agoraMs: number): void {
+    celulas.forEach((cel, i) => {
+      const c = centroDaCelula(cel.x, cel.y);
+      g.ellipse(c.x, c.y, 17, 8).fill({ color: 0xb8c4cc, alpha: 0.5 * resta });
+      const brilho = 0.5 + 0.5 * Math.sin(agoraMs / 160 - i * 0.9);
+      g.ellipse(c.x - 4, c.y - 2, 6, 1.8).fill({ color: 0xffffff, alpha: 0.5 * resta * brilho });
+    });
+  }
+
+  /** D-215: a ondulação do Véu no chão: um anel cor de terra que abre e some. */
+  private ondula(g: Graphics, c: Ponto, u: number): void {
+    g.ellipse(c.x, c.y, 6 + 14 * u, 3 + 6 * u).stroke({ color: 0x9a8a6a, width: 1.4, alpha: 0.45 * (1 - u) });
   }
 
   private folha(g: Graphics, p: Ponto, u: number, dx: number): void {

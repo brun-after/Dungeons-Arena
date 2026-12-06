@@ -14,6 +14,7 @@ import { COR_RARIDADE } from './objetos';
 import type { Raridade } from '../modos/modo';
 import { grauDe, modeloDaArma3d, nomeDaCamada, PECAS_DE_ARMADURA } from './equipamento-3d';
 import { camadaDaPeca, propositoDoModelo, vesteDe } from './vestes';
+import { camadaDaOmbreira, ehOmbreira } from './ombreira-camada';
 
 export interface TexturasAdorno {
   atras: Texture | null;
@@ -156,6 +157,10 @@ export function equipamento3d(modelo: string, aparencia: AparenciaEquipada | nul
     const nome = nomeDaCamada(modelo, camadaDaPeca(peca, v));
     camadas.push({ nome: existeCamada(nome) ? nome : nomeDaCamada(modelo, camadaDaPeca(peca, { ...v, proposito: propositoDoModelo(modelo) })) });
   }
+  // 06/12/2026 (D-215): a ombreira do Alquimista é a camada do braço (ombreira-camada.ts), não a arma da mão.
+  const modeloDaMao = desenho ? modeloDaArma3d(desenho, existeArma) : '';
+  const ombreira = ehOmbreira(modeloDaMao) ? nomeDaCamada(modelo, camadaDaOmbreira(modeloDaMao, eq?.arma ? grauDe(eq.raridadeArma, eq.formaArma) : 0)) : null;
+  if (ombreira && existeCamada(ombreira)) camadas.push({ nome: ombreira });
   const saida: Equipamento3d = {
     camadas,
     arma: { modelo: desenho ? modeloDaArma3d(desenho, existeArma) : '', grau: eq?.arma ? grauDe(eq.raridadeArma, eq.formaArma) : 0 },

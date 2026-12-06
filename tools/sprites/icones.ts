@@ -2,6 +2,7 @@
 // lado a lado, de frente e um pouco girado (mostra o volume), com a mesma luz e o mesmo acabamento dos personagens. O
 // jogo prende o punho (a origem do modelo) na mão medida em cada quadro e gira a arma para o eixo dela.
 
+import { ehOmbreira } from '../../src/render/ombreira-camada';
 import * as THREE from 'three';
 import { AcervoEquipado, temDesenho } from '../../src/render/vivos/acervo-equipado';
 import { armaIlustrada } from '../../src/render/vivos/arma-ilustrada';
@@ -35,7 +36,8 @@ function montar(nome: string, grau: number, acervo: AcervoEquipado): THREE.Group
   const k = new Kit(grau, ACENTOS[grau] ?? 0x888888, aberto !== undefined);
   const id=arteDaArma(nome);
   const forma=['epica','lendaria','ultima'][grau-3];
-  const ilustrada=armaIlustrada(acervo,forma?id+'~'+forma:id,'medieval',grau);
+  // 06/12/2026 (D-215): a ombreira sai do modelo 3D (o braço armado); a ilustração do inventário é feita a partir dele.
+  const ilustrada=ehOmbreira(nome)?null:armaIlustrada(acervo,forma?id+'~'+forma:id,'medieval',grau);
   if(ilustrada) {
     if(TOMOS.has(nome)) abrirFolio(ilustrada,0.85);
     k.g.add(ilustrada);

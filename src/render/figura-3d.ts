@@ -9,7 +9,7 @@ import { ilustracaoEquipada } from './ilustracao-equipada';
 import { guardarNoAtlas, imagemDoAcessorio, texturaDoAcessorio } from './secundaria-no-atlas';
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { Equipamento3d } from './adornos';
-import { SEM_GIRO, TOMOS, tomoFechado } from './equipamento-3d';
+import { ehOmbreira, SEM_GIRO, TOMOS, tomoFechado } from './equipamento-3d';
 import { maoNoQuadro, type AtlasDePersonagens } from './personagens-3d';
 import type { EstadoPersonagem } from './quadros-personagem';
 import type { Runa } from './runas';
@@ -239,7 +239,7 @@ export class Figura3d {
     }
     tomo.abertura = 0;
     const mao = arma ? maoNoQuadro(q.modelo, lado, q.direcao, coluna) : null;
-    const t = arma && mao ? atlas.arma(arma.modelo, arma.grau) : null;
+    const t = arma && mao && !ehOmbreira(arma.modelo) ? atlas.arma(arma.modelo, arma.grau) : null;
     if (!arma || !mao || !t) {
       s.visible = false;
       return null;

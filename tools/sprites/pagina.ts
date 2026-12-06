@@ -15,6 +15,7 @@ import { posarNaSela } from '../../src/render/vivos/sela';
 import { BASE, COLUNAS_POR_FAIXA, DIRECOES, ehMovimento, ehVariante, estadosDe, MOVIMENTOS, QUADROS, VARIANTES, type Arma, type Estado, type EstadoBase, type Receita, type Variante } from './receitas';
 import { posProcessar } from './pos';
 import { renderizarArmas } from './icones';
+import { montarOmbreira } from '../../src/render/vivos/ombreira-no-braco';
 import { asas, bacinete, capa, elmo, pecaDeCabeca, peito, protegerMembros, tiara } from './armaduras3d';
 import { KITS_POR_PROPOSITO, type PecaSombria } from '../../src/render/vivos/armaduras-sombrias';
 import { VESTES_DO_ATLAS } from '../../src/render/vivos/chefes-vivos';
@@ -37,6 +38,8 @@ export interface PedidoDeCamada {
   armas?: Arma[];
   /** A peça de armadura em 3D (armaduras3d.ts) e o grau dela; a cor da raridade também tinge as malhas do traje. */
   armadura?: { peca: PecaDeArmadura; grau: number; acento: number; proposito: string };
+  /** 06/12/2026 (D-215): a ombreira do Alquimista no braço (a chave de ombreira-no-braco.ts). */
+  ombreira?: string;
 }
 
 export interface SaidaAtlas {
@@ -390,7 +393,7 @@ async function montarCamada(mt: Montado, corpo: THREE.Mesh[], p: PedidoDeCamada,
   // 04/11/2026 (marco 37): a classe com kit sombrio troca o pano tingido pela raridade pelo material do nível.
   // Marco 46 (D-189): o kit é o do propósito da peça (no corpo da classe).
   const kit = p.armadura ? KITS_POR_PROPOSITO[p.armadura.proposito] : undefined;
-  const sombria: PecaSombria | null = kit && p.armadura ? kit(mt.ossos, p.armadura.peca, p.armadura.grau) : null;
+  const sombria: PecaSombria | null = p.ombreira ? montarOmbreira(mt.ossos, p.ombreira) : kit && p.armadura ? kit(mt.ossos, p.armadura.peca, p.armadura.grau) : null;
   const tecido = sombria?.tecido ? sombria.tecido.clone() : null;
   if (tecido) igualOuFrente(tecido);
   const reMalha = p.malhas ? new RegExp(p.malhas) : null;

@@ -165,6 +165,8 @@ export const ICONES = {
   hab_circulo_transposicao: emblema('transmutacao', 'teleporte'),
   hab_circulo_espelho: emblema('transmutacao', 'barreira'),
   hab_circulo_natureza: emblema('transmutacao', 'ciclo'),
+  // O botão do círculo já no chão: o próximo aperto libera.
+  hab_liberar_circulo: emblema('transmutacao', 'explosao'),
   hab_frasco_essencia: emblema('frasco', 'veneno'),
   hab_frasco_latao: emblema('frasco', 'eco'),
   hab_frasco_cobre: emblema('frasco', 'multi'),

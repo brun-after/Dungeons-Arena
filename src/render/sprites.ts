@@ -138,6 +138,7 @@ export interface OpcoesEntidades {
 
 /** Marco 24 (D-098): quem voa solto (o falcão). Marco 40 (13/11/2026): `estado`, a pose do movimento; `alfa`, multiplica a do corpo. */
 export interface AjusteVisual { estado?: MovimentoDoAtlas | null; alfa?: number; desdeMs?: number;
+  /** D-215 (05/12/2026): virou estátua: o corpo todo em cinza de pedra (filtro, render/tom-dos-mortos.ts). */ pedra?: boolean;
   /** Altura extra do desenho, em px de mundo. */
   alturaPx: number;
   /** Inclinação na curva, em rad. */
@@ -408,7 +409,7 @@ export class CamadaEntidades {
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
-      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario');
+      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], m.rig?.raiz, tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
       this.desenharChao(m, iso);
 
       const indicador = textoIndicador(e, estado.tick);

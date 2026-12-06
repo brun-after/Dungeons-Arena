@@ -3,6 +3,7 @@
 // girando no ar; a adaga e o arpeu voam de ponta. Antes, todas iam ao alvo com o mesmo brilho. Só apresentação.
 
 import { Container, Sprite } from 'pixi.js';
+import { ehOmbreira } from './equipamento-3d';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { PontoVisual } from '../entities/entidade';
@@ -71,7 +72,7 @@ export class ArmasEmVoo {
       }
       vistos.add(p.id);
       const {modelo}=lancado;
-      const t = atlas.arma(modelo, lancado.grau);
+      const t = ehOmbreira(modelo) ? null : atlas.arma(modelo, lancado.grau);
       if (!t) continue;
       let s = this.sprites.get(p.id);
       if (!s) {

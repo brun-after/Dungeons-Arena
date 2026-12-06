@@ -1,8 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 1.74 · **Data:** 05/12/2026
+**Versão:** 1.76 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
+> - **1.75 (05/12/2026)**: D-215, ajustes do teste: o círculo nasce no cursor, o Liberar cresce com a carga, a Petrificação e a Natureza não ferem ao alimentar, o frasco em arco, o desenho do Liberar por tipo, os movimentos desenhados, os sons, a Transmutação Total dupla e o Artífice.
 > - **1.74 (05/12/2026)**: D-215: o Alquimista, a classe dos círculos de transmutação que viram alvo, com a mistura dos elementos, o sustento, os três movimentos e o propósito Retorta.
 > - **1.73 (04/12/2026)**: D-213: a fila de selos do totem com ordem editável, as pastas e a ordem do grimório por personagem e o diário das missões em andamento.
 > - **1.72 (29/11/2026)**: D-212: as formas nas skills atuais (o portador), sete núcleos e 20 skills das formas, os elos de forma com o ritmo e os combos iguais entre as classes.
@@ -7003,6 +7005,41 @@ pelo que alimenta: a de quem estuda a magia que os mercadores de Filo só sabem 
 **Fora.** O marco 59 (D-214) troca os veículos das ultimates por ultimates por par de skills; o Alquimista vai
 precisar das ultimates por par dos sete círculos quando os dois marcos se encontrarem. A vertente de sintonia do Mago
 chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balanceamento.
+
+**Ajustes do primeiro teste (05/12/2026, versão 1.75).**
+- O círculo nasce na célula do cursor (puxada para dentro do alcance), como as armadilhas; não depende de alvo.
+- O Liberar cresce com a carga: vazio, `liberar.vazioPct` (25%) da força-base e um fragmento só na Refração; cheio, o
+  dobro da base. Liberar cedo quase não fere.
+- Alimentar a Petrificação só dá as doses (lento, depois preso) e alimentar a Natureza só troca a natureza: nenhum dos
+  dois fere na hora. O dano das doses sai no Liberar. A Refração (os fragmentos) e a Inversão (o golpe do avesso)
+  seguem ferindo ao alimentar, como o planejamento pede.
+- O frasco voa numa parábola de verdade na tela (render/frasco-em-voo.ts), com o líquido da cor da runa e a sombra.
+- O evento `circulo` ganhou desenho (render/vfx/gestos-circulos.ts): o giz ao inscrever, o frasco em arco até o centro,
+  o aro que acende, e um Liberar próprio de cada tipo, mais forte com a carga e nas cores da mistura.
+- Os movimentos têm desenho próprio: o Solve (o corpo se desfaz, o frasco voa, o vidro quebra e a matéria se junta),
+  o Caminho de Prata (o deslize rente ao chão com o rio de mercúrio, sem a corda do Aventureiro; o fio entre dois
+  círculos; o rio fica no chão por `prata.rastroMs`, e a cada `prata.pulsoMs` os aliados em cima ganham
+  `prata.aliadosPct` de velocidade e os hostis atolam) e o Vestir Filo (translúcido para os aliados, quase invisível para os outros, a ondulação no chão e a
+  emboscada no material do terreno).
+- Sons sintetizados (tools/audio/alquimia.py): o vidro, o giz e o acorde que se resolve no Liberar.
+- A Transmutação Total libera cada círculo duas vezes (`transmutacaoTotal.segundaMs`), e o Artífice põe na arma dos
+  aliados de dentro o elemento do último frasco (`artifice.armaMs`).
+- O botão da skill com o círculo no chão mostra o Liberar e quanto ele já foi alimentado; a ficha ganhou os textos
+  das melhorias dos cinco estilos (faltavam e derrubavam a aba).
+- (Mesma data, segunda rodada.) A Refração fere com o **respingo**: cada fragmento voa do centro ao hostil
+  (`refracao.velocidadeRespingo`) e só fere quando chega; os guardados têm teto (`guardadosPorCarga × cargaMax`). O
+  desenho é a gota do líquido lançado, em arco, que respinga no tick do dano, com o prisma girando no centro.
+- A Petrificação pinta de cinza: o petrificado (de qualquer origem) fica todo em pedra pelo tempo do estado (o filtro
+  de render/tom-dos-mortos.ts), e as doses vão acinzentando o corpo; sai a terra (rochas e rachaduras) do efeito.
+- O **Solve et Coagula só vai a um círculo próprio** e o libera na chegada. De fora de um círculo, alcança um a até
+  `coagula.alcanceSemCirculo` (5) células da borda; de dentro de um, vai a outro a qualquer distância. Sem círculo, é
+  recusado (deixou de ser um teleporte curto solto).
+- A **ombreira é armadura do braço direito**, não arma de mão (06/12/2026). Ela é vestida nos ossos do ombro, do
+  braço, do antebraço e da mão (`render/vivos/ombreira-no-braco.ts`) e cobre mais quanto mais rara e mais forte
+  (`render/ombreira-camada.ts → coberturaDaOmbreira`, metade do grau, metade do modelo): só o ombro; o braçal; a
+  cotoveleira; o avambraço; a manopla (o braço inteiro); e, no oricalco lendário, o braço artificial (placas fechadas,
+  juntas e veios acesos, dedos de placa). No atlas é a camada `alquimista~ombreira.<modelo>-<cobertura>` (17 delas);
+  a mão fica vazia (o frasco do básico é o que voa), e a peça do inventário mostra o braço armado, sem frasco.
 
 ## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
 

@@ -113,3 +113,9 @@ pancada com estalos de osso.
 Licença: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
 Arquivos: necro_conjura-1.wav, necro_conjura-2.wav, necro_sombra-1.wav, necro_sombra-2.wav, necro_ossos-1.wav,
 necro_ossos-2.wav
+
+## Sons do Alquimista (05/12/2026)
+Sintetizados pelo próprio projeto em `tools/audio/alquimia.py` (só a biblioteca padrão do Python; WAV mono de
+32 kHz, pico de -5 dBFS): o vidro do frasco que quebra, o giz que risca o círculo e o acorde que se resolve ao liberar.
+Licença: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Arquivos: alq_vidro-1.wav, alq_vidro-2.wav, alq_giz-1.wav, alq_giz-2.wav, alq_acorde-1.wav, alq_acorde-2.wav

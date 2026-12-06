@@ -4,14 +4,14 @@
 
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
-import type { EstadoJogo } from '../../core/estado';
+import { novoId, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { podeFerir } from '../../modos/relacao';
 import type { Habilidade } from '../habilidades';
-import { circuloDaSkill, circuloMirado, golpeQueAlimenta } from './nucleo';
-import { alimentar, apagar, liberar } from './respostas';
+import { circuloDaSkill, circuloMirado, golpeQueAlimenta, regrasDosCirculos } from './nucleo';
+import { alimentar, apagar, chegarRespingos, liberar } from './respostas';
 import { renovarGraca } from './sustento';
 import { dentroDoCirculo, segmentoCruza, type CirculoAlquimico } from './tipos';
 
@@ -42,12 +42,31 @@ export function celulaDoCirculoMirado(estado: EstadoJogo, ctx: ContextoSimulacao
   return c ? { x: c.x, y: c.y } : null;
 }
 
-/** A ultimate do Alquimista (o veículo com `circulos`): libera todos os círculos dele e abre o Círculo Maior. */
+/**
+ * A ultimate do Alquimista (o veículo com `circulos`): a Transmutação Total libera todos os círculos dele duas vezes
+ * seguidas (o eco volta ao chão com a mesma carga e mistura e libera `segundaMs` depois) e abre o Círculo Maior.
+ */
 export function aoUsarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, saida: EventoSimulacao[]): void {
   const maior = ctx.conteudo.veiculos.get(ator.classeId ?? '')?.circulos;
   if (!maior) return;
   ator.alquimia = { ...ator.alquimia, maiorAteTick: estado.tick + ticksDe(maior.maiorMs) };
-  for (const c of [...(estado.circulos ?? [])]) if (c.donoId === ator.id && estado.circulos?.includes(c)) liberar(estado, ctx, c, saida);
+  const segunda = estado.tick + Math.max(1, ticksDe(regrasDosCirculos(ctx).transmutacaoTotal.segundaMs));
+  for (const c of [...(estado.circulos ?? [])]) {
+    if (c.donoId !== ator.id || !estado.circulos?.includes(c) || c.liberarNoTick !== undefined) continue;
+    const eco = ecoDoCirculo(estado, c, segunda);
+    liberar(estado, ctx, c, saida);
+    (estado.circulos ??= []).push(eco);
+  }
+}
+
+/** A cópia do círculo para a segunda liberação (clone explícito: a mistura, as doses e a força, sem o par nem a ligação). */
+function ecoDoCirculo(estado: EstadoJogo, c: CirculoAlquimico, tick: number): CirculoAlquimico {
+  const eco: CirculoAlquimico = { ...c, id: novoId(estado), mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: [], fonte: { ...c.fonte }, liberarNoTick: tick, ateTick: Math.max(c.ateTick, tick + 1) };
+  delete eco.respingos;
+  delete eco.parId;
+  delete eco.ligadoA;
+  delete eco.ligadoAteTick;
+  return eco;
 }
 
 /** A cada tick: as alimentações que chegam, o tempo que apaga, o espelho que segura os tiros, a graça do Andarilho. */
@@ -59,7 +78,7 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
     if (!noChao(c)) continue;
     const dono = estado.entidades.find((e) => e.id === c.donoId);
     if (!dono || !vivo(dono)) {
-      apagar(estado, c, saida);
+      apagar(estado, ctx, c, saida);
       continue;
     }
     const chegam = c.pendentes.filter((p) => p.tick <= estado.tick);
@@ -68,8 +87,13 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
       for (const p of chegam) if (noChao(c)) alimentar(estado, ctx, c, p, saida);
     }
     if (!noChao(c)) continue;
+    chegarRespingos(estado, ctx, c, saida);
+    if (c.liberarNoTick !== undefined && c.liberarNoTick <= estado.tick) {
+      liberar(estado, ctx, c, saida);
+      continue;
+    }
     if (c.ateTick <= estado.tick) {
-      apagar(estado, c, saida);
+      apagar(estado, ctx, c, saida);
       continue;
     }
     renovarGraca(estado, ctx, dono);
