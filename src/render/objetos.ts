@@ -32,6 +32,8 @@ import type { PaletaTema } from '../world/temas';
 import { desenharDecoracao } from './decoracao';
 import { paletaDe } from './terreno';
 import { texturaDoIcone } from './icones-textura';
+import { texturaDoLoot } from './icone-do-chao';
+import type { Item } from '../progression/itens';
 import { chama, desenharObjetoDoMundo, desenharVendedor, desenharVendedorDeLoja } from './objetos-mundo';
 import { aplicarLuzDoMundo, chamaDaLuz, ehLuzDoMundo } from './luzes-do-mundo';
 import type { ObjetosPreRenderizados } from './objetos-3d';
@@ -87,7 +89,7 @@ export class CamadaObjetos {
   private readonly halos = new Map<string, Sprite>();
   private readonly camadaHalo: Container;
   private texturaHalo: Texture | null = null;
-  private readonly itens = new Map<string, { visual: Container; quantidade: Text }>();
+  private readonly itens = new Map<string, { visual: Container; quantidade: Text; desenho: Sprite; sombra: Sprite }>();
   /** Marco 26 (D-113): os quebráveis, um Graphics por objeto, desenhado uma vez (o enfeite não anima). */
   private readonly quebras = new Map<string, Graphics>();
   /** Marco 31 (D-130): os objetos repintados, um sprite por objeto e a chave do desenho que ele mostra. */
@@ -121,6 +123,7 @@ export class CamadaObjetos {
     private readonly tituloDaEstrutura: (ref: string) => string | undefined = () => undefined,
     /** 16/11/2026 (D-184): quem joga aqui; a luz de XP só aparece para o dono. */
     private readonly idLocal: string | null = null,
+    private readonly itemDe: (itemId: string) => Item | undefined = () => undefined, // D-218: o ícone único do loot
   ) {
     this.camadaHalo = camada;
     camada.addChild(this.g);
@@ -626,7 +629,8 @@ export class CamadaObjetos {
 
   /** Usa o mesmo desenho da mochila; no isométrico ele fica legível, sem achatar com o piso. */
   private desenharItem(o: ObjetoNoMundo, cx: number, cy: number, proj?: Projecao): void {
-    const textura = texturaDoIcone((o.itemId && this.iconeDe(o.itemId)) || 'pergaminho', 'item');
+    // 06/12/2026 (D-218): o ícone da mochila em versão leve, um por item (render/icone-do-chao.ts); até ele, o genérico.
+    const textura = (o.itemId ? texturaDoLoot(o.itemId, this.itemDe(o.itemId)) : undefined) ?? texturaDoIcone((o.itemId && this.iconeDe(o.itemId)) || 'pergaminho', 'item');
     if (!textura) return;
     let item = this.itens.get(o.objetoId);
     if (!item) {
@@ -642,9 +646,10 @@ export class CamadaObjetos {
       const quantidade = new Text({ text: '', style: { fontSize: 12, fontWeight: 'bold', fill: 0xffffff, stroke: { color: 0x10151c, width: 3 } } });
       quantidade.position.set(8, 5);
       visual.addChild(sombra, desenho, quantidade);
-      item = { visual, quantidade };
+      item = { visual, quantidade, desenho, sombra };
       this.itens.set(o.objetoId, item);
     }
+    if (item.desenho.texture !== textura) { item.desenho.texture = item.sombra.texture = textura; item.desenho.width = item.desenho.height = 28; item.sombra.width = item.sombra.height = 30; }
     const camada = proj && this.emPe ? this.emPe.camada : this.camadaHalo;
     if (item.visual.parent !== camada) camada.addChild(item.visual);
     const p = proj ? proj.projetar(cx, cy) : { x: cx, y: cy, z: cy };

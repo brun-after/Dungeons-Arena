@@ -6,6 +6,7 @@ import { lerAcaoDoMundo, type AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import type { Celula, Comando, ComandoEmpacotado, Dir8 } from '../core/comandos';
 import { lerIdDaFusao } from '../combat/fusao/receita';
+import { lerFiltroDeLoot } from '../progression/filtro-loot';
 import { ehPonta } from '../combat/runas';
 import { FONTES_OFICIAIS } from '../core/conteudo';
 import { hash53, serializarCanonico } from '../core/digest';
@@ -145,6 +146,12 @@ export function lerComando(v: unknown): Comando | null {
       return id(v.invId) ? { t: 'usarItem', invId: v.invId } : null;
     case 'soltarItem':
       return id(v.invId) && inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'soltarItem', invId: v.invId, qtd: v.qtd } : null;
+    case 'filtroLoot': { // D-218
+      const filtro = lerFiltroDeLoot(v.filtro);
+      return filtro ? { t: 'filtroLoot', filtro } : null;
+    }
+    case 'pegarLoot':
+      return typeof v.objetoId === 'string' && v.objetoId.length > 0 && v.objetoId.length <= 250 ? { t: 'pegarLoot', objetoId: v.objetoId } : null;
     case 'equipar':
       return id(v.invId) && ehSlot(v.slot) ? { t: 'equipar', invId: v.invId, slot: v.slot } : null;
     case 'desequipar':

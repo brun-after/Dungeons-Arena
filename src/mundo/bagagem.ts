@@ -43,6 +43,8 @@ export interface EstadoQueViaja {
   encarnacaoDuplaAteTick?: number;
   armas?: EstadoArmas;
   refugio: boolean;
+  /** D-218: o filtro de loot do jogador. */
+  filtroLoot?: import('../progression/filtro-loot').FiltroDeLoot;
 }
 
 /** O tick absoluto `t` como relativo a `base` (o prazo sem fim fica como está). */
@@ -110,6 +112,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     ...(e.encarnacaoDuplaAteTick !== undefined && { encarnacaoDuplaAteTick: relativo(e.encarnacaoDuplaAteTick, base) }),
     ...(e.armas && { armas: deslocarArmas(e.armas, base, true) }),
     refugio: e.refugio,
+    ...(e.filtroLoot && { filtroLoot: { ...e.filtroLoot } }),
   };
 }
 
@@ -148,4 +151,5 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
   if (b.encarnacaoDuplaAteTick !== undefined) e.encarnacaoDuplaAteTick = absoluto(b.encarnacaoDuplaAteTick, base);
   if (b.armas) e.armas = { ...(e.armas ?? b.armas), ...deslocarArmas(b.armas, base, false) };
   e.refugio = b.refugio;
+  if (b.filtroLoot) e.filtroLoot = { ...b.filtroLoot };
 }

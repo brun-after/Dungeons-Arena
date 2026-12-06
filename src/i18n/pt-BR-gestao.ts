@@ -116,7 +116,7 @@ export const textosGestao = {
   'partyTotem.dica': 'Com acesso, o membro ganha uma barraca: o baú da party cresce uma mochila e a barreira alarga. Ao desfazer a party, cada um leva o que guardou e o acampamento mesclado volta ao lugar dele.',
   'partyTotem.mudar': 'Mudar de lugar',
   'partyTotem.levantar': 'Levantar acampamento',
-  'partyTotem.confirmarMudar': 'Depois de confirmar, vá até o lugar novo e use Acampar (em até 10 minutos): o fogo, o baú, os selos e as barracas vão juntos.',
+  'partyTotem.confirmarMudar': 'Depois de confirmar, vá até o lugar novo e use Acampar aqui, no painel Acampamentos (em até 10 minutos): o fogo, o baú, os selos e as barracas vão juntos.',
   'partyTotem.confirmarLevantar': 'Os membros levam o que guardaram. O resto vai para a sua mochila, e o que não couber fica no chão como loot.',
   'mescla.titulo': 'Mesclar acampamentos',
   'mescla.texto': '{de} quer juntar os acampamentos. O seu fica guardado inteiro (baú, selos e fogueira) e volta ao lugar dele quando a party acabar. Você ganha uma barraca e o baú da party no acampamento de {de}.',

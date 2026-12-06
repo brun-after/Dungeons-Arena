@@ -29,6 +29,7 @@ import type { AvisoDoMundo } from './avisos';
 import type { Lugar } from './lugares';
 import type { FichaDoMundo } from './ficha-mundo';
 import type { AcampamentoDaFicha } from './acampamento-sala';
+import { gastarFragmentos, idaAoAcampamento, resumoDosAcampamentos } from './painel-acampamentos';
 import type { Presenca, OpcoesSalaMundo } from './sala-mundo';
 
 export interface RegistroDeAcampamentos {
@@ -216,9 +217,29 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   protected avisarAcampamentos(s: Sessao, p: Presenca): void {
-    const pontos = acampamentosValidos(p.ficha, this.opcoesMundo.agora()).map(({ regiao, x, y }) => ({ regiao, x, y }));
-    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos });
+    const agora = this.opcoesMundo.agora();
+    const pontos = acampamentosValidos(p.ficha, agora).map(({ regiao, x, y }) => ({ regiao, x, y }));
+    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos, resumo: resumoDosAcampamentos(p.ficha, agora, this.ctx) });
   }
+
+  /** 06/12/2026 (D-218): o painel Acampamentos: ver, ou ir a um deles gastando os fragmentos de portal. */
+  protected painelDeAcampamentos(s: Sessao, e: Entidade, p: Presenca, acao: Extract<AcaoDoMundo, { a: 'acampamentos' }>): void {
+    if (acao.op === 'ver') { this.avisarAcampamentos(s, p); return; }
+    const fora = this.lugar.tipo === 'regiao' || this.lugar.tipo === 'mundo';
+    const ida = vivo(e) ? idaAoAcampamento(p.ficha, e, acao.regiao, this.opcoesMundo.agora(), fora, this.ctx) : 'destino_invalido';
+    if (typeof ida === 'string') { this.avisar(s, { tipo: 'recusa', motivo: ida }); return; }
+    gastarFragmentos(e, this.ctx.balance.mundo.portalTemporario.fragmentosAcampamento);
+    this.irAoAcampamento(s, e, p, ida);
+  }
+
+  /** Na mesma região, o passo até o acampamento; senão, a troca (no atlas contínuo, a sala só leva ao ponto). */
+  private irAoAcampamento(s: Sessao, e: Entidade, p: Presenca, ponto: { regiao: string; x: number; y: number }): void {
+    if (this.lugar.tipo === 'regiao' && this.lugar.regiao.id === ponto.regiao) { colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, { x: ponto.x, y: ponto.y })); return; }
+    this.trocar(s, p, `regiao:${ponto.regiao}`, { x: ponto.x, y: ponto.y }, null);
+  }
+
+  /** A troca de lugar da sessão (mundo/sala-mundo.ts). */
+  protected abstract trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void;
 
   protected acessoCaixa(e: Entidade): CaixaAberta | null {
     const r = this.abrirCaixa(e);
@@ -452,7 +473,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (!a || !fogo.protecao) return;
     const selo = seloAtual(a, agora);
     a.circulo ??= fogo.protecao.circulo ? 12 : 0;
-    if (!atingirDefesa(a, selo, ator.nivel, true)) return;
+    if (!atingirDefesa(a, selo, ator.nivel, true, agora)) return;
     fogo.impactoRunicoTick = this.estado.tick;
     ator.agressaoAcampamento = { objetoId, tick: this.estado.tick };
     const ativo = seloAtual(a, agora);

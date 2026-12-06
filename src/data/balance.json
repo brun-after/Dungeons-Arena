@@ -170,6 +170,8 @@
     "inimigoS": 60,
     "bossS": 300
   },
+  "coletaLoot": { "raioLista": 5, "raioPegar": 5, "limite": 3, "limiteFragmento": 10, "niveisAbaixo": 5, "niveisAcima": 5 },
+  "npcAliado": { "danoRecebidoPct": 10, "danoCausadoPct": 10, "perseguidoresMax": 3, "lootChancePct": 10 },
   "drops": {
     "chanceOrbeHp": 0.15,
     "pisoRenascidoPct": 25,
@@ -334,7 +336,9 @@
     "prazoNoChao": {
       "orbeMs": 60000,
       "ouroMs": 180000,
-      "itemMs": 180000
+      "itemMs": 180000,
+      "abateMs": 60000,
+      "abateNpcMs": 15000
     }
   },
   "spawner": {
@@ -768,7 +772,7 @@
     "errantes": { "passoMs": 650, "pausaPertoCelulas": 2 },
     "escolta": { "raioChegada": 3, "duracaoMin": 30 },
     "retorno": { "conjuracaoMs": 5000, "cancelaAteMs": 4000, "raioCirculo": 1.5 },
-    "portalTemporario": { "duracaoS": 60, "fragmentoChancePct": 1.5, "inteiroChancePct": 0.05, "lapideMin": 5 },
+    "portalTemporario": { "duracaoS": 30, "fragmentosAcampamento": 3, "fragmentoChancePct": 2, "inteiroChancePct": 0.05, "lapideMin": 5 },
     "fusao": { "chanceArmaPct": [12, 20, 30], "resistenciaPct": [12, 20, 30], "valorPct": [25, 50, 90] },
     "banco": { "mochilas": 10 },
     "missoes": { "ativasMax": 5, "ofertasPorQuadro": 6, "ofertasDaNoite": 2 },

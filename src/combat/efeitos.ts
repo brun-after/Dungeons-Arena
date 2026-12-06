@@ -30,6 +30,7 @@ import { ticksDe } from '../core/tempo';
 import { congelada, vivo, type EfeitoAtivo, type Entidade } from '../entities/entidade';
 import { agendarAtrasado, armarArmadilha, dispararArmadilha, excedeLimite, invocar, processarFluxo, processarGatilhos } from './efeitos-fluxo';
 import { fatorDoGolpe } from '../modos/dificuldade';
+import { fatorDoNpcAliado } from '../entities/npc-aliado';
 import { registrarEfeitoAtivo } from './acumulo';
 import { efeitoDaPostura, janelasDaPostura } from './posturas-elementais';
 import { avancar, empurrar, puxar, teleportar, trocarLugar } from './efeitos-instantaneos';
@@ -327,7 +328,7 @@ export function aplicarEfeito(
       case 'dano': {
         if (imuneADano(alvo, tick)) break;
         const quem = buscarEntidade(estado, origem.id);
-        const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem));
+        const dano = sofrerDano(alvo, ef.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, alvo) * fatorDoNpcAliado(estado, ctx, quem, alvo) * extraGuerreiro(ctx, quem, alvo) : 1) * protecaoInicial(estado, ctx, alvo, quem));
         if (quem) pulsarAura(estado, ctx, quem, alvo, dano, saida);
         if (dano > 0) registrarParticipacao(alvo, origem.id, tick, ctx);
         resultado(saida, tick, alvo, origem.id, ef, { dano }, origem.habilidadeId);
@@ -435,7 +436,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           if (imuneADano(e, tick) || f.valor <= 0) continue;
           const quem = buscarEntidade(estado, f.origemId);
           // Marco 48 (20/11/2026, D-193): o tique passa pela resistência do alvo ao elemento do estado.
-          const dano = sofrerDano(e, f.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick));
+          const dano = sofrerDano(e, f.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick));
           if (quem) pulsarAura(estado, ctx, quem, e, dano, saida);
           if (dano > 0) registrarParticipacao(e, f.origemId, tick, ctx);
           resultado(saida, tick, e, f.origemId, f, { dano }, f.habilidadeId);

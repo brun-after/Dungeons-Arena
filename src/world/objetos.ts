@@ -17,6 +17,7 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { guardarItem } from '../progression/inventario';
 import { ordemRotativa } from './colisao';
 import { coletarOrbesXp } from '../progression/orbe-xp';
+import { entraNoFiltro } from '../progression/filtro-loot';
 
 // 25/10/2026: `novoObjeto` mora em objeto-novo.ts (só tipos), para o e2e importar sem puxar o núcleo inteiro.
 import { novoObjeto } from './objeto-novo';
@@ -87,7 +88,8 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     if (o.tipo === 'item') {
       // Item: só quem tem mochila com espaço para a quantidade toda; senão fica no chão (§2.10).
       const item = o.itemId ? ctx.conteudo.itens.get(o.itemId) : undefined;
-      if (!item || !quem.bolsa || !guardarItem(quem.bolsa, item, o.valor, ctx.balance.inventario, o.ref)) continue;
+      // 06/12/2026 (D-218): onde o modo filtra, o que fica fora do filtro só sai pela lista de loots próximos.
+      if (!item || !quem.bolsa || !entraNoFiltro(ctx, quem, item, o.ref) || !guardarItem(quem.bolsa, item, o.valor, ctx.balance.inventario, o.ref)) continue;
       consumidos.add(o.objetoId);
       saida.push({ t: 'coletou', tick: estado.tick, id: quem.id, objetoId: o.objetoId, tipo: o.tipo, ganho: o.valor, itemId: item.id });
       continue;
