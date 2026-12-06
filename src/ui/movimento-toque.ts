@@ -16,10 +16,11 @@ import type { EstadoJogo } from '../core/estado';
 import { DT_MS } from '../core/loop';
 import { movimentosDosBotoes, type MovimentoDaClasse } from '../combat/movimento-classe';
 import type { Entidade } from '../entities/entidade';
-import { t, type ChaveTexto } from '../i18n';
+import { t } from '../i18n';
 import { comandoDoMovimento, PARADO, type Rumo } from '../input/direcao';
 import { icone } from './icones';
 import { teclaDaAcao } from './nome-tecla';
+import { nomeDoMovimento, textoDoMovimento } from './movimentos-grimorio';
 
 export interface OpcoesMovimentoToque {
   ctx: ContextoSimulacao;
@@ -128,12 +129,15 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
           b.botao.append(b.tecla);
         }
         b.botao.style.setProperty('--cor-movimento', m.cor);
+        // 06/12/2026: o que o movimento faz, como as skills (o mouse em cima e o leitor de tela).
+        b.botao.title = `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
+        b.botao.setAttribute('aria-description', textoDoMovimento(m));
       }
       // D-187: a tecla pode mudar nas Configurações com o jogo aberto.
       if (b.tecla) {
         const nome = teclaDaAcao(ACOES[i] ?? null);
         if (b.tecla.textContent !== nome) b.tecla.textContent = nome;
-        b.botao.setAttribute('aria-label', t('movimento.botao', { nome: t(`movimento.${m.id}` as ChaveTexto) }));
+        b.botao.setAttribute('aria-label', t('movimento.botao', { nome: nomeDoMovimento(m) }));
         if (mirando === i) armar(null);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
