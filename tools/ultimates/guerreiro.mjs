@@ -1,6 +1,6 @@
 // As 15 ultimates do Guerreiro (marco 59, D-214). Skills: Redemoinho, Investida brutal (investida_de_escudo), Brado,
 // Golpe furioso (lamina_em_brasa), Execução (desafio), Terremoto (salto_esmagador).
-import { ult, naMira, emVolta, linha, cone, contato, aliados, si, E } from './base.mjs';
+import { ult, naMira, emVolta, linha, cone, contato, aliados, E } from './base.mjs';
 
 const C = 'guerreiro';
 

@@ -6,7 +6,7 @@
 
 import type { Eixo } from '../../../combat/eixos';
 import type { P } from '../cena';
-import { clarear, ondaDeChoque, orbitar, relampago, tween, brotar, PX } from '../blocos';
+import { clarear, ondaDeChoque, orbitar, relampago, tween, brotar } from '../blocos';
 import { sai, type Pincel } from '../pincel';
 import type { Geometria } from './circulo';
 import { anel, pontosEm, type PalcoUltimate } from './palco';
@@ -126,10 +126,10 @@ export function toqueDoEstilo(p: PalcoUltimate, em: P, raio: number, atrasoMs: n
   const k = Math.min(1, e.faixa / 10);
   const cor = acentoDo(e.id, p.clara);
   const ms = atrasoMs;
-  const depois = (fn: () => void, extra = 0) => c.tocar({ ms: 1, atrasoMs: ms + extra, desenhar: () => false, aoFim: fn });
+  const depois = (fn: () => void, extra = 0): void => { c.tocar({ ms: 1, atrasoMs: ms + extra, desenhar: () => false, aoFim: fn }); };
   switch (eixoDo(e.eixo)) {
     case 'area':
-      depois(() => ondaDeChoque(c, em, cor, raio + 1 + k, 520));
+      depois(() => { ondaDeChoque(c, em, cor, raio + 1 + k, 520); });
       break;
     case 'alvos':
       depois(() => {
@@ -143,7 +143,7 @@ export function toqueDoEstilo(p: PalcoUltimate, em: P, raio: number, atrasoMs: n
       }, 900);
       break;
     case 'controle':
-      depois(() => orbitar(c, () => em, 'elo', cor, { n: 6 + Math.round(k * 4), raio: raio + 0.3, ms: 700, voltas: 0.6, tamanho: 0.6 }));
+      depois(() => { orbitar(c, () => em, 'elo', cor, { n: 6 + Math.round(k * 4), raio: raio + 0.3, ms: 700, voltas: 0.6, tamanho: 0.6 }); });
       break;
     case 'sustento':
       depois(() => {
@@ -151,7 +151,7 @@ export function toqueDoEstilo(p: PalcoUltimate, em: P, raio: number, atrasoMs: n
       });
       break;
     case 'grupo':
-      depois(() => ondaDeChoque(c, em, clarear(cor, 0.3), raio + 1.5, 600, 'hexagono'));
+      depois(() => { ondaDeChoque(c, em, clarear(cor, 0.3), raio + 1.5, 600, 'hexagono'); });
       break;
     case 'marca':
       depois(() => {
@@ -169,7 +169,6 @@ export function toqueDoEstilo(p: PalcoUltimate, em: P, raio: number, atrasoMs: n
       });
       break;
   }
-  void PX;
 }
 
 const eixoDo = (e: Eixo): Eixo => e;

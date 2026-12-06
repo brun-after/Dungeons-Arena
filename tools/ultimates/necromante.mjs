@@ -1,7 +1,7 @@
 // As 15 ultimates do Necromante (marco 59, D-214). Skills: Seta de almas (dardo_funesto), Ordem (comando_sepulcral),
 // Colheita (ceifa_de_almas), Véu sombrio (mortalha_funebre), Explosão de cadáver (explosao_cadaverica), Erguer mortos
 // (levante_profano).
-import { ult, naMira, emVolta, linha, cone, contato, aliados, si, E } from './base.mjs';
+import { ult, naMira, emVolta, cone, aliados, si, E } from './base.mjs';
 
 const C = 'necromante';
 const T = ['necromancia'];

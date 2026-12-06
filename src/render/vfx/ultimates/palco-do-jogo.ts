@@ -49,8 +49,8 @@ function direcao(de: P, ate: P): P {
 
 export function montarPalco(o: PedidoDoPalco, reduzido: boolean): PalcoUltimate | null {
   if (!ehClasseComRuna(o.ultimate.classe)) return null;
-  const runa = (o.h.runa ?? 'fisico') as Runa;
-  const cores = coresDa(o.h.runa as Runa | undefined, o.cor);
+  const runa: Runa = o.h.runa ?? 'fisico';
+  const cores = coresDa(o.h.runa, o.cor);
   const rank = Math.max(1, Math.min(5, o.h.rank));
   const estilo = [...o.estilos].sort((a, b) => b.faixa - a.faixa)[0] ?? null;
   return {

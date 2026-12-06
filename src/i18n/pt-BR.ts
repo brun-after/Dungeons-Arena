@@ -793,9 +793,7 @@ export const ptBR = {
   ...textosGestao,
   ...textosEstilos,
   ...textosPecas,
-  ...textosAlquimia,
-  ...textosPortal,
-  ...textosUltimates,
+  ...textosAlquimia, ...textosPortal, ...textosUltimates,
 } as const;
 
 export type ChaveTexto = keyof typeof ptBR;

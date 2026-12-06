@@ -1,7 +1,7 @@
 // As 21 ultimates do Aventureiro (marco 59, D-214). Skills: Grito do falcão, Ataque do companheiro (mergulho), Ordem:
 // Agarrar (garras_cegantes), Armadilha do explorador (vigia), Carga do companheiro (rasante), Chamado da matilha
 // (tempestade_de_penas), Instinto de sobrevivência (retorno_ao_punho). As criaturas são cópias da fera da vez.
-import { ult, naMira, emVolta, linha, cone, contato, aliados, si, E } from './base.mjs';
+import { ult, naMira, emVolta, linha, contato, aliados, si, E } from './base.mjs';
 
 const C = 'aventureiro';
 const T = ['falcao'];

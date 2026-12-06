@@ -137,10 +137,7 @@ export interface Balance {
     /** Marco 24 (D-097): abertura do cone de trás, em graus (135 = a célula de trás e as duas diagonais). */
     costasConeGraus: number;
   };
-  /**
-   * Marco 24 (D-094): o medidor da ultimate; `classe`, o ganho do jeito de cada classe (com intervalo mínimo). Marco 59
-   * (05/12/2026, D-214): o nível mínimo de cada rank da ultimate, o tempo imune do começo e a duração mínima.
-   */
+  /** Marco 24 (D-094): o medidor da ultimate e o ganho de cada classe. Marco 59 (D-214): rank pelo nível, 1 s imune, 2 s. */
   ultimate: { max: number; vidaBaixaPct: number; nivelPorRank: readonly number[]; imuneMs: number; duracaoMinMs: number; ganhos: { habilidade: number; basico: number; cura: number; abate: number; combo: number }; classe: Record<MomentoCargaClasse, { valor: number; intervaloMs: number }> };
   /** Marco 24 (24/10/2026, D-097): tetos e números dos estados novos. */
   estados: { esquivaMaxPct: number; cegoMaxPct: number; contragolpeAtordoarMs: number; contragolpeFuria: number };
@@ -148,11 +145,7 @@ export interface Balance {
   passivasGerais: { maxAtivas: number };
   /** Marco 24 (D-095): quantas gerais da mesma família nas teclas 3–6 fazem Domínio. */
   sintonia: { dominioMinimo: number };
-  hp: {
-    hpAtributoMult: number;
-    dificuldadeMult: number;
-    fallback: number;
-  };
+  hp: { hpAtributoMult: number; dificuldadeMult: number; fallback: number };
   recursos: {
     /** D-078 (17/10/2026): cura proporcional ao HP retirado pelo básico, por classe. */
     curaBasicoPorClassePct: Record<string, number>;
