@@ -58,6 +58,7 @@ import type { TemasDosPortais } from '../save/destinos';
 import type { TexturasTileset } from '../render/tileset-textura';
 import { velocidade } from '../world/movimento';
 import { faixaSuperior, mostrarAviso } from './aviso';
+import { iconeDoItem } from './icones';
 import { criarCabecalho } from './cabecalho';
 import { criarBarraConsumiveis } from './consumiveis';
 import { criarBotaoAutoAtaque } from './botao-auto-ataque';
@@ -298,7 +299,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     o.tileset ? null : modelos3d,
     ctx.balance.visual.ouroMontes, personagens,
     ref => [...ctx.conteudo.reinos.values()].flatMap(r => r.regioes).flatMap(r => r.estruturas).find(e => e.id === ref)?.nome,
-    idLocal, (id) => ctx.conteudo.itens.get(id),
+    idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? iconeDoItem(i.icone, i) : undefined; },
   );
   bus.on('quebrou', (ev) => {
     ap.particulas.emitir(presetDaQuebra(ev.forma), ev.x, ev.y, 0x9ad8ff);

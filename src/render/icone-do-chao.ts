@@ -4,8 +4,6 @@
 // o ícone genérico do tipo (icones-textura.ts).
 
 import { Texture } from 'pixi.js';
-import type { Item } from '../progression/itens';
-import { iconeDoItem } from '../ui/icones';
 
 const LADO = 32;
 /** null: carregando ou sem arte (fica o genérico). */
@@ -17,8 +15,7 @@ function corteDe(img: HTMLImageElement): { esquerda: number; direita: number } {
   return m ? { direita: Number(m[1]) / 100, esquerda: Number(m[2]) / 100 } : { esquerda: 0, direita: 0 };
 }
 
-async function carregar(chave: string, item: Item): Promise<void> {
-  const img = iconeDoItem(item.icone, item);
+async function carregar(chave: string, img: HTMLImageElement): Promise<void> {
   try {
     await img.decode();
     const { esquerda, direita } = corteDe(img);
@@ -39,11 +36,15 @@ async function carregar(chave: string, item: Item): Promise<void> {
   }
 }
 
-/** A textura leve do item (undefined enquanto carrega ou sem arte). A primeira chamada começa o carregamento. */
-export function texturaDoLoot(itemId: string, item: Item | undefined): Texture | undefined {
+/**
+ * A textura leve do item (undefined enquanto carrega ou sem arte). A primeira chamada começa o carregamento; `imagem`
+ * é o ícone da mochila, que a cena dá (o render não importa a interface, que usa os recursos do Vite).
+ */
+export function texturaDoLoot(itemId: string, imagem: () => HTMLImageElement | undefined): Texture | undefined {
   const pronta = cache.get(itemId);
   if (pronta !== undefined) return pronta ?? undefined;
   cache.set(itemId, null);
-  if (item && typeof document !== 'undefined') void carregar(itemId, item);
+  const img = typeof document !== 'undefined' ? imagem() : undefined;
+  if (img) void carregar(itemId, img);
   return undefined;
 }

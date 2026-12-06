@@ -33,7 +33,6 @@ import { desenharDecoracao } from './decoracao';
 import { paletaDe } from './terreno';
 import { texturaDoIcone } from './icones-textura';
 import { texturaDoLoot } from './icone-do-chao';
-import type { Item } from '../progression/itens';
 import { chama, desenharObjetoDoMundo, desenharVendedor, desenharVendedorDeLoja } from './objetos-mundo';
 import { aplicarLuzDoMundo, chamaDaLuz, ehLuzDoMundo } from './luzes-do-mundo';
 import type { ObjetosPreRenderizados } from './objetos-3d';
@@ -123,7 +122,7 @@ export class CamadaObjetos {
     private readonly tituloDaEstrutura: (ref: string) => string | undefined = () => undefined,
     /** 16/11/2026 (D-184): quem joga aqui; a luz de XP só aparece para o dono. */
     private readonly idLocal: string | null = null,
-    private readonly itemDe: (itemId: string) => Item | undefined = () => undefined, // D-218: o ícone único do loot
+    private readonly imagemDoLoot: (itemId: string) => HTMLImageElement | undefined = () => undefined, // D-218: o ícone da mochila
   ) {
     this.camadaHalo = camada;
     camada.addChild(this.g);
@@ -630,7 +629,7 @@ export class CamadaObjetos {
   /** Usa o mesmo desenho da mochila; no isométrico ele fica legível, sem achatar com o piso. */
   private desenharItem(o: ObjetoNoMundo, cx: number, cy: number, proj?: Projecao): void {
     // 06/12/2026 (D-218): o ícone da mochila em versão leve, um por item (render/icone-do-chao.ts); até ele, o genérico.
-    const textura = (o.itemId ? texturaDoLoot(o.itemId, this.itemDe(o.itemId)) : undefined) ?? texturaDoIcone((o.itemId && this.iconeDe(o.itemId)) || 'pergaminho', 'item');
+    const textura = (o.itemId ? texturaDoLoot(o.itemId, () => this.imagemDoLoot(o.itemId ?? '')) : undefined) ?? texturaDoIcone((o.itemId && this.iconeDe(o.itemId)) || 'pergaminho', 'item');
     if (!textura) return;
     let item = this.itens.get(o.objetoId);
     if (!item) {
