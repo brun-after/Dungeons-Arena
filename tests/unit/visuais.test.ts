@@ -4,8 +4,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { PRESETS_VISUAIS } from '../../src/combat/habilidades';
-import { OPCOES_JOGAVEIS } from '../../src/render/modelos';
-import { adornosDoBipede } from '../../src/render/modelos/adornos';
 import { PRESETS_PARTICULA, TEXTURAS_PARTICULA } from '../../src/render/presets-particula';
 import { visualDe } from '../../src/render/visual-habilidade';
 import { CONTEUDO } from '../apoio/fases';
@@ -42,8 +40,8 @@ describe('presets visuais', () => {
 });
 
 // Ajuste de 16/10/2026 (D-067): flecha parece flecha — o corpo do projétil pela forma, a esteira fina e orientada no
-// lugar das bolinhas de brilho, a chuva caindo do alto e o leque em cone; e o equipamento desenhado no token.
-describe('flechas e equipamento no token', () => {
+// lugar das bolinhas de brilho, a chuva caindo do alto e o leque em cone.
+describe('flechas', () => {
   const visual = (id: string) => {
     const h = CONTEUDO.habilidades.get(id);
     if (!h) throw new Error(id);
@@ -70,27 +68,5 @@ describe('flechas e equipamento no token', () => {
     expect(PRESETS_PARTICULA.leque.every((e) => e.forma === 'cone')).toBe(true);
     // Sem brilhinhos na chuva nem no acerto da flecha.
     for (const nome of ['chuva', 'farpas'] as const) expect(PRESETS_PARTICULA[nome].some((e) => e.textura === 'brilho' || e.textura === 'faisca')).toBe(false);
-  });
-
-  it('os adornos desenham a arma, o escudo, o elmo e a capa pedidos, e nada sem equipamento', () => {
-    const o = OPCOES_JOGAVEIS.guerreiro;
-    const nada = { arma: null, secundaria: null, cabeca: null, corpo: null, capa: null, corElemento: null, forma: null, formaMaxima: null };
-    expect(adornosDoBipede(o, '34', nada)).toMatchObject({ atras: '', frente: '', arma: '' });
-    const cheio = adornosDoBipede(o, '34', { ...nada, arma: 'arco', secundaria: 'escudo', cabeca: 0x3498db, corpo: 0x9b59b6, capa: 0xf39c12 });
-    // Marco 18: a arma elemental brilha na ponta, a forma põe a gema e a Última ganha o halo atrás.
-    const ultima = adornosDoBipede(o, '34', { ...nada, arma: 'espada', corElemento: 0xff7b39, forma: 'ultima', formaMaxima: 'ultima' });
-    // Marco 24 (D-098): a arma principal vem numa camada própria, com o pivô na mão.
-    expect(ultima.arma).toContain('fill-opacity');
-    expect(ultima.pivo.y).toBeGreaterThan(20);
-    expect(ultima.atras).toContain('<ellipse');
-    expect(cheio.atras).toContain('#'); // a capa
-    expect(cheio.arma).toContain('<path'); // o arco
-    expect(cheio.frente).toContain('<path'); // o elmo
-    // Marco 26 (D-108): o escudo na camada da mão secundária, que segue a mão no quadro de membros.
-    expect(cheio.secundaria).toContain('<ellipse'); // o escudo
-    expect(cheio.frente).not.toContain('#8a6d3b');
-    expect(adornosDoBipede(o, 'cima', { ...nada, arma: 'espada' }).arma).toContain('scale(1.35)');
-    // Os modelos das classes vêm sem arma: quem desenha a arma é o equipamento.
-    for (const opcoes of Object.values(OPCOES_JOGAVEIS)) expect('arma' in opcoes || 'escudo' in opcoes).toBe(false);
   });
 });

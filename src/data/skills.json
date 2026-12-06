@@ -11912,8 +11912,8 @@
         "cargaMax": 6,
         "busca": 4,
         "quantidade": 3,
-        "respostaPct": 60,
-        "liberarPct": 70
+        "respostaPct": 55,
+        "liberarPct": 42
       },
       "leituras": {
         "prismatico": {
@@ -12597,7 +12597,7 @@
       "nome": "Frasco de essência",
       "icone": "hab_frasco_essencia",
       "tipoAtaque": "magico",
-      "formulaDano": "1d6",
+      "formulaDano": "1d10",
       "formulaCura": null,
       "alcanceCelulas": 5,
       "tipoArea": "nenhuma",

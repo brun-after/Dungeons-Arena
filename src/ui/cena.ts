@@ -7,7 +7,7 @@ import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
 // mundo, HUD, controles, cabeçalho, entrada e feedback. Quem chama decide de onde vem o estado
 // (simulação local ou cliente de rede) e para onde vão os comandos.
 // Marco 12 (14/10/2026): áudio, efeitos, luz, minimapa, prompt, pausa e configurações (ui/apresentacao.ts).
-// Marco 13 (14/10/2026): visão de cima ou isométrica (ui/visao.ts), modelos de criatura e token por imagem.
+// Marco 13 (14/10/2026): visão de cima ou isométrica (ui/visao.ts).
 // Marco 14 (14/10/2026): a barra de habilidades segue a barra escolhida do jogador (compilada pela chave dele)
 // e os efeitos do HUD ganham duração e cartão.
 
@@ -226,7 +226,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       if (p.seguirAlvo !== aparencia.seguirAlvo) emitir({ t: 'seguirAlvo', ligado: p.seguirAlvo });
       sincronizarSkin(p);
       controles?.trocarTipo(p.controle);
-      if (p.sentidoToken !== aparencia.sentidoToken || p.tamanhoToken !== aparencia.tamanhoToken) sprites.reiniciarVisual();
       aparencia = p;
       teclado?.atualizar();
     },
@@ -275,10 +274,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     personagens,
     vivos: reservaVivos?.palco ?? null,
     projecao,
-    biblioteca: () => visao?.biblioteca() ?? null,
-    tokenProprio: () => visao?.tokenProprio() ?? null,
-    aparencia: () => ({ tamanho: aparencia.tamanhoToken, imagemOlhaEsquerda: aparencia.sentidoToken === 'esquerda' }),
-    usarTiras: () => ap.qualidade().tiras,
     reduzido: () => ap.movimentoReduzido(),
     runaDaClasse: () => aparencia.runaDaClasse,
     corElemento: (el) => Number.parseInt((ctx.conteudo.elementos.get(el)?.cor ?? '#ffffff').slice(1), 16),
@@ -320,7 +315,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     modelos: o.tileset ? null : modelos3d,
   });
   const numeros = new CamadaNumeros(palco.efeitos, ap.movimentoReduzido, projecao);
-  visao = await montarVisao({
+  visao = montarVisao({
     palco,
     camera,
     fase: o.atlas?.faseVazia ?? fase,
@@ -332,10 +327,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     pintor: o.tileset ? null : pintor,
     modelos3d: o.tileset ? null : modelos3d,
     ...(solo && { pedraParede: solo.texturas.then((t) => t.get(solo.tema.parede) ?? null) }),
-    aoTrocar: () => {
-      sprites.reiniciarVisual();
-      objetos.reiniciarVisual();
-    },
   });
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
   const suporte = criarAlvoDeSuporte({ ctx, estado: o.estado, jogador, cursor: () => ponteiro.celulaDoCursor(), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
@@ -382,7 +373,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const h = resolverHabilidade(ctx, id);
     return h ? { nome: h.nome, icone: h.icone } : null;
   };
-  // Marco 18: as cores dos elementos para o brilho da arma elemental no token.
+  // Marco 18: as cores dos elementos para o brilho da arma elemental.
   definirCoresDosElementos((el) => {
     const cor = ctx.conteudo.elementos.get(el as never)?.cor;
     return cor ? Number.parseInt(cor.slice(1), 16) : null;

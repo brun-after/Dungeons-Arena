@@ -10,7 +10,7 @@ import { Graphics, type Container } from 'pixi.js';
 import type { Fase } from '../world/fase';
 import type { Bioma } from '../mundo/reino';
 import { CELULA_PX } from './camera-calculo';
-import { clarear, escurecer } from './modelos/svg';
+import { clarear, escurecer } from './tons';
 import type { Projecao } from './projecao';
 import { relevoDaFase } from './relevo-tela';
 import { celulasDaEscadaria } from '../world/escadaria';

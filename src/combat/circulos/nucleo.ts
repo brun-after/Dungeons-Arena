@@ -69,6 +69,8 @@ export function selecionarCirculo(estado: EstadoJogo, ctx: ContextoSimulacao, at
     return;
   }
   ator.alquimia = { ...ator.alquimia, alvoCirculo: c.id };
+  // 06/12/2026: escolher de novo desfaz o cancelamento do andar até ele (combat/circulos/rumo.ts).
+  delete ator.alquimia.rumoCanceladoDe;
   ator.alvoSelecionado = null;
   ator.alvoTravado = false;
 }

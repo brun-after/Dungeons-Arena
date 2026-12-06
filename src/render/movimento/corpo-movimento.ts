@@ -145,7 +145,7 @@ export class CorpoEmMovimento {
   ajuste(e: Entidade, agoraMs: number, estado: EstadoJogo): AjusteVisual | null {
     const pos = this.o.posicao(e);
     const { andando, angulo } = this.passo(e, pos, agoraMs);
-    const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, quadro: null, zMais: 0, estado: null, alfa: 1 };
+    const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
     let mudou = this.doCompanheiro(e, estado, agoraMs, a);
     const m = e.movimentoClasse?.modo;
     const l = this.lances.get(e.id);
@@ -330,7 +330,7 @@ export class CorpoEmMovimento {
     const m = dono?.movimentoClasse?.modo;
     if (!dono || !m) return null;
     const { andando } = this.passo(e, this.o.posicao(e), agoraMs);
-    const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, quadro: null, zMais: 0, estado: null, alfa: 1 };
+    const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
     if (m.tipo === 'montado') {
       a.estado = andando ? 'correr' : null;
       return a;

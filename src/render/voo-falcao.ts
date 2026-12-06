@@ -17,7 +17,7 @@ import type { Entidade, PontoVisual } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { ALTURA_NO_AR, type SistemaParticulas } from './particulas';
 import type { AjusteVisual } from './sprites';
-import { pontoDoVoo, quadroDasAsas, VOOS_SKILL, vooDaUltimate, type VooDeSkill } from './voos-falcao';
+import { pontoDoVoo, VOOS_SKILL, vooDaUltimate, type VooDeSkill } from './voos-falcao';
 
 /** Rigidez e amortecimento da mola (um pouco abaixo do crítico: o falcão passa do ponto e volta, como quem plana). */
 const RIGIDEZ = 16;
@@ -350,7 +350,6 @@ export class VooDoFalcao {
   ajuste(e: Entidade, agoraMs: number): AjusteVisual | null {
     const st = ehFalcao(e) ? this.estados.get(e.id) : undefined;
     if (!st) return null;
-    const rapido = st.rapido || Math.hypot(st.vx, st.vy) > 4 || (st.voo !== null && st.voo.forma !== 'grito' && st.voo.forma !== 'circulo');
     const balanco = st.pousado || this.o.reduzido() ? 0 : Math.sin(agoraMs / 520 + st.semente) * 0.04;
     const comum = {
       alturaPx: (st.altura + balanco) * CELULA_PX,
@@ -358,7 +357,7 @@ export class VooDoFalcao {
       zMais: st.pousado ? 2 : 0,
     };
     if (!st.magico) {
-      return { ...comum, escala: st.pousado ? ESCALA_POUSADO : 1, tinta: st.voo?.tinge ? st.voo.cor : null, quadro: quadroDasAsas(agoraMs, st.semente, st.pousado, rapido) };
+      return { ...comum, escala: st.pousado ? ESCALA_POUSADO : 1, tinta: st.voo?.tinge ? st.voo.cor : null };
     }
     // A cartola gira de boca para cima; quase no fim da volta, troca para o modelo virado com a mão e a varinha.
     const virou = st.virada > 0.97;
@@ -367,7 +366,6 @@ export class VooDoFalcao {
       ...comum,
       escala: st.pousado ? ESCALA_NA_CABECA : 1,
       tinta: null,
-      quadro: st.pousado ? 2 : 0,
       modelo: virou ? 'cartola_magica' : 'cartola',
       gira: virou || st.virada < 0.03 ? 0 : st.virada * Math.PI,
       acompanhante: pombo

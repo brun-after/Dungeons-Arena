@@ -15,12 +15,8 @@ const raizReferencia = espectral && referencia ? resolve(referencia) : null;
 const publico = resolve(raiz, 'public');
 const assets = resolve(raiz, 'src/assets');
 const urlAsset = arquivo => '/arte/' + relative(raizReferencia && arquivo.startsWith(raizReferencia + sep) ? resolve(raizReferencia, 'src/assets') : assets, arquivo).split(sep).join('/');
-const atlas = await build({ absWorkingDir: raiz, entryPoints: ['src/render/modelos/atlas.ts'], bundle: true, platform: 'node', format: 'esm', write: false });
-const { moduloDoAtlas } = await import('data:text/javascript;base64,' + Buffer.from(atlas.outputFiles[0].contents).toString('base64'));
 // O cliente usa import.meta.glob do Vite para localizar a arte. Aqui as URLs apontam para os mesmos arquivos no disco.
 const arte = { name: 'arte-local', setup(plugin) {
-  plugin.onResolve({ filter: /^virtual:atlas-criaturas$/ }, () => ({ path: 'criaturas', namespace: 'atlas' }));
-  plugin.onLoad({ filter: /.*/, namespace: 'atlas' }, () => ({ contents: moduloDoAtlas() }));
   plugin.onResolve({ filter: /\?url$/ }, arg => ({ path: resolve(arg.resolveDir, arg.path.slice(0, -4)), namespace: 'url-arte' }));
   plugin.onLoad({ filter: /.*/, namespace: 'url-arte' }, arg => ({ contents: 'export default ' + JSON.stringify(urlAsset(arg.path)) }));
   plugin.onLoad({ filter: /\.ts$/ }, async arg => {

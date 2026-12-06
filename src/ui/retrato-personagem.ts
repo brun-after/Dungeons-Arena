@@ -1,4 +1,3 @@
-import { lerImagemToken } from '../plataforma/token';
 import { lerPreferencias } from '../plataforma/preferencias';
 import { skinEscolhida } from '../entities/skins';
 import { conteudoOficial } from '../core/conteudo';
@@ -19,15 +18,6 @@ export function retratoPersonagem(classeId: string, personagem?: Pick<Entidade, 
   const classe = classes.classes.find(c => c.id === classeId);
   const modelo = classe?.modelo ?? 'aventureiro';
   void (async () => {
-    const token = await lerImagemToken();
-    if (token) {
-      const imagem = new Image();
-      imagem.alt = 'Aparência personalizada';
-      const url = URL.createObjectURL(token);
-      try { imagem.src = url; await imagem.decode(); host.replaceChildren(imagem); host.dataset.pronto = '1'; }
-      finally { URL.revokeObjectURL(url); }
-      return;
-    }
     // 05/11/2026: a ilustração marca o retrato pronto; o 3D troca o canvas depois e marca data-vivo.
     // 06/11/2026: a skin escolhida para a classe aparece também nos menus (sem o equipamento).
     const skin = skinEscolhida(lerPreferencias().skinsEscolhidas, classeId);

@@ -9,7 +9,7 @@
 import { Graphics, type Container } from 'pixi.js';
 import type { Fase, Telhado } from '../world/fase';
 import { CELULA_PX } from './camera-calculo';
-import { clarear, escurecer } from './modelos/svg';
+import { clarear, escurecer } from './tons';
 import { profundidade, type Projecao } from './projecao';
 import { desenharFrenteDoPredio } from './predios-iso';
 

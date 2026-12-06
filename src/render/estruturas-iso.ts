@@ -13,7 +13,7 @@
 import { Graphics, type Container, type FillPattern, type Texture } from 'pixi.js';
 import { tipoEm, type Fase } from '../world/fase';
 import { CELULA_PX } from './camera-calculo';
-import { escurecer } from './modelos/svg';
+import { escurecer } from './tons';
 import { pedraDaFace } from './paredes-iso';
 import { profundidade, type Projecao } from './projecao';
 import { relevoDaFase } from './relevo-tela';
