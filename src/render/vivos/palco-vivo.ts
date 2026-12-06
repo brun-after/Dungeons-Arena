@@ -19,6 +19,7 @@ import { cameraDoRetrato } from './camera-do-retrato';
 import { posarSaque, type Bainha } from './saque-secundario';
 import { animarInstrumento } from './instrumentos-de-classe';
 import { armarAtor } from './armas-do-ator';
+import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import type { AparenciaEquipada } from '../../entities/entidade';
@@ -413,7 +414,7 @@ export class PalcoVivo {
       const f = emRepouso((inverso) => {
         if (chave.startsWith('cabeca|') && encaixe === undefined) encaixe = encaixeDaCabeca(ossos, modelo);
         if (chave.startsWith('cabeca|') && chave.includes('capuz') && gola === undefined) gola = encaixeDaCabeca(ossos, modelo, 'spine_03');
-        const v = pecaIlustrada(this.acervo, ossos, chave, encaixe, gola) ?? montarVesteViva(ossos, chave, encaixe);
+        const v = montarOmbreira(ossos, chave) ?? pecaIlustrada(this.acervo, ossos, chave, encaixe, gola) ?? montarVesteViva(ossos, chave, encaixe);
         return v ? fundida(v, inverso) : null;
       });
       pecas.set(chave, f);
@@ -483,6 +484,8 @@ export class PalcoVivo {
     for (const slot of ['anel','amuleto'] as const) if (p.desenhos?.[slot]) vestidas.push([slot+'||'+p.desenhos[slot],false]);
     const aljava = desenhoDeAljava(p.desenhos?.arma_secundaria) ? p.desenhos?.arma_secundaria : undefined;
     if (aljava && !instrumentoDoDesenho(aljava)) vestidas.push(['aljava||'+aljava,false]);
+    const braco = p.arma ?? CLASSES[p.modelo]?.arma; // D-215: a ombreira do Alquimista é vestida no braço, não segurada
+    if (braco && ehOmbreira(braco.modelo)) vestidas.push([chaveDaOmbreira(braco.modelo, braco.grau), false]);
     for (const [chave, doCorpo] of vestidas) {
       const f = a.base.montarPeca(chave);
       if (!f) continue;

@@ -29,6 +29,8 @@ export function modeloDaArma3d(desenho: string, existe: (m: string) => boolean):
 /** Os que ficam em pé na mão (não giram com o pulso): o escudo, os livros. */
 export const TOMOS: ReadonlySet<string> = new Set(['tomo', 'codice', 'mares', 'estelar', 'prisma', 'espelhos', 'orbital', 'vazio']);
 export const SEM_GIRO: ReadonlySet<string> = new Set(['escudo', ...TOMOS]);
+/** 05/12/2026 (D-215): a ombreira do Alquimista é armadura vestida no braço, nunca desenhada na mão nem lançada. */
+export { ehOmbreira } from './ombreira-camada';
 export const tomoFechado = (modelo: string): string => `${modelo}-fechado`;
 
 /** O nome do atlas da camada (o mesmo em tools/sprites/ e no catálogo). */

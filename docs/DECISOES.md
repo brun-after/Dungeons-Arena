@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.75 · **Data:** 05/12/2026
+**Versão:** 1.76 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
 > - **1.75 (05/12/2026)**: D-215, ajustes do teste: o círculo nasce no cursor, o Liberar cresce com a carga, a Petrificação e a Natureza não ferem ao alimentar, o frasco em arco, o desenho do Liberar por tipo, os movimentos desenhados, os sons, a Transmutação Total dupla e o Artífice.
 > - **1.74 (05/12/2026)**: D-215: o Alquimista, a classe dos círculos de transmutação que viram alvo, com a mistura dos elementos, o sustento, os três movimentos e o propósito Retorta.
 > - **1.73 (04/12/2026)**: D-213: a fila de selos do totem com ordem editável, as pastas e a ordem do grimório por personagem e o diário das missões em andamento.
@@ -7033,6 +7034,12 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
 - O **Solve et Coagula só vai a um círculo próprio** e o libera na chegada. De fora de um círculo, alcança um a até
   `coagula.alcanceSemCirculo` (5) células da borda; de dentro de um, vai a outro a qualquer distância. Sem círculo, é
   recusado (deixou de ser um teleporte curto solto).
+- A **ombreira é armadura do braço direito**, não arma de mão (06/12/2026). Ela é vestida nos ossos do ombro, do
+  braço, do antebraço e da mão (`render/vivos/ombreira-no-braco.ts`) e cobre mais quanto mais rara e mais forte
+  (`render/ombreira-camada.ts → coberturaDaOmbreira`, metade do grau, metade do modelo): só o ombro; o braçal; a
+  cotoveleira; o avambraço; a manopla (o braço inteiro); e, no oricalco lendário, o braço artificial (placas fechadas,
+  juntas e veios acesos, dedos de placa). No atlas é a camada `alquimista~ombreira.<modelo>-<cobertura>` (17 delas);
+  a mão fica vazia (o frasco do básico é o que voa), e a peça do inventário mostra o braço armado, sem frasco.
 
 ## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
 

@@ -1,10 +1,11 @@
-// As armas do Alquimista em 3D (marco 60, 05/12/2026, D-215). A ombreira é a placa que cobre o antebraço e cresce com
-// a raridade: no comum só a braçadeira de couro; no raro ganha as lâminas do cotovelo; no lendário sobe até o ombro,
-// cobrindo o braço inteiro, com o círculo gravado aceso. Os porta-frascos levam o frasco na mão e o suporte dele (a
-// tira de frascos, o cinto, o alforje). O cabo fica na origem; a placa desce para -y (o antebraço), o frasco sobe.
+// As armas do Alquimista em 3D (marco 60, 05/12/2026, D-215). A ombreira é armadura do braço direito (vestida por
+// ombreira-no-braco.ts); aqui sai só a peça solta do inventário e do retrato: o ombro no alto e as placas descendo pelo
+// braço conforme a cobertura (06/12/2026). Os porta-frascos levam o frasco na mão e o suporte dele (a tira de frascos,
+// o cinto, o alforje).
 
 import * as THREE from 'three';
 import type { Kit } from './armas3d';
+import { coberturaDaOmbreira } from '../ombreira-camada';
 
 type Construtor = (k: Kit) => void;
 
@@ -29,49 +30,54 @@ function casca(k: Kit, m: THREE.Material, y0: number, y1: number, r0: number, r1
   return k.add(new THREE.Mesh(geo, lado), 0, (y0 + y1) / 2, 0);
 }
 
-/** A cúpula das lâminas do ombro (o arco de cima de uma esfera achatada). */
-function cupula(k: Kit, m: THREE.Material, y: number, r: number): THREE.Mesh {
+/** A lâmina do ombro: a calota de uma esfera achatada, virada para fora do corpo (+x) como cobre o ombro. */
+function cupula(k: Kit, m: THREE.Material, y: number, r: number, x = 0): THREE.Mesh {
   const lado = (m as THREE.MeshStandardMaterial).clone();
   lado.side = THREE.DoubleSide;
-  const c = k.add(new THREE.Mesh(new THREE.SphereGeometry(r, 18, 8, -Math.PI * 0.7, Math.PI * 1.4, 0, Math.PI * 0.5), lado), 0, y, 0.005);
-  c.rotation.x = Math.PI;
-  c.scale.set(1, 0.55, 1);
+  const c = k.add(new THREE.Mesh(new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, 1.0), lado), x, y, 0);
+  c.scale.set(1, 0.62, 0.95);
+  c.rotation.z = -0.35;
   return c;
 }
 
 /**
- * A ombreira: a placa do antebraço, afunilada, com a aba virada no punho e a nervura no meio; do raro em diante a
- * cotoveleira em cone e, no lendário e na última, as três lâminas do ombro, cobrindo o braço inteiro.
+ * A ombreira como peça solta (o inventário e o retrato): o ombro em cima e as placas descendo pelo braço até onde ela
+ * cobre (ombreira-camada.ts), como fica vestida no braço direito. Nada na mão: não é arma de segurar (06/12/2026).
  */
-function ombreiraDe(k: Kit, cor: number, metalica: boolean, gravura: number): void {
+function ombreiraDe(k: Kit, modelo: string, cor: number, metalica: boolean, gravura: number): void {
+  const e = coberturaDaOmbreira(modelo, k.n);
   const m = metalica ? k.mat(cor, { metalness: 0.7, roughness: 0.4 }) : k.mat(cor, { roughness: 0.75 });
   const borda = metalica ? k.enfeite() : k.mat(0x2e2018, { roughness: 0.9 });
-  const antebraco = 0.22 + 0.02 * k.n;
-  casca(k, m, -0.02, -0.02 - antebraco, 0.045, 0.058);
-  // a aba virada no punho e a nervura do meio
-  k.curva(0.047, Math.PI * 1.3, 0.008, borda, 0, -0.022, -Math.PI * 0.15).rotation.x = Math.PI / 2;
-  k.caixa(0.012, antebraco * 0.9, 0.012, borda, 0, -0.02 - antebraco / 2, 0.052);
-  // as tiras que prendem a placa
-  for (let i = 0; i < 2; i++) k.curva(0.056, Math.PI * 1.3, 0.005, k.mat(COURO), 0, -0.07 - i * antebraco * 0.55, -Math.PI * 0.15).rotation.x = Math.PI / 2;
-  let fim = -0.02 - antebraco;
-  // a cotoveleira (raro em diante) e o braço de cima (épico em diante)
-  if (k.n >= 2) {
-    casca(k, borda, fim, fim - 0.06, 0.062, 0.04, Math.PI * 1.1);
-    k.bola(0.014, k.enfeite(), 0, fim - 0.03, 0.055);
-    fim -= 0.06;
+  const luz = k.brilho(gravura, 0.4 + 0.15 * e);
+  // as lâminas do ombro, uma sobre a outra, com o círculo gravado na de cima
+  const laminas = Math.min(4, 1 + Math.ceil(e / 2) + (e >= 5 ? 1 : 0));
+  for (let i = 0; i < laminas; i++) cupula(k, i % 2 && e >= 2 ? borda : m, -0.02 - i * 0.04, 0.11 + 0.005 * e - i * 0.01, i * 0.012);
+  const selo = k.curva(0.028, Math.PI * 2, 0.004, e >= 2 ? luz : borda, 0.02, -0.005, 0);
+  selo.position.z = 0.085;
+  selo.rotation.x = -0.6;
+  if (e < 1) k.curva(0.062, Math.PI * 1.3, 0.007, k.mat(COURO), 0, -0.1, -Math.PI * 0.15).rotation.x = Math.PI / 2;
+  // o braçal, a cotoveleira, o avambraço com o círculo e a manopla, conforme a cobertura
+  if (e >= 1) casca(k, m, -0.04, -0.24, 0.06, 0.064, e >= 3 ? Math.PI * 2 : Math.PI * 1.3);
+  if (e >= 2) {
+    casca(k, borda, -0.24, -0.3, 0.064, 0.05, Math.PI * 1.1);
+    k.bola(0.014, e >= 4 ? luz : k.enfeite(), 0, -0.27, 0.06);
   }
-  if (k.n >= 3) {
-    casca(k, m, fim - 0.005, fim - 0.18, 0.055, 0.065);
-    fim -= 0.18;
+  if (e >= 3) {
+    casca(k, m, -0.3, -0.5, 0.068, 0.05, e >= 4 ? Math.PI * 2 : Math.PI * 1.3);
+    k.curva(0.024, Math.PI * 2, 0.004, luz, 0, -0.4, 0).position.z = 0.062;
+    k.curva(0.052, Math.PI * 1.3, 0.007, borda, 0, -0.5, -Math.PI * 0.15).rotation.x = Math.PI / 2;
   }
-  // as lâminas do ombro (lendário e última), cada uma por cima da de baixo
-  if (k.n >= 4) for (let i = 0; i < 3; i++) cupula(k, i === 2 ? m : borda, fim - 0.02 - i * 0.03, 0.085 + i * 0.012);
-  // o círculo gravado no dorso da placa (aceso do raro em diante)
-  const aceso = k.n >= 2 ? k.brilho(gravura, 0.4 + 0.15 * k.n) : k.mat(gravura, { roughness: 0.5 });
-  const aro = k.curva(0.026, Math.PI * 2, 0.004, aceso, 0, -0.02 - antebraco * 0.45, 0);
-  aro.position.z = 0.058;
-  if (k.n >= 3) k.add(new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.003, 4, 3), aceso), 0, -0.02 - antebraco * 0.45, 0.059);
-  frasco(k, VIDRO, 0, 0.05, 0.8);
+  if (e >= 4) {
+    k.caixa(0.075, 0.09, 0.05, m, 0, -0.56);
+    k.caixa(0.082, 0.02, 0.058, borda, 0, -0.6);
+  }
+  if (e >= 5) {
+    k.bola(0.03, luz, 0, -0.27, 0, 2);
+    k.bola(0.026, luz, 0, -0.51, 0, 2);
+    k.caixa(0.008, 0.18, 0.008, luz, 0, -0.14, 0.066);
+    k.caixa(0.008, 0.18, 0.008, luz, 0, -0.4, 0.07);
+    for (let i = 0; i < 4; i++) k.caixa(0.016, 0.07, 0.02, m, -0.027 + i * 0.018, -0.64);
+  }
 }
 
 /** O porta-frascos: o frasco na mão e o suporte (a tira, o cinto ou o alforje) pendurado abaixo. */
@@ -95,11 +101,11 @@ function portaFrascos(k: Kit, liquido: number, suporte: 'tira' | 'cinto' | 'alfo
 }
 
 export const ARMAS_ALQUIMICAS: Readonly<Record<string, Construtor>> = {
-  ombreira: (k) => { ombreiraDe(k, 0x5e4630, false, 0x9ccc65); },
-  ombreiralatao: (k) => { ombreiraDe(k, 0x7e6236, true, 0x9ccc65); },
-  ombreiracobre: (k) => { ombreiraDe(k, 0x8a4a22, true, 0x7ee0bb); },
-  ombreiraprata: (k) => { ombreiraDe(k, 0x9aa2aa, true, 0x85c1e9); },
-  ombreiraoricalco: (k) => { ombreiraDe(k, 0xa07a2a, true, 0xff8a65); },
+  ombreira: (k) => { ombreiraDe(k, 'ombreira', 0x5e4630, false, 0x9ccc65); },
+  ombreiralatao: (k) => { ombreiraDe(k, 'ombreiralatao', 0x7e6236, true, 0x9ccc65); },
+  ombreiracobre: (k) => { ombreiraDe(k, 'ombreiracobre', 0x8a4a22, true, 0x7ee0bb); },
+  ombreiraprata: (k) => { ombreiraDe(k, 'ombreiraprata', 0x9aa2aa, true, 0x85c1e9); },
+  ombreiraoricalco: (k) => { ombreiraDe(k, 'ombreiraoricalco', 0xa07a2a, true, 0xff8a65); },
   bandoleira: (k) => { portaFrascos(k, VIDRO, 'tira'); },
   cinturao: (k) => { portaFrascos(k, 0xc0392b, 'cinto'); },
   alforje: (k) => { portaFrascos(k, 0x5dade2, 'alforje'); },

@@ -324,34 +324,34 @@
     "pegaY": 30
   },
   "ombreira": {
-    "celL": 27,
-    "celA": 79,
-    "pegaX": 15,
-    "pegaY": 14
+    "celL": 29,
+    "celA": 59,
+    "pegaX": 13,
+    "pegaY": 13
   },
   "ombreiralatao": {
-    "celL": 27,
-    "celA": 79,
-    "pegaX": 15,
-    "pegaY": 14
+    "celL": 29,
+    "celA": 59,
+    "pegaX": 13,
+    "pegaY": 13
   },
   "ombreiracobre": {
-    "celL": 27,
-    "celA": 79,
-    "pegaX": 15,
-    "pegaY": 14
+    "celL": 30,
+    "celA": 68,
+    "pegaX": 13,
+    "pegaY": 13
   },
   "ombreiraprata": {
-    "celL": 27,
-    "celA": 79,
-    "pegaX": 15,
-    "pegaY": 14
+    "celL": 30,
+    "celA": 68,
+    "pegaX": 13,
+    "pegaY": 13
   },
   "ombreiraoricalco": {
-    "celL": 27,
-    "celA": 79,
-    "pegaX": 15,
-    "pegaY": 14
+    "celL": 31,
+    "celA": 73,
+    "pegaX": 14,
+    "pegaY": 13
   },
   "bandoleira": {
     "celL": 21,

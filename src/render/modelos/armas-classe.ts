@@ -57,15 +57,8 @@ function bumerangueCima(x: number, y: number, cor: number): string {
 type Desenho = (x: number, y: number) => string;
 
 
-/** Marco 60 (05/12/2026, D-215): a ombreira do Alquimista, a placa que sobe da mão pelo antebraço com o círculo gravado. */
-function ombreira34(x: number, y: number, cor: number, gravura: number): string {
-  return poligono([x - 3.5, y + 2, x + 3.5, y + 1, x + 4.5, y - 13, x - 2.5, y - 14.5], cor) + linha([x - 3, y - 3, x + 4, y - 4], 0x3a2a1a, 1)
-    + `<circle cx="${x + 0.8}" cy="${y - 9}" r="2.6" fill="none" stroke="${hex(gravura)}" stroke-width="0.8"/>`;
-}
-
-function ombreiraCima(x: number, y: number, cor: number, gravura: number): string {
-  return poligono([x - 2, y - 3.5, x + 13, y - 4.5, x + 14.5, y + 2.5, x - 2, y + 3.5], cor) + `<circle cx="${x + 8}" cy="${y - 1}" r="2.4" fill="none" stroke="${hex(gravura)}" stroke-width="0.8"/>`;
-}
+/** Marco 60 (D-215, 06/12/2026): a ombreira do Alquimista é armadura do braço, não arma de mão; o 2D não põe nada na mão. */
+const SEM_NADA_NA_MAO: Desenho = () => '';
 
 /** O porta-frascos: o frasco na mão (o vidro com o líquido da cor) e a tira de couro. */
 function frasco34(x: number, y: number, liquido: number, tira: number): string {
@@ -117,11 +110,11 @@ const D34: Readonly<Record<string, Desenho>> = {
   falcoeiro: (x, y) => bumerangue34(x, y, 0xd68910) + elipse(x + 7, y - 14, 1.2, 2.4, 0xe8e0d0, false),
   serrilhado: (x, y) => bumerangue34(x, y, 0x1e8449, true),
   // --- Ombreiras e porta-frascos (Alquimista, marco 60)
-  ombreira: (x, y) => ombreira34(x, y, COURO, 0x9ccc65),
-  ombreiralatao: (x, y) => ombreira34(x, y, 0xb08d3c, 0x9ccc65),
-  ombreiracobre: (x, y) => ombreira34(x, y, 0xb5651d, 0x7ee0bb),
-  ombreiraprata: (x, y) => ombreira34(x, y, 0xc8d0d8, 0x85c1e9),
-  ombreiraoricalco: (x, y) => ombreira34(x, y, 0xd4a017, 0xff8a65),
+  ombreira: SEM_NADA_NA_MAO,
+  ombreiralatao: SEM_NADA_NA_MAO,
+  ombreiracobre: SEM_NADA_NA_MAO,
+  ombreiraprata: SEM_NADA_NA_MAO,
+  ombreiraoricalco: SEM_NADA_NA_MAO,
   bandoleira: (x, y) => frasco34(x, y, 0x7cb342, COURO),
   cinturao: (x, y) => frasco34(x, y, 0xc0392b, MADEIRA_ESCURA),
   alforje: (x, y) => frasco34(x, y, 0x5dade2, 0x8a6a42),
@@ -162,11 +155,11 @@ const DCIMA: Readonly<Record<string, Desenho>> = {
   arpeu: (x, y) => linha([x, y, x + 10, y], 0x99a3a4, 1.1) + poligono([x + 10, y - 4, x + 15, y, x + 10, y + 4, x + 12, y], ACO_ESCURO),
   falcoeiro: (x, y) => bumerangueCima(x, y, 0xd68910),
   serrilhado: (x, y) => bumerangueCima(x, y, 0x1e8449),
-  ombreira: (x, y) => ombreiraCima(x, y, COURO, 0x9ccc65),
-  ombreiralatao: (x, y) => ombreiraCima(x, y, 0xb08d3c, 0x9ccc65),
-  ombreiracobre: (x, y) => ombreiraCima(x, y, 0xb5651d, 0x7ee0bb),
-  ombreiraprata: (x, y) => ombreiraCima(x, y, 0xc8d0d8, 0x85c1e9),
-  ombreiraoricalco: (x, y) => ombreiraCima(x, y, 0xd4a017, 0xff8a65),
+  ombreira: SEM_NADA_NA_MAO,
+  ombreiralatao: SEM_NADA_NA_MAO,
+  ombreiracobre: SEM_NADA_NA_MAO,
+  ombreiraprata: SEM_NADA_NA_MAO,
+  ombreiraoricalco: SEM_NADA_NA_MAO,
   bandoleira: (x, y) => frascoCima(x, y, 0x7cb342, COURO),
   cinturao: (x, y) => frascoCima(x, y, 0xc0392b, MADEIRA_ESCURA),
   alforje: (x, y) => frascoCima(x, y, 0x5dade2, 0x8a6a42),
