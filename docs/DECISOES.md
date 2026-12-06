@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.80 · **Data:** 06/12/2026
+**Versão:** 1.81 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.81 (06/12/2026)**: D-217: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento, a manutenção pelo baú da party, o baú e o banco em grade lado a lado e o banco com 10 vezes a mochila.
 > - **1.80 (06/12/2026)**: D-215, o balanceamento do Alquimista (simulador, bot dos círculos, um fragmento da Refração por hostil, lados trocados no duelo de fichas) e a ida até o círculo escolhido.
 > - **1.79 (06/12/2026)**: D-216, sai o desenho 2D (os modelos vetoriais, o token por tiras, a imagem própria do personagem e o retrato em SVG).
 > - **1.78 (06/12/2026)**: D-214, a mesma filosofia nas fusões: uma parte conduz e a outra doa (corpo, caminho, chegada, alvo, retorno), sem somar; sigilo próprio por ultimate.
@@ -6960,6 +6961,40 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-217 — O acampamento da party: acesso, mescla, barracas, levantar e mudar (06/12/2026)
+
+**Problema.** A party já dividia o baú do acampamento, mas só o dono conseguia gerir: o totem respondia aos outros
+"chegue mais perto". Ninguém dava ou tirava acesso, dois acampamentos da mesma party não se juntavam, o acampamento
+não podia ser levantado nem mudado de lugar e a lenha do baú da party não servia para manter o fogo.
+
+**Decisão.**
+- **Acesso pelo dono** (`mundo/acampamento-party.ts`). Cada membro tem um nível: `nenhum` (padrão), `bau` ou
+  `gestao`. Sem acesso, o baú e o totem recusam com `sem_permissao`. Quem tem `gestao` usa o totem como o dono
+  (manter, fila de selos), mas só o dono dá acesso, mescla, muda ou levanta.
+- **Barracas.** Cada membro com acesso ganha uma barraca (`barraca_acampamento`, com `inquilino`) em volta do fogo.
+  Cada barraca soma um baú de espaço (`slotsDoBauDaParty`) e uma célula ao raio da barreira (`raioDoAcampamento`,
+  `balance.mundo.acampamento.party`). A barraca é o ponto de renascer do membro, e dormir nela (parado, fora de
+  combate, ao lado dela) cura e adianta o estudo de skill em `estudoDormindoPct` (10%) pelo tempo dormido.
+- **Mescla.** O dono convida, no totem, um membro que tem acampamento próprio. O convidado aceita ou recusa num
+  diálogo (expira em `mesclaExpiraS`). Ao aceitar, o acampamento dele é guardado intacto (`mesclado` na ficha, fora do
+  mapa) e ele passa a ter acesso ao baú e uma barraca.
+- **Cotas.** O baú da party anota quanto cada membro pôs (`cotas`). Tirar consome primeiro a cota de quem tira.
+- **Fim da party** (`reconciliarParty`). Quando o grupo muda ou o dono sai, cada um leva o seu: a cota volta ao
+  acampamento guardado, à mochila ou ao chão, e o acampamento mesclado volta à posição de antes.
+- **Levantar.** As cotas voltam aos membros, o resto do baú vai para a mochila do dono e o que não couber vira loot no
+  chão. O acampamento sai da ficha.
+- **Mudar.** No totem o dono pede a mudança; o próximo "Acampar" em até 10 minutos leva fogo, baú, selos e barracas
+  para o lugar novo, sem perder nada. Assim o dono escolhe o lugar andando, sem depender do totem antigo.
+- **Manutenção.** A lenha para acender sai primeiro da mochila de quem acende e depois do baú da party
+  (`gastarParaManter`).
+- **Baú e banco lado a lado** (`ui/janela-cofre.ts`). As duas listas de texto viraram dois inventários em grade,
+  na linguagem da troca (D-205): o baú (ou o banco) à esquerda, com todas as casas, e a mochila à direita. Um clique
+  escolhe o item e a barra de baixo diz quantos vão; dois cliques levam a pilha inteira. O ouro do banco fica embaixo.
+- **Banco limitado.** O banco tinha 40 pilhas fixas; agora tem `balance.mundo.banco.mochilas` (10) vezes o espaço da
+  mochila, 200 pilhas hoje (`slotsDoBanco`).
+
+**Fora.** Os itens de um membro que está offline quando a party acaba esperam que ele volte ao alcance da sala.
 
 ## D-216 — Sai o desenho 2D (06/12/2026)
 

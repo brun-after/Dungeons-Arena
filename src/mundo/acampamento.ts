@@ -11,6 +11,7 @@ import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { emCombate } from '../progression/buffs';
+import { acelerarEstudoPor } from '../progression/habilidades-personagem';
 import { passavel } from '../world/fase';
 import { ehDeAcampamento, fogoAceso, PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
 import { novoObjeto } from '../world/objeto-novo';
@@ -60,8 +61,10 @@ export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e:
 }
 
 /** Acende a fogueira de acampamento até o próximo amanhecer, pagando três feixes. */
-export function acenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, saida: EventoSimulacao[], ator: Entidade): boolean {
-  if (o.valor !== 0 || !ator.bolsa || !gastarMaterial(ator.bolsa, 'lenha', ctx.balance.mundo.acampamento.lenhaPorNoite)) return false;
+/** D-217: `gastar` paga a lenha (o totem usa a mochila e o baú da party; o resto, só a mochila). */
+export function acenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, saida: EventoSimulacao[], ator: Entidade, gastar?: (unidades: number) => boolean): boolean {
+  const lenha = ctx.balance.mundo.acampamento.lenhaPorNoite;
+  if (o.valor !== 0 || !ator.bolsa || !(gastar ? gastar(lenha) : gastarMaterial(ator.bolsa, 'lenha', lenha))) return false;
   o.valor = ctx.modo.amanhecerTick ?? estado.tick + ticksDe(ctx.balance.mundo.ciclo.minutos.noite * 60_000);
   saida.push({ t: 'acampamentoAceso', tick: estado.tick, objetoId: o.objetoId, dono: donoDoAcampamento(o), x: o.x, y: o.y, ateTick: o.valor });
   return true;
@@ -105,9 +108,19 @@ export function conferirAcampamentos(
   const a = ctx.balance.mundo.acampamento;
   const noite = escuro >= a.noiteDesde;
   const fogos = estado.objetos.filter((o) => o.tipo === 'fogueira' && ehDeAcampamento(o) && naZona(o) && fogoAceso(o, estado.tick));
+  // D-217: as barracas da party. Quem fica parado na própria, fora de combate, dorme: descansa como junto ao fogo
+  // (de dia também) e o estudo de skill anda mais depressa.
+  const barracas = estado.objetos.filter((o) => o.tipo === 'barraca_acampamento' && naZona(o));
   const tick = estado.tick;
   for (const e of estado.entidades) {
     if (!naZona(e) || !vivo(e) || e.controlador === 'ia' || e.arquetipo !== 'jogador') continue;
+    const chave = e.bolsa?.personagemId || e.id;
+    const dorme = barracas.some((o) => o.inquilino === chave && chebyshev(o, e) <= 1) && e.caminho.length === 0 && !emCombate(estado, ctx, e);
+    if (dorme) {
+      e.hp = Math.min(e.hpMax, e.hp + Math.ceil((e.hpMax * a.curaPctPorS) / 100));
+      e.mana = Math.min(e.manaMax, e.mana + Math.ceil((e.manaMax * a.curaPctPorS) / 100));
+      acelerarEstudoPor(e, ticksDe(1000), a.party.estudoDormindoPct);
+    }
     const marca = e.efeitos.find((f) => f.tipo === 'descansado');
     if (!noite) {
       if (!marca) continue;
@@ -115,9 +128,11 @@ export function conferirAcampamentos(
       if (marca.valor >= a.descansoMinS) aplicarEfeito(estado, ctx, e, construirEfeito('bonus_dano', { duracaoMs: a.bonusMin * 60_000, pct: a.bonusDanoPct }), { id: e.id, x: e.x, y: e.y }, null, []);
       continue;
     }
-    if (!fogos.some((o) => chebyshev(o, e) <= a.raioDescanso) || emCombate(estado, ctx, e) || e.caminho.length > 0) continue;
-    e.hp = Math.min(e.hpMax, e.hp + Math.ceil((e.hpMax * a.curaPctPorS) / 100));
-    e.mana = Math.min(e.manaMax, e.mana + Math.ceil((e.manaMax * a.curaPctPorS) / 100));
+    if (!dorme && (!fogos.some((o) => chebyshev(o, e) <= a.raioDescanso) || emCombate(estado, ctx, e) || e.caminho.length > 0)) continue;
+    if (!dorme) {
+      e.hp = Math.min(e.hpMax, e.hp + Math.ceil((e.hpMax * a.curaPctPorS) / 100));
+      e.mana = Math.min(e.manaMax, e.mana + Math.ceil((e.manaMax * a.curaPctPorS) / 100));
+    }
     if (marca) {
       marca.valor += 1;
       marca.ateTick = tick + ticksDe(a.marcaMin * 60_000);

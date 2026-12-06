@@ -1,6 +1,6 @@
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { donoDoAcampamento } from './acampamento';
-import { atenderCaixa, avisoDaCaixa } from './acampamento-sala';
+import { atenderCaixa } from './acampamento-sala';
 import { ondeRenascer, type LugarDeRenascer } from './renascer';
 import { versaoDoConteudo, type MensagemCliente } from '../arena/protocolo';
 import { SalaDeAcampamentos, type RegistroDeAcampamentos } from './sala-de-acampamentos';
@@ -491,8 +491,8 @@ export class SalaMundo extends SalaDeAcampamentos {
       const dono = donoDoAcampamento({ ref });
       this.caixaSelecionada.set(e.id, { dono, objetoId, compartilhada: dono !== chaveDoDono(e) });
       const b = this.balcao(s, e, p), acesso = this.acessoCaixa(e);
-      if (b && acesso) this.avisar(s, avisoDaCaixa(b, acesso));
-      else this.avisar(s, { tipo: 'recusa', motivo: 'longe' });
+      if (b && acesso) this.avisarCaixa(s, b, acesso);
+      else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
     } else if (tipo === 'portal_temporario') {
       this.atravessar(s, e, p, ref);
     } else if (tipo === 'npc') {
@@ -617,7 +617,7 @@ export class SalaMundo extends SalaDeAcampamentos {
     switch (acao.a) {
       case 'acampar':
       case 'manter':
-      case 'fila': this.acaoDeAcampamento(s, e, p, b, acao); break;
+      case 'fila': case 'acampamento': this.acaoDeAcampamento(s, e, p, b, acao); break;
       case 'missao':
         if (b && atenderMissao(b, acao)) {
           const ator = b.encontro?.protegido;
@@ -630,7 +630,7 @@ export class SalaMundo extends SalaDeAcampamentos {
         if (b && acao.a === 'banco' && acao.caixa) {
           const acesso = this.acessoCaixa(e);
           if (acesso) atenderCaixa(b, acao, acesso);
-          else this.avisar(s, { tipo: 'recusa', motivo: 'longe' });
+          else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
         }
         else if (b) atenderBanco(b, acao);
         break;

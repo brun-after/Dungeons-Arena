@@ -2,7 +2,7 @@
 // resposta da sala:
 // - o quadro de missões: as ofertas do dia (aceitar), as aceitas com o progresso (entregar, abandonar) e as já
 //   entregues hoje;
-// - o banco: o baú (tirar) e a mochila (guardar), e o ouro nos dois sentidos;
+// - o banco: o baú e a mochila lado a lado (janela-cofre.ts, D-217), e o ouro nos dois sentidos;
 // - o mercado do reino: a busca e as páginas dos anúncios (comprar pelo preço visto), os meus anúncios (cancelar),
 //   o ouro a receber e o formulário de anunciar (com a taxa do anúncio e o que fica da venda).
 
@@ -14,8 +14,9 @@ import type { AvisoDoMundo } from '../mundo/avisos';
 import { liquidoDaVenda, taxaDeAnuncio } from '../mundo/mercado';
 import { metaDa, type MissaoDoMundo } from '../mundo/missoes-mundo';
 import type { Reino } from '../mundo/reino';
-import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, seletorDeQuantidade, subtitulo } from './mundo-dialogos';
+import { botao, campoNumero, comChave, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
 import { desenharTotem, novoEstadoDoTotem } from './totem-acampamento';
+import { desenharCofre, novoEstadoDoCofre } from './janela-cofre';
 import { nomeDaEntrada } from './nome-do-item';
 import { criarDiarioDeMissoes } from './diario-missoes';
 
@@ -39,6 +40,8 @@ export interface PaineisDaEconomia {
   /** 04/12/2026: o diário das missões em andamento (abre de qualquer lugar). */
   missoes(a: Aviso<'missoes'>): void;
   abrirDiario(): void;
+  /** 06/12/2026 (D-217): o convite de um membro da party para mesclar os acampamentos. */
+  mescla(a: Aviso<'mesclaAcampamento'>): void;
 }
 
 export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
@@ -117,6 +120,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
   const pCaixa = painel('Baú do acampamento');
   // 04/12/2026: o totem ficou num módulo próprio (a fila de proteção com ordem editável).
   const estadoTotem = novoEstadoDoTotem();
+  const estadoCofre = novoEstadoDoCofre();
   const banco = (a: Aviso<'banco'>, recebidoEm = Date.now()) => {
     const gestao = a.gestao;
     if (gestao) {
@@ -125,40 +129,9 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       pTotem.mostrar((corpo) => { desenharTotem(corpo, gestao, a.opcoes ?? [], estadoTotem, { ctx: o.ctx, enviar: o.enviar, redesenhar, recebidoEm, ...(o.fogoLocal && { fogoLocal: o.fogoLocal }) }); });
       return;
     }
-    (a.caixa ? pCaixa : pBanco).mostrar((corpo) => {
-      if (a.caixa) corpo.classList.add('inventario-acampamento');
-      // Marco 44 (15/11/2026, D-178): a caixa do acampamento usa o mesmo painel, sem o ouro.
-      if (a.titulo) corpo.append(subtitulo(a.titulo));
-      if (a.defesa) corpo.append(paragrafo(a.defesa));
-      for (const op of a.opcoes ?? []) corpo.append(botao(op.nome, () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel));
-      const caixa = a.caixa ? { caixa: true as const } : {};
-      corpo.append(paragrafo(a.caixa ? t('mundo.caixa.texto', { usados: a.itens.length, slots: a.slots }) : t('mundo.banco.texto', { usados: a.itens.length, slots: a.slots, ouro: a.ouro, mochila: ouro() })));
-      if (!a.caixa) {
-      const valor = campoNumero(t('mundo.banco.valor'), Math.min(100, Math.max(1, ouro())), 1, 100_000_000);
-      corpo.append(
-        linhaDeAcoes(
-          valor.el,
-          comChave(botao(t('mundo.banco.guardarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'guardar', valor: valor.valor() }); }), 'guardar-ouro'),
-          comChave(botao(t('mundo.banco.tirarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'tirar', valor: valor.valor() }); }), 'tirar-ouro'),
-        ),
-      );
-      }
-      corpo.append(subtitulo(t('mundo.banco.bau')));
-      const bau = lista();
-      if (a.itens.length === 0) corpo.append(paragrafo(t('mundo.banco.vazio')));
-      // Marco 53 (22/11/2026, D-203): a pilha escolhe quantas unidades vão (antes, sempre a pilha inteira).
-      const comQuantidade = (i: ItemNaMochila, op: 'tirar' | 'guardar', texto: string) => {
-        const q = i.qtd > 1 ? seletorDeQuantidade(i.qtd, `${op}-${i.invId}-qtd`, pilha(i)) : null;
-        const b = comChave(botao(texto, () => { o.enviar({ a: 'banco', op, invId: i.invId, qtd: q?.valor() ?? i.qtd, ...caixa }); }), `${op}-${i.invId}`);
-        return linhaDeItem(pilha(i), ...(q ? [q.el, b] : [b]));
-      };
-      for (const i of a.itens) bau.append(comQuantidade(i, 'tirar', t('mundo.banco.tirar')));
-      corpo.append(bau);
-      corpo.append(subtitulo(t('mundo.banco.mochila')));
-      const sua = lista();
-      for (const i of mochila()) sua.append(comQuantidade(i, 'guardar', t('mundo.banco.guardar')));
-      corpo.append(sua);
-    });
+    // 06/12/2026 (D-217): o baú e o banco em grade, lado a lado com a mochila (janela-cofre.ts).
+    const redesenhar = () => { banco(a, recebidoEm); };
+    (a.caixa ? pCaixa : pBanco).mostrar((corpo) => { desenharCofre(corpo, a, estadoCofre, { ctx: o.ctx, enviar: o.enviar, mochila, ouro }, redesenhar); });
   };
 
   // O mercado lembra a busca e a página entre as respostas.
@@ -263,5 +236,16 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     return a.progresso >= a.meta ? t('mundo.missao.completa', { nome }) : t('mundo.missao.progresso', { nome, progresso: a.progresso, meta: a.meta });
   };
 
-  return { quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); } };
+  const pMescla = painel(t('mescla.titulo'));
+  const mescla = (a: Aviso<'mesclaAcampamento'>) => {
+    pMescla.mostrar((corpo, fechar) => {
+      const responder = (op: 'aceitarMescla' | 'recusarMescla') => { o.enviar({ a: 'acampamento', op, nome: a.de }); fechar(); };
+      corpo.append(paragrafo(t('mescla.texto', { de: a.de }), 'texto-mundo'), linhaDeAcoes(
+        comChave(botao(t('mescla.aceitar'), () => { responder('aceitarMescla'); }), 'aceitar-mescla'),
+        comChave(botao(t('mescla.recusar'), () => { responder('recusarMescla'); }), 'recusar-mescla'),
+      ));
+    });
+  };
+
+  return { quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); }, mescla };
 }
