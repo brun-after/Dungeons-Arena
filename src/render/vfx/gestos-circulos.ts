@@ -11,6 +11,7 @@ import type { TipoCirculo } from '../../combat/circulos/tipos';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import type { PontoVisual } from '../../entities/entidade';
+import { raioVisual } from '../circulos-alquimicos';
 import { COR_DA_RUNA } from './manifestacao-runa';
 import { cair, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
@@ -204,8 +205,29 @@ function liberar(ev: EventoCirculo, pos: (id: string) => PontoVisual | null): Ge
   };
 }
 
+/**
+ * 06/12/2026: a ultimate entrou no círculo: o clarão na cor dela, o aro novo que fecha de fora para dentro e as runas
+ * que descem ao centro. O Liberar dele é o espetáculo da ultimate (render/efeitos-habilidade.ts); aqui, só o aro que sobe.
+ */
+const converter = (ev: EventoCirculo): Gesto => (c, g) => {
+  const cor = corDe(ev);
+  const r = ev.raio * 2 + 1;
+  clarao(c, g.em, cor, 1.6, 260);
+  tween(c, { textura: 'circulo_alquimico', de: g.em, s: [r * 1.8, r], a: [0, 1], rot: [-2, 0], cor, aditivo: true, ms: 520, curva: sai, noChao: true });
+  fechar(c, g.em, 'runa2', cor, 8, ev.raio + 1.5, 520, 0.4);
+  c.tremor('leve');
+};
+const liberarUltimate = (ev: EventoCirculo): Gesto => (c, g) => {
+  const r = ev.raio * 2 + 1;
+  tween(c, { textura: 'circulo_alquimico', de: g.em, s: [r, r * 1.5], a: [1, 0], rot: [0, -2], cor: corDe(ev), aditivo: true, ms: 600, curva: sai, noChao: true });
+};
+
 /** O gesto do evento do círculo (o frasco chega no `chegaTick`, contado do tick do evento). */
-export function gestoDoCirculo(ev: EventoCirculo, pos: (id: string) => PontoVisual | null): Gesto | undefined {
+export function gestoDoCirculo(bruto: EventoCirculo, pos: (id: string) => PontoVisual | null): Gesto | undefined {
+  // 06/12/2026: o desenho usa o raio de agora (o círculo nasce menor e cresce com a carga; o jogo, não).
+  const ev = { ...bruto, raio: raioVisual(bruto.raio, bruto.cheio ?? 0) };
+  if (ev.fase === 'convertido') return converter(ev);
+  if (ev.fase === 'liberado' && ev.ultimateId) return liberarUltimate(ev);
   switch (ev.fase) {
     case 'inscrito': return inscrever(ev);
     case 'frasco': return frascoNoCirculo(ev, Math.max(120, ((ev.chegaTick ?? ev.tick) - ev.tick) * DT_MS));

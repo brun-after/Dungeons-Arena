@@ -76,7 +76,7 @@ import { contraSi } from './mente';
 import { chegaDepois, lancarEntrega } from './entrega/lancar';
 import { soltarCanal, trocarAlvoDoFeixe } from './entrega/canal';
 import { forcaDaChuva, pontoDaChuva } from './mira-da-chuva';
-import { aoLancarNoCirculo, celulaDoCirculoMirado, pedidoDeCirculo, rearmarCirculo } from './circulos'; // Marco 60 (D-215)
+import { aoLancarNoCirculo, celulaDoCirculoMirado, fatorDaUltimateDireta, habDaFaseDoCirculo, herdarDoCirculo, pedidoDeCirculo, rearmarCirculo } from './circulos'; // Marco 60 (D-215)
 
 export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
   return `${entidadeId}_${habilidadeId}`;
@@ -130,7 +130,8 @@ export function fonteDaHabilidade(e: Entidade, ctx: ContextoSimulacao, tick: num
   const p = perfilPara(ctx, e, hab);
   // Marco 28 (D-127): o atributo de classe fortalece as skills de classe e as ultimates (dano, cura e potência).
   const classe = fatorDeSkillDeClasse(ctx, e, hab.id);
-  return { ...f, potencia: f.potencia * classe, multDano: f.multDano * hab.multDano * (1 + p.danoPct / 100) * classe, multCura: f.multCura * hab.multCura * (1 + p.curaPct / 100) * classe };
+  const direta = fatorDaUltimateDireta(ctx, e, hab); // 06/12/2026 (D-215): a ultimate do Alquimista fora dos círculos.
+  return { ...f, potencia: f.potencia * classe, multDano: f.multDano * hab.multDano * (1 + p.danoPct / 100) * classe * direta, multCura: f.multCura * hab.multCura * (1 + p.curaPct / 100) * classe * direta };
 }
 
 /**
@@ -421,8 +422,9 @@ function cancelar(ator: Entidade, estado: EstadoJogo, motivo: MotivoCancelamento
 function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const f of fasesVencidas(estado)) {
     const ator = buscarEntidade(estado, f.atorId);
-    const hab = ator && vivo(ator) ? resolverHabilidade(ctx, f.chave) : undefined;
-    if (!ator || !hab) continue;
+    const lida = ator && vivo(ator) ? resolverHabilidade(ctx, f.chave) : undefined;
+    if (!ator || !lida) continue;
+    const hab = habDaFaseDoCirculo(lida, f), antes = estado.fases?.length ?? 0; // D-215: a ultimate solta de um círculo.
     if (f.pulso) {
       pulsarFenomeno(estado, ctx, ator, hab, f, f.pulso, saida);
       continue;
@@ -434,6 +436,7 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
     const origem = f.origemX !== undefined && f.origemY !== undefined ? { x: f.origemX, y: f.origemY } : undefined;
     if (f.acaoId !== undefined) lancar(estado, ctx, ator, hab, f.acaoId, mira, valido, saida, false, true, origem);
     else lancar(estado, ctx, ator, hab, novoId(estado), mira, valido, saida, true, false, origem);
+    herdarDoCirculo(estado, ator, antes, f);
   }
 }
 

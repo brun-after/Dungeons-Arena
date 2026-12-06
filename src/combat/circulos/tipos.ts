@@ -12,7 +12,7 @@ export const TIPOS_CIRCULO = ['refracao', 'condensacao', 'petrificacao', 'invers
 export type TipoCirculo = (typeof TIPOS_CIRCULO)[number];
 
 /** Os momentos do círculo que o desenho acompanha (o evento `circulo`). */
-export type FaseDoCirculo = 'inscrito' | 'frasco' | 'alimentado' | 'resposta' | 'bloqueou' | 'liberado' | 'sumiu' | 'trocou';
+export type FaseDoCirculo = 'inscrito' | 'frasco' | 'alimentado' | 'resposta' | 'bloqueou' | 'liberado' | 'sumiu' | 'trocou' | 'convertido';
 
 /** A chave da mistura: um elemento ou o neutro (o golpe sem elemento só dilui). */
 export type ParteDaMistura = Elemento | 'neutro';
@@ -75,8 +75,21 @@ export interface CirculoAlquimico {
   fonte: FonteDoCirculo;
   /** A Refração (05/12/2026): os respingos do golpe que voam do centro aos hostis e ferem quando chegam. */
   respingos?: RespingoEmVoo[];
-  /** Transmutação Total (05/12/2026): o eco do círculo liberado pela ultimate, que libera de novo neste tick. */
-  liberarNoTick?: number;
+  /**
+   * 06/12/2026: o círculo que a ultimate atingiu vira círculo da ultimate (combat/circulos/ultimate.ts): guarda a ultimate
+   * (a chave compilada, o elemento e a força de base), não responde nem muda de elemento ao ser alimentado, e o Liberar
+   * solta a ultimate a partir do centro, mais forte e maior quanto mais cheio.
+   */
+  ultimate?: UltimateNoCirculo;
+}
+
+/** A ultimate guardada no círculo. Só primitivos. */
+export interface UltimateNoCirculo {
+  id: string;
+  chave: string;
+  elemento: Elemento | null;
+  /** A força com o círculo vazio, em % da ultimate (a de base dividida entre os círculos que ela atingiu). */
+  basePct: number;
 }
 
 export type FonteDoCirculo = Omit<FonteDeDano, 'id' | 'equipe'>;
@@ -111,6 +124,8 @@ export interface EstadoAlquimico {
    */
   rumoCirculo?: number;
   rumoCanceladoDe?: number;
+  /** 06/12/2026: a ultimate pedida com este círculo escolhido vai para ele (combat/circulos/ultimate.ts). */
+  ultimateNoCirculo?: number;
   /** O sustento: o último tick em que curou e o que a dor já alimentou no segundo corrente. */
   curaTick?: number;
   dorSegundo?: number;
@@ -153,8 +168,12 @@ export interface RegrasCirculos {
   prata: { lentidaoPct: number; lentidaoMs: number; rastroMs: number; ligadoMs: number; aliadosPct: number; pulsoMs: number };
   /** O Solve et Coagula: quanto o frasco dele alimenta e até onde vai sem partir de dentro de um círculo (células). */
   coagula: { alimentaPeso: number; alcanceSemCirculo: number };
-  /** A ultimate: quanto depois da primeira liberação vem a segunda (a Transmutação Total libera duas vezes). */
-  transmutacaoTotal: { segundaMs: number };
+  /**
+   * 06/12/2026: a ultimate e os círculos. `diretaPct`: a força da ultimate que não vai a um círculo; o círculo da
+   * ultimate dura `duracaoMs`, solta `vazioPct` % (dividido entre os círculos atingidos) vazio e mais até `cheioPct`
+   * cheio, e a área e o alcance crescem até `raioMaisCheio` células.
+   */
+  ultimate: { diretaPct: number; duracaoMs: number; vazioPct: number; cheioPct: number; raioMaisCheio: number };
   /** O Artífice: quanto dura o elemento do frasco na arma dos aliados de dentro. */
   artifice: { armaMs: number };
 }
@@ -176,6 +195,9 @@ export function lerCirculo(l: Leitor, v: unknown): DefinicaoCirculo | undefined 
     fixarMs: n('fixarMs', 0, 60_000),
   };
 }
+
+/** Quanto o círculo está cheio, de 0 a 1. */
+export const cheioDe = (c: Pick<CirculoAlquimico, 'carga' | 'cargaMax'>): number => Math.max(0, Math.min(1, c.carga / Math.max(1, c.cargaMax)));
 
 /** Distância euclidiana do ponto ao centro do círculo. */
 export const distanciaAoCentro = (c: Pick<CirculoAlquimico, 'x' | 'y'>, p: { x: number; y: number }): number => Math.hypot(p.x - c.x, p.y - c.y);
@@ -204,5 +226,5 @@ export function proporcoes(c: Pick<CirculoAlquimico, 'mistura'>): { parte: Parte
 
 /** Clone explícito de um círculo (estado só com dados). */
 export function clonarCirculo(c: CirculoAlquimico): CirculoAlquimico {
-  return { ...c, mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: c.pendentes.map((p) => ({ ...p, partes: [...p.partes] })), fonte: { ...c.fonte }, ...(c.respingos && { respingos: c.respingos.map((r) => ({ ...r })) }) };
+  return { ...c, mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: c.pendentes.map((p) => ({ ...p, partes: [...p.partes] })), fonte: { ...c.fonte }, ...(c.respingos && { respingos: c.respingos.map((r) => ({ ...r })) }), ...(c.ultimate && { ultimate: { ...c.ultimate } }) };
 }

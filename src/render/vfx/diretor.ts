@@ -96,12 +96,14 @@ export class DiretorVfx {
    * do começo da conjuração. `montar` recebe a cena crua (a ultimate pinta na cor da própria runa) e a afinidade
    * dominante, quando se destaca, deixa o toque dela no centro.
    */
-  ultimate(id: string, montar: (c: CenaVfx, reduzido: boolean) => PalcoUltimate | null, dominante: { runa: Runa; faixa: number } | null): void {
+  ultimate(id: string, montar: (c: CenaVfx, reduzido: boolean) => PalcoUltimate | null, dominante: { runa: Runa; faixa: number } | null, soCirculo = false): void {
     if (!this.ativo) return;
     const c = this.cenaCrua();
     const p = montar(c, this.o.reduzido());
     if (!p) return;
-    tocarUltimate(id, p);
+    // 06/12/2026 (D-215): a ultimate que vai a um círculo do Alquimista só abre o círculo de conjuração.
+    tocarUltimate(id, p, soCirculo);
+    if (soCirculo) return;
     if (dominante && dominante.runa !== p.runa) toqueDominante(c, dominante.runa, dominante.faixa, p.mira, true);
   }
 

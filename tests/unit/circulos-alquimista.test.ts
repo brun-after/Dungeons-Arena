@@ -1,9 +1,9 @@
 // Os círculos do Alquimista (marco 60, 05/12/2026, D-215): onde nascem, quanto o Liberar fere com e sem carga, o que a
-// alimentação faz (a Petrificação e a Natureza não ferem ao alimentar), a Transmutação Total que libera duas vezes e
+// alimentação faz (a Petrificação e a Natureza não ferem ao alimentar), a ultimate que vira círculo (06/12/2026) e
 // o Artífice que põe o elemento do frasco na arma dos aliados.
 
 import { describe, expect, it } from 'vitest';
-import { aoUsarUltimateAlquimica, processarCirculosAlquimicos } from '../../src/combat/circulos';
+import { fatorDaUltimateDireta } from '../../src/combat/circulos';
 import { alimentar } from '../../src/combat/circulos/respostas';
 import type { Celula, Comando } from '../../src/core/comandos';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
@@ -15,7 +15,7 @@ import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { basicoElemental } from '../../src/combat/movimento-extras';
 import { processarRiosDePrata, usarMovimentoAlquimico, type FerramentasDoMovimento } from '../../src/combat/movimento-alquimista';
 import type { ParametrosMovimento } from '../../src/combat/movimentos-dados';
-import { pedraDe } from '../../src/render/circulos-alquimicos';
+import { pedraDe, raioVisual } from '../../src/render/circulos-alquimicos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { aplicarEfeito } from '../../src/combat/efeitos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
@@ -114,25 +114,74 @@ describe('círculos do Alquimista', () => {
     }
   });
 
-  it('a Transmutação Total libera cada círculo duas vezes seguidas', () => {
-    const a = arena([{ x: 6, y: 5 }]);
+  // 06/12/2026: a ultimate e os círculos (combat/circulos/ultimate.ts).
+  const ULT = 'ult_jardim_de_cristal';
+  const danoDaUltimate = (a: ReturnType<typeof arena>, id: string): number => a.de('impacto').filter((e) => e.alvoId === id && e.habilidadeId.startsWith(ULT)).reduce((s, e) => s + e.dano, 0);
+  /** Usa a ultimate (o par refração + petrificação) com o medidor cheio e espera o espetáculo inteiro. */
+  function ultimate(a: ReturnType<typeof arena>, alvo?: Celula) {
     const j = a.ent('j');
     j.classeId = 'alquimista';
+    j.autoAtaque = false;
+    j.cargaUltimate = ctx.balance.ultimate.max;
+    a.tick([alvo ? { t: 'usarUltimate', alvo } : { t: 'usarUltimate' }]);
+    a.ticks(ticksDe(3000));
+  }
+
+  it('a ultimate mirada no círculo escolhido fica toda nele, e o Liberar a solta do centro', () => {
+    const a = arena([{ x: 6, y: 5 }]);
     const c = inscrever(a, 'circulo_refracao', { x: 6, y: 5 });
-    c.carga = 3;
-    c.mistura = { veneno: 3 };
-    const saida: EventoSimulacao[] = [];
-    aoUsarUltimateAlquimica(a.estado, ctx, j, saida);
-    expect(saida.filter((e) => e.t === 'circulo' && e.fase === 'liberado')).toHaveLength(1);
-    const eco = obter(a.estado.circulos?.[0], 'eco');
-    expect(eco.carga).toBe(3);
-    expect(eco.mistura).toEqual({ veneno: 3 });
-    for (let i = 0; i < ticksDe(ctx.balance.circulosAlquimicos.transmutacaoTotal.segundaMs) + 1; i++) {
-      a.estado.tick += 1;
-      processarCirculosAlquimicos(a.estado, ctx, saida);
-    }
-    expect(saida.filter((e) => e.t === 'circulo' && e.fase === 'liberado')).toHaveLength(2);
-    expect(a.estado.circulos ?? []).toHaveLength(0);
+    a.tick([{ t: 'selecionarAlvo', alvo: null, circulo: c.id }]);
+    ultimate(a);
+    expect(c.ultimate?.id).toBe(ULT);
+    expect(a.de('circulo').some((e) => e.fase === 'convertido' && e.circuloId === c.id)).toBe(true);
+    expect(danoDaUltimate(a, 'b0')).toBe(0);
+    // Alimentado, só enche: fica no elemento da ultimate e não responde.
+    const respostas = a.de('circulo').filter((e) => e.fase === 'resposta').length;
+    alimentar(a.estado, ctx, c, { tick: a.estado.tick, peso: 1, partes: ['fogo'], origemId: 'j', direta: true }, a.eventos);
+    expect(c.mistura.fogo).toBeUndefined();
+    expect(a.de('circulo').filter((e) => e.fase === 'resposta')).toHaveLength(respostas);
+    a.tick([{ t: 'usarHabilidade', id: 'circulo_refracao' }]);
+    a.ticks(ticksDe(2500));
+    expect(a.estado.circulos?.some((x) => x.id === c.id) ?? false).toBe(false);
+    expect(danoDaUltimate(a, 'b0')).toBeGreaterThan(0);
+  });
+
+  it('a ultimate mirada no hostil fere enfraquecida e converte o círculo que a área atinge', () => {
+    const a = arena([{ x: 6, y: 5 }]);
+    const c = inscrever(a, 'circulo_refracao', { x: 7, y: 5 });
+    ultimate(a, { x: 6, y: 5 });
+    expect(c.ultimate?.id).toBe(ULT);
+    expect(danoDaUltimate(a, 'b0')).toBeGreaterThan(0);
+    const ult = obter(a.de('acaoIniciada').find((e) => e.habilidadeId === ULT), 'ultimate');
+    const hab = obter(resolverHabilidade(ctx, ult.chave), 'habilidade');
+    expect(fatorDaUltimateDireta(ctx, a.ent('j'), hab)).toBeCloseTo(ctx.balance.circulosAlquimicos.ultimate.diretaPct / 100);
+    expect(fatorDaUltimateDireta(ctx, a.ent('j'), { ...hab, doCirculo: true })).toBe(1);
+    expect(fatorDaUltimateDireta(ctx, { classeId: 'guerreiro' }, hab)).toBe(1);
+  });
+
+  it('o círculo da ultimate cheio fere mais e cresce a área', () => {
+    const liberarCom = (carga: number) => {
+      const a = arena([{ x: 6, y: 5 }]);
+      const c = inscrever(a, 'circulo_refracao', { x: 6, y: 5 });
+      a.tick([{ t: 'selecionarAlvo', alvo: null, circulo: c.id }]);
+      ultimate(a);
+      c.carga = carga;
+      a.tick([{ t: 'usarHabilidade', id: 'circulo_refracao' }]);
+      a.ticks(ticksDe(2500));
+      const ev = obter(a.de('circulo').find((e) => e.fase === 'liberado' && e.ultimateId === ULT), 'liberado');
+      return { dano: danoDaUltimate(a, 'b0'), mais: ev.raioMais ?? 0 };
+    };
+    const vazio = liberarCom(0);
+    const cheio = liberarCom(6);
+    expect(vazio.mais).toBe(0);
+    expect(cheio.mais).toBe(ctx.balance.circulosAlquimicos.ultimate.raioMaisCheio);
+    expect(cheio.dano).toBeGreaterThan(vazio.dano * 1.4);
+  });
+
+  it('o círculo é desenhado com 70% do tamanho vazio e cresce até o inteiro cheio (o jogo não muda)', () => {
+    expect(raioVisual(2, 0)).toBeCloseTo(1.25);
+    expect(raioVisual(2, 0.5)).toBeCloseTo(1.625);
+    expect(raioVisual(2, 1)).toBeCloseTo(2);
   });
 
   it('com o Artífice, o aliado no círculo leva o elemento do frasco no básico', () => {

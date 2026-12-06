@@ -161,7 +161,7 @@ export type EventoSimulacao =
    * Marco 60 (05/12/2026, D-215): um círculo do Alquimista inscrito, alimentado (o frasco ou o golpe que passou), que
    * respondeu, bloqueou um tiro, foi liberado ou sumiu; `partes` é a mistura no liberar (do maior para o menor).
    */
-  | { t: 'circulo'; tick: number; fase: FaseDoCirculo; circuloId: number; donoId: EntidadeId; habilidadeId: string; tipo: TipoCirculo; x: number; y: number; raio: number; peso?: number; deX?: number; deY?: number; chegaTick?: number; elemento?: Elemento | null; partes?: { parte: ParteDaMistura; pct: number }[]; alvos?: EntidadeId[]; chegaEm?: number[] }
+  | { t: 'circulo'; tick: number; fase: FaseDoCirculo; circuloId: number; donoId: EntidadeId; habilidadeId: string; tipo: TipoCirculo; x: number; y: number; raio: number; peso?: number; deX?: number; deY?: number; chegaTick?: number; elemento?: Elemento | null; partes?: { parte: ParteDaMistura; pct: number }[]; alvos?: EntidadeId[]; chegaEm?: number[]; cheio?: number; ultimateId?: string; chave?: string; raioMais?: number }
   | { t: 'soloFim'; tick: number; soloId: number }
   /** 07/11/2026 (D-136): uma lança de osso saiu do peito de um morto (o render desenha da origem ao fim). */
   | { t: 'lancaDeOsso'; tick: number; acaoId: number; chave: string; donoId: EntidadeId; mortoId: EntidadeId; deX: number; deY: number; paraX: number; paraY: number }
