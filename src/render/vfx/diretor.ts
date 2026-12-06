@@ -9,7 +9,7 @@ import type { PontoVisual } from '../../entities/entidade';
 import type { ControladorImpacto } from '../impacto';
 import type { SistemaParticulas } from '../particulas';
 import { ASSINATURAS, VARIANTES } from './assinaturas';
-import { circuloNoChao, ondaDeChoque, sortear } from './blocos';
+import { ondaDeChoque, sortear } from './blocos';
 import type { Acerto, AreaVfx, CenaVfx, DefAssinatura, EmSi, P } from './cena';
 import { Deslizes } from './deslizes';
 import { formaNaArea, formaNaConjuracao, formaNoAcerto, type FormaVisual } from './manifestacao-forma';
@@ -18,9 +18,9 @@ import { Marcas } from './marcas';
 import { Animacoes, Pincel } from './pincel';
 import type { TexturaRica } from './texturas';
 import type { Gesto, Palco } from './gestos-base';
-import { classeNaUltimate, estiloNaUltimate, toqueDominante, type PalcoDaUltimate } from './classe-na-ultimate';
+import { toqueDominante } from './toque-dominante';
+import { tocarUltimate, type PalcoUltimate } from './ultimates';
 import { cenaTrocada, corDaTroca, emissoesTrocadas, trocaDe, type Troca } from './transmutacao';
-import type { Eixo } from '../../combat/eixos';
 import { gestoDoNucleo, type PalcoDoNucleo } from './nucleo-no-visual';
 import { raridadeNaArea, raridadeNaConjuracao, raridadeNoAcerto, raridadeNoRastro, type NivelVisual } from './manifestacao-raridade';
 import type { Emissao } from '../presets-particula';
@@ -49,6 +49,8 @@ export class DiretorVfx {
     const p = o.particulas;
     this.pincel = new Pincel(o.efeitos, (n) => p.textura(n));
     this.anim = new Animacoes(this.pincel);
+    // Marco 59 (06/12/2026, D-214): a ultimate agenda dezenas de peças de uma vez (o círculo e as etapas).
+    this.anim.limite = 96;
     this.marcas = new Marcas(o.chao, (n) => p.textura(n));
   }
 
@@ -89,13 +91,18 @@ export class DiretorVfx {
     return this.troca ? cenaTrocada(crua, this.troca) : crua;
   }
 
-  /** D-174: a classe, o estilo mais forte e a afinidade dominante de quem lança, na ultimate. */
-  ultimateDeQuem(classe: string | undefined, g: PalcoDaUltimate, estilo: { eixo: Eixo; faixa: number } | null, dominante: { runa: Runa; faixa: number } | null): void {
+  /**
+   * Marco 59 (06/12/2026, D-214): o espetáculo inteiro da ultimate — o círculo de conjuração e o roteiro dela — a partir
+   * do começo da conjuração. `montar` recebe a cena crua (a ultimate pinta na cor da própria runa) e a afinidade
+   * dominante, quando se destaca, deixa o toque dela no centro.
+   */
+  ultimate(id: string, montar: (c: CenaVfx, reduzido: boolean) => PalcoUltimate | null, dominante: { runa: Runa; faixa: number } | null): void {
     if (!this.ativo) return;
     const c = this.cenaCrua();
-    if (ehClasseComRuna(classe)) classeNaUltimate(c, classe, g);
-    if (estilo && !this.o.reduzido()) estiloNaUltimate(c, estilo.eixo, estilo.faixa, g);
-    if (dominante) toqueDominante(c, dominante.runa, dominante.faixa, g.centro, true);
+    const p = montar(c, this.o.reduzido());
+    if (!p) return;
+    tocarUltimate(id, p);
+    if (dominante && dominante.runa !== p.runa) toqueDominante(c, dominante.runa, dominante.faixa, p.mira, true);
   }
 
   /** D-175 (15/11/2026): o gesto do núcleo da skill comum, por cima da assinatura. */
@@ -134,22 +141,6 @@ export class DiretorVfx {
     if (!lista || !this.ativo) return false;
     this.emitir(lista, pos.x, pos.y, cor);
     return true;
-  }
-
-  /** D-124: a ultimate conjura no círculo com a runa da classe (no lugar das runas genéricas). */
-  circuloDaUltimate(atorId: string, classe: string, cor: number, ms: number): void {
-    if (!this.ativo) return;
-    const c = this.cena();
-    const onde = () => this.ondeEsta(atorId);
-    circuloNoChao(c, onde, 'circulo_runico', cor, 2.4, Math.max(280, ms), 0.5);
-    circuloNoChao(c, onde, `runa_${classe}` as TexturaRica, cor, 0.95, Math.max(280, ms), 0);
-  }
-
-  /** O lançamento da ultimate: o círculo estoura num clarão e numa onda. */
-  lancouUltimate(pos: P, cor: number): void {
-    if (!this.ativo) return;
-    const c = this.cena();
-    ondaDeChoque(c, pos, cor, 1.3, 230);
   }
 
   rastro(nome: AssinaturaVisual, x: number, y: number, cor: number, dir: P): boolean {

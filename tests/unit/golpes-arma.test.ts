@@ -45,7 +45,7 @@ describe('a natureza do golpe pela arma (marco 24)', () => {
 
   it('a guarda do contra-ataque e a mandíbula no piso dispensam o corte da arma equipada', () => {
     expect(golpeDaAcao(ctx, comArma('espada'), 'contragolpe', 'guerreiro')).toBeNull();
-    expect(golpeDaAcao(ctx, comArma('machado'), 'ult_armadilha_viva', 'guerreiro')).toBeNull();
+    expect(golpeDaAcao(ctx, comArma('machado'), 'ult_ciclone_de_aco', 'guerreiro')).toBeNull();
   });
 });
 

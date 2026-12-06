@@ -9,13 +9,11 @@ import { historiaDoFenomeno } from '../combat/fusao/fenomenos';
 import { definicaoDe, resolverHabilidade } from '../combat/compilar-habilidade';
 import { eixoDaForma } from '../combat/eixos';
 import { runaPadraoDaSkill } from '../combat/encaixe-runa';
-import { fiosDoAtor } from '../combat/fios-do-ator';
 import type { Habilidade } from '../combat/habilidades';
 import { chaveDoAtor, perfilPara } from '../combat/perfil';
 import { petDe } from '../combat/pets';
 import { idDaRessonancia } from '../combat/ressonancias-dados';
 import { parDaUltimate } from '../combat/ultimate-do-par';
-import { chaveDaFusao } from '../combat/ultimates';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { t, tOu, type ChaveTexto } from '../i18n';
@@ -87,7 +85,7 @@ function visualDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade
   return partes.join(' ');
 }
 
-function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade, tick: number): string[] {
+function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade): string[] {
   const linhas: string[] = [];
   const def = definicaoDe(ctx, id);
   const ultimate = ctx.conteudo.ultimates.get(id);
@@ -137,20 +135,15 @@ function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidad
   if (h.tags.includes('falcao') && classe === 'aventureiro') linhas.push(t('receita.companheiro', { pet: tOu(`pet.${petDe(j)}`, petDe(j)) }));
   if (ehIdDeArma(assinaturaDe(h))) linhas.push(t('receita.arma'));
   if (ultimate) {
-    const fios = fiosDoAtor(ctx, j, tick);
-    if (fios) {
-      const [a, b] = fios.par;
-      linhas.push(t('receita.ultimateElementos', { a: nomeDoElemento(a.el), fa: a.faixa, b: nomeDoElemento(b.el), fb: b.faixa }));
-      const fusao = fios.fusao ? ctx.conteudo.fusoes.get(chaveDaFusao(fios.fusao.eixos[0], fios.fusao.eixos[1])) : undefined;
-      if (fios.fusao && fusao) linhas.push(t('receita.ultimateFusao', { a: t(`eixo.${fios.fusao.eixos[0]}` as ChaveTexto), b: t(`eixo.${fios.fusao.eixos[1]}` as ChaveTexto), faixa: fios.fusao.faixa, texto: fusao.texto }));
+    // Marco 59 (05/12/2026, D-214): o que cada skill do par doa à ultimate, o círculo de onde ela nasce e o nível.
+    for (const skill of ultimate.par) {
+      const doa = tOu(`ultimate.doa.${ultimate.id}.${skill}`, '');
+      if (doa) linhas.push(t('receita.ultimateDoa', { skill: nomeDaSkill(skill), texto: doa }));
     }
-    const classeDeQuem = j.bolsa?.classeId ?? j.classeId ?? '';
-    const veiculo = ctx.conteudo.veiculos.get(classeDeQuem);
-    const invoca = h.efeitos.some((e) => e.tipo === 'invocar_temporario');
-    const etapa = veiculo?.etapas ? Object.values(veiculo.etapas) : [];
-    if (invoca && veiculo?.invocacoes) linhas.push(veiculo.copiasDoPet ? t('receita.ultimateVeiculoCopias') : t('receita.ultimateVeiculoInvoca', { classe: nomeDaClasse(classeDeQuem) }));
-    if (h.efeitos.some((e) => e.tipo === 'fase' && e.ref !== null && etapa.includes(e.ref))) linhas.push(t('receita.ultimateVeiculoEtapa', { classe: nomeDaClasse(classeDeQuem) }));
-    if (h.lanca?.junto) linhas.push(t('receita.ultimateLanca'));
+    linhas.push(t(`receita.ultimateCirculo.${ultimate.circulo.plano}` as ChaveTexto));
+    linhas.push(t('receita.ultimateNivel', { rank: h.rank, max: ctx.balance.habilidades.rankMax }));
+    const marcos = Object.entries(def?.marcos ?? {}).filter(([n]) => h.rank >= Number(n)).map(([, m]) => m.texto);
+    if (marcos.length > 0) linhas.push(t('receita.marcos', { lista: marcos.join('; ') }));
   }
   return linhas.length > 0 ? linhas : [t('receita.semFatores')];
 }
@@ -159,7 +152,7 @@ function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidad
 export function historiaDaSkill(ctx: ContextoSimulacao, j: Entidade, id: string, tick: number): HistoriaDaSkill | null {
   const h = compilada(ctx, j, id, tick);
   if (!h) return null;
-  return { narrativa: narrativaDe(ctx, id, h), visual: visualDe(ctx, j, id, h, tick), receita: receitaDe(ctx, j, id, h, tick) };
+  return { narrativa: narrativaDe(ctx, id, h), visual: visualDe(ctx, j, id, h, tick), receita: receitaDe(ctx, j, id, h) };
 }
 
 /** A história no cartão do menu: a narrativa, o visual e a receita atrás do botão "+". */

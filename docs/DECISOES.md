@@ -1,9 +1,11 @@
 # Decisões de projeto
 
-**Versão:** 1.77 · **Data:** 06/12/2026
+**Versão:** 1.79 · **Data:** 06/12/2026
 
 > **Histórico**
-> - **1.77 (06/12/2026)**: D-216: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento e a manutenção pelo baú da party.
+> - **1.79 (06/12/2026)**: D-216: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento e a manutenção pelo baú da party.
+> - **1.78 (06/12/2026)**: D-214, a mesma filosofia nas fusões: uma parte conduz e a outra doa (corpo, caminho, chegada, alvo, retorno), sem somar; sigilo próprio por ultimate.
+> - **1.77 (06/12/2026)**: D-214: as ultimates próprias, uma por par de skills de classe (102, com as 21 do Alquimista), com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
 > - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
 > - **1.75 (05/12/2026)**: D-215, ajustes do teste: o círculo nasce no cursor, o Liberar cresce com a carga, a Petrificação e a Natureza não ferem ao alimentar, o frasco em arco, o desenho do Liberar por tipo, os movimentos desenhados, os sons, a Transmutação Total dupla e o Artífice.
 > - **1.74 (05/12/2026)**: D-215: o Alquimista, a classe dos círculos de transmutação que viram alvo, com a mistura dos elementos, o sustento, os três movimentos e o propósito Retorta.
@@ -7070,6 +7072,52 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
   cotoveleira; o avambraço; a manopla (o braço inteiro); e, no oricalco lendário, o braço artificial (placas fechadas,
   juntas e veios acesos, dedos de placa). No atlas é a camada `alquimista~ombreira.<modelo>-<cobertura>` (17 delas);
   a mão fica vazia (o frasco do básico é o que voa), e a peça do inventário mostra o braço armado, sem frasco.
+
+## D-214 — As ultimates próprias de cada classe (06/12/2026)
+
+**Problema.** As ultimates do marco 40 (D-160) eram 21 famílias pelos papéis do par, iguais para todas as classes; a
+classe vestia a família (veículos), os estilos somavam fusões e os elementos do par entravam como fios. O resultado
+somava pedaços e não tinha cara de ultimate: era curto, parecido com as skills que o compunham e pouco mudava com o
+nível.
+
+**Decisão.**
+- **Uma ultimate por classe e por par, sem ordem.** Cada par de skills de classe tem a sua: 15 para o Mago, o Guerreiro,
+  o Arqueiro e o Necromante (6 skills) e 21 para o Aventureiro e o Alquimista (7), 102 ao todo, em `ultimates.json`
+  (versão 3, com `classe`, `par` e `circulo`). `ultimateDoPar(ultimates, classe, a, b)` acha pela `chaveDoPar`; a conferência do
+  conteúdo exige uma para cada par ativo de cada classe. Cada skill do par doa à ultimate o que faz sentido na
+  narrativa (muito de uma, pouco da outra; o texto `ultimate.doa.<id>.<skill>` conta o quê), sem somar as duas.
+- **Saem** as 21 famílias, as fusões de estilo, os fios de elemento (`#`, `*` e `$` na chave) e os veículos de classe.
+  A runa fica: ela ainda troca a matéria da ultimate inteira.
+- **O Alquimista** (D-215) chegou com um veículo (três etapas de frascos e o Círculo Maior). As etapas saem; as 21
+  ultimates dele são dos pares dos sete círculos, e o que toda ultimate dele faz além da própria (liberar os círculos
+  duas vezes e abrir o Círculo Maior por 5 s) fica como regra da classe em `ultimates.json → classes`
+  (`ctx.conteudo.ultimatesDaClasse`).
+- **Espetáculo de no mínimo 2 s.** A conjuração mais a última etapa (`<id>_n`, internas, agendadas por `fase`) dura ao
+  menos `balance.ultimate.duracaoMinMs` (2000); a conjuração da ultimate não é encurtada por combo, classe ou encadeio.
+- **1 s sem dano.** Ao lançar, quem conjura ganha `imune_dano` por `balance.ultimate.imuneMs` (1000).
+- **O nível dá o tamanho.** O rank da ultimate vem do nível (`balance.ultimate.nivelPorRank`: 1, 15, 35, 60, 85;
+  `rankDaUltimate`); os marcos 2 a 5 crescem o raio e o dano, e o rank 5 repete a última etapa.
+- **O estilo dá a variação.** Cada ultimate tem uma leitura escrita para cada estilo da classe (o mesmo caminho das
+  skills de classe), e o círculo e o impacto levam os enfeites do eixo de cada estilo ativo, com a cor de cada um.
+- **Na tela** (`render/vfx/ultimates/`): o círculo de conjuração (no chão ou em pé; em quem conjura, na mira, à frente
+  ou no alto) é escrito glifo a glifo com o desenho da classe; o rank abre anéis, o hexagrama, os pilares e o segundo
+  círculo. Cada ultimate tem o roteiro dela, feito à mão, sincronizado com as etapas da skill compilada. O palco nasce
+  no `acaoIniciada` (`palco-do-jogo.ts`); a galeria (`?galeria=efeitos&rank=N&estilo=<id>`) toca o mesmo espetáculo.
+- O gerador dos dados e dos textos fica em `tools/ultimates/` (`node tools/ultimates/main.mjs <raiz>`).
+
+**As fusões pela mesma filosofia (06/12/2026).** A fusão não soma duas skills: uma parte **conduz** e a outra
+**doa**. Quem conduz é a família de maior peso (passo, espírito, terreno, selo, fio, dardo, guarda, onda); com o mesmo
+peso, a primeira da receita, e a ordem das partes não muda a doação. O quadro de quem conduz diz em que lugares cabe
+uma doação (corpo, caminho, chegada, alvo, retorno) e em que ordem; cada um dos 27 núcleos diz o que oferece em cada
+lugar, e a doação leva até duas partes. Clarão + Investida: a Investida conduz (o corpo que avança) e o Clarão doa a
+luz do corpo e o clarão da chegada, a **Passagem do Alvorecer**; uma explosão de fogo doa o mesmo em brasa, a
+**Passagem da Brasa**. O nome é o substantivo de quem conduz com o epíteto da matéria de quem doa; quando a doação
+veste o corpo, o elemento da fusão é o do doador. O terceiro ingrediente segue como eco; os 6 encontros autorais e as 15
+assinaturas mantêm o desenho próprio. Na fusão não há círculo, espetáculo mínimo nem tempo sem dano. Código em
+`combat/fusao/doacoes.ts` (`fenomenoDoPar`, `doacoesDoPar`) e, na tela, `render/vfx/doacoes-na-tela.ts`. O sigilo de
+cada ultimate passa a ser só dela: o glifo, o anel na cor da classe e as contas da ordem (`sig_ult_<glifo>__<classe>_<n>`).
+
+**Fora.** Uma revisão de balanceamento das 102 pelo simulador além da meta geral; som próprio por ultimate.
 
 ## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
 

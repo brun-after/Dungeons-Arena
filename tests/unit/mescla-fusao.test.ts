@@ -19,7 +19,9 @@ describe('os elementos da fusão (D-206)', () => {
   it('a definição guarda os elementos das partes e das runas, na ordem da receita', () => {
     const h = obter(resolverHabilidade(ctx, ID));
     expect(h.elementosFusao).toEqual(['fogo', 'gelo', 'raio']);
-    expect(h.elemento).toBe('fogo');
+    // Marco 59 (06/12/2026, D-214): o projétil conduz e a chuva de gelo doa a matéria do corpo (o Dardo da Geada),
+    // então o elemento da fusão é o gelo do doador.
+    expect(h.elemento).toBe('gelo');
   });
 
   it('usar a fusão enche o uso de cada elemento dela', () => {

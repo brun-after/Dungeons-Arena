@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.27 · **Data:** 05/12/2026
+**Versão:** 0.28 · **Data:** 06/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -88,6 +88,12 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Formas e elos** (marco 58, D-212): skill de contato, campo próprio ou invocação com forma é levada pelo portador
   (`combat/entrega/portador.ts`); elo de forma lê `saiDe`/`pedeDe` da entrega (`combat/elos-forma.ts`), com os números
   em `balance.entrega.elos`, nunca o id da skill. Combo de ofício tem a ponta `@<núcleo>` (`casaPonta`).
+- **Ultimates por par** (marco 59, D-214): a ultimate é da classe e do par de skills de classe (`ultimates.json`,
+  `ultimateDoPar`), uma por par, sem família, fusão nem fio; o que toda ultimate de uma classe faz a mais é
+  `ultimates.json → classes`. O rank vem do nível e a variação de cada estilo, das leituras dela. Espetáculo de no
+  mínimo `balance.ultimate.duracaoMinMs` e `imuneMs` sem dano; o visual é o círculo e o roteiro de
+  `render/vfx/ultimates/`. Os dados saem de `tools/ultimates/` (`node tools/ultimates/main.mjs .`).
+  A fusão segue a mesma filosofia: uma parte conduz e a outra doa (`combat/fusao/doacoes.ts`), nunca a soma.
 - **Círculos do Alquimista** (marco 60, D-215): o círculo é dado da skill (`skills.json → circulo`) e roda em
   `combat/circulos/`; alimentar passa por `aoLancarNoCirculo` e pela fila `pendentes`, nunca por `if` de skill no
   golpe. O círculo como alvo vem do comando `selecionarAlvo.circulo`; os números ficam em `balance.circulosAlquimicos`.

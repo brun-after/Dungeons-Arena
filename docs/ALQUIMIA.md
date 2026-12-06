@@ -1,8 +1,9 @@
 # Alquimia: fusões, runas e materiais
 
-**Versão:** 1.9 · **Data:** 02/12/2026
+**Versão:** 2.0 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **2.0 (06/12/2026)** — As fusões doam em vez de somar (D-214): uma parte conduz, a outra doa até duas partes.
 > - **1.9 (02/12/2026)** — Os encontros têm narrativa, figura e impacto próprios.
 > - **1.8 (29/11/2026)**: marco 58 (D-212). A skill sem dano (cura, escudo, campo, postura, invocação…) também enche a compreensão.
 > - **1.7 (29/11/2026)**: marco 58 (D-212). Cada emissão da fusão fecha elos de forma; os sete núcleos novos têm forma natural.
@@ -48,11 +49,25 @@ f__<núcleo>[__<forma>][__<eco>][__rr_<el>_<el>][__mm_<material>]
 
 ## O encontro das skills
 
-Na bancada, os dois primeiros ingredientes escolhem uma reação. Clarão e Investida produzem a **Passagem do Alvorecer**. O corpo viaja como luz, e o dano ocorre no pouso real, inclusive se um obstáculo encurtar a corrida. Quem sai do raio antes da chegada pode escapar.
+A fusão não soma duas skills (D-214, 06/12/2026). Uma delas **conduz**: dá o quadro da animação e do comportamento.
+A outra **doa** só o que cabe nesse quadro, em até duas partes: o que veste o **corpo**, o que fica no **caminho**, o
+que acontece na **chegada**, o que pega no **alvo** e o que **retorna** a quem lançou.
 
-Os 27 núcleos se distribuem por oito famílias. Os 36 encontros entre elas determinam onde a magia nasce, quem a conduz e em que ordem atinge o espaço. Um olho acompanha a presa, uma vigília espera um intruso e um casulo segue quem o lançou. Ingredientes específicos podem mudar a própria regra do impacto. Na **Lâmina Votiva**, a vida retirada do primeiro inimigo se transforma em cura para o aliado atrás dele. As skills geradas e os livros antigos entram pela função de combate.
+- Os 27 núcleos se distribuem por oito famílias, cada uma com um peso: passo 8, espírito 6, terreno 5, selo 4, fio 3,
+  dardo 2, guarda 1, onda 0. Conduz a de maior peso; com o mesmo peso, a primeira da receita. A ordem não muda a doação.
+- O quadro de cada família diz onde cabe a doação e em que ordem (o passo recebe corpo, chegada, caminho...).
+- Cada núcleo diz o que oferece em cada lugar (o clarão oferece a luz ao corpo e o clarão à chegada; o dreno, a fome
+  de alma ao corpo e a vida ao retorno). As skills sem núcleo doam como o núcleo típico da família delas.
 
-O terceiro ingrediente modifica o mesmo fenômeno. Um eco de terreno grava o último impacto no chão, enquanto um eco de fio estende a figura até a origem. As assinaturas de três ingredientes têm desenho completo. A prévia da bancada e o caderno mostram a história da receita. O material sozinho continua reforçando a skill original.
+Clarão + Investida: a Investida conduz e o Clarão doa a luz do corpo e o clarão da chegada, a **Passagem do
+Alvorecer**. O dano ocorre no pouso real, inclusive se um obstáculo encurtar a corrida. Uma explosão de fogo no lugar
+do Clarão doa o mesmo em brasa: a **Passagem da Brasa**. O nome é o do quadro de quem conduz com o epíteto da matéria
+de quem doa; quando a doação veste o corpo, o elemento da fusão é o do doador (o Dardo da Geada é gelo).
+
+O terceiro ingrediente continua como eco do mesmo fenômeno. Os 6 encontros autorais (como a **Lâmina Votiva**) e as
+assinaturas de três ingredientes têm desenho completo. A fusão não tem círculo de conjuração, espetáculo mínimo nem
+tempo sem dano: isso é das ultimates. Código em `combat/fusao/doacoes.ts` e `render/vfx/doacoes-na-tela.ts`; os quadros
+e as ofertas estão no capítulo XI do Grimório.
 
 ## O orçamento
 

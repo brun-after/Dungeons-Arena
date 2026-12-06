@@ -204,12 +204,6 @@ export interface Habilidade {
   controleVizinho?: { raio: number; duracaoPct: number };
   /** D-156: quantos alvos o projétil atravessa (a forma gradual do atravessar; `perfura` atravessa todos). */
   perfuraAlvos?: number;
-  /** Marco 40 (13/11/2026, D-160): o dano a mais da ultimate pelo par de elementos (e pela runa no par), em %. */
-  bonusFiosPct?: number;
-  /** D-160: os dois elementos do par que reagem na ultimate (`a+b`, em ordem alfabética), para o visual. */
-  reacaoPar?: string;
-  /** D-160: a fusão dos eixos dos dois estilos mais fortes que entrou na ultimate (`eixoA+eixoB`). */
-  fusao?: string;
   /** Marco 40 (13/11/2026, D-161): o que a skill faz quando abate (as leituras de estilo); progression/morte.ts aplica. */
   aoAbater?: readonly EfeitoCanonico[];
   /** Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/); ausente = reta, da mão, um golpe. */

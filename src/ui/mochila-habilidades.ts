@@ -36,6 +36,7 @@ import { listaDeLeituras } from './leituras-skill';
 import { blocoDaHistoria } from './historia-skill';
 import { botoesDeTecla } from './botoes-de-tecla';
 import { teclaRecusa } from '../progression/habilidades-classe';
+import { desenharMovimentos } from './movimentos-grimorio';
 
 export interface EstadoAbaHabilidades {
   /** Mantido para a mochila (D-067: a escolha agora é direta, pelos botões 1 2 3 4 da carta). */
@@ -158,6 +159,8 @@ export function desenharHabilidades(
   const avancado = el('details', 'grimorio-secao');
   avancado.append(el('summary', undefined, t('habilidades.avancado')));
   if (!ui.essenciaInvId) desenharUltimate(avancado, j, ctx, tick, emitir, redesenhar);
+  // 06/12/2026: os movimentos da classe, com o que cada um faz.
+  if (!ui.essenciaInvId) desenharMovimentos(avancado, j, ctx);
   // Marco 24 (D-095): a Sintonia das gerais de tecla e as passivas gerais ligadas.
   desenharSintonia(avancado, j, ctx, tick);
   desenharPassivasGerais(avancado, j, ctx, emitir, redesenhar);
