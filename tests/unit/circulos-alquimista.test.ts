@@ -17,6 +17,7 @@ import { processarRiosDePrata, usarMovimentoAlquimico, type FerramentasDoMovimen
 import type { ParametrosMovimento } from '../../src/combat/movimentos-dados';
 import { pedraDe } from '../../src/render/circulos-alquimicos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
+import { aplicarEfeito } from '../../src/combat/efeitos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { dentroDoAlcance } from '../../src/ui/alvo-suporte';
 import { ptBR } from '../../src/i18n/pt-BR';
@@ -254,7 +255,7 @@ describe('círculos do Alquimista', () => {
     const c = inscrever(a, 'circulo_petrificacao', { x: 6, y: 5 });
     c.doses.b0 = 1.5;
     expect(pedraDe(a.estado, b, () => 3)).toBeCloseTo(0.35);
-    b.efeitos.push({ ...construirEfeito('petrificado', { duracaoMs: 1000 }), ateTick: a.estado.tick + 60 } as (typeof b.efeitos)[number]);
+    aplicarEfeito(a.estado, ctx, b, construirEfeito('petrificado', { duracaoMs: 1000 }), { id: 'j', x: 2, y: 5 }, null, []);
     expect(pedraDe(a.estado, b, () => 3)).toBe(1);
   });
 });
