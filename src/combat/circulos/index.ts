@@ -4,18 +4,21 @@
 
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
-import { novoId, type EstadoJogo } from '../../core/estado';
+import type { EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { podeFerir } from '../../modos/relacao';
 import type { Habilidade } from '../habilidades';
-import { circuloDaSkill, circuloMirado, golpeQueAlimenta, regrasDosCirculos } from './nucleo';
+import type { FonteDeDano } from '../dano';
+import { aoLancarNoCirculo as lancarNoCirculo, circuloDaSkill, circuloMirado, golpeQueAlimenta } from './nucleo';
 import { alimentar, apagar, chegarRespingos, liberar } from './respostas';
 import { renovarGraca } from './sustento';
+import { ultimateNosCirculos } from './ultimate';
 import { dentroDoCirculo, segmentoCruza, type CirculoAlquimico } from './tipos';
 
-export { aoLancarNoCirculo, circuloMirado, rearmarCirculo, selecionarCirculo } from './nucleo';
+export { circuloMirado, rearmarCirculo, selecionarCirculo } from './nucleo';
+export { alvoDaUltimate, fatorDaUltimateDireta, habDaFaseDoCirculo, herdarDoCirculo } from './ultimate';
 export { reducaoNoCirculoPct, sustentoAoSofrer } from './sustento';
 export { liberar } from './respostas';
 
@@ -43,30 +46,18 @@ export function celulaDoCirculoMirado(estado: EstadoJogo, ctx: ContextoSimulacao
 }
 
 /**
- * A ultimate do Alquimista (a regra da classe com `circulos`, marco 59): a Transmutação Total libera todos os círculos dele duas vezes
- * seguidas (o eco volta ao chão com a mesma carga e mistura e libera `segundaMs` depois) e abre o Círculo Maior.
+ * A ultimate do Alquimista (a regra da classe com `circulos`, marco 59) abre o Círculo Maior: os golpes dos aliados
+ * também alimentam. 06/12/2026: no lugar da Transmutação Total (liberar tudo duas vezes), os círculos que ela atinge
+ * viram círculos da ultimate (ultimate.ts).
  */
-export function aoUsarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, saida: EventoSimulacao[]): void {
+export function aoUsarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade): void {
   const maior = ctx.conteudo.ultimatesDaClasse.get(ator.classeId ?? '')?.circulos;
-  if (!maior) return;
-  ator.alquimia = { ...ator.alquimia, maiorAteTick: estado.tick + ticksDe(maior.maiorMs) };
-  const segunda = estado.tick + Math.max(1, ticksDe(regrasDosCirculos(ctx).transmutacaoTotal.segundaMs));
-  for (const c of [...(estado.circulos ?? [])]) {
-    if (c.donoId !== ator.id || !estado.circulos?.includes(c) || c.liberarNoTick !== undefined) continue;
-    const eco = ecoDoCirculo(estado, c, segunda);
-    liberar(estado, ctx, c, saida);
-    (estado.circulos ??= []).push(eco);
-  }
+  if (maior) ator.alquimia = { ...ator.alquimia, maiorAteTick: estado.tick + ticksDe(maior.maiorMs) };
 }
 
-/** A cópia do círculo para a segunda liberação (clone explícito: a mistura, as doses e a força, sem o par nem a ligação). */
-function ecoDoCirculo(estado: EstadoJogo, c: CirculoAlquimico, tick: number): CirculoAlquimico {
-  const eco: CirculoAlquimico = { ...c, id: novoId(estado), mistura: { ...c.mistura }, doses: { ...c.doses }, pendentes: [], fonte: { ...c.fonte }, liberarNoTick: tick, ateTick: Math.max(c.ateTick, tick + 1) };
-  delete eco.respingos;
-  delete eco.parId;
-  delete eco.ligadoA;
-  delete eco.ligadoAteTick;
-  return eco;
+/** No lançamento: a ultimate vai aos círculos (ultimate.ts); o resto inscreve ou alimenta (nucleo.ts). */
+export function aoLancarNoCirculo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, fonte: FonteDeDano, mira: Celula, saida: EventoSimulacao[]): boolean {
+  return hab.tags.includes('ultimate') ? ultimateNosCirculos(estado, ctx, ator, hab, mira, saida) : lancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida);
 }
 
 /** A cada tick: as alimentações que chegam, o tempo que apaga, o espelho que segura os tiros, a graça do Andarilho. */
@@ -88,10 +79,6 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
     }
     if (!noChao(c)) continue;
     chegarRespingos(estado, ctx, c, saida);
-    if (c.liberarNoTick !== undefined && c.liberarNoTick <= estado.tick) {
-      liberar(estado, ctx, c, saida);
-      continue;
-    }
     if (c.ateTick <= estado.tick) {
       apagar(estado, ctx, c, saida);
       continue;

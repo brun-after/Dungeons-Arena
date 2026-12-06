@@ -170,6 +170,8 @@ export interface Habilidade {
   saltosExtrasCombo?: number;
   /** Só apresentação: o rank aumenta o efeito visual. */
   escalaVisual: number;
+  /** 06/12/2026: a ultimate solta de um círculo do Alquimista (não é a direta, que sai enfraquecida). */
+  doCirculo?: boolean;
   /** Ajuste de 15/10/2026: anda enquanto conjura? */
   mobilidade: Mobilidade;
   /** Marco 18 (D-068): o atributo do bônus fixo de dano. */

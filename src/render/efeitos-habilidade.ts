@@ -220,13 +220,30 @@ export class EfeitosDeHabilidade {
       if (ultimate && ator) {
         const perfil = this.o.perfilVisual?.(ev.atorId) ?? null;
         const origem = () => this.posicoes.get(lancador) ?? ator;
+        // 06/12/2026 (D-215): a ultimate mirada no círculo escolhido do Alquimista fica nele: só o círculo de conjuração.
+        const st = estado();
+        const alq = st.entidades.find((e) => e.id === ev.atorId)?.alquimia;
+        const noCirculo = alq?.ultimateNoCirculo !== undefined || (st.circulos?.some((c) => c.id === alq?.alvoCirculo && c.x === ev.alvoX && c.y === ev.alvoY) ?? false);
         this.o.diretor.ultimate(ultimate.id, (c, reduzido) => montarPalco({ c, h, ultimate, atorId: lancador, origem, inicio: ator,
           mira: { x: ev.alvoX, y: ev.alvoY }, conjuraMs: (ev.lancamentoTick - ev.tick) * DT_MS, estilos: perfil?.estilos ?? [], cor: visualDe(h).cor }, reduzido),
-        perfil?.dominante ?? null);
+        perfil?.dominante ?? null, noCirculo);
       }
       const chuvaDeCinzas=h.tags.includes('gerada') && h.elemento==='fogo' && h.tipoArea==='quadrado';
       this.conjurando.set(ev.acaoId, { atorId: lancador, chave: ev.chave, ateTick: ev.lancamentoTick, ultimoMs: 0,
         ...(chuvaDeCinzas?{cinzasEm:{x:ev.alvoX,y:ev.alvoY}}:{}) });
+    });
+    // 06/12/2026 (D-215): o círculo da ultimate liberado é o espetáculo dela inteiro, do centro, maior quanto mais cheio.
+    bus.on('circulo', (ev) => {
+      if (ev.fase !== 'liberado' || !ev.ultimateId || !ev.chave) return;
+      const h = this.o.habilidades(ev.chave);
+      const ultimate = this.o.ultimate?.(ev.ultimateId);
+      if (!h || !ultimate) return;
+      const mais = ev.raioMais ?? 0;
+      const centro = { x: ev.x, y: ev.y };
+      const perfil = this.o.perfilVisual?.(ev.donoId) ?? null;
+      const grande = { ...h, raioArea: h.raioArea + mais, alcanceCelulas: h.alcanceCelulas + mais };
+      this.o.diretor.ultimate(ultimate.id, (c, reduzido) => montarPalco({ c, h: grande, ultimate, atorId: ev.donoId, origem: () => centro, inicio: pos(ev.donoId) ?? centro,
+        mira: { x: ev.deX ?? ev.x, y: ev.deY ?? ev.y }, conjuraMs: 0, estilos: perfil?.estilos ?? [], cor: visualDe(h).cor }, reduzido), perfil?.dominante ?? null);
     });
     bus.on('impacto', (ev) => {
       const h = this.o.habilidades(ev.chave);

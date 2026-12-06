@@ -15,10 +15,10 @@ export const ROTEIROS: Readonly<Record<string, Roteiro>> = {
   ...ROTEIROS_ALQUIMISTA,
 };
 
-/** O círculo e o roteiro da ultimate `id`, do começo da conjuração à última etapa. */
-export function tocarUltimate(id: string, p: PalcoUltimate): void {
+/** O círculo e o roteiro da ultimate `id`, do começo da conjuração à última etapa (com `soCirculo`, só o círculo). */
+export function tocarUltimate(id: string, p: PalcoUltimate, soCirculo = false): void {
   circuloDeConjuracao(p);
-  ROTEIROS[id]?.(p);
+  if (!soCirculo) ROTEIROS[id]?.(p);
 }
 
 export type { PalcoUltimate } from './palco';

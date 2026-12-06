@@ -275,6 +275,13 @@ export interface FaseAgendada {
   /** 07/11/2026 (D-136): o círculo no ar do Dardo funesto fica onde foi conjurado, e o tiro sai dele. */
   origemX?: number;
   origemY?: number;
+  /**
+   * 06/12/2026: a ultimate solta de um círculo do Alquimista (combat/circulos/ultimate.ts): a força em %, as células a
+   * mais na área e no alcance e o elemento que ela guardou. As etapas que ela agenda herdam os três.
+   */
+  escalaPct?: number;
+  escalaRaio?: number;
+  elementoFixo?: Elemento;
 }
 
 /** Respawn agendado de um inimigo (§2.5): o id continua estável e a geração incrementa. */

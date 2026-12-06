@@ -815,7 +815,7 @@
     "veu": { "chefeRaio": 2, "emboscadaRaio": 2, "emboscadaPct": 80 , "porTerreno": { "piso": "terra", "estrada": "terra", "saida": "terra", "fachada": "terra", "mato": "veneno", "agua": "gelo" }},
     "prata": { "lentidaoPct": 40, "lentidaoMs": 1500, "rastroMs": 4000, "ligadoMs": 6000, "aliadosPct": 40, "pulsoMs": 250 },
     "coagula": { "alimentaPeso": 0.5, "alcanceSemCirculo": 5 },
-    "transmutacaoTotal": { "segundaMs": 600 },
+    "ultimate": { "_doc": "06/12/2026: a ultimate do Alquimista e os círculos (combat/circulos/ultimate.ts).", "diretaPct": 70, "duracaoMs": 10000, "vazioPct": 100, "cheioPct": 200, "raioMaisCheio": 2 },
     "artifice": { "armaMs": 4000 }
   }
 }
