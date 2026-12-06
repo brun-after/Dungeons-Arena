@@ -171,6 +171,11 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
 
   // D-217: a party (acessos, mescla) e mudar ou levantar o acampamento, para o dono; para o membro, de quem é.
   const party = desenharPartyNoTotem(gestao.party, ui.party, o.enviar, o.redesenhar);
+  // D-218: outro personagem da mesma conta mescla o próprio acampamento a este, sem convite.
+  if (gestao.mesclarConta !== undefined) {
+    const nome = gestao.mesclarConta;
+    party.append(paragrafo(t('totem.mesclarContaDica', { nome })), botao(t('totem.mesclarConta'), () => { o.enviar({ a: 'acampamento', op: 'mesclar', nome: nome || '-' }); }));
+  }
   corpo.append(resumo, cabecalho, lista, subtitulo(t('totem.inscreverTitulo')), paragrafo(t('totem.inscreverDica')), abas, cartas, party);
 
   // Os relógios: a fogueira e os prazos da fila correm enquanto o painel está aberto.

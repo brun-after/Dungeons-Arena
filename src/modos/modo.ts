@@ -97,6 +97,11 @@ export interface ModoDeJogo {
     itens: boolean;
     /** Marco 17: o spawner põe baú e loot no mundo (a arena tem itens só dos abates). */
     economiaDoSpawner: boolean;
+    /**
+     * 06/12/2026 (D-218): a coleta segue o filtro de loot do personagem (o resto só pela lista de loots próximos) e o
+     * drop de abate fica no chão pelo prazo de abate (`economia.prazoNoChao.abateMs`, ou `abateNpcMs` se um NPC abateu).
+     */
+    filtro: boolean;
   };
   /** 06/11/2026 (D-135): `armadilhasPorInimigo` é o teto do monstro que planta runas (ausente: o do jogador). */
   limites: { npcs: number; invocacoesPorJogador: number; invocacoesDePergaminho: number; avataresPorJogador: number; armadilhasPorJogador: number; armadilhasPorInimigo?: number; projeteis: number };
@@ -292,6 +297,7 @@ export function lerModo(json: unknown, arquivo: string): { modo: ModoDeJogo; err
       janelaParticipacaoS: l.numero(loot, 'janelaParticipacaoS', { min: 0 }),
       itens: l.booleano(loot, 'itens'),
       economiaDoSpawner: l.booleano(loot, 'economiaDoSpawner'),
+      filtro: loot.filtro === undefined ? false : l.booleano(loot, 'filtro'),
     },
     limites: {
       npcs: l.numero(limites, 'npcs', { min: 0, inteiro: true }),

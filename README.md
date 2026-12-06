@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.74 · **Data:** 06/12/2026
+**Versão do documento:** 3.75 · **Data:** 06/12/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.75 (06/12/2026)**: o painel Acampamentos, o Portal temporário só dos aliados, o filtro de loot com a lista de loots próximos e o NPC que não serve de fazenda (D-218).
 > - **3.74 (06/12/2026)**: marco 59: as ultimates próprias de cada classe, uma por par de skills (D-214).
 > - **3.73 (05/12/2026)**: marco 60: o Alquimista, sexta classe, com os círculos de transmutação (D-215).
 > - **3.72 (29/11/2026)**: marco 58: as formas nas skills atuais, vinte skills novas, os elos de forma e os combos iguais entre as classes (D-212).
@@ -679,7 +680,8 @@ fortes e afasta os mais fracos. Quando acaba, ela queima a sua mana.
 **Risco e prêmio.** A noite dá mais XP e saque. Morrer nela não deixa túmulo.
 
 **Acampar.** A lenha monta uma fogueira no ermo. Acesa com a tocha ou com fogo, ela guarda itens, vira o lugar de
-renascer e cura quem descansa à noite.
+renascer e cura quem descansa à noite. O painel Acampamentos (D-218) mostra a saúde de cada um, o ataque e quanto ele
+aguenta, e leva até lá por três fragmentos de portal.
 
 **A hora muda o mundo.** Há monstros e missões só da noite, e de dia os covis dormem. À noite, as lojas da vila fecham,
 o vendedor da noite chega e os portões barram os monstros. Sombra e gelo crescem à noite; luz e fogo, de dia.

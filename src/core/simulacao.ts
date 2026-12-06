@@ -45,6 +45,7 @@ import { acelerarEstudo, avancarEstudos, equiparHabilidade, subirRank } from '..
 import { definirPassiva } from '../progression/passivas-gerais';
 import { comprar, desfazerVenda, vender } from '../progression/loja';
 import { mochilaFechada, soltarItem } from '../progression/soltar-item';
+import { definirFiltroDeLoot, pegarLoot } from '../progression/filtro-loot';
 import { processarMortes } from '../progression/morte';
 import { regenerarRecursos } from '../progression/recursos';
 import { definirDirecao, moverEntidades, planejarIrPara, rumoDe } from '../world/movimento';
@@ -252,6 +253,8 @@ function aplicarComandos(
       case 'soltarItem':
         soltarItem(estado, ctx, ator, cmd.invId, cmd.qtd, saida);
         break;
+      case 'filtroLoot': definirFiltroDeLoot(ctx, ator, cmd.filtro); break; // D-218
+      case 'pegarLoot': pegarLoot(estado, ctx, ator, cmd.objetoId, saida); break;
       case 'atualizarSistema':
         aplicarAtualizacao(ator, ctx, cmd.pontos, estado.tick, saida);
         break;

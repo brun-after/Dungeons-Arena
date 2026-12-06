@@ -124,7 +124,7 @@ export interface ObjetoNoMundo {
   nivelFogueira?: number;
   impactoRunicoTick?: number;
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */
-  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number };
+  protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number; aliados?: string[] };
   /** D-217: de quem é a barraca (`barraca_acampamento`), e o nome que aparece. */
   inquilino?: string;
   nomeInquilino?: string;
@@ -165,6 +165,11 @@ export interface ObjetoNoMundo {
   /** Marco 26 (29/10/2026, D-122): tick em que o drop caiu (só os largados em jogo; o prazo no chão conta daqui). */
   largadoTick?: number;
   prazoMs?: number;
+  /**
+   * 06/12/2026 (D-218): só quem o objeto mostra: o personagem `dono` (a identidade) e quem é do `grupo` dele (o Portal
+   * temporário). A sala não manda o objeto aos outros (arena/interesse.ts).
+   */
+  soPara?: { dono: string; grupo: string | null };
   /** Marco 30 (30/10/2026, D-129): o render não desenha (a porta da estrutura escondida do Mundo; o prompt mostra). */
   escondido?: boolean;
   /** 16/11/2026 (D-184): o multiplicador da sorte na luz de XP (3 ou 5); ausente sem sorte. */

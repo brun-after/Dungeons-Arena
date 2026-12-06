@@ -31,6 +31,7 @@ import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type Pedid
 import { SLOTS_DO_MUNDO } from './mundo/ficha-mundo';
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
 import { mostrarAviso } from './ui/aviso';
+import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
 import { criarPaineisDaEconomia } from './ui/mundo-economia';
 import { abrirMapa, abrirPortal, criarFaixaDoLugar, textoDoAviso } from './ui/mundo-paineis';
@@ -497,11 +498,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   });
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
   const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala);
+  // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
+  const extras = criarAcampamentosELoot({ ctx, reino, enviar: (a) => { enviarAcao(a); }, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada });
   const desmontar = () => {
     clearInterval(pollingParty.timer);
     relogio.destruir();
     pararLaco?.();
-    cena?.desmontar();
+    cena?.desmontar(); extras.destruir();
     cena = null;
     removeEventListener('keydown', teclaMapa);
     document.querySelector('.mapa-expandido')?.remove();
@@ -539,7 +542,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
 
   const tratarAviso = (a: AvisoDoMundo) => {
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
-    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; return; }
+    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; extras.receber(a); return; }
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
       enviarAcao({a:'grupo',op:'consultar'});
@@ -616,7 +619,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     });
   });
   const botaoDoCabecalho = (texto: string, dica: string, fazer: () => void) => Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: texto, title: dica, onclick: fazer });
-  const acampar = botaoDoCabecalho('Acampar', 'Montar um acampamento nesta região', () => { enviarAcao({ a: 'acampar' }); });
   const diario = botaoDoCabecalho(t('diarioMissoes.botao'), t('diarioMissoes.dica'), () => { economia.abrirDiario(); }); // 04/12/2026
   const mapa = document.createElement('button');
   mapa.type = 'button';
@@ -646,14 +648,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     });
   });
 
-  const retorno = document.createElement('button');
-  retorno.type = 'button';
-  retorno.className = 'botao-cabecalho';
-  retorno.textContent = t('mundo.retorno.botao');
-  retorno.title = t('mundo.retorno.dica');
-  retorno.addEventListener('click', () => {
-    eu.viajar('ultima_vila_salva', 'pergaminho');
-  });
+  const retorno = botaoDoCabecalho(t('mundo.retorno.botao'), t('mundo.retorno.dica'), () => { eu.viajar('ultima_vila_salva', 'pergaminho'); });
 
   const idLocal = eu.entidadeId ?? 'p1';
   cena = await montarCena({
@@ -665,7 +660,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       condutor.comandoDoJogador(cmd);
       eu.enviarComando(cmd);
     },
-    acoesExtras: [mapa, diario, ...(ctx.fase.exterior ? [acampar] : []), portal, retorno, sair],
+    acoesExtras: [mapa, diario, ...extras.botoes, portal, retorno, sair],
     pausaOJogo: false,
     partyMundo: true,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),
@@ -685,6 +680,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     return;
   }
   const c = cena;
+  extras.ligar(c, () => eu.previsto ?? vazio, idLocal);
   const guia = criarGuiaMundo(orientacao, etapaDe, idLocal, () => ultimoLugar?.descobertas ?? []);
   camada.querySelector('.camada-ui')?.append(faixa.elemento, anuncioChefe.elemento, relogio.elemento, social.elemento, guia.elemento);
   // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.

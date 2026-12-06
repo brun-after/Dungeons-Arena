@@ -23,6 +23,9 @@ export interface OfertaDeItem {
 
 export type AcaoDoMundo =
   | { a: 'acampar' }
+  /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
+  | { a: 'acampamentos'; op: 'ver' }
+  | { a: 'acampamentos'; op: 'ir'; regiao: string }
   | { a: 'manter'; recurso: string }
   /** 04/12/2026: mexer na fila de selos pelo totem (a posição e o tipo que o jogador via). */
   | { a: 'fila'; op: 'mover'; i: number; para: number; tipo: string }
@@ -98,6 +101,9 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   if (!ehObjeto(v)) return null;
   switch (v.a) {
     case 'acampar': return { a: 'acampar' };
+    case 'acampamentos':
+      if (v.op === 'ver') return { a: 'acampamentos', op: 'ver' };
+      return v.op === 'ir' && id(v.regiao) ? { a: 'acampamentos', op: 'ir', regiao: v.regiao } : null;
     case 'manter': return id(v.recurso) ? { a: 'manter', recurso: v.recurso } : null;
     case 'entregador':
       return Array.isArray(v.invIds) && v.invIds.length > 0 && v.invIds.length <= MAX_ENTREGA && v.invIds.every(id) ? { a: 'entregador', invIds: v.invIds } : null;
