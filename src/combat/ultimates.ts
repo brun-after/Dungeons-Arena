@@ -40,7 +40,7 @@ export interface RegraDaClasse {
 
 export interface UltimatesLidas {
   ultimates: Map<string, Ultimate>;
-  /** A regra de cada classe (`ultimates.json → classes`). */
+  /** A regra de cada classe (`classes` do ultimates.json). */
   classes: Map<string, RegraDaClasse>;
   definicoes: Map<string, DefinicaoHabilidade>;
   erros: string[];

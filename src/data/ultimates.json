@@ -1469,7 +1469,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -1511,11 +1511,11 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Lança se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Lança se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -1594,7 +1594,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_lanca_do_firmamento_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -1626,7 +1626,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "linha",
@@ -1636,7 +1636,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_lanca_do_firmamento_2",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -1687,7 +1687,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -1818,7 +1818,7 @@
         }
       ],
       "id": "ult_sentenca_runica_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -1866,7 +1866,7 @@
         }
       ],
       "id": "ult_sentenca_runica_2",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -1924,7 +1924,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2040,7 +2040,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -2050,7 +2050,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_coroa_de_descargas_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2082,7 +2082,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -2098,7 +2098,7 @@
         }
       ],
       "id": "ult_coroa_de_descargas_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2152,7 +2152,7 @@
         }
       ],
       "id": "ult_coroa_de_descargas_3",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2192,7 +2192,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2323,7 +2323,7 @@
         }
       ],
       "id": "ult_juizo_celeste_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2379,7 +2379,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2510,7 +2510,7 @@
         }
       ],
       "id": "ult_nucleo_perfurado_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2552,7 +2552,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_nucleo_perfurado_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2618,7 +2618,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2743,7 +2743,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_constelacao_cativa_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2785,7 +2785,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_constelacao_cativa_2",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2833,7 +2833,7 @@
         }
       ],
       "id": "ult_constelacao_cativa_3",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -2893,7 +2893,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3009,7 +3009,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -3019,7 +3019,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_corpo_de_estrelas_1",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3051,7 +3051,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -3067,7 +3067,7 @@
         }
       ],
       "id": "ult_corpo_de_estrelas_2",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3116,7 +3116,7 @@
         }
       ],
       "id": "ult_corpo_de_estrelas_3",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3157,7 +3157,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3282,7 +3282,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_chuva_de_cometas_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3329,7 +3329,7 @@
         }
       ],
       "id": "ult_chuva_de_cometas_2",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3390,7 +3390,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3515,7 +3515,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_orbita_instavel_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3557,7 +3557,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_orbita_instavel_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3609,7 +3609,7 @@
         }
       ],
       "id": "ult_orbita_instavel_3",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3674,7 +3674,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3807,7 +3807,7 @@
         }
       ],
       "id": "ult_dominio_elemental_1",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3838,7 +3838,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -3853,7 +3853,7 @@
         }
       ],
       "id": "ult_dominio_elemental_2",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3901,7 +3901,7 @@
         }
       ],
       "id": "ult_dominio_elemental_3",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -3941,7 +3941,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4071,7 +4071,7 @@
         }
       ],
       "id": "ult_selo_do_fim_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4127,7 +4127,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4257,7 +4257,7 @@
         }
       ],
       "id": "ult_prisao_de_esferas_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4304,7 +4304,7 @@
         }
       ],
       "id": "ult_prisao_de_esferas_2",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__mago_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4364,7 +4364,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4480,7 +4480,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -4490,7 +4490,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_ascensao_1",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4522,7 +4522,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -4537,7 +4537,7 @@
         }
       ],
       "id": "ult_ascensao_2",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4590,7 +4590,7 @@
         }
       ],
       "id": "ult_ascensao_3",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__mago_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4637,7 +4637,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_4",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4753,7 +4753,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -4768,7 +4768,7 @@
         }
       ],
       "id": "ult_sol_interior_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_4",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4817,7 +4817,7 @@
         }
       ],
       "id": "ult_sol_interior_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_4",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4862,7 +4862,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_5",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -4997,7 +4997,7 @@
         }
       ],
       "id": "ult_singularidade_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_5",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -5044,7 +5044,7 @@
         }
       ],
       "id": "ult_singularidade_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__mago_5",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -5107,7 +5107,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5219,7 +5219,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -5234,7 +5234,7 @@
         }
       ],
       "id": "ult_ciclone_de_aco_1",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5266,7 +5266,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -5282,7 +5282,7 @@
         }
       ],
       "id": "ult_ciclone_de_aco_2",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5348,7 +5348,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5460,7 +5460,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -5477,7 +5477,7 @@
         }
       ],
       "id": "ult_tufao_de_guerra_1",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5509,7 +5509,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -5530,7 +5530,7 @@
         }
       ],
       "id": "ult_tufao_de_guerra_2",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5579,7 +5579,7 @@
         }
       ],
       "id": "ult_tufao_de_guerra_3",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5631,7 +5631,7 @@
         }
       ],
       "conjuracaoMs": 1150,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5742,7 +5742,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -5752,7 +5752,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_roda_em_brasa_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5784,7 +5784,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -5800,7 +5800,7 @@
         }
       ],
       "id": "ult_roda_em_brasa_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5852,7 +5852,7 @@
         }
       ],
       "conjuracaoMs": 1250,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -5964,7 +5964,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -5979,7 +5979,7 @@
         }
       ],
       "id": "ult_ceifa_do_carrasco_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6037,7 +6037,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6149,7 +6149,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -6164,7 +6164,7 @@
         }
       ],
       "id": "ult_olho_do_furacao_1",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6196,7 +6196,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -6211,7 +6211,7 @@
         }
       ],
       "id": "ult_olho_do_furacao_2",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6274,7 +6274,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6408,7 +6408,7 @@
         }
       ],
       "id": "ult_carga_da_vanguarda_1",
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6439,7 +6439,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -6454,7 +6454,7 @@
         }
       ],
       "id": "ult_carga_da_vanguarda_2",
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6512,7 +6512,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6624,7 +6624,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -6640,7 +6640,7 @@
         }
       ],
       "id": "ult_cometa_de_ferro_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6672,7 +6672,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -6682,7 +6682,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_cometa_de_ferro_2",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6734,7 +6734,7 @@
         }
       ],
       "conjuracaoMs": 1450,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6845,7 +6845,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -6864,7 +6864,7 @@
         }
       ],
       "id": "ult_sentenca_em_disparada_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -6918,7 +6918,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7030,7 +7030,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -7045,7 +7045,7 @@
         }
       ],
       "id": "ult_avalanche_1",
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7077,7 +7077,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -7093,7 +7093,7 @@
         }
       ],
       "id": "ult_avalanche_2",
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7151,7 +7151,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7279,7 +7279,7 @@
         }
       ],
       "id": "ult_rugido_de_brasa_1",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7310,7 +7310,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -7326,7 +7326,7 @@
         }
       ],
       "id": "ult_rugido_de_brasa_2",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7384,7 +7384,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7512,7 +7512,7 @@
         }
       ],
       "id": "ult_desafio_do_campeao_1",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7543,7 +7543,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -7558,7 +7558,7 @@
         }
       ],
       "id": "ult_desafio_do_campeao_2",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7606,7 +7606,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7735,7 +7735,7 @@
         }
       ],
       "id": "ult_rugido_da_terra_1",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7766,7 +7766,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -7782,7 +7782,7 @@
         }
       ],
       "id": "ult_rugido_da_terra_2",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7833,7 +7833,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__guerreiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -7960,7 +7960,7 @@
         }
       ],
       "id": "ult_lamina_do_juizo_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__guerreiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8016,7 +8016,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8127,7 +8127,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -8137,7 +8137,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_fenda_ardente_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8169,7 +8169,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -8185,7 +8185,7 @@
         }
       ],
       "id": "ult_fenda_ardente_2",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__guerreiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8236,7 +8236,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8366,7 +8366,7 @@
         }
       ],
       "id": "ult_tumulo_aberto_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__guerreiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8418,7 +8418,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8543,7 +8543,7 @@
         }
       ],
       "id": "ult_flecha_estelar_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8585,7 +8585,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_flecha_estelar_2",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8637,7 +8637,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8725,11 +8725,11 @@
         },
         "flecheiro_arcano": {
           "eixo": "area",
-          "texto": "Flecha arcana: o Leque se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Flecha arcana: o Leque se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -8746,7 +8746,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -8762,7 +8762,7 @@
         }
       ],
       "id": "ult_leque_de_relampagos_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8820,7 +8820,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8908,11 +8908,11 @@
         },
         "flecheiro_arcano": {
           "eixo": "area",
-          "texto": "Flecha arcana: o Olho se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Flecha arcana: o Olho se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -8950,7 +8950,7 @@
         }
       ],
       "id": "ult_olho_do_ceu_1",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -8971,7 +8971,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "linha",
@@ -8981,7 +8981,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_olho_do_ceu_2",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9022,7 +9022,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9151,7 +9151,7 @@
         }
       ],
       "id": "ult_tiro_de_contencao_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9213,7 +9213,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9285,10 +9285,10 @@
         },
         "cacador": {
           "eixo": "marca",
-          "texto": "Caça: quem o Predador atinge fica marcado e leva mais dano de você.",
+          "texto": "Caça: quem o Predador atinge fica exposto e leva mais dano de todos.",
           "efeitos": [
             {
-              "tipo": "marca_cacador",
+              "tipo": "exposto",
               "pct": 15,
               "duracaoMs": 6000
             }
@@ -9313,7 +9313,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -9323,7 +9323,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_predador_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9345,7 +9345,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -9355,7 +9355,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_predador_2",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9377,7 +9377,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -9393,7 +9393,7 @@
         }
       ],
       "id": "ult_predador_3",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9435,7 +9435,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9554,7 +9554,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_tempestade_de_aco_1",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9602,7 +9602,7 @@
         }
       ],
       "id": "ult_tempestade_de_aco_2",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9665,7 +9665,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9753,11 +9753,11 @@
         },
         "flecheiro_arcano": {
           "eixo": "area",
-          "texto": "Flecha arcana: o Firmamento se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Flecha arcana: o Firmamento se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -9790,7 +9790,7 @@
         }
       ],
       "id": "ult_firmamento_vigilante_1",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9821,7 +9821,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_firmamento_vigilante_2",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9863,7 +9863,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_firmamento_vigilante_3",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -9924,7 +9924,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10049,7 +10049,7 @@
         }
       ],
       "id": "ult_ceu_calado_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10096,7 +10096,7 @@
         }
       ],
       "id": "ult_ceu_calado_2",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10153,7 +10153,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10230,10 +10230,10 @@
         },
         "cacador": {
           "eixo": "marca",
-          "texto": "Caça: quem o Céu Caçador atinge fica marcado e leva mais dano de você.",
+          "texto": "Caça: quem o Céu Caçador atinge fica exposto e leva mais dano de todos.",
           "efeitos": [
             {
-              "tipo": "marca_cacador",
+              "tipo": "exposto",
               "pct": 15,
               "duracaoMs": 6000
             }
@@ -10272,7 +10272,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_ceu_cacador_1",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10320,7 +10320,7 @@
         }
       ],
       "id": "ult_ceu_cacador_2",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10378,7 +10378,7 @@
         }
       ],
       "conjuracaoMs": 1250,
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10508,7 +10508,7 @@
         }
       ],
       "id": "ult_mil_olhos_1",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10529,7 +10529,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -10539,7 +10539,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_mil_olhos_2",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10571,7 +10571,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -10587,7 +10587,7 @@
         }
       ],
       "id": "ult_mil_olhos_3",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10644,7 +10644,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10753,7 +10753,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -10772,7 +10772,7 @@
         }
       ],
       "id": "ult_barragem_1",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10804,7 +10804,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -10820,7 +10820,7 @@
         }
       ],
       "id": "ult_barragem_2",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10877,7 +10877,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -10954,10 +10954,10 @@
         },
         "cacador": {
           "eixo": "marca",
-          "texto": "Caça: quem a Matilha atinge fica marcado e leva mais dano de você.",
+          "texto": "Caça: quem a Matilha atinge fica exposto e leva mais dano de todos.",
           "efeitos": [
             {
-              "tipo": "marca_cacador",
+              "tipo": "exposto",
               "pct": 15,
               "duracaoMs": 6000
             }
@@ -10986,7 +10986,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -10996,7 +10996,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_matilha_de_flechas_1",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11028,7 +11028,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -11044,7 +11044,7 @@
         }
       ],
       "id": "ult_matilha_de_flechas_2",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11107,7 +11107,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11238,7 +11238,7 @@
         }
       ],
       "id": "ult_zona_morta_1",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11259,7 +11259,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -11274,7 +11274,7 @@
         }
       ],
       "id": "ult_zona_morta_2",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__arqueiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11342,7 +11342,7 @@
         }
       ],
       "conjuracaoMs": 1150,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11425,11 +11425,11 @@
         },
         "flecheiro_arcano": {
           "eixo": "area",
-          "texto": "Flecha arcana: a Sentença se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Flecha arcana: a Sentença se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ]
@@ -11458,7 +11458,7 @@
         }
       ],
       "id": "ult_sentenca_do_cacador_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11479,7 +11479,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -11489,7 +11489,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_sentenca_do_cacador_2",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11511,7 +11511,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -11526,7 +11526,7 @@
         }
       ],
       "id": "ult_sentenca_do_cacador_3",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__arqueiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11578,7 +11578,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11655,10 +11655,10 @@
         },
         "cacador": {
           "eixo": "marca",
-          "texto": "Caça: quem o Cerco atinge fica marcado e leva mais dano de você.",
+          "texto": "Caça: quem o Cerco atinge fica exposto e leva mais dano de todos.",
           "efeitos": [
             {
-              "tipo": "marca_cacador",
+              "tipo": "exposto",
               "pct": 15,
               "duracaoMs": 6000
             }
@@ -11706,7 +11706,7 @@
         }
       ],
       "id": "ult_cerco_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11753,7 +11753,7 @@
         }
       ],
       "id": "ult_cerco_2",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__arqueiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate"
@@ -11811,7 +11811,7 @@
         }
       ],
       "conjuracaoMs": 1350,
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -11941,7 +11941,7 @@
         }
       ],
       "id": "ult_revoada_de_almas_1",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -11963,7 +11963,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -11979,7 +11979,7 @@
         }
       ],
       "id": "ult_revoada_de_almas_2",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -12036,7 +12036,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12148,7 +12148,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -12164,7 +12164,7 @@
         }
       ],
       "id": "ult_foice_de_almas_1",
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12223,7 +12223,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12358,7 +12358,7 @@
         }
       ],
       "id": "ult_mortalha_viva_1",
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12379,7 +12379,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -12395,7 +12395,7 @@
         }
       ],
       "id": "ult_mortalha_viva_2",
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12452,7 +12452,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12574,7 +12574,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_pira_de_almas_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12621,7 +12621,7 @@
         }
       ],
       "id": "ult_pira_de_almas_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -12674,7 +12674,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -12719,7 +12719,15 @@
         "senhor_da_horda": {
           "eixo": "invocacao",
           "texto": "Horda: o Portão chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "esqueleto_profano",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -12802,7 +12810,7 @@
         }
       ],
       "id": "ult_portao_dos_lamentos_1",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -12850,7 +12858,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -12981,7 +12989,7 @@
         }
       ],
       "id": "ult_ceifa_ordenada_1",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13003,7 +13011,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -13019,7 +13027,7 @@
         }
       ],
       "id": "ult_ceifa_ordenada_2",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13078,7 +13086,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13123,7 +13131,15 @@
         "senhor_da_horda": {
           "eixo": "invocacao",
           "texto": "Horda: a Guarda chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "esqueleto_profano",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -13211,7 +13227,7 @@
         }
       ],
       "id": "ult_guarda_de_ossos_1",
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13233,7 +13249,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -13252,7 +13268,7 @@
         }
       ],
       "id": "ult_guarda_de_ossos_2",
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13305,7 +13321,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13428,7 +13444,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_marcha_explosiva_1",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13476,7 +13492,7 @@
         }
       ],
       "id": "ult_marcha_explosiva_2",
-      "icone": "sig_ult_exercito_em_furia",
+      "icone": "sig_ult_exercito_em_furia__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13536,7 +13552,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13581,7 +13597,15 @@
         "senhor_da_horda": {
           "eixo": "invocacao",
           "texto": "Horda: a Legião chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "esqueleto_profano",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -13664,7 +13688,7 @@
         }
       ],
       "id": "ult_legiao_sepulcral_1",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13703,7 +13727,7 @@
         }
       ],
       "id": "ult_legiao_sepulcral_2",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__necromante_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -13756,7 +13780,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -13891,7 +13915,7 @@
         }
       ],
       "id": "ult_inverno_da_alma_1",
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -13912,7 +13936,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -13928,7 +13952,7 @@
         }
       ],
       "id": "ult_inverno_da_alma_2",
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -13979,7 +14003,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -14107,7 +14131,7 @@
         }
       ],
       "id": "ult_colheita_rubra_1",
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__necromante_3",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -14165,7 +14189,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14209,7 +14233,15 @@
         "senhor_da_horda": {
           "eixo": "invocacao",
           "texto": "Horda: a Seara chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "esqueleto_profano",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -14292,7 +14324,7 @@
         }
       ],
       "id": "ult_seara_dos_mortos_1",
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14329,7 +14361,7 @@
         }
       ],
       "id": "ult_seara_dos_mortos_2",
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14388,7 +14420,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -14523,7 +14555,7 @@
         }
       ],
       "id": "ult_ossario_ardente_1",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -14544,7 +14576,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -14564,7 +14596,7 @@
         }
       ],
       "id": "ult_ossario_ardente_2",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -14623,7 +14655,7 @@
         }
       ],
       "conjuracaoMs": 1500,
-      "icone": "sig_ult_guardioes",
+      "icone": "sig_ult_guardioes__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14668,7 +14700,15 @@
         "senhor_da_horda": {
           "eixo": "invocacao",
           "texto": "Horda: a Cripta chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "esqueleto_profano",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -14751,7 +14791,7 @@
         }
       ],
       "id": "ult_cripta_1",
-      "icone": "sig_ult_guardioes",
+      "icone": "sig_ult_guardioes__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14795,7 +14835,7 @@
         }
       ],
       "id": "ult_cripta_2",
-      "icone": "sig_ult_guardioes",
+      "icone": "sig_ult_guardioes__necromante_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14852,7 +14892,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -14897,7 +14937,15 @@
         "senhor_da_horda": {
           "eixo": "invocacao",
           "texto": "Horda: o Cemitério chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "esqueleto_profano",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -14977,7 +15025,7 @@
         }
       ],
       "id": "ult_cemiterio_desperto_1",
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -15028,7 +15076,7 @@
         }
       ],
       "id": "ult_cemiterio_desperto_2",
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__necromante_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate",
@@ -15075,7 +15123,7 @@
         }
       ],
       "conjuracaoMs": 1250,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15166,11 +15214,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: o Grito se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: o Grito se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -15202,7 +15250,7 @@
         }
       ],
       "id": "ult_grito_do_abismo_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15250,7 +15298,7 @@
         }
       ],
       "id": "ult_grito_do_abismo_2",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15308,7 +15356,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15399,11 +15447,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: as Garras se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: as Garras se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -15439,7 +15487,7 @@
         }
       ],
       "id": "ult_garras_do_eco_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15488,7 +15536,7 @@
         }
       ],
       "id": "ult_garras_do_eco_2",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15554,7 +15602,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15645,11 +15693,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: o Campo se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: o Campo se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -15686,7 +15734,7 @@
         }
       ],
       "id": "ult_campo_de_alerta_1",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15734,7 +15782,7 @@
         }
       ],
       "id": "ult_campo_de_alerta_2",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15787,7 +15835,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15878,11 +15926,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: o Rasante se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: o Rasante se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -15899,7 +15947,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "linha",
@@ -15914,7 +15962,7 @@
         }
       ],
       "id": "ult_rasante_estridente_1",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -15958,7 +16006,7 @@
         }
       ],
       "conjuracaoMs": 1600,
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16003,7 +16051,16 @@
         "mestre_de_feras": {
           "eixo": "invocacao",
           "texto": "Feras: o Chamado chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "lobo_espiritual",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "copiaDoPet": true,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -16045,11 +16102,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: o Chamado se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: o Chamado se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -16085,7 +16142,7 @@
         }
       ],
       "id": "ult_chamado_selvagem_1",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16138,7 +16195,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16230,11 +16287,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: o Grito de Retirada se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: o Grito de Retirada se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -16277,7 +16334,7 @@
         }
       ],
       "id": "ult_grito_de_retirada_1",
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16299,7 +16356,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -16315,7 +16372,7 @@
         }
       ],
       "id": "ult_grito_de_retirada_2",
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16376,7 +16433,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16484,7 +16541,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -16499,7 +16556,7 @@
         }
       ],
       "id": "ult_presa_abatida_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16522,7 +16579,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "contato",
       "tipoArea": "nenhuma",
@@ -16538,7 +16595,7 @@
         }
       ],
       "id": "ult_presa_abatida_2",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16580,7 +16637,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16707,7 +16764,7 @@
         }
       ],
       "id": "ult_emboscada_alada_1",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16755,7 +16812,7 @@
         }
       ],
       "conjuracaoMs": 1350,
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16882,7 +16939,7 @@
         }
       ],
       "id": "ult_voo_da_morte_1",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16941,7 +16998,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -16986,7 +17043,16 @@
         "mestre_de_feras": {
           "eixo": "invocacao",
           "texto": "Feras: a Revoada chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "lobo_espiritual",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "copiaDoPet": true,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -17059,7 +17125,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_revoada_feroz_1",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17107,7 +17173,7 @@
         }
       ],
       "id": "ult_revoada_feroz_2",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17159,7 +17225,7 @@
         }
       ],
       "id": "ult_revoada_feroz_3",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17213,7 +17279,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17347,7 +17413,7 @@
         }
       ],
       "id": "ult_ultimo_recurso_1",
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17369,7 +17435,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -17379,7 +17445,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_ultimo_recurso_2",
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17412,7 +17478,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -17428,7 +17494,7 @@
         }
       ],
       "id": "ult_ultimo_recurso_3",
-      "icone": "sig_ult_contragolpe",
+      "icone": "sig_ult_contragolpe__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17485,7 +17551,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17617,7 +17683,7 @@
         }
       ],
       "id": "ult_laco_do_cacador_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17660,7 +17726,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_laco_do_cacador_2",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17716,7 +17782,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17843,7 +17909,7 @@
         }
       ],
       "id": "ult_arrastao_1",
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17902,7 +17968,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcereiros",
+      "icone": "sig_ult_carcereiros__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -17947,7 +18013,16 @@
         "mestre_de_feras": {
           "eixo": "invocacao",
           "texto": "Feras: a Matilha chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "lobo_espiritual",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "copiaDoPet": true,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -18029,7 +18104,7 @@
         }
       ],
       "id": "ult_matilha_que_segura_1",
-      "icone": "sig_ult_carcereiros",
+      "icone": "sig_ult_carcereiros__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18051,7 +18126,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -18066,7 +18141,7 @@
         }
       ],
       "id": "ult_matilha_que_segura_2",
-      "icone": "sig_ult_carcereiros",
+      "icone": "sig_ult_carcereiros__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18129,7 +18204,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18263,7 +18338,7 @@
         }
       ],
       "id": "ult_guarda_feroz_1",
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18285,7 +18360,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -18300,7 +18375,7 @@
         }
       ],
       "id": "ult_guarda_feroz_2",
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18357,7 +18432,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18488,7 +18563,7 @@
         }
       ],
       "id": "ult_trilha_minada_1",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18537,7 +18612,7 @@
         }
       ],
       "id": "ult_trilha_minada_2",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__aventureiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18585,7 +18660,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18629,7 +18704,16 @@
         "mestre_de_feras": {
           "eixo": "invocacao",
           "texto": "Feras: a Toca chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "lobo_espiritual",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "copiaDoPet": true,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -18711,7 +18795,7 @@
         }
       ],
       "id": "ult_toca_da_matilha_1",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18749,7 +18833,7 @@
         }
       ],
       "id": "ult_toca_da_matilha_2",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_3",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18808,7 +18892,7 @@
         }
       ],
       "conjuracaoMs": 1400,
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18943,7 +19027,7 @@
         }
       ],
       "id": "ult_refugio_1",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -18975,7 +19059,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -18994,7 +19078,7 @@
         }
       ],
       "id": "ult_refugio_2",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19052,7 +19136,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_4",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19097,7 +19181,16 @@
         "mestre_de_feras": {
           "eixo": "invocacao",
           "texto": "Feras: o Estouro chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "lobo_espiritual",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "copiaDoPet": true,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -19160,7 +19253,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "linha",
@@ -19175,7 +19268,7 @@
         }
       ],
       "id": "ult_estouro_da_manada_1",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_4",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19217,7 +19310,7 @@
         }
       ],
       "id": "ult_estouro_da_manada_2",
-      "icone": "sig_ult_matilha",
+      "icone": "sig_ult_matilha__aventureiro_4",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19270,7 +19363,7 @@
         }
       ],
       "conjuracaoMs": 1300,
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19409,7 +19502,7 @@
         }
       ],
       "id": "ult_fuga_selvagem_1",
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19431,7 +19524,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -19447,7 +19540,7 @@
         }
       ],
       "id": "ult_fuga_selvagem_2",
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__aventureiro_2",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19507,7 +19600,7 @@
         }
       ],
       "conjuracaoMs": 1500,
-      "icone": "sig_ult_guardioes",
+      "icone": "sig_ult_guardioes__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19552,7 +19645,16 @@
         "mestre_de_feras": {
           "eixo": "invocacao",
           "texto": "Feras: a Alcateia chama mais um servo (e o que já vinha dura mais).",
-          "efeitos": [],
+          "efeitos": [
+            {
+              "tipo": "invocar_temporario",
+              "ref": "lobo_espiritual",
+              "valor": 1,
+              "duracaoMs": 6000,
+              "copiaDoPet": true,
+              "em": "conjurador"
+            }
+          ],
           "ajustes": {
             "invocacoes": 1,
             "desde": 3
@@ -19594,11 +19696,11 @@
         },
         "pergaminhista": {
           "eixo": "area",
-          "texto": "Xamã: a Alcateia se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Xamã: a Alcateia se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -19634,7 +19736,7 @@
         }
       ],
       "id": "ult_alcateia_protetora_1",
-      "icone": "sig_ult_guardioes",
+      "icone": "sig_ult_guardioes__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19678,7 +19780,7 @@
         }
       ],
       "id": "ult_alcateia_protetora_2",
-      "icone": "sig_ult_guardioes",
+      "icone": "sig_ult_guardioes__aventureiro_1",
       "tipoAtaque": "fisico",
       "tags": [
         "ultimate",
@@ -19735,7 +19837,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -19777,11 +19879,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Prisma se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Prisma: o Prisma se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -19850,7 +19952,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -19860,7 +19962,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_prisma_condensado_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -19902,7 +20004,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_prisma_condensado_2",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -19954,7 +20056,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20084,7 +20186,7 @@
         }
       ],
       "id": "ult_jardim_de_cristal_1",
-      "icone": "sig_ult_carcere",
+      "icone": "sig_ult_carcere__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20141,7 +20243,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20183,11 +20285,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Luz invertida se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Prisma: a Luz invertida se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -20273,7 +20375,7 @@
         }
       ],
       "id": "ult_luz_invertida_1",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20304,7 +20406,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -20314,7 +20416,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_luz_invertida_2",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20367,7 +20469,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20482,7 +20584,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -20492,7 +20594,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_estilhaco_errante_1",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20540,7 +20642,7 @@
         }
       ],
       "id": "ult_estilhaco_errante_2",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20597,7 +20699,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_bastiao",
+      "icone": "sig_ult_bastiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20729,7 +20831,7 @@
         }
       ],
       "id": "ult_galeria_de_espelhos_1",
-      "icone": "sig_ult_bastiao",
+      "icone": "sig_ult_bastiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20750,7 +20852,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -20766,7 +20868,7 @@
         }
       ],
       "id": "ult_galeria_de_espelhos_2",
-      "icone": "sig_ult_bastiao",
+      "icone": "sig_ult_bastiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20818,7 +20920,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20860,11 +20962,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Espectro se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Prisma: o Espectro se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -20943,7 +21045,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_espectro_das_naturezas_1",
-      "icone": "sig_ult_aniquilacao",
+      "icone": "sig_ult_aniquilacao__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -20994,7 +21096,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21125,7 +21227,7 @@
         }
       ],
       "id": "ult_coracao_de_pedra_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21182,7 +21284,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21239,17 +21341,12 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Destilado pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Hermetismo: o Destilado assenta os aliados no passo (mais rápidos por um tempo).",
           "efeitos": [
             {
-              "tipo": "resfriado",
-              "pct": 40,
-              "duracaoMs": 3000
-            },
-            {
-              "tipo": "enraizado",
-              "duracaoMs": 1000,
-              "desde": 7
+              "tipo": "acelerado",
+              "pct": 25,
+              "duracaoMs": 4000
             }
           ]
         },
@@ -21267,15 +21364,12 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Destilado ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Condensação: o Destilado volta em pulsos de cura sobre os mesmos.",
           "efeitos": [
             {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 900,
-              "interno": {
-                "tipo": "dano_direto",
-                "valor": 8
-              }
+              "tipo": "cura_periodica",
+              "valor": 3,
+              "duracaoMs": 4000
             }
           ]
         },
@@ -21297,7 +21391,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -21313,7 +21407,7 @@
         }
       ],
       "id": "ult_destilado_vital_1",
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21356,7 +21450,7 @@
       "formulaCura": "1d6",
       "efeitos": [],
       "id": "ult_destilado_vital_2",
-      "icone": "sig_ult_renascer",
+      "icone": "sig_ult_renascer__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21402,7 +21496,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21532,7 +21626,7 @@
         }
       ],
       "id": "ult_golpe_transposto_1",
-      "icone": "sig_ult_execucao_presa",
+      "icone": "sig_ult_execucao_presa__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21583,7 +21677,7 @@
         }
       ],
       "conjuracaoMs": 1200,
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21714,7 +21808,7 @@
         }
       ],
       "id": "ult_gota_de_mercurio_1",
-      "icone": "sig_ult_cometa",
+      "icone": "sig_ult_cometa__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21766,7 +21860,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21808,11 +21902,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Essência se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Prisma: a Essência se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -21891,7 +21985,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_essencia_pura_1",
-      "icone": "sig_ult_sangria",
+      "icone": "sig_ult_sangria__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -21948,7 +22042,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22074,7 +22168,7 @@
       "formulaCura": "2d6",
       "efeitos": [],
       "id": "ult_estatuas_de_sal_1",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22115,7 +22209,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_estatuas_de_sal_2",
-      "icone": "sig_ult_fortaleza",
+      "icone": "sig_ult_fortaleza__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22170,7 +22264,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22277,7 +22371,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -22292,7 +22386,7 @@
         }
       ],
       "id": "ult_troca_petrea_1",
-      "icone": "sig_ult_avanco_blindado",
+      "icone": "sig_ult_avanco_blindado__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22349,7 +22443,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22481,7 +22575,7 @@
         }
       ],
       "id": "ult_estatua_espelhada_1",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22502,7 +22596,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -22512,7 +22606,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_estatua_espelhada_2",
-      "icone": "sig_ult_inabalavel",
+      "icone": "sig_ult_inabalavel__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22563,7 +22657,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22698,7 +22792,7 @@
         }
       ],
       "id": "ult_fossil_vivo_1",
-      "icone": "sig_ult_legiao",
+      "icone": "sig_ult_legiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22755,7 +22849,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22812,17 +22906,12 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Balança pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Hermetismo: a Balança assenta os aliados no passo (mais fortes por um tempo).",
           "efeitos": [
             {
-              "tipo": "resfriado",
-              "pct": 40,
-              "duracaoMs": 3000
-            },
-            {
-              "tipo": "enraizado",
-              "duracaoMs": 1000,
-              "desde": 7
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000
             }
           ]
         },
@@ -22840,15 +22929,12 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Balança ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Condensação: a Balança volta em pulsos de cura sobre os mesmos.",
           "efeitos": [
             {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 900,
-              "interno": {
-                "tipo": "dano_direto",
-                "valor": 8
-              }
+              "tipo": "cura_periodica",
+              "valor": 3,
+              "duracaoMs": 4000
             }
           ]
         },
@@ -22870,7 +22956,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -22886,7 +22972,7 @@
         }
       ],
       "id": "ult_balanca_invertida_1",
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22929,7 +23015,7 @@
       "formulaCura": "1d6",
       "efeitos": [],
       "id": "ult_balanca_invertida_2",
-      "icone": "sig_ult_peregrino",
+      "icone": "sig_ult_peregrino__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -22984,7 +23070,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23042,17 +23128,12 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Reflexo pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Hermetismo: o Reflexo assenta os aliados no passo (mais rápidos por um tempo).",
           "efeitos": [
             {
-              "tipo": "resfriado",
-              "pct": 40,
-              "duracaoMs": 3000
-            },
-            {
-              "tipo": "enraizado",
-              "duracaoMs": 1000,
-              "desde": 7
+              "tipo": "acelerado",
+              "pct": 25,
+              "duracaoMs": 4000
             }
           ]
         },
@@ -23070,15 +23151,12 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Reflexo ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Condensação: o Reflexo volta em pulsos de cura sobre os mesmos.",
           "efeitos": [
             {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 900,
-              "interno": {
-                "tipo": "dano_direto",
-                "valor": 8
-              }
+              "tipo": "cura_periodica",
+              "valor": 3,
+              "duracaoMs": 4000
             }
           ]
         },
@@ -23100,7 +23178,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "cone",
@@ -23115,7 +23193,7 @@
         }
       ],
       "id": "ult_reflexo_purificador_1",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23164,7 +23242,7 @@
         }
       ],
       "id": "ult_reflexo_purificador_2",
-      "icone": "sig_ult_santuario",
+      "icone": "sig_ult_santuario__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23216,7 +23294,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcereiros",
+      "icone": "sig_ult_carcereiros__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23258,11 +23336,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Natureza invertida se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Prisma: a Natureza invertida se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
-              "tipo": "exposto",
-              "pct": 10,
+              "tipo": "definhando",
+              "pct": 20,
               "duracaoMs": 3000
             }
           ],
@@ -23342,7 +23420,7 @@
       "formulaCura": "2d6",
       "efeitos": [],
       "id": "ult_natureza_invertida_1",
-      "icone": "sig_ult_carcereiros",
+      "icone": "sig_ult_carcereiros__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23383,7 +23461,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_natureza_invertida_2",
-      "icone": "sig_ult_carcereiros",
+      "icone": "sig_ult_carcereiros__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23436,7 +23514,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23552,7 +23630,7 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 0,
+      "conjuracaoMs": 200,
       "politicaAlvo": "hostil",
       "politicaImpacto": "area",
       "tipoArea": "ao_redor",
@@ -23567,7 +23645,7 @@
         }
       ],
       "id": "ult_portal_de_mercurio_1",
-      "icone": "sig_ult_tempestade_de_passos",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23623,7 +23701,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23753,7 +23831,7 @@
         }
       ],
       "id": "ult_semente_errante_1",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23795,7 +23873,7 @@
       "formulaCura": null,
       "efeitos": [],
       "id": "ult_semente_errante_2",
-      "icone": "sig_ult_armadilha_viva",
+      "icone": "sig_ult_armadilha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23851,7 +23929,7 @@
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
@@ -23981,7 +24059,7 @@
         }
       ],
       "id": "ult_mar_de_mercurio_1",
-      "icone": "sig_ult_muralha_viva",
+      "icone": "sig_ult_muralha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"

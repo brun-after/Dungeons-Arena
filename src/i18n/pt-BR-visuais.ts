@@ -170,4 +170,11 @@ export const textosVisuais = {
   'visual.circulo_transposicao': 'Círculo de Transposição: dois círculos gêmeos ligados por um fio de prata; o que entra num sai pelo outro.',
   'visual.circulo_espelho': 'Espelho de Mercúrio: uma parede de mercúrio sobe do aro e engrossa; os tiros batem nela e escorrem.',
   'visual.circulo_natureza': 'Círculo da Natureza: glifos do elemento do golpe sobem do aro e se gravam em quem está dentro.',
+  // Marco 59 (06/12/2026, D-214): a ultimate de cada classe. O círculo de conjuração e o roteiro dela.
+  'visual.ult_guerreiro': 'Ultimate do Guerreiro: o círculo se grava no chão a golpes, sobe poeira e o aço chega pesado.',
+  'visual.ult_mago': 'Ultimate do Mago: o círculo rúnico se escreve no ar ou no chão, e a magia sai inteira dele.',
+  'visual.ult_arqueiro': 'Ultimate da Arqueira: o círculo se abre como uma mira, e as flechas descem das linhas dele.',
+  'visual.ult_necromante': 'Ultimate do Necromante: o círculo de ossos e cinza se abre, e o que está embaixo sobe.',
+  'visual.ult_aventureiro': 'Ultimate do Aventureiro: o círculo de pegadas e penas gira, e o bando chega junto.',
+  'visual.ult_alquimista': 'Ultimate do Alquimista: o círculo maior acende glifo a glifo e transmuta o que está dentro.',
 } as const;

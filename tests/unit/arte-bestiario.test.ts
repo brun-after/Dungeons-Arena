@@ -72,12 +72,13 @@ describe('animação e resultado no bestiário', () => {
     expect(emissorDaHabilidade(estado, dono, habilidade('projetil_fogo'))).toBe(dono);
   });
 
-  it('o Fecho de correntes prende no centro e na borda do quadrado', () => {
+  // Marco 59 (06/12/2026, D-214): a borda que prendia saiu com as famílias; a segunda etapa do Cerco prende igual.
+  it('a etapa do Cerco prende no centro e na borda do quadrado', () => {
     const { estado, ctx, ator, alvo, eventos, fonte } = cenario();
-    const h = habilidade('fusao_borda');
+    const h = habilidade('ult_cerco_2');
     const boneco = obter(CONTEUDO.presets.get('boneco'));
-    const borda = criarInimigo(boneco, 'borda', 6, 2, ctx.balance);
-    const fora = criarInimigo(boneco, 'fora', 7, 2, ctx.balance);
+    const borda = criarInimigo(boneco, 'borda', 5, 2, ctx.balance);
+    const fora = criarInimigo(boneco, 'fora', 6, 2, ctx.balance);
     borda.equipe = fora.equipe = alvo.equipe;
     estado.entidades.push(borda, fora);
     impactoEmArea(estado, ctx, ator, h, { hab: h, fonte, acaoId: 9 }, ator, alvo, eventos);

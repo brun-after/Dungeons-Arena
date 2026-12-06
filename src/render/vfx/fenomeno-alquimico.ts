@@ -8,6 +8,7 @@ import { COR_DA_RUNA, type Runa } from './manifestacao-runa';
 import type { TexturaRica } from './texturas';
 import { raridadeNaArea } from './manifestacao-raridade';
 import { ligaDe } from './ligas';
+import { desenharDoacao } from './doacoes-na-tela';
 
 const MATERIA: Record<Runa, TexturaRica> = {
   fisico: 'lamina', fogo: 'brasa', gelo: 'gelo', terra: 'rocha', raio: 'cintilar', vento: 'pena',
@@ -46,6 +47,8 @@ export function desenharFenomeno(c: CenaVfx, h: Habilidade, ev: EventosDaSimulac
     case 'bastiao': brotar(c, centro, 'rocha', cor, 1.3, 260); break;
     case 'quarentena': brotar(c, centro, 'fumaca1', cor, 1.6, 350); break;
   }
+  // Marco 59 (06/12/2026, D-214): o que o doador deu (a peça vestida, o caminho, o que volta).
+  desenharDoacao(c, f, de, centro, cor, materia, ev.figura === f.figuras[0]);
   if (f.traco === 'queda') cair(c, centro, materia, cor, { altura: 48, ms: 140 });
   if (h.entrega?.origem === 'circulos_atras') {
     for (const lado of [-1, 1]) feixe(c, { x: de.x + lado * 0.5, y: de.y - 0.5 }, centro, cor, 0.5, 190);

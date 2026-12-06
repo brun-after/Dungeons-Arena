@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.77 · **Data:** 06/12/2026
+**Versão:** 1.78 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.78 (06/12/2026)**: D-214, a mesma filosofia nas fusões: uma parte conduz e a outra doa (corpo, caminho, chegada, alvo, retorno), sem somar; sigilo próprio por ultimate.
 > - **1.77 (06/12/2026)**: D-214: as ultimates próprias, uma por par de skills de classe (102, com as 21 do Alquimista), com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
 > - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
 > - **1.75 (05/12/2026)**: D-215, ajustes do teste: o círculo nasce no cursor, o Liberar cresce com a carga, a Petrificação e a Natureza não ferem ao alimentar, o frasco em arco, o desenho do Liberar por tipo, os movimentos desenhados, os sons, a Transmutação Total dupla e o Artífice.
@@ -7074,7 +7075,19 @@ nível.
   no `acaoIniciada` (`palco-do-jogo.ts`); a galeria (`?galeria=efeitos&rank=N&estilo=<id>`) toca o mesmo espetáculo.
 - O gerador dos dados e dos textos fica em `tools/ultimates/` (`node tools/ultimates/main.mjs <raiz>`).
 
-**Fora.** Uma revisão de balanceamento das 81 pelo simulador além da meta geral; som próprio por ultimate.
+**As fusões pela mesma filosofia (06/12/2026).** A fusão não soma duas skills: uma parte **conduz** e a outra
+**doa**. Quem conduz é a família de maior peso (passo, espírito, terreno, selo, fio, dardo, guarda, onda); com o mesmo
+peso, a primeira da receita, e a ordem das partes não muda a doação. O quadro de quem conduz diz em que lugares cabe
+uma doação (corpo, caminho, chegada, alvo, retorno) e em que ordem; cada um dos 27 núcleos diz o que oferece em cada
+lugar, e a doação leva até duas partes. Clarão + Investida: a Investida conduz (o corpo que avança) e o Clarão doa a
+luz do corpo e o clarão da chegada, a **Passagem do Alvorecer**; uma explosão de fogo doa o mesmo em brasa, a
+**Passagem da Brasa**. O nome é o substantivo de quem conduz com o epíteto da matéria de quem doa; quando a doação
+veste o corpo, o elemento da fusão é o do doador. O terceiro ingrediente segue como eco; os 6 encontros autorais e as 15
+assinaturas mantêm o desenho próprio. Na fusão não há círculo, espetáculo mínimo nem tempo sem dano. Código em
+`combat/fusao/doacoes.ts` (`fenomenoDoPar`, `doacoesDoPar`) e, na tela, `render/vfx/doacoes-na-tela.ts`. O sigilo de
+cada ultimate passa a ser só dela: o glifo, o anel na cor da classe e as contas da ordem (`sig_ult_<glifo>__<classe>_<n>`).
+
+**Fora.** Uma revisão de balanceamento das 102 pelo simulador além da meta geral; som próprio por ultimate.
 
 ## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
 

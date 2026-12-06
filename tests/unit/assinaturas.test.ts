@@ -35,6 +35,8 @@ describe('assinaturas visuais', () => {
 
   it('cada assinatura tem silhueta e matéria própria (não só brilho e ponto)', () => {
     for (const [nome, d] of Object.entries(ASSINATURAS)) {
+      // Marco 59 (D-214): a assinatura da ultimate só tinge; a silhueta é o roteiro dela (render/vfx/ultimates).
+      if (nome.startsWith('ult_')) continue;
       expect(!!(d.aoAcertar ?? d.naArea ?? d.emSi ?? d.corpo), nome).toBe(true);
       const texturas = [...texturasDe(d)];
       if (texturas.length) expect(texturas.some((t) => t !== 'brilho' && t !== 'ponto'), nome).toBe(true);
@@ -55,21 +57,19 @@ describe('assinaturas visuais', () => {
     }
   });
 
-  // Marco 40 (13/11/2026, D-160): as 21 famílias de ultimate são de todas as classes; nenhuma repete a assinatura.
-  it('entre as famílias de ultimate, nenhuma repete a assinatura com a mesma variante', () => {
-    const mapa = new Map<string, string>();
+  // Marco 59 (06/12/2026, D-214): cada ultimate é da classe e leva a assinatura da classe; o que as separa é o roteiro.
+  it('toda ultimate leva a assinatura da sua classe', () => {
     for (const u of CONTEUDO.ultimates.values()) {
       const h = CONTEUDO.habilidades.get(u.id);
       expect(h, u.id).toBeDefined();
-      if (!h) continue;
-      const chave = `${assinaturaDe(h)}|${h.visual?.variante ?? ''}`;
-      expect(mapa.get(chave), `${u.id} repete ${mapa.get(chave) ?? ''}`).toBeUndefined();
-      mapa.set(chave, u.id);
+      if (h) expect(assinaturaDe(h), u.id).toBe(`ult_${u.classe}`);
     }
   });
 
   it('o tema manda: fogo é fogo, corrente é corrente, giro gira', () => {
     for (const h of ativas()) {
+      // As ultimates (marco 59) seguem o roteiro da classe, não a assinatura do tema.
+      if (h.tags.includes('ultimate')) continue;
       const nome = assinaturaDe(h);
       const etapa = /_\d+$/.test(h.id);
       // O fogo é da família do fogo, ou leva o toque de brasas, ou é a corrente em brasa (os Grilhões).

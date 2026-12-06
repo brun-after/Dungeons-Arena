@@ -74,18 +74,49 @@ export const ESTILOS = {
 /** A invocação que o estilo de invocação traz quando a ultimate não tem servo próprio. */
 const SERVO_DO_ESTILO = { necromante: 'esqueleto_profano', aventureiro: 'lobo_espiritual' };
 
-function leiturasDe(u) {
+/** O efeito vizinho de cada um, para a leitura que repetiria o que a ultimate já faz. */
+const VIZINHOS = {
+  marca_cacador: [{ efeito: E.exposto(15, 6000), de: 'fica marcado e leva mais dano de você', para: 'fica exposto e leva mais dano de todos' }],
+  exposto: [{ efeito: E.definhando(20, 3000), de: 'deixa os atingidos expostos', para: 'deixa os atingidos definhando' }],
+  acelerado: [{ efeito: E.bonus(15, 4000), de: '(mais rápidos por um tempo)', para: '(mais fortes por um tempo)' }],
+};
+
+/**
+ * Marco 59 (06/12/2026): a leitura tem de mudar a ultimate de verdade (D-161). Na ultimate que só cura ou protege,
+ * lentidão e eco de dano não pegam em ninguém, então viram passo e pulsos de cura; e o efeito que a ultimate já tem
+ * vira o vizinho dele, em vez de se perder no igual.
+ */
+function fielAoPrincipal(u, l, principal) {
+  const aliada = principal.formulaDano === null && (principal.politicaAlvo === 'aliados' || principal.politicaAlvo === 'proprio');
+  if (aliada && l.eixo === 'controle') l = { ...l, texto: `${l.texto.split(':')[0]}: ${u.img} assenta os aliados no passo (mais rápidos por um tempo).`, efeitos: [E.acelerado(25, 4000)] };
+  if (aliada && l.eixo === 'eco') l = { ...l, texto: `${l.texto.split(':')[0]}: ${u.img} volta em pulsos de cura sobre os mesmos.`, efeitos: [E.curaTempo(3, 4000)] };
+  // A skill não repete um efeito que já tem (combat/leituras.ts): o repetido vira o vizinho dele, e o texto junto.
+  const tem = new Set(principal.efeitos.map((e) => e.tipo));
+  let texto = l.texto;
+  const efeitos = l.efeitos.map((e) => {
+    if (!tem.has(e.tipo)) return e;
+    const troca = (VIZINHOS[e.tipo] ?? []).find((v) => !tem.has(v.efeito.tipo));
+    if (!troca) return e;
+    texto = texto.replace(troca.de, troca.para);
+    return troca.efeito;
+  });
+  return { ...l, texto, efeitos };
+}
+
+function leiturasDe(u, principal) {
   const saida = {};
   for (const [estilo, [eixo, voz]] of Object.entries(ESTILOS[u.classe])) {
     let l = MOLDES[eixo](u, voz);
     // Sem invocação na ultimate, o estilo de invocação traz um servo próprio por pouco tempo.
+    // Com invocação, o estilo chama mais um servo de fato (além de alongar os que já vinham).
+    if (eixo === 'invocacao' && u.invoca) l = { ...l, efeitos: [{ ...E.invocar(SERVO_DO_ESTILO[u.classe], 1, 6000, u.classe === 'aventureiro'), em: 'conjurador' }] };
     if (eixo === 'invocacao' && !u.invoca) l = { eixo, texto: `${voz}: ${u.img} traz um servo que luta ao seu lado por um tempo.`, efeitos: [{ ...E.invocar(SERVO_DO_ESTILO[u.classe], 1, 6000, u.classe === 'aventureiro'), em: 'conjurador' }] };
     // Na ultimate que só cura ou protege, os estilos de golpe viram proteção (a forma do golpe não cabe nela).
     const extra = u.estilos?.[estilo];
     if (extra) l = { ...l, ...extra, eixo: extra.eixo ?? l.eixo };
     if (l.ajustes && !u.area && (l.ajustes.raio || l.ajustes.saltos)) delete l.ajustes;
     if (l.ajustes === undefined) delete l.ajustes;
-    saida[estilo] = l;
+    saida[estilo] = fielAoPrincipal(u, l, principal);
   }
   return saida;
 }
@@ -110,12 +141,22 @@ function marcosDaEtapa(e) {
   return { 2: { texto: '+1 de raio', raio: 1 }, 4: { texto: '+1 de raio', raio: 1 } };
 }
 
+// Marco 59 (06/12/2026): o sigilo de cada ultimate é único: o glifo, a classe e a ordem dentro dos dois.
+const ORDEM_DO_GLIFO = new Map();
+function sigiloDe(classe, glifo) {
+  const chave = `${glifo}|${classe}`;
+  const n = (ORDEM_DO_GLIFO.get(chave) ?? 0) + 1;
+  ORDEM_DO_GLIFO.set(chave, n);
+  return `sig_ult_${glifo}__${classe}_${n}`;
+}
+
 /**
  * Uma ultimate. `principal` é o golpe da abertura (no fim da conjuração); `etapas` saem depois, cada uma `apos` ms
  * depois do lançamento (`emSi`: no lugar de quem conjura, não na mira).
  */
 export function ult(classe, par, d) {
   const id = `ult_${d.id}`;
+  const icone = sigiloDe(classe, d.glifo);
   const visual = (cor, som = 'nivel') => ({ cor, impacto: 'runas', camera: 'forte', som, assinatura: `ult_${classe}` });
   const tags = ['ultimate', ...(d.tags ?? [])];
   const etapas = (d.etapas ?? []).map((e, i) => ({ ...e, id: `${id}_${i + 1}` }));
@@ -123,18 +164,20 @@ export function ult(classe, par, d) {
   const ultimaEtapa = Math.max(0, ...etapas.map((e) => e.apos));
   const conj = Math.max(d.conjuracaoMs ?? 1100, 2000 - ultimaEtapa);
   const principal = {
-    ...BASE, ...d.principal, conjuracaoMs: conj, icone: `sig_ult_${d.glifo}`, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, id, nome: d.nome, papel: d.papel ?? 'dano',
+    ...BASE, ...d.principal, conjuracaoMs: conj, icone, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, id, nome: d.nome, papel: d.papel ?? 'dano',
     efeitos: [...d.principal.efeitos, ...etapas.map((e) => ({ tipo: 'fase', ref: e.id, duracaoMs: e.apos, ...(e.emSi && { em: 'conjurador' }) }))],
     visual: visual(d.cor),
   };
   const u = { ...d, classe, invoca: [d.principal, ...etapas].some((x) => x.efeitos.some((e) => e.tipo === 'invocar_temporario')), area: principal.politicaImpacto === 'area' };
   principal.marcos = marcosDe(u, principal, etapas);
-  principal.leituras = leiturasDe(u);
+  principal.leituras = leiturasDe(u, principal);
   const defsEtapas = etapas.map((e) => {
     const { apos, emSi, nome, ...resto } = e;
     void apos; void emSi;
     const marcos = marcosDaEtapa(resto);
-    return { ...BASE, conjuracaoMs: 0, ...resto, icone: `sig_ult_${d.glifo}`, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, nome: `${d.nome} (${nome})`, papel: e.papel ?? 'dano', visual: visual(d.cor, 'golpe'), interna: true, ...(marcos && { marcos }) };
+    // A etapa hostil tem o aviso mínimo de 200 ms (§3.6).
+    const conjuracaoMs = resto.politicaAlvo === 'hostil' ? 200 : 0;
+    return { ...BASE, conjuracaoMs, ...resto, icone, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, nome: `${d.nome} (${nome})`, papel: e.papel ?? 'dano', visual: visual(d.cor, 'golpe'), interna: true, ...(marcos && { marcos }) };
   });
   ULTS.push({
     meta: { id, classe, par, nome: d.nome, texto: d.texto, circulo: { plano: d.plano, onde: d.onde } },

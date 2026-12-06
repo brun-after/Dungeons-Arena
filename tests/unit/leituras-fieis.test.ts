@@ -47,8 +47,10 @@ describe('leituras fiéis à mecânica (D-161)', () => {
   });
 
   // Marco 60 (D-215): mais as 35 dos 7 círculos do Alquimista.
+  // Marco 59 (D-214): e as 5 de cada uma das 102 ultimates por par.
   it('são as 195 leituras das 39 skills de classe (marco 40, D-165: a Troca e o Grito do Aventureiro)', () => {
-    expect(casos).toHaveLength(195);
+    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength(195);
+    expect(casos.filter(([id]) => id.startsWith('ult_'))).toHaveLength(102 * 5);
   });
 
   it.each(casos)('%s / %s muda a skill', (id, estilo) => {

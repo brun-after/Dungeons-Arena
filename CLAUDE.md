@@ -93,6 +93,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   `ultimates.json → classes`. O rank vem do nível e a variação de cada estilo, das leituras dela. Espetáculo de no
   mínimo `balance.ultimate.duracaoMinMs` e `imuneMs` sem dano; o visual é o círculo e o roteiro de
   `render/vfx/ultimates/`. Os dados saem de `tools/ultimates/` (`node tools/ultimates/main.mjs .`).
+  A fusão segue a mesma filosofia: uma parte conduz e a outra doa (`combat/fusao/doacoes.ts`), nunca a soma.
 - **Círculos do Alquimista** (marco 60, D-215): o círculo é dado da skill (`skills.json → circulo`) e roda em
   `combat/circulos/`; alimentar passa por `aoLancarNoCirculo` e pela fila `pendentes`, nunca por `if` de skill no
   golpe. O círculo como alvo vem do comando `selecionarAlvo.circulo`; os números ficam em `balance.circulosAlquimicos`.

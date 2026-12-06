@@ -61,9 +61,11 @@ describe('a definição da fusão (D-196)', () => {
     const id = 'f__projetil_fogo__chuva_gelo';
     const d = obter(definicaoDe(ctx, id));
     expect(d.fusao).toEqual(['projetil_fogo', 'chuva_gelo']);
-    expect(d.base.elemento).toBe('fogo');
+    // Marco 59 (D-214): o Projétil conduz; a Chuva de gelo doa a matéria (a peça voa de geada) e a queda na chegada.
+    expect(d.base.elemento).toBe('gelo');
     expect(d.base.fenomeno?.traco).toBe('queda');
-    expect(d.base.fenomeno?.figuras).toEqual(['cruz', 'miolo']);
+    expect(d.base.fenomeno?.figuras).toEqual(['miolo', 'disco']);
+    expect(d.base.fenomeno?.nome).toBe('Dardo da Geada');
     expect(resolverHabilidade(ctx, id)?.nome).toBe(resolverHabilidade(ctx, id)?.nome);
     expect(definicaoDe(ctx, 'f__projetil_fogo__nao_existe')).toBeNull();
   });
