@@ -13,7 +13,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa, Entidade } from '../entities/entidade';
 import type { AcaoDoMundo } from './acoes';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
-import { guardarNoBanco, moverOuro, tirarDoBanco } from './banco';
+import { guardarNoBanco, moverOuro, slotsDoBanco, tirarDoBanco } from './banco';
 import type { FichaDoMundo } from './ficha-mundo';
 import { abandonarMissao, aceitarMissao, diaDe, entregarMissao, feitasNoDia, ofertasDoQuadro, type MissaoDoMundo } from './missoes-mundo';
 import type { PapelNpc, Reino } from './reino';
@@ -90,7 +90,7 @@ export function avisoDoQuadro(b: Balcao): AvisoDoMundo {
 }
 
 export function avisoDoBanco(b: Balcao): AvisoDoMundo {
-  return { tipo: 'banco', itens: b.ficha.banco.itens.map((i) => ({ ...i })), ouro: b.ficha.banco.ouro, slots: b.ctx.balance.mundo.banco.slots };
+  return { tipo: 'banco', itens: b.ficha.banco.itens.map((i) => ({ ...i })), ouro: b.ficha.banco.ouro, slots: slotsDoBanco(b.ctx.balance) };
 }
 
 export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao' }>): boolean {
@@ -152,7 +152,7 @@ export function atenderBanco(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
     motivo = !item
       ? 'sem_item'
       : acao.op === 'guardar'
-        ? guardarNoBanco(b.ficha.banco, b.bolsa, item, acao.invId, acao.qtd, b.ctx.balance.mundo.banco.slots, regras.pilhaMax)
+        ? guardarNoBanco(b.ficha.banco, b.bolsa, item, acao.invId, acao.qtd, slotsDoBanco(b.ctx.balance), regras.pilhaMax)
         : tirarDoBanco(b.ficha.banco, b.bolsa, item, acao.invId, acao.qtd, regras);
   }
   if (motivo) recusar(b, motivo);

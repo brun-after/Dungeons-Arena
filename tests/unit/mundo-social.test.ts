@@ -6,7 +6,7 @@ import { BALANCE_PADRAO, type ContextoSimulacao } from '../../src/core/contexto'
 import type { Bolsa } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
 import { lerAcaoDoMundo } from '../../src/mundo/acoes';
-import { guardarNoBanco, moverOuro, tirarDoBanco } from '../../src/mundo/banco';
+import { guardarNoBanco, moverOuro, slotsDoBanco, tirarDoBanco } from '../../src/mundo/banco';
 import { limparTexto, LimiteDoChat } from '../../src/mundo/chat';
 import { fichaNova, lerFichaDoMundo, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { GruposDoMundo } from '../../src/mundo/grupos';
@@ -98,6 +98,8 @@ describe('banco', () => {
   it('guarda e tira itens (empilhando) e ouro; respeita as pilhas do banco e a mochila', () => {
     const f = ficha();
     const b = bolsa();
+    // 06/12/2026 (D-217): o banco tem dez vezes o espaço da mochila.
+    expect(slotsDoBanco(BALANCE_PADRAO)).toBe(10 * BALANCE_PADRAO.inventario.capacidade);
     dar(b, 'erva_curativa', 5);
     const erva = obter(CONTEUDO.itens.get('erva_curativa'), 'erva');
     const pilha = obter(b.mochila.find((i) => i.itemId === 'erva_curativa'), 'pilha');

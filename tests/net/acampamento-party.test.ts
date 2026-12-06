@@ -1,0 +1,141 @@
+// 06/12/2026 (D-217): o acampamento da party na sala do Mundo: a gestão liberada, a mescla com convite, a separação ao
+// desfazer a party (cada um leva o que guardou, o acampamento mesclado volta ao lugar), mudar de lugar e levantar.
+
+import { describe, expect, it } from 'vitest';
+import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protocolo';
+import { BALANCE_PADRAO } from '../../src/core/contexto';
+import { buscarEntidade, type ObjetoNoMundo } from '../../src/core/estado';
+import { DT_MS } from '../../src/core/loop';
+import { posicionar, type Entidade } from '../../src/entities/entidade';
+import type { AvisoDoMundo } from '../../src/mundo/avisos';
+import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { lerLugar } from '../../src/mundo/lugares';
+import { SalaMundo } from '../../src/mundo/sala-mundo';
+import type { Reino } from '../../src/mundo/reino';
+import { CONTEUDO } from '../apoio/fases';
+
+function obter<T>(v: T | undefined | null, nome: string): T {
+  if (v === undefined || v === null) throw new Error(`${nome} ausente`);
+  return v;
+}
+
+const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
+
+function montar() {
+  const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:campos_do_oeste'), 'campos'), CONTEUDO, { semente: 9, agora: () => 1_000_000 });
+  const entrar = (identidade: string, nome: string, id: string) => {
+    const f: FichaDoMundo = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'mago', nome, id), 'ficha');
+    s.reservar(identidade, f, null);
+    const recebidas: MensagemServidor[] = [];
+    const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), identidade);
+    conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
+    const bem = recebidas.find((m) => m.t === 'bemVindo');
+    if (bem?.t !== 'bemVindo') throw new Error('não entrou');
+    const seq = { n: 0 };
+    return {
+      get f(): FichaDoMundo { return obter(s.fichaDaIdentidade(identidade), 'ficha viva'); },
+      e: (): Entidade => obter(buscarEntidade(s.estado, bem.entidadeId), 'entidade'),
+      avisos: () => recebidas.flatMap((m): AvisoDoMundo[] => (m.t === 'mundo' ? [m.aviso] : [])),
+      acao: (acao: unknown) => { conexao.receber(JSON.stringify({ t: 'acaoMundo', acao })); },
+      interagir: (o: ObjetoNoMundo) => {
+        posicionar(obter(buscarEntidade(s.estado, bem.entidadeId), 'entidade'), o.x, o.y);
+        conexao.receber(JSON.stringify({ t: 'cmd', pacote: { sessaoId: bem.sessaoId, seq: ++seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } }));
+        rodar(4);
+      },
+    };
+  };
+  const rodar = (n = 1) => { for (let i = 0; i < n; i++) s.tick(DT_MS); };
+  // Pontos fora das vilas para montar os acampamentos.
+  const pontos = s.estado.objetos.filter(o => o.tipo === 'coleta' && !(s.ctx.fase.refugios ?? []).some(r => Math.hypot(o.x - r.x, o.y - r.y) <= r.raio + 4));
+  const acampar = (j: ReturnType<typeof entrar>, i: number) => {
+    const p = obter(pontos.filter((o, k) => k === 0 || Math.hypot(o.x - (pontos[0]?.x ?? 0), o.y - (pontos[0]?.y ?? 0)) > 12)[i], `ponto ${String(i)}`);
+    posicionar(j.e(), p.x, p.y);
+    j.acao({ a: 'acampar' });
+  };
+  const doAcampamento = (tipo: string, chave: string) => s.estado.objetos.filter(o => o.tipo === tipo && o.ref === `acampamento:${chave}`);
+  return { s, entrar, rodar, acampar, doAcampamento };
+}
+
+describe('acampamento da party', () => {
+  it('a gestão liberada abre o totem, e a manutenção usa o baú da party', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dono = entrar('u1', 'Dona', 'pers-dona'), membro = entrar('u2', 'Membro', 'pers-membro');
+    acampar(dono, 0);
+    s.definirGrupo('u1', 'g');
+    s.definirGrupo('u2', 'g');
+    const totem = obter(doAcampamento('totem_acampamento', 'pers-dona')[0], 'totem');
+    dono.interagir(totem);
+    dono.acao({ a: 'acampamento', op: 'acesso', nome: 'Membro', nivel: 'gestao' });
+    // A lenha está só no baú da party: o membro acende o fogo do totem com ela.
+    const caixa = obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa');
+    dono.interagir(caixa);
+    dono.acao({ a: 'manter', recurso: 'party' });
+    obter(dono.e().bolsa, 'bolsa').mochila.push({ invId: 'lenhas', itemId: 'lenha', ref: null, qtd: 3 });
+    dono.acao({ a: 'banco', op: 'guardar', invId: 'lenhas', qtd: 3, caixa: true });
+    membro.interagir(totem);
+    const aviso = membro.avisos().at(-1);
+    expect(aviso).toMatchObject({ tipo: 'banco', gestao: { party: { meu: false, dono: 'Dona' } } });
+    membro.acao({ a: 'manter', recurso: 'acender' });
+    expect(obter(doAcampamento('fogueira', 'pers-dona')[0], 'fogo').valor).not.toBe(0);
+    expect(dono.f.acampamento?.compartilhado?.bau.itens).toEqual([]);
+  });
+
+  it('a mescla pede o aceite, e ao desfazer a party cada um leva o seu e o acampamento volta', () => {
+    const { s, entrar, acampar, doAcampamento, rodar } = montar();
+    const dono = entrar('u1', 'Dona', 'pers-dona'), visita = entrar('u2', 'Visita', 'pers-visita');
+    acampar(dono, 0);
+    acampar(visita, 1);
+    const lugarDaVisita = { x: obter(visita.f.acampamento, 'acampamento').x, y: obter(visita.f.acampamento, 'acampamento').y };
+    s.definirGrupo('u1', 'g');
+    s.definirGrupo('u2', 'g');
+    dono.interagir(obter(doAcampamento('totem_acampamento', 'pers-dona')[0], 'totem'));
+    dono.acao({ a: 'acampamento', op: 'mesclar', nome: 'Visita' });
+    expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'mesclaAcampamento', de: 'Dona' });
+    // Sem o aceite, nada muda.
+    expect(doAcampamento('fogueira', 'pers-visita')).toHaveLength(1);
+    visita.acao({ a: 'acampamento', op: 'aceitarMescla', nome: 'Dona' });
+    expect(doAcampamento('fogueira', 'pers-visita')).toHaveLength(0);
+    expect(visita.f.acampamento?.mesclado?.dono).toBe('pers-dona');
+    expect(doAcampamento('barraca_acampamento', 'pers-dona')).toHaveLength(2);
+    // A visita guarda algo no baú da party.
+    visita.interagir(obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa'));
+    obter(visita.e().bolsa, 'bolsa').mochila.push({ invId: 'minha', itemId: 'erva_lunar', ref: null, qtd: 4 });
+    visita.acao({ a: 'banco', op: 'guardar', invId: 'minha', qtd: 4, caixa: true });
+    expect(dono.f.acampamento?.compartilhado?.bau.itens).toMatchObject([{ itemId: 'erva_lunar', qtd: 4 }]);
+    // A party acaba: o acampamento da visita volta ao lugar, com a erva no baú dele.
+    s.definirGrupo('u2', null);
+    rodar(80);
+    expect(visita.f.acampamento?.mesclado).toBeUndefined();
+    expect(doAcampamento('fogueira', 'pers-visita')).toHaveLength(1);
+    expect(visita.f.acampamento).toMatchObject(lugarDaVisita);
+    expect(visita.f.acampamento?.caixa.itens).toMatchObject([{ itemId: 'erva_lunar', qtd: 4 }]);
+    expect(dono.f.acampamento?.compartilhado?.bau.itens).toEqual([]);
+    expect(doAcampamento('barraca_acampamento', 'pers-dona')).toHaveLength(0);
+  });
+
+  it('muda de lugar sem perder nada e, ao levantar, o que não couber vira loot', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dono = entrar('u1', 'Dona', 'pers-dona');
+    acampar(dono, 0);
+    const a = obter(dono.f.acampamento, 'acampamento');
+    a.caixa.itens.push({ invId: 'b1', itemId: 'erva_lunar', ref: null, qtd: 2 });
+    a.selos = [{ tipo: 'vigilia', inicio: 0, ate: 9_000_000, vida: 60 }];
+    dono.interagir(obter(doAcampamento('totem_acampamento', 'pers-dona')[0], 'totem'));
+    const destino = obter(s.estado.objetos.filter(o => o.tipo === 'coleta').find(o => Math.hypot(o.x - a.x, o.y - a.y) > 15 && !(s.ctx.fase.refugios ?? []).some(r => Math.hypot(o.x - r.x, o.y - r.y) <= r.raio + 4)), 'destino');
+    dono.acao({ a: 'acampamento', op: 'mudar' });
+    posicionar(dono.e(), destino.x, destino.y);
+    dono.acao({ a: 'acampar' });
+    expect(Math.hypot(a.x - destino.x, a.y - destino.y)).toBeLessThan(3);
+    expect(a.caixa.itens).toMatchObject([{ itemId: 'erva_lunar', qtd: 2 }]);
+    expect(a.selos).toHaveLength(1);
+    expect(doAcampamento('fogueira', 'pers-dona')).toHaveLength(1);
+    // Mochila cheia: o baú vai para o chão como loot.
+    const bolsa = obter(dono.e().bolsa, 'bolsa');
+    for (let i = 0; i < BALANCE_PADRAO.inventario.capacidade; i++) bolsa.mochila.push({ invId: `cheia${String(i)}`, itemId: 'espada_curta', ref: null, qtd: 1 });
+    dono.interagir(obter(doAcampamento('totem_acampamento', 'pers-dona')[0], 'totem'));
+    dono.acao({ a: 'acampamento', op: 'levantar' });
+    expect(dono.f.acampamento).toBeUndefined();
+    expect(doAcampamento('fogueira', 'pers-dona')).toHaveLength(0);
+    expect(s.estado.objetos.some(o => o.tipo === 'item' && o.itemId === 'erva_lunar' && o.valor === 2)).toBe(true);
+  });
+});
