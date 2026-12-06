@@ -1892,6 +1892,7 @@
       "efeitos": [],
       "dropavel": false
     },
+    {"id": "pergaminho_entregador", "nome": "Pergaminho do entregador", "tipo": "chave", "descricao": "No baú do acampamento, escolha o que vai para o banco: um lobo amarelo de mochila leva tudo de uma vez. Só com os portões da cidade abertos; gasta um pergaminho por viagem.", "icone": "pergaminho", "raridade": "incomum", "valorBase": 35, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [], "dropavel": false},
     {"id": "montaria_de_aluguel", "nome": "Cavalo de aluguel", "tipo": "consumivel", "descricao": "Monta por 10 minutos: anda bem mais rápido. Você apeia ao levar dano ou usar uma skill. Alugado com o alquimista das vilas.", "icone": "botas", "raridade": "incomum", "valorBase": 60, "slotPadrao": null, "nivelMinimo": 1, "bonusAtributos": {}, "bonusDefesa": 0, "efeitos": [{"tipo": "montaria", "pct": 60, "duracaoMs": 600000}], "dropavel": false},
     {
       "id": "pocao_vida_maior",

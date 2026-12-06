@@ -34,6 +34,8 @@ export type AcaoDoMundo =
   | { a: 'acampamento'; op: 'acesso'; nome: string; nivel: NivelDeAcesso }
   | { a: 'acampamento'; op: 'mesclar' | 'aceitarMescla' | 'recusarMescla'; nome: string }
   | { a: 'acampamento'; op: 'levantar' | 'mudar' }
+  /** D-217: o Pergaminho do entregador leva estas pilhas do baú do acampamento ao banco. */
+  | { a: 'entregador'; invIds: string[] }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
   /** 04/12/2026: as missões em andamento, de qualquer lugar (só leitura). */
   | { a: 'missao'; op: 'listar' }
@@ -88,6 +90,7 @@ function lerOferta(v: unknown): OfertaDeItem[] | null {
 
 const OPS_MISSAO = ['aceitar', 'entregar', 'abandonar'] as const;
 const OPS_GUARDAR = ['guardar', 'tirar'] as const;
+const MAX_ENTREGA = 500;
 const umDe = <T extends string>(lista: readonly T[], v: unknown): v is T => typeof v === 'string' && (lista as readonly string[]).includes(v);
 
 /** A ação bem formada, ou null (a sala responde `malformada`, como os outros pedidos). */
@@ -96,6 +99,8 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   switch (v.a) {
     case 'acampar': return { a: 'acampar' };
     case 'manter': return id(v.recurso) ? { a: 'manter', recurso: v.recurso } : null;
+    case 'entregador':
+      return Array.isArray(v.invIds) && v.invIds.length > 0 && v.invIds.length <= MAX_ENTREGA && v.invIds.every(id) ? { a: 'entregador', invIds: v.invIds } : null;
     case 'acampamento':
       if (v.op === 'levantar' || v.op === 'mudar') return { a: 'acampamento', op: v.op };
       if (!texto(v.nome) || typeof v.nome !== 'string' || v.nome.length === 0 || v.nome.length > 40) return null;
