@@ -45,6 +45,7 @@ import { habilidadeDoAtor } from './perfil';
 import { ehDeAlgumaClasse } from '../progression/habilidades-classe';
 import { fatorDeClasseEntrePersonagens } from '../modos/regras';
 import { fatorDoGolpe } from '../modos/dificuldade';
+import { fatorDoNpcAliado } from '../entities/npc-aliado';
 import type { Habilidade } from './habilidades';
 import { cegoErra, curaRecebidaPassivas, estadosAoAcertar, golpePelasCostas, multiplicadorMarco24, reforcarEstado, resistenciaIgnorada } from './modificadores-golpe';
 import { registrarParticipacao } from './participacao';
@@ -264,7 +265,7 @@ export function aplicarImpacto(
     const pvp = atacante?.bolsa && alvo.bolsa && ehDeAlgumaClasse(ctx, hab.id) ? fatorDeClasseEntrePersonagens(ctx.modo) : 1;
     // Marco 45 (16/11/2026, D-182): os traços das criaturas de Filo e as mecânicas dos chefes, nos dois lados.
     const criatura = fatorRecebidoDaCriatura(estado, ctx, alvo, atacante, hab, costas) * (atacante ? fatorCausadoDaCriatura(estado, ctx, atacante, alvo) * forcaDoChefe(estado, ctx, atacante) : 1);
-    const recebido = (absorve > 0 ? absorve / 100 : multiplicadorRecebido(estado, ctx, alvo, hab, tick, extraPct, resistenciaIgnorada(ctx, atacante), pen) * multiplicadorMarco24(ctx, atacante, alvo, hab, costas, tick)) * fatorDoGolpe(estado, ctx, fonte, alvo) * protecaoInicial(estado, ctx, alvo, atacante) * pvp * criatura * (1 - resistenciaFisicaDasPecas(ctx, alvo, hab) / 100);
+    const recebido = (absorve > 0 ? absorve / 100 : multiplicadorRecebido(estado, ctx, alvo, hab, tick, extraPct, resistenciaIgnorada(ctx, atacante), pen) * multiplicadorMarco24(ctx, atacante, alvo, hab, costas, tick)) * fatorDoGolpe(estado, ctx, fonte, alvo) * fatorDoNpcAliado(estado, ctx, atacante, alvo) * protecaoInicial(estado, ctx, alvo, atacante) * pvp * criatura * (1 - resistenciaFisicaDasPecas(ctx, alvo, hab) / 100);
     const r = resolverGolpe(
       estado.rng,
       hab.formulaDano,

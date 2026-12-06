@@ -33,6 +33,7 @@ export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'se
 export interface FeraBalance { viagemPct: number; /** D-188, adendo: montado, a vida é uma só e o dano cai isto. */ montadoReducaoPct: [number, number]; repassePct: [number, number]; descansoMs: [number, number]; golpe: [number, number]; cansacoPorDano: number; danoPct: number }
 
 export interface Balance {
+  coletaLoot: import('./regras-loot').RegrasDaColetaDeLoot; npcAliado: import('./regras-loot').RegrasDoNpcAliado; // D-218
   dragoes: { alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
   /** Ajustes de classes (18/10/2026): curvas e passivas de produção. */
   ajustesClasses: {
@@ -302,7 +303,7 @@ export interface Balance {
      * Marco 26 (D-122): quanto o drop que ninguém pega fica no chão. Livros, essências e itens raros ou melhores
      * não somem.
      */
-    prazoNoChao: { orbeMs: number; ouroMs: number; itemMs: number };
+    prazoNoChao: { orbeMs: number; ouroMs: number; itemMs: number; abateMs: number; abateNpcMs: number };
     bauSomeMs: number;
     /** Distância Chebyshev máxima para interagir. */
     alcanceInteracao: number;
@@ -546,7 +547,7 @@ export interface Balance {
      * 09/11/2026 (D-143): o Portal temporário (aberto por `duracaoS`), a chance de cada monstro do Mundo deixar o
      * fragmento ou o portal inteiro, e quantos minutos a lápide de quem morreu fica marcada no mapa.
      */
-    portalTemporario: { duracaoS: number; fragmentoChancePct: number; inteiroChancePct: number; lapideMin: number };
+    portalTemporario: { duracaoS: number; fragmentosAcampamento: number; fragmentoChancePct: number; inteiroChancePct: number; lapideMin: number };
     /** Marco 38: a fusão elemental: o efeito na arma e a resistência nas peças, por grau (1 a 3). */
     fusao: { chanceArmaPct: number[]; resistenciaPct: number[]; valorPct: number[] };
     /** Marco 30 (D-129): o baú do banco (por personagem, em qualquer vila). */

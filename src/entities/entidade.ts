@@ -354,8 +354,9 @@ export interface Entidade {
   nome: string;
   /** O que é. Nunca decide hostilidade (§2.5): isso é papel de `relacao()`. */
   tipo: TipoEntidade;
-  /** De que lado está. */
-  equipe: EquipeId;
+  equipe: EquipeId; // De que lado está.
+  /** 06/12/2026 (D-218): o filtro de loot do jogador (progression/filtro-loot.ts); ausente = o padrão do modo. */
+  filtroLoot?: import('../progression/filtro-loot').FiltroDeLoot;
   /** Marco 30 (30/10/2026, D-129): o grupo do Mundo (a sala põe e tira); null ao sair (o patch leva o null; a chave apagada não iria). */
   grupo?: string | null;
   emDialogo?: boolean;

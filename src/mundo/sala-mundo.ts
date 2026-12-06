@@ -399,7 +399,7 @@ export class SalaMundo extends SalaDeAcampamentos {
     if (motivo) { this.avisar(s, { tipo: 'recusa', motivo }); return; }
     gastarPortal(e);
     const fim = this.opcoesMundo.agora() + this.ctx.balance.mundo.portalTemporario.duracaoS * 1000;
-    this.portais.abrir(p.identidade, p.grupo, [{ lugar: this.idLugar, x: e.x, y: e.y }, destino], fim);
+    this.portais.abrir(p.identidade, p.grupo, [{ lugar: this.idLugar, x: e.x, y: e.y }, destino], fim, chaveDoDono(e));
     sincronizarPortais(this.estado, this.ctx, this.portais, this.idLugar, this.opcoesMundo.agora());
     this.avisar(s, { tipo: 'portalAberto', destino: destino.lugar, fim });
   }
@@ -424,7 +424,7 @@ export class SalaMundo extends SalaDeAcampamentos {
     return { lugar: idBaseDoLugar(this.lugar), nome: this.nomeDoLugar(), perigo: this.lugar.tipo === 'regiao' ? this.lugar.regiao.perigo : 'dungeon', pvp: this.ctx.modo.fogoAmigo, ...(andar && andar.total > 1 && { andar: { ...andar } }) };
   }
 
-  protected trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void {
+  protected override trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void {
     if (this.despedidos.has(s.sessaoId) || this.pendencias.some((x) => x.tipo === 'trocar' && x.sessaoId === s.sessaoId)) return;
     this.pendencias.push(pendenciaDeTroca(this.estado, buscarEntidade(this.estado, s.entidadeId), { identidade: p.identidade, sessaoId: s.sessaoId, ficha: p.ficha, destino, chegada, instancia })); // D-169
   }
@@ -618,6 +618,7 @@ export class SalaMundo extends SalaDeAcampamentos {
       case 'acampar':
       case 'manter':
       case 'fila': case 'acampamento': this.acaoDeAcampamento(s, e, p, b, acao); break;
+      case 'acampamentos': this.painelDeAcampamentos(s, e, p, acao); break; // D-218
       case 'missao':
         if (b && atenderMissao(b, acao)) {
           const ator = b.encontro?.protegido;

@@ -19,6 +19,8 @@ import { ticksDe } from '../core/tempo';
 import { novoObjeto } from '../world/objeto-novo';
 
 import { largarDropDoSelo, limparDropsAusentes, lootDaIncursao } from './loot-de-selo';
+import { registrarGolpeNoAcampamento } from './painel-acampamentos';
+import { pvpEm } from '../modos/regras-por-zona';
 import { ALCANCE_DA_FOGUEIRA, chanceDeAfastar, recuaDaFogueira } from './repulsao-fogueira';
 
 type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
@@ -28,11 +30,14 @@ function atualizarCirculo(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaq
   if (a.dia !== dia) { a.dia = dia; a.circulo = 12 + (a.grau ?? 0); }
 }
 
-export function atingirDefesa(a: AcampamentoDaFicha, selo: SeloAtivo | undefined, nivel: number, jogador = false): boolean {
+/** D-218: `agora` anota o golpe na investida do acampamento (o painel Acampamentos mostra o ataque e a projeção). */
+export function atingirDefesa(a: AcampamentoDaFicha, selo: SeloAtivo | undefined, nivel: number, jogador = false, agora?: number): boolean {
   const fatorPvp = jogador ? 0.5 : 1;
   if ((a.circulo ?? 0) > 0) {
     const desgaste = Math.min(3, Math.max(1, Math.ceil(nivel / 8)));
-    a.circulo = Math.max(0, (a.circulo ?? 0) - desgaste * fatorPvp);
+    const antes = a.circulo ?? 0;
+    a.circulo = Math.max(0, antes - desgaste * fatorPvp);
+    if (agora !== undefined) registrarGolpeNoAcampamento(a, agora, antes - a.circulo);
     return true;
   }
   if (!selo || selo.vida <= 0) return false;
@@ -40,7 +45,9 @@ export function atingirDefesa(a: AcampamentoDaFicha, selo: SeloAtivo | undefined
   // Cada quarto do nível protegido acrescenta 0,25 de desgaste ao neutro ou 0,5 ao elemental.
   const faixa = Math.max(1, Math.ceil(4 * nivel / regra.nivel));
   const desgaste = faixa * (regra.modo === 'neutra' ? 0.25 : 0.5);
+  const antes = selo.vida;
   selo.vida = Math.max(0, selo.vida - desgaste * fatorPvp);
+  if (agora !== undefined) registrarGolpeNoAcampamento(a, agora, antes - selo.vida);
   return true;
 }
 
@@ -108,7 +115,8 @@ export function simularAusencia(a: AcampamentoDaFicha, agora: number, dono: stri
   a.simuladoAteMs = agora;
 }
 
-export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, a: AcampamentoDaFicha, agora: number, saida: EventoSimulacao[] = [], grupoDoDono?: string | null): void {
+/** D-218: `aliados` são as chaves dos outros personagens da conta do dono (aliados sem precisar de party). */
+export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, fogo: ObjetoNoMundo, a: AcampamentoDaFicha, agora: number, saida: EventoSimulacao[] = [], grupoDoDono?: string | null, aliados: readonly string[] = []): void {
   atualizarCirculo(a, agora, ctx);
   let atual = seloAtual(a, agora);
   a.simuladoAteMs = Math.max(a.simuladoAteMs ?? agora, agora);
@@ -130,9 +138,9 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     const jogadores = estado.entidades.filter(e => e.controlador !== 'ia');
     const proprietario = jogadores.find(e => (e.bolsa?.personagemId || e.id) === dono);
     const grupo = grupoDoDono === undefined ? proprietario?.grupo : grupoDoDono;
-    const aliados = new Set(jogadores.filter(e => e === proprietario || (grupo && e.grupo === grupo)).map(e => e.id));
+    const doLado = new Set(jogadores.filter(e => e === proprietario || (grupo && e.grupo === grupo) || aliados.includes(e.bolsa?.personagemId || e.id)).map(e => e.id));
     for (const aliado of estado.entidades) {
-      if (!aliados.has(aliado.invocacao?.donoId ?? aliado.criatura?.donoId ?? aliado.id) || !vivo(aliado)) continue;
+      if (!doLado.has(aliado.invocacao?.donoId ?? aliado.criatura?.donoId ?? aliado.id) || !vivo(aliado)) continue;
       if (Math.hypot(aliado.px - fogo.x, aliado.py - fogo.y) > (atual.tipo === 'santuario' ? 10 : 6)) continue;
       if (atual.tipo === 'eclipse') {
         aplicarEfeito(estado, ctx, aliado, construirEfeito('bonus_dano', { duracaoMs: 1100, pct: 25 }), { id: 'selo:' + fogo.objetoId, x: fogo.x, y: fogo.y }, null, saida);
@@ -150,7 +158,8 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   for (const e of estado.entidades) {
     if (!vivo(e) || e.invocacao || e.criatura?.donoId) continue;
     const jogador = e.controlador !== 'ia';
-    if (jogador && (!e.agressaoAcampamento || e.agressaoAcampamento.objetoId !== fogo.objetoId || estado.tick - e.agressaoAcampamento.tick > ticksDe(2000) || aliadoDoEscudo(estado, fogo, e))) continue;
+    // D-218: entre jogadores, o acampamento só revida (e só é atacado) onde há PvP.
+    if (jogador && (!pvpEm(ctx.modo, fogo) || !e.agressaoAcampamento || e.agressaoAcampamento.objetoId !== fogo.objetoId || estado.tick - e.agressaoAcampamento.tick > ticksDe(2000) || aliadoDoEscudo(estado, fogo, e))) continue;
     if (!jogador && e.bolsa) continue;
     const d = Math.hypot(e.px - fogo.x, e.py - fogo.y);
     if (d > raio) continue;
@@ -171,7 +180,7 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
       }
     }
     if (jogador || recuaDaFogueira(e, fogo, estado.tick)) continue;
-    if (d <= 4 && atingirDefesa(a, selo, e.nivel)) {
+    if (d <= 4 && atingirDefesa(a, selo, e.nivel, false, agora)) {
       fogo.impactoRunicoTick = estado.tick;
       const borda = Math.min(3, d * 0.85) / Math.max(d, 0.01);
       saida.push({ t: 'investidaNoEscudo', tick: estado.tick, fonteId: e.id,
@@ -184,12 +193,13 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (d <= 2 && fogoAceso(fogo, estado.tick)) {
       fogo.valor = -1;
       a.acesoAteMs = Math.max(1, agora);
+      registrarGolpeNoAcampamento(a, agora, 0); // D-218: o fogo apagado também é ataque
       continue;
     }
     const temSaque = a.caixa.itens.length || a.compartilhado?.bau.itens.length;
-    if (d <= 2 && temSaque) saquear(a, agora, ctx);
+    if (d <= 2 && temSaque) { saquear(a, agora, ctx); registrarGolpeNoAcampamento(a, agora, 0); }
     else if (d > 2 && (temSaque || fogoAceso(fogo, estado.tick) || selo || a.circulo) && !e.ia?.alvoId && !e.caminho.length) planejarCaminho(e, fogo, ctx, estado.tick, []);
 
   }
-  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: raioDoAcampamento(a, ctx.balance.mundo.acampamento.party) };
+  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: raioDoAcampamento(a, ctx.balance.mundo.acampamento.party), ...(aliados.length && { aliados: [...aliados] }) };
 }

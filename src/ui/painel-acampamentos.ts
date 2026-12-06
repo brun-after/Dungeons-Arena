@@ -1,0 +1,122 @@
+// O painel Acampamentos (06/12/2026, D-218), no lugar do botão Acampar: montar um acampamento aqui e, para cada um do
+// jogador, a saúde (o círculo e o selo), o fogo, se está sob ataque e quanto aguenta no ritmo de agora, e a ida direta
+// por fragmentos de portal. Aberto, pede o resumo de novo a cada `RELEITURA_MS` (o ataque muda rápido). A sala
+// confere tudo (os fragmentos, o acampamento, a dungeon).
+
+import { t } from '../i18n';
+import type { AcaoDoMundo } from '../mundo/acoes';
+import type { AvisoDoMundo } from '../mundo/avisos';
+import type { ResumoDeAcampamento } from '../mundo/painel-acampamentos';
+import { SELOS } from '../mundo/selos';
+import { botao, dialogo, paragrafo, type Dialogo } from './mundo-dialogos';
+
+const RELEITURA_MS = 2000;
+
+export interface OpcoesDoPainelDeAcampamentos {
+  enviar: (acao: AcaoDoMundo) => void;
+  nomeDaRegiao: (id: string) => string;
+  /** Quantos fragmentos de portal há na mochila agora. */
+  fragmentos: () => number;
+  /** Quantos a ida custa (`portalTemporario.fragmentosAcampamento`). */
+  custo: number;
+  /** A região onde o jogador está (null numa dungeon), para o « você está aqui ». */
+  regiaoAqui: () => string | null;
+  /** Dá para acampar aqui (a região aberta). */
+  podeAcampar: () => boolean;
+}
+
+export interface PainelDeAcampamentos {
+  botao: HTMLButtonElement;
+  receber: (a: Extract<AvisoDoMundo, { tipo: 'acampamentos' }>) => void;
+}
+
+/** O tempo em « 1 min 20 s » ou « 45 s ». */
+export function tempoCurto(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000));
+  const min = Math.floor(s / 60);
+  return min > 0 ? `${String(min)} min${s % 60 ? ` ${String(s % 60)} s` : ''}` : `${String(s)} s`;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  e.className = classe;
+  e.textContent = texto;
+  return e;
+}
+
+function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos): HTMLElement {
+  const c = el('section', `cartao-acampamento${r.atacado ? ' atacado' : ''}`);
+  c.append(el('h3', 'subtitulo-modal', `${o.nomeDaRegiao(r.regiao)} (${String(r.x)}, ${String(r.y)})`));
+  if (r.barraca) c.append(paragrafo(t('acampamentos.barraca')));
+  else {
+    const barra = el('div', 'saude-acampamento');
+    barra.setAttribute('role', 'meter');
+    barra.setAttribute('aria-valuemin', '0');
+    barra.setAttribute('aria-valuemax', '100');
+    barra.setAttribute('aria-valuenow', String(r.saudePct));
+    const cheio = el('span', 'saude-cheia');
+    cheio.style.width = `${String(Math.max(0, Math.min(100, r.saudePct)))}%`;
+    barra.append(cheio, el('span', 'saude-texto', t('acampamentos.saude', { pct: r.saudePct })));
+    const detalhes = [
+      t('acampamentos.circulo', { atual: r.circulo, max: r.circuloMax }),
+      r.selo ? t('acampamentos.selo', { nome: SELOS[r.selo.tipo].nome.split(' · ')[0] ?? r.selo.tipo, vida: r.selo.vida, max: r.selo.vidaMax }) : t('acampamentos.semSelo'),
+      t(r.aceso ? 'acampamentos.aceso' : 'acampamentos.apagado'),
+    ];
+    c.append(barra, paragrafo(detalhes.join(' · '), 'detalhe-acampamento'));
+    const estado = r.atacado ? (r.resisteMs === 0 ? t('acampamentos.caiu') : r.resisteMs !== null ? `${t('acampamentos.atacado')} · ${t('acampamentos.resiste', { tempo: tempoCurto(r.resisteMs) })}` : t('acampamentos.atacado')) : t('acampamentos.calmo');
+    const linha = paragrafo(estado, r.atacado ? 'alerta-acampamento' : 'detalhe-acampamento');
+    if (r.atacado) linha.setAttribute('role', 'alert');
+    c.append(linha);
+  }
+  const tem = o.fragmentos();
+  if (o.regiaoAqui() === r.regiao) c.append(paragrafo(t('acampamentos.aqui'), 'detalhe-acampamento'));
+  else {
+    const ir = botao(t('acampamentos.ir', { n: o.custo }), () => { o.enviar({ a: 'acampamentos', op: 'ir', regiao: r.regiao }); }, tem < o.custo);
+    ir.title = t('acampamentos.irDica', { tem });
+    c.append(ir);
+  }
+  return c;
+}
+
+export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): PainelDeAcampamentos {
+  let aberto: Dialogo | null = null;
+  let relogio: ReturnType<typeof setInterval> | null = null;
+  let ultimo: ResumoDeAcampamento[] | null = null;
+  const pedir = () => { o.enviar({ a: 'acampamentos', op: 'ver' }); };
+  const parar = () => {
+    if (relogio) clearInterval(relogio);
+    relogio = null;
+    aberto = null;
+  };
+  const desenhar = () => {
+    if (!aberto) return;
+    const acampar = botao(t('acampamentos.acampar'), () => { o.enviar({ a: 'acampar' }); setTimeout(pedir, 300); }, !o.podeAcampar());
+    acampar.title = t('acampamentos.acamparDica');
+    const lista = el('div', 'lista-acampamentos');
+    if (!ultimo) lista.append(paragrafo(t('acampamentos.carregando')));
+    else if (ultimo.length === 0) lista.append(paragrafo(t('acampamentos.vazio')));
+    else for (const r of ultimo) lista.append(cartao(r, o));
+    aberto.corpo.replaceChildren(acampar, lista);
+  };
+  const abrir = () => {
+    if (aberto) return;
+    const d = dialogo(t('acampamentos.titulo'), parar);
+    d.el.classList.add('painel-acampamentos');
+    aberto = d;
+    // O diálogo fechado por outro caminho (a cena desmontou) também para a releitura.
+    d.el.addEventListener('close', parar);
+    desenhar();
+    pedir();
+    relogio = setInterval(() => { if (aberto?.el.isConnected) pedir(); else parar(); }, RELEITURA_MS);
+  };
+  const b = botao(t('acampamentos.botao'), abrir, false, 'botao-cabecalho');
+  b.title = t('acampamentos.dica');
+  return {
+    botao: b,
+    receber: (a) => {
+      if (!a.resumo) return;
+      ultimo = a.resumo;
+      desenhar();
+    },
+  };
+}
