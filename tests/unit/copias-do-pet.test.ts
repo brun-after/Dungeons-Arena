@@ -83,14 +83,14 @@ describe('as cópias da fera na ultimate (D-204)', () => {
   it('a ultimate que invocava duas criaturas traz duas cópias da fera ativa, pelo mesmo tempo', () => {
     const c = cena('urso');
     const bolsa = obter(c.j.bolsa);
-    const comPapel = (p: string, fora?: string) => obter([...CONTEUDO.definicoes.values()].find((d) => d.base.papel === p && d.base.id !== fora && !d.base.tags.includes('ultimate') && !d.interna)?.base.id);
-    bolsa.barra[0] = comPapel('dano');
-    bolsa.barra[1] = comPapel('invocacao');
-    expect(ultimateDe(ctx, c.j)?.id).toBe('ult_exercito_em_furia');
+    // Marco 59 (D-214): a Matilha que segura (Garras cegantes + Tempestade de penas) traz duas cópias da fera.
+    bolsa.barra[0] = 'garras_cegantes';
+    bolsa.barra[1] = 'tempestade_de_penas';
+    expect(ultimateDe(ctx, c.j)?.id).toBe('ult_matilha_que_segura');
     const o = c.orc(c.j.x + 2, c.j.y);
     c.j.cargaUltimate = ctx.balance.ultimate.max;
     c.j.mana = c.j.manaMax = 999;
-    c.passo([{ t: 'usarUltimate', alvo: o.id }], 1500);
+    c.passo([{ t: 'usarUltimate', alvo: o.id }], 4000);
     const copias = c.estado.entidades.filter((e) => vivo(e) && ehCopiaDoPet(e));
     expect(copias).toHaveLength(2);
     for (const e of copias) {

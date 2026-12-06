@@ -117,8 +117,10 @@ export class Animacoes {
 
   tocar(a: Animacao, agoraMs: number): void {
     if (this.vivas.length >= this.limite) {
-      const i = this.vivas.findIndex((v) => v.a.enfeite);
-      this.vivas.splice(i >= 0 ? i : 0, 1);
+      // Marco 59 (06/12/2026): sai primeiro o que já começou (o agendado, como a etapa de uma ultimate, espera a vez).
+      let i = this.vivas.findIndex((v) => v.a.enfeite && v.inicio <= agoraMs);
+      if (i < 0) i = this.vivas.findIndex((v) => v.inicio <= agoraMs);
+      this.vivas.splice(Math.max(0, i), 1);
     }
     this.vivas.push({ a, inicio: agoraMs + (a.atrasoMs ?? 0) });
   }

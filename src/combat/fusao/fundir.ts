@@ -8,7 +8,8 @@ import type { Elemento } from '../elementos';
 import { ENTREGA_PADRAO, lerEntrega, type Entrega } from '../entrega/tipos';
 import { GRAUS, type DefinicaoHabilidade, type Grau, type Habilidade } from '../habilidades';
 import { encontroDosIngredientes } from './encontros';
-import { encontro, familiaDaParte, tracoDe, type Fenomeno } from './fenomenos';
+import { familiaDaParte, type Fenomeno } from './fenomenos';
+import { fenomenoDoPar } from './doacoes';
 import { construirEfeito, type EfeitoCanonico } from '../registro-efeitos';
 import { chaveDoPar, type Assinatura, type TipoPar } from './catalogo';
 import { lerIdDaFusao, type Receita } from './receita';
@@ -110,16 +111,16 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const eco = defs[2] ? familiaDaParte(defs[2]) : undefined;
   const autoral = dForma && encontroDosIngredientes(dNucleo, dForma);
   const assinatura = m.assinatura ?? (!autoral && dForma ? assinaturaPara(ctx.conteudo.alquimia.assinaturas, [dNucleo.nucleo ?? '', dForma.nucleo ?? '']) : null);
-  const par = dForma && (autoral ?? assinatura?.fenomeno ?? encontro(familiaDaParte(dNucleo), familiaDaParte(dForma)));
+  // Marco 59 (06/12/2026, D-214): fora dos encontros autorais e das assinaturas, o par é uma doação (doacoes.ts): uma
+  // parte conduz e a outra doa o que cabe no quadro dela (o corpo, o caminho, a chegada, o alvo, o retorno).
+  const doado = dForma && !autoral && !assinatura?.fenomeno ? fenomenoDoPar(dNucleo, dForma) : undefined;
+  const par = dForma && (autoral ?? assinatura?.fenomeno ?? doado?.fenomeno);
   const desenho = defs.length === 3 && m.assinatura ? m.assinatura.fenomeno : par;
-  const luz = dForma && [dNucleo, dForma].some(d => d.base.id === 'explosao_sagrado')
-    && [dNucleo, dForma].some(d => d.nucleo === 'investida');
-  const elemento = luz ? 'sagrado' : nucleo.elemento ?? m.elementos[0] ?? null;
-  const materia = m.pares[0] ? ctx.conteudo.alquimia.pares.get(m.pares[0].chave)?.nome : elemento && ctx.conteudo.alquimia.nomes.elemento[elemento];
-  const nomeDoPar = luz ? 'Passagem do Alvorecer' : desenho ? desenho.nome + (materia && !autoral && !assinatura ? ` · ${materia}` : '') : `${nucleo.nome} · ${ctx.conteudo.itens.get(receita.material ?? '')?.nome ?? ''}`;
+  const corpoDoado = doado && desenho === doado.fenomeno ? doado.elementoDoCorpo : undefined;
+  const elemento = corpoDoado && corpoDoado !== 'fisico' ? corpoDoado : nucleo.elemento ?? m.elementos[0] ?? null;
+  const nomeDoPar = desenho ? desenho.nome : `${nucleo.nome} · ${ctx.conteudo.itens.get(receita.material ?? '')?.nome ?? ''}`;
   const nome = eco && !m.assinatura ? nomeDoPar + " · " + (defs[2]?.base.nome ?? eco) : nomeDoPar;
-  const traco = dForma && !autoral && !assinatura && !luz ? tracoDe(dNucleo, dForma) : undefined;
-  const fenomeno: Fenomeno | undefined = desenho && { ...desenho, nome, ...(traco && { traco }), ...(luz && { texto: 'Seu corpo vira um risco de luz durante o avanço. O clarão irrompe no ponto em que você volta a tomar forma.' }), ...(eco && !m.assinatura && { eco }) };
+  const fenomeno: Fenomeno | undefined = desenho && { ...desenho, nome, ...(eco && !m.assinatura && { eco }) };
   const entrega = fenomeno && !material?.entrega ? undefined : formaValida(fenomeno ? { ...material?.entrega } : { ...(nucleo.entrega ?? ctx.conteudo.alquimia.formas.get(dNucleo.nucleo ?? '')), ...material?.entrega });
   const efeitos: EfeitoCanonico[] = fenomeno ? [] : nucleo.efeitos.map(e => naFatia(e, fatia));
   if (fenomeno?.efeito && fenomeno.efeito !== 'roubo_de_vida') {
@@ -169,7 +170,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const elementosFusao: ('fisico' | Elemento)[] = [];
   for (const el of [...defs.map((d) => d.base.elemento ?? 'fisico'), ...receita.runas]) if (!elementosFusao.includes(el)) elementosFusao.push(el);
   const saltosBase = fenomeno ? null : nucleo.saltos;
-  const saltosExtra = (traco === 'salto' ? 1 : 0) + (material?.saltos ?? 0) + (assinatura?.saltos ?? 0);
+  const saltosExtra = (fenomeno?.traco === 'salto' ? 1 : 0) + (material?.saltos ?? 0) + (assinatura?.saltos ?? 0);
   const simbolos = defs.map((d) => d.base.icone);
   const iconeMaterial = receita.material && ctx.conteudo.itens.get(receita.material)?.icone;
   if (iconeMaterial) simbolos.push(iconeMaterial);

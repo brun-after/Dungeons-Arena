@@ -36,9 +36,8 @@ import { excedeLimite } from './efeitos-fluxo';
 import { alvosDaForma, celulasDaLinha, deSuporte } from './formas';
 import { quebrarEm } from './quebraveis';
 import { celulaOcupada, chebyshev } from './geometria';
-import { aliadosEmVolta, aplicarImpacto, comPotencia } from './golpe';
-import { aoLancarUltimate } from './ultimates';
-import { raioAreaDaEncarnacao } from './encarnacao-efeitos';
+import { aplicarImpacto } from './golpe';
+import { construirEfeito } from './registro-efeitos';
 import type { Habilidade } from './habilidades';
 import { rampaDeInvocacao } from './invocacoes';
 import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
@@ -337,7 +336,9 @@ export function iniciarAcao(
   const pressa = encadeioDoGuerreiro(estado, ctx, ator, hab);
   // Marco 40 (13/11/2026, D-163): o combo assinado que sai sem conjuração.
   // 14/11/2026 (D-171): o Arqueiro conjura as skills mais rápido (menos que o encadeio do guerreiro).
-  const lancamentoTick = pressao === 'soltar' ? estado.tick : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
+  // Marco 59 (06/12/2026, D-214): a ultimate conjura no tempo dela (o espetáculo tem no mínimo 2 s; nada o encurta).
+  const lancamentoTick = pressao === 'soltar' ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
+    : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.
@@ -597,19 +598,10 @@ function lancar(
   // teleporte de quem conjura também (antes, só saíam a cada alvo atingido: sem ninguém na linha, nada de avanço).
   for (const ef of hab.efeitos) {
     const desloca = ef.em === 'conjurador' && REGISTRO_EFEITOS[ef.tipo].deslocaConjurador;
-    if (aoLancarUltimate(hab.id, ef.tipo)) {
-      if (ef.tipo === 'levantar') continue; // O caído retorna depois da cura coletiva, com 30% dos PV.
-      const destinos = ef.em === 'aliados' ? aliadosEmVolta(estado, ctx, ator) : [ator];
-      const ponto = hab.id === 'ult_peregrino' ? celulaOcupada(ator) : mira;
-      const raioCampo = hab.id === 'ult_santuario' ? Math.max(0, raioAreaDaEncarnacao(ctx, ator, hab, estado.tick).raioArea - 1) : undefined;
-      const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id, acaoId, ...(raioCampo !== undefined && { raioCampo }) };
-      for (const destino of destinos) aplicarEfeito(estado, ctx, destino, comPotencia(ef, fonte.potencia), origem, ponto, saida);
-      continue;
-    }
     if ((!REGISTRO_EFEITOS[ef.tipo].aoLancar || chegaDepois(hab, ef)) && !desloca && !ehRetorno(ef)) continue; // D-212: o portador solta na chegada
     // Marco 24: a fase guarda o alvo da ação (o resto do lançamento cai em quem conjura, na célula mirada).
     // `em: conjurador` guarda a célula de onde quem lançou saiu (o eco do Piscar); a fase herda as variantes de agora.
-    if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' || ef.ref === 'ult_cometa_1' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);
+    if (REGISTRO_EFEITOS[ef.tipo].fluxo === 'fase' && ef.ref) agendarFase(estado, ator, chaveDoAtor(ctx, ator, ef.ref, estado.tick), ef.em === 'conjurador' ? celulaOcupada(ator) : (alvo ?? mira), ef.duracaoMs);
     // D-125: quem avança sobre um alvo vai até onde ele está agora (ele pode ter andado durante a conjuração).
     // Marco 40 (13/11/2026, D-161): o retorno de quem conjura guarda a célula de partida (a Investida do Duelista).
     else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: partida.x, y: partida.y }, mira, saida);
@@ -788,6 +780,8 @@ export function usarUltimate(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
   }
   if (!iniciarAcao(estado, ctx, ator, u.id, alvo, saida, true) || !ator.acao) return false;
   ator.cargaUltimate = 0;
+  // Marco 59 (05/12/2026, D-214): o círculo abre e quem conjura não leva dano no primeiro segundo da ultimate.
+  aplicarEfeito(estado, ctx, ator, construirEfeito('imune_dano', { duracaoMs: ctx.balance.ultimate.imuneMs }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: u.id }, null, saida);
   saida.push({ t: 'ultimateUsada', tick: estado.tick, id: ator.id, ultimateId: u.id, acaoId: ator.acao.acaoId });
   return true;
 }

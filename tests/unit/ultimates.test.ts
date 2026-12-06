@@ -1,9 +1,12 @@
 // Marco 24 (24/10/2026, D-094): a ultimate do par das teclas 1 e 2, o medidor de carga e os ganhos de cada classe.
 // Marco 40 (13/11/2026, D-160): a ultimate vem da família dos papéis das duas skills do par.
+// Marco 59 (06/12/2026, D-214): cada classe tem uma ultimate própria por par de skills de classe (sem ordem), com o
+// círculo de conjuração, no mínimo 2 s de espetáculo, 1 s sem levar dano, o tamanho pelo nível e a variação pelo estilo.
 import { describe, expect, it } from 'vitest';
 import { cargaDaClasse, cargaDe, somarCarga, ultimateDe } from '../../src/combat/carga-ultimate';
-import { chaveDosPapeis } from '../../src/combat/ultimates';
-import type { Papel } from '../../src/combat/eixos';
+import { chaveDoPar, duracaoDaUltimate, rankDaUltimate } from '../../src/combat/ultimates';
+import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { chaveDoAtor } from '../../src/combat/perfil';
 import { lerComando } from '../../src/arena/protocolo';
 import { criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -31,18 +34,62 @@ function cena(classe = 'guerreiro') {
 }
 
 describe('ultimate do par (D-094)', () => {
-  it('as duas skills iniciais formam a família dos papéis delas, em qualquer ordem', () => {
+  it('as duas skills iniciais formam a ultimate da classe, em qualquer ordem', () => {
     for (const c of CONTEUDO.classes.values()) {
       const { ctx, j } = cena(c.id);
-      const [a, b] = c.iniciais.map((id) => obter(CONTEUDO.definicoes.get(obter(id))?.base.papel, id));
+      const [a, b] = c.iniciais.map((id) => obter(id));
       const u = obter(ultimateDe(ctx, j), c.id);
-      expect(chaveDosPapeis(u.papeis[0], u.papeis[1])).toBe(chaveDosPapeis(obter(b), obter(a)));
+      expect(u.classe).toBe(c.id);
+      expect(chaveDoPar(u.par[0], u.par[1])).toBe(chaveDoPar(obter(b), obter(a)));
+      const bolsa = obter(j.bolsa);
+      [bolsa.barra[0], bolsa.barra[1]] = [bolsa.barra[1] ?? null, bolsa.barra[0] ?? null];
+      expect(ultimateDe(ctx, j)?.id).toBe(u.id);
     }
   });
 
-  it('as 21 famílias cobrem todos os pares de papéis, uma por par', () => {
-    const chaves = [...CONTEUDO.ultimates.values()].map((u) => chaveDosPapeis(u.papeis[0], u.papeis[1]));
-    expect(new Set(chaves).size).toBe(21);
+  it('cada classe tem uma ultimate por par das suas skills de classe (102 ao todo, com o Alquimista)', () => {
+    let total = 0;
+    for (const c of CONTEUDO.classes.values()) {
+      const n = c.exclusivas.length;
+      const minhas = [...CONTEUDO.ultimates.values()].filter((u) => u.classe === c.id);
+      expect(minhas.length, c.id).toBe((n * (n - 1)) / 2);
+      expect(new Set(minhas.map((u) => chaveDoPar(u.par[0], u.par[1]))).size, c.id).toBe(minhas.length);
+      for (const u of minhas) for (const s of u.par) expect(c.exclusivas, u.id).toContain(s);
+      total += minhas.length;
+    }
+    expect(total).toBe(102);
+  });
+
+  it('o espetáculo dura no mínimo 2 s e as etapas são internas', () => {
+    const { ctx } = cena();
+    for (const u of CONTEUDO.ultimates.values()) {
+      const def = obter(CONTEUDO.definicoes.get(u.id), u.id);
+      expect(duracaoDaUltimate(def), u.id).toBeGreaterThanOrEqual(ctx.balance.ultimate.duracaoMinMs);
+      for (const e of def.base.efeitos) if (e.tipo === 'fase') expect(CONTEUDO.definicoes.get(obter(e.ref))?.interna, obter(e.ref)).toBe(true);
+    }
+  });
+
+  it('cada ultimate tem uma leitura para cada estilo da sua classe', () => {
+    for (const u of CONTEUDO.ultimates.values()) {
+      const estilos = (CONTEUDO.estilos.get(u.classe) ?? []).map((e) => e.id).sort();
+      const def = obter(CONTEUDO.definicoes.get(u.id));
+      expect(Object.keys(def.leituras ?? {}).sort(), u.id).toEqual(estilos);
+    }
+  });
+
+  it('o nível sobe o rank da ultimate: maior e mais forte', () => {
+    const { ctx, j } = cena('mago');
+    const u = obter(ultimateDe(ctx, j));
+    const r = ctx.balance.ultimate.nivelPorRank;
+    expect(rankDaUltimate(r, 1)).toBe(1);
+    expect(rankDaUltimate(r, obter(r.at(-1)))).toBe(r.length);
+    j.nivel = 1;
+    const baixa = obter(resolverHabilidade(ctx, chaveDoAtor(ctx, j, u.id, 0)));
+    j.nivel = obter(r.at(-1));
+    const alta = obter(resolverHabilidade(ctx, chaveDoAtor(ctx, j, u.id, 0)));
+    expect(baixa.rank).toBe(1);
+    expect(alta.rank).toBe(r.length);
+    expect(alta.raioArea).toBeGreaterThan(baixa.raioArea);
   });
 
   it('sem par nas teclas 1 e 2, ou com o medidor vazio, recusa', () => {
@@ -56,8 +103,8 @@ describe('ultimate do par (D-094)', () => {
     expect(j.cargaUltimate).toBe(100);
   });
 
-  it('com o medidor cheio, a ultimate sai, zera o medidor e não enche com o próprio golpe', () => {
-    const { ctx, j, eventos, tick } = cena();
+  it('com o medidor cheio, a ultimate sai, zera o medidor, dá 1 s sem dano e não enche com o próprio golpe', () => {
+    const { ctx, estado, j, eventos, tick } = cena();
     const u = obter(ultimateDe(ctx, j));
     j.cargaUltimate = ctx.balance.ultimate.max;
     j.autoAtaque = false;
@@ -65,7 +112,10 @@ describe('ultimate do par (D-094)', () => {
     expect(eventos.find((e) => e.t === 'acaoIniciada')).toMatchObject({ habilidadeId: u.id });
     expect(eventos.find((e) => e.t === 'ultimateUsada')).toMatchObject({ id: 'j', ultimateId: u.id });
     expect(cargaDe(j)).toBe(0);
-    for (let i = 0; i < 120; i++) tick();
+    // Marco 59: o primeiro segundo é sem dano.
+    const imune = obter(j.efeitos.find((e) => e.tipo === 'imune_dano'));
+    expect((imune.ateTick - estado.tick) * DT_MS).toBeGreaterThanOrEqual(ctx.balance.ultimate.imuneMs - DT_MS);
+    for (let i = 0; i < 200; i++) tick();
     expect(eventos.some((e) => e.t === 'impacto' && e.habilidadeId.startsWith(u.id))).toBe(true);
     expect(cargaDe(j)).toBe(0);
     // A ultimate não fica na barra: pedi-la como habilidade comum é recusado.
@@ -102,16 +152,15 @@ describe('ultimate do par (D-094)', () => {
     expect(cargaDe(j)).toBeGreaterThanOrEqual(ctx.balance.ultimate.classe.furiaCheia.valor);
   });
 
-  it('cada uma das 21 famílias sai e acerta (ou age) sem quebrar a simulação, em todas as classes', () => {
+  it('cada uma das 102 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
     const falhas: string[] = [];
-    const comPapel = (p: Papel, fora?: string) => obter([...CONTEUDO.definicoes.values()].find((d) => d.base.papel === p && d.base.id !== fora && !d.base.tags.includes('ultimate') && !d.interna)?.base.id, p);
-    for (const u of CONTEUDO.ultimates.values()) for (const classe of CONTEUDO.classes.keys()) {
-      const { ctx, j, eventos, tick } = cena(classe);
+    for (const u of CONTEUDO.ultimates.values()) {
+      const { ctx, j, eventos, tick } = cena(u.classe);
       const bolsa = obter(j.bolsa);
-      bolsa.barra[0] = comPapel(u.papeis[0]);
-      bolsa.barra[1] = comPapel(u.papeis[1], bolsa.barra[0]);
+      bolsa.barra[0] = u.par[1];
+      bolsa.barra[1] = u.par[0];
       if (ultimateDe(ctx, j)?.id !== u.id) {
-        falhas.push(`${u.id}/${classe}: o par não forma a família`);
+        falhas.push(`${u.id}: o par não forma a ultimate`);
         continue;
       }
       j.cargaUltimate = ctx.balance.ultimate.max;
@@ -120,12 +169,12 @@ describe('ultimate do par (D-094)', () => {
       j.autoAtaque = false;
       tick({ t: 'usarUltimate', alvo: 'b' });
       if (!eventos.some((e) => e.t === 'ultimateUsada')) {
-        falhas.push(`${u.id}/${classe}: ${JSON.stringify(eventos.find((e) => e.t === 'acaoRecusada'))}`);
+        falhas.push(`${u.id}: ${JSON.stringify(eventos.find((e) => e.t === 'acaoRecusada'))}`);
         continue;
       }
       for (let i = 0; i < 600; i++) tick();
       const agiu = eventos.some((e) => (e.t === 'impacto' || e.t === 'efeitoAplicado' || e.t === 'invocou') && e.tick > 0);
-      if (!agiu) falhas.push(`${u.id}/${classe}: sem impacto nem efeito`);
+      if (!agiu) falhas.push(`${u.id}: sem impacto nem efeito`);
     }
     expect(falhas).toEqual([]);
   });

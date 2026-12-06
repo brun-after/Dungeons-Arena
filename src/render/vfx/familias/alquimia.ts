@@ -154,32 +154,6 @@ const CIRCULOS: Readonly<Record<Exclude<Extract<AssinaturaVisual, `circulo_${str
   }, [em({ textura: 'folha', quantidade: 3, vidaMs: [600, 900], velocidade: [20, 60], direcao: 'cima', gravidade: -10, escala: [0.3, 0.2], alpha: [1, 0], raio: 8, cor: 0x9ad07a, giro: [-3, 3] })]),
 };
 
-const ETAPAS: Readonly<Record<'etapa_chuva_de_frascos' | 'etapa_elixir_volatil' | 'etapa_muralha_de_sal', DefAssinatura>> = {
-  // Os frascos caem em arco sobre a área e quebram.
-  etapa_chuva_de_frascos: {
-    familia: 'veneno',
-    impacto: [cacos(4), respingos(5)],
-    naArea: (c, a) => {
-      a.celulas.slice(0, 9).forEach((p, k) => { cair(c, p, 'frasco', a.cor, { altura: 4, ms: 280, tamanho: 0.6, atrasoMs: k * 45, aoChegar: () => { c.particulas.emitirLista([cacos(3), respingos(3)], p.x, p.y, a.cor); } }); });
-    },
-  },
-  // O frasco estoura no alto e a névoa clara desce.
-  etapa_elixir_volatil: {
-    familia: 'luz',
-    impacto: [nevoa(3, { cor: 0xe8fff0 }), cintilar(4)],
-    emSi: (c, s) => {
-      cair(c, s.pos, 'frasco', 0xc8ffe0, { altura: 2.5, ms: 260, tamanho: 0.7, aoChegar: () => { clarao(c, s.pos, 0xc8ffe0, 1.6, 240); } });
-    },
-  },
-  // Os cristais de sal brotam em volta dos aliados.
-  etapa_muralha_de_sal: {
-    familia: 'terra',
-    impacto: [em({ textura: 'gelo', quantidade: 5, vidaMs: [500, 800], velocidade: [40, 100], direcao: 'cima', gravidade: 300, escala: [0.35, 0.2], alpha: [1, 0], raio: 6, cor: 0xf4f0e8, giro: [-4, 4] })],
-    emSi: (c, s) => {
-      orbitar(c, () => c.ondeEsta(s.id) ?? s.pos, 'gelo', 0xf4f0e8, { n: 6, raio: 0.8, ms: 900, voltas: 0.25, tamanho: 0.6 });
-    },
-  },
-};
-
 /** As assinaturas do Alquimista, uma por nome da lista fechada. */
-export const ALQUIMIA_VFX = { ...FRASCOS, ...CIRCULOS, ...ETAPAS };
+// Marco 59 (06/12/2026, D-214): as etapas do veículo saíram; a ultimate do Alquimista é a do par (render/vfx/ultimates).
+export const ALQUIMIA_VFX = { ...FRASCOS, ...CIRCULOS };

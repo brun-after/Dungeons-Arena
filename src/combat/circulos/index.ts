@@ -43,11 +43,11 @@ export function celulaDoCirculoMirado(estado: EstadoJogo, ctx: ContextoSimulacao
 }
 
 /**
- * A ultimate do Alquimista (o veículo com `circulos`): a Transmutação Total libera todos os círculos dele duas vezes
+ * A ultimate do Alquimista (a regra da classe com `circulos`, marco 59): a Transmutação Total libera todos os círculos dele duas vezes
  * seguidas (o eco volta ao chão com a mesma carga e mistura e libera `segundaMs` depois) e abre o Círculo Maior.
  */
 export function aoUsarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, saida: EventoSimulacao[]): void {
-  const maior = ctx.conteudo.veiculos.get(ator.classeId ?? '')?.circulos;
+  const maior = ctx.conteudo.ultimatesDaClasse.get(ator.classeId ?? '')?.circulos;
   if (!maior) return;
   ator.alquimia = { ...ator.alquimia, maiorAteTick: estado.tick + ticksDe(maior.maiorMs) };
   const segunda = estado.tick + Math.max(1, ticksDe(regrasDosCirculos(ctx).transmutacaoTotal.segundaMs));

@@ -76,11 +76,6 @@ describe('as promessas das leituras (D-161)', () => {
     expect(ecos(comBuffsDeLeitura(j, nova, 0))).toBe(ecos(nova) + 1);
   });
 
-  it('o Exército em fúria marca as invocações para explodir ao cair; a fusão área + alvos salta', () => {
-    expect(hab('ult_exercito_em_furia').efeitos.some((e) => e.tipo === 'explodir_ao_cair' && e.em === 'aliados')).toBe(true);
-    expect(hab('ult_aniquilacao#fogo6.gelo3*area.alvos6!fogo6').saltos?.quantidade).toBe(1);
-  });
-
   it('a Mortalha do Ceifador vira sombra quando o escudo quebra', () => {
     const { estado, j } = cena();
     const ef = obter(hab('mortalha_funebre^ecoar10&ceifador10').efeitos.find((e) => e.tipo === 'escudo' && e.interno));

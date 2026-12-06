@@ -3,7 +3,7 @@
 // - a skill comum é um selo: o anel duplo com as marcas dos quatro cantos, o glifo do núcleo no centro (o que a skill
 //   faz) e a runa do elemento no medalhão (de que ela é feita). Cada par núcleo × elemento é um sigilo único;
 // - a ultimate é um selo maior: a estrela de oito pontas dentro do anel, com o glifo da família, em ouro.
-// Os ids são `sig_<nucleo>_<elemento>` e `sig_ult_<familia>`. Dado puro (sem DOM): a interface monta o SVG.
+// Os ids são `sig_<nucleo>_<elemento>` e `sig_ult_<glifo>__<classe>_<n>` (marco 59). Dado puro (sem DOM): a interface monta o SVG.
 
 const NUCLEOS: Readonly<Record<string, string>> = {
   projetil: '<path d="M15 33 33 15"/><path d="M25 15h8v8"/><path d="M17 25l6 6"/>',
@@ -79,13 +79,27 @@ const OURO = '#e8c06a';
 
 export const PREFIXO_SIGILO = 'sig_';
 export const idDoSigilo = (nucleo: string, elemento: string | null | undefined): string => `${PREFIXO_SIGILO}${nucleo}_${elemento ?? 'fisico'}`;
-export const idDoSigiloDaUltimate = (familia: string): string => `${PREFIXO_SIGILO}${familia}`;
+// Marco 59 (06/12/2026, D-214): a ultimate é por par, então o sigilo dela é o glifo, o anel na cor da classe e as
+// contas da ordem (a 1ª, 2ª... ultimate da classe com aquele glifo): `sig_ult_<glifo>__<classe>_<n>`.
+const CLASSES: Readonly<Record<string, string>> = {
+  guerreiro: '#e0604a', mago: '#6fa8ff', arqueiro: '#9ccc65', necromante: '#9b7be0', aventureiro: '#e8c06a', alquimista: '#4fd1c5',
+};
+const MAX_ORDEM = 6;
+export const idDoSigiloDaUltimate = (glifo: string, classe: string, ordem: number): string =>
+  `${PREFIXO_SIGILO}${glifo}__${classe}_${String(ordem)}`;
+
+type Partes = { ultimate: string; classe: string; ordem: number } | { nucleo: string; elemento: string };
 
 /** As partes de um id de sigilo (null: não é sigilo válido). */
-function partes(id: string): { ultimate: string } | { nucleo: string; elemento: string } | null {
+function partes(id: string): Partes | null {
   if (!id.startsWith(PREFIXO_SIGILO)) return null;
   const resto = id.slice(PREFIXO_SIGILO.length);
-  if (resto in ULTIMATES) return { ultimate: resto };
+  const u = /^(ult_[a-z_]+)__([a-z]+)_(\d)$/.exec(resto);
+  if (u) {
+    const [, glifo = '', classe = '', n = '0'] = u;
+    const ordem = Number(n);
+    return glifo in ULTIMATES && classe in CLASSES && ordem >= 1 && ordem <= MAX_ORDEM ? { ultimate: glifo, classe, ordem } : null;
+  }
   const corte = resto.lastIndexOf('_');
   const nucleo = resto.slice(0, corte);
   const elemento = resto.slice(corte + 1);
@@ -99,8 +113,16 @@ export function ehSigilo(v: unknown): v is string {
 /** Todos os sigilos possíveis (para os testes e para a galeria). */
 export const IDS_SIGILO: readonly string[] = [
   ...Object.keys(NUCLEOS).flatMap((n) => Object.keys(ELEMENTOS).map((e) => idDoSigilo(n, e))),
-  ...Object.keys(ULTIMATES).map(idDoSigiloDaUltimate),
+  ...Object.keys(ULTIMATES).flatMap((g) =>
+    Object.keys(CLASSES).flatMap((c) => Array.from({ length: MAX_ORDEM }, (_, i) => idDoSigiloDaUltimate(g, c, i + 1)))),
 ];
+
+/** As contas da ordem, no pé do anel. */
+function contas(ordem: number, cor: string): string {
+  const passo = 4.2;
+  const x0 = 24 - ((ordem - 1) * passo) / 2;
+  return Array.from({ length: ordem }, (_, i) => `<circle cx="${(x0 + i * passo).toFixed(1)}" cy="42.6" r="1.5" fill="${cor}"/>`).join('');
+}
 
 const TRACO = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
 
@@ -109,11 +131,13 @@ export function mioloDoSigilo(id: string): string {
   const p = partes(id);
   if (!p) return '';
   if ('ultimate' in p) {
+    const cor = CLASSES[p.classe] ?? OURO;
     return [
-      `<circle cx="24" cy="24" r="22" fill="${OURO}" fill-opacity=".1" stroke="${OURO}" stroke-width="1.4"/>`,
+      `<circle cx="24" cy="24" r="22" fill="${cor}" fill-opacity=".12" stroke="${cor}" stroke-width="1.6"/>`,
       `<g ${TRACO} stroke="${OURO}" stroke-width="1" stroke-opacity=".75"><path d="M24 3 45 24 24 45 3 24Z"/><path d="M9 9h30v30H9Z"/></g>`,
       `<circle cx="24" cy="24" r="14.5" fill="#15110c" fill-opacity=".78" stroke="${OURO}" stroke-width="1"/>`,
       `<g ${TRACO} stroke="${TINTA}" stroke-width="1.9">${ULTIMATES[p.ultimate] ?? ''}</g>`,
+      contas(p.ordem, cor),
     ].join('');
   }
   const el = ELEMENTOS[p.elemento];

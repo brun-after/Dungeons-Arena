@@ -14,7 +14,7 @@ import { modificadoresDosConjuntos } from '../progression/ganchos-do-portador';
 import { sintoniaDe } from '../progression/sintonia';
 import { formasDosEstilos } from '../progression/estilos';
 import { runaDoAtor, ultimoTickDeUso } from './runas';
-import { fiosDoAtor } from './fios-do-ator';
+import { rankDaUltimate } from './ultimates';
 import { formaDoEixo, type FormaId } from './eixos';
 import { vinculoDe } from '../progression/vinculo';
 
@@ -63,10 +63,13 @@ export function variantesDoAtor(ctx: ContextoPerfil, ator: Entidade, def: Defini
 /** A chave compilada da habilidade para este ator. */
 export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tick?: number): string {
   const bolsa = ator.bolsa;
-  if (!bolsa) return formatarChave({ id, rank: 1, caminhos: caminhoAfim(ctx, ator, id), mods: [], variantes: variantesDoAtor(ctx, ator, definicaoDe(ctx, id), tick) });
-  const conhecida = bolsa.conhecidas.find((c) => c.id === id);
   const def = definicaoDe(ctx, id);
   const tags = def?.base.tags ?? [];
+  // Marco 59 (05/12/2026, D-214): a ultimate (e as etapas dela) cresce com o nível de quem usa, pelo rank.
+  const ehUltimate = tags.includes('ultimate');
+  const rankDoNivel = ehUltimate ? rankDaUltimate(ctx.balance.ultimate.nivelPorRank, ator.nivel) : null;
+  if (!bolsa) return formatarChave({ id, rank: rankDoNivel ?? 1, caminhos: caminhoAfim(ctx, ator, id), mods: [], variantes: variantesDoAtor(ctx, ator, def, tick) });
+  const conhecida = bolsa.conhecidas.find((c) => c.id === id);
   const mods: Modificador[] = [];
   for (const entrada of Object.values(bolsa.equipamento)) {
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
@@ -85,15 +88,10 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
     else formas.push({ mod, faixa });
   };
   const leituras: { estilo: string; faixa: number }[] = [];
-  const ehUltimate = tags.includes('ultimate');
   for (const f of formasDosEstilos(ctx, ator)) {
     const [principal, secundario] = f.estilo.eixos;
-    // Marco 40 (13/11/2026, D-160): na ultimate, todo estilo com ponta é um fio: empurra o eixo principal, na faixa dele.
-    if (ehUltimate) {
-      juntar(formaDoEixo(principal), f.faixa);
-      continue;
-    }
-    // Marco 40 (D-159): na skill de classe, cada estilo empurra o eixo da leitura dele, na faixa inteira.
+    // Marco 40 (D-159): na skill de classe, cada estilo empurra o eixo da leitura dele, na faixa inteira. Marco 59
+    // (D-214): a ultimate também, pelas leituras escritas para ela (uma por estilo da classe).
     const leitura = def?.leituras?.[f.estilo.id];
     if (def?.leituras) {
       if (leitura) {
@@ -111,9 +109,7 @@ export function chaveDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tic
   // Marco 40 (D-157): a skill comum com papel leva a faixa da sintonia com o elemento dela.
   const afinidade = !runa && def?.base.papel ? vinculoDe(ctx, ator, quando)[def.base.elemento ?? 'fisico'] : undefined;
   const sintonia = afinidade === undefined ? undefined : Math.max(0, Math.min(10, Math.round(afinidade * 10)));
-  // D-160: os fios de elemento (o par) e a fusão dos dois estilos mais fortes.
-  const fios = ehUltimate ? fiosDoAtor(ctx, ator, quando) : null;
-  return formatarChave({ id, rank: conhecida?.rank ?? 1, caminhos: conhecida?.caminhos ?? [], mods, variantes: variantesDoAtor(ctx, ator, def, tick), ...(formas.length > 0 && { formas }), ...(leituras.length > 0 && { leituras }), ...(fios && { fios }), ...(sintonia !== undefined && { sintonia }), ...(runa && { runa }) });
+  return formatarChave({ id, rank: rankDoNivel ?? conhecida?.rank ?? 1, caminhos: conhecida?.caminhos ?? [], mods, variantes: variantesDoAtor(ctx, ator, def, tick), ...(formas.length > 0 && { formas }), ...(leituras.length > 0 && { leituras }), ...(sintonia !== undefined && { sintonia }), ...(runa && { runa }) });
 }
 
 
@@ -194,8 +190,6 @@ export function perfilPara(ctx: ContextoPerfil, ator: Entidade, hab: Habilidade)
   // Marco 39 (D-156): a forma cobra dano por alvo na fração da faixa, quando entrou de fato na skill (a chave compilada
   // só leva as que couberam). Marco 40 (D-157): o custo é da forma (`balance.habilidades.eixos.custoPct`).
   for (const naChave of hab.formas ?? []) p.danoPct += (ctx.balance.habilidades.eixos.custoPct[naChave.mod] * naChave.faixa) / 10;
-  // Marco 40 (13/11/2026, D-160): o par de elementos da ultimate (e a runa no par), que vem compilado nos fios.
-  p.danoPct += hab.bonusFiosPct ?? 0;
   p.custoPct = Math.max(-90, p.custoPct);
   p.recargaPct = Math.max(-75, p.recargaPct);
   return p;

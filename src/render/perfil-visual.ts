@@ -12,6 +12,8 @@ export interface PerfilVisual {
   /** O eixo principal do estilo mais forte (null: nenhum estilo com forma). */
   eixo: Eixo | null;
   faixaEstilo: number;
+  /** Marco 59 (06/12/2026, D-214): todos os estilos com forma (o círculo da ultimate enfeita por eles). */
+  estilos: { id: string; eixo: Eixo; faixa: number }[];
   /** A afinidade que se sobressai (null: nenhuma). */
   dominante: { runa: PontaElemental; faixa: number } | null;
 }
@@ -22,7 +24,8 @@ const DOMINANTE_FOLGA = 0.1;
 
 export function perfilVisualDe(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balance'>, e: Entidade | undefined, tick: number): PerfilVisual | null {
   if (!e?.bolsa) return null;
-  const forte = [...formasDosEstilos(ctx, e)].sort((a, b) => b.faixa - a.faixa)[0];
+  const formas = formasDosEstilos(ctx, e);
+  const forte = [...formas].sort((a, b) => b.faixa - a.faixa)[0];
   const v = vinculoDe(ctx, e, tick);
   const pontas = [...PONTAS_ELEMENTAIS].sort((a, b) => v[b] - v[a]);
   const [primeira, segunda] = pontas;
@@ -30,6 +33,7 @@ export function perfilVisualDe(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   return {
     eixo: forte?.estilo.eixos[0] ?? null,
     faixaEstilo: forte?.faixa ?? 0,
+    estilos: formas.map((f) => ({ id: f.estilo.id, eixo: f.estilo.eixos[0], faixa: f.faixa })),
     dominante: destaca ? { runa: primeira, faixa: Math.round(v[primeira] * 10) } : null,
   };
 }

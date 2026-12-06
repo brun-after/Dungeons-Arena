@@ -30,11 +30,11 @@ export function golpeDaAcao(ctx: ContextoSimulacao, e: Entidade, chave: string, 
   const h = resolverHabilidade(ctx, chave);
   if (!h) return null;
   // A guarda ainda espera o ataque, e os dentes da armadilha atingem de dentro do piso.
-  if (h.id === 'contragolpe' || h.id === 'ult_armadilha_viva') return null;
+  if (h.id === 'contragolpe') return null;
   if (h.id.startsWith('recuo_') || h.id === 'nova_fisico' || h.id === 'grito_fisico' || h.id === 'grito_sagrado') return null;
   if (h.visual?.assinatura === 'brado' || h.visual?.assinatura === 'onda_de_brado') return null;
-  // A etapa agendada tem sua própria figura; seu alcance zero descreve a origem da área.
-  if (h.id.startsWith('etapa_') && h.tags.includes('ultimate')) return null;
+  // Marco 59 (06/12/2026, D-214): a ultimate e as etapas dela têm o próprio espetáculo (o círculo e o roteiro).
+  if (h.tags.includes('ultimate')) return null;
   if (h.visual?.animacao === 'giro' || (e.acao?.chave === chave && e.acao.preparaGiro)) return 'giro';
   const principal = armaNaMao(e,modelo);
   const secundaria = e.aparencia?.secundaria;

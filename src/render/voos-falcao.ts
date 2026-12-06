@@ -26,24 +26,13 @@ export const VOOS_SKILL: Readonly<Record<string, VooDeSkill>> = {
   presa_dupla_falcao: { forma: 'dupla', cor: 0xffffff, tinge: false },
 };
 
-/** As cores das ultimates mais marcantes; as outras usam a cor da ultimate ou a da skill. */
-const COR_ULTIMATE: Readonly<Record<string, number>> = {
-  ult_mergulho_do_trovao: 0x5dade2,
-  ult_furacao_alado: 0xf8f9f9,
-  ult_voo_rasante_mortal: 0xe74c3c,
-  ult_tempestade_estridente: 0x85c1e9,
-  ult_ataque_cego: 0x922b21,
-  ult_laco_inquebravel: 0x9fe3a8,
-  ult_sentinela_em_queda: 0xf5b041,
-};
-
 /** O voo de uma ultimate: a forma da skill do par, na cor dela, com o falcão tingido. */
-export function vooDaUltimate(id: string, par: readonly string[], corDoVisual: number | null): VooDeSkill | null {
+export function vooDaUltimate(_id: string, par: readonly string[], corDoVisual: number | null): VooDeSkill | null {
   const base = par.map((s) => VOOS_SKILL[s]).find((v) => v !== undefined);
   if (!base) return null;
   // Cor quase branca não troca a cor do falcão: aí vale o dourado da ultimate.
   const clara = corDoVisual !== null && ((corDoVisual >> 16) & 0xff) > 0xe0 && ((corDoVisual >> 8) & 0xff) > 0xe0 && (corDoVisual & 0xff) > 0xe0;
-  const cor = COR_ULTIMATE[id] ?? (corDoVisual !== null && !clara ? corDoVisual : 0xf5b041);
+  const cor = corDoVisual !== null && !clara ? corDoVisual : 0xf5b041;
   return { forma: base.forma, cor, tinge: true };
 }
 

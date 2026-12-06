@@ -63,8 +63,13 @@ function componente(
     if (duracao !== undefined) parcial.duracaoMs = duracao;
     if (em) parcial.em = em;
     if (lado !== undefined) parcial.lado = Math.round(lado);
+    // Marco 59 (05/12/2026, D-214): a ultimate do Aventureiro pede cópias da fera ativa direto no dado.
+    if (bruto.copiaDoPet !== undefined) {
+      if (typeof bruto.copiaDoPet === 'boolean') parcial.copiaDoPet = bruto.copiaDoPet;
+      else l.erro(`efeito ${tipo}: "copiaDoPet" precisa ser verdadeiro ou falso`);
+    }
     for (const k of Object.keys(bruto)) {
-      if (!['valor', 'pct', 'duracaoMs', 'em', 'efeito', 'interno', 'ref', 'lado'].includes(k)) l.erro(`efeito ${tipo}: campo desconhecido "${k}"`);
+      if (!['valor', 'pct', 'duracaoMs', 'em', 'efeito', 'interno', 'ref', 'lado', 'copiaDoPet'].includes(k)) l.erro(`efeito ${tipo}: campo desconhecido "${k}"`);
     }
   } else if (bruto !== true) {
     l.erro(`efeito ${tipo}: use número, objeto ou true`);

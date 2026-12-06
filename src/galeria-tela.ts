@@ -28,6 +28,9 @@ import { desenharFlechaEmVoo, tipoDaFlecha } from './render/flecha-em-voo';
 import { assinaturaDe, formaVfx } from './render/vfx/resolver';
 import { retratoDaMistura, trocaDaMistura } from './render/vfx/manifestacao-mistura';
 import { naRunaDaSkill } from './render/vfx/transmutacao';
+import { montarPalco } from './render/vfx/ultimates/palco-do-jogo';
+import type { Ultimate } from './combat/ultimates';
+import type { Estilo } from './progression/estilos';
 
 const LARGURA = 14;
 const ALTURA = 10;
@@ -43,7 +46,7 @@ interface Grupo {
 /** As skills por grupo: cada classe (exclusivas e ultimates), as gerais, as dos inimigos e as geradas. */
 const FORMAS = ['Comum', 'Épica', 'Lendária', 'Última'];
 
-function grupos(): { grupos: Grupo[]; habilidade: (id: string) => Habilidade | undefined } {
+function grupos(): { grupos: Grupo[]; habilidade: (id: string) => Habilidade | undefined; ultimate: (id: string) => Ultimate | undefined; estilosDa: (classe: string) => readonly Estilo[] } {
   const c = conteudoOficial();
   const ctx = { conteudo: c, balance: BALANCE_PADRAO };
   // Marco 27 (D-126): `id#n` é o básico de uma arma na forma n (Comum 0 a Última 3).
@@ -58,11 +61,13 @@ function grupos(): { grupos: Grupo[]; habilidade: (id: string) => Habilidade | u
     lista.push({ titulo: classe.nome, ids });
     for (const id of ids) usados.add(id);
   }
-  // Marco 40 (D-160): as 21 famílias de ultimate são de todas as classes (o veículo é de quem lança).
+  // Marco 59 (06/12/2026, D-214): as ultimates de cada classe (uma por par de skills); as etapas não aparecem sozinhas.
+  for (const classe of c.classes.values()) {
+    const ids = [...c.ultimates.values()].filter((u) => u.classe === classe.id).map((u) => u.id);
+    if (ids.length) lista.push({ titulo: `Ultimates · ${classe.nome}`, ids });
+  }
   const ults = [...c.ultimates.keys()];
-  const etapas = [...c.habilidades.keys()].filter((id) => ults.some((u) => id.startsWith(`${u}_`) && /_\d+$/.test(id)));
-  lista.push({ titulo: 'Ultimates', ids: [...ults, ...etapas] });
-  for (const id of [...ults, ...etapas]) usados.add(id);
+  for (const id of c.habilidades.keys()) if (ults.some((u) => id === u || (id.startsWith(`${u}_`) && /_\d+$/.test(id)))) usados.add(id);
   const resto = [...c.habilidades.values()].filter((h) => !usados.has(h.id) && !h.passiva).map((h) => h.id);
   lista.push({ titulo: 'Gerais e inimigos', ids: resto });
   // Uma gerada por elemento e forma (as sementes que cobrem as combinações).
@@ -79,7 +84,7 @@ function grupos(): { grupos: Grupo[]; habilidade: (id: string) => Habilidade | u
   // Marco 27 (D-126): o básico de cada arma de classe nas 4 formas (o efeito cresce com a raridade).
   const basicos = [...new Set([...c.armas.armas.values()].map((a) => a.basico))];
   lista.push({ titulo: 'Armas (Comum, Épica, Lendária, Última)', ids: basicos.flatMap((b) => [0, 1, 2, 3].map((t) => `${b}#${String(t)}`)) });
-  return { grupos: lista, habilidade };
+  return { grupos: lista, habilidade, ultimate: (id) => c.ultimates.get(id), estilosDa: (classe) => c.estilos.get(classe) ?? [] };
 }
 
 /** As células da área (sem paredes: a galeria é um chão liso). */
@@ -184,7 +189,9 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   const depois = (ms: number, fazer: (agora: number) => boolean | undefined) => agenda.push({ em: relogio + ms, fazer });
   const estados: { sinal: string; alvo: 'boneco' | 'conjurador'; fim: number }[] = [];
 
-  const { grupos: gs, habilidade } = grupos();
+  const { grupos: gs, habilidade, ultimate: ultimateDe, estilosDa } = grupos();
+  // Marco 59 (D-214): `rank` (1 a 5) e `estilo` (o id; vazio: nenhum) mudam o espetáculo da ultimate.
+  const rankDaGaleria = Math.max(1, Math.min(5, Number(params.get('rank') ?? 3) || 3));
   const tocar = (id: string) => {
     const h = habilidade(id);
     if (!h) return;
@@ -201,9 +208,18 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const tier = Number(id.split('#')[1] ?? 0) || 0;
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
     boneco = { ...BONECO_INICIAL };
-    const ultimate = /^ult_|^dom_/.test(h.id);
-    const conjuraMs = postura || h.id === 'postura_trevas' ? h.conjuracaoMs : ultimate ? 700 : 360;
-    if (ultimate) diretor.circuloDaUltimate('conjurador', 'mago', cor, conjuraMs);
+    const u = ultimateDe(h.id);
+    if (u) {
+      // Marco 59 (D-214): a ultimate é o espetáculo inteiro (o círculo e o roteiro), na conjuração de verdade.
+      const pedido = params.get('estilo');
+      const estilos = estilosDa(u.classe).filter((e) => pedido === null || e.id === pedido).slice(0, pedido === null ? 1 : 5)
+        .map((e) => ({ id: e.id, eixo: e.eixos[0], faixa: 8 }));
+      const hu = { ...h, rank: rankDaGaleria };
+      diretor.ultimate(u.id, (c, reduzido) => montarPalco({ c, h: hu, ultimate: u, atorId: 'conjurador', origem: () => diretor.ponto('conjurador', CONJURADOR),
+        inicio: CONJURADOR, mira: boneco, conjuraMs: h.conjuracaoMs, estilos, cor }, reduzido), null);
+      return;
+    }
+    const conjuraMs = postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
     // D-206 (26/11/2026): a fusão mostra a mescla dos elementos em cada fase (manifestacao-mistura.ts).
     const els = h.elementosFusao;
     const naLiga = (fn: (c: number) => void) => { diretor.naRuna(nome, h.runa, cor, fn, els); };
@@ -225,7 +241,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       }
     };
     const acerto = () => {
-      const a = { chave: h.id, fonteId: 'conjurador', alvoId: 'boneco', de: CONJURADOR, ate: boneco, cor, escala: ultimate ? 1.25 : 1, critico: false, indice: 0, tier };
+      const a = { chave: h.id, fonteId: 'conjurador', alvoId: 'boneco', de: CONJURADOR, ate: boneco, cor, escala: 1, critico: false, indice: 0, tier };
       naLiga((c) => { diretor.acertar(nome, { ...a, cor: c }, h.visual?.variante, true); });
       diretor.misturaNoAcerto(els, a);
       mostrarEstados();
@@ -286,7 +302,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
         const mira = h.tipoArea === 'ao_redor' ? CONJURADOR : boneco;
         const celulas = celulasDe(h, CONJURADOR, mira);
         const centro = celulas.length ? { x: celulas.reduce((s, c) => s + c.x, 0) / celulas.length, y: celulas.reduce((s, c) => s + c.y, 0) / celulas.length } : mira;
-        const area = { chave: h.id, atorId: 'conjurador', origem: CONJURADOR, mira, centro, celulas, cor, escala: ultimate ? 1.25 : 1, tipoArea: h.tipoArea, raio: h.raioArea };
+        const area = { chave: h.id, atorId: 'conjurador', origem: CONJURADOR, mira, centro, celulas, cor, escala: 1, tipoArea: h.tipoArea, raio: h.raioArea };
         naLiga((c) => { if (!diretor.area(nome, { ...area, cor: c }, h.visual?.variante)) diretor.rajada(nome, { ...area, cor: c }); });
         diretor.misturaNaArea(els, area);
         depois(260, () => (acerto(), undefined));

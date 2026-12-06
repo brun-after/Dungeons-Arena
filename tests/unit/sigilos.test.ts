@@ -22,14 +22,16 @@ describe('os sigilos (D-175)', () => {
     expect(desenhos.size).toBe(105);
   });
 
-  it('as 21 famílias de ultimate têm, cada uma, o seu', () => {
+  // Marco 59 (06/12/2026, D-214): cada uma das 102 ultimates por par tem o seu (glifo, cor da classe e ordem).
+  it('as 102 ultimates têm, cada uma, o seu', () => {
     const desenhos = new Set<string>();
     for (const u of CONTEUDO.ultimates.values()) {
       const h = CONTEUDO.habilidades.get(u.id);
-      expect(h?.icone, u.id).toBe(idDoSigiloDaUltimate(u.id));
+      expect(ehSigilo(h?.icone), u.id).toBe(true);
+      expect(h?.icone.includes(`__${u.classe}_`), u.id).toBe(true);
       desenhos.add(mioloDoSigilo(h?.icone ?? ''));
     }
-    expect(desenhos.size).toBe(21);
+    expect(desenhos.size).toBe(102);
   });
 
   it('todo sigilo possível desenha algo, e o id inválido não é sigilo', () => {
@@ -42,13 +44,15 @@ describe('os sigilos (D-175)', () => {
 
   it('o SVG do ícone serve o sigilo com as cores dele', () => {
     expect(svgDoIcone('sig_projetil_fogo', '#000000', 32)).toBe(svgDoSigilo('sig_projetil_fogo', 32));
-    expect(svgDoSigilo('sig_ult_legiao')).toContain('viewBox="0 0 48 48"');
+    expect(svgDoSigilo(idDoSigiloDaUltimate('ult_legiao', 'necromante', 1))).toContain('viewBox="0 0 48 48"');
+    expect(ehSigilo('sig_ult_legiao')).toBe(false);
   });
 });
 
 describe('ícones das habilidades', () => {
   it('cada skill do catálogo e movimento de classe tem um desenho exclusivo e válido', () => {
-    const porId = new Map([...CONTEUDO.definicoes].map(([id, def]) => [id, def.base.icone]));
+    // As etapas internas (das ultimates) não aparecem na barra: levam o sigilo da ultimate delas.
+    const porId = new Map([...CONTEUDO.definicoes].filter(([, def]) => !def.interna).map(([id, def]) => [id, def.base.icone]));
     for (const mov of Object.values(movimentos.classes).flat()) {
       if (porId.has(mov.id)) expect(mov.icone).toBe(porId.get(mov.id));
       porId.set(mov.id, mov.icone);

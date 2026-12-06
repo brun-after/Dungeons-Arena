@@ -457,6 +457,7 @@ export function construirEfeito(tipo: TipoEfeito, parcial: Partial<Omit<EfeitoCa
     interno: parcial.interno ? { ...parcial.interno, interno: null } : null,
     ref: parcial.ref ?? null,
     ...(parcial.lado !== undefined && parcial.lado > 1 && { lado: parcial.lado }),
+    ...(parcial.copiaDoPet === true && { copiaDoPet: true }),
   };
 }
 

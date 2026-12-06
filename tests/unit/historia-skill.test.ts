@@ -51,7 +51,7 @@ describe('a história das skills (D-175)', () => {
     }
   });
 
-  it('as 21 famílias de ultimate têm narrativa, e o visual diz a classe de quem lança', () => {
+  it('as 102 ultimates têm narrativa, e o visual diz a classe de quem lança', () => {
     const j = mago();
     for (const u of CONTEUDO.ultimates.values()) {
       const h = obter(historiaDaSkill(ctx, j, u.id, 0));
