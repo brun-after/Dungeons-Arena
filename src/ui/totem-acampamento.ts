@@ -25,7 +25,7 @@ export interface EstadoDoTotem {
   categoria: Categoria;
   /** O selo cujo "apagar" espera a confirmação (`posição:tipo`). */
   confirmando: string | null;
-  /** D-216: a confirmação de mudar ou levantar o acampamento. */
+  /** D-217: a confirmação de mudar ou levantar o acampamento. */
   party: EstadoDaPartyNoTotem;
 }
 
@@ -169,7 +169,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   };
   for (const modo of CATEGORIAS) abas.append(comChave(botao(rotuloCategoria(modo), () => { escolher(modo); }), modo));
 
-  // D-216: a party (acessos, mescla) e mudar ou levantar o acampamento, para o dono; para o membro, de quem é.
+  // D-217: a party (acessos, mescla) e mudar ou levantar o acampamento, para o dono; para o membro, de quem é.
   const party = desenharPartyNoTotem(gestao.party, ui.party, o.enviar, o.redesenhar);
   corpo.append(resumo, cabecalho, lista, subtitulo(t('totem.inscreverTitulo')), paragrafo(t('totem.inscreverDica')), abas, cartas, party);
 

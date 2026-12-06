@@ -49,6 +49,7 @@ import { processarMortes } from '../progression/morte';
 import { regenerarRecursos } from '../progression/recursos';
 import { definirDirecao, moverEntidades, planejarIrPara, rumoDe } from '../world/movimento';
 import { aoMovimentoManual, processarSeguirAlvo } from '../combat/seguir-alvo';
+import { aoMoverAMaoNoCirculo, processarRumoAoCirculo } from '../combat/circulos/rumo';
 import { fecharLoja, interagir, processarInteracoes } from '../world/interacao';
 import { revelarArmadilhas } from '../world/armadilhas-ocultas';
 import { atualizarEstilosDespertos } from '../progression/estilos-despertos';
@@ -105,6 +106,8 @@ export function simular(
   processarAutoAtaque(estado, ctx, saida);
   // Marco 26 (D-121): o personagem anda atrás do alvo selecionado (opção seguir alvo).
   processarSeguirAlvo(estado, ctx, saida);
+  // 06/12/2026 (D-215): com o círculo do Alquimista como alvo, anda até ter o centro no alcance do básico.
+  processarRumoAoCirculo(estado, ctx, saida);
   processarEfeitos(estado, ctx, saida);
   // Marco 22 (D-089): o Mago encarnado em fogo queima quem está perto.
   processarEncarnacoes(estado, ctx, saida);
@@ -177,11 +180,13 @@ function aplicarComandos(
     switch (cmd.t) {
       case 'mover':
         // Marco 26 (D-121): o direcional diante do seguir alvo (contrário cancela, o resto pausa).
+        if (cmd.dir !== 'parado') aoMoverAMaoNoCirculo(ator);
         if (cmd.dir !== 'parado') aoMovimentoManual(estado, ator, cmd.dx !== undefined && cmd.dy !== undefined ? { dx: cmd.dx, dy: cmd.dy } : rumoDe(cmd.dir), ctx.balance.seguirAlvo.anguloCancelaGraus);
         definirDirecao(ator, cmd.dir, cmd.dx, cmd.dy);
         break;
       case 'irPara':
         aoMovimentoManual(estado, ator, null, ctx.balance.seguirAlvo.anguloCancelaGraus);
+        aoMoverAMaoNoCirculo(ator);
         planejarIrPara(ator, { x: cmd.x, y: cmd.y }, ctx, estado.tick, saida);
         break;
       case 'ataqueBasico':

@@ -55,6 +55,7 @@ export const ATRIBUTOS_TIPICOS: Readonly<Record<string, readonly (keyof Atributo
   mago: ['inteligencia'],
   necromante: ['inteligencia'],
   arqueiro: ['vontade', 'destreza'],
+  alquimista: ['inteligencia'],
 };
 
 /**

@@ -89,7 +89,7 @@
 .missao-andamento.completa .barra-missao > span { background: linear-gradient(90deg, #6d9a49, #b6dc8b); }
 .missao-andamento .rodape-missao { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; font-size: .8rem; color: #b9a283; }
 
-/* — Party no totem (06/12/2026, D-216) — */
+/* — Party no totem (06/12/2026, D-217) — */
 .party-totem { display: grid; gap: .5rem; margin-top: 1rem; padding-top: .8rem; border-top: 1px solid #5d4430; }
 .aviso-party-totem { padding: .5rem .7rem; border: 1px solid var(--arena-borda); border-radius: .35rem; background: #28211e; }
 .membros-party-totem { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }

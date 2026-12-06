@@ -149,7 +149,7 @@ function conheceMagia(b: Balcao, elemento: ElementoDeSelo | null): boolean {
 }
 
 /**
- * O que o totem oferece. `gere`: o dono ou o membro com a gestão liberada (D-216); só o dono troca entre o baú pessoal
+ * O que o totem oferece. `gere`: o dono ou o membro com a gestão liberada (D-217); só o dono troca entre o baú pessoal
  * e o da party. O material vale da mochila e, no que faltar, do baú da party.
  */
 export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean, gere = propria) {
@@ -206,7 +206,7 @@ export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: n
   }
   for (const o of cache.fogos) {
     const escudo = o.protecao;
-    // D-216: a barreira alarga com as barracas da party (`raio`).
+    // D-217: a barreira alarga com as barracas da party (`raio`).
     const raio = escudo?.raio ?? 3;
     if (!escudo || Math.abs(o.x - x) >= raio || Math.abs(o.y - y) >= raio) continue;
     const distancia = Math.hypot(o.x - x, o.y - y);

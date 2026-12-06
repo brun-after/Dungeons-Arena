@@ -1,4 +1,4 @@
-// A party no totem do acampamento (06/12/2026, D-216). Para o dono: cada membro da party por perto com o acesso
+// A party no totem do acampamento (06/12/2026, D-217). Para o dono: cada membro da party por perto com o acesso
 // (sem acesso, só o baú, baú e gestão), o convite para mesclar acampamentos (quando o membro tem o seu), e os botões de
 // mudar o acampamento para onde ele está e de levantá-lo (com confirmação: o que não couber na mochila fica no chão).
 // Para o membro com a gestão: de quem é o acampamento. A sala decide (mundo/acampamento-party-sala.ts).

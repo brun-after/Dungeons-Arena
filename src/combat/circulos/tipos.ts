@@ -105,6 +105,12 @@ export interface AlimentacaoPendente {
 export interface EstadoAlquimico {
   /** O círculo escolhido como alvo (os golpes vão a ele e nunca erram). */
   alvoCirculo?: number;
+  /**
+   * 06/12/2026: o círculo escolhido até o qual anda (fora do alcance do básico) e o que o direcional cancelou (até ser
+   * escolhido de novo). combat/circulos/rumo.ts.
+   */
+  rumoCirculo?: number;
+  rumoCanceladoDe?: number;
   /** O sustento: o último tick em que curou e o que a dor já alimentou no segundo corrente. */
   curaTick?: number;
   dorSegundo?: number;
@@ -139,7 +145,7 @@ export interface RegrasCirculos {
   liberar: { estadoSecundarioMs: number; vazioPct: number };
   espelho: { espessuraInicial: number; gastoPorTiro: number; empurrao: number };
   /** A Refração: os fragmentos guardados por carga e a velocidade do respingo (células por segundo). */
-  refracao: { guardadosPorCarga: number; velocidadeRespingo: number };
+  refracao: { guardadosPorCarga: number; velocidadeRespingo: number; sobraPct: number; sobraMaxPct: number };
   condensacao: { porDosePct: number };
   /** O Véu: até onde o chefe de uma dimensão sente quem está vestido; a emboscada ao sair, pelo chão em que ele está. */
   veu: { chefeRaio: number; emboscadaRaio: number; emboscadaPct: number; porTerreno: Partial<Record<string, Elemento>> };

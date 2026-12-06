@@ -412,7 +412,7 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   acao(dono, { a: 'banco', op: 'guardar', invId: 'deposito', qtd: 3, caixa: true });
   acao(dono, { a: 'manter', recurso: 'pessoal' });
   expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', itens: [] });
-  // D-216: sem a permissão do dono, o membro da party não abre o baú (e o motivo não é mais « chegue mais perto »).
+  // D-217: sem a permissão do dono, o membro da party não abre o baú (e o motivo não é mais « chegue mais perto »).
   interagirCom(s, visita, 'caixa_acampamento');
   expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   interagirCom(s, dono, 'totem_acampamento');

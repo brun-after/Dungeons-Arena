@@ -1,4 +1,4 @@
-// O acampamento da party na sala (06/12/2026, D-216): o que precisa ver mais de uma ficha ao mesmo tempo.
+// O acampamento da party na sala (06/12/2026, D-217): o que precisa ver mais de uma ficha ao mesmo tempo.
 // - Acesso: o dono libera o baú ou a gestão a um membro presente da party (pelo nome); o membro ganha barraca.
 // - Mescla: um dono convida um membro que tem acampamento próprio; aceito, o do convidado é guardado inteiro (some do
 //   mapa) e ele passa a ter barraca e baú aqui.

@@ -61,7 +61,7 @@ export function montarAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, e:
 }
 
 /** Acende a fogueira de acampamento até o próximo amanhecer, pagando três feixes. */
-/** D-216: `gastar` paga a lenha (o totem usa a mochila e o baú da party; o resto, só a mochila). */
+/** D-217: `gastar` paga a lenha (o totem usa a mochila e o baú da party; o resto, só a mochila). */
 export function acenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, saida: EventoSimulacao[], ator: Entidade, gastar?: (unidades: number) => boolean): boolean {
   const lenha = ctx.balance.mundo.acampamento.lenhaPorNoite;
   if (o.valor !== 0 || !ator.bolsa || !(gastar ? gastar(lenha) : gastarMaterial(ator.bolsa, 'lenha', lenha))) return false;
@@ -108,7 +108,7 @@ export function conferirAcampamentos(
   const a = ctx.balance.mundo.acampamento;
   const noite = escuro >= a.noiteDesde;
   const fogos = estado.objetos.filter((o) => o.tipo === 'fogueira' && ehDeAcampamento(o) && naZona(o) && fogoAceso(o, estado.tick));
-  // D-216: as barracas da party. Quem fica parado na própria, fora de combate, dorme: descansa como junto ao fogo
+  // D-217: as barracas da party. Quem fica parado na própria, fora de combate, dorme: descansa como junto ao fogo
   // (de dia também) e o estudo de skill anda mais depressa.
   const barracas = estado.objetos.filter((o) => o.tipo === 'barraca_acampamento' && naZona(o));
   const tick = estado.tick;

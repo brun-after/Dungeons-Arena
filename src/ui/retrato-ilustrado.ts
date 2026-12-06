@@ -4,7 +4,7 @@ import { imagemDoAcessorio } from '../render/secundaria-no-atlas';
 import arteUrl from '../assets/retratos/classes-manga.png?url';
 import type { AparenciaEquipada } from '../entities/entidade';
 import { grauDe, modeloDaArma3d, SEM_GIRO, TOMOS, tomoFechado } from '../render/equipamento-3d';
-import { ARMA_DE_CLASSE } from '../render/modelos';
+import { ARMA_DE_CLASSE } from '../render/classes-jogaveis';
 import catalogo from '../assets/retratos/armas/catalogo.json';
 import { equipamento3d } from '../render/adornos';
 import { existeArma3d, existeAtlas } from '../render/personagens-3d';

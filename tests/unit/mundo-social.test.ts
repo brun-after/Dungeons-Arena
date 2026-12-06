@@ -98,7 +98,7 @@ describe('banco', () => {
   it('guarda e tira itens (empilhando) e ouro; respeita as pilhas do banco e a mochila', () => {
     const f = ficha();
     const b = bolsa();
-    // 06/12/2026 (D-216): o banco tem dez vezes o espaço da mochila.
+    // 06/12/2026 (D-217): o banco tem dez vezes o espaço da mochila.
     expect(slotsDoBanco(BALANCE_PADRAO)).toBe(10 * BALANCE_PADRAO.inventario.capacidade);
     dar(b, 'erva_curativa', 5);
     const erva = obter(CONTEUDO.itens.get('erva_curativa'), 'erva');

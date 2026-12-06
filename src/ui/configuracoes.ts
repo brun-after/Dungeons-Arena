@@ -5,8 +5,6 @@
 
 import { t, type ChaveTexto } from '../i18n';
 import { gravarPreferencias, lerPreferencias, type Preferencias } from '../plataforma/preferencias';
-import { apagarImagemToken, gravarImagemToken } from '../plataforma/token';
-import { prepararToken } from '../render/token-imagem';
 import { linhasDasTeclas } from './config-teclas';
 import { criarModal, type Modal } from './modal';
 
@@ -111,7 +109,6 @@ export function criarConfiguracoes(o: { toque: boolean; direcional?: boolean; ao
       campo(t('config.runaDaClasse'), marcador('runaDaClasse', p.runaDaClasse, (v) => { mudar({ runaDaClasse: v }); })),
       campo(t('config.estiloNasGeradas'), marcador('estiloNasGeradas', p.estiloNasGeradas, (v) => { mudar({ estiloNasGeradas: v }); })),
     );
-    secao(t('config.aparencia'), ...aparencia(p));
     const creditosAudio = el('a', undefined, t('config.creditosAudio'));
     creditosAudio.href = `${import.meta.env.BASE_URL}audio/index.html`;
     creditosAudio.target = '_blank';
@@ -154,44 +151,6 @@ export function criarConfiguracoes(o: { toque: boolean; direcional?: boolean; ao
   };
 
   // 15/11/2026 (D-179): a escolha e o código das skins saíram daqui para as telas de seleção (ui/seletor-skin.ts).
-
-  // Imagem do personagem: validada e recortada antes de gravar; recusada, o jogo segue com o modelo padrão.
-  const aparencia = (p: Preferencias): HTMLElement[] => {
-    const arquivo = el('input');
-    arquivo.type = 'file';
-    arquivo.accept = 'image/png,image/webp,image/jpeg,image/gif';
-    arquivo.dataset.config = 'imagem';
-    const situacao = el('p', 'dica-config');
-    situacao.setAttribute('role', 'status');
-    situacao.dataset.config = 'situacaoImagem';
-    const dica = el('p', 'dica-config', t('config.imagemDica'));
-    arquivo.addEventListener('change', () => {
-      const f = arquivo.files?.[0];
-      if (!f) return;
-      void prepararToken(f).then(async (r) => {
-        situacao.dataset.resultado = r.ok ? 'ok' : r.motivo;
-        situacao.textContent = r.ok ? t('token.ok') : t(`token.${r.motivo}`);
-        if (r.ok) await gravarImagemToken(f);
-      });
-    });
-    const remover = el('button', 'botao-config', t('config.removerImagem'));
-    remover.type = 'button';
-    remover.dataset.config = 'removerImagem';
-    remover.addEventListener('click', () => {
-      void apagarImagemToken().then(() => {
-        situacao.dataset.resultado = 'removida';
-        situacao.textContent = t('token.removida');
-      });
-    });
-    return [
-      campo(t('config.imagem'), arquivo),
-      dica,
-      remover,
-      situacao,
-      campo(t('config.sentidoToken'), escolha('sentidoToken', p.sentidoToken, ['direita', 'esquerda'] as const, 'sentido', (v) => { mudar({ sentidoToken: v }); })),
-      campo(t('config.tamanhoToken'), faixa('tamanhoToken', Math.round(p.tamanhoToken * 100), 80, 130, 5, (v) => { mudar({ tamanhoToken: v / 100 }); })),
-    ];
-  };
 
   return { modal, abrir: modal.abrir };
 }

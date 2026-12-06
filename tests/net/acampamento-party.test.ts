@@ -1,4 +1,4 @@
-// 06/12/2026 (D-216): o acampamento da party na sala do Mundo: a gestão liberada, a mescla com convite, a separação ao
+// 06/12/2026 (D-217): o acampamento da party na sala do Mundo: a gestão liberada, a mescla com convite, a separação ao
 // desfazer a party (cada um leva o que guardou, o acampamento mesclado volta ao lugar), mudar de lugar e levantar.
 
 import { describe, expect, it } from 'vitest';

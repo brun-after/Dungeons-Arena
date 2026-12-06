@@ -1,4 +1,4 @@
-// O acampamento da party (06/12/2026, D-216). O acampamento continua na ficha do dono; o que é da party fica em
+// O acampamento da party (06/12/2026, D-217). O acampamento continua na ficha do dono; o que é da party fica em
 // `compartilhado`:
 // - `acessos`: o que o dono liberou para cada membro (só o baú, ou o baú e a gestão). Sem acesso, o membro não abre
 //   nem o baú nem o totem;

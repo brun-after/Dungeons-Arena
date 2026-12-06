@@ -240,7 +240,7 @@ export const textosMundo = {
   'mundo.missao.completa': '{nome}: completa. Entregue no quadro de missões.',
 
   'mundo.banco.titulo': 'Banco',
-  // 06/12/2026 (D-216): o baú e o banco lado a lado com a mochila.
+  // 06/12/2026 (D-217): o baú e o banco lado a lado com a mochila.
   'mundo.cofre.textoBanco': 'O banco é o mesmo em todas as vilas e não se perde na morte. Escolha um item para levar ao outro lado, ou clique duas vezes para levar a pilha inteira.',
   'mundo.cofre.textoCaixa': 'Os selos defendem o baú contra saque. Escolha um item para levar ao outro lado, ou clique duas vezes para levar a pilha inteira.',
   'mundo.cofre.banco': 'Banco',

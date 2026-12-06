@@ -1039,8 +1039,8 @@
         "constituicao": 0.35
       },
       "efeitos": {
-        "ehp": 0.55,
-        "sustain": 0.3
+        "ehp": 0.4,
+        "sustain": 0.2
       },
       "texto": "Estados negativos duram até 30% menos em você.",
       "ganchos": [
@@ -1054,7 +1054,7 @@
       "melhorias": [
         {
           "chave": "curaPerdidaPct",
-          "porDegrau": 0.25
+          "porDegrau": 0.15
         },
         {
           "chave": "veuMs",
@@ -1083,8 +1083,8 @@
       },
       "efeitos": {
         "suporte": 0.55,
-        "ehp": 0.2,
-        "dano": 0.15
+        "ehp": 0.1,
+        "dano": 0.1
       },
       "texto": "Ao usar a ultimate, aliados a até 6 células batem até +10% por 4 s.",
       "ganchos": [

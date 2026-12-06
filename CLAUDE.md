@@ -51,7 +51,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   Mundo); o cliente usa `horaDoMundo(agoraDoMundo())`. Fora do Mundo os dois ficam ausentes e nada muda.
 - **Criaturas de Filo** (marco 45, D-182): traço, jeito de caçar e mecânica de chefe vêm de `inimigos.json`
   (`tracos`, `comportamento`, `chefe`) e rodam em `entities/criaturas/`; reação a terreno é `naFenda`, nunca `if` por
-  criatura. Modelo novo de inimigo leva receita em `tools/sprites` e um parecido 2D em `render/modelos → modelo2d`.
+  criatura. Modelo novo de inimigo leva receita em `tools/sprites` (o atlas 3D); não há mais desenho 2D (D-216):
+  quem não tem atlas vira a silhueta do arquétipo.
 - **Elementos que ferem** (marco 48, D-193): a natureza da criatura (fraqueza, imunidade, reação) vem de
   `naturezas.json`, e o que cada elemento faz no golpe, de `combat/elementos-ferem.ts` com os números em
   `balance.elementosFerem`. Estado novo de dano por tempo passa por `escalarEstado` e pelo `fatorDoTique`.

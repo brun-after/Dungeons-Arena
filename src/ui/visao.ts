@@ -1,16 +1,15 @@
-// Visão da cena (§2.16, §4.5). Marco 13 (14/10/2026), D-058: de cima ou isométrica; os modelos de criatura do atlas
-// e a imagem do personagem. Marco 31 (31/10/2026, D-130): o jogo é só isométrico; a montagem segue a projeção da
+// Visão da cena (§2.16, §4.5). Marco 13 (14/10/2026), D-058: de cima ou isométrica (06/12/2026: sem os modelos 2D e a
+// imagem própria do personagem). Marco 31 (31/10/2026, D-130): o jogo é só isométrico; a montagem segue a projeção da
 // câmera (de cima, só sem as peças em pé).
 // A simulação nunca sabe a visão: só a câmera, as camadas e a entrada mudam.
 
-import { ImageSource, Texture, type TextureSource } from 'pixi.js';
+import { ImageSource, Texture } from 'pixi.js';
 import type { Balance } from '../core/contexto';
 import type { RegrasDaCamuflagem } from '../world/camuflagem';
 import { criarPenhascosIso, type PenhascosIso } from '../render/relevo-iso';
 import { criarDescidasIso, type DescidasIso } from '../render/descidas-iso';
 import { criarEscadariasIso, type EscadariasIso } from '../render/escadarias-iso';
 import { criarCenarioIso, type CenarioIso } from '../render/cenario-iso';
-import { aoMudarImagemToken, lerImagemToken } from '../plataforma/token';
 import type { Camera } from '../render/camera';
 import { criarDecoracaoIso, type DecoracaoIso } from '../render/decoracao-iso';
 import { criarParedesIso, type ParedesIso } from '../render/paredes-iso';
@@ -20,8 +19,6 @@ import type { PintorDeDesenhos } from '../render/pintura';
 import type { ObjetosPreRenderizados } from '../render/objetos-3d';
 import type { Projecao } from '../render/projecao';
 import type { Palco } from '../render/stage';
-import { carregarBiblioteca, destruirFonte, fontesDoToken, type BibliotecaCriaturas, type FonteToken } from '../render/texturas-criaturas';
-import { prepararToken } from '../render/token-imagem';
 import { paletaDe, type Terreno } from '../render/terreno';
 import type { Fase } from '../world/fase';
 import type { Tema } from '../world/temas';
@@ -35,8 +32,6 @@ export interface OpcoesVisao {
   /** Marco 26 (D-109): o terreno e o tema, para os enfeites e pilares em pé no isométrico. */
   terreno?: Terreno;
   tema?: Tema | null;
-  /** Depois de trocar o token: as camadas refazem o que depende disso. */
-  aoTrocar: () => void;
   /** Marco 26 (D-113): os tipos de enfeite que vêm do estado (os quebráveis); o terreno e o isométrico os pulam. */
   quebraveis?: ReadonlySet<string>;
   /** Marco 31 (D-130): a altura e o esmaecimento das paredes, e a pedra das faces (chega depois; refaz as paredes). */
@@ -50,16 +45,9 @@ export interface OpcoesVisao {
   pedraParede?: Promise<ImageBitmap | null>;
 }
 
-export interface TokenProprio {
-  emPe: FonteToken;
-  cima: FonteToken;
-}
-
 export interface ControleVisao {
   projecao: () => Projecao;
   isometrico: () => boolean;
-  biblioteca: () => BibliotecaCriaturas | null;
-  tokenProprio: () => TokenProprio | null;
   /** Marco 31 (D-130): a parede da frente e os telhados esmaecem perto do jogador (posição em células). */
   esmaecer: (jogador: { x: number; y: number } | null, dtMs: number) => void;
   /** Marco 31 (D-130): quem está em (x, y) fica escondido sob um telhado `dentro` fechado. */
@@ -67,7 +55,7 @@ export interface ControleVisao {
   destruir: () => void;
 }
 
-export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
+export function montarVisao(o: OpcoesVisao): ControleVisao {
   const { palco, camera, fase } = o;
   let paredes: ParedesIso | null = null;
   let estruturas: EstruturasIso | null = null;
@@ -123,31 +111,9 @@ export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
     estruturas = criarEstruturasIso(palco.entidades, fase, camera.projecaoAtual, pedra);
   });
 
-  const biblioteca = await carregarBiblioteca();
-  let token: (TokenProprio & { source: TextureSource }) | null = null;
-  const carregarToken = async () => {
-    const arquivo = await lerImagemToken();
-    const r = arquivo ? await prepararToken(arquivo) : null;
-    const anterior = token;
-    token = r?.ok ? fontesDoToken(r.imagem) : null;
-    document.body.dataset.token = token ? 'imagem' : 'modelo';
-    o.aoTrocar();
-    if (anterior) {
-      destruirFonte(anterior.emPe);
-      destruirFonte(anterior.cima);
-      anterior.source.destroy();
-    }
-  };
-  await carregarToken();
-  const desligarToken = aoMudarImagemToken(() => {
-    void carregarToken();
-  });
-
   return {
     projecao: () => camera.projecaoAtual,
     isometrico: () => camera.projecaoAtual.visao === 'iso',
-    biblioteca: () => biblioteca,
-    tokenProprio: () => token,
     esmaecer: (jogador, dtMs) => {
       paredes?.esmaecer(jogador, dtMs);
       const vista = camera.retanguloVisivel(palco.altura());
@@ -159,7 +125,6 @@ export async function montarVisao(o: OpcoesVisao): Promise<ControleVisao> {
     oculto: (x, y) => telhados?.oculto(x, y) ?? false,
     destruir: () => {
       destruida = true;
-      desligarToken();
       paredes?.destruir();
       enfeites?.destruir();
       estruturas?.destruir();

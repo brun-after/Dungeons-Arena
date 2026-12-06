@@ -179,7 +179,7 @@ function fogueira(g: Graphics, cx: number, cy: number, tMs: number, acesa: boole
 }
 
 /**
- * 06/12/2026 (D-216): a barraca de um integrante da party: lona em A sobre duas varas, a porta aberta escura e as
+ * 06/12/2026 (D-217): a barraca de um integrante da party: lona em A sobre duas varas, a porta aberta escura e as
  * estacas. A cor da lona sai do nome de quem dorme nela (cada um reconhece a sua).
  */
 function barraca(g: Graphics, cx: number, cy: number, inquilino: string): void {

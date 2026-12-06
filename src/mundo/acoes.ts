@@ -28,7 +28,7 @@ export type AcaoDoMundo =
   | { a: 'fila'; op: 'mover'; i: number; para: number; tipo: string }
   | { a: 'fila'; op: 'remover'; i: number; tipo: string }
   /**
-   * 06/12/2026 (D-216): o acampamento da party pelo totem: o dono libera o baú ou a gestão a um membro (pelo nome),
+   * 06/12/2026 (D-217): o acampamento da party pelo totem: o dono libera o baú ou a gestão a um membro (pelo nome),
    * convida a mesclar, levanta ou muda o acampamento de lugar; o convidado aceita ou recusa a mescla.
    */
   | { a: 'acampamento'; op: 'acesso'; nome: string; nivel: NivelDeAcesso }

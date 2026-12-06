@@ -2,7 +2,7 @@
 // resposta da sala:
 // - o quadro de missões: as ofertas do dia (aceitar), as aceitas com o progresso (entregar, abandonar) e as já
 //   entregues hoje;
-// - o banco: o baú e a mochila lado a lado (janela-cofre.ts, D-216), e o ouro nos dois sentidos;
+// - o banco: o baú e a mochila lado a lado (janela-cofre.ts, D-217), e o ouro nos dois sentidos;
 // - o mercado do reino: a busca e as páginas dos anúncios (comprar pelo preço visto), os meus anúncios (cancelar),
 //   o ouro a receber e o formulário de anunciar (com a taxa do anúncio e o que fica da venda).
 
@@ -40,7 +40,7 @@ export interface PaineisDaEconomia {
   /** 04/12/2026: o diário das missões em andamento (abre de qualquer lugar). */
   missoes(a: Aviso<'missoes'>): void;
   abrirDiario(): void;
-  /** 06/12/2026 (D-216): o convite de um membro da party para mesclar os acampamentos. */
+  /** 06/12/2026 (D-217): o convite de um membro da party para mesclar os acampamentos. */
   mescla(a: Aviso<'mesclaAcampamento'>): void;
 }
 
@@ -129,7 +129,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       pTotem.mostrar((corpo) => { desenharTotem(corpo, gestao, a.opcoes ?? [], estadoTotem, { ctx: o.ctx, enviar: o.enviar, redesenhar, recebidoEm, ...(o.fogoLocal && { fogoLocal: o.fogoLocal }) }); });
       return;
     }
-    // 06/12/2026 (D-216): o baú e o banco em grade, lado a lado com a mochila (janela-cofre.ts).
+    // 06/12/2026 (D-217): o baú e o banco em grade, lado a lado com a mochila (janela-cofre.ts).
     const redesenhar = () => { banco(a, recebidoEm); };
     (a.caixa ? pCaixa : pBanco).mostrar((corpo) => { desenharCofre(corpo, a, estadoCofre, { ctx: o.ctx, enviar: o.enviar, mochila, ouro }, redesenhar); });
   };

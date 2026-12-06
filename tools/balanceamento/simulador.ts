@@ -21,7 +21,8 @@ import { concederXpDeProgressao, pontosAteONivel, tetoDoAtributo } from '../../s
 import type { Atributos } from '../../src/entities/entidade';
 
 // Marco 22 (23/10/2026, D-090): o Necromante entra nas metas (antes só no diagnóstico).
-export const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante'] as const;
+// 06/12/2026 (D-215): o Alquimista também.
+export const CLASSES = ['aventureiro', 'guerreiro', 'mago', 'arqueiro', 'necromante', 'alquimista'] as const;
 const LIMITE_S = 120;
 /** O estado público vai a 20 Hz: o evento do golpe chega, em média, meio período depois (e até um inteiro). */
 const PERIODO_ESTADO_MS = 50;
@@ -297,8 +298,11 @@ export function economiaPorMinuto(classe: string, nivel: number, semente: number
  */
 export function dueloDeFichas(classe: string, nivel: number, semente: number, montarA: (e: Entidade, ctx: ContextoSimulacao) => void, montarB: (e: Entidade, ctx: ContextoSimulacao) => void): number {
   const ctx = contextoDoCenario('livre');
-  const a = jogadorTipico(ctx, classe, nivel, 'a', 6, 9);
-  const b = jogadorTipico(ctx, classe, nivel, 'b', 11, 9);
+  // 06/12/2026 (D-215): em metade das sementes os lados trocam de ponto de saída. O ponto de x 6 levava vantagem (no
+  // espelho idêntico do Alquimista, 94% contra 8% com os lados trocados), e a meta das builds media o lado, não a build.
+  const [xa, xb] = semente % 2 === 0 ? [6, 11] : [11, 6];
+  const a = jogadorTipico(ctx, classe, nivel, 'a', xa, 9);
+  const b = jogadorTipico(ctx, classe, nivel, 'b', xb, 9);
   a.equipe = 'equipe-a';
   b.equipe = 'equipe-b';
   montarA(a, ctx);
@@ -334,7 +338,7 @@ export function dispersar(e: Entidade, ctx: ContextoSimulacao): void {
 }
 
 // Marco 24 (24/10/2026): o Necromante luta de cajado (o naturalDaClasse de armas.json); com a espada, o básico era o emprestado.
-const ARMA_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'espada', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado' };
+const ARMA_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'espada', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'ombreira' };
 
 /** Equipa arma, peitoral e elmo gerados do nível do personagem, na raridade pedida. */
 export function equipar(raridade: Raridade): (e: Entidade, ctx: ContextoSimulacao) => void {

@@ -17797,6 +17797,1502 @@
     },
     "altura": 1.12
   },
+  "alquimista~ombreira.ombreira-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreira-1": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreira-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreira-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiracobre-1": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiracobre-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiracobre-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiracobre-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiralatao-1": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiralatao-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiralatao-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiraoricalco-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiraoricalco-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiraoricalco-5": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiraprata-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiraprata-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "alquimista~ombreira.ombreiraprata-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
   "alquimista~ossuario.cabeca-0": {
     "quadroL": 108,
     "quadroA": 126,
@@ -65186,6 +66682,2382 @@
     "altura": 1.12
   },
   "aventureiro~ossuario.pes-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.cabeca-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.cabeca-1": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.cabeca-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.cabeca-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.cabeca-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.cabeca-5": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.capa-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.capa-1": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.capa-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.capa-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.capa-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.capa-5": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.corpo-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.corpo-1": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.corpo-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.corpo-3": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.corpo-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.corpo-5": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.maos-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.maos-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.maos-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.pernas-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.pernas-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.pernas-4": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.pes-0": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.pes-2": {
+    "quadroL": 108,
+    "quadroA": 126,
+    "ancoraX": 54,
+    "ancoraY": 100.8,
+    "pxCelula": 72,
+    "colunas": 102,
+    "faixa": 21,
+    "estados": {
+      "parado": {
+        "inicio": 0,
+        "n": 4
+      },
+      "andar": {
+        "inicio": 4,
+        "n": 8
+      },
+      "golpe": {
+        "inicio": 12,
+        "n": 6
+      },
+      "conjurar": {
+        "inicio": 18,
+        "n": 6
+      },
+      "morte": {
+        "inicio": 24,
+        "n": 6
+      },
+      "andarGolpe": {
+        "inicio": 30,
+        "n": 6
+      },
+      "andarConjurar": {
+        "inicio": 36,
+        "n": 6
+      },
+      "golpeCorte": {
+        "inicio": 42,
+        "n": 5
+      },
+      "golpePesado": {
+        "inicio": 47,
+        "n": 5
+      },
+      "golpeEsmagar": {
+        "inicio": 52,
+        "n": 5
+      },
+      "golpeLeve": {
+        "inicio": 57,
+        "n": 5
+      },
+      "golpeEstocada": {
+        "inicio": 62,
+        "n": 5
+      },
+      "golpeDisparo": {
+        "inicio": 67,
+        "n": 5
+      },
+      "golpeArremesso": {
+        "inicio": 72,
+        "n": 5
+      },
+      "golpeGiro": {
+        "inicio": 77,
+        "n": 5
+      },
+      "correr": {
+        "inicio": 82,
+        "n": 6
+      },
+      "saltar": {
+        "inicio": 88,
+        "n": 4
+      },
+      "voar": {
+        "inicio": 92,
+        "n": 6
+      },
+      "montar": {
+        "inicio": 98,
+        "n": 4
+      }
+    },
+    "altura": 1.12
+  },
+  "aventureiro~retorta.pes-4": {
     "quadroL": 108,
     "quadroA": 126,
     "ancoraX": 54,

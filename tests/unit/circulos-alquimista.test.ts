@@ -182,8 +182,9 @@ describe('círculos do Alquimista', () => {
     expect(j.alquimia.rio).toBeUndefined();
   });
 
-  it('a Refração fere com o respingo só quando ele chega ao hostil', () => {
-    const a = arena([{ x: 9, y: 5 }]);
+  // 06/12/2026 (balanceamento do D-215): um fragmento por hostil, três hostis levam um cada.
+  it('a Refração fere com o respingo só quando ele chega ao hostil, um por hostil', () => {
+    const a = arena([{ x: 9, y: 5 }, { x: 9, y: 6 }, { x: 9, y: 4 }]);
     const c = inscrever(a, 'circulo_refracao', { x: 6, y: 5 });
     const saida: EventoSimulacao[] = [];
     alimentar(a.estado, ctx, c, { tick: a.estado.tick, peso: 1, partes: ['fogo'], origemId: 'j', direta: true }, saida);
@@ -193,8 +194,45 @@ describe('círculos do Alquimista', () => {
     expect(c.respingos?.every((r) => r.tick > a.estado.tick)).toBe(true);
     a.eventos.length = 0;
     a.ticks(ticksDe(600));
-    expect(a.de('impacto').filter((e) => e.alvoId === 'b0' && e.dano > 0).length).toBe(3);
+    const feridos = a.de('impacto').filter((e) => e.dano > 0).map((e) => e.alvoId);
+    expect(new Set(feridos)).toEqual(new Set(['b0', 'b1', 'b2']));
+    expect(feridos).toHaveLength(3);
     expect(c.respingos).toBeUndefined();
+  });
+
+  // 06/12/2026: o círculo escolhido longe do alcance do básico: anda até ele e o alimenta com o frasco.
+  it('escolher um círculo fora do alcance do básico leva até ele, e o frasco o alimenta', () => {
+    const a = arena([]);
+    const c = inscrever(a, 'circulo_refracao', { x: 8, y: 5 });
+    a.tick([{ t: 'irPara', x: 1, y: 9 }]);
+    a.ticks(ticksDe(3000));
+    const longe = (): number => Math.max(Math.abs(a.ent('j').x - c.x), Math.abs(a.ent('j').y - c.y));
+    expect(longe()).toBeGreaterThan(5);
+    a.eventos.length = 0;
+    a.tick([{ t: 'selecionarAlvo', alvo: null, circulo: c.id }]);
+    a.ticks(ticksDe(4000));
+    expect(longe()).toBeLessThanOrEqual(5);
+    expect(a.de('circulo').some((e) => e.fase === 'alimentado' && e.circuloId === c.id)).toBe(true);
+  });
+
+  it('o direcional cancela a ida ao círculo até ele ser escolhido de novo', () => {
+    const a = arena([]);
+    const c = inscrever(a, 'circulo_refracao', { x: 8, y: 5 });
+    a.tick([{ t: 'irPara', x: 1, y: 9 }]);
+    a.ticks(ticksDe(3000));
+    a.tick([{ t: 'selecionarAlvo', alvo: null, circulo: c.id }]);
+    a.ticks(2);
+    expect(a.ent('j').alquimia?.rumoCirculo).toBe(c.id);
+    a.tick([{ t: 'mover', dir: 'parado' }]);
+    a.tick([{ t: 'mover', dir: 'S' }]);
+    a.tick([{ t: 'mover', dir: 'parado' }]);
+    const onde = { x: a.ent('j').x, y: a.ent('j').y };
+    a.ticks(ticksDe(2000));
+    expect(a.ent('j').alquimia?.rumoCirculo).toBeUndefined();
+    expect({ x: a.ent('j').x, y: a.ent('j').y }).toEqual(onde);
+    a.tick([{ t: 'selecionarAlvo', alvo: null, circulo: c.id }]);
+    a.ticks(ticksDe(4000));
+    expect(Math.max(Math.abs(a.ent('j').x - c.x), Math.abs(a.ent('j').y - c.y))).toBeLessThanOrEqual(5);
   });
 
   describe('Solve et Coagula só entre os círculos', () => {

@@ -28,7 +28,7 @@ export interface AcampamentoDaFicha {
   grau?: number;
   selos?: SeloAtivo[];
   /**
-   * O baú e a gestão da party (D-216, mundo/acampamento-party.ts): os acessos que o dono liberou, as cotas de cada um
+   * O baú e a gestão da party (D-217, mundo/acampamento-party.ts): os acessos que o dono liberou, as cotas de cada um
    * no baú, as barracas e os acampamentos mesclados neste.
    */
   compartilhado?: {
@@ -38,7 +38,7 @@ export interface AcampamentoDaFicha {
     barracas?: import('./acampamento-party').BarracaDoAcampamento[];
     mesclados?: string[];
   };
-  /** D-216: guardado inteiro dentro do acampamento de outro membro da party (volta quando a party acaba). */
+  /** D-217: guardado inteiro dentro do acampamento de outro membro da party (volta quando a party acaba). */
   mesclado?: import('./acampamento-party').Mescla;
   regiao: string;
   x: number;
@@ -64,7 +64,7 @@ export function acampamentosValidos(f: FichaDoMundo, agora: number): Acampamento
 }
 
 export function acampamentoValido(f: FichaDoMundo, agora: number, regiao?: string): AcampamentoDaFicha | null {
-  // D-216: o acampamento guardado numa mescla não está no mapa (não se abre, não se defende).
+  // D-217: o acampamento guardado numa mescla não está no mapa (não se abre, não se defende).
   return acampamentosValidos(f, agora).find(a => !a.mesclado && (!regiao || a.regiao === regiao)) ?? null;
 }
 
@@ -78,7 +78,7 @@ export function registrarAcampamentos(eventos: readonly EventoSimulacao[], regia
     if (!a.ateMs) a.ateMs = agoraMs + ctx.balance.mundo.acampamento.duraMin * 60000;
     if (ev.t === 'acampamentoMontado' && ev.totemDx !== undefined && ev.totemDy !== undefined) a.posicaoTotem = { x: ev.totemDx, y: ev.totemDy };
     if (ev.t === 'acampamentoMontado') {
-      // D-216: montar de novo um acampamento que já existe é mudá-lo de lugar (nada mais muda).
+      // D-217: montar de novo um acampamento que já existe é mudá-lo de lugar (nada mais muda).
       a.x = ev.x;
       a.y = ev.y;
       a.nivelFogueira = ev.nivelFogueira ?? f.personagem.nivel;
@@ -114,7 +114,7 @@ const EM_VOLTA: readonly Celula[] = [2, 3].flatMap(r => Array.from({ length: 8 *
   return lado === 0 ? { x: passo, y: -r } : lado === 1 ? { x: r, y: passo } : lado === 2 ? { x: -passo, y: r } : { x: -r, y: -passo };
 }));
 
-/** D-216: as barracas da party em volta da fogueira, como estão no acampamento (sai a de quem saiu, entra a nova). */
+/** D-217: as barracas da party em volta da fogueira, como estão no acampamento (sai a de quem saiu, entra a nova). */
 export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, a: AcampamentoDaFicha, dono: string): void {
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
   const fogo = estado.objetos.find(o => o.tipo === 'fogueira' && o.ref === ref);
@@ -134,7 +134,7 @@ export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, 
 
 /** Onde renasce quem morreu: o acampamento que vale, ou null (a vila). */
 export function renascerNoAcampamento(ficha: FichaDoMundo, agoraMs: number): (Celula & { regiao: string }) | null {
-  // D-216: o acampamento guardado numa mescla não está no mapa; quem tem barraca na party renasce nela.
+  // D-217: o acampamento guardado numa mescla não está no mapa; quem tem barraca na party renasce nela.
   const a = acampamentosValidos(ficha, agoraMs).find(x => !x.mesclado);
   if (a) return { regiao: a.regiao, x: a.x, y: a.y };
   return ficha.barraca ? { regiao: ficha.barraca.regiao, x: ficha.barraca.x, y: ficha.barraca.y } : null;
@@ -145,13 +145,13 @@ export interface CaixaAberta {
   a: AcampamentoDaFicha;
   compartilhada: boolean;
   propria: boolean;
-  /** D-216: o dono do acampamento e se quem abriu pode gerir (o dono, ou o membro com a gestão liberada). */
+  /** D-217: o dono do acampamento e se quem abriu pode gerir (o dono, ou o membro com a gestão liberada). */
   dono: string;
   gere: boolean;
 }
 
 function slots(b: Balcao, acesso: CaixaAberta): number {
-  // D-216: o baú da party cresce uma mochila por barraca.
+  // D-217: o baú da party cresce uma mochila por barraca.
   const capacidade = b.ctx.balance.inventario.capacidade;
   return acesso.compartilhada ? slotsDoBauDaParty(acesso.a, capacidade) : capacidade * 2;
 }
@@ -182,7 +182,7 @@ export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
   if (motivo) b.avisar({ tipo: 'recusa', motivo });
   else {
     a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
-    // D-216: no baú da party, cada um tem a sua cota (o que guardou volta para ele quando a party acaba).
+    // D-217: no baú da party, cada um tem a sua cota (o que guardou volta para ele quando a party acaba).
     if (compartilhada && a.compartilhado && item) {
       const registro = { itemId: item.id, ref: refDaPilha };
       if (acao.op === 'guardar') registrarEntrada(a.compartilhado, chaveDoDono(b.e), registro, acao.qtd);

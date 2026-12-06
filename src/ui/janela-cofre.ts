@@ -1,4 +1,4 @@
-// O baú e o banco do Mundo como dois inventários lado a lado (06/12/2026, D-216), na mesma linguagem da janela da
+// O baú e o banco do Mundo como dois inventários lado a lado (06/12/2026, D-217), na mesma linguagem da janela da
 // troca (D-205): à esquerda o baú (do acampamento ou do banco), com as casas que ele tem, e à direita a mochila, com
 // a capacidade dela. Um clique escolhe o item (a barra de baixo diz quantos vão e para onde); dois cliques levam a
 // pilha inteira para o outro lado. No banco, o ouro fica embaixo de cada lado. Antes eram duas listas de texto.

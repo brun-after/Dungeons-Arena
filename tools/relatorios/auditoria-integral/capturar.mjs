@@ -19,11 +19,7 @@ const trabalhadores = Math.max(1, Math.min(5, Number(argu('trabalhadores') ?? 2)
 const assets = resolve(raiz,'src/assets');
 const publico = resolve(raiz,'public');
 const urlArte = f => '/arte/' + relative(assets,f).split(sep).join('/');
-const atlas = await build({ absWorkingDir:raiz,entryPoints:['src/render/modelos/atlas.ts'],bundle:true,platform:'node',format:'esm',write:false });
-const {moduloDoAtlas} = await import('data:text/javascript;base64,'+Buffer.from(atlas.outputFiles[0].contents).toString('base64'));
 const arte = {name:'arte-do-cliente', setup(p) {
-  p.onResolve({filter:/^virtual:atlas-criaturas$/},()=>({path:'atlas',namespace:'atlas'}));
-  p.onLoad({filter:/.*/,namespace:'atlas'},()=>({contents:moduloDoAtlas()}));
   p.onResolve({filter:/\?url$/},arg=>({path:resolve(arg.resolveDir,arg.path.slice(0,-4)),namespace:'url'}));
   p.onLoad({filter:/.*/,namespace:'url'},arg=>({contents:'export default '+JSON.stringify(urlArte(arg.path))}));
   p.onLoad({filter:/\.ts$/},async arg=>{

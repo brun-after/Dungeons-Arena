@@ -254,7 +254,7 @@ export const velocidadeDoEstudo = (estudo: NonNullable<Entidade['bolsa']>['estud
 export const ticksRestantesDoEstudo = (estudo: NonNullable<Entidade['bolsa']>['estudo']): number => estudo ? Math.ceil((estudo.restanteTicks * 12 - (estudo.fracao12 ?? 0)) / (estudo.velocidade12 ?? 12)) : 0;
 
 /**
- * 06/12/2026 (D-216): dormir na barraca do acampamento faz o estudo andar `pct`% a mais pelo tempo dormido (`ticks`).
+ * 06/12/2026 (D-217): dormir na barraca do acampamento faz o estudo andar `pct`% a mais pelo tempo dormido (`ticks`).
  * O fim do estudo fica para o tique seguinte (`avancarEstudos`), que avisa a conclusão.
  */
 export function acelerarEstudoPor(e: Entidade, ticks: number, pct: number): void {

@@ -554,7 +554,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       consultaParty.concluir();
       visoesExternas = a.visoes;
     } else if (a.tipo === 'quadro' || a.tipo === 'missoes' || a.tipo === 'mesclaAcampamento') {
-      if (a.tipo === 'quadro') economia.quadro(a); else if (a.tipo === 'missoes') economia.missoes(a); else economia.mescla(a); // D-216
+      if (a.tipo === 'quadro') economia.quadro(a); else if (a.tipo === 'missoes') economia.missoes(a); else economia.mescla(a); // D-217
     } else if (a.tipo === 'banco') {
       economia.banco(a);
     } else if (a.tipo === 'mercado') {

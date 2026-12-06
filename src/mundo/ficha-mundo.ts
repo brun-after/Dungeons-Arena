@@ -41,7 +41,7 @@ export interface FichaDoMundo {
   /** Marco 44 (15/11/2026, D-178): a fogueira acesa onde renasce e a caixa dela (mundo/acampamento-sala.ts). */
   acampamento?: AcampamentoDaFicha;
   acampamentos?: AcampamentoDaFicha[];
-  /** D-216: a barraca no acampamento de outro membro da party (onde renasce quem não tem acampamento próprio ativo). */
+  /** D-217: a barraca no acampamento de outro membro da party (onde renasce quem não tem acampamento próprio ativo). */
   barraca?: import('./acampamento-party').Mescla;
   ultimaAbertura?: number;
 }
@@ -94,18 +94,18 @@ function lerMissoes(v: unknown): FichaDoMundo['missoes'] {
 
 const numero = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-/** D-216: o ponto no acampamento de outro membro (a mescla e a barraca). */
+/** D-217: o ponto no acampamento de outro membro (a mescla e a barraca). */
 function lerMescla(v: unknown): import('./acampamento-party').Mescla | undefined {
   if (!ehObjeto(v) || typeof v.dono !== 'string' || typeof v.grupo !== 'string' || typeof v.regiao !== 'string') return undefined;
   return { dono: v.dono, grupo: v.grupo, regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)) };
 }
 
-/** D-216: o campo só entra quando há valor (com `exactOptionalPropertyTypes`, ausente não é undefined). */
+/** D-217: o campo só entra quando há valor (com `exactOptionalPropertyTypes`, ausente não é undefined). */
 function comMescla<K extends string>(chave: K, m: import('./acampamento-party').Mescla | undefined): Partial<Record<K, import('./acampamento-party').Mescla>> {
   return m ? ({ [chave]: m } as Partial<Record<K, import('./acampamento-party').Mescla>>) : {};
 }
 
-/** D-216: o que é da party no acampamento (acessos, cotas, barracas e mesclados); o que vier torto some. */
+/** D-217: o que é da party no acampamento (acessos, cotas, barracas e mesclados); o que vier torto some. */
 function lerDaParty(c: Record<string, unknown>): Partial<NonNullable<AcampamentoDaFicha['compartilhado']>> {
   const texto = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80;
   const acessos = ehObjeto(c.acessos) ? Object.fromEntries(Object.entries(c.acessos).filter((e): e is [string, 'bau' | 'gestao'] => e[1] === 'bau' || e[1] === 'gestao')) : {};

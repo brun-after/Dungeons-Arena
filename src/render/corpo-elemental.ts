@@ -51,7 +51,7 @@ export function desenharCorpoElemental(m: Marcador, voo: FaseAgendada | undefine
       m.materia.position.set(0, -10);
       m.materia.tint = corDoFenomeno(h);
       m.materia.visible = true;
-      for (const corpo of [m.silhueta, m.seta, m.rig?.raiz, m.vivo, m.figura3d?.raiz]) if (corpo) corpo.visible = false;
+      for (const corpo of [m.silhueta, m.seta, m.vivo, m.figura3d?.raiz]) if (corpo) corpo.visible = false;
     }
   } else if (m.materia) m.materia.visible = false;
 }

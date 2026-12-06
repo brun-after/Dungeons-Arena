@@ -1,7 +1,7 @@
 // O baú do banco do Mundo (marco 30, 30/10/2026, D-129): um por personagem, aberto no banqueiro de qualquer vila e
 // guardado na ficha, fora da mochila (a morte fora de dungeon leva a mochila e o equipado, nunca o banco). Os itens
 // empilham como na mochila. Puro.
-// 06/12/2026 (D-216): o banco tem `mundo.banco.mochilas` vezes o espaço da mochila (antes, 40 pilhas fixas).
+// 06/12/2026 (D-217): o banco tem `mundo.banco.mochilas` vezes o espaço da mochila (antes, 40 pilhas fixas).
 
 import type { Balance } from '../core/contexto';
 import type { Bolsa, ItemNaMochila } from '../entities/entidade';
