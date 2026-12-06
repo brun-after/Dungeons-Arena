@@ -110,7 +110,8 @@ describe('acampamento da party', () => {
     expect(visita.f.acampamento).toMatchObject(lugarDaVisita);
     expect(visita.f.acampamento?.caixa.itens).toMatchObject([{ itemId: 'erva_lunar', qtd: 4 }]);
     expect(dono.f.acampamento?.compartilhado?.bau.itens).toEqual([]);
-    expect(doAcampamento('barraca_acampamento', 'pers-dona')).toHaveLength(0);
+    // D-218: a barraca do dono fica (existe mesmo sem companheiros); a da visita sai.
+    expect(doAcampamento('barraca_acampamento', 'pers-dona').map((o) => o.inquilino)).toEqual(['pers-dona']);
   });
 
   it('muda de lugar sem perder nada e, ao levantar, o que não couber vira loot', () => {

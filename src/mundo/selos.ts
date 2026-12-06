@@ -195,7 +195,9 @@ const barreirasPorEstado = new WeakMap<EstadoJogo, { tick: number; fogos: Objeto
 export function aliadoDoEscudo(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entidade): boolean {
   const donoId = e.invocacao?.donoId ?? e.criatura?.donoId;
   const jogador = donoId ? estado.entidades.find(p => p.id === donoId) : e;
-  return !!jogador && (fogo.ref === 'acampamento:' + (jogador.bolsa?.personagemId || jogador.id) || (!!jogador.grupo && jogador.grupo === fogo.protecao?.grupo));
+  const chave = jogador?.bolsa?.personagemId || jogador?.id || '';
+  // 06/12/2026 (D-218): os outros personagens da mesma conta do dono (`aliados`, postos pela sala) são aliados também.
+  return !!jogador && (fogo.ref === 'acampamento:' + chave || (!!jogador.grupo && jogador.grupo === fogo.protecao?.grupo) || !!fogo.protecao?.aliados?.includes(chave));
 }
 
 export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {

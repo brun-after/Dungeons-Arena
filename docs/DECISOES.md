@@ -1,9 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 1.82 · **Data:** 06/12/2026
+**Versão:** 1.83 · **Data:** 06/12/2026
 
 > **Histórico**
-> - **1.82 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
+> - **1.83 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
+> - **1.82 (06/12/2026)**: D-218: personagens da mesma conta como party no acampamento, ataque a acampamento só com PvP, a barraca do dono sempre, o painel Acampamentos (saúde, ataque, projeção e a ida por 3 fragmentos), o Portal temporário mais curto e só dos aliados, o filtro de loot com a lista de loots próximos, os ícones do loot no chão e o NPC aliado que não serve de fazenda.
 > - **1.81 (06/12/2026)**: D-217: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento, a manutenção pelo baú da party, o baú e o banco em grade lado a lado e o banco com 10 vezes a mochila.
 > - **1.80 (06/12/2026)**: D-215, o balanceamento do Alquimista (simulador, bot dos círculos, um fragmento da Refração por hostil, lados trocados no duelo de fichas) e a ida até o círculo escolhido.
 > - **1.79 (06/12/2026)**: D-216, sai o desenho 2D (os modelos vetoriais, o token por tiras, a imagem própria do personagem e o retrato em SVG).
@@ -6962,6 +6963,57 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-218 — Acampamentos, filtro de loot e o NPC que não serve de fazenda (06/12/2026)
+
+**Problema.** O botão Acampar só montava; para saber se um acampamento estava sendo atacado era preciso ir até ele, e
+chegar lá custava o Portal temporário inteiro (5 fragmentos). O portal ficava 1 minuto aberto e qualquer um via as
+pontas. No chão, pisar pegava tudo (a mochila enchia de lixo), o item comum ficava 3 minutos e o raro nunca sumia, e
+seguir um NPC que luta (o viajante dos encontros) para pegar o loot dos abates dele virou estratégia.
+
+**Decisão.**
+- **Acampamentos.** O botão vira « Acampamentos » (`ui/painel-acampamentos.ts`): « Acampar aqui » e, para cada
+  acampamento, a saúde (o círculo do dia, 12 + grau, e a vida do selo ativo, 60 + grau), o fogo, se está sob ataque e
+  quanto aguenta no ritmo de agora. Cada golpe na defesa (`atingirDefesa` com o `agora`, o fogo apagado e o saque) vai
+  para `AcampamentoDaFicha.ataque` (começo, último golpe, quanto tirou); o ataque vale até 10 s depois do último golpe
+  e a projeção é o que resta dividido pela perda por ms (no mínimo 5 s de janela). A ida custa
+  `portalTemporario.fragmentosAcampamento` (3) fragmentos, não sai de dungeon, e leva também à barraca na party
+  (`mundo/painel-acampamentos.ts`; a ação `{ a: 'acampamentos', op: 'ver' | 'ir' }`). Aberto, o painel relê a cada 2 s.
+- **Portal temporário.** `duracaoS` 60 → 30, e as pontas levam `soPara` (a chave do personagem que abriu e o grupo):
+  o recorte por interesse não manda o objeto aos outros (`arena/interesse.ts`). O fragmento cai um pouco mais
+  (`fragmentoChancePct` 1,5 → 2).
+- **Filtro de loot** (`progression/filtro-loot.ts`, onde `modo.loot.filtro`, o Mundo). Pisar pega só o que entra no
+  filtro do personagem: magias que ele não conhece, equipamentos e armas de até 5 níveis abaixo a 5 acima, e o resto
+  (consumíveis, materiais, outros) até 3 do mesmo na mochila, o fragmento de portal até 10. Tudo marcado por padrão
+  (`balance.coletaLoot`). O jogador muda pelo « Loot » (com a engrenagem) do cabeçalho; o filtro fica no aparelho, vai pelo comando
+  `filtroLoot` e viaja na bagagem; a tela reenvia se a entidade (refeita a cada sala) não o tem. O resto sai pela lista
+  de loots próximos (`ui/loot-proximo.ts`, até 5 células), pelo comando `pegarLoot`, que confere a distância e a
+  mochila. Passar o cursor num loot mostra o nome e se o filtro o pega.
+- **Prazo no chão.** No Mundo, o drop de abate fica `prazoNoChao.abateMs` (1 min), qualquer raridade.
+- **Ícones no chão.** Cada item mostra o mesmo desenho da mochila (`iconeDoItem`), reduzido uma vez a 32 px num canvas
+  e guardado como textura (`render/icone-do-chao.ts`); até ficar pronto, o ícone genérico do tipo.
+- **NPC aliado** (`entities/npc-aliado.ts`): a IA do lado dos jogadores sem dono. Recebe e causa 10% do dano contra os
+  inimigos, tem no máximo 3 perseguidores (a detecção da IA pula o NPC cercado), e o abate em que nenhum personagem
+  feriu o morto na janela do loot é « de NPC »: solta loot com 10% da chance (sorteio à parte, sem mexer no RNG) e o
+  drop fica só `abateNpcMs` (15 s). Números em `balance.npcAliado`.
+
+- **Personagens da mesma conta.** A identidade da sala é `conta#slot`; dois personagens da mesma conta contam como
+  da mesma party no acampamento, sem pedir permissão: o outro usa o baú, gere o totem e pode mesclar o acampamento
+  dele no do primeiro (« Mesclar meu acampamento a este », no totem; o dono pode estar fora do jogo,
+  `mesclarDaConta`). Ao abrir pela primeira vez, ele vira participante (gestão e barraca). O escudo os trata como
+  aliados por `protecao.aliados` (as chaves da conta postas pela sala), e a conferência da party nunca os separa.
+- **Ataque a acampamento só com PvP.** O golpe de jogador no escudo e o revide do selo contra jogador só valem onde
+  `pvpEm` (regiões hostis); fora delas a barreira só barra a passagem.
+- **A barraca do dono existe sempre** (`barracasNoChao`), mesmo sem companheiros, já ao acampar; ela não soma baú nem
+  raio (só as da party somam).
+
+**Por quê assim.** A saúde e a projeção saem do que já existia (o círculo e os selos), sem vida nova no acampamento.
+O filtro roda no núcleo para a coleta ao pisar continuar determinística, e fica no aparelho (não na ficha) porque é
+preferência de tela. Contra a fazenda de NPC, o loot raro e curto já resolveria; o dano e os perseguidores foram
+baratos (um fator no golpe e um teste na detecção) e deixam o NPC vivo sem matar por todo mundo.
+
+**Fora.** A projeção do acampamento que dorme longe dos jogadores (a defesa só é simulada quando ele está acordado ou
+na volta do dono); a ida por fragmentos ao acampamento de outro da party sem barraca.
 
 ## D-217 — O acampamento da party: acesso, mescla, barracas, levantar e mudar (06/12/2026)
 

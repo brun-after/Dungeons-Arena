@@ -44,6 +44,8 @@ export interface SalaDaParty {
   largar(ponto: Celula, itens: readonly ItemNaMochila[]): void;
   avisar(chave: string, aviso: AvisoDoMundo): void;
   avisarAcampamentos(chave: string): void;
+  /** D-218: os dois personagens são da mesma conta (o vínculo não acaba com a party). */
+  mesmaConta(a: string, b: string): boolean;
 }
 
 export interface ConviteDeMescla { host: string; nomeHost: string; expira: number }
@@ -121,7 +123,7 @@ export function reconciliarParty(sala: SalaDaParty): void {
       const grupoDoMembro = sala.grupoAtual(m);
       const acabou = (grupoDoDono !== undefined && grupoDoDono !== c.grupo) || (grupoDoMembro !== undefined && grupoDoMembro !== c.grupo);
       // Quem saiu e está fora de alcance espera a vez de levar o que é seu.
-      if (acabou && (grupoDoMembro !== undefined || sala.fichaDoDono(m))) separarMembro(sala, host, a, m);
+      if (acabou && !sala.mesmaConta(host, m) && (grupoDoMembro !== undefined || sala.fichaDoDono(m))) separarMembro(sala, host, a, m);
     }
   }
   // Quem aponta para um acampamento que não o tem mais (levantado, ou o dono o deixou) volta ao seu.
@@ -131,7 +133,7 @@ export function reconciliarParty(sala: SalaDaParty): void {
       if (vistos.has(`${l.dono}>${j.chave}`)) continue;
       const hostF = sala.fichaDoDono(l.dono);
       const grupoDoMembro = j.e.grupo ?? null;
-      const acabou = hostF ? !membrosDoAcampamento(proprio(hostF, sala.agora)?.compartilhado, l.dono).includes(j.chave) : grupoDoMembro !== l.grupo;
+      const acabou = hostF ? !membrosDoAcampamento(proprio(hostF, sala.agora)?.compartilhado, l.dono).includes(j.chave) : grupoDoMembro !== l.grupo && !sala.mesmaConta(l.dono, j.chave);
       if (!acabou) continue;
       if (j.ficha.barraca?.dono === l.dono) delete j.ficha.barraca;
       for (const x of acampamentosValidos(j.ficha, sala.agora)) if (x.mesclado?.dono === l.dono) delete x.mesclado;
@@ -244,4 +246,27 @@ export function levantarAcampamento(sala: SalaDaParty, host: JogadorNaSala, a: A
   }
   if (sobra.length) sala.largar(ponto, sobra);
   sala.avisarAcampamentos(host.chave);
+}
+
+/**
+ * 06/12/2026 (D-218): os personagens da mesma conta mesclam sem convite (o dono pode estar fora do jogo). O acampamento
+ * de quem pede é guardado no do outro, como na mescla da party; o « grupo » do baú compartilhado é a conta.
+ */
+export function mesclarDaConta(sala: SalaDaParty, dono: string, nomeDono: string, conta: string, quem: JogadorNaSala): MotivoDoMundo | null {
+  const a = proprio(sala.fichaDoDono(dono), sala.agora);
+  const meu = proprio(quem.ficha, sala.agora);
+  if (!a || a.mesclado || !meu || dono === quem.chave) return 'destino_invalido';
+  const grupo = a.compartilhado?.grupo ?? `conta:${conta}`;
+  meu.mesclado = pontoDaBarraca(a, dono, grupo);
+  sala.tirarObjetos(quem.chave);
+  const c = garantirCompartilhado(a, grupo);
+  c.mesclados = [...new Set([...(c.mesclados ?? []), quem.chave])];
+  (c.acessos ??= {})[quem.chave] = 'gestao';
+  garantirBarraca(c, dono, nomeDono);
+  garantirBarraca(c, quem.chave, quem.e.nome);
+  quem.ficha.barraca = pontoDaBarraca(a, dono, grupo);
+  sala.arrumarBarracas(dono);
+  sala.avisarAcampamentos(quem.chave);
+  sala.avisar(quem.chave, { tipo: 'chat', canal: 'sistema', de: '', texto: `${quem.e.nome} mesclou o acampamento ao de ${nomeDono}.` });
+  return null;
 }

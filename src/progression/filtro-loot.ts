@@ -1,0 +1,113 @@
+// O filtro de loot (06/12/2026, D-218). Onde o modo pede (`modo.loot.filtro`, o Mundo), pisar num item só o pega se
+// ele entra no filtro do personagem; o resto fica no chão e é pego pela lista de loots próximos (o comando
+// `pegarLoot`). O filtro vem do jogador (o comando `filtroLoot`, guardado no aparelho e reenviado pela tela) e, sem
+// ele, vale o padrão de `balance.coletaLoot`:
+// - magias que o personagem ainda não conhece (o livro);
+// - equipamentos e armas de até `niveisAbaixo` níveis abaixo a `niveisAcima` acima do nível dele;
+// - consumíveis, materiais e o resto, enquanto houver menos de `limite` do mesmo na mochila (o fragmento de portal,
+//   até `limiteFragmento`).
+// Puro.
+
+import type { ContextoSimulacao } from '../core/contexto';
+import type { RegrasDaColetaDeLoot } from '../core/regras-loot';
+import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
+import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { ehObjeto } from '../core/validar';
+import { vivo, type Entidade } from '../entities/entidade';
+import { guardarItem } from './inventario';
+import type { Item } from './itens';
+import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
+
+/** O id do fragmento de portal (o mesmo de mundo/objetos-mundo.ts, sem puxar o Mundo para o núcleo). */
+const FRAGMENTO = 'fragmento_portal';
+const ID_LIVRO_RARO = 'livro_raro';
+
+export interface FiltroDeLoot {
+  /** Livros de magias que o personagem ainda não conhece. */
+  magiasNovas: boolean;
+  /** Equipamentos e armas na faixa de níveis. */
+  equipamentos: boolean;
+  abaixo: number;
+  acima: number;
+  consumiveis: boolean;
+  materiais: boolean;
+  /** Chaves e o que não é das outras categorias (o fragmento de portal é material). */
+  outros: boolean;
+  /** Quantos do mesmo item a coleta junta na mochila (o fragmento de portal tem o próprio). */
+  limite: number;
+  limiteFragmento: number;
+}
+
+export function filtroPadrao(r: RegrasDaColetaDeLoot): FiltroDeLoot {
+  return { magiasNovas: true, equipamentos: true, abaixo: r.niveisAbaixo, acima: r.niveisAcima, consumiveis: true, materiais: true, outros: true, limite: r.limite, limiteFragmento: r.limiteFragmento };
+}
+
+const BOOLEANOS = ['magiasNovas', 'equipamentos', 'consumiveis', 'materiais', 'outros'] as const;
+const NUMEROS = ['abaixo', 'acima', 'limite', 'limiteFragmento'] as const;
+
+/** Lê o filtro vindo da rede ou do aparelho; null se a forma não serve. */
+export function lerFiltroDeLoot(v: unknown): FiltroDeLoot | null {
+  if (!ehObjeto(v)) return null;
+  for (const k of BOOLEANOS) if (typeof v[k] !== 'boolean') return null;
+  for (const k of NUMEROS) {
+    const n = v[k];
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 999) return null;
+  }
+  const f = v as unknown as FiltroDeLoot;
+  return { magiasNovas: f.magiasNovas, equipamentos: f.equipamentos, abaixo: f.abaixo, acima: f.acima, consumiveis: f.consumiveis, materiais: f.materiais, outros: f.outros, limite: f.limite, limiteFragmento: f.limiteFragmento };
+}
+
+/** O comando `filtroLoot`: guarda na entidade (o modo sem filtro ignora). */
+export function definirFiltroDeLoot(ctx: ContextoSimulacao, e: Entidade, filtro: FiltroDeLoot): void {
+  if (ctx.modo.loot.filtro && e.bolsa) e.filtroLoot = { ...filtro };
+}
+
+/** A magia do livro já é do personagem (conhecida, liberada, em estudo ou o mesmo livro na mochila)? */
+function conheceMagia(ctx: ContextoSimulacao, e: Entidade, item: Item, ref: string | null): boolean {
+  const bolsa = e.bolsa;
+  const id = item.id === ID_LIVRO_RARO ? ref : item.ensina;
+  if (!bolsa || !id) return false;
+  if (bolsa.conhecidas.some((c) => c.id === id) || bolsa.liberadas?.includes(id) || bolsa.estudo?.id === id) return true;
+  if (bolsa.mochila.some((m) => m.itemId === item.id && m.ref === ref)) return true;
+  const assinatura = assinaturaDoLivro(ctx, id);
+  return !!assinatura && assinaturasNaBolsa(ctx, bolsa, true).has(assinatura);
+}
+
+/** Quantos do item (com a mesma ref) já estão na mochila. */
+function naMochila(e: Entidade, itemId: string, ref: string | null): number {
+  return (e.bolsa?.mochila ?? []).reduce((soma, m) => soma + (m.itemId === itemId && m.ref === ref ? m.qtd : 0), 0);
+}
+
+/** O item do chão entra no filtro do personagem (a coleta ao pisar)? Sem filtro no modo, tudo entra. */
+export function entraNoFiltro(ctx: ContextoSimulacao, e: Entidade, item: Item, ref: string | null): boolean {
+  if (!ctx.modo.loot.filtro) return true;
+  const f = e.filtroLoot ?? filtroPadrao(ctx.balance.coletaLoot);
+  switch (item.tipo) {
+    case 'livro':
+      return f.magiasNovas && !conheceMagia(ctx, e, item, ref);
+    case 'equipamento':
+      return f.equipamentos && item.nivelMinimo >= e.nivel - f.abaixo && item.nivelMinimo <= e.nivel + f.acima;
+    default: {
+      const marcado = item.tipo === 'consumivel' ? f.consumiveis : item.tipo === 'material' ? f.materiais : f.outros;
+      const teto = item.id === FRAGMENTO ? f.limiteFragmento : f.limite;
+      return marcado && naMochila(e, item.id, ref) < teto;
+    }
+  }
+}
+
+const chebyshev = (a: { x: number; y: number }, b: { x: number; y: number }): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+/**
+ * O comando `pegarLoot`: pega o item escolhido na lista de loots próximos, dentro ou fora do filtro, se está a até
+ * `raioPegar` células e cabe na mochila. Quem acabou de soltar o item espera como na coleta ao pisar.
+ */
+export function pegarLoot(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, objetoId: string, saida: EventoSimulacao[]): void {
+  if (!vivo(e) || !e.bolsa || e.controlador === 'ia') return;
+  const o: ObjetoNoMundo | undefined = estado.objetos.find((x) => x.objetoId === objetoId);
+  if (o?.tipo !== 'item' || !o.itemId || chebyshev(e, o) > ctx.balance.coletaLoot.raioPegar) return;
+  if (o.soltoPor === e.id && (o.soltoAteTick ?? 0) > estado.tick) return;
+  const item = ctx.conteudo.itens.get(o.itemId);
+  if (!item || !guardarItem(e.bolsa, item, o.valor, ctx.balance.inventario, o.ref)) return;
+  estado.objetos = estado.objetos.filter((x) => x !== o);
+  saida.push({ t: 'coletou', tick: estado.tick, id: e.id, objetoId: o.objetoId, tipo: o.tipo, ganho: o.valor, itemId: item.id });
+}

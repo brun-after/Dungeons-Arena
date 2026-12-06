@@ -14,7 +14,9 @@ import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { calendarioDaVila } from './ciclo';
 import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual } from './selos';
-import { pode, gastarParaManter } from './acampamento-party';
+import { pode, gastarParaManter, garantirBarraca, garantirCompartilhado } from './acampamento-party';
+import { mesclarDaConta } from './acampamento-party-sala';
+import { pvpEm } from '../modos/regras-por-zona';
 import { aceitarMescla, convidarMescla, levantarAcampamento, mudarAcesso, partyNoTotem, reconciliarParty, type ConviteDeMescla, type JogadorNaSala, type SalaDaParty } from './acampamento-party-sala';
 import type { MotivoDoMundo } from './avisos';
 import { largarItem, largarPerto } from '../world/objetos';
@@ -29,7 +31,11 @@ import type { AvisoDoMundo } from './avisos';
 import type { Lugar } from './lugares';
 import type { FichaDoMundo } from './ficha-mundo';
 import type { AcampamentoDaFicha } from './acampamento-sala';
+import { gastarFragmentos, idaAoAcampamento, resumoDosAcampamentos } from './painel-acampamentos';
 import type { Presenca, OpcoesSalaMundo } from './sala-mundo';
+
+/** D-218: a conta de uma identidade (`conta#slot`; sem o slot, a identidade toda). */
+export const contaDe = (identidade: string): string => identidade.split('#')[0] ?? identidade;
 
 export interface RegistroDeAcampamentos {
   identidade: string;
@@ -110,6 +116,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
         const salas = this.acampados.get(dono)?.salas ?? new Map<string, symbol>();
         if (regiao) salas.set(regiao.id, this.chaveDaSala);
         this.acampados.set(dono, { identidade: p.identidade, ficha: p.ficha, salas });
+        this.garantirAcampamentoDe(p.ficha, dono); // D-218: a barraca do dono já nasce com o acampamento
         this.avisarAcampamentos(s, p);
         break;
       }
@@ -216,9 +223,29 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   protected avisarAcampamentos(s: Sessao, p: Presenca): void {
-    const pontos = acampamentosValidos(p.ficha, this.opcoesMundo.agora()).map(({ regiao, x, y }) => ({ regiao, x, y }));
-    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos });
+    const agora = this.opcoesMundo.agora();
+    const pontos = acampamentosValidos(p.ficha, agora).map(({ regiao, x, y }) => ({ regiao, x, y }));
+    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos, resumo: resumoDosAcampamentos(p.ficha, agora, this.ctx) });
   }
+
+  /** 06/12/2026 (D-218): o painel Acampamentos: ver, ou ir a um deles gastando os fragmentos de portal. */
+  protected painelDeAcampamentos(s: Sessao, e: Entidade, p: Presenca, acao: Extract<AcaoDoMundo, { a: 'acampamentos' }>): void {
+    if (acao.op === 'ver') { this.avisarAcampamentos(s, p); return; }
+    const fora = this.lugar.tipo === 'regiao' || this.lugar.tipo === 'mundo';
+    const ida = vivo(e) ? idaAoAcampamento(p.ficha, e, acao.regiao, this.opcoesMundo.agora(), fora, this.ctx) : 'destino_invalido';
+    if (typeof ida === 'string') { this.avisar(s, { tipo: 'recusa', motivo: ida }); return; }
+    gastarFragmentos(e, this.ctx.balance.mundo.portalTemporario.fragmentosAcampamento);
+    this.irAoAcampamento(s, e, p, ida);
+  }
+
+  /** Na mesma região, o passo até o acampamento; senão, a troca (no atlas contínuo, a sala só leva ao ponto). */
+  private irAoAcampamento(s: Sessao, e: Entidade, p: Presenca, ponto: { regiao: string; x: number; y: number }): void {
+    if (this.lugar.tipo === 'regiao' && this.lugar.regiao.id === ponto.regiao) { colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, { x: ponto.x, y: ponto.y })); return; }
+    this.trocar(s, p, `regiao:${ponto.regiao}`, { x: ponto.x, y: ponto.y }, null);
+  }
+
+  /** A troca de lugar da sessão (mundo/sala-mundo.ts). */
+  protected abstract trocar(s: Sessao, p: Presenca, destino: string, chegada: Celula | null, instancia: string | null): void;
 
   protected acessoCaixa(e: Entidade): CaixaAberta | null {
     const r = this.abrirCaixa(e);
@@ -250,14 +277,17 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const quem = chaveDoDono(e);
     const propria = sel.dono === quem;
     const totem = caixa.tipo === 'totem_acampamento';
-    if (!propria) {
+    // 06/12/2026 (D-218): outro personagem da mesma conta usa e gere sem precisar de permissão nem de party.
+    const daConta = !propria && this.mesmaConta(sel.dono, quem);
+    if (daConta) this.participarDaConta(e, a, sel.dono, regiao.id);
+    if (!propria && !daConta) {
       const daParty = !!e.grupo && a.compartilhado?.grupo === e.grupo;
       if (!daParty || !pode(a, quem, false, totem ? 'gestao' : 'bau')) return 'sem_permissao';
       sel.compartilhada = true;
     }
     if (sel.compartilhada && !a.compartilhado) return 'sem_permissao';
     if (sel.compartilhada && a.compartilhado && !a.compartilhado.usuarios.includes(quem)) a.compartilhado.usuarios.push(quem);
-    return { a, propria, compartilhada: sel.compartilhada, totem, dono: sel.dono, gere: pode(a, quem, propria, 'gestao') };
+    return { a, propria, compartilhada: sel.compartilhada, totem, dono: sel.dono, gere: daConta || pode(a, quem, propria, 'gestao'), ...(daConta && { daConta }) };
   }
 
   /** O aviso da caixa ou do totem (D-217: o totem leva a party). */
@@ -266,6 +296,9 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (aviso.tipo === 'banco' && aviso.gestao) {
       const party = partyNoTotem(this.salaDaParty(), acesso.dono, acesso.a, chaveDoDono(b.e), this.convitesDeMescla);
       if (party) aviso.gestao.party = party;
+      // D-218: o personagem da mesma conta com acampamento próprio pode mesclá-lo a este, sem convite.
+      const meu = acampamentoValido(this.fichaDoDono(chaveDoDono(b.e)) ?? b.ficha, this.opcoesMundo.agora());
+      if (acesso.daConta && meu) aviso.gestao.mesclarConta = this.fichaDoDono(acesso.dono)?.personagem.nome ?? '';
     }
     this.avisar(s, aviso);
   }
@@ -281,6 +314,11 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       const convite = this.convitesDeMescla.get(eu.chave);
       this.convitesDeMescla.delete(eu.chave);
       if (convite) sala.avisar(convite.host, { tipo: 'chat', canal: 'sistema', de: '', texto: `${e.nome} recusou mesclar os acampamentos.` });
+    } else if (acao.op === 'mesclar' && this.acessoCaixa(e)?.daConta) {
+      // D-218: a mescla entre personagens da mesma conta, sem convite (o dono pode estar fora do jogo).
+      const dono = this.acessoCaixa(e)?.dono ?? '';
+      motivo = mesclarDaConta(sala, dono, this.fichaDoDono(dono)?.personagem.nome ?? '', contaDe(p.identidade), eu);
+      this.caixaSelecionada.delete(e.id);
     } else {
       // O resto é do dono, pelo totem do próprio acampamento.
       const acesso = this.acessoCaixa(e);
@@ -336,6 +374,50 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   /** D-217: o que as regras da party precisam da sala. */
+  /**
+   * D-218: o outro personagem da conta vira participante do acampamento na primeira vez que o abre: a gestão, o baú
+   * compartilhado (o « grupo » é a party do dono ou a conta) e uma barraca para ele e outra para o dono, onde renasce.
+   */
+  private participarDaConta(e: Entidade, a: AcampamentoDaFicha, dono: string, regiao: string): void {
+    const quem = chaveDoDono(e);
+    if (a.compartilhado?.barracas?.some(b => b.dono === quem)) return;
+    const pr = this.presencas.get(e.id);
+    const grupo = a.compartilhado?.grupo ?? `conta:${contaDe(pr?.identidade ?? quem)}`;
+    const c = garantirCompartilhado(a, grupo);
+    (c.acessos ??= {})[quem] = 'gestao';
+    garantirBarraca(c, dono, this.fichaDoDono(dono)?.personagem.nome ?? '');
+    garantirBarraca(c, quem, e.nome);
+    sincronizarBarracas(this.estado, this.ctx, a, dono, this.fichaDoDono(dono)?.personagem.nome);
+    if (pr && !pr.ficha.barraca) pr.ficha.barraca = { dono, grupo, regiao, x: a.x, y: a.y };
+  }
+
+  /** D-218: a conta de um personagem (pela presença ou pelo registro do acampamento); undefined se não se sabe. */
+  private contaDaChave(chave: string): string | undefined {
+    for (const [id, pr] of this.presencas) {
+      const e = buscarEntidade(this.estado, id);
+      if (e && chaveDoDono(e) === chave) return contaDe(pr.identidade);
+    }
+    const r = this.acampados.get(chave);
+    return r ? contaDe(r.identidade) : undefined;
+  }
+
+  /** D-218: dois personagens diferentes da mesma conta (tratados como party, sem precisar de permissão). */
+  protected mesmaConta(a: string, b: string): boolean {
+    if (a === b) return false;
+    const conta = this.contaDaChave(a);
+    return conta !== undefined && conta === this.contaDaChave(b);
+  }
+
+  /** D-218: as chaves dos personagens na sala que são da conta do dono (aliados do acampamento dele). */
+  private aliadosDaConta(dono: string): string[] {
+    const conta = this.contaDaChave(dono);
+    if (conta === undefined) return [];
+    return [...this.presencas].flatMap(([id, pr]) => {
+      const e = buscarEntidade(this.estado, id);
+      return e && contaDe(pr.identidade) === conta && chaveDoDono(e) !== dono ? [chaveDoDono(e)] : [];
+    });
+  }
+
   protected salaDaParty(): SalaDaParty {
     const jogadores = (): JogadorNaSala[] => [...this.presencas].flatMap(([id, pr]) => {
       const e = buscarEntidade(this.estado, id);
@@ -353,6 +435,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       agora: this.opcoesMundo.agora(),
       jogadores,
       fichaDoDono: (chave) => this.fichaDoDono(chave),
+      mesmaConta: (x, y) => this.mesmaConta(x, y),
       grupoAtual: (chave) => {
         const j = jogadores().find(x => x.chave === chave);
         if (j) return j.e.grupo ?? null;
@@ -373,7 +456,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       arrumarBarracas: (chave) => {
         const f = this.fichaDoDono(chave);
         const a = f && acampamentoValido(f, this.opcoesMundo.agora());
-        if (a) sincronizarBarracas(this.estado, this.ctx, a, chave);
+        if (a) sincronizarBarracas(this.estado, this.ctx, a, chave, f.personagem.nome);
         else this.estado.objetos = this.estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || o.ref !== `acampamento:${chave}`);
       },
       largar: (ponto, itens) => { this.largarNoChao(ponto, itens); },
@@ -444,6 +527,8 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const fogo = this.estado.objetos.find(o => o.objetoId === objetoId && o.tipo === 'fogueira');
     const ator = buscarEntidade(this.estado, porId);
     if (!fogo || !ator || ator.controlador === 'ia' || aliadoDoEscudo(this.estado, fogo, ator)) return;
+    // D-218: jogador só ataca o acampamento de outro onde há PvP, e nunca o de um personagem da mesma conta.
+    if (!pvpEm(this.ctx.modo, fogo) || this.mesmaConta(donoDoAcampamento(fogo), chaveDoDono(ator))) return;
     const regiao = this.regiaoDe(fogo);
     const registro = this.acampados.get(donoDoAcampamento(fogo));
     if (!regiao || !registro || registro.salas.get(regiao.id) !== this.chaveDaSala) return;
@@ -452,7 +537,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (!a || !fogo.protecao) return;
     const selo = seloAtual(a, agora);
     a.circulo ??= fogo.protecao.circulo ? 12 : 0;
-    if (!atingirDefesa(a, selo, ator.nivel, true)) return;
+    if (!atingirDefesa(a, selo, ator.nivel, true, agora)) return;
     fogo.impactoRunicoTick = this.estado.tick;
     ator.agressaoAcampamento = { objetoId, tick: this.estado.tick };
     const ativo = seloAtual(a, agora);
@@ -475,7 +560,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
         if (a.simuladoAteMs !== undefined && agora - a.simuladoAteMs > 2000) simularAusencia(a, agora, donoDoAcampamento(fogo), r, this.ctx, fogo);
         if (fogo.valor > this.estado.tick && a.acesoAteMs <= agora) fogo.valor = -1;
         a.nivelFogueira = this.nivelDoAcampamento(registro.identidade) ?? a.nivelFogueira;
-        defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade));
+        defenderAcampamento(this.estado, this.ctx, fogo, a, agora, pulsos, this.opcoesMundo.grupoDoAcampado?.(registro.identidade), this.aliadosDaConta(donoDoAcampamento(fogo)));
         if (this.estado.tick >= this.proximoCheckpoint && !this.sessaoDaIdentidade(registro.identidade)) {
           const versao = JSON.stringify([registro.ficha.acampamento, registro.ficha.acampamentos]);
           if (registro.ultimoCheckpoint !== versao) {

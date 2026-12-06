@@ -58,6 +58,7 @@ import type { TemasDosPortais } from '../save/destinos';
 import type { TexturasTileset } from '../render/tileset-textura';
 import { velocidade } from '../world/movimento';
 import { faixaSuperior, mostrarAviso } from './aviso';
+import { iconeDoItem } from './icones';
 import { criarCabecalho } from './cabecalho';
 import { criarBarraConsumiveis } from './consumiveis';
 import { criarBotaoAutoAtaque } from './botao-auto-ataque';
@@ -149,6 +150,7 @@ export interface Cena {
   anotarSalvamento: (ms: number) => void;
   /** Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda. */
   mundo: CenaDoMundo;
+  celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
 }
 
 function div(classe: string): HTMLDivElement {
@@ -297,7 +299,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     o.tileset ? null : modelos3d,
     ctx.balance.visual.ouroMontes, personagens,
     ref => [...ctx.conteudo.reinos.values()].flatMap(r => r.regioes).flatMap(r => r.estruturas).find(e => e.id === ref)?.nome,
-    idLocal,
+    idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? iconeDoItem(i.icone, i) : undefined; },
   );
   bus.on('quebrou', (ev) => {
     ap.particulas.emitir(presetDaQuebra(ev.forma), ev.x, ev.y, 0x9ad8ff);
@@ -768,7 +770,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     pausado: ap.pausado,
     quadroPermitido: ap.quadroPermitido,
     anotarSalvamento: ap.anotarSalvamento,
-    mundo,
+    mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       paineisParty.limpar();
       clearTimeout(releitura);

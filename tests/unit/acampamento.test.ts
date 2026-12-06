@@ -229,7 +229,7 @@ describe('a fogueira de acampamento (D-178)', () => {
     expect(renascerNoAcampamento(ficha, 2000)).toEqual({ regiao: 'campos_do_oeste', x: fogo.x, y: fogo.y });
     estado.objetos = [];
     garantirAcampamento(estado, ctx, ficha, 'campos_do_oeste', 'pers1', 2000);
-    expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['caixa_acampamento', 'fogueira', 'totem_acampamento']);
+    expect(estado.objetos.filter((o) => o.ref === 'acampamento:pers1').map((o) => o.tipo).sort()).toEqual(['barraca_acampamento', 'caixa_acampamento', 'fogueira', 'totem_acampamento']); // D-218: a barraca do dono
     ficha.acampamento?.caixa.itens.push({ invId: 'b1', itemId: 'tocha', qtd: 2, ref: null });
     expect(acampamentoValido(ficha, 1000 + ctx.balance.mundo.acampamento.duraMin * 60_000 + 1)).not.toBeNull();
     expect(ficha.banco.itens).toHaveLength(0);

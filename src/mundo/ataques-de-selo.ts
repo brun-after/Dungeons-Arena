@@ -6,7 +6,6 @@ import { ticksDe } from '../core/tempo';
 import { aplicarEfeito, imuneADano, sofrerDano } from '../combat/efeitos';
 import { resistenciaPct } from '../combat/elementos';
 import { vivo, type Entidade } from '../entities/entidade';
-import { donoDoAcampamento } from './acampamento';
 import { aliadoDoEscudo, protege, type ElementoDeSelo } from './selos';
 
 type Ponto = { x: number; y: number };
@@ -59,7 +58,7 @@ export function descarregarNosAtaques(estado: EstadoJogo, ctx: ContextoSimulacao
     const jogador = donoId ? buscarEntidade(estado, donoId) : fonte;
     if (!jogador || jogador.controlador === 'ia') continue;
     const fogo = estado.objetos.find(o => o.protecao?.selos.includes('tempestade') && Math.hypot(o.x - fonte.px, o.y - fonte.py) <= 6
-      && (donoDoAcampamento(o) === (jogador.bolsa?.personagemId || jogador.id) || (jogador.grupo && jogador.grupo === o.protecao.grupo)));
+      && aliadoDoEscudo(estado, o, jogador));
     if (!fogo || inteiro(estado.rng, 1, 100) > 25) continue;
     const atingidos = new Set<string>();
     let em: Entidade | undefined = alvo;

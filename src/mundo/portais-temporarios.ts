@@ -1,5 +1,5 @@
 // O Portal temporário do Mundo (09/11/2026, D-143). Quem tem o item marca no mapa um ponto de uma região descoberta e
-// confirma: o portal abre por `duracaoS` (1 min) entre onde está e o ponto marcado. Ele e os aliados do mesmo grupo
+// confirma: o portal abre por `duracaoS` (30 s desde 06/12/2026, D-218) entre onde está e o ponto marcado. Ele e os aliados do mesmo grupo
 // atravessam pelas duas pontas (E). Não abre de dentro de dungeons nem para elas.
 // - o registro é do processo (o coordenador do servidor guarda um só; as salas das duas pontas leem o mesmo), com o
 //   relógio de parede do servidor, como a recarga do portal das vilas: as pontas podem estar em salas diferentes;
@@ -38,6 +38,8 @@ export interface PortalTemporario {
   pontas: readonly [PontaDoPortal, PontaDoPortal];
   /** Até quando fica aberto (ms do relógio do servidor). */
   fimMs: number;
+  /** D-218: a chave do personagem de quem abriu (`chaveDoDono`), para só ele e o grupo verem as pontas. */
+  chave?: string;
 }
 
 /** O registro dos portais abertos no processo (um por servidor, lido por todas as salas do Mundo). */
@@ -46,10 +48,10 @@ export class PortaisTemporarios {
   private contador = 0;
 
   /** Abre um portal (fecha o anterior do mesmo dono). */
-  abrir(dono: string, grupo: string | null, pontas: readonly [PontaDoPortal, PontaDoPortal], fimMs: number): PortalTemporario {
+  abrir(dono: string, grupo: string | null, pontas: readonly [PontaDoPortal, PontaDoPortal], fimMs: number, chave?: string): PortalTemporario {
     for (const [id, p] of this.abertos) if (p.dono === dono) this.abertos.delete(id);
     this.contador++;
-    const portal: PortalTemporario = { id: `pt${String(this.contador)}`, dono, grupo, pontas: [{ ...pontas[0] }, { ...pontas[1] }], fimMs };
+    const portal: PortalTemporario = { id: `pt${String(this.contador)}`, dono, grupo, pontas: [{ ...pontas[0] }, { ...pontas[1] }], fimMs, ...(chave && { chave }) };
     this.abertos.set(portal.id, portal);
     return portal;
   }
@@ -127,15 +129,16 @@ export function celulaDoPortal(ctx: ContextoSimulacao, c: Celula): Celula {
 
 /** Põe no chão as pontas abertas deste lugar e tira as que fecharam. */
 export function sincronizarPortais(estado: EstadoJogo, ctx: ContextoSimulacao, portais: PortaisTemporarios, lugar: string, agoraMs: number): void {
-  const queridos = new Map<string, Celula>();
+  const queridos = new Map<string, { c: Celula; soPara: { dono: string; grupo: string | null } }>();
   for (const p of portais.ativos(agoraMs)) {
     p.pontas.forEach((ponta, i) => {
-      if (ponta.lugar === lugar) queridos.set(idDaPonta(p.id, i), celulaDoPortal(ctx, ponta));
+      // 06/12/2026 (D-218): a ponta só é vista por quem pode atravessar (quem abriu e o grupo dele).
+      if (ponta.lugar === lugar) queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, ponta), soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
     });
   }
   estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || (o.ref !== null && queridos.has(o.ref)));
-  for (const [ref, c] of queridos) {
-    if (!estado.objetos.some((o) => o.ref === ref && o.tipo === 'portal_temporario')) estado.objetos.push(novoObjeto(idDoObjeto(ref), 'portal_temporario', c.x, c.y, { ref }));
+  for (const [ref, { c, soPara }] of queridos) {
+    if (!estado.objetos.some((o) => o.ref === ref && o.tipo === 'portal_temporario')) estado.objetos.push(novoObjeto(idDoObjeto(ref), 'portal_temporario', c.x, c.y, { ref, soPara }));
   }
 }
 

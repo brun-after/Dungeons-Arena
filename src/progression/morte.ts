@@ -28,6 +28,7 @@ import { ticksDe } from '../core/tempo';
 import { posicionar, vivo, type Entidade } from '../entities/entidade';
 import { criarInimigo } from '../entities/fabrica';
 import { aleatorio, inteiro, proximoU32, criarRng, hashTexto } from '../core/rng';
+import { abateDeNpc } from '../entities/npc-aliado';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import type { Elemento } from '../combat/elementos';
 import { idGerada } from '../combat/chave-habilidade';
@@ -167,11 +168,14 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     espalharAoMorrer(estado, ctx, e, saida);
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).
     const selo = e.abatidoPorSelo;
+    const quemAbateu = porId ? buscarEntidade(estado, porId.id) : undefined;
+    // 06/12/2026 (D-218): onde o modo filtra o loot, o drop do abate fica pouco no chão (menos ainda o de NPC).
+    const porNpc = ctx.modo.loot.filtro && abateDeNpc(estado, ctx, e, quemAbateu);
+    const prazoDrop = ctx.modo.loot.filtro ? ctx.balance.economia.prazoNoChao[porNpc ? 'abateNpcMs' : 'abateMs'] : undefined;
     const entregar: EntregarDrop = (itemId, qtd = 1, ref = null) => {
       if (selo) saida.push({ t: 'itemDoSelo', tick: estado.tick, objetoId: selo, x: e.x, y: e.y, itemId, qtd, ref });
-      else largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd, undefined, ref));
+      else largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida, qtd, undefined, ref, prazoDrop));
     };
-    const quemAbateu = porId ? buscarEntidade(estado, porId.id) : undefined;
     if (e.controlador !== 'ia' || e.invocacao) colherMorto(estado, ctx, e, quemAbateu, saida);
     // Marco 28 (D-127): os marcos do atributo de classe que agem na morte (Legião, Faro do falcão).
     marcosNaMorte(estado, ctx, e, quemAbateu, saida);
@@ -225,7 +229,9 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       aoMorrerBoss(estado, ctx, e, saida);
       // Invocações não soltam nada nem voltam (§2.9). Marco 39 (12/11/2026, D-145): onde o modo manda (o Mundo), o
       // renascido também solta, com o ouro e os itens reduzidos pelo desgaste do XP.
-      if (!e.invocacao && !e.criatura?.donoId && (e.abates === 0 || ctx.modo.dropsDeRenascido)) largarDrops(estado, ctx, e, saida, entregar, quemAbateu);
+      // D-218: o abate de NPC solta loot com `npcAliado.lootChancePct` da chance (um sorteio à parte, sem mexer no RNG).
+      const npcSolta = !porNpc || aleatorio(criarRng(hashTexto(`${estado.faseId}/${e.id}/${String(e.geracao)}/npc`))) * 100 < ctx.balance.npcAliado.lootChancePct;
+      if (!e.invocacao && !e.criatura?.donoId && (e.abates === 0 || ctx.modo.dropsDeRenascido) && npcSolta) largarDrops(estado, ctx, e, saida, entregar, quemAbateu);
       // Dominação (§2.9, marco 8A-2): volta do lado de quem a marcou, em vez de sair do mundo.
       if (tentarDominar(estado, ctx, e, saida)) {
         e.morto = false;
