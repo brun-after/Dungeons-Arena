@@ -617,7 +617,7 @@ export class SalaMundo extends SalaDeAcampamentos {
     switch (acao.a) {
       case 'acampar':
       case 'manter':
-      case 'fila': case 'acampamento': this.acaoDeAcampamento(s, e, p, b, acao); break;
+      case 'fila': case 'acampamento': case 'entregador': this.acaoDeAcampamento(s, e, p, b, acao); break;
       case 'acampamentos': this.painelDeAcampamentos(s, e, p, acao); break; // D-218
       case 'missao':
         if (b && atenderMissao(b, acao)) {

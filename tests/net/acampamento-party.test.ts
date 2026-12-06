@@ -35,6 +35,7 @@ function montar() {
     return {
       get f(): FichaDoMundo { return obter(s.fichaDaIdentidade(identidade), 'ficha viva'); },
       e: (): Entidade => obter(buscarEntidade(s.estado, bem.entidadeId), 'entidade'),
+      recebidas,
       avisos: () => recebidas.flatMap((m): AvisoDoMundo[] => (m.t === 'mundo' ? [m.aviso] : [])),
       acao: (acao: unknown) => { conexao.receber(JSON.stringify({ t: 'acaoMundo', acao })); },
       interagir: (o: ObjetoNoMundo) => {
@@ -138,5 +139,45 @@ describe('acampamento da party', () => {
     expect(dono.f.acampamento).toBeUndefined();
     expect(doAcampamento('fogueira', 'pers-dona')).toHaveLength(0);
     expect(s.estado.objetos.some(o => o.tipo === 'item' && o.itemId === 'erva_lunar' && o.valor === 2)).toBe(true);
+  });
+
+  it('o Pergaminho do entregador leva ao banco o que foi marcado, com o lobo só para quem usa e a cidade aberta', () => {
+    const { s, entrar, rodar, acampar, doAcampamento } = montar();
+    const dono = entrar('u1', 'Dona', 'pers-dona'), outro = entrar('u2', 'Outro', 'pers-outro');
+    acampar(dono, 0);
+    const caixa = obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa');
+    dono.interagir(caixa);
+    const bolsa = obter(dono.e().bolsa, 'bolsa');
+    bolsa.mochila.push({ invId: 'l1', itemId: 'lenha', ref: null, qtd: 4 }, { invId: 'p1', itemId: 'pocao_vida', ref: null, qtd: 2 });
+    dono.acao({ a: 'banco', op: 'guardar', invId: 'l1', qtd: 4, caixa: true });
+    dono.acao({ a: 'banco', op: 'guardar', invId: 'p1', qtd: 2, caixa: true });
+    const bau = () => obter(dono.f.acampamento, 'acampamento').caixa.itens;
+    const lenha = obter(bau().find(i => i.itemId === 'lenha'), 'lenha no baú');
+    // Sem o pergaminho, nada vai.
+    dono.acao({ a: 'entregador', invIds: [lenha.invId] });
+    expect(dono.avisos().some(a => a.tipo === 'recusa' && a.motivo === 'sem_item')).toBe(true);
+    bolsa.mochila.push({ invId: 'pg', itemId: 'pergaminho_entregador', ref: null, qtd: 2 });
+    // Com a cidade fechada, também não.
+    // (o calendário da sala vem do relógio; aqui só a bandeira, sem passar dias e vencer o acampamento)
+    s.ctx.modo.vilasFechadas = true;
+    dono.acao({ a: 'entregador', invIds: [lenha.invId] });
+    expect(dono.avisos().some(a => a.tipo === 'recusa' && a.motivo === 'vila_fechada')).toBe(true);
+    s.ctx.modo.vilasFechadas = false;
+    dono.acao({ a: 'entregador', invIds: [lenha.invId] });
+    expect(dono.f.banco.itens).toMatchObject([{ itemId: 'lenha', qtd: 4 }]);
+    expect(bau().map(i => i.itemId)).toEqual(['pocao_vida']);
+    expect(bolsa.mochila.find(i => i.itemId === 'pergaminho_entregador')?.qtd).toBe(1);
+    // O lobo está na sala, mas só o dono o recebe.
+    expect(s.estado.objetos.some(o => o.tipo === 'lobo_entregador' && o.ref === dono.e().id)).toBe(true);
+    posicionar(outro.e(), dono.e().x + 1, dono.e().y);
+    outro.recebidas.length = 0;
+    dono.recebidas.length = 0;
+    rodar(3);
+    const viu = (m: { recebidas: unknown[] }) => JSON.stringify(m.recebidas).includes('lobo_entregador');
+    expect(viu(dono)).toBe(true);
+    expect(viu(outro)).toBe(false);
+    // Ele parte e some.
+    rodar(Math.ceil(s.ctx.balance.mundo.entregador.duracaoMs / DT_MS) + 60);
+    expect(s.estado.objetos.some(o => o.tipo === 'lobo_entregador')).toBe(false);
   });
 });

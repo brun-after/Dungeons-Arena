@@ -35,6 +35,8 @@ export type MotivoDoMundo =
   | 'sem_permissao'
   | 'sem_item'
   | 'banco_cheio'
+  /** D-217: o entregador só leva ao banco com a cidade aberta. */
+  | 'vila_fechada'
   | 'mochila_cheia'
   | 'missao_invalida'
   | 'missoes_cheias'

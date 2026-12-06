@@ -20,6 +20,9 @@ function mostraA(so: { dono: string; grupo: string | null }, e: Pick<Entidade, '
   return (e.bolsa?.personagemId || e.id) === so.dono || (!!so.grupo && so.grupo === e.grupo);
 }
 
+/** D-217: os objetos que só o dono (`ref`) recebe. */
+const SO_DO_DONO: ReadonlySet<string> = new Set(['orbe_xp', 'lobo_entregador']);
+
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
 export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number): EstadoJogo {
   const propria = publico.entidades.find((e) => e.id === propriaId);
@@ -30,8 +33,9 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   return {
     ...publico,
     entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
-    // 16/11/2026 (D-184): a luz de XP só vai ao dono. 06/12/2026 (D-218): o objeto `soPara` só ao dono e ao grupo dele.
-    objetos: publico.objetos.filter((o) => ve(o) && (o.tipo !== 'orbe_xp' || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, propria))),
+    // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto
+    // `soPara` só ao dono e ao grupo dele (D-218).
+    objetos: publico.objetos.filter((o) => ve(o) && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, propria))),
     projeteis: publico.projeteis.filter(ve),
     rastros: publico.rastros.filter(ve),
     respawns: publico.respawns.filter(ve),

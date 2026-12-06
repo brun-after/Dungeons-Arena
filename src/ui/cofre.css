@@ -97,3 +97,60 @@
   width: auto;
   margin: 0;
 }
+
+/* D-217: o arrasto entre as colunas e o modo de entrega do Pergaminho do entregador. */
+.casa-cofre.item-mochila-troca {
+  touch-action: none;
+  user-select: none;
+}
+
+.casa-cofre.arrastando {
+  opacity: 0.35;
+}
+
+.fantasma-arrasto {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0.9;
+  transform: scale(1.08);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.coluna-cofre.alvo-arrasto {
+  border-color: #f5d06f;
+  box-shadow: inset 0 0 0 2px rgba(245, 208, 111, 0.45);
+}
+
+.casa-cofre.posto.entrega {
+  border-color: #e8b62e;
+  box-shadow: inset 0 0 0 2px rgba(232, 182, 46, 0.7);
+  opacity: 1;
+}
+
+.entregador-cofre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(232, 182, 46, 0.55);
+  border-radius: 8px;
+  background: rgba(60, 44, 10, 0.35);
+}
+
+.texto-entregador {
+  flex: 1;
+  min-width: 12rem;
+  font-size: 0.85rem;
+  color: #f0dbaf;
+}
+
+.barra-entrega {
+  border-color: rgba(232, 182, 46, 0.6);
+}
+
+.casa-cofre img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}

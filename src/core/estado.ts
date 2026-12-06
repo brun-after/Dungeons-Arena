@@ -110,6 +110,9 @@ export type TipoObjeto =
   | 'caixa_acampamento'
   // 06/12/2026 (D-217): a barraca de um integrante da party (`ref`: o acampamento; `inquilino`: de quem é).
   | 'barraca_acampamento'
+  // 06/12/2026 (D-217): o lobo do Pergaminho do entregador (`ref`: o dono, único que vê; `abertoTick` e `valor`: da
+  // chegada ao tick em que some, já longe com a mochila).
+  | 'lobo_entregador'
   // 16/11/2026 (D-184): a luz de XP do abate (`ref`: o dono, único que vê e pega; `valor`: o XP).
   | 'orbe_xp';
 

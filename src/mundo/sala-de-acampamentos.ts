@@ -13,6 +13,7 @@ import { chaveDoDono } from './objetos-mundo';
 import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { calendarioDaVila } from './ciclo';
+import { enviarPeloEntregador, soltarLobos } from './entregador';
 import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual } from './selos';
 import { pode, gastarParaManter, garantirBarraca, garantirCompartilhado } from './acampamento-party';
 import { mesclarDaConta } from './acampamento-party-sala';
@@ -96,7 +97,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     return membros.reduce((soma, e) => soma + e.nivel, 0) / membros.length;
   }
 
-  protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' | 'fila' | 'acampamento' }>): void {
+  protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' | 'fila' | 'acampamento' | 'entregador' }>): void {
     switch (acao.a) {
       case 'acampar': {
         const mudanca = this.mudancas.get(chaveDoDono(e));
@@ -161,6 +162,16 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       case 'acampamento':
         this.acaoDaParty(s, e, p, b, acao);
         break;
+      // D-217: o Pergaminho do entregador, do baú aberto (não do totem) ao banco de quem usa.
+      case 'entregador': {
+        const acesso = this.acessoCaixa(e);
+        if (!acesso || acesso.totem || !b) { this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) }); break; }
+        const motivo = enviarPeloEntregador({ ctx: this.ctx, estado: this.estado, e, bolsa: b.bolsa, ficha: b.ficha, a: acesso.a, compartilhada: acesso.compartilhada }, acao.invIds);
+        if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
+        else this.avisar(s, { tipo: 'chat', canal: 'sistema', de: '', texto: `O entregador partiu para o banco com ${String(acao.invIds.length)} pilha(s).` });
+        this.avisarCaixa(s, b, acesso);
+        break;
+      }
     }
   }
 
@@ -548,6 +559,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   protected conferirDefesas(): void {
     // D-217: quem saiu da party (ou cujo acampamento acabou) leva o que é seu e volta ao próprio acampamento.
     reconciliarParty(this.salaDaParty());
+    soltarLobos(this.estado);
     const pulsos: typeof this.eventosDoTick = [];
     const agora = this.opcoesMundo.agora();
     for (const fogo of this.estado.objetos.filter(o => o.tipo === 'fogueira' && o.ref?.startsWith('acampamento:'))) {

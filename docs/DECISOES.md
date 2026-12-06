@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.83 · **Data:** 06/12/2026
+**Versão:** 1.84 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.84 (06/12/2026)**: D-217, arrastar a pilha entre o baú (ou o banco) e a mochila, e o Pergaminho do entregador (o lobo amarelo de mochila leva ao banco o que foi marcado no baú, só com a cidade aberta).
 > - **1.83 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
 > - **1.82 (06/12/2026)**: D-218: personagens da mesma conta como party no acampamento, ataque a acampamento só com PvP, a barraca do dono sempre, o painel Acampamentos (saúde, ataque, projeção e a ida por 3 fragmentos), o Portal temporário mais curto e só dos aliados, o filtro de loot com a lista de loots próximos, os ícones do loot no chão e o NPC aliado que não serve de fazenda.
 > - **1.81 (06/12/2026)**: D-217: o acampamento da party, com acesso dado pelo dono (só o baú ou também a gestão), a mescla aceita pelo outro, as barracas por membro, levantar e mudar o acampamento, a manutenção pelo baú da party, o baú e o banco em grade lado a lado e o banco com 10 vezes a mochila.
@@ -7046,6 +7047,15 @@ não podia ser levantado nem mudado de lugar e a lenha do baú da party não ser
   escolhe o item e a barra de baixo diz quantos vão; dois cliques levam a pilha inteira. O ouro do banco fica embaixo.
 - **Banco limitado.** O banco tinha 40 pilhas fixas; agora tem `balance.mundo.banco.mochilas` (10) vezes o espaço da
   mochila, 200 pilhas hoje (`slotsDoBanco`).
+- **Arrastar.** Na janela do baú e do banco, a pilha também vai arrastada até a outra coluna (`ui/arrasto-cofre.ts`,
+  eventos de ponteiro: vale no mouse e no toque). O ícone não pode começar o arrasto nativo da imagem, que cancela o
+  ponteiro.
+- **Pergaminho do entregador** (`mundo/entregador.ts`, item `pergaminho_entregador`, vendido pelo alquimista). No baú
+  do acampamento, o modo de entrega marca as pilhas e o lobo amarelo de mochila as leva ao banco de quem usou. Só com
+  a cidade aberta (`modo.vilasFechadas`), um pergaminho por viagem, tudo ou nada (o banco precisa comportar tudo).
+  O lobo é o objeto `lobo_entregador` que só o dono recebe (`arena/interesse.ts`, como a luz de XP); surge, senta e sai
+  correndo em `balance.mundo.entregador.duracaoMs`. Os itens entram no banco quando ele parte, para nada se perder se o
+  jogador sair do jogo.
 
 **Fora.** Os itens de um membro que está offline quando a party acaba esperam que ele volte ao alcance da sala.
 

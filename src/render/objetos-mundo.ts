@@ -6,6 +6,7 @@
 
 import type { Graphics } from 'pixi.js';
 import type { ObjetoNoMundo } from '../core/estado';
+import { desenharLoboEntregador } from './lobo-entregador';
 import { portalEmPe } from './molduras-portal';
 
 const ROUPA_DO_PAPEL: Readonly<Record<string, number>> = {
@@ -213,6 +214,9 @@ export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number,
       return true;
     case 'barraca_acampamento':
       barraca(g, cx, cy, o.inquilino ?? '');
+      return true;
+    case 'lobo_entregador':
+      desenharLoboEntregador(g, o, cx, cy, tick, tMs);
       return true;
     case 'totem_acampamento':
       pedraDeSave(g, cx, cy, 0x88ffdb, pulso, tMs);

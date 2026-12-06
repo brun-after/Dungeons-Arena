@@ -1,7 +1,9 @@
 // O baú e o banco do Mundo como dois inventários lado a lado (06/12/2026, D-217), na mesma linguagem da janela da
 // troca (D-205): à esquerda o baú (do acampamento ou do banco), com as casas que ele tem, e à direita a mochila, com
 // a capacidade dela. Um clique escolhe o item (a barra de baixo diz quantos vão e para onde); dois cliques levam a
-// pilha inteira para o outro lado. No banco, o ouro fica embaixo de cada lado. Antes eram duas listas de texto.
+// pilha inteira para o outro lado; arrastar até a outra coluna também (arrasto-cofre.ts). No banco, o ouro fica
+// embaixo de cada lado. Antes eram duas listas de texto.
+// No baú, com o Pergaminho do entregador na mochila, o modo de entrega marca as pilhas que o lobo leva ao banco.
 // Texto sempre por `textContent`.
 
 import type { ContextoSimulacao } from '../core/contexto';
@@ -10,6 +12,8 @@ import { svgDoIcone } from '../data/icones';
 import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
+import { ITEM_ENTREGADOR } from '../mundo/entregador';
+import { tornarArrastavel } from './arrasto-cofre';
 import { iconeDoItem } from './icones';
 import { botao, campoNumero, comChave, paragrafo, seletorDeQuantidade, subtitulo } from './mundo-dialogos';
 import { nomeDaEntrada } from './nome-do-item';
@@ -26,9 +30,10 @@ export interface OpcoesDoCofre {
   ouro: () => number;
 }
 
-/** O que fica entre os redesenhos: o item escolhido. */
+/** O que fica entre os redesenhos: o item escolhido e, no modo de entrega, as pilhas marcadas para o banco. */
 export interface EstadoDoCofre {
   escolhido: { lado: Lado; invId: string } | null;
+  entrega: Set<string> | null;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto?: string): HTMLElementTagNameMap[K] => {
@@ -39,7 +44,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto
 };
 
 export function novoEstadoDoCofre(): EstadoDoCofre {
-  return { escolhido: null };
+  return { escolhido: null, entrega: null };
 }
 
 /** Desenha o baú (ou o banco) e a mochila lado a lado no corpo do painel. */
@@ -62,6 +67,11 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
   const esc = estado.escolhido;
   const escolhido = esc ? listaDe(esc.lado).find((i) => i.invId === esc.invId) : undefined;
   if (!escolhido) estado.escolhido = null;
+  // D-217: o modo de entrega só vale no baú e com o pergaminho; as marcas de pilhas que saíram caem.
+  const pergaminhos = mochila.reduce((n, i) => n + (i.itemId === ITEM_ENTREGADOR ? i.qtd : 0), 0);
+  if (!a.caixa || pergaminhos === 0) estado.entrega = null;
+  const entrega = estado.entrega;
+  if (entrega) for (const id of entrega) if (!a.itens.some((i) => i.invId === id)) entrega.delete(id);
 
   // Marco 44 (D-178): a caixa do acampamento traz o título, a defesa e a manutenção por cima.
   if (a.titulo) corpo.append(subtitulo(a.titulo));
@@ -75,22 +85,35 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
 
   const casa = (lado: Lado, i: ItemNaMochila): HTMLElement => {
     const item = itemDe(i.itemId);
-    const marcado = estado.escolhido?.lado === lado && estado.escolhido.invId === i.invId;
+    const naEntrega = !!entrega && lado === 'bau';
+    const marcado = naEntrega ? entrega.has(i.invId) : estado.escolhido?.lado === lado && estado.escolhido.invId === i.invId;
     const b = comChave(botao('', () => {
-      estado.escolhido = marcado ? null : { lado, invId: i.invId };
+      if (naEntrega) {
+        if (marcado) entrega.delete(i.invId);
+        else entrega.add(i.invId);
+      } else estado.escolhido = marcado ? null : { lado, invId: i.invId };
       redesenhar();
-    }, false, marcado ? 'item-mochila-troca casa-cofre posto' : 'item-mochila-troca casa-cofre'), `${lado}-${i.invId}`);
-    b.addEventListener('dblclick', () => { mover(lado, i, i.qtd); });
+    }, false, `item-mochila-troca casa-cofre${marcado ? (naEntrega ? ' posto entrega' : ' posto') : ''}`), `${lado}-${i.invId}`);
+    if (!naEntrega) {
+      b.addEventListener('dblclick', () => { mover(lado, i, i.qtd); });
+    }
     b.append(iconeDoItem(item?.icone ?? i.itemId, item));
     if (i.qtd > 1) b.append(el('span', 'qtd-casa', `×${String(i.qtd)}`));
+    if (!naEntrega) tornarArrastavel({ el: b, lado, soltar: () => { mover(lado, i, i.qtd); } }, colunaDe);
     b.title = t(lado === 'bau' ? 'mundo.cofre.dicaTirar' : 'mundo.cofre.dicaGuardar', { nome: nome(i) });
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(marcado));
     return b;
   };
 
+  const colunaDe = (alvo: Element | null) => {
+    const col = alvo?.closest<HTMLElement>('.coluna-cofre');
+    const lado = col?.dataset.lado;
+    return col && (lado === 'bau' || lado === 'mochila') ? { lado: lado, el: col } : null;
+  };
   const coluna = (lado: Lado, titulo: string, pilhas: readonly ItemNaMochila[], slots: number): HTMLElement => {
     const col = el('section', `coluna-troca coluna-cofre ${lado === 'bau' ? 'dele' : 'minha'}`);
+    col.dataset.lado = lado;
     const cab = el('header', 'cabeca-coluna');
     cab.append(el('h3', 'subtitulo-modal', titulo), el('span', 'selo-troca', t('mundo.cofre.espacos', { usados: pilhas.length, slots })));
     const g = el('div', 'grade-cofre');
@@ -122,7 +145,40 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
   const seta = el('div', 'seta-troca', '');
   seta.innerHTML = svgDoIcone('troca', '#c39356', 28);
   grade.append(bau, seta, sua);
-  corpo.append(grade, barraDoEscolhido(escolhido, estado.escolhido?.lado, nome, itemDe, mover));
+  if (entrega) corpo.append(grade, barraDaEntrega(entrega, a, o, redesenhar, () => { estado.entrega = null; }));
+  else corpo.append(grade, barraDoEscolhido(escolhido, estado.escolhido?.lado, nome, itemDe, mover));
+  if (a.caixa && pergaminhos > 0 && !entrega) corpo.append(chamadaDoEntregador(pergaminhos, o, () => { estado.entrega = new Set(); estado.escolhido = null; redesenhar(); }));
+}
+
+/** D-217: o botão que liga o modo de entrega (com a cidade fechada, só diz por que não dá). */
+function chamadaDoEntregador(pergaminhos: number, o: OpcoesDoCofre, ligar: () => void): HTMLElement {
+  const d = el('div', 'entregador-cofre');
+  const fechada = o.ctx.modo.vilasFechadas === true;
+  d.append(
+    el('span', 'texto-entregador', t(fechada ? 'mundo.cofre.entregadorFechado' : 'mundo.cofre.entregadorTexto', { n: pergaminhos })),
+    comChave(botao(t('mundo.cofre.entregadorLigar'), ligar, fechada, 'botao-cabecalho botao-ouro'), 'entregador-ligar'),
+  );
+  return d;
+}
+
+/** D-217: a barra do modo de entrega: quantas pilhas vão, chamar o lobo ou desistir. */
+function barraDaEntrega(entrega: Set<string>, a: AvisoBanco, o: OpcoesDoCofre, redesenhar: () => void, desligar: () => void): HTMLElement {
+  const barra = el('div', 'barra-cofre barra-entrega');
+  barra.append(el('span', 'nome-cofre', entrega.size === 0 ? t('mundo.cofre.entregaVazia') : t('mundo.cofre.entregaMarcadas', { n: entrega.size })));
+  const todos = a.itens.length > 0 && entrega.size === a.itens.length;
+  barra.append(
+    comChave(botao(t(todos ? 'mundo.cofre.entregaNenhum' : 'mundo.cofre.entregaTodos'), () => {
+      if (todos) entrega.clear();
+      else for (const i of a.itens) entrega.add(i.invId);
+      redesenhar();
+    }, a.itens.length === 0, 'botao-cabecalho'), 'entrega-todos'),
+    comChave(botao(t('mundo.cofre.entregaChamar'), () => {
+      o.enviar({ a: 'entregador', invIds: [...entrega] });
+      desligar();
+    }, entrega.size === 0, 'botao-menu'), 'entrega-chamar'),
+    comChave(botao(t('mundo.cofre.entregaCancelar'), () => { desligar(); redesenhar(); }, false, 'botao-cabecalho'), 'entrega-cancelar'),
+  );
+  return barra;
 }
 
 /** A barra de baixo: o item escolhido, quantos vão e o botão de levar para o outro lado. */
