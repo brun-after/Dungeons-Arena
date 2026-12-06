@@ -319,4 +319,6 @@ export const textosHabilidades = {
   'log.habilidadeMudou': '{nome} no nível {rank}',
   'log.habilidadeAprendida': 'Aprendeu {nome}',
   'log.sinergia': '{nome} {alvo}',
+  // Marco 60 (05/12/2026, D-215): o botão do círculo no chão.
+  'circulo.liberar': 'Liberar o círculo (alimentado {pct}%)',
 } as const;

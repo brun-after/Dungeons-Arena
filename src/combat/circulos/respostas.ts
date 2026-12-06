@@ -73,11 +73,24 @@ export function alimentar(estado: EstadoJogo, ctx: ContextoSimulacao, c: Circulo
   c.carga = Math.min(c.cargaMax, c.carga + p.peso);
   for (const parte of p.partes) c.mistura[parte] = (c.mistura[parte] ?? 0) + p.peso / Math.max(1, p.partes.length);
   eventoDoCirculo(estado, c, 'alimentado', saida, { peso: p.peso, elemento: elementoDe(c, p) });
+  armarAliados(estado, ctx, c, p);
   responder(estado, ctx, c, p, saida);
   if (!eco && c.ligadoA !== undefined && (c.ligadoAteTick ?? 0) > estado.tick) {
     const outro = circuloDe(estado, c.ligadoA);
     if (outro) alimentar(estado, ctx, outro, p, saida, true);
   }
+}
+
+/**
+ * O Artífice (a magia dos mercadores, 05/12/2026): os aliados dentro do círculo levam na arma o elemento do frasco que
+ * acabou de alimentá-lo (o básico deles sai com o elemento e o estado dele, movimento-extras.ts > basicoElemental).
+ */
+function armarAliados(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, p: AlimentacaoPendente): void {
+  const dono = buscarEntidade(estado, c.donoId);
+  const elemento = p.partes.find(ehElemento);
+  if (!dono || !elemento || melhoria(ctx, dono, 'aliadosNoCirculoPct') <= 0) return;
+  const ateTick = estado.tick + ticksDe(regrasDosCirculos(ctx).artifice.armaMs);
+  for (const a of aliadosEm(estado, ctx, c)) if (a.id !== dono.id) a.alquimia = { ...a.alquimia, armaAlquimica: { elemento, ateTick } };
 }
 
 /** A resposta do tipo a uma alimentação (a força segue o peso: o frasco direto vale inteiro, o golpe que passa, metade). */
@@ -106,11 +119,11 @@ function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
       c.guardado += p.peso;
       break;
     case 'petrificacao':
-      // A dose: lento a cada uma; com `quantidade` doses, preso no lugar.
-      hostisEm(estado, ctx, c).forEach((alvo, i) => {
+      // A dose: lento a cada uma; com `quantidade` doses, preso no lugar. Não fere agora (05/12/2026): o dano das
+      // doses fica guardado e sai no Liberar.
+      hostisEm(estado, ctx, c).forEach((alvo) => {
         const dose = (c.doses[alvo.id] ?? 0) + p.peso;
         c.doses[alvo.id] = dose;
-        golpe(estado, ctx, c, alvo, pct, elemento, i, saida);
         aplicarEfeito(estado, ctx, alvo, construirEfeito(dose >= def.quantidade ? 'enraizado' : 'atolado', { duracaoMs: def.estadoMs }), origem, null, saida);
         alvos.push(alvo.id);
       });
@@ -139,11 +152,10 @@ function responder(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
       c.guardado += p.peso;
       break;
     case 'natureza':
-      // O hostil de dentro passa a ser da natureza do golpe: perde a resistência a ele e fica fraco.
+      // O hostil de dentro passa a ser da natureza do golpe: perde a resistência a ele e fica fraco (sem ferir agora).
       if (!elemento) break;
-      hostisEm(estado, ctx, c).forEach((alvo, i) => {
+      hostisEm(estado, ctx, c).forEach((alvo) => {
         alvo.alquimia = { ...alvo.alquimia, natureza: { elemento, ateTick: estado.tick + ticksDe(def.estadoMs), pct: def.fraquezaPct } };
-        golpe(estado, ctx, c, alvo, pct, elemento, i, saida);
         alvos.push(alvo.id);
       });
       break;
@@ -174,8 +186,11 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
   }
   const r = regrasDosCirculos(ctx);
   const { dominante, secundarios, partes } = misturaDoLiberar(ctx, c);
-  const cheio = c.carga / Math.max(1, c.cargaMax);
-  const pct = def.liberarPct * (1 + cheio) * (1 + melhoria(ctx, dono, 'liberarPct') / 100);
+  // 05/12/2026: a força cresce com a carga: vazio, só `liberar.vazioPct` % da base; cheio, o dobro dela.
+  const cheio = Math.min(1, c.carga / Math.max(1, c.cargaMax));
+  const vazio = r.liberar.vazioPct / 100;
+  const alimentado = c.carga > 0;
+  const pct = def.liberarPct * (vazio + (2 - vazio) * cheio) * (1 + melhoria(ctx, dono, 'liberarPct') / 100);
   const origem = { id: c.donoId, x: c.x, y: c.y, habilidadeId: c.habilidadeId, acaoId: c.id };
   const secundar = (alvo: Entidade) => {
     for (const s of secundarios) {
@@ -192,7 +207,7 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
   switch (def.tipo) {
     case 'refracao': {
       const perto = hostisEm(estado, ctx, c, def.busca);
-      const n = Math.round(c.guardado) + def.quantidade + marcoDe(ctx, dono, 'fragmentos');
+      const n = Math.round(c.guardado) + (alimentado ? def.quantidade : 1) + marcoDe(ctx, dono, 'fragmentos');
       for (let i = 0; i < n && perto.length > 0; i++) {
         const alvo = perto[i % perto.length] as Entidade;
         if (!atingidos.includes(alvo)) secundar(alvo);
@@ -239,7 +254,7 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
       for (const e of dali) Object.assign(e, { x: e.x - par.x + c.x, y: e.y - par.y + c.y, caminho: [] });
       eventoDoCirculo(estado, c, 'trocou', saida, { deX: par.x, deY: par.y, alvos: [...daqui, ...dali].map((e) => e.id) });
       const hostis = [...hostisEm(estado, ctx, c), ...hostisEm(estado, ctx, par)];
-      ferir(hostis, Math.max(pct, def.respostaPct));
+      ferir(hostis, (alimentado ? Math.max(pct, def.respostaPct) : pct));
       atingidos.push(...hostis);
       break;
     }
@@ -255,7 +270,7 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
       // A natureza trocada fica por muito tempo.
       const dentro = hostisEm(estado, ctx, c);
       if (dominante) for (const alvo of dentro) alvo.alquimia = { ...alvo.alquimia, natureza: { elemento: dominante, ateTick: estado.tick + ticksDe(def.fixarMs), pct: def.fraquezaPct } };
-      ferir(dentro, Math.max(pct, def.respostaPct));
+      ferir(dentro, (alimentado ? Math.max(pct, def.respostaPct) : pct));
       atingidos.push(...dentro);
       break;
     }

@@ -8,6 +8,8 @@ import type { Celula, Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
+import type { Habilidade } from '../combat/habilidades';
+import { t } from '../i18n';
 import { podeFerir } from '../modos/relacao';
 import { circuloSob } from '../render/circulos-alquimicos';
 
@@ -45,6 +47,15 @@ export function trocarAlvoComCirculos(estado: EstadoJogo, ctx: ContextoSimulacao
   if (!proximo) return false;
   emitir('circulo' in proximo ? { t: 'selecionarAlvo', alvo: null, circulo: proximo.circulo } : { t: 'selecionarAlvo', alvo: proximo.hostil });
   return true;
+}
+
+/** O botão da skill com o círculo dela no chão: o ícone de Liberar e quanto ele já foi alimentado (05/12/2026). */
+export function modoDoCirculo(estado: EstadoJogo, j: Entidade, h: Habilidade): { icone?: string; dica?: string } {
+  const c = h.circulo ? estado.circulos?.find((x) => x.donoId === j.id && x.habilidadeId === h.id) : undefined;
+  if (!c) return {};
+  // Em passos de 10%, para a barra não se refazer a cada alimentação fraca.
+  const pct = Math.round((10 * c.carga) / Math.max(1, c.cargaMax)) * 10;
+  return { icone: 'hab_liberar_circulo', dica: t('circulo.liberar', { pct }) };
 }
 
 /** Quem é hostil a quem vê: a borda vermelha nos círculos dos outros lados. */

@@ -189,6 +189,10 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const petsDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.pet] as const));
   const corpoMovimento = new CorpoEmMovimento({
     tipoDe: (id) => tiposDoMovimento.get(id) ?? null, posicao: (e) => posicaoDoQuadro(e), petDoMovimento: (id) => petsDoMovimento.get(id) ?? null,
+    aliadoDoLocal: (e) => {
+      const eu = o.estado().entidades.find((x) => x.id === idLocal);
+      return e.id === idLocal || (!!eu && podeAjudar(eu, e, ctx.modo));
+    },
     // D-191: a altura do chão desenhado (a escalada sobe rente ao muro).
     chaoPx: (x, y) => {
       const c = centroDaCelula(x, y);

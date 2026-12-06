@@ -76,7 +76,7 @@ export function usarMovimentoAlquimico(estado: EstadoJogo, ctx: ContextoSimulaca
         return;
       }
       if (!f.gastar()) { f.recusar('recarga'); return; }
-      f.iniciar('tirolesa', { rumoX: f.rumo.dx, rumoY: f.rumo.dy, restante: alcance, velocidade: p.velocidade });
+      f.iniciar('tirolesa', { rumoX: f.rumo.dx, rumoY: f.rumo.dy, restante: alcance, velocidade: p.velocidade, prata: true });
       // O mercúrio que fica no caminho deixa lento quem está nele.
       const vistos = new Set<string>();
       for (let k = 0; k <= alcance; k++) {

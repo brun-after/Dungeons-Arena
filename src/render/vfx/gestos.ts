@@ -9,6 +9,8 @@ import ressonancias from '../../data/ressonancias.json';
 import type { PontoVisual } from '../../entities/entidade';
 import type { DiretorVfx } from './diretor';
 import { CORES, lancar, type Gesto } from './gestos-base';
+import { gestoDoCirculo } from './gestos-circulos';
+import { gestoDaEmboscada, gestoDaPonteDePrata, gestoDoSolve } from './gestos-movimento-alquimista';
 import { GESTOS_DOS_COMBOS } from './gestos-combos';
 import { GESTOS_DOS_ELOS } from './gestos-oficios';
 import { GESTOS_DAS_REACOES } from './gestos-reacoes';
@@ -18,6 +20,8 @@ const cor = (elemento: string | null | undefined): number => (elemento && elemen
 const COR_DA_REACAO = new Map(interacoes.sinergias.map((s) => [s.id, cor(s.elemento)]));
 const COR_DA_RESSONANCIA = new Map(ressonancias.ressonancias.map((r) => [r.id, cor(r.elemento)]));
 const COR_DO_COMBO = 0xffe070;
+/** O voo do frasco do Solve et Coagula, em células por segundo (a `velocidade` dele em movimentos.json). */
+const VELOCIDADE_DO_SOLVE = 14;
 
 export function gestoDaReacao(id: string): Gesto | undefined {
   return GESTOS_DAS_REACOES[id];
@@ -60,6 +64,31 @@ export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     if (!g) return;
     const em = ev.x !== undefined && ev.y !== undefined ? { x: ev.x, y: ev.y } : ((ev.alvoId ? pos(ev.alvoId) : null) ?? pos(ev.id));
     if (em) diretor.gesto(g, { de: pos(ev.id), em, cor: COR_DO_COMBO });
+  });
+  // Marco 60 (05/12/2026, D-215): os círculos do Alquimista (inscrever, o frasco, alimentar, Liberar).
+  bus.on('circulo', (ev) => {
+    const de = ev.deX !== undefined && ev.deY !== undefined ? { x: ev.deX, y: ev.deY } : pos(ev.donoId);
+    diretor.gesto(gestoDoCirculo(ev, pos), { de, em: { x: ev.x, y: ev.y }, cor: 0xffffff });
+  });
+  // D-215: os movimentos do Alquimista (o teleporte do mesmo tick diz de onde e para onde ele foi).
+  const teleportes = new Map<string, { de: { x: number; y: number }; para: { x: number; y: number }; tick: number }>();
+  bus.on('deslocado', (ev) => {
+    if (ev.origemId === ev.id && ev.causa === 'teleporte') teleportes.set(ev.id, { de: { x: ev.deX, y: ev.deY }, para: { x: ev.paraX, y: ev.paraY }, tick: ev.tick });
+  });
+  bus.on('movimentoClasse', (ev) => {
+    if (ev.fase === 'emboscada') {
+      const em = pos(ev.id);
+      const alvos = (ev.alvos ?? []).map((id) => pos(id)).filter((p): p is PontoVisual => !!p);
+      if (em) diretor.gesto((c) => { gestoDaEmboscada(c, em, 2, ev.elemento ?? null, alvos); }, { de: null, em, cor: 0xffffff });
+      return;
+    }
+    const t = teleportes.get(ev.id);
+    teleportes.delete(ev.id);
+    if (ev.fase !== 'inicio' || t?.tick !== ev.tick) return;
+    if (ev.mov === 'solve_et_coagula') {
+      const ms = Math.max(160, (Math.hypot(t.para.x - t.de.x, t.para.y - t.de.y) / VELOCIDADE_DO_SOLVE) * 1000);
+      diretor.gesto((c) => { gestoDoSolve(c, t.de, t.para, ms); }, { de: t.de, em: t.para, cor: 0xffffff });
+    } else if (ev.mov === 'caminho_de_prata') diretor.gesto((c) => { gestoDaPonteDePrata(c, t.de, t.para); }, { de: t.de, em: t.para, cor: 0xffffff });
   });
   // Marco 58 (29/11/2026, D-212): o elo de forma, no alvo ou no ponto onde fechou.
   bus.on('eloDeForma', (ev) => {

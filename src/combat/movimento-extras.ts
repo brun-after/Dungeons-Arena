@@ -90,7 +90,10 @@ export function basicoElemental(estado: EstadoJogo, ctx: ContextoSimulacao, ator
     if (d.golpes <= 0 && ator.invocacao) delete ator.invocacao.descarga;
     return golpeComPonta(ctx, hab, d.ponta);
   }
-  const ponta = noBalanco ?? depois;
+  // D-215 (05/12/2026): o Artífice deixou na arma o elemento do último frasco do círculo.
+  const arma = ator.alquimia?.armaAlquimica;
+  const alquimica = arma && arma.ateTick > tick ? arma.elemento : undefined;
+  const ponta = noBalanco ?? depois ?? alquimica;
   return ponta ? golpeComPonta(ctx, hab, ponta) : hab;
 }
 
