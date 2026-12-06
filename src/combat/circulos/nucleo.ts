@@ -21,7 +21,7 @@ import type { Habilidade } from '../habilidades';
 import { perfilPara } from '../perfil';
 import { somaDeSintonia } from '../../progression/sintonia';
 import {
-  dentroDoCirculo, segmentoCruza, type CirculoAlquimico, type FonteDoCirculo, type FaseDoCirculo, type ParteDaMistura, type RegrasCirculos,
+  cheioDe, dentroDoCirculo, segmentoCruza, type CirculoAlquimico, type FonteDoCirculo, type FaseDoCirculo, type ParteDaMistura, type RegrasCirculos,
 } from './tipos';
 
 export const regrasDosCirculos = (ctx: Pick<ContextoSimulacao, 'balance'>): RegrasCirculos => ctx.balance.circulosAlquimicos;
@@ -41,7 +41,8 @@ export const melhoria = (ctx: ContextoSimulacao, e: Entidade, chave: string): nu
 export const marcoDaMelhoria = (ctx: ContextoSimulacao, e: Entidade, chave: string): number => marcoDe(ctx, e, chave);
 
 export function eventoDoCirculo(estado: EstadoJogo, c: CirculoAlquimico, fase: FaseDoCirculo, saida: EventoSimulacao[], extra: Partial<Extract<EventoSimulacao, { t: 'circulo' }>> = {}): void {
-  saida.push({ t: 'circulo', tick: estado.tick, fase, circuloId: c.id, donoId: c.donoId, habilidadeId: c.habilidadeId, tipo: c.tipo, x: c.x, y: c.y, raio: c.raio, ...extra });
+  // 06/12/2026: o quanto está cheio (o desenho cresce com ele) e, no círculo da ultimate, qual ela é.
+  saida.push({ t: 'circulo', tick: estado.tick, fase, circuloId: c.id, donoId: c.donoId, habilidadeId: c.habilidadeId, tipo: c.tipo, x: c.x, y: c.y, raio: c.raio, cheio: cheioDe(c), ...(c.ultimate && { ultimateId: c.ultimate.id, chave: c.ultimate.chave }), ...extra });
 }
 
 /** Quem pode alimentar o círculo: o dono; no Círculo Maior, também os aliados dele. */

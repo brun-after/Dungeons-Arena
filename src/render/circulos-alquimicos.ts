@@ -8,7 +8,7 @@
 // - no fim do tempo, o aro pisca antes de sumir.
 
 import type { Graphics } from 'pixi.js';
-import { proporcoes, type CirculoAlquimico, type TipoCirculo } from '../combat/circulos/tipos';
+import { cheioDe as cheio, proporcoes, type CirculoAlquimico, type TipoCirculo } from '../combat/circulos/tipos';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
@@ -28,10 +28,17 @@ export const COR_DO_TIPO: Readonly<Record<TipoCirculo, number>> = {
 const COR_NEUTRA = 0x9a9488;
 const COR_HOSTIL = 0xe06050;
 const PRATA = 0xdfe8f0;
+/** O ouro do círculo da ultimate sem elemento. */
+const COR_ULTIMATE = 0xffd870;
 /** Quantos ticks antes de sumir o aro começa a piscar (2 s a 60 ticks por segundo). */
 const AVISO_TICKS = 120;
 
-const cheio = (c: CirculoAlquimico): number => Math.max(0, Math.min(1, c.carga / Math.max(1, c.cargaMax)));
+/** 06/12/2026: o tamanho desenhado do círculo vazio (o cheio é o tamanho de jogo); só visual, a área não muda. */
+const ESCALA_VAZIO = 0.7;
+/** A escala do desenho pelo quanto o círculo está cheio (0 a 1): de 70% vazio a 100% cheio. */
+export const escalaDoCirculo = (cheio: number): number => ESCALA_VAZIO + (1 - ESCALA_VAZIO) * Math.max(0, Math.min(1, cheio));
+/** O raio desenhado (em células, como o `raio` do jogo, que conta a célula do centro à parte). */
+export const raioVisual = (raio: number, cheio: number): number => (raio + 0.5) * escalaDoCirculo(cheio) - 0.5;
 
 /** Um polígono regular (n lados) girado, em volta de (cx, cy). */
 function poligono(g: Graphics, cx: number, cy: number, r: number, n: number, giro: number): Graphics {
@@ -67,8 +74,10 @@ export function desenharCirculosAlquimicos(g: Graphics, brilho: Graphics, v: Vis
   const giro = (v.tMs / 1000) * 0.35;
   for (const c of lista) {
     const { x: cx, y: cy } = centroNoChao(v.proj, c.x, c.y);
-    const R = (c.raio + 0.5) * CELULA_PX;
-    const cor = COR_DO_TIPO[c.tipo];
+    // 06/12/2026: o desenho cresce com a carga, de 70% a 100% (a área de jogo é sempre a inteira).
+    const R = (c.raio + 0.5) * escalaDoCirculo(cheio(c)) * CELULA_PX;
+    const ult = c.ultimate;
+    const cor = ult ? (ult.elemento ? COR_DA_RUNA[ult.elemento] : COR_ULTIMATE) : COR_DO_TIPO[c.tipo];
     const restam = c.ateTick - v.estado.tick;
     const pisca = restam < AVISO_TICKS ? 0.45 + 0.55 * Math.abs(Math.sin(v.tMs / 110)) : 1;
     const nascendo = Math.min(1, (v.estado.tick - c.desdeTick) / 18);
@@ -122,6 +131,15 @@ export function desenharCirculosAlquimicos(g: Graphics, brilho: Graphics, v: Vis
         const fase = ((v.tMs / 600) % 1) / passos;
         brilho.moveTo(cx + (o.x - cx) * (t0 + fase), cy + (o.y - cy) * (t0 + fase)).lineTo(cx + (o.x - cx) * (t1 + fase), cy + (o.y - cy) * (t1 + fase)).stroke({ width: 2, color: PRATA, alpha: 0.6 * a });
       }
+    }
+    // 06/12/2026: o círculo da ultimate: a coroa de fora na cor dela, com as pontas que giram ao contrário e o brilho
+    // que pulsa mais rápido quanto mais cheio.
+    if (ult) {
+      const k = cheio(c);
+      const pulso = 1 + (0.04 + 0.04 * k) * Math.sin(v.tMs / (160 - 70 * k));
+      brilho.circle(cx, cy, R * 1.22 * pulso).stroke({ width: 2 + 2 * k, color: cor, alpha: 0.75 * a });
+      poligono(brilho, cx, cy, R * 1.34 * pulso, 8, -giro * 1.4).stroke({ width: 1.4, color: cor, alpha: 0.55 * a });
+      brilho.circle(cx, cy, R * (0.18 + 0.12 * k)).fill({ color: cor, alpha: (0.35 + 0.4 * k) * a });
     }
     // O escolhido como alvo: o anel claro que pulsa e as quatro setas para o centro.
     if (escolhido === c.id) {

@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.80 · **Data:** 06/12/2026
+**Versão:** 1.81 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.81 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
 > - **1.80 (06/12/2026)**: D-215, o balanceamento do Alquimista (simulador, bot dos círculos, um fragmento da Refração por hostil, lados trocados no duelo de fichas) e a ida até o círculo escolhido.
 > - **1.79 (06/12/2026)**: D-216, sai o desenho 2D (os modelos vetoriais, o token por tiras, a imagem própria do personagem e o retrato em SVG).
 > - **1.78 (06/12/2026)**: D-214, a mesma filosofia nas fusões: uma parte conduz e a outra doa (corpo, caminho, chegada, alvo, retorno), sem somar; sigilo próprio por ultimate.
@@ -7044,7 +7045,7 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
   `prata.aliadosPct` de velocidade e os hostis atolam) e o Vestir Filo (translúcido para os aliados, quase invisível para os outros, a ondulação no chão e a
   emboscada no material do terreno).
 - Sons sintetizados (tools/audio/alquimia.py): o vidro, o giz e o acorde que se resolve no Liberar.
-- A Transmutação Total libera cada círculo duas vezes (`transmutacaoTotal.segundaMs`), e o Artífice põe na arma dos
+- A Transmutação Total liberava cada círculo duas vezes (até 1.81; ver "A ultimate nos círculos"), e o Artífice põe na arma dos
   aliados de dentro o elemento do último frasco (`artifice.armaMs`).
 - O botão da skill com o círculo no chão mostra o Liberar e quanto ele já foi alimentado; a ficha ganhou os textos
   das melhorias dos cinco estilos (faltavam e derrubavam a aba).
@@ -7078,6 +7079,18 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
 - **Ir até o círculo escolhido** (06/12/2026): com o círculo como alvo e o básico automático ligado, quem está fora do
   alcance anda até ter o centro no alcance e então joga o frasco (`combat/circulos/rumo.ts`). O direcional e o `irPara`
   cancelam a ida até o círculo ser escolhido de novo, como no seguir alvo.
+- **A ultimate nos círculos** (06/12/2026, `combat/circulos/ultimate.ts`). Com um círculo escolhido, a ultimate vai a ele
+  e fica toda nele. Todo círculo do Alquimista que a área da ultimate atinge vira círculo da ultimate: guarda a ultimate
+  (a chave compilada e o elemento dela), dura ao menos `ultimate.duracaoMs` e, alimentado, só enche: não responde e
+  não muda de elemento. O Liberar (a tecla da skill do círculo, ou o fim do tempo, que não a perde) solta a ultimate do
+  centro como uma fase agendada: a força vai de `vazioPct` (dividido entre os círculos que ela atingiu) a `cheioPct`, e
+  a área e o alcance crescem até `raioMaisCheio` células; as etapas herdam a força, o elemento e a origem. A forma de
+  linha ou cone aponta para longe do Alquimista, e a de toque cai em área. A ultimate que não vai a um círculo
+  escolhido sai com `diretaPct` (70%) da força. O par da Transposição se solta ao converter. No lugar da Transmutação
+  Total dupla; o Círculo Maior continua. O espetáculo: a ultimate que vai ao círculo só abre o círculo de conjuração; o
+  círculo convertido ganha a coroa na cor da ultimate; o Liberar toca o roteiro inteiro dela no centro, com o raio maior.
+- **O círculo desenhado cresce com a carga** (06/12/2026, só visual): vazio, 70% do tamanho; cheio, o inteiro
+  (`render/circulos-alquimicos.ts → escalaDoCirculo`, e os gestos pelo `cheio` do evento). A área de jogo não muda.
 
 ## D-214 — As ultimates próprias de cada classe (06/12/2026)
 

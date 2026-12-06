@@ -20,6 +20,7 @@ import { construirEfeito, REGISTRO_EFEITOS } from '../registro-efeitos';
 import { efeitosDeSintonia, somaDeSintonia } from '../../progression/sintonia';
 import { circuloDe, eventoDoCirculo, marcoDaMelhoria as marcoDe, melhoria, regrasDosCirculos, removerCirculo } from './nucleo';
 import { dentroDoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
+import { liberarUltimate } from './ultimate';
 
 /** Os hostis (ao dono) dentro do círculo, mais `alem` células, do mais perto do centro ao mais longe. */
 function hostisEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alem = 0): Entidade[] {
@@ -71,10 +72,13 @@ export function alimentar(estado: EstadoJogo, ctx: ContextoSimulacao, c: Circulo
   const dono = buscarEntidade(estado, c.donoId);
   const p = eco || !dono ? alimentacao : { ...alimentacao, peso: alimentacao.peso * (1 + somaDeSintonia(ctx, dono, 'circuloPeso', 'pct', estado.tick) / 100) };
   c.carga = Math.min(c.cargaMax, c.carga + p.peso);
-  for (const parte of p.partes) c.mistura[parte] = (c.mistura[parte] ?? 0) + p.peso / Math.max(1, p.partes.length);
-  eventoDoCirculo(estado, c, 'alimentado', saida, { peso: p.peso, elemento: elementoDe(c, p) });
+  // 06/12/2026: o círculo da ultimate só enche: fica no elemento dela e não responde (ultimate.ts).
+  const u = c.ultimate;
+  if (u) c.mistura = { [u.elemento ?? 'neutro']: Math.max(1, c.carga) };
+  else for (const parte of p.partes) c.mistura[parte] = (c.mistura[parte] ?? 0) + p.peso / Math.max(1, p.partes.length);
+  eventoDoCirculo(estado, c, 'alimentado', saida, { peso: p.peso, elemento: u ? u.elemento : elementoDe(c, p) });
   armarAliados(estado, ctx, c, p);
-  responder(estado, ctx, c, p, saida);
+  if (!u) responder(estado, ctx, c, p, saida);
   if (!eco && c.ligadoA !== undefined && (c.ligadoAteTick ?? 0) > estado.tick) {
     const outro = circuloDe(estado, c.ligadoA);
     if (outro) alimentar(estado, ctx, outro, p, saida, true);
@@ -198,6 +202,10 @@ function misturaDoLiberar(ctx: ContextoSimulacao, c: CirculoAlquimico): { domina
  */
 export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
   chegarRespingos(estado, ctx, c, saida, true);
+  if (c.ultimate) {
+    liberarUltimate(estado, ctx, c, saida);
+    return;
+  }
   const def = resolverHabilidade(ctx, c.chave)?.circulo;
   const dono = buscarEntidade(estado, c.donoId);
   if (!def || !dono) {
@@ -314,9 +322,17 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
   removerCirculo(estado, c);
 }
 
-/** O círculo que o tempo apagou some sem o efeito final; a recarga cheia começa. */
+/**
+ * O círculo que o tempo apagou some sem o efeito final; a recarga cheia começa. 06/12/2026: o da ultimate não se
+ * perde: no fim do tempo, libera sozinho.
+ */
 export function apagar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
   chegarRespingos(estado, ctx, c, saida, true);
+  const dono = c.ultimate ? buscarEntidade(estado, c.donoId) : undefined;
+  if (dono && vivo(dono)) {
+    liberarUltimate(estado, ctx, c, saida);
+    return;
+  }
   eventoDoCirculo(estado, c, 'sumiu', saida);
   removerCirculo(estado, c);
 }

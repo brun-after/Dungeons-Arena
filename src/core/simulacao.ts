@@ -30,7 +30,7 @@ import { dispararGanchosDosEventos } from '../progression/ganchos-do-portador';
 import { dispensarInvocacoes } from '../combat/invocacoes';
 import { moverProjeteis } from '../combat/projeteis';
 import { processarSolos } from '../combat/solos';
-import { aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
+import { alvoDaUltimate, aoUsarUltimateAlquimica, processarCirculosAlquimicos, selecionarCirculo } from '../combat/circulos';
 import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { vivo } from '../entities/entidade';
@@ -237,7 +237,8 @@ function aplicarComandos(
         definirPassiva(estado, ctx, ator, cmd.id, cmd.t === 'ativarPassiva', saida);
         break;
       case 'usarUltimate':
-        if (usarUltimate(estado, ctx, ator, cmd.alvo, saida)) aoUsarUltimateAlquimica(estado, ctx, ator, saida);
+        // 06/12/2026: com um círculo escolhido, a ultimate do Alquimista vai a ele (combat/circulos/ultimate.ts).
+        if (usarUltimate(estado, ctx, ator, alvoDaUltimate(estado, ctx, ator, cmd.alvo), saida)) aoUsarUltimateAlquimica(estado, ctx, ator);
         break;
       // Marco 6 (13/10/2026): mochila, equipamento e pontos de atributo.
       case 'equipar':
