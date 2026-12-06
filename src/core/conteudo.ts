@@ -47,7 +47,7 @@ import reinoEclipseJson from '../data/mundo/reino-eclipse.json';
 import travessiaJson from '../data/mundo/travessia-das-areias.json';
 import { conferirReino, lerReino, type Reino } from '../mundo/reino';
 import { lerArmas, type RegrasDeArmas } from '../progression/armas';
-import { lerUltimates, type Ultimate } from '../combat/ultimates';
+import { lerUltimates, type RegraDaClasse, type Ultimate } from '../combat/ultimates';
 import { lerSintonia, type RegrasSintonia } from '../progression/sintonia';
 import { lerSinergias, type SinergiaPassiva } from '../progression/sinergias-passivas';
 import { conferirClassesEUltimates } from './conteudo-classes';
@@ -143,6 +143,8 @@ export interface Conteudo {
    * D-214): uma por par das skills de cada classe.
    */
   ultimates: Catalogo<Ultimate>;
+  /** Marco 59 (06/12/2026, D-214): o que toda ultimate de uma classe faz além da própria (o Círculo Maior do Alquimista). */
+  ultimatesDaClasse: Catalogo<RegraDaClasse>;
   /** Marco 24 (D-095): data/sintonia.json (Domínios, sintonias por classe, vertentes e encarnações duplas). */
   sintonia: RegrasSintonia;
   /** Marco 24 (D-096): data/sinergias.json (as sinergias passivas). */
@@ -403,6 +405,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
       afinidades: af.afinidades,
       armas: ar.armas,
       ultimates: ul.ultimates,
+      ultimatesDaClasse: ul.classes,
       sintonia: si.sintonia,
       sinergias: sg.sinergias,
       reinos,

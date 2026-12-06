@@ -30,8 +30,18 @@ export interface Ultimate {
   circulo: CirculoUltimate;
 }
 
+/**
+ * O que toda ultimate de uma classe faz além da própria (marco 59, 06/12/2026, D-214): no Alquimista (D-215), ela
+ * libera os círculos dele duas vezes e abre o Círculo Maior por `maiorMs` (`combat/circulos`).
+ */
+export interface RegraDaClasse {
+  circulos?: { maiorMs: number };
+}
+
 export interface UltimatesLidas {
   ultimates: Map<string, Ultimate>;
+  /** A regra de cada classe (`ultimates.json → classes`). */
+  classes: Map<string, RegraDaClasse>;
   definicoes: Map<string, DefinicaoHabilidade>;
   erros: string[];
 }
@@ -63,13 +73,20 @@ export function lerUltimates(json: unknown): UltimatesLidas {
     const circulo: CirculoUltimate = { plano: l.opcao(c, 'plano', PLANOS_CIRCULO), onde: l.opcao(c, 'onde', LUGARES_CIRCULO) };
     ultimates.set(id, { id, classe, par: [a, b], nome: l.texto(o, 'nome'), texto: l.texto(o, 'texto'), circulo });
   }
+  const classes = new Map<string, RegraDaClasse>();
+  const brutoC = raiz.classes === undefined ? {} : l.objeto(raiz.classes, 'classes');
+  for (const [classe, v] of Object.entries(brutoC)) {
+    const o = l.objeto(v, `classes.${classe}`);
+    const circulos = o.circulos === undefined ? undefined : { maiorMs: l.numero(l.objeto(o.circulos, 'circulos'), 'maiorMs', { min: 0, max: 20_000 }) };
+    classes.set(classe, { ...(circulos && { circulos }) });
+  }
   const h = lerHabilidades({ versao: raiz.versao, habilidades: raiz.habilidades });
   for (const u of ultimates.values()) {
     const def = h.definicoes.get(u.id);
     if (!def) l.erro(`${u.id}: sem definição em "habilidades"`);
     else if (!def.base.tags.includes('ultimate')) l.erro(`${u.id}: a definição precisa da etiqueta "ultimate"`);
   }
-  return { ultimates, definicoes: h.definicoes, erros: [...l.erros, ...h.erros.map((e) => `ultimates.json: ${e}`)] };
+  return { ultimates, classes, definicoes: h.definicoes, erros: [...l.erros, ...h.erros.map((e) => `ultimates.json: ${e}`)] };
 }
 
 /** A ultimate de `classe` para o par de skills (em qualquer ordem); null se o par não tem uma. */

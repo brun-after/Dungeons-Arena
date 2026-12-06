@@ -43,6 +43,8 @@ export interface OpcoesCorpoMovimento {
   petDoMovimento: (mov: string) => string | null;
   /** 20/11/2026 (D-191): a altura do chão desenhado num ponto (em células), em px de tela; sem ela, plano. */
   chaoPx?: (x: number, y: number) => number;
+  /** Marco 60 (05/12/2026, D-215): quem o jogador local vê como aliado (o Véu do Alquimista some para os outros). */
+  aliadoDoLocal?: (e: Entidade) => boolean;
 }
 
 /** Alturas em px de tela. */
@@ -197,6 +199,13 @@ export class CorpoEmMovimento {
           a.alfa = 1 - suave(desde / 300);
           break;
         case 'tirolesa': {
+          // Marco 60 (D-215): o Caminho de Prata desliza rente ao chão, inclinado para a frente, sem corda.
+          if (m.prata) {
+            a.alturaPx = 3 + 1.5 * Math.sin(agoraMs / 90);
+            a.inclina = 0.22 * (Math.cos(angulo) >= 0 ? 1 : -1);
+            a.estado = null;
+            break;
+          }
           // D-168: o balanço na corda, como quem se lança de teia em teia: desce no meio do arco e sobe nas pontas,
           // inclinado para onde vai.
           // D-170: um pêndulo de verdade: a altura segue o círculo da corda presa no alto, e o corpo pende ao longo dela.
@@ -210,6 +219,12 @@ export class CorpoEmMovimento {
         }
         case 'camuflado':
           a.tinta = 0x8fa87a;
+          break;
+        case 'vestido':
+          // Marco 60 (D-215): vestido da matéria do chão. Quem é do lado dele o vê translúcido, cor de terra; os outros,
+          // só uma ondulação quase invisível (a do chão fica em rastros-movimento.ts).
+          a.alfa = this.o.aliadoDoLocal?.(e) === false ? 0.08 : 0.38 + 0.06 * Math.sin(agoraMs / 200);
+          a.tinta = 0x9a8a6a;
           break;
         default:
           break;

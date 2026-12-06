@@ -35,6 +35,7 @@ import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito } from './registro-efeitos';
 import { comecarDeslize, largarSeguirNoRecuo } from './deslize';
+import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento-alquimista';
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
 import { velocidadeDeViagem } from '../world/movimento';
@@ -101,7 +102,7 @@ const modo = (e: Entidade): ModoDeMovimento | undefined => e.movimentoClasse?.mo
 /** Voando ou no meio do salto: fora do alcance do que está no chão (armadilhas, rastros, campos, golpes de perto). */
 export const noAr = (e: Entidade): boolean => modo(e)?.tipo === 'voo' || modo(e)?.tipo === 'salto';
 /** Quem atravessa os corpos (a tirolesa, a névoa, o salto). */
-export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto'].includes(modo(e)?.tipo ?? '');
+export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? ''); // D-215: o Véu escorre
 export const naTirolesa = (e: Entidade): boolean => modo(e)?.tipo === 'tirolesa';
 /** Marco 42 (D-176): montado (a encosta pesa menos). */
 export const emMontaria = (e: Entidade): boolean => modo(e)?.tipo === 'montado';
@@ -119,6 +120,7 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
     if (m.ponta) mc.tiroElemental = { ponta: m.ponta, ateTick: tick + ticksDe(ctx.balance.movimentoClasse.tiroElementalMs) };
   }
   if (m.tipo === 'nevoa') sairDaNevoa(estado, ctx, e);
+  if (m.tipo === 'vestido') sairDoVeu(estado, ctx, e, m, saida); // Marco 60 (D-215): a emboscada pelo chão.
   // D-168: o companheiro que foi o veículo fica onde a viagem acabou; no marco, descarrega a ponta.
   const pet = m.tipo === 'montado' || m.tipo === 'voo' ? movimentosLiberados(ctx, e).find((x) => x.id === m.id)?.pet : null;
   const veiculo = pet ? companheiroDe(estado, e, pet) : undefined;
@@ -309,6 +311,8 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   };
   const r = rumoDe(e, dx, dy, alvo);
   const b = ctx.balance.movimentoClasse;
+  // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista (combat/movimento-alquimista.ts).
+  if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r }, saida); return; }
   switch (m.tipo) {
     case 'voo':
     case 'montaria':
@@ -632,6 +636,7 @@ export function aoAgir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
   const m = modo(e);
   if (!m || !hab.formulaDano) return;
   if (m.tipo === 'camuflado') terminar(estado, ctx, e, saida);
+  else if (m.tipo === 'vestido') { m.semBuff = true; terminar(estado, ctx, e, saida); } // D-215: atacar desfaz o Véu, sem emboscada
   else perderBonus(estado, e, saida);
 }
 

@@ -107,10 +107,12 @@ export type AvisoDoMundo =
   | { tipo: 'recompensa'; nome: string; itens: string[]; ouro?: number; xp?: number }
   /** Marco 30: o quadro da vila: as ofertas do dia, as aceitas (com o progresso) e as já entregues hoje. */
   | { tipo: 'quadro'; fonte?: string; contratos?: import('./missoes-mundo').MissaoDoMundo[]; encontro?: { ate: number; vagas: number }; ofertas: string[]; ativas: MissaoAtiva[]; feitasHoje: string[]; falante?: { nome: string; fala: string } }
+  /** 04/12/2026: o diário das missões em andamento (pedido de qualquer lugar, sem o quadro por perto). */
+  | { tipo: 'missoes'; ativas: MissaoAtiva[]; ativasMax: number }
   /** Marco 30: uma missão aceita andou (o cliente atualiza o painel e avisa quando completa). */
   | { tipo: 'missao'; id: string; nome?: string; progresso: number; meta: number }
   // Marco 44 (D-178): `caixa` é a caixa do acampamento (sem ouro), no mesmo painel do banco.
-  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { nivelFogueira?: number; fogoMs: number; circulo: number; grau: number; fila: string }; opcoes?: { chave: string; nome: string; indisponivel?: boolean }[] }
+  | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { nivelFogueira?: number; fogoMs: number; circulo: number; grau: number; fila: import('./selos').SeloNaFila[] }; opcoes?: { chave: string; nome: string; indisponivel?: boolean }[] }
   // D-205: 'troca' é o chat de dentro da troca, só entre os dois.
   | { tipo: 'chat'; canal: CanalDoChat | 'sistema' | 'troca'; de: string; texto: string }
   | { tipo: 'grupo'; id: string | null; codigo?: string; membros: MembroVisto[] }

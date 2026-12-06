@@ -13,7 +13,7 @@ import { chaveDoDono } from './objetos-mundo';
 import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { calendarioDaVila } from './ciclo';
-import { aliadoDoEscudo, manterDefesa, seloAtual } from './selos';
+import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual } from './selos';
 import { atingirDefesa, defenderAcampamento, simularAusencia } from './saques';
 import { acenderAcampamento, montarAcampamento, donoDoAcampamento } from './acampamento';
 import { acampamentoValido, acampamentosValidos, type CaixaAberta, avisoDaCaixa, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
@@ -74,7 +74,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     return membros.reduce((soma, e) => soma + e.nivel, 0) / membros.length;
   }
 
-  protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' }>): void {
+  protected acaoDeAcampamento(s: Sessao, e: Entidade, p: Presenca, b: Balcao | null, acao: Extract<AcaoDoMundo, { a: 'acampar' | 'manter' | 'fila' }>): void {
     switch (acao.a) {
       case 'acampar': {
         const eventos: EventoSimulacao[] = [];
@@ -114,6 +114,14 @@ export abstract class SalaDeAcampamentos extends SalaArena {
         else if (!manterDefesa(b, a, acao.recurso)) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
         const selecao = this.caixaSelecionada.get(e.id);
         if (selecao) selecao.compartilhada = acesso.compartilhada;
+        this.avisar(s, avisoDaCaixa(b, acesso));
+        break;
+      }
+      // 04/12/2026: reordenar ou apagar um selo da fila, só pelo totem do próprio acampamento.
+      case 'fila': {
+        const acesso = this.acessoCaixa(e);
+        if (!acesso?.propria || !acesso.totem || !b) break;
+        if (!mexerNaFila(b, acesso.a, acao.i, acao.tipo, acao.op === 'mover' ? acao.para : 'remover')) this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
         this.avisar(s, avisoDaCaixa(b, acesso));
         break;
       }

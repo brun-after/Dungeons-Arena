@@ -14,6 +14,8 @@ import type { PedidoDeCamada, SaidaAtlas } from './pagina';
 import { ARMAS_3D, TOMOS_FECHADOS } from '../../src/render/vivos/armas3d';
 import { GRAUS, nomeDaCamada, pecaDeMembro, PECAS_DE_ARMADURA } from '../../src/render/equipamento-3d';
 import { camadaDaPeca, PROPOSITOS } from '../../src/render/vestes';
+import { camadasDeOmbreira } from '../../src/render/ombreira-camada';
+import { chaveDaCobertura } from '../../src/render/vivos/ombreira-no-braco';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
 const B = join(RAIZ, '.brutos');
@@ -82,7 +84,10 @@ const ACENTOS = [0x888888, 0x2ecc71, 0x3498db, 0x9b59b6, 0xf39c12, 0xff4d6d];
 function camadasDe(r: Receita): PedidoDeCamada[] {
   const eq = r.equipamento;
   if (!eq) return [];
-  return PROPOSITOS.filter((p) => !soPropositos || soPropositos.has(p)).flatMap((proposito) => PECAS_DE_ARMADURA.flatMap((peca) =>
+  // 06/12/2026 (D-215): as ombreiras do Alquimista, vestidas no braço (`--proposito ombreira` grava só elas).
+  const ombreiras: PedidoDeCamada[] = r.nome === 'alquimista' && (!soPropositos || soPropositos.has('ombreira'))
+    ? camadasDeOmbreira().map((o) => ({ nome: o.nome, tingir: false, ombreira: chaveDaCobertura(o.modelo, o.cobertura) })) : [];
+  return ombreiras.concat(PROPOSITOS.filter((p) => !soPropositos || soPropositos.has(p)).flatMap((proposito) => PECAS_DE_ARMADURA.flatMap((peca) =>
     GRAUS.flatMap((_, grau) => {
       if (pecaDeMembro(peca) && grau % 2 !== 0) return [];
       const armadura = { peca, grau, acento: ACENTOS[grau] ?? 0x888888, proposito };
@@ -96,7 +101,7 @@ function camadasDe(r: Receita): PedidoDeCamada[] {
       if (grau >= 2) return { nome, tingir: false, armadura, esconder: 'Hood|Hair' };
       return { nome, tingir: false, armadura, ...eq.cabeca };
     }),
-  ));
+  )));
 }
 
 function urlsDe(r: Receita, camadas: PedidoDeCamada[], comVariantes = !!r.equipamento): Record<string, string> {
@@ -128,6 +133,9 @@ const soMembros = args.includes('--so-membros');
 // Use só em revisões que preservam os rigs, a arma, a pose e a geometria do tronco.
 const reusarMaos = args.includes('--reusar-maos');
 const comArmas = args.includes('--armas');
+// Marco 60 (05/12/2026): `--armas a,b` grava só essas armas e mantém as outras no catálogo.
+const proximoDeArmas = args[args.indexOf('--armas') + 1];
+const soArmas = comArmas && proximoDeArmas && !proximoDeArmas.startsWith('--') ? new Set(proximoDeArmas.split(',')) : null;
 const iProposito = args.indexOf('--proposito');
 const soPropositos = iProposito >= 0 ? new Set((args[iProposito + 1] ?? '').split(',')) : null;
 const iModelos = args.indexOf('--modelos');
@@ -182,10 +190,11 @@ const caminhoCatalogo = join(DESTINO, 'catalogo.json');
 type Entrada = Omit<SaidaAtlas, 'png' | 'camadas' | 'maos'> & { altura: number; maos?: SaidaAtlas['maos'] };
 
 if (comArmas) {
-  const nomes = [...Object.keys(ARMAS_3D), ...TOMOS_FECHADOS.keys()];
+  const nomes = [...Object.keys(ARMAS_3D), ...TOMOS_FECHADOS.keys()].filter((n) => !soArmas || soArmas.has(n));
   for (const [pastaArmas, px] of [[join(DESTINO, 'armas'), 72], [join(RAIZ, 'src/assets/retratos/armas'), 288]] as const) {
     mkdirSync(pastaArmas, { recursive: true });
-    const cat: Record<string, { celL: number; celA: number; pegaX: number; pegaY: number }> = {};
+    const arquivoDoCatalogo = join(pastaArmas, 'catalogo.json');
+    const cat: Record<string, { celL: number; celA: number; pegaX: number; pegaY: number }> = soArmas && existsSync(arquivoDoCatalogo) ? (JSON.parse(readFileSync(arquivoDoCatalogo, 'utf8')) as Record<string, { celL: number; celA: number; pegaX: number; pegaY: number }>) : {};
     for (let i = 0; i < nomes.length; i += LOTE) {
       const saidas = await pagina.evaluate(([lote, escala]) => window.personagens.renderizarArmas(lote, escala, 1.25),
         [nomes.slice(i, i + LOTE), px] as const);
@@ -194,11 +203,12 @@ if (comArmas) {
         cat[a.nome] = { celL: a.celL, celA: a.celA, pegaX: a.pegaX, pegaY: a.pegaY };
       }
     }
-    writeFileSync(join(pastaArmas, 'catalogo.json'), `${JSON.stringify(cat, null, 2)}
+    writeFileSync(arquivoDoCatalogo, `${JSON.stringify(cat, null, 2)}
 `);
     console.log('armas', px, nomes.length);
   }
 }
+const escritos = new Set<string>();
 const catalogo: Record<string, Entrada> = existsSync(caminhoCatalogo) ? (JSON.parse(readFileSync(caminhoCatalogo, 'utf8')) as Record<string, Entrada>) : {};
 for (const receita of RECEITAS) {
   if ((so && !so.has(receita.nome)) || (comArmas && !so)) continue;
@@ -239,12 +249,14 @@ for (const receita of RECEITAS) {
       const bytes = await webpDe(png);
       writeFileSync(join(DESTINO, `${nome}.webp`), bytes);
       catalogo[nome] = entrada;
+      escritos.add(nome);
       bytesTotal += bytes.length;
     };
     // Marco 46 (D-189): com `--proposito`, só as camadas novas; o atlas do corpo fica como está.
     if (k === 0 && !soPropositos) {
       await gravar(receita.nome, saida.png);
       if (saida.maos) catalogo[receita.nome] = { ...entrada, maos: saida.maos };
+      escritos.add(receita.nome);
     }
     for (const [j, png] of saida.camadas.entries()) {
       const nome = nomeDaCamada(receita.nome, lote[j]?.nome ?? '');
@@ -261,6 +273,11 @@ for (const receita of RECEITAS) {
   }
   console.log(' ', receita.nome, `${camadas.length} camadas`, `${Math.round(bytesTotal / 1024)} KB`, `${Date.now() - inicio} ms`);
   // Marco 40 (14/11/2026): o catálogo sai a cada modelo pronto (uma geração interrompida não perde os anteriores).
-  if (!pastaModelos) writeFileSync(caminhoCatalogo, `${JSON.stringify(Object.fromEntries(Object.entries(catalogo).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  // 06/12/2026: mescla com o catálogo do disco (outra geração em paralelo pode ter gravado as dela nesse meio tempo).
+  if (!pastaModelos) {
+    const noDisco = existsSync(caminhoCatalogo) ? (JSON.parse(readFileSync(caminhoCatalogo, 'utf8')) as Record<string, Entrada>) : {};
+    for (const nome of escritos) if (catalogo[nome]) noDisco[nome] = catalogo[nome];
+    writeFileSync(caminhoCatalogo, `${JSON.stringify(Object.fromEntries(Object.entries(noDisco).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+  }
 }
 await navegador.close();

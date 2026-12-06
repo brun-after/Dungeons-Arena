@@ -322,5 +322,53 @@
     "celA": 160,
     "pegaX": 52,
     "pegaY": 120
+  },
+  "ombreira": {
+    "celL": 116,
+    "celA": 236,
+    "pegaX": 51,
+    "pegaY": 50
+  },
+  "ombreiralatao": {
+    "celL": 116,
+    "celA": 236,
+    "pegaX": 51,
+    "pegaY": 50
+  },
+  "ombreiracobre": {
+    "celL": 120,
+    "celA": 270,
+    "pegaX": 53,
+    "pegaY": 52
+  },
+  "ombreiraprata": {
+    "celL": 120,
+    "celA": 270,
+    "pegaX": 53,
+    "pegaY": 52
+  },
+  "ombreiraoricalco": {
+    "celL": 123,
+    "celA": 292,
+    "pegaX": 54,
+    "pegaY": 54
+  },
+  "bandoleira": {
+    "celL": 84,
+    "celA": 184,
+    "pegaX": 35,
+    "pegaY": 83
+  },
+  "cinturao": {
+    "celL": 92,
+    "celA": 146,
+    "pegaX": 40,
+    "pegaY": 83
+  },
+  "alforje": {
+    "celL": 78,
+    "celA": 148,
+    "pegaX": 35,
+    "pegaY": 83
   }
 }

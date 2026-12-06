@@ -146,7 +146,7 @@ const CLIPE_DO_ATLAS: Readonly<Partial<Record<EstadoPersonagem, string>>> = {
 };
 /** O clipe do golpe genérico de cada modelo no atlas (as receitas; o resto fica com o perfil padrão). */
 const GOLPE_DO_MODELO: Readonly<Record<string, string>> = {
-  guerreiro: 'Sword_Attack', aventureiro: 'Sword_Attack', mago: 'Spell_Simple_Shoot', arqueiro: 'Spell_Simple_Shoot',
+  guerreiro: 'Sword_Attack', aventureiro: 'Sword_Attack', alquimista: 'OverhandThrow', mago: 'Spell_Simple_Shoot', arqueiro: 'Spell_Simple_Shoot',
   necromante: 'Spell_Simple_Shoot', goblin: 'Sword_Attack', orc: 'Sword_Attack', troll: 'Sword_Attack', sentinela: 'Sword_Attack',
   vampiro: 'Zombie_Scratch', sombra: 'Zombie_Scratch', demonio: 'Punch_Cross', cultista: 'Spell_Simple_Shoot', fada: 'Spell_Simple_Shoot',
 };

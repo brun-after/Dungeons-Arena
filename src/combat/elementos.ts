@@ -99,6 +99,9 @@ export function resistenciaPct(ctx: ContextoSimulacao, alvo: Entidade, elemento:
   // Marco 48 (20/11/2026, D-193): a natureza da criatura soma resistências e fraquezas (o espírito resiste ao golpe
   // sem elemento; o morto-vivo arde no sagrado).
   const daNatureza = resistenciaDaNatureza(ctx, alvo, elemento);
+  // Marco 60 (05/12/2026, D-215): a natureza trocada pelo círculo do Alquimista: sem resistência ao elemento novo, e fraco.
+  const trocada = alvo.alquimia?.natureza;
+  if (tick !== undefined && elemento && trocada && trocada.ateTick > tick && trocada.elemento === elemento) return -trocada.pct;
   if (!elemento) return Math.min(90, doVinculo + daNatureza);
   const daAfinidade = resistenciaDaAfinidade(ctx, alvo, elemento);
   if (daAfinidade !== null) return daAfinidade;

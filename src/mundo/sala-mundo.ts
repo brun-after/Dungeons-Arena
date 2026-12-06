@@ -616,11 +616,12 @@ export class SalaMundo extends SalaDeAcampamentos {
     const b = this.balcao(s, e, p);
     switch (acao.a) {
       case 'acampar':
-      case 'manter': this.acaoDeAcampamento(s, e, p, b, acao); break;
+      case 'manter':
+      case 'fila': this.acaoDeAcampamento(s, e, p, b, acao); break;
       case 'missao':
         if (b && atenderMissao(b, acao)) {
           const ator = b.encontro?.protegido;
-          this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino), ator ? { missao: acao.id, ator } : undefined);
+          this.escoltas.garantir(this.estado, this.ctx, e, p.ficha, missoesPorId(this.reino), ator && acao.op !== 'listar' ? { missao: acao.id, ator } : undefined);
         }
         if (acao.op === 'abandonar') this.escoltas.dispensar(this.estado, e.id, acao.id);
         break;

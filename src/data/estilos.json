@@ -975,6 +975,215 @@
           "desde": 4
         }
       ]
+    },
+    {
+      "id": "prismatico",
+      "eixos": [
+        "area",
+        "alvos"
+      ],
+      "classe": "alquimista",
+      "nome": "Prismático",
+      "pesos": {
+        "inteligencia": 0.65,
+        "destreza": 0.35
+      },
+      "efeitos": {
+        "area": 0.5,
+        "dano": 0.3
+      },
+      "texto": "Fragmentos e liberações deixam os atingidos expostos (+10% de dano recebido) por 3 s.",
+      "ganchos": [
+        {
+          "quando": "aoAcertar",
+          "se": {
+            "tag": "area",
+            "tipoAtaque": "magico"
+          },
+          "efeito": {
+            "aplicar": {
+              "tipo": "exposto",
+              "duracaoMs": 3000,
+              "pct": 10
+            }
+          }
+        }
+      ],
+      "forma": {
+        "mod": "maior_e_mais_lenta",
+        "tag": "area"
+      },
+      "melhorias": [
+        {
+          "chave": "passagemPct",
+          "porDegrau": 1.5
+        },
+        {
+          "chave": "fragmentos",
+          "porDegrau": 0.125,
+          "inteiro": true,
+          "desde": 4
+        }
+      ]
+    },
+    {
+      "id": "hermetico",
+      "eixos": [
+        "controle",
+        "sustento"
+      ],
+      "classe": "alquimista",
+      "nome": "Hermético",
+      "pesos": {
+        "sabedoria": 0.65,
+        "constituicao": 0.35
+      },
+      "efeitos": {
+        "ehp": 0.55,
+        "sustain": 0.3
+      },
+      "texto": "Estados negativos duram até 30% menos em você.",
+      "ganchos": [
+        {
+          "quando": "passivo",
+          "efeito": {
+            "negativosMenosPct": 30
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "curaPerdidaPct",
+          "porDegrau": 0.25
+        },
+        {
+          "chave": "veuMs",
+          "porDegrau": 150,
+          "desde": 2
+        },
+        {
+          "chave": "veuAliados",
+          "porDegrau": 0,
+          "base": 1,
+          "desde": 6
+        }
+      ]
+    },
+    {
+      "id": "artifice",
+      "eixos": [
+        "grupo",
+        "controle"
+      ],
+      "classe": "alquimista",
+      "nome": "Artífice",
+      "pesos": {
+        "carisma": 0.65,
+        "sabedoria": 0.35
+      },
+      "efeitos": {
+        "suporte": 0.55,
+        "ehp": 0.2,
+        "dano": 0.15
+      },
+      "texto": "Ao usar a ultimate, aliados a até 6 células batem até +10% por 4 s.",
+      "ganchos": [
+        {
+          "quando": "aoUsarUltimate",
+          "efeito": {
+            "aplicarAliados": {
+              "tipo": "bonus_dano",
+              "pct": 10,
+              "duracaoMs": 4000
+            },
+            "raio": 6
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "aliadosNoCirculoPct",
+          "porDegrau": 2.5
+        }
+      ]
+    },
+    {
+      "id": "condensador",
+      "eixos": [
+        "eco",
+        "perfuracao"
+      ],
+      "classe": "alquimista",
+      "nome": "Condensador",
+      "pesos": {
+        "vontade": 0.65,
+        "inteligencia": 0.35
+      },
+      "efeitos": {
+        "dano": 0.55,
+        "ehp": 0.2
+      },
+      "texto": "O crítico tira até 0,5 s da recarga dos círculos.",
+      "ganchos": [
+        {
+          "quando": "aoCritico",
+          "efeito": {
+            "recargaClasseMs": 500
+          }
+        }
+      ],
+      "forma": {
+        "mod": "ecoar"
+      },
+      "melhorias": [
+        {
+          "chave": "liberarPct",
+          "porDegrau": 2
+        },
+        {
+          "chave": "escudoLiberarPct",
+          "porDegrau": 5
+        }
+      ]
+    },
+    {
+      "id": "andarilho_de_prata",
+      "eixos": [
+        "alvos",
+        "eco"
+      ],
+      "classe": "alquimista",
+      "nome": "Andarilho de Prata",
+      "pesos": {
+        "destreza": 0.65,
+        "vontade": 0.35
+      },
+      "efeitos": {
+        "cadencia": 0.35,
+        "dano": 0.25,
+        "ehp": 0.2
+      },
+      "texto": "Abater tira até 0,7 s da recarga dos círculos.",
+      "ganchos": [
+        {
+          "quando": "aoMatar",
+          "efeito": {
+            "recargaClasseMs": 700
+          }
+        }
+      ],
+      "melhorias": [
+        {
+          "chave": "posCirculoMs",
+          "porDegrau": 75
+        },
+        {
+          "chave": "solveAlimenta",
+          "porDegrau": 0,
+          "base": 1,
+          "desde": 4
+        }
+      ]
     }
   ]
 }

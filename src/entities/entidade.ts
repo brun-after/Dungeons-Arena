@@ -1,4 +1,5 @@
 import type { EloDeForma } from '../combat/elos-forma';
+import { clonarAlquimico } from '../combat/circulos/tipos';
 import type { Interacao } from './interacao-tipos';
 import type { MemoriaTatica } from '../combat/estado-tatico';
 // Entidade (§2.5). Só dados, para clonar, comparar no digest e gravar em checkpoint.
@@ -485,6 +486,7 @@ export interface Entidade {
   ultimaHabilidade: { id: string; chave: string; tick: number; alvoId: EntidadeId | null } | null;
   /** Marco 45 (D-182): o estado dos traços da criatura de Filo (entities/criaturas). */
   criatura?: EstadoCriatura;
+  alquimia?: import('../combat/circulos/tipos').EstadoAlquimico; // Marco 60 (05/12/2026, D-215): círculos, sustento, natureza trocada.
   /**
    * Marco 40 (13/11/2026, D-163): a última skill (sem o básico) para os combos de papel: o papel dela, o alvo, quantos
    * inimigos atingiu e se abateu.
@@ -766,6 +768,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.seguindo ? { seguindo: { ...e.seguindo } } : {}),
     ...(e.armas ? { armas: { ...e.armas } } : {}),
     ...(e.criatura ? { criatura: clonarCriatura(e.criatura) } : {}),
+    ...(e.alquimia ? { alquimia: clonarAlquimico(e.alquimia) } : {}),
     waypoints: copiarCelulas(e.waypoints),
     caminho: copiarCelulas(e.caminho),
     atributos: { ...e.atributos },

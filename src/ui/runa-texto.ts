@@ -3,7 +3,7 @@
 // os de render/runas.ts e render/runas-elementos.ts, então o caractere e o desenho no Pixi são a mesma figura.
 
 export const ELEMENTOS_DA_FONTE = ['fogo', 'gelo', 'vento', 'raio', 'veneno', 'psiquico', 'terra', 'trevas', 'sagrado', 'arcano'] as const;
-export const CLASSES_DA_FONTE = ['guerreiro', 'mago', 'arqueiro', 'necromante', 'aventureiro'] as const;
+export const CLASSES_DA_FONTE = ['guerreiro', 'mago', 'arqueiro', 'necromante', 'aventureiro', 'alquimista'] as const;
 export const PRIMEIRA_RUNA = 0xe000;
 export const PRIMEIRA_CLASSE = 0xe010;
 

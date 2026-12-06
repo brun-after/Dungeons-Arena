@@ -22,7 +22,9 @@ import { aprendiveisDa, caminhosDoRank, motivoParaNaoSubir, reaprendivel, nivelP
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { familiaDaHabilidade } from '../progression/itens-progressao';
 import { duracaoLegivel } from './tempo';
-import { descreverBonus, descreverCaminho, descreverHabilidade, linhasDeEscala } from './descrever';
+import { descreverBonus, descreverCaminho, descreverHabilidade, linhasDeEscala, nomeDoElemento } from './descrever';
+import { contagemPorPasta, organizar, type SkillParaOrganizar } from './grimorio-organizacao';
+import { carregarOrganizacao, desenharOrganizador, gravarOrganizacao, rotuloDoGrupo, seletorDePasta, type EstadoDoOrganizador } from './grimorio-pastas';
 import { icone } from './icones';
 import { classeDaHabilidade, comRuna } from './runa-dom';
 import { desenharPassivasGerais, desenharSintonia } from './painel-sintonia';
@@ -42,6 +44,9 @@ export interface EstadoAbaHabilidades {
   /** Marco 53 (22/11/2026, D-203): as cartas abertas (as outras ficam compactas, e cabem mais na tela). */
   expandidas?: Set<string>;
   secoesAbertas?: Set<string>;
+  /** 04/12/2026: a busca e a pasta em edição do organizador; os grupos fechados (por chave). */
+  organizador?: EstadoDoOrganizador;
+  gruposFechados?: Set<string>;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
@@ -166,6 +171,10 @@ export function desenharHabilidades(
     if (afinidades.length > 0) dom.append(el('p', 'detalhe-item', t('escolhaClasse.afinidades', { lista: afinidades.join('; ') })));
     avancado.append(dom);
   }
+  // 04/12/2026: as pastas, o agrupamento e a ordem, por personagem (grimorio-pastas.ts).
+  const personagem = bolsa.personagemId || j.nome || 'local';
+  const org = carregarOrganizacao(personagem);
+  const mudouOrg = () => { gravarOrganizacao(personagem, org); redesenhar(); };
   const cartao = (id: string, conhecida: { rank: number; caminhos: string[] } | null): HTMLLIElement | null => {
     const h = conhecida ? compilada(id) : resolverHabilidade(ctx, id);
     if (!h) return null;
@@ -291,6 +300,9 @@ export function desenharHabilidades(
       }
     }
     if (conhecida && !h.passiva) acoes.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
+    const pasta = conhecida && !ui.essenciaInvId ? seletorDePasta(org, id, h.nome, mudouOrg) : null;
+    if (pasta) acoes.append(pasta);
+    li.dataset.nome = h.nome.toLocaleLowerCase('pt-BR');
     li.append(acoes);
     return li;
   };
@@ -299,6 +311,50 @@ export function desenharHabilidades(
   if (ui.essenciaInvId && conhecidasVisiveis.length === 0) corpo.append(el('p', 'detalhe-item', t('progressao.semCompativeis')));
   const ativas = conhecidasVisiveis.filter((c) => !resolverHabilidade(ctx, c.id)?.passiva);
   const passivas = conhecidasVisiveis.filter((c) => resolverHabilidade(ctx, c.id)?.passiva);
+  function desenharConhecidasOrganizadas(): void {
+    const estado = (ui.organizador ??= { busca: '', editando: null });
+    const skills: SkillParaOrganizar[] = [];
+    for (const c of conhecidasVisiveis) {
+      const h = resolverHabilidade(ctx, c.id);
+      if (!h) continue;
+      const classe = classeDaHabilidade(ctx.conteudo, c.id);
+      skills.push({
+        id: c.id, nome: h.nome, passiva: !!h.passiva, rank: c.rank, grau: h.grau,
+        elemento: h.elemento ? { id: h.elemento, nome: nomeDoElemento(h.elemento) } : null,
+        classe: classe ? { id: classe, nome: ctx.conteudo.classes.get(classe)?.nome ?? classe } : null,
+      });
+    }
+    const bloco = el('div', 'grimorio-conhecidas');
+    const filtrar = (termo: string) => {
+      const busca = termo.trim().toLocaleLowerCase('pt-BR');
+      for (const li of bloco.querySelectorAll<HTMLElement>('li[data-habilidade]')) li.hidden = !!busca && !(li.dataset.nome ?? '').includes(busca);
+      for (const g of bloco.querySelectorAll<HTMLElement>('.grupo-grimorio')) g.hidden = !g.querySelector('li[data-habilidade]:not([hidden])');
+    };
+    corpo.append(el('h3', 'subtitulo-modal', t('habilidades.conhecidas')), desenharOrganizador({
+      org, estado, total: skills.length, contagem: contagemPorPasta(skills, org), conhecidas: new Set(skills.map((x) => x.id)),
+      mudou: mudouOrg, redesenhar, filtrar,
+    }));
+    const grupos = organizar(skills, org);
+    const fechados = (ui.gruposFechados ??= new Set(['tipo:passiva']));
+    if (grupos.length === 0) bloco.append(el('p', 'detalhe-item', t('grimorio.nada')));
+    const porId = new Map(conhecidasVisiveis.map((c) => [c.id, c]));
+    for (const g of grupos) {
+      const ul = el('ul', 'lista-itens');
+      for (const id of g.ids) {
+        const c = porId.get(id);
+        const li = c ? cartao(id, c) : null;
+        if (li) ul.append(li);
+      }
+      const det = el('details', 'grimorio-secao grupo-grimorio');
+      det.dataset.grupo = g.chave;
+      det.open = !fechados.has(g.chave);
+      det.addEventListener('toggle', () => { if (det.open) fechados.delete(g.chave); else fechados.add(g.chave); });
+      det.append(el('summary', undefined, `${rotuloDoGrupo(g)} (${String(g.ids.length)})`), ul);
+      bloco.append(det);
+    }
+    corpo.append(bloco);
+    if (estado.busca) filtrar(estado.busca);
+  }
   const secao = (titulo: string, itens: (HTMLLIElement | null)[], recolher = false) => {
     const presentes = itens.filter((x): x is HTMLLIElement => x !== null);
     if (presentes.length === 0) return;
@@ -315,8 +371,10 @@ export function desenharHabilidades(
     bloco.append(el('summary', undefined, `${titulo} (${presentes.length})`), ul);
     corpo.append(bloco);
   };
-  secao(t('habilidades.conhecidas'), ativas.map((c) => cartao(c.id, c)));
-  secao(t('habilidades.passivas'), passivas.map((c) => cartao(c.id, c)), !ui.essenciaInvId);
+  if (ui.essenciaInvId) {
+    secao(t('habilidades.conhecidas'), ativas.map((c) => cartao(c.id, c)));
+    secao(t('habilidades.passivas'), passivas.map((c) => cartao(c.id, c)));
+  } else desenharConhecidasOrganizadas();
   const novas = (ui.essenciaInvId ? [] : aprendiveisDa(ctx, bolsa)).filter((id) => !bolsa.conhecidas.some((c) => c.id === id));
   secao(t('habilidades.aprendiveis'), novas.map((id) => cartao(id, null)), !bolsa.estudo);
   // Marco 50 (D-196): a fusão em estudo aparece aqui; as novas se fazem na aba Alquimia.

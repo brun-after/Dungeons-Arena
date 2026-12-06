@@ -69,6 +69,17 @@ export const RUNAS: Readonly<Record<string, Runa>> = {
       { t: 'circulo', x: 66, y: 28, r: 4 },
     ],
   },
+  // Marco 60 (05/12/2026, D-215): o Alquimista: o sinal do mercúrio (a matéria que muda) sobre o círculo traçado.
+  alquimista: {
+    cor: 0x7cb342,
+    tracos: [
+      { t: 'curva', de: [32, 14], controle: [50, 34], ate: [68, 14] },
+      { t: 'circulo', x: 50, y: 40, r: 13 },
+      { t: 'linha', p: [50, 53, 50, 90] },
+      { t: 'linha', p: [36, 74, 64, 74] },
+      { t: 'linha', p: [16, 62, 50, 90, 84, 62] },
+    ],
+  },
   // Falcão preso ao punho.
   aventureiro: {
     cor: 0x3f9d8f,

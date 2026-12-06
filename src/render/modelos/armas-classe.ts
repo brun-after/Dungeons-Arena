@@ -56,6 +56,19 @@ function bumerangueCima(x: number, y: number, cor: number): string {
 
 type Desenho = (x: number, y: number) => string;
 
+
+/** Marco 60 (D-215, 06/12/2026): a ombreira do Alquimista é armadura do braço, não arma de mão; o 2D não põe nada na mão. */
+const SEM_NADA_NA_MAO: Desenho = () => '';
+
+/** O porta-frascos: o frasco na mão (o vidro com o líquido da cor) e a tira de couro. */
+function frasco34(x: number, y: number, liquido: number, tira: number): string {
+  return linha([x - 4, y + 3, x + 4, y - 1], tira, 2) + elipse(x + 1, y - 6, 3.4, 4, liquido) + retangulo(x, y - 13, 2, 3.5, 0xd5e8d4, 0.8) + circulo(x, y - 7, 0.9, 0xffffff, false);
+}
+
+function frascoCima(x: number, y: number, liquido: number, tira: number): string {
+  return linha([x, y + 3, x + 6, y + 3], tira, 2) + elipse(x + 7, y, 4, 3.4, liquido) + retangulo(x + 11, y - 1, 3.5, 2, 0xd5e8d4, 0.8);
+}
+
 const D34: Readonly<Record<string, Desenho>> = {
   // --- Lâminas (Guerreiro)
   montante: (x, y) => linha([x, y + 3, x, y - 24], ACO, 3.2) + retangulo(x - 5, y - 1, 10, 2.4, 0x8a6d3b, 0.8, false) + linha([x, y + 3, x, y + 6], COURO, 2.6),
@@ -96,6 +109,15 @@ const D34: Readonly<Record<string, Desenho>> = {
   arpeu: (x, y) => linha([x, y + 2, x + 1, y - 10], 0x99a3a4, 1.1) + poligono([x - 3, y - 12, x + 1, y - 16, x + 5, y - 12, x + 1, y - 13.5], ACO_ESCURO) + circulo(x + 1, y - 10, 1.4, ACO, false),
   falcoeiro: (x, y) => bumerangue34(x, y, 0xd68910) + elipse(x + 7, y - 14, 1.2, 2.4, 0xe8e0d0, false),
   serrilhado: (x, y) => bumerangue34(x, y, 0x1e8449, true),
+  // --- Ombreiras e porta-frascos (Alquimista, marco 60)
+  ombreira: SEM_NADA_NA_MAO,
+  ombreiralatao: SEM_NADA_NA_MAO,
+  ombreiracobre: SEM_NADA_NA_MAO,
+  ombreiraprata: SEM_NADA_NA_MAO,
+  ombreiraoricalco: SEM_NADA_NA_MAO,
+  bandoleira: (x, y) => frasco34(x, y, 0x7cb342, COURO),
+  cinturao: (x, y) => frasco34(x, y, 0xc0392b, MADEIRA_ESCURA),
+  alforje: (x, y) => frasco34(x, y, 0x5dade2, 0x8a6a42),
 };
 
 const DCIMA: Readonly<Record<string, Desenho>> = {
@@ -133,6 +155,14 @@ const DCIMA: Readonly<Record<string, Desenho>> = {
   arpeu: (x, y) => linha([x, y, x + 10, y], 0x99a3a4, 1.1) + poligono([x + 10, y - 4, x + 15, y, x + 10, y + 4, x + 12, y], ACO_ESCURO),
   falcoeiro: (x, y) => bumerangueCima(x, y, 0xd68910),
   serrilhado: (x, y) => bumerangueCima(x, y, 0x1e8449),
+  ombreira: SEM_NADA_NA_MAO,
+  ombreiralatao: SEM_NADA_NA_MAO,
+  ombreiracobre: SEM_NADA_NA_MAO,
+  ombreiraprata: SEM_NADA_NA_MAO,
+  ombreiraoricalco: SEM_NADA_NA_MAO,
+  bandoleira: (x, y) => frascoCima(x, y, 0x7cb342, COURO),
+  cinturao: (x, y) => frascoCima(x, y, 0xc0392b, MADEIRA_ESCURA),
+  alforje: (x, y) => frascoCima(x, y, 0x5dade2, 0x8a6a42),
 };
 
 /** Os modelos de arma de classe conhecidos (os de bipede.ts ficam com os desenhos antigos). */

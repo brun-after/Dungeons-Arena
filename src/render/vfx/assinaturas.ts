@@ -17,8 +17,9 @@ import { FOGO } from './familias/fogo';
 import { TREVAS } from './familias/trevas';
 import { ULTIMATES_VFX } from './familias/ultimates';
 import { VENTO_VFX } from './familias/vento';
+import { ALQUIMIA_VFX } from './familias/alquimia';
 
-const TODAS = { ...CLASSES_VFX, ...BESTIARIO, ...FOGO, ...CORRENTE, ...ELEMENTOS_VFX, ...TREVAS, ...ARCANO, ...COMBATE, ...ARMAS_VFX, ...ULTIMATES_VFX, ...VENTO_VFX };
+const TODAS = { ...CLASSES_VFX, ...BESTIARIO, ...FOGO, ...CORRENTE, ...ELEMENTOS_VFX, ...TREVAS, ...ARCANO, ...COMBATE, ...ARMAS_VFX, ...ULTIMATES_VFX, ...VENTO_VFX, ...ALQUIMIA_VFX };
 
 /** Todas as assinaturas: o tipo exige uma por nome da lista fechada (e o teste confere que nenhuma sobra). */
 export const ASSINATURAS: Readonly<Record<AssinaturaVisual, DefAssinatura>> = TODAS;

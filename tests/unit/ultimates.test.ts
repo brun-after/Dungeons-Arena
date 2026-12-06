@@ -47,7 +47,7 @@ describe('ultimate do par (D-094)', () => {
     }
   });
 
-  it('cada classe tem uma ultimate por par das suas skills de classe (81 ao todo)', () => {
+  it('cada classe tem uma ultimate por par das suas skills de classe (102 ao todo, com o Alquimista)', () => {
     let total = 0;
     for (const c of CONTEUDO.classes.values()) {
       const n = c.exclusivas.length;
@@ -57,7 +57,7 @@ describe('ultimate do par (D-094)', () => {
       for (const u of minhas) for (const s of u.par) expect(c.exclusivas, u.id).toContain(s);
       total += minhas.length;
     }
-    expect(total).toBe(81);
+    expect(total).toBe(102);
   });
 
   it('o espetáculo dura no mínimo 2 s e as etapas são internas', () => {
@@ -152,7 +152,7 @@ describe('ultimate do par (D-094)', () => {
     expect(cargaDe(j)).toBeGreaterThanOrEqual(ctx.balance.ultimate.classe.furiaCheia.valor);
   });
 
-  it('cada uma das 81 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
+  it('cada uma das 102 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
     const falhas: string[] = [];
     for (const u of CONTEUDO.ultimates.values()) {
       const { ctx, j, eventos, tick } = cena(u.classe);

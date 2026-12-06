@@ -13,6 +13,7 @@ import { anelDoDesarme, armadilhaExposta, circuloDeConjuracao, ehArmadilhaDeLivr
 import type { OpcoesEmPe } from './objetos';
 import type { Habilidade } from '../combat/habilidades';
 import { CirculosNoAr, circulosDoNecromante } from './circulos-necromante';
+import { desenharCirculosAlquimicos } from './circulos-alquimicos';
 
 const cor = (hex: string) => Number.parseInt(hex.slice(1), 16);
 /** Marco 24 (D-099): o anel da espera na porta de fase. */
@@ -43,6 +44,8 @@ export class CamadaFluxo {
     private readonly emPe: OpcoesEmPe | null = null,
     /** 07/11/2026 (D-136): a skill de uma chave (os círculos da Lanças da escuridão e do Dardo funesto). */
     private readonly habilidade: (chave: string) => Habilidade | undefined = () => undefined,
+    /** Marco 60 (D-215): o dono de um círculo do Alquimista é hostil a quem vê (a borda vermelha). */
+    private readonly hostil: (donoId: string) => boolean = () => false,
   ) {
     camada.addChild(this.g);
     this.armadilhas = graficosDoChao(camada);
@@ -123,6 +126,8 @@ export class CamadaFluxo {
     }
     this.runas.desenhar(estado, tMs);
     circulosDoNecromante(traco, brilho, estado, this.habilidade, tMs);
+    // Marco 60 (05/12/2026, D-215): os círculos de transmutação do Alquimista.
+    desenharCirculosAlquimicos(traco, brilho, { estado, idLocal, hostil: this.hostil, proj, tMs: reduzido ? 0 : performance.now() });
     this.noAr.desenhar(estado, this.habilidade, tMs);
     // Marco 24 (25/10/2026, D-099): parado na porta de fase, o anel enche até sair.
     if (local?.naPortaDesdeTick !== undefined) {

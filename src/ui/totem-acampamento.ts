@@ -1,0 +1,191 @@
+// O totem do acampamento (04/12/2026): o resumo da fogueira, a fila de proteção e o que se pode inscrever.
+// Antes a fila era uma linha só de texto, sem como mudar a ordem; agora cada selo é uma linha da lista ordenada,
+// com o estado (ativo ou quando começa), quanto dura, a resistência e o nível que segura, e se move pelos botões
+// (topo, subir, descer, fim) ou arrastando. Apagar pede confirmação e diz se o material volta (só o que não
+// começou). Quem decide é a sala (`mexerNaFila`, em `mundo/selos.ts`); aqui só se emitem as intenções.
+
+import type { ContextoSimulacao } from '../core/contexto';
+import { t, type ChaveTexto } from '../i18n';
+import type { AcaoDoMundo } from '../mundo/acoes';
+import type { AvisoDoMundo } from '../mundo/avisos';
+import { SELOS, type Selo, type SeloNaFila } from '../mundo/selos';
+import { botao, comChave, linhaDeAcoes, paragrafo, subtitulo } from './mundo-dialogos';
+import { duracaoLegivel } from './tempo';
+import { nomeDoElemento } from './descrever';
+import { icone } from './icones';
+import './gestao-mundo.css';
+
+type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
+type Opcao = { chave: string; nome: string; indisponivel?: boolean };
+type Categoria = 'neutra' | 'efeito' | 'ataque' | 'melhoria';
+const CATEGORIAS: readonly Categoria[] = ['neutra', 'efeito', 'ataque', 'melhoria'];
+
+export interface EstadoDoTotem {
+  categoria: Categoria;
+  /** O selo cujo "apagar" espera a confirmação (`posição:tipo`). */
+  confirmando: string | null;
+}
+
+export interface OpcoesDoTotem {
+  ctx: ContextoSimulacao;
+  enviar: (acao: AcaoDoMundo) => void;
+  fogoLocal?: () => { restante: number; usado: boolean } | undefined;
+  redesenhar: () => void;
+  /** Quando o aviso chegou (os prazos da fila contam a partir daí). */
+  recebidoEm: number;
+}
+
+export function novoEstadoDoTotem(): EstadoDoTotem {
+  return { categoria: 'neutra', confirmando: null };
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+function chip(rotulo: string, valor: string): HTMLElement {
+  const c = el('div', 'chip-totem');
+  c.append(el('span', 'rotulo-chip', rotulo), el('strong', 'valor-chip', valor));
+  return c;
+}
+
+function categoriaDe(chave: string): Categoria {
+  return Object.hasOwn(SELOS, chave) ? SELOS[chave as Selo].modo : 'melhoria';
+}
+
+export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readonly Opcao[], ui: EstadoDoTotem, o: OpcoesDoTotem): void {
+  corpo.classList.add('gestao-acampamento');
+  const recebidoEm = o.recebidoEm;
+  const itens = o.ctx.conteudo.itens;
+
+  // O resumo: a fogueira (com o tempo correndo), o nível, o círculo e o reforço.
+  const resumo = el('section', 'resumo-totem');
+  const fogo = chip(t('totem.fogueira'), '');
+  const valorFogo = fogo.querySelector('.valor-chip');
+  const botaoFogo = botao('', () => {
+    const recurso = botaoFogo.dataset.recurso;
+    if (recurso) o.enviar({ a: 'manter', recurso });
+  });
+  const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  resumo.append(fogo, chip(t('totem.nivel'), nivel), chip(t('totem.circulo'), String(gestao.circulo)), chip(t('totem.reforco'), `+${String(gestao.grau)}`), botaoFogo);
+
+  // A fila.
+  const fila = gestao.fila;
+  const total = fila.reduce((soma, s) => soma + s.restanteMs, 0);
+  const cabecalho = el('div', 'cabecalho-fila');
+  cabecalho.append(subtitulo(t('totem.fila')), el('span', 'cobertura-fila', fila.length ? t('totem.cobertura', { tempo: duracaoLegivel(total), n: fila.length }) : ''));
+  const relogios: { span: HTMLElement; s: SeloNaFila }[] = [];
+  const lista = el('ol', 'fila-selos');
+  if (fila.length === 0) lista.append(el('li', 'fila-vazia', t('totem.filaVazia')));
+  if (fila.length > 1) corpo.dataset.reordenavel = 'sim';
+  let arrastando: number | null = null;
+  fila.forEach((s, i) => {
+    const chave = `${String(i)}:${s.tipo}`;
+    const li = el('li', `selo-fila modo-${s.modo}${s.ativo ? ' ativo' : ''}`);
+    li.dataset.selo = s.tipo;
+    li.dataset.posicao = String(i + 1);
+    const cor = s.elemento ? o.ctx.conteudo.elementos.get(s.elemento)?.cor : undefined;
+    if (cor) li.style.setProperty('--cor-selo', cor);
+    // Arrastar para outra posição (os botões fazem o mesmo para quem não arrasta).
+    if (fila.length > 1) {
+      li.draggable = true;
+      li.addEventListener('dragstart', (ev) => { arrastando = i; ev.dataTransfer?.setData('text/plain', String(i)); li.classList.add('arrastado'); });
+      li.addEventListener('dragend', () => { arrastando = null; li.classList.remove('arrastado'); });
+      li.addEventListener('dragover', (ev) => { if (arrastando !== null && arrastando !== i) { ev.preventDefault(); li.classList.add('destino'); } });
+      li.addEventListener('dragleave', () => { li.classList.remove('destino'); });
+      li.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        li.classList.remove('destino');
+        const de = arrastando;
+        const origem = de === null ? undefined : fila[de];
+        if (de !== null && origem && de !== i) o.enviar({ a: 'fila', op: 'mover', i: de, para: i, tipo: origem.tipo });
+      });
+    }
+    const posicao = el('span', 'posicao-selo', String(i + 1));
+    const info = el('div', 'info-selo');
+    const titulo = el('div', 'titulo-selo');
+    titulo.append(el('strong', undefined, s.nome), el('span', 'etiqueta-selo', t(`totem.modo.${s.modo}` as ChaveTexto) + (s.elemento ? ` · ${nomeDoElemento(s.elemento)}` : '')));
+    const prazo = el('span', 'prazo-selo');
+    relogios.push({ span: prazo, s });
+    const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { nivel: s.nivel, vida: s.vida }));
+    info.append(titulo, prazo, detalhes);
+    const acoes = el('div', 'acoes-selo');
+    // Ícones do jogo (sem pictograma, D-067): setas para subir e descer, texto curto para topo e fim.
+    const mover = (para: number, rotulo: string, conteudo: string | Element, desligado: boolean) => {
+      const b = comChave(botao('', () => { o.enviar({ a: 'fila', op: 'mover', i, para, tipo: s.tipo }); }, desligado, 'botao-selo'), `mover-${chave}-${String(para)}`);
+      b.append(conteudo);
+      b.title = rotulo;
+      b.setAttribute('aria-label', `${rotulo}: ${s.nome}`);
+      return b;
+    };
+    const ultimo = fila.length - 1;
+    acoes.append(
+      mover(0, t('totem.topo'), t('totem.topoCurto'), i === 0),
+      mover(i - 1, t('totem.subir'), icone('seta_cima'), i === 0),
+      mover(i + 1, t('totem.descer'), icone('seta_baixo'), i === ultimo),
+      mover(ultimo, t('totem.fim'), t('totem.fimCurto'), i === ultimo),
+    );
+    const material = itens.get(SELOS[s.tipo].material)?.nome ?? SELOS[s.tipo].material;
+    const devolve = !s.ativo;
+    if (ui.confirmando === chave) {
+      const sim = comChave(botao(t('totem.confirmarApagar'), () => { ui.confirmando = null; o.enviar({ a: 'fila', op: 'remover', i, tipo: s.tipo }); }, false, 'botao-selo perigo'), `apagar-sim-${chave}`);
+      const nao = comChave(botao(t('totem.cancelar'), () => { ui.confirmando = null; o.redesenhar(); }, false, 'botao-selo'), `apagar-nao-${chave}`);
+      const aviso = el('span', 'aviso-apagar', devolve ? t('totem.devolve', { material }) : t('totem.semDevolucao'));
+      acoes.append(aviso, sim, nao);
+    } else {
+      const apagar = comChave(botao('', () => { ui.confirmando = chave; o.redesenhar(); }, false, 'botao-selo apagar'), `apagar-${chave}`);
+      apagar.append(icone('fechar'));
+      apagar.title = t('totem.apagar');
+      apagar.setAttribute('aria-label', `${t('totem.apagar')}: ${s.nome}`);
+      acoes.append(apagar);
+    }
+    li.append(posicao, info, acoes);
+    lista.append(li);
+  });
+
+  // O que inscrever, por categoria.
+  const abas = linhaDeAcoes();
+  abas.classList.add('abas-totem');
+  abas.setAttribute('role', 'tablist');
+  const cartas = el('div', 'cartas-acampamento');
+  const rotuloCategoria = (c: Categoria) => t(`totem.categoria.${c}` as ChaveTexto);
+  const escolher = (modo: Categoria) => {
+    ui.categoria = modo;
+    cartas.replaceChildren();
+    for (const tab of abas.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.chave === modo));
+    for (const op of opcoes) {
+      if (op.chave === 'acender' || op.chave === 'recolher' || categoriaDe(op.chave) !== modo) continue;
+      const [nome, ...detalhes] = op.nome.split(' · ');
+      const carta = el('article', op.indisponivel ? 'indisponivel' : undefined);
+      carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), comChave(botao(modo === 'melhoria' ? t('totem.reforcar') : t('totem.inscrever'), () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel), `inscrever-${op.chave}`));
+      cartas.append(carta);
+    }
+  };
+  for (const modo of CATEGORIAS) abas.append(comChave(botao(rotuloCategoria(modo), () => { escolher(modo); }), modo));
+
+  corpo.append(resumo, cabecalho, lista, subtitulo(t('totem.inscreverTitulo')), paragrafo(t('totem.inscreverDica')), abas, cartas);
+
+  // Os relógios: a fogueira e os prazos da fila correm enquanto o painel está aberto.
+  const contar = () => {
+    const passou = Date.now() - recebidoEm;
+    const vivo = o.fogoLocal?.();
+    const restante = Math.max(0, vivo?.restante ?? gestao.fogoMs - passou);
+    if (valorFogo) valorFogo.textContent = restante > 0 ? duracaoLegivel(restante) : t('totem.apagada');
+    const usado = vivo?.usado ?? (gestao.fogoMs > 0 || opcoes.some((op) => op.chave === 'recolher'));
+    botaoFogo.hidden = restante > 0;
+    botaoFogo.dataset.recurso = usado ? 'recolher' : 'acender';
+    botaoFogo.textContent = usado ? t('totem.recolher') : t('totem.acender', { lenha: o.ctx.balance.mundo.acampamento.lenhaPorNoite });
+    for (const { span, s } of relogios) {
+      const comeca = s.comecaEmMs - passou;
+      span.textContent = comeca > 0
+        ? t('totem.comeca', { em: duracaoLegivel(comeca), dura: duracaoLegivel(s.restanteMs) })
+        : t('totem.ativo', { resta: duracaoLegivel(s.restanteMs + comeca) });
+    }
+    if (resumo.isConnected) window.setTimeout(contar, 1000);
+  };
+  contar();
+  escolher(ui.categoria);
+}

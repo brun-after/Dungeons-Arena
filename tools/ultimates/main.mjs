@@ -6,10 +6,13 @@ import './guerreiro.mjs';
 import './arqueiro.mjs';
 import './necromante.mjs';
 import './aventureiro.mjs';
+import './alquimista.mjs';
 
 const raiz = process.argv[2];
 const json = {
   versao: 3,
+  // Marco 59 (06/12/2026): o que toda ultimate da classe faz além da própria (o Círculo Maior do Alquimista, D-215).
+  classes: { alquimista: { circulos: { maiorMs: 5000 } } },
   ultimates: ULTS.map((u) => u.meta),
   habilidades: ULTS.flatMap((u) => u.defs),
 };

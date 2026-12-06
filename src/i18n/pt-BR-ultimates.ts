@@ -407,4 +407,109 @@ export const textosUltimates = {
   'ultimate.visual.ult_alcateia_protetora': 'Cópias do companheiro saltam do círculo e andam em volta do grupo; uma luz verde sobe delas e cobre os aliados.',
   'ultimate.doa.ult_alcateia_protetora.tempestade_de_penas': 'os que vêm: as cópias que cercam.',
   'ultimate.doa.ult_alcateia_protetora.retorno_ao_punho': 'o cuidado: o escudo e o fôlego para todos.',
+  // Prisma Condensado (alquimista: circulo_refracao + circulo_condensacao)
+  'narrativa.ultimate.ult_prisma_condensado': 'A Condensação guarda; a Refração parte. O Alquimista guarda a luz inteira num prisma e só então a deixa quebrar.',
+  'ultimate.visual.ult_prisma_condensado': 'O círculo de transmutação gira de pé à frente do Alquimista, com um cristal no centro que escurece de tanta luz guardada; o feixe sai reto e, no meio da sala, se abre em cores.',
+  'ultimate.doa.ult_prisma_condensado.circulo_condensacao': 'a espera: a luz guardada no prisma até o disparo.',
+  'ultimate.doa.ult_prisma_condensado.circulo_refracao': 'o fim: o feixe que se parte em leque e em cacos.',
+  // Jardim de Cristal (alquimista: circulo_refracao + circulo_petrificacao)
+  'narrativa.ultimate.ult_jardim_de_cristal': 'O vidro também é pedra que esqueceu de ser opaca. O Alquimista lembra a ele.',
+  'ultimate.visual.ult_jardim_de_cristal': 'O círculo se grava no chão sob os inimigos; cacos de luz caem e brotam em agulhas de cristal que sobem e se fecham por cima, e os presos ficam cinzentos por dentro.',
+  'ultimate.doa.ult_jardim_de_cristal.circulo_refracao': 'os cacos que caem e viram semente de cristal.',
+  'ultimate.doa.ult_jardim_de_cristal.circulo_petrificacao': 'o fim: o cristal que fecha e faz estátua.',
+  // Luz Invertida (alquimista: circulo_refracao + circulo_inversao)
+  'narrativa.ultimate.ult_luz_invertida': 'Toda luz tem um avesso. A Inversão escolhe para quem vai cada metade.',
+  'ultimate.visual.ult_luz_invertida': 'O círculo se abre em volta do Alquimista com metade dourada e metade escura; a luz dourada sobe nos aliados como poeira quente e os cacos escuros voam para fora.',
+  'ultimate.doa.ult_luz_invertida.circulo_inversao': 'quase tudo: a escolha de quem recebe a cura e quem recebe o corte.',
+  'ultimate.doa.ult_luz_invertida.circulo_refracao': 'os cacos: a luz partida que fere.',
+  // Estilhaço Errante (alquimista: circulo_refracao + circulo_transposicao)
+  'narrativa.ultimate.ult_estilhaco_errante': 'Um caco que passa pela Transposição chega duas vezes. O Alquimista conta com isso.',
+  'ultimate.visual.ult_estilhaco_errante': 'Um círculo no chão da mira e outro sob o Alquimista, ligados por um fio de prata; a chuva de cacos cai num, some, e jorra do outro.',
+  'ultimate.doa.ult_estilhaco_errante.circulo_transposicao': 'o par de círculos que leva os cacos de um lado ao outro.',
+  'ultimate.doa.ult_estilhaco_errante.circulo_refracao': 'os cacos que vão e voltam.',
+  // Galeria de Espelhos (alquimista: circulo_refracao + circulo_espelho)
+  'narrativa.ultimate.ult_galeria_de_espelhos': 'Quem olha para o Alquimista vê mil Alquimistas. Nenhum deles está onde a lâmina vai.',
+  'ultimate.visual.ult_galeria_de_espelhos': 'Um círculo de pé, cheio de mercúrio, se abre como um espelho atrás do Alquimista; reflexos dele saltam para a frente em leque e estouram em luz.',
+  'ultimate.doa.ult_galeria_de_espelhos.circulo_espelho': 'o espelho de pé que guarda quem conjura.',
+  'ultimate.doa.ult_galeria_de_espelhos.circulo_refracao': 'os reflexos que cegam e cortam.',
+  // Espectro das Naturezas (alquimista: circulo_refracao + circulo_natureza)
+  'narrativa.ultimate.ult_espectro_das_naturezas': 'A Natureza diz de que o inimigo é feito; o Espectro responde com todas as coisas de uma vez.',
+  'ultimate.visual.ult_espectro_das_naturezas': 'O círculo gira deitado no alto e solta faixas de cor que descem como cortina sobre a área; cada inimigo fica marcado por um glifo que troca de cor.',
+  'ultimate.doa.ult_espectro_das_naturezas.circulo_natureza': 'a fraqueza: a natureza do inimigo aberta a todo elemento.',
+  'ultimate.doa.ult_espectro_das_naturezas.circulo_refracao': 'as cores: a luz partida em todos os elementos.',
+  // Coração de Pedra (alquimista: circulo_condensacao + circulo_petrificacao)
+  'narrativa.ultimate.ult_coracao_de_pedra': 'A Condensação não guarda só golpes: guarda peso. E peso, um dia, cai.',
+  'ultimate.visual.ult_coracao_de_pedra': 'Poeira de pedra é sugada para o meio do círculo e forma um coração de rocha que pulsa; ele cai, racha o chão e espalha lascas.',
+  'ultimate.doa.ult_coracao_de_pedra.circulo_condensacao': 'o golpe único: todo o peso num ponto só.',
+  'ultimate.doa.ult_coracao_de_pedra.circulo_petrificacao': 'a matéria: a pedra que prende e vira estátua.',
+  // Destilado Vital (alquimista: circulo_condensacao + circulo_inversao)
+  'narrativa.ultimate.ult_destilado_vital': 'Toda destilação deixa um resto. O Alquimista o devolve a quem merece.',
+  'ultimate.visual.ult_destilado_vital': 'Uma retorta de luz se forma no centro do círculo e goteja; as gotas claras sobem nos aliados e as escuras escorrem para fora, fumegando.',
+  'ultimate.doa.ult_destilado_vital.circulo_condensacao': 'a destilação: a cura concentrada em gotas.',
+  'ultimate.doa.ult_destilado_vital.circulo_inversao': 'o resto invertido que definha os inimigos.',
+  // Golpe Transposto (alquimista: circulo_condensacao + circulo_transposicao)
+  'narrativa.ultimate.ult_golpe_transposto': 'O golpe não precisa atravessar a sala se a sala atravessa o golpe.',
+  'ultimate.visual.ult_golpe_transposto': 'Um círculo de pé à frente do Alquimista engole a força como um ralo; sobre o alvo, outro círculo se abre virado para baixo e a força desce como um martelo.',
+  'ultimate.doa.ult_golpe_transposto.circulo_condensacao': 'o golpe guardado.',
+  'ultimate.doa.ult_golpe_transposto.circulo_transposicao': 'a porta que o leva até o alvo.',
+  // Gota de Mercúrio (alquimista: circulo_condensacao + circulo_espelho)
+  'narrativa.ultimate.ult_gota_de_mercurio': 'O Espelho de Mercúrio, apertado o bastante, deixa de refletir e passa a pesar.',
+  'ultimate.visual.ult_gota_de_mercurio': 'O mercúrio escorre para o meio de um círculo suspenso e forma uma gota que estica e se solta; no chão, ela estoura em anéis prateados.',
+  'ultimate.doa.ult_gota_de_mercurio.circulo_espelho': 'a matéria: o mercúrio que vira peso.',
+  'ultimate.doa.ult_gota_de_mercurio.circulo_condensacao': 'a gota única, apertada no alto.',
+  // Essência Pura (alquimista: circulo_condensacao + circulo_natureza)
+  'narrativa.ultimate.ult_essencia_pura': 'A Natureza aponta a fraqueza; a Condensação faz dela um frasco. Um só basta.',
+  'ultimate.visual.ult_essencia_pura': 'Atrás do Alquimista, um círculo de pé enche um frasco de luz na cor da runa; o frasco voa em arco, quebra no alvo e um glifo da natureza se grava nele.',
+  'ultimate.doa.ult_essencia_pura.circulo_natureza': 'a leitura: o elemento que o alvo mais teme.',
+  'ultimate.doa.ult_essencia_pura.circulo_condensacao': 'o frasco único, cheio até a borda.',
+  // Estátuas de Sal (alquimista: circulo_petrificacao + circulo_inversao)
+  'narrativa.ultimate.ult_estatuas_de_sal': 'A Inversão pede um preço. O Alquimista cobra em sal.',
+  'ultimate.visual.ult_estatuas_de_sal': 'O chão do círculo branqueia; os inimigos ficam cobertos de sal e param; grãos brilhantes sobem deles e voam para os aliados, e as estátuas estalam em lascas.',
+  'ultimate.doa.ult_estatuas_de_sal.circulo_petrificacao': 'as estátuas que prendem.',
+  'ultimate.doa.ult_estatuas_de_sal.circulo_inversao': 'o sal que volta como cura.',
+  // Troca Pétrea (alquimista: circulo_petrificacao + circulo_transposicao)
+  'narrativa.ultimate.ult_troca_petrea': 'A Transposição troca dois lugares. Ninguém disse que os dois chegam iguais.',
+  'ultimate.visual.ult_troca_petrea': 'Um portal de pé se abre à frente do Alquimista e outro atrás do inimigo; os dois trocam de lado num clarão, e o inimigo chega cinzento, estalando.',
+  'ultimate.doa.ult_troca_petrea.circulo_transposicao': 'a troca de lugar.',
+  'ultimate.doa.ult_troca_petrea.circulo_petrificacao': 'a pedra que pega o inimigo no meio da troca.',
+  // Estátua Espelhada (alquimista: circulo_petrificacao + circulo_espelho)
+  'narrativa.ultimate.ult_estatua_espelhada': 'Contam em Filo de olhares que petrificam. O Alquimista só precisou de um espelho.',
+  'ultimate.visual.ult_estatua_espelhada': 'O círculo de pé se enche de mercúrio e mostra o reflexo dos inimigos; os reflexos endurecem em pedra e, do lado de cá, os inimigos também.',
+  'ultimate.doa.ult_estatua_espelhada.circulo_espelho': 'o espelho que guarda e mostra.',
+  'ultimate.doa.ult_estatua_espelhada.circulo_petrificacao': 'o olhar que faz pedra.',
+  // Fóssil Vivo (alquimista: circulo_petrificacao + circulo_natureza)
+  'narrativa.ultimate.ult_fossil_vivo': 'A Natureza não muda só a fraqueza: muda o que a coisa é. Esta vira fóssil ainda viva.',
+  'ultimate.visual.ult_fossil_vivo': 'Glifos de terra sobem pelo corpo dos inimigos dentro do círculo; camadas de rocha se fecham sobre eles, com veios que brilham na cor da runa.',
+  'ultimate.doa.ult_fossil_vivo.circulo_natureza': 'a natureza reescrita para pedra.',
+  'ultimate.doa.ult_fossil_vivo.circulo_petrificacao': 'o corpo que endurece.',
+  // Balança Invertida (alquimista: circulo_inversao + circulo_transposicao)
+  'narrativa.ultimate.ult_balanca_invertida': 'A Inversão é uma balança. A Transposição troca os pratos.',
+  'ultimate.visual.ult_balanca_invertida': 'Dois pratos de luz giram sobre o círculo; um desce nos aliados com brilho verde e o outro nos inimigos com fumaça roxa, e os dois trocam de lugar no ar.',
+  'ultimate.doa.ult_balanca_invertida.circulo_inversao': 'o avesso: a cura de um é a dor do outro.',
+  'ultimate.doa.ult_balanca_invertida.circulo_transposicao': 'a troca dos pratos entre aliados e inimigos.',
+  // Reflexo Purificador (alquimista: circulo_inversao + circulo_espelho)
+  'narrativa.ultimate.ult_reflexo_purificador': 'O Espelho de Mercúrio mostra o que está errado. A Inversão manda de volta.',
+  'ultimate.visual.ult_reflexo_purificador': 'O espelho de pé se abre à frente do Alquimista; manchas escuras saem dos aliados, entram no espelho e saem do outro lado como farpas de luz contra os inimigos.',
+  'ultimate.doa.ult_reflexo_purificador.circulo_inversao': 'a limpeza e o avesso dos estados.',
+  'ultimate.doa.ult_reflexo_purificador.circulo_espelho': 'o espelho que recebe e devolve.',
+  // Natureza Invertida (alquimista: circulo_inversao + circulo_natureza)
+  'narrativa.ultimate.ult_natureza_invertida': 'Se a natureza de uma criatura é fogo, a Inversão lhe dá a do gelo, e a Natureza garante que ela sinta.',
+  'ultimate.visual.ult_natureza_invertida': 'O círculo gira ao contrário sob os inimigos; os glifos deles trocam de cor, do quente para o frio, e uma névoa clara sobe e corre até os aliados.',
+  'ultimate.doa.ult_natureza_invertida.circulo_natureza': 'a natureza que se troca.',
+  'ultimate.doa.ult_natureza_invertida.circulo_inversao': 'o avesso: o oposto exato.',
+  // Portal de Mercúrio (alquimista: circulo_transposicao + circulo_espelho)
+  'narrativa.ultimate.ult_portal_de_mercurio': 'O Caminho de Prata liga dois círculos. Este liga dois lugares quaisquer, por um instante.',
+  'ultimate.visual.ult_portal_de_mercurio': 'Um círculo de pé, cheio de mercúrio, se abre à frente; o Alquimista entra nele e sai do outro lado em respingos prateados, e o portal cai como uma onda.',
+  'ultimate.doa.ult_portal_de_mercurio.circulo_transposicao': 'a passagem de um ponto ao outro.',
+  'ultimate.doa.ult_portal_de_mercurio.circulo_espelho': 'o mercúrio do portal que desaba e empurra.',
+  // Semente Errante (alquimista: circulo_transposicao + circulo_natureza)
+  'narrativa.ultimate.ult_semente_errante': 'Uma semente que muda de lugar nunca deixa de brotar.',
+  'ultimate.visual.ult_semente_errante': 'Sementes de luz caem no círculo e afundam no chão; raízes rompem sob os inimigos, somem e rompem de novo um pouco adiante.',
+  'ultimate.doa.ult_semente_errante.circulo_natureza': 'a natureza das raízes.',
+  'ultimate.doa.ult_semente_errante.circulo_transposicao': 'o salto da semente de um inimigo a outro.',
+  // Mar de Mercúrio (alquimista: circulo_espelho + circulo_natureza)
+  'narrativa.ultimate.ult_mar_de_mercurio': 'A Natureza do chão também se troca. Por um instante, a sala inteira é um espelho que se pode afogar.',
+  'ultimate.visual.ult_mar_de_mercurio': 'O círculo derrete o chão em prata líquida que reflete o teto; os inimigos afundam até os tornozelos e uma onda se ergue do centro e quebra para fora.',
+  'ultimate.doa.ult_mar_de_mercurio.circulo_espelho': 'o mercúrio: o chão que vira espelho líquido.',
+  'ultimate.doa.ult_mar_de_mercurio.circulo_natureza': 'a natureza do chão trocada para água.',
 } as const;

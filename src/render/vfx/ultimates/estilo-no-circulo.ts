@@ -18,6 +18,7 @@ const ACENTO: Readonly<Record<string, number>> = {
   atirador: 0xf9e79f, mira_firme: 0xffffff, inabalavel: 0xa0c4a8, cacador: 0xd4ac0d, flecheiro_arcano: 0xc08aff,
   senhor_da_horda: 0x9a7ad8, mestre_de_elite: 0xe0c060, pestilento: 0x7ad04a, pacto_de_sangue: 0xc0203a, ceifador: 0xc8c8d8,
   mestre_de_feras: 0xc39a63, batedor: 0xd8c08a, implacavel: 0xe05a3a, sobrevivente: 0x8fd18f, pergaminhista: 0xa8e0ff,
+  prismatico: 0xd8f4ff, hermetico: 0x9ad8a8, artifice: 0xe8b860, condensador: 0xb8a0ff, andarilho_de_prata: 0xd0d8e8,
 };
 
 export const acentoDo = (estilo: string | undefined, reserva: number): number => (estilo ? (ACENTO[estilo] ?? reserva) : reserva);

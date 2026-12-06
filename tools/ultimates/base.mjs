@@ -68,6 +68,7 @@ export const ESTILOS = {
   arqueiro: { atirador: ['alvos', 'Tiro rápido'], mira_firme: ['perfuracao', 'Mira firme'], inabalavel: ['controle', 'Inabalável'], cacador: ['marca', 'Caça'], flecheiro_arcano: ['area', 'Flecha arcana'] },
   necromante: { senhor_da_horda: ['invocacao', 'Horda'], mestre_de_elite: ['marca', 'Elite'], pestilento: ['area', 'Pestilência'], pacto_de_sangue: ['sustento', 'Pacto de sangue'], ceifador: ['eco', 'Ceifa'] },
   aventureiro: { mestre_de_feras: ['invocacao', 'Feras'], batedor: ['perfuracao', 'Batedor'], implacavel: ['eco', 'Implacável'], sobrevivente: ['sustento', 'Sobrevivência'], pergaminhista: ['area', 'Xamã'] },
+  alquimista: { prismatico: ['area', 'Prisma'], hermetico: ['controle', 'Hermetismo'], artifice: ['grupo', 'Artifício'], condensador: ['eco', 'Condensação'], andarilho_de_prata: ['alvos', 'Caminho de Prata'] },
 };
 
 /** A invocação que o estilo de invocação traz quando a ultimate não tem servo próprio. */
@@ -142,4 +143,4 @@ export function ult(classe, par, d) {
   });
 }
 
-const ataqueDa = (classe) => (classe === 'mago' || classe === 'necromante' ? 'magico' : 'fisico');
+const ataqueDa = (classe) => (classe === 'mago' || classe === 'necromante' || classe === 'alquimista' ? 'magico' : 'fisico');

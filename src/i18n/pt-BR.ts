@@ -11,6 +11,7 @@ import { textosNarrativas } from './pt-BR-narrativas';
 import { textosVisuais } from './pt-BR-visuais';
 import { textosMovimento } from './pt-BR-movimento';
 import { textosTeclas } from './pt-BR-teclas';
+import { textosGestao } from './pt-BR-gestao';
 import { textosEstilos } from './pt-BR-estilos';
 import { textosPecas } from './pt-BR-pecas';
 import { textosAlquimia } from './pt-BR-alquimia';
@@ -789,6 +790,7 @@ export const ptBR = {
   ...textosVisuais,
   ...textosMovimento,
   ...textosTeclas,
+  ...textosGestao,
   ...textosEstilos,
   ...textosPecas,
   ...textosAlquimia,

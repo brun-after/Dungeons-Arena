@@ -1,5 +1,5 @@
 import { diaDoCiclo } from './ciclo';
-import { type SeloAtivo, descricaoDaFila, seloAtual, opcoesDoAcampamento } from './selos';
+import { type SeloAtivo, itensDaFila, seloAtual, opcoesDoAcampamento } from './selos';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -111,7 +111,7 @@ export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   const opcoes = opcoesDoAcampamento(b, a, propria, compartilhada);
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
-    gestao: { nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: descricaoDaFila(a, b.agora) },
+    gestao: { nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora) },
     opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
   return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: 0, slots: slots(b, acesso), caixa: true,
     titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };

@@ -1,9 +1,13 @@
 # Decisões de projeto
 
-**Versão:** 1.73 · **Data:** 06/12/2026
+**Versão:** 1.77 · **Data:** 06/12/2026
 
 > **Histórico**
-> - **1.73 (06/12/2026)**: D-214: as 81 ultimates próprias, uma por par de skills de classe, com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
+> - **1.77 (06/12/2026)**: D-214: as ultimates próprias, uma por par de skills de classe (102, com as 21 do Alquimista), com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
+> - **1.76 (06/12/2026)**: D-215, a ombreira vestida no braço direito (cresce do ombro ao braço artificial), não segurada na mão.
+> - **1.75 (05/12/2026)**: D-215, ajustes do teste: o círculo nasce no cursor, o Liberar cresce com a carga, a Petrificação e a Natureza não ferem ao alimentar, o frasco em arco, o desenho do Liberar por tipo, os movimentos desenhados, os sons, a Transmutação Total dupla e o Artífice.
+> - **1.74 (05/12/2026)**: D-215: o Alquimista, a classe dos círculos de transmutação que viram alvo, com a mistura dos elementos, o sustento, os três movimentos e o propósito Retorta.
+> - **1.73 (04/12/2026)**: D-213: a fila de selos do totem com ordem editável, as pastas e a ordem do grimório por personagem e o diário das missões em andamento.
 > - **1.72 (29/11/2026)**: D-212: as formas nas skills atuais (o portador), sete núcleos e 20 skills das formas, os elos de forma com o ritmo e os combos iguais entre as classes.
 > - **1.71 (29/11/2026)**: D-211: a dungeon dominada por uma dimensão (só os monstros dela), o sorteio da runa na tela de entrada, o chefe em destaque, a loja longe da chegada e a escada de chegada mais baixa.
 > - **1.70 (29/11/2026)**: D-210, correções: todas as entradas descem de verdade (o platô vence o spawn), sem o morro de relevo, o andar do dragão com níveis e colunas, enfeites fora dos degraus.
@@ -6954,6 +6958,90 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-215 — O Alquimista: os círculos de transmutação (05/12/2026)
+
+**Problema.** As cinco classes lutam pela skill que sai e acerta. Faltava uma classe que prepare o chão e decida a luta
+pelo que alimenta: a de quem estuda a magia que os mercadores de Filo só sabem usar no básico. O planejamento (doc
+"Alquimista — planejamento da classe", v0.3) fechou a classe em volta de uma ideia: o círculo vira alvo.
+
+**Decisão.**
+- **A skill de classe é um círculo** (`skills.json → circulo`, `combat/circulos/`). A primeira tecla inscreve o
+  círculo na célula mirada; a segunda é **Liberar**, o efeito final mais forte. Um círculo por skill; se o tempo
+  acaba, ele some sem efeito e a recarga começa. Os inimigos não rasgam círculos.
+- **O círculo é alvo.** Q troca entre os hostis e, depois deles, os círculos do jogador; o clique no círculo também
+  serve (`ui/escolha-de-circulo.ts`, o comando `selecionarAlvo.circulo`). O golpe mirado no círculo nunca erra, não
+  fere ninguém e alimenta 100%. O golpe que **passa** pelo círculo (ou a área cujo centro cai nele) alimenta 50% e
+  ainda fere; o golpe que sai **de dentro** dele também alimenta 50%. Cada golpe alimenta cada círculo uma vez só.
+  As skills das teclas 3 a 6 também alimentam. Só o dono alimenta, menos no Círculo Maior.
+- **A mistura.** O círculo guarda a proporção de cada elemento que recebeu (até 3). O elemento que domina dá o golpe
+  da resposta e do Liberar; os outros com 25% ou mais põem o estado deles; dois com 30% ou mais cada disparam a
+  reação do par. A borda do círculo mostra a mistura em fatias coloridas (`render/circulos-alquimicos.ts`).
+- **Os sete círculos**, cada um com a resposta ao ser alimentado e o Liberar:
+  Refração (cacos nos hostis mais perto; Liberar solta os cacos guardados), Condensação (guarda os golpes; Liberar
+  dá um golpe só no hostil mais forte), Petrificação (lento, depois preso; Liberar faz estátua), Inversão (cura os
+  aliados e põe o elemento oposto nos hostis; Liberar limpa os estados ruins dos aliados e os bons dos hostis),
+  Transposição (um par: alimentar um dispara pelo outro; Liberar troca tudo de lugar), Espelho de Mercúrio (a parede
+  segura os projéteis e engrossa; Liberar desaba para fora, empurrando) e Natureza (troca a natureza do inimigo para
+  o elemento do golpe; Liberar fixa a troca por muito tempo).
+- **O sustento** (`circulos/sustento.ts`). Dentro do próprio círculo o Alquimista recebe 20% menos dano, cura 3% da
+  vida que falta a cada golpe (no máximo a cada 0,5 s), e a dor alimenta o círculo (com teto por segundo). O Liberar
+  dá escudo pela carga. Os estilos mudam o sustento.
+- **Os movimentos** (`combat/movimento-alquimista.ts`): Solve et Coagula (o frasco que leva o Alquimista, imune na
+  viagem, e alimenta o círculo onde cai), Caminho de Prata (liga dois círculos e passa de um ao outro, ou desliza no
+  mercúrio prendendo quem fica no caminho) e Vestir Filo (o véu: invisível para os seres das outras dimensões; os
+  chefes sentem de perto; atacar acaba o véu; sair por vontade embosca com o elemento do chão).
+- **Estilos** (`estilos.json`): Prismático (passagem e cacos), Hermético (a cura da vida que falta e o véu),
+  Artífice (o sustento dos aliados no círculo), Condensador (Liberar e o escudo dele) e Andarilho de Prata (os
+  movimentos).
+- **Armas e armadura.** A família `ombreira` (passiva `circulos`): cinco ombreiras que crescem com a raridade, do
+  antebraço ao braço inteiro, e três porta-frascos. O básico é o frasco. A armadura tem o propósito novo **Retorta**
+  (avental, bandoleira de frascos, máscara de bico no alto). Runa padrão: veneno.
+- **Ultimates** como veículo da classe (`ultimates.json → veiculos.alquimista`): a ultimate abre o **Círculo Maior**
+  (os aliados também alimentam por 5 s) e libera todos os círculos do dono de uma vez.
+- **Kit de 7 exclusivas e nenhuma saída.** As outras classes têm 6 + 2; o Alquimista não tem skill de saída: os
+  sete círculos são o kit. Os testes de contagem passam a aceitar o kit do Alquimista.
+- **Combos.** Os 20 de sempre (10 entre círculos, 10 de ofício, 3 no kit inicial). A inscrição aplica os efeitos do
+  combo em quem conjura e nos aliados, porque o círculo não fere ao nascer.
+
+**Fora.** O marco 59 (D-214) troca os veículos das ultimates por ultimates por par de skills; o Alquimista vai
+precisar das ultimates por par dos sete círculos quando os dois marcos se encontrarem. A vertente de sintonia do Mago
+chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balanceamento.
+
+**Ajustes do primeiro teste (05/12/2026, versão 1.75).**
+- O círculo nasce na célula do cursor (puxada para dentro do alcance), como as armadilhas; não depende de alvo.
+- O Liberar cresce com a carga: vazio, `liberar.vazioPct` (25%) da força-base e um fragmento só na Refração; cheio, o
+  dobro da base. Liberar cedo quase não fere.
+- Alimentar a Petrificação só dá as doses (lento, depois preso) e alimentar a Natureza só troca a natureza: nenhum dos
+  dois fere na hora. O dano das doses sai no Liberar. A Refração (os fragmentos) e a Inversão (o golpe do avesso)
+  seguem ferindo ao alimentar, como o planejamento pede.
+- O frasco voa numa parábola de verdade na tela (render/frasco-em-voo.ts), com o líquido da cor da runa e a sombra.
+- O evento `circulo` ganhou desenho (render/vfx/gestos-circulos.ts): o giz ao inscrever, o frasco em arco até o centro,
+  o aro que acende, e um Liberar próprio de cada tipo, mais forte com a carga e nas cores da mistura.
+- Os movimentos têm desenho próprio: o Solve (o corpo se desfaz, o frasco voa, o vidro quebra e a matéria se junta),
+  o Caminho de Prata (o deslize rente ao chão com o rio de mercúrio, sem a corda do Aventureiro; o fio entre dois
+  círculos; o rio fica no chão por `prata.rastroMs`, e a cada `prata.pulsoMs` os aliados em cima ganham
+  `prata.aliadosPct` de velocidade e os hostis atolam) e o Vestir Filo (translúcido para os aliados, quase invisível para os outros, a ondulação no chão e a
+  emboscada no material do terreno).
+- Sons sintetizados (tools/audio/alquimia.py): o vidro, o giz e o acorde que se resolve no Liberar.
+- A Transmutação Total libera cada círculo duas vezes (`transmutacaoTotal.segundaMs`), e o Artífice põe na arma dos
+  aliados de dentro o elemento do último frasco (`artifice.armaMs`).
+- O botão da skill com o círculo no chão mostra o Liberar e quanto ele já foi alimentado; a ficha ganhou os textos
+  das melhorias dos cinco estilos (faltavam e derrubavam a aba).
+- (Mesma data, segunda rodada.) A Refração fere com o **respingo**: cada fragmento voa do centro ao hostil
+  (`refracao.velocidadeRespingo`) e só fere quando chega; os guardados têm teto (`guardadosPorCarga × cargaMax`). O
+  desenho é a gota do líquido lançado, em arco, que respinga no tick do dano, com o prisma girando no centro.
+- A Petrificação pinta de cinza: o petrificado (de qualquer origem) fica todo em pedra pelo tempo do estado (o filtro
+  de render/tom-dos-mortos.ts), e as doses vão acinzentando o corpo; sai a terra (rochas e rachaduras) do efeito.
+- O **Solve et Coagula só vai a um círculo próprio** e o libera na chegada. De fora de um círculo, alcança um a até
+  `coagula.alcanceSemCirculo` (5) células da borda; de dentro de um, vai a outro a qualquer distância. Sem círculo, é
+  recusado (deixou de ser um teleporte curto solto).
+- A **ombreira é armadura do braço direito**, não arma de mão (06/12/2026). Ela é vestida nos ossos do ombro, do
+  braço, do antebraço e da mão (`render/vivos/ombreira-no-braco.ts`) e cobre mais quanto mais rara e mais forte
+  (`render/ombreira-camada.ts → coberturaDaOmbreira`, metade do grau, metade do modelo): só o ombro; o braçal; a
+  cotoveleira; o avambraço; a manopla (o braço inteiro); e, no oricalco lendário, o braço artificial (placas fechadas,
+  juntas e veios acesos, dedos de placa). No atlas é a camada `alquimista~ombreira.<modelo>-<cobertura>` (17 delas);
+  a mão fica vazia (o frasco do básico é o que voa), e a peça do inventário mostra o braço armado, sem frasco.
+
 ## D-214 — As ultimates próprias de cada classe (06/12/2026)
 
 **Problema.** As ultimates do marco 40 (D-160) eram 21 famílias pelos papéis do par, iguais para todas as classes; a
@@ -6963,12 +7051,16 @@ nível.
 
 **Decisão.**
 - **Uma ultimate por classe e por par, sem ordem.** Cada par de skills de classe tem a sua: 15 para o Mago, o Guerreiro,
-  o Arqueiro e o Necromante (6 skills) e 21 para o Aventureiro (7), 81 ao todo, em `ultimates.json` (versão 3, com
-  `classe`, `par` e `circulo`). `ultimateDoPar(ultimates, classe, a, b)` acha pela `chaveDoPar`; a conferência do
+  o Arqueiro e o Necromante (6 skills) e 21 para o Aventureiro e o Alquimista (7), 102 ao todo, em `ultimates.json`
+  (versão 3, com `classe`, `par` e `circulo`). `ultimateDoPar(ultimates, classe, a, b)` acha pela `chaveDoPar`; a conferência do
   conteúdo exige uma para cada par ativo de cada classe. Cada skill do par doa à ultimate o que faz sentido na
   narrativa (muito de uma, pouco da outra; o texto `ultimate.doa.<id>.<skill>` conta o quê), sem somar as duas.
 - **Saem** as 21 famílias, as fusões de estilo, os fios de elemento (`#`, `*` e `$` na chave) e os veículos de classe.
   A runa fica: ela ainda troca a matéria da ultimate inteira.
+- **O Alquimista** (D-215) chegou com um veículo (três etapas de frascos e o Círculo Maior). As etapas saem; as 21
+  ultimates dele são dos pares dos sete círculos, e o que toda ultimate dele faz além da própria (liberar os círculos
+  duas vezes e abrir o Círculo Maior por 5 s) fica como regra da classe em `ultimates.json → classes`
+  (`ctx.conteudo.ultimatesDaClasse`).
 - **Espetáculo de no mínimo 2 s.** A conjuração mais a última etapa (`<id>_n`, internas, agendadas por `fase`) dura ao
   menos `balance.ultimate.duracaoMinMs` (2000); a conjuração da ultimate não é encurtada por combo, classe ou encadeio.
 - **1 s sem dano.** Ao lançar, quem conjura ganha `imune_dano` por `balance.ultimate.imuneMs` (1000).
@@ -6983,6 +7075,36 @@ nível.
 - O gerador dos dados e dos textos fica em `tools/ultimates/` (`node tools/ultimates/main.mjs <raiz>`).
 
 **Fora.** Uma revisão de balanceamento das 81 pelo simulador além da meta geral; som próprio por ultimate.
+
+## D-213 — A gestão do acampamento, as pastas do grimório e o diário das missões (04/12/2026)
+
+**Problema.** No totem, a fila de proteção era uma linha só de texto (« Orbe de fogo · até nv. 35 (ativo, 600 min,
+resistência 60) / Guarda … »), e o selo inscrito ficava preso à ordem em que entrou. No grimório, as skills
+conhecidas só se dividiam em ativas e passivas, na ordem em que foram aprendidas. As missões aceitas só se viam
+abrindo o quadro da vila.
+
+**Decisão.**
+- **A fila ordenável.** O aviso do totem leva a fila estruturada (`selos.ts → itensDaFila`: o tipo, o modo, o
+  elemento, o nível, se está ativo, quando começa, quanto dura, a resistência). A ação `{ a: 'fila', op: 'mover' |
+  'remover', i, tipo }` (só pelo totem do próprio acampamento) muda a ordem e refaz os prazos
+  (`mexerNaFila`): cada selo leva o tempo que ainda lhe restava, e a resistência vai junto. O `tipo` confere que a
+  posição ainda é do selo que o jogador via. Apagar devolve o material só do selo que ainda não começou; o ativo
+  apagado some sem devolução (senão inscrever e apagar viraria proteção de graça).
+- **Na tela** (`ui/totem-acampamento.ts`): o resumo em fichas (fogueira, nível, círculo, reforço), a lista
+  ordenada com a posição, o modo e o elemento na cor dele, o prazo correndo, e os botões topo, subir, descer, fim e
+  apagar (com confirmação que diz se o material volta). As linhas também se arrastam.
+- **O grimório organizado** (`ui/grimorio-organizacao.ts`, puro; `ui/grimorio-pastas.ts`, a tela): pastas criadas
+  pelo jogador (criar, renomear, mover, apagar; até 24), o agrupamento (ativas e passivas, pasta, elemento, grau,
+  classe ou nenhum), a ordem (de aprender, nome, rank, grau, elemento), o filtro por pasta e a busca pelo nome.
+  Cada carta ganha a escolha da pasta, e o nome arrastado até uma pasta a guarda ali. É preferência de tela: fica
+  por personagem (`personagemId`) no `localStorage` deste aparelho, fora da bolsa e do save.
+- **O diário das missões** (`ui/diario-missoes.ts`): a tecla J (configurável, `missoes`) ou o botão « Missões » do
+  cabeçalho pedem `{ a: 'missao', op: 'listar' }`, que a sala atende de qualquer lugar com o aviso `missoes` (as
+  aceitas e o máximo). Cada missão mostra o tipo, o objetivo com o lugar, a barra de progresso, onde entregar e a
+  recompensa; o progresso que chega pelos avisos redesenha o diário aberto. Entregar e abandonar seguem no quadro.
+
+**Fora.** As pastas não viajam entre aparelhos (iriam para a nuvem com o save, se pedirem). A missão não se marca
+no mapa a partir do diário.
 
 ## D-212 — As formas nas skills, os elos de forma e os combos iguais por classe (29/11/2026)
 

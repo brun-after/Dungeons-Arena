@@ -162,4 +162,12 @@ export const textosVisuais = {
   'visual.tapa_de_ar': 'Tapa de ar: um golpe de vento curto, o arco do sopro e a poeira que voa do alvo.',
   'visual.rajada': 'Rajada: o leque de vento que sai da boca de quem sopra; folhas e poeira voam pelo cone e a tocha se apaga.',
   'visual.manto_de_vento': 'Manto de vento: o ar gira em volta do corpo, com três riscos em órbita levando folhas junto.',
+  // Marco 60 (05/12/2026, D-215): o Alquimista.
+  'visual.circulo_refracao': 'Círculo de Refração: o círculo traçado no chão com um prisma no centro; cada golpe que entra sai partido em lascas de luz que voam aos inimigos.',
+  'visual.circulo_condensacao': 'Círculo de Condensação: os golpes que entram descem em espiral até uma gota que pulsa no centro e cresce.',
+  'visual.circulo_petrificacao': 'Círculo de Petrificação: rachaduras de pedra correm do aro para dentro e sobem pelas pernas de quem está nele.',
+  'visual.circulo_inversao': 'Círculo de Inversão: dois aros giram em sentidos opostos e as cores do golpe trocam ao passar por eles.',
+  'visual.circulo_transposicao': 'Círculo de Transposição: dois círculos gêmeos ligados por um fio de prata; o que entra num sai pelo outro.',
+  'visual.circulo_espelho': 'Espelho de Mercúrio: uma parede de mercúrio sobe do aro e engrossa; os tiros batem nela e escorrem.',
+  'visual.circulo_natureza': 'Círculo da Natureza: glifos do elemento do golpe sobem do aro e se gravam em quem está dentro.',
 } as const;

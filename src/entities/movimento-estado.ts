@@ -5,7 +5,7 @@ import type { PontaElemental } from '../progression/vinculo';
 
 /** Marco 40 (D-164): o modo de movimento em curso (voo, montaria, névoa, marcha, tirolesa, camuflagem ou o preparo). */
 export interface ModoDeMovimento {
-  tipo: 'preparo' | 'voo' | 'montado' | 'nevoa' | 'marcha' | 'tirolesa' | 'camuflado' | 'salto';
+  tipo: 'preparo' | 'voo' | 'montado' | 'nevoa' | 'marcha' | 'tirolesa' | 'camuflado' | 'salto' | 'vestido';
   id: string;
   desdeTick: number;
   ateTick?: number;
@@ -28,6 +28,8 @@ export interface ModoDeMovimento {
   disparada?: boolean;
   /** D-188: o salto do Arremesso do falcão (não atordoa, salvo no Implacável). */
   arremesso?: boolean;
+  /** Marco 60 (05/12/2026, D-215): o deslize no mercúrio do Caminho de Prata (a tirolesa sem corda, rente ao chão). */
+  prata?: boolean;
 }
 
 /** D-188 (19/11/2026): o fôlego de uma fera do Aventureiro (0 a 100) e o descanso dela, quando cansou. */

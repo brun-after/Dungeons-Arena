@@ -58,7 +58,10 @@ export const ASSINATURAS_VISUAIS = [
   'arma_solo_amaldicoado', 'arma_bumerangue',
   // Marco 59 (05/12/2026, D-214): a matéria dos acertos das ultimates de cada classe. O espetáculo de cada ultimate
   // (o círculo de conjuração e o roteiro dela) fica em render/vfx/ultimates/.
-  'ult_mago', 'ult_guerreiro', 'ult_arqueiro', 'ult_necromante', 'ult_aventureiro',
+  'ult_mago', 'ult_guerreiro', 'ult_arqueiro', 'ult_necromante', 'ult_aventureiro', 'ult_alquimista',
+  // Marco 60 (05/12/2026, D-215): o Alquimista: os sete círculos e os oito frascos.
+  'circulo_refracao', 'circulo_condensacao', 'circulo_petrificacao', 'circulo_inversao', 'circulo_transposicao', 'circulo_espelho', 'circulo_natureza',
+  'arma_frasco_essencia', 'arma_frasco_latao', 'arma_frasco_cobre', 'arma_frasco_prata', 'arma_frasco_oricalco', 'arma_frasco_bandoleira', 'arma_frasco_cinto', 'arma_frasco_alforje',
 ] as const;
 export type AssinaturaVisual = (typeof ASSINATURAS_VISUAIS)[number];
 

@@ -147,6 +147,13 @@
       "pagina": "https://github.com/brun-after/Dungeons-Arena/blob/main/tools/audio/golpes.py",
       "licenca": "CC0-1.0",
       "licencaUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "alquimia": {
+      "autor": "Dungeons Dimensions",
+      "titulo": "Sons do Alquimista (sintetizados por tools/audio/alquimia.py)",
+      "pagina": "https://github.com/brun-after/Dungeons-Arena/blob/main/tools/audio/alquimia.py",
+      "licenca": "CC0-1.0",
+      "licencaUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
     }
   },
   "arquivos": {
@@ -1261,6 +1268,66 @@
       "sha256": "5d055402a66629ae07d0cf7f3bf5794ca6e4460e860df1bc72c8b99c07c0be32",
       "originalSha256": "545189fe2ab2483c8d59665abe4ee8499e71af09edc5dcced0313521986204ea",
       "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "alq_vidro-1": {
+      "arquivo": "alq_vidro-1.wav",
+      "fonte": "alquimia",
+      "original": "alquimia.py",
+      "tipo": "efeito",
+      "duracao": 0.6,
+      "sha256": "da0d1a5890a4eeaf3d4b659e4d6cc711534036a91ff9e543d4b2078cfd819621",
+      "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "alq_vidro-2": {
+      "arquivo": "alq_vidro-2.wav",
+      "fonte": "alquimia",
+      "original": "alquimia.py",
+      "tipo": "efeito",
+      "duracao": 0.6,
+      "sha256": "b0ed60479fedddb84c3ccfe8c0fb310470b01990c1dc73ce4aefd5d4d97468c1",
+      "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "alq_giz-1": {
+      "arquivo": "alq_giz-1.wav",
+      "fonte": "alquimia",
+      "original": "alquimia.py",
+      "tipo": "efeito",
+      "duracao": 0.5,
+      "sha256": "80c20ae302a96ebd96a22ecee2a306f181fb9dc4831dd943327294659770926e",
+      "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "alq_giz-2": {
+      "arquivo": "alq_giz-2.wav",
+      "fonte": "alquimia",
+      "original": "alquimia.py",
+      "tipo": "efeito",
+      "duracao": 0.5,
+      "sha256": "3bdf518a87d885f624abff29a1f0e4eff3b4bcb3b600a2952b11f24fa6779f24",
+      "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "alq_acorde-1": {
+      "arquivo": "alq_acorde-1.wav",
+      "fonte": "alquimia",
+      "original": "alquimia.py",
+      "tipo": "efeito",
+      "duracao": 1.76,
+      "sha256": "6a31e873012a6409db8cc234d5b12cae90f7bf65474322afe21b203acb079837",
+      "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
+    },
+    "alq_acorde-2": {
+      "arquivo": "alq_acorde-2.wav",
+      "fonte": "alquimia",
+      "original": "alquimia.py",
+      "tipo": "efeito",
+      "duracao": 1.76,
+      "sha256": "877be4ffe719f44eeeba774075c8faa543d5248de4c37f7ac4bd984ecc5df34b",
+      "originalSha256": "d00e74f0bf820a8e0a2d7c0ab6b1c290286faed4710027587161ac8e5e1611c2",
+      "adaptacao": "sintetizado: WAV mono de 32 kHz, pico de -5 dBFS"
     }
   },
   "efeitos": {
@@ -1493,6 +1560,18 @@
     "golpe_flecha": [
       "golpe_flecha-1",
       "golpe_flecha-2"
+    ],
+    "alq_vidro": [
+      "alq_vidro-1",
+      "alq_vidro-2"
+    ],
+    "alq_giz": [
+      "alq_giz-1",
+      "alq_giz-2"
+    ],
+    "alq_acorde": [
+      "alq_acorde-1",
+      "alq_acorde-2"
     ]
   },
   "ambientes": {

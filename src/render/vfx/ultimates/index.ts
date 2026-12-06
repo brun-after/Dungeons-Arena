@@ -3,6 +3,7 @@
 
 import { circuloDeConjuracao } from './circulo';
 import type { PalcoUltimate, Roteiro } from './palco';
+import { ROTEIROS_ALQUIMISTA } from './roteiros-alquimista';
 import { ROTEIROS_ARQUEIRO } from './roteiros-arqueiro';
 import { ROTEIROS_AVENTUREIRO } from './roteiros-aventureiro';
 import { ROTEIROS_GUERREIRO } from './roteiros-guerreiro';
@@ -11,6 +12,7 @@ import { ROTEIROS_NECROMANTE } from './roteiros-necromante';
 
 export const ROTEIROS: Readonly<Record<string, Roteiro>> = {
   ...ROTEIROS_MAGO, ...ROTEIROS_GUERREIRO, ...ROTEIROS_ARQUEIRO, ...ROTEIROS_NECROMANTE, ...ROTEIROS_AVENTUREIRO,
+  ...ROTEIROS_ALQUIMISTA,
 };
 
 /** O círculo e o roteiro da ultimate `id`, do começo da conjuração à última etapa. */

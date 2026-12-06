@@ -76,6 +76,7 @@ import { contraSi } from './mente';
 import { chegaDepois, lancarEntrega } from './entrega/lancar';
 import { soltarCanal, trocarAlvoDoFeixe } from './entrega/canal';
 import { forcaDaChuva, pontoDaChuva } from './mira-da-chuva';
+import { aoLancarNoCirculo, celulaDoCirculoMirado, pedidoDeCirculo, rearmarCirculo } from './circulos'; // Marco 60 (D-215)
 
 export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
   return `${entidadeId}_${habilidadeId}`;
@@ -236,6 +237,7 @@ export function iniciarAcao(
   // Marco 40 (D-164): no meio do salto e esperando a âncora não se ataca.
   if (motivoDoMovimento(ator)) return recusar('movimento');
   if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
+  const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   // D-188 (19/11/2026): a skill de classe do Aventureiro sai da fera; com as três cansadas, não sai.
   const daFera = !ultimate && temCompanheiro(ator) && ehDaClasse(ctx, { classeId: 'aventureiro' }, hab.id);
   if (daFera && !feraAtivaDisponivel(ator)) return recusar('sem_companheiro');
@@ -326,6 +328,7 @@ export function iniciarAcao(
     const ms = (hab.recargaMs * (1 - reducao / 100) * (1 + perfil.recargaPct / 100) * (1 + recargaDoBasicoPct(ctx, ator, hab) / 100)) / cadencia;
     // 07/11/2026 (D-136): a skill com cargas acumula usos (combat/cargas.ts).
     registrarRecarga(estado, chave, ms, hab);
+    if (hab.circulo) rearmarCirculo(estado, ctx, chave); // Marco 60 (D-215): o segundo aperto libera; a recarga cheia vem depois.
   }
   // Marco 15: na dificuldade fácil, os golpes de quem não é do lado do jogador avisam mais cedo.
   const avisoExtra = ladoDoJogador(estado, ator) ? 0 : fatoresDoMundo(estado, ctx).avisoExtraMs;
@@ -577,6 +580,7 @@ function lancar(
     // 09/11/2026 (D-143): a skill recomeça a carga elemental; o básico descarrega metade do que falta.
     if (encarnadoAntes) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
   }
+  if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;
   const alcance = alcanceDe(ctx, ator, hab, estado.tick);
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
@@ -709,6 +713,7 @@ export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, 
       continue;
     }
     const alcance = alcanceDe(ctx, ator, hab, estado.tick);
+    const circulo = celulaDoCirculoMirado(estado, ctx, ator); if (circulo) { if (chebyshev(celulaOcupada(ator), circulo) <= alcance) iniciarAcao(estado, ctx, ator, hab.id, circulo, saida); continue; } // D-215
     const atual = alvoAtual(estado, ctx, ator);
     // 06/11/2026 (D-135): atrás da parede, o alvo do básico de projétil está fora do alcance.
     const noAlcance = !!atual && chebyshev(celulaOcupada(ator), celulaOcupada(atual)) <= alcance && !semLinha(estado, ctx, ator, hab, atual);

@@ -94,6 +94,11 @@ export function avisoDoBanco(b: Balcao): AvisoDoMundo {
 }
 
 export function atenderMissao(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'missao' }>): boolean {
+  // 04/12/2026: o diário lê as aceitas de qualquer lugar; aceitar, entregar e abandonar seguem pedindo o quadro.
+  if (acao.op === 'listar') {
+    b.avisar({ tipo: 'missoes', ativas: b.ficha.missoes.ativas.map((a) => ({ ...a })), ativasMax: b.ctx.balance.mundo.missoes.ativasMax });
+    return false;
+  }
   if (!b.fonte) {
     recusar(b, 'longe');
     return false;

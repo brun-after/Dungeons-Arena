@@ -9,6 +9,7 @@ import type { Fenomeno } from './fusao/fenomenos';
 // evoluções. Formas novas (linha, cone, ao redor) e alvos novos (aliado, aliados, célula livre).
 
 import { lerEntrega, type Entrega } from './entrega/tipos';
+import { lerCirculo, type DefinicaoCirculo } from './circulos/tipos';
 import { lerVariacao, type VariacaoBasico } from './variacoes';
 import { ehObjeto, Leitor, type Objeto } from '../core/validar';
 import { formulaValida } from './dados';
@@ -207,6 +208,8 @@ export interface Habilidade {
   aoAbater?: readonly EfeitoCanonico[];
   /** Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/); ausente = reta, da mão, um golpe. */
   entrega?: Entrega;
+  /** Marco 60 (05/12/2026, D-215): o círculo de transmutação que a skill inscreve (combat/circulos/). */
+  circulo?: DefinicaoCirculo;
   /** A reação autoral de um par ou trio alquímico. */
   fenomeno?: Fenomeno;
   /** Marco 52 (21/11/2026, D-198): o 2º ou o 1º nível de raridade da fusão (ausente = o 3º, o comum), para o visual. */
@@ -589,6 +592,8 @@ export function lerDefinicao(item: unknown, l: Leitor): DefinicaoHabilidade {
   // Marco 49 (D-194): a entrega (só nas skills que viajam ou caem numa área).
   const entrega = lerEntrega(l, o.entrega);
   if (entrega) base.entrega = entrega;
+  const circulo = lerCirculo(l, o.circulo);
+  if (circulo) base.circulo = circulo;
   // Marco 58 (29/11/2026, D-212): o portador leva pela forma o efeito do contato e o que a skill de "próprio" deixa
   // numa célula (o campo, a invocação); a de "próprio" que age só em quem lança continua sem forma.
   if (entrega && base.politicaImpacto === 'proprio' && base.politicaAlvo === 'proprio' && !base.efeitos.some((ef) => ef.tipo === 'invocar' || ef.tipo === 'invocar_temporario')) l.erro('entrega: a skill de "próprio" sem célula nem invocação não tem forma');
@@ -664,8 +669,8 @@ const CAMPOS_DEFINICAO = [
   'nucleo', 'papel', 'eixos', 'leituras',
   // Marco 49 (D-194)
   'entrega',
-  // Marco 58 (D-212)
-  'consome',
+  // Marco 58 (D-212), marco 60 (D-215)
+  'consome', 'circulo',
 ];
 
 /** Marco 18 (D-068): sem `escalaCom`, o físico escala com Força e o mágico com Inteligência. */

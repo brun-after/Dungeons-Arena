@@ -62,6 +62,8 @@ const GLIFOS: Readonly<Record<ClasseComRuna, readonly NomeTextura[]>> = {
   arqueiro: ['runa2', 'flecha', 'runa0'],
   necromante: ['cranio', 'runa1', 'osso', 'runa3'],
   aventureiro: ['pena', 'runa2', 'folha', 'garra'],
+  // Marco 59 (06/12/2026): o Alquimista escreve com os sinais da transmutação.
+  alquimista: ['runa_alquimista', 'runa1', 'frasco', 'runa3'],
 };
 
 /** Quanto tempo o círculo fica aceso depois do lançamento (até a última etapa, mais o apagar). */
@@ -227,6 +229,16 @@ function desenhoDaClasse(pincel: Pincel, g: Geometria, p: PalcoUltimate, ms: num
       for (let i = 0; i < 3; i++) {
         const q = g.em((i / 3) * Math.PI * 2 + giro * 2, g.r * 0.55);
         pincel.desenhar('pena', q.x, q.y, { sx: 0.6, rot: giro * 4 + i, alpha, cor: p.clara });
+      }
+      break;
+    }
+    case 'alquimista': {
+      // Marco 59 (06/12/2026): o círculo de transmutação por dentro, girando ao contrário, e frascos nas pontas.
+      pincel.desenhar('circulo_alquimico', g.centro.x, g.centro.y, { sx: (g.r / 30) * g.sx, sy: (g.r / 30) * (g.vertical ? 1 : g.sy * 2), rot: -giro * 1.5, alpha: alpha * 0.85, cor: p.clara, aditivo: true });
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + giro;
+        const q = g.em(a, g.r * 1.06);
+        pincel.desenhar('frasco', q.x, q.y - (g.vertical ? 0 : 6), { sx: 0.5, alpha, cor: p.clara });
       }
       break;
     }

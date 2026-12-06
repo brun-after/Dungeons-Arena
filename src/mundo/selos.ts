@@ -69,12 +69,59 @@ export function seloAtual(a: AcampamentoDaFicha, agora: number): SeloAtivo | und
   return undefined;
 }
 
-export function descricaoDaFila(a: AcampamentoDaFicha, agora: number): string {
+/** 04/12/2026: um selo da fila como o totem o mostra (a posição, o prazo e a resistência). */
+export interface SeloNaFila {
+  tipo: Selo;
+  nome: string;
+  modo: (typeof SELOS)[Selo]['modo'];
+  elemento: ElementoDeSelo | null;
+  nivel: number;
+  ativo: boolean;
+  /** Quanto falta para começar (0 no ativo) e quanto dura a partir daí, em ms. */
+  comecaEmMs: number;
+  restanteMs: number;
+  vida: number;
+}
+
+export function itensDaFila(a: AcampamentoDaFicha, agora: number): SeloNaFila[] {
   return filaDeSelos(a, agora).map((s, i) => {
-    const minutos = Math.ceil((s.ate - Math.max(agora, s.inicio ?? agora)) / 60000);
-    const estado = i ? 'na fila' : 'ativo';
-    return `${SELOS[s.tipo].nome} · até nv. ${SELOS[s.tipo].nivel} (${estado}, ${minutos} min, resistência ${s.vida})`;
-  }).join(' / ');
+    const def = SELOS[s.tipo];
+    const inicio = Math.max(agora, s.inicio ?? agora);
+    return { tipo: s.tipo, nome: def.nome.split(' · ')[0] ?? def.nome, modo: def.modo, elemento: def.elemento, nivel: def.nivel, ativo: i === 0 && inicio <= agora, comecaEmMs: inicio - agora, restanteMs: Math.max(0, s.ate - inicio), vida: s.vida };
+  });
+}
+
+/** Refaz os prazos da fila na ordem em que ela está: cada selo leva o tempo que ainda lhe restava. */
+function reprogramar(fila: SeloAtivo[], agora: number): void {
+  let cauda = agora;
+  for (const s of fila) {
+    const restante = Math.max(0, s.ate - Math.max(agora, s.inicio ?? agora));
+    s.inicio = cauda;
+    s.ate = cauda + restante;
+    cauda = s.ate;
+  }
+}
+
+/**
+ * 04/12/2026: a gestão da fila pelo totem. Mover troca a ordem e refaz os prazos (ninguém ganha nem perde tempo);
+ * apagar um selo que ainda não começou devolve o material, e o ativo apagado some sem devolução. O `tipo` confere
+ * que o selo da posição ainda é o que o jogador via (a fila pode ter andado entre o clique e a sala).
+ */
+export function mexerNaFila(b: Balcao, a: AcampamentoDaFicha, i: number, tipo: string, para: number | 'remover'): boolean {
+  const fila = filaDeSelos(a, b.agora);
+  const s = fila[i];
+  if (!s || s.tipo !== tipo) return false;
+  if (para === 'remover') {
+    const naoComecou = (s.inicio ?? b.agora) > b.agora;
+    fila.splice(i, 1);
+    if (naoComecou) b.dar(SELOS[s.tipo].material);
+  } else {
+    if (para < 0 || para >= fila.length || para === i) return false;
+    fila.splice(i, 1);
+    fila.splice(para, 0, s);
+  }
+  reprogramar(fila, b.agora);
+  return true;
 }
 
 export function gastarMaterial(b: Bolsa, id: string, unidades: number): boolean {

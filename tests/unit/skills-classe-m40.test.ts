@@ -17,7 +17,8 @@ describe('as skills de classe (D-159)', () => {
   it('cada classe tem 6, com papel e uma leitura por estilo da classe, na ordem', () => {
     for (const c of CONTEUDO.classes.values()) {
       // Marco 40 (D-165): o Aventureiro tem 7 — o Grito voltou; D-188: a Troca de companheiro saiu (virou o Shift).
-      expect(c.exclusivas, c.id).toHaveLength(c.id === 'aventureiro' ? 7 : 6);
+      // Marco 60 (D-215): o Alquimista tem os 7 círculos e nenhuma saída.
+      expect(c.exclusivas, c.id).toHaveLength(c.id === 'aventureiro' || c.id === 'alquimista' ? 7 : 6);
       const estilos = obter(CONTEUDO.estilos.get(c.id)).map((e) => e.id);
       for (const id of c.exclusivas) {
         const def = obter(CONTEUDO.definicoes.get(id));
@@ -34,7 +35,7 @@ describe('as skills de classe (D-159)', () => {
   it('as que saíram ficam da classe, fora do kit e sem livro', () => {
     for (const c of CONTEUDO.classes.values()) {
       // D-188: no Aventureiro, a Troca de companheiro também saiu (virou o Shift).
-      expect(c.saidas, c.id).toHaveLength(2);
+      expect(c.saidas, c.id).toHaveLength(c.id === 'alquimista' ? 0 : 2);
       for (const id of c.saidas) {
         expect(c.exclusivas).not.toContain(id);
         expect([...CONTEUDO.itens.values()].some((i) => i.ensina === id)).toBe(false);

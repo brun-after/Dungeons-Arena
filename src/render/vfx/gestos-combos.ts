@@ -7,6 +7,7 @@ import { arcoDeGolpe, brotar, cair, circuloNoChao, clarao, clarear, cupula, feix
 import { brasas, cintilar, faiscasMetal, nevoa, poeira } from './emissoes';
 import { acima, cercar, chover, CORES as K, emVolta, estourar, fechar, lancar, soltar, subir, type Gesto } from './gestos-base';
 import { GESTOS_DOS_OFICIOS } from './gestos-oficios';
+import { GESTOS_DA_ALQUIMIA } from './gestos-alquimia';
 import { elastica, sai } from './pincel';
 
 export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
@@ -120,5 +121,7 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
   laco: (c, g) => { const quem = g.de ?? acima(g.em, 2); for (let i = 0; i < 4; i++) tween(c, { textura: 'folha', de: quem, para: g.em, s: [0.4, 0.5], a: [1, 0.4], cor: 0x8fe08f, ms: 420, atrasoMs: i * 70, subir: -12 }); soltar(c, g.em, [cintilar(5)], K.vida); },
   // Marco 58 (29/11/2026, D-212): os 20 assinados novos e os 50 de ofício.
   ...GESTOS_DOS_OFICIOS,
+  // Marco 60 (05/12/2026, D-215): os 20 do Alquimista.
+  ...GESTOS_DA_ALQUIMIA,
 };
 

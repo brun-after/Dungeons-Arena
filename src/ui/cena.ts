@@ -41,7 +41,7 @@ import { relevoDaFase } from '../render/relevo-tela';
 import { definirCoresDosElementos } from '../render/adornos';
 import { CamadaNumeros } from '../render/numeros';
 import { armadilhaDoBestiario } from '../render/bestiario-chao';
-import { CamadaFluxo } from '../render/fluxo';
+import { CamadaFluxo } from '../render/fluxo'; import { donoHostil, modoDoCirculo, tocarCirculo, trocarAlvoComCirculos } from './escolha-de-circulo';
 import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
 import { CamadaPortas } from '../render/portas';
@@ -307,7 +307,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   bus.on('quebrou', (ev) => {
     ap.particulas.emitir(presetDaQuebra(ev.forma), ev.x, ev.y, 0x9ad8ff);
   });
-  const fluxo = new CamadaFluxo(palco.chao, () => ap.particulas.limite > 0, () => ticksDe(ctx.balance.armadilhas.desarmeMs), () => ticksDe(ctx.balance.portas.esperaMs), { camada: palco.entidades, projecao }, (chave) => resolverHabilidade(ctx, chave));
+  const fluxo = new CamadaFluxo(palco.chao, () => ap.particulas.limite > 0, () => ticksDe(ctx.balance.armadilhas.desarmeMs), () => ticksDe(ctx.balance.portas.esperaMs), { camada: palco.entidades, projecao }, (chave) => resolverHabilidade(ctx, chave), (dono) => donoHostil(o.estado(), ctx, jogador(), dono));
   bus.on('armadilhaDisparou', (ev) => {
     if (armadilhaDoBestiario(ev.habilidadeId)) return;
     if (ev.x !== undefined && ev.y !== undefined) fluxo.disparou(ev.x, ev.y, ev.tick);
@@ -356,7 +356,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
     });
     if (!hostil) {
-      if (suporte.tocar(c)) return false;
+      if (suporte.tocar(c) || tocarCirculo(o.estado(), ctx, local, c, emitir)) return false; // D-215: o círculo do Alquimista
       emitir({ t: 'irPara', x: ponto.x, y: ponto.y });
       return true;
     }
@@ -368,7 +368,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const trocarAlvo = (sentido: 1 | -1) => {
     const local = jogador();
     if (!local) return;
-    const proximo = proximoHostil(o.estado(), ctx, local, local.alvoSelecionado, sentido, ctx.balance.combate.raioTrocaAlvo);
+    const proximo = trocarAlvoComCirculos(o.estado(), ctx, local, sentido, ctx.balance.combate.raioTrocaAlvo, emitir) ? null : proximoHostil(o.estado(), ctx, local, local.alvoSelecionado, sentido, ctx.balance.combate.raioTrocaAlvo);
     if (proximo) emitir({ t: 'selecionarAlvo', alvo: proximo.id });
   };
   const travarAlvo = () => {
@@ -674,7 +674,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
         semMana: j.mana < h.custoRecurso,
         // 07/11/2026 (D-136): as cargas prontas (o Dardo funesto); o Dízimo que erguia um morto virou a Lanças da escuridão.
-        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
+        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...modoDoCirculo(estado, j, h),
       }));
     }
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);
