@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.28 · **Data:** 06/12/2026
+**Versão:** 0.29 · **Data:** 06/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -98,6 +98,9 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Círculos do Alquimista** (marco 60, D-215): o círculo é dado da skill (`skills.json → circulo`) e roda em
   `combat/circulos/`; alimentar passa por `aoLancarNoCirculo` e pela fila `pendentes`, nunca por `if` de skill no
   golpe. O círculo como alvo vem do comando `selecionarAlvo.circulo`; os números ficam em `balance.circulosAlquimicos`.
+- **Loot pelo filtro** (D-218): onde `modo.loot.filtro`, a coleta ao pisar passa por `entraNoFiltro`
+  (`progression/filtro-loot.ts`) e o resto sai por `pegarLoot`; o NPC aliado é `ehNpcAliado` (`entities/npc-aliado.ts`),
+  nunca o id da entidade, com os números em `balance.npcAliado`. Objeto visto só por alguns leva `soPara`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

@@ -1,0 +1,79 @@
+/* 06/12/2026 (D-218): o painel Acampamentos, o filtro de loot, a lista de loots próximos e o nome do loot sob o cursor. */
+
+.painel-acampamentos .modal-corpo { display: flex; flex-direction: column; gap: .6rem; max-width: 30rem; }
+.lista-acampamentos { display: flex; flex-direction: column; gap: .55rem; }
+.cartao-acampamento {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  padding: .55rem .7rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: rgba(16, 21, 28, 0.35);
+}
+.cartao-acampamento.atacado { border-color: #c0392b; box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.45) inset; }
+.cartao-acampamento .subtitulo-modal { margin: 0; font-family: var(--fonte-titulo); }
+.saude-acampamento {
+  position: relative;
+  height: 1.15rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--borda);
+}
+.saude-cheia { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #8e2b1f, #d4ac0d 45%, #3c9a5f); }
+.saude-texto { position: relative; display: block; text-align: center; font: 700 .78rem/1.15rem var(--fonte-titulo); color: #fff; text-shadow: 0 1px 2px #000; }
+.detalhe-acampamento { margin: 0; font-size: .85rem; opacity: .9; }
+.alerta-acampamento { margin: 0; font-size: .88rem; font-weight: 700; color: #e74c3c; }
+
+.painel-loot .modal-corpo { display: flex; flex-direction: column; gap: .4rem; max-width: 26rem; }
+.campo-marcar { display: flex; align-items: center; gap: .35rem; cursor: pointer; }
+
+.loot-proximo {
+  position: absolute;
+  right: 12px;
+  bottom: calc(150px + var(--seguro-baixo, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 15rem;
+  padding: 6px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: rgba(16, 21, 28, 0.8);
+  pointer-events: auto;
+  z-index: 5;
+}
+.loot-proximo[hidden] { display: none; }
+.loot-proximo h3 { margin: 0 0 2px; font: 700 .78rem/1.2 var(--fonte-titulo); color: var(--texto); opacity: .85; }
+.linha-loot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 2px 2px;
+  border: 1px solid;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--texto);
+  font-size: .8rem;
+  text-align: left;
+  cursor: pointer;
+}
+.linha-loot:hover, .linha-loot:focus-visible { background: rgba(255, 255, 255, 0.12); }
+.linha-loot .icone { width: 26px; height: 26px; flex: none; }
+.linha-loot span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-loot small { opacity: .7; font-size: .68rem; white-space: nowrap; }
+
+.dica-loot {
+  position: fixed;
+  padding: 3px 8px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: rgba(16, 21, 28, 0.9);
+  color: var(--texto);
+  font-size: .8rem;
+  pointer-events: none;
+  z-index: 30;
+  white-space: nowrap;
+}
+.dica-loot[hidden] { display: none; }

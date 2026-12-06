@@ -28,6 +28,9 @@ export type Comando =
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
   | { t: 'usarItem'; invId: string }
   | { t: 'soltarItem'; invId: string; qtd: number }
+  /** 06/12/2026 (D-218): o filtro de loot do jogador e o item escolhido na lista de loots próximos. */
+  | { t: 'filtroLoot'; filtro: import('../progression/filtro-loot').FiltroDeLoot }
+  | { t: 'pegarLoot'; objetoId: string }
   | { t: 'equipar'; invId: string; slot: Slot }
   | { t: 'desequipar'; slot: Slot }
   | { t: 'distribuirPonto'; atributo: keyof Atributos }
@@ -94,6 +97,8 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'selecionarAlvo',
   'usarItem',
   'soltarItem',
+  'filtroLoot',
+  'pegarLoot',
   'equipar',
   'desequipar',
   'distribuirPonto',

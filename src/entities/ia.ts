@@ -4,6 +4,7 @@
 // Alvo, detecção e dano passam sempre por `relacao()` (via alvoOfensivoValido).
 
 import { vizinhosDe } from './vizinhanca';
+import { npcCercado } from './npc-aliado';
 import type { Celula, Dir8 } from '../core/comandos';
 import type { ContextoSimulacao, RegrasIa } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -110,6 +111,7 @@ function detectar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, raio:
     if (outro.id === e.id) continue;
     const d = manhattan(origem, celulaOcupada(outro));
     if (d > alcanceMax || !alvoDaIa(estado, ctx, e, outro)) continue;
+    if (npcCercado(estado, ctx, e, outro)) continue; // 06/12/2026 (D-218): o NPC aliado tem no máximo 3 perseguidores.
     // Marco 44 (D-178): no Mundo, o raio depende do alvo (o escuro, a tocha).
     if (d > raioContra(estado, ctx, e, outro, raio)) continue;
     // Avatar hostil primeiro (§2.9, marco 10A-3); depois o mais próximo, menor HP e id.

@@ -110,7 +110,8 @@ export type AvisoDoMundo =
   | { tipo: 'visoesParty'; visoes: VisaoExternaParty[] }
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
   | { tipo: 'calendario'; agora: number }
-  | { tipo: 'acampamentos'; regioes: string[]; pontos?: { regiao: string; x: number; y: number }[] }
+  // D-218: `resumo` é o painel Acampamentos (a saúde, o ataque e a projeção de cada um).
+  | { tipo: 'acampamentos'; regioes: string[]; pontos?: { regiao: string; x: number; y: number }[]; resumo?: import('./painel-acampamentos').ResumoDeAcampamento[] }
   | { tipo: 'lugar'; lugar: string; nome: string; perigo: Perigo | 'dungeon'; pvp: boolean; canal: number; vilaSalva: string; descobertas: string[]; andar?: { numero: number; total: number; torre?: boolean } }
   | { tipo: 'encontroMissao'; nome: string; regiao: string; vagas: number; ate: number }
   | { tipo: 'salvo'; vila: string }

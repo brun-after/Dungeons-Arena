@@ -4,6 +4,7 @@
 // entrar de novo. A própria entidade sempre vai, mesmo morta ou longe da câmera. Puro.
 
 import type { EstadoJogo } from '../core/estado';
+import type { Entidade } from '../entities/entidade';
 
 interface Posicionado {
   x: number;
@@ -12,6 +13,11 @@ interface Posicionado {
 
 function perto(a: Posicionado, b: Posicionado, raio: number): boolean {
   return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= raio;
+}
+
+/** D-218: o objeto restrito (o Portal temporário) é do personagem dono e de quem é do grupo dele. */
+function mostraA(so: { dono: string; grupo: string | null }, e: Pick<Entidade, 'id' | 'bolsa' | 'grupo'>): boolean {
+  return (e.bolsa?.personagemId || e.id) === so.dono || (!!so.grupo && so.grupo === e.grupo);
 }
 
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
@@ -24,8 +30,8 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
   return {
     ...publico,
     entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
-    // 16/11/2026 (D-184): a luz de XP só vai ao dono.
-    objetos: publico.objetos.filter((o) => ve(o) && (o.tipo !== 'orbe_xp' || !o.ref || o.ref === propriaId)),
+    // 16/11/2026 (D-184): a luz de XP só vai ao dono. 06/12/2026 (D-218): o objeto `soPara` só ao dono e ao grupo dele.
+    objetos: publico.objetos.filter((o) => ve(o) && (o.tipo !== 'orbe_xp' || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, propria))),
     projeteis: publico.projeteis.filter(ve),
     rastros: publico.rastros.filter(ve),
     respawns: publico.respawns.filter(ve),

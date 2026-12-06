@@ -27,6 +27,8 @@ export interface AcampamentoDaFicha {
   circulo?: number;
   grau?: number;
   selos?: SeloAtivo[];
+  /** 06/12/2026 (D-218): a investida de agora na defesa (mundo/painel-acampamentos.ts); não vai para o save. */
+  ataque?: { inicioMs: number; ultimoMs: number; perda: number };
   /**
    * O baú e a gestão da party (D-217, mundo/acampamento-party.ts): os acessos que o dono liberou, as cotas de cada um
    * no baú, as barracas e os acampamentos mesclados neste.
