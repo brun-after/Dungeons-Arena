@@ -333,7 +333,9 @@ export function iniciarAcao(
   const pressa = encadeioDoGuerreiro(estado, ctx, ator, hab);
   // Marco 40 (13/11/2026, D-163): o combo assinado que sai sem conjuração.
   // 14/11/2026 (D-171): o Arqueiro conjura as skills mais rápido (menos que o encadeio do guerreiro).
-  const lancamentoTick = pressao === 'soltar' ? estado.tick : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
+  // Marco 59 (06/12/2026, D-214): a ultimate conjura no tempo dela (o espetáculo tem no mínimo 2 s; nada o encurta).
+  const lancamentoTick = pressao === 'soltar' ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
+    : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.

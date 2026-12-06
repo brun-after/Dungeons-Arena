@@ -45,7 +45,7 @@ describe('o voo do falcão (marco 24)', () => {
   });
 
   it('as ultimates do falcão tingem o falcão; cor quase branca vira o dourado', () => {
-    const trovao = vooDaUltimate('ult_mergulho_do_trovao', ['mergulho', 'grito_do_falcao'], 0xf2f2f2);
+    const trovao = vooDaUltimate('ult_grito_do_abismo', ['mergulho', 'grito_do_falcao'], 0x5dade2);
     expect(trovao).toMatchObject({ forma: 'mergulho', tinge: true, cor: 0x5dade2 });
     expect(vooDaUltimate('ult_x', ['rasante', 'vigia'], 0xf2f2f2)?.cor).toBe(0xf5b041);
     expect(vooDaUltimate('ult_x', ['rasante', 'vigia'], 0x9fd3ff)?.cor).toBe(0x9fd3ff);

@@ -8,7 +8,8 @@ import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { visualDe } from '../render/visual-habilidade';
 
-const DURACAO_MS = 1400;
+// Marco 59 (06/12/2026, D-214): a vinheta acompanha o espetáculo da ultimate (no mínimo 2 s).
+const DURACAO_MS = 2200;
 
 export function ligarCinematicaUltimate(raiz: HTMLElement, bus: Barramento<EventosDaSimulacao>, idLocal: string, habilidades: BuscaHabilidade): void {
   let atual: HTMLElement | null = null;

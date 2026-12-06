@@ -1622,7 +1622,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_aniquilacao",
       "tipoAtaque": "magico",
       "tags": [
@@ -1890,7 +1890,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_cometa",
       "tipoAtaque": "magico",
       "tags": [
@@ -4335,7 +4335,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_aniquilacao",
       "tipoAtaque": "magico",
       "tags": [
@@ -5329,7 +5329,7 @@
           "duracaoMs": 850
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1150,
       "icone": "sig_ult_aniquilacao",
       "tipoAtaque": "fisico",
       "tags": [
@@ -5550,7 +5550,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1250,
       "icone": "sig_ult_execucao_presa",
       "tipoAtaque": "fisico",
       "tags": [
@@ -5972,7 +5972,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_avanco_blindado",
       "tipoAtaque": "fisico",
       "tags": [
@@ -6432,7 +6432,7 @@
           "duracaoMs": 550
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1450,
       "icone": "sig_ult_execucao_presa",
       "tipoAtaque": "fisico",
       "tags": [
@@ -6849,7 +6849,7 @@
           "duracaoMs": 700
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_exercito_em_furia",
       "tipoAtaque": "fisico",
       "tags": [
@@ -7082,7 +7082,7 @@
           "duracaoMs": 800
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_inabalavel",
       "tipoAtaque": "fisico",
       "tags": [
@@ -7531,7 +7531,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_execucao_presa",
       "tipoAtaque": "fisico",
       "tags": [
@@ -7934,7 +7934,7 @@
           "duracaoMs": 800
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_carcere",
       "tipoAtaque": "fisico",
       "tags": [
@@ -8335,7 +8335,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_aniquilacao",
       "tipoAtaque": "fisico",
       "tags": [
@@ -8720,7 +8720,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_carcere",
       "tipoAtaque": "fisico",
       "tags": [
@@ -10076,7 +10076,7 @@
           "duracaoMs": 750
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1250,
       "icone": "sig_ult_legiao",
       "tipoAtaque": "fisico",
       "tags": [
@@ -10805,7 +10805,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_santuario",
       "tipoAtaque": "fisico",
       "tags": [
@@ -11040,7 +11040,7 @@
           "duracaoMs": 850
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1150,
       "icone": "sig_ult_execucao_presa",
       "tipoAtaque": "fisico",
       "tags": [
@@ -11509,7 +11509,7 @@
           "duracaoMs": 650
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1350,
       "icone": "sig_ult_legiao",
       "tipoAtaque": "magico",
       "tags": [
@@ -11734,7 +11734,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_sangria",
       "tipoAtaque": "magico",
       "tags": [
@@ -12372,7 +12372,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_legiao",
       "tipoAtaque": "magico",
       "tags": [
@@ -12548,7 +12548,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_exercito_em_furia",
       "tipoAtaque": "magico",
       "tags": [
@@ -13003,7 +13003,7 @@
           "duracaoMs": 800
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_exercito_em_furia",
       "tipoAtaque": "magico",
       "tags": [
@@ -13234,7 +13234,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_legiao",
       "tipoAtaque": "magico",
       "tags": [
@@ -13677,7 +13677,7 @@
           "duracaoMs": 700
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_sangria",
       "tipoAtaque": "magico",
       "tags": [
@@ -13863,7 +13863,7 @@
           "duracaoMs": 700
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_renascer",
       "tipoAtaque": "magico",
       "tags": [
@@ -14321,7 +14321,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1500,
       "icone": "sig_ult_guardioes",
       "tipoAtaque": "magico",
       "tags": [
@@ -14550,7 +14550,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_renascer",
       "tipoAtaque": "magico",
       "tags": [
@@ -14773,7 +14773,7 @@
           "duracaoMs": 750
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1250,
       "icone": "sig_ult_cometa",
       "tipoAtaque": "fisico",
       "tags": [
@@ -15485,7 +15485,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_tempestade_de_passos",
       "tipoAtaque": "fisico",
       "tags": [
@@ -15656,7 +15656,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1600,
       "icone": "sig_ult_matilha",
       "tipoAtaque": "fisico",
       "tags": [
@@ -16278,7 +16278,7 @@
           "duracaoMs": 700
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_armadilha_viva",
       "tipoAtaque": "fisico",
       "tags": [
@@ -16453,7 +16453,7 @@
           "duracaoMs": 650
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1350,
       "icone": "sig_ult_tempestade_de_passos",
       "tipoAtaque": "fisico",
       "tags": [
@@ -17414,7 +17414,7 @@
           "duracaoMs": 600
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_avanco_blindado",
       "tipoAtaque": "fisico",
       "tags": [
@@ -18055,7 +18055,7 @@
           "duracaoMs": 800
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_armadilha_viva",
       "tipoAtaque": "fisico",
       "tags": [
@@ -18283,7 +18283,7 @@
           "duracaoMs": 800
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_matilha",
       "tipoAtaque": "fisico",
       "tags": [
@@ -18506,7 +18506,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1400,
       "icone": "sig_ult_santuario",
       "tipoAtaque": "fisico",
       "tags": [
@@ -18750,7 +18750,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1200,
       "icone": "sig_ult_matilha",
       "tipoAtaque": "fisico",
       "tags": [
@@ -18968,7 +18968,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1300,
       "icone": "sig_ult_peregrino",
       "tipoAtaque": "fisico",
       "tags": [
@@ -19205,7 +19205,7 @@
           "em": "conjurador"
         }
       ],
-      "conjuracaoMs": 1100,
+      "conjuracaoMs": 1500,
       "icone": "sig_ult_guardioes",
       "tipoAtaque": "fisico",
       "tags": [

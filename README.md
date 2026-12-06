@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.72 · **Data:** 29/11/2026
+**Versão do documento:** 3.73 · **Data:** 06/12/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.73 (06/12/2026)**: marco 59: as 81 ultimates próprias de cada classe, uma por par de skills (D-214).
 > - **3.72 (29/11/2026)**: marco 58: as formas nas skills atuais, vinte skills novas, os elos de forma e os combos iguais entre as classes (D-212).
 > - **3.71 (28/11/2026)**: marco 57: as descidas das masmorras refeitas, com andares contínuos e escadarias que se andam (D-210).
 > - **3.70 (27/11/2026)**: marco 56: as escadas e os andares das masmorras do Mundo (D-209).
@@ -392,6 +393,17 @@ formas novas (a bola de fogo em parábola, o trovão do céu, o sopro gélido em
 aterrorizado (foge), iludido (as skills caem nele mesmo) ou sem visão (ninguém é alvo; na tela, os outros somem).
 
 Detalhes em D-194 e D-195.
+
+### Marco 59 — as ultimates de cada classe (06/12/2026)
+
+Cada classe tem as próprias ultimates: uma para cada par das suas skills de classe, em qualquer ordem (81 ao todo).
+- **Pensadas para a classe.** Cada uma conta uma coisa nova; as duas skills do par doam o que faz sentido, sem somar.
+- **Círculo de conjuração**, no chão ou em pé, como origem da magia, e um espetáculo de no mínimo 2 s.
+- **1 s sem levar dano** ao lançar.
+- **Crescem com o nível** (mais raio, mais dano, mais anéis no círculo e, no fim, a última etapa repetida) e
+  **mudam com o estilo** (uma leitura para cada estilo da classe, com os enfeites dele no círculo).
+
+Detalhes em D-214.
 
 ### Marco 58 — formas e combos (29/11/2026)
 

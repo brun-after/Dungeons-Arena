@@ -66,7 +66,7 @@ const GLIFOS: Readonly<Record<ClasseComRuna, readonly NomeTextura[]>> = {
 
 /** Quanto tempo o círculo fica aceso depois do lançamento (até a última etapa, mais o apagar). */
 export function duracaoDoCirculo(p: PalcoUltimate): number {
-  return p.conjuraMs + Math.max(700, (p.etapas.at(-1) ?? 0) + 350);
+  return p.conjuraMs + Math.max(700, Math.max(0, ...p.etapas.map((e) => e.ms)) + 350);
 }
 
 /** Desenha o círculo do começo da conjuração até a última etapa. */

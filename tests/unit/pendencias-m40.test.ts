@@ -20,29 +20,24 @@ function obter<T>(v: T | null | undefined): T {
   return v;
 }
 
-describe('as ultimates de cada classe (D-173)', () => {
+describe('as ultimates de cada classe (D-173; marco 59, D-214)', () => {
   it('só o Necromante e o Aventureiro invocam, cada um com as próprias criaturas', () => {
-    const criaturas: string[] = [];
-    for (const classe of ['necromante', 'aventureiro']) {
-      const v = CONTEUDO.veiculos.get(classe);
-      expect(v?.invocacoes, classe).toBeDefined();
-      expect(v?.etapas, classe).toBeUndefined();
-      if (v?.invocacoes) criaturas.push(...Object.values(v.invocacoes));
+    const criaturas = new Map<string, Set<string>>();
+    for (const u of CONTEUDO.ultimates.values()) {
+      const ids = [u.id, ...[...CONTEUDO.definicoes.keys()].filter((id) => id.startsWith(`${u.id}_`))];
+      for (const id of ids) {
+        for (const e of obter(CONTEUDO.definicoes.get(id)).base.efeitos) {
+          if (e.tipo !== 'invocar' && e.tipo !== 'invocar_temporario') continue;
+          expect(['necromante', 'aventureiro'], id).toContain(u.classe);
+          const lista = criaturas.get(u.classe) ?? new Set<string>();
+          lista.add(obter(e.ref));
+          criaturas.set(u.classe, lista);
+        }
+      }
     }
-    expect(new Set(criaturas).size).toBe(6);
-    for (const id of criaturas) expect(CONTEUDO.presets.get(id)?.invocacao, id).toBeDefined();
-  });
-
-  it('o Mago, o Guerreiro e o Arqueiro trocam a invocação por etapas próprias', () => {
-    const etapas: string[] = [];
-    for (const classe of ['mago', 'guerreiro', 'arqueiro']) {
-      const v = CONTEUDO.veiculos.get(classe);
-      expect(v?.invocacoes, classe).toBeUndefined();
-      expect(v?.etapas, classe).toBeDefined();
-      if (v?.etapas) etapas.push(...Object.values(v.etapas));
-    }
-    expect(new Set(etapas).size).toBe(9);
-    for (const id of etapas) expect(CONTEUDO.definicoes.get(id)?.interna, id).toBe(true);
+    expect([...criaturas.keys()].sort()).toEqual(['aventureiro', 'necromante']);
+    const [a, b] = [...criaturas.values()].map((s) => [...s]);
+    expect(obter(a).some((id) => obter(b).includes(id))).toBe(false);
   });
 });
 

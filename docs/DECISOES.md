@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.72 · **Data:** 29/11/2026
+**Versão:** 1.73 · **Data:** 06/12/2026
 
 > **Histórico**
+> - **1.73 (06/12/2026)**: D-214: as 81 ultimates próprias, uma por par de skills de classe, com círculo de conjuração, 2 s de espetáculo, 1 s sem dano, o tamanho pelo nível e a variação pelo estilo.
 > - **1.72 (29/11/2026)**: D-212: as formas nas skills atuais (o portador), sete núcleos e 20 skills das formas, os elos de forma com o ritmo e os combos iguais entre as classes.
 > - **1.71 (29/11/2026)**: D-211: a dungeon dominada por uma dimensão (só os monstros dela), o sorteio da runa na tela de entrada, o chefe em destaque, a loja longe da chegada e a escada de chegada mais baixa.
 > - **1.70 (29/11/2026)**: D-210, correções: todas as entradas descem de verdade (o platô vence o spawn), sem o morro de relevo, o andar do dragão com níveis e colunas, enfeites fora dos degraus.
@@ -6952,6 +6953,36 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-214 — As ultimates próprias de cada classe (06/12/2026)
+
+**Problema.** As ultimates do marco 40 (D-160) eram 21 famílias pelos papéis do par, iguais para todas as classes; a
+classe vestia a família (veículos), os estilos somavam fusões e os elementos do par entravam como fios. O resultado
+somava pedaços e não tinha cara de ultimate: era curto, parecido com as skills que o compunham e pouco mudava com o
+nível.
+
+**Decisão.**
+- **Uma ultimate por classe e por par, sem ordem.** Cada par de skills de classe tem a sua: 15 para o Mago, o Guerreiro,
+  o Arqueiro e o Necromante (6 skills) e 21 para o Aventureiro (7), 81 ao todo, em `ultimates.json` (versão 3, com
+  `classe`, `par` e `circulo`). `ultimateDoPar(ultimates, classe, a, b)` acha pela `chaveDoPar`; a conferência do
+  conteúdo exige uma para cada par ativo de cada classe. Cada skill do par doa à ultimate o que faz sentido na
+  narrativa (muito de uma, pouco da outra; o texto `ultimate.doa.<id>.<skill>` conta o quê), sem somar as duas.
+- **Saem** as 21 famílias, as fusões de estilo, os fios de elemento (`#`, `*` e `$` na chave) e os veículos de classe.
+  A runa fica: ela ainda troca a matéria da ultimate inteira.
+- **Espetáculo de no mínimo 2 s.** A conjuração mais a última etapa (`<id>_n`, internas, agendadas por `fase`) dura ao
+  menos `balance.ultimate.duracaoMinMs` (2000); a conjuração da ultimate não é encurtada por combo, classe ou encadeio.
+- **1 s sem dano.** Ao lançar, quem conjura ganha `imune_dano` por `balance.ultimate.imuneMs` (1000).
+- **O nível dá o tamanho.** O rank da ultimate vem do nível (`balance.ultimate.nivelPorRank`: 1, 15, 35, 60, 85;
+  `rankDaUltimate`); os marcos 2 a 5 crescem o raio e o dano, e o rank 5 repete a última etapa.
+- **O estilo dá a variação.** Cada ultimate tem uma leitura escrita para cada estilo da classe (o mesmo caminho das
+  skills de classe), e o círculo e o impacto levam os enfeites do eixo de cada estilo ativo, com a cor de cada um.
+- **Na tela** (`render/vfx/ultimates/`): o círculo de conjuração (no chão ou em pé; em quem conjura, na mira, à frente
+  ou no alto) é escrito glifo a glifo com o desenho da classe; o rank abre anéis, o hexagrama, os pilares e o segundo
+  círculo. Cada ultimate tem o roteiro dela, feito à mão, sincronizado com as etapas da skill compilada. O palco nasce
+  no `acaoIniciada` (`palco-do-jogo.ts`); a galeria (`?galeria=efeitos&rank=N&estilo=<id>`) toca o mesmo espetáculo.
+- O gerador dos dados e dos textos fica em `tools/ultimates/` (`node tools/ultimates/main.mjs <raiz>`).
+
+**Fora.** Uma revisão de balanceamento das 81 pelo simulador além da meta geral; som próprio por ultimate.
 
 ## D-212 — As formas nas skills, os elos de forma e os combos iguais por classe (29/11/2026)
 

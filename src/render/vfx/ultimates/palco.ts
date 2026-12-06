@@ -40,9 +40,12 @@ export interface PalcoUltimate {
   /** O estilo mais forte (null: nenhum) e todos os que têm faixa. */
   estilo: EstiloNoPalco | null;
   estilos: readonly EstiloNoPalco[];
-  /** Quanto falta até o lançamento (ms) e quando cada etapa sai depois dele (ms, em ordem). */
+  /**
+   * Quanto falta até o lançamento (ms) e quando cada etapa sai depois dele: `n` é o número da etapa (`<id>_n`), `ms`
+   * o tempo depois do lançamento. A mesma etapa pode sair duas vezes (o rank 5 a repete).
+   */
   conjuraMs: number;
-  etapas: readonly number[];
+  etapas: readonly { n: number; ms: number }[];
   plano: PlanoCirculo;
   onde: LugarCirculo;
   reduzido: boolean;
@@ -50,9 +53,14 @@ export interface PalcoUltimate {
 
 export type Roteiro = (p: PalcoUltimate) => void;
 
-/** O instante (ms desde o começo da conjuração) da etapa `i`; sem ela, o lançamento mais `reserva`. */
-export function quando(p: PalcoUltimate, i: number, reserva = 600): number {
-  return p.conjuraMs + (p.etapas[i] ?? reserva);
+/** O instante (ms desde o começo da conjuração) da primeira saída da etapa `n`; sem ela, o lançamento mais `reserva`. */
+export function quando(p: PalcoUltimate, n: number, reserva = 600): number {
+  return p.conjuraMs + (p.etapas.find((e) => e.n === n)?.ms ?? reserva);
+}
+
+/** Chama `fn` com o instante de cada saída da etapa `n` (a do rank 5 também). */
+export function cadaEtapa(p: PalcoUltimate, n: number, fn: (ms: number, vez: number) => void): void {
+  p.etapas.filter((e) => e.n === n).forEach((e, vez) => { fn(p.conjuraMs + e.ms, vez); });
 }
 
 /** Um ponto a `d` células da origem, na direção da mira (e de lado, `lado` células). */

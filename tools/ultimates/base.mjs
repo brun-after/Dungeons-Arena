@@ -118,7 +118,9 @@ export function ult(classe, par, d) {
   const visual = (cor, som = 'nivel') => ({ cor, impacto: 'runas', camera: 'forte', som, assinatura: `ult_${classe}` });
   const tags = ['ultimate', ...(d.tags ?? [])];
   const etapas = (d.etapas ?? []).map((e, i) => ({ ...e, id: `${id}_${i + 1}` }));
-  const conj = d.conjuracaoMs ?? 1100;
+  // O espetáculo inteiro (a conjuração e a última etapa) tem no mínimo 2 s: a conjuração alonga o que faltar.
+  const ultimaEtapa = Math.max(0, ...etapas.map((e) => e.apos));
+  const conj = Math.max(d.conjuracaoMs ?? 1100, 2000 - ultimaEtapa);
   const principal = {
     ...BASE, ...d.principal, conjuracaoMs: conj, icone: `sig_ult_${d.glifo}`, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, id, nome: d.nome, papel: d.papel ?? 'dano',
     efeitos: [...d.principal.efeitos, ...etapas.map((e) => ({ tipo: 'fase', ref: e.id, duracaoMs: e.apos, ...(e.emSi && { em: 'conjurador' }) }))],

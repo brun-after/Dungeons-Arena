@@ -216,12 +216,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     particulas, impacto, habilidades: o.habilidades, idLocal, qualidade, fase: ctx.fase, diretor,
     visivel: (e, local, tick) => !sumidoPara(e, local, tick, ctx.modo),
     visivelComum: visivelParaLocal,
-    // Marco 40 (D-160): a classe da ultimate é a de quem a lança (a família vem do par dele).
-    classeDaUltimate: (id, atorId) => {
-      if (!ctx.conteudo.ultimates.has(id.replace(/_\d+$/, ''))) return null;
-      const e = o.estado().entidades.find((x) => x.id === atorId);
-      return e?.bolsa?.classeId ?? e?.classeId ?? null;
-    },
+    // Marco 59 (06/12/2026, D-214): a ultimate pelo id (o círculo e o roteiro dela).
+    ultimate: (id) => ctx.conteudo.ultimates.get(id),
     // D-175: o núcleo da skill comum e se ela divide a assinatura com outra (visual-comum.ts).
     comum: (id) => visualComum.get(id) ?? null,
     // D-174: o estilo mais forte e a afinidade dominante de quem lança, para o visual das skills de classe.

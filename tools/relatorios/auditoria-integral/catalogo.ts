@@ -23,28 +23,16 @@ export interface Caso {
 }
 const donoDe = (id: string) => [...CONTEUDO.classes.values()].find(c => c.exclusivas.includes(id) || c.saidas.includes(id));
 const criaturasDe = (id: string) => [...CONTEUDO.presets.values()].filter(p => p.habilidades.includes(id) || p.ataqueBasico === id || p.habilidadesPorNivel.some(h => h.id === id));
+// Marco 59 (06/12/2026, D-214): a ultimate é de uma classe e de um par de skills dela; a etapa é `<ultimate>_n`.
 export function familiaDaProva(id:string): string | undefined {
-  if(id==='fusao_invocacao_no_fim')return 'ult_execucao_presa';
   if(CONTEUDO.ultimates.has(id))return id;
-  if(id.endsWith('_1') && CONTEUDO.ultimates.has(id.slice(0,-2)))return id.slice(0,-2);
-  return undefined;
+  const base=/^(.*)_\d+$/.exec(id)?.[1];
+  return base && CONTEUDO.ultimates.has(base) ? base : undefined;
 }
 function parDaFamilia(id:string) {
   const familia=familiaDaProva(id);
-  const u=familia && CONTEUDO.ultimates.get(familia);
-  if(!u)return;
-  const [a,b]=u.papeis;
-  const ordem=id==='fusao_invocacao_no_fim'?['aventureiro']:['guerreiro','mago','arqueiro','aventureiro','necromante'];
-  for(const classe of ordem){
-    const lista=CONTEUDO.classes.get(classe)?.exclusivas??[];
-    const primeiro=lista.find(s=>CONTEUDO.definicoes.get(s)?.base.papel===a);
-    const segundo=lista.find(s=>s!==primeiro && CONTEUDO.definicoes.get(s)?.base.papel===b);
-    if(primeiro && segundo)return {classe,par:[primeiro,segundo] as [string,string],reserva:false};
-  }
-  const ids=[...CONTEUDO.definicoes.values()].map(d=>d.base);
-  const primeiro=ids.find(h=>h.papel===a), segundo=ids.find(h=>h.papel===b && h.id!==primeiro?.id);
-  if(!primeiro||!segundo)throw Error('Família sem par técnico: '+id);
-  return {classe:id==='ult_matilha'?'necromante':'guerreiro',par:[primeiro.id,segundo.id] as [string,string],reserva:true};
+  const u=familia ? CONTEUDO.ultimates.get(familia) : undefined;
+  return u ? {classe:u.classe,par:[u.par[0],u.par[1]] as [string,string],reserva:false} : undefined;
 }
 function origensDasEtapas() {
   const origens = new Map<string, { nomes:Set<string>; classes:Set<string> }>();
@@ -59,8 +47,6 @@ function origensDasEtapas() {
   };
   for(const h of [...skills.habilidades,...ultimates.habilidades]) visitar(h,h.id,classeDoPortador(ctx,h.id));
   for(const [id,c] of CONTEUDO.combosAssinados) for(const f of c.fases) registrar(f.ref,id,c.classe);
-  for(const [classe,v] of CONTEUDO.veiculos) for(const id of Object.values(v.etapas??{})) registrar(id,'Veículo de '+classe,classe);
-  for(const f of ultimates.fusoes) visitar(f,'Eixos '+f.eixos.join(' + '));
   return origens;
 }
 export function catalogo(): Caso[] {
