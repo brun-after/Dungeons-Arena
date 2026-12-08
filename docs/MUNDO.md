@@ -182,7 +182,7 @@ As nove regiões variam entre 160 e 216 células por lado (1,56 a 2,85 vezes a �
 
 A água pode ser atravessada a nado, a 55% da velocidade de terra. Não é possível iniciar ou concluir ataques de dentro dela; ataques automáticos aguardam a saída. É possível receber dano de inimigos na margem. Ondulações sinalizam a travessia.
 
-O botão **Retornar à vila** consome uma **Pedra de retorno** e leva à vila do último save, inclusive quando o personagem já está na região dela. O servidor determina o destino salvo. O item mantém o ID `pergaminho_retorno`, preservando inventários, receitas e viagens existentes. Os monstros comuns do Mundo têm 6% de chance de deixá-lo; continua disponível com o alquimista e em recompensas. Gruta das Nascentes, Cripta das Raízes, Ruínas Afogadas e Galerias de Prata ampliam as masmorras de quatro para oito.
+Usar a **Pedra de retorno** pela mochila (ou a tecla H) a consome e leva à vila do último save, inclusive quando o personagem já está na região dela. O servidor determina o destino salvo. O item mantém o ID `pergaminho_retorno`, preservando inventários, receitas e viagens existentes. Os monstros comuns do Mundo têm 6% de chance de deixá-lo; continua disponível com o alquimista e em recompensas. Gruta das Nascentes, Cripta das Raízes, Ruínas Afogadas e Galerias de Prata ampliam as masmorras de quatro para oito.
 
 Ao sair, a reserva online é liberada mesmo com bilhete pendente. Uma sessão antiga não pode liberar a reserva de outra conexão, e bilhetes expirados deixam de indicar transferência ativa. Saves são serializados e a reentrada aguarda as gravações pendentes para carregar a ficha mais recente. A recusa de uma segunda sessão realmente ativa permanece.
 

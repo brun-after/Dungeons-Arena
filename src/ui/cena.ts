@@ -104,6 +104,8 @@ export interface OpcoesCena {
   emitir: (cmd: Comando) => void;
   /** Botões extras no cabeçalho (ex.: "Menu" da campanha, que salva antes de sair). */
   acoesExtras?: HTMLElement[];
+  /** 07/12/2026: o uso de itens que a tela trata (usosDoItem em ui/mochila.ts). */
+  usosDoItem?: Readonly<Partial<Record<string, () => void>>>;
   /** Marco 12: a pausa para a simulação (campanha) ou só abre o menu (arena). */
   pausaOJogo?: boolean;
   /** Ações extras no menu de pausa (ex.: "Salvar e sair"). */
@@ -428,6 +430,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     emitir,
     estado: o.estado,
     toque,
+    ...(o.usosDoItem && { usosDoItem: o.usosDoItem }),
     aoAbrir: () => {
       cancelarControles();
       emitir({ t: 'mover', dir: 'parado' });

@@ -9,7 +9,7 @@ export const ACOES_DO_TECLADO = [
   'atacar', 'alternarBasico',
   'trocarAlvo', 'alvoAnterior', 'travarAlvo',
   'consumivel1', 'consumivel2', 'consumivel3', 'consumivel4',
-  'interagir', 'mochila', 'mapa', 'missoes', 'dispensar', 'centralizar', 'pausar',
+  'interagir', 'mochila', 'mapa', 'missoes', 'portal', 'retorno', 'dispensar', 'centralizar', 'pausar',
 ] as const;
 
 export type AcaoTeclado = (typeof ACOES_DO_TECLADO)[number];
@@ -17,6 +17,7 @@ export type AcaoTeclado = (typeof ACOES_DO_TECLADO)[number];
 /** A tecla (`KeyboardEvent.code`, já normalizada) de cada ação; null: sem tecla. */
 export type MapaTeclas = Record<AcaoTeclado, string | null>;
 
+// 07/12/2026: o Portal temporário (P) e a Pedra de retorno (H), no Mundo.
 export const TECLAS_PADRAO: Readonly<MapaTeclas> = {
   movimento1: 'ShiftLeft', movimento2: 'KeyV', movimento3: 'KeyX',
   habilidade1: 'Digit1', habilidade2: 'Digit2', habilidade3: 'Digit3', habilidade4: 'Digit4', habilidade5: 'Digit5', habilidade6: 'Digit6',
@@ -24,7 +25,7 @@ export const TECLAS_PADRAO: Readonly<MapaTeclas> = {
   atacar: null, alternarBasico: 'KeyF',
   trocarAlvo: 'KeyQ', alvoAnterior: 'KeyZ', travarAlvo: 'KeyT',
   consumivel1: 'Digit7', consumivel2: 'Digit8', consumivel3: 'Digit9', consumivel4: 'Digit0',
-  interagir: 'KeyE', mochila: 'KeyI', mapa: 'KeyM', missoes: 'KeyJ', dispensar: null, centralizar: 'KeyC', pausar: 'Escape',
+  interagir: 'KeyE', mochila: 'KeyI', mapa: 'KeyM', missoes: 'KeyJ', portal: 'KeyP', retorno: 'KeyH', dispensar: null, centralizar: 'KeyC', pausar: 'Escape',
 };
 
 /** As ações que não podem ficar sem tecla (sem o Esc, não há como pausar no teclado). */

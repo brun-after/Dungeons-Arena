@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.84 · **Data:** 06/12/2026
+**Versão:** 1.85 · **Data:** 07/12/2026
 
 > **Histórico**
+> - **1.85 (07/12/2026)**: D-218, o menu Jornada (Missões, Acampamentos e Loot) no cabeçalho do Mundo, o Portal temporário e a Pedra de retorno pela mochila e pelas teclas P e H, sem o botão Mapa (o minimapa abre o mapa) e o nome inteiro do loot com o mouse em cima.
 > - **1.84 (06/12/2026)**: D-217, arrastar a pilha entre o baú (ou o banco) e a mochila, e o Pergaminho do entregador (o lobo amarelo de mochila leva ao banco o que foi marcado no baú, só com a cidade aberta).
 > - **1.83 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
 > - **1.82 (06/12/2026)**: D-218: personagens da mesma conta como party no acampamento, ataque a acampamento só com PvP, a barraca do dono sempre, o painel Acampamentos (saúde, ataque, projeção e a ida por 3 fragmentos), o Portal temporário mais curto e só dos aliados, o filtro de loot com a lista de loots próximos, os ícones do loot no chão e o NPC aliado que não serve de fazenda.
@@ -7015,6 +7016,12 @@ baratos (um fator no golpe e um teste na detecção) e deixam o NPC vivo sem mat
 
 **Fora.** A projeção do acampamento que dorme longe dos jogadores (a defesa só é simulada quando ele está acordado ou
 na volta do dono); a ida por fragmentos ao acampamento de outro da party sem barraca.
+
+**Ajuste (07/12/2026).** O cabeçalho do Mundo tinha botões demais. Missões, Acampamentos e Loot viraram um menu
+só, **Jornada**, que mostra a lista ao passar o mouse (no toque, a cada clique). O Portal temporário e a Pedra de
+retorno saíram do topo: usam-se pela mochila (o botão Usar do item, via `usosDoItem` da mochila) e pelas teclas
+**P** e **H** (`input/atalhos.ts`, configuráveis). O botão Mapa saiu, porque o minimapa já abre o mapa. Na lista de
+loots próximos, o nome comprido aparece inteiro com o mouse em cima (a linha quebra e o `title` mostra o nome).
 
 ## D-217 — O acampamento da party: acesso, mescla, barracas, levantar e mudar (06/12/2026)
 
