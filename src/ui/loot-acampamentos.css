@@ -83,7 +83,9 @@
 body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px)); max-height: 40vh; overflow-y: auto; }
 
 /* 07/12/2026: o menu suspenso do cabeçalho do Mundo (Missões, Acampamentos e Loot). */
-.menu-suspenso { position: relative; }
+/* 08/12/2026: a camada da interface não recebe o mouse (pointer-events: none) e só os botões recebem; sem isto, o
+   vão entre o botão e a lista (e entre as opções) caía no canvas do jogo e o menu fechava no caminho. */
+.menu-suspenso { position: relative; pointer-events: auto; }
 .lista-suspensa {
   display: none;
   position: absolute;
@@ -94,6 +96,7 @@ body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px
   gap: 4px;
   min-width: 100%;
   padding: 6px 0 0;
+  pointer-events: auto;
 }
 .menu-suspenso:hover .lista-suspensa,
 .menu-suspenso:has(:focus-visible) .lista-suspensa,
