@@ -24,7 +24,7 @@ function quadro(m: MedidorDeDesempenho, agoraMs: number, f: { sim?: number; ui?:
   m.fase('efeitos', f.ef ?? 1);
   m.fase('cenario', f.cen ?? 1);
   m.fase('gpu', f.gpu ?? 1);
-  m.contextoDoQuadro(() => ({ entidades: 42, lugar: 'Vila @0,0' }));
+  m.contextoDoQuadro(() => ({ entidades: 42, jogadores: 3, lugar: 'Vila @0,0' }));
 }
 
 const relatorio = (m: MedidorDeDesempenho, agoraMs: number) => m.relatorio({ conteudo: 'abc', modo: 'mundo', aparelho, agoraMs });
@@ -53,6 +53,7 @@ describe('medidor de desempenho', () => {
     expect(r.quadro.mediaMs).toBeCloseTo(16);
     expect(r.fases.simulacao.mediaMs).toBeCloseTo(1);
     expect(r.fases.fora.mediaMs).toBeCloseTo(11);
+    expect(r.rede).toBeNull();
     expect(r.fps.media).toBeCloseTo(62.5, 0);
     expect(r.travadas.acima50).toBe(0);
   });
@@ -74,6 +75,7 @@ describe('medidor de desempenho', () => {
     expect(t?.fases.gpu).toBe(70);
     expect(t?.ticks).toBe(3);
     expect(t?.entidades).toBe(42);
+    expect(t?.jogadores).toBe(3);
     expect(t?.coletaMb).toBe(10);
     expect(t?.anotacoes).toEqual(['troca de região']);
     expect(r.memoria?.coletas).toBe(1);
@@ -108,6 +110,21 @@ describe('medidor de desempenho', () => {
     expect(Math.min(...r.travadas.lista.map((x) => x.quadroMs))).toBeGreaterThan(60 + 9);
   });
 
+  it('conta as mensagens do servidor na fase rede, fora do resto que ficou fora do jogo (o Mundo, D-219)', () => {
+    const m = new MedidorDeDesempenho();
+    quadro(m, 0, {});
+    m.rede(60, 200 * 1024);
+    quadro(m, 80, {});
+    m.rede(2, 1024);
+    quadro(m, 96, {});
+    const r = relatorio(m, 1000);
+    expect(r.travadas.lista[0]?.fases.rede).toBe(60);
+    expect(r.travadas.lista[0]?.fases.fora).toBe(80 - 60 - 5);
+    expect(r.rede).toMatchObject({ mensagens: 2, maiorKb: 200 });
+    expect(r.rede?.kbPorS).toBeCloseTo(201, 0);
+    expect(culpadasDasTravadas(r.travadas.lista).rede).toBe(1);
+  });
+
   it('anota as trocas de qualidade', () => {
     const m = new MedidorDeDesempenho();
     m.qualidade(0, 'alto');
@@ -129,6 +146,7 @@ describe('relatório de desempenho', () => {
       t += pesado ? 90 : 16;
     }
     m.quadroLongo(0, 1e6, [{ origem: 'x', ms: 80 }]);
+    m.rede(1, 4096);
     return relatorio(m, t);
   };
 
@@ -156,6 +174,7 @@ describe('relatório de desempenho', () => {
     expect(r.travadas.lista.every((x) => x.fases.cenario === 60)).toBe(true);
     const texto = resumoDaSessao(r, 0);
     expect(texto).toContain('Placa de teste');
+    expect(texto).toContain('Rede: 1 mensagens');
     expect(texto).toContain('Nas travadas, a fase que mais durou:** cenario');
   });
 });

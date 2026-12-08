@@ -20,7 +20,7 @@ export interface OpcoesLaco {
   /** Marco 26 (D-122): orçamento de simulação por quadro, em ms (a campanha solo usa `ORCAMENTO_SIM_SOLO_MS`). */
   orcamentoMs?: number;
   /** 07/12/2026 (D-219): o relatório de desempenho (`?perf=1`) mede o começo de cada quadro e a simulação. */
-  medidor?: MedidorDoLaco | null;
+  medidor?: MedidorDoLaco | null | undefined;
 }
 
 export interface MedidorDoLaco {

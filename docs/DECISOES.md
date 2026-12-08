@@ -6974,10 +6974,11 @@ máquina da pessoa e no jogo publicado, para onde vai o tempo de cada quadro e o
 **Decisão.**
 - **`?perf=1`** liga o medidor (`pesquisa/medidor-desempenho.ts`, puro) e o painel (`ui/painel-desempenho.ts`). Sem
   o parâmetro nada é criado (a cena expõe `desempenho: null`) e o custo é zero.
-- **Seis fases por quadro.** O laço (`plataforma/laco-navegador.ts`, opção `medidor`) mede o começo do quadro e a
-  `simulacao` (com os ticks); a cena mede `interface` (HUD, barra, mochila), `efeitos` (apresentação, portas, fluxo,
+- **Sete fases por quadro.** O laço (`plataforma/laco-navegador.ts`, opção `medidor`) mede o começo do quadro e a
+  `simulacao` (com os ticks); online, o transporte medido conta a `rede` (ler e aplicar as mensagens do servidor, que
+  rodam entre os quadros); a cena mede `interface` (HUD, barra, mochila), `efeitos` (apresentação, portas, fluxo,
   telegrafia, números), `cenario` (terreno, objetos, sprites) e `gpu` (`palco.renderizar`). A conta fecha no começo do
-  quadro seguinte: o intervalo menos o medido é `fora` (coleta de lixo, mensagens de rede, compositor, outra aba).
+  quadro seguinte: o intervalo menos o medido é `fora` (coleta de lixo, compositor, outra aba).
 - **Histogramas, não quadros.** Cada fase guarda faixas fixas (1 a 2000 ms), média e máximo; cabe numa sessão longa.
 - **Travadas** (quadro ≥ 50 ms; graves ≥ 100 ms): as 30 piores, com as fases, os ticks, as entidades, a qualidade, o
   lugar (fase e posição em blocos de 25 células), a queda do heap no quadro (coleta de lixo, ≥ 2 MB, só no Chromium),
@@ -6986,6 +6987,11 @@ máquina da pessoa e no jogo publicado, para onde vai o tempo de cada quadro e o
 - **Aparelho**: GPU (`WEBGL_debug_renderer_info`), núcleos, memória, DPR, tela, palco e navegador; nada de conta,
   nome ou IP. O painel copia, baixa ou envia (`POST /desempenho`, o mesmo caminho e limite do `/relatorios`,
   gravado em `dados/desempenho.jsonl`). `npm run relatorios:desempenho -- arquivo` resume e aponta a fase.
+
+- **O Mundo** (`ui/desempenho-mundo.ts`): a região que chega do trabalhador vira anotação com o tempo do carimbo; o
+  lugar das travadas é a zona da posição, e a troca de zona fica anotada; a cena nova de outro lugar (masmorra, andar)
+  herda o medidor da de antes (`TrocaDeCena.desempenho`), e o relatório cobre a sessão inteira; a travada leva quantos
+  jogadores havia no estado.
 
 **Por quê.** As fases batem com os sistemas que se otimizam em separado, e a fase `fora` separa o que o jogo faz do
 que o navegador faz por ele (o lixo que o jogo gera aparece lá). Os scripts dos quadros longos dão o nome da função.

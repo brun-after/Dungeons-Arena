@@ -1,7 +1,8 @@
 // Medidor de desempenho por fase (`?perf=1`). 07/12/2026, D-219. Puro (sem DOM): o laço e a cena dizem quanto cada
 // fase do quadro durou; o lado do navegador (`ui/desempenho/`) acrescenta o heap, os quadros longos que o navegador
 // culpa e a qualidade. A conta de um quadro fecha quando o próximo começa: o intervalo entre os dois menos o trabalho
-// medido é a fase `fora` (coleta de lixo, mensagens de rede, compositor, outra aba...). Guarda histogramas, não os
+// medido é a fase `fora` (coleta de lixo, compositor, outra aba...). Online, a leitura das mensagens do servidor, que
+// roda entre os quadros, é a fase `rede` (o Mundo, D-219). Guarda histogramas, não os
 // quadros, para caber numa sessão longa; os percentis saem pelo limite superior da faixa.
 
 import {
@@ -70,6 +71,7 @@ export class Histograma {
 
 export interface ContextoDoQuadro {
   entidades: number;
+  jogadores: number;
   lugar: string;
 }
 
@@ -78,7 +80,7 @@ export interface ScriptDoQuadro {
   ms: number;
 }
 
-const zerado = (): TemposDasFases => ({ simulacao: 0, interface: 0, efeitos: 0, cenario: 0, gpu: 0, fora: 0 });
+const zerado = (): TemposDasFases => ({ simulacao: 0, rede: 0, interface: 0, efeitos: 0, cenario: 0, gpu: 0, fora: 0 });
 
 export class MedidorDeDesempenho {
   private comecoMs: number | null = null;
@@ -101,6 +103,7 @@ export class MedidorDeDesempenho {
   private qualidadeInicial: string | null = null;
   private qualidadeAtual = '?';
   private readonly trocas: RelatorioDesempenho['qualidade']['trocas'] = [];
+  private readonly redeTotal = { mensagens: 0, bytes: 0, maior: 0 };
   /** Média móvel de cada fase, para o painel ao vivo. */
   readonly recente = zerado();
   recenteQuadroMs = 0;
@@ -120,7 +123,15 @@ export class MedidorDeDesempenho {
     this.ticksAtual += ticks;
   }
 
-  fase(f: Exclude<Fase, 'fora' | 'simulacao'>, ms: number): void {
+  /** Uma mensagem do servidor lida e aplicada (entre os quadros): conta na fase `rede` do quadro em curso. */
+  rede(ms: number, bytes: number): void {
+    this.atual.rede += ms;
+    this.redeTotal.mensagens++;
+    this.redeTotal.bytes += bytes;
+    this.redeTotal.maior = Math.max(this.redeTotal.maior, bytes);
+  }
+
+  fase(f: Exclude<Fase, 'fora' | 'simulacao' | 'rede'>, ms: number): void {
     this.atual[f] += ms;
   }
 
@@ -155,7 +166,7 @@ export class MedidorDeDesempenho {
     if (nivel === this.qualidadeAtual) return;
     if (this.qualidadeAtual !== '?') {
       if (this.trocas.length < MAX_TROCAS_QUALIDADE) this.trocas.push({ emS: r2(this.segundos(agoraMs)), de: this.qualidadeAtual, para: nivel });
-      this.anotar(agoraMs, `qualidade ${this.qualidadeAtual}→${nivel}`);
+      this.anotar(agoraMs, `qualidade ${this.qualidadeAtual} para ${nivel}`);
     }
     this.qualidadeAtual = nivel;
   }
@@ -189,18 +200,21 @@ export class MedidorDeDesempenho {
     const quadro = this.hQuadro.estatistica();
     const scripts = [...this.scripts.values()].sort((a, b) => b.totalMs - a.totalMs).slice(0, MAX_SCRIPTS);
     const h = this.heap;
+    const duracaoS = this.segundos(meta.agoraMs);
+    const rd = this.redeTotal;
     return {
       versao: VERSAO_DESEMPENHO,
       tipo: 'desempenho',
       conteudo: meta.conteudo.slice(0, 64),
       modo: meta.modo.slice(0, 32),
-      duracaoS: r2(this.segundos(meta.agoraMs)),
+      duracaoS: r2(duracaoS),
       quadros: this.hQuadro.n,
       aparelho: meta.aparelho,
       fps: { media: r2(quadro.mediaMs > 0 ? 1000 / quadro.mediaMs : 0), baixo1: r2(quadro.p99Ms > 0 ? 1000 / quadro.p99Ms : 0) },
       quadro,
       fases,
       ticksPorQuadro: { media: r2(this.hQuadro.n === 0 ? 0 : this.somaTicks / this.hQuadro.n), max: this.maxTicks },
+      rede: rd.mensagens === 0 ? null : { mensagens: rd.mensagens, kbPorS: r2(duracaoS > 0 ? rd.bytes / 1024 / duracaoS : 0), maiorKb: r2(rd.maior / 1024) },
       travadas: { acima50: this.acima50, acima100: this.acima100, lista: [...this.travadas].sort((a, b) => a.emS - b.emS).map((t) => ({ ...t, fases: { ...t.fases }, anotacoes: [...t.anotacoes], scripts: [...t.scripts] })) },
       scriptsLongos: scripts.map((s) => ({ origem: s.origem, vezes: s.vezes, totalMs: r2(s.totalMs), maxMs: r2(s.maxMs) })),
       memoria: h ? { inicioMb: r2(h.inicio), fimMb: r2(h.fim), maxMb: r2(h.max), coletas: h.coletas, maiorColetaMb: r2(h.maior) } : null,
@@ -217,7 +231,7 @@ export class MedidorDeDesempenho {
     const intervalo = ate - de;
     if (intervalo <= 0 || intervalo > PAUSA_MS) return;
     const t = this.atual;
-    const medido = t.simulacao + t.interface + t.efeitos + t.cenario + t.gpu;
+    const medido = t.simulacao + t.rede + t.interface + t.efeitos + t.cenario + t.gpu;
     t.fora = Math.max(0, intervalo - medido);
     this.hQuadro.somar(intervalo);
     for (const f of FASES) {
@@ -234,13 +248,14 @@ export class MedidorDeDesempenho {
   }
 
   private registrarTravada(de: number, ate: number, intervalo: number): void {
-    const c = this.contexto?.() ?? { entidades: 0, lugar: '' };
+    const c = this.contexto?.() ?? { entidades: 0, jogadores: 0, lugar: '' };
     const t: Travada = {
       emS: r2(this.segundos(de)),
       quadroMs: r2(intervalo),
       fases: Object.fromEntries(FASES.map((f) => [f, r2(this.atual[f])])) as TemposDasFases,
       ticks: this.ticksAtual,
       entidades: c.entidades,
+      jogadores: c.jogadores,
       qualidade: this.qualidadeAtual,
       lugar: c.lugar.slice(0, 160),
       coletaMb: this.coletaAtual === null ? null : r2(this.coletaAtual),

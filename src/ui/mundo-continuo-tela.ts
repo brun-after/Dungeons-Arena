@@ -30,6 +30,8 @@ export interface MundoContinuoNaTela {
   areaDe: (lugar: string) => { x: number; y: number; dx: number; dy: number } | null;
   /** O estado com as posições na área da região (para o mapa dela). */
   estadoNaRegiao: (estado: EstadoJogo | null, lugar: string) => EstadoJogo | null;
+  /** 07/12/2026 (D-219): quanto o carimbo de cada região que chega levou (o relatório `?perf=1`). */
+  aoMedirRegiao: ((regiaoId: string, ms: number) => void) | null;
 }
 
 type PontoDeAcampamento = { regiao: string; x: number; y: number };
@@ -50,7 +52,11 @@ export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: Modo
   const esperando: { id: string; feito: () => void }[] = [];
   const chegadas = new Set<string>();
   const gerador: GeradorDeRegioes = criarGeradorDeRegioes(reino, atlas.atlas, (regiaoId, ex) => {
-    if (ex) atlas.receber(regiaoId, ex);
+    if (ex) {
+      const inicio = performance.now();
+      atlas.receber(regiaoId, ex);
+      unico?.aoMedirRegiao?.(regiaoId, performance.now() - inicio);
+    }
     chegadas.add(regiaoId);
     for (let i = esperando.length - 1; i >= 0; i--) {
       const w = esperando[i];
@@ -74,6 +80,7 @@ export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: Modo
   const mover = <T extends { x: number; y: number }>(o: T, dx: number, dy: number): T => ({ ...o, x: o.x - dx, y: o.y - dy });
   let ultimoEstado: { de: EstadoJogo; lugar: string; para: EstadoJogo } | null = null;
   unico = {
+    aoMedirRegiao: null,
     atlas,
     desenho: desenhoDoAtlas(atlas),
     esperarRegiao: (x, y, prazoMs) => {

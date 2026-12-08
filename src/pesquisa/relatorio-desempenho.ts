@@ -1,7 +1,7 @@
 // Relatório de desempenho (`?perf=1`). 07/12/2026, D-219. Puro e compartilhado: o cliente monta, o servidor valida
 // antes de gravar (`POST /desempenho`) e `npm run relatorios:desempenho` resume. Diz para onde foi o tempo de cada
-// quadro (simulação, interface, efeitos, cenário, envio à GPU e o que ficou fora do jogo: coleta de lixo, rede,
-// compositor), quais quadros travaram e o que acontecia naquela hora. Anônimo: nada de conta, nome, IP ou posição
+// quadro (simulação, mensagens do servidor, interface, efeitos, cenário, envio à GPU e o que ficou fora do jogo: coleta
+// de lixo, compositor), quais quadros travaram e o que acontecia naquela hora. Anônimo: nada de conta, nome, IP ou posição
 // exata; o aparelho vai só como GPU, núcleos, memória e tela, para agrupar máquinas parecidas.
 
 import { ehObjeto, type Objeto } from '../core/validar';
@@ -14,8 +14,11 @@ export const MAX_TROCAS_QUALIDADE = 20;
 export const MAX_TEXTO = 160;
 export const MAX_COMENTARIO_DESEMPENHO = 300;
 
-/** As fases medidas em cada quadro; `fora` é o intervalo entre quadros menos tudo o que o jogo mediu. */
-export const FASES = ['simulacao', 'interface', 'efeitos', 'cenario', 'gpu', 'fora'] as const;
+/**
+ * As fases medidas em cada quadro; `rede` é o que o cliente gastou lendo e aplicando as mensagens do servidor (online),
+ * e `fora`, o intervalo entre quadros menos tudo o que o jogo mediu.
+ */
+export const FASES = ['simulacao', 'rede', 'interface', 'efeitos', 'cenario', 'gpu', 'fora'] as const;
 export type Fase = (typeof FASES)[number];
 export type TemposDasFases = Record<Fase, number>;
 
@@ -35,6 +38,8 @@ export interface Travada {
   fases: TemposDasFases;
   ticks: number;
   entidades: number;
+  /** Jogadores no estado (o Mundo cheio pesa na rede e no desenho). */
+  jogadores: number;
   qualidade: string;
   lugar: string;
   /** Queda do heap no quadro (sinal de coleta de lixo), em MB; null sem queda ou sem a medida. */
@@ -77,6 +82,8 @@ export interface RelatorioDesempenho {
   quadro: Estatistica;
   fases: Record<Fase, Estatistica>;
   ticksPorQuadro: { media: number; max: number };
+  /** Mensagens do servidor (online): quantas, o volume médio e a maior; null fora do jogo online. */
+  rede: { mensagens: number; kbPorS: number; maiorKb: number } | null;
   travadas: { acima50: number; acima100: number; lista: Travada[] };
   scriptsLongos: ScriptLongo[];
   memoria: { inicioMb: number; fimMb: number; maxMb: number; coletas: number; maiorColetaMb: number } | null;
@@ -110,10 +117,10 @@ function tempos(v: unknown): TemposDasFases | null {
 function travada(v: unknown): Travada | null {
   if (!ehObjeto(v)) return null;
   const fases = tempos(v.fases);
-  const { emS, quadroMs, ticks, entidades, qualidade, lugar, coletaMb, anotacoes, scripts } = v;
-  if (!fases || !num(emS) || !num(quadroMs) || !num(ticks, 1000) || !num(entidades) || !texto(qualidade, 32) || !texto(lugar)) return null;
+  const { emS, quadroMs, ticks, entidades, jogadores, qualidade, lugar, coletaMb, anotacoes, scripts } = v;
+  if (!fases || !num(emS) || !num(quadroMs) || !num(ticks, 1000) || !num(entidades) || !num(jogadores) || !texto(qualidade, 32) || !texto(lugar)) return null;
   if (!(coletaMb === null || num(coletaMb)) || !textos(anotacoes, 10) || !textos(scripts, 10)) return null;
-  return { emS, quadroMs, fases, ticks, entidades, qualidade, lugar, coletaMb, anotacoes: [...anotacoes], scripts: [...scripts] };
+  return { emS, quadroMs, fases, ticks, entidades, jogadores, qualidade, lugar, coletaMb, anotacoes: [...anotacoes], scripts: [...scripts] };
 }
 
 function aparelho(v: unknown): Aparelho | null {
@@ -132,6 +139,13 @@ function memoria(v: unknown): RelatorioDesempenho['memoria'] | undefined {
   if (!ehObjeto(v)) return undefined;
   const { inicioMb, fimMb, maxMb, coletas, maiorColetaMb } = v;
   return num(inicioMb) && num(fimMb) && num(maxMb) && num(coletas) && num(maiorColetaMb) ? { inicioMb, fimMb, maxMb, coletas, maiorColetaMb } : undefined;
+}
+
+function redeDe(v: unknown): RelatorioDesempenho['rede'] | undefined {
+  if (v === null) return null;
+  if (!ehObjeto(v)) return undefined;
+  const { mensagens, kbPorS, maiorKb } = v;
+  return num(mensagens) && num(kbPorS) && num(maiorKb) ? { mensagens, kbPorS, maiorKb } : undefined;
 }
 
 /** Valida e devolve uma cópia limpa, só com os campos conhecidos; null se algo não confere. */
@@ -163,6 +177,8 @@ export function lerRelatorioDesempenho(bruto: unknown): RelatorioDesempenho | nu
   }
   const mem = memoria(bruto.memoria);
   if (mem === undefined) return null;
+  const rd = redeDe(bruto.rede);
+  if (rd === undefined) return null;
   if (!ehObjeto(ql) || !texto(ql.inicial, 32) || !texto(ql.final, 32) || !Array.isArray(ql.trocas) || ql.trocas.length > MAX_TROCAS_QUALIDADE) return null;
   const trocas: RelatorioDesempenho['qualidade']['trocas'] = [];
   for (const t of ql.trocas) {
@@ -181,6 +197,7 @@ export function lerRelatorioDesempenho(bruto: unknown): RelatorioDesempenho | nu
     quadro,
     fases,
     ticksPorQuadro: { media: tq.media, max: tq.max },
+    rede: rd,
     travadas: { acima50: tr.acima50, acima100: tr.acima100, lista: lista.filter((x): x is Travada => x !== null) },
     scriptsLongos,
     memoria: mem,

@@ -3,7 +3,7 @@
 export const textosDesempenho = {
   'diag.rotulo': 'Diagnóstico',
   'perf.rotulo': 'Desempenho por fase',
-  'perf.fases': 'quadro {quadro} ms · sim {simulacao} · interface {interface} · efeitos {efeitos} · cenário {cenario} · gpu {gpu} · fora {fora} · travadas {travadas}',
+  'perf.fases': 'quadro {quadro} ms · sim {simulacao} · rede {rede} · interface {interface} · efeitos {efeitos} · cenário {cenario} · gpu {gpu} · fora {fora} · travadas {travadas}',
   'perf.copiar': 'Copiar relatório',
   'perf.baixar': 'Baixar',
   'perf.enviar': 'Enviar',

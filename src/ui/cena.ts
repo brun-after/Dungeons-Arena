@@ -144,7 +144,7 @@ export interface Cena {
   anotarSalvamento: (ms: number) => void; // Marco 26 (D-122): quanto durou o último salvamento (medidor e qualidade automática).
   mundo: CenaDoMundo; // Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda.
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
-  desempenho: PainelDesempenho['medidor'] | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
+  desempenho: PainelDesempenho | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
 }
 
 function div(classe: string): HTMLDivElement {
@@ -638,7 +638,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let zoomAntesParty: number | null = null;
   let celulaCentralizada = false;
   const quadro = (q: QuadroCena) => {
-    let marca = performance.now(); // D-219: começo da fase em curso (interface → efeitos → cenário)
+    let marca = performance.now(); // D-219: começo da fase em curso (interface, depois efeitos, depois cenário)
     marcarModais();
     const estado = o.estado();
     const dtMs = q.agoraMs - ultimoQuadroMs;
@@ -738,7 +738,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       desenharVista();
     }
 
-    perf?.fim(q.agoraMs, marca, () => ({ entidades: estado.entidades.length, lugar: `${fase.nome} @${Math.round((j?.x ?? 0) / 25) * 25},${Math.round((j?.y ?? 0) / 25) * 25}` }));
+    perf?.fim(q.agoraMs, marca, () => ({ entidades: estado.entidades.length, jogadores: estado.entidades.filter((e) => e.arquetipo === 'jogador').length, lugar: `${fase.nome} @${Math.round((j?.x ?? 0) / 25) * 25},${Math.round((j?.y ?? 0) / 25) * 25}` }));
     diag?.quadro(q.agoraMs, () => {
       const p = j ? q.posicao(j) : { x: 0, y: 0 };
       return {
@@ -769,7 +769,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     pausado: ap.pausado,
     quadroPermitido: ap.quadroPermitido,
     anotarSalvamento: (ms: number) => { ap.anotarSalvamento(ms); perf?.anotar(`salvamento ${Math.round(ms)} ms`); },
-    desempenho: perf?.medidor ?? null,
+    desempenho: perf,
     mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       paineisParty.limpar(); perf?.desligar();

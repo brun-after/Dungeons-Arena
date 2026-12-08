@@ -9,11 +9,12 @@ import { FASES, lerRelatorioDesempenho, type Fase, type RelatorioDesempenho, typ
 
 export const PISTAS: Record<Fase, string> = {
   simulacao: 'simulação (IA, colisão, skills): ver `ticksPorQuadro` (acima de 1 é atraso acumulado) e o perfil de `core/`/`entities/`',
+  rede: 'mensagens do servidor (o Mundo): o tamanho do estado enviado (`rede.kbPorS`, `maiorKb`), quantas entidades vão a cada um e o custo de aplicar (`net/cliente.ts → receber`)',
   interface: 'interface (HUD, barra, mochila, DOM): atualizar só quando o valor muda; evitar ler layout a cada quadro',
   efeitos: 'efeitos (partículas, VFX, telegrafia, números): teto de partículas, reaproveitar objetos, cortar o que está fora da vista',
   cenario: 'cenário (terreno, objetos, sprites, escuridão): recorte pela vista, cache em textura, menos objetos Pixi vivos',
   gpu: 'envio à GPU (`palco.renderizar`): resolução do palco, mapa de luz, filtros e número de desenhos por quadro',
-  fora: 'fora do jogo (coleta de lixo, rede, compositor, outras abas): ver `coletas` e os scripts longos; reduzir alocação por quadro',
+  fora: 'fora do jogo (coleta de lixo, regiões chegando do trabalhador, compositor, outras abas): ver `coletas`, as anotações e os scripts longos; reduzir alocação por quadro',
 };
 
 export function lerArquivos(textos: readonly string[]): { relatorios: RelatorioDesempenho[]; invalidas: number } {
@@ -79,6 +80,7 @@ export function resumoDaSessao(r: RelatorioDesempenho, i: number): string {
   linhas.push(`- Tela ${a.tela.largura}×${a.tela.altura} (DPR ${a.dpr}), palco ${a.palco.largura}×${a.palco.altura} na resolução ${a.palco.resolucao}`);
   linhas.push(`- fps médio ${r.fps.media.toFixed(0)}, 1% mais lento ${r.fps.baixo1.toFixed(0)} · quadro p95 ${ms(r.quadro.p95Ms)}, máx ${ms(r.quadro.maxMs)}`);
   linhas.push(`- Travadas: ${r.travadas.acima50} acima de 50 ms, ${r.travadas.acima100} acima de 100 ms · ticks por quadro ${r.ticksPorQuadro.media} (máx ${r.ticksPorQuadro.max})`);
+  if (r.rede) linhas.push(`- Rede: ${r.rede.mensagens} mensagens, ${r.rede.kbPorS.toFixed(1)} KB/s, a maior de ${r.rede.maiorKb.toFixed(1)} KB`);
   if (r.memoria) linhas.push(`- Heap ${r.memoria.inicioMb.toFixed(0)} → ${r.memoria.fimMb.toFixed(0)} MB (máx ${r.memoria.maxMb.toFixed(0)}), ${r.memoria.coletas} coletas, a maior de ${r.memoria.maiorColetaMb.toFixed(0)} MB`);
   linhas.push(`- Qualidade ${r.qualidade.inicial} → ${r.qualidade.final}${r.qualidade.trocas.length > 0 ? ` (${r.qualidade.trocas.map((t) => `${Math.round(t.emS)} s: ${t.de}→${t.para}`).join(', ')})` : ''}`);
   if (r.comentario) linhas.push(`- Comentário: ${r.comentario.replace(/\s+/g, ' ')}`);
@@ -100,13 +102,13 @@ export function resumoDaSessao(r: RelatorioDesempenho, i: number): string {
     const primeira = ordem[0];
     if (primeira && primeira !== pesada) linhas.push(`${PISTAS[primeira]}.`);
     linhas.push('');
-    linhas.push('| Em | Quadro | Pior fase | Ticks | Entidades | Qualidade | Lugar | Coleta | Anotações | Scripts |');
-    linhas.push('|---|---|---|---|---|---|---|---|---|---|');
+    linhas.push('| Em | Quadro | Pior fase | Ticks | Entidades | Jogadores | Qualidade | Lugar | Coleta | Anotações | Scripts |');
+    linhas.push('|---|---|---|---|---|---|---|---|---|---|---|');
     const piores = [...r.travadas.lista].sort((x, y) => y.quadroMs - x.quadroMs).slice(0, 10);
     for (const t of piores) {
       let pior: Fase = 'simulacao';
       for (const f of FASES) if (t.fases[f] > t.fases[pior]) pior = f;
-      linhas.push(`| ${t.emS.toFixed(0)} s | ${ms(t.quadroMs)} | ${pior} ${ms(t.fases[pior])} | ${t.ticks} | ${t.entidades} | ${t.qualidade} | ${t.lugar} | ${t.coletaMb === null ? '—' : `${t.coletaMb.toFixed(0)} MB`} | ${t.anotacoes.join('; ') || '—'} | ${t.scripts.slice(0, 3).join('; ') || '—'} |`);
+      linhas.push(`| ${t.emS.toFixed(0)} s | ${ms(t.quadroMs)} | ${pior} ${ms(t.fases[pior])} | ${t.ticks} | ${t.entidades} | ${t.jogadores} | ${t.qualidade} | ${t.lugar} | ${t.coletaMb === null ? '—' : `${t.coletaMb.toFixed(0)} MB`} | ${t.anotacoes.join('; ') || '—'} | ${t.scripts.slice(0, 3).join('; ') || '—'} |`);
     }
   }
   if (r.scriptsLongos.length > 0) {

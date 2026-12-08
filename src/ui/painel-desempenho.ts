@@ -3,6 +3,8 @@
 // (Chromium), os quadros longos com os scripts culpados (Long Animation Frames), a qualidade em uso e o aparelho.
 // O painel mostra a média recente de cada fase e deixa copiar, baixar ou enviar o relatório ao servidor
 // (`POST /desempenho`, anônimo). Fora do `?perf=1` nada disto existe (a cena recebe null).
+// No Mundo (`ui/desempenho-mundo.ts`), o medidor passa de um lugar para o outro (`herdar`) e o lugar das travadas é
+// a zona da posição (`definirLugar`).
 
 import { versaoDoConteudo } from '../arena/protocolo';
 import { t } from '../i18n';
@@ -64,7 +66,7 @@ function aparelho(palco: Palco, gpu: string): Aparelho {
   };
 }
 
-/** `/src/render/luz.ts?t=1` ou `https://x/assets/index-ab.js` → o caminho curto do arquivo. */
+/** `/src/render/luz.ts?t=1` ou `https://x/assets/index-ab.js`: o caminho curto do arquivo. */
 function arquivoCurto(url: string): string {
   try {
     const u = new URL(url, location.href);
@@ -83,7 +85,7 @@ interface ScriptLoaf {
 }
 
 /** Observa os quadros longos (Chromium 123+); devolve como parar, ou null onde não há a API. */
-function observarQuadrosLongos(medidor: MedidorDeDesempenho): (() => void) | null {
+function observarQuadrosLongos(medidor: () => MedidorDeDesempenho): (() => void) | null {
   if (!PerformanceObserver.supportedEntryTypes.includes('long-animation-frame')) return null;
   const obs = new PerformanceObserver((lista) => {
     for (const e of lista.getEntries()) {
@@ -94,7 +96,7 @@ function observarQuadrosLongos(medidor: MedidorDeDesempenho): (() => void) | nul
           const arquivo = s.sourceURL ? ` @ ${arquivoCurto(s.sourceURL)}${s.sourceCharPosition !== undefined && s.sourceCharPosition >= 0 ? `:${s.sourceCharPosition}` : ''}` : '';
           return { origem: `${funcao}${arquivo}`, ms: s.duration };
         });
-      medidor.quadroLongo(e.startTime, e.duration, scripts);
+      medidor().quadroLongo(e.startTime, e.duration, scripts);
     }
   });
   obs.observe({ type: 'long-animation-frame', buffered: false });
@@ -104,7 +106,12 @@ function observarQuadrosLongos(medidor: MedidorDeDesempenho): (() => void) | nul
 }
 
 export interface PainelDesempenho {
-  medidor: MedidorDeDesempenho;
+  /** O medidor em uso (o herdado, depois de `herdar`). */
+  readonly medidor: MedidorDeDesempenho;
+  /** Continua a medição de outra cena (a troca de lugar no Mundo): o relatório cobre a sessão inteira. */
+  herdar: (m: MedidorDeDesempenho) => void;
+  /** O lugar das travadas e das anotações de troca (a zona, no Mundo); null volta ao da cena. */
+  definirLugar: (lugar: (() => string) | null) => void;
   elemento: HTMLElement;
   /** Fecha a fase `f` iniciada em `desdeMs` e devolve o agora (o começo da próxima). */
   ate: (f: 'interface' | 'efeitos', desdeMs: number) => number;
@@ -120,9 +127,11 @@ export interface PainelDesempenho {
 /** Null fora do `?perf=1`. */
 export function criarPainelDesempenho(palco: Palco): PainelDesempenho | null {
   if (!desempenhoAtivo()) return null;
-  const medidor = new MedidorDeDesempenho();
+  let medidor = new MedidorDeDesempenho();
   const gpuNome = nomeDaGpu();
-  const pararObservador = observarQuadrosLongos(medidor);
+  const pararObservador = observarQuadrosLongos(() => medidor);
+  let lugarExterno: (() => string) | null = null;
+  let ultimoLugar: string | null = null;
   let gpuNoQuadro = 0;
   let painelEm = 0;
 
@@ -180,6 +189,7 @@ export function criarPainelDesempenho(palco: Palco): PainelDesempenho | null {
     texto.textContent = t('perf.fases', {
       quadro: f(medidor.recenteQuadroMs),
       simulacao: f(r.simulacao),
+      rede: f(r.rede),
       interface: f(r.interface),
       efeitos: f(r.efeitos),
       cenario: f(r.cenario),
@@ -190,7 +200,15 @@ export function criarPainelDesempenho(palco: Palco): PainelDesempenho | null {
   };
 
   return {
-    medidor,
+    get medidor() {
+      return medidor;
+    },
+    herdar: (m) => {
+      medidor = m;
+    },
+    definirLugar: (lugar) => {
+      lugarExterno = lugar;
+    },
     elemento,
     ate: (f, desdeMs) => {
       const agora = performance.now();
@@ -204,12 +222,18 @@ export function criarPainelDesempenho(palco: Palco): PainelDesempenho | null {
     fim: (agoraMs, desdeMs, contexto) => {
       medidor.fase('cenario', Math.max(0, performance.now() - desdeMs - gpuNoQuadro));
       gpuNoQuadro = 0;
-      medidor.contextoDoQuadro(contexto);
+      medidor.contextoDoQuadro(lugarExterno ? () => ({ ...contexto(), lugar: lugarExterno?.() ?? '' }) : contexto);
       const memoria = (performance as Performance & { memory?: { usedJSHeapSize: number } }).memory;
       if (memoria) medidor.heapMb(memoria.usedJSHeapSize / 1024 / 1024);
       medidor.qualidade(agoraMs, document.body.dataset.qualidade ?? '?');
       if (agoraMs - painelEm < INTERVALO_PAINEL_MS) return;
       painelEm = agoraMs;
+      // A troca de zona fica anotada (a travada logo depois dela costuma ser a região nova chegando ao desenho).
+      const lugar = lugarExterno?.() ?? null;
+      if (lugar !== null && lugar !== ultimoLugar) {
+        if (ultimoLugar !== null) medidor.anotar(agoraMs, `zona ${lugar}`);
+        ultimoLugar = lugar;
+      }
       atualizarPainel();
     },
     anotar: (texto) => {
