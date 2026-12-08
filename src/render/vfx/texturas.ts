@@ -69,3 +69,36 @@ export function pintarAtlasRico(): HTMLCanvasElement | null {
   }
   return canvas;
 }
+
+/**
+ * 07/12/2026 (marco 59): os desenhos que crescem muito na tela (o círculo de conjuração da ultimate chega a centenas
+ * de px) têm uma cópia de `LADO_HD` px, pintada pelo mesmo traço vetorial em escala. Só o pincel usa (sprites soltos);
+ * as partículas continuam no atlas de 64 px. São poucos e pequenos na memória (cerca de 2 MB).
+ */
+export const LADO_HD = 256;
+export const TEXTURAS_HD: readonly TexturaRica[] = [
+  'circulo_runico', 'circulo_alquimico',
+  'runa_guerreiro', 'runa_mago', 'runa_arqueiro', 'runa_necromante', 'runa_aventureiro', 'runa_alquimista',
+];
+
+/** Pinta as cópias grandes numa faixa (uma por coluna). Sem DOM (testes), devolve null. */
+export function pintarAtlasHd(): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = TEXTURAS_HD.length * LADO_HD;
+  canvas.height = LADO_HD;
+  const g = canvas.getContext('2d');
+  if (!g) return null;
+  const k = LADO_HD / LADO_RICO;
+  TEXTURAS_HD.forEach((nome, i) => {
+    g.save();
+    g.beginPath();
+    g.rect(i * LADO_HD, 0, LADO_HD, LADO_HD);
+    g.clip();
+    g.translate(i * LADO_HD, 0);
+    g.scale(k, k);
+    desenharTextura(g, nome);
+    g.restore();
+  });
+  return canvas;
+}

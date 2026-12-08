@@ -81,7 +81,8 @@ export function centroDoCirculo(p: PalcoUltimate): P {
 }
 
 /** O tamanho base do círculo (células de raio): cresce com o rank. */
-export const raioDoCirculo = (p: PalcoUltimate, base = 1.2): number => base * (1 + 0.18 * (p.rank - 1));
+// 07/12/2026: cresce 13% por rank (era 18%); com a cópia de 256 px, o círculo maior fica nítido sem passar do ponto.
+export const raioDoCirculo = (p: PalcoUltimate, base = 1.2): number => base * (1 + 0.13 * (p.rank - 1));
 
 /** Quantas peças desenhar: `min` no rank 1, `max` no 5 (metade com o movimento reduzido). */
 export function quantas(p: PalcoUltimate, min: number, max: number): number {
