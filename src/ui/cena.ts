@@ -102,7 +102,8 @@ export interface OpcoesCena {
   idLocal: string;
   estado: () => EstadoJogo; // Estado atual a desenhar (a arena troca o objeto a cada reconciliação).
   emitir: (cmd: Comando) => void;
-  acoesExtras?: HTMLElement[]; // Botões extras no cabeçalho (ex.: "Menu" da campanha, que salva antes de sair).
+  /** Botões extras no cabeçalho (ex.: "Menu" da campanha, que salva antes de sair). */
+  acoesExtras?: HTMLElement[];
   /** Marco 12: a pausa para a simulação (campanha) ou só abre o menu (arena). */
   pausaOJogo?: boolean;
   /** Ações extras no menu de pausa (ex.: "Salvar e sair"). */

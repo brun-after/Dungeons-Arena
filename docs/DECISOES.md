@@ -1,9 +1,8 @@
 # Decisões de projeto
 
-**Versão:** 1.86 · **Data:** 07/12/2026
+**Versão:** 1.84 · **Data:** 06/12/2026
 
 > **Histórico**
-> - **1.86 (07/12/2026)**: D-219: o relatório de desempenho por fase (`?perf=1`), com as travadas, os scripts culpados, o aparelho e o envio anônimo ao servidor (`POST /desempenho`).
 > - **1.84 (06/12/2026)**: D-217, arrastar a pilha entre o baú (ou o banco) e a mochila, e o Pergaminho do entregador (o lobo amarelo de mochila leva ao banco o que foi marcado no baú, só com a cidade aberta).
 > - **1.83 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
 > - **1.82 (06/12/2026)**: D-218: personagens da mesma conta como party no acampamento, ataque a acampamento só com PvP, a barraca do dono sempre, o painel Acampamentos (saúde, ataque, projeção e a ida por 3 fragmentos), o Portal temporário mais curto e só dos aliados, o filtro de loot com a lista de loots próximos, os ícones do loot no chão e o NPC aliado que não serve de fazenda.
