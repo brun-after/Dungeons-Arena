@@ -66,6 +66,7 @@ import { criarBotaoUltimate } from './ultimate';
 import { cargaDe, ultimateDe } from '../combat/carga-ultimate';
 import { criarControles, type Controles } from './controles';
 import { Diagnostico, type DadosRede } from './diagnostico';
+import { criarPainelDesempenho, type PainelDesempenho } from './painel-desempenho';
 import { montarApresentacao } from './apresentacao';
 import { fracaoMira } from '../combat/mira';
 import { corDoNumeroDoEstado, ligarFeedback } from './feedback';
@@ -99,11 +100,9 @@ export interface OpcoesCena {
   raiz: HTMLElement;
   ctx: ContextoSimulacao;
   idLocal: string;
-  /** Estado atual a desenhar (a arena troca o objeto a cada reconciliação). */
-  estado: () => EstadoJogo;
+  estado: () => EstadoJogo; // Estado atual a desenhar (a arena troca o objeto a cada reconciliação).
   emitir: (cmd: Comando) => void;
-  /** Botões extras no cabeçalho (ex.: "Menu" da campanha, que salva antes de sair). */
-  acoesExtras?: HTMLElement[];
+  acoesExtras?: HTMLElement[]; // Botões extras no cabeçalho (ex.: "Menu" da campanha, que salva antes de sair).
   /** Marco 12: a pausa para a simulação (campanha) ou só abre o menu (arena). */
   pausaOJogo?: boolean;
   /** Ações extras no menu de pausa (ex.: "Salvar e sair"). */
@@ -128,10 +127,8 @@ export interface OpcoesCena {
 export interface QuadroCena {
   alpha: number;
   agoraMs: number;
-  /** Centro de observação opcional para acompanhar ações distantes em uma reprodução. */
-  focoDaCamera?: PontoVisual;
-  /** Onde desenhar cada entidade. */
-  posicao: (e: Entidade) => PontoVisual;
+  focoDaCamera?: PontoVisual; // Centro de observação opcional para acompanhar ações distantes em uma reprodução.
+  posicao: (e: Entidade) => PontoVisual; // Onde desenhar cada entidade.
   aoRemover?: (id: string) => void;
   rede?: DadosRede;
 }
@@ -140,17 +137,13 @@ export interface Cena {
   bus: Barramento<EventosDaSimulacao>;
   hud: Hud;
   quadro: (q: QuadroCena) => void;
-  /** Marco 12: a simulação deve parar (campanha com a pausa aberta). */
-  pausado: () => boolean;
-  /** Marco 20: teto de fps escolhido nas Configurações (para o laço). */
-  quadroPermitido: (agoraMs: number) => boolean;
-  /** Marco 15: tira a cena da página (troca de fase no cooperativo, sem recarregar a conexão). */
-  desmontar: () => void;
-  /** Marco 26 (D-122): quanto durou o último salvamento (medidor e qualidade automática). */
-  anotarSalvamento: (ms: number) => void;
-  /** Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda. */
-  mundo: CenaDoMundo;
+  pausado: () => boolean; // Marco 12: a simulação deve parar (campanha com a pausa aberta).
+  quadroPermitido: (agoraMs: number) => boolean; // Marco 20: teto de fps escolhido nas Configurações (para o laço).
+  desmontar: () => void; // Marco 15: tira a cena da página (troca de fase no cooperativo, sem recarregar a conexão).
+  anotarSalvamento: (ms: number) => void; // Marco 26 (D-122): quanto durou o último salvamento (medidor e qualidade automática).
+  mundo: CenaDoMundo; // Marco 41 (D-169): a troca de região (a vista, as teclas, o chão pronto) e a região vizinha além da borda.
   celulaDoCursor: () => Celula | null; // D-218: a célula sob o cursor (o nome do loot ao passar por cima)
+  desempenho: PainelDesempenho['medidor'] | null; // 07/12/2026 (D-219): `?perf=1` mede o laço (a simulação) junto com a cena
 }
 
 function div(classe: string): HTMLDivElement {
@@ -507,7 +500,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     }),
   );
   const diag = Diagnostico.ativo() ? new Diagnostico() : null;
-  if (diag) ui.append(diag.elemento);
+  const perf = criarPainelDesempenho(palco); // D-219: as fases de cada quadro (`?perf=1`)
+  ui.append(...(diag ? [diag.elemento] : []), ...(perf ? [perf.elemento] : []));
   // Marco 16: o aviso de girar aparece em toda troca para retrato (não só ao montar).
   let retrato = innerHeight > innerWidth;
   if (toque && retrato) mostrarAviso(ui, t('aviso.girar'));
@@ -643,6 +637,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let zoomAntesParty: number | null = null;
   let celulaCentralizada = false;
   const quadro = (q: QuadroCena) => {
+    let marca = performance.now(); // D-219: começo da fase em curso (interface → efeitos → cenário)
     marcarModais();
     const estado = o.estado();
     const dtMs = q.agoraMs - ultimoQuadroMs;
@@ -690,6 +685,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     consumiveis.atualizar(j);
     if (q.rede) hud.mostrarRede(q.rede);
     // Marco 12: efeitos, som, luz, minimapa e prompt; o congelamento de impacto só segura o desenho.
+    marca = perf?.ate('interface', marca) ?? marca;
     const congelado = ap.quadro(estado, q.agoraMs, dtMs, q.posicao);
     const reduzido = ap.movimentoReduzido();
     portas.desenhar(estado, q.agoraMs, reduzido);
@@ -699,6 +695,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       telegrafia.desenhar(estado, ctx, idLocal, q.alpha);
       numeros.atualizar(q.agoraMs);
     }
+    marca = perf?.ate('efeitos', marca) ?? marca;
     const aliados = o.partyMundo && (o.partyVisaoForcada || aparencia.visaoParty) && j?.grupo
       ? estado.entidades.filter(e => e.id === idLocal || e.grupo === j.grupo && e.arquetipo === 'jogador') : [];
     const grupos = agruparParty(aliados, idLocal);
@@ -712,7 +709,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios : undefined);
       if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
-      palco.renderizar();
+      const g0 = performance.now(); palco.renderizar(); perf?.gpu(performance.now() - g0);
     };
     if (grupos.length > 0) {
       zoomAntesParty ??= camera.zoom;
@@ -740,6 +737,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       desenharVista();
     }
 
+    perf?.fim(q.agoraMs, marca, () => ({ entidades: estado.entidades.length, lugar: `${fase.nome} @${Math.round((j?.x ?? 0) / 25) * 25},${Math.round((j?.y ?? 0) / 25) * 25}` }));
     diag?.quadro(q.agoraMs, () => {
       const p = j ? q.posicao(j) : { x: 0, y: 0 };
       return {
@@ -769,10 +767,11 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     quadro,
     pausado: ap.pausado,
     quadroPermitido: ap.quadroPermitido,
-    anotarSalvamento: ap.anotarSalvamento,
+    anotarSalvamento: (ms: number) => { ap.anotarSalvamento(ms); perf?.anotar(`salvamento ${Math.round(ms)} ms`); },
+    desempenho: perf?.medidor ?? null,
     mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
-      paineisParty.limpar();
+      paineisParty.limpar(); perf?.desligar();
       clearTimeout(releitura);
       teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();

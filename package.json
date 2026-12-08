@@ -14,6 +14,7 @@
     "carga": "tsx tools/carga/carga.ts",
     "carga:continuo": "tsx tools/carga/mundo-continuo.ts",
     "relatorios": "tsx tools/relatorios/resumo.ts",
+    "relatorios:desempenho": "tsx tools/relatorios/desempenho.ts",
     "balancear": "tsx tools/balanceamento/balancear.ts",
     "fonte": "tsx tools/fonte/gerar.ts src/assets/fontes/runas-de-filo.otf",
     "balancear:diagnostico": "tsx tools/balanceamento/balancear.ts --diagnostico",

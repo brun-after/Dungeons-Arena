@@ -7,6 +7,7 @@ import { conferirPersonagem } from '../src/coop/personagem';
 //   GET /salas/:codigo  → existe ou não (tipo, fase), com limite de tentativas por origem (§2.13)
 //   GET /salas?faixa=X  → marco 17: até 10 salas da arena com vaga naquela faixa de nível
 //   POST /relatorios    → relatório anônimo do teste com pessoas (marco 7A, D-044)
+//   POST /desempenho    → relatório anônimo de desempenho do `?perf=1` (07/12/2026, D-219)
 //   POST /certificar    → marco 17 (D-063): certifica o personagem (corpo `{personagem, anterior}`, texto JSON)
 //   GET /mundo/personagens → marco 29 (D-128): os personagens do Mundo da conta (cabeçalho `Authorization: Bearer`)
 //   GET /metricas       → marco 16 (D-062): processo (memória, uptime, atraso do agendador) e cada sala (tick,
@@ -23,7 +24,7 @@ import { monitorarAgendador, registrarLog } from './metricas';
 import { SalaColyseusBase } from './salas/sala-base';
 import { Certificador } from './certificacao';
 import { contextoDaArena } from '../src/arena/contexto-arena';
-import { receberRelatorio } from './relatorios';
+import { receberDesempenho, receberRelatorio, type PedidoDeRelatorio } from './relatorios';
 import { SalaCampanhaColyseus } from './salas/sala-campanha';
 import { SalaLivreColyseus } from './salas/sala-livre';
 import { CoordenadorDoMundo, reinoDoMundo, SalaMundoColyseus } from './salas/sala-mundo';
@@ -138,21 +139,28 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       .map((s) => ({ codigo: s.roomId, fase: ((s.metadata ?? {}) as { fase?: string }).fase ?? null, jogadores: s.clients, maxJogadores: s.maxClients }));
     return resposta(200, { ok: true, faixa, salas });
   });
+  // D-219: a pesquisa e o desempenho recebem do mesmo jeito (origem, tamanho, limite por origem), em arquivos à parte.
+  const pedidoDe = (req: Request): PedidoDeRelatorio => {
+    const tamanho = req.headers.get('content-length');
+    return {
+      origem: req.headers.get('origin'),
+      chaveLimite: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local',
+      tamanho: tamanho === null ? null : Number(tamanho),
+      texto: () => req.text(),
+    };
+  };
   const relatorios = createEndpoint('/relatorios', { method: 'POST', disableBody: true }, async (ctx) => {
     const req = ctx.request;
     if (!req) return resposta(400, { ok: false, motivo: 'sem_corpo' });
-    const tamanho = req.headers.get('content-length');
-    const r = await receberRelatorio(
-      { dir: o.dirDados ?? 'dados', limite: limiteRelatorios },
-      {
-        origem: req.headers.get('origin'),
-        chaveLimite: req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local',
-        tamanho: tamanho === null ? null : Number(tamanho),
-        texto: () => req.text(),
-      },
-      Date.now(),
-    );
+    const r = await receberRelatorio({ dir: o.dirDados ?? 'dados', limite: limiteRelatorios }, pedidoDe(req), Date.now());
     if (r.status === 201) registrarLog('relatorio_recebido', {});
+    return resposta(r.status, r.status === 201 ? { ok: true } : { ok: false, motivo: r.motivo });
+  });
+  const desempenho = createEndpoint('/desempenho', { method: 'POST', disableBody: true }, async (ctx) => {
+    const req = ctx.request;
+    if (!req) return resposta(400, { ok: false, motivo: 'sem_corpo' });
+    const r = await receberDesempenho({ dir: o.dirDados ?? 'dados', limite: limiteRelatorios }, pedidoDe(req), Date.now());
+    if (r.status === 201) registrarLog('desempenho_recebido', {});
     return resposta(r.status, r.status === 201 ? { ok: true } : { ok: false, motivo: r.motivo });
   });
 
@@ -236,7 +244,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       campanha: defineRoom(SalaCampanhaColyseus),
       mundo: defineRoom(SalaMundoColyseus).filterBy(['lugar', 'instancia']),
     },
-    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, metricas, certificar, personagensMundo, excluirPersonagemMundo }),
+    routes: createRouter({ saude, saudeMundo, buscarSala, listarSalas, relatorios, desempenho, metricas, certificar, personagensMundo, excluirPersonagemMundo }),
     transport: new WebSocketTransport({ server: httpServer, maxPayload: o.maxPayload ?? MAX_BYTES_MENSAGEM + 4096 }),
     greet: false,
     gracefullyShutdown: false,

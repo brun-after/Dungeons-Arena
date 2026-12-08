@@ -77,6 +77,7 @@ async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: n
   let iniciais = c.iniciais;
   let ultimo = performance.now();
   const parar = iniciarLaco({
+    medidor: cena.desempenho, // D-219: `?perf=1` também nos benchmarks
     simular: (dtMs) => {
       interp.registrarAntesDoTick(estado);
       eventos.length = 0;

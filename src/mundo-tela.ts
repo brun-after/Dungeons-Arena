@@ -765,6 +765,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   if (antes) setTimeout(() => { sorteado = true; revelar(); }, REVELAR_EM_MS);
   pararLaco = iniciarLaco({
+    medidor: c.desempenho, // D-219: `?perf=1`
     simular: () => {
       eu.passo();
     },

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { criarColetor } from '../../src/pesquisa/coletor';
 import { VERSAO_RELATORIO, type RelatorioPesquisa } from '../../src/pesquisa/relatorio';
+import { MedidorDeDesempenho } from '../../src/pesquisa/medidor-desempenho';
 import { iniciarServidor } from '../../server/servidor';
 
 const dir = mkdtempSync(path.join(tmpdir(), 'relatorios-'));
@@ -58,5 +59,27 @@ describe('POST /relatorios', () => {
     for (let i = 0; i < 11; i++) status.push((await enviar(JSON.stringify(relatorio), { 'x-forwarded-for': 'b' })).status);
     expect(status.slice(0, 10).every((s) => s === 201)).toBe(true);
     expect(status[10]).toBe(429);
+  });
+});
+
+// 07/12/2026 (D-219): o relatório de desempenho (`?perf=1`) vai pelo mesmo caminho, num arquivo à parte.
+describe('POST /desempenho', () => {
+  const m = new MedidorDeDesempenho();
+  for (let t = 0; t <= 160; t += 16) m.inicioDoQuadro(t);
+  const desempenho = m.relatorio({
+    conteudo: 'abc',
+    modo: 'mundo',
+    agoraMs: 200,
+    aparelho: { gpu: 'x', nucleos: 4, memoriaGb: null, dpr: 1, tela: { largura: 800, altura: 600 }, palco: { largura: 800, altura: 600, resolucao: 1 }, navegador: 'Chrome 140', toque: false, renderizador: 'webgl' },
+  });
+  const enviarDesempenho = (corpo: string) =>
+    fetch(`${base}/desempenho`, { method: 'POST', headers: { 'content-type': 'text/plain', 'x-forwarded-for': 'c' }, body: corpo });
+
+  it('grava o válido em desempenho.jsonl e recusa o malformado', async () => {
+    expect((await enviarDesempenho(JSON.stringify(desempenho))).status).toBe(201);
+    const linhas = readFileSync(path.join(dir, 'desempenho.jsonl'), 'utf8').trim().split('\n');
+    expect(linhas).toHaveLength(1);
+    expect(JSON.parse(linhas[0] ?? '{}')).toMatchObject({ tipo: 'desempenho', quadros: 10 });
+    expect((await enviarDesempenho(JSON.stringify(relatorio))).status).toBe(400);
   });
 });
