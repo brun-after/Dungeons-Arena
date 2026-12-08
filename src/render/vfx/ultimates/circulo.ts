@@ -76,7 +76,8 @@ export function circuloDeConjuracao(p: PalcoUltimate): void {
   const c = p.c;
   const total = duracaoDoCirculo(p);
   const fixo = p.onde === 'conjurador' ? null : centroDoCirculo(p);
-  const raioCel = raioDoCirculo(p, p.onde === 'mira' || p.onde === 'alto' ? Math.max(1.2, p.raio + 0.4) : 1.25);
+  // 07/12/2026: na mira, o círculo acompanha a área até 3,2 células de base (os enormes ficam um pouco menores).
+  const raioCel = raioDoCirculo(p, p.onde === 'mira' || p.onde === 'alto' ? Math.min(3.2, Math.max(1.2, p.raio + 0.3)) : 1.25);
   const glifos = GLIFOS[p.classe];
   const nGlifos = 8 + 2 * (p.rank - 1);
   let ultimoMote = -1;
@@ -116,7 +117,7 @@ export function circuloDeConjuracao(p: PalcoUltimate): void {
       if (p.rank >= 4) pilares(pincel, g, p.cor, giro, vivo * Math.max(0, forma * 2 - 1) + estouro);
       // 7. Rank 5: o segundo círculo, maior, e as faíscas que sobem.
       if (p.rank >= 5) {
-        const s2 = s * 1.38;
+        const s2 = s * 1.3;
         pincel.desenhar('circulo_runico', g.centro.x, g.centro.y, { sx: s2 * g.sx, sy: s2 * g.sy, alpha: vivo * 0.5 * forma, cor: p.escura, aditivo: true });
         for (let i = 0; i < 12; i++) {
           const q = g.em((i / 12) * Math.PI * 2 - giro * 0.7, g.r * 1.3);

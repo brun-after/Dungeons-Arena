@@ -14,7 +14,7 @@ import { CanvasSource, Container, Graphics, Particle, ParticleContainer, Rectang
 import { CELULA_PX } from './camera-calculo';
 import { centroDaCelula, type Projecao } from './projecao';
 import { PRESETS_PARTICULA, TEXTURAS_PARTICULA, type CurvaVida, type Emissao, type NomePreset, type TexturaParticula } from './presets-particula';
-import { celulaDaTextura, LADO_RICO, pintarAtlasRico, TEXTURAS_RICAS, type TexturaRica } from './vfx/texturas';
+import { celulaDaTextura, LADO_HD, LADO_RICO, pintarAtlasHd, pintarAtlasRico, TEXTURAS_HD, TEXTURAS_RICAS, type TexturaRica } from './vfx/texturas';
 
 /** A altura (células) das partículas no ar no isométrico: a do corpo e a dos projéteis em voo. */
 export const ALTURA_NO_AR = 0.4;
@@ -190,6 +190,8 @@ export class SistemaParticulas {
   private readonly atlas: Texture;
   private readonly atlasRico: Texture | null = null;
   private readonly texturas = new Map<string, TexturaNoAtlas>();
+  /** 07/12/2026: as cópias grandes do círculo e das runas, só para o pincel. */
+  private readonly texturasHd = new Map<string, Texture>();
   private readonly vivas: Viva[] = [];
   private readonly livres: Particle[] = [];
   /** Teto de partículas vivas, da qualidade atual. */
@@ -232,6 +234,12 @@ export class SistemaParticulas {
       this.aditivaRica = new ParticleContainer({ texture: this.atlasRico, dynamicProperties: dinamicas });
       this.aditivaRica.blendMode = 'add';
     }
+    // 07/12/2026: as cópias de 256 px (vistas como 32, a mesma escala), para o círculo grande não pixelar.
+    const hd = pintarAtlasHd();
+    if (hd) {
+      const fonte = new CanvasSource({ resource: hd, resolution: LADO_HD / LADO });
+      TEXTURAS_HD.forEach((nome, i) => this.texturasHd.set(nome, new Texture({ source: fonte, frame: new Rectangle(i * LADO, 0, LADO, LADO) })));
+    }
     this.camada.addChild(this.normal);
     if (this.normalRica) this.camada.addChild(this.normalRica);
     this.camada.addChild(this.aditiva);
@@ -246,6 +254,11 @@ export class SistemaParticulas {
   /** Marco 26 (D-124): a textura pelo nome (as peças, fitas e marcas usam as mesmas do atlas). */
   textura(nome: TexturaParticula | TexturaRica): Texture | null {
     return this.texturas.get(nome)?.t ?? null;
+  }
+
+  /** 07/12/2026: a textura para o pincel (sprite solto): a cópia grande quando há, senão a do atlas. */
+  texturaDoPincel(nome: TexturaParticula | TexturaRica): Texture | null {
+    return this.texturasHd.get(nome) ?? this.textura(nome);
   }
 
   /** Marco 26 (D-124): o centro de uma célula na tela, na altura do corpo (como as emissões). */

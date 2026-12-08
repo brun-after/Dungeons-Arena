@@ -47,7 +47,7 @@ export class DiretorVfx {
 
   constructor(private readonly o: OpcoesDiretor) {
     const p = o.particulas;
-    this.pincel = new Pincel(o.efeitos, (n) => p.textura(n));
+    this.pincel = new Pincel(o.efeitos, (n) => p.texturaDoPincel(n));
     this.anim = new Animacoes(this.pincel);
     // Marco 59 (06/12/2026, D-214): a ultimate agenda dezenas de peças de uma vez (o círculo e as etapas).
     this.anim.limite = 96;
