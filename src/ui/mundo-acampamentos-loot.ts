@@ -1,11 +1,13 @@
 // O que a tela do Mundo ganhou em 06/12/2026 (D-218), num lugar só para o mundo-tela.ts não passar do limite: os
 // botões « Acampamentos » (no lugar de « Acampar ») e « Loot » (com a engrenagem) do cabeçalho, o resumo dos acampamentos que a sala
 // manda e, com a cena montada, a lista de loots próximos e o nome do loot sob o cursor.
+// 07/12/2026: Missões, Acampamentos e Loot ficam num menu só do cabeçalho, que abre a lista ao passar o mouse.
 
 import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
+import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { fragmentosNaMochila } from '../mundo/painel-acampamentos';
@@ -24,9 +26,12 @@ export interface OpcoesAcampamentosELoot {
   euAgora: () => Entidade | undefined;
   lugarAgora: () => string;
   camada: HTMLElement;
+  /** O diário das missões aceitas. */
+  abrirMissoes: () => void;
 }
 
 export interface AcampamentosELoot {
+  /** O menu suspenso do cabeçalho (Missões, Acampamentos e Loot). */
   botoes: HTMLElement[];
   receber: (a: Extract<AvisoDoMundo, { tipo: 'acampamentos' }>) => void;
   ligar: (c: Cena, estado: () => EstadoJogo, idLocal: string) => void;
@@ -49,9 +54,10 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
     emitir: o.emitir,
     raiz: ui,
   });
+  const missoes = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: t('diarioMissoes.botao'), title: t('diarioMissoes.dica'), onclick: o.abrirMissoes });
   let lista: { destruir: () => void } | null = null;
   return {
-    botoes: [painel.botao, config.botao],
+    botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [missoes, painel.botao, config.botao])],
     receber: painel.receber,
     ligar: (c, estado, idLocal) => {
       lista?.destruir();
@@ -62,4 +68,36 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
       lista = null;
     },
   };
+}
+
+/**
+ * 07/12/2026: um botão do cabeçalho com uma lista suspensa: abre ao passar o mouse (ou com o foco) e, no toque, a
+ * cada clique; escolher um item fecha a lista.
+ */
+function menuSuspenso(rotulo: string, dica: string, itens: readonly HTMLElement[]): HTMLElement {
+  const menu = document.createElement('div');
+  menu.className = 'menu-suspenso';
+  const abrir = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: rotulo, title: dica });
+  abrir.setAttribute('aria-haspopup', 'true');
+  abrir.setAttribute('aria-expanded', 'false');
+  const lista = document.createElement('div');
+  lista.className = 'lista-suspensa';
+  lista.setAttribute('role', 'menu');
+  const marcar = (aberto: boolean) => {
+    menu.classList.toggle('aberto', aberto);
+    abrir.setAttribute('aria-expanded', String(aberto));
+  };
+  for (const item of itens) {
+    item.setAttribute('role', 'menuitem');
+    item.addEventListener('click', () => {
+      marcar(false);
+      if (document.activeElement instanceof HTMLElement && menu.contains(document.activeElement)) document.activeElement.blur();
+    });
+  }
+  abrir.addEventListener('click', () => { marcar(!menu.classList.contains('aberto')); });
+  menu.addEventListener('mouseleave', () => { marcar(false); });
+  menu.addEventListener('focusout', (ev) => { if (!(ev.relatedTarget instanceof Node && menu.contains(ev.relatedTarget))) marcar(false); });
+  lista.append(...itens);
+  menu.append(abrir, lista);
+  return menu;
 }

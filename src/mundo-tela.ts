@@ -20,7 +20,7 @@ import { t, type ChaveTexto } from './i18n';
 import type { AcaoDoMundo } from './mundo/acoes';
 import type { AvisoDoMundo } from './mundo/avisos';
 import { ID_LUGAR_MUNDO, lerLugar, montarLugar } from './mundo/lugares';
-import { MODO_MUNDO } from './mundo/sala-mundo';
+import { MODO_MUNDO, PERGAMINHO_RETORNO } from './mundo/sala-mundo';
 import { ClienteArena } from './net/cliente';
 import { MonitorDeConexao } from './net/qualidade';
 import { iniciarLaco, relogioDoNavegador } from './plataforma/laco-navegador';
@@ -499,7 +499,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
   const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala);
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
-  const extras = criarAcampamentosELoot({ ctx, reino, enviar: (a) => { enviarAcao(a); }, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada });
+  const extras = criarAcampamentosELoot({ ctx, reino, enviar: (a) => { enviarAcao(a); }, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
     clearInterval(pollingParty.timer);
     relogio.destruir();
@@ -538,6 +538,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const codigo = normalizarCodigo(ev.code), atalhos = lerPreferencias().atalhos;
     if (codigo === atalhos.mapa) verMapa();
     else if (codigo === atalhos.missoes) economia.abrirDiario(); // 04/12/2026: o diário das missões.
+    else if (codigo === atalhos.portal) usarPortal(); // 07/12/2026: o Portal temporário e a Pedra de retorno.
+    else if (codigo === atalhos.retorno) usarRetorno();
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {
@@ -618,22 +620,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       location.href = './?jogo=mundo';
     });
   });
-  const botaoDoCabecalho = (texto: string, dica: string, fazer: () => void) => Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: texto, title: dica, onclick: fazer });
-  const diario = botaoDoCabecalho(t('diarioMissoes.botao'), t('diarioMissoes.dica'), () => { economia.abrirDiario(); }); // 04/12/2026
-  const mapa = document.createElement('button');
-  mapa.type = 'button';
-  mapa.className = 'botao-cabecalho';
-  mapa.textContent = t('mundo.mapa.botao');
-  mapa.setAttribute('aria-label', t('mundo.mapa.rotulo'));
-  mapa.addEventListener('click', verMapa);
-
-  // 09/11/2026 (D-143): o Portal temporário: escolhe a região e o ponto no mapa e confirma.
-  const portal = document.createElement('button');
-  portal.type = 'button';
-  portal.className = 'botao-cabecalho';
-  portal.textContent = t('mundo.portalT.botao');
-  portal.title = t('mundo.portalT.dica');
-  portal.addEventListener('click', () => {
+  // 09/11/2026 (D-143): o Portal temporário: escolhe a região e o ponto no mapa e confirma. 07/12/2026: sai do
+  // cabeçalho (com o Mapa, que o minimapa abre, e o Retornar à vila); os dois se usam pela mochila e pelas teclas.
+  function usarPortal(): void {
     const j = euAgora();
     const quantos = j?.bolsa?.mochila.filter((m) => m.itemId === PORTAL_TEMPORARIO).reduce((s, m) => s + m.qtd, 0) ?? 0;
     abrirPortalTemporario({
@@ -646,9 +635,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
         enviarAcao({ a: 'portal', lugar, x: Math.max(0, x - (a?.dx ?? 0)), y: Math.max(0, y - (a?.dy ?? 0)) });
       },
     });
-  });
-
-  const retorno = botaoDoCabecalho(t('mundo.retorno.botao'), t('mundo.retorno.dica'), () => { eu.viajar('ultima_vila_salva', 'pergaminho'); });
+  }
+  function usarRetorno(): void { eu.viajar('ultima_vila_salva', 'pergaminho'); }
 
   const idLocal = eu.entidadeId ?? 'p1';
   cena = await montarCena({
@@ -660,7 +648,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       condutor.comandoDoJogador(cmd);
       eu.enviarComando(cmd);
     },
-    acoesExtras: [mapa, diario, ...extras.botoes, portal, retorno, sair],
+    acoesExtras: [...extras.botoes, sair],
+    usosDoItem: { [PORTAL_TEMPORARIO]: usarPortal, [PERGAMINHO_RETORNO]: usarRetorno },
     pausaOJogo: false,
     partyMundo: true,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),

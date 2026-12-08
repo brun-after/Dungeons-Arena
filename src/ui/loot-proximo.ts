@@ -71,6 +71,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.className = 'linha-loot';
       b.style.borderColor = corCss(COR_RARIDADE[item?.raridade ?? 'comum']);
       b.setAttribute('aria-label', t('loot.pegar', { nome: nome(obj) }));
+      b.title = nome(obj); // 07/12/2026: o nome inteiro ao passar o mouse (a linha corta os longos).
       const texto = document.createElement('span');
       texto.textContent = nome(obj);
       b.append(iconeDoItem(item?.icone ?? 'circulo', item), texto);

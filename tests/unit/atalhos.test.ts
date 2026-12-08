@@ -16,6 +16,14 @@ describe('teclas das ações (D-187)', () => {
     expect(acaoDaTecla(TECLAS_PADRAO, 'Space')).toBeNull();
   });
 
+  it('o Portal temporário no P e a Pedra de retorno no H (07/12/2026), também num save antigo', () => {
+    expect(acaoDaTecla(TECLAS_PADRAO, 'KeyP')).toBe('portal');
+    expect(acaoDaTecla(TECLAS_PADRAO, 'KeyH')).toBe('retorno');
+    const antigo = normalizarTeclas({ mapa: 'KeyM', missoes: 'KeyJ' });
+    expect(antigo.portal).toBe('KeyP');
+    expect(antigo.retorno).toBe('KeyH');
+  });
+
   it('os direcionais e o Tab não entram em ação nenhuma', () => {
     for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'Tab']) expect(teclaPermitida(c)).toBe(false);
     expect(definirTecla(TECLAS_PADRAO, 'ultimate', 'KeyW').ultimate).toBe('KeyR');

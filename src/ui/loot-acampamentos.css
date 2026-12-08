@@ -62,6 +62,8 @@
 .linha-loot:hover, .linha-loot:focus-visible { background: rgba(255, 255, 255, 0.12); }
 .linha-loot .icone { width: 26px; height: 26px; flex: none; }
 .linha-loot span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 07/12/2026: com o mouse em cima, o nome longo aparece inteiro (quebra a linha em vez de cortar). */
+.linha-loot:hover span, .linha-loot:focus-visible span { white-space: normal; overflow-wrap: anywhere; }
 .linha-loot small { opacity: .7; font-size: .68rem; white-space: nowrap; }
 
 .dica-loot {
@@ -79,3 +81,21 @@
 .dica-loot[hidden] { display: none; }
 /* No toque, os botões de skill ocupam o canto de baixo: a lista sobe para baixo do relógio. */
 body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px)); max-height: 40vh; overflow-y: auto; }
+
+/* 07/12/2026: o menu suspenso do cabeçalho do Mundo (Missões, Acampamentos e Loot). */
+.menu-suspenso { position: relative; }
+.lista-suspensa {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 100%;
+  padding: 6px 0 0;
+}
+.menu-suspenso:hover .lista-suspensa,
+.menu-suspenso:has(:focus-visible) .lista-suspensa,
+.menu-suspenso.aberto .lista-suspensa { display: flex; }
+.lista-suspensa .botao-cabecalho { width: 100%; text-align: left; white-space: nowrap; }

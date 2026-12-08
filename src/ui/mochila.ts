@@ -48,6 +48,8 @@ export interface OpcoesMochila {
   estado?: () => EstadoJogo;
   toque: boolean;
   aoAbrir: () => void;
+  /** 07/12/2026: itens que a tela usa por conta própria (no Mundo, o Portal temporário e a Pedra de retorno). */
+  usosDoItem?: Readonly<Partial<Record<string, () => void>>>;
 }
 
 /** Tecla do n-ésimo atalho de consumível: 5, 6, 7, 8, 9 e 0. */
@@ -317,9 +319,12 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   ): HTMLLIElement => {
     const item = itens.get(entrada.itemId);
     // Marco 14: livro também se usa (ensina a habilidade).
-    const consumivel = item?.tipo === 'consumivel' || item?.tipo === 'livro';
+    const usoProprio = o.usosDoItem?.[entrada.itemId];
+    const consumivel = !!usoProprio || item?.tipo === 'consumivel' || item?.tipo === 'livro';
     const slot: Slot | null = item?.slotPadrao ?? null;
-    const acao = consumivel
+    const acao = usoProprio
+      ? () => { modal.fechar(); usoProprio(); }
+      : consumivel && item
       ? () => {
         if (item.progressao?.tipo === 'rank') {
           estadoHabilidades.essenciaInvId = entrada.invId;
