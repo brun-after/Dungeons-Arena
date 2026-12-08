@@ -19,6 +19,13 @@ export interface OpcoesLaco {
   quadroPermitido?: (agoraMs: number) => boolean;
   /** Marco 26 (D-122): orçamento de simulação por quadro, em ms (a campanha solo usa `ORCAMENTO_SIM_SOLO_MS`). */
   orcamentoMs?: number;
+  /** 07/12/2026 (D-219): o relatório de desempenho (`?perf=1`) mede o começo de cada quadro e a simulação. */
+  medidor?: MedidorDoLaco | null | undefined;
+}
+
+export interface MedidorDoLaco {
+  inicioDoQuadro: (agoraMs: number) => void;
+  simulou: (ms: number, ticks: number) => void;
 }
 
 /** Inicia o laço. Retorna a função que o interrompe. */
@@ -32,13 +39,18 @@ export function iniciarLaco(opcoes: OpcoesLaco): () => void {
   const aoQuadro = (): void => {
     try {
       if (opcoes.quadroPermitido && !opcoes.quadroPermitido(relogio.agoraMs())) return;
+      const medidor = opcoes.medidor;
+      const inicio = medidor ? relogio.agoraMs() : 0;
+      medidor?.inicioDoQuadro(inicio);
       if (opcoes.pausado?.()) {
         acumulador.anteriorMs = null;
         acumulador.acumuladoMs = 0;
       } else {
         const orcamento = opcoes.orcamentoMs === undefined ? undefined : { ms: opcoes.orcamentoMs, relogio: () => relogio.agoraMs() };
         try {
-          ultimoAlpha = avancarLaco(acumulador, relogio.agoraMs(), opcoes.simular, orcamento).alpha;
+          const r = avancarLaco(acumulador, relogio.agoraMs(), opcoes.simular, orcamento);
+          ultimoAlpha = r.alpha;
+          medidor?.simulou(relogio.agoraMs() - inicio, r.passos);
         } catch (erro) {
           // O passo pode ter falhado pela rede: não repetir uma fila crescente de tempo acumulado.
           acumulador.anteriorMs = null;

@@ -381,6 +381,7 @@ export async function iniciarJogo(raiz: HTMLElement, opcoes: OpcoesJogo): Promis
   const interp = new Interpolador();
   const eventos: EventoSimulacao[] = [];
   iniciarLaco({
+    medidor: cena.desempenho?.medidor, // D-219: `?perf=1`
     simular: (dtMs) => {
       interp.registrarAntesDoTick(estado);
       eventos.length = 0;

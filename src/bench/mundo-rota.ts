@@ -87,6 +87,7 @@ export async function iniciarRotaNoAtlas(raiz: HTMLElement, params: URLSearchPar
   let ultimo = t0;
   let medido = false;
   iniciarLaco({
+    medidor: cena.desempenho?.medidor, // D-219: `?perf=1` também nos benchmarks
     simular: (dtMs) => {
       interp.registrarAntesDoTick(estado);
       eventos.length = 0;

@@ -4136,3 +4136,33 @@ body.movimento-reduzido .borda-controle {
 .resumo-acampamento, .cartas-acampamento article { padding: .8rem; border: 1px solid #916c49; border-radius: .4rem; background: #28211e; }
 .cartas-acampamento article { display: grid; align-content: space-between; gap: .45rem; }
 .gestao-acampamento p { margin: .3rem 0; color: #e6d5bf; text-align: left; }
+
+/* 07/12/2026 (D-219): o painel do relatório de desempenho (`?perf=1`), abaixo do diagnóstico. */
+.painel-desempenho {
+  position: absolute;
+  top: calc(84px + var(--seguro-topo));
+  left: calc(8px + var(--seguro-esq));
+  max-width: min(640px, calc(100% - 16px));
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  font: 11px ui-monospace, 'Cascadia Code', Consolas, monospace;
+  z-index: 5;
+}
+
+.painel-desempenho .acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.painel-desempenho input {
+  flex: 1 1 200px;
+  font: inherit;
+}
+
+.painel-desempenho button {
+  font: inherit;
+  padding: 2px 6px;
+}

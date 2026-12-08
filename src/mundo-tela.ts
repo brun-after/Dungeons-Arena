@@ -51,6 +51,7 @@ import { acampamentosNoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } fro
 import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
+import { ligarDesempenhoNoMundo, medirTransporte, type MedidorDeDesempenho } from './ui/desempenho-mundo';
 
 // 09/11/2026 (D-144): 20 s (a sala nova pode estar nascendo: gerar a região leva tempo no servidor).
 const ESPERA_ENTRADA_MS = 20_000;
@@ -324,6 +325,7 @@ interface TrocaDeCena {
   escada?: boolean;
   /** Marco 57 (D-211): entrando numa dungeon, a runa sorteada; a cena nova só aparece depois que ela pousa. */
   sorteio?: Promise<void>;
+  desempenho?: MedidorDeDesempenho | null; // D-219: o relatório `?perf=1` segue de um lugar para o outro
 }
 
 /** Espera o bemVindo (ou a recusa) da sala. */
@@ -429,7 +431,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   const noAtlas: MundoContinuoNaTela | null = continuo && lugar.tipo === 'mundo' ? mundoContinuoNaTela(conteudo, reino, modo) : null;
   const base = noAtlas?.atlas.ctx ?? (lugar.tipo === 'regiao' ? terrenoDe(pedido.lugar) : null) ?? montarLugar(conteudo, reino, lugar, modo).ctx;
   const ctx = { ...base, modo: { ...base.modo } };
-  const eu = new ClienteArena({ ctx, transporte: conexao.transporte, nome: '', pedidoFicha: null, agoraMs });
+  const rede = medirTransporte(conexao.transporte); // D-219: a leitura das mensagens no `?perf=1`
+  const eu = new ClienteArena({ ctx, transporte: rede.transporte, nome: '', pedidoFicha: null, agoraMs });
   let visoesExternas: Extract<AvisoDoMundo, { tipo: 'visoesParty' }>['visoes'] = [];
   const consultaParty = new ConsultaParty();
   const pollingParty: { timer?: ReturnType<typeof setInterval> } = {};
@@ -599,7 +602,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const mostrada = escada ? mostrarDescida(camada, escada, [...ctx.conteudo.dimensoes.values()], matchMedia('(prefers-reduced-motion: reduce)').matches) : null;
       // A sala de antes já soltou o personagem: a nova conecta sem esperar o fechamento desta.
       void conexao.encerrar();
-      void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, escada: escada !== null, ...(mostrada && { sorteio: mostrada.pronto }) });
+      void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, desempenho: cena?.desempenho?.medidor ?? null, escada: escada !== null, ...(mostrada && { sorteio: mostrada.pronto }) });
     } else {
       const texto = textoDoAviso(a);
       if (texto) avisar(texto, 4000);
@@ -669,6 +672,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     return;
   }
   const c = cena;
+  ligarDesempenhoNoMundo({ painel: c.desempenho, herdado: troca?.desempenho, rede, regioes: noAtlas, lugar: lugarAgora, nomeDoLugar });
   extras.ligar(c, () => eu.previsto ?? vazio, idLocal);
   const guia = criarGuiaMundo(orientacao, etapaDe, idLocal, () => ultimoLugar?.descobertas ?? []);
   camada.querySelector('.camada-ui')?.append(faixa.elemento, anuncioChefe.elemento, relogio.elemento, social.elemento, guia.elemento);
@@ -754,6 +758,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   if (antes) setTimeout(() => { sorteado = true; revelar(); }, REVELAR_EM_MS);
   pararLaco = iniciarLaco({
+    medidor: c.desempenho?.medidor, // D-219: `?perf=1`
     simular: () => {
       eu.passo();
     },

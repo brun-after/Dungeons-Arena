@@ -216,6 +216,7 @@ export async function iniciarGrupo(raiz: HTMLElement, o: OpcoesGrupo): Promise<v
       if (ev.tipo === 'item' && ev.id === eu.entidadeId) void gravar();
     });
     pararLaco = iniciarLaco({
+      medidor: c.desempenho?.medidor, // D-219: `?perf=1`
       simular: () => {
         eu.passo();
       },

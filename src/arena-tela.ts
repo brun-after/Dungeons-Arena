@@ -80,6 +80,7 @@ async function rodarArena(o: OpcoesArena): Promise<{ avisar: (texto: string) => 
   const monitor = new MonitorDeConexao();
 
   iniciarLaco({
+    medidor: cena.desempenho?.medidor, // D-219: `?perf=1`
     simular: (dtMs) => {
       o.antesDoTick?.(dtMs);
       eu.passo();

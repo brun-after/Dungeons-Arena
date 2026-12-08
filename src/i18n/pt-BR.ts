@@ -18,6 +18,7 @@ import { textosAlquimia } from './pt-BR-alquimia';
 import { textosPortal } from './pt-BR-portal';
 import { textosUltimates } from './pt-BR-ultimates';
 import { textosLoot } from './pt-BR-loot';
+import { textosDesempenho } from './pt-BR-desempenho';
 
 export const ptBR = {
   'progressao.selecionarHabilidade': 'Escolha uma habilidade compatível e o caminho de evolução, quando necessário.',
@@ -680,7 +681,6 @@ export const ptBR = {
   'morte.reviver': 'Revivendo no início da fase…',
   'numero.esquiva': 'esquivou',
   'aviso.girar': 'Dica: o jogo fica melhor com o aparelho deitado.',
-  'diag.rotulo': 'Diagnóstico',
   'slots.titulo': 'Campanha',
   'slots.faseOficial': 'Fase: Salões da entrada',
   'slots.faseDoJogo': 'Fase do jogo novo no slot {n}',
@@ -775,6 +775,7 @@ export const ptBR = {
   ...textosNarrativas,
   ...textosVisuais,
   ...textosMovimento,
+  ...textosDesempenho,
   ...textosTeclas,
   ...textosGestao,
   ...textosEstilos,
