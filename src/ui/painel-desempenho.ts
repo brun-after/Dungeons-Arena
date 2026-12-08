@@ -10,14 +10,16 @@ import { versaoDoConteudo } from '../arena/protocolo';
 import { t } from '../i18n';
 import { MedidorDeDesempenho, type ContextoDoQuadro, type ScriptDoQuadro } from '../pesquisa/medidor-desempenho';
 import type { Aparelho, RelatorioDesempenho } from '../pesquisa/relatorio-desempenho';
+import { lerPreferencias } from '../plataforma/preferencias';
 import { enderecoDoServidor, enderecoHttp } from '../plataforma/servidor';
 import type { Palco } from '../render/stage';
 import { mostrarAviso } from './aviso';
 
 const INTERVALO_PAINEL_MS = 500;
 
+/** `?perf=1` no endereço ou, 08/12/2026, a opção nas Configurações (o app instalado não deixa mudar o endereço). */
 export function desempenhoAtivo(): boolean {
-  return new URLSearchParams(location.search).get('perf') === '1';
+  return new URLSearchParams(location.search).get('perf') === '1' || lerPreferencias().relatorioDesempenho;
 }
 
 /** O modo de jogo pela URL (campanha, mundo, grupo, arena...), só para agrupar os relatórios. */

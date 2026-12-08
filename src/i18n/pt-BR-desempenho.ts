@@ -2,6 +2,7 @@
 
 export const textosDesempenho = {
   'diag.rotulo': 'Diagnóstico',
+  'config.relatorioDesempenho': 'Relatório de desempenho por fase (vale ao entrar no jogo de novo)',
   'perf.rotulo': 'Desempenho por fase',
   'perf.fases': 'quadro {quadro} ms · sim {simulacao} · rede {rede} · interface {interface} · efeitos {efeitos} · cenário {cenario} · gpu {gpu} · fora {fora} · travadas {travadas}',
   'perf.copiar': 'Copiar relatório',
