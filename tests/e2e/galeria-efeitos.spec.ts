@@ -29,10 +29,13 @@ test('a galeria toca uma skill de cada família sem erro', async ({ page }) => {
       g.pausar(true);
       g.tocar(skill);
       const antes = g.estados();
-      g.avancar(800);
-      const vivas = g.animacoes() + Number(document.body.dataset.particulas ?? 0);
+      // 07/12/2026: o máximo de efeitos vivos ao longo da janela, não um instante só: no CI lento (WebGL por
+      // software) a qualidade cai e a salva da Chuva de flechas chega em outro momento.
+      const contar = () => g.animacoes() + Number(document.body.dataset.particulas ?? 0);
+      let vivas = 0;
+      for (let t = 0; t < 800; t += 100) { g.avancar(100); vivas = Math.max(vivas, contar()); }
       const durante = g.estados();
-      g.avancar(3000);
+      for (let t = 0; t < 3000; t += 100) { g.avancar(100); vivas = Math.max(vivas, contar()); }
       return { vivas, antes, durante, depois: g.estados() };
     }, id);
     expect(previa.vivas, id).toBeGreaterThan(0);
