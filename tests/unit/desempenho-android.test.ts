@@ -198,6 +198,12 @@ describe('preferências do marco 20', () => {
     });
   });
 
+  it('o relatório de desempenho nas Configurações (D-219) começa desligado e só aceita booleano', () => {
+    expect(normalizarPreferencias({}).relatorioDesempenho).toBe(false);
+    expect(normalizarPreferencias({ relatorioDesempenho: true }).relatorioDesempenho).toBe(true);
+    expect(normalizarPreferencias({ relatorioDesempenho: 'sim' }).relatorioDesempenho).toBe(false);
+  });
+
   it('o endereço do servidor é só ws(s)://host[:porta]', () => {
     expect(enderecoDeServidorValido('wss://dungeons-bruno.duckdns.org')).toBe(true);
     expect(enderecoDeServidorValido('ws://192.168.3.51:2567')).toBe(true);

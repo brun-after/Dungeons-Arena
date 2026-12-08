@@ -54,6 +54,8 @@ export interface Preferencias {
   resolucao: EscolhaResolucao;
   /** Medidor de desempenho no canto (fps, p95 e pausas longas), para medir no aparelho. */
   medidor: boolean;
+  /** 08/12/2026 (D-219): o relatório de desempenho por fase, como o `?perf=1` (o app instalado não tem barra de endereço). */
+  relatorioDesempenho: boolean;
   /** Servidor escolhido neste aparelho (ws:// ou wss://); vazio = o do build. */
   servidor: string;
   /** Marco 26 (28/10/2026, D-121): o personagem anda atrás do alvo selecionado para mantê-lo no alcance. */
@@ -100,6 +102,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   fps: 'auto',
   resolucao: 'auto',
   medidor: false,
+  relatorioDesempenho: false,
   servidor: '',
   seguirAlvo: true,
   runaDaClasse: true,
@@ -144,6 +147,7 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
     fps: opcao(d.fps, ['auto', '60', '30'] as const, PADRAO.fps),
     resolucao: opcao(d.resolucao, ['auto', 'alta', 'media', 'baixa'] as const, PADRAO.resolucao),
     medidor: booleano(d.medidor, PADRAO.medidor),
+    relatorioDesempenho: booleano(d.relatorioDesempenho, PADRAO.relatorioDesempenho),
     servidor: typeof d.servidor === 'string' && enderecoDeServidorValido(d.servidor.trim()) ? d.servidor.trim() : PADRAO.servidor,
     seguirAlvo: booleano(d.seguirAlvo, PADRAO.seguirAlvo),
     runaDaClasse: booleano(d.runaDaClasse, PADRAO.runaDaClasse),
