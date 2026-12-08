@@ -4137,17 +4137,23 @@ body.movimento-reduzido .borda-controle {
 .cartas-acampamento article { display: grid; align-content: space-between; gap: .45rem; }
 .gestao-acampamento p { margin: .3rem 0; color: #e6d5bf; text-align: left; }
 
-/* 07/12/2026 (D-219): o painel do relatório de desempenho (`?perf=1`), abaixo do diagnóstico. */
+/* 07/12/2026 (D-219): o painel do relatório de desempenho (`?perf=1`). 08/12/2026: no centro, abaixo do quadro do
+   alvo; no canto esquerdo ficava atrás do minimapa e do Chat do Mundo. */
 .painel-desempenho {
   position: absolute;
   top: calc(84px + var(--seguro-topo));
-  left: calc(8px + var(--seguro-esq));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
   max-width: min(640px, calc(100% - 16px));
   padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.75);
+  color: #e8e8e8;
   font: 11px ui-monospace, 'Cascadia Code', Consolas, monospace;
-  z-index: 5;
+  pointer-events: auto;
+  z-index: 40;
 }
 
 .painel-desempenho .acoes {
