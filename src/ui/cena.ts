@@ -125,6 +125,7 @@ export interface OpcoesCena {
   abrirAnuncios?: () => void; // Marco 38 (08/11/2026, D-142): os anúncios dos jogadores no mercado do Mundo.
   troca?: { desvio: { x: number; y: number } | null; teclas: () => readonly string[] } | null; // D-169: a vista e as teclas da cena de antes
   atlas?: DesenhoDoAtlas | null; // Marco 55 (D-208): o Mundo contínuo (o chão e o que fica em pé são de cada região)
+  zoomInicial?: number; // 09/12/2026 (D-220): o zoom de partida (o bench compara a cena 2D e a 3D no mesmo zoom)
 }
 
 export interface QuadroCena {
@@ -196,6 +197,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
 
   // Marco 31 (31/10/2026, D-130): o jogo é só isométrico (a vista de cima fica para o editor e a galeria).
   const camera = new Camera(criarProjecao('iso', fase.largura, fase.altura, o.atlas?.alturaPx ?? relevoDaFase(fase)?.alturaPx ?? null), prefs.camera, toque); // Marco 43 (D-177): o relevo na projeção.
+  if (o.zoomInicial) camera.zoom = o.zoomInicial;
   let visao: ControleVisao | null = null;
   const bus = new Barramento<EventosDaSimulacao>();
   let controles: Controles | null = null;

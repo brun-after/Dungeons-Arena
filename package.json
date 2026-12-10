@@ -20,6 +20,7 @@
     "balancear:diagnostico": "tsx tools/balanceamento/balancear.ts --diagnostico",
     "balancear:completo": "npm run balancear && npm run balancear:diagnostico",
     "bench": "npm run build && tsx tools/bench/bench.ts",
+    "bench:cena3d": "npm run build && tsx tools/bench/cena-3d.ts",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.nucleo.json --noEmit",

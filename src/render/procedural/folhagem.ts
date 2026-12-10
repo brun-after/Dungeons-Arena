@@ -3,10 +3,11 @@
 // espalhados em duas ou três massas, mais escuros por dentro (a luz não entra) e mais claros onde a luz do alto à
 // esquerda bate, com um pouco de variação de tom de tufo para tufo. O pinheiro tem saias de galhos com a borda
 // serrilhada e caída (as pontas dos ramos), também suaves. Todo o detalhe fica na imagem pré-renderizada: o jogo
-// continua desenhando um sprite do mesmo tamanho. Roda só na ferramenta (tools/objetos), nunca no jogo.
+// continua desenhando um sprite do mesmo tamanho. Roda na ferramenta (tools/objetos) e, desde 09/12/2026 (D-220),
+// na cena 3D do protótipo (render/cena3d/cenario3d.ts).
 
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** A luz que bate na copa (a mesma direção da luz-chave de pagina.ts: do alto, à esquerda e um pouco à frente). */
 const LUZ = new THREE.Vector3(-0.55, 0.8, 0.35).normalize();
@@ -24,6 +25,15 @@ export interface CoresDaFolha {
   miolo?: number;
   /** A variação de tom entre os tufos (0 a 1). */
   variar?: number;
+}
+
+/**
+ * 09/12/2026 (D-220): a subdivisão de cada tufo (2 na ferramenta: 320 triângulos por tufo; a copa de um carvalho
+ * passava de 50 mil). A cena 3D em tempo real pede 0 (20 triângulos): a silhueta continua recortada pelos tufos.
+ */
+let subdivisaoDoTufo = 2;
+export function definirDetalheDaFolhagem(subdivisao: number): void {
+  subdivisaoDoTufo = Math.max(0, Math.min(3, Math.round(subdivisao)));
 }
 
 function materialSuave(): THREE.MeshStandardMaterial {
@@ -114,7 +124,7 @@ export function copaEmTufos(r: () => number, massas: readonly Massa[], cores: Co
       const casca = 0.45 + 0.55 * Math.sqrt(r());
       const centro = new THREE.Vector3(Math.cos(t) * s * m.raio.x, u * m.raio.y, Math.sin(t) * s * m.raio.z).multiplyScalar(casca).add(m.centro);
       const raio = raioMedio * tamanho * (0.7 + r() * 0.6);
-      let geo: THREE.BufferGeometry = new THREE.IcosahedronGeometry(raio, 2);
+      let geo: THREE.BufferGeometry = new THREE.IcosahedronGeometry(raio, subdivisaoDoTufo);
       geo.deleteAttribute('uv');
       geo = mergeVertices(geo);
       ondular(geo, 0.38, r);

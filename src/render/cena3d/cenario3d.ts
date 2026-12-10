@@ -1,0 +1,246 @@
+// O cenário em pé da cena 3D (protótipo, 09/12/2026, D-220): as mesmas árvores, rochas, postes e fogueiras que a
+// cena 2D desenha em sprites (render/cenario-iso.ts), agora em geometria. Cada receita do cenário
+// (procedural/receitas-cenario.ts) com peças procedurais (`p:`) é montada uma vez e fundida numa geometria por
+// material; cada bloco de 16×16 células põe um InstancedMesh por geometria, para o recorte da câmera tirar os blocos
+// fora da vista. O que vem dos pacotes CC0 (`q:`, `k:`, só na ferramenta) fica como placa com o webp de hoje.
+// A posição, a variante e o tamanho de cada item vêm de `itensDoCenario` (puro, o mesmo da cena 2D).
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import CATALOGO from '../../assets/cenario/catalogo.json';
+import type { Fase } from '../../world/fase';
+import { itensDoCenario, type ItemDoCenario } from '../cenario-iso';
+import { definirDetalheDaFolhagem } from '../procedural/folhagem';
+import { modeloProcedural } from '../procedural/procedurais';
+import { RECEITAS_CENARIO } from '../procedural/receitas-cenario';
+import type { Receita } from '../procedural/receita';
+
+const URLS = import.meta.glob<string>('../../assets/cenario/*.webp', { eager: true, query: '?url', import: 'default' });
+const BLOCO = 16;
+/** As imagens do cenário estão a 96 px por célula de tela. */
+const PX_POR_UNIDADE = 96;
+/** Natureza gira à vontade (cada árvore mostra outro lado); o que foi composto (cerca, banco) fica como veio. */
+const GIRA = /^(rocha|rochedo|carvalho|faia|outono|pinheiro|morta|arbusto|cacto|juncos|toco|tora)/;
+
+export interface Parte {
+  geometria: THREE.BufferGeometry;
+  material: THREE.Material;
+  sombra: boolean;
+}
+
+type Modelo = { tipo: 'malha'; partes: Parte[] } | { tipo: 'placa'; material: THREE.SpriteMaterial; largura: number; altura: number; centroY: number; centroX: number };
+
+/** Uma luz que mora numa receita (o poste de tocha, a fogueira), na posição do mundo. */
+export interface LuzDoCenario {
+  x: number;
+  y: number;
+  z: number;
+  cor: number;
+  forca: number;
+}
+
+export interface Cenario3d {
+  atualizar: (vista: readonly [number, number, number, number]) => void;
+  /** As luzes das receitas acesas no mundo (todas, a luz escolhe as perto). */
+  luzes: readonly LuzDoCenario[];
+  contagem: () => { blocos: number; instancias: number };
+  destruir: () => void;
+}
+
+export const RECEITAS = new Map<string, Receita>(RECEITAS_CENARIO.map((r) => [r.nome, r]));
+
+function hash(x: number, y: number, s: number): number {
+  let h = (Math.imul(Math.round(x * 31), 374_761_393) + Math.imul(Math.round(y * 31), 668_265_263) + Math.imul(s, 1_013_904_223)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1_274_126_177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4_294_967_296;
+}
+
+/** A chave do material para fundir as malhas que podem ir juntas (mesmo jeito de desenhar). */
+function chaveDoMaterial(m: THREE.Material): string {
+  if (!(m instanceof THREE.MeshStandardMaterial)) return m.type;
+  return [m.vertexColors, m.flatShading, m.side, m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, Math.round(m.roughness * 10), Math.round(m.metalness * 10)].join('|');
+}
+
+/** Monta a receita com as peças procedurais, já na pose e no giro dela, e funde por material (null: tem peça de pacote). */
+export function montarMalha(receita: Receita): Parte[] | null {
+  if (!receita.pecas.every((p) => p.m.startsWith('p:'))) return null;
+  const grupo = new THREE.Group();
+  for (const peca of receita.pecas) {
+    // Os tufos das copas no detalhe do tempo real (a ferramenta volta ao dela logo depois).
+    definirDetalheDaFolhagem(0);
+    let o: THREE.Object3D | null;
+    try {
+      o = modeloProcedural(peca.m);
+    } finally {
+      definirDetalheDaFolhagem(2);
+    }
+    if (!o) return null;
+    const k = peca.escala ?? 1;
+    const [ex = 1, ey = 1, ez = 1] = peca.estica ?? [];
+    o.scale.set(k * ex, k * ey, k * ez);
+    const [x = 0, y = 0, z = 0] = peca.p ?? [];
+    o.position.set(x, y, z);
+    o.rotation.y = ((peca.giro ?? 0) * Math.PI) / 180;
+    grupo.add(o);
+  }
+  grupo.rotation.y = ((receita.giro ?? 0) * Math.PI) / 180;
+  grupo.updateMatrixWorld(true);
+  const porChave = new Map<string, { material: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  grupo.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
+    const mat = o.material as THREE.Material;
+    const g = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld);
+    const solta = g.index ? g.toNonIndexed() : g;
+    solta.deleteAttribute('uv');
+    if (!solta.hasAttribute('normal')) solta.computeVertexNormals();
+    const chave = chaveDoMaterial(mat) + (solta.hasAttribute('color') ? '|c' : '|-');
+    const lista = porChave.get(chave) ?? { material: mat, geos: [] };
+    lista.geos.push(solta);
+    porChave.set(chave, lista);
+  });
+  const partes: Parte[] = [];
+  for (const { material, geos } of porChave.values()) {
+    const fundida = mergeGeometries(geos, false);
+    fundida.computeBoundingSphere();
+    const emissivo = material instanceof THREE.MeshStandardMaterial && material.emissiveIntensity > 0 && material.emissive.getHex() !== 0;
+    partes.push({ geometria: fundida, material, sombra: !emissivo });
+  }
+  return partes;
+}
+
+type NomeCatalogo = keyof typeof CATALOGO;
+const ehNome = (n: string): n is NomeCatalogo => Object.hasOwn(CATALOGO, n);
+
+export function criarCenario3d(cena: THREE.Scene, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean): Cenario3d | null {
+  const itens = itensDoCenario(fase, fase.cenario ?? []);
+  if (itens.length === 0) return null;
+  const grupo = new THREE.Group();
+  grupo.name = 'cenario-3d';
+  cena.add(grupo);
+  const carregador = new THREE.TextureLoader();
+  const modelos = new Map<string, Modelo>();
+  const modelo = (nome: string): Modelo | null => {
+    const pronto = modelos.get(nome);
+    if (pronto) return pronto;
+    const receita = RECEITAS.get(nome);
+    const partes = receita ? montarMalha(receita) : null;
+    let m: Modelo | null = null;
+    if (partes) m = { tipo: 'malha', partes };
+    else if (ehNome(nome)) {
+      const url = Object.entries(URLS).find(([c]) => c.endsWith(`/${nome}.webp`))?.[1];
+      if (!url) return null;
+      const t = carregador.load(url);
+      t.colorSpace = THREE.SRGBColorSpace;
+      const c = CATALOGO[nome];
+      m = {
+        tipo: 'placa',
+        material: new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, transparent: false }),
+        largura: c.largura / PX_POR_UNIDADE,
+        altura: c.altura / PX_POR_UNIDADE,
+        centroX: c.ancoraX / c.largura,
+        centroY: 1 - c.ancoraY / c.altura,
+      };
+    }
+    if (m) modelos.set(nome, m);
+    return m;
+  };
+
+  // As luzes das receitas (o poste de tocha, a fogueira, a lanterna), no mundo.
+  const luzes: LuzDoCenario[] = [];
+  for (const it of itens) {
+    const l = RECEITAS.get(it.nome)?.luz;
+    if (!l) continue;
+    const [lx, ly, lz] = l.p;
+    luzes.push({ x: it.x + 0.5 + lx * it.escala, y: it.y + 0.5 + lz * it.escala, z: altura(it.x, it.y) + ly * it.escala, cor: l.cor, forca: l.forca });
+  }
+
+  const porLinha = Math.ceil(fase.largura / BLOCO);
+  const blocos = new Map<number, { itens: ItemDoCenario[]; objetos: THREE.Object3D[] | null }>();
+  for (const it of itens) {
+    const k = Math.floor(it.y / BLOCO) * porLinha + Math.floor(it.x / BLOCO);
+    const b = blocos.get(k) ?? { itens: [], objetos: null };
+    b.itens.push(it);
+    blocos.set(k, b);
+  }
+  let instancias = 0;
+  const matriz = new THREE.Matrix4();
+  const giro = new THREE.Quaternion();
+  const eixoY = new THREE.Vector3(0, 1, 0);
+  const posicao = new THREE.Vector3();
+  const escala = new THREE.Vector3();
+
+  const montar = (b: { itens: ItemDoCenario[]; objetos: THREE.Object3D[] | null }) => {
+    const porModelo = new Map<string, ItemDoCenario[]>();
+    for (const it of b.itens) porModelo.set(it.nome, [...(porModelo.get(it.nome) ?? []), it]);
+    const objetos: THREE.Object3D[] = [];
+    for (const [nome, lista] of porModelo) {
+      const m = modelo(nome);
+      if (!m) continue;
+      if (m.tipo === 'placa') {
+        for (const it of lista) {
+          const s = new THREE.Sprite(m.material);
+          s.center.set(m.centroX, m.centroY);
+          s.scale.set(m.largura * it.escala, m.altura * it.escala, 1);
+          s.position.set(it.x + 0.5, altura(it.x, it.y), it.y + 0.5);
+          grupo.add(s);
+          objetos.push(s);
+        }
+        continue;
+      }
+      for (const parte of m.partes) {
+        const im = new THREE.InstancedMesh(parte.geometria, parte.material, lista.length);
+        im.castShadow = sombras && parte.sombra;
+        im.receiveShadow = sombras;
+        lista.forEach((it, i) => {
+          posicao.set(it.x + 0.5, altura(it.x, it.y), it.y + 0.5);
+          giro.setFromAxisAngle(eixoY, GIRA.test(nome) ? hash(it.x, it.y, 7) * Math.PI * 2 : 0);
+          escala.setScalar(it.escala);
+          im.setMatrixAt(i, matriz.compose(posicao, giro, escala));
+        });
+        im.instanceMatrix.needsUpdate = true;
+        im.computeBoundingSphere();
+        grupo.add(im);
+        objetos.push(im);
+        instancias += lista.length;
+      }
+    }
+    b.objetos = objetos;
+  };
+  const soltar = (b: { itens: ItemDoCenario[]; objetos: THREE.Object3D[] | null }) => {
+    for (const o of b.objetos ?? []) {
+      grupo.remove(o);
+      if (o instanceof THREE.InstancedMesh) {
+        instancias -= o.count;
+        o.dispose();
+      }
+    }
+    b.objetos = null;
+  };
+
+  return {
+    luzes,
+    atualizar: ([x0, y0, x1, y1]) => {
+      let montados = 0;
+      for (const [k, b] of blocos) {
+        const cx0 = (k % porLinha) * BLOCO;
+        const cy0 = Math.floor(k / porLinha) * BLOCO;
+        const perto = (f: number) => cx0 + BLOCO > x0 - f && cx0 < x1 + f && cy0 + BLOCO > y0 - f && cy0 < y1 + f;
+        if (!b.objetos && perto(BLOCO / 2) && montados < 2) {
+          montar(b);
+          montados++;
+        } else if (b.objetos && !perto(BLOCO * 3)) soltar(b);
+      }
+    },
+    contagem: () => ({ blocos: [...blocos.values()].filter((b) => b.objetos).length, instancias }),
+    destruir: () => {
+      for (const b of blocos.values()) soltar(b);
+      for (const m of modelos.values()) {
+        if (m.tipo === 'placa') {
+          m.material.map?.dispose();
+          m.material.dispose();
+        } else for (const p of m.partes) p.geometria.dispose();
+      }
+      cena.remove(grupo);
+    },
+  };
+}

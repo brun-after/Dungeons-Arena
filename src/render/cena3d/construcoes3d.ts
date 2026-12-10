@@ -1,0 +1,192 @@
+// As construções da cena 3D (protótipo, 09/12/2026, D-220): as paredes (as mesmas placas de render/paredes-iso.ts,
+// `placasDaParede`), as fachadas das estruturas (`retangulosDeFachada`, render/estruturas-iso.ts) e os telhados de
+// duas águas (`fase.telhados`, o fade de render/telhados-iso.ts). As paredes e as fachadas de cada bloco de 16×16
+// células são uma geometria só, com a pedra do tema; os telhados, uma malha cada (somem com o jogador perto ou dentro).
+// Fica de fora do protótipo: o esmaecer das paredes da sala, o estilo de cada fachada (ameias, torre) e as placas dos
+// prédios.
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Fase, Telhado } from '../../world/fase';
+import { relevoDaFase } from '../relevo-tela';
+import { placasDaParede } from '../paredes-iso';
+import { retangulosDeFachada } from '../estruturas-iso';
+import { alfaDoTelhado } from '../telhados-iso';
+import { alturaDaParede, COS_ELEVACAO, unidadesPorNivel } from './escala';
+
+const BLOCO = 16;
+// As cores dos telhados de render/telhados-iso.ts, mais escuras (a luz do sol soma por cima; na cena 2D é a cor final).
+const CORES_TELHADO: Readonly<Record<Telhado['estilo'], number>> = { telha: 0x4a2418, palha: 0x372e22, ardosia: 0x262e38, toldo: 0x6e2620, cobre: 0x325e50 };
+/** A pedra repete a cada 2 células (como as faces da cena 2D). */
+const CELULAS_POR_TEXTURA = 2;
+
+export interface Construcoes3d {
+  atualizar: (vista: readonly [number, number, number, number], jogador: { x: number; y: number } | null) => void;
+  /** Põe a pedra do tema nas paredes (chega depois das texturas do solo). */
+  pedra: (imagem: TexImageSource | null) => void;
+  destruir: () => void;
+}
+
+/** Uma caixa de (x0, y0) a (x1, y1) na grade, do chão `h0` até `h1`, com a UV da pedra pelo mundo. */
+function caixa(x0: number, y0: number, x1: number, y1: number, h0: number, h1: number): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(x1 - x0, h1 - h0, y1 - y0).toNonIndexed();
+  g.translate((x0 + x1) / 2, (h0 + h1) / 2, (y0 + y1) / 2);
+  const p = g.getAttribute('position');
+  const n = g.getAttribute('normal');
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < p.count; i++) {
+    const px = p.getX(i);
+    const py = p.getY(i);
+    const pz = p.getZ(i);
+    // A face voltada para x corre ao longo de z; a voltada para z, ao longo de x; o topo, no plano.
+    const ny = Math.abs(n.getY(i));
+    const nx = Math.abs(n.getX(i));
+    const u = ny > 0.5 ? px : nx > 0.5 ? pz : px;
+    const v = ny > 0.5 ? pz : py;
+    uv.setXY(i, u / CELULAS_POR_TEXTURA, v / CELULAS_POR_TEXTURA);
+  }
+  return g;
+}
+
+/** O telhado de duas águas sobre o retângulo, com a cumeeira no lado mais comprido. */
+function telhado(t: Telhado, base: number): THREE.BufferGeometry {
+  const x0 = t.x;
+  const y0 = t.y;
+  const x1 = t.x + t.largura;
+  const y1 = t.y + t.altura;
+  const beiral = 0.15;
+  const alto = Math.min(t.largura, t.altura) * 0.45;
+  const aoLongoDeX = t.largura >= t.altura;
+  const v: number[] = [];
+  const tri = (a: number[], b: number[], c: number[]) => v.push(...a, ...b, ...c);
+  const [ax0, ay0, ax1, ay1] = [x0 - beiral, y0 - beiral, x1 + beiral, y1 + beiral];
+  if (aoLongoDeX) {
+    const ym = (y0 + y1) / 2;
+    const c0 = [ax0, base + alto, ym];
+    const c1 = [ax1, base + alto, ym];
+    const n0 = [ax0, base, ay0];
+    const n1 = [ax1, base, ay0];
+    const s0 = [ax0, base, ay1];
+    const s1 = [ax1, base, ay1];
+    tri(n0, c0, c1); tri(n0, c1, n1); tri(s0, s1, c1); tri(s0, c1, c0);
+    tri([x0, base, y0], [x0, base, y1], [x0, base + alto, ym]); tri([x1, base, y0], [x1, base + alto, ym], [x1, base, y1]);
+  } else {
+    const xm = (x0 + x1) / 2;
+    const c0 = [xm, base + alto, ay0];
+    const c1 = [xm, base + alto, ay1];
+    const o0 = [ax0, base, ay0];
+    const o1 = [ax0, base, ay1];
+    const l0 = [ax1, base, ay0];
+    const l1 = [ax1, base, ay1];
+    tri(o0, o1, c1); tri(o0, c1, c0); tri(l0, c0, c1); tri(l0, c1, l1);
+    tri([x0, base, y0], [xm, base + alto, y0], [x1, base, y0]); tri([x0, base, y1], [x1, base, y1], [xm, base + alto, y1]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+export function criarConstrucoes3d(cena: THREE.Scene, fase: Fase, pxPorNivel: number, alturaParede: number, perto: number, sombras: boolean): Construcoes3d {
+  const relevo = relevoDaFase(fase);
+  const u = unidadesPorNivel(pxPorNivel);
+  const base = (x: number, y: number) => (relevo?.celulas[y * fase.largura + x] ?? 0) * u;
+  const hParede = alturaDaParede(alturaParede);
+  const grupo = new THREE.Group();
+  grupo.name = 'construcoes-3d';
+  cena.add(grupo);
+  const material = new THREE.MeshLambertMaterial({ color: 0x9a948a });
+  // As fachadas de cada bloco entram na geometria do bloco do canto delas.
+  const porLinha = Math.ceil(fase.largura / BLOCO);
+  const fachadas = new Map<number, THREE.BufferGeometry[]>();
+  for (const r of retangulosDeFachada(fase)) {
+    const largura = r.x1 - r.x0 + 1;
+    const fundo = r.y1 - r.y0 + 1;
+    // A mesma altura da cena 2D (px de tela) em unidades.
+    const h = Math.min(5.5, 1.2 + Math.min(largura, fundo) * 0.45) / COS_ELEVACAO;
+    const b0 = base(r.x0, r.y0);
+    const k = Math.floor(r.y0 / BLOCO) * porLinha + Math.floor(r.x0 / BLOCO);
+    fachadas.set(k, [...(fachadas.get(k) ?? []), caixa(r.x0, r.y0, r.x1 + 1, r.y1 + 1, b0, b0 + h)]);
+  }
+  const blocos = new Map<number, THREE.Mesh | null>();
+  const montar = (bx: number, by: number): THREE.Mesh | null => {
+    const geos: THREE.BufferGeometry[] = [...(fachadas.get(by * porLinha + bx) ?? [])].map((g) => g.clone());
+    for (let y = by * BLOCO; y < Math.min(fase.altura, (by + 1) * BLOCO); y++) {
+      for (let x = bx * BLOCO; x < Math.min(fase.largura, (bx + 1) * BLOCO); x++) {
+        const h0 = base(x, y);
+        for (const p of placasDaParede(fase, x, y)) geos.push(caixa(x + p.x0, y + p.y0, x + p.x1, y + p.y1, h0 - 0.2, h0 + hParede));
+      }
+    }
+    if (geos.length === 0) return null;
+    const g = mergeGeometries(geos, false);
+    for (const x of geos) x.dispose();
+    g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, material);
+    m.castShadow = sombras;
+    m.receiveShadow = sombras;
+    m.matrixAutoUpdate = false;
+    grupo.add(m);
+    return m;
+  };
+  const telhados = (fase.telhados ?? []).map((t) => {
+    const b = base(Math.min(fase.largura - 1, t.x + Math.floor(t.largura / 2)), Math.min(fase.altura - 1, t.y + Math.floor(t.altura / 2)));
+    const mat = new THREE.MeshLambertMaterial({ color: CORES_TELHADO[t.estilo], side: THREE.DoubleSide, transparent: true });
+    const m = new THREE.Mesh(telhado(t, b + hParede), mat);
+    m.castShadow = sombras;
+    m.matrixAutoUpdate = false;
+    grupo.add(m);
+    return { t, m, mat };
+  });
+  return {
+    atualizar: ([x0, y0, x1, y1], jogador) => {
+      let montados = 0;
+      for (let by = 0; by * BLOCO < fase.altura; by++) {
+        for (let bx = 0; bx * BLOCO < fase.largura; bx++) {
+          const k = by * porLinha + bx;
+          const cx0 = bx * BLOCO;
+          const cy0 = by * BLOCO;
+          const pertoDe = (f: number) => cx0 + BLOCO > x0 - f && cx0 < x1 + f && cy0 + BLOCO > y0 - f && cy0 < y1 + f;
+          if (!blocos.has(k) && pertoDe(BLOCO / 2) && montados < 2) {
+            blocos.set(k, montar(bx, by));
+            montados++;
+          } else if (blocos.has(k) && !pertoDe(BLOCO * 3)) {
+            const m = blocos.get(k);
+            if (m) {
+              grupo.remove(m);
+              m.geometry.dispose();
+            }
+            blocos.delete(k);
+          }
+        }
+      }
+      for (const { t, m, mat } of telhados) {
+        const a = alfaDoTelhado(t, jogador, perto);
+        mat.opacity = a;
+        mat.depthWrite = a > 0.95;
+        m.visible = a > 0.02;
+      }
+    },
+    pedra: (imagem) => {
+      if (!imagem) return;
+      const t = new THREE.Texture(imagem);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.needsUpdate = true;
+      material.map = t;
+      material.color.setHex(0xffffff);
+      material.needsUpdate = true;
+    },
+    destruir: () => {
+      for (const m of blocos.values()) m?.geometry.dispose();
+      for (const { m, mat } of telhados) {
+        m.geometry.dispose();
+        mat.dispose();
+      }
+      for (const lista of fachadas.values()) for (const g of lista) g.dispose();
+      material.map?.dispose();
+      material.dispose();
+      cena.remove(grupo);
+    },
+  };
+}

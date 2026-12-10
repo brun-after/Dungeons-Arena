@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { build } from 'esbuild';
 import { RECEITAS } from './receitas';
-import { RECEITAS_CENARIO } from './receitas-cenario';
+import { RECEITAS_CENARIO } from '../../src/render/procedural/receitas-cenario';
 import type { Modelos, Saida, SaidaPeca } from './pagina';
 import { conteudoOficial } from '../../src/core/conteudo';
 import { reinoDoConteudo } from '../../src/mundo/reino';

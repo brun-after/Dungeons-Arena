@@ -3,27 +3,10 @@
 // células: x para a direita-baixo da tela, z para a esquerda-baixo, y para cima. A origem é o centro da célula, no chão
 // (a âncora dos pés no jogo). `giro` em graus em volta do eixo vertical.
 
-export interface Peca {
-  m: string;
-  p?: [number, number, number];
-  giro?: number;
-  escala?: number;
-  /** Escala diferente por eixo (x, y, z), por cima de `escala`. */
-  estica?: [number, number, number];
-  /** Multiplica a cor do material (tingir a pedra, a madeira). */
-  cor?: number;
-  /** A pose: o nome da animação e o ponto dela (0 a 1). */
-  animacao?: { nome: string; t: number };
-}
-
-export interface Receita {
-  nome: string;
-  pecas: Peca[];
-  giro?: number;
-  exposicao?: number;
-  /** Uma luz pontual (vela, brasa) na própria receita. */
-  luz?: { cor: number; forca: number; p: [number, number, number] };
-}
+// 09/12/2026 (D-220): os tipos da receita foram para src/render/procedural/receita.ts (a cena 3D monta as receitas
+// do cenário no jogo).
+export type { Peca, Receita } from '../../src/render/procedural/receita';
+import type { Receita } from '../../src/render/procedural/receita';
 
 const VELA = 0xffb060;
 

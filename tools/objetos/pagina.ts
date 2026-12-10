@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonarComEsqueleto } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Receita } from './receitas';
-import { modeloProcedural } from './procedurais';
+import { modeloProcedural } from '../../src/render/procedural/procedurais';
 import { montarPeca } from './descidas';
 import type { Escadaria } from '../../src/world/escadaria';
 

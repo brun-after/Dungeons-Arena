@@ -1,0 +1,92 @@
+// A região do Mundo montada na página, sem servidor (09/12/2026, D-220: saiu de bench/mundo-local.ts para servir
+// também à cena 3D do protótipo, bench/mundo-3d.ts). Os dois benches usam a mesma geração, o mesmo jogador, a mesma
+// simulação e o mesmo passeio: só quem desenha muda.
+
+import { conteudoOficial, modoPorId } from '../core/conteudo';
+import type { Comando, ComandoDoTick } from '../core/comandos';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { EstadoJogo } from '../core/estado';
+import { simular, type EventoSimulacao } from '../core/simulacao';
+import type { Entidade } from '../entities/entidade';
+import { criarJogador } from '../entities/fabrica';
+import { lerLugar, montarLugar } from '../mundo/lugares';
+import { reinoDoConteudo } from '../mundo/reino';
+import { passavel } from '../world/fase';
+
+export interface MundoLocal {
+  regiao: string;
+  classeId: string;
+  ctx: ContextoSimulacao;
+  estado: EstadoJogo;
+  jogador: Entidade;
+  fila: Comando[];
+  /** Um passo da simulação (com os comandos da fila e o passeio, se pedido); os eventos saem em `aoEvento`. */
+  passo: (dtMs: number, aoEvento: (ev: EventoSimulacao) => void) => void;
+}
+
+/** Raio (células) e velocidade (células/s) do passeio: uma volta em torno do ponto de partida. */
+const RAIO_PASSEIO = 9;
+const VEL_PASSEIO = 3.5;
+
+/**
+ * Monta a região de `?regiao=` (ou o lugar de `&lugar=`) com o jogador no ponto pedido; `&tocha=1` acende a tocha e
+ * `&passeio=1` faz o jogador dar voltas em torno da partida (a câmera passa por chão e cenário novos), sem colisão,
+ * como a rota de bench/mundo-rota.ts. Null se a região não existe.
+ */
+export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
+  const conteudo = conteudoOficial();
+  const reino = reinoDoConteudo(conteudo);
+  const id = params.get('regiao') ?? 'vila_do_centro';
+  const regiao = reino.regioes.find((r) => r.id === id) ?? reino.regioes[0];
+  if (!regiao) return null;
+  const pedido = lerLugar(reino, params.get('lugar'));
+  const { ctx, estado } = montarLugar(conteudo, reino, pedido && pedido.tipo !== 'mundo' ? pedido : { tipo: 'regiao', regiao }, modoPorId(conteudo, 'mundo'));
+  const classe = conteudo.classes.get(params.get('classe') ?? 'guerreiro') ?? [...conteudo.classes.values()][0];
+  if (!classe) return null;
+  const chegada = ctx.fase.spawns[0] ?? { x: 2, y: 2 };
+  let x = Number(params.get('x') ?? chegada.x);
+  let y = Number(params.get('y') ?? chegada.y);
+  // O ponto pedido pode cair na rocha ou na água: o chão andável mais perto.
+  if (!passavel(ctx.fase, x, y)) {
+    let melhor = chegada;
+    let dist = Infinity;
+    for (let j = 0; j < ctx.fase.altura; j++) for (let i = 0; i < ctx.fase.largura; i++) {
+      const d = Math.hypot(i - x, j - y);
+      if (d < dist && passavel(ctx.fase, i, j)) {
+        dist = d;
+        melhor = { x: i, y: j };
+      }
+    }
+    ({ x, y } = melhor);
+  }
+  const jogador = criarJogador(classe, 'local', x, y, ctx.balance);
+  // Marco 43 (D-177): `&tocha=1` acende a tocha (para ver a tocha portada e a luz dela sem o item).
+  if (params.get('tocha') === '1') jogador.efeitos.push({ tipo: 'tocha', ateTick: 10_000_000, origemId: jogador.id, valor: 0, pct: 0, proximoTick: 0, interno: null, ref: null, inicioTick: 0, acumulos: 1 });
+  estado.entidades.push(jogador);
+  const fila: Comando[] = [];
+  const passeio = params.get('passeio') === '1';
+  const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };
+  let angulo = 0;
+  const eventos: EventoSimulacao[] = [];
+  return {
+    regiao: regiao.id,
+    classeId: classe.id,
+    ctx,
+    estado,
+    jogador,
+    fila,
+    passo: (dtMs, aoEvento) => {
+      eventos.length = 0;
+      const comandos: ComandoDoTick[] = fila.splice(0).map((cmd) => ({ tick: estado.tick, entidadeId: jogador.id, cmd }));
+      simular(estado, ctx, comandos, eventos, dtMs);
+      if (passeio) {
+        angulo += (VEL_PASSEIO * dtMs) / 1000 / RAIO_PASSEIO;
+        jogador.px = centro.x + Math.cos(angulo) * RAIO_PASSEIO;
+        jogador.py = centro.y + Math.sin(angulo) * RAIO_PASSEIO;
+        jogador.x = Math.round(jogador.px);
+        jogador.y = Math.round(jogador.py);
+      }
+      for (const ev of eventos) aoEvento(ev);
+    },
+  };
+}

@@ -1,0 +1,129 @@
+// Os modelos em tempo real (marco 37 e seguintes): cada classe, fera, chefe e skin com o GLB (ou a geometria), a
+// altura, os clipes e a veste. Saiu de palco-vivo.ts em 09/12/2026 (D-220), com o pedido do quadro, para o elenco
+// (elenco-vivo.ts) servir ao atlas do palco vivo e à cena 3D do protótipo. Ali, as criaturas de Filo também entram
+// pela chave `filo:<modelo>` (só a cena 3D pede).
+
+import * as THREE from 'three';
+import { assar, CLIPES_DA_FERA, FERAS_VIVAS, type Fera } from './feras-vivas';
+import type { AparenciaEquipada } from '../../entities/entidade';
+import type { EstadoPersonagem } from '../quadros-personagem';
+import type { PecaDeArmadura } from '../equipamento-3d';
+import type { PecaSombria } from './armaduras-sombrias';
+import type { Realce } from './vestes-vivas';
+import { CHEFES, CHEFES_DE_GEOMETRIA } from './chefes-vivos';
+import { PROCS_FILO } from './filo';
+import { SKINS_VIVAS } from './skins-vivas';
+import { skinPorId } from '../../entities/skins';
+
+export const URLS_DOS_MODELOS = import.meta.glob<string>('../../assets/modelos/*.glb', { query: '?url', import: 'default' });
+
+/**
+ * Cada modelo em tempo real: o GLB, a altura (células), a largura, as animações de cada estado (clipes da UAL) e,
+ * nos chefes, a veste fixa e a arma deles.
+ */
+export interface Classe {
+  glb: string;
+  altura: number;
+  largura: number;
+  clipes: Record<'parado' | 'andar' | 'golpe' | 'conjurar' | 'morte', string>;
+  veste: ((ossos: { get(nome: string): THREE.Bone | undefined }) => PecaSombria) | null;
+  arma: { modelo: string; grau: number } | null;
+  tingir?: Readonly<Record<string, number>> | undefined;
+  /** 06/11/2026: o corpo acima do chão (anda no ar) e o ciclo do andar mais longo (cada passo cobre `passada` vezes o chão). */
+  elevacao?: number | undefined;
+  passada?: number | undefined;
+  /** 22/11/2026: voa em vez de andar (skins-vivas.ts `voo`). */
+  voo?: boolean | undefined;
+  /** Marco 40 (13/11/2026, D-165): as feras de geometria (o lobo e o urso do Aventureiro), sem GLB: o corpo e os clipes assados. */
+  proc?: (() => { grupo: THREE.Object3D; animacoes: THREE.AnimationClip[] }) | undefined;
+}
+export const HUMANO: Classe['clipes'] = { parado: 'Idle_Loop', andar: 'Walk_Loop', golpe: 'Sword_Attack', conjurar: 'Spell_Simple_Shoot', morte: 'Death01' };
+const MAGIA: Classe['clipes'] = { ...HUMANO, golpe: 'Spell_Simple_Shoot' };
+/** Marco 40 (D-165): o lobo e o urso do Aventureiro, de geometria (feras-vivas.ts), com os clipes assados. Marco 45 (D-182):
+ * e os chefes de geometria de Filo. */
+const CLIPES_FERA: Classe['clipes'] = { parado: CLIPES_DA_FERA.parado, andar: CLIPES_DA_FERA.andar, golpe: CLIPES_DA_FERA.golpe, conjurar: CLIPES_DA_FERA.conjurar, morte: CLIPES_DA_FERA.morte };
+const deFera = (altura: number, criar: () => Fera): Classe => ({
+  glb: '', altura, largura: 1, veste: null, arma: null, clipes: CLIPES_FERA, proc: () => { const fera = criar(); return { grupo: fera.grupo, animacoes: assar(fera) }; },
+});
+const FERAS: Record<string, Classe> = Object.fromEntries(Object.entries(FERAS_VIVAS).map(([nome, criar]) => [nome, deFera(nome === 'urso_companheiro' ? 1.2 : 0.95, criar)]));
+/** As alturas e os clipes como nas receitas do atlas (tools/sprites/receitas.ts). */
+const classe = (glb: string, altura: number, clipes: Classe['clipes']): Classe => ({ glb, altura, largura: 1, clipes, veste: null, arma: null });
+export const CLASSES: Record<string, Classe> = {
+  guerreiro: classe('guerreiro', 1.14, { ...HUMANO, parado: 'Sword_Idle' }),
+  mago: classe('mago', 1.12, MAGIA),
+  arqueiro: classe('arqueiro', 1.08, MAGIA),
+  necromante: classe('necromante', 1.14, MAGIA),
+  aventureiro: classe('aventureiro', 1.12, HUMANO),
+  alquimista: classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }),
+  ...FERAS,
+  // Marco 45 (16/11/2026, D-182): os chefes de geometria de Filo (os dragões e a Mãe-Colmeia).
+  ...Object.fromEntries(Object.entries(CHEFES_DE_GEOMETRIA).flatMap(([preset, modelo]) => { const c = PROCS_FILO[modelo]; return c ? [[`chefe:${preset}`, deFera(c.altura, c.criar)]] : []; })),
+  // Os chefes humanoides (chefes-vivos.ts), pela chave `chefe:<preset>`.
+  ...Object.fromEntries(Object.entries(CHEFES).map(([preset, c]) => [`chefe:${preset}`, {
+    glb: c.glb, altura: c.altura, largura: c.largura ?? 1, clipes: { ...HUMANO, parado: c.parado, golpe: c.golpe }, veste: c.veste, arma: c.arma, tingir: c.tingir,
+  } satisfies Classe])),
+};
+// As skins (skins-vivas.ts). 22/11/2026: quem voa (`voo`) fica com as pernas paradas no andar, no ritmo da pose parada.
+// 09/12/2026 (D-220): as criaturas de Filo pela chave `filo:<modelo>` (a cena 3D do protótipo; o jogo não pede).
+for (const [modelo, c] of Object.entries(PROCS_FILO)) CLASSES[`filo:${modelo}`] ??= deFera(c.altura, c.criar);
+for (const [id, k] of Object.entries(SKINS_VIVAS)) {
+  const base = CLASSES[k.classe];
+  const clipes = base && k.voo ? { ...base.clipes, andar: base.clipes.parado } : base?.clipes;
+  if (base && clipes) CLASSES[`skin:${id}`] = { ...base, clipes, altura: k.altura, largura: k.largura ?? base.largura, elevacao: k.elevacao, passada: k.voo ? 880 / 760 : k.passada, voo: k.voo, veste: k.veste, arma: k.arma };
+}
+/** A chave do palco da skin (só se existir o modelo e a skin for da classe), ou null. */
+export function chaveDaSkin(skin: string | null | undefined, classe: string): string | null {
+  // Só no servidor de desenvolvimento: `&skin=<id>` veste a skin no jogador da classe dela, para revisar o visual.
+  skin ||= import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('skin') : null;
+  if (!skin) return null;
+  const k = Object.hasOwn(SKINS_VIVAS, skin) ? SKINS_VIVAS[skin] : undefined;
+  return k?.classe === classe && skinPorId(skin)?.classe === classe ? `skin:${skin}` : null;
+}
+/** A chave do modelo em tempo real do chefe (o preset), se houver. */
+export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CHEFES, preset) || Object.hasOwn(CHEFES_DE_GEOMETRIA, preset) ? `chefe:${preset}` : null);
+export const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
+
+export interface PedidoVivo {
+  grauDoApoio?: number;
+  desenhos?: AparenciaEquipada['desenhos'];
+  acabamentos?: AparenciaEquipada['acabamentos'];
+  id: string;
+  modelo: string;
+  /** As peças vestidas (marco 46: `<propósito>.<estilo>.<marca>.<grau>`), o realce delas e as armas de cada mão. */
+  pecas: Partial<Record<PecaDeArmadura, string>>;
+  realce?: Realce | undefined;
+  arma: { modelo: string; grau: number } | null;
+  secundaria: { modelo: string; grau: number } | null;
+  estado: EstadoPersonagem;
+  /** Relógio dos ciclos (ms), a fração do golpe (0 a 1) e o tempo desde a queda (ms). */
+  tempoMs: number;
+  fracao: number;
+  /** O rumo na grade (rad, de +x para +y). */
+  angulo: number;
+  /** Marco 37 (05/11/2026): o tempo do golpe (quadros-personagem.ts progressoDoGolpe) e a variação dele. */
+  golpe?: { preparo: number | null; desdeMs: number | null; comPreparo: boolean; variacao: number; habilidade?: string | undefined; esquerda?: boolean } | undefined;
+}
+
+/** O clipe só com as faixas dos ossos que passam no teste (o passo nas pernas, o golpe no resto). */
+/**
+ * Marco 37 (05/11/2026): o golpe no lugar. As espadadas da UAL avançam o corpo (o passo do bote); o jogo já move a
+ * entidade, então a bacia e a raiz ficam no ponto do primeiro quadro no chão (a altura continua: a base baixa do golpe).
+ */
+export function noLugar(c: THREE.AnimationClip): THREE.AnimationClip {
+  for (const t of c.tracks) {
+    const [osso, prop] = t.name.split('.');
+    if (prop !== 'position' || !/^(root|pelvis)$/i.test(osso ?? '')) continue;
+    const v = t.values;
+    const x0 = v[0] ?? 0, z0 = v[2] ?? 0;
+    for (let i = 0; i < v.length; i += 3) {
+      v[i] = x0;
+      v[i + 2] = z0;
+    }
+  }
+  return c;
+}
+
+export function recortar(c: THREE.AnimationClip, pernas: boolean): THREE.AnimationClip {
+  const faixas = c.tracks.filter((t) => OSSOS_DAS_PERNAS.test(t.name.split('.')[0] ?? '') === pernas);
+  return new THREE.AnimationClip(`${c.name}:${pernas ? 'pernas' : 'tronco'}`, c.duration, faixas);
+}
