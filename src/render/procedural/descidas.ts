@@ -6,11 +6,11 @@
 // As partes: `chao` (debaixo de quem anda), `frente` (a parede do lado de quem olha, que tapa quem desce) e `fachada`.
 
 import * as THREE from 'three';
-import { escadariaDaEntrada } from '../../src/mundo/entradas';
-import type { Reino } from '../../src/mundo/reino';
-import { BALANCE_PADRAO } from '../../src/core/contexto';
-import type { Escadaria } from '../../src/world/escadaria';
-import { ladoDaFrente, nomeDaPeca, pegadaDaPeca, tipoDePeca } from '../../src/world/pecas-de-descida';
+import { escadariaDaEntrada } from '../../mundo/entradas';
+import type { Reino } from '../../mundo/reino';
+import { BALANCE_PADRAO } from '../../core/contexto';
+import type { Escadaria } from '../../world/escadaria';
+import { ladoDaFrente, nomeDaPeca, pegadaDaPeca, tipoDePeca } from '../../world/pecas-de-descida';
 import { alvenaria, arco, balaustre, caixaMundo, Montagem, NIVEL, PAREDE, Quadro, rng, rochedo, viga, type Parte } from './descidas-pecas';
 
 const PEDRA = { degrau: 0x8a8174, corpo: 0x5e574e, parede: 0x7b7366, arco: 0x968c7c, balaustre: 0xa39886 } as const;

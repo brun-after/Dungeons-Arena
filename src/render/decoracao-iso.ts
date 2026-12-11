@@ -17,7 +17,7 @@ import { desenharDecoracao, desenharPilar } from './decoracao';
 import { varianteEmPassos, type PintorDeDesenhos } from './pintura';
 import { profundidade, type Projecao } from './projecao';
 import { paletaDe } from './terreno';
-import type { ObjetosPreRenderizados } from './objetos-3d';
+import { ehObjeto3d, type ObjetosPreRenderizados } from './objetos-3d';
 
 const P = CELULA_PX;
 /** O pilar fica 1,5 vez mais alto que o desenho de cima (a base em 0,85 da célula: cerca de 1 célula de altura). */
@@ -79,7 +79,9 @@ function desenharItem(g: Graphics, item: Item, p: Projecao, paleta: PaletaTema, 
  * Marco 31 (D-130): o item como sprite repintado, com a sombra num Graphics por baixo. Ajuste de 31/10/2026: o que tem
  * modelo 3D pré-renderizado (render/objetos-3d.ts: barril, caixote, vaso, livros, vela, estante, coluna…) usa ele.
  */
-function itemPintado(c: Container, item: Item, p: Projecao, paleta: PaletaTema, pilar: TipoPilar, pintor: PintorDeDesenhos, chavePaleta: string, modelos: ObjetosPreRenderizados | null): void {
+function itemPintado(c: Container, item: Item, p: Projecao, paleta: PaletaTema, pilar: TipoPilar, pintor: PintorDeDesenhos, chavePaleta: string, modelos: ObjetosPreRenderizados | null, pularModelos: boolean): void {
+  // D-221: com o mundo em 3D, o que tem modelo pré-renderizado fica de pé lá (render/cena3d/enfeites3d.ts).
+  if (pularModelos && (item.tipo === 'pilar' ? ehObjeto3d(pilar) : !ehDecoracaoDeParede(item.d.tipo) && ehObjeto3d(item.d.tipo))) return;
   const sombra = new Graphics();
   c.addChild(sombra);
   const modelo = (nome: string, x: number, y: number): boolean => {
@@ -130,7 +132,7 @@ function itemPintado(c: Container, item: Item, p: Projecao, paleta: PaletaTema, 
   c.addChild(sp);
 }
 
-export function criarDecoracaoIso(camada: Container, fase: Fase, tema: Tema | null, p: Projecao, pular: ReadonlySet<string> = new Set(), pintor: PintorDeDesenhos | null = null, modelos: ObjetosPreRenderizados | null = null): DecoracaoIso {
+export function criarDecoracaoIso(camada: Container, fase: Fase, tema: Tema | null, p: Projecao, pular: ReadonlySet<string> = new Set(), pintor: PintorDeDesenhos | null = null, modelos: ObjetosPreRenderizados | null = null, pularModelos = false): DecoracaoIso {
   const paleta = tema?.paleta ?? paletaDe(fase.matizGraus);
   const pilar: TipoPilar = tema?.pilar ?? 'coluna';
   const chavePaleta = tema?.id ?? `matiz${fase.matizGraus}`;
@@ -139,7 +141,7 @@ export function criarDecoracaoIso(camada: Container, fase: Fase, tema: Tema | nu
     const g = pintor ? new Container() : new Graphics();
     // Os enfeites de trás da diagonal primeiro (o x maior fica mais à direita, na mesma altura).
     for (const item of itens) {
-      if (pintor) itemPintado(g, item, p, paleta, pilar, pintor, chavePaleta, modelos);
+      if (pintor) itemPintado(g, item, p, paleta, pilar, pintor, chavePaleta, modelos, pularModelos);
       else if (g instanceof Graphics) desenharItem(g, item, p, paleta, pilar);
     }
     g.zIndex = profundidade(p, d, 0) - 0.005;

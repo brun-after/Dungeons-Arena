@@ -20,12 +20,17 @@ const DEBOUNCE_RESIZE_MS = 150;
  * uma cena criou e não soltou sai da placa pelo coletor do Pixi (um minuto sem uso).
  */
 const GUARDADOS_MAX = 2;
-const guardados: Application[] = [];
+const guardados: { app: Application; transparente: boolean }[] = [];
 
-async function obterApp(host: HTMLElement, resolucao: number): Promise<Application> {
+/**
+ * `transparente` (10/12/2026, D-221): o contexto WebGL nasce com alfa (o fundo do Pixi deixa ver a cena 3D embaixo);
+ * o alfa do contexto só se escolhe ao criar, então a guarda separa os dois tipos.
+ */
+async function obterApp(host: HTMLElement, resolucao: number, transparente: boolean): Promise<Application> {
   const largura = Math.max(1, host.clientWidth);
   const altura = Math.max(1, host.clientHeight);
-  const guardado = guardados.pop();
+  const i = guardados.findIndex((g) => g.transparente === transparente);
+  const guardado = i >= 0 ? guardados.splice(i, 1)[0]?.app : undefined;
   if (guardado) {
     guardado.renderer.resize(largura, altura, resolucao);
     return guardado;
@@ -35,6 +40,7 @@ async function obterApp(host: HTMLElement, resolucao: number): Promise<Applicati
     width: largura,
     height: altura,
     background: '#14121a',
+    backgroundAlpha: transparente ? 0 : 1,
     resolution: resolucao,
     autoDensity: true,
     antialias: false,
@@ -46,10 +52,10 @@ async function obterApp(host: HTMLElement, resolucao: number): Promise<Applicati
 }
 
 /** Devolve o Application à guarda (sem nada no palco e fora da página), ou o destrói se a guarda está cheia. */
-function devolverApp(app: Application): void {
+function devolverApp(app: Application, transparente: boolean): void {
   for (const filho of app.stage.removeChildren()) filho.destroy({ children: true });
   app.canvas.remove();
-  if (guardados.length < GUARDADOS_MAX) guardados.push(app);
+  if (guardados.length < GUARDADOS_MAX) guardados.push({ app, transparente });
   else app.destroy({ removeView: true }, { children: true });
 }
 
@@ -90,8 +96,8 @@ export interface Palco {
   destruir: () => void;
 }
 
-export async function criarPalco(host: HTMLElement): Promise<Palco> {
-  const app = await obterApp(host, Math.min(window.devicePixelRatio || 1, TETO_DPR));
+export async function criarPalco(host: HTMLElement, transparente = false): Promise<Palco> {
+  const app = await obterApp(host, Math.min(window.devicePixelRatio || 1, TETO_DPR), transparente);
   app.ticker.stop();
   host.append(app.canvas);
 
@@ -168,7 +174,7 @@ export async function criarPalco(host: HTMLElement): Promise<Palco> {
       observador.disconnect();
       window.removeEventListener('resize', redimensionar);
       window.removeEventListener('orientationchange', redimensionar);
-      devolverApp(app);
+      devolverApp(app, transparente);
     },
   };
 }

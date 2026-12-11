@@ -1,4 +1,6 @@
-// A comparação da cena 2D (Pixi + palco vivo) com o protótipo da cena inteira em three.js (09/12/2026, D-220):
+// A comparação da cena 2D (Pixi + palco vivo) com o jogo com o mundo em 3D (10/12/2026, D-221; o protótipo foi o
+// D-220): a mesma cena do jogo (ui/cena.ts) com `&cena=2d` e com `&cena=3d`, na régua das fases do D-219 (`&perf=1`):
+// o cenário e o envio à GPU, até a GPU terminar, nos dois canvas.
 // `npm run bench:cena3d [-- --segundos 30 --repeticoes 3 --capturas --registrar]`.
 // Serve o build (vite preview) e abre cada cenário nos dois modos no Chromium sem tela, mas com a GPU do aparelho
 // (por padrão ele desenha o WebGL por software, e a cena 2D nem liga o palco vivo). Cada medida é a mediana
@@ -40,6 +42,8 @@ const CENARIOS: Cenario[] = [
   { nome: 'floresta-dia', rotulo: 'Floresta Antiga, dia', params: 'regiao=floresta_antiga&passeio=1', fase: 'dia' },
   { nome: 'vila-noite', rotulo: 'Vila do Centro, noite com tocha', params: 'regiao=vila_do_centro&passeio=1&tocha=1', fase: 'noite' },
   { nome: 'vila-longe', rotulo: 'Vila do Centro, dia, zoom 0,6', params: 'regiao=vila_do_centro&passeio=1&zoom=0.6', fase: 'dia' },
+  // D-221: a cena cheia (60 monstros comuns em volta do jogador).
+  { nome: 'vila-cheia', rotulo: 'Vila do Centro, dia, 60 monstros', params: 'regiao=vila_do_centro&passeio=1&monstros=60', fase: 'dia' },
 ];
 
 /** Os minutos de `?hora=` que põem o relógio do Mundo no meio da `fase` agora. */
@@ -67,7 +71,7 @@ async function esperarServidor(): Promise<void> {
 async function medir(navegador: Browser, c: Cenario, modo: '2d' | '3d', extra = ''): Promise<MedidaDaCena> {
   const contexto = await navegador.newContext({ viewport: { width: LARGURA, height: ALTURA } });
   const pagina = await contexto.newPage();
-  const cena = modo === '3d' ? '&cena=3d' : '&perf=1';
+  const cena = modo === '3d' ? '&cena=3d&perf=1' : '&cena=2d&perf=1';
   await pagina.goto(`${BASE}?bench=mundo${cena}&${c.params}&hora=${horaPara(c.fase)}&segundos=${SEGUNDOS}&finish=1&qualidade=alto${extra}`);
   await pagina.waitForSelector('body[data-bench="pronto"]', { timeout: (SEGUNDOS + 120) * 1000 });
   const r = JSON.parse((await pagina.locator('#resultado-bench').textContent()) ?? '{}') as MedidaDaCena;
@@ -89,7 +93,7 @@ async function capturar(navegador: Browser): Promise<void> {
       const pagina = await contexto.newPage();
       // Sem passeio: a mesma vista nos dois modos.
       const params = c.params.replace('&passeio=1', '');
-      await pagina.goto(`${BASE}?bench=mundo${modo === '3d' ? '&cena=3d' : ''}&${params}&hora=${horaPara(c.fase)}&segundos=3&qualidade=alto`);
+      await pagina.goto(`${BASE}?bench=mundo&cena=${modo}&${params}&hora=${horaPara(c.fase)}&segundos=3&qualidade=alto`);
       await pagina.waitForSelector('body[data-bench="pronto"]', { timeout: 120_000 });
       await pagina.evaluate(() => { document.querySelector('.resultado-bench')?.remove(); });
       await pagina.screenshot({ path: `docs/capturas/cena-3d/${c.nome}-${modo}.png` });
@@ -153,7 +157,7 @@ try {
     if (args.includes('--registrar')) {
       const data = new Date().toISOString().slice(0, 10);
       const doc = readFileSync('docs/BENCHMARKS.md', 'utf8');
-      const linha = `| ${data} | D-220 | \`?bench=mundo&cena=3d\` contra \`?bench=mundo\` (tools/bench/cena-3d.ts), 4 cenários, ${SEGUNDOS} s, mediana de ${REPETICOES}, Chromium com janela ${LARGURA}×${ALTURA}, ${gpu} | p95 da cena até a GPU terminar | 3D ≤ 2D + 5% em todos | ver D-220 em docs/DECISOES.md | ${passou ? 'atingido' : 'não atingido'} |`;
+      const linha = `| ${data} | D-221 | \`?bench=mundo&cena=3d\` contra \`&cena=2d\` (tools/bench/cena-3d.ts), ${CENARIOS.length} cenários, ${SEGUNDOS} s, mediana de ${REPETICOES}, Chromium com janela ${LARGURA}×${ALTURA}, ${gpu} | p95 da cena até a GPU terminar | 3D ≤ 2D + 5% em todos | ver D-220 em docs/DECISOES.md | ${passou ? 'atingido' : 'não atingido'} |`;
       const marcador = '## Medições';
       const inicio = doc.indexOf(marcador);
       const fimTabela = doc.indexOf('\n\n', doc.indexOf('|---', inicio));

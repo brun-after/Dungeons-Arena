@@ -8,7 +8,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { simular, type EventoSimulacao } from '../core/simulacao';
 import type { Entidade } from '../entities/entidade';
-import { criarJogador } from '../entities/fabrica';
+import { criarInimigo, criarJogador } from '../entities/fabrica';
+import { catalogoDeGeracao } from '../world/gerador';
 import { lerLugar, montarLugar } from '../mundo/lugares';
 import { reinoDoConteudo } from '../mundo/reino';
 import { passavel } from '../world/fase';
@@ -63,6 +64,21 @@ export function prepararMundoLocal(params: URLSearchParams): MundoLocal | null {
   // Marco 43 (D-177): `&tocha=1` acende a tocha (para ver a tocha portada e a luz dela sem o item).
   if (params.get('tocha') === '1') jogador.efeitos.push({ tipo: 'tocha', ateTick: 10_000_000, origemId: jogador.id, valor: 0, pct: 0, proximoTick: 0, interno: null, ref: null, inicioTick: 0, acumulos: 1 });
   estado.entidades.push(jogador);
+  // 10/12/2026 (D-221): `&monstros=N` põe N monstros comuns (parados: controlador remoto sem comandos) em volta da partida: a cena cheia.
+  const comuns = catalogoDeGeracao(conteudo, []).comuns;
+  const n = Math.min(200, Math.max(0, Number(params.get('monstros') ?? 0)));
+  for (let i = 0, tentativa = 0; i < n && tentativa < n * 20; tentativa++) {
+    const a = tentativa * 2.39996;
+    const r = 2 + Math.sqrt(tentativa) * 0.9;
+    const mx = Math.round(x + Math.cos(a) * r);
+    const my = Math.round(y + Math.sin(a) * r);
+    const preset = conteudo.presets.get(comuns[i % comuns.length] ?? 'goblin');
+    if (!preset || !passavel(ctx.fase, mx, my)) continue;
+    const m = criarInimigo(preset, `bench-monstro-${i}`, mx, my, ctx.balance, { nivel: 3 });
+    m.controlador = 'remoto'; // sem comandos: ficam parados (a medida é do desenho, não do combate)
+    estado.entidades.push(m);
+    i++;
+  }
   const fila: Comando[] = [];
   const passeio = params.get('passeio') === '1';
   const centro = { x: Math.min(ctx.fase.largura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, x)), y: Math.min(ctx.fase.altura - RAIO_PASSEIO - 2, Math.max(RAIO_PASSEIO + 2, y)) };

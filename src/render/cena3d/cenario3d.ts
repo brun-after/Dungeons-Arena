@@ -61,6 +61,23 @@ function chaveDoMaterial(m: THREE.Material): string {
   return [m.vertexColors, m.flatShading, m.side, m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, Math.round(m.roughness * 10), Math.round(m.metalness * 10)].join('|');
 }
 
+/** Os Lambert já feitos, pela chave do material de origem (as receitas repetem os mesmos). */
+const LAMBERTS = new Map<string, THREE.Material>();
+
+/**
+ * D-221 (11/12/2026): no tempo real o cenário vai em Lambert (difuso por fragmento, sem o reflexo do ambiente nem o
+ * brilho físico): na tela inteira de mato e telhado, o Standard com 8 luzes pontuais pesava na GPU integrada. A cor de
+ * vértice, o sombreado chapado, o lado e a emissão (as brasas) ficam.
+ */
+function emLambert(m: THREE.Material, chave: string): THREE.Material {
+  if (!(m instanceof THREE.MeshStandardMaterial)) return m;
+  const pronto = LAMBERTS.get(chave);
+  if (pronto) return pronto;
+  const l = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, flatShading: m.flatShading, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity });
+  LAMBERTS.set(chave, l);
+  return l;
+}
+
 /** Monta a receita com as peças procedurais, já na pose e no giro dela, e funde por material (null: tem peça de pacote). */
 export function montarMalha(receita: Receita): Parte[] | null {
   if (!receita.pecas.every((p) => p.m.startsWith('p:'))) return null;
@@ -94,7 +111,7 @@ export function montarMalha(receita: Receita): Parte[] | null {
     solta.deleteAttribute('uv');
     if (!solta.hasAttribute('normal')) solta.computeVertexNormals();
     const chave = chaveDoMaterial(mat) + (solta.hasAttribute('color') ? '|c' : '|-');
-    const lista = porChave.get(chave) ?? { material: mat, geos: [] };
+    const lista = porChave.get(chave) ?? { material: emLambert(mat, chave), geos: [] };
     lista.geos.push(solta);
     porChave.set(chave, lista);
   });
@@ -111,7 +128,7 @@ export function montarMalha(receita: Receita): Parte[] | null {
 type NomeCatalogo = keyof typeof CATALOGO;
 const ehNome = (n: string): n is NomeCatalogo => Object.hasOwn(CATALOGO, n);
 
-export function criarCenario3d(cena: THREE.Scene, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean): Cenario3d | null {
+export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean): Cenario3d | null {
   const itens = itensDoCenario(fase, fase.cenario ?? []);
   if (itens.length === 0) return null;
   const grupo = new THREE.Group();

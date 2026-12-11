@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { direcaoDaCamera, meiaVista } from './escala';
 import { TETO_DPR } from '../stage';
+import { CELULA_PX } from '../camera-calculo';
 
 export interface Palco3d {
   renderer: THREE.WebGLRenderer;
@@ -19,6 +20,11 @@ export interface Palco3d {
   zoom: number;
   /** Centra a câmera no ponto (células; `altura` em unidades). */
   seguir: (x: number, y: number, altura: number) => void;
+  /**
+   * 10/12/2026 (D-221): a câmera da cena 2D. O ponto (`x`, `y`) do chão no nível zero (células) aparece em
+   * (`telaX`, `telaY`) px CSS, com `zoom` (o mesmo da câmera do Pixi, que desenha por cima).
+   */
+  alinhar: (x: number, y: number, zoom: number, telaX: number, telaY: number) => void;
   /** Largura e altura da tela (px CSS). */
   tamanho: () => { largura: number; altura: number };
   desenhar: () => void;
@@ -28,13 +34,14 @@ export interface Palco3d {
 /** Distância da câmera ao alvo (unidades): longe o bastante para o relevo e as árvores não saírem do recorte. */
 const DISTANCIA = 60;
 
-export function criarPalco3d(host: HTMLElement, zoom = 1): Palco3d {
+export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palco3d {
   const canvas = document.createElement('canvas');
-  canvas.className = 'palco-3d';
+  canvas.className = embaixo ? 'palco-3d palco-3d-jogo' : 'palco-3d';
   canvas.style.display = 'block';
   canvas.style.width = '100%';
   canvas.style.height = '100%';
-  host.append(canvas);
+  if (embaixo) host.prepend(canvas);
+  else host.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(TETO_DPR, Math.max(1, globalThis.devicePixelRatio || 1)));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -63,6 +70,17 @@ export function criarPalco3d(host: HTMLElement, zoom = 1): Palco3d {
     seguir: (x, y, h) => {
       camera.position.set(x + dir.x * DISTANCIA, h + dir.y * DISTANCIA, y + dir.z * DISTANCIA);
       camera.lookAt(x, h, y);
+    },
+    alinhar: (x, y, z, telaX, telaY) => {
+      const porUnidade = CELULA_PX * z;
+      palco.zoom = z;
+      camera.left = -telaX / porUnidade;
+      camera.right = (largura - telaX) / porUnidade;
+      camera.top = telaY / porUnidade;
+      camera.bottom = -(altura - telaY) / porUnidade;
+      camera.updateProjectionMatrix();
+      camera.position.set(x + dir.x * DISTANCIA, dir.y * DISTANCIA, y + dir.z * DISTANCIA);
+      camera.lookAt(x, 0, y);
     },
     tamanho: () => ({ largura, altura }),
     desenhar: () => {

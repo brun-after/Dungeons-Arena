@@ -14,7 +14,10 @@ import type { Projecao } from '../render/projecao';
 import { relevoDaFase } from '../render/relevo-tela';
 import type { Palco } from '../render/stage';
 import type { RegrasDaCamuflagem } from '../world/camuflagem';
-import { codigoDeTipo, type Fase } from '../world/fase';
+import type { Fase } from '../world/fase';
+import { faseVaziaDe } from '../render/fase-vazia';
+
+export { faseVaziaDe };
 
 /** A região ganha a camada quando a vista chega a tantas células dela; perde quando se afasta o dobro. */
 const MARGEM_CELULAS = 48;
@@ -30,6 +33,8 @@ export interface MeiosDoAtlasNaCena {
   modelos3d: ObjetosPreRenderizados | null;
   quebraveis: ReadonlySet<string>;
   camuflagem?: RegrasDaCamuflagem;
+  /** 10/12/2026 (D-221): a cena 3D desenha o chão e o que fica em pé de cada região (render/camada-regiao.ts). */
+  mundo3d?: boolean;
 }
 
 export interface AtlasNaCena {
@@ -49,28 +54,13 @@ export interface DesenhoDoAtlas {
   /** A altura do chão em px de tela num ponto em px de plano do atlas (a do relevo da região dele). */
   alturaPx: (xPlano: number, yPlano: number) => number;
   montar: (m: MeiosDoAtlasNaCena) => AtlasNaCena;
+  /** 10/12/2026 (D-221): as regiões que já chegaram (a fase, o tema e o canto no atlas), para a cena 3D. */
+  regioes: () => Iterable<{ id: string; fase: Fase; tema: ReturnType<typeof temaDaFase>; x: number; y: number }>;
 }
 
 export function desenhoDoAtlas(atlas: AtlasDoCliente): DesenhoDoAtlas {
   const fase = atlas.ctx.fase;
-  const faseVazia: Fase = {
-    ...fase,
-    largura: 1,
-    altura: 1,
-    celulas: new Uint8Array([codigoDeTipo('vazio')]),
-    spawns: [],
-    inimigos: [],
-    objetos: [],
-    ambientes: [],
-    refugios: [],
-    estruturas: [],
-    matas: [],
-    ninhos: [],
-    cenario: [],
-    telhados: [],
-    alturas: new Uint8Array(1),
-    obstaculos: new Uint8Array(1),
-  };
+  const faseVazia = faseVaziaDe(fase);
   let ultima: RegiaoNoCliente | null = null;
   const regiaoDoPonto = (cx: number, cy: number): RegiaoNoCliente | null => {
     const a = ultima?.area;
@@ -82,6 +72,9 @@ export function desenhoDoAtlas(atlas: AtlasDoCliente): DesenhoDoAtlas {
   return {
     fase,
     faseVazia,
+    regioes: function* () {
+      for (const r of atlas.regioes.values()) yield { id: r.regiaoId, fase: r.ctx.fase, tema: temaDaFase(r.ctx), x: r.area.x, y: r.area.y };
+    },
     alturaPx: (xPlano, yPlano) => {
       const r = regiaoDoPonto(Math.floor(xPlano / CELULA_PX), Math.floor(yPlano / CELULA_PX));
       if (!r) return 0;
@@ -104,7 +97,7 @@ export function desenhoDoAtlas(atlas: AtlasDoCliente): DesenhoDoAtlas {
             const camada = camadas.get(r.regiaoId);
             if (!camada && !criou && perto(r, vista, MARGEM_CELULAS)) {
               // Uma por quadro: montar as paredes, as fachadas e os enfeites de uma região leva dezenas de ms.
-              camadas.set(r.regiaoId, criarCamadaDaRegiao({ palco: m.palco, projecao: m.projecao(), balance: m.balance, escalaSolo: m.escalaSolo(), pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }) }, r.ctx.fase, temaDaFase(r.ctx), r.area.x, r.area.y));
+              camadas.set(r.regiaoId, criarCamadaDaRegiao({ palco: m.palco, projecao: m.projecao(), balance: m.balance, escalaSolo: m.escalaSolo(), pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }, r.ctx.fase, temaDaFase(r.ctx), r.area.x, r.area.y));
               criou = true;
             } else if (camada && !perto(r, vista, MARGEM_CELULAS * 2)) {
               camada.destruir();

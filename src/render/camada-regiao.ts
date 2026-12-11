@@ -35,6 +35,8 @@ export interface MeiosDaRegiao {
   modelos3d: ObjetosPreRenderizados | null;
   quebraveis: ReadonlySet<string>;
   camuflagem?: RegrasDaCamuflagem;
+  /** 10/12/2026 (D-221): a cena 3D desenha o chão e o que fica em pé; aqui, só os enfeites, as escadarias e as descidas. */
+  mundo3d?: boolean;
 }
 
 type Vista = readonly [number, number, number, number];
@@ -73,59 +75,60 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
   const chao = new Container({ label: `regiao-${fase.id}` });
   chao.position.set(mx, my);
   m.palco.terreno.addChild(chao);
+  const no2d = !m.mundo3d;
   const solo = soloDaFase(fase, tema, m.balance.visual, m.escalaSolo, m.pintor);
-  const terreno: Terreno = criarTerreno(chao, fase, null, tema, m.quebraveis, solo);
-  terreno.definirVisao(true);
+  const terreno: Terreno | null = no2d ? criarTerreno(chao, fase, null, tema, m.quebraveis, solo) : null;
+  terreno?.definirVisao(true);
   const p = projecaoDeslocada(m.projecao, dx, dy);
   const cfg = m.balance.visual.paredeIso;
   const cor = tema?.paleta.paredeTopo ?? paletaDe(fase.matizGraus).paredeTopo;
   let pedra: Texture | null = null;
   const criarParedes = () => criarParedesIso(m.palco.entidades, fase, p, { cor, textura: pedra, altura: cfg.altura, alcanceSala: cfg.alcanceSala, alphaFade: cfg.alphaFade });
-  let paredes: ParedesIso = criarParedes();
-  let estruturas: EstruturasIso = criarEstruturasIso(m.palco.entidades, fase, p, null);
-  const enfeites: DecoracaoIso = criarDecoracaoIso(m.palco.entidades, fase, tema, p, m.quebraveis, m.pintor, m.modelos3d);
-  const telhados: Telhados | null = fase.telhados?.length ? criarTelhados(m.palco.entidades, fase, p, { altura: cfg.altura, perto: cfg.telhadoPerto }) : null;
-  const cenario: CenarioIso | null = criarCenarioIso(m.palco.entidades, chao, fase, p, fase.cenario ?? [], m.camuflagem);
-  const penhascos: PenhascosIso | null = criarPenhascosIso(m.palco.entidades, fase, p);
+  let paredes: ParedesIso | null = no2d ? criarParedes() : null;
+  let estruturas: EstruturasIso | null = no2d ? criarEstruturasIso(m.palco.entidades, fase, p, null) : null;
+  const enfeites: DecoracaoIso = criarDecoracaoIso(m.palco.entidades, fase, tema, p, m.quebraveis, m.pintor, m.modelos3d, !no2d);
+  const telhados: Telhados | null = no2d && fase.telhados?.length ? criarTelhados(m.palco.entidades, fase, p, { altura: cfg.altura, perto: cfg.telhadoPerto }) : null;
+  const cenario: CenarioIso | null = no2d ? criarCenarioIso(m.palco.entidades, chao, fase, p, fase.cenario ?? [], m.camuflagem) : null;
+  const penhascos: PenhascosIso | null = no2d ? criarPenhascosIso(m.palco.entidades, fase, p) : null;
   // Marco 57 (28/11/2026, D-210): os degraus e os corrimãos das escadarias de entrada.
   const escadarias: EscadariasIso | null = criarEscadariasIso(m.palco.entidades, fase, p);
-  const descidas: DescidasIso | null = criarDescidasIso(m.palco.entidades, fase, p);
+  const descidas: DescidasIso | null = no2d ? criarDescidasIso(m.palco.entidades, fase, p) : null; // D-221: a 3D tem as peças
   let destruida = false;
   void solo.texturas.then((t) => {
     const img = t.get(solo.tema.parede);
-    if (!img || destruida) return;
+    if (!img || destruida || !no2d) return;
     // Uma textura só desta camada (a imagem é guardada entre as cenas; a camada que sai destruiria a de outra).
     pedra = new Texture({ source: new ImageSource({ resource: img, addressMode: 'repeat' }) });
-    paredes.destruir();
+    paredes?.destruir();
     paredes = criarParedes();
-    estruturas.destruir();
+    estruturas?.destruir();
     estruturas = criarEstruturasIso(m.palco.entidades, fase, p, pedra);
   });
   return {
     desenhar: ([x0, y0, x1, y1], jogador, agoraMs, dtMs, reduzido) => {
       const local: Vista = [x0 - mx, y0 - my, x1 - mx, y1 - my];
-      terreno.atualizarVisibilidade(...local);
-      terreno.animar(agoraMs, reduzido);
+      terreno?.atualizarVisibilidade(...local);
+      terreno?.animar(agoraMs, reduzido);
       const la = jogador ? { x: jogador.x - dx, y: jogador.y - dy } : null;
-      paredes.esmaecer(la, dtMs);
+      paredes?.esmaecer(la, dtMs);
       telhados?.atualizar(la, dtMs);
       cenario?.atualizar(local, la, dtMs);
       penhascos?.atualizar(local);
       descidas?.atualizar(la, dtMs);
     },
-    pronto: () => terreno.pronto(),
+    pronto: () => terreno?.pronto() ?? true,
     oculto: (x, y) => telhados?.oculto(x - dx, y - dy) ?? false,
     destruir: () => {
       destruida = true;
-      paredes.destruir();
-      estruturas.destruir();
+      paredes?.destruir();
+      estruturas?.destruir();
       enfeites.destruir();
       telhados?.destruir();
       cenario?.destruir();
       penhascos?.destruir();
       escadarias?.destruir();
       descidas?.destruir();
-      terreno.destruir();
+      terreno?.destruir();
       chao.destroy({ children: true });
       pedra?.destroy(true);
     },

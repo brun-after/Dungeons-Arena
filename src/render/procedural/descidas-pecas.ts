@@ -5,7 +5,7 @@
 // lado (0 = o meio). Roda só na ferramenta (tools/objetos), nunca no jogo.
 
 import * as THREE from 'three';
-import { alturaDoPasso, type Escadaria } from '../../src/world/escadaria';
+import { alturaDoPasso, type Escadaria } from '../../world/escadaria';
 
 /** A altura de um nível do relevo em células: 12 px de 48·cos 30° no jogo. */
 export const NIVEL = 12 / (48 * Math.cos(Math.PI / 6));

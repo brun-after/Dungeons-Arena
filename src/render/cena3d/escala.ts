@@ -37,6 +37,19 @@ export function meiaVista(largura: number, altura: number, zoom: number): { x: n
 }
 
 /**
+ * 10/12/2026 (D-221): o ponto do chão no nível zero (células) que a câmera 2D põe no centro da tela. A câmera do Pixi
+ * escala o mundo por `zoom` e o desloca por (`posX`, `posY`); a projeção iso leva o plano à tela com o deslocamento
+ * `tx` (render/projecao.ts). Desfazendo as duas, a cena 3D olha para o mesmo ponto.
+ */
+export function centroNoChao(zoom: number, posX: number, posY: number, largura: number, altura: number, tx: number): { x: number; y: number } {
+  const px = (largura / 2 - posX) / zoom;
+  const py = (altura / 2 - posY) / zoom;
+  const u = (px - tx) / Math.SQRT1_2;
+  const v = (2 * py) / Math.SQRT1_2;
+  return { x: (u + v) / 2 / CELULA_PX, y: (v - u) / 2 / CELULA_PX };
+}
+
+/**
  * As células que a vista alcança: o retângulo da grade que contém o losango visto (com folga), para carregar o chão,
  * o cenário e as construções por bloco. `cx`, `cy` é o centro (células).
  */

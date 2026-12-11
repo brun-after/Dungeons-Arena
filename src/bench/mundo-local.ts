@@ -28,10 +28,14 @@ export interface MedidaMundo {
   cena: MedidaDaCena | null;
 }
 
-/** O contexto WebGL do canvas do Pixi (o mesmo que ele criou), para o `finish` da medida. */
-function contextoDoPalco(raiz: HTMLElement): WebGL2RenderingContext | WebGLRenderingContext | null {
-  const canvas = raiz.querySelector<HTMLCanvasElement>('.palco canvas');
-  return canvas ? (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) : null;
+type Contexto = WebGL2RenderingContext | WebGLRenderingContext;
+
+/**
+ * Os contextos WebGL dos canvas da cena (o do Pixi e, com o mundo em 3D, o do three embaixo dele; D-221), para o
+ * `finish` da medida. O primeiro é o do mundo (o 3D, quando há).
+ */
+function contextosDoPalco(raiz: HTMLElement): Contexto[] {
+  return [...raiz.querySelectorAll<HTMLCanvasElement>('.palco canvas')].map((c) => c.getContext('webgl2') ?? c.getContext('webgl')).filter((g): g is Contexto => g !== null);
 }
 
 export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchParams, aoMedir: (m: MedidaMundo) => void): Promise<void> {
@@ -45,7 +49,9 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
   const segundos = Number(params.get('segundos') ?? 0);
   const medidor = new MedidorDaCena(2000, segundos);
   const finish = params.get('finish') === '1';
-  const gl = contextoDoPalco(raiz);
+  const gls = contextosDoPalco(raiz);
+  const gl = gls[0] ?? null;
+  const tres = raiz.querySelector('.palco-3d-jogo') !== null;
   // D-220: a cena 2D na mesma régua da 3D: só o cenário e o envio à GPU (as fases do medidor do D-219, com `?perf=1`);
   // sem o medidor, o quadro inteiro da cena.
   let faseDoQuadro = 0;
@@ -71,14 +77,14 @@ export async function iniciarMundoLocal(raiz: HTMLElement, params: URLSearchPara
       const cenaMs = m ? faseDoQuadro : depois - agora;
       let comGpu: number | null = null;
       if (finish && gl) {
-        gl.finish();
+        for (const g of gls) g.finish();
         comGpu = cenaMs + (performance.now() - depois);
       }
       medidor.quadro(cenaMs, comGpu);
       const r = medidor.terminar({
-        modo: '2d', regiao: local.regiao, zoom: zoom ?? 1, sombra: false, passeio: params.get('passeio') === '1', tocha: params.get('tocha') === '1',
+        modo: tres ? '3d' : '2d', regiao: local.regiao, zoom: zoom ?? 1, sombra: tres && params.get('sombra') !== '0', passeio: params.get('passeio') === '1', tocha: params.get('tocha') === '1',
         hora: Number(params.get('hora') ?? 0), largura: innerWidth, altura: innerHeight, dpr: devicePixelRatio, gpu: nomeDaGpu(gl),
-        contagens: { entidades: estado.entidades.length, comFase: m ? 1 : 0, qualidade: ['minimo', 'baixo', 'medio', 'alto'].indexOf(lerPreferencias().qualidade) },
+        contagens: { ...(tres && (globalThis as { cena3dJogo?: { contagem: () => Record<string, number> } }).cena3dJogo?.contagem()), entidades: estado.entidades.length, comFase: m ? 1 : 0, qualidade: ['minimo', 'baixo', 'medio', 'alto'].indexOf(lerPreferencias().qualidade) },
       });
       if (r) aoMedir({ regiao: r.regiao, quadros: r.quadros, fps: r.fps, p95Ms: r.intervaloMs.p95, cena: r });
     },

@@ -48,6 +48,8 @@ export interface Preferencias {
   movimentoReduzido: MovimentoReduzido;
   /** Ajuste de 15/10/2026 (D-060): desenhar as células exatas das áreas por cima da mancha. */
   areaExata: boolean;
+  /** 10/12/2026 (D-221): o mundo em 3D (three.js) embaixo da cena; só no computador com placa de vídeo. */
+  cena3d: boolean;
   /** Marco 11A (D-066): as fases geradas seguem o estilo aprendido no editor deste aparelho (opcional). */
   estiloNasGeradas: boolean;
   fps: EscolhaFps;
@@ -98,6 +100,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   escalaInterface: 1,
   movimentoReduzido: 'sistema',
   areaExata: false,
+  cena3d: true,
   estiloNasGeradas: false,
   fps: 'auto',
   resolucao: 'auto',
@@ -140,6 +143,7 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
     escalaInterface: numeroEntre(d.escalaInterface, 0.8, 1.5, PADRAO.escalaInterface),
     movimentoReduzido: opcao(d.movimentoReduzido, ['sistema', 'sempre', 'nunca'] as const, PADRAO.movimentoReduzido),
     areaExata: booleano(d.areaExata, PADRAO.areaExata),
+    cena3d: booleano(d.cena3d, PADRAO.cena3d),
     estiloNasGeradas: booleano(d.estiloNasGeradas, PADRAO.estiloNasGeradas),
     sensibilidadeZoom: numeroEntre(d.sensibilidadeZoom, 0.25, 2, PADRAO.sensibilidadeZoom),
     cameraNoMouse: booleano(d.cameraNoMouse, PADRAO.cameraNoMouse),

@@ -43,6 +43,11 @@ export interface OpcoesVisao {
   /** Ajuste de 31/10/2026 (D-130): os enfeites e pilares que têm modelo 3D pré-renderizado. */
   modelos3d?: ObjetosPreRenderizados | null;
   pedraParede?: Promise<ImageBitmap | null>;
+  /**
+   * 10/12/2026 (D-221): a cena 3D desenha o chão, as paredes, as fachadas, os telhados, as árvores e os penhascos; aqui
+   * ficam só os enfeites do tema, as escadarias e as descidas.
+   */
+  mundo3d?: boolean;
 }
 
 export interface ControleVisao {
@@ -83,24 +88,25 @@ export function montarVisao(o: OpcoesVisao): ControleVisao {
     escadarias?.destruir();
     descidas?.destruir();
     cenario?.destruir();
-    paredes = iso ? criarParedes(p) : null;
-    cenario = iso ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, fase.cenario ?? [], o.camuflagem) : null;
-    penhascos = iso ? criarPenhascosIso(palco.entidades, fase, p) : null;
+    const no2d = iso && !o.mundo3d;
+    paredes = no2d ? criarParedes(p) : null;
+    cenario = no2d ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, fase.cenario ?? [], o.camuflagem) : null;
+    penhascos = no2d ? criarPenhascosIso(palco.entidades, fase, p) : null;
     escadarias = iso ? criarEscadariasIso(palco.entidades, fase, p) : null;
-    descidas = iso ? criarDescidasIso(palco.entidades, fase, p) : null;
+    descidas = no2d ? criarDescidasIso(palco.entidades, fase, p) : null; // D-221: a 3D tem as peças
     // Marco 31 (D-130): os telhados das casas.
     telhados?.destruir();
-    telhados = fase.telhados?.length ? criarTelhados(palco.entidades, fase, p, { altura: o.paredeIso.altura, perto: o.paredeIso.telhadoPerto }) : null;
+    telhados = fase.telhados?.length && !o.mundo3d ? criarTelhados(palco.entidades, fase, p, { altura: o.paredeIso.altura, perto: o.paredeIso.telhadoPerto }) : null;
     // Marco 29 (D-128): as fachadas altas das estruturas do Mundo.
-    estruturas = iso ? criarEstruturasIso(palco.entidades, fase, p, pedra) : null;
-    enfeites = iso ? criarDecoracaoIso(palco.entidades, fase, o.tema ?? null, p, o.quebraveis, o.pintor ?? null, o.modelos3d ?? null) : null;
+    estruturas = no2d ? criarEstruturasIso(palco.entidades, fase, p, pedra) : null;
+    enfeites = iso ? criarDecoracaoIso(palco.entidades, fase, o.tema ?? null, p, o.quebraveis, o.pintor ?? null, o.modelos3d ?? null, o.mundo3d) : null;
     o.terreno?.definirVisao(iso);
     document.body.dataset.visao = p.visao;
   };
   aplicar();
   let destruida = false;
   void o.pedraParede?.then((img) => {
-    if (!img || destruida) return;
+    if (!img || destruida || o.mundo3d) return;
     // Marco 41 (D-169): uma textura só desta cena (a imagem é guardada entre as cenas; `Texture.from` daria a mesma
     // textura às duas, e a cena que sai a destruiria debaixo da outra).
     pedra = new Texture({ source: new ImageSource({ resource: img, addressMode: 'repeat' }) });

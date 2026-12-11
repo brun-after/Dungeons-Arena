@@ -10,8 +10,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Fase, Telhado } from '../../world/fase';
 import { relevoDaFase } from '../relevo-tela';
 import { placasDaParede } from '../paredes-iso';
+import { celulasCobertas } from '../descidas-iso';
 import { retangulosDeFachada } from '../estruturas-iso';
-import { alfaDoTelhado } from '../telhados-iso';
+import { alfaDoTelhado, LISTRA_DO_TOLDO } from '../telhados-iso';
 import { alturaDaParede, COS_ELEVACAO, unidadesPorNivel } from './escala';
 
 const BLOCO = 16;
@@ -58,7 +59,16 @@ function telhado(t: Telhado, base: number): THREE.BufferGeometry {
   const alto = Math.min(t.largura, t.altura) * 0.45;
   const aoLongoDeX = t.largura >= t.altura;
   const v: number[] = [];
-  const tri = (a: number[], b: number[], c: number[]) => v.push(...a, ...b, ...c);
+  const uv: number[] = [];
+  // D-221: a UV corre ao longo da cumeeira (u) e desce a água (v, a distância da cumeeira no plano), em unidades.
+  const xm0 = (x0 + x1) / 2;
+  const ym0 = (y0 + y1) / 2;
+  const tri = (...ps: number[][]) => {
+    for (const [px = 0, py = 0, pz = 0] of ps) {
+      v.push(px, py, pz);
+      uv.push(aoLongoDeX ? px : pz, aoLongoDeX ? Math.abs(pz - ym0) : Math.abs(px - xm0));
+    }
+  };
   const [ax0, ay0, ax1, ay1] = [x0 - beiral, y0 - beiral, x1 + beiral, y1 + beiral];
   if (aoLongoDeX) {
     const ym = (y0 + y1) / 2;
@@ -83,15 +93,54 @@ function telhado(t: Telhado, base: number): THREE.BufferGeometry {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   return g;
 }
 
-export function criarConstrucoes3d(cena: THREE.Scene, fase: Fase, pxPorNivel: number, alturaParede: number, perto: number, sombras: boolean): Construcoes3d {
+/** Fiadas por unidade de água (as linhas paralelas à cumeeira) e a largura das listras do toldo (render/telhados-iso.ts). */
+const FIADAS_POR_UNIDADE = 3;
+const PASSO_DA_LISTRA = 1.2;
+
+/**
+ * D-221: a textura do telhado. As fiadas são linhas escuras sobre branco (a cor do estilo tinge); o toldo já vem com as
+ * duas cores (o vermelho e a listra clara), sem tinta.
+ */
+function texturaDoTelhado(estilo: Telhado['estilo']): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext('2d');
+  if (g) {
+    if (estilo === 'toldo') {
+      g.fillStyle = `#${CORES_TELHADO.toldo.toString(16).padStart(6, '0')}`;
+      g.fillRect(0, 0, 64, 64);
+      g.fillStyle = `#${LISTRA_DO_TOLDO.toString(16).padStart(6, '0')}`;
+      g.fillRect(0, 0, 32, 64);
+    } else {
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, 64, 64);
+      g.fillStyle = 'rgba(0,0,0,0.38)';
+      g.fillRect(0, 60, 64, 4);
+      // As telhas e a ardósia têm a junta de cada peça; a palha, fios soltos.
+      if (estilo === 'palha') for (let i = 0; i < 18; i++) g.fillRect((i * 37) % 64, (i * 23) % 56, 1, 8);
+      else if (estilo !== 'cobre') g.fillRect(31, 0, 2, 60);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(estilo === 'toldo' ? 1 / PASSO_DA_LISTRA : 2, FIADAS_POR_UNIDADE);
+  return t;
+}
+
+export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel: number, alturaParede: number, perto: number, sombras: boolean): Construcoes3d {
   const relevo = relevoDaFase(fase);
   const u = unidadesPorNivel(pxPorNivel);
   const base = (x: number, y: number) => (relevo?.celulas[y * fase.largura + x] ?? 0) * u;
   const hParede = alturaDaParede(alturaParede);
+  const cobertas = celulasCobertas(fase);
   const grupo = new THREE.Group();
   grupo.name = 'construcoes-3d';
   cena.add(grupo);
@@ -114,7 +163,7 @@ export function criarConstrucoes3d(cena: THREE.Scene, fase: Fase, pxPorNivel: nu
     for (let y = by * BLOCO; y < Math.min(fase.altura, (by + 1) * BLOCO); y++) {
       for (let x = bx * BLOCO; x < Math.min(fase.largura, (bx + 1) * BLOCO); x++) {
         const h0 = base(x, y);
-        for (const p of placasDaParede(fase, x, y)) geos.push(caixa(x + p.x0, y + p.y0, x + p.x1, y + p.y1, h0 - 0.2, h0 + hParede));
+        for (const p of placasDaParede(fase, x, y, cobertas)) geos.push(caixa(x + p.x0, y + p.y0, x + p.x1, y + p.y1, h0 - 0.2, h0 + hParede));
       }
     }
     if (geos.length === 0) return null;
@@ -128,9 +177,15 @@ export function criarConstrucoes3d(cena: THREE.Scene, fase: Fase, pxPorNivel: nu
     grupo.add(m);
     return m;
   };
+  const texturas = new Map<Telhado['estilo'], THREE.CanvasTexture>();
   const telhados = (fase.telhados ?? []).map((t) => {
     const b = base(Math.min(fase.largura - 1, t.x + Math.floor(t.largura / 2)), Math.min(fase.altura - 1, t.y + Math.floor(t.altura / 2)));
-    const mat = new THREE.MeshLambertMaterial({ color: CORES_TELHADO[t.estilo], side: THREE.DoubleSide, transparent: true });
+    let tex = texturas.get(t.estilo);
+    if (!tex) {
+      tex = texturaDoTelhado(t.estilo);
+      texturas.set(t.estilo, tex);
+    }
+    const mat = new THREE.MeshLambertMaterial({ color: t.estilo === 'toldo' ? 0xffffff : CORES_TELHADO[t.estilo], map: tex, side: THREE.DoubleSide, transparent: true });
     const m = new THREE.Mesh(telhado(t, b + hParede), mat);
     m.castShadow = sombras;
     m.matrixAutoUpdate = false;
@@ -184,6 +239,7 @@ export function criarConstrucoes3d(cena: THREE.Scene, fase: Fase, pxPorNivel: nu
         mat.dispose();
       }
       for (const lista of fachadas.values()) for (const g of lista) g.dispose();
+      for (const t of texturas.values()) t.dispose();
       material.map?.dispose();
       material.dispose();
       cena.remove(grupo);

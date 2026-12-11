@@ -1,0 +1,128 @@
+// A cena 3D do jogo (10/12/2026, D-221): o mundo em three.js embaixo da cena 2D. O que é do mundo (o chão com relevo,
+// o cenário, as paredes, as fachadas, os telhados, os personagens vivos e a luz) é desenhado aqui, com profundidade
+// de verdade; o Pixi, transparente por cima, continua com o que é de tela e de efeito (a telegrafia, os projéteis, as
+// partículas, os números, as barras, os rótulos, os objetos, as portas, as escadarias). A câmera desta cena segue a
+// do Pixi a cada quadro (`alinhar`): o mesmo ponto, o mesmo zoom, o mesmo tremor, para as duas camadas casarem.
+// O protótipo (cena3d.ts, D-220) mediu o ganho; esta é a mesma montagem servindo ao jogo.
+
+import type { Container } from 'pixi.js';
+import type { Balance } from '../../core/contexto';
+import type { EstadoJogo } from '../../core/estado';
+import { CELULA_PX } from '../camera-calculo';
+import type { PontoDeLuz } from '../luz';
+import type { Projecao } from '../projecao';
+import * as THREE from 'three';
+import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
+import { criarLuz3d, type FonteDeLuz } from './luz3d';
+import { criarPalco3d, type Palco3d } from './palco3d';
+import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
+import { Vivos3d } from './vivos3d';
+
+const PRETO = new THREE.Color(0x030305);
+
+export interface OpcoesCenaJogo3d {
+  host: HTMLElement;
+  balance: Balance;
+  /** As fases a desenhar (uma, ou as regiões do Mundo contínuo). */
+  regioes: () => Iterable<FonteDaRegiao>;
+  /** A projeção da câmera 2D (a altura do chão em cada ponto, a mesma das duas camadas). */
+  projecao: () => Projecao;
+  escalaSolo: number;
+  sombras: boolean;
+  quebraveis: ReadonlySet<string>;
+}
+
+export interface QuadroJogo3d {
+  estado: EstadoJogo;
+  agoraMs: number;
+  /** O container do mundo do Pixi, já com a câmera aplicada (escala e posição). */
+  mundo: Container;
+  largura: number;
+  altura: number;
+  /** O retângulo visível em px de plano (o de `Camera.retanguloVisivel`). */
+  vista: readonly [number, number, number, number];
+  /** O jogador local (células), para o telhado que some e o contorno através do que o cobre. */
+  jogador: { id: string; x: number; y: number } | null;
+  luzes: readonly PontoDeLuz[];
+  escuro: { ambiente: number; nivel: number };
+}
+
+export interface CenaJogo3d {
+  palco: Palco3d;
+  /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
+  vivos: Vivos3d;
+  quadro: (q: QuadroJogo3d) => void;
+  pronto: () => boolean;
+  contagem: () => Record<string, number>;
+  destruir: () => void;
+}
+
+export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
+  const palco = criarPalco3d(o.host, 1, true);
+  palco.renderer.shadowMap.enabled = o.sombras;
+  // A cor de fundo é a do Pixi (o vazio fora do mapa fica igual).
+  palco.renderer.setClearColor(0x14121a, 1);
+  // As contagens somam o quadro e o contorno (zeradas no começo de cada quadro).
+  palco.renderer.info.autoReset = false;
+  /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
+  const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
+  const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
+  const vis = o.balance.visual.luz;
+  const regioes = criarRegioes3d(palco.cena, { balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
+  const luz = criarLuz3d(palco.cena, null, o.sombras);
+  // A luz de frente (do lado da câmera): a do palco vivo deixava o personagem claro; com só o sol do alto, o couro e o
+  // metal ficavam escuros. Fraca, para o chão quase não mudar; mais forte à noite (quem joga se vê).
+  const frente = new THREE.DirectionalLight(0xffe2c4, 0.5);
+  palco.cena.add(frente, frente.target);
+  let fundoAtual = -1;
+  const corDoFundo = new THREE.Color();
+  return {
+    palco,
+    vivos,
+    quadro: (q) => {
+      palco.renderer.info.reset();
+      // O ponto do chão (nível zero) no centro da tela, desfazendo a câmera e a projeção iso do Pixi.
+      const zoom = q.mundo.scale.x || 1;
+      const { x: cx, y: cy } = centroNoChao(zoom, q.mundo.position.x, q.mundo.position.y, q.largura, q.altura, o.projecao().matriz.tx);
+      palco.alinhar(cx, cy, zoom, q.largura / 2, q.altura / 2);
+      const vista: [number, number, number, number] = [q.vista[0] / CELULA_PX - 2, q.vista[1] / CELULA_PX - 2, q.vista[2] / CELULA_PX + 2, q.vista[3] / CELULA_PX + 4];
+      regioes.atualizar(vista, q.jogador);
+      const foco = q.jogador ?? { x: cx, y: cy };
+      const h = altura(foco.x, foco.y);
+      const fontes: FonteDeLuz[] = [...regioes.luzes()];
+      for (const p of q.luzes) {
+        // A intensidade da cena 2D é a força no mapa de luz (0 a 1); aqui é candela, com a queda física da distância.
+        const forca = Math.min(5, (p.intensidade ?? 1) * 4);
+        fontes.push({ x: p.x + 0.5, y: p.y + 0.5, z: altura(p.x, p.y) + (p.jogador ? 1.3 : 0.7), cor: p.cor, forca, raio: Math.max(2, (p.raio ?? vis.raioObjeto) * 1.5) });
+      }
+      const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
+      luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
+      const dir = direcaoDaCamera();
+      frente.target.position.set(foco.x + 0.5, h, foco.y + 0.5);
+      frente.position.set(foco.x + 0.5 + dir.x * 20, h + dir.y * 20, foco.y + 0.5 + dir.z * 20);
+      frente.intensity = 0.45 + 0.35 * q.escuro.nivel;
+      // O vazio fora do mapa escurece com o lugar (a cena 2D o cobria com o escuro).
+      const fundo = Math.round(q.escuro.nivel * 20) / 20;
+      if (fundo !== fundoAtual) {
+        fundoAtual = fundo;
+        palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
+      }
+      palco.desenhar();
+      // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
+      if (q.jogador && regioes.cobre(q.jogador.x, q.jogador.y)) vivos.contornar(q.jogador.id);
+    },
+    pronto: regioes.pronto,
+    contagem: () => {
+      const info = palco.renderer.info;
+      const r = regioes.contagem();
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem() };
+    },
+    destruir: () => {
+      vivos.destruir();
+      luz.destruir();
+      palco.cena.remove(frente, frente.target);
+      regioes.destruir();
+      palco.destruir();
+    },
+  };
+}

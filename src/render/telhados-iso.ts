@@ -16,7 +16,7 @@ import { desenharFrenteDoPredio } from './predios-iso';
 // Marco 38 (08/11/2026, D-142): a ardósia do banco, o toldo listrado do mercado e o cobre da botica; a placa do prédio
 // fica num Graphics à parte, que não some com o telhado.
 const CORES: Readonly<Record<Telhado['estilo'], number>> = { telha: 0x6b3a2a, palha: 0x4d4434, ardosia: 0x3c4652, toldo: 0x9c3a30, cobre: 0x4f8a76 };
-const LISTRA_DO_TOLDO = 0xe9dcc0;
+export const LISTRA_DO_TOLDO = 0xe9dcc0;
 /** Quanto o beiral passa da parede, em células. */
 const BEIRAL = 0.2;
 /** A altura da cumeeira acima das paredes, por célula de profundidade da casa. */

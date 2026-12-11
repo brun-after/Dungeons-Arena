@@ -80,6 +80,17 @@ body {
   touch-action: none;
 }
 
+/* 10/12/2026 (D-221): a cena 3D do jogo fica embaixo; o Pixi (transparente) desenha por cima o que é de tela. */
+.palco canvas.palco-3d-jogo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.palco canvas.palco-3d-jogo + canvas {
+  position: relative;
+}
+
 .camada-ui {
   position: absolute;
   inset: 0;

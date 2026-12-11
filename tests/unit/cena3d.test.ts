@@ -1,10 +1,15 @@
 // Protótipo da cena 3D (09/12/2026, D-220): a escala que amarra o mundo 3D à tela da cena 2D, a vista em células,
-// a escolha das luzes pontuais e os percentis da medida.
+// a escolha das luzes pontuais e os percentis da medida. D-221 (10/12/2026): a câmera 3D seguindo a 2D no jogo.
 import { describe, expect, it } from 'vitest';
 import { CELULA_PX } from '../../src/render/camera-calculo';
 import { alturaDaParede, celulasDaVista, COS_ELEVACAO, direcaoDaCamera, meiaVista, unidadesPorNivel } from '../../src/render/cena3d/escala';
 import { maisPerto, type FonteDeLuz } from '../../src/render/cena3d/luz3d';
 import { percentis } from '../../src/bench/medida-quadro';
+import { centroNoChao } from '../../src/render/cena3d/escala';
+import { criarProjecao } from '../../src/render/projecao';
+import { faseVaziaDe } from '../../src/render/fase-vazia';
+import { normalizarPreferencias } from '../../src/plataforma/preferencias';
+import type { Fase } from '../../src/world/fase';
 
 describe('a escala da cena 3D', () => {
   it('um nível de relevo sobe na tela os mesmos px da cena 2D', () => {
@@ -45,6 +50,35 @@ describe('a escala da cena 3D', () => {
       expect(y).toBeGreaterThanOrEqual(y0);
       expect(y).toBeLessThanOrEqual(y1);
     }
+  });
+});
+
+describe('a câmera 3D seguindo a 2D (D-221)', () => {
+  it('acha no chão o ponto que a câmera do Pixi pôs no centro da tela', () => {
+    const proj = criarProjecao('iso', 60, 40);
+    const alvo = { x: 10.5, y: 7.25 };
+    const p = proj.projetar(alvo.x * CELULA_PX, alvo.y * CELULA_PX);
+    const zoom = 1.4;
+    const [largura, altura] = [1280, 720];
+    const c = centroNoChao(zoom, largura / 2 - p.x * zoom, altura / 2 - p.y * zoom, largura, altura, proj.matriz.tx);
+    expect(c.x).toBeCloseTo(alvo.x, 6);
+    expect(c.y).toBeCloseTo(alvo.y, 6);
+  });
+});
+
+describe('a preferência do mundo em 3D (D-221)', () => {
+  it('ligada por padrão; só aceita booleano', () => {
+    expect(normalizarPreferencias({}).cena3d).toBe(true);
+    expect(normalizarPreferencias({ cena3d: false }).cena3d).toBe(false);
+    expect(normalizarPreferencias({ cena3d: 'nao' }).cena3d).toBe(true);
+  });
+});
+
+describe('a fase vazia da cena 2D sob a 3D (D-221)', () => {
+  it('1×1, sem nada, com os dados da fase', () => {
+    const fase = { ...faseVaziaDe({ id: 'x', nome: 'X', largura: 9, altura: 9 } as unknown as Fase), cenario: [] };
+    expect([fase.largura, fase.altura, fase.celulas.length]).toEqual([1, 1, 1]);
+    expect(fase.nome).toBe('X');
   });
 });
 

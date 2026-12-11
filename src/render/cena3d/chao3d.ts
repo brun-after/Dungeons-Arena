@@ -14,6 +14,7 @@ import { chaveDoAssado, guardarAssado, pegarAssado, soltarAssado, temAssado } fr
 import type { SoloDoTerreno } from '../terreno';
 import { CELULA_PX } from '../camera-calculo';
 import { unidadesPorNivel } from './escala';
+import { celulasCobertas } from '../descidas-iso';
 
 const BLOCO = 16;
 /** Diferença mínima (unidades) entre os cantos de duas células para a face vertical do vão. */
@@ -48,8 +49,13 @@ function cantosDe(r: RelevoDaTela | null, x: number, y: number): readonly [numbe
   return [r.cantos[i] ?? 0, r.cantos[i + 1] ?? 0, r.cantos[i + 2] ?? 0, r.cantos[i + 3] ?? 0];
 }
 
-export function criarChao3d(cena: THREE.Scene, fase: Fase, solo: SoloDoTerreno | null, pxPorNivel: number, sombras: boolean): Chao3d {
+export function criarChao3d(cena: THREE.Object3D, fase: Fase, solo: SoloDoTerreno | null, pxPorNivel: number, sombras: boolean): Chao3d {
   const relevo = relevoDaFase(fase);
+  const cobertas = celulasCobertas(fase);
+  const semVao = (x: number, y: number): boolean => {
+    const t = tipoEm(fase, x, y);
+    return t === 'vazio' || t === 'parede';
+  };
   const u = unidadesPorNivel(pxPorNivel);
   const grupo = new THREE.Group();
   grupo.name = 'chao-3d';
@@ -84,7 +90,9 @@ export function criarChao3d(cena: THREE.Scene, fase: Fase, solo: SoloDoTerreno |
     const vaos: number[] = [];
     for (let y = b.by; y < fimY; y++) {
       for (let x = b.bx; x < fimX; x++) {
-        if (tipoEm(fase, x, y) === 'vazio') continue;
+        // D-221: a escadaria com peça tem o piso dela (render/cena3d/descidas3d.ts), mais fundo que o relevo.
+        // No subsolo, a rocha em volta das salas fica no escuro, como na cena 2D (o relevo dela é o do teto da caverna).
+        if (tipoEm(fase, x, y) === 'vazio' || (fase.subsolo && tipoEm(fase, x, y) === 'parede') || cobertas.has(y * fase.largura + x)) continue;
         const [no, ne, se, so] = cantosDe(relevo, x, y);
         const base = pos.length / 3;
         pos.push(x, no * u, y, x + 1, ne * u, y, x + 1, se * u, y + 1, x, so * u, y + 1);
@@ -97,9 +105,10 @@ export function criarChao3d(cena: THREE.Scene, fase: Fase, solo: SoloDoTerreno |
         // O vão com a vizinha de baixo (+y) e a da direita (+x): a face vertical entre os dois cantos de cada lado.
         if (relevo) {
           const [vno, vne] = cantosDe(relevo, x, y + 1);
-          if (y + 1 < fase.altura && (Math.abs(so - vno) * u > VAO || Math.abs(se - vne) * u > VAO)) vaos.push(x, so * u, y + 1, x + 1, se * u, y + 1, x + 1, vne * u, y + 1, x, vno * u, y + 1);
+          // D-221: o vão só entre chão e chão (na rocha em volta da caverna e no vazio virava lâminas no escuro).
+          if (y + 1 < fase.altura && !semVao(x, y) && !semVao(x, y + 1) && (Math.abs(so - vno) * u > VAO || Math.abs(se - vne) * u > VAO)) vaos.push(x, so * u, y + 1, x + 1, se * u, y + 1, x + 1, vne * u, y + 1, x, vno * u, y + 1);
           const [hno, , , hso] = cantosDe(relevo, x + 1, y);
-          if (x + 1 < fase.largura && (Math.abs(ne - hno) * u > VAO || Math.abs(se - hso) * u > VAO)) vaos.push(x + 1, ne * u, y, x + 1, se * u, y + 1, x + 1, hso * u, y + 1, x + 1, hno * u, y);
+          if (x + 1 < fase.largura && !semVao(x, y) && !semVao(x + 1, y) && (Math.abs(ne - hno) * u > VAO || Math.abs(se - hso) * u > VAO)) vaos.push(x + 1, ne * u, y, x + 1, se * u, y + 1, x + 1, hso * u, y + 1, x + 1, hno * u, y);
         }
       }
     }
@@ -193,7 +202,8 @@ export function criarChao3d(cena: THREE.Scene, fase: Fase, solo: SoloDoTerreno |
   return {
     altura,
     atualizar: ([x0, y0, x1, y1]) => {
-      let montouNoQuadro = false;
+      // D-221: até três malhas por quadro (montar é barato; com a cena cheia, uma por quadro deixava buracos no chão).
+      let montadosNoQuadro = 0;
       for (let by = 0; by * BLOCO < fase.altura; by++) {
         for (let bx = 0; bx * BLOCO < fase.largura; bx++) {
           const k = by * porLinha + bx;
@@ -206,11 +216,11 @@ export function criarChao3d(cena: THREE.Scene, fase: Fase, solo: SoloDoTerreno |
               b = { bx: cx0, by: cy0, malha: null, vaos: null, textura: null, chave: '', pedido: false };
               blocos.set(k, b);
             }
-            if (!b.malha && !montouNoQuadro) {
+            if (!b.malha && montadosNoQuadro < 3) {
               montar(b);
-              montouNoQuadro = true;
+              montadosNoQuadro++;
             }
-            if (b.malha && !b.textura && emVoo < 2) pintar(b);
+            if (b.malha && !b.textura && emVoo < 3) pintar(b);
           } else if (b && !perto(BLOCO * 3)) {
             soltar(b);
             blocos.delete(k);

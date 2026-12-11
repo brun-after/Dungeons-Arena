@@ -40,6 +40,24 @@ export interface QuadroVivo {
   topo: number;
 }
 
+/**
+ * 10/12/2026 (D-221): onde a entidade está (células), o porte (a escala do atlas: chefe, nível) e a altura do voo (px de
+ * tela). O atlas não usa: quem desenha o personagem no lugar dele (render/cena3d/vivos3d.ts) precisa.
+ */
+export interface LugarDoVivo {
+  x: number;
+  y: number;
+  escala: number;
+  alturaPx: number;
+}
+
+/** O que a camada das entidades pede a quem desenha os vivos: o atlas (este palco) ou a cena 3D. */
+export interface PalcoDosVivos {
+  suporta: (modelo: string) => boolean;
+  pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
+  desenhar: () => void;
+}
+
 /** O ator no atlas: a vaga dele, o recorte e o último pedido. */
 interface NoAtlas {
   ator: Ator;
@@ -49,7 +67,7 @@ interface NoAtlas {
   semPedido: number;
 }
 
-export class PalcoVivo {
+export class PalcoVivo implements PalcoDosVivos {
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoAtlas>();
   private readonly renderer: THREE.WebGLRenderer;

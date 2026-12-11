@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonarComEsqueleto } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Receita } from './receitas';
 import { modeloProcedural } from '../../src/render/procedural/procedurais';
-import { montarPeca } from './descidas';
+import { montarPeca } from '../../src/render/procedural/descidas';
 import type { Escadaria } from '../../src/world/escadaria';
 
 /** Pixels por célula na saída (o jogo desenha com a metade: 48 px por célula, nítido em tela de alta densidade). */
