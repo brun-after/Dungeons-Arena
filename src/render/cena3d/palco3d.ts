@@ -1,0 +1,111 @@
+// O palco da cena 3D (protótipo, 09/12/2026, D-220): um WebGLRenderer só, no canvas da página, com a câmera
+// ortográfica isométrica que segue um ponto (células). Sem o Pixi: o chão, o cenário, as construções e os
+// personagens vivem na mesma cena, e a profundidade sai do z-buffer (a ordem de desenho da cena 2D some).
+// O tom (ACES, exposição 1,2, sRGB) e o reflexo de ambiente são os do palco vivo, para os personagens saírem iguais
+// aos de hoje.
+
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { direcaoDaCamera, meiaVista } from './escala';
+import { TETO_DPR } from '../stage';
+import { CELULA_PX } from '../camera-calculo';
+
+export interface Palco3d {
+  renderer: THREE.WebGLRenderer;
+  cena: THREE.Scene;
+  camera: THREE.OrthographicCamera;
+  canvas: HTMLCanvasElement;
+  /** O contexto do canvas (para o `finish` da medida). */
+  gl: WebGL2RenderingContext | WebGLRenderingContext;
+  zoom: number;
+  /** Centra a câmera no ponto (células; `altura` em unidades). */
+  seguir: (x: number, y: number, altura: number) => void;
+  /**
+   * 10/12/2026 (D-221): a câmera da cena 2D. O ponto (`x`, `y`) do chão no nível zero (células) aparece em
+   * (`telaX`, `telaY`) px CSS, com `zoom` (o mesmo da câmera do Pixi, que desenha por cima).
+   */
+  alinhar: (x: number, y: number, zoom: number, telaX: number, telaY: number) => void;
+  /** Largura e altura da tela (px CSS). */
+  tamanho: () => { largura: number; altura: number };
+  desenhar: () => void;
+  destruir: () => void;
+}
+
+/** Distância da câmera ao alvo (unidades): longe o bastante para o relevo e as árvores não saírem do recorte. */
+const DISTANCIA = 60;
+
+export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palco3d {
+  const canvas = document.createElement('canvas');
+  canvas.className = embaixo ? 'palco-3d palco-3d-jogo' : 'palco-3d';
+  canvas.style.display = 'block';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  if (embaixo) host.prepend(canvas);
+  else host.append(canvas);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(TETO_DPR, Math.max(1, globalThis.devicePixelRatio || 1)));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // 1,2 no palco vivo, que tem a luz dele; aqui o sol e o céu já somam (o chão lavava).
+  renderer.toneMappingExposure = 0.85;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  renderer.setClearColor(0x05060a, 1);
+  const cena = new THREE.Scene();
+  // O reflexo de ambiente do palco vivo (os metais e o couro das armaduras ficam pretos sem ele).
+  const ambiente = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  cena.environment = ambiente;
+  cena.environmentIntensity = 0.6;
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, DISTANCIA * 2 + 40);
+  const dir = direcaoDaCamera();
+  let largura = 1;
+  let altura = 1;
+  const palco: Palco3d = {
+    renderer,
+    cena,
+    camera,
+    canvas,
+    gl: renderer.getContext(),
+    zoom,
+    seguir: (x, y, h) => {
+      camera.position.set(x + dir.x * DISTANCIA, h + dir.y * DISTANCIA, y + dir.z * DISTANCIA);
+      camera.lookAt(x, h, y);
+    },
+    alinhar: (x, y, z, telaX, telaY) => {
+      const porUnidade = CELULA_PX * z;
+      palco.zoom = z;
+      camera.left = -telaX / porUnidade;
+      camera.right = (largura - telaX) / porUnidade;
+      camera.top = telaY / porUnidade;
+      camera.bottom = -(altura - telaY) / porUnidade;
+      camera.updateProjectionMatrix();
+      camera.position.set(x + dir.x * DISTANCIA, dir.y * DISTANCIA, y + dir.z * DISTANCIA);
+      camera.lookAt(x, 0, y);
+    },
+    tamanho: () => ({ largura, altura }),
+    desenhar: () => {
+      renderer.render(cena, camera);
+    },
+    destruir: () => {
+      observador.disconnect();
+      ambiente.dispose();
+      renderer.dispose();
+      canvas.remove();
+    },
+  };
+  const ajustar = () => {
+    largura = Math.max(1, host.clientWidth);
+    altura = Math.max(1, host.clientHeight);
+    renderer.setSize(largura, altura, false);
+    const m = meiaVista(largura, altura, palco.zoom);
+    camera.left = -m.x;
+    camera.right = m.x;
+    camera.top = m.y;
+    camera.bottom = -m.y;
+    camera.updateProjectionMatrix();
+  };
+  const observador = new ResizeObserver(ajustar);
+  observador.observe(host);
+  ajustar();
+  return palco;
+}

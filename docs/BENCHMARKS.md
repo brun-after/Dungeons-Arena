@@ -1,8 +1,10 @@
 # Benchmarks
 
-**Versão:** 1.0 · **Data:** 26/11/2026
+**Versão:** 1.2 · **Data:** 11/12/2026
 
 > **Histórico**
+> - **1.2 (11/12/2026)**: D-221: o jogo com o mundo em 3D contra a cena 2D (`npm run bench:cena3d`), cinco cenários, um deles com 60 monstros.
+> - **1.1 (10/12/2026)**: D-220: o protótipo da cena inteira em three.js contra a cena 2D (`npm run bench:cena3d`), na GPU do aparelho.
 > - **1.0 (26/11/2026)**: marco 55 (D-208): a rota pelo Mundo contínuo cruzando três costuras (`?bench=mundo&rota=`), também em `npm run bench`.
 > - **0.9 (31/10/2026)**: marco 31 (D-130): o visual sombrio (chão texturizado, escuridão, paredes altas, telhados, isométrico como padrão), medido junto com a base (main) na mesma máquina, em seguida.
 > - **0.8 (25/10/2026)**: marco 26 (D-104): carga da arena com o movimento livre (posição contínua em milésimos no patch).
@@ -53,3 +55,5 @@ As metas da §5.6 são critérios a validar; nada aqui foi medido até o marco 7
 | 2026-10-31 | 31 | `?bench=padrao`, qualidade alto, 30 s, Chromium sem tela 1280×720 @1 (WebGL por software), visão padrão (iso) | fps · p50/p95/p99 · pausas > 100 ms · heap | 60 fps · p95 ≤ 16,7 ms · 0 | 8,31 · 116,7/156/209,3 ms · 230 · 48,07 MB | base: 7,79 fps · 125/163,5/212,2 ms |
 | 2026-10-31 | 31 | `?bench=trocas`: 30 trocas de fase no mesmo documento | heap depois do GC | estabiliza: último terço ≤ terço do meio +5% | último terço 3,5% acima do meio, sem crescimento monotônico | aprovado; os canvases do chão são soltos ao trocar de fase |
 | 2026-11-26 | 55 | `?bench=mundo&rota=`: vila_do_centro → encosta_do_leste → mar_de_areia → eclipse_almas a 10 células/s, Chromium sem tela 1280×720 (WebGL por software) | pior quadro em volta de cada costura · p95 e pior da rota | nenhum quadro > 100 ms numa costura (aparelho real) | costuras 116, 87 e 79 ms · p95 107 ms · pior 337 ms | a costura não pesa mais que a rota; sem tela, todo quadro é lento (a troca de região que saiu custava 0,4 a 0,8 s num aparelho, D-202) |
+| 2026-12-10 | D-220 | `?bench=mundo&cena=3d` contra `?bench=mundo` (tools/bench/cena-3d.ts): vila de dia, floresta de dia, vila à noite com tocha e vila com zoom 0,6, todos com o passeio; 30 s, mediana de 3, Chromium sem tela com a GPU (ANGLE D3D11, Intel UHD) 1280×720, qualidade alta | p95 da cena até a GPU terminar (`&finish=1`) | 3D com sombra ≤ 2D + 5% em todos | 2D → 3D com sombra: 84,4 → 33,8 · 57,4 → 27,5 · 36,7 → 26,6 · 49,6 → 29 ms (sem sombra: 23,5 · 18,2 · 15,9 · 23,7 ms) | atingido (ganho de 27% a 60%); a 3D não tem HUD, efeitos, esmaecer nem NPCs de objeto (D-220) |
+| 2026-12-11 | D-221 | `?bench=mundo&cena=3d` contra `&cena=2d` (tools/bench/cena-3d.ts): o jogo inteiro nas duas cenas; vila de dia, floresta de dia, vila à noite com tocha, vila com zoom 0,6 e vila com 60 monstros, todos com o passeio; 30 s, mediana de 3, Chromium sem tela com a GPU (ANGLE D3D11, Intel UHD) 1280×720, qualidade alta | p95 do cenário e do envio à GPU, até as GPUs terminarem (`&perf=1&finish=1`) | 3D com sombra ≤ 2D + 5% em todos | 2D → 3D com sombra: 25,2 → 21,3 · 35,6 → 36 · 25,2 → 21,4 · 30,3 → 26,8 · 37 → 29,8 ms | atingido (empate na floresta, ganho de 12% a 19% nos outros) |

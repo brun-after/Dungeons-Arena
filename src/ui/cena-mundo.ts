@@ -43,10 +43,11 @@ export interface MeiosDaCenaDoMundo {
   atlas: DesenhoDoAtlas | null;
   quebraveis: ReadonlySet<string>;
   camuflagem?: RegrasDaCamuflagem;
+  mundo3d?: boolean; // D-221: a cena 3D desenha o chão e o que fica em pé das regiões
 }
 
 export function criarCenaDoMundo(m: MeiosDaCenaDoMundo): CenaDoMundo {
-  const noAtlas = m.atlas?.montar({ palco: m.palco, projecao: () => m.camera.projecaoAtual, balance: m.balance, escalaSolo: m.escalaSolo, pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }) }) ?? null;
+  const noAtlas = m.atlas?.montar({ palco: m.palco, projecao: () => m.camera.projecaoAtual, balance: m.balance, escalaSolo: m.escalaSolo, pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }) ?? null;
   const pos = () => {
     const j = m.jogador();
     return j ? { x: j.x, y: j.y } : null;

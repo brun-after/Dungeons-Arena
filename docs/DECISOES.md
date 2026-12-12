@@ -1,8 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 1.85 · **Data:** 07/12/2026
+**Versão:** 1.87 · **Data:** 11/12/2026
 
 > **Histórico**
+> - **1.87 (11/12/2026)**: D-221, o mundo em 3D no jogo: a cena do D-220 embaixo do Pixi transparente, com a câmera seguindo a 2D, os personagens vivos no lugar deles, as escadarias, os enfeites, os telhados com textura, a luz das mesmas fontes, o Mundo contínuo e as masmorras; ligado por padrão no computador com GPU.
+> - **1.86 (10/12/2026)**: D-220, o protótipo da cena do Mundo inteira em three.js (um bench), medido contra a cena 2D na GPU do aparelho: ganho de 27% a 60% no p95 da cena.
 > - **1.85 (07/12/2026)**: D-218, o menu Jornada (Missões, Acampamentos e Loot) no cabeçalho do Mundo, o Portal temporário e a Pedra de retorno pela mochila e pelas teclas P e H, sem o botão Mapa (o minimapa abre o mapa) e o nome inteiro do loot com o mouse em cima.
 > - **1.84 (06/12/2026)**: D-217, arrastar a pilha entre o baú (ou o banco) e a mochila, e o Pergaminho do entregador (o lobo amarelo de mochila leva ao banco o que foi marcado no baú, só com a cidade aberta).
 > - **1.83 (06/12/2026)**: D-215, a ultimate do Alquimista nos círculos (vira círculo da ultimate, alimentado e liberado do centro, a direta enfraquecida) e o círculo desenhado menor que cresce com a carga.
@@ -6965,6 +6967,141 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-221 — O mundo em 3D no jogo (10–11/12/2026)
+
+**Problema.** O protótipo (D-220) mostrou que a cena do Mundo em three.js desenha mais rápido que a cena 2D, mas era um
+bench: não tinha HUD, efeitos, rótulos, objetos, escadarias, masmorras nem Mundo contínuo. O pedido foi levar tudo o
+que faltava ao jogo num PR só.
+
+**Decisão.** A cena 3D não substitui o Pixi: fica **embaixo** dele. O mundo (o que fica no chão e em pé) vai para o
+three.js, com profundidade de verdade; o que é de tela e de efeito continua no Pixi, por cima, transparente.
+- **Duas camadas, uma câmera** (`ui/cena-3d-no-jogo.ts`, `render/cena3d/cena-jogo3d.ts`). O palco do Pixi nasce
+  transparente (`criarPalco(host, true)`: o alfa do contexto WebGL só se escolhe ao criar, e a guarda de Applications
+  separa os dois tipos) e não desenha o chão, a luz nem o escuro. A cada quadro a câmera 3D lê o container do mundo do
+  Pixi (escala e posição, já com o tremor) e olha para o mesmo ponto do chão (`centroNoChao`, com teste), no mesmo zoom:
+  a telegrafia, os projéteis, as partículas, os números, as barras, os anéis, os rótulos, os objetos e as portas caem no
+  lugar certo sobre o mundo 3D, e o clique continua pela projeção 2D (que tem o mesmo relevo).
+- **Personagens** (`vivos3d.ts`). A camada das entidades (`render/sprites.ts`) continua montando a pose (o golpe com
+  carga e volta, o saque, o voo, a montaria) e pede o quadro ao palco dos vivos (`PalcoDosVivos`); com o mundo em 3D,
+  quem atende é a cena 3D: o ator do elenco vai para o lugar da entidade (com o porte e a altura do voo) e o Pixi recebe
+  uma textura vazia e o topo (as barras continuam sobre a cabeça). Os monstros comuns seguem no atlas pré-renderizado,
+  pela cena 2D (ver o resultado). O atlas do palco vivo nem é reservado. O jogador atrás de parede, telhado ou árvore aparece em contorno (um desenho a
+  mais só dele, com o teste de profundidade invertido), no lugar do esmaecer da cena 2D.
+- **Regiões** (`regioes3d.ts`). Uma fase comum é uma região no zero; o Mundo contínuo tem uma por região do atlas
+  (`DesenhoDoAtlas.regioes`), montada perto da vista e solta longe, como a cena 2D. Cada uma tem o chão, o cenário, as
+  construções, as **escadarias com peça** (`descidas3d.ts`: o modelo de `procedural/descidas.ts`, que saiu de
+  `tools/objetos` como as árvores no D-220; as tochas da peça viram fontes de luz) e os **enfeites com modelo**
+  (`enfeites3d.ts`: pilares e enfeites em placa com o webp de hoje). A visão 2D (`ui/visao.ts`) e as camadas de região
+  (`render/camada-regiao.ts`) pulam o que a 3D desenha (`mundo3d`); ficam no Pixi os enfeites de parede e só pintados e
+  as escadarias sem peça.
+- **Chão.** No subsolo a rocha em volta das salas não tem chão (fica no escuro, como na 2D); o vão de penhasco só
+  entre chão e chão; as células da escadaria com peça ficam com o piso dela. Até três blocos montados por quadro (com a
+  cena cheia, um por quadro deixava buracos).
+- **Telhados** com textura: as fiadas paralelas à cumeeira e as listras do toldo do mercado.
+- **Luz.** As fontes são as da cena 2D (`apresentacao.luzes()`: a tocha e a luz de cada jogador, as vilas, as janelas,
+  os postes e fogueiras, as magias, os orbes) e o escuro também (`apresentacao.escuro()`: o tema nas salas, a hora no
+  exterior); as 8 luzes pontuais pegam as mais perto. Uma luz fraca de frente (do lado da câmera) clareia os
+  personagens, que com só o sol do alto ficavam escuros. O fundo fora do mapa escurece com o lugar.
+- **Custo.** Na primeira medida do jogo inteiro, o 3D com sombra perdia da 2D na vila (o Pixi por cima e a composição
+  dos dois canvas somam ao que o protótipo media). O perfil do quadro 3D (CPU) mostrou onde: o mapa de sombra redesenhava
+  a cena inteira a cada quadro, e o contorno do jogador era um desenho a mais de dezenas de malhas. Agora o sol (de
+  direção fixa) só redesenha a sombra quando o centro da vista anda 4 células (ou a cada 30 quadros, pelo chão que
+  acabou de montar); os personagens não lançam a sombra do sol (a cena 2D já põe a sombra no chão debaixo deles); o
+  contorno só é desenhado com parede, fachada, árvore ou telhado nas células à frente do jogador; o cenário vai em
+  Lambert (sem o reflexo do ambiente); as 8 luzes pontuais apagam no claro; o mapa de sombra caiu para 1024. O quadro 3D
+  na vila foi de 21,9 ms para 7,7 ms de CPU.
+- **Quando liga.** A preferência `cena3d` (Configurações > Gráficos, "Mundo em 3D"), ligada por padrão, vale no
+  computador com GPU (`webglAcelerado`); no toque, sem GPU e no editor de aventuras a cena é a 2D. `?cena=2d|3d` força.
+  A sombra do sol segue a qualidade (média e alta); `&sombra=0` desliga.
+- **Medida.** `npm run bench:cena3d` agora mede o jogo (`ui/cena.ts`) com `&cena=2d` e com `&cena=3d`, na régua das
+  fases do D-219 (cenário e envio à GPU, até as duas GPUs terminarem), em cinco cenários; o novo, `&monstros=60`, enche
+  a vista (monstros parados, sem IA: a medida é do desenho).
+
+**Resultado** (Intel UHD, 1280×720, qualidade alta, 30 s, mediana de 3; cena + GPU em ms):
+
+| Cenário | 2D | 3D com sombra | 3D sem sombra |
+|---|---|---|---|
+| Vila do Centro, dia | 25,2 | 21,3 (−15%) | 19,0 (−25%) |
+| Floresta Antiga, dia | 35,6 | 36,0 (+1%, empate) | 32,7 (−8%) |
+| Vila do Centro, noite com tocha | 25,2 | 21,4 (−15%) | 20,8 (−17%) |
+| Vila do Centro, dia, zoom 0,6 | 30,3 | 26,8 (−12%) | 26,5 (−12%) |
+| Vila do Centro, dia, 60 monstros | 37,0 | 29,8 (−19%) | 30,1 (−19%) |
+
+O critério (ganho ou empate, 3D com sombra até 5% acima) foi atingido em todos. Na primeira rodada, a cena cheia
+perdia 5,5%: os monstros de Filo eram atores em tempo real (`filo:<modelo>`, dezenas de malhas cada); voltaram ao atlas
+pré-renderizado, desenhado pela cena 2D por cima, como antes. Os números são menores que os do D-220 nos dois lados: lá
+a régua da 2D pegava a fase inteira do cenário sem o jogo montado igual; aqui as duas cenas são o mesmo jogo. Tabela e
+imagens em `docs/capturas/cena-3d-resultado.md` e `docs/capturas/cena-3d/`.
+
+**Ressalvas.** Ficam por fazer: o celular (não medido; lá a cena segue 2D), a visão da party em vários painéis (os
+painéis copiam só o Pixi: sem o mundo 3D por baixo), o tingido das invocações e da afinidade nos personagens vivos
+(no atlas o Pixi tingia o sprite), o meio-transparente de quem está furtivo (no 3D o corpo aparece inteiro até sumir),
+o esconder de quem está dentro de casa fechada (o telhado 3D cobre o corpo, mas a barra aparece) e a animação da água.
+Os efeitos e os monstros comuns (no atlas) continuam 2D por cima: não ficam atrás das paredes. A cena 2D segue inteira, de reserva; tirá-la depende do
+teste com pessoas e do celular.
+
+**Por quê.** Pôr o three.js embaixo e não no lugar do Pixi leva o ganho do D-220 ao jogo sem reescrever os efeitos,
+a telegrafia, os rótulos e a entrada, que dependem só da projeção 2D (a mesma das duas camadas). Os personagens pela
+mesma interface do palco vivo deixam a pose do jeito que é hoje: só muda onde o ator é desenhado.
+
+## D-220 — Protótipo da cena do Mundo inteira em three.js (09/12/2026)
+
+**Problema.** A cena do jogo é híbrida: o Pixi desenha o chão, o relevo, o cenário (sprites pré-renderizados), as
+paredes, os telhados, a luz e os efeitos, e o three.js desenha os personagens num atlas dinâmico (marco 37) que o Pixi
+mostra como sprites. A ordem de desenho é calculada na CPU (o `zIndex` pelo `z` da projeção), o relevo é fingido em
+px de tela e a escuridão é uma textura de luzes multiplicada por cima. A pergunta era se uma cena única em three.js,
+com geometria de verdade no cenário, seria ao menos tão rápida quanto o híbrido (critério do usuário: ganho ou empate
+por enquanto, medido no PC).
+
+**Decisão.** Um protótipo num modo de bench, sem mudar o jogo:
+- **`?bench=mundo&cena=3d`** (`bench/mundo-3d.ts`) monta a mesma região de `?bench=mundo` pela mesma base
+  (`bench/mundo-base.ts`: geração, jogador, simulação e o passeio `&passeio=1`) e desenha com `render/cena3d/`.
+- **Escala** (`cena3d/escala.ts`): 1 unidade = 1 célula, a célula (x, y) vira (x, altura, y), a câmera ortográfica a
+  45°/30° do palco vivo e das ferramentas de sprites; as alturas em px de tela da cena 2D viram unidades por
+  `px / (48·cos30°)`, então o relevo e a parede ficam com a mesma altura na tela.
+- **Chão** (`chao3d.ts`): malha por bloco de 16×16 pelos cantos do relevo (`relevoDaFase`), com o mesmo chão assado no
+  trabalhador (`assador-remoto.ts` e a guarda) e faces verticais onde os cantos não se encontram.
+- **Cenário** (`cenario3d.ts`): `itensDoCenario` (o mesmo da cena 2D) e as receitas procedurais em geometria, um
+  `InstancedMesh` por modelo e bloco; as peças de pacote CC0 viram placas com o webp de hoje. `procedurais.ts`,
+  `folhagem.ts` e `receitas-cenario.ts` saíram de `tools/objetos` para `src/render/procedural/` (a ferramenta importa
+  de lá; os webp não mudam). As copas em tempo real usam tufos sem subdivisão (`definirDetalheDaFolhagem(0)`): na
+  ferramenta, um carvalho passava de 50 mil triângulos.
+- **Construções** (`construcoes3d.ts`): as placas de `placasDaParede`, as fachadas e os telhados de duas águas.
+- **Personagens** (`atores3d.ts`): o elenco vivo (`vivos/elenco-vivo.ts`, saído de `palco-vivo.ts`, com os modelos
+  em `vivos/classes-vivas.ts`) põe cada ator no lugar dele na cena; o palco vivo do jogo usa o mesmo elenco e continua
+  igual. As criaturas de Filo entram por `filo:<modelo>`; quem só tem atlas vira placa. Fora da vista, nada é posado.
+- **Objetos** (`objetos3d.ts`): o poste de tocha e a fogueira em geometria, com a luz; baú, loja, ouro e santuário
+  em placas.
+- **Luz** (`luz3d.ts`): o céu, o sol ou a lua com sombra e o reflexo de ambiente seguem `luzDaHora`; as tochas acendem
+  8 luzes pontuais fixas (as mais perto), sem recompilar o shader.
+- **Medida** (`bench/medida-quadro.ts`): a mesma régua nos dois modos, o desenho da cena até a GPU terminar
+  (`&finish=1`, `gl.finish()`); na cena 2D, só as fases `cenario` e `gpu` do medidor do D-219, sem HUD e efeitos.
+  `npm run bench:cena3d` (`tools/bench/cena-3d.ts`) roda quatro cenários nos dois modos, no Chromium sem tela mas
+  com a GPU do aparelho (`--use-angle=d3d11 --enable-gpu`; por padrão ele usa o SwiftShader, e a cena 2D nem liga o
+  palco vivo), 30 s cada, mediana de três; `--capturas` grava as imagens em `docs/capturas/cena-3d/`.
+
+**Resultado** (10/12/2026, Intel UHD, 1280×720, qualidade alta; p95 da cena até a GPU, em ms):
+
+| Cenário | 2D (Pixi + palco vivo) | 3D com sombra | 3D sem sombra |
+|---|---|---|---|
+| Vila do Centro, dia | 84,4 | 33,8 (−60%) | 23,5 (−72%) |
+| Floresta Antiga, dia | 57,4 | 27,5 (−52%) | 18,2 (−68%) |
+| Vila do Centro, noite com tocha | 36,7 | 26,6 (−27%) | 15,9 (−57%) |
+| Vila do Centro, dia, zoom 0,6 | 49,6 | 29,0 (−42%) | 23,7 (−52%) |
+
+O critério foi atingido em todos. A sombra do sol custa de 6 a 11 ms no p95 nesta GPU.
+
+**Ressalvas.** A cena 3D ainda não tem o que a 2D desenha a mais na fase `cenario`: os rótulos, as barras e os anéis
+das entidades, os enfeites e pilares do tema, as escadarias e descidas, as figuras de NPC e os outros objetos (portal,
+pedras, orbes), o esmaecer do que cobre o jogador, as ameias das fachadas, a textura dos telhados e o brilho da água.
+Os efeitos (VFX, partículas, telegrafia) e o HUD ficam de fora nos dois lados da régua. Na região medida havia poucos
+personagens à vista (1 ou 2); a cena cheia de jogadores e monstros não foi medida. Só o PC foi medido.
+
+**Por quê.** O ganho vem de onde se esperava: o atlas intermediário dos personagens some (um contexto WebGL só, sem
+enviar o canvas do three ao Pixi a cada quadro), a ordem de desenho sai do z-buffer em vez da ordenação na CPU e o
+cenário vai em poucas chamadas instanciadas por bloco. As ressalvas dizem o que falta medir antes de migrar o jogo:
+com elas, o ganho pode encolher, mas a folga medida é grande.
 
 ## D-219 — O relatório de desempenho por fase (07/12/2026)
 

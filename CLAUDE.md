@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.29 · **Data:** 06/12/2026
+**Versão:** 0.30 · **Data:** 11/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -10,7 +10,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 
 - `npm run dev`: cliente em `http://localhost:5173` (menu; `?jogo=campanha` slots, `&slot=N` joga no slot (`&slot=0&skills=a,b` põe essas skills na barra, marco 49), `?arena=online`, `?arena=loopback`,
   `?jogo=grupo&slot=N&criar=1|&codigo=X` campanha em grupo, `?jogo=mundo` o Mundo (marco 29, guia em docs/MUNDO.md),
-  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
+  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&cena=prototipo` é o protótipo do D-220); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
   `MUNDO_HORA_MIN` faz o mesmo no servidor, marco 42)
 - `npm run dev:server`: servidor da arena (Colyseus) em `ws://localhost:2567`; `npm run carga`: teste de carga
 - `npm run carga -- --perfil suportado|degradado --fase arena-02`: carga com rede simulada (proxy em `tools/rede`);
@@ -23,6 +23,8 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - `npm run fonte`: regera a fonte do jogo (`src/assets/fontes/runas-de-filo.otf`) a partir de `tools/fonte` (D-205)
 - `npm run balancear`: simulador de balanceamento contra `balance.metas` (`-- --registrar` grava docs/BALANCEAMENTO.md)
 - `npm run bench`: benchmarks do cliente no Chromium sem tela (`-- --registrar` grava docs/BENCHMARKS.md)
+- `npm run bench:cena3d`: o jogo com a cena 2D contra o jogo com o mundo em 3D, na GPU do aparelho (`-- --capturas`
+  grava as imagens em docs/capturas/cena-3d, D-221)
 - `npm run relatorios -- arquivo.jsonl`: resumo dos relatórios do teste com pessoas (`?pesquisa=1`, docs/TESTES-HUMANOS.md)
 - `npm run build:server`: servidor empacotado em `dist-server/main.mjs` (o Dockerfile usa este)
 - `npm run build:android`: cliente do app Android (`--mode android`, sem PWA) e `cap sync`; `npm run android:apk`
@@ -101,6 +103,13 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 - **Loot pelo filtro** (D-218): onde `modo.loot.filtro`, a coleta ao pisar passa por `entraNoFiltro`
   (`progression/filtro-loot.ts`) e o resto sai por `pegarLoot`; o NPC aliado é `ehNpcAliado` (`entities/npc-aliado.ts`),
   nunca o id da entidade, com os números em `balance.npcAliado`. Objeto visto só por alguns leva `soPara`.
+- **Mundo em 3D** (D-221): no computador com GPU (preferência `cena3d`), o mundo é desenhado por
+  `render/cena3d/cena-jogo3d.ts` embaixo do Pixi transparente: o chão, o cenário, as paredes, as fachadas, os telhados,
+  as escadarias com peça, os enfeites com modelo, os personagens vivos (`vivos3d.ts`, pedidos pela camada das
+  entidades no lugar do atlas) e a luz (as mesmas fontes de `apresentacao.luzes()`). A câmera 3D segue a do Pixi
+  (`centroNoChao`); efeitos, telegrafia, rótulos, objetos e HUD continuam no Pixi. Peça nova que fica em pé no mundo
+  entra nas duas cenas (a 2D segue de reserva: celular, sem GPU, editor) e a 2D pula o que a 3D desenha pela flag
+  `mundo3d`; modelo 3D novo de cenário vai para `render/procedural/`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

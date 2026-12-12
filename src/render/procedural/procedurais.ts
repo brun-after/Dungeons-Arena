@@ -2,7 +2,8 @@
 // madeira e pedra do cenário, feitas aqui em three.js (sem pacote de fora), em facetas (flat shading), no mesmo
 // espírito low-poly dos pacotes CC0 e com a mesma luz e o mesmo contorno (pagina.ts). Cada modelo sai de um nome e
 // de uma semente: `p:rocha:7`, `p:carvalho:3`... A unidade é a célula do jogo (1 = uma célula; a pessoa tem ~1,1).
-// Roda só na ferramenta (tools/objetos), nunca no jogo.
+// Roda na ferramenta (tools/objetos, que grava os webp do cenário) e, desde 09/12/2026 (D-220), na cena 3D do
+// protótipo (render/cena3d/cenario3d.ts), que monta as mesmas receitas em geometria no jogo.
 
 import * as THREE from 'three';
 import { copaEmTufos, saiaDePinheiro, type Massa } from './folhagem';

@@ -3,6 +3,8 @@
 //     a cena roda com simulação local e bots (sem rede) e mede os quadros depois de 2 s de aquecimento: fps, p50,
 //     p95, p99, pausas acima de 100 ms, memória (quando o navegador expõe) e o pico de cada contagem da cena.
 //   ?bench=mundo&regiao=<id>[&x=..&y=..][&segundos=..]   a região do Mundo sem servidor (marco 43)
+//   ?bench=mundo&cena=prototipo&regiao=<id>[&sombra=0][&zoom=..][&passeio=1][&finish=1]   o protótipo da cena 3D (D-220)
+//   ?bench=mundo&cena=2d|3d&regiao=<id>[&monstros=N]   o jogo com a cena 2D ou com o mundo em 3D (D-221)
 //   ?bench=trocas
 //     monta e desmonta a cena padrão a cada clique em "Próxima fase" (como a troca de fase do cooperativo), para a
 //     ferramenta medir o heap depois de cada uma (tools/bench).
@@ -17,6 +19,7 @@ import { iniciarLaco } from './plataforma/laco-navegador';
 import { gravarPreferencias, lerPreferencias, QUALIDADES } from './plataforma/preferencias';
 import { Interpolador } from './render/interpolacao';
 import { montarCena, type Cena } from './ui/cena';
+import type { MedidaDaCena } from './bench/medida-quadro';
 
 const AQUECIMENTO_MS = 2000;
 const PAUSA_MS = 100;
@@ -98,6 +101,18 @@ async function rodarCena(raiz: HTMLElement, tipo: TipoBench, aoQuadro?: (dtMs: n
   return { cena, parar };
 }
 
+/** 09/12/2026 (D-220): as linhas do painel da medida da cena (2D ou 3D). */
+function linhasDaCena(m: MedidaDaCena): string[] {
+  const g = m.cenaComGpuMs;
+  return [
+    `cena ${m.modo} · ${m.regiao} · zoom ${String(m.zoom)}${m.sombra ? ' · sombra' : ''}${m.passeio ? ' · passeio' : ''} · ${String(m.largura)}×${String(m.altura)} @${String(m.dpr)}`,
+    `quadro: ${String(m.fps)} fps · p50 ${String(m.intervaloMs.p50)} ms · p95 ${String(m.intervaloMs.p95)} ms`,
+    `cena (CPU): média ${String(m.cenaMs.media)} · p95 ${String(m.cenaMs.p95)} ms`,
+    g ? `cena com GPU: média ${String(g.media)} · p50 ${String(g.p50)} · p95 ${String(g.p95)} · p99 ${String(g.p99)} ms` : 'cena com GPU: sem &finish=1',
+    `${m.gpu} · ${Object.entries(m.contagens).map(([k, v]) => `${k} ${String(v)}`).join(' · ')}`,
+  ];
+}
+
 function painel(raiz: HTMLElement, linhas: string[], json: unknown): void {
   const p = document.createElement('section');
   p.className = 'resultado-bench';
@@ -130,9 +145,21 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
     });
     return;
   }
+  if (pedido === 'mundo' && params.get('cena') === 'prototipo') {
+    // 09/12/2026 (D-220): o protótipo da cena inteira em three.js, na mesma região e na mesma régua (bench/mundo-3d.ts).
+    await (await import('./bench/mundo-3d')).iniciarMundo3d(raiz, params, (m) => {
+      painel(raiz, linhasDaCena(m), m);
+      document.body.dataset.bench = 'pronto';
+    });
+    return;
+  }
   if (pedido === 'mundo') {
-    // Marco 43 (15/11/2026, D-177): a região do Mundo na página, sem servidor (bench/mundo-local.ts).
-    await (await import('./bench/mundo-local')).iniciarMundoLocal(raiz, params, (m) => { painel(raiz, [`mundo ${m.regiao}: ${m.fps} fps, p95 ${m.p95Ms} ms (${m.quadros} quadros)`], m); });
+    // Marco 43 (15/11/2026, D-177): a região do Mundo na página, sem servidor (bench/mundo-local.ts). D-220: a medida da
+    // cena na régua da 3D e o `data-bench` (a ferramenta tools/bench/cena-3d.ts espera por ele).
+    await (await import('./bench/mundo-local')).iniciarMundoLocal(raiz, params, (m) => {
+      painel(raiz, m.cena ? linhasDaCena(m.cena) : [`mundo ${m.regiao}: ${m.fps} fps, p95 ${m.p95Ms} ms (${m.quadros} quadros)`], m.cena ?? m);
+      document.body.dataset.bench = 'pronto';
+    });
     return;
   }
   if (pedido === 'modelos3d') {

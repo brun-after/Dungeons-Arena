@@ -9,12 +9,12 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { build } from 'esbuild';
 import { RECEITAS } from './receitas';
-import { RECEITAS_CENARIO } from './receitas-cenario';
+import { RECEITAS_CENARIO } from '../../src/render/procedural/receitas-cenario';
 import type { Modelos, Saida, SaidaPeca } from './pagina';
 import { conteudoOficial } from '../../src/core/conteudo';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { nomeDaPeca } from '../../src/world/pecas-de-descida';
-import { pecasNecessarias } from './descidas';
+import { pecasNecessarias } from '../../src/render/procedural/descidas';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
 const KAYKIT = join(RAIZ, '.brutos', 'kaykit-dungeon', 'x', 'KayKit-Dungeon-Remastered-1.0-main', 'addons', 'kaykit_dungeon_remastered', 'Assets', 'gltf');

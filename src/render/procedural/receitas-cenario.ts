@@ -3,7 +3,7 @@
 // os objetos da vila juntam peças dos pacotes CC0 (`q:` Quaternius, `k:` KayKit) com as procedurais. Variantes com
 // número: o jogo escolhe uma pela célula (render/cenario-iso.ts).
 
-import type { Receita } from './receitas';
+import type { Receita } from './receita';
 
 const serie = (base: string, modelo: string, n: number, extra: Partial<Receita> = {}): Receita[] =>
   Array.from({ length: n }, (_, i) => ({ nome: `${base}_${i + 1}`, pecas: [{ m: `p:${modelo}:${i * 13 + 5}` }], ...extra }));

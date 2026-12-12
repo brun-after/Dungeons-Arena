@@ -32,7 +32,7 @@ import { centroDaCelula, type Projecao } from './projecao';
 import { equipamento3d } from './adornos';
 import { existeArma3d, existeAtlas, type AtlasDePersonagens } from './personagens-3d';
 import { Figura3d } from './figura-3d';
-import { chaveDaSkin, chaveDoChefe, type PalcoVivo } from './vivos/palco-vivo';
+import { chaveDaSkin, chaveDoChefe, type PalcoDosVivos } from './vivos/palco-vivo';
 import { pedidoVivo } from './vivos/pedido-vivo';
 import { ArmasEmVoo, type DonoDoProjetil } from './armas-em-voo';
 import { textoIndicador, forcaDoIndicador, faseDe } from './indicador-entidade';
@@ -119,7 +119,7 @@ export interface OpcoesEntidades {
   /** Marco 32 (D-131): os atlas dos personagens pré-renderizados (no isométrico). */
   personagens?: AtlasDePersonagens | null;
   /** Marco 37 (04/11/2026): os personagens 3D em tempo real (os jogadores), no lugar do atlas quando o modelo existe. */
-  vivos?: PalcoVivo | null;
+  vivos?: PalcoDosVivos | null;
   /** Marco 31 (D-130): quem está em (x, y) não aparece (dentro de uma casa fechada, para quem está fora). */
   oculto?: (x: number, y: number) => boolean;
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores (preferência). */
@@ -368,7 +368,7 @@ export class CamadaEntidades {
       if (e.acao) m.conjuraMs = msDe(conjura);
       if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
-        angulo: Math.atan2(dty, dtx),
+        angulo: Math.atan2(dty, dtx), x: p.x, y: p.y,
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
@@ -433,6 +433,8 @@ export class CamadaEntidades {
       preparo: number | null;
       ajuste: AjusteVisual | null;
       tick: number;
+      x: number;
+      y: number;
     },
   ): void {
     // 06/12/2026: sem o token 2D, o corpo é o personagem vivo ou o atlas 3D; enquanto o atlas carrega, nada; sem 3D
@@ -450,7 +452,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte,
-    q: { iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number },
+    q: { iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number },
   ): boolean {
     const atlas = this.o.personagens;
     if (e.morto) {
@@ -482,7 +484,7 @@ export class CamadaEntidades {
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda };
     const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
     const vivo = this.o.vivos?.suporta(modeloVivo)
-      ? this.o.vivos.pedir(pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe))
+      ? this.o.vivos.pedir(pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0 }) // D-221: a cena 3D põe no lugar
       : null;
     if (vivo) {
       if (!m.vivo) {

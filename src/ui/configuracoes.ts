@@ -103,6 +103,7 @@ export function criarConfiguracoes(o: { toque: boolean; direcional?: boolean; ao
       campo(t('config.qualidade'), escolha('qualidade', p.qualidade, ['auto', 'minimo', 'baixo', 'medio', 'alto'] as const, 'qualidade', (v) => { mudar({ qualidade: v }); })),
       campo(t('config.fps'), escolha('fps', p.fps, ['auto', '60', '30'] as const, 'fps', (v) => { mudar({ fps: v }); })),
       campo(t('config.resolucao'), escolha('resolucao', p.resolucao, ['auto', 'alta', 'media', 'baixa'] as const, 'resolucao', (v) => { mudar({ resolucao: v }); })),
+      campo(t('config.cena3d'), marcador('cena3d', p.cena3d, (v) => { mudar({ cena3d: v }); })), // D-221: vale ao entrar de novo
       campo(t('config.medidor'), marcador('medidor', p.medidor, (v) => { mudar({ medidor: v }); })),
       campo(t('config.relatorioDesempenho'), marcador('relatorioDesempenho', p.relatorioDesempenho, (v) => { mudar({ relatorioDesempenho: v }); })), // D-219
       campo(t('config.efeitosDeTela'), marcador('efeitosDeTela', p.efeitosDeTela, (v) => { mudar({ efeitosDeTela: v }); })),

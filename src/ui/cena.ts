@@ -1,7 +1,7 @@
 import { equipamento3d } from '../render/adornos';
 import { precarregarDescidas } from '../render/descidas-iso';
 import { existeArma3d, existeAtlas } from '../render/personagens-3d';
-import { criarPaineisParty } from './party-paineis';
+import { criarPaineisParty } from './party-paineis'; import { montarCena3dNoJogo, querCena3d } from './cena-3d-no-jogo'; import { faseVaziaDe } from './atlas-na-cena';
 import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
 // Cena de jogo no navegador, compartilhada pela campanha e pela arena: palco, câmera, camadas do
 // mundo, HUD, controles, cabeçalho, entrada e feedback. Quem chama decide de onde vem o estado
@@ -125,6 +125,7 @@ export interface OpcoesCena {
   abrirAnuncios?: () => void; // Marco 38 (08/11/2026, D-142): os anúncios dos jogadores no mercado do Mundo.
   troca?: { desvio: { x: number; y: number } | null; teclas: () => readonly string[] } | null; // D-169: a vista e as teclas da cena de antes
   atlas?: DesenhoDoAtlas | null; // Marco 55 (D-208): o Mundo contínuo (o chão e o que fica em pé são de cada região)
+  zoomInicial?: number; // 09/12/2026 (D-220): o zoom de partida (o bench compara a cena 2D e a 3D no mesmo zoom)
 }
 
 export interface QuadroCena {
@@ -164,7 +165,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // Marco 26 (D-107): no computador (com mouse), sem joystick nem D-pad, mesmo com tela de toque.
   const direcional = mostrarDirecional(sinais);
   document.body.classList.toggle('toque', toque);
-  const prefs: Preferencias = lerPreferencias();
+  const prefs: Preferencias = lerPreferencias(); const com3d = querCena3d(prefs, toque, !!o.tileset); // D-221: o mundo em 3D
   let aparencia: Preferencias = prefs;
   const jogador = () => o.estado().entidades.find((e) => e.id === idLocal);
   const sincronizarSkin = (p: Preferencias) => { sincronizarSkinLocal(jogador(), p, emitir); }; // 06/11/2026
@@ -184,7 +185,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   o.raiz.append(host, ui, preparando);
   let palco: Palco;
   try {
-    palco = await criarPalco(host);
+    palco = await criarPalco(host, com3d);
   } catch {
     const erro = div('erro');
     erro.setAttribute('role', 'alert');
@@ -196,7 +197,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
 
   // Marco 31 (31/10/2026, D-130): o jogo é só isométrico (a vista de cima fica para o editor e a galeria).
   const camera = new Camera(criarProjecao('iso', fase.largura, fase.altura, o.atlas?.alturaPx ?? relevoDaFase(fase)?.alturaPx ?? null), prefs.camera, toque); // Marco 43 (D-177): o relevo na projeção.
-  let visao: ControleVisao | null = null;
+  if (o.zoomInicial) camera.zoom = o.zoomInicial; let visao: ControleVisao | null = null;
   const bus = new Barramento<EventosDaSimulacao>();
   let controles: Controles | null = null;
   const ap = montarApresentacao({
@@ -213,7 +214,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     toque,
     direcional,
     pausaOJogo: o.pausaOJogo ?? false,
-    aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); },
+    aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); }, semEscuro: com3d,
     acoesDaPausa: o.acoesDaPausa ?? [],
     dificuldade: o.dificuldade,
     aviso: (texto) => {
@@ -242,8 +243,9 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // D-199 (21/11/2026): no toque, até 1,5× (a densidade do palco na resolução automática; os 2× gastavam o quádruplo
   // de pixels no desenho e no envio da textura a cada quadro) e no máximo ~30 redesenhos por segundo.
   const dprVivo = Math.min(toque ? 1.5 : 2, Math.max(1, globalThis.devicePixelRatio || 1));
-  const reservaVivos = o.tileset || !webglAcelerado() ? null : reservarPalcoVivo(dprVivo, toque ? 1000 / 30 : 0); // D-202: o mesmo de cena em cena
-  const solo: SoloDoTerreno | null = o.tileset ? null : soloDaFase(o.atlas?.faseVazia ?? fase, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
+  const reservaVivos = o.tileset || !webglAcelerado() || com3d ? null : reservarPalcoVivo(dprVivo, toque ? 1000 / 30 : 0); // D-202: o mesmo de cena em cena
+  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
+  const solo: SoloDoTerreno | null = o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
   if (personagens) {
     const modelos: string[] = [];
@@ -264,13 +266,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       return null;
     }
   }
-  const terreno = criarTerreno(palco.terreno, o.atlas?.faseVazia ?? fase, o.tileset ?? null, temaDaFase(ctx), quebraveis, solo);
+  const terreno = criarTerreno(palco.terreno, faseDoChao, o.tileset ?? null, temaDaFase(ctx), quebraveis, solo);
   const projecao = () => camera.projecaoAtual;
   const sprites = new CamadaEntidades(palco.entidades, {
     idLocal,
     rotulos: palco.rotulos,
     personagens,
-    vivos: reservaVivos?.palco ?? null,
+    vivos: c3d?.cena.vivos ?? reservaVivos?.palco ?? null,
     projecao,
     reduzido: () => ap.movimentoReduzido(),
     runaDaClasse: () => aparencia.runaDaClasse,
@@ -324,7 +326,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     paredeIso: ctx.balance.visual.paredeIso, camuflagem: ctx.balance.mundo.noite.camuflagem,
     pintor: o.tileset ? null : pintor,
     modelos3d: o.tileset ? null : modelos3d,
-    ...(solo && { pedraParede: solo.texturas.then((t) => t.get(solo.tema.parede) ?? null) }),
+    ...(solo && { pedraParede: solo.texturas.then((t) => t.get(solo.tema.parede) ?? null) }), mundo3d: !!c3d,
   });
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
   const suporte = criarAlvoDeSuporte({ ctx, estado: o.estado, jogador, cursor: () => ponteiro.celulaDoCursor(), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
@@ -636,8 +638,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
     nuvem: o.nuvemDescobertas === false ? null : nuvemDoBuild(),
   });
-  let ultimoQuadroMs = performance.now();
-  const paineisParty = criarPaineisParty(host,palco,camera);
+  let ultimoQuadroMs = performance.now(); const paineisParty = criarPaineisParty(host,palco,camera);
   let zoomAntesParty: number | null = null;
   let celulaCentralizada = false;
   const quadro = (q: QuadroCena) => {
@@ -713,7 +714,9 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios : undefined);
       if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
-      const g0 = performance.now(); palco.renderizar(); perf?.gpu(performance.now() - g0);
+      const g0 = performance.now(); palco.renderizar();
+      if (!grupo) c3d?.quadro(estado, q.agoraMs, vista, j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro()); // D-221: o mundo 3D embaixo
+      perf?.gpu(performance.now() - g0);
     };
     if (grupos.length > 0) {
       zoomAntesParty ??= camera.zoom;
@@ -764,7 +767,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     });
   };
   marcarModais();
-  const mundo: CenaDoMundo = criarCenaDoMundo({ palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas() });
+  const mundo: CenaDoMundo = criarCenaDoMundo({ palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d });
+  if (c3d) { const chao2d = mundo.chaoPronto; mundo.chaoPronto = () => chao2d() && c3d.cena.pronto(); } // D-221: a cena nova aparece com o chão 3D
   return {
     bus,
     hud,
@@ -786,7 +790,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       pintor.destruir();
       modelos3d.destruir();
       personagens?.destruir();
-      reservaVivos?.soltar();
+      reservaVivos?.soltar(); c3d?.destruir();
       ap.encerrar();
       for (const d of document.querySelectorAll(`dialog.modal[data-cena="${marcaCena}"]`)) d.remove();
       palco.destruir();

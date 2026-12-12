@@ -117,6 +117,8 @@ export interface OpcoesApresentacao {
   /** Ao mudar câmera ou controle nas Configurações. */
   aoMudarPreferencias: (p: Preferencias) => void;
   aoAbrirPausa: () => void;
+  /** 10/12/2026 (D-221): a cena 3D acende as luzes de verdade; a camada de escuro do Pixi não desenha. */
+  semEscuro?: boolean;
 }
 
 export interface Apresentacao {
@@ -142,6 +144,9 @@ export interface Apresentacao {
   aplicarCamera: (agoraMs: number) => void;
   /** Marco 15: desmonta (fecha o áudio e solta os ouvintes globais). */
   encerrar: () => void;
+  /** 10/12/2026 (D-221): as luzes do quadro e o escuro de agora (a cena 3D acende as mesmas). */
+  luzes: () => readonly PontoDeLuz[];
+  escuro: () => { ambiente: number; nivel: number };
 }
 
 export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
@@ -566,10 +571,12 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       if (document.body.dataset.particulas !== vivas) document.body.dataset.particulas = vivas;
       return impacto.quadro(agoraMs).congelado;
     },
+    luzes: () => pontosDoQuadro,
+    escuro: escuroAgora,
     aplicarCamera: (agoraMs) => {
       const q = impacto.quadro(agoraMs);
       camera.aplicar(palco.mundo, q);
-      desenharEscuro(agoraMs);
+      if (!o.semEscuro) desenharEscuro(agoraMs);
       flash.clear();
       if (q.flash > 0) flash.rect(0, 0, palco.largura(), palco.altura()).fill({ color: q.corFlash, alpha: q.flash });
     },
