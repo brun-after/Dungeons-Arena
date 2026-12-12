@@ -15,10 +15,12 @@ import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import type { Multiplos } from './variacoes';
 import { marcaComOBasico } from './pets';
+import { golpeDaForma } from './druida/formas';
 
 /** É o básico (o da mão principal ou o da secundária)? Os ganchos do básico valem para os dois. */
 export function ehBasico(e: Pick<Entidade, 'ataqueBasico' | 'armas'>, habilidadeId: string): boolean {
-  return habilidadeId === e.ataqueBasico || habilidadeId === e.armas?.secundario;
+  // Marco 61 (D-222): o golpe de forma do Druida da vez também é o básico (a mesma recarga e os mesmos ganchos).
+  return habilidadeId === e.ataqueBasico || habilidadeId === e.armas?.secundario || habilidadeId === e.armas?.daForma;
 }
 
 /** O básico da mão principal: a recarga do automático é contada nele, mesmo quando o golpe saiu pela secundária. */
@@ -38,6 +40,16 @@ export function basicoDaVez(
   alvo: EntidadeId | Celula | undefined,
   alcanceDe: (id: string) => number | null,
 ): string {
+  // Marco 61 (D-222): em forma, o básico é o golpe da forma da vez (os três do animal, ou garras, corpo e peça na quimera).
+  if (habilidadeId === ator.ataqueBasico || habilidadeId === ator.armas?.daForma) {
+    const daForma = golpeDaForma(ctx, ator, ator.ataqueBasico, ator.armas?.golpes ?? 0);
+    if (daForma) {
+      (ator.armas ??= { contador: 0, golpes: 0 }).daForma = daForma;
+      return daForma;
+    }
+    if (ator.armas?.daForma) delete ator.armas.daForma;
+    if (habilidadeId !== ator.ataqueBasico) habilidadeId = ator.ataqueBasico;
+  }
   const sec = ator.armas?.secundario;
   if (!sec || habilidadeId !== ator.ataqueBasico || sec === habilidadeId) return habilidadeId;
   if ((ator.armas?.contador ?? 0) < ctx.balance.armas.secundariaACada - 1) return habilidadeId;

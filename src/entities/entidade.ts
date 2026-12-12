@@ -11,6 +11,7 @@ import { clonarRng, type EstadoRng } from '../core/rng';
 import { clonarCriatura, type EstadoCriatura } from './criaturas/tipos';
 import type { EfeitoCanonico, TipoEfeito } from '../combat/registro-efeitos';
 import type { Afinidade } from '../combat/afinidade';
+import type { Animal } from '../combat/druida/dados';
 import type { Elemento } from '../combat/elementos';
 import type { PontaElemental } from '../progression/vinculo';
 import type { EstadoFera, EstadoMovimento } from './movimento-estado';
@@ -135,6 +136,8 @@ export interface EstadoArmas {
   golpes: number;
   /** O básico da arma da mão secundária, quando há uma arma lá. */
   secundario?: string;
+  /** Marco 61 (D-222): o golpe de forma do Druida da vez (o básico dele em forma; combat/druida/formas.ts). */
+  daForma?: string;
   /** Tomo de outra classe: o próximo básico sai com este elemento, até o tick. */
   elemento?: Elemento;
   elementoAteTick?: number;
@@ -516,6 +519,18 @@ export interface Entidade {
   encarnacaoUltimoTick?: number;
   encarnacaoDupla?: string;
   encarnacaoDuplaAteTick?: number;
+  /**
+   * Marco 61 (12/12/2026, D-222): a forma do Druida (combat/druida/formas.ts). `formaCorpo` é o animal em que ele está
+   * (null em humano); `formaDoador`, o 2º animal da quimera (null fora dela). Campos soltos, e null em vez de apagados
+   * (o patch da rede leva o null; a chave apagada não iria).
+   */
+  formaCorpo?: Animal | null;
+  formaDoador?: Animal | null;
+  /** D-222: a última forma usada (a ultimate em humano volta a ela) e o tick da última troca (o visual). */
+  formaUltima?: Animal | null;
+  formaDesdeTick?: number;
+  /** D-222: até quando a Forma Primordial (a ultimate) deixa a forma gigante. */
+  giganteAteTick?: number | null;
   /** Marco 24 (25/10/2026, D-099): desde quando o jogador está parado na porta de fase (a saída leva 3 s). */
   naPortaDesdeTick?: number;
   /** Ajuste de 24/10/2026 (D-091): até quando a encarnação vale (renova ao lançar outra magia do elemento). */

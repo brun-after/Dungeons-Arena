@@ -136,7 +136,7 @@ function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidad
   if (ehIdDeArma(assinaturaDe(h))) linhas.push(t('receita.arma'));
   if (ultimate) {
     // Marco 59 (05/12/2026, D-214): o que cada skill do par doa à ultimate, o círculo de onde ela nasce e o nível.
-    for (const skill of ultimate.par) {
+    for (const skill of ultimate.par ?? []) {
       const doa = tOu(`ultimate.doa.${ultimate.id}.${skill}`, '');
       if (doa) linhas.push(t('receita.ultimateDoa', { skill: nomeDaSkill(skill), texto: doa }));
     }

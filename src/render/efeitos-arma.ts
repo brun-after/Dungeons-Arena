@@ -34,6 +34,7 @@ const RASTRO: Readonly<Record<Exclude<Golpe, 'disparo' | 'giro' | 'arremesso' | 
   contundente_leve: 'golpe_cajado',
   estocada: 'golpe_estocada',
   estocada_rapida: 'golpe_estocada_rapida',
+  garra: 'golpe_corte',
 };
 
 /** Quantas vezes o rastro sai, pela forma da arma (o poder dela), com teto. */

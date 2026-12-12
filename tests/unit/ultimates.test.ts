@@ -40,24 +40,29 @@ describe('ultimate do par (D-094)', () => {
       const [a, b] = c.iniciais.map((id) => obter(id));
       const u = obter(ultimateDe(ctx, j), c.id);
       expect(u.classe).toBe(c.id);
-      expect(chaveDoPar(u.par[0], u.par[1])).toBe(chaveDoPar(obter(b), obter(a)));
+      // Marco 61 (D-222): o Druida tem a ultimate única (a Forma Primordial), com qualquer par.
+      if (u.par) expect(chaveDoPar(u.par[0], u.par[1])).toBe(chaveDoPar(obter(b), obter(a)));
       const bolsa = obter(j.bolsa);
       [bolsa.barra[0], bolsa.barra[1]] = [bolsa.barra[1] ?? null, bolsa.barra[0] ?? null];
       expect(ultimateDe(ctx, j)?.id).toBe(u.id);
     }
   });
 
-  it('cada classe tem uma ultimate por par das suas skills de classe (102 ao todo, com o Alquimista)', () => {
+  it('cada classe tem uma ultimate por par das suas skills de classe, ou a única (o Druida): 82 ao todo', () => {
     let total = 0;
     for (const c of CONTEUDO.classes.values()) {
       const n = c.exclusivas.length;
       const minhas = [...CONTEUDO.ultimates.values()].filter((u) => u.classe === c.id);
-      expect(minhas.length, c.id).toBe((n * (n - 1)) / 2);
-      expect(new Set(minhas.map((u) => chaveDoPar(u.par[0], u.par[1]))).size, c.id).toBe(minhas.length);
-      for (const u of minhas) for (const s of u.par) expect(c.exclusivas, u.id).toContain(s);
       total += minhas.length;
+      if (minhas.some((u) => !u.par)) {
+        expect(minhas.length, c.id).toBe(1);
+        continue;
+      }
+      expect(minhas.length, c.id).toBe((n * (n - 1)) / 2);
+      expect(new Set(minhas.map((u) => chaveDoPar(u.par?.[0] ?? '', u.par?.[1] ?? ''))).size, c.id).toBe(minhas.length);
+      for (const u of minhas) for (const s of u.par ?? []) expect(c.exclusivas, u.id).toContain(s);
     }
-    expect(total).toBe(102);
+    expect(total).toBe(82);
   });
 
   it('o espetáculo dura no mínimo 2 s e as etapas são internas', () => {
@@ -152,13 +157,14 @@ describe('ultimate do par (D-094)', () => {
     expect(cargaDe(j)).toBeGreaterThanOrEqual(ctx.balance.ultimate.classe.furiaCheia.valor);
   });
 
-  it('cada uma das 102 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
+  it('cada uma das 82 ultimates sai e acerta (ou age) sem quebrar a simulação', () => {
     const falhas: string[] = [];
     for (const u of CONTEUDO.ultimates.values()) {
       const { ctx, j, eventos, tick } = cena(u.classe);
       const bolsa = obter(j.bolsa);
-      bolsa.barra[0] = u.par[1];
-      bolsa.barra[1] = u.par[0];
+      const par = u.par ?? [obter(ctx.conteudo.classes.get(u.classe)).iniciais[0] ?? '', obter(ctx.conteudo.classes.get(u.classe)).iniciais[1] ?? ''];
+      bolsa.barra[0] = par[1];
+      bolsa.barra[1] = par[0];
       if (ultimateDe(ctx, j)?.id !== u.id) {
         falhas.push(`${u.id}: o par não forma a ultimate`);
         continue;

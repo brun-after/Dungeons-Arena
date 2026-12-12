@@ -44,10 +44,8 @@ import { chaveDoAtor, habilidadeDoAtor, perfilPara } from './perfil';
 import { lancarProjetil } from './projeteis';
 import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
-import { celulaDoCompanheiro, companheiroDe, temCompanheiro, ticksDoVooDoFalcao } from './companheiro';
-import { boteDoPet, feraAtivaDisponivel, marcaComOBasico, marcar, petDe, petDoCompanheiro } from './pets';
-import { gastarFolego, gastoDaSkill } from './feras';
-import { ehDaClasse } from '../progression/habilidades-classe';
+import { animalDaSkill, aplicarForma, formaNada, transicaoDe } from './druida/formas';
+import { curarAoBater } from './druida/garras';
 import { aoAgirEncarnado, encarnar } from './encarnacao';
 import { adiantarMiraPorSkill, consumirMira, miraCheia, temMira } from './mira';
 import { prepararTiroCheio } from './sintonia-arqueiro';
@@ -134,30 +132,6 @@ export function fonteDaHabilidade(e: Entidade, ctx: ContextoSimulacao, tick: num
   return { ...f, potencia: f.potencia * classe, multDano: f.multDano * hab.multDano * (1 + p.danoPct / 100) * classe * direta, multCura: f.multCura * hab.multCura * (1 + p.curaPct / 100) * classe * direta };
 }
 
-/**
- * O Aventureiro realiza os próprios golpes básicos e as posturas no corpo. A fera disponível é a origem das
- * habilidades lançadas à distância e das técnicas do companheiro. O alcance é medido a partir do Aventureiro.
- */
-export function emissorDaHabilidade(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Entidade {
-  if (hab.fenomeno || !temCompanheiro(ator) || !feraAtivaDisponivel(ator) || ehBasico(ator, hab.id)) return ator;
-  if (hab.id === 'retorno_ao_punho' || hab.politicaImpacto === 'proprio' && !hab.tags.includes('falcao')) return ator;
-  return companheiroDe(estado, ator) ?? ator;
-}
-
-export function origemDaHabilidade(estado: EstadoJogo, ator: Entidade, hab: Habilidade): Celula {
-  return celulaOcupada(emissorDaHabilidade(estado, ator, hab));
-}
-
-/** D-102: ticks até a chegada do golpe de contato do falcão, zero para os outros golpes. */
-function vooDoGolpe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, mira: Celula, alvoId: string | null, saida: EventoSimulacao[]): number {
-  if (hab.politicaImpacto !== 'contato' || hab.politicaAlvo !== 'hostil' || ehBasico(ator, hab.id)) return 0;
-  // Marco 40 (14/11/2026, D-166): o lobo e o urso correm até o alvo (o bote); o golpe chega com eles.
-  const bote = boteDoPet(estado, ctx, ator, mira, alvoId, saida);
-  if (bote !== null) return bote;
-  const falcao = celulaDoCompanheiro(estado, ator);
-  return falcao ? ticksDoVooDoFalcao(ctx, ator, falcao, mira) : 0;
-}
-
 /** Alcance com o perfil (marco 14) e o `ab_alcance` quando é o ataque básico (§2.8, marco 8A). */
 function alcanceInteiro(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, tick: number): number {
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, tick).alcance : 0;
@@ -229,6 +203,15 @@ export function iniciarAcao(
   const hab = ultimate || habilidadeDisponivel(ator, habilidadeId) ? habilidadeDoAtor(ctx, ator, habilidadeId, estado.tick) : undefined;
   // Passiva não se conjura (marco 14): vale enquanto conhecida.
   if (!hab || hab.passiva) return recusar('sem_habilidade');
+  // Marco 61 (12/12/2026, D-222): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
+  // recarga); entrar e montar a quimera seguem como o golpe de entrada, e sem alvo ele só se transforma.
+  const animal = ultimate ? null : animalDaSkill(ctx, hab.id);
+  const transicao = animal ? transicaoDe(ator, animal) : null;
+  if (animal && (transicao === 'sair' || transicao === 'tirar')) {
+    if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
+    aplicarForma(estado, ctx, ator, animal, saida);
+    return true;
+  }
   if (nadando(ctx, ator) && !deSuporte(hab)) return recusar('nadando');
   // Pedir uma habilidade durante a conjuração do ataque básico substitui o básico (D-020):
   // o automático nunca impede o jogador de usar habilidades.
@@ -239,14 +222,12 @@ export function iniciarAcao(
   if (motivoDoMovimento(ator)) return recusar('movimento');
   if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
-  // D-188 (19/11/2026): a skill de classe do Aventureiro sai da fera; com as três cansadas, não sai.
-  const daFera = !ultimate && temCompanheiro(ator) && ehDaClasse(ctx, { classeId: 'aventureiro' }, hab.id);
-  if (daFera && !feraAtivaDisponivel(ator)) return recusar('sem_companheiro');
   const perfil = perfilPara(ctx, ator, hab);
   const { custoMana, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
   if (!podePagar(ator, custoMana, custoVida)) return recusar('recurso');
   // Limites de invocação e armadilha do modo: recusa antes de cobrar (§5.6, marco 8A-2).
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');
+  if (animal) aplicarForma(estado, ctx, ator, animal, saida);
 
   const origem = celulaOcupada(ator);
   const alcance = alcanceDe(ctx, ator, hab, estado.tick);
@@ -270,9 +251,7 @@ export function iniciarAcao(
   } else {
     alvo = escolherAlvo(estado, ctx, ator, hab, alvoPedido, origem);
   }
-  if (!alvo && !celula) return recusar('sem_alvo');
-  // Marco 22: o alvo de uma habilidade do Aventureiro vira o selecionado, e o falcão voa até ele.
-  if (alvo && alvo !== ator && !deSuporte(hab) && celulaDoCompanheiro(estado, ator)) ator.alvoSelecionado = alvo.id;
+  if (!alvo && !celula) return animal ? true : recusar('sem_alvo');
   // Marco 24: a regra do ritual é do Dízimo; a ultimate que drena sai mesmo com a vida cheia.
   if (!ultimate && hab.efeitos.some((ef) => ef.tipo === 'drenar_invocacao')) {
     // Marco 22 (D-090): sem morto ao alcance, o Dízimo ergue um (se houver vaga) em vez de drenar.
@@ -288,7 +267,7 @@ export function iniciarAcao(
     // Marco 26 (28/10/2026, D-119): o alvo longe demais dá lugar ao mais próximo no alcance (hostil ou, no suporte,
     // o aliado mais ferido); só a mira numa célula continua sendo recusada.
     const perto = !celula && alvo && alvo !== ator && ator.controlador !== 'ia' ? (deSuporte(hab) ? aliadoMaisFerido(estado, ctx, ator, alcance, origem) : autoAlvo(estado, ctx, ator, alcance, undefined, origem)) : null;
-    if (!perto) return recusar('fora_de_alcance');
+    if (!perto) return animal ? true : recusar('fora_de_alcance');
     alvo = perto;
     mira = celulaOcupada(perto);
     if (!deSuporte(hab)) ator.alvoSelecionado = perto.id;
@@ -296,7 +275,7 @@ export function iniciarAcao(
   // 06/11/2026 (D-135): o básico de projétil contra quem está atrás da parede conta como fora do alcance.
   if (alvo && alvo !== ator && semLinha(estado, ctx, ator, hab, alvo, origem)) {
     const visivel = ator.controlador !== 'ia' ? autoAlvo(estado, ctx, ator, alcance, (e) => !semLinha(estado, ctx, ator, hab, e, origem), origem) : null;
-    if (!visivel) return recusar('fora_de_alcance');
+    if (!visivel) return animal ? true : recusar('fora_de_alcance');
     alvo = visivel;
     mira = celulaOcupada(visivel);
     ator.alvoSelecionado = visivel.id;
@@ -314,9 +293,8 @@ export function iniciarAcao(
   ator.mana -= custoMana;
   ator.hp -= custoVida;
   if (semMana) delete ator.classeSemMana;
-  // D-188: a skill de classe cansa a fera (o Mergulho, ~3 por fôlego cheio no nível 1).
-  if (daFera) gastarFolego(estado, ctx, ator, petDe(ator), gastoDaSkill(ctx, ator, petDe(ator), hab.id), saida);
-  if (hab.recargaMs > 0) {
+  // D-222: a recarga da skill de forma começa quando o animal sai (combat/druida/formas.ts).
+  if (hab.recargaMs > 0 && !animal) {
     // Marco 27 (D-126): o básico das duas mãos divide a recarga do automático.
     const chave = chaveRecarga(ator.id, chaveDoBasico(ator, hab.id));
     // `ab_recarga` encurta a recarga do ataque básico (até 75%); o perfil, a de qualquer habilidade.
@@ -345,11 +323,9 @@ export function iniciarAcao(
   // D-164: atacar tira o bônus de viagem do movimento da classe.
   aoAgir(estado, ctx, ator, hab, saida);
   const viagem =
-    hab.politicaImpacto === 'projetil' ? ticksDe((Math.hypot(mira.x - origem.x, mira.y - origem.y) / hab.velocidadeProjetil) * 1000) : Math.round(vooDoGolpe(estado, ctx, ator, hab, mira, hab.politicaImpacto === 'area' ? null : (alvo?.id ?? null), saida) / pressa);
+    hab.politicaImpacto === 'projetil' ? ticksDe((Math.hypot(mira.x - origem.x, mira.y - origem.y) / hab.velocidadeProjetil) * 1000) : 0;
   if (ehBasico(ator, hab.id)) ator.ultimoBasicoTick = estado.tick;
   const alvoId = hab.politicaImpacto === 'area' ? null : (alvo?.id ?? null);
-  // Marco 40 (14/11/2026, D-166): a skill do companheiro num inimigo também marca a caça (o companheiro segue nele).
-  if (alvoId && alvo && alvo !== ator && hab.politicaAlvo === 'hostil' && hab.tags.includes('falcao') && marcaComOBasico(ator)) marcar(estado, ctx, ator, alvo.invocacao?.companheiro ? alvo.invocacao.donoId : alvoId);
   ator.acao = {
     ...(preparaGiro(ator, hab) && { preparaGiro: true }),
     acaoId: novoId(estado),
@@ -479,27 +455,8 @@ export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   }
 }
 
-/** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. */
-// D-170: o urso do Aventureiro luta nadando (`pets.urso.nadaLutando`).
-const nadaLutando = (ctx: ContextoSimulacao, e: Entidade): boolean => {
-  const pet = e.invocacao?.companheiro ? petDoCompanheiro(e) : null;
-  return (pet === 'lobo' || pet === 'urso') && ctx.balance.ajustesClasses.aventureiro.pets[pet].nadaLutando === true;
-};
-const nadando = (ctx: ContextoSimulacao, e: Entidade): boolean => tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !nadaLutando(ctx, e);
-
-function forcaDoDono(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): { hab: Habilidade; fonte: FonteDeDano } | null {
-  const inv = ator.invocacao;
-  if (!inv?.companheiro || !ehBasico(ator, hab.id) || hab.formulaDano === null) return null;
-  const dono = buscarEntidade(estado, inv.donoId);
-  if (!dono || !vivo(dono)) return null;
-  const doDono = habilidadeDoAtor(ctx, dono, dono.ataqueBasico, estado.tick);
-  if (!doDono?.formulaDano) return null;
-  const fonte = fonteDaHabilidade(dono, ctx, estado.tick, doDono);
-  // 14/11/2026 (D-166): a mordida leva uma fração do básico do dono (o companheiro também segue a skill).
-  // D-188: a fração é de cada fera (o lobo bate menos, mas mais vezes; inimigos.json, `intervaloAtaqueMs`).
-  const fracao = ctx.balance.ajustesClasses.aventureiro.feras[petDoCompanheiro(ator)].danoPct / 100;
-  return { hab: { ...hab, formulaDano: doDono.formulaDano, multDano: doDono.multDano }, fonte: { ...fonte, multDano: fonte.multDano * fracao } };
-}
+/** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. D-222: o Druida-sapo luta nadando. */
+const nadando = (ctx: ContextoSimulacao, e: Entidade): boolean => tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaNada(ctx, e);
 
 function lancar(
   estado: EstadoJogo,
@@ -531,9 +488,7 @@ function lancar(
   // Marco 40 (13/11/2026, D-163): o combo de papel (a skill anterior de um papel, esta de outro) muda esta.
   const semPapel = daFase || ehBasico(ator, lida.id);
   const habLida = semPapel ? lida : comCombosDoLancamento(estado, ctx, ator, lida, alvo, mira, saida);
-  // Marco 40 (14/11/2026, D-166): a mordida do companheiro na caça bate com a força do básico do dono.
-  const doDono = daFase ? null : forcaDoDono(estado, ctx, ator, habLida);
-  const hab = doDono ? doDono.hab : habLida;
+  const hab = habLida;
   if (hab.formulaDano && !consumirAtaque(ator, acaoId)) return;
   if (nadando(ctx, ator) && !deSuporte(hab)) return;
   // 04/11/2026 (D-132): atacar de longe deixa um pouco lento, mais quanto mais longe está o alvo.
@@ -547,7 +502,6 @@ function lancar(
   // Marco 18 (D-068, D-069): o combo (a habilidade anterior em até a janela) fortalece esta; os ganchos "ao usar"
   // disparam; e esta vira a última.
   let fonte = daFase ? fonteDaHabilidade(ator, ctx, estado.tick, hab) : comCombo(fonteDaHabilidade(ator, ctx, estado.tick, hab), fazerCombo(estado, ctx, ator, hab, alvo, mira, saida, false));
-  if (doDono) fonte = { ...doDono.fonte, id: ator.id, equipe: ator.equipe };
   // Marco 24 (D-095): o crítico garantido (Presságio) sai no próximo golpe; a sobrecarga sai na magia que fortaleceu.
   if (hab.formulaDano) {
     const tick = estado.tick;
@@ -588,7 +542,7 @@ function lancar(
   const alcance = alcanceDe(ctx, ator, hab, estado.tick);
   const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
-  const partida = origemFixa ?? origemDaHabilidade(estado, ator, hab);
+  const partida = origemFixa ?? celulaOcupada(ator);
   if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
     saida.push({ t: 'faseLancada', tick: estado.tick, acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas: hab.politicaImpacto === 'proprio' ? [partida] : [] });
   }

@@ -150,6 +150,15 @@ const SIMBOLOS = {
   refugio: '<path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/><path d="m12 8 3 3-3 4-3-4Z" class="F"/>',
   armado: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="m9 2 3 2 3-2"/>',
   girar_tela: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 3h8M16 21H8"/><path d="M19 3l2 2-2 2"/>',
+  // Marco 61 (12/12/2026, D-222): o Druida: as garras e os sete animais das formas (a silhueta da cabeça ou do corpo).
+  garras: '<path d="M5 20c1-6 2-11 5-15"/><path d="M10 21c0-6 1-11 4-16"/><path d="M15 21c0-5 1-9 4-13"/><path d="M4 21h16"/>',
+  lobo: '<path d="M4 4l4 5h8l4-5-1 8-3 3-4 5-4-5-3-3Z"/><circle cx="9.5" cy="11" r="1" class="F"/><circle cx="14.5" cy="11" r="1" class="F"/><path d="M11 16h2"/>',
+  urso: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M5 12a7 7 0 0 1 14 0c0 5-3 8-7 8s-7-3-7-8Z"/><path d="M10 15h4l-2 2Z" class="F"/>',
+  falcao: '<path d="M12 4c2 0 4 2 4 4l4 2-4 1-1 5-3 4-3-4-1-5-4-1 4-2c0-2 2-4 4-4Z"/><path d="M12 7l1.5 2h-3Z" class="F"/>',
+  sapo: '<circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 14c1-4 5-6 9-6s8 2 9 6c-2 4-5 6-9 6s-7-2-9-6Z"/><path d="M8 15c2 1.5 6 1.5 8 0"/>',
+  tatu: '<path d="M3 16c0-6 4-10 9-10s9 4 9 10Z"/><path d="M8 7v9M12 6v10M16 7v9"/><path d="M21 16l1 3M3 16l-1 2"/>',
+  corvo: '<path d="M3 10c3-4 8-5 12-3l6 1-5 2c1 4-1 8-5 10l-2-4-5 1 3-4Z"/><circle cx="14" cy="9" r="1" class="F"/>',
+  cervo: '<path d="M8 3v4l-3-2M8 7l2 2M16 3v4l3-2M16 7l-2 2"/><path d="M9 10h6l1 4-4 7-4-7Z"/><circle cx="12" cy="18" r=".8" class="F"/>',
 } as const satisfies Record<string, string>;
 
 function emblema(motivo: keyof typeof SIMBOLOS, marca: keyof typeof SIMBOLOS): string {
@@ -226,6 +235,22 @@ export const ICONES = {
   hab_explosao_cadaverica: emblema('explosao', 'caveira'),
   hab_levante_profano: emblema('caveira', 'invocar'),
   hab_mergulho: emblema('seta_baixo', 'asa'),
+  // Marco 61 (D-222): as formas do Druida (o animal com a marca da transformação) e os golpes delas.
+  hab_forma_falcao: emblema('falcao', 'ciclo'),
+  hab_forma_lobo: emblema('lobo', 'ciclo'),
+  hab_forma_urso: emblema('urso', 'ciclo'),
+  hab_forma_sapo: emblema('sapo', 'ciclo'),
+  hab_forma_tatu: emblema('tatu', 'ciclo'),
+  hab_forma_revoada: emblema('corvo', 'ciclo'),
+  hab_forma_cervo: emblema('cervo', 'ciclo'),
+  hab_primordial: emblema('ciclo', 'coroa'),
+  hab_fera_falcao: emblema('falcao', 'garras'),
+  hab_fera_lobo: emblema('lobo', 'garras'),
+  hab_fera_urso: emblema('urso', 'garras'),
+  hab_fera_sapo: emblema('sapo', 'garras'),
+  hab_fera_tatu: emblema('tatu', 'garras'),
+  hab_fera_revoada: emblema('corvo', 'garras'),
+  hab_fera_cervo: emblema('cervo', 'garras'),
   hab_grito_do_falcao: emblema('asa', 'grito'),
   hab_vigia: emblema('olho', 'aviso'),
   hab_rasante: emblema('asa', 'investida'),

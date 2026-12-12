@@ -56,6 +56,8 @@ export const ASSINATURAS_VISUAIS = [
   'arma_cajado', 'arma_praga', 'arma_foice', 'arma_cova', 'arma_lamento', 'arma_sanguineo', 'arma_espectro', 'arma_colheita',
   'arma_chakram', 'arma_adaga', 'arma_machadinha', 'arma_shuriken', 'arma_duplo', 'arma_arpeu', 'arma_falcoeiro', 'arma_serrilhado',
   'arma_solo_amaldicoado', 'arma_bumerangue',
+  // Marco 61 (12/12/2026, D-222): o Druida — as entradas das formas, os golpes dos animais, as peças e as garras.
+  'forma_falcao', 'forma_lobo', 'forma_urso', 'forma_sapo', 'forma_tatu', 'forma_revoada', 'forma_cervo', 'fera_falcao_1', 'fera_falcao_2', 'fera_falcao_3', 'fera_lobo_1', 'fera_lobo_2', 'fera_lobo_3', 'fera_urso_1', 'fera_urso_2', 'fera_urso_3', 'fera_sapo_1', 'fera_sapo_2', 'fera_sapo_3', 'fera_tatu_1', 'fera_tatu_2', 'fera_tatu_3', 'fera_revoada_1', 'fera_revoada_2', 'fera_revoada_3', 'fera_cervo_1', 'fera_cervo_2', 'fera_cervo_3', 'peca_falcao', 'peca_lobo', 'peca_urso', 'peca_sapo', 'peca_tatu', 'peca_revoada', 'peca_cervo', 'arma_ferro', 'arma_serrilhadas', 'arma_osso', 'arma_espinho', 'arma_gemeas', 'arma_raiz', 'arma_presa', 'arma_pedra', 'arma_vento',
   // Marco 59 (05/12/2026, D-214): a matéria dos acertos das ultimates de cada classe. O espetáculo de cada ultimate
   // (o círculo de conjuração e o roteiro dela) fica em render/vfx/ultimates/.
   'ult_mago', 'ult_guerreiro', 'ult_arqueiro', 'ult_necromante', 'ult_aventureiro', 'ult_alquimista',

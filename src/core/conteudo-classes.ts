@@ -74,8 +74,11 @@ function conferirUltimates(
   duracaoMinMs: number,
 ): string[] {
   const erros: string[] = [];
-  const pares = new Set([...ultimates.values()].map((u) => `${u.classe}:${chaveDoPar(u.par[0], u.par[1])}`));
+  const pares = new Set([...ultimates.values()].map((u) => (u.par ? `${u.classe}:${chaveDoPar(u.par[0], u.par[1])}` : '')));
+  // Marco 61 (D-222): a classe com ultimate única (o Druida) não precisa de uma por par.
+  const unicas = new Set([...ultimates.values()].filter((u) => !u.par).map((u) => u.classe));
   for (const c of classes.values()) {
+    if (unicas.has(c.id)) continue;
     const ativas = c.exclusivas.filter((id) => !c.saidas.includes(id) && !definicoes.get(id)?.base.passiva);
     for (let i = 0; i < ativas.length; i++) {
       for (let j = i + 1; j < ativas.length; j++) {
@@ -91,7 +94,7 @@ function conferirUltimates(
       erros.push(`ultimates.json: ${u.id} de classe desconhecida "${u.classe}"`);
       continue;
     }
-    for (const id of u.par) if (!classe.exclusivas.includes(id)) erros.push(`ultimates.json: ${u.id}: "${id}" não é skill de ${u.classe}`);
+    for (const id of u.par ?? []) if (!classe.exclusivas.includes(id)) erros.push(`ultimates.json: ${u.id}: "${id}" não é skill de ${u.classe}`);
     const def = definicoes.get(u.id);
     if (!def) continue;
     for (const e of estilos.get(u.classe) ?? []) if (!def.leituras?.[e.id]) erros.push(`ultimates.json: ${u.id} sem a leitura do estilo ${e.id}`);

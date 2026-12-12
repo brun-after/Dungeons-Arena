@@ -12,28 +12,29 @@ import { Leitor } from '../core/validar';
 import type { Entidade } from '../entities/entidade';
 import { baseDaArma } from './buffs';
 
-export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso', 'ombreira'] as const;
+// Marco 61 (12/12/2026, D-222): as garras do Druida; o arremesso fica sem classe dona (só o empréstimo).
+export const FAMILIAS_DE_ARMA = ['lamina', 'arco', 'tomo', 'cajado', 'arremesso', 'ombreira', 'garras'] as const;
 export type FamiliaDeArma = (typeof FAMILIAS_DE_ARMA)[number];
 
 /** A passiva de classe que a família alimenta (e que se perde em parte sem ela). */
-export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'pergaminhos', 'circulos'] as const;
+export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'pergaminhos', 'circulos', 'garras'] as const;
 export type PassivaDeFamilia = (typeof PASSIVAS_DE_FAMILIA)[number];
 
 /** A fração da passiva que a arma dá a quem é de outra classe. */
-export const EMPRESTIMOS = ['curaAoAbater', 'recargaLenta', 'basicoElemental', 'reanimar', 'invocacaoDuracao'] as const;
+export const EMPRESTIMOS = ['curaAoAbater', 'recargaLenta', 'basicoElemental', 'reanimar', 'invocacaoDuracao', 'curaAoBater'] as const;
 export type Emprestimo = (typeof EMPRESTIMOS)[number];
 
 /**
  * Marco 24 (25/10/2026, D-098): a natureza do golpe de cada arma, para a animação e o rastro (só apresentação). Marco 27:
  * o arremesso (bumerangue) e a leitura (o tomo aberto na mão).
  */
-export const GOLPES_DE_ARMA = ['corte', 'corte_pesado', 'contundente', 'contundente_leve', 'estocada', 'estocada_rapida', 'disparo', 'arremesso', 'leitura'] as const;
+export const GOLPES_DE_ARMA = ['corte', 'corte_pesado', 'contundente', 'contundente_leve', 'estocada', 'estocada_rapida', 'disparo', 'arremesso', 'leitura', 'garra'] as const;
 export type GolpeDeArma = (typeof GOLPES_DE_ARMA)[number];
 
 export interface DefinicaoFamilia {
   /** O básico de base da família (o das armas de partida). */
   basico: string;
-  /** A classe dona da família. */
+  /** A classe dona da família (vazio: nenhuma, como o arremesso desde o marco 61). */
   classe: string;
   /** Onde a arma precisa estar para a familiaridade: em qualquer mão ou só na principal. */
   maos: 'qualquer' | 'principal';
@@ -83,7 +84,7 @@ export function lerArmas(json: unknown): { armas: RegrasDeArmas; erros: string[]
       const o = l.objeto(fams[f], `familias.${f}`);
       const def: DefinicaoFamilia = {
         basico: l.texto(o, 'basico'),
-        classe: l.texto(o, 'classe'),
+        classe: o.classe === '' ? '' : l.texto(o, 'classe'),
         maos: l.opcao(o, 'maos', ['qualquer', 'principal'] as const),
         passiva: l.opcao(o, 'passiva', PASSIVAS_DE_FAMILIA),
         emprestimo: l.opcao(o, 'emprestimo', EMPRESTIMOS),
@@ -108,7 +109,7 @@ export function lerArmas(json: unknown): { armas: RegrasDeArmas; erros: string[]
       porFamilia,
       armas,
       familias: new Map([...armas].map(([k, a]) => [k, a.familia])),
-      naturalDaClasse: new Map(FAMILIAS_DE_ARMA.map((f) => [porFamilia[f].classe, f])),
+      naturalDaClasse: new Map(FAMILIAS_DE_ARMA.filter((f) => porFamilia[f].classe !== '').map((f) => [porFamilia[f].classe, f])),
       familiaDoBasico: new Map([...FAMILIAS_DE_ARMA.map((f) => [porFamilia[f].basico, f] as const), ...[...armas.values()].map((a) => [a.basico, a.familia] as const)]),
       basicoDaFamilia: Object.fromEntries(FAMILIAS_DE_ARMA.map((f) => [f, porFamilia[f].basico])) as Record<FamiliaDeArma, string>,
       golpes,

@@ -1,3 +1,4 @@
+import { celulaOcupada } from '../combat/geometria';
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
@@ -29,7 +30,6 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { DT_MS } from '../core/loop';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
-import { origemDaHabilidade } from '../combat/acao';
 import { celulasDaForma, deSuporte, deslocaQuemConjura } from '../combat/formas';
 import { relacao } from '../modos/relacao';
 import { CELULA_PX } from './camera-calculo';
@@ -138,7 +138,7 @@ export class CamadaTelegrafia {
 
       if (hab.politicaImpacto === 'area') {
         // Marco 22: as áreas do Aventureiro partem do falcão (a mesma origem do núcleo).
-        const de = origemDaHabilidade(estado, e, hab);
+        const de = celulaOcupada(e);
         // Marco 26 (29/10/2026, D-125): a linha da investida mostra a trajetória pelas paredes, como o núcleo a acerta.
         const fase = ctx.fase;
         const pelaParede = ctx.balance.movimento.dashAtravessaParedes && deslocaQuemConjura(hab) ? (c: { x: number; y: number }) => c.x < 0 || c.y < 0 || c.x >= fase.largura || c.y >= fase.altura : undefined;
