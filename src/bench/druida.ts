@@ -1,10 +1,9 @@
 // A página de conferência das formas do Druida (marco 61, 12/12/2026, D-222):
-//   ?bench=druida[&corpo=<animal>][&estado=parado|andar|correr|golpe|conjurar|morte][&escala=2][&vestir=N]
+//   ?bench=druida[&corpo=<animal>][&estado=parado|andar|golpe|conjurar|...][&fracao=0.5][&giro=-0.42][&lado=180][&vestir=N]
 // Mostra no palco vivo de verdade (o mesmo do jogo) o Druida humano com as garras, as sete formas animais, os sete
 // gigantes da Forma Primordial e as 42 quimeras (o corpo na linha, o doador na coluna). `corpo` mostra só as daquele
 // corpo; `estado` troca a animação. Só leitura: nada de simulação.
 
-import { Application, Container, Sprite, Text } from 'pixi.js';
 import { ANIMAIS, type Animal } from '../combat/druida/dados';
 import type { AparenciaEquipada } from '../entities/aparencia-equipada';
 import type { EstadoPersonagem } from '../render/quadros-personagem';
@@ -14,8 +13,6 @@ import { pedidoVivo } from '../render/vivos/pedido-vivo';
 import { equipamento3d } from '../render/adornos';
 import { existeArma3d, existeAtlas } from '../render/personagens-3d';
 import { GRAUS } from '../progression/graus';
-
-const CELULA = 48;
 
 interface Vaga { id: string; modelo: string; rotulo: string; gigante?: boolean }
 
@@ -39,47 +36,41 @@ export async function iniciarBenchDruida(raiz: HTMLElement, params: URLSearchPar
   const corpoPedido = params.get('corpo');
   const corpo = (ANIMAIS as readonly string[]).includes(corpoPedido ?? '') ? (corpoPedido as Animal) : null;
   const estado = (params.get('estado') ?? 'parado') as EstadoPersonagem;
-  const escala = Math.min(4, Math.max(1, Number(params.get('escala')) || 2));
+  const fracao = Math.min(1, Math.max(0, Number(params.get('fracao') ?? 0.5)));
+  const giro = Number(params.get('giro') ?? -0.42);
+  const lado = Math.min(400, Math.max(80, Number(params.get('lado')) || 180));
   const grau = Math.min(5, Math.max(0, Number(params.get('vestir') ?? 2)));
-  raiz.textContent = '';
-  const app = new Application();
-  await app.init({ resizeTo: window, background: '#2a2830', antialias: false, resolution: devicePixelRatio || 1, autoDensity: true });
-  raiz.append(app.canvas);
-  const palco = new PalcoVivo((devicePixelRatio || 1) * escala, 0.6);
-  const mundo = new Container();
-  app.stage.addChild(mundo);
   const raridade = GRAUS[grau] ?? 'raro';
   const aparencia: AparenciaEquipada = {
     arma: params.get('arma') ?? 'garras', secundaria: null, formaArma: null, elementoArma: null, formaMaxima: null, raridadeArma: raridade,
     corpo: raridade, cabeca: raridade, maos: raridade, pernas: raridade, pes: raridade, capa: null,
   };
   const equipamento = equipamento3d('aventureiro', aparencia, existeArma3d, existeAtlas);
-  const passo = CELULA * escala * 1.9;
-  const atores: { v: Vaga; s: Sprite }[] = [];
-  vagas(corpo).forEach((linha, y) => { linha.forEach((v, x) => {
-    const s = new Sprite();
-    s.position.set(60 + x * passo + passo / 2, 40 + (y + 1) * passo * 1.15);
-    const t = new Text({ text: v.rotulo, style: { fill: 0xdddddd, fontSize: 11, fontFamily: 'monospace' } });
-    t.anchor.set(0.5, 0);
-    t.position.set(s.position.x, s.position.y + 6);
-    mundo.addChild(s, t);
-    atores.push({ v, s });
-  }); });
-  const inicio = performance.now();
-  app.ticker.add(() => {
-    const agora = performance.now() - inicio;
-    const fracao = (agora % 1200) / 1200;
-    const pedido = (v: Vaga) => pedidoVivo(v.id, v.modelo, aparencia, equipamento, estado, agora, fracao, Math.PI / 4);
-    // O atlas cresce durante os pedidos e refaz as texturas: pede todos antes e só então põe as texturas.
-    for (const { v } of atores) palco.pedir(pedido(v));
-    for (const { v, s } of atores) {
-      const q = palco.pedir(pedido(v));
-      if (!q) continue;
-      s.texture = q.textura;
-      s.anchor.set(q.ancoraX, q.ancoraY);
-      s.scale.set(q.escala * escala * (v.gigante ? 1.4 : 1));
+  raiz.textContent = '';
+  raiz.style.cssText = 'background:#2a2830;color:#ddd;font:11px monospace;padding:8px;overflow:auto;height:100vh;box-sizing:border-box';
+  // O retrato do palco (o mesmo dos menus): uma imagem por modelo, em sequência (o palco tem um renderizador só).
+  const palco = new PalcoVivo(1, 1);
+  for (const linha of vagas(corpo)) {
+    const fila = document.createElement('div');
+    fila.style.cssText = 'display:flex;gap:6px;margin-bottom:6px';
+    raiz.append(fila);
+    for (const v of linha) {
+      const celula = document.createElement('figure');
+      celula.style.cssText = 'margin:0;text-align:center';
+      const rotulo = document.createElement('figcaption');
+      rotulo.textContent = v.rotulo;
+      const alto = Math.round(lado * (v.gigante ? 1.25 : 1));
+      const canvas = await palco.retrato(pedidoVivo(`b:${v.id}`, v.modelo, aparencia, equipamento, estado, fracao * 1000, fracao, Math.PI / 2), lado, alto, giro);
+      if (canvas) {
+        const copia = document.createElement('canvas');
+        copia.width = canvas.width;
+        copia.height = canvas.height;
+        copia.getContext('2d')?.drawImage(canvas, 0, 0);
+        celula.append(copia);
+      }
+      celula.append(rotulo);
+      fila.append(celula);
     }
-    palco.desenhar();
-  });
+  }
   document.body.dataset.bench = 'pronto';
 }

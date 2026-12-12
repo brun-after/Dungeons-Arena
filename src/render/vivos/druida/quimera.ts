@@ -8,6 +8,7 @@ import type * as THREE from 'three';
 import { ANIMAIS, type Animal } from '../../../combat/druida/dados';
 import { Corpo, type Ossos, type PecaSombria } from '../sombrio-base';
 import { cabecaDaQuimera } from './cabecas';
+import { corpoDoAnimal } from './corpos';
 import { juntarPosturas, type Postura } from './ossos';
 import { pecaDoada, pegadaDasGarras } from './pecas-doadas';
 
@@ -44,6 +45,7 @@ export function vesteDaQuimera(ossos: Ossos, corpo: Animal, doador: Animal | nul
   const c = new Corpo(ossos);
   const extras: THREE.Object3D[] = [];
   cabecaDaQuimera(c, corpo, extras);
+  corpoDoAnimal(c, corpo, extras);
   if (doador) pecaDoada(c, doador, extras);
   pegadaDasGarras(c, corpo, extras);
   return { extras, esconder: 'Hood|Hair|Eyes' };

@@ -3,10 +3,11 @@
 // na ponta da língua, o tatu na carapaça, os corvos as carregam e o cervo as amarra na galhada; só o urso as empunha
 // (a arma da mão fica). Medidas em metros do rig; a frente é +z.
 
+import { grupoNaFrente } from './frente';
 import * as THREE from 'three';
 import type { Animal } from '../../../combat/druida/dados';
 import { bola, em, mat } from '../feras-vivas';
-import { aoLongo, Corpo, grupoEm, V } from '../sombrio-base';
+import { aoLongo, Corpo, V } from '../sombrio-base';
 import { galhadaGrande, lamina } from './cabecas';
 
 type Saida = THREE.Object3D[];
@@ -14,16 +15,18 @@ const cone = (r: number, h: number, m: THREE.Material, lados = 8) => new THREE.M
 const caixa = (x: number, y: number, z: number, m: THREE.Material) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), m);
 
 /** Um grupo no osso `nome`, no lugar dele (em repouso), preso a ele. */
-function noOsso(c: Corpo, nome: string, saida: Saida, montar: (g: THREE.Group) => void): void {
-  const g = grupoEm(c, c.p(nome));
+export function noOsso(c: Corpo, nome: string, saida: Saida, montar: (g: THREE.Group) => void): void {
+  const g = grupoNaFrente(c, c.p(nome));
   montar(g);
   c.prender(nome, g, saida);
 }
 
 /** Uma peça ao longo do osso `de` até o osso `ate` (o meio do caminho, deitada nele), presa a `de`. */
-function entreOssos(c: Corpo, de: string, ate: string, o: THREE.Object3D, saida: Saida): THREE.Group {
-  const g = grupoEm(c, c.p(de));
-  aoLongo(o, V(), c.p(ate).sub(c.p(de)).divideScalar(c.u), 0.5);
+export function entreOssos(c: Corpo, de: string, ate: string, o: THREE.Object3D, saida: Saida): THREE.Group {
+  const g = grupoNaFrente(c, c.p(de));
+  // O grupo já gira pela frente: o trecho vai para o referencial dele.
+  const d = c.p(ate).sub(c.p(de)).divideScalar(c.u).applyAxisAngle(V(0, 1, 0), -g.rotation.y);
+  aoLongo(o, V(), d, 0.5);
   g.add(o);
   c.prender(de, g, saida);
   return g;
@@ -48,16 +51,18 @@ function asas(c: Corpo, saida: Saida): void {
   const penas = mat(0x7a4f2a), escuras = mat(0x3f2a18), claras = mat(0xe6dcc4);
   noOsso(c, 'spine_03', saida, (g) => {
     for (const s of [-1, 1]) {
+      // O osso da asa sobe das costas e abre para fora (+x é o lado esquerdo do corpo); as rémiges caem em leque.
       const ombro = new THREE.Group();
-      ombro.position.set(s * 0.1, 0.12, -0.12);
-      ombro.rotation.set(0.25, s * 0.35, s * 0.55);
+      ombro.position.set(s * 0.08, 0.1, -0.14);
+      ombro.rotation.set(0.3, -s * 0.25, -s * 1.05);
       g.add(ombro);
-      ombro.add(em(caixa(0.06, 0.42, 0.05, penas), 0, 0.21, 0));
-      for (let i = 0; i < 7; i++) {
-        const pena = caixa(0.07, 0.36 - i * 0.025, 0.012, i % 2 ? escuras : penas);
-        ombro.add(em(pena, s * 0.03, 0.4 - i * 0.055, -0.03, 0, 0, s * (0.5 + i * 0.12)));
+      ombro.add(em(caixa(0.07, 0.7, 0.05, penas), 0, 0.35, 0));
+      // As rémiges largas e sobrepostas (a asa lê como uma superfície, não como ripas), as coberteiras claras por cima.
+      for (let i = 0; i < 11; i++) {
+        const pena = caixa(0.13, 0.6 - i * 0.025, 0.01, i % 3 === 2 ? escuras : penas);
+        ombro.add(em(pena, -s * 0.05, 0.68 - i * 0.058, -0.02 - i * 0.003, 0, 0, s * (1.45 + i * 0.075)));
       }
-      ombro.add(em(caixa(0.05, 0.2, 0.012, claras), s * 0.02, 0.15, 0.02, 0, 0, s * 0.3));
+      for (let i = 0; i < 5; i++) ombro.add(em(caixa(0.1, 0.22, 0.012, claras), -s * 0.04, 0.6 - i * 0.1, 0.012, 0, 0, s * (1.2 + i * 0.08)));
     }
   });
 }
@@ -66,9 +71,12 @@ function asas(c: Corpo, saida: Saida): void {
 function crinaECauda(c: Corpo, saida: Saida): void {
   const pelo = mat(0x5f5b56), dorso = mat(0x2b2724);
   noOsso(c, 'spine_03', saida, (g) => {
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 17 - 0.5) * 2.6;
-      g.add(em(cone(0.045, 0.2, i % 3 ? pelo : dorso, 5), Math.sin(a) * 0.16, 0.2 + Math.cos(a) * 0.05, -0.06 - Math.cos(a) * 0.06, -0.9, 0, -a * 0.55));
+    // A juba em volta do pescoço inteiro, eriçada para fora e para cima, mais cheia nas costas.
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2;
+      const costas = Math.max(0, -Math.cos(a));
+      const compr = 0.22 + 0.12 * costas;
+      g.add(em(cone(0.06, compr, i % 3 ? pelo : dorso, 5), Math.sin(a) * 0.2, 0.22 + costas * 0.05, Math.cos(a) * 0.15 - 0.04, Math.cos(a) * 1.1, 0, -Math.sin(a) * 1.1));
     }
   });
   noOsso(c, 'pelvis', saida, (g) => {
@@ -76,18 +84,24 @@ function crinaECauda(c: Corpo, saida: Saida): void {
     cauda.position.set(0, 0.0, -0.12);
     cauda.rotation.x = -2.3;
     g.add(cauda);
-    for (let i = 0; i < 5; i++) cauda.add(em(bola(0.06 + i * 0.006, i === 4 ? dorso : pelo, 1, 1.5, 1), 0, i * 0.09, 0));
+    for (let i = 0; i < 6; i++) cauda.add(em(bola(0.075 + i * 0.008, i === 5 ? dorso : pelo, 1, 1.5, 1), 0, i * 0.1, -i * i * 0.005));
   });
 }
 
 /** O braço de urso: o direito vira uma pata enorme de pelo e garras (o osso cresce na postura). */
 function bracoDeUrso(c: Corpo, saida: Saida): void {
   const pelo = mat(0x5e3c25), escuro = mat(0x3a2416), marfim = mat(0xe8dcc0, { roughness: 0.4 });
-  entreOssos(c, 'lowerarm_r', 'hand_r', bola(0.07, pelo, 1, 2.2, 1), saida);
-  noOsso(c, 'upperarm_r', saida, (o) => { o.add(em(bola(0.09, pelo, 1.1, 1, 1.1), 0, 0, 0)); });
+  // O braço inteiro maior que o tronco: o antebraço e o braço de pelo, o ombro corcunda, a pata e as garras de marfim.
+  const antebraco = entreOssos(c, 'lowerarm_r', 'hand_r', bola(0.17, pelo, 1, 1.4, 1), saida);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    antebraco.add(em(cone(0.05, 0.16, escuro, 5), Math.sin(a) * 0.13, (i % 2) * 0.06, Math.cos(a) * 0.13, Math.cos(a) * 1.3, 0, -Math.sin(a) * 1.3));
+  }
+  entreOssos(c, 'upperarm_r', 'lowerarm_r', bola(0.15, escuro, 1, 1.4, 1), saida);
+  noOsso(c, 'upperarm_r', saida, (o) => { o.add(em(bola(0.2, pelo, 1.1, 0.9, 1.1), -0.04, 0.05, -0.03)); });
   noOsso(c, 'hand_r', saida, (o) => {
-    o.add(em(bola(0.08, escuro, 1.2, 0.7, 1.3), -0.04, -0.02, 0.02));
-    for (const k of [-1.5, -0.5, 0.5, 1.5]) o.add(em(cone(0.014, 0.09, marfim, 5), -0.1, -0.02 + k * 0.025, 0.06, 0, 0, Math.PI / 2 + 0.3));
+    o.add(em(bola(0.16, escuro, 1.2, 0.8, 1.3), -0.06, -0.06, 0.02));
+    for (const k of [-1.5, -0.5, 0.5, 1.5]) o.add(em(cone(0.03, 0.24, marfim, 5), -0.06 + k * 0.05, -0.2, 0.1, 0.45, 0, 0));
   });
 }
 
@@ -117,14 +131,32 @@ function couraca(c: Corpo, saida: Saida): void {
     });
   }
   for (const lado of ['l', 'r'] as const) {
-    noOsso(c, `upperarm_${lado}`, saida, (o) => { o.add(em(bola(0.085, casco, 1.1, 0.6, 1.1), 0, 0.04, 0)); });
-    noOsso(c, `lowerarm_${lado}`, saida, (o) => { o.add(em(bola(0.06, cinta, 1, 0.5, 1), 0, 0.12, 0)); });
+    // As ombreiras de casco em três cintas e as placas do antebraço, à vista de frente.
+    noOsso(c, `upperarm_${lado}`, saida, (o) => {
+      for (let i = 0; i < 3; i++) o.add(em(bola(0.15 - i * 0.02, i % 2 ? cinta : casco, 1.15, 0.45, 1.15), 0, 0.1 - i * 0.07, 0));
+    });
+    entreOssos(c, `lowerarm_${lado}`, `hand_${lado}`, (() => {
+      const placas = new THREE.Group();
+      for (let i = 0; i < 4; i++) placas.add(em(bola(0.085, i % 2 ? cinta : casco, 1.1, 0.35, 1.1), 0, -0.09 + i * 0.06, 0));
+      return placas;
+    })(), saida);
   }
 }
 
 /** O manto de corvos: a capa de penas negras até os joelhos e dois corvos pousados nos ombros. */
 function mantoDeCorvos(c: Corpo, saida: Saida): void {
   const penas = mat(0x1c1a22, { roughness: 0.5, side: THREE.DoubleSide });
+  // Os corvos que se soltam do manto e voam em volta do corpo.
+  noOsso(c, 'pelvis', saida, (o) => {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 + 0.4;
+      const k = corvinho(penas, false);
+      k.position.set(Math.sin(a) * 0.42, 0.25 + (i % 3) * 0.22, Math.cos(a) * 0.36);
+      k.rotation.set(0.2, a + Math.PI / 2, 0.3);
+      k.scale.setScalar(1.6);
+      o.add(k);
+    }
+  });
   noOsso(c, 'spine_03', saida, (o) => {
     for (let i = 0; i < 9; i++) {
       const a = (i / 8 - 0.5) * 2.4;
@@ -136,8 +168,9 @@ function mantoDeCorvos(c: Corpo, saida: Saida): void {
   for (const s of [-1, 1]) {
     noOsso(c, s < 0 ? 'clavicle_l' : 'clavicle_r', saida, (o) => {
       const k = corvinho(penas, false);
-      k.position.set(s * 0.1, 0.08, 0);
+      k.position.set(s * 0.12, 0.12, 0);
       k.rotation.y = s * 0.4;
+      k.scale.setScalar(2);
       o.add(k);
     });
   }
@@ -145,7 +178,7 @@ function mantoDeCorvos(c: Corpo, saida: Saida): void {
 
 /** A galhada do cervo sobre a cabeça que houver. */
 function galhada(c: Corpo, saida: Saida): void {
-  noOsso(c, 'Head', saida, (g) => { galhadaGrande(g, 1.05); });
+  noOsso(c, 'Head', saida, (g) => { galhadaGrande(g, 1.45); });
 }
 
 const PECAS: Readonly<Record<Animal, (c: Corpo, saida: Saida) => void>> = {

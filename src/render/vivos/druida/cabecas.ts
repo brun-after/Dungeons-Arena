@@ -3,10 +3,11 @@
 // da animação. Medidas em metros do rig, com o osso `Head` na base do crânio, o alto para +y e a frente para +z. Todas
 // levam a marca do Druida acesa na testa.
 
+import { grupoNaFrente } from './frente';
 import * as THREE from 'three';
 import type { Animal } from '../../../combat/druida/dados';
 import { bola, em, marcaDoDruida, mat, osso } from '../feras-vivas';
-import { Corpo, grupoEm } from '../sombrio-base';
+import { Corpo } from '../sombrio-base';
 
 /** Uma lâmina das garras do Druida (o aço curvo com o fio claro), ao longo do +y. */
 export function lamina(compr: number): THREE.Group {
@@ -149,7 +150,7 @@ const CABECAS: Readonly<Record<Animal, (g: THREE.Group) => void>> = { lobo, urso
 
 /** A cabeça do animal `a` presa ao osso da cabeça (em `saida`). */
 export function cabecaDaQuimera(c: Corpo, a: Animal, saida: THREE.Object3D[]): void {
-  const g = grupoEm(c, c.p('Head'));
+  const g = grupoNaFrente(c, c.p('Head'));
   CABECAS[a](g);
   c.prender('Head', g, saida);
 }
