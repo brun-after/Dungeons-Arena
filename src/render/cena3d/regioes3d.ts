@@ -11,6 +11,7 @@ import { soloDaFase } from '../solo/solo-da-fase';
 import { criarCenario3d, type Cenario3d } from './cenario3d';
 import { criarChao3d, type Chao3d } from './chao3d';
 import { criarConstrucoes3d, type Construcoes3d } from './construcoes3d';
+import { criarAgua3d, type Agua3d } from './agua3d';
 import { criarDescidas3d, type Descidas3d } from './descidas3d';
 import { criarEnfeites3d, type Enfeites3d } from './enfeites3d';
 import type { FonteDeLuz } from './luz3d';
@@ -58,6 +59,7 @@ interface Regiao3d {
   enfeites: Enfeites3d | null;
   luzes: FonteDeLuz[];
   altas: Uint8Array | null;
+  agua: Agua3d | null;
 }
 
 export interface Regioes3d {
@@ -68,6 +70,8 @@ export interface Regioes3d {
   pronto: () => boolean;
   /** Há algo alto na frente de (x, y) (células do atlas), do lado da câmera? (o contorno só é desenhado então) */
   cobre: (x: number, y: number) => boolean;
+  /** 12/12/2026: quem está em (x, y) (células do atlas) fica escondido sob um telhado fechado? */
+  oculto: (x: number, y: number) => boolean;
   contagem: () => { regioes: number; blocosChao: number; blocosAssados: number; blocosCenario: number; instancias: number };
   destruir: () => void;
 }
@@ -99,10 +103,12 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
     const descidas = criarDescidas3d(grupo, f.fase, pxPorNivel, m.sombras, m.raioTocha);
     const luzes = [...(cenario?.luzes ?? []).map((l) => ({ ...l, raio: m.raioTocha })), ...(descidas?.luzes ?? [])].map((l) => ({ ...l, x: l.x + f.x, y: l.y + f.y }));
     const enfeites = criarEnfeites3d(grupo, f.fase, f.tema, m.quebraveis, chao.altura);
-    return { fonte: f, grupo, chao, cenario, construcoes, descidas, enfeites, luzes, altas: null };
+    const agua = criarAgua3d(grupo, f.fase, pxPorNivel); // 12/12/2026: o brilho que corre na água
+    return { fonte: f, grupo, chao, cenario, construcoes, descidas, enfeites, luzes, altas: null, agua };
   };
   const soltar = (r: Regiao3d) => {
     r.construcoes.destruir();
+    r.agua?.destruir();
     r.descidas?.destruir();
     r.enfeites?.destruir();
     r.cenario?.destruir();
@@ -142,6 +148,14 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
       }
     },
     luzes: () => [...regioes.values()].flatMap((r) => r.luzes),
+    oculto: (x, y) => {
+      for (const r of regioes.values()) {
+        const lx = x - r.fonte.x;
+        const ly = y - r.fonte.y;
+        if (lx >= 0 && ly >= 0 && lx < r.fonte.fase.largura && ly < r.fonte.fase.altura) return r.construcoes.oculto(lx, ly);
+      }
+      return false;
+    },
     cobre: (x, y) => {
       const cx = Math.round(x);
       const cy = Math.round(y);

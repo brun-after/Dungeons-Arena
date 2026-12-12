@@ -57,9 +57,10 @@ describe('tempo do golpe', () => {
     expect(progressoDoGolpe(espada, null, duracaoVisualDoGolpe(espada, true))).toBeGreaterThan(0.99);
   });
 
+  // 12/12/2026: o golpe rápido passou de 120 para 170 ms (o arco inteiro à vista, golpe-claro.test.ts).
   it('sem conjuração, o golpe desce rápido depois do lançamento', () => {
     expect(progressoDoGolpe(espada, null, 0, false)).toBeCloseTo(espada.carga, 5);
-    expect(progressoDoGolpe(espada, null, 120, false)).toBeCloseTo(espada.impacto, 5);
+    expect(progressoDoGolpe(espada, null, 170, false)).toBeCloseTo(espada.impacto, 5);
   });
 
   it('o clipe em laço dá a volta (o machado sobe no fim do laço e desce no começo)', () => {

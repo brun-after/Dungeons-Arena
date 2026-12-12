@@ -27,6 +27,8 @@ export interface Palco3d {
   alinhar: (x: number, y: number, zoom: number, telaX: number, telaY: number) => void;
   /** Largura e altura da tela (px CSS). */
   tamanho: () => { largura: number; altura: number };
+  /** 12/12/2026: o tamanho do desenho (px de CSS), quando não é o do host (o painel da visão da party). */
+  dimensionar: (largura: number, altura: number) => void;
   desenhar: () => void;
   destruir: () => void;
 }
@@ -83,6 +85,15 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
       camera.lookAt(x, 0, y);
     },
     tamanho: () => ({ largura, altura }),
+    dimensionar: (l, a) => {
+      if (l === largura && a === altura) return;
+      largura = Math.max(1, l);
+      altura = Math.max(1, a);
+      renderer.setSize(largura, altura, false);
+      // O canvas fica no canto, do tamanho do Pixi (que a visão da party reduz ao painel).
+      canvas.style.width = `${largura}px`;
+      canvas.style.height = `${altura}px`;
+    },
     desenhar: () => {
       renderer.render(cena, camera);
     },

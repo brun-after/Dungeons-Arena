@@ -46,6 +46,7 @@ import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
+import type { PedidoDaPlaca } from './cena3d/placas3d';
 import { investidaDoGolpe, recuoDoGolpeado, type Golpeado } from './reacao-ao-golpe';
 
 // Marco 31 (31/10/2026, D-130): a marca de equipe no chão fica discreta, em tons sóbrios (dourado para o próprio,
@@ -125,6 +126,8 @@ export interface OpcoesEntidades {
   personagens?: AtlasDePersonagens | null;
   /** Marco 37 (04/11/2026): os personagens 3D em tempo real (os jogadores), no lugar do atlas quando o modelo existe. */
   vivos?: PalcoDosVivos | null;
+  /** 12/12/2026: os monstros comuns do atlas em placas na cena 3D (cena3d/placas3d.ts); sem ela, o Pixi os desenha. */
+  placas?: { pedir: (id: string, p: PedidoDaPlaca) => boolean } | null;
   /** Marco 31 (D-130): quem está em (x, y) não aparece (dentro de uma casa fechada, para quem está fora). */
   oculto?: (x: number, y: number) => boolean;
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores (preferência). */
@@ -579,7 +582,9 @@ export class CamadaEntidades {
     m.figura3d.raiz.rotation = gira;
     m.figura3d.raiz.pivot.y = gira ? -MEIO_DO_GIRO_PX : 0;
     if (gira) m.figura3d.raiz.position.y -= MEIO_DO_GIRO_PX * m.figura3d.raiz.scale.y;
-    m.figura3d.raiz.visible = true;
+    // 12/12/2026: a figura que é só o corpo (o monstro comum) vai para a placa da cena 3D, atrás das paredes.
+    const corpo = this.o.placas && !gira ? m.figura3d.soCorpo() : null;
+    m.figura3d.raiz.visible = !(corpo && this.o.placas?.pedir(e.id, { ...corpo, escala: m.figura3d.raiz.scale.x, x: q.x, y: q.y, alturaPx: q.ajuste?.alturaPx ?? 0, alfa: m.raiz.alpha }));
     m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0);
     this.arcoDoGolpe(m, e, q, golpeando ? ataqueMs : null);
     return true;

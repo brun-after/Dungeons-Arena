@@ -12,7 +12,7 @@ import { relevoDaFase } from '../relevo-tela';
 import { placasDaParede } from '../paredes-iso';
 import { celulasCobertas } from '../descidas-iso';
 import { retangulosDeFachada } from '../estruturas-iso';
-import { alfaDoTelhado, LISTRA_DO_TOLDO } from '../telhados-iso';
+import { alfaDoTelhado, dentroDoTelhado, LISTRA_DO_TOLDO } from '../telhados-iso';
 import { alturaDaParede, COS_ELEVACAO, unidadesPorNivel } from './escala';
 
 const BLOCO = 16;
@@ -25,6 +25,8 @@ export interface Construcoes3d {
   atualizar: (vista: readonly [number, number, number, number], jogador: { x: number; y: number } | null) => void;
   /** Põe a pedra do tema nas paredes (chega depois das texturas do solo). */
   pedra: (imagem: TexImageSource | null) => void;
+  /** 12/12/2026: quem está em (x, y) fica escondido (dentro de uma casa que só abre por dentro, com o telhado posto)? */
+  oculto: (x: number, y: number) => boolean;
   destruir: () => void;
 }
 
@@ -221,6 +223,8 @@ export function criarConstrucoes3d(cena: THREE.Object3D, fase: Fase, pxPorNivel:
         m.visible = a > 0.02;
       }
     },
+    // Como na cena 2D (telhados-iso.ts): o corpo e as barras de quem está lá dentro não aparecem por cima do telhado.
+    oculto: (x, y) => telhados.some(({ t, mat }) => t.revela === 'dentro' && mat.opacity > 0.95 && dentroDoTelhado(t, x, y)),
     pedra: (imagem) => {
       if (!imagem) return;
       const t = new THREE.Texture(imagem);

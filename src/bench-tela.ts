@@ -3,7 +3,6 @@
 //     a cena roda com simulação local e bots (sem rede) e mede os quadros depois de 2 s de aquecimento: fps, p50,
 //     p95, p99, pausas acima de 100 ms, memória (quando o navegador expõe) e o pico de cada contagem da cena.
 //   ?bench=mundo&regiao=<id>[&x=..&y=..][&segundos=..]   a região do Mundo sem servidor (marco 43)
-//   ?bench=mundo&cena=prototipo&regiao=<id>[&sombra=0][&zoom=..][&passeio=1][&finish=1]   o protótipo da cena 3D (D-220)
 //   ?bench=mundo&cena=2d|3d&regiao=<id>[&monstros=N]   o jogo com a cena 2D ou com o mundo em 3D (D-221)
 //   ?bench=trocas
 //     monta e desmonta a cena padrão a cada clique em "Próxima fase" (como a troca de fase do cooperativo), para a
@@ -141,14 +140,6 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
     // Marco 55 (26/11/2026, D-208): a rota pelo Mundo contínuo, cruzando as costuras (bench/mundo-rota.ts).
     await (await import('./bench/mundo-rota')).iniciarRotaNoAtlas(raiz, params, (m) => {
       painel(raiz, [`rota ${m.rota.join(', ')}: p95 ${m.p95Ms} ms, pior ${m.piorMs} ms, ${m.acimaDe100} quadros > 100 ms`, ...m.costuras.map((c) => `costura ${c.de} para ${c.para}: pior ${c.piorMs} ms`)], m);
-      document.body.dataset.bench = 'pronto';
-    });
-    return;
-  }
-  if (pedido === 'mundo' && params.get('cena') === 'prototipo') {
-    // 09/12/2026 (D-220): o protótipo da cena inteira em three.js, na mesma região e na mesma régua (bench/mundo-3d.ts).
-    await (await import('./bench/mundo-3d')).iniciarMundo3d(raiz, params, (m) => {
-      painel(raiz, linhasDaCena(m), m);
       document.body.dataset.bench = 'pronto';
     });
     return;

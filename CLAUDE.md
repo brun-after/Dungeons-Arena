@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.30 · **Data:** 11/12/2026
+**Versão:** 0.31 · **Data:** 12/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -10,7 +10,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
 
 - `npm run dev`: cliente em `http://localhost:5173` (menu; `?jogo=campanha` slots, `&slot=N` joga no slot (`&slot=0&skills=a,b` põe essas skills na barra, marco 49), `?arena=online`, `?arena=loopback`,
   `?jogo=grupo&slot=N&criar=1|&codigo=X` campanha em grupo, `?jogo=mundo` o Mundo (marco 29, guia em docs/MUNDO.md),
-  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista, `&cena=prototipo` é o protótipo do D-220); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
+  `?bench=carga|padrao|trocas` benchmarks, `?bench=mundo&regiao=<id>&x=&y=&tocha=1` o Mundo local sem servidor (marco 43; `&troca=<id>[,<id>]` mede a troca de região, D-202; `&lugar=masmorra:<id>[:<n>]` abre um interior, D-209; `&rota=<id>,<id>` anda pelo Mundo contínuo cruzando as costuras, D-208; `&cena=2d|3d` força a cena 2D ou o mundo em 3D, `&monstros=N` enche a vista); em qualquer tela de jogo, `?cena=2d|3d` força a cena (D-221); no Mundo, `?hora=N` adianta o relógio do dia N minutos e
   `MUNDO_HORA_MIN` faz o mesmo no servidor, marco 42)
 - `npm run dev:server`: servidor da arena (Colyseus) em `ws://localhost:2567`; `npm run carga`: teste de carga
 - `npm run carga -- --perfil suportado|degradado --fase arena-02`: carga com rede simulada (proxy em `tools/rede`);
@@ -109,7 +109,14 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   entidades no lugar do atlas) e a luz (as mesmas fontes de `apresentacao.luzes()`). A câmera 3D segue a do Pixi
   (`centroNoChao`); efeitos, telegrafia, rótulos, objetos e HUD continuam no Pixi. Peça nova que fica em pé no mundo
   entra nas duas cenas (a 2D segue de reserva: celular, sem GPU, editor) e a 2D pula o que a 3D desenha pela flag
-  `mundo3d`; modelo 3D novo de cenário vai para `render/procedural/`.
+  `mundo3d`; modelo 3D novo de cenário vai para `render/procedural/`. D-222: os monstros comuns entram como placas
+  (`placas3d.ts`), a tinta e a transparência dos vivos por `Vivos3d.aparencia`, a água em `agua3d.ts`; a visão da party
+  desenha o 3D por painel; no celular o 3D é a preferência `cena3dCelular` (desligada, com guarda de quadro).
+- **Golpe de perto** (D-222): o tempo é de `render/quadros-personagem.ts` (`GOLPE_MIN_MS`, a pausa do acerto, a volta
+  `volta` do perfil); a volta e a reação de quem apanha são clipes da biblioteca CC0 no `golpes-extras.glb`
+  (`node tools/sprites/golpes-extras.mjs`, nunca regravar os modelos com eles); o rastro da lâmina é
+  `cena3d/rastro-da-lamina.ts` e o arco no atlas, `render/arco-do-golpe.ts`. Alcance de regra que a tela mostra como
+  anel mede pela posição do corpo (`px`/`py`), não pela célula; o que se desenha no chão usa `centroNoChao`.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.
