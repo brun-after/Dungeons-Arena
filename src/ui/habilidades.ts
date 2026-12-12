@@ -24,6 +24,8 @@ export interface EstadoBotao {
   dica?: string;
   /** 07/11/2026 (D-136): as cargas prontas (só nas skills com mais de uma). */
   cargas?: number;
+  /** Marco 61 (D-222): a forma do Druida desta skill está vestida agora (a skill fica acesa na barra). */
+  ligada?: boolean;
 }
 
 export interface BarraHabilidades {
@@ -202,7 +204,7 @@ export function criarBarraHabilidades(
       for (const item of botoes) {
         const s = estado(item.h);
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}`;
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}`;
         if (chave === item.ultimo) continue;
         const [, , iconeAntes = '', , dicaAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
@@ -229,6 +231,8 @@ export function criarBarraHabilidades(
           item.b.dataset.cargas = String(s.cargas);
         }
         item.b.classList.toggle('sem-mana', s.semMana);
+        item.b.classList.toggle('ligada', s.ligada === true);
+        item.b.setAttribute('aria-pressed', String(s.ligada === true));
       }
     },
   };

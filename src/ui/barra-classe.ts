@@ -9,6 +9,7 @@ import type { Entidade } from '../entities/entidade';
 import type { EstadoJogo } from '../core/estado';
 import { contarInvocacoes, limiteDeInvocacoes } from '../combat/efeitos-fluxo';
 import { vivo } from '../entities/entidade';
+import { nomeDaForma } from './nome-da-forma';
 
 export interface BarraClasse {
   tipo: 'furia' | 'mira';
@@ -22,6 +23,8 @@ export interface IdentidadeClasse {
   encarnacaoS?: number;
   /** 09/11/2026 (D-143): os mortos de pé do Necromante (os que contam no teto, o teto e os de fora dele). */
   invocacoes?: ContagemInvocacoes | null;
+  /** Marco 61 (D-222): o nome da forma do Druida (o animal, a quimera ou a primordial); ausente em forma humana. */
+  forma?: string | null;
 }
 
 export interface ContagemInvocacoes {
@@ -35,7 +38,7 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   const furia = fracaoFuria(ctx, j, tick);
   const mira = furia === null ? fracaoMira(ctx, j, tick) : null;
   const barra: BarraClasse | null = furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : null;
-  return { barra, encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000) };
+  return { barra, encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: nomeDaForma(j, tick) };
 }
 
 /** 09/11/2026 (D-143): a contagem de invocações do Necromante, ao lado da vida (null nas outras classes). */

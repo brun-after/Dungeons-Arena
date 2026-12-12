@@ -1,0 +1,28 @@
+// Marco 61 (12/12/2026, D-222): o nome da forma do Druida na tela. O animal puro leva o nome dele; a quimera, o nome do
+// corpo (Lobisomem, Harpia...) com o epíteto da peça doada (alado, de crina...); na Forma Primordial, o "primordial".
+
+import type { Animal } from '../combat/druida/dados';
+import type { Habilidade } from '../combat/habilidades';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Entidade } from '../entities/entidade';
+import { t, type ChaveTexto } from '../i18n';
+
+export function nomeDaQuimera(corpo: Animal, doador: Animal): string {
+  return t('druida.quimera.nome', { corpo: t(`druida.quimera.${corpo}` as ChaveTexto), epiteto: t(`druida.epiteto.${doador}` as ChaveTexto) });
+}
+
+/** O nome da forma em que `e` está (null em forma humana). */
+export function nomeDaForma(e: Entidade, tick: number): string | null {
+  const corpo = e.formaCorpo;
+  if (!corpo) return null;
+  const doador = e.formaDoador ?? null;
+  const gigante = (e.giganteAteTick ?? 0) > tick;
+  const base = doador ? nomeDaQuimera(corpo, doador) : gigante ? t(`druida.quimera.${corpo}` as ChaveTexto) : t(`druida.animal.${corpo}` as ChaveTexto);
+  return gigante ? t('druida.primordial', { nome: base }) : base;
+}
+
+/** A skill de forma do Druida está acesa na barra quando o animal dela é o corpo ou o doador da forma atual. */
+export function formaDaSkill(ctx: ContextoSimulacao, j: Entidade, h: Habilidade): { ligada?: boolean } {
+  const a = ctx.conteudo.druida.porSkill.get(h.id);
+  return a && (j.formaCorpo === a || j.formaDoador === a) ? { ligada: true } : {};
+}

@@ -5,6 +5,7 @@
 // Marco 14 (14/10/2026): sinergias de elemento (texto no alvo e no registro), aviso ao ganhar um efeito (o que
 // faz, no máximo um por tipo por segundo), habilidade aprendida ou com rank novo e recusas da aba Habilidades.
 
+import { nomeDaQuimera } from './nome-da-forma';
 import type { Elemento } from '../combat/elementos';
 import type { Catalogo } from '../combat/habilidades';
 import { elementoDoEstado } from '../combat/estado-do-golpe';
@@ -137,7 +138,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
   bus.on('formaMudou', (ev) => {
     if (ev.id !== idLocal) return;
     const nomeDe = (a: string) => t(`druida.animal.${a}` as ChaveTexto);
-    const texto = !ev.corpo ? t('druida.log.humano') : ev.doador ? t('druida.log.quimera', { corpo: nomeDe(ev.corpo), doador: nomeDe(ev.doador) }) : t('druida.log.forma', { animal: nomeDe(ev.corpo) });
+    const texto = !ev.corpo ? t('druida.log.humano') : ev.doador ? t('druida.log.quimera', { nome: nomeDaQuimera(ev.corpo, ev.doador) }) : t('druida.log.forma', { animal: nomeDe(ev.corpo) });
     hud.registrar(texto, true);
   });
   bus.on('acaoCancelada', (ev) => {

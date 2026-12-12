@@ -195,7 +195,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const reacoes = new ReacoesAoGolpe(); // 12/12/2026: quem apanha pisca, recua e reage
   reacoes.ligar(o.bus, o.estado, () => performance.now());
   // Marco 61 (D-222): a troca de forma do Druida de skin Mágico estoura em fumaça de palco e pombos.
-  ligarTrocaDoMagico(o.bus, o.estado, ctx.conteudo, particulas, (e) => posicaoDoQuadro(e));
+  ligarTrocaDoMagico(o.bus, o.estado, particulas, (e) => posicaoDoQuadro(e));
   // Marco 61 (12/12/2026, D-222): o voo do falcão do Aventureiro saiu com ele (o Druida vira o próprio falcão).
   // Marco 26 (29/10/2026, D-124): as assinaturas das skills (silhuetas acima, marcas no chão, corpos que deslizam).
   const visualComum = visualDasComuns(ctx.conteudo);
