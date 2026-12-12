@@ -556,6 +556,8 @@ export const ptBR = {
   'dominio.porPonto.elemental': 'Dano das magias com elemento',
   'dominio.porPonto.feras': 'Dano das formas',
   'dominio.porPonto.garrasCuraPct': 'Cura das garras',
+  'dominio.porPonto.recargaFormaPct': 'Recarga das formas',
+  'dominio.porPonto.quimeraDefesaPct': 'Firmeza da quimera',
   'dominio.porPonto.pergaminho': 'Duração, vida e força das criaturas de pergaminho',
   'marco.auraVisivel': 'a aura aparece em volta, crescendo e brilhando conforme melhora',
   'marco.auraRaio': 'a aura alcança +{valor} de raio',

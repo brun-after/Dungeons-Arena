@@ -828,6 +828,10 @@
           "porDegrau": 2.5
         },
         {
+          "chave": "recargaFormaPct",
+          "porDegrau": 1.5
+        },
+        {
           "chave": "matilhaPct",
           "porDegrau": 0.5
         }
@@ -935,6 +939,10 @@
         {
           "chave": "garrasCuraPct",
           "porDegrau": 2.5
+        },
+        {
+          "chave": "quimeraDefesaPct",
+          "porDegrau": 1
         }
       ]
     },

@@ -13,6 +13,7 @@
 // - Em qualquer forma valem as skills gerais e os itens; só o básico e o corpo mudam.
 // Nada aqui olha a classe: quem tem a skill de forma na barra se transforma. Puro.
 
+import { marcoDe } from '../../progression/dominio';
 import type { ContextoSimulacao } from '../../core/contexto';
 import type { EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
@@ -53,7 +54,8 @@ function recarregar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: 
   const id = definicaoDoAnimal(ctx, a).skill;
   const hab = habilidadeDoAtor(ctx, e, id, estado.tick);
   if (!hab || hab.recargaMs <= 0) return;
-  const ms = hab.recargaMs * (1 + perfilPara(ctx, e, hab).recargaPct / 100);
+  // O Mestre de Feras volta antes à forma (a chave `recargaFormaPct` dos estilos).
+  const ms = hab.recargaMs * (1 + perfilPara(ctx, e, hab).recargaPct / 100) * Math.max(0, 1 - marcoDe(ctx, e, 'recargaFormaPct') / 100);
   registrarRecarga(estado, `${e.id}_${id}`, ms, hab);
 }
 
@@ -111,7 +113,8 @@ export function ajustesDaForma(ctx: ContextoSimulacao, e: Entidade): AjustesDaFo
   return {
     velocidadePct: c.velocidadePct + d.velocidadePct * f,
     defesaPct: c.defesaPct + d.defesaPct * f,
-    danoRecebidoPct: c.danoRecebidoPct + d.danoRecebidoPct * f + q.danoRecebidoPct,
+    // O Sobrevivente segura melhor o corpo grande da quimera (a chave `quimeraDefesaPct` dos estilos).
+    danoRecebidoPct: c.danoRecebidoPct + d.danoRecebidoPct * f + Math.max(0, q.danoRecebidoPct - marcoDe(ctx, e, 'quimeraDefesaPct')),
   };
 }
 
