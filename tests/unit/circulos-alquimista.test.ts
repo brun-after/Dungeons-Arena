@@ -77,6 +77,19 @@ describe('círculos do Alquimista', () => {
     expect(dentroDoAlcance({ x: 2, y: 5 }, { x: 4, y: 6 }, 6)).toEqual({ x: 4, y: 6 });
   });
 
+  it('no fim do tempo, o círculo libera sozinho em vez de sumir', () => {
+    const a = arena([{ x: 6, y: 5 }]);
+    const c = inscrever(a, 'circulo_refracao', { x: 6, y: 5 });
+    c.carga = 3;
+    c.mistura = { veneno: 3 };
+    const antes = danoEm(a, 'b0');
+    a.ticks(c.ateTick - a.estado.tick + 2);
+    expect(a.de('circulo').some((e) => e.circuloId === c.id && e.fase === 'liberado' && (e.peso ?? 0) === 3)).toBe(true);
+    expect(a.de('circulo').some((e) => e.circuloId === c.id && e.fase === 'sumiu')).toBe(false);
+    expect(a.estado.circulos?.some((x) => x.id === c.id) ?? false).toBe(false);
+    expect(danoEm(a, 'b0')).toBeGreaterThan(antes);
+  });
+
   it('o Liberar vazio fere bem menos que o cheio', () => {
     const vazio = arena([{ x: 6, y: 5 }]);
     inscrever(vazio, 'circulo_refracao', { x: 6, y: 5 });

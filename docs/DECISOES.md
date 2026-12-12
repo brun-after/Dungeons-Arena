@@ -1,9 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 1.88 · **Data:** 12/12/2026
+**Versão:** 1.89 · **Data:** 12/12/2026
 
 > **Histórico**
-> - **1.88 (12/12/2026)**: D-222, o golpe de perto que se lê (o tempo dos jogos de ação, a volta e a reação do autor da biblioteca, o rastro da lâmina, o arco no atlas, o piscar e o recuo), a cena 3D completa (os monstros em placas, a tinta e a transparência dos vivos, a casa fechada, a água, a party, o celular opcional) e os alcances que batem com a tela.
+> - **1.89 (12/12/2026)**: D-222, o golpe de perto que se lê (o tempo dos jogos de ação, a volta e a reação do autor da biblioteca, o rastro da lâmina, o arco no atlas, o piscar e o recuo), a cena 3D completa (os monstros em placas, a tinta e a transparência dos vivos, a casa fechada, a água, a party, o celular opcional) e os alcances que batem com a tela.
+> - **1.88 (12/12/2026)**: D-215, o círculo do Alquimista libera sozinho no fim do tempo, em vez de sumir.
 > - **1.87 (11/12/2026)**: D-221, o mundo em 3D no jogo: a cena do D-220 embaixo do Pixi transparente, com a câmera seguindo a 2D, os personagens vivos no lugar deles, as escadarias, os enfeites, os telhados com textura, a luz das mesmas fontes, o Mundo contínuo e as masmorras; ligado por padrão no computador com GPU.
 > - **1.86 (10/12/2026)**: D-220, o protótipo da cena do Mundo inteira em three.js (um bench), medido contra a cena 2D na GPU do aparelho: ganho de 27% a 60% no p95 da cena.
 > - **1.85 (07/12/2026)**: D-218, o menu Jornada (Missões, Acampamentos e Loot) no cabeçalho do Mundo, o Portal temporário e a Pedra de retorno pela mochila e pelas teclas P e H, sem o botão Mapa (o minimapa abre o mapa) e o nome inteiro do loot com o mouse em cima.
@@ -7422,6 +7423,9 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
   círculo convertido ganha a coroa na cor da ultimate; o Liberar toca o roteiro inteiro dela no centro, com o raio maior.
 - **O círculo desenhado cresce com a carga** (06/12/2026, só visual): vazio, 70% do tamanho; cheio, o inteiro
   (`render/circulos-alquimicos.ts → escalaDoCirculo`, e os gestos pelo `cheio` do evento). A área de jogo não muda.
+- **Libera sozinho no fim do tempo** (12/12/2026): o círculo que o Alquimista não liberou usa a segunda ativação
+  quando o tempo acaba, com a carga e a mistura que guardou (o aro pisca antes). Só o círculo de quem morreu some sem o
+  efeito final (`apagar`).
 
 ## D-214 — As ultimates próprias de cada classe (06/12/2026)
 

@@ -322,16 +322,11 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
 }
 
 /**
- * O círculo que o tempo apagou some sem o efeito final; a recarga cheia começa. 06/12/2026: o da ultimate não se
- * perde: no fim do tempo, libera sozinho.
+ * O círculo de quem morreu (ou saiu) some sem o efeito final; a recarga cheia começa. 12/12/2026: o fim do tempo não
+ * apaga mais: libera sozinho (index.ts).
  */
 export function apagar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, saida: EventoSimulacao[]): void {
   chegarRespingos(estado, ctx, c, saida, true);
-  const dono = c.ultimate ? buscarEntidade(estado, c.donoId) : undefined;
-  if (dono && vivo(dono)) {
-    liberarUltimate(estado, ctx, c, saida);
-    return;
-  }
   eventoDoCirculo(estado, c, 'sumiu', saida);
   removerCirculo(estado, c);
 }
