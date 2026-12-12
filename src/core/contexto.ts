@@ -56,7 +56,12 @@ export interface Balance {
        * Marco 61 (12/12/2026, D-223): o Druida (o falcão, as feras, a marca e as cópias saíram). Na quimera, o doador
        * vale `doadorPct` e o corpo grande leva mais dano.
        */
-      druida: { quimera: { doadorPct: number; danoRecebidoPct: number } } };
+      /**
+       * Marco 61 (D-223): `danoProprioPct`, o dano próprio a mais do Druida (todas as skills e golpes dele) até `nivelPleno`,
+       * caindo até `danoProprioAltoPct` em `nivelAlto`; contra quem
+       * tem ficha (PvP) vale só `danoProprioPvpPct` desse bônus; o golpe de entrada sai com `danoEntradaPct` do dano dele, sem o bônus.
+       */
+      druida: { duracao: { formaMs: number; quimeraMs: number }; danoProprioPct: number; danoProprioAltoPct: number; nivelPleno: number; nivelAlto: number; danoProprioPvpPct: number; danoEntradaPct: number; quimera: { doadorPct: number; danoRecebidoPct: number } } };
     arqueiro: { secundariosMult: number; /** 05/11/2026 (D-132): o alcance que sobra andando, em %. */ alcanceAndandoPct: number;
       /** 14/11/2026 (D-171): o alcance ofensivo sem a Mira cheia (%) e o multiplicador da conjuração das skills. */
       alcanceSemMiraPct: number; conjuracaoMult: number;

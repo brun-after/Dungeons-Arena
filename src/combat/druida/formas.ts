@@ -6,6 +6,9 @@
 //   B             | quimera B+A (golpe) | volta a humano
 //   quimera A+B   | tira A, fica B      | tira B, fica A
 //
+// - Cada forma dura `duracao.formaMs`; a quimera renova o prazo (`duracao.quimeraMs`). No fim da quimera sai o 1º animal
+//   e fica só o 2º, com o prazo renovado mais uma vez (`formaMs`); no fim dele, volta a humano (12/12/2026). Tirar uma
+//   parte com a skill não renova: o prazo segue o que restava.
 // - A recarga da skill começa quando o animal dela SAI da forma (ficar na forma não a gasta). Entrar dá o golpe de
 //   entrada: a própria skill, lançada pelo fluxo normal (combat/acao.ts); sair e tirar uma parte são na hora, sem golpe.
 // - A ordem importa: o 1º animal é o corpo (cabeça, estrutura, pegada das garras, os golpes), o 2º doa uma peça (o 3º
@@ -22,6 +25,8 @@ import { registrarRecarga } from '../cargas';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
 import type { AjustesDaForma, Animal, DefinicaoAnimal } from './dados';
 import { curarAoTrocar } from './garras';
+import { ticksDe } from '../../core/tempo';
+import { vivo } from '../../entities/entidade';
 
 export type Transicao = 'entrar' | 'quimera' | 'sair' | 'tirar';
 
@@ -59,10 +64,19 @@ function recarregar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: 
   registrarRecarga(estado, `${e.id}_${id}`, ms, hab);
 }
 
-function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[]): void {
+/** O prazo de uma forma (ou da quimera) que começa agora. */
+function prazo(estado: EstadoJogo, ctx: ContextoSimulacao, quimera: boolean): number {
+  const d = ctx.balance.ajustesClasses.aventureiro.druida.duracao;
+  return estado.tick + ticksDe(quimera ? d.quimeraMs : d.formaMs);
+}
+
+/** `ate`: o novo prazo (undefined mantém o que restava). */
+function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[], ate?: number): void {
   const antes = corpoDe(e);
   e.formaCorpo = corpo;
   e.formaDoador = corpo ? doador : null;
+  if (!corpo) e.formaAteTick = null;
+  else if (ate !== undefined) e.formaAteTick = ate;
   if (corpo) e.formaUltima = corpo;
   e.formaDesdeTick = estado.tick;
   saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo, doador: e.formaDoador, antes });
@@ -77,8 +91,8 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   const t = transicaoDe(e, a);
   const corpo = corpoDe(e);
   const doador = doadorDe(e);
-  if (t === 'entrar') mudar(estado, ctx, e, a, null, saida);
-  else if (t === 'quimera') mudar(estado, ctx, e, corpo, a, saida);
+  if (t === 'entrar') mudar(estado, ctx, e, a, null, saida, prazo(estado, ctx, false));
+  else if (t === 'quimera') mudar(estado, ctx, e, corpo, a, saida, prazo(estado, ctx, true));
   else if (t === 'sair') {
     mudar(estado, ctx, e, null, null, saida);
     recarregar(estado, ctx, e, a);
@@ -90,11 +104,30 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   return t;
 }
 
+/**
+ * A cada tick: o fim do prazo. A quimera perde o 1º animal e fica no 2º (prazo renovado); a forma simples volta a
+ * humano. A recarga do animal que saiu começa aí. Enquanto a ultimate é conjurada e o gigante dura, o prazo espera.
+ */
+export function processarFormas(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
+  const tick = estado.tick;
+  for (const e of estado.entidades) {
+    if (!e.formaCorpo || e.formaAteTick === undefined || e.formaAteTick === null || tick < e.formaAteTick) continue;
+    // A ultimate segura a forma: durante a conjuração dela e enquanto o gigante dura.
+    if (!vivo(e) || (e.giganteAteTick ?? 0) > tick || (e.acao && ctx.conteudo.ultimates.has(e.acao.habilidadeId))) continue;
+    const corpo = e.formaCorpo;
+    const doador = e.formaDoador ?? null;
+    if (doador) mudar(estado, ctx, e, doador, null, saida, prazo(estado, ctx, false));
+    else mudar(estado, ctx, e, null, null, saida);
+    recarregar(estado, ctx, e, corpo);
+  }
+}
+
 /** Desfaz a forma sem recarga (a morte, o fim do Mundo, o renascer). */
 export function voltarAHumano(e: Entidade): void {
   if (e.formaCorpo === undefined && e.formaDoador === undefined) return;
   e.formaCorpo = null;
   e.formaDoador = null;
+  e.formaAteTick = null;
   e.giganteAteTick = null;
 }
 

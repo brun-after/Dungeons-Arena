@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-223): a Forma Primordial, a ultimate do Druida (uma só para a classe, data/ultimates.json →
+// Marco 61 (12/12/2026, D-223): a Forma Primordial, a ultimate do Druida (uma só para a classe, data/ultimates.json ›
 // classes.aventureiro.unica). Ao fim do espetáculo do círculo (o efeito `forma_primordial`), a forma atual vira a fera
 // primordial gigante e humanoide (o lobo, o lobisomem; o urso, o homem-urso...) por um tempo. Em humano, ele vira na
 // última forma usada (ou na da tecla 1). Gigante:
@@ -48,6 +48,8 @@ export function despertarPrimordial(estado: EstadoJogo, ctx: ContextoSimulacao, 
     saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo: a, doador: null, antes: null });
   }
   e.giganteAteTick = estado.tick + ticksDe(duracaoMs);
+  // 12/12/2026: a forma dura pelo menos o tanto do gigante (o prazo dela espera a ultimate).
+  if (e.giganteAteTick > (e.formaAteTick ?? 0)) e.formaAteTick = e.giganteAteTick;
   saida.push({ t: 'giganteMudou', tick: estado.tick, id: e.id, gigante: true });
 }
 

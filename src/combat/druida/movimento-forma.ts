@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-223): o que a forma muda nos três movimentos do Druida (data/movimentos.json → aventureiro,
+// Marco 61 (12/12/2026, D-223): o que a forma muda nos três movimentos do Druida (data/movimentos.json › aventureiro,
 // cada um com `forma`: disparada, salto ou esquiva). Os movimentos são os mesmos em humano e em qualquer forma; o corpo
 // da forma (o 1º animal na quimera) muda a animação e no máximo um ajuste, todo em data/druida.json (`movimento`):
 // - Disparada (a marcha): bônus a mais (lobo), atravessar corpos (falcão, tatu), um estado em si (urso firme), o que

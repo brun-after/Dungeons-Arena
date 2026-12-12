@@ -40,7 +40,7 @@ export interface MovimentoDaClasse {
   icone: string;
   cor: string;
   pesada: boolean;
-  /** Marco 61 (D-223): qual movimento do Druida é (a forma o ajusta, data/druida.json → `movimento`). */
+  /** Marco 61 (D-223): qual movimento do Druida é (a forma o ajusta, data/druida.json › `movimento`). */
   forma: MovimentoDruida | null;
   /** D-168: vai ao ponto mirado (o cursor; no celular, o toque depois do botão). */
   mira: boolean;

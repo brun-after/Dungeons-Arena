@@ -107,13 +107,13 @@ export const DRUIDA_VFX = {
   peca_cervo: { familia: 'luz', impacto: [folhas(3)], aoAcertar: (c, a) => { if (a.de) arcoDeGolpe(c, a.de, a.ate, 0xc9d9a8, 0.8, -1, 200); brotar(c, a.ate, 'folha', 0x9fdb86, 0.5, 400); } },
 
   // --- As garras (o básico em humano e o 1º golpe da quimera).
-  arma_ferro: { familia: 'fisico', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0xd8d2c4, 1, 0.55); } },
-  arma_serrilhadas: { familia: 'fisico', impacto: [sangue(4)], aoAcertar: (c, a) => { riscos(c, a.ate, 0xd88a6a, 1, 0.6); } },
-  arma_osso: { familia: 'trevas', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0xece4d0, -1, 0.6); } },
-  arma_espinho: { familia: 'terra', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0x9fb87a, 1, 0.55); brotar(c, a.ate, 'espinho', 0x7f9f5a, 0.4, 200); } },
-  arma_gemeas: { familia: 'raio', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0xbfd8f8, 1, 0.5); riscos(c, a.ate, 0xbfd8f8, -1, 0.5); } },
-  arma_raiz: { familia: 'terra', impacto: [folhas(2)], aoAcertar: (c, a) => { riscos(c, a.ate, 0xa8c48a, 1, 0.55); c.marca('rachadura', a.ate.x, a.ate.y, 0x6b7b3a, 0.5, 220, true); } },
-  arma_presa: { familia: 'gelo', impacto: [garra], aoAcertar: (c, a) => { presas(c, a.ate, 0xe8f6ff); } },
-  arma_pedra: { familia: 'terra', impacto: [terra(3)], aoAcertar: (c, a) => { riscos(c, a.ate, 0xa89a88, 1, 0.8); clarao(c, a.ate, 0xc8b8a0, 0.7, 110); } },
-  arma_vento: { familia: 'vento', impacto: [garra], aoAcertar: (c, a) => { if (a.de) arcoDeGolpe(c, a.de, a.ate, 0xd8ecf4, 0.7, 1, 160); riscos(c, a.ate, 0xd8ecf4, 1, 0.5); } },
+  arma_garras_ferro: { familia: 'fisico', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0xd8d2c4, 1, 0.55); } },
+  arma_garras_serrilhadas: { familia: 'fisico', impacto: [sangue(4)], aoAcertar: (c, a) => { riscos(c, a.ate, 0xd88a6a, 1, 0.6); } },
+  arma_garras_osso: { familia: 'trevas', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0xece4d0, -1, 0.6); } },
+  arma_garras_espinho: { familia: 'terra', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0x9fb87a, 1, 0.55); brotar(c, a.ate, 'espinho', 0x7f9f5a, 0.4, 200); } },
+  arma_garras_gemeas: { familia: 'raio', impacto: [garra], aoAcertar: (c, a) => { riscos(c, a.ate, 0xbfd8f8, 1, 0.5); riscos(c, a.ate, 0xbfd8f8, -1, 0.5); } },
+  arma_garras_raiz: { familia: 'terra', impacto: [folhas(2)], aoAcertar: (c, a) => { riscos(c, a.ate, 0xa8c48a, 1, 0.55); c.marca('rachadura', a.ate.x, a.ate.y, 0x6b7b3a, 0.5, 220, true); } },
+  arma_garras_presa: { familia: 'gelo', impacto: [garra], aoAcertar: (c, a) => { presas(c, a.ate, 0xe8f6ff); } },
+  arma_garras_pedra: { familia: 'terra', impacto: [terra(3)], aoAcertar: (c, a) => { riscos(c, a.ate, 0xa89a88, 1, 0.8); clarao(c, a.ate, 0xc8b8a0, 0.7, 110); } },
+  arma_garras_vento: { familia: 'vento', impacto: [garra], aoAcertar: (c, a) => { if (a.de) arcoDeGolpe(c, a.de, a.ate, 0xd8ecf4, 0.7, 1, 160); riscos(c, a.ate, 0xd8ecf4, 1, 0.5); } },
 } satisfies Record<string, DefAssinatura>;

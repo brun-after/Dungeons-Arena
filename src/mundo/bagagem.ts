@@ -30,7 +30,7 @@ export interface EstadoQueViaja {
   /** A mecânica de movimento escolhida e as cargas gastas (ticks relativos); o modo em curso termina na troca. */
   movimento: { ativo: string; cargas: Record<string, number[]> } | null;
   /** Marco 61 (D-223): a forma do Druida (o corpo, o doador, a última usada) e a Forma Primordial (relativa à saída). */
-  forma?: { corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima']; gigante: number | null };
+  forma?: { corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima']; gigante: number | null; ate?: number | null };
   furia?: Entidade['furia'];
   cargaUltimate?: number;
   /** D-205 (25/11/2026): o básico automático desligado segue desligado na troca de região. */
@@ -99,7 +99,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     efeitos: e.efeitos.filter((f) => f.ateTick > base && f.tipo !== 'tregua').map((f) => deslocarEfeito(f, base, true, origem)),
     buffsArmados: e.buffsArmados.map((b) => ({ efeito: { ...b.efeito }, ateTick: relativo(b.ateTick, base) })),
     movimento: mc ? { ativo: mc.ativo, cargas } : null,
-    ...((e.formaCorpo || e.formaUltima) && { forma: { corpo: e.formaCorpo ?? null, doador: e.formaDoador ?? null, ultima: e.formaUltima ?? null, gigante: e.giganteAteTick ? relativo(e.giganteAteTick, base) : null } }),
+    ...((e.formaCorpo || e.formaUltima) && { forma: { corpo: e.formaCorpo ?? null, doador: e.formaDoador ?? null, ultima: e.formaUltima ?? null, gigante: e.giganteAteTick ? relativo(e.giganteAteTick, base) : null, ate: e.formaAteTick ? relativo(e.formaAteTick, base) : null } }),
     ...(e.furia && { furia: deslocarFuria(e.furia, base, true) }),
     ...(e.cargaUltimate !== undefined && { cargaUltimate: e.cargaUltimate }),
     ...(!e.autoAtaque && { autoAtaque: false as const }),
@@ -143,6 +143,7 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     e.formaUltima = b.forma.ultima ?? null;
     e.formaDesdeTick = base;
     e.giganteAteTick = b.forma.gigante === null ? null : absoluto(b.forma.gigante, base);
+    e.formaAteTick = b.forma.ate === undefined || b.forma.ate === null ? null : absoluto(b.forma.ate, base);
   }
   if (b.furia) e.furia = deslocarFuria(b.furia, base, false);
   if (b.cargaUltimate !== undefined) e.cargaUltimate = b.cargaUltimate;

@@ -44,10 +44,13 @@ const FORMAS = [
   { a: 'cervo', nome: 'Forma do cervo', golpe: 'salta e floresce sob os aliados', papel: 'cura', cor: '#7fae6a', impacto: 'sagrado', recargaMs: 12000, corpo: aliados(2, '2d6+2', [E.acelerado(20, 3000)]) },
 ];
 
-const LEITURAS = (golpe) => ({
+// No cervo (que só mira aliados), o Implacável é a casca nos aliados: o eco de dano não cabe numa skill de aliados.
+const LEITURAS = (golpe, aliados = false) => ({
   mestre_de_feras: { eixo: 'invocacao', texto: 'A fera chega mais forte: você bate 15% mais por 4 s.', efeitos: [{ tipo: 'bonus_dano', pct: 15, duracaoMs: 4000, em: 'conjurador' }] },
   batedor: { eixo: 'perfuracao', texto: 'A transformação alcança mais longe.', ajustes: { alcance: 2 } },
-  implacavel: { eixo: 'eco', texto: `Um instante depois, a fera ${golpe} de novo.`, efeitos: [{ tipo: 'efeito_atrasado', duracaoMs: 500, interno: { tipo: 'dano_direto', valor: 5 } }] },
+  implacavel: aliados
+    ? { eixo: 'eco', texto: 'A galhada floresce de novo e cobre os aliados de casca.', efeitos: [{ tipo: 'escudo', valor: 4, duracaoMs: 3000 }] }
+    : { eixo: 'eco', texto: `Um instante depois, a fera ${golpe} de novo.`, efeitos: [{ tipo: 'efeito_atrasado', duracaoMs: 500, interno: { tipo: 'dano_direto', valor: 5 } }] },
   sobrevivente: { eixo: 'sustento', texto: 'Mudar de corpo fecha as feridas.', efeitos: [{ tipo: 'cura', valor: 4, em: 'conjurador' }] },
   pergaminhista: { eixo: 'area', texto: 'O espírito do animal estoura em área com o elemento da runa.', efeitos: [{ tipo: 'fase', ref: 'leitura_estouro', duracaoMs: 0, desde: 4 }] },
 });
@@ -68,12 +71,12 @@ const formas = FORMAS.map((f) => ({
   marcos: { 2: { texto: '+1 de alcance', alcance: 1 }, 4: { texto: 'Expõe quem a entrada atinge (+10%)', efeitos: [E.exposto(10, 3000)] } },
   evolucoes: { 3: ['brutal', 'eficiente'], 5: ['eco', 'longo_alcance'] },
   papel: f.papel,
-  leituras: LEITURAS(f.golpe),
+  leituras: LEITURAS(f.golpe, f.corpo.politicaAlvo === 'aliados'),
 }));
 
 // --- Os golpes dos animais (o básico em forma): três por animal, alternados.
 const basico = (id, nome, a, n, corpo, recargaMs = 1300, conjuracaoMs = 420) => ({
-  ...BASE, id, nome, grau: 'B', icone: `hab_fera_${a}`, custoRecurso: 0, recargaMs, conjuracaoMs, ...corpo,
+  ...BASE, id, nome, grau: 'B', icone: `hab_fera_${a}_${n}`, custoRecurso: 0, recargaMs, conjuracaoMs, ...corpo,
   visual: { impacto: 'corte', som: 'golpe', assinatura: `fera_${a}_${n}` }, basico: true, mobilidade: 'livre',
 });
 const GOLPES = {
@@ -102,8 +105,8 @@ const pecas = Object.entries(PECAS).map(([a, [nome, corpo]]) => ({ ...basico(`pe
 
 // --- As garras: a família de arma do Druida (corpo a corpo, mesmo em humano), uma por desenho.
 const garra = (id, nome, dano, efeitos = [], extra = {}) => ({
-  ...BASE, id, nome, grau: 'B', icone: 'garras', custoRecurso: 0, recargaMs: 1300, conjuracaoMs: 400, ...contato(2, dano, efeitos),
-  visual: { impacto: 'corte', som: 'golpe', assinatura: `arma_${id.replace('garras_basico_', '')}` }, escalaRolagem: ['vontade', 'destreza'], basico: true, mobilidade: 'livre', ...extra,
+  ...BASE, id, nome, grau: 'B', icone: `hab_${id}`, custoRecurso: 0, recargaMs: 1300, conjuracaoMs: 400, ...contato(2, dano, efeitos),
+  visual: { impacto: 'corte', som: 'golpe', assinatura: `arma_${id.replace('basico_', '')}` }, escalaRolagem: ['vontade', 'destreza'], basico: true, mobilidade: 'livre', ...extra,
 });
 const garras = [
   garra('garras_basico_ferro', 'Rasgo das garras', '1d8'),

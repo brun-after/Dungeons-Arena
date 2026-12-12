@@ -128,39 +128,6 @@ export const GESTOS_DOS_OFICIOS: Readonly<Record<string, Gesto>> = {
   alma_bebida: (c, g) => { const quem = g.de ?? g.em; orbitar(c, () => quem, 'alma', 0x9a6ad0, { n: 2, raio: 0.8, ms: 600, voltas: 1.5, tamanho: 0.5, aditivo: true }); },
   /** Morte anunciada: o sinal da marca cresce em anel antes da explosão. */
   morte_anunciada: (c, g) => { tween(c, { textura: 'choque', de: g.em, s: [0.4, 2.6], sy: [0.2, 1.3], a: [0.9, 0], cor: 0x5a1a40, ms: 520, noChao: true, curva: sai }); },
-
-  // ===================== Aventureiro.
-  /** Mergulho no exposto: o falcão desce em parafuso sobre o exposto. */
-  mergulho_no_exposto: (c, g) => { cair(c, g.em, 'pena', 0xf0e0c0, { altura: 4.5, ms: 260, tamanho: 1.2, inclinacao: 0.4, aoChegar: () => { estourar(c, g.em, 'pena', 0xf0e0c0, 6, 1, 300, 0.4); } }); },
-  /** Isca viva: a armadilha abre a boca bem embaixo do agarrado. */
-  isca_viva: (c, g) => { for (const lado of [-1, 1]) tween(c, { textura: 'garra', de: { x: g.em.x + lado * 0.5, y: g.em.y }, para: g.em, s: [0.8, 0.8], a: [1, 0], rot: [lado * 1.2, 0], cor: 0xa08060, ms: 240 }); },
-  /** Uivo da matilha: a onda do grito chama pegadas que chegam correndo. */
-  uivo_da_matilha: (c, g) => { ondaDeChoque(c, g.em, 0xd8c0a0, 2.2, 480, 'onda_som', false); cercar(c, g.em, 'garra', 0xc8b090, 4, 1.8, 0.5, 700); },
-  /** Fuga em bando: as criaturas fecham um escudo de penas e pelos em volta. */
-  fuga_em_bando: (c, g) => { const quem = g.de ?? g.em; orbitar(c, () => quem, 'pena', 0xe8dcc0, { n: 6, raio: 1, ms: 900, voltas: 1, tamanho: 0.4 }); },
-  /** Fera curada: a folha da cura desce sobre o companheiro e o golpe sai verde. */
-  fera_curada: (c, g) => { chover(c, g.em, 'folha', 0x8fe08f, 3, 0.5, 0.6); arcoDeGolpe(c, g.de, g.em, 0x70e0a0, 1.1); },
-  /** Olhar atento: o olho do falcão abre sobre o grupo e as folhas giram em volta. */
-  olhar_atento: (c, g) => { const quem = g.de ?? g.em; tween(c, { textura: 'olho', de: acima(quem, 1.6), s: [0.4, 1], sy: [0.05, 0.9], a: [1, 0], cor: 0x8fe0c0, aditivo: true, ms: 700 }); orbitar(c, () => quem, 'folha', 0x8fe08f, { n: 3, raio: 1.2, ms: 900, voltas: 1, tamanho: 0.4 }); },
-  /** O laço torna a fechar no ponto da armadilha rearmada. */
-  trilha_de_caca: (c, g) => {
-    tween(c, { textura: 'elo', de: g.em, noChao: true, s: [.8, .32], sy: [.64, .25], a: [.88, 0], cor: 0xb09070, ms: 430 });
-    brotar(c, g.em, 'espinho', 0xa08060, 0.5, 380);
-  },
-  /** Bote: a mandíbula do lobo fecha sobre o agarrado. */
-  bote: (c, g) => { for (const lado of [-1, 1]) tween(c, { textura: 'garra', de: acima(g.em, lado * 0.6), para: acima(g.em, 0), s: [1, 0.8], a: [1, 0], rot: [lado * 1.57, lado * 1.57], cor: 0xffffff, aditivo: true, ms: 200 }); },
-  /** Clamor de cavalgada: a poeira da carga ecoa em ondas de som atrás dela. */
-  clamor_de_cavalgada: (c, g) => { soltar(c, g.em, [poeira(10)], K.terra); ondaDeChoque(c, g.em, 0xe8d0a0, 2.4, 440, 'onda_som', false); },
-  /** Arreio blindado: hexágonos cobrem o flanco da montaria. */
-  arreio_blindado: (c, g) => { const quem = g.de ?? g.em; for (const p of emVolta(quem, 0.7, 3, 0)) brotar(c, p, 'hexagono', 0xc8d8e8, 0.5, 600, true); },
-  /** Caça ao ferido: o falcão risca o céu até quem o projétil acertou. */
-  caca_ao_ferido: (c, g) => { tween(c, { textura: 'pena', de: acima(g.em, 3), para: acima(g.em, 0.4), s: [0.8, 0.6], a: [1, 0], rot: [0.6, 0.6], cor: 0xf0e0c0, ms: 280 }); tween(c, { textura: 'mira_alvo', de: acima(g.em, 0.4), s: [1.2, 0.6], a: [0.8, 0], cor: 0xffa040, aditivo: true, ms: 420, atrasoMs: 260 }); },
-  /** Matilha em roda: a nova sai de cada criatura, em anéis pequenos que se cruzam. */
-  matilha_em_roda: (c, g) => { for (const p of emVolta(g.em, 1.3, 3, 0.2)) ondaDeChoque(c, p, 0xd8c0a0, 0.9, 320); },
-  /** Faro de sangue: uma trilha de gotas aponta o alvo do companheiro, longe. */
-  faro_de_sangue: (c, g) => { const de = g.de ?? g.em; for (let k = 1; k <= 4; k++) tween(c, { textura: 'gota_viva', de: { x: de.x + ((g.em.x - de.x) * k) / 5, y: de.y + ((g.em.y - de.y) * k) / 5 }, s: [0.3, 0.2], a: [1, 0], cor: K.sangue, ms: 800, atrasoMs: k * 70, noChao: true }); },
-  /** Chão de toca: o chão afunda onde o companheiro bateu e a terra fica revolvida. */
-  chao_de_toca: (c, g) => { c.marca('rachadura', g.em.x, g.em.y, 0x3a2818, 1.4, 2500); soltar(c, g.em, [poeira(8)], K.terra); },
 };
 
 /** Os elos de forma (D-212): o que a anterior deixou e a de agora cobrou, e a detonação. */

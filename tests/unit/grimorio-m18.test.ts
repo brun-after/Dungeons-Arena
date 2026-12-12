@@ -40,13 +40,14 @@ function cena() {
 
 describe('itens base com formas (D-069)', () => {
   // Marco 27 (D-126): as 40 armas de classe e as 12 bases fora das armas; 44 afinidades.
-  // Marco 60 (D-215): mais as 8 armas do Alquimista, cada uma com uma afinidade.
-  it('60 bases × 4 formas + 52 afinidades × 4 = 448 variações, todas resolvem no catálogo', () => {
+  // Marco 60 (D-215): mais as 8 armas do Alquimista, cada uma com uma afinidade. Marco 61 (D-223): mais as 8 garras do
+  // Druida (9 afinidades); os arremessáveis ficam.
+  it('68 bases × 4 formas + 61 afinidades × 4 = 516 variações, todas resolvem no catálogo', () => {
     const dados = CONTEUDO.itensComFormas;
-    expect(dados.bases.size).toBe(60);
+    expect(dados.bases.size).toBe(68);
     const variacoes = variacoesDeItem(dados);
-    expect(variacoes).toHaveLength(448);
-    expect(variacoes.filter((v) => v.elemento !== null)).toHaveLength(208);
+    expect(variacoes).toHaveLength(516);
+    expect(variacoes.filter((v) => v.elemento !== null)).toHaveLength(244);
     // Afinidades desiguais: bases com 2 e 1, e outras sem nenhuma.
     const porBase = [...dados.bases.values()].map((b) => b.elementos.length).sort();
     expect(Math.max(...porBase)).toBe(2);

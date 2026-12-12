@@ -60,6 +60,8 @@ const FORMAS_ANIMAIS: Readonly<Record<string, [number, () => Fera]>> = {
 };
 const FERAS: Record<string, Classe> = Object.fromEntries(Object.entries(FORMAS_ANIMAIS).flatMap(([a, [altura, criar]]) => [
   [`forma:${a}`, deFera(altura, criar)],
+  // O nome do atlas de reserva (`forma_<animal>`), para quem usa o animal como modelo (o Javali espiritual, o urso).
+  [`forma_${a}`, deFera(altura, criar)],
   // A skin Mágico: o mesmo animal de cartola.
   [`forma:${a}${SUFIXO_MAGICO}`, deFera(altura, () => { const f = criar(); comCartola(f.grupo); return f; })],
 ]));

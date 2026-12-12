@@ -80,6 +80,6 @@ export const PRESETS_ARMAS: Readonly<Record<NomePresetArma, readonly Emissao[]>>
     { textura: 'fumaca', quantidade: 12, vidaMs: [380, 620], velocidade: [30, 70], direcao: 'fora', gravidade: -12, escala: [0.6, 1.5], alpha: [0.95, 0], aditivo: false, raio: 4, cor: null, arrasto: 0.85 },
     { textura: 'estrela', quantidade: 4, vidaMs: [300, 500], velocidade: [40, 80], direcao: 'fora', gravidade: 0, escala: [0.6, 0.2], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xfff3c4, giro: [-4, 4] },
   ],
-  pombos_magico: [{ textura: 'asa', quantidade: 4, vidaMs: [650, 900], velocidade: [70, 120], direcao: 'cima', gravidade: -20, escala: [0.55, 0.4], alpha: [1, 0], aditivo: false, raio: 6, cor: 0xf4f6f8, giro: [-2, 2], arrasto: 0.9 }],
+  pombos_magico: [{ textura: 'lasca', quantidade: 4, vidaMs: [650, 900], velocidade: [70, 120], direcao: 'cima', gravidade: -20, escala: [0.55, 0.4], alpha: [1, 0], aditivo: false, raio: 6, cor: 0xf4f6f8, giro: [-2, 2], arrasto: 0.9 }],
   laminas_giro: [{ textura: 'corte', quantidade: 10, vidaMs: [200, 280], velocidade: [10, 30], direcao: 'fora', gravidade: 0, escala: [1.2, 1.8], alpha: [1, 0], aditivo: true, raio: 40, cor: null, forma: 'espiral' }],
 };

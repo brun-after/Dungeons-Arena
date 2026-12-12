@@ -510,6 +510,11 @@ export interface Entidade {
   /** D-223: a última forma usada (a ultimate em humano volta a ela) e o tick da última troca (o visual). */
   formaUltima?: Animal | null;
   formaDesdeTick?: number;
+  /**
+   * 12/12/2026 (D-223): até quando a forma dura (null em humano). Entrar liga o prazo, a quimera o renova; no fim da
+   * quimera fica só o 2º animal, com o prazo renovado mais uma vez, e no fim dele o Druida volta a humano.
+   */
+  formaAteTick?: number | null;
   /** D-223: até quando a Forma Primordial (a ultimate) deixa a forma gigante. */
   giganteAteTick?: number | null;
   /** Marco 24 (25/10/2026, D-099): desde quando o jogador está parado na porta de fase (a saída leva 3 s). */

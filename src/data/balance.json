@@ -46,7 +46,7 @@
       "nivelCorte": 20,
       "danoMult": 0.95,
       "gritoDeFera": { "baseMs": 500, "porNivelMs": 100, "maxMs": 4000 },
-      "druida": { "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 } }
+      "druida": { "duracao": { "formaMs": 12000, "quimeraMs": 10000 }, "danoProprioPct": 100, "danoProprioAltoPct": 30, "nivelPleno": 10, "nivelAlto": 20, "danoProprioPvpPct": 15, "danoEntradaPct": 100, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 } }
     },
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,

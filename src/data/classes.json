@@ -6,7 +6,7 @@
       "runaPadrao": "terra",
       "poderPct": 60,
       "nome": "Druida",
-      "hpBase": 66,
+      "hpBase": 47,
       "defesa": 3,
       "classe": "corpo_a_corpo",
       "atributos": {

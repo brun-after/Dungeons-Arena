@@ -8,6 +8,7 @@ import { brasas, cintilar, faiscasMetal, nevoa, poeira } from './emissoes';
 import { acima, cercar, chover, CORES as K, emVolta, estourar, fechar, lancar, soltar, subir, type Gesto } from './gestos-base';
 import { GESTOS_DOS_OFICIOS } from './gestos-oficios';
 import { GESTOS_DA_ALQUIMIA } from './gestos-alquimia';
+import { GESTOS_DO_DRUIDA } from './gestos-druida';
 import { elastica, sai } from './pincel';
 
 export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
@@ -106,22 +107,11 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
   /** Seta podre: a seta atravessa a nuvem e sai dela verde, deixando o rastro. */
   seta_podre: (c, g) => { lancar(c, g, 'espinho', 0xa8d060, 1.3, 240, () => { c.marca('poca_veneno', g.em.x, g.em.y, 0x6aa040, 1.2, 2500); }); soltar(c, g.de ?? g.em, [nevoa(5, { cor: 0x5a7a30, raio: 30 })], K.veneno); },
 
-  // ===================== Aventureiro.
-  /** Pinça: as duas garras fecham de lados opostos no agarrado. */
-  pinca: (c, g) => { for (const lado of [-1, 1]) tween(c, { textura: 'garra', de: { x: g.em.x + lado * 1.4, y: g.em.y - 0.5 }, para: acima(g.em, 0.5), s: [1.2, 0.8], a: [0.6, 1], rot: [lado > 0 ? Math.PI : 0, lado > 0 ? Math.PI : 0], cor: 0xffe0c0, aditivo: true, ms: 220, ...(lado > 0 ? { aoFim: () => { clarao(c, acima(g.em, 0.5), 0xffffff, 1.4); } } : {}) }); },
-  /** Caçada em matilha: os rasgos chegam de três lados ao mesmo tempo. */
-  cacada_em_matilha: (c, g) => { emVolta(g.em, 1.6, 3, 0.5).forEach((p, i) => { tween(c, { textura: 'garra', de: p, para: g.em, s: [0.7, 1.2], a: [0.8, 0], rot: [Math.atan2(g.em.y - p.y, g.em.x - p.x), Math.atan2(g.em.y - p.y, g.em.x - p.x)], cor: 0xd8c0a0, aditivo: true, ms: 260, atrasoMs: i * 50 }); }); soltar(c, g.em, [poeira(6)], K.terra); },
-  /** Atropelo: a carga derruba e a pata fica em cima. */
-  atropelo: (c, g) => { lancar(c, g, 'arco_golpe', 0xe8d8b8, 1.8, 220, () => { cair(c, g.em, 'garra', 0xd8c0a0, { altura: 1.5, ms: 180, tamanho: 1.4, aditivo: true }); soltar(c, g.em, [poeira(8)], K.terra); c.tremor('leve'); }); },
-  /** Isca: a armadilha puxa — os arcos de vento correm de fora para dentro dela. */
-  isca: (c, g) => { fechar(c, g.em, 'arco_golpe', 0xe8f4ff, 6, 2, 420, 0.8, () => { brotar(c, g.em, 'espinho', 0xb8a070, 1.2, 700); }); },
-  /** Segundo fôlego: a arma volta à mão e vira um escudo de vento. */
-  segundo_folego: (c, g) => { const quem = g.de ?? g.em; orbitar(c, () => acima(quem, 0.5), 'pena', 0xe8f4ff, { n: 5, raio: 0.7, ms: 800, voltas: 1.5, tamanho: 0.6, aditivo: true, rastro: 2 }); cupula(c, () => quem, 0xd8ecff, 520, 0.6); },
-  /** Laço: a cura corre do dono ao companheiro por um fio de folhas. */
-  laco: (c, g) => { const quem = g.de ?? acima(g.em, 2); for (let i = 0; i < 4; i++) tween(c, { textura: 'folha', de: quem, para: g.em, s: [0.4, 0.5], a: [1, 0.4], cor: 0x8fe08f, ms: 420, atrasoMs: i * 70, subir: -12 }); soltar(c, g.em, [cintilar(5)], K.vida); },
   // Marco 58 (29/11/2026, D-212): os 20 assinados novos e os 50 de ofício.
   ...GESTOS_DOS_OFICIOS,
   // Marco 60 (05/12/2026, D-215): os 20 do Alquimista.
   ...GESTOS_DA_ALQUIMIA,
+  // Marco 61 (12/12/2026, D-223): os 20 do Druida.
+  ...GESTOS_DO_DRUIDA,
 };
 

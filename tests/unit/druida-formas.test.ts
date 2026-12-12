@@ -53,6 +53,43 @@ describe('formas do Druida (D-223)', () => {
     expect(recargaRestante(estado, 'j', 'forma_lobo')).toBeGreaterThan(0);
   });
 
+  // 12/12/2026: a forma tem prazo. A quimera o renova; no fim dela fica só o 2º animal, renovado mais uma vez; no fim
+  // dele, humano. Tirar uma parte com a skill não renova.
+  it('a forma acaba no prazo; a quimera renova, e no fim dela fica o 2º animal até o último prazo', () => {
+    const { ctx, estado, j, tick, esperar } = cena();
+    const d = ctx.balance.ajustesClasses.aventureiro.druida.duracao;
+    const ticks = (ms: number) => Math.round(ms / DT_MS);
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    esperar(ticks(d.formaMs) - 60);
+    tick({ t: 'usarHabilidade', id: 'forma_urso', alvo: 'b' });
+    esperar(5);
+    expect([j.formaCorpo, j.formaDoador]).toEqual(['lobo', 'urso']);
+    // A quimera passou do prazo da forma do lobo: o prazo dela é novo.
+    esperar(120);
+    expect(j.formaDoador).toBe('urso');
+    esperar(ticks(d.quimeraMs));
+    expect([j.formaCorpo, j.formaDoador]).toEqual(['urso', null]);
+    expect(recargaRestante(estado, 'j', 'forma_lobo')).toBeGreaterThan(0);
+    expect(recargaRestante(estado, 'j', 'forma_urso')).toBe(0);
+    esperar(ticks(d.formaMs) + 2);
+    expect(j.formaCorpo).toBeNull();
+    expect(recargaRestante(estado, 'j', 'forma_urso')).toBeGreaterThan(0);
+  });
+
+  it('tirar uma parte da quimera não renova o prazo', () => {
+    const { ctx, j, tick, esperar } = cena();
+    const d = ctx.balance.ajustesClasses.aventureiro.druida.duracao;
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    esperar(40);
+    tick({ t: 'usarHabilidade', id: 'forma_urso', alvo: 'b' });
+    esperar(40);
+    const ate = obter(j.formaAteTick);
+    tick({ t: 'usarHabilidade', id: 'forma_urso' });
+    expect([j.formaCorpo, j.formaDoador, j.formaAteTick]).toEqual(['lobo', null, ate]);
+    esperar(Math.round(d.quimeraMs / DT_MS));
+    expect(j.formaCorpo).toBeNull();
+  });
+
   it('a outra skill sem desfazer faz a quimera; a ordem decide o corpo; cada skill tira a sua parte', () => {
     const { j, tick, esperar } = cena();
     tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
@@ -103,5 +140,21 @@ describe('formas do Druida (D-223)', () => {
     expect(j.giganteAteTick ?? 0).toBeGreaterThan(0);
     esperar(1000);
     expect(j.giganteAteTick ?? null).toBeNull();
+  });
+
+  // 12/12/2026: a ultimate prolonga a forma atual até, no mínimo, o fim dela; o prazo da quimera espera o gigante.
+  it('a Forma Primordial segura a forma (e a quimera) até o fim dela', () => {
+    const { ctx, j, tick, esperar } = cena();
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    esperar(40);
+    tick({ t: 'usarHabilidade', id: 'forma_urso', alvo: 'b' });
+    esperar(Math.round(ctx.balance.ajustesClasses.aventureiro.druida.duracao.quimeraMs / DT_MS) - 30);
+    j.cargaUltimate = ctx.balance.ultimate.max;
+    tick({ t: 'usarUltimate' });
+    esperar(150);
+    const gigante = obter(j.giganteAteTick);
+    expect(obter(j.formaAteTick)).toBeGreaterThanOrEqual(gigante);
+    // Passou do prazo que a quimera tinha, e ela segue inteira enquanto o gigante dura.
+    expect([j.formaCorpo, j.formaDoador]).toEqual(['lobo', 'urso']);
   });
 });

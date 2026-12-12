@@ -197,4 +197,13 @@ export const textosNarrativas = {
   'narrativa.skill.frasco_cinto': 'O frasco de chumbo do cinto bate pesado e empurra.',
   'narrativa.skill.frasco_alforje': 'O frasco do alforje quebra e deixa uma poça que ferve duas vezes.',
   'visualExtra.classe.alquimista': 'Na sua mão, ela é do Alquimista: um círculo de transmutação se traça sob a área e os frascos quebram nas bordas.',
+  // Marco 61 (12/12/2026, D-223): o Druida.
+  'narrativa.skill.forma_falcao': 'O druida pula e já cai falcão, com as garras no primeiro que estiver embaixo.',
+  'narrativa.skill.forma_lobo': 'O druida cai de quatro e o lobo sai mordendo.',
+  'narrativa.skill.forma_urso': 'O druida cresce urso de uma vez, e o chão em volta não aguenta o peso.',
+  'narrativa.skill.forma_sapo': 'O druida se agacha sapo e a língua chega antes do resto.',
+  'narrativa.skill.forma_tatu': 'O druida se fecha em placas e o chão racha onde o tatu se assenta.',
+  'narrativa.skill.forma_revoada': 'O druida se desfaz em corvos, e os corvos não deixam ninguém perto em paz.',
+  'narrativa.skill.forma_cervo': 'O druida se ergue cervo e a galhada faz brotar o chão.',
+  'narrativa.skill.garras_basico_ferro': 'As garras de ferro rasgam de perto, e cada rasgo devolve um pouco de vida a quem as calça.',
 } as const;

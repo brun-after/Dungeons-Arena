@@ -35,8 +35,9 @@ describe('as armas de classe', () => {
     const armas = [...CONTEUDO.itensComFormas.bases.values()].filter((b) => b.arma && CONTEUDO.armas.armas.has(b.arma));
     for (const f of FAMILIAS_DE_ARMA) expect(armas.filter((b) => CONTEUDO.armas.armas.get(b.arma ?? '')?.familia === f)).toHaveLength(8);
     const basicos = armas.map((b) => obter(CONTEUDO.armas.armas.get(b.arma ?? '')).basico);
-    // Marco 60 (D-215): mais as 8 do Alquimista (ombreiras e porta-frascos).
-    expect(new Set(basicos).size).toBe(48);
+    // Marco 60 (D-215): mais as 8 do Alquimista (ombreiras e porta-frascos). Marco 61 (D-223): mais as 8 garras do
+    // Druida; os arremessáveis ficam no jogo, sem classe.
+    expect(new Set(basicos).size).toBe(56);
     for (const id of basicos) {
       const h = obter(CONTEUDO.habilidades.get(id));
       expect(h.escalaRolagem?.length, id).toBeGreaterThan(0);
@@ -49,11 +50,11 @@ describe('as armas de classe', () => {
     expect(personagem('mago', 'espada').ataqueBasico).toBe('basico_espada');
     expect(personagem('necromante', 'praga').ataqueBasico).toBe('basico_praga');
     expect(personagem('mago', null).ataqueBasico).toBe('dardo_arcano');
-    expect(personagem('aventureiro', null).ataqueBasico).toBe('bumerangue');
+    expect(personagem('aventureiro', null).ataqueBasico).toBe('garras_basico_ferro');
   });
 
   it('a arma de partida já vem na mão principal, com o básico de base da família', () => {
-    for (const [classe, basico] of [['guerreiro', 'ataque_basico'], ['arqueiro', 'tiro'], ['mago', 'dardo_arcano'], ['necromante', 'solo_amaldicoado'], ['aventureiro', 'bumerangue']] as const) {
+    for (const [classe, basico] of [['guerreiro', 'ataque_basico'], ['arqueiro', 'tiro'], ['mago', 'dardo_arcano'], ['necromante', 'solo_amaldicoado'], ['aventureiro', 'garras_basico_ferro']] as const) {
       const j = criarJogador(obter(CONTEUDO.classes.get(classe)), 'j', 2, 2, ctx.balance);
       expect(j.bolsa?.equipamento.arma_principal?.itemId, classe).toBe(CONTEUDO.classes.get(classe)?.armaInicial);
       recalcularFicha(j, ctx);
@@ -77,11 +78,13 @@ describe('as armas de classe', () => {
     expect(multiplicadorArma(ctx, personagem('mago', 'espada'), bola)).toBeCloseTo(1 + b.elementalPct / 100);
   });
 
-  it('a passiva do Aventureiro só vale com o arremessável na mão principal', () => {
-    expect(passivaAtiva(ctx, personagem('aventureiro', 'chakram'), 'pergaminhos')).toBe(true);
-    expect(passivaAtiva(ctx, personagem('aventureiro', 'espada', 'chakram'), 'pergaminhos')).toBe(false);
-    const av = personagem('aventureiro', 'chakram');
-    expect(multiplicadorArma(ctx, av, obter(habilidadeDoAtor(ctx, av, av.ataqueBasico)))).toBeCloseTo(1 + ctx.balance.armas.aventureiro.danoBasicoPct / 100);
+  // Marco 61 (D-223): o Druida tem as garras (cura ao bater e ao trocar de forma); o arremessável fica sem classe.
+  it('a passiva do Druida vale com as garras em qualquer mão, e o arremessável não é mais de classe', () => {
+    expect(passivaAtiva(ctx, personagem('aventureiro', 'serrilha'), 'garras')).toBe(true);
+    expect(passivaAtiva(ctx, personagem('aventureiro', 'espada', 'serrilha'), 'garras')).toBe(true);
+    expect(passivaAtiva(ctx, personagem('aventureiro', 'espada'), 'garras')).toBe(false);
+    expect(passivaAtiva(ctx, personagem('aventureiro', 'chakram'), 'pergaminhos')).toBe(false);
+    expect(personagem('aventureiro', 'chakram').ataqueBasico).toBe('basico_chakram');
   });
 
   it('a arma de outra classe dá a fração da passiva dela', () => {

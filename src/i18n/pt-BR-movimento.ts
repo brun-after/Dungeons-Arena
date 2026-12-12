@@ -53,6 +53,7 @@ export const textosMovimento = {
   'druida.epiteto.cervo.f': 'de galhada',
   'druida.primordial': '{nome} primordial',
   'hud.forma': 'Forma: {nome}',
+  'druida.formaResta': '{nome} · {s} s',
   'movimento.disparada': 'Disparada',
   'movimento.disparada.texto': 'Corre bem mais rápido pelo tempo de andar o alcance (10 células, mais 1 a cada 10 níveis); atacar ou ser atingido tira a velocidade. Na forma: o lobo corre ainda mais, o falcão e a bola do tatu atravessam os corpos (o tatu fere e empurra quem atropela), o urso fica firme, o sapo não perde o passo na água e o cervo apressa os aliados em volta.',
   'movimento.salto_druida': 'Salto',

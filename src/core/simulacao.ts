@@ -57,6 +57,7 @@ import { engastar, extrair, forjarMolde } from '../progression/moldes';
 import { processarServosNecromantes } from '../combat/necromancia';
 import { processarEncarnacoes } from '../combat/encarnacao';
 import { processarGigantes } from '../combat/druida/gigante';
+import { processarFormas } from '../combat/druida/formas';
 import { processarClima } from '../combat/clima';
 import { pecasNosEventos, processarPecas } from '../combat/efeitos-de-peca';
 import { processarMissoes } from '../progression/missoes';
@@ -110,6 +111,7 @@ export function simular(
   processarEncarnacoes(estado, ctx, saida);
   // Marco 61 (D-223): os pulsos da Forma Primordial do Druida e o fim dela.
   processarGigantes(estado, ctx, saida);
+  processarFormas(estado, ctx, saida);
   // Marco 24 (D-095): a vertente Carcereiro enraíza os desafiados que chegam perto.
   processarCarcereiros(estado, ctx, saida);
   // A do Arqueiro: a Mira invisível e o escudo da Sentinela.

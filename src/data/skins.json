@@ -19,9 +19,9 @@
     {
       "id": "aventureiro-magico",
       "classe": "aventureiro",
-      "classeNome": "Aventureiro",
+      "classeNome": "Druida",
       "nome": "Mágico",
-      "descricao": "Um mágico de terno branco com a cabeça de yin-yang. O falcão é a cartola dele, que voa, tira a varinha nas magias e vira pombo num puff de fumaça.",
+      "descricao": "Um mágico de terno branco com a cabeça de yin-yang. Em forma de bicho, ele não tira a cartola, e cada troca de forma sai num puff de fumaça de palco, com pombos.",
       "codigo": "znnbtwz9hu"
     },
     {
