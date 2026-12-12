@@ -1,11 +1,12 @@
-// Marco 40 (D-164): o estado do movimento da classe na entidade (o modo em curso, as cargas, os círculos) e, D-188
-// (19/11/2026), o fôlego das feras do Aventureiro. Separado de entidade.ts (o limite de linhas por arquivo).
+// Marco 40 (D-164): o estado do movimento da classe na entidade (o modo em curso, as cargas, os círculos). Separado de
+// entidade.ts (o limite de linhas por arquivo). Marco 61 (12/12/2026, D-223): o fôlego, a montaria, o Arremesso, a
+// Contenção e o Revezamento das feras do Aventureiro saíram com elas (o Druida se transforma).
 
 import type { PontaElemental } from '../progression/vinculo';
 
 /** Marco 40 (D-164): o modo de movimento em curso (voo, montaria, névoa, marcha, tirolesa, camuflagem ou o preparo). */
 export interface ModoDeMovimento {
-  tipo: 'preparo' | 'voo' | 'montado' | 'nevoa' | 'marcha' | 'tirolesa' | 'camuflado' | 'salto' | 'vestido';
+  tipo: 'preparo' | 'voo' | 'nevoa' | 'marcha' | 'tirolesa' | 'camuflado' | 'salto' | 'vestido';
   id: string;
   desdeTick: number;
   ateTick?: number;
@@ -22,21 +23,14 @@ export interface ModoDeMovimento {
   semBuff?: boolean;
   /** Marco 40 (14/11/2026, D-168): a ponta do eneágono que o modo leva, a partir do marco elemental da mecânica. */
   ponta?: PontaElemental;
-  /** D-188 (19/11/2026): a montaria do Aventureiro: o bônus de velocidade dela, a energia que gasta por tick e a Disparada do lobo. */
-  viagemPct?: number;
-  dreno?: number;
-  disparada?: boolean;
-  /** D-188: o salto do Arremesso do falcão (não atordoa, salvo no Implacável). */
-  arremesso?: boolean;
+  /** D-223: a forma em que o Druida usou o movimento (o ajuste dela vale até o fim). */
+  forma?: import('../combat/druida/dados').Animal;
+  /** D-223: a Disparada do Druida na forma que atravessa corpos (o falcão, a bola do tatu). */
+  atravessa?: boolean;
+  /** D-223: quem a Disparada do tatu já atropelou (uma vez cada). */
+  atingidos?: string[];
   /** Marco 60 (05/12/2026, D-215): o deslize no mercúrio do Caminho de Prata (a tirolesa sem corda, rente ao chão). */
   prata?: boolean;
-}
-
-/** D-188 (19/11/2026): o fôlego de uma fera do Aventureiro (0 a 100) e o descanso dela, quando cansou. */
-export interface EstadoFera {
-  energia: number;
-  cansado: boolean;
-  descansoAteTick: number;
 }
 
 export interface EstadoMovimento {
@@ -54,8 +48,4 @@ export interface EstadoMovimento {
   avancoAteTick?: number;
   /** D-168: os tiros do Arqueiro levam a ponta até o tick (depois de sair da camuflagem). */
   tiroElemental?: { ponta: PontaElemental; ateTick: number };
-  /** D-188: o Círculo de Contenção do urso (barra as magias de fora); `bloqueado`, a vida (em % do dono) que ele segurou. */
-  contencao?: { x: number; y: number; raio: number; desdeTick: number; ateTick: number; bloqueado: number };
-  /** D-188: o marco do Revezamento: a fera que chega monta sozinha (até o tick). */
-  revezarAteTick?: number;
 }

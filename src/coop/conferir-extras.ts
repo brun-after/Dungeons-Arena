@@ -12,7 +12,6 @@ import type { Bolsa } from '../entities/entidade';
 import { formulaDaFusao } from '../combat/fusao/receita';
 import { PONTAS_ELEMENTAIS, usoAtual } from '../progression/vinculo';
 
-const PETS = ['falcao', 'lobo', 'urso'] as const;
 const MAX_TEXTO = 120;
 const MAX_DIARIO = 4000;
 
@@ -81,8 +80,6 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   if (runas) bolsa.runas = runas;
   const uso = conferirVinculoUso(ctx, b.vinculoUso, tickDestino);
   if (uso) bolsa.vinculoUso = uso;
-  const pet = PETS.find((p) => p === b.pet);
-  if (pet) bolsa.pet = pet;
   conferirMissoes(ctx, b.missoes, b.missoesConcluidas, bolsa);
   if (Array.isArray(b.diario)) {
     bolsa.diario = [...new Set(b.diario.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= MAX_TEXTO))].slice(0, MAX_DIARIO);

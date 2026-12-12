@@ -23,10 +23,10 @@ function obter<T>(v: T | undefined | null, nome: string): T {
 const item = (id: string): Item => obter(CONTEUDO.itens.get(id), id);
 
 /** Jogador da campanha em (3,5) na sala aberta, com a mochila inicial da classe. */
-function cenario(balance: Balance = BALANCE_PADRAO, modoId = 'campanha') {
+function cenario(balance: Balance = BALANCE_PADRAO, modoId = 'campanha', classeId = 'aventureiro') {
   const ctx = contexto(faseDeTexto(SALA_ABERTA), balance, modoId);
   const estado = criarEstado({ semente: 7, faseId: 'teste' });
-  const classe = obter(CONTEUDO.classes.get('aventureiro'), 'classe');
+  const classe = obter(CONTEUDO.classes.get(classeId), 'classe');
   estado.entidades.push(criarJogador(classe, 'j', 3, 5, balance));
   const eventos: EventoSimulacao[] = [];
   const j = (): Entidade => obter(buscarEntidade(estado, 'j'), 'j');
@@ -100,13 +100,13 @@ describe('equipamento derivado (§2.10)', () => {
   it('equipar troca com o que estava no slot e desequipar devolve à mochila', () => {
     const c = cenario();
     c.j().nivel = 2;
-    // Marco 27: o Aventureiro já começa com o bumerangue de madeira na mão principal.
+    // Marco 27: o Aventureiro já começa com a arma na mão principal (marco 61, D-223: o Druida, com as garras de ferro).
     const adaga = c.dar('adaga');
     const forcaBase = c.j().atributos.vontade;
     const destrezaBase = c.j().atributos.destreza;
     c.tick({ t: 'equipar', invId: adaga, slot: 'arma_principal' });
     expect(c.j().atributos.destreza).toBe(destrezaBase + 2);
-    expect(c.j().bolsa?.mochila.some((i) => i.itemId === 'bumerangue_madeira')).toBe(true);
+    expect(c.j().bolsa?.mochila.some((i) => i.itemId === 'garras_de_ferro')).toBe(true);
     const machado = c.dar('machado_orc');
     c.tick({ t: 'equipar', invId: machado, slot: 'arma_principal' });
     expect(c.j().atributos.vontade).toBe(forcaBase + 4);
@@ -157,8 +157,9 @@ describe('consumíveis', () => {
 });
 
 describe('nível e pontos (§2.12)', () => {
+  // Marco 61 (D-223): as contas de vida usam uma classe de Constituição 10 (o Druida agora tem 12).
   it('sobe em laço preservando o excedente, dá pontos e recalcula a vida', () => {
-    const c = cenario();
+    const c = cenario(BALANCE_PADRAO, 'campanha', 'mago');
     const e = c.j();
     const hpAntes = e.hpMax;
     const precisa = xpParaProximo(1, BALANCE_PADRAO.xp) + xpParaProximo(2, BALANCE_PADRAO.xp);
@@ -181,7 +182,7 @@ describe('nível e pontos (§2.12)', () => {
   });
 
   it('distribuir ponto aumenta a base e o efetivo; sem pontos, recusa', () => {
-    const c = cenario();
+    const c = cenario(BALANCE_PADRAO, 'campanha', 'mago');
     c.tick({ t: 'distribuirPonto', atributo: 'constituicao' });
     expect(c.de('itemRecusado')).toMatchObject([{ motivo: 'sem_pontos' }]);
     const bolsa = obter(c.j().bolsa, 'bolsa');

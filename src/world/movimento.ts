@@ -10,10 +10,9 @@ import { podeFerir } from '../modos/relacao';
 import { dispararGanchosDe } from '../progression/ganchos-do-portador';
 import { muralhaEm } from '../combat/tatica';
 import { direcaoDe } from '../combat/orientacao';
-import { multiplicadorDoPassoDoFalcao } from '../combat/companheiro';
-import { passoDoCompanheiro } from '../combat/pets-estilos';
-import { passoDoPet, petDoCompanheiro, pressaDaCaca } from '../combat/pets';
-import { atravessaCorpos, emMontaria, fatorDeVelocidade, fimDaTirolesa, fimDoSalto, naTirolesa, noAr, noSalto } from '../combat/movimento-classe';
+import { formaVoa, velocidadeDaForma } from '../combat/druida/formas';
+import { fatorNaAgua } from '../combat/druida/movimento-forma';
+import { atravessaCorpos, fatorDeVelocidade, fimDaTirolesa, fimDoSalto, naTirolesa, noAr, noSalto } from '../combat/movimento-classe';
 import { andarCabeNoDeslize } from '../combat/deslize';
 import { andarNaTravessia, iniciarTravessia } from './escalar';
 // Movimento livre (§2.2, §2.3). Marco 26 (25/10/2026, D-104): antes célula a célula, em passos cardinais (a diagonal
@@ -218,16 +217,14 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   const inv = e.invocacao;
   const vel =
     inv && !inv.dominado
-      ? // Marco 25 (D-102): o falcão mergulhando ou no dash anda mais rápido que na patrulha.
-        inv.companheiro
-        ? velocidadeDoCompanheiro(estado, ctx, e)
-        : 1000 / ctx.balance.invocacoes.passoMs
+      ? 1000 / ctx.balance.invocacoes.passoMs
       : velocidade(e.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, inv?.dominado ?? false, ctx.balance.movimento.velocidadeMaxMult);
   // Marco 14: o frio (resfriado) deixa mais lento. Ajuste de 15/10/2026: conjurar uma habilidade `lenta` também.
   const conjurando = 1 - freioDaConjuracao(e, ctx);
   const r = ctx.balance.ajustesClasses.guerreiro;
   // Marco 22 (D-089): o Mago encarnado em raio anda mais rápido.
-  const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e);
+  // Marco 61 (D-223): a forma do Druida anda no passo do animal (o falcão rápido, o urso pesado).
+  const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e) * velocidadeDaForma(ctx, e);
   const bonus = e.efeitos.reduce((pct, f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].velocidade ? Math.max(pct, f.pct) : pct, 0);
   // 04/11/2026 (D-132): a aceleração dos personagens, o recuo de quem atacou de longe e o fôlego de caça.
   const arranque = fatorDoImpulso(e, ctx);
@@ -368,15 +365,6 @@ function andarNaTirolesa(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao
   if (andou < trecho * 0.9 || m.restante <= EPS) fimDaTirolesa(estado, ctx, e, saida);
 }
 
-/** O passo do companheiro do Aventureiro: o voo do falcão; o lobo e o urso (marco 40, D-165), o passo de cada um. */
-function velocidadeDoCompanheiro(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): number {
-  const pet = petDoCompanheiro(e);
-  // Marco 40 (14/11/2026, D-166): mais rápido atrás da caça marcada.
-  // D-173: o companheiro do Batedor anda mais rápido.
-  const pressa = pressaDaCaca(estado, ctx, e) * passoDoCompanheiro(estado, ctx, e);
-  return (pet === 'falcao' ? (1000 / ctx.balance.ajustesClasses.aventureiro.falcaoPassoMs) * multiplicadorDoPassoDoFalcao(estado, ctx, e) : 1000 / passoDoPet(ctx, pet)) * pressa;
-}
-
 /** Marco 40 (D-164): o salto do Guerreiro, reto até a queda, que atordoa em volta. */
 function andarNoSalto(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const m = e.movimentoClasse?.modo;
@@ -410,10 +398,12 @@ export function velocidadeDeViagem(e: Entidade, estado: EstadoJogo, ctx: Context
 /** O trecho do tick: segue os pontos ou a direção mantida. Devolve quanto andou (0 parado ou preso). */
 function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos): number {
   // 14/11/2026 (D-164): quem voa, salta ou desce a tirolesa passa por cima da água sem nadar.
-  const nadando = tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e);
+  // D-223: o falcão do Druida passa por cima da água.
+  const nadando = tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaVoa(ctx, e);
   // Marco 42 (15/11/2026, D-176): a água apaga a tocha.
   if (nadando) apagarLuz(e);
-  const vel = velocidadeAgora(e, estado, ctx) * (nadando ? ctx.balance.movimento.nadoMult : 1);
+  // D-223: o sapo do Druida nada sem perder o passo (e na Disparada, mais rápido).
+  const vel = velocidadeAgora(e, estado, ctx) * (nadando ? fatorNaAgua(ctx, e, e.movimentoClasse?.modo) : 1);
   let restante = (dtMs / 1000) * vel;
   let total = 0;
 
@@ -454,7 +444,7 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
     const olhar = e.acao ? null : direcaoDe(ux, uy);
     if (olhar) e.olhando = olhar;
     // Marco 42 (15/11/2026, D-176): subir a encosta custa velocidade (a montaria sente menos).
-    const subida = noAr(e) ? 1 : fatorDeSubida(ctx.fase, ctx.balance.relevo, { x: e.px, y: e.py }, { x: e.px + ux, y: e.py + uy }, emMontaria(e));
+    const subida = noAr(e) ? 1 : fatorDeSubida(ctx.fase, ctx.balance.relevo, { x: e.px, y: e.py }, { x: e.px + ux, y: e.py + uy }, false);
     const antes = wp ? Math.sqrt((wp.x - e.px) ** 2 + (wp.y - e.py) ** 2) : 0;
     const andou = andar(e, ux * trecho * subida, uy * trecho * subida, estado, ctx, saida, grade, vel);
     e.relogioAndar += (1000 * andou) / vel;

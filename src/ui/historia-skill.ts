@@ -11,7 +11,6 @@ import { eixoDaForma } from '../combat/eixos';
 import { runaPadraoDaSkill } from '../combat/encaixe-runa';
 import type { Habilidade } from '../combat/habilidades';
 import { chaveDoAtor, perfilPara } from '../combat/perfil';
-import { petDe } from '../combat/pets';
 import { idDaRessonancia } from '../combat/ressonancias-dados';
 import { parDaUltimate } from '../combat/ultimate-do-par';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -132,11 +131,10 @@ function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidad
     if (!r) continue;
     linhas.push(j.bolsa?.diario.includes(`ressonancia:${r.id}`) ? t('receita.ressonanciaVista', { nome: r.nome, texto: r.texto }) : t('receita.ressonancia'));
   }
-  if (h.tags.includes('falcao') && classe === 'aventureiro') linhas.push(t('receita.companheiro', { pet: tOu(`pet.${petDe(j)}`, petDe(j)) }));
   if (ehIdDeArma(assinaturaDe(h))) linhas.push(t('receita.arma'));
   if (ultimate) {
     // Marco 59 (05/12/2026, D-214): o que cada skill do par doa à ultimate, o círculo de onde ela nasce e o nível.
-    for (const skill of ultimate.par) {
+    for (const skill of ultimate.par ?? []) {
       const doa = tOu(`ultimate.doa.${ultimate.id}.${skill}`, '');
       if (doa) linhas.push(t('receita.ultimateDoa', { skill: nomeDaSkill(skill), texto: doa }));
     }

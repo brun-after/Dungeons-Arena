@@ -1,11 +1,7 @@
-// Marco 22 (23/10/2026, D-089): identidade do Aventureiro (falcão), do Mago (encarnação) e do Arqueiro (Mira firme).
+// Marco 22 (23/10/2026, D-089): identidade do Aventureiro (marco 61: o Druida), do Mago (encarnação) e do Arqueiro (Mira firme).
 import { describe, expect, it } from 'vitest';
 import { estadoPublico } from '../../src/arena/estado-publico';
-import { alvoOfensivoValido, fonteDaHabilidade, origemDaHabilidade } from '../../src/combat/acao';
-import { repasseDoPet } from '../../src/combat/feras';
-import { aplicarImpacto } from '../../src/combat/golpe';
-import { companheiroDe, sincronizarCompanheiros } from '../../src/combat/companheiro';
-import { contarInvocacoes } from '../../src/combat/efeitos-fluxo';
+import { fonteDaHabilidade } from '../../src/combat/acao';
 import {
   aoAgirEncarnado,
   encarnar,
@@ -17,7 +13,6 @@ import {
   saltosEncarnacao,
   velocidadeEncarnacao,
 } from '../../src/combat/encarnacao';
-import { dispensarInvocacoes } from '../../src/combat/invocacoes';
 import { fracaoMira, ticksParaCarregar } from '../../src/combat/mira';
 import { registrarParticipacao } from '../../src/combat/participacao';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
@@ -30,9 +25,6 @@ import { fatorDeDominio } from '../../src/progression/dominio';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import type { Entidade } from '../../src/entities/entidade';
 import { personagemNoInicio } from '../../src/save/transicao';
-import { largarObjeto, largarOrbeEfeito, largarOuro, coletarObjetos } from '../../src/world/objetos';
-import { construirEfeito } from '../../src/combat/registro-efeitos';
-import { chebyshev } from '../../src/combat/geometria';
 import { comKit, CONTEUDO, contexto, faseDeTexto, KIT_GERAL, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -63,193 +55,21 @@ function arena(classe: string, bonecoX = 5) {
   return { estado, eventos, j, boneco, ent, tick, ticks, de };
 }
 
-describe('falcão do Aventureiro', () => {
-  it('nasce no primeiro tick, com a vida do dono, e não conta no limite de invocações', () => {
+// Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida: sem falcão nem feras em campo, ele mesmo se transforma.
+describe('Druida (o Aventureiro refeito)', () => {
+  it('começa humano, com as garras, e não chama nenhuma criatura para o campo', () => {
     const a = arena('aventureiro');
-    a.tick();
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    expect(f.invocacao?.comportamento).toBe('companheiro');
-    expect(f.hp).toBe(a.j.hp);
-    expect(f.hpMax).toBe(a.j.hpMax);
-    expect(contarInvocacoes(a.estado, 'j')).toBe(0);
-    dispensarInvocacoes(a.estado, a.j, a.eventos);
-    expect(companheiroDe(a.estado, a.j)).toBe(f);
+    a.ticks(5);
+    expect(a.j.formaCorpo ?? null).toBeNull();
+    expect(a.estado.entidades.some((e) => e.invocacao?.donoId === a.j.id)).toBe(false);
+    expect(a.j.ataqueBasico).toBe('garras_basico_ferro');
   });
 
-  it('outras classes não têm falcão', () => {
-    const a = arena('mago');
-    a.tick();
-    expect(companheiroDe(a.estado, a.j)).toBeUndefined();
-  });
-
-  it('o dano no falcão sai da vida do dono, com a autoria; dono caído, o falcão cai junto', () => {
+  it('a forma é dele: transformado, o golpe sai do próprio corpo', () => {
     const a = arena('aventureiro');
-    a.tick();
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    const hp = a.j.hp;
-    // D-188 (19/11/2026): no nível 1, 30% do dano no falcão chega à vida atual do dono.
-    f.hp -= 10;
-    registrarParticipacao(f, 'b', a.estado.tick, ctx);
-    sincronizarCompanheiros(a.estado, ctx);
-    expect(a.j.hp).toBe(hp - 3);
-    expect(f.hp).toBe(a.j.hp);
-    expect(a.j.participacao.some((p) => p.id === 'b')).toBe(true);
-    expect(f.participacao).toEqual([]);
-    // O golpe no falcão cai no dono (com as defesas dele). Marco 40 (D-165): no ar, só o projétil o alcança.
-    const golpe = { ...obter(habilidadeDoAtor(ctx, a.boneco, a.boneco.ataqueBasico), 'golpe'), politicaImpacto: 'projetil' as const };
-    const antes = a.j.hp;
-    aplicarImpacto(a.estado, ctx, f, { acaoId: 9, hab: golpe, indice: 0, fonte: { ...fonteDaHabilidade(a.boneco, ctx, 0, golpe), d20Minimo: 20 } }, a.eventos);
-    expect(a.j.hp).toBeLessThan(antes);
-    expect(a.de('impacto').at(-1)).toMatchObject({ alvoId: 'j' });
-    a.j.hp = 0;
-    sincronizarCompanheiros(a.estado, ctx);
-    expect(f.hp).toBe(0);
-  });
-
-  it('o repasse do dano no dono cai com o nível: 30% no 1, 20% no 100 (D-188)', () => {
-    const a = arena('aventureiro');
-    a.tick();
-    expect(repasseDoPet(ctx, a.j, 'falcao')).toBeCloseTo(0.3, 5);
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    // No nível 100, 10 de dano no falcão viram 2 no dono.
-    a.j.nivel = 100;
-    expect(repasseDoPet(ctx, a.j, 'falcao')).toBeCloseTo(0.2, 5);
-    const hp = a.j.hp;
-    f.hp -= 10;
-    sincronizarCompanheiros(a.estado, ctx);
-    expect(a.j.hp).toBe(hp - 2);
-  });
-
-  it('o falcão não atrai inimigos: só vira alvo de quem já está perseguindo (marco 24)', () => {
-    const a = arena('aventureiro');
-    a.tick();
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    const orc = criarInimigo(obter(CONTEUDO.presets.get('orc'), 'orc'), 'o', 8, 8, ctx.balance);
-    a.estado.entidades.push(orc);
-    a.tick();
-    const ia = obter(orc.ia, 'ia do orc');
-    ia.modo = 'patrulha';
-    expect(alvoOfensivoValido(a.estado, ctx, orc, f)).toBe(false);
-    expect(alvoOfensivoValido(a.estado, ctx, orc, a.j)).toBe(true);
-    ia.modo = 'perseguindo';
-    expect(alvoOfensivoValido(a.estado, ctx, orc, f)).toBe(true);
-  });
-
-  it('com o dono parado e nada em volta, o falcão pousa no ombro; o dono anda e ele sai (marco 24)', () => {
-    const a = arena('aventureiro', 11);
-    a.estado.entidades.splice(a.estado.entidades.indexOf(a.boneco), 1);
-    a.tick();
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    a.ticks(ticksDe(ctx.balance.ajustesClasses.aventureiro.falcao.pousoMs) + ticksDe(3000));
-    expect(f.ia?.modo).toBe('pousado');
-    expect(chebyshev(f, a.j)).toBe(0);
-    a.tick([['j', { t: 'mover', dir: 'E' }]]);
-    a.ticks(3);
-    expect(f.ia?.modo).toBe('patrulha');
-  });
-
-  it('as habilidades saem do falcão; o ataque básico, do Aventureiro', () => {
-    const a = arena('aventureiro');
-    a.tick();
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    f.x = 3;
-    f.y = 3;
-    const seta = obter(habilidadeDoAtor(ctx, a.j, 'seta_arcana'), 'seta');
-    const basico = obter(habilidadeDoAtor(ctx, a.j, a.j.ataqueBasico), 'básico');
-    expect(origemDaHabilidade(a.estado, a.j, seta)).toEqual({ x: 3, y: 3 });
-    expect(origemDaHabilidade(a.estado, a.j, basico)).toEqual({ x: 3, y: 5 });
-  });
-
-  it('a habilidade ofensiva marca o alvo do dono (o falcão persegue o mesmo) e o falcão não ataca sozinho', () => {
-    const a = arena('aventureiro');
-    a.tick();
-    const hp = a.boneco.hp;
-    a.ticks(60);
-    expect(a.ent('b').hp).toBe(hp);
-    a.tick([['j', { t: 'usarHabilidade', id: 'seta_arcana', alvo: 'b' }]]);
-    expect(a.j.alvoSelecionado).toBe('b');
-  });
-
-  it('recolhe o ouro em que pousa para a bolsa do dono', () => {
-    const a = arena('aventureiro');
-    a.tick();
-    const f = obter(companheiroDe(a.estado, a.j), 'falcão');
-    const ouro = obter(a.j.bolsa, 'bolsa').ouro;
-    expect(largarOuro(a.estado, 9, f.x, f.y, a.eventos)).toBe(true);
-    coletarObjetos(a.estado, ctx, a.eventos);
-    expect(obter(a.j.bolsa, 'bolsa').ouro).toBe(ouro + 9);
-    expect(a.de('coletou').at(-1)).toMatchObject({ id: 'j', ganho: 9 });
-  });
-});
-
-describe('IA do falcão (ajuste de 24/10/2026, D-091)', () => {
-  const falcaoDe = (a: ReturnType<typeof arena>) => obter(companheiroDe(a.estado, a.j), 'falcão');
-
-  it('fora de combate, passeia em volta do dono sem se afastar', () => {
-    const a = arena('aventureiro', 10);
-    a.estado.entidades = a.estado.entidades.filter((e) => e.id !== 'b');
-    a.tick();
-    const visitadas = new Set<string>();
-    for (let i = 0; i < 600; i++) {
-      a.tick();
-      const f = falcaoDe(a);
-      visitadas.add(`${f.x},${f.y}`);
-      expect(chebyshev(f, a.j)).toBeLessThanOrEqual(ctx.balance.ajustesClasses.aventureiro.falcao.raioPasseio + 1);
-    }
-    expect(visitadas.size).toBeGreaterThan(3);
-  });
-
-  it('fora de combate, busca vida, mana e buffs para o dono', () => {
-    const a = arena('aventureiro', 10);
-    a.estado.entidades = a.estado.entidades.filter((e) => e.id !== 'b');
-    a.tick();
-    a.j.hp -= 20;
-    a.j.mana = 0;
-    largarObjeto(a.estado, 'orbe_hp', 7, 8, 10, 'abs', a.eventos);
-    largarObjeto(a.estado, 'orbe_recurso', 1, 9, 5, 'abs', a.eventos);
-    largarOrbeEfeito(a.estado, construirEfeito('bonus_dano', { pct: 20, duracaoMs: 5000 }), 7, 2, a.eventos);
-    const hp = a.j.hp;
-    a.ticks(900);
-    expect(a.estado.objetos.filter((o) => o.tipo.startsWith('orbe'))).toEqual([]);
-    expect(a.j.hp).toBeGreaterThan(hp);
-    expect(a.j.mana).toBeGreaterThan(0);
-    expect(a.j.buffsArmados.some((b) => b.efeito.tipo === 'bonus_dano')).toBe(true);
-    expect(a.de('coletou').every((ev) => ev.id === 'j')).toBe(true);
-  });
-
-  it('em combate, vai até a caça marcada pelo básico do dono e ataca (marco 40, D-166)', () => {
-    const a = arena('aventureiro', 5);
-    // D-205 (25/11/2026): escolher o alvo não religa mais o básico; o teste liga o ataque automático.
-    a.tick([['j', { t: 'selecionarAlvo', alvo: 'b' }], ['j', { t: 'autoAtaque', ligado: true }]]);
-    a.ticks(600);
-    const falcao = falcaoDe(a);
-    expect(a.j.cacaMarcada).toBe('b');
-    expect(chebyshev(falcao, a.boneco)).toBeLessThanOrEqual(1);
-    expect(a.de('impacto').some((ev) => ev.fonteId === falcao.id && ev.alvoId === 'b' && ev.dano > 0)).toBe(true);
-  });
-
-  it('não volta a um combate longe do dono (ao renascer, o alvo antigo não puxa o falcão)', () => {
-    const a = arena('aventureiro', 10);
-    a.boneco.y = 10;
-    a.j.x = 1; a.j.y = 1;
-    a.tick([['j', { t: 'selecionarAlvo', alvo: 'b' }]]);
-    for (let i = 0; i < 300; i++) {
-      a.tick();
-      expect(chebyshev(falcaoDe(a), a.j)).toBeLessThanOrEqual(ctx.balance.ajustesClasses.aventureiro.falcao.raioPasseio + 1);
-    }
-  });
-
-  it('a habilidade sai do falcão mesmo longe; o uso conta o alcance do Aventureiro e o projétil voa até o alvo', () => {
-    const a = arena('aventureiro');
-    a.tick();
-    const f = falcaoDe(a);
-    f.x = 10; f.y = 10;
-    const seta = obter(habilidadeDoAtor(ctx, a.j, 'seta_arcana'), 'seta');
-    expect(origemDaHabilidade(a.estado, a.j, seta)).toEqual({ x: 10, y: 10 });
-    a.tick([['j', { t: 'usarHabilidade', id: 'seta_arcana', alvo: 'b' }]]);
-    expect(a.de('acaoRecusada')).toEqual([]);
-    for (let i = 0; i < 200 && a.de('impacto').length === 0; i++) a.tick();
-    expect(a.de('impacto')[0]).toMatchObject({ alvoId: 'b' });
+    a.j.formaCorpo = 'lobo';
+    const golpe = obter(ctx.conteudo.habilidades.get('fera_lobo_1'), 'fera_lobo_1');
+    expect(fonteDaHabilidade(a.j, ctx, a.estado.tick, golpe).id).toBe(a.j.id);
   });
 });
 
@@ -380,13 +200,15 @@ describe('Mira firme do Arqueiro', () => {
 });
 
 describe('na rede (estado público, sem a bolsa)', () => {
-  it('a classe vem do `classeId`: falcão, encarnação e mira continuam valendo', () => {
+  it('a classe vem do `classeId`: a forma, a encarnação e a mira continuam valendo', () => {
     const a = arena('aventureiro');
+    a.j.formaCorpo = 'urso';
+    a.j.formaDoador = 'falcao';
     a.tick();
     const pub = estadoPublico(a.estado);
     const j = obter(pub.entidades.find((e) => e.id === 'j'), 'j');
     expect(j.bolsa ?? null).toBeNull();
-    expect(companheiroDe(pub, j)).toBeDefined();
+    expect([j.formaCorpo, j.formaDoador]).toEqual(['urso', 'falcao']);
     const m = arena('mago');
     m.j.encarnacao = 'gelo';
     const mPub = obter(estadoPublico(m.estado).entidades.find((e) => e.id === 'j'), 'mago');

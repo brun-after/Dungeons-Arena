@@ -2,8 +2,11 @@
 // D-188 (19/11/2026): separado de movimento-classe.ts (o limite de linhas por arquivo). Puro.
 
 import { Leitor } from '../core/validar';
+import { MOVIMENTOS_DRUIDA, type MovimentoDruida } from './druida/dados';
 
-export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'montaria', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'camuflagem', 'troca_pet', 'chamado', 'arremesso', 'disparada', 'contencao', 'coagula', 'prata', 'vestir'] as const;
+// Marco 61 (12/12/2026, D-223): saem a montaria, a troca, o Chamado e os golpes das feras do Aventureiro; entra a esquiva
+// (o desvio curto do Druida, com um instante sem dano).
+export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'camuflagem', 'esquiva', 'coagula', 'prata', 'vestir'] as const;
 export type TipoMovimento = (typeof TIPOS_MOVIMENTO)[number];
 
 /** Os números de uma mecânica (os marcos sobrescrevem a partir do nível deles). */
@@ -37,16 +40,13 @@ export interface MovimentoDaClasse {
   icone: string;
   cor: string;
   pesada: boolean;
-  /**
-   * Marco 40 (14/11/2026): o companheiro dono da mecânica (o Aventureiro). Na classe com companheiros, o movimento ativo
-   * é sempre o do companheiro ativo (o falcão carrega, o lobo e o urso são a montaria) e o G não troca.
-   */
-  pet: string | null;
+  /** Marco 61 (D-223): qual movimento do Druida é (a forma o ajusta, data/druida.json › `movimento`). */
+  forma: MovimentoDruida | null;
   /** D-168: vai ao ponto mirado (o cursor; no celular, o toque depois do botão). */
   mira: boolean;
   /**
    * D-172: o movimento principal da classe (o mais usado, de recarga menor): fica no Shift e no primeiro botão e não
-   * recarrega mais devagar em combate. Os de companheiro (o Aventureiro) contam todos como principal.
+   * recarrega mais devagar em combate.
    */
   principal: boolean;
   base: ParametrosMovimento;
@@ -77,7 +77,7 @@ export function lerMovimentos(json: unknown): { movimentos: Map<string, Moviment
         icone: l.texto(o, 'icone'),
         cor: l.texto(o, 'cor'),
         pesada: o.pesada === true,
-        pet: o.pet === undefined ? null : l.texto(o, 'pet'),
+        forma: o.forma === undefined ? null : l.opcao(o, 'forma', MOVIMENTOS_DRUIDA),
         mira: o.mira === true,
         principal: o.principal === true,
         base: { alcance: 0, crescimento: 0, velocidade: 12, recargaMs: 3000, cargas: 1, duracaoMs: 0, lentidaoPct: 0, postos: 1, curaPctPorS: 0, escudo: 0, reuniao: 0, raio: 0, velocidadePct: 0, eco: 0, armadilha: 0, elemental: 0, ...numeros(o) },

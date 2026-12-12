@@ -33,7 +33,7 @@ export const E = {
   acelerado: (pct = 30, ms = 4000, em = undefined) => ({ tipo: 'acelerado', pct, duracaoMs: ms, ...(em && { em }) }),
   definhando: (pct = 25, ms = 4000) => ({ tipo: 'definhando', pct, duracaoMs: ms }),
   executar: (pct = 20) => ({ tipo: 'executar', pct }),
-  invocar: (ref, n = 2, ms = 10000, copia = false) => ({ tipo: 'invocar_temporario', ref, valor: n, duracaoMs: ms, ...(copia && { copiaDoPet: true }) }),
+  invocar: (ref, n = 2, ms = 10000) => ({ tipo: 'invocar_temporario', ref, valor: n, duracaoMs: ms }),
   avanco: (v = 4) => ({ tipo: 'avanco', valor: v, em: 'conjurador' }),
   imune: (ms = 1000) => ({ tipo: 'imune_dano', duracaoMs: ms, em: 'conjurador' }),
   imuneSi: (ms = 1000) => ({ tipo: 'imune_dano', duracaoMs: ms }),
@@ -72,7 +72,7 @@ export const ESTILOS = {
 };
 
 /** A invocação que o estilo de invocação traz quando a ultimate não tem servo próprio. */
-const SERVO_DO_ESTILO = { necromante: 'esqueleto_profano', aventureiro: 'lobo_espiritual' };
+const SERVO_DO_ESTILO = { necromante: 'esqueleto_profano', aventureiro: 'lobo_espiritual' }; // Marco 61: o Druida troca a leitura (aventureiro.mjs).
 
 /** O efeito vizinho de cada um, para a leitura que repetiria o que a ultimate já faz. */
 const VIZINHOS = {
@@ -109,8 +109,8 @@ function leiturasDe(u, principal) {
     let l = MOLDES[eixo](u, voz);
     // Sem invocação na ultimate, o estilo de invocação traz um servo próprio por pouco tempo.
     // Com invocação, o estilo chama mais um servo de fato (além de alongar os que já vinham).
-    if (eixo === 'invocacao' && u.invoca) l = { ...l, efeitos: [{ ...E.invocar(SERVO_DO_ESTILO[u.classe], 1, 6000, u.classe === 'aventureiro'), em: 'conjurador' }] };
-    if (eixo === 'invocacao' && !u.invoca) l = { eixo, texto: `${voz}: ${u.img} traz um servo que luta ao seu lado por um tempo.`, efeitos: [{ ...E.invocar(SERVO_DO_ESTILO[u.classe], 1, 6000, u.classe === 'aventureiro'), em: 'conjurador' }] };
+    if (eixo === 'invocacao' && u.invoca) l = { ...l, efeitos: [{ ...E.invocar(SERVO_DO_ESTILO[u.classe], 1, 6000), em: 'conjurador' }] };
+    if (eixo === 'invocacao' && !u.invoca) l = { eixo, texto: `${voz}: ${u.img} traz um servo que luta ao seu lado por um tempo.`, efeitos: [{ ...E.invocar(SERVO_DO_ESTILO[u.classe], 1, 6000), em: 'conjurador' }] };
     // Na ultimate que só cura ou protege, os estilos de golpe viram proteção (a forma do golpe não cabe nela).
     const extra = u.estilos?.[estilo];
     if (extra) l = { ...l, ...extra, eixo: extra.eixo ?? l.eixo };
@@ -180,7 +180,8 @@ export function ult(classe, par, d) {
     return { ...BASE, conjuracaoMs, ...resto, icone, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, nome: `${d.nome} (${nome})`, papel: e.papel ?? 'dano', visual: visual(d.cor, 'golpe'), interna: true, ...(marcos && { marcos }) };
   });
   ULTS.push({
-    meta: { id, classe, par, nome: d.nome, texto: d.texto, circulo: { plano: d.plano, onde: d.onde } },
+    // Marco 61 (D-223): sem par, a ultimate é a única da classe (a Forma Primordial do Druida).
+    meta: { id, classe, ...(par ? { par } : { unica: true }), nome: d.nome, texto: d.texto, circulo: { plano: d.plano, onde: d.onde } },
     defs: [principal, ...defsEtapas],
     textos: { narrativa: d.narrativa, visual: d.visual, doa: d.doa },
   });

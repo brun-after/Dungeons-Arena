@@ -1,8 +1,6 @@
 // D-173 (14/11/2026): as pendências do marco 40 — a identidade de cada classe nas ultimates, as fusões que mudam a
-// forma, as leituras de estilo dos companheiros, a montaria comprada no Mundo e as ressonâncias.
+// forma, a montaria comprada no Mundo e as ressonâncias (marco 61: as leituras dos companheiros saíram com as feras).
 import { describe, expect, it } from 'vitest';
-import { CAMPOS_DO_PET, leituraDoPet, passoDoCompanheiro, ritmoDoCompanheiro, type CampoDoPet } from '../../src/combat/pets-estilos';
-import { PETS } from '../../src/combat/pets';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { dispararRessonancias, efeitoNaFaixa, ressonanciasDoGolpe } from '../../src/combat/ressonancias';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -21,69 +19,16 @@ function obter<T>(v: T | null | undefined): T {
 }
 
 describe('as ultimates de cada classe (D-173; marco 59, D-214)', () => {
-  it('só o Necromante e o Aventureiro invocam, cada um com as próprias criaturas', () => {
-    const criaturas = new Map<string, Set<string>>();
+  // Marco 61 (D-223): o Druida não invoca (a Forma Primordial é ele mesmo, gigante); só o Necromante.
+  it('só o Necromante invoca nas ultimates', () => {
     for (const u of CONTEUDO.ultimates.values()) {
       const ids = [u.id, ...[...CONTEUDO.definicoes.keys()].filter((id) => id.startsWith(`${u.id}_`))];
       for (const id of ids) {
         for (const e of obter(CONTEUDO.definicoes.get(id)).base.efeitos) {
-          if (e.tipo !== 'invocar' && e.tipo !== 'invocar_temporario') continue;
-          expect(['necromante', 'aventureiro'], id).toContain(u.classe);
-          const lista = criaturas.get(u.classe) ?? new Set<string>();
-          lista.add(obter(e.ref));
-          criaturas.set(u.classe, lista);
+          if (e.tipo === 'invocar' || e.tipo === 'invocar_temporario') expect(u.classe, id).toBe('necromante');
         }
       }
     }
-    expect([...criaturas.keys()].sort()).toEqual(['aventureiro', 'necromante']);
-    const [a, b] = [...criaturas.values()].map((s) => [...s]);
-    expect(obter(a).some((id) => obter(b).includes(id))).toBe(false);
-  });
-});
-
-describe('os companheiros leem os estilos do dono (D-173)', () => {
-  const ctx = contexto(faseDeTexto(SALA_ABERTA));
-  const tabela = ctx.balance.ajustesClasses.aventureiro.estilosDosPets ?? {};
-  /** O Aventureiro no nível 100 com o par de atributos de um estilo no máximo. */
-  function dono(estilo?: string): Entidade {
-    const j = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'd', 2, 2, ctx.balance);
-    const b = obter(j.bolsa);
-    j.nivel = 100;
-    const e = (CONTEUDO.estilos.get('aventureiro') ?? []).find((x) => x.id === estilo);
-    const atributos = { ...b.atributosBase };
-    for (const a of Object.keys(e?.pesos ?? {}) as (keyof typeof atributos)[]) atributos[a] = 100;
-    b.atributosBase = atributos;
-    j.atributos = { ...atributos };
-    return j;
-  }
-
-  it('os cinco estilos têm uma leitura para cada companheiro', () => {
-    expect(Object.keys(tabela).sort()).toEqual((CONTEUDO.estilos.get('aventureiro') ?? []).map((e) => e.id).sort());
-    for (const porPet of Object.values(tabela)) for (const pet of PETS) expect(Object.keys(porPet[pet] ?? {}).length, pet).toBeGreaterThan(0);
-    for (const porPet of Object.values(tabela)) for (const campos of Object.values(porPet)) for (const c of Object.keys(campos ?? {})) expect(CAMPOS_DO_PET).toContain(c);
-  });
-
-  it('a leitura cresce com o estilo e é zero sem ele', () => {
-    const sem = dono();
-    for (const [estilo, porPet] of Object.entries(tabela)) {
-      const com = dono(estilo);
-      for (const pet of PETS) {
-        for (const campo of Object.keys(porPet[pet] ?? {}) as CampoDoPet[]) {
-          expect(leituraDoPet(ctx, com, pet, campo), `${estilo} ${pet} ${campo}`).toBeGreaterThan(leituraDoPet(ctx, sem, pet, campo));
-        }
-      }
-    }
-  });
-
-  it('o companheiro do Mestre de Feras ataca mais vezes e o do Batedor anda mais rápido', () => {
-    const d = dono('mestre_de_feras');
-    const falcao = { ...dono(), id: 'f', preset: 'falcao_companheiro', invocacao: { donoId: d.id, companheiro: true } } as unknown as Entidade;
-    const estado = { entidades: [d, falcao] } as unknown as EstadoJogo;
-    expect(ritmoDoCompanheiro(estado, ctx, falcao)).toBeGreaterThan(1);
-    expect(ritmoDoCompanheiro(estado, ctx, d)).toBe(1);
-    const b = dono('batedor');
-    const lobo = { ...falcao, preset: 'lobo_companheiro', invocacao: { donoId: b.id, companheiro: true } } as unknown as Entidade;
-    expect(passoDoCompanheiro({ entidades: [b, lobo] } as unknown as EstadoJogo, ctx, lobo)).toBeGreaterThan(1);
   });
 });
 

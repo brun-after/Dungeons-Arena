@@ -39,6 +39,12 @@ const gestos: Readonly<Record<string,Gesto>> = {
   ombreiracobre:['OverhandThrow',0.40,0.22,0.27,-0.31,0,0], ombreiraprata:['OverhandThrow',-0.24,0.31,0.42,0.52,0,0],
   ombreiraoricalco:['OverhandThrow',0.52,-0.36,0.48,-0.42,0,0], bandoleira:['OverhandThrow',0.18,0.38,0.22,0.61,0,0],
   cinturao:['Punch_Cross',0.27,0.19,-0.33,0.44,0,0], alforje:['OverhandThrow',-0.33,-0.27,0.51,0.37,0,0],
+  // Marco 61 (12/12/2026, D-223): as garras do Druida rasgam de perto (soco, gancho e o rasgo de cima a baixo).
+  garras:['Punch_Cross',0.34,0.21,-0.31,0.58,0,0], serrilha:['Melee_Hook',0.47,0.33,-0.18,-0.66,0,0],
+  ossada:['Punch_Jab',0.21,-0.18,-0.42,0.36,0,0], espinheiro:['Melee_Hook',-0.36,0.28,0.24,0.62,0,0],
+  gemeas:['Punch_Cross',-0.41,0.36,-0.26,-0.48,0,0], raizame:['Sword_Attack',0.29,-0.52,0.49,-0.31,0,0],
+  presa:['Punch_Jab',0.56,0.14,-0.37,0.71,0,0], rochedo:['Sword_Attack',0.62,-0.64,0.58,-0.36,0,0],
+  vendaval:['Melee_Hook',0.66,0.41,0.33,-0.74,0,0],
 };
 const gestosFixos: Readonly<Record<string,Gesto>> = {
   'fixo-machado_orc': ['TreeChopping_Loop', 0.68, -0.71, 0.52, -0.48, 0, 0],

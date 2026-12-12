@@ -8,8 +8,8 @@ export const habilidadesDosInstrumentos = {
   ampulheta_da_imobilidade: 'lanca_de_gelo',
   turibulo_de_cicuta: 'dardo_funesto',
   regente_do_ossuario: 'comando_sepulcral',
-  laco_das_tres_luas: 'mergulho',
-  trompa_da_alvorada: 'retorno_ao_punho',
+  laco_das_tres_luas: 'forma_falcao', // Marco 61 (D-223): as formas do Druida no lugar das skills antigas.
+  trompa_da_alvorada: 'forma_cervo',
 } as const;
 export type VarianteDeInstrumento = keyof typeof habilidadesDosInstrumentos;
 export type Instrumento = typeof instrumentosBasicos[number] | VarianteDeInstrumento;

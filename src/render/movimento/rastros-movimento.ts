@@ -21,7 +21,7 @@ import { DT_MS } from '../../core/loop';
 import type { Entidade, PontoVisual } from '../../entities/entidade';
 import type { PontaElemental } from '../../progression/vinculo';
 import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
-import { anelDePoeira, baseDoTotem, circuloAcelerar, circuloContencao, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
+import { anelDePoeira, baseDoTotem, circuloAcelerar, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
 import { NuvemDaNevoa, type NuvemNoQuadro } from './nuvem-nevoa';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
 
@@ -152,9 +152,6 @@ export class RastrosDeMovimento {
         const fim = Math.min(1, ((c.ateTick - estado.tick) * DT_MS) / 800);
         circuloAcelerar(chao, this.noChao(c.x, c.y), c.raio, c.ponta ? this.o.corDaPonta(c.ponta) : COR_ARCANA, formar, fim, giro);
       }
-      // D-188: o Círculo de Contenção do urso.
-      const ct = mc?.contencao;
-      if (ct && ct.ateTick > estado.tick) circuloContencao(chao, this.noChao(ct.x, ct.y), ct.raio, ((ct.ateTick - estado.tick) * DT_MS) / 500, giro);
       const posto = e.invocacao?.posto;
       if (posto) {
         const centro = this.noChao(posto.x, posto.y);
@@ -164,8 +161,6 @@ export class RastrosDeMovimento {
       // D-215 (05/12/2026): o rio de mercúrio do Caminho de Prata, pelo estado (todos veem o mesmo), secando no fim.
       const rio = e.alquimia?.rio;
       if (rio && rio.ateTick > estado.tick) this.rioDePrata(chao, rio.celulas, Math.min(1, ((rio.ateTick - estado.tick) * DT_MS) / 1000), agoraMs);
-      const d = e.invocacao?.descarga;
-      if (d && d.golpes > 0 && d.ateTick > estado.tick) this.descarga(chao, ar, this.o.posicao(e), this.o.corDaPonta(d.ponta), agoraMs, reduzido);
       const m = mc?.modo;
       if (!m || (m.tipo === 'camuflado' && !aliado)) continue;
       const pos = this.o.posicao(e);
@@ -180,9 +175,10 @@ export class RastrosDeMovimento {
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
       } else if (m.tipo === 'tirolesa') {
         this.cordaDoBalanco(ar, e, pos, m);
-      } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'montado' || m.tipo === 'camuflado')) {
+      } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
-        this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.tipo === 'montado' && (m.disparada || m.pesada) ? 70 : 110, ultima);
+        // D-223: a Disparada do Druida em forma levanta mais (a bola do tatu, o galope do lobo).
+        this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.forma ? 70 : 110, ultima);
       }
     }
     this.nevoa.quadro(nuvens, agoraMs, reduzido);
@@ -237,21 +233,6 @@ export class RastrosDeMovimento {
       ar.moveTo(p.x - 2, y - 2).lineTo(p.x + 2, y + 2).moveTo(p.x + 2, y - 2).lineTo(p.x - 2, y + 2).stroke({ color: cor, width: 1.3, alpha: brilho });
     }
     ar.circle(p.x, p.y - 37, 2.2 + pulso).fill({ color: cor, alpha: 0.5 + 0.3 * pulso });
-  }
-
-  /** D-168: a aura da ponta no companheiro que desmontou: o círculo embaixo dele (no chão) e os fiapos que sobem. */
-  private descarga(chao: Graphics, ar: Graphics, pos: PontoVisual, cor: number, agoraMs: number, reduzido: boolean): void {
-    const pulso = reduzido ? 0.5 : 0.5 + 0.5 * Math.sin(agoraMs / 180);
-    sigilo(chao, this.noChao(pos.x, pos.y), 0, 1.05 + 0.08 * pulso, cor, reduzido ? 0 : agoraMs * 1.4, 0.75);
-    const p = this.tela(pos.x, pos.y);
-    for (let i = 0; i < 6; i++) {
-      const u = reduzido ? 0.5 : ((agoraMs / 900 + i / 6) % 1);
-      const ang = i * 1.05;
-      const x = p.x + Math.cos(ang) * 12 * (1 - u * 0.4);
-      const y = p.y - 6 - 34 * u + Math.sin(ang) * 4;
-      ar.circle(x, y, 2.6 * (1 - u) + 0.8).fill({ color: cor, alpha: 0.7 * (1 - u) });
-    }
-    ar.ellipse(p.x, p.y - 16, 15 + 2 * pulso, 20 + 2 * pulso).stroke({ color: cor, width: 1.4, alpha: 0.35 + 0.2 * pulso });
   }
 
   /** D-168: o rastro da ponta da Âncora: as faíscas que correm de onde o Mago estava até onde chegou e se apagam. */

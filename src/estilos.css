@@ -510,6 +510,20 @@ body.toque .faixa-controles {
   background: #555;
 }
 
+/* Marco 61 (12/12/2026, D-223): a forma do Druida (o animal, a quimera ou a primordial), ao lado da vida. */
+.chip-forma {
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #eaf7d8;
+  background: #3d5a2a;
+}
+
+.chip-forma[hidden] {
+  display: none;
+}
+
 /* 09/11/2026 (D-143): a contagem de mortos do Necromante, ao lado da vida. */
 .chip-invocacoes {
   display: inline-flex;
@@ -963,6 +977,11 @@ body.toque .destaques-hud {
   transform-origin: top;
   transform: scaleY(var(--recarga, 0));
   pointer-events: none;
+}
+
+/* Marco 61 (D-223): a skill da forma vestida fica acesa (o anel verde do Druida). */
+.botao-habilidade.ligada {
+  box-shadow: 0 0 0 2px #8fe07a, 0 0 10px 2px rgba(143, 224, 122, 0.55);
 }
 
 .botao-habilidade.sem-mana {

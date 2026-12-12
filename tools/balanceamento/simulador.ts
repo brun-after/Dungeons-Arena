@@ -14,6 +14,7 @@ import type { Dificuldade } from '../../src/modos/dificuldade';
 import { guardarItem } from '../../src/progression/inventario';
 import { recalcularFicha } from '../../src/progression/derivados';
 import { idItemGerado } from '../../src/progression/gerar-item';
+import { idItemBase } from '../../src/progression/gerar-item-base';
 import type { Raridade } from '../../src/modos/modo';
 import perfis from '../rede/perfis.json';
 import { ATRIBUTOS_TIPICOS, BotDeDuelo, CONTEUDO, contextoDoCenario, inimigo, jogadorTipico, mundo, TICKS_POR_S } from './cenarios';
@@ -61,12 +62,8 @@ export interface ResultadoDuelo {
  * os pulsos do solo amaldiçoado são um golpe só.
  */
 function golpesDe(eventos: readonly EventoSimulacao[], fonte: string, alvo: string): number {
-  // Marco 40 (14/11/2026, D-166): o básico do Aventureiro não fere (marca a caça e o companheiro morde no lugar dele),
-  // mas é golpe do jogador.
-  const marcas = new Set<number>();
-  for (const ev of eventos) if (ev.t === 'cacaMarcada' && ev.id === fonte && ev.alvoId === alvo) marcas.add(ev.tick);
   const acoes = new Set<number>();
-  for (const ev of eventos) if (ev.t === 'impacto' && ev.fonteId === fonte && ev.alvoId === alvo && (ev.dano > 0 || ev.falha || marcas.has(ev.tick))) acoes.add(ev.acaoId);
+  for (const ev of eventos) if (ev.t === 'impacto' && ev.fonteId === fonte && ev.alvoId === alvo && (ev.dano > 0 || ev.falha)) acoes.add(ev.acaoId);
   return acoes.size;
 }
 
@@ -207,15 +204,11 @@ export function fatiaDaInvocacao(nivel: number, semente: number): number {
   m.bots.push(new BotDeDuelo('j1'));
   const invId = j.bolsa?.mochila.find((i) => i.itemId === 'pergaminho_lobo')?.invId;
   if (invId) m.comandar('j1', { t: 'usarItem', invId });
-  // Marco 40 (14/11/2026, D-166): o companheiro permanente (que caça a marca do básico) é o ataque da classe, não invocação.
-  // D-188 (20/11/2026): anotado a cada tick (a fera cansada sai de campo na troca, e a que entra é outra entidade).
-  const companheiros = new Set<string>();
   const acabou = () => {
-    for (const e of m.estado.entidades) if (e.invocacao?.companheiro) companheiros.add(e.id);
     return m.eventos.some((e) => e.t === 'morreu' && (e.id === 'i1' || e.id === 'j1'));
   };
   m.rodar(LIMITE_S * TICKS_POR_S, acabou);
-  const invocados = new Set(m.eventos.filter((e) => e.t === 'invocou' && e.donoId === 'j1' && !companheiros.has(e.id)).map((e) => (e.t === 'invocou' ? e.id : '')));
+  const invocados = new Set(m.eventos.filter((e) => e.t === 'invocou' && e.donoId === 'j1').map((e) => (e.t === 'invocou' ? e.id : '')));
   let total = 0;
   let daInvocacao = 0;
   for (const e of m.eventos) {
@@ -339,6 +332,12 @@ export function dispersar(e: Entidade, ctx: ContextoSimulacao): void {
 
 // Marco 24 (24/10/2026): o Necromante luta de cajado (o naturalDaClasse de armas.json); com a espada, o básico era o emprestado.
 const ARMA_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'espada', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'ombreira' };
+/**
+ * Marco 61 (12/12/2026, D-223): a arma de classe que só existe nos itens com formas (as garras do Druida). Ela vai na mão
+ * principal, no nível do personagem (dá o básico e a cura das garras), e a arma gerada da raridade vai na secundária:
+ * o dano por nível das duas somadas fica perto do da arma gerada na principal (1 × 100% + 1,9 × 50% contra 1,9 × 100%).
+ */
+const GARRA_DA_CLASSE: Readonly<Record<string, string>> = { aventureiro: 'serrilha' };
 
 /** Equipa arma, peitoral e elmo gerados do nível do personagem, na raridade pedida. */
 export function equipar(raridade: Raridade): (e: Entidade, ctx: ContextoSimulacao) => void {
@@ -348,6 +347,11 @@ export function equipar(raridade: Raridade): (e: Entidade, ctx: ContextoSimulaca
     for (const base of [ARMA_DA_CLASSE[bolsa.classeId] ?? 'espada', 'peitoral', 'elmo']) {
       const item = ctx.conteudo.itens.get(idItemGerado(base, e.nivel, raridade, 7));
       if (item?.slotPadrao) bolsa.equipamento[item.slotPadrao] = { invId: `g-${base}`, itemId: item.id, qtd: 1, ref: null };
+    }
+    const garra = GARRA_DA_CLASSE[bolsa.classeId];
+    if (garra) {
+      bolsa.equipamento.arma_secundaria = bolsa.equipamento.arma_principal;
+      bolsa.equipamento.arma_principal = { invId: `g-${garra}`, itemId: idItemBase(garra, 'comum', null, e.nivel, 7), qtd: 1, ref: null };
     }
     recalcularFicha(e, ctx);
   };

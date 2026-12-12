@@ -2,9 +2,8 @@
 // as criaturas de pergaminho) ficavam na sala antiga quando o dono trocava de região, entrava numa dungeon ou usava a
 // pedra de retorno. A sala guarda de cada uma só o que ela é (preset, vida, atributos, aparência e os dados da
 // invocação, com o prazo como o tempo que falta); a sala de chegada a cria de novo ao lado do dono, com id próprio.
-// O falcão do Aventureiro (companheiro) não entra: nasce com o dono em toda sala, com a vida dele (que agora viaja).
 // Marco 41 (14/11/2026, D-169): a isca (avatar) também viaja, com os golpes que ainda aguenta; os prazos de dentro
-// da invocação (a névoa, a descarga) e os efeitos nela seguem contando, com a viagem descontada; o servo do Posto dos
+// da invocação (a névoa) e os efeitos nela seguem contando, com a viagem descontada; o servo do Posto dos
 // Mortos deixa o posto (que fica para trás) e segue o dono como servo comum, que é a regra dele quando o posto acaba.
 // Puro.
 
@@ -39,7 +38,7 @@ export interface InvocacaoQueViaja {
 /** As invocações de `donoId` que viajam com ele. */
 function daComitiva(e: Entidade, donoId: EntidadeId): boolean {
   const inv = e.invocacao;
-  return vivo(e) && !!inv && inv.donoId === donoId && !inv.companheiro && !inv.exercitoBoss;
+  return vivo(e) && !!inv && inv.donoId === donoId && !inv.exercitoBoss;
 }
 
 /** Os prazos de dentro da invocação, deslocados (`ida`: para relativos à saída; senão, de volta a absolutos). */
@@ -50,7 +49,6 @@ function prazosDaInvocacao(inv: DadosInvocacao, base: number, ida: boolean): Dad
   return {
     ...resto,
     ...(inv.nevoaAteTick !== undefined && { nevoaAteTick: t(inv.nevoaAteTick) }),
-    ...(inv.descarga && { descarga: { ...inv.descarga, ateTick: t(inv.descarga.ateTick) } }),
   };
 }
 

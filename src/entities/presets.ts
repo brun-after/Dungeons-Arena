@@ -78,7 +78,7 @@ export interface PresetInvocacao {
   explosao: { raio: number; dano: number } | null;
 }
 
-const COMPORTAMENTOS: readonly ComportamentoInvocacao[] = ['agressivo', 'assassino', 'protetor', 'curador', 'isca', 'companheiro', 'torre', 'escoltado'];
+const COMPORTAMENTOS: readonly ComportamentoInvocacao[] = ['agressivo', 'assassino', 'protetor', 'curador', 'isca', 'torre', 'escoltado'];
 
 function lerInvocacao(l: Leitor, v: unknown): PresetInvocacao | null {
   if (v === undefined || v === null) return null;
@@ -136,6 +136,11 @@ export interface ClasseJogador {
    * etapa 4 e para não virarem gerais), mas o jogador não as tem mais.
    */
   saidas: string[];
+  /**
+   * Marco 61 (12/12/2026, D-223): as skills de classe trocadas por outras (a antiga -> a nova, que está nas exclusivas).
+   * O personagem que tinha a antiga passa a ter a nova (o rank de classe vem do nível), na barra e no estudo.
+   */
+  renomeadas: Record<string, string>;
   /** Marco 40 (13/11/2026, D-165): a skill de classe que fica sempre na tecla 1 (a Troca de companheiro do Aventureiro). */
   fixa: string | null;
 }
@@ -227,6 +232,12 @@ function lerRunaPadrao(l: Leitor, v: unknown): 'fisico' | Elemento {
   return 'fisico';
 }
 
+/** Marco 61 (D-223): o mapa antiga -> nova das skills de classe trocadas. */
+function lerRenomeadas(l: Leitor, v: unknown): Record<string, string> {
+  const o = l.objeto(v, 'renomeadas');
+  return Object.fromEntries(Object.keys(o).map((antiga) => [antiga, l.texto(o, antiga)]));
+}
+
 function lerPerfilDestreza(l: Leitor, v: unknown): PerfilDestreza {
   const o = l.objeto(v, 'destreza');
   return {
@@ -267,10 +278,12 @@ export function lerClasses(json: unknown): { classes: Map<string, ClasseJogador>
       iniciais: o.iniciais === undefined ? [] : l.listaDeTextos(o, 'iniciais'),
       geralInicial: o.geralInicial === undefined ? null : l.texto(o, 'geralInicial'),
       saidas: o.saidas === undefined ? [] : l.listaDeTextos(o, 'saidas'),
+      renomeadas: o.renomeadas === undefined ? {} : lerRenomeadas(l, o.renomeadas),
       fixa: o.fixa === undefined ? null : l.texto(o, 'fixa'),
     };
     if (c.fixa !== null && !c.iniciais.includes(c.fixa)) l.erro('a skill fixa precisa estar entre as iniciais');
     if (c.saidas.some((id) => c.exclusivas.includes(id))) l.erro('uma skill que saiu não pode estar entre as exclusivas');
+    if (Object.entries(c.renomeadas).some(([antiga, nova]) => !c.exclusivas.includes(nova) || c.exclusivas.includes(antiga))) l.erro('a renomeada vai de uma skill que saiu para uma exclusiva');
     if (c.iniciais.some((id) => !c.exclusivas.includes(id))) l.erro('as iniciais precisam estar entre as exclusivas');
     c.habilidades = [...c.iniciais, ...(c.geralInicial ? [c.geralInicial] : [])];
     if (classes.has(c.id)) l.erro('id repetido');

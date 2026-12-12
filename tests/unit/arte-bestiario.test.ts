@@ -2,9 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao, EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import { Barramento } from '../../src/core/events';
-import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
-import { emissorDaHabilidade } from '../../src/combat/acao';
-import { companheiroDe, processarCompanheiros } from '../../src/combat/companheiro';
+import { criarInimigo } from '../../src/entities/fabrica';
 import { aplicarImpacto } from '../../src/combat/golpe';
 import { ligarResultadosDoBestiario } from '../../src/render/vfx/resultados-bestiario';
 import type { DiretorVfx } from '../../src/render/vfx/diretor';
@@ -55,21 +53,6 @@ describe('animação e resultado no bestiário', () => {
       if (retorno?.t === 'efeitoResultado') bus.emitir('efeitoResultado', retorno);
       expect(tocar).toHaveBeenCalledTimes(falta ? 4 : 0);
     }
-  });
-
-  it('ancora a postura no Aventureiro e o disparo no companheiro', () => {
-    const { estado, ctx, eventos } = cenario();
-    const dono = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'dono-do-falcao', 3, 2, ctx.balance);
-    estado.entidades.push(dono);
-    processarCompanheiros(estado, ctx, eventos);
-    const fera = obter(companheiroDe(estado, dono));
-    for (const id of ['postura_fogo', 'postura_trevas', 'postura_raio', 'postura_sagrado', 'retorno_ao_punho']) {
-      expect(emissorDaHabilidade(estado, dono, habilidade(id)), id).toBe(dono);
-    }
-    expect(emissorDaHabilidade(estado, dono, habilidade('projetil_fogo'))).toBe(fera);
-    expect(emissorDaHabilidade(estado, dono, habilidade('tempestade_de_penas'))).toBe(fera);
-    fera.hp = 0;
-    expect(emissorDaHabilidade(estado, dono, habilidade('projetil_fogo'))).toBe(dono);
   });
 
   // Marco 59 (06/12/2026, D-214): a borda que prendia saiu com as famílias; a segunda etapa do Cerco prende igual.

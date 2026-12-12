@@ -42,6 +42,7 @@ export function fixarSkillDaClasse(ctx: Ctx, bolsa: Bolsa): void {
  * outra skill de classe conhecida. Idempotente.
  */
 function tirarSkillsQueSairam(ctx: Ctx, bolsa: Bolsa): void {
+  trocarSkillsRenomeadas(ctx, bolsa);
   const sairam = ctx.conteudo.skillsQueSairam;
   if (bolsa.barra.some((id) => id !== null && sairam.has(id)) || bolsa.conhecidas.some((c) => sairam.has(c.id))) {
     bolsa.barra = bolsa.barra.map((id) => (id !== null && sairam.has(id) ? null : id));
@@ -49,6 +50,28 @@ function tirarSkillsQueSairam(ctx: Ctx, bolsa: Bolsa): void {
     preencherTeclasDeClasse(ctx, bolsa);
   }
   completarSkillsDeClasse(ctx, bolsa);
+}
+
+/**
+ * Marco 61 (12/12/2026, D-223): a skill de classe trocada por outra (`classes.json`, campo `renomeadas`; as do falcão
+ * viraram as formas do Druida) passa à nova nas conhecidas, na barra, nas liberadas e no estudo. O rank de classe vem
+ * do nível (`sincronizarRanksDeClasse`), e quem já tinha a nova fica com uma só. Idempotente.
+ */
+function trocarSkillsRenomeadas(ctx: Ctx, bolsa: Bolsa): void {
+  const mapa = ctx.conteudo.skillsRenomeadas;
+  const nova = (id: string): string => mapa.get(id) ?? id;
+  if (!bolsa.conhecidas.some((c) => mapa.has(c.id)) && !bolsa.barra.some((id) => id !== null && mapa.has(id))
+    && !bolsa.liberadas?.some((id) => mapa.has(id)) && !(bolsa.estudo && mapa.has(bolsa.estudo.id))) return;
+  const vistas = new Set<string>();
+  bolsa.conhecidas = bolsa.conhecidas.flatMap((c) => {
+    const id = nova(c.id);
+    if (vistas.has(id)) return [];
+    vistas.add(id);
+    return [id === c.id ? c : { ...c, id, caminhos: [] }];
+  });
+  bolsa.barra = bolsa.barra.map((id) => (id === null ? null : nova(id))).map((id, i, todos) => (id !== null && todos.indexOf(id) !== i ? null : id));
+  if (bolsa.liberadas) bolsa.liberadas = [...new Set(bolsa.liberadas.map(nova))];
+  if (bolsa.estudo && mapa.has(bolsa.estudo.id)) bolsa.estudo = vistas.has(nova(bolsa.estudo.id)) ? null : { ...bolsa.estudo, id: nova(bolsa.estudo.id) };
 }
 
 /** Põe uma skill de classe conhecida e fora da barra em cada tecla de classe vazia. */

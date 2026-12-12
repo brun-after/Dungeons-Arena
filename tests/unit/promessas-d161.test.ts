@@ -7,6 +7,7 @@ import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { aplicarEfeito, processarEfeitos, sofrerDano } from '../../src/combat/efeitos';
 import { chaveDoAtor } from '../../src/combat/perfil';
 import { armarArmadilha, dispararArmadilha } from '../../src/combat/efeitos-fluxo';
+import { ajustar } from '../../src/combat/leituras';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -48,9 +49,11 @@ describe('as promessas das leituras (D-161)', () => {
     expect(inimigo.efeitos.some((f) => f.tipo === 'aterrorizado')).toBe(true);
   });
 
-  it('a armadilha da Vigia rearma uma vez e dá escudo ao aliado que pisa', () => {
+  // Marco 61 (D-223): a Vigia saiu com o Aventureiro; os ajustes de armadilha (rearmar, escudo ao aliado) ficam no
+  // motor e são conferidos na Armadilha de caça.
+  it('a armadilha com as leituras rearma uma vez e dá escudo ao aliado que pisa', () => {
     const { estado, j, inimigo } = cena();
-    const vigia = hab('vigia^ecoar10&implacavel10');
+    const vigia = ajustar(hab('armadilha_de_caca'), { desde: 0, rearmes: 1 });
     const ef = obter(vigia.efeitos.find((e) => e.tipo === 'armadilha'));
     expect(ef.pct).toBe(1);
     const saida: EventoSimulacao[] = [];
@@ -62,7 +65,7 @@ describe('as promessas das leituras (D-161)', () => {
     // Uma segunda armadilha na mesma célula vai na seguinte da linha.
     armarArmadilha(estado, ctx, j, ef, { x: 5, y: 3 }, saida);
     expect(estado.armadilhas.some((x) => x.x === 6 && x.y === 3)).toBe(true);
-    const escudo = obter(hab('vigia^sustento10&sobrevivente10').efeitos.find((e) => e.tipo === 'armadilha')).aliado;
+    const escudo = obter(ajustar(hab('armadilha_de_caca'), { desde: 0, escudoAliado: 8 }).efeitos.find((e) => e.tipo === 'armadilha')).aliado;
     expect(escudo?.tipo).toBe('escudo');
   });
 

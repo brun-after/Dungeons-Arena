@@ -170,7 +170,7 @@ describe('invocar (§2.9)', () => {
     }
     c.ticks(ticksDe(1000) + 2);
     // O falcão do Aventureiro (marco 22) fica; as invocadas somem.
-    expect(c.estado.entidades.some((e) => e.invocacao && !e.invocacao.companheiro)).toBe(false);
+    expect(c.estado.entidades.some((e) => e.invocacao)).toBe(false);
     expect(c.estado.respawns).toHaveLength(0);
     expect(c.ent('j').xp).toBe(0);
   });

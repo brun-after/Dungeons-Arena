@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.89 · **Data:** 12/12/2026
+**Versão:** 1.90 · **Data:** 12/12/2026
 
 > **Histórico**
+> - **1.90 (12/12/2026)**: D-223, o Druida no lugar do Aventureiro: sete formas animais, 42 quimeras humanoides por ordem, a Forma Primordial gigante, o apetrecho de garras e três movimentos fixos; o id `aventureiro` fica.
 > - **1.89 (12/12/2026)**: D-222, o golpe de perto que se lê (o tempo dos jogos de ação, a volta e a reação do autor da biblioteca, o rastro da lâmina, o arco no atlas, o piscar e o recuo), a cena 3D completa (os monstros em placas, a tinta e a transparência dos vivos, a casa fechada, a água, a party, o celular opcional) e os alcances que batem com a tela.
 > - **1.88 (12/12/2026)**: D-215, o círculo do Alquimista libera sozinho no fim do tempo, em vez de sumir.
 > - **1.87 (11/12/2026)**: D-221, o mundo em 3D no jogo: a cena do D-220 embaixo do Pixi transparente, com a câmera seguindo a 2D, os personagens vivos no lugar deles, as escadarias, os enfeites, os telhados com textura, a luz das mesmas fontes, o Mundo contínuo e as masmorras; ligado por padrão no computador com GPU.
@@ -6969,6 +6970,66 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-223 — O Druida no lugar do Aventureiro (12/12/2026)
+
+**Contexto.** O Aventureiro frustrava. O básico não feria (só marcava a caça), o dano vinha da IA das feras correndo
+até o alvo, e o fôlego, o cansaço, o repasse e a troca sozinha de fera (D-165 a D-204) trocavam a fera toda hora, sem
+gestão de quem jogava. Ajustar números não resolvia, porque o jogador não decidia nada.
+
+**Decisão.** A classe vira o **Druida**, que se transforma em vez de mandar em feras. O id técnico `aventureiro` fica
+(saves, banco, certificado e dados), como ficou o `dungeons-arena`. O guia completo está em [DRUIDA.md](DRUIDA.md).
+
+**As formas.**
+- Sete skills de classe, uma por animal: falcão, lobo, urso, sapo gigante, tatu, revoada de corvos e cervo. Duas na
+  barra.
+- Apertar uma vira o animal com um golpe de entrada. Apertar de novo volta a humano. A outra monta a quimera.
+- Na quimera, cada tecla tira o seu animal. A recarga só começa quando a forma sai.
+- A ordem importa: o primeiro animal é o corpo e o segundo doa uma peça a 60% (um conduz, o outro doa, como em D-214).
+- Os animais, os golpes, os ajustes e o movimento de cada forma estão em `druida.json`; o núcleo, em
+  `combat/druida/`.
+- Nada de `if` por animal: a skill aponta o animal pelo dado.
+- As skills gerais e os itens valem em qualquer forma.
+
+**A arma.**
+- O apetrecho de garras (família `garras`) é corpo a corpo mesmo em humano.
+- Cura ao bater e ao trocar de forma.
+- Na quimera, vai para a pegada do corpo: boca, mãos, pés, língua, carapaça, corvos ou galhada.
+- As armas e os itens do Aventureiro antigo continuam no jogo, como itens comuns.
+
+**A ultimate.**
+- A Forma Primordial é uma só para a classe, a exceção à ultimate por par.
+- Deixa a forma atual humanoide e gigante, com o efeito do animal em pulsos.
+- Na quimera, o doador pulsa mais espaçado.
+
+**O movimento.**
+- Três movimentos fixos: Disparada, Salto e Esquiva.
+- A forma muda a animação e no máximo um ajuste.
+- Saem o Chamado, o Arremesso, a Contenção e a montaria.
+
+**A aparência.**
+- O animal puro é de geometria, sem equipamento (os efeitos ficam).
+- A quimera e o gigante usam o rig do Druida humano:
+  - a postura do corpo vai nos clipes;
+  - a cabeça e o corpo são do animal (pelo nos braços e nas pernas, mãos, pés e cauda);
+  - a peça doada é grande;
+  - a armadura fica só no peito e na capa.
+- A fantasia tem que ler de longe, nunca só pintura.
+- Na skin Mágico, o animal e a quimera ganham a cartola, e a troca de forma solta fumaça de palco e pombos.
+
+**O save.**
+- O save vai para a versão 34.
+- Saem as feras, o pet, a caça marcada e os modos de montaria.
+- As sete skills antigas e os livros delas viram as formas, um para um, mantendo o rank (`classes.json →
+  renomeadas`).
+
+**O que saiu.** As feras e a IA delas, a vida compartilhada, o fôlego, a descarga, o voo do falcão, os pergaminhos da
+passiva, a montaria, o piso mais baixo de PvP do Aventureiro (D-188, adendo) e as 21 ultimates por par da classe.
+
+**Consequências.**
+- O Druida decide tudo o que acontece: entrar, montar a quimera, sair na hora certa para a recarga.
+- O bot do simulador fica `FORMA_FICA_MS` numa forma antes de sair e voltar.
+- São 49 modelos de quimera e gigante (98 com a skin Mágico). Eles são montados sob demanda, como as peças de armadura.
 
 ## D-222 — O golpe que se lê, a cena 3D completa e os alcances certos (12/12/2026)
 

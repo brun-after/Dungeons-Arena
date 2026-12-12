@@ -5,6 +5,7 @@
 // Marco 14 (14/10/2026): sinergias de elemento (texto no alvo e no registro), aviso ao ganhar um efeito (o que
 // faz, no máximo um por tipo por segundo), habilidade aprendida ou com rank novo e recusas da aba Habilidades.
 
+import { nomeDaQuimera } from './nome-da-forma';
 import type { Elemento } from '../combat/elementos';
 import type { Catalogo } from '../combat/habilidades';
 import { elementoDoEstado } from '../combat/estado-do-golpe';
@@ -133,16 +134,12 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     else if (ev.fase === 'perdeu') hud.registrar(t('movimento.log.perdeu', { nome: nomeMov }), true);
     else if (ev.fase === 'recusado') hud.registrar(t(`movimento.recusa.${ev.motivo ?? 'recarga'}` as ChaveTexto), true);
   });
-  // Marco 40 (D-165): a troca de companheiro do Aventureiro.
-  bus.on('companheiroTrocado', (ev) => {
-    if (ev.id === idLocal) hud.registrar(t('pet.log.trocou', { pet: t(`pet.${ev.pet}` as ChaveTexto) }), true);
-  });
-  // D-188 (19/11/2026): o cansaço das feras.
-  bus.on('feraCansou', (ev) => {
-    if (ev.id === idLocal) hud.registrar(t('pet.log.cansou', { pet: t(`pet.${ev.pet}` as ChaveTexto) }), true);
-  });
-  bus.on('feraDescansou', (ev) => {
-    if (ev.id === idLocal) hud.registrar(t('pet.log.descansou', { pet: t(`pet.${ev.pet}` as ChaveTexto) }), true);
+  // Marco 61 (D-223): o Druida trocou de forma (o nome da forma ou da quimera no registro).
+  bus.on('formaMudou', (ev) => {
+    if (ev.id !== idLocal) return;
+    const nomeDe = (a: string) => t(`druida.animal.${a}` as ChaveTexto);
+    const texto = !ev.corpo ? t('druida.log.humano') : ev.doador ? t('druida.log.quimera', { nome: nomeDaQuimera(ev.corpo, ev.doador) }) : t('druida.log.forma', { animal: nomeDe(ev.corpo) });
+    hud.registrar(texto, true);
   });
   bus.on('acaoCancelada', (ev) => {
     if (ev.motivo === 'interrompido') hud.registrar(t('log.interrompido', { ator: nome(ev.atorId) }), ev.atorId === idLocal);

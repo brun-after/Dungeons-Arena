@@ -3,6 +3,7 @@
 // vestir, posar, inclinar e endireitar as armas. O palco vivo (o atlas dos jogadores) e a cena 3D do protótipo
 // (render/cena3d/atores3d.ts) usam o mesmo elenco: lá cada ator vai para a vaga do atlas; aqui, para o lugar dele.
 
+import { ajustarClipe } from './druida/ossos';
 import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
 import { animarFlechaDaAljava, tocarTrompa } from './gesto-das-reliquias';
 import * as THREE from 'three';
@@ -143,7 +144,10 @@ export class ElencoVivo {
     return base;
   }
 
-  private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, animacoes: THREE.AnimationClip[]): Base {
+  private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): Base {
+    // Marco 61 (D-223): a postura da quimera do Druida vai nos clipes antes de tudo (as peças assentam nela).
+    const postura = classe.postura;
+    const animacoes = postura ? brutas.map((c) => ajustarClipe(c, postura)) : brutas;
     const clipes = new Map(animacoes.map((c) => [c.name, /^(Sword|Melee|Punch|Shield|TreeChopping|OverhandThrow)/.test(c.name) ? noLugar(c) : c]));
     const mixer = new THREE.AnimationMixer(modelo);
     const parado = clipes.get(classe.clipes.parado);

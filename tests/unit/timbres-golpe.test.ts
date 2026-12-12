@@ -41,7 +41,7 @@ describe('som do golpe corpo a corpo', () => {
   it('cada criatura de golpe corpo a corpo soa pelo próprio corpo', () => {
     const esperado: Record<string, SomId> = {
       goblin: 'golpe_faca', orc: 'golpe_machado', troll: 'golpe_maca', lobo: 'golpe_mordida', slime: 'golpe_gosma',
-      boss: 'golpe_garra_pesada', dragao_gelo: 'golpe_garra_pesada', sombra: 'golpe_sombra', falcao_companheiro: 'golpe_garra',
+      boss: 'golpe_garra_pesada', dragao_gelo: 'golpe_garra_pesada', sombra: 'golpe_sombra',
     };
     for (const [preset, som] of Object.entries(esperado)) {
       const e = criatura(preset);

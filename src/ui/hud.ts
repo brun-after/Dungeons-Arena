@@ -50,6 +50,8 @@ export class Hud {
   private readonly xp = barra('xp');
   /** Marco 22 (D-089): o elemento encarnado do Mago. */
   private readonly encarnacao = document.createElement('span');
+  /** Marco 61 (D-223): o chip da forma do Druida. */
+  private readonly forma = document.createElement('span');
   private readonly tema = document.createElement('span');
   /** 09/11/2026 (D-143): quantos mortos o Necromante tem de pé, ao lado da vida. */
   private readonly invocacoes = document.createElement('span');
@@ -94,6 +96,8 @@ export class Hud {
     barras.append(this.vida.raiz, this.mana.raiz, this.classe.raiz, this.xp.raiz);
     this.encarnacao.className = 'chip-encarnacao';
     this.encarnacao.hidden = true;
+    this.forma.className = 'chip-forma';
+    this.forma.hidden = true;
     this.efeitos.className = 'chips-efeito';
     this.efeitos.setAttribute('aria-label', t('hud.efeitos'));
     this.invocacoes.className = 'chip-invocacoes';
@@ -101,7 +105,7 @@ export class Hud {
     this.invocacoes.setAttribute('role', 'status');
     this.tema.className = 'chip-tema';
     this.tema.hidden = true;
-    this.status.append(barras, this.numeros, this.invocacoes, this.tema, this.encarnacao, this.efeitos, this.pendentes.elemento, this.rede);
+    this.status.append(barras, this.numeros, this.invocacoes, this.tema, this.encarnacao, this.forma, this.efeitos, this.pendentes.elemento, this.rede);
     this.chips = new ChipsEfeito(this.efeitos, nomeDe);
 
     this.log = document.createElement('ol');
@@ -153,10 +157,10 @@ export class Hud {
     this.controle.atualizar(jogador, tick);
     this.pendentes.atualizar(jogador, tick);
     this.atualizarEstatisticas(jogador, tick);
-    const { barra: bc, encarnacao, encarnacaoS = 0, invocacoes: inv = null } = identidade;
+    const { barra: bc, encarnacao, encarnacaoS = 0, invocacoes: inv = null, forma = null } = identidade;
     const pct = bc ? Math.round(bc.fracao * 100) : -1;
     const textoInv = inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '';
-    const chave = `${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${jogador.nivel}/${jogador.xp}`;
+    const chave = `${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
     if (chave === this.ultimo) return;
     this.ultimo = chave;
     this.atualizarXp(jogador);
@@ -185,6 +189,11 @@ export class Hud {
       this.encarnacao.dataset.elemento = encarnacao;
       this.encarnacao.textContent = t('hud.encarnacaoTempo', { nome: t(`hud.encarnacao.${encarnacao}`), s: encarnacaoS });
       this.encarnacao.title = `${t(`hud.encarnacaoDica.${encarnacao}`)}. ${t('hud.encarnacaoCarga')}`;
+    }
+    this.forma.hidden = !forma;
+    if (forma) {
+      this.forma.textContent = forma;
+      this.forma.setAttribute('aria-label', t('hud.forma', { nome: forma }));
     }
     this.numeros.textContent = `${jogador.hp}/${jogador.hpMax}`;
     this.invocacoes.hidden = !inv;

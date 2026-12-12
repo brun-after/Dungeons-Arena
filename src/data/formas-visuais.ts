@@ -18,6 +18,10 @@ export const construcoes = {
   ombreira:['bastiao','vitral','orbita'], ombreiralatao:['fecho','roda','sol'], ombreiracobre:['elos','helice','coroa'],
   ombreiraprata:['pena','orbita','lua'], ombreiraoricalco:['balanca','raios','sol'], bandoleira:['elos','flor','vitral'],
   cinturao:['fecho','grilhao','orbita'], alforje:['flamula','galho','leque'],
+  // Marco 61 (12/12/2026, D-223): as garras do Druida.
+  serrilha:['presas','zigue','lua'], ossada:['presa','grilhao','coroa'], espinheiro:['galho','agulhas','flor'],
+  gemeas:['balanca','asa','presas'], raizame:['galho','elos','orbita'], presa:['presa','lua','sol'],
+  rochedo:['bastiao','lasca','coroa'], vendaval:['pena','helice','asa'],
   escudo:['bastiao','galho','coroa'], aljava:['pena','lasca','sol'], elmo:['pena','coroa','orbita'],
   capuz:['flamula','leque','lua'], peitoral:['bastiao','orbita','raios'], manto:['fecho','asa','vitral'],
   luvas:['bastiao','elos','zigue'], calca:['bastiao','lasca','galho'], botas:['pena','asa','helice'],

@@ -53,7 +53,10 @@ function cena(classe: string, arma: string | null, bonecos: [number, number][], 
 
 describe('variações do básico', () => {
   it('o bumerangue acerta na ida e na volta e termina na mão', () => {
+    // Marco 61 (D-223): o bumerangue ficou no jogo, sem classe; o Druida o empunha como qualquer arma.
     const c = cena('aventureiro', null, [[5, 5]]);
+    obter(c.j.bolsa).equipamento.arma_principal = { invId: 'a1', itemId: 'bumerangue_madeira', qtd: 1, ref: null };
+    recalcularFicha(c.j, ctx);
     c.basico('b0');
     const golpes = c.de('impacto').filter((e) => e.alvoId === 'b0' && e.habilidadeId === 'bumerangue');
     expect(golpes).toHaveLength(2);

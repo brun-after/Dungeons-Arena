@@ -21,7 +21,7 @@ writeFileSync(`${raiz}/src/data/ultimates.json`, `${JSON.stringify(json, null, 2
 const linhas = [];
 const q = (s) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 for (const u of ULTS) {
-  linhas.push(`  // ${u.meta.nome} (${u.meta.classe}: ${u.meta.par.join(' + ')})`);
+  linhas.push(`  // ${u.meta.nome} (${u.meta.classe}: ${u.meta.par ? u.meta.par.join(' + ') : 'única'})`);
   linhas.push(`  ${q(`narrativa.ultimate.${u.meta.id}`)}: ${q(u.textos.narrativa)},`);
   linhas.push(`  ${q(`ultimate.visual.${u.meta.id}`)}: ${q(u.textos.visual)},`);
   for (const [skill, texto] of Object.entries(u.textos.doa)) linhas.push(`  ${q(`ultimate.doa.${u.meta.id}.${skill}`)}: ${q(texto)},`);

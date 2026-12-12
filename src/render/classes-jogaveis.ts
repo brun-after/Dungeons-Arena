@@ -3,7 +3,7 @@
 
 export const ARMA_DE_CLASSE = {
   necromante: { arma: 'cajado', secundaria: null },
-  aventureiro: { arma: 'bumerangue', secundaria: null },
+  aventureiro: { arma: 'garras', secundaria: null },
   guerreiro: { arma: 'machado', secundaria: 'escudo' },
   mago: { arma: 'tomo', secundaria: null },
   arqueiro: { arma: 'arco', secundaria: null },

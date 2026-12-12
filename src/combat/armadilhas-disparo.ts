@@ -47,7 +47,7 @@ function hostilMaisPerto(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entid
   let melhor: Entidade | null = null;
   let melhorD = Infinity;
   for (const e of estado.entidades) {
-    if (e === alvo || !vivo(e) || e.invocacao?.companheiro || !podeFerir(e, alvo, ctx.modo)) continue;
+    if (e === alvo || !vivo(e) || !podeFerir(e, alvo, ctx.modo)) continue;
     const d = chebyshev(origem, celulaOcupada(e));
     if (d > raio || d <= 1) continue;
     if (d < melhorD || (d === melhorD && melhor && e.id < melhor.id)) {

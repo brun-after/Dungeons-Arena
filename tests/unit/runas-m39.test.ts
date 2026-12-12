@@ -37,7 +37,7 @@ describe('runas nas skills de classe (D-151)', () => {
     const g = jogador('guerreiro');
     expect(runaDoAtor(ctx, g, 'redemoinho', 0)?.runa).toBe('fisico');
     expect(runaDoAtor(ctx, g, 'lamina_em_brasa', 0)?.runa).toBe('fogo');
-    expect(runaDoAtor(ctx, jogador('aventureiro'), 'mergulho', 0)?.runa).toBe('terra');
+    expect(runaDoAtor(ctx, jogador('aventureiro'), 'forma_falcao', 0)?.runa).toBe('terra');
     expect(runaDoAtor(ctx, jogador('arqueiro'), 'flecha_perfurante', 0)?.runa).toBe('raio');
     expect(runaDoAtor(ctx, jogador('mago'), 'lanca_de_gelo', 0)?.runa).toBe('gelo');
   });
@@ -45,11 +45,11 @@ describe('runas nas skills de classe (D-151)', () => {
   it('a fração elemental vai de 20% a 60% pela faixa do vínculo', () => {
     expect(fracaoElemental(r, 0)).toBeCloseTo(r.fracaoMinPct / 100);
     expect(fracaoElemental(r, 10)).toBeCloseTo(r.fracaoMaxPct / 100);
-    const h = obter(resolverHabilidade(ctx, 'mergulho!terra5'));
+    const h = obter(resolverHabilidade(ctx, 'forma_urso!terra5'));
     expect(h.elemento).toBe('terra');
     expect(h.fracaoElemental).toBeCloseTo((r.fracaoMinPct + r.fracaoMaxPct) / 200);
     expect(h.efeitos.some((e) => e.tipo === 'enraizado')).toBe(true);
-    const fisica = obter(resolverHabilidade(ctx, 'mergulho!fisico5'));
+    const fisica = obter(resolverHabilidade(ctx, 'forma_urso!fisico5'));
     expect(fisica.elemento).toBeNull();
     expect(fisica.tags).not.toContain('elemental');
   });
@@ -75,7 +75,7 @@ describe('runas nas skills de classe (D-151)', () => {
 
   it('a cura ganha a função secundária sem deixar de curar', () => {
     const elementos = CONTEUDO.elementos;
-    const base = { ...obter(resolverHabilidade(ctx, 'mergulho')), formulaDano: null, formulaCura: '2d6', efeitos: [], multCura: 1 };
+    const base = { ...obter(resolverHabilidade(ctx, 'forma_falcao')), formulaDano: null, formulaCura: '2d6', efeitos: [], multCura: 1 };
     const sagrada = aplicarRuna(base, 'sagrado', 10, elementos, r);
     expect(sagrada.multCura).toBeCloseTo(1 + r.curaSagradoPct / 100);
     const gelo = aplicarRuna(base, 'gelo', 10, elementos, r);

@@ -112,8 +112,8 @@ describe('aparência pelo equipamento', () => {
   it('equipar uma arma e uma armadura muda a aparência pública', () => {
     const c = cenario();
     c.tick();
-    // Marco 27: o Aventureiro começa com o bumerangue na mão.
-    expect(c.j().aparencia).toMatchObject({ arma: 'bumerangue', corpo: null });
+    // Marco 27: cada classe começa com a arma na mão (marco 61, D-223: o Druida, com as garras).
+    expect(c.j().aparencia).toMatchObject({ arma: 'garras', corpo: null });
     const bolsa = obter(c.j().bolsa, 'bolsa');
     guardarItem(bolsa, obter(CONTEUDO.itens.get('espada_curta'), 'espada'), 1, c.ctx.balance.inventario);
     const entrada = obter(bolsa.mochila.find((i) => i.itemId === 'espada_curta'), 'entrada');

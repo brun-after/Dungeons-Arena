@@ -69,12 +69,12 @@ it('sorteia todas as peças de apoio com os pesos oficiais de loot', () => {
   expect([...faltam]).toEqual([]);
 });
 
-it('o escudo protege na investida, a aljava marca no tiro carregado e o carretel acompanha o ataque da fera',()=>{
+it('o escudo protege na investida, a aljava marca no tiro carregado e o carretel acompanha a forma de falcão',()=>{
   const estado=criarEstado({semente:1,faseId:'teste'});
   for (const [classe, itemId, id, status, momento] of [
     ['guerreiro','escudo_madeira','investida_de_escudo','escudo','aoUsarHabilidade'],
     ['arqueiro','aljava_do_batedor','flecha_perfurante','marca_cacador','aoAcertar'],
-    ['aventureiro','carretel_de_travessia','mergulho','acelerado','aoUsarHabilidade']
+    ['aventureiro','carretel_de_travessia','forma_falcao','acelerado','aoUsarHabilidade']
   ] as const) {
     const e=jogador(classe), alvo=jogador('mago','alvo');
     equiparApoio(e, itemId);

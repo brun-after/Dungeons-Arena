@@ -239,7 +239,6 @@ export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: 
   registrar('pontosHabilidade', b.pontosHabilidade, bolsa.pontosHabilidade);
   registrar('ouro', b.ouro, bolsa.ouro);
   registrar('runas', b.runas ?? null, bolsa.runas ?? null);
-  registrar('pet', b.pet ?? null, bolsa.pet ?? null);
   registrar('missoesConcluidas', b.missoesConcluidas ?? [], bolsa.missoesConcluidas);
   for (const campo of ['tomosComprados', 'pontosPorItens', 'ranksPorItens', 'xpFracao', 'xpLegado'] as const) {
     if (b[campo] !== undefined) registrar(campo, b[campo], bolsa[campo] ?? 0);

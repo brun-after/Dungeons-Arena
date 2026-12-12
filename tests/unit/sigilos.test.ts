@@ -22,8 +22,9 @@ describe('os sigilos (D-175)', () => {
     expect(desenhos.size).toBe(105);
   });
 
-  // Marco 59 (06/12/2026, D-214): cada uma das 102 ultimates por par tem o seu (glifo, cor da classe e ordem).
-  it('as 102 ultimates têm, cada uma, o seu', () => {
+  // Marco 59 (06/12/2026, D-214): cada uma das ultimates por par tem o seu (glifo, cor da classe e ordem). Marco 61
+  // (D-223): o Druida tem uma só, a Forma Primordial, no lugar das 21 por par: 81 + 1.
+  it('as 82 ultimates têm, cada uma, o seu', () => {
     const desenhos = new Set<string>();
     for (const u of CONTEUDO.ultimates.values()) {
       const h = CONTEUDO.habilidades.get(u.id);
@@ -31,7 +32,7 @@ describe('os sigilos (D-175)', () => {
       expect(h?.icone.includes(`__${u.classe}_`), u.id).toBe(true);
       desenhos.add(mioloDoSigilo(h?.icone ?? ''));
     }
-    expect(desenhos.size).toBe(102);
+    expect(desenhos.size).toBe(82);
   });
 
   it('todo sigilo possível desenha algo, e o id inválido não é sigilo', () => {

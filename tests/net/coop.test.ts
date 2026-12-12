@@ -164,7 +164,7 @@ describe('canal privado e anfitrião', () => {
   it('comandos de personagem: aceitos no cooperativo, recusados na arena', () => {
     const s = sala();
     const a = entrar(s);
-    // Marco 40 (D-165): a tecla 1 do Aventureiro é a Troca de companheiro, fixa; a 2 se esvazia.
+    // A tecla 2 do Druida se esvazia (marco 61: nenhuma skill de classe é fixa).
     a.cmd({ t: 'equiparHabilidade', id: null, slot: 1 });
     rodar(s, 1);
     expect(a.de('rejeitado')).toHaveLength(0);

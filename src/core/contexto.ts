@@ -27,10 +27,9 @@ import type { RegrasPoderBase } from '../combat/poder-base';
 import type { RegrasVinculo } from '../progression/vinculo';
 import type { RegrasDosAndares } from '../mundo/andares';
 /** Marco 24 (24/10/2026, D-094): os momentos de cada classe que enchem o medidor da ultimate (balance.ultimate.classe). */
-export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'servoCaiu' | 'falcao';
+// Marco 61 (D-223): `fera` é o golpe de animal do Druida (no lugar do falcão).
+export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'servoCaiu' | 'fera';
 
-/** D-188: os números comuns das três feras do Aventureiro. */
-export interface FeraBalance { viagemPct: number; /** D-188, adendo: montado, a vida é uma só e o dano cai isto. */ montadoReducaoPct: [number, number]; repassePct: [number, number]; descansoMs: [number, number]; golpe: [number, number]; cansacoPorDano: number; danoPct: number }
 
 export interface Balance {
   coletaLoot: import('./regras-loot').RegrasDaColetaDeLoot; npcAliado: import('./regras-loot').RegrasDoNpcAliado; // D-218
@@ -50,33 +49,19 @@ export interface Balance {
     mago: { inicialPct: number; intermediarioPct: number; nivelIntermediario: number; fimIntermediario: number; nivelFinal: number; dardoInicioMult: number; dardoRecuperacaoNivel: number; dardoPlenoNivel: number; concentracaoAcertos: number; concentracaoJanelaMs: number; concentracaoExtraPct: number;
       /** Marco 22 (D-089): encarnação elemental. */
       encarnacao: { fogoDanoPct: number; fogoIntervaloMs: number; fogoRaio: number; fogoQueimaValor: number; fogoQueimaMs: number; geloReducaoPct: number; geloResfriarMs: number; raioVelocidadePct: number; duracaoMs: number; lentidaoPct: number; duplaJanelaMs: number; duplaDuracaoMs: number } };
-    aventureiro: { nivelCorte: number; danoMult: number; /** Marco 24 (D-094): dano das skills do falcão. */ falcaoDanoMult: number; /** Marco 22 (D-089): passo do falcão. */ falcaoPassoMs: number; /** D-091: IA do falcão. */ falcao: { distanciaAlvo: number; raioPasseio: number; raioColeta: number; passeioMs: number; /** D-170: a cada tantas voltas, uma passa perto do dono (para ele montar). */ passaPertoACada: number; raioCombate: number; /** Marco 24 (D-098): a espera até pousar no ombro (D-188: o repasse do dano foi para `feras`). */ pousoMs: number; /** Marco 25 (D-102): velocidades do ataque e do dash (por nível) e o bônus do atributo; a vigia dos projéteis. */ velocidadeAtaque: CurvaPorNivel; velocidadeDash: CurvaPorNivel; atributoBonusPorPontoPct: number; atributoBonusMaxPct: number; vigiaCelulas: number; vigiaRaio: number };
-      /** Marco 40 (D-165): o lobo e o urso (o dano que chega ao dono, nível 1 e pleno; o passo; o golpe que o lobo toma; a provocação do urso). */
-      pets: { lobo: { passoMs: number; interceptarMs: number; nadaLutando?: boolean }; urso: { passoMs: number; provocarMs: number; provocarRaio: number; /** D-170: ataca nadando. */ nadaLutando?: boolean } };
-      /**
-       * D-188 (19/11/2026): o cansaço das feras. Pares [nível 1, nível 100] (linear no meio). `viagemPct`, a velocidade
-       * montado; `sustentaMs`, o tempo montado de energia cheia (o falcão: o tempo de andar o alcance do voo);
-       * `repassePct`, o dano no bicho que chega à vida atual do dono; `descansoMs`, o descanso do cansado; `golpe`, o
-       * gasto de cada golpe na caça; `cansacoPorDano`, a energia (em %) por 1% da vida do dono que o bicho segura.
-       */
-      feras: {
-        falcao: FeraBalance & { arremesso: number; arremessoDescanso: number };
-        lobo: FeraBalance & { sustentaMs: [number, number]; disparadaPct: number; disparadaGasto: number };
-        urso: FeraBalance & { sustentaMs: [number, number]; contencao: { duracaoMs: number; raio: number; bloqueioVidaPct: number; descontoMaxPct: number } };
-        skill: Record<string, [number, number]> & { padrao: [number, number] };
-        foraDeCampo: number;
-        chamadoMs: number;
-        trocaMs: number;
-        marcos: { revezamento: number; folego: number; auge: number };
-        auge: { arremesso: number; disparadaPct: number; contencaoMs: number };
-      };
+    aventureiro: { nivelCorte: number; danoMult: number;
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */
       gritoDeFera: { baseMs: number; porNivelMs: number; maxMs: number };
-      /** D-173: o que cada estilo do dono dá a cada companheiro (por estilo, companheiro e campo, o valor na faixa 10). */
-      estilosDosPets?: Record<string, Partial<Record<string, Partial<Record<string, number>>>>>;
-      marca: { recargaBasicoPct: number; velocidadePct: number; danoPct: number; /** D-170: a marca dura isto depois do último golpe que a renovou. */ duracaoMs: number };
-      /** D-204 (22/11/2026): com uma cópia da fera viva (as ultimates), o repasse do dano no bicho é dividido por isto. */
-      copiasDoPet: { repasseDivisor: number } };
+      /**
+       * Marco 61 (12/12/2026, D-223): o Druida (o falcão, as feras, a marca e as cópias saíram). Na quimera, o doador
+       * vale `doadorPct` e o corpo grande leva mais dano.
+       */
+      /**
+       * Marco 61 (D-223): `danoProprioPct`, o dano próprio a mais do Druida (todas as skills e golpes dele) até `nivelPleno`,
+       * caindo até `danoProprioAltoPct` em `nivelAlto`; contra quem
+       * tem ficha (PvP) vale só `danoProprioPvpPct` desse bônus; o golpe de entrada sai com `danoEntradaPct` do dano dele, sem o bônus.
+       */
+      druida: { duracao: { formaMs: number; quimeraMs: number }; danoProprioPct: number; danoProprioAltoPct: number; nivelPleno: number; nivelAlto: number; danoProprioPvpPct: number; danoEntradaPct: number; quimera: { doadorPct: number; danoRecebidoPct: number } } };
     arqueiro: { secundariosMult: number; /** 05/11/2026 (D-132): o alcance que sobra andando, em %. */ alcanceAndandoPct: number;
       /** 14/11/2026 (D-171): o alcance ofensivo sem a Mira cheia (%) e o multiplicador da conjuração das skills. */
       alcanceSemMiraPct: number; conjuracaoMult: number;
@@ -252,10 +237,6 @@ export interface Balance {
     nevoa: { servosRaio: number; anel: number; velocidadeMin: number };
     /** Marco 40 (14/11/2026, D-168): o eco do Piscar (vida, duração, quem provoca) e a invisibilidade do Mago. */
     eco: { hpPct: number; duracaoMs: number; provocarRaio: number; invisivelMs: number };
-    /** D-168: o Aventureiro só monta (ou é levado) com o companheiro a até estas células. */
-    montarRaio: number;
-    /** D-168: os golpes elementais do companheiro que desmonta. */
-    descarga: { golpes: number; duracaoMs: number };
     /** D-168: os tiros elementais depois da camuflagem. */
     tiroElementalMs: number;
     armadilhaRecuo: { valorPorNivel: number; duracaoMs: number };
@@ -435,7 +416,7 @@ export interface Balance {
     /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
     carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
-    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number };
+    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */
     emprestimo: {
       curaAoAbaterChancePct: number;
@@ -446,7 +427,11 @@ export interface Balance {
       reanimarMs: number;
       invocacaoDuracaoPct: number;
       arcoRecargaPct: number;
+      /** Marco 61 (D-223): as garras na mão de outra classe curam um pouco do dano do golpe de perto. */
+      curaAoBaterPct: number;
     };
+    /** Marco 61 (D-223): a passiva das garras do Druida — cura pelo dano do golpe de perto e ao trocar de forma (% da vida). */
+    garras: { curaAoBaterPct: number; curaAoTrocarPct: number };
     /** A passiva do Aventureiro, com o arremessável na mão principal. */
     aventureiro: { descontoPergaminhoPct: number; sortePergaminhoPct: number; duracaoInvocacaoPct: number; danoBasicoPct: number };
   };
@@ -642,7 +627,7 @@ export interface Balance {
     comum: { golpesMin: number; golpesMax: number; tempoMinS: number; tempoMaxS: number };
     aguenta: { golpesMin: number; golpesMax: number };
     chefe: { tempoMinS: number; tempoMaxS: number; nivelJogador: number; nivelChefe: number };
-    /** D-188, adendo (20/11/2026): `tempoMinSPorClasse` baixa o piso de uma classe (o Aventureiro com as feras da D-188). */
+    /** D-188, adendo (20/11/2026): `tempoMinSPorClasse` baixa o piso de uma classe (nenhuma desde o Druida, D-223). */
     pvpLivre: { tempoMinS: number; tempoMaxS: number; nivel: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     avisoUtilMinMs: number;
     grupo: { tempoMinPctDoSolo: number; tempoMaxPctDoSolo: number };

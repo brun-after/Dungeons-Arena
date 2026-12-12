@@ -45,34 +45,8 @@
     "aventureiro": {
       "nivelCorte": 20,
       "danoMult": 0.95,
-      "falcaoDanoMult": 1.5,
-      "falcaoPassoMs": 200,
-      "falcao": { "distanciaAlvo": 3, "raioPasseio": 2, "raioColeta": 7, "passeioMs": 1200, "passaPertoACada": 2, "raioCombate": 8, "pousoMs": 3000, "velocidadeAtaque": { "n1": 1, "n20": 5, "n30": 7 }, "velocidadeDash": { "n1": 2, "n20": 6, "n30": 9 }, "atributoBonusPorPontoPct": 1.5, "atributoBonusMaxPct": 30, "vigiaCelulas": 8, "vigiaRaio": 0.6 },
-      "pets": {
-        "lobo": { "passoMs": 260, "interceptarMs": 3000 },
-        "urso": { "passoMs": 420, "provocarMs": 3000, "provocarRaio": 2, "nadaLutando": true }
-      },
-      "feras": {
-        "falcao": { "viagemPct": 100, "montadoReducaoPct": [10, 15], "repassePct": [30, 20], "descansoMs": [15000, 10000], "golpe": [6, 4], "cansacoPorDano": 1, "danoPct": 70, "arremesso": 0.25, "arremessoDescanso": 2 },
-        "lobo": { "viagemPct": 60, "montadoReducaoPct": [10, 15], "disparadaPct": 80, "disparadaGasto": 2, "sustentaMs": [60000, 90000], "repassePct": [20, 12], "descansoMs": [30000, 20000], "golpe": [3, 2], "cansacoPorDano": 0.8, "danoPct": 49 },
-        "urso": { "viagemPct": 30, "montadoReducaoPct": [20, 30], "sustentaMs": [90000, 120000], "repassePct": [10, 5], "descansoMs": [90000, 60000], "golpe": [5, 3], "cansacoPorDano": 0.6, "danoPct": 70, "contencao": { "duracaoMs": 3000, "raio": 2, "bloqueioVidaPct": 10, "descontoMaxPct": 60 } },
-        "skill": { "padrao": [20, 15], "mergulho": [33, 25] },
-        "foraDeCampo": 2,
-        "chamadoMs": 3000,
-        "trocaMs": 600,
-        "marcos": { "revezamento": 50, "folego": 70, "auge": 90 },
-        "auge": { "arremesso": 0.334, "disparadaPct": 100, "contencaoMs": 4000 }
-      },
       "gritoDeFera": { "baseMs": 500, "porNivelMs": 100, "maxMs": 4000 },
-      "estilosDosPets": {
-        "mestre_de_feras": { "falcao": { "ataquePct": 40, "golpeMenosPct": 40, "skillMenosPct": 25, "descansoMenosPct": 30 }, "lobo": { "invocacaoPct": 50, "golpeMenosPct": 40, "skillMenosPct": 25, "descansoMenosPct": 30 }, "urso": { "provocarRaio": 2, "golpeMenosPct": 40, "skillMenosPct": 25, "descansoMenosPct": 30 } },
-        "batedor": { "falcao": { "passoPct": 40, "drenoMenosPct": 30, "arremessoPct": 50 }, "lobo": { "passoPct": 35, "drenoMenosPct": 30, "disparadaMenosPct": 50 }, "urso": { "passoPct": 35, "drenoMenosPct": 30 } },
-        "implacavel": { "falcao": { "repetirPct": 50, "quedaAtordoaMs": 1000 }, "lobo": { "repetirPct": 40, "disparadaEmpurra": 1 }, "urso": { "repetirPct": 25, "empurrao": 1.5, "contencaoEmpurra": 2 } },
-        "sobrevivente": { "falcao": { "curaNoGolpePct": 3, "reflexoMenosPct": 30, "cansacoMenosPct": 40 }, "lobo": { "interceptarMenosPct": 40, "reflexoMenosPct": 30, "cansacoMenosPct": 40 }, "urso": { "reflexoMenosPct": 40, "cansacoMenosPct": 40, "contencaoMaisMs": 2000, "bloqueioMaisPct": 50 } },
-        "pergaminhista": { "falcao": { "runaNoGolpe": 1, "runaRaio": 1.5, "quedaRuna": 1.5 }, "lobo": { "runaNoGolpe": 1, "disparadaRuna": 1 }, "urso": { "runaNoGolpe": 1, "contencaoRuna": 1 } }
-      },
-      "marca": { "recargaBasicoPct": 100, "velocidadePct": 60, "danoPct": 70, "duracaoMs": 5000 },
-      "copiasDoPet": { "repasseDivisor": 3 }
+      "druida": { "duracao": { "formaMs": 12000, "quimeraMs": 10000 }, "danoProprioPct": 100, "danoProprioAltoPct": 30, "nivelPleno": 10, "nivelAlto": 20, "danoProprioPvpPct": 15, "danoEntradaPct": 100, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 } }
     },
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
@@ -108,8 +82,6 @@
     "salto": { "velocidadeParadoPct": 90, "velocidadeMaxPct": 125, "raio": 2, "atordoarMs": 1000, "danoPorNivel": 1.5, "extensao": 5, "corridaMetadePct": 50, "dashGracaMs": 500 },
     "nevoa": { "servosRaio": 5, "anel": 1.6, "velocidadeMin": 10 },
     "eco": { "hpPct": 30, "duracaoMs": 3000, "provocarRaio": 6, "invisivelMs": 1000 },
-    "montarRaio": 3,
-    "descarga": { "golpes": 3, "duracaoMs": 6000 },
     "tiroElementalMs": 3000,
     "armadilhaRecuo": { "valorPorNivel": 1, "duracaoMs": 20000 },
     "acelerar": { "pulsoMs": 250, "elementoMs": 1000, "curaPorNivel": 0.5, "distanciaMin": 5, "distanciaMax": 7, "aproximaPorNiveis": 20, "formarMs": 500 },
@@ -146,7 +118,7 @@
       "encarnacao": { "valor": 5, "intervaloMs": 4000 },
       "miraFirme": { "valor": 8, "intervaloMs": 0 },
       "servoCaiu": { "valor": 3, "intervaloMs": 2000 },
-      "falcao": { "valor": 2, "intervaloMs": 1000 }
+      "fera": { "valor": 2, "intervaloMs": 1000 }
     }
   },
   "estados": { "esquivaMaxPct": 50, "cegoMaxPct": 60, "contragolpeAtordoarMs": 1000, "contragolpeFuria": 20 },
@@ -491,7 +463,7 @@
     "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
     "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1 },
-    "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10, "tempoMinSPorClasse": { "aventureiro": 5 } },
+    "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10 },
     "avisoUtilMinMs": 250,
     "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110 },
     "invocacao": { "fatiaMinPct": 15, "fatiaMaxPct": 65 },
@@ -713,7 +685,7 @@
     "secundariaACada": 3,
     "tiroPorCimaDe": ["cajado"],
     "carregadoAlcanceMult": 3,
-    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40 },
+    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50 },
     "emprestimo": {
       "curaAoAbaterChancePct": 35,
       "curaAoAbaterPct": 6,
@@ -722,15 +694,16 @@
       "reanimarChancePct": 20,
       "reanimarMs": 8000,
       "invocacaoDuracaoPct": 25,
-      "arcoRecargaPct": 40
+      "arcoRecargaPct": 40, "curaAoBaterPct": 2
     },
+    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 4 },
     "aventureiro": { "descontoPergaminhoPct": 25, "sortePergaminhoPct": 50, "duracaoInvocacaoPct": 30, "danoBasicoPct": 10 }
   },
   "dominio": {
     "degrauPct": 5,
     "skillsPorDegrauPct": 0.75,
     "semFamiliaridadePct": 50,
-    "tetos": { "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "falcao": 100, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
+    "tetos": { "furia": 60, "passagemPct": 15, "fragmentos": 2, "curaPerdidaPct": 3, "veuMs": 3000, "veuAliados": 1, "aliadosNoCirculoPct": 50, "liberarPct": 40, "escudoLiberarPct": 100, "posCirculoMs": 1500, "solveAlimenta": 1, "aura": 50, "servos": 100, "retornoServo": 100, "carga": 100, "alcanceCarregado": 100, "encarnacao": 100, "elemental": 100, "feras": 100, "garrasCuraPct": 50, "recargaFormaPct": 25, "quimeraDefesaPct": 15, "pergaminho": 100, "auraRaio": 2, "auraElementalPct": 30, "estandartePct": 60, "servosDaPassiva": 3, "retornoServoPct": 45, "legiao": 1, "cadeiaPct": 100, "ancoraMs": 5000, "explosaoPct": 70, "tempestadePct": 40, "miraSkill": 60, "miraRetidaPct": 50, "rastroMs": 2400, "ressonanciaPct": 90, "orbes": 2, "arquimagoDuracaoMult": 2.2, "pergaminhosExtras": 2, "matilhaPct": 12, "faroChancePct": 10, "primordialChancePct": 30, "auraVisivel": 1 },
     "efeitos": {
       "rastroIntervaloMs": 250, "rastroPct": 20,
       "ressonanciaRaio": 2,

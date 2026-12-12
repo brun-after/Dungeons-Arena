@@ -37,7 +37,7 @@ describe('corpo do movimento da classe (D-164)', () => {
     const duende = criarInimigo(preset, 'duende', 4, 5, ctx.balance);
     estado.entidades.push(duende);
     const bus = new Barramento<EventosDaSimulacao>();
-    const corpo = new CorpoEmMovimento({ tipoDe: () => null, posicao: e => ({ x:e.px, y:e.py }), petDoMovimento: () => null });
+    const corpo = new CorpoEmMovimento({ tipoDe: () => null, posicao: e => ({ x:e.px, y:e.py }) });
     corpo.ligar(bus, () => estado, () => 10);
     bus.emitir('deslocado', { t:'deslocado', tick:0, id:duende.id, origemId:duende.id, habilidadeId:'salto_do_duende', deX:2,deY:5,paraX:4,paraY:5,causa:'avanco',ms:200 });
     expect(corpo.ajuste(duende, 10, estado)?.alturaPx).toBe(0);
@@ -53,7 +53,7 @@ describe('corpo do movimento da classe (D-164)', () => {
     const bus = new Barramento<EventosDaSimulacao>();
     let agora = 0;
     const tipos = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.tipo] as const));
-    const corpo = new CorpoEmMovimento({ tipoDe: (id) => tipos.get(id) ?? null, posicao: (e) => ({ x: e.px, y: e.py }), petDoMovimento: () => null });
+    const corpo = new CorpoEmMovimento({ tipoDe: (id) => tipos.get(id) ?? null, posicao: (e) => ({ x: e.px, y: e.py }) });
     if (comEventos) corpo.ligar(bus, () => estado, () => agora);
     const alturas: (number | null)[] = [];
     const passo = (cmds: Comando[]) => {

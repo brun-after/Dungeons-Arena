@@ -52,9 +52,6 @@ function ocupada(estado: EstadoJogo, x: number, y: number): boolean {
   return estado.objetos.some((o) => o.x === x && o.y === y && o.tipo !== 'quebravel' && o.tipo !== 'orbe_xp');
 }
 
-/** O que o falcão do Aventureiro recolhe para o dono (itens e refúgio ficam para o jogador). */
-const TIPOS_DO_FALCAO: ReadonlySet<ObjetoNoMundo['tipo']> = new Set(['ouro', 'orbe_hp', 'orbe_recurso', 'orbe_efeito']);
-
 /** Quem coleta: entidades controladas por jogadores (local ou remoto), nunca a IA. */
 function coletor(e: Entidade): boolean {
   return e.controlador !== 'ia' && vivo(e);
@@ -76,14 +73,11 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     if (!dono || dono.x !== o.x || dono.y !== o.y) delete o.aguardaSaidaDe;
   }
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
-    // Marco 22 (D-089): o falcão do Aventureiro recolhe para o dono o que encontra onde pousa.
-    const dono = e.invocacao?.companheiro && vivo(e) ? estado.entidades.find((x) => x.id === e.invocacao?.donoId) : undefined;
-    if (!coletor(e) && !dono) continue;
-    const o = estado.objetos.find((x) => x.x === e.x && x.y === e.y && x.aguardaSaidaDe !== e.id && !acabouDeSoltar(x, (dono ?? e).id, estado.tick) && !consumidos.has(x.objetoId) && coletavel(x));
+    // Marco 61 (D-223): o falcão do Aventureiro, que recolhia para o dono, saiu.
+    if (!coletor(e)) continue;
+    const o = estado.objetos.find((x) => x.x === e.x && x.y === e.y && x.aguardaSaidaDe !== e.id && !acabouDeSoltar(x, e.id, estado.tick) && !consumidos.has(x.objetoId) && coletavel(x));
     if (!o) continue;
-    // Ajuste de 24/10/2026 (D-091): também os orbes de vida, de mana e de buff, aplicados ao dono.
-    if (dono && (!vivo(dono) || !TIPOS_DO_FALCAO.has(o.tipo))) continue;
-    const quem = dono ?? e;
+    const quem = e;
     // Transação: verificar -> consumir -> transferir -> registrar, tudo neste tick.
     if (o.tipo === 'item') {
       // Item: só quem tem mochila com espaço para a quantidade toda; senão fica no chão (§2.10).

@@ -5977,1073 +5977,6 @@
       }
     },
     {
-      "formulaDano": "2d6+3",
-      "formulaCura": null,
-      "custoRecurso": 3,
-      "recargaMs": 4000,
-      "conjuracaoMs": 300,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "atordoar",
-          "duracaoMs": 300
-        }
-      ],
-      "id": "mergulho",
-      "variantes": {
-        "pet_lobo": {
-          "assinatura": "mordida_do_lobo",
-          "nome": "Mordida do lobo",
-          "texto": "O lobo morde, segura o alvo por um instante e salta para outros perto.",
-          "mods": [
-            "encadear"
-          ],
-          "trocar": [
-            {
-              "tipo": "sem_movimento",
-              "duracaoMs": 500
-            }
-          ]
-        },
-        "pet_urso": {
-          "assinatura": "esmagada_do_urso",
-          "nome": "Esmagada do urso",
-          "texto": "O urso esmaga o alvo: bate mais forte, atordoa mais e empurra quem está em volta.",
-          "danoPct": 20,
-          "conjuracaoPct": 40,
-          "trocar": [
-            {
-              "tipo": "atordoar",
-              "duracaoMs": 600
-            }
-          ],
-          "efeitos": [
-            {
-              "tipo": "empurrao",
-              "valor": 1
-            }
-          ]
-        }
-      },
-      "nome": "Ataque do companheiro",
-      "grau": "B",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "tecnica",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "hab_mergulho",
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "contato",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 8,
-      "visual": {
-        "cor": "#7fbde8",
-        "impacto": "farpas",
-        "viagem": "vento",
-        "som": "golpe",
-        "assinatura": "mergulho"
-      },
-      "marcos": {
-        "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
-        },
-        "4": {
-          "texto": "Expõe o alvo (+10%)",
-          "efeitos": [
-            {
-              "tipo": "exposto",
-              "pct": 10,
-              "duracaoMs": 3000
-            }
-          ]
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "brutal",
-          "eficiente"
-        ],
-        "5": [
-          "eco",
-          "longo_alcance"
-        ]
-      },
-      "papel": "dano",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "O segundo companheiro ataca junto.",
-          "efeitos": [
-            {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 300,
-              "interno": {
-                "tipo": "dano_direto",
-                "valor": 5
-              }
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Atravessa uma linha até o alvo.",
-          "ajustes": {
-            "alcance": 2
-          }
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "O ataque se repete."
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "O companheiro traz cura ao voltar.",
-          "efeitos": [
-            {
-              "tipo": "cura",
-              "valor": 3,
-              "em": "conjurador"
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "O espírito da fera estoura em área com o elemento da runa.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "leitura_estouro",
-              "duracaoMs": 0,
-              "desde": 4
-            }
-          ]
-        }
-      }
-    },
-    {
-      "formulaDano": null,
-      "formulaCura": null,
-      "custoRecurso": 2,
-      "recargaMs": 9000,
-      "conjuracaoMs": 200,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "exposto",
-          "pct": 15,
-          "duracaoMs": 5000
-        }
-      ],
-      "id": "grito_do_falcao",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "O grito também deixa o alvo marcado.",
-          "efeitos": [
-            {
-              "tipo": "marcado",
-              "duracaoMs": 4000
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "alvos",
-          "texto": "O grito chega mais longe.",
-          "ajustes": {
-            "alcance": 2
-          }
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "O alvo fica sem atacar por 0,5 s.",
-          "efeitos": [
-            {
-              "tipo": "sem_ataque",
-              "duracaoMs": 500
-            }
-          ]
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "Gritar te cura um pouco.",
-          "efeitos": [
-            {
-              "tipo": "cura",
-              "valor": 3,
-              "em": "conjurador"
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "O espírito da fera estoura em área com o elemento da runa.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "leitura_estouro",
-              "duracaoMs": 0,
-              "desde": 4
-            }
-          ]
-        }
-      },
-      "variantes": {
-        "pet_lobo": {
-          "assinatura": "rosnar_do_lobo",
-          "nome": "Rosnar",
-          "texto": "O lobo rosna em volta dele: atordoa os inimigos por 0,5 s, mais 0,1 s por nível que o inimigo tem a menos que você.",
-          "substituir": true,
-          "forma": {
-            "politicaAlvo": "hostil",
-            "politicaImpacto": "area",
-            "tipoArea": "ao_redor",
-            "raioArea": 2,
-            "alcanceCelulas": 1
-          },
-          "efeitos": [
-            {
-              "tipo": "grito_de_fera",
-              "interno": {
-                "tipo": "atordoar",
-                "duracaoMs": 500
-              }
-            }
-          ]
-        },
-        "pet_urso": {
-          "assinatura": "rugido_do_urso",
-          "nome": "Rugido",
-          "texto": "O urso ruge em volta dele: os inimigos fogem na direção oposta, sem atacar, por 0,5 s, mais 0,1 s por nível que têm a menos que você.",
-          "substituir": true,
-          "forma": {
-            "politicaAlvo": "hostil",
-            "politicaImpacto": "area",
-            "tipoArea": "ao_redor",
-            "raioArea": 2,
-            "alcanceCelulas": 1
-          },
-          "efeitos": [
-            {
-              "tipo": "grito_de_fera",
-              "interno": {
-                "tipo": "aterrorizado",
-                "duracaoMs": 500
-              }
-            }
-          ]
-        }
-      },
-      "papel": "controle",
-      "nome": "Grito do falcão",
-      "grau": "B",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "tecnica",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "hab_grito_do_falcao",
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "contato",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 8,
-      "visual": {
-        "cor": "#aed6f1",
-        "impacto": "anel",
-        "som": "nivel",
-        "assinatura": "grito_do_falcao"
-      },
-      "marcos": {
-        "2": {
-          "texto": "Dura 25% mais",
-          "duracaoPct": 25
-        },
-        "4": {
-          "texto": "Também deixa lento (−20%)",
-          "efeitos": [
-            {
-              "tipo": "resfriado",
-              "pct": 20,
-              "duracaoMs": 2000
-            }
-          ]
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "controle",
-          "eficiente"
-        ],
-        "5": [
-          "amplo",
-          "eco"
-        ]
-      }
-    },
-    {
-      "formulaDano": "1d6",
-      "formulaCura": null,
-      "custoRecurso": 3,
-      "recargaMs": 9000,
-      "conjuracaoMs": 300,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "sem_movimento",
-          "duracaoMs": 1000
-        },
-        {
-          "tipo": "puxao",
-          "valor": 2
-        }
-      ],
-      "id": "garras_cegantes",
-      "variantes": {
-        "pet_lobo": {
-          "nome": "Arrastar",
-          "texto": "O lobo morde e arrasta o alvo até você.",
-          "trocar": [
-            {
-              "tipo": "puxao",
-              "valor": 5
-            },
-            {
-              "tipo": "sem_movimento",
-              "duracaoMs": 500
-            }
-          ]
-        },
-        "pet_urso": {
-          "nome": "Abraço do urso",
-          "texto": "O urso segura o alvo no lugar, por mais tempo.",
-          "substituir": true,
-          "efeitos": [
-            {
-              "tipo": "enraizado",
-              "duracaoMs": 2000
-            }
-          ]
-        }
-      },
-      "nome": "Ordem: Agarrar",
-      "grau": "A",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "tecnica",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "mao",
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "contato",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 8,
-      "visual": {
-        "cor": "#5b5b6e",
-        "impacto": "corte",
-        "som": "golpe",
-        "assinatura": "garras_de_captura"
-      },
-      "marcos": {
-        "2": {
-          "texto": "Dura 25% mais",
-          "duracaoPct": 25
-        },
-        "4": {
-          "texto": "Faz sangrar",
-          "efeitos": [
-            {
-              "tipo": "sangrando",
-              "valor": 2,
-              "duracaoMs": 3000
-            }
-          ]
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "controle",
-          "brutal"
-        ],
-        "5": [
-          "eficiente",
-          "eco"
-        ]
-      },
-      "papel": "controle",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "Agarra dois alvos.",
-          "ajustes": {
-            "saltos": 1,
-            "saltoPct": 50
-          }
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Arrasta o alvo através dos que estão no caminho.",
-          "ajustes": {
-            "alcance": 2
-          }
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "Agarra de novo ao soltar.",
-          "efeitos": [
-            {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 1100,
-              "interno": {
-                "tipo": "sem_movimento",
-                "duracaoMs": 800
-              }
-            }
-          ]
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "O alvo agarrado causa menos dano.",
-          "efeitos": [
-            {
-              "tipo": "modificar_dano",
-              "pct": 20,
-              "duracaoMs": 4000
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "Ao soltar, estoura em área.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "leitura_estouro",
-              "duracaoMs": 1000,
-              "desde": 4
-            }
-          ]
-        }
-      }
-    },
-    {
-      "formulaDano": null,
-      "formulaCura": null,
-      "custoRecurso": 3,
-      "recargaMs": 14000,
-      "conjuracaoMs": 200,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "armadilha",
-          "valor": 6,
-          "duracaoMs": 30000,
-          "efeito": {
-            "enraizado": 1500
-          }
-        }
-      ],
-      "id": "vigia",
-      "entrega": { "trajetoria": "parabola" },
-      "variantes": {
-        "pet_lobo": {
-          "nome": "Armadilha de presas",
-          "texto": "A armadilha prende e faz sangrar quem pisar.",
-          "trocar": [
-            {
-              "tipo": "armadilha",
-              "valor": 6,
-              "duracaoMs": 30000,
-              "efeito": {
-                "sangrando": 4000
-              }
-            }
-          ]
-        },
-        "pet_urso": {
-          "nome": "Armadilha de urso",
-          "texto": "A armadilha de mandíbula atordoa quem pisar.",
-          "trocar": [
-            {
-              "tipo": "armadilha",
-              "valor": 6,
-              "duracaoMs": 30000,
-              "efeito": {
-                "atordoar": 1200
-              }
-            }
-          ]
-        }
-      },
-      "nome": "Armadilha do explorador",
-      "grau": "A",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "suporte",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "hab_vigia",
-      "politicaAlvo": "celula",
-      "politicaImpacto": "area",
-      "tipoArea": "quadrado",
-      "raioArea": 0,
-      "alcanceCelulas": 4,
-      "visual": {
-        "cor": "#7fbde8",
-        "impacto": "vento",
-        "conjuracao": "anel",
-        "som": "cura",
-        "assinatura": "armadilha_do_explorador"
-      },
-      "marcos": {
-        "2": {
-          "texto": "Dura 20% mais",
-          "duracaoPct": 20
-        },
-        "4": {
-          "texto": "Também dá 6 de escudo",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 6,
-              "duracaoMs": 5000
-            }
-          ]
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "eficiente",
-          "controle"
-        ],
-        "5": [
-          "fortificado",
-          "eco"
-        ]
-      },
-      "papel": "controle",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "O companheiro atrai inimigos para ela.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "leitura_atrair",
-              "duracaoMs": 300,
-              "desde": 4
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "alvos",
-          "texto": "Armadilhas em linha.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "leitura_armadilha",
-              "duracaoMs": 200,
-              "desde": 4
-            }
-          ]
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "Arma de novo sozinha uma vez.",
-          "ajustes": {
-            "rearmes": 1
-          }
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "Dá escudo ao aliado que pisar.",
-          "ajustes": {
-            "escudoAliado": 8
-          }
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "Vira um círculo grande do elemento.",
-          "efeitos": [
-            {
-              "tipo": "campo_veneno",
-              "valor": 2,
-              "duracaoMs": 6000
-            }
-          ],
-          "ajustes": {
-            "raio": 1
-          }
-        }
-      }
-    },
-    {
-      "formulaDano": "2d6",
-      "formulaCura": null,
-      "custoRecurso": 4,
-      "recargaMs": 7000,
-      "conjuracaoMs": 400,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [],
-      "id": "rasante",
-      "variantes": {
-        "pet_lobo": {
-          "assinatura": "carga_do_lobo",
-          "nome": "Carga do lobo",
-          "texto": "Montado no lobo, a carga vai mais longe.",
-          "alcance": 2
-        },
-        "pet_urso": {
-          "assinatura": "carga_do_urso",
-          "nome": "Carga do urso",
-          "texto": "Montado no urso, a carga é mais lenta, bate mais e empurra quem está na linha.",
-          "danoPct": 15,
-          "conjuracaoPct": 30,
-          "efeitos": [
-            {
-              "tipo": "empurrao",
-              "valor": 2
-            }
-          ]
-        }
-      },
-      "nome": "Carga do companheiro",
-      "grau": "A",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "tecnica",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "hab_rasante",
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "area",
-      "tipoArea": "linha",
-      "raioArea": 0,
-      "alcanceCelulas": 6,
-      "visual": {
-        "cor": "#7fbde8",
-        "impacto": "vento",
-        "camera": "leve",
-        "som": "golpe",
-        "assinatura": "rasante"
-      },
-      "marcos": {
-        "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
-        },
-        "4": {
-          "texto": "Faz sangrar",
-          "efeitos": [
-            {
-              "tipo": "sangrando",
-              "valor": 2,
-              "duracaoMs": 3000
-            }
-          ]
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "brutal",
-          "eficiente"
-        ],
-        "5": [
-          "longo_alcance",
-          "eco"
-        ]
-      },
-      "papel": "dano",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "O companheiro e as feras do Chamado carregam juntos.",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "em": "aliados",
-              "pct": 20,
-              "duracaoMs": 3000
-            },
-            {
-              "tipo": "bonus_dano",
-              "em": "aliados",
-              "pct": 10,
-              "duracaoMs": 3000
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Atravessa a linha inteira.",
-          "ajustes": {
-            "alcance": 2
-          }
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "A carga se repete na volta."
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "Escudo durante a carga.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 6,
-              "duracaoMs": 4000,
-              "em": "conjurador"
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "Deixa um rastro do elemento que estoura.",
-          "efeitos": [
-            {
-              "tipo": "rastro_dano",
-              "em": "conjurador",
-              "valor": 3,
-              "duracaoMs": 4000
-            }
-          ]
-        }
-      }
-    },
-    {
-      "formulaDano": null,
-      "formulaCura": null,
-      "custoRecurso": 5,
-      "recargaMs": 16000,
-      "conjuracaoMs": 500,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "invocar_temporario",
-          "ref": "lobo_espiritual",
-          "valor": 2,
-          "duracaoMs": 12000
-        }
-      ],
-      "id": "tempestade_de_penas",
-      "variantes": {
-        "pet_lobo": {
-          "nome": "Chamado da alcateia",
-          "texto": "Chama três lobos espirituais, por menos tempo.",
-          "trocar": [
-            {
-              "tipo": "invocar_temporario",
-              "ref": "lobo_espiritual",
-              "valor": 3,
-              "duracaoMs": 9000
-            }
-          ]
-        },
-        "pet_urso": {
-          "nome": "Chamado do guardião",
-          "texto": "Chama um único lobo espiritual que fica mais tempo, e você ganha um escudo.",
-          "trocar": [
-            {
-              "tipo": "invocar_temporario",
-              "ref": "lobo_espiritual",
-              "valor": 1,
-              "duracaoMs": 20000
-            }
-          ],
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 15,
-              "duracaoMs": 8000,
-              "em": "conjurador"
-            }
-          ]
-        }
-      },
-      "nome": "Chamado da matilha",
-      "grau": "S",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "tecnica",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "hab_tempestade_de_penas",
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "visual": {
-        "cor": "#d6eaf8",
-        "impacto": "vento",
-        "conjuracao": "leque",
-        "camera": "leve",
-        "som": "golpe",
-        "assinatura": "chamado_da_matilha"
-      },
-      "marcos": {
-        "2": {
-          "texto": "+1 de raio",
-          "raio": 1
-        },
-        "4": {
-          "texto": "Dura 25% mais",
-          "duracaoPct": 25
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "amplo",
-          "controle"
-        ],
-        "5": [
-          "eficiente",
-          "eco"
-        ]
-      },
-      "papel": "invocacao",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "Mais feras, e duram mais.",
-          "ajustes": {
-            "invocacoes": 1
-          }
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Feras rápidas que correm em linha e atravessam.",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "em": "aliados",
-              "pct": 25,
-              "duracaoMs": 6000
-            }
-          ]
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "Cada fera que cai volta uma vez.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "leitura_feras_voltam",
-              "duracaoMs": 6000,
-              "em": "conjurador",
-              "desde": 4
-            }
-          ]
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "As feras cercam você e absorvem golpes.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "em": "conjurador",
-              "valor": 6,
-              "duracaoMs": 6000
-            },
-            {
-              "tipo": "intercepta",
-              "em": "conjurador",
-              "valor": 3,
-              "duracaoMs": 6000
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "Uma única fera-espírito grande, do elemento da runa.",
-          "efeitos": [
-            {
-              "tipo": "bonus_dano",
-              "em": "aliados",
-              "pct": 20,
-              "duracaoMs": 12000
-            }
-          ],
-          "ajustes": {
-            "invocacoes": -1
-          }
-        }
-      }
-    },
-    {
-      "formulaDano": null,
-      "formulaCura": "2d6",
-      "custoRecurso": 3,
-      "recargaMs": 12000,
-      "conjuracaoMs": 200,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "imune_dano",
-          "duracaoMs": 800
-        }
-      ],
-      "id": "retorno_ao_punho",
-      "variantes": {
-        "pet_lobo": {
-          "nome": "Instinto da matilha",
-          "texto": "Além de resistir, dispara: corre 40% mais por 2 s.",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "pct": 40,
-              "duracaoMs": 2000
-            }
-          ]
-        },
-        "pet_urso": {
-          "nome": "Couro de urso",
-          "texto": "Resiste por mais tempo e ganha um escudo.",
-          "trocar": [
-            {
-              "tipo": "imune_dano",
-              "duracaoMs": 1200
-            }
-          ],
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 20,
-              "duracaoMs": 6000
-            }
-          ]
-        }
-      },
-      "nome": "Instinto de sobrevivência",
-      "grau": "A",
-      "nivelMinimo": 1,
-      "escalaCom": "destreza",
-      "familiaEvolucao": "suporte",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "falcao"
-      ],
-      "icone": "hab_retorno_ao_punho",
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "visual": {
-        "cor": "#a9dfbf",
-        "impacto": "sagrado",
-        "som": "cura",
-        "assinatura": "instinto_de_sobrevivencia"
-      },
-      "marcos": {
-        "2": {
-          "texto": "Cura 20% mais",
-          "danoPct": 20
-        },
-        "4": {
-          "texto": "Também dá 4 de escudo",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 4,
-              "duracaoMs": 4000
-            }
-          ]
-        }
-      },
-      "evolucoes": {
-        "3": [
-          "eficiente",
-          "fortificado"
-        ],
-        "5": [
-          "controle",
-          "eco"
-        ]
-      },
-      "papel": "cura",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "O companheiro recebe o golpe.",
-          "efeitos": [
-            {
-              "tipo": "intercepta",
-              "em": "conjurador",
-              "valor": 3,
-              "duracaoMs": 3000
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Dispara para longe.",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "em": "conjurador",
-              "pct": 40,
-              "duracaoMs": 2000
-            }
-          ]
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "Contra-ataca o próximo golpe.",
-          "efeitos": [
-            {
-              "tipo": "contragolpe",
-              "em": "conjurador",
-              "duracaoMs": 3000
-            }
-          ]
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "Cura grande e imunidade breve.",
-          "efeitos": [
-            {
-              "tipo": "purificar"
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "O espírito da fera vira armadura do elemento.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "em": "conjurador",
-              "valor": 8,
-              "duracaoMs": 6000
-            }
-          ]
-        }
-      }
-    },
-    {
       "formulaDano": "2d6",
       "formulaCura": null,
       "custoRecurso": 4,
@@ -10773,97 +9706,6 @@
       }
     },
     {
-      "id": "troca_de_companheiro",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "Ao trocar, você ganha um escudo pequeno.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 10,
-              "duracaoMs": 5000
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Ao trocar, você corre 30% mais por 2 s.",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "pct": 30,
-              "duracaoMs": 2000
-            }
-          ]
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "Ao trocar, você bate 15% mais por 3 s.",
-          "efeitos": [
-            {
-              "tipo": "bonus_dano",
-              "pct": 15,
-              "duracaoMs": 3000
-            }
-          ]
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "Ao trocar, você se cura um pouco.",
-          "efeitos": [
-            {
-              "tipo": "cura",
-              "valor": 4
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "Ao trocar, o espírito da fera te protege por 0,3 s.",
-          "efeitos": [
-            {
-              "tipo": "imune_dano",
-              "duracaoMs": 300
-            }
-          ]
-        }
-      },
-      "nome": "Troca de companheiro",
-      "grau": "B",
-      "nivelMinimo": 1,
-      "familiaEvolucao": "suporte",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "companheiro"
-      ],
-      "icone": "hab_troca_de_companheiro",
-      "formulaDano": null,
-      "formulaCura": null,
-      "custoRecurso": 0,
-      "recargaMs": 6000,
-      "conjuracaoMs": 0,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "trocar_companheiro"
-        }
-      ],
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "visual": {
-        "cor": "#a1887f",
-        "impacto": "anel",
-        "som": "nivel",
-        "assinatura": "retorno"
-      },
-      "papel": "mobilidade"
-    },
-    {
       "id": "rajada",
       "familiaEvolucao": "vento",
       "grau": "B",
@@ -12908,6 +11750,2121 @@
           "pctPulso": 70
         }
       },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_falcao",
+      "nome": "Forma do falcão",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_falcao",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 9000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6+1",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 300
+        },
+        {
+          "tipo": "avanco",
+          "valor": 6,
+          "em": "conjurador"
+        }
+      ],
+      "visual": {
+        "cor": "#7fbde8",
+        "impacto": "farpas",
+        "som": "golpe",
+        "assinatura": "forma_falcao"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "dano",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "Um instante depois, a fera mergulha sobre o alvo de novo.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 500,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_lobo",
+      "nome": "Forma do lobo",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_lobo",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 9000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "avanco",
+          "valor": 4,
+          "em": "conjurador"
+        },
+        {
+          "tipo": "sangrando",
+          "valor": 3,
+          "duracaoMs": 4000
+        }
+      ],
+      "visual": {
+        "cor": "#a1887f",
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "forma_lobo"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "dano",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "Um instante depois, a fera dá o bote no alvo de novo.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 500,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_urso",
+      "nome": "Forma do urso",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_urso",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 11000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "2d6+2",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 700
+        },
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "cor": "#6e4b3a",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "forma_urso"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "defesa",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "Um instante depois, a fera cai sobre os que estão em volta de novo.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 500,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_sapo",
+      "nome": "Forma do sapo",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_sapo",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 10000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 6,
+      "formulaDano": "1d10+2",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 3
+        },
+        {
+          "tipo": "atolado",
+          "pct": 40,
+          "duracaoMs": 2000
+        }
+      ],
+      "visual": {
+        "cor": "#6aa84f",
+        "impacto": "farpas",
+        "som": "golpe",
+        "assinatura": "forma_sapo"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "controle",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "Um instante depois, a fera lança a língua e traz o alvo de novo.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 500,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_tatu",
+      "nome": "Forma do tatu",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_tatu",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 10000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "alcanceCelulas": 5,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "avanco",
+          "valor": 5,
+          "em": "conjurador"
+        },
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "cor": "#9c8463",
+        "impacto": "pedra",
+        "som": "golpe",
+        "assinatura": "forma_tatu"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "mobilidade",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "Um instante depois, a fera rola em linha atropelando de novo.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 500,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_revoada",
+      "nome": "Forma da revoada",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_revoada",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 10000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d8+2",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "cego",
+          "pct": 40,
+          "duracaoMs": 2000
+        }
+      ],
+      "visual": {
+        "cor": "#3b3a4a",
+        "impacto": "farpas",
+        "som": "golpe",
+        "assinatura": "forma_revoada"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "controle",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "Um instante depois, a fera se desfaz em corvos que bicam em volta de novo.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 500,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "forma_cervo",
+      "nome": "Forma do cervo",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "icone": "hab_forma_cervo",
+      "tags": [
+        "forma"
+      ],
+      "custoRecurso": 3,
+      "recargaMs": 12000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "aliados",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "alcanceCelulas": 0,
+      "formulaDano": null,
+      "formulaCura": "2d6+2",
+      "efeitos": [
+        {
+          "tipo": "acelerado",
+          "pct": 20,
+          "duracaoMs": 3000
+        }
+      ],
+      "visual": {
+        "cor": "#7fae6a",
+        "impacto": "sagrado",
+        "som": "golpe",
+        "assinatura": "forma_cervo"
+      },
+      "marcos": {
+        "2": {
+          "texto": "+1 de alcance",
+          "alcance": 1
+        },
+        "4": {
+          "texto": "Expõe quem a entrada atinge (+10%)",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ]
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "longo_alcance"
+        ]
+      },
+      "papel": "cura",
+      "leituras": {
+        "mestre_de_feras": {
+          "eixo": "invocacao",
+          "texto": "A fera chega mais forte: você bate 15% mais por 4 s.",
+          "efeitos": [
+            {
+              "tipo": "bonus_dano",
+              "pct": 15,
+              "duracaoMs": 4000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "batedor": {
+          "eixo": "perfuracao",
+          "texto": "A transformação alcança mais longe.",
+          "ajustes": {
+            "alcance": 2
+          }
+        },
+        "implacavel": {
+          "eixo": "eco",
+          "texto": "A galhada floresce de novo e cobre os aliados de casca.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000
+            }
+          ]
+        },
+        "sobrevivente": {
+          "eixo": "sustento",
+          "texto": "Mudar de corpo fecha as feridas.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "valor": 4,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "pergaminhista": {
+          "eixo": "area",
+          "texto": "O espírito do animal estoura em área com o elemento da runa.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "leitura_estouro",
+              "duracaoMs": 0,
+              "desde": 4
+            }
+          ]
+        }
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_falcao_1",
+      "nome": "Bicada",
+      "grau": "B",
+      "icone": "hab_fera_falcao_1",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 380,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_falcao_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_falcao_2",
+      "nome": "Garras do falcão",
+      "grau": "B",
+      "icone": "hab_fera_falcao_2",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 380,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sangrando",
+          "valor": 1,
+          "duracaoMs": 2000
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_falcao_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_falcao_3",
+      "nome": "Rasante",
+      "grau": "B",
+      "icone": "hab_fera_falcao_3",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 380,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_falcao_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_lobo_1",
+      "nome": "Mordida em bote",
+      "grau": "B",
+      "icone": "hab_fera_lobo_1",
+      "custoRecurso": 0,
+      "recargaMs": 1050,
+      "conjuracaoMs": 360,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_lobo_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_lobo_2",
+      "nome": "Patada",
+      "grau": "B",
+      "icone": "hab_fera_lobo_2",
+      "custoRecurso": 0,
+      "recargaMs": 1050,
+      "conjuracaoMs": 360,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_lobo_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_lobo_3",
+      "nome": "Mordida sacudida",
+      "grau": "B",
+      "icone": "hab_fera_lobo_3",
+      "custoRecurso": 0,
+      "recargaMs": 1050,
+      "conjuracaoMs": 360,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sangrando",
+          "valor": 2,
+          "duracaoMs": 3000
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_lobo_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_urso_1",
+      "nome": "Patada de pé",
+      "grau": "B",
+      "icone": "hab_fera_urso_1",
+      "custoRecurso": 0,
+      "recargaMs": 1600,
+      "conjuracaoMs": 520,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_urso_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_urso_2",
+      "nome": "Gancho",
+      "grau": "B",
+      "icone": "hab_fera_urso_2",
+      "custoRecurso": 0,
+      "recargaMs": 1600,
+      "conjuracaoMs": 520,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_urso_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_urso_3",
+      "nome": "Golpe das duas patas",
+      "grau": "B",
+      "icone": "hab_fera_urso_3",
+      "custoRecurso": 0,
+      "recargaMs": 1600,
+      "conjuracaoMs": 520,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 250
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_urso_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_sapo_1",
+      "nome": "Língua",
+      "grau": "B",
+      "icone": "hab_fera_sapo_1",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 460,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 4,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_sapo_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_sapo_2",
+      "nome": "Cabeçada",
+      "grau": "B",
+      "icone": "hab_fera_sapo_2",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 460,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_sapo_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_sapo_3",
+      "nome": "Língua que puxa",
+      "grau": "B",
+      "icone": "hab_fera_sapo_3",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 460,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 4,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_sapo_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_tatu_1",
+      "nome": "Garra de cavar",
+      "grau": "B",
+      "icone": "hab_fera_tatu_1",
+      "custoRecurso": 0,
+      "recargaMs": 1500,
+      "conjuracaoMs": 480,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_tatu_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_tatu_2",
+      "nome": "Casco",
+      "grau": "B",
+      "icone": "hab_fera_tatu_2",
+      "custoRecurso": 0,
+      "recargaMs": 1500,
+      "conjuracaoMs": 480,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "escudo",
+          "valor": 4,
+          "duracaoMs": 2000,
+          "em": "conjurador"
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_tatu_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_tatu_3",
+      "nome": "Rolada curta",
+      "grau": "B",
+      "icone": "hab_fera_tatu_3",
+      "custoRecurso": 0,
+      "recargaMs": 1500,
+      "conjuracaoMs": 480,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_tatu_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_revoada_1",
+      "nome": "Bicadas",
+      "grau": "B",
+      "icone": "hab_fera_revoada_1",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 380,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_revoada_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_revoada_2",
+      "nome": "Revoada curta",
+      "grau": "B",
+      "icone": "hab_fera_revoada_2",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 380,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_revoada_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_revoada_3",
+      "nome": "Olhos furados",
+      "grau": "B",
+      "icone": "hab_fera_revoada_3",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 380,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "cego",
+          "pct": 20,
+          "duracaoMs": 1500
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_revoada_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_cervo_1",
+      "nome": "Chifrada",
+      "grau": "B",
+      "icone": "hab_fera_cervo_1",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 420,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_cervo_1"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_cervo_2",
+      "nome": "Coice",
+      "grau": "B",
+      "icone": "hab_fera_cervo_2",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 420,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_cervo_2"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "fera_cervo_3",
+      "nome": "Galhada florida",
+      "grau": "B",
+      "icone": "hab_fera_cervo_3",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 420,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "cura",
+          "valor": 2,
+          "em": "conjurador"
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "fera_cervo_3"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_falcao",
+      "nome": "Batida de asa",
+      "grau": "B",
+      "icone": "hab_fera_falcao_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "cone",
+      "raioArea": 2,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_falcao"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_lobo",
+      "nome": "Crina eriçada",
+      "grau": "B",
+      "icone": "hab_fera_lobo_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sangrando",
+          "valor": 2,
+          "duracaoMs": 3000
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_lobo"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_urso",
+      "nome": "Braço de urso",
+      "grau": "B",
+      "icone": "hab_fera_urso_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 2
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_urso"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_sapo",
+      "nome": "Língua de sapo",
+      "grau": "B",
+      "icone": "hab_fera_sapo_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 4,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "puxao",
+          "valor": 2
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_sapo"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_tatu",
+      "nome": "Placas",
+      "grau": "B",
+      "icone": "hab_fera_tatu_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "escudo",
+          "valor": 6,
+          "duracaoMs": 3000,
+          "em": "conjurador"
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_tatu"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_revoada",
+      "nome": "Manto de corvos",
+      "grau": "B",
+      "icone": "hab_fera_revoada_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "tipoArea": "ao_redor",
+      "raioArea": 1,
+      "alcanceCelulas": 0,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "cego",
+          "pct": 25,
+          "duracaoMs": 1500
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_revoada"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "peca_cervo",
+      "nome": "Galhada",
+      "grau": "B",
+      "icone": "hab_fera_cervo_peca",
+      "custoRecurso": 0,
+      "recargaMs": 1400,
+      "conjuracaoMs": 440,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        },
+        {
+          "tipo": "cura",
+          "valor": 3,
+          "em": "conjurador"
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "peca_cervo"
+      },
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_ferro",
+      "nome": "Rasgo das garras",
+      "grau": "B",
+      "icone": "hab_garras_basico_ferro",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_ferro"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_serrilhadas",
+      "nome": "Garras serrilhadas",
+      "grau": "B",
+      "icone": "hab_garras_basico_serrilhadas",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "sangrando",
+          "valor": 2,
+          "duracaoMs": 3000
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_serrilhadas"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_osso",
+      "nome": "Garras de osso em giro",
+      "grau": "B",
+      "icone": "hab_garras_basico_osso",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_osso"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre",
+      "variacao": {
+        "giroACada": 3
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_espinho",
+      "nome": "Garras de espinho",
+      "grau": "B",
+      "icone": "hab_garras_basico_espinho",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_espinho"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre",
+      "variacao": {
+        "cravarMs": 800
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_gemeas",
+      "nome": "Garras gêmeas",
+      "grau": "B",
+      "icone": "hab_garras_basico_gemeas",
+      "custoRecurso": 0,
+      "recargaMs": 1100,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_gemeas"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre",
+      "variacao": {
+        "ripostaMs": 1000
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_raiz",
+      "nome": "Garras de raiz",
+      "grau": "B",
+      "icone": "hab_garras_basico_raiz",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "enraizado",
+          "duracaoMs": 400
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_raiz"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_presa",
+      "nome": "Garras de presa",
+      "grau": "B",
+      "icone": "hab_garras_basico_presa",
+      "custoRecurso": 0,
+      "recargaMs": 1300,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_presa"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre",
+      "variacao": {
+        "implosao": 1
+      }
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_pedra",
+      "nome": "Garras de pedra",
+      "grau": "B",
+      "icone": "hab_garras_basico_pedra",
+      "custoRecurso": 0,
+      "recargaMs": 1700,
+      "conjuracaoMs": 520,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 2,
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 200
+        }
+      ],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_pedra"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
+      "basico": true,
+      "mobilidade": "livre"
+    },
+    {
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "familiaEvolucao": "tecnica",
+      "tipoAtaque": "fisico",
+      "escalaCom": "vontade",
+      "id": "garras_basico_vento",
+      "nome": "Garras de vento",
+      "grau": "B",
+      "icone": "hab_garras_basico_vento",
+      "custoRecurso": 0,
+      "recargaMs": 1200,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "alcanceCelulas": 3,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "visual": {
+        "impacto": "corte",
+        "som": "golpe",
+        "assinatura": "arma_garras_vento"
+      },
+      "escalaRolagem": [
+        "vontade",
+        "destreza"
+      ],
       "basico": true,
       "mobilidade": "livre"
     }

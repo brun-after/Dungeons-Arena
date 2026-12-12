@@ -10,10 +10,9 @@
 // substitui o Piscar; a Âncora tem duas ativações (o totem; a volta, com o eco a partir do 30); o Posto tem duas ativações (deixa o servo no ponto, depois troca); os marcos elementais levam a
 // ponta do eneágono de quem usa (movimento-extras.ts); a névoa leva todos os servos em anel; o companheiro do
 // Aventureiro precisa estar perto para montar e fica onde a viagem acabar.
-// D-188 (19/11/2026): o Aventureiro tem três botões: o Shift troca de fera (a Troca de companheiro deixa de ser skill),
-// o V monta a da vez e o X chama a fera para perto (desmontado) ou faz o golpe dela (montado: o Arremesso do falcão,
-// a Disparada do lobo, o Círculo de Contenção do urso; movimento-feras.ts). A montaria não tem mais tempo nem
-// distância: gasta o fôlego da fera (combat/feras.ts), que, no zero, desce o dono, cansa e passa a vez à próxima.
+// Marco 61 (12/12/2026, D-223): o Aventureiro vira o Druida, de movimentos simples e fixos (a Disparada no Shift, o
+// Salto e a Esquiva), iguais em humano e em qualquer forma; a forma muda a animação e no máximo um ajuste
+// (combat/druida/movimento-forma.ts). A montaria, a troca, o Chamado e os golpes das feras (D-188) saíram com elas.
 
 import { desnivel, passaDesnivel } from '../world/relevo';
 import type { Celula } from '../core/comandos';
@@ -39,13 +38,11 @@ import { sairDoVeu, TIPOS_ALQUIMICOS, usarMovimentoAlquimico } from './movimento
 import { corpoCabe } from '../world/corpo';
 import { passavel } from '../world/fase';
 import { velocidadeDeViagem } from '../world/movimento';
-import { feraDisponivel, petDe } from './pets';
-import { drenoDaMontaria, gastarFolego, gastoDaDisparada, trocarPet, viagemDaMontaria } from './feras';
-import { cansarNoArremesso, celulasDoArremesso, chamarFera, iniciarContencao, petDaMontaria, processarContencao, pulsoDaDisparada, quedaDoArremesso } from './movimento-feras';
-import { armadilhaDoRecuo, assentarServo, carregarDescarga, companheiroDe, deixarEco, levarServosNaNevoa, levarVeiculo, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
+import { armadilhaDoRecuo, assentarServo, deixarEco, levarServosNaNevoa, pontaDaAfinidade, processarCirculos, servosDaNevoa, tocarEmVolta } from './movimento-extras';
+import { alcanceDoSalto, bonusDaDisparada, iniciarDisparada, imuneDaEsquiva, movimentoDaForma, processarDisparada, quedaDaForma } from './druida/movimento-forma';
 
 /** Os modos que dão o bônus de viagem (e o perdem ao atacar ou ser atingido). */
-const VIAGEM: readonly ModoDeMovimento['tipo'][] = ['voo', 'montado', 'nevoa', 'marcha'];
+const VIAGEM: readonly ModoDeMovimento['tipo'][] = ['voo', 'nevoa', 'marcha'];
 const classeDe = (e: Entidade) => e.bolsa?.classeId ?? e.classeId ?? '';
 
 /** As mecânicas que a entidade já tem (pelo nível). */
@@ -64,48 +61,26 @@ export function alcanceNoNivel(p: ParametrosMovimento, nivel: number): number {
   return p.alcance + Math.floor(Math.floor(Math.min(100, Math.max(1, nivel)) / 10) * p.crescimento);
 }
 
-/** D-188: a montaria de uma fera (o voo do falcão, o lobo, o urso), não o golpe do X. */
-export const ehMontaria = (m: MovimentoDaClasse): boolean => m.pet !== null && (m.tipo === 'voo' || m.tipo === 'montaria');
-/** D-188: o golpe da fera no X, montado. */
-const GOLPES_DA_FERA: readonly TipoMovimento[] = ['arremesso', 'disparada', 'contencao'];
-/** Quem tem feras (o Aventureiro): as mecânicas trazem `pet` ou a troca. */
-const temFeras = (liberados: readonly MovimentoDaClasse[]) => liberados.some((m) => m.pet !== null || m.tipo === 'troca_pet');
-
 export function movimentoAtivo(ctx: ContextoSimulacao, e: Entidade): MovimentoDaClasse | null {
   const liberados = movimentosLiberados(ctx, e);
-  if (temFeras(liberados)) return liberados.find((m) => ehMontaria(m) && m.pet === petDe(e)) ?? null;
   return liberados.find((m) => m.id === e.movimentoClasse?.ativo) ?? liberados[0] ?? null;
 }
 
-/**
- * D-172: os movimentos nos botões, na ordem: o principal (Shift) e os outros da recarga menor para a maior (V e X, D-186). Quem
- * tem companheiros tem um botão só, o do companheiro ativo.
- */
+/** D-172: os movimentos nos botões, na ordem: o principal (Shift) e os outros da recarga menor para a maior (V e X, D-186). */
 export function movimentosDosBotoes(ctx: ContextoSimulacao, e: Entidade): MovimentoDaClasse[] {
   const liberados = movimentosLiberados(ctx, e);
-  if (temFeras(liberados)) {
-    // D-188: o Shift troca de fera, o V monta a da vez e o X chama (desmontado) ou faz o golpe dela (montado).
-    const montaria = movimentoAtivo(ctx, e);
-    const montado = !!montaria && modo(e)?.id === montaria.id;
-    const golpe = liberados.find((m) => GOLPES_DA_FERA.includes(m.tipo) && m.pet === petDe(e));
-    const chamado = liberados.find((m) => m.tipo === 'chamado');
-    const x = montado ? golpe : chamado;
-    return [liberados.find((m) => m.tipo === 'troca_pet'), montaria, x].filter((m): m is MovimentoDaClasse => !!m);
-  }
   const principal = liberados.find((m) => m.principal);
   const resto = liberados.filter((m) => m !== principal).sort((a, b) => a.base.recargaMs - b.base.recargaMs);
   return principal ? [principal, ...resto] : resto;
 }
-const ehPrincipal = (m: MovimentoDaClasse): boolean => m.principal || m.pet !== null;
+const ehPrincipal = (m: MovimentoDaClasse): boolean => m.principal;
 
 const modo = (e: Entidade): ModoDeMovimento | undefined => e.movimentoClasse?.modo;
 /** Voando ou no meio do salto: fora do alcance do que está no chão (armadilhas, rastros, campos, golpes de perto). */
 export const noAr = (e: Entidade): boolean => modo(e)?.tipo === 'voo' || modo(e)?.tipo === 'salto';
 /** Quem atravessa os corpos (a tirolesa, a névoa, o salto). */
-export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? ''); // D-215: o Véu escorre
+export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? '') || modo(e)?.atravessa === true; // D-215: o Véu escorre; D-223: a Disparada do falcão e do tatu
 export const naTirolesa = (e: Entidade): boolean => modo(e)?.tipo === 'tirolesa';
-/** Marco 42 (D-176): montado (a encosta pesa menos). */
-export const emMontaria = (e: Entidade): boolean => modo(e)?.tipo === 'montado';
 export const noSalto = (e: Entidade): boolean => modo(e)?.tipo === 'salto';
 
 function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
@@ -121,10 +96,6 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
   }
   if (m.tipo === 'nevoa') sairDaNevoa(estado, ctx, e);
   if (m.tipo === 'vestido') sairDoVeu(estado, ctx, e, m, saida); // Marco 60 (D-215): a emboscada pelo chão.
-  // D-168: o companheiro que foi o veículo fica onde a viagem acabou; no marco, descarrega a ponta.
-  const pet = m.tipo === 'montado' || m.tipo === 'voo' ? movimentosLiberados(ctx, e).find((x) => x.id === m.id)?.pet : null;
-  const veiculo = pet ? companheiroDe(estado, e, pet) : undefined;
-  if (veiculo && m.ponta) carregarDescarga(estado, ctx, veiculo, m.ponta);
   saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'fim' });
 }
 
@@ -157,16 +128,13 @@ export function fimDaTirolesa(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
 export function fimDoSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   if (!noSalto(e)) return;
   const ponta = modo(e)?.ponta;
-  const arremesso = modo(e)?.arremesso === true;
+  const forma = modo(e)?.forma;
   terminar(estado, ctx, e, saida);
-  // D-188: a queda do Arremesso do falcão não atordoa (salvo no Implacável).
-  if (arremesso) {
-    quedaDoArremesso(estado, ctx, e, ponta, saida);
-    return;
-  }
   const s = ctx.balance.movimentoClasse.salto;
+  // D-223: a queda do Druida na forma (o tremor do urso, o bote do lobo, as flores do cervo).
+  const raio = quedaDaForma(estado, ctx, e, forma, s.raio, saida);
   for (const o of estado.entidades) {
-    if (o === e || !vivo(o) || chebyshev(o, e) > s.raio || !podeFerir(e, o, ctx.modo)) continue;
+    if (o === e || !vivo(o) || chebyshev(o, e) > raio || !podeFerir(e, o, ctx.modo)) continue;
     aplicarEfeito(estado, ctx, o, construirEfeito('atordoar', { duracaoMs: s.atordoarMs }), { id: e.id, x: e.x, y: e.y }, null, saida);
   }
   // D-168: no marco elemental, a queda leva a ponta do Guerreiro (o Físico, dano bruto).
@@ -190,8 +158,7 @@ function gastarCarga(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, m:
 /** G: a próxima mecânica liberada (desfaz o modo em curso). */
 export function trocarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   const liberados = movimentosLiberados(ctx, e);
-  // Marco 40 (14/11/2026): quem tem companheiros troca de movimento trocando de companheiro.
-  if (liberados.length === 0 || temFeras(liberados) || noSalto(e) || naTirolesa(e)) return;
+  if (liberados.length === 0 || noSalto(e) || naTirolesa(e)) return;
   const atual = movimentoAtivo(ctx, e);
   const i = atual ? liberados.indexOf(atual) : -1;
   const proximo = liberados[(i + 1) % liberados.length];
@@ -291,7 +258,6 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   if (atual && (atual.tipo === 'salto' || atual.tipo === 'tirolesa')) return;
   // 15/11/2026: lido antes de a corrida acabar (usar o salto encerra a marcha).
   const extensao = m.tipo === 'salto' ? extensaoDoSalto(estado, ctx, e, atual) : 0;
-  if (usarDaFera(estado, ctx, e, m, p, atual, rumoDe(e, dx, dy, alvo), recusar, saida)) return;
   if (atual?.tipo === 'voo' && atual.id !== m.id && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return; }
   (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).ativo = m.id;
   // Os modos de viagem desligam no mesmo botão.
@@ -315,21 +281,14 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   if (TIPOS_ALQUIMICOS.includes(m.tipo)) { usarMovimentoAlquimico(estado, ctx, e, m, p, alcance, { gastar: () => gastarCarga(estado, ctx, e, m, p), recusar, iniciar, destino: noAlcance(e, alvo ?? aFrente(e, r, alcance), alcance), mira: alvo ?? null, rumo: r }, saida); return; }
   switch (m.tipo) {
     case 'voo':
-    case 'montaria':
     case 'marcha':
     case 'nevoa': {
-      // D-168: o Aventureiro só monta (ou é levado) com o companheiro perto; ele não vem até o dono.
-      const veiculo = m.pet ? companheiroDe(estado, e, m.pet) : undefined;
-      const fera = petDaMontaria(m.pet);
-      // D-188: a fera cansada não leva ninguém.
-      if (fera && !feraDisponivel(e, fera)) { recusar('cansado'); return; }
-      if (m.pet && (!veiculo || chebyshev(veiculo, e) > b.montarRaio)) { recusar('longe'); return; }
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      const tipo = m.tipo === 'montaria' ? 'montado' : m.tipo;
+      const tipo = m.tipo;
       const duracao = duracaoDaViagem(estado, ctx, e, alcance);
-      // D-188: a montaria da fera não acaba no tempo: gasta o fôlego (o falcão, cheio, dura o tempo de andar o alcance).
-      if (fera) iniciar(tipo, { viagemPct: viagemDaMontaria(ctx, e, fera, false), dreno: drenoDaMontaria(ctx, e, fera, duracao * DT_TICK_MS) });
-      else iniciar(tipo, { ateTick: tick + duracao, ...(m.pesada && { pesada: true }) });
+      // D-223: a Disparada do Druida leva o ajuste da forma (o bônus a mais, atravessar corpos, o estado em si).
+      const daForma = m.forma === 'disparada' ? iniciarDisparada(estado, ctx, e, saida) : {};
+      iniciar(tipo, { ateTick: tick + duracao, ...(m.pesada && { pesada: true }), ...daForma });
       // D-170: a névoa leva a cor da afinidade no rastro (só desenho).
       const viagem = e.movimentoClasse.modo;
       if (tipo === 'nevoa' && viagem) viagem.ponta = pontaDaAfinidade(ctx, e, tick);
@@ -356,10 +315,12 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     case 'salto': {
       // A queda mais longe que cabe (passa por cima do que houver no meio).
       let destino: { x: number; y: number } | null = null;
+      // D-223: o Salto do Druida na forma (mais longe, por cima do desnível alto, ou o teleporte da revoada).
+      const sf = m.forma === 'salto' ? movimentoDaForma(ctx, e)?.salto : undefined;
       // Marco 42 (15/11/2026, D-176): o salto passa o muro baixo, não o alto nem a montanha (a reta para antes).
-      const longe = alcance + extensao;
+      const longe = (sf ? alcanceDoSalto(ctx, e, alcance) : alcance) + extensao;
       let teto = longe;
-      for (let k = 1; k <= longe; k++) if (!passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, aFrente(e, r, k)), 'saltar')) { teto = k - 1; break; }
+      for (let k = 1; k <= longe; k++) if (!passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, aFrente(e, r, k)), sf?.voa ? 'voar' : 'saltar')) { teto = k - 1; break; }
       for (let k = teto; k >= 1 && !destino; k--) {
         const c = aFrente(e, r, k);
         if (cabeAli(ctx, c.x, c.y)) destino = c;
@@ -368,10 +329,20 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
       e.waypoints = [];
       e.caminho = [];
+      if (sf?.teleporte) {
+        // A revoada se desfaz em corvos e se refaz na queda (a queda dela vale do mesmo jeito).
+        const { x, y } = e;
+        if (!teleportar(estado, ctx, e, destino)) { recusar('bloqueado'); return; }
+        saida.push({ t: 'deslocado', tick, id: e.id, deX: x, deY: y, paraX: e.x, paraY: e.y, origemId: e.id, causa: 'teleporte' });
+        comecarDeslize(ctx, e, tick, 'teleporte', x, y);
+        iniciar('salto', { x: e.x, y: e.y, velocidade: 1, ...(e.formaCorpo && { forma: e.formaCorpo }) });
+        fimDoSalto(estado, ctx, e, saida);
+        return;
+      }
       // 15/11/2026: o voo acompanha a corrida (não é mais fixo): parado, um pouco mais lento; depois de correr, um pouco mais rápido.
       const corrida = velocidadeDeViagem(e, estado, ctx) * (1 + b.viagemPct / 100);
       const pct = b.salto.velocidadeParadoPct + (b.salto.velocidadeMaxPct - b.salto.velocidadeParadoPct) * Math.min(1, extensao / Math.max(1, b.salto.extensao));
-      iniciar('salto', { x: destino.x, y: destino.y, velocidade: Math.max(1, (corrida * pct) / 100) });
+      iniciar('salto', { x: destino.x, y: destino.y, velocidade: Math.max(1, (corrida * pct) / 100), ...(sf && e.formaCorpo && { forma: e.formaCorpo }) });
       return;
     }
     case 'tirolesa':
@@ -383,6 +354,17 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       iniciar('camuflado', { ateTick: tick + ticksDe(p.duracaoMs), lentidaoPct: p.lentidaoPct });
       e.invisivelAteTick = Math.max(e.invisivelAteTick, tick + ticksDe(p.duracaoMs));
       return;
+    case 'esquiva': {
+      // D-223: a Esquiva do Druida: um desvio curto no rumo pedido e um instante sem dano (a forma pode alongar).
+      if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
+      const { x, y } = e;
+      if (!avancar(estado, ctx, e, aFrente(e, r, alcance), alcance)) { recusar('bloqueado'); return; }
+      saida.push({ t: 'deslocado', tick, id: e.id, deX: x, deY: y, paraX: e.x, paraY: e.y, origemId: e.id, causa: 'avanco' });
+      comecarDeslize(ctx, e, tick, 'avanco', x, y);
+      aplicarEfeito(estado, ctx, e, construirEfeito('imune_dano', { duracaoMs: p.duracaoMs + imuneDaEsquiva(ctx, e) }), { id: e.id, x: e.x, y: e.y }, null, saida, false);
+      saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio', ...(ponta && { ponta }) });
+      return;
+    }
     case 'avanco':
     case 'recuo':
     case 'teleporte': {
@@ -464,68 +446,9 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   }
 }
 
-/** Quantos ms tem um tick (o voo do falcão vira fôlego pelo tempo dele). */
-const DT_TICK_MS = 1000 / ticksDe(1000);
-
-/**
- * D-188: os botões do Aventureiro que não são a montaria: a troca de fera (Shift), o Chamado e os golpes da fera (X).
- * Devolve true quando tratou o pedido (usado ou recusado).
- */
-function usarDaFera(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, m: MovimentoDaClasse, p: ParametrosMovimento, atual: ModoDeMovimento | undefined, r: { dx: number; dy: number }, recusar: (motivo: string) => void, saida: EventoSimulacao[]): boolean {
-  const tick = estado.tick;
-  const inicio = () => { saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' }); };
-  switch (m.tipo) {
-    case 'troca_pet':
-      if (atual?.tipo === 'voo' && !cabeAli(ctx, e.px, e.py)) { recusar('pouso'); return true; }
-      if ((e.movimentoClasse?.cargas[m.id] ?? []).some((t) => t > tick)) { recusar('recarga'); return true; }
-      if (!trocarPet(estado, e, saida)) { recusar('cansado'); return true; }
-      gastarCarga(estado, ctx, e, m, p);
-      inicio();
-      return true;
-    case 'chamado':
-      if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return true; }
-      if (!chamarFera(estado, ctx, e, saida)) { recusar('longe'); return true; }
-      inicio();
-      return true;
-    case 'arremesso': {
-      if (atual?.tipo !== 'voo') { recusar('sem_montaria'); return true; }
-      const voo = movimentoAtivo(ctx, e);
-      const longe = celulasDoArremesso(ctx, e, voo ? alcanceNoNivel(parametros(voo, e.nivel), e.nivel) : 10);
-      let destino: Celula | null = null;
-      for (let k = longe; k >= 1 && !destino; k--) {
-        const c = aFrente(e, r, k);
-        if (cabeAli(ctx, c.x, c.y)) destino = c;
-      }
-      if (!destino) { recusar('bloqueado'); return true; }
-      const velocidade = velocidadeDeViagem(e, estado, ctx) * fatorDeVelocidade(ctx, e);
-      terminar(estado, ctx, e, saida);
-      e.waypoints = [];
-      e.caminho = [];
-      (e.movimentoClasse ??= { ativo: m.id, cargas: {} }).modo = { tipo: 'salto', id: m.id, desdeTick: tick, x: destino.x, y: destino.y, velocidade: Math.max(1, velocidade), arremesso: true, ...(atual.ponta && { ponta: atual.ponta }) };
-      cansarNoArremesso(estado, ctx, e, saida);
-      inicio();
-      return true;
-    }
-    case 'disparada':
-      if (atual?.tipo !== 'montado' || atual.viagemPct === undefined) { recusar('sem_montaria'); return true; }
-      atual.disparada = !atual.disparada;
-      atual.viagemPct = viagemDaMontaria(ctx, e, 'lobo', atual.disparada);
-      saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: atual.disparada ? 'inicio' : 'fim' });
-      return true;
-    case 'contencao':
-      if (atual?.tipo !== 'montado' || e.movimentoClasse?.contencao) { recusar('sem_montaria'); return true; }
-      terminar(estado, ctx, e, saida);
-      iniciarContencao(estado, ctx, e, saida);
-      inicio();
-      return true;
-    default:
-      return false;
-  }
-}
-
 /** O servo do Necromante para a troca e a possessão: o selecionado, ou o mais longe dentro do alcance. */
 function servoPerto(estado: EstadoJogo, e: Entidade, alcance: number): Entidade | undefined {
-  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && !s.invocacao.companheiro && chebyshev(s, e) <= alcance)
+  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === e.id && chebyshev(s, e) <= alcance)
     .sort((a, b) => (a.id === e.alvoSelecionado ? -1 : 0) - (b.id === e.alvoSelecionado ? -1 : 0) || chebyshev(b, e) - chebyshev(a, e))[0];
 }
 
@@ -546,16 +469,6 @@ export function naNevoaDoDono(estado: EstadoJogo, s: Entidade): boolean {
   return (s.invocacao?.nevoaAteTick ?? 0) > estado.tick;
 }
 
-/** O companheiro do Aventureiro que está levando o dono agora (montado ou no voo). */
-export function ehVeiculo(estado: EstadoJogo, ctx: ContextoSimulacao, pet: Entidade): boolean {
-  if (!pet.invocacao?.companheiro) return false;
-  const dono = buscarEntidade(estado, pet.invocacao.donoId);
-  const m = dono ? modo(dono) : undefined;
-  if (!dono || !m || (m.tipo !== 'montado' && m.tipo !== 'voo')) return false;
-  const mov = movimentosLiberados(ctx, dono).find((x) => x.id === m.id);
-  return !!mov?.pet && companheiroDe(estado, dono, mov.pet) === pet;
-}
-
 /** A cada tick: o modo que vence (o voo pousa), a névoa que protege e leva os servos, o veículo, os postos e os círculos. */
 export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const tick = estado.tick;
@@ -565,9 +478,6 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
     const m = e.movimentoClasse?.modo;
     if (!m) continue;
     if (!vivo(e)) { terminar(estado, ctx, e, saida); continue; }
-    // Marco 40 (14/11/2026): trocou o companheiro no meio da viagem: a do companheiro que saiu acaba (o voo pousa).
-    // D-188: o salto do Arremesso segue depois da troca.
-    const daFera = (m.tipo === 'montado' || m.tipo === 'voo') && m.viagemPct !== undefined;
     if (m.tipo !== 'preparo' && m.tipo !== 'salto' && m.id !== movimentoAtivo(ctx, e)?.id) {
       if (m.tipo === 'voo') pousar(estado, ctx, e);
       terminar(estado, ctx, e, saida);
@@ -582,37 +492,8 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
       if (!m.semBuff && tick % ticksDe(NEVOA_PULSO_MS) === 0) protegerNaNevoa(estado, ctx, e, saida);
       levarServosNaNevoa(estado, ctx, e, velocidadeDeViagem(e, estado, ctx));
     }
-    // D-168: o veículo (o lobo, o urso, o falcão) vai com o dono, virado para onde ele vai.
-    if (m.tipo === 'montado' || m.tipo === 'voo') {
-      const pet = movimentosLiberados(ctx, e).find((x) => x.id === m.id)?.pet;
-      const veiculo = pet ? companheiroDe(estado, e, pet) : undefined;
-      if (veiculo) levarVeiculo(veiculo, e);
-      // D-188: a fera gasta o fôlego enquanto leva (a Disparada, mais); cansada, o dono desce (o voo pousa).
-      const fera = petDaMontaria(pet);
-      if (daFera && fera) {
-        gastarFolego(estado, ctx, e, fera, (m.dreno ?? 0) * (m.disparada ? gastoDaDisparada(ctx, e) : 1), saida);
-        if (m.disparada) pulsoDaDisparada(estado, ctx, e, saida);
-        if (!veiculo || !feraDisponivel(e, fera)) {
-          if (m.tipo === 'voo') pousar(estado, ctx, e);
-          terminar(estado, ctx, e, saida);
-        }
-      }
-    }
-  }
-  for (const e of estado.entidades) {
-    const mc = e.movimentoClasse;
-    if (mc?.contencao) processarContencao(estado, ctx, e, saida);
-    // D-188 (marco do Revezamento): a fera que chegou na troca monta sozinha.
-    if (mc?.revezarAteTick === undefined) continue;
-    if (tick > mc.revezarAteTick || mc.modo) {
-      delete mc.revezarAteTick;
-      continue;
-    }
-    const montaria = movimentoAtivo(ctx, e);
-    if (!montaria || !feraDisponivel(e, petDe(e)) || !companheiroDe(estado, e, petDe(e))) continue;
-    delete mc.revezarAteTick;
-    mc.cargas[montaria.id] = [];
-    usarMovimento(estado, ctx, e, saida, undefined, undefined, undefined, 1);
+    // D-223: o que a Disparada do Druida faz pelo caminho (a bola do tatu, os aliados do cervo).
+    if (m.tipo === 'marcha' && m.forma) processarDisparada(estado, ctx, e, m, saida);
   }
 }
 
@@ -625,8 +506,7 @@ export function motivoDoMovimento(e: Entidade): string | null {
 /** Perde o bônus de viagem até o modo acabar (o modo segue). */
 function perderBonus(estado: EstadoJogo, e: Entidade, saida: EventoSimulacao[]): void {
   const m = modo(e);
-  // D-188: a montaria da fera não perde a velocidade (o limite dela é o fôlego).
-  if (!m || m.semBuff || !VIAGEM.includes(m.tipo) || m.viagemPct !== undefined) return;
+  if (!m || m.semBuff || !VIAGEM.includes(m.tipo)) return;
   m.semBuff = true;
   saida.push({ t: 'movimentoClasse', tick: estado.tick, id: e.id, mov: m.id, fase: 'perdeu' });
 }
@@ -657,10 +537,10 @@ export function fatorDeVelocidade(ctx: ContextoSimulacao, e: Entidade): number {
   const m = modo(e);
   if (!m) return 1;
   if (m.tipo === 'camuflado') return 1 - (m.lentidaoPct ?? 0) / 100;
-  if (m.viagemPct !== undefined && VIAGEM.includes(m.tipo)) return 1 + m.viagemPct / 100;
   if (m.semBuff || !VIAGEM.includes(m.tipo)) return 1;
   const b = ctx.balance.movimentoClasse;
-  return 1 + (m.pesada ? b.viagemPesadaPct : b.viagemPct) / 100;
+  // D-223: a Disparada do Druida soma o bônus da forma (o lobo, mais rápido).
+  return 1 + ((m.pesada ? b.viagemPesadaPct : b.viagemPct) + bonusDaDisparada(ctx, m)) / 100;
 }
 
 // O Posto dos Mortos (catálogo 1.3; D-168, 14/11/2026): duas ativações. A primeira põe o servo de vida mais cheia no

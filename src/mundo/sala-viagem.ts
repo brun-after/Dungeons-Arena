@@ -87,7 +87,7 @@ export function pendenciaDeTroca(estado: EstadoJogo, e: Entidade | undefined, ba
   if (!e) return { tipo: 'trocar', ...base, comitiva };
   const ids = new Set(comitiva.flatMap((v) => (v.idAntes ? [v.idAntes] : [])));
   const b = recolherBagagem(estado, e, ids);
-  const viagem = vivo(e) ? b : { hp: Number.MAX_SAFE_INTEGER, mana: Number.MAX_SAFE_INTEGER, recargas: b.recargas, efeitos: [], buffsArmados: [], movimento: b.movimento, refugio: false, ...(b.petAtivo !== undefined && { petAtivo: b.petAtivo }) };
+  const viagem = vivo(e) ? b : { hp: Number.MAX_SAFE_INTEGER, mana: Number.MAX_SAFE_INTEGER, recargas: b.recargas, efeitos: [], buffsArmados: [], movimento: b.movimento, refugio: false, ...(b.forma && { forma: b.forma }) };
   return { tipo: 'trocar', ...base, comitiva: vivo(e) ? comitiva : [], viagem };
 }
 

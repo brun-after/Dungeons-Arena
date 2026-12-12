@@ -45,8 +45,6 @@ export function prepararProvaDaArma(ctx: ContextoSimulacao, estado: EstadoJogo, 
     posicionar(alvo, 10, 6);
   }
   if (['basico_falcoeiro','basico_arpeu','basico_shuriken','bumerangue'].includes(id)) {
-    const fera = estado.entidades.find(e => e.invocacao?.companheiro && e.invocacao.donoId === ator.id);
-    if (fera) posicionar(fera, ator.x+1, ator.y - 2);
     posicionar(alvo, ator.x+5,ator.y);
   }
   if (id === 'basico_arcocaca') alvo.controlador = 'remoto';

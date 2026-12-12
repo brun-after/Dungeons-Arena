@@ -127,7 +127,7 @@ describe('combos assinados das classes (D-163)', () => {
     for (const [classe, conta] of porClasse) {
       expect({ classe, assinados: conta.assinados, oficio: conta.oficio, ida: conta.ida, kit: conta.kit }).toEqual({ classe, assinados: 10, oficio: 10, ida: 5, kit: 3 });
       const c = obter(CONTEUDO.classes.get(classe));
-      for (const id of c.exclusivas.filter((x) => x !== 'retorno_ao_punho' || classe !== 'aventureiro')) expect(conta.usos.get(id) ?? 0, `${classe}: ${id}`).toBeGreaterThanOrEqual(2);
+      for (const id of c.exclusivas) expect(conta.usos.get(id) ?? 0, `${classe}: ${id}`).toBeGreaterThanOrEqual(2);
     }
   });
 

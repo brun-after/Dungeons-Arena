@@ -2,6 +2,7 @@
 // barramento (events.ts) depois do tick; a simulação nunca chama a interface.
 // Eventos visuais não são autoridade sobre HP: o estado basta para reconstruir a tela (§3.6).
 
+import type { Animal } from '../combat/druida/dados';
 import type { TipoTerrenoVivo } from '../world/ambiente-tipos';
 import type { FaseDoCirculo, ParteDaMistura, TipoCirculo } from '../combat/circulos/tipos';
 import type { Dificuldade } from '../modos/dificuldade';
@@ -219,13 +220,6 @@ export type EventoSimulacao =
   | { t: 'personagemAtualizado'; tick: number; id: EntidadeId; sistema: number }
   /** Marco 40 (13/11/2026, D-164): o movimento da classe (ativo = trocado no G; início, fim, recusado ou o bônus perdido). */
   | { t: 'movimentoClasse'; tick: number; id: EntidadeId; mov: string; fase: 'ativo' | 'inicio' | 'fim' | 'recusado' | 'perdeu' | 'emboscada'; motivo?: string; ponta?: PontaElemental; eco?: boolean; elemento?: Elemento | null; alvos?: EntidadeId[] }
-  /** Marco 40 (D-165): o Aventureiro trocou de companheiro. */
-  | { t: 'companheiroTrocado'; tick: number; id: EntidadeId; pet: 'falcao' | 'lobo' | 'urso' }
-  /** D-188 (19/11/2026): a fera do Aventureiro cansou (desce, não luta, descansa) e voltou descansada. */
-  | { t: 'feraCansou'; tick: number; id: EntidadeId; pet: 'falcao' | 'lobo' | 'urso' }
-  | { t: 'feraDescansou'; tick: number; id: EntidadeId; pet: 'falcao' | 'lobo' | 'urso' }
-  /** Marco 40 (D-166): o básico do Aventureiro marcou a caça do companheiro. */
-  | { t: 'cacaMarcada'; tick: number; id: EntidadeId; alvoId: EntidadeId }
   /** Marco 58 (D-212): a skill fechou um elo de forma com a anterior (o ritmo é o degrau, de 1 a 4). */
   | { t: 'eloDeForma'; tick: number; id: EntidadeId; elo: string; ritmo: number; pct: number; consumidas?: { x: number; y: number }[]; habilidadeId?: string; alvoId: EntidadeId | null; x: number; y: number }
   | { t: 'comboFeito'; tick: number; id: EntidadeId; combo: string; alvoId: EntidadeId | null; x?: number; y?: number; origemX?: number; origemY?: number; atorX?: number; atorY?: number; miraX?: number; miraY?: number }
@@ -242,6 +236,10 @@ export type EventoSimulacao =
   | { t: 'ultimateUsada'; tick: number; id: EntidadeId; ultimateId: string; acaoId: number }
   /** Ajuste de 24/10/2026 (D-091): a encarnação do Mago venceu. */
   | { t: 'encarnacaoAcabou'; tick: number; id: EntidadeId }
+  /** Marco 61 (12/12/2026, D-223): o Druida mudou de forma (corpo e doador null: humano). */
+  | { t: 'formaMudou'; tick: number; id: EntidadeId; corpo: Animal | null; doador: Animal | null; antes: Animal | null }
+  /** D-223: a Forma Primordial (a ultimate do Druida) começou ou acabou. */
+  | { t: 'giganteMudou'; tick: number; id: EntidadeId; gigante: boolean }
   /** Marco 24 (D-096): uma sinergia passiva agiu (a passiva geral ligada mudou a skill). */
   | { t: 'sinergiaPassiva'; tick: number; id: EntidadeId; sinergia: string }
   /** Marco 22 (D-090): o morto do Necromante longe demais voltou para o lado dele. */

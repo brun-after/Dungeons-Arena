@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { alvoOfensivoValido, fonteDaHabilidade } from '../../src/combat/acao';
 import { aplicarImpacto } from '../../src/combat/golpe';
-import { alcanceNoNivel, fatorDeVelocidade, movimentoAtivo, movimentosLiberados, noAr, parametros, postoDormente } from '../../src/combat/movimento-classe';
+import { alcanceNoNivel, atravessaCorpos, fatorDeVelocidade, movimentoAtivo, movimentosLiberados, noAr, parametros, postoDormente } from '../../src/combat/movimento-classe';
 import { velocidadeDeViagem } from '../../src/world/movimento';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { lerComando } from '../../src/arena/protocolo';
@@ -53,13 +53,11 @@ const golpear = (c: ReturnType<typeof cena>, alvo: Entidade, de: Entidade) => {
 describe('movimento da classe (D-164)', () => {
   it('três mecânicas por classe, todas no nível 1 (D-167); a de longa distância cobre 10 células no 1 e 20 no 100', () => {
     for (const classe of ['mago', 'arqueiro', 'guerreiro', 'necromante', 'aventureiro']) {
-      // D-188: no Aventureiro, só as montarias das feras (a troca, o Chamado e os golpes do X ficam de fora).
-      const todas = obter(CONTEUDO.movimentos.get(classe));
-      const lista = classe === 'aventureiro' ? todas.filter((m) => m.tipo === 'voo' || m.tipo === 'montaria') : todas;
-      // Marco 40 (14/11/2026): as três liberadas desde o nível 1 (D-167); as do Aventureiro são as dos companheiros.
+      const lista = obter(CONTEUDO.movimentos.get(classe));
+      // Marco 40 (14/11/2026): as três liberadas desde o nível 1 (D-167). Marco 61 (D-223): a do Druida é a Disparada.
       expect(lista.map((m) => m.nivel)).toEqual([1, 1, 1]);
       const longa = obter(lista[0]);
-      expect(['voo', 'tirolesa', 'salto', 'nevoa', 'montaria']).toContain(longa.tipo);
+      expect(['voo', 'tirolesa', 'salto', 'nevoa', 'marcha']).toContain(longa.tipo);
       // 15/11/2026: o salto parado cobre 5; a corrida ou a Arremetida somam `extensao` (o máximo continua 10 a 20).
       const extra = longa.tipo === 'salto' ? ctx.balance.movimentoClasse.salto.extensao : 0;
       expect(alcanceNoNivel(parametros(longa, 1), 1) + extra).toBe(10);
@@ -199,33 +197,47 @@ describe('movimento da classe (D-164)', () => {
     expect(veloz(true)).toBeLessThan(corrida * 1.5);
   });
 
-  it('D-188: o lobo leva a +60% e o urso a +30%, e ser atingido não tira a velocidade (o limite é o fôlego)', () => {
+  // Marco 61 (12/12/2026, D-223): os três movimentos do Druida são os mesmos em qualquer forma; a forma ajusta um pouco.
+  it('a Disparada do Druida: o lobo corre mais; a bola do tatu atravessa e atropela uma vez cada', () => {
+    const humano = cena('aventureiro');
+    humano.passo([{ t: 'movimentoClasse' }]);
+    expect(modo(humano.j)).toBe('marcha');
+    const base = fatorDeVelocidade(ctx, humano.j);
     const lobo = cena('aventureiro');
-    obter(lobo.j.bolsa).pet = 'lobo';
+    lobo.j.formaCorpo = 'lobo';
     lobo.passo([{ t: 'movimentoClasse' }]);
-    expect(modo(lobo.j)).toBe('montado');
-    expect(fatorDeVelocidade(ctx, lobo.j)).toBeCloseTo(1.6);
-    golpear(lobo, lobo.j, lobo.orc(3, 5));
-    expect(fatorDeVelocidade(ctx, lobo.j)).toBeCloseTo(1.6);
+    expect(fatorDeVelocidade(ctx, lobo.j)).toBeGreaterThan(base);
 
-    const urso = cena('aventureiro', 25);
-    obter(urso.j.bolsa).pet = 'urso';
-    urso.passo([{ t: 'movimentoClasse' }]);
-    golpear(urso, urso.j, urso.orc(3, 5));
-    expect(fatorDeVelocidade(ctx, urso.j)).toBeCloseTo(1.3);
+    const tatu = cena('aventureiro');
+    tatu.j.formaCorpo = 'tatu';
+    tatu.passo([{ t: 'movimentoClasse' }]);
+    expect(atravessaCorpos(tatu.j)).toBe(true);
+    const o = tatu.orc(2, 5);
+    const hp = o.hp;
+    tatu.passo([], 200);
+    tatu.passo([], 200);
+    expect(o.hp).toBeLessThan(hp);
+    expect(tatu.j.movimentoClasse?.modo?.atingidos).toEqual([o.id]);
   });
 
-  it('o movimento do Aventureiro é o do companheiro ativo: o falcão o leva voando; o G não troca; trocar de companheiro encerra', () => {
-    const c = cena('aventureiro');
-    expect(movimentoAtivo(ctx, c.j)?.id).toBe('falcao_carrega');
-    c.passo([{ t: 'trocarMovimento' }]);
-    expect(movimentoAtivo(ctx, c.j)?.id).toBe('falcao_carrega');
-    c.passo([{ t: 'movimentoClasse' }]);
-    expect(modo(c.j)).toBe('voo');
-    obter(c.j.bolsa).pet = 'urso';
-    expect(movimentoAtivo(ctx, c.j)?.id).toBe('urso');
-    c.passo([], 100);
-    expect(modo(c.j)).toBeUndefined();
+  it('a Esquiva desvia e dá um instante sem dano; o tatu fechado aguenta mais', () => {
+    const humano = cena('aventureiro');
+    humano.passo([{ t: 'movimentoClasse', botao: 2, dx: 1, dy: 0 }]);
+    const imune = obter(humano.j.efeitos.find((f) => f.tipo === 'imune_dano'));
+    const tatu = cena('aventureiro');
+    tatu.j.formaCorpo = 'tatu';
+    tatu.passo([{ t: 'movimentoClasse', botao: 2, dx: 1, dy: 0 }]);
+    const fechado = obter(tatu.j.efeitos.find((f) => f.tipo === 'imune_dano'));
+    expect(fechado.ateTick - tatu.estado.tick).toBeGreaterThan(imune.ateTick - humano.estado.tick);
+    expect(humano.j.x).toBeGreaterThan(2);
+  });
+
+  it('o Salto da revoada se desfaz e se refaz na queda (sem voo pelo caminho)', () => {
+    const r = cena('aventureiro');
+    r.j.formaCorpo = 'revoada';
+    r.passo([{ t: 'movimentoClasse', botao: 1, dx: 1, dy: 0 }]);
+    expect(r.j.x).toBeGreaterThan(2);
+    expect(modo(r.j)).toBeUndefined();
   });
 
   it('a Forma de Névoa deixa intocável; o clone copia o estado; a rede aceita os comandos', () => {

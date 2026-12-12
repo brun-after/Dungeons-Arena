@@ -95,21 +95,19 @@ export const MECANICAS = {
     suporte: [{ t: 'suporteHerdaEncarnacao' }],
   },
   aventureiro: {
-    tecnica: [{ t: 'falcaoGolpeiaComGeral', familia: 'tecnica', pct: 40, dobra: true }],
+    // Marco 61 (D-223): o Druida em forma (`forma`: a entrada; `fera`: os golpes de animal; `garras`: a cura delas).
+    tecnica: [{ t: 'feraGolpeiaComGeral', familia: 'tecnica', pct: 40, dobra: true }],
     arcana: [
-      { t: 'falcaoGolpeiaComGeral', habilidade: 'seta_arcana', pct: 30, dobra: true },
-      { t: 'falcaoGolpeiaComGeral', habilidade: 'explosao', pct: 30, dobra: true },
+      { t: 'feraGolpeiaComGeral', habilidade: 'seta_arcana', pct: 30, dobra: true },
+      { t: 'feraGolpeiaComGeral', habilidade: 'explosao', pct: 30, dobra: true },
     ],
-    suporte: [{ t: 'escudoNoFalcao', pct: 25, dobra: true }],
-    fogo: [{ t: 'habilidadeAplica', habilidade: 'mergulho', efeito: ef.queima(3, 3), dobra: true }],
-    veneno: [
-      { t: 'habilidadeAplica', habilidade: 'garras_cegantes', efeito: ef.envenena(2, 4), dobra: true },
-      { t: 'habilidadeAplica', habilidade: 'presa_dupla', efeito: ef.envenena(2, 4), dobra: true },
-    ],
-    terra: [{ t: 'habilidadeAplica', habilidade: 'mergulho', raio: 1, efeito: ef.atordoa(0.5) }],
-    sombra: [{ t: 'falcaoCritico', valor: 16, ms: 4000 }],
-    sagrado: [{ t: 'habilidadeCuraAliados', habilidade: 'retorno_ao_punho', raio: 2, pct: 100 }],
-    psiquico: [{ t: 'habilidadeAplica', habilidade: 'grito_do_falcao', efeito: ef.silencia(0.5) }],
+    suporte: [{ t: 'escudoNaFera', pct: 25, dobra: true }],
+    fogo: [{ t: 'habilidadeAplica', habilidade: 'forma', efeito: ef.queima(3, 3), dobra: true }],
+    veneno: [{ t: 'habilidadeAplica', habilidade: 'fera', efeito: ef.envenena(2, 4), dobra: true }],
+    terra: [{ t: 'habilidadeAplica', habilidade: 'forma', raio: 1, efeito: ef.atordoa(0.5) }],
+    sombra: [{ t: 'feraCritico', valor: 16, ms: 4000 }],
+    sagrado: [{ t: 'habilidadeCuraAliados', habilidade: 'garras', raio: 2, pct: 100 }],
+    psiquico: [{ t: 'habilidadeAplica', habilidade: 'forma', efeito: ef.silencia(0.5) }],
   },
 };
 
@@ -136,9 +134,9 @@ export const MECANICAS_VERTENTES = {
     { t: 'contaComoElemento', habilidade: 'agulha_mental' },
   ],
   geomante: [{ t: 'duplaDuracao', habilidade: 'lava', pct: 100 }, { t: 'magiaChao', habilidade: 'lava', efeito: ef.enraiza(0.5), ms: 3000 }],
-  druida: [{ t: 'falcaoGuardiao', ms: 4000 }],
-  rapina: [{ t: 'falcaoGolpeiaComGeral', familia: 'tecnica', pct: 100, ms: 4000 }],
-  tempestuoso: [{ t: 'falcaoGolpeiaComGeral', habilidade: 'magico', pct: 50, efeito: ef.silencia(0.5) }],
+  druida: [{ t: 'feraGuardia', ms: 4000 }],
+  rapina: [{ t: 'feraGolpeiaComGeral', familia: 'tecnica', pct: 100, ms: 4000 }],
+  tempestuoso: [{ t: 'feraGolpeiaComGeral', habilidade: 'magico', pct: 50, efeito: ef.silencia(0.5) }],
   sentinela: [{ t: 'escudoParadoComMira', raio: 2, ms: 1000, efeito: ef.escudoAc(4, 12, 2), quando: 'parado' }],
 };
 

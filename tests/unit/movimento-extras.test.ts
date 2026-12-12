@@ -1,9 +1,8 @@
 // Marco 40 (14/11/2026, D-168): o que as mecânicas fazem além de mover — a névoa que reúne os servos, o Acelerar, a
 // Âncora com o eco, os marcos elementais (a queda do salto, a armadilha do recuo, os tiros na corda), a Arremetida no ponto
-// mirado e o companheiro do Aventureiro que precisa estar perto e fica onde a viagem acabou.
+// mirado e (marco 61) a Disparada do Druida no nível 30.
 import { describe, expect, it } from 'vitest';
 import { movimentoAtivo } from '../../src/combat/movimento-classe';
-import { petDoCompanheiro } from '../../src/combat/pets';
 import type { Comando } from '../../src/core/comandos';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -171,27 +170,11 @@ describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
     expect(c.eventos.some((e) => e.t === 'acaoIniciada' && e.atorId === 'j')).toBe(true);
   });
 
-  it('o Aventureiro só monta com o companheiro perto; ao descer, o companheiro fica onde a viagem acabou e, no 30, carrega a descarga', () => {
+  // Marco 61 (D-223): no nível 30, a Disparada do Druida leva a ponta do eneágono dele (a terra, a padrão).
+  it('no nível 30, a Disparada do Druida leva a ponta dele', () => {
     const c = cena('aventureiro', 30);
-    obter(c.j.bolsa).pet = 'lobo';
-    c.passo([], 200);
-    const lobo = obter(c.estado.entidades.find((e) => e.invocacao?.donoId === 'j' && petDoCompanheiro(e) === 'lobo'));
-    posicionar(lobo, 11, 8);
     c.passo([{ t: 'movimentoClasse' }]);
-    expect(modo(c.j)).toBeUndefined();
-    expect(c.eventos.some((e) => e.t === 'movimentoClasse' && e.motivo === 'longe')).toBe(true);
-    posicionar(lobo, 3, 5);
-    c.passo([{ t: 'movimentoClasse' }]);
-    expect(modo(c.j)).toBe('montado');
-    c.passo([{ t: 'mover', dir: 'E', dx: 1000, dy: 0 }], 500);
-    c.passo([{ t: 'mover', dir: 'parado' }]);
-    expect(dist(lobo, c.j)).toBeLessThan(0.5);
-    expect(lobo.olhando).toBe('E');
-    c.passo([{ t: 'movimentoClasse' }]);
-    expect(modo(c.j)).toBeUndefined();
-    const onde = { x: lobo.x, y: lobo.y };
-    c.passo([], 100);
-    expect(Math.abs(lobo.x - onde.x)).toBeLessThanOrEqual(1);
-    expect(lobo.invocacao?.descarga).toMatchObject({ ponta: 'terra', golpes: ctx.balance.movimentoClasse.descarga.golpes });
+    expect(modo(c.j)).toBe('marcha');
+    expect(c.j.movimentoClasse?.modo?.ponta).toBeDefined();
   });
 });

@@ -1,4 +1,5 @@
 import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario, prepararGestoDoBestiario } from './vfx/resultados-bestiario';
+import type { Animal } from '../combat/druida/dados';
 import { armadilhaDoBestiario } from './bestiario-chao';
 import { sinalDoEstado } from './estados-bestiario';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
@@ -25,7 +26,6 @@ import { vooDeMateria } from './materia-em-voo';
 // Marco 59 (06/12/2026, D-214): a ultimate é um espetáculo só (render/vfx/ultimates): o círculo de conjuração e o
 // roteiro dela começam no `acaoIniciada`, com os tempos das etapas da skill compilada.
 
-import { emissorDaHabilidade } from '../combat/acao';
 import { efeitoDaPostura } from '../combat/posturas-elementais';
 import { fecharArmadilhaDeCaca } from './vfx/familias/combate';
 import { areaVoa } from '../combat/entrega/tipos';
@@ -80,7 +80,7 @@ const ASSINATURA_DA_ARMADILHA: Readonly<Record<Elemento, AssinaturaVisual>> = {
 };
 
 // Estas chegadas já mostram os servos, garras ou mãos de osso (as da ultimate, o roteiro dela; marco 59).
-const INVOCACOES_COM_CHEGADA = new Set(['levante_profano', 'tempestade_de_penas']);
+const INVOCACOES_COM_CHEGADA = new Set(['levante_profano']);
 
 const INTERVALO_CONJURACAO_MS = 120;
 const INTERVALO_RASTRO_MS = 30;
@@ -112,7 +112,6 @@ const ENCARNACAO: Record<ElementoEncarnado, { textura: NomeTextura; cor: number 
   sagrado: { textura: 'runa2', cor: 0xf7dc6f },
 };
 const COR_MIRA = 0xf9e79f;
-const COR_PENAS = 0xc8a165;
 
 export interface OpcoesEfeitos {
   /** Ajuste de 15/10/2026: a fase, para as células da área (linha para na parede). */
@@ -140,6 +139,8 @@ export interface OpcoesEfeitos {
   comum?: (habilidadeId: string) => { nucleo: string; trocar: boolean } | null;
   /** D-174 (14/11/2026): o estilo mais forte e a afinidade dominante de quem lança (render/perfil-visual.ts). */
   perfilVisual?: (atorId: string) => PerfilVisual | null;
+  /** Marco 61 (D-223): o animal que a Forma Primordial de quem lança deixa gigante (combat/druida/gigante.ts). */
+  formaPrimordial?: (e: Entidade) => Animal | null;
 }
 
 /** D-194: o intervalo entre dois acertos inteiros da mesma entrega no mesmo alvo. */
@@ -179,13 +180,6 @@ export class EfeitosDeHabilidade {
       if (e && this.o.visivel?.(e, st.entidades.find(local => local.id === this.o.idLocal), st.tick) === false) return null;
       return e ? { x: e.x, y: e.y } : (this.posicoes.get(id) ?? null);
     };
-    // Marco 22 (D-089): a habilidade do Aventureiro (que não o básico) parte do falcão.
-    const quemLanca = (atorId: string, chave: string): string => {
-      const st = estado();
-      const h = this.o.habilidades(chave);
-      const dono = st.entidades.find((e) => e.id === atorId);
-      return h && dono ? emissorDaHabilidade(st, dono, h).id : atorId;
-    };
     ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
       const h = this.o.habilidades(ev.chave);
@@ -206,7 +200,8 @@ export class EfeitosDeHabilidade {
     });
     bus.on('acaoIniciada', (ev) => {
       const h = this.o.habilidades(ev.chave);
-      const lancador = h?.fenomeno ? ev.atorId : quemLanca(ev.atorId, ev.chave);
+      // Marco 61 (D-223): toda habilidade parte de quem a lança (o falcão do Aventureiro saiu com o Druida).
+      const lancador = ev.atorId;
       const ator = pos(lancador);
       if (this.skillDaAcao.size > 64) this.skillDaAcao.clear();
       this.skillDaAcao.set(ev.acaoId, ev.chave);
@@ -222,10 +217,14 @@ export class EfeitosDeHabilidade {
         const origem = () => this.posicoes.get(lancador) ?? ator;
         // 06/12/2026 (D-215): a ultimate mirada no círculo escolhido do Alquimista fica nele: só o círculo de conjuração.
         const st = estado();
-        const alq = st.entidades.find((e) => e.id === ev.atorId)?.alquimia;
+        const quem = st.entidades.find((e) => e.id === ev.atorId);
+        const alq = quem?.alquimia;
+        // Marco 61 (D-223): a Forma Primordial cresce o animal da forma (ou o que a ultimate vai despertar).
+        const corpo = quem ? (this.o.formaPrimordial?.(quem) ?? null) : null;
+        const forma = corpo && quem ? { corpo, doador: quem.formaCorpo ? (quem.formaDoador ?? null) : null } : null;
         const noCirculo = alq?.ultimateNoCirculo !== undefined || (st.circulos?.some((c) => c.id === alq?.alvoCirculo && c.x === ev.alvoX && c.y === ev.alvoY) ?? false);
         this.o.diretor.ultimate(ultimate.id, (c, reduzido) => montarPalco({ c, h, ultimate, atorId: lancador, origem, inicio: ator,
-          mira: { x: ev.alvoX, y: ev.alvoY }, conjuraMs: (ev.lancamentoTick - ev.tick) * DT_MS, estilos: perfil?.estilos ?? [], cor: visualDe(h).cor }, reduzido),
+          mira: { x: ev.alvoX, y: ev.alvoY }, conjuraMs: (ev.lancamentoTick - ev.tick) * DT_MS, estilos: perfil?.estilos ?? [], cor: visualDe(h).cor, forma }, reduzido),
         perfil?.dominante ?? null, noCirculo);
       }
       const chuvaDeCinzas=h.tags.includes('gerada') && h.elemento==='fogo' && h.tipoArea==='quadrado';
@@ -250,11 +249,11 @@ export class EfeitosDeHabilidade {
       const alvo = pos(ev.alvoId);
       if (h?.id === 'contragolpe' && ev.fonteId === ev.alvoId) return;
       if (!h || !alvo || ev.giroDaArma || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
-      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || impactoDeArqueiro(h.id)) return;
+      if (ev.falha || ev.imune || ev.absorveu || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || impactoDeArqueiro(h.id)) return;
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
-      const emissor = quemLanca(ev.fonteId, ev.chave);
+      const emissor = ev.fonteId;
       const visivel = pos(ev.saltoDeId ?? emissor);
       const fonte = !ev.saltoDeId && emissor !== ev.fonteId && visivel ? this.posicoes.get(emissor) ?? visivel : visivel;
       // Marco 26 (D-124): a assinatura desenha o acerto (silhueta, matéria, marca e o toque da variante). O golpe de
@@ -308,7 +307,6 @@ export class EfeitosDeHabilidade {
         if (ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
         return;
       }
-      if (ev.habilidadeId === 'vigia' && !ev.protegido) return;
       const material = materialDaArmadilha(ev);
       if (!ev.protegido && ev.habilidadeId && ehArmadilhaDeLivro(ev.habilidadeId) && material) {
         if (ev.habilidadeId === 'armadilha_fisico') {
@@ -346,7 +344,7 @@ export class EfeitosDeHabilidade {
     });
     // D-173 (14/11/2026): os gestos das reações, das ressonâncias e dos combos de papel e assinados.
     ligarGestos(bus, this.o.diretor, pos);
-    ligarResultadosDeClasse(bus, estado, this.o.diretor, this.o.habilidades, pos, this.o.idLocal);
+    ligarResultadosDeClasse(bus, estado, this.o.diretor, this.o.habilidades, pos);
     bus.on('morreu', (ev) => {
       const e = estado().entidades.find((x) => x.id === ev.id);
       const p = pos(ev.id);
@@ -390,9 +388,6 @@ export class EfeitosDeHabilidade {
         this.carregados.add(ev.projetilId);
         this.carregadoDe = null;
       }
-      const falcao = estado().entidades.find((x) => !x.morto && x.invocacao?.companheiro === true && x.invocacao.donoId === ev.donoId);
-      const p = falcao?.preset === 'falcao_companheiro' && quemLanca(ev.donoId, ev.chave) === falcao.id ? pos(falcao.id) : null;
-      if (p) this.o.particulas.emitir('vento', p.x, p.y, COR_PENAS);
       this.guardarChegada(ev.projetilId, ev.chave, ev.donoId, ev.acaoId, estado());
     });
     bus.on('projetilFim', (ev) => {
@@ -533,7 +528,7 @@ export class EfeitosDeHabilidade {
    */
   private guardarChegada(projetilId: number, chave: string, atorId: string, acaoId: number, estado: EstadoJogo): void {
     const h = this.o.habilidades(chave);
-    if (!h?.entrega || chegadaDeClasse(h.id) || h.id === 'vigia' || h.politicaImpacto !== 'area' || !areaVoa(h.entrega) || h.entrega.corpo === 'graos') return;
+    if (!h?.entrega || chegadaDeClasse(h.id) || h.politicaImpacto !== 'area' || !areaVoa(h.entrega) || h.entrega.corpo === 'graos') return;
     const p = estado.projeteis.find((x) => x.id === projetilId);
     if (!p?.rota || p.traz || p.perm || h.tags.includes('gerada') || h.id === 'prisao_terra') return;
     if (this.chegadas.size > 64) this.chegadas.clear();

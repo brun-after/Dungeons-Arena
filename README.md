@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.75 · **Data:** 06/12/2026
+**Versão do documento:** 3.76 · **Data:** 12/12/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.76 (12/12/2026)**: marco 61: o Druida no lugar do Aventureiro, com sete formas, quimeras e a Forma Primordial (D-223).
 > - **3.75 (06/12/2026)**: o painel Acampamentos, o Portal temporário só dos aliados, o filtro de loot com a lista de loots próximos e o NPC que não serve de fazenda (D-218).
 > - **3.74 (06/12/2026)**: marco 59: as ultimates próprias de cada classe, uma por par de skills (D-214).
 > - **3.73 (05/12/2026)**: marco 60: o Alquimista, sexta classe, com os círculos de transmutação (D-215).
@@ -395,6 +396,27 @@ formas novas (a bola de fogo em parábola, o trovão do céu, o sopro gélido em
 aterrorizado (foge), iludido (as skills caem nele mesmo) ou sem visão (ninguém é alvo; na tela, os outros somem).
 
 Detalhes em D-194 e D-195.
+
+### Marco 61 — o Druida (12/12/2026)
+
+O Aventureiro vira o **Druida**: em vez de mandar em feras, ele vira a fera.
+
+- **Sete formas.** Falcão, lobo, urso, sapo gigante, tatu, revoada de corvos e cervo; duas na barra.
+  - Apertar vira o animal com um golpe de entrada.
+  - Apertar de novo volta a humano.
+  - A recarga começa quando a forma sai.
+- **Quimeras.** Com as duas, o Druida vira uma quimera humanoide.
+  - O primeiro animal é o corpo (a cabeça, a postura e os golpes) e o segundo doa uma peça grande: asas, juba, um braço
+    de urso, pernas de sapo, couraça, manto de corvos ou galhada.
+  - São 42, cada uma com nome: Lobisomem de braço de urso, Harpia couraçada...
+- **O apetrecho de garras.** Corpo a corpo, cura ao bater e ao trocar de forma. Na quimera, vai na boca, nos pés, na
+  língua, na carapaça, com os corvos ou na galhada.
+- **Forma Primordial.** A ultimate única da classe deixa a forma atual humanoide e gigante.
+- **Movimento.** Disparada, Salto e Esquiva, com um ajuste por forma.
+- **Tudo vale em forma:** skills gerais, itens e efeitos do equipamento.
+- **Saves antigos.** As armas e os itens do Aventureiro antigo continuam no jogo, e as skills antigas viram as formas.
+
+Guia em [docs/DRUIDA.md](docs/DRUIDA.md); detalhes em D-223.
 
 ### Marco 60 — o Alquimista (05/12/2026)
 

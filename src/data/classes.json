@@ -5,26 +5,26 @@
       "id": "aventureiro",
       "runaPadrao": "terra",
       "poderPct": 60,
-      "nome": "Aventureiro",
-      "hpBase": 60,
-      "defesa": 2,
+      "nome": "Druida",
+      "hpBase": 47,
+      "defesa": 3,
       "classe": "corpo_a_corpo",
       "atributos": {
         "vontade": 13,
         "destreza": 10,
-        "constituicao": 10,
-        "inteligencia": 13,
+        "constituicao": 12,
+        "inteligencia": 11,
         "sabedoria": 10,
         "carisma": 10
       },
-      "ataqueBasico": "bumerangue",
+      "ataqueBasico": "garras_basico_ferro",
       "itensIniciais": [
         {
           "id": "pocao_vida",
           "qtd": 2
         }
       ],
-      "armaInicial": "bumerangue_madeira",
+      "armaInicial": "garras_de_ferro",
       "modelo": "aventureiro",
       "descricao": "classe.aventureiro.descricao",
       "afinidades": [
@@ -34,23 +34,32 @@
         }
       ],
       "exclusivas": [
-        "grito_do_falcao",
-        "mergulho",
-        "garras_cegantes",
-        "vigia",
-        "rasante",
-        "tempestade_de_penas",
-        "retorno_ao_punho"
+        "forma_lobo",
+        "forma_urso",
+        "forma_falcao",
+        "forma_sapo",
+        "forma_tatu",
+        "forma_revoada",
+        "forma_cervo"
       ],
       "iniciais": [
-        "mergulho",
-        "grito_do_falcao"
+        "forma_lobo",
+        "forma_urso"
       ],
       "geralInicial": "cura_sagrado",
       "saidas": [
         "presa_dupla",
         "troca_de_companheiro"
-      ]
+      ],
+      "renomeadas": {
+        "mergulho": "forma_falcao",
+        "grito_do_falcao": "forma_lobo",
+        "garras_cegantes": "forma_urso",
+        "vigia": "forma_sapo",
+        "rasante": "forma_tatu",
+        "tempestade_de_penas": "forma_revoada",
+        "retorno_ao_punho": "forma_cervo"
+      }
     },
     {
       "id": "guerreiro",

@@ -824,8 +824,12 @@
       ],
       "melhorias": [
         {
-          "chave": "falcao",
+          "chave": "feras",
           "porDegrau": 2.5
+        },
+        {
+          "chave": "recargaFormaPct",
+          "porDegrau": 1.5
         },
         {
           "chave": "matilhaPct",
@@ -860,7 +864,7 @@
       },
       "melhorias": [
         {
-          "chave": "falcao",
+          "chave": "feras",
           "porDegrau": 1.5
         },
         {
@@ -901,7 +905,7 @@
       },
       "melhorias": [
         {
-          "chave": "falcao",
+          "chave": "feras",
           "porDegrau": 3.0
         }
       ]
@@ -931,6 +935,14 @@
         {
           "chave": "pergaminho",
           "porDegrau": 2.5
+        },
+        {
+          "chave": "garrasCuraPct",
+          "porDegrau": 2.5
+        },
+        {
+          "chave": "quimeraDefesaPct",
+          "porDegrau": 1
         }
       ]
     },

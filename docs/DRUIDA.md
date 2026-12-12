@@ -1,0 +1,166 @@
+# O Druida
+
+**Versão:** 1.0 · **Data:** 12/12/2026
+
+> **Histórico**
+> - **1.0 (12/12/2026)**: primeira versão, marco 61 (D-223). O Aventureiro vira o Druida.
+
+O Druida é a classe que antes se chamava Aventureiro. Ele não manda em feras: ele **vira** a fera. O id técnico
+continua `aventureiro` (saves, banco, certificado e os arquivos de dados), como o `dungeons-arena` ficou no nome do
+jogo. A decisão e o motivo estão em [D-223](DECISOES.md).
+
+## As formas
+
+São **sete skills de classe**, uma por animal: **falcão, lobo, urso, sapo gigante, tatu, revoada de corvos e cervo**.
+Duas ficam na barra (teclas 1 e 2), e a dupla é a decisão de build. As iniciais são o lobo e o urso; as outras vêm dos
+livros da classe.
+
+| Você está | Aperta A | Aperta B |
+|---|---|---|
+| Humano | vira A, com o golpe de entrada | vira B, com o golpe de entrada |
+| A | volta a humano | quimera A+B, com o golpe de entrada |
+| B | quimera B+A | volta a humano |
+| Quimera A+B | tira A e fica B | tira B e fica A |
+
+- **A recarga começa quando a forma sai.** Enquanto a forma está vestida, a skill dela fica acesa na barra, e a HUD
+  mostra o nome da forma ao lado da vida.
+- **A ordem importa.** O primeiro animal é o **corpo**: dá a cabeça, a postura, os golpes, os ajustes e a pegada da
+  arma. O segundo **doa** uma peça e o golpe dela, a `doadorPct` (60%) do efeito. É a mesma filosofia da fusão e das
+  ultimates (D-214): um conduz, o outro doa, nunca a soma. São 42 quimeras.
+- **Quimera chama atenção.** Ela recebe `danoRecebidoPct` (15%) a mais de dano; o estilo Sobrevivente tira parte disso.
+- **Tudo vale em forma.** As skills gerais (teclas 3 a 6), os itens e os consumíveis funcionam em qualquer forma. No
+  animal puro, a armadura e a arma somem da tela, mas os atributos e os efeitos continuam.
+
+Os números ficam em `src/data/druida.json` (os animais) e em `balance.ajustesClasses.aventureiro.druida`. O núcleo fica
+em `src/combat/druida/`: `formas.ts` (a tabela acima e a recarga), `entrada.ts`, `basico-forma.ts`, `garras.ts` e
+`gigante.ts`. As skills saem de `tools/druida/main.mjs` (`node tools/druida/main.mjs .`).
+
+### Os animais
+
+| Animal | Ajustes | Pegada das garras na quimera |
+|---|---|---|
+| Falcão | +25% velocidade, voa pelo relevo, −20% defesa | esporas nos pés |
+| Lobo | +20% velocidade | lâminas na boca |
+| Urso | +40% defesa, −20% dano recebido, mais lento | nas mãos (o único que empunha) |
+| Sapo gigante | nada sem perder o passo | lâmina na ponta da língua |
+| Tatu | +60% defesa | lâminas na carapaça |
+| Revoada de corvos | −15% dano recebido | levadas pelos corvos |
+| Cervo | +15% velocidade | amarradas na galhada |
+
+### O básico
+
+- **Humano:** bate com as garras.
+- **Animal:** alterna os três golpes dele.
+- **Quimera:** a arma, pela pegada do corpo; depois o golpe natural do corpo; depois o golpe da peça doada.
+
+## A arma: o apetrecho de garras
+
+A família `garras` tem cura própria. O Druida se cura ao bater (`curaAoBaterPct`, 6%) e ao trocar de forma
+(`curaAoTrocarPct`, 4%). O estilo Sobrevivente aumenta essa cura. Quem pega as garras emprestado de outra classe cura
+menos.
+
+Há nove desenhos: ferro, serrilha, ossada, espinheiro, gêmeas, raizame, presa, rochedo e vendaval. O modelo 3D de cada
+um está em `render/vivos/armas-garras.ts`.
+
+**As armas e os itens do Aventureiro antigo continuam no jogo.** Os arremessáveis, os pergaminhos e as peças de classe
+seguem como itens e drops.
+
+## A ultimate: Forma Primordial
+
+Uma só para a classe (a exceção à ultimate por par, D-214). Ela abre no círculo de conjuração, com o espetáculo mínimo
+e o instante sem dano de toda ultimate. Depois, a forma atual fica **humanoide e gigante** por um tempo (escala
+`primordial.escala`, 2,4×).
+
+| Forma | Vira | O que ganha |
+|---|---|---|
+| Lobo | lobisomem | rastro de garras que sangra, uivo que apavora |
+| Urso | homem-urso | passo que treme e atordoa |
+| Falcão | harpia | batida de asa que empurra |
+| Sapo | homem-sapo | lama que atola |
+| Tatu | colosso de placas | sulco que fere |
+| Revoada | homem-corvo | nuvem que cega |
+| Cervo | senhor da galhada | flores que curam |
+
+- **Em quimera:** o efeito do corpo inteiro, e o do doador mais espaçado (`doadorIntervaloMult`).
+- **Em humano:** a última forma usada; sem nenhuma, a da tecla 1.
+- **O visual:** o roteiro está em `render/vfx/ultimates/roteiros-aventureiro.ts`. A matéria do animal sobe, a coroa de
+  espinhos se fecha e a fera desperta com o gesto dela.
+
+## O movimento
+
+Três movimentos fixos, iguais em todos os estados:
+
+- **Shift, Disparada:** corre bem mais rápido.
+- **V, Salto:** salta ao ponto mirado e atordoa na queda.
+- **X, Esquiva:** um desvio curto com um instante sem dano.
+
+A forma muda a animação e no máximo um ajuste (`druida.json → movimento`):
+
+| Forma | Ajuste |
+|---|---|
+| Lobo | corre mais e cai em bote que sangra |
+| Urso | fica firme e faz o chão tremer |
+| Falcão | atravessa os corpos e plana por cima do muro alto |
+| Sapo | não perde o passo na água e salta o muro alto |
+| Tatu | vira bola, atropela e quica |
+| Revoada | se desfaz e se refaz no Salto |
+| Cervo | apressa e cura os aliados |
+
+## A aparência
+
+- **O animal puro** é de geometria, sem equipamento (`render/vivos/druida/animais.ts` e `feras-vivas.ts`). O atlas de
+  reserva sem GPU é `forma_<animal>` (`tools/sprites`).
+- **A quimera e o gigante** usam o rig do Druida humano, montados por `render/vivos/druida/quimera.ts`:
+  - a **postura** do corpo vai nos clipes (`ossos.ts`): o lobo inclinado, o urso corcunda e largo, o sapo agachado, o
+    cervo alto;
+  - a **cabeça inteira** do animal (`cabecas.ts`) e o **corpo** dele (`corpos.ts`): pelo, penas ou placas nos braços e
+    nas pernas, mãos em garras, membranas ou cascos, os pés e a cauda;
+  - a **peça doada**, grande (`pecas-doadas.ts`): asas inteiras, juba e cauda, um braço de urso enorme, pernas de sapo
+    e papo, couraça, manto de corvos, galhada;
+  - a **pegada das garras** (`pecas-doadas.ts`).
+- **A armadura** fica só no peito e na capa; a cabeça, os braços e as pernas são do animal. A frente do rig sai dos pés
+  (`frente.ts`).
+- **A chave do modelo** vem de `modelo-da-forma.ts`: `forma:<animal>`, `quimera:<corpo>:<doador>`, e
+  `quimera:<corpo>:` para o gigante.
+- **A skin Mágico:** o animal e a quimera ganham a cartola (sufixo `:magico`), e a troca de forma estoura em fumaça
+  de palco com pombos (`render/troca-do-magico.ts`).
+
+Para conferir tudo de uma vez, abra a página de conferência:
+
+```
+?bench=druida[&corpo=<animal>][&estado=golpe][&giro=-0.42][&lado=180][&vestir=0..5][&magico]
+```
+
+Ela mostra o humano, as sete formas, os sete gigantes e as 42 quimeras no retrato do palco vivo (o mesmo dos menus).
+
+## Nomes
+
+| Corpo | Nome | Peça doada | Epíteto |
+|---|---|---|---|
+| Falcão | Harpia | Falcão | alado |
+| Lobo | Lobisomem | Lobo | de crina |
+| Urso | Homem-urso | Urso | de braço de urso |
+| Sapo | Homem-sapo | Sapo | saltador |
+| Tatu | Colosso de placas | Tatu | couraçado |
+| Revoada | Homem-corvo | Revoada | de manto negro |
+| Cervo | Senhor da galhada | Cervo | de galhada |
+
+O nome da quimera é o do corpo com o epíteto do doador, por exemplo "Lobisomem de braço de urso". Na Forma Primordial
+ganha "primordial". Os textos ficam em `src/i18n/pt-BR-movimento.ts`.
+
+## Saves antigos
+
+O save vai para a versão 34 (`save/migracao-61.ts`):
+
+- **Saem** as feras, o pet, a caça marcada e os modos de montaria.
+- **As skills e os livros antigos** viram as formas, um para um, mantendo o rank (`classes.json → renomeadas`):
+
+| Antes | Depois |
+|---|---|
+| mergulho | falcão |
+| grito do falcão | lobo |
+| garras cegantes | urso |
+| vigia | sapo |
+| rasante | tatu |
+| tempestade de penas | revoada |
+| retorno ao punho | cervo |

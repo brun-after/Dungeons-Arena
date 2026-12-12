@@ -6,13 +6,9 @@
 //   protetor  -> só quem ameaça o dono, a até 3 células dele, sem se afastar mais que isso do dono;
 //   curador   -> não ataca: cura o dono pelo dispatcher, com recarga própria;
 //   isca      -> imóvel.
-//   companheiro (marco 22, D-089) -> o falcão do Aventureiro: não ataca; IA própria em ia-falcao.ts (D-091).
 // Ao engajar, a invocação fica em `perseguindo` (a regeneração enxerga o perigo).
 
-import { ehVeiculo, naNevoaDoDono, postoDormente } from '../combat/movimento-classe';
-import { cacaDoPet, companheiroCansado, petDoCompanheiro } from '../combat/pets';
-import { gastarFolego, gastoDoGolpe } from '../combat/feras';
-import { ritmoDoCompanheiro } from '../combat/pets-estilos';
+import { naNevoaDoDono, postoDormente } from '../combat/movimento-classe';
 import { alvoOfensivoValido, iniciarAcao, prioridadeDeAlvo } from '../combat/acao';
 import { aplicarEfeito } from '../combat/efeitos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
@@ -28,7 +24,6 @@ import { temTronco } from '../world/troncos';
 import { pararMovimento, planejarCaminho } from '../world/movimento';
 import { emPasso, vivo, type Entidade, type EstadoIa } from './entidade';
 import type { PresetInvocacao, PresetInimigo } from './presets';
-import { processarFalcao } from './ia-falcao';
 
 const chaveCura = (id: string) => `${id}_cura_invocacao`;
 
@@ -79,7 +74,7 @@ const VIZINHAS: readonly (readonly [number, number])[] = [[-1, 0], [1, 0], [0, -
 function irmas(estado: EstadoJogo, e: Entidade): Entidade[] {
   const dono = e.invocacao?.donoId;
   if (!dono) return [];
-  return estado.entidades.filter((x) => vivo(x) && x.invocacao?.donoId === dono && !x.invocacao.companheiro).sort((a, b) => (a.id < b.id ? -1 : 1));
+  return estado.entidades.filter((x) => vivo(x) && x.invocacao?.donoId === dono).sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
 /** A célula da vez em volta de `centro`, a partir do índice de `e` entre as irmãs, pulando paredes e irmãs. */
@@ -137,14 +132,8 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   const dono = buscarEntidade(estado, inv.donoId);
   if (inv.comportamento === 'isca') return;
   // Marco 40 (13/11/2026, D-164): o servo do Posto dos Mortos espera parado. D-168: o servo na névoa vai com o
-  // Necromante (o núcleo o leva, sem lutar) e o companheiro que é o veículo do dono vai com ele.
+  // Necromante (o núcleo o leva, sem lutar).
   if (postoDormente(estado, ctx, e) || naNevoaDoDono(estado, e)) return;
-  // D-188, adendo (20/11/2026): a fera que leva o dono não sai do lugar, mas morde (ou bica) a caça marcada ao alcance.
-  if (ehVeiculo(estado, ctx, e)) {
-    const caca = companheiroCansado(estado, e) ? null : cacaDoPet(estado, e);
-    if (caca && dono && alvoOfensivoValido(estado, ctx, e, caca) && chebyshev(celulaOcupada(e), celulaOcupada(caca)) <= 1) golpearDaSela(estado, ctx, e, ia, preset, dono, caca, saida);
-    return;
-  }
   // Marco 28 (D-127): a Flecha-âncora do Arqueiro não anda; atira no hostil mais perto no alcance do básico dela.
   if (inv.comportamento === 'torre') {
     atirarDaTorre(estado, ctx, e, ia, preset, saida);
@@ -162,33 +151,6 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
     seguirDono(estado, ctx, e, dono);
     return;
   }
-  // Ajuste de 24/10/2026 (D-091): o falcão do Aventureiro tem IA própria (passeia, mergulha e recolhe).
-  if (inv.comportamento === 'companheiro') {
-    // D-188 (19/11/2026): a fera cansada não luta: só acompanha o dono.
-    if (companheiroCansado(estado, e)) {
-      mudarModo(ia, 'patrulha', null, estado.tick);
-      seguirDono(estado, ctx, e, dono);
-      return;
-    }
-    // Marco 40 (14/11/2026, D-166): a caça marcada pelo básico do dono: o companheiro vai até ela e ataca com o básico dele.
-    const caca = cacaDoPet(estado, e);
-    if (caca && alvoOfensivoValido(estado, ctx, e, caca)) {
-      mudarModo(ia, 'perseguindo', caca.id, estado.tick);
-      perseguirEAtacar(estado, ctx, e, ia, preset, caca, 1, e.ataqueBasico, saida);
-      return;
-    }
-    // D-204 (22/11/2026): a caça acabou (a troca, o Chamado, a marca vencida): o lobo e o urso largam o caminho até a
-    // presa e voltam (o falcão refaz o voo dele a cada tick).
-    if (ia.modo === 'perseguindo' && petDoCompanheiro(e) !== 'falcao') {
-      mudarModo(ia, 'patrulha', null, estado.tick);
-      if (!emPasso(e)) pararMovimento(e);
-      else e.caminho = [];
-    }
-    // Marco 40 (D-165): o lobo e o urso andam junto do dono (o lobo, colado; as skills saem deles).
-    if (petDoCompanheiro(e) === 'falcao') processarFalcao(estado, ctx, e, ia, dono, saida);
-    else seguirDono(estado, ctx, e, dono);
-    return;
-  }
   const alvo = escolherAlvo(estado, ctx, e, dono);
   // O protetor não se afasta do dono além do raio dele.
   const longeDemais = inv.comportamento === 'protetor' && dono !== undefined && chebyshev(celulaOcupada(e), celulaOcupada(dono)) > ctx.balance.invocacoes.raioProtetor;
@@ -201,14 +163,6 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   // Marco 24 (D-095): com a vertente Lich, os mortos atiram de longe.
   const lich = ataqueDoMorto(estado, ctx, e);
   perseguirEAtacar(estado, ctx, e, ia, preset, alvo, lich?.alcance ?? 1, lich?.habilidade ?? e.ataqueBasico, saida);
-}
-
-/** D-188, adendo: o golpe da fera montada, no intervalo dela, gastando o fôlego como na caça. */
-function golpearDaSela(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, preset: PresetInimigo, dono: Entidade, alvo: Entidade, saida: EventoSimulacao[]): void {
-  if (e.acao || estado.tick < ia.proximoAtaqueTick || !iniciarAcao(estado, ctx, e, e.ataqueBasico, alvo.id, saida)) return;
-  ia.proximoAtaqueTick = estado.tick + ticksDe(preset.intervaloAtaqueMs / ritmoDoCompanheiro(estado, ctx, e));
-  ia.ataquesFeitos++;
-  gastarFolego(estado, ctx, dono, petDoCompanheiro(e), gastoDoGolpe(ctx, dono, petDoCompanheiro(e)), saida);
 }
 
 /** Vai até o alvo (sem empilhar com as irmãs) e, no alcance, ataca no intervalo do preset. */
@@ -225,12 +179,8 @@ function perseguirEAtacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
     }
     if (!emPasso(e) && e.caminho.length === 0) pararMovimento(e);
     if (!e.acao && estado.tick >= ia.proximoAtaqueTick && iniciarAcao(estado, ctx, e, habilidade, alvo.id, saida)) {
-      // D-173: o companheiro do Mestre de Feras ataca mais vezes.
-      ia.proximoAtaqueTick = estado.tick + ticksDe(preset.intervaloAtaqueMs / ritmoDoCompanheiro(estado, ctx, e));
+      ia.proximoAtaqueTick = estado.tick + ticksDe(preset.intervaloAtaqueMs);
       ia.ataquesFeitos++;
-      // D-188: cada golpe da fera na caça gasta o fôlego dela.
-      const dono = e.invocacao?.companheiro ? buscarEntidade(estado, e.invocacao.donoId) : undefined;
-      if (dono) gastarFolego(estado, ctx, dono, petDoCompanheiro(e), gastoDoGolpe(ctx, dono, petDoCompanheiro(e)), saida);
     }
     return;
   }

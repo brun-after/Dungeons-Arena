@@ -1,4 +1,5 @@
 import { dropsDaForja } from './moldes';
+import { voltarAHumano } from '../combat/druida/formas';
 import { lootPctEm, perigoEm } from '../modos/regras-por-zona';
 import { ninhoDe } from '../world/ninhos';
 import { aplicaAntifarmDeFase, xpDeCriatura, xpDoChefeDaDungeon } from './xp-antifarm';
@@ -67,9 +68,9 @@ function zerarMovimento(e: Entidade): void {
   posicionar(e, e.x, e.y);
 }
 
-/** Marco 22: o morto do Necromante e o falcão creditam ao dono. */
+/** Marco 22: o morto do Necromante credita ao dono. */
 function creditado(estado: EstadoJogo, e: Entidade | undefined): Entidade | undefined {
-  return e?.invocacao?.necromancia || e?.invocacao?.companheiro ? buscarEntidade(estado, e.invocacao.donoId) : e;
+  return e?.invocacao?.necromancia ? buscarEntidade(estado, e.invocacao.donoId) : e;
 }
 
 /**
@@ -156,6 +157,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       null,
     );
     e.morto = true;
+    voltarAHumano(e); // Marco 61 (D-223): o Druida morre (e renasce) em humano.
     // 09/11/2026 (D-144): a morte limpa sempre a perseguição (antes ela seguia depois do renascimento).
     esquecerPerseguidores(estado, e);
     delete e.concentracaoArcana;

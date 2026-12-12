@@ -1,10 +1,9 @@
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
-import { ehCopiaDoPet, fatorDasCopias, golpeAlcancaOPet, loboIntercepta, marcarACaca, petDoCompanheiro } from './pets';
-import { cansacoDoDano, fatorMontado, gastarFolego, montadoEm, repasseDoPet } from './feras';
-import { barradoPelaContencao } from './movimento-feras';
-import { aposGolpeDoCompanheiro, golpeDoCompanheiro } from './pets-estilos';
+import { danoRecebidoDaForma, defesaDaForma, ehGolpeDeForma } from './druida/formas';
+import { danoDoGigante, golpeDoGigante } from './druida/gigante';
+import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
 import { multiplicadorDardo, registrarDardo } from './concentracao-arcana';
@@ -53,7 +52,7 @@ import { cargaDaClasse, cargaPorMomento } from './carga-ultimate';
 import { furiaDaGeral, gastarCostas, reforcoDaGeral } from './sintonia-guerreiro';
 import { miraDaGeral } from './sintonia-arqueiro';
 import { aoGolpeDoMorto, curaGeralNosMortos, mortoEsquivou } from './sintonia-necromante';
-import { aoAcertarComFalcao, criticoDoFalcao, falcaoGuardiaoAbsorve } from './sintonia-aventureiro';
+import { aoAcertarDoDruida, criticoDaFera, feraGuardiaAbsorve } from './druida/sintonia';
 import { aoAcertarMagia, multiplicadorDaEncarnacao } from './encarnacao-efeitos';
 import { aoSerAtingidoDasPecas, multiplicadorDasPecas, resistenciaFisicaDasPecas } from './efeitos-de-peca';
 import { aoFecharSequencia, efeitoDaSinergia } from './sinergias-passivas';
@@ -150,60 +149,12 @@ export function aplicarImpacto(
   saida: EventoSimulacao[],
 ): void {
   if (!vivo(alvo)) return;
-  // Marco 22 (D-089): o golpe no falcão do Aventureiro cai no dono, com as defesas, os escudos e as proteções dele.
-  const dono = alvo.invocacao?.companheiro ? buscarEntidade(estado, alvo.invocacao.donoId) : undefined;
-  // D-204 (22/11/2026): a cópia da fera é atingida pelo que atinge a fera (o falcão, só por projéteis), na vida dela.
-  if (ehCopiaDoPet(alvo) && impacto.hab.formulaDano !== null && !golpeAlcancaOPet(petDoCompanheiro(alvo), impacto.hab)) {
-    saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });
-    return;
-  }
-  // Marco 24 (25/10/2026, D-098): só parte do dano chega ao dono (o reflexo cai com o nível); cura e estados seguem inteiros.
-  if (dono && vivo(dono)) {
-    // Marco 40 (13/11/2026, D-165): cada companheiro é atingido por uma coisa (o falcão, no ar, só por projéteis) e
-    // passa ao dono a fração dele.
-    const pet = petDoCompanheiro(alvo);
-    if (impacto.hab.formulaDano !== null && !golpeAlcancaOPet(pet, impacto.hab)) {
-      saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });
-      return;
-    }
-    // D-188, adendo (20/11/2026): montados, uma vida só: o golpe na fera cai inteiro no dono (com a redução da montaria).
-    if (montadoEm(dono) === pet) {
-      aplicarImpacto(estado, ctx, dono, impacto, saida);
-      return;
-    }
-    // D-188 (19/11/2026): chega ao dono só o repasse (30%, 20%, 10% no nível 1), na vida atual; o que o bicho segura
-    // vira cansaço (o Sobrevivente segura mais e cansa menos).
-    // D-204: com uma cópia viva, chega só 1/3 disso; o cansaço segue o repasse de sempre (as cópias dividem o peso).
-    const base = repasseDoPet(ctx, dono, pet);
-    const repasse = base * fatorDasCopias(estado, ctx, dono);
-    const fonte = { ...impacto.fonte, multDano: impacto.fonte.multDano * repasse };
-    const antes = dono.hp;
-    aplicarImpacto(estado, ctx, dono, { ...impacto, fonte }, saida);
-    const chegou = Math.max(0, antes - dono.hp);
-    if (chegou > 0 && repasse > 0) gastarFolego(estado, ctx, dono, pet, cansacoDoDano(ctx, dono, pet, (chegou * (1 - base)) / repasse), saida);
-    return;
-  }
-  // D-188: o Círculo de Contenção do urso barra as magias de fora.
-  if (barradoPelaContencao(estado, ctx, alvo, impacto.hab, impacto.fonte.id)) {
-    saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });
-    return;
-  }
-  // D-188, adendo: montado, o dano cai pela montaria (10% no falcão e no lobo, 20% no urso no nível 1).
-  const montado = fatorMontado(ctx, alvo);
-  if (montado < 1 && impacto.hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * montado } };
+  // Marco 61 (12/12/2026, D-223): o Druida em forma leva o dano pelo corpo dela (o urso e o tatu menos, a quimera mais).
+  if (impacto.hab.formulaDano !== null && alvo.formaCorpo) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoRecebidoDaForma(ctx, alvo) } };
   const { hab } = impacto;
   const atacante = buscarEntidade(estado, impacto.fonte.id);
-  // Marco 40 (14/11/2026, D-166): o básico do Aventureiro não fere: marca a caça para o companheiro (o golpe segue, sem
-  // dano, para os efeitos e as variações da arma).
-  if (atacante && atacante !== alvo && hab.formulaDano !== null && ehBasico(atacante, hab.id) && marcarACaca(estado, ctx, atacante, alvo, saida)) {
-    impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: 0 }, danoExtra: 0 };
-  }
-  // D-165: o lobo colado no Aventureiro toma para si o golpe de perto, de tempos em tempos.
-  const lobo = atacante && atacante !== alvo && montado >= 1 ? loboIntercepta(estado, ctx, alvo, hab) : null;
-  if (lobo) {
-    aplicarImpacto(estado, ctx, lobo, impacto, saida);
-    return;
-  }
+  // D-223: a fera primordial (a ultimate do Druida) bate mais.
+  if (atacante?.giganteAteTick && hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoDoGigante(ctx, atacante, estado.tick) } };
   // Marco 40 (13/11/2026, D-164): o golpe de perto, do chão, não alcança quem voa.
   if (hab.formulaDano !== null && hab.politicaImpacto === 'contato' && noAr(alvo) && atacante && atacante !== alvo && !noAr(atacante)) {
     saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });
@@ -218,9 +169,7 @@ export function aplicarImpacto(
   }
   const tick = estado.tick;
   // Marco 24 (D-095): a sintonia da sombra do Aventureiro deixa crítico o primeiro golpe do falcão.
-  fonte = criticoDoFalcao(ctx, atacante, hab, fonte, tick);
-  // D-173: o golpe do companheiro do Implacável volta (mais dano).
-  if (atacante?.invocacao?.companheiro) fonte = { ...fonte, multDano: fonte.multDano * golpeDoCompanheiro(estado, ctx, atacante) };
+  fonte = criticoDaFera(ctx, atacante, hab, fonte, tick);
   const hpAntes = alvo.hp;
   let dano = 0;
   let absorvidoEscudo = 0;
@@ -270,9 +219,9 @@ export function aplicarImpacto(
       estado.rng,
       hab.formulaDano,
       { ...fonte, bonusAtributo: fonte.bonusAtributo + (impacto.danoExtra ?? 0) },
-      { defesa: alvo.defesa, imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
+      { defesa: alvo.defesa * defesaDaForma(ctx, alvo), imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
       ctx.balance.combate,
-      fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) * multiplicadorDasPecas(ctx, atacante, hab) : 1),
+      fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false, alvo) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) * multiplicadorDasPecas(ctx, atacante, hab) : 1),
     );
     ({ d20, mult, falha, critico, imune } = r);
     // Entre personagens o estado guarda menos do golpe (o duelo não vira uma troca de queimaduras).
@@ -287,7 +236,7 @@ export function aplicarImpacto(
     // Marco 14: o escudo absorve antes da vida.
     // Marco 24: o cego erra como quem esquiva (antes das defesas do alvo).
     // Marco 24 (D-095): o morto do Necromante com a sintonia da sombra também esquiva.
-    const cegou = absorve === 0 && !r.falha && !r.imune && (cegoErra(estado, ctx, atacante) || mortoEsquivou(estado, ctx, alvo) || falcaoGuardiaoAbsorve(ctx, alvo, atacante, hab, tick));
+    const cegou = absorve === 0 && !r.falha && !r.imune && (cegoErra(estado, ctx, atacante) || mortoEsquivou(estado, ctx, alvo) || feraGuardiaAbsorve(ctx, alvo, atacante, hab, tick));
     const defesa = cegou ? { esquivou: true, fator: 1 } : absorve === 0 && !r.falha && !r.imune && atacante ? defenderGolpe(estado, ctx, alvo, atacante, hab.tipoAtaque === 'fisico', saida) : { esquivou: false, fator: 1 };
     if (defesa.esquivou) { falha = true; saida.push({ t: 'esquivou', tick, acaoId: impacto.acaoId, atorId: fonte.id, alvoId: alvo.id }); }
     const antesDoEscudo = defesa.esquivou || absorve > 0 ? 0 : Math.round(r.dano * defesa.fator);
@@ -314,8 +263,10 @@ export function aplicarImpacto(
       if (atacante && atacante !== alvo) aoSerAtingido(estado, alvo, saida);
       // D-173: as ressonâncias (o eixo do estilo com o elemento da sintonia).
       if (atacante?.bolsa && atacante !== alvo && !impacto.secundario) dispararRessonancias(estado, ctx, atacante, alvo, hab, saida);
-      // D-173: a cura, o empurrão e a runa que os estilos do dono dão ao golpe do companheiro.
-      if (atacante?.invocacao?.companheiro) aposGolpeDoCompanheiro(estado, ctx, atacante, alvo, hab, saida);
+      // Marco 61 (D-223): as garras curam o Druida pelo golpe de perto.
+      if (atacante && atacante !== alvo && hab.politicaImpacto === 'contato') curarAoBater(estado, ctx, atacante, Math.min(hpAntes, dano), saida);
+      // D-223: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
+      if (atacante?.giganteAteTick && ehBasico(atacante, hab.id)) golpeDoGigante(estado, ctx, atacante, alvo, saida);
     }
     // Marco 45 (D-182): a placa que cai, a fuga, a divisão, a cópia, a sangria e o golpe do terreno.
     aposGolpeDaCriatura(estado, ctx, alvo, atacante, hab, dano, saida);
@@ -380,7 +331,7 @@ export function aplicarImpacto(
   if (conjurador) pulsarAura(estado, ctx, conjurador, alvo, Math.min(hpAntes, dano), saida, entregaRemota(hab));
   // Marco 24 (D-094): o primeiro alvo de cada ação enche o medidor da ultimate (a própria ultimate não enche).
   // Marco 24 (D-095): a sintonia do Aventureiro (o falcão golpeia junto, aplica estados, cura em volta).
-  if (conjurador) aoAcertarComFalcao(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), cura, saida);
+  if (conjurador) aoAcertarDoDruida(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), saida);
   // Marco 24 (D-096): a sinergia de sequência no primeiro atingido (Avalanche humana).
   if (conjurador && impacto.indice === 0 && dano > 0 && conjurador.habilidadeAnterior) aoFecharSequencia(estado, ctx, conjurador, alvo, hab, conjurador.habilidadeAnterior.id, conjurador.habilidadeAnterior.tick, saida);
   // A do Mago: as encarnações novas e as duplas nas magias que acertam.
@@ -389,8 +340,8 @@ export function aplicarImpacto(
   if (conjurador && impacto.indice === 0 && conjurador.bolsa) curaGeralNosMortos(estado, ctx, conjurador, alvo, hab, cura, saida);
   if (conjurador && impacto.indice === 0 && !hab.tags.includes('ultimate')) {
     if (dano > 0 && conjurador !== alvo) cargaPorMomento(ctx, conjurador, basicoQueFere ? 'basico' : 'habilidade', estado.tick, saida);
-    // O acerto das skills do falcão enche do jeito do Aventureiro (no máximo uma vez por intervalo).
-    if (dano > 0 && conjurador !== alvo && hab.tags.includes('falcao')) cargaDaClasse(ctx, conjurador, 'falcao', estado.tick, saida);
+    // D-223: o golpe de fera e a entrada de forma enchem do jeito do Druida (no máximo uma vez por intervalo).
+    if (dano > 0 && conjurador !== alvo && (hab.tags.includes('forma') || ehGolpeDeForma(ctx, hab.id))) cargaDaClasse(ctx, conjurador, 'fera', estado.tick, saida);
     if (cura > 0) cargaPorMomento(ctx, conjurador, 'cura', estado.tick, saida);
   }
   // Marco 40 (13/11/2026, D-163): o que a skill atingiu conta para os combos de papel; o golpe carregado (o Cerco) pega.

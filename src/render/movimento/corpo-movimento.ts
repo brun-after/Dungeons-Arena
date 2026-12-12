@@ -4,15 +4,13 @@
 // - o Salto de Guerra e o Salto para trás fazem o arco do pulo, com a pose de salto;
 // - a Marcha corre (a animação de corrida, não o andar acelerado);
 // - a Arremetida é a investida da espada, com o corpo cruzando o caminho quadro a quadro;
-// - o lobo e o urso aparecem embaixo do Aventureiro montado (o companheiro igual some, porque é ele que carrega);
-// - o falcão carrega o Aventureiro pelo ar no Falcão carregador;
+// - (marco 61, D-223: a montaria e o voo carregado do Aventureiro saíram com as feras; o Druida se transforma);
 // - a Forma de névoa some com o corpo do Necromante e dos servos (a nuvem de escuridão é de rastros-movimento.ts);
 // - a Chegada (D-168) balança o Arqueiro na corda, em arcos; a camuflagem tinge e apaga o corpo;
 // - quem chega de um teletransporte se materializa em vez de surgir de uma vez.
 // Só apresentação: lê os eventos e o estado; a simulação não muda.
 
 import type { TipoMovimento } from '../../combat/movimento-classe';
-import { petDoCompanheiro } from '../../combat/pets';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
@@ -39,8 +37,6 @@ export interface OpcoesCorpoMovimento {
   tipoDe: (mov: string) => TipoMovimento | null;
   /** A posição desenhada (com os deslizes). */
   posicao: (e: Entidade) => PontoVisual;
-  /** Marco 40 (14/11/2026): o companheiro dono da mecânica (o falcão, o lobo, o urso do Aventureiro), ou null. */
-  petDoMovimento: (mov: string) => string | null;
   /** 20/11/2026 (D-191): a altura do chão desenhado num ponto (em células), em px de tela; sem ela, plano. */
   chaoPx?: (x: number, y: number) => number;
   /** Marco 60 (05/12/2026, D-215): quem o jogador local vê como aliado (o Véu do Alquimista some para os outros). */
@@ -54,12 +50,6 @@ const ALTURA_SALTO_POR_CELULA = 9;
 const ALTURA_SALTO_MINIMA = 40;
 // D-170: o Salto para Trás mais alto e mais longo (mais quadros da animação à vista).
 const ALTURA_RECUO = 40;
-/** O Aventureiro levado pelo falcão voa mais baixo que o Mago, pendurado pelos ombros. */
-const ALTURA_CARREGADO = 46;
-/** D-168: o falcão que carrega fica do tamanho dele, com as garras nos ombros de quem leva. */
-const FALCAO_CARREGANDO = { escala: 1, acimaPx: 26 } as const;
-/** A altura da sela sobre o chão (o assento da pose de montar fica na altura do joelho). */
-const SELA = { lobo: 18, urso: 32 } as const;
 /** Muito acima de tudo: quem voa ou salta passa à frente dos telhados. */
 const NO_AR = 100_000;
 const MATERIALIZAR_MS = 280;
@@ -155,11 +145,10 @@ export class CorpoEmMovimento {
       mudou = true;
       switch (m.tipo) {
         case 'voo': {
-          // Levado pelo falcão: pendurado (a pose do salto), mais baixo; o Mago voa deitado e alto.
-          const carregado = this.o.petDoMovimento(m.id) !== null;
-          const h = (carregado ? ALTURA_CARREGADO : ALTURA_VOO) * subidaDoVoo(m, estado, desde);
+          // O Mago voa deitado e alto.
+          const h = ALTURA_VOO * subidaDoVoo(m, estado, desde);
           a.alturaPx = h + 3 * Math.sin(agoraMs / 260);
-          a.estado = h > 14 ? (carregado ? 'saltar' : 'voar') : null;
+          a.estado = h > 14 ? 'voar' : null;
           a.desdeMs = desde;
           a.zMais = NO_AR;
           break;
@@ -182,14 +171,6 @@ export class CorpoEmMovimento {
           a.inclina = 0.12 * (1 - 2 * t) * (Math.cos(angulo) >= 0 ? 1 : -1);
           a.estado = 'saltar';
           a.zMais = NO_AR;
-          break;
-        }
-        case 'montado': {
-          // A montaria é o próprio companheiro (o veículo, desenhado embaixo); sem ele em campo, a figura dele.
-          a.alturaPx = m.pesada ? SELA.urso : SELA.lobo;
-          a.estado = 'montar';
-          a.zMais = 1;
-          if (!this.veiculoDe(e, estado)) a.acompanhante = { modelo: m.pesada ? 'urso_companheiro' : 'lobo_companheiro', x: pos.x, y: pos.y, alturaPx: 0, angulo, tinta: null, parado: !andando };
           break;
         }
         case 'marcha':
@@ -298,48 +279,6 @@ export class CorpoEmMovimento {
       a.estado = 'saltar';
     }
     return true;
-  }
-
-  /**
-   * Marco 40 (14/11/2026): o companheiro que é o veículo do dono agora (o lobo ou o urso montado, o falcão que carrega):
-   * o da mecânica em curso, pelo companheiro dela.
-   */
-  veiculoDe(dono: Entidade, estado: EstadoJogo): Entidade | undefined {
-    const m = dono.movimentoClasse?.modo;
-    const pet = m && (m.tipo === 'montado' || m.tipo === 'voo') ? this.o.petDoMovimento(m.id) : null;
-    if (!pet) return undefined;
-    return estado.entidades.find((c) => !c.morto && c.invocacao?.companheiro && c.invocacao.donoId === dono.id && petDoCompanheiro(c) === pet);
-  }
-
-  /** O dono de quem o companheiro é o veículo agora (ele vai junto, embaixo ou em cima). */
-  private carregado(e: Entidade, estado: EstadoJogo): Entidade | undefined {
-    if (!e.invocacao?.companheiro || e.morto) return undefined;
-    const dono = buscarEntidade(estado, e.invocacao.donoId);
-    return dono && this.veiculoDe(dono, estado) === e ? dono : undefined;
-  }
-
-  /** O veículo fica na posição desenhada do dono (o lobo embaixo dele, o falcão por cima). */
-  posicaoForcada(e: Entidade, estado: EstadoJogo, posicao: (x: Entidade) => PontoVisual): PontoVisual | null {
-    const dono = this.carregado(e, estado);
-    return dono ? posicao(dono) : null;
-  }
-
-  /** O ajuste do veículo: o lobo e o urso galopam com o dono na sela; o falcão cresce e o leva pelos ombros. */
-  ajusteForcado(e: Entidade, agoraMs: number, estado: EstadoJogo): AjusteVisual | null {
-    const dono = this.carregado(e, estado);
-    const m = dono?.movimentoClasse?.modo;
-    if (!dono || !m) return null;
-    const { andando } = this.passo(e, this.o.posicao(e), agoraMs);
-    const a: AjusteVisual = { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, estado: null, alfa: 1 };
-    if (m.tipo === 'montado') {
-      a.estado = andando ? 'correr' : null;
-      return a;
-    }
-    const h = ALTURA_CARREGADO * subidaDoVoo(m, estado, (estado.tick - m.desdeTick) * DT_MS);
-    a.alturaPx = h + 3 * Math.sin(agoraMs / 260) + FALCAO_CARREGANDO.acimaPx;
-    a.escala = FALCAO_CARREGANDO.escala;
-    a.zMais = NO_AR + 1;
-    return a;
   }
 
   /** Os servos na névoa somem do corpo próprio (a nuvem é deles). */

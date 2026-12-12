@@ -21,7 +21,6 @@ export const textosNarrativas = {
   'nucleo.armadilha': 'armadilha', 'nucleo.marca': 'marca', 'nucleo.grito': 'grito', 'nucleo.chuva': 'chuva', 'nucleo.postura': 'postura',
   'nucleo.fragmentos': 'fragmentos', 'nucleo.amarra': 'amarra', 'nucleo.circulo': 'círculo', 'nucleo.fio': 'fio', 'nucleo.lance': 'lance',
   'nucleo.detonar': 'detonação', 'nucleo.rastro': 'rastro',
-  'pet.falcao': 'falcão', 'pet.lobo': 'lobo', 'pet.urso': 'urso',
 
   // ----- A matéria de cada elemento (entra em `{materia}`) e a frase dele.
   'narrativa.materia.fogo': 'o fogo', 'narrativa.materia.gelo': 'o gelo', 'narrativa.materia.raio': 'o raio',
@@ -73,7 +72,7 @@ export const textosNarrativas = {
   'narrativa.skill.dardo_arcano': 'A primeira coisa que um aprendiz acerta: um pouco de vontade solta no ar, apontada para alguém.',
   'narrativa.skill.tiro': 'Puxar, soltar, puxar de novo. O arqueiro mede a distância com a flecha.',
   'narrativa.skill.solo_amaldicoado': 'O Necromante não bate: amaldiçoa o chão sob o inimigo e deixa a terra fazer o resto.',
-  'narrativa.skill.bumerangue': 'O Aventureiro não fere com a própria mão: o golpe só aponta a presa, e o companheiro vai buscá-la.',
+  'narrativa.skill.bumerangue': 'A lâmina curva vai, corta e volta à mão de quem sabe esperar por ela.',
 
   // ----- Guerreiro.
   'narrativa.skill.redemoinho': 'Quando a roda de inimigos fecha, o Guerreiro gira a arma em volta de si e abre espaço à força.',
@@ -108,14 +107,6 @@ export const textosNarrativas = {
   'narrativa.skill.levante_profano': 'O chão devolve o que recebeu. Os mortos se levantam e ficam enquanto o Necromante mandar.',
 
   // ----- Aventureiro.
-  'narrativa.skill.troca_de_companheiro': 'Um assobio diferente para cada um: o falcão, o lobo ou o urso. O que estava vai; o outro chega.',
-  'narrativa.skill.grito_do_falcao': 'O companheiro avisa a caça de que foi vista. Quem ouve perde a guarda.',
-  'narrativa.skill.mergulho': 'A ordem mais simples: aquele ali. O companheiro vai com tudo o que tem.',
-  'narrativa.skill.garras_cegantes': 'O companheiro não solta. Enquanto ele segura, a presa não vai a lugar nenhum.',
-  'narrativa.skill.vigia': 'Quem anda no mato sabe onde o inimigo vai pisar, e deixa algo esperando ali.',
-  'narrativa.skill.rasante': 'Ao comando do Aventureiro, o companheiro investe em linha contra os inimigos.',
-  'narrativa.skill.tempestade_de_penas': 'O chamado vai longe, e o que responde não é um só.',
-  'narrativa.skill.retorno_ao_punho': 'Quando tudo dá errado, o corpo sabe o que fazer antes da cabeça.',
 
   // ----- As 21 famílias de ultimate.
 
@@ -129,7 +120,7 @@ export const textosNarrativas = {
   'visualExtra.classe.mago': 'Na sua mão, ela é do Mago: círculos rúnicos giram em sentidos opostos sob a área e os glifos sobem.',
   'visualExtra.classe.arqueiro': 'Na sua mão, ela é do Arqueiro: as flechas caem marcando a borda e o retículo fecha no centro.',
   'visualExtra.classe.necromante': 'Na sua mão, ela é do Necromante: mãos e crânios rompem o chão e as almas sobem.',
-  'visualExtra.classe.aventureiro': 'Na sua mão, ela é do Aventureiro: as garras correm em volta e as penas caem.',
+  'visualExtra.classe.aventureiro': 'Na sua mão, ela é do Druida: raízes e runas se fecham em volta e as folhas caem.',
   'visualExtra.nucleo': 'Como toda skill de {nucleo}, ela leva o gesto do núcleo: {gesto}',
   'visualExtra.materia': 'Ela sai feita de {materia}, a matéria do elemento dela.',
   'visualNucleo.projetil': 'três centelhas em espiral fecham no ponto do acerto.',
@@ -179,7 +170,6 @@ export const textosNarrativas = {
   'receita.forma.grupo': 'parte do efeito vai para os aliados',
   'receita.forma.invocacao': 'as invocações duram mais',
   'receita.leitura': 'Leitura do estilo {estilo}: {texto}',
-  'receita.companheiro': 'Companheiro: sai do {pet}, na versão dele.',
   'receita.arma': 'Arma: o básico é o da arma equipada, com a variação dela.',
   'receita.ultimatePar': 'Par: as skills das teclas 1 e 2 ({a} e {b}) escolhem a ultimate da sua classe.',
   // Marco 59 (05/12/2026, D-214): a ultimate própria de cada par.
@@ -207,4 +197,13 @@ export const textosNarrativas = {
   'narrativa.skill.frasco_cinto': 'O frasco de chumbo do cinto bate pesado e empurra.',
   'narrativa.skill.frasco_alforje': 'O frasco do alforje quebra e deixa uma poça que ferve duas vezes.',
   'visualExtra.classe.alquimista': 'Na sua mão, ela é do Alquimista: um círculo de transmutação se traça sob a área e os frascos quebram nas bordas.',
+  // Marco 61 (12/12/2026, D-223): o Druida.
+  'narrativa.skill.forma_falcao': 'O druida pula e já cai falcão, com as garras no primeiro que estiver embaixo.',
+  'narrativa.skill.forma_lobo': 'O druida cai de quatro e o lobo sai mordendo.',
+  'narrativa.skill.forma_urso': 'O druida cresce urso de uma vez, e o chão em volta não aguenta o peso.',
+  'narrativa.skill.forma_sapo': 'O druida se agacha sapo e a língua chega antes do resto.',
+  'narrativa.skill.forma_tatu': 'O druida se fecha em placas e o chão racha onde o tatu se assenta.',
+  'narrativa.skill.forma_revoada': 'O druida se desfaz em corvos, e os corvos não deixam ninguém perto em paz.',
+  'narrativa.skill.forma_cervo': 'O druida se ergue cervo e a galhada faz brotar o chão.',
+  'narrativa.skill.garras_basico_ferro': 'As garras de ferro rasgam de perto, e cada rasgo devolve um pouco de vida a quem as calça.',
 } as const;

@@ -27,6 +27,7 @@ const GOLPE_DO_ATLAS: Readonly<Record<Golpe, GolpeDoAtlas | null>> = {
   arremesso: 'golpeArremesso',
   giro: 'golpeGiro',
   leitura: null,
+  garra: 'golpeCorte',
 };
 
 /** O estado de reserva (o atlas sem os estados andando ou sem os golpes de arma: os monstros). */

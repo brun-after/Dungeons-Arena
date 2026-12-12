@@ -1,5 +1,8 @@
 // O pedido do quadro do personagem 3D (22/11/2026, D-202: saiu de palco-vivo.ts, que chegou ao teto de linhas).
 
+import type { Animal } from '../../combat/druida/dados';
+import { ehAnimalPuro, ehQuimera } from './druida/modelo-da-forma';
+import { quimeraEmpunha } from './druida/quimera';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { Equipamento3d } from '../adornos';
 import type { EstadoPersonagem } from '../quadros-personagem';
@@ -20,7 +23,8 @@ export function pedidoVivo(
   golpe?: PedidoVivo['golpe'],
 ): PedidoVivo {
   // 06/11/2026: com skin (a chave `skin:<id>`), prevalece a skin: sem peças e sem armas do equipamento (a skin tem a dela).
-  if (modelo.startsWith('skin:')) return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma: null, secundaria: null };
+  // Marco 61 (D-223): o Druida em forma animal também (o equipamento some; os efeitos ficam).
+  if (modelo.startsWith('skin:') || ehAnimalPuro(modelo)) return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma: null, secundaria: null };
   // Marco 46 (D-189): cada peça pelo propósito, estilo, marca e grau dela; o realce pelo grau, conjunto e elemento.
   const realce = realceDe(aparencia, modelo);
   const arma = equipamento?.arma.modelo ? equipamento.arma : null;
@@ -29,13 +33,20 @@ export function pedidoVivo(
   if (!desenhos.arma_principal && aparencia?.arma) desenhos.arma_principal='arma-'+aparencia.arma;
   if (!desenhos.arma_secundaria && aparencia?.secundaria) desenhos.arma_secundaria=aparencia.secundaria==='escudo'?'escudo-medieval':'arma-'+aparencia.secundaria;
   if (!desenhos.arma_principal && arma) {
-    const inicial: Record<string,string> = {guerreiro:'espada_curta',arqueiro:'arco_simples',mago:'tomo_aprendiz',necromante:'cajado_aprendiz',aventureiro:'bumerangue',alquimista:'ombreira'};
+    const inicial: Record<string,string> = {guerreiro:'espada_curta',arqueiro:'arco_simples',mago:'tomo_aprendiz',necromante:'cajado_aprendiz',aventureiro:'garras',alquimista:'ombreira'};
     if(inicial[modelo]) desenhos.arma_principal='arma-'+inicial[modelo];
   }
   // Só no servidor de desenvolvimento: `&vestir=N` veste todas as peças (e as armas) no grau N, para revisar o visual.
   const vestir = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('vestir') ?? Number.NaN) : Number.NaN;
   if (vestir >= 0 && vestir <= 5) {
     return { id, modelo, desenhos, grauDoApoio: grauDe(aparencia?.raridadeSecundaria), acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo, vestir), realce, estado, tempoMs, fracao, angulo, golpe, arma: arma && { ...arma, grau: vestir }, secundaria: secundaria && { ...secundaria, grau: vestir } };
+  }
+  // Marco 61 (D-223): a quimera do Druida veste só o peitoral e a capa (cabeça, braços e pernas são do animal), e as garras vão na pegada
+  // do corpo (só o urso as empunha na mão).
+  if (ehQuimera(modelo)) {
+    const pecas = Object.fromEntries(Object.entries(pecasDoPedido(aparencia, 'aventureiro')).filter(([peca]) => peca === 'corpo' || peca === 'capa'));
+    const empunha = quimeraEmpunha(modelo.split(':')[1] as Animal);
+    return { id, modelo, desenhos: empunha ? desenhos : {}, pecas, realce: realceDe(aparencia, 'aventureiro'), estado, tempoMs, fracao, angulo, golpe, arma: empunha ? arma : null, secundaria: empunha ? secundaria : null };
   }
   return { id, modelo, desenhos, grauDoApoio: grauDe(aparencia?.raridadeSecundaria), acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo), realce, estado, tempoMs, fracao, angulo, golpe, arma, secundaria };
 }

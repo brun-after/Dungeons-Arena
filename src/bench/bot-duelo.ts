@@ -29,6 +29,11 @@ const VIDA_PARA_POCAO = 0.35;
 const CARGA_PARA_LIBERAR = 0.35;
 /** ...ou quando falta isto para o círculo apagar sozinho (com o alvo dentro). */
 const LIBERAR_ANTES_DE_APAGAR_MS = 1500;
+/**
+ * Marco 61 (12/12/2026, D-223): quanto o Druida do bot fica numa forma antes de sair dela (a recarga começa ao sair, e
+ * voltar dá o golpe de entrada de novo). Entra e monta a quimera como qualquer skill pronta; vestida, só sai depois disso.
+ */
+const FORMA_FICA_MS = 8000;
 
 const DIRECOES: Record<string, Dir8> = { '0,-1': 'N', '1,-1': 'NE', '1,0': 'E', '1,1': 'SE', '0,1': 'S', '-1,1': 'SO', '-1,0': 'O', '-1,-1': 'NO' };
 
@@ -121,6 +126,13 @@ export class BotDeDuelo {
             cmds.push({ t: 'usarHabilidade', id: h.id, alvo: celulaOcupada(alvo) });
             break;
           }
+        }
+        // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).
+        const animal = ctx.conteudo.druida.porSkill.get(h.id);
+        if (animal && (eu.formaCorpo === animal || eu.formaDoador === animal)) {
+          if (estado.tick - (eu.formaDesdeTick ?? estado.tick) < ticksDe(FORMA_FICA_MS)) continue;
+          cmds.push({ t: 'usarHabilidade', id: h.id, alvo: alvo.id });
+          break;
         }
         const ritual = this.ritual(estado, ctx, eu, h.efeitos.map((ef) => ef.tipo), distancia);
         if (ritual !== null) {

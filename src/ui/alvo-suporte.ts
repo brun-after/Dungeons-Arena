@@ -88,7 +88,7 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       const eu = o.jogador();
       const aliado = eu ? o.estado().entidades.find((e) => {
         const oc = celulaOcupada(e);
-        return oc.x === c.x && oc.y === c.y && !!valido(eu, e.id) && !e.invocacao?.companheiro;
+        return oc.x === c.x && oc.y === c.y && !!valido(eu, e.id);
       }) : undefined;
       if (!aliado) {
         esquecer();

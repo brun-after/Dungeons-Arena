@@ -46,7 +46,8 @@ describe('recuperação do guerreiro no ataque básico', () => {
   });
   it('não cura com skill, outra classe, falha, imunidade ou escudo que absorve tudo', () => {
     const skill = cena(); skill.bater('investida'); expect(skill.j.hp).toBe(100);
-    const outra = cena('aventureiro'); outra.bater(); expect(outra.j.hp).toBe(100);
+    // Marco 61 (D-223): o Druida também cura ao bater (as garras); a outra classe aqui é o Mago.
+    const outra = cena('mago'); outra.bater(); expect(outra.j.hp).toBe(100);
     const falha = cena(); falha.bater(undefined, true); expect(falha.j.hp).toBe(100);
     const imune = cena(); imune.efeito('imune_dano'); imune.bater(); expect(imune.j.hp).toBe(100);
     const escudo = cena(); escudo.efeito('escudo', 500); escudo.bater(); expect(escudo.j.hp).toBe(100);

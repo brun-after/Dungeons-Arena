@@ -1,4 +1,5 @@
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
+import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
@@ -17,8 +18,6 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { efeitosAtivos } from '../combat/efeitos';
 import type { Arquetipo, Entidade } from '../entities/entidade';
-import { celulaDoCompanheiro, companheiroDe } from '../combat/companheiro';
-import { petDoCompanheiro } from '../combat/pets';
 import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
@@ -41,7 +40,7 @@ export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
-import { anelDeVida, arcoNaElipse, desenharFolego } from './anel-invocacao';
+import { anelDeVida, arcoNaElipse } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
@@ -68,8 +67,6 @@ const COR_ACO = 0xe8ecf2;
 const COR_FERIDA = 0xff5a4a;
 /** Marco 25 (D-103): o pulso do arco branco do Arqueiro. */
 const PULSO_ARMA_MS = 2000;
-/** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
-const ALTURA_VISTA_DE_CIMA = 0.25;
 
 
 /** Cor da barra de HP por faixa (§2.15). */
@@ -288,6 +285,9 @@ export class CamadaEntidades {
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
     const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
+    // Marco 61 (12/12/2026, D-223): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
+    // e o gigante ficam no atlas humano quando não há o 3D.
+    if (nome === 'aventureiro' && e.formaCorpo && !e.formaDoador && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
     return nome ? { modelo: nome } : null;
   }
 
@@ -322,7 +322,8 @@ export class CamadaEntidades {
       // 03/11/2026: o atlas do dragão já tem porte próprio; não somar o aumento genérico de boss.
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const escala = porte ? porte.altura/ctx.balance.dragoes.alturaMin : (e.arquetipo === 'boss' ? 1.35 : 1) * escalaDoNivel(e); // D-135: o porte do nível.
-      m.escalaAtlas=porte?.escala??escala;
+      // Marco 61 (D-223): a Forma Primordial do Druida deixa a forma gigante.
+      m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? ctx.conteudo.druida.primordial.escala : 1);
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
       // Marco 26 (D-104): o rumo é o quanto a posição contínua andou desde o último quadro.
       const dx = e.px - m.ultimoX;
@@ -439,17 +440,7 @@ export class CamadaEntidades {
       aoRemover?.(id);
     }
     this.o.vivos?.desenhar();
-    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null, id => {
-      const dono = estado.entidades.find(e => e.id === id);
-      const celula = dono && celulaDoCompanheiro(estado, dono);
-      const ave = dono && celula && companheiroDe(estado, dono);
-      if (!celula || !ave || petDoCompanheiro(ave) !== 'falcao') return null;
-      const m = this.marcadores.get(ave.id);
-      if (!m?.raiz.visible) return null;
-      const altura = this.o.ajuste?.(ave, agoraMs)?.alturaPx ?? 0;
-      const corpo = { x: m.raiz.x, y: m.raiz.y - altura * (proj.visao === 'iso' ? 1 : ALTURA_VISTA_DE_CIMA) - 7 };
-      return { celula, corpo };
-    });
+    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
   }
 
   private desenharCorpo(
@@ -503,7 +494,7 @@ export class CamadaEntidades {
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
     const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado });
-    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
+    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? modeloDaForma(e, q.tick) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
     // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
     const doAtlas = perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
@@ -675,8 +666,6 @@ export class CamadaEntidades {
       else if (fracao > 0) arcoNaElipse(g, r, k, fracao).stroke({ width: 2, color: cor, alpha });
     }
     else if (e.invocacao?.dominado) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 2, color: 0x8e44ad, alpha: 0.95 });
-    // D-188 (19/11/2026): a fera do Aventureiro tem o anel preto do fôlego (render/anel-invocacao.ts).
-    else if (e.invocacao?.companheiro) desenharFolego(g, RAIO * 1.15 * m.escala + 4, k, estado.entidades.find((d) => d.id === e.invocacao?.donoId)?.feras?.[petDoCompanheiro(e)]);
     // Marco 10A-3: invocação com anel verde-azulado; avatar mostra os golpes que ainda aguenta.
     else if (e.invocacao) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 1.5, color: 0x1abc9c, alpha: 0.9 });
     const golpes = e.invocacao?.avatar ? e.invocacao.golpesRestantes : 0;

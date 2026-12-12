@@ -3,6 +3,7 @@
 // conjuração e as etapas), as posições são vivas (quem conjura pode andar no salto) e o tamanho e a complexidade crescem
 // pelo rank (o nível) e pelo estilo de quem lança. Só desenho.
 
+import type { Animal } from '../../../combat/druida/dados';
 import type { Eixo } from '../../../combat/eixos';
 import type { LugarCirculo, PlanoCirculo } from '../../../combat/ultimates';
 import type { CenaVfx, P } from '../cena';
@@ -49,6 +50,8 @@ export interface PalcoUltimate {
   plano: PlanoCirculo;
   onde: LugarCirculo;
   reduzido: boolean;
+  /** Marco 61 (D-223): o animal que a Forma Primordial do Druida deixa gigante (e o doador da quimera); null fora dela. */
+  forma: { corpo: Animal; doador: Animal | null } | null;
 }
 
 export type Roteiro = (p: PalcoUltimate) => void;

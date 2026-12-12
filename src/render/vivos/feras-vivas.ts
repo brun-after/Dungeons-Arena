@@ -1,9 +1,8 @@
-// Marco 40 (13/11/2026, D-165): o lobo e o urso do Aventureiro em tempo real, como o próprio Aventureiro. Antes, o
-// lobo era o do inimigo (atlas `lobo`) e o urso, o troll. Agora cada um tem corpo próprio, de peças rígidas em pivôs
-// (como as feras de tools/sprites/feras3d.ts), com o arreio de montaria (a coleira com a runa de bronze da Terra, a
-// manta verde e a sela): são companheiros de luta e montarias. As animações saem assadas em clipes (`assar`), para o
-// palco em tempo real (palco-vivo.ts) tocá-las como as de um GLB; a ferramenta de sprites usa as mesmas peças para o
-// atlas de reserva (sem GPU).
+// Marco 40 (13/11/2026, D-165): o lobo e o urso em tempo real, de peças rígidas em pivôs (como as feras de
+// tools/sprites/feras3d.ts). Marco 61 (12/12/2026, D-223): eram os companheiros do Aventureiro; agora são duas das
+// formas do Druida (o próprio Druida transformado): sem arreio nem sela, com a marca dele acesa na testa. As outras
+// cinco formas estão em druida/animais.ts. As animações saem assadas em clipes (`assar`), para o palco em tempo real
+// (palco-vivo.ts) tocá-las como as de um GLB; a ferramenta de sprites usa as mesmas peças para o atlas de reserva.
 
 import * as THREE from 'three';
 
@@ -26,12 +25,12 @@ export const CLIPES_DA_FERA: Readonly<Record<EstadoFera, string>> = {
   correr: 'Fera_Correr',
 };
 
-const mat = (cor: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.82, ...o });
-const ciclo = (f: number, fase = 0) => Math.sin(f * Math.PI * 2 + fase);
-const suave = (t: number) => t * t * (3 - 2 * t);
+export const mat = (cor: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: cor, roughness: 0.82, ...o });
+export const ciclo = (f: number, fase = 0) => Math.sin(f * Math.PI * 2 + fase);
+export const suave = (t: number) => t * t * (3 - 2 * t);
 
 /** Um pivô com nome (o clipe acha a peça pelo nome). */
-function pivo(nome: string, pai: THREE.Object3D, x = 0, y = 0, z = 0): THREE.Group {
+export function pivo(nome: string, pai: THREE.Object3D, x = 0, y = 0, z = 0): THREE.Group {
   const g = new THREE.Group();
   g.name = `f_${nome}`;
   g.position.set(x, y, z);
@@ -39,94 +38,47 @@ function pivo(nome: string, pai: THREE.Object3D, x = 0, y = 0, z = 0): THREE.Gro
   return g;
 }
 
-function bola(r: number, m: THREE.Material, sx = 1, sy = 1, sz = 1): THREE.Mesh {
+export function bola(r: number, m: THREE.Material, sx = 1, sy = 1, sz = 1): THREE.Mesh {
   const b = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m);
   b.scale.set(sx, sy, sz);
   return b;
 }
 
 /** Um segmento pendurado do pivô para baixo (as pernas). */
-function osso(raio: number, compr: number, m: THREE.Material, raioFim = raio): THREE.Mesh {
+export function osso(raio: number, compr: number, m: THREE.Material, raioFim = raio): THREE.Mesh {
   const geo = new THREE.CylinderGeometry(raioFim, raio, compr, 9);
   geo.translate(0, -compr / 2, 0);
   return new THREE.Mesh(geo, m);
 }
 
-function em<T extends THREE.Object3D>(o: T, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): T {
+export function em<T extends THREE.Object3D>(o: T, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): T {
   o.position.set(x, y, z);
   o.rotation.set(rx, ry, rz);
   return o;
 }
 
-/** Os materiais do arreio, iguais nos dois (o couro, a manta verde do Aventureiro e o bronze da runa da Terra). */
-function arreio() {
-  return {
-    couro: mat(0x4a2e1a, { roughness: 0.6 }),
-    manta: mat(0x3f6b3a, { roughness: 0.9 }),
-    barra: mat(0xc9a24a, { roughness: 0.45, metalness: 0.6 }),
-    bronze: mat(0xb07a3a, { roughness: 0.35, metalness: 0.85 }),
-    runa: mat(0xffb04a, { emissive: 0xff8a1a, emissiveIntensity: 1.4, roughness: 0.4 }),
-  };
-}
-
-/** A coleira com o pingente da runa, no pescoço (`raio`), virada para a frente. */
-function coleira(pai: THREE.Object3D, raio: number, a: ReturnType<typeof arreio>, y: number, z: number): void {
-  const anel = new THREE.Mesh(new THREE.TorusGeometry(raio, raio * 0.18, 8, 20), a.couro);
-  // O anel fica em volta do pescoço (o eixo dele aponta para a frente), um pouco inclinado com o pescoço.
-  em(anel, 0, y, z, -0.5);
-  pai.add(anel);
-  const pingente = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.32, raio * 0.32, raio * 0.1, 10), a.bronze);
-  em(pingente, 0, y - raio * 0.95, z + raio * 0.55, Math.PI / 2 - 0.3);
-  pai.add(pingente);
-  const runa = new THREE.Mesh(new THREE.BoxGeometry(raio * 0.12, raio * 0.4, raio * 0.04), a.runa);
-  em(runa, 0, y - raio * 0.95, z + raio * 0.62, -0.3);
-  pai.add(runa);
-}
-
 /** A altura do quadril do lobo (as pernas longas). */
 const H_LOBO = 0.6;
 
-/** O arreio leve do lobo: o peitoral, a cilha e o assento curto de couro, sem manta. */
-function arreioLeve(pai: THREE.Object3D, a: ReturnType<typeof arreio>, y: number): void {
-  const peitoral = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 6, 20), a.couro);
-  em(peitoral, 0, -0.02, 0.24, 0.35);
-  pai.add(peitoral);
-  const cilha = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.014, 6, 20), a.couro);
-  em(cilha, 0, 0.0, 0.02);
-  pai.add(cilha);
-  const assento = bola(0.085, a.couro, 1, 0.28, 1.5);
-  em(assento, 0, y, 0.02);
-  pai.add(assento);
-  for (const sx of [-1, 1]) pai.add(em(bola(0.014, a.barra), sx * 0.075, y - 0.02, 0.02));
-}
-
-/** A manta com a barra dourada, a sela e a cinta na barriga, no dorso (`y` é o alto das costas). */
-function sela(pai: THREE.Object3D, a: ReturnType<typeof arreio>, y: number, largura: number, compr: number, z = 0): void {
+/**
+ * Marco 61 (D-223): a marca do Druida, a runa da Terra acesa na testa da forma (é ele, transformado) e as folhas presas
+ * no pelo. `r` é o tamanho da cabeça.
+ */
+export function marcaDoDruida(cabeca: THREE.Object3D, r: number, y: number, z: number): void {
+  const runa = mat(0x9fe07a, { emissive: 0x6fd04a, emissiveIntensity: 1.6, roughness: 0.4 });
+  cabeca.add(em(new THREE.Mesh(new THREE.BoxGeometry(r * 0.12, r * 0.42, r * 0.05), runa), 0, y, z, -0.35));
+  cabeca.add(em(new THREE.Mesh(new THREE.BoxGeometry(r * 0.3, r * 0.08, r * 0.05), runa), 0, y + r * 0.08, z + 0.004, -0.35));
+  const folha = mat(0x4f7d35, { roughness: 0.85, side: THREE.DoubleSide });
   for (const s of [-1, 1]) {
-    const aba = new THREE.Mesh(new THREE.BoxGeometry(0.02, largura * 0.55, compr), a.manta);
-    em(aba, s * largura * 0.48, y - largura * 0.2, z, 0, 0, s * 0.35);
-    pai.add(aba);
-    const barra = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.03, compr * 1.02), a.barra);
-    em(barra, s * largura * 0.56, y - largura * 0.44, z, 0, 0, s * 0.35);
-    pai.add(barra);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(r * 0.16, 6), folha);
+    f.scale.set(0.55, 1, 1);
+    cabeca.add(em(f, s * r * 0.45, y + r * 0.2, z - r * 0.35, -0.6, s * 0.8, s * 0.5));
   }
-  const topo = new THREE.Mesh(new THREE.BoxGeometry(largura * 0.9, 0.025, compr), a.manta);
-  em(topo, 0, y + 0.005, z);
-  pai.add(topo);
-  const assento = bola(largura * 0.32, a.couro, 1, 0.3, 1.25);
-  em(assento, 0, y + 0.04, z);
-  pai.add(assento);
-  const cepilho = bola(largura * 0.14, a.couro, 1.2, 1, 0.6);
-  em(cepilho, 0, y + 0.09, z + compr * 0.38);
-  pai.add(cepilho);
-  const cinta = new THREE.Mesh(new THREE.TorusGeometry(largura * 0.62, 0.016, 6, 24), a.couro);
-  em(cinta, 0, y - largura * 0.62, z);
-  pai.add(cinta);
 }
 
-interface Perna { coxa: THREE.Group; canela: THREE.Group; fase: number; frente: boolean; lado: number }
+export interface Perna { coxa: THREE.Group; canela: THREE.Group; fase: number; frente: boolean; lado: number }
 
-function pernas(pai: THREE.Object3D, pontos: readonly (readonly [number, number, number, number])[], m: { coxa: THREE.Material; pe: THREE.Material; garra?: THREE.Material }, dims: { r: number; coxa: number; canela: number; pata: number }): Perna[] {
+export function pernas(pai: THREE.Object3D, pontos: readonly (readonly [number, number, number, number])[], m: { coxa: THREE.Material; pe: THREE.Material; garra?: THREE.Material }, dims: { r: number; coxa: number; canela: number; pata: number }): Perna[] {
   return pontos.map(([x, y, z, fase], i) => {
     const coxa = pivo(`coxa${i}`, pai, x, y, z);
     coxa.add(osso(dims.r, dims.coxa, m.coxa, dims.r * 0.75));
@@ -147,18 +99,16 @@ function pernas(pai: THREE.Object3D, pontos: readonly (readonly [number, number,
 }
 
 /**
- * O lobo do Aventureiro: maior que o lobo selvagem e esguio (o peito fundo e estreito, a barriga recolhida, as pernas
- * longas e finas), castanho-acinzentado com a faixa escura no dorso, o focinho comprido, as orelhas em pé e os olhos
- * âmbar; a coleira com a runa e um arreio leve de montaria (sem manta: a sela inteira o fazia parecer um pônei).
- * Ajuste de 14/11/2026: afinado. Trota, galopa, salta na mordida e uiva.
+ * O lobo do Druida: maior que o lobo selvagem e esguio (o peito fundo e estreito, a barriga recolhida, as pernas longas
+ * e finas), castanho-acinzentado com a faixa escura no dorso, o focinho comprido, as orelhas em pé e os olhos âmbar, a
+ * marca do Druida na testa. Trota, galopa, salta na mordida e uiva.
  */
-export function loboCompanheiro(): Fera {
+export function loboDruida(): Fera {
   const grupo = new THREE.Group();
   const raiz = pivo('raiz', grupo);
   const pelo = mat(0x5f5b56);
   const dorso = mat(0x2b2724);
   const claro = mat(0xb9b2a6);
-  const a = arreio();
   // O apoio fica no quadril: sentar (o uivo) gira o corpo em volta das patas de trás.
   const apoio = pivo('apoio', raiz, 0, H_LOBO, -0.34);
   const tronco = pivo('tronco', apoio, 0, 0, 0.34);
@@ -191,8 +141,7 @@ export function loboCompanheiro(): Fera {
     const olho = bola(0.018, mat(0xffb347, { emissive: 0xff8a00, emissiveIntensity: 0.9, roughness: 0.2 }));
     cabeca.add(em(olho, s * 0.05, 0.03, 0.09));
   }
-  coleira(tronco, 0.09, a, 0.08, 0.4);
-  arreioLeve(tronco, a, 0.15);
+  marcaDoDruida(cabeca, 0.1, 0.07, 0.07);
   const ps = pernas(tronco, [[-0.075, -0.06, 0.26, 0], [0.075, -0.06, 0.26, Math.PI], [-0.075, -0.04, -0.32, Math.PI], [0.075, -0.04, -0.32, 0]], { coxa: pelo, pe: dorso }, { r: 0.05, coxa: 0.25, canela: 0.25, pata: 0.036 });
   // Os ombros e as ancas: o músculo no alto das pernas.
   for (const sx of [-1, 1]) {
@@ -323,34 +272,23 @@ export function loboCompanheiro(): Fera {
 }
 
 /**
- * O urso do Aventureiro, feito do zero: pardo, com a corcova nos ombros, a cabeça redonda de focinho curto e claro, as
- * patas grossas com garras; as ombreiras de bronze, a coleira com a runa, a manta, a sela e os alforjes. Anda pesado
- * balançando o corpo, corre aos saltos, ergue-se e desce as patas no golpe e ruge de pé.
+ * O urso do Druida: pardo, com a corcova nos ombros, a cabeça redonda de focinho curto e claro, as patas grossas com
+ * garras e a marca do Druida na testa. Anda pesado balançando o corpo, corre aos saltos, ergue-se e desce as patas no
+ * golpe e ruge de pé.
  */
-export function ursoCompanheiro(): Fera {
+export function ursoDruida(): Fera {
   const grupo = new THREE.Group();
   const raiz = pivo('raiz', grupo);
   const pelo = mat(0x5e3c25);
   const escuro = mat(0x3a2416);
   const claro = mat(0x9a7652);
   const marfim = mat(0xe8dcc0, { roughness: 0.4 });
-  const a = arreio();
   const apoio = pivo('apoio', raiz, 0, 0.62, -0.36);
   const tronco = pivo('tronco', apoio, 0, 0, 0.36);
   tronco.add(bola(0.32, pelo, 1.12, 0.98, 1.6));
   tronco.add(em(bola(0.29, pelo, 1.05, 0.95, 1), 0, -0.02, -0.32));
   tronco.add(em(bola(0.25, escuro, 1.1, 0.85, 1.05), 0, 0.17, 0.2));
   tronco.add(em(bola(0.24, claro, 1, 0.8, 0.6), 0, -0.14, 0.3));
-  for (const s of [-1, 1]) {
-    // As ombreiras de bronze com os rebites.
-    const ombro = bola(0.15, a.bronze, 1, 0.55, 1.15);
-    tronco.add(em(ombro, s * 0.27, 0.12, 0.3, 0, 0, s * 0.5));
-    for (const k of [-1, 0, 1]) tronco.add(em(bola(0.018, a.barra), s * 0.33, 0.07, 0.3 + k * 0.08));
-    // Os alforjes atrás da sela.
-    const bolsa = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.16, 0.2), a.couro);
-    tronco.add(em(bolsa, s * 0.36, 0.0, -0.28, 0, 0, s * 0.2));
-    tronco.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.084, 0.04, 0.204), a.barra), s * 0.37, 0.06, -0.28, 0, 0, s * 0.2));
-  }
   const pescoco = pivo('pescoco', tronco, 0, 0.1, 0.48);
   const cabeca = pivo('cabeca', pescoco, 0, 0.02, 0.12);
   cabeca.add(bola(0.19, pelo, 1.05, 0.92, 1.05));
@@ -364,8 +302,7 @@ export function ursoCompanheiro(): Fera {
     cabeca.add(em(bola(0.035, escuro, 1, 1, 0.5), s * 0.13, 0.15, 0.0));
     cabeca.add(em(bola(0.02, mat(0x24140a, { roughness: 0.15, emissive: 0x3a1a00, emissiveIntensity: 0.4 })), s * 0.08, 0.04, 0.16));
   }
-  coleira(tronco, 0.165, a, 0.08, 0.5);
-  sela(tronco, a, 0.29, 0.5, 0.4, -0.05);
+  marcaDoDruida(cabeca, 0.19, 0.1, 0.15);
   const ps = pernas(tronco, [[-0.2, -0.12, 0.3, 0], [0.2, -0.12, 0.3, Math.PI], [-0.2, -0.12, -0.36, 0], [0.2, -0.12, -0.36, Math.PI]], { coxa: pelo, pe: escuro, garra: marfim }, { r: 0.1, coxa: 0.26, canela: 0.22, pata: 0.085 });
   const rabo = pivo('rabo', tronco, 0, 0.04, -0.6);
   rabo.add(bola(0.06, pelo));
@@ -527,6 +464,3 @@ export function assar(fera: Fera, quadros = 24): THREE.AnimationClip[] {
   fera.animar('parado', 0);
   return clipes;
 }
-
-/** As feras do palco em tempo real, pelo nome do modelo. */
-export const FERAS_VIVAS: Readonly<Record<string, () => Fera>> = { lobo_companheiro: loboCompanheiro, urso_companheiro: ursoCompanheiro };

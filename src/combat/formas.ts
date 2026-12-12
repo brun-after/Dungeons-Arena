@@ -132,8 +132,7 @@ export function alvosDaForma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
     // D-138: a área também respeita o muro da vila (sem combate entre os dois, não passa).
     return chaves.has(`${c.x},${c.y}`) && afetavel(ctx, ator, e, hab) && (deSuporte(hab) || !refugioProtege(estado, ctx, ator, e));
   });
-  // Marco 22 (D-089): o golpe no falcão cai no dono; com os dois na área, o dono é atingido uma vez só.
-  const dentro = naArea.filter((e) => !e.invocacao?.companheiro || !naArea.some((d) => d.id === e.invocacao?.donoId));
+  const dentro = naArea;
   const porId = (a: Entidade, b: Entidade) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   if (hab.tipoArea === 'linha') return dentro.sort((a, b) => chebyshev(origem, celulaOcupada(a)) - chebyshev(origem, celulaOcupada(b)) || porId(a, b));
   return dentro.sort(porId);

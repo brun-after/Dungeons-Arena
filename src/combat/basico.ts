@@ -14,11 +14,12 @@ import { basicoEmprestado, passivaAtiva, passivaSemArma, temEmprestimo } from '.
 import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import type { Multiplos } from './variacoes';
-import { marcaComOBasico } from './pets';
+import { golpeDaForma } from './druida/formas';
 
 /** É o básico (o da mão principal ou o da secundária)? Os ganchos do básico valem para os dois. */
 export function ehBasico(e: Pick<Entidade, 'ataqueBasico' | 'armas'>, habilidadeId: string): boolean {
-  return habilidadeId === e.ataqueBasico || habilidadeId === e.armas?.secundario;
+  // Marco 61 (D-223): o golpe de forma do Druida da vez também é o básico (a mesma recarga e os mesmos ganchos).
+  return habilidadeId === e.ataqueBasico || habilidadeId === e.armas?.secundario || habilidadeId === e.armas?.daForma;
 }
 
 /** O básico da mão principal: a recarga do automático é contada nele, mesmo quando o golpe saiu pela secundária. */
@@ -38,6 +39,16 @@ export function basicoDaVez(
   alvo: EntidadeId | Celula | undefined,
   alcanceDe: (id: string) => number | null,
 ): string {
+  // Marco 61 (D-223): em forma, o básico é o golpe da forma da vez (os três do animal, ou garras, corpo e peça na quimera).
+  if (habilidadeId === ator.ataqueBasico || habilidadeId === ator.armas?.daForma) {
+    const daForma = golpeDaForma(ctx, ator, ator.ataqueBasico, ator.armas?.golpes ?? 0);
+    if (daForma) {
+      (ator.armas ??= { contador: 0, golpes: 0 }).daForma = daForma;
+      return daForma;
+    }
+    if (ator.armas?.daForma) delete ator.armas.daForma;
+    if (habilidadeId !== ator.ataqueBasico) habilidadeId = ator.ataqueBasico;
+  }
   const sec = ator.armas?.secundario;
   if (!sec || habilidadeId !== ator.ataqueBasico || sec === habilidadeId) return habilidadeId;
   if ((ator.armas?.contador ?? 0) < ctx.balance.armas.secundariaACada - 1) return habilidadeId;
@@ -114,9 +125,8 @@ export function aoUsarSkill(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
 /** Quanto a recarga do básico muda pela arma: o arco de outra classe é lento; sem o arco, o Arqueiro perde a cadência. */
 export function recargaDoBasicoPct(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): number {
   if (!ehBasico(ator, hab.id)) return 0;
-  // Marco 40 (14/11/2026, D-166): o Aventureiro marca a caça com metade da velocidade de ataque.
-  const marca = marcaComOBasico(ator) ? ctx.balance.ajustesClasses.aventureiro.marca.recargaBasicoPct : 0;
-  return marca + (basicoEmprestado(ctx, ator, hab.id, 'recargaLenta') ? ctx.balance.armas.emprestimo.arcoRecargaPct : 0);
+  // Marco 61 (D-223): a marca de caça do Aventureiro saiu com as feras.
+  return (basicoEmprestado(ctx, ator, hab.id, 'recargaLenta') ? ctx.balance.armas.emprestimo.arcoRecargaPct : 0);
 }
 
 /** O quanto da redução de recarga pela Destreza fica (sem o arco, o Arqueiro perde parte do multiplicador). */

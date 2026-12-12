@@ -1,7 +1,9 @@
 # Skills de classe, ultimates, sintonia e combos
 
-**Versão:** 1.3 · **Data:** 07/11/2026
+**Versão:** 1.4 · **Data:** 12/12/2026
 
+> 1.4 (12/12/2026, D-223): a seção do Aventureiro vira histórico; o Druida está em DRUIDA.md.
+>
 > 1.3 (07/11/2026, D-135, D-136): o Necromante ficou sem cura e escudo próprios. O Dízimo vital virou a Lanças da escuridão, a
 > Mortalha fúnebre virou a Praga sepulcral, a geral inicial passou a ser Dissipar e os combos delas ficaram ofensivos.
 > Os ids (`dizimo_vital`, `mortalha_funebre`) continuam, por causa dos saves, livros, combos e ultimates.
@@ -323,6 +325,9 @@ Linguagem visual das ultimates: Trevas e vida: névoa roxa rente ao chão, fluxo
 - **Pastor das almas** (sagrado + suporte): Cada morto que cai vira luz que cura os aliados, e o servo volta em 4 s em vez de 8.
 
 ### Aventureiro
+
+> **Marco 61 (12/12/2026, D-223):** o Aventureiro virou o Druida, e esta seção ficou como histórico do desenho do
+> marco 24. As formas, as quimeras e a Forma Primordial estão em [DRUIDA.md](DRUIDA.md).
 
 O falcão: todas as skills de classe saem dele. Geral inicial (tecla 3): Curar.
 
