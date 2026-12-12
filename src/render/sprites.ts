@@ -12,7 +12,7 @@ import { tipoEm } from '../world/fase';
 
 import type { Elemento } from '../combat/elementos';
 import { misturarCor } from './decoracao';
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { efeitosAtivos } from '../combat/efeitos';
@@ -21,7 +21,8 @@ import { celulaDoCompanheiro, companheiroDe } from '../combat/companheiro';
 import { petDoCompanheiro } from '../combat/pets';
 import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
-import { acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
+import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
+import { desenharArco, faseDoArco } from './arco-do-golpe';
 import { msDe } from '../core/tempo';
 import { runaDoElemento } from './runas-elementos';
 import type { Runa } from './runas';
@@ -39,12 +40,14 @@ import { textoIndicador, forcaDoIndicador, faseDe } from './indicador-entidade';
 export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
-import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
+import { semAVolta, direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
 import { anelDeVida, arcoNaElipse, desenharFolego } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
 import { temLuzPropria } from '../combat/luz-propria';
+import type { PedidoDaPlaca } from './cena3d/placas3d';
+import { investidaDoGolpe, recuoDoGolpeado, type Golpeado } from './reacao-ao-golpe';
 
 // Marco 31 (31/10/2026, D-130): a marca de equipe no chão fica discreta, em tons sóbrios (dourado para o próprio,
 // cinza-azulado para o aliado, vermelho escuro para o hostil) em vez do anel saturado.
@@ -60,6 +63,9 @@ const TAMANHO_RUNA = 18;
 export const ALTURA_TOKEN = CELULA_PX * 1.12;
 /** Andou há menos que isto: ainda conta como andando (absorve quadros sem avanço). */
 const ANDANDO_MS = 120;
+/** 12/12/2026: o rastro da lâmina sem elemento (o aço), e o vermelho do piscar de quem apanha. */
+const COR_ACO = 0xe8ecf2;
+const COR_FERIDA = 0xff5a4a;
 /** Marco 25 (D-103): o pulso do arco branco do Arqueiro. */
 const PULSO_ARMA_MS = 2000;
 /** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
@@ -120,6 +126,8 @@ export interface OpcoesEntidades {
   personagens?: AtlasDePersonagens | null;
   /** Marco 37 (04/11/2026): os personagens 3D em tempo real (os jogadores), no lugar do atlas quando o modelo existe. */
   vivos?: PalcoDosVivos | null;
+  /** 12/12/2026: os monstros comuns do atlas em placas na cena 3D (cena3d/placas3d.ts); sem ela, o Pixi os desenha. */
+  placas?: { pedir: (id: string, p: PedidoDaPlaca) => boolean } | null;
   /** Marco 31 (D-130): quem está em (x, y) não aparece (dentro de uma casa fechada, para quem está fora). */
   oculto?: (x: number, y: number) => boolean;
   /** Marco 26 (28/10/2026, D-116): a runa da classe sobre a cabeça dos jogadores (preferência). */
@@ -144,6 +152,8 @@ export interface AjusteVisual { estado?: MovimentoDoAtlas | null; alfa?: number;
   gira?: number;
   /** 06/11/2026: uma segunda figura 3D solta, na própria posição (o pombo que sai da cartola). */
   acompanhante?: Acompanhante | null;
+  /** 12/12/2026: levou um golpe (render/reacao-ao-golpe.ts): o recuo, o piscar e a reação do corpo vivo. */
+  golpeado?: Golpeado | null;
 }
 
 /** A segunda figura do ajuste: o modelo do atlas, a posição na grade, a altura, o rumo e a tinta. */
@@ -151,6 +161,8 @@ export interface Acompanhante { modelo: string; x: number; y: number; alturaPx: 
 
 /** O meio da figura do atlas acima da âncora (px do atlas), em volta do qual o `gira` roda: o da cartola que voa. */
 const MEIO_DO_GIRO_PX = 15;
+/** 12/12/2026: os golpes de perto, que deixam o rastro da lâmina na cena 3D (cena3d/rastro-da-lamina.ts). */
+const RASTRO_DE_PERTO: ReadonlySet<Golpe> = new Set(['corte', 'corte_pesado', 'contundente', 'contundente_leve', 'estocada', 'estocada_rapida', 'giro']);
 
 /** O modelo da entidade (o atlas 3D ou o personagem vivo). 06/12/2026: sem o token 2D, quem não tem 3D é a silhueta. */
 interface EscolhaDeFonte {
@@ -210,6 +222,12 @@ export interface Marcador {
   conjuraMs: number;
   fisico: boolean;
   preparoAcao: number | null;
+  /** 12/12/2026: o piscar de quem apanhou (0 a 1) e a cor do rastro da lâmina (o elemento da ação, ou o aço). */
+  brilho: number;
+  corRastro: number;
+  /** 12/12/2026: a ação é golpe de perto, e o arco dele no atlas (arco-do-golpe.ts). */
+  dePerto: boolean;
+  arco: Graphics | null;
   /** Marco 32 (D-131): a runa do elemento da última ação, acesa no tomo enquanto conjura. */
   runaGolpe: Runa | null;
   escala: number;
@@ -260,7 +278,7 @@ export class CamadaEntidades {
     return {
       raiz, corpo, formaEspectral: new FormaEspectral(corpo), posturas: new PosturasElementais(corpo, raiz), sobre, chao, silhueta, seta, figura3d: null, acomp3d: null, vivo: null, dono3d: null, morteDesdeMs: -1, barras, aneis, indicador, runa, runaDesenhada: '', cor,
       angulo: 0, sentido: 1, ultimoX: e.px, ultimoY: e.py, visualX: Number.NaN, visualY: Number.NaN,
-      andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
+      andandoAteMs: 0, acaoId: null, ataqueDesdeMs: -Infinity, lancada: null, anguloAcao: 0, golpe: null, chaveGolpe: '', golpes: 0, conjuraMs: 0, fisico: false, preparoAcao: null, brilho: 0, corRastro: COR_ACO, dePerto: false, arco: null, runaGolpe: null, escala, escalaAtlas: escala, topo: -RAIO * escala, achatamento: 1, chaoDesenhado: '',
     };
   }
 
@@ -332,9 +350,14 @@ export class CamadaEntidades {
         m.visualX = p.x;
         m.visualY = p.y;
       }
-      const c = centroDaCelula(p.x, p.y);
-      const pt = proj.projetar(c.x, c.y);
       const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
+      // 12/12/2026: só no desenho, o recuo de quem apanhou e a investida de quem golpeia de perto (reacao-ao-golpe.ts).
+      const recuo = ajuste?.golpeado ? recuoDoGolpeado(ajuste.golpeado, agoraMs) : null;
+      const avanco = e.morto ? 0 : investidaDoGolpe(m.golpe, e.acao ? m.preparoAcao : null, e.acao ? null : agoraMs - m.ataqueDesdeMs, m.conjuraMs);
+      const [ox, oy] = [(recuo?.x ?? 0) + Math.cos(m.anguloAcao) * avanco, (recuo?.y ?? 0) + Math.sin(m.anguloAcao) * avanco];
+      m.brilho = recuo?.brilho ?? 0;
+      const c = centroDaCelula(p.x + ox, p.y + oy);
+      const pt = proj.projetar(c.x, c.y);
       m.raiz.position.set(pt.x, pt.y);
       m.raiz.zIndex = pt.z + (ajuste?.zMais ?? 0);
       const frente = proj.projetar(c.x + Math.cos(m.angulo), c.y + Math.sin(m.angulo)); // o olhar na tela
@@ -360,6 +383,8 @@ export class CamadaEntidades {
         m.fisico = acaoFisica(ctx, e.acao.chave);
         const el = elementoDaAcao(ctx, e, e.acao.chave);
         m.runaGolpe = runaDoElemento(el, el && this.o.corElemento ? this.o.corElemento(el) : null);
+        m.corRastro = el && this.o.corElemento ? this.o.corElemento(el) : COR_ACO;
+        m.dePerto = acaoDePerto(ctx, e.acao.chave);
       }
       const conjura = e.acao ? e.acao.lancamentoTick - e.acao.inicioTick : 0;
       const preparoAcao = e.acao ? (conjura > 0 ? Math.min(1, Math.max(0, (tickVisual - e.acao.inicioTick) / conjura)) : 1) : null;
@@ -368,7 +393,7 @@ export class CamadaEntidades {
       if (e.acao) m.conjuraMs = msDe(conjura);
       if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
-        angulo: Math.atan2(dty, dtx), x: p.x, y: p.y,
+        angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
       m.posturas.atualizar(e.morto ? [] : e.efeitos, tickVisual, m.topo, andando, reduzido, agoraMs);
@@ -376,7 +401,14 @@ export class CamadaEntidades {
       this.acompanhar(m, voo ? null : ajuste?.acompanhante ?? null, pt, proj, iso, agoraMs);
       atualizarTochaPortada(m.raiz, !e.morto && temLuzPropria(e), { x: dtx / norma, y: dty / norma }, m.topo, agoraMs, reduzido); // Marco 43 (D-177)
       // 15/11/2026 (D-179): os mortos do Necromante jogador ficam todos no mesmo vermelho (render/tom-dos-mortos.ts).
-      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta), e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
+      const tintaInv = tintaDaInvocacao(e, estado, ctx.conteudo.presets.get(e.preset)?.tinta);
+      pintarInvocacao([m.figura3d?.raiz, m.vivo, m.silhueta], tintaInv, e.preset === 'esqueleto_do_ossuario', ajuste?.pedra === true);
+      // 12/12/2026: na cena 3D o sprite do vivo é vazio; a tinta (a dos mortos, a da pedra, a da afinidade) e a
+      // transparência (o furtivo, o escuro) vão para o ator (cena3d/vivos3d.ts).
+      if (m.vivo?.visible && this.o.vivos?.aparencia) {
+        const af = e.afinidade && this.o.corElemento && !e.preset.startsWith('dragao_') ? misturarCor(0xffffff, this.o.corElemento(e.afinidade.elemento), e.afinidade.extrema ? 0.6 : 0.42) : 0xffffff;
+        this.o.vivos.aparencia(e.id, { tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha });
+      }
       this.desenharChao(m, iso);
 
       const indicador = textoIndicador(e, estado.tick);
@@ -452,7 +484,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte,
-    q: { iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number },
+    q: { iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number; angulo: number },
   ): boolean {
     const atlas = this.o.personagens;
     if (e.morto) {
@@ -471,20 +503,24 @@ export class CamadaEntidades {
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
     const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado });
-    const perfil = perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
+    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
+    const emVivo = !!this.o.vivos?.suporta(modeloVivo);
+    // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
+    const doAtlas = perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
+    const perfil = emVivo ? doAtlas : semAVolta(doAtlas);
     const golpeando = !preparando && ataqueMs < duracaoVisualDoGolpe(perfil, comPreparo);
     const estado = golpeando ? estadoDoPersonagem({ morto: e.morto, golpeando: true, conjurando: false, andando: q.andando, golpe: m.golpe, movimento: q.ajuste?.estado }) : estadoBase;
     const ciclo = q.reduzido && estado !== 'morte' && !peloGolpe(estado) ? 0 : q.agoraMs + faseDe(e.id) * 1000;
     const tempo = estado === 'morte' ? q.agoraMs - m.morteDesdeMs : estado === 'voar' ? (q.ajuste?.desdeMs ?? 0) : ciclo;
     const fracao = peloGolpe(estado)
-      ? progressoDoGolpe(perfil, m.preparoAcao, golpeando ? ataqueMs : null, comPreparo)
+      ? progressoDoGolpe(perfil, m.preparoAcao, golpeando ? ataqueMs : null, comPreparo, m.conjuraMs)
       : estado === 'conjurar' || estado === 'andarConjurar' ? (m.preparoAcao ?? 0) : 0;
     const habilidade = m.habilidadeGolpe;
     const esquerda = !!m.maoSecundaria;
-    const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda };
-    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
-    const vivo = this.o.vivos?.suporta(modeloVivo)
-      ? this.o.vivos.pedir(pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0 }) // D-221: a cena 3D põe no lugar
+    const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda, conjuraMs: m.conjuraMs };
+    const golpeado = q.ajuste?.golpeado ? { desdeMs: q.agoraMs - q.ajuste.golpeado.desdeMs, forte: q.ajuste.golpeado.forte, variacao: q.ajuste.golpeado.variacao } : undefined;
+    const vivo = emVivo && this.o.vivos
+      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho, rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? m.corRastro : null }) // D-221: a cena 3D põe no lugar
       : null;
     if (vivo) {
       if (!m.vivo) {
@@ -498,6 +534,9 @@ export class CamadaEntidades {
       m.vivo.visible = true;
       if (m.figura3d) m.figura3d.raiz.visible = false;
       m.topo = topoDosRotulosEmVoo(e, -vivo.topo * m.escalaAtlas * 1.02, -m.vivo.position.y);
+      // Na cena 3D (textura vazia) a lâmina deixa o rastro dela; no atlas do palco vivo, o arco.
+      if (vivo.textura !== Texture.EMPTY) this.arcoDoGolpe(m, e, q, golpeando ? ataqueMs : null);
+      else m.arco?.clear();
       return true;
     }
     if (m.vivo) m.vivo.visible = false;
@@ -512,7 +551,8 @@ export class CamadaEntidades {
     // Marco 23 (D-092): o inimigo afim leva a cor do elemento, como no personagem vivo.
     // Dragões mantêm as escamas negras mesmo quando o tema atribui afinidade.
     const af = e.preset.startsWith('dragao_') ? undefined : e.afinidade;
-    const tinta = tintaDoNivel(e, q.ajuste?.tinta != null ? misturarCor(0xffffff, q.ajuste.tinta, 0.75) : af && this.o.corElemento ? misturarCor(0xffffff, this.o.corElemento(af.elemento), af.extrema ? 0.6 : 0.42) : 0xffffff);
+    const tintaBase = tintaDoNivel(e, q.ajuste?.tinta != null ? misturarCor(0xffffff, q.ajuste.tinta, 0.75) : af && this.o.corElemento ? misturarCor(0xffffff, this.o.corElemento(af.elemento), af.extrema ? 0.6 : 0.42) : 0xffffff);
+    const tinta = m.brilho > 0 ? misturarCor(tintaBase, COR_FERIDA, 0.7 * m.brilho) : tintaBase; // 12/12/2026: o piscar de quem apanha
     const branca = !e.morto && (this.o.armaBranca?.(e, q.tick) ?? false);
     const pulso = q.reduzido ? 0.5 : 0.5 + 0.5 * Math.sin((2 * Math.PI * q.agoraMs) / PULSO_ARMA_MS);
     const pronto =
@@ -542,9 +582,28 @@ export class CamadaEntidades {
     m.figura3d.raiz.rotation = gira;
     m.figura3d.raiz.pivot.y = gira ? -MEIO_DO_GIRO_PX : 0;
     if (gira) m.figura3d.raiz.position.y -= MEIO_DO_GIRO_PX * m.figura3d.raiz.scale.y;
-    m.figura3d.raiz.visible = true;
+    // 12/12/2026: a figura que é só o corpo (o monstro comum) vai para a placa da cena 3D, atrás das paredes.
+    const corpo = this.o.placas && !gira ? m.figura3d.soCorpo() : null;
+    m.figura3d.raiz.visible = !(corpo && this.o.placas?.pedir(e.id, { ...corpo, escala: m.figura3d.raiz.scale.x, x: q.x, y: q.y, alturaPx: q.ajuste?.alturaPx ?? 0, alfa: m.raiz.alpha }));
     m.topo = topoDosRotulosEmVoo(e, -medidas.topo * m.escalaAtlas * 1.02, q.ajuste?.alturaPx ?? 0);
+    this.arcoDoGolpe(m, e, q, golpeando ? ataqueMs : null);
     return true;
+  }
+
+  /** 12/12/2026: o arco do golpe de perto riscado no ar (arco-do-golpe.ts), onde não há a lâmina 3D com rastro. */
+  private arcoDoGolpe(m: Marcador, e: Entidade, q: { reduzido: boolean; ajuste: AjusteVisual | null; angulo: number }, desdeMs: number | null): void {
+    const fase = m.dePerto && !e.morto && !q.reduzido ? faseDoArco(desdeMs === null ? m.preparoAcao : null, desdeMs, m.conjuraMs) : null;
+    if (!fase) {
+      m.arco?.clear();
+      return;
+    }
+    if (!m.arco) {
+      m.arco = new Graphics();
+      m.arco.blendMode = 'add';
+      m.raiz.addChild(m.arco);
+    }
+    m.arco.position.y = -(q.ajuste?.alturaPx ?? 0);
+    desenharArco(m.arco, q.angulo, CELULA_PX * 0.72 * m.escalaAtlas, -m.topo * 0.42, m.golpes % 2 ? 1 : -1, m.golpe === 'estocada' || m.golpe === 'estocada_rapida', m.corRastro, fase);
   }
 
   /** 06/11/2026: a segunda figura do ajuste (o pombo do Mágico), na posição dela, dentro do marcador de quem a leva. */

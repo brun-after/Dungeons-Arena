@@ -11,8 +11,10 @@ import { Texture } from 'pixi.js';
 import { CELULA_PX } from '../camera-calculo';
 import { CLASSES, type PedidoVivo } from '../vivos/classes-vivas';
 import { ElencoVivo, type Ator } from '../vivos/elenco-vivo';
-import type { LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
+import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
+import { peloGolpe } from '../quadros-personagem';
 import { COS_ELEVACAO } from './escala';
+import { RastrosDaLamina } from './rastro-da-lamina';
 
 /** Quadros sem pedido até o ator ser solto (volta a ser montado quando reaparece). */
 const ESQUECER_APOS = 45;
@@ -22,6 +24,20 @@ interface NoMundo {
   escalaBase: THREE.Vector3;
   semPedido: number;
   sombraPosta: boolean;
+  /** 12/12/2026: a tinta e a transparência que a cena 2D daria ao sprite, e o piscar de quem apanhou. */
+  tinta: number;
+  alfa: number;
+  brilho: number;
+  /** Os materiais transparentes do ator (clonados na primeira vez que ele fica meio transparente). */
+  translucidos: Map<THREE.Material, THREE.Material> | null;
+}
+
+/** Os materiais do ator (as malhas da base e as peças vestidas), um por posição. */
+function trocarMateriais(raiz: THREE.Object3D, trocar: (m: THREE.Material) => THREE.Material): void {
+  raiz.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.material = Array.isArray(o.material) ? o.material.map(trocar) : trocar(o.material as THREE.Material);
+  });
 }
 
 export class Vivos3d implements PalcoDosVivos {
@@ -33,6 +49,13 @@ export class Vivos3d implements PalcoDosVivos {
   // teste "mais longe" falha; só passa onde outra coisa ficou na frente.
   private readonly silhueta = new THREE.MeshBasicMaterial({ color: 0x9fc8ff, transparent: true, opacity: 0.38, depthWrite: false, depthFunc: THREE.GreaterDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 });
   private destruido = false;
+  /** 12/12/2026: o rastro da lâmina nos golpes de perto (rastro-da-lamina.ts). */
+  private readonly rastros: RastrosDaLamina;
+  /** As passadas por cima do ator: a tinta (multiplica) e o piscar de quem apanhou (soma). */
+  private readonly tingir = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  private readonly piscar = new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  /** Os meio transparentes, tirados do desenho principal e desenhados depois. */
+  private readonly adiados: NoMundo[] = [];
 
   /** `altura(x, y)`: o chão em unidades no ponto (células, o centro da célula é o inteiro + 0,5). */
   constructor(
@@ -43,6 +66,7 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly sombras: boolean,
   ) {
     this.elenco = new ElencoVivo(renderer, cena, camera);
+    this.rastros = new RastrosDaLamina(cena);
   }
 
   /** O modelo vivo da chave (as classes, as skins, os chefes), ou null. */
@@ -66,7 +90,7 @@ export class Vivos3d implements PalcoDosVivos {
     }
     if (!a) {
       const ator = this.elenco.novoAtor(base);
-      a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false };
+      a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false, tinta: 0xffffff, alfa: 1, brilho: 0, translucidos: null };
       this.atores.set(p.id, a);
     }
     a.semPedido = 0;
@@ -78,6 +102,13 @@ export class Vivos3d implements PalcoDosVivos {
     this.elenco.atualizar(a.ator, pedido, this.origem);
     a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
     a.ator.raiz.visible = true;
+    a.brilho = lugar.brilho ?? 0;
+    // O rastro: a lâmina da mão que golpeia, já na pose deste quadro.
+    if (lugar.rastro != null && p.golpe && peloGolpe(p.estado)) {
+      a.ator.raiz.updateMatrixWorld(true);
+      const arma = a.ator.extras.find((x) => x.name === (p.golpe?.esquerda ? 'arma-equipada-l' : 'arma-equipada-r'));
+      if (arma) this.rastros.amostrar(p.id, arma, lugar.rastro, performance.now());
+    }
     if (!a.sombraPosta) {
       // Sem sombra do sol: a cena 2D já põe a sombra no chão debaixo de cada um (render/sprites.ts), e o mapa de sombra
       // só se redesenha quando a vista anda (luz3d.ts).
@@ -88,12 +119,91 @@ export class Vivos3d implements PalcoDosVivos {
     return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0) * 1.15) * CELULA_PX };
   }
 
+  aparencia(id: string, ap: AparenciaDoVivo): void {
+    const a = this.atores.get(id);
+    if (!a) return;
+    a.tinta = ap.tinta;
+    a.alfa = ap.alfa;
+  }
+
+  /**
+   * 12/12/2026: antes do desenho principal: refaz os rastros e tira dele quem está meio transparente (o furtivo, o
+   * que some no escuro), que é desenhado depois, sobre a cena pronta.
+   */
+  antesDoQuadro(): void {
+    // O relógio das amostras (performance.now, o mesmo de `pedir`).
+    this.rastros.quadro(performance.now());
+    this.adiados.length = 0;
+    for (const a of this.atores.values()) {
+      if (!a.ator.raiz.visible) continue;
+      if (a.alfa <= 0.02) a.ator.raiz.visible = false;
+      else if (a.alfa < 0.98) {
+        a.ator.raiz.visible = false;
+        this.adiados.push(a);
+      }
+    }
+  }
+
+  /** Depois do desenho principal: os meio transparentes, a tinta e o piscar, cada um só com o próprio ator. */
+  depoisDoQuadro(): void {
+    for (const a of this.adiados) {
+      a.ator.raiz.visible = true;
+      const t: Map<THREE.Material, THREE.Material> = (a.translucidos ??= new Map<THREE.Material, THREE.Material>());
+      const originais = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
+      a.ator.raiz.traverse((o) => { if (o instanceof THREE.Mesh) originais.set(o as THREE.Mesh, o.material as THREE.Material | THREE.Material[]); });
+      trocarMateriais(a.ator.raiz, (m: THREE.Material): THREE.Material => {
+        let c: THREE.Material | undefined = t.get(m);
+        if (!c) {
+          c = m.clone();
+          c.transparent = true;
+          c.depthWrite = false;
+          t.set(m, c);
+        }
+        c.opacity = a.alfa * m.opacity;
+        return c;
+      });
+      this.soEle(a.ator.raiz, null);
+      for (const [malha, m] of originais) malha.material = m;
+    }
+    for (const a of this.atores.values()) {
+      if (!a.ator.raiz.visible || a.alfa < 0.98) continue;
+      if (a.tinta !== 0xffffff) {
+        this.tingir.color.setHex(a.tinta);
+        this.soEle(a.ator.raiz, this.tingir);
+      }
+      if (a.brilho > 0.01) {
+        this.piscar.opacity = 0.6 * a.brilho;
+        this.soEle(a.ator.raiz, this.piscar);
+      }
+    }
+  }
+
+  /** Desenha só `raiz` por cima do quadro (com `material` no lugar dos dela, quando dado). */
+  private soEle(raiz: THREE.Object3D, material: THREE.Material | null): void {
+    const antes = { auto: this.renderer.autoClear, sobre: this.cena.overrideMaterial };
+    this.renderer.autoClear = false;
+    this.cena.overrideMaterial = material;
+    const visiveis: THREE.Object3D[] = [];
+    for (const filho of this.cena.children) {
+      // As luzes ficam (o ator meio transparente continua iluminado); o resto sai deste desenho.
+      if (filho !== raiz && filho.visible && !(filho instanceof THREE.Light)) {
+        filho.visible = false;
+        visiveis.push(filho);
+      }
+    }
+    this.renderer.render(this.cena, this.camera);
+    for (const filho of visiveis) filho.visible = true;
+    this.renderer.autoClear = antes.auto;
+    this.cena.overrideMaterial = antes.sobre;
+  }
+
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. */
   desenhar(): void {
     for (const [id, a] of this.atores) {
       a.semPedido++;
       if (a.semPedido > 1) a.ator.raiz.visible = false;
       if (a.semPedido > ESQUECER_APOS) {
+        for (const m of a.translucidos?.values() ?? []) m.dispose();
         this.elenco.soltar(a.ator);
         this.atores.delete(id);
       }
@@ -114,26 +224,18 @@ export class Vivos3d implements PalcoDosVivos {
   contornar(id: string): void {
     const a = this.atores.get(id);
     if (!a || !a.ator.raiz.visible) return;
-    const antes = { auto: this.renderer.autoClear, sobre: this.cena.overrideMaterial };
-    this.renderer.autoClear = false;
-    this.cena.overrideMaterial = this.silhueta;
-    // Só o ator: os outros filhos da cena ficam de fora deste desenho.
-    const visiveis: THREE.Object3D[] = [];
-    for (const filho of this.cena.children) {
-      if (filho !== a.ator.raiz && filho.visible) {
-        filho.visible = false;
-        visiveis.push(filho);
-      }
-    }
-    this.renderer.render(this.cena, this.camera);
-    for (const filho of visiveis) filho.visible = true;
-    this.renderer.autoClear = antes.auto;
-    this.cena.overrideMaterial = antes.sobre;
+    this.soEle(a.ator.raiz, this.silhueta);
   }
 
   destruir(): void {
     this.destruido = true;
-    for (const a of this.atores.values()) this.elenco.soltar(a.ator);
+    for (const a of this.atores.values()) {
+      for (const m of a.translucidos?.values() ?? []) m.dispose();
+      this.elenco.soltar(a.ator);
+    }
+    this.rastros.destruir();
+    this.tingir.dispose();
+    this.piscar.dispose();
     this.atores.clear();
     this.silhueta.dispose();
     this.elenco.destruir();

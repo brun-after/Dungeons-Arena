@@ -244,7 +244,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // de pixels no desenho e no envio da textura a cada quadro) e no máximo ~30 redesenhos por segundo.
   const dprVivo = Math.min(toque ? 1.5 : 2, Math.max(1, globalThis.devicePixelRatio || 1));
   const reservaVivos = o.tileset || !webglAcelerado() || com3d ? null : reservarPalcoVivo(dprVivo, toque ? 1000 / 30 : 0); // D-202: o mesmo de cena em cena
-  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
+  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, toque, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
   const solo: SoloDoTerreno | null = o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
   if (personagens) {
@@ -272,13 +272,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     idLocal,
     rotulos: palco.rotulos,
     personagens,
-    vivos: c3d?.cena.vivos ?? reservaVivos?.palco ?? null,
+    vivos: c3d?.cena.vivos ?? reservaVivos?.palco ?? null, placas: c3d?.cena.placas ?? null,
     projecao,
     reduzido: () => ap.movimentoReduzido(),
     runaDaClasse: () => aparencia.runaDaClasse,
     corElemento: (el) => Number.parseInt((ctx.conteudo.elementos.get(el)?.cor ?? '#ffffff').slice(1), 16),
     ajuste: (e, agoraMs) => ap.ajusteVisual(e, agoraMs),
-    oculto: (x, y) => longeDaVista(vistaAtual, x, y) || (visao?.oculto(x, y) ?? false) || mundo.oculto(x, y), // D-202: longe, nem desenha
+    oculto: (x, y) => longeDaVista(vistaAtual, x, y) || (visao?.oculto(x, y) ?? false) || mundo.oculto(x, y) || !!c3d?.cena.oculto(x, y), // D-202; 12/12/2026: o telhado 3D
     // Marco 25 (D-103): o arco branco do Arqueiro com a mira cheia.
     armaBranca: (e, tick) => fracaoMira(ctx, e, tick) === 1,
   });
@@ -715,7 +715,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios : undefined);
       if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       const g0 = performance.now(); palco.renderizar();
-      if (!grupo) c3d?.quadro(estado, q.agoraMs, vista, j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro()); // D-221: o mundo 3D embaixo
+      c3d?.quadro(estado, q.agoraMs, vista, grupo?.[0] ? { id: grupo[0].id, ...q.posicao(grupo[0]) } : j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro()); // D-221; 12/12/2026: cada painel da party
       perf?.gpu(performance.now() - g0);
     };
     if (grupos.length > 0) {
@@ -730,7 +730,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       // Renderiza a câmera local por último: ponteiro e habilidades continuam referindo-se apenas a ela.
       for (let i = grupos.length-1; i >= 0; i--) {
         const g = grupos[i]; if (!g) continue;
-        desenharVista(g); paineisParty.copiar(i,g.map(e=>e.nome).join(' · '));
+        desenharVista(g); paineisParty.copiar(i,g.map(e=>e.nome).join(' · '), c3d?.cena.palco.canvas);
       }
     } else {
       terreno.prepararVistas([]);

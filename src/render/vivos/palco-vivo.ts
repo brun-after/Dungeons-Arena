@@ -49,10 +49,21 @@ export interface LugarDoVivo {
   y: number;
   escala: number;
   alturaPx: number;
+  /** 12/12/2026: o piscar de quem apanhou (0 a 1) e a cor do rastro da lâmina no golpe de perto (null: sem rastro). */
+  brilho?: number;
+  rastro?: number | null;
+}
+
+/** 12/12/2026: o que a cena 2D pintava por cima do corpo (a tinta das invocações e da afinidade, a transparência). */
+export interface AparenciaDoVivo {
+  tinta: number;
+  alfa: number;
 }
 
 /** O que a camada das entidades pede a quem desenha os vivos: o atlas (este palco) ou a cena 3D. */
 export interface PalcoDosVivos {
+  /** 12/12/2026: a cena 3D repete a tinta e a transparência que o Pixi daria ao sprite (a 2D as põe no sprite). */
+  aparencia?: (id: string, a: AparenciaDoVivo) => void;
   suporta: (modelo: string) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
   desenhar: () => void;

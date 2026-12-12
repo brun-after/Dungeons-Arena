@@ -17,6 +17,7 @@ import { criarLuz3d, type FonteDeLuz } from './luz3d';
 import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Vivos3d } from './vivos3d';
+import { Placas3d } from './placas3d';
 
 const PRETO = new THREE.Color(0x030305);
 
@@ -45,14 +46,20 @@ export interface QuadroJogo3d {
   jogador: { id: string; x: number; y: number } | null;
   luzes: readonly PontoDeLuz[];
   escuro: { ambiente: number; nivel: number };
+  /** 12/12/2026: o que fica montado (px de plano), quando é mais que a vista (os painéis da party juntos). */
+  alcance?: readonly [number, number, number, number];
 }
 
 export interface CenaJogo3d {
   palco: Palco3d;
   /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
   vivos: Vivos3d;
+  /** 12/12/2026: os monstros comuns do atlas, em placas no mundo 3D (placas3d.ts). */
+  placas: Placas3d;
   quadro: (q: QuadroJogo3d) => void;
   pronto: () => boolean;
+  /** 12/12/2026: quem está em (x, y) fica escondido (sob o telhado de uma casa fechada), como na cena 2D. */
+  oculto: (x: number, y: number) => boolean;
   contagem: () => Record<string, number>;
   destruir: () => void;
 }
@@ -67,6 +74,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
+  const placas = new Placas3d(palco.cena, palco.camera, altura);
   const vis = o.balance.visual.luz;
   const regioes = criarRegioes3d(palco.cena, { balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
   const luz = criarLuz3d(palco.cena, null, o.sombras);
@@ -79,14 +87,16 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   return {
     palco,
     vivos,
+    placas,
     quadro: (q) => {
       palco.renderer.info.reset();
+      palco.dimensionar(q.largura, q.altura);
       // O ponto do chão (nível zero) no centro da tela, desfazendo a câmera e a projeção iso do Pixi.
       const zoom = q.mundo.scale.x || 1;
       const { x: cx, y: cy } = centroNoChao(zoom, q.mundo.position.x, q.mundo.position.y, q.largura, q.altura, o.projecao().matriz.tx);
       palco.alinhar(cx, cy, zoom, q.largura / 2, q.altura / 2);
-      const vista: [number, number, number, number] = [q.vista[0] / CELULA_PX - 2, q.vista[1] / CELULA_PX - 2, q.vista[2] / CELULA_PX + 2, q.vista[3] / CELULA_PX + 4];
-      regioes.atualizar(vista, q.jogador);
+      const a = q.alcance ?? q.vista;
+      regioes.atualizar([Math.min(a[0], q.vista[0]) / CELULA_PX - 2, Math.min(a[1], q.vista[1]) / CELULA_PX - 2, Math.max(a[2], q.vista[2]) / CELULA_PX + 2, Math.max(a[3], q.vista[3]) / CELULA_PX + 4], q.jogador);
       const foco = q.jogador ?? { x: cx, y: cy };
       const h = altura(foco.x, foco.y);
       const fontes: FonteDeLuz[] = [...regioes.luzes()];
@@ -107,18 +117,23 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
+      vivos.antesDoQuadro();
+      placas.antesDoQuadro();
       palco.desenhar();
+      vivos.depoisDoQuadro();
       // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
       if (q.jogador && regioes.cobre(q.jogador.x, q.jogador.y)) vivos.contornar(q.jogador.id);
     },
     pronto: regioes.pronto,
+    oculto: regioes.oculto,
     contagem: () => {
       const info = palco.renderer.info;
       const r = regioes.contagem();
-      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem() };
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem() };
     },
     destruir: () => {
       vivos.destruir();
+      placas.destruir();
       luz.destruir();
       palco.cena.remove(frente, frente.target);
       regioes.destruir();

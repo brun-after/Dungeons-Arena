@@ -20,7 +20,7 @@ import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { DT_MS } from '../../core/loop';
 import type { Entidade, PontoVisual } from '../../entities/entidade';
 import type { PontaElemental } from '../../progression/vinculo';
-import { centroDaCelula, type Projecao } from '../projecao';
+import { centroDaCelula, centroNoChao, type Projecao } from '../projecao';
 import { anelDePoeira, baseDoTotem, circuloAcelerar, circuloContencao, COR_ARCANA, linhaDeAlcance, marcaDoPosto, rachaduras, sigilo } from './chao-movimento';
 import { NuvemDaNevoa, type NuvemNoQuadro } from './nuvem-nevoa';
 import { ARCO_DO_BALANCO, balancoDaCorda, MAOS_PX, naNevoa, pendulo, PIVO_PX, type CorpoEmMovimento } from './corpo-movimento';
@@ -120,10 +120,19 @@ export class RastrosDeMovimento {
     if (this.efemeros.length > LIMITE) this.efemeros.splice(0, this.efemeros.length - LIMITE);
   }
 
+  /**
+   * 12/12/2026: o ponto no plano, erguido até o chão daquela célula (como a telegrafia e os círculos do Alquimista). O
+   * anel do alcance, os círculos e os sigilos ficavam na altura zero: em terreno alto, desenhados longe do totem e de
+   * quem os usa.
+   */
+  private noChao(x: number, y: number): Ponto {
+    return centroNoChao(this.o.projecao(), x, y);
+  }
+
   /** O ponto projetado na tela (a camada do ar). */
   private tela(x: number, y: number): Ponto {
     const c = centroDaCelula(x, y);
-    return this.o.projecao().projetar(c.x, c.y);
+    return this.o.projecao().projetar(c.x, c.y); 
   }
 
   quadro(estado: EstadoJogo, agoraMs: number): void {
@@ -141,14 +150,14 @@ export class RastrosDeMovimento {
       if (c && c.ateTick > estado.tick) {
         const formar = Math.min(1, ((estado.tick - c.desdeTick) * DT_MS) / Math.max(1, this.o.formarAcelerarMs));
         const fim = Math.min(1, ((c.ateTick - estado.tick) * DT_MS) / 800);
-        circuloAcelerar(chao, centroDaCelula(c.x, c.y), c.raio, c.ponta ? this.o.corDaPonta(c.ponta) : COR_ARCANA, formar, fim, giro);
+        circuloAcelerar(chao, this.noChao(c.x, c.y), c.raio, c.ponta ? this.o.corDaPonta(c.ponta) : COR_ARCANA, formar, fim, giro);
       }
       // D-188: o Círculo de Contenção do urso.
       const ct = mc?.contencao;
-      if (ct && ct.ateTick > estado.tick) circuloContencao(chao, centroDaCelula(ct.x, ct.y), ct.raio, ((ct.ateTick - estado.tick) * DT_MS) / 500, giro);
+      if (ct && ct.ateTick > estado.tick) circuloContencao(chao, this.noChao(ct.x, ct.y), ct.raio, ((ct.ateTick - estado.tick) * DT_MS) / 500, giro);
       const posto = e.invocacao?.posto;
       if (posto) {
-        const centro = centroDaCelula(posto.x, posto.y);
+        const centro = this.noChao(posto.x, posto.y);
         marcaDoPosto(chao, centro, giro);
         if (aliado) linhaDeAlcance(chao, centro, this.o.limitePosto, true);
       }
@@ -181,10 +190,10 @@ export class RastrosDeMovimento {
     for (const f of this.efemeros) {
       const u = Math.max(0, (agoraMs - f.inicio) / f.dur);
       if (agoraMs < f.inicio) continue;
-      if (f.t === 'ondula') this.ondula(chao, centroDaCelula(f.x, f.y), u);
-      else if (f.t === 'sigilo') sigilo(chao, centroDaCelula(f.x, f.y), u, f.abre ? 0.55 + 0.55 * Math.min(1, u * 3) : 1.05 - 0.6 * u, f.cor, giro, 1 - u);
+      if (f.t === 'ondula') this.ondula(chao, this.noChao(f.x, f.y), u);
+      else if (f.t === 'sigilo') sigilo(chao, this.noChao(f.x, f.y), u, f.abre ? 0.55 + 0.55 * Math.min(1, u * 3) : 1.05 - 0.6 * u, f.cor, giro, 1 - u);
       else if (f.t === 'pouso') {
-        const c = centroDaCelula(f.x, f.y);
+        const c = this.noChao(f.x, f.y);
         rachaduras(chao, c, 1 - u, f.semente);
         anelDePoeira(chao, c, u);
       } else {
@@ -214,7 +223,7 @@ export class RastrosDeMovimento {
    * armadilha baixa dos monstros). D-170: a base e a linha azul do alcance ficam no chão, no plano.
    */
   private totemDaAncora(chao: Graphics, ar: Graphics, a: { x: number; y: number; raio: number }, agoraMs: number, reduzido: boolean, mostraAlcance: boolean): void {
-    const base = centroDaCelula(a.x, a.y);
+    const base = this.noChao(a.x, a.y);
     const pulso = reduzido ? 0.5 : 0.5 + 0.5 * Math.sin(agoraMs / 500);
     if (mostraAlcance) linhaDeAlcance(chao, base, a.raio + 0.5, false);
     baseDoTotem(chao, base, pulso);
@@ -233,7 +242,7 @@ export class RastrosDeMovimento {
   /** D-168: a aura da ponta no companheiro que desmontou: o círculo embaixo dele (no chão) e os fiapos que sobem. */
   private descarga(chao: Graphics, ar: Graphics, pos: PontoVisual, cor: number, agoraMs: number, reduzido: boolean): void {
     const pulso = reduzido ? 0.5 : 0.5 + 0.5 * Math.sin(agoraMs / 180);
-    sigilo(chao, centroDaCelula(pos.x, pos.y), 0, 1.05 + 0.08 * pulso, cor, reduzido ? 0 : agoraMs * 1.4, 0.75);
+    sigilo(chao, this.noChao(pos.x, pos.y), 0, 1.05 + 0.08 * pulso, cor, reduzido ? 0 : agoraMs * 1.4, 0.75);
     const p = this.tela(pos.x, pos.y);
     for (let i = 0; i < 6; i++) {
       const u = reduzido ? 0.5 : ((agoraMs / 900 + i / 6) % 1);
@@ -289,7 +298,7 @@ export class RastrosDeMovimento {
   /** D-215: o rio de mercúrio do Caminho de Prata: as poças ligadas pelas células, com o brilho que corre por ele. */
   private rioDePrata(g: Graphics, celulas: readonly Ponto[], resta: number, agoraMs: number): void {
     celulas.forEach((cel, i) => {
-      const c = centroDaCelula(cel.x, cel.y);
+      const c = this.noChao(cel.x, cel.y);
       g.ellipse(c.x, c.y, 17, 8).fill({ color: 0xb8c4cc, alpha: 0.5 * resta });
       const brilho = 0.5 + 0.5 * Math.sin(agoraMs / 160 - i * 0.9);
       g.ellipse(c.x - 4, c.y - 2, 6, 1.8).fill({ color: 0xffffff, alpha: 0.5 * resta * brilho });

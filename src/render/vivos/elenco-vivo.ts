@@ -20,8 +20,9 @@ import { abrirFolio } from './folio-equipado';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js';
 import { posarNaSela } from './sela';
+import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
 import { fundirPecas, malhasDe } from './fundir-pecas';
-import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, PAUSA_DO_IMPACTO_MS, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
+import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, fracaoDaVolta, PAUSA_DO_IMPACTO_MS, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
 const saida = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
 import { PECAS_DE_ARMADURA } from '../equipamento-3d';
 import { definirDetalhe, type PecaSombria } from './armaduras-sombrias';
@@ -118,9 +119,12 @@ export class ElencoVivo {
     }
     this.bases.set(modelo, 'carregando');
     void url()
-      .then((u) => new GLTFLoader().loadAsync(u))
-      .then((g) => {
-        if (!this.destruido) this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, g.scene, g.animations)));
+      .then((u) => Promise.all([new GLTFLoader().loadAsync(u), golpesExtras()]))
+      .then(([g, extras]) => {
+        // 12/12/2026: mais a volta dos golpes e as reações (golpes-extras.ts), no mesmo esqueleto.
+        const nomes = new Set(g.animations.map((c) => c.name));
+        const todos = noEsqueletoDaBiblioteca(g.scene) ? [...g.animations, ...extras.filter((c) => !nomes.has(c.name))] : g.animations;
+        if (!this.destruido) this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, g.scene, todos)));
       })
       .catch(() => {
         this.bases.set(modelo, 'falhou');
@@ -332,7 +336,12 @@ export class ElencoVivo {
     const opcoes = (gesto && a.base.clipes.has(gesto[0]) ? [gesto[0]] : GOLPES[p.estado] ?? (base === 'golpe' ? VARIACOES[daClasse] : undefined) ?? [daClasse]).filter((n) => a.base.clipes.has(n));
     const preparaMagia = !deGolpe && base === 'conjurar' && g?.preparo != null && a.base.clipes.has(PREPARO_DA_MAGIA);
     const nome = preparaMagia ? PREPARO_DA_MAGIA : deGolpe && opcoes.length > 0 ? (opcoes[(g?.variacao ?? 0) % opcoes.length] ?? daClasse) : daClasse;
-    const clipe = a.base.clipes.get(nome);
+    // 12/12/2026: depois do seguimento, a volta do autor (o `_Rec` do golpe), quando o modelo a tem.
+    const doPerfil = PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO;
+    const perfil = doPerfil.volta && !a.base.clipes.has(doPerfil.volta.clipe) ? semAVolta(doPerfil) : doPerfil;
+    const fVolta = deGolpe && g ? fracaoDaVolta(perfil, g.desdeMs, g.comPreparo) : null;
+    const tocado = fVolta !== null && perfil.volta ? perfil.volta.clipe : nome;
+    const clipe = a.base.clipes.get(tocado);
     a.mixer.stopAllAction();
     if (!clipe) return;
     const passo = p.estado.startsWith('andar') ? classe.passada ?? 1 : 1;
@@ -341,23 +350,28 @@ export class ElencoVivo {
       if (p.estado === 'morte') return Math.min(c.duration - 1e-3, (p.tempoMs / (ms ?? 660)) * c.duration);
       if (p.estado === 'voar') return Math.min(1, Math.max(0, p.tempoMs) / BATIDA_DO_VOO_MS) * FRACAO_PLANAR * c.duration;
       if (preparaMagia) return Math.min(c.duration - 1e-3, saida(g.preparo ?? 0) * c.duration);
-      if (deGolpe && g) return progressoDoGolpe(PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO, g.preparo, g.desdeMs, g.comPreparo) * c.duration;
+      if (deGolpe && g && fVolta !== null) return fVolta * c.duration;
+      if (deGolpe && g) return progressoDoGolpe(perfil, g.preparo, g.desdeMs, g.comPreparo, g.conjuraMs) * c.duration;
       return ms !== undefined ? ((p.tempoMs % ms) / ms) * c.duration : Math.min(c.duration - 1e-3, p.fracao * c.duration);
     };
+    const tocadas: THREE.AnimationAction[] = [];
     const tocar = (c: THREE.AnimationClip, t: number, peso = 1) => {
       const acao = a.mixer.clipAction(c);
       acao.reset();
       acao.play();
       acao.time = t;
       acao.setEffectiveWeight(peso);
+      tocadas.push(acao);
     };
     // A guarda: o golpe sai da pose parada no começo da carga e volta a ela no fim da volta (sem o estalo de trocar
     // de clipe; as espadadas da UAL começam e terminam com a espada em lugares diferentes).
     let guarda = 0;
     if ((deGolpe || preparaMagia) && g) {
       if (g.desdeMs === null) guarda = 1 - saida((g.preparo ?? 0) / 0.3);
+      // A volta do autor já termina na guarda: só o fim dela se mistura com a pose parada (os pés e a empunhadura).
+      else if (perfil.volta) guarda = fVolta === null ? 0 : Math.max(0, (fVolta - 0.72) / 0.28);
       else {
-        const volta = voltaDoGolpe(PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO);
+        const volta = voltaDoGolpe(perfil);
         const inicio = PAUSA_DO_IMPACTO_MS + volta * 0.45;
         guarda = Math.min(1, Math.max(0, (g.desdeMs - inicio) / (volta * 0.55)));
       }
@@ -366,7 +380,7 @@ export class ElencoVivo {
     const tParado = (c: THREE.AnimationClip) => ((p.tempoMs % 880) / 880) * c.duration;
     if (p.estado === 'andarGolpe' || p.estado === 'andarConjurar') {
       const andar = a.base.pernas.get(classe.clipes.andar);
-      const tronco = a.base.tronco.get(nome);
+      const tronco = a.base.tronco.get(tocado);
       const troncoParado = a.base.tronco.get(parado);
       if (andar) tocar(andar, ((p.tempoMs % (760 * passo)) / (760 * passo)) * andar.duration);
       if (tronco) tocar(tronco, tempo(clipe, ciclo), 1 - guarda);
@@ -376,6 +390,7 @@ export class ElencoVivo {
       const cParado = a.base.clipes.get(parado);
       if (cParado && guarda > 0 && cParado !== clipe) tocar(cParado, tParado(cParado), guarda);
     }
+    this.reagir(a, p, deGolpe || preparaMagia || base === 'conjurar', tocadas, tocar);
     a.mixer.update(0);
     if (a.bainha) a.bainha.arma.quaternion.copy(a.bainha.pega);
     for (const x of a.extras) {
@@ -398,6 +413,26 @@ export class ElencoVivo {
     }
     if ((deGolpe || preparaMagia) && g) this.inclinar(a, g, PERFIS_DE_GOLPE[nome] ?? PERFIL_PADRAO, preparaMagia || nome.startsWith('Spell'));
     if (deGolpe || base === 'conjurar') tocarTrompa(a.esqueleto,a.raiz,p);
+  }
+
+  /**
+   * 12/12/2026: quem apanha reage com o clipe do autor (no peito, na cabeça em golpes seguidos, o tranco no crítico),
+   * por cima da pose: o peso dele cresce na hora e sai na segunda metade. Andando, só o tronco reage; golpeando ou
+   * conjurando, não (o golpe não é interrompido na tela).
+   */
+  private reagir(a: Ator, p: PedidoVivo, ocupado: boolean, tocadas: THREE.AnimationAction[], tocar: (c: THREE.AnimationClip, t: number, peso: number) => void): void {
+    const r = p.golpeado;
+    if (!r || ocupado || p.estado === 'morte') return;
+    const nome = r.forte ? REACOES.tranco : r.variacao % 2 ? REACOES.cabeca : REACOES.peito;
+    const andando = p.estado.startsWith('andar') || p.estado === 'correr';
+    const c = (andando ? a.base.tronco : a.base.clipes).get(nome);
+    if (!c) return;
+    const t = (r.desdeMs / 1000) * 1.15;
+    if (t >= c.duration) return;
+    const meio = c.duration * 0.5;
+    const w = t < meio ? 1 : 1 - (t - meio) / (c.duration - meio);
+    for (const acao of tocadas) acao.setEffectiveWeight(acao.getEffectiveWeight() * (1 - w));
+    tocar(c, t, w);
   }
 
   /**
