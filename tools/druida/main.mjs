@@ -37,11 +37,11 @@ const BASE = { interrupcao: 'interrompivel', velocidadeProjetil: 0, familiaEvolu
 const FORMAS = [
   { a: 'falcao', nome: 'Forma do falcão', golpe: 'mergulha sobre o alvo', papel: 'dano', cor: '#7fbde8', impacto: 'farpas', recargaMs: 9000, corpo: contato(7, '2d6+1', [E.atordoar(300), E.avanco(6)]) },
   { a: 'lobo', nome: 'Forma do lobo', golpe: 'dá o bote no alvo', papel: 'dano', cor: '#a1887f', impacto: 'corte', recargaMs: 9000, corpo: contato(5, '2d6', [E.avanco(4), E.sangrando(3, 4000)]) },
-  { a: 'urso', nome: 'Forma do urso', golpe: 'cai sobre os que estão em volta', papel: 'defesa', cor: '#6e4b3a', impacto: 'impacto', recargaMs: 11000, corpo: emVolta(1, '2d6+2', [E.atordoar(700), E.empurrao(1)]) },
+  { a: 'urso', nome: 'Forma do urso', golpe: 'cai sobre os que estão em volta', papel: 'defesa', cor: '#6e4b3a', impacto: 'pedra', recargaMs: 11000, corpo: emVolta(1, '2d6+2', [E.atordoar(700), E.empurrao(1)]) },
   { a: 'sapo', nome: 'Forma do sapo', golpe: 'lança a língua e traz o alvo', papel: 'controle', cor: '#6aa84f', impacto: 'farpas', recargaMs: 10000, corpo: contato(6, '1d10+2', [E.puxao(3), E.atolado(40, 2000)]) },
-  { a: 'tatu', nome: 'Forma do tatu', golpe: 'rola em linha atropelando', papel: 'mobilidade', cor: '#9c8463', impacto: 'impacto', recargaMs: 10000, corpo: linha(5, '2d6', [E.avanco(5), E.empurrao(1)]) },
+  { a: 'tatu', nome: 'Forma do tatu', golpe: 'rola em linha atropelando', papel: 'mobilidade', cor: '#9c8463', impacto: 'pedra', recargaMs: 10000, corpo: linha(5, '2d6', [E.avanco(5), E.empurrao(1)]) },
   { a: 'revoada', nome: 'Forma da revoada', golpe: 'se desfaz em corvos que bicam em volta', papel: 'controle', cor: '#3b3a4a', impacto: 'farpas', recargaMs: 10000, corpo: emVolta(2, '1d8+2', [E.cego(40, 2000)]) },
-  { a: 'cervo', nome: 'Forma do cervo', golpe: 'salta e floresce sob os aliados', papel: 'cura', cor: '#7fae6a', impacto: 'cura', recargaMs: 12000, corpo: aliados(2, '2d6+2', [E.acelerado(20, 3000)]) },
+  { a: 'cervo', nome: 'Forma do cervo', golpe: 'salta e floresce sob os aliados', papel: 'cura', cor: '#7fae6a', impacto: 'sagrado', recargaMs: 12000, corpo: aliados(2, '2d6+2', [E.acelerado(20, 3000)]) },
 ];
 
 const LEITURAS = (golpe) => ({

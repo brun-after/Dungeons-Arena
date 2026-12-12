@@ -10773,97 +10773,6 @@
       }
     },
     {
-      "id": "troca_de_companheiro",
-      "leituras": {
-        "mestre_de_feras": {
-          "eixo": "invocacao",
-          "texto": "Ao trocar, você ganha um escudo pequeno.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 10,
-              "duracaoMs": 5000
-            }
-          ]
-        },
-        "batedor": {
-          "eixo": "perfuracao",
-          "texto": "Ao trocar, você corre 30% mais por 2 s.",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "pct": 30,
-              "duracaoMs": 2000
-            }
-          ]
-        },
-        "implacavel": {
-          "eixo": "eco",
-          "texto": "Ao trocar, você bate 15% mais por 3 s.",
-          "efeitos": [
-            {
-              "tipo": "bonus_dano",
-              "pct": 15,
-              "duracaoMs": 3000
-            }
-          ]
-        },
-        "sobrevivente": {
-          "eixo": "sustento",
-          "texto": "Ao trocar, você se cura um pouco.",
-          "efeitos": [
-            {
-              "tipo": "cura",
-              "valor": 4
-            }
-          ]
-        },
-        "pergaminhista": {
-          "eixo": "area",
-          "texto": "Ao trocar, o espírito da fera te protege por 0,3 s.",
-          "efeitos": [
-            {
-              "tipo": "imune_dano",
-              "duracaoMs": 300
-            }
-          ]
-        }
-      },
-      "nome": "Troca de companheiro",
-      "grau": "B",
-      "nivelMinimo": 1,
-      "familiaEvolucao": "suporte",
-      "tipoAtaque": "fisico",
-      "tags": [
-        "companheiro"
-      ],
-      "icone": "hab_troca_de_companheiro",
-      "formulaDano": null,
-      "formulaCura": null,
-      "custoRecurso": 0,
-      "recargaMs": 6000,
-      "conjuracaoMs": 0,
-      "interrupcao": "interrompivel",
-      "velocidadeProjetil": 0,
-      "efeitos": [
-        {
-          "tipo": "trocar_companheiro"
-        }
-      ],
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "visual": {
-        "cor": "#a1887f",
-        "impacto": "anel",
-        "som": "nivel",
-        "assinatura": "retorno"
-      },
-      "papel": "mobilidade"
-    },
-    {
       "id": "rajada",
       "familiaEvolucao": "vento",
       "grau": "B",
@@ -13202,7 +13111,7 @@
       ],
       "visual": {
         "cor": "#6e4b3a",
-        "impacto": "impacto",
+        "impacto": "pedra",
         "som": "golpe",
         "assinatura": "forma_urso"
       },
@@ -13456,7 +13365,7 @@
       ],
       "visual": {
         "cor": "#9c8463",
-        "impacto": "impacto",
+        "impacto": "pedra",
         "som": "golpe",
         "assinatura": "forma_tatu"
       },
@@ -13702,7 +13611,7 @@
       ],
       "visual": {
         "cor": "#7fae6a",
-        "impacto": "cura",
+        "impacto": "sagrado",
         "som": "golpe",
         "assinatura": "forma_cervo"
       },

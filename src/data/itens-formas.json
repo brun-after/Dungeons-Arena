@@ -2652,10 +2652,10 @@
       }
     },
     {
-      "base": "garras_serrilhadas",
+      "base": "serrilha",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_serrilhadas",
+      "arma": "serrilha",
       "defesa": 0,
       "atributos": [
         [
@@ -2731,10 +2731,10 @@
       }
     },
     {
-      "base": "garras_de_osso",
+      "base": "ossada",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_de_osso",
+      "arma": "ossada",
       "defesa": 0,
       "atributos": [
         [
@@ -2811,10 +2811,10 @@
       }
     },
     {
-      "base": "garras_de_espinho",
+      "base": "espinheiro",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_de_espinho",
+      "arma": "espinheiro",
       "defesa": 0,
       "atributos": [
         [
@@ -2888,10 +2888,10 @@
       }
     },
     {
-      "base": "garras_gemeas",
+      "base": "gemeas",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_gemeas",
+      "arma": "gemeas",
       "defesa": 0,
       "atributos": [
         [
@@ -2968,10 +2968,10 @@
       }
     },
     {
-      "base": "garras_de_raiz",
+      "base": "raizame",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_de_raiz",
+      "arma": "raizame",
       "defesa": 0,
       "atributos": [
         [
@@ -3045,10 +3045,10 @@
       }
     },
     {
-      "base": "garras_de_presa",
+      "base": "presa",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_de_presa",
+      "arma": "presa",
       "defesa": 0,
       "atributos": [
         [
@@ -3125,10 +3125,10 @@
       }
     },
     {
-      "base": "garras_de_pedra",
+      "base": "rochedo",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_de_pedra",
+      "arma": "rochedo",
       "defesa": 0,
       "atributos": [
         [
@@ -3202,10 +3202,10 @@
       }
     },
     {
-      "base": "garras_de_vento",
+      "base": "vendaval",
       "slot": "arma_principal",
       "icone": "garras",
-      "arma": "garras_de_vento",
+      "arma": "vendaval",
       "defesa": 0,
       "atributos": [
         [

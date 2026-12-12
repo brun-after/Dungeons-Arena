@@ -22,8 +22,11 @@ export interface CirculoUltimate {
 export interface Ultimate {
   id: string;
   classe: string;
-  /** As duas skills de classe do par, na ordem do catálogo (a barra pode ter as duas em qualquer ordem). */
-  par: readonly [string, string];
+  /**
+   * As duas skills de classe do par, na ordem do catálogo (a barra pode ter as duas em qualquer ordem). Marco 61
+   * (12/12/2026, D-222): null na ultimate única da classe (a Forma Primordial do Druida), que vale com qualquer par.
+   */
+  par: readonly [string, string] | null;
   nome: string;
   /** O que a ultimate faz, na língua do jogo. */
   texto: string;
@@ -60,6 +63,13 @@ export function lerUltimates(json: unknown): UltimatesLidas {
     const o = l.objeto(bruto, 'ultimate');
     const id = l.texto(o, 'id');
     const classe = l.texto(o, 'classe');
+    const c0 = l.objeto(o.circulo, `${id}.circulo`);
+    if (o.unica === true) {
+      if (ultimates.has(id)) l.erro(`ultimate "${id}" repetida`);
+      const circulo: CirculoUltimate = { plano: l.opcao(c0, 'plano', PLANOS_CIRCULO), onde: l.opcao(c0, 'onde', LUGARES_CIRCULO) };
+      ultimates.set(id, { id, classe, par: null, nome: l.texto(o, 'nome'), texto: l.texto(o, 'texto'), circulo });
+      continue;
+    }
     const [a, b] = l.listaDeTextos(o, 'par');
     if (!a || !b || a === b) {
       l.erro(`${id}: "par" precisa de duas skills diferentes`);
@@ -69,8 +79,7 @@ export function lerUltimates(json: unknown): UltimatesLidas {
     if (porPar.has(chave)) l.erro(`${id}: o par ${chave} já tem ultimate`);
     porPar.add(chave);
     if (ultimates.has(id)) l.erro(`ultimate "${id}" repetida`);
-    const c = l.objeto(o.circulo, `${id}.circulo`);
-    const circulo: CirculoUltimate = { plano: l.opcao(c, 'plano', PLANOS_CIRCULO), onde: l.opcao(c, 'onde', LUGARES_CIRCULO) };
+    const circulo: CirculoUltimate = { plano: l.opcao(c0, 'plano', PLANOS_CIRCULO), onde: l.opcao(c0, 'onde', LUGARES_CIRCULO) };
     ultimates.set(id, { id, classe, par: [a, b], nome: l.texto(o, 'nome'), texto: l.texto(o, 'texto'), circulo });
   }
   const classes = new Map<string, RegraDaClasse>();
@@ -92,7 +101,13 @@ export function lerUltimates(json: unknown): UltimatesLidas {
 /** A ultimate de `classe` para o par de skills (em qualquer ordem); null se o par não tem uma. */
 export function ultimateDoPar(ultimates: ReadonlyMap<string, Ultimate>, classe: string, a: string, b: string): Ultimate | null {
   const chave = chaveDoPar(a, b);
-  for (const u of ultimates.values()) if (u.classe === classe && chaveDoPar(u.par[0], u.par[1]) === chave) return u;
+  for (const u of ultimates.values()) if (u.classe === classe && u.par && chaveDoPar(u.par[0], u.par[1]) === chave) return u;
+  return unicaDaClasse(ultimates, classe);
+}
+
+/** D-222: a ultimate única da classe (sem par), se ela tem uma. */
+export function unicaDaClasse(ultimates: ReadonlyMap<string, Ultimate>, classe: string): Ultimate | null {
+  for (const u of ultimates.values()) if (u.classe === classe && !u.par) return u;
   return null;
 }
 

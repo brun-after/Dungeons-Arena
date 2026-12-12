@@ -4,6 +4,8 @@
 // as regras, em formas.ts. Puro.
 
 import { Leitor, type Objeto } from '../../core/validar';
+import { normalizarEfeitos } from '../normalizar-efeito';
+import type { EfeitoCanonico } from '../registro-efeitos';
 
 export const ANIMAIS = ['falcao', 'lobo', 'urso', 'sapo', 'tatu', 'revoada', 'cervo'] as const;
 export type Animal = (typeof ANIMAIS)[number];
@@ -31,6 +33,21 @@ export interface AjustesDaForma {
   danoRecebidoPct: number;
 }
 
+/** D-222: um pulso da Forma Primordial: a cada `intervaloMs`, os efeitos em quem está a até `raio` (hostis ou aliados). */
+export interface PulsoGigante {
+  intervaloMs: number;
+  raio: number;
+  alvo: 'hostil' | 'aliados';
+  efeitos: readonly EfeitoCanonico[];
+}
+
+/** D-222: o animal gigante (a ultimate): mais dano, os pulsos em volta e o que cada golpe do básico faz a mais. */
+export interface GiganteDoAnimal {
+  danoPct: number;
+  pulsos: readonly PulsoGigante[];
+  aoGolpe: readonly EfeitoCanonico[];
+}
+
 export interface DefinicaoAnimal {
   id: Animal;
   /** A skill de classe que transforma neste animal. */
@@ -46,10 +63,13 @@ export interface DefinicaoAnimal {
   nada: boolean;
   ajustes: AjustesDaForma;
   movimento: Readonly<Record<MovimentoDruida, { ajuste: AjusteDeMovimento | null }>>;
+  gigante: GiganteDoAnimal;
 }
 
 export interface DadosDruida {
   animais: ReadonlyMap<Animal, DefinicaoAnimal>;
+  /** D-222: o tamanho do gigante e quanto mais devagar pulsa o doador da quimera. */
+  primordial: { escala: number; doadorIntervaloMult: number };
   /** A skill de classe -> o animal dela. */
   porSkill: ReadonlyMap<string, Animal>;
   /** Todos os golpes de forma (para o básico reconhecer). */
@@ -75,6 +95,23 @@ function lerMovimento(l: Leitor, o: Objeto): Record<MovimentoDruida, { ajuste: A
   return saida;
 }
 
+function lerGigante(l: Leitor, o: Objeto): GiganteDoAnimal {
+  const g = l.objeto(o.gigante, 'gigante');
+  return {
+    danoPct: l.numero(g, 'danoPct', { min: 0, max: 200 }),
+    pulsos: l.lista(g, 'pulsos').map((v, i) => {
+      const p = l.objeto(v, `gigante.pulsos[${String(i)}]`);
+      return {
+        intervaloMs: l.numero(p, 'intervaloMs', { min: 100, max: 10_000 }),
+        raio: l.numero(p, 'raio', { min: 0, max: 6, inteiro: true }),
+        alvo: l.opcao(p, 'alvo', ['hostil', 'aliados'] as const),
+        efeitos: normalizarEfeitos(l.lista(p, 'efeitos'), l),
+      };
+    }),
+    aoGolpe: g.aoGolpe === undefined ? [] : normalizarEfeitos(l.lista(g, 'aoGolpe'), l),
+  };
+}
+
 export function lerDruida(json: unknown): { druida: DadosDruida; erros: string[] } {
   const l = new Leitor('druida.json');
   const raiz = l.objeto(json, 'raiz');
@@ -97,6 +134,7 @@ export function lerDruida(json: unknown): { druida: DadosDruida; erros: string[]
       nada: o.nada === undefined ? false : la.booleano(o, 'nada'),
       ajustes: lerAjustes(la, o),
       movimento: lerMovimento(la, o),
+      gigante: lerGigante(la, o),
     };
     l.erros.push(...la.erros);
     animais.set(id, def);
@@ -105,7 +143,9 @@ export function lerDruida(json: unknown): { druida: DadosDruida; erros: string[]
     for (const x of [...def.golpes, def.peca]) golpes.add(x);
   }
   for (const k of Object.keys(lidos)) if (!ehAnimal(k)) l.erro(`animal desconhecido "${k}"`);
-  return { druida: { animais, porSkill, golpes }, erros: l.erros };
+  const pr = l.objeto(raiz.primordial, 'primordial');
+  const primordial = { escala: l.numero(pr, 'escala', { min: 1, max: 4 }), doadorIntervaloMult: l.numero(pr, 'doadorIntervaloMult', { min: 1, max: 5 }) };
+  return { druida: { animais, porSkill, golpes, primordial }, erros: l.erros };
 }
 
 /** Confere que as skills e os golpes citados existem no catálogo. */

@@ -3,89 +3,380 @@
   "animais": {
     "falcao": {
       "skill": "forma_falcao",
-      "golpes": ["fera_falcao_1", "fera_falcao_2", "fera_falcao_3"],
+      "golpes": [
+        "fera_falcao_1",
+        "fera_falcao_2",
+        "fera_falcao_3"
+      ],
       "peca": "peca_falcao",
       "pegada": "pes",
       "voa": true,
-      "ajustes": { "velocidadePct": 25, "defesaPct": -20, "danoRecebidoPct": 10 },
+      "ajustes": {
+        "velocidadePct": 25,
+        "defesaPct": -20,
+        "danoRecebidoPct": 10
+      },
       "movimento": {
-        "disparada": { "ajuste": "semColisao" },
-        "salto": { "ajuste": "plana" },
+        "disparada": {
+          "ajuste": "semColisao"
+        },
+        "salto": {
+          "ajuste": "plana"
+        },
         "esquiva": {}
+      },
+      "gigante": {
+        "danoPct": 25,
+        "pulsos": [
+          {
+            "intervaloMs": 800,
+            "raio": 2,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "empurrao",
+                "valor": 1
+              },
+              {
+                "tipo": "dano_direto",
+                "valor": 4
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "arremessar",
+            "valor": 2
+          }
+        ]
       }
     },
     "lobo": {
       "skill": "forma_lobo",
-      "golpes": ["fera_lobo_1", "fera_lobo_2", "fera_lobo_3"],
+      "golpes": [
+        "fera_lobo_1",
+        "fera_lobo_2",
+        "fera_lobo_3"
+      ],
       "peca": "peca_lobo",
       "pegada": "boca",
-      "ajustes": { "velocidadePct": 20, "defesaPct": 0, "danoRecebidoPct": 0 },
+      "ajustes": {
+        "velocidadePct": 20,
+        "defesaPct": 0,
+        "danoRecebidoPct": 0
+      },
       "movimento": {
-        "disparada": { "ajuste": "maisRapida" },
-        "salto": { "ajuste": "bote" },
+        "disparada": {
+          "ajuste": "maisRapida"
+        },
+        "salto": {
+          "ajuste": "bote"
+        },
         "esquiva": {}
+      },
+      "gigante": {
+        "danoPct": 30,
+        "pulsos": [
+          {
+            "intervaloMs": 500,
+            "raio": 1,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "sangrando",
+                "valor": 3,
+                "duracaoMs": 3000
+              }
+            ]
+          },
+          {
+            "intervaloMs": 3000,
+            "raio": 3,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "aterrorizado",
+                "duracaoMs": 1200
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "sangrando",
+            "valor": 4,
+            "duracaoMs": 4000
+          }
+        ]
       }
     },
     "urso": {
       "skill": "forma_urso",
-      "golpes": ["fera_urso_1", "fera_urso_2", "fera_urso_3"],
+      "golpes": [
+        "fera_urso_1",
+        "fera_urso_2",
+        "fera_urso_3"
+      ],
       "peca": "peca_urso",
       "pegada": "maos",
-      "ajustes": { "velocidadePct": -10, "defesaPct": 40, "danoRecebidoPct": -20 },
+      "ajustes": {
+        "velocidadePct": -10,
+        "defesaPct": 40,
+        "danoRecebidoPct": -20
+      },
       "movimento": {
-        "disparada": { "ajuste": "firme" },
-        "salto": { "ajuste": "tremor" },
-        "esquiva": { "ajuste": "encolhe" }
+        "disparada": {
+          "ajuste": "firme"
+        },
+        "salto": {
+          "ajuste": "tremor"
+        },
+        "esquiva": {
+          "ajuste": "encolhe"
+        }
+      },
+      "gigante": {
+        "danoPct": 30,
+        "pulsos": [
+          {
+            "intervaloMs": 900,
+            "raio": 2,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "atordoar",
+                "duracaoMs": 300
+              },
+              {
+                "tipo": "dano_direto",
+                "valor": 5
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "arremessar",
+            "valor": 3
+          }
+        ]
       }
     },
     "sapo": {
       "skill": "forma_sapo",
-      "golpes": ["fera_sapo_1", "fera_sapo_2", "fera_sapo_3"],
+      "golpes": [
+        "fera_sapo_1",
+        "fera_sapo_2",
+        "fera_sapo_3"
+      ],
       "peca": "peca_sapo",
       "pegada": "lingua",
       "nada": true,
-      "ajustes": { "velocidadePct": 5, "defesaPct": 0, "danoRecebidoPct": 0 },
+      "ajustes": {
+        "velocidadePct": 5,
+        "defesaPct": 0,
+        "danoRecebidoPct": 0
+      },
       "movimento": {
-        "disparada": { "ajuste": "agua" },
-        "salto": { "ajuste": "alto" },
+        "disparada": {
+          "ajuste": "agua"
+        },
+        "salto": {
+          "ajuste": "alto"
+        },
         "esquiva": {}
+      },
+      "gigante": {
+        "danoPct": 20,
+        "pulsos": [
+          {
+            "intervaloMs": 1000,
+            "raio": 2,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "atolado",
+                "pct": 50,
+                "duracaoMs": 2000
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "puxao",
+            "valor": 2
+          },
+          {
+            "tipo": "arremessar",
+            "valor": 3
+          }
+        ]
       }
     },
     "tatu": {
       "skill": "forma_tatu",
-      "golpes": ["fera_tatu_1", "fera_tatu_2", "fera_tatu_3"],
+      "golpes": [
+        "fera_tatu_1",
+        "fera_tatu_2",
+        "fera_tatu_3"
+      ],
       "peca": "peca_tatu",
       "pegada": "carapaca",
-      "ajustes": { "velocidadePct": -5, "defesaPct": 60, "danoRecebidoPct": -10 },
+      "ajustes": {
+        "velocidadePct": -5,
+        "defesaPct": 60,
+        "danoRecebidoPct": -10
+      },
       "movimento": {
-        "disparada": { "ajuste": "bola" },
-        "salto": { "ajuste": "quica" },
-        "esquiva": { "ajuste": "fecha" }
+        "disparada": {
+          "ajuste": "bola"
+        },
+        "salto": {
+          "ajuste": "quica"
+        },
+        "esquiva": {
+          "ajuste": "fecha"
+        }
+      },
+      "gigante": {
+        "danoPct": 25,
+        "pulsos": [
+          {
+            "intervaloMs": 500,
+            "raio": 1,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "dano_direto",
+                "valor": 4
+              },
+              {
+                "tipo": "arremessar",
+                "valor": 2
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "empurrao",
+            "valor": 2
+          }
+        ]
       }
     },
     "revoada": {
       "skill": "forma_revoada",
-      "golpes": ["fera_revoada_1", "fera_revoada_2", "fera_revoada_3"],
+      "golpes": [
+        "fera_revoada_1",
+        "fera_revoada_2",
+        "fera_revoada_3"
+      ],
       "peca": "peca_revoada",
       "pegada": "corvos",
-      "ajustes": { "velocidadePct": 10, "defesaPct": -10, "danoRecebidoPct": -15 },
+      "ajustes": {
+        "velocidadePct": 10,
+        "defesaPct": -10,
+        "danoRecebidoPct": -15
+      },
       "movimento": {
         "disparada": {},
-        "salto": { "ajuste": "refaz" },
+        "salto": {
+          "ajuste": "refaz"
+        },
         "esquiva": {}
+      },
+      "gigante": {
+        "danoPct": 20,
+        "pulsos": [
+          {
+            "intervaloMs": 600,
+            "raio": 3,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "cego",
+                "pct": 40,
+                "duracaoMs": 1500
+              },
+              {
+                "tipo": "dano_direto",
+                "valor": 3
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "cego",
+            "pct": 30,
+            "duracaoMs": 1500
+          }
+        ]
       }
     },
     "cervo": {
       "skill": "forma_cervo",
-      "golpes": ["fera_cervo_1", "fera_cervo_2", "fera_cervo_3"],
+      "golpes": [
+        "fera_cervo_1",
+        "fera_cervo_2",
+        "fera_cervo_3"
+      ],
       "peca": "peca_cervo",
       "pegada": "galhada",
-      "ajustes": { "velocidadePct": 15, "defesaPct": 0, "danoRecebidoPct": 0 },
+      "ajustes": {
+        "velocidadePct": 15,
+        "defesaPct": 0,
+        "danoRecebidoPct": 0
+      },
       "movimento": {
-        "disparada": { "ajuste": "aliados" },
-        "salto": { "ajuste": "flores" },
+        "disparada": {
+          "ajuste": "aliados"
+        },
+        "salto": {
+          "ajuste": "flores"
+        },
         "esquiva": {}
+      },
+      "gigante": {
+        "danoPct": 15,
+        "pulsos": [
+          {
+            "intervaloMs": 800,
+            "raio": 3,
+            "alvo": "aliados",
+            "efeitos": [
+              {
+                "tipo": "cura",
+                "valor": 4
+              }
+            ]
+          },
+          {
+            "intervaloMs": 1600,
+            "raio": 2,
+            "alvo": "hostil",
+            "efeitos": [
+              {
+                "tipo": "enraizado",
+                "duracaoMs": 800
+              }
+            ]
+          }
+        ],
+        "aoGolpe": [
+          {
+            "tipo": "enraizado",
+            "duracaoMs": 600
+          }
+        ]
       }
     }
+  },
+  "primordial": {
+    "escala": 2.4,
+    "doadorIntervaloMult": 2
   }
 }

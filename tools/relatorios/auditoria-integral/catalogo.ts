@@ -32,7 +32,7 @@ export function familiaDaProva(id:string): string | undefined {
 function parDaFamilia(id:string) {
   const familia=familiaDaProva(id);
   const u=familia ? CONTEUDO.ultimates.get(familia) : undefined;
-  return u ? {classe:u.classe,par:[u.par[0],u.par[1]] as [string,string],reserva:false} : undefined;
+  return u ? {classe:u.classe,par:[(u.par ?? ["",""])[0],(u.par ?? ["",""])[1]] as [string,string],reserva:false} : undefined;
 }
 function origensDasEtapas() {
   const origens = new Map<string, { nomes:Set<string>; classes:Set<string> }>();

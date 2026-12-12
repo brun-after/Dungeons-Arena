@@ -1,0 +1,107 @@
+// Marco 61 (12/12/2026, D-222): as formas do Druida (o id técnico continua `aventureiro`): a skill de classe transforma,
+// a segunda ativação desfaz, a outra skill sem desfazer faz a quimera (a ordem importa), a recarga começa na saída, o
+// básico muda com a forma, as garras curam, e a Forma Primordial deixa a forma gigante.
+import { describe, expect, it } from 'vitest';
+import { recargaRestante } from '../../src/combat/acao';
+import { ajustesDaForma, golpeDaForma, transicaoDe } from '../../src/combat/druida/formas';
+import { lerComando } from '../../src/arena/protocolo';
+import { criarEstado } from '../../src/core/estado';
+import { DT_MS } from '../../src/core/loop';
+import { simular, type EventoSimulacao } from '../../src/core/simulacao';
+import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
+
+function obter<T>(v: T | undefined | null, nome = 'valor'): T {
+  if (v === undefined || v === null) throw new Error(`${nome} ausente`);
+  return v;
+}
+
+function cena() {
+  const ctx = contexto(faseDeTexto(SALA_ABERTA));
+  const estado = criarEstado({ semente: 7, faseId: 'teste' });
+  const j = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'j', 3, 5, ctx.balance);
+  const b = criarInimigo(obter(CONTEUDO.presets.get('boneco')), 'b', 4, 5, ctx.balance);
+  j.autoAtaque = false;
+  estado.entidades.push(j, b);
+  const eventos: EventoSimulacao[] = [];
+  const tick = (cmd?: Parameters<typeof lerComando>[0]) => {
+    simular(estado, ctx, cmd ? [{ tick: estado.tick, entidadeId: 'j', cmd: obter(lerComando(cmd)) }] : [], eventos, DT_MS);
+  };
+  const esperar = (n: number) => { for (let i = 0; i < n; i++) tick(); };
+  return { ctx, estado, j, eventos, tick, esperar };
+}
+
+describe('formas do Druida (D-222)', () => {
+  it('a classe é o Druida, com o lobo e o urso de início e as garras na mão', () => {
+    const c = obter(CONTEUDO.classes.get('aventureiro'));
+    expect(c.nome).toBe('Druida');
+    expect(c.iniciais).toEqual(['forma_lobo', 'forma_urso']);
+    expect(c.exclusivas).toHaveLength(7);
+    expect(CONTEUDO.druida.animais.size).toBe(7);
+    expect(CONTEUDO.armas.naturalDaClasse.get('aventureiro')).toBe('garras');
+  });
+
+  it('a skill transforma, a segunda ativação desfaz e a recarga começa só na saída', () => {
+    const { estado, j, tick, esperar, eventos } = cena();
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    expect(j.formaCorpo).toBe('lobo');
+    expect(eventos.some((e) => e.t === 'formaMudou' && e.corpo === 'lobo')).toBe(true);
+    expect(recargaRestante(estado, 'j', 'forma_lobo')).toBe(0);
+    esperar(40);
+    tick({ t: 'usarHabilidade', id: 'forma_lobo' });
+    expect(j.formaCorpo).toBeNull();
+    expect(recargaRestante(estado, 'j', 'forma_lobo')).toBeGreaterThan(0);
+  });
+
+  it('a outra skill sem desfazer faz a quimera; a ordem decide o corpo; cada skill tira a sua parte', () => {
+    const { j, tick, esperar } = cena();
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    esperar(40);
+    tick({ t: 'usarHabilidade', id: 'forma_urso', alvo: 'b' });
+    expect([j.formaCorpo, j.formaDoador]).toEqual(['lobo', 'urso']);
+    esperar(40);
+    tick({ t: 'usarHabilidade', id: 'forma_lobo' });
+    expect([j.formaCorpo, j.formaDoador]).toEqual(['urso', null]);
+    expect(transicaoDe(j, 'lobo')).toBe('quimera');
+  });
+
+  it('o básico muda com a forma: os golpes do animal; na quimera, garras, corpo e peça', () => {
+    const { ctx, j } = cena();
+    expect(golpeDaForma(ctx, j, j.ataqueBasico, 0)).toBeNull();
+    j.formaCorpo = 'urso';
+    expect([0, 1, 2].map((n) => golpeDaForma(ctx, j, j.ataqueBasico, n))).toEqual(['fera_urso_1', 'fera_urso_2', 'fera_urso_3']);
+    j.formaDoador = 'falcao';
+    expect([0, 1, 2].map((n) => golpeDaForma(ctx, j, j.ataqueBasico, n))).toEqual([j.ataqueBasico, 'fera_urso_1', 'peca_falcao']);
+  });
+
+  it('a quimera soma o doador em parte e leva mais dano pelo corpo grande', () => {
+    const { ctx, j } = cena();
+    j.formaCorpo = 'urso';
+    const so = ajustesDaForma(ctx, j);
+    j.formaDoador = 'falcao';
+    const q = ajustesDaForma(ctx, j);
+    expect(q.danoRecebidoPct).toBeGreaterThan(so.danoRecebidoPct);
+    expect(q.velocidadePct).toBeGreaterThan(so.velocidadePct);
+  });
+
+  it('trocar de forma cura (as garras)', () => {
+    const { j, tick } = cena();
+    j.hp = Math.round(j.hpMax / 2);
+    const antes = j.hp;
+    tick({ t: 'usarHabilidade', id: 'forma_urso', alvo: 'b' });
+    expect(j.hp).toBeGreaterThan(antes);
+  });
+
+  it('a Forma Primordial é a ultimate única: desperta a última forma, gigante, e acaba no tempo', () => {
+    const { ctx, j, tick, esperar, eventos } = cena();
+    j.formaUltima = 'lobo';
+    j.cargaUltimate = ctx.balance.ultimate.max;
+    tick({ t: 'usarUltimate' });
+    expect(eventos.find((e) => e.t === 'ultimateUsada')).toMatchObject({ ultimateId: 'ult_forma_primordial' });
+    esperar(150);
+    expect(j.formaCorpo).toBe('lobo');
+    expect(j.giganteAteTick ?? 0).toBeGreaterThan(0);
+    esperar(1000);
+    expect(j.giganteAteTick ?? null).toBeNull();
+  });
+});

@@ -57,42 +57,42 @@
       "basico": "garras_basico_ferro",
       "golpe": "garra"
     },
-    "garras_serrilhadas": {
+    "serrilha": {
       "familia": "garras",
       "basico": "garras_basico_serrilhadas",
       "golpe": "garra"
     },
-    "garras_de_osso": {
+    "ossada": {
       "familia": "garras",
       "basico": "garras_basico_osso",
       "golpe": "garra"
     },
-    "garras_de_espinho": {
+    "espinheiro": {
       "familia": "garras",
       "basico": "garras_basico_espinho",
       "golpe": "garra"
     },
-    "garras_gemeas": {
+    "gemeas": {
       "familia": "garras",
       "basico": "garras_basico_gemeas",
       "golpe": "garra"
     },
-    "garras_de_raiz": {
+    "raizame": {
       "familia": "garras",
       "basico": "garras_basico_raiz",
       "golpe": "garra"
     },
-    "garras_de_presa": {
+    "presa": {
       "familia": "garras",
       "basico": "garras_basico_presa",
       "golpe": "garra"
     },
-    "garras_de_pedra": {
+    "rochedo": {
       "familia": "garras",
       "basico": "garras_basico_pedra",
       "golpe": "garra"
     },
-    "garras_de_vento": {
+    "vendaval": {
       "familia": "garras",
       "basico": "garras_basico_vento",
       "golpe": "garra"

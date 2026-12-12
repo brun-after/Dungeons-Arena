@@ -2,6 +2,7 @@ import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
 import { danoRecebidoDaForma } from './druida/formas';
+import { danoDoGigante, golpeDoGigante } from './druida/gigante';
 import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
@@ -152,6 +153,8 @@ export function aplicarImpacto(
   if (impacto.hab.formulaDano !== null && alvo.formaCorpo) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoRecebidoDaForma(ctx, alvo) } };
   const { hab } = impacto;
   const atacante = buscarEntidade(estado, impacto.fonte.id);
+  // D-222: a fera primordial (a ultimate do Druida) bate mais.
+  if (atacante?.giganteAteTick && hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoDoGigante(ctx, atacante, estado.tick) } };
   // Marco 40 (13/11/2026, D-164): o golpe de perto, do chão, não alcança quem voa.
   if (hab.formulaDano !== null && hab.politicaImpacto === 'contato' && noAr(alvo) && atacante && atacante !== alvo && !noAr(atacante)) {
     saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });
@@ -262,6 +265,8 @@ export function aplicarImpacto(
       if (atacante?.bolsa && atacante !== alvo && !impacto.secundario) dispararRessonancias(estado, ctx, atacante, alvo, hab, saida);
       // Marco 61 (D-222): as garras curam o Druida pelo golpe de perto.
       if (atacante && atacante !== alvo && hab.politicaImpacto === 'contato') curarAoBater(estado, ctx, atacante, Math.min(hpAntes, dano), saida);
+      // D-222: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
+      if (atacante?.giganteAteTick && ehBasico(atacante, hab.id)) golpeDoGigante(estado, ctx, atacante, alvo, saida);
     }
     // Marco 45 (D-182): a placa que cai, a fuga, a divisão, a cópia, a sangria e o golpe do terreno.
     aposGolpeDaCriatura(estado, ctx, alvo, atacante, hab, dano, saida);

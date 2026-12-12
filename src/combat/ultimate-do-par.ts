@@ -5,7 +5,7 @@
 
 import type { ContextoSimulacao } from '../core/contexto';
 import { SLOTS_CLASSE, type Entidade } from '../entities/entidade';
-import { ultimateDoPar, type Ultimate } from './ultimates';
+import { ultimateDoPar, unicaDaClasse, type Ultimate } from './ultimates';
 
 /** O par da ultimate: as duas skills das teclas 1 e 2 (sem bolsa, como na arena, as duas primeiras habilidades). */
 export function parDaUltimate(e: Pick<Entidade, 'bolsa' | 'habilidades'>): readonly [string, string] | null {
@@ -17,5 +17,7 @@ export function parDaUltimate(e: Pick<Entidade, 'bolsa' | 'habilidades'>): reado
 export function ultimateDe(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Pick<Entidade, 'bolsa' | 'habilidades' | 'classeId'>): Ultimate | null {
   const par = parDaUltimate(e);
   const classe = e.bolsa?.classeId ?? e.classeId;
-  return par && classe ? ultimateDoPar(ctx.conteudo.ultimates, classe, par[0], par[1]) : null;
+  if (!classe) return null;
+  // Marco 61 (D-222): a ultimate única da classe vale sem par na barra.
+  return par ? ultimateDoPar(ctx.conteudo.ultimates, classe, par[0], par[1]) : unicaDaClasse(ctx.conteudo.ultimates, classe);
 }
