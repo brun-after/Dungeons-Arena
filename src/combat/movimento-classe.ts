@@ -417,8 +417,9 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
         saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
         return;
       }
-      // D-170: o alcance é um círculo de verdade (o mesmo desenhado no chão).
-      if (Math.hypot(e.x - ancora.x, e.y - ancora.y) > alcance) { recusar('ancora_longe'); return; }
+      // D-170: o alcance é um círculo de verdade (o mesmo desenhado no chão). 12/12/2026: pela posição contínua do corpo
+      // e com a borda do anel (raio + 0,5); pela célula ocupada, a volta era recusada com o Mago ainda dentro do anel.
+      if (Math.hypot(e.px - ancora.x, e.py - ancora.y) > alcance + 0.5) { recusar('ancora_longe'); return; }
       const { x, y } = e;
       if (!teleportar(estado, ctx, e, { x: ancora.x, y: ancora.y })) { recusar('bloqueado'); return; }
       delete mc.ancora;
@@ -740,7 +741,7 @@ function processarPostos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Even
       continue;
     }
     // D-170: longe demais do Necromante (o limite, alto), o servo volta para perto dele e deixa o posto.
-    if (Math.hypot(dono.x - posto.x, dono.y - posto.y) > ctx.balance.movimentoClasse.posto.limite) {
+    if (Math.hypot(dono.px - posto.x, dono.py - posto.y) > ctx.balance.movimentoClasse.posto.limite) { // 12/12/2026: o corpo, como a linha desenhada
       delete s.invocacao.posto;
       const { x, y } = s;
       if (teleportar(estado, ctx, s, { x: dono.x, y: dono.y })) saida.push({ t: 'deslocado', tick, id: s.id, deX: x, deY: y, paraX: s.x, paraY: s.y, origemId: dono.id, causa: 'teleporte' });

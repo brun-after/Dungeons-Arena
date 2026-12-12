@@ -12,14 +12,14 @@ import { podeAjudar } from '../../modos/relacao';
 import { passivaSemArma } from '../../progression/armas';
 import { ehElemento, type Elemento } from '../elementos';
 import { enfileirar, melhoria, regrasDosCirculos } from './nucleo';
-import { dentroDoCirculo, type CirculoAlquimico } from './tipos';
+import { corpoNoCirculo, type CirculoAlquimico } from './tipos';
 
 /** O fator da passiva da ombreira: sem a arma da família, o sustento cai (`semFamiliaridade.circulosPct`). */
 const fatorDaArma = (ctx: ContextoSimulacao, e: Entidade): number => (passivaSemArma(ctx, e, 'circulos') ? 1 + ctx.balance.armas.semFamiliaridade.circulosPct / 100 : 1);
 
 /** O círculo do próprio Alquimista em que ele está (o primeiro), ou nenhum. */
-export function circuloProprioEm(estado: EstadoJogo, e: Pick<Entidade, 'id' | 'x' | 'y'>): CirculoAlquimico | undefined {
-  return estado.circulos?.find((c) => c.donoId === e.id && dentroDoCirculo(c, e));
+export function circuloProprioEm(estado: EstadoJogo, e: Pick<Entidade, 'id' | 'px' | 'py'>): CirculoAlquimico | undefined {
+  return estado.circulos?.find((c) => c.donoId === e.id && corpoNoCirculo(c, e));
 }
 
 const protegido = (estado: EstadoJogo, e: Entidade): boolean => !!circuloProprioEm(estado, e) || (e.alquimia?.foraAteTick ?? 0) > estado.tick;
@@ -30,7 +30,7 @@ export function reducaoNoCirculoPct(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const r = regrasDosCirculos(ctx).sustento;
   if (protegido(estado, alvo)) return r.reducaoPct * fatorDaArma(ctx, alvo);
   for (const c of estado.circulos ?? []) {
-    if (!dentroDoCirculo(c, alvo)) continue;
+    if (!corpoNoCirculo(c, alvo)) continue;
     const dono = buscarEntidade(estado, c.donoId);
     const parte = dono && vivo(dono) && podeAjudar(dono, alvo, ctx.modo) ? melhoria(ctx, dono, 'aliadosNoCirculoPct') : 0;
     if (parte > 0) return (r.reducaoPct * fatorDaArma(ctx, dono as Entidade) * parte) / 100;

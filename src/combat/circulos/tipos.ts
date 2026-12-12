@@ -205,6 +205,12 @@ export const distanciaAoCentro = (c: Pick<CirculoAlquimico, 'x' | 'y'>, p: { x: 
 /** O ponto (ou a célula) está dentro do círculo (a borda da célula conta). */
 export const dentroDoCirculo = (c: Pick<CirculoAlquimico, 'x' | 'y' | 'raio'>, p: { x: number; y: number }): boolean => distanciaAoCentro(c, p) <= c.raio + 0.5;
 
+/**
+ * 12/12/2026: quem está dentro do círculo, pela posição contínua do corpo (a que a tela mostra). Pela célula ocupada,
+ * alguém que se via dentro do anel desenhado podia contar como fora (e o contrário), até meia célula de diferença.
+ */
+export const corpoNoCirculo = (c: Pick<CirculoAlquimico, 'x' | 'y' | 'raio'>, e: { px: number; py: number }): boolean => dentroDoCirculo(c, { x: e.px, y: e.py });
+
 /** O segmento de `a` a `b` cruza o círculo (a menor distância do centro ao segmento cabe no raio). */
 export function segmentoCruza(c: Pick<CirculoAlquimico, 'x' | 'y' | 'raio'>, a: { x: number; y: number }, b: { x: number; y: number }): boolean {
   const dx = b.x - a.x;

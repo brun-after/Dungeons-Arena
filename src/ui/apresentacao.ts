@@ -36,6 +36,7 @@ import { TerrenosVivosVisual } from '../render/terrenos-vivos-visual';
 import { raioDaAura } from '../combat/ajustes-classes';
 import { marcoAMostra } from '../progression/dominio';
 import { EfeitosDeArma } from '../render/efeitos-arma';
+import { ReacoesAoGolpe } from '../render/reacao-ao-golpe';
 import type { AjusteVisual } from '../render/sprites';
 import type { CirculoAlquimico } from '../combat/circulos/tipos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
@@ -190,6 +191,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     },
   });
   efeitosArma.ligar(o.bus, o.estado, () => performance.now());
+  const reacoes = new ReacoesAoGolpe(); // 12/12/2026: quem apanha pisca, recua e reage
+  reacoes.ligar(o.bus, o.estado, () => performance.now());
   // Marco 24 (25/10/2026, D-098): o falcão voa solto, bate as asas, pousa no ombro e tem o voo de cada skill.
   const voo = new VooDoFalcao({
     particulas, habilidades: o.habilidades, reduzido,
@@ -527,8 +530,10 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       const a = comPedra(corpoMovimento.ajusteForcado(e, agoraMs, estado) ?? voo.ajuste(e, agoraMs) ?? corpoMovimento.ajuste(e, agoraMs, estado), pedraDe(estado, e, quantidadeDaPedra));
       // Marco 44 (D-178): no escuro, o inimigo além da visão some.
       const v = alfaNoEscuro(ctx, estado, estado.entidades.find((x) => x.id === idLocal), e);
-      if (v >= 1) return a;
-      return a ? { ...a, alfa: (a.alfa ?? 1) * v } : { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, alfa: v };
+      const golpeado = reacoes.de(e.id, agoraMs);
+      if (v >= 1 && !golpeado) return a;
+      const comAlfa = v >= 1 ? a : a ? { ...a, alfa: (a.alfa ?? 1) * v } : { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0, alfa: v };
+      return golpeado ? { ...(comAlfa ?? { alturaPx: 0, inclina: 0, escala: 1, tinta: null, zMais: 0 }), golpeado } : comAlfa;
     },
     quadro: (estado, agoraMs, dtMs, base) => {
       diretor.relogio(agoraMs);

@@ -107,7 +107,9 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
+      vivos.antesDoQuadro();
       palco.desenhar();
+      vivos.depoisDoQuadro();
       // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
       if (q.jogador && regioes.cobre(q.jogador.x, q.jogador.y)) vivos.contornar(q.jogador.id);
     },

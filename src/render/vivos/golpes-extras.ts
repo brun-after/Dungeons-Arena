@@ -1,0 +1,25 @@
+// 12/12/2026: os clipes da Universal Animation Library (Quaternius, CC0) que o 3D em tempo real usa além dos de cada
+// modelo: a volta de cada golpe feita pelo autor (`Sword_Regular_A_Rec`, `Sword_Regular_B_Rec`, `Melee_Hook_Rec`) e as
+// reações de quem apanha (`Hit_Chest`, `Hit_Head`, `Hit_Knockback`). Todos os personagens vivos de GLB são montados no
+// mesmo esqueleto da biblioteca, então um arquivo só (tools/sprites/golpes-extras.mjs) serve a todos, carregado uma vez.
+
+import type * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const URL = Object.values(import.meta.glob<string>('../../assets/animacoes/golpes-extras.glb', { eager: true, query: '?url', import: 'default' }))[0];
+
+/** As reações de quem apanha, por força: no peito, na cabeça (golpes seguidos alternam) e o tranco do crítico. */
+export const REACOES = { peito: 'Hit_Chest', cabeca: 'Hit_Head', tranco: 'Hit_Knockback' } as const;
+
+let promessa: Promise<THREE.AnimationClip[]> | null = null;
+
+/** Os clipes extras (vazio se o arquivo falhar: o golpe volta com a mistura antiga e ninguém reage). */
+export function golpesExtras(): Promise<THREE.AnimationClip[]> {
+  promessa ??= URL ? new GLTFLoader().loadAsync(URL).then((g) => g.animations, () => []) : Promise.resolve([]);
+  return promessa;
+}
+
+/** O modelo é do esqueleto da biblioteca (os ossos de que os clipes precisam). */
+export function noEsqueletoDaBiblioteca(modelo: THREE.Object3D): boolean {
+  return !!modelo.getObjectByName('spine_03') && !!modelo.getObjectByName('hand_r') && !!modelo.getObjectByName('pelvis');
+}

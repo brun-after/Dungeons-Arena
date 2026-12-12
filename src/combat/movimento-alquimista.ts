@@ -23,7 +23,7 @@ import { fonteDaHabilidade } from './acao';
 import { marcoDaMelhoria, melhoria, regrasDosCirculos } from './circulos/nucleo';
 import { alimentar, liberar } from './circulos/respostas';
 import { circuloProprioEm } from './circulos/sustento';
-import { dentroDoCirculo, type CirculoAlquimico } from './circulos/tipos';
+import { corpoNoCirculo, dentroDoCirculo, type CirculoAlquimico } from './circulos/tipos';
 import { resolverHabilidade } from './compilar-habilidade';
 import { comecarDeslize } from './deslize';
 import { aplicarEfeito } from './efeitos';
@@ -161,7 +161,7 @@ export function veuOculta(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Enti
   const preset = ctx.conteudo.presets.get(ator.preset);
   if (!preset?.dimensao) return false;
   const escondido = vestido(alvo) || (!!estado.circulos && estado.circulos.some((c) => {
-    if (!dentroDoCirculo(c, alvo)) return false;
+    if (!corpoNoCirculo(c, alvo)) return false;
     const dono = buscarEntidade(estado, c.donoId);
     return !!dono && dono.id !== alvo.id && vestido(dono) && marcoDaMelhoria(ctx, dono, 'veuAliados') > 0 && podeAjudar(dono, alvo, ctx.modo);
   }));

@@ -101,7 +101,9 @@ export interface PedidoVivo {
   /** O rumo na grade (rad, de +x para +y). */
   angulo: number;
   /** Marco 37 (05/11/2026): o tempo do golpe (quadros-personagem.ts progressoDoGolpe) e a variação dele. */
-  golpe?: { preparo: number | null; desdeMs: number | null; comPreparo: boolean; variacao: number; habilidade?: string | undefined; esquerda?: boolean } | undefined;
+  golpe?: { preparo: number | null; desdeMs: number | null; comPreparo: boolean; variacao: number; habilidade?: string | undefined; esquerda?: boolean; conjuraMs?: number } | undefined;
+  /** 12/12/2026: levou um golpe há `desdeMs` (a reação do autor da biblioteca: no peito, na cabeça, o tranco). */
+  golpeado?: { desdeMs: number; forte: boolean; variacao: number } | undefined;
 }
 
 /** O clipe só com as faixas dos ossos que passam no teste (o passo nas pernas, o golpe no resto). */

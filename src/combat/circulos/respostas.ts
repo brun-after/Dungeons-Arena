@@ -13,13 +13,12 @@ import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { resolverHabilidade } from '../compilar-habilidade';
 import { aplicarEfeito } from '../efeitos';
 import { ehElemento, type Elemento } from '../elementos';
-import { celulaOcupada } from '../geometria';
 import { aplicarImpacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { construirEfeito, REGISTRO_EFEITOS } from '../registro-efeitos';
 import { efeitosDeSintonia, somaDeSintonia } from '../../progression/sintonia';
 import { circuloDe, eventoDoCirculo, marcoDaMelhoria as marcoDe, melhoria, regrasDosCirculos, removerCirculo } from './nucleo';
-import { dentroDoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
+import { corpoNoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
 import { liberarUltimate } from './ultimate';
 
 /** Os hostis (ao dono) dentro do círculo, mais `alem` células, do mais perto do centro ao mais longe. */
@@ -27,7 +26,7 @@ function hostisEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimic
   const lado = { id: c.donoId, equipe: c.equipeDono };
   const raio = c.raio + alem;
   return vizinhosDe(estado, c.x, c.y, raio + 1)
-    .filter((e) => vivo(e) && e.id !== c.donoId && e.invisivelAteTick <= estado.tick && podeFerir(lado, e, ctx.modo) && distanciaAoCentro(c, celulaOcupada(e)) <= raio + 0.5)
+    .filter((e) => vivo(e) && e.id !== c.donoId && e.invisivelAteTick <= estado.tick && podeFerir(lado, e, ctx.modo) && distanciaAoCentro(c, { x: e.px, y: e.py }) <= raio + 0.5)
     .sort((a, b) => distanciaAoCentro(c, a) - distanciaAoCentro(c, b) || (a.id < b.id ? -1 : 1));
 }
 
@@ -36,7 +35,7 @@ function aliadosEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimi
   const dono = buscarEntidade(estado, c.donoId);
   if (!dono) return [];
   return vizinhosDe(estado, c.x, c.y, c.raio + 1)
-    .filter((e) => vivo(e) && podeAjudar(dono, e, ctx.modo) && dentroDoCirculo(c, celulaOcupada(e)))
+    .filter((e) => vivo(e) && podeAjudar(dono, e, ctx.modo) && corpoNoCirculo(c, e))
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 

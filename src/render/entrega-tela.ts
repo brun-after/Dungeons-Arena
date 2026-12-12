@@ -16,7 +16,7 @@ import { desenharEstadosComuns } from './estados-comuns';
 import { ehArmadilhaDeLivro } from './armadilhas-visual';
 import { ChaoDaEntrega } from './chao-da-entrega';
 import type { SistemaParticulas } from './particulas';
-import { centroDaCelula, type Projecao } from './projecao';
+import { centroNoChao, type Projecao } from './projecao';
 import { desenharEstadosDoBestiario } from './estados-bestiario';
 import { visualDe } from './visual-habilidade';
 
@@ -79,7 +79,7 @@ export class EntregaNaTela {
     for (const s of estado.solos ?? []) {
       if (ehFungo(s.habilidadeId)) {
         const solo = this.o.habilidades(s.chave)?.variacao?.solo;
-        if (solo) desenharFungo(this.ar, this.chao, this.o.particulas.noChao(s.x, s.y), centroDaCelula(s.x, s.y), s.raio, crescimentoDoFungo(s.proximoTick, estado.tick, solo.atrasoMs));
+        if (solo) desenharFungo(this.ar, this.chao, this.o.particulas.noChao(s.x, s.y), centroNoChao(this.o.projecao?.(), s.x, s.y), s.raio, crescimentoDoFungo(s.proximoTick, estado.tick, solo.atrasoMs));
         continue;
       }
       if (!s.entrega) continue;
@@ -114,7 +114,7 @@ export class EntregaNaTela {
       return;
     }
     if (p.habilidadeId === 'explosao_fisico') {
-      const a = centroDaCelula(p.x, p.y);
+      const a = centroNoChao(this.o.projecao?.(), p.x, p.y);
       for (const lado of [-1,1]) this.chao.poly([a.x-4,a.y+lado*4,a.x+3,a.y+lado*7,a.x+9,a.y+lado*3])
         .stroke({ color:0x93785f, width:2.2 });
       return;
@@ -133,7 +133,7 @@ export class EntregaNaTela {
     }
     // A sombra do que voa alto localiza sua projeção no chão.
     if (r.tipo === 'queda' || (r.tipo === 'parabola' && z > 0.05)) {
-      const chao = centroDaCelula(p.x, p.y);
+      const chao = centroNoChao(this.o.projecao?.(), p.x, p.y);
       const k = r.tipo === 'queda' ? 1 - (p.t ?? 0) : z / Math.max(0.1, r.altura);
       const raio = e?.corpo === 'graos' ? 4.8 : CELULA_PX * .25;
       this.chao.circle(chao.x, chao.y, raio * (1 - .55*k)).fill({ color: 0x231f1a, alpha: .27 - .15*k });
@@ -141,7 +141,7 @@ export class EntregaNaTela {
     if (r.tipo === 'queda') {
       if (p.habilidadeId === 'chuva_de_flechas') {
         const ponto = this.noAr(p.x, p.y, z);
-        const chao = centroDaCelula(r.dx, r.dy);
+        const chao = centroNoChao(this.o.projecao?.(), r.dx, r.dy);
         this.chao.circle(chao.x, chao.y, CELULA_PX * .36).stroke({ color: 0xc7ab78, width: 1, alpha: .55 });
         for (const lado of [-1, 0, 1]) desenharFlechaEmVoo(this.ar, ponto.x + lado * 10 - z * 2, ponto.y - Math.abs(lado) * 6, 1.32, 'madeira');
         return;

@@ -119,15 +119,21 @@ export interface PerfilDoGolpe {
   impacto: number;
   /** Clipes em laço (o machado de lenhador): onde começa a preparação, somado com volta ao início. */
   desloc?: number;
+  /**
+   * 12/12/2026: a volta feita pelo autor da biblioteca de animações (o clipe `_Rec`, do fim do golpe à guarda) e a
+   * duração dela (s). Com ela, depois do impacto o golpe termina no tempo dele (o corpo acompanha a lâmina) e a volta
+   * à guarda é a do clipe, não a mistura com a pose parada.
+   */
+  volta?: { clipe: string; dur: number };
 }
 
 export const PERFIS_DE_GOLPE: Readonly<Record<string, PerfilDoGolpe>> = {
   Sword_Attack: { dur: 1.53, carga: 0.15, impacto: 0.32 },
-  Sword_Regular_A: { dur: 0.43, carga: 0.5, impacto: 0.68 },
-  Sword_Regular_B: { dur: 0.53, carga: 0.4, impacto: 0.58 },
+  Sword_Regular_A: { dur: 0.43, carga: 0.5, impacto: 0.68, volta: { clipe: 'Sword_Regular_A_Rec', dur: 0.97 } },
+  Sword_Regular_B: { dur: 0.53, carga: 0.4, impacto: 0.58, volta: { clipe: 'Sword_Regular_B_Rec', dur: 1.03 } },
   Sword_Regular_C: { dur: 2, carga: 0.25, impacto: 0.36 },
   TreeChopping_Loop: { dur: 0.97, carga: 0.5, impacto: 0.68, desloc: 0.5 },
-  Melee_Hook: { dur: 0.47, carga: 0.42, impacto: 0.6 },
+  Melee_Hook: { dur: 0.47, carga: 0.42, impacto: 0.6, volta: { clipe: 'Melee_Hook_Rec', dur: 0.6 } },
   Punch_Cross: { dur: 1, carga: 0.12, impacto: 0.25 },
   Punch_Jab: { dur: 0.87, carga: 0.13, impacto: 0.23 },
   Pistol_Shoot: { dur: 0.63, carga: 0, impacto: 0.06 },
@@ -157,43 +163,80 @@ export function perfilDoAtlas(estado: EstadoPersonagem, modelo: string): PerfilD
   return (clipe ? PERFIS_DE_GOLPE[clipe] : undefined) ?? PERFIL_PADRAO;
 }
 
-/** O instante em que o golpe segura no impacto (ms). */
-export const PAUSA_DO_IMPACTO_MS = 70;
-/** O golpe sem conjuração visível desce do recuo ao impacto nesse tempo (ms). */
-const GOLPE_RAPIDO_MS = 120;
-/** Na preparação, a fração da conjuração que é carga (o resto é o golpe acelerando até o impacto). */
-const CARGA = 0.7;
+// 12/12/2026: o golpe ficava num tremor (o arco inteiro em ~0,1 s, com quase todo o movimento nos últimos quadros, e
+// 70 ms no impacto). Pelo jeito dos jogos de ação (antecipação, golpe, pausa no acerto, volta): a carga chega ao recuo
+// e segura um instante; o golpe leva pelo menos GOLPE_MIN_MS, acelerando sem concentrar tudo no fim; o impacto segura
+// ~90 ms (a pausa do acerto); a volta é a do clipe do autor, quando há.
 
-/** A volta depois do impacto (ms): o resto do clipe no tempo dele, sem ficar arrastada nem sumir. */
+/** O instante em que o golpe segura no impacto (ms). */
+export const PAUSA_DO_IMPACTO_MS = 90;
+/** O golpe sem conjuração visível desce do recuo ao impacto nesse tempo (ms). */
+const GOLPE_RAPIDO_MS = 170;
+/** Na preparação, a fração da conjuração que é carga, no máximo (o resto é o golpe até o impacto). */
+const CARGA = 0.7;
+/** O golpe (do recuo ao impacto) dura pelo menos isto, quando a conjuração deixa (ms). */
+export const GOLPE_MIN_MS = 190;
+/** A volta do autor sai um pouco mais rápida que a original (o jogo é mais ágil que a biblioteca). */
+const RITMO_DA_VOLTA = 1.3;
+
+/** A fração da conjuração que é carga: o golpe fica com pelo menos GOLPE_MIN_MS (entre 35% e 70% de carga). */
+export function fracaoDaCarga(conjuraMs?: number): number {
+  if (!conjuraMs || conjuraMs <= 0) return CARGA;
+  return Math.min(CARGA, Math.max(0.35, 1 - GOLPE_MIN_MS / conjuraMs));
+}
+
+/** O resto do clipe depois do impacto, no tempo dele (ms): o corpo acompanha a lâmina antes da volta. */
+const seguimentoMs = (p: PerfilDoGolpe): number => (1 - p.impacto) * p.dur * 1000;
+
+/** A volta depois do impacto (ms): o seguimento e a volta do autor, ou o resto do clipe sem ficar arrastado nem sumir. */
 export function voltaDoGolpe(p: PerfilDoGolpe): number {
+  if (p.volta) return seguimentoMs(p) + (p.volta.dur * 1000) / RITMO_DA_VOLTA;
   return Math.min(620, Math.max(260, (1 - p.impacto) * p.dur * 1000));
 }
 
-/** Quanto o golpe fica na tela depois do lançamento (ms). */
-export function duracaoVisualDoGolpe(p: PerfilDoGolpe, comPreparo: boolean): number {
-  return (comPreparo ? 0 : GOLPE_RAPIDO_MS) + PAUSA_DO_IMPACTO_MS + voltaDoGolpe(p);
+/** Quanto o golpe fica na tela depois do lançamento (ms); `semVolta`: o atlas, que só tem o clipe do golpe. */
+export function duracaoVisualDoGolpe(p: PerfilDoGolpe, comPreparo: boolean, semVolta = false): number {
+  return (comPreparo ? 0 : GOLPE_RAPIDO_MS) + PAUSA_DO_IMPACTO_MS + voltaDoGolpe(semVolta ? semAVolta(p) : p);
 }
 
+export const semAVolta = (p: PerfilDoGolpe): PerfilDoGolpe => (p.volta ? { dur: p.dur, carga: p.carga, impacto: p.impacto, ...(p.desloc !== undefined && { desloc: p.desloc }) } : p);
+
 const saida = (t: number) => 1 - (1 - t) * (1 - t);
-const entrada = (t: number) => t * t;
+/** O golpe acelera até o impacto, sem deixar quase todo o arco para os últimos quadros (como t²). */
+const golpeando = (t: number) => Math.pow(t, 1.6);
 const em01 = (t: number) => Math.min(1, Math.max(0, t));
+
+/**
+ * 12/12/2026: a fração da volta do autor (0 a 1) no instante, ou null fora dela (antes, no seguimento, ou sem volta).
+ */
+export function fracaoDaVolta(p: PerfilDoGolpe, desdeMs: number | null, comPreparo = true): number | null {
+  if (!p.volta || desdeMs === null) return null;
+  const t = desdeMs - (comPreparo ? 0 : GOLPE_RAPIDO_MS) - PAUSA_DO_IMPACTO_MS - seguimentoMs(p);
+  if (t < 0) return null;
+  return Math.min(0.999, t / ((p.volta.dur * 1000) / RITMO_DA_VOLTA));
+}
 
 /**
  * A fração do clipe no instante do golpe: `preparo` (0 a 1 da conjuração) enquanto prepara; `desdeMs` desde o
  * lançamento depois dele. `comPreparo`: a conjuração foi vista (o golpe já desceu até o impacto); sem ela, o golpe
  * desce rápido depois do lançamento.
  */
-export function progressoDoGolpe(p: PerfilDoGolpe, preparo: number | null, desdeMs: number | null, comPreparo = true): number {
+export function progressoDoGolpe(p: PerfilDoGolpe, preparo: number | null, desdeMs: number | null, comPreparo = true, conjuraMs?: number): number {
   let x: number;
   if (desdeMs === null) {
     const t = em01(preparo ?? 0);
-    x = t < CARGA ? p.carga * saida(t / CARGA) : p.carga + (p.impacto - p.carga) * entrada((t - CARGA) / (1 - CARGA));
+    const carga = fracaoDaCarga(conjuraMs);
+    // A carga chega ao recuo em 85% dela e segura (a antecipação que se lê antes do golpe).
+    x = t < carga ? p.carga * saida(Math.min(1, t / (carga * 0.85))) : p.carga + (p.impacto - p.carga) * golpeando((t - carga) / (1 - carga));
   } else {
     let t = desdeMs;
-    if (!comPreparo && t < GOLPE_RAPIDO_MS) x = p.carga + (p.impacto - p.carga) * entrada(t / GOLPE_RAPIDO_MS);
+    if (!comPreparo && t < GOLPE_RAPIDO_MS) x = p.carga + (p.impacto - p.carga) * golpeando(t / GOLPE_RAPIDO_MS);
     else {
       if (!comPreparo) t -= GOLPE_RAPIDO_MS;
-      x = t < PAUSA_DO_IMPACTO_MS ? p.impacto : p.impacto + (1 - p.impacto) * saida(em01((t - PAUSA_DO_IMPACTO_MS) / voltaDoGolpe(p)));
+      const depois = t - PAUSA_DO_IMPACTO_MS;
+      // Com a volta do autor: o resto do golpe no tempo dele (linear, o embalo da lâmina), e o clipe para no fim.
+      x = depois < 0 ? p.impacto : p.volta ? p.impacto + (1 - p.impacto) * em01(depois / seguimentoMs(p))
+        : p.impacto + (1 - p.impacto) * saida(em01(depois / voltaDoGolpe(p)));
     }
   }
   const real = x + (p.desloc ?? 0);
