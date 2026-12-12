@@ -7024,7 +7024,11 @@ que é desenhado no chão ficava na altura zero em terreno alto: os anéis e os 
 (`rastros-movimento.ts`), os avisos dos monstros de Filo (`marcas-de-filo.ts`) e as marcas dos projéteis
 (`entrega-tela.ts`) agora ficam na altura do chão da célula, como a telegrafia.
 
-**Medida.** RESULTADO_D222
+**Medida** (`npm run bench:cena3d -- --so`, p95 da cena com GPU, Intel UHD). Na Vila do Centro de dia, 2D 21,8 ms e 3D
+com sombra 19,1 ms (ganho de 12%). Com 60 monstros em placas, 2D 60,3 ms e 3D com sombra 57,7 ms (empate, −4%); sem
+sombra, 53,5 ms. Uma rodada com o servidor de desenvolvimento ligado deu perda de 21% com sombra: é ruído da máquina
+carregada, não regra. Um erro só do build (a constante `URL` escondia o global e o palco vivo não carregava) foi achado
+por esta medida e corrigido.
 
 ## D-221 — O mundo em 3D no jogo (10–11/12/2026)
 
