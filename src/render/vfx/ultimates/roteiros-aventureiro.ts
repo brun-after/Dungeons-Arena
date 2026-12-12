@@ -1,186 +1,89 @@
-// Os roteiros das 21 ultimates do Aventureiro (marco 59, 05/12/2026, D-214). O círculo é de pedras de pé, com penas
-// que giram (circulo.ts); aqui ficam o companheiro que grita, agarra, mergulha e corre, as armadilhas que brotam, as
-// cópias da fera que saltam das pedras e o abrigo de penas.
+// O roteiro da Forma Primordial, a ultimate única do Druida (marco 61, 12/12/2026, D-222; antes, as 21 do Aventureiro
+// do marco 59). O círculo é o de pedras de pé (circulo.ts); aqui, a matéria do animal que vai crescer sobe em espiral
+// em volta de quem conjura, a terra racha e brota em coroa, e no lançamento a fera desperta com um estouro e o gesto
+// dela: o lobo arranha o chão em volta, o urso abre fendas, o falcão mergulha, o sapo chove lama, o tatu ergue placas,
+// a revoada escurece o céu e o cervo floresce. Na quimera, o doador soma o gesto dele menor. O corpo gigante (a forma
+// humanoide e grande) é do desenho do personagem; o roteiro só conta o despertar.
 
+import type { Animal } from '../../../combat/druida/dados';
+import type { NomeTextura } from '../pincel';
 import { toqueDoEstilo } from './estilo-no-circulo';
-import { abrigo, aos, brotos, chuva, coroa, correntes, explosao, fenda, giro, investida, mergulho, ondas } from './gestos';
-import { aFrente, anel, cadaEtapa, pontaDaLinha, pontosEm, quantas, type PalcoUltimate, type Roteiro } from './palco';
+import { brotos, chuva, coroa, explosao, fenda, giro, mergulho, ondas } from './gestos';
+import { anel, cadaEtapa, pontosEm, quantas, type PalcoUltimate, type Roteiro } from './palco';
 
 type Ponto = { x: number; y: number };
 
-/** O companheiro rodando no alto durante a conjuração (a sombra das asas sobre o círculo). */
-const sobrevoar = (p: PalcoUltimate, centro: () => Ponto): void => { giro(p, 0, centro, 1.4, p.conjuraMs, 'pena', 3, 1.5); };
-
-/** O grito: ondas de som saindo de um ponto. */
-const grito = (p: PalcoUltimate, ms: number, em: () => Ponto, raio: number): void => { ondas(p, ms, em, raio, 3, 'onda_som'); };
-
-/** As garras que se fecham nos pontos. */
-const garras = (p: PalcoUltimate, ms: number, pontos: readonly Ponto[]): void => { brotos(p, ms, pontos, 'garra', 1, p.clara, true); };
-
-/** As mandíbulas das armadilhas brotando nos pontos. */
-const armadilhas = (p: PalcoUltimate, ms: number, pontos: readonly Ponto[]): void => { brotos(p, ms, pontos, 'espinho', 0.9, 0xc8b890); };
-
-/** As cópias da fera saltando das pedras do círculo. */
-const feras = (p: PalcoUltimate, ms: number, centro: Ponto, n: number): void => {
-  const destinos = anel(centro, 1.4, quantas(p, n, n + 2));
-  for (const q of destinos) investida(p, ms, centro, q, 'garra');
-  ondas(p, ms, () => centro, 1.6, 1);
+/** A matéria de cada animal: o que sobe na conjuração e o que chove no despertar, e a cor dela. */
+const MATERIA: Readonly<Record<Animal, { textura: NomeTextura; cor: number }>> = {
+  falcao: { textura: 'pena', cor: 0xe8e0d0 },
+  lobo: { textura: 'garra', cor: 0xd8cbb6 },
+  urso: { textura: 'rocha', cor: 0x9a7a58 },
+  sapo: { textura: 'gota_viva', cor: 0x7fa65a },
+  tatu: { textura: 'hexagono', cor: 0xb8a07c },
+  revoada: { textura: 'pena', cor: 0x34303a },
+  cervo: { textura: 'folha', cor: 0x9fcf7a },
 };
 
-/** A carga do companheiro em linha. */
-const carga = (p: PalcoUltimate, ms: number, de: Ponto, alcance: number): void => {
-  investida(p, ms, de, aFrente(p, alcance, 0, de), 'garra');
-  for (let i = 1; i <= alcance; i += 2) aos(p, ms + i * 30, () => { p.c.marca('asa', aFrente(p, i, 0, de).x, aFrente(p, i, 0, de).y, p.escura, 1, 2500); });
+/** O gesto do animal ao despertar (`escala` 1 no corpo, menor no doador da quimera). */
+const GESTOS: Readonly<Record<Animal, (p: PalcoUltimate, ms: number, centro: Ponto, escala: number) => void>> = {
+  // O lobisomem: as garras rasgam o chão em volta e o uivo corre em ondas.
+  lobo: (p, ms, centro, e) => {
+    brotos(p, ms, anel(centro, 1.3 * e, quantas(p, 4, 7)), 'garra', 1.1 * e, p.clara, true);
+    ondas(p, ms + 120, () => centro, 2.4 * e, 2, 'onda_som');
+  },
+  // O homem-urso: o passo que treme abre fendas em estrela.
+  urso: (p, ms, centro, e) => {
+    for (const q of anel(centro, 2.6 * e, quantas(p, 3, 5))) fenda(p, ms, centro, q, 5);
+    explosao(p, ms, centro, 1.6 * e);
+  },
+  // A harpia: sobe e cai em mergulho, e a batida das asas empurra.
+  falcao: (p, ms, centro, e) => {
+    mergulho(p, ms - 230, centro, 'pena', 1.8 * e);
+    ondas(p, ms, () => centro, 2.2 * e, 1);
+  },
+  // O homem-sapo: a lama chove e empoça em volta.
+  sapo: (p, ms, centro, e) => {
+    chuva(p, ms, centro, 2 * e, quantas(p, 6, 10), 500, { textura: 'gota_viva', estouro: true });
+    brotos(p, ms + 200, pontosEm(centro, 1.8 * e, quantas(p, 3, 5)), 'poca_veneno', 1 * e, 0x6f8f4a);
+  },
+  // O colosso de placas: as placas se erguem em anel e se fecham.
+  tatu: (p, ms, centro, e) => {
+    coroa(p, ms, centro, 1.4 * e, 'hexagono', 6, 1100);
+    explosao(p, ms + 150, centro, 1.2 * e, 'leve');
+  },
+  // O homem-corvo: o bando gira no alto e escurece a área.
+  revoada: (p, ms, centro, e) => {
+    giro(p, ms, () => centro, 2 * e, 1400, 'pena', quantas(p, 8, 14), 2);
+    brotos(p, ms + 300, pontosEm(centro, 2 * e, quantas(p, 3, 6)), 'fumaca2', 1.2 * e, 0x2a2630);
+  },
+  // O senhor da galhada: flores e raízes brotam em volta.
+  cervo: (p, ms, centro, e) => {
+    coroa(p, ms, centro, 2 * e, 'folha', 8, 1300);
+    brotos(p, ms + 150, pontosEm(centro, 1.8 * e, quantas(p, 4, 7)), 'cintilar', 0.9 * e, 0xf4e6a8, true);
+  },
 };
 
-/** O abrigo de penas sobre quem conjura. */
-const ninho = (p: PalcoUltimate, ms: number, dur = 1200): void => { abrigo(p, ms, () => p.origem(), dur, 1.1); giro(p, ms, () => p.origem(), 1, dur, 'pena', 6, 1.2); };
+/** A matéria subindo em espiral em volta de quem conjura (cresce com o rank). */
+function subir(p: PalcoUltimate, a: Animal, centro: () => Ponto): void {
+  const m = MATERIA[a];
+  giro(p, 0, centro, 1.1 + 0.15 * p.rank, p.conjuraMs, m.textura, quantas(p, 6, 12), 2.5);
+  coroa(p, Math.max(0, p.conjuraMs - 500), centro(), 1.6, 'espinho', 6, 700);
+}
 
 export const ROTEIROS_AVENTUREIRO: Readonly<Record<string, Roteiro>> = {
-  ult_grito_do_abismo: (p) => {
-    sobrevoar(p, () => p.mira);
+  ult_forma_primordial: (p) => {
+    const corpo = p.forma?.corpo ?? 'lobo';
+    const doador = p.forma?.doador ?? null;
     const L = p.conjuraMs;
-    grito(p, L, () => p.mira, 1.6);
-    cadaEtapa(p, 1, (ms) => { mergulho(p, ms - 230, p.mira, 'garra', 1.8); explosao(p, ms, p.mira, 1.2); toqueDoEstilo(p, p.mira, 1.2, ms); });
-    cadaEtapa(p, 2, (ms) => { ondas(p, ms, () => p.mira, 2.2, 2); });
-  },
-  ult_garras_do_eco: (p) => {
-    const L = p.conjuraMs;
-    grito(p, L, () => p.mira, p.raio + 0.5);
-    cadaEtapa(p, 1, (ms) => { garras(p, ms, pontosEm(p.mira, p.raio, quantas(p, 4, 7))); toqueDoEstilo(p, p.mira, p.raio, ms); });
-    cadaEtapa(p, 2, (ms) => { grito(p, ms, () => p.mira, p.raio + 1); });
-  },
-  ult_campo_de_alerta: (p) => {
-    const L = p.conjuraMs;
-    const covas = pontosEm(p.mira, p.raio, quantas(p, 4, 7));
-    armadilhas(p, L - 200, covas);
-    chuva(p, L, p.mira, p.raio, 6, 300, { textura: 'folha', estouro: false });
-    cadaEtapa(p, 1, (ms) => { grito(p, ms, () => p.mira, p.raio + 1); });
-    cadaEtapa(p, 2, (ms) => { garras(p, ms, covas); explosao(p, ms, p.mira, p.raio, 'leve'); toqueDoEstilo(p, p.mira, p.raio, ms); });
-  },
-  ult_rasante_estridente: (p) => {
-    const L = p.conjuraMs;
-    carga(p, L, aFrente(p, 1.1), 7);
-    grito(p, L + 120, () => aFrente(p, 4), 1.6);
-    toqueDoEstilo(p, aFrente(p, 4), 1.5, L);
-    cadaEtapa(p, 1, (ms) => { investida(p, ms, pontaDaLinha(p, 8), aFrente(p, 1), 'pena'); grito(p, ms + 150, () => aFrente(p, 3), 1.4); });
-  },
-  ult_chamado_selvagem: (p) => {
-    sobrevoar(p, () => p.origem());
-    const L = p.conjuraMs;
-    grito(p, L, () => p.origem(), 4);
-    toqueDoEstilo(p, p.origem(), 3, L);
-    cadaEtapa(p, 1, (ms) => { feras(p, ms, p.origem(), 3); });
-  },
-  ult_grito_de_retirada: (p) => {
-    const L = p.conjuraMs;
-    ninho(p, L - 200);
-    grito(p, L, () => p.origem(), 3);
-    explosao(p, L, p.origem(), 2, 'leve');
-    toqueDoEstilo(p, p.origem(), 3, L);
-    cadaEtapa(p, 2, (ms) => { grito(p, ms, () => p.origem(), 4); });
-  },
-  ult_presa_abatida: (p) => {
-    sobrevoar(p, () => p.mira);
-    const L = p.conjuraMs;
-    garras(p, L, anel(p.mira, 0.5, 3));
-    correntes(p, L, aFrente(p, 0, 0, p.mira), [p.mira], 600);
-    cadaEtapa(p, 1, (ms) => { mergulho(p, ms - 230, p.mira); });
-    cadaEtapa(p, 2, (ms) => { mergulho(p, ms - 230, p.mira, 'garra', 1.7); explosao(p, ms, p.mira, 1); toqueDoEstilo(p, p.mira, 1, ms); });
-  },
-  ult_emboscada_alada: (p) => {
-    sobrevoar(p, () => p.mira);
-    const L = p.conjuraMs;
-    armadilhas(p, L, pontosEm(p.mira, p.raio, quantas(p, 4, 7)));
-    cadaEtapa(p, 1, (ms) => { mergulho(p, ms - 230, p.mira, 'garra', 1.9); explosao(p, ms, p.mira, p.raio); toqueDoEstilo(p, p.mira, p.raio, ms); });
-  },
-  ult_voo_da_morte: (p) => {
-    const L = p.conjuraMs;
-    carga(p, L, aFrente(p, 1.1), 7);
-    cadaEtapa(p, 1, (ms) => { mergulho(p, ms - 230, pontaDaLinha(p, 7), 'garra', 1.8); explosao(p, ms, pontaDaLinha(p, 7), 1.4); toqueDoEstilo(p, pontaDaLinha(p, 7), 1.4, ms); });
-  },
-  ult_revoada_feroz: (p) => {
-    const L = p.conjuraMs;
-    mergulho(p, L - 230, p.mira);
-    cadaEtapa(p, 1, (ms) => { mergulho(p, ms - 230, aFrente(p, 0, 0.4, p.mira)); });
-    cadaEtapa(p, 2, (ms) => { mergulho(p, ms - 230, p.mira, 'garra', 1.7); explosao(p, ms, p.mira, 1.5); toqueDoEstilo(p, p.mira, 1.5, ms); });
-    cadaEtapa(p, 3, (ms) => { feras(p, ms, p.mira, 2); });
-  },
-  ult_ultimo_recurso: (p) => {
-    const L = p.conjuraMs;
-    ninho(p, L - 300, 1600);
-    const volta = (ms: number) => { for (const q of pontosEm(p.origem(), 2.5, quantas(p, 1, 3))) mergulho(p, ms - 230, q); };
-    volta(L);
-    cadaEtapa(p, 2, volta);
-    cadaEtapa(p, 3, (ms) => { volta(ms); toqueDoEstilo(p, p.origem(), 2.5, ms); });
-  },
-  ult_laco_do_cacador: (p) => {
-    const L = p.conjuraMs;
-    correntes(p, L, p.mira, anel(p.mira, p.raio + 0.5, quantas(p, 5, 8)), 700);
-    cadaEtapa(p, 1, (ms) => { garras(p, ms, anel(p.mira, 0.6, 4)); toqueDoEstilo(p, p.mira, 1.2, ms); });
-    cadaEtapa(p, 2, (ms) => { explosao(p, ms, p.mira, 1, 'leve'); });
-  },
-  ult_arrastao: (p) => {
-    const L = p.conjuraMs;
-    carga(p, L, aFrente(p, 1.1), 7);
-    garras(p, L + 100, [aFrente(p, 2.5), aFrente(p, 4), aFrente(p, 5.5)]);
-    cadaEtapa(p, 1, (ms) => { explosao(p, ms, pontaDaLinha(p, 7), 2); toqueDoEstilo(p, pontaDaLinha(p, 7), 2, ms); });
-  },
-  ult_matilha_que_segura: (p) => {
-    sobrevoar(p, () => p.origem());
-    const L = p.conjuraMs;
-    garras(p, L, pontosEm(p.origem(), 3, quantas(p, 4, 7)));
-    toqueDoEstilo(p, p.origem(), 3, L);
-    cadaEtapa(p, 1, (ms) => { feras(p, ms, p.origem(), 2); });
-    cadaEtapa(p, 2, (ms) => { ondas(p, ms, () => p.origem(), 4, 2); });
-  },
-  ult_guarda_feroz: (p) => {
-    const L = p.conjuraMs;
-    ninho(p, L - 200);
-    garras(p, L, anel(p.origem(), 1.6, quantas(p, 4, 7)));
-    toqueDoEstilo(p, p.origem(), 2, L);
-    cadaEtapa(p, 2, (ms) => { garras(p, ms, anel(p.origem(), 2.4, quantas(p, 5, 8))); });
-  },
-  ult_trilha_minada: (p) => {
-    const L = p.conjuraMs;
-    const de = p.origem();
-    carga(p, L, de, 7);
-    cadaEtapa(p, 1, (ms) => { armadilhas(p, ms, [1, 2.5, 4, 5.5, 7].map((d) => aFrente(p, d, 0, de))); });
-    cadaEtapa(p, 2, (ms) => { fenda(p, ms, de, aFrente(p, 7, 0, de), 7); toqueDoEstilo(p, aFrente(p, 4, 0, de), 2, ms); });
-  },
-  ult_toca_da_matilha: (p) => {
-    const L = p.conjuraMs;
-    armadilhas(p, L, pontosEm(p.mira, p.raio, quantas(p, 4, 7)));
-    cadaEtapa(p, 1, (ms) => { feras(p, ms, p.mira, 3); });
-    cadaEtapa(p, 2, (ms) => { garras(p, ms, pontosEm(p.mira, p.raio, quantas(p, 3, 6))); toqueDoEstilo(p, p.mira, p.raio, ms); });
-  },
-  ult_refugio: (p) => {
-    const L = p.conjuraMs;
-    coroa(p, L - 300, p.origem(), p.raio, 'folha', 10, 1800);
-    toqueDoEstilo(p, p.origem(), p.raio, L);
-    cadaEtapa(p, 1, (ms) => { ninho(p, ms, 1400); chuva(p, ms, p.origem(), 2.5, 6, 600, { textura: 'gota_viva', estouro: false }); });
-    cadaEtapa(p, 2, (ms) => { armadilhas(p, ms, anel(p.origem(), p.raio, quantas(p, 6, 10))); });
-  },
-  ult_estouro_da_manada: (p) => {
-    const L = p.conjuraMs;
-    for (const lado of [-0.6, 0, 0.6]) investida(p, L, aFrente(p, 1.1, lado), aFrente(p, 7, lado), 'garra');
-    ondas(p, L, () => aFrente(p, 3), 2, 2);
-    cadaEtapa(p, 1, (ms) => { for (const lado of [-0.4, 0.4]) investida(p, ms, aFrente(p, 1.1, lado), aFrente(p, 7, lado), 'garra'); toqueDoEstilo(p, aFrente(p, 4), 2, ms); });
-    cadaEtapa(p, 2, (ms) => { feras(p, ms, aFrente(p, 2), 2); });
-  },
-  ult_fuga_selvagem: (p) => {
-    const L = p.conjuraMs;
-    ninho(p, L - 300, 900);
-    const de = p.origem();
-    carga(p, L, de, 6);
-    investida(p, L, aFrente(p, 0, 0.7, de), aFrente(p, 6, 0.7, de), 'pena');
-    cadaEtapa(p, 2, (ms) => { ondas(p, ms, () => p.origem(), 2.5, 2); chuva(p, ms, p.origem(), 2, 6, 300, { textura: 'folha', estouro: false }); toqueDoEstilo(p, p.origem(), 2, ms); });
-  },
-  ult_alcateia_protetora: (p) => {
-    const L = p.conjuraMs;
-    grito(p, L, () => p.origem(), 3);
-    toqueDoEstilo(p, p.origem(), 3, L);
-    cadaEtapa(p, 1, (ms) => { feras(p, ms, p.origem(), 2); });
-    cadaEtapa(p, 2, (ms) => { ninho(p, ms, 1300); coroa(p, ms, p.origem(), 3, 'folha', 8, 1200); });
+    subir(p, corpo, () => p.origem());
+    if (doador) giro(p, L * 0.4, () => p.origem(), 0.8, L * 0.6, MATERIA[doador].textura, quantas(p, 3, 6), 2);
+    // O despertar: o estouro e a matéria chovendo em volta.
+    explosao(p, L, p.origem(), 1.8);
+    chuva(p, L, p.origem(), 2.2, quantas(p, 8, 14), 600, { textura: MATERIA[corpo].textura, estouro: false });
+    toqueDoEstilo(p, p.origem(), 2.2, L);
+    GESTOS[corpo](p, L + 80, p.origem(), 1);
+    if (doador) GESTOS[doador](p, L + 260, p.origem(), 0.6);
+    // A onda em volta (etapa 1): o gesto do corpo de novo, maior.
+    cadaEtapa(p, 1, (ms) => { GESTOS[corpo](p, ms, p.origem(), 1.3); });
   },
 };

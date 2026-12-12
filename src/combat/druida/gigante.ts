@@ -21,8 +21,12 @@ import { animalDaSkill, definicaoDoAnimal } from './formas';
 
 export const gigante = (e: Entidade, tick: number): boolean => (e.giganteAteTick ?? 0) > tick && !!e.formaCorpo;
 
-/** A forma em que a ultimate desperta quem está em humano: a última usada, senão a da tecla 1 (ou 2). */
-function formaParaDespertar(ctx: ContextoSimulacao, e: Entidade): Animal | null {
+/**
+ * O animal que a ultimate deixa gigante: o corpo da forma atual; em humano, a última usada, senão a da tecla 1 (ou 2).
+ * A tela lê o mesmo para o roteiro da Forma Primordial.
+ */
+export function formaParaDespertar(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Entidade): Animal | null {
+  if (e.formaCorpo) return e.formaCorpo;
   if (e.formaUltima) return e.formaUltima;
   const barra = e.bolsa ? e.bolsa.barra.slice(0, SLOTS_CLASSE) : e.habilidades.slice(0, SLOTS_CLASSE);
   for (const id of barra) {

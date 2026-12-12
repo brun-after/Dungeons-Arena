@@ -1,4 +1,5 @@
 import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario, prepararGestoDoBestiario } from './vfx/resultados-bestiario';
+import type { Animal } from '../combat/druida/dados';
 import { armadilhaDoBestiario } from './bestiario-chao';
 import { sinalDoEstado } from './estados-bestiario';
 import { desenharFenomeno } from './vfx/fenomeno-alquimico';
@@ -111,7 +112,6 @@ const ENCARNACAO: Record<ElementoEncarnado, { textura: NomeTextura; cor: number 
   sagrado: { textura: 'runa2', cor: 0xf7dc6f },
 };
 const COR_MIRA = 0xf9e79f;
-const COR_PENAS = 0xc8a165;
 
 export interface OpcoesEfeitos {
   /** Ajuste de 15/10/2026: a fase, para as células da área (linha para na parede). */
@@ -139,6 +139,8 @@ export interface OpcoesEfeitos {
   comum?: (habilidadeId: string) => { nucleo: string; trocar: boolean } | null;
   /** D-174 (14/11/2026): o estilo mais forte e a afinidade dominante de quem lança (render/perfil-visual.ts). */
   perfilVisual?: (atorId: string) => PerfilVisual | null;
+  /** Marco 61 (D-222): o animal que a Forma Primordial de quem lança deixa gigante (combat/druida/gigante.ts). */
+  formaPrimordial?: (e: Entidade) => Animal | null;
 }
 
 /** D-194: o intervalo entre dois acertos inteiros da mesma entrega no mesmo alvo. */
@@ -178,8 +180,6 @@ export class EfeitosDeHabilidade {
       if (e && this.o.visivel?.(e, st.entidades.find(local => local.id === this.o.idLocal), st.tick) === false) return null;
       return e ? { x: e.x, y: e.y } : (this.posicoes.get(id) ?? null);
     };
-    // Marco 61 (D-222): toda habilidade parte de quem a lança (o falcão do Aventureiro saiu com o Druida).
-    const quemLanca = (atorId: string, _chave: string): string => atorId;
     ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
       const h = this.o.habilidades(ev.chave);
@@ -200,7 +200,8 @@ export class EfeitosDeHabilidade {
     });
     bus.on('acaoIniciada', (ev) => {
       const h = this.o.habilidades(ev.chave);
-      const lancador = h?.fenomeno ? ev.atorId : quemLanca(ev.atorId, ev.chave);
+      // Marco 61 (D-222): toda habilidade parte de quem a lança (o falcão do Aventureiro saiu com o Druida).
+      const lancador = ev.atorId;
       const ator = pos(lancador);
       if (this.skillDaAcao.size > 64) this.skillDaAcao.clear();
       this.skillDaAcao.set(ev.acaoId, ev.chave);
@@ -216,10 +217,14 @@ export class EfeitosDeHabilidade {
         const origem = () => this.posicoes.get(lancador) ?? ator;
         // 06/12/2026 (D-215): a ultimate mirada no círculo escolhido do Alquimista fica nele: só o círculo de conjuração.
         const st = estado();
-        const alq = st.entidades.find((e) => e.id === ev.atorId)?.alquimia;
+        const quem = st.entidades.find((e) => e.id === ev.atorId);
+        const alq = quem?.alquimia;
+        // Marco 61 (D-222): a Forma Primordial cresce o animal da forma (ou o que a ultimate vai despertar).
+        const corpo = quem ? (this.o.formaPrimordial?.(quem) ?? null) : null;
+        const forma = corpo && quem ? { corpo, doador: quem.formaCorpo ? (quem.formaDoador ?? null) : null } : null;
         const noCirculo = alq?.ultimateNoCirculo !== undefined || (st.circulos?.some((c) => c.id === alq?.alvoCirculo && c.x === ev.alvoX && c.y === ev.alvoY) ?? false);
         this.o.diretor.ultimate(ultimate.id, (c, reduzido) => montarPalco({ c, h, ultimate, atorId: lancador, origem, inicio: ator,
-          mira: { x: ev.alvoX, y: ev.alvoY }, conjuraMs: (ev.lancamentoTick - ev.tick) * DT_MS, estilos: perfil?.estilos ?? [], cor: visualDe(h).cor }, reduzido),
+          mira: { x: ev.alvoX, y: ev.alvoY }, conjuraMs: (ev.lancamentoTick - ev.tick) * DT_MS, estilos: perfil?.estilos ?? [], cor: visualDe(h).cor, forma }, reduzido),
         perfil?.dominante ?? null, noCirculo);
       }
       const chuvaDeCinzas=h.tags.includes('gerada') && h.elemento==='fogo' && h.tipoArea==='quadrado';
@@ -248,7 +253,7 @@ export class EfeitosDeHabilidade {
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
-      const emissor = quemLanca(ev.fonteId, ev.chave);
+      const emissor = ev.fonteId;
       const visivel = pos(ev.saltoDeId ?? emissor);
       const fonte = !ev.saltoDeId && emissor !== ev.fonteId && visivel ? this.posicoes.get(emissor) ?? visivel : visivel;
       // Marco 26 (D-124): a assinatura desenha o acerto (silhueta, matéria, marca e o toque da variante). O golpe de

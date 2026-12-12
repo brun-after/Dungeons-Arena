@@ -3,6 +3,7 @@
 // plano e o lugar do círculo; o perfil de quem lança diz os estilos. Só leitura do que a simulação já decidiu.
 
 import type { Habilidade } from '../../../combat/habilidades';
+import type { Animal } from '../../../combat/druida/dados';
 import type { Ultimate } from '../../../combat/ultimates';
 import type { CenaVfx, P } from '../cena';
 import { ehClasseComRuna, type Runa } from '../manifestacao-runa';
@@ -20,6 +21,8 @@ export interface PedidoDoPalco {
   estilos: readonly EstiloNoPalco[];
   /** A cor da skill (só vale sem runa). */
   cor: number;
+  /** Marco 61 (D-222): o animal que a Forma Primordial do Druida deixa gigante (e o doador da quimera). */
+  forma?: { corpo: Animal; doador: Animal | null } | null;
 }
 
 /** O número da etapa no fim do id (`<ultimate>_n`); fora disso, null. */
@@ -72,5 +75,6 @@ export function montarPalco(o: PedidoDoPalco, reduzido: boolean): PalcoUltimate 
     plano: o.ultimate.circulo.plano,
     onde: o.ultimate.circulo.onde,
     reduzido,
+    forma: o.forma ?? null,
   };
 }

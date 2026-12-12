@@ -1,4 +1,5 @@
 import { podeAjudar } from '../modos/relacao';
+import { formaParaDespertar } from '../combat/druida/gigante';
 import { luzDoAndar } from '../mundo/andares';
 import { criarLuzesDeMagia } from './luzes-magia';
 import { fogoAceso } from '../world/fogo-aceso';
@@ -239,6 +240,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     comum: (id) => visualComum.get(id) ?? null,
     // D-174: o estilo mais forte e a afinidade dominante de quem lança, para o visual das skills de classe.
     perfilVisual: (atorId) => perfilVisualDe(ctx, o.estado().entidades.find((x) => x.id === atorId), o.estado().tick),
+    formaPrimordial: (e) => formaParaDespertar(ctx, e),
     miraCheia: (e, tick) => fracaoMira(ctx, e, tick) === 1,
     clima: tema?.particulas ?? null,
     corElemento,
