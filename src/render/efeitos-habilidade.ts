@@ -79,7 +79,7 @@ const ASSINATURA_DA_ARMADILHA: Readonly<Record<Elemento, AssinaturaVisual>> = {
 };
 
 // Estas chegadas já mostram os servos, garras ou mãos de osso (as da ultimate, o roteiro dela; marco 59).
-const INVOCACOES_COM_CHEGADA = new Set(['levante_profano', 'tempestade_de_penas']);
+const INVOCACOES_COM_CHEGADA = new Set(['levante_profano']);
 
 const INTERVALO_CONJURACAO_MS = 120;
 const INTERVALO_RASTRO_MS = 30;
@@ -244,7 +244,7 @@ export class EfeitosDeHabilidade {
       const alvo = pos(ev.alvoId);
       if (h?.id === 'contragolpe' && ev.fonteId === ev.alvoId) return;
       if (!h || !alvo || ev.giroDaArma || h.fenomeno || h.id === 'explosao_cadaverica' || h.id === 'leitura_detonar') return;
-      if (ev.falha || ev.imune || ev.absorveu || h.id === 'vigia' || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || impactoDeArqueiro(h.id)) return;
+      if (ev.falha || ev.imune || ev.absorveu || h.id === 'levante_profano' || h.id === 'armadilha_de_caca' || impactoDeArqueiro(h.id)) return;
       if (h.entrega && h.entrega.cadencia !== 'feixe' && !ev.saltoDeId && this.repeteEntrega(ev.chave, ev.fonteId, ev.alvoId, ev.tick)) return;
       const v = visualDe(h);
       // 06/11/2026: as skills do falcão (o grito, por exemplo) saem do falcão, onde ele está desenhado (no voo), não do dono
@@ -302,7 +302,6 @@ export class EfeitosDeHabilidade {
         if (ev.alvoId === this.o.idLocal) this.o.impacto.pedir('forte', agora());
         return;
       }
-      if (ev.habilidadeId === 'vigia' && !ev.protegido) return;
       const material = materialDaArmadilha(ev);
       if (!ev.protegido && ev.habilidadeId && ehArmadilhaDeLivro(ev.habilidadeId) && material) {
         if (ev.habilidadeId === 'armadilha_fisico') {
@@ -340,7 +339,7 @@ export class EfeitosDeHabilidade {
     });
     // D-173 (14/11/2026): os gestos das reações, das ressonâncias e dos combos de papel e assinados.
     ligarGestos(bus, this.o.diretor, pos);
-    ligarResultadosDeClasse(bus, estado, this.o.diretor, this.o.habilidades, pos, this.o.idLocal);
+    ligarResultadosDeClasse(bus, estado, this.o.diretor, this.o.habilidades, pos);
     bus.on('morreu', (ev) => {
       const e = estado().entidades.find((x) => x.id === ev.id);
       const p = pos(ev.id);
@@ -524,7 +523,7 @@ export class EfeitosDeHabilidade {
    */
   private guardarChegada(projetilId: number, chave: string, atorId: string, acaoId: number, estado: EstadoJogo): void {
     const h = this.o.habilidades(chave);
-    if (!h?.entrega || chegadaDeClasse(h.id) || h.id === 'vigia' || h.politicaImpacto !== 'area' || !areaVoa(h.entrega) || h.entrega.corpo === 'graos') return;
+    if (!h?.entrega || chegadaDeClasse(h.id) || h.politicaImpacto !== 'area' || !areaVoa(h.entrega) || h.entrega.corpo === 'graos') return;
     const p = estado.projeteis.find((x) => x.id === projetilId);
     if (!p?.rota || p.traz || p.perm || h.tags.includes('gerada') || h.id === 'prisao_terra') return;
     if (this.chegadas.size > 64) this.chegadas.clear();

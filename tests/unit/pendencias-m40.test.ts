@@ -1,5 +1,5 @@
 // D-173 (14/11/2026): as pendências do marco 40 — a identidade de cada classe nas ultimates, as fusões que mudam a
-// forma, as leituras de estilo dos companheiros, a montaria comprada no Mundo e as ressonâncias.
+// forma, a montaria comprada no Mundo e as ressonâncias (marco 61: as leituras dos companheiros saíram com as feras).
 import { describe, expect, it } from 'vitest';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { dispararRessonancias, efeitoNaFaixa, ressonanciasDoGolpe } from '../../src/combat/ressonancias';

@@ -26,7 +26,7 @@ export async function preparar(tipo: 'santuario' | 'barreira', reduzido: boolean
   const inimigo = criarInimigo(exigir(ctx.conteudo.presets.get('boneco'), 'boneco'), 'hostil', tipo === 'santuario' ? 8 : 9, 5, ctx.balance);
   const centro = criarInimigo(exigir(ctx.conteudo.presets.get('boneco'), 'boneco'), 'centro', 6, 6, ctx.balance);
   for (const e of [aliado, inimigo, centro]) e.hp = 10;
-  if (tipo === 'santuario') exigir(ator.bolsa, 'bolsa do conjurador').barra = ['grito_do_falcao', 'retorno_ao_punho', null, null, null, null];
+  if (tipo === 'santuario') exigir(ator.bolsa, 'bolsa do conjurador').barra = ['forma_lobo', 'forma_cervo', null, null, null, null];
   else comKit(ator, ['muro_sagrado']);
   ator.cargaUltimate = ctx.balance.ultimate.max;
   estado.entidades.push(ator, aliado, inimigo, ...(tipo === 'santuario' ? [centro] : []));

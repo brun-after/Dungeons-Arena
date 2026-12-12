@@ -310,70 +310,7 @@ export const COMBATE = {
     },
   },
 
-  // ===================== Falcão
-  /** Mergulho: o falcão cai do alto em queda, com penas e estrondo no alvo. */
-  mergulho: {
-    familia: 'falcao',
-    rastro: [PENAS(1)],
-    impacto: [PENAS(6, { velocidade: [80, 160] }), poeira(4, { forma: 'ponto' })],
-    camera: 'leve',
-    aoAcertar: (c, a) => {
-      if (a.indice > 0) return;
-      cair(c, a.ate, 'pena', 0xe8e0d0, { altura: 180, inclinacao: 0.4, ms: 180, tamanho: 1.2, aoChegar: () => { ondaDeChoque(c, a.ate, 0xe8f4ff, 1, 300); } });
-      c.particulas.emitirLista([VENTO(6, { direcao: 'baixo', alturaInicial: 60, raio: 4 })], a.ate.x, a.ate.y, a.cor);
-    },
-  },
-  /** Rasante: o risco de vento rente ao chão, com folhas e penas arrastadas. */
-  rasante: {
-    familia: 'falcao',
-    impacto: [PENAS(3), VENTO(3)],
-    camera: 'leve',
-    naArea: (c, a) => {
-      const ponta = a.celulas.reduce((m, p) => (Math.hypot(p.x - a.origem.x, p.y - a.origem.y) > Math.hypot(m.x - a.origem.x, m.y - a.origem.y) ? p : m), a.mira);
-      const ang = Math.atan2(c.tela(ponta).y - c.tela(a.origem).y, c.tela(ponta).x - c.tela(a.origem).x);
-      tween(c, { textura: 'feixe', de: a.origem, para: ponta, s: [0.6, 0.6], sy: [0.8, 0.3], a: [0.8, 0], rot: [ang, ang], cor: 0xe8f4ff, aditivo: true, ms: 300 });
-      c.particulas.emitirLista([PENAS(6, { raio: 2 }), VENTO(10, { raio: 2, direcao: 'orientada' }), poeira(6, { forma: 'ponto', raio: 4 })], a.origem.x, a.origem.y, a.cor, ponta);
-    },
-  },
-  /** Tempestade de penas: penas cortantes em turbilhão pela área. */
-  tempestade_de_penas: {
-    familia: 'falcao',
-    conjuracao: [PENAS(1)],
-    impacto: [PENAS(3), SANGUE(2)],
-    camera: 'leve',
-    naArea: (c, a) => {
-      orbitar(c, () => a.centro, 'pena', 0xf0f4f8, { n: c.reduzido ? 6 : 10, raio: Math.max(1, a.raio), ms: 700, voltas: 1.6, tamanho: 0.7, rastro: 1 });
-      c.particulas.emitirLista([PENAS(14, { forma: 'espiral', raio: Math.max(1, a.raio) * PX * 0.6, velocidade: [80, 160] }), VENTO(8, { forma: 'espiral', raio: 30 })], a.centro.x, a.centro.y, a.cor);
-    },
-  },
-  /** Grito do falcão: ondas de som saindo do bico e penas soltas. */
-  grito_do_falcao: {
-    familia: 'falcao',
-    impacto: [PENAS(3)],
-    aoAcertar: (c, a) => {
-      if (a.indice > 0 || !a.de) return;
-      const ang = Math.atan2(c.tela(a.ate).y - c.tela(a.de).y, c.tela(a.ate).x - c.tela(a.de).x);
-      for (let i = 0; i < 3; i++) tween(c, { textura: 'onda_som', de: a.de, para: a.ate, s: [0.5, 1.4], a: [1, 0], rot: [ang + Math.PI / 2, ang + Math.PI / 2], cor: a.cor, aditivo: true, ms: 360, atrasoMs: i * 70, curva: sai });
-    },
-  },
-  /** Garras cegantes: três garras rasgam e uma nuvem escura cobre o rosto. */
-  garras_cegantes: {
-    familia: 'falcao',
-    impacto: [SANGUE(4), em({ textura: 'fumaca1', quantidade: 4, vidaMs: [600, 900], velocidade: [5, 15], escala: [0.4, 0.8], alpha: [0.7, 0], raio: 6, cor: 0x1a1a24, alturaInicial: 14 })],
-    aoAcertar: (c, a) => { tween(c, { textura: 'garra', de: a.ate, s: [0.6, 1.3], a: [1, 0], rot: [-0.3, 0.1], cor: 0xffffff, aditivo: true, ms: 260, curva: sai }); },
-  },
-  /** Vigia: o falcão circula no alto, com o anel de vigilância no chão. */
-  vigia: {
-    familia: 'falcao',
-    impacto: [PENAS(2)],
-    emSi: (c, a) => {
-      orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'pena', 0xe8e0d0, { n: 1, raio: 1.6, ms: 1400, voltas: 1, tamanho: 1, rastro: 3 });
-      c.tocar({ ms: 1400, desenhar: (t, _ms, p) => {
-        const q = c.chao(c.ondeEsta(a.id) ?? a.pos);
-        p.desenhar('choque', q.x, q.y, { sx: 5, sy: c.iso ? 2.5 : 5, alpha: Math.sin(t * Math.PI) * 0.4, cor: a.cor, aditivo: true });
-      } });
-    },
-  },
+  // ===================== Falcão (marco 61, D-222: as do falcão do Aventureiro saíram; as formas estão em druida.ts)
   /** Presa dupla: duas mordidas cruzadas, uma de cada lado. */
   presa_dupla: {
     familia: 'falcao',

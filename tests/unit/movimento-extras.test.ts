@@ -1,6 +1,6 @@
 // Marco 40 (14/11/2026, D-168): o que as mecânicas fazem além de mover — a névoa que reúne os servos, o Acelerar, a
 // Âncora com o eco, os marcos elementais (a queda do salto, a armadilha do recuo, os tiros na corda), a Arremetida no ponto
-// mirado e o companheiro do Aventureiro que precisa estar perto e fica onde a viagem acabou.
+// mirado e (marco 61) a Disparada do Druida no nível 30.
 import { describe, expect, it } from 'vitest';
 import { movimentoAtivo } from '../../src/combat/movimento-classe';
 import type { Comando } from '../../src/core/comandos';

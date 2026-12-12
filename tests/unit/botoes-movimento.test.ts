@@ -1,5 +1,5 @@
 // D-172 (14/11/2026): um botão por movimento. O Shift usa o principal da classe; o T e o G, os outros dois, da recarga
-// menor para a maior; o Aventureiro tem um só, o do companheiro ativo. Em combate, os que não são o principal recarregam
+// menor para a maior (marco 61: o Druida tem os três de sempre). Em combate, os que não são o principal recarregam
 // mais devagar.
 import { describe, expect, it } from 'vitest';
 import { movimentoAtivo, movimentosDosBotoes } from '../../src/combat/movimento-classe';
@@ -38,8 +38,8 @@ describe('os botões do movimento (D-172)', () => {
     expect(ids('guerreiro')).toEqual(['arremetida', 'marcha_de_guerra', 'salto_de_guerra']);
     expect(ids('necromante')).toEqual(['troca_de_corpo', 'posto_dos_mortos', 'forma_de_nevoa']);
     expect(ids('arqueiro')).toEqual(['salto_atras', 'chegada', 'camuflagem']);
-    // D-188: o Aventureiro: a troca no Shift, a montaria da fera da vez no V e o Chamado no X.
-    expect(ids('aventureiro')).toEqual(['troca_de_companheiro', 'falcao_carrega', 'chamado']);
+    // Marco 61 (D-222): o Druida: a Disparada no Shift, o Salto no V e a Esquiva no X, iguais em qualquer forma.
+    expect(ids('aventureiro')).toEqual(['disparada', 'salto_druida', 'esquiva']);
   });
 
   it('cada botão usa o próprio movimento, sem trocar antes', () => {

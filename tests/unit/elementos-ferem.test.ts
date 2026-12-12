@@ -161,12 +161,11 @@ describe('a natureza das criaturas (D-193)', () => {
     expect(tem(lobo, 'aterrorizado')).toBeDefined();
   });
 
-  it('o voador não se enraíza, e as feras dos personagens não têm natureza', () => {
+  it('o voador não se enraíza, e o personagem não tem natureza', () => {
     const c = cena();
     const pluma = c.inimigo('p', 4, 3, 'pluminha');
     aplicarEfeito(c.estado, c.ctx, pluma, construirEfeito('enraizado'), origem, null, []);
     expect(tem(pluma, 'enraizado')).toBeUndefined();
-    expect(CONTEUDO.naturezas.presets.has('falcao_companheiro')).toBe(false);
     expect(naturezaDe(c.ctx, c.j)).toBeUndefined();
   });
 });

@@ -24,7 +24,7 @@ export function desenharMovimentos(corpo: HTMLElement, j: Entidade, ctx: Context
   const lista = movimentosLiberados(ctx, j);
   if (lista.length === 0) return;
   corpo.append(el('h3', 'subtitulo-modal', t('movimento.titulo')));
-  // A tecla de quem está num botão agora (no Aventureiro, os da fera da vez).
+  // A tecla de quem está num botão agora.
   const botoes = movimentosDosBotoes(ctx, j).map((m) => m.id);
   const ul = el('ul', 'lista-itens');
   for (const m of lista) {

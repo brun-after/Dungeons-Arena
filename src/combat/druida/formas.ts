@@ -118,6 +118,9 @@ export function ajustesDaForma(ctx: ContextoSimulacao, e: Entidade): AjustesDaFo
 /** O multiplicador de velocidade da forma (1 em humano). */
 export const velocidadeDaForma = (ctx: ContextoSimulacao, e: Entidade): number => 1 + ajustesDaForma(ctx, e).velocidadePct / 100;
 
+/** O multiplicador da defesa da ficha na forma (1 em humano): o urso e o tatu encouraçados, o falcão leve. */
+export const defesaDaForma = (ctx: ContextoSimulacao, e: Entidade): number => (e.formaCorpo ? Math.max(0, 1 + ajustesDaForma(ctx, e).defesaPct / 100) : 1);
+
 /** O multiplicador do dano que chega a quem está em forma (1 em humano). */
 export const danoRecebidoDaForma = (ctx: ContextoSimulacao, e: Entidade): number => Math.max(0.2, 1 + ajustesDaForma(ctx, e).danoRecebidoPct / 100);
 

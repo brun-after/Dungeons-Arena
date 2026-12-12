@@ -13,8 +13,7 @@ const MODOS_QUE_SAIRAM = new Set(['montado', 'arremesso', 'contencao']);
 
 function semFera(x: unknown): unknown {
   if (!ehObjeto(x)) return x;
-  const e: Objeto = { ...x };
-  for (const campo of CAMPOS_DA_FERA) delete e[campo];
+  const e: Objeto = Object.fromEntries(Object.entries(x).filter(([campo]) => !(CAMPOS_DA_FERA as readonly string[]).includes(campo)));
   if (ehObjeto(e.bolsa) && 'pet' in e.bolsa) {
     const bolsa: Objeto = { ...e.bolsa };
     delete bolsa.pet;

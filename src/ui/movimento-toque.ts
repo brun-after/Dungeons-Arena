@@ -5,7 +5,7 @@
 //   das teclas (ou no de agora).
 // - Celular: os botões lado a lado junto do direcional, o principal primeiro. Tocar usa o movimento no rumo do joystick;
 //   nos que miram, o toque arma a mira e o próximo toque no mapa escolhe o ponto (tocar de novo no botão cancela).
-// - O Aventureiro tem um botão só: o do companheiro ativo (a montaria muda com o companheiro).
+// - Marco 61 (D-222): o Druida tem os três de sempre (Disparada, Salto e Esquiva) em qualquer forma.
 // Cada botão mostra o ícone e a cor do seu movimento e escurece enquanto ele recarrega.
 // D-173 (14/11/2026): no computador, os mesmos botões ficam no HUD, ao lado da ultimate, com a tecla de cada um (Shift,
 // T, G; D-186: V, X) e os segundos que faltam da recarga; clicar também usa.

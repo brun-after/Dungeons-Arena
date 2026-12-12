@@ -1,7 +1,7 @@
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
-import { danoRecebidoDaForma, ehGolpeDeForma } from './druida/formas';
+import { danoRecebidoDaForma, defesaDaForma, ehGolpeDeForma } from './druida/formas';
 import { danoDoGigante, golpeDoGigante } from './druida/gigante';
 import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
@@ -219,7 +219,7 @@ export function aplicarImpacto(
       estado.rng,
       hab.formulaDano,
       { ...fonte, bonusAtributo: fonte.bonusAtributo + (impacto.danoExtra ?? 0) },
-      { defesa: alvo.defesa, imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
+      { defesa: alvo.defesa * defesaDaForma(ctx, alvo), imune: absorve === 0 && (imuneADano(alvo, tick) || recebido === 0), multRecebido: recebido },
       ctx.balance.combate,
       fonte.multDano * multiplicadorClima(ctx, hab.elemento) * (atacante ? multiplicadorArma(ctx, atacante, hab) * extraGuerreiro(ctx, atacante, alvo) * multiplicadorDireto(ctx, atacante, hab, impacto.secundario ?? false) * multiplicadorDardo(ctx, atacante, alvo, hab, tick) * multiplicadorDaEncarnacao(ctx, atacante, alvo, hab, tick) * multiplicadorDasPecas(ctx, atacante, hab) : 1),
     );
