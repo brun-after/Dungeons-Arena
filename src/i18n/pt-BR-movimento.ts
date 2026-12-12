@@ -54,6 +54,10 @@ export const textosMovimento = {
   'druida.primordial': '{nome} primordial',
   'hud.forma': 'Forma: {nome}',
   'druida.formaResta': '{nome} · {s} s',
+  // 12/12/2026 (D-223): as melhorias do Druida nos estilos (marcos).
+  'marco.recargaFormaPct': 'Recarga das formas: -{valor}%',
+  'marco.garrasCuraPct': 'Cura das garras: +{valor}%',
+  'marco.quimeraDefesaPct': 'Firmeza da quimera: -{valor}% do dano extra que ela recebe',
   'movimento.disparada': 'Disparada',
   'movimento.disparada.texto': 'Corre bem mais rápido pelo tempo de andar o alcance (10 células, mais 1 a cada 10 níveis); atacar ou ser atingido tira a velocidade. Na forma: o lobo corre ainda mais, o falcão e a bola do tatu atravessam os corpos (o tatu fere e empurra quem atropela), o urso fica firme, o sapo não perde o passo na água e o cervo apressa os aliados em volta.',
   'movimento.salto_druida': 'Salto',

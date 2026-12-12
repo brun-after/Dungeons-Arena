@@ -21,10 +21,10 @@ test('o Mago encarna o elemento da magia lançada', async ({ page }) => {
   await expect(chip).toHaveAttribute('data-elemento', 'fogo');
 });
 
-test('o Aventureiro chega com o falcão', async ({ page }) => {
+// Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida; o kit inicial são as formas do lobo (tecla 1) e do urso.
+test('o Druida chega com as formas do lobo e do urso', async ({ page }) => {
   await page.goto('/?jogo=campanha&slot=3&dificuldade=normal&classe=aventureiro');
-  // Marco 24 (D-094): o kit inicial do Aventureiro começa pelo Mergulho (tecla 1).
-  await expect(page.getByTestId('habilidade-mergulho')).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('.log-combate')).toContainText('Falcão', { timeout: 10000 });
+  await expect(page.getByTestId('habilidade-forma_lobo')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId('habilidade-forma_urso')).toBeVisible();
   await expect(page.locator('.barra.classe')).toBeHidden();
 });

@@ -128,8 +128,8 @@ test.describe('desktop', () => {
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     await expect(mochila).toBeVisible();
-    await mochila.getByRole('button', { name: 'Tirar: Arma: Bumerangue de madeira' }).click();
-    await mochila.getByRole('button', { name: 'Equipar: Bumerangue de madeira' }).click();
+    await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
+    await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
     await expect(diag).toHaveAttribute('data-equipados', '1');
     await mochila.getByRole('button', { name: 'Ficha' }).click();
     // Marco 18: o aventureiro começa com Vontade (antes, Força) 13 (a arma de partida não dá atributo).
@@ -148,7 +148,7 @@ test.describe('desktop', () => {
     const { diag, erros } = await abrir(page);
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
-    await mochila.getByRole('button', { name: 'Tirar: Arma: Bumerangue de madeira' }).click();
+    await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await expect(diag).toHaveAttribute('data-equipados', '0');
     await page.keyboard.press('Escape');
     // "Menu" grava e volta para a tela de slots.
@@ -651,8 +651,8 @@ test.describe('celular (emulação)', () => {
     const { diag, erros } = await abrir(page);
     await page.getByRole('button', { name: /Abrir a mochila/ }).click();
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
-    await mochila.getByRole('button', { name: 'Tirar: Arma: Bumerangue de madeira' }).click();
-    await mochila.getByRole('button', { name: 'Equipar: Bumerangue de madeira' }).click();
+    await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
+    await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
     await expect(mochila).toBeVisible();
     await expect(diag).toHaveAttribute('data-equipados', '1');
     expect(erros).toEqual([]);
