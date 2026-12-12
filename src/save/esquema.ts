@@ -16,11 +16,12 @@ import { migrarMovimentoLivre } from './migracao-25';
 import { migrarSkillsDeClasse } from './migracao-24';
 import { migrarForcaParaVontade, migrarSemAtributoDeClasse } from './migracao-39';
 import { migrarSkillsDeNucleo } from './migracao-40';
+import { migrarSemFeras } from './migracao-61';
 import { migrarMagiasUnificadas } from './magias-unificadas';
 import { MAX_REGRAS, RE_REGRA_ESTILO } from '../world/estilo';
 import type { ParametrosGeracao } from '../world/gerador';
 
-export const VERSAO_SCHEMA = 33;
+export const VERSAO_SCHEMA = 34;
 // Marco 23 (24/10/2026, D-092): dez slots de personagem por jogador (eram três).
 export const MAX_SLOTS = 10;
 export const SLOTS: readonly number[] = Array.from({ length: MAX_SLOTS }, (_, i) => i + 1);
@@ -419,6 +420,8 @@ export const MIGRACOES: Readonly<Record<number, Migracao>> = {
   // que agora traz também elas); a runa de fusão fica na mochila como a runa curinga.
   31: (r) => migrarSkillsDeNucleo(r, conteudoOficial().legadoDeSkills, conteudoOficial().skillsQueSairam),
   32: (r) => migrarMagiasUnificadas(r, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO }),
+  // Marco 61 (12/12/2026, D-222): o Aventureiro virou o Druida; saem o companheiro e os campos das feras.
+  33: (r) => migrarSemFeras(r),
 };
 
 /** D-127: toda entidade ganha `dominio: 10` nos atributos (e na base da ficha, quem tem bolsa). */

@@ -48,8 +48,18 @@
       ],
       "geralInicial": "cura_sagrado",
       "saidas": [
-        "presa_dupla"
-      ]
+        "presa_dupla",
+        "troca_de_companheiro"
+      ],
+      "renomeadas": {
+        "mergulho": "forma_falcao",
+        "grito_do_falcao": "forma_lobo",
+        "garras_cegantes": "forma_urso",
+        "vigia": "forma_sapo",
+        "rasante": "forma_tatu",
+        "tempestade_de_penas": "forma_revoada",
+        "retorno_ao_punho": "forma_cervo"
+      }
     },
     {
       "id": "guerreiro",

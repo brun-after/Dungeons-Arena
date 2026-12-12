@@ -159,6 +159,8 @@ export interface Conteudo {
   legadoDeSkills: ReadonlyMap<string, string>;
   /** Marco 40 (D-159): as skills de classe que saíram do kit (saem do personagem sem devolver ponto). */
   skillsQueSairam: ReadonlySet<string>;
+  /** Marco 61 (D-222): a skill de classe antiga -> a que a substitui (`classes.json`, campo `renomeadas`). */
+  skillsRenomeadas: ReadonlyMap<string, string>;
   /** Marco 45 (D-182): as nove dimensões que invadem Filo (data/dimensoes.json). */
   dimensoes: Catalogo<Dimensao>;
 }
@@ -418,6 +420,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
       // Marco 50 (D-196): e as 4 fusões fixas antigas, que viram a fusão aberta das mesmas partes.
       legadoDeSkills: new Map([...nu.legado, ...aq.alquimia.legado]),
       skillsQueSairam: new Set([...c.classes.values()].flatMap((k) => k.saidas)),
+      skillsRenomeadas: new Map([...c.classes.values()].flatMap((k) => Object.entries(k.renomeadas))),
       dimensoes: dm.dimensoes,
     },
     erros,
