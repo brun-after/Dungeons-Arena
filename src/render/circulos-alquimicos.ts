@@ -5,7 +5,7 @@
 // - o Espelho de Mercúrio: a parede prateada mais grossa quanto mais tiros ele ainda segura;
 // - o par da Transposição e os círculos ligados pelo Caminho de Prata: o fio de prata entre eles;
 // - o círculo escolhido como alvo pelo jogador local: o anel claro que pulsa; os dos outros lados, a borda vermelha;
-// - no fim do tempo, o aro pisca antes de sumir.
+// - no fim do tempo, o aro pisca antes de liberar sozinho (12/12/2026).
 
 import type { Graphics } from 'pixi.js';
 import { cheioDe as cheio, proporcoes, type CirculoAlquimico, type TipoCirculo } from '../combat/circulos/tipos';

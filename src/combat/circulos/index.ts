@@ -79,8 +79,9 @@ export function processarCirculosAlquimicos(estado: EstadoJogo, ctx: ContextoSim
     }
     if (!noChao(c)) continue;
     chegarRespingos(estado, ctx, c, saida);
+    // 12/12/2026: no fim do tempo, o círculo usa a segunda ativação sozinho (libera com o que guardou), em vez de sumir.
     if (c.ateTick <= estado.tick) {
-      apagar(estado, ctx, c, saida);
+      liberar(estado, ctx, c, saida);
       continue;
     }
     renovarGraca(estado, ctx, dono);
