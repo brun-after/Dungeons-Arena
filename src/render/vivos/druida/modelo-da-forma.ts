@@ -3,6 +3,8 @@
 // Primordial, a forma humanoide e gigante (a quimera sem doador, ou com ele, maior). Só lê o estado.
 
 import type { Entidade } from '../../../entities/entidade';
+import { chaveDaSkin } from '../classes-vivas';
+import { SKIN_MAGICO, SUFIXO_MAGICO } from './cartola';
 import { chaveDaQuimera } from './quimera';
 
 /** Gigante agora (a Forma Primordial ligada)? */
@@ -13,8 +15,9 @@ export function modeloDaForma(e: Entidade, tick: number): string | null {
   const corpo = e.formaCorpo;
   if (!corpo) return null;
   const doador = e.formaDoador ?? null;
-  if (doador || giganteAgora(e, tick)) return chaveDaQuimera(corpo, doador);
-  return `forma:${corpo}`;
+  const magico = comSkinMagico(e) ? SUFIXO_MAGICO : '';
+  if (doador || giganteAgora(e, tick)) return chaveDaQuimera(corpo, doador) + magico;
+  return `forma:${corpo}${magico}`;
 }
 
 /** A forma pura (o animal): sem armadura nem arma à mostra (os efeitos ficam). */
@@ -22,3 +25,6 @@ export const ehAnimalPuro = (modelo: string): boolean => modelo.startsWith('form
 
 /** A quimera ou o gigante: a armadura fica onde o corpo é humano; a cabeça é a do animal. */
 export const ehQuimera = (modelo: string): boolean => modelo.startsWith('quimera:');
+
+/** Veste a skin Mágico? (também pelo `&skin=` de revisão no servidor de desenvolvimento, como `chaveDaSkin`). */
+export const comSkinMagico = (e: Entidade): boolean => chaveDaSkin(e.aparencia?.skin, 'aventureiro') === `skin:${SKIN_MAGICO}`;

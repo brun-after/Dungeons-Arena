@@ -10,7 +10,8 @@ import { Corpo, type Ossos, type PecaSombria } from '../sombrio-base';
 import { cabecaDaQuimera } from './cabecas';
 import { corpoDoAnimal } from './corpos';
 import { juntarPosturas, type Postura } from './ossos';
-import { pecaDoada, pegadaDasGarras } from './pecas-doadas';
+import { cartola } from './cartola';
+import { noOsso, pecaDoada, pegadaDasGarras } from './pecas-doadas';
 
 /** A postura do corpo: o lobo inclinado de joelhos dobrados, o urso corcunda e largo, o sapo agachado, o cervo alto. */
 const POSTURA_DO_CORPO: Readonly<Record<Animal, Postura>> = {
@@ -41,13 +42,15 @@ export const posturaDaQuimera = (corpo: Animal, doador: Animal | null): Postura 
 export const porteDaQuimera = (corpo: Animal): { altura: number; largura: number } => PORTE[corpo];
 
 /** A veste da quimera (ou do gigante, sem doador): a cabeça, a peça doada e a pegada das garras. */
-export function vesteDaQuimera(ossos: Ossos, corpo: Animal, doador: Animal | null): PecaSombria {
+export function vesteDaQuimera(ossos: Ossos, corpo: Animal, doador: Animal | null, magico = false): PecaSombria {
   const c = new Corpo(ossos);
   const extras: THREE.Object3D[] = [];
   cabecaDaQuimera(c, corpo, extras);
   corpoDoAnimal(c, corpo, extras);
   if (doador) pecaDoada(c, doador, extras);
   pegadaDasGarras(c, corpo, extras);
+  // A skin Mágico: a cartola por cima da cabeça do animal.
+  if (magico) noOsso(c, 'Head', extras, (g) => { const k = cartola(1.1); k.position.y = 0.26; k.rotation.x = -0.12; g.add(k); });
   return { extras, esconder: 'Hood|Hair|Eyes' };
 }
 

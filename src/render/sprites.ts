@@ -285,6 +285,9 @@ export class CamadaEntidades {
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
     const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
+    // Marco 61 (12/12/2026, D-222): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
+    // e o gigante ficam no atlas humano quando não há o 3D.
+    if (nome === 'aventureiro' && e.formaCorpo && !e.formaDoador && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
     return nome ? { modelo: nome } : null;
   }
 
