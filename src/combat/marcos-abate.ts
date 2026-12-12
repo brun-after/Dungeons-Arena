@@ -38,9 +38,9 @@ function legiao(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, sai
 
 function faroDoFalcao(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, quemAbateu: Entidade | undefined, saida: EventoSimulacao[]): void {
   if (!quemAbateu || morto.invocacao || morto.controlador !== 'ia') return;
-  const dono = quemAbateu.invocacao?.companheiro ? buscarEntidade(estado, quemAbateu.invocacao.donoId) : quemAbateu;
-  const chance = dono ? marcoDe(ctx, dono, 'faroChancePct') : 0;
-  if (!dono?.bolsa || chance <= 0 || !podeFerir(dono, morto, ctx.modo) || aleatorio(estado.rng) * 100 >= chance) return;
+  const dono = quemAbateu;
+  const chance = marcoDe(ctx, dono, 'faroChancePct');
+  if (!dono.bolsa || chance <= 0 || !podeFerir(dono, morto, ctx.modo) || aleatorio(estado.rng) * 100 >= chance) return;
   const comuns = [...ctx.conteudo.itens.values()].filter((i) => ehPergaminho(i) && i.raridade === 'comum').sort((a, b) => (a.id < b.id ? -1 : 1));
   const item = comuns[Math.floor(aleatorio(estado.rng) * comuns.length)];
   if (!item || !guardarItem(dono.bolsa, item, 1, ctx.balance.inventario)) return;

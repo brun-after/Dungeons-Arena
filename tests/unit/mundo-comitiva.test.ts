@@ -40,14 +40,13 @@ describe('invocações que viajam com o dono (D-144)', () => {
     const dono = necromante(antiga, 'p1');
     morto(antiga, dono, 'v1', 1600);
     morto(antiga, dono, 'v2', Number.MAX_SAFE_INTEGER, { necromancia: 'servo' });
-    morto(antiga, dono, 'falcao', 5000, { companheiro: true });
     const alheio = necromante(antiga, 'p2');
     morto(antiga, alheio, 'v3', 1600);
 
     const comitiva = recolherComitiva(antiga, dono.id);
     expect(comitiva).toHaveLength(2);
     retirarComitiva(antiga, dono.id);
-    expect(antiga.entidades.map((e) => e.id).sort()).toEqual(['falcao', 'p1', 'p2', 'v3']);
+    expect(antiga.entidades.map((e) => e.id).sort()).toEqual(['p1', 'p2', 'v3']);
 
     const nova = criarEstado({ semente: 2, faseId: 'teste' });
     nova.tick = 50;

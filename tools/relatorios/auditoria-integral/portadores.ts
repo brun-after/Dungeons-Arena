@@ -1,7 +1,4 @@
-import { companheiroDe, processarCompanheiros } from '../../../src/combat/companheiro';
-import { trocarPara } from '../../../src/combat/feras';
-import { petDe } from '../../../src/combat/pets';
-import { ehMontaria, movimentosDosBotoes, movimentosLiberados, usarMovimento } from '../../../src/combat/movimento-classe';
+import { movimentosDosBotoes, movimentosLiberados, usarMovimento } from '../../../src/combat/movimento-classe';
 import { processarServosNecromantes } from '../../../src/combat/necromancia';
 import type { Celula } from '../../../src/core/comandos';
 import type { ContextoSimulacao } from '../../../src/core/contexto';
@@ -51,15 +48,6 @@ export function prepararMovimentoDaProva(estado: EstadoJogo, ctx: ContextoSimula
       posicionar(servo, ator.x + 2, ator.y);
       ator.alvoSelecionado = servo.id;
     }
-  }
-  if (ator.bolsa?.classeId !== 'aventureiro') return;
-  if ((m.pet === 'falcao' || m.pet === 'lobo' || m.pet === 'urso') && petDe(ator) !== m.pet) trocarPara(estado, ator, m.pet, []);
-  processarCompanheiros(estado, ctx, []);
-  const fera = companheiroDe(estado, ator);
-  if (fera) posicionar(fera, ator.x + (m.tipo === 'chamado' ? 3 : 1), ator.y);
-  if (['arremesso', 'disparada', 'contencao'].includes(m.tipo)) {
-    const botao = movimentosDosBotoes(ctx, ator).findIndex(ehMontaria);
-    usarMovimento(estado, ctx, ator, [], undefined, undefined, alvo, botao);
   }
 }
 

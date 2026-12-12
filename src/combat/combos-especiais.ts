@@ -21,7 +21,7 @@ export const ESPECIAIS = [
   // combos de papel
   'estender_controle', 'resistir_depois', 'controle_em_volta', 'escudo_em_dano', 'curar_mais_ferido', 'escudo_no_curado', 'renovar_escudo', 'invocar_junto', 'cerco', 'reembolso',
   // combos assinados
-  'executar_em_volta', 'critico', 'prender_silenciados', 'area_dobrada', 'elemento_encarnado', 'invocar_por_atingido', 'detonar_recentes', 'puxar_para_armadilha', 'curar_companheiro', 'execucao_nos_anteriores',
+  'executar_em_volta', 'critico', 'prender_silenciados', 'area_dobrada', 'elemento_encarnado', 'invocar_por_atingido', 'detonar_recentes', 'puxar_para_armadilha', 'execucao_nos_anteriores',
 ] as const;
 export type Especial = (typeof ESPECIAIS)[number];
 
@@ -152,11 +152,6 @@ export function aplicarEspeciais(estado: EstadoJogo, ctx: ContextoSimulacao, ato
       case 'puxar_para_armadilha': {
         const armadilha = [...estado.armadilhas].reverse().find((a) => a.donoId === ator.id);
         if (armadilha) for (const e of hostis()) if (chebyshev(e, armadilha) <= s.valor) avancar(estado, ctx, e, { x: armadilha.x, y: armadilha.y }, s.valor);
-        break;
-      }
-      case 'curar_companheiro': {
-        const companheiro = estado.entidades.find((e) => vivo(e) && e.invocacao?.companheiro && e.invocacao.donoId === ator.id);
-        if (companheiro) aplicar(companheiro, construirEfeito('cura', { valor: s.valor }));
         break;
       }
     }

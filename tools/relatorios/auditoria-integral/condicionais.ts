@@ -1,8 +1,6 @@
 import { iniciarAcao } from '../../../src/combat/acao';
 import { aplicarEfeito } from '../../../src/combat/efeitos';
 import { invocar } from '../../../src/combat/efeitos-fluxo';
-import { processarCompanheiros } from '../../../src/combat/companheiro';
-import { trocarPara } from '../../../src/combat/feras';
 import { construirEfeito } from '../../../src/combat/registro-efeitos';
 import type { Celula } from '../../../src/core/comandos';
 import type { ContextoSimulacao } from '../../../src/core/contexto';
@@ -18,7 +16,7 @@ const dreno = (id: string) => id === 'raio_vampirico' || id === 'cura_trevas';
 const SEGUNDO_DRENO = 640;
 const VEUS = ['veu_da_noite', 'mortalha_funebre'];
 const ARMADILHAS_COM_PRESA = ['armadilha_de_caca', 'leitura_armadilha', 'vigia', 'armadilha_fisico', 'armadilha_fogo', 'armadilha_veneno'];
-const COMPANHEIROS = ['comando_sepulcral', 'mortalha_funebre', 'retorno_ao_punho', 'grito_do_falcao', 'garras_cegantes', 'presa_dupla', 'presa_dupla_falcao', 'troca_de_companheiro', 'tempestade_de_penas'];
+const COMPANHEIROS = ['comando_sepulcral', 'mortalha_funebre'];
 
 export function prepararCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, ator: Entidade, alvo: Entidade, aliado: Entidade, id: string, mira: Celula): void {
   prepararProvaDaArma(ctx, estado, ator, alvo, id);
@@ -147,13 +145,6 @@ export function avancarCondicional(ctx: ContextoSimulacao, estado: EstadoJogo, a
   }
   if (VEUS.includes(id) && t === 34) iniciarAcao(estado, ctx, alvo, 'flecha', ator.id, eventos);
   if (id === 'retorno_ao_punho' && t === 16) iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, ator.id, eventos);
-  if (id === 'mergulho' && (t === 300 || t === 600)) {
-    trocarPara(estado, ator, t === 300 ? 'lobo' : 'urso', eventos);
-    processarCompanheiros(estado, ctx, eventos);
-    const fera = estado.entidades.find(e => e.invocacao?.donoId === ator.id && e.invocacao.companheiro && e.hp > 0);
-    if (fera) posicionar(fera, ator.x + 1, ator.y - 1);
-    iniciarAcao(estado, ctx, ator, id, alvo.id, eventos);
-  }
   if (['contragolpe', 'postura_de_aparo', 'seiva_corrosiva', 'pressagio'].includes(id) && t === 24) {
     if (!iniciarAcao(estado, ctx, alvo, alvo.ataqueBasico, ator.id, eventos)) throw Error('Ataque de resposta recusado: ' + id);
   }
@@ -182,7 +173,7 @@ export function quadrosCondicionais(id: string, inicio: number, liberacao: numbe
   if (id === 'asas_da_aurora') return [{tick:inicio+102,etapa:'Beneficiário afastado durante a cura'}];
   if (['voo_arcano','marcha_de_guerra','disparada','acelerar'].includes(id)) return [{ tick: inicio+32, etapa: 'Durante o percurso' }, { tick: inicio+70, etapa: 'Extremidade do percurso' }, { tick: inicio+93, etapa: 'Depois do deslocamento' }];
   if (id === 'contencao') return [{tick: inicio + 30, etapa: 'Conjuração inimiga fora da guarda'}, {tick: inicio + 82, etapa: 'Círculo após a chegada do dardo'}, {tick: inicio + 138, etapa: 'Aproximação do adversário'}];
-  if (['arremesso','salto_atras','chamado','troca_de_companheiro'].includes(id)) return [{ tick: inicio+6, etapa: 'Partida' }, { tick: inicio+16, etapa: 'Durante a ordem' }, { tick: inicio+110, etapa: 'Posições finais' }];
+  if (['salto_atras'].includes(id)) return [{ tick: inicio+6, etapa: 'Partida' }, { tick: inicio+16, etapa: 'Durante a ordem' }, { tick: inicio+110, etapa: 'Posições finais' }];
   if (id === 'afinidade_elemental') return [{ tick: inicio + 120, etapa: 'Magia glacial durante o bônus' }];
   if (id === 'desafio') return [{ tick: inicio + 659, etapa: 'Primeiro contato resolvido' }, { tick: liberacao + 666, etapa: 'Segundo contato sob o limiar' }];
   if (id === 'mergulho') return [{ tick: liberacao + 304, etapa: 'Ataque do lobo' }, { tick: liberacao + 604, etapa: 'Ataque do urso' }];

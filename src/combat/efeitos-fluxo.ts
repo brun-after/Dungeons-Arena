@@ -1,7 +1,5 @@
 import { prepararReservas, retirarVida } from './reserva-necromante';
 import { chaoAVista } from '../world/geografia';
-import { leituraDoAtivo } from './pets-estilos';
-import { feraAtivaDisponivel, petDe, presetDoPet } from './pets';
 import { noAr } from './movimento-classe';
 import { classeDe, extraGuerreiro, protecaoInicial, pulsarAura } from './ajustes-classes';
 // Efeitos de fluxo próprio (§2.8, §2.9, §2.11). Marco 8A-2 (14/10/2026), D-049.
@@ -48,7 +46,7 @@ export function contarInvocacoes(estado: EstadoJogo, donoId: EntidadeId): number
   // Marco 22: o falcão do Aventureiro tem vaga própria.
   // Marco 24: as temporárias (Levante profano) ficam fora do limite.
   // Marco 27 (D-126): as de pergaminho também (acumulam no teto próprio delas).
-  return estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === donoId && !e.invocacao.dominado && !e.invocacao.avatar && !e.invocacao.companheiro && !e.invocacao.extra && !e.invocacao.pergaminho).length;
+  return estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === donoId && !e.invocacao.dominado && !e.invocacao.avatar && !e.invocacao.extra && !e.invocacao.pergaminho).length;
 }
 
 /** Marco 27 (29/10/2026, D-126): as invocações de pergaminho de pé, que acumulam até `invocacoesDePergaminho`. */
@@ -178,32 +176,21 @@ export function vizinhasLivres(estado: EstadoJogo, ctx: ContextoSimulacao, quem:
 
 export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, ef: EfeitoCanonico, saida: EventoSimulacao[], habilidadeId?: string, destino?: Celula): void {
   const reserva = ef.ref ? ctx.conteudo.presets.get(ef.ref) : undefined;
-  // D-204 (22/11/2026): a ultimate do Aventureiro traz cópias da fera ativa (com ela cansada, a criatura de reserva).
-  const copia = ef.copiaDoPet === true && !dono.invocacao && feraAtivaDisponivel(dono) ? ctx.conteudo.presets.get(presetDoPet(petDe(dono))) : undefined;
-  const preset = copia ?? reserva;
+  const preset = reserva;
   if (!preset) return;
   for (let i = 0; i < Math.max(1, ef.valor); i++) {
     const mortoAtivo = ef.tipo === 'invocar_temporario' && (dono.classeId ?? dono.bolsa?.classeId) === 'necromante';
     if (mortoAtivo && contarInvocacoes(estado, dono.id) >= limiteDeInvocacoes(ctx, dono) - 1) return;
     const e = criarInimigo(preset, `v${estado.proximoId++}`, dono.x, dono.y, ctx.balance);
-    // A fera divide a vida do dono (o preset tem 1 de vida); a cópia tem a vida da criatura que substitui, no nível do
-    // dono e com a defesa dele, como a fera.
-    if (copia && reserva) {
-      e.hpMax = e.hp = criarInimigo(reserva, e.id, dono.x, dono.y, ctx.balance).hpMax;
-      e.nivel = dono.nivel;
-      e.defesa = dono.defesa;
-      e.autoAtaque = false;
-    }
     const p = preset.invocacao;
     if (p?.avatar) e.tipo = 'avatar';
     // Marco 28 (30/10/2026, D-127): aliado não bloqueia invocação, então a 1ª vizinha "livre" era a mesma para todas e as
     // criaturas iguais nasciam empilhadas. Prefere a célula que ninguém vivo ocupa.
     const livres = vizinhasLivres(estado, ctx, e, destino ?? celulaOcupada(dono));
     if (destino && passavel(ctx.fase, destino.x, destino.y) && celulaLivrePara(e, destino.x, destino.y, estado.entidades, ctx.balance.colisao)) livres.unshift(destino);
-    const lugar = livres.find((c) => !estado.entidades.some((o) => vivo(o) && !o.invocacao?.companheiro && reservaCelula(o, c.x, c.y))) ?? livres[0];
+    const lugar = livres.find((c) => !estado.entidades.some((o) => vivo(o) && reservaCelula(o, c.x, c.y))) ?? livres[0];
     if (!lugar) return;
-    // D-173: com o lobo do Mestre de Feras, as feras chamadas duram mais.
-    const duracaoMs = ef.duracaoMs * (1 + leituraDoAtivo(ctx, dono, 'invocacaoPct') / 100);
+    const duracaoMs = ef.duracaoMs;
     tornarInvocacao(e, dono, estado.tick, estado.tick + ticksDe(duracaoMs), 0, p?.avatar ? 'avatar' : 'invocacao');
     if (e.invocacao && p) {
       e.invocacao.comportamento = p.comportamento;
@@ -212,7 +199,6 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
       if (p.golpes) e.invocacao.golpesRestantes = Math.max(1, rolar(estado.rng, p.golpes).total);
     }
     if (e.invocacao && ef.tipo === 'invocar_temporario') e.invocacao.extra = !mortoAtivo;
-    if (e.invocacao && copia) e.invocacao.copiaDoPet = true;
     if (e.invocacao && (habilidadeId === 'invocar_fogo' || habilidadeId === 'invocar_terra')) e.invocacao.materiaDoLivro = habilidadeId === 'invocar_fogo' ? 'fogo' : 'terra';
     // Marco 39 (D-148): a força das invocações do estilo do dono (dano e vida), fixada ao invocar.
     const estiloInvoc = efeitosDeEstiloDe(ctx, dono).invoc;
@@ -331,7 +317,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
     for (const e of ordem) {
       // Ajuste de 24/10/2026 (D-091): o falcão do Aventureiro voa por cima de rastros e armadilhas.
       // Marco 40 (13/11/2026, D-164): quem voa (o Voo Arcano) também.
-      if (!vivo(e) || e.invocacao?.companheiro || noAr(e) || e.x !== r.x || e.y !== r.y || r.atingidos.includes(e.id) || !podeReceber(dono, e, ctx.modo)) continue;
+      if (!vivo(e) || noAr(e) || e.x !== r.x || e.y !== r.y || r.atingidos.includes(e.id) || !podeReceber(dono, e, ctx.modo)) continue;
       r.atingidos.push(e.id);
       const efeito = r.tipo === 'rastro_dano' ? null : r.interno;
       const origem = { id: r.donoId, x: r.x, y: r.y };
@@ -343,7 +329,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
   // 06/11/2026 (D-135): quem está em cada célula, uma vez por tick (o Mundo tem centenas de armadilhas e entidades).
   const porCelula = new Map<number, Entidade[]>();
   for (const e of ordem) {
-    if (!vivo(e) || e.invocacao?.companheiro || noAr(e)) continue;
+    if (!vivo(e) || noAr(e)) continue;
     const chave = e.y * ctx.fase.largura + e.x;
     const lista = porCelula.get(chave);
     if (lista) lista.push(e);

@@ -4,8 +4,8 @@
 //   (o estado do elemento no hostil, a cura do Sagrado no aliado, o dano bruto do Físico);
 // - o eco do Piscar (a cópia que provoca os inimigos perto) e a armadilha do Salto para Trás;
 // - o círculo do Acelerar (velocidade para quem estiver dentro, inimigo também; no marco, o elemento);
-// - os servos na névoa (em anel em volta do Necromante, sem lutar) e o companheiro que é o veículo do Aventureiro;
-// - os golpes elementais (os tiros do Arqueiro, a descarga do companheiro que desmonta).
+// - os servos na névoa (em anel em volta do Necromante, sem lutar);
+// - os golpes elementais (os tiros do Arqueiro). Marco 61 (D-222): o veículo e a descarga do companheiro saíram.
 
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -25,7 +25,6 @@ import { runaPadrao } from './encaixe-runa';
 import { chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { direcaoDe } from './orientacao';
-import { petDoCompanheiro } from './pets';
 import { construirEfeito } from './registro-efeitos';
 
 /** A ponta de quem usa: a de maior vínculo; sem vínculo nenhum, a runa padrão da classe. */
@@ -64,7 +63,7 @@ export function tocarPonta(estado: EstadoJogo, ctx: ContextoSimulacao, fonte: En
 
 /** A ponta em todos em volta de (x, y): os hostis (e, no Sagrado, os aliados) a até `raio`. */
 export function tocarEmVolta(estado: EstadoJogo, ctx: ContextoSimulacao, fonte: Entidade, c: Celula, raio: number, ponta: PontaElemental, saida: EventoSimulacao[]): void {
-  for (const o of estado.entidades) if (vivo(o) && chebyshev(o, c) <= raio && !o.invocacao?.companheiro) tocarPonta(estado, ctx, fonte, o, ponta, saida);
+  for (const o of estado.entidades) if (vivo(o) && chebyshev(o, c) <= raio) tocarPonta(estado, ctx, fonte, o, ponta, saida);
 }
 
 /** O golpe que leva a ponta: o elemento e o estado dele (o Físico não muda o golpe). */
@@ -74,22 +73,13 @@ export function golpeComPonta(ctx: ContextoSimulacao, hab: Habilidade, ponta: Po
   return def ? { ...hab, elemento: ponta, efeitos: [...hab.efeitos, { ...def.estado, em: 'alvo' }] } : hab;
 }
 
-/**
- * O básico com a ponta da vez: o tiro do Arqueiro balançando na corda ou logo depois da camuflagem, e os golpes da
- * descarga do companheiro que desmontou (cada um gasta um).
- */
+/** O básico com a ponta da vez: o tiro do Arqueiro balançando na corda ou logo depois da camuflagem. */
 export function basicoElemental(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, basico: boolean): Habilidade {
   if (!basico) return hab;
   const tick = estado.tick;
   const mc = ator.movimentoClasse;
   const noBalanco = mc?.modo?.tipo === 'tirolesa' ? mc.modo.ponta : undefined;
   const depois = mc?.tiroElemental && mc.tiroElemental.ateTick > tick ? mc.tiroElemental.ponta : undefined;
-  const d = ator.invocacao?.descarga;
-  if (d && d.golpes > 0 && d.ateTick > tick) {
-    d.golpes -= 1;
-    if (d.golpes <= 0 && ator.invocacao) delete ator.invocacao.descarga;
-    return golpeComPonta(ctx, hab, d.ponta);
-  }
   // D-215 (05/12/2026): o Artífice deixou na arma o elemento do último frasco do círculo.
   const arma = ator.alquimia?.armaAlquimica;
   const alquimica = arma && arma.ateTick > tick ? arma.elemento : undefined;
@@ -189,7 +179,7 @@ const cabeAli = (ctx: ContextoSimulacao, x: number, y: number) => passavel(ctx.f
 
 /** Os servos do Necromante que entram na névoa: todos os dele (fora os do posto e o companheiro). */
 export function servosDaNevoa(estado: EstadoJogo, dono: Entidade): Entidade[] {
-  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === dono.id && !s.invocacao.companheiro && !s.invocacao.posto && s.invocacao.comportamento !== 'isca' && s.invocacao.comportamento !== 'torre');
+  return estado.entidades.filter((s) => vivo(s) && s.invocacao?.donoId === dono.id && !s.invocacao.posto && s.invocacao.comportamento !== 'isca' && s.invocacao.comportamento !== 'torre');
 }
 
 /**
@@ -221,31 +211,6 @@ export function levarServosNaNevoa(estado: EstadoJogo, ctx: ContextoSimulacao, d
 export function assentarServo(ctx: ContextoSimulacao, s: Entidade, dono: Entidade): void {
   if (s.invocacao) delete s.invocacao.nevoaAteTick;
   if (!cabeAli(ctx, s.px, s.py)) posicionar(s, dono.px, dono.py);
-}
-
-/** O companheiro do Aventureiro que é a mecânica `pet` em curso (o veículo dele), se está em campo. */
-export function companheiroDe(estado: EstadoJogo, dono: Entidade, pet: string): Entidade | undefined {
-  return estado.entidades.find((c) => vivo(c) && c.invocacao?.companheiro && c.invocacao.donoId === dono.id && petDoCompanheiro(c) === pet);
-}
-
-/** O veículo vai com o dono: no mesmo ponto, virado para onde ele vai (desmonta onde o dono parar). */
-export function levarVeiculo(veiculo: Entidade, dono: Entidade): void {
-  posicionar(veiculo, dono.px, dono.py);
-  // Parado na simulação (quem o leva é o dono), mas virado para onde o dono vai.
-  veiculo.direcao = 'parado';
-  veiculo.rumoX = dono.rumoX;
-  veiculo.rumoY = dono.rumoY;
-  const dir = dono.rumoX !== 0 || dono.rumoY !== 0 ? direcaoDe(dono.rumoX, dono.rumoY) : null;
-  const olhar = dir ?? dono.olhando;
-  if (olhar) veiculo.olhando = olhar;
-  veiculo.alvoSelecionado = null;
-}
-
-/** O companheiro que desmonta com o marco elemental: descarrega a ponta nos próximos golpes. */
-export function carregarDescarga(estado: EstadoJogo, ctx: ContextoSimulacao, pet: Entidade, ponta: PontaElemental): void {
-  if (!pet.invocacao) return;
-  const d = ctx.balance.movimentoClasse.descarga;
-  pet.invocacao.descarga = { ponta, golpes: d.golpes, ateTick: estado.tick + ticksDe(d.duracaoMs) };
 }
 
 /** O dono do servo (atalho para quem não tem o estado à mão). */

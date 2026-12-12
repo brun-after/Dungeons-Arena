@@ -48,6 +48,18 @@ export interface GiganteDoAnimal {
   aoGolpe: readonly EfeitoCanonico[];
 }
 
+/**
+ * D-222: o que a forma muda nos três movimentos do Druida (no máximo um ajuste por movimento; `ajuste` dá o nome e a
+ * animação). Disparada: bônus a mais, atravessar corpos, efeitos em si ao começar, no que encosta e nos aliados perto.
+ * Salto: alcance a mais, passar o desnível alto, virar teleporte, raio e efeitos a mais na queda (e nos aliados).
+ * Esquiva: o instante sem dano a mais.
+ */
+export interface MovimentoDaForma {
+  disparada: { ajuste: AjusteDeMovimento | null; viagemPct: number; viagemNaAguaPct: number; atravessa: boolean; emSi: readonly EfeitoCanonico[]; contato: readonly EfeitoCanonico[]; aliados: readonly EfeitoCanonico[] };
+  salto: { ajuste: AjusteDeMovimento | null; alcancePct: number; voa: boolean; teleporte: boolean; raioQueda: number; queda: readonly EfeitoCanonico[]; quedaAliados: readonly EfeitoCanonico[] };
+  esquiva: { ajuste: AjusteDeMovimento | null; imuneMs: number };
+}
+
 export interface DefinicaoAnimal {
   id: Animal;
   /** A skill de classe que transforma neste animal. */
@@ -62,7 +74,7 @@ export interface DefinicaoAnimal {
   /** Nada sem perder a luta (o sapo). */
   nada: boolean;
   ajustes: AjustesDaForma;
-  movimento: Readonly<Record<MovimentoDruida, { ajuste: AjusteDeMovimento | null }>>;
+  movimento: MovimentoDaForma;
   gigante: GiganteDoAnimal;
 }
 
@@ -85,14 +97,20 @@ function lerAjustes(l: Leitor, o: Objeto): AjustesDaForma {
   };
 }
 
-function lerMovimento(l: Leitor, o: Objeto): Record<MovimentoDruida, { ajuste: AjusteDeMovimento | null }> {
+function lerMovimento(l: Leitor, o: Objeto): MovimentoDaForma {
   const m = l.objeto(o.movimento, 'movimento');
-  const saida = {} as Record<MovimentoDruida, { ajuste: AjusteDeMovimento | null }>;
-  for (const id of MOVIMENTOS_DRUIDA) {
-    const x = l.objeto(m[id], `movimento.${id}`);
-    saida[id] = { ajuste: x.ajuste === undefined ? null : l.opcao(x, 'ajuste', AJUSTES_DE_MOVIMENTO) };
-  }
-  return saida;
+  const bloco = (id: MovimentoDruida) => l.objeto(m[id], `movimento.${id}`);
+  const ajuste = (x: Objeto) => (x.ajuste === undefined ? null : l.opcao(x, 'ajuste', AJUSTES_DE_MOVIMENTO));
+  const num = (x: Objeto, k: string, max: number) => (x[k] === undefined ? 0 : l.numero(x, k, { min: 0, max }));
+  const efeitos = (x: Objeto, k: string) => (x[k] === undefined ? [] : normalizarEfeitos(l.lista(x, k), l));
+  const d = bloco('disparada');
+  const s = bloco('salto');
+  const e = bloco('esquiva');
+  return {
+    disparada: { ajuste: ajuste(d), viagemPct: num(d, 'viagemPct', 100), viagemNaAguaPct: num(d, 'viagemNaAguaPct', 100), atravessa: d.atravessa === true, emSi: efeitos(d, 'emSi'), contato: efeitos(d, 'contato'), aliados: efeitos(d, 'aliados') },
+    salto: { ajuste: ajuste(s), alcancePct: num(s, 'alcancePct', 200), voa: s.voa === true, teleporte: s.teleporte === true, raioQueda: num(s, 'raioQueda', 3), queda: efeitos(s, 'queda'), quedaAliados: efeitos(s, 'quedaAliados') },
+    esquiva: { ajuste: ajuste(e), imuneMs: num(e, 'imuneMs', 2000) },
+  };
 }
 
 function lerGigante(l: Leitor, o: Objeto): GiganteDoAnimal {

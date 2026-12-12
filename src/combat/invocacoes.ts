@@ -54,7 +54,7 @@ export function dispensarInvocacoes(estado: EstadoJogo, dono: Entidade, saida: E
   let n = 0;
   for (const e of estado.entidades) {
     // Marco 22: o falcão do Aventureiro não se dispensa (é a origem das habilidades dele).
-    if (!vivo(e) || e.invocacao?.donoId !== dono.id || e.invocacao.dominado || e.invocacao.companheiro) continue;
+    if (!vivo(e) || e.invocacao?.donoId !== dono.id || e.invocacao.dominado) continue;
     e.hp = 0;
     e.participacao = [];
     n++;

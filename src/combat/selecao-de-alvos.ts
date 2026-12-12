@@ -17,20 +17,18 @@ import { semVisao } from './mente';
 export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
   // Marco 24 (D-094): quem tem a marca do caçador de quem ataca não some para ele.
   const visivel = alvo.invisivelAteTick <= estado.tick || alvo.efeitos.some((f) => f.ateTick > estado.tick && f.origemId === ator.id && REGISTRO_EFEITOS[f.tipo].revela);
-  // Marco 24 (25/10/2026, D-098): o falcão não atrai ninguém; só vira alvo de quem já está perseguindo.
-  const falcaoFora = !!alvo.invocacao?.companheiro && ator.controlador === 'ia' && ator.ia?.modo !== 'perseguindo';
   // Marco 30 (30/10/2026, D-129): quem está no refúgio (a vila do Mundo) não é alvo dos monstros. D-138: salvo em
   // combate com eles; e quem está dentro, sem combate, não fere o monstro de fora.
   const refugiado = refugioProtege(estado, ctx, ator, alvo);
   // Marco 40 (14/11/2026, D-168): o servo do Posto dos Mortos não chama a atenção dos monstros.
   // Marco 49 (D-195): sem visão, ninguém é alvo.
-  return vivo(alvo) && visivel && !falcaoFora && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
+  return vivo(alvo) && visivel && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
 }
 
 /** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */
 export function alvoDeSuporteValido(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
   // Marco 22: o falcão divide a vida do dono; curá-lo não faria nada.
-  return vivo(alvo) && !alvo.invocacao?.companheiro && podeAjudar(ator, alvo, ctx.modo);
+  return vivo(alvo) && podeAjudar(ator, alvo, ctx.modo);
 }
 
 export function alvoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
@@ -39,8 +37,7 @@ export function alvoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
 
 /** Avatar hostil vem antes de qualquer outro alvo (§2.9): é regra de alvo, não de hostilidade. */
 export function prioridadeDeAlvo(e: Entidade): number {
-  // Marco 22 (D-089): o falcão alheio só é escolhido sozinho quando não há outro alvo (golpeá-lo fere o dono).
-  return e.invocacao?.avatar ? 0 : e.invocacao?.companheiro ? 2 : 1;
+  return e.invocacao?.avatar ? 0 : 1;
 }
 
 /** Auto-alvo (§4.7): hostil no alcance por Chebyshev; avatar primeiro, depois mais próximo, menor HP e id. */

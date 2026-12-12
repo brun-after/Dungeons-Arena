@@ -140,12 +140,12 @@ describe('ultimate do par (D-094)', () => {
 
   it('o ganho da classe respeita o intervalo mínimo do balance', () => {
     const { ctx, j } = cena('aventureiro');
-    const r = ctx.balance.ultimate.classe.falcao;
+    const r = ctx.balance.ultimate.classe.fera;
     const saida: EventoSimulacao[] = [];
-    cargaDaClasse(ctx, j, 'falcao', 10, saida);
-    cargaDaClasse(ctx, j, 'falcao', 11, saida);
+    cargaDaClasse(ctx, j, 'fera', 10, saida);
+    cargaDaClasse(ctx, j, 'fera', 11, saida);
     expect(cargaDe(j)).toBe(r.valor);
-    cargaDaClasse(ctx, j, 'falcao', 10 + ticksDe(r.intervaloMs), saida);
+    cargaDaClasse(ctx, j, 'fera', 10 + ticksDe(r.intervaloMs), saida);
     expect(cargaDe(j)).toBe(2 * r.valor);
   });
 

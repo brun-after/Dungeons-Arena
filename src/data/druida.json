@@ -18,10 +18,13 @@
       },
       "movimento": {
         "disparada": {
-          "ajuste": "semColisao"
+          "ajuste": "semColisao",
+          "atravessa": true
         },
         "salto": {
-          "ajuste": "plana"
+          "ajuste": "plana",
+          "alcancePct": 50,
+          "voa": true
         },
         "esquiva": {}
       },
@@ -68,10 +71,18 @@
       },
       "movimento": {
         "disparada": {
-          "ajuste": "maisRapida"
+          "ajuste": "maisRapida",
+          "viagemPct": 15
         },
         "salto": {
-          "ajuste": "bote"
+          "ajuste": "bote",
+          "queda": [
+            {
+              "tipo": "sangrando",
+              "valor": 3,
+              "duracaoMs": 3000
+            }
+          ]
         },
         "esquiva": {}
       },
@@ -127,13 +138,21 @@
       },
       "movimento": {
         "disparada": {
-          "ajuste": "firme"
+          "ajuste": "firme",
+          "emSi": [
+            {
+              "tipo": "firme",
+              "duracaoMs": 3000
+            }
+          ]
         },
         "salto": {
-          "ajuste": "tremor"
+          "ajuste": "tremor",
+          "raioQueda": 1
         },
         "esquiva": {
-          "ajuste": "encolhe"
+          "ajuste": "encolhe",
+          "imuneMs": 300
         }
       },
       "gigante": {
@@ -180,10 +199,12 @@
       },
       "movimento": {
         "disparada": {
-          "ajuste": "agua"
+          "ajuste": "agua",
+          "viagemNaAguaPct": 30
         },
         "salto": {
-          "ajuste": "alto"
+          "ajuste": "alto",
+          "voa": true
         },
         "esquiva": {}
       },
@@ -231,13 +252,31 @@
       },
       "movimento": {
         "disparada": {
-          "ajuste": "bola"
+          "ajuste": "bola",
+          "atravessa": true,
+          "contato": [
+            {
+              "tipo": "dano_direto",
+              "valor": 4
+            },
+            {
+              "tipo": "empurrao",
+              "valor": 1
+            }
+          ]
         },
         "salto": {
-          "ajuste": "quica"
+          "ajuste": "quica",
+          "queda": [
+            {
+              "tipo": "empurrao",
+              "valor": 2
+            }
+          ]
         },
         "esquiva": {
-          "ajuste": "fecha"
+          "ajuste": "fecha",
+          "imuneMs": 400
         }
       },
       "gigante": {
@@ -284,7 +323,8 @@
       "movimento": {
         "disparada": {},
         "salto": {
-          "ajuste": "refaz"
+          "ajuste": "refaz",
+          "teleporte": true
         },
         "esquiva": {}
       },
@@ -333,10 +373,23 @@
       },
       "movimento": {
         "disparada": {
-          "ajuste": "aliados"
+          "ajuste": "aliados",
+          "aliados": [
+            {
+              "tipo": "acelerado",
+              "pct": 20,
+              "duracaoMs": 1500
+            }
+          ]
         },
         "salto": {
-          "ajuste": "flores"
+          "ajuste": "flores",
+          "quedaAliados": [
+            {
+              "tipo": "cura",
+              "valor": 6
+            }
+          ]
         },
         "esquiva": {}
       },

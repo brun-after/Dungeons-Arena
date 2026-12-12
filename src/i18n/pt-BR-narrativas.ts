@@ -21,7 +21,6 @@ export const textosNarrativas = {
   'nucleo.armadilha': 'armadilha', 'nucleo.marca': 'marca', 'nucleo.grito': 'grito', 'nucleo.chuva': 'chuva', 'nucleo.postura': 'postura',
   'nucleo.fragmentos': 'fragmentos', 'nucleo.amarra': 'amarra', 'nucleo.circulo': 'círculo', 'nucleo.fio': 'fio', 'nucleo.lance': 'lance',
   'nucleo.detonar': 'detonação', 'nucleo.rastro': 'rastro',
-  'pet.falcao': 'falcão', 'pet.lobo': 'lobo', 'pet.urso': 'urso',
 
   // ----- A matéria de cada elemento (entra em `{materia}`) e a frase dele.
   'narrativa.materia.fogo': 'o fogo', 'narrativa.materia.gelo': 'o gelo', 'narrativa.materia.raio': 'o raio',
@@ -108,14 +107,6 @@ export const textosNarrativas = {
   'narrativa.skill.levante_profano': 'O chão devolve o que recebeu. Os mortos se levantam e ficam enquanto o Necromante mandar.',
 
   // ----- Aventureiro.
-  'narrativa.skill.troca_de_companheiro': 'Um assobio diferente para cada um: o falcão, o lobo ou o urso. O que estava vai; o outro chega.',
-  'narrativa.skill.grito_do_falcao': 'O companheiro avisa a caça de que foi vista. Quem ouve perde a guarda.',
-  'narrativa.skill.mergulho': 'A ordem mais simples: aquele ali. O companheiro vai com tudo o que tem.',
-  'narrativa.skill.garras_cegantes': 'O companheiro não solta. Enquanto ele segura, a presa não vai a lugar nenhum.',
-  'narrativa.skill.vigia': 'Quem anda no mato sabe onde o inimigo vai pisar, e deixa algo esperando ali.',
-  'narrativa.skill.rasante': 'Ao comando do Aventureiro, o companheiro investe em linha contra os inimigos.',
-  'narrativa.skill.tempestade_de_penas': 'O chamado vai longe, e o que responde não é um só.',
-  'narrativa.skill.retorno_ao_punho': 'Quando tudo dá errado, o corpo sabe o que fazer antes da cabeça.',
 
   // ----- As 21 famílias de ultimate.
 
@@ -179,7 +170,6 @@ export const textosNarrativas = {
   'receita.forma.grupo': 'parte do efeito vai para os aliados',
   'receita.forma.invocacao': 'as invocações duram mais',
   'receita.leitura': 'Leitura do estilo {estilo}: {texto}',
-  'receita.companheiro': 'Companheiro: sai do {pet}, na versão dele.',
   'receita.arma': 'Arma: o básico é o da arma equipada, com a variação dela.',
   'receita.ultimatePar': 'Par: as skills das teclas 1 e 2 ({a} e {b}) escolhem a ultimate da sua classe.',
   // Marco 59 (05/12/2026, D-214): a ultimate própria de cada par.

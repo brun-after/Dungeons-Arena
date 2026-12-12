@@ -29,9 +29,8 @@ export interface EstadoQueViaja {
   buffsArmados: BuffArmado[];
   /** A mecânica de movimento escolhida e as cargas gastas (ticks relativos); o modo em curso termina na troca. */
   movimento: { ativo: string; cargas: Record<string, number[]> } | null;
-  petAtivo?: Entidade['petAtivo'];
-  /** D-188 (19/11/2026): o fôlego das feras (o descanso, relativo à saída). */
-  feras?: Entidade['feras'];
+  /** Marco 61 (D-222): a forma do Druida (o corpo, o doador, a última usada) e a Forma Primordial (relativa à saída). */
+  forma?: { corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima']; gigante: number | null };
   furia?: Entidade['furia'];
   cargaUltimate?: number;
   /** D-205 (25/11/2026): o básico automático desligado segue desligado na troca de região. */
@@ -100,8 +99,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     efeitos: e.efeitos.filter((f) => f.ateTick > base && f.tipo !== 'tregua').map((f) => deslocarEfeito(f, base, true, origem)),
     buffsArmados: e.buffsArmados.map((b) => ({ efeito: { ...b.efeito }, ateTick: relativo(b.ateTick, base) })),
     movimento: mc ? { ativo: mc.ativo, cargas } : null,
-    ...(e.petAtivo !== undefined && { petAtivo: e.petAtivo }),
-    ...(e.feras && { feras: Object.fromEntries(Object.entries(e.feras).map(([k, v]) => [k, { ...v, descansoAteTick: relativo(v.descansoAteTick, base) }])) }),
+    ...((e.formaCorpo || e.formaUltima) && { forma: { corpo: e.formaCorpo ?? null, doador: e.formaDoador ?? null, ultima: e.formaUltima ?? null, gigante: e.giganteAteTick ? relativo(e.giganteAteTick, base) : null } }),
     ...(e.furia && { furia: deslocarFuria(e.furia, base, true) }),
     ...(e.cargaUltimate !== undefined && { cargaUltimate: e.cargaUltimate }),
     ...(!e.autoAtaque && { autoAtaque: false as const }),
@@ -139,8 +137,13 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
     for (const [id, lista] of Object.entries(b.movimento.cargas)) cargas[id] = lista.map((r) => r + base).filter(vivoAinda);
     e.movimentoClasse = { ...(e.movimentoClasse ?? { ativo: b.movimento.ativo, cargas: {} }), ativo: liberado ? b.movimento.ativo : (e.movimentoClasse?.ativo ?? b.movimento.ativo), cargas };
   }
-  if (b.petAtivo !== undefined) e.petAtivo = b.petAtivo;
-  if (b.feras) e.feras = Object.fromEntries(Object.entries(b.feras).map(([k, v]) => [k, { ...v, descansoAteTick: absoluto(v.descansoAteTick, base) }]));
+  if (b.forma) {
+    e.formaCorpo = b.forma.corpo ?? null;
+    e.formaDoador = b.forma.doador ?? null;
+    e.formaUltima = b.forma.ultima ?? null;
+    e.formaDesdeTick = base;
+    e.giganteAteTick = b.forma.gigante === null ? null : absoluto(b.forma.gigante, base);
+  }
   if (b.furia) e.furia = deslocarFuria(b.furia, base, false);
   if (b.cargaUltimate !== undefined) e.cargaUltimate = b.cargaUltimate;
   if (b.autoAtaque === false) e.autoAtaque = false;

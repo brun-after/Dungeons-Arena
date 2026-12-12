@@ -68,9 +68,9 @@ function zerarMovimento(e: Entidade): void {
   posicionar(e, e.x, e.y);
 }
 
-/** Marco 22: o morto do Necromante e o falcão creditam ao dono. */
+/** Marco 22: o morto do Necromante credita ao dono. */
 function creditado(estado: EstadoJogo, e: Entidade | undefined): Entidade | undefined {
-  return e?.invocacao?.necromancia || e?.invocacao?.companheiro ? buscarEntidade(estado, e.invocacao.donoId) : e;
+  return e?.invocacao?.necromancia ? buscarEntidade(estado, e.invocacao.donoId) : e;
 }
 
 /**

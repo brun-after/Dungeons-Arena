@@ -1,5 +1,6 @@
 import { retirarVida } from './reserva-necromante';
 // Ajustes de produção (18/10/2026). A aura resolve dano sem voltar ao dispatcher de acertos.
+import { ehGolpeDeForma } from './druida/formas';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -72,9 +73,8 @@ export function multiplicadorDireto(ctx: ContextoSimulacao, ator: Entidade, hab:
   // Marco 22 (D-089): o Mago encarnado em fogo.
   if (classe === 'mago') return multiplicadorEncarnacao(ctx, ator, hab);
   if (classe === 'aventureiro' && ator.nivel >= ctx.balance.ajustesClasses.aventureiro.nivelCorte && ['seta_arcana', 'explosao'].includes(hab.id)) return ctx.balance.ajustesClasses.aventureiro.danoMult;
-  // Marco 24 (24/10/2026, D-094): o kit do Aventureiro sai do falcão; o ajuste da classe pesa nas skills dele.
-  // Marco 28 (D-127): o Engenho fortalece o falcão.
-  if (classe === 'aventureiro' && hab.tags.includes('falcao')) return ctx.balance.ajustesClasses.aventureiro.falcaoDanoMult * fatorDeDominio(ctx, ator, 'falcao');
+  // Marco 61 (D-222): as entradas e os golpes de fera do Druida crescem com os estilos (a chave `feras`).
+  if (classe === 'aventureiro' && (hab.tags.includes('forma') || ehGolpeDeForma(ctx, hab.id))) return fatorDeDominio(ctx, ator, 'feras');
   if (classe === 'arqueiro' && secundario && ['chuva_de_flechas', 'tiro_em_leque'].includes(hab.id)) return ctx.balance.ajustesClasses.arqueiro.secundariosMult;
   // 06/11/2026 (D-135): o Necromante bate mais com as próprias mãos (os mortos dele não entram aqui).
   if (classe === 'necromante' && !ator.invocacao) return 1 + ctx.balance.ajustesClasses.necromante.danoProprioPct / 100;

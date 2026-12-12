@@ -57,15 +57,15 @@
       "psiquico": "Um hostil golpeado por 3 ou mais mortos fica aterrorizado por 1 s."
     },
     "aventureiro": {
-      "tecnica": "Uma geral técnica no alvo do falcão faz ele golpear junto.",
-      "arcana": "O falcão repete a Seta ou a Explosão com 30% do dano.",
-      "suporte": "Os escudos que você recebe também protegem o falcão.",
-      "fogo": "O Mergulho queima.",
-      "veneno": "As garras envenenam.",
-      "terra": "O Mergulho atordoa também quem está a 1 célula do alvo.",
-      "sombra": "O falcão fica invisível entre ataques, e o primeiro golpe dele é crítico.",
-      "sagrado": "O Retorno ao punho também cura os aliados a até 2 células.",
-      "psiquico": "O Grito do falcão também silencia por 0,5 s."
+      "tecnica": "Em forma, uma geral técnica faz a fera golpear junto.",
+      "arcana": "Em forma, a fera repete a Seta ou a Explosão com 30% do dano.",
+      "suporte": "Em forma, os escudos que você recebe rendem mais.",
+      "fogo": "A entrada de cada forma queima.",
+      "veneno": "Os golpes das feras envenenam.",
+      "terra": "A entrada de cada forma atordoa também quem está a 1 célula do alvo.",
+      "sombra": "O primeiro golpe de fera depois de um tempo sem golpear é crítico.",
+      "sagrado": "A cura das garras também cura os aliados a até 2 células.",
+      "psiquico": "A entrada de cada forma também silencia por 0,5 s."
     },
     "alquimista": {
       "tecnica": "Os golpes alimentam os círculos 25% a mais.",
@@ -202,13 +202,13 @@
     },
     {
       "id": "druida",
-      "nome": "Druida",
+      "nome": "Guardião do bosque",
       "classe": "aventureiro",
       "familias": [
         "terra",
         "suporte"
       ],
-      "texto": "O falcão ganha a postura de guardião: fica ao seu lado e absorve um golpe a cada 4 s."
+      "texto": "Em forma, a fera absorve um golpe a cada 4 s."
     },
     {
       "id": "rapina",
@@ -218,7 +218,7 @@
         "tecnica",
         "sombra"
       ],
-      "texto": "Toda vez que você acerta uma geral técnica, o falcão ataca o alvo pelas costas, com crítico garantido uma vez a cada 4 s."
+      "texto": "Em forma, toda geral técnica que acerta faz a fera atacar junto, com o dano inteiro, uma vez a cada 4 s."
     },
     {
       "id": "tempestuoso",
@@ -228,7 +228,7 @@
         "arcana",
         "psiquico"
       ],
-      "texto": "O falcão repete as suas magias gerais com 50% do dano e silencia por 0,5 s quem acerta."
+      "texto": "Em forma, a fera repete as suas magias gerais com 50% do dano e silencia por 0,5 s quem acerta."
     },
     {
       "id": "transmutador",
@@ -1070,7 +1070,7 @@
       "aventureiro": {
         "tecnica": [
           {
-            "t": "falcaoGolpeiaComGeral",
+            "t": "feraGolpeiaComGeral",
             "familia": "tecnica",
             "pct": 40,
             "dobra": true
@@ -1078,13 +1078,13 @@
         ],
         "arcana": [
           {
-            "t": "falcaoGolpeiaComGeral",
+            "t": "feraGolpeiaComGeral",
             "habilidade": "seta_arcana",
             "pct": 30,
             "dobra": true
           },
           {
-            "t": "falcaoGolpeiaComGeral",
+            "t": "feraGolpeiaComGeral",
             "habilidade": "explosao",
             "pct": 30,
             "dobra": true
@@ -1092,7 +1092,7 @@
         ],
         "suporte": [
           {
-            "t": "escudoNoFalcao",
+            "t": "escudoNaFera",
             "pct": 25,
             "dobra": true
           }
@@ -1100,7 +1100,7 @@
         "fogo": [
           {
             "t": "habilidadeAplica",
-            "habilidade": "mergulho",
+            "habilidade": "forma",
             "efeito": {
               "tipo": "queimando",
               "valor": 3,
@@ -1112,18 +1112,7 @@
         "veneno": [
           {
             "t": "habilidadeAplica",
-            "habilidade": "garras_cegantes",
-            "efeito": {
-              "tipo": "envenenado",
-              "valor": 2,
-              "pct": 50,
-              "duracaoMs": 4000
-            },
-            "dobra": true
-          },
-          {
-            "t": "habilidadeAplica",
-            "habilidade": "presa_dupla",
+            "habilidade": "fera",
             "efeito": {
               "tipo": "envenenado",
               "valor": 2,
@@ -1136,7 +1125,7 @@
         "terra": [
           {
             "t": "habilidadeAplica",
-            "habilidade": "mergulho",
+            "habilidade": "forma",
             "raio": 1,
             "efeito": {
               "tipo": "atordoar",
@@ -1146,7 +1135,7 @@
         ],
         "sombra": [
           {
-            "t": "falcaoCritico",
+            "t": "feraCritico",
             "valor": 16,
             "ms": 4000
           }
@@ -1154,7 +1143,7 @@
         "sagrado": [
           {
             "t": "habilidadeCuraAliados",
-            "habilidade": "retorno_ao_punho",
+            "habilidade": "garras",
             "raio": 2,
             "pct": 100
           }
@@ -1162,7 +1151,7 @@
         "psiquico": [
           {
             "t": "habilidadeAplica",
-            "habilidade": "grito_do_falcao",
+            "habilidade": "forma",
             "efeito": {
               "tipo": "silenciar",
               "duracaoMs": 500
@@ -1380,13 +1369,13 @@
       ],
       "druida": [
         {
-          "t": "falcaoGuardiao",
+          "t": "feraGuardia",
           "ms": 4000
         }
       ],
       "rapina": [
         {
-          "t": "falcaoGolpeiaComGeral",
+          "t": "feraGolpeiaComGeral",
           "familia": "tecnica",
           "pct": 100,
           "ms": 4000
@@ -1394,7 +1383,7 @@
       ],
       "tempestuoso": [
         {
-          "t": "falcaoGolpeiaComGeral",
+          "t": "feraGolpeiaComGeral",
           "habilidade": "magico",
           "pct": 50,
           "efeito": {

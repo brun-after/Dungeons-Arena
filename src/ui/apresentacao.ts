@@ -52,7 +52,6 @@ function comPedra(a: AjusteVisual | null, k: number): AjusteVisual | null {
   if (k >= 1) return { ...base, tinta: null, pedra: true };
   return { ...base, tinta: misturarCor(base.tinta ?? 0xffffff, COR_DA_PEDRA, k) };
 }
-import { VooDoFalcao } from '../render/voo-falcao';
 import { golpeDaAcao } from '../render/golpe-visual';
 import { corDaFuria } from '../render/materiais';
 import { ehElemento } from '../combat/elementos';
@@ -190,13 +189,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     },
   });
   efeitosArma.ligar(o.bus, o.estado, () => performance.now());
-  // Marco 24 (25/10/2026, D-098): o falcão voa solto, bate as asas, pousa no ombro e tem o voo de cada skill.
-  const voo = new VooDoFalcao({
-    particulas, habilidades: o.habilidades, reduzido,
-    // Marco 40 (D-160): a ultimate é da família do par; o falcão voa com ela só pelo voo genérico (a etapa 4 refaz o visual).
-    parDaUltimate: () => null,
-  });
-  voo.ligar(o.bus, o.estado, () => performance.now());
+  // Marco 61 (12/12/2026, D-222): o voo do falcão do Aventureiro saiu com ele (o Druida vira o próprio falcão).
   // Marco 26 (29/10/2026, D-124): as assinaturas das skills (silhuetas acima, marcas no chão, corpos que deslizam).
   const visualComum = visualDasComuns(ctx.conteudo);
   const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
@@ -208,9 +201,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // deixa no mundo (a nuvem de escuridão, os símbolos de conjuração, a corda, a poeira e as rachaduras).
   const tiposDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.tipo] as const));
   let posicaoDoQuadro: (e: Entidade) => PontoVisual = (e) => ({ x: e.px, y: e.py });
-  const petsDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.pet] as const));
   const corpoMovimento = new CorpoEmMovimento({
-    tipoDe: (id) => tiposDoMovimento.get(id) ?? null, posicao: (e) => posicaoDoQuadro(e), petDoMovimento: (id) => petsDoMovimento.get(id) ?? null,
+    tipoDe: (id) => tiposDoMovimento.get(id) ?? null, posicao: (e) => posicaoDoQuadro(e),
     aliadoDoLocal: (e) => {
       const eu = o.estado().entidades.find((x) => x.id === idLocal);
       return e.id === idLocal || (!!eu && podeAjudar(eu, e, ctx.modo));
@@ -222,7 +214,6 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     },
   });
   // Marco 40 (14/11/2026): o companheiro que é o veículo do dono (a montaria, o falcão que carrega) vai com ele.
-  const comVeiculo = (p: (e: Entidade) => PontoVisual) => (e: Entidade) => corpoMovimento.posicaoForcada(e, o.estado(), p) ?? p(e);
   corpoMovimento.ligar(o.bus, o.estado, () => performance.now());
   const corDaPonta = (p: PontaElemental) => Number.parseInt((p === 'fisico' ? '#d8cfc0' : ctx.conteudo.elementos.get(p)?.cor ?? '#ffffff').slice(1), 16);
   const rastrosMovimento = new RastrosDeMovimento(palco.chao, palco.efeitos, corpoMovimento, {
@@ -521,10 +512,10 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     qualidade,
     quadroPermitido: (agoraMs) => pulador.deveDesenhar(agoraMs, alvoFps()),
     // D-124: o corpo puxado, empurrado ou arremessado desliza em vez de pular.
-    posicaoVisual: (base) => comVeiculo(deslizando(voo.posicao(base))),
+    posicaoVisual: (base) => deslizando(base),
     ajusteVisual: (e, agoraMs) => {
       const estado = o.estado();
-      const a = comPedra(corpoMovimento.ajusteForcado(e, agoraMs, estado) ?? voo.ajuste(e, agoraMs) ?? corpoMovimento.ajuste(e, agoraMs, estado), pedraDe(estado, e, quantidadeDaPedra));
+      const a = comPedra(corpoMovimento.ajuste(e, agoraMs, estado), pedraDe(estado, e, quantidadeDaPedra));
       // Marco 44 (D-178): no escuro, o inimigo além da visão some.
       const v = alfaNoEscuro(ctx, estado, estado.entidades.find((x) => x.id === idLocal), e);
       if (v >= 1) return a;
@@ -532,8 +523,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     },
     quadro: (estado, agoraMs, dtMs, base) => {
       diretor.relogio(agoraMs);
-      voo.quadro(estado, agoraMs, base);
-      const posicao = comVeiculo(deslizando(voo.posicao(base)));
+      const posicao = deslizando(base);
       posicaoDoQuadro = posicao;
       medidor.registrar(dtMs, agoraMs, estado.tick, () => ({
         vivos: estado.entidades.reduce((n, e) => n + (e.morto ? 0 : 1), 0),

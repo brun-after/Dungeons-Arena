@@ -150,7 +150,7 @@ export function colherMorto(estado: EstadoJogo, ctx: ContextoSimulacao, morto: E
  */
 function roubarMorto(estado: EstadoJogo, ctx: ContextoSimulacao, morto: Entidade, matador: Entidade | undefined, saida: EventoSimulacao[]): void {
   const inv = morto.invocacao;
-  if (!inv || inv.companheiro || (!inv.necromancia && !inv.exercitoBoss)) return;
+  if (!inv || (!inv.necromancia && !inv.exercitoBoss)) return;
   const ladrao = matador?.invocacao ? buscarEntidade(estado, matador.invocacao.donoId) : matador;
   if (!ladrao || !vivo(ladrao) || ladrao.invocacao || ladrao.id === inv.donoId || !podeFerir(ladrao, morto, ctx.modo)) return;
   if (chebyshev(ladrao, morto) > ctx.balance.necromancia.raioColheita) return;
@@ -228,7 +228,7 @@ export function vinculoDosMortos(estado: EstadoJogo, ctx: ContextoSimulacao, ata
   const r = ctx.balance.ajustesClasses.necromante;
   const curar = (servo: Entidade, pct: number) => {
     const inv = servo.invocacao;
-    const dono = inv && !inv.companheiro ? buscarEntidade(estado, inv.donoId) : undefined;
+    const dono = inv ? buscarEntidade(estado, inv.donoId) : undefined;
     if (!dono || !necromante(dono) || dono.invocacao || pct <= 0) return;
     curarPeloVinculo(estado, dono, servo.id, (dano * pct) / 100, saida);
   };
@@ -249,7 +249,7 @@ function curarPeloVinculo(estado: EstadoJogo, dono: Entidade, origemId: string, 
 
 /** Quantos mortos (servo, reanimados, ecos) do Necromante estão de pé. */
 const mortosDe = (estado: EstadoJogo, dono: Entidade): number =>
-  estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !!e.invocacao.necromancia && !e.invocacao.companheiro).length;
+  estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !!e.invocacao.necromancia).length;
 
 /**
  * 15/11/2026 (D-179): o básico do Necromante também o cura. Com 1 morto de pé, `curaBasico.pct` do dano que o

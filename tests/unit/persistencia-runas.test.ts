@@ -48,17 +48,15 @@ describe('a ficha conferida guarda runas e o vínculo de uso (D-192)', () => {
     expect(conferirRunas(ctx, 'gelo')).toBeUndefined();
   });
 
-  it('companheiro, missões, diário e vitórias seguem a ficha, conferidos contra o conteúdo', () => {
+  it('missões, diário e vitórias seguem a ficha, conferidos contra o conteúdo', () => {
     const a = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'j', 2, 2, ctx.balance);
     const b = obter(a.bolsa);
     const missao = obter([...CONTEUDO.missoes.values()][0]);
     const chefe = obter([...CONTEUDO.presets.keys()][0]);
-    b.pet = 'lobo';
     b.missoes = { [missao.id]: missao.meta + 50, inventada: 3 };
     b.diario = ['fusao:x', 'fusao:x', 42 as unknown as string];
     b.vitorias = { [chefe]: 2, ninguem: 9 };
     const nova = obter(obter(conferirPersonagem(pedidoDoPersonagem(a), ctx, 'p', 'dono')).entidade.bolsa);
-    expect(nova.pet).toBe('lobo');
     expect(nova.missoes).toEqual({ [missao.id]: missao.meta - 1 });
     expect(nova.diario).toEqual(['fusao:x']);
     expect(nova.vitorias).toEqual({ [chefe]: 2 });

@@ -17,8 +17,6 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { efeitosAtivos } from '../combat/efeitos';
 import type { Arquetipo, Entidade } from '../entities/entidade';
-import { celulaDoCompanheiro, companheiroDe } from '../combat/companheiro';
-import { petDoCompanheiro } from '../combat/pets';
 import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
 import { acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
@@ -40,7 +38,7 @@ export { forcaDoIndicador } from './indicador-entidade';
 import { faseDoSaque } from './vivos/saque-secundario';
 import { armaPorBasico } from '../data/basicos-do-arsenal';
 import { direcaoDoAngulo, duracaoVisualDoGolpe, estadoDoPersonagem, anguloDaMagia, magiaViva, peloGolpe, perfilDoAtlas, progressoDoGolpe, quadroDoEstado, sustentarGolpe, type MovimentoDoAtlas } from './quadros-personagem';
-import { anelDeVida, arcoNaElipse, desenharFolego } from './anel-invocacao';
+import { anelDeVida, arcoNaElipse } from './anel-invocacao';
 import { coresDasRunas, desenharRuna } from './runas';
 import { atualizarTochaPortada } from './tocha-portada';
 import { atualizarMarcaDoChefe } from './marca-de-chefe';
@@ -62,8 +60,6 @@ export const ALTURA_TOKEN = CELULA_PX * 1.12;
 const ANDANDO_MS = 120;
 /** Marco 25 (D-103): o pulso do arco branco do Arqueiro. */
 const PULSO_ARMA_MS = 2000;
-/** Marco 32 (31/10/2026, D-131): a fração da altura do voo (o falcão) que aparece na vista de cima. */
-const ALTURA_VISTA_DE_CIMA = 0.25;
 
 
 /** Cor da barra de HP por faixa (§2.15). */
@@ -407,17 +403,7 @@ export class CamadaEntidades {
       aoRemover?.(id);
     }
     this.o.vivos?.desenhar();
-    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null, id => {
-      const dono = estado.entidades.find(e => e.id === id);
-      const celula = dono && celulaDoCompanheiro(estado, dono);
-      const ave = dono && celula && companheiroDe(estado, dono);
-      if (!celula || !ave || petDoCompanheiro(ave) !== 'falcao') return null;
-      const m = this.marcadores.get(ave.id);
-      if (!m?.raiz.visible) return null;
-      const altura = this.o.ajuste?.(ave, agoraMs)?.alturaPx ?? 0;
-      const corpo = { x: m.raiz.x, y: m.raiz.y - altura * (proj.visao === 'iso' ? 1 : ALTURA_VISTA_DE_CIMA) - 7 };
-      return { celula, corpo };
-    });
+    this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
   }
 
   private desenharCorpo(
@@ -616,8 +602,6 @@ export class CamadaEntidades {
       else if (fracao > 0) arcoNaElipse(g, r, k, fracao).stroke({ width: 2, color: cor, alpha });
     }
     else if (e.invocacao?.dominado) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 2, color: 0x8e44ad, alpha: 0.95 });
-    // D-188 (19/11/2026): a fera do Aventureiro tem o anel preto do fôlego (render/anel-invocacao.ts).
-    else if (e.invocacao?.companheiro) desenharFolego(g, RAIO * 1.15 * m.escala + 4, k, estado.entidades.find((d) => d.id === e.invocacao?.donoId)?.feras?.[petDoCompanheiro(e)]);
     // Marco 10A-3: invocação com anel verde-azulado; avatar mostra os golpes que ainda aguenta.
     else if (e.invocacao) anel(RAIO * 1.15 * m.escala + 3).stroke({ width: 1.5, color: 0x1abc9c, alpha: 0.9 });
     const golpes = e.invocacao?.avatar ? e.invocacao.golpesRestantes : 0;

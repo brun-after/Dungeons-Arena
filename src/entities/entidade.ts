@@ -13,12 +13,11 @@ import type { EfeitoCanonico, TipoEfeito } from '../combat/registro-efeitos';
 import type { Afinidade } from '../combat/afinidade';
 import type { Animal } from '../combat/druida/dados';
 import type { Elemento } from '../combat/elementos';
-import type { PontaElemental } from '../progression/vinculo';
-import type { EstadoFera, EstadoMovimento } from './movimento-estado';
+import type { EstadoMovimento } from './movimento-estado';
 import type { Escalada } from '../world/escalada';
 import type { CanalAtivo } from '../combat/entrega/tipos';
 import type { MiraDaChuva } from '../combat/mira-da-chuva';
-export type { EstadoFera, EstadoMovimento, ModoDeMovimento } from './movimento-estado';
+export type { EstadoMovimento, ModoDeMovimento } from './movimento-estado';
 import type { Slot } from '../modos/modo';
 import { clonarAparencia, type AparenciaEquipada } from './aparencia-equipada';
 export type { AparenciaEquipada } from './aparencia-equipada';
@@ -71,9 +70,8 @@ export interface EfeitoAtivo {
 }
 
 /** Comportamento da invocação (§2.9, marco 10A-3). */
-// Marco 22 (D-089): `companheiro` (o falcão do Aventureiro) ataca sempre o alvo selecionado do dono.
 // Marco 38 (08/11/2026, D-142): `escoltado`, o protegido da missão de escolta (só segue o dono, nunca ataca).
-export type ComportamentoInvocacao = 'agressivo' | 'assassino' | 'protetor' | 'curador' | 'isca' | 'companheiro' | 'torre' | 'escoltado';
+export type ComportamentoInvocacao = 'agressivo' | 'assassino' | 'protetor' | 'curador' | 'isca' | 'torre' | 'escoltado';
 
 /** Invocação ou dominado (§2.9): de quem é, até quando, e se foi dominado (sobrevive ao dono). */
 export interface DadosInvocacao {
@@ -103,12 +101,7 @@ export interface DadosInvocacao {
   /** Marco 22 (D-090): quantos mortos do mesmo Necromante estão de pé (o dano de cada um cai com a quantidade). */
   exercito?: number;
   modeloOriginal?: string;
-  /** Marco 22 (D-089): o falcão do Aventureiro. Divide a vida do dono (o dano nele sai do dono) e tem vaga própria. */
-  companheiro?: boolean;
-  copiaDoPet?: boolean; // D-204 (22/11/2026): a cópia da fera que a ultimate do Aventureiro trouxe (pets.ts).
   materiaDoLivro?: 'fogo' | 'terra';
-  /** A vida do dono copiada no fim do último tick; a diferença é o dano que o falcão levou. */
-  hpEspelhado?: number;
   /** Marco 24 (24/10/2026): invocação temporária fora do limite (Levante profano). */
   extra?: boolean;
   /** Marco 27 (29/10/2026, D-126): veio de um pergaminho; conta no limite próprio dos pergaminhos (acumulam). */
@@ -120,8 +113,6 @@ export interface DadosInvocacao {
   posto?: { x: number; y: number; ateTick?: number };
   /** Marco 40 (14/11/2026, D-168): o servo vai na névoa do Necromante até este tick (em volta dele, sem lutar). */
   nevoaAteTick?: number;
-  /** D-168: o companheiro que desmontou descarrega o elemento do dono nos próximos golpes (a aura e o círculo). */
-  descarga?: { ponta: PontaElemental; golpes: number; ateTick: number };
 }
 
 /** Ação em conjuração (§2.7, etapa 3). Ticks publicados para a telegrafia (§3.6). */
@@ -279,8 +270,6 @@ export interface Bolsa {
   pontosHabilidade: number;
   /** Marco 24 (D-094): as gerais que um livro liberou; aprender uma delas custa um ponto. */
   liberadas?: string[];
-  /** Marco 40 (13/11/2026, D-165): o companheiro ativo do Aventureiro (ausente = o falcão). */
-  pet?: 'falcao' | 'lobo' | 'urso';
   /** Marco 24 (D-095): as passivas gerais ligadas (até 3), trocadas só fora de combate. */
   passivasAtivas?: string[];
   /** D-075 (17/10/2026): origens permanentes dos ganhos por consumíveis e saldo fracionário de XP. */
@@ -378,14 +367,6 @@ export interface Entidade {
   py: number;
   /** O octante da direção mantida ('parado' sem direção); `rumoX`, `rumoY` é o vetor exato, quantizado em ±1000. */
   direcao: Dir8 | 'parado';
-  /** Marco 40 (14/11/2026, D-166): a caça que o básico do Aventureiro marcou; o companheiro ativo (qualquer um, mesmo depois da troca) vai até ela e ataca. */
-  cacaMarcada?: EntidadeId | null;
-  /** D-170: até quando a caça marcada vale (5 s depois do último golpe que a marcou; a morte do dono apaga). */
-  cacaAteTick?: number;
-  /** Marco 40 (D-166): o companheiro ativo também na entidade (na arena, a ficha não tem bolsa). */
-  petAtivo?: 'falcao' | 'lobo' | 'urso';
-  /** D-188 (19/11/2026): o fôlego de cada fera do Aventureiro (ausente: cheia e descansada). */
-  feras?: Partial<Record<'falcao' | 'lobo' | 'urso', EstadoFera>>;
   rumoX: number;
   rumoY: number;
   /** Pontos a percorrer em linha reta (o caminho já suavizado), e a fila curta de onde o integrador tira o próximo. */
@@ -762,16 +743,13 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.movimentoClasse ? { movimentoClasse: {
       ativo: e.movimentoClasse.ativo,
       cargas: Object.fromEntries(Object.entries(e.movimentoClasse.cargas).map(([k, v]) => [k, [...v]])),
-      ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo } } : {}),
+      ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
       ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),
       ...(e.movimentoClasse.circulo ? { circulo: { ...e.movimentoClasse.circulo } } : {}),
       ...(e.movimentoClasse.tiroElemental ? { tiroElemental: { ...e.movimentoClasse.tiroElemental } } : {}),
       ...(e.movimentoClasse.recuoTick !== undefined ? { recuoTick: e.movimentoClasse.recuoTick } : {}),
       ...(e.movimentoClasse.avancoAteTick !== undefined ? { avancoAteTick: e.movimentoClasse.avancoAteTick } : {}),
-      ...(e.movimentoClasse.contencao ? { contencao: { ...e.movimentoClasse.contencao } } : {}),
-      ...(e.movimentoClasse.revezarAteTick !== undefined ? { revezarAteTick: e.movimentoClasse.revezarAteTick } : {}),
     } } : {}),
-    ...(e.feras ? { feras: Object.fromEntries(Object.entries(e.feras).map(([k, v]) => [k, { ...v }])) } : {}),
     ...(e.ultimaDePapel ? { ultimaDePapel: { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] } } : {}),
     ...(e.elo ? { elo: { ...e.elo, sai: [...e.elo.sai] } } : {}),
     ...(e.trilhaClasse ? { trilhaClasse: { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus } } : {}),
@@ -803,7 +781,7 @@ export function clonarEntidade(e: Entidade): Entidade {
         }
       : null,
     bolsa: e.bolsa ? clonarBolsa(e.bolsa) : null,
-    invocacao: e.invocacao ? { ...e.invocacao, ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }), ...(e.invocacao.descarga && { descarga: { ...e.invocacao.descarga } }) } : null,
+    invocacao: e.invocacao ? { ...e.invocacao, ...(e.invocacao.posto && { posto: { ...e.invocacao.posto } }) } : null,
     interacao: e.interacao ? { ...e.interacao, ...(e.interacao.vendas && { vendas: e.interacao.vendas.map((v) => ({ ...v })) }) } : null,
     buffsArmados: e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } })),
     aparencia: clonarAparencia(e.aparencia),

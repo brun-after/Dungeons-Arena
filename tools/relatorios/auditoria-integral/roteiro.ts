@@ -12,7 +12,6 @@ export function fato(ev: EventoSimulacao): Fato {
   return { tick: ev.tick, t: ev.t, ...('alvoId' in ev && ev.alvoId ? { alvo: ev.alvoId } : {}),
     ...('acaoId' in ev && ev.acaoId ? {acaoId:ev.acaoId}:{}), ...('fonteId' in ev && ev.fonteId ? {fonte:ev.fonteId}:{}),
     ...(ev.t==='projetilFim'?{projetilId:ev.projetilId,...(ev.interceptadoPor?{interceptadoPor:ev.interceptadoPor}:{}),...(ev.defesa?{defesa:ev.defesa}:{})}:{}),
-    ...(ev.t==='companheiroTrocado'?{resultado:ev.pet}:{}),
     ...(ev.t==='reviveu'?{resultado:ev.id}:{}),
     ...(ev.t==='variacaoDeArma'?{resultado:ev.variacao}:{}),
     ...(ev.t==='projetilLancado'?{projetilId:ev.projetilId}:{}),
@@ -70,7 +69,6 @@ export function roteiro(caso: Caso) {
       const testemunha=caso.id==='ult_muralha_viva' && ev.t==='impacto' && ev.alvoId===c.aliado.id
         || caso.id==='contencao' && (ev.t==='esquivou' && ev.alvoId===ator.id || ev.t==='projetilLancado' && ev.habilidadeId==='dardo_arcano')
         || veus && (ev.t==='projetilFim'||ev.t==='projetilLancado'&&ev.habilidadeId==='flecha')
-        || ev.t==='companheiroTrocado'&&['mergulho','troca_de_companheiro'].includes(caso.id)
         || (caso.id==='desafio'||caso.id==='ult_execucao_presa_1') && ev.t==='efeitoResultado' && ev.tipo==='executar' && ev.origemId===ator.id
         || caso.id==='ult_contragolpe_1' && ev.t==='efeitoResultado' && ev.tipo==='devolver_absorvido' && ev.origemId===ator.id;
       const tentativa = caso.id==='leitura_hesitacao' && (ev.t==='acaoIniciada'||ev.t==='acaoRecusada') && ev.tick>=inicio+12;

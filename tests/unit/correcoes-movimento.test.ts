@@ -1,9 +1,8 @@
-// D-170 (14/11/2026): as correções do movimento da classe e dos companheiros: a caça marcada que acaba, o urso que luta
-// nadando, o limite do Posto dos Mortos, a camuflagem em combate e a armadilha sob o Arqueiro, que espera o retardo
+// D-170 (14/11/2026): as correções do movimento da classe (marco 61: o sapo do Druida no lugar das feras), o limite do Posto dos Mortos, a camuflagem em combate e a armadilha sob o Arqueiro, que espera o retardo
 // (e não fere quem saltou para trás a tempo).
 import { describe, expect, it } from 'vitest';
 import { movimentoAtivo } from '../../src/combat/movimento-classe';
-import { cacaDoPet, marcar, petDoCompanheiro } from '../../src/combat/pets';
+import { fatorNaAgua } from '../../src/combat/druida/movimento-forma';
 import type { Comando } from '../../src/core/comandos';
 import type { ContextoSimulacao } from '../../src/core/contexto';
 import { criarEstado, type Armadilha } from '../../src/core/estado';
@@ -44,27 +43,12 @@ function cena(classe: string, nivel = 1, ctx: ContextoSimulacao = padrao, x = 2,
 }
 
 describe('correções do movimento (D-170)', () => {
-  it('a caça marcada dura 5 s depois do último golpe e acaba com a morte do Aventureiro', () => {
+  // Marco 61 (D-222): a caça marcada saiu com as feras; o sapo do Druida luta e nada sem perder o passo.
+  it('o sapo do Druida nada sem perder o passo (os outros, sim)', () => {
     const c = cena('aventureiro', 10);
-    obter(c.j.bolsa).pet = 'lobo';
-    c.passo([], 200);
-    const lobo = obter(c.estado.entidades.find((e) => e.invocacao?.donoId === 'j' && petDoCompanheiro(e) === 'lobo'));
-    const orc = c.orc(9, 9);
-    marcar(c.estado, padrao, c.j, orc.id);
-    expect(cacaDoPet(c.estado, lobo)?.id).toBe(orc.id);
-    c.passo([], 4800);
-    expect(cacaDoPet(c.estado, lobo)?.id).toBe(orc.id);
-    c.passo([], 400);
-    expect(cacaDoPet(c.estado, lobo)).toBeNull();
-    marcar(c.estado, padrao, c.j, orc.id);
-    c.j.hp = 0;
-    c.j.morto = true;
-    expect(cacaDoPet(c.estado, lobo)).toBeNull();
-  });
-
-  it('o urso luta nadando (o lobo, não)', () => {
-    expect(padrao.balance.ajustesClasses.aventureiro.pets.urso.nadaLutando).toBe(true);
-    expect(padrao.balance.ajustesClasses.aventureiro.pets.lobo.nadaLutando).toBeFalsy();
+    expect(fatorNaAgua(padrao, c.j, undefined)).toBe(padrao.balance.movimento.nadoMult);
+    c.j.formaCorpo = 'sapo';
+    expect(fatorNaAgua(padrao, c.j, undefined)).toBe(1);
   });
 
   it('o Posto deixa o servo da passiva; longe demais do Necromante, o servo volta para perto dele', () => {

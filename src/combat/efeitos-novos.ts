@@ -14,13 +14,19 @@ import { encherFuria } from './frenesi';
 import { anotarDeslocamento, aplicarEfeito, imuneADano, sofrerDano, type OrigemDoEfeito } from './efeitos';
 import { arremessar, avancar, teleportar } from './efeitos-instantaneos';
 import { agendarFase } from './fases';
-import { duracaoDoGrito } from './pets';
 import { despertarPrimordial } from './druida/gigante';
 import { acumularFuria } from './furia';
 import { chebyshev } from './geometria';
 import { registrarParticipacao } from './participacao';
 import { apagarLuz } from './luz-propria';
 import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico, type Instantaneo } from './registro-efeitos';
+
+/** D-165: 0,5 s em quem tem nível igual ou maior, +0,1 s por nível a menos (até o teto). */
+function duracaoDoGrito(ctx: ContextoSimulacao, quem: Entidade | undefined, alvo: Entidade): number {
+  const g = ctx.balance.ajustesClasses.aventureiro.gritoDeFera;
+  const diferenca = Math.max(0, (quem?.nivel ?? alvo.nivel) - alvo.nivel);
+  return Math.min(g.maxMs, g.baseMs + diferenca * g.porNivelMs);
+}
 
 /** Dano sem rolagem de quem originou (consumir, detonar), respeitando imunidade e contando participação. */
 function ferir(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade, valor: number, origemId: string, tipo: EfeitoCanonico['tipo'], saida: EventoSimulacao[], habilidadeId?: string): void {
@@ -134,7 +140,7 @@ export function aplicarInstantaneoNovo(
       const dono = buscarEntidade(estado, origem.id);
       if (!dono) break;
       const morto = estado.entidades
-        .filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && !e.invocacao.companheiro && chebyshev(e, alvo) <= 6)
+        .filter((e) => vivo(e) && e.invocacao?.donoId === dono.id && chebyshev(e, alvo) <= 6)
         .sort((a, b) => chebyshev(a, alvo) - chebyshev(b, alvo) || (a.id < b.id ? -1 : 1))[0];
       if (!morto) break;
       const dano = Math.round((morto.hp * ef.pct) / 100);

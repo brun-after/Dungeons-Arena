@@ -13,7 +13,6 @@ import type { EntidadeId } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { passavel } from '../world/fase';
-import { celulaDoCompanheiro } from './companheiro';
 import type { FonteDeDano } from './dano';
 import { aplicarEfeito } from './efeitos';
 import { celulaOcupada, chebyshev } from './geometria';
@@ -102,14 +101,11 @@ function virarPara(p: Projetil, tx: number, ty: number, graus: number): void {
   p.dirY = Math.sin(ang);
 }
 
-/** Para onde o bumerangue volta: o falcão (Falcoeiro) ou a mão de quem lançou. */
-function destinoDaVolta(estado: EstadoJogo, p: Projetil, def: VariacaoBasico): { x: number; y: number } | null {
+/** Para onde o bumerangue volta: a mão de quem lançou. */
+function destinoDaVolta(estado: EstadoJogo, p: Projetil): { x: number; y: number } | null {
   const dono = buscarEntidade(estado, p.donoId);
   if (!dono || !vivo(dono)) return null;
-  if (def.voltaAoFalcao) {
-    const falcao = celulaDoCompanheiro(estado, dono);
-    if (falcao) return falcao;
-  }
+  // Marco 61 (D-222): sem o falcão do Aventureiro, o que voltava para ele volta para o dono.
   return { x: dono.x, y: dono.y };
 }
 
@@ -174,7 +170,7 @@ export function guiar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, d
   const v = p.var;
   if (!v) return 'segue';
   if (v.fase === 'volta') {
-    const destino = destinoDaVolta(estado, p, def);
+    const destino = destinoDaVolta(estado, p);
     v.voltaRestante = (v.voltaRestante ?? VOLTA_MAX) - passo;
     if (!destino || (v.voltaRestante ?? 0) <= 0) return 'chegou';
     // O irmão do divisor abre para um lado antes de fechar na mão.

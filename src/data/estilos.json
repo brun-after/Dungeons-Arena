@@ -824,7 +824,7 @@
       ],
       "melhorias": [
         {
-          "chave": "falcao",
+          "chave": "feras",
           "porDegrau": 2.5
         },
         {
@@ -860,7 +860,7 @@
       },
       "melhorias": [
         {
-          "chave": "falcao",
+          "chave": "feras",
           "porDegrau": 1.5
         },
         {
@@ -901,7 +901,7 @@
       },
       "melhorias": [
         {
-          "chave": "falcao",
+          "chave": "feras",
           "porDegrau": 3.0
         }
       ]
@@ -930,6 +930,10 @@
       "melhorias": [
         {
           "chave": "pergaminho",
+          "porDegrau": 2.5
+        },
+        {
+          "chave": "garrasCuraPct",
           "porDegrau": 2.5
         }
       ]

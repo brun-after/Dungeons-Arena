@@ -333,7 +333,6 @@ export const ICONES = {
   hab_combo_saraivada_central: emblema('multi', 'flecha'),
   hab_combo_missil_do_orbe: emblema('cometa', 'raio'),
   hab_combo_pulso_orbe: emblema('cometa', 'explosao'),
-  hab_troca_de_companheiro: emblema('grupo', 'troca'),
   hab_rajada: emblema('flecha', 'redemoinho'),
   hab_caco_de_vidro: emblema('gelo', 'flecha'),
   hab_inspirar_fornalha: emblema('mao', 'redemoinho'),
@@ -376,13 +375,10 @@ export const ICONES = {
   hab_forma_de_nevoa: emblema('fantasma', 'gota'),
   hab_troca_de_corpo: emblema('troca', 'caveira'),
   hab_posto_dos_mortos: emblema('caveira', 'refugio'),
-  hab_falcao_carrega: emblema('asa', 'mao'),
-  hab_lobo: emblema('investida', 'luvas'),
-  hab_urso: emblema('manopla', 'escudo'),
-  hab_chamado: emblema('grito', 'grupo'),
-  hab_arremesso: emblema('asa', 'seta_cima'),
+  // Marco 61 (D-222): os movimentos do Druida (a Disparada, o Salto e a Esquiva; a forma muda o jeito).
   hab_disparada: emblema('botas', 'redemoinho'),
-  hab_contencao: emblema('barreira', 'manopla'),
+  hab_salto_druida: emblema('botas', 'garras'),
+  hab_esquiva: emblema('botas', 'escudo'),
 } as const;
 
 export type IdIcone = keyof typeof ICONES;

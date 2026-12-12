@@ -42,6 +42,6 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
 export function invocacoesDoNecromante(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade | undefined): ContagemInvocacoes | null {
   if (!j || j.invocacao || (j.bolsa?.classeId ?? j.classeId) !== 'necromante') return null;
   const vivas = contarInvocacoes(estado, j.id);
-  const todas = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === j.id && !e.invocacao.companheiro && !e.invocacao.avatar).length;
+  const todas = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === j.id && !e.invocacao.avatar).length;
   return { vivas, limite: limiteDeInvocacoes(ctx, j), extras: Math.max(0, todas - vivas) };
 }

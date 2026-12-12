@@ -184,7 +184,7 @@ export function processarPortas(estado: EstadoJogo, ctx: ContextoSimulacao, said
   const chegaram = chegaramNesteTick(saida, estado.tick);
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
     // Ajuste de 24/10/2026 (D-091): o falcão não usa portas (o retorno ao dono é a passiva dele).
-    if (!vivo(e) || e.invocacao?.companheiro) continue;
+    if (!vivo(e)) continue;
     if (chegaram.has(e.id)) {
       // D-138: só a IA cruza o atalho ao pisar; o jogador usa o E (`usarPortal`).
       if (e.controlador === 'ia' && teleportar(estado, ctx, e, saida)) continue;

@@ -18,7 +18,7 @@ import { passivosDe } from '../progression/ganchos-do-portador';
 import { tenacidadeDaVontadePct } from '../progression/efeitos-atributo';
 import { inamovivelPelaSintonia } from './sintonia-guerreiro';
 import { mortoInamovivel } from './sintonia-necromante';
-import { escudoComFalcao } from './sintonia-aventureiro';
+import { escudoNaFera } from './druida/sintonia';
 import { magoInamovivel } from './encarnacao-efeitos';
 
 /** Marco 24 (D-095): a sintonia deixa inamovível o Guerreiro no Frenesi (terra), os mortos (terra) e o Mago em terra. */
@@ -227,7 +227,7 @@ export function aplicarEfeito(
   const def = REGISTRO_EFEITOS[ef.tipo];
   const tick = estado.tick;
   // Marco 24 (D-095): a sintonia do suporte do Aventureiro reforça os escudos recebidos.
-  ef = escudoComFalcao(ctx, alvo, ef, tick);
+  ef = escudoNaFera(ctx, alvo, ef, tick);
   if (ef.tipo === 'aparando') ef = { ...ef, duracaoMs: Math.min(ef.duracaoMs, ctx.balance.tatica.aparoJanelaMaxMs) };
   if (ef.tipo === 'veu_noturno') ef = { ...ef, duracaoMs: Math.min(ef.duracaoMs, ctx.balance.tatica.veuJanelaMaxMs) };
   // Marco 40 (13/11/2026, D-163): o firme (depois da Prisão dupla) encurta o controle que chega, em quem for.

@@ -17,8 +17,6 @@ import { processarCampos } from '../combat/tatica';
 //   7. gatilhos por célula     8. mortes e respawns  9. periódicos de 1 Hz e spawner
 
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
-import { processarPets } from '../combat/pets';
-import { processarFeras } from '../combat/feras';
 import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { processarTirosDoBalanco } from '../combat/movimento-tiros';
 import { alvoOfensivoValido, iniciarAcao, processarAcoes, processarAutoAtaque, usarUltimate } from '../combat/acao';
@@ -57,7 +55,6 @@ import { atualizarEstilosDespertos } from '../progression/estilos-despertos';
 import { forjar } from '../progression/forja';
 import { engastar, extrair, forjarMolde } from '../progression/moldes';
 import { processarServosNecromantes } from '../combat/necromancia';
-import { processarCompanheiros, sincronizarCompanheiros } from '../combat/companheiro';
 import { processarEncarnacoes } from '../combat/encarnacao';
 import { processarGigantes } from '../combat/druida/gigante';
 import { processarClima } from '../combat/clima';
@@ -86,8 +83,6 @@ export function simular(
   // Marco 18: o que este tick emitir (missões e diário leem só os eventos dele).
   const inicio = saida.length;
   processarServosNecromantes(estado, ctx, saida);
-  // Marco 22 (D-089): o falcão do Aventureiro.
-  processarCompanheiros(estado, ctx, saida);
   // Marco 41 (14/11/2026, D-169): a trégua de quem está numa passagem entre as regiões do Mundo.
   processarPassagens(estado, ctx);
   aplicarComandos(estado, ctx, comandos, saida);
@@ -122,13 +117,9 @@ export function simular(
   // Marco 24 (D-096): as sinergias passivas por tempo (Bastião de pedra).
   processarSinergiasPassivas(estado, ctx, saida);
   processarCampos(estado, ctx, saida);
-  // D-188 (19/11/2026): o fôlego das feras do Aventureiro (o descanso, a recuperação).
-  processarFeras(estado, ctx, saida);
   processarMovimentoClasse(estado, ctx, saida);
   // D-168: o Arqueiro balançando na corda da Chegada atira no inimigo mais perto.
   processarTirosDoBalanco(estado, ctx, saida);
-  // Marco 40 (D-165): o urso provoca quem chega perto.
-  processarPets(estado, ctx, saida);
   processarPantanos(estado, ctx, saida);
   regenerarRecursos(estado, ctx);
   processarInteracoes(estado, ctx, saida, (a, alvo) => { dispararArmadilhaEm(estado, ctx, a, alvo, saida); });
@@ -157,8 +148,6 @@ export function simular(
   // Marco 46 (16/11/2026, D-189): as botas que leem o chão do elemento.
   processarPecas(estado, ctx, saida);
   processarGatilhosDeEfeito(estado, ctx, saida);
-  // Marco 22: o dano que o falcão levou sai da vida do dono antes das mortes.
-  sincronizarCompanheiros(estado, ctx, saida);
   const abates = processarMortes(estado, ctx, saida);
   // Marco 18 (D-070): missões e o diário de descobertas.
   processarMissoes(estado, ctx, saida.slice(inicio), abates, saida);

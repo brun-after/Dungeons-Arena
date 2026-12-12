@@ -167,7 +167,7 @@ export function verificarInvariantes(estado: EstadoJogo, ctx: ContextoSimulacao)
   const porDono = new Map<string, number>();
   for (const e of estado.entidades) {
     // Marco 22: o falcão do Aventureiro tem vaga própria.
-    if (e.invocacao && !e.invocacao.dominado && !e.invocacao.avatar && !e.invocacao.companheiro && !e.invocacao.pergaminho && e.hp > 0) porDono.set(e.invocacao.donoId, (porDono.get(e.invocacao.donoId) ?? 0) + 1);
+    if (e.invocacao && !e.invocacao.dominado && !e.invocacao.avatar && !e.invocacao.pergaminho && e.hp > 0) porDono.set(e.invocacao.donoId, (porDono.get(e.invocacao.donoId) ?? 0) + 1);
   }
   for (const [dono, n] of porDono) if (n > ctx.modo.limites.invocacoesPorJogador) erros.push(`${dono} com ${n} invocações`);
   // Marco 27 (D-126): as invocações de pergaminho acumulam num teto próprio.
