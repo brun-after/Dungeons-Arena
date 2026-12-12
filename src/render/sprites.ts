@@ -1,4 +1,5 @@
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
+import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
 import { pintarInvocacao } from './tom-dos-mortos';
@@ -300,7 +301,8 @@ export class CamadaEntidades {
       // 03/11/2026: o atlas do dragão já tem porte próprio; não somar o aumento genérico de boss.
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const escala = porte ? porte.altura/ctx.balance.dragoes.alturaMin : (e.arquetipo === 'boss' ? 1.35 : 1) * escalaDoNivel(e); // D-135: o porte do nível.
-      m.escalaAtlas=porte?.escala??escala;
+      // Marco 61 (D-222): a Forma Primordial do Druida deixa a forma gigante.
+      m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? ctx.conteudo.druida.primordial.escala : 1);
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
       // Marco 26 (D-104): o rumo é o quanto a posição contínua andou desde o último quadro.
       const dx = e.px - m.ultimoX;
@@ -468,7 +470,7 @@ export class CamadaEntidades {
     const habilidade = m.habilidadeGolpe;
     const esquerda = !!m.maoSecundaria;
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda };
-    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
+    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? modeloDaForma(e, q.tick) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
     const vivo = this.o.vivos?.suporta(modeloVivo)
       ? this.o.vivos.pedir(pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0 }) // D-221: a cena 3D põe no lugar
       : null;

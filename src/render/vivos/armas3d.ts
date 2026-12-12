@@ -17,6 +17,7 @@ import { gadanhaDoCeifador } from './skin-gadanha';
 import { cajadoRetorcido } from './skin-cajado';
 import { arcoGlacial } from './skin-arco';
 import { ARMAS_ALQUIMICAS } from './armas-alquimicas';
+import { ARMAS_GARRAS } from './armas-garras';
 
 /** Quanto a arma cresce por grau (0 = comum … 5 = última). */
 export const ESCALA_DO_GRAU = [1, 1.03, 1.06, 1.1, 1.14, 1.18] as const;
@@ -593,6 +594,8 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   escudo: escudoDeGuerra,
   // --- Ombreiras e porta-frascos do Alquimista (marco 60)
   ...ARMAS_ALQUIMICAS,
+  // --- O apetrecho de garras do Druida (marco 61, D-222)
+  ...ARMAS_GARRAS,
 };
 
 export const ARMAS_3D: Readonly<Record<string, Construtor>> = Object.fromEntries(

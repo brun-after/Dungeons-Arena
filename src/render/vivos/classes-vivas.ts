@@ -4,7 +4,10 @@
 // pela chave `filo:<modelo>` (só a cena 3D pede).
 
 import * as THREE from 'three';
-import { assar, CLIPES_DA_FERA, FERAS_VIVAS, type Fera } from './feras-vivas';
+import { assar, CLIPES_DA_FERA, loboDruida, ursoDruida, type Fera } from './feras-vivas';
+import { cervoDruida, falcaoDruida, revoadaDruida, sapoDruida, tatuDruida } from './druida/animais';
+import type { Postura } from './druida/ossos';
+import { chaveDaQuimera, COMBINACOES, porteDaQuimera, posturaDaQuimera, vesteDaQuimera } from './druida/quimera';
 import type { AparenciaEquipada } from '../../entities/entidade';
 import type { EstadoPersonagem } from '../quadros-personagem';
 import type { PecaDeArmadura } from '../equipamento-3d';
@@ -36,6 +39,8 @@ export interface Classe {
   voo?: boolean | undefined;
   /** Marco 40 (13/11/2026, D-165): as feras de geometria (o lobo e o urso do Aventureiro), sem GLB: o corpo e os clipes assados. */
   proc?: (() => { grupo: THREE.Object3D; animacoes: THREE.AnimationClip[] }) | undefined;
+  /** Marco 61 (D-222): a postura das quimeras do Druida, aplicada nos clipes do rig (druida/ossos.ts). */
+  postura?: Postura | undefined;
 }
 export const HUMANO: Classe['clipes'] = { parado: 'Idle_Loop', andar: 'Walk_Loop', golpe: 'Sword_Attack', conjurar: 'Spell_Simple_Shoot', morte: 'Death01' };
 const MAGIA: Classe['clipes'] = { ...HUMANO, golpe: 'Spell_Simple_Shoot' };
@@ -45,7 +50,14 @@ const CLIPES_FERA: Classe['clipes'] = { parado: CLIPES_DA_FERA.parado, andar: CL
 const deFera = (altura: number, criar: () => Fera): Classe => ({
   glb: '', altura, largura: 1, veste: null, arma: null, clipes: CLIPES_FERA, proc: () => { const fera = criar(); return { grupo: fera.grupo, animacoes: assar(fera) }; },
 });
-const FERAS: Record<string, Classe> = Object.fromEntries(Object.entries(FERAS_VIVAS).map(([nome, criar]) => [nome, deFera(nome === 'urso_companheiro' ? 1.2 : 0.95, criar)]));
+/**
+ * Marco 61 (12/12/2026, D-222): as formas do Druida. O animal puro é de geometria (`forma:<animal>`), sem equipamento;
+ * a quimera e o gigante usam o rig do Druida com a postura, a cabeça e a peça doada (`quimera:<corpo>:<doador>`).
+ */
+const FORMAS_ANIMAIS: Readonly<Record<string, [number, () => Fera]>> = {
+  lobo: [0.95, loboDruida], urso: [1.2, ursoDruida], falcao: [1.1, falcaoDruida], sapo: [0.85, sapoDruida], tatu: [0.8, tatuDruida], revoada: [1.1, revoadaDruida], cervo: [1.35, cervoDruida],
+};
+const FERAS: Record<string, Classe> = Object.fromEntries(Object.entries(FORMAS_ANIMAIS).map(([a, [altura, criar]]) => [`forma:${a}`, deFera(altura, criar)]));
 /** As alturas e os clipes como nas receitas do atlas (tools/sprites/receitas.ts). */
 const classe = (glb: string, altura: number, clipes: Classe['clipes']): Classe => ({ glb, altura, largura: 1, clipes, veste: null, arma: null });
 export const CLASSES: Record<string, Classe> = {
@@ -56,6 +68,10 @@ export const CLASSES: Record<string, Classe> = {
   aventureiro: classe('aventureiro', 1.12, HUMANO),
   alquimista: classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }),
   ...FERAS,
+  ...Object.fromEntries(COMBINACOES.map(({ corpo, doador }) => [chaveDaQuimera(corpo, doador), {
+    glb: 'aventureiro', ...porteDaQuimera(corpo), clipes: HUMANO, arma: null, postura: posturaDaQuimera(corpo, doador),
+    veste: (ossos: Parameters<NonNullable<Classe['veste']>>[0]) => vesteDaQuimera(ossos, corpo, doador),
+  } satisfies Classe])),
   // Marco 45 (16/11/2026, D-182): os chefes de geometria de Filo (os dragões e a Mãe-Colmeia).
   ...Object.fromEntries(Object.entries(CHEFES_DE_GEOMETRIA).flatMap(([preset, modelo]) => { const c = PROCS_FILO[modelo]; return c ? [[`chefe:${preset}`, deFera(c.altura, c.criar)]] : []; })),
   // Os chefes humanoides (chefes-vivos.ts), pela chave `chefe:<preset>`.

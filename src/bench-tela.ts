@@ -5,6 +5,7 @@
 //   ?bench=mundo&regiao=<id>[&x=..&y=..][&segundos=..]   a região do Mundo sem servidor (marco 43)
 //   ?bench=mundo&cena=prototipo&regiao=<id>[&sombra=0][&zoom=..][&passeio=1][&finish=1]   o protótipo da cena 3D (D-220)
 //   ?bench=mundo&cena=2d|3d&regiao=<id>[&monstros=N]   o jogo com a cena 2D ou com o mundo em 3D (D-221)
+//   ?bench=druida[&corpo=<animal>][&estado=..]   as formas e as quimeras do Druida (marco 61)
 //   ?bench=trocas
 //     monta e desmonta a cena padrão a cada clique em "Próxima fase" (como a troca de fase do cooperativo), para a
 //     ferramenta medir o heap depois de cada uma (tools/bench).
@@ -160,6 +161,11 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
       painel(raiz, m.cena ? linhasDaCena(m.cena) : [`mundo ${m.regiao}: ${m.fps} fps, p95 ${m.p95Ms} ms (${m.quadros} quadros)`], m.cena ?? m);
       document.body.dataset.bench = 'pronto';
     });
+    return;
+  }
+  if (pedido === 'druida') {
+    // Marco 61 (12/12/2026, D-222): as formas, as quimeras e os gigantes do Druida no palco vivo (bench/druida.ts).
+    await (await import('./bench/druida')).iniciarBenchDruida(raiz, params);
     return;
   }
   if (pedido === 'modelos3d') {

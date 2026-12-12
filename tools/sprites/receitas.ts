@@ -296,9 +296,15 @@ export const RECEITAS: Receita[] = [
   },
   // Os bichos: geometria feita na ferramenta (criaturas3d.ts, feras3d.ts), animada por rotação e deformação.
   { nome: 'lobo', corpo: 'proc:lobo', altura: 0.78, animacoes: null, exposicao: 1.3, quadro: { largura: 1.8, altura: 1.6, baixo: 0.5 } },
-  // Marco 40 (13/11/2026, D-165): o lobo e o urso do Aventureiro (src/render/vivos/feras-vivas.ts), reserva do 3D em tempo real.
-  { nome: 'lobo_companheiro', corpo: 'proc:lobo_companheiro', altura: 0.95, animacoes: null, exposicao: 1.3, quadro: { largura: 2, altura: 1.8, baixo: 0.6 } },
-  { nome: 'urso_companheiro', corpo: 'proc:urso_companheiro', altura: 1.2, animacoes: null, exposicao: 1.3, quadro: { largura: 2.4, altura: 2.2, baixo: 0.7 } },
+  // Marco 61 (12/12/2026, D-222): as sete formas animais do Druida (src/render/vivos/feras-vivas.ts e druida/animais.ts),
+  // reserva do 3D em tempo real (no lugar do lobo e do urso companheiros do marco 40).
+  { nome: 'forma_lobo', corpo: 'proc:forma_lobo', altura: 0.95, animacoes: null, exposicao: 1.3, quadro: { largura: 2, altura: 1.8, baixo: 0.6 } },
+  { nome: 'forma_urso', corpo: 'proc:forma_urso', altura: 1.2, animacoes: null, exposicao: 1.3, quadro: { largura: 2.4, altura: 2.2, baixo: 0.7 } },
+  { nome: 'forma_falcao', corpo: 'proc:forma_falcao', altura: 1.1, animacoes: null, exposicao: 1.4, quadro: { largura: 2.4, altura: 2, baixo: 0.5 } },
+  { nome: 'forma_sapo', corpo: 'proc:forma_sapo', altura: 0.85, animacoes: null, exposicao: 1.3, quadro: { largura: 2, altura: 1.6, baixo: 0.5 } },
+  { nome: 'forma_tatu', corpo: 'proc:forma_tatu', altura: 0.8, animacoes: null, exposicao: 1.3, quadro: { largura: 2, altura: 1.6, baixo: 0.5 } },
+  { nome: 'forma_revoada', corpo: 'proc:forma_revoada', altura: 1.1, animacoes: null, exposicao: 1.4, quadro: { largura: 2.2, altura: 2, baixo: 0.5 } },
+  { nome: 'forma_cervo', corpo: 'proc:forma_cervo', altura: 1.35, animacoes: null, exposicao: 1.3, quadro: { largura: 2.2, altura: 2.2, baixo: 0.6 } },
   { nome: 'falcao', corpo: 'proc:falcao', altura: 0.216, animacoes: null, exposicao: 1.5 },
   // 06/11/2026: o falcão da skin Mágico (tools/sprites/magico3d.ts): a cartola, a cartola virada com a varinha e o pombo.
   { nome: 'cartola', corpo: 'proc:cartola', altura: 0.22, animacoes: null, exposicao: 1.6 },
