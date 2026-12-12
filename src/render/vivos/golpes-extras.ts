@@ -6,7 +6,8 @@
 import type * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const URL = Object.values(import.meta.glob<string>('../../assets/animacoes/golpes-extras.glb', { eager: true, query: '?url', import: 'default' }))[0];
+// Não chamar de `URL`: o build troca o glob por `new URL(...)`, e a constante escondia o global (o palco vivo quebrava).
+const ENDERECO_DO_GLB = Object.values(import.meta.glob<string>('../../assets/animacoes/golpes-extras.glb', { eager: true, query: '?url', import: 'default' }))[0];
 
 /** As reações de quem apanha, por força: no peito, na cabeça (golpes seguidos alternam) e o tranco do crítico. */
 export const REACOES = { peito: 'Hit_Chest', cabeca: 'Hit_Head', tranco: 'Hit_Knockback' } as const;
@@ -15,7 +16,7 @@ let promessa: Promise<THREE.AnimationClip[]> | null = null;
 
 /** Os clipes extras (vazio se o arquivo falhar: o golpe volta com a mistura antiga e ninguém reage). */
 export function golpesExtras(): Promise<THREE.AnimationClip[]> {
-  promessa ??= URL ? new GLTFLoader().loadAsync(URL).then((g) => g.animations, () => []) : Promise.resolve([]);
+  promessa ??= ENDERECO_DO_GLB ? new GLTFLoader().loadAsync(ENDERECO_DO_GLB).then((g) => g.animations, () => []) : Promise.resolve([]);
   return promessa;
 }
 
