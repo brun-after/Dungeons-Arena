@@ -149,11 +149,11 @@ export function aplicarImpacto(
   saida: EventoSimulacao[],
 ): void {
   if (!vivo(alvo)) return;
-  // Marco 61 (12/12/2026, D-222): o Druida em forma leva o dano pelo corpo dela (o urso e o tatu menos, a quimera mais).
+  // Marco 61 (12/12/2026, D-223): o Druida em forma leva o dano pelo corpo dela (o urso e o tatu menos, a quimera mais).
   if (impacto.hab.formulaDano !== null && alvo.formaCorpo) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoRecebidoDaForma(ctx, alvo) } };
   const { hab } = impacto;
   const atacante = buscarEntidade(estado, impacto.fonte.id);
-  // D-222: a fera primordial (a ultimate do Druida) bate mais.
+  // D-223: a fera primordial (a ultimate do Druida) bate mais.
   if (atacante?.giganteAteTick && hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoDoGigante(ctx, atacante, estado.tick) } };
   // Marco 40 (13/11/2026, D-164): o golpe de perto, do chão, não alcança quem voa.
   if (hab.formulaDano !== null && hab.politicaImpacto === 'contato' && noAr(alvo) && atacante && atacante !== alvo && !noAr(atacante)) {
@@ -263,9 +263,9 @@ export function aplicarImpacto(
       if (atacante && atacante !== alvo) aoSerAtingido(estado, alvo, saida);
       // D-173: as ressonâncias (o eixo do estilo com o elemento da sintonia).
       if (atacante?.bolsa && atacante !== alvo && !impacto.secundario) dispararRessonancias(estado, ctx, atacante, alvo, hab, saida);
-      // Marco 61 (D-222): as garras curam o Druida pelo golpe de perto.
+      // Marco 61 (D-223): as garras curam o Druida pelo golpe de perto.
       if (atacante && atacante !== alvo && hab.politicaImpacto === 'contato') curarAoBater(estado, ctx, atacante, Math.min(hpAntes, dano), saida);
-      // D-222: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
+      // D-223: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
       if (atacante?.giganteAteTick && ehBasico(atacante, hab.id)) golpeDoGigante(estado, ctx, atacante, alvo, saida);
     }
     // Marco 45 (D-182): a placa que cai, a fuga, a divisão, a cópia, a sangria e o golpe do terreno.
@@ -340,7 +340,7 @@ export function aplicarImpacto(
   if (conjurador && impacto.indice === 0 && conjurador.bolsa) curaGeralNosMortos(estado, ctx, conjurador, alvo, hab, cura, saida);
   if (conjurador && impacto.indice === 0 && !hab.tags.includes('ultimate')) {
     if (dano > 0 && conjurador !== alvo) cargaPorMomento(ctx, conjurador, basicoQueFere ? 'basico' : 'habilidade', estado.tick, saida);
-    // D-222: o golpe de fera e a entrada de forma enchem do jeito do Druida (no máximo uma vez por intervalo).
+    // D-223: o golpe de fera e a entrada de forma enchem do jeito do Druida (no máximo uma vez por intervalo).
     if (dano > 0 && conjurador !== alvo && (hab.tags.includes('forma') || ehGolpeDeForma(ctx, hab.id))) cargaDaClasse(ctx, conjurador, 'fera', estado.tick, saida);
     if (cura > 0) cargaPorMomento(ctx, conjurador, 'cura', estado.tick, saida);
   }

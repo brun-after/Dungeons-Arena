@@ -73,7 +73,7 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     if (!dono || dono.x !== o.x || dono.y !== o.y) delete o.aguardaSaidaDe;
   }
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
-    // Marco 61 (D-222): o falcão do Aventureiro, que recolhia para o dono, saiu.
+    // Marco 61 (D-223): o falcão do Aventureiro, que recolhia para o dono, saiu.
     if (!coletor(e)) continue;
     const o = estado.objetos.find((x) => x.x === e.x && x.y === e.y && x.aguardaSaidaDe !== e.id && !acabouDeSoltar(x, e.id, estado.tick) && !consumidos.has(x.objetoId) && coletavel(x));
     if (!o) continue;

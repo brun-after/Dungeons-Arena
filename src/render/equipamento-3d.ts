@@ -27,7 +27,7 @@ export function modeloDaArma3d(desenho: string, existe: (m: string) => boolean):
 }
 
 /**
- * Marco 61 (12/12/2026, D-222): os desenhos do apetrecho de garras do Druida (render/vivos/armas-garras.ts). Só existem
+ * Marco 61 (12/12/2026, D-223): os desenhos do apetrecho de garras do Druida (render/vivos/armas-garras.ts). Só existem
  * em tempo real: o atlas de reserva não tem a camada deles.
  */
 export const DESENHOS_DE_GARRAS: ReadonlySet<string> = new Set(['garras', 'serrilha', 'ossada', 'espinheiro', 'gemeas', 'raizame', 'presa', 'rochedo', 'vendaval']);

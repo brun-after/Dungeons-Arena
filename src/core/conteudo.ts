@@ -123,7 +123,7 @@ export interface Conteudo {
   ressonancias: ReadonlyMap<string, Ressonancia>;
   /** Marco 40 (13/11/2026, D-164): o movimento de cada classe (três mecânicas, uma ativa). */
   movimentos: ReadonlyMap<string, readonly MovimentoDaClasse[]>;
-  /** Marco 61 (12/12/2026, D-222): as formas do Druida (data/druida.json). */
+  /** Marco 61 (12/12/2026, D-223): as formas do Druida (data/druida.json). */
   druida: DadosDruida;
   /** Marco 46 (16/11/2026, D-189): propósitos, estilos e efeitos das peças de armadura (data/pecas.json). */
   pecas: RegrasDePecas;
@@ -159,7 +159,7 @@ export interface Conteudo {
   legadoDeSkills: ReadonlyMap<string, string>;
   /** Marco 40 (D-159): as skills de classe que saíram do kit (saem do personagem sem devolver ponto). */
   skillsQueSairam: ReadonlySet<string>;
-  /** Marco 61 (D-222): a skill de classe antiga -> a que a substitui (`classes.json`, campo `renomeadas`). */
+  /** Marco 61 (D-223): a skill de classe antiga -> a que a substitui (`classes.json`, campo `renomeadas`). */
   skillsRenomeadas: ReadonlyMap<string, string>;
   /** Marco 45 (D-182): as nove dimensões que invadem Filo (data/dimensoes.json). */
   dimensoes: Catalogo<Dimensao>;

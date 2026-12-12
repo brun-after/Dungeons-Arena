@@ -29,7 +29,7 @@ export interface EstadoQueViaja {
   buffsArmados: BuffArmado[];
   /** A mecânica de movimento escolhida e as cargas gastas (ticks relativos); o modo em curso termina na troca. */
   movimento: { ativo: string; cargas: Record<string, number[]> } | null;
-  /** Marco 61 (D-222): a forma do Druida (o corpo, o doador, a última usada) e a Forma Primordial (relativa à saída). */
+  /** Marco 61 (D-223): a forma do Druida (o corpo, o doador, a última usada) e a Forma Primordial (relativa à saída). */
   forma?: { corpo: Entidade['formaCorpo']; doador: Entidade['formaDoador']; ultima: Entidade['formaUltima']; gigante: number | null };
   furia?: Entidade['furia'];
   cargaUltimate?: number;

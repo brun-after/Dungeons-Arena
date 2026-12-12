@@ -108,7 +108,7 @@ export function simular(
   processarEfeitos(estado, ctx, saida);
   // Marco 22 (D-089): o Mago encarnado em fogo queima quem está perto.
   processarEncarnacoes(estado, ctx, saida);
-  // Marco 61 (D-222): os pulsos da Forma Primordial do Druida e o fim dela.
+  // Marco 61 (D-223): os pulsos da Forma Primordial do Druida e o fim dela.
   processarGigantes(estado, ctx, saida);
   // Marco 24 (D-095): a vertente Carcereiro enraíza os desafiados que chegam perto.
   processarCarcereiros(estado, ctx, saida);

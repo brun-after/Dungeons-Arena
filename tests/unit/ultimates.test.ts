@@ -40,7 +40,7 @@ describe('ultimate do par (D-094)', () => {
       const [a, b] = c.iniciais.map((id) => obter(id));
       const u = obter(ultimateDe(ctx, j), c.id);
       expect(u.classe).toBe(c.id);
-      // Marco 61 (D-222): o Druida tem a ultimate única (a Forma Primordial), com qualquer par.
+      // Marco 61 (D-223): o Druida tem a ultimate única (a Forma Primordial), com qualquer par.
       if (u.par) expect(chaveDoPar(u.par[0], u.par[1])).toBe(chaveDoPar(obter(b), obter(a)));
       const bolsa = obter(j.bolsa);
       [bolsa.barra[0], bolsa.barra[1]] = [bolsa.barra[1] ?? null, bolsa.barra[0] ?? null];

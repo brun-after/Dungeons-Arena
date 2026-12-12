@@ -23,7 +23,7 @@ export interface IdentidadeClasse {
   encarnacaoS?: number;
   /** 09/11/2026 (D-143): os mortos de pé do Necromante (os que contam no teto, o teto e os de fora dele). */
   invocacoes?: ContagemInvocacoes | null;
-  /** Marco 61 (D-222): o nome da forma do Druida (o animal, a quimera ou a primordial); ausente em forma humana. */
+  /** Marco 61 (D-223): o nome da forma do Druida (o animal, a quimera ou a primordial); ausente em forma humana. */
   forma?: string | null;
 }
 

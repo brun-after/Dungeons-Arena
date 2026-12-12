@@ -40,7 +40,7 @@ export interface Classe {
   voo?: boolean | undefined;
   /** Marco 40 (13/11/2026, D-165): as feras de geometria (o lobo e o urso do Aventureiro), sem GLB: o corpo e os clipes assados. */
   proc?: (() => { grupo: THREE.Object3D; animacoes: THREE.AnimationClip[] }) | undefined;
-  /** Marco 61 (D-222): a postura das quimeras do Druida, aplicada nos clipes do rig (druida/ossos.ts). */
+  /** Marco 61 (D-223): a postura das quimeras do Druida, aplicada nos clipes do rig (druida/ossos.ts). */
   postura?: Postura | undefined;
 }
 export const HUMANO: Classe['clipes'] = { parado: 'Idle_Loop', andar: 'Walk_Loop', golpe: 'Sword_Attack', conjurar: 'Spell_Simple_Shoot', morte: 'Death01' };
@@ -52,7 +52,7 @@ const deFera = (altura: number, criar: () => Fera): Classe => ({
   glb: '', altura, largura: 1, veste: null, arma: null, clipes: CLIPES_FERA, proc: () => { const fera = criar(); return { grupo: fera.grupo, animacoes: assar(fera) }; },
 });
 /**
- * Marco 61 (12/12/2026, D-222): as formas do Druida. O animal puro é de geometria (`forma:<animal>`), sem equipamento;
+ * Marco 61 (12/12/2026, D-223): as formas do Druida. O animal puro é de geometria (`forma:<animal>`), sem equipamento;
  * a quimera e o gigante usam o rig do Druida com a postura, a cabeça e a peça doada (`quimera:<corpo>:<doador>`).
  */
 const FORMAS_ANIMAIS: Readonly<Record<string, [number, () => Fera]>> = {

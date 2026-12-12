@@ -55,7 +55,7 @@ function arena(classe: string, bonecoX = 5) {
   return { estado, eventos, j, boneco, ent, tick, ticks, de };
 }
 
-// Marco 61 (12/12/2026, D-222): o Aventureiro virou o Druida: sem falcão nem feras em campo, ele mesmo se transforma.
+// Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida: sem falcão nem feras em campo, ele mesmo se transforma.
 describe('Druida (o Aventureiro refeito)', () => {
   it('começa humano, com as garras, e não chama nenhuma criatura para o campo', () => {
     const a = arena('aventureiro');

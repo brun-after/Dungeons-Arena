@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): as peças que o segundo animal doa à quimera do Druida, grandes para ler de longe (nada
+// Marco 61 (12/12/2026, D-223): as peças que o segundo animal doa à quimera do Druida, grandes para ler de longe (nada
 // de pintura na pele), e a pegada das garras pelo corpo: o lobo morde as lâminas, o falcão as leva nas esporas, o sapo
 // na ponta da língua, o tatu na carapaça, os corvos as carregam e o cervo as amarra na galhada; só o urso as empunha
 // (a arma da mão fica). Medidas em metros do rig; a frente é +z.

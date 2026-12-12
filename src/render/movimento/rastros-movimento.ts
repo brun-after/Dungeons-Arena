@@ -177,7 +177,7 @@ export class RastrosDeMovimento {
         this.cordaDoBalanco(ar, e, pos, m);
       } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
-        // D-222: a Disparada do Druida em forma levanta mais (a bola do tatu, o galope do lobo).
+        // D-223: a Disparada do Druida em forma levanta mais (a bola do tatu, o galope do lobo).
         this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.forma ? 70 : 110, ultima);
       }
     }

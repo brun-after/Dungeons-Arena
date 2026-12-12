@@ -38,7 +38,7 @@ describe('os botões do movimento (D-172)', () => {
     expect(ids('guerreiro')).toEqual(['arremetida', 'marcha_de_guerra', 'salto_de_guerra']);
     expect(ids('necromante')).toEqual(['troca_de_corpo', 'posto_dos_mortos', 'forma_de_nevoa']);
     expect(ids('arqueiro')).toEqual(['salto_atras', 'chegada', 'camuflagem']);
-    // Marco 61 (D-222): o Druida: a Disparada no Shift, o Salto no V e a Esquiva no X, iguais em qualquer forma.
+    // Marco 61 (D-223): o Druida: a Disparada no Shift, o Salto no V e a Esquiva no X, iguais em qualquer forma.
     expect(ids('aventureiro')).toEqual(['disparada', 'salto_druida', 'esquiva']);
   });
 

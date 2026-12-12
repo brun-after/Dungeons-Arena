@@ -23,7 +23,7 @@ export function pedidoVivo(
   golpe?: PedidoVivo['golpe'],
 ): PedidoVivo {
   // 06/11/2026: com skin (a chave `skin:<id>`), prevalece a skin: sem peças e sem armas do equipamento (a skin tem a dela).
-  // Marco 61 (D-222): o Druida em forma animal também (o equipamento some; os efeitos ficam).
+  // Marco 61 (D-223): o Druida em forma animal também (o equipamento some; os efeitos ficam).
   if (modelo.startsWith('skin:') || ehAnimalPuro(modelo)) return { id, modelo, pecas: {}, estado, tempoMs, fracao, angulo, golpe, arma: null, secundaria: null };
   // Marco 46 (D-189): cada peça pelo propósito, estilo, marca e grau dela; o realce pelo grau, conjunto e elemento.
   const realce = realceDe(aparencia, modelo);
@@ -41,7 +41,7 @@ export function pedidoVivo(
   if (vestir >= 0 && vestir <= 5) {
     return { id, modelo, desenhos, grauDoApoio: grauDe(aparencia?.raridadeSecundaria), acabamentos:aparencia?.acabamentos, pecas: pecasDoPedido(aparencia, modelo, vestir), realce, estado, tempoMs, fracao, angulo, golpe, arma: arma && { ...arma, grau: vestir }, secundaria: secundaria && { ...secundaria, grau: vestir } };
   }
-  // Marco 61 (D-222): a quimera do Druida veste só o peitoral e a capa (cabeça, braços e pernas são do animal), e as garras vão na pegada
+  // Marco 61 (D-223): a quimera do Druida veste só o peitoral e a capa (cabeça, braços e pernas são do animal), e as garras vão na pegada
   // do corpo (só o urso as empunha na mão).
   if (ehQuimera(modelo)) {
     const pecas = Object.fromEntries(Object.entries(pecasDoPedido(aparencia, 'aventureiro')).filter(([peca]) => peca === 'corpo' || peca === 'capa'));

@@ -73,7 +73,7 @@ export function multiplicadorDireto(ctx: ContextoSimulacao, ator: Entidade, hab:
   // Marco 22 (D-089): o Mago encarnado em fogo.
   if (classe === 'mago') return multiplicadorEncarnacao(ctx, ator, hab);
   if (classe === 'aventureiro' && ator.nivel >= ctx.balance.ajustesClasses.aventureiro.nivelCorte && ['seta_arcana', 'explosao'].includes(hab.id)) return ctx.balance.ajustesClasses.aventureiro.danoMult;
-  // Marco 61 (D-222): as entradas e os golpes de fera do Druida crescem com os estilos (a chave `feras`).
+  // Marco 61 (D-223): as entradas e os golpes de fera do Druida crescem com os estilos (a chave `feras`).
   if (classe === 'aventureiro' && (hab.tags.includes('forma') || ehGolpeDeForma(ctx, hab.id))) return fatorDeDominio(ctx, ator, 'feras');
   if (classe === 'arqueiro' && secundario && ['chuva_de_flechas', 'tiro_em_leque'].includes(hab.id)) return ctx.balance.ajustesClasses.arqueiro.secundariosMult;
   // 06/11/2026 (D-135): o Necromante bate mais com as próprias mãos (os mortos dele não entram aqui).

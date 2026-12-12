@@ -223,7 +223,7 @@ export function velocidadeAgora(e: Entidade, estado: EstadoJogo, ctx: ContextoSi
   const conjurando = 1 - freioDaConjuracao(e, ctx);
   const r = ctx.balance.ajustesClasses.guerreiro;
   // Marco 22 (D-089): o Mago encarnado em raio anda mais rápido.
-  // Marco 61 (D-222): a forma do Druida anda no passo do animal (o falcão rápido, o urso pesado).
+  // Marco 61 (D-223): a forma do Druida anda no passo do animal (o falcão rápido, o urso pesado).
   const classe = (classeDe(e) === 'guerreiro' && !inv ? 1 + (r.movimentoMult - 1) * progressoReforcosGuerreiro(ctx, e.nivel) : 1) * velocidadeEncarnacao(ctx, e) * velocidadeDaForma(ctx, e);
   const bonus = e.efeitos.reduce((pct, f) => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].velocidade ? Math.max(pct, f.pct) : pct, 0);
   // 04/11/2026 (D-132): a aceleração dos personagens, o recuo de quem atacou de longe e o fôlego de caça.
@@ -398,11 +398,11 @@ export function velocidadeDeViagem(e: Entidade, estado: EstadoJogo, ctx: Context
 /** O trecho do tick: segue os pontos ou a direção mantida. Devolve quanto andou (0 parado ou preso). */
 function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos): number {
   // 14/11/2026 (D-164): quem voa, salta ou desce a tirolesa passa por cima da água sem nadar.
-  // D-222: o falcão do Druida passa por cima da água.
+  // D-223: o falcão do Druida passa por cima da água.
   const nadando = tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaVoa(ctx, e);
   // Marco 42 (15/11/2026, D-176): a água apaga a tocha.
   if (nadando) apagarLuz(e);
-  // D-222: o sapo do Druida nada sem perder o passo (e na Disparada, mais rápido).
+  // D-223: o sapo do Druida nada sem perder o passo (e na Disparada, mais rápido).
   const vel = velocidadeAgora(e, estado, ctx) * (nadando ? fatorNaAgua(ctx, e, e.movimentoClasse?.modo) : 1);
   let restante = (dtMs / 1000) * vel;
   let total = 0;

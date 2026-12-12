@@ -50,7 +50,7 @@ export class Hud {
   private readonly xp = barra('xp');
   /** Marco 22 (D-089): o elemento encarnado do Mago. */
   private readonly encarnacao = document.createElement('span');
-  /** Marco 61 (D-222): o chip da forma do Druida. */
+  /** Marco 61 (D-223): o chip da forma do Druida. */
   private readonly forma = document.createElement('span');
   private readonly tema = document.createElement('span');
   /** 09/11/2026 (D-143): quantos mortos o Necromante tem de pé, ao lado da vida. */

@@ -150,7 +150,7 @@ const SIMBOLOS = {
   refugio: '<path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z"/><path d="m12 8 3 3-3 4-3-4Z" class="F"/>',
   armado: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="m9 2 3 2 3-2"/>',
   girar_tela: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M8 3h8M16 21H8"/><path d="M19 3l2 2-2 2"/>',
-  // Marco 61 (12/12/2026, D-222): o Druida: as garras e os sete animais das formas (a silhueta da cabeça ou do corpo).
+  // Marco 61 (12/12/2026, D-223): o Druida: as garras e os sete animais das formas (a silhueta da cabeça ou do corpo).
   garras: '<path d="M5 20c1-6 2-11 5-15"/><path d="M10 21c0-6 1-11 4-16"/><path d="M15 21c0-5 1-9 4-13"/><path d="M4 21h16"/>',
   lobo: '<path d="M4 4l4 5h8l4-5-1 8-3 3-4 5-4-5-3-3Z"/><circle cx="9.5" cy="11" r="1" class="F"/><circle cx="14.5" cy="11" r="1" class="F"/><path d="M11 16h2"/>',
   urso: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M5 12a7 7 0 0 1 14 0c0 5-3 8-7 8s-7-3-7-8Z"/><path d="M10 15h4l-2 2Z" class="F"/>',
@@ -235,7 +235,7 @@ export const ICONES = {
   hab_explosao_cadaverica: emblema('explosao', 'caveira'),
   hab_levante_profano: emblema('caveira', 'invocar'),
   hab_mergulho: emblema('seta_baixo', 'asa'),
-  // Marco 61 (D-222): as formas do Druida (o animal com a marca da transformação) e os golpes delas.
+  // Marco 61 (D-223): as formas do Druida (o animal com a marca da transformação) e os golpes delas.
   hab_forma_falcao: emblema('falcao', 'ciclo'),
   hab_forma_lobo: emblema('lobo', 'ciclo'),
   hab_forma_urso: emblema('urso', 'ciclo'),
@@ -375,7 +375,7 @@ export const ICONES = {
   hab_forma_de_nevoa: emblema('fantasma', 'gota'),
   hab_troca_de_corpo: emblema('troca', 'caveira'),
   hab_posto_dos_mortos: emblema('caveira', 'refugio'),
-  // Marco 61 (D-222): os movimentos do Druida (a Disparada, o Salto e a Esquiva; a forma muda o jeito).
+  // Marco 61 (D-223): os movimentos do Druida (a Disparada, o Salto e a Esquiva; a forma muda o jeito).
   hab_disparada: emblema('botas', 'redemoinho'),
   hab_salto_druida: emblema('botas', 'garras'),
   hab_esquiva: emblema('botas', 'escudo'),

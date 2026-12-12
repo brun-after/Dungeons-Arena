@@ -1,4 +1,4 @@
-// Gera as skills do Druida no src/data/skills.json (marco 61, 12/12/2026, D-222): as sete skills de forma (o golpe de
+// Gera as skills do Druida no src/data/skills.json (marco 61, 12/12/2026, D-223): as sete skills de forma (o golpe de
 // entrada de cada animal), os três golpes de cada animal (o básico em forma), os golpes das peças doadas (o 3º golpe da
 // quimera) e os básicos das garras (a família de arma dele). Tira as antigas com os mesmos prefixos e põe as novas no
 // fim. Uso: node tools/druida/main.mjs .

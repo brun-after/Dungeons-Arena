@@ -54,7 +54,7 @@ describe('movimento da classe (D-164)', () => {
   it('três mecânicas por classe, todas no nível 1 (D-167); a de longa distância cobre 10 células no 1 e 20 no 100', () => {
     for (const classe of ['mago', 'arqueiro', 'guerreiro', 'necromante', 'aventureiro']) {
       const lista = obter(CONTEUDO.movimentos.get(classe));
-      // Marco 40 (14/11/2026): as três liberadas desde o nível 1 (D-167). Marco 61 (D-222): a do Druida é a Disparada.
+      // Marco 40 (14/11/2026): as três liberadas desde o nível 1 (D-167). Marco 61 (D-223): a do Druida é a Disparada.
       expect(lista.map((m) => m.nivel)).toEqual([1, 1, 1]);
       const longa = obter(lista[0]);
       expect(['voo', 'tirolesa', 'salto', 'nevoa', 'marcha']).toContain(longa.tipo);
@@ -197,7 +197,7 @@ describe('movimento da classe (D-164)', () => {
     expect(veloz(true)).toBeLessThan(corrida * 1.5);
   });
 
-  // Marco 61 (12/12/2026, D-222): os três movimentos do Druida são os mesmos em qualquer forma; a forma ajusta um pouco.
+  // Marco 61 (12/12/2026, D-223): os três movimentos do Druida são os mesmos em qualquer forma; a forma ajusta um pouco.
   it('a Disparada do Druida: o lobo corre mais; a bola do tatu atravessa e atropela uma vez cada', () => {
     const humano = cena('aventureiro');
     humano.passo([{ t: 'movimentoClasse' }]);

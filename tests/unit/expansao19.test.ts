@@ -46,7 +46,7 @@ function cena() {
     }
     return { ctx, estado, j, a, eventos, usar };
 }
-// Marco 61 (D-222): a Tempestade de penas virou a forma de revoada; nenhum combo passa mais por ela.
+// Marco 61 (D-223): a Tempestade de penas virou a forma de revoada; nenhum combo passa mais por ela.
 const ids = [...CONTEUDO.combos.keys()];
 describe('35 combos de resultados confirmados', () => {
     it.each(ids)('%s pode ser concluído com a sequência e preparação reais', (id) => {

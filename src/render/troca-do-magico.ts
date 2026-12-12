@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a troca de forma do Druida de skin Mágico. Em vez do anel de raízes sozinho, a troca
+// Marco 61 (12/12/2026, D-223): a troca de forma do Druida de skin Mágico. Em vez do anel de raízes sozinho, a troca
 // estoura numa nuvem de palco com brilhos e solta pombos para cima (o número do mágico). Só visual: lê o evento da troca
 // de forma e a skin de quem trocou.
 

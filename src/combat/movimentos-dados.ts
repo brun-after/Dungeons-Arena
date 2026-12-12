@@ -4,7 +4,7 @@
 import { Leitor } from '../core/validar';
 import { MOVIMENTOS_DRUIDA, type MovimentoDruida } from './druida/dados';
 
-// Marco 61 (12/12/2026, D-222): saem a montaria, a troca, o Chamado e os golpes das feras do Aventureiro; entra a esquiva
+// Marco 61 (12/12/2026, D-223): saem a montaria, a troca, o Chamado e os golpes das feras do Aventureiro; entra a esquiva
 // (o desvio curto do Druida, com um instante sem dano).
 export const TIPOS_MOVIMENTO = ['voo', 'tirolesa', 'salto', 'marcha', 'nevoa', 'posto', 'avanco', 'teleporte', 'recuo', 'ancora', 'acelerar', 'troca', 'camuflagem', 'esquiva', 'coagula', 'prata', 'vestir'] as const;
 export type TipoMovimento = (typeof TIPOS_MOVIMENTO)[number];
@@ -40,7 +40,7 @@ export interface MovimentoDaClasse {
   icone: string;
   cor: string;
   pesada: boolean;
-  /** Marco 61 (D-222): qual movimento do Druida é (a forma o ajusta, data/druida.json → `movimento`). */
+  /** Marco 61 (D-223): qual movimento do Druida é (a forma o ajusta, data/druida.json → `movimento`). */
   forma: MovimentoDruida | null;
   /** D-168: vai ao ponto mirado (o cursor; no celular, o toque depois do botão). */
   mira: boolean;

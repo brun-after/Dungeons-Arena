@@ -1,4 +1,4 @@
-// A ultimate do Druida (o id técnico continua `aventureiro`): marco 61 (12/12/2026, D-222). No lugar das 21 por par
+// A ultimate do Druida (o id técnico continua `aventureiro`): marco 61 (12/12/2026, D-223). No lugar das 21 por par
 // (marco 59, D-214), uma só, a Forma Primordial: o círculo cresce em volta dele e a forma atual vira a fera primordial,
 // humanoide e gigante (o lobo, o lobisomem; o urso, o homem-urso...), pelo efeito `forma_primordial`
 // (combat/druida/gigante.ts). O que cada fera faz gigante fica em data/druida.json (`gigante`).

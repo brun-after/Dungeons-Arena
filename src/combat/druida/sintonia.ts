@@ -1,6 +1,6 @@
 // A sintonia do Aventureiro (marco 24, 24/10/2026, D-095): a família das gerais de tecla muda o que ele faz; as
 // vertentes somam as suas. Cada função é o ponto de entrada de um tipo do vocabulário (progression/sintonia-efeitos.ts);
-// os números vêm de data/sintonia.json. Marco 61 (12/12/2026, D-222): o falcão saiu; o que era dele vale para o Druida
+// os números vêm de data/sintonia.json. Marco 61 (12/12/2026, D-223): o falcão saiu; o que era dele vale para o Druida
 // em forma (a "fera" é a forma em que ele está). Em `habilidadeAplica`, `forma` é a entrada de qualquer forma e `fera`,
 // todo golpe de animal (os do básico em forma e as peças da quimera).
 

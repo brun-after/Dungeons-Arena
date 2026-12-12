@@ -420,7 +420,7 @@ export const MIGRACOES: Readonly<Record<number, Migracao>> = {
   // que agora traz também elas); a runa de fusão fica na mochila como a runa curinga.
   31: (r) => migrarSkillsDeNucleo(r, conteudoOficial().legadoDeSkills, conteudoOficial().skillsQueSairam),
   32: (r) => migrarMagiasUnificadas(r, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO }),
-  // Marco 61 (12/12/2026, D-222): o Aventureiro virou o Druida; saem o companheiro e os campos das feras.
+  // Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida; saem o companheiro e os campos das feras.
   33: (r) => migrarSemFeras(r),
 };
 

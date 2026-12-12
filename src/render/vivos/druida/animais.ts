@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): as cinco formas animais do Druida que não vieram das feras do Aventureiro (o lobo e o
+// Marco 61 (12/12/2026, D-223): as cinco formas animais do Druida que não vieram das feras do Aventureiro (o lobo e o
 // urso estão em feras-vivas.ts): o falcão, o sapo gigante, o tatu, a revoada de corvos e o cervo. Peças rígidas em pivôs
 // `f_*`, animadas por estado como as feras (`animar(estado, f)`) e assadas em clipes; olham para +z. Cada uma leva a
 // marca do Druida acesa (é ele, transformado). Os números são do tamanho do corpo, não de jogo.

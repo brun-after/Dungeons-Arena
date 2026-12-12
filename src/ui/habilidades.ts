@@ -24,7 +24,7 @@ export interface EstadoBotao {
   dica?: string;
   /** 07/11/2026 (D-136): as cargas prontas (só nas skills com mais de uma). */
   cargas?: number;
-  /** Marco 61 (D-222): a forma do Druida desta skill está vestida agora (a skill fica acesa na barra). */
+  /** Marco 61 (D-223): a forma do Druida desta skill está vestida agora (a skill fica acesa na barra). */
   ligada?: boolean;
 }
 

@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): os dados das formas do Druida (data/druida.json). O Druida (o id técnico continua
+// Marco 61 (12/12/2026, D-223): os dados das formas do Druida (data/druida.json). O Druida (o id técnico continua
 // `aventureiro`) se transforma num de sete animais pela skill de classe daquele animal; a segunda ativação desfaz e a
 // outra skill, sem desfazer, faz a quimera (o 1º animal é o corpo, o 2º doa uma peça). Aqui ficam os tipos e o leitor;
 // as regras, em formas.ts. Puro.
@@ -33,7 +33,7 @@ export interface AjustesDaForma {
   danoRecebidoPct: number;
 }
 
-/** D-222: um pulso da Forma Primordial: a cada `intervaloMs`, os efeitos em quem está a até `raio` (hostis ou aliados). */
+/** D-223: um pulso da Forma Primordial: a cada `intervaloMs`, os efeitos em quem está a até `raio` (hostis ou aliados). */
 export interface PulsoGigante {
   intervaloMs: number;
   raio: number;
@@ -41,7 +41,7 @@ export interface PulsoGigante {
   efeitos: readonly EfeitoCanonico[];
 }
 
-/** D-222: o animal gigante (a ultimate): mais dano, os pulsos em volta e o que cada golpe do básico faz a mais. */
+/** D-223: o animal gigante (a ultimate): mais dano, os pulsos em volta e o que cada golpe do básico faz a mais. */
 export interface GiganteDoAnimal {
   danoPct: number;
   pulsos: readonly PulsoGigante[];
@@ -49,7 +49,7 @@ export interface GiganteDoAnimal {
 }
 
 /**
- * D-222: o que a forma muda nos três movimentos do Druida (no máximo um ajuste por movimento; `ajuste` dá o nome e a
+ * D-223: o que a forma muda nos três movimentos do Druida (no máximo um ajuste por movimento; `ajuste` dá o nome e a
  * animação). Disparada: bônus a mais, atravessar corpos, efeitos em si ao começar, no que encosta e nos aliados perto.
  * Salto: alcance a mais, passar o desnível alto, virar teleporte, raio e efeitos a mais na queda (e nos aliados).
  * Esquiva: o instante sem dano a mais.
@@ -80,7 +80,7 @@ export interface DefinicaoAnimal {
 
 export interface DadosDruida {
   animais: ReadonlyMap<Animal, DefinicaoAnimal>;
-  /** D-222: o tamanho do gigante e quanto mais devagar pulsa o doador da quimera. */
+  /** D-223: o tamanho do gigante e quanto mais devagar pulsa o doador da quimera. */
   primordial: { escala: number; doadorIntervaloMult: number };
   /** A skill de classe -> o animal dela. */
   porSkill: ReadonlyMap<string, Animal>;

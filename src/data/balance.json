@@ -463,7 +463,7 @@
     "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
     "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1 },
-    "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10, "tempoMinSPorClasse": { "aventureiro": 5 } },
+    "pvpLivre": { "tempoMinS": 6, "tempoMaxS": 10, "nivel": 10 },
     "avisoUtilMinMs": 250,
     "grupo": { "tempoMinPctDoSolo": 40, "tempoMaxPctDoSolo": 110 },
     "invocacao": { "fatiaMinPct": 15, "fatiaMaxPct": 65 },

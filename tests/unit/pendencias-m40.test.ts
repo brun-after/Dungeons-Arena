@@ -19,7 +19,7 @@ function obter<T>(v: T | null | undefined): T {
 }
 
 describe('as ultimates de cada classe (D-173; marco 59, D-214)', () => {
-  // Marco 61 (D-222): o Druida não invoca (a Forma Primordial é ele mesmo, gigante); só o Necromante.
+  // Marco 61 (D-223): o Druida não invoca (a Forma Primordial é ele mesmo, gigante); só o Necromante.
   it('só o Necromante invoca nas ultimates', () => {
     for (const u of CONTEUDO.ultimates.values()) {
       const ids = [u.id, ...[...CONTEUDO.definicoes.keys()].filter((id) => id.startsWith(`${u.id}_`))];

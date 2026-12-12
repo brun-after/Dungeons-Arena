@@ -22,7 +22,7 @@ export const DURACAO_GOLPE: Readonly<Record<Golpe, number>> = {
   // Marco 27 (D-126): o arremesso do bumerangue e a leitura do tomo.
   arremesso: 380,
   leitura: 420,
-  // Marco 61 (D-222): o rasgo das garras, rápido.
+  // Marco 61 (D-223): o rasgo das garras, rápido.
   garra: 330,
 };
 

@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a skin Mágico do Druida nas formas. O animal e a quimera levam a cartola de palco
+// Marco 61 (12/12/2026, D-223): a skin Mágico do Druida nas formas. O animal e a quimera levam a cartola de palco
 // (o feltro preto, a fita vermelha e a aba), a mesma marca do mágico em humano; a chave do modelo ganha `:magico`.
 
 import * as THREE from 'three';

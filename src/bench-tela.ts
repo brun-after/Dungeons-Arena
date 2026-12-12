@@ -155,7 +155,7 @@ export async function iniciarBench(raiz: HTMLElement, params: URLSearchParams): 
     return;
   }
   if (pedido === 'druida') {
-    // Marco 61 (12/12/2026, D-222): as formas, as quimeras e os gigantes do Druida no palco vivo (bench/druida.ts).
+    // Marco 61 (12/12/2026, D-223): as formas, as quimeras e os gigantes do Druida no palco vivo (bench/druida.ts).
     await (await import('./bench/druida')).iniciarBenchDruida(raiz, params);
     return;
   }

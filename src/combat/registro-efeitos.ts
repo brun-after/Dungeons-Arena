@@ -83,7 +83,7 @@ export const TIPOS_EFEITO = [
   // Marco 40 (13/11/2026, D-161): o Renascer levanta um aliado caído por perto; e as promessas das leituras de estilo:
   // a próxima magia com área maior, as magias que ecoam e o medo dos feridos.
   'levantar', 'area_ampliada', 'ecoando', 'apavorar', 'explodir_ao_cair',
-  // Marco 40 (13/11/2026, D-165): o grito de fera (o controle pela diferença de nível). Marco 61 (D-222): a troca de
+  // Marco 40 (13/11/2026, D-165): o grito de fera (o controle pela diferença de nível). Marco 61 (D-223): a troca de
   // companheiro deu lugar à Forma Primordial do Druida.
   'forma_primordial', 'grito_de_fera',
   // D-161: o Contragolpe guarda o absorvido e devolve; a Investida volta ao ponto de partida; o Ceifador salta ao alvo.

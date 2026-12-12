@@ -330,7 +330,7 @@ export function dispersar(e: Entidade, ctx: ContextoSimulacao): void {
 }
 
 // Marco 24 (24/10/2026): o Necromante luta de cajado (o naturalDaClasse de armas.json); com a espada, o básico era o emprestado.
-const ARMA_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'espada', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'ombreira' };
+const ARMA_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'serrilha', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'ombreira' };
 
 /** Equipa arma, peitoral e elmo gerados do nível do personagem, na raridade pedida. */
 export function equipar(raridade: Raridade): (e: Entidade, ctx: ContextoSimulacao) => void {

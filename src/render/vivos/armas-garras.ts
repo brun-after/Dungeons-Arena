@@ -1,4 +1,4 @@
-// O apetrecho de garras do Druida em 3D (marco 61, 12/12/2026, D-222): a manopla presa ao punho, a barra que a mão
+// O apetrecho de garras do Druida em 3D (marco 61, 12/12/2026, D-223): a manopla presa ao punho, a barra que a mão
 // fecha e três lâminas curvas passando dos nós dos dedos. Cada desenho da família muda a matéria e o feitio das lâminas
 // (o ferro, a serra, o osso, o espinheiro, as gêmeas, a raiz, a presa, a pedra e o vento). Na mão, o cabo fica em y = 0
 // e as lâminas sobem por +y (como as outras armas do kit).

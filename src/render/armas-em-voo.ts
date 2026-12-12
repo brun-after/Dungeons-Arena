@@ -90,7 +90,7 @@ export class ArmasEmVoo {
       s.texture = propria ?? t.textura;
       s.anchor.set(0.5);
       s.position.set(pt.x, pt.y - altura);
-      // Marco 61 (D-222): o falcoeiro volta ao dono (o falcão do Aventureiro saiu).
+      // Marco 61 (D-223): o falcoeiro volta ao dono (o falcão do Aventureiro saiu).
       s.zIndex = pt.z + 1;
       s.scale.set(propria ? ESCALA*Math.max(t.textura.width,t.textura.height)/propria.width : ESCALA);
       if (DE_PONTA.has(modelo)) {

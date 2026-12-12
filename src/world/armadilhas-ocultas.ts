@@ -35,7 +35,7 @@ export function revelarArmadilhas(estado: EstadoJogo, ctx: ContextoSimulacao, sa
     const raio = vista ? Math.max(ctx.balance.armadilhas.vistaRaio, raioDeRevelar(e.atributos, ctx.balance)) : raioDeRevelar(e.atributos, ctx.balance);
     // Marco 18 (D-069): o Elmo Lendário revela mais.
     const chance = vista ? 1 : Math.min(1, (chanceDeRevelarPct(e.atributos, ctx.balance) * (1 + passivosDe(ctx, e).revelarPct / 100)) / 100);
-    // Marco 61 (D-222): a procura é do próprio corpo (o falcão do Aventureiro, que procurava junto, saiu).
+    // Marco 61 (D-223): a procura é do próprio corpo (o falcão do Aventureiro, que procurava junto, saiu).
     const origens = [celulaOcupada(e)];
     for (const a of estado.armadilhas) {
       if (a.reveladaPara.includes(e.id) || origens.every((o) => chebyshev(o, a) > raio) || !ameaca(ctx, a, e)) continue;

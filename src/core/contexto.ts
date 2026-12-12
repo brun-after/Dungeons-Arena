@@ -27,7 +27,7 @@ import type { RegrasPoderBase } from '../combat/poder-base';
 import type { RegrasVinculo } from '../progression/vinculo';
 import type { RegrasDosAndares } from '../mundo/andares';
 /** Marco 24 (24/10/2026, D-094): os momentos de cada classe que enchem o medidor da ultimate (balance.ultimate.classe). */
-// Marco 61 (D-222): `fera` é o golpe de animal do Druida (no lugar do falcão).
+// Marco 61 (D-223): `fera` é o golpe de animal do Druida (no lugar do falcão).
 export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'servoCaiu' | 'fera';
 
 
@@ -53,7 +53,7 @@ export interface Balance {
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */
       gritoDeFera: { baseMs: number; porNivelMs: number; maxMs: number };
       /**
-       * Marco 61 (12/12/2026, D-222): o Druida (o falcão, as feras, a marca e as cópias saíram). Na quimera, o doador
+       * Marco 61 (12/12/2026, D-223): o Druida (o falcão, as feras, a marca e as cópias saíram). Na quimera, o doador
        * vale `doadorPct` e o corpo grande leva mais dano.
        */
       druida: { quimera: { doadorPct: number; danoRecebidoPct: number } } };
@@ -411,7 +411,7 @@ export interface Balance {
     /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
     carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
-    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-222. */ garrasPct: number };
+    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-223. */ garrasPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */
     emprestimo: {
       curaAoAbaterChancePct: number;
@@ -422,10 +422,10 @@ export interface Balance {
       reanimarMs: number;
       invocacaoDuracaoPct: number;
       arcoRecargaPct: number;
-      /** Marco 61 (D-222): as garras na mão de outra classe curam um pouco do dano do golpe de perto. */
+      /** Marco 61 (D-223): as garras na mão de outra classe curam um pouco do dano do golpe de perto. */
       curaAoBaterPct: number;
     };
-    /** Marco 61 (D-222): a passiva das garras do Druida — cura pelo dano do golpe de perto e ao trocar de forma (% da vida). */
+    /** Marco 61 (D-223): a passiva das garras do Druida — cura pelo dano do golpe de perto e ao trocar de forma (% da vida). */
     garras: { curaAoBaterPct: number; curaAoTrocarPct: number };
     /** A passiva do Aventureiro, com o arremessável na mão principal. */
     aventureiro: { descontoPergaminhoPct: number; sortePergaminhoPct: number; duracaoInvocacaoPct: number; danoBasicoPct: number };
@@ -622,7 +622,7 @@ export interface Balance {
     comum: { golpesMin: number; golpesMax: number; tempoMinS: number; tempoMaxS: number };
     aguenta: { golpesMin: number; golpesMax: number };
     chefe: { tempoMinS: number; tempoMaxS: number; nivelJogador: number; nivelChefe: number };
-    /** D-188, adendo (20/11/2026): `tempoMinSPorClasse` baixa o piso de uma classe (o Aventureiro com as feras da D-188). */
+    /** D-188, adendo (20/11/2026): `tempoMinSPorClasse` baixa o piso de uma classe (nenhuma desde o Druida, D-223). */
     pvpLivre: { tempoMinS: number; tempoMaxS: number; nivel: number; tempoMinSPorClasse?: Readonly<Record<string, number>> };
     avisoUtilMinMs: number;
     grupo: { tempoMinPctDoSolo: number; tempoMaxPctDoSolo: number };

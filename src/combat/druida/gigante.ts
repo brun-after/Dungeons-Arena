@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a Forma Primordial, a ultimate do Druida (uma só para a classe, data/ultimates.json →
+// Marco 61 (12/12/2026, D-223): a Forma Primordial, a ultimate do Druida (uma só para a classe, data/ultimates.json →
 // classes.aventureiro.unica). Ao fim do espetáculo do círculo (o efeito `forma_primordial`), a forma atual vira a fera
 // primordial gigante e humanoide (o lobo, o lobisomem; o urso, o homem-urso...) por um tempo. Em humano, ele vira na
 // última forma usada (ou na da tecla 1). Gigante:

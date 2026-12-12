@@ -74,7 +74,7 @@ export const PRESETS_ARMAS: Readonly<Record<NomePresetArma, readonly Emissao[]>>
     { textura: 'faisca', quantidade: 3, vidaMs: [220, 340], velocidade: [140, 200], direcao: 'fora', gravidade: 0, escala: [1, 0.3], alpha: [0.85, 0], aditivo: true, raio: 26, cor: 0xeef6f8, forma: 'espiral', arrasto: 0.4 },
     { textura: 'fumaca', quantidade: 1, vidaMs: [380, 560], velocidade: [60, 100], direcao: 'fora', gravidade: 0, escala: [0.4, 1], alpha: [0.25, 0], aditivo: false, raio: 18, cor: 0xdfe6e9, forma: 'espiral', arrasto: 0.6 },
   ],
-  // 06/11/2026: o puff da skin Mágico: a nuvem branca que estoura e os brilhos. Marco 61 (D-222): sai na troca de forma
+  // 06/11/2026: o puff da skin Mágico: a nuvem branca que estoura e os brilhos. Marco 61 (D-223): sai na troca de forma
   // do Druida de skin Mágico, com os pombos que voam para fora (o falcão de cartola saiu com o Aventureiro antigo).
   puff_magico: [
     { textura: 'fumaca', quantidade: 12, vidaMs: [380, 620], velocidade: [30, 70], direcao: 'fora', gravidade: -12, escala: [0.6, 1.5], alpha: [0.95, 0], aditivo: false, raio: 4, cor: null, arrasto: 0.85 },

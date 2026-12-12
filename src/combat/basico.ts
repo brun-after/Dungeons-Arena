@@ -18,7 +18,7 @@ import { golpeDaForma } from './druida/formas';
 
 /** É o básico (o da mão principal ou o da secundária)? Os ganchos do básico valem para os dois. */
 export function ehBasico(e: Pick<Entidade, 'ataqueBasico' | 'armas'>, habilidadeId: string): boolean {
-  // Marco 61 (D-222): o golpe de forma do Druida da vez também é o básico (a mesma recarga e os mesmos ganchos).
+  // Marco 61 (D-223): o golpe de forma do Druida da vez também é o básico (a mesma recarga e os mesmos ganchos).
   return habilidadeId === e.ataqueBasico || habilidadeId === e.armas?.secundario || habilidadeId === e.armas?.daForma;
 }
 
@@ -39,7 +39,7 @@ export function basicoDaVez(
   alvo: EntidadeId | Celula | undefined,
   alcanceDe: (id: string) => number | null,
 ): string {
-  // Marco 61 (D-222): em forma, o básico é o golpe da forma da vez (os três do animal, ou garras, corpo e peça na quimera).
+  // Marco 61 (D-223): em forma, o básico é o golpe da forma da vez (os três do animal, ou garras, corpo e peça na quimera).
   if (habilidadeId === ator.ataqueBasico || habilidadeId === ator.armas?.daForma) {
     const daForma = golpeDaForma(ctx, ator, ator.ataqueBasico, ator.armas?.golpes ?? 0);
     if (daForma) {
@@ -125,7 +125,7 @@ export function aoUsarSkill(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
 /** Quanto a recarga do básico muda pela arma: o arco de outra classe é lento; sem o arco, o Arqueiro perde a cadência. */
 export function recargaDoBasicoPct(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): number {
   if (!ehBasico(ator, hab.id)) return 0;
-  // Marco 61 (D-222): a marca de caça do Aventureiro saiu com as feras.
+  // Marco 61 (D-223): a marca de caça do Aventureiro saiu com as feras.
   return (basicoEmprestado(ctx, ator, hab.id, 'recargaLenta') ? ctx.balance.armas.emprestimo.arcoRecargaPct : 0);
 }
 

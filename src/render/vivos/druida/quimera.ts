@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a quimera humanoide do Druida e a forma gigante da Forma Primordial. O primeiro animal
+// Marco 61 (12/12/2026, D-223): a quimera humanoide do Druida e a forma gigante da Forma Primordial. O primeiro animal
 // é o corpo (a cabeça inteira, a postura e as proporções, a pegada das garras) e o segundo doa uma peça grande. O
 // gigante é o corpo sem doador, maior. Tudo sobre o rig do Druida humano (o GLB da UAL): a postura vai nos clipes
 // (ossos.ts) e as peças se prendem aos ossos (cabecas.ts, pecas-doadas.ts). A armadura do equipamento continua onde o

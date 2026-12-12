@@ -72,7 +72,7 @@ export const textosNarrativas = {
   'narrativa.skill.dardo_arcano': 'A primeira coisa que um aprendiz acerta: um pouco de vontade solta no ar, apontada para alguém.',
   'narrativa.skill.tiro': 'Puxar, soltar, puxar de novo. O arqueiro mede a distância com a flecha.',
   'narrativa.skill.solo_amaldicoado': 'O Necromante não bate: amaldiçoa o chão sob o inimigo e deixa a terra fazer o resto.',
-  'narrativa.skill.bumerangue': 'O Aventureiro não fere com a própria mão: o golpe só aponta a presa, e o companheiro vai buscá-la.',
+  'narrativa.skill.bumerangue': 'A lâmina curva vai, corta e volta à mão de quem sabe esperar por ela.',
 
   // ----- Guerreiro.
   'narrativa.skill.redemoinho': 'Quando a roda de inimigos fecha, o Guerreiro gira a arma em volta de si e abre espaço à força.',
@@ -120,7 +120,7 @@ export const textosNarrativas = {
   'visualExtra.classe.mago': 'Na sua mão, ela é do Mago: círculos rúnicos giram em sentidos opostos sob a área e os glifos sobem.',
   'visualExtra.classe.arqueiro': 'Na sua mão, ela é do Arqueiro: as flechas caem marcando a borda e o retículo fecha no centro.',
   'visualExtra.classe.necromante': 'Na sua mão, ela é do Necromante: mãos e crânios rompem o chão e as almas sobem.',
-  'visualExtra.classe.aventureiro': 'Na sua mão, ela é do Aventureiro: as garras correm em volta e as penas caem.',
+  'visualExtra.classe.aventureiro': 'Na sua mão, ela é do Druida: raízes e runas se fecham em volta e as folhas caem.',
   'visualExtra.nucleo': 'Como toda skill de {nucleo}, ela leva o gesto do núcleo: {gesto}',
   'visualExtra.materia': 'Ela sai feita de {materia}, a matéria do elemento dela.',
   'visualNucleo.projetil': 'três centelhas em espiral fecham no ponto do acerto.',

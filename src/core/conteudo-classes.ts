@@ -75,7 +75,7 @@ function conferirUltimates(
 ): string[] {
   const erros: string[] = [];
   const pares = new Set([...ultimates.values()].map((u) => (u.par ? `${u.classe}:${chaveDoPar(u.par[0], u.par[1])}` : '')));
-  // Marco 61 (D-222): a classe com ultimate única (o Druida) não precisa de uma por par.
+  // Marco 61 (D-223): a classe com ultimate única (o Druida) não precisa de uma por par.
   const unicas = new Set([...ultimates.values()].filter((u) => !u.par).map((u) => u.classe));
   for (const c of classes.values()) {
     if (unicas.has(c.id)) continue;

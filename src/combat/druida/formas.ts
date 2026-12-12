@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): as formas do Druida. Cada skill de classe dele transforma num animal (data/druida.json):
+// Marco 61 (12/12/2026, D-223): as formas do Druida. Cada skill de classe dele transforma num animal (data/druida.json):
 //
 //   estado        | a skill A           | a skill B
 //   humano        | vira A (golpe)      | vira B (golpe)

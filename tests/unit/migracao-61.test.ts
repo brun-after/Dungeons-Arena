@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): o save do Aventureiro antigo carrega como Druida: as skills do falcão viram as formas
+// Marco 61 (12/12/2026, D-223): o save do Aventureiro antigo carrega como Druida: as skills do falcão viram as formas
 // (com a barra e o estudo), o companheiro e os campos das feras saem, e as armas e os itens da classe antiga ficam.
 import { describe, expect, it } from 'vitest';
 import { criarJogador } from '../../src/entities/fabrica';

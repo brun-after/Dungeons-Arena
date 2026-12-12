@@ -1,5 +1,5 @@
 // Marco 40 (13/11/2026, D-165): o lobo e o urso em tempo real, de peças rígidas em pivôs (como as feras de
-// tools/sprites/feras3d.ts). Marco 61 (12/12/2026, D-222): eram os companheiros do Aventureiro; agora são duas das
+// tools/sprites/feras3d.ts). Marco 61 (12/12/2026, D-223): eram os companheiros do Aventureiro; agora são duas das
 // formas do Druida (o próprio Druida transformado): sem arreio nem sela, com a marca dele acesa na testa. As outras
 // cinco formas estão em druida/animais.ts. As animações saem assadas em clipes (`assar`), para o palco em tempo real
 // (palco-vivo.ts) tocá-las como as de um GLB; a ferramenta de sprites usa as mesmas peças para o atlas de reserva.
@@ -61,7 +61,7 @@ export function em<T extends THREE.Object3D>(o: T, x: number, y: number, z: numb
 const H_LOBO = 0.6;
 
 /**
- * Marco 61 (D-222): a marca do Druida, a runa da Terra acesa na testa da forma (é ele, transformado) e as folhas presas
+ * Marco 61 (D-223): a marca do Druida, a runa da Terra acesa na testa da forma (é ele, transformado) e as folhas presas
  * no pelo. `r` é o tamanho da cabeça.
  */
 export function marcaDoDruida(cabeca: THREE.Object3D, r: number, y: number, z: number): void {

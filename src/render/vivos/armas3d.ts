@@ -594,7 +594,7 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   escudo: escudoDeGuerra,
   // --- Ombreiras e porta-frascos do Alquimista (marco 60)
   ...ARMAS_ALQUIMICAS,
-  // --- O apetrecho de garras do Druida (marco 61, D-222)
+  // --- O apetrecho de garras do Druida (marco 61, D-223)
   ...ARMAS_GARRAS,
 };
 

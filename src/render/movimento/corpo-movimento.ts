@@ -4,7 +4,7 @@
 // - o Salto de Guerra e o Salto para trás fazem o arco do pulo, com a pose de salto;
 // - a Marcha corre (a animação de corrida, não o andar acelerado);
 // - a Arremetida é a investida da espada, com o corpo cruzando o caminho quadro a quadro;
-// - (marco 61, D-222: a montaria e o voo carregado do Aventureiro saíram com as feras; o Druida se transforma);
+// - (marco 61, D-223: a montaria e o voo carregado do Aventureiro saíram com as feras; o Druida se transforma);
 // - a Forma de névoa some com o corpo do Necromante e dos servos (a nuvem de escuridão é de rastros-movimento.ts);
 // - a Chegada (D-168) balança o Arqueiro na corda, em arcos; a camuflagem tinge e apaga o corpo;
 // - quem chega de um teletransporte se materializa em vez de surgir de uma vez.

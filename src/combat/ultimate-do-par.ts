@@ -18,6 +18,6 @@ export function ultimateDe(ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Pick<Ent
   const par = parDaUltimate(e);
   const classe = e.bolsa?.classeId ?? e.classeId;
   if (!classe) return null;
-  // Marco 61 (D-222): a ultimate única da classe vale sem par na barra.
+  // Marco 61 (D-223): a ultimate única da classe vale sem par na barra.
   return par ? ultimateDoPar(ctx.conteudo.ultimates, classe, par[0], par[1]) : unicaDaClasse(ctx.conteudo.ultimates, classe);
 }

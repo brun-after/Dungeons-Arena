@@ -285,7 +285,7 @@ export class CamadaEntidades {
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
     const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
-    // Marco 61 (12/12/2026, D-222): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
+    // Marco 61 (12/12/2026, D-223): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
     // e o gigante ficam no atlas humano quando não há o 3D.
     if (nome === 'aventureiro' && e.formaCorpo && !e.formaDoador && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
     return nome ? { modelo: nome } : null;
@@ -322,7 +322,7 @@ export class CamadaEntidades {
       // 03/11/2026: o atlas do dragão já tem porte próprio; não somar o aumento genérico de boss.
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const escala = porte ? porte.altura/ctx.balance.dragoes.alturaMin : (e.arquetipo === 'boss' ? 1.35 : 1) * escalaDoNivel(e); // D-135: o porte do nível.
-      // Marco 61 (D-222): a Forma Primordial do Druida deixa a forma gigante.
+      // Marco 61 (D-223): a Forma Primordial do Druida deixa a forma gigante.
       m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? ctx.conteudo.druida.primordial.escala : 1);
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
       // Marco 26 (D-104): o rumo é o quanto a posição contínua andou desde o último quadro.

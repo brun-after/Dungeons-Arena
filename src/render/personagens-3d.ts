@@ -78,7 +78,7 @@ export function armaDe(modelo: string): { url: Promise<string>; medidas: Entrada
 export const existeAtlas = (nome: string): boolean => Object.hasOwn(CAT, nome);
 
 /** Há modelo 3D para a arma? */
-// Marco 61 (D-222): o apetrecho de garras só existe em tempo real (o atlas não o tem).
+// Marco 61 (D-223): o apetrecho de garras só existe em tempo real (o atlas não o tem).
 export const existeArma3d = (modelo: string): boolean => Object.hasOwn(CAT_ARMAS, modelo) || DESENHOS_DE_GARRAS.has(modelo);
 
 /** As medidas do atlas em px (o quadro, a âncora dos pés e a primeira coluna de cada estado). */

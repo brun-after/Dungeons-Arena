@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a frente do rig do Druida na pose de repouso. Ela não é o +z do mundo (a raiz vem
+// Marco 61 (12/12/2026, D-223): a frente do rig do Druida na pose de repouso. Ela não é o +z do mundo (a raiz vem
 // girada do GLB): sai dos pés (do tornozelo para a ponta), no plano do chão. As peças das quimeras são feitas com a
 // frente em +z e giradas por ela.
 

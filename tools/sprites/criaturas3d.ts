@@ -14,7 +14,7 @@ export interface Criatura {
   animar(estado: Estado, f: number): void;
 }
 
-// Marco 40 (13/11/2026, D-165): as feras saem das mesmas peças do 3D em tempo real. Marco 61 (D-222): as sete formas
+// Marco 40 (13/11/2026, D-165): as feras saem das mesmas peças do 3D em tempo real. Marco 61 (D-223): as sete formas
 // do Druida (`forma_<animal>`), reserva do 3D em tempo real.
 // Marco 45 (16/11/2026, D-182): as criaturas de Filo de geometria (src/render/vivos/filo); o slime e a aranha antigos saíram.
 const CRIATURAS: Readonly<Record<string, () => Criatura>> = { lobo, falcao, cartola, cartola_magica: cartolaMagica, pombo, forma_lobo: loboDruida, forma_urso: ursoDruida, forma_falcao: falcaoDruida, forma_sapo: sapoDruida, forma_tatu: tatuDruida, forma_revoada: revoadaDruida, forma_cervo: cervoDruida, ...CRIATURAS_FILO };

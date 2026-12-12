@@ -101,7 +101,7 @@ export function aplicarInstantaneoNovo(
       break;
     }
     case 'forma_primordial':
-      // Marco 61 (12/12/2026, D-222): a ultimate do Druida desperta a fera gigante.
+      // Marco 61 (12/12/2026, D-223): a ultimate do Druida desperta a fera gigante.
       despertarPrimordial(estado, ctx, alvo, ef.duracaoMs, saida);
       break;
     case 'grito_de_fera':

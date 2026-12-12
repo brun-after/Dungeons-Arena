@@ -5,7 +5,7 @@
 export const textosMovimento = {
   'recusa.movimento': 'O movimento não deixa agora',
   'movimento.titulo': 'Movimento',
-  // Marco 61 (12/12/2026, D-222): a Forma Primordial e o grito de fera; as formas do Druida no registro.
+  // Marco 61 (12/12/2026, D-223): a Forma Primordial e o grito de fera; as formas do Druida no registro.
   'efeito.forma_primordial': 'Forma Primordial',
   'desc.efeito.forma_primordial': 'A forma atual vira a fera primordial gigante por um tempo',
   'efeito.grito_de_fera': 'Grito de fera',
@@ -36,6 +36,21 @@ export const textosMovimento = {
   'druida.epiteto.tatu': 'couraçado',
   'druida.epiteto.revoada': 'de manto negro',
   'druida.epiteto.cervo': 'de galhada',
+  // O epíteto concorda com o nome do corpo (a Harpia é feminina).
+  'druida.quimera.falcao.genero': 'f',
+  'druida.quimera.lobo.genero': 'm',
+  'druida.quimera.urso.genero': 'm',
+  'druida.quimera.sapo.genero': 'm',
+  'druida.quimera.tatu.genero': 'm',
+  'druida.quimera.revoada.genero': 'm',
+  'druida.quimera.cervo.genero': 'm',
+  'druida.epiteto.falcao.f': 'alada',
+  'druida.epiteto.lobo.f': 'de crina',
+  'druida.epiteto.urso.f': 'de braço de urso',
+  'druida.epiteto.sapo.f': 'saltadora',
+  'druida.epiteto.tatu.f': 'couraçada',
+  'druida.epiteto.revoada.f': 'de manto negro',
+  'druida.epiteto.cervo.f': 'de galhada',
   'druida.primordial': '{nome} primordial',
   'hud.forma': 'Forma: {nome}',
   'movimento.disparada': 'Disparada',

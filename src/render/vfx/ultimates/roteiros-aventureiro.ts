@@ -1,4 +1,4 @@
-// O roteiro da Forma Primordial, a ultimate única do Druida (marco 61, 12/12/2026, D-222; antes, as 21 do Aventureiro
+// O roteiro da Forma Primordial, a ultimate única do Druida (marco 61, 12/12/2026, D-223; antes, as 21 do Aventureiro
 // do marco 59). O círculo é o de pedras de pé (circulo.ts); aqui, a matéria do animal que vai crescer sobe em espiral
 // em volta de quem conjura, a terra racha e brota em coroa, e no lançamento a fera desperta com um estouro e o gesto
 // dela: o lobo arranha o chão em volta, o urso abre fendas, o falcão mergulha, o sapo chove lama, o tatu ergue placas,

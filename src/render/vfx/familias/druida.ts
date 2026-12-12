@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): os efeitos do Druida, feitos à mão por golpe (o efeito segue a narrativa de cada um):
+// Marco 61 (12/12/2026, D-223): os efeitos do Druida, feitos à mão por golpe (o efeito segue a narrativa de cada um):
 // - a entrada de cada forma (o corpo que muda e o golpe que vem junto): o falcão mergulha em penas, o lobo deixa o
 //   risco do bote, o urso racha o chão em volta, o sapo estica a língua, o tatu rola levantando terra, a revoada se
 //   abre em corvos e o cervo floresce sob os aliados;

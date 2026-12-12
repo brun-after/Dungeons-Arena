@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a passiva das garras, a família de arma do Druida (data/armas.json). O apetrecho de
+// Marco 61 (12/12/2026, D-223): a passiva das garras, a família de arma do Druida (data/armas.json). O apetrecho de
 // garras deixa o Druida de corpo a corpo mesmo em humano e o cura: uma fração do dano de cada golpe de perto que ele
 // dá e uma fração da vida a cada troca de forma. Sem as garras na mão, a cura cai (`semFamiliaridade.garrasPct`); na
 // mão de outra classe, só a cura ao bater, menor (o empréstimo `curaAoBater`). Números em balance.armas. Puro.

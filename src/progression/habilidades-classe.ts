@@ -53,7 +53,7 @@ function tirarSkillsQueSairam(ctx: Ctx, bolsa: Bolsa): void {
 }
 
 /**
- * Marco 61 (12/12/2026, D-222): a skill de classe trocada por outra (`classes.json`, campo `renomeadas`; as do falcão
+ * Marco 61 (12/12/2026, D-223): a skill de classe trocada por outra (`classes.json`, campo `renomeadas`; as do falcão
  * viraram as formas do Druida) passa à nova nas conhecidas, na barra, nas liberadas e no estudo. O rank de classe vem
  * do nível (`sincronizarRanksDeClasse`), e quem já tinha a nova fica com uma só. Idempotente.
  */

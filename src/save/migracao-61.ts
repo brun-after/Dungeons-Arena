@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): o Aventureiro virou o Druida. A migração 33 › 34 tira do save o que era das feras: o
+// Marco 61 (12/12/2026, D-223): o Aventureiro virou o Druida. A migração 33 › 34 tira do save o que era das feras: o
 // companheiro em campo (a invocação `companheiro`), os campos da fera e da caça na entidade, o `pet` da bolsa e o modo
 // montado do movimento. As skills de classe antigas viram as formas pela normalização da classe (`classes.json`, campo
 // `renomeadas`, em progression/habilidades-classe.ts), que vale também para as fichas que chegam ao servidor. Armas e

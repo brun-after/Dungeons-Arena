@@ -18,7 +18,7 @@ export const TIPOS_SINTONIA = [
   'mortoAplica', 'mortoCaiSeta', 'curaGeralNosMortos', 'mortoCaiExplode', 'mortoVida', 'mortoEsquiva', 'mortoCaiCura',
   'mortoAterroriza', 'mortoAtira', 'estadoDobraEm', 'retornoDoServo', 'mortoInamovivel',
   // Aventureiro
-  // Marco 61 (D-222): o Druida em forma (o que era do falcão).
+  // Marco 61 (D-223): o Druida em forma (o que era do falcão).
   'feraGolpeiaComGeral', 'escudoNaFera', 'habilidadeAplica', 'feraCritico', 'habilidadeCuraAliados', 'feraGuardia',
   // Alquimista (marco 60, D-215): os círculos (combat/circulos/)
   'circuloAplica', 'circuloPeso', 'circuloDuracao', 'circuloCuraAliados', 'circuloEscudoAliados',

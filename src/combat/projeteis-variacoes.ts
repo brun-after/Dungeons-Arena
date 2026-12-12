@@ -105,7 +105,7 @@ function virarPara(p: Projetil, tx: number, ty: number, graus: number): void {
 function destinoDaVolta(estado: EstadoJogo, p: Projetil): { x: number; y: number } | null {
   const dono = buscarEntidade(estado, p.donoId);
   if (!dono || !vivo(dono)) return null;
-  // Marco 61 (D-222): sem o falcão do Aventureiro, o que voltava para ele volta para o dono.
+  // Marco 61 (D-223): sem o falcão do Aventureiro, o que voltava para ele volta para o dono.
   return { x: dono.x, y: dono.y };
 }
 

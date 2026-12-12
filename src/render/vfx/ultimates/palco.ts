@@ -50,7 +50,7 @@ export interface PalcoUltimate {
   plano: PlanoCirculo;
   onde: LugarCirculo;
   reduzido: boolean;
-  /** Marco 61 (D-222): o animal que a Forma Primordial do Druida deixa gigante (e o doador da quimera); null fora dela. */
+  /** Marco 61 (D-223): o animal que a Forma Primordial do Druida deixa gigante (e o doador da quimera); null fora dela. */
   forma: { corpo: Animal; doador: Animal | null } | null;
 }
 

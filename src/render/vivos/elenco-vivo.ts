@@ -145,7 +145,7 @@ export class ElencoVivo {
   }
 
   private montarBase(nome: string, classe: Classe, modelo: THREE.Object3D, brutas: THREE.AnimationClip[]): Base {
-    // Marco 61 (D-222): a postura da quimera do Druida vai nos clipes antes de tudo (as peças assentam nela).
+    // Marco 61 (D-223): a postura da quimera do Druida vai nos clipes antes de tudo (as peças assentam nela).
     const postura = classe.postura;
     const animacoes = postura ? brutas.map((c) => ajustarClipe(c, postura)) : brutas;
     const clipes = new Map(animacoes.map((c) => [c.name, /^(Sword|Melee|Punch|Shield|TreeChopping|OverhandThrow)/.test(c.name) ? noLugar(c) : c]));

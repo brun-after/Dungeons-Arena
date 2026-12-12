@@ -1,5 +1,5 @@
 // Marco 40 (D-164): o estado do movimento da classe na entidade (o modo em curso, as cargas, os círculos). Separado de
-// entidade.ts (o limite de linhas por arquivo). Marco 61 (12/12/2026, D-222): o fôlego, a montaria, o Arremesso, a
+// entidade.ts (o limite de linhas por arquivo). Marco 61 (12/12/2026, D-223): o fôlego, a montaria, o Arremesso, a
 // Contenção e o Revezamento das feras do Aventureiro saíram com elas (o Druida se transforma).
 
 import type { PontaElemental } from '../progression/vinculo';
@@ -23,11 +23,11 @@ export interface ModoDeMovimento {
   semBuff?: boolean;
   /** Marco 40 (14/11/2026, D-168): a ponta do eneágono que o modo leva, a partir do marco elemental da mecânica. */
   ponta?: PontaElemental;
-  /** D-222: a forma em que o Druida usou o movimento (o ajuste dela vale até o fim). */
+  /** D-223: a forma em que o Druida usou o movimento (o ajuste dela vale até o fim). */
   forma?: import('../combat/druida/dados').Animal;
-  /** D-222: a Disparada do Druida na forma que atravessa corpos (o falcão, a bola do tatu). */
+  /** D-223: a Disparada do Druida na forma que atravessa corpos (o falcão, a bola do tatu). */
   atravessa?: boolean;
-  /** D-222: quem a Disparada do tatu já atropelou (uma vez cada). */
+  /** D-223: quem a Disparada do tatu já atropelou (uma vez cada). */
   atingidos?: string[];
   /** Marco 60 (05/12/2026, D-215): o deslize no mercúrio do Caminho de Prata (a tirolesa sem corda, rente ao chão). */
   prata?: boolean;

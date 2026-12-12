@@ -170,7 +170,7 @@ describe('movimento da classe: o que cada mecânica faz (D-168)', () => {
     expect(c.eventos.some((e) => e.t === 'acaoIniciada' && e.atorId === 'j')).toBe(true);
   });
 
-  // Marco 61 (D-222): no nível 30, a Disparada do Druida leva a ponta do eneágono dele (a terra, a padrão).
+  // Marco 61 (D-223): no nível 30, a Disparada do Druida leva a ponta do eneágono dele (a terra, a padrão).
   it('no nível 30, a Disparada do Druida leva a ponta dele', () => {
     const c = cena('aventureiro', 30);
     c.passo([{ t: 'movimentoClasse' }]);

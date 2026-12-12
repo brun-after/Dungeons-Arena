@@ -43,7 +43,7 @@ function cena(classe: string, nivel = 1, ctx: ContextoSimulacao = padrao, x = 2,
 }
 
 describe('correções do movimento (D-170)', () => {
-  // Marco 61 (D-222): a caça marcada saiu com as feras; o sapo do Druida luta e nada sem perder o passo.
+  // Marco 61 (D-223): a caça marcada saiu com as feras; o sapo do Druida luta e nada sem perder o passo.
   it('o sapo do Druida nada sem perder o passo (os outros, sim)', () => {
     const c = cena('aventureiro', 10);
     expect(fatorNaAgua(padrao, c.j, undefined)).toBe(padrao.balance.movimento.nadoMult);

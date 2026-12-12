@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): as formas do Druida (o id técnico continua `aventureiro`): a skill de classe transforma,
+// Marco 61 (12/12/2026, D-223): as formas do Druida (o id técnico continua `aventureiro`): a skill de classe transforma,
 // a segunda ativação desfaz, a outra skill sem desfazer faz a quimera (a ordem importa), a recarga começa na saída, o
 // básico muda com a forma, as garras curam, e a Forma Primordial deixa a forma gigante.
 import { describe, expect, it } from 'vitest';
@@ -31,7 +31,7 @@ function cena() {
   return { ctx, estado, j, eventos, tick, esperar };
 }
 
-describe('formas do Druida (D-222)', () => {
+describe('formas do Druida (D-223)', () => {
   it('a classe é o Druida, com o lobo e o urso de início e as garras na mão', () => {
     const c = obter(CONTEUDO.classes.get('aventureiro'));
     expect(c.nome).toBe('Druida');

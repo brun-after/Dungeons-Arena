@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): as cabeças das quimeras e dos gigantes do Druida. A cabeça inteira é a do animal que
+// Marco 61 (12/12/2026, D-223): as cabeças das quimeras e dos gigantes do Druida. A cabeça inteira é a do animal que
 // é o corpo: maior que a humana e por cima dela (a humana fica dentro), presa ao osso da cabeça para acompanhar o olhar
 // da animação. Medidas em metros do rig, com o osso `Head` na base do crânio, o alto para +y e a frente para +z. Todas
 // levam a marca do Druida acesa na testa.

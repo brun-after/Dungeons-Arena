@@ -95,7 +95,7 @@ export const MECANICAS = {
     suporte: [{ t: 'suporteHerdaEncarnacao' }],
   },
   aventureiro: {
-    // Marco 61 (D-222): o Druida em forma (`forma`: a entrada; `fera`: os golpes de animal; `garras`: a cura delas).
+    // Marco 61 (D-223): o Druida em forma (`forma`: a entrada; `fera`: os golpes de animal; `garras`: a cura delas).
     tecnica: [{ t: 'feraGolpeiaComGeral', familia: 'tecnica', pct: 40, dobra: true }],
     arcana: [
       { t: 'feraGolpeiaComGeral', habilidade: 'seta_arcana', pct: 30, dobra: true },

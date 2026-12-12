@@ -12,7 +12,7 @@ import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
 
 describe('animações das habilidades de classe', () => {
-  // Marco 61 (12/12/2026, D-222): cada forma do Druida tem o gesto dela, e cada golpe do animal o seu.
+  // Marco 61 (12/12/2026, D-223): cada forma do Druida tem o gesto dela, e cada golpe do animal o seu.
   it.each(['falcao', 'lobo', 'urso', 'sapo', 'tatu', 'revoada', 'cervo'])('a forma %s compila o gesto da entrada e o dos três golpes', (animal) => {
     expect(resolverHabilidade(ctx, `forma_${animal}`)?.visual?.assinatura).toBe(`forma_${animal}`);
     for (const n of [1, 2, 3]) expect(resolverHabilidade(ctx, `fera_${animal}_${n}`)?.visual?.assinatura).toBe(`fera_${animal}_${n}`);

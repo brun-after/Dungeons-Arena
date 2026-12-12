@@ -21,7 +21,7 @@ export interface PedidoDoPalco {
   estilos: readonly EstiloNoPalco[];
   /** A cor da skill (só vale sem runa). */
   cor: number;
-  /** Marco 61 (D-222): o animal que a Forma Primordial do Druida deixa gigante (e o doador da quimera). */
+  /** Marco 61 (D-223): o animal que a Forma Primordial do Druida deixa gigante (e o doador da quimera). */
   forma?: { corpo: Animal; doador: Animal | null } | null;
 }
 

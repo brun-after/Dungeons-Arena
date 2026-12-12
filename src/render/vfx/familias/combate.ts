@@ -310,7 +310,7 @@ export const COMBATE = {
     },
   },
 
-  // ===================== Falcão (marco 61, D-222: as do falcão do Aventureiro saíram; as formas estão em druida.ts)
+  // ===================== Falcão (marco 61, D-223: as do falcão do Aventureiro saíram; as formas estão em druida.ts)
   /** Presa dupla: duas mordidas cruzadas, uma de cada lado. */
   presa_dupla: {
     familia: 'falcao',

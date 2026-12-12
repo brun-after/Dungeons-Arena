@@ -1,6 +1,6 @@
 # Dungeons Dimensions: guia para quem trabalha no código
 
-**Versão:** 0.31 · **Data:** 12/12/2026
+**Versão:** 0.32 · **Data:** 12/12/2026
 
 A especificação normativa é [`docs/PROMPT-PROJETO-v4.0.md`](docs/PROMPT-PROJETO-v4.0.md). Leia a Parte 1
 antes de decisões técnicas. Divergências vão para [`docs/DECISOES.md`](docs/DECISOES.md), com justificativa.
@@ -97,6 +97,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   mínimo `balance.ultimate.duracaoMinMs` e `imuneMs` sem dano; o visual é o círculo e o roteiro de
   `render/vfx/ultimates/`. Os dados saem de `tools/ultimates/` (`node tools/ultimates/main.mjs .`).
   A fusão segue a mesma filosofia: uma parte conduz e a outra doa (`combat/fusao/doacoes.ts`), nunca a soma.
+  Exceção: a classe sem par (o Druida, D-223) tem uma ultimate só, sem `par`, achada por `unicaDaClasse`.
 - **Círculos do Alquimista** (marco 60, D-215): o círculo é dado da skill (`skills.json → circulo`) e roda em
   `combat/circulos/`; alimentar passa por `aoLancarNoCirculo` e pela fila `pendentes`, nunca por `if` de skill no
   golpe. O círculo como alvo vem do comando `selecionarAlvo.circulo`; os números ficam em `balance.circulosAlquimicos`.
@@ -117,6 +118,12 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   (`node tools/sprites/golpes-extras.mjs`, nunca regravar os modelos com eles); o rastro da lâmina é
   `cena3d/rastro-da-lamina.ts` e o arco no atlas, `render/arco-do-golpe.ts`. Alcance de regra que a tela mostra como
   anel mede pela posição do corpo (`px`/`py`), não pela célula; o que se desenha no chão usa `centroNoChao`.
+- **Formas do Druida** (marco 61, D-223): o Aventureiro é o Druida (o id `aventureiro` fica). A forma é o estado
+  `formaCorpo`/`formaDoador` da entidade, mudada só por `combat/druida/formas.ts`; o animal de uma skill, os golpes, os
+  ajustes, o movimento por forma e o gigante vêm de `druida.json` (`conteudo.druida`), nunca `if` por animal. A ordem
+  importa: o corpo conduz e o doador doa (`balance.ajustesClasses.aventureiro.druida`). Na tela, a chave do modelo é de
+  `render/vivos/druida/modelo-da-forma.ts`, e a quimera se monta em `render/vivos/druida/` (conferir em `?bench=druida`).
+  Guia em docs/DRUIDA.md.
 - **Clone explícito** do estado (sem ida e volta por JSON); estado só com dados.
 - TypeScript estrito, sem `any`, até 800 linhas por arquivo, sem globais, HTML sempre escapado.
 - Textos de interface no dicionário `src/i18n/`.

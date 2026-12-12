@@ -134,7 +134,7 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     else if (ev.fase === 'perdeu') hud.registrar(t('movimento.log.perdeu', { nome: nomeMov }), true);
     else if (ev.fase === 'recusado') hud.registrar(t(`movimento.recusa.${ev.motivo ?? 'recarga'}` as ChaveTexto), true);
   });
-  // Marco 61 (D-222): o Druida trocou de forma (o nome da forma ou da quimera no registro).
+  // Marco 61 (D-223): o Druida trocou de forma (o nome da forma ou da quimera no registro).
   bus.on('formaMudou', (ev) => {
     if (ev.id !== idLocal) return;
     const nomeDe = (a: string) => t(`druida.animal.${a}` as ChaveTexto);

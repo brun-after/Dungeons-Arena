@@ -180,7 +180,7 @@ export function ult(classe, par, d) {
     return { ...BASE, conjuracaoMs, ...resto, icone, tipoAtaque: d.ataque ?? ataqueDa(classe), tags, nome: `${d.nome} (${nome})`, papel: e.papel ?? 'dano', visual: visual(d.cor, 'golpe'), interna: true, ...(marcos && { marcos }) };
   });
   ULTS.push({
-    // Marco 61 (D-222): sem par, a ultimate é a única da classe (a Forma Primordial do Druida).
+    // Marco 61 (D-223): sem par, a ultimate é a única da classe (a Forma Primordial do Druida).
     meta: { id, classe, ...(par ? { par } : { unica: true }), nome: d.nome, texto: d.texto, circulo: { plano: d.plano, onde: d.onde } },
     defs: [principal, ...defsEtapas],
     textos: { narrativa: d.narrativa, visual: d.visual, doa: d.doa },

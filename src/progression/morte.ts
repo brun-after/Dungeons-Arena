@@ -157,7 +157,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       null,
     );
     e.morto = true;
-    voltarAHumano(e); // Marco 61 (D-222): o Druida morre (e renasce) em humano.
+    voltarAHumano(e); // Marco 61 (D-223): o Druida morre (e renasce) em humano.
     // 09/11/2026 (D-144): a morte limpa sempre a perseguição (antes ela seguia depois do renascimento).
     esquecerPerseguidores(estado, e);
     delete e.concentracaoArcana;

@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): a postura e as proporções das quimeras do Druida. O rig é o do Druida humano (o GLB
+// Marco 61 (12/12/2026, D-223): a postura e as proporções das quimeras do Druida. O rig é o do Druida humano (o GLB
 // da UAL); cada clipe ganha, por osso, um giro a mais no espaço local do osso (depois da animação) e uma escala, e a
 // bacia desce quando as pernas se dobram (o sapo agachado). No rig, cada osso corre ao longo do Y local e o X é o eixo
 // do lado: girar a coluna em +X a inclina para a frente; a coxa em -X vai para a frente, a canela em +X dobra o joelho.

@@ -296,7 +296,7 @@ export const RECEITAS: Receita[] = [
   },
   // Os bichos: geometria feita na ferramenta (criaturas3d.ts, feras3d.ts), animada por rotação e deformação.
   { nome: 'lobo', corpo: 'proc:lobo', altura: 0.78, animacoes: null, exposicao: 1.3, quadro: { largura: 1.8, altura: 1.6, baixo: 0.5 } },
-  // Marco 61 (12/12/2026, D-222): as sete formas animais do Druida (src/render/vivos/feras-vivas.ts e druida/animais.ts),
+  // Marco 61 (12/12/2026, D-223): as sete formas animais do Druida (src/render/vivos/feras-vivas.ts e druida/animais.ts),
   // reserva do 3D em tempo real (no lugar do lobo e do urso companheiros do marco 40).
   { nome: 'forma_lobo', corpo: 'proc:forma_lobo', altura: 0.95, animacoes: null, exposicao: 1.3, quadro: { largura: 2, altura: 1.8, baixo: 0.6 } },
   { nome: 'forma_urso', corpo: 'proc:forma_urso', altura: 1.2, animacoes: null, exposicao: 1.3, quadro: { largura: 2.4, altura: 2.2, baixo: 0.7 } },

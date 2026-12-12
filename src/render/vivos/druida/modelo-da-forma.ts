@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): o modelo em tempo real do Druida pela forma em que ele está: o animal puro
+// Marco 61 (12/12/2026, D-223): o modelo em tempo real do Druida pela forma em que ele está: o animal puro
 // (`forma:<animal>`, de geometria, sem equipamento), a quimera humanoide (`quimera:<corpo>:<doador>`) e, na Forma
 // Primordial, a forma humanoide e gigante (a quimera sem doador, ou com ele, maior). Só lê o estado.
 

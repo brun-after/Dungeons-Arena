@@ -139,7 +139,7 @@ export interface OpcoesEfeitos {
   comum?: (habilidadeId: string) => { nucleo: string; trocar: boolean } | null;
   /** D-174 (14/11/2026): o estilo mais forte e a afinidade dominante de quem lança (render/perfil-visual.ts). */
   perfilVisual?: (atorId: string) => PerfilVisual | null;
-  /** Marco 61 (D-222): o animal que a Forma Primordial de quem lança deixa gigante (combat/druida/gigante.ts). */
+  /** Marco 61 (D-223): o animal que a Forma Primordial de quem lança deixa gigante (combat/druida/gigante.ts). */
   formaPrimordial?: (e: Entidade) => Animal | null;
 }
 
@@ -200,7 +200,7 @@ export class EfeitosDeHabilidade {
     });
     bus.on('acaoIniciada', (ev) => {
       const h = this.o.habilidades(ev.chave);
-      // Marco 61 (D-222): toda habilidade parte de quem a lança (o falcão do Aventureiro saiu com o Druida).
+      // Marco 61 (D-223): toda habilidade parte de quem a lança (o falcão do Aventureiro saiu com o Druida).
       const lancador = ev.atorId;
       const ator = pos(lancador);
       if (this.skillDaAcao.size > 64) this.skillDaAcao.clear();
@@ -219,7 +219,7 @@ export class EfeitosDeHabilidade {
         const st = estado();
         const quem = st.entidades.find((e) => e.id === ev.atorId);
         const alq = quem?.alquimia;
-        // Marco 61 (D-222): a Forma Primordial cresce o animal da forma (ou o que a ultimate vai despertar).
+        // Marco 61 (D-223): a Forma Primordial cresce o animal da forma (ou o que a ultimate vai despertar).
         const corpo = quem ? (this.o.formaPrimordial?.(quem) ?? null) : null;
         const forma = corpo && quem ? { corpo, doador: quem.formaCorpo ? (quem.formaDoador ?? null) : null } : null;
         const noCirculo = alq?.ultimateNoCirculo !== undefined || (st.circulos?.some((c) => c.id === alq?.alvoCirculo && c.x === ev.alvoX && c.y === ev.alvoY) ?? false);

@@ -24,7 +24,7 @@ export interface Ultimate {
   classe: string;
   /**
    * As duas skills de classe do par, na ordem do catálogo (a barra pode ter as duas em qualquer ordem). Marco 61
-   * (12/12/2026, D-222): null na ultimate única da classe (a Forma Primordial do Druida), que vale com qualquer par.
+   * (12/12/2026, D-223): null na ultimate única da classe (a Forma Primordial do Druida), que vale com qualquer par.
    */
   par: readonly [string, string] | null;
   nome: string;
@@ -105,7 +105,7 @@ export function ultimateDoPar(ultimates: ReadonlyMap<string, Ultimate>, classe: 
   return unicaDaClasse(ultimates, classe);
 }
 
-/** D-222: a ultimate única da classe (sem par), se ela tem uma. */
+/** D-223: a ultimate única da classe (sem par), se ela tem uma. */
 export function unicaDaClasse(ultimates: ReadonlyMap<string, Ultimate>, classe: string): Ultimate | null {
   for (const u of ultimates.values()) if (u.classe === classe && !u.par) return u;
   return null;

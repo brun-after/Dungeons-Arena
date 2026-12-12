@@ -10,7 +10,7 @@
 // substitui o Piscar; a Âncora tem duas ativações (o totem; a volta, com o eco a partir do 30); o Posto tem duas ativações (deixa o servo no ponto, depois troca); os marcos elementais levam a
 // ponta do eneágono de quem usa (movimento-extras.ts); a névoa leva todos os servos em anel; o companheiro do
 // Aventureiro precisa estar perto para montar e fica onde a viagem acabar.
-// Marco 61 (12/12/2026, D-222): o Aventureiro vira o Druida, de movimentos simples e fixos (a Disparada no Shift, o
+// Marco 61 (12/12/2026, D-223): o Aventureiro vira o Druida, de movimentos simples e fixos (a Disparada no Shift, o
 // Salto e a Esquiva), iguais em humano e em qualquer forma; a forma muda a animação e no máximo um ajuste
 // (combat/druida/movimento-forma.ts). A montaria, a troca, o Chamado e os golpes das feras (D-188) saíram com elas.
 
@@ -79,7 +79,7 @@ const modo = (e: Entidade): ModoDeMovimento | undefined => e.movimentoClasse?.mo
 /** Voando ou no meio do salto: fora do alcance do que está no chão (armadilhas, rastros, campos, golpes de perto). */
 export const noAr = (e: Entidade): boolean => modo(e)?.tipo === 'voo' || modo(e)?.tipo === 'salto';
 /** Quem atravessa os corpos (a tirolesa, a névoa, o salto). */
-export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? '') || modo(e)?.atravessa === true; // D-215: o Véu escorre; D-222: a Disparada do falcão e do tatu
+export const atravessaCorpos = (e: Entidade): boolean => ['tirolesa', 'nevoa', 'salto', 'vestido'].includes(modo(e)?.tipo ?? '') || modo(e)?.atravessa === true; // D-215: o Véu escorre; D-223: a Disparada do falcão e do tatu
 export const naTirolesa = (e: Entidade): boolean => modo(e)?.tipo === 'tirolesa';
 export const noSalto = (e: Entidade): boolean => modo(e)?.tipo === 'salto';
 
@@ -131,7 +131,7 @@ export function fimDoSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
   const forma = modo(e)?.forma;
   terminar(estado, ctx, e, saida);
   const s = ctx.balance.movimentoClasse.salto;
-  // D-222: a queda do Druida na forma (o tremor do urso, o bote do lobo, as flores do cervo).
+  // D-223: a queda do Druida na forma (o tremor do urso, o bote do lobo, as flores do cervo).
   const raio = quedaDaForma(estado, ctx, e, forma, s.raio, saida);
   for (const o of estado.entidades) {
     if (o === e || !vivo(o) || chebyshev(o, e) > raio || !podeFerir(e, o, ctx.modo)) continue;
@@ -286,7 +286,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
       const tipo = m.tipo;
       const duracao = duracaoDaViagem(estado, ctx, e, alcance);
-      // D-222: a Disparada do Druida leva o ajuste da forma (o bônus a mais, atravessar corpos, o estado em si).
+      // D-223: a Disparada do Druida leva o ajuste da forma (o bônus a mais, atravessar corpos, o estado em si).
       const daForma = m.forma === 'disparada' ? iniciarDisparada(estado, ctx, e, saida) : {};
       iniciar(tipo, { ateTick: tick + duracao, ...(m.pesada && { pesada: true }), ...daForma });
       // D-170: a névoa leva a cor da afinidade no rastro (só desenho).
@@ -315,7 +315,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     case 'salto': {
       // A queda mais longe que cabe (passa por cima do que houver no meio).
       let destino: { x: number; y: number } | null = null;
-      // D-222: o Salto do Druida na forma (mais longe, por cima do desnível alto, ou o teleporte da revoada).
+      // D-223: o Salto do Druida na forma (mais longe, por cima do desnível alto, ou o teleporte da revoada).
       const sf = m.forma === 'salto' ? movimentoDaForma(ctx, e)?.salto : undefined;
       // Marco 42 (15/11/2026, D-176): o salto passa o muro baixo, não o alto nem a montanha (a reta para antes).
       const longe = (sf ? alcanceDoSalto(ctx, e, alcance) : alcance) + extensao;
@@ -355,7 +355,7 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
       e.invisivelAteTick = Math.max(e.invisivelAteTick, tick + ticksDe(p.duracaoMs));
       return;
     case 'esquiva': {
-      // D-222: a Esquiva do Druida: um desvio curto no rumo pedido e um instante sem dano (a forma pode alongar).
+      // D-223: a Esquiva do Druida: um desvio curto no rumo pedido e um instante sem dano (a forma pode alongar).
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
       const { x, y } = e;
       if (!avancar(estado, ctx, e, aFrente(e, r, alcance), alcance)) { recusar('bloqueado'); return; }
@@ -492,7 +492,7 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
       if (!m.semBuff && tick % ticksDe(NEVOA_PULSO_MS) === 0) protegerNaNevoa(estado, ctx, e, saida);
       levarServosNaNevoa(estado, ctx, e, velocidadeDeViagem(e, estado, ctx));
     }
-    // D-222: o que a Disparada do Druida faz pelo caminho (a bola do tatu, os aliados do cervo).
+    // D-223: o que a Disparada do Druida faz pelo caminho (a bola do tatu, os aliados do cervo).
     if (m.tipo === 'marcha' && m.forma) processarDisparada(estado, ctx, e, m, saida);
   }
 }
@@ -539,7 +539,7 @@ export function fatorDeVelocidade(ctx: ContextoSimulacao, e: Entidade): number {
   if (m.tipo === 'camuflado') return 1 - (m.lentidaoPct ?? 0) / 100;
   if (m.semBuff || !VIAGEM.includes(m.tipo)) return 1;
   const b = ctx.balance.movimentoClasse;
-  // D-222: a Disparada do Druida soma o bônus da forma (o lobo, mais rápido).
+  // D-223: a Disparada do Druida soma o bônus da forma (o lobo, mais rápido).
   return 1 + ((m.pesada ? b.viagemPesadaPct : b.viagemPct) + bonusDaDisparada(ctx, m)) / 100;
 }
 

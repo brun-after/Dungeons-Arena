@@ -137,7 +137,7 @@ export interface ClasseJogador {
    */
   saidas: string[];
   /**
-   * Marco 61 (12/12/2026, D-222): as skills de classe trocadas por outras (a antiga -> a nova, que está nas exclusivas).
+   * Marco 61 (12/12/2026, D-223): as skills de classe trocadas por outras (a antiga -> a nova, que está nas exclusivas).
    * O personagem que tinha a antiga passa a ter a nova (o rank de classe vem do nível), na barra e no estudo.
    */
   renomeadas: Record<string, string>;
@@ -232,7 +232,7 @@ function lerRunaPadrao(l: Leitor, v: unknown): 'fisico' | Elemento {
   return 'fisico';
 }
 
-/** Marco 61 (D-222): o mapa antiga -> nova das skills de classe trocadas. */
+/** Marco 61 (D-223): o mapa antiga -> nova das skills de classe trocadas. */
 function lerRenomeadas(l: Leitor, v: unknown): Record<string, string> {
   const o = l.objeto(v, 'renomeadas');
   return Object.fromEntries(Object.keys(o).map((antiga) => [antiga, l.texto(o, antiga)]));

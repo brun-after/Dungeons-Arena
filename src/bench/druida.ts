@@ -1,4 +1,4 @@
-// A página de conferência das formas do Druida (marco 61, 12/12/2026, D-222):
+// A página de conferência das formas do Druida (marco 61, 12/12/2026, D-223):
 //   ?bench=druida[&corpo=<animal>][&estado=parado|andar|golpe|conjurar|...][&fracao=0.5][&giro=-0.42][&lado=180][&vestir=N][&magico]
 // Mostra no palco vivo de verdade (o mesmo do jogo) o Druida humano com as garras, as sete formas animais, os sete
 // gigantes da Forma Primordial e as 42 quimeras (o corpo na linha, o doador na coluna). `corpo` mostra só as daquele

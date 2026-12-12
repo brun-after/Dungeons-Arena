@@ -698,7 +698,7 @@ test.describe('celular (emulação)', () => {
     await abrir(page);
     const viewport = page.viewportSize();
     const joystick = await page.getByTestId('joystick').boundingBox();
-    // Marco 24: o kit inicial do Aventureiro (2 de classe e a geral; marco 61, D-222: o Druida, a forma de lobo e a
+    // Marco 24: o kit inicial do Aventureiro (2 de classe e a geral; marco 61, D-223: o Druida, a forma de lobo e a
     // de urso) e a ultimate no botão grande.
     await expect(page.getByTestId('ultimate')).toBeVisible();
     for (const id of ['forma_lobo', 'forma_urso', 'cura_sagrado']) {

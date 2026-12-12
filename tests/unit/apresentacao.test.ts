@@ -172,7 +172,7 @@ describe('efeitos visuais como dado (D-055)', () => {
     // Das 109 comuns acumuladas até o marco 58, quatro saíram da progressão e permanecem apenas nas receitas antigas.
     // Marco 60 (05/12/2026, D-215): mais o Alquimista: os 7 círculos, os 8 frascos das armas e as 3 etapas da ultimate.
     // Marco 59 (06/12/2026, D-214): as 21 famílias, as etapas e a borda saem; entram as 102 ultimates por par e as etapas.
-    // Marco 61 (12/12/2026, D-222): o Druida: saem as 8 skills do Aventureiro e as 21 ultimates por par (60 entradas com
+    // Marco 61 (12/12/2026, D-223): o Druida: saem as 8 skills do Aventureiro e as 21 ultimates por par (60 entradas com
     // as etapas); entram as 7 formas, os 21 golpes dos animais, as 7 peças doadas, os 9 básicos das garras e a Forma Primordial.
     expect(CONTEUDO.habilidades.size).toBe(604);
     for (const h of CONTEUDO.habilidades.values()) {

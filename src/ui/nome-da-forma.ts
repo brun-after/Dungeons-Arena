@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): o nome da forma do Druida na tela. O animal puro leva o nome dele; a quimera, o nome do
+// Marco 61 (12/12/2026, D-223): o nome da forma do Druida na tela. O animal puro leva o nome dele; a quimera, o nome do
 // corpo (Lobisomem, Harpia...) com o epíteto da peça doada (alado, de crina...); na Forma Primordial, o "primordial".
 
 import type { Animal } from '../combat/druida/dados';
@@ -8,7 +8,9 @@ import type { Entidade } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
 
 export function nomeDaQuimera(corpo: Animal, doador: Animal): string {
-  return t('druida.quimera.nome', { corpo: t(`druida.quimera.${corpo}` as ChaveTexto), epiteto: t(`druida.epiteto.${doador}` as ChaveTexto) });
+  const feminino = t(`druida.quimera.${corpo}.genero` as ChaveTexto) === 'f';
+  const epiteto = t(`druida.epiteto.${doador}${feminino ? '.f' : ''}` as ChaveTexto);
+  return t('druida.quimera.nome', { corpo: t(`druida.quimera.${corpo}` as ChaveTexto), epiteto });
 }
 
 /** O nome da forma em que `e` está (null em forma humana). */

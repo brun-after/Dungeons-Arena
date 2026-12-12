@@ -203,7 +203,7 @@ export function iniciarAcao(
   const hab = ultimate || habilidadeDisponivel(ator, habilidadeId) ? habilidadeDoAtor(ctx, ator, habilidadeId, estado.tick) : undefined;
   // Passiva não se conjura (marco 14): vale enquanto conhecida.
   if (!hab || hab.passiva) return recusar('sem_habilidade');
-  // Marco 61 (12/12/2026, D-222): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
+  // Marco 61 (12/12/2026, D-223): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
   // recarga); entrar e montar a quimera seguem como o golpe de entrada, e sem alvo ele só se transforma.
   const animal = ultimate ? null : animalDaSkill(ctx, hab.id);
   const transicao = animal ? transicaoDe(ator, animal) : null;
@@ -293,7 +293,7 @@ export function iniciarAcao(
   ator.mana -= custoMana;
   ator.hp -= custoVida;
   if (semMana) delete ator.classeSemMana;
-  // D-222: a recarga da skill de forma começa quando o animal sai (combat/druida/formas.ts).
+  // D-223: a recarga da skill de forma começa quando o animal sai (combat/druida/formas.ts).
   if (hab.recargaMs > 0 && !animal) {
     // Marco 27 (D-126): o básico das duas mãos divide a recarga do automático.
     const chave = chaveRecarga(ator.id, chaveDoBasico(ator, hab.id));
@@ -455,7 +455,7 @@ export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   }
 }
 
-/** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. D-222: o Druida-sapo luta nadando. */
+/** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. D-223: o Druida-sapo luta nadando. */
 const nadando = (ctx: ContextoSimulacao, e: Entidade): boolean => tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaNada(ctx, e);
 
 function lancar(

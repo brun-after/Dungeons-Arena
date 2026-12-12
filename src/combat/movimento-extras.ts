@@ -5,7 +5,7 @@
 // - o eco do Piscar (a cópia que provoca os inimigos perto) e a armadilha do Salto para Trás;
 // - o círculo do Acelerar (velocidade para quem estiver dentro, inimigo também; no marco, o elemento);
 // - os servos na névoa (em anel em volta do Necromante, sem lutar);
-// - os golpes elementais (os tiros do Arqueiro). Marco 61 (D-222): o veículo e a descarga do companheiro saíram.
+// - os golpes elementais (os tiros do Arqueiro). Marco 61 (D-223): o veículo e a descarga do companheiro saíram.
 
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';

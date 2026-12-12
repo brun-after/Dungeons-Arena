@@ -1,4 +1,4 @@
-// Marco 61 (12/12/2026, D-222): o corpo da quimera do Druida além da cabeça. O animal que é o corpo cobre o que a
+// Marco 61 (12/12/2026, D-223): o corpo da quimera do Druida além da cabeça. O animal que é o corpo cobre o que a
 // armadura não cobre e rompe o resto: tufos de pelo (ou penas, ou placas) nos antebraços, nos ombros e nas canelas, as
 // mãos viradas em garras, membranas ou cascos, os pés em patas, garras ou cascos, e a cauda. É o que faz a quimera ler
 // como fera de longe, e não como gente de máscara. Medidas em metros do rig (+y para cima, +z para a frente).
