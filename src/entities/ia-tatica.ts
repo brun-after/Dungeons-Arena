@@ -10,7 +10,6 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
-import { origemDaHabilidade } from '../combat/acao';
 import { alvoDaIa } from './ia-estranhamento';
 import { celulasDaForma } from '../combat/formas';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
@@ -48,7 +47,7 @@ export function fugaDoAviso(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     if (!acao || outro === e || !vivo(outro) || acao.lancamentoTick <= estado.tick || !podeFerir(outro, e, ctx.modo)) continue;
     const hab = habilidadeDoAtor(ctx, outro, acao.habilidadeId);
     if (hab?.politicaImpacto !== 'area') continue;
-    const area = celulasDaForma(hab, origemDaHabilidade(estado, outro, hab), { x: acao.alvoX, y: acao.alvoY }, ctx.fase);
+    const area = celulasDaForma(hab, celulaOcupada(outro), { x: acao.alvoX, y: acao.alvoY }, ctx.fase);
     const dentro = (x: number, y: number) => area.some((c) => c.x === x && c.y === y);
     if (!dentro(minha.x, minha.y) || !sorteioPct(`esquiva:${acao.acaoId}:${e.id}`, perfil.esquivaAvisoPct)) continue;
     // A célula livre fora da área (e fora de perigo) mais perto, até 2 passos; no empate, a que mais se afasta do

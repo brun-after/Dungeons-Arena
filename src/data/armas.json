@@ -31,10 +31,17 @@
     },
     "arremesso": {
       "basico": "bumerangue",
-      "classe": "aventureiro",
+      "classe": "",
       "maos": "principal",
       "passiva": "pergaminhos",
       "emprestimo": "invocacaoDuracao"
+    },
+    "garras": {
+      "basico": "garras_basico_ferro",
+      "classe": "aventureiro",
+      "maos": "qualquer",
+      "passiva": "garras",
+      "emprestimo": "curaAoBater"
     },
     "ombreira": {
       "basico": "frasco_essencia",
@@ -45,6 +52,51 @@
     }
   },
   "armas": {
+    "garras": {
+      "familia": "garras",
+      "basico": "garras_basico_ferro",
+      "golpe": "garra"
+    },
+    "garras_serrilhadas": {
+      "familia": "garras",
+      "basico": "garras_basico_serrilhadas",
+      "golpe": "garra"
+    },
+    "garras_de_osso": {
+      "familia": "garras",
+      "basico": "garras_basico_osso",
+      "golpe": "garra"
+    },
+    "garras_de_espinho": {
+      "familia": "garras",
+      "basico": "garras_basico_espinho",
+      "golpe": "garra"
+    },
+    "garras_gemeas": {
+      "familia": "garras",
+      "basico": "garras_basico_gemeas",
+      "golpe": "garra"
+    },
+    "garras_de_raiz": {
+      "familia": "garras",
+      "basico": "garras_basico_raiz",
+      "golpe": "garra"
+    },
+    "garras_de_presa": {
+      "familia": "garras",
+      "basico": "garras_basico_presa",
+      "golpe": "garra"
+    },
+    "garras_de_pedra": {
+      "familia": "garras",
+      "basico": "garras_basico_pedra",
+      "golpe": "garra"
+    },
+    "garras_de_vento": {
+      "familia": "garras",
+      "basico": "garras_basico_vento",
+      "golpe": "garra"
+    },
     "machado": {
       "familia": "lamina",
       "basico": "basico_machado",

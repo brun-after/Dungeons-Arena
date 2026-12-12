@@ -1,0 +1,91 @@
+{
+  "versao": 1,
+  "animais": {
+    "falcao": {
+      "skill": "forma_falcao",
+      "golpes": ["fera_falcao_1", "fera_falcao_2", "fera_falcao_3"],
+      "peca": "peca_falcao",
+      "pegada": "pes",
+      "voa": true,
+      "ajustes": { "velocidadePct": 25, "defesaPct": -20, "danoRecebidoPct": 10 },
+      "movimento": {
+        "disparada": { "ajuste": "semColisao" },
+        "salto": { "ajuste": "plana" },
+        "esquiva": {}
+      }
+    },
+    "lobo": {
+      "skill": "forma_lobo",
+      "golpes": ["fera_lobo_1", "fera_lobo_2", "fera_lobo_3"],
+      "peca": "peca_lobo",
+      "pegada": "boca",
+      "ajustes": { "velocidadePct": 20, "defesaPct": 0, "danoRecebidoPct": 0 },
+      "movimento": {
+        "disparada": { "ajuste": "maisRapida" },
+        "salto": { "ajuste": "bote" },
+        "esquiva": {}
+      }
+    },
+    "urso": {
+      "skill": "forma_urso",
+      "golpes": ["fera_urso_1", "fera_urso_2", "fera_urso_3"],
+      "peca": "peca_urso",
+      "pegada": "maos",
+      "ajustes": { "velocidadePct": -10, "defesaPct": 40, "danoRecebidoPct": -20 },
+      "movimento": {
+        "disparada": { "ajuste": "firme" },
+        "salto": { "ajuste": "tremor" },
+        "esquiva": { "ajuste": "encolhe" }
+      }
+    },
+    "sapo": {
+      "skill": "forma_sapo",
+      "golpes": ["fera_sapo_1", "fera_sapo_2", "fera_sapo_3"],
+      "peca": "peca_sapo",
+      "pegada": "lingua",
+      "nada": true,
+      "ajustes": { "velocidadePct": 5, "defesaPct": 0, "danoRecebidoPct": 0 },
+      "movimento": {
+        "disparada": { "ajuste": "agua" },
+        "salto": { "ajuste": "alto" },
+        "esquiva": {}
+      }
+    },
+    "tatu": {
+      "skill": "forma_tatu",
+      "golpes": ["fera_tatu_1", "fera_tatu_2", "fera_tatu_3"],
+      "peca": "peca_tatu",
+      "pegada": "carapaca",
+      "ajustes": { "velocidadePct": -5, "defesaPct": 60, "danoRecebidoPct": -10 },
+      "movimento": {
+        "disparada": { "ajuste": "bola" },
+        "salto": { "ajuste": "quica" },
+        "esquiva": { "ajuste": "fecha" }
+      }
+    },
+    "revoada": {
+      "skill": "forma_revoada",
+      "golpes": ["fera_revoada_1", "fera_revoada_2", "fera_revoada_3"],
+      "peca": "peca_revoada",
+      "pegada": "corvos",
+      "ajustes": { "velocidadePct": 10, "defesaPct": -10, "danoRecebidoPct": -15 },
+      "movimento": {
+        "disparada": {},
+        "salto": { "ajuste": "refaz" },
+        "esquiva": {}
+      }
+    },
+    "cervo": {
+      "skill": "forma_cervo",
+      "golpes": ["fera_cervo_1", "fera_cervo_2", "fera_cervo_3"],
+      "peca": "peca_cervo",
+      "pegada": "galhada",
+      "ajustes": { "velocidadePct": 15, "defesaPct": 0, "danoRecebidoPct": 0 },
+      "movimento": {
+        "disparada": { "ajuste": "aliados" },
+        "salto": { "ajuste": "flores" },
+        "esquiva": {}
+      }
+    }
+  }
+}

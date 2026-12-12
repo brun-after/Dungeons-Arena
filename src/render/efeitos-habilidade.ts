@@ -25,7 +25,6 @@ import { vooDeMateria } from './materia-em-voo';
 // Marco 59 (06/12/2026, D-214): a ultimate é um espetáculo só (render/vfx/ultimates): o círculo de conjuração e o
 // roteiro dela começam no `acaoIniciada`, com os tempos das etapas da skill compilada.
 
-import { emissorDaHabilidade } from '../combat/acao';
 import { efeitoDaPostura } from '../combat/posturas-elementais';
 import { fecharArmadilhaDeCaca } from './vfx/familias/combate';
 import { areaVoa } from '../combat/entrega/tipos';
@@ -179,13 +178,8 @@ export class EfeitosDeHabilidade {
       if (e && this.o.visivel?.(e, st.entidades.find(local => local.id === this.o.idLocal), st.tick) === false) return null;
       return e ? { x: e.x, y: e.y } : (this.posicoes.get(id) ?? null);
     };
-    // Marco 22 (D-089): a habilidade do Aventureiro (que não o básico) parte do falcão.
-    const quemLanca = (atorId: string, chave: string): string => {
-      const st = estado();
-      const h = this.o.habilidades(chave);
-      const dono = st.entidades.find((e) => e.id === atorId);
-      return h && dono ? emissorDaHabilidade(st, dono, h).id : atorId;
-    };
+    // Marco 61 (D-222): toda habilidade parte de quem a lança (o falcão do Aventureiro saiu com o Druida).
+    const quemLanca = (atorId: string, _chave: string): string => atorId;
     ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
       const h = this.o.habilidades(ev.chave);
@@ -390,9 +384,6 @@ export class EfeitosDeHabilidade {
         this.carregados.add(ev.projetilId);
         this.carregadoDe = null;
       }
-      const falcao = estado().entidades.find((x) => !x.morto && x.invocacao?.companheiro === true && x.invocacao.donoId === ev.donoId);
-      const p = falcao?.preset === 'falcao_companheiro' && quemLanca(ev.donoId, ev.chave) === falcao.id ? pos(falcao.id) : null;
-      if (p) this.o.particulas.emitir('vento', p.x, p.y, COR_PENAS);
       this.guardarChegada(ev.projetilId, ev.chave, ev.donoId, ev.acaoId, estado());
     });
     bus.on('projetilFim', (ev) => {

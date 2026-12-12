@@ -76,7 +76,9 @@ export interface Balance {
       estilosDosPets?: Record<string, Partial<Record<string, Partial<Record<string, number>>>>>;
       marca: { recargaBasicoPct: number; velocidadePct: number; danoPct: number; /** D-170: a marca dura isto depois do último golpe que a renovou. */ duracaoMs: number };
       /** D-204 (22/11/2026): com uma cópia da fera viva (as ultimates), o repasse do dano no bicho é dividido por isto. */
-      copiasDoPet: { repasseDivisor: number } };
+      copiasDoPet: { repasseDivisor: number };
+      /** Marco 61 (12/12/2026, D-222): o Druida. Na quimera, o doador vale `doadorPct` e o corpo grande leva mais dano. */
+      druida: { quimera: { doadorPct: number; danoRecebidoPct: number } } };
     arqueiro: { secundariosMult: number; /** 05/11/2026 (D-132): o alcance que sobra andando, em %. */ alcanceAndandoPct: number;
       /** 14/11/2026 (D-171): o alcance ofensivo sem a Mira cheia (%) e o multiplicador da conjuração das skills. */
       alcanceSemMiraPct: number; conjuracaoMult: number;
@@ -435,7 +437,7 @@ export interface Balance {
     /** O tiro carregado do Arqueiro por uma arma corpo a corpo vira uma linha com este multiplicador do alcance. */
     carregadoAlcanceMult: number;
     /** O que a classe perde sem a arma natural. */
-    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number };
+    semFamiliaridade: { curaPct: number; alcance: number; velocidadePct: number; elementalPct: number; servosPct: number; circulosPct: number; /** D-222. */ garrasPct: number };
     /** A fração da passiva de outra classe que a arma dela dá. */
     emprestimo: {
       curaAoAbaterChancePct: number;
@@ -446,7 +448,11 @@ export interface Balance {
       reanimarMs: number;
       invocacaoDuracaoPct: number;
       arcoRecargaPct: number;
+      /** Marco 61 (D-222): as garras na mão de outra classe curam um pouco do dano do golpe de perto. */
+      curaAoBaterPct: number;
     };
+    /** Marco 61 (D-222): a passiva das garras do Druida — cura pelo dano do golpe de perto e ao trocar de forma (% da vida). */
+    garras: { curaAoBaterPct: number; curaAoTrocarPct: number };
     /** A passiva do Aventureiro, com o arremessável na mão principal. */
     aventureiro: { descontoPergaminhoPct: number; sortePergaminhoPct: number; duracaoInvocacaoPct: number; danoBasicoPct: number };
   };

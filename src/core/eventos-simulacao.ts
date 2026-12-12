@@ -2,6 +2,7 @@
 // barramento (events.ts) depois do tick; a simulação nunca chama a interface.
 // Eventos visuais não são autoridade sobre HP: o estado basta para reconstruir a tela (§3.6).
 
+import type { Animal } from '../combat/druida/dados';
 import type { TipoTerrenoVivo } from '../world/ambiente-tipos';
 import type { FaseDoCirculo, ParteDaMistura, TipoCirculo } from '../combat/circulos/tipos';
 import type { Dificuldade } from '../modos/dificuldade';
@@ -242,6 +243,8 @@ export type EventoSimulacao =
   | { t: 'ultimateUsada'; tick: number; id: EntidadeId; ultimateId: string; acaoId: number }
   /** Ajuste de 24/10/2026 (D-091): a encarnação do Mago venceu. */
   | { t: 'encarnacaoAcabou'; tick: number; id: EntidadeId }
+  /** Marco 61 (12/12/2026, D-222): o Druida mudou de forma (corpo e doador null: humano). */
+  | { t: 'formaMudou'; tick: number; id: EntidadeId; corpo: Animal | null; doador: Animal | null; antes: Animal | null }
   /** Marco 24 (D-096): uma sinergia passiva agiu (a passiva geral ligada mudou a skill). */
   | { t: 'sinergiaPassiva'; tick: number; id: EntidadeId; sinergia: string }
   /** Marco 22 (D-090): o morto do Necromante longe demais voltou para o lado dele. */

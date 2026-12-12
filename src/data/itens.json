@@ -97,6 +97,22 @@
       "arma": "bumerangue"
     },
     {
+      "id": "garras_de_ferro",
+      "nome": "Garras de ferro",
+      "tipo": "equipamento",
+      "descricao": "O apetrecho de garras do Druida: rasga de perto, mesmo em corpo de gente, e cura quem bate.",
+      "icone": "garras",
+      "raridade": "comum",
+      "valorBase": 20,
+      "slotPadrao": "arma_principal",
+      "nivelMinimo": 1,
+      "bonusAtributos": {},
+      "bonusDefesa": 0,
+      "efeitos": [],
+      "dropavel": true,
+      "arma": "garras"
+    },
+    {
       "id": "machado_orc",
       "nome": "Machado de orc",
       "tipo": "equipamento",

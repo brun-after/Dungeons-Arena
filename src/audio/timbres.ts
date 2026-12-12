@@ -21,6 +21,8 @@ const POR_NATUREZA: Readonly<Record<GolpeDeArma, SomId>> = {
   leitura: 'golpe_livro',
   disparo: 'golpe_cajado',
   arremesso: 'golpe_faca',
+  // Marco 61 (D-222): as garras do Druida rasgam como a faca, de perto.
+  garra: 'golpe_rapieira',
 };
 
 /** As armas que soam diferente das outras da mesma natureza. */

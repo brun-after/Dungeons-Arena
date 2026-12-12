@@ -72,7 +72,8 @@
         "pergaminhista": { "falcao": { "runaNoGolpe": 1, "runaRaio": 1.5, "quedaRuna": 1.5 }, "lobo": { "runaNoGolpe": 1, "disparadaRuna": 1 }, "urso": { "runaNoGolpe": 1, "contencaoRuna": 1 } }
       },
       "marca": { "recargaBasicoPct": 100, "velocidadePct": 60, "danoPct": 70, "duracaoMs": 5000 },
-      "copiasDoPet": { "repasseDivisor": 3 }
+      "copiasDoPet": { "repasseDivisor": 3 },
+      "druida": { "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 } }
     },
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
@@ -713,7 +714,7 @@
     "secundariaACada": 3,
     "tiroPorCimaDe": ["cajado"],
     "carregadoAlcanceMult": 3,
-    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40 },
+    "semFamiliaridade": { "curaPct": -50, "alcance": -2, "velocidadePct": -50, "elementalPct": -30, "servosPct": -35, "circulosPct": -40, "garrasPct": -50 },
     "emprestimo": {
       "curaAoAbaterChancePct": 35,
       "curaAoAbaterPct": 6,
@@ -722,8 +723,9 @@
       "reanimarChancePct": 20,
       "reanimarMs": 8000,
       "invocacaoDuracaoPct": 25,
-      "arcoRecargaPct": 40
+      "arcoRecargaPct": 40, "curaAoBaterPct": 2
     },
+    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 4 },
     "aventureiro": { "descontoPergaminhoPct": 25, "sortePergaminhoPct": 50, "duracaoInvocacaoPct": 30, "danoBasicoPct": 10 }
   },
   "dominio": {

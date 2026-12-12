@@ -2650,6 +2650,634 @@
           ]
         }
       }
+    },
+    {
+      "base": "garras_serrilhadas",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_serrilhadas",
+      "defesa": 0,
+      "atributos": [
+        [
+          "vontade"
+        ]
+      ],
+      "elementos": [
+        "fogo"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras serrilhadas",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras do esfolador",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Dentes da fogueira",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de sangrar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_serrilhadas",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "sangrando",
+                  "valor": 3,
+                  "duracaoMs": 4000
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Dentes da fogueira desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de sangrar; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_serrilhadas",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "sangrando",
+                  "valor": 3,
+                  "duracaoMs": 4000
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_de_osso",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_de_osso",
+      "defesa": 0,
+      "atributos": [
+        [
+          "vontade",
+          "destreza"
+        ]
+      ],
+      "elementos": [
+        "trevas"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras de osso",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras do ossuário vivo",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Roda dos ossos",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de expor.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_osso",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "duracaoMs": 3000,
+                  "pct": 20
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Roda dos ossos desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de expor; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_osso",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "exposto",
+                  "duracaoMs": 3000,
+                  "pct": 20
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_de_espinho",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_de_espinho",
+      "defesa": 0,
+      "atributos": [
+        [
+          "vontade"
+        ]
+      ],
+      "elementos": [
+        "terra"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras de espinho",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras do espinheiro",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Coroa de espinhos",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de prender.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_espinho",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "sem_movimento",
+                  "duracaoMs": 800
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Coroa de espinhos desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de prender; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_espinho",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "sem_movimento",
+                  "duracaoMs": 800
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_gemeas",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_gemeas",
+      "defesa": 0,
+      "atributos": [
+        [
+          "destreza",
+          "vontade"
+        ]
+      ],
+      "elementos": [
+        "raio"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras gêmeas",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras das irmãs",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Relâmpago duplo",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de acelerar quem bate.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_gemeas",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "acelerado",
+                  "duracaoMs": 2000,
+                  "pct": 20
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Relâmpago duplo desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de acelerar quem bate; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_gemeas",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "acelerado",
+                  "duracaoMs": 2000,
+                  "pct": 20
+                },
+                "em": "portador"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_de_raiz",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_de_raiz",
+      "defesa": 0,
+      "atributos": [
+        [
+          "vontade"
+        ]
+      ],
+      "elementos": [
+        "terra"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras de raiz",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras do bosque fundo",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Raiz-mãe",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de enraizar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_raiz",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "enraizado",
+                  "duracaoMs": 800
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Raiz-mãe desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de enraizar; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_raiz",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "enraizado",
+                  "duracaoMs": 800
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_de_presa",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_de_presa",
+      "defesa": 0,
+      "atributos": [
+        [
+          "vontade",
+          "destreza"
+        ]
+      ],
+      "elementos": [
+        "gelo"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras de presa",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras da matilha branca",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Presas do inverno",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de resfriar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_presa",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "resfriado",
+                  "duracaoMs": 2500,
+                  "pct": 30
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Presas do inverno desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de resfriar; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_presa",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "resfriado",
+                  "duracaoMs": 2500,
+                  "pct": 30
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_de_pedra",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_de_pedra",
+      "defesa": 0,
+      "atributos": [
+        [
+          "vontade"
+        ]
+      ],
+      "elementos": [
+        "terra"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras de pedra",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras do penhasco",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Punho da montanha",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de atordoar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_pedra",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "atordoar",
+                  "duracaoMs": 400
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Punho da montanha desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de atordoar; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_pedra",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "atordoar",
+                  "duracaoMs": 400
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "base": "garras_de_vento",
+      "slot": "arma_principal",
+      "icone": "garras",
+      "arma": "garras_de_vento",
+      "defesa": 0,
+      "atributos": [
+        [
+          "destreza"
+        ]
+      ],
+      "elementos": [
+        "raio",
+        "gelo"
+      ],
+      "formas": {
+        "comum": {
+          "nome": "Garras de vento",
+          "genero": "f"
+        },
+        "epica": {
+          "nome": "Garras do vendaval",
+          "genero": "f"
+        },
+        "lendaria": {
+          "nome": "Asa da tormenta",
+          "genero": "f",
+          "texto": "O rasgo tem 20% de chance de empurrar.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_vento",
+                "chancePct": 20
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "empurrao",
+                  "valor": 1
+                },
+                "em": "alvo"
+              }
+            }
+          ]
+        },
+        "ultima": {
+          "nome": "Asa da tormenta desperta",
+          "genero": "f",
+          "texto": "O rasgo tem 35% de chance de empurrar; trocar de forma cura mais.",
+          "ganchos": [
+            {
+              "quando": "aoAcertar",
+              "se": {
+                "habilidade": "garras_basico_vento",
+                "chancePct": 35
+              },
+              "efeito": {
+                "aplicar": {
+                  "tipo": "empurrao",
+                  "valor": 1
+                },
+                "em": "alvo"
+              }
+            },
+            {
+              "quando": "aoMatar",
+              "efeito": {
+                "aplicar": {
+                  "tipo": "cura",
+                  "valor": 4
+                },
+                "em": "portador"
+              }
+            }
+          ]
+        }
+      }
     }
   ]
 }

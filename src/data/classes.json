@@ -5,26 +5,26 @@
       "id": "aventureiro",
       "runaPadrao": "terra",
       "poderPct": 60,
-      "nome": "Aventureiro",
-      "hpBase": 60,
-      "defesa": 2,
+      "nome": "Druida",
+      "hpBase": 66,
+      "defesa": 3,
       "classe": "corpo_a_corpo",
       "atributos": {
         "vontade": 13,
         "destreza": 10,
-        "constituicao": 10,
-        "inteligencia": 13,
+        "constituicao": 12,
+        "inteligencia": 11,
         "sabedoria": 10,
         "carisma": 10
       },
-      "ataqueBasico": "bumerangue",
+      "ataqueBasico": "garras_basico_ferro",
       "itensIniciais": [
         {
           "id": "pocao_vida",
           "qtd": 2
         }
       ],
-      "armaInicial": "bumerangue_madeira",
+      "armaInicial": "garras_de_ferro",
       "modelo": "aventureiro",
       "descricao": "classe.aventureiro.descricao",
       "afinidades": [
@@ -34,6 +34,22 @@
         }
       ],
       "exclusivas": [
+        "forma_lobo",
+        "forma_urso",
+        "forma_falcao",
+        "forma_sapo",
+        "forma_tatu",
+        "forma_revoada",
+        "forma_cervo"
+      ],
+      "iniciais": [
+        "forma_lobo",
+        "forma_urso"
+      ],
+      "geralInicial": "cura_sagrado",
+      "saidas": [
+        "presa_dupla",
+        "troca_de_companheiro",
         "grito_do_falcao",
         "mergulho",
         "garras_cegantes",
@@ -41,15 +57,6 @@
         "rasante",
         "tempestade_de_penas",
         "retorno_ao_punho"
-      ],
-      "iniciais": [
-        "mergulho",
-        "grito_do_falcao"
-      ],
-      "geralInicial": "cura_sagrado",
-      "saidas": [
-        "presa_dupla",
-        "troca_de_companheiro"
       ]
     },
     {

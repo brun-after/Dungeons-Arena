@@ -22,6 +22,8 @@ import combosPapelJson from '../data/combos-papel.json';
 import ressonanciasJson from '../data/ressonancias.json';
 import { lerRessonancias, type Ressonancia } from '../combat/ressonancias-dados';
 import movimentosJson from '../data/movimentos.json';
+import druidaJson from '../data/druida.json';
+import { conferirDruida, lerDruida, type DadosDruida } from '../combat/druida/dados';
 import pecasJson from '../data/pecas.json';
 import sorteioJson from '../data/equipamento-sorteio.json';
 import interacoesBuffJson from '../data/interacoes-buff.json';
@@ -121,6 +123,8 @@ export interface Conteudo {
   ressonancias: ReadonlyMap<string, Ressonancia>;
   /** Marco 40 (13/11/2026, D-164): o movimento de cada classe (três mecânicas, uma ativa). */
   movimentos: ReadonlyMap<string, readonly MovimentoDaClasse[]>;
+  /** Marco 61 (12/12/2026, D-222): as formas do Druida (data/druida.json). */
+  druida: DadosDruida;
   /** Marco 46 (16/11/2026, D-189): propósitos, estilos e efeitos das peças de armadura (data/pecas.json). */
   pecas: RegrasDePecas;
   /** Marco 47 (20/11/2026, D-190): o sorteio das peças de armadura, para a vitrine e o loot (data/equipamento-sorteio.json). */
@@ -237,6 +241,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   const cp = lerCombosDePapel(fontes.combosPapel ?? combosPapelJson);
   const ca = lerAssinados(fontes.combosPapel ?? combosPapelJson);
   const mv = lerMovimentos(movimentosJson);
+  const dr = lerDruida(druidaJson);
   const pc = lerPecas(fontes.pecas ?? pecasJson);
   const lj = lerSorteioDePecas(fontes.sorteio ?? sorteioJson);
   const rs = lerRessonancias(ressonanciasJson);
@@ -257,7 +262,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
     for (const x of m.cai.presets) if (!p.presets.has(x)) md.erros.push(`forja ${m.id}: preset desconhecido "${x}"`);
     for (const x of m.cai.dimensoes) if (!dm.dimensoes.has(x)) md.erros.push(`forja ${m.id}: dimensão desconhecida "${x}"`);
   }
-  const erros = [...aq.erros, ...nt.erros, ...dm.erros, ...conferirDimensoes(dm.dimensoes, p.presets), ...nu.erros, ...ul.erros, ...tm.erros, ...af.erros, ...ar.erros, ...h.erros, ...p.erros, ...c.erros, ...it.erros, ...ib.erros, ...el.erros, ...ia.erros, ...cm.erros, ...fo.erros, ...cj.erros, ...es.erros, ...pa.erros, ...cb.erros, ...cp.erros, ...ca.erros, ...mv.erros, ...pc.erros, ...lj.erros, ...rs.erros, ...rb.erros, ...mi.erros, ...og.erros, ...fj.erros, ...md.erros];
+  const erros = [...aq.erros, ...nt.erros, ...dm.erros, ...conferirDimensoes(dm.dimensoes, p.presets), ...nu.erros, ...ul.erros, ...tm.erros, ...af.erros, ...ar.erros, ...h.erros, ...p.erros, ...c.erros, ...it.erros, ...ib.erros, ...el.erros, ...ia.erros, ...cm.erros, ...fo.erros, ...cj.erros, ...es.erros, ...pa.erros, ...cb.erros, ...cp.erros, ...ca.erros, ...mv.erros, ...dr.erros, ...conferirDruida(dr.druida, (id) => h.definicoes.has(id)), ...pc.erros, ...lj.erros, ...rs.erros, ...rb.erros, ...mi.erros, ...og.erros, ...fj.erros, ...md.erros];
   // Marco 46 (D-189): o propósito e o estilo escolhidos nos itens fixos existem em pecas.json.
   for (const item of it.itens.values()) {
     if (item.proposito !== undefined && !pc.pecas.propositos.has(item.proposito)) erros.push(`item ${item.id}: propósito desconhecido "${item.proposito}"`);
@@ -394,6 +399,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
       combosAssinados: ca.assinados,
       ressonancias: rs.ressonancias,
       movimentos: mv.movimentos,
+      druida: dr.druida,
       pecas: pc.pecas,
       sorteio: lj.sorteio,
       regrasDeBuff: rb.regras,
