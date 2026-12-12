@@ -1,6 +1,6 @@
-// A região do Mundo montada na página, sem servidor (09/12/2026, D-220: saiu de bench/mundo-local.ts para servir
-// também à cena 3D do protótipo, bench/mundo-3d.ts). Os dois benches usam a mesma geração, o mesmo jogador, a mesma
-// simulação e o mesmo passeio: só quem desenha muda.
+// A região do Mundo montada na página, sem servidor (09/12/2026, D-220: saiu de bench/mundo-local.ts). 12/12/2026: o
+// protótipo (bench/mundo-3d.ts) saiu, com o mundo 3D já no jogo; a cena 2D e a 3D usam a mesma geração, o mesmo
+// jogador, a mesma simulação e o mesmo passeio: só quem desenha muda.
 
 import { conteudoOficial, modoPorId } from '../core/conteudo';
 import type { Comando, ComandoDoTick } from '../core/comandos';

@@ -43,7 +43,7 @@ interface Bloco {
 }
 
 /** Os cantos (níveis) da célula; sem relevo, tudo no zero. */
-function cantosDe(r: RelevoDaTela | null, x: number, y: number): readonly [number, number, number, number] {
+export function cantosDe(r: RelevoDaTela | null, x: number, y: number): readonly [number, number, number, number] {
   if (!r || x < 0 || y < 0 || x >= r.largura || y >= r.altura) return [0, 0, 0, 0];
   const i = (y * r.largura + x) * 4;
   return [r.cantos[i] ?? 0, r.cantos[i + 1] ?? 0, r.cantos[i + 2] ?? 0, r.cantos[i + 3] ?? 0];

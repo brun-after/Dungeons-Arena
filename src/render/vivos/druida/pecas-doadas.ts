@@ -160,9 +160,9 @@ export function pecaDoada(c: Corpo, a: Animal, saida: Saida): void {
 
 const PEGADAS: Readonly<Record<Animal, ((c: Corpo, saida: Saida) => void) | null>> = {
   // O lobo morde as lâminas: uma de cada lado do focinho.
-  lobo: (c, saida) => noOsso(c, 'Head', saida, (g) => {
+  lobo: (c, saida) => { noOsso(c, 'Head', saida, (g) => {
     for (const s of [-1, 1]) g.add(em(lamina(0.2), s * 0.04, 0.02, 0.24, 0, 0, -s * Math.PI / 2));
-  }),
+  }); },
   // O urso empunha nas mãos (a arma da mão fica).
   urso: null,
   // As esporas do falcão: uma lâmina em cada pé, para a frente.
@@ -170,16 +170,16 @@ const PEGADAS: Readonly<Record<Animal, ((c: Corpo, saida: Saida) => void) | null
     for (const lado of ['l', 'r'] as const) noOsso(c, `foot_${lado}`, saida, (g) => { g.add(em(lamina(0.16), 0, -0.05, 0.1, Math.PI / 2)); });
   },
   // O sapo deixa a língua para fora com a lâmina na ponta.
-  sapo: (c, saida) => noOsso(c, 'Head', saida, (g) => {
+  sapo: (c, saida) => { noOsso(c, 'Head', saida, (g) => {
     g.add(em(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.16, 8), mat(0xc0506a, { roughness: 0.35 })), 0, 0.05, 0.25, Math.PI / 2 + 0.3));
     g.add(em(lamina(0.16), 0, 0.0, 0.33, Math.PI / 2 + 0.3));
-  }),
+  }); },
   // As lâminas em fila no espinhaço da carapaça.
-  tatu: (c, saida) => noOsso(c, 'spine_02', saida, (g) => {
+  tatu: (c, saida) => { noOsso(c, 'spine_02', saida, (g) => {
     for (let i = 0; i < 4; i++) g.add(em(lamina(0.14), 0, 0.02 + i * 0.09, -0.2, -Math.PI / 2 - 0.5));
-  }),
+  }); },
   // Dois corvos em volta dos ombros carregam as lâminas.
-  revoada: (c, saida) => noOsso(c, 'spine_03', saida, (g) => {
+  revoada: (c, saida) => { noOsso(c, 'spine_03', saida, (g) => {
     const penas = mat(0x1c1a22, { roughness: 0.5 });
     for (const s of [-1, 1]) {
       const k = corvinho(penas, true);
@@ -187,7 +187,7 @@ const PEGADAS: Readonly<Record<Animal, ((c: Corpo, saida: Saida) => void) | null
       k.rotation.set(0, s * -0.3, s * 0.2);
       g.add(k);
     }
-  }),
+  }); },
   // O cervo amarra as lâminas nas pontas da galhada (cabecas.ts, na cabeça do cervo).
   cervo: null,
 };

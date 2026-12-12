@@ -50,6 +50,11 @@ export interface Preferencias {
   areaExata: boolean;
   /** 10/12/2026 (D-221): o mundo em 3D (three.js) embaixo da cena; só no computador com placa de vídeo. */
   cena3d: boolean;
+  /**
+   * 12/12/2026: o mundo em 3D no celular (no toque), à parte: desligado por padrão, até ser medido em aparelhos de
+   * verdade; desliga sozinho se o aparelho não aguentar (ui/cena-3d-no-jogo.ts).
+   */
+  cena3dCelular: boolean;
   /** Marco 11A (D-066): as fases geradas seguem o estilo aprendido no editor deste aparelho (opcional). */
   estiloNasGeradas: boolean;
   fps: EscolhaFps;
@@ -101,6 +106,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   movimentoReduzido: 'sistema',
   areaExata: false,
   cena3d: true,
+  cena3dCelular: false,
   estiloNasGeradas: false,
   fps: 'auto',
   resolucao: 'auto',
@@ -144,6 +150,7 @@ export function normalizarPreferencias(dados: unknown): Preferencias {
     movimentoReduzido: opcao(d.movimentoReduzido, ['sistema', 'sempre', 'nunca'] as const, PADRAO.movimentoReduzido),
     areaExata: booleano(d.areaExata, PADRAO.areaExata),
     cena3d: booleano(d.cena3d, PADRAO.cena3d),
+    cena3dCelular: booleano(d.cena3dCelular, PADRAO.cena3dCelular),
     estiloNasGeradas: booleano(d.estiloNasGeradas, PADRAO.estiloNasGeradas),
     sensibilidadeZoom: numeroEntre(d.sensibilidadeZoom, 0.25, 2, PADRAO.sensibilidadeZoom),
     cameraNoMouse: booleano(d.cameraNoMouse, PADRAO.cameraNoMouse),

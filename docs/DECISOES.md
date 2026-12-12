@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.88 · **Data:** 12/12/2026
+**Versão:** 1.89 · **Data:** 12/12/2026
 
 > **Histórico**
+> - **1.89 (12/12/2026)**: D-222, o golpe de perto que se lê (o tempo dos jogos de ação, a volta e a reação do autor da biblioteca, o rastro da lâmina, o arco no atlas, o piscar e o recuo), a cena 3D completa (os monstros em placas, a tinta e a transparência dos vivos, a casa fechada, a água, a party, o celular opcional) e os alcances que batem com a tela.
 > - **1.88 (12/12/2026)**: D-215, o círculo do Alquimista libera sozinho no fim do tempo, em vez de sumir.
 > - **1.87 (11/12/2026)**: D-221, o mundo em 3D no jogo: a cena do D-220 embaixo do Pixi transparente, com a câmera seguindo a 2D, os personagens vivos no lugar deles, as escadarias, os enfeites, os telhados com textura, a luz das mesmas fontes, o Mundo contínuo e as masmorras; ligado por padrão no computador com GPU.
 > - **1.86 (10/12/2026)**: D-220, o protótipo da cena do Mundo inteira em three.js (um bench), medido contra a cena 2D na GPU do aparelho: ganho de 27% a 60% no p95 da cena.
@@ -6968,6 +6969,66 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-222 — O golpe que se lê, a cena 3D completa e os alcances certos (12/12/2026)
+
+**Contexto.** Com o mundo em 3D no jogo (D-221), ficaram de fora os monstros comuns, a tinta e a transparência dos
+vivos, a casa fechada, a água, a visão da party e o celular. No teste com o jogo, o golpe de perto parecia um tremor (o
+dano aparecia sem o arco à vista), e alguns alcances (a volta ao totem do Mago) não batiam com o anel desenhado.
+
+**O golpe de perto.** Pela referência dos jogos de ação (antecipação, golpe, pausa no acerto, volta) e pelos clipes
+que a biblioteca de animações (Universal Animation Library, CC0) já trazia, no lugar de curvas inventadas:
+- **Tempo** (`render/quadros-personagem.ts`): a carga chega ao recuo em 85% dela e segura; o golpe leva pelo menos
+  `GOLPE_MIN_MS` (190 ms) da conjuração, acelerando sem deixar quase tudo para os últimos quadros; o acerto segura
+  90 ms. Antes, o arco inteiro cabia em ~0,1 s, com 70 ms no impacto.
+- **Volta e reação do autor**: `Sword_Regular_A_Rec`, `Sword_Regular_B_Rec` e `Melee_Hook_Rec` (do fim do golpe à
+  guarda) no lugar da mistura com a pose parada; quem apanha toca `Hit_Chest`, `Hit_Head` (golpes seguidos) ou
+  `Hit_Knockback` (o crítico), por cima da pose, só no tronco andando. Os seis clipes ficam num arquivo só,
+  `src/assets/animacoes/golpes-extras.glb` (239 KB, só rotações e a raiz), gerado por `tools/sprites/golpes-extras.mjs`
+  e somado a todo modelo no esqueleto da biblioteca (`render/vivos/golpes-extras.ts`). Regravar os nove modelos com os
+  clipes somava ~1 MB a cada um.
+- **Rastro da lâmina** (`render/cena3d/rastro-da-lamina.ts`), pela técnica de rastro de arma dos motores (dois pontos
+  presos à arma): a base e a ponta gravadas a cada quadro, suavizadas por Catmull-Rom, com o brilho pela velocidade da
+  ponta (a carga e a volta quase não riscam) e sumindo em 380 ms; a cor é a do elemento da ação, ou o aço.
+- **O arco no atlas** (`render/arco-do-golpe.ts`): quem não tem a lâmina 3D (os monstros comuns, o celular) risca no
+  ar o arco do golpe (a estocada, um traço reto), que fica um instante e some.
+- **Reação** (`render/reacao-ao-golpe.ts`): no acerto, quem apanha pisca (o vermelho do ferimento) e recua para longe
+  de quem bateu; quem golpeia de perto avança um passo curto (`investidaDoGolpe`). Só no desenho; o dano por tempo não
+  reinicia a reação.
+
+**A cena 3D.**
+- **Monstros comuns** (`render/cena3d/placas3d.ts`): o quadro do atlas vira uma placa voltada para a câmera, nos pés,
+  com profundidade (a parede da frente cobre) e as luzes da cena. Quem tem mais que o corpo (armadura, arma, joia)
+  continua no Pixi (`Figura3d.soCorpo`).
+- **Tinta e transparência dos vivos** (`Vivos3d.aparencia`): a tinta dos mortos, da pedra e da afinidade numa passada
+  que multiplica; o furtivo e o que some no escuro desenhados depois, com os materiais transparentes; o piscar de quem
+  apanha numa passada que soma.
+- **Casa fechada**: o telhado 3D responde `oculto` como o 2D (`Construcoes3d.oculto`): o corpo e as barras de quem está
+  dentro não aparecem por cima.
+- **Água** (`render/cena3d/agua3d.ts`): a película com os riscos claros que correm, como os da cena 2D.
+- **Entrada de masmorra**: o oclusor da peça (só da ferramenta que gera a imagem) abria um buraco no chão em volta da
+  entrada; saiu da cena do jogo.
+- **Visão da party**: cada painel desenha o mundo 3D com a câmera dele, montando a soma das vistas (um painel não solta
+  o que o outro montou); o painel copia o 3D e o Pixi por cima.
+- **Celular**: o 3D fica à parte (`cena3dCelular`), desligado por padrão. Ligado, uma guarda desliga a preferência se a
+  mediana do quadro passar de 45 ms em 20 s (volta ao 2D na próxima entrada). Na tela de celular com a CPU 4× mais
+  lenta (a GPU continua a do PC), as duas cenas ficaram parecidas e com muito ruído (2D de 6,5 a 10,3 fps, 3D de 6,6 a
+  7,1): não decide; falta medir em aparelhos de verdade.
+- **A cena 2D fica**: é a do celular, a de quem não tem GPU e a do editor. O protótipo do D-220 (`bench/mundo-3d.ts`,
+  `cena3d.ts`, `atores3d.ts`, `objetos3d.ts`) saiu, com o mundo 3D já no jogo.
+
+**Alcances.** A regra media pela célula ocupada (o arredondamento da posição) e a tela mostra o corpo na posição
+contínua: o Mago dentro do anel da Âncora tinha a volta recusada, e o contrário. A Âncora (com a borda do anel,
+`alcance + 0,5`), o Posto e os círculos do Alquimista (`corpoNoCirculo`) passaram a medir pela posição do corpo. E o
+que é desenhado no chão ficava na altura zero em terreno alto: os anéis e os sigilos das classes
+(`rastros-movimento.ts`), os avisos dos monstros de Filo (`marcas-de-filo.ts`) e as marcas dos projéteis
+(`entrega-tela.ts`) agora ficam na altura do chão da célula, como a telegrafia.
+
+**Medida** (`npm run bench:cena3d -- --so`, p95 da cena com GPU, Intel UHD). Na Vila do Centro de dia, 2D 21,8 ms e 3D
+com sombra 19,1 ms (ganho de 12%). Com 60 monstros em placas, 2D 60,3 ms e 3D com sombra 57,7 ms (empate, −4%); sem
+sombra, 53,5 ms. Uma rodada com o servidor de desenvolvimento ligado deu perda de 21% com sombra: é ruído da máquina
+carregada, não regra. Um erro só do build (a constante `URL` escondia o global e o palco vivo não carregava) foi achado
+por esta medida e corrigido.
 
 ## D-221 — O mundo em 3D no jogo (10–11/12/2026)
 

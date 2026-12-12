@@ -100,7 +100,7 @@ export function liberarUltimate(estado: EstadoJogo, ctx: ContextoSimulacao, c: C
   const aponta = hab.tipoArea === 'cone' || hab.tipoArea === 'linha';
   const mira = aponta ? { x: Math.round(c.x + dir.x * longe), y: Math.round(c.y + dir.y * longe) } : { x: c.x, y: c.y };
   (estado.fases ??= []).push({ atorId: dono.id, chave: u.chave, alvoId: null, x: mira.x, y: mira.y, tick: estado.tick, origemX: c.x, origemY: c.y, escalaPct: pct, escalaRaio: raio, ...(u.elemento && { elementoFixo: u.elemento }) });
-  const atingidos = estado.entidades.filter((e) => vivo(e) && e.id !== dono.id && podeFerir(dono, e, ctx.modo) && Math.hypot(e.x - c.x, e.y - c.y) <= c.raio + hab.raioArea + raio + 0.5);
+  const atingidos = estado.entidades.filter((e) => vivo(e) && e.id !== dono.id && podeFerir(dono, e, ctx.modo) && Math.hypot(e.px - c.x, e.py - c.y) <= c.raio + hab.raioArea + raio + 0.5);
   eventoDoCirculo(estado, c, 'liberado', saida, { elemento: u.elemento, peso: c.carga, alvos: atingidos.map((e) => e.id), deX: mira.x, deY: mira.y, raioMais: raio });
   removerCirculo(estado, c);
 }

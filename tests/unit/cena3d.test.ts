@@ -71,6 +71,9 @@ describe('a preferência do mundo em 3D (D-221)', () => {
     expect(normalizarPreferencias({}).cena3d).toBe(true);
     expect(normalizarPreferencias({ cena3d: false }).cena3d).toBe(false);
     expect(normalizarPreferencias({ cena3d: 'nao' }).cena3d).toBe(true);
+    // 12/12/2026: o 3D do celular é à parte e começa desligado.
+    expect(normalizarPreferencias({}).cena3dCelular).toBe(false);
+    expect(normalizarPreferencias({ cena3dCelular: true }).cena3dCelular).toBe(true);
   });
 });
 

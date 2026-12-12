@@ -107,7 +107,7 @@ export class CamadaTelegrafia {
       if (armadilhaExposta(a, idLocal, local) || teiaNaLuz(estado, ctx, a)) desenharArmadilhaEspecial(chao, centroDaCelula(a.x, a.y), a.habilidadeId, a.inerteAteTick > estado.tick);
     }
     const agora = performance.now();
-    this.filo.desenhar(chao, estado, ctx, agora);
+    this.filo.desenhar(chao, estado, ctx, agora, this.projecao());
     const p = this.particulas && this.particulas.limite > 0 ? this.particulas : null;
     const vez = (id: number, intervalo: number) => {
       if (agora - (this.ultimaEmissao.get(id) ?? -Infinity) < intervalo) return false;

@@ -57,9 +57,10 @@ export function criarPaineisParty(host: HTMLElement, palco: Palco, camera: Camer
                 remotos.delete(id); ultimas.delete(id);
             }
     };
-    const copiar = (i: number, nomes: string) => { if (i === 0) { palco.canvas.setAttribute('aria-label', nomes); return; } if (total === 1)
+    // 12/12/2026 (cena 3D): `fundo`, o mundo 3D desenhado embaixo do Pixi para este painel, vai primeiro.
+    const copiar = (i: number, nomes: string, fundo?: HTMLCanvasElement | null) => { if (i === 0) { palco.canvas.setAttribute('aria-label', nomes); return; } if (total === 1)
         return; const c = paineis[i], g = c?.getContext('2d'); if (!c || !g)
-        return; g.drawImage(palco.canvas, 0, 0); const dpr = c.width / largura; g.fillStyle = '#10151ccc'; g.fillRect(0, 0, c.width, 24*dpr); g.fillStyle = '#ffffff'; g.font = `${14*dpr}px sans-serif`; g.fillText(nomes, 8*dpr, 17*dpr); c.setAttribute('aria-label', nomes); };
+        return; if (fundo) g.drawImage(fundo, 0, 0, c.width, c.height); g.drawImage(palco.canvas, 0, 0); const dpr = c.width / largura; g.fillStyle = '#10151ccc'; g.fillRect(0, 0, c.width, 24*dpr); g.fillStyle = '#ffffff'; g.font = `${14*dpr}px sans-serif`; g.fillText(nomes, 8*dpr, 17*dpr); c.setAttribute('aria-label', nomes); };
     const limpar = () => { palco.canvas.classList.remove('camera-party'); delete document.body.dataset.partyVisao; paineis.forEach(c => { c.style.display = 'none'; }); externas([], 0); };
     return { ajustar, externas, copiar, limpar };
 }

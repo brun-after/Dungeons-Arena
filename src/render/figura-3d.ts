@@ -7,7 +7,7 @@ import { desenhoDeAljava, tomoDeApoio } from '../data/instrumentos';
 
 import { ilustracaoEquipada } from './ilustracao-equipada';
 import { guardarNoAtlas, imagemDoAcessorio, texturaDoAcessorio } from './secundaria-no-atlas';
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import type { Equipamento3d } from './adornos';
 import { ehOmbreira, SEM_GIRO, TOMOS, tomoFechado } from './equipamento-3d';
 import { maoNoQuadro, type AtlasDePersonagens } from './personagens-3d';
@@ -116,6 +116,15 @@ export class Figura3d {
     const tomo = eq && TOMOS.has(eq.arma.modelo) ? principal : apoio || (eq && TOMOS.has(eq.secundaria?.modelo ?? '')) ? secundaria : null;
     this.ler(tomo, q);
     return true;
+  }
+
+  /**
+   * 12/12/2026: o corpo, quando a figura é só ele (os monstros comuns: sem armadura, arma, joia nem runa à vista), para
+   * a placa da cena 3D (cena3d/placas3d.ts); null quando há mais que o corpo (fica no Pixi).
+   */
+  soCorpo(): { textura: Texture; ancoraX: number; ancoraY: number; tinta: number } | null {
+    if (this.atras.children.some((c) => c.visible) || this.frente.children.some((c) => c.visible)) return null;
+    return { textura: this.corpo.texture, ancoraX: this.corpo.anchor.x, ancoraY: this.corpo.anchor.y, tinta: this.corpo.tint };
   }
 
   private vestirJoias(q: QuadroDaFigura, coluna: number, origem: {x: number; y: number}): void {

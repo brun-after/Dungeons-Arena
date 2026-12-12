@@ -38,6 +38,10 @@ export function criarDescidas3d(pai: THREE.Object3D, fase: Fase, pxPorNivel: num
         o.getWorldPosition(v);
         luzes.push({ x: v.x, y: v.z, z: v.y, cor: o.color.getHex(), forca: o.intensity * 0.7, raio: raioTocha });
         apagar.push(o);
+      } else if (o instanceof THREE.Mesh && o.userData['parte'] === 'oclusor') {
+        // 12/12/2026: o oclusor (só profundidade) escondia o chão em volta da vala na imagem da ferramenta; aqui o chão é
+        // o de verdade, e ele abria um buraco com o fundo à mostra em volta da entrada da masmorra.
+        apagar.push(o);
       } else if (o instanceof THREE.Mesh) {
         o.castShadow = sombras;
         o.receiveShadow = sombras;

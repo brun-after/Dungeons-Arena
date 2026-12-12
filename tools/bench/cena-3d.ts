@@ -6,7 +6,7 @@
 // (por padrão ele desenha o WebGL por software, e a cena 2D nem liga o palco vivo). Cada medida é a mediana
 // das repetições; a régua é o desenho da cena até a GPU terminar (`&finish=1`, bench/medida-quadro.ts). O critério do
 // protótipo: o p95 da 3D até 5% acima do da 2D em todos os cenários (empate) ou abaixo (ganho).
-// `--capturas` grava as imagens lado a lado em docs/capturas/cena-3d/ (sem medir de novo); `--so <cenário>` faz só um.
+// `--capturas` grava as imagens lado a lado em docs/capturas/cena-3d/ (sem medir de novo); `--so <cenário>[,<cenário>]` faz só esses, sem regravar a tabela.
 
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -83,11 +83,13 @@ const mediana = (v: number[]) => {
   const o = [...v].sort((a, b) => a - b);
   return o[Math.floor(o.length / 2)] ?? 0;
 };
+// 12/12/2026: `--so a,b` faz só esses cenários (e não regrava a tabela inteira).
+const so = args.includes('--so') ? new Set(valor('so', '').split(',')) : null;
 const br = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 async function capturar(navegador: Browser): Promise<void> {
   mkdirSync('docs/capturas/cena-3d', { recursive: true });
-  for (const c of CENARIOS.filter((x) => !args.includes('--so') || x.nome === valor('so', ''))) {
+  for (const c of CENARIOS.filter((x) => !so || so.has(x.nome))) {
     for (const modo of ['2d', '3d'] as const) {
       const contexto = await navegador.newContext({ viewport: { width: LARGURA, height: ALTURA } });
       const pagina = await contexto.newPage();
@@ -117,7 +119,7 @@ try {
     const linhas: string[] = [];
     let passou = true;
     let gpu = '';
-    for (const c of CENARIOS.filter((x) => !args.includes('--so') || x.nome === valor('so', ''))) {
+    for (const c of CENARIOS.filter((x) => !so || so.has(x.nome))) {
       const modos: { nome: string; modo: '2d' | '3d'; extra: string }[] = [
         { nome: '2D (Pixi + palco vivo)', modo: '2d', extra: '' },
         { nome: '3D com sombra', modo: '3d', extra: '' },
@@ -153,7 +155,8 @@ try {
       ...linhas,
     ].join('\n');
     console.log(`\n${tabela}\n\nCritério (3D com sombra ≤ 2D + 5% em todos): ${passou ? 'ATINGIDO' : 'NÃO ATINGIDO'}`);
-    writeFileSync('docs/capturas/cena-3d-resultado.md', `${tabela}\n\nCritério: ${passou ? 'atingido' : 'não atingido'}\n`);
+    if (!so) writeFileSync('docs/capturas/cena-3d-resultado.md', `${tabela}\n\nCritério: ${passou ? 'atingido' : 'não atingido'}\n`);
+    else console.log(tabela);
     if (args.includes('--registrar')) {
       const data = new Date().toISOString().slice(0, 10);
       const doc = readFileSync('docs/BENCHMARKS.md', 'utf8');

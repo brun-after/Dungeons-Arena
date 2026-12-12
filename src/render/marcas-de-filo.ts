@@ -9,6 +9,7 @@ import type { Graphics } from 'pixi.js';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { CELULA_PX } from './camera-calculo';
+import { centroNoChao, type Projecao } from './projecao';
 
 const FENDA_MS = 1400;
 const ABRE_MS = 220;
@@ -77,16 +78,16 @@ export class MarcasDeFilo {
   private primeiraLeva = true;
   private fendas: Fenda[] = [];
 
-  desenhar(g: Graphics, estado: EstadoJogo, ctx: ContextoSimulacao, agora: number): void {
+  desenhar(g: Graphics, estado: EstadoJogo, ctx: ContextoSimulacao, agora: number, proj?: Projecao): void {
     this.notarChegadas(estado, ctx, agora);
     this.fendas = this.fendas.filter((f) => agora - f.desde < FENDA_MS);
-    for (const f of this.fendas) this.rachar(g, f, agora);
+    for (const f of this.fendas) this.rachar(g, f, agora, proj);
     const tick = estado.tick;
     for (const e of estado.entidades) {
       for (const z of e.criatura?.zonas ?? []) {
         if (z.ateTick <= tick) continue;
-        const cx = (z.x + 0.5) * CELULA_PX;
-        const cy = (z.y + 0.5) * CELULA_PX;
+        // 12/12/2026: no chão da célula (erguido pelo relevo, como a telegrafia), não na altura zero.
+        const { x: cx, y: cy } = centroNoChao(proj, z.x, z.y);
         const r = (z.raio + 0.5) * CELULA_PX;
         // Os avisos de impacto convergem nos últimos 2 s.
         const falta = Math.max(0, Math.min(1, (z.ateTick - tick) / 120));
@@ -112,13 +113,12 @@ export class MarcasDeFilo {
   }
 
   /** A rachadura em estrela: a borda escura por baixo e a luz da dimensão por cima; abre rápido e some devagar. */
-  private rachar(g: Graphics, f: Fenda, agora: number): void {
+  private rachar(g: Graphics, f: Fenda, agora: number, proj?: Projecao): void {
     const t = (agora - f.desde) / FENDA_MS;
     const abre = Math.min(1, (agora - f.desde) / ABRE_MS);
     const alpha = 1 - Math.max(0, (t - 0.45) / 0.55);
     const j = JEITOS[f.jeito] ?? { bracos: 6, quebra: 0.3 };
-    const cx = (f.x + 0.5) * CELULA_PX;
-    const cy = (f.y + 0.5) * CELULA_PX;
+    const { x: cx, y: cy } = centroNoChao(proj, f.x, f.y);
     const raio = CELULA_PX * 0.95 * abre;
     let s = f.semente;
     const r = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);

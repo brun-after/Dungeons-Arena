@@ -56,7 +56,7 @@ export async function iniciarBenchDruida(raiz: HTMLElement, params: URLSearchPar
   const equipamento = equipamento3d('aventureiro', aparencia, existeArma3d, existeAtlas);
   const passo = CELULA * escala * 1.9;
   const atores: { v: Vaga; s: Sprite }[] = [];
-  vagas(corpo).forEach((linha, y) => linha.forEach((v, x) => {
+  vagas(corpo).forEach((linha, y) => { linha.forEach((v, x) => {
     const s = new Sprite();
     s.position.set(60 + x * passo + passo / 2, 40 + (y + 1) * passo * 1.15);
     const t = new Text({ text: v.rotulo, style: { fill: 0xdddddd, fontSize: 11, fontFamily: 'monospace' } });
@@ -64,7 +64,7 @@ export async function iniciarBenchDruida(raiz: HTMLElement, params: URLSearchPar
     t.position.set(s.position.x, s.position.y + 6);
     mundo.addChild(s, t);
     atores.push({ v, s });
-  }));
+  }); });
   const inicio = performance.now();
   app.ticker.add(() => {
     const agora = performance.now() - inicio;

@@ -3,7 +3,8 @@
 export const textosDesempenho = {
   'diag.rotulo': 'Diagnóstico',
   // 10/12/2026 (D-221): a cena do mundo em three.js, só no computador com placa de vídeo.
-  'config.cena3d': 'Mundo em 3D (computador; vale ao entrar no jogo de novo)',
+  'config.cena3d': 'Mundo em 3D (vale ao entrar no jogo de novo)',
+  'config.cena3dCelular': 'Mundo em 3D no celular (teste; desliga sozinho se o aparelho não aguentar; vale ao entrar de novo)',
   'config.relatorioDesempenho': 'Relatório de desempenho por fase (vale ao entrar no jogo de novo)',
   'perf.rotulo': 'Desempenho por fase',
   'perf.fases': 'quadro {quadro} ms · sim {simulacao} · rede {rede} · interface {interface} · efeitos {efeitos} · cenário {cenario} · gpu {gpu} · fora {fora} · travadas {travadas}',

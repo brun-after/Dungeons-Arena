@@ -67,3 +67,9 @@ export function elementoDaAcao(ctx: ContextoSimulacao, e: Entidade, chave: strin
 export function acaoFisica(ctx: ContextoSimulacao, chave: string): boolean {
   return resolverHabilidade(ctx, chave)?.tipoAtaque === 'fisico';
 }
+
+/** 12/12/2026: a ação é golpe de perto (físico, sem projétil, no alcance do corpo a corpo): o arco do golpe na cena 2D. */
+export function acaoDePerto(ctx: ContextoSimulacao, chave: string): boolean {
+  const h = resolverHabilidade(ctx, chave);
+  return !!h && h.tipoAtaque === 'fisico' && h.politicaImpacto !== 'projetil' && h.alcanceCelulas <= ALCANCE_CORPO_A_CORPO && !h.tags.includes('ultimate');
+}

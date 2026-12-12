@@ -44,7 +44,7 @@ export function pedidoVivo(
   // Marco 61 (D-222): a quimera do Druida veste a armadura sem o elmo (a cabeça é a do animal), e as garras vão na pegada
   // do corpo (só o urso as empunha na mão).
   if (ehQuimera(modelo)) {
-    const { cabeca: _elmo, ...pecas } = pecasDoPedido(aparencia, 'aventureiro');
+    const pecas = Object.fromEntries(Object.entries(pecasDoPedido(aparencia, 'aventureiro')).filter(([peca]) => peca !== 'cabeca'));
     const empunha = quimeraEmpunha(modelo.split(':')[1] as Animal);
     return { id, modelo, desenhos: empunha ? desenhos : {}, pecas, realce: realceDe(aparencia, 'aventureiro'), estado, tempoMs, fracao, angulo, golpe, arma: empunha ? arma : null, secundaria: empunha ? secundaria : null };
   }
