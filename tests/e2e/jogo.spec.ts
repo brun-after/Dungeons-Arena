@@ -189,10 +189,8 @@ test.describe('desktop', () => {
   test('orbe de efeito: pisar no orbe da sala inicial arma o buff no HUD', async ({ page }) => {
     const { diag, erros } = await abrir(page);
     await esperarParado(page, diag);
-    const [px, py] = await ler(diag, 'celula');
-    const [tx, ty] = await ler(diag, 'tela');
-    // Orbe de "Fúria" (bonus_dano) em (3,8) na fase 1.
-    await page.mouse.click(tx + (3 - px) * 48, ty + (8 - py) * 48);
+    // Orbe de "Fúria" (bonus_dano) em (3,8) na fase 1. 13/12/2026: o clique sai pela projeção (a vista é isométrica).
+    await clicarCelula(page, diag, 3, 8);
     await expect(page.locator('.chip-pendente[data-armado="bonus_dano"]')).toBeVisible({ timeout: 20_000 });
     await expect(page.locator('.log-combate')).toContainText('Orbe de efeito');
     await expect(page.locator('.log-combate')).toContainText('armado');

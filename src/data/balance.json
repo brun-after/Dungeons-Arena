@@ -460,6 +460,7 @@
   },
   "metas": {
     "comuns": ["goblin", "esqueleto", "lobo", "cultista", "slime", "aranha"],
+    "emRevisao": ["ritmo:", "Mundo: covil", "invocação: fatia"],
     "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
     "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1 },

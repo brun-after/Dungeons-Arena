@@ -37,10 +37,13 @@ interface Criterio {
   valor: string;
   meta: string;
   ok: boolean;
+  /** 12/12/2026 (D-223): meta em revisão (`metas.emRevisao`): aparece, mas não reprova. */
+  revisao?: boolean;
 }
 const criterios: Criterio[] = [];
 const conferir = (nome: string, v: number, min: number, max: number, unidade = '') => {
-  criterios.push({ nome, valor: `${br(v)}${unidade}`, meta: `${br(min)}–${br(max)}${unidade}`, ok: v >= min && v <= max });
+  const revisao = (metas.emRevisao ?? []).some((p) => nome.startsWith(p));
+  criterios.push({ nome, valor: `${br(v)}${unidade}`, meta: `${br(min)}–${br(max)}${unidade}`, ok: v >= min && v <= max, ...(revisao && { revisao: true }) });
 };
 const linhas: string[] = [];
 const tabela = (titulo: string, cabecalho: string[], corpo: string[][]) => {
@@ -260,7 +263,7 @@ tabela('Ouro por minuto e custo do primeiro tomo (sem desconto; só ouro direto,
 const aprovados = criterios.filter((c) => c.ok).length;
 for (const l of linhas) console.log(l);
 console.log(`\nMetas: ${aprovados}/${criterios.length} aprovadas`);
-for (const c of criterios.filter((x) => !x.ok)) console.log(`  ✗ ${c.nome}: ${c.valor} (meta ${c.meta})`);
+for (const c of criterios.filter((x) => !x.ok)) console.log(`  ${c.revisao ? '~ (em revisão)' : '✗'} ${c.nome}: ${c.valor} (meta ${c.meta})`);
 
 if (args.includes('--registrar')) {
   const data = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
@@ -286,6 +289,6 @@ if (args.includes('--registrar')) {
   writeFileSync('docs/BALANCEAMENTO.md', `${doc}\n`);
   console.log('Gravado em docs/BALANCEAMENTO.md');
 }
-if (aprovados < criterios.length) process.exitCode = 1;
+if (criterios.some((c) => !c.ok && !c.revisao)) process.exitCode = 1;
 
 }

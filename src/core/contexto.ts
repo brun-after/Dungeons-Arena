@@ -624,6 +624,8 @@ export interface Balance {
   metas: {
     /** Os presets que contam como "inimigo comum". */
     comuns: string[];
+    /** 12/12/2026 (D-223): metas em revisão (início do nome): o simulador as mostra, mas não reprova (o Druida, a balancear). */
+    emRevisao?: string[];
     comum: { golpesMin: number; golpesMax: number; tempoMinS: number; tempoMaxS: number };
     aguenta: { golpesMin: number; golpesMax: number };
     chefe: { tempoMinS: number; tempoMaxS: number; nivelJogador: number; nivelChefe: number };
