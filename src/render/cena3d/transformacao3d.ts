@@ -75,7 +75,7 @@ vec4 fogo(vec3 p, vec3 n, float fres, float t, float forca) {
   // Veios finos de brasa no carvão e as chamas só na borda (a silhueta fica negra por dentro).
   float veio = 1.0 - smoothstep(0.0, 0.03, abs(fbm(p * 6.0 + vec3(0.0, -t * 0.6, 0.0)) - 0.5));
   float chama = fbm(p * vec3(5.0, 2.6, 5.0) + vec3(0.0, -t * 2.4, 0.0));
-  float labareda = smoothstep(0.62, 1.0, pow(fres, 1.5) * 0.9 + chama * 0.45) * (0.6 + 0.4 * p.y);
+  float labareda = smoothstep(0.5, 0.95, pow(fres, 1.5) * 0.9 + chama * 0.5) * (0.6 + 0.4 * p.y);
   vec3 brasa = mix(vec3(1.0, 0.3, 0.05), vec3(1.0, 0.85, 0.35), chama);
   float a = 0.92 * forca;
   vec3 silhueta = vec3(0.02, 0.01, 0.01) * a;
