@@ -40,7 +40,7 @@ export function comumNoPrimordial(ctx: ContextoSimulacao, e: Entidade, hab: Habi
 /** O tamanho do gigante pelo nível (13/12/2026): `escalaMin` no 1, subindo reto até `escala` no `nivelEscalaMax`. */
 export function escalaDoGigante(ctx: ContextoSimulacao, e: Pick<Entidade, 'nivel'>): number {
   const p = ctx.conteudo.druida.primordial;
-  const f = Math.min(1, Math.max(0, ((e.nivel ?? 1) - 1) / (p.nivelEscalaMax - 1)));
+  const f = Math.min(1, Math.max(0, (e.nivel - 1) / (p.nivelEscalaMax - 1)));
   return p.escalaMin + (p.escala - p.escalaMin) * f;
 }
 
