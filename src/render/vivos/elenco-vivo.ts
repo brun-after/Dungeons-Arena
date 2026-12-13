@@ -3,6 +3,7 @@
 // vestir, posar, inclinar e endireitar as armas. O palco vivo (o atlas dos jogadores) e a cena 3D do protótipo
 // (render/cena3d/atores3d.ts) usam o mesmo elenco: lá cada ator vai para a vaga do atlas; aqui, para o lugar dele.
 
+import { ajustarPecaDruida, prepararDruidaHumano } from './druida/humano';
 import { ajustarClipe } from './druida/ossos';
 import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
 import { animarFlechaDaAljava, tocarTrompa } from './gesto-das-reliquias';
@@ -188,7 +189,7 @@ export class ElencoVivo {
     // alguém veste cada uma (antes, as 36 peças de todos os graus saíam juntas e o jogo travava quando chegava um
     // jogador de uma classe ainda não vista; o ping medido subia junto).
     const ossos = { get: (n: string) => modelo.getObjectByName(n) as THREE.Bone | undefined };
-    const emRepouso = (montar: (inverso: THREE.Matrix4) => PecaFundida | null): PecaFundida | null => {
+    const emRepouso = <T>(montar: (inverso: THREE.Matrix4) => T): T => {
       if (parado) {
         mixer.clipAction(parado).play();
         mixer.setTime(0);
@@ -220,6 +221,7 @@ export class ElencoVivo {
         if (chave.startsWith('cabeca|') && encaixe === undefined) encaixe = encaixeDaCabeca(ossos, modelo);
         if (chave.startsWith('cabeca|') && chave.includes('capuz') && gola === undefined) gola = encaixeDaCabeca(ossos, modelo, 'spine_03');
         const v = montarOmbreira(ossos, chave) ?? pecaIlustrada(this.acervo, ossos, chave, encaixe, gola) ?? montarVesteViva(ossos, chave, encaixe);
+        if (v && nome === 'aventureiro') ajustarPecaDruida(ossos, chave, v);
         return v ? fundida(v, inverso) : null;
       });
       pecas.set(chave, f);
@@ -227,6 +229,10 @@ export class ElencoVivo {
     };
     mixer.stopAllAction();
     modelo.updateMatrixWorld(true);
+    if (nome === 'aventureiro') emRepouso(() => {
+      encaixe = encaixeDaCabeca(ossos, modelo);
+      prepararDruidaHumano(ossos, modelo, encaixe);
+    });
     const veste = classe.veste;
     if (veste) pecas.set('veste', emRepouso((inverso) => fundida(veste(ossos), inverso)));
     return {

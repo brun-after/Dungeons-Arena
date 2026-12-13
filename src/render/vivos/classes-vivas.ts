@@ -6,7 +6,6 @@
 import * as THREE from 'three';
 import { assar, CLIPES_DA_FERA, loboDruida, ursoDruida, type Fera } from './feras-vivas';
 import { cervoDruida, falcaoDruida, revoadaDruida, sapoDruida, tatuDruida } from './druida/animais';
-import { vesteDruida } from './druida/corpos';
 import type { Postura } from './druida/ossos';
 import { comCartola, SUFIXO_MAGICO } from './druida/cartola';
 import { chaveDaQuimera, COMBINACOES, porteDaQuimera, posturaDaQuimera, vesteDaQuimera } from './druida/quimera';
@@ -73,7 +72,7 @@ export const CLASSES: Record<string, Classe> = {
   mago: classe('mago', 1.12, MAGIA),
   arqueiro: classe('arqueiro', 1.08, MAGIA),
   necromante: classe('necromante', 1.14, MAGIA),
-  aventureiro: { ...classe('aventureiro', 1.12, HUMANO), veste: vesteDruida },
+  aventureiro: classe('aventureiro', 1.12, HUMANO),
   alquimista: classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }),
   ...FERAS,
   ...Object.fromEntries(COMBINACOES.flatMap(({ corpo, doador }) => [false, true].map((magico) => [chaveDaQuimera(corpo, doador) + (magico ? SUFIXO_MAGICO : ''), {
