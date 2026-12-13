@@ -3,7 +3,7 @@
 // - cada magia do elemento encarnado (ou da dupla) enche a sobrecarga; trocar de elemento enche um pouco mais;
 // - os estágios (`estagiosPct`) tomam o corpo do Mago pelo elemento (o visual lê `estagioDaSobrecarga`) e fortalecem
 //   os bônus da encarnação (combat/encarnacao.ts) e o toque;
-// - o toque elemental: quem encosta no Mago encarnado (ou em quem ele encosta) leva dano e o estado do elemento, e o
+// - o toque elemental (do estágio `toqueEstagioMin` em diante): quem encosta no Mago encarnado (ou em quem ele encosta) leva dano e o estado do elemento, e o
 //   Mago se cura numa parte do dano causado;
 // - cheia, o próximo ataque básico solta a Descarga elemental (a skill interna `descarga_<elemento>`, as duas na dupla)
 //   no alvo e enche a mana; segurada por `instavelMs`, ela estoura sozinha em volta do Mago.
@@ -157,6 +157,6 @@ export function processarSobrecarga(estado: EstadoJogo, ctx: ContextoSimulacao, 
     if (cheia !== undefined && cheia !== null && sobrecargaDe(mago) >= 100 && estado.tick - cheia >= ticksDe(r.instavelMs)) {
       descarregar(estado, ctx, mago, celulaOcupada(mago), true, saida);
     }
-    if (toque) tocar(estado, ctx, mago, saida);
+    if (toque && estagioDaSobrecarga(ctx, mago) >= r.toqueEstagioMin) tocar(estado, ctx, mago, saida);
   }
 }

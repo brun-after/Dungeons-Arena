@@ -95,7 +95,7 @@ export const ptBR = {
   'hud.encarnacao.veneno': 'Veneno',
   'hud.encarnacao.trevas': 'Trevas',
   'hud.encarnacao.sagrado': 'Luz',
-  'hud.encarnacaoCarga': 'A canalização deixa você mais lento (menos a cada estágio da sobrecarga); skills recomeçam a contagem e o básico descarrega metade. Encostar nos inimigos os fere, aplica o elemento e cura você',
+  'hud.encarnacaoCarga': 'A canalização deixa você mais lento (menos a cada estágio da sobrecarga); skills recomeçam a contagem e o básico descarrega metade. Do 2º estágio em diante, encostar nos inimigos os fere, aplica o elemento e cura você',
   'hud.encarnacaoDica.fogo': 'Encarnação de fogo: magias com 5% a 20% mais dano (pelo estágio) e o toque queima',
   'hud.encarnacaoDica.gelo': 'Encarnação de gelo: 10% a 25% menos dano recebido (pelo estágio) e resfria quem golpeia de perto',
   'hud.encarnacaoDica.raio': 'Encarnação de raio: 15% a 30% mais rápido (pelo estágio, menos a lentidão da carga) e um salto a mais nas magias',

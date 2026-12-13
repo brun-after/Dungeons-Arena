@@ -429,7 +429,7 @@ A encarnação do Mago vira uma **transformação**: o corpo é tomado pelo elem
 - **O corpo.** Gelo: cristais tomam metade do corpo, subindo dos pés. Fogo: uma silhueta negra em chamas. Raio: corpo
   de metal soltando arcos. Luz: o corpo vira luz. Trevas: roxo, soltando fumaça negra. Terra: placas de pedra. Veneno:
   gosma verde que pinga. Na dupla, metade do corpo de cada elemento.
-- **Toque elemental.** Encostar nos inimigos fere, aplica o estado do elemento e cura o Mago no dano causado.
+- **Toque elemental.** Do segundo estágio em diante, encostar nos inimigos fere, aplica o estado do elemento e cura o Mago no dano causado.
 - **Descarga elemental.** Cheia, o próximo ataque básico solta um golpe de área forte do elemento (os dois na dupla) e
   enche a mana. Segurada por 6 s, estoura sozinha em volta dele.
 

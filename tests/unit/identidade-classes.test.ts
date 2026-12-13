@@ -96,6 +96,7 @@ describe('encarnação elemental do Mago', () => {
     a.j.encarnacao = 'fogo';
     a.j.encarnacaoAteTick = 99_999;
     expect(multiplicadorEncarnacao(ctx, a.j, hab('bola_de_fogo', a.j))).toBeCloseTo(1.05);
+    a.j.sobrecarga = 100; // D-225: o toque fere com o corpo já tomado (estágio `toqueEstagioMin`)
     a.estado.tick = 0;
     processarSobrecarga(a.estado, ctx, a.eventos);
     expect(a.boneco.efeitos.some((f) => f.tipo === 'queimando')).toBe(true);

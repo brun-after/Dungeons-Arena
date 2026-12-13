@@ -88,6 +88,14 @@ describe('sobrecarga do Mago (D-225)', () => {
     expect(a.boneco.efeitos.some((f) => f.tipo === 'resfriado')).toBe(true);
     expect(a.j.hp - hpMago).toBe(Math.min(50, Math.round((causado * S.toqueCuraPct) / 100)));
     // Longe, ninguém é tocado.
+    // Antes do estágio mínimo, o toque não fere.
+    const cedo = arena(4);
+    encarnado(cedo.j, 'gelo', 0);
+    cedo.estado.tick = 0;
+    const hpCedo = cedo.boneco.hp;
+    processarSobrecarga(cedo.estado, ctx, cedo.eventos);
+    expect(S.toqueEstagioMin).toBeGreaterThan(0);
+    expect(cedo.boneco.hp).toBe(hpCedo);
     const longe = arena(8);
     encarnado(longe.j, 'gelo');
     longe.estado.tick = 0;
