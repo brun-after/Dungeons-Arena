@@ -6982,7 +6982,7 @@ deve pesar mais, com uma sobrecarga que descarrega num ataque elemental forte.
 
 **Decisão.**
 - **Sobrecarga (0 a 100%)** no Mago encarnado (`combat/sobrecarga.ts`): cada magia com dano do elemento encarnado (ou
-  de um dos dois da dupla) enche `ganhoMagiaPct` (25); a magia que troca de elemento enche `ganhoTrocaPct` (10) a mais.
+  de um dos dois da dupla) enche `ganhoMagiaPct` (20; com 25 a Descarga saía em 4 magias e o duelo de Mago contra Mago no Livre caía para 3,4 s, abaixo da meta de 6 s); a magia que troca de elemento enche `ganhoTrocaPct` (10) a mais.
   Acaba junto com a encarnação. Campos soltos `sobrecarga` e `sobrecargaCheiaTick` na entidade, zerados com 0 e null
   (o patch da rede não leva chave apagada, como no D-223); viajam na bagagem e saem na transição de fase.
 - **Estágios** (`estagiosPct`: 34, 67, 100): o corpo é tomado aos poucos e os bônus crescem: fogo +5% de dano por

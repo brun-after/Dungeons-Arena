@@ -423,7 +423,7 @@ Guia em [docs/DRUIDA.md](docs/DRUIDA.md); detalhes em D-223.
 
 A encarnação do Mago vira uma **transformação**: o corpo é tomado pelo elemento que ele carrega.
 
-- **Sobrecarga.** Cada magia do elemento encarnado enche 25% (trocar de elemento, 10% a mais). Em três estágios, o
+- **Sobrecarga.** Cada magia do elemento encarnado enche 20% (trocar de elemento, 10% a mais). Em três estágios, o
   corpo muda e os bônus crescem (fogo até +20% de dano, gelo até 25% menos dano, raio até 30% mais rápido; a lentidão
   da carga some aos poucos).
 - **O corpo.** Gelo: cristais tomam metade do corpo, subindo dos pés. Fogo: uma silhueta negra em chamas. Raio: corpo
