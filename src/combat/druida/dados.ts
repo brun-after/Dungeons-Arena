@@ -81,7 +81,8 @@ export interface DefinicaoAnimal {
 export interface DadosDruida {
   animais: ReadonlyMap<Animal, DefinicaoAnimal>;
   /** D-223: o tamanho do gigante e quanto mais devagar pulsa o doador da quimera. */
-  primordial: { escala: number; doadorIntervaloMult: number };
+  /** 13/12/2026: o gigante cresce `escalaMin` no nível 1 e chega a `escala` no `nivelEscalaMax`. */
+  primordial: { escala: number; escalaMin: number; nivelEscalaMax: number; doadorIntervaloMult: number };
   /** A skill de classe -> o animal dela. */
   porSkill: ReadonlyMap<string, Animal>;
   /** Todos os golpes de forma (para o básico reconhecer). */
@@ -162,7 +163,7 @@ export function lerDruida(json: unknown): { druida: DadosDruida; erros: string[]
   }
   for (const k of Object.keys(lidos)) if (!ehAnimal(k)) l.erro(`animal desconhecido "${k}"`);
   const pr = l.objeto(raiz.primordial, 'primordial');
-  const primordial = { escala: l.numero(pr, 'escala', { min: 1, max: 4 }), doadorIntervaloMult: l.numero(pr, 'doadorIntervaloMult', { min: 1, max: 5 }) };
+  const primordial = { escala: l.numero(pr, 'escala', { min: 1, max: 4 }), escalaMin: l.numero(pr, 'escalaMin', { min: 1, max: 4 }), nivelEscalaMax: l.numero(pr, 'nivelEscalaMax', { min: 2, max: 200 }), doadorIntervaloMult: l.numero(pr, 'doadorIntervaloMult', { min: 1, max: 5 }) };
   return { druida: { animais, porSkill, golpes, primordial }, erros: l.erros };
 }
 

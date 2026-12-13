@@ -17,6 +17,7 @@ import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { efeitosAtivos } from '../combat/efeitos';
+import { escalaDoGigante } from '../combat/druida/gigante';
 import type { Arquetipo, Entidade } from '../entities/entidade';
 import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
@@ -323,7 +324,7 @@ export class CamadaEntidades {
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const escala = porte ? porte.altura/ctx.balance.dragoes.alturaMin : (e.arquetipo === 'boss' ? 1.35 : 1) * escalaDoNivel(e); // D-135: o porte do nível.
       // Marco 61 (D-223): a Forma Primordial do Druida deixa a forma gigante.
-      m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? ctx.conteudo.druida.primordial.escala : 1);
+      m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? escalaDoGigante(ctx, e) : 1); // 13/12/2026: pelo nível
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
       // Marco 26 (D-104): o rumo é o quanto a posição contínua andou desde o último quadro.
       const dx = e.px - m.ultimoX;

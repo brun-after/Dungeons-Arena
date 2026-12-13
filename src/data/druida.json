@@ -429,7 +429,7 @@
     }
   },
   "primordial": {
-    "escala": 2.4,
+    "escala": 2.4, "escalaMin": 1.2, "nivelEscalaMax": 100,
     "doadorIntervaloMult": 2
   }
 }
