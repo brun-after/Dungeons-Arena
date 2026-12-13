@@ -51,7 +51,8 @@ export const presetDeConjuracao = (el: Elemento): NomePreset => `con_${MATERIAL_
 
 export const COR_FURIA_BAIXA = 0xc8ccd2;
 export const COR_FURIA_ALTA = 0xe8452c;
-export const COR_FRENESI = 0xff8a1f;
+/** 13/12/2026 (D-224): a ira (o Frenesi) é vermelha, como a fumaça que sai do Guerreiro (era laranja). */
+export const COR_FRENESI = 0xff2a1a;
 
 /** A cor do rastro da lâmina pela fração da fúria (0 a 1) e pelo Frenesi. */
 export function corDaFuria(fracao: number, frenesi: boolean): number {

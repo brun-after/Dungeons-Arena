@@ -46,12 +46,34 @@ describe('Frenesi (D-094)', () => {
     expect(furiaAtual(ctx, j, estado.tick)).toBe(r.max);
     expect(velocidadeFrenesiPct(ctx, j, estado.tick)).toBe(r.frenesi.velocidadeAtaquePct);
     expect(chaveDoAtor(ctx, j, 'redemoinho', estado.tick)).toContain('~frenesi');
-    const fim = obter(obter(j.furia).frenesiAteTick);
+    // D-224: parado o ataque, o Frenesi acaba depois de ele sair de combate (a janela do combate e `foraDeCombateMs`).
     j.autoAtaque = false;
-    while (estado.tick < fim + ticksDe(100)) tick();
+    const limite = estado.tick + ticksDe(r.frenesi.duracaoMs + 3000 + r.frenesi.foraDeCombateMs + 500);
+    while (emFrenesi(j, estado.tick) && estado.tick < limite) tick();
     expect(emFrenesi(j, estado.tick)).toBe(false);
     expect(furiaAtual(ctx, j, estado.tick)).toBe(0);
     expect(chaveDoAtor(ctx, j, 'redemoinho', estado.tick)).not.toContain('~frenesi');
+  });
+
+  it('a aura de ira (D-224) não acaba em combate e acaba depois de sair dele', () => {
+    const { ctx, estado, j, tick } = cena();
+    const r = ctx.balance.ajustesClasses.guerreiro.furia;
+    // O boneco aguenta a luta inteira (morto o alvo, a luta acaba).
+    for (const e of estado.entidades) if (e.id !== 'j') e.hp = e.hpMax = 1_000_000;
+    j.furia = { valor: r.max - 1, ultimoTick: 0 };
+    tick({ t: 'selecionarAlvo', alvo: 'b' });
+    for (let i = 0; i < 300 && !emFrenesi(j, estado.tick); i++) tick();
+    const inicio = estado.tick;
+    // Batendo, muito além da duração mínima: segue no Frenesi.
+    while (estado.tick < inicio + ticksDe(r.frenesi.duracaoMs * 2)) tick();
+    expect(emFrenesi(j, estado.tick)).toBe(true);
+    expect(j.efeitos.some((f) => f.tipo === 'frenesi' && f.ateTick > estado.tick)).toBe(true);
+    // Para de bater: em combate pela janela, e então `foraDeCombateMs` depois, acaba.
+    j.autoAtaque = false;
+    const parou = estado.tick;
+    while (emFrenesi(j, estado.tick) && estado.tick < parou + ticksDe(10_000)) tick();
+    expect(emFrenesi(j, estado.tick)).toBe(false);
+    expect(estado.tick - parou).toBeGreaterThanOrEqual(ticksDe(r.frenesi.foraDeCombateMs));
   });
 
   it('no Frenesi, a resistência contra grupos vai a zero', () => {

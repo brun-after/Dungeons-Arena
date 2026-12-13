@@ -17,6 +17,7 @@ import { processarCampos } from '../combat/tatica';
 //   7. gatilhos por célula     8. mortes e respawns  9. periódicos de 1 Hz e spawner
 
 import { atualizarAparencias, processarBuffsArmados, usarRefugio } from '../progression/buffs';
+import { sustentarFrenesi } from '../combat/frenesi';
 import { processarMovimentoClasse, trocarMovimento, usarMovimento } from '../combat/movimento-classe';
 import { processarTirosDoBalanco } from '../combat/movimento-tiros';
 import { alvoOfensivoValido, iniciarAcao, processarAcoes, processarAutoAtaque, usarUltimate } from '../combat/acao';
@@ -137,6 +138,8 @@ export function simular(
   limparRecargasVencidas(estado);
   // Ajuste de 16/10/2026 (D-067): buffs armados começam em combate; a aparência segue o equipamento.
   processarBuffsArmados(estado, ctx, saida);
+  // 13/12/2026 (D-224): a aura de ira (o Frenesi) não acaba enquanto o Guerreiro está em combate.
+  sustentarFrenesi(estado, ctx);
   atualizarAparencias(estado, ctx);
   atualizarEstilosDespertos(estado, ctx, saida);
   // 08/11/2026 (D-138): os terrenos vivos reagem aos golpes do tick antes de as áreas valerem.
