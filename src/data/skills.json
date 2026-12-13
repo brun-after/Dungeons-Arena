@@ -13867,6 +13867,280 @@
       ],
       "basico": true,
       "mobilidade": "livre"
+    },
+    {
+      "id": "descarga_fogo",
+      "familiaEvolucao": "fogo",
+      "grau": "S",
+      "nome": "Descarga: Erupção",
+      "icone": "cometa",
+      "tipoAtaque": "magico",
+      "formulaDano": "4d8",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "queimando",
+          "valor": 6,
+          "duracaoMs": 4000
+        }
+      ],
+      "visual": {
+        "cor": "#ff7b39",
+        "impacto": "explosao",
+        "camera": "forte",
+        "som": "explosao",
+        "assinatura": "explosao_de_fogo"
+      },
+      "elemento": "fogo",
+      "interna": true,
+      "nivelMinimo": 1
+    },
+    {
+      "id": "descarga_gelo",
+      "familiaEvolucao": "gelo",
+      "grau": "S",
+      "nome": "Descarga: Estilhaço glacial",
+      "icone": "gelo",
+      "tipoAtaque": "magico",
+      "formulaDano": "3d8",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "congelado",
+          "duracaoMs": 1500
+        },
+        {
+          "tipo": "resfriado",
+          "pct": 40,
+          "duracaoMs": 4000
+        }
+      ],
+      "visual": {
+        "cor": "#a0d8ef",
+        "impacto": "cristais",
+        "camera": "forte",
+        "som": "magia",
+        "assinatura": "estilhaco_de_gelo"
+      },
+      "elemento": "gelo",
+      "interna": true,
+      "nivelMinimo": 1
+    },
+    {
+      "id": "descarga_raio",
+      "familiaEvolucao": "raio",
+      "grau": "S",
+      "nome": "Descarga: Tempestade",
+      "icone": "hab_raio_em_cadeia",
+      "tipoAtaque": "magico",
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "eletrizado",
+          "duracaoMs": 3000
+        },
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 700
+        }
+      ],
+      "visual": {
+        "cor": "#f7dc6f",
+        "impacto": "relampago",
+        "camera": "forte",
+        "som": "magia",
+        "assinatura": "tempestade_de_raios"
+      },
+      "elemento": "raio",
+      "interna": true,
+      "nivelMinimo": 1
+    },
+    {
+      "id": "descarga_terra",
+      "familiaEvolucao": "terra",
+      "grau": "S",
+      "nome": "Descarga: Cataclismo",
+      "icone": "hab_estaca_de_pedra",
+      "tipoAtaque": "magico",
+      "formulaDano": "3d8",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "atordoar",
+          "duracaoMs": 1200
+        },
+        {
+          "tipo": "empurrao",
+          "valor": 1
+        }
+      ],
+      "visual": {
+        "cor": "#a1887f",
+        "impacto": "pedra",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "abalo_sismico"
+      },
+      "elemento": "terra",
+      "interna": true,
+      "nivelMinimo": 1
+    },
+    {
+      "id": "descarga_veneno",
+      "familiaEvolucao": "veneno",
+      "grau": "S",
+      "nome": "Descarga: Miasma",
+      "icone": "veneno",
+      "tipoAtaque": "magico",
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "envenenado",
+          "valor": 5,
+          "pct": 50,
+          "duracaoMs": 6000
+        }
+      ],
+      "visual": {
+        "cor": "#58d68d",
+        "impacto": "bolhas",
+        "camera": "forte",
+        "som": "magia",
+        "assinatura": "nevoa_venenosa"
+      },
+      "elemento": "veneno",
+      "interna": true,
+      "nivelMinimo": 1
+    },
+    {
+      "id": "descarga_trevas",
+      "familiaEvolucao": "trevas",
+      "grau": "S",
+      "nome": "Descarga: Eclipse",
+      "icone": "hab_cadeia_sombria",
+      "tipoAtaque": "magico",
+      "formulaDano": "3d8",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "marcado",
+          "pct": 35,
+          "duracaoMs": 4000
+        },
+        {
+          "tipo": "silenciar",
+          "duracaoMs": 1500
+        }
+      ],
+      "visual": {
+        "cor": "#6c3483",
+        "impacto": "sombra",
+        "camera": "forte",
+        "som": "magia",
+        "assinatura": "juizo_das_trevas"
+      },
+      "elemento": "trevas",
+      "interna": true,
+      "nivelMinimo": 1
+    },
+    {
+      "id": "descarga_sagrado",
+      "familiaEvolucao": "sagrado",
+      "grau": "S",
+      "nome": "Descarga: Juízo de luz",
+      "icone": "hab_chuva_de_estrelas",
+      "tipoAtaque": "magico",
+      "formulaDano": "3d8",
+      "formulaCura": null,
+      "alcanceCelulas": 8,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "consagrado",
+          "valor": 4,
+          "duracaoMs": 4000
+        }
+      ],
+      "visual": {
+        "cor": "#f7e9a0",
+        "impacto": "sagrado",
+        "camera": "forte",
+        "som": "magia",
+        "assinatura": "chuva_de_estrelas"
+      },
+      "elemento": "sagrado",
+      "interna": true,
+      "nivelMinimo": 1
     }
   ]
 }

@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.91 · **Data:** 13/12/2026
+**Versão:** 1.92 · **Data:** 13/12/2026
 
 > **Histórico**
+> - **1.92 (13/12/2026)**: D-225, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
 > - **1.91 (13/12/2026)**: D-224, a aura de ira do Guerreiro: o Frenesi segue enquanto há combate e acaba 1,5 s depois de sair; sem o círculo no chão, a ira é fumaça vermelha saindo do corpo, e o básico deixa rastro vermelho com fumaça.
 > - **1.90 (12/12/2026)**: D-223, o Druida no lugar do Aventureiro: sete formas animais, 42 quimeras humanoides por ordem, a Forma Primordial gigante, o apetrecho de garras e três movimentos fixos; o id `aventureiro` fica.
 > - **1.89 (12/12/2026)**: D-222, o golpe de perto que se lê (o tempo dos jogos de ação, a volta e a reação do autor da biblioteca, o rastro da lâmina, o arco no atlas, o piscar e o recuo), a cena 3D completa (os monstros em placas, a tinta e a transparência dos vivos, a casa fechada, a água, a party, o celular opcional) e os alcances que batem com a tela.
@@ -6972,6 +6973,42 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
+## D-225 — A sobrecarga do Mago: transformação, toque e Descarga elemental (13/12/2026)
+
+**Contexto.** A passiva do Mago (a encarnação, D-089, D-091, D-095, D-143) mexia em números pequenos (+5% de dano no
+fogo, −10% de dano no gelo, +15% de velocidade no raio) e quase não aparecia na tela: um chip no HUD e, na dupla,
+partículas alternadas. Pedido: o Mago deve se transformar no elemento que carrega (ou nos dois, na dupla), e a mecânica
+deve pesar mais, com uma sobrecarga que descarrega num ataque elemental forte.
+
+**Decisão.**
+- **Sobrecarga (0 a 100%)** no Mago encarnado (`combat/sobrecarga.ts`): cada magia com dano do elemento encarnado (ou
+  de um dos dois da dupla) enche `ganhoMagiaPct` (15: com 25 a Descarga saía em 4 magias, o duelo de Mago contra Mago no Livre caía para 3,4 s e o comum, abaixo de 3,5 s); a magia que troca de elemento enche `ganhoTrocaPct` (5) a mais.
+  Acaba junto com a encarnação. Campos soltos `sobrecarga` e `sobrecargaCheiaTick` na entidade, zerados com 0 e null
+  (o patch da rede não leva chave apagada, como no D-223); viajam na bagagem e saem na transição de fase.
+- **Estágios** (`estagiosPct`: 34, 67, 100): o corpo é tomado aos poucos e os bônus crescem: fogo +5% de dano por
+  estágio (até +20%), gelo +5% de redução (até 25%), raio +5% de velocidade (até 30%), e a lentidão da carga cai 5%
+  por estágio (de 20% a 5%): mais tomado pelo elemento, mais o elemento o leva.
+- **Toque elemental**: do estágio `toqueEstagioMin` (2) em diante, com o corpo já tomado, a cada `toqueIntervaloMs` (1 s), quem está a `toqueRaio` (1) célula do Mago encarnado leva
+  `toqueBase + nível × toquePctNivel%` (mais 50% por estágio) e o estado de cada elemento da transformação (uma vez a cada `toqueEstadoMs`, 4 s, por alvo: renovado a cada toque, o chefe ficava preso nos estados e caía em 20 s, abaixo da meta); o Mago se
+  cura em `toqueCuraPct` (100%) do dano causado. Substitui a queima do fogo em volta (D-089), que virou o caso do fogo.
+- **Descarga elemental**: cheia, o próximo ataque básico solta no alvo (ou na célula mirada) a skill interna
+  `descarga_<elemento>` (sete em `skills.json`, área de raio 2, dano alto e o estado forte do elemento; na dupla, as
+  duas) e enche a mana em `manaDescargaPct` (100%). A descarga toma o lugar do "básico corta a carga pela metade".
+  Segurada cheia por `instavelMs` (6 s), estoura sozinha em volta do Mago (`instavel: true`).
+- **Na tela** (`render/transformacao-elemental.ts`): na cena 3D, uma passada a mais por cima do ator
+  (`cena3d/transformacao3d.ts`, um shader com o padrão de cada elemento): o gelo cristaliza METADE do corpo subindo dos
+  pés; o fogo vira uma silhueta negra com veios de brasa e chamas na borda; o raio vira metal polido com arcos que
+  piscam; a terra, placas de pedra com fendas; o veneno, gosma verde que borbulha e escorre; as trevas, corpo roxo com
+  borda violeta; o sagrado, luz. Na dupla, o corpo se divide pelo meio com a costura irregular, um elemento de cada
+  lado. As partículas do corpo (`presets-transformacao.ts`, inclusive a fumaça negra das trevas, sem mistura aditiva)
+  valem nas duas cenas e ficam mais densas a cada estágio; a sobrecarga cheia solta um anel e a descarga treme a tela.
+  A barra da classe mostra a sobrecarga na cor do elemento e pulsa cheia.
+
+**Alternativas.** Uma tecla própria para a descarga (pesa no celular e nas teclas já cheias: Shift, T, G, R, V); a
+descarga automática ao encher (tira o controle do jogador; ficou só como o estouro de quem segura demais).
+
+**Fora.** Na cena 2D (sem GPU) o corpo não muda de material, só as partículas. Os números do toque e da descarga são
+um primeiro chute para o simulador de balanceamento.
 ## D-224 — A aura de ira do Guerreiro (13/12/2026)
 
 **Problema.** A aura do Guerreiro se via como um círculo no chão (o disco da `AreaDaAura`, que acendia e se fechava

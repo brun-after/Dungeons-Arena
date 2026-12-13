@@ -2,6 +2,7 @@
 // firme do Arqueiro usam a mesma barra; a encarnação elemental do Mago aparece como chip. Lido do núcleo a cada quadro.
 
 import { encarnacaoDe, restanteEncarnacaoMs, type ElementoEncarnado } from '../combat/encarnacao';
+import { sobrecargaDe } from '../combat/sobrecarga';
 import { fracaoFuria } from '../combat/furia';
 import { fracaoMira } from '../combat/mira';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -12,8 +13,10 @@ import { vivo } from '../entities/entidade';
 import { textoDaForma } from './nome-da-forma';
 
 export interface BarraClasse {
-  tipo: 'furia' | 'mira';
+  tipo: 'furia' | 'mira' | 'sobrecarga';
   fracao: number;
+  /** Marco 62 (D-225): o elemento que pinta a barra da sobrecarga. */
+  elemento?: ElementoEncarnado;
 }
 
 export interface IdentidadeClasse {
@@ -37,7 +40,10 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   if (!j) return { barra: null, encarnacao: null };
   const furia = fracaoFuria(ctx, j, tick);
   const mira = furia === null ? fracaoMira(ctx, j, tick) : null;
-  const barra: BarraClasse | null = furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : null;
+  // Marco 62 (13/12/2026, D-225): o Mago encarnado mostra a sobrecarga na barra da classe.
+  const el = encarnacaoDe(j);
+  const sobre: BarraClasse | null = el ? { tipo: 'sobrecarga', fracao: sobrecargaDe(j) / 100, elemento: el } : null;
+  const barra: BarraClasse | null = furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : sobre;
   return { barra, encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: textoDaForma(j, tick) };
 }
 

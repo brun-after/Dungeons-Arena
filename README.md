@@ -1,9 +1,10 @@
 # Dungeons Dimensions: RPG de ação em tempo real
 
-**Versão do documento:** 3.76 · **Data:** 12/12/2026
+**Versão do documento:** 3.77 · **Data:** 13/12/2026
 **Status:** Em construção. Marcos 1–6 concluídos e validados em aparelho real; 8A, 9A e 10A concluídos: campanha completa, com 26 efeitos, economia, fases geradas sem fim, invocações e save com migrações. Arena online na AWS em São Paulo. Convergência concluída (12 a 16): habilidades, dificuldade, campanha em grupo, ritmo calibrado por simulação e endurecimento. Marco 17: conta Google, progresso na nuvem e o personagem da campanha na arena. Marcos 29 e 30: o Mundo, um reino aberto para todos, com chat, grupo, banco, missões, troca e mercado (guia em [docs/MUNDO.md](docs/MUNDO.md))
 
 > **Histórico**
+> - **3.77 (13/12/2026)**: marco 62: a sobrecarga do Mago, com a transformação no elemento, o toque que fere e cura e a Descarga elemental (D-225).
 > - **3.76 (12/12/2026)**: marco 61: o Druida no lugar do Aventureiro, com sete formas, quimeras e a Forma Primordial (D-223).
 > - **3.75 (06/12/2026)**: o painel Acampamentos, o Portal temporário só dos aliados, o filtro de loot com a lista de loots próximos e o NPC que não serve de fazenda (D-218).
 > - **3.74 (06/12/2026)**: marco 59: as ultimates próprias de cada classe, uma por par de skills (D-214).
@@ -417,6 +418,22 @@ O Aventureiro vira o **Druida**: em vez de mandar em feras, ele vira a fera.
 - **Saves antigos.** As armas e os itens do Aventureiro antigo continuam no jogo, e as skills antigas viram as formas.
 
 Guia em [docs/DRUIDA.md](docs/DRUIDA.md); detalhes em D-223.
+
+### Marco 62 — a sobrecarga do Mago (13/12/2026)
+
+A encarnação do Mago vira uma **transformação**: o corpo é tomado pelo elemento que ele carrega.
+
+- **Sobrecarga.** Cada magia do elemento encarnado enche 15% (trocar de elemento, 5% a mais). Em três estágios, o
+  corpo muda e os bônus crescem (fogo até +20% de dano, gelo até 25% menos dano, raio até 30% mais rápido; a lentidão
+  da carga some aos poucos).
+- **O corpo.** Gelo: cristais tomam metade do corpo, subindo dos pés. Fogo: uma silhueta negra em chamas. Raio: corpo
+  de metal soltando arcos. Luz: o corpo vira luz. Trevas: roxo, soltando fumaça negra. Terra: placas de pedra. Veneno:
+  gosma verde que pinga. Na dupla, metade do corpo de cada elemento.
+- **Toque elemental.** Do segundo estágio em diante, encostar nos inimigos fere, aplica o estado do elemento e cura o Mago no dano causado.
+- **Descarga elemental.** Cheia, o próximo ataque básico solta um golpe de área forte do elemento (os dois na dupla) e
+  enche a mana. Segurada por 6 s, estoura sozinha em volta dele.
+
+Detalhes em D-225.
 
 ### Marco 60 — o Alquimista (05/12/2026)
 

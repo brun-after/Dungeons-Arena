@@ -14,6 +14,7 @@ import type { ParticulaClima } from '../world/temas';
 import { PRESETS_ELEMENTOS, type NomePresetElemento } from './presets-elementos';
 import { PRESETS_ARMAS, type NomePresetArma } from './presets-armas';
 import { PRESETS_MUNDO, type NomePresetMundo } from './presets-mundo';
+import { PRESETS_TRANSFORMACAO, type NomePresetTransformacao } from './presets-transformacao';
 import type { TexturaRica } from './vfx/texturas';
 
 // Marco 24 (25/10/2026): `arco` (o raio ramificado, também a rachadura no chão) e `cristal` (o gelo facetado).
@@ -81,7 +82,7 @@ export interface Emissao {
  * forma do ataque também é partícula — `telegrafo` (o miolo da área enchendo), `borda` (o contorno, na cor de quem
  * ataca), `projetil` (o núcleo que voa) e `chao` (os rastros no chão).
  */
-export type NomePreset = PresetVisual | 'poeira' | 'aura' | 'onda' | 'telegrafo' | 'borda' | 'projetil' | 'chao' | 'projetil_flecha' | 'projetil_teia' | 'aura_forma' | 'trilha_elemental' | 'aura_sutil' | 'esteira_carregada' | NomeClima | 'aura_afinidade' | 'aura_afinidade_extrema' | NomePresetElemento | NomePresetArma | NomePresetMundo;
+export type NomePreset = PresetVisual | 'poeira' | 'aura' | 'onda' | 'telegrafo' | 'borda' | 'projetil' | 'chao' | 'projetil_flecha' | 'projetil_teia' | 'aura_forma' | 'trilha_elemental' | 'aura_sutil' | 'esteira_carregada' | NomeClima | 'aura_afinidade' | 'aura_afinidade_extrema' | NomePresetElemento | NomePresetArma | NomePresetMundo | NomePresetTransformacao;
 
 /** Marco 23 (D-092): as partículas do ar de cada tema (render/efeitos-habilidade.ts, perto do jogador). */
 export type NomeClima = `clima_${ParticulaClima}`;
@@ -101,6 +102,8 @@ export const PRESETS_PARTICULA: Readonly<Record<NomePreset, readonly Emissao[]>>
   ...PRESETS_ARMAS,
   // Marco 26 (26/10/2026): o ar dos portais e as lascas dos quebráveis (presets-mundo.ts).
   ...PRESETS_MUNDO,
+  // Marco 62 (13/12/2026, D-225): o corpo do Mago tomado pelo elemento (presets-transformacao.ts).
+  ...PRESETS_TRANSFORMACAO,
   faiscas: [faiscas],
   brilho: [brilho],
   fumaca: [fumaca],
