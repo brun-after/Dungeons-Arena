@@ -6,6 +6,7 @@
 // escrever profundidade: a parede da frente cobre o rastro, como cobre o corpo.
 
 import * as THREE from 'three';
+import type { FumacaIra } from './fumaca-ira';
 
 /** Quanto o rastro fica no ar (ms). */
 const VIDA_MS = 380;
@@ -111,18 +112,21 @@ export class RastrosDaLamina {
   }
 
   /** Grava a lâmina de `arma` (o grupo preso à mão, já com a pose do quadro) no rastro de `id`. */
-  amostrar(id: string, arma: THREE.Object3D, cor: number, agoraMs: number): void {
+  amostrar(id: string, arma: THREE.Object3D, cor: number, agoraMs: number, ira?: { fumaca: FumacaIra; escala: number; reduzido: boolean }): void {
     const lamina = laminaDe(arma);
     if (!lamina) return;
     const r = this.rastros.get(id) ?? this.novo(id);
     r.cor.setHex(cor);
-    r.clara.copy(r.cor).lerp(new THREE.Color(0xffffff), 0.55);
+    r.clara.copy(r.cor).lerp(new THREE.Color(ira ? 0xff5035 : 0xffffff), ira ? 0.8 : 0.55);
     const base = lamina.base.clone().applyMatrix4(arma.matrixWorld);
     const ponta = lamina.ponta.clone().applyMatrix4(arma.matrixWorld);
     const ultima = r.amostras.at(-1);
     if (ultima && agoraMs - ultima.t < 4) return; // o mesmo quadro
     const dt = ultima ? Math.max(1, agoraMs - ultima.t) / 1000 : 1;
     const vel = ultima && agoraMs - ultima.t < PAUSA_MS ? ponta.distanceTo(ultima.ponta) / dt : 0;
+    if (ira && ultima && vel > VELOCIDADE_MIN && ponta.distanceTo(ultima.ponta) < 2 * ira.escala) {
+      ira.fumaca.corte(ultima.ponta, ponta, agoraMs, ira.escala, ira.reduzido);
+    }
     r.amostras.push({ t: agoraMs, base, ponta, forca: suave(VELOCIDADE_MIN, VELOCIDADE_CHEIA, vel) });
     if (r.amostras.length > MAX_AMOSTRAS) r.amostras.shift();
   }

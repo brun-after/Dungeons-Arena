@@ -214,7 +214,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     toque,
     direcional,
     pausaOJogo: o.pausaOJogo ?? false,
-    aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); }, semEscuro: com3d,
+    aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); }, mundo3d: com3d,
     acoesDaPausa: o.acoesDaPausa ?? [],
     dificuldade: o.dificuldade,
     aviso: (texto) => {

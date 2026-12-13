@@ -52,6 +52,7 @@ export interface LugarDoVivo {
   /** 12/12/2026: o piscar de quem apanhou (0 a 1) e a cor do rastro da lâmina no golpe de perto (null: sem rastro). */
   brilho?: number;
   rastro?: number | null;
+  ira?: { basico: boolean; reduzido: boolean } | undefined;
 }
 
 /** 12/12/2026: o que a cena 2D pintava por cima do corpo (a tinta das invocações e da afinidade, a transparência). */

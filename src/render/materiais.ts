@@ -43,7 +43,6 @@ export const AURA_DO_ESTADO: Readonly<Partial<Record<TipoEfeito, NomePreset>>> =
   marca_cacador: 'aura_marca',
   desafiado: 'aura_marca',
   enraizado: 'aura_enraizado',
-  frenesi: 'frenesi',
 };
 
 export const presetDeImpacto = (el: Elemento): NomePreset => `mat_${MATERIAL_DO_ELEMENTO[el]}`;

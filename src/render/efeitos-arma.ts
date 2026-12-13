@@ -19,6 +19,7 @@ import { DURACAO_GOLPE, type Golpe } from './caminhada';
 import type { ControladorImpacto } from './impacto';
 import { COR_FRENESI, presetDeImpacto } from './materiais';
 import type { SistemaParticulas } from './particulas';
+import { PRESETS_ELEMENTOS } from './presets-elementos';
 import type { NomePreset } from './presets-particula';
 
 const COR_ACO = 0xe8ecf2;
@@ -48,6 +49,7 @@ export interface ArmaVisual {
 }
 
 export interface OpcoesEfeitosArma {
+  mundo3d?: boolean;
   particulas: SistemaParticulas;
   impacto: ControladorImpacto;
   /** O golpe que a ação (pela chave) anima em quem a usa (null: não é golpe de arma). */
@@ -113,8 +115,20 @@ export class EfeitosDeArma {
         if (golpe === 'corte' || golpe === 'corte_pesado') p.emitir('golpe_faiscas', alvo.x, alvo.y, cor, undefined, dir);
       }
       if (arma.elemento && ev.dano > 0) p.emitir(presetDeImpacto(arma.elemento), alvo.x, alvo.y, cor);
-      // 13/12/2026 (D-224): o básico na aura de ira deixa a fumaça vermelha no ar, de quem golpeia até o alvo.
-      if (emFrenesi(fonte, ev.tick) && ehBasico(fonte, ev.habilidadeId)) p.emitir('ira_rastro', de.x, de.y, COR_FRENESI, alvo);
+      // No 3D a ponta da arma já deixa vapor na trajetória real.
+      if (!this.o.mundo3d && emFrenesi(fonte, ev.tick) && ehBasico(fonte, ev.habilidadeId)) {
+        const a = p.naTela(de.x, de.y);
+        const b = p.naTela(alvo.x, alvo.y);
+        const angulo = Math.atan2(b.y - a.y, b.x - a.x);
+        const estocada = golpe === 'estocada' || golpe === 'estocada_rapida';
+        const n = p.reduzido ? 6 : 12;
+        for (let i = 0; i < n; i++) {
+          const t = i / (n - 1);
+          const r = estocada ? 14 + 30 * t : 35;
+          const theta = estocada ? angulo : angulo + (t - 0.5) * 2.1;
+          p.emitirNaTela(PRESETS_ELEMENTOS.ira_rastro, a.x + r * Math.cos(theta), a.y + r * Math.sin(theta), COR_FRENESI);
+        }
+      }
       if (arma.forma === 'epica' || arma.forma === 'lendaria' || arma.forma === 'ultima') p.emitir(`forma_${arma.forma}`, alvo.x, alvo.y, cor, undefined, dir);
       // O Guerreiro: o básico também pesa (a pausa curta), e o crítico treme.
       if (ev.indice === 0 && this.o.corDaFuria(fonte, ev.tick) !== null) {
