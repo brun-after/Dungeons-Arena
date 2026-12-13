@@ -115,6 +115,15 @@ export function valorDoToque(ctx: Pick<ContextoSimulacao, 'balance'>, mago: Enti
   return Math.max(1, Math.round((r.toqueBase + (mago.nivel * r.toquePctNivel) / 100) * (1 + (estagio * r.toquePctPorEstagio) / 100)));
 }
 
+/** O toque pode pôr o estado do elemento em `alvo` agora? (uma vez a cada `intervalo` ticks por Mago e elemento) */
+function podeMarcar(alvo: Entidade, mago: Entidade, el: Elemento, tick: number, intervalo: number): boolean {
+  const vistos = (mago.sintoniaVistos ??= {});
+  const chave = `toque:${el}:${alvo.id}`;
+  if (tick - (vistos[chave] ?? -Infinity) < intervalo) return false;
+  vistos[chave] = tick;
+  return true;
+}
+
 /** O toque elemental de um Mago: fere quem está encostado, aplica o estado do elemento e cura o Mago. */
 function tocar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, saida: EventoSimulacao[]): void {
   const r = regras(ctx);
@@ -130,7 +139,8 @@ function tocar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, saida
     causado += Math.max(0, antes - e.hp);
     for (const el of elementos) {
       const def = ctx.conteudo.elementos.get(el);
-      if (def && vivo(e)) aplicarEfeito(estado, ctx, e, def.estado, origem, null, saida);
+      // O estado só pega de novo depois de `toqueEstadoMs` (renovado a cada toque, o alvo ficava preso nele).
+      if (def && vivo(e) && podeMarcar(e, mago, el, estado.tick, ticksDe(r.toqueEstadoMs))) aplicarEfeito(estado, ctx, e, def.estado, origem, null, saida);
     }
   }
   const cura = Math.round((causado * r.toqueCuraPct) / 100);

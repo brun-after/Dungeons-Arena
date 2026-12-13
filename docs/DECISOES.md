@@ -6989,7 +6989,7 @@ deve pesar mais, com uma sobrecarga que descarrega num ataque elemental forte.
   estágio (até +20%), gelo +5% de redução (até 25%), raio +5% de velocidade (até 30%), e a lentidão da carga cai 5%
   por estágio (de 20% a 5%): mais tomado pelo elemento, mais o elemento o leva.
 - **Toque elemental**: a cada `toqueIntervaloMs` (0,5 s), quem está a `toqueRaio` (1) célula do Mago encarnado leva
-  `toqueBase + nível × toquePctNivel%` (mais 50% por estágio) e o estado de cada elemento da transformação; o Mago se
+  `toqueBase + nível × toquePctNivel%` (mais 50% por estágio) e o estado de cada elemento da transformação (uma vez a cada `toqueEstadoMs`, 4 s, por alvo: renovado a cada toque, o chefe ficava preso nos estados e caía em 20 s, abaixo da meta); o Mago se
   cura em `toqueCuraPct` (100%) do dano causado. Substitui a queima do fogo em volta (D-089), que virou o caso do fogo.
 - **Descarga elemental**: cheia, o próximo ataque básico solta no alvo (ou na célula mirada) a skill interna
   `descarga_<elemento>` (sete em `skills.json`, área de raio 2, dano alto e o estado forte do elemento; na dupla, as
