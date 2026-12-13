@@ -109,8 +109,14 @@ export class ElencoVivo {
     if (b) return null;
     const classe = Object.hasOwn(CLASSES, modelo) ? CLASSES[modelo] : undefined;
     if (classe?.proc) {
-      const { grupo, animacoes } = classe.proc();
-      this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, grupo, animacoes)));
+      const animal = modelo.startsWith('forma:') || modelo.startsWith('forma_');
+      if (animal) definirDetalhe(this.detalhe);
+      try {
+        const { grupo, animacoes } = classe.proc();
+        this.bases.set(modelo, this.aquecer(this.montarBase(modelo, classe, grupo, animacoes)));
+      } finally {
+        if (animal) definirDetalhe(1);
+      }
       return null;
     }
     const url = classe && Object.entries(URLS).find(([c]) => c.endsWith(`/${classe.glb}.glb`))?.[1];
@@ -157,7 +163,10 @@ export class ElencoVivo {
     }
     modelo.updateMatrixWorld(true);
     const caixa = new THREE.Box3().setFromObject(modelo, true);
-    const escala = classe.altura / (caixa.max.y - caixa.min.y || 1);
+    // As formas voadoras incluem a distância do chão. A envergadura também limita o tamanho.
+    const forma = nome.startsWith('forma:') || nome.startsWith('forma_');
+    const medida = forma ? Math.max(caixa.max.y, (caixa.max.x-caixa.min.x)*0.72, (caixa.max.z-caixa.min.z)*0.87) : caixa.max.y - caixa.min.y;
+    const escala = classe.altura / (medida || 1);
     for (const m of malhasDe(modelo)) {
       m.frustumCulled = false;
       // O chefe recolore o rig do monstro de origem (a cópia do material vale para todos os atores).

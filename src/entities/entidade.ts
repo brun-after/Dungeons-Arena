@@ -292,11 +292,12 @@ export interface Bolsa {
    * jogo dar uma. O certificado da arena se prende a ela.
    */
   personagemId: string;
-  /**
-   * Marco 39 (12/11/2026, D-146): o sistema de personagem em que a build foi montada (`SISTEMA_DO_PERSONAGEM`).
-   * Ausente = anterior ao marco 39: o jogo mostra a tela de atualização, que devolve os pontos.
-   */
+  /** D-146: sem a versão do sistema, o personagem precisa da tela de atualização. */
   sistema?: number;
+  /** Formas iniciais provisórias que o antigo Aventureiro ainda pode substituir uma vez. */
+  formasProvisorias?: readonly string[];
+  /** Distingue uma barra esvaziada de propósito do save antigo sem as duas teclas. */
+  formasDefinidas?: true;
   /** Marco 39 (D-150): o uso de cada elemento para o vínculo (valor no `tick`; esfria na leitura). */
   vinculoUso?: Partial<Record<'fisico' | Elemento, { valor: number; tick: number }>>;
   /** Marco 39 (D-151): a runa escolhida em cada encaixe (id da skill de classe ou da ultimate); ausente = a padrão. */

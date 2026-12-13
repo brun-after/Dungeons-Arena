@@ -42,6 +42,15 @@ export function fixarSkillDaClasse(ctx: Ctx, bolsa: Bolsa): void {
  * outra skill de classe conhecida. Idempotente.
  */
 function tirarSkillsQueSairam(ctx: Ctx, bolsa: Bolsa): void {
+  const formas = ctx.conteudo.druida.porSkill;
+  const antigas = ctx.conteudo.skillsRenomeadas;
+  const permitirEscolha = bolsa.classeId === 'aventureiro' && !bolsa.formasProvisorias
+    && (bolsa.conhecidas.some(c => antigas.has(c.id)) || bolsa.barra.some(id => id !== null && antigas.has(id))
+      || bolsa.conhecidas.filter(c => formas.has(c.id)).length < SLOTS_CLASSE);
+  // As duas iniciais antigas eram Mergulho e Grito do falcão. Todas as outras são conquistas.
+  const conquistadas = permitirEscolha ? new Set(bolsa.conhecidas
+    .filter(c => c.id !== 'mergulho' && c.id !== 'grito_do_falcao')
+    .map(c => antigas.get(c.id) ?? c.id)) : null;
   trocarSkillsRenomeadas(ctx, bolsa);
   const sairam = ctx.conteudo.skillsQueSairam;
   if (bolsa.barra.some((id) => id !== null && sairam.has(id)) || bolsa.conhecidas.some((c) => sairam.has(c.id))) {
@@ -50,6 +59,9 @@ function tirarSkillsQueSairam(ctx: Ctx, bolsa: Bolsa): void {
     preencherTeclasDeClasse(ctx, bolsa);
   }
   completarSkillsDeClasse(ctx, bolsa);
+  if (conquistadas) {
+    bolsa.formasProvisorias = bolsa.conhecidas.map(c => c.id).filter(id => formas.has(id) && !conquistadas.has(id));
+  }
 }
 
 /**

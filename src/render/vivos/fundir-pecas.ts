@@ -27,7 +27,8 @@ export function fundirPecas(extras: THREE.Object3D[], nomes: string[], inverso: 
     while (osso && !(osso instanceof THREE.Bone)) osso = osso.parent;
     const indice = Math.max(0, nomes.indexOf(osso?.name ?? ''));
     for (const m of malhasDe(extra)) {
-      const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      const indexada = m.material instanceof THREE.MeshStandardMaterial && m.material.vertexColors && m.geometry.hasAttribute('color');
+      const g = m.geometry.index && !indexada ? m.geometry.toNonIndexed() : m.geometry.clone();
       levarAoRig(g, new THREE.Matrix4().multiplyMatrices(inverso, m.matrixWorld)); // com os pedaços que se desprendem
       // 06/11/2026 (skins): o pano leva dois ossos por vértice (`sa`, `sb`, `sw`, com a tabela de nomes na malha) e o
       // `solto` que o vento usa; as peças rígidas seguem com um osso só e solto 0.
@@ -43,7 +44,7 @@ export function fundirPecas(extras: THREE.Object3D[], nomes: string[], inverso: 
       const indA = doPano ? lerAttr('sa').map(noRig) : [];
       const indB = doPano ? lerAttr('sb').map(noRig) : [];
       const pesoA = doPano ? lerAttr('sw') : [];
-      for (const n of Object.keys(g.attributes)) if (!ATRIBUTOS_DO_PANO.has(n)) g.deleteAttribute(n);
+      for (const n of Object.keys(g.attributes)) if (!ATRIBUTOS_DO_PANO.has(n) && !(indexada && n === 'color')) g.deleteAttribute(n);
       const qtd = g.getAttribute('position').count;
       if (!g.hasAttribute('uv')) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(qtd * 2), 2));
       g.setAttribute('solto', new THREE.Float32BufferAttribute(solto ?? new Float32Array(qtd), 1));

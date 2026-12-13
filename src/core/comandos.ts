@@ -64,6 +64,8 @@ export type Comando =
   | { t: 'seguirAlvo'; ligado: boolean }
   /** 06/11/2026: veste uma skin da classe (id) ou volta ao visual do equipamento (null). Só visual. */
   | { t: 'skin'; id: string | null }
+  /** As duas teclas iniciais de um Aventureiro migrado. */
+  | { t: 'escolherFormas'; primeira: string; segunda: string }
   /** Marco 39 (D-149): a tela de atualização confirma a build nova (os pontos pedidos sobre a base da classe). */
   | { t: 'atualizarSistema'; pontos: Partial<Record<keyof Atributos, number>> }
   /** Marco 39 (D-151): a runa do encaixe de uma skill de classe ou ultimate (null = volta para a padrão). */
@@ -120,6 +122,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'seguirAlvo',
   'skin',
   'atualizarSistema',
+  'escolherFormas',
   'escolherRuna',
   'fundir',
   'forjarMolde',

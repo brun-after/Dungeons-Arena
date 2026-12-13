@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { criarJogador } from '../../src/entities/fabrica';
 import type { Entidade } from '../../src/entities/entidade';
 import { recalcularFicha } from '../../src/progression/derivados';
-import { MIGRACOES } from '../../src/save/esquema';
+import { conferirPersonagem, pedidoDoPersonagem } from '../../src/coop/personagem';
+import { criarEstado } from '../../src/core/estado';
+import { lerComando } from '../../src/arena/protocolo';
+import { escolherFormas } from '../../src/progression/escolha-druida';
+import { lerRegistro, MIGRACOES } from '../../src/save/esquema';
 import { migrarSemFeras } from '../../src/save/migracao-61';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -62,5 +66,69 @@ describe('migração 33 para 34 (o Druida)', () => {
     for (const id of ['livro_mergulho', 'livro_retorno_ao_punho', 'carretel_de_travessia', 'laco_das_tres_luas', 'trompa_da_alvorada']) {
       expect(CONTEUDO.itens.get(id), id).toBeDefined();
     }
+  });
+});
+
+describe('escolha inicial do antigo Aventureiro', () => {
+  it.each([33, 34])('restaura as duas teclas uma vez na versão %i, inclusive após salvar de novo', versaoSchema => {
+    const estado = criarEstado({ faseId: 'teste', semente: 7 });
+    const anterior = aventureiroV33();
+    anterior.bolsa.conhecidas = [{ id: 'cura_sagrado', rank: 1, caminhos: [] }];
+    anterior.bolsa.barra = [null, null, 'cura_sagrado', null, null, null];
+    estado.entidades.push(anterior);
+    const bruto = { versaoSchema, estado, fasesVisitadas: { outra: estado }, slot: 1, faseRef: { tipo: 'oficial', id: 'teste' } };
+    const leitura = lerRegistro(bruto);
+    if (!leitura.ok) throw new Error(leitura.erro);
+    const j = obter(leitura.registro.estado.entidades[0]);
+    expect(j.bolsa?.formasProvisorias).toEqual(['forma_lobo', 'forma_urso']);
+    expect(leitura.registro.fasesVisitadas.outra?.entidades[0]?.bolsa?.formasProvisorias).toBeDefined();
+    expect(anterior.bolsa.conhecidas).toHaveLength(1);
+    expect(escolherFormas(j, ctx, 'forma_tatu', 'cura_sagrado', 0, [])).toBe(false);
+    expect(escolherFormas(j, ctx, 'forma_tatu', 'forma_tatu', 0, [])).toBe(false);
+    expect(escolherFormas(j, ctx, 'forma_cervo', 'forma_tatu', 0, [])).toBe(true);
+    expect(j.habilidades).toEqual(['forma_cervo', 'forma_tatu', 'cura_sagrado']);
+    expect(j.bolsa?.conhecidas).toHaveLength(3);
+    const volta = lerRegistro(JSON.parse(JSON.stringify(leitura.registro)));
+    if (!volta.ok) throw new Error(volta.erro);
+    const salvo = obter(volta.registro.estado.entidades[0]);
+    expect(salvo.bolsa?.formasProvisorias).toBeUndefined();
+    expect(escolherFormas(salvo, ctx, 'forma_urso', 'forma_sapo', 1, [])).toBe(false);
+  });
+
+  it('a sala preserva a forma de livro e a escolha pendente até a confirmação', () => {
+    const pedido = aventureiroV33();
+    const j = obter(conferirPersonagem(pedido, ctx, 'j', 'j')).entidade;
+    expect(j.bolsa?.formasProvisorias).toEqual(['forma_falcao']);
+    const volta = obter(conferirPersonagem(pedidoDoPersonagem(j), ctx, 'j', 'j')).entidade;
+    expect(escolherFormas(volta, ctx, 'forma_cervo', 'forma_revoada', 0, [])).toBe(true);
+    expect(volta.bolsa?.conhecidas.map(c => c.id)).toEqual(['forma_urso', 'forma_cervo', 'forma_revoada']);
+    const final = obter(conferirPersonagem(pedidoDoPersonagem(volta), ctx, 'j', 'j')).entidade;
+    expect(final.bolsa?.barra.slice(0, 2)).toEqual(['forma_cervo', 'forma_revoada']);
+    expect(final.bolsa?.formasProvisorias).toBeUndefined();
+  });
+
+  it('oferece uma vez se o save antigo já conhece as formas mas ficou com as teclas vazias', () => {
+    const j = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'j', 2, 2, ctx.balance);
+    const bolsa = obter(j.bolsa);
+    delete bolsa.formasDefinidas;
+    bolsa.barra.fill(null);
+    const estado = criarEstado({ faseId: 'teste', semente: 7 });
+    estado.entidades.push(j);
+    const leitura = lerRegistro({ versaoSchema: 34, estado, fasesVisitadas: {}, slot: 1, faseRef: { tipo: 'oficial', id: 'teste' } });
+    if (!leitura.ok) throw new Error(leitura.erro);
+    const salvo = obter(leitura.registro.estado.entidades[0]);
+    expect(escolherFormas(salvo, ctx, 'forma_sapo', 'forma_tatu', 0, [])).toBe(true);
+    obter(salvo.bolsa).barra.fill(null);
+    const volta = lerRegistro(leitura.registro);
+    if (!volta.ok) throw new Error(volta.erro);
+    expect(volta.registro.estado.entidades[0]?.bolsa?.formasProvisorias).toBeUndefined();
+  });
+
+  it('Druidas novos e teclas removidas voluntariamente não recebem outra escolha', () => {
+    const novo = criarJogador(obter(CONTEUDO.classes.get('aventureiro')), 'j', 2, 2, ctx.balance);
+    obter(novo.bolsa).barra.fill(null);
+    recalcularFicha(novo, ctx);
+    expect(escolherFormas(novo, ctx, 'forma_sapo', 'forma_tatu', 0, [])).toBe(false);
+    expect(lerComando({ t: 'escolherFormas', primeira: 'forma_lobo', segunda: 'forma_lobo' })).toBeNull();
   });
 });

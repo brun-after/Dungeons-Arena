@@ -1,177 +1,159 @@
-// Marco 61 (12/12/2026, D-223): as cabeças das quimeras e dos gigantes do Druida. A cabeça inteira é a do animal que
-// é o corpo: maior que a humana e por cima dela (a humana fica dentro), presa ao osso da cabeça para acompanhar o olhar
-// da animação. Medidas em metros do rig, com o osso `Head` na base do crânio, o alto para +y e a frente para +z. Todas
-// levam a marca do Druida acesa na testa.
-
-import { grupoNaFrente } from './frente';
 import * as THREE from 'three';
 import type { Animal } from '../../../combat/druida/dados';
-import { bola, em, marcaDoDruida, mat, osso } from '../feras-vivas';
-import { Corpo } from '../sombrio-base';
+import type { Corpo } from '../sombrio-base';
+import { grupoNaFrente } from './frente';
+import { Escultura } from './escultura';
 
-/** Uma lâmina das garras do Druida (o aço curvo com o fio claro), ao longo do +y. */
+const lados = [-1, 1];
+const marfim = 0xe2d1a3;
+const breu = 0x130f0e;
+const iris = 0xb6d862;
+
 export function lamina(compr: number): THREE.Group {
   const g = new THREE.Group();
-  const aco = mat(0xc8ccd0, { metalness: 0.85, roughness: 0.3 });
-  const fio = mat(0xe8fff0, { emissive: 0x8fe07a, emissiveIntensity: 0.6, metalness: 0.6, roughness: 0.2 });
-  const corpo = new THREE.Mesh(new THREE.ConeGeometry(compr * 0.16, compr, 4), aco);
-  corpo.scale.set(1, 1, 0.25);
-  corpo.position.y = compr / 2;
-  corpo.rotation.z = 0.12;
-  g.add(corpo);
-  const borda = new THREE.Mesh(new THREE.BoxGeometry(compr * 0.02, compr * 0.8, compr * 0.03), fio);
-  borda.position.set(compr * 0.07, compr * 0.45, 0);
-  borda.rotation.z = 0.12;
-  g.add(borda);
+  const a = new Escultura();
+  a.arco(0xb1b4ae, [0, 0, 0], [0.16, 0.56, 0], [-0.08, 1, 0], 0.075, 0.025);
+  a.montar(g);
+  g.scale.setScalar(compr);
   return g;
 }
 
-const olho = (cor: number) => mat(cor, { emissive: cor, emissiveIntensity: 1.1, roughness: 0.2 });
-const cone = (r: number, h: number, m: THREE.Material, lados = 8) => new THREE.Mesh(new THREE.ConeGeometry(r, h, lados), m);
-
-/** A gola de pelo (ou de penas) em volta do pescoço, que esconde a emenda com o corpo humano. */
-function gola(g: THREE.Group, raio: number, m: THREE.Material, n = 12, compr = 0.1): void {
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    g.add(em(cone(0.035, compr, m, 5), Math.sin(a) * raio, -0.02, Math.cos(a) * raio * 0.9, Math.PI - 0.5 * Math.cos(a), 0, 0.5 * Math.sin(a)));
+function olhos(a: Escultura, x: number, y: number, z: number, r: number, sobrancelha: number, anfibio = false) {
+  for (const s of lados) {
+    const cx = x * s;
+    a.volume(breu, cx, y, z, r * 1.45, r * 1.12, r);
+    a.volume(anfibio ? 0xddac40 : iris, cx + s * r * 0.15, y, z + r * 0.52, r, r * 0.84, r * 0.73);
+    a.volume(breu, cx + s * r * 0.17, y, z + r * 1.04, r * (anfibio ? 0.86 : 0.39), r * (anfibio ? 0.3 : 0.62), r * 0.29);
+    a.volume(0xfffbdc, cx - r * 0.21, y + r * 0.28, z + r * 1.25, r * 0.17, r * 0.17, r * 0.11);
+    if (!anfibio) a.arco(sobrancelha, [cx - s * r * 1.35, y + r * 0.4, z + r * 0.42], [cx, y + r * 1.65, z + r], [cx + s * r * 2.6, y + r * 1.55, z - r * 2], r * 0.65, r * 0.47);
   }
 }
 
-function lobo(g: THREE.Group): void {
-  const pelo = mat(0x5f5b56), dorso = mat(0x2b2724), claro = mat(0xb9b2a6);
-  g.add(em(bola(0.15, pelo, 1, 0.92, 1.1), 0, 0.1, 0));
-  g.add(em(bola(0.1, dorso, 1, 0.45, 1.2), 0, 0.19, -0.02));
-  g.add(em(cone(0.075, 0.24, claro, 10), 0, 0.06, 0.24, Math.PI / 2));
-  g.add(em(bola(0.03, mat(0x111111, { roughness: 0.25 })), 0, 0.075, 0.36));
-  g.add(em(cone(0.055, 0.2, claro, 8), 0, 0.0, 0.2, Math.PI / 2 + 0.15));
-  for (const s of [-1, 1]) {
-    g.add(em(cone(0.05, 0.16, dorso, 4), s * 0.08, 0.27, -0.02, -0.1, 0, -s * 0.15));
-    g.add(em(bola(0.022, olho(0xffb347)), s * 0.065, 0.13, 0.12));
-    for (const k of [0, 1]) g.add(em(cone(0.008, 0.035, mat(0xf2eee0), 4), s * (0.03 + k * 0.02), 0.025, 0.28 - k * 0.04, Math.PI));
-  }
-  gola(g, 0.14, pelo, 14, 0.13);
-  marcaDoDruida(g, 0.14, 0.17, 0.13);
-}
-
-function urso(g: THREE.Group): void {
-  const pelo = mat(0x5e3c25), escuro = mat(0x3a2416), claro = mat(0x9a7652);
-  g.add(em(bola(0.17, pelo, 1.12, 0.95, 1.05), 0, 0.1, 0));
-  g.add(em(bola(0.085, claro, 1, 0.8, 1.25), 0, 0.05, 0.17));
-  g.add(em(bola(0.035, mat(0x111111, { roughness: 0.25 }), 1.3, 0.9, 1), 0, 0.07, 0.27));
-  for (const s of [-1, 1]) {
-    g.add(em(bola(0.055, pelo), s * 0.13, 0.25, -0.02));
-    g.add(em(bola(0.032, escuro, 1, 1, 0.5), s * 0.13, 0.25, 0.01));
-    g.add(em(bola(0.02, olho(0x6a3a10)), s * 0.07, 0.14, 0.14));
-    g.add(em(cone(0.012, 0.05, mat(0xe8dcc0), 5), s * 0.035, 0.0, 0.2, Math.PI));
-  }
-  gola(g, 0.17, pelo, 16, 0.14);
-  marcaDoDruida(g, 0.17, 0.19, 0.14);
-}
-
-function falcao(g: THREE.Group): void {
-  const penas = mat(0x7a4f2a), escuras = mat(0x3f2a18), claras = mat(0xe6dcc4), amarelo = mat(0xe1b12c, { roughness: 0.4 });
-  g.add(em(bola(0.14, penas, 1, 1.05, 1.1), 0, 0.11, 0));
-  g.add(em(bola(0.12, claras, 1, 0.8, 0.9), 0, 0.05, 0.05));
-  const bico = cone(0.05, 0.16, amarelo, 8);
-  g.add(em(bico, 0, 0.08, 0.19, Math.PI / 2 + 0.6));
-  g.add(em(bola(0.03, amarelo, 1.3, 0.8, 1), 0, 0.11, 0.13));
-  for (const s of [-1, 1]) {
-    g.add(em(bola(0.032, olho(0xffc04a)), s * 0.075, 0.14, 0.1));
-    g.add(em(bola(0.03, escuras, 1.6, 0.6, 1), s * 0.08, 0.17, 0.08));
-  }
-  // A crista de penas para trás.
-  for (let i = 0; i < 5; i++) g.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.012, 0.16), escuras), (i - 2) * 0.03, 0.2 - Math.abs(i - 2) * 0.01, -0.12, 0.5, (i - 2) * 0.12, 0));
-  gola(g, 0.13, penas, 14, 0.11);
-  marcaDoDruida(g, 0.14, 0.2, 0.12);
-}
-
-function sapo(g: THREE.Group): void {
-  const pele = mat(0x5a7a3a, { roughness: 0.55 }), manchas = mat(0x2f4420), barriga = mat(0xd8d39a);
-  g.add(em(bola(0.17, pele, 1.3, 0.62, 1.05), 0, 0.09, 0.03));
-  g.add(em(bola(0.12, barriga, 1.25, 0.5, 0.9), 0, 0.03, 0.06));
-  for (const s of [-1, 1]) {
-    g.add(em(bola(0.06, pele), s * 0.12, 0.17, 0.06));
-    g.add(em(bola(0.045, olho(0xe8c040)), s * 0.13, 0.19, 0.1));
-    g.add(em(bola(0.03, manchas, 1, 0.3, 1), s * 0.07, 0.15, -0.08));
-  }
-  // A boca larga de ponta a ponta.
-  const boca = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.01, 6, 20, Math.PI), mat(0x2a1a14));
-  g.add(em(boca, 0, 0.07, 0.05, Math.PI / 2, 0, 0));
-  gola(g, 0.16, pele, 12, 0.08);
-  marcaDoDruida(g, 0.15, 0.15, 0.17);
-}
-
-function tatu(g: THREE.Group): void {
-  const casco = mat(0x9a8566, { roughness: 0.45 }), cinta = mat(0x6d5a42), pele = mat(0xc8a98a);
-  g.add(em(bola(0.13, pele, 1, 0.9, 1.1), 0, 0.09, 0));
-  // O capacete de placas da testa à nuca.
-  for (let i = 0; i < 4; i++) {
-    const placa = new THREE.Mesh(new THREE.SphereGeometry(0.15 - i * 0.008, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), i % 2 ? casco : cinta);
-    placa.scale.set(1, 0.6, 0.35);
-    g.add(em(placa, 0, 0.12, 0.08 - i * 0.07, 0.3 - i * 0.2));
-  }
-  g.add(em(cone(0.06, 0.26, pele, 8), 0, 0.05, 0.22, Math.PI / 2 + 0.1));
-  for (const s of [-1, 1]) {
-    g.add(em(cone(0.04, 0.15, pele, 5), s * 0.08, 0.22, -0.06, -0.2, 0, -s * 0.3));
-    g.add(em(bola(0.018, olho(0x2a1a0a)), s * 0.07, 0.11, 0.1));
-  }
-  gola(g, 0.13, cinta, 12, 0.09);
-  marcaDoDruida(g, 0.14, 0.14, 0.12);
-}
-
-function corvo(g: THREE.Group): void {
-  const penas = mat(0x1c1a22, { roughness: 0.5 }), bico = mat(0x0c0c0e, { roughness: 0.3 });
-  g.add(em(bola(0.14, penas, 1, 1.05, 1.15), 0, 0.11, 0));
-  const b = cone(0.055, 0.22, bico, 8);
-  g.add(em(b, 0, 0.09, 0.22, Math.PI / 2 + 0.25));
-  for (const s of [-1, 1]) g.add(em(bola(0.024, olho(0xff5a3a)), s * 0.07, 0.15, 0.1));
-  // As penas eriçadas do alto e a gola desgrenhada.
-  for (let i = 0; i < 7; i++) g.add(em(cone(0.02, 0.14, penas, 4), (i - 3) * 0.035, 0.22, -0.06 - Math.abs(i - 3) * 0.01, -0.9, 0, (i - 3) * 0.15));
-  gola(g, 0.14, penas, 16, 0.16);
-  marcaDoDruida(g, 0.14, 0.18, 0.13);
-}
-
-function cervo(g: THREE.Group): void {
-  const pelo = mat(0x8a5432), claro = mat(0xe8d6b8);
-  g.add(em(bola(0.12, pelo, 0.95, 1, 1.25), 0, 0.12, 0.02));
-  g.add(em(cone(0.06, 0.22, pelo, 9), 0, 0.08, 0.2, Math.PI / 2 + 0.2));
-  g.add(em(bola(0.028, mat(0x111111, { roughness: 0.2 })), 0, 0.05, 0.31));
-  g.add(em(bola(0.07, claro, 1, 0.8, 1), 0, 0.03, 0.08));
-  for (const s of [-1, 1]) {
-    g.add(em(cone(0.04, 0.14, pelo, 5), s * 0.11, 0.17, -0.02, 0, 0, -s * 1.25));
-    g.add(em(bola(0.02, olho(0x2a1a10)), s * 0.07, 0.15, 0.1));
-  }
-  gola(g, 0.12, pelo, 12, 0.1);
-  galhadaGrande(g, 1, true);
-  marcaDoDruida(g, 0.12, 0.2, 0.12);
-}
-
-const CABECAS: Readonly<Record<Animal, (g: THREE.Group) => void>> = { lobo, urso, falcao, sapo, tatu, revoada: corvo, cervo };
-
-/** A cabeça do animal `a` presa ao osso da cabeça (em `saida`). */
-export function cabecaDaQuimera(c: Corpo, a: Animal, saida: THREE.Object3D[]): void {
-  const g = grupoNaFrente(c, c.p('Head'));
-  CABECAS[a](g);
-  c.prender('Head', g, saida);
-}
-
-/**
- * A galhada grande (a peça doada do cervo, ou a do corpo de cervo): as hastes com pontas, folhas e flores. No corpo de
- * cervo, as garras do Druida vão amarradas nas pontas (`laminas`).
- */
-export function galhadaGrande(g: THREE.Group, escala = 1, laminas = false): void {
-  const chifre = mat(0xd8c8a0, { roughness: 0.6 });
-  for (const s of [-1, 1]) {
-    const haste = new THREE.Group();
-    haste.position.set(s * 0.07, 0.22, -0.02);
-    haste.rotation.set(-0.45, 0, -s * 0.5);
-    g.add(haste);
-    haste.add(em(osso(0.022 * escala, 0.38 * escala, chifre, 0.012), 0, 0, 0, Math.PI));
-    for (let i = 1; i <= 4; i++) {
-      const ponta = osso(0.014 * escala, (0.2 - i * 0.025) * escala, chifre, 0.005);
-      haste.add(em(ponta, 0, 0.38 * escala * (i / 4.4), 0, Math.PI - 0.9 + (i % 2) * 0.35, 0, s * 0.3));
+function juba(a: Escultura, largura: number, cor: number, sombra: number, claro: number) {
+  for (const s of lados) {
+    for (let i = 0; i < 18; i++) {
+      const f = i / 17, h = 0.23 - 0.24 * f, d = 0.05 * Math.sin(17 * i);
+      const x = largura * s * (0.68 + Math.sin(f * 3.14) * 0.21);
+      a.arco(i % 4 === 1 ? claro : i % 3 ? cor : sombra,
+        [x * 0.68, h, 0.08 + d], [x * 1.3, h + 0.025, 0.015 + d], [x * (1.23 + 0.11 * Math.sin(i * 8)), h - 0.073 - 0.08 * f, -0.11 + d], 0.042, 0.022, 0, 0.6, true);
     }
-    for (const [y, cor] of [[0.2, 0xf4e6a8], [0.3, 0x6f9e48], [0.12, 0xe89ab0]] as const) haste.add(em(bola(0.03 * escala, mat(cor, { roughness: 0.7 }), 1, 0.6, 1), s * 0.02, y * escala, 0.02));
-    if (laminas) haste.add(em(lamina(0.16 * escala), 0, 0.4 * escala, 0, 0, 0, s * 0.4));
   }
+}
+
+function predador(a: Escultura, urso: boolean, mandibula?: THREE.Group) {
+  const queixo = mandibula ? new Escultura() : a;
+  const pelo = urso ? 0x503527 : 0x625e56, escuro = urso ? 0x2d1a15 : 0x2d2b2b;
+  const claro = urso ? 0x906a46 : 0xb8b2a1;
+  const w = urso ? 0.193 : 0.149, z = urso ? 0.295 : 0.337;
+  a.perfil(pelo, [[-0.19, 0.08, 0, 0], [-0.13, 0.09, w * 0.87, 0.14], [0, 0.11, w, 0.154], [0.105, 0.12, w * 0.82, 0.119], [0.17, 0.1, w * 0.45, 0.067], [0.202, 0.09, 0, 0]]);
+  juba(a, w, pelo, escuro, claro);
+  a.perfil(claro, [[0.05, 0.074, 0, 0], [0.11, 0.08, w * 0.69, 0.084], [z - 0.06, 0.073, w * 0.5, 0.055], [z, 0.068, w * 0.43, 0.042], [z + 0.017, 0.07, 0, 0]]);
+  a.volume(breu, 0, 0.094, z, 0.047, 0.032, 0.039);
+  a.volume(0x35151a, 0, 0.002, 0.187, 0.07, 0.057, 0.095);
+  queixo.arco(escuro, [0, 0.02, 0.074], [0, -0.044, 0.17], [0, -0.048, z - 0.015], 0.079, 0.033, 0.5);
+  queixo.volume(0x9e5553, 0, -0.025, z - 0.074, 0.047, 0.014, 0.068);
+  for (const s of lados) {
+    if (urso) {
+      a.volume(pelo, s * 0.135, 0.24, -0.046, 0.068, 0.069, 0.054);
+      a.volume(escuro, s * 0.135, 0.24, -0.016, 0.045, 0.044, 0.042);
+    } else {
+      a.arco(escuro, [s * 0.079, 0.15, -0.035], [s * 0.103, 0.275, -0.05], [s * 0.154, 0.365, -0.079], 0.063, 0.044);
+      a.arco(0x996f61, [s * 0.083, 0.21, 0.005], [s * 0.111, 0.286, 0.002], [s * 0.144, 0.34, -0.054], 0.031, 0.018);
+    }
+    a.arco(claro, [s * 0.035, 0.109, 0.156], [s * 0.136, 0.095, 0.144], [s * w * 1.32, 0.018, 0], 0.042, 0.04);
+    for (let i = 0; i < 4; i++) {
+      const d = z - 0.04 - i * 0.035;
+      const x = s * (0.048 + i * 0.006);
+      a.arco(marfim, [x, 0.048, d], [x, 0.012, d + 0.007], [x, i === 0 ? -0.025 : 0.004, d - 0.007], i === 0 ? 0.012 : 0.008);
+    }
+    queixo.arco(marfim, [s * 0.039, -0.049, z - 0.025], [s * 0.044, -0.025, z - 0.02], [s * 0.047, 0.006, z - 0.015], 0.01);
+  }
+  if (mandibula) queixo.montar(mandibula).position.copy(mandibula.position).negate();
+  olhos(a, w * 0.55, 0.153, 0.143, 0.021, escuro);
+}
+
+function ave(a: Escultura, corvo: boolean) {
+  const dorso = corvo ? 0x20202c : 0x534437, gola = corvo ? 0x313549 : 0xb7aa8c;
+  a.perfil(dorso, [[-0.196, 0.122, 0, 0], [-0.09, 0.11, 0.14, 0.139], [0.03, 0.116, 0.139, 0.155], [0.11, 0.11, 0.115, 0.113], [0.165, 0.12, 0, 0]]);
+  juba(a, 0.13, dorso, 0x171822, gola);
+  a.volume(gola, 0, 0.045, 0.066, 0.129, 0.103, 0.118);
+  for (const s of lados) {
+    for (let i = 0; i < 7; i++) {
+      const d = i * 0.016;
+      a.arco(i % 2 ? dorso : gola, [s * 0.021, 0.112 - d, 0.146], [s * 0.1, 0.1 - d, 0.113], [s * 0.175, -0.045 - d, 0.037], 0.023, 0.014);
+    }
+  }
+  const bico = corvo ? 0x292933 : 0xbd8c36;
+  a.perfil(bico, [[0.102, 0.101, 0, 0], [0.15, 0.117, 0.062, 0.055], [0.217, 0.117, 0.044, 0.035], [corvo ? 0.345 : 0.269, corvo ? 0.063 : 0.048, 0.003, 0.003]]);
+  a.arco(breu, [0, 0.087, 0.197], [0, 0.085, corvo ? 0.3 : 0.276], [0, corvo ? 0.053 : 0.019, corvo ? 0.354 : 0.257], 0.03, 0.02);
+  olhos(a, 0.083, 0.158, 0.124, 0.024, dorso);
+}
+
+function sapo(a: Escultura) {
+  a.perfil(0x626937, [[-0.16, 0.09, 0, 0], [-0.06, 0.093, 0.205, 0.122], [0.085, 0.086, 0.219, 0.097], [0.185, 0.081, 0.167, 0.068], [0.238, 0.074, 0, 0]]);
+  a.volume(0xb4a367, 0, 0.003, 0.063, 0.193, 0.067, 0.166);
+  for (const s of lados) {
+    a.volume(0x697239, s * 0.129, 0.161, 0.081, 0.081, 0.079, 0.095);
+    a.arco(0x341f17, [s * 0.2, 0.069, 0.112], [s * 0.166, 0.025, 0.238], [0, 0.052, 0.235], 0.018, 0.016, 0.8);
+    for (let i = 0; i < 12; i++) a.volume(i % 2 ? 0x353e20 : 0x939454, s * (0.05 + 0.012 * i), 0.184 - 0.001 * i * i, -0.026 + 0.049 * Math.sin(i * 7), 0.019, 0.021, 0.024);
+  }
+  olhos(a, 0.134, 0.18, 0.148, 0.034, 0x555729, true);
+}
+
+function herbivoro(a: Escultura, tatu: boolean) {
+  const pelo = tatu ? 0x66503e : 0x805536;
+  const z = tatu ? 0.369 : 0.31;
+  a.perfil(pelo, [[-0.16, 0.1, 0, 0], [-0.045, 0.117, 0.139, 0.146], [0.075, 0.117, 0.123, 0.137], [0.156, 0.094, 0.092, 0.088], [z - 0.044, 0.04, 0.052, 0.05], [z, 0.047, 0, 0]]);
+  a.volume(tatu ? 0x442e25 : breu, 0, 0.054, z - 0.015, 0.05, 0.031, 0.04);
+  a.arco(0xc7b594, [0, 0.039, 0.072], [0, -0.021, 0.174], [0, 0.011, z - 0.014], 0.068, 0.035, 0.34);
+  for (const s of lados) {
+    const tip = tatu ? 0.178 : 0.31, h = tatu ? 0.351 : 0.247;
+    a.arco(pelo, [s * 0.076, 0.166, 0], [s * tip * 0.74, 0.204, -0.049], [s * tip, h, -0.083], 0.055, 0.047);
+    a.arco(0xc49a80, [s * 0.104, 0.186, 0.026], [s * tip * 0.78, 0.21, -0.005], [s * tip * 0.94, h - 0.012, -0.052], 0.031, 0.024);
+    a.arco(0xc1a881, [s * 0.05, 0.116, 0.177], [s * 0.11, 0.089, 0.135], [s * 0.135, 0.061, 0.031], 0.022, 0.017);
+  }
+  if (tatu) for (let i = 0; i < 6; i++) {
+    const d = i * 0.05;
+    a.volume(i % 2 ? 0x806448 : 0x594232, 0, 0.197 - d * d * 1.52, -0.09 + d, 0.146 - d * 0.18, 0.076, 0.061);
+  }
+  olhos(a, 0.089, 0.13, 0.138, 0.02, 0x372519);
+}
+
+export function galhadaGrande(g: THREE.Group, escala = 1, laminas = false): void {
+  const a = new Escultura();
+  for (const s of lados) {
+    const base = 0x69472d;
+    a.arco(base, [s * 0.065, 0.195, 0], [s * 0.195, 0.33, -0.04], [s * 0.41, 0.367, -0.108], 0.027, 0.026, 0.42, 1);
+    a.arco(0x94724c, [s * 0.345, 0.347, -0.084], [s * 0.533, 0.42, -0.161], [s * 0.468, 0.648, -0.19], 0.016);
+    for (let i = 0; i < 4; i++) {
+      const x = 0.13 + i * 0.073, h = 0.25 + 0.032 * i;
+      a.arco(i % 2 ? 0x876044 : 0x997651, [s * x, h, -0.02 * i], [s * (x - 0.063), h + 0.09, 0.053], [s * (x + 0.004), h + 0.176 + i * 0.014, 0.023], 0.015, 0.014, 0, 1);
+      a.arco(0x526435, [s * x, h, 0], [s * (x + 0.042), h - 0.019, 0.009], [s * (x + 0.061), h - 0.085, 0.012], 0.023, 0.008);
+    }
+    if (laminas) {
+      const ponta = lamina(0.19);
+      ponta.position.set(s * 0.393, 0.377, -0.11);
+      ponta.rotation.z = -s * 1.36;
+      g.add(ponta);
+    }
+  }
+  a.montar(g).scale.setScalar(escala);
+}
+
+export function rosto(g: THREE.Group, animal: Animal, quimera = false, mandibula?: THREE.Group) {
+  const a = new Escultura();
+  switch (animal) {
+    case 'lobo': case 'urso': predador(a, animal === 'urso', mandibula); break;
+    case 'falcao': case 'revoada': ave(a, animal === 'revoada'); break;
+    case 'sapo': sapo(a); break;
+    case 'tatu': case 'cervo': herbivoro(a, animal === 'tatu'); break;
+  }
+  a.montar(g);
+  if (animal === 'cervo') galhadaGrande(g, 1, quimera);
+}
+
+export function cabecaDaQuimera(c: Corpo, animal: Animal, saida: THREE.Object3D[]) {
+  const g = grupoNaFrente(c, c.p('Head'));
+  rosto(g, animal, true);
+  c.prender('Head', g, saida);
 }
