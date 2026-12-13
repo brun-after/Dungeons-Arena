@@ -1,4 +1,5 @@
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
+import { desenhoDaTransformacao } from './transformacao-elemental';
 import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
@@ -408,7 +409,7 @@ export class CamadaEntidades {
       // transparência (o furtivo, o escuro) vão para o ator (cena3d/vivos3d.ts).
       if (m.vivo?.visible && this.o.vivos?.aparencia) {
         const af = e.afinidade && this.o.corElemento && !e.preset.startsWith('dragao_') ? misturarCor(0xffffff, this.o.corElemento(e.afinidade.elemento), e.afinidade.extrema ? 0.6 : 0.42) : 0xffffff;
-        this.o.vivos.aparencia(e.id, { tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha });
+        this.o.vivos.aparencia(e.id, { tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha, transformacao: desenhoDaTransformacao(ctx, e, tickVisual) }); // D-224
       }
       this.desenharChao(m, iso);
 

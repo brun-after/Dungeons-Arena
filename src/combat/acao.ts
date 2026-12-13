@@ -47,6 +47,7 @@ import { lancarSolo } from './solos';
 import { animalDaSkill, aplicarForma, formaNada, transicaoDe } from './druida/formas';
 import { comumNoPrimordial, emPrimordial, fatoresDoPrimordial } from './druida/gigante';
 import { aoAgirEncarnado, encarnar } from './encarnacao';
+import { aoAgirComSobrecarga } from './sobrecarga';
 import { adiantarMiraPorSkill, consumirMira, miraCheia, temMira } from './mira';
 import { prepararTiroCheio } from './sintonia-arqueiro';
 import { comBuffsDeLeitura, ehRetorno } from './buffs-de-leitura';
@@ -529,7 +530,8 @@ function lancar(
     aoUsarSkill(estado, ctx, ator, hab);
     // Marco 22 (D-089): a magia de fogo, gelo ou raio troca a encarnação do Mago.
     const encarnadoAntes = ator.encarnacao;
-    if (encarnar(ctx, ator, hab, estado.tick)) {
+    const trocou = encarnar(ctx, ator, hab, estado.tick);
+    if (trocou) {
       // Marco 28 (D-127): a Ressonância do Arcano explode na troca de encarnação.
       if (encarnadoAntes) ressonanciaArcana(estado, ctx, ator, encarnadoAntes, hab, fonte, acaoId, saida);
       saida.push({ t: 'encarnou', tick: estado.tick, id: ator.id, elemento: ator.encarnacao ?? 'fogo', ...(ator.encarnacaoDupla && { dupla: ator.encarnacaoDupla }) });
@@ -537,7 +539,9 @@ function lancar(
       cargaDaClasse(ctx, ator, 'encarnacao', estado.tick, saida);
     }
     // 09/11/2026 (D-143): a skill recomeça a carga elemental; o básico descarrega metade do que falta.
-    if (encarnadoAntes) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
+    // Marco 62 (13/12/2026, D-224): a magia do elemento enche a sobrecarga; cheia, o básico a descarrega no alvo.
+    const descarregou = aoAgirComSobrecarga(estado, ctx, ator, hab, ehBasico(ator, hab.id), trocou, alvo ?? mira, saida);
+    if (encarnadoAntes && !descarregou) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
   }
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;

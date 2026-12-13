@@ -57,6 +57,7 @@ import { forjar } from '../progression/forja';
 import { engastar, extrair, forjarMolde } from '../progression/moldes';
 import { processarServosNecromantes } from '../combat/necromancia';
 import { processarEncarnacoes } from '../combat/encarnacao';
+import { processarSobrecarga } from '../combat/sobrecarga';
 import { processarGigantes } from '../combat/druida/gigante';
 import { processarFormas } from '../combat/druida/formas';
 import { processarClima } from '../combat/clima';
@@ -110,6 +111,8 @@ export function simular(
   processarEfeitos(estado, ctx, saida);
   // Marco 22 (D-089): o Mago encarnado em fogo queima quem está perto.
   processarEncarnacoes(estado, ctx, saida);
+  // Marco 62 (13/12/2026, D-224): o toque elemental do Mago e a descarga instável.
+  processarSobrecarga(estado, ctx, saida);
   // Marco 61 (D-223): os pulsos da Forma Primordial do Druida e o fim dela.
   processarGigantes(estado, ctx, saida);
   processarFormas(estado, ctx, saida);

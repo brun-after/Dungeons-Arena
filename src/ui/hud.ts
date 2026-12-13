@@ -37,6 +37,13 @@ function barra(classe: string): { raiz: HTMLDivElement; preenchimento: HTMLDivEl
   return { raiz, preenchimento };
 }
 
+
+/** Os rótulos da barra da classe (vazia ou enchendo, cheia). Marco 62 (D-224): a sobrecarga do Mago. */
+const ROTULOS_DA_BARRA = {
+  furia: ['hud.furia', 'hud.furiaCheia'],
+  mira: ['hud.mira', 'hud.miraCheia'],
+  sobrecarga: ['hud.sobrecarga', 'hud.sobrecargaCheia'],
+} as const;
 export class Hud {
   readonly status: HTMLElement;
   readonly log: HTMLElement;
@@ -178,10 +185,12 @@ export class Hud {
     if (bc) {
       const cheia = pct >= 100;
       this.classe.raiz.dataset.tipo = bc.tipo;
+      if (bc.elemento) this.classe.raiz.dataset.elemento = bc.elemento;
+      else delete this.classe.raiz.dataset.elemento;
       this.classe.preenchimento.style.width = `${pct}%`;
       this.classe.raiz.dataset.cheia = String(cheia);
       this.classe.raiz.setAttribute('aria-valuenow', String(pct));
-      const rotulo = bc.tipo === 'furia' ? (cheia ? 'hud.furiaCheia' : 'hud.furia') : cheia ? 'hud.miraCheia' : 'hud.mira';
+      const rotulo = ROTULOS_DA_BARRA[bc.tipo][cheia ? 1 : 0];
       this.classe.raiz.setAttribute('aria-label', t(rotulo, { pct }));
     }
     this.encarnacao.hidden = !encarnacao;
@@ -190,6 +199,7 @@ export class Hud {
       this.encarnacao.textContent = t('hud.encarnacaoTempo', { nome: t(`hud.encarnacao.${encarnacao}`), s: encarnacaoS });
       this.encarnacao.title = `${t(`hud.encarnacaoDica.${encarnacao}`)}. ${t('hud.encarnacaoCarga')}`;
     }
+    this.classe.raiz.title = bc ? this.classe.raiz.getAttribute('aria-label') ?? '' : '';
     this.forma.hidden = !forma;
     if (forma) {
       this.forma.textContent = forma;

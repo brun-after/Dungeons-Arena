@@ -40,6 +40,8 @@ export interface EstadoQueViaja {
   encarnacaoUltimoTick?: number;
   encarnacaoDupla?: string;
   encarnacaoDuplaAteTick?: number;
+  /** Marco 62 (D-224): a sobrecarga do Mago viaja com a encarnação (a cheia recomeça a contar na chegada). */
+  sobrecarga?: number;
   armas?: EstadoArmas;
   refugio: boolean;
   /** D-218: o filtro de loot do jogador. */
@@ -108,6 +110,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
     ...(e.encarnacaoUltimoTick !== undefined && { encarnacaoUltimoTick: relativo(e.encarnacaoUltimoTick, base) }),
     ...(e.encarnacaoDupla !== undefined && { encarnacaoDupla: e.encarnacaoDupla }),
     ...(e.encarnacaoDuplaAteTick !== undefined && { encarnacaoDuplaAteTick: relativo(e.encarnacaoDuplaAteTick, base) }),
+    ...(e.sobrecarga !== undefined && { sobrecarga: e.sobrecarga }),
     ...(e.armas && { armas: deslocarArmas(e.armas, base, true) }),
     refugio: e.refugio,
     ...(e.filtroLoot && { filtroLoot: { ...e.filtroLoot } }),
@@ -153,6 +156,10 @@ export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 
   if (b.encarnacaoUltimoTick !== undefined) e.encarnacaoUltimoTick = absoluto(b.encarnacaoUltimoTick, base);
   if (b.encarnacaoDupla !== undefined) e.encarnacaoDupla = b.encarnacaoDupla;
   if (b.encarnacaoDuplaAteTick !== undefined) e.encarnacaoDuplaAteTick = absoluto(b.encarnacaoDuplaAteTick, base);
+  if (b.sobrecarga !== undefined) {
+    e.sobrecarga = b.sobrecarga;
+    e.sobrecargaCheiaTick = b.sobrecarga >= 100 ? base : null;
+  }
   if (b.armas) e.armas = { ...(e.armas ?? b.armas), ...deslocarArmas(b.armas, base, false) };
   e.refugio = b.refugio;
   if (b.filtroLoot) e.filtroLoot = { ...b.filtroLoot };

@@ -7,6 +7,7 @@
 // Enquanto o modelo carrega (ou se falhar), quem pede recebe null e o atlas pré-renderizado continua.
 // 09/12/2026 (D-220): o modelo, a base e o ator saíram para elenco-vivo.ts e classes-vivas.ts; aqui ficou o atlas.
 
+import type { DesenhoDaTransformacao } from '../cena3d/transformacao3d';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Rectangle, Texture } from 'pixi.js';
@@ -58,6 +59,8 @@ export interface LugarDoVivo {
 export interface AparenciaDoVivo {
   tinta: number;
   alfa: number;
+  /** Marco 62 (13/12/2026, D-224): a transformação elemental do Mago (cena3d/transformacao3d.ts); null: nenhuma. */
+  transformacao?: DesenhoDaTransformacao | null;
 }
 
 /** O que a camada das entidades pede a quem desenha os vivos: o atlas (este palco) ou a cena 3D. */

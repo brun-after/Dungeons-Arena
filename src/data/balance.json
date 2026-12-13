@@ -40,7 +40,8 @@
       "concentracaoAcertos": 4,
       "concentracaoJanelaMs": 12000,
       "concentracaoExtraPct": 25,
-      "encarnacao": { "fogoDanoPct": 5, "fogoIntervaloMs": 1000, "fogoRaio": 1, "fogoQueimaValor": 2, "fogoQueimaMs": 2000, "geloReducaoPct": 10, "geloResfriarMs": 2000, "raioVelocidadePct": 15, "duracaoMs": 10000, "lentidaoPct": 20, "duplaJanelaMs": 3000, "duplaDuracaoMs": 6000 }
+      "encarnacao": { "fogoDanoPct": 5, "fogoIntervaloMs": 1000, "geloReducaoPct": 10, "geloResfriarMs": 2000, "raioVelocidadePct": 15, "duracaoMs": 10000, "lentidaoPct": 20, "duplaJanelaMs": 3000, "duplaDuracaoMs": 6000,
+        "sobrecarga": { "ganhoMagiaPct": 25, "ganhoTrocaPct": 10, "estagiosPct": [34, 67, 100], "instavelMs": 6000, "fogoDanoPctPorEstagio": 5, "geloReducaoPctPorEstagio": 5, "raioVelocidadePctPorEstagio": 5, "lentidaoMenosPctPorEstagio": 5, "manaDescargaPct": 100, "toqueIntervaloMs": 500, "toqueRaio": 1, "toqueBase": 2, "toquePctNivel": 25, "toquePctPorEstagio": 50, "toqueCuraPct": 100 } }
     },
     "aventureiro": {
       "nivelCorte": 20,
