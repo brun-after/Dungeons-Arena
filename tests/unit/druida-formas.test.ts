@@ -158,7 +158,7 @@ describe('formas do Druida (D-223)', () => {
     expect(iniciarAcao(estado, ctx, j, 'forma_urso', 'b', eventos)).toBe(true);
     expect([j.formaCorpo, j.formaDoador ?? null]).toEqual(['lobo', null]);
     expect(recargaRestante(estado, 'j', 'forma_urso')).toBeGreaterThan(0);
-    j.acao = null;
+    Object.assign(j, { acao: null });
     const bola = obter(resolverHabilidade(ctx, 'bola_de_fogo'));
     j.mana = 0;
     expect(iniciarAcao(estado, ctx, j, 'bola_de_fogo', 'b', eventos)).toBe(true);
