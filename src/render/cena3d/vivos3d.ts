@@ -14,6 +14,7 @@ import { ElencoVivo, type Ator } from '../vivos/elenco-vivo';
 import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
 import { peloGolpe } from '../quadros-personagem';
 import { COS_ELEVACAO } from './escala';
+import { FumacaIra } from './fumaca-ira';
 import { RastrosDaLamina } from './rastro-da-lamina';
 import { Transformacao3d, type DesenhoDaTransformacao } from './transformacao3d';
 
@@ -54,6 +55,7 @@ export class Vivos3d implements PalcoDosVivos {
   private readonly silhueta = new THREE.MeshBasicMaterial({ color: 0x9fc8ff, transparent: true, opacity: 0.38, depthWrite: false, depthFunc: THREE.GreaterDepth, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 });
   private destruido = false;
   /** 12/12/2026: o rastro da lâmina nos golpes de perto (rastro-da-lamina.ts). */
+  private readonly fumaca: FumacaIra;
   private readonly rastros: RastrosDaLamina;
   /** As passadas por cima do ator: a tinta (multiplica) e o piscar de quem apanhou (soma). */
   private readonly tingir = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
@@ -72,6 +74,7 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly sombras: boolean,
   ) {
     this.elenco = new ElencoVivo(renderer, cena, camera);
+    this.fumaca = new FumacaIra(cena);
     this.rastros = new RastrosDaLamina(cena);
   }
 
@@ -109,11 +112,12 @@ export class Vivos3d implements PalcoDosVivos {
     a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
     a.ator.raiz.visible = true;
     a.brilho = lugar.brilho ?? 0;
+    if (lugar.ira) this.fumaca.corpo(a.ator.raiz, performance.now(), lugar.escala, lugar.ira.reduzido);
     // O rastro: a lâmina da mão que golpeia, já na pose deste quadro.
     if (lugar.rastro != null && p.golpe && peloGolpe(p.estado)) {
       a.ator.raiz.updateMatrixWorld(true);
       const arma = a.ator.extras.find((x) => x.name === (p.golpe?.esquerda ? 'arma-equipada-l' : 'arma-equipada-r'));
-      if (arma) this.rastros.amostrar(p.id, arma, lugar.rastro, performance.now());
+      if (arma) this.rastros.amostrar(p.id, arma, lugar.rastro, performance.now(), lugar.ira?.basico ? { fumaca: this.fumaca, escala: lugar.escala, reduzido: lugar.ira.reduzido } : undefined);
     }
     if (!a.sombraPosta) {
       // Sem sombra do sol: a cena 2D já põe a sombra no chão debaixo de cada um (render/sprites.ts), e o mapa de sombra
@@ -141,6 +145,7 @@ export class Vivos3d implements PalcoDosVivos {
   antesDoQuadro(): void {
     // O relógio das amostras (performance.now, o mesmo de `pedir`).
     this.rastros.quadro(performance.now());
+    this.fumaca.quadro(performance.now());
     this.adiados.length = 0;
     for (const a of this.atores.values()) {
       if (!a.ator.raiz.visible) continue;
@@ -246,6 +251,7 @@ export class Vivos3d implements PalcoDosVivos {
       for (const m of a.translucidos?.values() ?? []) m.dispose();
       this.elenco.soltar(a.ator);
     }
+    this.fumaca.destruir();
     this.rastros.destruir();
     this.tingir.dispose();
     this.piscar.dispose();

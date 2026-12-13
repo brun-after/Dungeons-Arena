@@ -120,7 +120,7 @@ export interface OpcoesApresentacao {
   aoMudarPreferencias: (p: Preferencias) => void;
   aoAbrirPausa: () => void;
   /** 10/12/2026 (D-221): a cena 3D acende as luzes de verdade; a camada de escuro do Pixi não desenha. */
-  semEscuro?: boolean;
+  mundo3d?: boolean;
 }
 
 export interface Apresentacao {
@@ -181,6 +181,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // Marco 24 (25/10/2026, D-098): o golpe de cada arma (pose, rastro e forma) e o giro do Redemoinho.
   const golpeDe = (e: Entidade, chave: string) => golpeDaAcao(ctx, e, chave, e.classeId ?? '');
   const efeitosArma = new EfeitosDeArma({
+    mundo3d: !!o.mundo3d,
     particulas, impacto, golpeDe, corElemento,
     armaDe: (e) => {
       const el = e.aparencia?.elementoArma;
@@ -258,6 +259,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   efeitos.ligar(o.bus, o.estado, () => performance.now());
   // Marco 24 (25/10/2026): a ultimate, a fúria e o Frenesi do Guerreiro, a encarnação dupla e a vertente.
   const efeitosClasse = new EfeitosDeClasse({
+    mundo3d: !!o.mundo3d,
     particulas, impacto, habilidades: o.habilidades,
     fracaoFuria: (e, tick) => fracaoFuria(ctx, e, tick),
     transformacao: (e, tick) => transformacaoDe(ctx, e, tick), // Marco 62 (D-225)
@@ -574,7 +576,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     aplicarCamera: (agoraMs) => {
       const q = impacto.quadro(agoraMs);
       camera.aplicar(palco.mundo, q);
-      if (!o.semEscuro) desenharEscuro(agoraMs);
+      if (!o.mundo3d) desenharEscuro(agoraMs);
       flash.clear();
       if (q.flash > 0) flash.rect(0, 0, palco.largura(), palco.altura()).fill({ color: q.corFlash, alpha: q.flash });
     },

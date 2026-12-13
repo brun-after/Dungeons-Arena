@@ -607,7 +607,7 @@ export class EfeitosDeHabilidade {
       // Marco 40 (13/11/2026): quem virou névoa não pisca aura (a nuvem de escuridão é o corpo dele).
       if (e.morto || viradoNevoa(e, estado)) continue;
       const emForma = formaEspectralAtiva(e, estado.tick);
-      const primeiro = e.efeitos.find(f => f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].ehStatus
+      const primeiro = e.efeitos.find(f => f.tipo !== 'frenesi' && f.ateTick > estado.tick && REGISTRO_EFEITOS[f.tipo].ehStatus
         && !sinalDoEstado(f)
         && !efeitoDaPostura(f.habilidadeId, f.tipo)
         && !(emForma && (f.tipo === 'fantasma' || (f.tipo === 'esquiva' && f.habilidadeId === 'postura_trevas'))));

@@ -22,6 +22,7 @@ import type { Arquetipo, Entidade } from '../entities/entidade';
 import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
+import { ehBasico } from '../combat/basico';
 import { emFrenesi } from '../combat/furia';
 import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
@@ -387,8 +388,8 @@ export class CamadaEntidades {
         m.fisico = acaoFisica(ctx, e.acao.chave);
         const el = elementoDaAcao(ctx, e, e.acao.chave);
         m.runaGolpe = runaDoElemento(el, el && this.o.corElemento ? this.o.corElemento(el) : null);
-        // 13/12/2026 (D-224): na aura de ira, o rastro da lâmina é o vermelho da ira (por cima do elemento da arma).
-        m.corRastro = emFrenesi(e, estado.tick) ? COR_FRENESI : el && this.o.corElemento ? this.o.corElemento(el) : COR_ACO;
+        // Guarda a cor natural. O Frenesi pode começar ou acabar entre dois golpes de mesma chave.
+        m.corRastro = el && this.o.corElemento ? this.o.corElemento(el) : COR_ACO;
         m.dePerto = acaoDePerto(ctx, e.acao.chave);
       }
       const conjura = e.acao ? e.acao.lancamentoTick - e.acao.inicioTick : 0;
@@ -514,8 +515,11 @@ export class CamadaEntidades {
     const esquerda = !!m.maoSecundaria;
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda, conjuraMs: m.conjuraMs };
     const golpeado = q.ajuste?.golpeado ? { desdeMs: q.agoraMs - q.ajuste.golpeado.desdeMs, forte: q.ajuste.golpeado.forte, variacao: q.ajuste.golpeado.variacao } : undefined;
+    const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
     const vivo = emVivo && this.o.vivos
-      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho, rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? m.corRastro : null }) // D-221: a cena 3D põe no lugar
+      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
+        ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
+        rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
       : null;
     if (vivo) {
       if (!m.vivo) {
@@ -586,7 +590,7 @@ export class CamadaEntidades {
   }
 
   /** 12/12/2026: o arco do golpe de perto riscado no ar (arco-do-golpe.ts), onde não há a lâmina 3D com rastro. */
-  private arcoDoGolpe(m: Marcador, e: Entidade, q: { reduzido: boolean; ajuste: AjusteVisual | null; angulo: number }, desdeMs: number | null): void {
+  private arcoDoGolpe(m: Marcador, e: Entidade, q: { reduzido: boolean; ajuste: AjusteVisual | null; angulo: number; tick: number }, desdeMs: number | null): void {
     const fase = m.dePerto && !e.morto && !q.reduzido ? faseDoArco(desdeMs === null ? m.preparoAcao : null, desdeMs, m.conjuraMs) : null;
     if (!fase) {
       m.arco?.clear();
@@ -598,7 +602,7 @@ export class CamadaEntidades {
       m.raiz.addChild(m.arco);
     }
     m.arco.position.y = -(q.ajuste?.alturaPx ?? 0);
-    desenharArco(m.arco, q.angulo, CELULA_PX * 0.72 * m.escalaAtlas, -m.topo * 0.42, m.golpes % 2 ? 1 : -1, m.golpe === 'estocada' || m.golpe === 'estocada_rapida', m.corRastro, fase);
+    desenharArco(m.arco, q.angulo, CELULA_PX * 0.72 * m.escalaAtlas, -m.topo * 0.42, m.golpes % 2 ? 1 : -1, m.golpe === 'estocada' || m.golpe === 'estocada_rapida', emFrenesi(e, q.tick) ? COR_FRENESI : m.corRastro, fase);
   }
 
   /** 06/11/2026: a segunda figura do ajuste (o pombo do Mágico), na posição dela, dentro do marcador de quem a leva. */

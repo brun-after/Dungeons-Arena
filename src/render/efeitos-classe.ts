@@ -1,9 +1,8 @@
 // Efeitos visuais do marco 24 (25/10/2026, D-094/D-095), separados de efeitos-habilidade.ts. Só leem eventos e estado:
 // - a ultimate: a explosão de luz e o eco em volta de quem lança, a matéria do elemento dela e o tremor forte;
-// - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, laranja no Frenesi), a pausa de impacto
+// - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, carmesim no Frenesi), a pausa de impacto
 //   de ~50 ms nos golpes de classe e críticos (só no desenho: a simulação não para), as rachaduras incandescentes do
-//   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo e
-//   os olhos acesos;
+//   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo;
 // - o Mago tomado pelo elemento (marco 62, D-225): a matéria que sai do corpo, mais densa a cada estágio da
 //   sobrecarga (na dupla, os dois elementos alternados), o anel da sobrecarga cheia e o estouro da descarga;
 // - a vertente ligada: runas lentas na cor dela, em volta de quem a montou.
@@ -18,10 +17,11 @@ import type { Entidade, PontoVisual } from '../entities/entidade';
 import type { ControladorImpacto } from './impacto';
 import { corDaFuria, corDaVertente, presetDeImpacto } from './materiais';
 import type { SistemaParticulas } from './particulas';
+import { PRESETS_ELEMENTOS } from './presets-elementos';
 import type { TransformacaoVisual } from './transformacao-elemental';
 import { visualDe } from './visual-habilidade';
 
-const INTERVALO_FRENESI_MS = 110;
+const INTERVALO_FRENESI_MS = 76;
 const INTERVALO_FURIA_MS = 380;
 /** D-225: o intervalo das partículas do corpo por estágio da sobrecarga (0 a 3). */
 const INTERVALO_TRANSFORMACAO_MS = [520, 340, 210, 120] as const;
@@ -29,6 +29,7 @@ const INTERVALO_VERTENTE_MS = 1100;
 const SALTO = 'salto_esmagador';
 
 export interface OpcoesEfeitosClasse {
+  mundo3d?: boolean;
   particulas: SistemaParticulas;
   impacto: ControladorImpacto;
   habilidades: BuscaHabilidade;
@@ -118,9 +119,13 @@ export class EfeitosDeClasse {
       const onde = posicao(e);
       this.posicoes.set(e.id, onde);
       const frenesi = (e.furia?.frenesiAteTick ?? 0) > estado.tick;
-      if (frenesi && this.vez(`frenesi:${e.id}`, agoraMs, INTERVALO_FRENESI_MS)) {
-        p.emitir('frenesi', onde.x, onde.y, corDaFuria(1, true));
-        p.emitir('frenesi_olhos', onde.x, onde.y, corDaFuria(1, true));
+      if (frenesi && !this.o.mundo3d && this.vez(`frenesi:${e.id}`, agoraMs, INTERVALO_FRENESI_MS)) {
+        const centro = p.naTela(onde.x, onde.y);
+        for (const lado of [-1, 1]) {
+          const h = Math.random();
+          const largura = p.iso ? 7 + h * 6 : 11;
+          p.emitirNaTela(PRESETS_ELEMENTOS.frenesi, centro.x + largura * lado, centro.y + (p.iso ? 10 - 32 * h : 8 - 16 * h), corDaFuria(1, true));
+        }
       } else if (!frenesi && e.furia && this.vez(`furia:${e.id}`, agoraMs, INTERVALO_FURIA_MS)) {
         const f = this.o.fracaoFuria(e, estado.tick);
         if (f !== null && f >= 0.5) p.emitir('furia_meia', onde.x, onde.y, corDaFuria(f, false));
