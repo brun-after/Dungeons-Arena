@@ -1,6 +1,6 @@
 // Os efeitos visuais dos marcos do atributo de classe (marco 28, 30/10/2026, D-127). Só leem eventos e estado:
 // - a aura do Guerreiro (Bravura 25+), só quando ela atinge alguém (ajuste de 08/11/2026, D-138: só perseguir não
-//   acende nada): a cada pulso (`auraPulsou`), a área no chão acende e se fecha sobre ele (area-aura.ts) e filetes
+//   acende nada): a cada pulso (`auraPulsou`), filetes (13/12/2026, D-224: sem a área no chão, que formava um círculo)
 //   saem de cada inimigo atingido em direção a ele. A cor vai do amarelo (25) ao vermelho (75+); da Bravura 75, quem
 //   está dentro parece pegar fogo, mais quanto menor a diferença de nível para o Guerreiro;
 // - os orbes do Mago (Arcano 75+): um ou dois núcleos que giram em volta, na cor da encarnação;
@@ -14,7 +14,7 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import type { Entidade, PontoVisual } from '../entities/entidade';
 import type { SistemaParticulas } from './particulas';
 import type { Emissao } from './presets-particula';
-import { fogoNaAura, type AuraEmPulso } from './area-aura';
+import { fogoNaAura } from './area-aura';
 
 /** Quanto o filete de energia leva do inimigo até o Guerreiro. */
 const VOO_FILETE_MS = 420;
@@ -43,8 +43,6 @@ export interface OpcoesEfeitosDominio {
   auraDe: (e: Entidade, tick: number) => { raio: number; cor: number; forca: number } | null;
   /** Os orbes em volta e a cor (null: sem orbes). */
   orbesDe: (e: Entidade) => { n: number; cor: number } | null;
-  /** A área da aura no chão (area-aura.ts); sem ela, só os filetes. */
-  area?: { pulsar: (onde: () => PontoVisual | null, aura: AuraEmPulso, agoraMs: number) => void; quadro: (agoraMs: number) => void };
 }
 
 export class EfeitosDeDominio {
@@ -64,8 +62,7 @@ export class EfeitosDeDominio {
 
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number = () => performance.now()): void {
     const p = this.o.particulas;
-    // O pulso (só sai com alguém atingido): a área acende e se fecha sobre o Guerreiro, e de cada inimigo atingido um
-    // filete de energia voa até ele.
+    // O pulso (só sai com alguém atingido): de cada inimigo atingido um filete de energia voa até o Guerreiro.
     bus.on('auraPulsou', (ev) => {
       const pos = this.posicao;
       const entidades = estado().entidades;
@@ -92,10 +89,6 @@ export class EfeitosDeDominio {
           p.emitirNaTela(lista, j.x, j.y, aura.cor, undefined, angulo);
         }
       }
-      this.o.area?.pulsar(() => {
-        const atual = estado().entidades.find((e) => e.id === ev.id);
-        return atual && !atual.morto ? pos(atual) : null;
-      }, aura, agora());
     });
     bus.on('marcoDeClasse', (ev) => {
       const dono = estado().entidades.find((e) => e.id === ev.id);
@@ -115,7 +108,6 @@ export class EfeitosDeDominio {
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => PontoVisual): void {
     const p = this.o.particulas;
     this.posicao = posicao;
-    this.o.area?.quadro(agoraMs);
     if (this.ultimo.size > 4 * estado.entidades.length + 64) {
       for (const [chave, ms] of this.ultimo) if (agoraMs - ms > 10_000) this.ultimo.delete(chave);
     }

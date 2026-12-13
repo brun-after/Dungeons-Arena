@@ -7,7 +7,9 @@
 // - no Guerreiro, a pausa curta também no básico (o golpe pesa mais).
 // O que o golpe de arma desenha substitui o impacto genérico da habilidade (o `corte` e as `faiscas`).
 
+import { ehBasico } from '../combat/basico';
 import type { Elemento } from '../combat/elementos';
+import { emFrenesi } from '../combat/furia';
 import type { EstadoJogo } from '../core/estado';
 import { msDe } from '../core/tempo';
 import type { Barramento } from '../core/events';
@@ -15,7 +17,7 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import type { Entidade, PontoVisual } from '../entities/entidade';
 import { DURACAO_GOLPE, type Golpe } from './caminhada';
 import type { ControladorImpacto } from './impacto';
-import { presetDeImpacto } from './materiais';
+import { COR_FRENESI, presetDeImpacto } from './materiais';
 import type { SistemaParticulas } from './particulas';
 import type { NomePreset } from './presets-particula';
 
@@ -71,6 +73,8 @@ export class EfeitosDeArma {
   }
 
   private corDoRastro(e: Entidade, tick: number): number {
+    // 13/12/2026 (D-224): na aura de ira, o rastro é o vermelho dela, por cima do elemento da arma.
+    if (emFrenesi(e, tick)) return COR_FRENESI;
     const arma = this.o.armaDe(e);
     if (arma.elemento) return this.o.corElemento(arma.elemento);
     return this.o.corDaFuria(e, tick) ?? COR_ACO;
@@ -109,6 +113,8 @@ export class EfeitosDeArma {
         if (golpe === 'corte' || golpe === 'corte_pesado') p.emitir('golpe_faiscas', alvo.x, alvo.y, cor, undefined, dir);
       }
       if (arma.elemento && ev.dano > 0) p.emitir(presetDeImpacto(arma.elemento), alvo.x, alvo.y, cor);
+      // 13/12/2026 (D-224): o básico na aura de ira deixa a fumaça vermelha no ar, de quem golpeia até o alvo.
+      if (emFrenesi(fonte, ev.tick) && ehBasico(fonte, ev.habilidadeId)) p.emitir('ira_rastro', de.x, de.y, COR_FRENESI, alvo);
       if (arma.forma === 'epica' || arma.forma === 'lendaria' || arma.forma === 'ultima') p.emitir(`forma_${arma.forma}`, alvo.x, alvo.y, cor, undefined, dir);
       // O Guerreiro: o básico também pesa (a pausa curta), e o crítico treme.
       if (ev.indice === 0 && this.o.corDaFuria(fonte, ev.tick) !== null) {

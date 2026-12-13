@@ -2,7 +2,8 @@
 // - a ultimate: a explosão de luz e o eco em volta de quem lança, a matéria do elemento dela e o tremor forte;
 // - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, laranja no Frenesi), a pausa de impacto
 //   de ~50 ms nos golpes de classe e críticos (só no desenho: a simulação não para), as rachaduras incandescentes do
-//   Salto esmagador, o anel branco do aparo e, no Frenesi, brasas subindo do corpo e os olhos acesos;
+//   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo e
+//   os olhos acesos;
 // - o Mago com a encarnação dupla: a matéria dos dois elementos, alternada;
 // - a vertente ligada: runas lentas na cor dela, em volta de quem a montou.
 // Partículas sempre (nunca formas planas); o teto e o movimento reduzido valem como nas outras.

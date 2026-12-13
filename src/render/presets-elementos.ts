@@ -36,6 +36,7 @@ export type NomePresetElemento =
   | 'frenesi'
   | 'frenesi_olhos'
   | 'furia_meia'
+  | 'ira_rastro'
   | 'rachadura'
   | 'aparo'
   | 'dominio_aura'
@@ -112,12 +113,19 @@ export const PRESETS_ELEMENTOS: Readonly<Record<NomePresetElemento, Lista>> = {
     { textura: 'faisca', quantidade: 8, vidaMs: [240, 370], velocidade: [55, 95], direcao: 'fora', gravidade: 0, escala: [0.28, 0.08], alpha: [0.8, 0], aditivo: false, raio: 17, cor: null, forma: 'anel', arrasto: 0.7 },
   ],
   ultimate_eco: [{ textura: 'anel', quantidade: 1, vidaMs: [260, 320], velocidade: [0, 0], direcao: 'livre', gravidade: 0, escala: [0.8, 1.5], alpha: [0.35, 0], aditivo: false, raio: 0, cor: null }],
-  // O Frenesi: brasas subindo do corpo e os olhos acesos.
+  // O Frenesi, a aura de ira (13/12/2026, D-224): fumaça vermelha que sai do corpo e sobe devagar, sem círculo no chão
+  // (um véu escuro por baixo dá corpo à fumaça; o vermelho aditivo por cima é a ira), com uma brasa de vez em quando.
   frenesi: [
-    { textura: 'ponto', quantidade: 3, vidaMs: [500, 800], velocidade: [30, 60], direcao: 'cima', gravidade: -60, escala: [0.45, 0.05], alpha: [1, 0], aditivo: true, raio: 12, cor: 0xffb347, corFinal: 0xff3b1f },
-    { textura: 'chama', quantidade: 1, vidaMs: [300, 460], velocidade: [20, 40], direcao: 'cima', gravidade: -80, escala: [0.5, 0.1], alpha: [0.8, 0], aditivo: true, raio: 8, cor: 0xffa040, corFinal: 0xc0392b },
+    { textura: 'fumaca', quantidade: 2, vidaMs: [900, 1400], velocidade: [12, 30], direcao: 'cima', gravidade: -18, escala: [0.45, 1.5], alpha: [0.5, 0], aditivo: false, raio: 9, cor: 0x7a0c0c, corFinal: 0x2a0606, arrasto: 0.5, giro: [-0.6, 0.6] },
+    { textura: 'fumaca', quantidade: 2, vidaMs: [700, 1100], velocidade: [16, 36], direcao: 'cima', gravidade: -26, escala: [0.35, 1.2], alpha: [0.55, 0], aditivo: true, raio: 7, cor: 0xff2a1a, corFinal: 0x8b0a0a, arrasto: 0.45, giro: [-0.8, 0.8] },
+    { textura: 'ponto', quantidade: 1, vidaMs: [500, 800], velocidade: [30, 60], direcao: 'cima', gravidade: -60, escala: [0.4, 0.05], alpha: [1, 0], aditivo: true, raio: 10, cor: 0xff6a4a, corFinal: 0xb01010 },
   ],
   frenesi_olhos: [{ textura: 'brilho', quantidade: 2, vidaMs: [140, 200], velocidade: [0, 0], direcao: 'livre', gravidade: 0, escala: [0.22, 0.18], alpha: [1, 0.4], aditivo: true, raio: 3, cor: 0xff5a1f, alturaInicial: 8 }],
+  // O rastro do básico na ira (D-224): a fumaça vermelha que fica no ar ao longo do corte.
+  ira_rastro: [
+    { textura: 'fumaca', quantidade: 5, vidaMs: [500, 800], velocidade: [10, 30], direcao: 'cima', gravidade: -14, escala: [0.4, 1.2], alpha: [0.6, 0], aditivo: true, raio: 6, cor: 0xff2a1a, corFinal: 0x6a0808, arrasto: 0.5 },
+    { textura: 'fumaca', quantidade: 3, vidaMs: [700, 1000], velocidade: [6, 18], direcao: 'cima', gravidade: -10, escala: [0.5, 1.4], alpha: [0.4, 0], aditivo: false, raio: 6, cor: 0x5a0a0a, corFinal: 0x1e0404, arrasto: 0.5 },
+  ],
   furia_meia: [{ textura: 'faisca', quantidade: 2, vidaMs: [240, 360], velocidade: [30, 60], direcao: 'cima', gravidade: 80, escala: [0.4, 0.1], alpha: [0.9, 0], aditivo: true, raio: 10, cor: 0xff4d3a }],
   // As rachaduras do chão (Salto esmagador e golpes fortes): lascas deitadas e incandescentes que somem em 2 s.
   rachadura: [
