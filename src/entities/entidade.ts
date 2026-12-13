@@ -495,12 +495,13 @@ export interface Entidade {
   auraCuraFracao?: number;
   /** Marco 23 (D-092): a afinidade elemental do inimigo (absorve o elemento, fraco ao oposto). */
   afinidade?: Afinidade;
-  /** Marco 22 (D-089): o elemento que o Mago encarna (fogo, gelo ou raio). */
+  /** Marco 22 (D-089): o elemento que o Mago encarna. Marco 24 (D-095): o tick da última magia do elemento (a janela da dupla) e a dupla (id) até quando. */
   encarnacao?: 'fogo' | 'gelo' | 'raio' | 'terra' | 'veneno' | 'trevas' | 'sagrado';
-  /** Marco 24 (D-095): o tick da última magia do elemento (a janela da dupla) e a encarnação dupla (id) até quando. */
   encarnacaoUltimoTick?: number;
   encarnacaoDupla?: string;
   encarnacaoDuplaAteTick?: number;
+  /** Marco 62 (13/12/2026, D-225): a sobrecarga do Mago (0 a 100) e desde quando está cheia (null: não está); 0 e null, nunca apagados (a rede). */
+  sobrecarga?: number; sobrecargaCheiaTick?: number | null;
   /**
    * Marco 61 (12/12/2026, D-223): a forma do Druida (combat/druida/formas.ts). `formaCorpo` é o animal em que ele está
    * (null em humano); `formaDoador`, o 2º animal da quimera (null fora dela). Campos soltos, e null em vez de apagados

@@ -3,7 +3,8 @@
 // - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, carmesim no Frenesi), a pausa de impacto
 //   de ~50 ms nos golpes de classe e críticos (só no desenho: a simulação não para), as rachaduras incandescentes do
 //   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo;
-// - o Mago com a encarnação dupla: a matéria dos dois elementos, alternada;
+// - o Mago tomado pelo elemento (marco 62, D-225): a matéria que sai do corpo, mais densa a cada estágio da
+//   sobrecarga (na dupla, os dois elementos alternados), o anel da sobrecarga cheia e o estouro da descarga;
 // - a vertente ligada: runas lentas na cor dela, em volta de quem a montou.
 // Partículas sempre (nunca formas planas); o teto e o movimento reduzido valem como nas outras.
 
@@ -17,11 +18,13 @@ import type { ControladorImpacto } from './impacto';
 import { corDaFuria, corDaVertente, presetDeImpacto } from './materiais';
 import type { SistemaParticulas } from './particulas';
 import { PRESETS_ELEMENTOS } from './presets-elementos';
+import type { TransformacaoVisual } from './transformacao-elemental';
 import { visualDe } from './visual-habilidade';
 
 const INTERVALO_FRENESI_MS = 76;
 const INTERVALO_FURIA_MS = 380;
-const INTERVALO_DUPLA_MS = 260;
+/** D-225: o intervalo das partículas do corpo por estágio da sobrecarga (0 a 3). */
+const INTERVALO_TRANSFORMACAO_MS = [520, 340, 210, 120] as const;
 const INTERVALO_VERTENTE_MS = 1100;
 const SALTO = 'salto_esmagador';
 
@@ -32,8 +35,9 @@ export interface OpcoesEfeitosClasse {
   habilidades: BuscaHabilidade;
   /** A fúria do Guerreiro em [0, 1] (null: não tem fúria). */
   fracaoFuria: (e: Entidade, tick: number) => number | null;
-  /** Os dois elementos da encarnação dupla ativa (null: sem dupla). */
-  elementosDaDupla: (e: Entidade, tick: number) => readonly [Elemento, Elemento] | null;
+  /** Marco 62 (D-225): a transformação elemental do Mago (null: nenhuma) e a cor de cada elemento. */
+  transformacao: (e: Entidade, tick: number) => TransformacaoVisual | null;
+  corElemento: (el: Elemento) => number;
   /** A skill é uma das 8 exclusivas da classe de quem a usou? */
   deClasse: (e: Entidade, habilidadeId: string) => boolean;
   /** O id da vertente ligada (null: nenhuma). */
@@ -84,6 +88,16 @@ export class EfeitosDeClasse {
       // A pausa de impacto nos golpes fortes: as skills de classe (nem o básico nem as gerais) e os críticos.
       if (this.o.deClasse(fonte, h.id) || ev.critico) this.o.impacto.pedir('golpe', agora());
     });
+    // Marco 62 (D-225): a sobrecarga cheia (o anel no corpo) e a descarga (o estouro no lugar e o tremor).
+    bus.on('sobrecargaCheia', (ev) => {
+      const e = entidade(ev.id), onde = pos(ev.id);
+      const t = e ? this.o.transformacao(e, ev.tick) : null;
+      if (onde && t) p.emitir('sobrecarga_cheia', onde.x, onde.y, this.o.corElemento(t.a));
+    });
+    bus.on('descargaElemental', (ev) => {
+      for (const el of ev.elementos) p.emitir(presetDeImpacto(el), ev.x, ev.y, this.o.corElemento(el));
+      this.o.impacto.pedir('ultimate', agora());
+    });
     bus.on('efeitoAplicado', (ev) => {
       if (ev.tipo !== 'resposta_aparo') return;
       const onde = pos(ev.alvoId);
@@ -116,12 +130,11 @@ export class EfeitosDeClasse {
         const f = this.o.fracaoFuria(e, estado.tick);
         if (f !== null && f >= 0.5) p.emitir('furia_meia', onde.x, onde.y, corDaFuria(f, false));
       }
-      if (e.encarnacaoDupla && this.vez(`dupla:${e.id}`, agoraMs, INTERVALO_DUPLA_MS)) {
-        const par = this.o.elementosDaDupla(e, estado.tick);
-        if (par) {
-          this.alternar = 1 - this.alternar;
-          p.emitir(presetDeImpacto(this.alternar === 0 ? par[0] : par[1]), onde.x, onde.y, 0xffffff);
-        }
+      const t = e.encarnacao ? this.o.transformacao(e, estado.tick) : null;
+      if (t && this.vez(`trans:${e.id}`, agoraMs, INTERVALO_TRANSFORMACAO_MS[t.estagio] ?? 120)) {
+        this.alternar = 1 - this.alternar;
+        const el = t.b && this.alternar === 1 ? t.b : t.a;
+        p.emitir(`trans_${el}`, onde.x, onde.y, this.o.corElemento(el));
       }
       if (e.bolsa && this.vez(`vertente:${e.id}`, agoraMs, INTERVALO_VERTENTE_MS)) {
         const v = this.o.vertenteDe(e);

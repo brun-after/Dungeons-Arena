@@ -14,6 +14,7 @@ import {
   velocidadeEncarnacao,
 } from '../../src/combat/encarnacao';
 import { fracaoMira, ticksParaCarregar } from '../../src/combat/mira';
+import { processarSobrecarga } from '../../src/combat/sobrecarga';
 import { registrarParticipacao } from '../../src/combat/participacao';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import type { Comando } from '../../src/core/comandos';
@@ -90,13 +91,14 @@ describe('encarnação elemental do Mago', () => {
     expect(outro.j.encarnacao).toBeUndefined();
   });
 
-  it('fogo: +5% nas magias e queima quem está a 1 célula', () => {
+  it('fogo: +5% nas magias e o toque queima quem está a 1 célula (D-225)', () => {
     const a = arena('mago', 4);
     a.j.encarnacao = 'fogo';
     a.j.encarnacaoAteTick = 99_999;
     expect(multiplicadorEncarnacao(ctx, a.j, hab('bola_de_fogo', a.j))).toBeCloseTo(1.05);
+    a.j.sobrecarga = 100; // D-225: o toque fere com o corpo já tomado (estágio `toqueEstagioMin`)
     a.estado.tick = 0;
-    processarEncarnacoes(a.estado, ctx, a.eventos);
+    processarSobrecarga(a.estado, ctx, a.eventos);
     expect(a.boneco.efeitos.some((f) => f.tipo === 'queimando')).toBe(true);
   });
 

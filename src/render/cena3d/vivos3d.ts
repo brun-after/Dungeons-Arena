@@ -16,6 +16,7 @@ import { peloGolpe } from '../quadros-personagem';
 import { COS_ELEVACAO } from './escala';
 import { FumacaIra } from './fumaca-ira';
 import { RastrosDaLamina } from './rastro-da-lamina';
+import { Transformacao3d, type DesenhoDaTransformacao } from './transformacao3d';
 
 /** Quadros sem pedido até o ator ser solto (volta a ser montado quando reaparece). */
 const ESQUECER_APOS = 45;
@@ -29,6 +30,9 @@ interface NoMundo {
   tinta: number;
   alfa: number;
   brilho: number;
+  /** Marco 62 (D-225): a transformação elemental (null: nenhuma) e a altura do ator em unidades. */
+  transformacao: DesenhoDaTransformacao | null;
+  altura: number;
   /** Os materiais transparentes do ator (clonados na primeira vez que ele fica meio transparente). */
   translucidos: Map<THREE.Material, THREE.Material> | null;
 }
@@ -56,6 +60,8 @@ export class Vivos3d implements PalcoDosVivos {
   /** As passadas por cima do ator: a tinta (multiplica) e o piscar de quem apanhou (soma). */
   private readonly tingir = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
   private readonly piscar = new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
+  /** Marco 62 (13/12/2026, D-225): a passada da transformação elemental do Mago. */
+  private readonly transformacao = new Transformacao3d();
   /** Os meio transparentes, tirados do desenho principal e desenhados depois. */
   private readonly adiados: NoMundo[] = [];
 
@@ -93,7 +99,7 @@ export class Vivos3d implements PalcoDosVivos {
     }
     if (!a) {
       const ator = this.elenco.novoAtor(base);
-      a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false, tinta: 0xffffff, alfa: 1, brilho: 0, translucidos: null };
+      a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false, tinta: 0xffffff, alfa: 1, brilho: 0, transformacao: null, altura: 1, translucidos: null };
       this.atores.set(p.id, a);
     }
     a.semPedido = 0;
@@ -120,6 +126,7 @@ export class Vivos3d implements PalcoDosVivos {
       a.sombraPosta = true;
     }
     const classe = CLASSES[chave];
+    a.altura = ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0)) * lugar.escala;
     return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: ((classe?.altura ?? 1.14) + (classe?.elevacao ?? 0) * 1.15) * CELULA_PX };
   }
 
@@ -128,6 +135,7 @@ export class Vivos3d implements PalcoDosVivos {
     if (!a) return;
     a.tinta = ap.tinta;
     a.alfa = ap.alfa;
+    a.transformacao = ap.transformacao ?? null;
   }
 
   /**
@@ -175,6 +183,11 @@ export class Vivos3d implements PalcoDosVivos {
       if (a.tinta !== 0xffffff) {
         this.tingir.color.setHex(a.tinta);
         this.soEle(a.ator.raiz, this.tingir);
+      }
+      // D-225: o corpo tomado pelo elemento, por cima da tinta e antes do piscar.
+      if (a.transformacao) {
+        this.transformacao.preparar(a.ator.raiz, a.transformacao, a.altura, performance.now() / 1000);
+        this.soEle(a.ator.raiz, this.transformacao.material);
       }
       if (a.brilho > 0.01) {
         this.piscar.opacity = 0.6 * a.brilho;
@@ -242,6 +255,7 @@ export class Vivos3d implements PalcoDosVivos {
     this.rastros.destruir();
     this.tingir.dispose();
     this.piscar.dispose();
+    this.transformacao.destruir();
     this.atores.clear();
     this.silhueta.dispose();
     this.elenco.destruir();

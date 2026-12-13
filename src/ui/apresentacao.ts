@@ -58,7 +58,7 @@ function comPedra(a: AjusteVisual | null, k: number): AjusteVisual | null {
 import { golpeDaAcao } from '../render/golpe-visual';
 import { corDaFuria } from '../render/materiais';
 import { ehElemento } from '../combat/elementos';
-import { elementosDaDupla } from '../combat/encarnacao';
+import { transformacaoDe } from '../render/transformacao-elemental';
 import { fracaoFuria } from '../combat/furia';
 import { sintoniaDe } from '../progression/sintonia';
 import { ControladorImpacto } from '../render/impacto';
@@ -262,7 +262,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     mundo3d: !!o.mundo3d,
     particulas, impacto, habilidades: o.habilidades,
     fracaoFuria: (e, tick) => fracaoFuria(ctx, e, tick),
-    elementosDaDupla: (e, tick) => elementosDaDupla(ctx, e, tick),
+    transformacao: (e, tick) => transformacaoDe(ctx, e, tick), // Marco 62 (D-225)
+    corElemento,
     deClasse: (e, id) => !!e.classeId && classeDaHabilidade(ctx.conteudo, id) === e.classeId,
     vertenteDe: (e) => sintoniaDe(ctx, e).vertente?.id ?? null,
   });
