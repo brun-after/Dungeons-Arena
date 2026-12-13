@@ -3860,6 +3860,24 @@ dialog.mochila[open] { display: flex; flex-direction: column; }
 /* Marco 39 (12/11/2026, D-149): a tela de atualização do personagem. */
 .modal-atualizacao .acoes-atualizacao { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: flex-end; }
 .modal-atualizacao .botao-pequeno { min-width: 32px; }
+.modal-formas .acoes-atualizacao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr)); gap: 8px; }
+.modal-formas .botao {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--controle);
+  color: var(--texto);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.94rem;
+}
+.modal-formas .botao:enabled:hover { border-color: var(--destaque); }
+.modal-formas .botao[aria-pressed="true"] { color: #ffe8c8; border-color: var(--destaque); background: #522f13; }
+.modal-formas .botao:disabled { color: var(--texto-suave); cursor: default; }
+.modal-formas .modal-corpo > .botao:enabled { background: var(--destaque); color: var(--fundo); font-weight: 700; }
+.modal-formas [aria-live] { color: #ffcc89; }
+
 
 /* Marco 39 (12/11/2026, D-151): o encaixe de runa na carta da skill. */
 .encaixe-runa { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; }

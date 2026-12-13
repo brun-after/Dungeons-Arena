@@ -15,7 +15,16 @@ import { noOsso, pecaDoada, pegadaDasGarras } from './pecas-doadas';
 
 /** A postura do corpo: o lobo inclinado de joelhos dobrados, o urso corcunda e largo, o sapo agachado, o cervo alto. */
 const POSTURA_DO_CORPO: Readonly<Record<Animal, Postura>> = {
-  lobo: { ossos: { spine_01: { giro: [0.2, 0, 0] }, spine_03: { giro: [0.12, 0, 0] }, neck_01: { giro: [-0.3, 0, 0] }, upperarm_l: { escala: 1.08 }, upperarm_r: { escala: 1.08 }, thigh_l: { giro: [-0.25, 0, 0] }, thigh_r: { giro: [-0.25, 0, 0] }, calf_l: { giro: [0.45, 0, 0] }, calf_r: { giro: [0.45, 0, 0] }, foot_l: { giro: [-0.2, 0, 0] }, foot_r: { giro: [-0.2, 0, 0] } }, desce: 0.02 },
+  lobo: {
+    ossos: {
+      spine_01: { giro: [0.29, 0, 0] }, spine_03: { giro: [0.18, 0, 0] }, neck_01: { giro: [-0.27, 0, 0] },
+      upperarm_l: { escala: 1.12 }, upperarm_r: { escala: 1.12 },
+      thigh_l: { giro: [-0.44, 0, -0.18] }, thigh_r: { giro: [-0.44, 0, 0.18] },
+      calf_l: { giro: [0.78, 0, 0.08] }, calf_r: { giro: [0.78, 0, -0.08] },
+      foot_l: { giro: [-0.34, 0, 0.1] }, foot_r: { giro: [-0.34, 0, -0.1] },
+    },
+    desce: 0.064,
+  },
   urso: { ossos: { spine_01: { giro: [0.28, 0, 0] }, spine_02: { giro: [0.1, 0, 0] }, spine_03: { escala: 1.22 }, neck_01: { giro: [-0.38, 0, 0], escala: 1 / 1.22 } } },
   falcao: { ossos: { spine_01: { giro: [0.08, 0, 0] }, spine_03: { escala: 0.94 }, neck_01: { giro: [-0.12, 0, 0], escala: 1 / 0.94 } } },
   sapo: { ossos: { spine_01: { giro: [0.35, 0, 0] }, neck_01: { giro: [-0.45, 0, 0] }, thigh_l: { giro: [-0.7, 0, -0.25] }, thigh_r: { giro: [-0.7, 0, 0.25] }, calf_l: { giro: [1.2, 0, 0] }, calf_r: { giro: [1.2, 0, 0] }, foot_l: { giro: [-0.5, 0, 0] }, foot_r: { giro: [-0.5, 0, 0] } }, desce: 0.16 },
@@ -46,12 +55,12 @@ export function vesteDaQuimera(ossos: Ossos, corpo: Animal, doador: Animal | nul
   const c = new Corpo(ossos);
   const extras: THREE.Object3D[] = [];
   cabecaDaQuimera(c, corpo, extras);
-  corpoDoAnimal(c, corpo, extras);
+  corpoDoAnimal(c, corpo, extras, doador);
   if (doador) pecaDoada(c, doador, extras);
   pegadaDasGarras(c, corpo, extras);
   // A skin Mágico: a cartola por cima da cabeça do animal.
   if (magico) noOsso(c, 'Head', extras, (g) => { const k = cartola(1.1); k.position.y = 0.26; k.rotation.x = -0.12; g.add(k); });
-  return { extras, esconder: 'Hood|Hair|Eyes' };
+  return { extras, esconder: 'Hood|Hair|Eyes|Peasant_Arms|Peasant_Feet|Peasant_Legs|SuperHero_Male' };
 }
 
 /** A chave do modelo da quimera (`quimera:<corpo>:<doador>`; o gigante sem doador, `quimera:<corpo>:`). */

@@ -19,6 +19,7 @@ import { derivarFicha, multiplicadoresDoItem } from '../progression/derivados';
 import { descontoNaLojaPct, pontosUteis, perfilDestreza, reducaoRecargaBasicoPct, vidaPorCelula } from '../progression/efeitos-atributo';
 import { painelDeEstilos, previaDoPonto } from './radar-estilos';
 import { criarPainelEstatisticas, danoDoBasico, estatisticasDoJogador } from './estatisticas';
+import { criarEscolhaDruida } from './escolha-druida';
 import { criarTelaAtualizacao } from './tela-atualizacao';
 import { painelDoVinculo } from './radar-vinculo';
 import { nomeDaEntrada } from './nome-do-item';
@@ -130,6 +131,7 @@ export function resumoDoItem(item: Item, arma?: { familia: string; basico: strin
 export function criarMochila(o: OpcoesMochila): Mochila {
   const { ctx, emitir } = o;
   // Marco 39 (12/11/2026, D-149): o personagem antigo monta a build no sistema novo antes de jogar.
+  const escolhaDruida = criarEscolhaDruida({ ctx, jogador: o.jogador, emitir });
   const telaAtualizacao = criarTelaAtualizacao({ ctx, jogador: o.jogador, emitir });
   const itens = ctx.conteudo.itens;
   let aba: Aba = 'itens';
@@ -530,6 +532,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
 
   const atualizar = () => {
     telaAtualizacao.atualizar();
+    escolhaDruida();
     const j = o.jogador();
     if (!j?.bolsa) {
       botaoAbrir.hidden = true;

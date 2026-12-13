@@ -30,6 +30,7 @@ export function criarBolsa(classe: ClasseJogador, ouroInicial = 0): Bolsa {
     ouro: ouroInicial,
     // Marco 24 (D-094): começa com as 2 skills de classe iniciais (teclas 1–2) e a geral inicial (tecla 3), no rank 1.
     classeId: classe.id,
+    ...(classe.id === 'aventureiro' && { formasDefinidas: true as const }),
     conhecidas: [...classe.iniciais, ...(classe.geralInicial ? [classe.geralInicial] : [])].map((id) => ({ id, rank: 1, caminhos: [] })),
     barra: barraInicial(classe.iniciais, classe.geralInicial),
     pontosHabilidade: 0,

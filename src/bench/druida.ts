@@ -44,13 +44,13 @@ export async function iniciarBenchDruida(raiz: HTMLElement, params: URLSearchPar
   const raridade = GRAUS[grau] ?? 'raro';
   const aparencia: AparenciaEquipada = {
     arma: params.get('arma') ?? 'garras', secundaria: null, formaArma: null, elementoArma: null, formaMaxima: null, raridadeArma: raridade,
-    corpo: raridade, cabeca: raridade, maos: raridade, pernas: raridade, pes: raridade, capa: null,
+    corpo: raridade, cabeca: params.has('vestir') ? raridade : null, maos: raridade, pernas: raridade, pes: raridade, capa: null,
   };
   const equipamento = equipamento3d('aventureiro', aparencia, existeArma3d, existeAtlas);
   raiz.textContent = '';
   raiz.style.cssText = 'background:#2a2830;color:#ddd;font:11px monospace;padding:8px;overflow:auto;height:100vh;box-sizing:border-box';
   // O retrato do palco (o mesmo dos menus): uma imagem por modelo, em sequência (o palco tem um renderizador só).
-  const palco = new PalcoVivo(1, 1);
+  const palco = new PalcoVivo(1, params.has('jogo') ? undefined : 1);
   for (const linha of vagas(corpo, params.has('magico') ? SUFIXO_MAGICO : '')) {
     const fila = document.createElement('div');
     fila.style.cssText = 'display:flex;gap:6px;margin-bottom:6px';

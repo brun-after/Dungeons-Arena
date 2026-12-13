@@ -16,7 +16,7 @@ import { migrarMovimentoLivre } from './migracao-25';
 import { migrarSkillsDeClasse } from './migracao-24';
 import { migrarForcaParaVontade, migrarSemAtributoDeClasse } from './migracao-39';
 import { migrarSkillsDeNucleo } from './migracao-40';
-import { migrarSemFeras } from './migracao-61';
+import { migrarSemFeras, prepararDruidas } from './migracao-61';
 import { migrarMagiasUnificadas } from './magias-unificadas';
 import { MAX_REGRAS, RE_REGRA_ESTILO } from '../world/estilo';
 import type { ParametrosGeracao } from '../world/gerador';
@@ -596,6 +596,9 @@ export function lerRegistro(bruto: unknown, migracoes: Readonly<Record<number, M
   const estadoOk = forma(e) && (e.entidades as unknown[]).some((x) => ehObjeto(x) && ehObjeto(x.bolsa));
   if (!estadoOk) return { ok: false, erro: 'estado' };
   if (temNaoFinito(r)) return { ok: false, erro: 'nao_finito' };
+  const preparar = (estado: unknown) => alvo >= 34
+    ? prepararDruidas(estado as EstadoJogo, { conteudo: conteudoOficial(), balance: BALANCE_PADRAO })
+    : estado as EstadoJogo;
   const est = ehObjeto(r.estatisticas) ? r.estatisticas : {};
   return {
     ok: true,
@@ -607,13 +610,13 @@ export function lerRegistro(bruto: unknown, migracoes: Readonly<Record<number, M
       faseRef,
       nomeFase: typeof r.nomeFase === 'string' ? r.nomeFase : faseRef.id,
       // A forma foi conferida acima; o conteúdo do estado é dado do próprio jogo (§3.5).
-      estado: e as unknown as EstadoJogo,
+      estado: preparar(e),
       estatisticas: {
         inimigosDerrotados: typeof est.inimigosDerrotados === 'number' ? est.inimigosDerrotados : 0,
         mortes: typeof est.mortes === 'number' ? est.mortes : 0,
       },
       // A forma de cada estado foi conferida acima (`forma`).
-      fasesVisitadas: visitadas as unknown as Record<string, EstadoJogo>,
+      fasesVisitadas: Object.fromEntries(Object.entries(visitadas).map(([id, fase]) => [id, preparar(fase)])),
       certificado: lerCertificado(r.certificado),
       ...(ehObjeto(r.referenciasFases) && { referenciasFases: Object.fromEntries(Object.entries(r.referenciasFases).flatMap(([k, v]) => {
         const ref = lerRefFase(v);

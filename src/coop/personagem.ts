@@ -23,6 +23,7 @@ import { ticksDe } from '../core/tempo';
 import { jogadorDoSave, type RegistroProgresso } from '../save/esquema';
 import { vontadeNoLugarDaForca } from '../save/migracao-39';
 import { semSkillsDoLegado } from '../save/migracao-40';
+import { prepararBolsaDruida } from '../save/migracao-61';
 import { unificarBolsa } from '../save/magias-unificadas';
 import { conferirExtras, reancorarVinculoUso } from './conferir-extras';
 import { pontosAteONivel, tetoDoAtributo, xpParaProximo } from '../progression/nivel';
@@ -178,7 +179,8 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
 export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: string, jogadorId: string, tickDestino = 0): PersonagemConferido | null {
   if (!ehObjeto(pedido) || !ehObjeto(pedido.bolsa)) return null;
   // Marco 40 (D-158): a ficha antiga (Mundo, grupo, certificado) troca as gerais antigas pelas skills de núcleo.
-  const b = unificarBolsa(semSkillsDoLegado(pedido.bolsa, ctx.conteudo.legadoDeSkills, ctx.conteudo.skillsQueSairam), ctx);
+  const atual = prepararBolsaDruida(pedido.bolsa, ctx);
+  const b = unificarBolsa(semSkillsDoLegado(atual, ctx.conteudo.legadoDeSkills, ctx.conteudo.skillsQueSairam), ctx);
   const classe = typeof b.classeId === 'string' ? ctx.conteudo.classes.get(b.classeId) : undefined;
   if (!classe) return null;
   const e = criarJogador(classe, id, 0, 0, ctx.balance, jogadorId);
@@ -203,6 +205,10 @@ export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: 
     bolsa.azarDePeca = { semPeca: contador(azar.semPeca, g.abatesSemPeca), semRara: contador(azar.semRara, g.abatesSemRara) };
   }
   conferirHabilidades(b, bolsa, e.nivel, ctx);
+  if (classe.id === 'aventureiro' && Array.isArray(b.formasProvisorias)) {
+    delete bolsa.formasDefinidas;
+    bolsa.formasProvisorias = b.formasProvisorias.filter((id): id is string => bolsa.conhecidas.some(c => c.id === id));
+  }
   conferirItens(b, bolsa, e.nivel, ctx);
   // Marco 48 (20/11/2026, D-192): runas, uso do vínculo, companheiro, missões, diário e vitórias passam a valer aqui.
   conferirExtras(ctx, b, bolsa, tickDestino);
