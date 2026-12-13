@@ -19,7 +19,7 @@
       "auraCuraMaxPct": 50,
       "auraDefesaPct": 50,
       "curaAoAbaterPct": 50,
-      "furia": { "max": 100, "porBasico": 12, "carenciaMs": 3000, "perdaPorS": 20, "curaMult": 2, "frenesi": { "duracaoMs": 6000, "danoPct": 20, "velocidadeAtaquePct": 15 } },
+      "furia": { "max": 100, "porBasico": 12, "carenciaMs": 3000, "perdaPorS": 20, "curaMult": 2, "frenesi": { "duracaoMs": 6000, "foraDeCombateMs": 1500, "danoPct": 20, "velocidadeAtaquePct": 15 } },
       "reforcosInicioNivel": 16,
       "reforcosPlenosNivel": 20,
       "movimentoMult": 1.15,

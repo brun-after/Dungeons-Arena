@@ -4221,7 +4221,7 @@ body.movimento-reduzido .borda-controle {
   padding: 2px 6px;
 }
 
-/* Marco 62 (13/12/2026, D-224): a sobrecarga do Mago, na cor do elemento encarnado; cheia, pulsa. */
+/* Marco 62 (13/12/2026, D-225): a sobrecarga do Mago, na cor do elemento encarnado; cheia, pulsa. */
 .barra.classe[data-tipo='sobrecarga'] .preenchimento { background: #8e7cc3; }
 .barra.classe[data-tipo='sobrecarga'][data-elemento='fogo'] .preenchimento { background: #ff7b39; }
 .barra.classe[data-tipo='sobrecarga'][data-elemento='gelo'] .preenchimento { background: #74b9ff; }

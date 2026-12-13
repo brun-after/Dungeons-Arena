@@ -539,7 +539,7 @@ function lancar(
       cargaDaClasse(ctx, ator, 'encarnacao', estado.tick, saida);
     }
     // 09/11/2026 (D-143): a skill recomeça a carga elemental; o básico descarrega metade do que falta.
-    // Marco 62 (13/12/2026, D-224): a magia do elemento enche a sobrecarga; cheia, o básico a descarrega no alvo.
+    // Marco 62 (13/12/2026, D-225): a magia do elemento enche a sobrecarga; cheia, o básico a descarrega no alvo.
     const descarregou = aoAgirComSobrecarga(estado, ctx, ator, hab, ehBasico(ator, hab.id), trocou, alvo ?? mira, saida);
     if (encarnadoAntes && !descarregou) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
   }

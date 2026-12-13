@@ -1,4 +1,4 @@
-// A transformação elemental do Mago na cena 3D (marco 62, 13/12/2026, D-224). Uma passada por cima do ator (como a
+// A transformação elemental do Mago na cena 3D (marco 62, 13/12/2026, D-225). Uma passada por cima do ator (como a
 // tinta e o piscar de vivos3d.ts), com um material só e o padrão do elemento escolhido por uniforme:
 // - gelo: cristais facetados tomam METADE do corpo, subindo dos pés com o estágio, com a borda de geada;
 // - fogo: o corpo vira uma silhueta negra com veios de brasa, e as chamas lambem a borda subindo;

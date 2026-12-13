@@ -500,7 +500,7 @@ export interface Entidade {
   encarnacaoUltimoTick?: number;
   encarnacaoDupla?: string;
   encarnacaoDuplaAteTick?: number;
-  /** Marco 62 (13/12/2026, D-224): a sobrecarga do Mago (0 a 100) e desde quando está cheia (null: não está); 0 e null, nunca apagados (a rede). */
+  /** Marco 62 (13/12/2026, D-225): a sobrecarga do Mago (0 a 100) e desde quando está cheia (null: não está); 0 e null, nunca apagados (a rede). */
   sobrecarga?: number; sobrecargaCheiaTick?: number | null;
   /**
    * Marco 61 (12/12/2026, D-223): a forma do Druida (combat/druida/formas.ts). `formaCorpo` é o animal em que ele está

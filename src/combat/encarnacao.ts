@@ -10,7 +10,7 @@
 // vertente Arquimago dobra a duração. O efeito das novas e das duplas fica em combat/encarnacao-efeitos.ts.
 // 09/11/2026 (D-143): a carga elemental dura 10 s e pesa: o Mago anda `lentidaoPct` mais devagar enquanto encarnado.
 // Qualquer skill recomeça a contagem; o ataque básico descarrega metade do que falta.
-// Marco 62 (13/12/2026, D-224): a sobrecarga (combat/sobrecarga.ts) faz os bônus crescerem por estágio, e o toque
+// Marco 62 (13/12/2026, D-225): a sobrecarga (combat/sobrecarga.ts) faz os bônus crescerem por estágio, e o toque
 // elemental substitui a queima do fogo em volta.
 // Números em balance.ajustesClasses.mago.encarnacao.
 
@@ -125,7 +125,7 @@ export function restanteEncarnacaoMs(e: Entidade, tick: number): number {
   return encarnacaoDe(e) && e.encarnacaoAteTick !== undefined ? Math.max(0, msDe(e.encarnacaoAteTick - tick)) : 0;
 }
 
-/** D-224: o estágio da sobrecarga (0 a 3), lido aqui sem passar por combat/sobrecarga.ts (que lê este arquivo). */
+/** D-225: o estágio da sobrecarga (0 a 3), lido aqui sem passar por combat/sobrecarga.ts (que lê este arquivo). */
 function estagio(ctx: Pick<ContextoSimulacao, 'balance'>, e: Entidade): number {
   const pct = e.sobrecarga ?? 0;
   return ctx.balance.ajustesClasses.mago.encarnacao.sobrecarga.estagiosPct.filter((l) => pct >= l).length;
@@ -134,7 +134,7 @@ function estagio(ctx: Pick<ContextoSimulacao, 'balance'>, e: Entidade): number {
 /** Fogo: multiplicador das magias (dano mágico) do Mago. */
 export function multiplicadorEncarnacao(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade): number {
   const r = ctx.balance.ajustesClasses.mago.encarnacao;
-  // Marco 62 (13/12/2026, D-224): o bônus cresce com o estágio da sobrecarga.
+  // Marco 62 (13/12/2026, D-225): o bônus cresce com o estágio da sobrecarga.
   const fogo = encarnacaoDe(e) === 'fogo' && hab.tipoAtaque === 'magico' ? 1 + (r.fogoDanoPct + estagio(ctx, e) * r.sobrecarga.fogoDanoPctPorEstagio) / 100 : 1;
   // Marco 28 (D-127): o Arcano fortalece a parte elemental (as magias com elemento).
   return fogo * (hab.elemento ? fatorDeDominio(ctx, e, 'elemental') : 1);
@@ -151,7 +151,7 @@ export function velocidadeEncarnacao(ctx: ContextoSimulacao, e: Entidade): numbe
   const r = ctx.balance.ajustesClasses.mago.encarnacao;
   const encarnado = encarnacaoDe(e);
   if (!encarnado) return 1;
-  // D-224: mais tomado pelo elemento, mais o elemento o leva (a lentidão da carga diminui por estágio).
+  // D-225: mais tomado pelo elemento, mais o elemento o leva (a lentidão da carga diminui por estágio).
   const n = estagio(ctx, e), s = r.sobrecarga;
   return (encarnado === 'raio' ? 1 + (r.raioVelocidadePct + n * s.raioVelocidadePctPorEstagio) / 100 : 1) * (1 - Math.max(0, r.lentidaoPct - n * s.lentidaoMenosPctPorEstagio) / 100);
 }
@@ -183,7 +183,7 @@ export function reagirAoGolpe(estado: EstadoJogo, ctx: ContextoSimulacao, mago: 
 }
 
 /**
- * O fim das encarnações, os marcos do Arcano e o pulso das encarnações de dados. D-224: a queima do fogo em volta deu
+ * O fim das encarnações, os marcos do Arcano e o pulso das encarnações de dados. D-225: a queima do fogo em volta deu
  * lugar ao toque elemental de todos os elementos (combat/sobrecarga.ts).
  */
 export function processarEncarnacoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
@@ -194,7 +194,7 @@ export function processarEncarnacoes(estado: EstadoJogo, ctx: ContextoSimulacao,
       delete e.encarnacao;
       delete e.encarnacaoAteTick;
       delete e.encarnacaoUltimoTick;
-      // D-224: a sobrecarga vai junto (0 e null, que a rede leva).
+      // D-225: a sobrecarga vai junto (0 e null, que a rede leva).
       if (e.sobrecarga !== undefined) e.sobrecarga = 0;
       if (e.sobrecargaCheiaTick !== undefined) e.sobrecargaCheiaTick = null;
       saida.push({ t: 'encarnacaoAcabou', tick: estado.tick, id: e.id });

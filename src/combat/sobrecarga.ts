@@ -1,4 +1,4 @@
-// A sobrecarga do Mago (marco 62, 13/12/2026, D-224). A encarnação deixa de ser só um bônus pequeno e vira uma
+// A sobrecarga do Mago (marco 62, 13/12/2026, D-225). A encarnação deixa de ser só um bônus pequeno e vira uma
 // transformação que cresce:
 // - cada magia do elemento encarnado (ou da dupla) enche a sobrecarga; trocar de elemento enche um pouco mais;
 // - os estágios (`estagiosPct`) tomam o corpo do Mago pelo elemento (o visual lê `estagioDaSobrecarga`) e fortalecem

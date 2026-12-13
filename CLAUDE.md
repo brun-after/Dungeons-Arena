@@ -124,7 +124,7 @@ O roteiro e o estado de cada marco ficam no [`README.md`](README.md).
   importa: o corpo conduz e o doador doa (`balance.ajustesClasses.aventureiro.druida`). Na tela, a chave do modelo é de
   `render/vivos/druida/modelo-da-forma.ts`, e a quimera se monta em `render/vivos/druida/` (conferir em `?bench=druida`).
   Guia em docs/DRUIDA.md.
-- **Sobrecarga do Mago** (marco 62, D-224): enche, toca e descarrega em `combat/sobrecarga.ts`, com os números em
+- **Sobrecarga do Mago** (marco 62, D-225): enche, toca e descarrega em `combat/sobrecarga.ts`, com os números em
   `balance.ajustesClasses.mago.encarnacao.sobrecarga`; a descarga é a skill interna `descarga_<elemento>`. O corpo
   tomado pelo elemento é o shader de `render/cena3d/transformacao3d.ts` (um padrão por elemento, a dupla divide o
   corpo), lido de `render/transformacao-elemental.ts`; zere `sobrecarga` com 0 e null, nunca apagando a chave.

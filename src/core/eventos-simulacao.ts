@@ -236,7 +236,7 @@ export type EventoSimulacao =
   | { t: 'ultimateUsada'; tick: number; id: EntidadeId; ultimateId: string; acaoId: number }
   /** Ajuste de 24/10/2026 (D-091): a encarnação do Mago venceu. */
   | { t: 'encarnacaoAcabou'; tick: number; id: EntidadeId }
-  /** Marco 62 (13/12/2026, D-224): a sobrecarga do Mago encheu, e a Descarga elemental saiu (no alvo, ou instável em volta). */
+  /** Marco 62 (13/12/2026, D-225): a sobrecarga do Mago encheu, e a Descarga elemental saiu (no alvo, ou instável em volta). */
   | { t: 'sobrecargaCheia'; tick: number; id: EntidadeId }
   | { t: 'descargaElemental'; tick: number; id: EntidadeId; elementos: Elemento[]; x: number; y: number; instavel: boolean }
   /** Marco 61 (12/12/2026, D-223): o Druida mudou de forma (corpo e doador null: humano). */

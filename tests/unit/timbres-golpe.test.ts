@@ -103,37 +103,29 @@ describe('aura em ação', () => {
       emitir: (nome: string) => { emitidos.push(nome); },
     };
     const emitidos: string[] = [];
-    // A área falsa: guarda cada pulso e onde ele está (segue o Guerreiro).
-    const pulsos: { onde: () => { x: number; y: number } | null; raio: number }[] = [];
-    const area = { pulsar: (onde: () => { x: number; y: number } | null, a: { raio: number }) => { pulsos.push({ onde, raio: a.raio }); }, quadro: () => undefined };
     const g = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'g', 5, 5, ctx.balance);
     const inimigo = criatura('goblin');
     inimigo.x = 7; inimigo.y = 5;
     const estado = { tick: 0, entidades: [g, inimigo] } as unknown as Parameters<InstanceType<typeof EfeitosDeDominio>['quadro']>[0];
     // Só o Guerreiro tem a aura.
-    const ef = new EfeitosDeDominio({ particulas: particulas as never, auraDe: (e) => (e.id === 'g' ? aura : null), orbesDe: () => null, area });
+    const ef = new EfeitosDeDominio({ particulas: particulas as never, auraDe: (e) => (e.id === 'g' ? aura : null), orbesDe: () => null });
     const bus = new Barramento() as never;
     ef.ligar(bus, () => estado, () => 0);
     const posicao = (e: { x: number; y: number }) => ({ x: e.x, y: e.y });
-    return { ef, bus: bus as { emitir: (t: string, ev: unknown) => void }, estado, voos, pulsos, posicao, g, inimigo, emitidos };
+    return { ef, bus: bus as { emitir: (t: string, ev: unknown) => void }, estado, voos, posicao, g, inimigo, emitidos };
   };
 
   it('sem pulso (perseguindo, em combate, sem ninguém atingido), nada aparece', async () => {
     const m = await montar({ raio: 2, cor: 0xffffff, forca: 4 });
     for (let ms = 0; ms < 2000; ms += 16) m.ef.quadro(m.estado, ms, m.posicao);
     expect(m.voos).toHaveLength(0);
-    expect(m.pulsos).toHaveLength(0);
   });
 
-  it('o pulso acende a área no chão, que segue o Guerreiro, e filetes esticados saem do atingido para ele', async () => {
+  // D-224 (13/12/2026): sem a área no chão (o círculo); só os filetes.
+  it('o pulso solta filetes esticados do atingido para o Guerreiro, sem área no chão', async () => {
     const m = await montar({ raio: 2, cor: 0xffffff, forca: 2 });
     m.ef.quadro(m.estado, 0, m.posicao);
     m.bus.emitir('auraPulsou', { t: 'auraPulsou', tick: 0, id: 'g', x: 5, y: 5, raio: 2, atingidos: ['m'] });
-    expect(m.pulsos).toHaveLength(1);
-    expect(m.pulsos[0]?.raio).toBe(2);
-    expect(m.pulsos[0]?.onde()).toEqual({ x: 5, y: 5 });
-    m.g.x = 6;
-    expect(m.pulsos[0]?.onde()).toEqual({ x: 6, y: 5 });
     // Só os filetes (3 + a força) são partículas, todos riscos esticados, saindo do goblin e apontando para (5, 5).
     expect(m.voos).toHaveLength(5);
     for (const v of m.voos) {
@@ -148,7 +140,6 @@ describe('aura em ação', () => {
     const m = await montar(null);
     m.bus.emitir('auraPulsou', { t: 'auraPulsou', tick: 0, id: 'g', x: 5, y: 5, raio: 2, atingidos: ['m'] });
     m.ef.quadro(m.estado, 0, m.posicao);
-    expect(m.pulsos).toHaveLength(0);
     expect(m.voos).toHaveLength(0);
   });
 

@@ -1,4 +1,4 @@
-// A transformação elemental do Mago na tela (marco 62, 13/12/2026, D-224). Lê a encarnação e o estágio da sobrecarga
+// A transformação elemental do Mago na tela (marco 62, 13/12/2026, D-225). Lê a encarnação e o estágio da sobrecarga
 // (combat/sobrecarga.ts) e diz o que desenhar: o elemento principal, o segundo (na dupla, o corpo se divide entre os
 // dois), a força (cresce com o estágio) e se está cheia (pulsa). O shader 3D (cena3d/transformacao3d.ts) e as
 // partículas (efeitos-classe.ts) leem daqui. Só apresentação.

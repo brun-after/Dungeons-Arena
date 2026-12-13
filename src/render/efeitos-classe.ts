@@ -2,8 +2,9 @@
 // - a ultimate: a explosão de luz e o eco em volta de quem lança, a matéria do elemento dela e o tremor forte;
 // - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, laranja no Frenesi), a pausa de impacto
 //   de ~50 ms nos golpes de classe e críticos (só no desenho: a simulação não para), as rachaduras incandescentes do
-//   Salto esmagador, o anel branco do aparo e, no Frenesi, brasas subindo do corpo e os olhos acesos;
-// - o Mago tomado pelo elemento (marco 62, D-224): a matéria que sai do corpo, mais densa a cada estágio da
+//   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo e
+//   os olhos acesos;
+// - o Mago tomado pelo elemento (marco 62, D-225): a matéria que sai do corpo, mais densa a cada estágio da
 //   sobrecarga (na dupla, os dois elementos alternados), o anel da sobrecarga cheia e o estouro da descarga;
 // - a vertente ligada: runas lentas na cor dela, em volta de quem a montou.
 // Partículas sempre (nunca formas planas); o teto e o movimento reduzido valem como nas outras.
@@ -22,7 +23,7 @@ import { visualDe } from './visual-habilidade';
 
 const INTERVALO_FRENESI_MS = 110;
 const INTERVALO_FURIA_MS = 380;
-/** D-224: o intervalo das partículas do corpo por estágio da sobrecarga (0 a 3). */
+/** D-225: o intervalo das partículas do corpo por estágio da sobrecarga (0 a 3). */
 const INTERVALO_TRANSFORMACAO_MS = [520, 340, 210, 120] as const;
 const INTERVALO_VERTENTE_MS = 1100;
 const SALTO = 'salto_esmagador';
@@ -33,7 +34,7 @@ export interface OpcoesEfeitosClasse {
   habilidades: BuscaHabilidade;
   /** A fúria do Guerreiro em [0, 1] (null: não tem fúria). */
   fracaoFuria: (e: Entidade, tick: number) => number | null;
-  /** Marco 62 (D-224): a transformação elemental do Mago (null: nenhuma) e a cor de cada elemento. */
+  /** Marco 62 (D-225): a transformação elemental do Mago (null: nenhuma) e a cor de cada elemento. */
   transformacao: (e: Entidade, tick: number) => TransformacaoVisual | null;
   corElemento: (el: Elemento) => number;
   /** A skill é uma das 8 exclusivas da classe de quem a usou? */
@@ -86,7 +87,7 @@ export class EfeitosDeClasse {
       // A pausa de impacto nos golpes fortes: as skills de classe (nem o básico nem as gerais) e os críticos.
       if (this.o.deClasse(fonte, h.id) || ev.critico) this.o.impacto.pedir('golpe', agora());
     });
-    // Marco 62 (D-224): a sobrecarga cheia (o anel no corpo) e a descarga (o estouro no lugar e o tremor).
+    // Marco 62 (D-225): a sobrecarga cheia (o anel no corpo) e a descarga (o estouro no lugar e o tremor).
     bus.on('sobrecargaCheia', (ev) => {
       const e = entidade(ev.id), onde = pos(ev.id);
       const t = e ? this.o.transformacao(e, ev.tick) : null;

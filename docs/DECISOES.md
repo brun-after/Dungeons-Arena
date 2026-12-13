@@ -1,9 +1,10 @@
 # Decisões de projeto
 
-**Versão:** 1.91 · **Data:** 13/12/2026
+**Versão:** 1.92 · **Data:** 13/12/2026
 
 > **Histórico**
-> - **1.91 (13/12/2026)**: D-224, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
+> - **1.92 (13/12/2026)**: D-225, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
+> - **1.91 (13/12/2026)**: D-224, a aura de ira do Guerreiro: o Frenesi segue enquanto há combate e acaba 1,5 s depois de sair; sem o círculo no chão, a ira é fumaça vermelha saindo do corpo, e o básico deixa rastro vermelho com fumaça.
 > - **1.90 (12/12/2026)**: D-223, o Druida no lugar do Aventureiro: sete formas animais, 42 quimeras humanoides por ordem, a Forma Primordial gigante, o apetrecho de garras e três movimentos fixos; o id `aventureiro` fica.
 > - **1.89 (12/12/2026)**: D-222, o golpe de perto que se lê (o tempo dos jogos de ação, a volta e a reação do autor da biblioteca, o rastro da lâmina, o arco no atlas, o piscar e o recuo), a cena 3D completa (os monstros em placas, a tinta e a transparência dos vivos, a casa fechada, a água, a party, o celular opcional) e os alcances que batem com a tela.
 > - **1.88 (12/12/2026)**: D-215, o círculo do Alquimista libera sozinho no fim do tempo, em vez de sumir.
@@ -6972,7 +6973,7 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
 
-## D-224 — A sobrecarga do Mago: transformação, toque e Descarga elemental (13/12/2026)
+## D-225 — A sobrecarga do Mago: transformação, toque e Descarga elemental (13/12/2026)
 
 **Contexto.** A passiva do Mago (a encarnação, D-089, D-091, D-095, D-143) mexia em números pequenos (+5% de dano no
 fogo, −10% de dano no gelo, +15% de velocidade no raio) e quase não aparecia na tela: um chip no HUD e, na dupla,
@@ -7008,6 +7009,26 @@ descarga automática ao encher (tira o controle do jogador; ficou só como o est
 
 **Fora.** Na cena 2D (sem GPU) o corpo não muda de material, só as partículas. Os números do toque e da descarga são
 um primeiro chute para o simulador de balanceamento.
+## D-224 — A aura de ira do Guerreiro (13/12/2026)
+
+**Problema.** A aura do Guerreiro se via como um círculo no chão (o disco da `AreaDaAura`, que acendia e se fechava
+sobre ele a cada pulso), e a ira (o Frenesi, a fúria cheia) acabava em 6 s mesmo com o Guerreiro ainda lutando.
+
+**Decisão.**
+- **Dura o combate.** Cheia a barra, o Frenesi vale no mínimo `furia.frenesi.duracaoMs` e, enquanto o Guerreiro está
+  em combate (`emCombate`: perseguido ou golpe dado ou levado nos últimos 3 s), o fim fica sempre `foraDeCombateMs`
+  (1,5 s) adiante. A etapa `sustentarFrenesi` (combat/frenesi.ts) roda no tick, logo depois dos buffs armados, e
+  empurra junto o efeito `frenesi`. Fora de combate, acaba e a barra zera, como antes.
+- **Sem círculo.** A área no chão saiu (`render/area-aura.ts` guarda só a cor e o fogo); o pulso ainda solta os
+  filetes dos atingidos até ele.
+- **Fumaça vermelha.** No Frenesi sai do corpo uma fumaça vermelha que sobe devagar (um véu escuro por baixo e o
+  vermelho aditivo por cima), com uma brasa de vez em quando, e os olhos acesos.
+- **O rastro.** Na ira, o rastro da lâmina é o vermelho dela (`COR_FRENESI`, antes laranja), por cima do elemento da
+  arma, no 2D e na lâmina da cena 3D; o básico deixa ainda a fumaça vermelha no ar, de quem golpeia até o alvo
+  (`ira_rastro`).
+
+**Por quê.** A ira é um estado do Guerreiro, não uma área: lê-se no corpo e no golpe. Cortar a ira no meio da luta
+tirava o sentido de enchê-la; o fim pela saída do combate segue a regra que os buffs armados já usam.
 
 ## D-223 — O Druida no lugar do Aventureiro (12/12/2026)
 

@@ -29,7 +29,7 @@ interface NoMundo {
   tinta: number;
   alfa: number;
   brilho: number;
-  /** Marco 62 (D-224): a transformação elemental (null: nenhuma) e a altura do ator em unidades. */
+  /** Marco 62 (D-225): a transformação elemental (null: nenhuma) e a altura do ator em unidades. */
   transformacao: DesenhoDaTransformacao | null;
   altura: number;
   /** Os materiais transparentes do ator (clonados na primeira vez que ele fica meio transparente). */
@@ -58,7 +58,7 @@ export class Vivos3d implements PalcoDosVivos {
   /** As passadas por cima do ator: a tinta (multiplica) e o piscar de quem apanhou (soma). */
   private readonly tingir = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.MultiplyBlending, premultipliedAlpha: true, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
   private readonly piscar = new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthFunc: THREE.LessEqualDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 });
-  /** Marco 62 (13/12/2026, D-224): a passada da transformação elemental do Mago. */
+  /** Marco 62 (13/12/2026, D-225): a passada da transformação elemental do Mago. */
   private readonly transformacao = new Transformacao3d();
   /** Os meio transparentes, tirados do desenho principal e desenhados depois. */
   private readonly adiados: NoMundo[] = [];
@@ -179,7 +179,7 @@ export class Vivos3d implements PalcoDosVivos {
         this.tingir.color.setHex(a.tinta);
         this.soEle(a.ator.raiz, this.tingir);
       }
-      // D-224: o corpo tomado pelo elemento, por cima da tinta e antes do piscar.
+      // D-225: o corpo tomado pelo elemento, por cima da tinta e antes do piscar.
       if (a.transformacao) {
         this.transformacao.preparar(a.ator.raiz, a.transformacao, a.altura, performance.now() / 1000);
         this.soEle(a.ator.raiz, this.transformacao.material);

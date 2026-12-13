@@ -22,6 +22,8 @@ import type { Arquetipo, Entidade } from '../entities/entidade';
 import { relacao } from '../modos/relacao';
 import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
+import { emFrenesi } from '../combat/furia';
+import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
 import { msDe } from '../core/tempo';
 import { runaDoElemento } from './runas-elementos';
@@ -385,7 +387,8 @@ export class CamadaEntidades {
         m.fisico = acaoFisica(ctx, e.acao.chave);
         const el = elementoDaAcao(ctx, e, e.acao.chave);
         m.runaGolpe = runaDoElemento(el, el && this.o.corElemento ? this.o.corElemento(el) : null);
-        m.corRastro = el && this.o.corElemento ? this.o.corElemento(el) : COR_ACO;
+        // 13/12/2026 (D-224): na aura de ira, o rastro da lâmina é o vermelho da ira (por cima do elemento da arma).
+        m.corRastro = emFrenesi(e, estado.tick) ? COR_FRENESI : el && this.o.corElemento ? this.o.corElemento(el) : COR_ACO;
         m.dePerto = acaoDePerto(ctx, e.acao.chave);
       }
       const conjura = e.acao ? e.acao.lancamentoTick - e.acao.inicioTick : 0;
@@ -409,7 +412,7 @@ export class CamadaEntidades {
       // transparência (o furtivo, o escuro) vão para o ator (cena3d/vivos3d.ts).
       if (m.vivo?.visible && this.o.vivos?.aparencia) {
         const af = e.afinidade && this.o.corElemento && !e.preset.startsWith('dragao_') ? misturarCor(0xffffff, this.o.corElemento(e.afinidade.elemento), e.afinidade.extrema ? 0.6 : 0.42) : 0xffffff;
-        this.o.vivos.aparencia(e.id, { tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha, transformacao: desenhoDaTransformacao(ctx, e, tickVisual) }); // D-224
+        this.o.vivos.aparencia(e.id, { tinta: ajuste?.pedra ? 0x9a9a9a : tintaInv ?? af, alfa: m.raiz.alpha, transformacao: desenhoDaTransformacao(ctx, e, tickVisual) }); // D-225
       }
       this.desenharChao(m, iso);
 

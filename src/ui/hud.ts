@@ -38,7 +38,7 @@ function barra(classe: string): { raiz: HTMLDivElement; preenchimento: HTMLDivEl
 }
 
 
-/** Os rótulos da barra da classe (vazia ou enchendo, cheia). Marco 62 (D-224): a sobrecarga do Mago. */
+/** Os rótulos da barra da classe (vazia ou enchendo, cheia). Marco 62 (D-225): a sobrecarga do Mago. */
 const ROTULOS_DA_BARRA = {
   furia: ['hud.furia', 'hud.furiaCheia'],
   mira: ['hud.mira', 'hud.miraCheia'],

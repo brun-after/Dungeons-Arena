@@ -102,7 +102,7 @@ export const PRESETS_PARTICULA: Readonly<Record<NomePreset, readonly Emissao[]>>
   ...PRESETS_ARMAS,
   // Marco 26 (26/10/2026): o ar dos portais e as lascas dos quebráveis (presets-mundo.ts).
   ...PRESETS_MUNDO,
-  // Marco 62 (13/12/2026, D-224): o corpo do Mago tomado pelo elemento (presets-transformacao.ts).
+  // Marco 62 (13/12/2026, D-225): o corpo do Mago tomado pelo elemento (presets-transformacao.ts).
   ...PRESETS_TRANSFORMACAO,
   faiscas: [faiscas],
   brilho: [brilho],

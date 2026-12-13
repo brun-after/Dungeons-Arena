@@ -91,7 +91,7 @@ describe('encarnação elemental do Mago', () => {
     expect(outro.j.encarnacao).toBeUndefined();
   });
 
-  it('fogo: +5% nas magias e o toque queima quem está a 1 célula (D-224)', () => {
+  it('fogo: +5% nas magias e o toque queima quem está a 1 célula (D-225)', () => {
     const a = arena('mago', 4);
     a.j.encarnacao = 'fogo';
     a.j.encarnacaoAteTick = 99_999;

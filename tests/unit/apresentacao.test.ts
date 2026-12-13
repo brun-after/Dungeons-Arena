@@ -174,7 +174,7 @@ describe('efeitos visuais como dado (D-055)', () => {
     // Marco 59 (06/12/2026, D-214): as 21 famílias, as etapas e a borda saem; entram as 102 ultimates por par e as etapas.
     // Marco 61 (12/12/2026, D-223): o Druida: saem as 8 skills do Aventureiro e as 21 ultimates por par (60 entradas com
     // as etapas); entram as 7 formas, os 21 golpes dos animais, as 7 peças doadas, os 9 básicos das garras e a Forma Primordial.
-    // Marco 62 (13/12/2026, D-224): mais as 7 Descargas elementais do Mago (internas).
+    // Marco 62 (13/12/2026, D-225): mais as 7 Descargas elementais do Mago (internas).
     expect(CONTEUDO.habilidades.size).toBe(611);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;

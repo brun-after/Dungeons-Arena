@@ -40,7 +40,7 @@ export interface EstadoQueViaja {
   encarnacaoUltimoTick?: number;
   encarnacaoDupla?: string;
   encarnacaoDuplaAteTick?: number;
-  /** Marco 62 (D-224): a sobrecarga do Mago viaja com a encarnação (a cheia recomeça a contar na chegada). */
+  /** Marco 62 (D-225): a sobrecarga do Mago viaja com a encarnação (a cheia recomeça a contar na chegada). */
   sobrecarga?: number;
   armas?: EstadoArmas;
   refugio: boolean;

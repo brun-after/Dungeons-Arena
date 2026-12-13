@@ -32,7 +32,7 @@ import type { Camera } from '../render/camera';
 import { EfeitosDeHabilidade } from '../render/efeitos-habilidade';
 import { EfeitosDeClasse } from '../render/efeitos-classe';
 import { EfeitosDeDominio } from '../render/efeitos-dominio';
-import { AreaDaAura, corDaAura } from '../render/area-aura';
+import { corDaAura } from '../render/area-aura';
 import { TerrenosVivosVisual } from '../render/terrenos-vivos-visual';
 import { raioDaAura } from '../combat/ajustes-classes';
 import { marcoAMostra } from '../progression/dominio';
@@ -260,7 +260,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const efeitosClasse = new EfeitosDeClasse({
     particulas, impacto, habilidades: o.habilidades,
     fracaoFuria: (e, tick) => fracaoFuria(ctx, e, tick),
-    transformacao: (e, tick) => transformacaoDe(ctx, e, tick), // Marco 62 (D-224)
+    transformacao: (e, tick) => transformacaoDe(ctx, e, tick), // Marco 62 (D-225)
     corElemento,
     deClasse: (e, id) => !!e.classeId && classeDaHabilidade(ctx.conteudo, id) === e.classeId,
     vertenteDe: (e) => sintoniaDe(ctx, e).vertente?.id ?? null,
@@ -271,11 +271,9 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     const def = ehElemento(el) ? ctx.conteudo.elementos.get(el) : undefined;
     return def ? Number.parseInt(def.cor.slice(1), 16) : null;
   };
-  // 08/11/2026 (D-138): a área da aura no chão, acesa só pelo pulso que atinge alguém.
-  const areaDaAura = new AreaDaAura({ plano: palco.marcas });
+  // 13/12/2026 (D-224): sem a área da aura no chão (o disco que se fechava sobre o Guerreiro); a ira é a fumaça.
   const efeitosDominio = new EfeitosDeDominio({
     particulas,
-    area: areaDaAura,
     // 08/11/2026 (D-138): pelo que é público (sem a bolsa, no online e no Mundo, a aura sumia); a força conta os
     // marcos alcançados (25, 50, 75 e 100: o anel fica mais denso e mais claro).
     // Quando ela aparece quem decide é o pulso (`auraPulsou`, só com alguém atingido); aqui, o raio, a cor e a força.
@@ -505,7 +503,6 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       entregaTela.destruir();
       diretor.destruir();
       rastrosMovimento.destruir();
-      areaDaAura.destruir();
       motor.destruir();
       sistema.removeEventListener('change', aplicarPreferencias);
     },

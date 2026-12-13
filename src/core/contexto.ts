@@ -41,7 +41,7 @@ export interface Balance {
       auraDefesaPct: number;
       /** Marco 21 (D-088): parte da vida que falta recuperada ao derrubar um hostil (não invocação). */
       curaAoAbaterPct: number;
-      furia: { max: number; porBasico: number; carenciaMs: number; perdaPorS: number; curaMult: number; /** Marco 24 (D-094): a fúria cheia liga o Frenesi. */ frenesi: { duracaoMs: number; danoPct: number; velocidadeAtaquePct: number } }; reforcosInicioNivel: number; reforcosPlenosNivel: number; movimentoMult: number;
+      furia: { max: number; porBasico: number; carenciaMs: number; perdaPorS: number; curaMult: number; /** Marco 24 (D-094): a fúria cheia liga o Frenesi. */ frenesi: { duracaoMs: number; /** D-224: o Frenesi segue em combate e acaba tanto depois de sair dele. */ foraDeCombateMs: number; danoPct: number; velocidadeAtaquePct: number } }; reforcosInicioNivel: number; reforcosPlenosNivel: number; movimentoMult: number;
       /** 08/11/2026 (D-141): o guerreiro conjura andando (o `trava` vira `lenta`) e sofre só esta fração da lentidão. */
       conjuraAndando: boolean; lentidaoConjuracaoMult: number;
       /** 08/11/2026 (D-141): a skill logo depois do básico (até `encadeioMs`) carrega `encadeioVelocidade` vezes mais rápido. */
@@ -49,7 +49,7 @@ export interface Balance {
     mago: { inicialPct: number; intermediarioPct: number; nivelIntermediario: number; fimIntermediario: number; nivelFinal: number; dardoInicioMult: number; dardoRecuperacaoNivel: number; dardoPlenoNivel: number; concentracaoAcertos: number; concentracaoJanelaMs: number; concentracaoExtraPct: number;
       /** Marco 22 (D-089): encarnação elemental. */
       encarnacao: { fogoDanoPct: number; fogoIntervaloMs: number; geloReducaoPct: number; geloResfriarMs: number; raioVelocidadePct: number; duracaoMs: number; lentidaoPct: number; duplaJanelaMs: number; duplaDuracaoMs: number;
-        /** Marco 62 (13/12/2026, D-224): a sobrecarga (combat/sobrecarga.ts). */
+        /** Marco 62 (13/12/2026, D-225): a sobrecarga (combat/sobrecarga.ts). */
         sobrecarga: { ganhoMagiaPct: number; ganhoTrocaPct: number; estagiosPct: number[]; instavelMs: number; fogoDanoPctPorEstagio: number; geloReducaoPctPorEstagio: number; raioVelocidadePctPorEstagio: number; lentidaoMenosPctPorEstagio: number; manaDescargaPct: number; toqueIntervaloMs: number; toqueRaio: number; toqueBase: number; toquePctNivel: number; toquePctPorEstagio: number; toqueCuraPct: number } } };
     aventureiro: { nivelCorte: number; danoMult: number;
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */

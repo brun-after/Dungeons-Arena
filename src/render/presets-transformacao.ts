@@ -1,4 +1,4 @@
-// As partículas da transformação elemental do Mago (marco 62, 13/12/2026, D-224): o que sai do corpo tomado pelo
+// As partículas da transformação elemental do Mago (marco 62, 13/12/2026, D-225): o que sai do corpo tomado pelo
 // elemento, por cima do shader (cena3d/transformacao3d.ts) e também na cena 2D. O fogo envolve em chamas altas, o gelo
 // solta geada e lascas, o raio estala em arcos, a terra solta poeira e cascalho, o veneno pinga e borbulha, as trevas
 // soltam fumaça NEGRA (sem mistura aditiva), a luz irradia. `sobrecarga_cheia` é o anel do aviso; `descarga_*`, o

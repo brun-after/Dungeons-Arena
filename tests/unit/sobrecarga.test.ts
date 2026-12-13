@@ -1,4 +1,4 @@
-// Marco 62 (13/12/2026, D-224): a sobrecarga do Mago — enche com as magias do elemento, os estágios fortalecem a
+// Marco 62 (13/12/2026, D-225): a sobrecarga do Mago — enche com as magias do elemento, os estágios fortalecem a
 // encarnação, o toque fere e cura, o básico com ela cheia solta a Descarga (e enche a mana), e segurada ela estoura.
 import { describe, expect, it } from 'vitest';
 import { ELEMENTOS_ENCARNAVEIS, multiplicadorEncarnacao, processarEncarnacoes, protecaoEncarnacao, velocidadeEncarnacao } from '../../src/combat/encarnacao';
@@ -38,7 +38,7 @@ const encarnado = (j: Entidade, el: NonNullable<Entidade['encarnacao']>, pct = 0
   j.sobrecarga = pct;
 };
 
-describe('sobrecarga do Mago (D-224)', () => {
+describe('sobrecarga do Mago (D-225)', () => {
   it('cada elemento encarnável tem a sua Descarga interna, com o elemento certo', () => {
     for (const el of ELEMENTOS_ENCARNAVEIS) {
       const h = obter(ctx.conteudo.habilidades.get(descargaDe(el)), descargaDe(el));

@@ -43,7 +43,7 @@ export function personagemNoInicio(e: Entidade, c: Celula, id = e.id): Entidade 
   delete p.furia;
   delete p.encarnacao;
   delete p.encarnacaoAteTick;
-  delete p.sobrecarga; // Marco 62 (D-224)
+  delete p.sobrecarga; // Marco 62 (D-225)
   delete p.sobrecargaCheiaTick;
   // Marco 61 (D-223): o Druida começa a fase em humano (a última forma fica lembrada para a ultimate).
   delete p.formaCorpo;

@@ -59,7 +59,7 @@ export interface LugarDoVivo {
 export interface AparenciaDoVivo {
   tinta: number;
   alfa: number;
-  /** Marco 62 (13/12/2026, D-224): a transformação elemental do Mago (cena3d/transformacao3d.ts); null: nenhuma. */
+  /** Marco 62 (13/12/2026, D-225): a transformação elemental do Mago (cena3d/transformacao3d.ts); null: nenhuma. */
   transformacao?: DesenhoDaTransformacao | null;
 }
 
