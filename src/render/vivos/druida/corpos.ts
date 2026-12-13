@@ -1,169 +1,162 @@
-// Marco 61 (12/12/2026, D-223): o corpo da quimera do Druida além da cabeça. O animal que é o corpo cobre o que a
-// armadura não cobre e rompe o resto: tufos de pelo (ou penas, ou placas) nos antebraços, nos ombros e nas canelas, as
-// mãos viradas em garras, membranas ou cascos, os pés em patas, garras ou cascos, e a cauda. É o que faz a quimera ler
-// como fera de longe, e não como gente de máscara. Medidas em metros do rig (+y para cima, +z para a frente).
-
 import * as THREE from 'three';
 import type { Animal } from '../../../combat/druida/dados';
-import { bola, em, mat } from '../feras-vivas';
-import type { Corpo } from '../sombrio-base';
+import { Corpo, type Ossos, type PecaSombria } from '../sombrio-base';
 import { entreOssos, noOsso } from './pecas-doadas';
+import { Escultura } from './escultura';
 
 type Saida = THREE.Object3D[];
-const LADOS = ['l', 'r'] as const;
-const cone = (r: number, h: number, m: THREE.Material, lados = 6) => new THREE.Mesh(new THREE.ConeGeometry(r, h, lados), m);
-
-interface Pelagem {
-  /** O pelo principal e o escuro (pontas, listras). */
-  pelo: number;
-  escuro: number;
-  /** Os tufos: o feitio (cone de pelo, pena chata, placa) e o tamanho. */
-  tufo: 'pelo' | 'pena' | 'placa' | 'pele';
-  tamanho: number;
-  /** A mão e o pé. */
-  mao: 'garras' | 'membrana' | 'casco' | 'penas';
-  pe: 'pata' | 'garras' | 'membrana' | 'casco';
-  /** A cauda (null: sem cauda). */
-  cauda: 'peluda' | 'leque' | 'curta' | 'placas' | null;
-}
-
-const PELAGENS: Readonly<Record<Animal, Pelagem>> = {
-  lobo: { pelo: 0x5f5b56, escuro: 0x2b2724, tufo: 'pelo', tamanho: 1, mao: 'garras', pe: 'pata', cauda: 'peluda' },
-  urso: { pelo: 0x5e3c25, escuro: 0x3a2416, tufo: 'pelo', tamanho: 1.35, mao: 'garras', pe: 'pata', cauda: null },
-  falcao: { pelo: 0x7a4f2a, escuro: 0x3f2a18, tufo: 'pena', tamanho: 1.4, mao: 'penas', pe: 'garras', cauda: 'leque' },
-  sapo: { pelo: 0x5a7a3a, escuro: 0x2f4420, tufo: 'pele', tamanho: 1, mao: 'membrana', pe: 'membrana', cauda: null },
-  tatu: { pelo: 0x9a8566, escuro: 0x6d5a42, tufo: 'placa', tamanho: 1.1, mao: 'garras', pe: 'garras', cauda: 'placas' },
-  revoada: { pelo: 0x1c1a22, escuro: 0x0c0c10, tufo: 'pena', tamanho: 1.3, mao: 'penas', pe: 'garras', cauda: 'leque' },
-  cervo: { pelo: 0x8a5a34, escuro: 0x4a3020, tufo: 'pelo', tamanho: 0.8, mao: 'casco', pe: 'casco', cauda: 'curta' },
+const pelagens: Record<Animal, [number, number]> = {
+  lobo: [0x696258, 0x393637], urso: [0x543629, 0x321f1a], tatu: [0x85694b, 0x503c2f],
+  falcao: [0x745943, 0x433831], sapo: [0x666e39, 0x414827], revoada: [0x292b3b, 0x141522], cervo: [0x865835, 0x553221],
 };
+const lados = ['l', 'r'] as const;
 
-/** Um tufo voltado para fora do membro, na direção `a` em volta dele (no grupo alinhado ao osso, +y ao longo dele). */
-function tufo(p: Pelagem, m: THREE.Material, a: number, y: number, raio: number): THREE.Mesh {
-  const t = p.tamanho;
-  const x = Math.sin(a) * raio, z = Math.cos(a) * raio;
-  switch (p.tufo) {
-    case 'pelo': return em(cone(0.04 * t, 0.15 * t, m, 5), x, y, z, Math.cos(a) * 1.2, 0, -Math.sin(a) * 1.2);
-    case 'pena': {
-      const pena = new THREE.Mesh(new THREE.BoxGeometry(0.06 * t, 0.2 * t, 0.008), m);
-      return em(pena, x * 1.3, y - 0.06 * t, z * 1.3, Math.cos(a) * 0.5, a, 0);
+function membro(c: Corpo, de: string, ate: string, animal: Animal, raio: number, saida: Saida) {
+  const [cor, sombra] = pelagens[animal];
+  const ave = animal === 'falcao' || animal === 'revoada';
+  const a = new Escultura();
+  const h = c.p(ate).distanceTo(c.p(de)) / c.u / 2;
+  a.arco(cor, [0, -h - raio * 0.4, 0], [0, -h * 0.3, raio * 0.24], [0, h + raio * 0.3, 0], raio, raio * 1.13, 0.63, 0.73);
+  // Duas voltas de couro com rebites de latão deixam a articulação visível.
+  if (de.startsWith('lowerarm') || de.startsWith('calf')) {
+    for (const t of [0.48, 0.71]) {
+      const r = raio * (1.14 - t * 0.23);
+      a.arco(0x422818, [0, h * t - 0.022, 0], [0, h * t, 0], [0, h * t + 0.022, 0], r, r * 1.19, 0.98, 0.98);
+      a.volume(0xac8249, 0, h * t, r * 1.18, 0.014, 0.014, 0.012);
     }
-    case 'placa': {
-      const placa = bola(0.06 * t, m, 1.2, 0.5, 1);
-      return em(placa, x, y, z, 0, a, 0);
-    }
-    case 'pele': return em(bola(0.035 * t, m, 1, 0.5, 1), x, y, z);
   }
-}
-
-/** Os tufos em volta de um trecho do membro (de um osso ao outro). */
-function membro(c: Corpo, de: string, ate: string, p: Pelagem, saida: Saida, n = 7, raio = 0.055, so?: 'fora' | 'tras'): void {
-  const g = new THREE.Group();
-  const claro = mat(p.pelo), escuro = mat(p.escuro);
-  // A manga do animal: cobre o membro humano inteiro (o comprimento do trecho), e os tufos saem dela.
-  const compr = c.p(ate).distanceTo(c.p(de)) / c.u;
-  g.add(bola(raio * 1.05, claro, 1, (compr * 0.55) / (raio * 1.05), 1));
+  const n = animal === 'cervo' ? 5 : 14;
   for (let i = 0; i < n; i++) {
-    const a = so === 'tras' ? Math.PI + (i / n - 0.5) * 2 : so === 'fora' ? (i / n) * Math.PI : (i / n) * Math.PI * 2;
-    g.add(tufo(p, i % 3 === 0 ? escuro : claro, a, ((i % 3) - 1) * 0.08, raio));
+    const ang = i * 2.4, x = Math.sin(ang) * raio, z = Math.cos(ang) * raio;
+    const y = (i % 4 - 2) * h * 0.36;
+    const tom = i % 3 ? cor : sombra;
+    if (animal === 'sapo' || animal === 'tatu') {
+      const r = animal === 'tatu' ? raio * 0.48 : raio * 0.18;
+      a.volume(tom, x, y, z, r, r * 1.17, r);
+    } else {
+      const pena = ave && de.startsWith('lowerarm');
+      const queda = 0.51 + 0.26 * Math.sin(i * 3.67);
+      a.arco(tom, [x * 0.64, y - h * 0.61, z * 0.64], [x * 1.3, y, z * 1.27], [x * 1.27, y + h * (pena ? 2.37 : queda), z * 1.23 - (pena ? 0.24 : 0)], raio * 0.365, raio * 0.197);
+    }
   }
+  const g = new THREE.Group();
+  a.montar(g);
   entreOssos(c, de, ate, g, saida);
 }
 
-function mao(c: Corpo, lado: 'l' | 'r', p: Pelagem, saida: Saida): void {
-  const unha = mat(0xe8dcc0, { roughness: 0.4 }), escuro = mat(p.escuro), pelo = mat(p.pelo);
-  noOsso(c, `hand_${lado}`, saida, (g) => {
-    const s = lado === 'l' ? 1 : -1;
-    switch (p.mao) {
-      case 'garras':
-        g.add(em(bola(0.075, pelo, 1.2, 0.85, 1.25), s * 0.07, -0.01, 0));
-        for (const k of [-1, 0, 1]) g.add(em(cone(0.016, 0.12, unha, 5), s * 0.15, -0.05, k * 0.03, 0, 0, s * 2.4));
-        break;
-      case 'membrana':
-        g.add(em(new THREE.Mesh(new THREE.CircleGeometry(0.08, 7, -0.8, 1.6), mat(p.pelo, { side: THREE.DoubleSide })), s * 0.1, -0.03, 0, 0, Math.PI / 2, -Math.PI / 2));
-        for (const k of [-1, 0, 1]) g.add(em(bola(0.014, mat(0xd8d39a)), s * 0.16, -0.03 + k * 0.04, 0));
-        break;
-      case 'casco':
-        g.add(em(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.07, 8), escuro), s * 0.08, -0.02, 0, 0, 0, Math.PI / 2));
-        break;
-      case 'penas':
-        for (let i = 0; i < 4; i++) g.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.006), i % 2 ? escuro : pelo), s * 0.08, -0.1, -0.03 + i * 0.02, 0, 0, s * (0.2 + i * 0.12)));
-        g.add(em(cone(0.012, 0.07, unha, 5), s * 0.09, -0.04, 0.03, 0, 0, s * 2.6));
-        break;
+function extremidade(g: THREE.Group, animal: Animal, mao: boolean) {
+  const [cor, sombra] = pelagens[animal];
+  const a = new Escultura();
+  const sapo = animal === 'sapo', ave = animal === 'falcao' || animal === 'revoada';
+  if (!mao && animal === 'cervo') {
+    for (const s of [-1, 1]) a.arco(0x271d18, [s * 0.022, 0.06, 0], [s * 0.034, -0.074, 0.025], [s * 0.033, -0.087, 0.123], 0.036, 0.043, 0.25);
+  } else {
+    const pele = ave ? animal === 'falcao' ? 0x907044 : 0x34303a : cor;
+    a.volume(pele, 0, -0.025, 0.049, 0.089, 0.066, 0.123);
+    for (let i = -1.5; i < 2; i++) {
+      const x = i * (sapo ? 0.071 : ave ? 0.06 : 0.046);
+      const z = (ave || sapo ? 0.248 : 0.2) - Math.abs(i) * 0.025;
+      a.arco(pele, [x * 0.42, -0.012, 0.057], [x, -0.017, z * 0.76], [x, -0.064, z], 0.026, 0.029, 0.68);
+      if (sapo) a.volume(0x969954, x, -0.06, z, 0.024, 0.015, 0.029);
+      else a.arco(ave ? 0x292324 : 0xc5b38e, [x, -0.052, z - 0.019], [x, -0.061, z + 0.04], [x * 0.93, -0.096, z + 0.053], 0.013, 0.016);
     }
-  });
-}
-
-function pe(c: Corpo, lado: 'l' | 'r', p: Pelagem, saida: Saida): void {
-  const unha = mat(0xe8dcc0, { roughness: 0.4 }), escuro = mat(p.escuro), pelo = mat(p.pelo), amarelo = mat(0xd9a530);
-  noOsso(c, `foot_${lado}`, saida, (g) => {
-    switch (p.pe) {
-      case 'pata':
-        g.add(em(bola(0.07, pelo, 1, 0.6, 1.5), 0, -0.02, 0.07));
-        for (const k of [-1, 0, 1]) g.add(em(cone(0.012, 0.06, unha, 5), k * 0.03, -0.04, 0.17, Math.PI / 2));
-        break;
-      case 'garras':
-        g.add(em(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.12, 6), p.tufo === 'placa' ? escuro : amarelo), 0, 0.02, 0.02));
-        for (const k of [-1, 0, 1]) g.add(em(cone(0.012, 0.11, unha, 5), k * 0.04, -0.04, 0.1 + (k === 0 ? 0.03 : 0), Math.PI / 2 - 0.3, k * 0.35, 0));
-        g.add(em(cone(0.012, 0.08, unha, 5), 0, -0.04, -0.06, -Math.PI / 2 + 0.3));
-        break;
-      case 'membrana':
-        g.add(em(new THREE.Mesh(new THREE.CircleGeometry(0.13, 8, -1, 2), mat(p.pelo, { side: THREE.DoubleSide })), 0, -0.04, 0.06, -Math.PI / 2, 0, Math.PI / 2));
-        break;
-      case 'casco':
-        g.add(em(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.1, 8), escuro), 0, -0.01, 0.04));
-        g.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.1, 0.07), mat(0x111111)), 0, -0.01, 0.08));
-        break;
-    }
-  });
-}
-
-function cauda(c: Corpo, p: Pelagem, saida: Saida): void {
-  if (!p.cauda) return;
-  const pelo = mat(p.pelo), escuro = mat(p.escuro), claro = mat(0xf0ece0);
-  noOsso(c, 'pelvis', saida, (g) => {
-    const raiz = new THREE.Group();
-    raiz.position.set(0, 0.02, -0.12);
-    g.add(raiz);
-    switch (p.cauda) {
-      case 'peluda':
-        raiz.rotation.x = -2.2;
-        for (let i = 0; i < 6; i++) raiz.add(em(bola(0.055 + i * 0.008, i === 5 ? escuro : pelo, 1, 1.5, 1), 0, i * 0.085, -i * i * 0.004));
-        break;
-      case 'leque':
-        for (let i = 0; i < 7; i++) {
-          const a = (i / 6 - 0.5) * 1.1;
-          raiz.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.008), i % 2 ? escuro : pelo), Math.sin(a) * 0.14, -0.16, -0.04, 0.5, 0, a));
-        }
-        break;
-      case 'curta':
-        raiz.add(em(bola(0.05, claro, 1, 1.4, 0.8), 0, 0.02, -0.02, -0.6));
-        break;
-      case 'placas':
-        raiz.rotation.x = -2.5;
-        for (let i = 0; i < 6; i++) raiz.add(em(new THREE.Mesh(new THREE.CylinderGeometry(0.05 - i * 0.007, 0.055 - i * 0.007, 0.07, 10), i % 2 ? escuro : pelo), 0, i * 0.07, 0));
-        break;
-    }
-  });
-}
-
-/** O corpo do animal sobre o rig: tufos nos braços, ombros e pernas, mãos, pés e cauda. */
-export function corpoDoAnimal(c: Corpo, a: Animal, saida: Saida): void {
-  const p = PELAGENS[a];
-  for (const l of LADOS) {
-    membro(c, `lowerarm_${l}`, `hand_${l}`, p, saida, p.tufo === 'pena' ? 6 : 8, 0.05, p.tufo === 'pena' ? 'tras' : undefined);
-    membro(c, `upperarm_${l}`, `lowerarm_${l}`, p, saida, 5, 0.06, 'fora');
-    membro(c, `calf_${l}`, `foot_${l}`, p, saida, p.pe === 'casco' ? 8 : 6, 0.06);
-    membro(c, `thigh_${l}`, `calf_${l}`, p, saida, 6, 0.08);
-    mao(c, l, p, saida);
-    pe(c, l, p, saida);
+    if (mao) a.arco(sombra, [-0.04, 0, 0], [-0.13, -0.023, 0.058], [-0.1, -0.033, 0.131], 0.032);
   }
-  // Os ombros: a juba, o lombo, as penas ou as placas que rompem a armadura.
-  noOsso(c, 'spine_03', saida, (g) => {
-    const claro = mat(p.pelo), escuro = mat(p.escuro);
-    for (let i = 0; i < 10; i++) {
-      const ang = (i / 9 - 0.5) * 2.4;
-      g.add(tufo(p, i % 2 ? escuro : claro, Math.PI + ang, 0.14 + Math.abs(ang) * -0.03, 0.17));
+  const malha = a.montar(g);
+  if (mao) {
+    malha.rotation.x = 1.26;
+    malha.scale.setScalar(animal === 'urso' ? 1.04 : 0.83);
+  }
+}
+
+/** Folhas, pele, tiras de couro e broche sobre a veste equipada. */
+export function traje(c: Corpo, saida: Saida, animal?: Animal) {
+  const grande = animal === 'urso' || animal === 'lobo';
+  noOsso(c, 'spine_03', saida, g => {
+    const a = new Escultura();
+    const musgo = [0x526037, 0x354024, 0x707547, 0x303b25];
+    const largura = grande ? 0.296 : 0.264;
+    for (let i = 0; i < 36; i++) {
+      const ang = i * 2.4, x = Math.sin(ang), z = Math.cos(ang);
+      const queda = i % 2 ? 0.05 : 0.14;
+      const cor = animal === 'revoada' ? (i % 2 ? 0x333742 : 0x1b212a) : musgo[i % 4] ?? 0x526037;
+      a.arco(cor, [x * 0.085, 0.164, z * 0.094], [x * largura, 0.178, z * 0.19], [x * largura * 1.29, 0.107 - queda + 0.071 * Math.abs(x), z * 0.219], 0.056, 0.017);
     }
+    for (const s of [-1, 1]) {
+      a.arco(0x68442e, [s * 0.17, 0.116, 0.107], [s * 0.107, -0.021, 0.195], [-s * 0.084, -0.17, 0.147], 0.039, 0.013, 0.73);
+      if (grande) {
+        const [pelo, sombra] = pelagens[animal];
+        a.arco(pelo, [s * 0.026, -0.047, 0.111], [s * 0.149, 0.009, 0.108], [s * 0.244, 0.077, 0.046], 0.077, 0.096, 0.48, 0.76);
+        for (let i = 0; i < 9; i++) a.arco(i % 2 ? sombra : pelo, [s * 0.05, 0.14, 0.05], [s * 0.19, 0.195 - i * 0.014, 0.122], [s * (0.3 + 0.03 * Math.sin(i)), 0.148 - i * 0.034, 0.038], 0.049, 0.035);
+      }
+    }
+    a.volume(0x987346, 0, 0.063, 0.198, 0.049, 0.051, 0.025);
+    a.volume(0x58793b, 0, 0.066, 0.218, 0.031, 0.034, 0.019);
+    a.montar(g);
   });
-  cauda(c, p, saida);
+  noOsso(c, 'pelvis', saida, g => {
+    const a = new Escultura();
+    for (let i = 0; i < 21; i++) {
+      const t = i * Math.PI * 2 / 21, x = Math.sin(t), z = Math.cos(t);
+      const tom = i % 3 === 0 ? 0x48512c : i % 2 ? 0x543a29 : 0x35281e;
+      a.arco(tom, [x * 0.148, 0.104, z * 0.128], [x * 0.191, -0.092, z * 0.169], [x * 0.25, -0.243 - 0.107 * Math.cos(i * 5), z * 0.2], 0.056, 0.026, 0.14);
+    }
+    a.montar(g);
+  });
+}
+
+export function vesteDruida(ossos: Ossos): PecaSombria {
+  const c = new Corpo(ossos);
+  const extras: Saida = [];
+  traje(c, extras);
+  noOsso(c, 'Head', extras, g => {
+    const a = new Escultura();
+    const cabelo = 0x392a22;
+    a.volume(cabelo, 0, 0.172, -0.016, 0.116, 0.073, 0.148);
+    a.arco(0xbe875d, [0, 0.113, 0.108], [0, 0.081, 0.143], [0, 0.061, 0.148], 0.017, 0.018, 0.8);
+    for (const s of [-1, 1]) {
+      a.volume(0x57382c, s * 0.042, 0.094, 0.116, 0.034, 0.017, 0.016);
+      a.volume(0xdbcdab, s * 0.04, 0.092, 0.129, 0.021, 0.008, 0.006);
+      a.volume(0x283528, s * 0.038, 0.092, 0.134, 0.008, 0.009, 0.005);
+      a.arco(0x31211a, [s * 0.012, 0.099, 0.131], [s * 0.056, 0.124, 0.133], [s * 0.084, 0.11, 0.096], 0.014, 0.012);
+      a.arco(cabelo, [s * 0.078, 0.174, 0.069], [s * 0.118, 0.099, 0.061], [s * 0.083, 0.022, 0.071], 0.036, 0.026);
+      a.arco(cabelo, [s * 0.016, 0.145, 0.117], [s * 0.086, 0.184, 0.158], [s * 0.107, 0.086, 0.065], 0.024, 0.029);
+      a.arco(0x694d32, [s * 0.077, 0.186, -0.037], [s * 0.159, 0.223, -0.088], [s * 0.181, 0.317, -0.104], 0.021);
+      a.arco(0x947452, [s * 0.126, 0.225, -0.072], [s * 0.19, 0.24, -0.044], [s * 0.219, 0.284, -0.018], 0.012);
+      a.arco(cabelo, [0, 0.036, 0.113], [s * 0.043, 0.036, 0.119], [s * 0.067, 0.009, 0.092], 0.019, 0.016);
+      for (let i = 0; i < 8; i++) {
+        const x = s * (i + 0.45) * 0.011;
+        a.arco(i % 3 ? cabelo : 0x67564a, [x, 0.011 + i * 0.005, 0.102 - i * 0.006], [x, -0.012, 0.128 - i * 0.006], [x * 0.64, -0.079 + 0.005 * i, 0.107], 0.02, 0.017);
+        a.arco(i % 3 ? cabelo : 0x514339, [x, 0.148, 0.133 - i * 0.005], [x * 1.47, 0.289 - i * 0.009, -0.014], [x * 1.22, 0.036 - i * 0.013, -0.124], 0.036, 0.028);
+      }
+    }
+    a.montar(g);
+  });
+  return { extras, esconder: 'Hood|Hair' };
+}
+
+export function corpoDoAnimal(c: Corpo, animal: Animal, saida: Saida, doador: Animal | null) {
+  traje(c, saida, animal);
+  for (const lado of lados) {
+    const braco = doador === 'urso' && lado === 'r' ? 'urso' : animal;
+    const perna = doador === 'sapo' ? 'sapo' : animal;
+    const forte = braco === 'urso' ? 1.47 : braco === 'lobo' ? 1.21 : 1;
+    membro(c, 'upperarm_' + lado, 'lowerarm_' + lado, braco, 0.091 * forte, saida);
+    membro(c, 'lowerarm_' + lado, 'hand_' + lado, braco, 0.081 * forte, saida);
+    membro(c, 'thigh_' + lado, 'calf_' + lado, perna, perna === 'sapo' ? 0.147 : 0.109, saida);
+    membro(c, 'calf_' + lado, 'foot_' + lado, perna, perna === 'cervo' ? 0.069 : 0.086, saida);
+    noOsso(c, 'hand_' + lado, saida, g => { extremidade(g, braco, true); });
+    noOsso(c, 'foot_' + lado, saida, g => { extremidade(g, perna, false); });
+  }
+  if (animal === 'sapo' || doador === 'sapo') noOsso(c, 'neck_01', saida, g => {
+    const a = new Escultura();
+    a.volume(0xa5a359, 0, -0.041, 0.157, 0.118, 0.121, 0.104);
+    a.montar(g);
+  });
+  if (animal === 'lobo' || doador === 'lobo' || animal === 'tatu') noOsso(c, 'pelvis', saida, g => {
+    const a = new Escultura();
+    const cor = animal === 'tatu' && doador !== 'lobo' ? 0x70543d : 0x605a52;
+    a.arco(cor, [0, 0.019, -0.116], [0.346, -0.272, -0.54], [0.502, -0.617, -0.314], 0.096, 0.103);
+    a.montar(g);
+  });
 }

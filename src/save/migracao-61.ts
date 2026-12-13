@@ -4,6 +4,11 @@
 // `renomeadas`, em progression/habilidades-classe.ts), que vale também para as fichas que chegam ao servidor. Armas e
 // itens da classe antiga ficam (os livros ensinam as formas). Puro e idempotente.
 
+import type { ContextoSimulacao } from '../core/contexto';
+import type { EstadoJogo } from '../core/estado';
+import { SLOTS_BARRA, type Bolsa } from '../entities/entidade';
+import { fixarSkillDaClasse } from '../progression/habilidades-classe';
+import { habilidadesDaBarra } from '../progression/habilidades-personagem';
 import { ehObjeto, type Objeto } from '../core/validar';
 
 /** Os campos da entidade que eram das feras do Aventureiro (D-165 a D-204). */
@@ -42,4 +47,38 @@ export function migrarSemFeras(r: Objeto): Objeto {
   const fasesVisitadas = ehObjeto(r.fasesVisitadas)
     ? Object.fromEntries(Object.entries(r.fasesVisitadas).map(([id, fase]) => [id, migrarEstado(fase)])) : r.fasesVisitadas;
   return { ...r, estado: migrarEstado(r.estado), fasesVisitadas };
+}
+
+type Contexto = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
+
+/** Antes da validação online, para ela não descartar os ids do Aventureiro.
+ * Também vale para a v34 já salva com a barra antiga ou sem formas. */
+export function prepararBolsaDruida(b: Objeto, ctx: Contexto): Objeto {
+  if (b.classeId !== 'aventureiro') return b;
+  const conhecidas = Array.isArray(b.conhecidas) ? b.conhecidas.filter(c => ehObjeto(c) && typeof c.id === 'string') : [];
+  const barra = Array.from({ length: SLOTS_BARRA }, (_, i) => Array.isArray(b.barra) && typeof b.barra[i] === 'string' ? b.barra[i] : null);
+  const bolsa = { ...b, conhecidas, barra } as unknown as Bolsa;
+  const formas = ctx.conteudo.druida.porSkill;
+  if (Array.isArray(b.formasProvisorias)) {
+    bolsa.formasProvisorias = b.formasProvisorias.filter((id): id is string => typeof id === 'string' && formas.has(id)).slice(0, 2);
+  } else delete bolsa.formasProvisorias;
+  if (!Array.isArray(b.liberadas)) delete bolsa.liberadas;
+  const semTeclas = b.formasDefinidas !== true && !barra[0] && !barra[1];
+  fixarSkillDaClasse(ctx, bolsa);
+  // Alguns saves já receberam as formas, mas nenhuma chegou às teclas.
+  // Sem os ids antigos não há como distinguir um livro de uma concessão inicial.
+  if (semTeclas) bolsa.formasProvisorias ??= [];
+  if (bolsa.formasProvisorias) delete bolsa.formasDefinidas;
+  else bolsa.formasDefinidas = true;
+  return bolsa as unknown as Objeto;
+}
+
+export function prepararDruidas(estado: EstadoJogo, ctx: Contexto): EstadoJogo {
+  return {
+    ...estado, entidades: estado.entidades.map(e => {
+      if (!ehObjeto(e) || e.bolsa?.classeId !== 'aventureiro') return e;
+      const bolsa = prepararBolsaDruida(e.bolsa as unknown as Objeto, ctx) as unknown as Bolsa;
+      return { ...e, bolsa, habilidades: habilidadesDaBarra(bolsa) };
+    })
+  };
 }

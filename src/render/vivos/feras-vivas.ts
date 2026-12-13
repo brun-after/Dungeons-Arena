@@ -5,6 +5,8 @@
 // (palco-vivo.ts) tocá-las como as de um GLB; a ferramenta de sprites usa as mesmas peças para o atlas de reserva.
 
 import * as THREE from 'three';
+import { cabecaAnimal, pelagemDoTronco } from './druida/silhuetas';
+import { Escultura } from './druida/escultura';
 
 /** Marco 40 (14/11/2026): três golpes por fera, alternados a cada ataque (golpe, golpe2, golpe3). */
 export type EstadoFera = 'parado' | 'andar' | 'golpe' | 'golpe2' | 'golpe3' | 'conjurar' | 'morte' | 'correr';
@@ -65,7 +67,7 @@ const H_LOBO = 0.6;
  * no pelo. `r` é o tamanho da cabeça.
  */
 export function marcaDoDruida(cabeca: THREE.Object3D, r: number, y: number, z: number): void {
-  const runa = mat(0x9fe07a, { emissive: 0x6fd04a, emissiveIntensity: 1.6, roughness: 0.4 });
+  const runa = mat(0x9fe07a, { emissive: 0x6fd04a, emissiveIntensity: 0.68, roughness: 0.4 });
   cabeca.add(em(new THREE.Mesh(new THREE.BoxGeometry(r * 0.12, r * 0.42, r * 0.05), runa), 0, y, z, -0.35));
   cabeca.add(em(new THREE.Mesh(new THREE.BoxGeometry(r * 0.3, r * 0.08, r * 0.05), runa), 0, y + r * 0.08, z + 0.004, -0.35));
   const folha = mat(0x4f7d35, { roughness: 0.85, side: THREE.DoubleSide });
@@ -81,9 +83,19 @@ export interface Perna { coxa: THREE.Group; canela: THREE.Group; fase: number; f
 export function pernas(pai: THREE.Object3D, pontos: readonly (readonly [number, number, number, number])[], m: { coxa: THREE.Material; pe: THREE.Material; garra?: THREE.Material }, dims: { r: number; coxa: number; canela: number; pata: number }): Perna[] {
   return pontos.map(([x, y, z, fase], i) => {
     const coxa = pivo(`coxa${i}`, pai, x, y, z);
-    coxa.add(osso(dims.r, dims.coxa, m.coxa, dims.r * 0.75));
+    const musculo = new Escultura();
+    const cor = m.coxa instanceof THREE.MeshStandardMaterial ? m.coxa.color.getHex() : 0x62483b;
+    const r = dims.r, h = dims.coxa;
+    musculo.arco(cor,[0,h*0.62,0],[0,-h*0.32,z>0 ? 0.018 : 0.045],[0,-h*1.12,0],r*1.42,r*1.73,0.48,0.35);
+    musculo.montar(coxa);
     const canela = pivo(`canela${i}`, coxa, 0, -dims.coxa, 0);
-    canela.add(osso(dims.r * 0.72, dims.canela, m.pe, dims.r * 0.6));
+    const tendao = new Escultura();
+    const comprimento = dims.canela;
+    tendao.arco(cor,[0,0.032,0],[0,-comprimento*0.4,z>0 ? -0.027 : -0.066],[0,-comprimento,0],r*0.76,r*0.91,0.75,1.1);
+    if (dims.pata > 0.03) for (const dedo of [-1,0,1]) {
+      tendao.volume(cor,dedo*dims.pata*0.55,-comprimento,dims.pata,0.43*dims.pata,0.49*dims.pata,0.95*dims.pata);
+    }
+    tendao.montar(canela);
     const pata = bola(dims.pata, m.pe, 1, 0.55, 1.35);
     pata.position.set(0, -dims.canela, dims.pata * 0.35);
     canela.add(pata);
@@ -108,40 +120,16 @@ export function loboDruida(): Fera {
   const raiz = pivo('raiz', grupo);
   const pelo = mat(0x5f5b56);
   const dorso = mat(0x2b2724);
-  const claro = mat(0xb9b2a6);
   // O apoio fica no quadril: sentar (o uivo) gira o corpo em volta das patas de trás.
   const apoio = pivo('apoio', raiz, 0, H_LOBO, -0.34);
   const tronco = pivo('tronco', apoio, 0, 0, 0.34);
-  // O peito fundo na frente, a cintura fina e o quadril menor atrás.
-  tronco.add(em(bola(0.16, pelo, 0.82, 1.18, 1.25), 0, -0.01, 0.2));
-  tronco.add(em(bola(0.12, pelo, 0.8, 0.82, 1.9), 0, 0.03, -0.05));
-  tronco.add(em(bola(0.13, pelo, 0.85, 0.95, 1.1), 0, 0.02, -0.28));
-  tronco.add(em(bola(0.1, dorso, 0.85, 0.45, 3.2), 0, 0.12, -0.02));
-  tronco.add(em(bola(0.1, claro, 0.75, 1.1, 0.6), 0, -0.09, 0.32));
-  // A juba curta em volta do pescoço.
-  for (let i = 0; i < 7; i++) {
-    const t = (i / 6 - 0.5) * 2.2;
-    const tufo = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 5), i % 3 ? pelo : dorso);
-    em(tufo, Math.sin(t) * 0.11, 0.06 + Math.cos(t) * 0.09, 0.33, -0.9, 0, -t * 0.6);
-    tronco.add(tufo);
-  }
+  pelagemDoTronco(tronco, false);
   const pescoco = pivo('pescoco', tronco, 0, 0.08, 0.36);
   pescoco.add(em(bola(0.085, pelo, 0.9, 0.95, 1.6), 0, 0.04, 0.06, -0.7));
   const cabeca = pivo('cabeca', pescoco, 0, 0.1, 0.14);
-  cabeca.add(bola(0.1, pelo, 0.92, 0.85, 1.2));
-  cabeca.add(em(bola(0.07, dorso, 0.9, 0.45, 1.1), 0, 0.06, -0.02));
-  const focinho = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.25, 9), claro);
-  cabeca.add(em(focinho, 0, -0.025, 0.17, Math.PI / 2));
-  cabeca.add(em(bola(0.022, mat(0x121212, { roughness: 0.25 })), 0, -0.015, 0.29));
-  const mandibula = pivo('mandibula', cabeca, 0, -0.055, 0.05);
-  mandibula.add(em(new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.19, 8), claro), 0, 0, 0.1, Math.PI / 2, 0, 0));
-  for (const s of [-1, 1]) {
-    const orelha = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.14, 4), dorso);
-    cabeca.add(em(orelha, s * 0.055, 0.12, -0.03, -0.1, 0, -s * 0.12));
-    const olho = bola(0.018, mat(0xffb347, { emissive: 0xff8a00, emissiveIntensity: 0.9, roughness: 0.2 }));
-    cabeca.add(em(olho, s * 0.05, 0.03, 0.09));
-  }
-  marcaDoDruida(cabeca, 0.1, 0.07, 0.07);
+  const mandibula = pivo('mandibula', cabeca);
+  cabecaAnimal(cabeca, 'lobo', 0.83, mandibula);
+  marcaDoDruida(cabeca, 0.087, 0.083, 0.123);
   const ps = pernas(tronco, [[-0.075, -0.06, 0.26, 0], [0.075, -0.06, 0.26, Math.PI], [-0.075, -0.04, -0.32, Math.PI], [0.075, -0.04, -0.32, 0]], { coxa: pelo, pe: dorso }, { r: 0.05, coxa: 0.25, canela: 0.25, pata: 0.036 });
   // Os ombros e as ancas: o músculo no alto das pernas.
   for (const sx of [-1, 1]) {
@@ -149,8 +137,9 @@ export function loboDruida(): Fera {
     tronco.add(em(bola(0.08, pelo, 0.75, 1.2, 1.15), sx * 0.075, -0.04, -0.31));
   }
   const rabo = pivo('rabo', tronco, 0, 0.07, -0.4);
-  rabo.add(osso(0.045, 0.3, pelo, 0.04));
-  rabo.add(em(bola(0.045, dorso, 1, 1.8, 1), 0, -0.33, 0));
+  const cauda = new Escultura();
+  cauda.arco(0x534e47,[0,0,0],[0,0.265,-0.12],[0,0.476,-0.2],0.069,0.073);
+  cauda.montar(rabo);
   return {
     grupo,
     animar(estado, f) {
@@ -281,28 +270,15 @@ export function ursoDruida(): Fera {
   const raiz = pivo('raiz', grupo);
   const pelo = mat(0x5e3c25);
   const escuro = mat(0x3a2416);
-  const claro = mat(0x9a7652);
   const marfim = mat(0xe8dcc0, { roughness: 0.4 });
   const apoio = pivo('apoio', raiz, 0, 0.62, -0.36);
   const tronco = pivo('tronco', apoio, 0, 0, 0.36);
-  tronco.add(bola(0.32, pelo, 1.12, 0.98, 1.6));
-  tronco.add(em(bola(0.29, pelo, 1.05, 0.95, 1), 0, -0.02, -0.32));
-  tronco.add(em(bola(0.25, escuro, 1.1, 0.85, 1.05), 0, 0.17, 0.2));
-  tronco.add(em(bola(0.24, claro, 1, 0.8, 0.6), 0, -0.14, 0.3));
+  pelagemDoTronco(tronco, true);
   const pescoco = pivo('pescoco', tronco, 0, 0.1, 0.48);
   const cabeca = pivo('cabeca', pescoco, 0, 0.02, 0.12);
-  cabeca.add(bola(0.19, pelo, 1.05, 0.92, 1.05));
-  cabeca.add(em(bola(0.095, claro, 1, 0.78, 1.3), 0, -0.05, 0.17));
-  cabeca.add(em(bola(0.036, mat(0x111111, { roughness: 0.25 }), 1.3, 0.9, 1), 0, -0.02, 0.29));
-  const mandibula = pivo('mandibula', cabeca, 0, -0.1, 0.1);
-  mandibula.add(em(bola(0.07, claro, 1, 0.45, 1.3), 0, -0.01, 0.08));
-  for (const s of [-1, 1]) {
-    mandibula.add(em(new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.045, 5), marfim), s * 0.035, 0.03, 0.14, 0, 0, 0));
-    cabeca.add(em(bola(0.06, pelo), s * 0.13, 0.15, -0.03));
-    cabeca.add(em(bola(0.035, escuro, 1, 1, 0.5), s * 0.13, 0.15, 0.0));
-    cabeca.add(em(bola(0.02, mat(0x24140a, { roughness: 0.15, emissive: 0x3a1a00, emissiveIntensity: 0.4 })), s * 0.08, 0.04, 0.16));
-  }
-  marcaDoDruida(cabeca, 0.19, 0.1, 0.15);
+  const mandibula = pivo('mandibula', cabeca);
+  cabecaAnimal(cabeca, 'urso', 1.1, mandibula);
+  marcaDoDruida(cabeca, 0.12, 0.11, 0.163);
   const ps = pernas(tronco, [[-0.2, -0.12, 0.3, 0], [0.2, -0.12, 0.3, Math.PI], [-0.2, -0.12, -0.36, 0], [0.2, -0.12, -0.36, Math.PI]], { coxa: pelo, pe: escuro, garra: marfim }, { r: 0.1, coxa: 0.26, canela: 0.22, pata: 0.085 });
   const rabo = pivo('rabo', tronco, 0, 0.04, -0.6);
   rabo.add(bola(0.06, pelo));

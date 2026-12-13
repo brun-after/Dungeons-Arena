@@ -4,18 +4,17 @@
 // marca do Druida acesa (é ele, transformado). Os números são do tamanho do corpo, não de jogo.
 
 import * as THREE from 'three';
-import { bola, ciclo, em, marcaDoDruida, mat, osso, pernas, pivo, suave, type Fera } from '../feras-vivas';
+import { asaDeCorvo, cabecaAnimal, plumagem, sombraDeCorvos } from './silhuetas';
+import { Escultura } from './escultura';
+import { bola, ciclo, em, marcaDoDruida, mat, pernas, pivo, suave, type Fera } from '../feras-vivas';
 
 const OLHO = (cor = 0xffc04a) => mat(cor, { emissive: cor, emissiveIntensity: 0.9, roughness: 0.2 });
 
 /** Uma asa de penas em duas partes (o braço e a ponta), presa em `ombro`; devolve as duas para o bater. */
-function asa(ombro: THREE.Group, lado: number, envergadura: number, penas: THREE.Material, pontas: THREE.Material): THREE.Group {
-  ombro.add(em(new THREE.Mesh(new THREE.BoxGeometry(envergadura * 0.5, 0.025, envergadura * 0.32), penas), lado * envergadura * 0.25, 0, -0.02));
-  const ponta = pivo(`ponta${lado > 0 ? 'D' : 'E'}`, ombro, lado * envergadura * 0.5, 0, 0);
-  for (let i = 0; i < 4; i++) {
-    const pena = new THREE.Mesh(new THREE.BoxGeometry(envergadura * 0.42, 0.018, envergadura * 0.09), pontas);
-    ponta.add(em(pena, lado * envergadura * 0.2, 0, -0.06 - i * envergadura * 0.06, 0, lado * (0.1 + i * 0.12), 0));
-  }
+function asa(ombro: THREE.Group, lado: number): THREE.Group {
+  plumagem(ombro, lado, false);
+  const ponta = pivo(`ponta${lado > 0 ? 'D' : 'E'}`, ombro, lado * 0.49, 0, 0);
+  plumagem(ponta, lado, true);
   return ponta;
 }
 
@@ -26,32 +25,42 @@ function asa(ombro: THREE.Group, lado: number, envergadura: number, penas: THREE
 export function falcaoDruida(): Fera {
   const grupo = new THREE.Group();
   const raiz = pivo('raiz', grupo);
-  const penas = mat(0x7a4f2a);
-  const escuras = mat(0x3f2a18);
-  const claras = mat(0xe6dcc4);
-  const amarelo = mat(0xe1b12c, { roughness: 0.4 });
   const corpo = pivo('corpo', raiz, 0, 0.72, 0);
-  corpo.add(bola(0.15, penas, 1, 0.95, 1.8));
-  corpo.add(em(bola(0.13, claras, 1, 1.05, 1.1), 0, -0.04, 0.1));
-  for (let i = 0; i < 4; i++) corpo.add(em(bola(0.02, escuras, 3, 0.4, 1), 0, -0.02 - i * 0.04, 0.2 + i * 0.005));
-  const cabeca = pivo('cabeca', corpo, 0, 0.1, 0.26);
-  cabeca.add(bola(0.1, penas));
-  cabeca.add(em(bola(0.07, escuras, 1.2, 0.5, 1), 0, 0.05, -0.02));
-  const bico = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.11, 6), amarelo);
-  cabeca.add(em(bico, 0, -0.02, 0.11, Math.PI / 2 + 0.55));
-  for (const s of [-1, 1]) cabeca.add(em(bola(0.019, OLHO()), s * 0.055, 0.02, 0.06));
-  marcaDoDruida(cabeca, 0.1, 0.06, 0.07);
+  const peito = new Escultura();
+  peito.perfil(0x695343, [[-0.371, 0, 0, 0], [-0.212, 0.016, 0.119, 0.115], [0.012, -0.018, 0.186, 0.214],
+    [0.135, -0.03, 0.171, 0.224], [0.246, 0.038, 0.139, 0.179], [0.331, 0.089, 0, 0]]);
+  for (let i = 0; i < 52; i++) {
+    const t = i / 52, ang = i * 2.4;
+    const x = Math.sin(ang), z = Math.cos(ang);
+    const r = 0.182 - 0.062 * Math.cos(t * Math.PI * 1.74);
+    const y = 0.142 - t * 0.28;
+    const tom = z > 0 ? i % 3 ? 0xc2b093 : 0x6a5141 : i % 2 ? 0x463731 : 0x775f4a;
+    peito.arco(tom, [x * r * 0.61, y + 0.058, z * r * 0.79 + 0.115], [x * r, y, z * r + 0.121],
+      [x * r * 0.69, y - 0.132, z * r * 0.83 + 0.048], 0.042, 0.016);
+  }
+  peito.montar(corpo);
+  const cabeca = pivo('cabeca', corpo, 0, 0.149, 0.297);
+  cabecaAnimal(cabeca, 'falcao', 0.98);
+  marcaDoDruida(cabeca, 0.096, 0.095, 0.141);
   const cauda = pivo('cauda', corpo, 0, 0, -0.25);
-  cauda.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.02, 0.28), escuras), 0, 0, -0.12));
+  const leque = new Escultura();
+  for (let i = -4; i <= 4; i++) leque.arco(i % 2 ? 0x453934 : 0x7c6752, [i * 0.012, 0, 0], [i * 0.033, 0.035, -0.13], [i * 0.054, -0.04, -0.396 + Math.abs(i) * 0.019], 0.037, 0.012);
+  leque.montar(cauda);
   const ombroE = pivo('ombroE', corpo, -0.1, 0.06, 0.04);
   const ombroD = pivo('ombroD', corpo, 0.1, 0.06, 0.04);
-  const pontaE = asa(ombroE, -1, 0.95, penas, escuras);
-  const pontaD = asa(ombroD, 1, 0.95, penas, escuras);
+  const pontaE = asa(ombroE, -1);
+  const pontaD = asa(ombroD, 1);
   const garras: THREE.Group[] = [];
   for (const s of [-1, 1]) {
-    const perna = pivo(`perna${s > 0 ? 'D' : 'E'}`, corpo, s * 0.06, -0.1, 0.02);
-    perna.add(osso(0.025, 0.14, amarelo, 0.02));
-    for (const g of [-1, 0, 1]) perna.add(em(new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.07, 5), escuras), g * 0.025, -0.16, 0.03, Math.PI / 2 + 0.6));
+    const perna = pivo(`perna${s > 0 ? 'D' : 'E'}`, corpo, s * 0.084, -0.19, 0.083);
+    const pata = new Escultura();
+    pata.arco(0x846239, [0, 0.09, 0], [0, -0.092, 0], [0, -0.174, 0.01], 0.037, 0.033, 0.49);
+    for (const lado of [-1, 0, 1]) {
+      const x = lado * 0.058;
+      pata.arco(0xc6933a, [0, -0.162, 0.01], [x, -0.15, 0.079], [x, -0.178, 0.116], 0.019, 0.017, 0.53);
+      pata.arco(0x29211c, [x, -0.178, 0.111], [x, -0.181, 0.159], [x, -0.236, 0.131], 0.012);
+    }
+    pata.montar(perna);
     garras.push(perna);
   }
   return {
@@ -73,6 +82,9 @@ export function falcaoDruida(): Fera {
       };
       if (estado === 'parado') {
         bater(0.55);
+        ombroE.rotation.z -= 0.57;
+        ombroD.rotation.z += 0.57;
+        corpo.rotation.x = -0.28;
         corpo.position.y = 0.72 + 0.04 * ciclo(f, Math.PI / 2);
         cabeca.rotation.y = 0.35 * ciclo(f * 0.5);
       } else if (estado === 'andar' || estado === 'correr') {
@@ -131,20 +143,23 @@ export function falcaoDruida(): Fera {
 export function sapoDruida(): Fera {
   const grupo = new THREE.Group();
   const raiz = pivo('raiz', grupo);
-  const pele = mat(0x5a7a3a, { roughness: 0.55 });
+  const pele = mat(0x525e30, { roughness: 0.55 });
   const manchas = mat(0x2f4420, { roughness: 0.6 });
-  const barriga = mat(0xd8d39a, { roughness: 0.6 });
+  const barriga = mat(0xb5a778, { roughness: 0.6 });
   const corpo = pivo('corpo', raiz, 0, 0.3, 0);
   corpo.add(bola(0.3, pele, 1.15, 0.7, 1.1));
   corpo.add(em(bola(0.26, barriga, 1.05, 0.55, 1), 0, -0.07, 0.05));
-  for (const [x, z] of [[-0.15, -0.1], [0.12, 0.05], [0.0, -0.18], [-0.05, 0.12], [0.2, -0.12]] as const) corpo.add(em(bola(0.05, manchas, 1, 0.3, 1), x, 0.19, z));
-  const cabeca = pivo('cabeca', corpo, 0, 0.06, 0.26);
-  cabeca.add(bola(0.22, pele, 1.25, 0.55, 0.9));
-  for (const s of [-1, 1]) {
-    cabeca.add(em(bola(0.07, pele), s * 0.15, 0.1, 0.0));
-    cabeca.add(em(bola(0.045, OLHO(0xe8c040)), s * 0.16, 0.13, 0.04));
+  const dorso = new Escultura();
+  for (let i = 0; i < 54; i++) {
+    const t = 0.28 + 1.31 * i / 54, a = 2.4 * i;
+    const x = Math.sin(t) * Math.cos(a), z = Math.sin(t) * Math.sin(a);
+    const r = 0.018 + 0.013 * (1 + Math.cos(i * 31.27));
+    dorso.volume(i % 3 ? 0x394521 : 0x888346, x * 0.343, Math.cos(t) * 0.21, z * 0.33, r, r * 0.68, r);
   }
-  marcaDoDruida(cabeca, 0.18, 0.1, 0.12);
+  dorso.montar(corpo);
+  const cabeca = pivo('cabeca', corpo, 0, 0.06, 0.26);
+  cabecaAnimal(cabeca, 'sapo', 1.29);
+  marcaDoDruida(cabeca, 0.114, 0.049, 0.259);
   const papo = pivo('papo', cabeca, 0, -0.08, 0.08);
   papo.add(bola(0.12, barriga, 1.2, 0.8, 1));
   const lingua = pivo('lingua', cabeca, 0, -0.03, 0.17);
@@ -160,11 +175,17 @@ export function sapoDruida(): Fera {
     coxa.add(em(bola(0.14, pele, 0.8, 0.7, 1.5), 0, -0.04, 0.08, 0.3));
     const canela = pivo(`canela${s > 0 ? 'D' : 'E'}`, coxa, 0, -0.08, 0.2);
     canela.add(em(bola(0.07, pele, 0.8, 0.6, 1.9), 0, -0.05, -0.12, -0.2));
-    canela.add(em(bola(0.07, manchas, 1.4, 0.25, 1.4), s * 0.03, -0.12, -0.02));
+    canela.add(em(bola(0.07, manchas, 1.4, 0.38, 1.5), s * 0.03, -0.103, -0.149));
+    const tarso = new Escultura();
+    tarso.arco(0x49522a, [0, -0.05, -0.112], [s * 0.018, -0.1, -0.224], [s * 0.032, -0.109, -0.133], 0.054, 0.052, 0.56);
+    tarso.montar(canela);
     coxas.push(coxa);
     canelas.push(canela);
     const braco = pivo(`braco${s > 0 ? 'D' : 'E'}`, corpo, s * 0.16, -0.08, 0.22);
-    braco.add(osso(0.04, 0.16, pele, 0.035));
+    const dedos = new Escultura();
+    dedos.arco(0x525e30, [0, 0, 0], [s * 0.05, -0.069, -0.06], [0, -0.204, 0.05], 0.054, 0.06, 0.53);
+    for (const k of [-1, 0, 1]) dedos.arco(0x6c773f, [0, -0.176, 0.03], [k * 0.05, -0.21, 0.095], [k * 0.1, -0.215, 0.18], 0.018, 0.017, 0.5);
+    dedos.montar(braco);
     braco.add(em(bola(0.05, pele, 1.4, 0.3, 1.4), 0, -0.17, 0.03));
   }
   return {
@@ -231,9 +252,9 @@ export function sapoDruida(): Fera {
 export function tatuDruida(): Fera {
   const grupo = new THREE.Group();
   const raiz = pivo('raiz', grupo);
-  const casco = mat(0x9a8566, { roughness: 0.45, metalness: 0.1 });
+  const casco = mat(0x73563d, { roughness: 0.45, metalness: 0.1 });
   const cinta = mat(0x6d5a42, { roughness: 0.5 });
-  const pele = mat(0xc8a98a, { roughness: 0.75 });
+  const pele = mat(0x86644c, { roughness: 0.75 });
   const bola0 = pivo('bola', raiz, 0, 0.32, 0);
   const cintas: THREE.Group[] = [];
   for (let i = 0; i < 7; i++) {
@@ -242,19 +263,19 @@ export function tatuDruida(): Fera {
     const arco = new THREE.Mesh(new THREE.SphereGeometry(0.33 - Math.abs(t) * 0.07, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), i % 2 ? casco : cinta);
     arco.scale.set(1, 0.9, 0.3);
     c.add(arco);
-    for (let k = -2; k <= 2; k++) c.add(em(bola(0.025, cinta, 1, 0.6, 1), Math.sin(k * 0.5) * 0.3, Math.cos(k * 0.5) * 0.28, 0));
+    const escamas = new Escultura();
+    const raio = 0.33 - Math.abs(t) * 0.07;
+    for (let k = -7; k <= 7; k++) {
+      const ang = k * 0.198;
+      escamas.volume((k + i) % 2 ? 0x73563c : 0x8b704f, Math.sin(ang) * raio, Math.cos(ang) * raio * 0.9, 0, 0.044, 0.041, 0.057);
+    }
+    escamas.montar(c);
     cintas.push(c);
   }
   bola0.add(em(bola(0.25, pele, 1.05, 0.6, 1.4), 0, -0.05, 0));
   const cabeca = pivo('cabeca', bola0, 0, -0.02, 0.38);
-  cabeca.add(em(bola(0.1, casco, 1, 0.8, 1.2), 0, 0.03, 0));
-  const focinho = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 8), pele);
-  cabeca.add(em(focinho, 0, -0.02, 0.15, Math.PI / 2));
-  for (const s of [-1, 1]) {
-    cabeca.add(em(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 5), pele), s * 0.06, 0.1, -0.03, -0.2, 0, -s * 0.3));
-    cabeca.add(em(bola(0.016, OLHO(0x2a1a0a)), s * 0.06, 0.04, 0.06));
-  }
-  marcaDoDruida(cabeca, 0.1, 0.08, 0.05);
+  cabecaAnimal(cabeca, 'tatu', 0.89);
+  marcaDoDruida(cabeca, 0.092, 0.088, 0.127);
   const cauda = pivo('cauda', bola0, 0, -0.06, -0.4);
   for (let i = 0; i < 5; i++) cauda.add(em(bola(0.05 - i * 0.008, i % 2 ? casco : cinta, 1, 1, 1.2), 0, -i * 0.01, -i * 0.06));
   const ps = pernas(bola0, [[-0.16, -0.12, 0.2, 0], [0.16, -0.12, 0.2, Math.PI], [-0.16, -0.12, -0.2, Math.PI], [0.16, -0.12, -0.2, 0]], { coxa: pele, pe: cinta, garra: mat(0xe8dcc0) }, { r: 0.045, coxa: 0.1, canela: 0.1, pata: 0.045 });
@@ -334,7 +355,7 @@ function corvo(pai: THREE.Object3D, i: number, penas: THREE.Material, bicoM: THR
   corpo.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.008, 0.08), penas), 0, 0, -0.11));
   const asas = [-1, 1].map((s) => {
     const a = pivo(`asa${i}${s > 0 ? 'D' : 'E'}`, corpo, s * 0.03, 0.01, 0);
-    a.add(em(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.006, 0.07), penas), s * 0.07, 0, 0));
+    asaDeCorvo(a, s);
     return a;
   });
   return { voo, asas };
@@ -352,8 +373,8 @@ export function revoadaDruida(): Fera {
   const penas = mat(0x1c1a22, { roughness: 0.5 });
   const bicoM = mat(0x0c0c0e, { roughness: 0.3 });
   const nucleo = pivo('nucleo', raiz, 0, 0.6, 0);
-  nucleo.add(bola(0.16, mat(0x2a2432, { transparent: true, opacity: 0.55, roughness: 1 })));
-  marcaDoDruida(nucleo, 0.16, 0.02, 0.14);
+  sombraDeCorvos(nucleo);
+  marcaDoDruida(nucleo, 0.077, 0.319, 0.137);
   const bando = Array.from({ length: N_CORVOS }, (_, i) => corvo(raiz, i, penas, bicoM));
   /** Põe cada corvo no anel (raio, altura e giro do bando), de frente para o rumo do voo. */
   const anel = (raio: number, altura: number, giro: number, alto: number, frente = 0) => {
@@ -374,7 +395,7 @@ export function revoadaDruida(): Fera {
       for (const c of bando) c.asas.forEach((a, k) => a.rotation.set(0, 0, (k ? 1 : -1) * 0.7 * ciclo(f * 4, c.voo.id)));
       const giro = f * Math.PI * 2;
       if (estado === 'parado') {
-        anel(0.42, 0.6, giro, 0.12);
+        anel(0.51, 0.64, giro, 0.258);
       } else if (estado === 'andar') {
         anel(0.36, 0.6, giro * 1.5, 0.1, 0.06);
       } else if (estado === 'correr') {
@@ -408,19 +429,6 @@ export function revoadaDruida(): Fera {
   };
 }
 
-/** Uma galhada de um lado: a haste que sobe para trás e as pontas que saem dela. */
-function galhada(pai: THREE.Object3D, lado: number, m: THREE.Material, tamanho: number): void {
-  const haste = new THREE.Group();
-  haste.position.set(lado * 0.05, 0.08, -0.02);
-  haste.rotation.set(-0.5, 0, -lado * 0.45);
-  pai.add(haste);
-  haste.add(em(osso(0.018, tamanho, m, 0.012), 0, 0, 0, Math.PI));
-  for (let i = 1; i <= 3; i++) {
-    const ponta = osso(0.012, tamanho * (0.55 - i * 0.08), m, 0.005);
-    haste.add(em(ponta, 0, tamanho * (i / 3.4), 0, Math.PI - 0.9, 0, lado * 0.25));
-  }
-}
-
 /**
  * O cervo do Druida: alto e de pernas finas, castanho-avermelhado de ventre claro, o pescoço comprido e a galhada larga
  * com folhas e flores presas. Corre aos saltos, investe com a galhada, ergue-se e bate os cascos, e brama.
@@ -428,29 +436,36 @@ function galhada(pai: THREE.Object3D, lado: number, m: THREE.Material, tamanho: 
 export function cervoDruida(): Fera {
   const grupo = new THREE.Group();
   const raiz = pivo('raiz', grupo);
-  const pelo = mat(0x8a5432);
-  const claro = mat(0xe8d6b8);
+  const pelo = mat(0x64412c);
+  const claro = mat(0xa08869);
   const casco = mat(0x2a1e16, { roughness: 0.4 });
-  const chifre = mat(0xd8c8a0, { roughness: 0.6 });
+
   const H = 0.72;
   const apoio = pivo('apoio', raiz, 0, H, -0.3);
   const tronco = pivo('tronco', apoio, 0, 0, 0.3);
-  tronco.add(bola(0.16, pelo, 0.85, 0.95, 2.3));
+  const flancos = new Escultura();
+  flancos.perfil(0x64412c, [[-0.411, 0, 0, 0], [-0.304, 0, 0.145, 0.174], [-0.126, 0.023, 0.129, 0.128], [0.161, 0.001, 0.144, 0.169], [0.298, 0.018, 0.137, 0.202], [0.39, 0.044, 0, 0]]);
+  for (const s of [-1, 1]) {
+    flancos.volume(0x62412b, s * 0.072, -0.041, -0.28, 0.096, 0.159, 0.13);
+    for (let i = 0; i < 11; i++) {
+      const z = -0.314 + 0.042 * i;
+      flancos.volume(0xb19977, s * 0.123, 0.061 + Math.sin(i * 4) * 0.026, z, 0.012, 0.009, 0.014);
+    }
+  }
+  flancos.montar(tronco);
   tronco.add(em(bola(0.13, claro, 0.8, 0.6, 1.8), 0, -0.08, 0));
   tronco.add(em(bola(0.06, claro, 1, 1, 0.6), 0, 0.04, -0.37));
   const pescoco = pivo('pescoco', tronco, 0, 0.08, 0.3);
-  pescoco.add(em(bola(0.07, pelo, 0.9, 0.9, 2.4), 0, 0.12, 0.05, -1.0));
-  const cabeca = pivo('cabeca', pescoco, 0, 0.26, 0.12);
-  cabeca.add(bola(0.075, pelo, 0.9, 0.9, 1.2));
-  cabeca.add(em(new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 8), pelo), 0, -0.03, 0.12, Math.PI / 2 + 0.2));
-  cabeca.add(em(bola(0.02, mat(0x111111, { roughness: 0.2 })), 0, -0.05, 0.2));
-  for (const s of [-1, 1]) {
-    cabeca.add(em(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.11, 5), pelo), s * 0.07, 0.05, -0.02, 0, 0, -s * 1.2));
-    cabeca.add(em(bola(0.016, OLHO(0x1a1410)), s * 0.05, 0.02, 0.06));
-    galhada(cabeca, s, chifre, 0.34);
+  const crina = new Escultura();
+  crina.arco(0x6b4931, [0, -0.032, 0], [0, 0.142, 0.073], [0, 0.284, 0.127], 0.095, 0.105, 0.65, 1.46);
+  for (let i = 0; i < 12; i++) {
+    const x = Math.sin(i * 2.4) * 0.088;
+    crina.arco(i % 2 ? 0x54402b : 0x4d572a, [x, 0.183, 0.101], [x * 1.57, 0.091, 0.162], [x * 1.4, 0.008 - 0.072 * Math.cos(i), 0.123], 0.036, 0.021);
   }
-  for (const [x, y, z, cor] of [[0.12, 0.28, -0.12, 0xf4e6a8], [-0.16, 0.22, -0.1, 0xe89ab0], [0.2, 0.18, -0.15, 0x6f9e48], [-0.08, 0.3, -0.16, 0x6f9e48]] as const) cabeca.add(em(bola(0.03, mat(cor, { roughness: 0.7 }), 1, 0.6, 1), x, y, z));
-  marcaDoDruida(cabeca, 0.08, 0.05, 0.06);
+  crina.montar(pescoco);
+  const cabeca = pivo('cabeca', pescoco, 0, 0.26, 0.12);
+  cabecaAnimal(cabeca, 'cervo', 0.84);
+  marcaDoDruida(cabeca, 0.093, 0.079, 0.118);
   const ps = pernas(tronco, [[-0.07, -0.08, 0.25, 0], [0.07, -0.08, 0.25, Math.PI], [-0.07, -0.06, -0.28, Math.PI], [0.07, -0.06, -0.28, 0]], { coxa: pelo, pe: casco }, { r: 0.035, coxa: 0.33, canela: 0.33, pata: 0.025 });
   return {
     grupo,

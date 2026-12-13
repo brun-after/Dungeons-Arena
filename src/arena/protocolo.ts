@@ -158,6 +158,10 @@ export function lerComando(v: unknown): Comando | null {
       return ehSlot(v.slot) ? { t: 'desequipar', slot: v.slot } : null;
     case 'distribuirPonto':
       return ehAtributo(v.atributo) ? { t: 'distribuirPonto', atributo: v.atributo } : null;
+    case 'escolherFormas':
+      return typeof v.primeira === 'string' && typeof v.segunda === 'string'
+        && v.primeira.length <= 64 && v.segunda.length <= 64 && v.primeira !== v.segunda
+        ? { t: 'escolherFormas', primeira: v.primeira, segunda: v.segunda } : null;
     // Marco 39 (D-149): só atributos conhecidos, inteiros e não negativos (a simulação confere o orçamento e o teto).
     case 'atualizarSistema': {
       if (typeof v.pontos !== 'object' || v.pontos === null || Array.isArray(v.pontos)) return null;

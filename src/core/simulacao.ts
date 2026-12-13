@@ -37,6 +37,7 @@ import { filtroDeAtivacao, processarIa } from '../entities/ia';
 import { processarTracos } from '../entities/criaturas/tracos';
 import { processarChefes } from '../entities/criaturas/chefes';
 import { desequipar, distribuirPonto, equipar, moverItem, usarItem } from '../progression/inventario';
+import { escolherFormas } from '../progression/escolha-druida';
 import { aplicarAtualizacao } from '../progression/atualizacao-39';
 import { ehDificuldade } from '../modos/dificuldade';
 import { acelerarEstudo, avancarEstudos, equiparHabilidade, subirRank } from '../progression/habilidades-personagem';
@@ -250,6 +251,9 @@ function aplicarComandos(
         break;
       case 'filtroLoot': definirFiltroDeLoot(ctx, ator, cmd.filtro); break; // D-218
       case 'pegarLoot': pegarLoot(estado, ctx, ator, cmd.objetoId, saida); break;
+      case 'escolherFormas':
+        escolherFormas(ator, ctx, cmd.primeira, cmd.segunda, estado.tick, saida);
+        break;
       case 'atualizarSistema':
         aplicarAtualizacao(ator, ctx, cmd.pontos, estado.tick, saida);
         break;
