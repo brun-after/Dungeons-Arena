@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Animal } from '../../../combat/druida/dados';
-import { Corpo, type Ossos, type PecaSombria } from '../sombrio-base';
+import { Corpo } from '../sombrio-base';
 import { entreOssos, noOsso } from './pecas-doadas';
 import { Escultura } from './escultura';
 
@@ -70,7 +70,7 @@ function extremidade(g: THREE.Group, animal: Animal, mao: boolean) {
 }
 
 /** Folhas, pele, tiras de couro e broche sobre a veste equipada. */
-export function traje(c: Corpo, saida: Saida, animal?: Animal) {
+function traje(c: Corpo, saida: Saida, animal: Animal) {
   const grande = animal === 'urso' || animal === 'lobo';
   noOsso(c, 'spine_03', saida, g => {
     const a = new Escultura();
@@ -103,36 +103,6 @@ export function traje(c: Corpo, saida: Saida, animal?: Animal) {
     }
     a.montar(g);
   });
-}
-
-export function vesteDruida(ossos: Ossos): PecaSombria {
-  const c = new Corpo(ossos);
-  const extras: Saida = [];
-  traje(c, extras);
-  noOsso(c, 'Head', extras, g => {
-    const a = new Escultura();
-    const cabelo = 0x392a22;
-    a.volume(cabelo, 0, 0.172, -0.016, 0.116, 0.073, 0.148);
-    a.arco(0xbe875d, [0, 0.113, 0.108], [0, 0.081, 0.143], [0, 0.061, 0.148], 0.017, 0.018, 0.8);
-    for (const s of [-1, 1]) {
-      a.volume(0x57382c, s * 0.042, 0.094, 0.116, 0.034, 0.017, 0.016);
-      a.volume(0xdbcdab, s * 0.04, 0.092, 0.129, 0.021, 0.008, 0.006);
-      a.volume(0x283528, s * 0.038, 0.092, 0.134, 0.008, 0.009, 0.005);
-      a.arco(0x31211a, [s * 0.012, 0.099, 0.131], [s * 0.056, 0.124, 0.133], [s * 0.084, 0.11, 0.096], 0.014, 0.012);
-      a.arco(cabelo, [s * 0.078, 0.174, 0.069], [s * 0.118, 0.099, 0.061], [s * 0.083, 0.022, 0.071], 0.036, 0.026);
-      a.arco(cabelo, [s * 0.016, 0.145, 0.117], [s * 0.086, 0.184, 0.158], [s * 0.107, 0.086, 0.065], 0.024, 0.029);
-      a.arco(0x694d32, [s * 0.077, 0.186, -0.037], [s * 0.159, 0.223, -0.088], [s * 0.181, 0.317, -0.104], 0.021);
-      a.arco(0x947452, [s * 0.126, 0.225, -0.072], [s * 0.19, 0.24, -0.044], [s * 0.219, 0.284, -0.018], 0.012);
-      a.arco(cabelo, [0, 0.036, 0.113], [s * 0.043, 0.036, 0.119], [s * 0.067, 0.009, 0.092], 0.019, 0.016);
-      for (let i = 0; i < 8; i++) {
-        const x = s * (i + 0.45) * 0.011;
-        a.arco(i % 3 ? cabelo : 0x67564a, [x, 0.011 + i * 0.005, 0.102 - i * 0.006], [x, -0.012, 0.128 - i * 0.006], [x * 0.64, -0.079 + 0.005 * i, 0.107], 0.02, 0.017);
-        a.arco(i % 3 ? cabelo : 0x514339, [x, 0.148, 0.133 - i * 0.005], [x * 1.47, 0.289 - i * 0.009, -0.014], [x * 1.22, 0.036 - i * 0.013, -0.124], 0.036, 0.028);
-      }
-    }
-    a.montar(g);
-  });
-  return { extras, esconder: 'Hood|Hair' };
 }
 
 export function corpoDoAnimal(c: Corpo, animal: Animal, saida: Saida, doador: Animal | null) {
