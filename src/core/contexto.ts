@@ -61,7 +61,9 @@ export interface Balance {
        * caindo até `danoProprioAltoPct` em `nivelAlto`; contra quem
        * tem ficha (PvP) vale só `danoProprioPvpPct` desse bônus; o golpe de entrada sai com `danoEntradaPct` do dano dele, sem o bônus.
        */
-      druida: { duracao: { formaMs: number; quimeraMs: number }; danoProprioPct: number; danoProprioAltoPct: number; nivelPleno: number; nivelAlto: number; danoProprioPvpPct: number; danoEntradaPct: number; quimera: { doadorPct: number; danoRecebidoPct: number } } };
+      druida: { duracao: { formaMs: number; quimeraMs: number }; danoProprioPct: number; danoProprioAltoPct: number; nivelPleno: number; nivelAlto: number; danoProprioPvpPct: number; danoEntradaPct: number; quimera: { doadorPct: number; danoRecebidoPct: number };
+        /** 13/12/2026: a Forma Primordial cura `curaPct` da vida máxima (o excedente vira escudo por `escudoMs`) e as skills comuns nela saem na hora, sem mana, com `danoComunsPct` a mais e a recarga em `recargaComunsPct`%. */
+        primordial: { curaPct: number; escudoMs: number; danoComunsPct: number; recargaComunsPct: number } } };
     arqueiro: { secundariosMult: number; /** 05/11/2026 (D-132): o alcance que sobra andando, em %. */ alcanceAndandoPct: number;
       /** 14/11/2026 (D-171): o alcance ofensivo sem a Mira cheia (%) e o multiplicador da conjuração das skills. */
       alcanceSemMiraPct: number; conjuracaoMult: number;

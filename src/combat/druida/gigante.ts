@@ -6,6 +6,9 @@
 // - pulsa em volta os efeitos do corpo (o rastro que sangra do lobo, o tremor do urso, a lama do sapo, as flores do
 //   cervo...); na quimera, também os do doador, mais devagar (`primordial.doadorIntervaloMult`);
 // - cada golpe do básico leva o `aoGolpe` do corpo (o urso arremessa, o lobo faz sangrar).
+// 13/12/2026: ao despertar, cura `primordial.curaPct` da vida máxima, e o que passa do máximo vira escudo (a vida fica
+// ao destransformar). Enquanto dura, a forma fica a do começo: as skills de classe só ferem (não trocam o corpo), e as
+// comuns saem na hora, sem mana, mais fortes e com a recarga menor (balance.ajustesClasses.aventureiro.druida).
 // Números e efeitos em data/druida.json. Puro.
 
 import type { ContextoSimulacao } from '../../core/contexto';
@@ -15,11 +18,44 @@ import { ticksDe } from '../../core/tempo';
 import { SLOTS_CLASSE, vivo, type Entidade } from '../../entities/entidade';
 import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { aplicarEfeito } from '../efeitos';
+import { construirEfeito } from '../registro-efeitos';
+import { ehBasico } from '../basico';
+import type { Habilidade } from '../habilidades';
 import { chebyshev } from '../geometria';
 import type { Animal, PulsoGigante } from './dados';
 import { animalDaSkill, definicaoDoAnimal } from './formas';
 
 export const gigante = (e: Entidade, tick: number): boolean => (e.giganteAteTick ?? 0) > tick && !!e.formaCorpo;
+
+/** Está na Forma Primordial agora (sem o tick: o fim dela zera o campo no mesmo tick). */
+export const emPrimordial = (e: Entidade): boolean => !!e.giganteAteTick && !!e.formaCorpo;
+
+/** A skill é comum (nem básico, nem ultimate, nem de classe) e quem a lança está na Forma Primordial. */
+export function comumNoPrimordial(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade): boolean {
+  if (!emPrimordial(e) || ctx.conteudo.druida.golpes.has(hab.id) || hab.tags.includes('ultimate') || animalDaSkill(ctx, hab.id)) return false;
+  const classe = ctx.conteudo.classes.get(e.bolsa?.classeId ?? e.classeId ?? '');
+  return !classe?.exclusivas.includes(hab.id) && !ehBasico(e, hab.id);
+}
+
+/** Os fatores da Forma Primordial nas skills comuns (1 fora dela). */
+export function fatoresDoPrimordial(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade): { dano: number; recarga: number } {
+  if (!comumNoPrimordial(ctx, e, hab)) return { dano: 1, recarga: 1 };
+  const p = ctx.balance.ajustesClasses.aventureiro.druida.primordial;
+  return { dano: 1 + p.danoComunsPct / 100, recarga: p.recargaComunsPct / 100 };
+}
+
+/** A cura do despertar: a vida que falta, e o resto vira escudo. */
+function curarAoDespertar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
+  const p = ctx.balance.ajustesClasses.aventureiro.druida.primordial;
+  const total = Math.round((e.hpMax * p.curaPct) / 100);
+  const cura = Math.min(total, e.hpMax - e.hp);
+  if (cura > 0) {
+    e.hp += cura;
+    saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: e.id, origemId: e.id, tipo: 'cura', dano: 0, cura, mana: 0 });
+  }
+  const sobra = total - Math.max(0, cura);
+  if (sobra > 0) aplicarEfeito(estado, ctx, e, construirEfeito('escudo', { valor: sobra, duracaoMs: p.escudoMs }), { id: e.id, x: e.x, y: e.y, habilidadeId: 'ult_forma_primordial' }, null, saida);
+}
 
 /**
  * O animal que a ultimate deixa gigante: o corpo da forma atual; em humano, a última usada, senão a da tecla 1 (ou 2).
@@ -48,6 +84,7 @@ export function despertarPrimordial(estado: EstadoJogo, ctx: ContextoSimulacao, 
     saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo: a, doador: null, antes: null });
   }
   e.giganteAteTick = estado.tick + ticksDe(duracaoMs);
+  curarAoDespertar(estado, ctx, e, saida);
   // 12/12/2026: a forma dura pelo menos o tanto do gigante (o prazo dela espera a ultimate).
   if (e.giganteAteTick > (e.formaAteTick ?? 0)) e.formaAteTick = e.giganteAteTick;
   saida.push({ t: 'giganteMudou', tick: estado.tick, id: e.id, gigante: true });

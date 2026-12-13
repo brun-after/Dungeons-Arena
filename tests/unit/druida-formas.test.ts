@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { recargaRestante } from '../../src/combat/acao';
 import { ajustesDaForma, golpeDaForma, transicaoDe } from '../../src/combat/druida/formas';
+import { iniciarAcao } from '../../src/combat/acao';
+import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { lerComando } from '../../src/arena/protocolo';
 import { criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -119,6 +121,51 @@ describe('formas do Druida (D-223)', () => {
     const q = ajustesDaForma(ctx, j);
     expect(q.danoRecebidoPct).toBeGreaterThan(so.danoRecebidoPct);
     expect(q.velocidadePct).toBeGreaterThan(so.velocidadePct);
+  });
+
+  // 13/12/2026: se transformar cura 20% da vida perdida; sair não cura.
+  it('se transformar cura uma fração da vida perdida; sair não cura', () => {
+    const { ctx, j, tick, esperar } = cena();
+    j.hp = 20;
+    const perdida = j.hpMax - j.hp;
+    tick({ t: 'usarHabilidade', id: 'forma_urso', alvo: 'b' });
+    expect(j.hp - 20).toBe(Math.round((perdida * ctx.balance.armas.garras.curaAoTrocarPct) / 100));
+    esperar(40);
+    const antes = j.hp;
+    tick({ t: 'usarHabilidade', id: 'forma_urso' });
+    expect(j.formaCorpo).toBeNull();
+    expect(j.hp).toBe(antes);
+  });
+
+  it('a Forma Primordial cura a vida máxima, e o que passa vira escudo', () => {
+    const { ctx, j, tick, esperar } = cena();
+    j.formaUltima = 'lobo';
+    j.hp = j.hpMax - 3;
+    j.cargaUltimate = ctx.balance.ultimate.max;
+    tick({ t: 'usarUltimate' });
+    esperar(150);
+    expect(j.giganteAteTick ?? 0).toBeGreaterThan(0);
+    expect(j.hp).toBe(j.hpMax);
+    const escudo = j.efeitos.find((f) => f.tipo === 'escudo');
+    expect(escudo?.valor).toBe(Math.round((j.hpMax * ctx.balance.ajustesClasses.aventureiro.druida.primordial.curaPct) / 100) - 3);
+  });
+
+  it('na Forma Primordial a skill de classe só fere (a forma fica) e as comuns saem na hora, sem mana e recarregando menos', () => {
+    const { ctx, estado, j, eventos } = cena();
+    j.formaCorpo = 'lobo';
+    j.giganteAteTick = estado.tick + 10_000;
+    j.habilidades.push('bola_de_fogo');
+    expect(iniciarAcao(estado, ctx, j, 'forma_urso', 'b', eventos)).toBe(true);
+    expect([j.formaCorpo, j.formaDoador ?? null]).toEqual(['lobo', null]);
+    expect(recargaRestante(estado, 'j', 'forma_urso')).toBeGreaterThan(0);
+    j.acao = null;
+    const bola = obter(resolverHabilidade(ctx, 'bola_de_fogo'));
+    j.mana = 0;
+    expect(iniciarAcao(estado, ctx, j, 'bola_de_fogo', 'b', eventos)).toBe(true);
+    expect(obter(j.acao).lancamentoTick).toBe(estado.tick);
+    const ticks = recargaRestante(estado, 'j', 'bola_de_fogo');
+    expect(ticks).toBeLessThanOrEqual(Math.ceil((bola.recargaMs * 0.5 * 1.5) / DT_MS));
+    expect(ticks).toBeLessThan(Math.round(bola.recargaMs / DT_MS));
   });
 
   it('trocar de forma cura (as garras)', () => {

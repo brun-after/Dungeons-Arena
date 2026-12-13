@@ -45,6 +45,7 @@ import { lancarProjetil } from './projeteis';
 import { alcanceSemArma, aoUsarSkill, basicoComVariacao, basicoDaVez, chaveDoBasico, consumirRiposta, contarBasico, ehBasico, fatorDaVelocidade, multiplosDaVez, preparaGiro, recargaDoBasicoPct } from './basico';
 import { lancarSolo } from './solos';
 import { animalDaSkill, aplicarForma, formaNada, transicaoDe } from './druida/formas';
+import { comumNoPrimordial, emPrimordial, fatoresDoPrimordial } from './druida/gigante';
 import { aoAgirEncarnado, encarnar } from './encarnacao';
 import { adiantarMiraPorSkill, consumirMira, miraCheia, temMira } from './mira';
 import { prepararTiroCheio } from './sintonia-arqueiro';
@@ -87,7 +88,7 @@ export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: H
   const perfil = perfilPara(ctx, ator, hab);
   const semMana = !!ator.classeSemMana && !!ctx.conteudo.classes.get(ator.bolsa?.classeId ?? ator.classeId ?? '')?.exclusivas.includes(hab.id);
   return {
-    custoMana: semMana ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100))),
+    custoMana: semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100))),
     custoVida: Math.max(0, Math.round(hab.custoVida * (1 + perfil.custoPct / 100))),
     semMana,
   };
@@ -204,7 +205,8 @@ export function iniciarAcao(
   if (!hab || hab.passiva) return recusar('sem_habilidade');
   // Marco 61 (12/12/2026, D-223): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
   // recarga); entrar e montar a quimera seguem como o golpe de entrada, e sem alvo ele só se transforma.
-  const animal = ultimate ? null : animalDaSkill(ctx, hab.id);
+  // 13/12/2026: na Forma Primordial a forma fica a do começo; a skill de classe só fere (e recarrega na hora).
+  const animal = ultimate || emPrimordial(ator) ? null : animalDaSkill(ctx, hab.id);
   const transicao = animal ? transicaoDe(ator, animal) : null;
   if (animal && (transicao === 'sair' || transicao === 'tirar')) {
     if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
@@ -303,7 +305,7 @@ export function iniciarAcao(
     const reducao = ehBasico(ator, hab.id) ? Math.min(75, bonusAtaqueBasico(ator, estado.tick).recargaPct + reducaoRecargaBasicoPct(ator.atributos, ctx.balance, perfilDestreza(ctx, ator)) * fatorDaVelocidade(ctx, ator) + velocidadeFrenesiPct(ctx, ator, estado.tick)) : 0;
     // Marco 39 (D-148): a cadência dos estilos acelera o básico (×1/(1 + cadência)).
     const cadencia = ehBasico(ator, hab.id) ? 1 + efeitosDeEstiloDe(ctx, ator).cadencia : 1;
-    const ms = (hab.recargaMs * (1 - reducao / 100) * (1 + perfil.recargaPct / 100) * (1 + recargaDoBasicoPct(ctx, ator, hab) / 100)) / cadencia;
+    const ms = (hab.recargaMs * (1 - reducao / 100) * (1 + perfil.recargaPct / 100) * (1 + recargaDoBasicoPct(ctx, ator, hab) / 100) * fatoresDoPrimordial(ctx, ator, hab).recarga) / cadencia;
     // 07/11/2026 (D-136): a skill com cargas acumula usos (combat/cargas.ts).
     registrarRecarga(estado, chave, ms, hab);
     if (hab.circulo) rearmarCirculo(estado, ctx, chave); // Marco 60 (D-215): o segundo aperto libera; a recarga cheia vem depois.
@@ -315,7 +317,8 @@ export function iniciarAcao(
   // Marco 40 (13/11/2026, D-163): o combo assinado que sai sem conjuração.
   // 14/11/2026 (D-171): o Arqueiro conjura as skills mais rápido (menos que o encadeio do guerreiro).
   // Marco 59 (06/12/2026, D-214): a ultimate conjura no tempo dela (o espetáculo tem no mínimo 2 s; nada o encurta).
-  const lancamentoTick = pressao === 'soltar' ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
+  // 13/12/2026: na Forma Primordial, as skills comuns saem na hora.
+  const lancamentoTick = pressao === 'soltar' || comumNoPrimordial(ctx, ator, hab) ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
     : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);

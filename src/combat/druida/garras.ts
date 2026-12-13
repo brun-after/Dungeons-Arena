@@ -36,9 +36,11 @@ export function curarAoBater(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   if (pct > 0) curar(estado, ctx, e, (dano * pct) / 100, saida);
 }
 
-/** A cura a cada troca de forma (entrar, montar a quimera, tirar uma parte ou voltar a humano). */
+/**
+ * A cura ao se transformar (entrar numa forma ou montar a quimera): `curaAoTrocarPct` da vida PERDIDA (13/12/2026).
+ */
 export function curarAoTrocar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
   if (!e.bolsa || !vivo(e)) return;
   const pct = ctx.balance.armas.garras.curaAoTrocarPct * fatorDaPassiva(ctx, e) * (1 + marcoDe(ctx, e, 'garrasCuraPct') / 100);
-  if (pct > 0) curar(estado, ctx, e, (e.hpMax * pct) / 100, saida);
+  if (pct > 0) curar(estado, ctx, e, ((e.hpMax - e.hp) * pct) / 100, saida);
 }
