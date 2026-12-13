@@ -104,11 +104,14 @@ describe('ajustes das classes (18/10/2026)', () => {
     aplicarImpacto(c.estado, c.ctx, c.alvo, { acaoId: 1, hab, indice: 0, fonte: { ...fonteDaHabilidade(c.j, c.ctx, 0, hab), bonusAtributo: 1000, d20Minimo: 20 } }, c.eventos);
     expect(c.j.hp).toBe(c.j.hpMax - 19);
   });
+  // Marco 61 (D-223): o Druida soma o bônus próprio (inteiro até o nível pleno, caindo até o alto) a tudo o que é dele.
   it('corte do Aventureiro vale só a partir do 20 e só para dano direto próprio', () => {
     const c = cena('aventureiro', 19); const hab = c.hab('explosao');
-    expect(multiplicadorDireto(c.ctx, c.j, hab, false)).toBe(1);
-    c.j.nivel = 20; expect(multiplicadorDireto(c.ctx, c.j, hab, false)).toBe(.95);
-    expect(multiplicadorDireto(c.ctx, c.j, c.hab('ataque_basico'), false)).toBe(1);
+    const a = c.ctx.balance.ajustesClasses.aventureiro, d = a.druida;
+    const proprio = (n: number) => 1 + (d.danoProprioPct + (d.danoProprioAltoPct - d.danoProprioPct) * Math.min(1, Math.max(0, (n - d.nivelPleno) / (d.nivelAlto - d.nivelPleno)))) / 100;
+    expect(multiplicadorDireto(c.ctx, c.j, hab, false)).toBeCloseTo(proprio(19));
+    c.j.nivel = 20; expect(multiplicadorDireto(c.ctx, c.j, hab, false)).toBeCloseTo(proprio(20) * a.danoMult);
+    expect(multiplicadorDireto(c.ctx, c.j, c.hab('ataque_basico'), false)).toBeCloseTo(proprio(20));
   });
   it('Arqueiro escolhe principal pela distância à mira e ID, preservando ordem', () => {
     const c = cena('arqueiro'); c.alvo.x = 6;

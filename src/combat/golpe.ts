@@ -2,7 +2,7 @@ import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
 import { danoRecebidoDaForma, defesaDaForma, ehGolpeDeForma } from './druida/formas';
-import { danoDoGigante, golpeDoGigante } from './druida/gigante';
+import { danoDoGigante, fatoresDoPrimordial, golpeDoGigante } from './druida/gigante';
 import { curarAoBater } from './druida/garras';
 import { dispararRessonancias } from './ressonancias';
 import { retirarVida } from './reserva-necromante';
@@ -154,7 +154,7 @@ export function aplicarImpacto(
   const { hab } = impacto;
   const atacante = buscarEntidade(estado, impacto.fonte.id);
   // D-223: a fera primordial (a ultimate do Druida) bate mais.
-  if (atacante?.giganteAteTick && hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoDoGigante(ctx, atacante, estado.tick) } };
+  if (atacante?.giganteAteTick && hab.formulaDano !== null) impacto = { ...impacto, fonte: { ...impacto.fonte, multDano: impacto.fonte.multDano * danoDoGigante(ctx, atacante, estado.tick) * fatoresDoPrimordial(ctx, atacante, hab).dano } };
   // Marco 40 (13/11/2026, D-164): o golpe de perto, do chão, não alcança quem voa.
   if (hab.formulaDano !== null && hab.politicaImpacto === 'contato' && noAr(alvo) && atacante && atacante !== alvo && !noAr(atacante)) {
     saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });

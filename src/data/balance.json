@@ -46,7 +46,7 @@
       "nivelCorte": 20,
       "danoMult": 0.95,
       "gritoDeFera": { "baseMs": 500, "porNivelMs": 100, "maxMs": 4000 },
-      "druida": { "duracao": { "formaMs": 12000, "quimeraMs": 10000 }, "danoProprioPct": 100, "danoProprioAltoPct": 30, "nivelPleno": 10, "nivelAlto": 20, "danoProprioPvpPct": 15, "danoEntradaPct": 100, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 } }
+      "druida": { "duracao": { "formaMs": 12000, "quimeraMs": 10000 }, "danoProprioPct": 100, "danoProprioAltoPct": 30, "nivelPleno": 10, "nivelAlto": 20, "danoProprioPvpPct": 15, "danoEntradaPct": 100, "quimera": { "doadorPct": 60, "danoRecebidoPct": 15 }, "primordial": { "curaPct": 35, "escudoMs": 10000, "danoComunsPct": 30, "recargaComunsPct": 50 } }
     },
     "arqueiro": {
       "secundariosMult": 1.15, "alcanceAndandoPct": 90, "alcanceSemMiraPct": 70, "conjuracaoMult": 0.9,
@@ -460,6 +460,7 @@
   },
   "metas": {
     "comuns": ["goblin", "esqueleto", "lobo", "cultista", "slime", "aranha"],
+    "emRevisao": ["ritmo:", "Mundo: covil", "invocação: fatia"],
     "comum": { "golpesMin": 3, "golpesMax": 5, "tempoMinS": 3.5, "tempoMaxS": 7 },
     "aguenta": { "golpesMin": 6, "golpesMax": 8 },
     "chefe": { "tempoMinS": 25, "tempoMaxS": 40, "nivelJogador": 2, "nivelChefe": 1 },
@@ -696,7 +697,7 @@
       "invocacaoDuracaoPct": 25,
       "arcoRecargaPct": 40, "curaAoBaterPct": 2
     },
-    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 4 },
+    "garras": { "curaAoBaterPct": 6, "curaAoTrocarPct": 20 },
     "aventureiro": { "descontoPergaminhoPct": 25, "sortePergaminhoPct": 50, "duracaoInvocacaoPct": 30, "danoBasicoPct": 10 }
   },
   "dominio": {

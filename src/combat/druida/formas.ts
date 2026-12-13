@@ -71,7 +71,7 @@ function prazo(estado: EstadoJogo, ctx: ContextoSimulacao, quimera: boolean): nu
 }
 
 /** `ate`: o novo prazo (undefined mantém o que restava). */
-function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[], ate?: number): void {
+function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: Animal | null, doador: Animal | null, saida: EventoSimulacao[], ate?: number, cura = false): void {
   const antes = corpoDe(e);
   e.formaCorpo = corpo;
   e.formaDoador = corpo ? doador : null;
@@ -80,7 +80,8 @@ function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: A
   if (corpo) e.formaUltima = corpo;
   e.formaDesdeTick = estado.tick;
   saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo, doador: e.formaDoador, antes });
-  curarAoTrocar(estado, ctx, e, saida);
+  // 13/12/2026: só se transformar cura (entrar e montar a quimera); sair e o fim do prazo não.
+  if (cura) curarAoTrocar(estado, ctx, e, saida);
 }
 
 /**
@@ -91,8 +92,8 @@ export function aplicarForma(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   const t = transicaoDe(e, a);
   const corpo = corpoDe(e);
   const doador = doadorDe(e);
-  if (t === 'entrar') mudar(estado, ctx, e, a, null, saida, prazo(estado, ctx, false));
-  else if (t === 'quimera') mudar(estado, ctx, e, corpo, a, saida, prazo(estado, ctx, true));
+  if (t === 'entrar') mudar(estado, ctx, e, a, null, saida, prazo(estado, ctx, false), true);
+  else if (t === 'quimera') mudar(estado, ctx, e, corpo, a, saida, prazo(estado, ctx, true), true);
   else if (t === 'sair') {
     mudar(estado, ctx, e, null, null, saida);
     recarregar(estado, ctx, e, a);
