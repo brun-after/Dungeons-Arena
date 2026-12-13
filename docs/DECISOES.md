@@ -6982,13 +6982,13 @@ deve pesar mais, com uma sobrecarga que descarrega num ataque elemental forte.
 
 **Decisão.**
 - **Sobrecarga (0 a 100%)** no Mago encarnado (`combat/sobrecarga.ts`): cada magia com dano do elemento encarnado (ou
-  de um dos dois da dupla) enche `ganhoMagiaPct` (20; com 25 a Descarga saía em 4 magias e o duelo de Mago contra Mago no Livre caía para 3,4 s, abaixo da meta de 6 s); a magia que troca de elemento enche `ganhoTrocaPct` (10) a mais.
+  de um dos dois da dupla) enche `ganhoMagiaPct` (15: com 25 a Descarga saía em 4 magias, o duelo de Mago contra Mago no Livre caía para 3,4 s e o comum, abaixo de 3,5 s); a magia que troca de elemento enche `ganhoTrocaPct` (5) a mais.
   Acaba junto com a encarnação. Campos soltos `sobrecarga` e `sobrecargaCheiaTick` na entidade, zerados com 0 e null
   (o patch da rede não leva chave apagada, como no D-223); viajam na bagagem e saem na transição de fase.
 - **Estágios** (`estagiosPct`: 34, 67, 100): o corpo é tomado aos poucos e os bônus crescem: fogo +5% de dano por
   estágio (até +20%), gelo +5% de redução (até 25%), raio +5% de velocidade (até 30%), e a lentidão da carga cai 5%
   por estágio (de 20% a 5%): mais tomado pelo elemento, mais o elemento o leva.
-- **Toque elemental**: a cada `toqueIntervaloMs` (0,5 s), quem está a `toqueRaio` (1) célula do Mago encarnado leva
+- **Toque elemental**: a cada `toqueIntervaloMs` (1 s), quem está a `toqueRaio` (1) célula do Mago encarnado leva
   `toqueBase + nível × toquePctNivel%` (mais 50% por estágio) e o estado de cada elemento da transformação (uma vez a cada `toqueEstadoMs`, 4 s, por alvo: renovado a cada toque, o chefe ficava preso nos estados e caía em 20 s, abaixo da meta); o Mago se
   cura em `toqueCuraPct` (100%) do dano causado. Substitui a queima do fogo em volta (D-089), que virou o caso do fogo.
 - **Descarga elemental**: cheia, o próximo ataque básico solta no alvo (ou na célula mirada) a skill interna
