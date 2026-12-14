@@ -75,7 +75,7 @@ export function armarAtor(acervo: AcervoEquipado, a: Portador, p: PedidoVivo, da
     const estilo = familia && ['colorida', 'medieval', 'arcana'].includes(familia) ? familia : p.pecas.corpo?.split('.')[1] ?? 'medieval';
     const selecao = p.acabamentos?.[lado === 'r' ? 'arma_principal' : 'arma_secundaria'] ?? estilo;
     texturaDoArremesso(imagemDoArremesso(id,selecao));
-    const modelo = armaIlustrada(acervo, id, selecao === 'simples' ? 'medieval' : selecao === 'meme' ? 'colorida' : selecao, arma.grau,true);
+    const modelo = armaIlustrada(acervo, id, selecao === 'simples' ? 'medieval' : selecao === 'meme' ? 'colorida' : selecao, arma.grau, true, arma.modelo);
     if (modelo) {
       modelo.name = id ?? arma.modelo;
       if (['falcoeiro','arpeu','chakram','duplo','shuriken','serrilhado','bumerangue'].includes(arma.modelo)) modelo.rotateY(0.96);

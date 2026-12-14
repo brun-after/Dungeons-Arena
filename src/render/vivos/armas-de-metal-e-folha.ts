@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Kit } from './armas3d';
+import { CORDA_EM_REPOUSO } from './corda-do-arco';
 
 // Secções em losango: cada face recebe a luz de forma distinta no giro do golpe.
 function laminaFacetada(k: Kit, forma: (t: number) => [number, number, number], material: THREE.Material): void {
@@ -87,6 +88,6 @@ export function arcoDeRamos(k: Kit): void {
     const broto=k.bola(0.014,k.enfeite(),0,lado*0.065,0);
     broto.scale.set(1.21,0.76,1.21);
   }
-  k.cil(0.002,-0.407,0.407,k.mat(0xbfb69b),-0.115);
+  k.cil(0.002,-0.407,0.407,k.mat(0xbfb69b),-0.115).name = CORDA_EM_REPOUSO;
   if(k.n>=3) k.bola(0.012,k.brilho(0x83ac70,0.28),0.014,0.095,0.015);
 }

@@ -24,6 +24,17 @@ export class AcervoEquipado {
     }
     return mat;
   }
+  /** 14/12/2026: o forro da capa, a mesma arte num tom mais escuro, com o vento do ator (forro-da-capa.ts). */
+  forro(id: string): THREE.MeshStandardMaterial {
+    const chave = 'forro:' + id;
+    let mat = this.materiais.get(chave);
+    if (!mat) {
+      mat = new THREE.MeshStandardMaterial({ map: this.textura(id) ?? null, color: 0x6e6862, roughness: 0.9, metalness: 0.02, side: THREE.DoubleSide });
+      mat.userData.vento = true;
+      this.materiais.set(chave, mat);
+    }
+    return mat;
+  }
   superficieDeCabeca(id: string): THREE.MeshStandardMaterial {
     const chave = 'painel:' + id;
     let material = this.materiais.get(chave);

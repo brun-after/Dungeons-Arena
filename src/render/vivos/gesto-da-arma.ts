@@ -1,6 +1,6 @@
 import { desenhoDeAljava, habilidadesDosInstrumentos, instrumentoDoDesenho, ehVariante } from '../../data/instrumentos';
 import type { Bone, Object3D } from 'three';
-import { puxarCorda } from './corda-do-arco';
+import { armarCorda, type FaseDoArco } from './corda-do-arco';
 import { armaPorBasico } from '../../data/basicos-do-arsenal';
 import type { PedidoVivo } from './palco-vivo';
 
@@ -130,8 +130,20 @@ export function animarEmpunhadura(extras: readonly Object3D[],p: PedidoVivo,ativ
     extra.visible=!(arremesso && tempo!==null && tempo>=soltura && tempo<soltura+150);
     const corda=extra.userData.corda as Object3D | undefined;
     if(corda) {
-      const puxada=tempo===null ? g?.preparo ?? p.fracao : tempo<soltura?0.72+0.28*tempo/soltura:null;
-      puxarCorda(corda,dispara && (p.estado==='golpeDisparo'||gestoDoPedido(p)?.[0]==='Pistol_Shoot')?puxada:null);
+      const atira=dispara && (p.estado==='golpeDisparo'||gestoDoPedido(p)?.[0]==='Pistol_Shoot');
+      armarCorda(corda,atira?faseDoArco(tempo,g?.preparo ?? p.fracao,soltura):null);
     }
   }
+}
+
+// 14/12/2026: o tiro em três tempos. No preparo, o primeiro terço encaixa a flecha (o braço vai à aljava, em
+// posarBracoDeApoio) e o resto puxa a corda; no tiro sem preparo, o mesmo cabe antes da soltura. Depois, o tremor.
+function faseDoArco(tempo: number | null, preparo: number, soltura: number): FaseDoArco {
+  const limite = (x: number) => Math.max(0, Math.min(1, x));
+  if (tempo === null) return { encaixe: limite(preparo / 0.3), puxada: limite((preparo - 0.3) / 0.7), soltaMs: null };
+  if (tempo < soltura) {
+    const t = tempo / soltura;
+    return { encaixe: limite(t / 0.35), puxada: limite((t - 0.35) / 0.65), soltaMs: null };
+  }
+  return { encaixe: 1, puxada: 1, soltaMs: tempo - soltura };
 }

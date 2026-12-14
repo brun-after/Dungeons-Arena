@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { anel, aoLongo, caixa, chifre, Corpo, esfera, grupoEm, nivelDe, seg, torno, V } from './sombrio-base';
 import { ventoso } from './skin-pano';
 import { assinaturaDosMembros } from './membros-assinatura';
+import { forroDaCapa } from './forro-da-capa';
 
 type Mat = THREE.Material;
 type Saida = THREE.Object3D[];
@@ -156,11 +157,12 @@ export function capa(c: Corpo, grau: number, l: LigaDaCapa): Saida {
   corpo.rotation.y = Math.PI;
   corpo.position.set(0, 0.1 - comprimento / 2, -0.04);
   g.add(corpo);
-  if (nivel === 2 && l.forro) {
-    const forro = new THREE.Mesh(geo.clone().scale(0.985, 1, 0.985), ventoso(l.forro));
-    forro.rotation.y = Math.PI;
-    forro.position.copy(corpo.position);
-    g.add(forro);
+  // 14/12/2026: toda capa tem forro e bainha (forro-da-capa.ts); sem forro próprio, o forro é o mesmo pano.
+  const { radialSegments, heightSegments } = geo.parameters;
+  for (const peca of forroDaCapa(geo, radialSegments, heightSegments, tecido, nivel === 2 && l.forro ? ventoso(l.forro) : tecido)) {
+    peca.rotation.y = Math.PI;
+    peca.position.copy(corpo.position);
+    g.add(peca);
   }
   if (l.capuzCaido) {
     const capuz = new THREE.Mesh(esfera(0.12, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), l.capuzCaido);
@@ -388,7 +390,7 @@ export function estola(c: Corpo, m: Mat, comprimento: number, saida: Saida): voi
   const pesc = c.p('neck_01');
   const g = grupoEm(c, pesc);
   for (const sx of [-1, 1]) {
-    const faixa = new THREE.Mesh(new THREE.PlaneGeometry(0.07, comprimento, 1, seg(8, 2)), m);
+    const faixa = new THREE.Mesh(new THREE.BoxGeometry(0.07, comprimento, 0.008, 1, seg(8, 2)), m); // 14/12/2026: com espessura
     faixa.position.set(sx * 0.07, -comprimento / 2 + 0.02, 0.14);
     faixa.rotation.x = -0.08;
     g.add(faixa);

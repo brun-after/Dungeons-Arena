@@ -52,13 +52,37 @@ function aro(g: THREE.Group, r: number, tubo: number, m: Mat, y: number, inclina
   g.add(a);
 }
 
+/**
+ * 14/12/2026: a placa curva que abraça o membro (meia casca), no lugar das caixas finas que pareciam tábuas soltas.
+ * `centro` é o ângulo do meio da placa (0 = a frente, +z; ±π/2 = os lados), `abertura` o quanto ela abraça.
+ */
+function casca(g: THREE.Group, m: Mat, r0: number, r1: number, altura: number, y: number, centro: number, abertura: number): void {
+  // só o grupo fica na fração do trecho (assinaturaDosMembros a converte); a placa e as bordas ficam em metros nele
+  const nivel = new THREE.Group();
+  nivel.position.y = y;
+  const placa = torno([[r0, -0.5], [(r0 + r1) / 2 * 1.04, 0], [r1, 0.5]], m, 20, abertura, centro - abertura / 2);
+  placa.scale.set(1, altura, 1);
+  nivel.add(placa);
+  // a borda grossa nas duas pontas da placa dá a espessura
+  for (const fim of [-0.5, 0.5]) {
+    const borda = anel(fim < 0 ? r0 : r1, 0.005, m, abertura), giro = new THREE.Group();
+    // o anel começa em +x e gira para +z; o torno mede a partir de +z para +x
+    borda.rotation.x = Math.PI / 2;
+    giro.rotation.y = centro + abertura / 2 - Math.PI / 2;
+    giro.position.y = fim * altura;
+    giro.add(borda);
+    nivel.add(giro);
+  }
+  g.add(nivel);
+}
+
 const DESENHOS: Readonly<Record<string, Desenho>> = {
   baluarte: (g, pe, membro, k, sx, m) => {
     if (membro === 'maos') {
       aro(g, 0.06 * k, 0.012, m.junta, 0.42);
       aro(g, 0.062 * k, 0.012, m.junta, 0.3);
     } else if (membro === 'pernas') {
-      g.add(caixa(0.03, 0.34 * k, 0.012, m.junta, 0, 0.1, 0.09));
+      casca(g, m.junta, 0.088, 0.092, 0.34 * k, 0.1, 0, 0.5);
       for (let i = 0; i < 3; i++) g.add(new THREE.Mesh(esfera(0.009, 8, 6), m.borda).translateY(-0.02 + i * 0.12).translateZ(0.097));
     } else {
       const biqueira = new THREE.Mesh(esfera(0.06 * k, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), m.junta);
@@ -86,7 +110,8 @@ const DESENHOS: Readonly<Record<string, Desenho>> = {
       g.add(sino);
       aro(g, 0.094 * k, 0.005, m.borda, 0.93);
     } else if (membro === 'pernas') {
-      g.add(caixa(0.075, 0.42 * k, 0.008, m.leve, 0, 0.5, 0.095), caixa(0.077, 0.018, 0.012, m.borda, 0, 0.3, 0.098), caixa(0.077, 0.018, 0.012, m.borda, 0, 0.72, 0.098));
+      casca(g, m.leve, 0.092, 0.098, 0.42 * k, 0.5, 0, 1.1);
+      for (const y of [0.3, 0.72]) casca(g, m.borda, 0.1, 0.1, 0.018, y, 0, 1.15);
     } else {
       const ponta = chifre(0.11 * k, 0.03, 1.6, m.leve, 8);
       ponta.position.set(0, 0.7, 0);
@@ -95,8 +120,7 @@ const DESENHOS: Readonly<Record<string, Desenho>> = {
   },
   espreita: (g, pe, membro, k, sx, m) => {
     if (membro === 'maos') {
-      const bracal = caixa(0.04, 0.46 * k, 0.07, camufla(), -sx * 0.05, 0.45, 0);
-      g.add(bracal);
+      casca(g, camufla(), 0.05 * k, 0.058 * k, 0.46, 0.45, -sx * Math.PI / 2, Math.PI * 1.1);
       for (let i = 0; i < 2; i++) aro(g, 0.055, 0.005, m.borda, 0.3 + i * 0.3);
     } else if (membro === 'pernas') {
       const bainha = caixa(0.035, 0.34 * k, 0.05, camufla(), sx * 0.1, 0.5, -0.02);
