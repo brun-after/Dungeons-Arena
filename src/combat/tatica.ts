@@ -108,7 +108,9 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
     if (!dono || !vivo(dono)) continue;
     for (const e of estado.entidades) {
       // Marco 40 (13/11/2026, D-164): o campo no chão não pega quem voa.
-      if (!vivo(e) || (c.tipo !== 'cura' && noAr(e)) || chebyshev(e, c) > c.raio || !(c.tipo === 'cura' ? podeAjudar(dono, e, ctx.modo) : podeFerir(dono, e, ctx.modo))) continue;
+      // 13/12/2026 (D-226): o chão amaldiçoado do círculo é redondo (pela posição do corpo, como o círculo).
+      const fora = c.tipo === 'amaldicoado' ? Math.hypot(e.px - c.x, e.py - c.y) > c.raio + 0.5 : chebyshev(e, c) > c.raio;
+      if (!vivo(e) || (c.tipo !== 'cura' && noAr(e)) || fora || !(c.tipo === 'cura' ? podeAjudar(dono, e, ctx.modo) : podeFerir(dono, e, ctx.modo))) continue;
       aplicarEfeito(estado, ctx, e, c.efeito, { id: dono.id, x: dono.x, y: dono.y, ...(c.habilidadeId && { habilidadeId: c.habilidadeId }) }, e, saida);
     }
   }

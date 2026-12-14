@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.92 · **Data:** 13/12/2026
+**Versão:** 1.93 · **Data:** 13/12/2026
 
 > **Histórico**
+> - **1.93 (13/12/2026)**: D-226, o chão amaldiçoado do círculo do Alquimista e o chão das skills de terreno com forma e animação do elemento, sem textura quadrada; junto, consertos: o lobo na conjuração da Forma Primordial, a barreira do acampamento contra tiros de fora, renascer dentro da dungeon e a preparação quase nula do Guerreiro.
 > - **1.92 (13/12/2026)**: D-225, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
 > - **1.91 (13/12/2026)**: D-224, a aura de ira do Guerreiro: o Frenesi segue enquanto há combate e acaba 1,5 s depois de sair; sem o círculo no chão, a ira é fumaça vermelha saindo do corpo, e o básico deixa rastro vermelho com fumaça.
 > - **1.90 (12/12/2026)**: D-223, o Druida no lugar do Aventureiro: sete formas animais, 42 quimeras humanoides por ordem, a Forma Primordial gigante, o apetrecho de garras e três movimentos fixos; o id `aventureiro` fica.
@@ -193,6 +194,7 @@ Registro de divergências e escolhas em relação a [`PROMPT-PROJETO-v4.0.md`](P
 como pede a Parte 0 da especificação. Cada entrada traz contexto, decisão, consequência e a versão em que entrou.
 
 ---
+
 
 ## D-001 · Hospedagem gratuita (v0.1, 13/10/2026)
 
@@ -6972,6 +6974,34 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-226 — O chão amaldiçoado do círculo e o chão das skills de terreno (13/12/2026)
+
+**Problema.** O círculo do Alquimista sumia no Liberar sem deixar marca, e os terrenos das skills (os campos táticos,
+a brasa da entrega) eram uma textura de cantos arredondados esticada no quadrado da área, enquanto a chuva ácida já
+desenhava uma poça de contorno próprio, com bolhas.
+
+**Decisão.**
+- O círculo **alimentado** deixa, ao liberar, o chão amaldiçoado pelo elemento dominante da mistura
+  (`combat/circulos/chao.ts`). É um campo tático do tipo `amaldicoado`, redondo, que pulsa o estado do elemento em quem
+  é hostil ao dono e pisa nele (`balance.circulosAlquimicos.chao.porElemento`: o fogo queima, o gelo resfria, as trevas
+  definham, o veneno envenena, a terra atola...). Dura de `minMs` a `maxMs` e o estado vai de `forcaVaziaPct` a
+  `forcaCheiaPct` % pela carga. O vazio, o neutro e o círculo da ultimate não deixam chão.
+- Todo chão de skill é desenhado por `render/chao-elemental.ts`: uma mancha irregular que respira e a vida do elemento
+  (chamas que tremem, pepitas de gelo que cintilam, fumaça roxa, bolhas, arcos, lama com pedrinhas, fagulhas douradas,
+  ondas, giros e fiapos). A `superficie-magica.ts` (a textura quadrada) saiu.
+
+**Consertos do mesmo PR.**
+- Durante a conjuração da ultimate, a skill de forma do Druida cai no "ocupado" (antes desfazia a forma no meio do
+  espetáculo e a fera despertava de novo).
+- A barreira do acampamento para o tiro de quem está fora dela e não é aliado, e o golpe dele não alcança quem está
+  dentro (`barreiraBarraTiro`, em `mundo/selos.ts`).
+- Morto numa masmorra, a tela da morte oferece renascer nela, no começo do andar (`renascer: 'dungeon'`).
+- A preparação das skills do Guerreiro fora da classe (as comuns e as de transmutação) tem o teto
+  `ajustesClasses.guerreiro.conjuracaoMaxMs` (250 ms): a fusão herda a preparação mais longa das partes, e a Passagem
+  do aço esperava demais (800 ms). As da classe (200 a 500 ms) ficam. Com 100 ms o simulador reprovava: o Guerreiro
+  matava os comuns rápido demais e o Comandante e o Baluarte focados venciam até 100% da dispersa no duelo; 250 ms
+  passa em todas as metas.
 
 ## D-225 — A sobrecarga do Mago: transformação, toque e Descarga elemental (13/12/2026)
 

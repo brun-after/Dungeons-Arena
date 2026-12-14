@@ -680,6 +680,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
   const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({
     save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), acampamentos: regioesAcampadas.map(id => ({ id, nome: nomeDaRegiao(id) })),
+    ...(ultimoLugar?.perigo === 'dungeon' && { dungeon: ultimoLugar.nome }),
   }));
   camada.querySelector('.cabecalho h1')?.remove();
   const mini = camada.querySelector<HTMLElement>('.minimapa');

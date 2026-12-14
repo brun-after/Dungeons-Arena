@@ -26,7 +26,8 @@
       "conjuraAndando": true,
       "lentidaoConjuracaoMult": 0.5,
       "encadeioMs": 1000,
-      "encadeioVelocidade": 2
+      "encadeioVelocidade": 2,
+      "conjuracaoMaxMs": 250
     },
     "mago": {
       "inicialPct": 35,
@@ -785,6 +786,21 @@
     "sustento": { "reducaoPct": 20, "curaVidaPerdidaPct": 3, "curaIntervaloMs": 500, "alimentaPeso": 0.5, "alimentaPorSegundo": 2 },
     "escudo": { "porCargaPct": 4, "duracaoMs": 5000 },
     "liberar": { "estadoSecundarioMs": 3000, "vazioPct": 25 },
+    "chao": {
+      "_doc": "13/12/2026 (D-226): o chão amaldiçoado que o círculo alimentado deixa ao liberar, pelo elemento dominante. Dura de minMs (pouca carga) a maxMs (cheio); o estado de cada elemento pega quem é hostil e pisa, a cada pulsoMs, com o valor e o pct de forcaVaziaPct a forcaCheiaPct %.",
+      "minMs": 3000, "maxMs": 12000, "pulsoMs": 1000, "forcaVaziaPct": 50, "forcaCheiaPct": 150,
+      "porElemento": {
+        "fogo": { "tipo": "queimando", "duracaoMs": 2000, "valor": 3 },
+        "gelo": { "tipo": "resfriado", "duracaoMs": 1500, "pct": 30 },
+        "raio": { "tipo": "eletrizado", "duracaoMs": 1500 },
+        "veneno": { "tipo": "envenenado", "duracaoMs": 3000, "valor": 2, "pct": 40 },
+        "psiquico": { "tipo": "exposto", "duracaoMs": 1500, "pct": 15 },
+        "terra": { "tipo": "atolado", "duracaoMs": 1500, "pct": 30 },
+        "trevas": { "tipo": "definhando", "duracaoMs": 1500, "pct": 20 },
+        "sagrado": { "tipo": "consagrado", "duracaoMs": 2000, "valor": 2 },
+        "vento": { "tipo": "arrastado", "duracaoMs": 1500, "pct": 20 }
+      }
+    },
     "espelho": { "espessuraInicial": 1, "gastoPorTiro": 0.5, "empurrao": 2 },
     "refracao": { "guardadosPorCarga": 3, "velocidadeRespingo": 12, "sobraPct": 15, "sobraMaxPct": 60 },
     "condensacao": { "porDosePct": 45 },

@@ -204,4 +204,22 @@ describe('formas do Druida (D-223)', () => {
     // Passou do prazo que a quimera tinha, e ela segue inteira enquanto o gigante dura.
     expect([j.formaCorpo, j.formaDoador]).toEqual(['lobo', 'urso']);
   });
+
+  // 13/12/2026: no meio do espetáculo da ultimate, a skill da forma atual não a desfaz (antes o lobo voltava a humano e
+  // despertava de novo por cima).
+  it('durante a conjuração da Forma Primordial a skill de forma não troca o corpo', () => {
+    const { ctx, j, tick, esperar, eventos } = cena();
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    esperar(40);
+    j.cargaUltimate = ctx.balance.ultimate.max;
+    tick({ t: 'usarUltimate' });
+    esperar(10);
+    eventos.length = 0;
+    tick({ t: 'usarHabilidade', id: 'forma_lobo', alvo: 'b' });
+    expect(j.formaCorpo).toBe('lobo');
+    expect(eventos.some((e) => e.t === 'formaMudou')).toBe(false);
+    esperar(150);
+    expect(j.formaCorpo).toBe('lobo');
+    expect(eventos.filter((e) => e.t === 'formaMudou')).toHaveLength(0);
+  });
 });

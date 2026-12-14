@@ -11,6 +11,7 @@ import { tiroPassaEntre } from '../world/relevo';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, novoId, type EstadoJogo, type Projetil } from '../core/estado';
+import { barreiraBarraTiro } from '../mundo/selos';
 import { ticksDe } from '../core/tempo';
 import { resolverHabilidade } from './compilar-habilidade';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -157,6 +158,11 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       antes = { x: cx, y: cy };
       // O bumerangue volta à mão por cima de tudo; a tabela quica.
       // D-194: a parábola no alto, a queda e a coluna passam por cima das paredes.
+      // 13/12/2026: a barreira do acampamento para o tiro de quem está fora dela (nem por cima ele entra).
+      if (ctx.modo.acampamento && estado.objetos.some((o) => o.protecao) && barreiraBarraTiro(estado, buscarEntidade(estado, p.donoId), p.x, p.y)) {
+        fim = 'parede';
+        break;
+      }
       if (p.var?.fase !== 'volta' && !passaPorCima(p) && (!atravessavelPorTiro(ctx.fase, cx, cy) || muralhaEm(estado, cx, cy) || subiuDemais)) {
         if (variacao && naParede(estado, ctx, p, variacao, ultimoPasso, saida)) {
           ultimoPasso = 0;

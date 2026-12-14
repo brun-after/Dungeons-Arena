@@ -176,6 +176,8 @@ export interface RegrasCirculos {
   ultimate: { diretaPct: number; duracaoMs: number; vazioPct: number; cheioPct: number; raioMaisCheio: number };
   /** O Artífice: quanto dura o elemento do frasco na arma dos aliados de dentro. */
   artifice: { armaMs: number };
+  /** 13/12/2026 (D-226): o chão amaldiçoado que o Liberar deixa (combat/circulos/chao.ts). */
+  chao: import('./chao').RegrasDoChao;
 }
 
 export function lerCirculo(l: Leitor, v: unknown): DefinicaoCirculo | undefined {
