@@ -97,7 +97,16 @@ jobs:
       - run: npm ci
 
       - name: Instalar Chromium do Playwright
-        run: npx playwright install --with-deps chromium
+        # 14/12/2026: o repositório da Microsoft no runner respondeu 403 e o apt derrubou a instalação; o Chromium não
+        # precisa dele. Sem essa fonte, e com até três tentativas, um tropeço da rede não reprova o PR.
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft*
+          for tentativa in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "Instalação do Chromium falhou (tentativa $tentativa); de novo em 20 s"
+            sleep 20
+          done
+          exit 1
 
       - name: Smoke de ponta a ponta
         run: npx playwright test --shard=${{ matrix.fatia }}/3

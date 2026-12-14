@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.96 · **Data:** 14/12/2026
+**Versão:** 1.97 · **Data:** 14/12/2026
 
 > **Histórico**
+> - **1.97 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
 > - **1.96 (14/12/2026)**: D-229, cada cidade abre os portões no seu dia (o portal leva também às fechadas, até o portão sul), a escolha de onde nascer ao entrar no jogo e o totem em páginas (a fila separada da inscrição).
 > - **1.95 (14/12/2026)**: D-228, o equipar automático do loot (ligado por padrão: veste a peça pega no lugar vazio ou se ela for melhor que a vestida, pela pontuação de `balance.coletaLoot.equiparAuto`) e o menu de loot revisto: grupos, faixa em níveis, números apagados quando não valem, resumo ao vivo e alvos de toque maiores.
 > - **1.94 (14/12/2026)**: D-227, os selos digitados de uma vez com o estoque do material, a saúde do acampamento junto do escudo atual, os acampamentos na escolha do personagem e o aviso da câmera afastada.
@@ -7092,6 +7093,14 @@ desenhava uma poça de contorno próprio, com bolhas.
 - Todo chão de skill é desenhado por `render/chao-elemental.ts`: uma mancha irregular que respira e a vida do elemento
   (chamas que tremem, pepitas de gelo que cintilam, fumaça roxa, bolhas, arcos, lama com pedrinhas, fagulhas douradas,
   ondas, giros e fiapos). A `superficie-magica.ts` (a textura quadrada) saiu.
+- 14/12/2026: com a cena 3D (D-221), o Pixi fica por cima do mundo, e a mancha dos campos ficava como um desenho 2D
+  sobre o mapa, os pés de quem pisava nela e as árvores. Nela, os campos táticos e o chão amaldiçoado vão para
+  `render/cena3d/chao-elemental3d.ts`: uma placa que segue o relevo, com o elemento feito em shader (as rachaduras em
+  brasa, a geada em facetas, a poça com bolhas, a fumaça roxa que gira...), escurecida pela noite com o que brilha
+  aceso, e o que sobe do chão (chamas, fumaça, neblina, fagulhas) numa malha de frente para a câmera, como a fumaça da
+  ira. As marcas das entregas (`estado.solos`: a chuva ácida, a brasa, a geada) entram na mesma camada, com a matéria
+  pelo elemento da skill (a runa vence; o físico vira terra); o Pixi guarda só o jorro curto da erupção. A cena 3D é o
+  padrão e a única que vale; `render/chao-elemental.ts` fica só para quem cai na cena 2D (sem placa de vídeo).
 
 **Consertos do mesmo PR.**
 - Durante a conjuração da ultimate, a skill de forma do Druida cai no "ocupado" (antes desfazia a forma no meio do

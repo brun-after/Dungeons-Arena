@@ -204,7 +204,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
   const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);
-  const entregaTela = new EntregaNaTela({ chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido, projecao: () => camera.projecaoAtual });
+  const entregaTela = new EntregaNaTela({ chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido, projecao: () => camera.projecaoAtual, no3d: () => !palco.terreno.visible });
   // Marco 40 (13/11/2026, D-164): o movimento da classe no corpo (voo alto, salto, corrida, montaria, névoa) e o que ele
   // deixa no mundo (a nuvem de escuridão, os símbolos de conjuração, a corda, a poeira e as rachaduras).
   const tiposDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.tipo] as const));
@@ -296,7 +296,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   // 08/11/2026 (D-138): os terrenos vivos (a água congelada, o vapor, os focos do Mundo).
   const terrenosVivos = new TerrenosVivosVisual(particulas);
   terrenosVivos.ligar(o.bus);
-  const combos = new CamadaCombosTaticos(palco.efeitos, () => camera.projecaoAtual, reduzido, () => qualidade().particulas === 0, 24, particulas, palco.entidades);
+  const combos = new CamadaCombosTaticos(palco.efeitos, () => camera.projecaoAtual, reduzido, () => qualidade().particulas === 0, 24, particulas, palco.entidades, () => !palco.terreno.visible);
   combos.ligar(o.bus, o.estado, () => performance.now());
   const luz = new CamadaLuz(palco.luz);
   // Marco 31 (31/10/2026, D-130): o escuro fora da luz. O exterior do Mundo é céu aberto (menos escuro).

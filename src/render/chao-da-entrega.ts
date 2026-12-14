@@ -37,6 +37,8 @@ interface Pecas {
   ar: Graphics;
   particulas: SistemaParticulas;
   projecao?: () => Projecao;
+  /** 14/12/2026 (D-226): a cena 3D desenha o chão (render/cena3d/chao-elemental3d.ts); aqui fica só o jorro da erupção. */
+  no3d?: () => boolean;
 }
 
 export class ChaoDaEntrega {
@@ -63,10 +65,13 @@ export class ChaoDaEntrega {
     const idade = reduzido ? Infinity : agoraMs - nasceu;
     const tempoVisual = reduzido ? 0 : agoraMs;
     const raio = 0.45 + s.raio;
+    const so3d = !!this.o.no3d?.();
     if (s.entrega === 'erupcao') {
-      this.erupcao(s, raio, elemento, cor, agoraMs, reduzido);
+      if (so3d) this.jorro(s, raio, elemento, cor, agoraMs, reduzido);
+      else this.erupcao(s, raio, elemento, cor, agoraMs, reduzido);
       return;
     }
+    if (so3d) return;
     switch (elemento) {
       case 'gelo':
         this.geada(s, raio, cor);
@@ -239,16 +244,24 @@ export class ChaoDaEntrega {
       g.moveTo(c.x + Math.cos(a)*margem,c.y + Math.sin(a)*margem).arc(c.x, c.y, margem, a, a + 1.4)
         .stroke({ width: 1.4, color: clarear(cor, 0.36), alpha: 0.53 });
     }
+    this.jorro(s, raio, elemento, cor, agoraMs, reduzido, true);
+  }
+
+  /** A cada pulso da erupção, a onda no chão (`comOnda`, só na cena 2D) e o jorro curto que sobe. */
+  private jorro(s: Solo, raio: number, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number, reduzido: boolean, comOnda = false): void {
+    const c = centroNoChao(this.o.projecao?.(), s.x, s.y);
+    const r = raio * CELULA_PX;
+    const g = this.o.chao;
     const p = this.pulso.get(s.id);
     if (!p || p.n !== s.pulsados) this.pulso.set(s.id, { n: s.pulsados, em: p ? agoraMs : -JORRO_MS });
     const desde = agoraMs - (this.pulso.get(s.id)?.em ?? -JORRO_MS);
     if (desde < 0 || desde > JORRO_MS) return;
     const k = reduzido ? 0.5 : desde / JORRO_MS;
     const onda = r * (0.2 + 0.8 * suave(k));
-    g.circle(c.x, c.y, onda).stroke({ width: 2.5 - 1.7*k, color: clarear(cor, 0.5), alpha: 0.67 * (1 - k) });
+    if (comOnda) g.circle(c.x, c.y, onda).stroke({ width: 2.5 - 1.7*k, color: clarear(cor, 0.5), alpha: 0.67 * (1 - k) });
     if (elemento === 'psiquico') {
       // Onda mental: um segundo front de pressão segue o primeiro, rente ao chão.
-      g.circle(c.x, c.y, onda * 0.76).stroke({ width: 1.2, color: cor, alpha: 0.55 * (1 - k) });
+      if (comOnda) g.circle(c.x, c.y, onda * 0.76).stroke({ width: 1.2, color: cor, alpha: 0.55 * (1 - k) });
       return;
     }
     for (let i = 0; i < 7; i++) {

@@ -18,6 +18,10 @@ import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Vivos3d } from './vivos3d';
 import { Placas3d } from './placas3d';
+import { areasDosCampos, ChaosElementais3d, type AreaNoChao3d } from './chao-elemental3d';
+import type { Solo } from '../../combat/solos';
+import type { MateriaDoChao } from '../chao-elemental';
+import { ehFungo } from '../bestiario-chao';
 
 const PRETO = new THREE.Color(0x030305);
 
@@ -31,6 +35,8 @@ export interface OpcoesCenaJogo3d {
   escalaSolo: number;
   sombras: boolean;
   quebraveis: ReadonlySet<string>;
+  /** 14/12/2026 (D-226): a matéria do chão que a entrega deixa (a chuva ácida, a brasa), pela skill do solo. */
+  materiaDoSolo?: (s: Solo) => MateriaDoChao | null;
 }
 
 export interface QuadroJogo3d {
@@ -64,6 +70,18 @@ export interface CenaJogo3d {
   destruir: () => void;
 }
 
+/** Os campos e as marcas das entregas (o fungo tem desenho próprio, de pé). */
+function areasDoChao(campos: Parameters<typeof areasDosCampos>[0], tick: number, solos: readonly Solo[], materia: OpcoesCenaJogo3d['materiaDoSolo']): AreaNoChao3d[] {
+  const areas = areasDosCampos(campos, tick);
+  if (!materia) return areas;
+  for (const s of solos) {
+    if (!s.entrega || ehFungo(s.habilidadeId)) continue;
+    const m = materia(s);
+    if (m) areas.push({ chave: `s${s.id}`, semente: s.id, x: s.x, y: s.y, raio: s.raio, materia: m, quadrada: false, faltaMs: Infinity });
+  }
+  return areas;
+}
+
 export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const palco = criarPalco3d(o.host, 1, true);
   palco.renderer.shadowMap.enabled = o.sombras;
@@ -75,6 +93,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const placas = new Placas3d(palco.cena, palco.camera, altura);
+  // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
+  const chaos = new ChaosElementais3d(palco.cena, altura);
   const vis = o.balance.visual.luz;
   const regioes = criarRegioes3d(palco.cena, { balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
   const luz = criarLuz3d(palco.cena, null, o.sombras);
@@ -117,6 +137,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
+      chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       palco.desenhar();
@@ -129,11 +150,12 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     contagem: () => {
       const info = palco.renderer.info;
       const r = regioes.contagem();
-      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem() };
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
       vivos.destruir();
       placas.destruir();
+      chaos.destruir();
       luz.destruir();
       palco.cena.remove(frente, frente.target);
       regioes.destruir();
