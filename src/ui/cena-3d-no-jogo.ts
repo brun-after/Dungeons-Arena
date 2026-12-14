@@ -8,6 +8,7 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { temaDaFase } from '../combat/clima';
+import { resolverHabilidade } from '../combat/compilar-habilidade';
 import type { Camera } from '../render/camera';
 import { criarCenaJogo3d, type CenaJogo3d } from '../render/cena3d/cena-jogo3d';
 import type { FonteDaRegiao } from '../render/cena3d/regioes3d';
@@ -87,7 +88,9 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
     gravarPreferencias({ ...lerPreferencias(), cena3dCelular: false });
     console.warn(`[cena 3D] desligada no celular: quadro mediano de ${Math.round(mediana)} ms; volta à cena 2D na próxima entrada`);
   };
-  const cena = criarCenaJogo3d({ host: m.host, balance: m.ctx.balance, regioes, projecao: () => m.camera.projecaoAtual, escalaSolo: m.escalaSolo, sombras, quebraveis: m.ctx.modo.objetosDeFase ? new Set(m.ctx.balance.quebraveis.tipos) : new Set<string>() });
+  const cena = criarCenaJogo3d({ host: m.host, balance: m.ctx.balance, regioes, projecao: () => m.camera.projecaoAtual, escalaSolo: m.escalaSolo, sombras, quebraveis: m.ctx.modo.objetosDeFase ? new Set(m.ctx.balance.quebraveis.tipos) : new Set<string>(),
+    // 14/12/2026 (D-226): o chão da entrega pelo elemento da skill (a runa vence); o físico vira terra.
+    materiaDoSolo: (s) => { const h = resolverHabilidade(m.ctx, s.chave); const e = h ? h.runa ?? h.elemento : null; return !e || e === 'fisico' ? 'terra' : e; } });
   // No desenvolvimento e nos benchmarks: a cena à mão no console (diagnóstico, contagens da medida).
   if (import.meta.env.DEV || location.search.includes('bench=')) (globalThis as { cena3dJogo?: CenaJogo3d }).cena3dJogo = cena;
   return {

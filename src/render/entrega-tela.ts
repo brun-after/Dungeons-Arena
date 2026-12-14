@@ -27,6 +27,8 @@ interface Opcoes {
   habilidades: (chave: string) => Habilidade | undefined;
   reduzido: () => boolean;
   projecao?: () => Projecao;
+  /** 14/12/2026 (D-226): a cena 3D desenha o chão das entregas. */
+  no3d?: () => boolean;
 }
 
 type Ponto = { x: number; y: number };

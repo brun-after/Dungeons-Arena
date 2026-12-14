@@ -18,7 +18,10 @@ import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Vivos3d } from './vivos3d';
 import { Placas3d } from './placas3d';
-import { ChaosElementais3d } from './chao-elemental3d';
+import { areasDosCampos, ChaosElementais3d, type AreaNoChao3d } from './chao-elemental3d';
+import type { Solo } from '../../combat/solos';
+import type { MateriaDoChao } from '../chao-elemental';
+import { ehFungo } from '../bestiario-chao';
 
 const PRETO = new THREE.Color(0x030305);
 
@@ -32,6 +35,8 @@ export interface OpcoesCenaJogo3d {
   escalaSolo: number;
   sombras: boolean;
   quebraveis: ReadonlySet<string>;
+  /** 14/12/2026 (D-226): a matéria do chão que a entrega deixa (a chuva ácida, a brasa), pela skill do solo. */
+  materiaDoSolo?: (s: Solo) => MateriaDoChao | null;
 }
 
 export interface QuadroJogo3d {
@@ -63,6 +68,18 @@ export interface CenaJogo3d {
   oculto: (x: number, y: number) => boolean;
   contagem: () => Record<string, number>;
   destruir: () => void;
+}
+
+/** Os campos e as marcas das entregas (o fungo tem desenho próprio, de pé). */
+function areasDoChao(campos: Parameters<typeof areasDosCampos>[0], tick: number, solos: readonly Solo[], materia: OpcoesCenaJogo3d['materiaDoSolo']): AreaNoChao3d[] {
+  const areas = areasDosCampos(campos, tick);
+  if (!materia) return areas;
+  for (const s of solos) {
+    if (!s.entrega || ehFungo(s.habilidadeId)) continue;
+    const m = materia(s);
+    if (m) areas.push({ chave: `s${s.id}`, semente: s.id, x: s.x, y: s.y, raio: s.raio, materia: m, quadrada: false, faltaMs: Infinity });
+  }
+  return areas;
 }
 
 export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
@@ -120,7 +137,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
-      chaos.quadro(q.estado.camposTaticos ?? [], q.estado.tick, q.agoraMs, q.escuro.nivel);
+      chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       palco.desenhar();
