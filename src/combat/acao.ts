@@ -323,7 +323,7 @@ export function iniciarAcao(
   // Marco 59 (06/12/2026, D-214): a ultimate conjura no tempo dela (o espetáculo tem no mínimo 2 s; nada o encurta).
   // 13/12/2026: na Forma Primordial, as skills comuns saem na hora.
   const lancamentoTick = pressao === 'soltar' || comumNoPrimordial(ctx, ator, hab) ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
-    : estado.tick + ticksDe((Math.min(hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)), ehBasico(ator, hab.id) ? Infinity : tetoDeConjuracao(ctx, ator)) + avisoExtra) / pressa);
+    : estado.tick + ticksDe((Math.min(hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)), ehBasico(ator, hab.id) ? Infinity : tetoDeConjuracao(ctx, ator, hab.id)) + avisoExtra) / pressa);
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.

@@ -27,7 +27,7 @@
       "lentidaoConjuracaoMult": 0.5,
       "encadeioMs": 1000,
       "encadeioVelocidade": 2,
-      "conjuracaoMaxMs": 100
+      "conjuracaoMaxMs": 250
     },
     "mago": {
       "inicialPct": 35,

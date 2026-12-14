@@ -6997,8 +6997,11 @@ desenhava uma poça de contorno próprio, com bolhas.
 - A barreira do acampamento para o tiro de quem está fora dela e não é aliado, e o golpe dele não alcança quem está
   dentro (`barreiraBarraTiro`, em `mundo/selos.ts`).
 - Morto numa masmorra, a tela da morte oferece renascer nela, no começo do andar (`renascer: 'dungeon'`).
-- A preparação das skills do Guerreiro tem o teto `ajustesClasses.guerreiro.conjuracaoMaxMs` (100 ms): a fusão herda
-  a preparação mais longa das partes, e a Passagem do aço esperava demais.
+- A preparação das skills do Guerreiro fora da classe (as comuns e as de transmutação) tem o teto
+  `ajustesClasses.guerreiro.conjuracaoMaxMs` (250 ms): a fusão herda a preparação mais longa das partes, e a Passagem
+  do aço esperava demais (800 ms). As da classe (200 a 500 ms) ficam. Com 100 ms o simulador reprovava: o Guerreiro
+  matava os comuns rápido demais e o Comandante e o Baluarte focados venciam até 100% da dispersa no duelo; 250 ms
+  passa em todas as metas.
 
 ## D-225 — A sobrecarga do Mago: transformação, toque e Descarga elemental (13/12/2026)
 

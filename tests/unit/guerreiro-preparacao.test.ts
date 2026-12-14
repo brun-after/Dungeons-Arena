@@ -1,5 +1,6 @@
-// 13/12/2026: a preparação das skills do Guerreiro é quase nada (o teto `ajustesClasses.guerreiro.conjuracaoMaxMs`),
-// também nas de transmutação, que herdam a preparação mais longa das partes; as outras classes seguem como eram.
+// 13/12/2026: a preparação das skills do Guerreiro fora da classe é quase nada (o teto
+// `ajustesClasses.guerreiro.conjuracaoMaxMs`), também nas de transmutação, que herdam a preparação mais longa das
+// partes; as da classe e as das outras classes seguem como eram.
 import { describe, expect, it } from 'vitest';
 import { iniciarAcao } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';

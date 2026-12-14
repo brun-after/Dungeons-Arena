@@ -46,7 +46,7 @@ export interface Balance {
       conjuraAndando: boolean; lentidaoConjuracaoMult: number;
       /** 08/11/2026 (D-141): a skill logo depois do básico (até `encadeioMs`) carrega `encadeioVelocidade` vezes mais rápido. */
       encadeioMs: number; encadeioVelocidade: number;
-      /** 13/12/2026: a preparação das skills do Guerreiro fica quase nada (a fusão herdava a mais longa das partes). */
+      /** 13/12/2026: a preparação das skills do Guerreiro fora da classe fica quase nada (a fusão herdava a mais longa das partes). */
       conjuracaoMaxMs: number };
     mago: { inicialPct: number; intermediarioPct: number; nivelIntermediario: number; fimIntermediario: number; nivelFinal: number; dardoInicioMult: number; dardoRecuperacaoNivel: number; dardoPlenoNivel: number; concentracaoAcertos: number; concentracaoJanelaMs: number; concentracaoExtraPct: number;
       /** Marco 22 (D-089): encarnação elemental. */
