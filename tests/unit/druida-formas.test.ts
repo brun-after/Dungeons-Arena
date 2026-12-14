@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { recargaRestante } from '../../src/combat/acao';
 import { ajustesDaForma, golpeDaForma, transicaoDe } from '../../src/combat/druida/formas';
 import { iniciarAcao } from '../../src/combat/acao';
+import { escalaDoGigante } from '../../src/combat/druida/gigante';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { lerComando } from '../../src/arena/protocolo';
 import { criarEstado } from '../../src/core/estado';
@@ -135,6 +136,27 @@ describe('formas do Druida (D-223)', () => {
     tick({ t: 'usarHabilidade', id: 'forma_urso' });
     expect(j.formaCorpo).toBeNull();
     expect(j.hp).toBe(antes);
+  });
+
+  // 13/12/2026: sem ninguém em volta (o Mundo calmo) ela também desperta; antes só saía se acertasse alguém.
+  it('a Forma Primordial desperta sem inimigo por perto', () => {
+    const { ctx, estado, j, tick, esperar } = cena();
+    estado.entidades = estado.entidades.filter((e) => e.id === 'j');
+    j.formaUltima = 'urso';
+    j.cargaUltimate = ctx.balance.ultimate.max;
+    tick({ t: 'usarUltimate' });
+    esperar(150);
+    expect(j.giganteAteTick ?? 0).toBeGreaterThan(estado.tick);
+    expect(j.formaCorpo).toBe('urso');
+  });
+
+  it('o tamanho do gigante cresce com o nível: 20% no 1, o tamanho cheio no fim', () => {
+    const { ctx } = cena();
+    const p = ctx.conteudo.druida.primordial;
+    expect(escalaDoGigante(ctx, { nivel: 1 })).toBeCloseTo(1.2);
+    expect(escalaDoGigante(ctx, { nivel: p.nivelEscalaMax })).toBeCloseTo(p.escala);
+    expect(escalaDoGigante(ctx, { nivel: 50 })).toBeGreaterThan(1.2);
+    expect(escalaDoGigante(ctx, { nivel: 50 })).toBeLessThan(p.escala);
   });
 
   it('a Forma Primordial cura a vida máxima, e o que passa vira escudo', () => {

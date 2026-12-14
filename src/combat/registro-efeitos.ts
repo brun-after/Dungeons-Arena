@@ -422,7 +422,8 @@ const DEFINICOES: Readonly<Record<TipoEfeito, Def>> = {
   explodir_ao_cair: { ...BASE, icone: 'explosao', cor: '#e67e22', positivo: true, campos: ['valor'], padrao: { duracaoMs: 4000, valor: 8, pct: 0 } },
   // D-161: quem está abaixo de `pct`% da vida foge de medo por `duracaoMs`.
   apavorar: instantaneo('caveira', '#6c3483', ['pct'], { duracaoMs: 1500, valor: 0, pct: 30 }, 'apavorar', false),
-  forma_primordial: instantaneo('coroa', '#7fae6a', [], { duracaoMs: 10000, valor: 0, pct: 0 }, 'forma_primordial', true),
+  // 13/12/2026: no lançamento, sobre quem conjura (antes só saía se a ultimate acertasse alguém em volta).
+  forma_primordial: { ...instantaneo('coroa', '#7fae6a', [], { duracaoMs: 10000, valor: 0, pct: 0 }, 'forma_primordial', true), aoLancar: true },
   grito_de_fera: { ...instantaneo('grito', '#c0392b', [], { duracaoMs: 0, valor: 0, pct: 0 }, 'grito_de_fera', false), exige: ['interno'] },
   levantar: instantaneo('cura', '#f7dc6f', ['valor', 'pct'], { duracaoMs: 0, valor: 3, pct: 30 }, 'levantar', true),
   vista_de_armadilha: positivo('olho', '#f0b27a', 8, [], { duracaoMs: 45_000, valor: 0, pct: 0 }, { revelaArmadilhas: true }),

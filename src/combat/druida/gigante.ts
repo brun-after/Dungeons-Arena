@@ -37,6 +37,13 @@ export function comumNoPrimordial(ctx: ContextoSimulacao, e: Entidade, hab: Habi
   return !classe?.exclusivas.includes(hab.id) && !ehBasico(e, hab.id);
 }
 
+/** O tamanho do gigante pelo nível (13/12/2026): `escalaMin` no 1, subindo reto até `escala` no `nivelEscalaMax`. */
+export function escalaDoGigante(ctx: ContextoSimulacao, e: Pick<Entidade, 'nivel'>): number {
+  const p = ctx.conteudo.druida.primordial;
+  const f = Math.min(1, Math.max(0, (e.nivel - 1) / (p.nivelEscalaMax - 1)));
+  return p.escalaMin + (p.escala - p.escalaMin) * f;
+}
+
 /** Os fatores da Forma Primordial nas skills comuns (1 fora dela). */
 export function fatoresDoPrimordial(ctx: ContextoSimulacao, e: Entidade, hab: Habilidade): { dano: number; recarga: number } {
   if (!comumNoPrimordial(ctx, e, hab)) return { dano: 1, recarga: 1 };
