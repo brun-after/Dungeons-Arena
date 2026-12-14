@@ -692,7 +692,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       ficha.acampamentos = acampamentosValidos(registro.ficha, this.coordenador.horaDoMundo());
     }
     // Marco 54 (D-207): no Mundo contínuo, entra-se na sala do atlas, ao lado da pedra da vila salva.
-    if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaInicial(ficha), comitiva: [], viagem: null, decorridoTicks: 0 };
+    if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaInicial(ficha, o.nascer), comitiva: [], viagem: null, decorridoTicks: 0 };
     if (this.mundo.idLugar !== `regiao:${ficha.vilaSalva}`) throw new ServerError(409, 'fora_da_vila_salva');
     return { slot, ficha, chegada: null, comitiva: [], viagem: null, decorridoTicks: 0 };
   }

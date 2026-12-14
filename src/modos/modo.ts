@@ -167,7 +167,13 @@ export interface ModoDeJogo {
   luzSoComTocha?: boolean;
   /** Marco 44 (15/11/2026, D-178): a lenha monta a fogueira de acampamento (no Mundo); ausente = não monta. */
   amanhecerTick?: number;
-  vilasFechadas?: boolean;
+  /**
+   * 14/12/2026 (D-229): as vilas (ids das regiões) de portões fechados hoje, postas pela sala do Mundo pelo calendário
+   * de cada cidade. Ausente = fora do Mundo (vale a noite, `vilaNoite.fechaDesde`).
+   */
+  vilasFechadas?: readonly string[];
+  /** 14/12/2026 (D-229): as vilas abertas hoje (o entregador leva ao banco se houver uma). */
+  vilasAbertas?: readonly string[];
   acampamento?: boolean;
   /** Marco 42 (D-176): o escuro da região agora (0 a 1), posto pela sala do Mundo a cada segundo (não vem dos dados). */
   escuro?: number;

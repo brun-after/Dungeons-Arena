@@ -4,6 +4,7 @@
 
 > **Histórico**
 > - **1.97 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
+> - **1.96 (14/12/2026)**: D-229, cada cidade abre os portões no seu dia (o portal leva também às fechadas, até o portão sul), a escolha de onde nascer ao entrar no jogo e o totem em páginas (a fila separada da inscrição).
 > - **1.95 (14/12/2026)**: D-228, o equipar automático do loot (ligado por padrão: veste a peça pega no lugar vazio ou se ela for melhor que a vestida, pela pontuação de `balance.coletaLoot.equiparAuto`) e o menu de loot revisto: grupos, faixa em níveis, números apagados quando não valem, resumo ao vivo e alvos de toque maiores.
 > - **1.94 (14/12/2026)**: D-227, os selos digitados de uma vez com o estoque do material, a saúde do acampamento junto do escudo atual, os acampamentos na escolha do personagem e o aviso da câmera afastada.
 > - **1.93 (13/12/2026)**: D-226, o chão amaldiçoado do círculo do Alquimista e o chão das skills de terreno com forma e animação do elemento, sem textura quadrada; junto, consertos: o lobo na conjuração da Forma Primordial, a barreira do acampamento contra tiros de fora, renascer dentro da dungeon e a preparação quase nula do Guerreiro.
@@ -6977,6 +6978,36 @@ Leste muda a faixa e o guia na hora, sem trocar de cena.
 
 **Fora (marco 56).** As escadas e os andares das masmorras. Também depois: soltar as regiões longe da memória do
 cliente (hoje ficam as 24, uns poucos MB) e apagar o caminho por região do servidor.
+
+## D-229 — Cidades em dias próprios, onde nascer ao entrar e o totem em páginas (14/12/2026)
+
+**Problema.** Todas as cidades fechavam juntas por dez dias e abriam juntas num (`calendarioDaVila`): por dez dias
+seguidos ninguém usava loja nem banco, mesmo andando o reino inteiro. Ao entrar no jogo o personagem nascia sempre
+na vila salva (ou no primeiro acampamento, com ela fechada), sem escolha. No totem, a fila vinha antes da inscrição:
+para inscrever, era preciso rolar a fila inteira.
+
+**Decisão.**
+- **Calendário por cidade** (`mundo/calendario-vilas.ts`, `balance.mundo.calendarioVilas`: período de 11 dias, 1
+  aberto). Dentro de cada território as vilas se espalham pelo período e cada território começa um dia depois: hoje,
+  Vila do Centro no dia 0 e Pedravale no 5; no Eclipse, os dias 1, 3, 6 e 9. A conta sai do relógio, igual no
+  servidor e no cliente. `modo.vilasFechadas` virou a lista das vilas fechadas hoje (e `vilasAbertas`, das abertas);
+  o refúgio da vila leva a `regiao`, e `portoesFechados(ctx, refugio)`/`vilaFechada(ctx, regiao)` respondem por vila.
+  O muro, a chegada no portão sul, a pedra de save e o desenho dos portões leem a vila de cada um. O entregador
+  vai ao banco se houver uma cidade aberta. O relógio diz as abertas hoje ou a próxima (o `title` lista todas).
+- **Portal até a fechada.** O portal de uma cidade aberta lista as abertas primeiro e marca as fechadas; a viagem
+  à fechada chega no portão sul, fora dos muros (`chegadaDaCidade`), sem loja nem banco.
+- **Onde nascer.** O cartão do personagem tem « Nascer em »: a cidade do centro, a última vila salva (se for outra)
+  ou um dos acampamentos. Vai no pedido de entrada (`nascer`); a sala do Mundo contínuo confere
+  (`chegadaInicial`) e, se a escolha não vale, cai no padrão de antes (a vila salva, ou o acampamento com ela
+  fechada). Vila fechada recebe no portão sul.
+- **O totem em páginas.** Abaixo do resumo (fogo, saúde, escudo), abas: « Fila de selos (n) », « Inscrever e
+  reforçar » e « Party » (só quando há). A página aberta fica entre um aviso e outro: depois de inscrever, segue nela.
+
+**Por quê assim.** O período e o dia aberto seguem os de antes, só desencontrados: cada cidade continua rara, e quem
+se desloca acha uma aberta em mais dias (6 de 11 hoje). A defasagem sai da ordem das vilas no reino, sem campo novo no
+JSON. A Pedra de retorno por abertura segue o período (`calendarioDaVila`).
+
+**Fora.** Fora do Mundo contínuo (as salas por região), a entrada segue na vila salva.
 
 ## D-228 — O equipar automático do loot e o menu de loot revisto (14/12/2026)
 

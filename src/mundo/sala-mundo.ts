@@ -471,14 +471,14 @@ export class SalaMundo extends SalaDeAcampamentos {
     const e = buscarEntidade(this.estado, entidadeId);
     if (!s || !p || !e) return;
     const regiao = this.regiaoDe(e);
-    if (tipo === 'pedra_save' && regiao?.vila && !this.ctx.modo.vilasFechadas) {
+    if (tipo === 'pedra_save' && regiao?.vila && !this.ctx.modo.vilasFechadas?.includes(regiao.id)) {
       p.ficha.vilaSalva = regiao.id;
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
       this.avisar(s, { tipo: 'salvo', vila: regiao.id });
     } else if (tipo === 'pedra_portal') {
       const destinos: DestinoDePortal[] = this.reino.regioes
         .filter((r) => r.vila && r.id !== regiao?.id && (p.ficha.descobertas.includes(`regiao:${r.id}`) || capitalDoAtlas(this.reino,r.id)))
-        .map((r) => ({ regiao: r.id, nome: `${territorioDoLugar(this.reino,r.id).nome} · ${r.vila?.nome ?? r.nome}`, custo: this.custoDoPortal(r, e) }));
+        .map((r) => ({ regiao: r.id, nome: `${territorioDoLugar(this.reino,r.id).nome} · ${r.vila?.nome ?? r.nome}`, custo: this.custoDoPortal(r, e), ...(this.ctx.modo.vilasFechadas?.includes(r.id) && { fechada: true }) })).sort((a, b) => Number(!!a.fechada) - Number(!!b.fechada)); // D-229: abertas primeiro
       const temPergaminho = e.bolsa?.mochila.some((m) => m.itemId === PERGAMINHO_RETORNO) ?? false;
       this.avisar(s, { tipo: 'portais', destinos, livreEm: p.ficha.portalLivreEm, temPergaminho });
     } else if (tipo === 'porta_estrutura' && regiao) {
