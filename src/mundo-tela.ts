@@ -1,5 +1,5 @@
 import { msDe } from './core/tempo';
-import { calendarioDaVila } from './mundo/ciclo';
+import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
 import capaSelecao from './assets/dungeons-portao.webp';
 import { normalizarCodigo } from './input/atalhos';
@@ -30,7 +30,7 @@ import { sairDaTelaCheia } from './plataforma/sessao-tela';
 import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
 import { SLOTS_DO_MUNDO } from './mundo/ficha-mundo';
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
-import { acampamentosCurto, blocoDeAcampamentos } from './ui/acampamentos-selecao';
+import { acampamentosCurto, blocoDeAcampamentos, escolhaDeNascimento } from './ui/acampamentos-selecao';
 import { mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
@@ -202,9 +202,8 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
       const resumo = document.createElement('p');
       resumo.className = 'resumo-slot';
       resumo.textContent = t('mundo.localDoPersonagem', { slot, vila: nomeDaVila(p.vilaSalva) });
-      const jogar = botao(t('mundo.jogar'), () => {
-        void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(p.vilaSalva), slot });
-      });
+      const nascer = escolhaDeNascimento(p, reino, nomeDaVila);
+      const jogar = botao(t('mundo.jogar'), () => { void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(p.vilaSalva), slot, nascer: nascer.valor() }); });
       jogar.setAttribute('aria-label', t('mundo.jogarRotulo', { nome: p.nome }));
       const excluir = botao(t('mundo.excluir'), () => {
         const d = dialogo(t('mundo.excluirTitulo', { nome: p.nome }));
@@ -240,7 +239,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
       excluir.setAttribute('aria-label', t('mundo.excluirTitulo', { nome: p.nome }));
       const acoes = document.createElement('div');
       acoes.className = 'acoes-slot';
-      acoes.append(jogar, excluir);
+      acoes.append(nascer.elemento, jogar, excluir);
       const ficha = document.createElement('details');
       ficha.className = 'mundo-ficha-selecionada';
       const abrirFicha = document.createElement('summary');
@@ -501,7 +500,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     agoraMs: () => Date.now(),
   });
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
-  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala);
+  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas });
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
   const extras = criarAcampamentosELoot({ ctx, reino, enviar: (a) => { enviarAcao(a); }, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
@@ -770,7 +769,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const id = eu.entidadeId ?? idLocal;
       const euNoQuadro = eu.previsto ? buscarEntidade(eu.previsto, id) : undefined;
       condutor.atualizar(eu.previsto, euNoQuadro, agoraMs());
-      ctx.modo.vilasFechadas = calendarioDaVila(horaDaSala(), ctx.balance.mundo.ciclo).fechada;
+      aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
       renascer.atualizar(!!euNoQuadro?.morto);
       if (noAtlas && euNoQuadro) noAtlas.seguir(euNoQuadro.x, euNoQuadro.y);
       const conectado = eu.conectado && !!(eu.previsto && buscarEntidade(eu.previsto, id));

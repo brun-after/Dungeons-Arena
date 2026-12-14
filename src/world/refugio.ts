@@ -17,6 +17,8 @@ export interface Refugio {
   y: number;
   raio: number;
   vila?: boolean;
+  /** 14/12/2026 (D-229): a região da vila (o calendário de cada cidade fecha os portões dela). */
+  regiao?: string;
 }
 
 export function raioDoMuro(raio: number, dx: number, dy: number): number {
@@ -37,7 +39,21 @@ export function emRefugio(fase: Fase, x: number, y: number): boolean {
  * Marco 44 (15/11/2026, D-178): à noite os portões da vila fecham e só a guarda deixa entrar: o monstro não segue
  * ninguém para dentro nem fere quem está lá, mesmo em combate (de dia, a regra de D-138 vale).
  */
-export const portoesFechados = (ctx: Pick<ContextoSimulacao, 'balance' | 'modo'>): boolean => ctx.modo.vilasFechadas ?? ((ctx.modo.noite ?? 0) >= ctx.balance.mundo.vilaNoite.fechaDesde);
+export const portoesFechados = (ctx: Pick<ContextoSimulacao, 'balance' | 'modo'>, r?: Refugio): boolean => {
+  // 14/12/2026 (D-229): com o calendário das cidades, cada vila fecha no seu dia (o refúgio sem vila segue a noite).
+  const fechadas = ctx.modo.vilasFechadas;
+  if (fechadas && r?.vila) return r.regiao !== undefined && fechadas.includes(r.regiao);
+  return (ctx.modo.noite ?? 0) >= ctx.balance.mundo.vilaNoite.fechaDesde;
+};
+
+/** 14/12/2026 (D-229): a vila desta região está de portões fechados hoje? (fora do Mundo, nunca). */
+export const vilaFechada = (ctx: Pick<ContextoSimulacao, 'modo'>, regiao: string | undefined): boolean => !!regiao && !!ctx.modo.vilasFechadas?.includes(regiao);
+
+/** O refúgio que cobre o ponto (o primeiro), se houver. */
+export function refugioEm(fase: Fase, x: number, y: number): Refugio | undefined {
+  for (const r of fase.refugios ?? []) if (Math.abs(x - r.x) <= r.raio && Math.abs(y - r.y) <= r.raio && Math.hypot(x - r.x, y - r.y) <= r.raio) return r;
+  return undefined;
+}
 
 /** Quem os refúgios barram: a IA que não é invocação (os monstros). */
 export const barradoNoRefugio = (e: Entidade): boolean => e.controlador === 'ia' && !e.invocacao;
@@ -63,7 +79,7 @@ export function refugioProtege(estado: Pick<EstadoJogo, 'tick'>, ctx: Pick<Conte
   if (!ctx.fase.refugios?.length) return false;
   const monstroNaVila = barradoNoRefugio(ator) && emRefugio(ctx.fase, alvo.x, alvo.y);
   const daVilaNoMonstro = barradoNoRefugio(alvo) && !barradoNoRefugio(ator) && emRefugio(ctx.fase, ator.x, ator.y) && !emRefugio(ctx.fase, alvo.x, alvo.y);
-  return (monstroNaVila && portoesFechados(ctx)) || ((monstroNaVila || daVilaNoMonstro) && !emCombateCom(estado, ctx, ator, alvo));
+  return (monstroNaVila && portoesFechados(ctx, refugioEm(ctx.fase, alvo.x, alvo.y))) || ((monstroNaVila || daVilaNoMonstro) && !emCombateCom(estado, ctx, ator, alvo));
 }
 
 /** O monstro pode pisar em (x, y)? Fora do refúgio, sim; dentro, se já está lá dentro (sai livre) ou se persegue o alvo com quem luta. */
@@ -74,7 +90,7 @@ export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulac
     if (Math.abs(r.x - x) > r.raio + 10 || Math.abs(r.y - y) > r.raio + 10) continue;
     const portao = pontoDoPortao(r);
     if (barradoNoRefugio(e) && Math.hypot(x - portao.x, y - portao.y) <= 8 && Math.hypot(x - portao.x, y - portao.y) <= Math.hypot(e.px - portao.x, e.py - portao.y)) return false;
-    if (ctx.modo.vilasFechadas) {
+    if (ctx.modo.vilasFechadas && r.regiao !== undefined && ctx.modo.vilasFechadas.includes(r.regiao)) {
       const distanciaAoMuro = (px: number, py: number) => Math.hypot(px - r.x, py - r.y) - raioDoMuro(r.raio - 0.5, px - r.x, py - r.y);
       const de = distanciaAoMuro(e.px, e.py), para = distanciaAoMuro(x, y);
       if (de >= -1.5 && para <= 1.5 && para < de) {
@@ -94,7 +110,7 @@ export function podePisarNoRefugio(estado: EstadoJogo, ctx: Pick<ContextoSimulac
   if (!barradoNoRefugio(e) || !emRefugio(ctx.fase, x, y) || emRefugio(ctx.fase, e.px, e.py)) return true;
   const alvoId = e.ia?.alvoId;
   const alvo = alvoId ? estado.entidades.find((o) => o.id === alvoId) : undefined;
-  return !!alvo && !portoesFechados(ctx) && emCombateCom(estado, ctx, e, alvo);
+  return !!alvo && !portoesFechados(ctx, refugioEm(ctx.fase, x, y)) && emCombateCom(estado, ctx, e, alvo);
 }
 
 

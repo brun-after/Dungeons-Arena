@@ -81,6 +81,8 @@ export interface PedidoDoMundo {
   criar?: { classeId: string; nome: string };
   bilhete?: string;
   instancia?: string | null;
+  /** 14/12/2026 (D-229): onde nascer ao entrar (`centro`, `vila` ou `acampamento:<região>`). */
+  nascer?: string;
 }
 
 /** Marco 53 (D-203): umas 5 min de tentativas, a reserva do Mundo no servidor (`mundo.reconexaoS`). */

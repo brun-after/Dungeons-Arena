@@ -12,6 +12,8 @@ import type { Perigo } from './reino';
 export interface DestinoDePortal {
   regiao: string;
   nome: string;
+  /** 14/12/2026 (D-229): a vila está de portões fechados hoje (a viagem chega no portão sul, fora dos muros). */
+  fechada?: boolean;
   /** Ouro da viagem (0 com o pergaminho de retorno na mochila não muda: quem tem o pergaminho escolhe gastá-lo). */
   custo: number;
 }

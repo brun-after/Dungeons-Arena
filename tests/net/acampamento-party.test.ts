@@ -157,12 +157,12 @@ describe('acampamento da party', () => {
     dono.acao({ a: 'entregador', invIds: [lenha.invId] });
     expect(dono.avisos().some(a => a.tipo === 'recusa' && a.motivo === 'sem_item')).toBe(true);
     bolsa.mochila.push({ invId: 'pg', itemId: 'pergaminho_entregador', ref: null, qtd: 2 });
-    // Com a cidade fechada, também não.
-    // (o calendário da sala vem do relógio; aqui só a bandeira, sem passar dias e vencer o acampamento)
-    s.ctx.modo.vilasFechadas = true;
+    // Com todas as cidades fechadas, também não (D-229: basta uma aberta).
+    // (o calendário da sala vem do relógio; aqui só a lista, sem passar dias e vencer o acampamento)
+    s.ctx.modo.vilasAbertas = [];
     dono.acao({ a: 'entregador', invIds: [lenha.invId] });
     expect(dono.avisos().some(a => a.tipo === 'recusa' && a.motivo === 'vila_fechada')).toBe(true);
-    s.ctx.modo.vilasFechadas = false;
+    s.ctx.modo.vilasAbertas = ['encosta_do_leste'];
     dono.acao({ a: 'entregador', invIds: [lenha.invId] });
     expect(dono.f.banco.itens).toMatchObject([{ itemId: 'lenha', qtd: 4 }]);
     expect(bau().map(i => i.itemId)).toEqual(['pocao_vida']);

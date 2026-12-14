@@ -18,6 +18,17 @@ export const textosMundo = {
   'mundo.acampamentos.semSelos': 'Sem selos',
   'mundo.acampamentos.bau': '{n} pilhas no baú',
   'mundo.acampamentos.vence': 'vence em {tempo}',
+  // 14/12/2026 (D-229): o calendário de cada cidade no relógio do Mundo.
+  'mundo.portoes.abertas': 'Portões abertos hoje: {nomes}',
+  'mundo.portoes.proxima': 'Próxima cidade aberta: {nome}, em {dias} dia(s)',
+  'mundo.portoes.linhaAberta': '{nome}: aberta hoje',
+  'mundo.portoes.linha': '{nome}: abre em {dias} dia(s)',
+  // 14/12/2026: onde nascer ao entrar no jogo.
+  'mundo.nascer.rotulo': 'Nascer em',
+  'mundo.nascer.centro': 'Cidade do centro ({nome})',
+  'mundo.nascer.vila': 'Última vila salva ({nome})',
+  'mundo.nascer.acampamento': 'Acampamento em {nome} ({estado})',
+  'mundo.nascer.fechada': 'portões fechados hoje, chega no portão sul',
   // 25/11/2026: onde renascer no Mundo (veio do pt-BR.ts, no limite de 800 linhas).
   'renascer.titulo': 'Onde você quer renascer?',
   'renascer.acampamento': 'No acampamento',
@@ -188,12 +199,16 @@ export const textosMundo = {
   'mundo.portalT.aberto': 'Portal aberto até {nome} por {s} s.',
 
   'mundo.portal.titulo': 'Portal',
-  'mundo.portal.texto': 'Viaje para uma vila que você já visitou.',
+  'mundo.portal.texto': 'Viaje para uma vila que você já visitou. Cada cidade abre os portões em dias diferentes: procure uma aberta para usar a loja e o banco.',
   'mundo.portal.vazio': 'Você ainda não descobriu outra vila. Explore o reino a pé.',
   'mundo.portal.ouro': '{nome}: {custo} de ouro',
   'mundo.portal.pergaminho': 'Usar pergaminho de retorno',
   'mundo.portal.recarga': 'O portal recarrega em {s} s (o pergaminho de retorno vale mesmo assim).',
   'mundo.portal.fechar': 'Fechar',
+  // 14/12/2026 (D-229): cada cidade abre no seu dia; o portal leva também às fechadas (até o portão sul).
+  'mundo.portal.aberta': 'aberta hoje',
+  'mundo.portal.fechada': 'fechada hoje',
+  'mundo.portal.fechadaDica': 'Os portões desta cidade estão fechados hoje: a viagem chega no portão sul, fora dos muros, sem loja nem banco.',
 
   'mundo.recusa.sem_ouro': 'Ouro insuficiente.',
   'mundo.recusa.portal_em_recarga': 'O portal ainda está recarregando.',

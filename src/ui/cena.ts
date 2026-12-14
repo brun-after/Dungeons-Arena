@@ -712,7 +712,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       mundo.desenhar(vista, j ? posicaoVisual : null, q.agoraMs, dtMs, reduzido);
       terreno.animar(q.agoraMs, reduzido);
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
-      objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios : undefined);
+      objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios?.filter((r) => ctx.modo.vilasFechadas?.includes(r.regiao ?? '') ?? false) : undefined);
       if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       const g0 = performance.now(); palco.renderizar();
       c3d?.quadro(estado, q.agoraMs, vista, grupo?.[0] ? { id: grupo[0].id, ...q.posicao(grupo[0]) } : j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro()); // D-221; 12/12/2026: cada painel da party

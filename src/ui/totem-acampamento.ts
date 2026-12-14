@@ -3,6 +3,8 @@
 // com o estado (ativo ou quando começa), quanto dura, a resistência e o nível que segura, e se move pelos botões
 // (topo, subir, descer, fim) ou arrastando. Apagar pede confirmação e diz se o material volta (só o que não
 // começou). Quem decide é a sala (`mexerNaFila`, em `mundo/selos.ts`); aqui só se emitem as intenções.
+// 14/12/2026: a fila, a inscrição e a party ficam em páginas (abas) separadas abaixo do resumo; antes era uma coluna
+// só, e para inscrever era preciso rolar a fila inteira.
 
 import type { ContextoSimulacao } from '../core/contexto';
 import { t, type ChaveTexto } from '../i18n';
@@ -20,8 +22,11 @@ type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
 type Opcao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['opcoes']>[number];
 type Categoria = 'neutra' | 'efeito' | 'ataque' | 'melhoria';
 const CATEGORIAS: readonly Categoria[] = ['neutra', 'efeito', 'ataque', 'melhoria'];
+export type PaginaDoTotem = 'fila' | 'inscrever' | 'party';
 
 export interface EstadoDoTotem {
+  /** 14/12/2026: a página aberta (a fila, a inscrição ou a party). */
+  pagina: PaginaDoTotem;
   categoria: Categoria;
   /** O selo cujo "apagar" espera a confirmação (`posição:tipo`). */
   confirmando: string | null;
@@ -41,7 +46,7 @@ export interface OpcoesDoTotem {
 }
 
 export function novoEstadoDoTotem(): EstadoDoTotem {
-  return { categoria: 'neutra', confirmando: null, party: { confirmando: null }, quantidades: new Map() };
+  return { pagina: 'fila', categoria: 'neutra', confirmando: null, party: { confirmando: null }, quantidades: new Map() };
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
@@ -178,7 +183,40 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const nome = gestao.mesclarConta;
     party.append(paragrafo(t('totem.mesclarContaDica', { nome })), botao(t('totem.mesclarConta'), () => { o.enviar({ a: 'acampamento', op: 'mesclar', nome: nome || '-' }); }));
   }
-  corpo.append(resumo, cabecalho, lista, subtitulo(t('totem.inscreverTitulo')), paragrafo(t('totem.inscreverDica')), abas, cartas, party);
+  // As páginas: só a escolhida fica à vista (o resumo fica sempre em cima).
+  const paginas: Record<PaginaDoTotem, HTMLElement> = {
+    fila: el('section', 'pagina-totem'),
+    inscrever: el('section', 'pagina-totem'),
+    party: el('section', 'pagina-totem'),
+  };
+  paginas.fila.append(cabecalho, lista);
+  paginas.inscrever.append(paragrafo(t('totem.inscreverDica')), abas, cartas);
+  paginas.party.append(party);
+  const temParty = party.childElementCount > 0;
+  const seletor = linhaDeAcoes();
+  seletor.classList.add('paginas-totem');
+  seletor.setAttribute('role', 'tablist');
+  const rotulos: Record<PaginaDoTotem, string> = {
+    fila: t('totem.pagina.fila', { n: fila.length }),
+    inscrever: t('totem.inscreverTitulo'),
+    party: t('totem.pagina.party'),
+  };
+  const abrir = (p: PaginaDoTotem) => {
+    ui.pagina = p;
+    for (const [chave, pagina] of Object.entries(paginas)) pagina.hidden = chave !== p;
+    for (const b of seletor.querySelectorAll('button')) {
+      b.setAttribute('aria-selected', String(b.dataset.chave === `pagina-${p}`));
+      b.setAttribute('aria-pressed', String(b.dataset.chave === `pagina-${p}`));
+    }
+  };
+  for (const p of ['fila', 'inscrever', 'party'] as const) {
+    if (p === 'party' && !temParty) continue;
+    const b = comChave(botao(rotulos[p], () => { abrir(p); }, false, 'aba-pagina-totem'), `pagina-${p}`);
+    b.setAttribute('role', 'tab');
+    seletor.append(b);
+  }
+  corpo.append(resumo, seletor, paginas.fila, paginas.inscrever, ...(temParty ? [paginas.party] : []));
+  abrir(ui.pagina === 'party' && !temParty ? 'fila' : ui.pagina);
 
   // Os relógios: a fogueira e os prazos da fila correm enquanto o painel está aberto.
   const contar = () => {

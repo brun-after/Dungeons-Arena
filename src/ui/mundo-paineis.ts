@@ -29,7 +29,8 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, a
     const ouro = document.createElement('button');
     ouro.type = 'button';
     ouro.className = 'botao-menu';
-    ouro.textContent = t('mundo.portal.ouro', { nome: destino.nome, custo: destino.custo });
+    ouro.textContent = t('mundo.portal.ouro', { nome: destino.nome, custo: destino.custo }) + ` · ${t(destino.fechada ? 'mundo.portal.fechada' : 'mundo.portal.aberta')}`;
+    if (destino.fechada) ouro.title = t('mundo.portal.fechadaDica');
     ouro.disabled = espera > 0;
     ouro.addEventListener('click', () => {
       d.fechar();

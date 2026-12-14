@@ -610,8 +610,8 @@ it('o escudo intercepta o invasor na borda e aceita um golpe de área por atacan
 
 it('a sentinela da vila reage ao portão no muro e deixa livre a aproximação externa', () => {
   const { estado, ctx, eu } = cena();
-  const vila = { x: 20, y: 20, raio: 20.5, vila: true };
-  const mundo = { ...ctx, modo: { ...ctx.modo, vilasFechadas: true }, fase: { ...ctx.fase, refugios: [vila] } };
+  const vila = { x: 20, y: 20, raio: 20.5, vila: true, regiao: 'v1' };
+  const mundo = { ...ctx, modo: { ...ctx.modo, vilasFechadas: ['v1'] }, fase: { ...ctx.fase, refugios: [vila] } };
   eu.px = vila.x;
   eu.py = vila.y + 21;
   expect(podePisarNoRefugio(estado, mundo, eu, eu.px, eu.py - 1)).toBe(true);
@@ -619,5 +619,5 @@ it('a sentinela da vila reage ao portão no muro e deixa livre a aproximação e
   eu.py = y + 1;
   expect(podePisarNoRefugio(estado, mundo, eu, eu.px, y)).toBe(false);
   expect(eu.impactoVila?.tick).toBe(estado.tick);
-  expect(podePisarNoRefugio(estado, { ...mundo, modo: { ...mundo.modo, vilasFechadas: false } }, eu, eu.px, y)).toBe(true);
+  expect(podePisarNoRefugio(estado, { ...mundo, modo: { ...mundo.modo, vilasFechadas: [] } }, eu, eu.px, y)).toBe(true);
 });

@@ -31,6 +31,9 @@ export const textosGestao = {
   'totem.devolve': 'Ainda não começou: 1 {material} volta para a mochila.',
   'totem.semDevolucao': 'Está ativo: o material não volta.',
   'totem.inscreverTitulo': 'Inscrever e reforçar',
+  // 14/12/2026: as páginas do totem (a fila e a inscrição separadas).
+  'totem.pagina.fila': 'Fila de selos ({n})',
+  'totem.pagina.party': 'Party',
   'totem.inscreverDica': 'Digite quantos inscrever: cada selo novo entra no fim da fila e dura um dia. O material sai primeiro da mochila e depois do baú do acampamento. Arraste as linhas ou use as setas para mudar a ordem.',
   'totem.categoria.neutra': 'Proteção',
   'totem.categoria.efeito': 'Auras',
