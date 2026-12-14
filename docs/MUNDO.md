@@ -342,7 +342,7 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 - **Relevo na tela.** O chão sobe de verdade (uma malha por célula), e os penhascos são faces de rocha. A vila assenta numa
   encosta suave.
 - **Cenário** (`data/mundo/cenario.json`, `world/composicao-cenario.ts`, `render/cenario-iso.ts`).
-  - As árvores crescem em talhões e mudam com a altitude.
+  - As árvores crescem em talhões e mudam com a altitude. O [guia da flora](FLORA.md) mostra as espécies, as variantes e o custo das malhas.
   - Os objetos da vila seguem a função do lugar: praça, casas, ofícios, cercados, estradas e margens.
   - Para gerar os sprites de novo: `npx tsx tools/objetos/render.ts --cenario [--so nome,nome]`.
 - **Tochas.** Postes e fogueiras têm modelo 3D e chama viva. A tocha carregada flutua à esquerda do personagem.

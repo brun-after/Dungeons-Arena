@@ -20,7 +20,8 @@ export const RECEITAS_CENARIO: Receita[] = [
   // As árvores e o que cresce no chão.
   ...serie('carvalho', 'carvalho', 4),
   ...serie('faia', 'faia', 3),
-  ...serie('outono', 'outono', 2),
+  ...serie('outono', 'outono', 3),
+  ...serie('salgueiro', 'salgueiro', 3),
   ...serie('pinheiro', 'pinheiro', 4),
   ...serie('pinheiro_neve', 'pinheiro_neve', 3),
   ...serie('morta', 'morta', 3),

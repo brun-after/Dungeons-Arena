@@ -1,33 +1,33 @@
 {
   "arbusto_1": {
-    "largura": 142,
-    "altura": 137,
-    "ancoraX": 63,
-    "ancoraY": 91
+    "largura": 156,
+    "altura": 144,
+    "ancoraX": 67.3,
+    "ancoraY": 100.2
   },
   "arbusto_2": {
-    "largura": 132,
-    "altura": 127,
-    "ancoraX": 65.4,
-    "ancoraY": 83.6
+    "largura": 135,
+    "altura": 133,
+    "ancoraX": 68.9,
+    "ancoraY": 95.4
   },
   "arbusto_3": {
-    "largura": 153,
-    "altura": 136,
-    "ancoraX": 74.5,
-    "ancoraY": 91.9
+    "largura": 139,
+    "altura": 130,
+    "ancoraX": 72.9,
+    "ancoraY": 88.3
   },
   "arbusto_seco_1": {
-    "largura": 129,
+    "largura": 130,
     "altura": 124,
-    "ancoraX": 57.3,
-    "ancoraY": 82.5
+    "ancoraX": 63.3,
+    "ancoraY": 85.1
   },
   "arbusto_seco_2": {
-    "largura": 119,
-    "altura": 114,
-    "ancoraX": 58.8,
-    "ancoraY": 75
+    "largura": 147,
+    "altura": 143,
+    "ancoraX": 66.7,
+    "ancoraY": 101.4
   },
   "armas": {
     "largura": 143,
@@ -108,28 +108,28 @@
     "ancoraY": 114.7
   },
   "carvalho_1": {
-    "largura": 301,
-    "altura": 404,
-    "ancoraX": 132,
-    "ancoraY": 330
+    "largura": 417,
+    "altura": 453,
+    "ancoraX": 204.5,
+    "ancoraY": 345
   },
   "carvalho_2": {
-    "largura": 273,
-    "altura": 362,
-    "ancoraX": 141.7,
-    "ancoraY": 288.2
+    "largura": 584,
+    "altura": 600,
+    "ancoraX": 269,
+    "ancoraY": 443.2
   },
   "carvalho_3": {
-    "largura": 289,
-    "altura": 384,
-    "ancoraX": 142.4,
-    "ancoraY": 313.6
+    "largura": 416,
+    "altura": 432,
+    "ancoraX": 201.8,
+    "ancoraY": 323.5
   },
   "carvalho_4": {
-    "largura": 286,
-    "altura": 408,
-    "ancoraX": 144.2,
-    "ancoraY": 330.1
+    "largura": 492,
+    "altura": 505,
+    "ancoraX": 260.9,
+    "ancoraY": 377.4
   },
   "cerca_1": {
     "largura": 112,
@@ -168,22 +168,22 @@
     "ancoraY": 134.3
   },
   "faia_1": {
-    "largura": 258,
-    "altura": 346,
-    "ancoraX": 113.2,
-    "ancoraY": 281.5
+    "largura": 367,
+    "altura": 469,
+    "ancoraX": 195.5,
+    "ancoraY": 365.6
   },
   "faia_2": {
-    "largura": 233,
-    "altura": 308,
-    "ancoraX": 120.8,
-    "ancoraY": 244.8
+    "largura": 381,
+    "altura": 488,
+    "ancoraX": 179.6,
+    "ancoraY": 387.4
   },
   "faia_3": {
-    "largura": 247,
-    "altura": 328,
-    "ancoraX": 121.8,
-    "ancoraY": 267.3
+    "largura": 341,
+    "altura": 443,
+    "ancoraX": 164.2,
+    "ancoraY": 352.9
   },
   "feno_1": {
     "largura": 95,
@@ -228,34 +228,40 @@
     "ancoraY": 94.4
   },
   "morta_1": {
-    "largura": 155,
-    "altura": 259,
-    "ancoraX": 85.3,
-    "ancoraY": 207.8
+    "largura": 220,
+    "altura": 306,
+    "ancoraX": 118,
+    "ancoraY": 257.4
   },
   "morta_2": {
-    "largura": 101,
-    "altura": 224,
-    "ancoraX": 67.6,
-    "ancoraY": 209.9
+    "largura": 207,
+    "altura": 292,
+    "ancoraX": 110.1,
+    "ancoraY": 236.9
   },
   "morta_3": {
-    "largura": 186,
-    "altura": 289,
-    "ancoraX": 99.3,
-    "ancoraY": 240.4
+    "largura": 229,
+    "altura": 339,
+    "ancoraX": 121.7,
+    "ancoraY": 267.4
   },
   "outono_1": {
-    "largura": 268,
-    "altura": 359,
-    "ancoraX": 117.5,
-    "ancoraY": 292.7
+    "largura": 408,
+    "altura": 472,
+    "ancoraX": 207.6,
+    "ancoraY": 364.7
   },
   "outono_2": {
-    "largura": 243,
-    "altura": 321,
-    "ancoraX": 126,
-    "ancoraY": 255.6
+    "largura": 329,
+    "altura": 407,
+    "ancoraX": 155.5,
+    "ancoraY": 312.6
+  },
+  "outono_3": {
+    "largura": 370,
+    "altura": 439,
+    "ancoraX": 160.8,
+    "ancoraY": 341.1
   },
   "pilar_quebrado": {
     "largura": 139,
@@ -270,46 +276,46 @@
     "ancoraY": 85.7
   },
   "pinheiro_1": {
-    "largura": 253,
-    "altura": 361,
-    "ancoraX": 127,
-    "ancoraY": 293.6
+    "largura": 289,
+    "altura": 426,
+    "ancoraX": 145,
+    "ancoraY": 331.1
   },
   "pinheiro_2": {
-    "largura": 227,
-    "altura": 324,
-    "ancoraX": 115,
-    "ancoraY": 264.5
+    "largura": 317,
+    "altura": 438,
+    "ancoraX": 155,
+    "ancoraY": 351.1
   },
   "pinheiro_3": {
-    "largura": 246,
-    "altura": 356,
-    "ancoraX": 121.5,
-    "ancoraY": 290.4
+    "largura": 298,
+    "altura": 427,
+    "ancoraX": 149.6,
+    "ancoraY": 342.3
   },
   "pinheiro_4": {
-    "largura": 259,
-    "altura": 370,
-    "ancoraX": 130.1,
-    "ancoraY": 302.6
+    "largura": 324,
+    "altura": 487,
+    "ancoraX": 166,
+    "ancoraY": 365.9
   },
   "pinheiro_neve_1": {
-    "largura": 235,
-    "altura": 335,
-    "ancoraX": 118.1,
-    "ancoraY": 272.4
+    "largura": 323,
+    "altura": 444,
+    "ancoraX": 173.6,
+    "ancoraY": 345.8
   },
   "pinheiro_neve_2": {
-    "largura": 212,
-    "altura": 302,
-    "ancoraX": 107.2,
-    "ancoraY": 245.9
+    "largura": 314,
+    "altura": 405,
+    "ancoraX": 157.7,
+    "ancoraY": 321.6
   },
   "pinheiro_neve_3": {
-    "largura": 229,
-    "altura": 331,
-    "ancoraX": 113,
-    "ancoraY": 269.6
+    "largura": 273,
+    "altura": 422,
+    "ancoraX": 134.5,
+    "ancoraY": 330.1
   },
   "placa": {
     "largura": 76,
@@ -460,6 +466,24 @@
     "altura": 117,
     "ancoraX": 40.8,
     "ancoraY": 69.3
+  },
+  "salgueiro_1": {
+    "largura": 357,
+    "altura": 410,
+    "ancoraX": 172,
+    "ancoraY": 326.2
+  },
+  "salgueiro_2": {
+    "largura": 391,
+    "altura": 427,
+    "ancoraX": 195.9,
+    "ancoraY": 312.9
+  },
+  "salgueiro_3": {
+    "largura": 458,
+    "altura": 498,
+    "ancoraX": 248.8,
+    "ancoraY": 379.9
   },
   "toco": {
     "largura": 64,

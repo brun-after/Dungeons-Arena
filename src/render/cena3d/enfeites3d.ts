@@ -4,12 +4,10 @@
 // continuam na cena 2D, por cima (render/decoracao-iso.ts pula os que vêm para cá).
 
 import * as THREE from 'three';
-import CATALOGO from '../../assets/objetos/catalogo.json';
 import { ehDecoracaoDeParede } from '../../world/decoracao';
-import type { Fase } from '../../world/fase';
 import type { Tema } from '../../world/temas';
-import { itensEmPe } from '../decoracao-iso';
-import { ehObjeto3d } from '../objetos-3d';
+import type { itensEmPe } from '../decoracao-iso';
+import { CATALOGO_OBJETOS, ehObjeto3d } from '../objetos-3d';
 
 const URLS = import.meta.glob<string>('../../assets/objetos/*.webp', { eager: true, query: '?url', import: 'default' });
 /** As imagens são renderizadas a 96 px por célula. */
@@ -19,10 +17,10 @@ export interface Enfeites3d {
   destruir: () => void;
 }
 
-export function criarEnfeites3d(pai: THREE.Object3D, fase: Fase, tema: Tema | null, pular: ReadonlySet<string>, altura: (x: number, y: number) => number): Enfeites3d | null {
+export function criarEnfeites3d(pai: THREE.Object3D, itensPorDiagonal: ReturnType<typeof itensEmPe>, tema: Tema | null, altura: (x: number, y: number) => number): Enfeites3d | null {
   const pilar = tema?.pilar ?? 'coluna';
   const pontos: { nome: string; x: number; y: number }[] = [];
-  for (const itens of itensEmPe(fase, tema, pular).values()) {
+  for (const itens of itensPorDiagonal.values()) {
     for (const it of itens) {
       if (it.tipo === 'pilar') {
         if (ehObjeto3d(pilar)) pontos.push({ nome: pilar, x: it.x, y: it.y });
@@ -46,7 +44,7 @@ export function criarEnfeites3d(pai: THREE.Object3D, fase: Fase, tema: Tema | nu
       mat = new THREE.SpriteMaterial({ map: t, alphaTest: 0.4 });
       materiais.set(p.nome, mat);
     }
-    const c = CATALOGO[p.nome];
+    const c = CATALOGO_OBJETOS[p.nome];
     const s = new THREE.Sprite(mat);
     s.center.set(c.ancoraX / c.largura, 1 - c.ancoraY / c.altura);
     s.scale.set(c.largura / PX_POR_UNIDADE, c.altura / PX_POR_UNIDADE, 1);

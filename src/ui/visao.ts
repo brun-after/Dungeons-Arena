@@ -90,7 +90,6 @@ export function montarVisao(o: OpcoesVisao): ControleVisao {
     cenario?.destruir();
     const no2d = iso && !o.mundo3d;
     paredes = no2d ? criarParedes(p) : null;
-    cenario = no2d ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, fase.cenario ?? [], o.camuflagem) : null;
     penhascos = no2d ? criarPenhascosIso(palco.entidades, fase, p) : null;
     escadarias = iso ? criarEscadariasIso(palco.entidades, fase, p) : null;
     descidas = no2d ? criarDescidasIso(palco.entidades, fase, p) : null; // D-221: a 3D tem as peças
@@ -100,6 +99,7 @@ export function montarVisao(o: OpcoesVisao): ControleVisao {
     // Marco 29 (D-128): as fachadas altas das estruturas do Mundo.
     estruturas = no2d ? criarEstruturasIso(palco.entidades, fase, p, pedra) : null;
     enfeites = iso ? criarDecoracaoIso(palco.entidades, fase, o.tema ?? null, p, o.quebraveis, o.pintor ?? null, o.modelos3d ?? null, o.mundo3d) : null;
+    cenario = no2d ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, enfeites?.pecas ?? [], o.camuflagem) : null;
     o.terreno?.definirVisao(iso);
     document.body.dataset.visao = p.visao;
   };

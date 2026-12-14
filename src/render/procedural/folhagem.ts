@@ -1,193 +1,181 @@
-// A folhagem das árvores do cenário (marco 43, 15/11/2026, D-177). A copa de um icosaedro grande com facetas deixava
-// ver os polígonos; aqui ela é feita como se lê uma copa de longe: dezenas de tufos pequenos de sombreado suave,
-// espalhados em duas ou três massas, mais escuros por dentro (a luz não entra) e mais claros onde a luz do alto à
-// esquerda bate, com um pouco de variação de tom de tufo para tufo. O pinheiro tem saias de galhos com a borda
-// serrilhada e caída (as pontas dos ramos), também suaves. Todo o detalhe fica na imagem pré-renderizada: o jogo
-// continua desenhando um sprite do mesmo tamanho. Roda na ferramenta (tools/objetos) e, desde 09/12/2026 (D-220),
-// na cena 3D do protótipo (render/cena3d/cenario3d.ts).
+// Flora do Mundo. O gerador 2D e o cenário instanciado usam exatamente a mesma malha.
+// As medidas são frações da altura adulta, salvo as cores e os ângulos. Ver docs/FLORA.md.
+import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { AGULHA, atlasFlora, CASCA, FOLHA, PENDENTE } from './atlas-flora';
 
-import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+type Sorteio = () => number;
+const VOLTA = Math.PI * 2;
+const ANGULO_AUREO = 2.399963;
+const cima = new Vector3(0, 1, 0);
+const radial = (a: number, d: number, y: number) => new Vector3(Math.cos(a) * d, y, Math.sin(a) * d);
 
-/** A luz que bate na copa (a mesma direção da luz-chave de pagina.ts: do alto, à esquerda e um pouco à frente). */
-const LUZ = new THREE.Vector3(-0.55, 0.8, 0.35).normalize();
-
-export interface Massa {
-  centro: THREE.Vector3;
-  /** Os raios do elipsoide (x, y, z). */
-  raio: THREE.Vector3;
+let material: MeshStandardMaterial | undefined;
+function materialFlora(r: Sorteio): MeshStandardMaterial {
+  material ??= new MeshStandardMaterial({ map: atlasFlora(r), vertexColors: true, alphaTest: 0.34, shadowSide: DoubleSide, roughness: 1 });
+  return material;
 }
 
-export interface CoresDaFolha {
-  folha: number;
-  topo: number;
-  /** Quanto o miolo escurece (0 a 1). */
-  miolo?: number;
-  /** A variação de tom entre os tufos (0 a 1). */
-  variar?: number;
-}
+/** Uma malha indexada por variante. A casca ocupa o quadrante opaco do mesmo atlas das folhas. */
+class Ramos {
+  private posicoes: number[] = [];
+  private normais: number[] = [];
+  private cores: number[] = [];
+  private uv: number[] = [];
+  private indices: number[] = [];
 
-/**
- * 09/12/2026 (D-220): a subdivisão de cada tufo (2 na ferramenta: 320 triângulos por tufo; a copa de um carvalho
- * passava de 50 mil). A cena 3D em tempo real pede 0 (20 triângulos): a silhueta continua recortada pelos tufos.
- */
-let subdivisaoDoTufo = 2;
-export function definirDetalheDaFolhagem(subdivisao: number): void {
-  subdivisaoDoTufo = Math.max(0, Math.min(3, Math.round(subdivisao)));
-}
-
-function materialSuave(): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: false, roughness: 1, metalness: 0, side: THREE.DoubleSide });
-}
-
-/** Ruído suave por direção (soma de senos), para a superfície do tufo ondular sem facetas grandes. */
-function ondular(geo: THREE.BufferGeometry, forca: number, r: () => number): void {
-  const pos = geo.getAttribute('position');
-  const f = Array.from({ length: 5 }, () => [r() * 9 + 4, r() * Math.PI * 2] as const);
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const d = v.clone().normalize();
-    let n = 0;
-    for (const [freq, fase] of f) n += Math.sin(d.x * freq + fase) * Math.sin(d.y * freq + fase * 1.7) * Math.sin(d.z * freq + fase * 0.6);
-    v.multiplyScalar(1 + (n / f.length) * forca);
-    pos.setXYZ(i, v.x, v.y, v.z);
+  private vertice(p: Vector3, n: Vector3, cor: Color, tipo: number, u: number, v: number): void {
+    this.posicoes.push(p.x, p.y, p.z);
+    this.normais.push(n.x, n.y, n.z);
+    this.cores.push(cor.r, cor.g, cor.b);
+    this.uv.push((tipo % 2 + 0.02 + u * 0.96) / 2, (Math.floor(tipo / 2) + 0.02 + v * 0.96) / 2);
   }
-}
 
-/**
- * Pinta os vértices de um tufo: o miolo escuro (pela distância ao centro da massa), a luz pela direção da superfície,
- * o tom do topo onde a superfície olha para cima, e o desvio de tom deste tufo.
- */
-function pintarTufo(geo: THREE.BufferGeometry, massa: Massa, cores: CoresDaFolha, desvio: THREE.Color): void {
-  const pos = geo.getAttribute('position');
-  const nor = geo.getAttribute('normal');
-  const dados = new Float32Array(pos.count * 3);
-  const p = new THREE.Vector3();
-  const n = new THREE.Vector3();
-  const base = new THREE.Color(cores.folha);
-  const topo = new THREE.Color(cores.topo);
-  const c = new THREE.Color();
-  const miolo = cores.miolo ?? 0.55;
-  for (let i = 0; i < pos.count; i++) {
-    p.fromBufferAttribute(pos, i).sub(massa.centro);
-    n.fromBufferAttribute(nor, i);
-    // 0 no centro da massa, 1 na casca.
-    const fundo = Math.min(1, Math.hypot(p.x / massa.raio.x, p.y / massa.raio.y, p.z / massa.raio.z));
-    const luz = Math.max(0, n.dot(LUZ));
-    c.copy(base).lerp(topo, Math.min(1, Math.max(0, n.y * 0.7 + luz * 0.4 - 0.25)));
-    c.multiply(desvio);
-    c.multiplyScalar((1 - miolo) + miolo * fundo * fundo);
-    dados.set([c.r, c.g, c.b], i * 3);
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(dados, 3));
-}
-
-/**
- * O truque da folhagem estilizada: a normal de cada tufo é puxada para a da copa (a direção a partir do centro da
- * massa). A luz passa a cair sobre a copa como um volume só e macio (sem o cacho de uvas de bolas acesas uma a uma),
- * e a silhueta continua recortada pelos tufos.
- */
-function puxarNormais(geo: THREE.BufferGeometry, massa: Massa, quanto: number): void {
-  const pos = geo.getAttribute('position');
-  const nor = geo.getAttribute('normal');
-  const p = new THREE.Vector3();
-  const n = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    p.fromBufferAttribute(pos, i).sub(massa.centro);
-    p.set(p.x / massa.raio.x, p.y / massa.raio.y, p.z / massa.raio.z).normalize();
-    n.fromBufferAttribute(nor, i).lerp(p, quanto).normalize();
-    nor.setXYZ(i, n.x, n.y, n.z);
-  }
-}
-
-/** O desvio de tom de um tufo: um pouco mais claro ou escuro, um pouco mais amarelo ou azulado. */
-function desvioDoTufo(r: () => number, variar: number): THREE.Color {
-  const v = 1 + (r() - 0.5) * variar;
-  const quente = (r() - 0.5) * variar * 0.6;
-  return new THREE.Color(v * (1 + quente), v, v * (1 - quente));
-}
-
-/**
- * A copa em tufos: `porMassa` tufos em cada massa, mais na casca que no miolo (o miolo não se vê), do tamanho de
- * `tamanho` (fração do raio da massa). Devolve uma malha só (as geometrias juntas).
- */
-export function copaEmTufos(r: () => number, massas: readonly Massa[], cores: CoresDaFolha, porMassa = 26, tamanho = 0.34): THREE.Mesh {
-  const geos: THREE.BufferGeometry[] = [];
-  for (const m of massas) {
-    const raioMedio = (m.raio.x + m.raio.y + m.raio.z) / 3;
-    for (let i = 0; i < porMassa; i++) {
-      // Um ponto do elipsoide, puxado para a casca.
-      const t = r() * Math.PI * 2;
-      const u = r() * 2 - 1;
-      const s = Math.sqrt(1 - u * u);
-      const casca = 0.45 + 0.55 * Math.sqrt(r());
-      const centro = new THREE.Vector3(Math.cos(t) * s * m.raio.x, u * m.raio.y, Math.sin(t) * s * m.raio.z).multiplyScalar(casca).add(m.centro);
-      const raio = raioMedio * tamanho * (0.7 + r() * 0.6);
-      let geo: THREE.BufferGeometry = new THREE.IcosahedronGeometry(raio, subdivisaoDoTufo);
-      geo.deleteAttribute('uv');
-      geo = mergeVertices(geo);
-      ondular(geo, 0.38, r);
-      geo.scale(1, 0.85, 1);
-      geo.translate(centro.x, centro.y, centro.z);
-      geo.computeVertexNormals();
-      puxarNormais(geo, m, 0.72);
-      pintarTufo(geo, m, cores, desvioDoTufo(r, cores.variar ?? 0.18));
-      geos.push(geo);
+  madeira(inicio: Vector3, fim: Vector3, base: number, ponta: number, cor: Color, lados = 4): void {
+    const eixo = fim.clone().sub(inicio).normalize();
+    const x = new Vector3(1, 0, 0);
+    if (Math.abs(eixo.x) > 0.9) x.copy(cima);
+    const z = x.clone().cross(eixo).normalize();
+    x.crossVectors(eixo, z);
+    const pe = cor.clone().multiplyScalar(0.72);
+    for (let i = 0; i <= lados; i++) {
+      const a = VOLTA * i / lados;
+      const n = x.clone().multiplyScalar(Math.cos(a)).addScaledVector(z, Math.sin(a));
+      const k = this.posicoes.length / 3;
+      this.vertice(inicio.clone().addScaledVector(n, base), n, pe, CASCA, i / lados, 0);
+      this.vertice(fim.clone().addScaledVector(n, ponta), n, cor, CASCA, i / lados, 1);
+      if (i > 0) this.indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
     }
   }
-  const junta = mergeGeometries(geos);
-  return new THREE.Mesh(junta, materialSuave());
+
+  /** Ramo em duas seções, com dobra na nervura transversal e luz crescente até as pontas. */
+  leque(tipo: number, origem: Vector3, a: number, alcance: number, subida: number, largura: number, arco: number, cor: Color, ponta: Color): void {
+    const lado = radial(a + Math.PI / 2, largura / 2, 0);
+    const dir = radial(a, alcance, subida);
+    const normal = radial(a, tipo === PENDENTE ? 0.6 : 0.28, 1).normalize();
+    for (const t of [0, 0.5, 1]) {
+      const centro = origem.clone().addScaledVector(dir, t);
+      if (t === 0.5) centro.y += arco;
+      const tom = cor.clone().lerp(ponta, t);
+      const k = this.posicoes.length / 3;
+      for (const sinal of [-1, 1]) {
+        const p = centro.clone().addScaledVector(lado, sinal * (t === 0 ? 0.58 : 1));
+        const n = normal.clone().addScaledVector(lado, sinal * 1.6).addScaledVector(dir, t * 1.4).normalize();
+        this.vertice(p, n, tom, tipo, sinal < 0 ? 0 : 1, t);
+      }
+      if (t > 0) this.indices.push(k - 2, k - 1, k, k, k - 1, k + 1);
+    }
+  }
+
+  malha(altura: number, mat: MeshStandardMaterial): Mesh {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(this.posicoes, 3));
+    g.setAttribute('normal', new Float32BufferAttribute(this.normais, 3));
+    g.setAttribute('color', new Float32BufferAttribute(this.cores, 3));
+    g.setAttribute('uv', new Float32BufferAttribute(this.uv, 2));
+    g.setIndex(this.indices);
+    g.scale(altura, altura, altura);
+    return new Mesh(g, mat);
+  }
 }
 
-/**
- * Uma saia do pinheiro: o cone aberto com a borda serrilhada (as pontas dos ramos, alternando longas e curtas, caídas)
- * e a superfície ondulada; o lado de baixo e o miolo escuros, as pontas claras.
- */
-export function saiaDePinheiro(r: () => number, raio: number, altura: number, base: number, cores: CoresDaFolha & { neve?: boolean }): THREE.Mesh {
-  const lados = 18;
-  let geo: THREE.BufferGeometry = new THREE.ConeGeometry(raio, altura, lados, 3, true);
-  geo.deleteAttribute('uv');
-  geo = mergeVertices(geo);
-  const pos = geo.getAttribute('position');
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const t = (v.y + altura / 2) / altura; // 0 na borda, 1 na ponta
-    // O cone do three.js põe o vértice k no ângulo atan2(x, z) = k·2π/lados: a paridade de k alterna as pontas.
-    const k = Math.round((Math.atan2(v.x, v.z) / (Math.PI * 2)) * lados);
-    const ponta = ((k % 2) + 2) % 2 === 0;
-    const borda = 1 - t;
-    // As pontas dos ramos: na borda, uma sim uma não sai mais e cai; no resto, um ondulado leve.
-    const fora = 1 + (ponta ? 0.3 : -0.1) * borda * borda;
-    v.x *= fora;
-    v.z *= fora;
-    v.y -= (ponta ? 0.3 : 0.02) * altura * borda * borda;
-    pos.setXYZ(i, v.x, v.y, v.z);
+const PERFIS = {
+  carvalho: { altura: 3.05, casca: 0x79543a, sombra: 0x28432a, sol: 0x94aa43, abertura: 0.31, inicio: 0.34, ramos: 10 },
+  faia: { altura: 3.23, casca: 0x998d75, sombra: 0x365e37, sol: 0xb4c759, abertura: 0.16, inicio: 0.31, ramos: 11 },
+  outono: { altura: 2.82, casca: 0x664131, sombra: 0x982e18, sol: 0xffb439, abertura: 0.22, inicio: 0.37, ramos: 9 },
+  salgueiro: { altura: 2.84, casca: 0x625139, sombra: 0x244533, sol: 0x90aa58, abertura: 0.26, inicio: 0.31, ramos: 10 },
+  pinheiro: { altura: 3.58, casca: 0x72462c, sombra: 0x163735, sol: 0x609065, abertura: 0.26, inicio: 0.18, ramos: 60 },
+  pinheiro_neve: { altura: 3.32, casca: 0x584032, sombra: 0x193532, sol: 0x548077, abertura: 0.28, inicio: 0.17, ramos: 54 },
+  morta: { altura: 2.62, casca: 0x94806c, sombra: 0, sol: 0, abertura: 0.27, inicio: 0.36, ramos: 7 },
+  arbusto: { altura: 0.72, casca: 0x76503c, sombra: 0x254329, sol: 0x91ac46, abertura: 0.44, inicio: 0.04, ramos: 7 },
+  arbusto_seco: { altura: 0.65, casca: 0x916a43, sombra: 0x70402a, sol: 0xc89548, abertura: 0.46, inicio: 0.04, ramos: 6 },
+};
+type Especie = keyof typeof PERFIS;
+export function ehFlora(nome: string): nome is Especie {
+  return Object.hasOwn(PERFIS, nome);
+}
+
+export function flora(nome: Especie, r: Sorteio, sorteioAtlas: Sorteio): Mesh {
+  const perfil = PERFIS[nome];
+  const g = new Ramos();
+  const altura = perfil.altura * (0.82 + r() * 0.33);
+  const arbusto = nome === 'arbusto' || nome === 'arbusto_seco';
+  const pinho = nome === 'pinheiro' || nome === 'pinheiro_neve';
+  const seca = nome === 'morta';
+  const pendente = nome === 'salgueiro';
+  const casca = new Color(perfil.casca);
+  const sombra = new Color(perfil.sombra);
+  const sol = new Color(perfil.sol).offsetHSL((r() - 0.5) * (nome === 'outono' ? 0.105 : 0.045), 0, 0);
+  const rumo = r() * VOLTA;
+  const inclinacao = (pinho ? 0.04 : 0.16) * r();
+  const abertura = perfil.abertura * (0.89 + 0.32 * r());
+  const inicio = perfil.inicio * (0.69 + r() * 0.38);
+  const espessura = (pinho ? 0.024 : nome === 'faia' ? 0.033 : 0.048) * (0.84 + r() * 0.32);
+  const pe = new Vector3();
+  const forquilha = radial(rumo, inclinacao * 0.25, inicio);
+  const alto = radial(rumo + 0.65, inclinacao, pinho ? 0.96 : 0.77);
+
+  if (!arbusto) {
+    for (let i = 0; i < 5; i++) {
+      const raiz = radial(rumo + i * VOLTA / 5, espessura * (1.9 + r()), -0.012);
+      g.madeira(pe.clone().lerp(forquilha, 0.25), raiz, espessura * 0.61, 0.006, casca);
+    }
+    g.madeira(pe, forquilha, espessura * 1.35, espessura * 0.85, casca, 8);
+    g.madeira(forquilha, alto, espessura * 0.88, 0.006, casca, 7);
   }
-  geo.translate(0, base + altura / 2, 0);
-  geo.computeVertexNormals();
-  const nor = geo.getAttribute('normal');
-  const dados = new Float32Array(pos.count * 3);
-  const c = new THREE.Color();
-  const folha = new THREE.Color(cores.folha);
-  const topo = new THREE.Color(cores.neve ? 0xeef3f8 : cores.topo);
-  const n = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    n.fromBufferAttribute(nor, i);
-    const t = (v.y - base) / altura;
-    const luz = Math.max(0, n.dot(LUZ));
-    // A neve só pousa no alto das pontas que olham para cima; o capim claro, nas pontas iluminadas.
-    const claro = cores.neve ? Math.min(0.9, Math.max(0, (n.y - 0.62) * 3) * (0.35 + (1 - t) * 0.65)) : Math.min(1, luz * 0.6 + (1 - t) * 0.2);
-    c.copy(folha).lerp(topo, claro);
-    // O lado de baixo da saia (a normal para baixo) fica na sombra: é o que separa um andar de ramos do outro.
-    const baixo = n.y < 0 ? 0.32 : 1;
-    const escuro = (0.5 + 0.5 * Math.min(1, (1 - t) * 1.1 + luz * 0.35)) * baixo;
-    c.multiplyScalar(escuro * (1 + (r() - 0.5) * 0.06));
-    dados.set([c.r, c.g, c.b], i * 3);
+
+  const quantidade = perfil.ramos + Math.floor(r() * 3);
+  for (let i = 0; i < quantidade; i++) {
+    const t = i / quantidade;
+    const a = rumo + i * ANGULO_AUREO + r() * 0.49;
+    const base = forquilha.clone().lerp(alto, t);
+    const d = abertura * (0.74 + r() * 0.48);
+    if (pinho) {
+      const comp = d * (1 - t * 0.79);
+      const queda = comp * (r() * 0.44 - 0.61 + t * 0.79);
+      const verde = sol.clone().multiplyScalar(0.65 + t * 0.55 + r() * 0.35);
+      g.leque(AGULHA, base, a, comp, queda, comp * 1.22, comp * 0.12, sombra, verde);
+      if (i % 2 === 0) {
+        const ramo = base.clone().add(radial(a, comp * 0.25, queda * 0.25));
+        g.leque(AGULHA, ramo, a + 0.55, comp * 0.68, queda - 0.07, comp * 0.72, 0.008, sombra, verde);
+      }
+      if (nome === 'pinheiro_neve' && r() > 0.22) {
+        const neve = new Color(0xecf5f9).multiplyScalar(0.7 + r() * 0.3);
+        const topo = base.clone().addScaledVector(cima, 0.012);
+        g.leque(AGULHA, topo, a, comp * 0.91, queda, comp * 0.82, comp * 0.13, new Color(0x72899a), neve);
+      }
+      continue;
+    }
+
+    const alcance = d * (1 - t ** (nome === 'carvalho' ? 3 : 1.65) * 0.86);
+    const dobra = base.clone().add(radial(a, alcance * 0.52, 0.05 + r() * 0.08));
+    const ponta = dobra.clone().add(radial(a + r() - 0.5, alcance * 0.48, (0.04 + r() * 0.11) * (1 - t)));
+    g.madeira(arbusto ? pe : base, dobra, espessura * (0.59 - t * 0.33), 0.012, casca, 5);
+    g.madeira(dobra, ponta, 0.013, 0.005, casca);
+    if (seca) {
+      for (const lado of [-1, 1]) {
+        const bifurcacao = ponta.clone().add(radial(a + lado, 0.035 + r() * 0.08, r() * 0.14));
+        g.madeira(ponta, bifurcacao, 0.007, 0.001, casca);
+      }
+      continue;
+    }
+
+    const tamanho = (arbusto ? 0.36 : 0.215) * (0.8 + r() * 0.38);
+    const luz = sol.clone().multiplyScalar(0.69 + 0.43 * t + 0.26 * r());
+    const leques = arbusto ? 7 : 13;
+    for (let j = 0; j < leques; j++) {
+      const azimute = a + j * ANGULO_AUREO;
+      const dist = tamanho * (0.61 + r() * 0.56);
+      const elevacao = tamanho * (r() * 1.37 - 0.47);
+      const cor = luz.clone().multiplyScalar(0.81 + elevacao / tamanho * 0.38);
+      g.leque(FOLHA, ponta, azimute, dist, elevacao, tamanho * 1.16, tamanho * 0.14, sombra, cor);
+    }
+    if (pendente) {
+      for (let j = -2; j <= 2; j++) {
+        const dir = a + j * 0.62;
+        const origem = ponta.clone().add(radial(dir, tamanho * 0.64, 0.04));
+        g.leque(PENDENTE, origem, dir, 0.089, -0.21 - r() * 0.24, 0.12, 0.02, luz, sol.clone().multiplyScalar(0.65));
+      }
+    }
   }
-  geo.setAttribute('color', new THREE.BufferAttribute(dados, 3));
-  geo.rotateY(r() * Math.PI);
-  return new THREE.Mesh(geo, materialSuave());
+  return g.malha(altura, materialFlora(sorteioAtlas));
 }

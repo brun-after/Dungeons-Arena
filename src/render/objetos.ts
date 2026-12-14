@@ -617,7 +617,8 @@ export class CamadaObjetos {
       g.zIndex = p.z - 0.01;
     }
     const tipo = o.ref ?? '';
-    if (proj && this.modelo(o.objetoId, tipo, g.x + CELULA_PX / 2, g.y + CELULA_PX * 0.75, camada, g.zIndex + 0.001)) return;
+    const modelo = tipo === 'arbusto' ? `arbusto_${1 + Math.floor(hashCelula(o.x, o.y, 3) * 3)}` : tipo;
+    if (proj && this.modelo(o.objetoId, modelo, g.x + CELULA_PX / 2, g.y + CELULA_PX * 0.75, camada, g.zIndex + 0.001)) return;
     if (!ehTipoDecoracao(tipo)) return;
     const variante = varianteEmPassos(hashCelula(o.x, o.y, 3));
     const desenho = (gp: Graphics) => {
