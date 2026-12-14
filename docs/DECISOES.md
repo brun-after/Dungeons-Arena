@@ -1,9 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.96 · **Data:** 14/12/2026
+**Versão:** 1.97 · **Data:** 14/12/2026
 
 > **Histórico**
-> - **1.96 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
+> - **1.97 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
 > - **1.95 (14/12/2026)**: D-228, o equipar automático do loot (ligado por padrão: veste a peça pega no lugar vazio ou se ela for melhor que a vestida, pela pontuação de `balance.coletaLoot.equiparAuto`) e o menu de loot revisto: grupos, faixa em níveis, números apagados quando não valem, resumo ao vivo e alvos de toque maiores.
 > - **1.94 (14/12/2026)**: D-227, os selos digitados de uma vez com o estoque do material, a saúde do acampamento junto do escudo atual, os acampamentos na escolha do personagem e o aviso da câmera afastada.
 > - **1.93 (13/12/2026)**: D-226, o chão amaldiçoado do círculo do Alquimista e o chão das skills de terreno com forma e animação do elemento, sem textura quadrada; junto, consertos: o lobo na conjuração da Forma Primordial, a barreira do acampamento contra tiros de fora, renascer dentro da dungeon e a preparação quase nula do Guerreiro.
