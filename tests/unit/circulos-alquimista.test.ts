@@ -113,6 +113,30 @@ describe('círculos do Alquimista', () => {
     expect(forteTotal).toBeGreaterThan(fracoTotal * 3);
   });
 
+  // 13/12/2026 (D-226): o círculo alimentado deixa o chão amaldiçoado pelo elemento dominante; o vazio, não.
+  it('o Liberar alimentado deixa o chão amaldiçoado do elemento, mais longo quanto mais cheio', () => {
+    const chaoCom = (carga: number) => {
+      const a = arena([{ x: 6, y: 5 }]);
+      const c = inscrever(a, 'circulo_refracao', { x: 6, y: 5 });
+      c.carga = carga;
+      c.mistura = carga > 0 ? { fogo: carga } : {};
+      a.tick([{ t: 'usarHabilidade', id: 'circulo_refracao' }]);
+      a.ticks(2);
+      return { a, chao: a.estado.camposTaticos?.find((x) => x.tipo === 'amaldicoado') };
+    };
+    expect(chaoCom(0).chao).toBeUndefined();
+    const meio = obter(chaoCom(3).chao, 'chão pela metade');
+    const { a, chao } = chaoCom(6);
+    const cheio = obter(chao, 'chão cheio');
+    expect(cheio.elemento).toBe('fogo');
+    expect(cheio.efeito?.tipo).toBe('queimando');
+    expect(cheio.ateTick - a.estado.tick).toBeGreaterThan(meio.ateTick - a.estado.tick);
+    expect(obter(cheio.efeito ?? undefined, 'efeito').valor).toBeGreaterThan(obter(meio.efeito ?? undefined, 'efeito').valor);
+    a.ticks(ticksDe(1100));
+    expect(a.ent('b0').efeitos.some((f) => f.tipo === 'queimando' && f.ateTick > a.estado.tick)).toBe(true);
+    expect(a.ent('j').efeitos.some((f) => f.tipo === 'queimando')).toBe(false);
+  });
+
   it('alimentar a Petrificação e a Natureza não fere quem está dentro (o dano fica para o Liberar)', () => {
     for (const id of ['circulo_petrificacao', 'circulo_natureza']) {
       const a = arena([{ x: 6, y: 5 }]);

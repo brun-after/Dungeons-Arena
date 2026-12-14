@@ -9,7 +9,7 @@ export interface EscolhaDeRenascer {
   atualizar: (morto: boolean) => void;
 }
 
-export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMundo) => void, nomes: () => { save: string; acampamentos: { id: string; nome: string }[] }): EscolhaDeRenascer {
+export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMundo) => void, nomes: () => { save: string; acampamentos: { id: string; nome: string }[]; dungeon?: string }): EscolhaDeRenascer {
   const el = document.createElement('div');
   el.className = 'escolha-renascer';
   el.setAttribute('role', 'dialog');
@@ -44,6 +44,8 @@ export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMund
       escolhido.textContent = t('renascer.padrao');
       botoes.replaceChildren();
       const n = nomes();
+      // 13/12/2026: morto numa masmorra, renascer dentro dela (no começo do andar) vem primeiro.
+      if (n.dungeon) criarBotao('dungeon', t('renascer.dungeon', { nome: n.dungeon }));
       for (const a of n.acampamentos) criarBotao(`acampamento:${a.id}`, `Acampamento · ${a.nome}`);
       criarBotao('save', t('renascer.save', { nome: n.save }));
     };

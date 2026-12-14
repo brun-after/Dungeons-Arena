@@ -11,7 +11,7 @@ import { alvoDeInteracao } from '../../src/world/interacao';
 import { quebrarEm, quebravelEm } from '../../src/combat/quebraveis';
 import { OBSTACULO } from '../../src/world/geografia';
 import { resolverOrbesDeSelo, descarregarNosAtaques } from '../../src/mundo/ataques-de-selo';
-import { manterDefesa, seloAtual, seloImpedePasso } from '../../src/mundo/selos';
+import { barreiraBarraTiro, manterDefesa, seloAtual, seloImpedePasso } from '../../src/mundo/selos';
 import type { AcampamentoDaFicha } from '../../src/mundo/acampamento-sala';
 import { atingirDefesa, defenderAcampamento, simularAusencia } from '../../src/mundo/saques';
 import { ondeRenascer } from '../../src/mundo/renascer';
@@ -585,6 +585,16 @@ it('golpear a mesma árvore em área reserva uma única colheita', () => {
   quebrarEm(estado, mundo, [{ x,y }, { x,y }], eu, []);
   expect(estado.objetos.filter(o => o.ref === 'fonte_natural')).toHaveLength(1);
   expect(quebravelEm(estado, x, y, mundo, eu)).toBeUndefined();
+});
+
+// 13/12/2026: o tiro de quem está fora não entra na barreira; o de quem está dentro (ou é aliado) sai e entra.
+it('a barreira para o tiro de quem está fora e deixa o de dentro e o do dono', () => {
+  const { estado, fogo, eu } = montar();
+  const rival = { ...eu, id: 'outro', bolsa: eu.bolsa && { ...eu.bolsa, personagemId: 'outro' }, px: fogo.x + 6, py: fogo.y };
+  expect(barreiraBarraTiro(estado, rival, fogo.x + 1, fogo.y)).toBe(true);
+  expect(barreiraBarraTiro(estado, rival, fogo.x + 5, fogo.y)).toBe(false);
+  expect(barreiraBarraTiro(estado, { ...rival, px: fogo.x + 1, py: fogo.y }, fogo.x, fogo.y)).toBe(false);
+  expect(barreiraBarraTiro(estado, { ...eu, px: fogo.x + 6, py: fogo.y }, fogo.x + 1, fogo.y)).toBe(false);
 });
 
 it('o escudo intercepta o invasor na borda e aceita um golpe de área por atacante', () => {

@@ -25,7 +25,10 @@ export interface CampoTatico {
   habilidadeId?: string;
   id: number;
   pantano?: boolean;
-  tipo: 'muralha' | 'cura' | 'veneno';
+  /** 13/12/2026 (D-226): `amaldicoado` é o chão que o círculo do Alquimista deixa ao liberar (combat/circulos/chao.ts). */
+  tipo: 'muralha' | 'cura' | 'veneno' | 'amaldicoado';
+  /** O elemento do chão amaldiçoado (o desenho e o estado vêm dele). */
+  elemento?: import('./elementos').Elemento;
   donoId: string;
   equipe: string;
   x: number;

@@ -1,15 +1,19 @@
 import type { Graphics } from 'pixi.js';
 import type { CampoTatico } from '../combat/estado-tatico';
 import { desenharFormaCombo } from './desenhos-combo';
-import type { MateriaDoCampo } from './superficie-magica';
+import type { MateriaDoChao } from './chao-elemental';
 
-export function materiaDoCampo(c: Pick<CampoTatico, 'tipo' | 'habilidadeId' | 'efeito' | 'pantano'>): MateriaDoCampo {
-  if (c.tipo === 'cura') return 'consagrado';
-  if (c.habilidadeId === 'muro_fogo' || c.habilidadeId === 'campo_fogo' || c.efeito?.tipo === 'queimando') return 'brasas';
-  if (c.habilidadeId === 'campo_gelo' || c.efeito?.tipo === 'resfriado') return 'geada';
-  if (c.habilidadeId === 'campo_trevas' || c.efeito?.tipo === 'definhando') return 'sombra';
+/** A matéria do chão do campo (13/12/2026, D-226: o chão amaldiçoado é o do elemento dele). */
+export function materiaDoCampo(c: Pick<CampoTatico, 'tipo' | 'habilidadeId' | 'efeito' | 'pantano' | 'elemento'>): MateriaDoChao {
+  if (c.tipo === 'amaldicoado' && c.elemento) return c.elemento;
+  if (c.tipo === 'cura') return 'cura';
+  if (c.habilidadeId === 'muro_fogo' || c.habilidadeId === 'campo_fogo' || c.efeito?.tipo === 'queimando') return 'fogo';
+  if (c.habilidadeId === 'campo_gelo' || c.efeito?.tipo === 'resfriado') return 'gelo';
+  if (c.habilidadeId === 'campo_trevas' || c.efeito?.tipo === 'definhando') return 'trevas';
+  if (c.efeito?.tipo === 'eletrizado') return 'raio';
+  if (c.efeito?.tipo === 'atolado' || c.efeito?.tipo === 'enraizado') return 'terra';
   if (c.habilidadeId === 'nevoa_venenosa' && !c.pantano) return 'nevoa';
-  return 'pantano';
+  return c.pantano ? 'pantano' : 'veneno';
 }
 
 type Ponto = { x: number; y: number };

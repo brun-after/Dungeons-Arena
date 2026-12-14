@@ -158,8 +158,8 @@ describe('sinais das variantes comuns', () => {
 
   it('os campos conservam matéria e as armadilhas não fecham no plantio', () => {
     const materia = (habilidadeId: string) => materiaDoCampo({ tipo: 'veneno', habilidadeId, efeito: null });
-    expect(['campo_fogo','campo_gelo','campo_veneno','campo_trevas','muro_fogo','nevoa_venenosa'].map(materia)).toEqual(['brasas','geada','pantano','sombra','brasas','nevoa']);
-    expect(materiaDoCampo({ tipo: 'cura', habilidadeId: 'campo_sagrado', efeito: null })).toBe('consagrado');
+    expect(['campo_fogo','campo_gelo','campo_veneno','campo_trevas','muro_fogo','nevoa_venenosa'].map(materia)).toEqual(['fogo','gelo','veneno','trevas','fogo','nevoa']);
+    expect(materiaDoCampo({ tipo: 'cura', habilidadeId: 'campo_sagrado', efeito: null })).toBe('cura');
     expect(materiaDoCampo({ tipo: 'veneno', habilidadeId: 'nevoa_venenosa', pantano: true, efeito: null })).toBe('pantano');
     for (const elemento of ['fisico','fogo','gelo','veneno','raio']) {
       const h = habilidade(`armadilha_${elemento}`);

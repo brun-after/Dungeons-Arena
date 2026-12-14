@@ -200,6 +200,26 @@ export function aliadoDoEscudo(estado: EstadoJogo, fogo: ObjetoNoMundo, e: Entid
   return !!jogador && (fogo.ref === 'acampamento:' + chave || (!!jogador.grupo && jogador.grupo === fogo.protecao?.grupo) || !!fogo.protecao?.aliados?.includes(chave));
 }
 
+/**
+ * 13/12/2026: a barreira também para o que vem de fora: o tiro (ou o golpe) de quem está fora dela e não é aliado não
+ * entra até a posição `x`,`y` que está dentro. Vale para quem a barreira barraria no passo (o círculo pega todos; os
+ * selos, os jogadores e os monstros até o nível deles). Sem o atirador (morto ou sumido), a barreira barra também.
+ */
+export function barreiraBarraTiro(estado: EstadoJogo, atirador: Entidade | undefined, x: number, y: number): boolean {
+  for (const o of estado.objetos) {
+    const escudo = o.protecao;
+    if (!escudo) continue;
+    const raio = escudo.raio ?? 3;
+    if (Math.hypot(o.x - x, o.y - y) >= raio) continue;
+    if (atirador && (Math.hypot(o.x - atirador.px, o.y - atirador.py) < raio || aliadoDoEscudo(estado, o, atirador))) continue;
+    if (escudo.circulo || escudo.selos.some(s => !atirador || atirador.controlador !== 'ia' || protege(s, atirador.nivel))) {
+      o.impactoRunicoTick = estado.tick;
+      return true;
+    }
+  }
+  return false;
+}
+
 export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
   let cache = barreirasPorEstado.get(estado);
   if (cache?.tick !== estado.tick) {

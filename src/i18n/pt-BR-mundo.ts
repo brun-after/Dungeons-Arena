@@ -7,6 +7,7 @@ export const textosMundo = {
   'renascer.titulo': 'Onde você quer renascer?',
   'renascer.acampamento': 'No acampamento',
   'renascer.save': 'No último save ({nome})',
+  'renascer.dungeon': 'Na dungeon ({nome}), para tentar de novo',
   'renascer.central': 'Na vila central ({nome})',
   'renascer.escolhido': 'Você vai renascer: {nome}',
   'renascer.padrao': 'Escolha um acampamento ou a vila do seu último salvamento.',

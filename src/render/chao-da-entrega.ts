@@ -4,14 +4,14 @@
 // outros elementos tingem o chão com um anel. A erupção acende as runas e, a cada pulso, sobe um jorro curto.
 // Tudo é sorteado pela semente do solo (o mesmo desenho a cada quadro) e lido do estado.
 
-import type { Graphics, Texture } from 'pixi.js';
+import type { Graphics } from 'pixi.js';
 import { hash01 } from '../combat/entrega/rota';
 import type { Elemento } from '../combat/elementos';
 import type { Solo } from '../combat/solos';
 import { CELULA_PX } from './camera-calculo';
 import type { SistemaParticulas } from './particulas';
 import { centroNoChao, type Projecao } from './projecao';
-import { texturaDoCampo } from './superficie-magica';
+import { desenharChaoElemental, type PincelDoChao } from './chao-elemental';
 
 type Ponto = { x: number; y: number };
 
@@ -43,7 +43,6 @@ export class ChaoDaEntrega {
   private readonly nasceu = new Map<number, number>();
   private readonly pulso = new Map<number, { n: number; em: number }>();
   private readonly brasasNesteQuadro = new Set<string>();
-  private carvao: Texture | undefined;
 
   constructor(private readonly o: Pecas) {}
 
@@ -55,8 +54,7 @@ export class ChaoDaEntrega {
   }
 
   destruir(): void {
-    this.carvao?.destroy(true);
-    this.carvao = undefined;
+    this.brasasNesteQuadro.clear();
   }
 
   desenhar(s: Solo, elemento: Elemento | 'fisico' | null, cor: number, agoraMs: number, reduzido = false): void {
@@ -79,7 +77,7 @@ export class ChaoDaEntrega {
         this.cristais(s, raio, cor, idade, tempoVisual, true);
         return;
       case 'fogo':
-        this.brasa(s, raio, cor, tempoVisual);
+        this.brasa(s, tempoVisual);
         return;
       case 'veneno':
         this.borbulhar(s, raio, cor, tempoVisual);
@@ -187,24 +185,16 @@ export class ChaoDaEntrega {
     }
   }
 
-  /** Vários grãos podem queimar o mesmo chão. A fuligem e as brasas ocupam esse lugar uma só vez. */
-  private brasa(s: Solo, raio: number, cor: number, agoraMs: number): void {
+  /**
+   * Vários grãos podem queimar o mesmo chão. A fuligem e as chamas ocupam esse lugar uma só vez. 13/12/2026 (D-226): a
+   * mancha queimada com chamas que tremem (render/chao-elemental.ts), no lugar da textura quadrada.
+   */
+  private brasa(s: Solo, agoraMs: number): void {
     const chave = `${s.x},${s.y},${s.raio}`;
     if (this.brasasNesteQuadro.has(chave)) return;
     this.brasasNesteQuadro.add(chave);
-    this.carvao ??= texturaDoCampo('brasas');
-    const c = centroNoChao(this.o.projecao?.(), s.x, s.y), r = raio * CELULA_PX;
-    this.o.chao.rect(c.x-r, c.y-r, r*2, r*2).fill({ texture: this.carvao, textureSpace: 'local', alpha: 0.88 });
-    const g = this.o.ar;
-    const n = Math.min(12, 5 + s.raio * 2);
-    const semente = Math.round(s.x*127 + s.y*719);
-    for (let i = 0; i < n; i++) {
-      const b = this.naTela(s, hash01(semente, i) * Math.PI * 2, Math.sqrt(hash01(semente, 200 + i)) * raio * 0.83);
-      const fase = (agoraMs/1370 + hash01(semente,400+i)) % 1, luz = Math.sin(fase * Math.PI);
-      g.ellipse(b.x,b.y,3.8,1.7).fill({ color: 0x57352a, alpha: 0.8 });
-      g.moveTo(b.x-2,b.y).lineTo(b.x+0.5,b.y-0.6).lineTo(b.x+2,b.y).stroke({ color: cor, width: 1.6, alpha: 0.43 + 0.4*luz });
-      g.circle(b.x+2*fase,b.y-1-fase*6,1.1).fill({ color: 0xffc77c, alpha: luz*0.8 });
-    }
+    const pincel: PincelDoChao = { base: this.o.chao, ar: this.o.ar, plano: (x, y) => centroNoChao(this.o.projecao?.(), x, y), tela: (x, y) => this.o.particulas.noChao(x, y) };
+    desenharChaoElemental(pincel, { semente: Math.round(s.x * 127 + s.y * 719), x: s.x, y: s.y, raio: s.raio }, 'fogo', agoraMs);
   }
 
   /** O chão envenenado: a poça e as bolhas que sobem, crescem e estouram. */

@@ -61,6 +61,7 @@ import { penetracaoPct } from '../progression/vinculo';
 import { ESTADOS_DE_CONTROLE } from './eixos';
 import { aposEfeitosDaCriatura, aposGolpeDaCriatura, fatorCausadoDaCriatura, fatorRecebidoDaCriatura } from '../entities/criaturas/golpes';
 import { forcaDoChefe } from '../entities/criaturas/chefes';
+import { barreiraBarraTiro } from '../mundo/selos';
 
 export interface Impacto {
   saltoDeId?: string;
@@ -160,6 +161,8 @@ export function aplicarImpacto(
     saida.push({ t: 'esquivou', tick: estado.tick, acaoId: impacto.acaoId, atorId: impacto.fonte.id, alvoId: alvo.id });
     return;
   }
+  // 13/12/2026: quem está dentro da barreira do acampamento não leva golpe de quem está fora (a área, o feixe, o tiro).
+  if (hab.formulaDano !== null && ctx.modo.acampamento && atacante && atacante !== alvo && estado.objetos.some((o) => o.protecao) && barreiraBarraTiro(estado, atacante, alvo.px, alvo.py)) return;
   const combo = atacante ? comboDoImpacto(estado, ctx, atacante, hab, impacto.acaoId, alvo) : null;
   let fonte = comCombo(impacto.fonte, combo ? { danoPct: combo.danoPct, d20Minimo: combo.d20Minimo } : null);
   const aparo = atacante?.tatica?.aparou;

@@ -26,6 +26,14 @@ export function conjuracaoDaClasse(ctx: ContextoSimulacao, e: Entidade): number 
   return classeDe(e) === 'arqueiro' && !e.invocacao ? ctx.balance.ajustesClasses.arqueiro.conjuracaoMult : 1;
 }
 
+/**
+ * 13/12/2026: o teto da preparação de uma skill (ms; sem teto, Infinity). O Guerreiro solta as skills quase na hora,
+ * inclusive as de transmutação, que herdavam a preparação mais longa das partes (a Passagem do aço esperava demais).
+ */
+export function tetoDeConjuracao(ctx: ContextoSimulacao, e: Entidade): number {
+  return classeDe(e) === 'guerreiro' && !e.invocacao ? ctx.balance.ajustesClasses.guerreiro.conjuracaoMaxMs : Infinity;
+}
+
 /** 18/10/2026: 20% do reforço no 16, chegando a 100% no 20. */
 export function progressoReforcosGuerreiro(ctx: ContextoSimulacao, nivel: number): number {
   const r = ctx.balance.ajustesClasses.guerreiro;

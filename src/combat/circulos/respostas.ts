@@ -20,6 +20,7 @@ import { efeitosDeSintonia, somaDeSintonia } from '../../progression/sintonia';
 import { circuloDe, eventoDoCirculo, marcoDaMelhoria as marcoDe, melhoria, regrasDosCirculos, removerCirculo } from './nucleo';
 import { corpoNoCirculo, distanciaAoCentro, proporcoes, type AlimentacaoPendente, type CirculoAlquimico } from './tipos';
 import { liberarUltimate } from './ultimate';
+import { amaldicoarChao } from './chao';
 
 /** Os hostis (ao dono) dentro do círculo, mais `alem` células, do mais perto do centro ao mais longe. */
 function hostisEm(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAlquimico, alem = 0): Entidade[] {
@@ -318,6 +319,8 @@ export function liberar(estado: EstadoJogo, ctx: ContextoSimulacao, c: CirculoAl
   const escudo = Math.round((dono.hpMax * r.escudo.porCargaPct * c.carga * (1 + melhoria(ctx, dono, 'escudoLiberarPct') / 100)) / 100);
   if (escudo > 0 && vivo(dono)) aplicarEfeito(estado, ctx, dono, construirEfeito('escudo', { duracaoMs: r.escudo.duracaoMs, valor: escudo }), origem, null, saida);
   eventoDoCirculo(estado, c, 'liberado', saida, { elemento: dominante, partes, peso: c.carga, alvos: atingidos.map((e) => e.id), ...(par && { deX: par.x, deY: par.y }) });
+  // 13/12/2026 (D-226): o chão fica amaldiçoado pelo elemento dominante, tanto mais quanto mais cheio.
+  amaldicoarChao(estado, ctx, c, dominante);
   removerCirculo(estado, c);
 }
 

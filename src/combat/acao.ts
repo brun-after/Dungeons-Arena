@@ -3,7 +3,7 @@ export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } f
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
-import { classeDe, conjuracaoDaClasse } from './ajustes-classes';
+import { classeDe, conjuracaoDaClasse, tetoDeConjuracao } from './ajustes-classes';
 import { andarCabeNoDeslize } from './deslize';
 import { clonarEntidade } from '../entities/entidade';
 import { velocidadeFrenesiPct } from './furia';
@@ -207,7 +207,10 @@ export function iniciarAcao(
   // Marco 61 (12/12/2026, D-223): a skill de forma do Druida. Sair e tirar uma parte da quimera são na hora (e começam a
   // recarga); entrar e montar a quimera seguem como o golpe de entrada, e sem alvo ele só se transforma.
   // 13/12/2026: na Forma Primordial a forma fica a do começo; a skill de classe só fere (e recarrega na hora).
-  const animal = ultimate || emPrimordial(ator) ? null : animalDaSkill(ctx, hab.id);
+  // 13/12/2026: também durante a conjuração da ultimate (o espetáculo): antes, a skill da forma atual a desfazia no meio
+  // dele, e a fera despertava de novo por cima (o lobo crescia duas vezes). Agora ela cai no "ocupado" logo abaixo.
+  const conjurandoUltimate = !!ator.acao && ctx.conteudo.ultimates.has(ator.acao.habilidadeId);
+  const animal = ultimate || conjurandoUltimate || emPrimordial(ator) ? null : animalDaSkill(ctx, hab.id);
   const transicao = animal ? transicaoDe(ator, animal) : null;
   if (animal && (transicao === 'sair' || transicao === 'tirar')) {
     if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
@@ -320,7 +323,7 @@ export function iniciarAcao(
   // Marco 59 (06/12/2026, D-214): a ultimate conjura no tempo dela (o espetáculo tem no mínimo 2 s; nada o encurta).
   // 13/12/2026: na Forma Primordial, as skills comuns saem na hora.
   const lancamentoTick = pressao === 'soltar' || comumNoPrimordial(ctx, ator, hab) ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
-    : estado.tick + ticksDe((hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)) + avisoExtra) / pressa);
+    : estado.tick + ticksDe((Math.min(hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)), ehBasico(ator, hab.id) ? Infinity : tetoDeConjuracao(ctx, ator)) + avisoExtra) / pressa);
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.
