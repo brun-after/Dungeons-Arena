@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.94 · **Data:** 14/12/2026
+**Versão:** 1.95 · **Data:** 14/12/2026
 
 > **Histórico**
+> - **1.95 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos e o amaldiçoado ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena.
 > - **1.94 (14/12/2026)**: D-227, os selos digitados de uma vez com o estoque do material, a saúde do acampamento junto do escudo atual, os acampamentos na escolha do personagem e o aviso da câmera afastada.
 > - **1.93 (13/12/2026)**: D-226, o chão amaldiçoado do círculo do Alquimista e o chão das skills de terreno com forma e animação do elemento, sem textura quadrada; junto, consertos: o lobo na conjuração da Forma Primordial, a barreira do acampamento contra tiros de fora, renascer dentro da dungeon e a preparação quase nula do Guerreiro.
 > - **1.92 (13/12/2026)**: D-225, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
@@ -7020,6 +7021,12 @@ desenhava uma poça de contorno próprio, com bolhas.
 - Todo chão de skill é desenhado por `render/chao-elemental.ts`: uma mancha irregular que respira e a vida do elemento
   (chamas que tremem, pepitas de gelo que cintilam, fumaça roxa, bolhas, arcos, lama com pedrinhas, fagulhas douradas,
   ondas, giros e fiapos). A `superficie-magica.ts` (a textura quadrada) saiu.
+- 14/12/2026: com a cena 3D (D-221), o Pixi fica por cima do mundo, e a mancha dos campos ficava como um desenho 2D
+  sobre o mapa, os pés de quem pisava nela e as árvores. Nela, os campos táticos e o chão amaldiçoado vão para
+  `render/cena3d/chao-elemental3d.ts`: uma placa que segue o relevo, com o elemento feito em shader (as rachaduras em
+  brasa, a geada em facetas, a poça com bolhas, a fumaça roxa que gira...), escurecida pela noite com o que brilha
+  aceso, e o que sobe do chão (chamas, fumaça, neblina, fagulhas) numa malha de frente para a câmera, como a fumaça da
+  ira. A cena 2D continua com `render/chao-elemental.ts`.
 
 **Consertos do mesmo PR.**
 - Durante a conjuração da ultimate, a skill de forma do Druida cai no "ocupado" (antes desfazia a forma no meio do
