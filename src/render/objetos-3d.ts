@@ -5,16 +5,20 @@
 // textura não chega (ou se falhar), quem pede recebe null e desenha como antes.
 
 import { Assets, Sprite, type Texture } from 'pixi.js';
-import CATALOGO from '../assets/objetos/catalogo.json';
+import OBJETOS from '../assets/objetos/catalogo.json';
+import CENARIO from '../assets/cenario/catalogo.json';
 
-const URLS = import.meta.glob<string>('../assets/objetos/*.webp', { eager: true, query: '?url', import: 'default' });
+// Os arbustos que quebram precisam acompanhar o estado individual do objeto.
+export const CATALOGO_OBJETOS = { ...OBJETOS, arbusto_1: CENARIO.arbusto_1, arbusto_2: CENARIO.arbusto_2, arbusto_3: CENARIO.arbusto_3 };
+
+const URLS = import.meta.glob<string>(['../assets/objetos/*.webp', '../assets/cenario/arbusto_*.webp'], { eager: true, query: '?url', import: 'default' });
 /** Pixels da imagem por pixel do jogo. */
 const RESOLUCAO = 2;
 
-export type NomeObjeto3d = keyof typeof CATALOGO;
+export type NomeObjeto3d = keyof typeof CATALOGO_OBJETOS;
 
 export function ehObjeto3d(nome: string): nome is NomeObjeto3d {
-  return Object.hasOwn(CATALOGO, nome);
+  return Object.hasOwn(CATALOGO_OBJETOS, nome);
 }
 
 export class ObjetosPreRenderizados {
@@ -24,7 +28,7 @@ export class ObjetosPreRenderizados {
   /** Carrega todas (são poucas e pequenas); as que falharem ficam de fora. */
   async carregar(): Promise<void> {
     await Promise.all(
-      Object.keys(CATALOGO).map(async (nome) => {
+      Object.keys(CATALOGO_OBJETOS).map(async (nome) => {
         const url = Object.entries(URLS).find(([caminho]) => caminho.endsWith(`/${nome}.webp`))?.[1];
         if (!url || !ehObjeto3d(nome)) return;
         try {
@@ -46,7 +50,7 @@ export class ObjetosPreRenderizados {
     if (!ehObjeto3d(nome)) return false;
     const t = this.texturas.get(nome);
     if (!t) return false;
-    const c = CATALOGO[nome];
+    const c = CATALOGO_OBJETOS[nome];
     if (sprite.texture !== t) sprite.texture = t;
     sprite.anchor.set(c.ancoraX / c.largura, c.ancoraY / c.altura);
     sprite.scale.set(1 / RESOLUCAO);
@@ -64,7 +68,7 @@ export class ObjetosPreRenderizados {
   /** O tamanho do objeto no jogo (px de mundo), para quem posiciona coisas sobre ele. */
   medidas(nome: string): { largura: number; altura: number; ancoraX: number; ancoraY: number } | null {
     if (!ehObjeto3d(nome)) return null;
-    const c = CATALOGO[nome];
+    const c = CATALOGO_OBJETOS[nome];
     return { largura: c.largura / RESOLUCAO, altura: c.altura / RESOLUCAO, ancoraX: c.ancoraX / RESOLUCAO, ancoraY: c.ancoraY / RESOLUCAO };
   }
 

@@ -88,7 +88,7 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
   let estruturas: EstruturasIso | null = no2d ? criarEstruturasIso(m.palco.entidades, fase, p, null) : null;
   const enfeites: DecoracaoIso = criarDecoracaoIso(m.palco.entidades, fase, tema, p, m.quebraveis, m.pintor, m.modelos3d, !no2d);
   const telhados: Telhados | null = no2d && fase.telhados?.length ? criarTelhados(m.palco.entidades, fase, p, { altura: cfg.altura, perto: cfg.telhadoPerto }) : null;
-  const cenario: CenarioIso | null = no2d ? criarCenarioIso(m.palco.entidades, chao, fase, p, fase.cenario ?? [], m.camuflagem) : null;
+  const cenario: CenarioIso | null = no2d ? criarCenarioIso(m.palco.entidades, chao, fase, p, enfeites.pecas, m.camuflagem) : null;
   const penhascos: PenhascosIso | null = no2d ? criarPenhascosIso(m.palco.entidades, fase, p) : null;
   // Marco 57 (28/11/2026, D-210): os degraus e os corrimãos das escadarias de entrada.
   const escadarias: EscadariasIso | null = criarEscadariasIso(m.palco.entidades, fase, p);

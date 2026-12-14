@@ -10,6 +10,7 @@
 
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { decoracoesDaFase, ehDecoracaoDeParede, ehDecoracaoEmPe, ehPilar, hashCelula, type Decoracao, type TipoPilar } from '../world/decoracao';
+import type { PecaDoCenario } from '../world/composicao-cenario';
 import type { Fase } from '../world/fase';
 import type { PaletaTema, Tema } from '../world/temas';
 import { CELULA_PX } from './camera-calculo';
@@ -28,6 +29,7 @@ const BASE_ENFEITE = P * 0.75;
 const BASE_DE_PAREDE = 30;
 
 export interface DecoracaoIso {
+  pecas: readonly PecaDoCenario[];
   destruir: () => void;
 }
 
@@ -45,6 +47,33 @@ export function itensEmPe(fase: Fase, tema: Tema | null, pular: ReadonlySet<stri
   // Marco 26 (D-113): os quebráveis ficam em pé pelo estado (render/objetos.ts).
   for (const d of decoracoesDaFase(fase, tema)) if (ehDecoracaoEmPe(d.tipo) && !pular.has(d.tipo)) por(d.x + d.y, { tipo: 'enfeite', d });
   return porDiagonal;
+}
+
+/** As mudas das trilhas e os pilares vegetais vão para o mesmo lote das árvores da mata.
+ * Os quebráveis já foram excluídos em itensEmPe e continuam sob o controle do estado. */
+export function decoracaoDoTema(fase: Fase, tema: Tema | null, pular?: ReadonlySet<string>) {
+  const enfeites = itensEmPe(fase, tema, pular);
+  const pecas = [...(fase.cenario ?? [])];
+  for (const [diagonal, itens] of enfeites) {
+    const outros: Item[] = [];
+    for (const it of itens) {
+      const tipo = it.tipo === 'pilar' ? tema?.pilar : it.d.tipo;
+      const { x, y } = it.tipo === 'pilar' ? it : it.d;
+      let nome: string;
+      switch (tipo) {
+        case 'pinheiro': nome = 'pinheiro_neve'; break;
+        case 'arvore_morta': nome = 'morta'; break;
+        case 'arvore': nome = hashCelula(x, y, 81) < 0.5 ? 'carvalho' : 'faia'; break;
+        case 'arbusto': nome = 'arbusto'; break;
+        default: outros.push(it); continue;
+      }
+      const porte = tipo === 'arbusto' ? 0.83 : it.tipo === 'pilar' ? 0.56 : 0.36;
+      pecas.push({ nome, x, y, escala: porte * (0.8 + hashCelula(x, y, 82) * 0.4), solido: it.tipo === 'pilar' });
+    }
+    if (outros.length) enfeites.set(diagonal, outros);
+    else enfeites.delete(diagonal);
+  }
+  return { enfeites, pecas };
 }
 
 function desenharItem(g: Graphics, item: Item, p: Projecao, paleta: PaletaTema, pilar: TipoPilar): void {
@@ -137,7 +166,8 @@ export function criarDecoracaoIso(camada: Container, fase: Fase, tema: Tema | nu
   const pilar: TipoPilar = tema?.pilar ?? 'coluna';
   const chavePaleta = tema?.id ?? `matiz${fase.matizGraus}`;
   const graficos: Container[] = [];
-  for (const [d, itens] of itensEmPe(fase, tema, pular)) {
+  const { enfeites, pecas } = decoracaoDoTema(fase, tema, pular);
+  for (const [d, itens] of enfeites) {
     const g = pintor ? new Container() : new Graphics();
     // Os enfeites de trás da diagonal primeiro (o x maior fica mais à direita, na mesma altura).
     for (const item of itens) {
@@ -151,6 +181,7 @@ export function criarDecoracaoIso(camada: Container, fase: Fase, tema: Tema | nu
     graficos.push(g);
   }
   return {
+    pecas,
     destruir: () => {
       for (const g of graficos) g.destroy({ children: true });
       graficos.length = 0;

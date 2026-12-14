@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import CATALOGO from '../../assets/cenario/catalogo.json';
 import type { Fase } from '../../world/fase';
 import { itensDoCenario, type ItemDoCenario } from '../cenario-iso';
-import { definirDetalheDaFolhagem } from '../procedural/folhagem';
+import { ehFlora } from '../procedural/folhagem';
 import { modeloProcedural } from '../procedural/procedurais';
 import { RECEITAS_CENARIO } from '../procedural/receitas-cenario';
 import type { Receita } from '../procedural/receita';
@@ -20,7 +20,7 @@ const BLOCO = 16;
 /** As imagens do cenário estão a 96 px por célula de tela. */
 const PX_POR_UNIDADE = 96;
 /** Natureza gira à vontade (cada árvore mostra outro lado); o que foi composto (cerca, banco) fica como veio. */
-const GIRA = /^(rocha|rochedo|carvalho|faia|outono|pinheiro|morta|arbusto|cacto|juncos|toco|tora)/;
+const GIRA = /^(rocha|rochedo|cacto|juncos|toco|tora)/;
 
 export interface Parte {
   geometria: THREE.BufferGeometry;
@@ -58,7 +58,7 @@ function hash(x: number, y: number, s: number): number {
 /** A chave do material para fundir as malhas que podem ir juntas (mesmo jeito de desenhar). */
 function chaveDoMaterial(m: THREE.Material): string {
   if (!(m instanceof THREE.MeshStandardMaterial)) return m.type;
-  return [m.vertexColors, m.flatShading, m.side, m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, Math.round(m.roughness * 10), Math.round(m.metalness * 10)].join('|');
+  return [m.map?.uuid, m.alphaTest, m.vertexColors, m.flatShading, m.side, m.color.getHex(), m.emissive.getHex(), m.emissiveIntensity, Math.round(m.roughness * 10), Math.round(m.metalness * 10)].join('|');
 }
 
 /** Os Lambert já feitos, pela chave do material de origem (as receitas repetem os mesmos). */
@@ -73,7 +73,7 @@ function emLambert(m: THREE.Material, chave: string): THREE.Material {
   if (!(m instanceof THREE.MeshStandardMaterial)) return m;
   const pronto = LAMBERTS.get(chave);
   if (pronto) return pronto;
-  const l = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, flatShading: m.flatShading, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity });
+  const l = new THREE.MeshLambertMaterial({ map: m.map, alphaTest: m.alphaTest, shadowSide: m.shadowSide, color: m.color, vertexColors: m.vertexColors, flatShading: m.flatShading, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity });
   LAMBERTS.set(chave, l);
   return l;
 }
@@ -83,14 +83,7 @@ export function montarMalha(receita: Receita): Parte[] | null {
   if (!receita.pecas.every((p) => p.m.startsWith('p:'))) return null;
   const grupo = new THREE.Group();
   for (const peca of receita.pecas) {
-    // Os tufos das copas no detalhe do tempo real (a ferramenta volta ao dela logo depois).
-    definirDetalheDaFolhagem(0);
-    let o: THREE.Object3D | null;
-    try {
-      o = modeloProcedural(peca.m);
-    } finally {
-      definirDetalheDaFolhagem(2);
-    }
+    const o = modeloProcedural(peca.m);
     if (!o) return null;
     const k = peca.escala ?? 1;
     const [ex = 1, ey = 1, ez = 1] = peca.estica ?? [];
@@ -108,7 +101,7 @@ export function montarMalha(receita: Receita): Parte[] | null {
     const mat = o.material as THREE.Material;
     const g = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld);
     const solta = g.index ? g.toNonIndexed() : g;
-    solta.deleteAttribute('uv');
+    if (!(mat instanceof THREE.MeshStandardMaterial && mat.map)) solta.deleteAttribute('uv');
     if (!solta.hasAttribute('normal')) solta.computeVertexNormals();
     const chave = chaveDoMaterial(mat) + (solta.hasAttribute('color') ? '|c' : '|-');
     const lista = porChave.get(chave) ?? { material: emLambert(mat, chave), geos: [] };
@@ -128,8 +121,7 @@ export function montarMalha(receita: Receita): Parte[] | null {
 type NomeCatalogo = keyof typeof CATALOGO;
 const ehNome = (n: string): n is NomeCatalogo => Object.hasOwn(CATALOGO, n);
 
-export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean): Cenario3d | null {
-  const itens = itensDoCenario(fase, fase.cenario ?? []);
+export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean, itens = itensDoCenario(fase, fase.cenario ?? [])): Cenario3d | null {
   if (itens.length === 0) return null;
   const grupo = new THREE.Group();
   grupo.name = 'cenario-3d';
@@ -204,14 +196,22 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
         }
         continue;
       }
+      const planta = ehFlora(nome.replace(/_\d+$/, ''));
       for (const parte of m.partes) {
         const im = new THREE.InstancedMesh(parte.geometria, parte.material, lista.length);
         im.castShadow = sombras && parte.sombra;
         im.receiveShadow = sombras;
         lista.forEach((it, i) => {
           posicao.set(it.x + 0.5, altura(it.x, it.y), it.y + 0.5);
-          giro.setFromAxisAngle(eixoY, GIRA.test(nome) ? hash(it.x, it.y, 7) * Math.PI * 2 : 0);
+          giro.setFromAxisAngle(eixoY, planta || GIRA.test(nome) ? hash(it.x, it.y, 7) * Math.PI * 2 : 0);
           escala.setScalar(it.escala);
+          if (planta) {
+            const vigor = hash(it.x, it.y, 8);
+            escala.y *= 0.88 + vigor * 0.24;
+            escala.x *= 0.85 + hash(it.x, it.y, 9) * 0.3;
+            const tom = hash(it.x, it.y, 10);
+            im.setColorAt(i, new THREE.Color(0.82 + tom * 0.32, 0.86 + vigor * 0.23, 1.09 - tom * 0.25));
+          }
           im.setMatrixAt(i, matriz.compose(posicao, giro, escala));
         });
         im.instanceMatrix.needsUpdate = true;

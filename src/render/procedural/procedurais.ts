@@ -6,7 +6,7 @@
 // protótipo (render/cena3d/cenario3d.ts), que monta as mesmas receitas em geometria no jogo.
 
 import * as THREE from 'three';
-import { copaEmTufos, saiaDePinheiro, type Massa } from './folhagem';
+import { ehFlora, flora } from './folhagem';
 
 /** Gerador de números da semente (mulberry32): o mesmo modelo sai igual toda vez. */
 function rng(semente: number): () => number {
@@ -93,105 +93,6 @@ export function rocha(semente: number, o: OpcoesRocha): THREE.Mesh {
   geo.rotateY(r() * Math.PI * 2);
   pintar(geo, o.cor, { ...(o.topo !== undefined && { topo: o.topo }), limiar: 0.5, escurecerPe: 0.4, variar: 0.16, r });
   return malha(geo);
-}
-
-/** O tronco (cilindro afinando, levemente torto) de `altura` e raio `raio` no pé. */
-function tronco(r: () => number, altura: number, raio: number, corTronco: number): THREE.Mesh {
-  const geo = new THREE.CylinderGeometry(raio * 0.55, raio, altura, 6, 3, false);
-  geo.translate(0, altura / 2, 0);
-  const pos = geo.getAttribute('position');
-  const curva = (r() - 0.5) * 0.25;
-  for (let i = 0; i < pos.count; i++) {
-    const t = pos.getY(i) / altura;
-    pos.setX(i, pos.getX(i) + curva * t * t);
-  }
-  pintar(geo, corTronco, { escurecerPe: 0.2, variar: 0.2, r });
-  return malha(geo);
-}
-
-export interface OpcoesArvore {
-  altura: number;
-  folha: number;
-  topo: number;
-  tronco: number;
-}
-
-/**
- * A árvore de folhas (carvalho, faia): o tronco com dois ou três galhos que somem na copa, e a copa em tufos sobre
- * duas a três massas (uma alta e as do lado), para a silhueta sair irregular como a de uma árvore de verdade.
- */
-export function folhosa(semente: number, o: OpcoesArvore): THREE.Group {
-  const r = rng(semente);
-  const g = new THREE.Group();
-  const alturaTronco = o.altura * (0.42 + r() * 0.1);
-  g.add(tronco(r, alturaTronco, 0.13 + r() * 0.04, o.tronco));
-  const raioCopa = o.altura * 0.27;
-  const massas: Massa[] = [{ centro: new THREE.Vector3(0, alturaTronco + raioCopa * 1.05, 0), raio: new THREE.Vector3(raioCopa * 1.15, raioCopa * 0.8, raioCopa * 1.05) }];
-  const lados = 2 + Math.floor(r() * 2);
-  for (let i = 0; i < lados; i++) {
-    const a = (i / lados) * Math.PI * 2 + r() * 1.2;
-    const d = raioCopa * (0.55 + r() * 0.3);
-    const rm = raioCopa * (0.6 + r() * 0.25);
-    const centro = new THREE.Vector3(Math.cos(a) * d, alturaTronco + raioCopa * (0.45 + r() * 0.5), Math.sin(a) * d);
-    massas.push({ centro, raio: new THREE.Vector3(rm, rm * 0.8, rm) });
-    // O galho que leva a esta massa.
-    const comp = centro.clone().sub(new THREE.Vector3(0, alturaTronco * 0.85, 0));
-    const geo = new THREE.CylinderGeometry(0.03, 0.06, comp.length(), 5);
-    geo.translate(0, comp.length() / 2, 0);
-    pintar(geo, o.tronco, { variar: 0.15, r });
-    const galho = malha(geo);
-    galho.position.set(0, alturaTronco * 0.85, 0);
-    galho.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), comp.normalize());
-    g.add(galho);
-  }
-  g.add(copaEmTufos(r, massas, { folha: o.folha, topo: o.topo, miolo: 0.6, variar: 0.2 }, 70, 0.22));
-  return g;
-}
-
-/** O pinheiro: o tronco e cinco ou seis saias de ramos serrilhadas, mais estreitas para cima (com neve, se pedir). */
-export function pinheiro(semente: number, o: OpcoesArvore & { neve?: boolean }): THREE.Group {
-  const r = rng(semente);
-  const g = new THREE.Group();
-  g.add(tronco(r, o.altura * 0.3, 0.1, o.tronco));
-  const saias = 5 + Math.floor(r() * 2);
-  for (let i = 0; i < saias; i++) {
-    const t = i / saias;
-    const raio = o.altura * 0.22 * (1 - t * 0.8);
-    const alt = o.altura * 0.24 * (1 - t * 0.45);
-    g.add(saiaDePinheiro(r, raio, alt, o.altura * (0.22 + t * 0.62), { folha: o.folha, topo: o.topo, ...(o.neve && { neve: true }) }));
-  }
-  return g;
-}
-
-/** A árvore morta: o tronco seco e galhos quebrados, sem folha. */
-export function arvoreMorta(semente: number, o: { altura: number; tronco: number }): THREE.Group {
-  const r = rng(semente);
-  const g = new THREE.Group();
-  const alt = o.altura * 0.75;
-  g.add(tronco(r, alt, 0.12, o.tronco));
-  const galhos = 3 + Math.floor(r() * 3);
-  for (let i = 0; i < galhos; i++) {
-    const comp = o.altura * (0.25 + r() * 0.25);
-    const geo = new THREE.CylinderGeometry(0.02, 0.05, comp, 5);
-    geo.translate(0, comp / 2, 0);
-    pintar(geo, o.tronco, { variar: 0.2, r });
-    const m = malha(geo);
-    m.position.set(0, alt * (0.45 + r() * 0.5), 0);
-    m.rotation.set((r() - 0.5) * 0.4, r() * Math.PI * 2, 0.6 + r() * 0.6);
-    g.add(m);
-  }
-  return g;
-}
-
-/** O arbusto: uma ou duas massas baixas de tufos, rente ao chão. */
-export function arbusto(semente: number, o: { largura: number; folha: number; topo: number }): THREE.Group {
-  const r = rng(semente);
-  const g = new THREE.Group();
-  const w = o.largura / 2;
-  const massas: Massa[] = [{ centro: new THREE.Vector3(0, w * 0.55, 0), raio: new THREE.Vector3(w, w * 0.6, w * 0.85) }];
-  if (r() < 0.6) massas.push({ centro: new THREE.Vector3((r() - 0.5) * w, w * 0.4, (r() - 0.5) * w), raio: new THREE.Vector3(w * 0.6, w * 0.45, w * 0.6) });
-  g.add(copaEmTufos(r, massas, { folha: o.folha, topo: o.topo, miolo: 0.5, variar: 0.22 }, 34, 0.26));
-  return g;
 }
 
 /** Um tronco deitado (caído no chão, a lenha). */
@@ -314,6 +215,12 @@ export function feno(semente: number): THREE.Mesh {
 export function modeloProcedural(nome: string): THREE.Object3D | null {
   const [, tipo = '', s = '1'] = nome.split(':');
   const semente = Number(s) || 1;
+  if (ehFlora(tipo)) {
+    // Séries diferentes usam os mesmos números nas receitas. Evita repetir a arquitetura de outra espécie.
+    let sal = 0;
+    for (const letra of tipo) sal = Math.imul(sal, 31) + letra.charCodeAt(0);
+    return flora(tipo, rng(semente ^ sal), rng(7919));
+  }
   const r = rng(semente * 7919);
   switch (tipo) {
     case 'rocha_cinza': return rocha(semente, { largura: 0.7 + r() * 0.5, altura: 0.35 + r() * 0.35, cor: 0x7a7670, topo: 0x6a7a48 });
@@ -323,14 +230,6 @@ export function modeloProcedural(nome: string): THREE.Object3D | null {
     case 'rocha_arenito': return rocha(semente, { largura: 0.8 + r() * 0.5, altura: 0.4 + r() * 0.4, cor: 0xa08060, topo: 0xb89870 });
     case 'rochedo_arenito': return rocha(semente, { largura: 1.6 + r() * 0.7, altura: 1.1 + r() * 0.8, cor: 0x9c7c5c, topo: 0xb89870, lascas: 0.8 });
     case 'rocha_musgo': return rocha(semente, { largura: 0.8 + r() * 0.5, altura: 0.4 + r() * 0.35, cor: 0x5f6258, topo: 0x4a6a32 });
-    case 'carvalho': return folhosa(semente, { altura: 2.6 + r() * 0.9, folha: 0x3a5826, topo: 0x627e34, tronco: 0x5a4430 });
-    case 'faia': return folhosa(semente, { altura: 2.2 + r() * 0.8, folha: 0x4a6430, topo: 0x7a8c3e, tronco: 0x6a5a48 });
-    case 'outono': return folhosa(semente, { altura: 2.3 + r() * 0.8, folha: 0x9a6a2a, topo: 0xc8943a, tronco: 0x5a4430 });
-    case 'pinheiro': return pinheiro(semente, { altura: 2.8 + r() * 1.1, folha: 0x34503a, topo: 0x52704a, tronco: 0x4a3626 });
-    case 'pinheiro_neve': return pinheiro(semente, { altura: 2.6 + r() * 1, folha: 0x2e4636, topo: 0x4a6a40, tronco: 0x4a3626, neve: true });
-    case 'morta': return arvoreMorta(semente, { altura: 2.2 + r() * 0.8, tronco: 0x5a5048 });
-    case 'arbusto': return arbusto(semente, { largura: 0.9 + r() * 0.3, folha: 0x48662e, topo: 0x7a9440 });
-    case 'arbusto_seco': return arbusto(semente, { largura: 0.8 + r() * 0.3, folha: 0x7a6a3a, topo: 0x9a8a4a });
     case 'cacto': return cacto(semente, { altura: 1 + r() * 0.6, cor: 0x5a7a3a });
     case 'juncos': return juncos(semente, { altura: 0.9, cor: 0x5a6a30, ponta: 0x8a7a40 });
     case 'tora': return toraDeitada(semente, { comprimento: 1.3, raio: 0.14, cor: 0x5a4430, corte: 0xb08a5a });

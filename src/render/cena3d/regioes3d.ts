@@ -16,20 +16,21 @@ import { criarDescidas3d, type Descidas3d } from './descidas3d';
 import { criarEnfeites3d, type Enfeites3d } from './enfeites3d';
 import type { FonteDeLuz } from './luz3d';
 import { tipoEm } from '../../world/fase';
-import { itensDoCenario } from '../cenario-iso';
+import { decoracaoDoTema } from '../decoracao-iso';
+import { itensDoCenario, type ItemDoCenario } from '../cenario-iso';
 import { retangulosDeFachada } from '../estruturas-iso';
 
 /** Quantas células à frente do jogador (do lado da câmera) contam para o contorno. */
 const FRENTE = 3;
 
 /** As células com algo alto (parede, fachada, árvore ou rocha, telhado): o que pode cobrir quem está atrás. */
-function celulasAltas(fase: Fase): Uint8Array {
+function celulasAltas(fase: Fase, itens: readonly ItemDoCenario[]): Uint8Array {
   const m = new Uint8Array(fase.largura * fase.altura);
   const marcar = (x: number, y: number) => {
     if (x >= 0 && y >= 0 && x < fase.largura && y < fase.altura) m[y * fase.largura + x] = 1;
   };
   for (let y = 0; y < fase.altura; y++) for (let x = 0; x < fase.largura; x++) if (tipoEm(fase, x, y) === 'parede') marcar(x, y);
-  for (const it of itensDoCenario(fase, fase.cenario ?? [])) marcar(it.x, it.y);
+  for (const it of itens) marcar(Math.round(it.x), Math.round(it.y));
   for (const r of retangulosDeFachada(fase)) for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) marcar(x, y);
   for (const t of fase.telhados ?? []) for (let y = t.y; y < t.y + t.altura; y++) for (let x = t.x; x < t.x + t.largura; x++) marcar(x, y);
   return m;
@@ -58,6 +59,7 @@ interface Regiao3d {
   descidas: Descidas3d | null;
   enfeites: Enfeites3d | null;
   luzes: FonteDeLuz[];
+  itens: ItemDoCenario[];
   altas: Uint8Array | null;
   agua: Agua3d | null;
 }
@@ -97,14 +99,16 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
     cena.add(grupo);
     const solo = soloDaFase(f.fase, f.tema, m.balance.visual, m.escalaSolo, null);
     const chao = criarChao3d(grupo, f.fase, solo, pxPorNivel, m.sombras);
-    const cenario = criarCenario3d(grupo, f.fase, chao.altura, m.sombras);
+    const decoracao = decoracaoDoTema(f.fase, f.tema, m.quebraveis);
+    const itens = itensDoCenario(f.fase, decoracao.pecas);
+    const cenario = criarCenario3d(grupo, f.fase, chao.altura, m.sombras, itens);
     const construcoes = criarConstrucoes3d(grupo, f.fase, pxPorNivel, cfg.altura, cfg.telhadoPerto, m.sombras);
     void solo.texturas.then((t) => { construcoes.pedra(t.get(solo.tema.parede) ?? null); });
     const descidas = criarDescidas3d(grupo, f.fase, pxPorNivel, m.sombras, m.raioTocha);
     const luzes = [...(cenario?.luzes ?? []).map((l) => ({ ...l, raio: m.raioTocha })), ...(descidas?.luzes ?? [])].map((l) => ({ ...l, x: l.x + f.x, y: l.y + f.y }));
-    const enfeites = criarEnfeites3d(grupo, f.fase, f.tema, m.quebraveis, chao.altura);
+    const enfeites = criarEnfeites3d(grupo, decoracao.enfeites, f.tema, chao.altura);
     const agua = criarAgua3d(grupo, f.fase, pxPorNivel); // 12/12/2026: o brilho que corre na água
-    return { fonte: f, grupo, chao, cenario, construcoes, descidas, enfeites, luzes, altas: null, agua };
+    return { fonte: f, grupo, chao, cenario, construcoes, descidas, enfeites, luzes, itens, altas: null, agua };
   };
   const soltar = (r: Regiao3d) => {
     r.construcoes.destruir();
@@ -164,7 +168,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
         const lx = cx - r.fonte.x;
         const ly = cy - r.fonte.y;
         if (lx < -FRENTE || ly < -FRENTE || lx >= fase.largura || ly >= fase.altura) continue;
-        r.altas ??= celulasAltas(fase);
+        r.altas ??= celulasAltas(fase, r.itens);
         for (let j = 0; j <= FRENTE; j++) {
           for (let i = 0; i <= FRENTE; i++) {
             const qx = lx + i;
