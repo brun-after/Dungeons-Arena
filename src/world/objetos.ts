@@ -18,6 +18,7 @@ import { guardarItem } from '../progression/inventario';
 import { ordemRotativa } from './colisao';
 import { coletarOrbesXp } from '../progression/orbe-xp';
 import { entraNoFiltro } from '../progression/filtro-loot';
+import { equiparAoColetar } from '../progression/equipar-auto';
 
 // 25/10/2026: `novoObjeto` mora em objeto-novo.ts (só tipos), para o e2e importar sem puxar o núcleo inteiro.
 import { novoObjeto } from './objeto-novo';
@@ -86,6 +87,7 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       if (!item || !quem.bolsa || !entraNoFiltro(ctx, quem, item, o.ref) || !guardarItem(quem.bolsa, item, o.valor, ctx.balance.inventario, o.ref)) continue;
       consumidos.add(o.objetoId);
       saida.push({ t: 'coletou', tick: estado.tick, id: quem.id, objetoId: o.objetoId, tipo: o.tipo, ganho: o.valor, itemId: item.id });
+      equiparAoColetar(ctx, quem, item, estado.tick, saida); // 14/12/2026 (D-228): o equipar automático
       continue;
     }
     if (o.tipo === 'ouro') {

@@ -26,8 +26,24 @@
 .detalhe-acampamento { margin: 0; font-size: .85rem; opacity: .9; }
 .alerta-acampamento { margin: 0; font-size: .88rem; font-weight: 700; color: #e74c3c; }
 
-.painel-loot .modal-corpo { display: flex; flex-direction: column; gap: .4rem; max-width: 26rem; }
+.painel-loot .modal-corpo { display: flex; flex-direction: column; gap: .5rem; max-width: 28rem; max-height: min(80dvh, 40rem); overflow-y: auto; }
 .campo-marcar { display: flex; align-items: center; gap: .35rem; cursor: pointer; }
+/* 14/12/2026 (D-228): os grupos, a faixa de números lado a lado, o resumo e alvos maiores no toque. */
+.painel-loot .campo-marcar { align-items: flex-start; min-height: 32px; padding: 2px 0; }
+.painel-loot .campo-marcar input { flex: none; width: 1.1rem; height: 1.1rem; margin: .1rem 0 0; accent-color: #d4ac0d; }
+.textos-marcar { display: flex; flex-direction: column; gap: 1px; }
+.dica-loot { font-size: .78rem; opacity: .75; }
+.grupo-loot { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: .4rem .65rem .55rem; border: 1px solid var(--borda); border-radius: 8px; }
+.grupo-loot legend { padding: 0 .3rem; font: 700 .85rem/1.2 var(--fonte-titulo); opacity: .9; }
+.faixa-loot { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .3rem .6rem; }
+.painel-loot .campo-mundo input[type='number'] { width: 4.5em; margin-left: auto; }
+.painel-loot .campo-mundo input:disabled { opacity: .45; }
+.resumo-loot { margin: 0; padding: .45rem .6rem; border-left: 3px solid #d4ac0d; border-radius: 4px; background: rgba(0, 0, 0, 0.3); font-size: .85rem; }
+.painel-loot .salvar-loot { border-color: #d4ac0d; font-weight: 700; }
+body.toque .painel-loot .campo-marcar { min-height: 44px; align-items: center; }
+body.toque .painel-loot .campo-marcar input { width: 1.5rem; height: 1.5rem; }
+body.toque .painel-loot .campo-mundo input[type='number'] { min-height: 40px; width: 5.5em; }
+body.toque .painel-loot .acoes-slot button { min-height: 44px; }
 
 .loot-proximo {
   position: absolute;
