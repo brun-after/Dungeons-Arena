@@ -423,15 +423,19 @@ Guia em [docs/DRUIDA.md](docs/DRUIDA.md); detalhes em D-223.
 
 A encarnação do Mago vira uma **transformação**: o corpo é tomado pelo elemento que ele carrega.
 
-- **Sobrecarga.** Cada magia do elemento encarnado enche 15% (trocar de elemento, 5% a mais). Em três estágios, o
+- **Sobrecarga.** Cada magia do elemento encarnado enche 25% (trocar de elemento, 10% a mais). Em três estágios, o
   corpo muda e os bônus crescem (fogo até +20% de dano, gelo até 25% menos dano, raio até 30% mais rápido; a lentidão
   da carga some aos poucos).
 - **O corpo.** Gelo: cristais tomam metade do corpo, subindo dos pés. Fogo: uma silhueta negra em chamas. Raio: corpo
   de metal soltando arcos. Luz: o corpo vira luz. Trevas: roxo, soltando fumaça negra. Terra: placas de pedra. Veneno:
   gosma verde que pinga. Na dupla, metade do corpo de cada elemento.
 - **Toque elemental.** Do segundo estágio em diante, encostar nos inimigos fere, aplica o estado do elemento e cura o Mago no dano causado.
-- **Descarga elemental.** Cheia, o próximo ataque básico solta um golpe de área forte do elemento (os dois na dupla) e
-  enche a mana. Segurada por 6 s, estoura sozinha em volta dele.
+- **Básico fraco, golpe carregado forte.** O básico do Mago fere metade e carrega um pouco a sobrecarga.
+- **Descarga elemental.** Cheia, o próximo ataque básico solta um golpe de área forte do elemento no alvo e, no mesmo
+  instante, uma onda em volta do Mago, cujo raio cresce com o nível (1 célula, mais 1 a cada 10 níveis, até 5). Enche a
+  mana. Segurada por 6 s, estoura sozinha em volta dele.
+- **Para acompanhar:** um anel no chão em volta do Mago enche na cor do elemento e pulsa quando está cheio; a barra da
+  classe no HUD mostra "Sobrecarga 60%" e, cheia, "DESCARGA PRONTA: ataque básico".
 
 Detalhes em D-225.
 

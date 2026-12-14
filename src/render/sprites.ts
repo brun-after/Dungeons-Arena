@@ -1,5 +1,6 @@
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
-import { desenhoDaTransformacao } from './transformacao-elemental';
+import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } from './transformacao-elemental';
+import { desenharAnelDaSobrecarga } from './anel-sobrecarga';
 import { giganteAgora, modeloDaForma } from './vivos/druida/modelo-da-forma';
 import { grauDe } from '../progression/graus';
 import { tintaDaInvocacao } from './cores-necromancia';
@@ -421,7 +422,7 @@ export class CamadaEntidades {
       m.indicador.alpha = forcaDoIndicador(e, estado.tick);
       m.indicador.position.set(0, m.topo - 16);
       const anelVida = anelDeVida(e, estado);
-      this.desenharAneis(m, e, estado, local?.alvoSelecionado === e.id ? (local.alvoTravado ? 'travado' : 'auto') : null, anelVida);
+      this.desenharAneis(m, e, estado, local?.alvoSelecionado === e.id ? (local.alvoTravado ? 'travado' : 'auto') : null, anelVida, transformacaoDe(ctx, e, tickVisual)); // D-225: o anel da sobrecarga
       // 01/11/2026: ondulações identificam o nado; a sombra de chão desaparece.
       const nadando = !e.morto && !ajuste?.alturaPx && tipoEm(ctx.fase, e.x, e.y) === 'agua'; // no ar, sem ondas
       m.chao.visible = !nadando;
@@ -646,11 +647,12 @@ export class CamadaEntidades {
     g.ellipse(0, 0, r, r * k).fill({ color: m.cor, alpha: 0.08 }).stroke({ width: 1.5, color: m.cor, alpha: 0.6 });
   }
 
-  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>): void {
+  private desenharAneis(m: Marcador, e: Entidade, estado: EstadoJogo, selecao: 'auto' | 'travado' | null, anelVida: ReturnType<typeof anelDeVida>, t: TransformacaoVisual | null): void {
     const g = m.aneis.clear();
     const k = m.achatamento;
     desenharPorteDoNivel(g, e, m.escala, k, m.topo, this.o.reduzido() ? 0 : performance.now()); if (e.id === this.o.idLocal && !e.morto) desenharDestaqueProprio(g, RAIO * 1.15 * m.escala, k, this.o.reduzido() ? 0 : performance.now()); // D-135 o grau do nível; D-203 a aura do jogador.
     const anel = (r: number) => g.ellipse(0, 0, r, r * k);
+    if (t && this.o.corElemento) desenharAnelDaSobrecarga(g, e, RAIO * 1.15 * m.escala + 11, k, { estagiosPct: t.estagiosPct, cor: this.o.corElemento, segundo: t.b, agoraMs: performance.now(), reduzido: this.o.reduzido() });
     // Ajuste de 15/10/2026 (D-065): automático, o anel amarelo fino; travado, laranja-avermelhado e grosso, com as
     // quatro marcas da mira.
     const raioSel = RAIO * 1.15 * m.escala + 6;

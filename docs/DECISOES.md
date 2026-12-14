@@ -6982,7 +6982,7 @@ deve pesar mais, com uma sobrecarga que descarrega num ataque elemental forte.
 
 **Decisão.**
 - **Sobrecarga (0 a 100%)** no Mago encarnado (`combat/sobrecarga.ts`): cada magia com dano do elemento encarnado (ou
-  de um dos dois da dupla) enche `ganhoMagiaPct` (15: com 25 a Descarga saía em 4 magias, o duelo de Mago contra Mago no Livre caía para 3,4 s e o comum, abaixo de 3,5 s); a magia que troca de elemento enche `ganhoTrocaPct` (5) a mais.
+  de um dos dois da dupla) enche `ganhoMagiaPct` (25; ver o ajuste do mesmo dia, abaixo); a magia que troca de elemento enche `ganhoTrocaPct` (10) a mais.
   Acaba junto com a encarnação. Campos soltos `sobrecarga` e `sobrecargaCheiaTick` na entidade, zerados com 0 e null
   (o patch da rede não leva chave apagada, como no D-223); viajam na bagagem e saem na transição de fase.
 - **Estágios** (`estagiosPct`: 34, 67, 100): o corpo é tomado aos poucos e os bônus crescem: fogo +5% de dano por
@@ -7003,6 +7003,23 @@ deve pesar mais, com uma sobrecarga que descarrega num ataque elemental forte.
   lado. As partículas do corpo (`presets-transformacao.ts`, inclusive a fumaça negra das trevas, sem mistura aditiva)
   valem nas duas cenas e ficam mais densas a cada estágio; a sobrecarga cheia solta um anel e a descarga treme a tela.
   A barra da classe mostra a sobrecarga na cor do elemento e pulsa cheia.
+
+**Ajuste do mesmo dia (pedido: carga e golpe mais legíveis, básico fraco, onda).**
+- **O básico do Mago fere `basicoMult` (50%)** e carrega `ganhoBasicoPct` (5%) da sobrecarga: o dano está na Descarga.
+  A carga voltou a `ganhoMagiaPct` 25 e `ganhoTrocaPct` 10 (com a carga mais lenta, o Mago perdia para o chefe:
+  sem a Descarga devolvendo a mana, o básico fraco não segurava a luta).
+- **A onda**: no instante em que a Descarga sai, um anel em volta do Mago fere os hostis no raio (`ondaMult`, 50% da
+  Descarga, dividido entre os elementos da dupla). O raio cresce com o nível: `ondaRaioBase` (1) mais 1 a cada
+  `ondaNiveisPorCelula` (10) níveis, até `ondaRaioMax` (5).
+- **Na dupla, uma Descarga só** (a do elemento encarnado), e a onda leva os dois: duas inteiras dobravam o pico.
+- **O controle das Descargas encurtou** (congelar 0,7 s, atordoar 0,3 a 0,5 s, silêncio 0,8 s): a onda o aplica também.
+- **Entre personagens**, a Descarga e a onda ferem `descargaPvpPct` (40%). O duelo de Mago contra Mago no Livre fica
+  em 5,75 s, e o piso do Mago em `metas.pvpLivre.tempoMinSPorClasse` passa a 5,5 s (a meta geral é 6): um golpe
+  carregado forte decide antes, e zerar o dano dele entre personagens é o que levaria o duelo a 6,65 s.
+- **Para acompanhar**: um anel no chão em volta do Mago (`render/anel-sobrecarga.ts`) enche na cor do elemento (na
+  dupla, as duas), marca os estágios e, cheio, pulsa com um halo; cheio, o corpo solta um anel de energia a cada 0,65 s;
+  a onda corre pelo contorno do raio dela; e a barra da classe no HUD ficou alta, com o texto por dentro
+  ("Sobrecarga 60%", "DESCARGA PRONTA: ataque básico") e as marcas dos estágios.
 
 **Alternativas.** Uma tecla própria para a descarga (pesa no celular e nas teclas já cheias: Shift, T, G, R, V); a
 descarga automática ao encher (tira o controle do jogador; ficou só como o estouro de quem segura demais).

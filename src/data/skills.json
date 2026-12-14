@@ -13927,7 +13927,7 @@
       "efeitos": [
         {
           "tipo": "congelado",
-          "duracaoMs": 1500
+          "duracaoMs": 700
         },
         {
           "tipo": "resfriado",
@@ -13972,7 +13972,7 @@
         },
         {
           "tipo": "atordoar",
-          "duracaoMs": 700
+          "duracaoMs": 300
         }
       ],
       "visual": {
@@ -14008,7 +14008,7 @@
       "efeitos": [
         {
           "tipo": "atordoar",
-          "duracaoMs": 1200
+          "duracaoMs": 500
         },
         {
           "tipo": "empurrao",
@@ -14091,7 +14091,7 @@
         },
         {
           "tipo": "silenciar",
-          "duracaoMs": 1500
+          "duracaoMs": 800
         }
       ],
       "visual": {

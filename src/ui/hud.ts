@@ -192,6 +192,9 @@ export class Hud {
       this.classe.raiz.setAttribute('aria-valuenow', String(pct));
       const rotulo = ROTULOS_DA_BARRA[bc.tipo][cheia ? 1 : 0];
       this.classe.raiz.setAttribute('aria-label', t(rotulo, { pct }));
+      // D-225: a sobrecarga se lê dentro da barra (a carga e, cheia, que o próximo básico solta a Descarga).
+      if (bc.tipo === 'sobrecarga') this.classe.raiz.dataset.rotulo = t(cheia ? 'hud.sobrecargaRotuloCheia' : 'hud.sobrecargaRotulo', { pct });
+      else delete this.classe.raiz.dataset.rotulo;
     }
     this.encarnacao.hidden = !encarnacao;
     if (encarnacao) {

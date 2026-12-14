@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENTOS_ENCARNAVEIS, multiplicadorEncarnacao, processarEncarnacoes, protecaoEncarnacao, velocidadeEncarnacao } from '../../src/combat/encarnacao';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
-import { aoAgirComSobrecarga, descargaDe, estagioDaSobrecarga, processarSobrecarga, sobrecargaDe, valorDoToque } from '../../src/combat/sobrecarga';
+import { aoAgirComSobrecarga, descargaDe, descargaEntrePersonagens, estagioDaSobrecarga, processarSobrecarga, raioDaOnda, sobrecargaDe, valorDoToque } from '../../src/combat/sobrecarga';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
@@ -54,11 +54,13 @@ describe('sobrecarga do Mago (D-225)', () => {
     expect(sobrecargaDe(a.j)).toBe(S.ganhoMagiaPct);
     aoAgirComSobrecarga(a.estado, ctx, a.j, hab('lanca_de_gelo', a.j), false, false, a.boneco, a.eventos);
     expect(sobrecargaDe(a.j)).toBe(S.ganhoMagiaPct);
+    // O básico, sem a sobrecarga cheia, não descarrega: carrega um pouco.
     expect(aoAgirComSobrecarga(a.estado, ctx, a.j, hab('bola_de_fogo', a.j), true, false, a.boneco, a.eventos)).toBe(false);
+    expect(sobrecargaDe(a.j)).toBe(S.ganhoMagiaPct + S.ganhoBasicoPct);
     // Trocando de elemento, a magia nova enche mais.
     a.j.encarnacao = 'gelo';
     aoAgirComSobrecarga(a.estado, ctx, a.j, hab('lanca_de_gelo', a.j), false, true, a.boneco, a.eventos);
-    expect(sobrecargaDe(a.j)).toBe(2 * S.ganhoMagiaPct + S.ganhoTrocaPct);
+    expect(sobrecargaDe(a.j)).toBe(Math.min(100, 2 * S.ganhoMagiaPct + S.ganhoTrocaPct + S.ganhoBasicoPct));
   });
 
   it('os estágios fortalecem a encarnação e tiram a lentidão', () => {
@@ -113,7 +115,7 @@ describe('sobrecarga do Mago (D-225)', () => {
     expect(desc).toBe(true);
     expect(sobrecargaDe(a.j)).toBe(0);
     expect(a.j.mana).toBe(a.j.manaMax);
-    expect(a.de('descargaElemental')).toEqual([expect.objectContaining({ id: 'j', elementos: ['raio'], instavel: false, x: 5, y: 5 })]);
+    expect(a.de('descargaElemental')).toEqual([expect.objectContaining({ id: 'j', elementos: ['raio'], instavel: false, x: 5, y: 5, origemX: 3, origemY: 5, raioOnda: raioDaOnda(ctx, a.j) })]);
     expect(a.estado.fases?.map((f) => f.chave)).toEqual([descargaDe('raio')]);
     // A fase sai depois do preparo e fere o alvo com o elemento.
     const hp = a.boneco.hp;
@@ -121,6 +123,27 @@ describe('sobrecarga do Mago (D-225)', () => {
     expect(preparo).toBeGreaterThanOrEqual(200);
     for (let i = 0; i <= ticksDe(preparo) + 1; i++) simular(a.estado, ctx, [], a.eventos, DT_MS);
     expect(obter(buscarEntidade(a.estado, 'b')).hp).toBeLessThan(hp);
+  });
+
+  it('a onda da descarga fere em volta do Mago no instante, com o raio crescendo com o nível', () => {
+    expect(raioDaOnda(ctx, { nivel: 1 })).toBe(S.ondaRaioBase);
+    expect(raioDaOnda(ctx, { nivel: 1 + S.ondaNiveisPorCelula })).toBe(S.ondaRaioBase + 1);
+    expect(raioDaOnda(ctx, { nivel: 100 })).toBe(S.ondaRaioMax);
+    const a = arena(4);
+    encarnado(a.j, 'fogo', 100);
+    const hp = a.boneco.hp;
+    aoAgirComSobrecarga(a.estado, ctx, a.j, hab('bola_de_fogo', a.j), true, false, a.boneco, a.eventos);
+    expect(a.boneco.hp).toBeLessThan(hp);
+  });
+
+  it('o básico do Mago é fraco; a Descarga entre personagens fere só uma parte', () => {
+    const a = arena();
+    const basico = obter(habilidadeDoAtor(ctx, a.j, obter(a.j.ataqueBasico, 'básico')), 'básico');
+    expect(multiplicadorEncarnacao(ctx, a.j, basico)).toBeCloseTo(S.basicoMult);
+    const outro = arena();
+    const descarga = obter(ctx.conteudo.habilidades.get(descargaDe('fogo')));
+    expect(descargaEntrePersonagens(ctx, a.j, outro.j, descarga)).toBeCloseTo(S.descargaPvpPct / 100);
+    expect(descargaEntrePersonagens(ctx, a.j, a.boneco, descarga)).toBe(1);
   });
 
   it('segurada cheia por tempo demais, estoura sozinha em volta do Mago', () => {
