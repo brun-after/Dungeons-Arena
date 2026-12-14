@@ -38,6 +38,7 @@ export const textosTeclas = {
   'acaoTecla.mochila': 'Mochila',
   'acaoTecla.mapa': 'Mapa do Mundo',
   'acaoTecla.missoes': 'Missões em andamento (Mundo)',
+  'acaoTecla.pocoes': 'Painel de poções',
   'acaoTecla.portal': 'Portal temporário (Mundo)',
   'acaoTecla.retorno': 'Pedra de retorno à vila (Mundo)',
   'acaoTecla.dispensar': 'Dispensar as invocações',

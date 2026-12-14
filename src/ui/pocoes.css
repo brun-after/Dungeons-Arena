@@ -1,0 +1,30 @@
+.escolha-alquimia, .filtros-pocoes, .mira-pocao {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 0; color: #eee2c9;
+}
+.escolha-alquimia, .filtros-pocoes { background: #131514; padding: 8px; }
+.escolha-alquimia { position: sticky; top: -12px; z-index: 3; border-bottom: 1px solid #585244; }
+.filtros-pocoes select { background: #202925; color: #f2eadb; padding: 9px; border: 1px solid #577265; border-radius: 5px; }
+.escolha-alquimia [aria-pressed=true], .filtros-pocoes [aria-pressed=true] { background: #295141; border-color: #91d3ad; color: white; }
+.resultado-alquimia { flex: 1 1 215px; font-size: 14px; padding: 8px; border-radius: 4px; }
+.resultado-alquimia.sucesso { background: #183a32; color: #bbf1cc; border-left: 3px solid #87cf9f; }
+.resultado-alquimia.falha { background: #472526; color: #ffd1c3; border-left: 3px solid #f48872; }
+.lista-pocoes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr)); margin: 10px 0; }
+.receita-pocao { --tom: #d4cdb8; display: flex; flex-direction: column; gap: 7px; background: #191e1d; border: 1px solid #41473f; border-top: 2px solid var(--tom); border-radius: 6px; padding: 14px; }
+.receita-pocao.incomum { --tom: #93d4a1; }
+.receita-pocao.raro { --tom: #86cbf2; }
+.receita-pocao.epico { --tom: #d6a4ff; }
+.receita-pocao.lendario { --tom: #f7c571; }
+.receita-pocao h4 { margin: 0; display: flex; align-items: center; gap: 9px; color: #faf4e2; font-size: 16px; }
+.receita-pocao .icone { width: 38px; height: 38px; }
+.receita-pocao small { color: var(--tom); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.receita-pocao p { margin: 0 0 6px; color: #d8dfdb; font-size: 14px; line-height: 1.4; }
+.ingredientes-pocao { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 5px; }
+.ingredientes-pocao span { font-size: 13px; padding: 4px 6px; border-radius: 3px; }
+.ingredientes-pocao .tem { color: #ade4b9; background: #20372e; }
+.ingredientes-pocao .falta { color: #ffbfa7; background: #3e2926; }
+.receita-pocao button { margin-top: auto; min-height: 38px; }
+.mochila .receita-pocao button:disabled { background: #272929; color: #b3b7b4; border-color: #474d48; }
+.mochila .receita-pocao button:not(:disabled) { background: #234d40; border-color: #63977e; color: #f2ffe5; }
+.receita-pocao button:not(:disabled):hover { background: #316d58; }
+.mira-pocao { position: absolute; left: 50%; transform: translateX(-50%); top: 13%; width: max-content; max-width: 90%; padding: 9px 14px; background: #221d18f5; border: 1px solid #ebae68; z-index: 20; pointer-events: auto; }

@@ -1,3 +1,4 @@
+import { povoarFontes, renovarFonte } from './fontes';
 import { rendimentoDaFonte } from '../modos/regras-por-zona';
 // Os objetos do Mundo (marco 29, 30/10/2026, D-128), montados a partir do exterior gerado:
 // - as lojas dos NPCs (mercador, ferreiro, alquimista) são objetos `loja` com o papel em `ref` e o estoque do reino;
@@ -50,6 +51,7 @@ export const TIPOS_DO_MUNDO: ReadonlySet<TipoObjeto> = new Set([...SEMPRE_DISPON
 /** Os objetos da região: lojas e NPCs da vila, pedras, portas das estruturas e nós de coleta. */
 export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado): ObjetoNoMundo[] {
   const objetos: ObjetoNoMundo[] = [];
+  const regiao = reino.regioes.find((r) => exterior.fase.id === 'mundo_' + reino.id + '_' + r.id);
   for (const [i, p] of exterior.pontos.entries()) {
     const id = `m${i}`;
     if (p.tipo === 'estrutura') {
@@ -58,7 +60,7 @@ export function objetosDoExterior(reino: Reino, exterior: ExteriorGerado): Objet
     } else if (p.tipo === 'luz') {
       objetos.push(novoObjeto(id, p.objeto, p.x, p.y, {}));
     } else if (p.tipo === 'coleta') {
-      objetos.push(novoObjeto(id, 'coleta', p.x, p.y, { itemId: p.itemId, valor: p.itemId === 'lenha' ? 3 : 1 }));
+      objetos.push({ ...novoObjeto(id, 'coleta', p.x, p.y, { itemId: p.itemId, valor: p.itemId === 'lenha' ? 3 : 1 }), ...(regiao && { biomaColeta: regiao.bioma }) });
     } else if (p.tipo === 'andarilho') {
       objetos.push(novoObjeto(id, 'npc', p.x, p.y, { ref: `${PREFIXO_ANDARILHO}${p.id}`, itemId: p.aparencia }));
     } else if (PAPEIS_DE_LOJA.has(p.papel)) {
@@ -187,6 +189,7 @@ function abrirTumulo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o:
 /** Etapa dos objetos do Mundo: os nós coletados renascem e os túmulos vazios ou vencidos somem. */
 export function processarObjetosDoMundo(estado: EstadoJogo, ctx: ContextoSimulacao): void {
   const regras = ctx.balance.mundo;
+  povoarFontes(estado, ctx);
   const renascer = ticksDe(regras.coleta.renascerS * 1000);
   const dura = ticksDe(regras.tumulo.duracaoS * 1000);
   let some = false;
@@ -194,6 +197,7 @@ export function processarObjetosDoMundo(estado: EstadoJogo, ctx: ContextoSimulac
     if (o.tipo === 'coleta' && o.abertoTick > 0 && estado.tick >= o.abertoTick + renascer) {
       o.abertoTick = 0;
       if (o.ref === 'fonte_natural') some = true;
+      else renovarFonte(estado, ctx, o);
     }
     if (o.tipo === 'tumulo' && (o.itens.length === 0 || estado.tick >= (o.largadoTick ?? 0) + dura)) some = true;
   }

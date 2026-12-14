@@ -256,6 +256,9 @@ export function ligarFeedback(o: OpcoesFeedback): { impactos: () => number; conf
     if (ev.id === idLocal) hud.registrar(t('log.equipou', { item: nomeItem(ev.itemId) }));
   });
   // Os números da poção vêm do `efeitoResultado` (mesmo dispatcher, marco 8A).
+  bus.on('coletado', (ev) => {
+    if (ev.id === idLocal) o.aviso('+' + String(ev.qtd) + ' ' + nomeItem(ev.itemId));
+  });
   bus.on('usouItem', (ev) => {
     if (ev.id === idLocal) hud.registrar(t('log.usou', { item: nomeItem(ev.itemId) }));
   });

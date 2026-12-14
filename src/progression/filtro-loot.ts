@@ -18,7 +18,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ehObjeto } from '../core/validar';
 import { vivo, type Entidade } from '../entities/entidade';
 import { equiparAoColetar, lugarDoEquiparAuto, querEquiparAuto } from './equipar-auto';
-import { guardarItem } from './inventario';
+import { empilha, guardarItem } from './inventario';
 import type { Item } from './itens';
 import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
 
@@ -41,11 +41,12 @@ export interface FiltroDeLoot {
   limite: number;
   limiteFragmento: number;
   /** D-228: veste sozinho a peça pega se o lugar está vazio ou se ela é melhor que a vestida. */
+  umaPilha?: boolean;
   equiparAuto: boolean;
 }
 
 export function filtroPadrao(r: RegrasDaColetaDeLoot): FiltroDeLoot {
-  return { magiasNovas: true, equipamentos: true, abaixo: r.niveisAbaixo, acima: r.niveisAcima, consumiveis: true, materiais: true, outros: true, limite: r.limite, limiteFragmento: r.limiteFragmento, equiparAuto: true };
+  return { magiasNovas: true, equipamentos: true, abaixo: r.niveisAbaixo, acima: r.niveisAcima, consumiveis: true, materiais: true, outros: true, limite: r.limite, limiteFragmento: r.limiteFragmento, equiparAuto: true, umaPilha: true };
 }
 
 const BOOLEANOS = ['magiasNovas', 'equipamentos', 'consumiveis', 'materiais', 'outros'] as const;
@@ -60,8 +61,9 @@ export function lerFiltroDeLoot(v: unknown): FiltroDeLoot | null {
     if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 999) return null;
   }
   if (v.equiparAuto !== undefined && typeof v.equiparAuto !== 'boolean') return null;
+  if (v.umaPilha !== undefined && typeof v.umaPilha !== 'boolean') return null;
   const f = v as unknown as FiltroDeLoot;
-  return { magiasNovas: f.magiasNovas, equipamentos: f.equipamentos, abaixo: f.abaixo, acima: f.acima, consumiveis: f.consumiveis, materiais: f.materiais, outros: f.outros, limite: f.limite, limiteFragmento: f.limiteFragmento, equiparAuto: v.equiparAuto !== false };
+  return { magiasNovas: f.magiasNovas, equipamentos: f.equipamentos, abaixo: f.abaixo, acima: f.acima, consumiveis: f.consumiveis, materiais: f.materiais, outros: f.outros, limite: f.limite, limiteFragmento: f.limiteFragmento, equiparAuto: v.equiparAuto !== false, ...(v.umaPilha !== undefined && { umaPilha: v.umaPilha }) };
 }
 
 /** O comando `filtroLoot`: guarda na entidade (o modo sem filtro ignora). */
@@ -85,10 +87,20 @@ function naMochila(e: Entidade, itemId: string, ref: string | null): number {
   return (e.bolsa?.mochila ?? []).reduce((soma, m) => soma + (m.itemId === itemId && m.ref === ref ? m.qtd : 0), 0);
 }
 
+export function quantidadeAutomatica(ctx: ContextoSimulacao, e: Entidade, item: Item, ref: string | null, qtd: number): number {
+  if (!ctx.modo.loot.filtro) return qtd;
+  const f = e.filtroLoot ?? filtroPadrao(ctx.balance.coletaLoot);
+  if (!f.umaPilha && item.tipo === 'equipamento') return qtd;
+  const teto = f.umaPilha ? (empilha(item) ? ctx.balance.inventario.pilhaMax : 1)
+    : item.id === FRAGMENTO ? f.limiteFragmento : f.limite;
+  return Math.max(0, Math.min(qtd, teto - naMochila(e, item.id, ref)));
+}
+
 /** O item do chão entra no filtro do personagem (a coleta ao pisar)? Sem filtro no modo, tudo entra. */
 export function entraNoFiltro(ctx: ContextoSimulacao, e: Entidade, item: Item, ref: string | null): boolean {
   if (!ctx.modo.loot.filtro) return true;
   const f = e.filtroLoot ?? filtroPadrao(ctx.balance.coletaLoot);
+  if (!quantidadeAutomatica(ctx, e, item, ref, 1)) return false;
   switch (item.tipo) {
     case 'livro':
       return f.magiasNovas && !conheceMagia(ctx, e, item, ref);
@@ -97,8 +109,7 @@ export function entraNoFiltro(ctx: ContextoSimulacao, e: Entidade, item: Item, r
       return f.equipamentos && item.nivelMinimo >= e.nivel - f.abaixo && item.nivelMinimo <= e.nivel + f.acima;
     default: {
       const marcado = item.tipo === 'consumivel' ? f.consumiveis : item.tipo === 'material' ? f.materiais : f.outros;
-      const teto = item.id === FRAGMENTO ? f.limiteFragmento : f.limite;
-      return marcado && naMochila(e, item.id, ref) < teto;
+      return marcado;
     }
   }
 }

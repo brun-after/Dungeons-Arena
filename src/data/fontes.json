@@ -1,0 +1,206 @@
+{
+  "recursos": [
+    {
+      "id": "minerio_cobre",
+      "bioma": "colinas",
+      "dimensao": "fulguria",
+      "cor": 13140560,
+      "peso": 16,
+      "mineral": true
+    },
+    {
+      "id": "minerio_ambar",
+      "bioma": "campo",
+      "dimensao": "halonia",
+      "cor": 16764515,
+      "peso": 10,
+      "mineral": true
+    },
+    {
+      "id": "minerio_lunita",
+      "bioma": "ruinas",
+      "dimensao": "oniria",
+      "cor": 12229119,
+      "peso": 5,
+      "mineral": true
+    },
+    {
+      "id": "minerio_abissal",
+      "bioma": "ruinas",
+      "dimensao": "umbralia",
+      "cor": 8939210,
+      "peso": 2,
+      "mineral": true
+    },
+    {
+      "id": "minerio_celeste",
+      "bioma": "colinas",
+      "dimensao": "zefiria",
+      "cor": 6020094,
+      "peso": 2,
+      "mineral": true
+    },
+    {
+      "id": "flor_de_neve",
+      "bioma": "neve",
+      "dimensao": "hiemalia",
+      "cor": 11005183,
+      "peso": 10,
+      "mineral": false
+    },
+    {
+      "id": "folha_nevoa",
+      "bioma": "pantano",
+      "dimensao": "oniria",
+      "cor": 9551566,
+      "peso": 5,
+      "mineral": false
+    },
+    {
+      "id": "raiz_ferrea",
+      "bioma": "floresta",
+      "dimensao": "litia",
+      "cor": 13995103,
+      "peso": 10,
+      "mineral": false
+    },
+    {
+      "id": "orquidea_fenix",
+      "bioma": "deserto",
+      "dimensao": "ignarea",
+      "cor": 16737364,
+      "peso": 2,
+      "mineral": false
+    },
+    {
+      "id": "musgo_fosforo",
+      "bioma": "pantano",
+      "dimensao": "putrevia",
+      "cor": 9364585,
+      "peso": 5,
+      "mineral": false
+    },
+    {
+      "id": "erva_curativa",
+      "bioma": "campo",
+      "dimensao": "halonia",
+      "cor": 12974461,
+      "peso": 16,
+      "mineral": false
+    },
+    {
+      "id": "erva_lunar",
+      "bioma": "floresta",
+      "dimensao": "oniria",
+      "cor": 13555199,
+      "peso": 16,
+      "mineral": false
+    },
+    {
+      "id": "flor_de_fogo",
+      "bioma": "deserto",
+      "dimensao": "ignarea",
+      "cor": 16742195,
+      "peso": 10,
+      "mineral": false
+    },
+    {
+      "id": "minerio_ferro",
+      "bioma": "colinas",
+      "dimensao": "litia",
+      "cor": 12223332,
+      "peso": 16,
+      "mineral": true
+    },
+    {
+      "id": "minerio_prata",
+      "bioma": "neve",
+      "dimensao": "halonia",
+      "cor": 15594751,
+      "peso": 10,
+      "mineral": true
+    },
+    {
+      "id": "cristal_arcano",
+      "bioma": "ruinas",
+      "dimensao": "fulguria",
+      "cor": 13534463,
+      "peso": 5,
+      "mineral": true
+    },
+    {
+      "id": "cristal_de_gelo",
+      "bioma": "neve",
+      "dimensao": "hiemalia",
+      "cor": 7591422,
+      "peso": 5,
+      "mineral": true
+    },
+    {
+      "id": "minerio_obsidiana",
+      "bioma": "deserto",
+      "dimensao": "ignarea",
+      "cor": 11819911,
+      "peso": 5,
+      "mineral": true
+    },
+    {
+      "id": "seiva_venenosa",
+      "bioma": "pantano",
+      "dimensao": "putrevia",
+      "cor": 9423680,
+      "peso": 10,
+      "mineral": false
+    },
+    {
+      "id": "resina_negra",
+      "bioma": "floresta",
+      "dimensao": "umbralia",
+      "cor": 11370181,
+      "peso": 5,
+      "mineral": false
+    },
+    {
+      "id": "pluma_de_vento",
+      "bioma": "colinas",
+      "dimensao": "zefiria",
+      "cor": 8052673,
+      "peso": 5,
+      "mineral": false
+    },
+    {
+      "id": "geodo_vivo",
+      "bioma": "colinas",
+      "dimensao": "litia",
+      "cor": 7649436,
+      "peso": 2,
+      "mineral": true
+    }
+  ],
+  "chefes": {
+    "rei_goblin": "litia",
+    "bruxa_do_pantano": "putrevia",
+    "dragao_das_ruinas": "umbralia",
+    "dragao_fogo": "ignarea",
+    "dragao_gelo": "hiemalia",
+    "dragao_raio": "fulguria",
+    "dragao_veneno": "putrevia",
+    "necromante_ancestral": "umbralia",
+    "imperatriz_das_estatuas": "halonia",
+    "maquinista_voltaico": "fulguria",
+    "mae_colmeia": "putrevia",
+    "o_apagador": "umbralia",
+    "rei_das_mascaras": "oniria",
+    "monarca_de_geodo": "litia",
+    "hierofante": "halonia",
+    "almirante_dos_ventos": "zefiria",
+    "harpia_soberana": "zefiria"
+  },
+  "bonusBioma": 1.65,
+  "bonusDimensao": 9,
+  "bonusChefe": 15,
+  "raioChefe": 8,
+  "fontesChefe": 4,
+  "intervaloS": 5,
+  "raioTroca": 16
+}

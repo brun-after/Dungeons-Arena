@@ -75,6 +75,8 @@ function planta(g: Graphics, cx: number, cy: number, flor: number): void {
   for (const [dx, dy] of [[-6, -12], [6, -13], [0, -16]] as const) g.circle(cx + dx, cy + dy, 3).fill(flor);
 }
 
+import fontes from '../data/fontes.json';
+const recursos = new Map(fontes.recursos.map((r) => [r.id, r]));
 const COR_DO_MATERIAL: Readonly<Record<string, number>> = {
   minerio_ferro: 0xb87333,
   minerio_prata: 0xdfe6ee,
@@ -87,9 +89,10 @@ const COR_DO_MATERIAL: Readonly<Record<string, number>> = {
 function noDeColeta(g: Graphics, o: ObjetoNoMundo, cx: number, cy: number): void {
   if (o.ref === 'fonte_natural') return;
   const id = o.itemId ?? '';
-  const cor = COR_DO_MATERIAL[id] ?? 0xd8c8a0;
+  const recurso = recursos.get(id);
+  const cor = recurso?.cor ?? COR_DO_MATERIAL[id] ?? 0xd8c8a0;
   const colhido = o.abertoTick > 0;
-  const rocha = id.startsWith('minerio') || id.startsWith('cristal');
+  const rocha = recurso?.mineral ?? (id.startsWith('minerio') || id.startsWith('cristal'));
   if (id === 'lenha' || id === 'madeira_antiga') {
     g.roundRect(cx - 4, cy - 13, 8, 14, 2).fill(0x6d4b31);
     if (!colhido) {

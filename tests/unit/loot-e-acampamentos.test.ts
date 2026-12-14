@@ -41,7 +41,7 @@ const item = (id: string) => {
 };
 
 describe('o filtro de loot (D-218)', () => {
-  it('pega magias novas, equipamentos na faixa de nível e até 3 do mesmo (10 fragmentos)', () => {
+  it('pega magias novas, equipamentos na faixa de nível e até uma pilha do mesmo', () => {
     const { ctx, eu } = cena();
     expect(entraNoFiltro(ctx, eu, item('livro_feixe_sagrado'), null)).toBe(true);
     eu.bolsa?.conhecidas.push({ id: 'feixe_sagrado', rank: 1, caminhos: [] });
@@ -51,7 +51,7 @@ describe('o filtro de loot (D-218)', () => {
     const bolsa = eu.bolsa;
     if (!bolsa) throw new Error('bolsa');
     bolsa.mochila = [];
-    bolsa.mochila.push({ invId: 'a', itemId: 'pocao_vida', qtd: 3, ref: null });
+    bolsa.mochila.push({ invId: 'a', itemId: 'pocao_vida', qtd: 10, ref: null });
     expect(entraNoFiltro(ctx, eu, item('pocao_vida'), null)).toBe(false);
     bolsa.mochila.push({ invId: 'b', itemId: 'fragmento_portal', qtd: 9, ref: null });
     expect(entraNoFiltro(ctx, eu, item('fragmento_portal'), null)).toBe(true);

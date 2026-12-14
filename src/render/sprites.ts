@@ -287,6 +287,7 @@ export class CamadaEntidades {
 
   /** O modelo da entidade (null: silhueta). */
   private fonteDe(e: Entidade, ctx: ContextoSimulacao, trocado?: string): EscolhaDeFonte | null {
+    if (e.formaPocao && this.o.personagens?.existe('forma_' + e.formaPocao.animal)) return { modelo: 'forma_' + e.formaPocao.animal };
     // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
     const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;

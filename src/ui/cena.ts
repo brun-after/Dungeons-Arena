@@ -76,6 +76,7 @@ import { ligarCinematicaUltimate } from './cinematica-ultimate';
 import { nuvemDoBuild } from '../plataforma/nuvem';
 import type { AcaoDaPausa, OpcaoDificuldade } from './pausa';
 import { criarLoja } from './loja';
+import { mirarPocao } from './pocoes';
 import { criarMochila } from './mochila';
 import { DadoD20 } from './dado';
 import { controlesDeSkill, criarBarraHabilidades } from './habilidades';
@@ -158,11 +159,9 @@ function div(classe: string): HTMLDivElement {
 
 /** Monta a cena. Retorna null se os gráficos não puderem iniciar (a mensagem já fica na tela). */
 export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
-  const { ctx, idLocal, emitir } = o;
-  const { fase } = ctx;
+  const { ctx, ctx: { fase }, idLocal, emitir } = o;
   const sinais = sinaisDoNavegador();
   const toque = detectarToque(sinais);
-  // Marco 26 (D-107): no computador (com mouse), sem joystick nem D-pad, mesmo com tela de toque.
   const direcional = mostrarDirecional(sinais);
   document.body.classList.toggle('toque', toque);
   const prefs: Preferencias = lerPreferencias(); const com3d = querCena3d(prefs, toque, !!o.tileset); // D-221: o mundo em 3D
@@ -337,15 +336,16 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // Marco 26 (D-115): devolve se andou (o mouse segurado só guia quando o clique não foi num alvo).
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
   const cliqueObjeto = criarCliqueEmObjeto(ctx, o.estado, jogador, emitir, isometrico); // Marco 53 (22/11/2026, D-203)
+  const miraPocao = mirarPocao(ui, jogador, emitir, ctx);
   const aoTocarCelula = (c: Celula, ponto: Celula = c): boolean => {
     const local = jogador();
-    // Marco 26 (D-113): no quebrável, o golpe (ou o caminho até ele); não guia como o joystick. D-168: a mira do movimento antes.
-    if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
-    golpeQuebravel.esquecer();
     const hostil = o.estado().entidades.find((e) => {
       const oc = celulaOcupada(e);
       return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
     });
+    if (miraPocao.tocar(hostil?.id)) return false;
+    if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
+    golpeQuebravel.esquecer();
     if (!hostil) {
       if (suporte.tocar(c) || tocarCirculo(o.estado(), ctx, local, c, emitir)) return false; // D-215: o círculo do Alquimista
       emitir({ t: 'irPara', x: ponto.x, y: ponto.y });
@@ -421,14 +421,12 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let teclado: Teclado | null = null;
   const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); };
   const mochila = criarMochila({
-    ctx,
-    jogador,
-    emitir,
+    ctx, jogador, bus, emitir: miraPocao.emitir,
     estado: o.estado,
     toque,
     ...(o.usosDoItem && { usosDoItem: o.usosDoItem }),
     aoAbrir: () => {
-      cancelarControles();
+      miraPocao.cancelar(); cancelarControles();
       emitir({ t: 'mover', dir: 'parado' });
     },
   });
@@ -444,7 +442,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     },
   });
   // D-067: poções e pergaminhos à direita, sem abrir a mochila.
-  const consumiveis = criarBarraConsumiveis(ctx, emitir, toque);
+  const consumiveis = criarBarraConsumiveis(ctx, miraPocao.emitir, toque);
   ui.append(consumiveis.elemento);
   // Marco 24 (D-094): a ultimate pelo botão (anel de carga) e pela tecla R; o alvo dela é o selecionado.
   const usarUltimate = () => {
@@ -459,7 +457,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const usarAtalhoDeConsumivel = (n: number) => {
     const bolsa = jogador()?.bolsa;
     const entrada = bolsa ? consumiveisComAtalho(bolsa, ctx.conteudo.itens)[n] : undefined;
-    if (entrada) emitir({ t: 'usarItem', invId: entrada.invId });
+    if (entrada) miraPocao.emitir({ t: 'usarItem', invId: entrada.invId });
   };
   // Marco 26 (D-117): centralizar a câmera solta (toque duplo); no computador sem direcional, fica no canto.
   const centralizar = criarBotaoCentralizar({
@@ -573,6 +571,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     aoMovimento: movToque.doTeclado,
     // `Esc` contextual (§2.15): com alvo, cancela a mira; sem alvo, pausa (ou abre o menu, na arena).
     aoCancelar: () => {
+      if (miraPocao.cancelar()) return;
       if (controleSkill.cancelar()) { barra.soltar(); return; }
       if (jogador()?.alvoSelecionado) emitir({ t: 'selecionarAlvo', alvo: null });
       else ap.abrirPausa();
@@ -580,7 +579,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     isometrico,
     iniciais: o.troca?.teclas() ?? [],
     teclas: () => aparencia.teclasMovimento, atalhos: () => aparencia.atalhos,
-    aoMochila: mochila.alternar,
+    aoMochila: mochila.alternar, aoPocoes: mochila.abrirPocoes,
     // Marco 30 (30/10/2026, D-129): qualquer diálogo modal aberto (os do Mundo: quadro, banco, mercado, troca, portal)
     // fica com o teclado; o Esc dele fecha o diálogo, não abre a pausa.
     bloqueado: () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null,

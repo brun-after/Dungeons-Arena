@@ -37,12 +37,23 @@ export function sortearItem(estado: EstadoJogo, ctx: ContextoSimulacao, boss: bo
   // Sem item da raridade sorteada no catálogo, desce até achar.
   for (let i = indice; i >= 0; i--) {
     const raridade = candidatas[i];
-    const pool = raridade ? dropaveisDe(ctx.conteudo.itens, raridade) : [];
+    let pool = raridade ? dropaveisDe(ctx.conteudo.itens, raridade) : [];
     if (pool.length === 0) continue;
+    // Reserva uma fração da categoria para os novos elixires sem diluir os demais itens a cada receita.
+    const elixir = (i: Item) => i.id.startsWith('pocao_') && !/^pocao_(vida|mana)(_maior)?$/.test(i.id);
+    const novos = pool.filter(elixir);
+    // Reparte o mesmo sorteio para não deslocar o RNG dos próximos eventos.
+    let rolagem = aleatorio(estado.rng);
+    if (novos.length && novos.length < pool.length) {
+      const chance = 0.18;
+      if (rolagem < chance) return novos[Math.floor(rolagem / chance * novos.length)] ?? null;
+      rolagem = (rolagem - chance) / (1 - chance);
+      pool = pool.filter((i) => !elixir(i));
+    }
     // Marco 27 (D-126): a sorte do Aventureiro pesa mais os pergaminhos de invocação no catálogo fixo.
-    if (sortePergaminhoPct <= 0) return pool[Math.floor(aleatorio(estado.rng) * pool.length)] ?? null;
+    if (sortePergaminhoPct <= 0) return pool[Math.floor(rolagem * pool.length)] ?? null;
     const peso = (it: Item) => (ehPergaminho(it) ? 1 + sortePergaminhoPct / 100 : 1);
-    let resto = aleatorio(estado.rng) * pool.reduce((s, it) => s + peso(it), 0);
+    let resto = rolagem * pool.reduce((s, it) => s + peso(it), 0);
     for (const it of pool) {
       resto -= peso(it);
       if (resto < 0) return it;

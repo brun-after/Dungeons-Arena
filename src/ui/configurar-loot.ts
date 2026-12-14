@@ -91,8 +91,9 @@ export function resumoDoFiltro(f: FiltroDeLoot, nivel: number): string {
   if (f.magiasNovas) pega.push(t('loot.resumo.magias'));
   if (f.equipamentos) pega.push(t('loot.resumo.equipamentos', { de: Math.max(1, nivel - f.abaixo), ate: nivel + f.acima }));
   const mochila = [f.consumiveis && t('loot.resumo.consumiveis'), f.materiais && t('loot.resumo.materiais'), f.outros && t('loot.resumo.outros')].filter((x): x is string => !!x);
-  if (mochila.length) pega.push(t('loot.resumo.mochila', { tipos: mochila.join(', '), n: f.limite }));
-  if (f.materiais) pega.push(t('loot.resumo.fragmentos', { n: f.limiteFragmento }));
+  if (f.umaPilha && (mochila.length || f.equipamentos)) pega.push(t('loot.umaPilha'));
+  if (mochila.length && !f.umaPilha) pega.push(t('loot.resumo.mochila', { tipos: mochila.join(', '), n: f.limite }));
+  if (f.materiais && !f.umaPilha) pega.push(t('loot.resumo.fragmentos', { n: f.limiteFragmento }));
   const coleta = pega.length ? t('loot.resumo.pega', { lista: pega.join('; ') }) : t('loot.resumo.nada');
   return `${coleta} ${t(f.equiparAuto ? 'loot.resumo.veste' : 'loot.resumo.naoVeste')}`;
 }
@@ -121,6 +122,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const consumiveis = caixa('loot.consumiveis', f.consumiveis);
       const materiais = caixa('loot.materiais', f.materiais);
       const outros = caixa('loot.outros', f.outros);
+      const umaPilha = caixa('loot.umaPilha', !!f.umaPilha);
       const limite = numero('loot.limite', f.limite, 1, 999);
       const limiteFragmento = numero('loot.limiteFragmento', f.limiteFragmento, 1, 999);
       const limites = document.createElement('div');
@@ -131,14 +133,14 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const ler = (): FiltroDeLoot => ({
         magiasNovas: magias.valor(), equipamentos: equipamentos.valor(), abaixo: abaixo.valor(), acima: acima.valor(),
         consumiveis: consumiveis.valor(), materiais: materiais.valor(), outros: outros.valor(), limite: limite.valor(),
-        limiteFragmento: limiteFragmento.valor(), equiparAuto: equiparAuto.valor(),
+        umaPilha: umaPilha.valor(), limiteFragmento: limiteFragmento.valor(), equiparAuto: equiparAuto.valor(),
       });
       // O número que não vale com a caixa desmarcada fica apagado (e o resumo acompanha cada mudança).
       const atualizar = () => {
         const atual = ler();
         abaixo.input.disabled = acima.input.disabled = !atual.equipamentos;
-        limite.input.disabled = !atual.consumiveis && !atual.materiais && !atual.outros;
-        limiteFragmento.input.disabled = !atual.materiais;
+        limite.input.disabled = !!atual.umaPilha || (!atual.consumiveis && !atual.materiais && !atual.outros);
+        limiteFragmento.input.disabled = !!atual.umaPilha || !atual.materiais;
         resumo.textContent = resumoDoFiltro(atual, o.nivel());
       };
       const salvar = botao(t('loot.salvar'), () => {
@@ -155,7 +157,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
         paragrafo(t('loot.explica'), 'detalhe-acampamento'),
         grupo('loot.grupoEquipamento', equiparAuto.el, equipamentos.el, faixa),
         grupo('loot.grupoMagias', magias.el),
-        grupo('loot.grupoMochila', consumiveis.el, materiais.el, outros.el, limites),
+        grupo('loot.grupoMochila', consumiveis.el, materiais.el, outros.el, umaPilha.el, limites),
         resumo,
         linhaDeAcoes(salvar, padrao, cancelar),
       );

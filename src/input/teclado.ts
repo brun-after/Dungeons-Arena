@@ -20,6 +20,7 @@ export interface OpcoesTeclado {
   /** 19/11/2026 (D-187): a tecla de cada ação, das Configurações (sem isto, as padrão). */
   atalhos?: () => Readonly<MapaTeclas>;
   /** Abre a mochila (marco 6). */
+  aoPocoes?: () => void;
   aoMochila?: () => void;
   /** Interage com baú ou loja (marco 9A). */
   aoInteragir?: () => void;
@@ -98,6 +99,7 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     travarAlvo: opcoes.aoTravarAlvo,
     interagir: opcoes.aoInteragir,
     mochila: opcoes.aoMochila,
+    pocoes: opcoes.aoPocoes,
     dispensar: opcoes.aoDispensar,
     centralizar: opcoes.aoCentralizar,
     pausar: opcoes.aoCancelar,
