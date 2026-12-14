@@ -4,6 +4,7 @@
 
 > **Histórico**
 > - **1.95 (14/12/2026)**: D-228, o equipar automático do loot (ligado por padrão: veste a peça pega no lugar vazio ou se ela for melhor que a vestida, pela pontuação de `balance.coletaLoot.equiparAuto`) e o menu de loot revisto: grupos, faixa em níveis, números apagados quando não valem, resumo ao vivo e alvos de toque maiores.
+> - **1.94 (14/12/2026)**: D-227, os selos digitados de uma vez com o estoque do material, a saúde do acampamento junto do escudo atual, os acampamentos na escolha do personagem e o aviso da câmera afastada.
 > - **1.93 (13/12/2026)**: D-226, o chão amaldiçoado do círculo do Alquimista e o chão das skills de terreno com forma e animação do elemento, sem textura quadrada; junto, consertos: o lobo na conjuração da Forma Primordial, a barreira do acampamento contra tiros de fora, renascer dentro da dungeon e a preparação quase nula do Guerreiro.
 > - **1.92 (13/12/2026)**: D-225, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
 > - **1.91 (13/12/2026)**: D-224, a aura de ira do Guerreiro: o Frenesi segue enquanto há combate e acaba 1,5 s depois de sair; sem o círculo no chão, a ira é fumaça vermelha saindo do corpo, e o básico deixa rastro vermelho com fumaça.
@@ -7015,6 +7016,35 @@ pedir. Vestir acima do nível quebraria a regra do `equipar`.
 **Consequência.** A peça melhor entra em uso sem abrir a mochila; quem não quer desliga no menu. A pontuação é uma
 aproximação: efeitos, ganchos e modificadores não contam, então a peça com efeito especial e menos atributo não troca
 uma comum mais forte sozinha (o jogador troca à mão).
+
+## D-227 — Selos em lote, saúde e escudo, acampamentos na escolha e o aviso de zoom (14/12/2026)
+
+**Problema.** Inscrever selos no totem era um clique por selo, sem saber quanto material havia. O totem mostrava o
+círculo do dia (o escudo da vez) como se fosse a saúde do acampamento. Na escolha do personagem não se via quantos
+acampamentos ele tinha nem como estavam. Com a câmera muito afastada a vista pega área demais, e uma luta grande
+trava o jogo sem que o jogador saiba por quê.
+
+**Decisão.**
+- **Selos em lote.** A ação `manter` aceita `qtd` (de 1 a `balance.mundo.acampamento.inscricaoMax`, 60); cada
+  selo entra no fim da fila e dura um dia, e o reforço multiplica o ganho. O totem mostra o estoque do material
+  (mochila e baú) e o máximo, com um campo numérico. O material sai da mochila, depois do baú pessoal do acampamento
+  (só para o dono) e por fim do baú da party pela cota (`gastarParaManter`, D-217); se o total não basta, nada sai
+  (`estoqueDoMaterial` e `gastarDoAcampamento`, `mundo/selos.ts`).
+- **Saúde e escudo.** `saudeDoAcampamento`: a saúde é o círculo (cheio se o dia virou) somado à vida de cada selo
+  da fila, contra o máximo de tudo cheio; o escudo é a camada que apanha agora (o círculo, depois o selo ativo, ou
+  « Exposto »). O totem mostra as duas, cada uma com a barra.
+- **Na escolha do personagem.** `GET /mundo/personagens` leva `acampamentos` (`mundo/resumo-acampamentos.ts`,
+  sobre cópias, sem mudar a ficha): região, fogo, saúde, escudo, selos e por quanto tempo protegem, pilhas no baú e
+  quando vence. O botão do slot diz quantos são.
+- **Aviso de zoom.** Com o zoom abaixo de `balance.visual.avisoZoom.abaixoDe` (0,6), uma faixa no topo pede para
+  aproximar a câmera antes de lutar; com `inimigosNaVista` (12) hostis à vista (por `relacao()`) vira alerta
+  (`ui/aviso-zoom.ts`, conferido a cada 500 ms).
+
+**Por quê assim.** A saúde sai do que já existia (o círculo e os selos), como no painel do D-218. O baú pessoal fica
+fora do estoque de quem não é o dono porque é do dono; o da party já tinha a regra da cota.
+
+**Fora.** A tela de escolha mostra o estado da última gravação: ataques enquanto o dono está fora só entram quando
+ele volta.
 
 ## D-226 — O chão amaldiçoado do círculo e o chão das skills de terreno (13/12/2026)
 

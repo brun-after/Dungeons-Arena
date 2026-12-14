@@ -7,6 +7,10 @@
 .chip-totem .rotulo-chip { font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: #bfa684; }
 .chip-totem .valor-chip { font-family: var(--fonte-titulo); font-size: 1.05rem; color: var(--arena-papel); }
 .resumo-totem > .botao-menu { align-self: center; }
+/* 14/12/2026: a saúde real e o escudo atual, cada um com a barra. */
+.chip-totem .barra-chip { height: .3rem; margin-top: .15rem; border-radius: .15rem; background: linear-gradient(90deg, var(--cor-barra) calc(var(--fracao) * 100%), #3a302a 0); }
+.chip-totem .barra-chip.saude { --cor-barra: #b8463a; }
+.chip-totem .barra-chip.escudo { --cor-barra: #5f8fc9; }
 
 .cabecalho-fila { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
 .cobertura-fila { font-size: .85rem; color: #d2b98f; }
@@ -49,6 +53,10 @@
 .aviso-apagar { flex-basis: 100%; text-align: right; font-size: .75rem; color: #ffc9a8; }
 .abas-totem { margin: .5rem 0 .8rem; }
 .cartas-acampamento article.indisponivel { opacity: .7; }
+.estoque-selo { margin: .2rem 0 .4rem; font-size: .82rem; color: #d2b98f; }
+.quantidade-selo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.campo-quantidade { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: #cbb593; }
+.campo-quantidade input { width: 4.5rem; padding: .3rem .4rem; border: 1px solid var(--arena-borda); border-radius: .3rem; background: #1d1815; color: var(--arena-papel); font: inherit; }
 
 @media (max-width: 34rem) {
   .selo-fila { grid-template-columns: 1.9rem minmax(0, 1fr); }

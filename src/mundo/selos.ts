@@ -1,10 +1,10 @@
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
-import type { Bolsa, Entidade } from '../entities/entidade';
+import type { Bolsa, Entidade, ItemNaMochila } from '../entities/entidade';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { Balcao } from './balcao';
 import { definicaoDe } from '../combat/compilar-habilidade';
-import { duracaoDoCiclo } from './ciclo';
-import { gastarParaManter, temParaManter } from './acampamento-party';
+import { diaDoCiclo, duracaoDoCiclo, type RegrasDoCiclo } from './ciclo';
+import { gastarParaManter, noBauDaParty } from './acampamento-party';
 import { chaveDoDono } from './objetos-mundo';
 
 export const SELOS = {
@@ -38,6 +38,11 @@ export function lerTipoDeSelo(tipo: unknown): Selo | undefined {
   if (tipo === 'umbral') return 'fortaleza';
   return typeof tipo === 'string' && Object.hasOwn(SELOS, tipo) ? tipo as Selo : undefined;
 }
+
+/** A resistência de um selo novo (o reforço soma o grau por cima). */
+export const VIDA_DO_SELO = 60;
+/** O círculo do dia (o reforço soma o grau por cima). */
+export const CIRCULO_DO_DIA = 12;
 
 export interface SeloAtivo { tipo: Selo; inicio?: number; ate: number; vida: number }
 
@@ -93,6 +98,32 @@ export function itensDaFila(a: AcampamentoDaFicha, agora: number): SeloNaFila[] 
   });
 }
 
+/**
+ * 14/12/2026: a saúde do acampamento. A real é tudo o que ainda segura um ataque antes do saque: o círculo do dia e a
+ * resistência de cada selo da fila (o que rompe adianta o seguinte). O escudo é só a camada que apanha agora: o
+ * círculo enquanto dura, depois o selo ativo. O máximo conta o reforço (`grau`), que soma no círculo e em cada selo.
+ */
+export interface SaudeDoAcampamento {
+  atual: number;
+  max: number;
+  escudo: { camada: 'circulo' | 'selo' | 'nenhuma'; tipo?: Selo; vida: number; max: number };
+}
+
+export function saudeDoAcampamento(a: AcampamentoDaFicha, agora: number, ciclo: RegrasDoCiclo): SaudeDoAcampamento {
+  const grau = a.grau ?? 0;
+  const maxCirculo = CIRCULO_DO_DIA + grau, maxSelo = VIDA_DO_SELO + grau;
+  // O círculo renova na virada do dia (a sala só o refaz quando alguém chega perto).
+  const circulo = a.dia === undefined || a.dia !== diaDoCiclo(agora, ciclo) ? maxCirculo : Math.max(0, a.circulo ?? maxCirculo);
+  const fila = filaDeSelos(a, agora);
+  const atual = circulo + fila.reduce((n, s) => n + Math.max(0, s.vida), 0);
+  const max = Math.max(maxCirculo, circulo) + fila.reduce((n, s) => n + Math.max(maxSelo, s.vida), 0);
+  const ativo = seloAtual(a, agora);
+  const escudo: SaudeDoAcampamento['escudo'] = circulo > 0 ? { camada: 'circulo', vida: circulo, max: Math.max(maxCirculo, circulo) }
+    : ativo ? { camada: 'selo', tipo: ativo.tipo, vida: ativo.vida, max: Math.max(maxSelo, ativo.vida) }
+      : { camada: 'nenhuma', vida: 0, max: 0 };
+  return { atual: Math.round(atual * 10) / 10, max, escudo: { ...escudo, vida: Math.round(escudo.vida * 10) / 10 } };
+}
+
 /** Refaz os prazos da fila na ordem em que ela está: cada selo leva o tempo que ainda lhe restava. */
 function reprogramar(fila: SeloAtivo[], agora: number): void {
   let cauda = agora;
@@ -141,6 +172,39 @@ export function gastarMaterial(b: Bolsa, id: string, unidades: number): boolean 
 
 const reforcos = { madeira_antiga: 4, minerio_ferro: 6, cristal_arcano: 10 };
 
+const contar = (itens: readonly ItemNaMochila[], id: string): number => itens.reduce((n, i) => n + (i.itemId === id ? i.qtd : 0), 0);
+
+/**
+ * 14/12/2026: quanto há do material: na mochila e nos baús do acampamento (o total é o máximo que se inscreve). O baú
+ * pessoal do acampamento só conta para o dono; o da party, para quem gere (D-217).
+ */
+export function estoqueDoMaterial(bolsa: Bolsa, a: AcampamentoDaFicha, id: string, dono: boolean): { mochila: number; bau: number; total: number } {
+  const mochila = contar(bolsa.mochila, id);
+  const bau = (dono ? contar(a.caixa.itens, id) : 0) + noBauDaParty(a, id);
+  return { mochila, bau, total: mochila + bau };
+}
+
+/**
+ * 14/12/2026: gasta `unidades` do material, primeiro da mochila, depois do baú pessoal (só o dono) e por fim do da
+ * party, descontando da cota de `chave` (`gastarParaManter`). Nada sai se não houver tudo.
+ */
+export function gastarDoAcampamento(bolsa: Bolsa, a: AcampamentoDaFicha, chave: string, id: string, unidades: number, dono: boolean): boolean {
+  const estoque = estoqueDoMaterial(bolsa, a, id, dono);
+  if (estoque.total < unidades) return false;
+  let doPessoal = dono ? Math.min(unidades - Math.min(unidades, estoque.mochila), contar(a.caixa.itens, id)) : 0;
+  // A mochila e o baú da party saem por `gastarParaManter` (a mochila primeiro; a party pela cota); o pessoal fica no meio.
+  if (!gastarParaManter(bolsa, a, chave, id, unidades - doPessoal)) return false;
+  for (const i of a.caixa.itens) {
+    if (!doPessoal) break;
+    if (i.itemId !== id) continue;
+    const qtd = Math.min(doPessoal, i.qtd);
+    i.qtd -= qtd;
+    doPessoal -= qtd;
+  }
+  a.caixa.itens = a.caixa.itens.filter(i => i.qtd > 0);
+  return true;
+}
+
 function conheceMagia(b: Balcao, elemento: ElementoDeSelo | null): boolean {
   return b.bolsa.conhecidas.some(h => {
     const magia = definicaoDe(b.ctx, h.id);
@@ -148,30 +212,44 @@ function conheceMagia(b: Balcao, elemento: ElementoDeSelo | null): boolean {
   });
 }
 
+/** Uma opção do totem; `estoque` diz quanto do material há (mochila e baú), o máximo que se pode inscrever. */
+export interface OpcaoDoAcampamento { chave: string; nome: string; indisponivel?: boolean; material?: string; estoque?: { mochila: number; bau: number } }
+
 /**
  * O que o totem oferece. `gere`: o dono ou o membro com a gestão liberada (D-217); só o dono troca entre o baú pessoal
- * e o da party. O material vale da mochila e, no que faltar, do baú da party.
+ * e o da party. 14/12/2026: cada selo e reforço leva o estoque do material (mochila e baú), o máximo que se inscreve.
  */
-export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean, gere = propria) {
-  const ops: { chave: string; nome: string; indisponivel?: boolean }[] = [];
+export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: boolean, compartilhada: boolean, gere = propria): OpcaoDoAcampamento[] {
+  const ops: OpcaoDoAcampamento[] = [];
   if (propria) {
     if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
     else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
   }
   if (!gere) return ops;
-  for (const [id, ganho] of Object.entries(reforcos)) ops.push({ chave: id, indisponivel: !temParaManter(b.bolsa, a, id, 1), nome: `Reforçar +${ganho} · 1 ${b.ctx.conteudo.itens.get(id)?.nome}` });
+  const nomeDe = (id: string) => b.ctx.conteudo.itens.get(id)?.nome ?? id;
+  for (const [id, ganho] of Object.entries(reforcos)) {
+    const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, id, propria);
+    ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(id), estoque: { mochila, bau }, nome: `Reforçar +${ganho} · 1 ${nomeDe(id)}` });
+  }
   for (const [id, def] of Object.entries(SELOS)) {
     const conhece = conheceMagia(b, def.elemento);
     const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
-    ops.push({ chave: id, indisponivel: !conhece || !temParaManter(b.bolsa, a, def.material, 1), nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${b.ctx.conteudo.itens.get(def.material)?.nome}${requisito}` });
+    const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, def.material, propria);
+    ops.push({ chave: id, indisponivel: !conhece || total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}${requisito}` });
   }
   return ops;
 }
 
-export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string): boolean {
+/**
+ * Reforça ou inscreve `qtd` vezes (14/12/2026: de uma vez, com o material da mochila e depois do baú do acampamento).
+ * Recusa tudo se faltar material para as `qtd` ou se passar do teto `balance.mundo.acampamento.inscricaoMax`. `dono`:
+ * quem mantém é o dono (só ele gasta do baú pessoal do acampamento).
+ */
+export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string, qtd = 1, dono = true): boolean {
+  if (!Number.isInteger(qtd) || qtd < 1 || qtd > b.ctx.balance.mundo.acampamento.inscricaoMax) return false;
   if (Object.hasOwn(reforcos, id)) {
-    if (!gastarParaManter(b.bolsa, a, chaveDoDono(b.e), id, 1)) return false;
-    const incremento = reforcos[id as keyof typeof reforcos];
+    if (!gastarDoAcampamento(b.bolsa, a, chaveDoDono(b.e), id, qtd, dono)) return false;
+    const incremento = reforcos[id as keyof typeof reforcos] * qtd;
     a.grau = (a.grau ?? 0) + incremento;
     a.circulo = (a.circulo ?? 12) + incremento;
     for (const s of a.selos ?? []) if (s.vida > 0 && s.ate > b.agora) s.vida += incremento;
@@ -179,10 +257,13 @@ export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string): bool
   }
   if (!Object.hasOwn(SELOS, id)) return false;
   const tipo = id as Selo, def = SELOS[tipo];
-  if (!conheceMagia(b, def.elemento) || !gastarParaManter(b.bolsa, a, chaveDoDono(b.e), def.material, 1)) return false;
+  if (!conheceMagia(b, def.elemento) || !gastarDoAcampamento(b.bolsa, a, chaveDoDono(b.e), def.material, qtd, dono)) return false;
   const fila = filaDeSelos(a, b.agora);
-  const inicio = fila.at(-1)?.ate ?? b.agora;
-  fila.push({ tipo, inicio, ate: inicio + duracaoDoCiclo(b.ctx.balance.mundo.ciclo), vida: 60 + (a.grau ?? 0) });
+  const dia = duracaoDoCiclo(b.ctx.balance.mundo.ciclo);
+  for (let n = 0; n < qtd; n++) {
+    const inicio = fila.at(-1)?.ate ?? b.agora;
+    fila.push({ tipo, inicio, ate: inicio + dia, vida: VIDA_DO_SELO + (a.grau ?? 0) });
+  }
   return true;
 }
 

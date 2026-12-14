@@ -30,6 +30,7 @@ import { sairDaTelaCheia } from './plataforma/sessao-tela';
 import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
 import { SLOTS_DO_MUNDO } from './mundo/ficha-mundo';
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
+import { acampamentosCurto, blocoDeAcampamentos } from './ui/acampamentos-selecao';
 import { mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
@@ -249,7 +250,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
       ficha.addEventListener('toggle', () => {
         if (ficha.open && ficha.childElementCount === 1) ficha.append(painelPersonagem(p.classeId, p.previa ? { ...p.previa, nivel: p.nivel } : undefined, { escolherSkin: true, atualizarRetratoExterno: () => { montar(); } }));
       });
-      cartao.append(resumo, acoes, ficha);
+      cartao.append(resumo, blocoDeAcampamentos(p.acampamentos, (id) => reino.regioes.find((r) => r.id === id)?.nome ?? id), acoes, ficha);
       if (!p.previa?.atributos) cartao.append(paragrafo(t('mundo.selecao.semFicha')));
       montar = () => {
         const retrato = retratoPersonagem(p.classeId, p.previa);
@@ -270,7 +271,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
     seletor.setAttribute('aria-label', p ? t('mundo.selecao.escolher', { nome: p.nome }) : t('mundo.selecao.criarNo', { n: slot }));
     seletor.setAttribute('aria-pressed', 'false');
     const detalhe = document.createElement('small');
-    detalhe.textContent = p ? classeEnivel : t('mundo.slot', { n: slot });
+    detalhe.textContent = p ? classeEnivel + acampamentosCurto(p.acampamentos) : t('mundo.slot', { n: slot });
     seletor.append(detalhe);
     selecao.append(seletor);
     if (slot === inicial) seletor.click();
