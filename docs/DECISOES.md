@@ -3,7 +3,8 @@
 **Versão:** 1.96 · **Data:** 14/12/2026
 
 > **Histórico**
-> - **1.96 (14/12/2026)**: D-229, cada cidade abre os portões no seu dia (o portal leva também às fechadas, até o portão sul), a escolha de onde nascer ao entrar no jogo e o totem em páginas (a fila separada da inscrição). A 1.95 fica com o D-228 (o loot), em outra branch.
+> - **1.96 (14/12/2026)**: D-229, cada cidade abre os portões no seu dia (o portal leva também às fechadas, até o portão sul), a escolha de onde nascer ao entrar no jogo e o totem em páginas (a fila separada da inscrição).
+> - **1.95 (14/12/2026)**: D-228, o equipar automático do loot (ligado por padrão: veste a peça pega no lugar vazio ou se ela for melhor que a vestida, pela pontuação de `balance.coletaLoot.equiparAuto`) e o menu de loot revisto: grupos, faixa em níveis, números apagados quando não valem, resumo ao vivo e alvos de toque maiores.
 > - **1.94 (14/12/2026)**: D-227, os selos digitados de uma vez com o estoque do material, a saúde do acampamento junto do escudo atual, os acampamentos na escolha do personagem e o aviso da câmera afastada.
 > - **1.93 (13/12/2026)**: D-226, o chão amaldiçoado do círculo do Alquimista e o chão das skills de terreno com forma e animação do elemento, sem textura quadrada; junto, consertos: o lobo na conjuração da Forma Primordial, a barreira do acampamento contra tiros de fora, renascer dentro da dungeon e a preparação quase nula do Guerreiro.
 > - **1.92 (13/12/2026)**: D-225, a sobrecarga do Mago: a encarnação vira uma transformação em três estágios (o corpo tomado pelo elemento), os bônus crescem por estágio, o toque elemental fere e cura, e a Descarga elemental sai no básico com a sobrecarga cheia e enche a mana.
@@ -7006,6 +7007,46 @@ se desloca acha uma aberta em mais dias (6 de 11 hoje). A defasagem sai da ordem
 JSON. A Pedra de retorno por abertura segue o período (`calendarioDaVila`).
 
 **Fora.** Fora do Mundo contínuo (as salas por região), a entrada segue na vila salva.
+
+## D-228 — O equipar automático do loot e o menu de loot revisto (14/12/2026)
+
+**Problema.** O filtro de loot (D-218) só decidia o que entra na mochila: a peça melhor que o personagem pegava
+ficava esquecida lá até alguém abrir a mochila e vestir à mão, e o personagem sem peça num lugar não aproveitava a
+primeira que aparecia se ela estivesse fora da faixa de níveis. O menu também dizia pouco: uma lista solta de caixas e
+números, a faixa em "níveis abaixo/acima" sem dizer de que nível a que nível, números que não valiam com a caixa
+desmarcada e nenhum resumo do que o filtro fazia.
+
+**Decisão.**
+- **Equipar automático** (`progression/equipar-auto.ts`), opção `equiparAuto` do `FiltroDeLoot`, **ligada por padrão**.
+  Onde o modo filtra o loot (`modo.loot.filtro`, o Mundo), a peça de equipamento ou a arma que entra pela coleta
+  (pisar ou a lista de loots próximos, `pegarLoot`) é vestida na hora se o lugar dela (`slotPadrao`) está vazio ou se
+  ela é melhor que a vestida. Roda no núcleo, logo depois de guardar, e passa pelo `equipar` (a ficha recalculada, o
+  evento `equipou`; a vestida volta para a mochila).
+- **Melhor** é `pontuacaoDoItem` estritamente maior (empate não troca): soma dos pontos de atributo absolutos
+  × `porPontoDeAtributo` (1), dos percentuais × `porPctDeAtributo` (0,5), da defesa × `porDefesa` (1), do nível mínimo
+  × `porNivel` (0,3, porque as armas crescem no dano pelo nível sem atributo) e dos degraus de raridade acima de comum
+  × `porRaridade` (2), em `balance.coletaLoot.equiparAuto`. A escala bate com `itensGerados`: um item de nível 20 tem
+  de 7 (comum) a 13 (raro) pontos de atributo.
+- **Independente do nível do item**: a peça que seria vestida entra no filtro mesmo fora da faixa de níveis (a peça
+  baixa preenche o lugar vazio). A regra de vestir continua: peça de nível acima do personagem não é vestida (fica na
+  mochila, se estiver na faixa), como no `equipar` à mão.
+- **Nas mãos**, a troca só acontece por outra do mesmo jeito: a mesma família de arma (`armas.json`), escudo por
+  escudo, aljava ou tomo pelo mesmo. O equipar automático nunca troca o básico nem tira a familiaridade da classe.
+- Só jogadores (`controlador` diferente de `ia`). A opção viaja como o filtro: no aparelho, pelo comando `filtroLoot` e
+  na bagagem; o filtro guardado antes desta decisão (sem o campo) é lido como ligado.
+- **O menu** (`ui/configurar-loot.ts`) em três grupos (Equipamentos e armas, Magias, Itens da mochila), com o equipar
+  automático no topo e a explicação embaixo; os números lado a lado e apagados quando a caixa deles está desmarcada;
+  um **resumo ao vivo** do que o filtro pega e veste, com a faixa dita em níveis ("do nível 15 ao 25"); Salvar em
+  destaque, Restaurar o padrão (que só vale ao salvar, com a dica) e Cancelar; no toque, caixas de 1,5 rem, linhas de
+  44 px, botões de 44 px e o teclado de números; o corpo rola em telas baixas.
+
+**Alternativas.** Comparar pelo valor de venda (`valorBase`) foi descartado: mede preço, não força, e os itens fixos
+têm valores à mão. Trocar arma de outra família quando a pontuação é maior mudaria o básico do personagem sem ele
+pedir. Vestir acima do nível quebraria a regra do `equipar`.
+
+**Consequência.** A peça melhor entra em uso sem abrir a mochila; quem não quer desliga no menu. A pontuação é uma
+aproximação: efeitos, ganchos e modificadores não contam, então a peça com efeito especial e menos atributo não troca
+uma comum mais forte sozinha (o jogador troca à mão).
 
 ## D-227 — Selos em lote, saúde e escudo, acampamentos na escolha e o aviso de zoom (14/12/2026)
 

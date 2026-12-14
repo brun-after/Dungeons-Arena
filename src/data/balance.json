@@ -144,7 +144,7 @@
     "inimigoS": 60,
     "bossS": 300
   },
-  "coletaLoot": { "raioLista": 5, "raioPegar": 5, "limite": 3, "limiteFragmento": 10, "niveisAbaixo": 5, "niveisAcima": 5 },
+  "coletaLoot": { "raioLista": 5, "raioPegar": 5, "limite": 3, "limiteFragmento": 10, "niveisAbaixo": 5, "niveisAcima": 5, "equiparAuto": { "porPontoDeAtributo": 1, "porPctDeAtributo": 0.5, "porDefesa": 1, "porNivel": 0.3, "porRaridade": 2 } },
   "npcAliado": { "danoRecebidoPct": 10, "danoCausadoPct": 10, "perseguidoresMax": 3, "lootChancePct": 10 },
   "drops": {
     "chanceOrbeHp": 0.15,
