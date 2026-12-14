@@ -24,6 +24,8 @@ export interface TransformacaoVisual {
   forca: number;
   cheia: boolean;
   estagio: number;
+  /** D-225: os limites dos estágios (o anel do chão marca cada um). */
+  estagiosPct: readonly number[];
 }
 
 /** A transformação de `e` agora, ou null (não é Mago encarnado). */
@@ -33,7 +35,7 @@ export function transformacaoDe(ctx: Pick<ContextoSimulacao, 'balance' | 'conteu
   const a = els[0];
   if (!a) return null;
   const estagio = Math.max(0, estagioDaSobrecarga(ctx, e));
-  return { a, b: els[1] ?? null, forca: FORCA_POR_ESTAGIO[Math.min(3, estagio)] ?? 1, cheia: sobrecargaDe(e) >= 100, estagio };
+  return { a, b: els[1] ?? null, forca: FORCA_POR_ESTAGIO[Math.min(3, estagio)] ?? 1, cheia: sobrecargaDe(e) >= 100, estagio, estagiosPct: ctx.balance.ajustesClasses.mago.encarnacao.sobrecarga.estagiosPct };
 }
 
 /** O desenho para o shader 3D (os padrões por número; -1 sem segundo elemento), ou null. */

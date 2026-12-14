@@ -4222,6 +4222,17 @@ body.movimento-reduzido .borda-controle {
 }
 
 /* Marco 62 (13/12/2026, D-225): a sobrecarga do Mago, na cor do elemento encarnado; cheia, pulsa. */
+/* Mais visível: alta, com o texto por dentro e as marcas dos estágios (34% e 67%). */
+.barra.classe[data-tipo='sobrecarga'] { height: 15px; position: relative; overflow: visible; outline: 1px solid rgb(255 255 255 / 0.25); }
+.barra.classe[data-tipo='sobrecarga']::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, transparent calc(34% - 1px), rgb(255 255 255 / 0.55) calc(34% - 1px), rgb(255 255 255 / 0.55) calc(34% + 1px), transparent calc(34% + 1px), transparent calc(67% - 1px), rgb(255 255 255 / 0.55) calc(67% - 1px), rgb(255 255 255 / 0.55) calc(67% + 1px), transparent calc(67% + 1px));
+}
+.barra.classe[data-tipo='sobrecarga']::after {
+  content: attr(data-rotulo); position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+  font-family: var(--fonte-titulo); font-size: 0.7rem; letter-spacing: 0.04em; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: nowrap;
+}
+.barra.classe[data-tipo='sobrecarga'][data-cheia='true'] { outline: 2px solid #fff; box-shadow: 0 0 10px 2px rgb(255 255 255 / 0.55); }
 .barra.classe[data-tipo='sobrecarga'] .preenchimento { background: #8e7cc3; }
 .barra.classe[data-tipo='sobrecarga'][data-elemento='fogo'] .preenchimento { background: #ff7b39; }
 .barra.classe[data-tipo='sobrecarga'][data-elemento='gelo'] .preenchimento { background: #74b9ff; }

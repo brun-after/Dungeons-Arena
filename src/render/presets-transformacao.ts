@@ -8,7 +8,7 @@ import type { Emissao } from './presets-particula';
 
 export type NomePresetTransformacao =
   | 'trans_fogo' | 'trans_gelo' | 'trans_raio' | 'trans_terra' | 'trans_veneno' | 'trans_trevas' | 'trans_sagrado'
-  | 'sobrecarga_cheia';
+  | 'sobrecarga_cheia' | 'onda_sobrecarga';
 
 const CORPO = { alturaInicial: 22, raio: 12 } as const;
 
@@ -43,6 +43,11 @@ export const PRESETS_TRANSFORMACAO: Readonly<Record<NomePresetTransformacao, rea
   trans_sagrado: [
     { ...CORPO, textura: 'brilho', quantidade: 2, vidaMs: [500, 800], velocidade: [30, 60], direcao: 'fora', gravidade: -10, escala: [0.8, 0.1], alpha: [1, 0], aditivo: true, cor: 0xfff3c4 },
     { ...CORPO, textura: 'estrela', quantidade: 1, vidaMs: [500, 800], velocidade: [10, 25], direcao: 'cima', gravidade: 0, escala: [0.5, 0.2], alpha: [1, 0], aditivo: true, cor: 0xffffff, giro: [-2, 2] },
+  ],
+  // A crista da onda da descarga: um clarão que sobe do chão em cada ponto do contorno.
+  onda_sobrecarga: [
+    { textura: 'brilho', quantidade: 3, vidaMs: [260, 420], velocidade: [20, 60], direcao: 'cima', gravidade: -30, escala: [1.2, 0.2], alpha: [1, 0], aditivo: true, raio: 6, cor: null },
+    { textura: 'faisca', quantidade: 3, vidaMs: [200, 340], velocidade: [80, 160], direcao: 'fora', gravidade: 120, escala: [0.7, 0.2], alpha: [1, 0], aditivo: true, raio: 4, cor: null, arrasto: 0.6 },
   ],
   sobrecarga_cheia: [
     { ...CORPO, alturaInicial: 18, textura: 'brilho', quantidade: 20, vidaMs: [360, 520], velocidade: [80, 120], direcao: 'fora', gravidade: 0, escala: [0.8, 0.2], alpha: [1, 0], aditivo: true, raio: 14, cor: null, forma: 'anel', arrasto: 0.5 },

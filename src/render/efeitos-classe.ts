@@ -25,6 +25,7 @@ const INTERVALO_FRENESI_MS = 76;
 const INTERVALO_FURIA_MS = 380;
 /** D-225: o intervalo das partículas do corpo por estágio da sobrecarga (0 a 3). */
 const INTERVALO_TRANSFORMACAO_MS = [520, 340, 210, 120] as const;
+const INTERVALO_CHEIA_MS = 650;
 const INTERVALO_VERTENTE_MS = 1100;
 const SALTO = 'salto_esmagador';
 
@@ -96,6 +97,15 @@ export class EfeitosDeClasse {
     });
     bus.on('descargaElemental', (ev) => {
       for (const el of ev.elementos) p.emitir(presetDeImpacto(el), ev.x, ev.y, this.o.corElemento(el));
+      // A onda: no instante da descarga, a matéria corre pelo contorno do raio dela, em volta do Mago.
+      const centro = pos(ev.id) ?? { x: ev.origemX, y: ev.origemY };
+      p.emitir('sobrecarga_cheia', centro.x, centro.y, this.o.corElemento(ev.elementos[0] ?? 'fogo'));
+      const passos = Math.max(8, Math.round(ev.raioOnda * 10));
+      for (let i = 0; i < passos; i++) {
+        const ang = (i / passos) * Math.PI * 2;
+        const el = ev.elementos[i % ev.elementos.length] ?? 'fogo';
+        p.emitir(i % 2 === 0 ? presetDeImpacto(el) : 'onda_sobrecarga', centro.x + Math.cos(ang) * ev.raioOnda, centro.y + Math.sin(ang) * ev.raioOnda, this.o.corElemento(el));
+      }
       this.o.impacto.pedir('ultimate', agora());
     });
     bus.on('efeitoAplicado', (ev) => {
@@ -136,6 +146,8 @@ export class EfeitosDeClasse {
         const el = t.b && this.alternar === 1 ? t.b : t.a;
         p.emitir(`trans_${el}`, onde.x, onde.y, this.o.corElemento(el));
       }
+      // D-225: cheia, o corpo pulsa um anel de energia (a Descarga está pronta no próximo básico).
+      if (t?.cheia && this.vez(`cheia:${e.id}`, agoraMs, INTERVALO_CHEIA_MS)) p.emitir('sobrecarga_cheia', onde.x, onde.y, this.o.corElemento(t.a));
       if (e.bolsa && this.vez(`vertente:${e.id}`, agoraMs, INTERVALO_VERTENTE_MS)) {
         const v = this.o.vertenteDe(e);
         if (v) p.emitir('aura_vertente', onde.x, onde.y, corDaVertente(v));

@@ -13,6 +13,7 @@ import { comboDoImpacto, confirmarImpactoTatico } from './sequencias';
 import { defenderGolpe, fluxoRestaurador } from './tatica';
 import { comCombo } from './combos';
 import { reagirAoGolpe } from './encarnacao';
+import { descargaEntrePersonagens } from './sobrecarga';
 import { acumularFuria, multiplicadorFuria } from './furia';
 import { ticksDe } from '../core/tempo';
 // Aplicação de um impacto num alvo (§2.7, passo 10): dano com HP mínimo 0, cura limitada ao
@@ -211,7 +212,7 @@ export function aplicarImpacto(
     // Marco 39 (D-151): na skill com runa, a absorção só anula a parte elemental (multiplicadorRecebido).
     const absorve = absorvido > 0 && hab.fracaoElemental === undefined ? Math.max(0, comPenetracao(100 + absorvido, pen) - 100) : 0;
     // Marco 25 (25/10/2026, D-102): entre personagens, as skills de classe batem menos no modo que pede (arena).
-    const pvp = atacante?.bolsa && alvo.bolsa && ehDeAlgumaClasse(ctx, hab.id) ? fatorDeClasseEntrePersonagens(ctx.modo) : 1;
+    const pvp = (atacante?.bolsa && alvo.bolsa && ehDeAlgumaClasse(ctx, hab.id) ? fatorDeClasseEntrePersonagens(ctx.modo) : 1) * descargaEntrePersonagens(ctx, atacante, alvo, hab); // D-225
     // Marco 45 (16/11/2026, D-182): os traços das criaturas de Filo e as mecânicas dos chefes, nos dois lados.
     const criatura = fatorRecebidoDaCriatura(estado, ctx, alvo, atacante, hab, costas) * (atacante ? fatorCausadoDaCriatura(estado, ctx, atacante, alvo) * forcaDoChefe(estado, ctx, atacante) : 1);
     const recebido = (absorve > 0 ? absorve / 100 : multiplicadorRecebido(estado, ctx, alvo, hab, tick, extraPct, resistenciaIgnorada(ctx, atacante), pen) * multiplicadorMarco24(ctx, atacante, alvo, hab, costas, tick)) * fatorDoGolpe(estado, ctx, fonte, alvo) * fatorDoNpcAliado(estado, ctx, atacante, alvo) * protecaoInicial(estado, ctx, alvo, atacante) * pvp * criatura * (1 - resistenciaFisicaDasPecas(ctx, alvo, hab) / 100);

@@ -20,6 +20,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { msDe, ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
+import { ehBasico } from './basico';
 import { aplicarEfeito } from './efeitos';
 import { ehElemento, type Elemento } from './elementos';
 import { celulaOcupada, chebyshev } from './geometria';
@@ -136,8 +137,10 @@ export function multiplicadorEncarnacao(ctx: ContextoSimulacao, e: Entidade, hab
   const r = ctx.balance.ajustesClasses.mago.encarnacao;
   // Marco 62 (13/12/2026, D-225): o bônus cresce com o estágio da sobrecarga.
   const fogo = encarnacaoDe(e) === 'fogo' && hab.tipoAtaque === 'magico' ? 1 + (r.fogoDanoPct + estagio(ctx, e) * r.sobrecarga.fogoDanoPctPorEstagio) / 100 : 1;
+  // D-225: o básico do Mago é fraco (a força dele está na Descarga, que o básico solta com a sobrecarga cheia).
+  const basico = ehBasico(e, hab.id) ? r.sobrecarga.basicoMult : 1;
   // Marco 28 (D-127): o Arcano fortalece a parte elemental (as magias com elemento).
-  return fogo * (hab.elemento ? fatorDeDominio(ctx, e, 'elemental') : 1);
+  return fogo * basico * (hab.elemento ? fatorDeDominio(ctx, e, 'elemental') : 1);
 }
 
 /** Gelo: multiplicador do dano que o Mago recebe. */

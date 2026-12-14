@@ -71,6 +71,8 @@ export const ptBR = {
   'hud.mira': 'Mira firme {pct}%',
   'hud.invocacoes': 'Invocações: {vivas} de {limite} no teto, mais {extras} temporárias ou de pergaminho',
   'hud.sobrecarga': 'Sobrecarga {pct}%: magias do elemento enchem; o corpo é tomado a cada estágio',
+  'hud.sobrecargaRotulo': 'Sobrecarga {pct}%',
+  'hud.sobrecargaRotuloCheia': 'DESCARGA PRONTA: ataque básico',
   'hud.sobrecargaCheia': 'Sobrecarga cheia: o próximo ataque básico solta a Descarga elemental (e enche a mana); segurada, ela estoura sozinha',
   'hud.miraCheia': 'Mira firme pronta: o próximo tiro é crítico e atravessa',
   'hud.encarnacaoTempo': '{nome} {s} s',
