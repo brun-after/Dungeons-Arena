@@ -767,7 +767,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     });
   };
   marcarModais();
-  const mundo: CenaDoMundo = criarCenaDoMundo({ palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d });
+  const mundo: CenaDoMundo = criarCenaDoMundo({ palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d, avisoZoom: { ui, ctx, estado: o.estado, idLocal } });
   if (c3d) { const chao2d = mundo.chaoPronto; mundo.chaoPronto = () => chao2d() && c3d.cena.pronto(); } // D-221: a cena nova aparece com o chão 3D
   return {
     bus,

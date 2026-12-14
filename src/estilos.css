@@ -1501,6 +1501,24 @@ body.toque .botao-habilidade .tecla {
   text-align: center;
 }
 
+/* 14/12/2026: o aviso da câmera afastada (fica enquanto o zoom estiver baixo; vira alerta com muitos inimigos). */
+.aviso-zoom {
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #b08a4a;
+  background: rgba(48, 36, 18, 0.88);
+  color: #f2dfb5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.aviso-zoom.alerta {
+  border-color: #e05a43;
+  background: rgba(78, 22, 16, 0.92);
+  color: #ffd9cf;
+  font-weight: 700;
+}
+
 .erro {
   position: absolute;
   inset: 0;

@@ -11,7 +11,7 @@ import { diaDoCiclo } from './ciclo';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aplicarEfeito, multiplicadorCuraRecebida } from '../combat/efeitos';
 import { donoDoAcampamento } from './acampamento';
-import { SELOS, aliadoDoEscudo, protege, seloAtual, type SeloAtivo } from './selos';
+import { CIRCULO_DO_DIA, SELOS, aliadoDoEscudo, protege, seloAtual, type SeloAtivo } from './selos';
 
 import type { RegiaoDoMundo } from './reino';
 import { aleatorio, escolher, criarRng, hashTexto, inteiro } from '../core/rng';
@@ -27,7 +27,7 @@ type RegrasDoSaque = Pick<ContextoSimulacao, 'conteudo' | 'balance'>;
 
 function atualizarCirculo(a: AcampamentoDaFicha, agora: number, ctx: RegrasDoSaque): void {
   const dia = diaDoCiclo(agora, ctx.balance.mundo.ciclo);
-  if (a.dia !== dia) { a.dia = dia; a.circulo = 12 + (a.grau ?? 0); }
+  if (a.dia !== dia) { a.dia = dia; a.circulo = CIRCULO_DO_DIA + (a.grau ?? 0); }
 }
 
 /** D-218: `agora` anota o golpe na investida do acampamento (o painel Acampamentos mostra o ataque e a projeção). */

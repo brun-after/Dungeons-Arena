@@ -29,6 +29,7 @@ import { SalaCampanhaColyseus } from './salas/sala-campanha';
 import { SalaLivreColyseus } from './salas/sala-livre';
 import { CoordenadorDoMundo, reinoDoMundo, SalaMundoColyseus } from './salas/sala-mundo';
 import { conteudoOficial } from '../src/core/conteudo';
+import { resumoDosAcampamentos } from '../src/mundo/resumo-acampamentos';
 import { PersistenciaEmMemoria, PersistenciaSupabase, slotValido, type PersistenciaMundo } from './persistencia-mundo';
 
 export interface OpcoesServidor {
@@ -193,7 +194,9 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const personagens = await Promise.all((await persistencia.listar(conta)).map(async resumo => {
       const ficha = await persistencia.carregar(conta, resumo.slot);
       const e = ficha ? conferirPersonagem(ficha.personagem, ctxCertificacao, 'previa', 'previa')?.entidade : null;
-      return { ...resumo, previa: e ? { aparencia: aparenciaDe(ctxCertificacao, e), nivel: e.nivel, hpMax: e.hpMax, defesa: e.defesa, atributos: e.atributos, manaMax: e.manaMax, xp: e.xp, habilidades: e.habilidades } : undefined };
+      // 14/12/2026: os acampamentos e o estado de cada um, para a tela de escolha.
+      const acampamentos = ficha ? resumoDosAcampamentos(ficha, Date.now(), ctxCertificacao.balance) : [];
+      return { ...resumo, acampamentos, previa: e ? { aparencia: aparenciaDe(ctxCertificacao, e), nivel: e.nivel, hpMax: e.hpMax, defesa: e.defesa, atributos: e.atributos, manaMax: e.manaMax, xp: e.xp, habilidades: e.habilidades } : undefined };
     }));
     return resposta(200, { ok: true, personagens });
   });

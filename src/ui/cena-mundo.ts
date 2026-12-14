@@ -11,6 +11,7 @@ import type { Palco } from '../render/stage';
 import type { Terreno } from '../render/terreno';
 import type { RegrasDaCamuflagem } from '../world/camuflagem';
 import type { AtlasNaCena, DesenhoDoAtlas } from './atlas-na-cena';
+import { criarAvisoDeZoom, type MeiosDoAvisoDeZoom } from './aviso-zoom';
 
 export type { DesenhoDoAtlas };
 
@@ -44,10 +45,13 @@ export interface MeiosDaCenaDoMundo {
   quebraveis: ReadonlySet<string>;
   camuflagem?: RegrasDaCamuflagem;
   mundo3d?: boolean; // D-221: a cena 3D desenha o chão e o que fica em pé das regiões
+  /** 14/12/2026: o aviso da câmera afastada (ui/aviso-zoom.ts); sem ele, nada é avisado. */
+  avisoZoom?: Omit<MeiosDoAvisoDeZoom, 'zoom'>;
 }
 
 export function criarCenaDoMundo(m: MeiosDaCenaDoMundo): CenaDoMundo {
   const noAtlas = m.atlas?.montar({ palco: m.palco, projecao: () => m.camera.projecaoAtual, balance: m.balance, escalaSolo: m.escalaSolo, pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }) ?? null;
+  const avisoZoom = m.avisoZoom ? criarAvisoDeZoom({ ...m.avisoZoom, zoom: () => m.camera.zoom }) : null;
   const pos = () => {
     const j = m.jogador();
     return j ? { x: j.x, y: j.y } : null;
@@ -65,9 +69,11 @@ export function criarCenaDoMundo(m: MeiosDaCenaDoMundo): CenaDoMundo {
     },
     desenhar: (...args) => {
       noAtlas?.desenhar(...args);
+      avisoZoom?.atualizar(args[0], args[2]);
     },
     oculto: (x, y) => noAtlas?.oculto(x, y) ?? false,
     destruir: () => {
+      avisoZoom?.destruir();
       noAtlas?.destruir();
     },
   };

@@ -333,3 +333,17 @@
 @media (prefers-reduced-motion: reduce) {
   .prompt-interacao:not([hidden]) { animation: none; }
 }
+
+/* 14/12/2026: os acampamentos no cartão do personagem (quantos e o estado de cada um). */
+.mundo-acampamentos { margin: .5rem 0; }
+.mundo-acampamentos h3 { margin: 0 0 .35rem; font-family: var(--fonte-titulo); font-size: 1rem; color: #e8d6b8; }
+.lista-acampamentos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; max-height: 14rem; overflow-y: auto; }
+.acampamento-selecao { padding: .45rem .6rem; border: 1px solid rgba(200, 170, 120, .35); border-radius: .35rem; background: rgba(20, 15, 12, .6); font-size: .82rem; }
+.acampamento-selecao.so_bau { opacity: .75; }
+.topo-acampamento { display: flex; justify-content: space-between; gap: .5rem; }
+.estado-acampamento { color: #d2b98f; }
+.saude-acampamento { display: grid; grid-template-columns: auto minmax(4rem, 1fr); align-items: center; gap: .15rem .5rem; margin: .3rem 0 .2rem; color: #e8d6b8; }
+.barra-acampamento { height: .35rem; border-radius: .2rem; background: linear-gradient(90deg, var(--cor-barra) calc(var(--fracao) * 100%), #3a302a 0); }
+.barra-acampamento.saude { --cor-barra: #b8463a; }
+.barra-acampamento.escudo { --cor-barra: #5f8fc9; }
+.detalhe-acampamento { margin: 0; color: #cbb593; }
