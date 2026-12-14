@@ -14,6 +14,21 @@ export interface RegrasDaColetaDeLoot {
   limiteFragmento: number;
   niveisAbaixo: number;
   niveisAcima: number;
+  /** 14/12/2026 (D-228): os pesos da pontuação que decide se a peça pega é melhor que a vestida (progression/equipar-auto.ts). */
+  equiparAuto: RegrasDoEquiparAuto;
+}
+
+/**
+ * A pontuação de uma peça (D-228): cada ponto de atributo absoluto vale `porPontoDeAtributo`, cada ponto percentual
+ * `porPctDeAtributo`, cada ponto de defesa `porDefesa`, cada nível mínimo `porNivel` (as armas crescem no dano pelo
+ * nível) e cada degrau de raridade acima de comum `porRaridade`.
+ */
+export interface RegrasDoEquiparAuto {
+  porPontoDeAtributo: number;
+  porPctDeAtributo: number;
+  porDefesa: number;
+  porNivel: number;
+  porRaridade: number;
 }
 
 /**

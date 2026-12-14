@@ -50,6 +50,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   });
   const config = criarConfiguracaoDeLoot({
     personagem: () => o.euAgora()?.bolsa?.personagemId || 'local',
+    nivel: () => o.euAgora()?.nivel ?? 1, // D-228: a faixa de níveis dita em níveis
     regras: o.ctx.balance.coletaLoot,
     emitir: o.emitir,
     raiz: ui,

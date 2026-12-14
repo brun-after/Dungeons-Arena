@@ -2,6 +2,9 @@
 // (progression/filtro-loot.ts). Fica guardado por personagem neste aparelho (`localStorage`, opcional) e vai à sala
 // pelo comando `filtroLoot`; a tela confere de tempos em tempos se a entidade do servidor tem o mesmo filtro (a
 // entidade é refeita a cada sala) e reenvia quando não tem.
+// 14/12/2026 (D-228): o menu em três grupos (equipamento, magias, mochila), o equipar automático no topo, a faixa de
+// níveis dita em níveis de verdade, os números que não valem apagados, o resumo do que o filtro pega ao vivo e
+// alvos maiores no toque.
 
 import type { Comando } from '../core/comandos';
 import type { RegrasDaColetaDeLoot } from '../core/regras-loot';
@@ -38,18 +41,64 @@ function gravar(personagem: string, f: FiltroDeLoot): void {
 
 const iguais = (a: FiltroDeLoot | undefined, b: FiltroDeLoot): boolean => !!a && (Object.keys(b) as (keyof FiltroDeLoot)[]).every((k) => a[k] === b[k]);
 
-function caixa(rotulo: ChaveTexto, marcada: boolean): { el: HTMLLabelElement; valor: () => boolean } {
+interface Caixa { el: HTMLLabelElement; input: HTMLInputElement; valor: () => boolean }
+
+/** Uma caixa de marcar com o rótulo e, se houver, a explicação curta embaixo. */
+function caixa(rotulo: ChaveTexto, marcada: boolean, dica?: ChaveTexto): Caixa {
   const el = document.createElement('label');
   el.className = 'campo-mundo campo-marcar';
   const input = document.createElement('input');
   input.type = 'checkbox';
   input.checked = marcada;
-  el.append(input, document.createTextNode(` ${t(rotulo)}`));
-  return { el, valor: () => input.checked };
+  const textos = document.createElement('span');
+  textos.className = 'textos-marcar';
+  const nome = document.createElement('span');
+  nome.textContent = t(rotulo);
+  textos.append(nome);
+  if (dica) {
+    const explica = document.createElement('span');
+    explica.className = 'dica-loot';
+    explica.textContent = t(dica);
+    textos.append(explica);
+  }
+  el.append(input, textos);
+  return { el, input, valor: () => input.checked };
+}
+
+interface Numero { el: HTMLLabelElement; input: HTMLInputElement; valor: () => number }
+
+function numero(rotulo: ChaveTexto, inicial: number, min: number, max: number): Numero {
+  const c = campoNumero(t(rotulo), inicial, min, max);
+  const input = c.el.querySelector('input');
+  if (!input) throw new Error('campoNumero sem input');
+  input.inputMode = 'numeric'; // o teclado de números no celular
+  return { ...c, input };
+}
+
+/** Um grupo do menu, com o título. */
+function grupo(titulo: ChaveTexto, ...filhos: HTMLElement[]): HTMLFieldSetElement {
+  const f = document.createElement('fieldset');
+  f.className = 'grupo-loot';
+  const legenda = document.createElement('legend');
+  legenda.textContent = t(titulo);
+  f.append(legenda, ...filhos);
+  return f;
+}
+
+/** A frase do que o filtro faz, para o jogador conferir antes de salvar. */
+export function resumoDoFiltro(f: FiltroDeLoot, nivel: number): string {
+  const pega: string[] = [];
+  if (f.magiasNovas) pega.push(t('loot.resumo.magias'));
+  if (f.equipamentos) pega.push(t('loot.resumo.equipamentos', { de: Math.max(1, nivel - f.abaixo), ate: nivel + f.acima }));
+  const mochila = [f.consumiveis && t('loot.resumo.consumiveis'), f.materiais && t('loot.resumo.materiais'), f.outros && t('loot.resumo.outros')].filter((x): x is string => !!x);
+  if (mochila.length) pega.push(t('loot.resumo.mochila', { tipos: mochila.join(', '), n: f.limite }));
+  if (f.materiais) pega.push(t('loot.resumo.fragmentos', { n: f.limiteFragmento }));
+  const coleta = pega.length ? t('loot.resumo.pega', { lista: pega.join('; ') }) : t('loot.resumo.nada');
+  return `${coleta} ${t(f.equiparAuto ? 'loot.resumo.veste' : 'loot.resumo.naoVeste')}`;
 }
 
 /** `personagem` é lido só no primeiro uso (a tela cria o botão antes de a entidade estar à mão). */
-export function criarConfiguracaoDeLoot(o: { personagem: () => string; regras: RegrasDaColetaDeLoot; emitir: (c: Comando) => void; raiz: () => HTMLElement }): ConfiguracaoDeLoot {
+export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: () => number; regras: RegrasDaColetaDeLoot; emitir: (c: Comando) => void; raiz: () => HTMLElement }): ConfiguracaoDeLoot {
   let lido: FiltroDeLoot | null = null;
   const filtro = (): FiltroDeLoot => (lido ??= carregar(o.personagem(), o.regras));
   let enviadoEm = -Infinity;
@@ -61,31 +110,58 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; regras: R
     const d = dialogo(t('loot.titulo'));
     d.el.classList.add('painel-loot');
     const montar = (f: FiltroDeLoot) => {
-      const magias = caixa('loot.magias', f.magiasNovas);
+      const equiparAuto = caixa('loot.equiparAuto', f.equiparAuto, 'loot.equiparAutoDica');
       const equipamentos = caixa('loot.equipamentos', f.equipamentos);
-      const abaixo = campoNumero(t('loot.abaixo'), f.abaixo, 0, 100);
-      const acima = campoNumero(t('loot.acima'), f.acima, 0, 100);
+      const abaixo = numero('loot.abaixo', f.abaixo, 0, 100);
+      const acima = numero('loot.acima', f.acima, 0, 100);
+      const faixa = document.createElement('div');
+      faixa.className = 'faixa-loot';
+      faixa.append(abaixo.el, acima.el);
+      const magias = caixa('loot.magias', f.magiasNovas);
       const consumiveis = caixa('loot.consumiveis', f.consumiveis);
       const materiais = caixa('loot.materiais', f.materiais);
       const outros = caixa('loot.outros', f.outros);
-      const limite = campoNumero(t('loot.limite'), f.limite, 1, 999);
-      const limiteFragmento = campoNumero(t('loot.limiteFragmento'), f.limiteFragmento, 1, 999);
+      const limite = numero('loot.limite', f.limite, 1, 999);
+      const limiteFragmento = numero('loot.limiteFragmento', f.limiteFragmento, 1, 999);
+      const limites = document.createElement('div');
+      limites.className = 'faixa-loot';
+      limites.append(limite.el, limiteFragmento.el);
+      const resumo = paragrafo('', 'resumo-loot');
+      resumo.setAttribute('aria-live', 'polite');
+      const ler = (): FiltroDeLoot => ({
+        magiasNovas: magias.valor(), equipamentos: equipamentos.valor(), abaixo: abaixo.valor(), acima: acima.valor(),
+        consumiveis: consumiveis.valor(), materiais: materiais.valor(), outros: outros.valor(), limite: limite.valor(),
+        limiteFragmento: limiteFragmento.valor(), equiparAuto: equiparAuto.valor(),
+      });
+      // O número que não vale com a caixa desmarcada fica apagado (e o resumo acompanha cada mudança).
+      const atualizar = () => {
+        const atual = ler();
+        abaixo.input.disabled = acima.input.disabled = !atual.equipamentos;
+        limite.input.disabled = !atual.consumiveis && !atual.materiais && !atual.outros;
+        limiteFragmento.input.disabled = !atual.materiais;
+        resumo.textContent = resumoDoFiltro(atual, o.nivel());
+      };
       const salvar = botao(t('loot.salvar'), () => {
-        lido = {
-          magiasNovas: magias.valor(), equipamentos: equipamentos.valor(), abaixo: abaixo.valor(), acima: acima.valor(),
-          consumiveis: consumiveis.valor(), materiais: materiais.valor(), outros: outros.valor(), limite: limite.valor(), limiteFragmento: limiteFragmento.valor(),
-        };
+        lido = ler();
         gravar(o.personagem(), lido);
         enviar();
         d.fechar();
         mostrarAviso(o.raiz(), t('loot.salvo'), 2000);
-      });
+      }, false, 'botao-menu salvar-loot');
       const padrao = botao(t('loot.padrao'), () => { montar(filtroPadrao(o.regras)); });
+      padrao.title = t('loot.padraoDica');
+      const cancelar = botao(t('loot.cancelar'), d.fechar);
       d.corpo.replaceChildren(
         paragrafo(t('loot.explica'), 'detalhe-acampamento'),
-        magias.el, equipamentos.el, abaixo.el, acima.el, consumiveis.el, materiais.el, outros.el, limite.el, limiteFragmento.el,
-        linhaDeAcoes(salvar, padrao),
+        grupo('loot.grupoEquipamento', equiparAuto.el, equipamentos.el, faixa),
+        grupo('loot.grupoMagias', magias.el),
+        grupo('loot.grupoMochila', consumiveis.el, materiais.el, outros.el, limites),
+        resumo,
+        linhaDeAcoes(salvar, padrao, cancelar),
       );
+      d.corpo.oninput = atualizar;
+      d.corpo.onchange = atualizar;
+      atualizar();
     };
     montar(filtro());
   };
