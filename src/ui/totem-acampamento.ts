@@ -17,7 +17,7 @@ import { desenharPartyNoTotem, type EstadoDaPartyNoTotem } from './party-no-tote
 import './gestao-mundo.css';
 
 type Gestao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['gestao']>;
-type Opcao = { chave: string; nome: string; indisponivel?: boolean };
+type Opcao = NonNullable<Extract<AvisoDoMundo, { tipo: 'banco' }>['opcoes']>[number];
 type Categoria = 'neutra' | 'efeito' | 'ataque' | 'melhoria';
 const CATEGORIAS: readonly Categoria[] = ['neutra', 'efeito', 'ataque', 'melhoria'];
 
@@ -27,6 +27,8 @@ export interface EstadoDoTotem {
   confirmando: string | null;
   /** D-217: a confirmação de mudar ou levantar o acampamento. */
   party: EstadoDaPartyNoTotem;
+  /** 14/12/2026: quantos de cada selo (ou reforço) o jogador digitou, para o número ficar entre um aviso e outro. */
+  quantidades: Map<string, number>;
 }
 
 export interface OpcoesDoTotem {
@@ -39,7 +41,7 @@ export interface OpcoesDoTotem {
 }
 
 export function novoEstadoDoTotem(): EstadoDoTotem {
-  return { categoria: 'neutra', confirmando: null, party: { confirmando: null } };
+  return { categoria: 'neutra', confirmando: null, party: { confirmando: null }, quantidades: new Map() };
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
@@ -73,7 +75,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     if (recurso) o.enviar({ a: 'manter', recurso });
   });
   const nivel = (gestao.nivelFogueira ?? 1).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  resumo.append(fogo, chip(t('totem.nivel'), nivel), chip(t('totem.circulo'), String(gestao.circulo)), chip(t('totem.reforco'), `+${String(gestao.grau)}`), botaoFogo);
+  resumo.append(fogo, chip(t('totem.nivel'), nivel), ...chipsDeSaude(gestao), chip(t('totem.reforco'), `+${String(gestao.grau)}`), botaoFogo);
 
   // A fila.
   const fila = gestao.fila;
@@ -163,7 +165,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       if (op.chave === 'acender' || op.chave === 'recolher' || categoriaDe(op.chave) !== modo) continue;
       const [nome, ...detalhes] = op.nome.split(' · ');
       const carta = el('article', op.indisponivel ? 'indisponivel' : undefined);
-      carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), comChave(botao(modo === 'melhoria' ? t('totem.reforcar') : t('totem.inscrever'), () => { o.enviar({ a: 'manter', recurso: op.chave }); }, op.indisponivel), `inscrever-${op.chave}`));
+      carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), ...pedidoDeQuantidade(op, modo === 'melhoria', ui, o));
       cartas.append(carta);
     }
   };
@@ -198,4 +200,66 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   };
   contar();
   escolher(ui.categoria);
+}
+
+/** 14/12/2026: a saúde real (círculo e todos os selos da fila) e o escudo que apanha agora, com a barra de cada um. */
+function chipsDeSaude(gestao: Gestao): HTMLElement[] {
+  const saude = gestao.saude;
+  if (!saude) return [chip(t('totem.circulo'), String(gestao.circulo))];
+  const numero = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const comBarra = (c: HTMLElement, atual: number, max: number, classe: string) => {
+    const barra = el('span', `barra-chip ${classe}`);
+    barra.style.setProperty('--fracao', String(max > 0 ? Math.max(0, Math.min(1, atual / max)) : 0));
+    c.append(barra);
+    return c;
+  };
+  const real = comBarra(chip(t('totem.saude'), `${numero(saude.atual)} / ${numero(saude.max)}`), saude.atual, saude.max, 'saude');
+  real.title = t('totem.saudeDica');
+  const e = saude.escudo;
+  const camada = e.camada === 'selo' && e.tipo ? SELOS[e.tipo].nome.split(' · ')[0] ?? e.tipo : t(`totem.camada.${e.camada}` as ChaveTexto);
+  const escudo = comBarra(chip(t('totem.escudo'), e.camada === 'nenhuma' ? camada : `${camada} · ${numero(e.vida)} / ${numero(e.max)}`), e.vida, e.max, 'escudo');
+  escudo.title = t('totem.escudoDica');
+  real.dataset.saude = 'real';
+  escudo.dataset.saude = 'escudo';
+  return [real, escudo];
+}
+
+/**
+ * 14/12/2026: o número de selos (ou reforços) a inscrever, digitado, e o estoque que permite: a mochila e o baú do
+ * acampamento (o material sai primeiro da mochila). O máximo é o estoque, até o teto do balance.
+ */
+function pedidoDeQuantidade(op: Opcao, reforco: boolean, ui: EstadoDoTotem, o: OpcoesDoTotem): HTMLElement[] {
+  const estoque = op.estoque ?? { mochila: 0, bau: 0 };
+  const total = estoque.mochila + estoque.bau;
+  const maximo = Math.max(0, Math.min(total, o.ctx.balance.mundo.acampamento.inscricaoMax));
+  const info = el('p', 'estoque-selo', t('totem.estoque', { material: op.material ?? '', total, mochila: estoque.mochila, bau: estoque.bau }));
+  if (maximo > 0) info.append(el('strong', undefined, ` ${t('totem.maximo', { n: maximo })}`));
+  const linha = el('div', 'quantidade-selo');
+  const rotulo = el('label', 'campo-quantidade');
+  const campo = comChave(el('input'), `qtd-${op.chave}`);
+  campo.type = 'number';
+  campo.inputMode = 'numeric';
+  campo.min = '1';
+  campo.max = String(Math.max(1, maximo));
+  campo.step = '1';
+  campo.disabled = !!op.indisponivel || maximo < 1;
+  const lido = () => Math.floor(Number(campo.value));
+  const valido = () => Number.isFinite(lido()) && lido() >= 1 && lido() <= maximo;
+  campo.value = String(Math.min(Math.max(1, ui.quantidades.get(op.chave) ?? 1), Math.max(1, maximo)));
+  rotulo.append(el('span', undefined, t('totem.quantidade')), campo);
+  const texto = () => (reforco ? t('totem.reforcarN', { n: valido() ? lido() : 0 }) : t('totem.inscreverN', { n: valido() ? lido() : 0 }));
+  const enviar = comChave(botao(texto(), () => {
+    if (!valido()) return;
+    ui.quantidades.set(op.chave, lido());
+    o.enviar({ a: 'manter', recurso: op.chave, qtd: lido() });
+  }, campo.disabled), `inscrever-${op.chave}`);
+  campo.addEventListener('input', () => {
+    if (lido() > maximo) campo.value = String(maximo);
+    enviar.disabled = campo.disabled || !valido();
+    enviar.textContent = texto();
+    if (valido()) ui.quantidades.set(op.chave, lido());
+  });
+  campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !enviar.disabled) enviar.click(); });
+  linha.append(rotulo, enviar);
+  return [info, linha];
 }

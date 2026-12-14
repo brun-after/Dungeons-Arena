@@ -145,7 +145,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
           if (e.grupo) (a.compartilhado ??= { grupo: e.grupo, usuarios: [], bau: { itens: [], ouro: 0 } }).grupo = e.grupo;
           acesso.compartilhada = true;
         } else if (acao.recurso === 'pessoal') acesso.compartilhada = false;
-        else if (!manterDefesa(b, a, acao.recurso)) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
+        else if (!manterDefesa(b, a, acao.recurso, acao.qtd, acesso.propria)) this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
         const selecao = this.caixaSelecionada.get(e.id);
         if (selecao) selecao.compartilhada = acesso.compartilhada;
         this.avisarCaixa(s, b, acesso);

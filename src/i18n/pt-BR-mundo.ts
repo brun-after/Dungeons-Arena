@@ -3,6 +3,21 @@
 // Marco 30 (30/10/2026, D-129): o quadro de missões, o banco, o mercado, o chat, o grupo e a troca.
 
 export const textosMundo = {
+  // 14/12/2026: os acampamentos na tela de escolha dos personagens.
+  'mundo.acampamentos.titulo': 'Acampamentos ({n})',
+  'mundo.acampamentos.nenhum': 'Nenhum acampamento',
+  'mundo.acampamentos.um': '1 acampamento',
+  'mundo.acampamentos.n': '{n} acampamentos',
+  'mundo.acampamentos.aceso': 'Fogueira acesa',
+  'mundo.acampamentos.apagado': 'Fogueira apagada',
+  'mundo.acampamentos.soBau': 'Vencido · só o baú',
+  'mundo.acampamentos.saude': 'Saúde {atual} / {max}',
+  'mundo.acampamentos.escudo': 'Escudo: {camada} {atual} / {max}',
+  'mundo.acampamentos.semEscudo': 'Sem escudo: exposto ao saque',
+  'mundo.acampamentos.selos': '{n} selos · protegido por {tempo}',
+  'mundo.acampamentos.semSelos': 'Sem selos',
+  'mundo.acampamentos.bau': '{n} pilhas no baú',
+  'mundo.acampamentos.vence': 'vence em {tempo}',
   // 25/11/2026: onde renascer no Mundo (veio do pt-BR.ts, no limite de 800 linhas).
   'renascer.titulo': 'Onde você quer renascer?',
   'renascer.acampamento': 'No acampamento',

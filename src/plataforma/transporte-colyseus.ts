@@ -103,6 +103,8 @@ export interface PersonagemDoMundo {
   classeId: string;
   nivel: number;
   vilaSalva: string;
+  /** 14/12/2026: os acampamentos e o estado de cada um (servidores antigos não mandam). */
+  acampamentos?: import('../mundo/resumo-acampamentos').ResumoDoAcampamento[];
 }
 
 /** Os personagens do Mundo da conta (a tela de escolha). */

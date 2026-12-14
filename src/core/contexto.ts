@@ -504,6 +504,8 @@ export interface Balance {
       lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
       descansoMinS: number; marcaMin: number; bonusDanoPct: number; bonusMin: number; atraiChancePorMinPct: number;
       atraiDistancia: [number, number]; /** D-217 (06/12/2026): a party no acampamento. */ party: { raioBase: number; raioPorBarraca: number; estudoDormindoPct: number; mesclaExpiraS: number };
+      /** 14/12/2026: quantos selos (ou reforços) o totem inscreve de uma vez. */
+      inscricaoMax: number;
     };
     ofertas: { periodoS: number; duracaoS: number; quantidade: number; centrais: string[]; avancadas: string[] };
     /**
@@ -618,6 +620,11 @@ export interface Balance {
    * oclusão do chão texturizado (render/solo/) e a parede alta do isométrico (altura em células, esmaecimento).
    */
   visual: {
+    /**
+     * 14/12/2026: o aviso da câmera afastada. Abaixo de `abaixoDe` de zoom a vista pega área demais e o jogo pode
+     * travar; com `inimigosNaVista` hostis à vista o aviso vira alerta.
+     */
+    avisoZoom: { abaixoDe: number; inimigosNaVista: number };
     luz: { raioJogador: number; raioSemTocha: number; intensidadeTocha: number; intensidadeSemTocha: number; haloSemTocha: number[]; intensidadeFogo: number; intensidadeJanela: number; intensidadeVila: number; raioJanela: number; raioTocha: number; raioObjeto: number; raioMagia: number; resolucaoMapa: number; realceMinimo: number; escuridaoExterior: number; clareza: number };
     /** Ajuste de 31/10/2026 (D-130): até quanto ouro cada monte vai (o maior fica com o resto). */
     ouroMontes: number[];

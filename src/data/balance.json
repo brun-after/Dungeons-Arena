@@ -451,6 +451,7 @@
   "relevo": { "pxPorNivel": 12, "encostaMax": 2, "muroBaixoMax": 3, "muroAltoMax": 6, "subidaPctPorNivel": 15, "montariaFator": 0.5, "vantagemAlcancePorNivel": 0.5, "vantagemAlcanceMax": 2,
     "escalada": { "alturaCorpoNiveis": 4, "fatorAltura": 1.5, "subirMsBase": 350, "subirMsPorNivel": 230, "atributoPctPorPonto": 1, "multMin": 0.55, "multMax": 1.4, "quedaMaxNiveis": 10, "quedaLentidaoMinPct": 10, "quedaLentidaoMaxPct": 20, "impactoMs": 600, "entradaNaCelula": 0.35 } },
   "visual": {
+    "avisoZoom": { "abaixoDe": 0.6, "inimigosNaVista": 12 },
     "luz": { "raioJogador": 6, "raioSemTocha": 3.3, "intensidadeTocha": 0.42, "intensidadeSemTocha": 0.24, "haloSemTocha": [0.3, 0.2, 0.1], "intensidadeFogo": 0.55, "intensidadeJanela": 0.4, "intensidadeVila": 0.11, "raioJanela": 3, "raioTocha": 3.5, "raioObjeto": 2.5, "raioMagia": 2.5, "resolucaoMapa": 0.5, "realceMinimo": 0.1, "escuridaoExterior": 0.45, "clareza": 0.5 },
     "ouroMontes": [3, 20, 100],
     "solo": { "amostrasPorCelula": 4, "raioMistura": 0.35, "ruidoBorda": 0.35, "aoRaio": 1.1, "aoForca": 0.55, "macroForca": 0.22, "variacaoCobre": 0.28 },
@@ -735,7 +736,7 @@
     "tocha": { "atraiMult": 1.6, "afastaRaio": 5, "iguaisAvancamPct": 50, "fracosAvancamPct": 50, "fracosAlcancePct": 50, "janelaIguaisMs": 20000, "raioDoFogo": 4, "visaoSemTocha": 3, "visaoComTocha": 10, "visaoDesdeEscuro": 0.45, "manaPct": 2, "manaMin": 1 },
     "elementosPelaHora": { "noite": ["trevas", "gelo"], "dia": ["sagrado", "fogo"], "pct": 15 },
     "vilaNoite": { "fechaDesde": 0.5, "fecham": ["ferreiro", "alquimista", "mercado"], "_docSobretaxa": "Marco 53 (D-203): à noite, o vendedor da noite e o comerciante andarilho cobram mais que a loja da vila.", "sobretaxa": { "lojas": ["noturno", "errante"], "pct": 50 }, "estoque": ["tocha", "lenha", "po_revelador", "pocao_vida", "pocao_mana", "pergaminho_retorno"] },
-    "acampamento": { "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14], "party": { "raioBase": 3, "raioPorBarraca": 1, "estudoDormindoPct": 10, "mesclaExpiraS": 120 } },
+    "acampamento": { "lenhaPorNoite": 3, "duraMin": 120, "raioFogo": 1.5, "raioDescanso": 2, "noiteDesde": 0.5, "curaPctPorS": 2, "descansoMinS": 60, "marcaMin": 10, "bonusDanoPct": 10, "bonusMin": 10, "atraiChancePorMinPct": 40, "atraiDistancia": [9, 14], "party": { "raioBase": 3, "raioPorBarraca": 1, "estudoDormindoPct": 10, "mesclaExpiraS": 120 }, "inscricaoMax": 60 },
     "lojaDungeon": { "diaRenovacao": 3, "fusoHoras": -3, "basicos": 4, "incomuns": 3, "raros": 4, "raroExtraChancePct": 30, "epicoChancePct": 40, "lendarioChancePct": 6, "nivelFolga": 10 },
     "ofertas": {"periodoS": 1800, "duracaoS": 600, "quantidade": 2, "centrais": ["couraca_expedicao", "capa_sombria", "anel_do_eco", "aceleracao_mente_rara", "essencia_fogo", "essencia_gelo"], "avancadas": ["couraca_trono", "manto_abismo", "livro_chuva_de_estrelas", "runa_de_fusao", "tomo_potencial"]},
     "tumulo": { "donoExclusivoS": 150, "duracaoS": 300 },
