@@ -4,8 +4,9 @@ type Ponto = [number, number];
 type Desenho = (k: Kit) => void;
 
 // Perfis locais no plano da face. O construtor de cada arma conserva o punho na origem.
+// 14/12/2026: 3 cm de espessura (era 1,4 cm): com 1,4 cm o enfeite de perto lia como uma chapa recortada.
 function chapa(k: Kit, pontos: Ponto[], material = k.enfeite(), z = 0): void {
-  k.perfil(pontos, 0.014, material, z);
+  k.perfil(pontos, 0.03, material, z);
 }
 function nervura(k: Kit, pts: Ponto[], largura = 0.012, z = 0.023): void {
   const material = k.enfeite();

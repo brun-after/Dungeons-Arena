@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import type { Kit } from './armas3d';
+import { CORDA_EM_REPOUSO } from './corda-do-arco';
 import { ARCO, COMPRIMENTO_DO_ARCO } from './skin-muse-elf-medidas';
 import { sorteio } from './sombrio-base';
 
@@ -94,5 +95,5 @@ export function arcoGlacial(k: Kit): void {
   }
 
   // a corda de gelo, de ponta a ponta, acesa
-  k.add(new THREE.Mesh(new THREE.CylinderGeometry(RAIO * 0.16, RAIO * 0.16, A * 2.04, 5), corda), CURVA * 0.02, 0);
+  k.add(new THREE.Mesh(new THREE.CylinderGeometry(RAIO * 0.16, RAIO * 0.16, A * 2.04, 5), corda), CURVA * 0.02, 0).name = CORDA_EM_REPOUSO;
 }

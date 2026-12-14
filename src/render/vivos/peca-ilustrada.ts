@@ -8,6 +8,10 @@ import { lerChaveDaVeste } from './vestes-vivas';
 import { formaDoDesenho } from '../../data/formas-visuais';
 import { construirForma } from './construcao-da-forma';
 import { cabecaIlustrada } from './cabecas-ilustradas';
+import { forroDaCapa } from './forro-da-capa';
+import { aljavaDoEstilo, anelDoEstilo, correnteDoAmuleto, medalhao } from './adornos-3d';
+/** A grade das superfícies (a capa usa as bordas dela para o forro e a bainha). */
+const COLUNAS = 36, LINHAS = 22;
 type Casco = 'corpo' | 'capa' | 'pernas' | 'pes' | 'maos';
 interface Medida {
   largura: number;
@@ -15,13 +19,13 @@ interface Medida {
   fundo: number;
 }
 function superficie(id: string, parte: Casco, estilo: string, medida: Medida, lado: number, indice = -1): THREE.BufferGeometry {
-  const geo = new THREE.PlaneGeometry(1, 1, 36, 22), pos = geo.getAttribute('position'), uv = geo.getAttribute('uv');
+  const geo = new THREE.PlaneGeometry(1, 1, COLUNAS, LINHAS), pos = geo.getAttribute('position'), uv = geo.getAttribute('uv');
   const solto = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
     const u = uv.getX(i), v = uv.getY(i), t = 1 - v;
     const a = (u - 0.5) * (parte === 'capa' ? 3.05 : 2 * Math.PI);
     const face = Math.cos(a);
-    const dobra = parte === 'capa' ? Math.cos(a * (estilo === 'arcana' ? 9 : 6)) * 0.046 * t : 0;
+    const dobra = parte === 'capa' ? Math.cos(a * (estilo === 'arcana' ? 9 : 6)) * 0.07 * t : 0;
     let raio = 1;
     if (parte === 'corpo')
       raio = 0.76 + 0.24 * Math.sin(Math.PI * t);
@@ -75,22 +79,21 @@ export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: strin
     detalhe.rotateZ(giro);
     prender(osso,detalhe,x,y,z);
   };
+  // 14/12/2026: o anel, o amuleto e a aljava em volume (adornos-3d.ts), no lugar do recorte fino da ilustração.
   if (parte === 'anel' || parte === 'amuleto' || parte === 'aljava') {
-    const m = acervo.relevo(id, parte === 'anel' ? 0.17 : 0.06);
-    m.scale.setScalar(parte === 'anel' ? 0.045 : parte === 'amuleto' ? 0.125 : 0.48);
+    const grau = Math.max(0, indice + 2);
     if (parte === 'aljava') {
       aplicar('spine_03',0.14,0.07,-0.22,0.11,-0.34);
-      m.rotation.z = -0.34;
-      m.rotation.y = Math.PI;
-      prender('spine_03', m, 0.09, -0.10, -0.21);
+      saida.extras.push(...aljavaDoEstilo(c, estilo, grau));
     }
     else if (parte === 'amuleto') {
       aplicar('spine_03',0,-0.068,0.195,0.054);
-      prender('spine_03', m, 0, -0.045, 0.186);
+      prender('neck_01', correnteDoAmuleto(estilo), 0, 0, 0);
+      prender('spine_03', medalhao(estilo, grau), 0, -0.045, 0.186);
     } else {
       const dedo = ossos.get('ring_01_l') ? 'ring_01_l' : 'hand_l';
       aplicar(dedo,0.003,0.014,0.018,0.024);
-      prender(dedo, m, 0.003, 0, 0.014);
+      prender(dedo, anelDoEstilo(estilo, grau), 0.003, 0, 0.014);
     }
     return saida;
   }
@@ -105,6 +108,8 @@ export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: strin
     if (slot === 'capa')
       mat.userData.vento = true;
     prender(osso, new THREE.Mesh(geo, mat), 0, y, z);
+    if (slot === 'capa')
+      for (const peca of forroDaCapa(geo, COLUNAS, LINHAS, mat, acervo.forro(id))) prender(osso, peca, 0, y, z);
   };
   if (slot === 'corpo') {
     aplicar('spine_03',0,-0.035,0.17,0.15);

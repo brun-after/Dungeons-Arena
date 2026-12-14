@@ -18,6 +18,7 @@ import { cajadoRetorcido } from './skin-cajado';
 import { arcoGlacial } from './skin-arco';
 import { ARMAS_ALQUIMICAS } from './armas-alquimicas';
 import { ARMAS_GARRAS } from './armas-garras';
+import { CORDA_EM_REPOUSO } from './corda-do-arco';
 
 /** Quanto a arma cresce por grau (0 = comum … 5 = última). */
 export const ESCALA_DO_GRAU = [1, 1.03, 1.06, 1.1, 1.14, 1.18] as const;
@@ -247,14 +248,14 @@ function arcoDe(k: Kit, alto: number, curva: number, cor: number, pontas = false
   const madeira = k.mat(cor, { roughness: 0.7 });
   k.curva(raio, ang * 2, 0.016 + 0.002 * k.n, madeira, curva - raio, 0, -ang);
   const pontaX = curva - raio + raio * Math.cos(ang);
-  k.cil(0.0035, -alto, alto, k.mat(0xe5e1d8), pontaX);
+  k.cil(0.0035, -alto, alto, k.mat(0xe5e1d8), pontaX).name = CORDA_EM_REPOUSO;
   k.cil(0.024, -0.05, 0.05, k.mat(COURO, { roughness: 0.85 }), curva);
   // Lâminas recurvas reforçam os braços do arco; nos graus altos o veio atravessa a madeira.
   for (const lado of [-1, 1]) {
     const y = lado * alto;
     const reforco = k.n >= 4 ? k.brilho() : k.enfeite();
     k.perfil([[pontaX, y], [curva * 0.8, y * 0.68], [curva * 0.95, y * 0.46],
-      [curva * 0.8 + 0.032, y * 0.73], [pontaX + 0.018, y * 1.03]], 0.012, reforco);
+      [curva * 0.8 + 0.032, y * 0.73], [pontaX + 0.018, y * 1.03]], 0.028, reforco); // 14/12/2026: era 1,2 cm (uma folha)
   }
   if (pontas || k.n >= 3) for (const s of [-1, 1]) k.add(new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.06, 5), pontas ? k.mat(OSSO) : k.enfeite()), pontaX, s * (alto + 0.025)).rotation.z = s > 0 ? 0 : Math.PI;
   if (k.n >= 2) k.bola(0.018, k.brilho(), curva + 0.02, 0, 0.02);
@@ -463,6 +464,7 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
     const corda = k.cil(0.003, -0.24, 0.24, k.mat(0xe5e1d8));
     corda.rotation.z = Math.PI / 2;
     corda.position.set(0, y - 0.04, 0);
+    corda.name = CORDA_EM_REPOUSO;
     if (k.n >= 2) k.caixa(0.05, 0.03, 0.05, k.enfeite(), 0, y);
     if (k.n >= 3) k.perfil([[-0.015, 0.29], [0.015, 0.29], [0, 0.34]], 0.01, k.aco());
     k.cristais(0, y, 0.2);

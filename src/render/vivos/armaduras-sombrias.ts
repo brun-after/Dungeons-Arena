@@ -91,11 +91,12 @@ function tronco(c: Corpo, nivel: number, ornato: boolean, grau: number, m: Mater
       f.position.set(0, -0.005 - i * 0.042, 0.005);
       saia.add(f);
     }
-    const tab = new THREE.Mesh(new THREE.PlaneGeometry(0.24, nivel === 2 ? 0.6 : 0.5, seg(8, 2), seg(20, 4)), nivel === 2 ? m.tabardo : m.tabardoSimples);
+    // 14/12/2026: o tabardo é pano grosso (caixa de 1,4 cm), não uma folha.
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.24, nivel === 2 ? 0.6 : 0.5, 0.014, seg(8, 2), seg(20, 4)), nivel === 2 ? m.tabardo : m.tabardoSimples);
     const pt = tab.geometry.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pt.count; i++) {
       const x = pt.getX(i), y = pt.getY(i);
-      pt.setZ(i, Math.sin(x * 9) * 0.01 + (0.3 - y) * 0.07);
+      pt.setZ(i, pt.getZ(i) + Math.sin(x * 9) * 0.01 + (0.3 - y) * 0.07);
     }
     tab.geometry.computeVertexNormals();
     tab.position.set(0, nivel === 2 ? -0.27 : -0.22, 0.17);
