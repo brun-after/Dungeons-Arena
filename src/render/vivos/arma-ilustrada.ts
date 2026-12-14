@@ -46,13 +46,13 @@ function acabamento(k: Kit, tipo: Tipo, estilo: string, escala: number): void {
     const y = tipo === 'haste' ? 0.24 : 0.045;
     if (estilo === 'colorida')
       for (const s of [-1, 1])
-        k.perfil([[0, y], [s * 0.085, y + 0.018], [s * 0.125, y + 0.071], [s * 0.071, y + 0.042]], 0.012, m);
+        k.perfil([[0, y], [s * 0.085, y + 0.018], [s * 0.125, y + 0.071], [s * 0.071, y + 0.042]], 0.026, m);
     else if (estilo === 'medieval')
       for (const s of [-1, 1])
         k.curva(0.045, Math.PI * 1.35, 0.007, m, s * 0.036, y + 0.012, s * 1.28);
     else
       for (const s of [-1, 1])
-        k.perfil([[0, y], [s * 0.044, y - 0.02], [s * 0.084, y + 0.092], [s * 0.04, y + 0.064]], 0.019, m);
+        k.perfil([[0, y], [s * 0.044, y - 0.02], [s * 0.084, y + 0.092], [s * 0.04, y + 0.064]], 0.028, m);
   }
   else {
     const raio = tipo === 'arco' ? 0.025 : 0.034;
@@ -70,7 +70,7 @@ function acabamento(k: Kit, tipo: Tipo, estilo: string, escala: number): void {
       }
     } else
       for (const s of [-1, 1])
-        k.perfil([[0, 0], [s * raio * 1.5, 0.018], [s * raio * 3.1, 0.084], [s * raio, 0.048],[s*raio,0.071]], 0.009, m);
+        k.perfil([[0, 0], [s * raio * 1.5, 0.018], [s * raio * 3.1, 0.084], [s * raio, 0.048],[s*raio,0.071]], 0.022, m);
   }
   k.g.scale.setScalar(escala);
 }

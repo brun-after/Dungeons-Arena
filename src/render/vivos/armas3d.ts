@@ -19,6 +19,7 @@ import { arcoGlacial } from './skin-arco';
 import { ARMAS_ALQUIMICAS } from './armas-alquimicas';
 import { ARMAS_GARRAS } from './armas-garras';
 import { CORDA_EM_REPOUSO } from './corda-do-arco';
+import { ARMAS_DOS_DESENHOS } from './armas-dos-desenhos';
 
 /** Quanto a arma cresce por grau (0 = comum … 5 = última). */
 export const ESCALA_DO_GRAU = [1, 1.03, 1.06, 1.1, 1.14, 1.18] as const;
@@ -596,6 +597,8 @@ const CONSTRUTORES: Readonly<Record<string, Construtor>> = {
   escudo: escudoDeGuerra,
   // --- Ombreiras e porta-frascos do Alquimista (marco 60)
   ...ARMAS_ALQUIMICAS,
+  // 14/12/2026: os desenhos que só tinham a ilustração (a espada curta, a colheita, o lamento, os fixos)
+  ...ARMAS_DOS_DESENHOS,
   // --- O apetrecho de garras do Druida (marco 61, D-223)
   ...ARMAS_GARRAS,
 };
