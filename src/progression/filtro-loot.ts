@@ -6,6 +6,9 @@
 // - equipamentos e armas de até `niveisAbaixo` níveis abaixo a `niveisAcima` acima do nível dele;
 // - consumíveis, materiais e o resto, enquanto houver menos de `limite` do mesmo na mochila (o fragmento de portal,
 //   até `limiteFragmento`).
+// 14/12/2026 (D-228): com o equipar automático ligado (`equiparAuto`, o padrão), a peça que seria vestida sozinha (o
+// lugar vazio ou melhor que a vestida, progression/equipar-auto.ts) entra no filtro fora da faixa de níveis, e a coleta
+// a veste logo depois de guardar.
 // Puro.
 
 import type { ContextoSimulacao } from '../core/contexto';
@@ -14,6 +17,7 @@ import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ehObjeto } from '../core/validar';
 import { vivo, type Entidade } from '../entities/entidade';
+import { equiparAoColetar, lugarDoEquiparAuto, querEquiparAuto } from './equipar-auto';
 import { guardarItem } from './inventario';
 import type { Item } from './itens';
 import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
@@ -36,16 +40,18 @@ export interface FiltroDeLoot {
   /** Quantos do mesmo item a coleta junta na mochila (o fragmento de portal tem o próprio). */
   limite: number;
   limiteFragmento: number;
+  /** D-228: veste sozinho a peça pega se o lugar está vazio ou se ela é melhor que a vestida. */
+  equiparAuto: boolean;
 }
 
 export function filtroPadrao(r: RegrasDaColetaDeLoot): FiltroDeLoot {
-  return { magiasNovas: true, equipamentos: true, abaixo: r.niveisAbaixo, acima: r.niveisAcima, consumiveis: true, materiais: true, outros: true, limite: r.limite, limiteFragmento: r.limiteFragmento };
+  return { magiasNovas: true, equipamentos: true, abaixo: r.niveisAbaixo, acima: r.niveisAcima, consumiveis: true, materiais: true, outros: true, limite: r.limite, limiteFragmento: r.limiteFragmento, equiparAuto: true };
 }
 
 const BOOLEANOS = ['magiasNovas', 'equipamentos', 'consumiveis', 'materiais', 'outros'] as const;
 const NUMEROS = ['abaixo', 'acima', 'limite', 'limiteFragmento'] as const;
 
-/** Lê o filtro vindo da rede ou do aparelho; null se a forma não serve. */
+/** Lê o filtro vindo da rede ou do aparelho; null se a forma não serve. Sem `equiparAuto` (o filtro de antes do D-228), ligado. */
 export function lerFiltroDeLoot(v: unknown): FiltroDeLoot | null {
   if (!ehObjeto(v)) return null;
   for (const k of BOOLEANOS) if (typeof v[k] !== 'boolean') return null;
@@ -53,8 +59,9 @@ export function lerFiltroDeLoot(v: unknown): FiltroDeLoot | null {
     const n = v[k];
     if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 999) return null;
   }
+  if (v.equiparAuto !== undefined && typeof v.equiparAuto !== 'boolean') return null;
   const f = v as unknown as FiltroDeLoot;
-  return { magiasNovas: f.magiasNovas, equipamentos: f.equipamentos, abaixo: f.abaixo, acima: f.acima, consumiveis: f.consumiveis, materiais: f.materiais, outros: f.outros, limite: f.limite, limiteFragmento: f.limiteFragmento };
+  return { magiasNovas: f.magiasNovas, equipamentos: f.equipamentos, abaixo: f.abaixo, acima: f.acima, consumiveis: f.consumiveis, materiais: f.materiais, outros: f.outros, limite: f.limite, limiteFragmento: f.limiteFragmento, equiparAuto: v.equiparAuto !== false };
 }
 
 /** O comando `filtroLoot`: guarda na entidade (o modo sem filtro ignora). */
@@ -86,6 +93,7 @@ export function entraNoFiltro(ctx: ContextoSimulacao, e: Entidade, item: Item, r
     case 'livro':
       return f.magiasNovas && !conheceMagia(ctx, e, item, ref);
     case 'equipamento':
+      if (querEquiparAuto(ctx, e) && lugarDoEquiparAuto(ctx, e, item)) return true;
       return f.equipamentos && item.nivelMinimo >= e.nivel - f.abaixo && item.nivelMinimo <= e.nivel + f.acima;
     default: {
       const marcado = item.tipo === 'consumivel' ? f.consumiveis : item.tipo === 'material' ? f.materiais : f.outros;
@@ -110,4 +118,5 @@ export function pegarLoot(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
   if (!item || !guardarItem(e.bolsa, item, o.valor, ctx.balance.inventario, o.ref)) return;
   estado.objetos = estado.objetos.filter((x) => x !== o);
   saida.push({ t: 'coletou', tick: estado.tick, id: e.id, objetoId: o.objetoId, tipo: o.tipo, ganho: o.valor, itemId: item.id });
+  equiparAoColetar(ctx, e, item, estado.tick, saida); // D-228
 }
