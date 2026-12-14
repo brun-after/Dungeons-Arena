@@ -18,6 +18,7 @@ import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Vivos3d } from './vivos3d';
 import { Placas3d } from './placas3d';
+import { ChaosElementais3d } from './chao-elemental3d';
 
 const PRETO = new THREE.Color(0x030305);
 
@@ -75,6 +76,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const placas = new Placas3d(palco.cena, palco.camera, altura);
+  // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
+  const chaos = new ChaosElementais3d(palco.cena, altura);
   const vis = o.balance.visual.luz;
   const regioes = criarRegioes3d(palco.cena, { balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
   const luz = criarLuz3d(palco.cena, null, o.sombras);
@@ -117,6 +120,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fundoAtual = fundo;
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
+      chaos.quadro(q.estado.camposTaticos ?? [], q.estado.tick, q.agoraMs, q.escuro.nivel);
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       palco.desenhar();
@@ -129,11 +133,12 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     contagem: () => {
       const info = palco.renderer.info;
       const r = regioes.contagem();
-      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem() };
+      return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
       vivos.destruir();
       placas.destruir();
+      chaos.destruir();
       luz.destruir();
       palco.cena.remove(frente, frente.target);
       regioes.destruir();

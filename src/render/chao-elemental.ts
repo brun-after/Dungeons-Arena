@@ -46,8 +46,8 @@ export interface OpcoesDoChao {
   simples?: boolean;
 }
 
-interface Paleta { fundo: number; meio: number; borda: number; alfaFundo: number }
-const PALETAS: Readonly<Record<MateriaDoChao, Paleta>> = {
+export interface Paleta { fundo: number; meio: number; borda: number; alfaFundo: number }
+export const PALETAS_DO_CHAO: Readonly<Record<MateriaDoChao, Paleta>> = {
   fogo: { fundo: 0x24130e, meio: 0x6a2a12, borda: 0xff7a2a, alfaFundo: 0.62 },
   gelo: { fundo: 0x7fa8c4, meio: 0xc8e8f4, borda: 0xf0fbff, alfaFundo: 0.42 },
   raio: { fundo: 0x1a2440, meio: 0x3a4a7a, borda: 0xfff2a0, alfaFundo: 0.38 },
@@ -96,7 +96,7 @@ function pontoDentro(p: PincelDoChao, area: AreaDoChao, i: number, folga = 0.82)
 
 /** A mancha: três camadas do contorno, do fundo para o meio, e a borda acesa de quem tem borda. */
 function mancha(p: PincelDoChao, area: AreaDoChao, m: MateriaDoChao, agoraMs: number, alfa: number): void {
-  const c = PALETAS[m];
+  const c = PALETAS_DO_CHAO[m];
   p.base.poly(contorno(p, area, 1, agoraMs)).fill({ color: c.fundo, alpha: c.alfaFundo * alfa });
   p.base.poly(contorno(p, area, 0.78, agoraMs + 400)).fill({ color: c.meio, alpha: c.alfaFundo * 0.55 * alfa });
   p.base.poly(contorno(p, area, 0.45, agoraMs + 900)).fill({ color: c.meio, alpha: c.alfaFundo * 0.4 * alfa });

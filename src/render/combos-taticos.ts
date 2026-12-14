@@ -17,7 +17,7 @@ export class CamadaCombosTaticos {
   private readonly g = new Graphics();
   private ativos: Ativo[] = [];
   private readonly pisos: PisosDosCampos;
-  constructor(camada: Container, private readonly projecao: () => Projecao, private readonly reduzido: () => boolean, private readonly simples: () => boolean, private readonly limite = 24, private readonly particulas?: SistemaParticulas, chao = camada) {
+  constructor(camada: Container, private readonly projecao: () => Projecao, private readonly reduzido: () => boolean, private readonly simples: () => boolean, private readonly limite = 24, private readonly particulas?: SistemaParticulas, chao = camada, private readonly chaoNo3d: () => boolean = () => false) {
     this.pisos = new PisosDosCampos(chao);
     camada.addChild(this.g);
   }
@@ -37,7 +37,8 @@ export class CamadaCombosTaticos {
     const g = this.g.clear();
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
     const campos = estado.camposTaticos ?? [];
-    this.pisos.desenhar(campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples());
+    // 14/12/2026 (D-226): com a cena 3D, o chão dos campos é desenhado no mundo (render/cena3d/chao-elemental3d.ts).
+    this.pisos.desenhar(this.chaoNo3d() ? [] : campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples());
     const paredes = campos.filter(c => c.tipo === 'muralha' && c.ateTick > estado.tick);
     paredes.sort((a,b) => projetar(a.x,a.y).y - projetar(b.x,b.y).y);
     for (const c of paredes) {
