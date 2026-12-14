@@ -741,6 +741,8 @@
     "ofertas": {"periodoS": 1800, "duracaoS": 600, "quantidade": 2, "centrais": ["couraca_expedicao", "capa_sombria", "anel_do_eco", "aceleracao_mente_rara", "essencia_fogo", "essencia_gelo"], "avancadas": ["couraca_trono", "manto_abismo", "livro_chuva_de_estrelas", "runa_de_fusao", "tomo_potencial"]},
     "tumulo": { "donoExclusivoS": 150, "duracaoS": 300 },
     "portal": { "ouroBase": 20, "ouroPorRegiao": 30, "recargaS": 60 },
+    "_docCalendarioVilas": "14/12/2026 (D-229): cada cidade abre os portões em dias próprios (mundo/calendario-vilas.ts).",
+    "calendarioVilas": { "periodoDias": 11, "diasAbertos": 1 },
     "coleta": { "canalMs": 2500, "renascerS": 300, "raio": 1 },
     "covil": { "contribuicaoMinPct": 10 },
     "checkpointS": 60,

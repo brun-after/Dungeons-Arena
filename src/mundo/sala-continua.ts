@@ -16,7 +16,8 @@ import { buscarEntidade } from '../core/estado';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import type { Entidade } from '../entities/entidade';
 import type { Sessao } from '../arena/sala';
-import { acampamentosValidos, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
+import { acampamentoValido, acampamentosValidos, garantirAcampamento, registrarAcampamentos } from './acampamento-sala';
+import { vilaFechada } from '../world/refugio';
 import { doAtlas, paraOAtlas } from './atlas';
 import { descobrir, type FichaDoMundo } from './ficha-mundo';
 import { eventoDaRegiao, type EventoAtivo } from './eventos-mundo';
@@ -107,8 +108,20 @@ export class SalaMundoContinuo extends SalaMundo {
     this.protegerChegada(e, chegadaPermitida);
   }
 
-  chegadaInicial(ficha: FichaDoMundo): Celula | null {
-    const camp = this.ctx.modo.vilasFechadas ? acampamentosValidos(ficha, this.opcoesMundo.agora())[0] : null;
+  /**
+   * Onde nasce quem entra no jogo. 14/12/2026 (D-229): `nascer` é a escolha da tela (`centro`, `vila` ou
+   * `acampamento:<região>`); a que não vale (o acampamento que sumiu) cai no padrão: a vila salva, ou o primeiro
+   * acampamento se ela está de portões fechados hoje. A vila fechada recebe no portão sul (`chegadaDaCidade`).
+   */
+  chegadaInicial(ficha: FichaDoMundo, nascer?: unknown): Celula | null {
+    const agora = this.opcoesMundo.agora();
+    if (typeof nascer === 'string' && nascer.startsWith('acampamento:')) {
+      const escolhido = acampamentoValido(ficha, agora, nascer.slice('acampamento:'.length));
+      if (escolhido) return this.chegadaNoAtlas(escolhido.regiao, escolhido);
+    }
+    if (nascer === 'centro') return this.chegadaNoAtlas(this.reino.inicio, null);
+    if (nascer === 'vila') return this.chegadaNoAtlas(ficha.vilaSalva, null);
+    const camp = vilaFechada(this.ctx, ficha.vilaSalva) ? acampamentosValidos(ficha, agora)[0] : null;
     return camp ? this.chegadaNoAtlas(camp.regiao, camp) : this.chegadaNoAtlas(ficha.vilaSalva, null);
   }
 

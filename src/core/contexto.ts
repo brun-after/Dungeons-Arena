@@ -499,6 +499,8 @@ export interface Balance {
     /** Marco 44 (D-178): os elementos mais fortes à noite e de dia, e quanto (% no auge). */
     elementosPelaHora: { noite: readonly string[]; dia: readonly string[]; pct: number };
     /** Marco 53 (D-203): `sobretaxa`, o quanto a mais cobram à noite as lojas da lista (o vendedor da noite e o andarilho). */
+    /** 14/12/2026 (D-229): o calendário próprio de cada cidade (mundo/calendario-vilas.ts). */
+    calendarioVilas: { periodoDias: number; diasAbertos: number };
     vilaNoite: { fechaDesde: number; fecham: readonly string[]; estoque: readonly string[]; sobretaxa: { lojas: readonly string[]; pct: number } };
     acampamento: {
       lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;

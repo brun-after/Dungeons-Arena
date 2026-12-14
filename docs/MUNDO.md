@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.13 · **Data:** 29/11/2026
+**Versão:** 1.14 · **Data:** 14/12/2026
 
 > **Histórico**
+> - **1.14 (14/12/2026)**: D-229: cada cidade abre no seu dia, o portal até a fechada e a escolha de onde nascer ao entrar.
 > - **1.13 (29/11/2026)**: D-211: cada dungeon é dominada por uma dimensão (só os monstros dela), o sorteio da runa ao entrar, o chefe em destaque.
 > - **1.12 (28/11/2026)**: marco 57: as descidas (a escadaria à vista na fachada, andares contínuos, o fim da escadaria como gatilho, mais fundo mais escuro).
 > - **1.11 (27/11/2026)**: marco 56: os andares das masmorras e as escadas (o grupo desce junto, o chefe no último).
@@ -389,8 +390,10 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
   Madeira antiga, minério de ferro e cristal arcano reforçam a resistência das defesas.
 - **Caça noturna.** Vampiros e esqueletos andam pela noite, e o quadro da taverna tem missões só da noite. De dia, os
   covis e os monstros da noite dormem: chegue de surpresa.
-- **As vilas e o renascimento.** Os portões fecham por dez ciclos completos e abrem por um. O relógio do Mundo
-  indica a próxima abertura. Cada personagem recebe uma Pedra de retorno por abertura, com crédito das aberturas
+- **As vilas e o renascimento.** Cada cidade abre os portões num dia de cada onze, e as cidades abrem em dias
+  diferentes (14/12/2026, D-229). O relógio do Mundo diz as abertas hoje e a próxima; o portal marca as fechadas, e a
+  viagem até uma delas chega no portão sul. Ao entrar no jogo, escolha nascer na cidade do centro, na vila salva ou
+  num acampamento. Cada personagem recebe uma Pedra de retorno por abertura, com crédito das aberturas
   pendentes ao voltar ao jogo. Só as vilas têm pedras de salvamento. Ao morrer, escolha seu acampamento pela região
   ou a última vila salva. Com portões abertos, a chegada à vila é na praça. Com portões fechados, é no portão sul.
   Monstros ficam a mais de oito células desse ponto. Quem nasce ali permanece protegido até atacar ou se afastar

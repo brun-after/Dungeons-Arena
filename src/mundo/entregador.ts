@@ -1,5 +1,5 @@
 // O Pergaminho do entregador (06/12/2026, D-217). Do baú do acampamento, o jogador escolhe pilhas e um lobo amarelo
-// de mochila as leva ao banco dele. Só com a cidade aberta (os portões abrem um dia a cada onze, `modo.vilasFechadas`).
+// de mochila as leva ao banco dele. Só com uma cidade aberta (14/12/2026, D-229: cada cidade abre no seu dia, `modo.vilasAbertas`).
 // Um pergaminho por viagem; a viagem leva tudo ou nada (se o banco não comportar, nada sai do baú).
 // O lobo é um objeto do Mundo que só o dono vê (`interesse.ts`, como a luz de XP): aparece ao lado dele e sai correndo
 // com a mochila; os itens entram no banco na hora em que ele parte (nada se perde se o jogador sair do jogo).
@@ -33,7 +33,7 @@ export interface EnvioPeloEntregador {
 /** Manda as pilhas `invIds` do baú ao banco do jogador. Devolve por que não foi, ou null (foi, e o lobo saiu). */
 export function enviarPeloEntregador(p: EnvioPeloEntregador, invIds: readonly string[]): MotivoDoMundo | null {
   const { ctx, a, ficha, bolsa } = p;
-  if (ctx.modo.vilasFechadas) return 'vila_fechada';
+  if (ctx.modo.vilasAbertas?.length === 0) return 'vila_fechada';
   if (!bolsa.mochila.some((i) => i.itemId === ITEM_ENTREGADOR)) return 'sem_item';
   const bau = p.compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   const ids = [...new Set(invIds)];

@@ -52,6 +52,10 @@
 .botao-selo.perigo { background: #6b2a1e; border-color: #c4553f; }
 .aviso-apagar { flex-basis: 100%; text-align: right; font-size: .75rem; color: #ffc9a8; }
 .abas-totem { margin: .5rem 0 .8rem; }
+/* 14/12/2026: as páginas do totem (fila, inscrição, party) logo abaixo do resumo. */
+.paginas-totem { margin: .6rem 0 .4rem; border-bottom: 1px solid var(--arena-borda); padding-bottom: .4rem; }
+.aba-pagina-totem[aria-selected=true] { background: #c39356; border-color: #f5cb86; color: #2a1a10; }
+.pagina-totem[hidden] { display: none; }
 .cartas-acampamento article.indisponivel { opacity: .7; }
 .estoque-selo { margin: .2rem 0 .4rem; font-size: .82rem; color: #d2b98f; }
 .quantidade-selo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }

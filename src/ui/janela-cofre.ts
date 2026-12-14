@@ -153,7 +153,7 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
 /** D-217: o botão que liga o modo de entrega (com a cidade fechada, só diz por que não dá). */
 function chamadaDoEntregador(pergaminhos: number, o: OpcoesDoCofre, ligar: () => void): HTMLElement {
   const d = el('div', 'entregador-cofre');
-  const fechada = o.ctx.modo.vilasFechadas === true;
+  const fechada = o.ctx.modo.vilasAbertas?.length === 0; // D-229: o entregador vai a qualquer cidade aberta
   d.append(
     el('span', 'texto-entregador', t(fechada ? 'mundo.cofre.entregadorFechado' : 'mundo.cofre.entregadorTexto', { n: pergaminhos })),
     comChave(botao(t('mundo.cofre.entregadorLigar'), ligar, fechada, 'botao-cabecalho botao-ouro'), 'entregador-ligar'),
