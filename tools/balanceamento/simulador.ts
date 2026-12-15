@@ -194,7 +194,7 @@ export function pvpLivre(classe: string, semente: number, nivel: number): { temp
   return { tempoS: segundos(morte - inicio) };
 }
 
-/** Fatia do dano feita pela invocação (pergaminho do lobo), num duelo do aventureiro contra um orc. */
+/** Fatia do dano feita pela invocação (pergaminho do lobo), num duelo do Druida contra um orc. */
 export function fatiaDaInvocacao(nivel: number, semente: number): number {
   const ctx = contextoDoCenario();
   const j = jogadorTipico(ctx, 'aventureiro', nivel);
@@ -331,27 +331,29 @@ export function dispersar(e: Entidade, ctx: ContextoSimulacao): void {
 }
 
 // Marco 24 (24/10/2026): o Necromante luta de cajado (o naturalDaClasse de armas.json); com a espada, o básico era o emprestado.
-const ARMA_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'espada', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'ombreira' };
+const ITEM_GERADO_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'escudo', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'tomo' };
 /**
- * Marco 61 (12/12/2026, D-223): a arma de classe que só existe nos itens com formas (as garras do Druida). Ela vai na mão
- * principal, no nível do personagem (dá o básico e a cura das garras), e a arma gerada da raridade vai na secundária:
+ * Marco 61 (12/12/2026, D-223): a arma de classe que só existe nos itens com formas (garras e ombreira). Ela vai na mão
+ * principal, no nível do personagem (preserva o básico e a passiva da classe), e o escudo ou tomo gerado vai na secundária:
  * o dano por nível das duas somadas fica perto do da arma gerada na principal (1 × 100% + 1,9 × 50% contra 1,9 × 100%).
  */
-const GARRA_DA_CLASSE: Readonly<Record<string, string>> = { aventureiro: 'serrilha' };
+const ARMA_COM_FORMA: Readonly<Record<string, string>> = { aventureiro: 'serrilha', alquimista: 'ombreira' };
 
 /** Equipa arma, peitoral e elmo gerados do nível do personagem, na raridade pedida. */
 export function equipar(raridade: Raridade): (e: Entidade, ctx: ContextoSimulacao) => void {
   return (e, ctx) => {
     const bolsa = e.bolsa;
     if (!bolsa) return;
-    for (const base of [ARMA_DA_CLASSE[bolsa.classeId] ?? 'espada', 'peitoral', 'elmo']) {
+    for (const base of [ITEM_GERADO_DA_CLASSE[bolsa.classeId] ?? 'espada', 'peitoral', 'elmo']) {
       const item = ctx.conteudo.itens.get(idItemGerado(base, e.nivel, raridade, 7));
-      if (item?.slotPadrao) bolsa.equipamento[item.slotPadrao] = { invId: `g-${base}`, itemId: item.id, qtd: 1, ref: null };
+      if (!item?.slotPadrao) throw new Error(`Equipamento ausente no simulador: ${base}, nível ${e.nivel}, ${raridade}`);
+      bolsa.equipamento[item.slotPadrao] = { invId: `g-${base}`, itemId: item.id, qtd: 1, ref: null };
     }
-    const garra = GARRA_DA_CLASSE[bolsa.classeId];
-    if (garra) {
-      bolsa.equipamento.arma_secundaria = bolsa.equipamento.arma_principal;
-      bolsa.equipamento.arma_principal = { invId: `g-${garra}`, itemId: idItemBase(garra, 'comum', null, e.nivel, 7), qtd: 1, ref: null };
+    const forma = ARMA_COM_FORMA[bolsa.classeId];
+    if (forma) {
+      const itemId = idItemBase(forma, 'comum', null, e.nivel, 7);
+      if (ctx.conteudo.itens.get(itemId)?.slotPadrao !== 'arma_principal') throw new Error(`Arma de classe inválida: ${itemId}`);
+      bolsa.equipamento.arma_principal = { invId: `g-${forma}`, itemId, qtd: 1, ref: null };
     }
     recalcularFicha(e, ctx);
   };
