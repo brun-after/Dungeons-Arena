@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { anel, aoLongo, caixa, chifre, Corpo, esfera, grupoEm, nivelDe, seg, torno, V } from './sombrio-base';
 import { ventoso } from './skin-pano';
 import { assinaturaDosMembros } from './membros-assinatura';
+import { pala, suporteDaCapa } from './capas-vestidas';
 import { forroDaCapa } from './forro-da-capa';
 
 type Mat = THREE.Material;
@@ -134,7 +135,7 @@ export interface LigaDaCapa {
 export function capa(c: Corpo, grau: number, l: LigaDaCapa): Saida {
   const saida: Saida = [];
   const nivel = nivelDe(grau);
-  const s3 = c.p('spine_03');
+  const suporte = suporteDaCapa(c);
   const comprimentos: readonly number[] = l.comprimentos ?? [0.62, 1.0, 1.42];
   const comprimento = comprimentos[nivel] ?? 1;
   const baixo = [0.24, 0.29, 0.33][nivel] ?? 0.3;
@@ -149,7 +150,7 @@ export function capa(c: Corpo, grau: number, l: LigaDaCapa): Saida {
     cp.setXYZ(i, x + Math.sin(ang) * dobra, y, z + Math.cos(ang) * dobra);
   }
   geo.computeVertexNormals();
-  const g = grupoEm(c, s3);
+  const { g } = suporte;
   geo.setAttribute('solto', new THREE.BufferAttribute(liberdade, 1));
   const tecido = ventoso(l.panos[nivel] ?? l.panos[0]);
   tecido.userData.capaExterior = true;
@@ -171,13 +172,7 @@ export function capa(c: Corpo, grau: number, l: LigaDaCapa): Saida {
     capuz.position.set(0, 0.1, -0.13);
     g.add(capuz);
   }
-  if (grau % 2 === 1 || grau >= 4) {
-    for (const sx of [-1, 1]) {
-      const fecho = new THREE.Mesh(esfera(0.02, 12, 8), l.fecho);
-      fecho.position.set(sx * 0.12, 0.09, 0.09);
-      g.add(fecho);
-    }
-  }
+  pala(suporte, l.panos[nivel] ?? l.panos[0], l.fecho);
   if (grau >= 5 && l.gola) {
     if (l.gola.tipo === 'alta') {
       const gola = torno([[0.15, -0.5], [0.16, 0], [0.2, 0.5]], l.gola.m, 32, Math.PI * 1.4, Math.PI * 0.8);

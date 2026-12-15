@@ -8,11 +8,10 @@ import { lerChaveDaVeste } from './vestes-vivas';
 import { formaDoDesenho } from '../../data/formas-visuais';
 import { construirForma } from './construcao-da-forma';
 import { cabecaIlustrada } from './cabecas-ilustradas';
-import { forroDaCapa } from './forro-da-capa';
+import { vestirCapa } from './capas-vestidas';
 import { aljavaDoEstilo, anelDoEstilo, correnteDoAmuleto, medalhao } from './adornos-3d';
-/** A grade das superfícies (a capa usa as bordas dela para o forro e a bainha). */
 const COLUNAS = 36, LINHAS = 22;
-type Casco = 'corpo' | 'capa' | 'pernas' | 'pes' | 'maos';
+type Casco = 'corpo' | 'pernas' | 'pes' | 'maos';
 interface Medida {
   largura: number;
   altura: number;
@@ -20,39 +19,30 @@ interface Medida {
 }
 function superficie(id: string, parte: Casco, estilo: string, medida: Medida, lado: number, indice = -1): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(1, 1, COLUNAS, LINHAS), pos = geo.getAttribute('position'), uv = geo.getAttribute('uv');
-  const solto = new Float32Array(pos.count);
   for (let i = 0; i < pos.count; i++) {
     const u = uv.getX(i), v = uv.getY(i), t = 1 - v;
-    const a = (u - 0.5) * (parte === 'capa' ? 3.05 : 2 * Math.PI);
+    const a = (u - 0.5) * 2 * Math.PI;
     const face = Math.cos(a);
-    const dobra = parte === 'capa' ? Math.cos(a * (estilo === 'arcana' ? 9 : 6)) * 0.07 * t : 0;
     let raio = 1;
     if (parte === 'corpo')
       raio = 0.76 + 0.24 * Math.sin(Math.PI * t);
     if (parte==='corpo' && indice>=0)
       raio *= indice===0 ? 1+0.21*t*t : indice===1 ? 1+0.23*v*v-0.12*t : 0.92+0.28*Math.abs(Math.sin(2*a))*t;
-    if (parte === 'capa')
-      raio = 0.56 + 0.48 * t + dobra;
-    const escama = estilo === 'arcana' && parte !== 'capa' ? 1 - 0.045 * Math.abs(Math.sin(4 * a)) : 1;
-    let corte = parte === 'capa' && indice >= 0 ? (indice===0 ? 0.26*(1-u) : indice===1 ? 0.36*Math.pow(Math.cos(2*a),8) : 0.24*Math.abs(Math.sin(4*a)))*t**3 : 0;
+    const escama = estilo === 'arcana' ? 1 - 0.045 * Math.abs(Math.sin(4 * a)) : 1;
+    let corte = 0;
     if(parte==='corpo' && indice>=0)
       corte += (indice===0?-0.18*Math.abs(Math.cos(a)):indice===1?0.15*Math.abs(Math.sin(a)):0.21*Math.sin(a))*t**3;
-    const x = Math.sin(a) * medida.largura * raio * escama * (parte==='capa' ? 1 + 0.12*(indice+1)*t : 1);
-    const z = (parte === 'capa' ? -1 : 1) * face * medida.fundo * raio * escama;
-    const barra = parte !== 'capa' ? 0 : estilo === 'colorida' ? 0.19 * Math.max(0, Math.sin(2 * a)) :
-      estilo === 'medieval' ? 0.16 * Math.abs(Math.sin(3 * a)) : 0.12 * (1 + Math.sin(5 * a + 0.6));
-    pos.setXYZ(i, x, (v - 0.5 + barra * t * t * t + corte) * medida.altura, z);
-    // Frente e costas se encontram nas laterais. A capa exibe a arte ao longo da barra.
-    let fotoX = parte === 'capa' ? u : 0.5 + 0.49 * Math.sin(a);
+    const x = Math.sin(a) * medida.largura * raio * escama;
+    const z = face * medida.fundo * raio * escama;
+    pos.setXYZ(i, x, (v - 0.5 + corte) * medida.altura, z);
+    // Frente e costas se encontram nas laterais.
+    let fotoX = 0.5 + 0.49 * Math.sin(a);
     if (parte === 'pernas')
       fotoX = (lado > 0 ? 0.48 : 0.04) + fotoX * 0.47;
     if (parte === 'maos' && id.startsWith('fixo-') && id.includes('trovao'))
       fotoX = 0.5 + fotoX * 0.48;
     uv.setXY(i, fotoX, 0.03 + v * 0.94);
-    solto[i] = t * t;
   }
-  if (parte === 'capa')
-    geo.setAttribute('solto', new THREE.BufferAttribute(solto, 1));
   geo.computeVertexNormals();
   geo.computeBoundingSphere();
   return geo;
@@ -100,16 +90,17 @@ export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: strin
   if (parte === 'cabeca' && desenho) return cabecaIlustrada(c, desenho, estilo, acervo.superficieDeCabeca(id), encaixe, gola);
   if (!codigo || !['corpo', 'capa', 'pernas', 'pes', 'maos'].includes(parte ?? ''))
     return null;
+  if (parte === 'capa') {
+    saida.esconder = 'Pauldron';
+    saida.extras.push(...vestirCapa(c, acervo, id, indice));
+    if (v) saida.extras.push(...marcar(c, parte, v.marca, v.grau, null));
+    return saida;
+  }
   const slot = parte as Casco;
   const adicionar = (osso: string, w: number, h: number, d: number, y: number, z: number, lado = 0) => {
     const geo = superficie(id, slot, estilo, { largura: w, altura: h, fundo: d }, lado, indice);
     const mat = acervo.material(id);
-    // Só a cópia do tecido recebe os uniformes de vento do ator.
-    if (slot === 'capa')
-      mat.userData.vento = true;
     prender(osso, new THREE.Mesh(geo, mat), 0, y, z);
-    if (slot === 'capa')
-      for (const peca of forroDaCapa(geo, COLUNAS, LINHAS, mat, acervo.forro(id))) prender(osso, peca, 0, y, z);
   };
   if (slot === 'corpo') {
     aplicar('spine_03',0,-0.035,0.17,0.15);
@@ -138,10 +129,6 @@ export function pecaIlustrada(acervo: AcervoEquipado, ossos: Ossos, chave: strin
       }
     }
     saida.esconder = 'Pauldron';
-  }
-  else if (slot === 'capa') {
-    aplicar('spine_03',0,0.038,-0.154,0.13);
-    adicionar('spine_03', 0.335, 1.06, 0.24, -0.43, -0.034);
   }
   else
     for (const lado of [-1, 1]) {
