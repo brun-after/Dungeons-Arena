@@ -77,6 +77,7 @@ function mudar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, corpo: A
   e.formaDoador = corpo ? doador : null;
   if (!corpo) e.formaAteTick = null;
   else if (ate !== undefined) e.formaAteTick = ate;
+  if (!corpo || ate !== undefined) e.formaPrazoDesdeTick = corpo ? estado.tick : null;
   if (corpo) e.formaUltima = corpo;
   e.formaDesdeTick = estado.tick;
   saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo, doador: e.formaDoador, antes });
@@ -129,6 +130,7 @@ export function voltarAHumano(e: Entidade): void {
   e.formaCorpo = null;
   e.formaDoador = null;
   e.formaAteTick = null;
+  e.formaPrazoDesdeTick = null;
   e.giganteAteTick = null;
 }
 

@@ -19,6 +19,7 @@ import { pedraDe, raioVisual } from '../../src/render/circulos-alquimicos';
 import { construirEfeito } from '../../src/combat/registro-efeitos';
 import { aplicarEfeito } from '../../src/combat/efeitos';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { modoDoCirculo } from '../../src/ui/escolha-de-circulo';
 import { dentroDoAlcance } from '../../src/ui/alvo-suporte';
 import { ptBR } from '../../src/i18n/pt-BR';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -70,6 +71,26 @@ describe('círculos do Alquimista', () => {
     const c = inscrever(a, 'circulo_refracao', { x: 5, y: 3 });
     expect({ x: c.x, y: c.y }).toEqual({ x: 5, y: 3 });
     expect(a.ent('j').alvoSelecionado).toBeNull();
+  });
+
+  it('o contorno usa o prazo de cada círculo do dono, independente de carga e recarga', () => {
+    const a = arena();
+    const j = a.ent('j');
+    const h = obter(resolverHabilidade(ctx, KIT[0]), KIT[0]);
+    const outro = obter(resolverHabilidade(ctx, KIT[1]), KIT[1]);
+    const c = inscrever(a, h.id, { x: 5, y: 3 });
+    expect(modoDoCirculo(a.estado, a.ent('b0'), h)).toEqual({});
+    expect(modoDoCirculo(a.estado, j, outro)).toEqual({});
+    a.ticks((c.ateTick + c.desdeTick) / 2 - a.estado.tick);
+    c.carga = c.cargaMax;
+    const botao = modoDoCirculo(a.estado, j, h);
+    expect(botao).toMatchObject({ duracao: 0.5, icone: 'hab_liberar_circulo' });
+    expect(botao.dica).toContain('100%');
+    const segundo = inscrever(a, outro.id, { x: 4, y: 4 });
+    expect(modoDoCirculo(a.estado, j, outro)).toMatchObject({ duracao: (segundo.ateTick - a.estado.tick) / (segundo.ateTick - segundo.desdeTick) });
+    a.ticks(c.ateTick - a.estado.tick + 1);
+    expect(modoDoCirculo(a.estado, j, h)).toEqual({});
+    expect(modoDoCirculo(a.estado, j, outro)).toHaveProperty('duracao');
   });
 
   it('a mira do cursor é puxada para dentro do alcance', () => {

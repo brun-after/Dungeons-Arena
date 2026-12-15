@@ -510,10 +510,9 @@ export interface Entidade {
   /** D-223: a última forma usada (a ultimate em humano volta a ela) e o tick da última troca (o visual). */
   formaUltima?: Animal | null;
   formaDesdeTick?: number;
-  /**
-   * 12/12/2026 (D-223): até quando a forma dura (null em humano). Entrar liga o prazo, a quimera o renova; no fim da
-   * quimera fica só o 2º animal, com o prazo renovado mais uma vez, e no fim dele o Druida volta a humano.
-   */
+  /** D-223: prazo da forma (null em humano). A quimera renova o prazo ao começar e ao expirar, quando fica
+   * só o segundo animal. Tirar uma parte manualmente muda formaDesdeTick, mas mantém o prazo da barra. */
+  formaPrazoDesdeTick?: number | null;
   formaAteTick?: number | null;
   /** D-223: até quando a Forma Primordial (a ultimate) deixa a forma gigante. */
   giganteAteTick?: number | null;

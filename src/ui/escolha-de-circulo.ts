@@ -3,7 +3,9 @@
 // hostis em volta e, depois deles, pelos círculos que o jogador pode alimentar, e volta ao primeiro hostil.
 
 import { proximoHostil } from '../combat/acao';
-import { podeAlimentar } from '../combat/circulos/nucleo';
+import type { EstadoBotao } from './habilidades';
+import { duracaoNaBarra } from './duracao-skill';
+import { circuloDaSkill, podeAlimentar } from '../combat/circulos/nucleo';
 import type { Celula, Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -50,12 +52,13 @@ export function trocarAlvoComCirculos(estado: EstadoJogo, ctx: ContextoSimulacao
 }
 
 /** O botão da skill com o círculo dela no chão: o ícone de Liberar e quanto ele já foi alimentado (05/12/2026). */
-export function modoDoCirculo(estado: EstadoJogo, j: Entidade, h: Habilidade): { icone?: string; dica?: string } {
-  const c = h.circulo ? estado.circulos?.find((x) => x.donoId === j.id && x.habilidadeId === h.id) : undefined;
+export function modoDoCirculo(estado: EstadoJogo, j: Entidade, h: Habilidade): Pick<EstadoBotao, 'icone' | 'dica' | 'duracao'> {
+  const c = h.circulo ? circuloDaSkill(estado, j.id, h.id) : undefined;
   if (!c) return {};
   // Em passos de 10%, para a barra não se refazer a cada alimentação fraca.
   const pct = Math.round((10 * c.carga) / Math.max(1, c.cargaMax)) * 10;
-  return { icone: 'hab_liberar_circulo', dica: t('circulo.liberar', { pct }) };
+  const dica = t('circulo.liberar', { pct });
+  return { icone: 'hab_liberar_circulo', dica, ...duracaoNaBarra(c.desdeTick, c.ateTick, estado.tick, dica) };
 }
 
 /** Quem é hostil a quem vê: a borda vermelha nos círculos dos outros lados. */

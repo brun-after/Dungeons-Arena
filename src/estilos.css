@@ -979,9 +979,23 @@ body.toque .destaques-hud {
   pointer-events: none;
 }
 
-/* Marco 61 (D-223): a skill da forma vestida fica acesa (o anel verde do Druida). */
+/* O tempo ativo se apaga das 12h em sentido horário. A máscara segue a forma do botão no toque. */
+.botao-habilidade.com-duracao::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(#09111cbd calc((1 - var(--duracao)) * 1turn), var(--cor-duracao, #62edff) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
 .botao-habilidade.ligada {
-  box-shadow: 0 0 0 2px #8fe07a, 0 0 10px 2px rgba(143, 224, 122, 0.55);
+  --cor-duracao: #9bfa83;
 }
 
 .botao-habilidade.sem-mana {

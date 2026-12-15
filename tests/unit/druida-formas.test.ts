@@ -12,6 +12,8 @@ import { criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { formaDaSkill } from '../../src/ui/nome-da-forma';
+import { aplicarBagagem, recolherBagagem } from '../../src/mundo/bagagem';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | undefined | null, nome = 'valor'): T {
@@ -77,6 +79,30 @@ describe('formas do Druida (D-223)', () => {
     esperar(ticks(d.formaMs) + 2);
     expect(j.formaCorpo).toBeNull();
     expect(recargaRestante(estado, 'j', 'forma_urso')).toBeGreaterThan(0);
+  });
+
+  it('a barra acompanha a quimera, a retirada manual e a viagem sem encher de novo', () => {
+    const { ctx, estado, j, tick, esperar } = cena();
+    const lobo = obter(resolverHabilidade(ctx, 'forma_lobo'));
+    const urso = obter(resolverHabilidade(ctx, 'forma_urso'));
+    tick({ t: 'usarHabilidade', id: lobo.id, alvo: 'b' });
+    esperar(40);
+    expect(formaDaSkill(ctx, j, urso, estado.tick)).toEqual({});
+    tick({ t: 'usarHabilidade', id: urso.id, alvo: 'b' });
+    const total = obter(j.formaAteTick) - obter(j.formaDesdeTick);
+    esperar(obter(j.formaAteTick) - estado.tick - total / 2);
+    for (const h of [lobo, urso]) {
+      expect(formaDaSkill(ctx, j, h, estado.tick)).toMatchObject({ ligada: true, duracao: 0.5 });
+    }
+    tick({ t: 'usarHabilidade', id: urso.id });
+    expect(formaDaSkill(ctx, j, urso, estado.tick)).toEqual({});
+    expect(formaDaSkill(ctx, j, lobo, estado.tick)).toMatchObject({ duracao: (total / 2 - 1) / total });
+
+    const destino = cena();
+    aplicarBagagem(destino.estado, ctx, destino.j, recolherBagagem(estado, j), 10);
+    expect(formaDaSkill(ctx, destino.j, lobo, destino.estado.tick)).toMatchObject({ duracao: (total / 2 - 11) / total });
+    destino.esperar(total / 2);
+    expect(formaDaSkill(ctx, destino.j, lobo, destino.estado.tick)).toEqual({});
   });
 
   it('tirar uma parte da quimera não renova o prazo', () => {

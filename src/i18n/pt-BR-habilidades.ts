@@ -313,6 +313,7 @@ export const textosHabilidades = {
 
   // HUD, cartão e avisos.
   'hud.restante': '{s} s',
+  'hud.duracaoSkill': '{nome} · {s} s restantes',
   'cartao.origem': 'De: {nome}',
   'cartao.fechar': 'Fechar',
   'aviso.efeitoGanho': '{nome}: {desc}',
