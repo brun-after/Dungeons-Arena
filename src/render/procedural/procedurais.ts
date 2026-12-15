@@ -85,7 +85,7 @@ export interface OpcoesRocha {
 /** Uma rocha: o icosaedro amassado, achatado no pé (assenta no chão) e com o topo pintado (musgo, neve). */
 export function rocha(semente: number, o: OpcoesRocha): THREE.Mesh {
   const r = rng(semente);
-  const geo = new THREE.IcosahedronGeometry(1, o.lascas && o.lascas > 0.5 ? 1 : 2);
+  const geo = new THREE.IcosahedronGeometry(1, o.largura < 0.4 ? 0 : 1);
   amassar(geo, 0.14 + (o.lascas ?? 0) * 0.1, r);
   geo.scale(o.largura / 2, o.altura, (o.largura / 2) * (0.75 + r() * 0.35));
   const pos = geo.getAttribute('position');

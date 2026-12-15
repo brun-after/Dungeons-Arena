@@ -195,10 +195,10 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       const ficha = await persistencia.carregar(conta, resumo.slot);
       const e = ficha ? conferirPersonagem(ficha.personagem, ctxCertificacao, 'previa', 'previa')?.entidade : null;
       // 14/12/2026: os acampamentos e o estado de cada um, para a tela de escolha.
-      const acampamentos = ficha ? resumoDosAcampamentos(ficha, Date.now(), ctxCertificacao.balance) : [];
+      const acampamentos = ficha ? resumoDosAcampamentos(ficha, coordenador.horaDoMundo(), ctxCertificacao.balance, coordenador.hostDaBarraca(ficha, conta, resumo.slot)) : [];
       return { ...resumo, acampamentos, previa: e ? { aparencia: aparenciaDe(ctxCertificacao, e), nivel: e.nivel, hpMax: e.hpMax, defesa: e.defesa, atributos: e.atributos, manaMax: e.manaMax, xp: e.xp, habilidades: e.habilidades } : undefined };
     }));
-    return resposta(200, { ok: true, personagens });
+    return resposta(200, { ok: true, personagens, agora: coordenador.horaDoMundo() });
   });
 
   const excluirPersonagemMundo = createEndpoint('/mundo/personagens/:slot/excluir', { method: 'POST', disableBody: true }, async (ctx) => {

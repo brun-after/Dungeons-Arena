@@ -1,3 +1,5 @@
+import { Portais3d } from '../../src/render/cena3d/portais3d';
+import { Group, Mesh, type BufferGeometry } from 'three';
 // Protótipo da cena 3D (09/12/2026, D-220): a escala que amarra o mundo 3D à tela da cena 2D, a vista em células,
 // a escolha das luzes pontuais e os percentis da medida. D-221 (10/12/2026): a câmera 3D seguindo a 2D no jogo.
 import { describe, expect, it } from 'vitest';
@@ -10,6 +12,28 @@ import { criarProjecao } from '../../src/render/projecao';
 import { faseVaziaDe } from '../../src/render/fase-vazia';
 import { normalizarPreferencias } from '../../src/plataforma/preferencias';
 import type { Fase } from '../../src/world/fase';
+
+it('portais compartilham a moldura, têm profundidade e somem quando expiram', () => {
+  const cena = new Group();
+  const portais = new Portais3d(cena, () => 0.25);
+  const abertura = { x: 2, y: 3, par: false, desenho: { cor: 0x55ddff, aceso: true, tMs: 100 } };
+  portais.quadro([abertura, { ...abertura, x: 4 }]);
+  const [a, b] = cena.children;
+  expect(a?.position.y).toBe(0.25);
+  const aro = a?.children[0], outro = b?.children[0], fundo = a?.children[1];
+  if (!(aro instanceof Mesh && outro instanceof Mesh && fundo instanceof Mesh)) throw new Error('portal');
+  expect(aro.geometry).toBe(outro.geometry);
+  const passagem = fundo.geometry as BufferGeometry;
+  const moldura = aro.geometry as BufferGeometry;
+  passagem.computeBoundingBox();
+  expect(passagem.boundingBox?.min.z).toBeLessThan(-0.3);
+  const indices = (g: BufferGeometry) => g.index?.count ?? g.getAttribute('position').count;
+  expect((indices(moldura) + indices(passagem)) / 3).toBeLessThan(700);
+  portais.quadro([abertura]);
+  expect(cena.children).toEqual([a]);
+  portais.destruir();
+  expect(cena.children).toHaveLength(0);
+});
 
 describe('a escala da cena 3D', () => {
   it('um nível de relevo sobe na tela os mesmos px da cena 2D', () => {

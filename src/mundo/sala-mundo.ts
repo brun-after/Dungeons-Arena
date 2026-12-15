@@ -59,16 +59,14 @@ export type { RegistroDeAcampamentos } from './sala-de-acampamentos';
 export interface OpcoesSalaMundo {
   nivelDoAcampamento?: (identidade: string) => number | undefined;
   grupoDoAcampado?: (identidade: string) => string | null;
+  codigoDoJogador?: (conta: string) => string;
   acampados?: Map<string, RegistroDeAcampamentos>;
   gravarAcampamentosAusentes?: (registro: RegistroDeAcampamentos) => void;
   semente: number;
   canal?: number;
   /** Relógio de parede do servidor (ms): as recargas das masmorras e do portal valem entre sessões. */
   agora: () => number;
-  /**
-   * 09/11/2026 (D-144): o lugar já montado (o mapa não depende da semente). Montar uma região custa de 0,4 a 0,9 s de
-   * CPU e travava o servidor inteiro (o ping de todos subia) a cada sala nova; com o molde, a sala só clona o estado.
-   */
+  /** O molde pronto evita gerar a região inteira a cada sala nova. */
   molde?: LugarMontado;
   versaoConteudo?: string;
   /** 09/11/2026 (D-143): os Portais temporários do processo (o coordenador passa o mesmo a todas as salas). */

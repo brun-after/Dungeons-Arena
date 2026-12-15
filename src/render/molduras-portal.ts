@@ -139,9 +139,15 @@ export function portalEmPe(g: Graphics, cx: number, cy: number, d: DesenhoPortal
   const w = MEIA_LARGURA;
   g.ellipse(cx, cy, w + 6, 6).fill({ color: 0x000000, alpha: 0.3 });
   if (d.aceso) g.ellipse(cx, cy, w + 8, 7).fill({ color: d.cor, alpha: 0.18 });
+  // Na versão Pixi, a face traseira e a soleira projetadas dão espessura ao arco.
+  const pedra = corDaMoldura(d);
+  g.ellipse(cx, cy, w + 5, 5).fill(escurecer(pedra, 0.55));
+  g.ellipse(cx, cy - 3, w + 5, 5).fill(pedra);
+  arco(g, cx - 3, cy - 3, w, ALTURA, 6, escurecer(pedra, 0.6));
   vortice(g, cx, cy - ALTURA * 0.47, w - 3, ALTURA * 0.45 - 2, d.cor, d.tMs, d.aceso);
   arco(g, cx, cy, w, ALTURA, 5, escurecer(corDaMoldura(d), 0.35));
   arco(g, cx, cy, w, ALTURA, 3, corDaMoldura(d));
+  arco(g, cx, cy - 1, w - 2, ALTURA - 2, 1, clarear(pedra, 0.45));
   enfeitesEmPe(g, cx, cy, d);
 }
 

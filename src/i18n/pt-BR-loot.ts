@@ -21,7 +21,7 @@ export const textosLoot = {
   'acampamentos.calmo': 'Em paz',
   'acampamentos.resiste': 'Resiste cerca de {tempo} no ritmo de agora',
   'acampamentos.caiu': 'A defesa caiu: o baú está exposto',
-  'acampamentos.barraca': 'Sua barraca no acampamento da party',
+  'acampamentos.barraca': 'Acampamento da party · Jogador #{jogador} · Personagem {personagem}',
   'acampamentos.ir': 'Ir ({n} fragmentos de portal)',
   'acampamentos.irDica': 'Você tem {tem} fragmento(s) de portal.',
   'acampamentos.aqui': 'Você está aqui',

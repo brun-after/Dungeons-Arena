@@ -27,6 +27,7 @@ export type Comando =
   // Marco 60 (D-215): `circulo` escolhe um círculo do Alquimista como alvo (o `alvo` fica null).
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
   | { t: 'usarItem'; invId: string; alvo?: string }
+  | { t: 'criarPortais'; qtd: number }
   | { t: 'prepararPocao'; itemId: string }
   | { t: 'soltarItem'; invId: string; qtd: number }
   /** 06/12/2026 (D-218): o filtro de loot do jogador e o item escolhido na lista de loots próximos. */
@@ -127,6 +128,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'escolherRuna',
   'fundir',
   'prepararPocao',
+  'criarPortais',
   'forjarMolde',
   'engastar',
   'extrair',

@@ -1,10 +1,10 @@
 // O painel Acampamentos (06/12/2026, D-218): no lugar do botão Acampar, o jogador vê cada acampamento dele, a saúde
 // (o círculo e o selo que ainda resistem), se está sob ataque e quanto tempo aguenta no ritmo do ataque de agora, e
-// pode ir até lá gastando `portalTemporario.fragmentosAcampamento` fragmentos de portal (3, em vez dos 5 do Portal).
+// pode ir até lá gastando `portalTemporario.fragmentosAcampamento` fragmentos de portal.
 // - a saúde é a defesa que resta: o círculo do dia (12 + grau) e a vida do selo ativo (60 + grau);
 // - cada golpe na defesa vai para `ataque` do acampamento (o começo da investida, o último golpe e quanto ela tirou);
 //   o acampamento está sob ataque até `JANELA_MS` depois do último golpe, e a projeção divide o que resta pelo ritmo;
-// - quem tem barraca no acampamento da party também vai até ele (sem a saúde, que fica na ficha do dono).
+// - quem tem barraca no acampamento da party também vai até ele e consulta a defesa do dono.
 // Puro.
 
 import type { ContextoSimulacao } from '../core/contexto';
@@ -37,6 +37,7 @@ export interface ResumoDeAcampamento {
   resisteMs: number | null;
   /** O acampamento da party onde o jogador tem barraca (de outro dono). */
   barraca?: true;
+  dono?: { jogador: string; personagem: string };
 }
 
 type Regras = Pick<ContextoSimulacao, 'balance'>;
@@ -79,13 +80,27 @@ export function resumoDoAcampamento(a: AcampamentoDaFicha, agora: number, ctx: R
   };
 }
 
-/** Os acampamentos do jogador no painel (os mesclados não estão no mapa) e a barraca na party, se houver. */
-export function resumoDosAcampamentos(ficha: FichaDoMundo, agora: number, ctx: Regras): ResumoDeAcampamento[] {
-  const proprios = acampamentosValidos(ficha, agora).filter((a) => !a.mesclado).map((a) => resumoDoAcampamento(a, agora, ctx));
+export interface Hospedeiro {
+  ficha: FichaDoMundo;
+  jogador: string;
+}
+
+/** Confere o vínculo nas duas fichas, inclusive depois de revogar uma barraca. */
+export function daParty(ficha: FichaDoMundo, agora: number, host?: Hospedeiro) {
   const b = ficha.barraca;
-  if (b && !proprios.some((r) => r.regiao === b.regiao)) {
-    proprios.push({ regiao: b.regiao, x: b.x, y: b.y, saudePct: 100, circulo: 0, circuloMax: 0, selo: null, aceso: false, atacado: false, resisteMs: null, barraca: true });
-  }
+  if (!b || !host || host.ficha.personagem.bolsa.personagemId !== b.dono) return;
+  const membro = ficha.personagem.bolsa.personagemId;
+  const a = acampamentosValidos({ ...host.ficha }, agora).find(a => !a.mesclado && a.regiao === b.regiao &&
+    a.compartilhado?.barracas?.some(x => x.dono === membro));
+  if (!a) return;
+  return { a, dono: { jogador: host.jogador, personagem: host.ficha.personagem.nome } };
+}
+
+/** Os acampamentos do jogador no painel (os mesclados não estão no mapa) e a barraca na party, se houver. */
+export function resumoDosAcampamentos(ficha: FichaDoMundo, agora: number, ctx: Regras, host?: Hospedeiro): ResumoDeAcampamento[] {
+  const proprios = acampamentosValidos(ficha, agora).filter((a) => !a.mesclado).map((a) => resumoDoAcampamento(a, agora, ctx));
+  const party = daParty(ficha, agora, host);
+  if (party) proprios.push({ ...resumoDoAcampamento(party.a, agora, ctx), barraca: true, dono: party.dono });
   return proprios;
 }
 
@@ -98,9 +113,9 @@ export function fragmentosNaMochila(e: Entidade): number {
  * A ida a um acampamento: o ponto de chegada (coordenadas da região) ou o motivo da recusa. Não gasta nada. `foraDeDungeon`:
  * quem está numa dungeon sai primeiro (como o Portal temporário).
  */
-export function idaAoAcampamento(ficha: FichaDoMundo, e: Entidade, regiao: string, agora: number, foraDeDungeon: boolean, ctx: Regras): { regiao: string; x: number; y: number } | MotivoDoMundo {
+export function idaAoAcampamento(ficha: FichaDoMundo, e: Entidade, regiao: string, agora: number, foraDeDungeon: boolean, ctx: Regras, host?: Hospedeiro, party = false): { regiao: string; x: number; y: number } | MotivoDoMundo {
   if (!foraDeDungeon) return 'portal_dungeon';
-  const alvo = resumoDosAcampamentos(ficha, agora, ctx).find((r) => r.regiao === regiao);
+  const alvo = resumoDosAcampamentos(ficha, agora, ctx, host).find((r) => r.regiao === regiao && !!r.barraca === party);
   if (!alvo) return 'destino_invalido';
   if (fragmentosNaMochila(e) < ctx.balance.mundo.portalTemporario.fragmentosAcampamento) return 'sem_item';
   return { regiao: alvo.regiao, x: alvo.x, y: alvo.y };

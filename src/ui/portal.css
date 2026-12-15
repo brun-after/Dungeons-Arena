@@ -337,13 +337,57 @@
 /* 14/12/2026: os acampamentos no cartão do personagem (quantos e o estado de cada um). */
 .mundo-acampamentos { margin: .5rem 0; }
 .mundo-acampamentos h3 { margin: 0 0 .35rem; font-family: var(--fonte-titulo); font-size: 1rem; color: #e8d6b8; }
-.lista-acampamentos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; max-height: 14rem; overflow-y: auto; }
+.mundo-acampamentos .lista-acampamentos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; max-height: 14rem; overflow-y: auto; }
 .acampamento-selecao { padding: .45rem .6rem; border: 1px solid rgba(200, 170, 120, .35); border-radius: .35rem; background: rgba(20, 15, 12, .6); font-size: .82rem; }
 .acampamento-selecao.so_bau { opacity: .75; }
 .topo-acampamento { display: flex; justify-content: space-between; gap: .5rem; }
 .estado-acampamento { color: #d2b98f; }
-.saude-acampamento { display: grid; grid-template-columns: auto minmax(4rem, 1fr); align-items: center; gap: .15rem .5rem; margin: .3rem 0 .2rem; color: #e8d6b8; }
+.mundo-acampamentos .saude-acampamento { display: grid; grid-template-columns: auto minmax(4rem, 1fr); align-items: center; gap: .15rem .5rem; margin: .3rem 0 .2rem; color: #e8d6b8; }
 .barra-acampamento { height: .35rem; border-radius: .2rem; background: linear-gradient(90deg, var(--cor-barra) calc(var(--fracao) * 100%), #3a302a 0); }
 .barra-acampamento.saude { --cor-barra: #b8463a; }
 .barra-acampamento.escudo { --cor-barra: #5f8fc9; }
 .detalhe-acampamento { margin: 0; color: #cbb593; }
+
+dialog.modal.escolha-nascimento { width: min(58rem, 94vw); max-height: 92dvh; }
+dialog.modal.escolha-nascimento.destino-unico { width: min(26rem, 94vw); }
+.escolha-nascimento .modal-corpo { overflow-y: auto; }
+.destinos-nascimento { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding: .4rem 0; }
+.destino-nascimento {
+  --luz: #f0bb6e; display: flex; flex-direction: column; align-items: stretch; gap: .45rem;
+  text-align: left; color: #ffe7be; font: inherit; line-height: 1.4; min-width: 0; overflow-wrap: anywhere;
+  padding: 0 1rem 1rem; overflow: hidden; cursor: pointer; background: linear-gradient(#332519,#191311);
+  border: 1px solid #91663c; border-radius: .45rem; box-shadow: inset 0 0 0 3px #130f0d;
+}
+.destino-nascimento:is(:hover,:focus-visible) { border-color: var(--luz); outline: 2px solid var(--luz); outline-offset: 2px; }
+.paisagem-destino { height: clamp(5rem, 18vh, 9rem); margin: 0 -1rem .45rem; border-bottom: 1px solid #91663c;
+  background: linear-gradient(transparent 50%, #21160fc9), url('../assets/dungeons-portao.webp') center 40% / cover; }
+.destino-nascimento.vila { --luz: #acdaee; }
+.destino-nascimento.vila .paisagem-destino {
+  filter: saturate(.85);
+  background: url('../assets/cenario/carroca.webp') 79% 78% / auto 53% no-repeat,
+    url('../assets/cenario/poco.webp') 39% 58% / auto 82% no-repeat,
+    url('../assets/cenario/cerca_1.webp') 9% 64% / auto 40% no-repeat,
+    url('../assets/cenario/faia_1.webp') right 85% / auto 140% no-repeat,
+    radial-gradient(ellipse at 47% 73%, #aa8154, #344454 62%, #121922);
+}
+.destino-nascimento.camp { --luz: #b5d995; }
+.camp .paisagem-destino {
+  background: url('../assets/cenario/fogueira.webp') 59% 85% / auto 38% no-repeat,
+    url('../assets/cenario/tora_1.webp') 28% 90% / auto 31% no-repeat,
+    url('../assets/cenario/barraca.webp') 40% 32% / auto 75% no-repeat,
+    url('../assets/cenario/pinheiro_2.webp') 82% 75% / auto 171% no-repeat,
+    url('../assets/cenario/pinheiro_1.webp') 9% 82% / auto 137% no-repeat,
+    radial-gradient(ellipse at 55% 72%, #ec8e38, #3c3822 39%, #111819);
+}
+.destino-entrar::after { content: ''; display: inline-block; width: .39rem; height: .39rem; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); margin: 0 0 .05rem .45rem; }
+.destino-entrar { margin-top: auto; color: var(--luz); padding-top: .8rem; font-weight: 700; }
+@media (max-width: 540px) {
+  .escolha-nascimento:not(.destino-unico) .paisagem-destino { height: 4rem; }
+  .destino-nascimento { gap: .25rem; }
+}
+.destino-nascimento small { font-size: .73rem; text-transform: uppercase; letter-spacing: .1em; color: var(--luz); font-weight: 700; }
+.destino-nascimento strong { font: bold 1.48rem/1.1 var(--fonte-titulo); }
+.destino-estado, .destino-alerta, .destino-vida, .dono-party { font-size: .87rem; color: #bde9af; }
+.destino-alerta { color: #ffb076; }
+.destino-vida, .destino-detalhe { color: #e4cdb2; font-size: .9rem; }
+@media (max-height: 520px) { .paisagem-destino { height: 3.5rem; } }

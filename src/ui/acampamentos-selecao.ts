@@ -1,3 +1,4 @@
+import { dialogo } from './mundo-dialogos';
 // Os acampamentos na tela de escolha dos personagens do Mundo (14/12/2026): quantos o personagem tem e o estado de
 // cada um (onde, a fogueira, a saúde real e o escudo, os selos e o baú). O resumo vem do servidor
 // (`mundo/resumo-acampamentos.ts`); aqui só se desenha. Textos por textContent.
@@ -54,6 +55,7 @@ function linhaDoAcampamento(a: ResumoDoAcampamento, nomeDaRegiao: (id: string) =
   detalhes.push(a.selos ? t('mundo.acampamentos.selos', { n: a.selos, tempo: duracaoLegivel(a.protegidoMs) }) : t('mundo.acampamentos.semSelos'));
   if (a.itensNoBau) detalhes.push(t('mundo.acampamentos.bau', { n: a.itensNoBau }));
   if (a.estado === 'ativo') detalhes.push(t('mundo.acampamentos.vence', { tempo: duracaoLegivel(a.venceEmMs) }));
+  if (a.dono) li.append(el('strong', 'dono-party', t('acampamentos.barraca', a.dono)));
   li.append(topo, saude, el('p', 'detalhe-acampamento', detalhes.join(' · ')));
   return li;
 }
@@ -70,47 +72,60 @@ export function blocoDeAcampamentos(lista: readonly ResumoDoAcampamento[] | unde
   return bloco;
 }
 
-/** 14/12/2026: o lugar escolhido para nascer ao entrar no jogo (`nascer` do pedido; a sala confere e cai no padrão). */
-export interface EscolhaDeNascimento {
-  elemento: HTMLElement;
-  /** `centro`, `vila` (a última vila salva) ou `acampamento:<região>`. */
-  valor: () => string;
-}
-
-/**
- * 14/12/2026: onde nascer ao entrar: a cidade do centro, a última vila salva (se for outra) ou um dos acampamentos.
- * `fechadaHoje` diz se a cidade está de portões fechados (a chegada é no portão sul); com a vila salva fechada e um
- * acampamento de pé, o acampamento vem escolhido, como antes.
- */
+/** O servidor valida novamente a escolha na entrada. */
 export function escolhaDeNascimento(
-  p: { slot: number; vilaSalva: string; acampamentos?: readonly ResumoDoAcampamento[] },
+  p: { nome: string; vilaSalva: string; diferencaRelogioMs?: number; acampamentos?: readonly ResumoDoAcampamento[] },
   reino: Reino,
   nomeDaRegiao: (id: string) => string,
-  agora = Date.now(),
-): EscolhaDeNascimento {
-  const centro = reino.inicio;
-  const fechadas = calendarioDasVilas(agora, reino, BALANCE_PADRAO.mundo.ciclo, BALANCE_PADRAO.mundo.calendarioVilas).fechadas;
-  const fechadaHoje = (id: string) => fechadas.includes(id);
-  const rotulo = el('label', 'campo-mundo escolha-nascimento');
-  const select = el('select');
-  select.id = `mundo-nascer-${String(p.slot)}`;
-  rotulo.htmlFor = select.id;
-  rotulo.append(el('span', undefined, t('mundo.nascer.rotulo')), select);
-  const opcao = (valor: string, texto: string) => {
-    const o = el('option', undefined, texto);
-    o.value = valor;
-    select.append(o);
-  };
-  const cidade = (id: string, chave: 'mundo.nascer.centro' | 'mundo.nascer.vila') =>
-    t(chave, { nome: nomeDaRegiao(id) }) + (fechadaHoje(id) ? ` · ${t('mundo.nascer.fechada')}` : '');
-  opcao('centro', cidade(centro, 'mundo.nascer.centro'));
-  if (p.vilaSalva !== centro) opcao('vila', cidade(p.vilaSalva, 'mundo.nascer.vila'));
-  const acampamentos = p.acampamentos ?? [];
-  for (const a of acampamentos) {
-    const estado = a.estado === 'ativo' ? t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado') : t('mundo.acampamentos.soBau');
-    opcao(`acampamento:${a.regiao}`, t('mundo.nascer.acampamento', { nome: nomeDaRegiao(a.regiao), estado }));
+  escolher: (destino: string) => void,
+  agora = Date.now() + (p.diferencaRelogioMs ?? 0),
+): void {
+  const d = dialogo('Onde ' + p.nome + ' vai nascer?');
+  d.el.classList.add('escolha-nascimento');
+  const lista = el('div', 'destinos-nascimento');
+  const { fechadas } = calendarioDasVilas(agora, reino, BALANCE_PADRAO.mundo.ciclo, BALANCE_PADRAO.mundo.calendarioVilas);
+  function destino(valor: string, tipo: string, titulo: string, nome: string, estado: string, detalhe: string, alerta = false) {
+    const card = el('button', 'destino-nascimento ' + tipo);
+    card.type = 'button';
+    card.dataset.destino = valor;
+    const paisagem = el('span', 'paisagem-destino');
+    paisagem.setAttribute('aria-hidden', 'true');
+    card.append(paisagem, el('small', undefined, titulo), el('strong', undefined, nome),
+      el('span', alerta ? 'destino-alerta' : 'destino-estado', estado),
+      el('span', 'destino-detalhe', detalhe));
+    card.addEventListener('click', () => {
+      if (!d.el.open) return;
+      d.fechar();
+      escolher(valor);
+    });
+    lista.append(card);
+    return card;
   }
-  const padrao = fechadaHoje(p.vilaSalva) && acampamentos[0] ? `acampamento:${acampamentos[0].regiao}` : p.vilaSalva === centro ? 'centro' : 'vila';
-  select.value = padrao;
-  return { elemento: rotulo, valor: () => select.value };
+  function cidade(id: string, central: boolean) {
+    const fechada = fechadas.includes(id);
+    destino(central ? 'centro' : 'vila', central ? 'centro' : 'vila',
+      central ? 'Cidade central' + (p.vilaSalva === id ? ' · Último save' : '') : 'Última vila salva',
+      nomeDaRegiao(id), fechada ? 'Portões fechados hoje' : 'Portões abertos',
+      fechada ? 'Você chega do lado de fora, junto ao portão sul.' : 'Você chega perto da pedra de salvamento, dentro da cidade.', fechada);
+  }
+  cidade(reino.inicio, true);
+  if (p.vilaSalva !== reino.inicio) cidade(p.vilaSalva, false);
+  for (const a of p.acampamentos ?? []) {
+    if (a.estado !== 'ativo') continue;
+    const card = destino(a.dono ? 'party' : 'acampamento:' + a.regiao, 'camp',
+      a.dono ? 'Acampamento da party' : 'Seu acampamento', nomeDaRegiao(a.regiao),
+      t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado'),
+      (a.dono ? 'Jogador #' + a.dono.jogador + ' · ' + a.dono.personagem + ' · ' : '') +
+      t('mundo.acampamentos.vence', { tempo: duracaoLegivel(a.venceEmMs) }), !a.fogoAceso);
+    const { atual, max, escudo } = a.saude;
+    card.append(el('span', 'destino-vida', t('mundo.acampamentos.saude', { atual: numero(atual), max: numero(max) })),
+      barra(atual, max, 'saude'),
+      el('span', 'destino-vida', escudo.camada === 'nenhuma' ? t('mundo.acampamentos.semEscudo') :
+        'Escudo ' + numero(escudo.vida) + ' / ' + numero(escudo.max)));
+    if (escudo.camada !== 'nenhuma') card.append(barra(escudo.vida, escudo.max, 'escudo'));
+  }
+  for (const card of lista.children) card.append(el('span', 'destino-entrar', 'Nascer aqui'));
+  d.corpo.append(lista);
+  if (lista.children.length === 1) d.el.classList.add('destino-unico');
+  lista.querySelector('button')?.focus();
 }

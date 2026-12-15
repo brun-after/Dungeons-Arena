@@ -558,7 +558,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     else if (aba === 'habilidades') desenharHabilidades(conteudo, j, ctx, emitir, estadoHabilidades, desenhar, o.estado?.().tick ?? 0);
     else if (aba === 'alquimia') {
       conteudo.classList.add('conteudo-alquimia');
-      if (alquimia.cabecalho(conteudo)) alquimia.listar(conteudo, j, emitir, agir);
+      const modo = alquimia.cabecalho(conteudo);
+      if (modo === 'Portais') alquimia.portais(conteudo, j, emitir);
+      else if (modo === 'Poções') alquimia.listar(conteudo, j, emitir, agir);
       else desenharAlquimia(conteudo, j, ctx, alquimia.acompanhar(emitir), bancada, desenhar);
     }
     else desenharDiario(conteudo, j, ctx);

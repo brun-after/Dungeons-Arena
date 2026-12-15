@@ -100,17 +100,19 @@ export function montarMalha(receita: Receita): Parte[] | null {
     if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
     const mat = o.material as THREE.Material;
     const g = (o.geometry as THREE.BufferGeometry).clone().applyMatrix4(o.matrixWorld);
-    const solta = g.index ? g.toNonIndexed() : g;
+    // A flora já compartilha os vértices entre faces. Expandir os índices
+    // aqui duplicava os dados de cada variante em todas as regiões.
+    const solta = g.index && !(mat instanceof THREE.MeshStandardMaterial && mat.map) ? g.toNonIndexed() : g;
     if (!(mat instanceof THREE.MeshStandardMaterial && mat.map)) solta.deleteAttribute('uv');
     if (!solta.hasAttribute('normal')) solta.computeVertexNormals();
-    const chave = chaveDoMaterial(mat) + (solta.hasAttribute('color') ? '|c' : '|-');
+    const chave = chaveDoMaterial(mat) + (solta.index ? '|i' : '') + (solta.hasAttribute('color') ? '|c' : '|-');
     const lista = porChave.get(chave) ?? { material: emLambert(mat, chave), geos: [] };
     lista.geos.push(solta);
     porChave.set(chave, lista);
   });
   const partes: Parte[] = [];
   for (const { material, geos } of porChave.values()) {
-    const fundida = mergeGeometries(geos, false);
+    const fundida = geos.length === 1 && geos[0] ? geos[0] : mergeGeometries(geos, false);
     fundida.computeBoundingSphere();
     const emissivo = material instanceof THREE.MeshStandardMaterial && material.emissiveIntensity > 0 && material.emissive.getHex() !== 0;
     partes.push({ geometria: fundida, material, sombra: !emissivo });

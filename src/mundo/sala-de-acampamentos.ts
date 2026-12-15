@@ -234,17 +234,31 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     if (this.lugar.tipo === 'regiao') registrarAcampamentos(eventos, this.lugar.regiao.id, (d) => this.fichaDoDono(d), this.opcoesMundo.agora(), this.estado.tick, this.ctx);
   }
 
+  protected hospedeiro(ficha: FichaDoMundo) {
+    const b = ficha.barraca;
+    if (!b) return;
+    const host = this.fichaDoDono(b.dono);
+    const conta = this.contaDaChave(b.dono);
+    if (!host || !conta) return;
+    const membro = ficha.personagem.bolsa.personagemId;
+    if (!this.mesmaConta(membro, b.dono)) {
+      const sala = this.salaDaParty();
+      if (sala.grupoAtual(membro) !== b.grupo || sala.grupoAtual(b.dono) !== b.grupo) return;
+    }
+    return { ficha: host, jogador: this.opcoesMundo.codigoDoJogador?.(conta) ?? '—' };
+  }
+
   protected avisarAcampamentos(s: Sessao, p: Presenca): void {
     const agora = this.opcoesMundo.agora();
     const pontos = acampamentosValidos(p.ficha, agora).map(({ regiao, x, y }) => ({ regiao, x, y }));
-    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos, resumo: resumoDosAcampamentos(p.ficha, agora, this.ctx) });
+    this.avisar(s, { tipo: 'acampamentos', regioes: pontos.map(a => a.regiao), pontos, resumo: resumoDosAcampamentos(p.ficha, agora, this.ctx, this.hospedeiro(p.ficha)) });
   }
 
   /** 06/12/2026 (D-218): o painel Acampamentos: ver, ou ir a um deles gastando os fragmentos de portal. */
   protected painelDeAcampamentos(s: Sessao, e: Entidade, p: Presenca, acao: Extract<AcaoDoMundo, { a: 'acampamentos' }>): void {
     if (acao.op === 'ver') { this.avisarAcampamentos(s, p); return; }
     const fora = this.lugar.tipo === 'regiao' || this.lugar.tipo === 'mundo';
-    const ida = vivo(e) ? idaAoAcampamento(p.ficha, e, acao.regiao, this.opcoesMundo.agora(), fora, this.ctx) : 'destino_invalido';
+    const ida = vivo(e) ? idaAoAcampamento(p.ficha, e, acao.regiao, this.opcoesMundo.agora(), fora, this.ctx, this.hospedeiro(p.ficha), acao.party) : 'destino_invalido';
     if (typeof ida === 'string') { this.avisar(s, { tipo: 'recusa', motivo: ida }); return; }
     gastarFragmentos(e, this.ctx.balance.mundo.portalTemporario.fragmentosAcampamento);
     this.irAoAcampamento(s, e, p, ida);

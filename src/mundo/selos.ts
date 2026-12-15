@@ -301,13 +301,23 @@ export function barreiraBarraTiro(estado: EstadoJogo, atirador: Entidade | undef
   return false;
 }
 
-export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
+function barreirasDoTick(estado: EstadoJogo): ObjetoNoMundo[] {
   let cache = barreirasPorEstado.get(estado);
   if (cache?.tick !== estado.tick) {
     cache = { tick: estado.tick, fogos: estado.objetos.filter(o => o.protecao) };
     barreirasPorEstado.set(estado, cache);
   }
-  for (const o of cache.fogos) {
+  return cache.fogos;
+}
+
+/** A fogueira delimita o acampamento mesmo com a defesa esgotada. */
+export function dentroDoAcampamento(estado: EstadoJogo, e: Entidade): boolean {
+  return e.controlador !== 'ia' && barreirasDoTick(estado).some(o =>
+    o.tipo === 'fogueira' && Math.hypot(e.px - o.x, e.py - o.y) < (o.protecao?.raio ?? 3));
+}
+
+export function seloImpedePasso(estado: EstadoJogo, e: Entidade, x: number, y: number): boolean {
+  for (const o of barreirasDoTick(estado)) {
     const escudo = o.protecao;
     // D-217: a barreira alarga com as barracas da party (`raio`).
     const raio = escudo?.raio ?? 3;

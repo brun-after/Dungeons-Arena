@@ -14,13 +14,13 @@
     {
       "id": "alquimista_portal_temporario",
       "nome": "Portal temporário",
-      "texto": "Cinco fragmentos de portal viram um Portal temporário.",
+      "texto": "Três fragmentos de portal viram um Portal temporário.",
       "oficio": "alquimista",
       "grau": 1,
       "entrada": [
-        { "item": "fragmento_portal", "qtd": 5 }
+        { "item": "fragmento_portal", "qtd": 3 }
       ],
-      "ouro": 100,
+      "ouro": 0,
       "saida": { "tipo": "item", "item": "portal_temporario" }
     },
     {

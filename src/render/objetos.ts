@@ -76,6 +76,7 @@ const EM_PE: ReadonlySet<TipoObjeto> = new Set<TipoObjeto>(['bau', 'loja', 'ouro
 
 /** Onde desenhar os objetos altos no isométrico. */
 export interface OpcoesEmPe {
+  portais3d?: boolean;
   camada: Container;
   projecao: () => Projecao;
 }
@@ -449,6 +450,7 @@ export class CamadaObjetos {
     this.nivelLocal = local?.nivel ?? 1;
     this.tMs = movimentoReduzido ? 0 : agoraMs;
     for (const o of estado.objetos) {
+      if (this.emPe?.portais3d && (o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) continue;
       if (o.ref === 'fonte_natural') continue;
       const cx = (o.x + 0.5) * CELULA_PX;
       const cy = (o.y + 0.5) * CELULA_PX;

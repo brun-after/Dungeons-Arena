@@ -145,6 +145,8 @@ export function lerComando(v: unknown): Comando | null {
     case 'usarItem':
       if (v.alvo !== undefined && !id(v.alvo)) return null;
       return id(v.invId) ? { t: 'usarItem', invId: v.invId, ...(v.alvo !== undefined && { alvo: v.alvo }) } : null;
+    case 'criarPortais':
+      return inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'criarPortais', qtd: v.qtd } : null;
     case 'prepararPocao':
       return id(v.itemId) ? { t: 'prepararPocao', itemId: v.itemId } : null;
     case 'soltarItem':

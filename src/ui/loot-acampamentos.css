@@ -1,7 +1,7 @@
 /* 06/12/2026 (D-218): o painel Acampamentos, o filtro de loot, a lista de loots próximos e o nome do loot sob o cursor. */
 
-.painel-acampamentos .modal-corpo { display: flex; flex-direction: column; gap: .6rem; max-width: 30rem; }
-.lista-acampamentos { display: flex; flex-direction: column; gap: .55rem; }
+.painel-acampamentos .modal-corpo { display: flex; flex-direction: column; gap: .6rem; max-width: 30rem; overflow-y: auto; }
+.painel-acampamentos .lista-acampamentos { display: flex; max-height: none; overflow: visible; flex-direction: column; gap: .55rem; }
 .cartao-acampamento {
   display: flex;
   flex-direction: column;
@@ -13,7 +13,7 @@
 }
 .cartao-acampamento.atacado { border-color: #c0392b; box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.45) inset; }
 .cartao-acampamento .subtitulo-modal { margin: 0; font-family: var(--fonte-titulo); }
-.saude-acampamento {
+.painel-acampamentos .saude-acampamento {
   position: relative;
   height: 1.15rem;
   border-radius: 999px;

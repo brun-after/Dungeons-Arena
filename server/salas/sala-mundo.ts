@@ -10,7 +10,7 @@
 // nível e lugar, para o grupo e o convite pelo nome) e a loja do mercado; os serviços que passam entre salas ficam em
 // server/mundo-servicos.ts.
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { matchMaker, ServerError, type AuthContext, type Client } from '@colyseus/core';
 import { versaoDoConteudo } from '../../src/arena/protocolo';
 import type { Celula } from '../../src/core/comandos';
@@ -86,6 +86,11 @@ interface Perfil {
 
 /** O estado do Mundo no processo: o reino, a persistência, os bilhetes e quem está jogando. */
 export class CoordenadorDoMundo {
+  /** Código público da conta, sem enviar o identificador de login para a party. */
+  codigoDoJogador(conta: string): string {
+    return createHash('sha256').update('party:' + conta).digest('hex').slice(0, 8).toUpperCase();
+  }
+
   readonly reino: Reino;
   private readonly bilhetes = new Map<string, Bilhete>();
   /** Personagem -> a sala em que está (quem sai de uma sala velha não derruba a entrada na nova). */
@@ -131,6 +136,16 @@ export class CoordenadorDoMundo {
     for (const [dono, registro] of this.acampados) {
       if (this.reconciliarAusencia(dono, registro, this.horaDoMundo())) await this.gravarAcampamentosAusentes(registro);
     }
+  }
+
+  hostDaBarraca(ficha: FichaDoMundo, conta: string, slot: number) {
+    const b = ficha.barraca;
+    const host = b && this.acampados.get(b.dono);
+    if (!b || !host) return;
+    const proprietario = separar(host.identidade).conta;
+    if (proprietario !== conta && (this.grupos.grupoDe(host.identidade)?.id !== b.grupo ||
+      this.grupos.grupoDe(conta + '#' + String(slot))?.id !== b.grupo)) return;
+    return { ficha: host.ficha, jogador: this.codigoDoJogador(proprietario) };
   }
 
   readonly acampados = new Map<string, import('../../src/mundo/sala-mundo').RegistroDeAcampamentos>();
@@ -529,6 +544,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       agora: this.coordenador.horaDoMundo,
       versaoConteudo: versaoDoConteudo(),
       portais: this.coordenador.portais,
+      codigoDoJogador: (conta: string) => this.coordenador.codigoDoJogador(conta),
       acampados: this.coordenador.acampados,
       nivelDoAcampamento: (identidade: string) => this.coordenador.nivelDoAcampamento(identidade),
       grupoDoAcampado: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.id ?? null,
@@ -692,7 +708,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       ficha.acampamentos = acampamentosValidos(registro.ficha, this.coordenador.horaDoMundo());
     }
     // Marco 54 (D-207): no Mundo contínuo, entra-se na sala do atlas, ao lado da pedra da vila salva.
-    if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaInicial(ficha, o.nascer), comitiva: [], viagem: null, decorridoTicks: 0 };
+    if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaInicial(ficha, o.nascer, this.coordenador.hostDaBarraca(ficha, conta, slot)), comitiva: [], viagem: null, decorridoTicks: 0 };
     if (this.mundo.idLugar !== `regiao:${ficha.vilaSalva}`) throw new ServerError(409, 'fora_da_vila_salva');
     return { slot, ficha, chegada: null, comitiva: [], viagem: null, decorridoTicks: 0 };
   }
