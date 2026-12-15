@@ -6,7 +6,7 @@ import fontes from '../data/fontes.json';
 import type { Entidade } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
 import { receitasPocoes } from '../progression/pocoes';
-import { iconeDoItem } from './icones';
+import { icone, iconeDoItem } from './icones';
 import './pocoes.css';
 
 type Emitir = (cmd: Comando) => void;
@@ -98,7 +98,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     msg.setAttribute('role', 'status');
     if (retorno && retorno.pocao === pocoes) {
       msg.classList.add(retorno.ok ? 'sucesso' : 'falha');
-      msg.textContent = (retorno.ok ? '✓ ' : '⚠ ') + retorno.texto;
+      msg.append(icone(retorno.ok ? 'ok' : 'aviso', 'icone-resultado-alquimia'), retorno.texto);
     } else msg.textContent = pocoes ? 'Escolha uma receita para preparar uma unidade fora de combate.' : 'Combine magias e confira a chance antes de transmutar.';
     barra.append(msg);
     pai.append(barra);

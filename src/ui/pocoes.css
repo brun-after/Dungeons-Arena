@@ -7,6 +7,7 @@
 .filtros-pocoes select { background: #202925; color: #f2eadb; padding: 9px; border: 1px solid #577265; border-radius: 5px; }
 .escolha-alquimia [aria-pressed=true], .filtros-pocoes [aria-pressed=true] { background: #295141; border-color: #91d3ad; color: white; }
 .resultado-alquimia { flex: 1 1 215px; font-size: 14px; padding: 8px; border-radius: 4px; }
+.icone-resultado-alquimia { width: 1.2em; height: 1.2em; margin-right: 6px; vertical-align: middle; }
 .resultado-alquimia.sucesso { background: #183a32; color: #bbf1cc; border-left: 3px solid #87cf9f; }
 .resultado-alquimia.falha { background: #472526; color: #ffd1c3; border-left: 3px solid #f48872; }
 .lista-pocoes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(255px, 100%), 1fr)); margin: 10px 0; }

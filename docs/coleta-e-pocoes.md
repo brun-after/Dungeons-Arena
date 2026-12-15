@@ -35,7 +35,9 @@ No renascimento, a fonte procura outro ponto livre e acessível na mesma zona. S
 
 Depois da escolha de raridade, quando há poções novas e outros itens na mesma faixa do catálogo fixo, 18% dos sorteios dessa faixa vão para as novas poções. A chance por abate depende também do modo, da região, do inimigo e do sorteio de equipamentos gerados.
 
-A mochila e o cofre de acampamento comportam 26 entradas cada. O banco comporta 260. O filtro automático padrão guarda uma unidade de cada equipamento e uma pilha por item empilhável, distinguindo referências. O excedente fica disponível para coleta manual. Desmarque o limite de uma pilha para configurar quantidades. Os filtros já salvos continuam valendo.
+A mochila tem 26 espaços, o baú pessoal do acampamento tem 52 e o banco tem 260. O baú compartilhado começa com 52 espaços e ganha mais 26 por barraca. Com duas barracas, são 104 espaços.
+
+O filtro automático padrão guarda uma unidade de cada equipamento e uma pilha por item empilhável, distinguindo referências. O excedente fica disponível para coleta manual. Desmarque o limite de uma pilha para configurar quantidades. Os filtros já salvos continuam valendo.
 
 ## Validação
 
