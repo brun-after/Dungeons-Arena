@@ -143,7 +143,10 @@ export function lerComando(v: unknown): Comando | null {
       if (v.travar === undefined) return { t: 'selecionarAlvo', alvo: v.alvo };
       return typeof v.travar === 'boolean' ? { t: 'selecionarAlvo', alvo: v.alvo, travar: v.travar } : null;
     case 'usarItem':
-      return id(v.invId) ? { t: 'usarItem', invId: v.invId } : null;
+      if (v.alvo !== undefined && !id(v.alvo)) return null;
+      return id(v.invId) ? { t: 'usarItem', invId: v.invId, ...(v.alvo !== undefined && { alvo: v.alvo }) } : null;
+    case 'prepararPocao':
+      return id(v.itemId) ? { t: 'prepararPocao', itemId: v.itemId } : null;
     case 'soltarItem':
       return id(v.invId) && inteiro(v.qtd) && v.qtd > 0 && v.qtd <= 1000 ? { t: 'soltarItem', invId: v.invId, qtd: v.qtd } : null;
     case 'filtroLoot': { // D-218

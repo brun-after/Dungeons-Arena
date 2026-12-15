@@ -475,10 +475,11 @@ export function processarMovimentoClasse(estado: EstadoJogo, ctx: ContextoSimula
   processarPostos(estado, ctx, saida);
   processarCirculos(estado, ctx, saida);
   for (const e of estado.entidades) {
+    if (e.formaPocao && (!vivo(e) || tick >= e.formaPocao.ateTick)) e.formaPocao = null;
     const m = e.movimentoClasse?.modo;
     if (!m) continue;
     if (!vivo(e)) { terminar(estado, ctx, e, saida); continue; }
-    if (m.tipo !== 'preparo' && m.tipo !== 'salto' && m.id !== movimentoAtivo(ctx, e)?.id) {
+    if (m.tipo !== 'preparo' && m.tipo !== 'salto' && !m.id.startsWith('pocao_') && m.id !== movimentoAtivo(ctx, e)?.id) {
       if (m.tipo === 'voo') pousar(estado, ctx, e);
       terminar(estado, ctx, e, saida);
       continue;

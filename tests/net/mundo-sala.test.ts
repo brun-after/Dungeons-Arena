@@ -405,7 +405,8 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   s.definirGrupo('u1', 'party');
   s.definirGrupo('u2', 'party');
   interagirCom(s, dono, 'caixa_acampamento');
-  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', slots: 40, titulo: 'Meu baú pessoal' });
+  const capacidadeMochila = BALANCE_PADRAO.inventario.capacidade;
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', slots: 2 * capacidadeMochila, titulo: 'Meu baú pessoal' });
   acao(dono, { a: 'manter', recurso: 'party' });
   const bolsa = obter(dono.e().bolsa, 'bolsa');
   bolsa.mochila.push({ invId: 'deposito', itemId: 'lenha', ref: null, qtd: 3 });
@@ -422,7 +423,8 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   expect(visita.avisos().at(-1)).toMatchObject({ tipo: 'recusa', motivo: 'sem_permissao' });
   interagirCom(s, visita, 'caixa_acampamento');
   const bau = visita.avisos().at(-1);
-  expect(bau).toMatchObject({ tipo: 'banco', slots: 80, itens: [{ itemId: 'lenha', qtd: 3 }] });
+  // O baú compartilhado soma uma mochila por barraca às duas de base.
+  expect(bau).toMatchObject({ tipo: 'banco', slots: 4 * capacidadeMochila, itens: [{ itemId: 'lenha', qtd: 3 }] });
   if (bau?.tipo !== 'banco') throw new Error('baú');
   s.definirGrupo('u2', null);
   acao(visita, { a: 'banco', op: 'tirar', invId: bau.itens[0]?.invId, qtd: 3, caixa: true });

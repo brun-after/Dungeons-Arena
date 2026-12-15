@@ -1,6 +1,7 @@
 // Mochila, equipamento e pontos de atributo (§2.10, §2.12). Marco 6 (13/10/2026).
 // Tudo chega por comando (§3.3); cada recusa sai como evento com motivo, para a interface explicar.
 
+import { alvosPocao, ativarForma, receitasPocoes } from './pocoes';
 import { aplicarEfeito } from '../combat/efeitos';
 import { excedeLimite } from '../combat/efeitos-fluxo';
 import { REGISTRO_EFEITOS, type EfeitoCanonico } from '../combat/registro-efeitos';
@@ -174,7 +175,7 @@ function serviria(e: Entidade, ef: EfeitoCanonico): boolean {
  * Consumível: aplica os efeitos pelo dispatcher único (§2.8, marco 8A) e gasta uma unidade. Se
  * nenhum efeito serviria agora, recusa sem gastar.
  */
-export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, invId: string, saida: EventoSimulacao[]): void {
+export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, invId: string, saida: EventoSimulacao[], alvoId?: string): void {
   const tick = estado.tick;
   const r = ((): Resultado => {
     const bolsa = e.bolsa;
@@ -207,10 +208,18 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     // Marco 27 (D-126): os pergaminhos acumulam no teto próprio deles, à parte das invocações de classe.
     const pergaminho = ehPergaminho(item);
     if (excedeLimite(estado, ctx, e, item.efeitos, pergaminho)) return recusa('limite');
-    if (!item.efeitos.some((ef) => serviria(e, ef))) return recusa('sem_efeito');
+    const receita = receitasPocoes.get(item.id);
+    const alvos = alvosPocao(estado, ctx, e, receita, alvoId);
+    if (!alvos.length) return recusa('alvo_pocao');
+    const uteis = alvos.filter((a) => item.efeitos.some((ef) => serviria(a, ef))).slice(0, receita?.maxAlvos ?? 1);
+    if (!uteis.length || (receita && !ativarForma(e, receita, tick))) return recusa('sem_efeito');
     const [hpAntes, manaAntes] = [e.hp, e.mana];
     const antes = estado.entidades.length;
-    for (const ef of item.efeitos) aplicarEfeito(estado, ctx, e, ef, { id: e.id, x: e.x, y: e.y }, null, saida);
+    const eventosAntes = saida.length;
+    for (const a of uteis) {
+      for (const ef of item.efeitos) aplicarEfeito(estado, ctx, a, ef, { id: e.id, x: e.x, y: e.y }, null, saida);
+    }
+    if (receita?.alvo === 'hostil' && saida.length === eventosAntes) return recusa('sem_efeito');
     // Marco 28 (D-127): sem lugar em volta, nada nasce e o pergaminho não é gasto.
     if (pergaminho && estado.entidades.length === antes) return recusa('sem_espaco');
     if (pergaminho) marcarPergaminhos(estado, ctx, e, antes);

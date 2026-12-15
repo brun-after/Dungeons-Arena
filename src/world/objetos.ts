@@ -17,7 +17,7 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { guardarItem } from '../progression/inventario';
 import { ordemRotativa } from './colisao';
 import { coletarOrbesXp } from '../progression/orbe-xp';
-import { entraNoFiltro } from '../progression/filtro-loot';
+import { entraNoFiltro, quantidadeAutomatica } from '../progression/filtro-loot';
 import { equiparAoColetar } from '../progression/equipar-auto';
 
 // 25/10/2026: `novoObjeto` mora em objeto-novo.ts (só tipos), para o e2e importar sem puxar o núcleo inteiro.
@@ -81,12 +81,15 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     const quem = e;
     // Transação: verificar -> consumir -> transferir -> registrar, tudo neste tick.
     if (o.tipo === 'item') {
-      // Item: só quem tem mochila com espaço para a quantidade toda; senão fica no chão (§2.10).
+      // O excedente do filtro permanece disponível para coleta manual.
       const item = o.itemId ? ctx.conteudo.itens.get(o.itemId) : undefined;
       // 06/12/2026 (D-218): onde o modo filtra, o que fica fora do filtro só sai pela lista de loots próximos.
-      if (!item || !quem.bolsa || !entraNoFiltro(ctx, quem, item, o.ref) || !guardarItem(quem.bolsa, item, o.valor, ctx.balance.inventario, o.ref)) continue;
-      consumidos.add(o.objetoId);
-      saida.push({ t: 'coletou', tick: estado.tick, id: quem.id, objetoId: o.objetoId, tipo: o.tipo, ganho: o.valor, itemId: item.id });
+      if (!item || !quem.bolsa || !entraNoFiltro(ctx, quem, item, o.ref)) continue;
+      const ganho = quantidadeAutomatica(ctx, quem, item, o.ref, o.valor);
+      if (!ganho || !guardarItem(quem.bolsa, item, ganho, ctx.balance.inventario, o.ref)) continue;
+      if (ganho === o.valor) consumidos.add(o.objetoId);
+      else o.valor -= ganho;
+      saida.push({ t: 'coletou', tick: estado.tick, id: quem.id, objetoId: o.objetoId, tipo: o.tipo, ganho, itemId: item.id });
       equiparAoColetar(ctx, quem, item, estado.tick, saida); // 14/12/2026 (D-228): o equipar automático
       continue;
     }

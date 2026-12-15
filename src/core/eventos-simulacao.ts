@@ -48,6 +48,8 @@ export type MotivoItem =
   | 'mochila_cheia'
   | 'nao_consumivel'
   | 'sem_efeito'
+  | 'alvo_pocao'
+  | 'preparo_em_combate'
   | 'sem_pontos'
   | 'atributo_no_maximo'
   /** Marco 28 (D-127): o ponto passaria do teto nível + folga; o pergaminho não acha lugar para a criatura. */
@@ -208,6 +210,7 @@ export type EventoSimulacao =
   // Marco 18 (D-068): o estudo de uma habilidade nova.
   | { t: 'estudoIniciado'; tick: number; id: EntidadeId; habilidadeId: string; totalTicks: number }
   /** Marco 50 (D-196): a transmutação consumiu as partes e a fusão começou a ser estudada. */
+  | { t: 'pocaoPreparada'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'fusaoFalhou'; tick: number; id: EntidadeId }
   | { t: 'fusaoCriada'; tick: number; id: EntidadeId; habilidadeId: string; partes: string[]; /** Marco 52 (D-198): o nível (3 comum, 1 o mais raro) e se melhorou a fusão da mesma fórmula. */ raridade: 1 | 2 | 3; melhorou: boolean }
   /** Marco 24 (D-094): o livro de uma geral a liberou (aprender custa um ponto). */

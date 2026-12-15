@@ -12,6 +12,7 @@ export const giganteAgora = (e: Entidade, tick: number): boolean => !!e.formaCor
 
 /** A chave do modelo da forma (null: humano, o modelo da classe ou da skin). */
 export function modeloDaForma(e: Entidade, tick: number): string | null {
+  if (e.formaPocao && tick < e.formaPocao.ateTick) return 'forma:' + e.formaPocao.animal;
   const corpo = e.formaCorpo;
   if (!corpo) return null;
   const doador = e.formaDoador ?? null;

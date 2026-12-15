@@ -130,7 +130,7 @@ describe('o resumo do menu de loot (D-228)', () => {
     const f = filtroPadrao(cena().ctx.balance.coletaLoot);
     const texto = resumoDoFiltro(f, 20);
     expect(texto).toContain('do nível 15 ao 25');
-    expect(texto).toContain('até 3 de cada');
+    expect(texto).toContain('uma pilha de cada item');
     expect(texto).toContain('Veste sozinho');
     const nada = resumoDoFiltro({ ...f, magiasNovas: false, equipamentos: false, consumiveis: false, materiais: false, outros: false, equiparAuto: false }, 3);
     expect(nada).toContain('Não pega nada');

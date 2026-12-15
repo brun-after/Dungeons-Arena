@@ -121,6 +121,7 @@ export type TipoObjeto =
  * tick (§3.6): verifica, consome e transfere sem pausa entre os passos.
  */
 export interface ObjetoNoMundo {
+  biomaColeta?: string;
   nivelFogueira?: number;
   impactoRunicoTick?: number;
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */

@@ -7,7 +7,7 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
 import type { Item } from '../progression/itens';
-import { ATALHOS_DE_CONSUMIVEL } from '../progression/inventario';
+import { ATALHOS_DE_CONSUMIVEL, consumiveisComAtalho } from '../progression/inventario';
 import { iconeDoItem } from './icones';
 import { acaoDoAtalho, HABILIDADES_NO_TECLADO } from '../input/atalhos';
 import { lerPreferencias } from '../plataforma/preferencias';
@@ -18,6 +18,7 @@ import { teclaDaAcao } from './nome-tecla';
 
 /** 17/10/2026: rótulo curto nos dois dispositivos; recuperação nominal, antes de modificadores. */
 export function nomeCurtoConsumivel(item: Item, jogador: Pick<Entidade, 'hpMax' | 'manaMax'>): string {
+  if (item.id.startsWith('pocao_') && !/^pocao_(vida|mana)(_maior)?$/.test(item.id)) return item.nome.replace(/^Poção de /, '');
   const recurso = item.efeitos.find((e) => e.tipo === 'cura' || (e.tipo === 'recuperar_recurso' && e.duracaoMs === 0));
   if (recurso) {
     const vida = recurso.tipo === 'cura';
@@ -40,7 +41,7 @@ export function criarBarraConsumiveis(ctx: ContextoSimulacao, emitir: (c: Comand
   let ultimo = '';
 
   const atualizar = (j: Entidade | undefined) => {
-    const lista = (j?.bolsa?.mochila ?? []).filter((i) => ctx.conteudo.itens.get(i.itemId)?.tipo === 'consumivel' && !ctx.conteudo.itens.get(i.itemId)?.progressao);
+    const lista = j?.bolsa ? consumiveisComAtalho(j.bolsa, ctx.conteudo.itens) : [];
     const chave = lista.map((i) => `${i.invId}:${i.itemId}:${i.qtd}`).join(',') + `:${j?.hpMax}:${j?.manaMax}:${toque ? '' : JSON.stringify(lerPreferencias().atalhos)}`;
     if (chave === ultimo) return;
     ultimo = chave;

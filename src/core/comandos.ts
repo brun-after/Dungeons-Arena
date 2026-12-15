@@ -26,7 +26,8 @@ export type Comando =
   // Ajuste de 15/10/2026 (D-065): `travar` (padrão true com alvo): a escolha manual trava; false destrava.
   // Marco 60 (D-215): `circulo` escolhe um círculo do Alquimista como alvo (o `alvo` fica null).
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
-  | { t: 'usarItem'; invId: string }
+  | { t: 'usarItem'; invId: string; alvo?: string }
+  | { t: 'prepararPocao'; itemId: string }
   | { t: 'soltarItem'; invId: string; qtd: number }
   /** 06/12/2026 (D-218): o filtro de loot do jogador e o item escolhido na lista de loots próximos. */
   | { t: 'filtroLoot'; filtro: import('../progression/filtro-loot').FiltroDeLoot }
@@ -125,6 +126,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'escolherFormas',
   'escolherRuna',
   'fundir',
+  'prepararPocao',
   'forjarMolde',
   'engastar',
   'extrair',

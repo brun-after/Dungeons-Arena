@@ -69,6 +69,7 @@ import { coletarObjetos, expirarDrops } from '../world/objetos';
 import { processarPortas } from '../world/portas';
 import { processarSpawner } from '../world/spawner';
 import { escolherRuna } from '../combat/runas';
+import { prepararPocao } from '../progression/preparo-pocao';
 import { fundir } from '../progression/alquimia';
 import type { ComandoDoTick } from './comandos';
 import type { ContextoSimulacao } from './contexto';
@@ -250,7 +251,10 @@ function aplicarComandos(
         desequipar(ator, ctx, cmd.slot, estado.tick, saida);
         break;
       case 'usarItem':
-        usarItem(estado, ator, ctx, cmd.invId, saida);
+        usarItem(estado, ator, ctx, cmd.invId, saida, cmd.alvo);
+        break;
+      case 'prepararPocao':
+        prepararPocao(estado, ator, ctx, cmd.itemId, saida);
         break;
       case 'soltarItem':
         soltarItem(estado, ctx, ator, cmd.invId, cmd.qtd, saida);

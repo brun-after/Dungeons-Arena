@@ -47,6 +47,7 @@ export const textosLoot = {
   'loot.materiais': 'Materiais (inclui fragmentos de portal)',
   'loot.outros': 'Outros (chaves e afins)',
   'loot.limite': 'Juntar de cada item até',
+  'loot.umaPilha': 'Limitar a um equipamento ou uma pilha de cada item na mochila',
   'loot.limiteFragmento': 'Fragmentos de portal até',
   'loot.resumo.pega': 'Pega sozinho: {lista}.',
   'loot.resumo.nada': 'Não pega nada sozinho: tudo fica para a lista de loots por perto.',
