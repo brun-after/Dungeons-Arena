@@ -17,6 +17,8 @@ import { teclaDaAcao } from './nome-tecla';
 export interface EstadoBotao {
   /** Fração da recarga que ainda falta, em [0, 1]. */
   recarga: number;
+  /** Fração restante da forma ou do círculo ativo, independente da recarga. */
+  duracao?: number;
   semMana: boolean;
   /** Marco 22 (D-090): ícone de outro modo da habilidade (o Dízimo vital que ergue um morto); ausente, o próprio. */
   icone?: string;
@@ -74,7 +76,7 @@ export function criarBarraHabilidades(
   barra.className = 'barra-habilidades';
   barra.setAttribute('role', 'group');
   barra.setAttribute('aria-label', t('controles.habilidades'));
-  let botoes: { h: Habilidade; b: HTMLButtonElement; ultimo: string }[] = [];
+  let botoes: { h: Habilidade; b: HTMLButtonElement; ultimo: string; duracao: number }[] = [];
   let soltarMantida: (() => void) | undefined;
 
   const pedirTroca = (b: HTMLButtonElement, slot: number, usaPressao: boolean) => {
@@ -176,7 +178,7 @@ export function criarBarraHabilidades(
       });
       pedirTroca(b, i, h.id === 'chuva_de_flechas');
       barra.append(b);
-      botoes.push({ h, b, ultimo: '' });
+      botoes.push({ h, b, ultimo: '', duracao: 0 });
     });
     if (livre >= 0 && aoTrocar) {
       const mais = document.createElement('button');
@@ -203,6 +205,14 @@ export function criarBarraHabilidades(
     atualizar: (estado) => {
       for (const item of botoes) {
         const s = estado(item.h);
+        // Só a borda muda a cada tick. Ícone, dica e atributos continuam no ritmo da barra.
+        const duracao = s.duracao ?? 0;
+        if (duracao !== item.duracao) {
+          if (duracao > 0) item.b.style.setProperty('--duracao', duracao.toFixed(4));
+          else item.b.style.removeProperty('--duracao');
+          if (!duracao || !item.duracao) item.b.classList.toggle('com-duracao', duracao > 0);
+          item.duracao = duracao;
+        }
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
         const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}`;
         if (chave === item.ultimo) continue;

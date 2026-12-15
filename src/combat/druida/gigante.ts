@@ -88,6 +88,7 @@ export function despertarPrimordial(estado: EstadoJogo, ctx: ContextoSimulacao, 
     e.formaDoador = null;
     e.formaUltima = a;
     e.formaDesdeTick = estado.tick;
+    e.formaPrazoDesdeTick = estado.tick;
     saida.push({ t: 'formaMudou', tick: estado.tick, id: e.id, corpo: a, doador: null, antes: null });
   }
   e.giganteAteTick = estado.tick + ticksDe(duracaoMs);

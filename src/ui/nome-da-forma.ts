@@ -1,6 +1,8 @@
 // Marco 61 (12/12/2026, D-223): o nome da forma do Druida na tela. O animal puro leva o nome dele; a quimera, o nome do
 // corpo (Lobisomem, Harpia...) com o epíteto da peça doada (alado, de crina...); na Forma Primordial, o "primordial".
 
+import type { EstadoBotao } from './habilidades';
+import { duracaoNaBarra } from './duracao-skill';
 import { DT_MS } from '../core/loop';
 import type { Animal } from '../combat/druida/dados';
 import type { Habilidade } from '../combat/habilidades';
@@ -33,7 +35,10 @@ export function textoDaForma(e: Entidade, tick: number): string | null {
 }
 
 /** A skill de forma do Druida está acesa na barra quando o animal dela é o corpo ou o doador da forma atual. */
-export function formaDaSkill(ctx: ContextoSimulacao, j: Entidade, h: Habilidade): { ligada?: boolean } {
+export function formaDaSkill(ctx: ContextoSimulacao, j: Entidade, h: Habilidade, tick: number): Pick<EstadoBotao, 'ligada' | 'dica' | 'duracao'> {
   const a = ctx.conteudo.druida.porSkill.get(h.id);
-  return a && (j.formaCorpo === a || j.formaDoador === a) ? { ligada: true } : {};
+  if (!a || (j.formaCorpo !== a && j.formaDoador !== a)) return {};
+  const desde = j.formaPrazoDesdeTick ?? j.formaDesdeTick;
+  if (desde === undefined || j.formaAteTick == null) return { ligada: true };
+  return { ligada: true, ...duracaoNaBarra(desde, j.formaAteTick, tick, h.nome) };
 }
