@@ -1,8 +1,9 @@
 # Decisões de projeto
 
-**Versão:** 1.97 · **Data:** 14/12/2026
+**Versão:** 1.98 · **Data:** 15/12/2026
 
 > **Histórico**
+> - **1.98 (15/12/2026)** — D-215 e D-223. Balanceamento do Frasco de Essência e das formas do Druida, equipamento do simulador e volta da cobrança de todas as metas.
 > - **1.97 (14/12/2026)**: D-226, com a cena 3D, o chão dos campos táticos, o amaldiçoado e as marcas das entregas (a chuva ácida, a brasa, a geada) ficam no mundo 3D (placa no relevo com shader do elemento e o que sobe dele), não mais desenhados pelo Pixi por cima da cena; a cena 3D é a única que vale.
 > - **1.96 (14/12/2026)**: D-229, cada cidade abre os portões no seu dia (o portal leva também às fechadas, até o portão sul), a escolha de onde nascer ao entrar no jogo e o totem em páginas (a fila separada da inscrição).
 > - **1.95 (14/12/2026)**: D-228, o equipar automático do loot (ligado por padrão: veste a peça pega no lugar vazio ou se ela for melhor que a vestida, pela pontuação de `balance.coletaLoot.equiparAuto`) e o menu de loot revisto: grupos, faixa em níveis, números apagados quando não valem, resumo ao vivo e alvos de toque maiores.
@@ -7248,6 +7249,23 @@ passiva, a montaria, o piso mais baixo de PvP do Aventureiro (D-188, adendo) e a
 - O bot do simulador fica `FORMA_FICA_MS` numa forma antes de sair e voltar.
 - São 49 modelos de quimera e gigante (98 com a skin Mágico). Eles são montados sob demanda, como as peças de armadura.
 
+**Balanceamento de 15/12/2026.** Até o nível 10 o bônus de dano próprio continua em 100%. Ele cai em linha
+reta até 10% no nível 18 (antes, 30% no 20). Contra outro jogador continuam valendo 15% do bônus. A entrada em
+forma causa 95% do dano da habilidade, sem acumular o bônus de dano próprio. O domínio das feras continua valendo.
+A Cabana da Bruxa em trio passou de 29,5 s para 31,3 s.
+
+O Mestre de Feras passa a reforçar também quem luta em forma animal. No radar, o peso de invocação cai de
+0,40 para 0,25 e entram dano (0,15) e vida (0,10). No Batedor, o peso de vida cai de 0,35 para 0,275 e a
+cadência permanece igual. Em 64 duelos por estilo no nível 60 contra uma ficha dispersa, com os demais ajustes
+já aplicados, o Mestre de Feras passou de 1,6% para 21,9% e o Batedor de 98,4% para 48,4%. Esses duelos não
+incluem o uso de pergaminhos de invocação.
+
+A ficha equipada usa garras serrilhadas do nível e escudo na secundária. A espada gerada que o simulador colocava
+nessa mão não cabia nela pelas regras do inventário. Com a correção da ombreira (D-215) e os ajustes das duas
+classes, o tempo estimado do 30 ao 100 passou de 13,9 para 12,99 vezes o do 1 ao 30. A curva de XP e os limites
+das metas permanecem iguais. Saíram as dispensas de ritmo, covis e participação do lobo. Toda meta fora da faixa
+volta a reprovar o simulador. As medianas e as sementes estão em [BALANCEAMENTO.md](BALANCEAMENTO.md).
+
 ## D-222 — O golpe que se lê, a cena 3D completa e os alcances certos (12/12/2026)
 
 **Contexto.** Com o mundo em 3D no jogo (D-221), ficaram de fora os monstros comuns, a tinta e a transparência dos
@@ -7708,6 +7726,16 @@ chamada "Alquimista" mantém o nome. Os números ficam para o simulador de balan
 - **Libera sozinho no fim do tempo** (12/12/2026): o círculo que o Alquimista não liberou usa a segunda ativação
   quando o tempo acaba, com a carga e a mistura que guardou (o aro pisca antes). Só o círculo de quem morreu some sem o
   efeito final (`apagar`).
+
+**Balanceamento de 15/12/2026.** O Frasco de Essência sai em 450 ms (antes 600), com recarga de 1.500 ms
+(antes 1.550). Para compensar a cadência, o fator de poder da classe no bônus fixo cai de 104% para 96%.
+O dado do frasco continua 1d10. Nos oito combates do simulador contra o primeiro chefe, as vitórias solo passaram de
+4 para 8. No PvP Livre, o tempo mediano passou de 6,9 s para 7,3 s.
+
+Nos cenários equipados, o simulador buscava a ombreira entre os itens gerados sem forma e acabava mantendo
+o couro inicial. Agora usa a ombreira do nível, do catálogo de formas, e um tomo na secundária. Tanto aqui
+quanto no Druida, a arma de classe é da forma comum e a peça secundária tem a raridade pedida. Com uma peça
+rara, o peso conjunto para o dano por nível é 1,95, próximo de 1,90 de uma arma rara na principal.
 
 ## D-214 — As ultimates próprias de cada classe (06/12/2026)
 

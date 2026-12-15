@@ -810,7 +810,9 @@
         "carisma": 0.35
       },
       "efeitos": {
-        "invoc": 0.4,
+        "invoc": 0.25,
+        "dano": 0.15,
+        "ehp": 0.1,
         "suporte": 0.1
       },
       "texto": "A ultimate enche até 20% mais rápido.",
@@ -847,7 +849,7 @@
       },
       "efeitos": {
         "cadencia": 0.3,
-        "ehp": 0.35
+        "ehp": 0.275
       },
       "texto": "Escudos recebidos duram e absorvem até 40% mais.",
       "ganchos": [
