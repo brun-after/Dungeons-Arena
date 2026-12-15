@@ -37,13 +37,10 @@ interface Criterio {
   valor: string;
   meta: string;
   ok: boolean;
-  /** 12/12/2026 (D-223): meta em revisão (`metas.emRevisao`): aparece, mas não reprova. */
-  revisao?: boolean;
 }
 const criterios: Criterio[] = [];
 const conferir = (nome: string, v: number, min: number, max: number, unidade = '') => {
-  const revisao = (metas.emRevisao ?? []).some((p) => nome.startsWith(p));
-  criterios.push({ nome, valor: `${br(v)}${unidade}`, meta: `${br(min)}–${br(max)}${unidade}`, ok: v >= min && v <= max, ...(revisao && { revisao: true }) });
+  criterios.push({ nome, valor: `${br(v)}${unidade}`, meta: `${br(min)}–${br(max)}${unidade}`, ok: v >= min && v <= max });
 };
 const linhas: string[] = [];
 const tabela = (titulo: string, cabecalho: string[], corpo: string[][]) => {
@@ -140,7 +137,7 @@ for (const d of DIFICULDADES) {
     `${chefes.length - vitorias.length}/${chefes.length}`,
   ]);
 }
-tabela('Dificuldades (aventureiro; comum no nível 5, chefe sozinho)', ['Dificuldade', 'Tempo no comum', 'Golpes que aguenta', 'Chefe (vitórias)', 'Derrotas no chefe'], corpoDif);
+tabela('Dificuldades (Druida; comum no nível 5, chefe sozinho)', ['Dificuldade', 'Tempo no comum', 'Golpes que aguenta', 'Chefe (vitórias)', 'Derrotas no chefe'], corpoDif);
 
 // 5. PvP no Livre.
 const corpoPvp: string[][] = [];
@@ -263,24 +260,27 @@ tabela('Ouro por minuto e custo do primeiro tomo (sem desconto; só ouro direto,
 const aprovados = criterios.filter((c) => c.ok).length;
 for (const l of linhas) console.log(l);
 console.log(`\nMetas: ${aprovados}/${criterios.length} aprovadas`);
-for (const c of criterios.filter((x) => !x.ok)) console.log(`  ${c.revisao ? '~ (em revisão)' : '✗'} ${c.nome}: ${c.valor} (meta ${c.meta})`);
+for (const c of criterios.filter((x) => !x.ok)) console.log(`  ✗ ${c.nome}: ${c.valor} (meta ${c.meta})`);
 
 if (args.includes('--registrar')) {
   const data = new Date().toISOString().slice(0, 10).split('-').reverse().join('/');
   const doc = [
     '# Balanceamento',
     '',
-    `**Versão:** 1.4 · **Data:** ${data}`,
+    `**Versão:** 1.5 · **Data:** ${data}`,
     '',
     '> Gerado por `npm run balancear -- --registrar` (tools/balanceamento, D-061). As metas ficam em',
     '> `src/data/balance.json → metas`; o teste `tests/sim/ritmo.test.ts` protege as principais. Os números que mudaram',
-    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076 e D-078).',
+    '> e o antes e depois das calibragens estão em docs/DECISOES.md (D-061, D-071, D-074, D-075, D-076, D-078, D-215 e D-223).',
     '',
     `Sementes: ${SEMENTES.length} por cenário (${SEMENTES.join(', ')}). Balance versão ${BALANCE_PADRAO.versao}.`,
     '',
     `## Resultado: ${aprovados}/${criterios.length} metas aprovadas`,
     '',
     ...criterios.filter((c) => !c.ok).map((c) => `- ✗ ${c.nome}: ${c.valor} (meta ${c.meta})`),
+    '',
+    'O identificador `aventureiro` corresponde ao Druida. Nos cenários com equipamento, ele usa garras e escudo,',
+    'e o Alquimista usa ombreira e tomo. As duas armas de classe são da forma comum no nível do personagem.',
     '',
     '## Tabelas',
     '',
@@ -289,6 +289,6 @@ if (args.includes('--registrar')) {
   writeFileSync('docs/BALANCEAMENTO.md', `${doc}\n`);
   console.log('Gravado em docs/BALANCEAMENTO.md');
 }
-if (criterios.some((c) => !c.ok && !c.revisao)) process.exitCode = 1;
+if (criterios.some((c) => !c.ok)) process.exitCode = 1;
 
 }

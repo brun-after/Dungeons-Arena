@@ -4,7 +4,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
-import { CLASSES, aguenta, avisos, chefe, mediana, pvpLivre, sequencia } from '../../tools/balanceamento/simulador';
+import { familiaEquipada, temFamiliaridade } from '../../src/progression/armas';
+import { cabeNoSlot } from '../../src/progression/itens';
+import { contextoDoCenario, jogadorTipico } from '../../tools/balanceamento/cenarios';
+import { CLASSES, aguenta, avisos, chefe, equipar, fatiaDaInvocacao, mediana, pvpLivre, sequencia } from '../../tools/balanceamento/simulador';
 
 const metas = BALANCE_PADRAO.metas;
 const SEMENTES = [1000, 8919, 16838];
@@ -15,6 +18,32 @@ const SEMENTES = [1000, 8919, 16838];
 const SEMENTES_PVP = Array.from({ length: 9 }, (_, i) => 1000 + i * 7919);
 
 describe('ritmo médio (balance.metas)', () => {
+  it.each([
+    ['aventureiro', 'garras', 'garras_basico_serrilhadas'],
+    ['alquimista', 'ombreira', 'frasco_essencia'],
+  ] as const)('%s mantém a arma da classe e usa itens do nível em mãos válidas', (classe, familia, basico) => {
+    const ctx = contextoDoCenario();
+    for (const raridade of ['incomum', 'raro'] as const) {
+      const j = jogadorTipico(ctx, classe, 60);
+      equipar(raridade)(j, ctx);
+      expect(familiaEquipada(ctx, j)).toBe(familia);
+      expect(temFamiliaridade(ctx, j)).toBe(true);
+      expect(j.ataqueBasico).toBe(basico);
+      for (const slot of ['arma_principal', 'arma_secundaria'] as const) {
+        const item = ctx.conteudo.itens.get(j.bolsa?.equipamento[slot]?.itemId ?? '');
+        expect(item?.nivelMinimo).toBe(j.nivel);
+        expect(item && cabeNoSlot(item, slot)).toBe(true);
+        if (slot === 'arma_secundaria') expect(item?.raridade).toBe(raridade);
+      }
+    }
+  });
+
+  it('a invocação do lobo contribui para o dano sem dominar o duelo do Druida', () => {
+    const fatia = mediana(Array.from({ length: 8 }, (_, i) => fatiaDaInvocacao(5, 1000 + i * 7919)));
+    expect(fatia).toBeGreaterThanOrEqual(metas.invocacao.fatiaMinPct);
+    expect(fatia).toBeLessThanOrEqual(metas.invocacao.fatiaMaxPct);
+  });
+
   for (const classe of CLASSES) {
     it(`${classe}: o comum do mesmo nível cai em ${metas.comum.golpesMin}–${metas.comum.golpesMax} golpes, nos níveis 1, 5 e 10`, () => {
       for (const nivel of [1, 5, 10]) {

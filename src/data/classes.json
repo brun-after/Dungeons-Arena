@@ -281,7 +281,7 @@
     {
       "id": "alquimista",
       "runaPadrao": "veneno",
-      "poderPct": 104,
+      "poderPct": 96,
       "nome": "Alquimista",
       "hpBase": 68,
       "defesa": 1,
