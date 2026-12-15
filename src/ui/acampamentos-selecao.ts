@@ -32,13 +32,17 @@ function barra(atual: number, max: number, classe: string): HTMLElement {
   return b;
 }
 
+function prazoDoAcampamento(a: ResumoDoAcampamento): string {
+  return a.venceEmMs > 0
+    ? t('mundo.acampamentos.vence', { tempo: duracaoLegivel(a.venceEmMs) })
+    : t('mundo.acampamentos.mantido');
+}
+
 function linhaDoAcampamento(a: ResumoDoAcampamento, nomeDaRegiao: (id: string) => string): HTMLElement {
   const li = el('li', `acampamento-selecao ${a.estado}`);
   li.dataset.regiao = a.regiao;
   const topo = el('div', 'topo-acampamento');
-  const estado = a.estado === 'ativo'
-    ? t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado')
-    : t('mundo.acampamentos.soBau');
+  const estado = t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado');
   topo.append(el('strong', undefined, nomeDaRegiao(a.regiao)), el('span', 'estado-acampamento', estado));
   const e = a.saude.escudo;
   const camada = e.camada === 'selo' && e.tipo ? SELOS[e.tipo].nome.split(' · ')[0] ?? e.tipo : t(`totem.camada.${e.camada}` as ChaveTexto);
@@ -54,7 +58,7 @@ function linhaDoAcampamento(a: ResumoDoAcampamento, nomeDaRegiao: (id: string) =
   const detalhes: string[] = [];
   detalhes.push(a.selos ? t('mundo.acampamentos.selos', { n: a.selos, tempo: duracaoLegivel(a.protegidoMs) }) : t('mundo.acampamentos.semSelos'));
   if (a.itensNoBau) detalhes.push(t('mundo.acampamentos.bau', { n: a.itensNoBau }));
-  if (a.estado === 'ativo') detalhes.push(t('mundo.acampamentos.vence', { tempo: duracaoLegivel(a.venceEmMs) }));
+  detalhes.push(prazoDoAcampamento(a));
   if (a.dono) li.append(el('strong', 'dono-party', t('acampamentos.barraca', a.dono)));
   li.append(topo, saude, el('p', 'detalhe-acampamento', detalhes.join(' · ')));
   return li;
@@ -111,12 +115,11 @@ export function escolhaDeNascimento(
   cidade(reino.inicio, true);
   if (p.vilaSalva !== reino.inicio) cidade(p.vilaSalva, false);
   for (const a of p.acampamentos ?? []) {
-    if (a.estado !== 'ativo') continue;
     const card = destino(a.dono ? 'party' : 'acampamento:' + a.regiao, 'camp',
       a.dono ? 'Acampamento da party' : 'Seu acampamento', nomeDaRegiao(a.regiao),
       t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado'),
       (a.dono ? 'Jogador #' + a.dono.jogador + ' · ' + a.dono.personagem + ' · ' : '') +
-      t('mundo.acampamentos.vence', { tempo: duracaoLegivel(a.venceEmMs) }), !a.fogoAceso);
+      prazoDoAcampamento(a), !a.fogoAceso);
     const { atual, max, escudo } = a.saude;
     card.append(el('span', 'destino-vida', t('mundo.acampamentos.saude', { atual: numero(atual), max: numero(max) })),
       barra(atual, max, 'saude'),

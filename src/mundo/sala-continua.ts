@@ -118,15 +118,16 @@ export class SalaMundoContinuo extends SalaMundo {
     const agora = this.opcoesMundo.agora();
     if (nascer === 'party') {
       const camp = daParty(ficha, agora, host)?.a;
-      if (camp && camp.ateMs > agora) return this.chegadaNoAtlas(camp.regiao, camp);
+      if (camp) return this.chegadaNoAtlas(camp.regiao, camp);
     }
     if (typeof nascer === 'string' && nascer.startsWith('acampamento:')) {
-      const escolhido = acampamentoValido(ficha, agora, nascer.slice('acampamento:'.length));
-      if (escolhido && escolhido.ateMs > agora) return this.chegadaNoAtlas(escolhido.regiao, escolhido);
+      const regiao = nascer.slice('acampamento:'.length);
+      const escolhido = regiao && acampamentoValido(ficha, agora, regiao);
+      if (escolhido) return this.chegadaNoAtlas(escolhido.regiao, escolhido);
     }
     if (nascer === 'centro') return this.chegadaNoAtlas(this.reino.inicio, null);
     if (nascer === 'vila') return this.chegadaNoAtlas(ficha.vilaSalva, null);
-    const camp = vilaFechada(this.ctx, ficha.vilaSalva) ? acampamentosValidos(ficha, agora).find(a => !a.mesclado && a.ateMs > agora) : null;
+    const camp = vilaFechada(this.ctx, ficha.vilaSalva) ? acampamentoValido(ficha, agora) : null;
     return camp ? this.chegadaNoAtlas(camp.regiao, camp) : this.chegadaNoAtlas(ficha.vilaSalva, null);
   }
 

@@ -8,6 +8,7 @@ import { duracaoDoCiclo } from '../../src/mundo/ciclo';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { montarMundoContinuo } from '../../src/mundo/mundo-continuo';
 import { reinoDoConteudo } from '../../src/mundo/reino';
+import { resumoDosAcampamentos } from '../../src/mundo/resumo-acampamentos';
 import { SalaMundoContinuo } from '../../src/mundo/sala-continua';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { zonaEm } from '../../src/mundo/zonas';
@@ -37,6 +38,36 @@ describe('nascer no Mundo', () => {
     expect(s.chegadaInicial(f)).toEqual(noAcampamento);
     expect(s.chegadaInicial(f, 'vila')).toEqual(centro);
     expect(s.chegadaInicial(f, 'acampamento:nao_existe')).toEqual(noAcampamento);
+  });
+
+  it('oferece e aceita os acampamentos mantidos depois do prazo, inclusive o da party na mesma região', () => {
+    const agora = 1;
+    const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 3, agora: () => agora });
+    const f = ficha(agora), dono = ficha(agora);
+    const a = f.acampamento, b = dono.acampamento;
+    if (!a || !b) throw new Error('sem acampamentos');
+    a.ateMs = b.ateMs = agora;
+    a.caixa.itens.push({ invId: 'i1', itemId: 'lenha', qtd: 1, ref: null });
+    f.acampamentos = [{ ...a, regiao: 'campos_do_oeste', caixa: { itens: [], ouro: 0 } }];
+    dono.personagem.bolsa.personagemId = 'pers-2';
+    b.x = 40;
+    b.compartilhado = { grupo: 'g', usuarios: [], bau: { itens: [], ouro: 0 },
+      barracas: [{ dono: 'pers-1', nome: 'Tester', dx: 1, dy: 0 }] };
+    f.barraca = { dono: 'pers-2', grupo: 'g', regiao: b.regiao, x: b.x, y: b.y };
+    const host = { ficha: dono, jogador: 'AB12' };
+    const destinos = () => resumoDosAcampamentos(f, agora, BALANCE_PADRAO, host);
+    expect(destinos()).toMatchObject([
+      { regiao: a.regiao, estado: 'ativo', itensNoBau: 1 },
+      { regiao: b.regiao, estado: 'ativo', dono: { jogador: 'AB12' } },
+    ]);
+    expect(s.chegadaInicial(f, 'acampamento:' + a.regiao, host)).toEqual(s.chegadaNoAtlas(a.regiao, a));
+    expect(s.chegadaInicial(f, 'party', host)).toEqual(s.chegadaNoAtlas(b.regiao, b));
+    a.caixa.itens = [];
+    b.compartilhado.barracas = [];
+    expect(destinos()).toEqual([]);
+    const centro = s.chegadaInicial(f, 'centro');
+    expect(s.chegadaInicial(f, 'acampamento:' + a.regiao, host)).toEqual(centro);
+    expect(s.chegadaInicial(f, 'party', host)).toEqual(centro);
   });
 
   it('com a vila salva aberta, o padrão é a vila', () => {

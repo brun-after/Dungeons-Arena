@@ -138,6 +138,18 @@ export class CoordenadorDoMundo {
     }
   }
 
+  /** A seleção e a entrada consultam os mesmos acampamentos, inclusive antes do próximo checkpoint. */
+  sincronizarAcampamentos(ficha: FichaDoMundo, conta: string, slot: number, entrada: boolean): void {
+    const dono = ficha.personagem.bolsa.personagemId;
+    const registro = this.acampados.get(dono);
+    if (!registro || registro.identidade !== `${conta}#${String(slot)}`) return;
+    const agora = this.horaDoMundo();
+    if (entrada) this.reconciliarAusencia(dono, registro, agora);
+    const ativos = acampamentosValidos({ ...registro.ficha }, agora);
+    delete ficha.acampamento;
+    ficha.acampamentos = ativos;
+  }
+
   hostDaBarraca(ficha: FichaDoMundo, conta: string, slot: number) {
     const b = ficha.barraca;
     const host = b && this.acampados.get(b.dono);
@@ -701,12 +713,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       if (ficha) await this.coordenador.persistencia.gravar(conta, slot, ficha);
     }
     if (!ficha) throw new ServerError(404, 'sem_personagem');
-    const registro = this.coordenador.acampados.get(ficha.personagem.bolsa.personagemId);
-    if (registro) {
-      this.coordenador.reconciliarAusencia(ficha.personagem.bolsa.personagemId, registro, this.coordenador.horaDoMundo());
-      delete ficha.acampamento;
-      ficha.acampamentos = acampamentosValidos(registro.ficha, this.coordenador.horaDoMundo());
-    }
+    this.coordenador.sincronizarAcampamentos(ficha, conta, slot, true);
     // Marco 54 (D-207): no Mundo contínuo, entra-se na sala do atlas, ao lado da pedra da vila salva.
     if (this.mundo instanceof SalaMundoContinuo) return { slot, ficha, chegada: this.mundo.chegadaInicial(ficha, o.nascer, this.coordenador.hostDaBarraca(ficha, conta, slot)), comitiva: [], viagem: null, decorridoTicks: 0 };
     if (this.mundo.idLugar !== `regiao:${ficha.vilaSalva}`) throw new ServerError(409, 'fora_da_vila_salva');
