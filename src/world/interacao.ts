@@ -5,6 +5,7 @@
 // arma a recarga dela para aquele jogador; morrer fecha e também arma (§2.12).
 // Baú compartilhado tem um abridor por vez (§3.6): a reserva sai com a entrega, a morte ou a saída.
 
+import { entraNoFiltro, receberLoot } from '../progression/filtro-loot';
 import { lojaFechadaANoite } from '../mundo/vila-noite';
 import { usarPortal } from './portas';
 import { usarRefugio } from '../progression/buffs';
@@ -194,7 +195,7 @@ function entregarBau(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, sa
   for (const itemId of o.itens) {
     const item = ctx.conteudo.itens.get(itemId);
     if (!item) continue;
-    if (!guardarItem(bolsa, item, 1, ctx.balance.inventario)) {
+    if ((item.tipo === 'receita' && !entraNoFiltro(ctx, e, item, null)) || !receberLoot(ctx, e, item, 1, null, estado.tick, saida)) {
       largarPerto(ctx, e.x, e.y, (x, y) => largarItem(estado, itemId, x, y, saida));
     }
   }

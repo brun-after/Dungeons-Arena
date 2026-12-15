@@ -4,7 +4,7 @@ import type { EventoSimulacao, MotivoItem } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
 import { emCombate } from './buffs';
 import { guardarItem, recusarItem } from './inventario';
-import { receitasPocoes } from './pocoes';
+import { conheceReceita, receitasPocoes } from './receitas-pocao';
 
 /** O cliente só escolhe a receita. A troca é atômica, inclusive quando uma pilha libera a última vaga. */
 export function prepararPocao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, itemId: string, saida: EventoSimulacao[]): void {
@@ -16,6 +16,7 @@ export function prepararPocao(estado: EstadoJogo, e: Entidade, ctx: ContextoSimu
   const receita = receitasPocoes.get(itemId);
   const item = ctx.conteudo.itens.get(itemId);
   if (!receita || !item || item.tipo !== 'consumivel') { recusar('nao_encontrado'); return; }
+  if (!conheceReceita(b, itemId)) { recusar('receita_desconhecida'); return; }
   const copia = { ...b, mochila: b.mochila.map((i) => ({ ...i })) };
   for (const { id, qtd } of receita.ingredientes) {
     let falta = qtd;

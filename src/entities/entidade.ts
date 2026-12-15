@@ -316,13 +316,11 @@ export interface Bolsa {
   compreensao?: Record<string, number>;
   /** D-196: as skills que já levaram a essência que acelera a compreensão (uma vez cada). */
   compreensaoAcelerada?: string[];
-  /**
-   * Marco 52 (21/11/2026, D-198): quantas vezes cada skill foi consumida numa fusão. Reaprendê-la não gasta ponto nem
-   * estudo. Uma falha zera a contagem e a compreensão adiantada, preservando o reaprendizado gratuito.
-   */
+  /** D-198: usos em fusões. Uma falha zera a contagem, mas preserva o reaprendizado gratuito. */
   consumidas?: Record<string, number>;
   /** D-198: as tentativas de cada fórmula (o id sem o nível); cada uma sobe a chance do 2º e do 1º nível. */
   tentativasFusao?: Record<string, number>;
+  receitasPocao?: string[];
 }
 
 /** Marco 18 (D-068): estudo de uma habilidade nova. Só anda com o jogo rodando (um tick por tick de simulação). */
@@ -732,6 +730,7 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.compreensao ? { compreensao: { ...b.compreensao } } : {}),
     ...(b.compreensaoAcelerada ? { compreensaoAcelerada: [...b.compreensaoAcelerada] } : {}),
     ...(b.consumidas ? { consumidas: { ...b.consumidas } } : {}),
+    ...(b.receitasPocao && { receitasPocao: [...b.receitasPocao] }),
     ...(b.tentativasFusao ? { tentativasFusao: { ...b.tentativasFusao } } : {}),
   };
 }

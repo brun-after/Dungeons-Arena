@@ -74,6 +74,7 @@ import { lerMovimentos, type MovimentoDaClasse } from '../combat/movimento-class
 import { lerMissoes, lerOrigens, type Missao, type OrigemRara } from '../progression/missoes';
 import { lerForja, type ReceitaDeForja } from '../progression/forja';
 import { lerMoldes, type Molde } from '../progression/moldes';
+import { registrarReceitas } from '../progression/receitas-pocao';
 import { lerItens, type Item } from '../progression/itens';
 import { lerPecas, type RegrasDePecas } from '../progression/pecas';
 import { lerSorteioDePecas, type RegrasDoSorteio } from '../progression/sorteio-pecas';
@@ -231,6 +232,7 @@ export function lerConteudo(fontes: FontesDeConteudo): { conteudo: Conteudo; err
   const p = lerPresets(fontes.inimigos);
   const c = lerClasses(fontes.classes);
   const it = lerItens(fontes.itens);
+  registrarReceitas(it.itens);
   const ib = lerBasesDeItem(fontes.itensBase);
   const el = lerElementos(fontes.elementos);
   const ia = lerInteracoes(fontes.interacoes);

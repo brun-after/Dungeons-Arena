@@ -14,11 +14,9 @@ import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
-import { guardarItem } from '../progression/inventario';
 import { ordemRotativa } from './colisao';
 import { coletarOrbesXp } from '../progression/orbe-xp';
-import { entraNoFiltro, quantidadeAutomatica } from '../progression/filtro-loot';
-import { equiparAoColetar } from '../progression/equipar-auto';
+import { entraNoFiltro, quantidadeAutomatica, receberLoot } from '../progression/filtro-loot';
 
 // 25/10/2026: `novoObjeto` mora em objeto-novo.ts (só tipos), para o e2e importar sem puxar o núcleo inteiro.
 import { novoObjeto } from './objeto-novo';
@@ -85,12 +83,11 @@ export function coletarObjetos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       const item = o.itemId ? ctx.conteudo.itens.get(o.itemId) : undefined;
       // 06/12/2026 (D-218): onde o modo filtra, o que fica fora do filtro só sai pela lista de loots próximos.
       if (!item || !quem.bolsa || !entraNoFiltro(ctx, quem, item, o.ref)) continue;
-      const ganho = quantidadeAutomatica(ctx, quem, item, o.ref, o.valor);
-      if (!ganho || !guardarItem(quem.bolsa, item, ganho, ctx.balance.inventario, o.ref)) continue;
+      const qtd = quantidadeAutomatica(ctx, quem, item, o.ref, o.valor);
+      const ganho = receberLoot(ctx, quem, item, qtd, o.ref, estado.tick, saida, o.objetoId);
+      if (!ganho) continue;
       if (ganho === o.valor) consumidos.add(o.objetoId);
       else o.valor -= ganho;
-      saida.push({ t: 'coletou', tick: estado.tick, id: quem.id, objetoId: o.objetoId, tipo: o.tipo, ganho, itemId: item.id });
-      equiparAoColetar(ctx, quem, item, estado.tick, saida); // 14/12/2026 (D-228): o equipar automático
       continue;
     }
     if (o.tipo === 'ouro') {

@@ -32,7 +32,7 @@ import { tetoDoAtributo, xpParaProximo } from '../progression/nivel';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { desenharHabilidades, type EstadoAbaHabilidades } from './mochila-habilidades';
 import { painelAlquimia } from './pocoes';
-import { receitasPocoes } from '../progression/pocoes';
+import { conheceReceita, receitasPocoes } from '../progression/receitas-pocao';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { desenharAlquimia } from './alquimia/bancada';
@@ -72,7 +72,7 @@ export interface Mochila {
   atualizar: () => void;
 }
 
-type Aba = 'pocoes' | 'geral' | 'itens' | 'ficha' | 'habilidades' | 'alquimia' | 'diario';
+type Aba = 'geral' | 'itens' | 'ficha' | 'habilidades' | 'alquimia' | 'diario';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -125,7 +125,7 @@ export function resumoDoItem(item: Item, arma?: { familia: string; basico: strin
   const m = balance ? multiplicadoresDoItem(item, balance) : null;
   if (m && m.danoPct > 0) partes.push(t('item.danoPct', { v: m.danoPct }));
   if (m && m.defesaPct > 0) partes.push(t('item.defesaPct', { v: m.defesaPct }));
-  if (item.tipo === 'consumivel' || item.tipo === 'livro' || item.tipo === 'chave' || item.tipo === 'material') partes.push(item.descricao);
+  if (item.tipo !== 'equipamento') partes.push(item.descricao);
   // Marco 18 (D-069): a forma e o que a Lendária/Última faz.
   if (item.forma) partes.unshift(t(`forma.${item.forma}` as ChaveTexto));
   if (item.forma && item.descricao) partes.push(item.descricao);
@@ -141,7 +141,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const telaAtualizacao = criarTelaAtualizacao({ ctx, jogador: o.jogador, emitir });
   const itens = ctx.conteudo.itens;
   let aba: Aba = 'itens';
-  let anterior: Aba = 'itens';
+  let anterior: Aba | null = null;
   let dica: DicaAtributo | null = null;
   let assinatura = '';
   const estadoHabilidades: EstadoAbaHabilidades = { escolhendo: null };
@@ -151,7 +151,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   let abaDesenhada: Aba = aba;
   const rolagens = new Map<Aba, number[]>();
 
-  const alquimia = painelAlquimia(ctx, o.jogador, o.bus, () => { if (modal.aberto() && (aba === 'alquimia' || aba === 'pocoes')) desenhar(); });
+  const alquimia = painelAlquimia(ctx, o.jogador, o.bus, () => { if (modal.aberto() && aba === 'alquimia') desenhar(); });
   const modal = criarModal({
     titulo: t('mochila.titulo'),
     rotuloFechar: t('mochila.fechar'),
@@ -167,19 +167,30 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     // Marco 53 (22/11/2026, D-203): o que se soltou aqui só fica recolhível 5 s depois de fechar.
     aoFechar: () => {
       document.removeEventListener('keydown', teclaNaMochila, true);
-      if (aba === 'pocoes') aba = anterior;
+      if (aba === 'alquimia' && anterior) aba = anterior;
+      anterior = null;
       emitir({ t: 'fecharMochila' });
     },
   });
   // A tecla da mochila (`I`, ou a das Configurações, D-187) fecha de dentro do modal (a entrada de jogo fica bloqueada
   // enquanto ele está aberto).
+  function abrirPocoes() {
+    if (aba !== 'alquimia') anterior = aba;
+    aba = 'alquimia';
+    alquimia.abrirPocoes();
+    if (modal.aberto()) desenhar();
+    else modal.abrir();
+    const conteudo = modal.corpo.querySelector('.conteudo-alquimia');
+    if (conteudo) conteudo.scrollTop = 0;
+  }
+
   function teclaNaMochila(ev: KeyboardEvent) {
     if (!modal.aberto() || ev.repeat || document.querySelector('dialog[open]:not(.mochila)')) return;
     const teclas = lerPreferencias().atalhos;
     if (normalizarCodigo(ev.code) === teclas.pocoes) {
       ev.stopPropagation();
-      if (aba === 'pocoes') modal.fechar();
-      else { anterior = aba; aba = 'pocoes'; desenhar(); }
+      if (aba === 'alquimia' && alquimia.emPocoes()) modal.fechar();
+      else abrirPocoes();
       return;
     }
     if (normalizarCodigo(ev.code) !== teclas.mochila) return;
@@ -345,7 +356,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     const item = itens.get(entrada.itemId);
     // Marco 14: livro também se usa (ensina a habilidade).
     const usoProprio = o.usosDoItem?.[entrada.itemId];
-    const consumivel = !!usoProprio || item?.tipo === 'consumivel' || item?.tipo === 'livro';
+    const consumivel = !!usoProprio || item?.tipo === 'consumivel' || item?.tipo === 'livro' || item?.tipo === 'receita';
     const slot: Slot | null = item?.slotPadrao ?? null;
     const acao = usoProprio
       ? () => { modal.fechar(); usoProprio(); }
@@ -360,7 +371,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       : slot
         ? () => { agir({ t: 'equipar', invId: entrada.invId, slot }); }
         : null;
-    const bloqueio = item && j.nivel < item.nivelMinimo ? t('mochila.requerNivel', { nivel: item.nivelMinimo }) : null;
+    const conhecida = item?.pocaoEnsinada && j.bolsa && conheceReceita(j.bolsa, item.pocaoEnsinada);
+    const bloqueio = conhecida ? t('item.receita_conhecida') : item && j.nivel < item.nivelMinimo ? t('mochila.requerNivel', { nivel: item.nivelMinimo }) : null;
     // O livro raro mostra a habilidade gerada que ensina (marco 53: também a de catálogo, em nome-do-item.ts).
     return linhaItem({
       chave: `inv-${entrada.invId}`,
@@ -368,7 +380,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       qtd: entrada.qtd,
       rotulo: nomeDaEntrada(ctx, entrada),
       acao,
-      textoAcao: consumivel ? t('mochila.usar') : t('mochila.equipar'),
+      textoAcao: item?.tipo === 'receita' ? 'Aprender' : consumivel ? t('mochila.usar') : t('mochila.equipar'),
       bloqueio,
       ordem,
       ...(atalho !== undefined && { atalho }),
@@ -510,16 +522,14 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     abas.append(geral);
     for (const [id, chave] of [
       ['itens', 'mochila.abaItens'],
-      ['pocoes', 'mochila.abaPocoes'],
+      ['alquimia', 'alquimia.aba'],
       ['ficha', 'mochila.abaFicha'],
       ['habilidades', 'habilidades.aba'],
-      ['alquimia', 'alquimia.aba'],
       ['diario', 'diario.aba'],
     ] as const) {
       const comPontos = (id === 'ficha' && j.bolsa.pontosAtributo > 0) || (id === 'habilidades' && j.bolsa.pontosHabilidade > 0);
       const rotulo = comPontos ? `${t(chave)} •` : t(chave);
       const b = botao(rotulo, `aba-${id}`, () => {
-        if (id === 'pocoes' && aba !== 'pocoes') anterior = aba;
         aba = id;
         estadoHabilidades.essenciaInvId = null;
         desenhar();
@@ -546,10 +556,9 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     else if (aba === 'itens') { conteudo.classList.add('inventario-paineis'); desenharItens(j, conteudo); }
     else if (aba === 'ficha') desenharFicha(j, conteudo);
     else if (aba === 'habilidades') desenharHabilidades(conteudo, j, ctx, emitir, estadoHabilidades, desenhar, o.estado?.().tick ?? 0);
-    else if (aba === 'pocoes') alquimia.listar(conteudo, j, agir, () => { aba = 'alquimia'; desenhar(); });
     else if (aba === 'alquimia') {
       conteudo.classList.add('conteudo-alquimia');
-      if (alquimia.cabecalho(conteudo)) alquimia.listar(conteudo, j, emitir);
+      if (alquimia.cabecalho(conteudo)) alquimia.listar(conteudo, j, emitir, agir);
       else desenharAlquimia(conteudo, j, ctx, alquimia.acompanhar(emitir), bancada, desenhar);
     }
     else desenharDiario(conteudo, j, ctx);
@@ -594,7 +603,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
 
   return {
     botao: botaoAbrir,
-    abrirPocoes: () => { if (aba !== 'pocoes') anterior = aba; aba = 'pocoes'; modal.abrir(); },
+    abrirPocoes,
     alternar: () => {
       if (modal.aberto()) modal.fechar();
       else modal.abrir();

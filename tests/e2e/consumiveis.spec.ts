@@ -16,6 +16,23 @@ test('consumíveis mostram recurso, potência e estoque nos dois dispositivos', 
   }
 });
 
+test('P abre as quatro receitas iniciais dentro de Alquimia', async ({ page }) => {
+  await page.goto('./?jogo=campanha&slot=1&diag=1&classe=aventureiro');
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
+  await page.keyboard.press('p');
+  const modal = page.locator('dialog.mochila[open]');
+  await expect(modal.locator('.abas-modal [aria-pressed=true]')).toHaveText('Alquimia');
+  await expect(modal.locator('.abas-modal').getByText('Poções', { exact: true })).toHaveCount(0);
+  await expect(modal.locator('.escolha-alquimia [aria-pressed=true]')).toHaveText('Poções');
+  const cards = modal.locator('[data-pocao]');
+  await expect(cards).toHaveCount(4);
+  expect(await cards.evaluateAll((els) => els.map((e) => e.getAttribute('data-pocao')))).toEqual([
+    'pocao_vida', 'pocao_mana', 'pocao_vida_maior', 'pocao_mana_maior',
+  ]);
+  await page.keyboard.press('p');
+  await expect(modal).toHaveCount(0);
+});
+
 test('interação e alvo dobram a folga até as skills sem sobrepor a roda', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'controles de toque');
   test.setTimeout(150000);

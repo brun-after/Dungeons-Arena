@@ -49,6 +49,8 @@ export type MotivoItem =
   | 'nao_consumivel'
   | 'sem_efeito'
   | 'alvo_pocao'
+  | 'receita_desconhecida'
+  | 'receita_conhecida'
   | 'preparo_em_combate'
   | 'sem_pontos'
   | 'atributo_no_maximo'
@@ -210,6 +212,7 @@ export type EventoSimulacao =
   // Marco 18 (D-068): o estudo de uma habilidade nova.
   | { t: 'estudoIniciado'; tick: number; id: EntidadeId; habilidadeId: string; totalTicks: number }
   /** Marco 50 (D-196): a transmutação consumiu as partes e a fusão começou a ser estudada. */
+  | { t: 'receitaAprendida'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'pocaoPreparada'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'fusaoFalhou'; tick: number; id: EntidadeId }
   | { t: 'fusaoCriada'; tick: number; id: EntidadeId; habilidadeId: string; partes: string[]; /** Marco 52 (D-198): o nível (3 comum, 1 o mais raro) e se melhorou a fusão da mesma fórmula. */ raridade: 1 | 2 | 3; melhorou: boolean }
@@ -289,7 +292,7 @@ export type EventoSimulacao =
   | { t: 'investidaNoEscudo'; tick: number; fonteId: EntidadeId; x: number; y: number; elemento?: import('../mundo/selos').ElementoDeSelo }
   | { t: 'golpeNoEscudo'; tick: number; objetoId: string; porId: EntidadeId }
   | { t: 'quebrou'; tick: number; objetoId: string; forma: string; x: number; y: number; porId: EntidadeId }
-  | { t: 'coletou'; tick: number; id: EntidadeId; objetoId: string; tipo: TipoObjeto; ganho: number; itemId: string | null }
+  | { t: 'coletou'; aprendeuReceita?: boolean; tick: number; id: EntidadeId; objetoId: string; tipo: TipoObjeto; ganho: number; itemId: string | null }
   | { t: 'equipou'; tick: number; id: EntidadeId; itemId: string; slot: Slot }
   | { t: 'usouItem'; tick: number; id: EntidadeId; itemId: string; hp: number; mana: number }
   | { t: 'itemRecusado'; tick: number; id: EntidadeId; motivo: MotivoItem }

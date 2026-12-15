@@ -53,7 +53,7 @@ import { concederXpDeProgressao, perderXp } from './nivel';
 import { ID_LIVRO_RARO } from './itens';
 import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
 import { familiaDaHabilidade } from './itens-progressao';
-import { sortearItem } from './sorteio';
+import { sortearItem, sortearReceita } from './sorteio';
 import { pecasDoAbate } from './loot-pecas';
 import { antesDeCair, aoCair } from '../entities/criaturas/morte';
 import { largarOrbeXp, sorteDoXp, xpVaiAoChao } from './orbe-xp';
@@ -340,6 +340,9 @@ export function sortearItensDoAbate(estado: EstadoJogo, ctx: ContextoSimulacao, 
     }
   }
   const boss = e.arquetipo === 'boss';
+  const rngReceita = criarRng(hashTexto([estado.faseId, e.id, e.abates, estado.tick, 'receita'].join('/')));
+  const receita = sortearReceita(ctx, rngReceita, boss, lootMult);
+  if (receita) entregar(receita.id);
   // D-075: essências temáticas têm sorteio independente, sem deslocar o RNG do combate e do loot existente.
   const rngEssencia = criarRng(hashTexto(`${estado.faseId}/${e.id}/${e.nivel}/essencia`));
   const chance = boss ? ctx.balance.progressaoItens.essenciaBossChancePct : ctx.balance.progressaoItens.essenciaChancePct;
