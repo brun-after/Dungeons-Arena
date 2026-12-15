@@ -31,14 +31,21 @@ const CORTES: Record<Estilo, Record<Parte, Perfil>> = {
 };
 
 function cortarBarra(base: PecaSombria, estilo: Estilo): void {
+  // A bainha horizontal tem apenas a altura do tubo. Usar sua própria caixa
+  // deixava um arco solto abaixo da barra recortada. Toda a peça usa a altura do pano.
+  const partes: THREE.BufferGeometry[] = [];
+  const caixa = new THREE.Box3();
   for (const extra of base.extras) extra.traverse(obj => {
     if (!(obj instanceof THREE.Mesh)) return;
     const geo = obj.geometry as THREE.BufferGeometry;
     if (!geo.hasAttribute('solto')) return;
     geo.computeBoundingBox();
-    const caixa = geo.boundingBox;
-    if (!caixa) return;
-    const altura = caixa.max.y - caixa.min.y;
+    if (geo.boundingBox) caixa.union(geo.boundingBox);
+    partes.push(geo);
+  });
+  const altura = caixa.max.y - caixa.min.y;
+  if (altura <= 0) return;
+  for (const geo of partes) {
     const p = geo.getAttribute('position');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -51,8 +58,9 @@ function cortarBarra(base: PecaSombria, estilo: Estilo): void {
       p.setXYZ(i, x * (1 + t * t * 0.10), y + altura * t * t * t * recorte, z);
     }
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
     geo.computeBoundingSphere();
-  });
+  }
 }
 
 /** A couraça heráldica termina num tabardo bipartido. A gótica tem um espaldar
@@ -101,6 +109,7 @@ const MEDIDAS = {
 } as const;
 
 export function construirVeste(c: Corpo, peca: PecaDeArmadura, estilo: string, grau: number, base: PecaSombria): void {
+  if (peca === 'capa') base.esconder = 'Pauldron';
   if (estilo !== 'colorida' && estilo !== 'medieval' && estilo !== 'arcana') return;
   if (peca === 'capa') { cortarBarra(base, estilo); return; }
   if (peca === 'cabeca') return;

@@ -70,7 +70,8 @@ function ajustarPainel(painel: THREE.Object3D, geo: THREE.PlaneGeometry, slot: s
  * Alinha as peças antes de fundi-las aos ossos. Só é executado ao montar cada peça. */
 export function ajustarPecaDruida(ossos: Ossos, chave: string, peca: PecaSombria): void {
   const [slot, , desenho] = chave.split('|');
-  if (slot !== 'corpo' && slot !== 'capa' && slot !== 'pernas' && slot !== 'pes') return;
+  // A capa já usa o eixo entre os ombros em suporteDaCapa.
+  if (slot !== 'corpo' && slot !== 'pernas' && slot !== 'pes') return;
   if ((slot === 'pes' || slot === 'pernas') && !desenho) return;
   const c = new Corpo(ossos);
   const ombros = c.p('upperarm_l').sub(c.p('upperarm_r'));
@@ -81,7 +82,7 @@ export function ajustarPecaDruida(ossos: Ossos, chave: string, peca: PecaSombria
     const lado = osso.name.endsWith('_l') ? 'l' : 'r';
     const painel = extra.children[0];
     const geo: unknown = painel instanceof THREE.Mesh ? painel.geometry : null;
-    if (painel && geo instanceof THREE.PlaneGeometry && slot !== 'capa') {
+    if (painel && geo instanceof THREE.PlaneGeometry) {
       ajustarPainel(painel, geo, slot, lado);
     }
     const eixo = c.p(osso.name);
