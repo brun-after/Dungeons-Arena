@@ -73,6 +73,22 @@ describe('Mundo (servidor real)', () => {
     await a.conexao.encerrar();
   });
 
+  it('lista os acampamentos atuais da sessão mesmo quando o save anterior ainda está sem eles', async () => {
+    const token = 'local:nascimento-camp';
+    const a = await entrarNoLugar(token, { lugar: 'regiao:vila_do_centro', slot: 1, criar: { classeId: 'mago', nome: 'Acampado' } });
+    await a.conexao.encerrar();
+    const coord = SalaMundoColyseus.coordenador;
+    const ficha = await coord?.carregar(token, 1);
+    if (!coord || !ficha) throw new Error('sem ficha');
+    ficha.acampamento = { regiao: 'campos_do_oeste', x: 40, y: 40, ateMs: coord.horaDoMundo() + 60000, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+    const id = ficha.personagem.bolsa.personagemId;
+    coord.acampados.set(id, { identidade: token + '#1', ficha, salas: new Map() });
+    try {
+      const [p] = await personagensDoMundo(url(), token);
+      expect(p?.acampamentos).toMatchObject([{ estado: 'ativo', regiao: 'campos_do_oeste' }]);
+    } finally { coord.acampados.delete(id); }
+  });
+
   it('dois personagens na mesma região caem na mesma sala (o canal 1)', async () => {
     const x = await entrarNoLugar('local:conta-x', { lugar: 'regiao:vila_do_centro', slot: 1, criar: { classeId: 'mago', nome: 'X' } });
     const y = await entrarNoLugar('local:conta-y', { lugar: 'regiao:vila_do_centro', slot: 1, criar: { classeId: 'guerreiro', nome: 'Y' } });

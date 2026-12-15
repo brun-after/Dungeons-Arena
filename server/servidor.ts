@@ -192,7 +192,9 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const conta = token ? await persistencia.autenticar(token) : null;
     if (!conta) return resposta(401, { ok: false, motivo: 'sem_conta' });
     const personagens = await Promise.all((await persistencia.listar(conta)).map(async resumo => {
-      const ficha = await persistencia.carregar(conta, resumo.slot);
+      const ficha = await coordenador.carregar(conta, resumo.slot);
+      if (ficha?.barraca) await coordenador.prepararAcampamentos();
+      if (ficha) coordenador.sincronizarAcampamentos(ficha, conta, resumo.slot, false);
       const e = ficha ? conferirPersonagem(ficha.personagem, ctxCertificacao, 'previa', 'previa')?.entidade : null;
       // 14/12/2026: os acampamentos e o estado de cada um, para a tela de escolha.
       const acampamentos = ficha ? resumoDosAcampamentos(ficha, coordenador.horaDoMundo(), ctxCertificacao.balance, coordenador.hostDaBarraca(ficha, conta, resumo.slot)) : [];

@@ -1,6 +1,6 @@
 import { daParty, type Hospedeiro } from './painel-acampamentos';
 // O resumo dos acampamentos de um personagem (14/12/2026), para a tela de escolha dos personagens do Mundo: quantos
-// são e o estado de cada um (a fogueira, a saúde real e o escudo, os selos e o baú). Lê a ficha gravada sem mudá-la:
+// são e o estado de cada um (a fogueira, a saúde real e o escudo, os selos e o baú). Lê a ficha sem mudá-la:
 // os selos são copiados antes de a fila andar até `agora`. Não simula a ausência (os ataques de quem passou por lá
 // só entram quando o dono volta), então é o estado da última gravação com os relógios em dia. Puro.
 
@@ -12,8 +12,8 @@ import { filaDeSelos, saudeDoAcampamento, type SaudeDoAcampamento } from './selo
 export interface ResumoDoAcampamento {
   regiao: string;
   dono?: { jogador: string; personagem: string };
-  /** Vale para renascer (`ativo`) ou já venceu e só guarda o baú (`so_bau`). */
-  estado: 'ativo' | 'so_bau';
+  /** Compatibilidade com clientes que só mostram destinos marcados como ativos. */
+  estado: 'ativo';
   fogoAceso: boolean;
   saude: SaudeDoAcampamento;
   /** Selos na fila e por quanto tempo ainda protegem (ms). */
@@ -21,7 +21,7 @@ export interface ResumoDoAcampamento {
   protegidoMs: number;
   /** Pilhas guardadas nos baús (o pessoal e o da party). */
   itensNoBau: number;
-  /** Quanto falta para o acampamento vencer (0 se já venceu). */
+  /** Prazo para expirar se estiver vazio. Depois dele, o baú ou a party ainda podem mantê-lo. */
   venceEmMs: number;
 }
 
@@ -39,7 +39,7 @@ export function resumoDosAcampamentos(ficha: FichaDoMundo, agora: number, balanc
     return {
       regiao: a.regiao,
       ...(compartilhado && { dono: party.dono }),
-      estado: a.ateMs > agora ? 'ativo' : 'so_bau',
+      estado: 'ativo',
       fogoAceso: a.acesoAteMs > agora,
       saude: saudeDoAcampamento(a, agora, balance.mundo.ciclo),
       selos: fila.length,

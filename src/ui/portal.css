@@ -339,7 +339,6 @@
 .mundo-acampamentos h3 { margin: 0 0 .35rem; font-family: var(--fonte-titulo); font-size: 1rem; color: #e8d6b8; }
 .mundo-acampamentos .lista-acampamentos { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; max-height: 14rem; overflow-y: auto; }
 .acampamento-selecao { padding: .45rem .6rem; border: 1px solid rgba(200, 170, 120, .35); border-radius: .35rem; background: rgba(20, 15, 12, .6); font-size: .82rem; }
-.acampamento-selecao.so_bau { opacity: .75; }
 .topo-acampamento { display: flex; justify-content: space-between; gap: .5rem; }
 .estado-acampamento { color: #d2b98f; }
 .mundo-acampamentos .saude-acampamento { display: grid; grid-template-columns: auto minmax(4rem, 1fr); align-items: center; gap: .15rem .5rem; margin: .3rem 0 .2rem; color: #e8d6b8; }
