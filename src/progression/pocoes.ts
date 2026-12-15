@@ -2,13 +2,12 @@ import { ehAnimal } from '../combat/druida/dados';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
-import receitas from '../data/pocoes.json';
+import type { ReceitaPocao } from './receitas-pocao';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir, relacao } from '../modos/relacao';
 import { linhaLivre } from '../world/corpo';
 
-export type ReceitaPocao = (typeof receitas)[number];
-export const receitasPocoes: ReadonlyMap<string, ReceitaPocao> = new Map(receitas.map((r) => [r.itemId, r]));
+export { receitasPocoes, type ReceitaPocao } from './receitas-pocao';
 
 export function alvosPocao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: ReceitaPocao | undefined, id?: string): Entidade[] {
   if (!r || r.alvo === 'proprio') return [e];

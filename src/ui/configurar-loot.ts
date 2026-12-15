@@ -89,6 +89,8 @@ function grupo(titulo: ChaveTexto, ...filhos: HTMLElement[]): HTMLFieldSetElemen
 export function resumoDoFiltro(f: FiltroDeLoot, nivel: number): string {
   const pega: string[] = [];
   if (f.magiasNovas) pega.push(t('loot.resumo.magias'));
+  if (f.receitasNovas !== false) pega.push(t(f.aprenderReceitas !== false ? 'loot.resumo.aprender' : 'loot.resumo.receitas'));
+  if (f.receitasConhecidas) pega.push(t('loot.resumo.conhecidas'));
   if (f.equipamentos) pega.push(t('loot.resumo.equipamentos', { de: Math.max(1, nivel - f.abaixo), ate: nivel + f.acima }));
   const mochila = [f.consumiveis && t('loot.resumo.consumiveis'), f.materiais && t('loot.resumo.materiais'), f.outros && t('loot.resumo.outros')].filter((x): x is string => !!x);
   if (f.umaPilha && (mochila.length || f.equipamentos)) pega.push(t('loot.umaPilha'));
@@ -119,6 +121,9 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       faixa.className = 'faixa-loot';
       faixa.append(abaixo.el, acima.el);
       const magias = caixa('loot.magias', f.magiasNovas);
+      const novas = caixa('loot.receitasNovas', f.receitasNovas !== false);
+      const aprender = caixa('loot.aprenderReceitas', f.aprenderReceitas !== false, 'loot.aprenderDica');
+      const conhecidas = caixa('loot.receitasConhecidas', !!f.receitasConhecidas);
       const consumiveis = caixa('loot.consumiveis', f.consumiveis);
       const materiais = caixa('loot.materiais', f.materiais);
       const outros = caixa('loot.outros', f.outros);
@@ -131,6 +136,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const resumo = paragrafo('', 'resumo-loot');
       resumo.setAttribute('aria-live', 'polite');
       const ler = (): FiltroDeLoot => ({
+        receitasNovas: novas.valor(), aprenderReceitas: aprender.valor(), receitasConhecidas: conhecidas.valor(),
         magiasNovas: magias.valor(), equipamentos: equipamentos.valor(), abaixo: abaixo.valor(), acima: acima.valor(),
         consumiveis: consumiveis.valor(), materiais: materiais.valor(), outros: outros.valor(), limite: limite.valor(),
         umaPilha: umaPilha.valor(), limiteFragmento: limiteFragmento.valor(), equiparAuto: equiparAuto.valor(),
@@ -139,7 +145,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const atualizar = () => {
         const atual = ler();
         abaixo.input.disabled = acima.input.disabled = !atual.equipamentos;
-        limite.input.disabled = !!atual.umaPilha || (!atual.consumiveis && !atual.materiais && !atual.outros);
+        limite.input.disabled = !!atual.umaPilha || (!atual.consumiveis && !atual.materiais && !atual.outros && !atual.receitasConhecidas && !(atual.receitasNovas && !atual.aprenderReceitas));
         limiteFragmento.input.disabled = !!atual.umaPilha || !atual.materiais;
         resumo.textContent = resumoDoFiltro(atual, o.nivel());
       };
@@ -157,6 +163,7 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
         paragrafo(t('loot.explica'), 'detalhe-acampamento'),
         grupo('loot.grupoEquipamento', equiparAuto.el, equipamentos.el, faixa),
         grupo('loot.grupoMagias', magias.el),
+        grupo('loot.grupoReceitas', novas.el, aprender.el, conhecidas.el),
         grupo('loot.grupoMochila', consumiveis.el, materiais.el, outros.el, umaPilha.el, limites),
         resumo,
         linhaDeAcoes(salvar, padrao, cancelar),

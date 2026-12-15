@@ -154,6 +154,7 @@
     "orbeRecursoPct": 50,
     "chanceItem": 0.1,
     "chanceItemBoss": 1,
+    "chanceReceita": { "comum": 0.04, "boss": 0.35 },
     "raridadeMinBoss": "raro",
     "chanceOrbeEfeito": 0.08,
     "ouroPorXp": 0.6,

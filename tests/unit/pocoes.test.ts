@@ -14,7 +14,11 @@ import { sortearItem } from '../../src/progression/sorteio';
 import { povoarFontes, sortearMaterial } from '../../src/mundo/fontes';
 import { processarObjetosDoMundo } from '../../src/mundo/objetos-mundo';
 import { guardarItem, usarItem } from '../../src/progression/inventario';
-import { receitasPocoes } from '../../src/progression/pocoes';
+import { conferirPersonagem } from '../../src/coop/personagem';
+import { fichaAtualizada, fichaNova, lerFichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { filtroPadrao, lerFiltroDeLoot, pegarLoot } from '../../src/progression/filtro-loot';
+import { sortearItensDoAbate } from '../../src/progression/morte';
+import { conheceReceita, receitasPocoes } from '../../src/progression/receitas-pocao';
 import { prepararPocao } from '../../src/progression/preparo-pocao';
 import { modeloDaForma } from '../../src/render/vivos/druida/modelo-da-forma';
 import { coletarObjetos, largarItem, novoObjeto } from '../../src/world/objetos';
@@ -56,6 +60,11 @@ describe('poções', () => {
         dar(id, qtd);
       }
       formulas.add(r.ingredientes.map((i) => i.id + '*' + String(i.qtd)).sort().join('/'));
+      if (!r.inicial) {
+        const id = dar('receita_' + r.itemId);
+        usarItem(estado, j, ctx, id, saida);
+        expect(bolsa.receitasPocao).toEqual([r.itemId]);
+      }
       prepararPocao(estado, j, ctx, r.itemId, saida);
       expect(bolsa.mochila.map((i) => i.itemId)).toEqual([r.itemId]);
     }
@@ -165,6 +174,107 @@ describe('poções', () => {
     coletarObjetos(estado, ctx, saida);
     expect(bolsa.mochila.map((i) => i.qtd)).toEqual([10]);
     expect(estado.objetos[0]?.valor).toBe(3);
+  });
+});
+
+describe('descoberta de receitas', () => {
+  it('começa com as quatro receitas de vida e mana e o servidor recusa preparar uma desconhecida', () => {
+    const { estado, ctx, j, bolsa, dar, saida } = cena();
+    expect([...receitasPocoes.keys()].filter((id) => conheceReceita(bolsa, id))).toEqual([
+      'pocao_vida', 'pocao_mana', 'pocao_vida_maior', 'pocao_mana_maior',
+    ]);
+    dar('minerio_cobre');
+    dar('erva_curativa');
+    dar('pocao_brisa');
+    const antes = JSON.stringify(bolsa);
+    const cmd = obter(lerComando({ t: 'prepararPocao', itemId: 'pocao_brisa' }));
+    simular(estado, ctx, [{ tick: estado.tick, entidadeId: j.id, cmd }], saida, DT_MS);
+    expect(saida).toContainEqual(expect.objectContaining({ t: 'itemRecusado', motivo: 'receita_desconhecida' }));
+    expect(JSON.stringify(bolsa)).toBe(antes);
+    expect(CONTEUDO.itens.has('receita_pocao_vida')).toBe(false);
+  });
+
+  it('aprende ao pisar mesmo com a mochila cheia e deixa no chão as cópias conhecidas', () => {
+    const { estado, ctx, j, bolsa, dar, saida } = cena();
+    dar('adaga', ctx.balance.inventario.capacidade);
+    largarItem(estado, 'receita_pocao_voo', j.x, j.y, saida, 2);
+    coletarObjetos(estado, ctx, saida);
+    expect(bolsa.receitasPocao).toEqual(['pocao_voo']);
+    expect(bolsa.mochila).toHaveLength(ctx.balance.inventario.capacidade);
+    expect(saida).toContainEqual(expect.objectContaining({ t: 'receitaAprendida', itemId: 'pocao_voo' }));
+    bolsa.mochila = [];
+    coletarObjetos(estado, ctx, saida);
+    expect(estado.objetos).toMatchObject([{ itemId: 'receita_pocao_voo', valor: 1 }]);
+    expect(bolsa.mochila).toHaveLength(0);
+    j.filtroLoot = { ...filtroPadrao(ctx.balance.coletaLoot), receitasConhecidas: true };
+    coletarObjetos(estado, ctx, saida);
+    expect(estado.objetos).toHaveLength(0);
+    expect(bolsa.mochila.at(-1)?.itemId).toBe('receita_pocao_voo');
+    expect(saida.filter((e) => e.t === 'receitaAprendida')).toHaveLength(1);
+  });
+
+  it('guarda para aprender manualmente, preserva duplicatas e respeita a coleta explícita', () => {
+    const { estado, ctx, j, bolsa, saida, usar } = cena();
+    j.filtroLoot = { ...filtroPadrao(ctx.balance.coletaLoot), aprenderReceitas: false, receitasNovas: false };
+    largarItem(estado, 'receita_pocao_lobo', j.x, j.y, saida, 2);
+    coletarObjetos(estado, ctx, saida);
+    expect(bolsa.mochila).toHaveLength(0);
+    pegarLoot(estado, ctx, j, obter(estado.objetos[0]).objetoId, saida);
+    expect(conheceReceita(bolsa, 'pocao_lobo')).toBe(false);
+    const id = obter(bolsa.mochila[0]).invId;
+    usar(id);
+    expect(conheceReceita(bolsa, 'pocao_lobo')).toBe(true);
+    usar(id);
+    expect(saida.at(-1)).toMatchObject({ motivo: 'receita_conhecida' });
+    expect(bolsa.mochila).toMatchObject([{ qtd: 1 }]);
+  });
+
+  it('preserva a descoberta por personagem na ficha do Mundo e valida a leitura de saves antigos', () => {
+    const { estado, ctx, j, bolsa, saida } = cena();
+    const reino = obter(CONTEUDO.reinos.get('reino_central'));
+    const inicial = obter(fichaNova(ctx, reino, 'guerreiro', 'Nome', 'pers-1'));
+    largarItem(estado, 'receita_pocao_brisa', j.x, j.y, saida);
+    coletarObjetos(estado, ctx, saida);
+    const salva = fichaAtualizada(inicial, j);
+    bolsa.receitasPocao?.push('pocao_urso');
+    const lida = obter(lerFichaDoMundo(JSON.parse(JSON.stringify(salva)), reino));
+    expect(lida.personagem.bolsa.receitasPocao).toEqual(['pocao_brisa']);
+    lida.personagem.bolsa.receitasPocao?.push('pocao_brisa', 'pocao_vida', 'nao_existe');
+    const volta = obter(conferirPersonagem(lida.personagem, ctx, 'p1', 'u1')).entidade;
+    expect(volta.bolsa?.receitasPocao).toEqual(['pocao_brisa']);
+    const antiga = obter(conferirPersonagem(inicial.personagem, ctx, 'p2', 'u2')).entidade;
+    expect(conheceReceita(obter(antiga.bolsa), 'pocao_brisa')).toBe(false);
+    expect(conheceReceita(obter(antiga.bolsa), 'pocao_vida')).toBe(true);
+  });
+
+  it('aplica os novos padrões ao filtro antigo e valida a configuração de rede', () => {
+    const { ctx } = cena();
+    const antigo = filtroPadrao(ctx.balance.coletaLoot);
+    delete antigo.aprenderReceitas;
+    delete antigo.receitasNovas;
+    delete antigo.receitasConhecidas;
+    expect(lerFiltroDeLoot(antigo)).toMatchObject({ receitasNovas: true, aprenderReceitas: true, receitasConhecidas: false });
+    const filtro = { ...antigo, receitasNovas: true, aprenderReceitas: false, receitasConhecidas: true };
+    expect(lerComando({ t: 'filtroLoot', filtro })).toMatchObject({ filtro });
+    expect(lerComando({ t: 'filtroLoot', filtro: { ...filtro, aprenderReceitas: 'sim' } })).toBeNull();
+  });
+
+  it('a morte de inimigos pode gerar receitas de verdade, respeitando a raridade mínima do chefe', () => {
+    const { estado, ctx } = cena();
+    const chefe = criarInimigo(obter(CONTEUDO.presets.get('goblin')), 'rei', 5, 5, ctx.balance);
+    chefe.arquetipo = 'boss';
+    const ids: string[] = [];
+    for (let i = 0; i < 30; i++) {
+      estado.tick = i;
+      sortearItensDoAbate(estado, ctx, chefe, (id) => { if (id.startsWith('receita_')) ids.push(id); }, 1, 1);
+    }
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) {
+      const receita = obter(ctx.conteudo.itens.get(id));
+      expect(receita.tipo).toBe('receita');
+      expect(['raro', 'epico', 'lendario']).toContain(receita.raridade);
+      expect(receitasPocoes.get(obter(receita.pocaoEnsinada))?.inicial).not.toBe(true);
+    }
   });
 });
 

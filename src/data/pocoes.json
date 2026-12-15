@@ -1,8 +1,8 @@
 [
-  {"itemId":"pocao_vida","ingredientes":[{"id":"erva_curativa","qtd":3}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
-  {"itemId":"pocao_mana","ingredientes":[{"id":"erva_lunar","qtd":3}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
-  {"itemId":"pocao_vida_maior","ingredientes":[{"id":"erva_curativa","qtd":4},{"id":"minerio_ambar","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
-  {"itemId":"pocao_mana_maior","ingredientes":[{"id":"erva_lunar","qtd":4},{"id":"cristal_arcano","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
+  {"itemId":"pocao_vida","inicial":true,"ingredientes":[{"id":"erva_curativa","qtd":3}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
+  {"itemId":"pocao_mana","inicial":true,"ingredientes":[{"id":"erva_lunar","qtd":3}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
+  {"itemId":"pocao_vida_maior","inicial":true,"ingredientes":[{"id":"erva_curativa","qtd":4},{"id":"minerio_ambar","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
+  {"itemId":"pocao_mana_maior","inicial":true,"ingredientes":[{"id":"erva_lunar","qtd":4},{"id":"cristal_arcano","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":0},
   {"itemId":"pocao_brisa","ingredientes":[{"id":"minerio_cobre","qtd":1},{"id":"erva_curativa","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":10000},
   {"itemId":"pocao_seiva","ingredientes":[{"id":"erva_curativa","qtd":1},{"id":"raiz_ferrea","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":8000},
   {"itemId":"pocao_orvalho","ingredientes":[{"id":"erva_lunar","qtd":1},{"id":"minerio_cobre","qtd":1}],"alvo":"proprio","maxAlvos":1,"raio":0,"especial":"","duracaoMs":10000},

@@ -132,7 +132,7 @@ describe('o resumo do menu de loot (D-228)', () => {
     expect(texto).toContain('do nível 15 ao 25');
     expect(texto).toContain('uma pilha de cada item');
     expect(texto).toContain('Veste sozinho');
-    const nada = resumoDoFiltro({ ...f, magiasNovas: false, equipamentos: false, consumiveis: false, materiais: false, outros: false, equiparAuto: false }, 3);
+    const nada = resumoDoFiltro({ ...f, receitasNovas: false, magiasNovas: false, equipamentos: false, consumiveis: false, materiais: false, outros: false, equiparAuto: false }, 3);
     expect(nada).toContain('Não pega nada');
     expect(nada).toContain('Não veste');
     expect(resumoDoFiltro({ ...f, abaixo: 10 }, 3)).toContain('do nível 1 ao 8');

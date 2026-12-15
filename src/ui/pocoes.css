@@ -24,7 +24,10 @@
 .ingredientes-pocao span { font-size: 13px; padding: 4px 6px; border-radius: 3px; }
 .ingredientes-pocao .tem { color: #ade4b9; background: #20372e; }
 .ingredientes-pocao .falta { color: #ffbfa7; background: #3e2926; }
-.receita-pocao button { margin-top: auto; min-height: 38px; }
+.total-receitas { margin-left: auto; font-size: 14px; font-weight: 500; color: #d3cfbc; }
+.receita-pocao p.receita-a-descobrir { color: #d4bd8c; }
+.acoes-pocao { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.acoes-pocao button { flex: 1 1 auto; min-height: 38px; }
 .mochila .receita-pocao button:disabled { background: #272929; color: #b3b7b4; border-color: #474d48; }
 .mochila .receita-pocao button:not(:disabled) { background: #234d40; border-color: #63977e; color: #f2ffe5; }
 .receita-pocao button:not(:disabled):hover { background: #316d58; }

@@ -5,7 +5,7 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import fontes from '../data/fontes.json';
 import type { Entidade } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
-import { receitasPocoes } from '../progression/pocoes';
+import { conheceReceita, receitasPocoes } from '../progression/receitas-pocao';
 import { icone, iconeDoItem } from './icones';
 import './pocoes.css';
 
@@ -65,7 +65,7 @@ const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliad
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
   let pocoes = false;
   let filtro = '';
-  let prontas = false;
+  let mostrar: '' | 'estoque' | 'preparo' = '';
   let retorno: { texto: string; ok: boolean; pocao: boolean } | null = null;
   let tentativa: 'fundir' | 'prepararPocao' | 'usarItem' | null = null;
   const acompanhar = (emitir: Emitir): Emitir => (cmd) => {
@@ -78,6 +78,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     retorno = { texto, ok, pocao };
     atualizar();
   }
+  bus?.on('receitaAprendida', (e) => { resultado(e.id, 'Receita aprendida · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, true); });
   bus?.on('pocaoPreparada', (e) => { resultado(e.id, 'Preparada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' ×1 na mochila', true, true); });
   bus?.on('usouItem', (e) => {
     if (tentativa === 'usarItem') resultado(e.id, 'Usada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, true);
@@ -99,43 +100,45 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     if (retorno && retorno.pocao === pocoes) {
       msg.classList.add(retorno.ok ? 'sucesso' : 'falha');
       msg.append(icone(retorno.ok ? 'ok' : 'aviso', 'icone-resultado-alquimia'), retorno.texto);
-    } else msg.textContent = pocoes ? 'Escolha uma receita para preparar uma unidade fora de combate.' : 'Combine magias e confira a chance antes de transmutar.';
+    } else msg.textContent = pocoes ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
     barra.append(msg);
     pai.append(barra);
     return pocoes;
   }
 
-  function listar(pai: HTMLElement, j: Entidade, emitir: Emitir, abrirReceitas?: () => void) {
+  function listar(pai: HTMLElement, j: Entidade, preparar: Emitir, usar: Emitir) {
     const bolsa = j.bolsa;
     if (!bolsa) return;
     const quantidades = new Map<string, number>();
     for (const i of bolsa.mochila) if (i.ref === null) quantidades.set(i.itemId, (quantidades.get(i.itemId) ?? 0) + i.qtd);
+    const todas = [...receitasPocoes.values()];
+    const aprendidas = todas.filter((r) => conheceReceita(bolsa, r.itemId));
     const barra = el('div', 'filtros-pocoes');
     const lista = el('div', 'lista-pocoes');
-    if (abrirReceitas) {
-      barra.append(el('strong', '', 'Na mochila'), botao('Preparar poções', () => { pocoes = true; abrirReceitas(); }));
-    } else {
-      const select = el('select', '');
-      select.setAttribute('aria-label', 'Filtrar por alvo');
-      for (const [id, nome] of Object.entries({ '': 'Todos os alvos', ...alvos })) select.add(new Option(nome, id));
-      select.value = filtro;
-      select.onchange = () => { filtro = select.value; pai.scrollTop = 0; atualizar(); };
-      const disponiveis = botao('Só com ingredientes', () => { prontas = !prontas; pai.scrollTop = 0; atualizar(); });
-      disponiveis.setAttribute('aria-pressed', String(prontas));
-      barra.append(select, disponiveis);
+    const select = el('select', '');
+    select.setAttribute('aria-label', 'Filtrar por alvo');
+    for (const [id, nome] of Object.entries({ '': 'Todos os alvos', ...alvos })) select.add(new Option(nome, id));
+    select.value = filtro;
+    select.onchange = () => { filtro = select.value; pai.scrollTop = 0; atualizar(); };
+    barra.append(select);
+    for (const [nome, valor] of [['Na mochila', 'estoque'], ['Só com ingredientes', 'preparo']] as const) {
+      const b = botao(nome, () => { mostrar = mostrar === valor ? '' : valor; pai.scrollTop = 0; atualizar(); });
+      b.setAttribute('aria-pressed', String(mostrar === valor));
+      barra.append(b);
     }
-    if (abrirReceitas && retorno?.pocao) {
-      const msg = el('div', 'resultado-alquimia ' + (retorno.ok ? 'sucesso' : 'falha'), retorno.texto);
-      msg.setAttribute('role', 'status');
-      barra.append(msg);
-    }
-    const tentar = acompanhar(emitir);
+    barra.append(el('strong', 'total-receitas', `${aprendidas.length}/${todas.length} receitas`));
     pai.append(barra, lista);
-    for (const r of receitasPocoes.values()) {
+    const tentar = acompanhar((cmd) => {
+      if (cmd.t === 'usarItem') usar(cmd);
+      else preparar(cmd);
+    });
+    for (const r of todas) {
       const item = ctx.conteudo.itens.get(r.itemId);
       const entrada = bolsa.mochila.find((i) => i.itemId === r.itemId);
-      const pode = r.ingredientes.every(({ id, qtd }) => (quantidades.get(id) ?? 0) >= qtd);
-      if (!item || (abrirReceitas ? !entrada : (filtro && filtro !== r.alvo) || (prontas && !pode))) continue;
+      const conhecida = aprendidas.includes(r);
+      if (!item || (!conhecida && !entrada) || (filtro && filtro !== r.alvo)) continue;
+      const pode = conhecida && r.ingredientes.every(({ id, qtd }) => (quantidades.get(id) ?? 0) >= qtd);
+      if ((mostrar === 'estoque' && !entrada) || (mostrar === 'preparo' && !pode)) continue;
       const card = el('article', 'receita-pocao ' + item.raridade);
       card.dataset.pocao = r.itemId;
       const nome = el('h4', '', item.nome + (entrada ? ' ×' + String(quantidades.get(item.id) ?? 0) : ''));
@@ -144,9 +147,12 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       frasco.style.filter = 'hue-rotate(' + String(matiz) + 'deg)';
       nome.prepend(frasco);
       card.append(nome, el('small', '', (raridades[item.raridade] ?? item.raridade) + '  ·  ' + (alvos[r.alvo] ?? r.alvo)), el('p', '', item.descricao));
-      if (abrirReceitas && entrada) {
-        card.append(botao(r.alvo === 'hostil' ? 'Escolher alvo' : r.alvo === 'aliados' ? 'Usar no grupo' : 'Beber', () => { tentar({ t: 'usarItem', invId: entrada.invId }); }));
-      } else {
+      const acoes = el('div', 'acoes-pocao');
+      if (entrada) {
+        const rotulo = r.alvo === 'hostil' ? 'Escolher alvo' : r.alvo === 'aliados' ? 'Usar no grupo' : 'Beber';
+        acoes.append(botao(rotulo, () => { tentar({ t: 'usarItem', invId: entrada.invId }); }));
+      }
+      if (conhecida) {
         const ingredientes = el('div', 'ingredientes-pocao');
         for (const { id, qtd } of r.ingredientes) {
           const n = quantidades.get(id) ?? 0;
@@ -161,11 +167,19 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
           tentar({ t: 'prepararPocao', itemId: r.itemId });
         });
         b.disabled = !pode;
-        card.append(ingredientes, b);
-      }
+        card.append(ingredientes);
+        acoes.append(b);
+      } else card.append(el('p', 'receita-a-descobrir', 'Encontre a receita no loot para preparar esta poção.'));
+      card.append(acoes);
       lista.append(card);
     }
-    if (!lista.childElementCount) lista.append(el('p', 'detalhe-item', abrirReceitas ? 'Sem poções. Prepare uma na alquimia ou procure no saque.' : 'Nenhuma receita disponível com estes filtros.'));
+    if (!lista.childElementCount) lista.append(el('p', 'detalhe-item', mostrar === 'estoque' ? 'Nenhum frasco na mochila para este filtro.' : 'Nenhuma receita disponível com estes filtros.'));
   }
-  return { cabecalho, listar, acompanhar, limpar: () => { retorno = null; tentativa = null; } };
+
+  function abrirPocoes() {
+    pocoes = true;
+    mostrar = '';
+    filtro = '';
+  }
+  return { cabecalho, listar, acompanhar, abrirPocoes, emPocoes: () => pocoes, limpar: () => { retorno = null; tentativa = null; } };
 }

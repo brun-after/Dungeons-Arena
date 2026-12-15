@@ -165,6 +165,7 @@ export interface Balance {
     /** Sorteio de item, independente do de orbe (§2.10); boss tem chance própria. */
     chanceItem: number;
     chanceItemBoss: number;
+    chanceReceita: { comum: number; boss: number };
     /** Orbe de efeito (§2.10, 8%), sorteado à parte; o efeito vem do registro, por peso. */
     chanceOrbeEfeito: number;
     /** Ouro derrubado (marco 9A): `round(xp × ouroPorXp × [0,5; 1,5))`, só onde o modo solta itens. */

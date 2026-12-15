@@ -5,7 +5,7 @@
 - No Mundo, golpeie uma rocha ou planta de coleta. Também dá para interagir de perto e esperar 2,5 segundos. Sofrer dano interrompe a interação. Quando a mochila está cheia, procure o material no chão.
 - Abra **Mochila → Alquimia**. Em **Magias**, confira a chance antes de transmutar. Em **Poções**, escolha a receita e confira as quantidades disponíveis e exigidas. **Só com ingredientes** oculta o que ainda não dá para preparar. A faixa no topo indica o resultado ou explica a recusa.
 - Três ervas curativas produzem uma poção de vida que recupera 40% da vida máxima. O preparo é garantido fora de combate quando há materiais e espaço. Uma receita pode usar várias pilhas e liberar a vaga que o frasco vai ocupar. Uma recusa preserva todos os materiais.
-- **P** abre o estoque de poções. No celular, use a aba **Poções** da mochila. Portais continuam disponíveis pelos itens e podem receber uma tecla em Configurações.
+- **P** abre **Alquimia → Poções**. No celular, abra a mochila e toque em **Alquimia → Poções**. O filtro **Na mochila** mostra os frascos disponíveis para uso. Portais continuam disponíveis pelos itens e podem receber uma tecla em Configurações.
 - **Beber** afeta o próprio personagem. **Usar no grupo** escolhe os aliados próximos que podem se beneficiar, do mais próximo ao mais distante, até o limite do frasco. Não inclui quem bebe. **Escolher alvo** abre a mira. Clique ou toque em um inimigo visível em até sete células. Use **Esc** ou **Cancelar** para desistir. A seleção por si só não gasta o item.
 - O voo dura 30 segundos. Outra dose no ar renova o prazo a partir do uso, sem somar minutos. As sete formas animais mudam a aparência e os bônus temporários. As habilidades e a forma de classe permanecem independentes.
 
@@ -30,6 +30,12 @@ Cada região com pontos de recursos tem até oito fontes extras. Cada andar tem 
 No renascimento, a fonte procura outro ponto livre e acessível na mesma zona. Se a área estiver saturada, permanece na posição anterior. Os pontos regionais preservam os materiais das missões. Os extras sorteiam novamente o conteúdo. Lenha e obstáculos naturais do terreno mantêm as regras próprias. O sorteio usa uma sequência separada do combate.
 
 ## Receitas e loot
+
+Cada personagem começa com quatro receitas, inclusive em partidas antigas. São as poções de vida e mana e suas versões maiores. As outras 50 são descobertas em saques. Encontrar um frasco permite usá-lo. Para fabricá-lo, é preciso aprender a receita.
+
+Em **Configuração de loot → Receitas de poções**, pegar e aprender receitas novas vem ativado. O personagem lê uma cópia, mesmo com a mochila cheia, e a descoberta fica na ficha. Cópias já aprendidas ficam no chão por padrão. Ative **Pegar receitas já aprendidas** para guardá-las ou escolha uma cópia na lista de loot próximo. Desmarque **Aprender ao pegar** para guardar a receita e usar **Aprender** em **Mochila → Itens**.
+
+O sorteio adicional de receitas tem chance base de 4% por inimigo e 35% por chefe, ajustada pelo multiplicador de loot do abate. A raridade segue os pesos do jogo e o mínimo de chefe. A receita e o frasco têm a mesma raridade. O sorteio usa uma sequência independente e mantém as chances dos demais itens.
 
 [Poções](../src/data/pocoes.json) define os ingredientes, o alvo, a quantidade de aliados, o alcance e as formas temporárias. [Itens](../src/data/itens.json) define os efeitos, a duração, a descrição e a raridade. As quatro receitas tradicionais se somam a 50 novas. As novas fórmulas usam 2, 3, 5, 7 ou 11 unidades conforme a raridade, de comum a lendária. A dificuldade está no custo e na disponibilidade dos materiais.
 

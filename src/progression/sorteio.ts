@@ -4,12 +4,37 @@
 import { formaMinimaDe, sortearItemBase } from './gerar-item-base';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
-import { aleatorio } from '../core/rng';
+import { aleatorio, escolher, type EstadoRng } from '../core/rng';
 import { RARIDADES } from '../modos/modo';
 import { dropaveisDe, type Item } from './itens';
 import { ehPergaminho } from './passiva-aventureiro';
 
-/** Raridade por peso (o boss tem raridade mínima) e item uniforme entre os dessa raridade. */
+function raridadesDoSorteio(ctx: ContextoSimulacao, rng: EstadoRng, boss: boolean) {
+  const d = ctx.balance.drops;
+  const candidatas = RARIDADES.slice(boss ? RARIDADES.indexOf(d.raridadeMinBoss) : 0);
+  const total = candidatas.reduce((s, r) => s + d.pesoRaridade[r], 0);
+  if (total <= 0) return [];
+  let sorteio = aleatorio(rng) * total;
+  let indice = 0;
+  for (const [i, r] of candidatas.entries()) {
+    indice = i;
+    sorteio -= d.pesoRaridade[r];
+    if (sorteio < 0) break;
+  }
+  return candidatas.slice(0, indice + 1).reverse();
+}
+
+/** A receita é um saque adicional. A raridade segue os pesos e o mínimo de chefe do jogo. */
+export function sortearReceita(ctx: ContextoSimulacao, rng: EstadoRng, boss: boolean, multiplicador: number): Item | null {
+  const chance = ctx.balance.drops.chanceReceita;
+  if (aleatorio(rng) >= (boss ? chance.boss : chance.comum) * multiplicador) return null;
+  for (const raridade of raridadesDoSorteio(ctx, rng, boss)) {
+    const lista = dropaveisDe(ctx.conteudo.itens, raridade).filter((i) => i.tipo === 'receita');
+    if (lista.length) return escolher(rng, lista);
+  }
+  return null;
+}
+
 /**
  * Marco 18 (D-069): a parte gerada sai dos itens base com forma (base, forma e, às vezes, elemento).
  * Marco 17 (D-063): parte dos drops de equipamento é gerada no nível de quem caiu (`chanceGerado`), com as raridades
@@ -24,20 +49,8 @@ export function sortearItem(estado: EstadoJogo, ctx: ContextoSimulacao, boss: bo
     const gerado = id ? ctx.conteudo.itens.get(id) : undefined;
     if (gerado) return gerado;
   }
-  const candidatas = RARIDADES.slice(boss ? RARIDADES.indexOf(d.raridadeMinBoss) : 0);
-  const total = candidatas.reduce((s, r) => s + d.pesoRaridade[r], 0);
-  if (total <= 0) return null;
-  let sorteio = aleatorio(estado.rng) * total;
-  let indice = 0;
-  for (const [i, r] of candidatas.entries()) {
-    indice = i;
-    sorteio -= d.pesoRaridade[r];
-    if (sorteio < 0) break;
-  }
-  // Sem item da raridade sorteada no catálogo, desce até achar.
-  for (let i = indice; i >= 0; i--) {
-    const raridade = candidatas[i];
-    let pool = raridade ? dropaveisDe(ctx.conteudo.itens, raridade) : [];
+  for (const raridade of raridadesDoSorteio(ctx, estado.rng, boss)) {
+    let pool = dropaveisDe(ctx.conteudo.itens, raridade).filter((i) => i.tipo !== 'receita');
     if (pool.length === 0) continue;
     // Reserva uma fração da categoria para os novos elixires sem diluir os demais itens a cada receita.
     const elixir = (i: Item) => i.id.startsWith('pocao_') && !/^pocao_(vida|mana)(_maior)?$/.test(i.id);

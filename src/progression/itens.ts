@@ -23,7 +23,7 @@ export const NOMES_ATRIBUTOS = Object.keys(ATRIBUTOS_NEUTROS) as NomeAtributo[];
 export type ProgressaoItem = { tipo: 'aceleracao'; cortePct: number } | { tipo: 'ponto' } | { tipo: 'rank'; familia: string };
 
 /** Marco 29 (D-128): `material` (minério, erva, pedaço de monstro), o que o ferreiro e o alquimista usam. */
-export type TipoItem = 'equipamento' | 'consumivel' | 'chave' | 'livro' | 'material';
+export type TipoItem = 'equipamento' | 'consumivel' | 'chave' | 'livro' | 'material' | 'receita';
 
 /** Marco 14: modificador que o equipamento dá às habilidades com a etiqueta (null = todas). */
 export interface ModificadorDeItem {
@@ -40,6 +40,7 @@ export interface Item {
   id: string;
   nome: string;
   tipo: TipoItem;
+  pocaoEnsinada?: string;
   descricao: string;
   icone: string;
   raridade: Raridade;

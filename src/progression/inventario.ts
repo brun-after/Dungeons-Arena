@@ -1,7 +1,8 @@
 // Mochila, equipamento e pontos de atributo (§2.10, §2.12). Marco 6 (13/10/2026).
 // Tudo chega por comando (§3.3); cada recusa sai como evento com motivo, para a interface explicar.
 
-import { alvosPocao, ativarForma, receitasPocoes } from './pocoes';
+import { alvosPocao, ativarForma } from './pocoes';
+import { aprenderReceita, receitasPocoes } from './receitas-pocao';
 import { aplicarEfeito } from '../combat/efeitos';
 import { excedeLimite } from '../combat/efeitos-fluxo';
 import { REGISTRO_EFEITOS, type EfeitoCanonico } from '../combat/registro-efeitos';
@@ -75,7 +76,7 @@ export function guardarItem(bolsa: Bolsa, item: Item, qtd: number, regras: Balan
 
 /** Consumíveis e livros empilham (marco 14: livros também; marco 18: chaves e materiais da forja também). */
 export function empilha(item: Item): boolean {
-  return item.tipo === 'consumivel' || item.tipo === 'livro' || item.tipo === 'chave' || item.tipo === 'material';
+  return item.tipo === 'consumivel' || item.tipo === 'receita' || item.tipo === 'livro' || item.tipo === 'chave' || item.tipo === 'material';
 }
 
 export function cabeNaMochila(bolsa: Bolsa, item: Item, qtd: number, regras: Balance['inventario'], ref: string | null = null): boolean {
@@ -184,6 +185,12 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     const entrada = bolsa.mochila[indice];
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
     if (!entrada || !item) return recusa('nao_encontrado');
+    if (item.tipo === 'receita' && item.pocaoEnsinada) {
+      if (!aprenderReceita(bolsa, item.pocaoEnsinada)) return recusa('receita_conhecida');
+      if (--entrada.qtd === 0) bolsa.mochila.splice(indice, 1);
+      saida.push({ t: 'receitaAprendida', tick, id: e.id, itemId: item.pocaoEnsinada });
+      return OK;
+    }
     // Marco 14: o livro ensina a habilidade (a do catálogo, ou a gerada guardada no `ref`) e some.
     if (item.tipo === 'livro') {
       const ensina = item.ensina ?? entrada.ref;

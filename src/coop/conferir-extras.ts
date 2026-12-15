@@ -3,6 +3,7 @@
 // vínculo, o companheiro do Aventureiro, as missões, o diário e as vitórias sobre os chefes. Cada um é conferido
 // contra o conteúdo (o save do aparelho não prova nada, §3.7) e só passa o que cabe. Puro.
 
+import { receitasPocoes } from '../progression/receitas-pocao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { levaRuna, idDoEncaixe } from '../combat/encaixe-runa';
 import { ehPonta } from '../combat/runas';
@@ -93,6 +94,11 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       if (conhece(k) && c) compreensao[k] = c;
     }
     if (Object.keys(compreensao).length) bolsa.compreensao = compreensao;
+  }
+  if (Array.isArray(b.receitasPocao)) {
+    const ids = new Set(b.receitasPocao);
+    const aprendidas = [...receitasPocoes.values()].filter((r) => !r.inicial && ids.has(r.itemId) && ctx.conteudo.itens.has(r.itemId));
+    if (aprendidas.length) bolsa.receitasPocao = aprendidas.map((r) => r.itemId);
   }
   if (Array.isArray(b.compreensaoAcelerada)) {
     const aceleradas = [...new Set(b.compreensaoAcelerada.filter((x): x is string => typeof x === 'string' && conhece(x)))];
