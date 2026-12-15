@@ -81,7 +81,7 @@ export interface PedidoDoMundo {
   criar?: { classeId: string; nome: string };
   bilhete?: string;
   instancia?: string | null;
-  /** 14/12/2026 (D-229): onde nascer ao entrar (`centro`, `vila` ou `acampamento:<região>`). */
+  /** 14/12/2026 (D-229): onde nascer ao entrar (`centro`, `vila`, `party` ou `acampamento:<região>`). */
   nascer?: string;
 }
 
@@ -106,6 +106,7 @@ export interface PersonagemDoMundo {
   nivel: number;
   vilaSalva: string;
   /** 14/12/2026: os acampamentos e o estado de cada um (servidores antigos não mandam). */
+  diferencaRelogioMs?: number;
   acampamentos?: import('../mundo/resumo-acampamentos').ResumoDoAcampamento[];
 }
 
@@ -113,8 +114,9 @@ export interface PersonagemDoMundo {
 export async function personagensDoMundo(url: string, token: string): Promise<PersonagemDoMundo[]> {
   const r = await fetch(`${url.replace(/^ws/, 'http')}/mundo/personagens`, { cache: 'no-store', headers: { authorization: `Bearer ${token}` } });
   if (!r.ok) throw new Error(r.status === 401 ? 'sem_conta' : `mundo: ${String(r.status)}`);
-  const corpo = (await r.json()) as { personagens?: unknown };
-  return Array.isArray(corpo.personagens) ? (corpo.personagens as PersonagemDoMundo[]) : [];
+  const corpo = (await r.json()) as { personagens?: unknown; agora?: number };
+  const diferencaRelogioMs = typeof corpo.agora === 'number' ? corpo.agora - Date.now() : 0;
+  return Array.isArray(corpo.personagens) ? (corpo.personagens as PersonagemDoMundo[]).map(p => ({ ...p, diferencaRelogioMs })) : [];
 }
 
 export async function excluirPersonagemDoMundo(url: string, token: string, slot: number, nome: string): Promise<void> {

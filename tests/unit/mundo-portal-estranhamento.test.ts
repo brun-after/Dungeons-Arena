@@ -70,7 +70,10 @@ describe('D-143: Portal temporário', () => {
     expect(r.inteiroChancePct).toBeLessThan(r.fragmentoChancePct / 10);
     expect(CONTEUDO.itens.get(PORTAL_TEMPORARIO)?.valorBase).toBe(2000);
     const receita = obter([...CONTEUDO.forja.values()].find((x) => x.saida.tipo === 'item' && x.saida.item === PORTAL_TEMPORARIO));
-    expect(receita.entrada).toEqual([{ item: 'fragmento_portal', qtd: 5 }]);
+    expect(r.fragmentoChancePct).toBe(5);
+    expect(r.fragmentosAcampamento).toBe(3);
+    expect(receita.ouro).toBe(0);
+    expect(receita.entrada).toEqual([{ item: 'fragmento_portal', qtd: r.fragmentosAcampamento }]);
   });
 });
 

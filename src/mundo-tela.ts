@@ -202,8 +202,11 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
       const resumo = document.createElement('p');
       resumo.className = 'resumo-slot';
       resumo.textContent = t('mundo.localDoPersonagem', { slot, vila: nomeDaVila(p.vilaSalva) });
-      const nascer = escolhaDeNascimento(p, reino, nomeDaVila);
-      const jogar = botao(t('mundo.jogar'), () => { void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(p.vilaSalva), slot, nascer: nascer.valor() }); });
+      const jogar = botao(t('mundo.jogar'), () => {
+        escolhaDeNascimento(p, reino, nomeDaVila, nascer => {
+          void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(p.vilaSalva), slot, nascer });
+        });
+      });
       jogar.setAttribute('aria-label', t('mundo.jogarRotulo', { nome: p.nome }));
       const excluir = botao(t('mundo.excluir'), () => {
         const d = dialogo(t('mundo.excluirTitulo', { nome: p.nome }));
@@ -239,7 +242,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
       excluir.setAttribute('aria-label', t('mundo.excluirTitulo', { nome: p.nome }));
       const acoes = document.createElement('div');
       acoes.className = 'acoes-slot';
-      acoes.append(nascer.elemento, jogar, excluir);
+      acoes.append(jogar, excluir);
       const ficha = document.createElement('details');
       ficha.className = 'mundo-ficha-selecionada';
       const abrirFicha = document.createElement('summary');

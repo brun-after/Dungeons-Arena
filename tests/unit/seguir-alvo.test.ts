@@ -1,3 +1,4 @@
+import { novoObjeto } from '../../src/world/objeto-novo';
 // Marco 26 (28/10/2026, D-121): seguir alvo — mantém o alvo no alcance do básico, segue dentro da folga, troca depois
 // do abate e cede ao direcional (o contrário cancela).
 
@@ -22,8 +23,8 @@ function obter<T>(v: T | undefined | null, nome: string): T {
   return v;
 }
 
-function cena(classeId: string, inimigos: [string, number, number][]) {
-  const ctx = contexto(faseDeTexto(SALA));
+function cena(classeId: string, inimigos: [string, number, number][], modo = 'campanha') {
+  const ctx = contexto(faseDeTexto(SALA), undefined, modo);
   const estado = criarEstado({ semente: 5, faseId: 'teste' });
   estado.entidades.push(criarJogador(obter(CONTEUDO.classes.get(classeId), classeId), 'j', 2, 5, BALANCE_PADRAO));
   const boneco = obter(CONTEUDO.presets.get('boneco'), 'boneco');
@@ -50,6 +51,49 @@ function alcanceDaClasse(classeId: string): number {
 }
 
 describe('seguir alvo (D-121)', () => {
+  it('o corredor rápido planeja o flanco livre e não invade o corpo do inimigo', () => {
+    const c = cena('guerreiro', [['b', 5, 5], ['obstaculo', 4, 5]]);
+    c.j().atributos.destreza = 100;
+    c.tick({ t: 'seguirAlvo', ligado: true }, { t: 'selecionarAlvo', alvo: 'b', travar: true });
+    const fim = [...c.j().waypoints, ...c.j().caminho].at(-1);
+    expect(fim?.x).toBe(4);
+    expect(Math.abs((fim?.y ?? 0) - 5)).toBe(1);
+    for (let i = 0; i < 80; i++) {
+      c.tick();
+      expect(Math.hypot(c.j().px - 5, c.j().py - 5)).toBeGreaterThan(0.85);
+    }
+    expect(c.j().x).toBe(4);
+  });
+
+  it('acompanha o alvo mais lento por várias células sem bater no corpo dele', () => {
+    const c = cena('guerreiro', [['b', 5, 5]]);
+    c.j().atributos.destreza = 100;
+    c.tick({ t: 'seguirAlvo', ligado: true }, { t: 'selecionarAlvo', alvo: 'b', travar: true });
+    const b = c.ent('b');
+    for (let i = 1; i <= 120; i++) {
+      b.px = 5 + 0.035 * i;
+      b.x = Math.round(b.px);
+      c.tick();
+      expect(b.px - c.j().px).toBeGreaterThan(0.85);
+    }
+    expect(c.j().px).toBeGreaterThan(7);
+    expect(c.j().alvoSelecionado).toBe('b');
+  });
+
+  it('na barreira ampliada da party pausa o básico e a perseguição, mas permite sair a pé', () => {
+    const c = cena('guerreiro', [['b', 4, 5]], 'mundo');
+    c.estado.objetos.push(novoObjeto('fogo', 'fogueira', 2, 2, { protecao: { circulo: false, selos: [], raio: 4 } }));
+    c.tick({ t: 'seguirAlvo', ligado: true }, { t: 'selecionarAlvo', alvo: 'b', travar: true });
+    const hp = c.ent('b').hp;
+    c.ticks(50);
+    expect(c.ent('b').hp).toBe(hp);
+    expect(c.j().seguindo).toBeUndefined();
+    expect(c.j().px).toBe(2);
+    c.tick({ t: 'mover', dir: 'S' });
+    c.ticks(10);
+    expect(c.j().py).toBeGreaterThan(5);
+  });
+
   it('as folgas: à distância 1/3 do alcance, corpo a corpo 100%; a troca em 1× e 4×', () => {
     const ctx = contexto(faseDeTexto(SALA));
     expect(limiteDeSeguir(ctx, 6, true)).toBeCloseTo(8, 1);

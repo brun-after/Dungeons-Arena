@@ -14,7 +14,8 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
-import { pararMovimento, planejarCaminho } from '../world/movimento';
+import { dentroDoAcampamento } from '../mundo/selos';
+import { celulaDeParada, distanciaDeSeguimento, pararMovimento, planejarCaminho } from '../world/movimento';
 import { alcanceDe, alvoAtual, autoAlvo, custoDaHabilidade, podePagar, recargaRestante } from './acao';
 import { celulaOcupada } from './geometria';
 import type { Habilidade } from './habilidades';
@@ -83,9 +84,34 @@ export function aoMovimentoManual(estado: EstadoJogo, e: Entidade, rumo: { dx: n
   e.seguirCanceladoDe = s.id;
 }
 
+/** Prefere o lado de aproximação. Se ele estiver ocupado ou isolado, tenta os flancos. */
+function aproximar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo: Entidade, saida: EventoSimulacao[]): boolean {
+  const cel = celulaOcupada(alvo);
+  const opcoes = [];
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    if (!dx && !dy) continue;
+    const x = cel.x + dx, y = cel.y + dy;
+    if (Math.hypot(x - alvo.px, y - alvo.py) < distanciaDeSeguimento(ctx)) continue;
+    opcoes.push({ x, y, custo: (x - e.px) ** 2 + (y - e.py) ** 2 });
+  }
+  const falhas: EventoSimulacao[] = [];
+  for (const p of opcoes.sort((a, b) => a.custo - b.custo)) {
+    if (estado.entidades.some(o => o !== e && vivo(o) && o.x === p.x && o.y === p.y)) continue;
+    if (!celulaDeParada(e, p.x, p.y, estado, ctx)) continue;
+    if (planejarCaminho(e, p, ctx, estado.tick, falhas)) return true;
+  }
+  if (falhas[0]) saida.push(falhas[0]);
+  return false;
+}
+
 export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
     if (!e.seguirAlvo || !vivo(e)) continue;
+    if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
+      if (e.seguindo?.andando) pararMovimento(e);
+      delete e.seguindo;
+      continue;
+    }
     const basico = alcanceDoBasico(estado, ctx, e);
     if (!basico) continue;
     const anterior = e.seguindo ? buscarEntidade(estado, e.seguindo.id) : undefined;
@@ -104,6 +130,7 @@ export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, 
       continue;
     }
     const cel = celulaOcupada(alvo);
+    if (e.seguindo?.andando && e.seguindo.id !== alvo.id) pararMovimento(e);
     const s = e.seguindo?.id === alvo.id ? e.seguindo : (e.seguindo = { id: alvo.id, x: cel.x, y: cel.y, andando: false });
     // O direcional manual tem a vez; e o alvo cancelado não é mais seguido.
     if (e.direcao !== 'parado' || e.seguirCanceladoDe === alvo.id) continue;
@@ -116,10 +143,15 @@ export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, 
       continue;
     }
     // Replaneja quando ainda não anda atrás dele ou quando ele se afastou do ponto planejado.
-    const moveu = Math.abs(cel.x - s.x) + Math.abs(cel.y - s.y) >= ctx.balance.ia.recalcularDistancia;
+    const moveu = cel.x !== s.x || cel.y !== s.y;
+    // Cercado ou isolado: não refaz até oito buscas de rota a cada tick.
+    if (!moveu && (s.novaBuscaTick ?? 0) > estado.tick) continue;
     if (s.andando && !moveu && (e.caminho.length > 0 || e.waypoints.length > 0)) continue;
     s.x = cel.x;
     s.y = cel.y;
-    s.andando = planejarCaminho(e, cel, ctx, estado.tick, saida);
+    if (s.andando) pararMovimento(e);
+    s.andando = aproximar(estado, ctx, e, alvo, saida);
+    if (s.andando) delete s.novaBuscaTick;
+    else s.novaBuscaTick = estado.tick + 5;
   }
 }

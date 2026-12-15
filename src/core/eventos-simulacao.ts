@@ -213,6 +213,7 @@ export type EventoSimulacao =
   | { t: 'estudoIniciado'; tick: number; id: EntidadeId; habilidadeId: string; totalTicks: number }
   /** Marco 50 (D-196): a transmutação consumiu as partes e a fusão começou a ser estudada. */
   | { t: 'receitaAprendida'; tick: number; id: EntidadeId; itemId: string }
+  | { t: 'portaisCriados'; tick: number; id: EntidadeId; qtd: number }
   | { t: 'pocaoPreparada'; tick: number; id: EntidadeId; itemId: string }
   | { t: 'fusaoFalhou'; tick: number; id: EntidadeId }
   | { t: 'fusaoCriada'; tick: number; id: EntidadeId; habilidadeId: string; partes: string[]; /** Marco 52 (D-198): o nível (3 comum, 1 o mais raro) e se melhorou a fusão da mesma fórmula. */ raridade: 1 | 2 | 3; melhorou: boolean }

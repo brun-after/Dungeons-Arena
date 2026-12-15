@@ -4,6 +4,9 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshSt
 import { AGULHA, atlasFlora, CASCA, FOLHA, PENDENTE } from './atlas-flora';
 
 type Sorteio = () => number;
+// Ramos pequenos ocupam poucos pixels. Mantenha a dobra apenas nos leques maiores.
+const RETO = [0, 1];
+const DOBRADO = [0, 0.5, 1];
 const VOLTA = Math.PI * 2;
 const ANGULO_AUREO = 2.399963;
 const cima = new Vector3(0, 1, 0);
@@ -30,7 +33,7 @@ class Ramos {
     this.uv.push((tipo % 2 + 0.02 + u * 0.96) / 2, (Math.floor(tipo / 2) + 0.02 + v * 0.96) / 2);
   }
 
-  madeira(inicio: Vector3, fim: Vector3, base: number, ponta: number, cor: Color, lados = 4): void {
+  madeira(inicio: Vector3, fim: Vector3, base: number, ponta: number, cor: Color, lados = 3): void {
     const eixo = fim.clone().sub(inicio).normalize();
     const x = new Vector3(1, 0, 0);
     if (Math.abs(eixo.x) > 0.9) x.copy(cima);
@@ -52,7 +55,7 @@ class Ramos {
     const lado = radial(a + Math.PI / 2, largura / 2, 0);
     const dir = radial(a, alcance, subida);
     const normal = radial(a, tipo === PENDENTE ? 0.6 : 0.28, 1).normalize();
-    for (const t of [0, 0.5, 1]) {
+    for (const t of (arco < 0.031 ? RETO : DOBRADO)) {
       const centro = origem.clone().addScaledVector(dir, t);
       if (t === 0.5) centro.y += arco;
       const tom = cor.clone().lerp(ponta, t);
@@ -149,7 +152,7 @@ export function flora(nome: Especie, r: Sorteio, sorteioAtlas: Sorteio): Mesh {
     const alcance = d * (1 - t ** (nome === 'carvalho' ? 3 : 1.65) * 0.86);
     const dobra = base.clone().add(radial(a, alcance * 0.52, 0.05 + r() * 0.08));
     const ponta = dobra.clone().add(radial(a + r() - 0.5, alcance * 0.48, (0.04 + r() * 0.11) * (1 - t)));
-    g.madeira(arbusto ? pe : base, dobra, espessura * (0.59 - t * 0.33), 0.012, casca, 5);
+    g.madeira(arbusto ? pe : base, dobra, espessura * (0.59 - t * 0.33), 0.012, casca, 4);
     g.madeira(dobra, ponta, 0.013, 0.005, casca);
     if (seca) {
       for (const lado of [-1, 1]) {

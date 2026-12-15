@@ -177,7 +177,7 @@ export const ptBR = {
   'item.receita_desconhecida': 'Encontre e aprenda a receita antes de preparar esta poção',
   'item.receita_conhecida': 'Você já conhece esta receita',
   'item.alvo_pocao': 'Sem alvo válido ao alcance e à vista',
-  'item.preparo_em_combate': 'Saia do combate para preparar poções',
+  'item.preparo_em_combate': 'Saia do combate para usar a bancada de preparo',
   'item.sem_efeito': 'Não teria efeito agora',
   'item.sem_pontos': 'Sem pontos para distribuir',
   'item.atributo_no_maximo': 'Atributo no máximo',

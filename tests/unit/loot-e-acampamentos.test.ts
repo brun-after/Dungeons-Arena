@@ -1,3 +1,4 @@
+import { criarPortais } from '../../src/progression/preparo-pocao';
 // 06/12/2026 (D-218): o filtro de loot, a lista de loots próximos, o prazo do drop de abate, o NPC aliado, o portal
 // visto só pelos aliados e o painel Acampamentos (a saúde, o ataque, a projeção e a ida por 3 fragmentos).
 import { describe, expect, it } from 'vitest';
@@ -10,11 +11,11 @@ import { abateDeNpc, ehNpcAliado, fatorDoNpcAliado } from '../../src/entities/np
 import { lerAcaoDoMundo } from '../../src/mundo/acoes';
 import type { AcampamentoDaFicha } from '../../src/mundo/acampamento-sala';
 import { fichaNova } from '../../src/mundo/ficha-mundo';
-import { gastarFragmentos, idaAoAcampamento, registrarGolpeNoAcampamento, resumoDoAcampamento } from '../../src/mundo/painel-acampamentos';
+import { gastarFragmentos, idaAoAcampamento, registrarGolpeNoAcampamento, resumoDoAcampamento, resumoDosAcampamentos } from '../../src/mundo/painel-acampamentos';
 import { PortaisTemporarios, sincronizarPortais } from '../../src/mundo/portais-temporarios';
 import { atingirDefesa, defenderAcampamento } from '../../src/mundo/saques';
 import { aliadoDoEscudo } from '../../src/mundo/selos';
-import { barracasNoChao } from '../../src/mundo/acampamento-party';
+import { barracasNoChao, definirAcesso } from '../../src/mundo/acampamento-party';
 import { novoObjeto } from '../../src/world/objeto-novo';
 import { entraNoFiltro, filtroPadrao, lerFiltroDeLoot, pegarLoot } from '../../src/progression/filtro-loot';
 import { coletarObjetos, largarItem } from '../../src/world/objetos';
@@ -151,11 +152,43 @@ describe('o painel Acampamentos (D-218)', () => {
     expect(resumoDoAcampamento(a, 30_000, ctx).atacado).toBe(false);
   });
 
+  it('a barraca acompanha a defesa do dono, mesmo com acampamento próprio na mesma região', () => {
+    const { ctx } = cena();
+    const reino = CONTEUDO.reinos.get('reino_central');
+    if (!reino) throw new Error('reino');
+    const eu = fichaNova(ctx, reino, 'mago', 'Lua', 'm');
+    const host = fichaNova(ctx, reino, 'mago', 'Sol', 'h');
+    if (!eu || !host) throw new Error('fichas');
+    const a = host.acampamento = acampamento();
+    eu.acampamento = { ...acampamento(), x: 2 };
+    eu.barraca = { dono: 'h', grupo: 'g', regiao: a.regiao, x: a.x, y: a.y };
+    const dono = { chave: 'h', nome: 'Sol' }, membro = { chave: 'm', nome: 'Lua' };
+    definirAcesso(a, 'g', dono, membro, 'bau');
+    atingirDefesa(a, undefined, 8, false, 500);
+    const ler = () => resumoDosAcampamentos(eu, 600, ctx, { ficha: host, jogador: 'AB12' });
+    expect(ler()[1]).toEqual({ ...resumoDoAcampamento(a, 600, ctx), barraca: true, dono: { jogador: 'AB12', personagem: 'Sol' } });
+    definirAcesso(a, 'g', dono, membro, 'nenhum');
+    expect(ler()).toHaveLength(1);
+  });
+
   it('o golpe sem perda também marca o ataque', () => {
     const { ctx } = cena();
     const a = acampamento();
     registrarGolpeNoAcampamento(a, 500, 0);
     expect(resumoDoAcampamento(a, 1000, ctx)).toMatchObject({ atacado: true, resisteMs: null });
+  });
+
+  it('cria um lote de portais com pilhas separadas e não perde fragmentos na recusa', () => {
+    const { ctx, estado, eu } = cena();
+    if (!eu.bolsa) throw new Error('bolsa');
+    eu.bolsa.mochila = [2, 5].map((qtd, i) => ({ invId: 'f' + String(i), itemId: 'fragmento_portal', qtd, ref: null }));
+    const eventos: EventoSimulacao[] = [];
+    const antes = structuredClone(eu.bolsa);
+    for (const n of [0, -1, 1.5, 3]) criarPortais(estado, eu, ctx, n, eventos);
+    expect(eu.bolsa).toEqual(antes);
+    criarPortais(estado, eu, ctx, 2, eventos);
+    expect(eventos.at(-1)).toMatchObject({ t: 'portaisCriados', qtd: 2 });
+    expect(eu.bolsa.mochila).toMatchObject([{ itemId: 'fragmento_portal', qtd: 1 }, { itemId: 'portal_temporario', qtd: 2 }]);
   });
 
   it('ir a um acampamento custa 3 fragmentos e não sai de dungeon', () => {

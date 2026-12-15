@@ -23,7 +23,8 @@ describe('flora do Mundo', () => {
       expect(material.alphaTest).toBeGreaterThan(0);
       const pos = geometria.getAttribute('position');
       expect(geometria.getAttribute('uv').count).toBe(pos.count);
-      expect(pos.count / 3, nome).toBeLessThan(1200);
+      expect(geometria.index, nome).toBeTruthy();
+      expect((geometria.index?.count ?? pos.count) / 3, nome).toBeLessThan(950);
       expect(Number.isFinite(geometria.boundingSphere?.radius)).toBe(true);
       geometria.computeBoundingBox();
       const assinatura = JSON.stringify(geometria.boundingBox);

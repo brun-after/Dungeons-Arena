@@ -27,7 +27,7 @@ import { andarNaTravessia, iniciarTravessia } from './escalar';
 import type { Celula, Dir8 } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import type { EstadoJogo } from '../core/estado';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { lentidaoPct, movimentoBloqueado } from '../combat/efeitos';
 import type { Mobilidade } from '../combat/habilidades';
@@ -396,6 +396,8 @@ export function velocidadeDeViagem(e: Entidade, estado: EstadoJogo, ctx: Context
 }
 
 /** O trecho do tick: segue os pontos ou a direção mantida. Devolve quanto andou (0 parado ou preso). */
+export const distanciaDeSeguimento = (ctx: ContextoSimulacao): number => 2 * ctx.balance.movimento.raioCorpo + 0.24;
+
 function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos): number {
   // 14/11/2026 (D-164): quem voa, salta ou desce a tirolesa passa por cima da água sem nadar.
   // D-223: o falcão do Druida passa por cima da água.
@@ -439,6 +441,25 @@ function andarNoTick(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, sa
       trecho = restante;
     } else {
       return total;
+    }
+    // O alvo pode se mover dentro da célula entre dois planos. Corta o trecho
+    // na interseção com o círculo de folga antes de acionar a colisão física.
+    if (wp && e.seguindo?.andando) {
+      const alvo = buscarEntidade(estado, e.seguindo.id);
+      if (alvo) {
+        const dx = alvo.px - e.px, dy = alvo.py - e.py;
+        const frente = dx * ux + dy * uy;
+        const lateral = dx * uy - dy * ux;
+        const margem = distanciaDeSeguimento(ctx);
+        if (frente > 0 && Math.abs(lateral) < margem) {
+          trecho = Math.min(trecho, frente - Math.sqrt(margem ** 2 - lateral ** 2));
+          if (trecho <= EPS) {
+            pararMovimento(e);
+            e.seguindo.andando = false;
+            return total;
+          }
+        }
+      }
     }
     // Quem anda olha para onde vai (Marco 24, D-097), salvo se está golpeando alguém.
     const olhar = e.acao ? null : direcaoDe(ux, uy);

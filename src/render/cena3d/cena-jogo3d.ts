@@ -16,6 +16,7 @@ import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
 import { criarLuz3d, type FonteDeLuz } from './luz3d';
 import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
+import { Portais3d } from './portais3d';
 import { Vivos3d } from './vivos3d';
 import { Placas3d } from './placas3d';
 import { areasDosCampos, ChaosElementais3d, type AreaNoChao3d } from './chao-elemental3d';
@@ -60,6 +61,7 @@ export interface CenaJogo3d {
   palco: Palco3d;
   /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
   vivos: Vivos3d;
+  portais: Portais3d;
   /** 12/12/2026: os monstros comuns do atlas, em placas no mundo 3D (placas3d.ts). */
   placas: Placas3d;
   quadro: (q: QuadroJogo3d) => void;
@@ -91,6 +93,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   palco.renderer.info.autoReset = false;
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
+  const portais = new Portais3d(palco.cena, altura);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const placas = new Placas3d(palco.cena, palco.camera, altura);
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
@@ -106,6 +109,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const corDoFundo = new THREE.Color();
   return {
     palco,
+    portais,
     vivos,
     placas,
     quadro: (q) => {
@@ -153,6 +157,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
+      portais.destruir();
       vivos.destruir();
       placas.destruir();
       chaos.destruir();

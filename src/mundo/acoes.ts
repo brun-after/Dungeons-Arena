@@ -25,7 +25,7 @@ export type AcaoDoMundo =
   | { a: 'acampar' }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
   | { a: 'acampamentos'; op: 'ver' }
-  | { a: 'acampamentos'; op: 'ir'; regiao: string }
+  | { a: 'acampamentos'; op: 'ir'; regiao: string; party?: true }
   /** 14/12/2026: `qtd` inscreve vários selos (ou reforços) de uma vez; o material sai da mochila e depois do baú. */
   | { a: 'manter'; recurso: string; qtd?: number }
   /** 04/12/2026: mexer na fila de selos pelo totem (a posição e o tipo que o jogador via). */
@@ -104,7 +104,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
       if (v.op === 'ver') return { a: 'acampamentos', op: 'ver' };
-      return v.op === 'ir' && id(v.regiao) ? { a: 'acampamentos', op: 'ir', regiao: v.regiao } : null;
+      return v.op === 'ir' && id(v.regiao) ? { a: 'acampamentos', op: 'ir', regiao: v.regiao, ...(v.party === true && { party: true as const }) } : null;
     case 'manter':
       if (!id(v.recurso)) return null;
       if (v.qtd === undefined) return { a: 'manter', recurso: v.recurso };

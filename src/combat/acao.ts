@@ -1,3 +1,4 @@
+import { dentroDoAcampamento } from '../mundo/selos';
 import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
 export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
@@ -674,6 +675,7 @@ export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, 
   if (estado.tick % Math.max(1, ticksDe(ctx.balance.combate.autoAtaqueMs)) !== 0) return;
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
     if (!ator.autoAtaque || !vivo(ator) || ator.acao || ator.canal || ator.miraChuva || nadando(ctx, ator)) continue;
+    if (ctx.modo.acampamento && dentroDoAcampamento(estado, ator)) continue;
     const hab = habilidadeDoAtor(ctx, ator, ator.ataqueBasico);
     if (!hab || motivoDoMovimento(ator) || recargaRestante(estado, ator.id, hab.id) > 0 || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) {
       continue;

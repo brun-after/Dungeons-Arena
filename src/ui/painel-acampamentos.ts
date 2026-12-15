@@ -47,31 +47,29 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto
 function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos): HTMLElement {
   const c = el('section', `cartao-acampamento${r.atacado ? ' atacado' : ''}`);
   c.append(el('h3', 'subtitulo-modal', `${o.nomeDaRegiao(r.regiao)} (${String(r.x)}, ${String(r.y)})`));
-  if (r.barraca) c.append(paragrafo(t('acampamentos.barraca')));
-  else {
-    const barra = el('div', 'saude-acampamento');
-    barra.setAttribute('role', 'meter');
-    barra.setAttribute('aria-valuemin', '0');
-    barra.setAttribute('aria-valuemax', '100');
-    barra.setAttribute('aria-valuenow', String(r.saudePct));
-    const cheio = el('span', 'saude-cheia');
-    cheio.style.width = `${String(Math.max(0, Math.min(100, r.saudePct)))}%`;
-    barra.append(cheio, el('span', 'saude-texto', t('acampamentos.saude', { pct: r.saudePct })));
-    const detalhes = [
-      t('acampamentos.circulo', { atual: r.circulo, max: r.circuloMax }),
-      r.selo ? t('acampamentos.selo', { nome: SELOS[r.selo.tipo].nome.split(' · ')[0] ?? r.selo.tipo, vida: r.selo.vida, max: r.selo.vidaMax }) : t('acampamentos.semSelo'),
-      t(r.aceso ? 'acampamentos.aceso' : 'acampamentos.apagado'),
-    ];
-    c.append(barra, paragrafo(detalhes.join(' · '), 'detalhe-acampamento'));
-    const estado = r.atacado ? (r.resisteMs === 0 ? t('acampamentos.caiu') : r.resisteMs !== null ? `${t('acampamentos.atacado')} · ${t('acampamentos.resiste', { tempo: tempoCurto(r.resisteMs) })}` : t('acampamentos.atacado')) : t('acampamentos.calmo');
-    const linha = paragrafo(estado, r.atacado ? 'alerta-acampamento' : 'detalhe-acampamento');
-    if (r.atacado) linha.setAttribute('role', 'alert');
-    c.append(linha);
-  }
+  if (r.dono) c.append(paragrafo(t('acampamentos.barraca', r.dono)));
+  const barra = el('div', 'saude-acampamento');
+  barra.setAttribute('role', 'meter');
+  barra.setAttribute('aria-valuemin', '0');
+  barra.setAttribute('aria-valuemax', '100');
+  barra.setAttribute('aria-valuenow', String(r.saudePct));
+  const cheio = el('span', 'saude-cheia');
+  cheio.style.width = `${String(Math.max(0, Math.min(100, r.saudePct)))}%`;
+  barra.append(cheio, el('span', 'saude-texto', t('acampamentos.saude', { pct: r.saudePct })));
+  const detalhes = [
+    t('acampamentos.circulo', { atual: r.circulo, max: r.circuloMax }),
+    r.selo ? t('acampamentos.selo', { nome: SELOS[r.selo.tipo].nome.split(' · ')[0] ?? r.selo.tipo, vida: r.selo.vida, max: r.selo.vidaMax }) : t('acampamentos.semSelo'),
+    t(r.aceso ? 'acampamentos.aceso' : 'acampamentos.apagado'),
+  ];
+  c.append(barra, paragrafo(detalhes.join(' · '), 'detalhe-acampamento'));
+  const estado = r.atacado ? (r.resisteMs === 0 ? t('acampamentos.caiu') : r.resisteMs !== null ? `${t('acampamentos.atacado')} · ${t('acampamentos.resiste', { tempo: tempoCurto(r.resisteMs) })}` : t('acampamentos.atacado')) : t('acampamentos.calmo');
+  const linha = paragrafo(estado, r.atacado ? 'alerta-acampamento' : 'detalhe-acampamento');
+  if (r.atacado) linha.setAttribute('role', 'alert');
+  c.append(linha);
   const tem = o.fragmentos();
   if (o.regiaoAqui() === r.regiao) c.append(paragrafo(t('acampamentos.aqui'), 'detalhe-acampamento'));
   else {
-    const ir = botao(t('acampamentos.ir', { n: o.custo }), () => { o.enviar({ a: 'acampamentos', op: 'ir', regiao: r.regiao }); }, tem < o.custo);
+    const ir = botao(t('acampamentos.ir', { n: o.custo }), () => { o.enviar({ a: 'acampamentos', op: 'ir', regiao: r.regiao, ...(r.barraca && { party: true }) }); }, tem < o.custo);
     ir.title = t('acampamentos.irDica', { tem });
     c.append(ir);
   }

@@ -63,47 +63,51 @@ const raridades: Record<string, string> = { comum: 'Comum', incomum: 'Incomum', 
 const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliados', hostil: 'Inimigo' };
 
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
-  let pocoes = false;
+  type Aba = 'Magias' | 'Poções' | 'Portais';
+  let aba: Aba = 'Magias';
+  let quantidade = 1;
   let filtro = '';
   let mostrar: '' | 'estoque' | 'preparo' = '';
-  let retorno: { texto: string; ok: boolean; pocao: boolean } | null = null;
-  let tentativa: 'fundir' | 'prepararPocao' | 'usarItem' | null = null;
+  let retorno: { texto: string; ok: boolean; aba: Aba } | null = null;
+  let tentativa: 'criarPortais' | 'fundir' | 'prepararPocao' | 'usarItem' | null = null;
   const acompanhar = (emitir: Emitir): Emitir => (cmd) => {
-    if (cmd.t === 'fundir' || cmd.t === 'prepararPocao' || cmd.t === 'usarItem') tentativa = cmd.t;
+    if (cmd.t === 'criarPortais' || cmd.t === 'fundir' || cmd.t === 'prepararPocao' || cmd.t === 'usarItem') tentativa = cmd.t;
     emitir(cmd);
   };
-  function resultado(id: string, texto: string, ok: boolean, pocao: boolean) {
+  function resultado(id: string, texto: string, ok: boolean, destino: Aba) {
     if (jogador()?.id !== id) return;
     tentativa = null;
-    retorno = { texto, ok, pocao };
+    retorno = { texto, ok, aba: destino };
     atualizar();
   }
-  bus?.on('receitaAprendida', (e) => { resultado(e.id, 'Receita aprendida · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, true); });
-  bus?.on('pocaoPreparada', (e) => { resultado(e.id, 'Preparada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' ×1 na mochila', true, true); });
+  bus?.on('receitaAprendida', (e) => { resultado(e.id, 'Receita aprendida · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, 'Poções'); });
+  bus?.on('portaisCriados', e => { resultado(e.id, 'Portal temporário ×' + String(e.qtd) + ' na mochila', true, 'Portais'); });
+  bus?.on('pocaoPreparada', (e) => { resultado(e.id, 'Preparada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId) + ' ×1 na mochila', true, 'Poções'); });
   bus?.on('usouItem', (e) => {
-    if (tentativa === 'usarItem') resultado(e.id, 'Usada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, true);
+    if (tentativa === 'usarItem') resultado(e.id, 'Usada · ' + (ctx.conteudo.itens.get(e.itemId)?.nome ?? e.itemId), true, 'Poções');
   });
-  bus?.on('itemRecusado', (e) => { if (tentativa === 'prepararPocao' || tentativa === 'usarItem') resultado(e.id, t(`item.${e.motivo}` as const), false, true); });
-  bus?.on('fusaoCriada', (e) => { resultado(e.id, 'Fusão concluída · Nível ' + String(e.raridade) + (e.melhorou ? ' · Estudo iniciado' : ' · Sem melhoria. A magia anterior foi mantida.'), true, false); });
-  bus?.on('fusaoFalhou', (e) => { resultado(e.id, 'A fusão falhou. As partes e runas foram consumidas. O material foi preservado.', false, false); });
-  bus?.on('habilidadeRecusada', (e) => { if (tentativa === 'fundir') resultado(e.id, t(`habilidades.motivo.${e.motivo}` as ChaveTexto, { nivel: '?' }), false, false); });
+  bus?.on('itemRecusado', (e) => { if (tentativa === 'criarPortais' || tentativa === 'prepararPocao' || tentativa === 'usarItem') resultado(e.id, t(`item.${e.motivo}` as const), false, tentativa === 'criarPortais' ? 'Portais' : 'Poções'); });
+  bus?.on('fusaoCriada', (e) => { resultado(e.id, 'Fusão concluída · Nível ' + String(e.raridade) + (e.melhorou ? ' · Estudo iniciado' : ' · Sem melhoria. A magia anterior foi mantida.'), true, 'Magias'); });
+  bus?.on('fusaoFalhou', (e) => { resultado(e.id, 'A fusão falhou. As partes e runas foram consumidas. O material foi preservado.', false, 'Magias'); });
+  bus?.on('habilidadeRecusada', (e) => { if (tentativa === 'fundir') resultado(e.id, t(`habilidades.motivo.${e.motivo}` as ChaveTexto, { nivel: '?' }), false, 'Magias'); });
 
   function cabecalho(pai: HTMLElement) {
     const barra = el('div', 'escolha-alquimia');
-    for (const [nome, modo] of [['Magias', false], ['Poções', true]] as const) {
-      const b = botao(nome, () => { pocoes = modo; pai.scrollTop = 0; atualizar(); });
-      b.setAttribute('aria-pressed', String(modo === pocoes));
+    for (const nome of ['Magias', 'Poções', 'Portais'] as const) {
+      if (nome === 'Portais' && ctx.modo.id !== 'mundo') continue;
+      const b = botao(nome, () => { aba = nome; pai.scrollTop = 0; atualizar(); });
+      b.setAttribute('aria-pressed', String(nome === aba));
       barra.append(b);
     }
     const msg = el('div', 'resultado-alquimia');
     msg.setAttribute('role', 'status');
-    if (retorno && retorno.pocao === pocoes) {
+    if (retorno && retorno.aba === aba) {
       msg.classList.add(retorno.ok ? 'sucesso' : 'falha');
       msg.append(icone(retorno.ok ? 'ok' : 'aviso', 'icone-resultado-alquimia'), retorno.texto);
-    } else msg.textContent = pocoes ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
+    } else msg.textContent = aba === 'Portais' ? 'Combine fragmentos fora de combate.' : aba === 'Poções' ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
     barra.append(msg);
     pai.append(barra);
-    return pocoes;
+    return aba;
   }
 
   function listar(pai: HTMLElement, j: Entidade, preparar: Emitir, usar: Emitir) {
@@ -175,11 +179,49 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     }
     if (!lista.childElementCount) lista.append(el('p', 'detalhe-item', mostrar === 'estoque' ? 'Nenhum frasco na mochila para este filtro.' : 'Nenhuma receita disponível com estes filtros.'));
   }
+  function portais(pai: HTMLElement, j: Entidade, emitir: Emitir) {
+    const contar = (id: string) => j.bolsa?.mochila.reduce((n, i) => n + (i.itemId === id && i.ref === null ? i.qtd : 0), 0) ?? 0;
+    const tem = contar('fragmento_portal');
+    const { fragmentosAcampamento: custo, duracaoS } = ctx.balance.mundo.portalTemporario;
+    const max = Math.min(1000, Math.floor(tem / custo));
+    quantidade = Math.min(quantidade, Math.max(1, max));
+    const card = el('article', 'receita-pocao receita-portal');
+    const titulo = el('h4', '', 'Portal temporário');
+    titulo.prepend(iconeDoItem('teleporte', ctx.conteudo.itens.get('portal_temporario')));
+    const pedras = el('div', 'pedras-portal');
+    for (let i = 0; i < custo; i++) {
+      const pedra = iconeDoItem('runa', ctx.conteudo.itens.get('fragmento_portal'));
+      if (i >= tem) pedra.classList.add('ausente');
+      pedras.append(pedra);
+    }
+    const ajustar = (n: number) => { quantidade = n; retorno = null; atualizar(); };
+    const menos = botao('−', () => { ajustar(quantidade - 1); });
+    const mais = botao('+', () => { ajustar(quantidade + 1); });
+    const todos = botao('Máximo', () => { ajustar(max); });
+    menos.setAttribute('aria-label', 'Diminuir quantidade');
+    mais.setAttribute('aria-label', 'Aumentar quantidade');
+    menos.disabled = quantidade <= 1;
+    mais.disabled = todos.disabled = quantidade >= max;
+    const lote = el('div', 'lote-portal');
+    lote.append(menos, el('strong', '', String(quantidade)), mais, todos);
+    const criar = botao(max ? 'Criar ×' + String(quantidade) + ' · Usar ' + String(custo * quantidade) + ' fragmentos' :
+      custo - tem === 1 ? 'Falta 1 fragmento' : 'Faltam ' + String(custo - tem) + ' fragmentos', () => {
+      criar.disabled = true;
+      acompanhar(emitir)({ t: 'criarPortais', qtd: quantidade });
+    });
+    criar.disabled = max === 0;
+    card.append(titulo, el('small', '', 'Fragmentos disponíveis · ' + String(tem) + '  |  Portais na mochila · ' + String(contar('portal_temporario'))),
+      pedras, el('strong', '', String(custo) + ' fragmentos por portal'),
+      el('p', '', 'Abra pela mochila e escolha no mapa uma região descoberta. Você e sua party podem atravessar por ' + String(duracaoS) + ' s. Não abre em dungeons.'),
+      lote, criar, el('p', '', 'Só quer voltar à barraca? Viaje direto pelo painel Acampamentos pelo mesmo custo em fragmentos.'));
+    pai.append(card);
+  }
+
 
   function abrirPocoes() {
-    pocoes = true;
+    aba = 'Poções';
     mostrar = '';
     filtro = '';
   }
-  return { cabecalho, listar, acompanhar, abrirPocoes, emPocoes: () => pocoes, limpar: () => { retorno = null; tentativa = null; } };
+  return { cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
 }

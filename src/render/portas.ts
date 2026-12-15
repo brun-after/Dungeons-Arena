@@ -43,6 +43,7 @@ function tingir(cor: number, k: number): number {
 }
 
 export interface OpcoesPortas {
+  portais3d?: import('./cena3d/portais3d').Portais3d | null;
   emPe?: OpcoesEmPe | null;
   /** O tema de destino da saída e do retorno, e o desta fase (o portal neutro usa a paleta dela). */
   destinos?: { saida: Tema | null; retorno: Tema | null; aqui: Tema | null };
@@ -99,6 +100,10 @@ export class CamadaPortas {
       lista.push({ x: s.x, y: s.y, par: false, trancado: trancada, desenho: { ...this.estiloDe(d?.saida ?? null), tMs, aceso: !trancada } });
     }
     for (const o of estado.objetos) {
+      if (this.o.portais3d && (o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) {
+        const cor = o.tipo === 'portal_temporario' ? 0x5ce1ff : 0xc77dff;
+        lista.push({ x: o.x, y: o.y, par: false, trancado: false, desenho: { estilo: 'psiquico', cor, tMs, aceso: true } });
+      }
       if (o.tipo !== 'saida') continue;
       const naJanela = estado.tick < o.abertoTick + this.ticksJanela;
       lista.push({ x: o.x, y: o.y, par: false, trancado: false, desenho: { estilo: this.estiloDe(d?.saida ?? null).estilo, cor: COR_CHEFE, tMs: naJanela ? tMs : 0, aceso: true } });
@@ -114,6 +119,7 @@ export class CamadaPortas {
     const vistas = new Set<string>();
     const pulso = movimentoReduzido ? 1 : (Math.sin(agoraMs / 220) + 1) / 2;
     const portais = this.portaisDoQuadro(estado, tMs);
+    this.o.portais3d?.quadro(portais);
     for (const p of portais) {
       const cx = (p.x + 0.5) * P;
       const cy = (p.y + 0.5) * P;
@@ -125,6 +131,7 @@ export class CamadaPortas {
         if (p.trancado) trancas(g, cx, cy, false);
         continue;
       }
+      if (this.o.portais3d && !p.trancado) continue;
       const chave = `${p.x},${p.y}`;
       vistas.add(chave);
       let alta = this.altas.get(chave);
@@ -138,6 +145,10 @@ export class CamadaPortas {
       alta.position.set(pt.x, pt.y);
       alta.zIndex = pt.z;
       alta.clear();
+      if (this.o.portais3d) {
+        trancas(alta, 0, -10, true);
+        continue;
+      }
       if (p.par) {
         // O portal interno de pé: um vórtice oval flutuando sobre o anel, sem moldura.
         alta.ellipse(0, 0, 14, 5).fill({ color: 0x000000, alpha: 0.25 });

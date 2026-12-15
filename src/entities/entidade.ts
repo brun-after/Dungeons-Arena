@@ -420,7 +420,7 @@ export interface Entidade {
   /** 06/11/2026: a skin escolhida (entities/skins.ts, comando `skin`); ausente ou null = o visual do equipamento. */
   skin?: string | null;
   /** O alvo que a automação segue, a célula onde o caminho foi planejado e se ela está andando atrás dele. */
-  seguindo?: { id: EntidadeId; x: number; y: number; andando: boolean };
+  seguindo?: { id: EntidadeId; x: number; y: number; andando: boolean; novaBuscaTick?: number };
   /** O alvo cuja automação o direcional cancelou (até outro ser escolhido). */
   seguirCanceladoDe?: EntidadeId;
   invisivelAteTick: number;

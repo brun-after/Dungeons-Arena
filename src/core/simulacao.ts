@@ -48,7 +48,7 @@ import { mochilaFechada, soltarItem } from '../progression/soltar-item';
 import { definirFiltroDeLoot, pegarLoot } from '../progression/filtro-loot';
 import { processarMortes } from '../progression/morte';
 import { regenerarRecursos } from '../progression/recursos';
-import { definirDirecao, moverEntidades, planejarIrPara, rumoDe } from '../world/movimento';
+import { definirDirecao, moverEntidades, pararMovimento, planejarIrPara, rumoDe } from '../world/movimento';
 import { aoMovimentoManual, processarSeguirAlvo } from '../combat/seguir-alvo';
 import { aoMoverAMaoNoCirculo, processarRumoAoCirculo } from '../combat/circulos/rumo';
 import { fecharLoja, interagir, processarInteracoes } from '../world/interacao';
@@ -69,7 +69,7 @@ import { coletarObjetos, expirarDrops } from '../world/objetos';
 import { processarPortas } from '../world/portas';
 import { processarSpawner } from '../world/spawner';
 import { escolherRuna } from '../combat/runas';
-import { prepararPocao } from '../progression/preparo-pocao';
+import { criarPortais, prepararPocao } from '../progression/preparo-pocao';
 import { fundir } from '../progression/alquimia';
 import type { ComandoDoTick } from './comandos';
 import type { ContextoSimulacao } from './contexto';
@@ -226,7 +226,10 @@ function aplicarComandos(
         break;
       case 'seguirAlvo':
         ator.seguirAlvo = cmd.ligado;
-        if (!cmd.ligado) delete ator.seguindo;
+        if (!cmd.ligado) {
+          if (ator.seguindo?.andando) pararMovimento(ator);
+          delete ator.seguindo;
+        }
         break;
       case 'skin': {
         // 06/11/2026: só visual. A skin precisa existir e ser da classe do personagem; senão volta ao equipamento.
@@ -252,6 +255,9 @@ function aplicarComandos(
         break;
       case 'usarItem':
         usarItem(estado, ator, ctx, cmd.invId, saida, cmd.alvo);
+        break;
+      case 'criarPortais':
+        criarPortais(estado, ator, ctx, cmd.qtd, saida);
         break;
       case 'prepararPocao':
         prepararPocao(estado, ator, ctx, cmd.itemId, saida);
