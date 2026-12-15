@@ -80,7 +80,7 @@ export function blocoDeAcampamentos(lista: readonly ResumoDoAcampamento[] | unde
 export function escolhaDeNascimento(
   p: { nome: string; vilaSalva: string; diferencaRelogioMs?: number; acampamentos?: readonly ResumoDoAcampamento[] },
   reino: Reino,
-  nomeDaRegiao: (id: string) => string,
+  nomeDaVila: (id: string) => string,
   escolher: (destino: string) => void,
   agora = Date.now() + (p.diferencaRelogioMs ?? 0),
 ): void {
@@ -109,14 +109,14 @@ export function escolhaDeNascimento(
     const fechada = fechadas.includes(id);
     destino(central ? 'centro' : 'vila', central ? 'centro' : 'vila',
       central ? 'Cidade central' + (p.vilaSalva === id ? ' · Último save' : '') : 'Última vila salva',
-      nomeDaRegiao(id), fechada ? 'Portões fechados hoje' : 'Portões abertos',
+      nomeDaVila(id), fechada ? 'Portões fechados hoje' : 'Portões abertos',
       fechada ? 'Você chega do lado de fora, junto ao portão sul.' : 'Você chega perto da pedra de salvamento, dentro da cidade.', fechada);
   }
   cidade(reino.inicio, true);
   if (p.vilaSalva !== reino.inicio) cidade(p.vilaSalva, false);
   for (const a of p.acampamentos ?? []) {
     const card = destino(a.dono ? 'party' : 'acampamento:' + a.regiao, 'camp',
-      a.dono ? 'Acampamento da party' : 'Seu acampamento', nomeDaRegiao(a.regiao),
+      a.dono ? 'Acampamento da party' : 'Seu acampamento', reino.regioes.find(r => r.id === a.regiao)?.nome ?? a.regiao,
       t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado'),
       (a.dono ? 'Jogador #' + a.dono.jogador + ' · ' + a.dono.personagem + ' · ' : '') +
       prazoDoAcampamento(a), !a.fogoAceso);
