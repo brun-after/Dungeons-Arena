@@ -80,6 +80,63 @@ function dupla(regras: RegrasDesafio, moitas = false) {
 }
 
 describe('desafios da party', () => {
+  it.each<RegrasDesafio>([
+    { modo: 'baus', total: 3, meta: 1 }, { modo: 'caca', preset: 'goblin' }, { modo: 'duelo' },
+    { modo: 'npc' }, { modo: 'acampamento' },
+  ])('em $modo os monstros da região atacam e renascem sem afetar a sala original', regras => {
+    const s = nova(), a = entrar(s, 'Ana'), b = entrar(s, 'Bia');
+    const goblin = (id: string, x: number) => criarInimigo(valor(CONTEUDO.presets.get('goblin')), id, x, 30, s.ctx.balance);
+    const local = goblin('local', 30);
+    s.estado.entidades.push(local, goblin('vizinho', 82));
+    s.estado.respawns.push({ id: 'pendente', x: 40, y: 35, preset: 'goblin', nivel: 2, habilidades: [], noTick: 2, geracao: 1, abates: 1 });
+    a.acao({ op: 'convidar', convidados: [b.id], regras });
+    b.responder('aceitar');
+    const campo = valor(s.partida(a.id)), monstro = valor(buscarEntidade(campo, local.id));
+    expect(monstro).not.toBe(local);
+    expect(monstro).toMatchObject({ x: local.x, y: local.y, hp: local.hp, nivel: local.nivel });
+    expect(buscarEntidade(campo, 'vizinho')).toBeUndefined();
+    expect(podeFerir(monstro, a.e(), s.ctx.modo)).toBe(true);
+    s.rodar(4);
+    expect(buscarEntidade(campo, 'pendente')).toMatchObject({ nivel: 2 });
+    expect(monstro.ia).toBeTruthy();
+    derrubar(monstro, a.e(), campo.tick);
+    s.rodar();
+    expect(local.hp).toBe(local.hpMax);
+    expect(a.placar()?.fase).toBe('jogando');
+    if (regras.modo === 'baus' || regras.modo === 'caca' || regras.modo === 'duelo') {
+      expect(a.placar()?.membros[0]?.pontos).toBe(0);
+    }
+    const volta = valor(campo.respawns.find(r => r.id === local.id));
+    volta.noTick = campo.tick;
+    s.rodar();
+    expect(buscarEntidade(campo, local.id)).toMatchObject({ geracao: 1 });
+    if (regras.modo === 'caca') expect(buscarEntidade(valor(s.partida(b.id)), local.id)?.geracao).toBe(0);
+  });
+
+  it('os goblins da região não consomem vagas na onda nem renascem no lugar dos invasores', () => {
+    const s = nova(), a = entrar(s, 'Ana'), b = entrar(s, 'Bia');
+    for (let i = 0; i < s.ctx.balance.mundo.desafios.invasoresMax; i++) {
+      s.estado.entidades.push(criarInimigo(valor(CONTEUDO.presets.get('goblin')), 'local-' + String(i), i + 2, 10, s.ctx.balance));
+    }
+    a.acao({ op: 'convidar', convidados: [b.id], regras: { modo: 'acampamento' } });
+    b.responder('aceitar');
+    const campo = valor(s.partida(a.id)), onda = campo.entidades.filter(e => e.id.includes('-onda-'));
+    expect(onda).toHaveLength(2);
+    const invasor = valor(onda[0]);
+    derrubar(invasor, a.e(), campo.tick);
+    s.rodar();
+    expect(campo.respawns.some(r => r.id === invasor.id)).toBe(false);
+  });
+
+  it('a caça aos baús termina em derrota se os inimigos eliminarem todos', () => {
+    const { s, a, b } = dupla({ modo: 'baus', meta: 1, total: 3 });
+    a.e().hp = b.e().hp = 0;
+    s.rodar();
+    expect(a.placar()?.fim).toBe('derrota');
+    expect(a.original.hp).toBeGreaterThan(0);
+    expect(s.partida(b.id)).toBeUndefined();
+  });
+
   it('a invocação pontua pelo dono e nunca vira uma vítima válida', () => {
     const { s, a, b } = dupla({ modo: 'abates', meta: 2 });
     const servo = criarInimigo(valor(CONTEUDO.presets.get('goblin')), 'servo', 30, 32, s.ctx.balance);

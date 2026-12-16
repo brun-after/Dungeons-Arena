@@ -26,7 +26,12 @@ const SEMPRE_ACORDADOS: ReadonlySet<string> = new Set(['tumulo']);
 export class Hibernacao {
   private readonly blocos = new Map<number, Bloco>();
 
-  constructor(private readonly regras: Regras) {}
+  constructor(private readonly regras: Regras, private readonly prefixoAtivo?: string) {}
+
+  /** Uma partida pode copiar os monstros da região sem acordar o atlas compartilhado. */
+  populacoes(): Iterable<Pick<Bloco, 'entidades' | 'respawns'>> {
+    return this.blocos.values();
+  }
 
   /** Quantos estão dormindo (para as métricas e os testes). */
   dormindo(): { entidades: number; objetos: number; respawns: number } {
@@ -84,14 +89,16 @@ export class Hibernacao {
     const longe = (p: { x: number; y: number }) => jogadores.every((j) => Math.max(Math.abs(j.x - p.x), Math.abs(j.y - p.y)) > raioDormir);
     const ficam: Entidade[] = [];
     for (const e of estado.entidades) {
-      const dorme = !e.id.startsWith('encontro-') && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
+      const objetivo = this.prefixoAtivo && e.id.startsWith(this.prefixoAtivo);
+      const dorme = !objetivo && !e.id.startsWith('encontro-') && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
       if (dorme) this.bloco(e.x, e.y).entidades.push(e);
       else ficam.push(e);
     }
     estado.entidades = ficam;
     const objetos: ObjetoNoMundo[] = [];
     for (const o of estado.objetos) {
-      if (!o.objetoId.startsWith('encontro_') && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
+      const objetivo = this.prefixoAtivo && o.objetoId.startsWith(this.prefixoAtivo);
+      if (!objetivo && !o.objetoId.startsWith('encontro_') && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);
     }
     estado.objetos = objetos;

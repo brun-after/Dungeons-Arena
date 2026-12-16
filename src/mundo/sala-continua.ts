@@ -55,6 +55,10 @@ export class SalaMundoContinuo extends SalaMundo {
     return this.hibernacao.dormindo();
   }
 
+  protected override populacoesAdormecidas() {
+    return this.hibernacao.populacoes();
+  }
+
   /** O PvP e o loot de cada zona no modo (o loot com a lua sangrenta da zona, se houver). */
   private aplicarRegrasDasZonas(): void {
     const zonas = regrasDasZonas(this.reino, this.mundo.zonas, (id) => this.eventos.get(id)?.evento === 'lua_sangrenta', this.ctx.balance.mundo.eventos.luaLootPct);

@@ -1,6 +1,6 @@
 # Desafios da Party
 
-Versão 1.0 · 16/12/2026
+Versão 1.1 · 16/12/2026
 
 No Mundo, abra **Jornada → Party**. Você pode criar uma party, entrar por código e conferir a vida, o nível e a posição de cada companheiro. O painel consulta a sala a cada segundo enquanto está aberto. As coordenadas são locais à região ou ao interior.
 
@@ -24,6 +24,8 @@ Os jogadores precisam estar vivos na mesma região aberta e no mesmo canal para 
 Nas duas provas de abate, o jogo continua no Mundo normal, com suas recompensas e riscos. A pontuação vai para quem deu o último golpe ou para o dono da invocação. A partilha de XP da party não duplica pontos. O servidor verifica as posições do jogador e do inimigo derrotado. Pontuações iguais no encerramento dão empate.
 
 Nas outras modalidades, terminem o combate, a interação ou a troca antes de entrar. A sala usa cópias temporárias dos personagens, com vida e mana cheias. Ao sair, cada um volta ao local de partida com sua ficha original. A fogueira é temporária e as defesas não gastam materiais da mochila. As criaturas, os baús, os efeitos e o placar de uma partida privada não vão para os espectadores. Na caça, cada participante só recebe sua presa.
+
+Os monstros da região continuam presentes em todas as modalidades. Nas partidas privadas, eles podem perseguir e derrubar os jogadores, e renascem dentro da própria partida. As ondas de defesa se somam aos monstros locais. Na caça aos baús, só abrir um baú dá ponto. Se todos caírem antes de concluir a busca, a partida termina em derrota. Em **Encontre e mate**, abater outra criatura da mesma espécie não vale como matar o alvo.
 
 ## Implementação
 

@@ -150,13 +150,28 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
 
   function placar(p: PlacarDesafio, painel: HTMLElement, completo: boolean) {
     const eu = p.membros.find(m => m.id === id()), autor = p.membros[0];
-    const responder = (op: 'sair' | 'aceitar' | 'renovar') => { o.enviar({ a: 'desafio', id: p.id, op }); };
     const convite = p.fase === 'convite';
+    // A contagem muda a cada segundo. Manter os botões montados preserva o toque e o foco.
+    const chave = [p.id, p.fase, eu?.aceitou, p.defesa?.perto].join('/');
+    let dados = painel.querySelector<HTMLElement>('.party-resumo');
+    if (!dados || dados.dataset.chave !== chave) {
+      dados = bloco('party-resumo');
+      dados.dataset.chave = chave;
+      const responder = (op: 'sair' | 'aceitar' | 'renovar') => { o.enviar({ a: 'desafio', id: p.id, op }); };
+      const acoes = linhaDeAcoes();
+      if (p.defesa && p.regras.modo === 'acampamento') {
+        const perto = p.defesa.perto;
+        acoes.append(botao(t(perto ? 'party.renovar' : 'party.renovarPerto'), () => { responder('renovar'); }, !perto, 'botao-cabecalho'));
+      }
+      if (convite && !eu?.aceitou) acoes.append(acao(t('party.aceitar'), () => { responder('aceitar'); }));
+      acoes.append(acao(t(convite ? eu?.aceitou ? 'party.cancelar' : 'party.recusar' : 'party.encerrar'), () => { responder('sair'); }));
+      painel.replaceChildren(dados, acoes);
+    }
     const nome = resumo(p) + (p.segundos !== undefined ? ' · ' + tempoCurto(p.segundos * 1000) : '');
-    painel.replaceChildren(subtitulo(nome));
+    dados.replaceChildren(subtitulo(nome));
     if (convite) {
-      painel.append(texto(eu?.aceitou ? t('party.aguardando') : t('party.convite', { nome: autor?.nome ?? '' })));
-      if (completo) painel.append(paragrafo(explicacao(p.regras.modo)), paragrafo(t(isolado(p.regras) ? 'party.privado' : 'party.publico')));
+      dados.append(texto(eu?.aceitou ? t('party.aguardando') : t('party.convite', { nome: autor?.nome ?? '' })));
+      if (completo) dados.append(paragrafo(explicacao(p.regras.modo)), paragrafo(t(isolado(p.regras) ? 'party.privado' : 'party.publico')));
     }
     const pontos = bloco('party-pontos');
     for (const m of p.membros) {
@@ -168,7 +183,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
       if (m === eu) item.className = 'eu';
       pontos.append(item);
     }
-    painel.append(pontos);
+    dados.append(pontos);
     if (p.pista) {
       const { dx, dy } = p.pista;
       const origem = { x: 0, y: 0 }, destino = { x: dx, y: dy };
@@ -179,18 +194,13 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
         seta.style.transform = `rotate(${rumoNaTela(origem, destino)}rad)`;
         pista.prepend(seta, ' ');
       }
-      painel.append(pista);
+      dados.append(pista);
     }
-    const acoes = linhaDeAcoes();
     const a = p.defesa;
     if (a) {
       const estado = p.regras.modo === 'npc' ? t(a.movel ? 'party.movel' : 'party.parado') : t('party.escudo', { s: a.escudoS });
-      painel.append(texto([t('party.onda', { n: a.onda }), t('party.vida', { hp: Math.ceil(a.hp), max: a.max }), estado].join(' · ')));
-      if (p.regras.modo === 'acampamento') acoes.append(botao(t(a.perto ? 'party.renovar' : 'party.renovarPerto'), () => { responder('renovar'); }, !a.perto, 'botao-cabecalho'));
+      dados.append(texto([t('party.onda', { n: a.onda }), t('party.vida', { hp: Math.ceil(a.hp), max: a.max }), estado].join(' · ')));
     }
-    if (convite && !eu?.aceitou) acoes.append(acao(t('party.aceitar'), () => { responder('aceitar'); }));
-    acoes.append(acao(t(convite ? eu?.aceitou ? 'party.cancelar' : 'party.recusar' : 'party.encerrar'), () => { responder('sair'); }));
-    painel.append(acoes);
   }
 
   function montar() {

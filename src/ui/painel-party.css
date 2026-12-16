@@ -25,6 +25,7 @@ dialog.modal.painel-party { width: min(40rem, 96vw); }
   max-width: min(88vw, 28rem); max-height: 45dvh; overflow-y: auto; color: #ffe9c7; background: #1b100bed;
   font-size: .84rem; pointer-events: auto; text-align: center; box-shadow: 0 3px 15px #0006;
 }
+.party-resumo { display: contents; }
 .party-pontos { display: flex; flex-wrap: wrap; gap: .35rem .8rem; justify-content: center; overflow-wrap: anywhere; }
 .party-pontos [data-time=A] { color: #96d7ff; }
 .party-pontos [data-time=B] { color: #ffab87; }
