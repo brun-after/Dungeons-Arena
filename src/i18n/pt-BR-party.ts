@@ -10,7 +10,7 @@ export const textosParty = {
   'party.solo': 'Compartilhe o código com seus companheiros ou convide pelo painel social.',
   'party.novo': 'Novo desafio',
   'party.regras': 'Marque quem vai jogar. Todos precisam aceitar e ficar na mesma região e canal. Sair da região encerra a partida.',
-  'party.privado': 'Partida privada. No fim, você volta ao ponto de partida com a ficha e os itens originais.',
+  'party.privado': 'Partida privada com os monstros da região. No fim, você volta ao ponto de partida com a ficha e os itens originais.',
   'party.publico': 'Valem os inimigos do Mundo abatidos por você ou sua invocação. As regras normais de morte continuam valendo.',
   'party.modo.abates': 'Corrida de abates',
   'party.modo.tempo': 'Contra o relógio',

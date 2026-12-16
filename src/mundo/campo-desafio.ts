@@ -4,7 +4,7 @@ import { aplicarEfeito } from '../combat/efeitos';
 import { construirEfeito } from '../combat/registro-efeitos';
 import type { Celula, ComandoDoTick } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
-import { buscarEntidade, criarEstado, type EstadoJogo, type ObjetoNoMundo } from '../core/estado';
+import { buscarEntidade, criarEstado, type EstadoJogo, type ObjetoNoMundo, type RespawnPendente } from '../core/estado';
 import { escolher, hashTexto, inteiro } from '../core/rng';
 import { simular, type EventoSimulacao } from '../core/simulacao';
 import { ticksDe } from '../core/tempo';
@@ -19,6 +19,9 @@ import { novoObjeto } from '../world/objeto-novo';
 import { andavelEntre } from '../world/relevo';
 import { temTronco } from '../world/troncos';
 import { timeDe, type RegrasDesafio, type PlacarDesafio } from './desafio';
+import { Hibernacao } from './hibernacao';
+import { conferirNoite, conferirSonoDoCovil } from './noite';
+import type { RegiaoDoMundo } from './reino';
 
 export type Dentro = (p: Celula) => boolean;
 export const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -62,6 +65,7 @@ export class CampoDesafio {
   private proximoPasso = 0;
   private onda = 0;
   private readonly ocultos = new Set<string>();
+  private readonly hibernacao?: Hibernacao;
 
   constructor(ctx: ContextoSimulacao, tick: number, readonly regras: RegrasDesafio,
     originais: Entidade[], readonly dentro: Dentro, readonly chave: string) {
@@ -71,6 +75,7 @@ export class CampoDesafio {
     delete modo.zonas;
     this.ctx = { ...ctx, modo, fase: { ...ctx.fase, refugios: [], passagens: [] } };
     this.estado = criarEstado({ semente: hashTexto(chave), faseId: ctx.fase.id });
+    if (ctx.modo.zonas) this.hibernacao = new Hibernacao(ctx.balance.mundo.hibernacao, chave + '-');
     this.estado.tick = tick;
     this.jogadores = originais.map(original => {
       const e = clonarEntidade(original);
@@ -87,6 +92,28 @@ export class CampoDesafio {
       return e;
     });
     this.estado.entidades = [...this.jogadores];
+  }
+
+  povoar(monstros: readonly Entidade[], respawns: readonly RespawnPendente[], proximoId: number): void {
+    this.estado.proximoId = proximoId;
+    for (const original of monstros) {
+      const e = clonarEntidade(original);
+      // A IA volta a escolher um alvo entre os participantes. Ninguém de fora recebe crédito.
+      e.ia = e.acao = e.alvoSelecionado = null;
+      e.participacao = [];
+      pararMovimento(e);
+      this.estado.entidades.push(e);
+    }
+    this.estado.respawns = respawns.map(r => ({ ...r, habilidades: [...r.habilidades] }));
+    this.hibernacao?.conferir(this.estado, true);
+  }
+
+  conferirNoite(mundo: ContextoSimulacao, regiao: RegiaoDoMundo, agoraMs: number): void {
+    this.ctx.modo.escuro = mundo.modo.escuro ?? 0;
+    this.ctx.modo.noite = mundo.modo.noite ?? 0;
+    // As matas e a horda usam a posição dos jogadores na partida e os refúgios originais.
+    conferirNoite(this.estado, mundo, regiao, this.ctx.modo.escuro, { naZona: this.dentro });
+    conferirSonoDoCovil(this.estado, mundo, agoraMs, new Set(mundo.balance.mundo.noite.noturnos));
   }
 
   private ator(id: string, preset: string, p: Celula, nivel: number): Entidade | undefined {
@@ -124,7 +151,7 @@ export class CampoDesafio {
         this.estado.objetos.push(o);
       }
     } else if (r.modo === 'caca') {
-      const pontos = candidatos(this.ctx, j, this.dentro, b.minAlvo, b.busca);
+      const pontos = this.livres(j, b.minAlvo, b.busca);
       if (!pontos.length) return false;
       const alvo = this.ator(this.chave + '-alvo', r.preset, escolher(this.estado.rng, pontos), j.nivel);
       if (!alvo) return false;
@@ -170,7 +197,7 @@ export class CampoDesafio {
     this.onda++;
     const pontos = this.livres(alvo, 4, 8);
     const total = Math.min(pontos.length, this.jogadores.length + Math.floor(this.onda / 3),
-      b.invasoresMax - this.estado.entidades.filter(e => e.preset === b.invasor).length);
+      b.invasoresMax - this.estado.entidades.filter(e => e.id.startsWith(this.chave + '-onda-')).length);
     for (let i = 0; i < total; i++) {
       const p = pontos.splice(inteiro(this.estado.rng, 0, pontos.length - 1), 1)[0];
       if (!p) continue;
@@ -219,7 +246,9 @@ export class CampoDesafio {
       }
     }
     simular(this.estado, this.ctx, comandos, this.eventos, dtMs);
-    this.estado.respawns.length = 0;
+    // Só os atores exclusivos da partida ficam fora do ciclo normal de renascimento.
+    if (this.estado.respawns.length) this.estado.respawns = this.estado.respawns.filter(r => !r.id.startsWith(this.chave + '-'));
+    this.hibernacao?.conferir(this.estado);
     const fogo = this.estado.objetos.find(o => o.tipo === 'fogueira');
     if (fogo?.protecao && a) fogo.protecao.circulo = !!this.defesa(a)?.escudoS;
     if (a && !this.movel && this.base) posicionar(a, this.base.x, this.base.y);

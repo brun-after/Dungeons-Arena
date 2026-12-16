@@ -32,7 +32,14 @@ test('Jornada mostra vida e localização, envia duelo e aceita a saída de qual
     await a.getByRole('radio', { name: 'CaioSol' }).check();
     await page.screenshot({ path: info.outputPath('jornada-party.png') });
     await a.getByRole('button', { name: 'Enviar desafio' }).click();
-    await outro.locator('.party-placar').getByRole('button', { name: 'Aceitar' }).click();
+    const placar = outro.locator('.party-placar');
+    const aceitar = placar.getByRole('button', { name: 'Aceitar' });
+    await aceitar.focus();
+    const titulo = placar.locator('h3');
+    const antes = await titulo.innerText();
+    await expect(titulo).not.toHaveText(antes);
+    await expect(aceitar).toBeFocused();
+    await aceitar.click();
     await expect(a).toHaveCount(0);
     await expect(page.locator('.party-placar')).toContainText('Encerrar');
     await outro.locator('.party-placar').getByRole('button', { name: 'Encerrar' }).click();

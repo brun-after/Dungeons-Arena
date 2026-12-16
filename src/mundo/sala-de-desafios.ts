@@ -39,6 +39,8 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
   private readonly desafios = new Set<Desafio>();
   protected abstract ocupadoParaPartida(id: string): boolean;
 
+  protected populacoesAdormecidas(): Iterable<Pick<EstadoJogo, 'entidades' | 'respawns'>> { return []; }
+
   protected pontoDaParty(e: Entidade): Celula { return { x: e.x, y: e.y }; }
 
   situacaoParty(identidade: string, observador = identidade): MembroVisto['atual'] {
@@ -125,10 +127,16 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
       if (d.participantes.some(p => this.ocupadoParaPartida(p.original.id) || p.original.interacao ||
         emCombate(this.estado, this.ctx, p.original))) { this.encerrar(d, 'ocupado'); return; }
       const grupos = r.modo === 'caca' ? d.participantes.map(p => [p]) : [d.participantes];
+      const dentro = (p: Celula) => this.dentro(d, p);
+      const fontes = [this.estado, ...this.populacoesAdormecidas()];
+      const monstros = fontes.flatMap(b => b.entidades.filter(e =>
+        e.controlador === 'ia' && e.equipe === 'inimigos' && !e.invocacao && !e.criatura?.donoId && vivo(e) && dentro(e)));
+      const respawns = fontes.flatMap(b => b.respawns.filter(dentro));
       // Prepara todos antes de mudar uma única sessão. A presa pertence só ao caçador.
       for (const grupo of grupos) {
         const chave = ['desafio', d.placar.id, agora, d.campos.length].join('-');
-        const campo = new CampoDesafio(this.ctx, agora, r, grupo.map(p => p.original), p => this.dentro(d, p), chave);
+        const campo = new CampoDesafio(this.ctx, agora, r, grupo.map(p => p.original), dentro, chave);
+        campo.povoar(monstros, respawns, this.estado.proximoId);
         if (!campo.preparar()) { this.encerrar(d, 'espaco'); return; }
         d.campos.push(campo);
         for (const p of grupo) p.campo = campo;
@@ -202,6 +210,7 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
           m.pontos++;
           mudou = true;
         }
+        if (r.modo === 'baus' || pvp(r)) continue;
         if (ev.t !== 'morreu' || !ev.preset || ev.creditado !== e.id || ev.x === undefined || ev.y === undefined ||
           !this.dentro(d, { x: ev.x, y: ev.y })) continue;
         if (r.modo === 'caca' && ev.id !== p.campo?.alvo?.id) continue;
@@ -224,6 +233,7 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
       const meta = 'meta' in r ? r.meta : 1;
       if (d.placar.membros.some(m => m.pontos >= meta)) { this.classificar(d); return; }
       if (r.modo === 'baus' && d.placar.membros.reduce((n, m) => n + m.pontos, 0) >= r.total) { this.classificar(d); return; }
+      if (r.modo === 'baus' && !vivos.length) { this.encerrar(d, 'derrota'); return; }
       if (r.modo === 'caca' && !vivos.some(p => p.campo?.alvo && vivo(p.campo.alvo))) { this.encerrar(d, 'derrota'); return; }
     }
     if (mudou || this.estado.tick % segundo === 0) this.publicar(d);
@@ -236,6 +246,10 @@ export abstract class SalaDeDesafios extends SalaDeAcampamentos {
       for (const campo of d.campos) {
         const ids = new Set(campo.jogadores.map(e => e.id));
         for (const id of ids) privados.add(id);
+        if (this.estado.tick % segundo === 0 && campo.jogadores[0]) {
+          const regiao = this.regiaoDe(campo.jogadores[0]);
+          if (regiao) campo.conferirNoite(this.ctx, regiao, this.opcoesMundo.agora());
+        }
         campo.tick(comandos.filter(c => ids.has(c.entidadeId)), dtMs);
         // Derrotas no campo não disparam a tela de renascimento do Mundo.
         const eventos = campo.eventos.filter(ev => ev.t !== 'morreu' || !ids.has(ev.id));

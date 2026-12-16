@@ -52,6 +52,29 @@ const rodar = (s: SalaMundoContinuo, n = 1) => {
 };
 
 describe('sala do Mundo contínuo', () => {
+  it('na caça aos baús os monstros distantes acordam perto da party sem acordar o mapa público', () => {
+    class SalaTeste extends SalaMundoContinuo {
+      partida(id: string) { return this.sessaoDaEntidade(id)?.partida; }
+    }
+    const s = new SalaTeste(REINO, CONTEUDO, MUNDO, { semente: 9, agora: () => relogio });
+    const regiao = 'campos_do_oeste';
+    const a = entrar(s, 'u1', regiao), b = entrar(s, 'u2', regiao);
+    s.definirGrupo('u1', 'party');
+    s.definirGrupo('u2', 'party');
+    const distante = obter(MUNDO.estado.entidades.find(e => e.equipe === 'inimigos' &&
+      zonaEm(MUNDO.zonas, e.x, e.y) === regiao && !buscarEntidade(s.estado, e.id)), 'monstro adormecido');
+    a.enviar({ t: 'acaoMundo', acao: { a: 'desafio', op: 'convidar', convidados: [b.e().id], regras: { modo: 'baus', meta: 1, total: 4 } } });
+    const aviso = obter(b.avisos().find(v => v.tipo === 'desafio'), 'convite');
+    b.enviar({ t: 'acaoMundo', acao: { a: 'desafio', op: 'aceitar', id: aviso.placar.id } });
+    const campo = obter(s.partida(a.e().id), 'partida');
+    expect(buscarEntidade(campo, distante.id)).toBeUndefined();
+    posicionar(obter(buscarEntidade(campo, a.e().id), 'participante'), distante.x, distante.y);
+    rodar(s, BALANCE_PADRAO.mundo.hibernacao.aCadaTicks);
+    expect(buscarEntidade(campo, distante.id)?.preset).toBe(distante.preset);
+    expect(buscarEntidade(s.estado, distante.id)).toBeUndefined();
+    expect(campo.objetos.filter(o => o.tipo === 'bau')).toHaveLength(4);
+  });
+
   it('entra ao lado da pedra da vila e avisa a zona como lugar', () => {
     const s = sala();
     const c = entrar(s, 'u1');
