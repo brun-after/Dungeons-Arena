@@ -165,7 +165,12 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     zerarMovimento(e);
     // Baú ou loja abertos se fecham: libera o congelamento e arma a recarga da loja (§2.12).
     encerrarInteracao(estado, ctx, e, saida);
-    saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null, ...(ctx.modo.id === 'mundo' && e.equipe === 'inimigos' && !e.invocacao && !e.bolsa && { preset: e.preset }) });
+    // 16/12/2026. A criatura e a invocação que deu o último golpe podem sair da lista neste mesmo tick.
+    const abate = ctx.modo.id === 'mundo' && e.equipe === 'inimigos' && !e.invocacao && !e.bolsa;
+    const origem = porId && buscarEntidade(estado, porId.id);
+    const autor = origem?.invocacao?.donoId ?? origem?.criatura?.donoId ?? porId?.id;
+    saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null,
+      ...(abate && { preset: e.preset, x: e.x, y: e.y, ...(autor && { creditado: autor }) }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.
     espalharAoMorrer(estado, ctx, e, saida);
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).

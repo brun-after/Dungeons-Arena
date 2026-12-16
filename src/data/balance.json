@@ -757,7 +757,14 @@
     "entregador": { "duracaoMs": 4000 },
     "missoes": { "ativasMax": 5, "ofertasPorQuadro": 6, "ofertasDaNoite": 2 },
     "chat": { "raioLocal": 20, "maxTexto": 160, "porJanela": 5, "janelaS": 10, "historico": 50 },
-    "grupo": { "max": 6, "conviteS": 60 },
+    "grupo": { "max": 10, "conviteS": 60 },
+    "desafios": {
+      "abatesMax": 500, "tempoMinS": 10, "tempoMaxS": 3600, "bausMax": 40, "distanciaBaus": 6,
+      "revelarBau": 3, "distanciaPvp": 30, "busca": 72, "minAlvo": 12, "defesaS": 90,
+      "ondaS": 8, "escudoS": 5, "renovarRaio": 3, "escudoPct": 40, "invasoresMax": 24,
+      "caca": ["goblin", "esqueleto", "orc", "troll", "vampiro", "cultista", "lobo", "aranha"],
+      "invasor": "goblin", "protegido": "peregrino"
+    },
     "troca": { "raio": 4, "maxItens": 8 },
     "mercado": { "taxaAnuncioPct": 2, "taxaVendaPct": 8, "anunciosPorPersonagem": 10, "duracaoH": 72, "precoMax": 1000000, "pagina": 20 },
     "eventos": { "janelaMin": 60, "duracaoMin": 20, "chancePct": 35, "luaLootPct": 200, "perigosComLua": ["normal", "perigoso"] },

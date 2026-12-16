@@ -42,6 +42,9 @@ export const RESERVA_RECONEXAO_MS = 30_000;
 export const TICKS_POR_ESTADO = 3;
 
 export interface Sessao {
+  /** 16/12/2026. Época individual na entrada e na saída de uma partida privada. */
+  epocaIndividual?: number;
+  partida?: EstadoJogo;
   sessaoId: string;
   jogadorId: string;
   entidadeId: string;
@@ -263,7 +266,7 @@ export class SalaArena {
           rejeitar('sessao');
           return null;
         }
-        if (p.epocaSala !== this.epoca) {
+        if (p.epocaSala !== (sessao.epocaIndividual ?? this.epoca)) {
           rejeitar('epoca');
           return null;
         }
@@ -415,12 +418,13 @@ export class SalaArena {
         this.privados.delete(s.sessaoId);
         continue;
       }
-      const bolsa = this.estado.entidades.find((e) => e.id === s.entidadeId)?.bolsa ?? null;
+      const estado = s.partida ?? this.estado;
+      const bolsa = buscarEntidade(estado, s.entidadeId)?.bolsa ?? null;
       if (!bolsa) continue;
       // 17/10/2026: na campanha, só as descobertas ou aliadas; o público continua sem armadilhas.
-      const equipe = this.estado.entidades.find((e) => e.id === s.entidadeId)?.equipe;
+      const equipe = buscarEntidade(estado, s.entidadeId)?.equipe;
       const armadilhas = this.ctx.modo.sobrevivencia.revelarArmadilhas
-        ? this.estado.armadilhas.filter((a) => a.runa || a.habilidadeId === 'runa_do_medroso' || (a.habilidadeId === 'armar_teia' && teiaNaLuz(this.estado, this.ctx, a)) || a.donoId === s.entidadeId || a.equipeDono === equipe || a.reveladaPara.includes(s.entidadeId)) : undefined;
+        ? estado.armadilhas.filter((a) => a.runa || a.habilidadeId === 'runa_do_medroso' || (a.habilidadeId === 'armar_teia' && teiaNaLuz(estado, this.ctx, a)) || a.donoId === s.entidadeId || a.equipeDono === equipe || a.reveladaPara.includes(s.entidadeId)) : undefined;
       const texto = JSON.stringify({ t: 'privado', bolsa, ...(armadilhas && { armadilhas }), ...(this.dadosDoAnfitriao?.(s) ?? { anfitriao: false, anfitriaoId: null }) });
       if (this.privados.get(s.sessaoId) === texto) continue;
       this.privados.set(s.sessaoId, texto);
@@ -538,6 +542,20 @@ export class SalaArena {
     return ack;
   }
 
+  // 16/12/2026. A sessão conserva a conexão ao entrar numa simulação privada. Nada da fila cruza a troca.
+  protected mudarDePartida(s: Sessao): void {
+    this.agenda = this.agenda.filter(c => c.sessaoId !== s.sessaoId);
+    s.naFila = 0;
+    s.direcao = 'parado';
+    s.epocaIndividual = (s.epocaIndividual ?? this.epoca) + 1;
+    s.precisaCompleto = true;
+    this.esquecerPrivado(s);
+  }
+
+  protected simularTick(comandos: ComandoDoTick[], dtMs: number): void {
+    simular(this.estado, this.ctx, comandos, this.eventosDoTick, dtMs);
+  }
+
   /** Um tick de 60 Hz: comandos vencidos -> simulação -> eventos; estado público a 20 Hz. */
   tick(dtMs: number): void {
     this.expirarMovimentoMantido();
@@ -555,7 +573,7 @@ export class SalaArena {
 
     this.eventosDoTick.length = 0;
     this.aplicarTetoDeRecompensa();
-    simular(this.estado, this.ctx, comandos, this.eventosDoTick, dtMs);
+    this.simularTick(comandos, dtMs);
     if (this.eventosDoTick.length > 0) this.transmitirEventos(this.eventosDoTick);
     if (this.estado.tick % TICKS_POR_ESTADO === 0) this.transmitirEstado();
     this.depoisDoTick?.();
@@ -604,7 +622,7 @@ export class SalaArena {
     for (const s of this.sessoes.values()) {
       if (!s.conectada) continue;
       const visao = this.visaoDe(s, publico);
-      const cabecalho = `"tick":${tick},"epocaSala":${this.epoca},"ackSeq":${this.ackSeq(s)}`;
+      const cabecalho = `"tick":${tick},"epocaSala":${s.epocaIndividual ?? this.epoca},"ackSeq":${this.ackSeq(s)}`;
       let gerador = this.patchesPorSessao.get(s.sessaoId);
       if (s.precisaCompleto || !gerador) {
         gerador = new GeradorDePatches();
@@ -654,7 +672,7 @@ export class SalaArena {
     }
     const posicoes = new Map(this.estado.entidades.map((e) => [e.id, e]));
     for (const s of this.sessoes.values()) {
-      if (!s.conectada) continue;
+      if (!s.conectada || s.partida) continue;
       const eventos = eventosPorInteresse(lista, posicoes, s.entidadeId, area.raio + 8);
       if (eventos.length > 0) s.enviar(JSON.stringify({ t: 'eventos', tick: this.estado.tick, eventos }));
     }

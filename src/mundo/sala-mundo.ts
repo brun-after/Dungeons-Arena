@@ -3,7 +3,8 @@ import { donoDoAcampamento } from './acampamento';
 import { atenderCaixa } from './acampamento-sala';
 import { ondeRenascer, type LugarDeRenascer } from './renascer';
 import { versaoDoConteudo, type MensagemCliente } from '../arena/protocolo';
-import { SalaDeAcampamentos, type RegistroDeAcampamentos } from './sala-de-acampamentos';
+import type { RegistroDeAcampamentos } from './sala-de-acampamentos';
+import { SalaDeDesafios } from './sala-de-desafios';
 import { type EntradaDePersonagem, type OpcoesSala, type Sessao } from '../arena/sala';
 import { estadoPublico } from '../arena/estado-publico';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
@@ -92,12 +93,10 @@ export interface Presenca {
   aquecida?: string | undefined;
 }
 
-export class SalaMundo extends SalaDeAcampamentos {
+export class SalaMundo extends SalaDeDesafios {
   readonly canal: number;
   private readonly exterior: ExteriorGerado | null;
   private readonly reservas = new Map<string, { ficha: FichaDoMundo; chegada: Celula | null; grupo: string | null; comitiva: readonly InvocacaoQueViaja[]; viagem: EstadoQueViaja | null; decorridoTicks: number }>();
-  /** Por entidade: quem é e a ficha que entrou (a progressão vem da entidade na hora de gravar). */
-
   /** Marco 30: o evento da região em curso e o modo sem ele (a lua sangrenta troca o modo enquanto dura). */
   protected evento: EventoAtivo | null = null;
   protected readonly modoDaRegiao: ModoDeJogo;
@@ -215,6 +214,7 @@ export class SalaMundo extends SalaDeAcampamentos {
   }
 
   protected override aoRemoverSessao(s: Sessao): void {
+    this.interromperDesafio(s.entidadeId);
     cancelarTrocaDe(this.social(), s.entidadeId, this.trocas);
     this.retornos.esquecer(this.estado, s.entidadeId);
     const p = this.presencas.get(s.entidadeId);
@@ -233,6 +233,7 @@ export class SalaMundo extends SalaDeAcampamentos {
       this.conferirDefesas();
     }
     for (const s of [...this.sessoes.values()]) {
+      if (s.partida) continue;
       const e = buscarEntidade(this.estado, s.entidadeId);
       const p = this.presencas.get(s.entidadeId);
       if (!e || !p) continue;
@@ -348,6 +349,7 @@ export class SalaMundo extends SalaDeAcampamentos {
   }
 
   protected override aoViajar(s: Sessao, destino: string, pagamento: 'ouro' | 'pergaminho'): void {
+    if (s.partida) return;
     const motivo = this.viajar(s, destino, pagamento);
     if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
   }
@@ -607,9 +609,10 @@ export class SalaMundo extends SalaDeAcampamentos {
     for (const r of this.estado.respawns) if (r.id === chefeId) r.noTick = Math.max(r.noTick, renascer);
   }
 
-  // Marco 30 (30/10/2026, D-129): as ações do Mundo e o que o servidor entrega de volta.
-
+  protected override ocupadoParaPartida(id: string): boolean { return !!this.trocas.de(id) || this.retornos.conjurando(id); }
   protected override aoAcaoDoMundo(s: Sessao, acao: AcaoDoMundo): void {
+    if (acao.a === 'desafio') { this.acaoDesafio(s, acao); return; }
+    if (s.partida && acao.a !== 'grupo' && acao.a !== 'chat') return;
     const e = buscarEntidade(this.estado, s.entidadeId);
     const p = this.presencas.get(s.entidadeId);
     if (!e || !p) return;
@@ -669,6 +672,7 @@ export class SalaMundo extends SalaDeAcampamentos {
     const p = s ? this.presencas.get(s.entidadeId) : undefined;
     const e = s ? buscarEntidade(this.estado, s.entidadeId) : undefined;
     if (!p || !e) return false;
+    if (p.grupo !== grupo) this.interromperDesafio(e.id);
     p.grupo = grupo;
     e.grupo = grupo;
     return true;
@@ -692,11 +696,10 @@ export class SalaMundo extends SalaDeAcampamentos {
     return true;
   }
 
-  /** 02/11/2026: apenas estado público; o coordenador verifica a filiação à party. */
   visaoParty(identidade: string): import('./avisos').VisaoExternaParty | null {
     const s = this.sessaoDaIdentidade(identidade);
     // Recorta antes de clonar: observar uma vila não deve copiar todos os monstros e inventários da região.
-    return s ? { lugar: this.idLugar, idLocal: s.entidadeId, estado: estadoPublico(this.visaoDe(s, this.estado)) } : null;
+    return s && !s.partida ? { lugar: this.idLugar, idLocal: s.entidadeId, estado: estadoPublico(this.visaoDe(s, this.estado)) } : null;
   }
 
   private balcao(s: Sessao, e: Entidade, p: Presenca): Balcao | null {
@@ -752,7 +755,6 @@ export class SalaMundo extends SalaDeAcampamentos {
     else this.pedirMercado(p, e, acao, reserva);
   }
 
-  /** Um monstro caiu: as missões de caça de quem o derrubou (ou do dono da invocação) e do grupo dele por perto. */
   private aoMorrer(id: EntidadeId, porId: EntidadeId | null, presetDoAbate?: string): void {
     const p = this.presencas.get(id), e = buscarEntidade(this.estado,id);
     if (p && e?.bolsa && this.lugar.tipo === 'masmorra') {

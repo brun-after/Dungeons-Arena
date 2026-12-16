@@ -11,6 +11,7 @@
 
 import { LUGARES_DE_RENASCER, type LugarDeRenascer } from './renascer';
 import { ehObjeto } from '../core/validar';
+import { lerDesafio, type AcaoDesafio } from './desafio';
 import { NIVEIS_DE_ACESSO, type NivelDeAcesso } from './acampamento-party';
 
 export type CanalDoChat ='local' | 'regiao' | 'grupo';
@@ -22,6 +23,7 @@ export interface OfertaDeItem {
 }
 
 export type AcaoDoMundo =
+  | AcaoDesafio
   | { a: 'acampar' }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
   | { a: 'acampamentos'; op: 'ver' }
@@ -101,6 +103,7 @@ const umDe = <T extends string>(lista: readonly T[], v: unknown): v is T => type
 export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   if (!ehObjeto(v)) return null;
   switch (v.a) {
+    case 'desafio': return lerDesafio(v);
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
       if (v.op === 'ver') return { a: 'acampamentos', op: 'ver' };
