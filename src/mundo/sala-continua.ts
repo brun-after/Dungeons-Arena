@@ -66,6 +66,12 @@ export class SalaMundoContinuo extends SalaMundo {
     return id ? (this.mundo.regioesNoAtlas.get(id) ?? null) : null;
   }
 
+  protected override pontoDaParty(e: Entidade): Celula {
+    const zona = zonaEm(this.mundo.zonas, e.x, e.y);
+    const area = zona && this.mundo.atlas.areas.get(zona);
+    return area ? doAtlas(area, e.x, e.y) : super.pontoDaParty(e);
+  }
+
   protected override descreverLugar(e: Entidade | undefined): ReturnType<SalaMundo['descreverLugar']> {
     const r = e ? this.regiaoDe(e) : null;
     if (!r) return { lugar: ID_LUGAR_MUNDO, nome: this.reino.nome, perigo: 'normal', pvp: false };

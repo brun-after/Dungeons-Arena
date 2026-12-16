@@ -16,6 +16,7 @@ import type { Cena } from './cena';
 import { criarConfiguracaoDeLoot } from './configurar-loot';
 import { criarLootProximo } from './loot-proximo';
 import { criarPainelDeAcampamentos } from './painel-acampamentos';
+import { criarPainelParty } from './painel-party';
 import './loot-acampamentos.css';
 
 export interface OpcoesAcampamentosELoot {
@@ -31,6 +32,7 @@ export interface OpcoesAcampamentosELoot {
 }
 
 export interface AcampamentosELoot {
+  party: ReturnType<typeof criarPainelParty>;
   /** O menu suspenso do cabeçalho (Missões, Acampamentos e Loot). */
   botoes: HTMLElement[];
   receber: (a: Extract<AvisoDoMundo, { tipo: 'acampamentos' }>) => void;
@@ -40,6 +42,7 @@ export interface AcampamentosELoot {
 
 export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): AcampamentosELoot {
   const ui = () => o.camada.querySelector<HTMLElement>('.camada-ui') ?? o.camada;
+  const party = criarPainelParty(o);
   const painel = criarPainelDeAcampamentos({
     enviar: o.enviar,
     nomeDaRegiao: (id) => o.reino.regioes.find((r) => r.id === id)?.nome ?? id,
@@ -58,13 +61,15 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   const missoes = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: t('diarioMissoes.botao'), title: t('diarioMissoes.dica'), onclick: o.abrirMissoes });
   let lista: { destruir: () => void } | null = null;
   return {
-    botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [missoes, painel.botao, config.botao])],
+    party,
+    botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [missoes, party.botao, painel.botao, config.botao])],
     receber: painel.receber,
     ligar: (c, estado, idLocal) => {
       lista?.destruir();
       lista = criarLootProximo({ ctx: o.ctx, estado, idLocal, emitir: o.emitir, celulaDoCursor: c.celulaDoCursor, raiz: ui(), config });
     },
     destruir: () => {
+      party.destruir();
       lista?.destruir();
       lista = null;
     },

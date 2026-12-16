@@ -549,6 +549,11 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {
+    if (a.tipo === 'desafio' || a.tipo === 'erroDesafio') {
+      if (a.tipo === 'desafio' && a.placar.fase === 'jogando' && !extras.party.jogando()) condutor.conduzir(null);
+      extras.party.receber(a);
+      return;
+    }
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
     if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; extras.receber(a); return; }
     if (a.tipo === 'lugar') {
@@ -576,6 +581,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       social.chat(a);
     } else if (a.tipo === 'grupo') {
       membrosParty = a.membros;
+      extras.party.receber(a);
       social.grupo(a);
     } else if (a.tipo === 'convite') {
       social.convite(a);
@@ -608,6 +614,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       void jogarNoMundo(raiz, servidor, token, { lugar: a.lugar, bilhete: a.bilhete, instancia: a.instancia, ...(pedido.slot !== undefined && { slot: pedido.slot }) }, orientacao, ultimoLugar?.vilaSalva ?? vilaSalva, { tirar, cena: cena?.mundo ?? null, desempenho: cena?.desempenho?.medidor ?? null, escada: escada !== null, ...(mostrada && { sorteio: mostrada.pronto }) });
     } else {
       const texto = textoDoAviso(a);
+      if (texto && a.tipo === 'recusa') extras.party.recusa(texto);
       if (texto) avisar(texto, 4000);
     }
   };
@@ -773,7 +780,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       const euNoQuadro = eu.previsto ? buscarEntidade(eu.previsto, id) : undefined;
       condutor.atualizar(eu.previsto, euNoQuadro, agoraMs());
       aplicarCalendario(ctx.modo, horaDaSala(), reino, ctx.balance);
-      renascer.atualizar(!!euNoQuadro?.morto);
+      renascer.atualizar(!extras.party.privado() && !!euNoQuadro?.morto);
       if (noAtlas && euNoQuadro) noAtlas.seguir(euNoQuadro.x, euNoQuadro.y);
       const conectado = eu.conectado && !!(eu.previsto && buscarEntidade(eu.previsto, id));
       if (monitor.atualizar(agoraMs(), eu.rttMs, conectado)) avisar(t('rede.instavel'));

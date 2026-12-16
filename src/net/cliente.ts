@@ -220,6 +220,17 @@ export class ClienteArena {
         this.aoMundo?.(msg.aviso);
         break;
       case 'estado':
+        // 16/12/2026. Mesmo mapa e conexão, mas a entrada e a saída do desafio descartam entradas antigas.
+        if (msg.epocaSala > this.epoca && this.ctx.modo.areaDeInteresse) {
+          this.epoca = msg.epocaSala;
+          this.pendentes = [];
+          this.direcaoMantida = null;
+          this.historico.clear();
+          this.remotos.limpar();
+          this.armadilhasProprias = null;
+          this.bolsaPropria = null;
+          this.deslocamento = { x: 0, y: 0 };
+        }
         if (msg.epocaSala !== this.epoca) return;
         this.aguardandoCompleto = false;
         this.reconciliar(msg.tick, msg.ackSeq, msg.estado);

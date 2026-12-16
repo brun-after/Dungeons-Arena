@@ -1,0 +1,40 @@
+/* 16/12/2026. O painel usa os mesmos botões e o acabamento da Jornada. */
+dialog.modal.painel-party { width: min(40rem, 96vw); }
+.painel-party .modal-corpo, .party-detalhe, .party-ficha, .party-placar { display: flex; flex-direction: column; gap: .6rem; }
+.painel-party .modal-corpo > *, .party-detalhe > * { flex-shrink: 0; }
+.painel-party :is(p, h3), .party-placar h3 { margin: 0; }
+.painel-party .vazio-modal { text-align: left; font-size: .88rem; line-height: 1.4; padding: 0; }
+.painel-party .subtitulo-modal, .party-placar .subtitulo-modal { font: 700 1rem var(--fonte-titulo); color: #ffdc97; }
+.party-fichas, .party-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.party-membro, .party-vida, .party-nome, .party-campos, .party-placar .acoes-slot { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
+.party-membro { border-radius: .5rem; padding: .55rem; border: 1px solid #a584535c; background: #170f0c87; font-size: .78rem; }
+.party-membro.selecionavel { cursor: pointer; }
+.party-membro:has(input:checked), .party-modos button[aria-pressed=true] { border-color: #f2c275; box-shadow: 0 0 0 1px #f2c275 inset; background-color: #5c4022; }
+.party-ficha { flex: 1; min-width: 0; gap: .2rem; overflow-wrap: anywhere; }
+.party-nome span:first-child { font-weight: 700; font-size: .96rem; color: #ffdd9d; }
+.party-vida progress { width: 0; flex: 1; accent-color: #7fbd70; height: .95rem; }
+.party-membro input { width: 1.35rem; height: 1.35rem; accent-color: #dea34e; }
+.party-campos, .party-placar .acoes-slot { flex-wrap: wrap; }
+.party-campos:empty, .party-aviso:empty { display: none; }
+.party-aviso { color: #ffbd9a; }
+.painel-party select, .painel-party .acoes-slot input { padding: .45rem; background: #221912; border: 1px solid var(--borda); border-radius: .4rem; color: inherit; }
+.party-modos .botao-cabecalho { white-space: normal; height: auto; min-height: 2.65rem; padding: .4rem; }
+.party-placar {
+  position: absolute; z-index: 12; top: calc(var(--seguro-topo, 0px) + 3.8rem); left: 50%; transform: translateX(-50%);
+  border: 1px solid #bb8749; border-radius: .65rem; padding: .6rem .8rem; gap: .25rem; width: max-content;
+  max-width: min(88vw, 28rem); max-height: 45dvh; overflow-y: auto; color: #ffe9c7; background: #1b100bed;
+  font-size: .84rem; pointer-events: auto; text-align: center; box-shadow: 0 3px 15px #0006;
+}
+.party-pontos { display: flex; flex-wrap: wrap; gap: .35rem .8rem; justify-content: center; overflow-wrap: anywhere; }
+.party-pontos [data-time=A] { color: #96d7ff; }
+.party-pontos [data-time=B] { color: #ffab87; }
+.party-pontos .eu { font-weight: 700; text-decoration: underline; }
+.party-placar .acoes-slot { justify-content: center; margin: 0; }
+.party-placar .botao-cabecalho { min-height: 2.1rem; }
+@media (max-width: 540px) {
+  .party-fichas { grid-template-columns: minmax(0, 1fr); }
+  .party-placar { top: calc(var(--seguro-topo, 0px) + 5.4rem); font-size: .78rem; }
+}
+@media (max-height: 520px) {
+  .party-placar { left: auto; right: 1rem; transform: none; max-width: 42vw; font-size: .75rem; padding: .35rem; }
+}

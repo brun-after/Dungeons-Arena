@@ -76,6 +76,7 @@ export interface OfertaVista {
 }
 
 export interface MembroVisto {
+  atual?: { id?: string; hp: number; hpMax: number; x: number; y: number; lugar: string; nivel: number };
   nome: string;
   classeId: string;
   nivel: number;
@@ -111,6 +112,8 @@ export interface PartyNoTotem {
 }
 
 export type AvisoDoMundo =
+  | { tipo: 'desafio'; placar: import('./desafio').PlacarDesafio }
+  | { tipo: 'erroDesafio'; motivo: import('./desafio').ErroDesafio }
   | { tipo: 'visoesParty'; visoes: VisaoExternaParty[] }
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
   | { tipo: 'calendario'; agora: number }

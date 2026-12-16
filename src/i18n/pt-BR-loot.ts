@@ -1,9 +1,11 @@
 // 06/12/2026 (D-218): o painel Acampamentos, o filtro de loot e a lista de loots próximos.
 
+import { textosParty } from './pt-BR-party';
 export const textosLoot = {
+  ...textosParty,
   // 07/12/2026: o menu do cabeçalho que junta Missões, Acampamentos e Loot.
   'menuMundo.botao': 'Jornada',
-  'menuMundo.dica': 'Missões, acampamentos e o filtro de loot',
+  'menuMundo.dica': 'Missões, party, acampamentos e filtro de loot',
   'acampamentos.botao': 'Acampamentos',
   'acampamentos.dica': 'Ver a saúde dos seus acampamentos, montar um aqui e viajar até eles',
   'acampamentos.titulo': 'Acampamentos',

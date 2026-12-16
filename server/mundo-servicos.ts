@@ -23,24 +23,25 @@ type PedidoDoMercado = Extract<PendenciaDoMundo, { tipo: 'mercado' }>;
 const recusa = (motivo: MotivoDoMundo): AvisoDoMundo => ({ tipo: 'recusa', motivo });
 
 /** O grupo como os membros o veem (o nome, a classe, o nível e onde cada um está). */
-function avisoDoGrupo(c: CoordenadorDoMundo, g: GrupoDoMundo | null): AvisoDoMundo {
+function avisoDoGrupo(c: CoordenadorDoMundo, g: GrupoDoMundo | null, observador: string): AvisoDoMundo {
   const membros: MembroVisto[] = (g?.membros ?? []).map((id) => {
     const p = c.perfil(id);
-    return { nome: p?.nome ?? '?', classeId: p?.classeId ?? '', nivel: p?.nivel ?? 1, lugar: c.lugarDe(id), lider: g?.lider === id };
+    const atual = c.situacaoParty(id, observador);
+    return { nome: p?.nome ?? '?', classeId: p?.classeId ?? '', nivel: atual?.nivel ?? p?.nivel ?? 1,
+      lugar: atual?.lugar ?? c.lugarDe(id), lider: g?.lider === id, ...(atual && { atual }) };
   });
   return { tipo: 'grupo', id: g?.id ?? null, ...(g?.codigo && { codigo: g.codigo }), membros };
 }
 
 /** Avisa e marca a entidade de cada membro (e de quem saiu, sem grupo). */
 export function publicarGrupo(c: CoordenadorDoMundo, g: GrupoDoMundo | null, fora: readonly string[] = []): void {
-  const aviso = avisoDoGrupo(c, g);
   for (const id of g?.membros ?? []) {
     c.definirGrupoDe(id, g?.id ?? null);
-    c.entregarA(id, aviso);
+    c.entregarA(id, avisoDoGrupo(c, g, id));
   }
   for (const id of fora) {
     c.definirGrupoDe(id, null);
-    c.entregarA(id, avisoDoGrupo(c, null));
+    c.entregarA(id, avisoDoGrupo(c, null, id));
   }
 }
 
@@ -63,7 +64,7 @@ export function atenderSocial(c: CoordenadorDoMundo, p: Social): void {
     return;
   }
   if (acao.op === 'consultar') {
-    c.entregarA(quem, avisoDoGrupo(c, c.grupos.grupoDe(quem) ?? null));
+    c.entregarA(quem, avisoDoGrupo(c, c.grupos.grupoDe(quem) ?? null, quem));
   } else if (acao.op === 'visoes') {
     c.visoesParty(quem);
   } else if (acao.op === 'criar_codigo') {

@@ -554,6 +554,7 @@ export interface Balance {
     /** Chat: o raio do canal local, o tamanho da mensagem, o limite por janela e o histórico do cliente. */
     chat: { raioLocal: number; maxTexto: number; porJanela: number; janelaS: number; historico: number };
     grupo: { max: number; conviteS: number };
+    desafios: typeof balanceJson.mundo.desafios;
     /** Troca direta: a distância entre os dois e as pilhas por lado. */
     troca: { raio: number; maxItens: number };
     /** Mercado do reino: as taxas que tiram ouro da economia, o limite de anúncios, a validade e a página. */

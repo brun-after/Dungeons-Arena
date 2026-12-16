@@ -69,6 +69,7 @@ export const reinoDoMundo = (conteudo: Conteudo): Reino => reinoDoConteudo(conte
 
 /** O que o coordenador pede a uma sala: soltar a sessão caída e entregar a quem está nela (false = não está). */
 interface SalaDoCoordenador {
+  situacaoParty?(identidade: string, observador: string): import('../../src/mundo/avisos').MembroVisto['atual'];
   nivelAtual?(identidade: string): number | undefined;
   visaoParty?(identidade: string): import('../../src/mundo/avisos').VisaoExternaParty | null;
   /** null: a sessão está ativa; senão, a ficha que estava pendente (null se a sessão já tinha sido despedida). */
@@ -316,6 +317,15 @@ export class CoordenadorDoMundo {
 
   perfil(identidade: string): Perfil | undefined {
     return this.perfis.get(identidade);
+  }
+
+  situacaoParty(id: string, observador: string): import('../../src/mundo/avisos').MembroVisto['atual'] {
+    const atual = this.salaDe(id)?.situacaoParty?.(id, observador);
+    if (!atual || this.online.get(id) === this.online.get(observador)) return atual;
+    // Cada sala tem seu próprio espaço de ids. Nunca convidar um homônimo de outro canal.
+    const remoto = { ...atual };
+    delete remoto.id;
+    return remoto;
   }
 
   lugarDe(identidade: string): string | null {
@@ -607,6 +617,8 @@ export class SalaMundoColyseus extends SalaColyseusBase {
   nivelAtual(identidade: string): number | undefined {
     return this.mundo.nivelAtual(identidade);
   }
+
+  situacaoParty(identidade: string, observador: string) { return this.mundo.situacaoParty(identidade, observador); }
 
   visaoParty(identidade: string): import('../../src/mundo/avisos').VisaoExternaParty | null {
     return this.mundo.visaoParty(identidade);

@@ -69,7 +69,7 @@ export function hesitacaoComTeto(segundos: number, regras: RegrasIa): number {
   return Math.min(segundos, regras.hesitacaoMaxS);
 }
 
-function criarEstadoIa(estado: EstadoJogo, e: Entidade, regras: RegrasIa): EstadoIa {
+export function criarEstadoIa(estado: EstadoJogo, e: Entidade, regras: RegrasIa): EstadoIa {
   // Desvio por id: inimigos da mesma sala não andam todos no mesmo tick.
   const desvio = hashTexto(e.id) % Math.max(1, ticksDe(regras.patrulhaPassoMs));
   return {
