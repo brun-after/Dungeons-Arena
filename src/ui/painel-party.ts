@@ -1,8 +1,10 @@
-// 16/12/2026. Jornada → Party. Atualiza as fichas sem apagar a seleção ou roubar o foco de quem digita.
+// 16/12/2026. Party na Jornada. Atualiza as fichas sem apagar a seleção ou roubar o foco de quem digita.
 import { t } from '../i18n';
 import type { AvisoDoMundo, MembroVisto } from '../mundo/avisos';
 import { isolado, lerDesafio, MODALIDADES, timeDe, type Modalidade, type PlacarDesafio } from '../mundo/desafio';
 import { lerLugar } from '../mundo/lugares';
+import { direcaoGeografica, rumoNaTela } from '../mundo/orientacao';
+import { icone } from './icones';
 import type { OpcoesAcampamentosELoot } from './mundo-acampamentos-loot';
 import { botao, campoNumero, dialogo, linhaDeAcoes, paragrafo, subtitulo, type Dialogo } from './mundo-dialogos';
 import { tempoCurto } from './painel-acampamentos';
@@ -53,7 +55,9 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
       const a = m.atual, chave = a?.id, eu = !!chave && chave === id();
       const linha = bloco('party-membro');
       const nome = bloco('party-nome');
-      nome.append(texto((m.lider ? '♛ ' : '') + m.nome), texto(t('party.nivel', { n: m.nivel })));
+      const jogador = texto(m.nome);
+      if (m.lider) jogador.prepend(icone('coroa'), ' ');
+      nome.append(jogador, texto(t('party.nivel', { n: m.nivel })));
       const pos = a ? ` · ${a.x}, ${a.y}` : '';
       const ficha = bloco('party-ficha');
       ficha.append(nome, texto(lugar(m) + pos));
@@ -157,7 +161,8 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
     const pontos = bloco('party-pontos');
     for (const m of p.membros) {
       const time = timeDe(p.regras, m.id, autor?.id ?? '');
-      const valor = convite ? (m.aceitou ? '✓' : '…') : !m.vivo ? t('party.eliminado') : time ? '◆' : String(m.pontos);
+      const valor = convite ? t(m.aceitou ? 'party.confirmado' : 'party.pendente') :
+        !m.vivo ? t('party.eliminado') : time ? t('party.emJogo') : String(m.pontos);
       const item = texto([time, m.nome, valor].filter(Boolean).join(' '));
       item.dataset.time = time;
       if (m === eu) item.className = 'eu';
@@ -166,8 +171,15 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
     painel.append(pontos);
     if (p.pista) {
       const { dx, dy } = p.pista;
-      const seta = '→↘↓↙←↖↑↗'[(Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 8) % 8] ?? '';
-      painel.append(texto(t('party.pista', { seta, n: Math.round(Math.hypot(dx, dy)) })));
+      const origem = { x: 0, y: 0 }, destino = { x: dx, y: dy };
+      const n = Math.round(Math.hypot(dx, dy));
+      const pista = texto(n ? t('party.pista', { direcao: direcaoGeografica(origem, destino), n }) : t('party.aqui'));
+      if (n) {
+        const seta = icone('seta_direita');
+        seta.style.transform = `rotate(${rumoNaTela(origem, destino)}rad)`;
+        pista.prepend(seta, ' ');
+      }
+      painel.append(pista);
     }
     const acoes = linhaDeAcoes();
     const a = p.defesa;
