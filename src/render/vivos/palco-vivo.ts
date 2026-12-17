@@ -69,6 +69,7 @@ export interface PalcoDosVivos {
   /** 12/12/2026: a cena 3D repete a tinta e a transparência que o Pixi daria ao sprite (a 2D as põe no sprite). */
   aparencia?: (id: string, a: AparenciaDoVivo) => void;
   suporta: (modelo: string) => boolean;
+  carregando?: (modelo: string) => boolean;
   pedir: (p: PedidoVivo, lugar?: LugarDoVivo) => QuadroVivo | null;
   desenhar: () => void;
 }

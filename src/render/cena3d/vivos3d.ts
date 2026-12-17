@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { Texture } from 'pixi.js';
 import { CELULA_PX } from '../camera-calculo';
-import { chaveDaSkin, CLASSES, type PedidoVivo } from '../vivos/classes-vivas';
+import { CLASSES, type PedidoVivo } from '../vivos/classes-vivas';
 import { ElencoVivo, type Ator } from '../vivos/elenco-vivo';
 import type { AparenciaDoVivo, LugarDoVivo, PalcoDosVivos, QuadroVivo } from '../vivos/palco-vivo';
 import { peloGolpe } from '../quadros-personagem';
@@ -87,11 +87,12 @@ export class Vivos3d implements PalcoDosVivos {
     return this.chave(modelo) !== null;
   }
 
-  /** O GLB carrega junto do atlas e dos materiais do cenário. Se atrasar ou falhar,
-   * o pedido normal ainda pode usar o desenho de reserva. */
-  preparar(modelo: string, skin: Parameters<typeof chaveDaSkin>[0]): void {
-    const nome = chaveDaSkin(skin, modelo) ?? modelo;
-    if (this.suporta(nome)) this.elenco.base(nome);
+  preparar(modelo: string): void {
+    if (this.suporta(modelo)) this.elenco.base(modelo);
+  }
+
+  carregando(modelo: string): boolean {
+    return this.elenco.carregando(modelo);
   }
 
   pedir(p: PedidoVivo, lugar?: LugarDoVivo): QuadroVivo | null {

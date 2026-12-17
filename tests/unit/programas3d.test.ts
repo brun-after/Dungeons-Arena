@@ -58,12 +58,21 @@ describe('preparação dos materiais do WebGL', () => {
     const grupo = renderer.compileAsync.mock.calls[0]?.[0];
     if (!grupo) throw new Error('O grupo de preparação não foi compilado');
     expect(renderer.compileAsync).toHaveBeenCalledWith(grupo, camera, cena);
+    expect(renderer.compileAsync).toHaveBeenCalledWith(cena, camera);
+    const todos = grupo.children.slice();
+    const desenhados: THREE.Object3D[] = [];
+    renderer.render.mockImplementation(() => {
+      const lote = grupo.children.filter(o => o.visible);
+      expect(lote.length).toBeLessThanOrEqual(4);
+      desenhados.push(...lote);
+    });
     expect(grupo.children.some(o => o instanceof THREE.InstancedMesh)).toBe(true);
     const corpo = grupo.children.find(o => o instanceof THREE.SkinnedMesh) as THREE.SkinnedMesh;
     const liberar = vi.spyOn(corpo.material as THREE.Material, 'dispose');
     expect(renderer.render).not.toHaveBeenCalled();
     await tarefa.pronto;
-    expect(renderer.render).toHaveBeenCalledTimes(1);
+    expect(renderer.render.mock.calls.length).toBeGreaterThan(1);
+    expect(desenhados.map(o => o.id)).toEqual(todos.map(o => o.id));
     expect(renderer.setScissor).toHaveBeenCalledWith(50, 40, 2, 2);
     expect(renderer.setScissor).toHaveBeenLastCalledWith(recorte);
     expect(renderer.setScissorTest).toHaveBeenLastCalledWith(false);

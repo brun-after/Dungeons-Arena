@@ -95,27 +95,36 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   let destruido = false;
   const encerrado = () => destruido;
   const aquecer = async () => {
-    await renderer.compileAsync(grupo, camera, cena);
+    // O terceiro argumento fornece as luzes, mas não compila os objetos da cena.
+    // A fumaça da Ira e as partículas do chão já estão nela, mesmo com contagem zero.
+    await Promise.all([renderer.compileAsync(grupo, camera, cena), renderer.compileAsync(cena, camera)]);
     if (destruido) return;
     const gl = renderer.getContext();
     if ('fenceSync' in gl) await esperarGpu(gl);
-    if (encerrado() || gl.isContextLost()) return;
-    // Um recorte mínimo no framebuffer normal preserva a mesma conversão de cor e
-    // o mesmo tone mapping. O jogo ainda exibe a tela de preparação.
-    const recorte = renderer.getScissor(new THREE.Vector4());
-    const recortando = renderer.getScissorTest();
-    cena.add(grupo);
-    try {
-      renderer.setScissorTest(true);
-      const tamanho = renderer.getSize(new THREE.Vector2());
-      renderer.setScissor(Math.floor(tamanho.x / 2), Math.floor(tamanho.y / 2), 2, 2);
-      renderer.render(cena, local);
-    } finally {
-      cena.remove(grupo);
-      renderer.setScissor(recorte);
-      renderer.setScissorTest(recortando);
+    // Um recorte mínimo no framebuffer normal preserva a conversão de cor e o
+    // tone mapping. Lotes pequenos deixam a GPU apresentar a tela de preparação
+    // entre os primeiros desenhos, sem enfileirar todos os materiais de uma vez.
+    const porLote = 4;
+    const recorte = new THREE.Vector4();
+    const tamanho = new THREE.Vector2();
+    for (let inicio = 0; inicio < grupo.children.length; inicio += porLote) {
+      if (encerrado() || gl.isContextLost()) return;
+      grupo.children.forEach((filho, i) => { filho.visible = i >= inicio && i < inicio + porLote; });
+      renderer.getScissor(recorte);
+      const recortando = renderer.getScissorTest();
+      cena.add(grupo);
+      try {
+        renderer.setScissorTest(true);
+        renderer.getSize(tamanho);
+        renderer.setScissor(Math.floor(tamanho.x / 2), Math.floor(tamanho.y / 2), 2, 2);
+        renderer.render(cena, local);
+      } finally {
+        cena.remove(grupo);
+        renderer.setScissor(recorte);
+        renderer.setScissorTest(recortando);
+      }
+      if ('fenceSync' in gl) await esperarGpu(gl);
     }
-    if ('fenceSync' in gl) await esperarGpu(gl);
   };
   const pronto = aquecer().catch((erro: unknown) => {
     console.warn('O WebGL vai preparar os materiais no primeiro uso.', erro);

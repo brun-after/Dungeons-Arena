@@ -1,8 +1,9 @@
 # Relatório de desempenho (`?perf=1`)
 
-**Versão 1.3** · 17/12/2026 · Decisão D-219
+**Versão 1.4** · 17/12/2026 · Decisão D-219
 
 > **Histórico**
+> - **1.4 (17/12/2026)** Mundo 3D padrão e preparação dos efeitos por lotes.
 > - **1.3 (17/12/2026)** Preparação do WebGL e nova comparação de travessias com o Chrome recém-aberto.
 > - **1.2 (17/12/2026)** Regiões sob demanda, resolução do 3D e medição de travessias.
 > - **1.1 (07/12/2026)**: o Mundo: a fase `rede`, as regiões que chegam, a zona nas travadas e a medição que segue entre os lugares.
@@ -82,8 +83,11 @@ O Mundo é onde o relatório mais ajuda (`?jogo=mundo&perf=1`):
 ### Repetir a travessia do Bosque do Sul
 
 Com o jogo servido por `npm run preview` após `npm run build`, use o endereço local com
-`?bench=mundo&rota=bosque_do_sul,vila_do_centro&vel=16&perf=1&cena=3d`.
-Repita com `cena=2d` para verificar o Pixi. A rota usa a geração e o desenho do jogo, sem servidor.
+`?bench=mundo&rota=bosque_do_sul,vila_do_centro&vel=16&perf=1`.
+A rota usa a geração e o desenho do jogo, sem servidor. O mundo usa o 3D no computador e no celular com WebGL 2
+acelerado. As preferências antigas e o parâmetro `cena` não mudam o renderizador. O editor com tileset e os
+aparelhos sem aceleração continuam com o caminho de compatibilidade. Para comparar o custo das sombras no 3D,
+use `npm run bench:cena3d`.
 Compare o p95, os quadros acima de 100 ms e o pior quadro na fronteira em várias passagens.
 Mantenha o mesmo navegador, tamanho da janela, resolução e qualidade nas duas versões.
 
@@ -116,7 +120,7 @@ o desenho levaram 821 e 274 ms. O contorno do personagem gastou mais 257 ms no m
 incluindo outras duas consultas. Vale medir a preparação dos programas gráficos antes do primeiro uso.
 Essa passagem instrumentada ficou fora da comparação.
 
-### Preparação do WebGL em 17/12/2026
+### Preparação inicial do WebGL em 17/12/2026
 
 A comparação abaixo parte de `70e59cba`, que já incluía o carregamento por proximidade e a resolução baixa no 3D.
 Cada passagem abre um novo processo do Chrome com perfil temporário, sem service worker, na mesma Intel UHD
@@ -149,6 +153,13 @@ O reflexo estático usa o mesmo formato RGBA16F linear do cálculo original. Par
 `src/render/cena3d/ambiente-pmrem.bin` após mudar a sala, a filtragem ou o Three.js,
 execute `npx tsx tools/bench/gerar-ambiente3d.ts` com o Chrome instalado. Quando o arquivo não pode ser
 carregado ou descompactado, o renderizador calcula o reflexo localmente.
+
+### Ajustes posteriores à comparação
+
+A cena agora prepara também os materiais dos efeitos que já estavam no mundo e divide o primeiro desenho
+em lotes de até quatro objetos de teste. As duas folhas de efeitos são pintadas em canvas 2D com leitura pela CPU.
+O mundo 3D não monta outro terreno, luz, escuro ou escadarias no Pixi. O cliente evita o atlas de personagens
+que têm modelo em tempo real. As placas de criaturas sem modelo e os elementos de interface continuam disponíveis.
 
 ## 5. Limites
 

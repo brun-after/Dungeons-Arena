@@ -110,6 +110,37 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
   }
 }
 
+/** A mesma escolha para a preparação e o desenho evita baixar a folha 2D do ator 3D. */
+function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
+  const chefe = e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null;
+  return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
+}
+
+/** Só criaturas que dependem de placas precisam do atlas na entrada. */
+export function prepararPersonagens(
+  personagens: AtlasDePersonagens, inicial: EstadoJogo, ctx: ContextoSimulacao, idLocal: string,
+  vivos?: Pick<import('./cena3d/vivos3d').Vivos3d, 'suporta' | 'preparar'>,
+): Promise<void> {
+  const modelos: string[] = [], armas: string[] = [];
+  for (const e of inicial.entidades) {
+    const modelo = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
+    if (!modelo) continue;
+    if (vivos) {
+      const vivo = modeloVivoDe(e, modelo, inicial.tick);
+      if (vivos.suporta(vivo)) {
+        if (e.id === idLocal) vivos.preparar(vivo);
+        continue;
+      }
+    }
+    modelos.push(modelo);
+    const eq = equipamento3d(modelo, e.aparencia, existeArma3d, existeAtlas);
+    modelos.push(...(eq?.camadas.map(c => c.nome) ?? []));
+    if (eq?.arma) armas.push(eq.arma.modelo);
+    if (eq?.secundaria) armas.push(eq.secundaria.modelo);
+  }
+  return personagens.preparar(modelos, armas);
+}
+
 export interface OpcoesEntidades {
   idLocal: string;
   /**
@@ -502,7 +533,7 @@ export class CamadaEntidades {
     const comPreparo = m.conjuraMs >= 150;
     const preparando = (m.preparoAcao !== null && m.preparoAcao < 1) || !!m.lancada?.viva; // D-194: a magia viva conjura
     const estadoBase = estadoDoPersonagem({ morto: e.morto, golpeando: false, conjurando: preparando, andando: q.andando, golpe: m.golpe, fisico: m.fisico, movimento: q.ajuste?.estado });
-    const modeloVivo = (e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null) ?? modeloDaForma(e, q.tick) ?? chaveDaSkin(e.aparencia?.skin, escolha.modelo) ?? escolha.modelo;
+    const modeloVivo = modeloVivoDe(e, escolha.modelo, q.tick);
     const emVivo = !!this.o.vivos?.suporta(modeloVivo);
     // 12/12/2026: o corpo vivo tem a volta do autor depois do golpe; o atlas só o clipe do golpe (volta mais curta).
     const doAtlas = perfilDoAtlas(peloGolpe(estadoBase) ? estadoBase : estadoDoPersonagem({ morto: false, golpeando: true, conjurando: false, andando: false, golpe: m.golpe }), escolha.modelo);
@@ -542,6 +573,9 @@ export class CamadaEntidades {
       return true;
     }
     if (m.vivo) m.vivo.visible = false;
+    // Não iniciar a transferência de uma folha inteira enquanto o GLB chega.
+    // A silhueta mantém o alvo visível. Um GLB que falhou ainda pode usar o atlas.
+    if (emVivo && this.o.vivos?.carregando?.(modeloVivo)) return esconder();
     if (!atlas || !atlas.existe(escolha.modelo)) return esconder();
     const n = atlas.quadrosDe(escolha.modelo, estado);
     const indice = quadroDoEstado(estado, n, tempo, fracao);

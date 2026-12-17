@@ -48,6 +48,10 @@ export function tamanhoDoAtlas(): { largura: number; altura: number } {
   return { largura: COLUNAS * LADO_RICO, altura: Math.ceil(TEXTURAS_RICAS.length / COLUNAS) * LADO_RICO };
 }
 
+// Os dois atlas são pintados uma vez e lidos pelo Pixi como texturas. Manter a
+// pintura 2D na CPU evita disputar a fila da GPU com o primeiro desenho 3D.
+const OPCOES_ATLAS = { willReadFrequently: true };
+
 /** Pinta o atlas inteiro num canvas (uma vez por cena). Sem DOM (testes), devolve null. */
 export function pintarAtlasRico(): HTMLCanvasElement | null {
   if (typeof document === 'undefined') return null;
@@ -55,7 +59,7 @@ export function pintarAtlasRico(): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas');
   canvas.width = largura;
   canvas.height = altura;
-  const g = canvas.getContext('2d');
+  const g = canvas.getContext('2d', OPCOES_ATLAS);
   if (!g) return null;
   for (const nome of TEXTURAS_RICAS) {
     const { x, y } = celulaDaTextura(nome);
@@ -87,7 +91,7 @@ export function pintarAtlasHd(): HTMLCanvasElement | null {
   const canvas = document.createElement('canvas');
   canvas.width = TEXTURAS_HD.length * LADO_HD;
   canvas.height = LADO_HD;
-  const g = canvas.getContext('2d');
+  const g = canvas.getContext('2d', OPCOES_ATLAS);
   if (!g) return null;
   const k = LADO_HD / LADO_RICO;
   TEXTURAS_HD.forEach((nome, i) => {

@@ -90,14 +90,12 @@ describe('a câmera 3D seguindo a 2D (D-221)', () => {
   });
 });
 
-describe('a preferência do mundo em 3D (D-221)', () => {
-  it('ligada por padrão; só aceita booleano', () => {
-    expect(normalizarPreferencias({}).cena3d).toBe(true);
-    expect(normalizarPreferencias({ cena3d: false }).cena3d).toBe(false);
-    expect(normalizarPreferencias({ cena3d: 'nao' }).cena3d).toBe(true);
-    // 12/12/2026: o 3D do celular é à parte e começa desligado.
-    expect(normalizarPreferencias({}).cena3dCelular).toBe(false);
-    expect(normalizarPreferencias({ cena3dCelular: true }).cena3dCelular).toBe(true);
+describe('o mundo 3D do jogo', () => {
+  it('descarta as opções antigas de desligar o 3D no computador e no celular', () => {
+    const prefs = normalizarPreferencias({ cena3d: false, cena3dCelular: false, qualidade: 'baixo' });
+    expect(prefs).not.toHaveProperty('cena3d');
+    expect(prefs).not.toHaveProperty('cena3dCelular');
+    expect(prefs.qualidade).toBe('baixo');
   });
 });
 
