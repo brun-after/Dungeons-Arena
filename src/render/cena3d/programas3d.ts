@@ -1,0 +1,139 @@
+// Preparação do WebGL para o primeiro uso dos materiais. No ANGLE/D3D11, consultar
+// os uniformes logo após linkProgram pode parar o quadro por mais de um segundo.
+// compileAsync usa KHR_parallel_shader_compile quando disponível. A cena só começa
+// depois da preparação, em paralelo ao carregamento das texturas e personagens.
+import * as THREE from 'three';
+import { materialDaAgua } from './agua3d';
+
+// O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
+// A cerca sinaliza a conclusão sem bloquear o JS com gl.finish ou leitura de pixels.
+export function esperarGpu(gl: WebGL2RenderingContext): Promise<void> {
+  const cerca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!cerca) return Promise.resolve();
+  gl.flush();
+  const inicio = performance.now();
+  return new Promise(resolve => {
+    const verificar = () => {
+      if (!gl.isContextLost() && performance.now() - inicio < 15000 && gl.clientWaitSync(cerca, 0, 0) === gl.TIMEOUT_EXPIRED) {
+        setTimeout(verificar, 16);
+        return;
+      }
+      gl.deleteSync(cerca);
+      resolve();
+    };
+    setTimeout(verificar, 0);
+  });
+}
+
+export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.Scene, camera: THREE.Camera) {
+  // Geometrias mínimas com os mesmos atributos e materiais do desenho real.
+  const grupo = new THREE.Group();
+  const geometria = new THREE.PlaneGeometry();
+  const map = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  map.needsUpdate = true;
+  const materiais: THREE.Material[] = [];
+  const incluir = (m: THREE.Material, tipo: 'comum' | 'lote' | 'flora' = 'comum') => {
+    materiais.push(m);
+    if (tipo === 'lote' || tipo === 'flora') {
+      const lote = new THREE.InstancedMesh(geometria, m, 1);
+      if (tipo === 'flora') lote.setColorAt(0, new THREE.Color());
+      grupo.add(lote);
+    } else grupo.add(new THREE.Mesh(geometria, m));
+  };
+  const lado = THREE.DoubleSide;
+  // Piso antes e depois de receber a textura, penhascos, paredes e placas de monstros.
+  incluir(new THREE.MeshLambertMaterial());
+  incluir(new THREE.MeshLambertMaterial({ map }));
+  incluir(new THREE.MeshLambertMaterial({ side: lado }));
+  incluir(new THREE.MeshLambertMaterial({ map, side: lado, alphaTest: 0.5 }));
+  // Telhados translúcidos são desenhados por dentro e por fora.
+  for (const side of [THREE.BackSide, THREE.FrontSide] as const) {
+    incluir(new THREE.MeshLambertMaterial({ map, side, transparent: true }));
+  }
+  incluir(new THREE.MeshLambertMaterial({ map, alphaTest: 0.4, vertexColors: true }), 'flora');
+  incluir(new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), 'lote');
+  const onda = geometria.clone().deleteAttribute('normal');
+  const agua = materialDaAgua().clone();
+  materiais.push(agua);
+  grupo.add(new THREE.Mesh(onda, agua));
+  const placa = new THREE.SpriteMaterial({ map, alphaTest: 0.4, transparent: false });
+  materiais.push(placa);
+  grupo.add(new THREE.Sprite(placa));
+  // O elenco já prepara o esqueleto. A arma, o metal e as duas versões da silhueta
+  // só apareciam depois, quando o personagem equipava algo ou passava atrás de uma árvore.
+  incluir(new THREE.MeshStandardMaterial());
+  incluir(new THREE.MeshStandardMaterial({ map, roughnessMap: map }));
+  incluir(new THREE.MeshBasicMaterial({ transparent: true }));
+  const contorno = new THREE.MeshBasicMaterial({ transparent: true });
+  materiais.push(contorno);
+  const pele = geometria.clone();
+  pele.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(16), 4));
+  pele.setAttribute('skinWeight', new THREE.Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4));
+  pele.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(16).fill(1), 4));
+  const corpo = new THREE.SkinnedMesh(pele, contorno);
+  const osso = new THREE.Bone();
+  corpo.add(osso);
+  corpo.bind(new THREE.Skeleton([osso]));
+  grupo.add(corpo);
+  // Os GLBs combinam cores RGBA nos vértices e mapas de metal/rugosidade.
+  // Mesmo com o programa pronto, o driver especializa o primeiro desenho de cada variante.
+  for (const vertexColors of [false, true]) {
+    for (const metal of [false, true]) {
+      const m = new THREE.MeshStandardMaterial({ map, vertexColors, side: lado,
+        metalnessMap: metal ? map : null, roughnessMap: metal ? map : null });
+      materiais.push(m);
+      const parte = new THREE.SkinnedMesh(pele, m);
+      parte.bind(corpo.skeleton);
+      grupo.add(parte);
+    }
+  }
+  const local = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4);
+  local.position.z = 2;
+
+  // Guardar as referências até o fim da cena impede a liberação do programa
+  // quando sai o último bloco visível de um tipo de material.
+  let destruido = false;
+  const encerrado = () => destruido;
+  const aquecer = async () => {
+    await renderer.compileAsync(grupo, camera, cena);
+    if (destruido) return;
+    const gl = renderer.getContext();
+    if ('fenceSync' in gl) await esperarGpu(gl);
+    if (encerrado() || gl.isContextLost()) return;
+    // Um recorte mínimo no framebuffer normal preserva a mesma conversão de cor e
+    // o mesmo tone mapping. O jogo ainda exibe a tela de preparação.
+    const recorte = renderer.getScissor(new THREE.Vector4());
+    const recortando = renderer.getScissorTest();
+    cena.add(grupo);
+    try {
+      renderer.setScissorTest(true);
+      const tamanho = renderer.getSize(new THREE.Vector2());
+      renderer.setScissor(Math.floor(tamanho.x / 2), Math.floor(tamanho.y / 2), 2, 2);
+      renderer.render(cena, local);
+    } finally {
+      cena.remove(grupo);
+      renderer.setScissor(recorte);
+      renderer.setScissorTest(recortando);
+    }
+    if ('fenceSync' in gl) await esperarGpu(gl);
+  };
+  const pronto = aquecer().catch((erro: unknown) => {
+    console.warn('O WebGL vai preparar os materiais no primeiro uso.', erro);
+  }).finally(() => {
+    onda.dispose();
+    for (const o of grupo.children) if (o instanceof THREE.InstancedMesh) o.dispose();
+    corpo.skeleton.dispose();
+    pele.dispose();
+    grupo.clear();
+    geometria.dispose();
+    map.dispose();
+  });
+  return {
+    pronto,
+    destruir: () => {
+      if (destruido) return;
+      destruido = true;
+      for (const m of materiais) m.dispose();
+    },
+  };
+}

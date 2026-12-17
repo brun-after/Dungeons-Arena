@@ -5,7 +5,7 @@
 // aos de hoje.
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ambiente3d } from './ambiente3d';
 import { direcaoDaCamera, meiaVista } from './escala';
 import { TETO_DPR } from '../stage';
 import { CELULA_PX } from '../camera-calculo';
@@ -55,7 +55,7 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
   renderer.setClearColor(0x05060a, 1);
   const cena = new THREE.Scene();
   // O reflexo de ambiente do palco vivo (os metais e o couro das armaduras ficam pretos sem ele).
-  const ambiente = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const ambiente = ambiente3d(renderer);
   cena.environment = ambiente;
   cena.environmentIntensity = 0.6;
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, DISTANCIA * 2 + 40);

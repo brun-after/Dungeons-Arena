@@ -90,6 +90,7 @@ import { ObjetosPreRenderizados } from '../render/objetos-3d';
 import { AtlasDePersonagens } from '../render/personagens-3d';
 import { reservarPalcoVivo } from '../render/vivos/palco-compartilhado';
 import { webglAcelerado } from '../render/vivos/acelerado';
+import { prepararAmbiente } from '../render/cena3d/ambiente3d';
 import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
 import { classeDaHabilidade } from './runa-dom';
@@ -184,7 +185,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   o.raiz.append(host, ui, preparando);
   let palco: Palco;
   try {
-    palco = await criarPalco(host, com3d);
+    [palco] = await Promise.all([criarPalco(host, com3d), !o.tileset && webglAcelerado() ? prepararAmbiente() : null]);
   } catch {
     const erro = div('erro');
     erro.setAttribute('role', 'alert');
@@ -193,7 +194,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     return null;
   }
   const encerrarSessaoDeTela = prepararSessaoDeTela(toque);
-
   // Marco 31 (31/10/2026, D-130): o jogo é só isométrico (a vista de cima fica para o editor e a galeria).
   const camera = new Camera(criarProjecao('iso', fase.largura, fase.altura, o.atlas?.alturaPx ?? relevoDaFase(fase)?.alturaPx ?? null), prefs.camera, toque); // Marco 43 (D-177): o relevo na projeção.
   if (o.zoomInicial) camera.zoom = o.zoomInicial; let visao: ControleVisao | null = null;
@@ -243,15 +243,15 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // de pixels no desenho e no envio da textura a cada quadro) e no máximo ~30 redesenhos por segundo.
   const dprVivo = Math.min(toque ? 1.5 : 2, Math.max(1, globalThis.devicePixelRatio || 1));
   const reservaVivos = o.tileset || !webglAcelerado() || com3d ? null : reservarPalcoVivo(dprVivo, toque ? 1000 / 30 : 0); // D-202: o mesmo de cena em cena
-  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, toque, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
+  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, toque, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
   const solo: SoloDoTerreno | null = o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
   if (personagens) {
-    const modelos: string[] = [];
-    const armas: string[] = [];
+    const modelos: string[] = []; const armas: string[] = [];
     for (const e of o.estado().entidades) {
       const modelo = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
       if (!modelo) continue;
+      if (e.id === idLocal) c3d?.cena.vivos.preparar(modelo, e.aparencia?.skin);
       modelos.push(modelo);
       const eq = equipamento3d(modelo, e.aparencia, existeArma3d, existeAtlas);
       modelos.push(...(eq?.camadas.map(c => c.nome) ?? []));
@@ -283,7 +283,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   // Marco 31 (D-130): a telegrafia acima do escuro (a área do golpe inimigo se lê mesmo fora da luz).
   const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas);
-  await Promise.all([carregarTexturasDeIcones([...new Set([...ctx.conteudo.itens.values()].map((i) => i.icone)), 'pergaminho'], 'item'), o.tileset ? null : modelos3d.carregar(), precarregarDescidas(fase)]);
+  await Promise.all([c3d?.cena.programasProntos, carregarTexturasDeIcones([...new Set([...ctx.conteudo.itens.values()].map((i) => i.icone)), 'pergaminho'], 'item'), o.tileset ? null : modelos3d.carregar(), precarregarDescidas(fase)]);
   preparando.remove();
   const objetos = new CamadaObjetos(
     palco.chao,

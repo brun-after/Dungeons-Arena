@@ -94,6 +94,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
   const modelos = criarModelosDoCenario();
   const vistos = new Set<string>();
   let ultimoQuadro = Number.NaN;
+  let ultimaDescida = Number.NaN;
   let pendente = false;
   const pxPorNivel = m.balance.relevo.pxPorNivel;
   const cfg = m.balance.visual.paredeIso;
@@ -124,7 +125,6 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
       },
       () => {
         r.descidas = criarDescidas3d(grupo, f.fase, pxPorNivel, m.sombras, m.raioTocha);
-        for (const l of r.descidas?.luzes ?? []) r.luzes.push({ ...l, x: l.x + f.x, y: l.y + f.y });
       },
       () => { r.agua = criarAgua3d(grupo, f.fase, pxPorNivel); },
     );
@@ -181,6 +181,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
         }
         const { x, y } = r.fonte;
         const local: Vista = [vista[0] - x, vista[1] - y, vista[2] - x, vista[3] - y];
+        if (ultimaDescida !== agoraMs && r.descidas?.atualizar(local, r.luzes, x, y)) ultimaDescida = agoraMs;
         r.chao.atualizar(local);
         r.cenario?.atualizar(local);
         r.construcoes?.atualizar(local, jogador ? { x: jogador.x - x, y: jogador.y - y } : null);

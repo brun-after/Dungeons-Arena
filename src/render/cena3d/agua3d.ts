@@ -16,7 +16,7 @@ const ACIMA = 0.015;
 const tempo = { value: 0 };
 let material: THREE.ShaderMaterial | null = null;
 
-function materialDaAgua(): THREE.ShaderMaterial {
+export function materialDaAgua(): THREE.ShaderMaterial {
   material ??= new THREE.ShaderMaterial({
     uniforms: { uTempo: tempo },
     transparent: true,

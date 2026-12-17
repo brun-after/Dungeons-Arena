@@ -13,30 +13,38 @@ import type { FonteDeLuz } from './luz3d';
 import { unidadesPorNivel } from './escala';
 
 export interface Descidas3d {
-  luzes: FonteDeLuz[];
+  /** Monta no máximo uma peça próxima e retorna se a montou. */
+  atualizar: (vista: readonly [number, number, number, number], luzes: FonteDeLuz[], dx: number, dy: number) => boolean;
   destruir: () => void;
 }
 
-export function criarDescidas3d(pai: THREE.Object3D, fase: Fase, pxPorNivel: number, sombras: boolean, raioTocha: number): Descidas3d | null {
+export function criarDescidas3d(pai: THREE.Object3D, fase: Pick<Fase, 'escadarias'>, pxPorNivel: number, sombras: boolean, raioTocha: number): Descidas3d | null {
   const escadarias = (fase.escadarias ?? []).filter(temPeca);
   if (escadarias.length === 0) return null;
   const u = unidadesPorNivel(pxPorNivel);
   const grupo = new THREE.Group();
   grupo.name = 'descidas-3d';
   pai.add(grupo);
-  const luzes: FonteDeLuz[] = [];
+  const pendentes = escadarias.map(e => ({ e, ...pegadaDaPeca(e) }));
+  // A margem inclui as tochas que podem iluminar a vista antes de a fachada aparecer.
+  const margem = Math.max(12, raioTocha + 2);
   const geometrias: THREE.BufferGeometry[] = [];
   const v = new THREE.Vector3();
-  for (const e of escadarias) {
+  const atualizar: Descidas3d['atualizar'] = ([esq, topo, dir, fundo], luzes, dx, dy) => {
+    const i = pendentes.findIndex(p => p.x1 >= esq - margem && p.y1 >= topo - margem
+      && p.x0 <= dir + margem && p.y0 <= fundo + margem);
+    const proxima = pendentes[i];
+    if (!proxima) return false;
+    pendentes.splice(i, 1);
+    const { e, x0, y0 } = proxima;
     const m = montarPeca(e);
-    const { x0, y0 } = pegadaDaPeca(e);
     m.grupo.position.set(x0, e.chao * u, y0);
     m.grupo.updateMatrixWorld(true);
     const apagar: THREE.Object3D[] = [];
     m.grupo.traverse((o) => {
       if (o instanceof THREE.PointLight) {
         o.getWorldPosition(v);
-        luzes.push({ x: v.x, y: v.z, z: v.y, cor: o.color.getHex(), forca: o.intensity * 0.7, raio: raioTocha });
+        luzes.push({ x: v.x + dx, y: v.z + dy, z: v.y, cor: o.color.getHex(), forca: o.intensity * 0.7, raio: raioTocha });
         apagar.push(o);
       } else if (o instanceof THREE.Mesh && o.userData['parte'] === 'oclusor') {
         // 12/12/2026: o oclusor (só profundidade) escondia o chão em volta da vala na imagem da ferramenta; aqui o chão é
@@ -50,9 +58,10 @@ export function criarDescidas3d(pai: THREE.Object3D, fase: Fase, pxPorNivel: num
     });
     for (const o of apagar) o.removeFromParent();
     grupo.add(m.grupo);
-  }
+    return true;
+  };
   return {
-    luzes,
+    atualizar,
     destruir: () => {
       for (const g of geometrias) g.dispose();
       pai.remove(grupo);

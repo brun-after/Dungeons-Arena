@@ -9,7 +9,7 @@
 
 import type { DesenhoDaTransformacao } from '../cena3d/transformacao3d';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ambiente3d } from '../cena3d/ambiente3d';
 import { Rectangle, Texture } from 'pixi.js';
 import { CELULA_PX } from '../camera-calculo';
 import { cameraDoRetrato } from './camera-do-retrato';
@@ -110,7 +110,7 @@ export class PalcoVivo implements PalcoDosVivos {
     this.renderer.toneMappingExposure = 1.2;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.setClearColor(0x000000, 0);
-    this.cena.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    this.cena.environment = ambiente3d(this.renderer);
     this.cena.environmentIntensity = 0.6;
     // A luz da ferramenta de sprites (tools/sprites/pagina.ts, receita sombria): tocha, recorte frio e recorte quente.
     this.cena.add(new THREE.HemisphereLight(0x8a96b0, 0x1a1410, 0.45));
@@ -299,6 +299,7 @@ export class PalcoVivo implements PalcoDosVivos {
     this.atores.clear();
     this.fonte.destroy(true);
     this.elenco.destruir();
+    this.cena.environment?.dispose();
     this.renderer.dispose();
   }
 }

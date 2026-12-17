@@ -1,8 +1,9 @@
 # Relatório de desempenho (`?perf=1`)
 
-**Versão 1.2** · 17/12/2026 · Decisão D-219
+**Versão 1.3** · 17/12/2026 · Decisão D-219
 
 > **Histórico**
+> - **1.3 (17/12/2026)** Preparação do WebGL e nova comparação de travessias com o Chrome recém-aberto.
 > - **1.2 (17/12/2026)** Regiões sob demanda, resolução do 3D e medição de travessias.
 > - **1.1 (07/12/2026)**: o Mundo: a fase `rede`, as regiões que chegam, a zona nas travadas e a medição que segue entre os lugares.
 > - **1.0 (07/12/2026)**: primeira versão.
@@ -114,6 +115,40 @@ Em uma passagem separada com instrumentação, duas consultas WebGL `getProgramP
 o desenho levaram 821 e 274 ms. O contorno do personagem gastou mais 257 ms no mesmo quadro,
 incluindo outras duas consultas. Vale medir a preparação dos programas gráficos antes do primeiro uso.
 Essa passagem instrumentada ficou fora da comparação.
+
+### Preparação do WebGL em 17/12/2026
+
+A comparação abaixo parte de `70e59cba`, que já incluía o carregamento por proximidade e a resolução baixa no 3D.
+Cada passagem abre um novo processo do Chrome com perfil temporário, sem service worker, na mesma Intel UHD
+e com a mesma rota e resolução da medição anterior. A hora do ciclo foi fixada perto do meio da fase de dia
+ou de noite, usando `?hora=` como deslocamento em minutos. O número de luzes altera os programas compilados.
+
+A medição da rota continua usando `window.__rota`. Como ela exclui o aquecimento inicial, o teste também marcou
+o tempo desde a navegação até o retorno do primeiro `quadro` da cena 3D e cronometrou `getProgramParameter`
+a partir da entrada nesse quadro. As consultas de até 25 ms ficaram fora do registro.
+
+| Passagem | p95 (ms) | Pior quadro (ms) | Pior na fronteira (ms) | Acima de 100 ms | Maior consulta em jogo (ms) | Primeiro quadro (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Noite 1, anterior | 232 | 4.164 | 2.211 | 45 | 1.651 | 18,58 |
+| Noite 1, nova | 104 | 1.214 | 108 | 27 | ≤ 25 | 13,29 |
+| Dia, nova | 85 | 453 | 84 | 18 | ≤ 25 | 13,81 |
+| Dia, anterior | 192 | 1.892 | 183 | 38 | 1.308 | 13,47 |
+| Noite 2, anterior | 201 | 1.834 | 1.122 | 46 | 1.348 | 14,55 |
+| Noite 2, nova | 120 | 893 | 127 | 31 | ≤ 25 | 15,29 |
+
+A mediana do pior quadro caiu de 1.892 para 893 ms. Cada passagem terminou com o personagem, 40 blocos de
+chão texturizados e 388 instâncias do cenário. O personagem apareceu no primeiro quadro nas três passagens novas.
+A ordem da tabela segue a execução. A carga da máquina variou, inclusive na versão anterior, e a amostra é pequena.
+
+O carregamento ainda teve pausas. Antes do primeiro quadro, a maior consulta WebGL da versão nova levou
+1.649 ms, e o maior intervalo entre chamadas de animação foi de 1.967 ms. Do primeiro quadro em diante,
+incluindo o início que a rota descarta, o maior intervalo foi de 1.316 ms. O teste cobre a entrada no
+Bosque e a travessia até a Vila, sem combate nem troca de fase do dia durante a partida.
+
+O reflexo estático usa o mesmo formato RGBA16F linear do cálculo original. Para atualizar
+`src/render/cena3d/ambiente-pmrem.bin` após mudar a sala, a filtragem ou o Three.js,
+execute `npx tsx tools/bench/gerar-ambiente3d.ts` com o Chrome instalado. Quando o arquivo não pode ser
+carregado ou descompactado, o renderizador calcula o reflexo localmente.
 
 ## 5. Limites
 
