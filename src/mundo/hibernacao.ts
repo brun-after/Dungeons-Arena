@@ -20,8 +20,8 @@ interface Bloco {
   respawns: RespawnPendente[];
 }
 
-/** Os tipos de objeto que nunca dormem (o túmulo tem dono esperando e prazo de parede). */
-const SEMPRE_ACORDADOS: ReadonlySet<string> = new Set(['tumulo']);
+/** A sala controla o prazo desses objetos. Uma ponta adormecida seria recriada a cada sincronização. */
+const SEMPRE_ACORDADOS: ReadonlySet<string> = new Set(['tumulo', 'portal_temporario']);
 
 export class Hibernacao {
   private readonly blocos = new Map<number, Bloco>();

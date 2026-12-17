@@ -29,6 +29,7 @@ import { conferirFocosENoite } from './noite';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
 import { REF_ERRANTE } from './objetos-mundo';
+import { celulaDoPortal, type PontaDoPortal } from './portais-temporarios';
 import { territorioDoLugar, type Reino, type RegiaoDoMundo } from './reino';
 import { SalaMundo, type OpcoesSalaMundo, type Presenca } from './sala-mundo';
 import { regrasDasZonas, zonaEm } from './zonas';
@@ -156,9 +157,19 @@ export class SalaMundoContinuo extends SalaMundo {
     return null;
   }
 
+  /** O mapa envia o ponto local da região. As duas pontas ficam na mesma sala e usam coordenadas do atlas. */
+  protected override destinoDoPortal(destino: PontaDoPortal): PontaDoPortal | null {
+    const alvo = this.chegadaNoAtlas(destino.lugar.slice('regiao:'.length), destino);
+    if (!alvo) return null;
+    const livre = celulaDoPortal(this.ctx, alvo);
+    // Com a vila fechada, a ponta de volta precisa ficar no portão, junto de quem chega.
+    const ponto = this.chegadaDaCidade(livre) ?? livre;
+    return passavel(this.ctx.fase, ponto.x, ponto.y) ? { lugar: this.idLugar, ...ponto } : null;
+  }
+
   /** Leva a entidade e as invocações dela ao ponto, e acorda o que está lá antes do próximo tique. */
-  private levar(e: Entidade, alvo: Celula): void {
-    colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, alvo));
+  protected override levar(e: Entidade, alvo: Celula): void {
+    super.levar(e, alvo);
     for (const x of this.estado.entidades) if (x.invocacao?.donoId === e.id) colocarEm(x, celulaDeEntrada(this.estado, this.ctx, x, { x: e.x, y: e.y + 1 }));
     this.hibernacao.conferir(this.estado, true);
   }
