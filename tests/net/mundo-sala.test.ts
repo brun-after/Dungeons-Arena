@@ -330,6 +330,18 @@ it('observar outra vila recorta o interesse antes de copiar as entidades da regi
   expect(s.visaoParty('local:observado#1')?.estado.entidades.map(e => e.id)).not.toContain('distante');
 });
 
+it('recusa o Portal temporário dentro da masmorra sem gastar o item', () => {
+  const masmorra = obter(REINO.masmorras[0], 'masmorra');
+  const s = sala(`masmorra:${masmorra.id}`);
+  const c = entrar(s, 'dono');
+  const mochila = obter(c.e().bolsa, 'bolsa').mochila;
+  mochila.push({ invId: 'pt1', itemId: 'portal_temporario', qtd: 1, ref: null });
+  c.enviar({ t: 'acaoMundo', acao: { a: 'portal', lugar: `regiao:${REINO.inicio}`, x: 30, y: 30 } });
+  expect(c.avisos().at(-1)).toEqual({ tipo: 'recusa', motivo: 'portal_dungeon' });
+  expect(mochila.find(m => m.itemId === 'portal_temporario')?.qtd).toBe(1);
+  expect(s.estado.objetos.some(o => o.tipo === 'portal_temporario')).toBe(false);
+});
+
 // 09/11/2026 (D-143): o Portal temporário pela sala: abrir gasta o item, a ponta aparece no chão, o dono atravessa
 // (troca de sala) e quem não é do grupo é recusado.
 it('o Portal temporário abre com o item, põe a ponta no chão e leva o dono à outra região', () => {

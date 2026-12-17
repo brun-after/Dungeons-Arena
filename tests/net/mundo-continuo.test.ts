@@ -16,6 +16,8 @@ import { reinoDoConteudo } from '../../src/mundo/reino';
 import { SalaMundoContinuo } from '../../src/mundo/sala-continua';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { zonaEm } from '../../src/mundo/zonas';
+import { celulaDoPortal } from '../../src/mundo/portais-temporarios';
+import { pontoDoPortao } from '../../src/world/refugio';
 import { CONTEUDO } from '../apoio/fases';
 
 function obter<T>(v: T | undefined | null, nome: string): T {
@@ -105,6 +107,48 @@ describe('sala do Mundo contínuo', () => {
     c.enviar({ t: 'viajar', destino: 'eclipse_baluarte', pagamento: 'ouro' });
     expect(s.retirarPendencias().some((p) => p.tipo === 'trocar')).toBe(false);
     expect(zonaEm(MUNDO.zonas, c.e().x, c.e().y)).toBe('eclipse_baluarte');
+  });
+
+  it.each([
+    { caso: 'na mesma região', regiao: 'vila_do_centro', x: 90, y: 90, portao: false },
+    { caso: 'em outro reino', regiao: 'eclipse_baluarte', x: 120, y: 120, portao: false },
+    { caso: 'em uma vila fechada', regiao: 'eclipse_baluarte', x: 77, y: 77, portao: true },
+  ])('abre o Portal temporário $caso e atravessa nos dois sentidos', ({ regiao, x, y, portao }) => {
+    const s = sala();
+    const c = entrar(s, 'u1');
+    const mochila = obter(c.e().bolsa, 'bolsa').mochila;
+    mochila.push({ invId: 'pt1', itemId: 'portal_temporario', qtd: 2, ref: null });
+    const origem = { x: c.e().x, y: c.e().y };
+    const destino = { lugar: `regiao:${regiao}`, x, y };
+    const alvo = obter(s.chegadaNoAtlas(regiao, destino), 'destino no atlas');
+    const pontas = () => s.estado.objetos.filter(o => o.tipo === 'portal_temporario');
+    const atravessar = (seq: number) => {
+      c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq, epocaSala: s.epoca, tickCliente: s.estado.tick, cmd: { t: 'interagir' } } });
+      rodar(s, 4);
+    };
+
+    c.enviar({ t: 'acaoMundo', acao: { a: 'portal', ...destino } });
+    expect(c.avisos().at(-1)).toMatchObject({ tipo: 'portalAberto', destino: destino.lugar });
+    expect(mochila.find(m => m.itemId === 'portal_temporario')?.qtd).toBe(1);
+    // A sincronização periódica e a hibernação não devem duplicar nem esconder a ponta distante.
+    rodar(s, 30 + BALANCE_PADRAO.mundo.hibernacao.aCadaTicks);
+    expect(pontas()).toHaveLength(2);
+    expect(pontas()[0]).toMatchObject(origem);
+    const volta = obter(pontas()[1], 'ponta de volta');
+    expect(zonaEm(MUNDO.zonas, volta.x, volta.y)).toBe(regiao);
+    if (portao) {
+      const vila = obter(s.ctx.fase.refugios?.find(r => r.vila && r.regiao === regiao), 'vila');
+      expect(s.ctx.modo.vilasFechadas).toContain(regiao);
+      expect(volta).toMatchObject(pontoDoPortao(vila));
+    } else {
+      expect(volta).toMatchObject(celulaDoPortal(s.ctx, alvo));
+    }
+    atravessar(1);
+    expect(c.e()).toMatchObject({ x: volta.x, y: volta.y });
+    expect(pontas()).toHaveLength(2);
+    atravessar(2);
+    expect(c.e()).toMatchObject(origem);
+    expect(s.retirarPendencias().some(p => p.tipo === 'trocar')).toBe(false);
   });
 
   it('o PvP é da zona dos dois', () => {

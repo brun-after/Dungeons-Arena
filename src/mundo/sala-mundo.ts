@@ -4,7 +4,7 @@ import { atenderCaixa } from './acampamento-sala';
 import { ondeRenascer, type LugarDeRenascer } from './renascer';
 import { versaoDoConteudo, type MensagemCliente } from '../arena/protocolo';
 import type { RegistroDeAcampamentos } from './sala-de-acampamentos';
-import { SalaDeDesafios } from './sala-de-desafios';
+import { SalaDePortais } from './sala-de-portais';
 import { type EntradaDePersonagem, type OpcoesSala, type Sessao } from '../arena/sala';
 import { estadoPublico } from '../arena/estado-publico';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
@@ -37,7 +37,7 @@ import { EncontrosDeMissao } from './encontros-de-missao';
 import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
 import { RetornosDaSala } from './retorno';
-import { celulaDoPortal, destinoDaPonta, gastarPortal, PortaisTemporarios, recusaDoPortal, sincronizarPortais } from './portais-temporarios';
+import type { PortaisTemporarios } from './portais-temporarios';
 import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
 import { aplicarBagagem, type EstadoQueViaja } from './bagagem';
 import { naPassagem } from '../world/passagem';
@@ -46,7 +46,7 @@ import type { AcaoSocial, PendenciaDoMundo, ResultadoDoMercado } from './pendenc
 import { atenderChat, atenderTroca, cancelarTrocaDe, limparTrocas, type Participante, type SalaSocial } from './sala-social';
 import { TrocasDaSala } from './troca';
 import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtualizada, type FichaDoMundo } from './ficha-mundo';
-import { idBaseDoLugar, idDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
+import { idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
 import { capitalDoAtlas, territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
@@ -93,7 +93,7 @@ export interface Presenca {
   aquecida?: string | undefined;
 }
 
-export class SalaMundo extends SalaDeDesafios {
+export class SalaMundo extends SalaDePortais {
   readonly canal: number;
   private readonly exterior: ExteriorGerado | null;
   private readonly reservas = new Map<string, { ficha: FichaDoMundo; chegada: Celula | null; grupo: string | null; comitiva: readonly InvocacaoQueViaja[]; viagem: EstadoQueViaja | null; decorridoTicks: number }>();
@@ -110,7 +110,6 @@ export class SalaMundo extends SalaDeDesafios {
   private readonly encontros = new EncontrosDeMissao();
   private readonly escoltas: EscoltasDaRegiao;
   private readonly retornos = new RetornosDaSala();
-  private readonly portais: PortaisTemporarios;
   private semanaDaLoja = Number.NaN; // D-144: a semana do estoque aplicado à loja da dungeon
   /** Marco 54 (26/11/2026, D-207): no Mundo contínuo, as estruturas de todas as regiões (em coordenadas do atlas). */
   protected readonly regiaoDoAtlas: RegiaoDoMundo | null;
@@ -134,12 +133,7 @@ export class SalaMundo extends SalaDeDesafios {
     this.errantes = new ErrantesDaRegiao(this.exterior?.rotas ?? []);
     this.regiaoDoAtlas = montado.regiaoDoAtlas ?? null;
     this.escoltas = new EscoltasDaRegiao(lugar.tipo === 'regiao' ? lugar.regiao : this.regiaoDoAtlas);
-    this.portais = opcoesMundo.portais ?? new PortaisTemporarios();
     this.renovarLojaDaDungeon();
-  }
-
-  get idLugar(): string {
-    return idDoLugar(this.lugar);
   }
 
   /** O servidor guarda a ficha de quem vai entrar por esta identidade (e onde chega, ou o spawn). */
@@ -290,7 +284,7 @@ export class SalaMundo extends SalaDeDesafios {
   /** Marco 38 (D-142): os errantes andam, as escoltas são conferidas e as conjurações da Pedra de retorno acabam. */
   private servicosDoTick(): void {
     this.errantes.andar(this.estado, this.ctx);
-    if (this.estado.tick % 30 === 0) sincronizarPortais(this.estado, this.ctx, this.portais, this.idLugar, this.opcoesMundo.agora());
+    if (this.estado.tick % 30 === 0) this.sincronizarPortais();
     if (this.estado.tick % 15 === 0) {
       const jogadores = [...this.presencas.keys()].flatMap(id => {
         const e = buscarEntidade(this.estado, id);
@@ -391,26 +385,6 @@ export class SalaMundo extends SalaDeDesafios {
     p.ficha = fichaAtualizada(p.ficha, e);
     this.trocar(s, p, `regiao:${alvo.id}`, null, null);
     return null;
-  }
-
-  /** 09/11/2026 (D-143): abre o Portal temporário daqui até o ponto marcado (mundo/portais-temporarios.ts). */
-  private abrirPortal(s: Sessao, e: Entidade, p: Presenca, destino: Celula & { lugar: string }): void {
-    const motivo = vivo(e) ? recusaDoPortal({ reino: this.reino, lugar: this.idLugar, e, ficha: p.ficha, destino }) : 'destino_invalido';
-    if (motivo) { this.avisar(s, { tipo: 'recusa', motivo }); return; }
-    gastarPortal(e);
-    const fim = this.opcoesMundo.agora() + this.ctx.balance.mundo.portalTemporario.duracaoS * 1000;
-    this.portais.abrir(p.identidade, p.grupo, [{ lugar: this.idLugar, x: e.x, y: e.y }, destino], fim, chaveDoDono(e));
-    sincronizarPortais(this.estado, this.ctx, this.portais, this.idLugar, this.opcoesMundo.agora());
-    this.avisar(s, { tipo: 'portalAberto', destino: destino.lugar, fim });
-  }
-
-  /** Atravessa a ponta do Portal temporário: na mesma região, o passo até a outra ponta; senão, a troca de sala. */
-  private atravessar(s: Sessao, e: Entidade, p: Presenca, ref: string): void {
-    const alvo = destinoDaPonta(this.portais, ref, p.identidade, p.grupo, this.opcoesMundo.agora());
-    if (typeof alvo === 'string') { this.avisar(s, { tipo: 'recusa', motivo: alvo }); return; }
-    if (alvo.lugar === this.idLugar) { colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, this.chegadaDaCidade(alvo) ?? celulaDoPortal(this.ctx, alvo))); return; }
-    p.ficha = fichaAtualizada(p.ficha, e);
-    this.trocar(s, p, alvo.lugar, { x: alvo.x, y: alvo.y }, null);
   }
 
   private nomeDoLugar(): string {
