@@ -15,7 +15,9 @@ import type { AvisoDoMundo } from '../mundo/avisos';
 import { lerLugar } from '../mundo/lugares';
 import type { Reino } from '../mundo/reino';
 import { criarJanelaTroca } from './janela-troca';
-import { botao, linhaDeAcoes, linhaDeItem, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
+import { botao, linhaDeAcoes, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
+import { criarContatos } from './contatos-mundo';
+import './mundo-social.css';
 
 type Aviso<T extends AvisoDoMundo['tipo']> = Extract<AvisoDoMundo, { tipo: T }>;
 
@@ -52,6 +54,8 @@ export interface OpcoesDoSocial {
 
 export interface PainelSocial {
   elemento: HTMLElement;
+  receber(a: Aviso<'vinculos'> | Aviso<'conviteEnviado'>): void;
+  abrirAmigos: () => void;
   chat(a: Aviso<'chat'>): void;
   grupo(a: Aviso<'grupo'>): void;
   convite(a: Aviso<'convite'>): void;
@@ -72,21 +76,59 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     mostrarAberto(el.dataset.fechado === '1');
   }, false, 'botao-cabecalho');
   const mostrarAberto = (aberto: boolean) => {
+    if (!aberto) el.querySelector('.menu-chat')?.remove();
     el.dataset.fechado = aberto ? '0' : '1';
-    if (aberto) novas = 0;
-    recolher.textContent = aberto ? t('mundo.social.recolher') : novas > 0 ? t('mundo.social.abrirNovas', { n: novas }) : t('mundo.social.abrir');
+    if (aberto && contatos.noChat()) novas = 0;
+    const n = novas + contatos.pendentes();
+    recolher.textContent = aberto ? t('mundo.social.recolher') : n > 0 ? t('mundo.social.abrirNovas', { n }) : t('mundo.social.abrir');
     recolher.setAttribute('aria-expanded', aberto ? 'true' : 'false');
   };
-  mostrarAberto(false);
 
   // O grupo.
   const secaoGrupo = document.createElement('section');
   secaoGrupo.className = 'grupo-mundo';
   let meuGrupo: Aviso<'grupo'> = { tipo: 'grupo', id: null, membros: [] };
+  const contatos = criarContatos(o, () => meuGrupo, aba => {
+    el.querySelector('.menu-chat')?.remove();
+    el.dataset.aba = aba;
+    el.scrollTop = 0;
+    mostrarAberto(true);
+    if (aba === 'chat') log.scrollTop = log.scrollHeight;
+  }, () => { canal.value = 'guilda'; texto.focus(); });
+  el.dataset.aba = 'chat';
+  mostrarAberto(false);
   const nomeDoLugar = (lugar: string | null) => {
     if (!lugar) return t('mundo.grupo.foraDoJogo');
     const l = lerLugar(o.reino, lugar);
     return !l ? lugar : l.tipo === 'regiao' ? l.regiao.nome : l.tipo === 'masmorra' ? l.masmorra.nome : l.tipo === 'covil' ? l.covil.nome : o.reino.nome;
+  };
+  const ul = lista('lista-grupo');
+  const desenharMembros = () => {
+    ul.replaceChildren();
+    const souLider = meuGrupo.membros.some(m => m.lider && m.eu);
+    for (const m of meuGrupo.membros) {
+      const classe = o.ctx.conteudo.classes.get(m.classeId)?.nome ?? m.classeId;
+      const li = document.createElement('li');
+      const nome = document.createElement('strong');
+      nome.textContent = m.nome;
+      nome.title = m.nome;
+      const detalhes = t('social.detalhes', { classe, nivel: m.nivel, lugar: nomeDoLugar(m.lugar) });
+      li.append(nome, paragrafo(m.lider ? t('social.lider') + ' · ' + detalhes : detalhes, 'detalhes-social'));
+      const acoes = !m.eu && m.personagemId ? contatos.atalhos({ nome: m.nome, id: m.personagemId }, true, true) : [];
+      const aqui = o.estado()?.entidades.some(e => e.nome === m.nome && e.controlador !== 'ia');
+      if (o.seguir && !m.eu && aqui) {
+        const seguindo = o.seguindo?.() === m.nome;
+        acoes.unshift(botao(t(seguindo ? 'mundo.grupo.pararDeSeguir' : 'mundo.grupo.seguir'), () => {
+          o.seguir?.(seguindo ? null : m.nome);
+          desenharMembros();
+        }, false, `botao-cabecalho${seguindo ? ' ativo' : ''}`));
+      }
+      if (souLider && !m.eu) acoes.push(botao(t('mundo.grupo.expulsar'), () => {
+        o.enviar({ a: 'grupo', op: 'expulsar', nome: m.nome, ...(m.personagemId && { id: m.personagemId }) });
+      }, false, 'botao-cabecalho'));
+      if (acoes.length) li.append(linhaDeAcoes(...acoes));
+      ul.append(li);
+    }
   };
   const desenharGrupo = () => {
     secaoGrupo.textContent = '';
@@ -99,21 +141,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
       entrada.setAttribute('aria-label', t('mundo.grupo.digitarCodigo'));
       secaoGrupo.append(entrada, botao(t('mundo.grupo.entrarCodigo'), () => { o.enviar({ a: 'grupo', op: 'entrar_codigo', codigo: entrada.value.trim().toUpperCase() }); }));
     }
-    const minhaVez = eu()?.nome;
-    const souLider = meuGrupo.membros.some((m) => m.lider && m.nome === minhaVez);
-    const ul = lista('lista-grupo');
-    for (const m of meuGrupo.membros) {
-      const classe = o.ctx.conteudo.classes.get(m.classeId)?.nome ?? m.classeId;
-      const texto = t(m.lider ? 'mundo.grupo.lider' : 'mundo.grupo.membro', { nome: m.nome, classe, nivel: m.nivel, lugar: nomeDoLugar(m.lugar) });
-      const acoes = souLider && m.nome !== minhaVez ? [botao(t('mundo.grupo.expulsar'), () => { o.enviar({ a: 'grupo', op: 'expulsar', nome: m.nome }); }, false, 'botao-cabecalho')] : [];
-      // Marco 53 (D-203): seguir o companheiro que está no mesmo lugar (o personagem anda sozinho atrás dele).
-      const aqui = o.estado()?.entidades.some((e) => e.nome === m.nome && e.controlador !== 'ia');
-      if (o.seguir && m.nome !== minhaVez && aqui) {
-        const seguindo = o.seguindo?.() === m.nome;
-        acoes.unshift(botao(t(seguindo ? 'mundo.grupo.pararDeSeguir' : 'mundo.grupo.seguir'), () => { o.seguir?.(seguindo ? null : m.nome); desenharGrupo(); }, false, `botao-cabecalho${seguindo ? ' ativo' : ''}`));
-      }
-      ul.append(linhaDeItem(texto, ...acoes));
-    }
+    desenharMembros();
     secaoGrupo.append(ul);
     const form = document.createElement('form');
     form.className = 'acoes-slot';
@@ -159,6 +187,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
   for (const c of CANAIS_DO_CHAT) {
     const op = document.createElement('option');
     op.value = c;
+    if (c === 'guilda') op.hidden = true;
     op.textContent = t(`mundo.chat.canal.${c}` as ChaveTexto);
     canal.append(op);
   }
@@ -183,9 +212,14 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     if (ev.key === 'Escape') texto.blur();
   });
 
-  const menuDoNome = (li: HTMLLIElement, nome: string) => {
-    li.querySelector('.menu-chat')?.remove();
+  const menuDoNome = (li: HTMLLIElement, nome: string, id?: string) => {
+    const anterior = el.querySelector('.menu-chat');
+    const aberto = anterior && li === mensagemSelecionada;
+    anterior?.remove();
+    if (aberto) return;
+    mensagemSelecionada = li;
     const menu = linhaDeAcoes(
+      ...(id ? contatos.atalhos({ nome, id }, true) : []),
       botao(t('mundo.chat.silenciar', { nome }), () => {
         silenciados.add(nome.toLowerCase());
         gravarSilenciados(silenciados);
@@ -198,8 +232,14 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
       }, false, 'botao-cabecalho'),
     );
     menu.classList.add('menu-chat');
-    li.append(menu);
+    menu.addEventListener('click', ev => {
+      if (ev.target instanceof HTMLButtonElement) menu.remove();
+    });
+    // Os atalhos não cabem na altura do histórico de mensagens em modo paisagem.
+    form.before(menu);
+    menu.scrollIntoView({ block: 'nearest' });
   };
+  let mensagemSelecionada: HTMLLIElement | null = null;
 
   const chat = (a: Aviso<'chat'>) => {
     if (a.canal === 'troca') {
@@ -216,7 +256,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     rotulo.textContent = t(`mundo.chat.marca.${a.canal}` as ChaveTexto);
     li.append(rotulo);
     if (a.canal !== 'sistema') {
-      const quem = botao(a.de, () => { menuDoNome(li, a.de); }, false, 'nome-chat');
+      const quem = botao(a.de, () => { menuDoNome(li, a.de, a.personagemId); }, false, 'nome-chat');
       li.append(quem);
     }
     const corpo = document.createElement('span');
@@ -224,15 +264,15 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     li.append(corpo);
     log.append(li);
     while (log.children.length > regras.chat.historico) log.firstElementChild?.remove();
-    if (el.dataset.fechado === '1') {
+    if (el.dataset.fechado === '1' || !contatos.noChat()) {
       novas++;
-      mostrarAberto(false);
+      mostrarAberto(el.dataset.fechado === '0');
     }
     log.scrollTop = log.scrollHeight;
   };
 
   // O chat primeiro: na tela baixa do celular, o grupo é que fica na rolagem.
-  el.append(recolher, log, form, secaoGrupo);
+  el.append(recolher, contatos.abas, log, form, secaoGrupo, contatos.el);
   desenharGrupo();
 
   // O convite de grupo.
@@ -273,10 +313,22 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
   }
   return {
     elemento: el,
+    abrirAmigos: () => { contatos.abrir('amigos'); },
+    receber: a => {
+      if (a.tipo === 'conviteEnviado') { o.avisar(t('social.conviteParty', { nome: a.nome })); return; }
+      contatos.receber(a);
+      const opcao = canal.querySelector<HTMLOptionElement>('[value="guilda"]');
+      if (opcao) opcao.hidden = !a.guilda;
+      if (!a.guilda && canal.value === 'guilda') { texto.value = ''; canal.value = 'local'; }
+      mostrarAberto(el.dataset.fechado === '0');
+      desenharMembros();
+    },
     chat,
     grupo: (a) => {
+      const mudou = meuGrupo.id !== a.id || meuGrupo.codigo !== a.codigo || meuGrupo.membros.length !== a.membros.length;
       meuGrupo = a;
-      desenharGrupo();
+      if (mudou) { el.querySelector('.menu-chat')?.remove(); desenharGrupo(); contatos.desenhar(); }
+      else desenharMembros();
     },
     convite,
     troca: (a) => { janelaTroca.troca(a); },

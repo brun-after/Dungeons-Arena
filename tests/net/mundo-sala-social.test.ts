@@ -64,7 +64,7 @@ function ficha(nome: string, id: string): FichaDoMundo {
 }
 
 function entrar(s: SalaMundo, identidade: string, nome = identidade, grupo: string | null = null) {
-  s.reservar(identidade, ficha(nome, `pers-${identidade}`), null, grupo);
+  s.reservar(identidade, ficha(nome, `personagem-${identidade}`), null, grupo);
   const recebidas: MensagemServidor[] = [];
   const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), identidade);
   conexao.receber(JSON.stringify({ t: 'entrar', nome: 'x', pedidoFicha: null, versaoConteudo: versaoDoConteudo() }));
@@ -159,7 +159,7 @@ describe('sala do Mundo: social e economia', () => {
     posicionar(a.e(), 64, 64);
     posicionar(b.e(), 64 + BALANCE_PADRAO.mundo.chat.raioLocal + 5, 64);
     a.acao({ a: 'chat', canal: 'local', texto: 'oi\nperto' });
-    expect(a.ultimo('chat')).toEqual({ tipo: 'chat', canal: 'local', de: 'Ana', texto: 'oi perto' });
+    expect(a.ultimo('chat')).toEqual({ tipo: 'chat', canal: 'local', de: 'Ana', personagemId: 'personagem-u1', texto: 'oi perto' });
     expect(b.ultimo('chat')).toBeUndefined();
     a.acao({ a: 'chat', canal: 'regiao', texto: 'todos' });
     expect(b.ultimo('chat')).toMatchObject({ canal: 'regiao', texto: 'todos' });

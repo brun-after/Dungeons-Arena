@@ -8,6 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 import { ehObjeto } from '../src/core/validar';
 import { lerFichaDoMundo, SLOTS_DO_MUNDO, type FichaDoMundo } from '../src/mundo/ficha-mundo';
 import type { Reino } from '../src/mundo/reino';
+import type { Mudancas, Vinculo } from '../src/mundo/rede-social';
 
 export interface ResumoDoMundo {
   slot: number;
@@ -18,13 +19,15 @@ export interface ResumoDoMundo {
 }
 
 export interface PersistenciaMundo {
+  lerVinculos(): Promise<Vinculo[]>;
+  gravarVinculos(mudancas: Mudancas): Promise<void>;
   /** A conta do token, ou null se não confere. */
   autenticar(token: string): Promise<string | null>;
   listar(conta: string): Promise<ResumoDoMundo[]>;
   listarAcampados?(): Promise<{ identidade: string; ficha: FichaDoMundo }[]>;
   carregar(conta: string, slot: number): Promise<FichaDoMundo | null>;
   gravar(conta: string, slot: number, ficha: FichaDoMundo): Promise<void>;
-  excluir(conta: string, slot: number): Promise<void>;
+  excluir(conta: string, slot: number, vinculos: Mudancas): Promise<void>;
 }
 
 export function slotValido(v: unknown): v is number {
@@ -37,15 +40,27 @@ export function resumoDaFicha(slot: number, f: FichaDoMundo): ResumoDoMundo {
 }
 
 export class PersistenciaEmMemoria implements PersistenciaMundo {
+  private readonly vinculos = new Map<string, Vinculo>();
+
+  lerVinculos(): Promise<Vinculo[]> {
+    return Promise.resolve(structuredClone([...this.vinculos.values()]));
+  }
+
+  gravarVinculos(m: Mudancas): Promise<void> {
+    for (const id of m.excluir) this.vinculos.delete(id);
+    for (const v of m.gravar) this.vinculos.set(v.id, structuredClone(v));
+    return Promise.resolve();
+  }
+
   private readonly fichas = new Map<string, FichaDoMundo>();
 
   listarAcampados(): Promise<{ identidade: string; ficha: FichaDoMundo }[]> {
     return Promise.resolve([...this.fichas].filter(([, f]) => f.acampamento || f.acampamentos?.length).map(([identidade, ficha]) => ({ identidade, ficha: structuredClone(ficha) })));
   }
 
-  excluir(conta: string, slot: number): Promise<void> {
+  async excluir(conta: string, slot: number, vinculos: Mudancas): Promise<void> {
+    await this.gravarVinculos(vinculos);
     this.fichas.delete(`${conta}#${String(slot)}`);
-    return Promise.resolve();
   }
 
   autenticar(token: string): Promise<string | null> {
@@ -74,6 +89,23 @@ export class PersistenciaEmMemoria implements PersistenciaMundo {
 
 export class PersistenciaSupabase implements PersistenciaMundo {
   private readonly cliente;
+
+  async lerVinculos(): Promise<Vinculo[]> {
+    const lista: Vinculo[] = [];
+    const pagina = 200;
+    for (let inicio = 0; ; inicio += pagina) {
+      const { data, error } = await this.cliente.from('vinculos_mundo').select('dados').order('id')
+        .range(inicio, inicio + pagina - 1).overrideTypes<{ dados: Vinculo }[], { merge: false }>();
+      if (error) throw new Error(error.message);
+      for (const linha of data) lista.push(linha.dados);
+      if (data.length < pagina) return lista;
+    }
+  }
+
+  async gravarVinculos(m: Mudancas): Promise<void> {
+    const { error } = await this.cliente.rpc('gravar_vinculos_mundo', { gravar: m.gravar, excluir: m.excluir });
+    if (error) throw new Error(error.message);
+  }
 
   constructor(
     url: string,
@@ -122,8 +154,8 @@ export class PersistenciaSupabase implements PersistenciaMundo {
     if (error) throw new Error(`personagens_mundo: ${error.message}`);
   }
 
-  async excluir(conta: string, slot: number): Promise<void> {
-    const { error } = await this.cliente.from('personagens_mundo').delete().eq('user_id', conta).eq('slot', slot);
+  async excluir(conta: string, slot: number, vinculos: Mudancas): Promise<void> {
+    const { error } = await this.cliente.rpc('excluir_personagem_mundo', { conta, posicao: slot, gravar: vinculos.gravar, excluir: vinculos.excluir });
     if (error) throw new Error(`personagens_mundo: ${error.message}`);
   }
 }

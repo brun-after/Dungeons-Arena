@@ -29,6 +29,7 @@ export interface OpcoesAcampamentosELoot {
   camada: HTMLElement;
   /** O diário das missões aceitas. */
   abrirMissoes: () => void;
+  abrirAmigos?: () => void;
 }
 
 export interface AcampamentosELoot {

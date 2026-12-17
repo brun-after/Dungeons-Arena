@@ -9,13 +9,14 @@
 // - o Portal temporário (09/11/2026, D-143): abrir daqui até o ponto marcado no mapa.
 // Aqui só a forma: as regras ficam em cada módulo. Puro.
 
+import { lerVinculos, type AcaoVinculos } from './vinculos';
 import { LUGARES_DE_RENASCER, type LugarDeRenascer } from './renascer';
 import { ehObjeto } from '../core/validar';
 import { lerDesafio, type AcaoDesafio } from './desafio';
 import { NIVEIS_DE_ACESSO, type NivelDeAcesso } from './acampamento-party';
 
-export type CanalDoChat ='local' | 'regiao' | 'grupo';
-export const CANAIS_DO_CHAT: readonly CanalDoChat[] = ['local', 'regiao', 'grupo'];
+export const CANAIS_DO_CHAT = ['local', 'regiao', 'grupo', 'guilda'] as const;
+export type CanalDoChat = typeof CANAIS_DO_CHAT[number];
 
 export interface OfertaDeItem {
   invId: string;
@@ -23,6 +24,7 @@ export interface OfertaDeItem {
 }
 
 export type AcaoDoMundo =
+  | AcaoVinculos
   | AcaoDesafio
   | { a: 'acampar' }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
@@ -49,7 +51,7 @@ export type AcaoDoMundo =
   | { a: 'bancoOuro'; op: 'guardar' | 'tirar'; valor: number }
   | { a: 'chat'; canal: CanalDoChat; texto: string }
   | { a: 'denunciar'; nome: string; motivo: string }
-  | { a: 'grupo'; op: 'convidar' | 'expulsar'; nome: string }
+  | { a: 'grupo'; op: 'convidar' | 'expulsar'; nome: string; id?: string }
   | { a: 'grupo'; op: 'aceitar'; grupo: string }
   | { a: 'grupo'; op: 'sair' }
   | { a: 'grupo'; op: 'criar_codigo' }
@@ -103,6 +105,7 @@ const umDe = <T extends string>(lista: readonly T[], v: unknown): v is T => type
 export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   if (!ehObjeto(v)) return null;
   switch (v.a) {
+    case 'vinculos': return lerVinculos(v);
     case 'desafio': return lerDesafio(v);
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
@@ -139,7 +142,8 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (v.op === 'visoes') return { a: 'grupo', op: 'visoes' };
       if (v.op === 'criar_codigo') return { a: 'grupo', op: 'criar_codigo' };
       if (v.op === 'entrar_codigo' && typeof v.codigo === 'string' && /^[A-Z0-9]{12}$/.test(v.codigo)) return { a: 'grupo', op: 'entrar_codigo', codigo: v.codigo };
-      if ((v.op === 'convidar' || v.op === 'expulsar') && id(v.nome)) return { a: 'grupo', op: v.op, nome: v.nome };
+      if ((v.op === 'convidar' || v.op === 'expulsar') && id(v.nome) && (v.id === undefined || id(v.id)))
+        return { a: 'grupo', op: v.op, nome: v.nome, ...(v.id && { id: v.id }) };
       if (v.op === 'aceitar' && id(v.grupo)) return { a: 'grupo', op: 'aceitar', grupo: v.grupo };
       return v.op === 'sair' ? { a: 'grupo', op: 'sair' } : null;
     case 'troca': {

@@ -209,6 +209,9 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
     corpo.replaceChildren();
     if (atual) { placar(atual, detalhe, true); corpo.append(detalhe); }
     if (ultimo && !atual) corpo.append(subtitulo(t('party.anterior')), paragrafo(ultimo));
+    if (o.abrirAmigos && !atual && (!grupo.id || grupo.membros.some(m => m.eu && m.lider))) {
+      corpo.append(acao(t('social.chamarAmigos'), () => { fechar(); o.abrirAmigos?.(); }));
+    }
     if (!grupo.id) {
       const entrada = document.createElement('input');
       entrada.placeholder = t('mundo.grupo.digitarCodigo');
