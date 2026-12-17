@@ -28,8 +28,12 @@ test('Estaca, Névoa e Abalo concluem Prisão pestilenta e o diário persiste', 
   a.hp = a.hpMax = 5000; a.ia = null;
   salvo.registro.estado.entidades = [j,a]; salvo.registro.estado.objetos = [];
   await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({ name:'combo.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(salvo)) });
+  // A leitura e a gravação do arquivo continuam após setInputFiles. O botão só aparece no slot salvo.
+  await expect(page.locator('[data-slot="2"]').getByRole('button', { name: 'Exportar' })).toBeVisible({ timeout: 30000 });
   await page.goto('./?jogo=campanha&slot=2&diag=1');
   await expect(page.getByTestId('habilidade-estaca_de_pedra')).toBeVisible({ timeout:30000 });
+  // O botão já existe atrás da entrada. Congelar o relógio antes de o chão aparecer impede os quadros de montagem.
+  await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30000 });
   // A automação e as capturas do WebGL lento não consomem a janela de gameplay.
   await page.clock.pauseAt(new Date(Date.now() + 1000));
   await page.getByTestId('habilidade-estaca_de_pedra').click();
