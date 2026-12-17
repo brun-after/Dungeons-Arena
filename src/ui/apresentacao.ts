@@ -75,9 +75,9 @@ import type { Elemento } from '../combat/elementos';
 import { decoracoesDaFase } from '../world/decoracao';
 import { CamadaLuz, cintilacao, type PontoDeLuz } from '../render/luz';
 import { SistemaParticulas } from '../render/particulas';
-import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros } from '../render/desempenho';
+import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucao3d } from '../render/desempenho';
 import { ECONOMIA_RESOLUCAO, limitesAutomaticos, MonitorDeQualidade, presetComEconomia, PRESETS_QUALIDADE, qualidadePadrao, type PresetQualidade } from '../render/qualidade';
-import type { Palco } from '../render/stage';
+import { TETO_DPR, type Palco } from '../render/stage';
 import { Graphics } from 'pixi.js';
 import { t } from '../i18n';
 import { Medidor } from './medidor';
@@ -135,6 +135,7 @@ export interface Apresentacao {
   menuAberto: () => boolean;
   movimentoReduzido: () => boolean;
   qualidade: () => PresetQualidade;
+  resolucao3d: () => number;
   /** Marco 20: o laço desenha este quadro? (teto de fps). */
   quadroPermitido: (agoraMs: number) => boolean;
   /** Marco 24 (D-098): a posição desenhada (o falcão voa solto) e o ajuste do voo para os sprites. */
@@ -518,6 +519,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     menuAberto: pausa.aberta,
     movimentoReduzido: reduzido,
     qualidade,
+    resolucao3d: () => resolucao3d(palco.app.renderer.resolution, prefs.resolucao, nivel(), window.devicePixelRatio, TETO_DPR),
     quadroPermitido: (agoraMs) => pulador.deveDesenhar(agoraMs, alvoFps()),
     // D-124: o corpo puxado, empurrado ou arremessado desliza em vez de pular.
     posicaoVisual: (base) => deslizando(base),

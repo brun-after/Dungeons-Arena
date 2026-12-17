@@ -243,7 +243,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // de pixels no desenho e no envio da textura a cada quadro) e no máximo ~30 redesenhos por segundo.
   const dprVivo = Math.min(toque ? 1.5 : 2, Math.max(1, globalThis.devicePixelRatio || 1));
   const reservaVivos = o.tileset || !webglAcelerado() || com3d ? null : reservarPalcoVivo(dprVivo, toque ? 1000 / 30 : 0); // D-202: o mesmo de cena em cena
-  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, toque, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
+  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, toque, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, sombras: ap.qualidade().luz }) : null; const faseDoChao = c3d ? faseVaziaDe(fase) : (o.atlas?.faseVazia ?? fase); // D-221
   const solo: SoloDoTerreno | null = o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
   if (personagens) {
@@ -695,14 +695,15 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const reduzido = ap.movimentoReduzido();
     portas.desenhar(estado, q.agoraMs, reduzido);
     const posicaoDosCorpos = ap.posicaoVisual(q.posicao);
-    if (!congelado) fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
     if (!congelado) {
+      fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
       telegrafia.desenhar(estado, ctx, idLocal, q.alpha);
       numeros.atualizar(q.agoraMs);
     }
     marca = perf?.ate('efeitos', marca) ?? marca;
     const aliados = o.partyMundo && (o.partyVisaoForcada || aparencia.visaoParty) && j?.grupo
       ? estado.entidades.filter(e => e.id === idLocal || e.grupo === j.grupo && e.arquetipo === 'jogador') : [];
+    o.atlas?.acompanharParty(aliados);
     const grupos = agruparParty(aliados, idLocal);
     const desenharVista = (grupo?: Entidade[]) => {
       if (grupo) enquadrarGrupoParty(camera, grupo, palco.largura(), palco.altura(), zoomAntesParty ?? camera.zoom, q.posicao);
@@ -743,7 +744,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       }
       desenharVista();
     }
-
     perf?.fim(q.agoraMs, marca, () => ({ entidades: estado.entidades.length, jogadores: estado.entidades.filter((e) => e.arquetipo === 'jogador').length, lugar: `${fase.nome} @${Math.round((j?.x ?? 0) / 25) * 25},${Math.round((j?.y ?? 0) / 25) * 25}` }));
     diag?.quadro(q.agoraMs, () => {
       const p = j ? q.posicao(j) : { x: 0, y: 0 };

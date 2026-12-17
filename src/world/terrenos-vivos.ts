@@ -30,13 +30,37 @@ export interface AreaEfetiva {
   viva: TerrenoVivo | null;
 }
 
+// No atlas parcial do cliente o índice global recebido pode cair noutra região.
+// A reação preserva o centro e o raio originais. Se ainda não há essa área, não
+// esconder outra por engano. No atlas completo a consulta usual continua direta.
+function indiceCoberto(t: TerrenoVivo, fixas: readonly AreaAmbiente[]): number {
+  if (t.cobre === undefined) return -1;
+  const a = fixas[t.cobre];
+  if (a && a.x === t.x && a.y === t.y && a.raio === t.raio) return t.cobre;
+  const bloco = chaveDoBloco(Math.floor(t.x / LADO_DAS_AREAS), Math.floor(t.y / LADO_DAS_AREAS));
+  for (const i of indiceDasFixas(fixas).get(bloco) ?? []) {
+    const b = fixas[i];
+    if (b && b.x === t.x && b.y === t.y && b.raio === t.raio) return i;
+  }
+  return -1;
+}
+
+function indicesCobertos(vivos: readonly TerrenoVivo[], fixas: readonly AreaAmbiente[]) {
+  let indices: Set<number> | undefined;
+  for (const t of vivos) {
+    const i = indiceCoberto(t, fixas);
+    if (i >= 0) (indices ??= new Set()).add(i);
+  }
+  return indices;
+}
+
 /** As áreas que valem agora (o vivo `seco` só esconde a fixa, sem efeito). */
 export function areasEfetivas(estado: Pick<EstadoJogo, 'terrenos' | 'tick'>, fixas: readonly AreaAmbiente[]): AreaEfetiva[] {
   const vivos = (estado.terrenos ?? []).filter((t) => t.ateTick > estado.tick);
-  const cobertas = new Set(vivos.flatMap((t) => (t.cobre === undefined ? [] : [t.cobre])));
+  const cobertas = indicesCobertos(vivos, fixas);
   const saida: AreaEfetiva[] = [];
   fixas.forEach((a, i) => {
-    if (!cobertas.has(i)) saida.push({ tipo: a.tipo, x: a.x, y: a.y, raio: a.raio, fixa: i, viva: null });
+    if (!cobertas?.has(i)) saida.push({ tipo: a.tipo, x: a.x, y: a.y, raio: a.raio, fixa: i, viva: null });
   });
   for (const t of vivos) if (t.tipo !== 'seco') saida.push({ tipo: t.tipo, x: t.x, y: t.y, raio: t.raio, fixa: null, viva: t });
   return saida;
@@ -71,11 +95,11 @@ function indiceDasFixas(fixas: readonly AreaAmbiente[]): Map<number, number[]> {
 export function areasEfetivasEm(estado: Pick<EstadoJogo, 'terrenos' | 'tick'>, fixas: readonly AreaAmbiente[], x: number, y: number): AreaEfetiva[] {
   if (fixas.length < 32) return areasEfetivas(estado, fixas);
   const vivos = (estado.terrenos ?? []).filter((t) => t.ateTick > estado.tick);
-  const cobertas = new Set(vivos.flatMap((t) => (t.cobre === undefined ? [] : [t.cobre])));
+  const cobertas = indicesCobertos(vivos, fixas);
   const saida: AreaEfetiva[] = [];
   for (const i of indiceDasFixas(fixas).get(chaveDoBloco(Math.floor(x / LADO_DAS_AREAS), Math.floor(y / LADO_DAS_AREAS))) ?? []) {
     const a = fixas[i];
-    if (a && !cobertas.has(i)) saida.push({ tipo: a.tipo, x: a.x, y: a.y, raio: a.raio, fixa: i, viva: null });
+    if (a && !cobertas?.has(i)) saida.push({ tipo: a.tipo, x: a.x, y: a.y, raio: a.raio, fixa: i, viva: null });
   }
   for (const t of vivos) if (t.tipo !== 'seco') saida.push({ tipo: t.tipo, x: t.x, y: t.y, raio: t.raio, fixa: null, viva: t });
   return saida;
@@ -93,7 +117,8 @@ function transformar(estado: EstadoJogo, ctx: ContextoSimulacao, a: AreaEfetiva,
   const dura = ticksDe(vira === 'vapor' ? r.vaporMs : r.duracaoMs);
   const vivos = (estado.terrenos ??= []);
   if (a.viva) {
-    const base = a.viva.cobre === undefined ? undefined : ctx.fase.ambientes?.[a.viva.cobre];
+    const fixas = ctx.fase.ambientes;
+    const base = fixas?.[indiceCoberto(a.viva, fixas)];
     if (base && base.tipo === vira) {
       estado.terrenos = vivos.filter((t) => t !== a.viva);
       return;

@@ -8,7 +8,7 @@ import type { Balance } from '../../core/contexto';
 import type { Fase } from '../../world/fase';
 import type { Tema } from '../../world/temas';
 import { soloDaFase } from '../solo/solo-da-fase';
-import { criarCenario3d, type Cenario3d } from './cenario3d';
+import { criarCenario3d, criarModelosDoCenario, type Cenario3d } from './cenario3d';
 import { criarChao3d, type Chao3d } from './chao3d';
 import { criarConstrucoes3d, type Construcoes3d } from './construcoes3d';
 import { criarAgua3d, type Agua3d } from './agua3d';
@@ -55,7 +55,8 @@ interface Regiao3d {
   grupo: THREE.Group;
   chao: Chao3d;
   cenario: Cenario3d | null;
-  construcoes: Construcoes3d;
+  construcoes: Construcoes3d | null;
+  etapas: (() => void)[];
   descidas: Descidas3d | null;
   enfeites: Enfeites3d | null;
   luzes: FonteDeLuz[];
@@ -66,9 +67,9 @@ interface Regiao3d {
 
 export interface Regioes3d {
   /** Monta as perto da vista (células do atlas), solta as longe e atualiza o que está à vista. */
-  atualizar: (vista: Vista, jogador: { x: number; y: number } | null) => void;
+  atualizar: (vista: Vista, jogador: { x: number; y: number } | null, agoraMs: number) => void;
   /** As luzes do cenário (as tochas e as fogueiras das receitas) das regiões montadas, no atlas. */
-  luzes: () => FonteDeLuz[];
+  juntarLuzes: (destino: FonteDeLuz[]) => void;
   pronto: () => boolean;
   /** Há algo alto na frente de (x, y) (células do atlas), do lado da câmera? (o contorno só é desenhado então) */
   cobre: (x: number, y: number) => boolean;
@@ -90,6 +91,10 @@ export interface MeiosDasRegioes {
 
 export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: () => Iterable<FonteDaRegiao>): Regioes3d {
   const regioes = new Map<string, Regiao3d>();
+  const modelos = criarModelosDoCenario();
+  const vistos = new Set<string>();
+  let ultimoQuadro = Number.NaN;
+  let pendente = false;
   const pxPorNivel = m.balance.relevo.pxPorNivel;
   const cfg = m.balance.visual.paredeIso;
   const montar = (f: FonteDaRegiao): Regiao3d => {
@@ -99,19 +104,36 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
     cena.add(grupo);
     const solo = soloDaFase(f.fase, f.tema, m.balance.visual, m.escalaSolo, null);
     const chao = criarChao3d(grupo, f.fase, solo, pxPorNivel, m.sombras);
-    const decoracao = decoracaoDoTema(f.fase, f.tema, m.quebraveis);
-    const itens = itensDoCenario(f.fase, decoracao.pecas);
-    const cenario = criarCenario3d(grupo, f.fase, chao.altura, m.sombras, itens);
-    const construcoes = criarConstrucoes3d(grupo, f.fase, pxPorNivel, cfg.altura, cfg.telhadoPerto, m.sombras);
-    void solo.texturas.then((t) => { construcoes.pedra(t.get(solo.tema.parede) ?? null); });
-    const descidas = criarDescidas3d(grupo, f.fase, pxPorNivel, m.sombras, m.raioTocha);
-    const luzes = [...(cenario?.luzes ?? []).map((l) => ({ ...l, raio: m.raioTocha })), ...(descidas?.luzes ?? [])].map((l) => ({ ...l, x: l.x + f.x, y: l.y + f.y }));
-    const enfeites = criarEnfeites3d(grupo, decoracao.enfeites, f.tema, chao.altura);
-    const agua = criarAgua3d(grupo, f.fase, pxPorNivel); // 12/12/2026: o brilho que corre na água
-    return { fonte: f, grupo, chao, cenario, construcoes, descidas, enfeites, luzes, itens, altas: null, agua };
+    const r: Regiao3d = {
+      fonte: f, grupo, chao, cenario: null, construcoes: null, descidas: null,
+      enfeites: null, luzes: [], itens: [], altas: null, agua: null, etapas: [],
+    };
+    // Primeiro o piso. As próximas etapas só existem enquanto esta região estiver perto.
+    r.etapas.push(
+      () => {
+        r.construcoes = criarConstrucoes3d(grupo, f.fase, pxPorNivel, cfg.altura, cfg.telhadoPerto, m.sombras);
+        void solo.texturas.then((t) => { r.construcoes?.pedra(t.get(solo.tema.parede) ?? null); });
+      },
+      () => {
+        const decoracao = decoracaoDoTema(f.fase, f.tema, m.quebraveis);
+        r.itens = itensDoCenario(f.fase, decoracao.pecas);
+        r.altas = null;
+        r.cenario = criarCenario3d(grupo, f.fase, chao.altura, m.sombras, r.itens, modelos);
+        for (const l of r.cenario?.luzes ?? []) r.luzes.push({ ...l, x: l.x + f.x, y: l.y + f.y, raio: m.raioTocha });
+        r.etapas.push(() => { r.enfeites = criarEnfeites3d(grupo, decoracao.enfeites, f.tema, chao.altura); });
+      },
+      () => {
+        r.descidas = criarDescidas3d(grupo, f.fase, pxPorNivel, m.sombras, m.raioTocha);
+        for (const l of r.descidas?.luzes ?? []) r.luzes.push({ ...l, x: l.x + f.x, y: l.y + f.y });
+      },
+      () => { r.agua = criarAgua3d(grupo, f.fase, pxPorNivel); },
+    );
+    return r;
   };
   const soltar = (r: Regiao3d) => {
-    r.construcoes.destruir();
+    r.etapas.length = 0;
+    r.construcoes?.destruir();
+    r.construcoes = null;
     r.agua?.destruir();
     r.descidas?.destruir();
     r.enfeites?.destruir();
@@ -122,21 +144,34 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
   const perto = (f: FonteDaRegiao, [x0, y0, x1, y1]: Vista, folga: number) =>
     f.x + f.fase.largura > x0 - folga && f.x < x1 + folga && f.y + f.fase.altura > y0 - folga && f.y < y1 + folga;
   return {
-    atualizar: (vista, jogador) => {
-      let criou = false;
-      const vistos = new Set<string>();
+    atualizar: (vista, jogador, agoraMs) => {
+      // Todas as vistas da Party dividem uma etapa por quadro, inclusive ao cruzar uma borda.
+      const novoQuadro = agoraMs !== ultimoQuadro;
+      ultimoQuadro = agoraMs;
+      if (novoQuadro) modelos.iniciarQuadro();
+      vistos.clear();
+      let proxima: FonteDaRegiao | null = null;
+      let prioridade = Infinity;
       for (const f of fontes()) {
         vistos.add(f.id);
         const r = regioes.get(f.id);
-        // Uma por quadro: o cenário e as construções de uma região levam alguns ms para começar.
-        if ((!r || r.fonte.fase !== f.fase) && !criou && perto(f, vista, MARGEM)) {
-          if (r) soltar(r);
-          regioes.set(f.id, montar(f));
-          criou = true;
-        } else if (r && !perto(f, vista, MARGEM * 2)) {
+        if (r && (r.fonte.fase !== f.fase || !perto(f, vista, MARGEM * 2))) {
           soltar(r);
           regioes.delete(f.id);
         }
+        if (!perto(f, vista, MARGEM) || regioes.get(f.id)?.etapas.length === 0) continue;
+        const aqui = jogador && jogador.x >= f.x && jogador.y >= f.y && jogador.x < f.x + f.fase.largura && jogador.y < f.y + f.fase.altura;
+        const peso = (aqui ? 0 : perto(f, vista, 0) ? 2 : 4) + (regioes.has(f.id) ? 1 : 0);
+        if (peso < prioridade) {
+          prioridade = peso;
+          proxima = f;
+        }
+      }
+      pendente = proxima !== null;
+      if (novoQuadro && proxima) {
+        const r = regioes.get(proxima.id);
+        if (r) r.etapas.shift()?.();
+        else regioes.set(proxima.id, montar(proxima));
       }
       for (const [id, r] of regioes) {
         if (!vistos.has(id)) {
@@ -148,15 +183,17 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
         const local: Vista = [vista[0] - x, vista[1] - y, vista[2] - x, vista[3] - y];
         r.chao.atualizar(local);
         r.cenario?.atualizar(local);
-        r.construcoes.atualizar(local, jogador ? { x: jogador.x - x, y: jogador.y - y } : null);
+        r.construcoes?.atualizar(local, jogador ? { x: jogador.x - x, y: jogador.y - y } : null);
       }
     },
-    luzes: () => [...regioes.values()].flatMap((r) => r.luzes),
+    juntarLuzes: (destino) => {
+      for (const r of regioes.values()) for (const luz of r.luzes) destino.push(luz);
+    },
     oculto: (x, y) => {
       for (const r of regioes.values()) {
         const lx = x - r.fonte.x;
         const ly = y - r.fonte.y;
-        if (lx >= 0 && ly >= 0 && lx < r.fonte.fase.largura && ly < r.fonte.fase.altura) return r.construcoes.oculto(lx, ly);
+        if (lx >= 0 && ly >= 0 && lx < r.fonte.fase.largura && ly < r.fonte.fase.altura) return r.construcoes?.oculto(lx, ly) ?? false;
       }
       return false;
     },
@@ -168,6 +205,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
         const lx = cx - r.fonte.x;
         const ly = cy - r.fonte.y;
         if (lx < -FRENTE || ly < -FRENTE || lx >= fase.largura || ly >= fase.altura) continue;
+        if (!r.itens.length && r.etapas.length) continue;
         r.altas ??= celulasAltas(fase, r.itens);
         for (let j = 0; j <= FRENTE; j++) {
           for (let i = 0; i <= FRENTE; i++) {
@@ -179,7 +217,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
       }
       return false;
     },
-    pronto: () => [...regioes.values()].every((r) => {
+    pronto: () => !pendente && [...regioes.values()].every((r) => {
       const c = r.chao.contagem();
       return c.assados >= c.montados;
     }) && regioes.size > 0,
@@ -201,6 +239,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
     destruir: () => {
       for (const r of regioes.values()) soltar(r);
       regioes.clear();
+      modelos.destruir();
     },
   };
 }

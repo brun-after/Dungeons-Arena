@@ -91,12 +91,12 @@ export function carimbarCelulas(atlasFase: Fase, p: RegiaoCarimbada): void {
 }
 
 /** As listas da fase do atlas com as regiões carimbadas (na ordem canônica), e os pontos e as rotas do exterior. */
-export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[]): {
+export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[], incluirRotas = true): {
   fase: Pick<Fase, 'spawns' | 'inimigos' | 'objetos' | 'ambientes' | 'refugios' | 'ninhos' | 'cenario' | 'telhados' | 'escadarias'>;
   pontos: PontoDoExterior[];
   rotas: Celula[][];
 } {
-  const ordem = emOrdemCanonica(reino, partes);
+  const ordem = partes.length > 1 ? emOrdemCanonica(reino, partes) : partes;
   const refugios: Refugio[] = [];
   const pontos: PontoDoExterior[] = [];
   const rotas: Celula[][] = [];
@@ -104,7 +104,7 @@ export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[]):
     if (ex.vila) refugios.push({ x: ex.vila.x + area.x, y: ex.vila.y + area.y, vila: true, raio: ex.vila.raio + 0.5, regiao: regiaoId });
     if (ex.abrigo) refugios.push({ x: ex.abrigo.x + area.x, y: ex.abrigo.y + area.y, raio: ex.abrigo.raio + 0.5 });
     pontos.push(...ex.pontos.map((p) => moverPonto(p, area)));
-    rotas.push(...ex.rotas.map((rota) => rota.map((c) => moverNoAtlas(c, area))));
+    if (incluirRotas) rotas.push(...ex.rotas.map((rota) => rota.map((c) => moverNoAtlas(c, area))));
   }
   return {
     fase: {
@@ -122,6 +122,75 @@ export function listasDoAtlas(reino: Reino, partes: readonly RegiaoCarimbada[]):
     },
     pontos,
     rotas,
+  };
+}
+
+// No cliente cada lista fica em ordem canônica, com um trecho por região. Uma chegada ou
+// saída desloca referências, sem recriar os objetos das demais regiões. As rotas só servem ao servidor.
+function listaPorRegiao<T>() {
+  const valores: T[] = [];
+  const tamanhos: number[] = [];
+  return {
+    valores,
+    trocar: (indice: number, novos: readonly T[] | null) => {
+      let inicio = 0;
+      for (let i = 0; i < indice; i++) inicio += tamanhos[i] ?? 0;
+      if (!novos) {
+        valores.splice(inicio, tamanhos[indice] ?? 0);
+        tamanhos.splice(indice, 1);
+        return;
+      }
+      tamanhos.splice(indice, 0, novos.length);
+      // Até uma região muito densa cabe sem estourar o limite de argumentos de splice.
+      const fim = valores.length;
+      valores.length += novos.length;
+      valores.copyWithin(inicio + novos.length, inicio, fim);
+      for (const [i, valor] of novos.entries()) valores[inicio + i] = valor;
+    },
+  };
+}
+
+export function carimboDoCliente(reino: Reino, fase: Fase) {
+  const ordem = new Map(reino.regioes.map((r, i) => [r.id, r.id === reino.inicio ? -1 : i]));
+  const indices: number[] = [];
+  const pontos = listaPorRegiao<PontoDoExterior>();
+  const lista = (chave: keyof ReturnType<typeof listasDoAtlas>['fase']) => {
+    type Item = NonNullable<Fase[typeof chave]>[number];
+    const trecho = listaPorRegiao<Item>();
+    Object.assign(fase, { [chave]: trecho.valores });
+    return (i: number, parte: ReturnType<typeof listasDoAtlas> | null) => {
+      trecho.trocar(i, parte ? (parte.fase[chave] ?? []) : null);
+      // O índice espacial dos terrenos vivos usa a identidade desta lista como chave.
+      if (chave === 'ambientes') Object.assign(fase, { ambientes: trecho.valores.slice() });
+    };
+  };
+  const listas = [lista('spawns'), lista('inimigos'), lista('objetos'), lista('ambientes'), lista('refugios'),
+    lista('ninhos'), lista('cenario'), lista('telhados'), lista('escadarias')];
+  return {
+    pontos: pontos.valores,
+    inserir(p: RegiaoCarimbada) {
+      const posicao = ordem.get(p.regiaoId) ?? 0;
+      let i = 0;
+      while (i < indices.length && (indices[i] ?? 0) < posicao) i++;
+      indices.splice(i, 0, posicao);
+      carimbarCelulas(fase, p);
+      const parte = listasDoAtlas(reino, [p], false);
+      for (const atualizar of listas) atualizar(i, parte);
+      pontos.trocar(i, parte.pontos);
+    },
+    remover(id: string, area: AreaNoAtlas) {
+      const i = indices.indexOf(ordem.get(id) ?? 0);
+      if (i < 0) return;
+      indices.splice(i, 1);
+      for (const atualizar of listas) atualizar(i, null);
+      pontos.trocar(i, null);
+      for (let y = area.y; y < area.y + area.altura; y++) {
+        const de = y * fase.largura + area.x;
+        fase.celulas.fill(codigoDeTipo('vazio'), de, de + area.largura);
+        fase.alturas?.fill(0, de, de + area.largura);
+        fase.obstaculos?.fill(0, de, de + area.largura);
+      }
+    },
   };
 }
 

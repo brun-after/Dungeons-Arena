@@ -19,6 +19,14 @@ export function escalaDaResolucao(escolha: EscolhaResolucao, toque: boolean): nu
   }
 }
 
+/** A resolução manual vale para as duas camadas. Em auto o 3D pode economizar
+ * pixels sem desfocar a interface, respeitando também a economia já aplicada no Pixi. */
+export function resolucao3d(pixi: number, escolha: EscolhaResolucao, nivel: NivelQualidade, dpr: number, teto: number): number {
+  if (escolha !== 'auto') return pixi;
+  const escala = nivel === 'alto' ? 1 : nivel === 'medio' ? 0.75 : 0.5;
+  return Math.min(pixi, resolucaoDoPalco(dpr, teto, escala));
+}
+
 /** Resolução do renderizador: o DPR com teto, vezes a escala (nunca abaixo de 0,5). */
 export function resolucaoDoPalco(dpr: number, teto: number, escala: number): number {
   return Math.max(0.5, Math.min(dpr || 1, teto) * escala);

@@ -42,6 +42,8 @@ export interface MeiosDaRegiao {
 type Vista = readonly [number, number, number, number];
 
 export interface CamadaDaRegiao {
+  /** Executa no máximo uma etapa pendente e diz se usou a vez do quadro. */
+  avancar: () => boolean;
   /** A vista (px de plano do atlas), o jogador (células do atlas) e o tempo do quadro. */
   desenhar: (vista: Vista, jogador: { x: number; y: number } | null, agoraMs: number, dtMs: number, reduzido: boolean) => void;
   /** O chão à vista já está assado. */
@@ -76,7 +78,7 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
   chao.position.set(mx, my);
   m.palco.terreno.addChild(chao);
   const no2d = !m.mundo3d;
-  const solo = soloDaFase(fase, tema, m.balance.visual, m.escalaSolo, m.pintor);
+  const solo = no2d ? soloDaFase(fase, tema, m.balance.visual, m.escalaSolo, m.pintor) : null;
   const terreno: Terreno | null = no2d ? criarTerreno(chao, fase, null, tema, m.quebraveis, solo) : null;
   terreno?.definirVisao(true);
   const p = projecaoDeslocada(m.projecao, dx, dy);
@@ -84,27 +86,51 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
   const cor = tema?.paleta.paredeTopo ?? paletaDe(fase.matizGraus).paredeTopo;
   let pedra: Texture | null = null;
   const criarParedes = () => criarParedesIso(m.palco.entidades, fase, p, { cor, textura: pedra, altura: cfg.altura, alcanceSala: cfg.alcanceSala, alphaFade: cfg.alphaFade });
-  let paredes: ParedesIso | null = no2d ? criarParedes() : null;
-  let estruturas: EstruturasIso | null = no2d ? criarEstruturasIso(m.palco.entidades, fase, p, null) : null;
-  const enfeites: DecoracaoIso = criarDecoracaoIso(m.palco.entidades, fase, tema, p, m.quebraveis, m.pintor, m.modelos3d, !no2d);
-  const telhados: Telhados | null = no2d && fase.telhados?.length ? criarTelhados(m.palco.entidades, fase, p, { altura: cfg.altura, perto: cfg.telhadoPerto }) : null;
-  const cenario: CenarioIso | null = no2d ? criarCenarioIso(m.palco.entidades, chao, fase, p, enfeites.pecas, m.camuflagem) : null;
-  const penhascos: PenhascosIso | null = no2d ? criarPenhascosIso(m.palco.entidades, fase, p) : null;
-  // Marco 57 (28/11/2026, D-210): os degraus e os corrimãos das escadarias de entrada.
-  const escadarias: EscadariasIso | null = criarEscadariasIso(m.palco.entidades, fase, p);
-  const descidas: DescidasIso | null = no2d ? criarDescidasIso(m.palco.entidades, fase, p) : null; // D-221: a 3D tem as peças
+  let paredes: ParedesIso | null = null;
+  let estruturas: EstruturasIso | null = null;
+  let enfeites: DecoracaoIso | null = null;
+  let telhados: Telhados | null = null;
+  let cenario: CenarioIso | null = null;
+  let penhascos: PenhascosIso | null = null;
+  let escadarias: EscadariasIso | null = null;
+  let descidas: DescidasIso | null = null;
   let destruida = false;
-  void solo.texturas.then((t) => {
-    const img = t.get(solo.tema.parede);
-    if (!img || destruida || !no2d) return;
-    // Uma textura só desta camada (a imagem é guardada entre as cenas; a camada que sai destruiria a de outra).
-    pedra = new Texture({ source: new ImageSource({ resource: img, addressMode: 'repeat' }) });
+  const etapas: (() => void)[] = [];
+  const montarParedes = () => {
     paredes?.destruir();
     paredes = criarParedes();
+  };
+  const montarEstruturas = () => {
     estruturas?.destruir();
     estruturas = criarEstruturasIso(m.palco.entidades, fase, p, pedra);
-  });
+  };
+  if (solo) {
+    etapas.push(montarParedes, montarEstruturas);
+    void solo.texturas.then((t) => {
+      const img = t.get(solo.tema.parede);
+      if (!img || destruida) return;
+      pedra = new Texture({ source: new ImageSource({ resource: img, addressMode: 'repeat' }) });
+      // Se a textura chegou antes da etapa inicial, basta usá-la na primeira montagem.
+      if (paredes) etapas.push(montarParedes);
+      if (estruturas) etapas.push(montarEstruturas);
+    });
+  }
+  etapas.push(
+    () => { enfeites = criarDecoracaoIso(m.palco.entidades, fase, tema, p, m.quebraveis, m.pintor, m.modelos3d, !no2d); },
+    () => { escadarias = criarEscadariasIso(m.palco.entidades, fase, p); },
+  );
+  if (no2d) etapas.push(
+    () => { if (fase.telhados?.length) telhados = criarTelhados(m.palco.entidades, fase, p, { altura: cfg.altura, perto: cfg.telhadoPerto }); },
+    () => { if (enfeites) cenario = criarCenarioIso(m.palco.entidades, chao, fase, p, enfeites.pecas, m.camuflagem); },
+    () => { penhascos = criarPenhascosIso(m.palco.entidades, fase, p); },
+    () => { descidas = criarDescidasIso(m.palco.entidades, fase, p); },
+  );
   return {
+    avancar: () => {
+      const etapa = etapas.shift();
+      etapa?.();
+      return !!etapa;
+    },
     desenhar: ([x0, y0, x1, y1], jogador, agoraMs, dtMs, reduzido) => {
       const local: Vista = [x0 - mx, y0 - my, x1 - mx, y1 - my];
       terreno?.atualizarVisibilidade(...local);
@@ -116,13 +142,14 @@ export function criarCamadaDaRegiao(m: MeiosDaRegiao, fase: Fase, tema: Tema | n
       penhascos?.atualizar(local);
       descidas?.atualizar(la, dtMs);
     },
-    pronto: () => terreno?.pronto() ?? true,
+    pronto: () => etapas.length === 0 && (terreno?.pronto() ?? true),
     oculto: (x, y) => telhados?.oculto(x - dx, y - dy) ?? false,
     destruir: () => {
       destruida = true;
+      etapas.length = 0;
       paredes?.destruir();
       estruturas?.destruir();
-      enfeites.destruir();
+      enfeites?.destruir();
       telhados?.destruir();
       cenario?.destruir();
       penhascos?.destruir();

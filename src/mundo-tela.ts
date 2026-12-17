@@ -534,7 +534,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (!atlasDoMapa) return terrenoDe(id);
       const mundo = atlasDoMapa;
       const a = mundo.atlas.atlas.areas.get(id.slice('regiao:'.length));
-      if (a && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(a.x + a.largura / 2, a.y + a.altura / 2, ESPERA_REGIAO_MS);
+      if (a && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(a.x + a.largura / 2, a.y + a.altura / 2, ESPERA_REGIAO_MS, 'mapa');
       return mundo.ctxDaRegiao(id);
     }, acampamentos: acampamentosNoMapa(pontosAcampados, atlasDoMapa), estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
   };

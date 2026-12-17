@@ -123,23 +123,24 @@ export function montarMalha(receita: Receita): Parte[] | null {
 type NomeCatalogo = keyof typeof CATALOGO;
 const ehNome = (n: string): n is NomeCatalogo => Object.hasOwn(CATALOGO, n);
 
-export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean, itens = itensDoCenario(fase, fase.cenario ?? [])): Cenario3d | null {
-  if (itens.length === 0) return null;
-  const grupo = new THREE.Group();
-  grupo.name = 'cenario-3d';
-  cena.add(grupo);
+/** O catálogo é compartilhado pelas regiões desta cena. As instâncias saem com o bloco,
+ * as geometrias e as texturas ficam disponíveis para a região vizinha e para a volta. */
+export function criarModelosDoCenario() {
   const carregador = new THREE.TextureLoader();
-  const modelos = new Map<string, Modelo>();
+  const modelos = new Map<string, Modelo | null>();
   const modelo = (nome: string): Modelo | null => {
     const pronto = modelos.get(nome);
-    if (pronto) return pronto;
+    if (pronto !== undefined) return pronto;
     const receita = RECEITAS.get(nome);
     const partes = receita ? montarMalha(receita) : null;
     let m: Modelo | null = null;
     if (partes) m = { tipo: 'malha', partes };
     else if (ehNome(nome)) {
       const url = Object.entries(URLS).find(([c]) => c.endsWith(`/${nome}.webp`))?.[1];
-      if (!url) return null;
+      if (!url) {
+        modelos.set(nome, null);
+        return null;
+      }
       const t = carregador.load(url);
       t.colorSpace = THREE.SRGBColorSpace;
       const c = CATALOGO[nome];
@@ -152,10 +153,46 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
         centroY: 1 - c.ancoraY / c.altura,
       };
     }
-    if (m) modelos.set(nome, m);
+    modelos.set(nome, m);
     return m;
   };
 
+  let novos = 0;
+  let inicio = 0;
+  return {
+    modelo,
+    iniciarQuadro: () => { novos = 0; },
+    // Uma receita pode fundir muitas geometrias. Não começar outra depois de 3 ms,
+    // nem mais de duas novas no mesmo quadro, mesmo com várias regiões e painéis.
+    preparar: (itens: readonly ItemDoCenario[]) => {
+      for (const it of itens) {
+        if (modelos.has(it.nome)) continue;
+        if (novos >= 2 || (novos && performance.now() - inicio >= 3)) return false;
+        if (novos++ === 0) inicio = performance.now();
+        modelo(it.nome);
+      }
+      return true;
+    },
+    destruir: () => {
+      for (const m of modelos.values()) {
+        if (!m) continue;
+        if (m.tipo === 'placa') {
+          m.material.map?.dispose();
+          m.material.dispose();
+        } else for (const p of m.partes) p.geometria.dispose();
+      }
+      modelos.clear();
+    },
+  };
+}
+
+export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean, itens = itensDoCenario(fase, fase.cenario ?? []), compartilhados?: ReturnType<typeof criarModelosDoCenario>): Cenario3d | null {
+  if (itens.length === 0) return null;
+  const grupo = new THREE.Group();
+  grupo.name = 'cenario-3d';
+  cena.add(grupo);
+  const biblioteca = compartilhados ?? criarModelosDoCenario();
+  const cor = new THREE.Color();
   // As luzes das receitas (o poste de tocha, a fogueira, a lanterna), no mundo.
   const luzes: LuzDoCenario[] = [];
   for (const it of itens) {
@@ -182,10 +219,14 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
 
   const montar = (b: { itens: ItemDoCenario[]; objetos: THREE.Object3D[] | null }) => {
     const porModelo = new Map<string, ItemDoCenario[]>();
-    for (const it of b.itens) porModelo.set(it.nome, [...(porModelo.get(it.nome) ?? []), it]);
+    for (const it of b.itens) {
+      const lista = porModelo.get(it.nome);
+      if (lista) lista.push(it);
+      else porModelo.set(it.nome, [it]);
+    }
     const objetos: THREE.Object3D[] = [];
     for (const [nome, lista] of porModelo) {
-      const m = modelo(nome);
+      const m = biblioteca.modelo(nome);
       if (!m) continue;
       if (m.tipo === 'placa') {
         for (const it of lista) {
@@ -212,7 +253,7 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
             escala.y *= 0.88 + vigor * 0.24;
             escala.x *= 0.85 + hash(it.x, it.y, 9) * 0.3;
             const tom = hash(it.x, it.y, 10);
-            im.setColorAt(i, new THREE.Color(0.82 + tom * 0.32, 0.86 + vigor * 0.23, 1.09 - tom * 0.25));
+            im.setColorAt(i, cor.setRGB(0.82 + tom * 0.32, 0.86 + vigor * 0.23, 1.09 - tom * 0.25));
           }
           im.setMatrixAt(i, matriz.compose(posicao, giro, escala));
         });
@@ -240,11 +281,13 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
     luzes,
     atualizar: ([x0, y0, x1, y1]) => {
       let montados = 0;
+      if (!compartilhados) biblioteca.iniciarQuadro();
       for (const [k, b] of blocos) {
         const cx0 = (k % porLinha) * BLOCO;
         const cy0 = Math.floor(k / porLinha) * BLOCO;
         const perto = (f: number) => cx0 + BLOCO > x0 - f && cx0 < x1 + f && cy0 + BLOCO > y0 - f && cy0 < y1 + f;
         if (!b.objetos && perto(BLOCO / 2) && montados < 2) {
+          if (!biblioteca.preparar(b.itens)) continue;
           montar(b);
           montados++;
         } else if (b.objetos && !perto(BLOCO * 3)) soltar(b);
@@ -253,12 +296,7 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
     contagem: () => ({ blocos: [...blocos.values()].filter((b) => b.objetos).length, instancias }),
     destruir: () => {
       for (const b of blocos.values()) soltar(b);
-      for (const m of modelos.values()) {
-        if (m.tipo === 'placa') {
-          m.material.map?.dispose();
-          m.material.dispose();
-        } else for (const p of m.partes) p.geometria.dispose();
-      }
+      if (!compartilhados) biblioteca.destruir();
       cena.remove(grupo);
     },
   };

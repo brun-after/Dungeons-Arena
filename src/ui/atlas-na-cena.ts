@@ -47,6 +47,7 @@ export interface AtlasNaCena {
 }
 
 export interface DesenhoDoAtlas {
+  acompanharParty: (aliados: readonly { id: string; x: number; y: number }[]) => void;
   /** A fase do atlas (a da predição). */
   readonly fase: Fase;
   /** Uma fase de 1×1 vazia: o que a cena desenharia da fase inteira (o chão, as paredes) fica com as regiões. */
@@ -58,11 +59,15 @@ export interface DesenhoDoAtlas {
   regioes: () => Iterable<{ id: string; fase: Fase; tema: ReturnType<typeof temaDaFase>; x: number; y: number }>;
 }
 
-export function desenhoDoAtlas(atlas: AtlasDoCliente): DesenhoDoAtlas {
+export function desenhoDoAtlas(atlas: AtlasDoCliente, acompanharParty: DesenhoDoAtlas['acompanharParty'] = () => {}): DesenhoDoAtlas {
   const fase = atlas.ctx.fase;
   const faseVazia = faseVaziaDe(fase);
+  // Dados imutáveis da região. A chave fraca solta a descrição quando ela sai do atlas.
+  const fonte = (r: RegiaoNoCliente) => ({ id: r.regiaoId, fase: r.ctx.fase, tema: temaDaFase(r.ctx), x: r.area.x, y: r.area.y });
+  const fontes = new WeakMap<RegiaoNoCliente, ReturnType<typeof fonte>>();
   let ultima: RegiaoNoCliente | null = null;
   const regiaoDoPonto = (cx: number, cy: number): RegiaoNoCliente | null => {
+    if (ultima && atlas.regioes.get(ultima.regiaoId) !== ultima) ultima = null;
     const a = ultima?.area;
     if (a && cx >= a.x && cy >= a.y && cx < a.x + a.largura && cy < a.y + a.altura) return ultima;
     const r = atlas.regiaoEm(cx, cy);
@@ -71,9 +76,17 @@ export function desenhoDoAtlas(atlas: AtlasDoCliente): DesenhoDoAtlas {
   };
   return {
     fase,
+    acompanharParty,
     faseVazia,
     regioes: function* () {
-      for (const r of atlas.regioes.values()) yield { id: r.regiaoId, fase: r.ctx.fase, tema: temaDaFase(r.ctx), x: r.area.x, y: r.area.y };
+      for (const r of atlas.regioes.values()) {
+        let atual = fontes.get(r);
+        if (!atual) {
+          atual = fonte(r);
+          fontes.set(r, atual);
+        }
+        yield atual;
+      }
     },
     alturaPx: (xPlano, yPlano) => {
       const r = regiaoDoPonto(Math.floor(xPlano / CELULA_PX), Math.floor(yPlano / CELULA_PX));
@@ -89,20 +102,33 @@ export function desenhoDoAtlas(atlas: AtlasDoCliente): DesenhoDoAtlas {
         return (a.x + a.largura) * CELULA_PX > x0 - f && a.x * CELULA_PX < x1 + f && (a.y + a.altura) * CELULA_PX > y0 - f && a.y * CELULA_PX < y1 + f;
       };
       let vistaAtual: Vista | null = null;
+      let ultimaEtapa = Number.NaN;
+      let quadro = 0;
+      let inicioQuadro = Number.NaN;
+      const vistaEm = new Map<string, number>();
       return {
         desenhar: (vista, jogador, agoraMs, dtMs, reduzido) => {
           vistaAtual = vista;
-          let criou = false;
+          if (agoraMs !== inicioQuadro) {
+            inicioQuadro = agoraMs;
+            quadro++;
+          }
+          // Cada painel visita sua área no mesmo quadro. Não soltar a do outro painel.
+          for (const [id, camada] of camadas) {
+            if (atlas.regioes.has(id) && (vistaEm.get(id) ?? 0) >= quadro - 1) continue;
+            camada.destruir();
+            camadas.delete(id);
+            vistaEm.delete(id);
+          }
           for (const r of atlas.regioes.values()) {
             const camada = camadas.get(r.regiaoId);
-            if (!camada && !criou && perto(r, vista, MARGEM_CELULAS)) {
+            if (perto(r, vista, MARGEM_CELULAS * 2)) vistaEm.set(r.regiaoId, quadro);
+            if (ultimaEtapa === agoraMs || !perto(r, vista, MARGEM_CELULAS)) continue;
+            if (!camada) {
               // Uma por quadro: montar as paredes, as fachadas e os enfeites de uma região leva dezenas de ms.
               camadas.set(r.regiaoId, criarCamadaDaRegiao({ palco: m.palco, projecao: m.projecao(), balance: m.balance, escalaSolo: m.escalaSolo(), pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }, r.ctx.fase, temaDaFase(r.ctx), r.area.x, r.area.y));
-              criou = true;
-            } else if (camada && !perto(r, vista, MARGEM_CELULAS * 2)) {
-              camada.destruir();
-              camadas.delete(r.regiaoId);
-            }
+              ultimaEtapa = agoraMs;
+            } else if (camada.avancar()) ultimaEtapa = agoraMs;
           }
           for (const c of camadas.values()) c.desenhar(vista, jogador, agoraMs, dtMs, reduzido);
         },

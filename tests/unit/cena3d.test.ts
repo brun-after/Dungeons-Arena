@@ -117,6 +117,12 @@ describe('as luzes pontuais', () => {
     expect(maisPerto(fontes, 0, 0, 3).map((f) => f.x)).toEqual([1, 2, 5]);
   });
 
+  it('mantém o desempate na ordem de chegada ao inserir uma luz mais próxima', () => {
+    const fontes = [fonte(2, 0), fonte(-2, 0), fonte(0, 2), fonte(1, 0)];
+    expect(maisPerto(fontes, 0, 0, 3)).toEqual([fontes[3], fontes[0], fontes[1]]);
+    expect(maisPerto(fontes, 0, 0, 0)).toEqual([]);
+  });
+
   it('com menos fontes que vagas, devolve todas', () => {
     expect(maisPerto([fonte(3, 3)], 0, 0, 8)).toHaveLength(1);
   });

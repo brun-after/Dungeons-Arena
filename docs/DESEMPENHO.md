@@ -1,8 +1,9 @@
 # Relatório de desempenho (`?perf=1`)
 
-**Versão:** 1.1 · **Data:** 07/12/2026 · Decisão D-219
+**Versão 1.2** · 17/12/2026 · Decisão D-219
 
 > **Histórico**
+> - **1.2 (17/12/2026)** Regiões sob demanda, resolução do 3D e medição de travessias.
 > - **1.1 (07/12/2026)**: o Mundo: a fase `rede`, as regiões que chegam, a zona nas travadas e a medição que segue entre os lugares.
 > - **1.0 (07/12/2026)**: primeira versão.
 
@@ -49,14 +50,14 @@ travadas com o que as causou e os scripts que o navegador culpou.
 | `interface` | o começo do quadro da cena: câmera, barra, HUD, mochila, quadro do alvo | `ui/`: atualizar o DOM só quando o valor muda |
 | `efeitos` | `ap.quadro` (partículas, VFX, som, luz), portas, fluxo, telegrafia, números | `render/vfx/`, `render/particulas.ts`, `render/telegrafia.ts` |
 | `cenario` | `mundo.desenhar`, terreno, objetos, sprites | `render/terreno.ts`, `render/objetos.ts`, `render/sprites.ts`, `ui/atlas-na-cena.ts` |
-| `gpu` | `palco.renderizar()`: o Pixi monta e envia os desenhos | resolução do palco, escuridão em mapa, filtros, número de desenhos |
+| `gpu` | Tempo gasto em `palco.renderizar()` e, quando ativo, `c3d.quadro()`. Inclui trabalho de CPU para preparar a cena. | resolução de cada camada, montagem dos blocos, filtros e número de desenhos |
 | `fora` | o intervalo entre quadros menos o que o jogo mediu | coleta de lixo (veja `coletas`), regiões chegando do trabalhador, outras abas, o vsync |
 
 Como ler:
 
 - **Média alta numa fase, poucas travadas.** É carga constante, e a qualidade automática deve cair sozinha. Se ela já
   está no mínimo, otimize essa fase.
-- **Travadas com `fora` alto e `coletaMb` preenchido.** É lixo de memória: algo aloca objetos a cada quadro.
+- **Travadas com `fora` alto e `coletaMb` preenchido.** O heap caiu pelo menos 2 MB. Para atribuir uma pausa à coleta de lixo, confira a duração dela no perfil do navegador.
 - **Travadas com `fora` alto e sem coleta.** Veja os *scripts*: costuma ser uma mensagem de rede grande, uma região
   chegando do trabalhador ou um salvamento (aparece nas anotações).
 - **Travadas com `cenario` ou `gpu` alto e muitas entidades.** É a cena cheia: recorte pela vista ou menos objetos vivos.
@@ -68,13 +69,51 @@ O Mundo é onde o relatório mais ajuda (`?jogo=mundo&perf=1`):
 
 - **A fase `rede`.** Mede o custo das mensagens do servidor. Com muitos jogadores e monstros por perto, o estado de
   cada mensagem cresce. Se a `rede` aparece alta nas travadas, olhe `rede.maiorKb` e quantas entidades a sala manda.
-- **As regiões que chegam.** No Mundo contínuo, cada região gerada no trabalhador é carimbada no atlas. Cada uma vira
-  uma anotação (`região <id> chegou (N ms)`), e a travada que vem logo depois costuma ser o chão novo sendo assado
-  (`cenario`).
+- **As regiões que chegam.** O cliente pede a região atual e as vizinhas que tocam seus limites. A Party pode
+  ampliar a área necessária e a consulta do mapa pode pedir uma região distante. O trabalhador gera, valida
+  e converte as células. O tempo em `região <id> chegou (N ms)` mede a integração dos dados na página.
+  A anotação cobre o quadro e o segundo anterior. A montagem visual continua nos quadros seguintes.
 - **A zona.** O lugar de cada travada é a zona da posição (`regiao:<id>`), e a troca de zona também fica anotada.
 - **A coluna de jogadores.** Mostra quantos jogadores estavam no estado na hora da travada.
 - **A sessão inteira.** Entrar numa masmorra, descer um andar ou sair continua a mesma medição (`entrou em <lugar>`
   nas anotações). Mande o relatório quando quiser, de qualquer lugar.
+
+### Repetir a travessia do Bosque do Sul
+
+Com o jogo servido por `npm run preview` após `npm run build`, use o endereço local com
+`?bench=mundo&rota=bosque_do_sul,vila_do_centro&vel=16&perf=1&cena=3d`.
+Repita com `cena=2d` para verificar o Pixi. A rota usa a geração e o desenho do jogo, sem servidor.
+Compare o p95, os quadros acima de 100 ms e o pior quadro na fronteira em várias passagens.
+Mantenha o mesmo navegador, tamanho da janela, resolução e qualidade nas duas versões.
+
+O relatório registra a resolução do Pixi. Com resolução manual o 3D segue o mesmo valor.
+Em resolução automática, o 3D usa até metade da resolução por dimensão no mínimo e no baixo,
+75% no médio e 100% no alto. Também respeita o teto de densidade de pixels e a economia do aparelho.
+
+### Medição de 17/12/2026
+
+Na rota acima, em Chrome com Intel UHD, janela de 1366 × 634, DPR 1, qualidade e resolução baixas,
+comparei o código da `main` em `bb4d2dbc` com a versão otimizada. As duas primeiras repetições usaram
+uma sessão do Chrome com páginas isoladas, na ordem nova, anterior, anterior, nova. A terceira abriu
+o Chrome de novo para cada versão. Os tempos abaixo são em milissegundos.
+
+| Medida | Anterior 1 | Nova 1 | Anterior 2 | Nova 2 | Anterior 3 | Nova 3 |
+|---|---:|---:|---:|---:|---:|---:|
+| Regiões recebidas durante a rota | 30 | 12 | 24 | 12 | 29 | 12 |
+| p95 do quadro | 40 | 32 | 48 | 26 | 43 | 38 |
+| Pior quadro na fronteira | 51 | 29 | 62 | 40 | 48 | 62 |
+| Pior quadro da rota | 401 | 1530 | 649 | 350 | 1559 | 1535 |
+| Quadros acima de 100 ms | 4 | 14 | 5 | 5 | 10 | 7 |
+
+O desenho 3D passou de 1366 × 634 para 683 × 317 pixels internos, mantendo o tamanho na tela.
+As seis passagens terminaram com 40 blocos de chão texturizados e 388 instâncias do cenário.
+A mediana do p95 caiu de 43 para 32 ms. A contagem de quadros acima de 100 ms variou e não houve
+uma redução consistente das pausas mais longas.
+
+Em uma passagem separada com instrumentação, duas consultas WebGL `getProgramParameter` durante
+o desenho levaram 821 e 274 ms. O contorno do personagem gastou mais 257 ms no mesmo quadro,
+incluindo outras duas consultas. Vale medir a preparação dos programas gráficos antes do primeiro uso.
+Essa passagem instrumentada ficou fora da comparação.
 
 ## 5. Limites
 

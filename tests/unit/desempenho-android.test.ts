@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ehAppNativo } from '../../src/plataforma/nativo';
 import { enderecoDeServidorValido, gravarPreferencias, normalizarPreferencias, PREFERENCIAS_PADRAO } from '../../src/plataforma/preferencias';
 import { enderecoDoServidor } from '../../src/plataforma/servidor';
-import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucaoDoPalco } from '../../src/render/desempenho';
+import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucao3d, resolucaoDoPalco } from '../../src/render/desempenho';
 import { limitesAutomaticos, MonitorDeQualidade, presetComEconomia, PRESETS_QUALIDADE } from '../../src/render/qualidade';
 import { resumirQuadros } from '../../src/ui/medidor';
 
@@ -29,6 +29,16 @@ describe('resolução e teto de fps', () => {
     expect(resolucaoDoPalco(3, 2, 0.75)).toBe(1.5);
     expect(resolucaoDoPalco(1, 2, 0.5)).toBe(0.5);
     expect(resolucaoDoPalco(0, 2, 0.25)).toBe(0.5);
+  });
+
+  it('o 3D acompanha a qualidade automática, a economia e a resolução manual sem multiplicar duas reduções', () => {
+    expect(resolucao3d(1, 'auto', 'baixo', 1, 2)).toBe(0.5);
+    expect(resolucao3d(1, 'auto', 'medio', 1, 2)).toBe(0.75);
+    expect(resolucao3d(1, 'auto', 'alto', 1, 2)).toBe(1);
+    expect(resolucao3d(0.5, 'auto', 'alto', 1, 2)).toBe(0.5);
+    expect(resolucao3d(1, 'auto', 'minimo', 3, 2)).toBe(1);
+    expect(resolucao3d(2, 'alta', 'baixo', 2, 2)).toBe(2);
+    expect(resolucao3d(0.5, 'baixa', 'alto', 1, 2)).toBe(0.5);
   });
 
   it('fps automático: 60, e 30 só quando a qualidade automática chegou ao mínimo', () => {
