@@ -5,7 +5,7 @@
 // aos de hoje.
 
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { ambiente3d } from './ambiente3d';
 import { direcaoDaCamera, meiaVista } from './escala';
 import { TETO_DPR } from '../stage';
 import { CELULA_PX } from '../camera-calculo';
@@ -28,7 +28,7 @@ export interface Palco3d {
   /** Largura e altura da tela (px CSS). */
   tamanho: () => { largura: number; altura: number };
   /** 12/12/2026: o tamanho do desenho (px de CSS), quando não é o do host (o painel da visão da party). */
-  dimensionar: (largura: number, altura: number) => void;
+  dimensionar: (largura: number, altura: number, resolucao?: number) => void;
   desenhar: () => void;
   destruir: () => void;
 }
@@ -55,7 +55,7 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
   renderer.setClearColor(0x05060a, 1);
   const cena = new THREE.Scene();
   // O reflexo de ambiente do palco vivo (os metais e o couro das armaduras ficam pretos sem ele).
-  const ambiente = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  const ambiente = ambiente3d(renderer);
   cena.environment = ambiente;
   cena.environmentIntensity = 0.6;
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, DISTANCIA * 2 + 40);
@@ -85,11 +85,11 @@ export function criarPalco3d(host: HTMLElement, zoom = 1, embaixo = false): Palc
       camera.lookAt(x, 0, y);
     },
     tamanho: () => ({ largura, altura }),
-    dimensionar: (l, a) => {
-      if (l === largura && a === altura) return;
+    dimensionar: (l, a, resolucao = renderer.getPixelRatio()) => {
+      if (l === largura && a === altura && resolucao === renderer.getPixelRatio()) return;
       largura = Math.max(1, l);
       altura = Math.max(1, a);
-      renderer.setSize(largura, altura, false);
+      renderer.setDrawingBufferSize(largura, altura, resolucao);
       // O canvas fica no canto, do tamanho do Pixi (que a visão da party reduz ao painel).
       canvas.style.width = `${largura}px`;
       canvas.style.height = `${altura}px`;

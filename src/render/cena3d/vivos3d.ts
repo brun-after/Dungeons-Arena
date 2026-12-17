@@ -87,6 +87,14 @@ export class Vivos3d implements PalcoDosVivos {
     return this.chave(modelo) !== null;
   }
 
+  preparar(modelo: string): void {
+    if (this.suporta(modelo)) this.elenco.base(modelo);
+  }
+
+  carregando(modelo: string): boolean {
+    return this.elenco.carregando(modelo);
+  }
+
   pedir(p: PedidoVivo, lugar?: LugarDoVivo): QuadroVivo | null {
     if (this.destruido || !lugar) return null;
     const chave = this.chave(p.modelo);

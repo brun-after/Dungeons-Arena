@@ -85,7 +85,18 @@ describe('atlas do cliente', () => {
     const { criarAtlasDoCliente } = await import('../../src/mundo/atlas-cliente');
     const { gerarRegiaoNoAtlas } = await import('../../src/mundo/atlas-fase');
     const cliente = criarAtlasDoCliente(conteudo, reino, conteudo.modos.get('mundo') ?? conteudo.modoCampanha);
-    const ordem = cliente.ordemDePedido(1200, 600);
+    const areaInicial = cliente.atlas.areas.get('bosque_do_sul');
+    if (!areaInicial) throw new Error('Bosque ausente');
+    const vizinhas = cliente.ordemDePedido(areaInicial.x, areaInicial.y);
+    expect(vizinhas[0]).toBe('bosque_do_sul');
+    expect(vizinhas.length).toBeLessThan(reino.regioes.length);
+    for (const c of cliente.atlas.costuras) {
+      if (c.a === vizinhas[0]) expect(vizinhas).toContain(c.b);
+      if (c.b === vizinhas[0]) expect(vizinhas).toContain(c.a);
+    }
+    expect(cliente.ordemDePedido(-1, -1)).toEqual([]);
+    // Simula também o carregamento explícito de todas as outras regiões, em ordem inversa.
+    const ordem = [...vizinhas, ...reino.regioes.map(r => r.id).reverse().filter(id => !vizinhas.includes(id))];
     expect(new Set(ordem).size).toBe(reino.regioes.length);
     const metade = Math.floor(ordem.length / 2);
     for (const id of ordem.slice(0, metade)) {
@@ -96,6 +107,9 @@ describe('atlas do cliente', () => {
     const falta = ordem[metade];
     const area = falta ? cliente.atlas.areas.get(falta) : undefined;
     if (area) expect(passavel(cliente.ctx.fase, area.x + (area.largura >> 1), area.y + (area.altura >> 1))).toBe(false);
+    const primeiraPeca = cliente.ctx.fase.cenario?.[0];
+    if (!primeiraPeca) throw new Error('Cenário ausente');
+    const lista = cliente.ctx.fase.cenario;
     for (const id of ordem.slice(metade)) {
       const regiao = reino.regioes.find((r) => r.id === id);
       if (regiao) cliente.receber(id, gerarRegiaoNoAtlas(reino, cliente.atlas, regiao));
@@ -109,7 +123,22 @@ describe('atlas do cliente', () => {
       expect(cliente.every((valor, i) => valor === servidor[i]), k).toBe(true);
     }
     for (const k of ['spawns', 'ambientes', 'refugios', 'telhados', 'ninhos', 'estruturas'] as const) expect(a[k]).toEqual(b[k]);
+    expect(a.cenario).toBe(lista);
+    expect(a.cenario?.includes(primeiraPeca)).toBe(true);
     expect(a.cenario?.length).toBe(b.cenario?.length);
+    for (const k of ['objetos', 'inimigos', 'escadarias'] as const) expect(a[k]).toEqual(b[k]);
+    const bosque = cliente.regioes.get('bosque_do_sul');
+    if (!bosque) throw new Error('Bosque ausente');
+    const pontos = cliente.pontos().slice();
+    cliente.manter(new Set([...cliente.regioes.keys()].filter(id => id !== bosque.regiaoId)));
+    expect(cliente.regiaoEm(areaInicial.x, areaInicial.y)).toBeNull();
+    expect(passavel(a, areaInicial.x + 10, areaInicial.y + 10)).toBe(false);
+    expect(a.cenario?.length).toBeLessThan(b.cenario?.length ?? 0);
+    cliente.receber(bosque.regiaoId, bosque.ex);
+    expect(cliente.pontos()).toEqual(pontos);
+    expect(a.cenario?.length).toBe(b.cenario?.length);
+    expect(a.ambientes).toEqual(b.ambientes);
+    expect(a.celulas.every((v, i) => v === b.celulas[i])).toBe(true);
     expect(cliente.regiaoEm(b.spawns[0]?.x ?? 0, b.spawns[0]?.y ?? 0)?.regiaoId).toBe(reino.inicio);
   }, 120_000);
 });

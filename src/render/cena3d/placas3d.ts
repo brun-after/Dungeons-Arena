@@ -1,8 +1,6 @@
-// Os monstros comuns na cena 3D (12/12/2026). Continuam no atlas pré-renderizado (em tempo real, 60 na vista pesavam
-// mais que a cena 2D inteira, D-221), mas o quadro do atlas não é mais desenhado pelo Pixi por cima de tudo: vira uma
-// placa no mundo 3D, voltada para a câmera, nos pés da criatura, com profundidade (a parede da frente a cobre) e
-// iluminada pelas mesmas luzes (o sol, a noite, a tocha), como o resto da cena. A imagem é a mesma do atlas (a fonte da
-// textura do Pixi, enviada à GPU uma vez por folha); cada placa só muda o recorte.
+// Monstros comuns usam placas voltadas para a câmera, com profundidade e iluminação do mundo 3D.
+// Na medição com 60 monstros (D-221), os modelos em tempo real pesavam mais que a cena 2D inteira.
+// As placas compartilham recortes na GPU para não transferir o atlas inteiro a cada nova espécie.
 
 import * as THREE from 'three';
 import type { Texture } from 'pixi.js';
@@ -11,6 +9,8 @@ import { COS_ELEVACAO } from './escala';
 
 /** Quadros sem pedido até a placa ser solta. */
 const ESQUECER_APOS = 45;
+/** Cerca de 24 MiB em RGBA, fora mipmaps. Os quadros em uso sempre têm prioridade. */
+const LIMITE_PIXELS = 6 * 1024 * 1024;
 /** A placa vem um pouco para a frente (unidades, na direção da câmera): o pé não some no chão logo à frente dele. */
 const PARA_A_CAMERA = 0.35;
 
@@ -33,15 +33,22 @@ interface Placa {
   semPedido: number;
 }
 
-/** A imagem do Pixi como textura do three, uma por folha do atlas. */
-function imagemDe(t: Texture): TexImageSource | null {
+interface Recorte {
+  mapa: THREE.CanvasTexture;
+  pixels: number;
+  ultimoUso: number;
+}
+
+function imagemDe(t: Texture): CanvasImageSource | null {
   const r: unknown = t.source.resource;
   return r instanceof HTMLImageElement || r instanceof HTMLCanvasElement || r instanceof ImageBitmap || (typeof OffscreenCanvas !== 'undefined' && r instanceof OffscreenCanvas) ? r : null;
 }
 
 export class Placas3d {
   private readonly placas = new Map<string, Placa>();
-  private readonly folhas = new WeakMap<object, THREE.Texture>();
+  private readonly recortes = new Map<Texture, Recorte>();
+  private pixels = 0;
+  private quadro = 0;
   private readonly geometria = new THREE.PlaneGeometry(1, 1);
   private readonly direita = new THREE.Vector3();
   private readonly cima = new THREE.Vector3();
@@ -53,30 +60,43 @@ export class Placas3d {
     private readonly altura: (x: number, y: number) => number,
   ) {}
 
-  private folha(t: Texture): THREE.Texture | null {
-    const fonte = t.source as object;
-    const pronta = this.folhas.get(fonte);
-    if (pronta) return pronta;
+  private mapaDoQuadro(t: Texture): THREE.CanvasTexture | null {
+    // O catálogo devolve a mesma Texture para a espécie, direção e coluna da animação.
+    const pronto = this.recortes.get(t);
+    if (pronto) {
+      if (pronto.ultimoUso !== this.quadro) {
+        pronto.ultimoUso = this.quadro;
+        this.recortes.delete(t);
+        this.recortes.set(t, pronto);
+      }
+      return pronto.mapa;
+    }
     const imagem = imagemDe(t);
     if (!imagem) return null;
-    const tex = new THREE.Texture(imagem as HTMLImageElement);
-    // O ImageBitmap não vira na subida para a GPU (o flipY não vale para ele): o recorte conta de cima.
-    tex.flipY = !(imagem instanceof ImageBitmap);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.magFilter = THREE.LinearFilter;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.needsUpdate = true;
-    this.folhas.set(fonte, tex);
-    return tex;
+    const { x, y, width, height } = t.frame;
+    const r = t.source.resolution;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(width * r);
+    canvas.height = Math.round(height * r);
+    const { width: w, height: h } = canvas;
+    // Um canvas na CPU evita que o Chrome suba o atlas inteiro para fazer o recorte.
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    if (!g || !w || !h) return null;
+    g.drawImage(imagem, x * r, y * r, w, h, 0, 0, w, h);
+    const mapa = new THREE.CanvasTexture(canvas);
+    mapa.colorSpace = THREE.SRGBColorSpace;
+    this.recortes.set(t, { mapa, pixels: w * h, ultimoUso: this.quadro });
+    this.pixels += w * h;
+    return mapa;
   }
 
   /** Põe a criatura na cena 3D; false quando não dá (a imagem ainda não é legível): o Pixi continua desenhando. */
   pedir(id: string, p: PedidoDaPlaca): boolean {
-    const folha = this.folha(p.textura);
-    if (!folha) return false;
+    const mapa = this.mapaDoQuadro(p.textura);
+    if (!mapa) return false;
     let placa = this.placas.get(id);
     if (!placa) {
-      const material = new THREE.MeshLambertMaterial({ map: folha.clone(), alphaTest: 0.5, side: THREE.DoubleSide });
+      const material = new THREE.MeshLambertMaterial({ map: mapa, alphaTest: 0.5, side: THREE.DoubleSide });
       const malha = new THREE.Mesh(this.geometria, material);
       malha.castShadow = false;
       malha.receiveShadow = false;
@@ -86,23 +106,8 @@ export class Placas3d {
     }
     placa.semPedido = 0;
     const m = placa.malha.material;
-    const mapa = m.map as THREE.Texture;
-    if (mapa.source !== folha.source) {
-      mapa.dispose();
-      m.map = folha.clone();
-    }
-    const map = m.map as THREE.Texture;
-    // O recorte do quadro na folha: virada na subida (o v conta de baixo) ou não (o ImageBitmap, o v conta de cima).
-    const { x, y, width: w, height: h } = p.textura.frame;
-    const largura = p.textura.source.width || 1;
-    const alturaFolha = p.textura.source.height || 1;
-    if (map.flipY) {
-      map.repeat.set(w / largura, h / alturaFolha);
-      map.offset.set(x / largura, 1 - (y + h) / alturaFolha);
-    } else {
-      map.repeat.set(w / largura, -h / alturaFolha);
-      map.offset.set(x / largura, (y + h) / alturaFolha);
-    }
+    m.map = mapa;
+    const { width: w, height: h } = p.textura.frame;
     m.color.setHex(p.tinta);
     const translucida = p.alfa < 0.98;
     if (m.transparent !== translucida) {
@@ -135,14 +140,25 @@ export class Placas3d {
   antesDoQuadro(): void {
     for (const [id, p] of this.placas) {
       p.semPedido++;
-      if (p.semPedido > 1) p.malha.visible = false;
+      if (p.semPedido === 2) {
+        p.malha.visible = false;
+        p.malha.material.map = null;
+      }
       if (p.semPedido > ESQUECER_APOS) {
         this.cena.remove(p.malha);
-        p.malha.material.map?.dispose();
         p.malha.material.dispose();
         this.placas.delete(id);
       }
     }
+    // Do menos ao mais recente. Nunca descarte um recorte que o próximo desenho precisa.
+    for (const [textura, recorte] of this.recortes) {
+      const idade = this.quadro - recorte.ultimoUso;
+      if (!idade || (this.pixels <= LIMITE_PIXELS && idade <= ESQUECER_APOS)) break;
+      this.recortes.delete(textura);
+      this.pixels -= recorte.pixels;
+      recorte.mapa.dispose();
+    }
+    this.quadro++;
   }
 
   contagem(): number {
@@ -154,10 +170,12 @@ export class Placas3d {
   destruir(): void {
     for (const p of this.placas.values()) {
       this.cena.remove(p.malha);
-      p.malha.material.map?.dispose();
       p.malha.material.dispose();
     }
     this.placas.clear();
+    for (const recorte of this.recortes.values()) recorte.mapa.dispose();
+    this.recortes.clear();
+    this.pixels = 0;
     this.geometria.dispose();
   }
 }

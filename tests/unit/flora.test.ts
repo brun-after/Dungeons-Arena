@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Group, InstancedMesh, MeshLambertMaterial } from 'three';
+import { BufferGeometry, Group, InstancedMesh, MeshLambertMaterial } from 'three';
 import CATALOGO from '../../src/assets/cenario/catalogo.json';
-import { criarCenario3d, montarMalha, RECEITAS } from '../../src/render/cena3d/cenario3d';
+import { criarCenario3d, criarModelosDoCenario, montarMalha, RECEITAS } from '../../src/render/cena3d/cenario3d';
 import { decoracaoDoTema } from '../../src/render/decoracao-iso';
 import { ehFlora } from '../../src/render/procedural/folhagem';
 import { faseDeTexto } from '../apoio/fases';
@@ -34,6 +34,39 @@ describe('flora do Mundo', () => {
     }
     expect(materiais.size).toBe(1);
     expect(formas.size).toBeGreaterThanOrEqual(28);
+  });
+
+  it('divide os modelos entre quadros e conserva a geometria da vizinha ao retirar a primeira região', () => {
+    const biblioteca = criarModelosDoCenario();
+    const fase = faseDeTexto(['#####', '#...#', '#...#', '#...#', '#####']);
+    const itens = (['carvalho_1', 'faia_1', 'carvalho_2'] as const).map((nome, i) => ({ nome, x: i + 1, y: 2, escala: 1 }));
+    const cena1 = new Group();
+    const cena2 = new Group();
+    const a = criarCenario3d(cena1, fase, () => 0, true, itens, biblioteca);
+    const b = criarCenario3d(cena2, fase, () => 0, true, itens, biblioteca);
+    if (!a || !b) throw new Error('Cenário vazio');
+    const quadro = () => {
+      biblioteca.iniciarQuadro();
+      a.atualizar([0, 0, 5, 5]);
+      b.atualizar([0, 0, 5, 5]);
+    };
+    quadro();
+    expect(a.contagem().blocos + b.contagem().blocos).toBe(0);
+    quadro();
+    quadro();
+    const primeiro = cena1.getObjectByName('cenario-3d')?.children[0];
+    const segundo = cena2.getObjectByName('cenario-3d')?.children[0];
+    if (!(primeiro instanceof InstancedMesh) || !(segundo instanceof InstancedMesh)) throw new Error('Lote ausente');
+    expect(primeiro.geometry).toBe(segundo.geometry);
+    if (!(primeiro.geometry instanceof BufferGeometry)) throw new Error('Geometria ausente');
+    let descartes = 0;
+    primeiro.geometry.addEventListener('dispose', () => { descartes++; });
+    a.destruir();
+    expect(descartes).toBe(0);
+    expect(b.contagem().instancias).toBe(3);
+    b.destruir();
+    biblioteca.destruir();
+    expect(descartes).toBe(1);
   });
 
   it('desenha a muda uma vez, deixa o arbusto quebrável com a simulação e reproduz o lote ao voltar', () => {

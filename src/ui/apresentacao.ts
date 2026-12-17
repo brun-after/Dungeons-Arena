@@ -75,9 +75,9 @@ import type { Elemento } from '../combat/elementos';
 import { decoracoesDaFase } from '../world/decoracao';
 import { CamadaLuz, cintilacao, type PontoDeLuz } from '../render/luz';
 import { SistemaParticulas } from '../render/particulas';
-import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros } from '../render/desempenho';
+import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucao3d } from '../render/desempenho';
 import { ECONOMIA_RESOLUCAO, limitesAutomaticos, MonitorDeQualidade, presetComEconomia, PRESETS_QUALIDADE, qualidadePadrao, type PresetQualidade } from '../render/qualidade';
-import type { Palco } from '../render/stage';
+import { TETO_DPR, type Palco } from '../render/stage';
 import { Graphics } from 'pixi.js';
 import { t } from '../i18n';
 import { Medidor } from './medidor';
@@ -135,6 +135,7 @@ export interface Apresentacao {
   menuAberto: () => boolean;
   movimentoReduzido: () => boolean;
   qualidade: () => PresetQualidade;
+  resolucao3d: () => number;
   /** Marco 20: o laço desenha este quadro? (teto de fps). */
   quadroPermitido: (agoraMs: number) => boolean;
   /** Marco 24 (D-098): a posição desenhada (o falcão voa solto) e o ajuste do voo para os sprites. */
@@ -298,9 +299,9 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   terrenosVivos.ligar(o.bus);
   const combos = new CamadaCombosTaticos(palco.efeitos, () => camera.projecaoAtual, reduzido, () => qualidade().particulas === 0, 24, particulas, palco.entidades, () => !palco.terreno.visible);
   combos.ligar(o.bus, o.estado, () => performance.now());
-  const luz = new CamadaLuz(palco.luz);
+  const luz = o.mundo3d ? null : new CamadaLuz(palco.luz);
   // Marco 31 (31/10/2026, D-130): o escuro fora da luz. O exterior do Mundo é céu aberto (menos escuro).
-  const escuridao = new CamadaEscuridao(palco.escuro, palco.app.renderer);
+  const escuridao = o.mundo3d ? null : new CamadaEscuridao(palco.escuro, palco.app.renderer);
   const escuroTema = tema?.escuridao ?? ESCURIDAO_PADRAO;
   // Ajuste de 31/10/2026 (pedido do usuário): o escuro fora da luz fica mais claro pela `clareza` (0,5 = metade).
   const nivelEscuro = (ctx.fase.exterior ? vis.escuridaoExterior : escuroTema.nivel) * (1 - vis.clareza);
@@ -315,6 +316,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   let pontosDoQuadro: PontoDeLuz[] = [];
   /** As luzes do quadro, da grade para a tela (depois da câmera aplicada). */
   const desenharEscuro = (agoraMs: number) => {
+    if (!escuridao) return;
     const proj = camera.projecaoAtual;
     const zoom = palco.mundo.scale.x || 1;
     escuridao.achatamento = proj.visao === 'iso' ? ACHATAMENTO_ISO : 1;
@@ -518,6 +520,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     menuAberto: pausa.aberta,
     movimentoReduzido: reduzido,
     qualidade,
+    resolucao3d: () => resolucao3d(palco.app.renderer.resolution, prefs.resolucao, nivel(), window.devicePixelRatio, TETO_DPR),
     quadroPermitido: (agoraMs) => pulador.deveDesenhar(agoraMs, alvoFps()),
     // D-124: o corpo puxado, empurrado ou arremessado desliza em vez de pular.
     posicaoVisual: (base) => deslizando(base),
@@ -564,7 +567,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       combos.desenhar(estado, agoraMs);
       particulas.atualizar(Math.min(100, dtMs));
       pontosDoQuadro = pontosDeLuz(estado, posicao);
-      luz.desenhar(pontosDoQuadro, agoraMs, qualidade().luz, reduzido());
+      luz?.desenhar(pontosDoQuadro, agoraMs, qualidade().luz, reduzido());
       minimapa.atualizar(estado, agoraMs);
       prompt.atualizar(estado, agoraMs);
       const vivas = String(particulas.quantidade);
@@ -576,7 +579,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     aplicarCamera: (agoraMs) => {
       const q = impacto.quadro(agoraMs);
       camera.aplicar(palco.mundo, q);
-      if (!o.mundo3d) desenharEscuro(agoraMs);
+      desenharEscuro(agoraMs);
       flash.clear();
       if (q.flash > 0) flash.rect(0, 0, palco.largura(), palco.altura()).fill({ color: q.corFlash, alpha: q.flash });
     },

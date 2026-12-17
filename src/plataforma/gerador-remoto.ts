@@ -1,8 +1,9 @@
 // Marco 55 (26/11/2026, D-208): quem pede as regiões do Mundo contínuo ao trabalhador (gerar-regiao-trabalhador.ts),
-// uma de cada vez, na ordem da fila: quem pede de novo uma região que ainda espera a passa para a frente (a de onde o
-// jogador está, depois as vizinhas, depois o resto). Sem Worker (os testes no Node, um navegador antigo), a página gera
+// uma de cada vez, na ordem da fila: mudar de área substitui a fila de espera (a de onde o
+// jogador está, depois as vizinhas). Sem Worker (os testes no Node, um navegador antigo), a página gera
 // ela mesma, uma região por vez entre os quadros.
 
+import type { Fase } from '../world/fase';
 import type { ExteriorGerado } from '../world/gerador-exterior';
 import { gerarRegiaoNoAtlas } from '../mundo/atlas-fase';
 import type { Atlas } from '../mundo/atlas';
@@ -10,16 +11,15 @@ import type { Reino } from '../mundo/reino';
 import type { PedidoDeRegiao, RespostaDeRegiao } from './gerar-regiao-protocolo';
 
 export interface GeradorDeRegioes {
-  /** Pede as regiões nesta ordem de prioridade (as primeiras saem antes); cada uma chega uma vez por `aoGerar`. */
+  /** Substitui a fila pelas regiões faltantes. A que já começou pode terminar fora da nova vizinhança. */
   pedir(regioes: readonly string[]): void;
   /** Quantas ainda faltam (na fila ou sendo geradas). */
   faltam(): number;
   destruir(): void;
 }
 
-export function criarGeradorDeRegioes(reino: Reino, atlas: Atlas, aoGerar: (regiaoId: string, ex: ExteriorGerado | null) => void): GeradorDeRegioes {
+export function criarGeradorDeRegioes(reino: Reino, atlas: Atlas, aoGerar: (regiaoId: string, ex: ExteriorGerado | null, fase?: Fase) => void): GeradorDeRegioes {
   let fila: string[] = [];
-  const feitas = new Set<string>();
   let emCurso: string | null = null;
   let destruido = false;
   let proximoPedido = 1;
@@ -27,7 +27,7 @@ export function criarGeradorDeRegioes(reino: Reino, atlas: Atlas, aoGerar: (regi
   if (typeof Worker !== 'undefined') {
     try {
       trabalhador = new Worker(new URL('./gerar-regiao-trabalhador.ts', import.meta.url), { type: 'module' });
-      trabalhador.addEventListener('message', (ev: MessageEvent<RespostaDeRegiao>) => { chegou(ev.data.regiaoId, ev.data.ex); });
+      trabalhador.addEventListener('message', (ev: MessageEvent<RespostaDeRegiao>) => { chegou(ev.data.regiaoId, ev.data.ex, ev.data.fase); });
       trabalhador.addEventListener('error', () => {
         // Sem o trabalhador daqui em diante: a região em curso volta para a fila e a página gera as próximas.
         trabalhador?.terminate();
@@ -53,11 +53,10 @@ export function criarGeradorDeRegioes(reino: Reino, atlas: Atlas, aoGerar: (regi
       chegou(regiaoId, ex);
     }, 0);
   };
-  function chegou(regiaoId: string, ex: ExteriorGerado | null): void {
+  function chegou(regiaoId: string, ex: ExteriorGerado | null, fase?: Fase): void {
     if (destruido) return;
     emCurso = null;
-    feitas.add(regiaoId);
-    aoGerar(regiaoId, ex);
+    aoGerar(regiaoId, ex, fase);
     seguir();
   }
   function seguir(): void {
@@ -72,8 +71,7 @@ export function criarGeradorDeRegioes(reino: Reino, atlas: Atlas, aoGerar: (regi
   }
   return {
     pedir(regioes) {
-      const novas = regioes.filter((id) => !feitas.has(id) && id !== emCurso);
-      fila = [...novas, ...fila.filter((id) => !novas.includes(id))];
+      fila = regioes.filter((id) => id !== emCurso);
       seguir();
     },
     faltam: () => fila.length + (emCurso ? 1 : 0),

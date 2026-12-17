@@ -30,6 +30,30 @@ test('a seleção mostra runa, retrato, atributos e habilidades de cada classe',
   expect(erros).toEqual([]);
 });
 
+test('a entrada alterna as runas e revela a classe escolhida no fim', async ({ page }) => {
+  // Registrar a transição no DOM evita depender da duração do último símbolo na CI.
+  await page.addInitScript(() => {
+    const observar = new MutationObserver(() => {
+      const tela = document.querySelector('.preparando-cena');
+      if (!tela) return;
+      const dados = document.documentElement;
+      const runas = tela.querySelectorAll<SVGSVGElement>('svg[data-runa]');
+      if (!tela.classList.contains('pronta')) {
+        dados.dataset.runasDaEntrada = String(runas.length);
+      } else {
+        dados.dataset.runaFinal = runas[0]?.dataset.runa ?? '';
+        observar.disconnect();
+      }
+    });
+    observar.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.goto('./?jogo=campanha&slot=1&diag=1&classe=mago');
+  await expect(page.locator('html')).toHaveAttribute('data-runa-final', 'mago', { timeout: 45000 });
+  await expect(page.locator('html')).toHaveAttribute('data-runas-da-entrada', '6');
+  await expect(page.locator('.preparando-cena')).toHaveCount(0);
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
+});
+
 test('arrastar solta a câmera; andar não recentraliza; o toque duplo no botão sim', async ({ page }) => {
   await page.goto('./?jogo=campanha&slot=1&diag=1&classe=mago');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 30000 });

@@ -40,7 +40,7 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         cacheId: 'dungeons-arena',
         // Assets versionados pelo hash do build: precache (cache-first).
-        globPatterns: ['**/*.{js,css,html,png,svg,webp,webmanifest,json,mp3,wav,md}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,webmanifest,json,mp3,wav,md}', '**/ambiente-pmrem-*.bin'],
         // Marco 32 (31/10/2026, D-131): as camadas de equipamento dos personagens (`<classe>~<camada>`, cerca de 12 MB
         // ao todo) ficam fora do precache; cada uma entra no cache quando o jogo a usa (abaixo).
         globIgnores: ['**/*~*.webp'],

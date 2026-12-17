@@ -90,14 +90,12 @@ describe('a câmera 3D seguindo a 2D (D-221)', () => {
   });
 });
 
-describe('a preferência do mundo em 3D (D-221)', () => {
-  it('ligada por padrão; só aceita booleano', () => {
-    expect(normalizarPreferencias({}).cena3d).toBe(true);
-    expect(normalizarPreferencias({ cena3d: false }).cena3d).toBe(false);
-    expect(normalizarPreferencias({ cena3d: 'nao' }).cena3d).toBe(true);
-    // 12/12/2026: o 3D do celular é à parte e começa desligado.
-    expect(normalizarPreferencias({}).cena3dCelular).toBe(false);
-    expect(normalizarPreferencias({ cena3dCelular: true }).cena3dCelular).toBe(true);
+describe('o mundo 3D do jogo', () => {
+  it('descarta as opções antigas de desligar o 3D no computador e no celular', () => {
+    const prefs = normalizarPreferencias({ cena3d: false, cena3dCelular: false, qualidade: 'baixo' });
+    expect(prefs).not.toHaveProperty('cena3d');
+    expect(prefs).not.toHaveProperty('cena3dCelular');
+    expect(prefs.qualidade).toBe('baixo');
   });
 });
 
@@ -115,6 +113,12 @@ describe('as luzes pontuais', () => {
   it('escolhe as mais perto, da mais perto para a mais longe', () => {
     const fontes = [fonte(10, 0), fonte(1, 0), fonte(5, 0), fonte(2, 2), fonte(30, 30)];
     expect(maisPerto(fontes, 0, 0, 3).map((f) => f.x)).toEqual([1, 2, 5]);
+  });
+
+  it('mantém o desempate na ordem de chegada ao inserir uma luz mais próxima', () => {
+    const fontes = [fonte(2, 0), fonte(-2, 0), fonte(0, 2), fonte(1, 0)];
+    expect(maisPerto(fontes, 0, 0, 3)).toEqual([fontes[3], fontes[0], fontes[1]]);
+    expect(maisPerto(fontes, 0, 0, 0)).toEqual([]);
   });
 
   it('com menos fontes que vagas, devolve todas', () => {

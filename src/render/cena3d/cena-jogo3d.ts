@@ -14,6 +14,7 @@ import type { Projecao } from '../projecao';
 import * as THREE from 'three';
 import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
 import { criarLuz3d, type FonteDeLuz } from './luz3d';
+import { prepararProgramas3d } from './programas3d';
 import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Portais3d } from './portais3d';
@@ -34,6 +35,8 @@ export interface OpcoesCenaJogo3d {
   /** A projeção da câmera 2D (a altura do chão em cada ponto, a mesma das duas camadas). */
   projecao: () => Projecao;
   escalaSolo: number;
+  resolucao?: () => number;
+  escuroInicial: { ambiente: number; nivel: number };
   sombras: boolean;
   quebraveis: ReadonlySet<string>;
   /** 14/12/2026 (D-226): a matéria do chão que a entrega deixa (a chuva ácida, a brasa), pela skill do solo. */
@@ -59,6 +62,7 @@ export interface QuadroJogo3d {
 
 export interface CenaJogo3d {
   palco: Palco3d;
+  programasProntos: Promise<void>;
   /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
   vivos: Vivos3d;
   portais: Portais3d;
@@ -105,29 +109,45 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   // metal ficavam escuros. Fraca, para o chão quase não mudar; mais forte à noite (quem joga se vê).
   const frente = new THREE.DirectionalLight(0xffe2c4, 0.5);
   palco.cena.add(frente, frente.target);
+  // O número de luzes é parte da chave de compilação. Preparar o mesmo céu
+  // que estará ativo ao entrar, incluindo a luz frontal e as tochas da noite.
+  luz.atualizar(0, 0, 0, 0, 0, [], o.escuroInicial);
+  const programas = prepararProgramas3d(palco.renderer, palco.cena, palco.camera);
+  const fontes: FonteDeLuz[] = [];
+  const moveis: FonteDeLuz[] = [];
   let fundoAtual = -1;
   const corDoFundo = new THREE.Color();
   return {
     palco,
+    programasProntos: programas.pronto,
     portais,
     vivos,
     placas,
     quadro: (q) => {
       palco.renderer.info.reset();
-      palco.dimensionar(q.largura, q.altura);
+      palco.dimensionar(q.largura, q.altura, o.resolucao?.());
       // O ponto do chão (nível zero) no centro da tela, desfazendo a câmera e a projeção iso do Pixi.
       const zoom = q.mundo.scale.x || 1;
       const { x: cx, y: cy } = centroNoChao(zoom, q.mundo.position.x, q.mundo.position.y, q.largura, q.altura, o.projecao().matriz.tx);
       palco.alinhar(cx, cy, zoom, q.largura / 2, q.altura / 2);
       const a = q.alcance ?? q.vista;
-      regioes.atualizar([Math.min(a[0], q.vista[0]) / CELULA_PX - 2, Math.min(a[1], q.vista[1]) / CELULA_PX - 2, Math.max(a[2], q.vista[2]) / CELULA_PX + 2, Math.max(a[3], q.vista[3]) / CELULA_PX + 4], q.jogador);
+      regioes.atualizar([Math.min(a[0], q.vista[0]) / CELULA_PX - 2, Math.min(a[1], q.vista[1]) / CELULA_PX - 2, Math.max(a[2], q.vista[2]) / CELULA_PX + 2, Math.max(a[3], q.vista[3]) / CELULA_PX + 4], q.jogador, q.agoraMs);
       const foco = q.jogador ?? { x: cx, y: cy };
       const h = altura(foco.x, foco.y);
-      const fontes: FonteDeLuz[] = [...regioes.luzes()];
+      fontes.length = 0;
+      regioes.juntarLuzes(fontes);
+      let i = 0;
       for (const p of q.luzes) {
         // A intensidade da cena 2D é a força no mapa de luz (0 a 1); aqui é candela, com a queda física da distância.
         const forca = Math.min(5, (p.intensidade ?? 1) * 4);
-        fontes.push({ x: p.x + 0.5, y: p.y + 0.5, z: altura(p.x, p.y) + (p.jogador ? 1.3 : 0.7), cor: p.cor, forca, raio: Math.max(2, (p.raio ?? vis.raioObjeto) * 1.5) });
+        const fonte = moveis[i++] ??= { x: 0, y: 0, z: 0, cor: 0, forca: 0, raio: 0 };
+        fonte.x = p.x + 0.5;
+        fonte.y = p.y + 0.5;
+        fonte.z = altura(p.x, p.y) + (p.jogador ? 1.3 : 0.7);
+        fonte.cor = p.cor;
+        fonte.forca = forca;
+        fonte.raio = Math.max(2, (p.raio ?? vis.raioObjeto) * 1.5);
+        fontes.push(fonte);
       }
       const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
       luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
@@ -164,6 +184,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       luz.destruir();
       palco.cena.remove(frente, frente.target);
       regioes.destruir();
+      programas.destruir();
       palco.destruir();
     },
   };

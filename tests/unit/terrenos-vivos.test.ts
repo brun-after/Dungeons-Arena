@@ -6,7 +6,7 @@ import { ticksDe } from '../../src/core/tempo';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarAmbientes } from '../../src/world/ambientes';
-import { areasEfetivas, processarTerrenosVivos } from '../../src/world/terrenos-vivos';
+import { areasEfetivas, areasEfetivasEm, processarTerrenosVivos } from '../../src/world/terrenos-vivos';
 import { emPerigo } from '../../src/world/perigos';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -33,6 +33,15 @@ function cenario() {
 }
 
 describe('terrenos vivos', () => {
+  it('o índice do atlas completo não apaga outra área quando o cliente só tem as regiões próximas', () => {
+    const fixas = Array.from({ length: 40 }, (_, x) => ({ tipo: 'agua' as const, x, y: 1, raio: 1 }));
+    const estado = criarEstado({ semente: 1, faseId: 'mundo_atlas' });
+    estado.terrenos = [{ id: 1, tipo: 'seco', x: 2, y: 1, raio: 1, ateTick: 12, cobre: 31 }];
+    expect(areasEfetivas(estado, fixas).some(a => a.x === 31)).toBe(true);
+    expect(areasEfetivasEm(estado, fixas, 2, 1).some(a => a.x === 2)).toBe(false);
+    expect(areasEfetivas(estado, fixas.slice(4))).toHaveLength(36);
+  });
+
   it('o gelo congela a água; o fogo derrete de volta e, na água, vira vapor; tudo volta no prazo', () => {
     const c = cenario();
     c.golpe('lanca_de_gelo');

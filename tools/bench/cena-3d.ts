@@ -1,13 +1,6 @@
-// A comparação da cena 2D (Pixi + palco vivo) com o jogo com o mundo em 3D (10/12/2026, D-221; o protótipo foi o
-// D-220): a mesma cena do jogo (ui/cena.ts) com `&cena=2d` e com `&cena=3d`, na régua das fases do D-219 (`&perf=1`):
-// o cenário e o envio à GPU, até a GPU terminar, nos dois canvas.
-// `npm run bench:cena3d [-- --segundos 30 --repeticoes 3 --capturas --registrar]`.
-// Serve o build (vite preview) e abre cada cenário nos dois modos no Chromium sem tela, mas com a GPU do aparelho
-// (por padrão ele desenha o WebGL por software, e a cena 2D nem liga o palco vivo). Cada medida é a mediana
-// das repetições; a régua é o desenho da cena até a GPU terminar (`&finish=1`, bench/medida-quadro.ts). O critério do
-// protótipo: o p95 da 3D até 5% acima do da 2D em todos os cenários (empate) ou abaixo (ganho).
-// `--capturas` grava as imagens lado a lado em docs/capturas/cena-3d/ (sem medir de novo); `--so <cenário>[,<cenário>]` faz só esses, sem regravar a tabela.
-
+// Mede o mundo 3D com a sombra do sol ligada e desligada. A qualidade fica em alta.
+// npm run bench:cena3d [-- --segundos 30 --repeticoes 3 --capturas --registrar]
+// --so <cenário>[,<cenário>] restringe a seleção sem regravar a tabela.
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium, type Browser } from '@playwright/test';
@@ -68,11 +61,10 @@ async function esperarServidor(): Promise<void> {
   throw new Error('vite preview não respondeu');
 }
 
-async function medir(navegador: Browser, c: Cenario, modo: '2d' | '3d', extra = ''): Promise<MedidaDaCena> {
+async function medir(navegador: Browser, c: Cenario, extra: string): Promise<MedidaDaCena> {
   const contexto = await navegador.newContext({ viewport: { width: LARGURA, height: ALTURA } });
   const pagina = await contexto.newPage();
-  const cena = modo === '3d' ? '&cena=3d&perf=1' : '&cena=2d&perf=1';
-  await pagina.goto(`${BASE}?bench=mundo${cena}&${c.params}&hora=${horaPara(c.fase)}&segundos=${SEGUNDOS}&finish=1&qualidade=alto${extra}`);
+  await pagina.goto(`${BASE}?bench=mundo&perf=1&${c.params}&hora=${horaPara(c.fase)}&segundos=${SEGUNDOS}&finish=1&qualidade=alto${extra}`);
   await pagina.waitForSelector('body[data-bench="pronto"]', { timeout: (SEGUNDOS + 120) * 1000 });
   const r = JSON.parse((await pagina.locator('#resultado-bench').textContent()) ?? '{}') as MedidaDaCena;
   await contexto.close();
@@ -90,18 +82,15 @@ const br = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 async function capturar(navegador: Browser): Promise<void> {
   mkdirSync('docs/capturas/cena-3d', { recursive: true });
   for (const c of CENARIOS.filter((x) => !so || so.has(x.nome))) {
-    for (const modo of ['2d', '3d'] as const) {
-      const contexto = await navegador.newContext({ viewport: { width: LARGURA, height: ALTURA } });
-      const pagina = await contexto.newPage();
-      // Sem passeio: a mesma vista nos dois modos.
-      const params = c.params.replace('&passeio=1', '');
-      await pagina.goto(`${BASE}?bench=mundo&cena=${modo}&${params}&hora=${horaPara(c.fase)}&segundos=3&qualidade=alto`);
-      await pagina.waitForSelector('body[data-bench="pronto"]', { timeout: 120_000 });
-      await pagina.evaluate(() => { document.querySelector('.resultado-bench')?.remove(); });
-      await pagina.screenshot({ path: `docs/capturas/cena-3d/${c.nome}-${modo}.png` });
-      await contexto.close();
-      console.log(`captura ${c.nome} ${modo}`);
-    }
+    const contexto = await navegador.newContext({ viewport: { width: LARGURA, height: ALTURA } });
+    const pagina = await contexto.newPage();
+    const params = c.params.replace('&passeio=1', '');
+    await pagina.goto(`${BASE}?bench=mundo&${params}&hora=${horaPara(c.fase)}&segundos=3&qualidade=alto`);
+    await pagina.waitForSelector('body[data-bench="pronto"]', { timeout: 120_000 });
+    await pagina.evaluate(() => { document.querySelector('.resultado-bench')?.remove(); });
+    await pagina.screenshot({ path: `docs/capturas/cena-3d/${c.nome}-3d.png` });
+    await contexto.close();
+    console.log(`captura ${c.nome} 3D`);
   }
 }
 
@@ -117,18 +106,16 @@ try {
     await navegador.close();
   } else {
     const linhas: string[] = [];
-    let passou = true;
     let gpu = '';
     for (const c of CENARIOS.filter((x) => !so || so.has(x.nome))) {
-      const modos: { nome: string; modo: '2d' | '3d'; extra: string }[] = [
-        { nome: '2D (Pixi + palco vivo)', modo: '2d', extra: '' },
-        { nome: '3D com sombra', modo: '3d', extra: '' },
-        { nome: '3D sem sombra', modo: '3d', extra: '&sombra=0' },
+      const modos = [
+        { nome: '3D com sombra', extra: '' },
+        { nome: '3D sem sombra', extra: '&sombra=0' },
       ];
       const porModo = new Map<string, MedidaDaCena[]>();
       for (let i = 0; i < REPETICOES; i++) {
         for (const m of modos) {
-          const r = await medir(navegador, c, m.modo, m.extra);
+          const r = await medir(navegador, c, m.extra);
           gpu = r.gpu;
           if (/swiftshader|llvmpipe/i.test(r.gpu)) throw new Error(`a página não pegou a GPU (${r.gpu})`);
           porModo.set(m.nome, [...(porModo.get(m.nome) ?? []), r]);
@@ -138,29 +125,25 @@ try {
       const p95 = (nome: string) => mediana((porModo.get(nome) ?? []).map((r) => r.cenaComGpuMs?.p95 ?? 0));
       const p50 = (nome: string) => mediana((porModo.get(nome) ?? []).map((r) => r.cenaComGpuMs?.p50 ?? 0));
       const fps = (nome: string) => mediana((porModo.get(nome) ?? []).map((r) => r.fps));
-      const base = p95('2D (Pixi + palco vivo)');
       for (const m of modos) {
-        const razao = base > 0 ? p95(m.nome) / base : 0;
-        const veredito = m.modo === '2d' ? 'referência' : razao <= 0.95 ? `ganho (${br((1 - razao) * 100)}% menor)` : razao <= 1.05 ? `empate (${br((razao - 1) * 100)}%)` : `perda (${br((razao - 1) * 100)}% maior)`;
-        if (m.nome === '3D com sombra' && razao > 1.05) passou = false;
-        linhas.push(`| ${c.rotulo} | ${m.nome} | ${br(p50(m.nome))} | ${br(p95(m.nome))} | ${br(fps(m.nome))} | ${veredito} |`);
+        const intervalo = mediana((porModo.get(m.nome) ?? []).map(r => r.intervaloMs.p95));
+        linhas.push(`| ${c.rotulo} | ${m.nome} | ${br(p50(m.nome))} | ${br(p95(m.nome))} | ${br(fps(m.nome))} | ${br(intervalo)} |`);
       }
     }
     await navegador.close();
     const tabela = [
       `GPU: ${gpu} · ${LARGURA}×${ALTURA} · ${SEGUNDOS} s por medida · mediana de ${REPETICOES} repetições · qualidade alta`,
       '',
-      '| Cenário | Cena | Cena + GPU p50 (ms) | Cena + GPU p95 (ms) | fps | Veredito |',
+      '| Cenário | Cena | Cena + GPU p50 (ms) | Cena + GPU p95 (ms) | fps | Quadro p95 (ms) |',
       '|---|---|---|---|---|---|',
       ...linhas,
     ].join('\n');
-    console.log(`\n${tabela}\n\nCritério (3D com sombra ≤ 2D + 5% em todos): ${passou ? 'ATINGIDO' : 'NÃO ATINGIDO'}`);
-    if (!so) writeFileSync('docs/capturas/cena-3d-resultado.md', `${tabela}\n\nCritério: ${passou ? 'atingido' : 'não atingido'}\n`);
-    else console.log(tabela);
+    console.log(tabela);
+    if (!so) writeFileSync('docs/capturas/cena-3d-resultado.md', `${tabela}\n`);
     if (args.includes('--registrar')) {
       const data = new Date().toISOString().slice(0, 10);
       const doc = readFileSync('docs/BENCHMARKS.md', 'utf8');
-      const linha = `| ${data} | D-221 | \`?bench=mundo&cena=3d\` contra \`&cena=2d\` (tools/bench/cena-3d.ts), ${CENARIOS.length} cenários, ${SEGUNDOS} s, mediana de ${REPETICOES}, Chromium com janela ${LARGURA}×${ALTURA}, ${gpu} | p95 da cena até a GPU terminar | 3D ≤ 2D + 5% em todos | ver D-220 em docs/DECISOES.md | ${passou ? 'atingido' : 'não atingido'} |`;
+      const linha = `| ${data} | D-221 | Mundo 3D com e sem sombra, ${linhas.length / 2} cenários, ${SEGUNDOS} s, mediana de ${REPETICOES}, ${LARGURA}×${ALTURA}, ${gpu} | p95 da cena e do quadro | comparação | sombra do sol | ${so ? 'execução parcial' : 'docs/capturas/cena-3d-resultado.md'} |`;
       const marcador = '## Medições';
       const inicio = doc.indexOf(marcador);
       const fimTabela = doc.indexOf('\n\n', doc.indexOf('|---', inicio));

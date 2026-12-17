@@ -24,18 +24,27 @@ export interface FonteDeLuz {
 
 /** As `n` fontes mais perto de (cx, cy), da mais perto para a mais longe. Puro (os testes usam). */
 export function maisPerto(fontes: readonly FonteDeLuz[], cx: number, cy: number, n: number): FonteDeLuz[] {
-  const escolhidas: { f: FonteDeLuz; d: number }[] = [];
+  return selecionarLuzes(fontes, cx, cy, n, [], []);
+}
+
+// Inserção estável nas oito vagas. A cena reutiliza os vetores a cada quadro.
+function selecionarLuzes(fontes: readonly FonteDeLuz[], cx: number, cy: number, n: number, saida: FonteDeLuz[], distancias: number[]) {
+  saida.length = 0;
+  if (n <= 0) return saida;
   for (const f of fontes) {
     const d = (f.x - cx) ** 2 + (f.y - cy) ** 2;
-    if (escolhidas.length < n) {
-      escolhidas.push({ f, d });
-      escolhidas.sort((a, b) => a.d - b.d);
-    } else if (d < (escolhidas[n - 1]?.d ?? Infinity)) {
-      escolhidas[n - 1] = { f, d };
-      escolhidas.sort((a, b) => a.d - b.d);
+    if (saida.length === n && d >= (distancias[n - 1] ?? Infinity)) continue;
+    let i = Math.min(saida.length, n - 1);
+    while (i > 0 && d < (distancias[i - 1] ?? Infinity)) {
+      const anterior = saida[i - 1];
+      if (anterior) saida[i] = anterior;
+      distancias[i] = distancias[i - 1] ?? Infinity;
+      i--;
     }
+    saida[i] = f;
+    distancias[i] = d;
   }
-  return escolhidas.map((e) => e.f);
+  return saida;
 }
 
 export interface Luz3d {
@@ -80,6 +89,9 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
   let quadrosDaSombra = 0;
   if (sombras) sol.shadow.autoUpdate = false;
   const cor = new THREE.Color();
+  const corCeu = new THREE.Color(0x9aa8c4);
+  const escolhidas: FonteDeLuz[] = [];
+  const distancias: number[] = [];
   return {
     escuro: () => escuro,
     atualizar: (agoraMs, cx, cy, h, meia, fontes, agora) => {
@@ -89,7 +101,7 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
       // O céu: claro de dia; à noite, a cor do quadro da hora (o azul fundo), bem fraca.
       // O reflexo de ambiente da cena (palco3d.ts) já clareia: o céu completa, sem lavar o chão.
       ceu.intensity = 0.12 + 0.5 * claro;
-      ceu.color.copy(cor.setHex(ambiente.ambiente).lerp(new THREE.Color(0x9aa8c4), claro));
+      ceu.color.copy(cor.setHex(ambiente.ambiente).lerp(corCeu, claro));
       // O sol de dia e a lua à noite, sempre do alto à esquerda (a luz-chave das ferramentas de sprites).
       sol.color.copy(COR_SOL).lerp(COR_LUA, escuro);
       sol.intensity = 0.25 + 1.7 * claro * claro;
@@ -125,10 +137,11 @@ export function criarLuz3d(cena: THREE.Scene, ciclo: RegrasDoCiclo | null, sombr
         acesas = !acesas;
         for (const l of pontuais) l.visible = acesas;
       }
-      const perto = acesas ? maisPerto(fontes, cx, cy, LUZES_PONTUAIS) : [];
+      if (acesas) selecionarLuzes(fontes, cx, cy, LUZES_PONTUAIS, escolhidas, distancias);
+      else escolhidas.length = 0;
       for (let i = 0; i < pontuais.length; i++) {
         const l = pontuais[i];
-        const f = perto[i];
+        const f = escolhidas[i];
         if (!l) continue;
         if (!f) {
           l.intensity = 0;

@@ -33,7 +33,7 @@ export interface CenaDoMundo {
 export interface MeiosDaCenaDoMundo {
   palco: Palco;
   camera: Camera;
-  terreno: Terreno;
+  terreno: Terreno | null;
   balance: Balance;
   escalaSolo: () => number;
   pintor: PintorDeDesenhos | null;
@@ -62,7 +62,7 @@ export function criarCenaDoMundo(m: MeiosDaCenaDoMundo): CenaDoMundo {
       return j ? m.camera.desvio(j) : null;
     },
     teclas: m.teclas,
-    chaoPronto: () => (noAtlas ? noAtlas.pronto(pos()) : m.terreno.pronto()),
+    chaoPronto: () => (noAtlas ? noAtlas.pronto(pos()) : m.terreno?.pronto() ?? true),
     recentrar: (d) => {
       const j = pos();
       if (j) m.camera.centralizarComDesvio(j, d);

@@ -3,7 +3,7 @@
 //     a cena roda com simulação local e bots (sem rede) e mede os quadros depois de 2 s de aquecimento: fps, p50,
 //     p95, p99, pausas acima de 100 ms, memória (quando o navegador expõe) e o pico de cada contagem da cena.
 //   ?bench=mundo&regiao=<id>[&x=..&y=..][&segundos=..]   a região do Mundo sem servidor (marco 43)
-//   ?bench=mundo&cena=2d|3d&regiao=<id>[&monstros=N]   o jogo com a cena 2D ou com o mundo em 3D (D-221)
+//   ?bench=mundo&regiao=<id>[&monstros=N]   a cena do jogo no aparelho
 //   ?bench=druida[&corpo=<animal>][&estado=..]   as formas e as quimeras do Druida (marco 61)
 //   ?bench=trocas
 //     monta e desmonta a cena padrão a cada clique em "Próxima fase" (como a troca de fase do cooperativo), para a
