@@ -156,6 +156,10 @@ function div(classe: string): HTMLDivElement {
   return el;
 }
 
+// Resolver uma promessa em cache continua na mesma tarefa. Dar a vez ao navegador
+// entre Pixi, interface, WebGL e ícones permite mostrar o progresso do carregamento.
+const proximaEtapa = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+
 /** Monta a cena. Retorna null se os gráficos não puderem iniciar (a mensagem já fica na tela). */
 export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const { ctx, ctx: { fase }, idLocal, emitir } = o;
@@ -192,6 +196,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ui.append(erro);
     return null;
   }
+  if (com3d) await proximaEtapa();
   const encerrarSessaoDeTela = prepararSessaoDeTela(toque);
   // Marco 31 (31/10/2026, D-130): o jogo é só isométrico (a vista de cima fica para o editor e a galeria).
   const camera = new Camera(criarProjecao('iso', fase.largura, fase.altura, o.atlas?.alturaPx ?? relevoDaFase(fase)?.alturaPx ?? null), prefs.camera, toque); // Marco 43 (D-177): o relevo na projeção.
@@ -236,6 +241,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const modelos3d = new ObjetosPreRenderizados();
   // Marco 32 (31/10/2026, D-131): os personagens pré-renderizados (cada atlas carrega quando o modelo aparece).
   const personagens = o.tileset ? null : new AtlasDePersonagens();
+  if (com3d) await proximaEtapa();
   const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null;
   const faseDoChao = o.atlas?.faseVazia ?? fase;
   const solo: SoloDoTerreno | null = c3d || o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
@@ -267,6 +273,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   });
   // Marco 31 (D-130): a telegrafia acima do escuro (a área do golpe inimigo se lê mesmo fora da luz).
   const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas);
+  if (com3d) await proximaEtapa();
   await Promise.all([carregarTexturasDeIcones([...new Set([...ctx.conteudo.itens.values()].map((i) => i.icone)), 'pergaminho'], 'item'), o.tileset ? null : modelos3d.carregar(), c3d ? null : precarregarDescidas(fase)]);
   const objetos = new CamadaObjetos(
     palco.chao,
