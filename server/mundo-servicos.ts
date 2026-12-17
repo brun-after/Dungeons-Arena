@@ -27,7 +27,8 @@ function avisoDoGrupo(c: CoordenadorDoMundo, g: GrupoDoMundo | null, observador:
   const membros: MembroVisto[] = (g?.membros ?? []).map((id) => {
     const p = c.perfil(id);
     const atual = c.situacaoParty(id, observador);
-    return { nome: p?.nome ?? '?', classeId: p?.classeId ?? '', nivel: atual?.nivel ?? p?.nivel ?? 1,
+    return { eu: id === observador, ...(p && { personagemId: p.personagemId }),
+      nome: p?.nome ?? '?', classeId: p?.classeId ?? '', nivel: atual?.nivel ?? p?.nivel ?? 1,
       lugar: atual?.lugar ?? c.lugarDe(id), lider: g?.lider === id, ...(atual && { atual }) };
   });
   return { tipo: 'grupo', id: g?.id ?? null, ...(g?.codigo && { codigo: g.codigo }), membros };
@@ -49,13 +50,18 @@ export function atenderSocial(c: CoordenadorDoMundo, p: Social): void {
   const quem = p.identidade;
   const acao = p.acao;
   const agora = Date.now();
+  if (acao.a === 'vinculos' || (acao.a === 'chat' && acao.canal === 'guilda')) {
+    void c.vinculos.atender(quem, acao);
+    return;
+  }
   if (acao.a === 'chat') {
     const g = c.grupos.grupoDe(quem);
     if (!g) {
       c.entregarA(quem, recusa('sem_grupo'));
       return;
     }
-    for (const id of g.membros) c.entregarA(id, { tipo: 'chat', canal: 'grupo', de: p.nome, texto: acao.texto });
+    const personagemId = c.perfil(quem)?.personagemId;
+    for (const id of g.membros) c.entregarA(id, { tipo: 'chat', canal: 'grupo', de: p.nome, texto: acao.texto, ...(personagemId && { personagemId }) });
     return;
   }
   if (acao.a === 'denunciar') {
@@ -74,10 +80,13 @@ export function atenderSocial(c: CoordenadorDoMundo, p: Social): void {
     const g = c.grupos.entrarPorCodigo(quem, acao.codigo);
     if (typeof g === 'string') c.entregarA(quem, recusa(g)); else publicarGrupo(c, g);
   } else if (acao.op === 'convidar') {
-    const alvo = c.porNome(acao.nome);
+    const pessoa = c.vinculos.buscar(acao.nome, acao.id);
+    if (typeof pessoa === 'string') { c.entregarA(quem, recusa(pessoa)); return; }
+    const alvo = c.vinculos.sessao(pessoa.id);
     const r = alvo ? c.grupos.convidar(quem, alvo, agora) : 'nao_encontrado';
     if (typeof r === 'string' || !alvo) c.entregarA(quem, recusa(typeof r === 'string' ? r : 'nao_encontrado'));
-    else c.entregarA(alvo, { tipo: 'convite', grupo: r.convite, de: p.nome });
+    else if (c.entregarA(alvo, { tipo: 'convite', grupo: r.convite, de: p.nome })) c.entregarA(quem, { tipo: 'conviteEnviado', nome: pessoa.nome });
+    else c.entregarA(quem, recusa('nao_encontrado'));
   } else if (acao.op === 'aceitar') {
     const r = c.grupos.aceitar(quem, acao.grupo, agora);
     if (typeof r === 'string') c.entregarA(quem, recusa(r));
@@ -87,7 +96,8 @@ export function atenderSocial(c: CoordenadorDoMundo, p: Social): void {
     if (!r) c.entregarA(quem, recusa('sem_grupo'));
     else publicarGrupo(c, r.desfeito ? null : r.grupo, r.desfeito ? [quem, ...r.grupo.membros] : [quem]);
   } else {
-    const alvo = c.grupos.grupoDe(quem)?.membros.find((id) => c.perfil(id)?.nome.toLowerCase() === acao.nome.toLowerCase());
+    const alvo = c.grupos.grupoDe(quem)?.membros.find(id => acao.id
+      ? c.perfil(id)?.personagemId === acao.id : c.perfil(id)?.nome.toLowerCase() === acao.nome.toLowerCase());
     const r = alvo ? c.grupos.expulsar(quem, alvo) : 'nao_encontrado';
     if (typeof r === 'string' || !alvo) c.entregarA(quem, recusa(typeof r === 'string' ? r : 'nao_encontrado'));
     else publicarGrupo(c, r.desfeito ? null : r.grupo, r.desfeito ? [alvo, ...r.grupo.membros] : [alvo]);

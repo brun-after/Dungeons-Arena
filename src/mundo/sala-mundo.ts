@@ -586,7 +586,7 @@ export class SalaMundo extends SalaDePortais {
   protected override ocupadoParaPartida(id: string): boolean { return !!this.trocas.de(id) || this.retornos.conjurando(id); }
   protected override aoAcaoDoMundo(s: Sessao, acao: AcaoDoMundo): void {
     if (acao.a === 'desafio') { this.acaoDesafio(s, acao); return; }
-    if (s.partida && acao.a !== 'grupo' && acao.a !== 'chat') return;
+    if (s.partida && acao.a !== 'grupo' && acao.a !== 'chat' && acao.a !== 'vinculos') return;
     const e = buscarEntidade(this.estado, s.entidadeId);
     const p = this.presencas.get(s.entidadeId);
     if (!e || !p) return;
@@ -618,7 +618,7 @@ export class SalaMundo extends SalaDePortais {
       case 'troca':
         atenderTroca(this.social(p, e), this.participante(s, e, p), acao, this.trocas, this.limiteDoChat);
         break;
-      case 'grupo':
+      case 'grupo': case 'vinculos':
       case 'denunciar':
         this.pedirSocial(p, e, acao);
         break;

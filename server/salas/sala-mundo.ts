@@ -37,6 +37,7 @@ import { DT_MS } from '../../src/core/loop';
 import { MercadoEmMemoria, type LojaDoMercado } from '../mercado-mundo';
 import { registrarLog } from '../metricas';
 import { atenderMercado, atenderSocial, publicarGrupo } from '../mundo-servicos';
+import { VinculosMundo } from '../vinculos-mundo';
 import { slotValido, type PersistenciaMundo } from '../persistencia-mundo';
 import { SalaColyseusBase, type MetadataDaSala } from './sala-base';
 
@@ -80,6 +81,7 @@ interface SalaDoCoordenador {
 }
 
 interface Perfil {
+  personagemId: string;
   nome: string;
   classeId: string;
   nivel: number;
@@ -220,7 +222,7 @@ export class CoordenadorDoMundo {
       // O mercado identifica o vendedor pelo slot. Evita herdar anúncios de um personagem apagado.
       if ((await this.mercado.doVendedor(identidade)).length) return 'mercado_pendente';
       if (this.operacoesMercado.has(identidade)) return 'mercado_pendente';
-      await this.persistencia.excluir(conta, slot);
+      await this.vinculos.excluir(ficha.personagem.bolsa.personagemId, conta, slot);
       this.acampados.delete(ficha.personagem.bolsa.personagemId);
       this.gravadas.delete(identidade);
       this.cancelarBilhetesDe(identidade);
@@ -294,6 +296,7 @@ export class CoordenadorDoMundo {
   private readonly lugares = new Map<string, string>();
   private readonly perfis = new Map<string, Perfil>();
   readonly grupos: GruposDoMundo;
+  readonly vinculos: VinculosMundo;
 
   constructor(
     readonly persistencia: PersistenciaMundo,
@@ -304,12 +307,14 @@ export class CoordenadorDoMundo {
     this.continuo = modoPorId(conteudo, MODO_MUNDO).continuo === true || process.env.MUNDO_CONTINUO === '1';
     const g = BALANCE_PADRAO.mundo.grupo;
     this.grupos = new GruposDoMundo(g.max, g.conviteS * 1000);
+    this.vinculos = new VinculosMundo(persistencia, (id, aviso) => this.entregarA(id, aviso));
   }
 
   /** Quem entrou numa sala: o perfil e o lugar (o grupo mostra onde cada um está). */
   registrarPerfil(identidade: string, ficha: FichaDoMundo, lugar: string): void {
     const p = ficha.personagem;
-    this.perfis.set(identidade, { nome: p.nome, classeId: p.bolsa.classeId, nivel: p.nivel });
+    this.perfis.set(identidade, { personagemId: p.bolsa.personagemId, nome: p.nome, classeId: p.bolsa.classeId, nivel: p.nivel });
+    this.vinculos.entrou(identidade, { id: p.bolsa.personagemId, nome: p.nome });
     this.lugares.set(identidade, lugar);
     const grupo = this.grupos.grupoDe(identidade);
     if (grupo) publicarGrupo(this, grupo);
@@ -330,13 +335,6 @@ export class CoordenadorDoMundo {
 
   lugarDe(identidade: string): string | null {
     return this.online.has(identidade) ? (this.lugares.get(identidade) ?? null) : null;
-  }
-
-  /** O personagem online com o nome (sem caixa); o primeiro, se houver dois iguais. */
-  porNome(nome: string): string | undefined {
-    const n = nome.trim().toLowerCase();
-    for (const id of this.online.keys()) if (this.perfis.get(id)?.nome.toLowerCase() === n) return id;
-    return undefined;
   }
 
   private salaDe(identidade: string): SalaDoCoordenador | undefined {
@@ -401,6 +399,7 @@ export class CoordenadorDoMundo {
 
   /** Saiu do jogo de vez (não é troca de sala): sai do grupo, e os outros ficam sabendo. */
   saiuDoJogo(identidade: string): void {
+    this.vinculos.saiu(identidade);
     this.ultimaVisaoParty.delete(identidade);
     const r = this.grupos.sair(identidade);
     if (r) publicarGrupo(this, r.desfeito ? null : r.grupo, r.desfeito ? r.grupo.membros : []);

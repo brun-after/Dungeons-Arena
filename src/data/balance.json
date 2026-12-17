@@ -758,6 +758,7 @@
     "missoes": { "ativasMax": 5, "ofertasPorQuadro": 6, "ofertasDaNoite": 2 },
     "chat": { "raioLocal": 20, "maxTexto": 160, "porJanela": 5, "janelaS": 10, "historico": 50 },
     "grupo": { "max": 10, "conviteS": 60 },
+    "social": { "amigos": 100, "membros": 50, "pendentes": 30, "nomeMin": 3, "nomeMax": 24, "acoes": 15, "janelaS": 10 },
     "desafios": {
       "abatesMax": 500, "tempoMinS": 10, "tempoMaxS": 3600, "bausMax": 40, "distanciaBaus": 6,
       "revelarBau": 3, "distanciaPvp": 30, "busca": 72, "minAlvo": 12, "defesaS": 90,

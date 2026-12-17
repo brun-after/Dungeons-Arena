@@ -1,0 +1,93 @@
+/* 17/12/2026. O cabeçalho fica ao alcance mesmo com uma guilda longa. */
+.painel-social[data-fechado='0'] {
+  --borda: #826041;
+  --texto: #f1e0cb;
+  --destaque: #ffe0a5;
+  --fundo: #19110f;
+  box-sizing: border-box;
+  width: min(356px, calc((100vw - var(--seguro-esq) - var(--seguro-dir) - 18px) / var(--escala-ui, 1)));
+  max-height: min(60vh, calc(100dvh - 204px - var(--seguro-topo)));
+  background: linear-gradient(155deg, #38251cfa, #1d1412f7 64%);
+  box-shadow: inset 0 0 0 2px #251812, 0 5px 20px #09050388;
+  border-color: #94663c;
+  overscroll-behavior: contain;
+  z-index: 15;
+}
+.painel-social[data-fechado='0'] > * { flex: none; min-width: 0; }
+.painel-social[data-fechado='0'] > button:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  align-self: flex-end;
+  width: 36px;
+  padding: 0;
+  font-size: 0;
+}
+.painel-social[data-fechado='0'] > button:first-child::after { content: '×'; font: 22px/1 sans-serif; }
+.painel-social .abas-social {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  background: #302018;
+  padding: 8px 42px 8px 0;
+  margin: -50px 0 0;
+  border-bottom: 1px solid var(--borda);
+}
+.painel-social .abas-social button { flex: auto; min-width: 0; padding: 3px; font-size: 12px; }
+.painel-social .abas-social button[aria-pressed='true'] { box-shadow: inset 0 -2px #e7b869; }
+.painel-social:not([data-aba='chat']) > :is(.log-chat, .form-chat, .grupo-mundo) { display: none; }
+.painel-social .log-chat { height: clamp(90px, 15vh, 150px); line-height: 1.45; }
+.painel-social .log-chat:empty { height: 0; min-height: 0; }
+.painel-social .log-chat li[data-canal='guilda'] .canal-chat { color: #9adea1; }
+.painel-social .log-chat .nome-chat { max-width: 100%; vertical-align: bottom; }
+.painel-social .log-chat .nome-chat,
+.painel-social :is(.lista-grupo, .lista-social) strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--destaque);
+}
+.painel-social :is(.lista-grupo, .lista-social) strong { display: block; font-size: 14px; line-height: 1.4; }
+.painel-social .lista-social { padding: 0; margin: 0; list-style: none; }
+/* O nome tem toda a largura. Só as ações disputam espaço entre si. */
+.painel-social :is(.lista-grupo, .lista-social) li {
+  display: block;
+  border-bottom: 1px solid #79533785;
+  padding: 8px 0;
+}
+.contato-social[data-online] strong::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  background: #a09997;
+  border-radius: 50%;
+}
+.contato-social[data-online='true'] strong::before { background: #8bd99a; }
+.painel-social .detalhes-social { color: #ddc7b3; margin: 3px 0; line-height: 1.4; }
+.painel-social .subtitulo-modal { margin: 6px 0; font-size: 15px; color: var(--destaque); overflow-wrap: anywhere; }
+.painel-social :is(.grupo-mundo,.contatos-social) > * + * { margin-top: 7px; }
+.painel-social .acoes-slot { gap: 5px; margin-top: 5px; }
+.painel-social .acoes-slot .botao-cabecalho { min-height: 36px; padding: 5px 8px; max-width: 100%; overflow-wrap: anywhere; }
+.painel-social :is(.grupo-mundo,.contatos-social) form { display: flex; flex-wrap: nowrap; gap: 5px; }
+.painel-social .contatos-social input {
+  min-width: 0;
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+.painel-social .grupo-mundo > input { width: 100%; box-sizing: border-box; }
+.painel-social .grupo-mundo > .botao-menu { width: 100%; min-height: 36px; padding: 6px; font-size: 14px; }
+@media (max-height: 540px) {
+  body .camada-mundo .painel-social[data-fechado='0'] {
+    top: calc(8px + var(--seguro-topo));
+    max-height: calc(100dvh - 16px - var(--seguro-topo) - var(--seguro-base, 0px));
+  }
+}

@@ -45,11 +45,12 @@ export function atenderChat(sala: SalaSocial, quem: Participante, acao: Extract<
     recusar(quem, 'chat_rapido');
     return;
   }
-  if (acao.canal === 'grupo') {
-    sala.pedirAoServidor({ a: 'chat', canal: 'grupo', texto });
+  if (acao.canal === 'grupo' || acao.canal === 'guilda') {
+    sala.pedirAoServidor({ a: 'chat', canal: acao.canal, texto });
     return;
   }
-  const aviso: AvisoDoMundo = { tipo: 'chat', canal: acao.canal, de: quem.e.nome, texto };
+  const personagemId = quem.e.bolsa?.personagemId;
+  const aviso: AvisoDoMundo = { tipo: 'chat', canal: acao.canal, de: quem.e.nome, texto, ...(personagemId && { personagemId }) };
   // Marco 54 (D-207): no Mundo contínuo, a região é a zona de quem fala.
   for (const p of sala.participantes()) if ((acao.canal === 'regiao' && (sala.mesmaRegiao?.(p.e, quem.e) ?? true)) || distancia(p.e, quem.e) <= regras.raioLocal) p.avisar(aviso);
 }
