@@ -91,6 +91,7 @@ import { webglAcelerado } from '../render/vivos/acelerado';
 import { prepararAmbiente } from '../render/cena3d/ambiente3d';
 import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
+import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
 import { classeDaHabilidade } from './runa-dom';
 import { presetDaQuebra } from '../render/presets-mundo';
 
@@ -98,6 +99,7 @@ const LEITURA_FAIXA_MS = 1000;
 
 export interface OpcoesCena {
   raiz: HTMLElement;
+  entrada?: EntradaDaCena | null;
   ctx: ContextoSimulacao;
   idLocal: string;
   estado: () => EstadoJogo; // Estado atual a desenhar (a arena troca o objeto a cada reconciliação).
@@ -173,7 +175,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const jogador = () => o.estado().entidades.find((e) => e.id === idLocal);
   const sincronizarSkin = (p: Preferencias) => { sincronizarSkinLocal(jogador(), p, emitir); }; // 06/11/2026
 
-  o.raiz.textContent = '';
+  if (!o.entrada) o.raiz.textContent = '';
   // Marco 16: os modais vão para o <body> (modal.ts); ao desmontar, saem os que esta cena criou. Marco 41 (14/11/2026,
   // D-169): cada modal leva a marca da cena (na troca de região, a de antes sai depois de a nova montar e levava junto
   // a pausa e a mochila da nova). Só a cena ativa (com o laço rodando) marca os modais novos.
@@ -182,18 +184,20 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const marcarModais = () => { for (const d of document.querySelectorAll<HTMLDialogElement>('dialog.modal:not([data-cena])')) if (!modaisDeAntes.has(d)) d.dataset.cena = marcaCena; };
   const host = div('palco');
   const ui = div('camada-ui');
-  const preparando = div('preparando-cena');
-  preparando.setAttribute('role', 'status');
-  preparando.textContent = 'Preparando o mundo…';
-  o.raiz.append(host, ui, preparando);
+  o.raiz.prepend(host, ui);
+  let entrada = o.entrada === undefined && !o.partyVisaoForcada ? criarEntradaDaCena(o.raiz) : o.entrada;
+  entrada?.preparar(jogador()?.classeId);
+  const falha = (texto: string) => {
+    entrada?.remover();
+    const erro = div('erro');
+    erro.setAttribute('role', 'alert');
+    erro.textContent = texto; ui.append(erro);
+  };
   let palco: Palco;
   try {
     [palco] = await Promise.all([criarPalco(host, com3d), com3d ? prepararAmbiente() : null]);
   } catch {
-    const erro = div('erro');
-    erro.setAttribute('role', 'alert');
-    erro.textContent = t('erro.graficos');
-    ui.append(erro);
+    falha(t('erro.graficos'));
     return null;
   }
   if (com3d) await proximaEtapa();
@@ -249,7 +253,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   if (personagens) {
     try { await prepararPersonagens(personagens, o.estado(), ctx, idLocal, c3d?.cena.vivos); }
     catch {
-      preparando.textContent = 'Não foi possível carregar a aparência do mundo. Recarregue para tentar novamente.';
+      falha('Não foi possível carregar a aparência do mundo. Recarregue para tentar novamente.');
       c3d?.destruir();
       palco.destruir();
       return null;
@@ -500,11 +504,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   if (c3d) {
     const j = jogador();
     if (j) sincronizarBarra(j);
-    // Deixar o navegador pintar os controles enquanto o WebGL termina os lotes.
-    preparando.style.backgroundColor = 'rgb(8 8 8 / 98%)';
     await c3d.cena.programasProntos;
   }
-  preparando.remove();
   // Marco 16: o aviso de girar aparece em toda troca para retrato (não só ao montar).
   let retrato = innerHeight > innerWidth;
   if (toque && retrato) mostrarAviso(ui, t('aviso.girar'));
@@ -742,6 +743,10 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       }
       desenharVista();
     }
+    if (entrada) {
+      const classe = j?.classeId ?? j?.bolsa?.classeId;
+      if (entrada.aposDesenho(classe, classe ? ctx.conteudo.classes.get(classe)?.nome : undefined, mundo.chaoPronto)) entrada = null;
+    }
     perf?.fim(q.agoraMs, marca, () => ({ entidades: estado.entidades.length, jogadores: estado.entidades.filter((e) => e.arquetipo === 'jogador').length, lugar: `${fase.nome} @${Math.round((j?.x ?? 0) / 25) * 25},${Math.round((j?.y ?? 0) / 25) * 25}` }));
     diag?.quadro(q.agoraMs, () => {
       const p = j ? q.posicao(j) : { x: 0, y: 0 };
@@ -768,11 +773,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const mundo: CenaDoMundo = criarCenaDoMundo({ palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d, avisoZoom: { ui, ctx, estado: o.estado, idLocal } });
   if (c3d) { const chao2d = mundo.chaoPronto; mundo.chaoPronto = () => chao2d() && c3d.cena.pronto(); } // D-221: a cena nova aparece com o chão 3D
   return {
-    bus,
-    hud,
-    quadro,
-    pausado: ap.pausado,
-    quadroPermitido: ap.quadroPermitido,
+    bus, hud, quadro,
+    pausado: ap.pausado, quadroPermitido: ap.quadroPermitido,
     anotarSalvamento: (ms: number) => { ap.anotarSalvamento(ms); perf?.anotar(`salvamento ${Math.round(ms)} ms`); },
     desempenho: perf,
     mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
@@ -781,9 +783,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       clearTimeout(releitura);
       teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();
-      hud.destruir();
-      visao.destruir();
-      mundo.destruir();
+      hud.destruir(); visao.destruir(); mundo.destruir();
       terreno?.destruir();
       pintor.destruir();
       modelos3d.destruir();

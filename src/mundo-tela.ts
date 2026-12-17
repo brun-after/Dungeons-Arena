@@ -31,6 +31,7 @@ import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type Pedid
 import { SLOTS_DO_MUNDO } from './mundo/ficha-mundo';
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
 import { acampamentosCurto, blocoDeAcampamentos, escolhaDeNascimento } from './ui/acampamentos-selecao';
+import { criarEntradaDaCena } from './ui/entrada-da-cena';
 import { mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
@@ -406,7 +407,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     falhar(t('mundo.falha'));
     return;
   }
-  const token = (await tokenDaConta().catch(() => null)) ?? tokenAntigo;
   if (!anterior) raiz.textContent = '';
   const nomeDoLugar = lugar.tipo === 'regiao' ? lugar.regiao.nome : lugar.tipo === 'masmorra' ? lugar.masmorra.nome : lugar.tipo === 'covil' ? lugar.covil.nome : reino.nome;
   // A camada desta cena: escondida até o personagem chegar, por cima da de antes.
@@ -414,7 +414,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   camada.className = 'camada-mundo';
   if (anterior) camada.style.visibility = 'hidden';
   raiz.append(camada);
-  if (!anterior) mostrarAviso(camada, pedido.bilhete ? t('mundo.trocando', { lugar: nomeDoLugar }) : t('mundo.conectando'), ESPERA_ENTRADA_MS);
+  const entrada = anterior ? null : criarEntradaDaCena(camada, pedido.bilhete ? t('mundo.trocando', { lugar: nomeDoLugar }) : t('mundo.conectando'));
+  const token = (await tokenDaConta().catch(() => null)) ?? tokenAntigo;
   // Sem a viagem, a volta pela vila salva (a ficha já foi gravada pela sala anterior).
   const voltarPelaVila = (): boolean => {
     if (!pedido.bilhete || pedido.slot === undefined || !vilaSalva) return false;
@@ -655,9 +656,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
 
   const idLocal = eu.entidadeId ?? 'p1';
   cena = await montarCena({
-    raiz: camada,
-    ctx,
-    idLocal,
+    raiz: camada, entrada, ctx, idLocal,
     estado: () => eu.previsto ?? vazio,
     emitir: (cmd) => {
       condutor.comandoDoJogador(cmd);
