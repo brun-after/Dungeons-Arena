@@ -18,6 +18,7 @@ import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
 import { zonaEm } from '../../src/mundo/zonas';
 import { celulaDoPortal } from '../../src/mundo/portais-temporarios';
 import { pontoDoPortao } from '../../src/world/refugio';
+import { ClienteArena } from '../../src/net/cliente';
 import { CONTEUDO } from '../apoio/fases';
 
 function obter<T>(v: T | undefined | null, nome: string): T {
@@ -149,6 +150,62 @@ describe('sala do Mundo contínuo', () => {
     atravessar(2);
     expect(c.e()).toMatchObject(origem);
     expect(s.retirarPendencias().some(p => p.tipo === 'trocar')).toBe(false);
+  });
+
+  it('o cliente vê a ponta de ida e a de volta, e só a party recebe o portal compartilhado', () => {
+    let agora = relogio;
+    const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 9, agora: () => agora });
+    function conectar(id: string) {
+      s.reservar(id, ficha(`pers-${id}`), s.chegadaNoAtlas(REINO.inicio, null));
+      let receber: (texto: string) => void = () => {};
+      const conexao = s.conectar(texto => { receber(texto); }, id);
+      const cliente = new ClienteArena({
+        ctx: s.ctx, nome: id, pedidoFicha: null, agoraMs: () => s.estado.tick * DT_MS,
+        transporte: { enviar: conexao.receber, aoReceber: fn => { receber = fn; }, fechar: conexao.fechar },
+      });
+      cliente.entrar();
+      const pontas = () => obter(cliente.previsto, 'estado do cliente').objetos.filter(o => o.tipo === 'portal_temporario');
+      return { cliente, conexao, pontas };
+    }
+    const dono = conectar('dono'), aliado = conectar('aliado'), outro = conectar('outro');
+    const eu = obter(buscarEntidade(s.estado, obter(dono.cliente.entidadeId, 'id')), 'dono');
+    obter(eu.bolsa, 'bolsa').mochila.push({ invId: 'pt1', itemId: 'portal_temporario', qtd: 2, ref: null });
+    const abrir = () => { dono.cliente.acaoDoMundo({ a: 'portal', lugar: 'regiao:eclipse_baluarte', x: 120, y: 120 }); };
+    rodar(s, 6); // O portal novo chega pelo patch, depois do primeiro estado completo.
+    abrir();
+    rodar(s, 6);
+    const ida = obter(s.estado.objetos.find(o => o.tipo === 'portal_temporario' && o.x === eu.x && o.y === eu.y), 'ida');
+    expect(dono.pontas()).toEqual([ida]);
+    expect(outro.pontas()).toHaveLength(0);
+    expect(dono.cliente.base?.entidades.every(e => e.bolsa === null)).toBe(true);
+
+    dono.cliente.enviarComando({ t: 'interagir' });
+    rodar(s, 9);
+    expect(zonaEm(MUNDO.zonas, eu.x, eu.y)).toBe('eclipse_baluarte');
+    const volta = obter(s.estado.objetos.find(o => o.tipo === 'portal_temporario' && o.ref !== ida.ref), 'volta');
+    expect(dono.pontas()).toEqual([volta]);
+    dono.conexao.fechar();
+    dono.conexao.retomar();
+    rodar(s, 6);
+    expect(dono.pontas()).toEqual([volta]);
+
+    dono.cliente.enviarComando({ t: 'interagir' });
+    rodar(s, 9);
+    expect(dono.pontas()).toEqual([ida]);
+    s.definirGrupo('dono', 'g');
+    s.definirGrupo('aliado', 'g');
+    abrir();
+    rodar(s, 6);
+    expect(dono.pontas()).toHaveLength(1);
+    expect(aliado.pontas()).toEqual(dono.pontas());
+    expect(outro.pontas()).toHaveLength(0);
+    s.definirGrupo('aliado', null);
+    rodar(s, 6);
+    expect(aliado.pontas()).toHaveLength(0);
+    expect(dono.pontas()).toHaveLength(1);
+    agora += s.ctx.balance.mundo.portalTemporario.duracaoS * 1000;
+    rodar(s, 33);
+    expect(dono.pontas()).toHaveLength(0);
   });
 
   it('o PvP é da zona dos dois', () => {
