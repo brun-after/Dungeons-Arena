@@ -505,7 +505,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
   const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas });
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
-  const extras = criarAcampamentosELoot({ ctx, reino, enviar: (a) => { enviarAcao(a); }, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirMissoes: () => { economia.abrirDiario(); } });
+  const extras = criarAcampamentosELoot({ ctx, reino, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
     clearInterval(pollingParty.timer);
     relogio.destruir();
@@ -558,7 +558,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; extras.receber(a); return; }
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
-      enviarAcao({a:'grupo',op:'consultar'});
+      enviarAcao({ a: 'grupo', op: 'consultar' });
+      enviarAcao({ a: 'vinculos', op: 'consultar' });
       faixa.mostrar(a);
       anuncioChefe.chegou();
       if (a.pvp) avisar(t('mundo.perigo.perigoso'), 6000);
@@ -577,7 +578,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       economia.mercado(a);
     } else if (a.tipo === 'missao') {
       avisar(economia.missao(a), 4000);
-    } else if (a.tipo === 'chat') {
+    } else if (a.tipo === 'vinculos' || a.tipo === 'conviteEnviado') social.receber(a);
+    else if (a.tipo === 'chat') {
       social.chat(a);
     } else if (a.tipo === 'grupo') {
       membrosParty = a.membros;

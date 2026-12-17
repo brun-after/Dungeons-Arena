@@ -78,6 +78,7 @@ export class GruposDoMundo {
     this.convites = this.convites.filter((x) => x !== c);
     if (this.grupoDe(quem)) return 'ja_em_grupo';
     let g = this.grupoDe(c.de);
+    if (g && g.lider !== c.de) return 'convite_expirado';
     if (g && g.membros.length >= this.max) return 'grupo_cheio';
     if (!g) {
       g = { id: `g${String(this.proximo++)}`, lider: c.de, membros: [c.de] };
@@ -91,6 +92,8 @@ export class GruposDoMundo {
 
   /** Tira do grupo (saiu, foi expulso ou deixou o jogo de vez); devolve o grupo como ficou (ou desfeito). */
   sair(quem: string): { grupo: GrupoDoMundo; desfeito: boolean } | null {
+    // 17/12/2026. Um convite anterior à saída não pode recriar uma party com um líder offline.
+    this.convites = this.convites.filter(c => c.de !== quem && c.para !== quem);
     const g = this.grupoDe(quem);
     if (!g) return null;
     g.membros = g.membros.filter((m) => m !== quem);

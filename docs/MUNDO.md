@@ -1,8 +1,9 @@
 # O Mundo: guia do modo
 
-**Versão:** 1.14 · **Data:** 14/12/2026
+**Versão:** 1.15 · **Data:** 17/12/2026
 
 > **Histórico**
+> - **1.15 (17/12/2026)** — Amigos, guildas, convites pela lista e canal de guilda.
 > - **1.14 (14/12/2026)**: D-229: cada cidade abre no seu dia, o portal até a fechada e a escolha de onde nascer ao entrar.
 > - **1.13 (29/11/2026)**: D-211: cada dungeon é dominada por uma dimensão (só os monstros dela), o sorteio da runa ao entrar, o chefe em destaque.
 > - **1.12 (28/11/2026)**: marco 57: as descidas (a escadaria à vista na fachada, andares contínuos, o fim da escadaria como gatilho, mais fundo mais escuro).
@@ -55,10 +56,17 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
 - **Banco:** um baú de 40 espaços e o ouro guardado, o mesmo em qualquer vila. Não se perde na morte.
 - **Mercado:** anuncie um item com preço para todo o reino (taxa de 2% ao anunciar e de 8% na venda; vale 72 h). O
   ouro das vendas fica para receber no mercado de qualquer vila.
-- **Social** (o painel do lado direito, recolhido no celular):
-  - chat **local** (quem está perto), **região** (a sala) e **grupo**; silenciar fica no seu aparelho e denunciar
-    vai para o servidor;
-  - **grupo** de até 6, por convite pelo nome: a XP de quem abate é dividida com quem está perto, os do grupo
+- **Chat e amigos** fica recolhido até você tocar no botão.
+  - Escolha **Perto**, **Região**, **Grupo** ou **Guilda** antes de escrever. Toque no nome de quem falou
+    para adicionar, convidar, silenciar no aparelho ou denunciar ao servidor.
+  - **Amigos** mostra os pedidos recebidos e enviados e quem está online. Você pode adicionar um personagem
+    online pelo nome ou pela lista da party. A amizade só começa quando a outra pessoa aceita.
+  - **Guilda** reúne os convites e os membros. Quem lidera pode convidar um amigo mesmo offline,
+    cancelar convites, remover membros e passar a liderança. Ao sair, a liderança passa ao próximo na
+    ordem de entrada. A guilda acaba quando o último membro sai. Cada personagem tem uma guilda por vez.
+  - Para formar uma **party**, use **Chamar para a party** ao lado de um amigo ou membro online.
+    A janela **Party** também tem o atalho **Chamar amigos**. O grupo comporta até 10 pessoas.
+    A XP de quem abate é dividida com quem está perto, os do grupo
     aparecem em azul no minimapa, nunca se ferem (nem no PvP) e entram juntos nas masmorras;
   - **troca** com quem está a até 4 células: cada um põe itens e ouro, os dois confirmam e o servidor troca tudo de
     uma vez. Desde o D-205 a janela mostra os dois lados como inventários; em vez de dar ouro, um lado pode **cobrar**
@@ -221,11 +229,22 @@ oito direções. O aumento genérico de boss não se soma ao porte do atlas. Sal
 caminho reservam espaço para esse porte, inclusive em covis antigos e clareiras no exterior.
 
 
+## Persistência de amigos e guildas (17/12/2026)
+
+Aplique `supabase/migrations/20261217120000_vinculos_mundo.sql` antes de atualizar o servidor.
+A tabela `vinculos_mundo` e as funções de gravação são restritas ao servidor. Os registros usam o UUID
+do personagem. A exclusão da ficha remove os vínculos na mesma transação. Sem Supabase, o servidor
+de desenvolvimento mantém esses dados em memória até reiniciar.
+
+Como as parties, as salas compartilham um coordenador por processo. Ele lê os vínculos na primeira
+consulta e serializa as mudanças. O chat de guilda só chega aos membros online e não é gravado.
+Os limites ficam em `balance.mundo.social` (100 amigos e 50 membros por guilda).
+
 ## Party por código e projeção na TV (02/11/2026, marco 35)
 
 Todos jogam nos próprios celulares/computadores, com suas contas e personagens. No painel de grupo,
 use **Criar party por código** e compartilhe as 12 letras/números. Os outros usam **Entrar na party**.
-O limite continua sendo seis jogadores. O código vale enquanto a party existir no servidor.
+O código vale enquanto a party existir no servidor.
 Uma party criada por código permanece com um único membro até ele sair.
 
 Em **Configurações > Câmera > Visão da party no Mundo**, cada pessoa decide se quer a visão conjunta.

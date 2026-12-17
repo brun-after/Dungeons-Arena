@@ -19,6 +19,7 @@ export interface DestinoDePortal {
 }
 
 export type MotivoDoMundo =
+  | import('./vinculos').RecusaSocial
   | 'sem_ouro'
   | 'portal_em_recarga'
   | 'nao_descoberto'
@@ -76,6 +77,8 @@ export interface OfertaVista {
 }
 
 export interface MembroVisto {
+  personagemId?: string;
+  eu?: boolean;
   atual?: { id?: string; hp: number; hpMax: number; x: number; y: number; lugar: string; nivel: number };
   nome: string;
   classeId: string;
@@ -138,7 +141,9 @@ export type AvisoDoMundo =
   // Marco 44 (D-178): `caixa` é a caixa do acampamento (sem ouro), no mesmo painel do banco.
   | { tipo: 'banco'; itens: ItemNaMochila[]; ouro: number; slots: number; caixa?: true; titulo?: string; defesa?: string; gestao?: { nivelFogueira?: number; fogoMs: number; circulo: number; grau: number; fila: import('./selos').SeloNaFila[]; party?: PartyNoTotem; mesclarConta?: string; saude?: import('./selos').SaudeDoAcampamento }; opcoes?: import('./selos').OpcaoDoAcampamento[] }
   // D-205: 'troca' é o chat de dentro da troca, só entre os dois.
-  | { tipo: 'chat'; canal: CanalDoChat | 'sistema' | 'troca'; de: string; texto: string }
+  | import('./vinculos').VinculosVistos
+  | { tipo: 'conviteEnviado'; nome: string }
+  | { tipo: 'chat'; canal: CanalDoChat | 'sistema' | 'troca'; de: string; texto: string; personagemId?: string }
   | { tipo: 'grupo'; id: string | null; codigo?: string; membros: MembroVisto[] }
   | { tipo: 'convite'; grupo: string; de: string }
   /**

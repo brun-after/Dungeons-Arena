@@ -77,6 +77,24 @@ function montar() {
 }
 
 describe('o grupo entre salas', () => {
+  it('usa o personagem escolhido na lista mesmo com homônimos e invalida o convite ao desconectar', () => {
+    const { c, vila, campos, social } = montar();
+    c.entrar('outra#1', 'vila');
+    const outra = ficha('Bia');
+    outra.personagem.bolsa.personagemId = 'outra-bia';
+    c.registrarPerfil('outra#1', outra, 'regiao:vila_do_centro');
+    social(ANA, 'Ana', { a: 'grupo', op: 'convidar', nome: 'Bia' });
+    expect(vila.ultimo(ANA, 'recusa')?.motivo).toBe('homonimos');
+    social(ANA, 'Ana', { a: 'grupo', op: 'convidar', nome: 'Bia', id: 'pers-Bia' });
+    expect(vila.ultimo(ANA, 'conviteEnviado')?.nome).toBe('Bia');
+    const convite = campos.ultimo(BIA, 'convite');
+    expect(convite?.de).toBe('Ana');
+    c.sair(ANA);
+    c.saiuDoJogo(ANA);
+    social(BIA, 'Bia', { a: 'grupo', op: 'aceitar', grupo: convite?.grupo ?? '' });
+    expect(campos.ultimo(BIA, 'recusa')?.motivo).toBe('convite_expirado');
+  });
+
   it('convite pelo nome, aceite, chat do grupo e saída, com cada um na sua sala', () => {
     const { c, vila, campos, social } = montar();
     social(ANA, 'Ana', { a: 'grupo', op: 'convidar', nome: 'ninguém' });
@@ -94,7 +112,7 @@ describe('o grupo entre salas', () => {
       expect.objectContaining({ nome: 'Bia', lider: false, lugar: 'regiao:campos_do_oeste' }),
     ]);
     social(BIA, 'Bia', { a: 'chat', canal: 'grupo', texto: 'vem pro oeste' });
-    expect(vila.ultimo(ANA, 'chat')).toEqual({ tipo: 'chat', canal: 'grupo', de: 'Bia', texto: 'vem pro oeste' });
+    expect(vila.ultimo(ANA, 'chat')).toEqual({ tipo: 'chat', canal: 'grupo', de: 'Bia', personagemId: 'pers-Bia', texto: 'vem pro oeste' });
     // O grupo de dois se desfaz quando um sai: os dois ficam sem grupo.
     social(BIA, 'Bia', { a: 'grupo', op: 'sair' });
     expect(c.grupos.grupoDe(ANA)).toBeUndefined();

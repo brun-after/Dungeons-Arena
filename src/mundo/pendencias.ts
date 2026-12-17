@@ -11,7 +11,7 @@ import type { ItemNaMochila } from '../entities/entidade';
 import type { AcaoDoMundo } from './acoes';
 import type { FichaDoMundo } from './ficha-mundo';
 
-export type AcaoSocial = Extract<AcaoDoMundo, { a: 'grupo' } | { a: 'denunciar' }> | { a: 'chat'; canal: 'grupo'; texto: string };
+export type AcaoSocial = Extract<AcaoDoMundo, { a: 'grupo' | 'denunciar' | 'vinculos' }> | { a: 'chat'; canal: 'grupo' | 'guilda'; texto: string };
 
 export type PendenciaDoMundo =
   | { tipo: 'gravar'; identidade: string; ficha: FichaDoMundo }
