@@ -16,17 +16,18 @@ function perto(a: Posicionado, b: Posicionado, raio: number): boolean {
 }
 
 /** D-218: o objeto restrito (o Portal temporário) é do personagem dono e de quem é do grupo dele. */
-function mostraA(so: { dono: string; grupo: string | null }, e: Pick<Entidade, 'id' | 'bolsa' | 'grupo'>): boolean {
-  return (e.bolsa?.personagemId || e.id) === so.dono || (!!so.grupo && so.grupo === e.grupo);
+function mostraA(so: { dono: string; grupo: string | null }, chave: string, grupo: Entidade['grupo']): boolean {
+  return chave === so.dono || (!!so.grupo && so.grupo === grupo);
 }
 
 /** D-217: os objetos que só o dono (`ref`) recebe. */
 const SO_DO_DONO: ReadonlySet<string> = new Set(['orbe_xp', 'lobo_entregador']);
 
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
-export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number): EstadoJogo {
+export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number, personagemId?: string): EstadoJogo {
   const propria = publico.entidades.find((e) => e.id === propriaId);
   if (!propria) return { ...publico, entidades: [], objetos: [], projeteis: [], rastros: [], respawns: [] };
+  const chave = personagemId || propria.bolsa?.personagemId || propriaId;
   // A party recebe as vizinhanças de todos os aliados na mesma sala para as câmeras e o mapa.
   const focos = propria.grupo ? publico.entidades.filter(e => e.id === propriaId || e.grupo === propria.grupo && e.arquetipo === 'jogador') : [propria];
   const ve = (p: Posicionado) => focos.some(f => perto(p, f, raio));
@@ -35,7 +36,7 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
     // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto
     // `soPara` só ao dono e ao grupo dele (D-218).
-    objetos: publico.objetos.filter((o) => ve(o) && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, propria))),
+    objetos: publico.objetos.filter((o) => ve(o) && (!SO_DO_DONO.has(o.tipo) || !o.ref || o.ref === propriaId) && (!o.soPara || mostraA(o.soPara, chave, propria.grupo))),
     projeteis: publico.projeteis.filter(ve),
     rastros: publico.rastros.filter(ve),
     respawns: publico.respawns.filter(ve),

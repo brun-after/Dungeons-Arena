@@ -48,6 +48,8 @@ export interface Sessao {
   sessaoId: string;
   jogadorId: string;
   entidadeId: string;
+  /** 17/12/2026. A chave do personagem fica na sessão para filtrar objetos mesmo sem a bolsa no estado público. */
+  readonly personagemId: string | undefined;
   enviar: (texto: string) => void;
   ultimoSeq: number;
   fichas: number;
@@ -330,6 +332,7 @@ export class SalaArena {
       sessaoId: `s${proximoU32(this.rngSessoes).toString(36)}${proximoU32(this.rngSessoes).toString(36)}`,
       jogadorId,
       entidadeId,
+      personagemId: entidadeNova?.bolsa?.personagemId,
       enviar,
       ultimoSeq: 0,
       fichas: BURST_COMANDOS,
@@ -612,7 +615,7 @@ export class SalaArena {
   /** Marco 29 (30/10/2026, D-128): o que a sessão vê do estado público (tudo, sem área de interesse no modo). */
   protected visaoDe(s: Sessao, publico: EstadoJogo): EstadoJogo {
     const area = this.ctx.modo.areaDeInteresse;
-    return area ? recortarPorInteresse(publico, s.entidadeId, area.raio) : publico;
+    return area ? recortarPorInteresse(publico, s.entidadeId, area.raio, s.personagemId) : publico;
   }
 
   /** Marco 29 (D-128): um recorte e um patch por sessão; o completo reinicia o gerador daquela sessão. */
