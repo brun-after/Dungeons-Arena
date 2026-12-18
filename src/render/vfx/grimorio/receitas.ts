@@ -95,7 +95,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   prisao_trevas: receita('mao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'elo', arte('prisao', 'trevas')),
   prisao_psiquico: receita('mao', 'orbita', 'golpe', 'nenhuma', 'gira', 'ida', 'grande', 'olho', arte('prisao', 'psiquico')),
   muro_terra: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'rocha', arte('parede', 'terra')),
-  muro_fogo: receita('sob_alvo', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'medio', 'brasa', arte('anel', 'fogo')),
+  muro_fogo: receita('sob_alvo', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'medio', 'brasa', arte('parede', 'fogo')),
   muro_gelo: receita('chao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'gelo', arte('parede', 'gelo')),
   muro_sagrado: receita('circulos_frente', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'clarao', arte('parede', 'sagrado', undefined, 'cura')),
   escudo_terra: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'rocha', arte('casca', 'terra'), true),

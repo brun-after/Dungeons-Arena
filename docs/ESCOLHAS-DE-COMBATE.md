@@ -154,7 +154,7 @@ Os números são do rank inicial sem equipamento ou modificadores. Alcance em c�
 | Habilidade | Mira e alcance | Mana • Recarga | Escolha | Doação |
 | --- | --- | --- | --- | --- |
 | **Muralha** · Terra | Ponto · 4 | 5 • 14 s | Separe linhas de ataque com uma barreira sólida. Deixe uma rota livre para o grupo. | O último pulso devolve uma pequena proteção. |
-| **Muro de fogo** · Fogo | Ponto · 4 | 5 • 14 s | Puna a travessia com uma queimadura duradoura. Os inimigos conseguem passar pelo fogo. | O último pulso grava a figura no chão para quem cruzar depois. |
+| **Muro de fogo** · Fogo | Ponto · 4 | 5 • 14 s | Corte o caminho com até três trechos de fogo. Cada trecho queima ao entrar e deixa passar. Ficar parado nele não renova a queimadura. | O último pulso grava a figura no chão para quem cruzar depois. |
 | **Parede de gelo** · Gelo | Ponto · 4 | 5 • 14 s | Divida a luta com gelo sólido e resfrie quem tenta contornar a parede. | O primeiro ferido no final recebe uma camada de frio. |
 | **Barreira de luz** · Sagrado | Ponto · 4 | 5 • 14 s | Interponha cobertura junto aos aliados para que possam se recuperar atrás dela. | Você começa a se recuperar no fim. |
 

@@ -93,6 +93,46 @@ describe('decisões por skill', () => {
     expect(d.impactos()).toHaveLength(3);
   });
 
+  it('o Muro de Fogo queima na travessia e Chão em Brasa renova a queimadura ao ficar', () => {
+    for (const id of ['muro_fogo', 'campo_fogo']) {
+      const c = cena(id, 6);
+      posicionar(c.alvo, 5, 5);
+      expect(iniciarAcao(c.estado, ctx, c.ator, id, c.mira, c.saida), id).toBe(true);
+      c.estado.tick = obter(c.ator.acao).lancamentoTick;
+      c.passar(65);
+      expect(c.estado.camposTaticos, id).toBeDefined();
+      const campos = obter(c.estado.camposTaticos);
+      const queimou = () => c.alvo.efeitos.find(f => f.tipo === 'queimando')?.ateTick;
+      if (id === 'muro_fogo') {
+        expect(campos.map(f => [f.x, f.y, f.raio])).toEqual([[6, 5, 0], [6, 4, 0], [6, 6, 0]]);
+        expect(queimou()).toBeUndefined();
+        posicionar(c.alvo, 6, 6);
+        c.passar(1);
+        const fim = obter(queimou());
+        c.passar(65);
+        expect(queimou()).toBe(fim);
+        posicionar(c.alvo, 7, 6);
+        c.passar(1);
+        posicionar(c.alvo, 6, 6);
+        c.passar(1);
+        expect(queimou()).toBeGreaterThan(fim);
+      } else {
+        expect(campos.map(f => [f.x, f.y, f.raio])).toEqual([[6, 5, 1]]);
+        const fim = obter(queimou());
+        c.passar(65);
+        expect(queimou()).toBeGreaterThan(fim);
+      }
+    }
+  });
+
+  it('informa a matéria do campo e da barreira em vez do nome técnico', () => {
+    for (const id of ['campo_fogo', 'campo_gelo', 'campo_trevas', 'muro_gelo', 'muro_fogo', 'muro_sagrado']) {
+      expect(descreverHabilidade(skill(id)).join(' '), id).not.toMatch(/reaplica veneno|segmentos de pedra/i);
+    }
+    expect(descreverHabilidade(skill('muro_fogo')).join(' ')).toContain('Queima 4');
+    expect(descreverHabilidade(skill('muro_gelo')).join(' ')).toContain('segmentos de gelo');
+  });
+
   it('a agulha vira só na primeira metade e o alvo pode sair da reta final', () => {
     const c = cena('fragmentos_gelo');
     c.lancar();

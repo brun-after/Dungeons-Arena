@@ -58,6 +58,7 @@ const media = (formula: string) => {
 };
 
 function linhaDaForma(h: Habilidade): string {
+  if (h.id === 'fragmentos_fogo') return `Ponto fixo · alcance ${h.alcanceCelulas} · três quedas em área de 3×3`;
   if (h.politicaAlvo === 'aliado') return t('desc.forma.aliado', { alcance: h.alcanceCelulas });
   if (h.politicaAlvo === 'aliados') return t('desc.forma.aliados', { raio: h.raioArea });
   if (h.politicaAlvo === 'celula' && h.politicaImpacto === 'proprio') return t('desc.forma.celula', { alcance: h.alcanceCelulas });
@@ -104,7 +105,15 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   if (h.formulaDano !== null) linhas.push(t('desc.dano', { formula: h.formulaDano, media: numero(media(h.formulaDano) * mult) }));
   if (h.formulaCura !== null) linhas.push(t('desc.cura', { formula: h.formulaCura, media: numero(media(h.formulaCura) * h.multCura) }));
   if (h.elemento) linhas.push(t('desc.elemento', { nome: nomeDoElemento(h.elemento) }));
-  for (const ef of h.efeitos) linhas.push(descreverEfeito(ef));
+  for (const ef of h.efeitos) {
+    if (ef.tipo === 'campo_veneno' && ef.interno) {
+      const onde = h.id === 'muro_fogo' ? 'Na entrada em cada trecho' : 'A cada segundo em um raio de 1 célula';
+      linhas.push(`${onde} durante ${segundos(ef.duracaoMs)} s · ${descreverEfeito(ef.interno)}`);
+    } else if (ef.tipo === 'muralha_pedra' && (h.id === 'muro_gelo' || h.id === 'muro_sagrado')) {
+      const material = h.id === 'muro_gelo' ? 'gelo' : 'luz';
+      linhas.push(`Ergue até três segmentos de ${material} por ${segundos(ef.duracaoMs)} s onde há espaço`);
+    } else linhas.push(descreverEfeito(ef));
+  }
   if (h.perfura) linhas.push(t('desc.perfura'));
   if (h.saltos) linhas.push(t('desc.saltos', { n: h.saltos.quantidade, pct: h.saltos.pct }));
   const custos = [h.custoRecurso > 0 ? t('desc.custo', { mana: h.custoRecurso }) : '', h.custoVida > 0 ? t('desc.custoVida', { vida: h.custoVida }) : ''].filter((x) => x !== '');

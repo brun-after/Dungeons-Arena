@@ -46,7 +46,7 @@ export const TATICAS = new Map<string, { dom: TipoDom; uso: string }>([
   ['prisao_trevas', { dom: 'puxar', uso: 'Traga a presa para perto e segure-a ao alcance da arma.' }],
   ['prisao_psiquico', { dom: 'silencio', uso: 'Pare uma ação perigosa e impeça o deslocamento durante o atordoamento.' }],
   ['muro_terra', { dom: 'casca', uso: 'Separe linhas de ataque com uma barreira sólida. Deixe uma rota livre para o grupo.' }],
-  ['muro_fogo', { dom: 'sulco', uso: 'Puna a travessia com uma queimadura duradoura. Os inimigos conseguem passar pelo fogo.' }],
+  ['muro_fogo', { dom: 'sulco', uso: 'Corte o caminho com até três trechos de fogo. Cada trecho queima ao entrar e deixa passar. Ficar parado nele não renova a queimadura.' }],
   ['muro_gelo', { dom: 'frio', uso: 'Divida a luta com gelo sólido e resfrie quem tenta contornar a parede.' }],
   ['muro_sagrado', { dom: 'amparo', uso: 'Interponha cobertura junto aos aliados para que possam se recuperar atrás dela.' }],
   ['escudo_terra', { dom: 'firmeza', uso: 'Aceite andar devagar para suportar uma abertura pesada e encurtar o controle inicial.' }],

@@ -92,6 +92,17 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     if ([...antes].some((k) => !livres.some((p) => `${p.x},${p.y}` === k) && !depois.has(k))) return;
     for (const p of livres) criarCampo(estado, ctx, ator, 'muralha', p, ef, origem.habilidadeId);
     fato(ator, 'muralha', undefined, origem.acaoId);
+  } else if (ef.tipo === 'campo_veneno' && origem.habilidadeId === 'muro_fogo' && mira) {
+    // Cada trecho ocupa uma célula. Piso, IA e colisão leem as mesmas posições.
+    // Quando já há outros campos ativos, priorize a célula central da mira.
+    const horizontal = Math.abs(mira.x - ator.x) < Math.abs(mira.y - ator.y);
+    let acendeu = false;
+    for (const d of [0, -1, 1]) {
+      const p = { x: mira.x + (horizontal ? d : 0), y: mira.y + (horizontal ? 0 : d) };
+      if (!passavel(ctx.fase, p.x, p.y) || muralhaEm(estado, p.x, p.y)) continue;
+      if (criarCampo(estado, ctx, ator, 'veneno', p, ef, origem.habilidadeId, 0)) acendeu = true;
+    }
+    if (acendeu) fato(ator, 'nevoa', undefined, origem.acaoId);
   } else if ((ef.tipo === 'campo_cura' || ef.tipo === 'campo_veneno') && mira && passavel(ctx.fase, mira.x, mira.y)
     && (!muralhaEm(estado, mira.x, mira.y) || (ef.tipo === 'campo_cura' && origem.habilidadeId === 'muro_sagrado') || origem.habilidadeId === 'muro_gelo')) {
     if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef, origem.habilidadeId, origem.raioCampo)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
@@ -106,13 +117,22 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
     c.proximoPulso = estado.tick + c.intervaloTicks;
     const dono = buscarEntidade(estado, c.donoId);
     if (!dono || !vivo(dono)) continue;
-    const doses = c.habilidadeId === 'campo_veneno' ? new Map<string, number>() : null;
+    // A cortina queima na entrada, mesmo se o jogador cruzar entre dois pulsos.
+    // Ficar sobre o mesmo trecho não reaplica a queimadura.
+    const cortina = c.habilidadeId === 'muro_fogo' && c.raio === 0;
+    if (cortina) c.proximoPulso = estado.tick + 1;
+    const doses = cortina || c.habilidadeId === 'campo_veneno' ? new Map<string, number>() : null;
     for (const e of estado.entidades) {
       // Marco 40 (13/11/2026, D-164): o campo no chão não pega quem voa.
       // 13/12/2026 (D-226): o chão amaldiçoado do círculo é redondo (pela posição do corpo, como o círculo).
       const fora = c.tipo === 'amaldicoado' ? Math.hypot(e.px - c.x, e.py - c.y) > c.raio + 0.5 : chebyshev(e, c) > c.raio;
       if (!vivo(e) || (c.tipo !== 'cura' && noAr(e)) || fora || !(c.tipo === 'cura' ? podeAjudar(dono, e, ctx.modo) : podeFerir(dono, e, ctx.modo))) continue;
       const origem = { id: dono.id, x: dono.x, y: dono.y, ...(c.habilidadeId && { habilidadeId: c.habilidadeId }) };
+      if (cortina) {
+        doses?.set(e.id, 1);
+        if (!c.doses?.[e.id]) aplicarEfeito(estado, ctx, e, c.efeito, origem, e, saida);
+        continue;
+      }
       const dose = Math.min(3, (c.doses?.[e.id] ?? 0) + 1);
       aplicarEfeito(estado, ctx, e, c.efeito, origem, e, saida);
       if (doses && e.efeitos.some(f => f.tipo === 'envenenado' && f.ateTick > estado.tick)) {
