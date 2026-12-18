@@ -45,11 +45,11 @@ function alcancaveis(estado: EstadoJogo, ctx: ContextoSimulacao, origem: Celula,
   }
   return vistos;
 }
-function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, tipo: CampoTatico['tipo'], p: Celula, ef: EfeitoCanonico, habilidadeId?: string, raio = 1): boolean {
+function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, tipo: CampoTatico['tipo'], p: Celula, ef: EfeitoCanonico, habilidadeId?: string, raio = 1, acaoId?: number): boolean {
   const campos = estado.camposTaticos ??= [];
   const meus = campos.filter((c) => c.donoId === ator.id && c.tipo === tipo && c.ateTick > estado.tick);
   if (meus.length >= ctx.balance.tatica.tetoCampos) return false;
-  campos.push({ ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : raio,
+  campos.push({ ...(acaoId !== undefined && { acaoId }), ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : raio,
     ateTick: estado.tick + ticksDe(Math.min(ef.duracaoMs, tipo === 'muralha' ? ctx.balance.tatica.muralhaMaxMs : ctx.balance.tatica.campoMaxMs)), proximoPulso: estado.tick, intervaloTicks: ticksDe(1000),
     // Marco 40 (12/11/2026, D-158): o campo hostil pode levar o estado do elemento (`efeito`); sem ele, o veneno.
     efeito: tipo === 'muralha' ? null : tipo === 'veneno' && ef.interno ? ef.interno
@@ -79,7 +79,9 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
       m = { x: ator.x - dx * 2, y: ator.y - dy * 2 };
     }
     const horizontal = Math.abs(m.x - ator.x) < Math.abs(m.y - ator.y);
-    const candidatos = [-1, 0, 1].map((d) => ({ x: m.x + (horizontal ? d : 0), y: m.y + (horizontal ? 0 : d) }));
+    // O vão central da Muralha fica na mira, inclusive em corredores.
+    const offsets = origem.habilidadeId === 'muro_terra' ? [-1, 1, -2, 2] : [-1, 0, 1];
+    const candidatos = offsets.map((d) => ({ x: m.x + (horizontal ? d : 0), y: m.y + (horizontal ? 0 : d) }));
     const livres = candidatos.filter((p) => passavel(ctx.fase, p.x, p.y) && !muralhaEm(estado, p.x, p.y)
       && !estado.entidades.some((e) => vivo(e) && reservaCelula(e, p.x, p.y))
       && !estado.objetos.some((o) => o.x === p.x && o.y === p.y)
@@ -105,7 +107,7 @@ export function executarTatica(estado: EstadoJogo, ctx: ContextoSimulacao, alvo:
     if (acendeu) fato(ator, 'nevoa', undefined, origem.acaoId);
   } else if ((ef.tipo === 'campo_cura' || ef.tipo === 'campo_veneno') && mira && passavel(ctx.fase, mira.x, mira.y)
     && (!muralhaEm(estado, mira.x, mira.y) || (ef.tipo === 'campo_cura' && origem.habilidadeId === 'muro_sagrado') || origem.habilidadeId === 'muro_gelo')) {
-    if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef, origem.habilidadeId, origem.raioCampo)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
+    if (criarCampo(estado, ctx, ator, ef.tipo === 'campo_cura' ? 'cura' : 'veneno', mira, ef, origem.habilidadeId, origem.raioCampo, origem.acaoId)) fato(ator, ef.tipo === 'campo_cura' ? 'circulo' : 'nevoa', undefined, origem.acaoId);
   }
 }
 
@@ -121,7 +123,8 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // Ficar sobre o mesmo trecho não reaplica a queimadura.
     const cortina = c.habilidadeId === 'muro_fogo' && c.raio === 0;
     if (cortina) c.proximoPulso = estado.tick + 1;
-    const doses = cortina || c.habilidadeId === 'campo_veneno' ? new Map<string, number>() : null;
+    const brasas = c.habilidadeId === 'campo_fogo';
+    const doses = cortina || brasas || c.habilidadeId === 'campo_veneno' ? new Map<string, number>() : null;
     for (const e of estado.entidades) {
       // Marco 40 (13/11/2026, D-164): o campo no chão não pega quem voa.
       // 13/12/2026 (D-226): o chão amaldiçoado do círculo é redondo (pela posição do corpo, como o círculo).
@@ -135,7 +138,12 @@ export function processarCampos(estado: EstadoJogo, ctx: ContextoSimulacao, said
       }
       const dose = Math.min(3, (c.doses?.[e.id] ?? 0) + 1);
       aplicarEfeito(estado, ctx, e, c.efeito, origem, e, saida);
-      if (doses && e.efeitos.some(f => f.tipo === 'envenenado' && f.ateTick > estado.tick)) {
+      if (brasas && e.efeitos.some(f => f.tipo === 'queimando' && f.ateTick > estado.tick)) {
+        doses?.set(e.id, dose);
+        // A defesa cede aos poucos. O grupo tem tempo para aproveitar a
+        // abertura mesmo se a presa escapar imediatamente depois do pulso.
+        aplicarEfeito(estado, ctx, e, construirEfeito('exposto', { duracaoMs: 2500, pct: dose * 8 }), origem, e, saida);
+      } else if (c.habilidadeId === 'campo_veneno' && doses && e.efeitos.some(f => f.tipo === 'envenenado' && f.ateTick > estado.tick)) {
         doses.set(e.id, dose);
         aplicarEfeito(estado, ctx, e, construirEfeito('atolado', { duracaoMs: 1100, pct: dose * 12 }), origem, e, saida);
       }

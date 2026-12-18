@@ -12,6 +12,7 @@ export function materiaDoCampo(c: Pick<CampoTatico, 'tipo' | 'habilidadeId' | 'e
   if (c.habilidadeId === 'campo_trevas' || c.efeito?.tipo === 'definhando') return 'trevas';
   if (c.efeito?.tipo === 'eletrizado') return 'raio';
   if (c.efeito?.tipo === 'atolado' || c.efeito?.tipo === 'enraizado') return 'terra';
+  if (c.habilidadeId === 'fragmentos_veneno') return 'nevoa';
   if (c.habilidadeId === 'nevoa_venenosa' && !c.pantano) return 'nevoa';
   return c.pantano ? 'pantano' : 'veneno';
 }

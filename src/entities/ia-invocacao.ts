@@ -9,7 +9,7 @@
 // Ao engajar, a invocação fica em `perseguindo` (a regeneração enxerga o perigo).
 
 import { naNevoaDoDono, postoDormente } from '../combat/movimento-classe';
-import { alvoOfensivoValido, iniciarAcao, prioridadeDeAlvo } from '../combat/acao';
+import { alvoOfensivoValido, iniciarAcao, prioridadeDeAlvo, recargaRestante } from '../combat/acao';
 import { aplicarEfeito } from '../combat/efeitos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { construirEfeito } from '../combat/registro-efeitos';
@@ -161,6 +161,13 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
   }
   mudarModo(ia, 'perseguindo', alvo.id, estado.tick);
   // Marco 24 (D-095): com a vertente Lich, os mortos atiram de longe.
+  if (inv.materiaDoLivro === 'fogo') {
+    // Usa o feitiço do piromante com a mira fixa de área. Só o servo deste
+    // livro muda de comportamento, sem alterar os monstros do mesmo preset.
+    ia.proximoAtaqueTick = Math.max(ia.proximoAtaqueTick, estado.tick + recargaRestante(estado, e.id, 'bola_de_fogo'));
+    perseguirEAtacar(estado, ctx, e, ia, preset, alvo, ctx.balance.invocacoes.raioEngajamento, 'bola_de_fogo', saida);
+    return;
+  }
   const lich = ataqueDoMorto(estado, ctx, e);
   perseguirEAtacar(estado, ctx, e, ia, preset, alvo, lich?.alcance ?? 1, lich?.habilidade ?? e.ataqueBasico, saida);
 }
@@ -178,7 +185,7 @@ function perseguirEAtacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidad
       }
     }
     if (!emPasso(e) && e.caminho.length === 0) pararMovimento(e);
-    if (!e.acao && estado.tick >= ia.proximoAtaqueTick && iniciarAcao(estado, ctx, e, habilidade, alvo.id, saida)) {
+    if (!e.acao && estado.tick >= ia.proximoAtaqueTick && iniciarAcao(estado, ctx, e, habilidade, habilidade === 'bola_de_fogo' ? celulaAlvo : alvo.id, saida)) {
       ia.proximoAtaqueTick = estado.tick + ticksDe(preset.intervaloAtaqueMs);
       ia.ataquesFeitos++;
     }

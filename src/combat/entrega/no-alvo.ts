@@ -232,6 +232,9 @@ export function chegar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, 
   const destino = { x: Math.round(p.rota.dx), y: Math.round(p.rota.dy) };
   // Marco 58 (D-212): o portador resolve a própria chegada (o campo, a invocação, o contato que vem de cima).
   const portou = chegarPortador(estado, ctx, p, hab, saida);
+  // Os grãos de uma armadilha desenham a montagem. A vítima só é
+  // atingida pelo gatilho do piso, nunca pelas quedas de decoração.
+  if (hab.efeitos.some(f => f.tipo === 'armadilha')) return;
   if (portou && hab.politicaImpacto !== 'area') {
     if (p.chegada !== 'visual') deixarNoChao(estado, ctx, hab, destino, { id: p.donoId, equipe: p.equipeDono }, p.acaoId, fonteDoProjetil(estado, p), saida);
     return;

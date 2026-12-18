@@ -24,9 +24,14 @@ function desenharGrilhoes(g: Graphics, p: P): void {
   g.poly([p.x+12,p.y+1,p.x+15,p.y-4,p.x+17,p.y+1,p.x+14,p.y+3]).fill(0x665876).stroke({ color: 0xb9a7bf, width: 1 });
 }
 
-export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean, chao: (e: Entidade) => P = tela): void {
+export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e: Entidade) => P, visivel: (e: Entidade) => boolean, chao: (e: Entidade) => P = tela, projetar?: (x: number, y: number) => P): void {
   for (const e of estado.entidades) {
     if (e.morto || !visivel(e)) continue;
+    if (e.canal?.habilidadeId === 'fio_fogo' && e.canal.brasas) {
+      const n = e.canal.brasas, p = tela(e);
+      for (let i = 0; i < n; i++) g.circle(p.x + (i - (n - 1) / 2) * 4, p.y - 21, 1.6)
+        .fill(n >= 3 ? 0xffd58a : 0xbf6939);
+    }
     const materia = e.invocacao?.materiaDoLivro;
     if (materia === 'fogo') {
       const p = tela(e);
@@ -89,6 +94,15 @@ export function desenharEstadosComuns(g: Graphics, estado: EstadoJogo, tela: (e:
     if (!alvo || !visivel(alvo)) continue;
     const p = tela(alvo);
     const fracao = Math.min(1, (a.disparaTick - estado.tick) / Math.max(1, a.disparaTick - (a.inicioTick ?? estado.tick)));
+    // A borda acompanha o portador e delimita as mesmas cinco células
+    // de largura do teste de distância da detonação.
+    if (projetar) {
+      const cantos = [[-2.5,-2.5], [2.5,-2.5], [2.5,2.5], [-2.5,2.5]] as const;
+      g.poly(cantos.flatMap(([dx,dy]) => {
+        const q = projetar(alvo.x + dx, alvo.y + dy);
+        return [q.x, q.y];
+      })).stroke({ color: 0xed944f, alpha: .35 + .5 * (1 - fracao), width: 1.5 });
+    }
     const x = p.x + 6, y = p.y - 13;
     g.moveTo(x,y).lineTo(x + 9 * fracao,y - 5 * fracao).stroke({ color: 0xdcb17b, width: 1.6 });
     g.circle(x + 9 * fracao,y - 5 * fracao, 2).fill({ color: 0xff9c31 });

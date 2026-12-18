@@ -213,6 +213,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       }
       if (alvo && hab) {
         const dono = buscarEntidade(estado, p.donoId);
+        // O encontro das curvas precisa ajustar a força antes da cópia do impacto.
+        if (p.rota) antesDoAcerto(ctx, estado, p, alvo);
         const fonte: FonteDeDano = {
           id: p.donoId,
           equipe: dono?.equipe ?? p.equipeDono,
@@ -225,7 +227,6 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
           ...(p.d20Minimo ? { d20Minimo: p.d20Minimo } : {}),
         };
         const volta = p.var?.fase === 'volta';
-        if (p.rota) antesDoAcerto(ctx, estado, p, alvo);
         const saltos = p.atingidos.length === 0 && !volta ? quantidadeDeSaltos(hab, alvo, estado.tick, dono, ctx) : 0;
         aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
         p.atingidos.push(alvo.id);
