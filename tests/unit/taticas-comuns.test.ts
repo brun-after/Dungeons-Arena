@@ -17,6 +17,7 @@ import { DT_MS } from '../../src/core/loop';
 import { ticksDe } from '../../src/core/tempo';
 import { posicionar } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { ensaioDeCadencia } from '../../src/ensaio-cadencias';
 import { descreverHabilidade } from '../../src/ui/descrever';
 import { comKit, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -53,7 +54,7 @@ function cena(id: string, x = 8) {
       estado.tick++;
     }
   }
-  const impactos = () => saida.filter(e => e.t === 'impacto' && e.habilidadeId === id);
+  const impactos = () => saida.filter(e => e.t === 'impacto').filter(e => e.habilidadeId === id);
   return { estado, ator, alvo, inimigo, hab, base, mira, saida, lancar, passar, impactos };
 }
 
@@ -240,13 +241,51 @@ describe('doações e sequências', () => {
     expect(c.alvo.x).toBeGreaterThan(6);
   });
 
+  it('Resgate exige um aliado a duas células e não acelera quem cura a si próprio', () => {
+    const c = cena('cura_sagrado');
+    const amigo = criarJogador(obter(ctx.conteudo.classes.get('mago')), 'aliado', 5, 5, ctx.balance);
+    c.estado.entidades.push(amigo);
+    c.ator.ultimaDePapel = { id: 'recuo_gelo', papel: 'mobilidade', tick: 0, alvoId: null, atingidos: 0, abateu: false, alvos: [], miraX: 2, miraY: 5 };
+    const resgatar = (quem: typeof amigo) => comCombosDoLancamento(c.estado, ctx, c.ator, c.hab, quem, quem, c.saida).efeitos.some(e => e.tipo === 'acelerado');
+    expect(resgatar(c.ator)).toBe(false);
+    expect(resgatar(amigo)).toBe(false);
+    posicionar(amigo, 4, 5);
+    expect(resgatar(amigo)).toBe(true);
+  });
+
+  it('Retirada coberta só firma o passo se o escudo ainda existir', () => {
+    const c = cena('recuo_gelo');
+    c.ator.ultimaDePapel = { id: 'escudo_terra', papel: 'defesa', tick: 0, alvoId: null, atingidos: 0, abateu: false, alvos: [], miraX: 2, miraY: 5 };
+    const recuar = () => comCombosDoLancamento(c.estado, ctx, c.ator, c.hab, null, c.mira, c.saida);
+    recuar();
+    expect(c.ator.efeitos.some(f => f.tipo === 'firme')).toBe(false);
+    aplicarEfeito(c.estado, ctx, c.ator, construirEfeito('escudo', { valor: 10, duracaoMs: 1000 }), { id: c.ator.id, x: 2, y: 5 }, null, c.saida);
+    recuar();
+    expect(c.ator.efeitos.some(f => f.tipo === 'firme')).toBe(true);
+  });
+
+  it('a prévia conta os contatos reais de cada trajetória, inclusive as quedas que erram', () => {
+    for (const id of ['fragmentos_fogo', 'fragmentos_gelo', 'feixe_fogo']) {
+      const testar = (percurso: string) => obter(ensaioDeCadencia(skill(id), { x: 3, y: 5 }, percurso)).avancar(2500);
+      expect(testar('parado').acertos, id).toBe(testar('parado').total);
+      const saiu = testar('sair');
+      if (id === 'fragmentos_fogo') {
+        expect(saiu.impactos).toHaveLength(3);
+        expect(saiu.acertos).toBeLessThan(3);
+      }
+      const voltou = testar('voltar');
+      expect([saiu.acertos, voltou.acertos], id).toEqual(id === 'fragmentos_fogo' ? [0, 2] : id === 'fragmentos_gelo' ? [4, 1] : [3, 0]);
+      expect(testar('voltar')).toEqual(voltou);
+    }
+  });
+
   it('o sustento sagrado só desperta com cura efetiva e respeita recarga', () => {
     const c = cena('cura_sagrado');
     const j = c.ator;
     const b = obter(j.bolsa);
     b.barra = b.barra.map(() => 'cura_sagrado');
     const h = { ...c.hab, formas: [{ mod: 'sustento' as const, faixa: 10 }] };
-    const curar = () => aplicarImpacto(c.estado, ctx, j, { ...c.base, hab: h, indice: 0 }, c.saida);
+    const curar = () => { aplicarImpacto(c.estado, ctx, j, { ...c.base, hab: h, indice: 0 }, c.saida); };
     const eventos = () => c.saida.filter(e => e.t === 'ressonancia');
     curar();
     expect(eventos()).toHaveLength(0);

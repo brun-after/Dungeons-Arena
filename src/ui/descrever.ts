@@ -112,8 +112,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   const ritmo = !h.fenomeno && ritmoDoCanal(h, BALANCE_PADRAO.entrega);
   if (ritmo) {
     const total = h.custoRecurso + (ritmo.quantidade - 1) * ritmo.custo;
-    linhas.push(ritmo.quantidade + ' pulsos em ' + segundos(h.entrega?.duracaoMs ?? 0) + ' s · +' + ritmo.custo +
-      ' de mana por pulso após o primeiro · ' + total + ' no total antes de descontos.');
+    linhas.push(`${ritmo.quantidade} pulsos em ${segundos(h.entrega?.duracaoMs ?? 0)} s · +${ritmo.custo} de mana por pulso após o primeiro · ${total} no total antes de descontos.`);
     if (ritmo.partes) linhas.push('Parcelas da rolagem base em % · ' + ritmo.partes.join(' / '));
   }
   if (tatica) linhas.push('Quando doa em uma fusão comum — ' + DONS[tatica.dom].texto);

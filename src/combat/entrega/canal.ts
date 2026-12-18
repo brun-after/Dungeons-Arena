@@ -162,9 +162,9 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
   [c.ultimoX, c.ultimoY] = [ator.px, ator.py];
   // Romper a linha desfaz a concentração. Mover-se ainda permite frear a presa.
   if (gelo || hab.id === 'feixe_raio') {
-    for (const id of Object.keys(c.exposicao)) {
-      if (!alvos.some(a => a.id === id) || (gelo && !parado)) delete c.exposicao[id];
-    }
+    c.exposicao = gelo && !parado ? {} : Object.fromEntries(
+      Object.entries(c.exposicao).filter(([id]) => alvos.some(a => a.id === id)),
+    );
   }
   alvos.forEach((alvo, indice) => {
     const exp = c.exposicao[alvo.id] ?? 0;
@@ -176,7 +176,7 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
     const tirou = Math.max(0, antes - alvo.hp);
     if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
     if (gelo && (tirou === 0 || !parado)) {
-      delete c.exposicao[alvo.id];
+      c.exposicao[alvo.id] = 0;
       return;
     }
     const carga = Math.min(r.feixe.exposicaoMaxPct, exp + r.feixe.exposicaoPorPulsoPct);

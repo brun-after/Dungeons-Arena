@@ -413,7 +413,7 @@ export function aplicarImpacto(
       aplicarEfeito(estado, ctx, sobre, pronto, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
     }
   }
-  if (apoio && conjurador && (cura > 0 || escudoAtivo(alvo, tick) > escudoAntes)) {
+  if (apoio && (cura > 0 || escudoAtivo(alvo, tick) > escudoAntes)) {
     dispararRessonancias(estado, ctx, conjurador, alvo, hab, saida, 'apoio');
   }
   aposEfeitosDaCriatura(estado, ctx, alvo, atacante, hab);

@@ -465,8 +465,7 @@ export interface Entidade {
   aoQuebrarEscudo?: EfeitoCanonico[];
   /** Marco 40 (13/11/2026, D-162): até que tick cada reação elemental espera para disparar de novo neste alvo. */
   reacoesAte?: Record<string, number>;
-  /** Últimas ações parceladas que já ativaram os efeitos de acerto nesta vítima. */
-  parcelasRecebidas?: number[];
+  parcelasRecebidas?: number[]; // Ações parceladas que já ativaram efeitos nesta vítima.
   /** Marco 18: a última habilidade que usou (combos e a Lâmina rúnica). */
   tatica?: MemoriaTatica;
   ultimaHabilidade: { id: string; chave: string; tick: number; alvoId: EntidadeId | null } | null;

@@ -10,7 +10,7 @@ import { GRAUS, type DefinicaoHabilidade, type Grau, type Habilidade } from '../
 import { encontroDosIngredientes } from './encontros';
 import { familiaDaParte, type Fenomeno } from './fenomenos';
 import { doacoesDoPar, fenomenoDoPar } from './doacoes';
-import { domDe } from './dons';
+import { domDe, DONS } from './dons';
 import { TATICAS } from '../taticas-comuns';
 import { construirEfeito, type EfeitoCanonico } from '../registro-efeitos';
 import { chaveDoPar, type Assinatura, type TipoPar } from './catalogo';
@@ -133,7 +133,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
       // Sem alvo hostil, converte o controle ofensivo de um grito em firmeza.
       const tipo = soGuarda && (dom?.efeito?.em === 'alvo' || tatica.dom === 'sulco') ? 'firmeza' : tatica.dom;
       fenomeno.dom = tipo;
-      fenomeno.texto += ' ' + (doador?.base.nome ?? '') + ' — ' + domDe(tipo)?.texto;
+      fenomeno.texto += ' ' + (doador?.base.nome ?? '') + ' — ' + DONS[tipo].texto;
     }
   }
   const entrega = fenomeno && !material?.entrega ? undefined : formaValida(fenomeno ? { ...material?.entrega } : { ...(nucleo.entrega ?? ctx.conteudo.alquimia.formas.get(dNucleo.nucleo ?? '')), ...material?.entrega });

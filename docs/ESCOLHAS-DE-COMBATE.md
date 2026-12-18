@@ -14,6 +14,20 @@ Os percentuais são frações da rolagem de cada tiro. A defesa, a esquiva e o c
 
 O Arco Elétrico percorre a fileira até o limite do alcance ou uma barreira. Cada inimigo acumula exposição separadamente. O Sopro Gélido pede quatro acertos consecutivos sem mudar de posição e só tenta congelar uma vez por canal. A Espiral de Cinzas transforma o movimento do conjurador em novas células perigosas. O Pântano Tóxico mede a permanência a cada segundo. Ficar fora em um pulso reinicia a lentidão progressiva, mas ainda pode restar veneno.
 
+### O que acontece se a presa sair
+
+Na Galeria de efeitos, selecione uma das três habilidades e mude **Alvo** para repetir o lançamento. Para abrir o primeiro exemplo, acrescente `?galeria=efeitos&skill=fragmentos_fogo&percurso=sair` ao endereço do jogo.
+
+| Contatos por lançamento | Alvo parado | Sai e para | Inverte a direção |
+| --- | ---: | ---: | ---: |
+| Semeadura de Brasas | 3/3 | 0/3 | 2/3 |
+| Garoa de Agulhas | 6/6 | 4/6 | 1/6 |
+| Jato de Chamas | 6/6 | 3/6 | 0/6 |
+
+O boneco parte a cinco células para a Semeadura e a Garoa, a três para o Jato. Ao sair, anda lateralmente a quatro células por segundo e para após três células. Ao inverter, anda duas, volta pela marca e para duas células do outro lado. O ensaio usa os projéteis, a colisão e os pulsos do combate. Fixa a rolagem de acerto e o percurso, mesmo sob lentidão. Os números medem contato nessas trajetórias específicas. Não estimam dano médio nem chance de acerto em partidas.
+
+A Garoa alcança melhor quem sai e depois para. Contra quem costuma fazer a volta, vale marcar o lugar da passagem com a Semeadura. Já o Jato concentra 90 dos seus 135 pontos percentuais nos três últimos tiros, o que recompensa manter o canal até o fim.
+
 ## O que uma fusão recebe
 
 A família condutora define a figura e a origem. A outra parte contribui com o que cabe na figura e um dom específico. Quando há três partes em uma reação comum, a terceira escolhe o dom e acrescenta seu eco de família. Uma fusão só de proteção converte um dom ofensivo incompatível em firmeza. As receitas autorais e assinaturas próprias têm prioridade. O painel de prévia mostra o resultado resolvido.

@@ -2,7 +2,6 @@
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
 import { arte, type Arte } from './arte';
 import type { Forma } from './formas';
-
 function receita(
   origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
   marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],

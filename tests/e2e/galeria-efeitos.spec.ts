@@ -99,3 +99,20 @@ test('a Corrente voa até o boneco e depois o puxa deslizando', async ({ page })
   expect(meio.length).toBeGreaterThan(3);
   expect(posicoes.at(-1)).toBeCloseTo(4, 1);
 });
+
+test('a galeria mostra só os contatos reais quando o alvo sai da marca', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('./?galeria=efeitos&visao=iso&percurso=sair');
+  await expect(page.locator('body')).toHaveAttribute('data-galeria', 'pronta');
+  for (const [id, placar] of [['fragmentos_fogo', '0 de 3'], ['fragmentos_gelo', '4 de 6'], ['feixe_fogo', '3 de 6']] as const) {
+    const pos = await page.evaluate(skill => {
+      const g = (window as unknown as { __galeria: Galeria }).__galeria;
+      g.pausar(true);
+      g.tocar(skill);
+      g.avancar(3300);
+      return g.boneco();
+    }, id);
+    expect(pos.y).toBe(8);
+    await expect(page.locator('.galeria-atual')).toContainText(placar);
+  }
+});

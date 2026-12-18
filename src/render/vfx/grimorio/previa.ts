@@ -30,7 +30,7 @@ export function previaDeVoo(c: CenaVfx, h: Habilidade, origem: P, mira: P, atras
     return 0;
   }
   if (!rajada && h.politicaImpacto !== 'projetil' && !(e && h.politicaImpacto === 'area' && areaVoa(e))) return 0;
-  const tiros = rajada && e ? Array.from({ length: rajada.quantidade }, (_, i) => ({
+  const tiros = rajada ? Array.from({ length: rajada.quantidade }, (_, i) => ({
     de: origem, para: mira, tipo: e.trajetoria, lado: 1 as const, desvio: 0, mult: 1, saiEmMs: i * rajada.intervaloMs,
   })) : e ? planejarTiros(e, regras, origem, mira, 1, h.raioArea) : [];
   espacarSalva(h.id, tiros);
