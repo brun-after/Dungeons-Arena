@@ -1,3 +1,4 @@
+import { reacao } from './reacao';
 import { eletricidade } from './materia';
 import { totem } from './identidade';
 import type { P } from '../cena';
@@ -21,6 +22,7 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
   const giro = simples ? 0 : TAU * t;
   const dist = Math.hypot(em.x - de.x, em.y - de.y);
   const forte = porte[f.corpo] * (f.escala ?? 1);
+  reacao(p, f, em, piso, t, simples, iso);
   totem(p, f, em, t, simples);
   if (v.tinta === 'raio') eletricidade(p, f, em, piso, t, simples, iso);
   if (!viajou && dist > 18 && (f.cadencia === 'feixe' || v.figura === 'linha' || v.figura === 'rede')) {

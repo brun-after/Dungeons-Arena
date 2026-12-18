@@ -1,3 +1,4 @@
+import { PALETA } from './grimorio/arte';
 // A manifestação da runa (marco 39, 12/11/2026, D-151). A assinatura da skill continua contando o que ela é (a corrente
 // estica, o redemoinho gira); a runa conta de que ela é feita agora. São duas camadas, feitas à mão:
 // - a matéria do elemento (9: o Físico e os 8), com o que cada um deixa no mundo: a brasa sobe e o chão fica queimado,
@@ -23,17 +24,17 @@ export const RUNAS_VFX: readonly Runa[] = ['fisico', 'fogo', 'gelo', 'raio', 've
 
 /** A cor de cada runa (a do Físico é o aço). */
 export const COR_DA_RUNA: Readonly<Record<Runa, number>> = {
-  fisico: 0xd8dde4,
-  fogo: 0xff7a2a,
-  gelo: 0x9fdcff,
-  raio: 0xffd21a,
-  veneno: 0x7ad04a,
-  psiquico: 0xe07ad8,
-  terra: 0xb08a5a,
-  trevas: 0x8a5ac8,
-  sagrado: 0xffe08a,
+  fisico: PALETA.fisico[0],
+  fogo: PALETA.fogo[0],
+  gelo: PALETA.gelo[0],
+  raio: PALETA.raio[0],
+  veneno: PALETA.veneno[0],
+  psiquico: PALETA.psiquico[0],
+  terra: PALETA.terra[0],
+  trevas: PALETA.trevas[0],
+  sagrado: PALETA.sagrado[0],
   // Marco 42 (D-176): o vento (ainda sem runa de jogador; a cor serve aos inimigos).
-  vento: 0xd8eef8,
+  vento: PALETA.vento[0],
 };
 
 /** A intensidade (0,35 a 1) pela faixa do vínculo: o iniciante já mostra a runa; o especialista, por inteiro. */

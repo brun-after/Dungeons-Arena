@@ -4,7 +4,7 @@ import type { TexturaRica } from '../texturas';
 import { PALETA, type Tinta } from './arte';
 import type { Forma } from './formas';
 
-export type Tela = Pick<Pincel, 'desenhar' | 'esticar'>;
+export type Tela = Pick<Pincel, 'desenhar' | 'esticar'> & Partial<Pick<Pincel, 'espaco'>>;
 export const TAU = 2 * Math.PI;
 export const porte = { graos: 0.55, medio: 1.04, grande: 1.44 };
 export const soma = (a: P, x: number, y: number): P => ({ x: a.x + x, y: a.y + y });
@@ -20,7 +20,7 @@ export function tons(f: Forma, cor: number): readonly [number, number] {
 
 const pecas: Partial<Record<Tinta, TexturaRica>> = {
   gelo: 'faceta', arco: 'dardo', fisico: 'lamina', osso: 'osso', fogo: 'labareda', sangue: 'gota_viva',
-  terra: 'rocha', raio: 'voltaico', psiquico: 'olho', sagrado: 'sol', vento: 'rajada_de_ar', trevas: 'espectro', veneno: 'bolha',
+  terra: 'basalto', raio: 'voltaico', psiquico: 'dobra', sagrado: 'sol', vento: 'rajada_de_ar', trevas: 'espectro', veneno: 'resina',
 };
 
 /** A ponta e o reflexo são duas camadas da mesma peça. A cor escura
@@ -28,11 +28,12 @@ const pecas: Partial<Record<Tinta, TexturaRica>> = {
 export function ponta(p: Tela, f: Forma, em: P, ang: number, cor: number, luz: number,
   tamanho: number, alpha: number, simples = false): void {
   const tinta = f.visual?.tinta;
-  const material = tinta && f.visual?.figura !== 'bicho' && !['elo', 'elo_lado', 'caco', 'chama3', 'frasco', 'folha', 'olho', 'cranio'].includes(f.textura)
+  const material = tinta === 'fogo' ? 'labareda' : tinta && f.visual?.figura !== 'bicho' && !['elo', 'elo_lado', 'caco', 'chama3', 'frasco', 'folha', 'olho', 'cranio'].includes(f.textura)
     ? pecas[tinta] ?? f.textura : f.textura;
   const nome = f.identidade?.ponta ?? material;
-  const rot = ang + (nome === 'labareda' || nome.startsWith('chama') ? Math.PI / 2 : 0);
+  const rot = nome === 'labareda' ? 0 : ang;
   p.desenhar(nome, em.x, em.y, { cor, rot, sx: tamanho, alpha });
+  if (tinta === 'trevas' || tinta === 'psiquico' || tinta === 'terra' || tinta === 'veneno' || tinta === 'fogo') return;
   if (!simples) {
     const brilho = nome === 'faceta' || nome === 'dardo' ? nome : 'estrela';
     p.desenhar(brilho, em.x, em.y, { cor: luz, rot, sx: tamanho * 0.76, sy: tamanho * 0.36, alpha, aditivo: true });
@@ -42,6 +43,7 @@ export function ponta(p: Tela, f: Forma, em: P, ang: number, cor: number, luz: n
 export function glifo(p: Tela, em: P, raio: number, k: number, cor: number, luz: number,
   fase: number, alpha: number, vertical = false, simples = false): void {
   const s = raio / 14.5;
+  alpha *= 0.72;
   const sx = vertical ? s * k : s, sy = vertical ? s : s * k;
   p.desenhar('glifo', em.x, em.y, { sx, sy, cor, alpha, aditivo: true });
   if (!simples) p.desenhar('glifo_interno', em.x, em.y, {

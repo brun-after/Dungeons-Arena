@@ -1,3 +1,4 @@
+import { passagem } from './reacao';
 import { descarga, particula } from './materia';
 import { esteira } from './identidade';
 import { ehArmadilhaDeLivro } from '../../armadilhas-visual';
@@ -30,7 +31,9 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
   const [cor, luz] = tons(f, 0xffe8a4);
   const ang = Math.atan2(b.y - a.y, b.x - a.x);
   const escala = porte[f.corpo] * (f.escala ?? 1);
-  for (let i = 1; i < pontos.length; i++) {
+  const suave = f.visual?.tinta === 'trevas' || f.visual?.tinta === 'psiquico' || f.visual?.tinta === 'veneno';
+  passagem(p, f, pontos[0] ?? a, b, fase / TAU, simples);
+  for (let i = 1; !suave && i < pontos.length; i++) {
     const de = pontos[i - 1], para = pontos[i];
     if (de && para) {
       const t = i / (pontos.length - 1);
@@ -58,13 +61,13 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
     }
   }
   if (!simples) {
-    p.desenhar('clarao', b.x, b.y, { sx: 2.15 * escala, cor, alpha: 0.73, aditivo: true });
+    if (!suave) p.desenhar('clarao', b.x, b.y, { sx: 2.15 * escala, cor, alpha: 0.73, aditivo: true });
     if (f.textura === 'elo') {
       for (const [i, no] of pontos.entries()) {
         p.desenhar(i % 2 ? 'elo' : 'elo_lado', no.x, no.y, { sx: 0.58, rot: ang, cor: luz });
       }
     }
-    const n = f.corpo === 'graos' ? 5 : 3;
+    const n = suave ? 0 : f.corpo === 'graos' ? 5 : 3;
     for (let i = 0; i < n; i++) {
       const centro = pontos[Math.floor(i * pontos.length / n)] ?? a;
       const no = polar(centro, fase + i * 2.4, f.corpo === 'graos' ? 7 : 4);
@@ -81,6 +84,8 @@ export function canal(p: Tela, f: Forma, a: P, b: P, t: number, simples: boolean
   const [cor, luz] = tons(f, 0xffe8a4);
   const k = porte[f.corpo] + Math.min(exposicao, 1) * 0.38;
   const luzViva = f.visual?.tinta === 'raio';
+  passagem(p, f, a, b, t, simples);
+  if (f.visual?.tinta === 'psiquico' && !simples) p.espaco?.lente(a.x, a.y, 35, 0.58);
   p.esticar('feixe', a, b, 29 * k, { cor, aditivo: true, alpha: 0.74 });
   if (luzViva) descarga(p, a, b, t, 1, simples);
   else p.esticar('feixe', a, b, 8 * k, { cor: luz, aditivo: true });

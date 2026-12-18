@@ -1,3 +1,5 @@
+import { ehChama, pigmentado } from './grimorio/pigmentos';
+import { espacoDo, type Espaco } from './grimorio/espaco';
 // Pincel e animações de efeito (marco 26, 29/10/2026, D-124). As partículas são poeira solta; a silhueta que
 // identifica uma skill (a corrente que estica, o relâmpago, a bola de fogo crescendo, a onda de choque, o pilar)
 // precisa de sprites grandes que seguem um roteiro no tempo. O pincel desenha em modo imediato: a cada quadro, cada
@@ -29,6 +31,7 @@ export class Pincel {
   private readonly aditiva = new Container({ label: 'vfx-aditiva' });
   private readonly pool: Sprite[] = [];
   private usados = 0;
+  readonly espaco: Espaco;
   /** Teto de sprites por quadro (a silhueta de várias skills ao mesmo tempo). */
   limite = 400;
 
@@ -36,11 +39,13 @@ export class Pincel {
     pai: Container,
     private readonly textura: (nome: NomeTextura) => Texture | null,
   ) {
+    this.espaco = espacoDo(pai.parent ?? pai);
     this.aditiva.blendMode = 'add';
     pai.addChild(this.normal, this.aditiva);
   }
 
   comecar(): void {
+    this.espaco.limpar();
     this.usados = 0;
   }
 
@@ -54,14 +59,18 @@ export class Pincel {
       this.pool.push(s);
     }
     this.usados++;
-    const pai = t.aditivo ? this.aditiva : this.normal;
+    const chama = ehChama(nome);
+    const pigmento = pigmentado(nome);
+    const pai = t.aditivo && !pigmento ? this.aditiva : this.normal;
     if (s.parent !== pai) pai.addChild(s);
     s.texture = tex;
     s.visible = true;
     s.anchor.set(t.ax ?? 0.5, t.ay ?? 0.5);
     s.position.set(x, y);
-    const ang = t.rot ?? 0, k = t.plano ?? 1;
-    const sx = t.sx ?? 1, sy = t.sy ?? sx;
+    // A chama sobe mesmo quando o emissor viaja para baixo ou gira.
+    const ang = chama ? Math.sin(t.rot ?? 0) * 0.12 : t.rot ?? 0;
+    const k = chama ? 1 : t.plano ?? 1;
+    const sx = t.sx ?? 1, sy = chama ? Math.abs(t.sy ?? sx) : t.sy ?? sx;
     if (k === 1) {
       s.skew.set(0, 0);
       s.rotation = ang;
@@ -74,8 +83,9 @@ export class Pincel {
       s.skew.set(-Math.atan2(sin, k * cos), Math.atan2(k * sin, cos));
       s.scale.set(sx * Math.hypot(cos, k * sin), sy * Math.hypot(sin, k * cos));
     }
-    s.alpha = t.alpha ?? 1;
-    s.tint = t.cor ?? 0xffffff;
+    // A luz aditiva acumula rapidamente nos encontros e nas salvas.
+    s.alpha = (t.alpha ?? 1) * (t.aditivo && !pigmento ? 0.72 : 1);
+    s.tint = pigmento ? 0xffffff : t.cor ?? 0xffffff;
   }
 
   /** Um sprite esticado de `a` até `b` (o feixe, o elo do relâmpago): a textura cresce ao longo do segmento. */

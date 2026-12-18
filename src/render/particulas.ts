@@ -1,3 +1,4 @@
+import { ehChama } from './vfx/grimorio/pigmentos';
 // Sistema de partículas (§2.16). Marco 12 (14/10/2026), D-056. Texturas geradas uma vez (ponto, brilho,
 // fumaça, anel, estrela, faísca) e sprites reaproveitados num pool. Vivem em coordenadas de mundo, então
 // acompanham câmera e zoom. O teto vem da qualidade (§4.10): no mínimo, nenhuma partícula. Usa um PRNG
@@ -373,7 +374,8 @@ export class SistemaParticulas {
       // Faísca, lasca, gota e flecha apontam para onde voam (a orientada, para a direção pedida, mesmo parada).
       // Marco 24 (D-098): o corte em anel ou espiral sai tangente (as lâminas do giro em volta do corpo).
       const aponta = APONTAM.has(e.textura) || (e.textura === 'corte' && (forma === 'anel' || forma === 'espiral'));
-      p.rotation = ERETAS.has(e.textura) ? entre(-0.12, 0.12) : aponta || e.direcao === 'orientada' || e.esticar ? angulo + Math.PI / 2 : e.textura === 'corte' ? entre(-0.6, 0.6) : entre(0, Math.PI * 2);
+      const sobe = ehChama(e.textura) || !!e.quadros?.some(ehChama);
+      p.rotation = sobe || ERETAS.has(e.textura) ? entre(-0.12, 0.12) : aponta || e.direcao === 'orientada' || e.esticar ? angulo + Math.PI / 2 : e.textura === 'corte' ? entre(-0.6, 0.6) : entre(0, Math.PI * 2);
       const cores = e.cores?.map((c) => c ?? cor);
       const corInicial = cores?.[0] ?? e.cor ?? cor;
       p.tint = corInicial;
@@ -391,11 +393,11 @@ export class SistemaParticulas {
         alpha: e.alpha,
         cor: corInicial,
         corFinal: e.corFinal ?? null,
-        giro: e.giro && !this.reduzido ? entre(e.giro[0], e.giro[1]) : 0,
+        giro: e.giro && !sobe && !this.reduzido ? entre(e.giro[0], e.giro[1]) : 0,
         arrasto: e.arrasto ?? 0,
         quadros: e.quadros ? e.quadros.map((q) => this.texturas.get(q)?.t ?? tex.t) : null,
         quadro0: Math.floor(Math.random() * 8),
-        esticar: e.esticar ?? 0,
+        esticar: sobe ? 0 : e.esticar ?? 0,
         curvaEscala: e.curvaEscala,
         curvaAlpha: e.curvaAlpha,
         cores: cores ?? null,

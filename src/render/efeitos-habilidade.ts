@@ -47,7 +47,7 @@ const cor = (hex: string) => Number.parseInt(hex.slice(1), 16);
 const ENCARNACAO: Record<ElementoEncarnado, { textura: NomeTextura; cor: number }> = {
   fogo: { textura: 'chama2', cor: 0xff6b3d },
   gelo: { textura: 'gelo', cor: 0x85c1e9 },
-  raio: { textura: 'arco', cor: 0xffd21a },
+  raio: { textura: 'arco', cor: 0xefd16a },
   terra: { textura: 'rocha', cor: 0xb08d57 },
   veneno: { textura: 'bolha', cor: 0x58d68d },
   trevas: { textura: 'fumaca2', cor: 0x6c3483 },

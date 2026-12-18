@@ -1,14 +1,16 @@
+import { PIGMENTOS, pigmentado, pintarPigmento } from './pigmentos';
 // Matrizes do palco do Grimório. Os traços claros recebem a cor da matéria
 // no Pixi. São pintados uma vez no atlas, nunca num canvas novo por quadro.
 import { branco, type C2D } from '../pintura-base';
 
 export const ESTAMPAS = [
+  ...PIGMENTOS,
   'lobo_lunar', 'urso_lunar', 'tatu_lunar', 'falcao_lunar', 'cervo_lunar', 'sapo_lunar',
   'disco', 'shuriken', 'bumerangue', 'machado',
-  'bolha', 'teia', 'voltaico', 'labareda', 'rajada_de_ar', 'sol', 'espectro', 'blocos',
+  'teia', 'voltaico', 'rajada_de_ar',
   'grilhoes', 'atordoado', 'mandibula', 'cipo', 'orbital', 'tufao',
-  'glifo', 'orla', 'faceta', 'dardo', 'estrela', 'iris', 'prisma', 'arco_luz',
-  'coroa', 'anteparo', 'cauda', 'vertice', 'glifo_interno', 'fenda', 'dente',
+  'glifo', 'orla', 'dardo', 'estrela', 'iris', 'prisma', 'arco_luz',
+  'anteparo', 'cauda', 'vertice', 'glifo_interno', 'fenda', 'dente',
 ] as const;
 const volta = 2 * Math.PI;
 
@@ -44,6 +46,11 @@ export function estampar(g: C2D, nome: string): void {
     g.lineWidth = largura;
     g.stroke();
   };
+  if (pigmentado(nome)) {
+    pintarPigmento(g, nome);
+    g.restore();
+    return;
+  }
   switch (nome) {
     case 'lobo_lunar':
     case 'urso_lunar':
@@ -96,11 +103,6 @@ export function estampar(g: C2D, nome: string): void {
     case 'bumerangue':
       linha([-29, -19, -18, -20, 13, 0, -18, 20, -29, 19, -4, 0], 2, 1, 0.64);
       break;
-    case 'bolha':
-      arco(22, 0, volta, 3.8, 1);
-      arco(15, -2.7, 1, 6, 0.95);
-      arco(11, 0, volta, 20, 0.34);
-      break;
     case 'teia':
       for (let i = 0; i < 8; i++) {
         linha([0, 0, 31, 0], 1.6, 1);
@@ -118,33 +120,10 @@ export function estampar(g: C2D, nome: string): void {
       linha([14, 16, 10, 24], 1.1, 0.9);
       break;
     }
-    case 'labareda':
-      linha([-4, 29, -17, 22, -22, 7, -16, -9, -12, 1, -5, -12, -8, -29, 6, -15, 9, 0, 18, -12, 20, 10, 14, 23], 2, 1, 0.84);
-      linha([-6, 24, -11, 11, 1, -6, 8, 8, 4, 23], 1, 1, 1);
-      break;
     case 'rajada_de_ar':
       for (const i of [-1, 0, 1]) {
         g.save(); g.translate(-5 * Math.abs(i), i * 13); g.scale(1, 0.45);
         arco(23, -1.24, 2.6, 4, 1); g.restore();
-      }
-      break;
-    case 'sol':
-      arco(12, 0, volta, 2.5, 1);
-      for (let j = 0; j < 8; j++) {
-        g.rotate(volta / 8);
-        linha([-3, 15, 0, j % 2 ? 31 : 22, 3, 15], 1, 1, 0.9);
-      }
-      break;
-    case 'espectro':
-      linha([-28, 11, -17, -8, 0, -18, 15, -15, 26, -5, 21, 13, 7, 19, 12, 8, -14, 21, -5, 7], 1.8, 1, 0.76);
-      linha([8, -7, 18, -1, 9, 1], 2, 1, 1);
-      break;
-    case 'blocos':
-      for (const l of [-1, 1]) {
-        g.save(); g.scale(l, 1);
-        linha([8, 28, 5, 15, 14, 4, 13, -8, 19, -20, 28, -13, 30, 19, 23, 28], 2, 1, 0.74);
-        linha([8, 15, 23, 18, 28, 8], 2, 1);
-        linha([13, -8, 24, -3, 29, -6], 2, 1); g.restore();
       }
       break;
     case 'grilhoes':
@@ -209,11 +188,6 @@ export function estampar(g: C2D, nome: string): void {
       arco(28, 0, volta, 1.3, 1);
       arco(25.6, 0, volta, 0.8, 0.64);
       break;
-    case 'faceta':
-      linha([-17, 0, -9, -10, 30, 0, -9, 10], 1.6, 1, 0.72);
-      linha([-9, -10, 30, 0, -4, 0], 0.6, 1, 1);
-      linha([-9, 10, 30, 0, -4, 0], 0.6, 0.6, 0.14);
-      break;
     case 'dardo':
       linha([-27, 0, 28, 0], 2.6, 1);
       linha([6, -8, 30, 0, 6, 8, 11, 0], 1.1, 1, 0.91);
@@ -260,14 +234,6 @@ export function estampar(g: C2D, nome: string): void {
         const a = i * volta / 8;
         arco(26, a, 0.65, 2, 0.9);
         arco(29, a + 0.18, 0.28, 1, 1);
-      }
-      break;
-    case 'coroa':
-      for (let i = 0; i < 6; i++) {
-        const a = i * volta / 6;
-        const x = 23 * Math.cos(a), y = 7 * Math.sin(a) + 18;
-        linha([x - 7, y, x * 0.76, y - 43, x + 7, y], 1, 1, 0.55);
-        linha([x * 0.76, y - 43, x + 5, y, x, y - 4], 1.6, 1, 0.78);
       }
       break;
     case 'dente':

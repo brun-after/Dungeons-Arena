@@ -56,8 +56,8 @@ describe('Identidade elemental no Grimório', () => {
     const h = CONTEUDO.habilidades.get('redemoinho');
     if (!h) throw new Error('Redemoinho ausente');
     const materiais = {
-      fisico: 'lamina', fogo: 'labareda', gelo: 'faceta', raio: 'voltaico', terra: 'rocha',
-      veneno: 'bolha', sagrado: 'sol', trevas: 'espectro', psiquico: 'olho',
+      fisico: 'lamina', fogo: 'labareda', gelo: 'faceta', raio: 'voltaico', terra: 'basalto',
+      veneno: 'bolha', sagrado: 'sol', trevas: 'espectro', psiquico: 'dobra',
     };
     for (const runa of PONTAS_ELEMENTAIS) {
       const { planos, pecas } = amostra(formaDe({ ...h, runa }), minimo);
@@ -90,7 +90,7 @@ describe('Identidade elemental no Grimório', () => {
       const { pecas } = amostra(f);
       if (pecas.includes('coroa')) coroas.push(h.id);
       if (h.elemento === 'raio' || f.visual?.tinta === 'raio') {
-        expect(tons(f, 0)[0], h.id).toBe(0xffd21a);
+        expect(tons(f, 0)[0], h.id).toBe(0xefd16a);
         expect(pecas, h.id).toContain('voltaico');
         expect(amostra(f, true).pecas, h.id).toContain('voltaico');
       }
