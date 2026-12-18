@@ -15,7 +15,7 @@ import { impactoEmArea } from '../impacto-area';
 import { espacarSalva } from './cadencias';
 import { iniciarCanal } from './canal';
 import { deixarNoChao } from './no-alvo';
-import { marcarPortadores, portaContato } from './portador';
+import { apenasArmaArmadilha, marcarPortadores, portaContato } from './portador';
 
 export { chegaDepois } from './portador';
 import { criarProjetil, fatorDaEntrega, ligarPares, planejarTiros, rotaDe } from './projetil';
@@ -109,7 +109,7 @@ export function lancarEntrega(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   const plano = planejarTiros(e, r, de, hab.politicaImpacto === 'area' ? mira : destino, base.acaoId, hab.politicaImpacto === 'area' ? hab.raioArea : 0);
   // Só o primeiro grão carrega o terreno. A dispersão dos outros é visual.
   const primeiro = plano[0];
-  if (primeiro && hab.politicaAlvo === 'celula' && (hab.politicaImpacto === 'proprio' || hab.efeitos.some(f => f.tipo === 'armadilha'))) {
+  if (primeiro && hab.politicaAlvo === 'celula' && (hab.politicaImpacto === 'proprio' || apenasArmaArmadilha(hab))) {
     primeiro.para = mira;
     if (primeiro.tipo === 'queda' || primeiro.tipo === 'coluna') primeiro.de = mira;
   }

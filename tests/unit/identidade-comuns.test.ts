@@ -180,18 +180,19 @@ describe('decisões de posição e tempo', () => {
     }
   });
 
-  it('os dentes punem mudança de célula, sem puxar a vítima', () => {
+  it('Dentes mantém o puxão e pune só o movimento posterior', () => {
     const c = cena('armadilha_fisico');
-    posicionar(c.a, 11, 7);
+    posicionar(c.a, 13, 7);
     c.usar({ x: 10, y: 7 });
     c.passar(100);
     posicionar(c.a, 10, 7);
-    c.passar(10);
-    expect(c.a.x).toBe(10);
+    c.passar(68);
+    expect(c.a.x).toBeLessThan(10);
     posicionar(c.a, 10, 9);
     c.passar(120);
     const sangrou = c.eventos.filter(e => e.t === 'efeitoResultado').filter(e => e.tipo === 'sangrando');
-    expect(obter(sangrou[0]).dano).toBeGreaterThan(obter(sangrou[1]).dano);
+    // O multiplicador entra antes da resistência e do arredondamento.
+    expect(sangrou.map(e => e.dano)).toEqual([1, 4, 1]);
   });
 
   it('a Mina queima vizinhos sem repetir a parcela de vida nem atingir o aliado', () => {

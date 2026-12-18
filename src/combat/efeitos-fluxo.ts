@@ -411,13 +411,17 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
   // puxão na direção do hostil mais perto de quem pisou.
   causarDano(estado, ctx, alvo, danoDaArmadilha(ctx, a, alvo), a.donoId, 'armadilha', saida);
   const origem = { id: a.donoId, x: a.x, y: a.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+  // Dentes conserva a aproximação do kit inicial do Arqueiro. Só o
+  // movimento depois da queda pode agravar a ferida no primeiro pulso.
+  const dentes = a.habilidadeId === 'armadilha_fisico';
+  if (dentes) puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
   if (a.interno && vivo(alvo)) aplicar(alvo, a.interno, origem, null);
   const doDisparo = efeitoDoDisparo(ctx, a);
   if (doDisparo && vivo(alvo)) aplicar(alvo, doDisparo, origem, null);
   saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: alvo.id, x: a.x, y: a.y, ...visual });
   if (a.habilidadeId === 'armadilha_fogo' || a.habilidadeId === 'armadilha_raio') {
     propagarDisparo(estado, ctx, a, alvo, aplicar);
-  } else if (a.habilidadeId !== 'armadilha_fisico') {
+  } else if (!dentes) {
     puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
   }
   // Marco 25 (25/10/2026, D-100): quem viu disparar pode aprender a contornar as armadilhas desse dono.

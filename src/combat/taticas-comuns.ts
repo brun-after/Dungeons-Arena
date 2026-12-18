@@ -66,7 +66,7 @@ export const TATICAS = new Map<string, { dom: TipoDom; uso: string }>([
   ['invocar_terra', { dom: 'casca', uso: 'Coloque uma sentinela entre o grupo e o inimigo para dividir a linha de frente.' }],
   ['invocar_trevas', { dom: 'dreno', uso: 'Solte uma sombra para dividir a atenção da presa durante a perseguição.' }],
   ['invocar_sagrado', { dom: 'amparo', uso: 'Use a fada como apoio temporário durante uma luta prolongada.' }],
-  ['armadilha_fisico', { dom: 'corte', uso: 'Quem pisar sangra no lugar. A cada segundo, o sangramento triplica se a vítima mudou de célula desde a última pulsação. Force o deslocamento.' }],
+  ['armadilha_fisico', { dom: 'corte', uso: 'A armadilha puxa a presa para perto de um inimigo dela. A cada segundo, o sangramento triplica se a vítima mudou de célula após o puxão ou desde o último pulso.' }],
   ['armadilha_fogo', { dom: 'calor', uso: 'A primeira vítima detona a Mina. Inimigos a até uma célula dela também recebem o dano base e pegam fogo. Arme onde o grupo se aperta.' }],
   ['armadilha_gelo', { dom: 'trava', uso: 'Preveja a rota de fuga e congele quem atravessa a runa.' }],
   ['armadilha_veneno', { dom: 'veneno', uso: 'Cubra a célula escolhida com espinhos. O veneno reduz pela metade a cura da primeira vítima por 5 s.' }],
