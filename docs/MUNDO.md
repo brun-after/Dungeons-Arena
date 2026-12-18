@@ -433,6 +433,8 @@ desbloqueio, os guardiões das masmorras e as opções de resposta a cada encont
   dimensões no sorteio (a tabela está no Monstruário).
 - **A faixa de nível.** A fenda pode trocar uma criatura comum fora da faixa por outra da sua dimensão.
   O chefe mantém a espécie escolhida e assume o nível do encontro.
+- **Constituição.** Entre os níveis 6 e 10, os inimigos ganham sete pontos por nível. Entre 11 e 15,
+  ganham cinco. Do nível 16 em diante, voltam a ganhar seis antes do ajuste de rendimento dos níveis altos.
 - **Habilidades.** As 36 espécies comuns têm uma técnica de classe própria além do ataque básico.
   As habilidades comuns são fixas por espécie e liberadas por nível. O Monstruário revela a sequência após o abate,
   junto da resposta tática. As fichas de espécies com general mostram seus atributos e as masmorras que ele guarda.

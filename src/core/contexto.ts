@@ -686,7 +686,7 @@ export interface Balance {
     minutosMaxPorCertificado: number;
   };
   inimigos: {
-    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number }[];
+    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number }[];
     xpPorNivelPct: number;
     /** A vida de todo inimigo, em % da fórmula (§2.5): o ajuste fino do ritmo sem mexer em cada preset. */
     vidaPct: number;

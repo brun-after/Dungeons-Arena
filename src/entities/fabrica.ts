@@ -56,7 +56,11 @@ export function atributosDoInimigo(nivel: number, balance: Balance): Atributos {
   // (até o 30, igual a antes), para o nível 100 não ter atributos de centenas.
   const r = balance.atributos.rendimentoAcima;
   const util = nivel <= r.aPartirDe ? nivel : r.aPartirDe + ((nivel - r.aPartirDe) * r.pct) / 100;
-  for (const c of balance.inimigos.crescimento) a[c.atributo] += Math.round(c.porNivel * Math.max(0, util - c.aPartirDoNivel + 1));
+  for (const c of balance.inimigos.crescimento) {
+    // Uma faixa encerrada conserva os pontos já ganhos quando a próxima começa.
+    const ultimo = Math.min(util, c.ateNivel ?? util);
+    a[c.atributo] += Math.round(c.porNivel * Math.max(0, ultimo - c.aPartirDoNivel + 1));
+  }
   return a;
 }
 

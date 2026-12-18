@@ -517,7 +517,9 @@
   "inimigos": {
     "crescimento": [
       { "atributo": "constituicao", "porNivel": 4, "aPartirDoNivel": 2 },
-      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 6 },
+      { "atributo": "constituicao", "porNivel": 3, "aPartirDoNivel": 6, "ateNivel": 10 },
+      { "atributo": "constituicao", "porNivel": 1, "aPartirDoNivel": 11, "ateNivel": 15 },
+      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 16 },
       { "atributo": "vontade", "porNivel": 1, "aPartirDoNivel": 2 },
       { "atributo": "inteligencia", "porNivel": 1, "aPartirDoNivel": 3 },
       { "atributo": "destreza", "porNivel": 1, "aPartirDoNivel": 7 },
