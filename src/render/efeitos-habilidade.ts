@@ -1,3 +1,5 @@
+import { ficha, ligarFormas, resolver } from './vfx/grimorio/cena';
+import { Continuos } from './vfx/grimorio/continuos';
 import { ligarResultadosDoBestiario, faseDoBestiario, chegadaDoBestiario, prepararGestoDoBestiario } from './vfx/resultados-bestiario';
 import type { Animal } from '../combat/druida/dados';
 import { armadilhaDoBestiario } from './bestiario-chao';
@@ -147,6 +149,7 @@ export interface OpcoesEfeitos {
 const ACERTO_DA_ENTREGA_MS = 900;
 
 export class EfeitosDeHabilidade {
+  private readonly continuos = new Continuos();
   private readonly conjurando = new Map<number, { atorId: string; chave: string; ateTick: number; ultimoMs: number; cinzasEm?: PontoVisual }>();
   /** Ações de área (e as em si mesmo, D-124) esperando o lançamento: de onde saem e onde caem. */
   private readonly areas = new Map<number, { chave: string; atorId: string; origem: PontoVisual; mira: PontoVisual; raioCombo?: number; ateTick: number; emSi?: boolean; celulas?: PontoVisual[]; destinoConjurador?: PontoVisual }>();
@@ -180,6 +183,7 @@ export class EfeitosDeHabilidade {
       if (e && this.o.visivel?.(e, st.entidades.find(local => local.id === this.o.idLocal), st.tick) === false) return null;
       return e ? { x: e.x, y: e.y } : (this.posicoes.get(id) ?? null);
     };
+    ligarFormas(bus, this.o.diretor, pos, this.o.habilidades);
     ligarResultadosDoBestiario(bus, this.o.diretor, estado, pos, this.o.habilidades);
     bus.on('pulsoAlquimico', ev => {
       const h = this.o.habilidades(ev.chave);
@@ -412,7 +416,7 @@ export class EfeitosDeHabilidade {
       if (this.o.visivel?.(e, observador, estado.tick) !== false) this.posicoes.set(e.id, posicao(e));
     }
     this.o.diretor.definirPosicoes((id) => this.posicoes.get(id) ?? null);
-    this.o.diretor.quadro(agoraMs);
+    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.o.habilidades); });
     // Marco 26 (29/10/2026, D-122): as marcas por id (cada invocação nova tem o seu) não crescem sem fim.
     if (this.ultimaAura.size > 4 * estado.entidades.length + 64) {
       for (const [chave, ms] of this.ultimaAura) if (agoraMs - ms > LIMPEZA_MS) this.ultimaAura.delete(chave);
@@ -551,6 +555,7 @@ export class EfeitosDeHabilidade {
     if (areaPelaSimulacao(h, this.o.comum?.(h.id)?.nucleo)) return;
     // D-124: a skill em si mesmo (buff, postura, invocação) desenha no corpo de quem lança.
     if (a.emSi) {
+      if (this.o.diretor.ativo && !h.circulo) resolver(this.o.diretor.cena(), ficha(h), agoraPos, agoraPos, cor);
       this.o.diretor.emSi(nome, { chave: a.chave, id: a.atorId, pos: agoraPos, cor: v.cor, escala }, h.visual?.variante);
       this.o.diretor.misturaEmSi(h.elementosFusao, { chave: a.chave, id: a.atorId, pos: agoraPos, cor: v.cor, escala });
       const emSi = this.o.comum?.(h.id);
@@ -563,6 +568,9 @@ export class EfeitosDeHabilidade {
       x: celulas.reduce((s, c) => s + c.x, 0) / celulas.length,
       y: celulas.reduce((s, c) => s + c.y, 0) / celulas.length,
     };
+    if (this.o.diretor.ativo && !h.circulo && !h.tags.includes('gerada') && !h.tags.includes('ultimate')) {
+      resolver(this.o.diretor.cena(), ficha(h), a.origem, centro, cor, h.raioArea);
+    }
     // Marco 24 (25/10/2026, D-098): o giro (Redemoinho) corre as lâminas da arma em volta de quem gira.
     const comum = this.o.comum?.(h.id);
     if (comum && usaGestoGenerico(h, comum.nucleo)) this.o.diretor.nucleo(comum.nucleo, { de: a.origem, em: centro, cor, raio: h.raioArea });

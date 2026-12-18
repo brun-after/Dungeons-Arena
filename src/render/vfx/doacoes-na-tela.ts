@@ -23,7 +23,7 @@ export function desenharDoacao(c: CenaVfx, f: Fenomeno, de: P, centro: P, cor: n
       case 'ponta': tween(c, { textura: 'lamina', de: centro, para: { x: centro.x + (centro.x - de.x) / passos, y: centro.y + (centro.y - de.y) / passos }, s: [0.8, 0.6], a: [1, 0], cor, aditivo: true, ms: 200 }); break;
       case 'sulco': for (let i = 1; i < passos; i++) brotar(c, ao(i), 'espinho', cor, 0.55, 420, false, i * 30); break;
       case 'vinculo': orbitar(c, () => centro, 'elo', cor, { n: c.reduzido ? 3 : 6, raio: 0.9, ms: 500, voltas: 0.5 }); break;
-      case 'salto': feixe(c, centro, { x: centro.x + 2, y: centro.y - 1 }, cor, 0.4, 220); break;
+      // O salto confirmado vem em impacto.saltoDeId (grimorio/cena).
       default: break;
     }
   }

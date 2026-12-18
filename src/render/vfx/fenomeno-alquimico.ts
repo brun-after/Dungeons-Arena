@@ -1,19 +1,16 @@
+import { MATERIA } from './grimorio/formas';
+import { ficha, resolver } from './grimorio/cena';
 // Uma silhueta por reação, construída sobre a figura que acabou de atingir o chão.
 import type { Habilidade } from '../../combat/habilidades';
 import { celulasDoFenomeno } from '../../combat/fusao/figura';
 import type { EventosDaSimulacao } from '../../core/eventos-simulacao';
 import { brotar, cair, clarao, clarear, feixe, ondaDeChoque, orbitar, tween } from './blocos';
 import type { CenaVfx, P } from './cena';
-import { COR_DA_RUNA, type Runa } from './manifestacao-runa';
-import type { TexturaRica } from './texturas';
+import { COR_DA_RUNA } from './manifestacao-runa';
 import { raridadeNaArea } from './manifestacao-raridade';
 import { ligaDe } from './ligas';
 import { desenharDoacao } from './doacoes-na-tela';
 
-const MATERIA: Record<Runa, TexturaRica> = {
-  fisico: 'lamina', fogo: 'brasa', gelo: 'gelo', terra: 'rocha', raio: 'cintilar', vento: 'pena',
-  psiquico: 'olho', sagrado: 'clarao', trevas: 'alma', veneno: 'gota_viva',
-};
 
 export function corDoFenomeno(h: Habilidade): number {
   const el = h.elemento ?? 'fisico';
@@ -27,6 +24,9 @@ export function desenharFenomeno(c: CenaVfx, h: Habilidade, ev: EventosDaSimulac
   const centro: P = { x: ev.x, y: ev.y };
   const de = { x: ev.deX, y: ev.deY };
   const cor = corDoFenomeno(h);
+  const forma = ficha(h);
+  const doador = h.elementosFusao?.find(e => e !== h.elemento);
+  resolver(c, doador ? { ...forma, textura: MATERIA[doador] } : forma, de, centro, doador ? COR_DA_RUNA[doador] : cor, ev.raio);
   const el = h.elemento ?? 'fisico';
   const materia = MATERIA[el];
   const raio = ev.raio + 0.45;

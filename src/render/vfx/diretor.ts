@@ -283,9 +283,10 @@ export class DiretorVfx {
   }
 
   /** Por quadro: o relógio das animações, as silhuetas e as marcas. */
-  quadro(agoraMs: number): void {
+  quadro(agoraMs: number, continuos?: (c: CenaVfx, p: Pincel) => void): void {
     this.agora = agoraMs;
     this.anim.quadro(agoraMs);
+    if (this.ativo) continuos?.(this.cenaCrua(), this.pincel);
     this.marcas.quadro(agoraMs);
   }
 

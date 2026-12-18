@@ -16,8 +16,34 @@
 > - **1.0 (21/11/2026)**: marco 50 (D-196). Fusões abertas, compreensão, runas elementais, material na magia e a aba
 >   Alquimia.
 
-Este guia explica a alquimia como ela está no código. O desenho completo, com exemplos animados, está no Grimório da
-Alquimia (artefato). As decisões ficam em [DECISOES.md](DECISOES.md) (D-192 a D-198).
+Este guia explica a alquimia como ela está no código. As decisões ficam em [DECISOES.md](DECISOES.md) (D-192 a D-198).
+
+## Formas de lançamento
+
+Baixe o [Grimório da Alquimia](../tools/grimorio/grimorio-da-alquimia.html) e abra o HTML no navegador.
+A edição de 18/12/2026 reúne as prévias, os filtros por utilidade e mira, a bancada de fusões e os capítulos históricos.
+As fichas mostram origem, trajetória, cadência, marca, permanência, sentido e corpo. As 30 opções originais recebem
+seis acréscimos. A direção de uma onda radial escolhe entre expansão e contração.
+
+| Eixo | Opção | Quando usar |
+| --- | --- | --- |
+| Origem | Selo no mapa | O efeito nasce em um círculo inscrito que independe da posição atual do dono. |
+| Trajetória | Varredura | Um gume percorre um arco centrado na arma ou no corpo. |
+| Trajetória | Radial | A onda parte do centro ou se fecha sobre ele. |
+| Trajetória | Ricochete | Uma colisão muda a direção de um projétil. |
+| Trajetória | Perseguição | A trajetória acompanha o alvo móvel. |
+| Permanência | Revestimento | A luz acompanha o contorno de uma entidade enquanto o estado estiver ativo. |
+
+As [receitas visuais](../src/render/vfx/grimorio/receitas.ts) incluem os golpes, as etapas de ultimate, as ações de
+movimento e o desfecho dos combos. Ao criar uma habilidade fixa, declare sua combinação e escolha uma textura do atlas.
+A forma de uma fusão depende da âncora, do traço, da operação e do eco. Uma prisão fecha um aro por contração.
+Um enxame pode usar grãos e espiral. A geometria de um cone, de uma parede ou de um pulso vem da habilidade.
+
+O [resolvedor](../src/render/vfx/grimorio/formas.ts) lê a entrega compilada. Na preparação e na resolução, o gesto
+pode variar sem mudar o voo entre esses pontos. O combate continua definindo colisão, mira, área, pulsos e dano.
+A prévia usa o mesmo pintor para esses gestos em uma arena ilustrativa. As distâncias, os atores e os tempos da
+bancada são exemplos. O HTML é uma edição autônoma, com os dados de jogo da revisão 528f9c6d. As mudanças
+experimentadas no navegador ficam locais.
 
 ## Como o jogador funde
 
