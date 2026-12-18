@@ -12,7 +12,7 @@ import { visualDe } from '../../visual-habilidade';
 import type { CenaVfx, P } from '../cena';
 import type { DiretorVfx } from '../diretor';
 import { COR_DA_RUNA } from '../manifestacao-runa';
-import { formaDe, type Forma } from './formas';
+import { comMateria, formaDe, type Forma } from './formas';
 import { pintar } from './pintar';
 import { COMBOS, RECEITAS } from './receitas';
 
@@ -201,7 +201,8 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     if (ev.fase === 'recusado' || ev.fase === 'perdeu') return;
     const de = pos(ev.id);
     const f = RECEITAS[ev.mov];
-    if (de && f) resolver(diretor.cena(), f, de, de, ev.elemento ? COR_DA_RUNA[ev.elemento] : 0xffdfac);
+    const el = ev.elemento ?? ev.ponta;
+    if (de && f) resolver(diretor.cena(), el ? comMateria(f, el) : f, de, de, el ? COR_DA_RUNA[el] : 0xffdfac);
   });
   bus.on('comboFeito', ev => {
     const f = COMBOS[ev.combo];

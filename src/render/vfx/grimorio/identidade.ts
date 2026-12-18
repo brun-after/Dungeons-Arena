@@ -1,3 +1,4 @@
+import { particula } from './materia';
 import type { Habilidade } from '../../../combat/habilidades';
 import type { TexturaRica } from '../texturas';
 import type { P } from '../cena';
@@ -36,6 +37,8 @@ export function identidade(h: Habilidade): Identidade | undefined {
   }
   if (v?.estilhacos) return { rastro: 'estilhaco' };
   if (v?.cravarMs) return { rastro: 'prisma' };
+  if (h.id === 'projetil_raio') return { ponta: 'dardo', rastro: 'pena' };
+  if (h.id === 'raio_em_cadeia') return { ponta: 'runa2', rastro: 'orbital' };
   if (h.id === 'flecha_de_vento') return { rastro: 'onda_som' };
   if (h.id === 'flecha_arcana') return { rastro: 'runa2' };
   if (h.id === 'flecha_perfurante') return { ponta: 'lamina' };
@@ -72,6 +75,18 @@ export function esteira(p: Tela, f: Forma, pontos: readonly P[], ang: number, fa
   const forma = f.visual?.figura;
   const lado = ang + Math.PI / 2;
   const cauda = f.identidade?.rastro;
+  // O míssil carrega um núcleo rúnico entre dois satélites da mesma matéria.
+  // A descarga só une os satélites quando a runa vigente é elétrica.
+  if (cauda === 'orbital') {
+    const angulo = simples ? ang : fase * 2;
+    p.desenhar('orbital', b.x, b.y, { sx: 1.6, rot: angulo, cor, alpha: 0.86 });
+    for (const sentido of [-1, 1]) {
+      const satelite = polar(b, angulo, 21 * sentido, 0.75);
+      p.desenhar(particula(f), satelite.x, satelite.y, { sx: 0.79, rot: angulo, cor: luz });
+      if (!simples) p.esticar(f.visual?.tinta === 'raio' ? 'voltaico' : 'cauda', a, satelite, 18, { cor });
+    }
+    return;
+  }
   if (cauda) for (const s of [-1, 1]) {
     const no = polar(polar(b, ang, -16), lado, 6 * s);
     p.desenhar(cauda, no.x, no.y, { sx: 0.51, rot: ang + s * 0.48, cor: luz, aditivo: true });

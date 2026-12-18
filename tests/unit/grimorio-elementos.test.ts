@@ -6,6 +6,7 @@ import { levaRuna } from '../../src/combat/encaixe-runa';
 import { PONTAS_ELEMENTAIS } from '../../src/progression/vinculo';
 import { Pincel, type NomeTextura } from '../../src/render/vfx/pincel';
 import { acabamento } from '../../src/render/vfx/grimorio/acabamento';
+import { voo } from '../../src/render/vfx/grimorio/continuos';
 import { figura } from '../../src/render/vfx/grimorio/figuras';
 import { formaDe, type Forma } from '../../src/render/vfx/grimorio/formas';
 import { pintar } from '../../src/render/vfx/grimorio/pintar';
@@ -95,6 +96,26 @@ describe('Identidade elemental no Grimório', () => {
       }
     }
     expect(coroas).toEqual(['prisao_gelo']);
+  });
+
+  it.each([true, false])('diferencia as silhuetas elétricas antes do impacto, mínimo %s', minimo => {
+    const disparar = (id: string) => {
+      const h = CONTEUDO.habilidades.get(id);
+      if (!h) throw new Error(id);
+      const pecas: NomeTextura[] = [];
+      const p: Tela = {
+        desenhar(nome) { pecas.push(nome); },
+        esticar(nome) { pecas.push(nome); },
+      };
+      voo(p, formaDe(h), [{ x: 0, y: 40 }, { x: 50, y: 40 }], 0.4, minimo);
+      expect(pecas).toContain('voltaico');
+      return pecas;
+    };
+    const raio = disparar('raio');
+    expect(raio).not.toContain('dardo');
+    expect(raio).not.toContain('orbital');
+    expect(disparar('projetil_raio')).toContain('dardo');
+    expect(disparar('raio_em_cadeia')).toContain('orbital');
   });
 
   it('distingue os desfechos de controles, cortes e ataques do mesmo elemento', () => {

@@ -1,4 +1,5 @@
 import { GESTOS } from './gestos';
+import type { PontaElemental } from '../../../progression/vinculo';
 import { identidade, type Identidade } from './identidade';
 import { arte, type Arte } from './arte';
 // As sete escolhas descrevem o que desenhar, não são instruções para resolver o golpe.
@@ -92,6 +93,15 @@ function misturar(h: Habilidade): Forma {
   };
 }
 
+/** Tanto a chave da skill quanto o movimento de classe podem carregar a matéria. */
+export function comMateria(f: Forma, elemento: PontaElemental): Forma {
+  if (!f.visual) return f;
+  const troca = f.visual.tinta !== elemento;
+  const visual = { ...f.visual, tinta: elemento };
+  if (troca || elemento === 'raio') delete visual.reflexo;
+  return { ...f, textura: troca ? MATERIA[elemento] : f.textura, visual };
+}
+
 const cache = new WeakMap<Habilidade, Forma>();
 
 /** A receita veste a trajetória física. O voo é amostrado em pontoEm. */
@@ -124,12 +134,7 @@ export function formaDe(h: Habilidade): Forma {
   // O elemento compilado governa o corpo, o rastro e a resolução.
   // O visual de uma fusão já inclui os ingredientes da liga.
   const elemento = h.runa ?? h.elemento;
-  if (elemento && forma.visual && !h.fenomeno) {
-    const troca = forma.visual.tinta !== elemento;
-    forma = { ...forma, textura: troca ? MATERIA[elemento] : forma.textura,
-      visual: { ...forma.visual, tinta: elemento } };
-    if (forma.visual && (troca || elemento === 'raio')) delete forma.visual.reflexo;
-  }
+  if (elemento && !h.fenomeno) forma = comMateria(forma, elemento);
   if (h.id === 'redemoinho') forma = { ...forma, giro: true };
   if (h.id === 'prisao_gelo') forma = { ...forma, tumulo: true };
   const gesto = GESTOS[h.id];

@@ -41,7 +41,15 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
   if (f.visual?.tinta === 'raio') {
     const inicio = pontos[0] ?? a;
     descarga(p, inicio, b, fase / TAU, 1, simples);
-    if (f.origem === 'ceu' && f.cadencia === 'salva') {
+    if (f.identidade?.ponta === 'dardo') {
+      // A haste condutora e duas aletas deixam a ponta legível contra a descarga.
+      const base = polar(b, ang, -30);
+      p.esticar('feixe', base, b, 12, { cor: luz });
+      for (const l of [-1, 1]) {
+        const aleta = polar(base, ang + Math.PI / 2, l * 11);
+        p.esticar('cauda', aleta, b, 9, { cor });
+      }
+    } else if (f.origem === 'ceu' && f.cadencia === 'salva') {
       // Cada projétil da tempestade leva uma frente de nuvens e faíscas.
       p.desenhar('fumaca1', inicio.x, inicio.y, { sx: 2.6, sy: 1.1, cor: 0x473835, alpha: 0.88 });
       for (const lado of [-1, 1]) descarga(p, soma(inicio, lado * 19, 0), b, fase / TAU, 0.88, true);
