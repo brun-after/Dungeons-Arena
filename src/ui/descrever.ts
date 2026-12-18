@@ -1,3 +1,7 @@
+import { TATICAS } from '../combat/taticas-comuns';
+import { DONS } from '../combat/fusao/dons';
+import { ritmoDoCanal } from '../combat/entrega/cadencias';
+import { BALANCE_PADRAO } from '../core/contexto';
 import { historiaDoFenomeno } from '../combat/fusao/fenomenos';
 // Descrições geradas a partir das peças (D-057, D-059). Marco 14 (14/10/2026).
 // Habilidades, efeitos, caminhos, passivas e livros se descrevem sozinhos pelo que são — forma, alcance, dano,
@@ -54,6 +58,7 @@ const media = (formula: string) => {
 };
 
 function linhaDaForma(h: Habilidade): string {
+  if (h.id === 'fragmentos_fogo') return `Ponto fixo · alcance ${h.alcanceCelulas} · três quedas em área de 3×3`;
   if (h.politicaAlvo === 'aliado') return t('desc.forma.aliado', { alcance: h.alcanceCelulas });
   if (h.politicaAlvo === 'aliados') return t('desc.forma.aliados', { raio: h.raioArea });
   if (h.politicaAlvo === 'celula' && h.politicaImpacto === 'proprio') return t('desc.forma.celula', { alcance: h.alcanceCelulas });
@@ -93,16 +98,33 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     if (o.rankMax !== undefined) linhas.push(t('desc.rank', { rank: h.rank, max: o.rankMax }));
     return linhas;
   }
+  const tatica = TATICAS.get(h.id);
+  if (tatica) linhas.push(tatica.uso);
   linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
   const mult = h.multDano * (1 + (o.perfilDanoPct ?? 0) / 100);
   if (h.formulaDano !== null) linhas.push(t('desc.dano', { formula: h.formulaDano, media: numero(media(h.formulaDano) * mult) }));
   if (h.formulaCura !== null) linhas.push(t('desc.cura', { formula: h.formulaCura, media: numero(media(h.formulaCura) * h.multCura) }));
   if (h.elemento) linhas.push(t('desc.elemento', { nome: nomeDoElemento(h.elemento) }));
-  for (const ef of h.efeitos) linhas.push(descreverEfeito(ef));
+  for (const ef of h.efeitos) {
+    if (ef.tipo === 'campo_veneno' && ef.interno) {
+      const onde = h.id === 'muro_fogo' ? 'Na entrada em cada trecho' : 'A cada segundo em um raio de 1 célula';
+      linhas.push(`${onde} durante ${segundos(ef.duracaoMs)} s · ${descreverEfeito(ef.interno)}`);
+    } else if (ef.tipo === 'muralha_pedra' && (h.id === 'muro_gelo' || h.id === 'muro_sagrado')) {
+      const material = h.id === 'muro_gelo' ? 'gelo' : 'luz';
+      linhas.push(`Ergue até três segmentos de ${material} por ${segundos(ef.duracaoMs)} s onde há espaço`);
+    } else linhas.push(descreverEfeito(ef));
+  }
   if (h.perfura) linhas.push(t('desc.perfura'));
   if (h.saltos) linhas.push(t('desc.saltos', { n: h.saltos.quantidade, pct: h.saltos.pct }));
   const custos = [h.custoRecurso > 0 ? t('desc.custo', { mana: h.custoRecurso }) : '', h.custoVida > 0 ? t('desc.custoVida', { vida: h.custoVida }) : ''].filter((x) => x !== '');
   linhas.push(custos.length > 0 ? custos.join(' · ') : t('desc.semCusto'));
+  const ritmo = !h.fenomeno && ritmoDoCanal(h, BALANCE_PADRAO.entrega);
+  if (ritmo) {
+    const total = h.custoRecurso + (ritmo.quantidade - 1) * ritmo.custo;
+    linhas.push(`${ritmo.quantidade} pulsos em ${segundos(h.entrega?.duracaoMs ?? 0)} s · +${ritmo.custo} de mana por pulso após o primeiro · ${total} no total antes de descontos.`);
+    if (ritmo.partes) linhas.push('Parcelas da rolagem base em % · ' + ritmo.partes.join(' / '));
+  }
+  if (tatica) linhas.push('Quando doa em uma fusão comum — ' + DONS[tatica.dom].texto);
   linhas.push(t(`desc.mobilidade.${h.mobilidade}`));
   linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj: segundos(h.conjuracaoMs), recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj: segundos(h.conjuracaoMs) }));
   // 07/11/2026 (D-136): cargas, o círculo no ar e a lança dos mortos.

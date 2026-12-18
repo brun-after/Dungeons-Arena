@@ -1,4 +1,4 @@
-// D-173 (14/11/2026): o desenho dos 17 combos de papel e dos 30 combos assinados das classes (data/combos-papel.json).
+// D-173. Gestos dos combos de papel e dos combos assinados em data/combos-papel.json.
 // O combo de papel desenha a troca de função (o controle que vira dano, a defesa que vira revide); o assinado desenha
 // a frase da classe (o Moedor puxa para o giro; a Órbita deixa o orbe pulsando sobre o círculo; a Pinça fecha as duas
 // garras). Antes, o combo só subia como texto.
@@ -46,6 +46,9 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
   /** Ritmo: dois rastros seguidos, o segundo mais longo. */
   ritmo: (c, g) => { const quem = g.de ?? g.em; for (let i = 0; i < 2; i++) tween(c, { textura: 'arco_golpe', de: quem, para: g.em, s: [0.6, 1.2 + i * 0.4], a: [0.8, 0], cor: 0xe8f4ff, aditivo: true, ms: 260, atrasoMs: i * 120 }); },
   /** Provocação: o olho da fúria abre atrás da guarda e puxa os olhares. */
+  resgate: (c, g) => { feixe(c, g.de ?? g.em, g.em, 0xfff4ca, 0.6, 340); subir(c, g.em, 'cintilar', 0xffefbb, 4, 1.1, 580, 0.6); },
+  retirada_coberta: (c, g) => { fechar(c, g.de ?? g.em, 'rocha', 0xbdaa8a, 5, 1, 390, 0.6); },
+  passo_de_flanco: (c, g) => { orbitar(c, () => g.de ?? g.em, 'pena', 0x9cd7cc, { n: 2, raio: 0.6, ms: 550, voltas: 1, tamanho: 0.5, aditivo: false }); },
   provocacao: (c, g) => { const quem = g.de ?? g.em; tween(c, { textura: 'olho', de: acima(quem, 1.2), s: [0.3, 1.2], sy: [0.05, 1], a: [1, 0], cor: 0xff5a3a, aditivo: true, ms: 700, curva: elastica }); ondaDeChoque(c, quem, 0xff5a3a, 1.8, 420, 'onda_som', false); },
 
   // ===================== Guerreiro.

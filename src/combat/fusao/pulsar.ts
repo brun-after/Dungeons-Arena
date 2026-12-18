@@ -22,6 +22,7 @@ import { quebrarEm } from '../quebraveis';
 import { construirEfeito } from '../registro-efeitos';
 import { saltar } from '../saltos';
 import { tiroLivre } from '../linha-de-tiro';
+import { domDe } from './dons';
 import { celulasDoFenomeno } from './figura';
 import type { Fenomeno } from './fenomenos';
 
@@ -58,6 +59,7 @@ export function iniciarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: En
   for (const ef of h.efeitos) if (ef.em === 'conjurador') aplicarEfeito(st, ctx, ator, ef, ator, em, saida);
   const entrega = h.entrega;
   const cadencia = entrega?.cadencia;
+  const dom = domDe(f.dom);
   const intervaloMs = cadencia === 'salva' ? ctx.balance.entrega.salva.intervaloMs
     : cadencia === 'rajada' ? ctx.balance.entrega.rajada.intervaloMs : r.pulsoMs;
   const pulsosMaterial = entrega?.cadencia === 'salva' ? entrega.quantidade
@@ -65,7 +67,7 @@ export function iniciarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: En
     : entrega?.permanencia === 'pulsa' || entrega?.origem === 'circulos_atras' ? 2 : entrega?.corpo === 'graos' ? 3 : 1;
   const pulso: PulsoAlquimico = {
     fonte: base.fonte, geracao: ator.geracao, inicio: st.tick, indice: 0, raio: h.raioArea + (f.eco === 'passo' && f.ancora === 'travessia' && chegada ? 1 : 0),
-    alcance, total: Math.max(f.figuras.length, pulsosMaterial, f.operacao === 'bastiao' ? chebyshev(de, em) : 1), intervalo: Math.max(1, ticksDe(intervaloMs)), chegada,
+    alcance, total: Math.max(f.figuras.length, dom?.pulsos ?? 1, pulsosMaterial, f.operacao === 'bastiao' ? chebyshev(de, em) : 1), intervalo: Math.max(1, ticksDe(dom?.intervaloMs ?? intervaloMs)), chegada,
   };
   const presa = alvo ?? (f.ancora === 'presa' ? presaPerto(st, ctx, ator, mira, h.raioArea) : undefined);
   const aviso = f.traco === 'queda' ? ticksDe(ctx.balance.entrega.ceu.quedaMs) : 0;
@@ -85,6 +87,11 @@ function centroDoPulso(st: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, f
   const mira = { x: fase.x, y: fase.y };
   const raio = ctx.balance.alquimia.fenomeno.raioBusca;
   if (f.operacao === 'bastiao') return bresenham({ x: fase.origemX ?? ator.x, y: fase.origemY ?? ator.y }, mira)[p.indice] ?? mira;
+  if (f.dom === 'perseguir' && p.indice > 0) {
+    const proximo = presaPerto(st, ctx, ator, mira, Math.min(2, raio));
+    if (proximo && tiroLivre(st, ctx, mira, proximo)) return celulaOcupada(proximo);
+    return mira;
+  }
   switch (f.ancora) {
     case 'corpo': return celulaOcupada(ator);
     case 'caça': {
@@ -156,16 +163,23 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   } else if (f.operacao === 'enxerto') atingidos = atingidos.filter(e => e === preso);
   const impacto = { acaoId: fase.acaoId, fonte, hab: hostil, mira: centro };
   let ceifado = 0;
+  let primeiroFerido: Entidade | undefined;
   atingidos.forEach((e, indice) => {
     const hp = e.hp;
     const detona = f.traco === 'detonacao' && e.efeitos.some(ef => ef.tipo === 'marcado' && ef.ateTick > st.tick);
     const golpe = detona ? { ...impacto, fonte: { ...fonte, multDano: fonte.multDano * (1 + r.detonacaoPct / 100) } } : impacto;
     aplicarImpacto(st, ctx, e, { ...golpe, indice, secundario: indice > 0 }, saida);
+    if (e.hp < hp && vivo(e)) primeiroFerido ??= e;
     ceifado += Math.max(0, hp - e.hp);
   });
+  const presente = ultimo ? domDe(f.dom)?.efeito : undefined;
+  const destino = presente?.em === 'conjurador' ? ator : primeiroFerido;
+  if (destino && presente && vivo(destino)) {
+    aplicarEfeito(st, ctx, destino, presente, { id: ator.id, x: ator.x, y: ator.y, habilidadeId: h.id, acaoId: fase.acaoId }, centro, saida);
+  }
   if (hostil.formulaDano) quebrarEm(st, ctx, celulas, ator, saida);
   if (atingidos[0] && h.saltos) saltar(st, ctx, ator, hostil, atingidos[0], h.saltos.quantidade, impacto, atingidos.map(e => e.id), saida);
-  if (ceifado > 0 && (f.efeito === 'roubo_de_vida' || f.eco === 'espirito' || f.traco === 'sifao' || f.operacao === 'enxerto') && vivo(ator)) {
+  if (ceifado > 0 && (f.dom === 'dreno' || f.efeito === 'roubo_de_vida' || f.eco === 'espirito' || f.traco === 'sifao' || f.operacao === 'enxerto') && vivo(ator)) {
     const fontes = f.eco === 'espirito' && (f.efeito === 'roubo_de_vida' || f.traco === 'sifao' || f.operacao === 'enxerto') ? 2 : 1;
     aplicarEfeito(st, ctx, ator, construirEfeito('cura', { valor: Math.max(1, Math.round(ceifado * fontes * r.sifaoPct / 100)) }), ator, null, saida);
   }
@@ -194,7 +208,7 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   }
   if (!ultimo && !parou) {
     (st.fases ??= []).push({ ...fase, tick: st.tick + p.intervalo, pulso: { ...p, indice: p.indice + 1 } });
-  } else if (f.eco === 'terreno' || f.traco === 'sulco' || h.entrega?.marca === 'chao' || h.entrega?.marca === 'trilha') {
+  } else if (f.dom === 'sulco' || f.eco === 'terreno' || f.traco === 'sulco' || h.entrega?.marca === 'chao' || h.entrega?.marca === 'trilha') {
     const chao = h.entrega?.marca === 'trilha' ? bresenham(de, centro) : celulas;
     gravarChao(st, ctx, ator, h, fonte, chao, atingidos.map(e => e.id));
   }

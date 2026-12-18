@@ -2,7 +2,6 @@
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
 import { arte, type Arte } from './arte';
 import type { Forma } from './formas';
-
 function receita(
   origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
   marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],
@@ -61,7 +60,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   explosao_psiquico: receita('mao', 'espiral', 'golpe', 'nenhuma', 'erupcao', 'ida', 'medio', 'olho', arte('area', 'psiquico')),
   explosao_sagrado: receita('sob_alvo', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'clarao', arte('pilar', 'sagrado')),
   explosao_fisico: receita('chao', 'parabola', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'lamina', arte('area', 'fisico')),
-  feixe_fogo: receita('circulos_frente', 'reta', 'rajada', 'nenhuma', 'nenhuma', 'ida', 'graos', 'brasa', arte('linha', 'fogo', undefined, 'sinal')),
+  feixe_fogo: receita('mao', 'reta', 'rajada', 'nenhuma', 'nenhuma', 'ida', 'graos', 'brasa', arte('linha', 'fogo', undefined, 'sinal')),
   feixe_gelo: receita('mao', 'reta', 'feixe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'gelo', arte('linha', 'gelo', undefined, 'sinal')),
   feixe_raio: receita('circulos_frente', 'reta', 'feixe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('linha', 'raio', undefined, 'sinal')),
   feixe_sagrado: receita('circulos_atras', 'reta', 'feixe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'clarao', arte('linha', 'sagrado', undefined, 'sinal')),
@@ -96,7 +95,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   prisao_trevas: receita('mao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'elo', arte('prisao', 'trevas')),
   prisao_psiquico: receita('mao', 'orbita', 'golpe', 'nenhuma', 'gira', 'ida', 'grande', 'olho', arte('prisao', 'psiquico')),
   muro_terra: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'rocha', arte('parede', 'terra')),
-  muro_fogo: receita('sob_alvo', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'medio', 'brasa', arte('anel', 'fogo')),
+  muro_fogo: receita('sob_alvo', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'medio', 'brasa', arte('parede', 'fogo')),
   muro_gelo: receita('chao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'gelo', arte('parede', 'gelo')),
   muro_sagrado: receita('circulos_frente', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'clarao', arte('parede', 'sagrado', undefined, 'cura')),
   escudo_terra: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'rocha', arte('casca', 'terra'), true),
@@ -138,8 +137,8 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   postura_raio: receita('circulos_atras', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'cintilar', arte('casca', 'raio')),
   postura_trevas: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'alma', arte('casca', 'trevas'), true),
   postura_sagrado: receita('circulos_atras', 'convergente', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'asa', arte('casca', 'sagrado', undefined, 'cura', 'asas')),
-  fragmentos_fogo: receita('ceu', 'reta', 'salva', 'chao', 'nenhuma', 'ida', 'medio', 'brasa', arte('ponta', 'fogo')),
-  fragmentos_gelo: receita('circulos_frente', 'reta', 'rajada', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gelo', arte('linha', 'gelo', undefined, 'sinal')),
+  fragmentos_fogo: receita('ceu', 'reta', 'salva', 'nenhuma', 'nenhuma', 'ida', 'medio', 'brasa', arte('ponta', 'fogo')),
+  fragmentos_gelo: receita('mao', 'perseguicao', 'rajada', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gelo', arte('linha', 'gelo', undefined, 'sinal')),
   fragmentos_veneno: receita('circulos_atras', 'caotica', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'gota_viva', arte('ponta', 'veneno', undefined, 'sinal')),
   fragmentos_fisico: receita('mao', 'orbita', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'arco_golpe', arte('anel', 'fisico')),
   fragmentos_vento: receita('circulos_atras', 'orbita', 'salva', 'nenhuma', 'nenhuma', 'ida', 'medio', 'pena', arte('ponta', 'vento')),
@@ -794,5 +793,8 @@ export const COMBOS: Readonly<Partial<Record<string, Forma>>> = {
   presa_entregue: receita('sob_alvo', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'rocha', arte('bicho', 'terra', 'gelo', 'olho', 'sinal')),
   cerco: receita('sob_alvo', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'gelo', arte('prisao', 'gelo', 'terra', 'espiral', 'elo', 'onda'), true),
   ritmo: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('linha', 'raio', undefined, 'sinal', 'salto')),
+  resgate: receita('mao', 'reta', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'clarao', arte('linha', 'sagrado')),
+  retirada_coberta: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rocha', arte('casca', 'terra'), true),
+  passo_de_flanco: receita('mao', 'convergente', 'golpe', 'trilha', 'nenhuma', 'ida', 'medio', 'pena', arte('linha', 'vento')),
   provocacao: receita('sob_alvo', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'gelo', arte('prisao', 'gelo', 'sagrado', 'olho', 'guarda'), true),
 };

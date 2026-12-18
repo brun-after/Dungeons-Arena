@@ -1,12 +1,15 @@
+import { ensaioDeCadencia } from './ensaio-cadencias';
+import { Continuos } from './render/vfx/grimorio/continuos';
 import { formatarChave } from './combat/chave-habilidade';
 import { levaRuna } from './combat/encaixe-runa';
 import { PONTAS_ELEMENTAIS, type PontaElemental } from './progression/vinculo';
+import { ritmoDoCanal } from './combat/entrega/cadencias';
 import { previaDeVoo } from './render/vfx/grimorio/previa';
 import { corDe, ficha, prepararForma, resolver as resolverForma } from './render/vfx/grimorio/cena';
 // Galeria de efeitos (marco 26, 29/10/2026, D-124): ?galeria=efeitos[&visao=iso]. Ferramenta para revisar as
 // assinaturas das skills sem jogar: a lista por classe (com as ultimates), as gerais, as dos inimigos e uma gerada
 // por elemento e forma; tocar numa skill solta o efeito de quem conjura (à esquerda) num boneco (à direita), na visão
-// de cima ou isométrica. "Tocar todas" percorre a lista. Não há simulação: as fases da assinatura são chamadas
+// de cima ou isométrica. "Tocar todas" percorre a lista. Fora do ensaio de cadências, as fases da assinatura são chamadas
 // direto, com as mesmas peças do jogo (partículas, pincel, marcas e deslize).
 
 import { Graphics } from 'pixi.js';
@@ -142,7 +145,15 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   if (inicial) seletor.value = inicial;
   const legenda = el('label', '', 'Runa de classe ');
   legenda.append(seletor);
-  topo.append(el('strong', '', 'Galeria de efeitos'), rotulo, botaoTodas, legenda, atual);
+  const movimento = el('select', 'galeria-percurso');
+  movimento.add(new Option('Parado', 'parado'));
+  movimento.add(new Option('Sair da marca', 'sair'));
+  movimento.add(new Option('Inverter direção', 'voltar'));
+  if (['sair', 'voltar'].includes(params.get('percurso') ?? '')) movimento.value = params.get('percurso') ?? 'parado';
+  const controle = el('label', '', 'Alvo ');
+  controle.append(movimento);
+  controle.hidden = true;
+  topo.append(el('strong', '', 'Galeria de efeitos'), rotulo, botaoTodas, legenda, controle, atual);
   const listaEl = el('div', 'galeria-grupos');
   lateral.append(topo, listaEl);
   tela.append(host, lateral);
@@ -210,6 +221,8 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const chave = formatarChave({ id: base.id, rank: base.rank, caminhos: [], mods: [], runa: { runa, faixa: 5 } });
     return resolverHabilidade(ctx, chave) ?? base;
   };
+  let simular: ((agora: number) => void) | undefined;
+  let continuos: Parameters<DiretorVfx['quadro']>[1];
   const tocar = (id: string) => {
     const h = comRuna(id);
     if (!h) return;
@@ -226,9 +239,13 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
     if (h.runa) atual.value += ' · ' + opcoes[h.runa];
     else if (seletor.value) atual.value += ' · sem encaixe';
-    boneco = { ...BONECO_INICIAL };
+    simular = undefined;
+    continuos = undefined;
+    const ensaio = ensaioDeCadencia(h, CONJURADOR, movimento.value);
+    controle.hidden = !ensaio;
+    boneco = { ...ensaio?.mira ?? BONECO_INICIAL };
     const u = ultimateDe(h.id);
-    const conjuraMs = u || postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
+    const conjuraMs = ensaio || u || postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
     const forma = formaVfx(h);
     const emSi = forma === 'proprio' || h.tipoArea === 'ao_redor';
     const c = diretor.cena();
@@ -236,8 +253,8 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const pedido = params.get('estilo');
     const estilo = u && estilosDa(u.classe).find(e => pedido === null || e.id === pedido);
     prepararForma(c, u ? { ...h, rank: rankDaGaleria } : h, conjuraMs, () => CONJURADOR, alvo, undefined, estilo?.id);
-    const resolverNo = (etapa: Habilidade) => {
-      const mira = etapa.tipoArea === 'ao_redor' || etapa.politicaImpacto === 'proprio' ? CONJURADOR : boneco;
+    const resolverNo = (etapa: Habilidade, ponto = boneco) => {
+      const mira = etapa.tipoArea === 'ao_redor' || etapa.politicaImpacto === 'proprio' ? CONJURADOR : ponto;
       const celulas = etapa.politicaImpacto === 'area' ? celulasDe(etapa, CONJURADOR, mira) : [];
       resolverForma(c, ficha(etapa), CONJURADOR, mira, corDe(etapa), etapa.raioArea, celulas, tier, etapa.politicaImpacto === 'projetil' || etapa.entrega?.cadencia === 'feixe');
     };
@@ -268,8 +285,35 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
         boneco = para;
       }
     };
+    if (ensaio) {
+      const inicio = relogio + conjuraMs;
+      const efeitos = new Continuos();
+      simular = agora => {
+        if (agora < inicio) return;
+        const passo = ensaio.avancar(agora - inicio);
+        boneco = passo.boneco;
+        for (const { ponto, tocou } of passo.impactos) {
+          resolverNo(h, ponto);
+          if (tocou) mostrarEstados();
+          if (def.camera) impacto.pedir(def.camera, agora);
+        }
+        const texto = `${h.nome} · ${passo.acertos} de ${passo.total} contatos`;
+        if (atual.value !== texto) atual.value = texto;
+        continuos = (cena, pincel) => { efeitos.quadro(cena, pincel, ensaio.estado, habilidade); };
+        if (agora - inicio >= 2500) { simular = undefined; continuos = undefined; }
+      };
+      return;
+    }
     const viagem = previaDeVoo(c, h, CONJURADOR, alvo(), conjuraMs);
-    depois(conjuraMs + viagem, () => { acerto(); return undefined; });
+    const ritmo = ritmoDoCanal(h, ctx.balance.entrega);
+    const n = h.id === 'fragmentos_fogo' ? 3 : ritmo?.quantidade ?? 1;
+    for (let i = 0; i < n; i++) {
+      depois(conjuraMs + viagem + i * (ritmo?.intervaloMs ?? 400), () => {
+        if (i === 0) acerto();
+        else resolverNo(h);
+        return undefined;
+      });
+    }
     for (const ef of h.efeitos) {
       if (ef.tipo !== 'fase' || !ef.ref) continue;
       const etapa = comRuna(ef.ref);
@@ -278,6 +322,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     }
   };
 
+  movimento.addEventListener('change', () => { if (ultima) tocar(ultima); });
   seletor.addEventListener('change', () => { if (ultima) tocar(ultima); });
   const primeiro = params.get('skill');
   if (primeiro && gs.some(g => g.ids.includes(primeiro))) tocar(primeiro);
@@ -326,7 +371,8 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       const t = agenda[i];
       if (t && agora >= t.em && t.fazer(agora) !== false) agenda.splice(i, 1);
     }
-    diretor.quadro(agora);
+    simular?.(agora);
+    diretor.quadro(agora, continuos);
     particulas.atualizar(dt);
     desenhar(agora);
   };

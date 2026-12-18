@@ -21,6 +21,10 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  /** A agulha só corrige a direção durante a primeira metade do voo. */
+  perseguirId?: string;
+  efeitosDoCombo?: EfeitoCanonico[];
+  pulso?: number;
   saltosExtrasCombo?: number;
   id: number;
   acaoId: number;
@@ -397,14 +401,14 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
     ...(estado.circulos ? { circulos: estado.circulos.map(clonarCirculo) } : {}),
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
-    ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, efeito: copiaEfeito(c.efeito) })) } : {}),
+    ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, ...(c.doses && { doses: { ...c.doses } }), efeito: copiaEfeito(c.efeito) })) } : {}),
     versao: estado.versao,
     faseId: estado.faseId,
     tick: estado.tick,
     rng: clonarRng(estado.rng),
     entidades: estado.entidades.map(clonarEntidade),
     recargas: { ...estado.recargas },
-    projeteis: estado.projeteis.map((p) => ({ ...p, atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }) })),
+    projeteis: estado.projeteis.map((p) => ({ ...p, ...(p.efeitosDoCombo && { efeitosDoCombo: p.efeitosDoCombo.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }), atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }) })),
     objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens] })),
     respawns: estado.respawns.map((r) => ({ ...r, habilidades: [...r.habilidades] })),
     rastros: estado.rastros.map((r) => ({ ...r, interno: copiaEfeito(r.interno), atingidos: [...r.atingidos] })),

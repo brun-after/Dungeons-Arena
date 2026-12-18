@@ -35,7 +35,7 @@ const ativo = (h: Habilidade, papel: Papel): Habilidade => ({ ...h, papel });
 
 describe('combos de papel (D-163)', () => {
   it('cada combo do Códex está nos dados, e toda skill tem papel', () => {
-    expect(CONTEUDO.combosDePapel.combos.size).toBe(17);
+    expect(CONTEUDO.combosDePapel.combos.size).toBe(20);
     expect(Object.keys(CONTEUDO.combosDePapel.desdobramentos)).toHaveLength(9);
     for (const d of CONTEUDO.definicoes.values()) expect(['dano', 'controle', 'cura', 'defesa', 'mobilidade', 'invocacao']).toContain(papelDe(d.base));
     expect(papelDe(hab('levante_profano'))).toBe('invocacao');

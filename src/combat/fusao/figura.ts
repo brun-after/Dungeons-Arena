@@ -20,7 +20,7 @@ export function celulasDoFenomeno(h: Habilidade, figura: Figura, de: Celula, em:
       case 'disco': return true;
     }
   });
-  if (figura === 'trilho' || h.fenomeno?.eco === 'fio' || h.fenomeno?.traco === 'filamento') pontos.push(...bresenham(de, em));
+  if (figura === 'trilho' || h.fenomeno?.eco === 'fio' || h.fenomeno?.traco === 'filamento' || h.fenomeno?.dom === 'linha') pontos.push(...bresenham(de, em));
   if (figura === 'trilho' && h.fenomeno?.eco === 'fio') {
     for (const lado of [-1, 1]) pontos.push(...bresenham({ x: de.x + lado * uy, y: de.y - lado * ux }, { x: em.x + lado * uy, y: em.y - lado * ux }));
   }

@@ -71,6 +71,7 @@ export function lancarProjetil(
       donoId: ator.id,
       equipeDono: ator.equipe,
       habilidadeId: hab.id,
+    ...(hab.efeitosDoCombo && { efeitosDoCombo: hab.efeitosDoCombo }),
       chave: hab.chave,
       x: origem.x,
       y: origem.y,
@@ -122,6 +123,20 @@ function quebrouNoCaminho(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projeti
   return true;
 }
 
+/** Corrige até 150 graus/s na primeira metade, sem ganhar alcance nem trocar de presa. */
+function conduzirAgulha(estado: EstadoJogo, p: Projetil, dtMs: number): void {
+  if (!p.perseguirId || !p.rota || (p.t ?? 0) >= 0.5) return;
+  const alvo = buscarEntidade(estado, p.perseguirId);
+  if (!alvo || !vivo(alvo) || alvo.invisivelAteTick > estado.tick) return;
+  const dx = alvo.px - p.x, dy = alvo.py - p.y;
+  const angulo = Math.atan2(p.dirX * dy - p.dirY * dx, p.dirX * dx + p.dirY * dy);
+  const ms = Math.min(dtMs, (p.restante - p.rota.comp / 2) * 1000 / p.velocidade);
+  const max = Math.max(0, ms * Math.PI / 1200);
+  const a = Math.atan2(p.dirY, p.dirX) + Math.max(-max, Math.min(max, angulo));
+  p.dirX = Math.cos(a);
+  p.dirY = Math.sin(a);
+}
+
 export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number): void {
   const restantes: Projetil[] = [];
   // Os criados no meio do passo (ricochetes, o irmão do divisor, os estilhaços) entram no fim e andam no mesmo tick.
@@ -129,7 +144,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     let distancia = (p.velocidade * dtMs) / 1000;
     let interceptacao: { interceptadoPor: string; defesa?: string } | undefined;
     let fim: 'acertou' | 'parede' | 'expirou' | null = null;
-    const resolvida = resolverHabilidade(ctx, p.chave);
+    const original = resolverHabilidade(ctx, p.chave);
+    const resolvida = original && p.efeitosDoCombo ? { ...original, efeitos: p.efeitosDoCombo } : original;
     const base = resolvida && p.magico ? { ...resolvida, tipoAtaque: 'magico' as const } : resolvida;
     const comSaltos = base && p.saltosExtrasCombo ? { ...base, saltos: { quantidade: (base.saltos?.quantidade ?? 0) + p.saltosExtrasCombo, raio: base.saltos?.raio ?? 3, pct: base.saltos?.pct ?? 60 } } : base;
     // 29/11/2026: o tiro de uma emissão da fusão anda e impacta pela forma dela, não pela principal da skill.
@@ -146,6 +162,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       restantes.push(p);
       continue;
     }
+    if (p.perseguirId) conduzirAgulha(estado, p, dtMs);
     if (p.perm) fim = 'expirou';
     if (p.var?.fase === 'orbita' && orbitar(estado, ctx, p, hab, saida) === 'fim') fim = 'expirou';
     let ultimoPasso = 0;

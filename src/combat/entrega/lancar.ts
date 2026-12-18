@@ -12,6 +12,7 @@ import { celulaOcupada, chebyshev } from '../geometria';
 import { aplicarImpacto, type Impacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { impactoEmArea } from '../impacto-area';
+import { espacarSalva } from './cadencias';
 import { iniciarCanal } from './canal';
 import { deixarNoChao } from './no-alvo';
 import { marcarPortadores, portaContato } from './portador';
@@ -101,6 +102,7 @@ export function lancarEntrega(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     return true;
   }
   const plano = planejarTiros(e, r, de, hab.politicaImpacto === 'area' ? mira : destino, base.acaoId, hab.politicaImpacto === 'area' ? hab.raioArea : 0);
+  espacarSalva(hab.id, plano);
   const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida));
   ligarPares(criados, plano);
   marcarPortadores(criados, hab, comAlvo);

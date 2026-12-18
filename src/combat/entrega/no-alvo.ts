@@ -26,6 +26,13 @@ import { direcaoEm, pontoEm } from './rota';
 
 /** Anda `passo` células na rota (a posição, a direção do voo e o que ainda falta). */
 export function andarNaRota(p: Projetil, passo: number): void {
+  if (p.perseguirId) {
+    p.x += p.dirX * passo;
+    p.y += p.dirY * passo;
+    p.restante -= passo;
+    p.t = 1 - p.restante / Math.max(1e-6, p.rota?.comp ?? 1);
+    return;
+  }
   const r = p.rota;
   if (!r) return;
   const t = Math.min(1, (p.t ?? 0) + passo / Math.max(1e-6, r.comp));
@@ -100,6 +107,7 @@ export function trilhar(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil,
   if (cx === p.trilhaX && cy === p.trilhaY) return;
   p.trilhaX = cx;
   p.trilhaY = cy;
+  if (hab.id === 'rastro_fogo' && estado.rastros.some(x => x.donoId === p.donoId && x.habilidadeId === hab.id && x.x === cx && x.y === cy && x.ateTick > estado.tick)) return;
   const r = ctx.balance.entrega.trilha;
   const valor = Math.max(1, Math.round((golpeMedio(p, hab) * r.pctDoGolpe) / 100));
   estado.rastros.push({ x: cx, y: cy, donoId: p.donoId, equipeDono: p.equipeDono, habilidadeId: hab.id, tipo: 'rastro_dano', valor, interno: null, ateTick: estado.tick + ticksDe(r.duracaoMs), atingidos: [] });

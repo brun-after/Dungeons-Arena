@@ -332,7 +332,10 @@ export function iniciarAcao(
   const viagem =
     hab.politicaImpacto === 'projetil' ? ticksDe((Math.hypot(mira.x - origem.x, mira.y - origem.y) / hab.velocidadeProjetil) * 1000) : 0;
   if (ehBasico(ator, hab.id)) ator.ultimoBasicoTick = estado.tick;
-  const alvoId = hab.politicaImpacto === 'area' ? null : (alvo?.id ?? null);
+  // Áreas fixam a mira. Canais dirigidos mantêm o alvo para recalcular cada pulso.
+  const canal = hab.entrega?.cadencia === 'feixe' || hab.entrega?.cadencia === 'rajada';
+  const fixa = hab.id === 'fragmentos_fogo' || (hab.politicaImpacto === 'area' && !(canal && hab.politicaAlvo === 'hostil'));
+  const alvoId = fixa ? null : (alvo?.id ?? null);
   ator.acao = {
     ...(preparaGiro(ator, hab) && { preparaGiro: true }),
     acaoId: novoId(estado),
@@ -572,7 +575,7 @@ function lancar(
     // D-125: quem avança sobre um alvo vai até onde ele está agora (ele pode ter andado durante a conjuração).
     // Marco 40 (13/11/2026, D-161): o retorno de quem conjura guarda a célula de partida (a Investida do Duelista).
     else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: partida.x, y: partida.y }, mira, saida);
-    else aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
+    else aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }), ...(REGISTRO_EFEITOS[ef.tipo].fluxo === 'invocar' && { invocadora: hab }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
   }
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {
@@ -604,6 +607,9 @@ function lancar(
   }
   // Marco 49 (21/11/2026, D-194): a entrega em sete eixos (combat/entrega/) assume o lançamento.
   if (hab.id === 'chuva_de_flechas') base.fonte = { ...fonte, multDano: fonte.multDano * forcaDaChuva(partida, mira, alcance) };
+  if (hab.id === 'rastro_fogo') {
+    aplicarEfeito(estado, ctx, ator, construirEfeito('rastro_dano', { valor: 3, duracaoMs: 3500 }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
+  }
   if (hab.entrega && lancarEntrega(estado, ctx, ator, hab, base, partida, alvo, mira, saida)) return;
   switch (hab.politicaImpacto) {
     case 'proprio':
