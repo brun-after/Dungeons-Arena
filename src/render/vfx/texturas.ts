@@ -1,3 +1,4 @@
+import { ESTAMPAS } from './grimorio/atlas';
 // Atlas rico de efeitos (marco 26, 29/10/2026, D-124). As texturas do atlas antigo são carimbos planos de Graphics;
 // estas são pintadas uma vez num canvas 2D, com gradiente, sombreado e ruído, em células de 64 px (vistas como 32 px
 // de mundo, a mesma escala das antigas). Tudo em tons de cinza: a cor vem do tingimento da partícula ou da peça.
@@ -27,6 +28,7 @@ export const TEXTURAS_RICAS = [
   'runa_guerreiro', 'runa_mago', 'runa_arqueiro', 'runa_necromante', 'runa_aventureiro',
   // Marco 60 (05/12/2026, D-215): o Alquimista: a runa, o frasco, o caco de vidro, o círculo de transmutação e a fatia do aro.
   'runa_alquimista', 'frasco', 'caco', 'circulo_alquimico', 'fatia_aro',
+  ...ESTAMPAS,
 ] as const;
 export type TexturaRica = (typeof TEXTURAS_RICAS)[number];
 
@@ -83,6 +85,7 @@ export function pintarAtlasRico(): HTMLCanvasElement | null {
  */
 export const LADO_HD = 256;
 export const TEXTURAS_HD: readonly TexturaRica[] = [
+  'glifo', 'anteparo', 'arco_luz', 'orla',
   'circulo_runico', 'circulo_alquimico',
   'runa_guerreiro', 'runa_mago', 'runa_arqueiro', 'runa_necromante', 'runa_aventureiro', 'runa_alquimista',
 ];

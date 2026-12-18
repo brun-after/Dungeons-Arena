@@ -21,6 +21,8 @@ import { desenharEstadosDoBestiario } from './estados-bestiario';
 import { visualDe } from './visual-habilidade';
 
 interface Opcoes {
+  /** Com diretor, os projéteis e canais pertencem ao Grimório. */
+  vooNoGrimorio?: boolean;
   chao: Container;
   ar: Container;
   particulas: SistemaParticulas;
@@ -74,8 +76,10 @@ export class EntregaNaTela {
     const chao = (e: Entidade) => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); };
     desenharEstadosDoBestiario(this.ar, estado, chao, visivel, this.o.reduzido() ? 0 : agoraMs);
     desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel, chao);
-    for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
-    for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);
+    if (!this.o.vooNoGrimorio) {
+      for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
+      for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);
+    }
     // 21/11/2026: o chão da entrega com a matéria do elemento (cristais, brasa, bolhas), não um clarão chapado.
     const vivos = new Set<number>();
     for (const s of estado.solos ?? []) {

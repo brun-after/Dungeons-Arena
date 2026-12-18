@@ -77,6 +77,7 @@ export class CamadaTelegrafia {
     private readonly areaExata: () => boolean = () => false,
     /** Marco 11A: com partículas (qualidade acima do mínimo), a forma do ataque é toda partícula. */
     private readonly particulas: SistemaParticulas | null = null,
+    private readonly vooNoGrimorio = false,
   ) {
     camadaChao.addChild(this.chao);
     camadaVoo.addChild(this.voo);
@@ -220,6 +221,7 @@ export class CamadaTelegrafia {
       for (const id of this.voosDeFrasco.keys()) if (!noAr.has(id)) this.voosDeFrasco.delete(id);
     }
     for (const id of this.ultimaEmissao.keys()) if (!vistas.has(id)) this.ultimaEmissao.delete(id);
+    if (this.vooNoGrimorio) return;
     const proj = this.projecao();
     // No isométrico o projétil voa um pouco acima do chão (na altura do peito).
     const altura = proj.visao === 'iso' ? CELULA_PX * 0.45 : 0;

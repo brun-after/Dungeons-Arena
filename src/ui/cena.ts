@@ -276,7 +276,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     armaBranca: (e, tick) => fracaoMira(ctx, e, tick) === 1,
   });
   // Marco 31 (D-130): a telegrafia acima do escuro (a área do golpe inimigo se lê mesmo fora da luz).
-  const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas);
+  const telegrafia = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => aparencia.areaExata, ap.particulas, true);
   if (com3d) await proximaEtapa();
   await Promise.all([carregarTexturasDeIcones([...new Set([...ctx.conteudo.itens.values()].map((i) => i.icone)), 'pergaminho'], 'item'), o.tileset ? null : modelos3d.carregar(), c3d ? null : precarregarDescidas(fase)]);
   const objetos = new CamadaObjetos(

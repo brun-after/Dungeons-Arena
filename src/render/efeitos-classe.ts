@@ -1,5 +1,5 @@
 // Efeitos visuais do marco 24 (25/10/2026, D-094/D-095), separados de efeitos-habilidade.ts. Só leem eventos e estado:
-// - a ultimate: a explosão de luz e o eco em volta de quem lança, a matéria do elemento dela e o tremor forte;
+// - a ultimate: o tremor forte acompanha o lançamento do Grimório;
 // - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, carmesim no Frenesi), a pausa de impacto
 //   de ~50 ms nos golpes de classe e críticos (só no desenho: a simulação não para), as rachaduras incandescentes do
 //   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo;
@@ -19,7 +19,6 @@ import { corDaFuria, corDaVertente, presetDeImpacto } from './materiais';
 import type { SistemaParticulas } from './particulas';
 import { PRESETS_ELEMENTOS } from './presets-elementos';
 import type { TransformacaoVisual } from './transformacao-elemental';
-import { visualDe } from './visual-habilidade';
 
 const INTERVALO_FRENESI_MS = 76;
 const INTERVALO_FURIA_MS = 380;
@@ -68,10 +67,6 @@ export class EfeitosDeClasse {
     bus.on('ultimateUsada', (ev) => {
       const onde = pos(ev.id);
       if (!onde) return;
-      const h = this.o.habilidades(ev.ultimateId);
-      const cor = h ? visualDe(h).cor : 0xfff3c4;
-      p.emitir('ultimate', onde.x, onde.y, cor);
-      p.emitir('ultimate_eco', onde.x, onde.y, cor);
       this.o.impacto.pedir('ultimate', agora());
     });
     bus.on('impacto', (ev) => {

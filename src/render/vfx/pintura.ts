@@ -1,3 +1,4 @@
+import { estampar } from './grimorio/atlas';
 // Pintura das texturas ricas (marco 26, 29/10/2026, D-124): cada desenho do atlas de vfx/texturas.ts, em canvas 2D com
 // gradiente, sombreado e ruído. Tudo em tons de cinza (a cor vem do tingimento). Separado da lista para caber no limite
 // de linhas por arquivo.
@@ -298,6 +299,6 @@ export function desenharTextura(g: C2D, nome: TexturaRica): void {
     case 'fatia_aro':
       { fatiaDoAro(g); return; }
     default:
-      return;
+      estampar(g, nome);
   }
 }

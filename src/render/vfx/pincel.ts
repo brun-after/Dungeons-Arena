@@ -125,8 +125,10 @@ export class Animacoes {
     this.vivas.push({ a, inicio: agoraMs + (a.atrasoMs ?? 0) });
   }
 
-  quadro(agoraMs: number): void {
+  quadro(agoraMs: number, antes?: () => void): void {
     this.pincel.comecar();
+    // Os projéteis e canais ativos têm prioridade sobre as faíscas de impactos passados.
+    antes?.();
     for (let i = 0; i < this.vivas.length; i++) {
       const v = this.vivas[i];
       if (!v) continue;

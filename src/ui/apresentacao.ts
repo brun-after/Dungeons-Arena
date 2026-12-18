@@ -1,16 +1,13 @@
+import { perfilVisualDe } from '../render/perfil-visual';
 import { podeAjudar } from '../modos/relacao';
-import { formaParaDespertar } from '../combat/druida/gigante';
 import { luzDoAndar } from '../mundo/andares';
 import { criarLuzesDeMagia } from './luzes-magia';
 import { fogoAceso } from '../world/fogo-aceso';
 import { luzesDosAmbientes } from '../render/solo/ambientes-solo';
 import { faixaSuperior } from './aviso';
 import { IndicadorCombo } from './combos';
-import { fracaoMira } from '../combat/mira';
-import { perfilVisualDe } from '../render/perfil-visual';
 import { corPelaParticipacao } from '../render/movimento/nuvem-nevoa';
 import { vinculoDe, type PontaElemental } from '../progression/vinculo';
-import { visualDasComuns } from '../render/visual-comum';
 import { CamadaCombosTaticos } from '../render/combos-taticos';
 // Apresentação do marco 12 (14/10/2026), D-056: junta numa peça só o que a cena ganhou — áudio, partículas,
 // presets de impacto, luz, minimapa, prompt de interação, pausa, configurações e guia —, aplica as
@@ -200,12 +197,11 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   ligarTrocaDoMagico(o.bus, o.estado, particulas, (e) => posicaoDoQuadro(e));
   // Marco 61 (12/12/2026, D-223): o voo do falcão do Aventureiro saiu com ele (o Druida vira o próprio falcão).
   // Marco 26 (29/10/2026, D-124): as assinaturas das skills (silhuetas acima, marcas no chão, corpos que deslizam).
-  const visualComum = visualDasComuns(ctx.conteudo);
   const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
   // Marco 49 (21/11/2026, D-194): a entrega na tela (sombras, círculos, o feixe, o giro e o pulso no alvo, o corpo).
   const visivelParaLocal = (e: Entidade, estado: EstadoJogo, eu = estado.entidades.find(local => local.id === idLocal)) =>
     e.id === idLocal || (!sumidoPara(e, eu, estado.tick, ctx.modo) && alfaNoEscuro(ctx, estado, eu, e) > 0);
-  const entregaTela = new EntregaNaTela({ chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido, projecao: () => camera.projecaoAtual, no3d: () => !palco.terreno.visible });
+  const entregaTela = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades: o.habilidades, reduzido, projecao: () => camera.projecaoAtual, no3d: () => !palco.terreno.visible });
   // Marco 40 (13/11/2026, D-164): o movimento da classe no corpo (voo alto, salto, corrida, montaria, névoa) e o que ele
   // deixa no mundo (a nuvem de escuridão, os símbolos de conjuração, a corda, a poeira e as rachaduras).
   const tiposDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.tipo] as const));
@@ -238,24 +234,13 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     // D-170: a formação do círculo do Acelerar e a linha do limite do Posto dos Mortos.
     formarAcelerarMs: ctx.balance.movimentoClasse.acelerar.formarMs, limitePosto: ctx.balance.movimentoClasse.posto.limite,
   });
-  rastrosMovimento.ligar(o.bus, o.estado, () => performance.now());  const efeitos = new EfeitosDeHabilidade({
+  rastrosMovimento.ligar(o.bus, o.estado, () => performance.now());
+  const efeitos = new EfeitosDeHabilidade({
     particulas, impacto, habilidades: o.habilidades, idLocal, qualidade, fase: ctx.fase, diretor,
-    visivel: (e, local, tick) => !sumidoPara(e, local, tick, ctx.modo),
-    visivelComum: visivelParaLocal,
-    // Marco 59 (06/12/2026, D-214): a ultimate pelo id (o círculo e o roteiro dela).
-    ultimate: (id) => ctx.conteudo.ultimates.get(id),
-    // D-175: o núcleo da skill comum e se ela divide a assinatura com outra (visual-comum.ts).
-    comum: (id) => visualComum.get(id) ?? null,
-    // D-174: o estilo mais forte e a afinidade dominante de quem lança, para o visual das skills de classe.
-    perfilVisual: (atorId) => perfilVisualDe(ctx, o.estado().entidades.find((x) => x.id === atorId), o.estado().tick),
-    formaPrimordial: (e) => formaParaDespertar(ctx, e),
-    miraCheia: (e, tick) => fracaoMira(ctx, e, tick) === 1,
+    visivel: visivelParaLocal,
+    estilo: id => perfilVisualDe(ctx, o.estado().entidades.find(e => e.id === id), o.estado().tick)?.estilos[0]?.id,
     clima: tema?.particulas ?? null,
     corElemento,
-    golpeDeArma: (fonte, chave) => efeitosArma.cuidaDoImpacto(fonte, chave),
-    aoGirar: (centro, cor) => {
-      efeitosArma.laminasDoGiro(centro, cor);
-    },
   });
   efeitos.ligar(o.bus, o.estado, () => performance.now());
   // Marco 24 (25/10/2026): a ultimate, a fúria e o Frenesi do Guerreiro, a encarnação dupla e a vertente.
@@ -585,4 +570,3 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     },
   };
 }
-

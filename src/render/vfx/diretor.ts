@@ -58,7 +58,7 @@ export class DiretorVfx {
     this.ondeEsta = f;
   }
 
-  /** Sem partículas (qualidade mínima), as silhuetas também param: o desenho de reserva da telegrafia fica. */
+  /** Só controla os gestos acessórios. O Grimório continua legível sem partículas. */
   get ativo(): boolean {
     return this.o.particulas.limite > 0;
   }
@@ -285,8 +285,7 @@ export class DiretorVfx {
   /** Por quadro: o relógio das animações, as silhuetas e as marcas. */
   quadro(agoraMs: number, continuos?: (c: CenaVfx, p: Pincel) => void): void {
     this.agora = agoraMs;
-    this.anim.quadro(agoraMs);
-    if (this.ativo) continuos?.(this.cenaCrua(), this.pincel);
+    this.anim.quadro(agoraMs, () => continuos?.(this.cenaCrua(), this.pincel));
     this.marcas.quadro(agoraMs);
   }
 

@@ -1,6 +1,7 @@
-import { ficha, prepararForma, resolver as resolverForma } from './render/vfx/grimorio/cena';
+import { previaDeVoo } from './render/vfx/grimorio/previa';
+import { corDe, ficha, prepararForma, resolver as resolverForma } from './render/vfx/grimorio/cena';
 // Galeria de efeitos (marco 26, 29/10/2026, D-124): ?galeria=efeitos[&visao=iso]. Ferramenta para revisar as
-// assinaturas das 419 skills sem jogar: a lista por classe (com as ultimates), as gerais, as dos inimigos e uma gerada
+// assinaturas das skills sem jogar: a lista por classe (com as ultimates), as gerais, as dos inimigos e uma gerada
 // por elemento e forma; tocar numa skill solta o efeito de quem conjura (à esquerda) num boneco (à direita), na visão
 // de cima ou isométrica. "Tocar todas" percorre a lista. Não há simulação: as fases da assinatura são chamadas
 // direto, com as mesmas peças do jogo (partículas, pincel, marcas e deslize).
@@ -17,19 +18,12 @@ import { ControladorImpacto } from './render/impacto';
 import { SistemaParticulas } from './render/particulas';
 import { centroDaCelula, criarProjecao, type Projecao } from './render/projecao';
 import { criarPalco } from './render/stage';
-import { visualDe } from './render/visual-habilidade';
 import { ASSINATURAS } from './render/vfx/assinaturas';
 import type { P } from './render/vfx/cena';
 import { DiretorVfx } from './render/vfx/diretor';
 import { PreviaFormaEspectral } from './render/previa-forma-espectral';
 import { ehPosturaElemental } from './combat/posturas-elementais';
-import { prepararPostura } from './render/vfx/comuns-resultados';
-import { prepararLivro } from './render/vfx/gestos-dos-livros';
-import { desenharFlechaEmVoo, tipoDaFlecha } from './render/flecha-em-voo';
 import { assinaturaDe, formaVfx } from './render/vfx/resolver';
-import { retratoDaMistura, trocaDaMistura } from './render/vfx/manifestacao-mistura';
-import { naRunaDaSkill } from './render/vfx/transmutacao';
-import { montarPalco } from './render/vfx/ultimates/palco-do-jogo';
 import type { Ultimate } from './combat/ultimates';
 import type { Estilo } from './progression/estilos';
 
@@ -153,7 +147,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   espectral.selecionar(false);
   palco.entidades.addChild(espectral.corpo);
   let boneco: P = { ...BONECO_INICIAL };
-  let flecha: { tipo: NonNullable<ReturnType<typeof tipoDaFlecha>>; pos: P } | undefined;
+
   const posicoes = (id: string): P | null => (id === 'conjurador' ? diretor.ponto('conjurador', CONJURADOR) : id === 'boneco' ? diretor.ponto('boneco', boneco) : null);
   diretor.definirPosicoes(posicoes);
 
@@ -191,51 +185,36 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   const estados: { sinal: string; alvo: 'boneco' | 'conjurador'; fim: number }[] = [];
 
   const { grupos: gs, habilidade, ultimate: ultimateDe, estilosDa } = grupos();
-  // Marco 59 (D-214): `rank` (1 a 5) e `estilo` (o id; vazio: nenhum) mudam o espetáculo da ultimate.
+  // Marco 59 (D-214): `rank` (1 a 5) e `estilo` (o id; vazio: nenhum) mudam o círculo da ultimate.
   const rankDaGaleria = Math.max(1, Math.min(5, Number(params.get('rank') ?? 3) || 3));
   const tocar = (id: string) => {
     const h = habilidade(id);
     if (!h) return;
     agenda.length = 0;
     estados.length = 0;
-    flecha = undefined;
     const postura = ehPosturaElemental(h.id);
     espectral.selecionar(postura || h.id === 'postura_trevas');
     diretor.limpar();
     particulas.limpar();
     const nome: AssinaturaVisual = assinaturaDe(h);
     const def = ASSINATURAS[nome];
-    const cor = visualDe(h).cor;
     const tier = Number(id.split('#')[1] ?? 0) || 0;
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
     boneco = { ...BONECO_INICIAL };
     const u = ultimateDe(h.id);
     const conjuraMs = u || postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
     const forma = formaVfx(h);
-    const receita = ficha(h);
     const emSi = forma === 'proprio' || h.tipoArea === 'ao_redor';
-    if (diretor.ativo) prepararForma(diretor.cena(), h, conjuraMs, () => CONJURADOR, () => emSi ? CONJURADOR : boneco);
-    const resolverNo = (em: P) => {
-      if (diretor.ativo) resolverForma(diretor.cena(), receita, CONJURADOR, em, cor, h.raioArea);
+    const c = diretor.cena();
+    const alvo = () => emSi ? CONJURADOR : boneco;
+    const pedido = params.get('estilo');
+    const estilo = u && estilosDa(u.classe).find(e => pedido === null || e.id === pedido);
+    prepararForma(c, u ? { ...h, rank: rankDaGaleria } : h, conjuraMs, () => CONJURADOR, alvo, undefined, estilo?.id);
+    const resolverNo = (etapa: Habilidade) => {
+      const mira = etapa.tipoArea === 'ao_redor' || etapa.politicaImpacto === 'proprio' ? CONJURADOR : boneco;
+      const celulas = etapa.politicaImpacto === 'area' ? celulasDe(etapa, CONJURADOR, mira) : [];
+      resolverForma(c, ficha(etapa), CONJURADOR, mira, corDe(etapa), etapa.raioArea, celulas, tier, etapa.politicaImpacto === 'projetil' || etapa.entrega?.cadencia === 'feixe');
     };
-    if (u) {
-      // Marco 59 (D-214): a ultimate é o espetáculo inteiro (o círculo e o roteiro), na conjuração de verdade.
-      const pedido = params.get('estilo');
-      const estilos = estilosDa(u.classe).filter((e) => pedido === null || e.id === pedido).slice(0, pedido === null ? 1 : 5)
-        .map((e) => ({ id: e.id, eixo: e.eixos[0], faixa: 8 }));
-      const hu = { ...h, rank: rankDaGaleria };
-      diretor.ultimate(u.id, (c, reduzido) => montarPalco({ c, h: hu, ultimate: u, atorId: 'conjurador', origem: () => diretor.ponto('conjurador', CONJURADOR),
-        inicio: CONJURADOR, mira: boneco, conjuraMs: h.conjuracaoMs, estilos, cor }, reduzido), null);
-      return;
-    }
-    // D-206 (26/11/2026): a fusão mostra a mescla dos elementos em cada fase (manifestacao-mistura.ts).
-    const els = h.elementosFusao;
-    const naLiga = (fn: (c: number) => void) => { diretor.naRuna(nome, h.runa, cor, fn, els); };
-    for (let t = 0; t < conjuraMs; t += 120) depois(t, () => {
-      if (!prepararLivro(diretor, h.id, CONJURADOR) && !prepararPostura(diretor, h.id, CONJURADOR)) naLiga(c => diretor.conjurar(nome, CONJURADOR, c));
-      diretor.misturaNaConjuracao(els, CONJURADOR);
-      return undefined;
-    });
     const mostrarEstados = () => {
       if (postura) espectral.aplicarPostura(h.id, h.efeitos, relogio);
       for (const ef of h.efeitos) {
@@ -248,10 +227,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       }
     };
     const acerto = () => {
-      if (forma === 'projetil' || forma === 'contato') resolverNo(boneco);
-      const a = { chave: h.id, fonteId: 'conjurador', alvoId: 'boneco', de: CONJURADOR, ate: boneco, cor, escala: 1, critico: false, indice: 0, tier };
-      naLiga((c) => { diretor.acertar(nome, { ...a, cor: c }, h.visual?.variante, true); });
-      diretor.misturaNoAcerto(els, a);
+      resolverNo(h);
       mostrarEstados();
       if (def.camera) impacto.pedir(def.camera, relogio);
       // O puxão e o empurrão deslizam o boneco (a corrente espera o gancho chegar).
@@ -266,58 +242,13 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
         boneco = para;
       }
     };
-    if (forma === 'projetil') {
-      const voo = 420;
-      depois(conjuraMs, (agora) => {
-        const inicio = agora;
-        let ultimoRastro = 0;
-        agenda.push({ em: agora, fazer: (t) => {
-          const f = Math.min(1, (t - inicio) / voo);
-          const x = CONJURADOR.x + (boneco.x - CONJURADOR.x) * f;
-          const y = CONJURADOR.y + (boneco.y - CONJURADOR.y) * f;
-          const dir = { x: Math.sign(boneco.x - CONJURADOR.x), y: 0 };
-          const haste = tipoDaFlecha(h.id);
-          if (haste) flecha = { tipo: haste, pos: { x, y } };
-          else if (def.corpo) {
-            const r = retratoDaMistura(els);
-            const corpo = naRunaDaSkill(def.familia, h.runa, def.corpo, cor, r ? trocaDaMistura(r, def.familia) : null);
-            particulas.emitirLista(corpo.lista, x, y, corpo.cor, undefined, dir);
-          }
-          if (t - ultimoRastro > 30) {
-            ultimoRastro = t;
-            naLiga((c) => diretor.rastro(nome, x, y, c, dir));
-            diretor.misturaNoRastro(els, x, y);
-          }
-          if (f >= 1) {
-            flecha = undefined;
-            acerto();
-            return true;
-          }
-          return false;
-        } });
-        return undefined;
-      });
-    } else if (forma === 'contato') depois(conjuraMs, () => (acerto(), undefined));
-    else if (forma === 'proprio') depois(conjuraMs, () => {
-      resolverNo(CONJURADOR);
-      const a = { chave: h.id, id: 'conjurador', pos: CONJURADOR, cor, escala: 1 };
-      if (!postura) naLiga((c) => { diretor.emSi(nome, { ...a, cor: c }, h.visual?.variante); });
-      diretor.misturaEmSi(els, a);
-      mostrarEstados();
-      return undefined;
-    });
-    else {
-      depois(conjuraMs, () => {
-        const mira = h.tipoArea === 'ao_redor' ? CONJURADOR : boneco;
-        const celulas = celulasDe(h, CONJURADOR, mira);
-        const centro = celulas.length ? { x: celulas.reduce((s, c) => s + c.x, 0) / celulas.length, y: celulas.reduce((s, c) => s + c.y, 0) / celulas.length } : mira;
-        resolverNo(centro);
-        const area = { chave: h.id, atorId: 'conjurador', origem: CONJURADOR, mira, centro, celulas, cor, escala: 1, tipoArea: h.tipoArea, raio: h.raioArea };
-        naLiga((c) => { if (!diretor.area(nome, { ...area, cor: c }, h.visual?.variante)) diretor.rajada(nome, { ...area, cor: c }); });
-        diretor.misturaNaArea(els, area);
-        depois(260, () => (acerto(), undefined));
-        return undefined;
-      });
+    const viagem = previaDeVoo(c, h, CONJURADOR, alvo(), conjuraMs);
+    depois(conjuraMs + viagem, () => { acerto(); return undefined; });
+    for (const ef of h.efeitos) {
+      if (ef.tipo !== 'fase' || !ef.ref) continue;
+      const etapa = habilidade(ef.ref);
+      if (!etapa) continue;
+      depois(conjuraMs + ef.duracaoMs, () => { resolverNo(etapa); return undefined; });
     }
   };
 
@@ -378,11 +309,6 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     };
     const conjurador = naTela(diretor.ponto('conjurador', CONJURADOR));
     const atingido = naTela(diretor.ponto('boneco', boneco));
-    if (flecha) {
-      const pt = naTela(flecha.pos), de = naTela(CONJURADOR);
-      desenharFlechaEmVoo(corpos, pt.x, pt.y - (iso.checked ? CELULA_PX * .45 : 0),
-        Math.atan2(atingido.y - de.y, atingido.x - de.x), flecha.tipo);
-    }
     const temModelo = espectral.quadro(conjurador, iso.checked, agora);
     for (const [t, c] of [[conjurador, 0x5dade2], [atingido, 0xc0392b]] as const) {
       corpos.ellipse(t.x, t.y, 14, 7).fill({ color: 0x000000, alpha: 0.35 });
