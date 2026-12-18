@@ -202,12 +202,11 @@ export interface EstadoIa {
   cacaNiveis?: number;
   /**
    * 06/11/2026 (D-135): a fase do comportamento especial (entities/ia-especiais.ts) e até quando ela vai; o sentido do
-   * giro do armadilheiro em volta do alvo e onde ele plantou a última runa.
+   * giro do armadilheiro em volta do alvo.
    */
-  especial?: 'corrida' | 'fuga' | 'descanso';
+  especial?: 'corrida';
   especialAteTick?: number;
   sentidoCerco?: number;
-  ultimaRuna?: Celula;
   /** 09/11/2026 (D-143): o monstro com quem se estranhou (entities/ia-estranhamento.ts), até quando, e o próximo sorteio. */
   estranhoId?: EntidadeId;
   estranhoAteTick?: number;
@@ -424,6 +423,8 @@ export interface Entidade {
   /** O alvo cuja automação o direcional cancelou (até outro ser escolhido). */
   seguirCanceladoDe?: EntidadeId;
   invisivelAteTick: number;
+  /** Proteção compartilhada contra o controle dos projéteis e das teias no chão. */
+  imuneTeiaAteTick?: number;
   morto: boolean;
   /** Tick em que o jogador revive; 0 quando não há revivescência pendente. */
   reviverEmTick: number;
@@ -784,7 +785,6 @@ export function clonarEntidade(e: Entidade): Entidade {
           recentes: copiarCelulas(e.ia.recentes),
           rng: clonarRng(e.ia.rng),
           ...(e.ia.armadilhasVistas ? { armadilhasVistas: [...e.ia.armadilhasVistas] } : {}),
-          ...(e.ia.ultimaRuna ? { ultimaRuna: { ...e.ia.ultimaRuna } } : {}),
         }
       : null,
     bolsa: e.bolsa ? clonarBolsa(e.bolsa) : null,

@@ -59,12 +59,12 @@ describe('terrenos do Mundo', () => {
     const lava = (s.estado.terrenos ?? []).filter((t) => t.foco?.startsWith(foco.id));
     expect(lava.length).toBeGreaterThan(0);
     expect(lava.every((t) => t.tipo === 'brasas')).toBe(true);
-    const chefe = obter(s.estado.entidades.find((e) => e.id === idDoChefeDoFoco(foco)), 'chefe');
+    const chefe = obter(s.estado.entidades.find((e) => e.id === idDoChefeDoFoco(r.id, foco)), 'chefe');
     expect(chefe.preset).toBe('dragao_fogo');
     // Acender de novo na mesma janela não duplica.
     acenderFoco(s.estado, s.ctx, r, foco, { inicio: agora, fim: agora + 600_000 }, agora);
     expect((s.estado.terrenos ?? []).filter((t) => t.foco?.startsWith(foco.id))).toHaveLength(lava.length);
-    apagarFoco(s.estado, foco);
+    apagarFoco(s.estado, r.id, foco);
     expect(s.estado.entidades.some((e) => e.id === chefe.id)).toBe(false);
   });
 
@@ -73,9 +73,9 @@ describe('terrenos do Mundo', () => {
     const foco: FocoDaRegiao = { ...obter(r.focos?.[0], 'foco'), chancePct: 100, boss: { preset: 'dragao_gelo', chancePct: 100 } };
     const s = sala('pico_gelado');
     acenderFoco(s.estado, s.ctx, r, foco, { inicio: 0, fim: 600_000 }, 0);
-    const chefe = obter(s.estado.entidades.find((e) => e.id === idDoChefeDoFoco(foco)), 'chefe');
+    const chefe = obter(s.estado.entidades.find((e) => e.id === idDoChefeDoFoco(r.id, foco)), 'chefe');
     chefe.hp -= 10;
-    apagarFoco(s.estado, foco);
+    apagarFoco(s.estado, r.id, foco);
     expect(s.estado.entidades.includes(chefe)).toBe(true);
   });
 });

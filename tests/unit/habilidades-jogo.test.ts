@@ -7,7 +7,6 @@ import { idGerada } from '../../src/combat/chave-habilidade';
 import { aplicarEfeito } from '../../src/combat/efeitos';
 import { construirEfeito, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } from '../../src/combat/registro-efeitos';
 import type { Comando } from '../../src/core/comandos';
-import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { digest } from '../../src/core/digest';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
@@ -23,7 +22,6 @@ import { lerRegistro, MIGRACOES } from '../../src/save/esquema';
 import { descreverEfeito, descreverHabilidade } from '../../src/ui/descrever';
 import { catalogoDeGeracao, gerarFase } from '../../src/world/gerador';
 import { t, type ChaveTexto } from '../../src/i18n';
-import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v: T | undefined | null, nome: string): T {
@@ -387,12 +385,12 @@ describe('fases geradas', () => {
     expect([7, 12345, 99].map((s) => resumo(s).hash)).toEqual([3262627525, 566814603, 501629479]);
   });
 
-  it('o chefe ganha 2 habilidades geradas; as dos inimigos são determinísticas e válidas', () => {
+  it('a semente do mapa não acrescenta habilidades aleatórias aos chefes nem aos comuns', () => {
     const { f } = resumo(7);
     const chefe = obter(f.inimigos?.find((i) => i.preset === catalogo.boss), 'chefe');
-    expect(chefe.habilidades).toHaveLength(2);
+    expect(chefe.habilidades).toBeUndefined();
     expect(resumo(7).f.inimigos).toEqual(f.inimigos);
-    for (const i of f.inimigos ?? []) for (const id of i.habilidades ?? []) expect(resolverHabilidade({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, id)).toBeDefined();
+    for (const i of f.inimigos ?? []) expect(i.habilidades).toBeUndefined();
   });
 });
 

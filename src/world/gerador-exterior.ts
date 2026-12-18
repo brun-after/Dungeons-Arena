@@ -561,7 +561,9 @@ export function gerarExterior(reino: Reino, regiao: RegiaoDoMundo, continuo?: Op
   const rngBoss = criarRng(regiao.semente + 104729);
   if (encontros?.presets.length && aleatorio(rngBoss) * 100 < encontros.chancePct) {
     for (let i = 0; i < encontros.quantidade; i++) {
-      const preset=escolher(rngBoss,encontros.presets);
+      // Primeiro distribui os encontros entre espécies diferentes na região.
+      const restantes = encontros.presets.filter(id => !chefes.some(chefe => chefe.preset === id));
+      const preset = escolher(rngBoss, restantes.length ? restantes : encontros.presets);
       const raio=ehDragao(preset)?Math.ceil(porteDoDragao(regiao.nivel[1],BALANCE_PADRAO).raio):0;
       const cabe=(c:Celula)=>g.interna(c.x-raio,c.y-raio)&&g.interna(c.x+raio,c.y+raio)&&
         ![...telhados,...regiao.estruturas].some(t=>c.x+raio>=t.x&&c.x-raio<t.x+t.largura&&c.y+raio>=t.y&&c.y-raio<t.y+t.altura);

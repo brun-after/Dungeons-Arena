@@ -341,7 +341,8 @@ const anelDeRunas: Manipulador<'anel'> = (estado, ctx, e, t, saida) => {
   // Sobre um terreno, as runas novas herdam o elemento dele.
   const herda = reacaoAgora(estado, ctx, e).marcas.includes('herdaElemento') ? estadoDoTerreno(estado, ctx, celulaOcupada(e)) : null;
   if (herda) for (const a of estado.armadilhas) if (a.donoId === e.id && a.origem === 'habilidade' && a.interno?.tipo !== herda.tipo && a.interno?.tipo !== 'aterrorizado') a.interno = { ...herda };
-  const minhas = estado.armadilhas.filter((a) => a.donoId === e.id && chebyshev(a, alvo) <= t.raio);
+  // Uma fileira aberta não forma o antigo anel de aprisionamento.
+  const minhas = estado.armadilhas.filter((a) => a.donoId === e.id && a.fileira === undefined && chebyshev(a, alvo) <= t.raio);
   if (minhas.length < t.runas) return;
   estado.armadilhas = estado.armadilhas.filter((a) => !minhas.includes(a));
   saida.push({ t: 'anelDeGizFechado', tick: estado.tick, fonteId: e.id, alvoId: alvo.id, celulas: minhas.map(({ x, y }) => ({ x, y })) });

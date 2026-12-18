@@ -4035,7 +4035,7 @@
         "aranha",
         "esqueleto"
       ],
-      "boss": "vampiro",
+      "boss": "slime",
       "recompensa": [
         "pergaminho_retorno",
         "pocao_vida_maior",

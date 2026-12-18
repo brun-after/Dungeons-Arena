@@ -1,6 +1,7 @@
 // 02/11/2026: exército próprio do boss e atenção atraída por combate recente no Mundo.
 import { vizinhosDe } from './vizinhanca';
 import { fogoAceso } from '../world/fogo-aceso';
+import { ninhoDe } from '../world/ninhos';
 import { fatorDaNoite, percepcaoNoEscuro } from '../mundo/noite';
 import { temLuzPropria } from '../combat/luz-propria';
 import { hashTexto } from '../core/rng';
@@ -55,7 +56,9 @@ export function processarExercitoNecromante(estado: EstadoJogo, ctx: ContextoSim
 export function raioDeAtencao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, base0: number): number {
   if(!ctx.fase.exterior) return base0;
   // Marco 44 (D-178): o escuro entra por alvo (raioContra), porque quem está iluminado é visto de longe.
-  const base=base0;
+  // Quem guarda o ninho percebe a aproximação até o raio dele, inclusive na hesitação.
+  const ninho = ninhoDe(ctx.fase.ninhos, e.preset, e.origemX, e.origemY);
+  const base = ninho && Math.hypot(e.x - ninho.x, e.y - ninho.y) <= ninho.raio ? Math.max(base0, ninho.raio) : base0;
   const r=ctx.balance.mundo.atencaoBatalha, desde=estado.tick-ticksDe(r.memoriaMs);
   // Marco 44 (15/11/2026, D-178): à noite, a batalha por perto é notada de mais perto (50% na noite fechada). O bônus
   // fica inteiro aqui: o raio todo já cai pela noite em raioContra (16/11/2026: antes caía duas vezes, ~32% do dia).

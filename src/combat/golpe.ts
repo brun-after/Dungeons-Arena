@@ -61,6 +61,7 @@ import { curaDoBasico, vinculoDosMortos } from './necromancia';
 import { penetracaoPct } from '../progression/vinculo';
 import { ESTADOS_DE_CONTROLE } from './eixos';
 import { aposEfeitosDaCriatura, aposGolpeDaCriatura, fatorCausadoDaCriatura, fatorRecebidoDaCriatura } from '../entities/criaturas/golpes';
+import { imuneATeia, protegerDeTeia } from './controle-teia';
 import { forcaDoChefe } from '../entities/criaturas/chefes';
 import { barreiraBarraTiro } from '../mundo/selos';
 
@@ -391,7 +392,9 @@ export function aplicarImpacto(
   // Dispatcher único (§2.8); `em: 'conjurador'` cai sobre quem lançou (ex.: avanço, roubo de vida).
   const apoio = conjurador?.bolsa && hab.papel && hab.formulaDano === null && (hab.formulaCura || hab.efeitos.some(e => REGISTRO_EFEITOS[e.tipo].escudo));
   const escudoAntes = apoio ? escudoAtivo(alvo, tick) : 0;
+  const protegidoDaTeia = hab.id === 'teia' && imuneATeia(alvo, tick);
   for (const efeito of hab.efeitos) {
+    if (protegidoDaTeia && (efeito.tipo === 'sem_movimento' || efeito.tipo === 'puxao')) continue;
     // Armadilha e invocação saem uma vez no lançamento (acao.ts), não por alvo atingido.
     // Marco 26 (D-125): nem o avanço e o teleporte de quem conjura (saem uma vez, no lançamento).
     if (REGISTRO_EFEITOS[efeito.tipo].aoLancar || (efeito.em === 'conjurador' && REGISTRO_EFEITOS[efeito.tipo].deslocaConjurador) || ehRetorno(efeito)) continue;
@@ -416,7 +419,10 @@ export function aplicarImpacto(
   if (apoio && (cura > 0 || escudoAtivo(alvo, tick) > escudoAntes)) {
     dispararRessonancias(estado, ctx, conjurador, alvo, hab, saida, 'apoio');
   }
-  aposEfeitosDaCriatura(estado, ctx, alvo, atacante, hab);
+  if (!protegidoDaTeia) {
+    aposEfeitosDaCriatura(estado, ctx, alvo, atacante, hab);
+    if (hab.id === 'teia') protegerDeTeia(alvo, origem.id, tick);
+  }
   // Marco 48 (D-193): o que cada elemento faz com o estado que já estava no alvo, e a natureza dele reagindo.
   if (hab.formulaDano !== null && conjurador && conjurador !== alvo) {
     ferirPeloElemento(estado, ctx, { alvo, conjurador, hab, golpe: golpeBruto, dano, critico, estadosAntes, marcadorId, origem, entrePersonagens: entreJogadores(estado, conjurador, alvo) }, saida);

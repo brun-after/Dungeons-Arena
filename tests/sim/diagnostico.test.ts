@@ -169,12 +169,12 @@ describe('integridade da execução completa', () => {
     expect(() => { validarAmostras([base], 1); }).toThrow('vida restaurada entre ondas');
   });
   it('mantém morte simultânea como derrota sem contar a onda como concluída', () => {
-    // Com o alcance do Tiro carregado na Chuva, o Arqueiro e o quinto inimigo desta série caem no mesmo tick.
-    const base = simularDiagnostico({ ...configuracao, cenario: 'atrito', classe: 'arqueiro', nivel: 1, dificuldade: 'normal', semente: 4, intervencao: 'sem_pocoes' });
+    // Com as técnicas fixas por espécie, nesta série o Arqueiro e o Quebra-gelo caem no mesmo tick.
+    const base = simularDiagnostico({ ...configuracao, cenario: 'atrito', classe: 'arqueiro', nivel: 1, dificuldade: 'normal', semente: 130, intervencao: 'sem_pocoes' });
     expect(base.resultado).toBe('morte');
-    expect(base.abates).toBe(5);
-    expect(base.ondasConcluidas).toBe(4);
-    expect(base.ondas.at(-1)).toMatchObject({ numero: 5, hpSaida: 0, resultado: 'morte' });
+    expect(base.abates).toBe(2);
+    expect(base.ondasConcluidas).toBe(base.abates - 1);
+    expect(base.ondas.at(-1)).toMatchObject({ numero: 2, alvos: ['orc'], hpSaida: 0, resultado: 'morte' });
     const controle = simularDiagnostico({ ...base.configuracao, intervencao: 'base' });
     expect(() => { validarAmostras([controle, base], 2); }).not.toThrow();
   });

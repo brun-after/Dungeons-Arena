@@ -11,6 +11,8 @@
 import type { Celula } from '../core/comandos';
 import type { EstadoJogo } from '../core/estado';
 import { passavel } from '../world/fase';
+import { temTronco } from '../world/troncos';
+import { caminho } from '../world/navegacao';
 import type { Balance, ContextoSimulacao } from '../core/contexto';
 import { raioDeRevelar } from '../progression/efeitos-atributo';
 import { descobrir, type FichaDoMundo } from './ficha-mundo';
@@ -92,14 +94,14 @@ export function pendenciaDeTroca(estado: EstadoJogo, e: Entidade | undefined, ba
 }
 
 /** Uma célula andável e sem objeto, a poucos passos da entrada da região (o mercador errante do evento). */
-export function celulaDoMercador(estado: EstadoJogo, ctx: ContextoSimulacao): Celula | null {
-  const origem = ctx.fase.spawns[0];
+export function celulaDoMercador(estado: EstadoJogo, ctx: ContextoSimulacao, origem: Celula | null | undefined = ctx.fase.spawns[0]): Celula | null {
   if (!origem) return null;
   for (let d = 3; d <= 8; d++) {
     for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d]] as const) {
       const x = origem.x + dx;
       const y = origem.y + dy;
-      if (passavel(ctx.fase, x, y) && !estado.objetos.some((o) => o.x === x && o.y === y)) return { x, y };
+      if (passavel(ctx.fase, x, y) && !temTronco(ctx.fase, x, y) && !estado.objetos.some((o) => o.x === x && o.y === y)
+        && caminho(ctx.fase, origem, { x, y }).status === 'alcancado') return { x, y };
     }
   }
   return null;

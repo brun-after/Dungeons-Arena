@@ -4,35 +4,48 @@
 // evento), e o que entra na área de interesse também é novidade para quem chega. Cada chefe avisa de novo só depois
 // de `REPETIR_MS` longe da vista (sair e voltar à borda da área não repete a faixa).
 
-import type { EstadoJogo } from '../core/estado';
-import { vivo } from '../entities/entidade';
+import type { ContextoSimulacao } from '../core/contexto';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import { vivo, type Entidade } from '../entities/entidade';
+import { relacao } from '../modos/relacao';
+import { sumidoPara } from '../render/movimento-visual';
+import { ehChefeDaFase } from '../render/marca-de-chefe';
+import { alfaNoEscuro } from './visao-no-escuro';
 import { t } from '../i18n';
 
 const DURACAO_MS = 6000;
 const REPETIR_MS = 120_000;
-/** Na chegada a um lugar, os chefes já presentes não viram faixa (a do lugar já está na tela). */
+/** Na chegada espera a faixa do lugar passar e confere de novo. */
 const CHEGADA_MS = 2000;
 
 export interface AnuncioDeChefe {
   elemento: HTMLElement;
   atualizar: (estado: EstadoJogo, agoraMs: number) => void;
-  /** Chegou a outro lugar: quem já estava lá não é novidade. */
+  /** Chegou a outro lugar: esconde o aviso da região anterior. */
   chegou: () => void;
 }
 
-/** Os chefes vivos do estado que ainda não foram anunciados (ou que sumiram da vista há mais de `REPETIR_MS`). */
-export function chefesNovos(estado: EstadoJogo, vistos: Map<string, number>, agoraMs: number): { id: string; nome: string; nivel: number }[] {
-  const novos: { id: string; nome: string; nivel: number }[] = [];
-  for (const e of estado.entidades) {
-    if (e.arquetipo !== 'boss' || !vivo(e) || e.invocacao) continue;
-    const visto = vistos.get(e.id);
-    if (visto === undefined || agoraMs - visto > REPETIR_MS) novos.push({ id: e.id, nome: e.nome, nivel: e.nivel });
-    vistos.set(e.id, agoraMs);
+/** A sessão recebe também as vizinhanças da party. Só a visão local gera coroa e faixa. */
+export function chefeVisivel(ctx: ContextoSimulacao, estado: EstadoJogo, eu: Entidade | undefined, e: Entidade, escuro?: number): boolean {
+  if (!ehChefeDaFase(ctx, e) || !eu || !vivo(eu) || !vivo(e) || relacao(eu, e, ctx.modo) !== 'hostil') return false;
+  const raio = ctx.modo.areaDeInteresse?.raio ?? Infinity;
+  return Math.max(Math.abs(e.x - eu.x), Math.abs(e.y - eu.y)) <= raio && !sumidoPara(e, eu, estado.tick, ctx.modo)
+    && alfaNoEscuro(ctx, estado, eu, e, escuro) >= 0.5;
+}
+
+/** Só grava a aparição quando o chefe realmente está à vista. */
+export function chefesNovos(visiveis: readonly Entidade[], vistos: Map<string, number>, agoraMs: number): Entidade[] {
+  const novos: Entidade[] = [];
+  for (const e of visiveis) {
+    const chave = `${e.id}/${e.geracao}`;
+    const visto = vistos.get(chave);
+    if (visto === undefined || agoraMs - visto > REPETIR_MS) novos.push(e);
+    vistos.set(chave, agoraMs);
   }
   return novos;
 }
 
-export function criarAnuncioDeChefe(): AnuncioDeChefe {
+export function criarAnuncioDeChefe(ctx: ContextoSimulacao, idLocal: string): AnuncioDeChefe {
   const el = document.createElement('div');
   el.className = 'faixa-chefe';
   el.setAttribute('role', 'alert');
@@ -42,16 +55,25 @@ export function criarAnuncioDeChefe(): AnuncioDeChefe {
   el.append(titulo, detalhe);
   const vistos = new Map<string, number>();
   let chegada: number | null = null;
+  let anunciado: string | null = null;
+  const ocultar = () => {
+    anunciado = null;
+    el.getAnimations().forEach(a => { a.cancel(); });
+    titulo.textContent = detalhe.textContent = '';
+  };
   return {
     elemento: el,
-    chegou: () => { chegada = null; },
+    chegou: () => { chegada = null; ocultar(); },
     atualizar: (estado, agoraMs) => {
-      if (estado.entidades.length === 0) return;
       chegada ??= agoraMs;
-      const novos = chefesNovos(estado, vistos, agoraMs);
       if (agoraMs - chegada < CHEGADA_MS) return;
+      const eu = buscarEntidade(estado, idLocal);
+      const visiveis = estado.entidades.filter(e => chefeVisivel(ctx, estado, eu, e));
+      if (anunciado && !visiveis.some(e => e.id === anunciado)) ocultar();
+      const novos = chefesNovos(visiveis, vistos, agoraMs);
       const c = novos[0];
       if (!c) return;
+      anunciado = c.id;
       titulo.textContent = t('chefe.surgiu', { nome: c.nome });
       detalhe.textContent = novos.length > 1 ? t('chefe.surgiramMais', { nivel: c.nivel, n: novos.length - 1 }) : t('chefe.surgiuNivel', { nivel: c.nivel });
       el.getAnimations().forEach((a) => { a.cancel(); });

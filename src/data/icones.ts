@@ -394,6 +394,8 @@ export const ICONES = {
   hab_garra_de_harpia: emblema('luvas', 'espada'),
   hab_chamar_pedras: emblema('pedra', 'invocar'),
   hab_chamar_enxame: emblema('veneno', 'invocar'),
+  hab_cuspe_de_gosma: emblema('gota', 'flecha'),
+  hab_ninhada_viscosa: emblema('gota', 'invocar'),
   hab_chamar_escultores: emblema('martelo', 'invocar'),
   hab_voo_arcano: emblema('asa', 'runa'),
   hab_acelerar: emblema('botas', 'relogio'),

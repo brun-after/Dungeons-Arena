@@ -604,7 +604,8 @@
         "presets": [
           "bruxa_do_pantano",
           "dragao_veneno",
-          "mae_colmeia"
+          "mae_colmeia",
+          "rei_das_mascaras"
         ],
         "chancePct": 100,
         "quantidade": 2
@@ -2161,6 +2162,7 @@
         "presets": [
           "dragao_gelo",
           "imperatriz_das_estatuas",
+          "harpia_soberana",
           "almirante_dos_ventos"
         ],
         "chancePct": 100,

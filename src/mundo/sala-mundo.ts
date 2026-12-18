@@ -204,7 +204,7 @@ export class SalaMundo extends SalaDePortais {
       vilaSalva: p.ficha.vilaSalva,
       descobertas: [...p.ficha.descobertas],
     });
-    if (this.evento) this.avisar(s, { tipo: 'evento', evento: this.evento.evento, fim: this.evento.fim });
+    if (this.evento) this.avisar(s, { tipo: 'evento', ...this.evento });
   }
 
   protected override aoRemoverSessao(s: Sessao): void {
@@ -261,15 +261,19 @@ export class SalaMundo extends SalaDePortais {
     if (agora?.evento === this.evento?.evento && agora?.fim === this.evento?.fim) return;
     this.estado.objetos = this.estado.objetos.filter((o) => o.objetoId !== ID_MERCADOR_ERRANTE);
     this.ctx = { ...this.ctx, modo: { ...this.ctx.modo, lootPct: this.modoDaRegiao.lootPct ?? 100 } };
+    const antes = this.evento;
     this.evento = agora;
     if (agora?.evento === 'lua_sangrenta') {
       const lootPct = ((this.modoDaRegiao.lootPct ?? 100) * this.ctx.balance.mundo.eventos.luaLootPct) / 100;
       this.ctx = { ...this.ctx, modo: { ...this.ctx.modo, lootPct } };
     } else if (agora?.evento === 'mercador_errante') {
       const c = celulaDoMercador(this.estado, this.ctx);
-      if (c) this.estado.objetos.push(novoObjeto(ID_MERCADOR_ERRANTE, 'loja', c.x, c.y, { ref: REF_ERRANTE, itens: [...territorioDoLugar(this.reino,this.regiaoAtual()?.id ?? "").mercadorErrante] }));
+      if (c) {
+        agora.mercador = c;
+        this.estado.objetos.push(novoObjeto(ID_MERCADOR_ERRANTE, 'loja', c.x, c.y, { ref: REF_ERRANTE, itens: [...territorioDoLugar(this.reino, this.lugar.regiao.id).mercadorErrante] }));
+      } else this.evento = null;
     }
-    for (const s of this.sessoes.values()) this.avisar(s, { tipo: 'evento', evento: agora?.evento ?? null, fim: agora?.fim ?? 0 });
+    if (antes || this.evento) for (const s of this.sessoes.values()) this.avisar(s, { tipo: 'evento', ...(this.evento ?? { evento: null, fim: 0 }) });
   }
 
   /**
@@ -432,7 +436,8 @@ export class SalaMundo extends SalaDePortais {
       if (ev.t === 'pedidoDoMundo') this.atenderPedido(ev.id, ev.tipo, ev.ref, ev.objetoId);
       else if (ev.t === 'golpeNoEscudo') this.golpearEscudo(ev.objetoId, ev.porId);
       else if (ev.t === 'impacto' && this.lugar.tipo === 'covil') this.anotarDano(ev.fonteId, ev.alvoId, ev.danoEfetivo ?? ev.dano);
-      else if (ev.t === 'morreu' && this.danoNoChefe.has(ev.id)) this.lootDoCovil(ev.id);
+      else if (ev.t === 'efeitoResultado' && this.lugar.tipo === 'covil') this.anotarDano(ev.origemId, ev.alvoId, ev.dano);
+      else if (ev.t === 'morreu' && this.chefeDoCovil(ev.id)) this.lootDoCovil(ev.id);
       if (ev.t === 'impacto' && ev.dano > 0) this.encontros.interromperPacto(this.estado, ev.alvoId);
       if (ev.t === 'morreu') this.aoMorrer(ev.id, ev.porId, ev.preset);
     }
@@ -549,10 +554,15 @@ export class SalaMundo extends SalaDePortais {
     this.avisar(s, { tipo: 'recompensa', nome, itens: [...itens] });
   }
 
+  /** No tique do golpe fatal o chefe já saiu do estado. A saída identifica o
+   * guardião mesmo nesse caso e o prazo de retorno independe de quem o matou. */
+  private chefeDoCovil(id: EntidadeId): boolean {
+    const indice = this.ctx.fase.portaSaida?.bossIndice;
+    return this.lugar.tipo === 'covil' && indice !== undefined && id === idDoInimigo(indice);
+  }
+
   private anotarDano(fonteId: EntidadeId, alvoId: EntidadeId, dano: number): void {
-    if (this.lugar.tipo !== 'covil' || dano <= 0) return;
-    const alvo = buscarEntidade(this.estado, alvoId);
-    if (alvo?.preset !== this.lugar.covil.boss) return;
+    if (dano <= 0 || !this.chefeDoCovil(alvoId)) return;
     // A invocação conta para o dono.
     const dono = buscarEntidade(this.estado, fonteId)?.invocacao?.donoId ?? fonteId;
     const mapa = this.danoNoChefe.get(alvoId) ?? new Map<EntidadeId, number>();

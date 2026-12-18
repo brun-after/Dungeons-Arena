@@ -5,6 +5,14 @@
 
 import type { RegrasIa } from '../core/contexto';
 import type { Entidade } from './entidade';
+import type { Habilidade } from '../combat/habilidades';
+
+/** Para ataques de classe e comuns reutilizados pela IA, reserva tempo de reação antes do impacto. */
+export function preparoDoInimigo(h: Habilidade, basico: string): number {
+  if (h.id === basico || h.formulaDano === null) return h.conjuracaoMs;
+  const voo = h.politicaImpacto === 'projetil' && h.velocidadeProjetil > 0 ? 1000 / h.velocidadeProjetil : 0;
+  return Math.max(h.conjuracaoMs, Math.ceil(550 - voo));
+}
 
 type Cadencia = RegrasIa['cadencia'];
 

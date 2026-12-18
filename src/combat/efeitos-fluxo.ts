@@ -26,6 +26,8 @@ import { aprenderArmadilha } from '../world/perigos';
 import { danoDaArmadilha, efeitoDoDisparo, estiloDaArmadilha, gastarPassoLeve, puxarAoHostil } from './armadilhas-disparo';
 import { celulaOcupada } from './geometria';
 import { registrarParticipacao } from './participacao';
+import { imuneATeia, protegerDeTeia } from './controle-teia';
+import { consumirFileira } from './minas-riscador';
 import { rolar } from './dados';
 import { REGISTRO_EFEITOS, type EfeitoCanonico } from './registro-efeitos';
 import { fatorDeDominio, marcoDe } from '../progression/dominio';
@@ -116,6 +118,7 @@ export function armarArmadilha(
   mira: Celula | null,
   saida: EventoSimulacao[],
   habilidadeId?: string,
+  fileira?: number,
 ): void {
   const ocupada = (x: number, y: number) => estado.armadilhas.some((a) => armadilhaCobre(a, x, y));
   let c = mira ?? { x: dono.x, y: dono.y };
@@ -134,6 +137,7 @@ export function armarArmadilha(
   // 06/11/2026 (D-135): a runa de pé do armadilheiro leva o elemento dele (o estado do elemento no lugar do interno).
   const estilo = estiloDaArmadilha(ctx, dono);
   estado.armadilhas.push({
+    ...(fileira !== undefined && { fileira }),
     ...(habilidadeId && { habilidadeId }),
     ...(estilo.runa && { runa: true }),
     ...(estilo.elemento && { elemento: estilo.elemento }),
@@ -181,7 +185,9 @@ export function invocar(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entida
   for (let i = 0; i < Math.max(1, ef.valor); i++) {
     const mortoAtivo = ef.tipo === 'invocar_temporario' && (dono.classeId ?? dono.bolsa?.classeId) === 'necromante';
     if (mortoAtivo && contarInvocacoes(estado, dono.id) >= limiteDeInvocacoes(ctx, dono) - 1) return;
-    const e = criarInimigo(preset, `v${estado.proximoId++}`, dono.x, dono.y, ctx.balance);
+    const cria = habilidadeId === 'ninhada_viscosa';
+    const e = criarInimigo(preset, `v${estado.proximoId++}`, dono.x, dono.y, ctx.balance, cria ? { nivel: dono.nivel } : {});
+    if (cria) e.criatura = { dividiu: true };
     const p = preset.invocacao;
     if (p?.avatar) e.tipo = 'avatar';
     // Marco 28 (30/10/2026, D-127): aliado não bloqueia invocação, então a 1ª vizinha "livre" era a mesma para todas e as
@@ -326,6 +332,10 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
     }
   }
   const disparadas = new Set<number>();
+  const consumir = (a: Armadilha, alvo: Entidade) => {
+    disparadas.add(a.id);
+    consumirFileira(estado, a, alvo.id, disparadas, saida);
+  };
   // 06/11/2026 (D-135): quem está em cada célula, uma vez por tick (o Mundo tem centenas de armadilhas e entidades).
   const porCelula = new Map<number, Entidade[]>();
   for (const e of ordem) {
@@ -337,7 +347,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
   }
   for (const a of estado.armadilhas) {
     // Marco 9A-2: com rearme, a armadilha fica inerte depois de disparar.
-    if (a.inerteAteTick > tick) continue;
+    if (a.inerteAteTick > tick || disparadas.has(a.id)) continue;
     // D-170: a armadilha pisada pelo Arqueiro espera o retardo; se ele saltou para trás nesse meio-tempo, ela dispara
     // no vazio e some (ele se salvou por um triz); se não, pega-o onde estiver.
     if (a.pisada) {
@@ -348,8 +358,8 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       if (quem && vivo(quem)) {
         if ((quem.movimentoClasse?.recuoTick ?? -1) >= desdeTick) {
           saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: quem.id, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }), x: a.x, y: a.y, ...(a.elemento && { elemento: a.elemento }), ...(a.runa && { runa: true }), protegido: true });
-          disparadas.add(a.id);
-        } else if (dispararArmadilha(estado, ctx, a, quem, aplicar, saida)) disparadas.add(a.id);
+          consumir(a, quem);
+        } else if (dispararArmadilha(estado, ctx, a, quem, aplicar, saida)) consumir(a, quem);
         continue;
       }
     }
@@ -369,7 +379,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
     }
     if (!alvo) continue;
     if (pisarComRetardo(estado, ctx, a, alvo, saida)) continue;
-    if (dispararArmadilha(estado, ctx, a, alvo, aplicar, saida)) disparadas.add(a.id);
+    if (dispararArmadilha(estado, ctx, a, alvo, aplicar, saida)) consumir(a, alvo);
   }
   if (disparadas.size > 0) estado.armadilhas = estado.armadilhas.filter((a) => !disparadas.has(a.id));
 }
@@ -397,11 +407,16 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
   // puxão na direção do hostil mais perto de quem pisou.
   causarDano(estado, ctx, alvo, danoDaArmadilha(ctx, a, alvo), a.donoId, 'armadilha', saida);
   const origem = { id: a.donoId, x: a.x, y: a.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
-  if (a.interno && vivo(alvo)) aplicar(alvo, a.interno, origem, null);
-  const doDisparo = efeitoDoDisparo(ctx, a);
-  if (doDisparo && vivo(alvo)) aplicar(alvo, doDisparo, origem, null);
+  const teia = a.habilidadeId === 'armar_teia';
+  const protegidoDaTeia = teia && imuneATeia(alvo, tick);
+  if (!protegidoDaTeia) {
+    if (a.interno && vivo(alvo)) aplicar(alvo, a.interno, origem, null);
+    const doDisparo = efeitoDoDisparo(ctx, a);
+    if (doDisparo && vivo(alvo)) aplicar(alvo, doDisparo, origem, null);
+    if (teia) protegerDeTeia(alvo, a.donoId, tick);
+  }
   saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: alvo.id, x: a.x, y: a.y, ...visual });
-  puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
+  if (!protegidoDaTeia) puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
   // Marco 25 (25/10/2026, D-100): quem viu disparar pode aprender a contornar as armadilhas desse dono.
   aprenderArmadilha(estado, ctx, a);
   return some;

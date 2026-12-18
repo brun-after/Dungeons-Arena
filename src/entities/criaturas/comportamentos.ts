@@ -35,7 +35,7 @@ import { criaturaDe, hostis } from './tracos';
 type Caca = (estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvo: Entidade, saida: EventoSimulacao[]) => boolean;
 
 /** Os comportamentos que usam as skills do jeito deles (a vez da skill da IA comum não vale para eles). */
-export const COM_SKILLS_PROPRIAS = new Set(['saltador', 'armadilheiro', 'fole', 'rolante', 'ladrao', 'plantador']);
+export const COM_SKILLS_PROPRIAS = new Set(['saltador', 'armadilheiro', 'fole']);
 
 function atacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvo: Entidade, id: string, saida: EventoSimulacao[]): boolean {
   if (e.acao || estado.tick < ia.proximoAtaqueTick || recargaRestante(estado, e.id, id) > 0) return false;
@@ -64,7 +64,12 @@ const fole: Caca = (estado, ctx, e, ia, alvo, saida) => {
   const d = chebyshev(celulaOcupada(e), celulaOcupada(alvo));
   if (c.inspiraAteTick !== undefined && estado.tick < c.inspiraAteTick) {
     if (!emPasso(e)) pararMovimento(e);
-    if (!e.acao && estado.tick % ticksDe(500) === 0) iniciarAcao(estado, ctx, e, 'inspirar_fornalha', undefined, saida);
+    if (!e.acao && estado.tick % ticksDe(500) === 0) {
+      // A sucção é o preparo do sopro, sem uma segunda técnica no rodízio.
+      e.habilidades.push('inspirar_fornalha');
+      iniciarAcao(estado, ctx, e, 'inspirar_fornalha', undefined, saida);
+      e.habilidades.pop();
+    }
     return true;
   }
   if (c.inspiraAteTick !== undefined) {

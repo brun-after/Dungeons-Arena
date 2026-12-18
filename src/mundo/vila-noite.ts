@@ -11,7 +11,6 @@ import type { RegiaoDoMundo } from './reino';
 
 /** O `ref` da loja do vendedor da noite. */
 export const REF_NOTURNO = 'noturno';
-const ID_NOTURNO = 'vendedor_noturno';
 
 const ehNoite = (ctx: ContextoSimulacao): boolean => (ctx.modo.noite ?? 0) >= ctx.balance.mundo.vilaNoite.fechaDesde;
 
@@ -34,9 +33,10 @@ export function fatorDaNoite(ctx: ContextoSimulacao, loja: Pick<ObjetoNoMundo, '
 export function conferirVilaANoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao: RegiaoDoMundo): void {
   const vila = regiao.vila;
   if (!vila) return;
-  const aqui = estado.objetos.some((o) => o.objetoId === ID_NOTURNO);
+  const id = `vendedor_noturno:${regiao.id}`;
+  const aqui = estado.objetos.some((o) => o.objetoId === id);
   if (!ehNoite(ctx)) {
-    if (aqui) estado.objetos = estado.objetos.filter((o) => o.objetoId !== ID_NOTURNO);
+    if (aqui) estado.objetos = estado.objetos.filter((o) => o.objetoId !== id);
     return;
   }
   if (aqui) return;
@@ -45,7 +45,7 @@ export function conferirVilaANoite(estado: EstadoJogo, ctx: ContextoSimulacao, r
       const x = vila.x + dx;
       const y = vila.y + dy;
       if (!passavel(ctx.fase, x, y) || estado.objetos.some((o) => o.x === x && o.y === y)) continue;
-      estado.objetos.push(novoObjeto(ID_NOTURNO, 'loja', x, y, { ref: REF_NOTURNO, itens: [...ctx.balance.mundo.vilaNoite.estoque] }));
+      estado.objetos.push(novoObjeto(id, 'loja', x, y, { ref: REF_NOTURNO, itens: [...ctx.balance.mundo.vilaNoite.estoque] }));
       return;
     }
   }

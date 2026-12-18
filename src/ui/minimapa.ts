@@ -5,7 +5,9 @@
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
-import type { Entidade } from '../entities/entidade';
+import { vivo, type Entidade } from '../entities/entidade';
+import { chefeVisivel } from './anuncio-chefe';
+import { ehChefeDaFase } from '../render/marca-de-chefe';
 import { relacao } from '../modos/relacao';
 import { alfaNoEscuro } from './visao-no-escuro';
 import { t } from '../i18n';
@@ -75,8 +77,11 @@ function terrenoEmCanvas(fase: Fase): HTMLCanvasElement {
   return c;
 }
 
-export function marcadorDaEntidade(ctx: ContextoSimulacao, idLocal: string, e: Entidade, eu: Entidade | undefined, estado?: EstadoJogo): { cor: string; r: number } | null {
-    if (e.morto) return null;
+export function marcadorDaEntidade(ctx: ContextoSimulacao, idLocal: string, e: Entidade, eu: Entidade | undefined, estado?: EstadoJogo): { cor: string; r: number; chefe?: boolean } | null {
+    if (!vivo(e)) return null;
+    if (estado && ehChefeDaFase(ctx, e) && eu && relacao(eu, e, ctx.modo) === 'hostil') {
+      return chefeVisivel(ctx, estado, eu, e) ? { cor: '#f1c40f', r: 4, chefe: true } : null;
+    }
     // Marco 44 (D-178): o inimigo que o escuro esconde também some do mapa.
     if (estado && alfaNoEscuro(ctx, estado, eu, e) < 0.5) return null;
     if (e.id === idLocal) return { cor: '#ffffff', r: 3 };
@@ -85,7 +90,6 @@ export function marcadorDaEntidade(ctx: ContextoSimulacao, idLocal: string, e: E
     const rel = eu ? relacao(eu, e, ctx.modo) : 'hostil';
     if (e.invocacao && rel !== 'hostil') return { cor: '#b07ef0', r: 2 };
     if (rel === 'aliado' || rel === 'proprio') return { cor: '#27ae60', r: 2 };
-    if (e.arquetipo === 'boss') return { cor: '#f1c40f', r: 4 };
     const ativo = e.ia?.modo === 'perseguindo' || e.controlador !== 'ia';
     return { cor: '#e74c3c', r: ativo ? 2.5 : 1.5 };
 }
@@ -230,7 +234,7 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
         for (const m of [...marcosFixos, ...marcosVivos]) {
           if (m.tipo === 'acampamento') continue;
           if (!dentro(m.x, m.y)) continue;
-          desenharMarco(g, m.tipo, px(m.x, m.y), py(m.y, m.x), lado);
+          desenharMarco(g, m.tipo, px(m.x, m.y), py(m.y, m.x), m.tipo === 'ninho' ? lado * 1.6 : lado);
         }
       }
       // Portas e saída: pontos fixos, para a orientação.
@@ -250,11 +254,14 @@ export function criarMinimapa(ctx: ContextoSimulacao, idLocal: string, toque: bo
       for (const o of estado.objetos) if (o.tipo === 'bau' && o.abertoTick === 0) ponto(o.x, o.y, 2, '#d4a017');
       for (const a of estado.armadilhas) if (a.runa || a.reveladaPara.includes(idLocal)) ponto(a.x, a.y, 1.5, '#e67e22');
       // O jogador por último, por cima de todos.
+      const chefes: Entidade[] = [];
       for (const e of estado.entidades) {
         if (e.id === idLocal || !dentro(e.x, e.y)) continue;
         const c = marcadorDaEntidade(ctx, idLocal, e, eu, estado);
-        if (c) ponto(e.x, e.y, c.r, c.cor);
+        if (mundo && c?.chefe) chefes.push(e);
+        else if (c) ponto(e.x, e.y, c.r, c.cor);
       }
+      for (const e of chefes) desenharMarco(g, 'chefe', px(e.x, e.y), py(e.y, e.x) - 6 / zoom, 14 / zoom);
       for (const m of marcosVivos) {
         if (m.tipo !== 'acampamento' || !dentro(m.x, m.y)) continue;
         const lado = 12 / Math.sqrt(zoom);

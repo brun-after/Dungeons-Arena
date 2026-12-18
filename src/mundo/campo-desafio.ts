@@ -84,6 +84,7 @@ export class CampoDesafio {
       delete e.seguindo;
       delete e.nascimentoNoPortao;
       e.efeitos = [];
+      delete e.imuneTeiaAteTick;
       e.participacao = [];
       e.hp = e.hpMax;
       e.mana = e.manaMax;

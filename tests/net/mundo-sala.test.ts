@@ -7,6 +7,7 @@ import { versaoDoConteudo, type MensagemServidor } from '../../src/arena/protoco
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
+import { ticksDe } from '../../src/core/tempo';
 import { criarEntidade, posicionar, type Entidade } from '../../src/entities/entidade';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
@@ -266,6 +267,17 @@ describe('sala do Mundo', () => {
     const s = sala('covil:minas_do_rei_goblin');
     expect(s.ctx.modo.tumuloNaMorte).toBe(true);
     expect(s.estado.entidades.some((e) => e.preset === 'rei_goblin')).toBe(true);
+  });
+
+  it('o chefe do covil respeita o prazo mesmo quando morre sem dano registrado antes', () => {
+    const s = sala('covil:minas_do_rei_goblin');
+    entrar(s, 'u1');
+    const chefe = obter(s.estado.entidades.find(e => e.preset === 'rei_goblin'), 'chefe');
+    chefe.hp = 0;
+    rodar(s, 1);
+    const covil = obter(REINO.covis.find(c => c.id === 'minas_do_rei_goblin'), 'covil');
+    const volta = obter(s.estado.respawns.find(r => r.id === chefe.id), 'volta');
+    expect(volta.noTick).toBeGreaterThanOrEqual(ticksDe(covil.renascerMin * 60_000));
   });
 
   it('morrer fora de dungeon deixa o túmulo e renasce na vila salva', () => {

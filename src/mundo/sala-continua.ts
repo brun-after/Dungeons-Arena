@@ -23,6 +23,8 @@ import { doAtlas, paraOAtlas } from './atlas';
 import { descobrir, type FichaDoMundo } from './ficha-mundo';
 import { eventoDaRegiao, type EventoAtivo } from './eventos-mundo';
 import { Hibernacao } from './hibernacao';
+import { celulaDoMercador } from './sala-viagem';
+import { apagarFoco, focoAceso } from './focos';
 import { ID_LUGAR_MUNDO } from './lugares';
 import type { MundoMontado } from './mundo-continuo';
 import { conferirFocosENoite } from './noite';
@@ -178,6 +180,18 @@ export class SalaMundoContinuo extends SalaMundo {
   protected override aoEntrar(s: Sessao): void {
     this.hibernacao.conferir(this.estado, true);
     super.aoEntrar(s);
+    const e = buscarEntidade(this.estado, s.entidadeId);
+    const zona = e && zonaEm(this.mundo.zonas, e.x, e.y);
+    if (zona) {
+      this.zonaAvisada.set(s.entidadeId, zona);
+      const ev = this.eventos.get(zona);
+      if (ev && ev.fim > this.opcoesMundo.agora()) this.avisar(s, { tipo: 'evento', ...ev });
+    }
+  }
+
+  protected override aoRemoverSessao(s: Sessao): void {
+    this.zonaAvisada.delete(s.entidadeId);
+    super.aoRemoverSessao(s);
   }
 
   protected override depoisDoTick(): void {
@@ -202,7 +216,7 @@ export class SalaMundoContinuo extends SalaMundo {
     if (descobrir(p.ficha, aqui.lugar)) this.avisar(s, { tipo: 'descoberta', lugar: aqui.lugar, nome: aqui.nome });
     this.avisar(s, { tipo: 'lugar', ...aqui, canal: this.canal, vilaSalva: p.ficha.vilaSalva, descobertas: [...p.ficha.descobertas] });
     const ev = this.eventos.get(zona);
-    this.avisar(s, { tipo: 'evento', evento: ev?.evento ?? null, fim: ev?.fim ?? 0 });
+    if (ev) this.avisar(s, { tipo: 'evento', ...ev });
   }
 
   /** As zonas onde há alguém agora. */
@@ -220,33 +234,32 @@ export class SalaMundoContinuo extends SalaMundo {
   protected override conferirEvento(): void {
     let mudou = false;
     for (const r of this.reino.regioes) {
-      const agora = eventoDaRegiao(r.id, r.perigo, this.opcoesMundo.agora(), this.ctx.balance.mundo.eventos);
+      let agora = eventoDaRegiao(r.id, r.perigo, this.opcoesMundo.agora(), this.ctx.balance.mundo.eventos);
       const antes = this.eventos.get(r.id) ?? null;
       if (agora?.evento === antes?.evento && agora?.fim === antes?.fim) continue;
+      const idMercador = `${PREFIXO_MERCADOR}${r.id}`;
+      if (antes?.mercador) this.estado.objetos = this.estado.objetos.filter((o) => o.objetoId !== idMercador);
+      if (agora?.evento === 'mercador_errante') {
+        // As regiões sem vila têm um abrigo central, sem NPC de save.
+        const origem = this.pedraDe(r.id) ?? this.ctx.fase.spawns.find(p => zonaEm(this.mundo.zonas, p.x, p.y) === r.id);
+        const area = this.mundo.atlas.areas.get(r.id);
+        const c = celulaDoMercador(this.estado, this.ctx, this.chegadaDaCidade(origem ?? null));
+        if (c && area && zonaEm(this.mundo.zonas, c.x, c.y) === r.id) {
+          agora.mercador = { x: c.x - area.x, y: c.y - area.y };
+          this.estado.objetos.push(novoObjeto(idMercador, 'loja', c.x, c.y, { ref: REF_ERRANTE, itens: [...territorioDoLugar(this.reino, r.id).mercadorErrante] }));
+        } else agora = null;
+      }
+      if (!antes && !agora) continue;
       mudou = true;
       this.eventos.set(r.id, agora);
-      const idMercador = `${PREFIXO_MERCADOR}${r.id}`;
-      this.estado.objetos = this.estado.objetos.filter((o) => o.objetoId !== idMercador);
-      const pedra = agora?.evento === 'mercador_errante' ? this.pedraDe(r.id) : null;
-      const c = pedra && this.celulaLivrePerto(pedra);
-      if (c) this.estado.objetos.push(novoObjeto(idMercador, 'loja', c.x, c.y, { ref: REF_ERRANTE, itens: [...territorioDoLugar(this.reino, r.id).mercadorErrante] }));
       for (const s of this.sessoes.values()) {
         const e = buscarEntidade(this.estado, s.entidadeId);
-        if (e && zonaEm(this.mundo.zonas, e.x, e.y) === r.id) this.avisar(s, { tipo: 'evento', evento: agora?.evento ?? null, fim: agora?.fim ?? 0 });
+        if (e && this.zonaAvisada.get(e.id) === r.id && zonaEm(this.mundo.zonas, e.x, e.y) === r.id) {
+          this.avisar(s, { tipo: 'evento', ...(agora ?? { evento: null, fim: 0 }) });
+        }
       }
     }
     if (mudou) this.aplicarRegrasDasZonas();
-  }
-
-  private celulaLivrePerto(c: Celula): Celula | null {
-    for (let d = 3; d <= 8; d++) {
-      for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d]] as const) {
-        const x = c.x + dx;
-        const y = c.y + dy;
-        if (passavel(this.ctx.fase, x, y) && !this.estado.objetos.some((o) => o.x === x && o.y === y)) return { x, y };
-      }
-    }
-    return null;
   }
 
   /** A noite e os focos, por zona onde há alguém (o acampamento, uma vez só). */
@@ -258,11 +271,18 @@ export class SalaMundoContinuo extends SalaMundo {
       const id = zonaEm(this.mundo.zonas, o.x, o.y);
       if (id) zonas.add(id);
     }
+    const agora = this.opcoesMundo.agora();
+    // O prazo continua correndo quando o último jogador sai da zona.
+    for (const r of this.reino.regioes) {
+      if (zonas.has(r.id)) continue;
+      for (const foco of r.focos ?? []) if (!focoAceso(r.id, foco, agora)) apagarFoco(this.estado, r.id, foco);
+    }
     for (const zona of zonas) {
       const r = this.mundo.regioesNoAtlas.get(zona);
-      if (!r) continue;
+      const area = this.mundo.atlas.areas.get(zona);
+      if (!r || !area) continue;
       const naZona = (c: { x: number; y: number }) => zonaEm(this.mundo.zonas, c.x, c.y) === zona;
-      this.ctx = conferirFocosENoite(this.estado, this.ctx, r, this.opcoesMundo.agora(), { naZona, semAcampamentos: !primeira });
+      this.ctx = conferirFocosENoite(this.estado, this.ctx, r, agora, { naZona, area, semRotinasGlobais: !primeira });
       primeira = false;
     }
   }

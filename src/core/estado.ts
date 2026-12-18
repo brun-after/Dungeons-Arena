@@ -235,6 +235,8 @@ export interface Armadilha {
    */
   elemento?: Elemento;
   runa?: boolean;
+  /** Minas da mesma fileira são consumidas juntas pela primeira pisada. */
+  fileira?: number;
   /** D-170: quem pisou e a armadilha espera o retardo dele para disparar (o Arqueiro pode saltar para trás a tempo). */
   pisada?: { id: EntidadeId; desdeTick: number; ateTick: number };
   /** Marco 40 (13/11/2026, D-161): quantas vezes ainda arma de novo sozinha depois de disparar. */

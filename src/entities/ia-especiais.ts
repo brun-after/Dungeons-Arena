@@ -2,9 +2,7 @@
 // comandos (iniciarAcao, planejarCaminho, aplicarEfeito), nunca por atalho (D-025). Números em `balance.ia`.
 // - saltador (Duende saltador): perto o bastante, dá uma corridinha (acelerado) e, no fim dela, pula no alvo com a
 //   habilidade de salto (a primeira do preset). Fugir dele não adianta: o salto fecha a distância.
-// - armadilheiro (Runista medroso): foge girando em volta do alvo, rápido, e a cada tantas células larga uma pedra que
-//   vira runa de pé (a primeira habilidade do preset), cercando quem caça. Depois para e descansa um pouco: é a hora
-//   de bater nele. Não ataca.
+// - armadilheiro (Riscador): circula em velocidade normal e intercala saltos que deixam fileiras de minas.
 
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -12,7 +10,8 @@ import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { iniciarAcao, recargaRestante } from '../combat/acao';
-import { aplicarEfeito } from '../combat/efeitos';
+import { aplicarEfeito, movimentoBloqueado } from '../combat/efeitos';
+import { pousoDoRiscador } from '../combat/minas-riscador';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { tiroLivre } from '../combat/linha-de-tiro';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -87,33 +86,20 @@ function proximoPontoDoCerco(ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, 
 }
 
 function armadilheiro(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvo: Entidade, saida: EventoSimulacao[]): void {
-  const r = ctx.balance.ia.armadilheiro;
   const tick = estado.tick;
-  // Fuga e descanso se alternam; a primeira vez que vê o alvo, foge.
-  if (!ia.especial || tick >= (ia.especialAteTick ?? 0)) {
-    if (ia.especial === 'fuga') {
-      ia.especial = 'descanso';
-      ia.especialAteTick = tick + ticksDe(r.descansoMs);
+  if (e.acao || movimentoBloqueado(e, tick)) return;
+  const id = 'runa_do_medroso';
+  const pronto = recargaRestante(estado, e.id, id) === 0 && tick >= ia.proximoAtaqueTick;
+  if (!pronto && (emPasso(e) || e.caminho.length > 0)) return;
+  const destino = proximoPontoDoCerco(ctx, e, ia, alvo);
+  if (pronto) {
+    ia.proximoAtaqueTick = tick + ticksDe(300);
+    const pouso = pousoDoRiscador(estado, ctx, e, destino ?? alvo);
+    if (pouso && iniciarAcao(estado, ctx, e, id, pouso, saida)) {
       pararMovimento(e);
-      e.caminho = [];
-    } else {
-      ia.especial = 'fuga';
-      ia.especialAteTick = tick + ticksDe(r.fugaMs);
-      ia.sentidoCerco = -(ia.sentidoCerco ?? -1);
-      acelerar(estado, ctx, e, r.fugaMs, r.fugaPct, saida);
+      ia.ataquesFeitos++;
+      return;
     }
   }
-  if (ia.especial === 'descanso') {
-    if (!emPasso(e)) pararMovimento(e);
-    return;
-  }
-  // Planta a runa na célula por onde passa, a cada `plantarACadaCelulas`.
-  const id = e.habilidades[0];
-  const ultima = ia.ultimaRuna;
-  if (id && !e.acao && (!ultima || chebyshev(ultima, e) >= r.plantarACadaCelulas) && iniciarAcao(estado, ctx, e, id, { x: e.x, y: e.y }, saida)) {
-    ia.ultimaRuna = { x: e.x, y: e.y };
-  }
-  if (emPasso(e) || e.caminho.length > 0) return;
-  const destino = proximoPontoDoCerco(ctx, e, ia, alvo);
   if (destino) planejarCaminho(e, destino, ctx, tick, saida, ctx.balance.ia.maxPassosPerseguicao);
 }

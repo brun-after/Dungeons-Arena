@@ -6,6 +6,7 @@
 
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Bolsa, Entidade } from '../entities/entidade';
+import { preparoDoInimigo } from '../entities/ia-cadencia';
 import { formatarChave } from './chave-habilidade';
 import { definicaoDe, resolverHabilidade } from './compilar-habilidade';
 import type { DefinicaoHabilidade, Habilidade, Modificador, Passiva, Variante } from './habilidades';
@@ -123,7 +124,10 @@ function caminhoAfim(ctx: ContextoPerfil, ator: Entidade, id: string): string[] 
 
 /** A habilidade compilada que este ator usa (com `tick`, as variantes conferem o prazo dos estados). */
 export function habilidadeDoAtor(ctx: ContextoPerfil, ator: Entidade, id: string, tick?: number): Habilidade | undefined {
-  return resolverHabilidade(ctx, chaveDoAtor(ctx, ator, id, tick));
+  const h = resolverHabilidade(ctx, chaveDoAtor(ctx, ator, id, tick));
+  if (!h || ator.controlador !== 'ia' || ator.bolsa || ator.invocacao) return h;
+  const conjuracaoMs = preparoDoInimigo(h, ator.ataqueBasico);
+  return conjuracaoMs === h.conjuracaoMs ? h : { ...h, conjuracaoMs };
 }
 
 /** As passivas que o personagem conhece, escaladas pelo rank. Marco 24 (D-095): as gerais, só as ligadas. */

@@ -7,9 +7,7 @@
 //   4. um par de portas internas a cada 10 salas, extremos a Chebyshev ≥ 20 (relaxa para 15 e 10);
 //   5. início e loja na primeira sala; boss na última (com mais de 2 salas) e a saída trancada por ele;
 //      nas demais, `1 + floor(rand × min(3, floor(l × a / 8)))` inimigos do nível pedido.
-//   6. marco 14 (14/10/2026), D-059: habilidades geradas por semente — o chefe ganha 2 e cada inimigo comum,
-//      com chance que cresce com o nível, 1. Num fluxo de PRNG **separado** (`semente:habilidades`): o mapa, os
-//      inimigos e os objetos das fases geradas já salvas não mudam.
+//   6. as habilidades são da espécie e do nível. A fábrica as aplica ao criar a criatura.
 //   7. marco 11A (16/10/2026), D-066: com `estilo` (regras do perfil do jogador, guardadas nos parâmetros), uma
 //      passada de `aplicarEstilo` no fim, num PRNG próprio; sem `estilo`, a fase é a mesma de antes.
 //   8. marco 23 (24/10/2026), D-092: com `tema`, os inimigos comuns saem dos pesos do tema, uma parte nasce com
@@ -18,11 +16,10 @@
 
 import { idItemBase } from '../progression/gerar-item-base';
 import { ehDragao, porteDoDragao } from './porte-dragoes';
-import { idGerada } from '../combat/chave-habilidade';
 import type { Celula } from '../core/comandos';
 import type { Conteudo } from '../core/conteudo';
-import { BALANCE_PADRAO, type Balance } from '../core/contexto';
-import { aleatorio, criarRng, escolher, hashTexto, inteiro, proximoU32, type EstadoRng } from '../core/rng';
+import { BALANCE_PADRAO } from '../core/contexto';
+import { aleatorio, criarRng, escolher, hashTexto, inteiro, type EstadoRng } from '../core/rng';
 import { enriquecerFase, salasEmEspiral } from './geracao-viva';
 import { erguerPilares } from './decoracao';
 import { porPeso, type Tema } from './temas';
@@ -67,8 +64,6 @@ export interface CatalogoGeracao {
   comuns: readonly string[];
   boss: string;
   estoque: readonly string[];
-  /** Marco 14: chances das habilidades geradas. */
-  geracao: Balance['geracao'];
   /** Marco 18 (D-070): os livros de grau S (o mercador errante) e as bases (a peça Lendária e a de conjunto). */
   livrosRaros: readonly string[];
   bases: readonly string[];
@@ -79,7 +74,7 @@ export interface CatalogoGeracao {
 }
 
 /** Presets comuns (sem chefe, boneco de treino nem invocações, marco 10A-3) e o chefe, tirados do catálogo. */
-export function catalogoDeGeracao(conteudo: Conteudo, estoque: readonly string[], geracao: Balance['geracao'] = BALANCE_PADRAO.geracao): CatalogoGeracao {
+export function catalogoDeGeracao(conteudo: Conteudo, estoque: readonly string[]): CatalogoGeracao {
   const presets = [...conteudo.presets.values()].filter((p) => p.invocacao === null);
   // 06/11/2026 (D-135): quem é só do Mundo não entra na geração da campanha; quem é só por tema, só pelos pesos dele.
   const comuns = presets.filter((p) => p.arquetipo !== 'boss' && p.arquetipo !== 'boneco' && !p.soMundo && !p.soPorTema).map((p) => p.id);
@@ -89,12 +84,7 @@ export function catalogoDeGeracao(conteudo: Conteudo, estoque: readonly string[]
     .map((i) => i.id);
   const bases = [...conteudo.itensComFormas.bases.keys()];
   const basesDeConjunto = [...new Set([...conteudo.conjuntos.values()].flatMap((c) => c.pecas))];
-  return { comuns, boss, estoque: [...estoque], geracao, livrosRaros, bases, basesDeConjunto, temas: conteudo.temas, chanceExtrema: BALANCE_PADRAO.afinidade.chanceExtrema };
-}
-
-/** Chance de um inimigo comum ter uma habilidade gerada no nível (§D-057: cresce com a profundidade). */
-export function chanceDeHabilidade(nivel: number, g: Balance['geracao']): number {
-  return Math.min(g.chanceMax, g.chanceInimigo + g.chancePorNivel * nivel);
+  return { comuns, boss, estoque: [...estoque], livrosRaros, bases, basesDeConjunto, temas: conteudo.temas, chanceExtrema: BALANCE_PADRAO.afinidade.chanceExtrema };
 }
 
 /**
@@ -102,10 +92,10 @@ export function chanceDeHabilidade(nivel: number, g: Balance['geracao']): number
  * nível ficam), e uma parte (`chanceElemental`) nasce afim a um dos elementos do tema; o chefe do tema elemental
  * nasce afim ao elemento dele, na variante extrema. Num PRNG próprio (`semente:tema`).
  */
-function temperarInimigos(inimigos: InimigoPosicionado[], tema: Tema, catalogo: CatalogoGeracao, p: ParametrosGeracao): void {
+function temperarInimigos(inimigos: InimigoPosicionado[], tema: Tema, catalogo: CatalogoGeracao, p: ParametrosGeracao, indiceChefe?: number): void {
   const rng = criarRng(hashTexto(`${p.semente}:tema`));
-  for (const ini of inimigos) {
-    if (ini.preset === catalogo.boss) {
+  for (const [indice, ini] of inimigos.entries()) {
+    if (indice === indiceChefe) {
       if (tema.elemento) ini.afinidade = { elemento: tema.elemento, extrema: true };
       continue;
     }
@@ -113,16 +103,6 @@ function temperarInimigos(inimigos: InimigoPosicionado[], tema: Tema, catalogo: 
     ini.preset = porPeso(tema.inimigos, aleatorio(rng)) ?? ini.preset;
     if (tema.elementosInimigos.length === 0 || aleatorio(rng) >= tema.chanceElemental) continue;
     ini.afinidade = { elemento: escolher(rng, tema.elementosInimigos), extrema: aleatorio(rng) < catalogo.chanceExtrema };
-  }
-}
-
-/** Habilidades geradas dos inimigos, num PRNG próprio (não mexe na sequência do mapa). */
-function distribuirHabilidades(inimigos: InimigoPosicionado[], catalogo: CatalogoGeracao, p: ParametrosGeracao): void {
-  const rng = criarRng(hashTexto(`${p.semente}:habilidades`));
-  const g = catalogo.geracao;
-  for (const ini of inimigos) {
-    const quantas = ini.preset === catalogo.boss ? g.habilidadesBoss : aleatorio(rng) < chanceDeHabilidade(p.nivelInimigos, g) ? 1 : 0;
-    if (quantas > 0) ini.habilidades = Array.from({ length: quantas }, () => idGerada(proximoU32(rng), p.nivelInimigos));
   }
 }
 
@@ -239,8 +219,10 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
   }
 
   const inimigos: InimigoPosicionado[] = [];
-  const ultima = salas.length > 1 ? salas[salas.length - 1] : undefined;
-  const comBoss = !p.semChefe && salas.length > 2 && ultima !== undefined;
+  // O subsolo pode fundir as áreas pedidas em apenas um ou dois salões.
+  // Quem determina o último andar é a escada de saída, não a contagem de salões.
+  const ultima = salas.length > 1 || esboco?.fim ? salas.at(-1) : undefined;
+  const comBoss = !p.semChefe && (esboco ? esboco.escadarias.some(e => e.papel === 'saida') : salas.length > 2);
   let portaSaida: FaseJson['portaSaida'];
   if (ultima && (!esboco || esboco.fim)) {
     const s = esboco?.fim ?? { x: ultima.x + ultima.l - 1, y: ultima.y + ultima.a - 1 };
@@ -268,8 +250,7 @@ export function gerarFase(p: ParametrosGeracao, catalogo: CatalogoGeracao, esboc
   }
 
   const tema = p.tema ? catalogo.temas.get(p.tema) : undefined;
-  if (tema) temperarInimigos(inimigos, tema, catalogo, p);
-  distribuirHabilidades(inimigos, catalogo, p);
+  if (tema) temperarInimigos(inimigos, tema, catalogo, p, portaSaida?.bossIndice);
 
   const portasInternas: PortaInterna[] = [];
   for (let par = 0; par < Math.floor(salas.length / 10); par++) {
