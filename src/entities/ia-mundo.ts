@@ -4,6 +4,7 @@ import { fogoAceso } from '../world/fogo-aceso';
 import { ninhoDe } from '../world/ninhos';
 import { fatorDaNoite, percepcaoNoEscuro } from '../mundo/noite';
 import { temLuzPropria } from '../combat/luz-propria';
+import { naTrilhaDeLuz } from './criaturas/trilhas';
 import { hashTexto } from '../core/rng';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -80,7 +81,7 @@ export function raioDeAtencao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
  * de uma fogueira. No escuro, quem está iluminado vê e é visto como de dia.
  */
 export function iluminado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): boolean {
-  if (temLuzPropria(e)) return true;
+  if (temLuzPropria(e) || naTrilhaDeLuz(estado, e)) return true;
   const r = ctx.balance.mundo.tocha.raioDoFogo;
   return estado.objetos.some((o) => fogoAceso(o, estado.tick) && chebyshev(o, e) <= r);
 }

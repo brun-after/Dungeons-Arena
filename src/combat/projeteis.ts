@@ -1,4 +1,5 @@
 import { muralhaEm } from './tatica';
+import { marcarTrajeto } from '../entities/criaturas/trilhas';
 // Projéteis (§2.7, etapa 4): ação pendente da simulação. Seguem em linha reta a partir do
 // lançamento; colidem durante a viagem com o primeiro hostil (pela relação do lançador),
 // param em parede e expiram ao passar do ponto mirado. Continuam se o lançador morrer.
@@ -197,6 +198,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         fim = 'acertou';
         break;
       }
+      if (!noAr) marcarTrajeto(estado, ctx, p, cx, cy);
       // Marco 27 (D-126): o tiro parabólico passa por cima de quem está no caminho.
       // D-194: a espiral e o corpo grande tocam quem está perto da linha.
       const toque = p.rota ? toqueDaEntrega(ctx, hab) : 0;

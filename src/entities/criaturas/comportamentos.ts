@@ -5,7 +5,7 @@
 //   na água, apagado, luta como um brutamontes comum;
 // - rolante (Floquinho): de longe, vira bola e rola até o alvo; quanto mais rolou, mais forte bate;
 // - torre (Bobinadora): no alcance, planta as pernas e não sai do lugar; derrubada (empurrada ou atordoada), anda;
-// - ladrao (Breuzinho): vai atrás de quem leva tocha, bebe parte dela e foge;
+// - ladrao (Breuzinho): ataca quem leva tocha e disputa o fragmento que o toque solta;
 // - circular (Galgo do Vendaval): com outro galgo no mesmo alvo, corre em roda e o redemoinho arrasta para o centro;
 // - pousar (Velejador): pousa no alto (muro, penhasco) e atira de lá; só desce ferido;
 // - fixo (Obelisco Vigia): não anda, só atira;
@@ -31,6 +31,7 @@ import { emPasso, posicionar, vivo, type Entidade, type EstadoIa } from '../enti
 import type { PresetInimigo } from '../presets';
 import { temMarca, tracoDe } from './terreno';
 import { criaturaDe, hostis } from './tracos';
+import { intervaloComAura } from '../ia-cadencia';
 
 type Caca = (estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvo: Entidade, saida: EventoSimulacao[]) => boolean;
 
@@ -41,7 +42,8 @@ function atacar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Est
   if (e.acao || estado.tick < ia.proximoAtaqueTick || recargaRestante(estado, e.id, id) > 0) return false;
   if (!iniciarAcao(estado, ctx, e, id, alvo.id, saida)) return false;
   ia.ataquesFeitos++;
-  ia.proximoAtaqueTick = estado.tick + ticksDe(ctx.conteudo.presets.get(e.preset)?.intervaloAtaqueMs ?? 2000);
+  const intervalo = ctx.conteudo.presets.get(e.preset)?.intervaloAtaqueMs ?? 2000;
+  ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloComAura(e, estado.tick, intervalo));
   return true;
 }
 
@@ -125,28 +127,33 @@ const torre: Caca = (estado, ctx, e, ia, alvo, saida) => {
   }
   if (!c.plantada) return false;
   if (!emPasso(e)) pararMovimento(e);
+  if (c.repeticao) return true;
   const hab = e.habilidades.find((h) => recargaRestante(estado, e.id, h) === 0) ?? e.ataqueBasico;
   if (d <= 7 && !atacar(estado, ctx, e, ia, alvo, hab, saida)) atacar(estado, ctx, e, ia, alvo, e.ataqueBasico, saida);
   return true;
 };
 
-const ladrao: Caca = (estado, ctx, e, _ia, _alvo, saida) => {
-  const t = tracoDe(ctx, e, 'ladraoDeLuz');
+const ladrao: Caca = (estado, ctx, e, ia, _alvo, saida) => {
   const c = criaturaDe(e);
+  const f = c.fragmento;
+  if (f) {
+    if (estado.tick >= f.disputaTick && chebyshev(e, f) > 0 && !emPasso(e) && e.caminho.length === 0) {
+      planejarCaminho(e, { x: f.x, y: f.y }, ctx, estado.tick, saida, 12);
+    }
+    return true;
+  }
   if (estado.tick < (c.proximoFoleTick ?? 0)) {
     const perto = hostis(estado, ctx, e, 6)[0];
     if (perto) fugirDe(estado, ctx, e, celulaOcupada(perto), saida);
     return true;
   }
-  const comTocha = hostis(estado, ctx, e, 10).find((h) => h.efeitos.some((f) => f.tipo === 'tocha' && f.ateTick > estado.tick));
-  if (!t || !comTocha) return false;
-  if (chebyshev(celulaOcupada(e), celulaOcupada(comTocha)) <= 1) {
-    for (const f of comTocha.efeitos) if (f.tipo === 'tocha') f.ateTick = Math.max(estado.tick + 1, f.ateTick - ticksDe(t.roubaMs));
-    saida.push({ t: 'efeitoResultado', tick: estado.tick, alvoId: comTocha.id, origemId: e.id, tipo: 'apagar_luz', dano: 0, cura: 0, mana: 0 });
-    c.proximoFoleTick = estado.tick + ticksDe(4000);
-    return true;
-  }
-  if (!emPasso(e) && e.caminho.length === 0) planejarCaminho(e, celulaOcupada(comTocha), ctx, estado.tick, saida, 20);
+  const comTocha = hostis(estado, ctx, e, 10).find(h => h.efeitos.some(ef => ef.tipo === 'tocha' && ef.ateTick > estado.tick));
+  if (!comTocha) return false;
+  const alcance = ctx.conteudo.habilidades.get('toque_funesto')?.alcanceCelulas ?? 0;
+  if (chebyshev(e, comTocha) <= alcance && tiroLivre(estado, ctx, e, comTocha)) {
+    pararMovimento(e);
+    if (!atacar(estado, ctx, e, ia, comTocha, 'toque_funesto', saida) && !e.acao) return false;
+  } else if (!emPasso(e) && e.caminho.length === 0) planejarCaminho(e, celulaOcupada(comTocha), ctx, estado.tick, saida, 20);
   return true;
 };
 
@@ -213,13 +220,27 @@ const pousar: Caca = (estado, ctx, e, ia, alvo, saida) => {
 const fixo: Caca = (estado, ctx, e, ia, alvo, saida) => {
   if (!emPasso(e)) pararMovimento(e);
   e.caminho = [];
-  const hab = e.habilidades.find((h) => recargaRestante(estado, e.id, h) === 0) ?? e.ataqueBasico;
-  if (chebyshev(celulaOcupada(e), celulaOcupada(alvo)) <= 6) atacar(estado, ctx, e, ia, alvo, hab, saida);
+  // A pedra não tem recarga. Intercala as outras técnicas sem fechar a passagem a cada ataque.
+  const turno = ia.ataquesFeitos;
+  let hab = e.habilidades.find(h => recargaRestante(estado, e.id, h) === 0);
+  if (e.preset === 'obelisco_vigia' && turno % 2 === 1) {
+    const alternativas = [...e.habilidades.slice(1), e.ataqueBasico];
+    hab = alternativas[Math.floor(turno / 2) % alternativas.length];
+  }
+  if (chebyshev(e, alvo) <= 6 && (!hab || !atacar(estado, ctx, e, ia, alvo, hab, saida))) atacar(estado, ctx, e, ia, alvo, e.ataqueBasico, saida);
   return true;
 };
 
-const fujao: Caca = (estado, ctx, e, _ia, alvo, saida) => {
+const fujao: Caca = (estado, ctx, e, ia, alvo, saida) => {
   const assustado = !!e.criatura?.fugiu || !!tracoDe(ctx, e, 'denuncia');
+  // Se um aliado barra o corpo a corpo, o Tiçãozinho ainda consegue lançar a faísca por cima dele.
+  if (!assustado && e.preset === 'ticaozinho' && chebyshev(e, alvo) > 1
+    && chebyshev(e, alvo) <= (ctx.conteudo.habilidades.get('faisca_de_vela')?.alcanceCelulas ?? 0) && tiroLivre(estado, ctx, e, alvo)) {
+    pararMovimento(e);
+    const id = e.habilidades[ia.ataquesFeitos % e.habilidades.length];
+    if (!id || !atacar(estado, ctx, e, ia, alvo, id, saida)) atacar(estado, ctx, e, ia, alvo, 'faisca_de_vela', saida);
+    return true;
+  }
   if (!assustado || chebyshev(celulaOcupada(e), celulaOcupada(alvo)) >= 4) return false;
   fugirDe(estado, ctx, e, celulaOcupada(alvo), saida);
   return true;

@@ -21,6 +21,8 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  /** Uma faísca do Tiçãozinho só reforça o primeiro aliado atravessado. */
+  acendeu?: boolean;
   /** A agulha só corrige a direção durante a primeira metade do voo. */
   perseguirId?: string;
   efeitosDoCombo?: EfeitoCanonico[];

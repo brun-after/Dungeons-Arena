@@ -434,7 +434,8 @@ desbloqueio, os guardiões das masmorras e as opções de resposta a cada encont
 - **A faixa de nível.** A fenda pode trocar uma criatura comum fora da faixa por outra da sua dimensão.
   O chefe mantém a espécie escolhida e assume o nível do encontro.
 - **Habilidades.** As 36 espécies comuns têm uma técnica de classe própria além do ataque básico.
-  As habilidades comuns são fixas por espécie e liberadas por nível. O Monstruário revela a sequência após o abate.
+  As habilidades comuns são fixas por espécie e liberadas por nível. O Monstruário revela a sequência após o abate,
+  junto da resposta tática. As fichas de espécies com general mostram seus atributos e as masmorras que ele guarda.
   O mapa, o tema e a afinidade elemental não sorteiam técnicas extras.
 - **Os terrenos.** Brasas, gelo fino, campo elétrico, miasma, lama, névoa sombria, luz sagrada e água mudam algo em
   cada criatura. O Tiçãozinho cresce nas brasas, o Floquinho rola mais rápido no gelo e a luz sagrada impede o

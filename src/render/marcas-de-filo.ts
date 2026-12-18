@@ -8,6 +8,8 @@
 import type { Graphics } from 'pixi.js';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
+import type { Entidade } from '../entities/entidade';
+import { ticksDe } from '../core/tempo';
 import { CELULA_PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 
@@ -73,6 +75,48 @@ function marcarZona(g: Graphics, tipo: string, x: number, y: number, r: number, 
 
 interface Fenda { x: number; y: number; cor: number; borda: number; jeito: string; desde: number; semente: number }
 
+/** Traços em células, na altura do terreno. A forma também distingue perigo, passagem, luz e coleta. */
+function desenharTecnicas(g: Graphics, e: Entidade, tick: number, proj?: Projecao): void {
+  const c = e.criatura;
+  if (!c || e.morto) return;
+  const raio = CELULA_PX * 0.37;
+  for (const p of c.trilha ?? []) {
+    if (p.ateTick <= tick) continue;
+    const { x, y } = centroNoChao(proj, p.x, p.y);
+    const alpha = Math.min(1, (p.ateTick - tick) / ticksDe(500));
+    if (e.preset === 'candelinha') {
+      g.circle(x, y, raio * 1.55).fill({ color: 0xffde63, alpha: alpha * 0.22 });
+      g.circle(x, y, raio).stroke({ color: 0xffef9e, width: 1.5, alpha });
+      g.circle(x, y, 3).fill({ color: 0xfffac8, alpha });
+    } else {
+      g.rect(x - raio, y - raio, 2 * raio, 2 * raio).fill({ color: 0x42e9cb, alpha: alpha * 0.2 });
+      for (const s of [-1, 1]) g.moveTo(x + s * raio * 0.45, y - raio).lineTo(x + s * raio, y - raio)
+        .lineTo(x + s * raio, y + raio).lineTo(x + s * raio * 0.45, y + raio).stroke({ color: 0x85fff2, width: 2, alpha });
+    }
+  }
+  const r = c.repeticao;
+  if (r && tick <= r.tick) {
+    const a = centroNoChao(proj, r.origem.x, r.origem.y), b = centroNoChao(proj, r.mira.x, r.mira.y);
+    const t = 1 - Math.min(1, (r.tick - tick) / ticksDe(1250));
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xff4632, width: raio * 2, alpha: 0.23 });
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: 0xff8c5e, width: 2.5 });
+    g.moveTo(a.x, a.y).lineTo(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t).stroke({ color: 0xfff2a3, width: 4 });
+    g.circle(b.x, b.y, raio * (1.4 - t)).stroke({ color: 0xff6938, width: 2.5 });
+  }
+  const f = c.fragmento;
+  if (f && f.ateTick > tick) {
+    const { x, y } = centroNoChao(proj, f.x, f.y);
+    g.circle(x, y, raio).fill({ color: 0x301b50, alpha: 0.83 }).stroke({ color: 0xffdd80, width: 2 });
+    g.moveTo(x, y - 11).lineTo(x + 7, y).lineTo(x, y + 11).lineTo(x - 7, y).closePath().fill(0xfff6c0);
+  }
+  if ((c.brasaAteTick ?? 0) > tick) {
+    const { x, y } = centroNoChao(proj, e.px, e.py);
+    g.ellipse(x, y, raio * 1.2, raio).stroke({ color: 0xff8022, width: 3 });
+    for (const s of [-1, 1]) g.moveTo(x + s * raio, y).lineTo(x + s * (raio + 6), y - 9)
+      .lineTo(x + s * (raio + 3), y + 5).fill(0xffcf54);
+  }
+}
+
 export class MarcasDeFilo {
   private readonly vistos = new Map<string, boolean>();
   private primeiraLeva = true;
@@ -84,6 +128,7 @@ export class MarcasDeFilo {
     for (const f of this.fendas) this.rachar(g, f, agora, proj);
     const tick = estado.tick;
     for (const e of estado.entidades) {
+      desenharTecnicas(g, e, tick, proj);
       for (const z of e.criatura?.zonas ?? []) {
         if (z.ateTick <= tick) continue;
         // 12/12/2026: no chão da célula (erguido pelo relevo, como a telegrafia), não na altura zero.

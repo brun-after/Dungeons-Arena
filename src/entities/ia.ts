@@ -37,7 +37,7 @@ import { perseguirEspecial } from './ia-especiais';
 import { cacarComoCriatura, COM_SKILLS_PROPRIAS } from './criaturas/comportamentos';
 import { semLinha } from '../combat/linha-de-tiro';
 import { ehBasico } from '../combat/basico';
-import { fracaoHabilidadePct, intervaloDeAtaqueMs, vezDaHabilidade } from './ia-cadencia';
+import { fracaoHabilidadePct, intervaloComAura, intervaloDeAtaqueMs, vezDaHabilidade } from './ia-cadencia';
 import { alvoDaIa, sortearEstranhamento } from './ia-estranhamento';
 import type { Habilidade } from '../combat/habilidades';
 
@@ -512,7 +512,8 @@ function perseguir(
     // encurta com o nível do inimigo (entities/ia-cadencia.ts).
     const iniciou = iniciarAcao(estado, ctx, e, hab.id, alvo.id, saida) || (hab.id !== basico.id && distancia <= basico.alcanceCelulas && !semVisao && iniciarAcao(estado, ctx, e, basico.id, alvo.id, saida));
     if (iniciou) {
-      ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia));
+      const intervalo = intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia);
+      ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloComAura(e, estado.tick, intervalo));
       ia.ataquesFeitos++;
     }
   }

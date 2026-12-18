@@ -16,6 +16,13 @@ export function preparoDoInimigo(h: Habilidade, basico: string): number {
 
 type Cadencia = RegrasIa['cadencia'];
 
+/** A faísca leva o bônus da aura do Tiçãozinho a 30% por quatro segundos, sem acumular. */
+export function intervaloComAura(e: Entidade, tick: number, intervaloMs: number): number {
+  const aura = e.efeitos.find(f => f.tipo === 'ab_recarga' && f.ateTick > tick)?.pct ?? 0;
+  const bonus = (e.criatura?.brasaAteTick ?? 0) > tick ? Math.max(30, aura) : aura;
+  return intervaloMs / (1 + bonus / 100);
+}
+
 function multChefe(e: Entidade, c: Cadencia): number {
   return e.arquetipo === 'boss' ? c.chefeMult : 1;
 }

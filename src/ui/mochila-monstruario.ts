@@ -8,6 +8,7 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import type { PresetInimigo } from '../entities/presets';
+import { formaDeChefe } from '../entities/criaturas/generais';
 import { t, tOu, type ChaveTexto } from '../i18n';
 import { retrato3d } from '../render/retrato';
 import { lootDaCriatura } from '../progression/loot-pecas';
@@ -81,21 +82,33 @@ function pagina(preset: PresetInimigo, bolsa: NonNullable<Entidade['bolsa']>, vi
   textos.append(el('span', 'lore-monstro', t(chave('lore'))));
   const nome = (id: string) => nomeDaHabilidade(ctx, id);
   const tecnica = (texto: string) => el('span', 'linha-diario', texto);
-  textos.append(tecnica(t('monstro.classe', { lista: preset.habilidades.map(nome).join(' · ') })));
+  const classe = el('div', 'tecnica-monstro');
+  classe.append(el('strong', undefined, t('monstro.classe', { lista: preset.habilidades.map(nome).join(' · ') })));
+  const descricao = tOu(chave('tecnica'), '');
+  if (descricao) classe.append(tecnica(descricao));
+  textos.append(classe);
   if (preset.habilidadesPorNivel.length) {
     const lista = preset.habilidadesPorNivel.map(h => t('monstro.desbloqueio', { nivel: h.aPartirDoNivel, nome: nome(h.id) }));
     textos.append(tecnica(t('monstro.comuns', { lista: lista.join(' · ') })));
   }
   const general = preset.general;
-  if (general && [...ctx.conteudo.reinos.values()].some(r => [...r.masmorras, ...r.covis].some(d => d.boss === preset.id))) {
-    textos.append(tecnica(t('monstro.general', { nome: general.nome, tecnica: nome(general.habilidade), comum: nome(general.comum) })));
+  if (general) {
+    const locais = new Set([...ctx.conteudo.reinos.values()].flatMap(r => [...r.masmorras, ...r.covis].filter(d => d.boss === preset.id).map(d => d.nome)));
+    if (locais.size) {
+      const forma = formaDeChefe(preset);
+      const bloco = el('details', 'general-monstro');
+      bloco.append(el('summary', undefined, t('monstro.general', { nome: general.nome, tecnica: nome(general.habilidade), comum: nome(general.comum) })),
+        tecnica(t('monstro.atributosGeneral', { hp: forma.hpBase, xp: forma.xp })),
+        tecnica(t('monstro.guarda', { lista: [...locais].join(' · ') })));
+      textos.append(bloco);
+    }
   }
   if (!chefe) {
     const nivel = preset.nivelPico === null ? t('monstro.nivelSemPico', { min: preset.nivelMin }) : t('monstro.nivel', { min: preset.nivelMin, max: preset.nivelPico });
     textos.append(el('span', 'linha-diario', nivel));
   }
-  textos.append(el('span', 'linha-diario', `${t('monstro.dica')}: ${t(chave('dica'))}`));
-  if (!chefe) textos.append(el('span', 'linha-diario', `${t('monstro.fenda')}: ${t(chave('fenda'))}`));
+  textos.append(el('span', 'linha-diario dica-monstro', `${t('monstro.dica')} · ${t(chave('dica'))}`));
+  if (!chefe) textos.append(el('span', 'linha-diario', `${t('monstro.fenda')} · ${t(chave('fenda'))}`));
   const vitorias = bolsa.vitorias?.[preset.id] ?? 0;
   if (vitorias > 0) textos.append(el('span', 'linha-diario vitorias', t('monstro.vitorias', { n: vitorias })));
   return li;

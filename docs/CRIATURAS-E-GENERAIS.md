@@ -8,7 +8,7 @@ Cada espécie comum tem um ataque básico, uma habilidade de classe e seus próp
 - **Tempo e sequência** indicam quando interromper, esperar ou gastar habilidades.
 - **Build** indica que alcance, tipo de dano ou resistência podem mudar a dificuldade. As respostas sugeridas são opções.
 - **Prioridade** indica quando vale mudar de alvo.
-- **Apoio** identifica os cinco ataques que, na minha avaliação, oferecem pouca escolha por si. Nesses encontros a decisão principal vem do traço da criatura.
+- **Iluminação** indica como disputar a luz da tocha ou usar os disparos para revelar uma passagem.
 
 ## Dois controles de grupo que mudam a luta
 
@@ -34,7 +34,7 @@ Estes são exemplos de decisão se as criaturas se encontrarem. A composição d
 | Criatura | Habilidade de classe | Comuns por nível | Decisão de combate |
 | --- | --- | --- | --- |
 | Fagulheiro | Golpe furioso | 15 · Bola de fogo / 35 · Cometa | **Posição** · Saia de lado do cone e separe os Fagulheiros. O bônus de dano do bando cresce quando lutam juntos. |
-| Tiçãozinho | Faísca de vela | 15 · Bola de fogo | **Apoio** · O disparo é simples. A prioridade vem da aura que acelera os aliados. Afaste os inimigos do Tiçãozinho ou elimine-o primeiro. |
+| Tiçãozinho | Faísca de vela | 15 · Bola de fogo | **Ângulo e prioridade** · Mude o ângulo do tiro para que nenhum monstro fique no meio. O anel laranja mostra quem foi aceso. Ferido, o Tiçãozinho foge e vira pedra por 2 s. |
 | Vidraceiro | Saraivada | 15 · Semeadura de brasas / 35 · Jato de chamas | **Posição** · Saia do cone e finalize de longe. Os estilhaços da morte punem quem fica colado. |
 | Fornalheiro | Sopro da fornalha | — | **Tempo e posição** · A inspiração puxa antes do sopro. Saia do raio durante o preparo ou use resistência a deslocamento para manter distância. |
 
@@ -44,7 +44,7 @@ Estes são exemplos de decisão se as criaturas se encontrarem. A composição d
 | --- | --- | --- | --- |
 | Arqueiro de Osso | Tiro carregado | 15 · Marca da morte / 35 · Seta sombria | **Posição e build** · Quebre a linha de tiro. Guarde um golpe sagrado ou em área para finalizar e impedir que o esqueleto se remonte. |
 | Tecelã do Vazio | Armar teia | 20 · Maldição | **Controle e posição** · Ilumine a teia no chão. Depois da primeira imobilização, atravesse uma passagem, busque cobertura ou alcance a Tecelã nos dois segundos livres. |
-| Breuzinho | Toque funesto | 15 · Seta sombria | **Apoio** · O toque oferece pouca escolha por si. A ameaça é o roubo de tempo de tocha. Intercepte o Breuzinho antes que alcance quem ilumina a luta. |
+| Breuzinho | Toque funesto | 15 · Seta sombria | **Rota e tempo** · Pise no losango dourado antes dele ou impeça que o alcance por 5 s. Se vencer a disputa, o Breuzinho consome 30 s da sua tocha e foge. |
 | Faminto | Presa dupla | 15 · Drenar vida / 35 · Lamento | **Prioridade** · Elimine-o antes de usar dano em área na horda. Cada morte próxima fortalece o Faminto e torna a sequência de golpes mais perigosa. |
 
 ### Hiemália
@@ -63,7 +63,7 @@ Estes são exemplos de decisão se as criaturas se encontrarem. A composição d
 | Colosso de Geodo | Estaca de pedra | 15 · Tremor / 35 · Pele de pedra | **Posição** · Flanqueie para acertar o cristal nas costas. Guarde mobilidade para escapar da raiz e mantenha pressão para negar a regeneração. |
 | Fundeiro | Pedregulho | 15 · Martelo de rocha / 35 · Raízes | **Posição** · Desvie para o lado sem fechar a própria rota. As pedras erradas podem virar obstáculos e o empurrão castiga quem recua em linha reta. |
 | Pedrico | Golpe pesado | 15 · Pele de pedra | **Tempo** · Espere o casco abrir para gastar o ataque forte. Evite o empurrão perto de uma armadilha. |
-| Obelisco Vigia | Pedra arremessada | 15 · Raízes / 35 · Martelo de rocha | **Apoio** · A pedra é um tiro simples. O campo de estase muda a luta. Atraia o grupo de inimigos para fora ou destrua o Obelisco primeiro. |
+| Obelisco Vigia | Pedra arremessada | 15 · Raízes / 35 · Martelo de rocha | **Posição e defesa** · Atraia o tiro na direção em que deseja avançar. Desvie da pedra e volte para a passagem. O campo se estende por 4 células. |
 
 ### Putrévia
 
@@ -79,7 +79,7 @@ Estes são exemplos de decisão se as criaturas se encontrarem. A composição d
 | Criatura | Habilidade de classe | Comuns por nível | Decisão de combate |
 | --- | --- | --- | --- |
 | Pregador | Pregação | 15 · Feixe de luz / 35 · Solo consagrado | **Prioridade** · Interrompa a pregação antes de gastar dano em área nos aliados que ela protege. |
-| Candelinha | Lança radiante | 15 · Bola de fogo | **Apoio** · O disparo é simples. Se sua estratégia depende da escuridão, elimine a Candelinha antes de entrar no alcance dos demais. |
+| Candelinha | Lança radiante | 15 · Bola de fogo | **Iluminação** · Atraia a lança para uma passagem suspeita ou afaste a mira de quem depende da escuridão. A Candelinha também revela inimigos invisíveis perto dela. |
 | Penitente | Execução | 15 · Hino / 35 · Solo consagrado | **Tempo** · Evite ficar com pouca vida perto da Execução. Reserve dano concentrado para a fase em que ele acelera e saia do alcance da explosão final. |
 | Guardião de Mármore | Investida brutal | 15 · Égide / 35 · Coroa de luz | **Posição** · Esquive para o lado durante a investida e ataque pelas costas. Em grupo, um aliado pode atrair a frente protegida. |
 
@@ -107,7 +107,7 @@ Estes são exemplos de decisão se as criaturas se encontrarem. A composição d
 | --- | --- | --- | --- |
 | Saltafaísca | Salto do duende | — | **Tempo** · Espere a corrida e então saia da trajetória do salto. Um recuo antecipado deixa o Saltafaísca encurtar a distância novamente. |
 | Zunzum | Faísca da bobina | 15 · Pulso | **Posição** · Separe os pares ou passe por fora da linha elétrica. A faísca soma pressão aos vínculos entre eles. |
-| Bobinadora | Míssil arcano | 15 · Arco elétrico / 35 · Para-raios | **Apoio** · O míssil é simples. A postura de torre recompensa cobertura, empurrão e atordoamento para interromper a sequência. |
+| Bobinadora | Míssil arcano | 15 · Arco elétrico / 35 · Para-raios | **Tempo e controle** · Saia da faixa vermelha. Empurrar ou atordoar a torre cancela o segundo disparo. |
 | Para-raios | Corrente | 15 · Escudo estático / 35 · Trovão | **Build** · O puxão aproxima o jogador. Use dano direto ou corpo a corpo contra quem absorve e devolve projéteis. |
 
 ## Generais de espécies comuns
@@ -124,17 +124,17 @@ Todas as 36 espécies têm uma forma de general preparada. Estas cinco aparecem 
 
 A Gosma Colossal mantém o corpo inteiro. A Ninhada viscosa chama dois Gosminhos por até 14 s. Eles não se dividem. O intervalo de ataque do general é de 2,2 s, enquanto o do Gosminho comum é de 3,8 s.
 
-## Cinco ideias para aprofundar as habilidades de apoio
+## Como ler os sinais das cinco técnicas
 
-Estas propostas ainda não estão no jogo. A intenção é variar o posicionamento e a escolha de alvo sem acrescentar outra fonte de imobilização.
+A segunda coluna descreve o sinal no chão. O Monstruário mostra a regra da técnica e como enfrentá-la depois da primeira vitória sobre a espécie.
 
-| Criatura | Mudança proposta | Escolha para o jogador |
+| Criatura | Sinal | Efeito |
 | --- | --- | --- |
-| Tiçãozinho | A faísca acende o primeiro aliado que atravessa o disparo e reforça a aura dele por alguns segundos. | Mudar o ângulo da luta para o tiro passar longe do bando ou eliminar o Tiçãozinho primeiro. |
-| Bobinadora | O míssil marca uma faixa no chão. O próximo tiro percorre a mesma faixa com mais força. | Sair da linha ou gastar um empurrão para desmontar a torre. |
-| Breuzinho | O toque deixa um fragmento de luz no ponto do acerto. Se o Breuzinho chegar primeiro, consome carga da tocha. | Disputar o fragmento ou terminar a luta com menos luz. |
-| Obelisco Vigia | A pedra abre por alguns segundos um corredor sem estase ao longo do disparo. | Atrair o tiro para abrir uma rota de aproximação ou uma linha de tiro para o grupo. |
-| Candelinha | A lança ilumina o trajeto percorrido por alguns segundos. | Desviar a linha para preservar a camuflagem do grupo ou usá-la para revelar teias. |
+| Tiçãozinho | Anel laranja no aliado | A Faísca de vela acende o primeiro aliado que atravessa. Por 4 s, ele ataca 30% mais rápido, mesmo longe da aura de 15%. |
+| Breuzinho | Losango dourado | Ao ferir alguém que leva uma tocha acesa, o Toque funesto solta um fragmento de luz ao lado da vítima. O Breuzinho espera 0,8 s antes de correr até ele. |
+| Obelisco Vigia | Passagem verde | A Pedra arremessada abre uma passagem verde por 3 s. Dentro dela, a estase desse Obelisco deixa de retardar você e de proteger os monstros. |
+| Candelinha | Círculos dourados | A Lança radiante ilumina por 4 s as células que atravessa. Os círculos dourados revelam teias e expõem quem se esconde no escuro. |
+| Bobinadora | Faixa vermelha com linha de carga | Em postura de torre, repete o Míssil arcano após 1,25 s na mesma linha, com 50% mais dano. |
 
 ## Os 18 chefes exclusivos
 

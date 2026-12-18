@@ -3999,6 +3999,12 @@ body:not(.toque) .botao-acao.centralizar.flutuante {
 .lore-monstro { color: var(--texto); line-height: 1.35; }
 .marca-chefe { font-size: 0.75rem; font-weight: normal; color: #f0c674; border: 1px solid #8a6d2f; border-radius: 3px; padding: 0 4px; }
 .pagina-monstro .vitorias { color: #9ad8a8; }
+.tecnica-monstro, .general-monstro { margin: 4px 0; padding: 5px 8px; border-left: 2px solid var(--cor-fenda, #ae8ee7); background: #0f0c1855; line-height: 1.4; }
+.tecnica-monstro strong { color: #e5d6ff; }
+.tecnica-monstro span, .general-monstro span { display: block; margin-top: 3px; }
+.general-monstro { border-color: #d3a751; }
+.general-monstro summary { cursor: pointer; color: #f0c674; }
+.pagina-monstro .dica-monstro { line-height: 1.4; color: #a4dfce; margin: 3px 0; }
 /* 19/11/2026 (D-187): as teclas das ações nas Configurações. */
 .linha-tecla {
   min-height: 36px;

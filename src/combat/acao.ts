@@ -659,6 +659,9 @@ function lancar(
       const fonteTiro = carregado ? { ...fonte, d20Minimo: Math.max(fonte.d20Minimo ?? 0, ctx.balance.ajustesClasses.arqueiro.mira.d20Minimo) } : fonte;
       // Marco 27 (D-126): a variação pode lançar vários (leque, salva, imagem); cada um leva o que vale para o tiro.
       const tiros = lancarProjetil(estado, ator, hab, acaoId, fonteTiro, alvo ? celulaOcupada(alvo) : mira, saida, partida, carregado ? { alcance: alcanceCarregado(ctx, ator, alcance) } : null, multiplos);
+      if (ator.preset === 'bobinadora' && ator.criatura?.plantada && hab.id === 'raio_em_cadeia') {
+        ator.criatura.repeticao = { origem: { x: partida.x, y: partida.y }, mira: celulaOcupada(alvo ?? mira), tick: estado.tick + ticksDe(1250) };
+      }
       // Marco 24 (D-096): a ressonância Engenhoso faz o projétil mágico atravessar.
       const atravessa = hab.tipoAtaque === 'magico' && ator.bolsa ? passivosDe(ctx, ator).atravessaMagico : 0;
       for (const tiro of tiros) {
