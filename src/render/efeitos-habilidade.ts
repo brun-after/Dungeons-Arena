@@ -79,7 +79,7 @@ interface Area {
 
 export class EfeitosDeHabilidade {
   private readonly continuos = new Continuos();
-  private readonly areas = new Map<number, Area>();
+  private readonly areas = new Map<number, Omit<Area, 'origem'>>();
   private readonly chegadas = new Map<number, Area & { acaoId: number }>();
   private readonly acertos = new Map<number, number>();
   private readonly ultimaAura = new Map<string, number>();
@@ -104,17 +104,16 @@ export class EfeitosDeHabilidade {
     ligarGestos(bus, diretor, pos);
     bus.on('acaoIniciada', ev => {
       const h = habilidades(ev.chave);
-      const origem = pos(ev.atorId);
-      if (!h || !origem || h.circulo || h.passiva || h.fenomeno || h.tags.includes('ultimate')) return;
+      if (!h || !pos(ev.atorId) || h.circulo || h.passiva || h.fenomeno || h.tags.includes('ultimate')) return;
       if (h.politicaImpacto !== 'area' && h.politicaImpacto !== 'proprio') return;
-      if (h.entrega && areaVoa(h.entrega)) return;
+      if (h.entrega && (areaVoa(h.entrega) || h.entrega.cadencia === 'feixe' || h.entrega.cadencia === 'rajada')) return;
       if (/^(armadilha_|campo_|invocar_|forma_|postura_|investida_|recuo_)/.test(h.id)) return;
-      this.areas.set(ev.acaoId, { chave: ev.chave, atorId: ev.atorId, origem, ate: ev.lancamentoTick,
+      this.areas.set(ev.acaoId, { chave: ev.chave, atorId: ev.atorId, ate: ev.lancamentoTick,
         mira: { x: ev.alvoX, y: ev.alvoY }, ...(ev.raioCombo && { raio: ev.raioCombo }) });
     });
     bus.on('acaoCancelada', ev => { this.areas.delete(ev.acaoId); });
     // A área explicitada no evento tem precedência sobre a reconstrução local.
-    bus.on('faseLancada', ev => { if (ev.celulas.length) this.areas.delete(ev.acaoId); });
+    bus.on('faseLancada', ev => { this.areas.delete(ev.acaoId); });
     bus.on('projetilLancado', ev => {
       const h = habilidades(ev.chave);
       if (!h?.entrega || !areaVoa(h.entrega) || h.politicaImpacto !== 'area' || h.fenomeno) return;
@@ -165,12 +164,13 @@ export class EfeitosDeHabilidade {
     const h = this.o.habilidades(a.chave);
     if (!h) return;
     const proprio = h.politicaImpacto === 'proprio' || h.tipoArea === 'ao_redor';
-    const em = proprio ? this.posicoes.get(a.atorId) ?? a.origem : a.mira;
+    const de = viajou ? a.origem : this.posicoes.get(a.atorId) ?? a.origem;
+    const em = proprio ? de : a.mira;
     const celulas = h.politicaImpacto === 'proprio' ? [] :
       celulasDaForma(a.raio ? { ...h, raioArea: a.raio } : h, a.origem, a.mira, this.o.fase);
     if (h.politicaImpacto !== 'proprio' && !celulas.length) return;
     const centro = proprio || celulas.some(no => no.x === em.x && no.y === em.y) ? em : celulas.at(-1) ?? em;
-    resolver(this.o.diretor.cena(), ficha(h), a.origem, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
+    resolver(this.o.diretor.cena(), ficha(h), de, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
   }
 
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => PontoVisual): void {
@@ -184,7 +184,10 @@ export class EfeitosDeHabilidade {
     this.o.diretor.definirPosicoes(id => this.posicoes.get(id) ?? null);
     for (const [id, area] of this.areas) if (area.ate <= estado.tick) {
       this.areas.delete(id);
-      if (this.posicoes.has(area.atorId)) this.area(area);
+      // A área sem evento próprio (ou vinda de servidor anterior) sai da
+      // célula ocupada agora. A chegada de um projétil usa sempre a rota.
+      const ator = estado.entidades.find(e => e.id === area.atorId);
+      if (ator && this.posicoes.has(ator.id)) this.area({ ...area, origem: { x: ator.x, y: ator.y } });
     }
     for (const [id, tick] of this.acertos) if (estado.tick - tick > 90) this.acertos.delete(id);
     for (const [id, pr] of this.chegadas) if (estado.tick - pr.ate > 1800) this.chegadas.delete(id);

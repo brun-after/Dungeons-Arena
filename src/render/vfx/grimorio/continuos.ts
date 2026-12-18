@@ -1,3 +1,4 @@
+import { numeroDePortais, portal } from './origens';
 import { passagem } from './reacao';
 import { descarga, particula } from './materia';
 import { esteira } from './identidade';
@@ -84,14 +85,20 @@ export function canal(p: Tela, f: Forma, a: P, b: P, t: number, simples: boolean
   const [cor, luz] = tons(f, 0xffe8a4);
   const k = porte[f.corpo] + Math.min(exposicao, 1) * 0.38;
   const luzViva = f.visual?.tinta === 'raio';
-  passagem(p, f, a, b, t, simples);
+  const portais = numeroDePortais(f);
+  for (let i = 0; i < (portais || 1); i++) {
+    const inicio = portal(f, a, b, i);
+    if (portais) glifo(p, inicio, 18, 0.58, cor, luz, t * TAU, 0.78, true, simples);
+    passagem(p, f, inicio, b, t, simples);
+    p.esticar('feixe', inicio, b, 29 * k, { cor, aditivo: true, alpha: 0.74 });
+    if (luzViva) descarga(p, inicio, b, t, 1, simples);
+    else p.esticar('feixe', inicio, b, 8 * k, { cor: luz, aditivo: true });
+  }
   if (f.visual?.tinta === 'psiquico' && !simples) p.espaco?.lente(a.x, a.y, 35, 0.58);
-  p.esticar('feixe', a, b, 29 * k, { cor, aditivo: true, alpha: 0.74 });
-  if (luzViva) descarga(p, a, b, t, 1, simples);
-  else p.esticar('feixe', a, b, 8 * k, { cor: luz, aditivo: true });
   if (!simples) for (let i = 0; i < 7; i++) {
     const u = (t + i / 7) % 1;
-    const no = polar(entre(a, b, f.sentido === 'volta' ? 1 - u : u), i * 2.4 + t * TAU, 5);
+    const inicio = portal(f, a, b, i % (portais || 1));
+    const no = polar(entre(inicio, b, f.sentido === 'volta' ? 1 - u : u), i * 2.4 + t * TAU, 5);
     p.desenhar(particula(f), no.x, no.y, { sx: 0.44, cor: luz, aditivo: true });
   }
   p.desenhar('estrela', b.x, b.y, { cor: luz, sx: 0.78, aditivo: true });
@@ -166,7 +173,9 @@ export class Continuos {
         }
         const no = soma(c.tela(pr), 0, -altura(pr, a));
         pontos.push(no);
-        seloDeSaida(p, f, c.tela({ x: r.ox, y: r.oy }), pr.t, simples);
+        if (h.entrega?.origem === 'circulos_atras' || h.entrega?.origem === 'circulos_frente') {
+          seloDeSaida(p, f, c.tela({ x: r.ox, y: r.oy }), pr.t, simples);
+        }
       } else {
         for (const am of a.posicoes) pontos.push(soma(c.tela(am.no), 0, -am.altura));
         if (pontos.length < 2) pontos.unshift(c.tela({ x: pr.x - pr.dirX * 0.25, y: pr.y - pr.dirY * 0.25 }));

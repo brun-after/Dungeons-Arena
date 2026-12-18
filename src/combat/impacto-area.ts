@@ -1,3 +1,4 @@
+import { areaVoa } from './entrega/tipos';
 // O impacto em área de uma skill (antes dentro de `lancar`, em acao.ts). Marco 49 (21/11/2026, D-194): fica à parte
 // para a entrega usá-lo quando a magia chega (o céu que cai e o círculo sob o alvo que sobe), com a mesma regra.
 
@@ -5,7 +6,7 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import type { Entidade } from '../entities/entidade';
+import { posicaoNoPasso, type Entidade } from '../entities/entidade';
 import { raioAreaDaEncarnacao } from './encarnacao-efeitos';
 import { alvosDaForma, celulasDaForma, deSuporte, deslocaQuemConjura } from './formas';
 import { chebyshev, celulaOcupada } from './geometria';
@@ -24,8 +25,22 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   const area = raioAreaDaEncarnacao(ctx, ator, hab, estado.tick);
   const celulas = celulasDaForma(area, partida, mira, ctx.fase, barreira);
   const disparoDeArea = hab.id === 'flecha_explosiva' || hab.id === 'tiro_em_leque';
-  if (disparoDeArea || hab.tags.includes('gerada') || hab.id === 'prisao_terra' || ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate') || hab.id === 'inspirar_fornalha' || hab.id === 'soprar_fornalha' || hab.id === 'salto_do_duende' || hab.id === 'chuva_de_flechas' || hab.id === 'sobrecarga_arcana') {
-    saida.push({ t: 'faseLancada', tick: estado.tick, acaoId: base.acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas, ...(hab.tags.includes('ultimate') && deslocaQuemConjura(hab) && { destinoConjurador: celulaOcupada(ator) }) });
+  // A posição no início da ação não é a origem do disparo. Preserve as
+  // células exatas mesmo se o cliente receber vários ticks no mesmo quadro.
+  const centradaNoAtor = hab.tipoArea === 'linha' || hab.tipoArea === 'cone' || hab.tipoArea === 'ao_redor';
+  const direta = centradaNoAtor && (!hab.entrega || !areaVoa(hab.entrega)) &&
+    !/^(armadilha_|campo_|invocar_|forma_|postura_|investida_|recuo_)/.test(hab.id);
+  if (direta || disparoDeArea || hab.tags.includes('gerada') || hab.id === 'prisao_terra' || ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate') || hab.id === 'inspirar_fornalha' || hab.id === 'soprar_fornalha' || hab.id === 'salto_do_duende' || hab.id === 'chuva_de_flechas' || hab.id === 'sobrecarga_arcana') {
+    // A fração do passo só serve para desenhar. Colisão, mira e dano usam
+    // as células inteiras. Uma fase de outra origem conserva seu próprio ponto.
+    const visual = direta && ator.x === partida.x && ator.y === partida.y && !ctx.conteudo.definicoes.get(hab.id)?.interna
+      ? posicaoNoPasso(ator) : partida;
+    saida.push({
+      t: 'faseLancada', tick: estado.tick, acaoId: base.acaoId, fonteId: ator.id,
+      habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas,
+      ...((visual.x !== partida.x || visual.y !== partida.y) && { origemVisual: visual }),
+      ...(hab.tags.includes('ultimate') && deslocaQuemConjura(hab) && { destinoConjurador: celulaOcupada(ator) }),
+    });
   }
   const atingidos = alvosDaForma(estado, ctx, ator, hab, celulas);
   // Marco 26 (D-113): a área quebra os quebráveis que pega.

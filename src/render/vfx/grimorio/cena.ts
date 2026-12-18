@@ -1,3 +1,4 @@
+import { portaisDaRota } from './origens';
 import { figura } from './figuras';
 import { CELULA_PX } from '../../camera-calculo';
 import { acabamento } from './acabamento';
@@ -54,8 +55,12 @@ export function prepararForma(c: CenaVfx, h: Habilidade, ms: number, origem: () 
           p.desenhar('prisma', no.x, no.y, { sx: 0.44, cor: luz, aditivo: true, rot: giro });
         }
       }
-      pintar(p, f, { fase: 'preparo', t, de: c.tela(de), em: c.tela(em),
-        piso: c.chao(f.origem === 'selo' || f.origem === 'sob_alvo' || f.origem === 'ceu' || f.sentido === 'invocacao_alvo' ? em : de),
+      const portais = portaisDaRota(c, h, de, em);
+      const noAlvo = f.origem === 'selo' || f.origem === 'sob_alvo' || f.origem === 'ceu' || f.sentido === 'invocacao_alvo' ||
+        (f.origem === 'chao' && h.politicaAlvo === 'celula' && h.tipoArea !== 'linha' && h.tipoArea !== 'cone');
+      pintar(p, f, { fase: 'preparo', portais, de: c.tela(de), em: c.tela(em), t,
+        reunirNaMao: !portais && !h.disparoMs && (h.politicaImpacto === 'projetil' || h.entrega?.cadencia === 'rajada'),
+        piso: c.chao(noAlvo ? em : de),
         cor, iso: c.iso, minimo: c.particulas.limite === 0, reduzido: c.reduzido });
       return undefined;
     },
@@ -100,6 +105,7 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
 export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: Posicao, buscar: BuscaHabilidade,
   ator?: { estilo: (id: string) => string | undefined; tier: (id: string) => number }): void {
   const preparos = new Map<number, number>();
+  bus.on('projetilLancado', ev => { preparos.delete(ev.acaoId); });
   bus.on('acaoCancelada', ev => { preparos.delete(ev.acaoId); });
   bus.on('acaoIniciada', ev => {
     for (const [id, fim] of preparos) if (fim <= ev.tick) preparos.delete(id);
@@ -111,7 +117,16 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     const mira = { x: ev.alvoX, y: ev.alvoY };
     preparos.set(ev.acaoId, Math.max(ev.tick + 10, ev.lancamentoTick + 1));
     prepararForma(c, h, ms, () => preparos.has(ev.acaoId) ? c.ondeEsta(ev.atorId) : null,
-      () => ev.alvoId ? c.ondeEsta(ev.alvoId) : mira, () => { preparos.delete(ev.acaoId); },
+      () => {
+        // A área imediata conserva a célula mirada. O projétil e o canal
+        // consultam o alvo vivo no instante em que a simulação os libera.
+        if (h.tipoArea === 'ao_redor') return c.ondeEsta(ev.atorId);
+        if (!ev.alvoId) return mira;
+        const alvo = c.ondeEsta(ev.alvoId);
+        if (!alvo) return null;
+        const canal = h.entrega?.cadencia === 'feixe' || h.entrega?.cadencia === 'rajada';
+        return h.politicaImpacto === 'area' && !canal && !h.fenomeno ? mira : alvo;
+      }, () => { preparos.delete(ev.acaoId); },
       h.tags.includes('ultimate') ? ator?.estilo(ev.atorId) : undefined);
   });
   function noEvento(id: string | undefined, de: P | null, em: P | null, raio = 0.7): void {
@@ -181,12 +196,14 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     resolver(diretor.cena(), ficha(h), de, centro, corDe(h), ev.raio, pontos);
   });
   bus.on('faseLancada', ev => {
+    preparos.delete(ev.acaoId);
     if (!pos(ev.fonteId) || !ev.celulas.length) return;
     const h = buscar(ev.chave);
     if (!h || h.fenomeno || h.circulo || h.politicaImpacto === 'projetil') return;
     // A etapa tem ficha própria e precede a reconstrução local da área.
-    const centro = h.tipoArea === 'ao_redor' ? ev.origem : ev.celulas.find(v => v.x === ev.mira.x && v.y === ev.mira.y) ?? ev.celulas[0];
-    if (centro) resolver(diretor.cena(), ficha(h), ev.origem, centro, corDe(h), h.raioArea, ev.celulas);
+    const centro = h.tipoArea === 'ao_redor' ? ev.origem : h.tipoArea === 'cone' ? ev.mira :
+      ev.celulas.find(v => v.x === ev.mira.x && v.y === ev.mira.y) ?? ev.celulas.at(-1);
+    if (centro) resolver(diretor.cena(), ficha(h), ev.origemVisual ?? ev.origem, centro, corDe(h), h.raioArea, ev.celulas, 0, false, ev.fonteId);
   });
   bus.on('impacto', ev => {
     if (ev.falha || ev.imune || ev.absorveu || ev.giroDaArma) return;
