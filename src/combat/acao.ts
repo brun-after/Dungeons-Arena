@@ -193,7 +193,7 @@ export function iniciarAcao(
   if (!vivo(ator)) return false;
   // Marco 49 (21/11/2026, D-194): pedir a skill do canal de novo solta a rajada ou o feixe na hora; o feixe pedido
   // num alvo diferente troca de alvo.
-  if (ator.canal?.habilidadeId === habilidadeId) return trocarAlvoDoFeixe(estado, ctx, ator, typeof alvoPedido === 'string' ? alvoPedido : null) || soltarCanal(ator);
+  if (ator.canal?.habilidadeId === habilidadeId) return trocarAlvoDoFeixe(estado, ctx, ator, typeof alvoPedido === 'string' ? alvoPedido : null) || soltarCanal(estado, ctx, ator, saida);
   // Marco 27 (D-126): o 3º básico sai pela arma da mão secundária (quando o alvo está no alcance dela).
   if (!ultimate) {
     const pedido = habilidadeId;

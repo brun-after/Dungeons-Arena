@@ -9,13 +9,13 @@ import { novoId, type EstadoJogo, type Projetil } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { celulaOcupada, chebyshev } from '../geometria';
-import { aplicarImpacto, type Impacto } from '../golpe';
+import { aplicarImpacto, comPotencia, type Impacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { impactoEmArea } from '../impacto-area';
 import { espacarSalva } from './cadencias';
 import { iniciarCanal } from './canal';
 import { deixarNoChao } from './no-alvo';
-import { marcarPortadores, portaContato } from './portador';
+import { apenasArmaArmadilha, marcarPortadores, portaContato } from './portador';
 
 export { chegaDepois } from './portador';
 import { criarProjetil, fatorDaEntrega, ligarPares, planejarTiros, rotaDe } from './projetil';
@@ -55,11 +55,16 @@ function golpeDeVolta(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade
   const r = ctx.balance.entrega;
   const fonte = { ...base.fonte, multDano: base.fonte.multDano * fatorDaEntrega(e, r) };
   const antes = alvo.hp;
-  aplicarImpacto(estado, ctx, alvo, { ...base, fonte, indice: 0 }, saida);
+  // A afinidade pode acrescentar uma cura pessoal ao livro. Na Seta, ela viaja
+  // junto com a vida drenada e só é paga se o golpe realmente ferir.
+  const curas = hab.id === 'projetil_trevas' ? hab.efeitos.filter(f => f.tipo === 'cura' && f.em === 'conjurador') : [];
+  const golpe = curas.length ? { ...hab, efeitos: hab.efeitos.filter(f => !curas.includes(f)) } : hab;
+  aplicarImpacto(estado, ctx, alvo, { ...base, hab: golpe, fonte, indice: 0 }, saida);
   const dano = Math.max(0, antes - alvo.hp);
   const c = celulaOcupada(alvo);
   deixarNoChao(estado, ctx, hab, c, ator, base.acaoId, fonte, saida);
-  retorno(estado, ctx, ator, hab, base.acaoId, { x: alvo.x, y: alvo.y }, { tipo: 'vida', valor: Math.round((dano * r.volta.trazPct) / 100) }, saida);
+  const extra = dano > 0 ? curas.reduce((s, f) => s + comPotencia(f, fonte.potencia).valor, 0) : 0;
+  retorno(estado, ctx, ator, hab, base.acaoId, { x: alvo.x, y: alvo.y }, { tipo: 'vida', valor: Math.round((dano * r.volta.trazPct) / 100) + extra }, saida);
 }
 
 /** A área que não viaja: cai agora, com a parte do golpe, e deixa o chão e a erupção no ponto. */
@@ -102,6 +107,12 @@ export function lancarEntrega(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     return true;
   }
   const plano = planejarTiros(e, r, de, hab.politicaImpacto === 'area' ? mira : destino, base.acaoId, hab.politicaImpacto === 'area' ? hab.raioArea : 0);
+  // Só o primeiro grão carrega o terreno. A dispersão dos outros é visual.
+  const primeiro = plano[0];
+  if (primeiro && hab.politicaAlvo === 'celula' && (hab.politicaImpacto === 'proprio' || apenasArmaArmadilha(hab))) {
+    primeiro.para = mira;
+    if (primeiro.tipo === 'queda' || primeiro.tipo === 'coluna') primeiro.de = mira;
+  }
   espacarSalva(hab.id, plano);
   const criados = plano.map((t) => criarProjetil(estado, ctx, ator, hab, base.acaoId, base.fonte, t, saida));
   ligarPares(criados, plano);

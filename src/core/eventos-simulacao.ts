@@ -267,7 +267,7 @@ export type EventoSimulacao =
   | { t: 'barraMudou'; tick: number; id: EntidadeId }
   /** Marco 15: a dificuldade do mundo mudou. */
   | { t: 'dificuldadeMudou'; tick: number; nivel: Dificuldade }
-  | { t: 'efeitoAplicado'; tick: number; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; ateTick: number }
+  | { t: 'efeitoAplicado'; tick: number; saltoDeId?: EntidadeId; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; ateTick: number }
   /** Marco 8A-2: invocação, dominação e armadilhas. */
   | { t: 'invocou'; tick: number; donoId: EntidadeId; id: EntidadeId; habilidadeId?: string; x?: number; y?: number }
   | { t: 'dominou'; tick: number; donoId: EntidadeId; id: EntidadeId }

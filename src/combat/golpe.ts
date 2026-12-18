@@ -327,6 +327,15 @@ export function aplicarImpacto(
     if (ids.length >= 24) ids.shift();
     ids.push(impacto.acaoId);
   }
+  // A primeira colisão válida da nuvem planta um único foco de silêncio.
+  // Os demais grãos continuam distribuindo o dano e o veneno normalmente.
+  if (hab.id === 'fragmentos_veneno' && dano > 0 && conjurador && !estado.camposTaticos?.some(
+    c => c.acaoId === impacto.acaoId && c.donoId === conjurador.id && c.habilidadeId === hab.id,
+  )) {
+    const interno = construirEfeito('silenciar', { duracaoMs: 450 });
+    const campo = { ...construirEfeito('campo_veneno', { valor: 1, duracaoMs: 3000 }), interno };
+    aplicarEfeito(estado, ctx, conjurador, campo, origem, { x: alvo.x, y: alvo.y }, saida);
+  }
   // Marco 58 (D-212): a maldição e a marca (sem dano) também ensinam a skill quando pegam no inimigo.
   if (hab.formulaDano === null && hab.politicaAlvo === 'hostil') compreender(ctx, atacante, alvo, hab, impacto.indice);
   // D-078 (17/10/2026): só o básico recupera vida, sobre dano efetivo após defesa/escudo e sem excesso letal.
@@ -413,7 +422,13 @@ export function aplicarImpacto(
     const sobre = efeito.em === 'conjurador' ? conjurador : alvo;
     if (sobre) {
       const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && (hab.politicaAlvo === 'hostil' || hab.tags.includes('ultimate'));
-      aplicarEfeito(estado, ctx, sobre, pronto, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
+      if (drena && (hab.id === 'cura_trevas' || hab.id === 'dreno_trevas') && dano <= 0) continue;
+      const emergencia = drena && hab.id === 'cura_trevas' && sobre.hp * 5 <= sobre.hpMax * 2;
+      const entregue = emergencia ? { ...pronto, valor: pronto.valor * 3 } : pronto;
+      aplicarEfeito(estado, ctx, sobre, entregue, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
+      if (emergencia) {
+        aplicarEfeito(estado, ctx, sobre, construirEfeito('purificar', {}), origem, null, saida);
+      }
     }
   }
   if (apoio && (cura > 0 || escudoAtivo(alvo, tick) > escudoAntes)) {

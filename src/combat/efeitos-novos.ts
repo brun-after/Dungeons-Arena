@@ -110,6 +110,13 @@ export function aplicarInstantaneoNovo(
       break;
     case 'invisivel':
       alvo.invisivelAteTick = Math.max(alvo.invisivelAteTick, tick + ticksDe(ef.duracaoMs));
+      if (origem.habilidadeId === 'recuo_psiquico') {
+        for (const inimigo of estado.entidades) {
+          if (inimigo.alvoSelecionado !== alvo.id || !podeFerir(inimigo, alvo, ctx.modo)) continue;
+          inimigo.alvoSelecionado = null;
+          inimigo.alvoTravado = false;
+        }
+      }
       break;
     case 'dissipar': {
       // Tira os escudos e até `valor` efeitos positivos (o espelho da Purificação).

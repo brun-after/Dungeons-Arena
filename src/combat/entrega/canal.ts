@@ -19,14 +19,22 @@ import { muralhaEm } from '../tatica';
 import { registrarExposicao } from '../elos-forma';
 import { celulasDaLinha } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
-import { aplicarImpacto } from '../golpe';
+import { aliadosEmVolta, aplicarImpacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { ritmoDoCanal } from './cadencias';
 import { criarProjetil } from './projetil';
 import type { CanalAtivo } from './tipos';
 
 /** Solta o canal (a mesma skill pedida de novo). */
-export function soltarCanal(ator: Entidade): boolean {
+export function soltarCanal(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, saida: EventoSimulacao[]): boolean {
+  const c = ator.canal;
+  // Só soltar de propósito converte o calor. Perder a vítima, ser
+  // interrompido ou chegar ao fim do tempo dissipa a reserva.
+  if (c?.habilidadeId === 'fio_fogo' && c.brasas && c.brasas >= 3 && c.ateTick > estado.tick &&
+      !acaoBloqueada(ator, estado.tick, 'magico')) {
+    aplicarEfeito(estado, ctx, ator, construirEfeito('escudo', { valor: c.brasas * 2, duracaoMs: 3000 }),
+      { id: ator.id, x: ator.x, y: ator.y, habilidadeId: c.habilidadeId }, null, saida);
+  }
   delete ator.canal;
   return true;
 }
@@ -174,7 +182,25 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
     aplicarImpacto(estado, ctx, alvo, { acaoId: c.acaoId, fonte, hab, indice, secundario: indice > 0 }, saida);
     // Marco 58 (D-212): o feixe que volta (o dreno) traz a cada pulso parte do que tirou, como a volta do golpe.
     const tirou = Math.max(0, antes - alvo.hp);
-    if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
+    if (tirou > 0 && vivo(ator)) {
+      const origem = { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id };
+      if (volta) {
+        // A cura fixa de Drenar vida continua única. Os pulsos devolvem
+        // 70% da perda efetiva, sem repetir marcas, passivas ou combos.
+        const pct = hab.id === 'dreno_trevas' ? 70 : r.volta.trazPct;
+        const valor = Math.round(tirou * pct / 100);
+        if (valor > 0) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor }), origem, null, saida);
+        if (hab.id === 'fio_fogo' && indice === 0) c.brasas = (c.brasas ?? 0) + 1;
+      }
+      // Um pulso de luz só paga uma vez, mesmo atravessando uma fileira.
+      // A consagração continua curando os ataques independentes do grupo.
+      if (hab.id === 'feixe_sagrado' && indice === 0) {
+        const cura = construirEfeito('cura', { valor: 1 });
+        for (const aliado of [ator, ...aliadosEmVolta(estado, ctx, ator)]) {
+          if (aliado.hp < aliado.hpMax) aplicarEfeito(estado, ctx, aliado, cura, origem, null, saida);
+        }
+      }
+    }
     if (gelo && (tirou === 0 || !parado)) {
       c.exposicao[alvo.id] = 0;
       return;

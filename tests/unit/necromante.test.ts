@@ -243,7 +243,7 @@ describe('Reservas dos mortos (01/11/2026)', () => {
   it('não expira com o tempo e conserva reservas no clone', () => {
     const c = cena(); c.passiva(); c.matar(c.npc(), c.j);
     c.estado.tick += ticksDe(120000);
-    processarFluxo(c.estado, () => {});
+    processarFluxo(c.estado, c.ctx, () => {});
     expect(c.meus()).toHaveLength(2);
     const copia = clonarEstado(c.estado);
     const m = c.servo();
@@ -258,7 +258,7 @@ describe('Reservas dos mortos (01/11/2026)', () => {
     expect(m.invocacao?.ataquesRestantes).toBe(1);
     expect(consumirAtaque(m, 2)).toBe(true);
     expect(consumirAtaque(m, 3)).toBe(false);
-    processarFluxo(c.estado, () => {});
+    processarFluxo(c.estado, c.ctx, () => {});
     expect(m.hp).toBe(0);
   });
   it('cura não renova resistência, e dano zero não gasta', () => {
@@ -298,7 +298,7 @@ it('o lançamento real gasta o último ataque e só depois o servo desaparece', 
   processarAcoes(c.estado, c.ctx, c.eventos);
   expect(m.invocacao?.ataquesRestantes).toBe(0);
   expect(c.eventos.some(e => e.t === 'impacto' && e.fonteId === m.id)).toBe(true);
-  processarFluxo(c.estado, () => {});
+  processarFluxo(c.estado, c.ctx, () => {});
   processarMortes(c.estado, c.ctx, c.eventos);
   expect(c.estado.recargas[chaveServo(c.j.id)]).toBe(c.estado.tick + ticksDe(8000));
 });
