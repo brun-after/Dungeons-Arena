@@ -19,6 +19,12 @@ import { areaVoa } from './tipos';
 /** O raio em que o portador alcança o alvo dele (a célula do alvo, com folga para quem anda). */
 const RAIO_DO_PORTADOR = 0.75;
 
+/** O gatilho é o único ataque. Uma Chuva de flechas que também arme
+ * uma armadilha mantém a dispersão e o dano das próprias flechas. */
+export function apenasArmaArmadilha(hab: Habilidade): boolean {
+  return hab.politicaAlvo === 'celula' && hab.formulaDano === null && hab.efeitos.some(f => f.tipo === 'armadilha');
+}
+
 /** A skill de contato com forma: o efeito vai num portador até o alvo. */
 export const portaContato = (hab: Habilidade): boolean => !!hab.entrega && hab.politicaImpacto === 'contato';
 

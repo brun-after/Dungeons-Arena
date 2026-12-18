@@ -59,6 +59,9 @@ const media = (formula: string) => {
 
 function linhaDaForma(h: Habilidade): string {
   if (h.id === 'fragmentos_fogo') return `Ponto fixo · alcance ${h.alcanceCelulas} · três quedas em área de 3×3`;
+  const lado = h.efeitos.find(f => f.tipo === 'armadilha')?.lado;
+  if (lado && h.id.startsWith('armadilha_')) return `Gatilho ${lado}×${lado} · alcance ${h.alcanceCelulas}`;
+  if (h.papel && h.politicaImpacto === 'contato' && h.politicaAlvo === 'hostil' && h.alcanceCelulas > 1) return `Inimigo selecionado · alcance ${h.alcanceCelulas}`;
   if (h.politicaAlvo === 'aliado') return t('desc.forma.aliado', { alcance: h.alcanceCelulas });
   if (h.politicaAlvo === 'aliados') return t('desc.forma.aliados', { raio: h.raioArea });
   if (h.politicaAlvo === 'celula' && h.politicaImpacto === 'proprio') return t('desc.forma.celula', { alcance: h.alcanceCelulas });
@@ -109,6 +112,8 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     if (ef.tipo === 'campo_veneno' && ef.interno) {
       const onde = h.id === 'muro_fogo' ? 'Na entrada em cada trecho' : 'A cada segundo em um raio de 1 célula';
       linhas.push(`${onde} durante ${segundos(ef.duracaoMs)} s · ${descreverEfeito(ef.interno)}`);
+    } else if (ef.tipo === 'muralha_pedra' && h.id === 'muro_terra') {
+      linhas.push(`Ergue até quatro segmentos de pedra por ${segundos(ef.duracaoMs)} s onde há espaço`);
     } else if (ef.tipo === 'muralha_pedra' && (h.id === 'muro_gelo' || h.id === 'muro_sagrado')) {
       const material = h.id === 'muro_gelo' ? 'gelo' : 'luz';
       linhas.push(`Ergue até três segmentos de ${material} por ${segundos(ef.duracaoMs)} s onde há espaço`);

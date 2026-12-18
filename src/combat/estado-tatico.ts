@@ -22,6 +22,7 @@ export interface MemoriaTatica {
   respostaConsumida?: boolean;
 }
 export interface CampoTatico {
+  acaoId?: number;
   habilidadeId?: string;
   id: number;
   pantano?: boolean;

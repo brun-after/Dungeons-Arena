@@ -796,11 +796,7 @@
      },
      "sobre": {
       "efeitos": [
-       {
-        "tipo": "atolado",
-        "duracaoMs": 2500,
-        "pct": 25
-       }
+       { "tipo": "arremessar", "valor": 2 }
       ]
      }
     },

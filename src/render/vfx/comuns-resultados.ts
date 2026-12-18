@@ -151,6 +151,11 @@ const TRACOS: Readonly<Record<string, TexturaRica>> = {
 };
 export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d: DiretorVfx, pos: (id: string) => P | null,
   buscar: (id: string) => Habilidade | undefined, comum: (id: string) => boolean): void {
+  bus.on('armadilhaDisparou', ev => {
+    if (ev.protegido || ev.habilidadeId !== 'armadilha_fogo') return;
+    const p = pos(ev.alvoId);
+    if (p) ondaDeChoque(d.cena(), p, 0xe5964a, 1.5, 320);
+  });
   bus.on('efeitoAplicado', ev => {
     const id = ev.habilidadeId;
     if (!id || !comum(id) || ehPosturaElemental(id)) return;
@@ -160,6 +165,13 @@ export function ligarResultadosDasComuns(bus: Barramento<EventosDaSimulacao>, d:
     const n = nucleoDe(id), cor = visualDe(h).cor;
     if (id === 'amarra_vento' && ev.tipo === 'sem_movimento') return; // Os anéis já acompanham os pés da presa.
     if (ev.tipo === 'escudo') { d.nucleo('escudo', { de: null, em: p, cor, raio: 0 }); return; }
+    if (id === 'armadilha_raio' && ev.tipo === 'eletrizado') {
+      const de = ev.saltoDeId && pos(ev.saltoDeId);
+      if (de) saltoDoLivro(d.cena(), 'raio', de, p, 0xf5d973);
+      else brotar(d.cena(), p, 'arco', 0xf5d973, .6, 190);
+      return;
+    }
+    if (id === 'campo_fogo' && ev.tipo === 'exposto') brotar(d.cena(), p, 'brasa', 0xe79151, .48, 260);
     const textura = TRACOS[ev.tipo];
     if (!textura || !['amarra', 'prisao', 'maldicao', 'marca', 'grito', 'postura', 'escudo', 'cura'].includes(n)) return;
     if (n === 'marca' && id === 'marca_raio' && ev.tipo === 'exposto') return;

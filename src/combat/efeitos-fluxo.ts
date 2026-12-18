@@ -24,14 +24,15 @@ import { celulaLivrePara, ordemRotativa, reservaCelula } from '../world/colisao'
 import { passavel } from '../world/fase';
 import { aprenderArmadilha } from '../world/perigos';
 import { danoDaArmadilha, efeitoDoDisparo, estiloDaArmadilha, gastarPassoLeve, puxarAoHostil } from './armadilhas-disparo';
-import { celulaOcupada } from './geometria';
+import { celulaOcupada, chebyshev } from './geometria';
 import { registrarParticipacao } from './participacao';
 import { rolar } from './dados';
-import { REGISTRO_EFEITOS, type EfeitoCanonico } from './registro-efeitos';
+import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico } from './registro-efeitos';
 import { fatorDeDominio, marcoDe } from '../progression/dominio';
 import { efeitosDeEstiloDe } from '../progression/estilos';
 
 export interface OrigemFluxo {
+  saltoDeId?: EntidadeId;
   habilidadeId?: string;
   id: EntidadeId;
   x: number;
@@ -267,14 +268,27 @@ export function tentarDominar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
 }
 
 /** Etapa 4: atrasados que vencem; invocações vencidas ou sem dono morrem; rastros e armadilhas expiram. */
-export function processarFluxo(estado: EstadoJogo, aplicar: AplicarDireto): void {
+export function processarFluxo(estado: EstadoJogo, ctx: ContextoSimulacao, aplicar: AplicarDireto): void {
   const tick = estado.tick;
   if (estado.atrasados.length > 0) {
     const vencidos = estado.atrasados.filter((a) => a.disparaTick <= tick);
     estado.atrasados = estado.atrasados.filter((a) => a.disparaTick > tick);
     for (const a of vencidos) {
       const alvo = buscarEntidade(estado, a.alvoId);
-      if (alvo && vivo(alvo)) aplicar(alvo, a.efeito, { id: a.origemId, x: a.origemX, y: a.origemY, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) }, { x: alvo.x, y: alvo.y });
+      if (!alvo || !vivo(alvo)) continue;
+      const origem = { id: a.origemId, x: a.origemX, y: a.origemY, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+      const centro = celulaOcupada(alvo);
+      aplicar(alvo, a.efeito, origem, centro);
+      // O pavio viaja com o portador. Mesmo se ele morrer na explosão,
+      // a onda parte da posição que ele ocupava no instante da detonação.
+      if (a.habilidadeId === 'marca_fogo' && a.efeito.tipo === 'dano_direto') {
+        const dono = buscarEntidade(estado, a.origemId);
+        if (!dono) continue;
+        for (const vizinho of estado.entidades) {
+          if (vizinho === alvo || !vivo(vizinho) || !podeFerir(dono, vizinho, ctx.modo) || chebyshev(centro, celulaOcupada(vizinho)) > 2) continue;
+          aplicar(vizinho, { ...a.efeito, valor: Math.round(a.efeito.valor / 2) }, origem, centro);
+        }
+      }
     }
   }
   for (const e of estado.entidades) {
@@ -397,14 +411,50 @@ export function dispararArmadilha(estado: EstadoJogo, ctx: ContextoSimulacao, a:
   // puxão na direção do hostil mais perto de quem pisou.
   causarDano(estado, ctx, alvo, danoDaArmadilha(ctx, a, alvo), a.donoId, 'armadilha', saida);
   const origem = { id: a.donoId, x: a.x, y: a.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+  // Dentes conserva a aproximação do kit inicial do Arqueiro. Só o
+  // movimento depois da queda pode agravar a ferida no primeiro pulso.
+  const dentes = a.habilidadeId === 'armadilha_fisico';
+  if (dentes) puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
   if (a.interno && vivo(alvo)) aplicar(alvo, a.interno, origem, null);
   const doDisparo = efeitoDoDisparo(ctx, a);
   if (doDisparo && vivo(alvo)) aplicar(alvo, doDisparo, origem, null);
   saida.push({ t: 'armadilhaDisparou', tick, donoId: a.donoId, armadilhaId: a.id, alvoId: alvo.id, x: a.x, y: a.y, ...visual });
-  puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
+  if (a.habilidadeId === 'armadilha_fogo' || a.habilidadeId === 'armadilha_raio') {
+    propagarDisparo(estado, ctx, a, alvo, aplicar);
+  } else if (!dentes) {
+    puxarAoHostil(estado, ctx, alvo, a.donoId, saida);
+  }
   // Marco 25 (25/10/2026, D-100): quem viu disparar pode aprender a contornar as armadilhas desse dono.
   aprenderArmadilha(estado, ctx, a);
   return some;
+}
+
+/** Somente a primeira vítima sofre a parcela baseada na vida atual.
+ * A Mina queima o entorno. O Fio busca os dois vizinhos mais próximos,
+ * um salto por vez, sem atingir o mesmo corpo duas vezes. */
+function propagarDisparo(estado: EstadoJogo, ctx: ContextoSimulacao, a: Armadilha, alvo: Entidade, aplicar: AplicarDireto): void {
+  const dono = buscarEntidade(estado, a.donoId) ?? { id: a.donoId, equipe: a.equipeDono };
+  const origem = { id: a.donoId, x: alvo.x, y: alvo.y, ...(a.habilidadeId && { habilidadeId: a.habilidadeId }) };
+  const candidatos = estado.entidades.filter(e => e !== alvo && vivo(e) && !noAr(e) && podeFerir(dono, e, ctx.modo));
+  if (a.habilidadeId === 'armadilha_fogo') {
+    for (const e of candidatos) {
+      if (chebyshev(e, alvo) > 1) continue;
+      aplicar(e, construirEfeito('dano_direto', { valor: a.valor }), origem, null);
+      if (a.interno && vivo(e)) aplicar(e, a.interno, origem, null);
+    }
+    return;
+  }
+  const carga = construirEfeito('eletrizado', { duracaoMs: 3000 });
+  if (vivo(alvo)) aplicar(alvo, carga, origem, null);
+  let de = alvo;
+  for (let i = 0; i < 2; i++) {
+    candidatos.sort((x, y) => chebyshev(de, x) - chebyshev(de, y) || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+    const e = candidatos.shift();
+    if (!e || chebyshev(de, e) > 3) break;
+    aplicar(e, construirEfeito('atordoar', { duracaoMs: 400 }), origem, null);
+    aplicar(e, carga, { ...origem, saltoDeId: de.id }, null);
+    de = e;
+  }
 }
 
 /**

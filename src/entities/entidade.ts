@@ -3,9 +3,6 @@ import { clonarAlquimico } from '../combat/circulos/tipos';
 import type { Interacao } from './interacao-tipos';
 import type { MemoriaTatica } from '../combat/estado-tatico';
 // Entidade (§2.5). Só dados, para clonar, comparar no digest e gravar em checkpoint.
-// Marco 3: atributos, recursos, efeitos, ação em curso e dados de morte e respawn.
-// Marco 6 (13/10/2026): `bolsa` (base da ficha, equipamento e mochila) nos jogadores da campanha.
-
 import type { Celula, Dir8, EntidadeId } from '../core/comandos';
 import { clonarRng, type EstadoRng } from '../core/rng';
 import { clonarCriatura, type EstadoCriatura } from './criaturas/tipos';
@@ -48,6 +45,9 @@ export interface TrilhaDeClasse {
 }
 
 export interface EfeitoAtivo {
+  /** Célula na última pulsação do sangramento da armadilha. */
+  feridaX?: number;
+  feridaY?: number;
   habilidadeId?: string;
   posturasAte?: import('../combat/posturas-elementais').JanelasDePostura;
   /** Janela da postura dentro de fantasma, que pode ser renovado também por equipamento. */

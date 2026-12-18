@@ -75,7 +75,8 @@ export class EntregaNaTela {
     this.ar.clear();
     const chao = (e: Entidade) => { const p = posicao(e); return this.o.particulas.noChao(p.x, p.y); };
     desenharEstadosDoBestiario(this.ar, estado, chao, visivel, this.o.reduzido() ? 0 : agoraMs);
-    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel, chao);
+    desenharEstadosComuns(this.ar, estado, e => { const p = posicao(e); return this.noAr(p.x, p.y, 0); }, visivel, chao,
+      (x, y) => this.o.particulas.noChao(x, y));
     if (!this.o.vooNoGrimorio) {
       for (const p of estado.projeteis) if (p.rota) this.projetil(p, estado, agoraMs);
       for (const e of estado.entidades) if (e.canal) this.canal(e, estado, agoraMs, posicao);

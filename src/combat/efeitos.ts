@@ -48,6 +48,7 @@ export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } 
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  saltoDeId?: EntidadeId;
   invocadora?: import('./habilidades').Habilidade;
   presaDoDreno?: EntidadeId;
   raioCampo?: number;
@@ -416,10 +417,14 @@ export function aplicarEfeito(
     } else if (formaAnterior && formaAnterior.ateTick > tick) {
       ativo.formaEspectral = formaAnterior;
     }
+    if (ef.tipo === 'sangrando' && origem.habilidadeId === 'armadilha_fisico') {
+      ativo.feridaX = alvo.x;
+      ativo.feridaY = alvo.y;
+    }
     if (origem.habilidadeId) ativo.habilidadeId = origem.habilidadeId;
     else delete ativo.habilidadeId;
   }
-  if (ativo && notificar) saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), tipo: ef.tipo, ateTick: ativo.ateTick });
+  if (ativo && notificar) saida.push({ t: 'efeitoAplicado', tick, alvoId: alvo.id, origemId: origem.id, ...(origem.habilidadeId && { habilidadeId: origem.habilidadeId }), ...(origem.saltoDeId && { saltoDeId: origem.saltoDeId }), tipo: ef.tipo, ateTick: ativo.ateTick });
 }
 
 /**
@@ -446,7 +451,13 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           if (imuneADano(e, tick) || f.valor <= 0) continue;
           const quem = buscarEntidade(estado, f.origemId);
           // Marco 48 (20/11/2026, D-193): o tique passa pela resistência do alvo ao elemento do estado.
-          const dano = sofrerDano(e, f.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick));
+          let intensidade = f.valor;
+          if (f.tipo === 'sangrando' && f.habilidadeId === 'armadilha_fisico') {
+            if (f.feridaX !== undefined && (f.feridaX !== e.x || f.feridaY !== e.y)) intensidade *= 3;
+            f.feridaX = e.x;
+            f.feridaY = e.y;
+          }
+          const dano = sofrerDano(e, intensidade, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick));
           // Espasmo da Praga. Uma tentativa por tique com canal ativo e
           // imunidade temporária compartilhada entre fontes de veneno.
           if (dano > 0 && f.tipo === 'envenenado' && f.habilidadeId === 'maldicao_veneno' && e.canal &&
@@ -473,7 +484,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
     if (vivo(e)) sustentarLuzComMana(ctx, e, tick);
     e.efeitos = e.efeitos.filter((f) => f.ateTick > tick);
   }
-  processarFluxo(estado, (alvo, ef, origem, mira) => {
+  processarFluxo(estado, ctx, (alvo, ef, origem, mira) => {
     aplicarEfeito(estado, ctx, alvo, ef, origem, mira, saida);
   });
 }
