@@ -1,0 +1,83 @@
+import { Container, Texture } from 'pixi.js';
+import { BufferGeometry, InstancedMesh, Scene } from 'three';
+import { describe, expect, it } from 'vitest';
+import { Materia3d } from '../../src/render/cena3d/materia3d';
+import { Pincel } from '../../src/render/vfx/pincel';
+import { Espaco, espacoDo, projetarLente, type Frente } from '../../src/render/vfx/grimorio/espaco';
+import { formaDe } from '../../src/render/vfx/grimorio/formas';
+import { voo } from '../../src/render/vfx/grimorio/continuos';
+import { CONTEUDO } from '../apoio/fases';
+
+describe('Matéria no espaço da câmera', () => {
+  it('as chamas sobem em qualquer direção de tiro e o sprite seguinte recupera a rotação', () => {
+    const pai = new Container();
+    const p = new Pincel(pai, () => Texture.WHITE);
+    for (const nome of ['labareda', 'fagulha_alta', 'fagulha_baixa', 'chama3', 'lamina'] as const) {
+      for (const ang of [Math.PI / 2, -Math.PI / 2, Math.PI, 5.9]) {
+        p.comecar();
+        p.desenhar(nome, 2, 2, { rot: ang, sy: -1, plano: 0.4 });
+        const s = pai.children[0]?.children[0];
+        if (!s) throw new Error('Sprite ausente');
+        s.updateLocalTransform();
+        if (nome === 'lamina') expect(s.localTransform.d).toBeCloseTo(-Math.cos(ang) * 0.4);
+        else {
+          expect(s.localTransform.d).toBeGreaterThan(0.98);
+          expect(Math.abs(s.localTransform.c)).toBeLessThan(0.13);
+        }
+      }
+    }
+    p.destruir();
+  });
+
+  it('a refração acompanha o caminho do disparo e desaparece no quadro seguinte', () => {
+    const mundo = new Container();
+    const efeitos = mundo.addChild(new Container());
+    const p = new Pincel(efeitos, () => Texture.WHITE);
+    const h = CONTEUDO.habilidades.get('agulha_mental');
+    if (!h) throw new Error('Agulha ausente');
+    const pontos = [{ x: 4, y: 14 }, { x: 56, y: 70 }];
+    voo(p, formaDe(h), pontos, 0.6, false);
+    const espaco = espacoDo(mundo);
+    expect(espaco.lentes[0]).toMatchObject(pontos[1] ?? {});
+    mundo.scale.set(2);
+    mundo.position.set(10, 20);
+    mundo.pivot.set(1, 1);
+    const u = new Float32Array(4);
+    projetarLente(mundo, espaco.lentes[0], u);
+    expect(Array.from(u).slice(0, 3)).toEqual([120, 158, 102]);
+    p.comecar();
+    voo(p, formaDe(h), pontos, 0.6, true);
+    expect(espaco.lentes).toHaveLength(0);
+    p.destruir();
+  });
+
+  it('limita o custo de lentes simultâneas e isola as câmeras', () => {
+    const a = new Espaco();
+    for (let i = 0; i < 100; i++) a.lente(i, 7, 13, 1);
+    expect(a.lentes).toHaveLength(3);
+    expect(espacoDo(new Container()).lentes).toHaveLength(0);
+    const dados = new Float32Array(4).fill(1);
+    projetarLente(new Container(), undefined, dados);
+    expect(Array.from(dados)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('as rochas, cristais e gotas têm geometria, obedecem ao relevo e são reaproveitados', () => {
+    const cena = new Scene();
+    const sistema = new Materia3d(cena, () => 2);
+    const frentes: Frente[] = (['terra', 'gelo', 'veneno'] as const).map(tinta => ({
+      x: 3, y: 5, t: 0.42, raio: 1, giro: true, tumulo: false, muralha: false, fincado: false, tinta,
+    }));
+    sistema.quadro(frentes, []);
+    expect(cena.children).toHaveLength(3);
+    for (const obj of cena.children) {
+      if (!(obj instanceof InstancedMesh)) throw new Error('Lote ausente');
+      expect(obj.count).toBe(8);
+      expect(obj.instanceMatrix.array[13]).toBeGreaterThan(2);
+      expect((obj.geometry as BufferGeometry).getAttribute('normal').count).toBeGreaterThan(20);
+    }
+    sistema.quadro([], []);
+    expect(cena.children.every(o => !o.visible)).toBe(true);
+    sistema.destruir();
+    expect(cena.children).toHaveLength(0);
+  });
+});

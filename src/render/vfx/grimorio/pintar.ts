@@ -122,6 +122,10 @@ function casca(p: Tela, f: Forma, q: Quadro, cor: number, luz: number, alpha: nu
 export function pintar(p: Tela, f: Forma, q: Quadro): void {
   const { de, em, t, piso } = q;
   const [cor, luz] = tons(f, q.cor);
+  if (!f.giro && f.visual?.tinta === 'psiquico' && !q.minimo && !q.reduzido && q.fase !== 'resolucao') {
+    const no = q.fase === 'veste' || f.origem === 'sob_alvo' ? em : de;
+    p.espaco?.lente(no.x, no.y, 36, q.fase === 'veste' ? 0.35 : t * 0.72);
+  }
   if (f.giro && q.fase !== 'veste') {
     const centro = q.fase === 'preparo' ? de : em;
     redemoinho(p, f, centro, t, Math.min(148, (q.raio ?? 1) * CELULA_PX + 8),
@@ -163,7 +167,7 @@ export function pintar(p: Tela, f: Forma, q: Quadro): void {
   if (figura === 'prisao' || motivos?.includes('prisao') || figura === 'arm') {
     prender(p, f, em, piso, t, cor, a);
   } else if (figura === 'parede') {
-    p.desenhar('dente', piso.x, piso.y - u * 16, { sx: 1.34, sy: u * 1.32, alpha: a, cor });
+    p.desenhar(f.visual?.tinta === 'terra' ? 'estalagmite' : 'dente', piso.x, piso.y - u * 16, { sx: 1.34, sy: u * 1.32, alpha: a, cor });
   } else if (figura === 'pilar' || f.origem === 'ceu' || f.permanencia === 'erupcao') {
     const deCima = f.origem === 'ceu' || motivos?.includes('chuva');
     const topo = soma(piso, 0, -(deCima ? 1 - u : u) * 74 - 12);
@@ -184,6 +188,7 @@ export function pintar(p: Tela, f: Forma, q: Quadro): void {
       sx: figura === 'mira' ? 1.06 - 0.39 * u : 0.48, cor: luz, alpha: a, aditivo: true,
     });
   }
+  if (f.visual?.tinta === 'trevas' || f.visual?.tinta === 'psiquico') return;
   p.desenhar('clarao', em.x, em.y, { cor, sx: 1.95 * s, alpha: a * (1 - u * 0.73), aditivo: true });
   if (!simples) p.desenhar('estrela', em.x, em.y, { cor: luz, sx: 0.85 * (1 - u), alpha: a, aditivo: true });
 }

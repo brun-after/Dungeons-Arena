@@ -68,6 +68,15 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
     desenhar(t, _ms, p) {
       const centro = f.giro && atorId ? c.ondeEsta(atorId) : em;
       if (!centro) return false;
+      if (f.visual && !c.reduzido && c.particulas.limite && p.espaco.frentes.length < 16) {
+        const muralha = f.visual.figura === 'parede';
+        const locais = muralha && celulas.length ? celulas.slice(0, 7) : [centro];
+        for (const no of locais) {
+          if (p.espaco.frentes.length >= 16) break;
+          p.espaco.frentes.push({ x: no.x, y: no.y, t, raio, tinta: f.visual.tinta, giro: !!f.giro,
+            muralha, tumulo: !!f.tumulo, fincado: f.permanencia === 'erupcao' || f.visual.figura === 'pilar' });
+        }
+      }
       pintar(p, f, { fase: 'resolucao', t, de: c.tela(de), em: c.tela(centro), piso: c.chao(centro), cor,
         iso: c.iso, minimo: c.particulas.limite === 0, reduzido: c.reduzido, raio });
       if (f.giro) return undefined;

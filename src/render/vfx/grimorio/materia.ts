@@ -1,3 +1,4 @@
+import { fogo as chamaDoGiro } from './reacao';
 import type { P } from '../cena';
 import type { TexturaRica } from '../texturas';
 import type { Tinta } from './arte';
@@ -7,7 +8,7 @@ import { polar, soma, TAU, tons, type Tela } from './tracos';
 // Matéria em movimento. A forma da arma continua sendo a silhueta da cabeça.
 const FRAGMENTO: Record<Tinta, TexturaRica> = {
   fogo: 'labareda', gelo: 'faceta', raio: 'voltaico', vento: 'rajada_de_ar',
-  terra: 'rocha', veneno: 'bolha', trevas: 'espectro', psiquico: 'olho',
+  terra: 'basalto', veneno: 'bolha', trevas: 'espectro', psiquico: 'dobra',
   sagrado: 'sol', fisico: 'lamina', verde: 'folha', arco: 'pena',
   sangue: 'gota_viva', prata: 'gota_viva', lua: 'runa2', osso: 'osso', cura: 'folha',
 };
@@ -21,8 +22,8 @@ export function particula(f: Forma): TexturaRica {
 export function descarga(p: Tela, de: P, ate: P, t: number, alfa: number, simples: boolean): void {
   const largura = Math.min(80, Math.max(31, Math.hypot(ate.x - de.x, ate.y - de.y) * 0.58));
   const lado = simples || Math.floor(t * 11) % 2 === 0 ? 1 : -1;
-  p.esticar('voltaico', de, ate, lado * largura, { cor: 0xffcb00, alpha: alfa });
-  if (!simples) p.esticar('voltaico', de, ate, lado * largura, { cor: 0xffe75b, alpha: alfa * 0.62, aditivo: true });
+  p.esticar('voltaico', de, ate, lado * largura, { cor: 0xf1ce50, alpha: alfa });
+  if (!simples) p.esticar('voltaico', de, ate, lado * largura, { cor: 0xffed99, alpha: alfa * 0.62, aditivo: true });
 }
 
 export function eletricidade(p: Tela, f: Forma, em: P, piso: P, t: number, simples: boolean, iso: boolean): void {
@@ -67,6 +68,10 @@ export function redemoinho(p: Tela, f: Forma, centro: P, t: number, raio: number
   const n = simples ? 2 : 4;
   for (const lado of [0, Math.PI]) {
     const b = giro + lado;
+    if (tinta === 'psiquico' && !simples) {
+      const no = polar(centro, b, s, k);
+      p.espaco?.lente(no.x, no.y, 45, alpha);
+    }
     p.desenhar('arco_luz', centro.x, centro.y, { sx: s / 14, rot: b, plano: k, cor, alpha });
     if (!simples) p.desenhar('arco_luz', centro.x, centro.y, {
       sx: s / 15.6, rot: b - 0.24, plano: k, cor: luz, alpha: alpha * 0.67, aditivo: true,
@@ -74,15 +79,18 @@ export function redemoinho(p: Tela, f: Forma, centro: P, t: number, raio: number
     for (let j = 0; j < n; j++) {
       const ang = b - j * 0.48;
       const no = polar(centro, ang, s, k);
-      const escala = 1.1 - j * 0.14;
+      const escala = (1.12 - j * 0.14) * (0.93 + 0.18 * Math.sin(ang));
       if (tinta === 'raio') {
         descarga(p, polar(centro, ang - 0.79, s - 8, k), no, t, alpha, true);
         continue;
       }
       const fogo = tinta === 'fogo';
-      const rot = fogo ? Math.cos(ang) * 0.41 : Math.atan2(Math.cos(ang) * k, -Math.sin(ang));
-      p.desenhar(particula(f), no.x, no.y - (fogo ? 9 : 0), {
-        sx: escala, sy: fogo ? escala * (1.12 + Math.sin(giro * 4 + j) * 0.25) : escala,
+      const rot = fogo ? 0 : Math.atan2(Math.cos(ang) * k, -Math.sin(ang));
+      const materia = fogo && j > 0 && !reduzido ? chamaDoGiro(t + j * 0.1) :
+        tinta === 'fisico' && j === 1 ? 'soco' : particula(f);
+      const altura = fogo ? 10 : tinta === 'veneno' ? -j * j * 0.84 : 0;
+      p.desenhar(materia, no.x, no.y - altura, {
+        sx: escala * (tinta === 'trevas' ? 1.43 : 1), sy: fogo ? escala * (1.42 + Math.sin(giro * 4 + j) * 0.25) : escala,
         cor: j === 2 ? luz : cor, alpha: alpha * (0.83 + 0.17 * Math.sin(ang)), rot,
       });
     }

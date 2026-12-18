@@ -1,3 +1,6 @@
+import { espacoDo } from '../vfx/grimorio/espaco';
+import { Lente3d } from './lente3d';
+import { Materia3d } from './materia3d';
 // A cena 3D do jogo (10/12/2026, D-221): o mundo em three.js embaixo da cena 2D. O que é do mundo (o chão com relevo,
 // o cenário, as paredes, as fachadas, os telhados, os personagens vivos e a luz) é desenhado aqui, com profundidade
 // de verdade; o Pixi, transparente por cima, continua com o que é de tela e de efeito (a telegrafia, os projéteis, as
@@ -97,6 +100,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   palco.renderer.info.autoReset = false;
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
+  const materia = new Materia3d(palco.cena, altura);
+  const lente = new Lente3d();
   const portais = new Portais3d(palco.cena, altura);
   const vivos = new Vivos3d(palco.renderer, palco.cena, palco.camera, altura, o.sombras);
   const placas = new Placas3d(palco.cena, palco.camera, altura);
@@ -149,6 +154,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fonte.raio = Math.max(2, (p.raio ?? vis.raioObjeto) * 1.5);
         fontes.push(fonte);
       }
+      const espaco = espacoDo(q.mundo);
+      materia.quadro(espaco.frentes, fontes);
       const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
       luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
       const dir = direcaoDaCamera();
@@ -168,6 +175,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       vivos.depoisDoQuadro();
       // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
       if (q.jogador && regioes.cobre(q.jogador.x, q.jogador.y)) vivos.contornar(q.jogador.id);
+      lente.desenhar(palco.renderer, q.mundo, espaco.lentes);
     },
     pronto: regioes.pronto,
     oculto: regioes.oculto,
@@ -177,6 +185,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
+      materia.destruir();
+      lente.destruir();
       portais.destruir();
       vivos.destruir();
       placas.destruir();

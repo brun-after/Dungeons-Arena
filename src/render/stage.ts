@@ -1,3 +1,4 @@
+import { LenteDoPalco } from './vfx/grimorio/lente';
 // Palco PixiJS (§2.16, §4.9, §4.10): WebGL, DPR com teto 2, sem ticker próprio (o laço do jogo
 // chama `renderizar`), redimensionamento por ResizeObserver com debounce de 150 ms.
 // Marco 13 (14/10/2026), D-058: o que é plano (terreno, chão, luz) fica num container `plano`, que recebe a
@@ -115,6 +116,7 @@ export async function criarPalco(host: HTMLElement, transparente = false): Promi
   const rotulos = new Container({ label: 'rotulos' });
   const voo = new Container({ label: 'voo' });
   const efeitos = new Container({ label: 'efeitos' });
+  const lente = new LenteDoPalco(mundo);
   mundo.addChild(plano, entidades, escuro, marcas, rotulos, voo, efeitos);
   const tela = new Container({ label: 'tela' });
   app.stage.addChild(mundo, tela);
@@ -158,6 +160,8 @@ export async function criarPalco(host: HTMLElement, transparente = false): Promi
     altura: () => app.screen.height,
     aoRedimensionar: (fn) => ouvintes.push(fn),
     renderizar: () => {
+      // No palco transparente o cenário vem da câmera Three e a interface fica intacta.
+      if (!transparente) lente.quadro();
       app.render();
     },
     definirEscala: (e) => {
@@ -174,6 +178,7 @@ export async function criarPalco(host: HTMLElement, transparente = false): Promi
       observador.disconnect();
       window.removeEventListener('resize', redimensionar);
       window.removeEventListener('orientationchange', redimensionar);
+      lente.destruir();
       devolverApp(app, transparente);
     },
   };

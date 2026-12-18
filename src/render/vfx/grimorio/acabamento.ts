@@ -22,7 +22,7 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
   for (let i = 0; i < pontos.length; i += passo) {
     const no = pontos[i];
     if (!no) continue;
-    if (muralha) p.desenhar('dente', no.x, no.y - r * cresce, { sx: 1.24, sy: 1.84 * cresce, alpha: alfa, cor });
+    if (muralha) p.desenhar(v.tinta === 'terra' ? 'estalagmite' : 'dente', no.x, no.y - r * cresce, { sx: 1.24, sy: 1.84 * cresce, alpha: alfa, cor });
     else {
       const peso = 0.55 + 0.33 * Math.cos(a - i * 1.71);
       const base = v?.tinta === 'terra' ? 'rachadura' : v?.tinta === 'gelo' ? 'geada' :
@@ -87,9 +87,9 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
     gesto(p, f, f.gesto, de, em, fase, simples);
     return;
   }
-  if (simples) return;
+  if (simples || v?.tinta === 'trevas' || v?.tinta === 'psiquico') return;
   // A matéria determina tanto a silhueta quanto o movimento depois do contato.
-  const sobe = v?.tinta === 'fogo' || v?.tinta === 'trevas' || v?.tinta === 'veneno';
+  const sobe = v?.tinta === 'fogo';
   for (let i = 0; i < 7; i++) {
     const b = polar(em, i * 2.4, (17 + 11 * Math.sin(i * 73)) * (1 - (1 - fase) ** 3), 0.68);
     const y = b.y - (sobe ? (29 + i * 4) * fase : 53 * fase * (1 - fase));
