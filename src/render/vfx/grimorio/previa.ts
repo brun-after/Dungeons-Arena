@@ -55,7 +55,9 @@ export function previaDeVoo(c: CenaVfx, h: Habilidade, origem: P, mira: P, atras
         };
         pontos.push(soma(c.tela(ponto), 0, -ponto.z * CELULA_PX * 0.6));
       }
-      if ('rota' in r) seloDeSaida(p, f, c.tela({ x: r.rota.ox, y: r.rota.oy }), t, simples);
+      if ('rota' in r && (e?.origem === 'circulos_atras' || e?.origem === 'circulos_frente')) {
+        seloDeSaida(p, f, c.tela({ x: r.rota.ox, y: r.rota.oy }), t, simples);
+      }
       voo(p, f, pontos, t * TAU, simples);
     }
     return undefined;

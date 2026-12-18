@@ -1,10 +1,10 @@
 import { Container, Texture } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
-import { fonteDaHabilidade } from '../../src/combat/acao';
+import { fonteDaHabilidade, processarAcoes } from '../../src/combat/acao';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { lancarEntrega } from '../../src/combat/entrega/lancar';
 import { criarEstado } from '../../src/core/estado';
-import type { EventosDaSimulacao } from '../../src/core/eventos-simulacao';
+import type { EventoSimulacao, EventosDaSimulacao } from '../../src/core/eventos-simulacao';
 import { Barramento } from '../../src/core/events';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { EfeitosDeHabilidade } from '../../src/render/efeitos-habilidade';
@@ -15,7 +15,7 @@ import { DiretorVfx } from '../../src/render/vfx/diretor';
 import { previaDeVoo } from '../../src/render/vfx/grimorio/previa';
 import { ficha, prepararForma } from '../../src/render/vfx/grimorio/cena';
 import { COMBOS, RECEITAS } from '../../src/render/vfx/grimorio/receitas';
-import type { NomeTextura } from '../../src/render/vfx/pincel';
+import { Pincel, type NomeTextura } from '../../src/render/vfx/pincel';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -46,9 +46,9 @@ function montar(limite: number) {
     visivel: () => true, qualidade: () => PRESETS_QUALIDADE.minimo,
   });
   efeitos.ligar(bus, () => estado, () => 0);
-  const desenhar = (ms = 50) => {
+  const desenhar = (ms = 50, passo = false) => {
     pecas.length = 0;
-    efeitos.quadro(estado, ms, e => ({ x: e.x, y: e.y }));
+    efeitos.quadro(estado, ms, e => passo ? { x: e.px, y: e.py } : { x: e.x, y: e.y });
     return [...pecas];
   };
   const reiniciar = () => {
@@ -130,5 +130,104 @@ describe('Grimório no caminho da partida', () => {
     expect(desenhar().filter(n => n === 'faceta')).toHaveLength(limite ? 6 : 3);
     for (const p of estado.projeteis) p.invisivel = true;
     expect(desenhar()).toEqual([]);
+  });
+});
+
+describe('Origem da conjuração durante o movimento', () => {
+  it.each(['lanca_de_gelo', 'basico_prisma', 'lanca_tempestuosa', 'pedregulho'])(
+    '%s sai dos círculos atuais, mesmo entre células, e não acompanha os passos posteriores', id => {
+      const { estado, ator, alvo, iniciar, desenhar, bus } = montar(300);
+      ator.equipe = 'grupo';
+      alvo.equipe = 'monstros';
+      ator.acao = {
+        acaoId: 42, habilidadeId: id, chave: id, alvoId: alvo.id, alvoX: alvo.x, alvoY: alvo.y,
+        inicioTick: 0, lancamentoTick: 30, impactoPrevistoTick: 30,
+      };
+      const marca = vi.spyOn(Pincel.prototype, 'desenhar');
+      const tiro = vi.spyOn(Pincel.prototype, 'esticar');
+      const circulos = () => marca.mock.calls.filter(([n]) => n === 'glifo').map(([, x, y]) => ({ x, y }));
+      const bocas = () => tiro.mock.calls.filter(([n]) => n === 'feixe' || n === 'voltaico').map(([, p]) => p);
+      try {
+        iniciar(id, 42);
+        desenhar(10);
+        const iniciais = circulos();
+        marca.mockClear();
+        ator.y = 3;
+        ator.py = 3.25;
+        // O alvo também andou. A mira da linha é a célula escolhida no início.
+        alvo.y = alvo.py = 5;
+        desenhar(320, true);
+        const finais = circulos();
+        expect(finais).toHaveLength(2);
+        expect(finais).not.toEqual(iniciais);
+        estado.tick = 30;
+        const eventos: EventoSimulacao[] = [];
+        processarAcoes(estado, ctx, eventos);
+        const fase = obter(eventos.find(e => e.t === 'faseLancada'));
+        expect(fase.origem).toEqual({ x: 2, y: 3 });
+        expect(fase.origemVisual).toEqual({ x: 2, y: 3.25 });
+        expect(fase.mira).toEqual({ x: 6, y: 4 });
+        expect(fase.celulas[0]).toEqual({ x: 3, y: 3 });
+        ator.y = ator.py = 6;
+        bus.emitir('faseLancada', fase);
+        tiro.mockClear();
+        desenhar(510);
+        expect(bocas()).toEqual(expect.arrayContaining(finais));
+        for (const no of iniciais) expect(bocas()).not.toContainEqual(no);
+        tiro.mockClear();
+        desenhar(590);
+        expect(bocas()).toEqual(expect.arrayContaining(finais));
+      } finally {
+        marca.mockRestore();
+        tiro.mockRestore();
+      }
+    },
+  );
+
+  it('o disparo sem fase explícita também acompanha o autor até sair', () => {
+    const { estado, ator, iniciar, desenhar } = montar(0);
+    const tiro = vi.spyOn(Pincel.prototype, 'esticar');
+    try {
+      iniciar('basico_prisma', 1);
+      ator.x = 4;
+      estado.tick = 30;
+      desenhar(510);
+      const feixes = tiro.mock.calls.filter(([n]) => n === 'feixe');
+      expect(feixes).toHaveLength(2);
+      for (const [, de] of feixes) expect(de.x).toBeGreaterThan(4 * 48);
+    } finally { tiro.mockRestore(); }
+  });
+
+  it.each(['projetil_gelo', 'cadeia_raio', 'circulo_sagrado'])(
+    '%s mostra na frente ou atrás os mesmos pontos de onde cada projétil parte', id => {
+      const { estado, ator, alvo, iniciar, desenhar } = montar(300);
+      const hab = obter(CONTEUDO.habilidades.get(id));
+      const marca = vi.spyOn(Pincel.prototype, 'desenhar');
+      try {
+        iniciar(id, 1);
+        ator.y = 3;
+        desenhar(320);
+        const circulos = marca.mock.calls.filter(([nome]) => nome === 'glifo').map(([, x, y]) => ({ x, y }));
+        const fonte = fonteDaHabilidade(ator, ctx, 0, hab);
+        expect(lancarEntrega(estado, ctx, ator, hab, { acaoId: 1, fonte, hab, mira: alvo }, ator, alvo, alvo, [])).toBe(true);
+        expect(estado.projeteis.length).toBeGreaterThan(0);
+        for (const pr of estado.projeteis) {
+          const rota = obter(pr.rota);
+          expect(circulos).toContainEqual({ x: rota.ox * 48, y: rota.oy * 48 });
+        }
+      } finally { marca.mockRestore(); }
+    },
+  );
+
+  it('um círculo alquímico permanece no ponto marcado enquanto o dono anda', () => {
+    const { ator, alvo, iniciar, desenhar } = montar(300);
+    const marca = vi.spyOn(Pincel.prototype, 'desenhar');
+    try {
+      iniciar('circulo_refracao', 2);
+      ator.x = 3;
+      alvo.y = 6;
+      desenhar(230);
+      expect(marca.mock.calls.some(([n, x, y]) => n === 'glifo' && x === 6 * 48 && y === 4 * 48)).toBe(true);
+    } finally { marca.mockRestore(); }
   });
 });

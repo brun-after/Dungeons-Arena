@@ -151,7 +151,7 @@ export type EventoSimulacao =
       impactoPrevistoTick: number;
     }
   | { t: 'variacaoDeArma'; tick: number; fonteId: EntidadeId; variacao: 'giro' | 'riposta'; x: number; y: number }
-  | { t: 'faseLancada'; tick: number; acaoId: number; fonteId: EntidadeId; habilidadeId: string; chave: string; origem: Celula; mira: Celula; celulas: Celula[]; destinoConjurador?: Celula }
+  | { t: 'faseLancada'; tick: number; acaoId: number; fonteId: EntidadeId; habilidadeId: string; chave: string; origem: Celula; mira: Celula; celulas: Celula[]; origemVisual?: { x: number; y: number }; destinoConjurador?: Celula }
   | { t: 'obraSurgiu'; tick: number; fonteId: EntidadeId; x: number; y: number; preset: 'pedregulho' | 'estatua_de_gelo' }
   | { t: 'vidroRefletiu'; tick: number; fonteId: EntidadeId; x: number; y: number; dirX: number; dirY: number }
   | { t: 'anelDeGizFechado'; tick: number; fonteId: EntidadeId; alvoId: EntidadeId; celulas: Celula[] }

@@ -1,3 +1,4 @@
+import { numeroDePortais, portal } from './origens';
 import { reacao } from './reacao';
 import { eletricidade } from './materia';
 import { totem } from './identidade';
@@ -20,16 +21,17 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
   const u = 1 - (1 - t) ** 3;
   const a = 1 - t * t;
   const giro = simples ? 0 : TAU * t;
+  const portais = numeroDePortais(f);
   const dist = Math.hypot(em.x - de.x, em.y - de.y);
   const forte = porte[f.corpo] * (f.escala ?? 1);
   reacao(p, f, em, piso, t, simples, iso);
   totem(p, f, em, t, simples);
   if (v.tinta === 'raio') eletricidade(p, f, em, piso, t, simples, iso);
-  if (!viajou && dist > 18 && (f.cadencia === 'feixe' || v.figura === 'linha' || v.figura === 'rede')) {
+  if (!viajou && dist > (portais ? 0 : 18) && (f.cadencia === 'feixe' || v.figura === 'linha' || v.figura === 'rede')) {
     const eletrico = v.tinta === 'raio';
-    const n = simples ? 1 : f.circulos ?? (f.origem === 'circulos_atras' ? 3 : f.origem === 'circulos_frente' ? 2 : 1);
+    const n = portais || 1;
     for (let i = 0; i < n; i++) {
-      const inicio = polar(de, ang + Math.PI / 2, (i - (n - 1) / 2) * 24);
+      const inicio = portal(f, de, em, i);
       const origem = f.origem === 'ceu' ? soma(em, i * 9, -115) : inicio;
       const fim = interpolar(origem, em, Math.min(1, 0.45 + t * 6));
       p.esticar(eletrico ? 'voltaico' : 'feixe', origem, fim, (eletrico ? 47 : 28) * forte, { cor, alpha: a, aditivo: true });
@@ -42,9 +44,10 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
       for (let i = 0; i < n; i++) {
         const b = ang + (i / (n - 1) - 0.5) * 1.36;
         const destino = pontos[Math.floor((pontos.length - 1) * i / (n - 1))] ?? polar(de, b, Math.max(36, dist));
-        const no = interpolar(de, destino, u);
-        rastro(p, interpolar(de, no, 0.24), no, cor, luz, forte, a, true);
-        ponta(p, f, no, Math.atan2(no.y - de.y, no.x - de.x), cor, luz, forte * 0.69, a, true);
+        const inicio = portal(f, de, em, Math.round(i * (portais - 1) / (n - 1)));
+        const no = interpolar(inicio, destino, u);
+        rastro(p, inicio, no, cor, luz, forte, a, true);
+        ponta(p, f, no, Math.atan2(no.y - inicio.y, no.x - inicio.x), cor, luz, forte * 0.69, a, true);
       }
       break;
     }

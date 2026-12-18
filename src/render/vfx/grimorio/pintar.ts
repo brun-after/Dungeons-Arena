@@ -1,3 +1,4 @@
+import { numeroDePortais, portal } from './origens';
 import { particula, prender, redemoinho } from './materia';
 import { CELULA_PX } from '../../camera-calculo';
 // Palco independente da câmera. Um quadro usa posições projetadas e a escala
@@ -17,6 +18,8 @@ export interface Quadro {
   reduzido: boolean;
   raio?: number;
   minimo?: boolean;
+  portais?: readonly P[] | undefined;
+  reunirNaMao?: boolean;
 }
 
 const abrir = (t: number) => 1 - (1 - t) ** 3;
@@ -28,15 +31,14 @@ function preparar(p: Tela, f: Forma, q: Quadro, cor: number, luz: number): void 
   const { de, em, piso, t } = q;
   const ang = Math.atan2(em.y - de.y, em.x - de.x);
   const op = limitar(0.35 + t * 4);
-  const atras = f.origem === 'circulos_atras';
-  const portais = atras || f.origem === 'circulos_frente';
+  const portais = numeroDePortais(f);
   const baixo = f.origem === 'sob_alvo' || f.origem === 'selo' || f.origem === 'chao';
   const alto = f.origem === 'ceu';
   const simples = !!q.minimo || q.reduzido;
   const s = porte[f.corpo] * (f.escala ?? 1);
   const base = baixo ? piso : alto ? soma(em, 0, -65) : f.sentido === 'volta' ? em : de;
-  const n = portais ? f.circulos ?? (atras ? 3 : 2) : f.trajetoria === 'convergente' ? 2 :
-    f.corpo === 'graos' || f.cadencia === 'salva' ? 3 : 1;
+  const n = portais || (f.trajetoria === 'convergente' ? 2 :
+    f.corpo === 'graos' || f.cadencia === 'salva' ? 3 : 1);
   const fase = q.reduzido ? 0 : t * TAU;
   if (baixo || alto || f.visual?.figura === 'anel') {
     glifo(p, piso, 19 + 21 * abrir(t), q.iso ? 0.42 : 0.85, cor, luz, fase, op, false, simples);
@@ -68,9 +70,8 @@ function preparar(p: Tela, f: Forma, q: Quadro, cor: number, luz: number): void 
     const lado = i - (n - 1) / 2;
     const a = fase + i * TAU / n;
     const u = f.cadencia === 'salva' ? limitar(t * 1.5 - i * 0.22) : f.cadencia === 'rajada' ? (t * 3 + i / n) % 1 : t;
-    const desvio = lado * (portais ? Math.min(39, 115 / Math.max(1, n - 1)) : 12);
-    let b = polar(base, ang, portais ? (atras ? -1 : 1) * 47 : baixo || alto ? 0 : 16);
-    b = soma(b, -Math.sin(ang) * desvio, Math.cos(ang) * desvio - (portais ? 15 : 0));
+    const b = portais ? q.portais?.[i] ?? portal(f, de, em, i)
+      : polar(polar(base, ang, baixo || alto ? 0 : 16), ang + Math.PI / 2, lado * 12);
     if (portais) {
       glifo(p, b, 16 + 7 * u, 0.58, cor, luz, a, op, true, simples || n > 3);
       if (!simples) p.desenhar('clarao', b.x, b.y, { sx: 1.68, sy: 2.6, cor, alpha: 0.67 * op, aditivo: true });
@@ -84,6 +85,13 @@ function preparar(p: Tela, f: Forma, q: Quadro, cor: number, luz: number): void 
       case 'parabola': no = soma(b, 0, -Math.sin(Math.PI * u) * 20); break;
       case 'radial': no = polar(b, a, (f.contrair ? 1 - u : u) * 27, 0.56); break;
       default: no = polar(b, ang, (alto || baixo ? 0 : 9) * u);
+    }
+    // Uma única trajetória da mão recebe a energia de todos os círculos.
+    // Não invente projéteis laterais que poderiam atravessar um obstáculo.
+    if (portais && q.reunirNaMao && t > 0.66) {
+      const juntar = limitar((t - 0.66) / 0.34);
+      no = soma(b, (de.x - b.x) * juntar, (de.y - b.y) * juntar);
+      rastro(p, b, no, cor, luz, s * 0.64, op, true);
     }
     if (baixo && f.contrair) no = polar(soma(piso, 0, -u * 31), a, 40 * (1 - u), 0.44);
     else if (baixo || alto) no = soma(no, 0, (alto ? 1 : -1) * u * 19);
