@@ -24,14 +24,14 @@ export function identidade(h: Habilidade): Identidade | undefined {
   if (animal && animais[animal]) return { animal: animais[animal], bando: animal === 'revoada' };
   if (h.politicaImpacto !== 'projetil') return undefined;
   if (v?.retorna) {
-    if (v.ricochetes) return { ponta: 'disco', rastro: 'faceta' };
+    if (v.ricochetes) return { ponta: 'disco', rastro: 'lamina' };
     if (v.orbita) return { ponta: 'shuriken' };
     if (v.puxaNaVolta) return { ponta: 'gancho', rastro: 'elo' };
     if (v.voltaAoFalcao) return { ponta: 'asa', rastro: 'pena' };
     if (v.rastro) return { ponta: 'disco', rastro: 'fatia_aro' };
     if (v.guiado) return { ponta: 'machado' };
     if (v.divisor) return { ponta: 'lamina', rastro: 'lamina' };
-    if (v.ricocheteParede) return { ponta: 'faceta', rastro: 'caco' };
+    if (v.ricocheteParede) return { ponta: 'lamina', rastro: 'caco' };
     return { ponta: 'bumerangue' };
   }
   if (v?.estilhacos) return { rastro: 'estilhaco' };
@@ -40,9 +40,9 @@ export function identidade(h: Habilidade): Identidade | undefined {
   if (h.id === 'flecha_arcana') return { rastro: 'runa2' };
   if (h.id === 'flecha_perfurante') return { ponta: 'lamina' };
   if (h.id === 'basico_espada') return { ponta: 'lamina' };
-  if (h.id === 'basico_besta') return { ponta: 'dardo', rastro: 'faceta' };
+  if (h.id === 'basico_besta') return { ponta: 'dardo', rastro: 'lamina' };
   if (h.id === 'dardo_arcano') return { ponta: 'prisma', rastro: 'runa2' };
-  if (h.id === 'agulha_mental') return { ponta: 'faceta', rastro: 'olho' };
+  if (h.id === 'agulha_mental') return { ponta: 'lamina', rastro: 'olho' };
   if (h.id === 'toque_funesto') return { rastro: 'mao_ossea' };
   if (h.id === 'faisca_da_bobina') return { rastro: 'orla' };
   return undefined;
@@ -80,7 +80,7 @@ export function esteira(p: Tela, f: Forma, pontos: readonly P[], ang: number, fa
   if (forma === 'rede' || f.trajetoria === 'convergente') {
     for (const s of [-1, 1]) {
       const no = polar(a, lado, s * 12);
-      p.esticar(forma === 'rede' ? 'fenda' : 'cauda', no, b, 16, { cor: luz, aditivo: true });
+      p.esticar(f.visual?.tinta === 'raio' ? 'voltaico' : 'cauda', no, b, 16, { cor: luz, aditivo: true });
     }
   }
   if (forma === 'cone') {

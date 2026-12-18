@@ -62,18 +62,21 @@ export function prepararForma(c: CenaVfx, h: Habilidade, ms: number, origem: () 
   });
 }
 
-export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio = 0.7, celulas: readonly P[] = [], tier = 0, viajou = false): void {
+export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio = 0.7, celulas: readonly P[] = [], tier = 0, viajou = false, atorId?: string): void {
   c.tocar({
-    ms: f.trajetoria === 'radial' || f.permanencia === 'erupcao' ? 540 : 390,
+    ms: f.giro ? 620 : f.trajetoria === 'radial' || f.permanencia === 'erupcao' ? 540 : 390,
     desenhar(t, _ms, p) {
-      pintar(p, f, { fase: 'resolucao', t, de: c.tela(de), em: c.tela(em), piso: c.chao(em), cor,
+      const centro = f.giro && atorId ? c.ondeEsta(atorId) : em;
+      if (!centro) return false;
+      pintar(p, f, { fase: 'resolucao', t, de: c.tela(de), em: c.tela(centro), piso: c.chao(centro), cor,
         iso: c.iso, minimo: c.particulas.limite === 0, reduzido: c.reduzido, raio });
+      if (f.giro) return undefined;
       const simples = c.reduzido || c.particulas.limite === 0;
       if (tier > 0 && !simples) {
         const luz = tons(f, cor)[1];
         for (let i = 0; i < tier; i++) {
           const b = polar(c.tela(em), TAU * (i / tier + t), 17 + 19 * t);
-          p.desenhar('faceta', b.x, b.y, { sx: 0.66, rot: i * 2 + t * TAU, cor: luz, alpha: 1 - t });
+          p.desenhar('estrela', b.x, b.y, { sx: 0.66, rot: i * 2 + t * TAU, cor: luz, alpha: 1 - t });
         }
       }
       const pontos = celulas.map(no => c.chao(no));

@@ -109,12 +109,13 @@ describe('Grimório no caminho da partida', () => {
     expect(ficha(obter(CONTEUDO.habilidades.get('fera_cervo_2'))).identidade?.animal).toBe('cervo_lunar');
   });
 
-  it('desenha o gesto instantâneo e preserva a paleta da prévia quando recebe uma runa', () => {
+  it('desenha o gesto instantâneo e troca a matéria e a paleta quando recebe uma runa', () => {
     const { iniciar, desenhar } = montar(0);
     iniciar('projetil_gelo', 1, 0);
     expect(desenhar().filter(n => n === 'glifo')).toHaveLength(3);
     const h = obter(CONTEUDO.habilidades.get('orbe_instavel'));
-    expect(ficha({ ...h, runa: 'fogo' }).visual).toEqual({ ...ficha(h).visual, runa: 'fogo' });
+    expect(ficha({ ...h, runa: 'fogo' })).toMatchObject({ textura: 'brasa', visual: { tinta: 'fogo' } });
+    expect(ficha(h).visual?.tinta).toBe('lua');
   });
 
   it.each([0, 300])('a Lança de gelo em voo nasce em três pontos e respeita a espera e a invisibilidade, limite %i', limite => {

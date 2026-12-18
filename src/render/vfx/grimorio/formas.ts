@@ -1,3 +1,4 @@
+import { GESTOS } from './gestos';
 import { identidade, type Identidade } from './identidade';
 import { arte, type Arte } from './arte';
 // As sete escolhas descrevem o que desenhar, não são instruções para resolver o golpe.
@@ -23,6 +24,9 @@ export type Forma = { [K in keyof typeof EIXOS]: (typeof EIXOS)[K][number] } & {
   circulos?: number;
   visual?: Arte;
   escala?: number;
+  giro?: boolean;
+  gesto?: NonNullable<(typeof GESTOS)[string]>;
+  tumulo?: boolean;
   identidade?: Identidade;
   textura: TexturaRica;
 };
@@ -117,13 +121,19 @@ export function formaDe(h: Habilidade): Forma {
   if (h.escalaVisual > 1 || h.tags.includes('ultimate') || h.raridadeFusao) {
     forma = { ...forma, escala: Math.min(1.65, Math.max(1, h.escalaVisual) + (h.tags.includes('ultimate') ? 0.26 : 0) + (h.raridadeFusao ?? 0) * 0.12) };
   }
-  // A runa do encaixe aparece na filigrana. O corpo da ficha autoral
-  // continua reconhecível quando a encarnação do mago troca de elemento.
-  if (autoral && h.runa && forma.visual) {
-    forma = { ...forma, visual: { ...forma.visual, runa: h.runa } };
-  } else if (h.runa && forma.visual) {
-    forma = { ...forma, textura: materia(h, forma), visual: { ...forma.visual, tinta: h.runa, reflexo: forma.visual.tinta } };
+  // O elemento compilado governa o corpo, o rastro e a resolução.
+  // O visual de uma fusão já inclui os ingredientes da liga.
+  const elemento = h.runa ?? h.elemento;
+  if (elemento && forma.visual && !h.fenomeno) {
+    const troca = forma.visual.tinta !== elemento;
+    forma = { ...forma, textura: troca ? MATERIA[elemento] : forma.textura,
+      visual: { ...forma.visual, tinta: elemento } };
+    if (forma.visual && (troca || elemento === 'raio')) delete forma.visual.reflexo;
   }
+  if (h.id === 'redemoinho') forma = { ...forma, giro: true };
+  if (h.id === 'prisao_gelo') forma = { ...forma, tumulo: true };
+  const gesto = GESTOS[h.id];
+  if (gesto) forma = { ...forma, gesto };
   const desenho = identidade(h);
   if (desenho) forma = { ...forma, identidade: desenho };
   cache.set(h, forma);

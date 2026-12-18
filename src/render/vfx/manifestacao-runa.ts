@@ -26,7 +26,7 @@ export const COR_DA_RUNA: Readonly<Record<Runa, number>> = {
   fisico: 0xd8dde4,
   fogo: 0xff7a2a,
   gelo: 0x9fdcff,
-  raio: 0xb89cff,
+  raio: 0xffd21a,
   veneno: 0x7ad04a,
   psiquico: 0xe07ad8,
   terra: 0xb08a5a,
@@ -56,7 +56,7 @@ export function materiaDaRuna(runa: Runa, i: number): Emissao[] {
     case 'gelo':
       return [em({ textura: 'gelo', quantidade: vezes(6, i), vidaMs: [380, 620], velocidade: [80, 170], gravidade: 380, escala: [0.34 * s, 0.2], alpha: [1, 0], raio: 4, cor: 0xe8f6ff, giro: [-8, 8] }), nevoa(vezes(2, i), { cor: 0xdff4ff })];
     case 'raio':
-      return [em({ textura: 'faisca', quantidade: vezes(8, i), vidaMs: [140, 260], velocidade: [160, 320], escala: [0.5 * s, 0.2], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xe6dcff, esticar: 1.4 }), em({ textura: 'cintilar', quantidade: vezes(2, i), vidaMs: [120, 200], escala: [0.6 * s, 1], alpha: [1, 0], aditivo: true, raio: 2, cor: 0xffffff })];
+      return [em({ textura: 'faisca', quantidade: vezes(8, i), vidaMs: [140, 260], velocidade: [160, 320], escala: [0.5 * s, 0.2], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xffec73, esticar: 1.4 }), em({ textura: 'cintilar', quantidade: vezes(2, i), vidaMs: [120, 200], escala: [0.6 * s, 1], alpha: [1, 0], aditivo: true, raio: 2, cor: 0xffffff })];
     case 'veneno':
       return [em({ textura: 'bolha', quantidade: vezes(6, i), vidaMs: [500, 900], velocidade: [10, 40], direcao: 'cima', gravidade: -30, escala: [0.15, 0.42 * s], alpha: [0.9, 0], raio: 10, cor: 0x9ae05a }), em({ textura: 'gota_viva', quantidade: vezes(4, i), vidaMs: [320, 520], velocidade: [70, 150], direcao: 'cima', abertura: 1.2, gravidade: 560, escala: [0.2 * s, 0.12], alpha: [1, 0.3], raio: 3, cor: 0x6ac03a })];
     case 'psiquico':

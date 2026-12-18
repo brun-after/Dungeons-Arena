@@ -1,3 +1,4 @@
+import { descarga, particula } from './materia';
 import { esteira } from './identidade';
 import { ehArmadilhaDeLivro } from '../../armadilhas-visual';
 import { CELULA_PX } from '../../camera-calculo';
@@ -35,7 +36,17 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
       const t = i / (pontos.length - 1);
       if (pontos.length === 2) rastro(p, de, para, cor, luz, escala, 1, simples);
       else p.esticar('feixe', de, para, (simples ? 9 : 15) * t * escala, { cor, alpha: t, aditivo: true });
-      if (f.visual?.tinta === 'raio') p.esticar('fenda', de, para, 23, { cor: luz, aditivo: true });
+    }
+  }
+  if (f.visual?.tinta === 'raio') {
+    const inicio = pontos[0] ?? a;
+    descarga(p, inicio, b, fase / TAU, 1, simples);
+    if (f.origem === 'ceu' && f.cadencia === 'salva') {
+      // Cada projétil da tempestade leva uma frente de nuvens e faíscas.
+      p.desenhar('fumaca1', inicio.x, inicio.y, { sx: 2.6, sy: 1.1, cor: 0x473835, alpha: 0.88 });
+      for (const lado of [-1, 1]) descarga(p, soma(inicio, lado * 19, 0), b, fase / TAU, 0.88, true);
+    } else if (f.origem === 'ceu' && f.corpo === 'grande') {
+      p.desenhar('sol', b.x, b.y, { sx: 1.72, cor, rot: fase });
     }
   }
   if (!simples) {
@@ -49,7 +60,7 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
     for (let i = 0; i < n; i++) {
       const centro = pontos[Math.floor(i * pontos.length / n)] ?? a;
       const no = polar(centro, fase + i * 2.4, f.corpo === 'graos' ? 7 : 4);
-      p.desenhar('vertice', no.x, no.y, { sx: 0.13, sy: 0.22, rot: ang, cor: luz, aditivo: true });
+      p.desenhar(f.visual?.tinta === 'gelo' ? 'gelo' : particula(f), no.x, no.y, { sx: 0.32, sy: 0.37, rot: ang, cor: luz, aditivo: true });
     }
   }
   esteira(p, f, pontos, ang, fase, simples);
@@ -61,13 +72,14 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
 export function canal(p: Tela, f: Forma, a: P, b: P, t: number, simples: boolean, exposicao = 0): void {
   const [cor, luz] = tons(f, 0xffe8a4);
   const k = porte[f.corpo] + Math.min(exposicao, 1) * 0.38;
-  const luzViva = f.visual?.tinta === 'raio' || f.visual?.tinta === 'lua';
+  const luzViva = f.visual?.tinta === 'raio';
   p.esticar('feixe', a, b, 29 * k, { cor, aditivo: true, alpha: 0.74 });
-  p.esticar(luzViva ? 'fenda' : 'feixe', a, b, luzViva ? 48 : 8 * k, { cor: luz, aditivo: true });
+  if (luzViva) descarga(p, a, b, t, 1, simples);
+  else p.esticar('feixe', a, b, 8 * k, { cor: luz, aditivo: true });
   if (!simples) for (let i = 0; i < 7; i++) {
     const u = (t + i / 7) % 1;
     const no = polar(entre(a, b, f.sentido === 'volta' ? 1 - u : u), i * 2.4 + t * TAU, 5);
-    p.desenhar('vertice', no.x, no.y, { sx: 0.16, cor: luz, aditivo: true });
+    p.desenhar(particula(f), no.x, no.y, { sx: 0.44, cor: luz, aditivo: true });
   }
   p.desenhar('estrela', b.x, b.y, { cor: luz, sx: 0.78, aditivo: true });
 }
@@ -88,6 +100,9 @@ function altura(pr: Projetil, a: Amostra): number {
 }
 
 export class Continuos {
+  // O efeito persistente guarda o id simples. Conserve a chave compilada
+  // ao observá-lo para que o próximo ataque não troque sua matéria.
+  private readonly revestimentos = new WeakMap<object, Forma>();
   private readonly rastros = new Map<number, Amostra>();
 
   quadro(c: CenaVfx, p: Pincel, estado: EstadoJogo, buscar: BuscaHabilidade): void {
@@ -166,10 +181,16 @@ export class Continuos {
       }
       for (const ef of e.efeitos) {
         if (!ef.habilidadeId || ef.ateTick <= tick) continue;
-        const h = buscar(ef.habilidadeId);
-        if (!h) continue;
-        const f = ficha(h);
-        if (f.permanencia !== 'revestimento') continue;
+        let f = this.revestimentos.get(ef);
+        if (!f) {
+          const h = buscar(ef.habilidadeId);
+          if (!h || ficha(h).permanencia !== 'revestimento') continue;
+          const origem = e.id === ef.origemId ? e : estado.entidades.find(o => o.id === ef.origemId);
+          const ultima = origem?.ultimaHabilidade;
+          const usada = ultima?.id === h.id ? buscar(ultima.chave) : undefined;
+          f = ficha(usada ?? h);
+          this.revestimentos.set(ef, f);
+        }
         pintar(p, f, { fase: 'veste', de: em, em, piso: c.chao(pos), t: tempo / 1.5,
           iso: c.iso, reduzido: c.reduzido, minimo, cor: 0xffffff });
         break;

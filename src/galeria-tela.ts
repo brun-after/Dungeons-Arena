@@ -1,3 +1,6 @@
+import { formatarChave } from './combat/chave-habilidade';
+import { levaRuna } from './combat/encaixe-runa';
+import { PONTAS_ELEMENTAIS, type PontaElemental } from './progression/vinculo';
 import { previaDeVoo } from './render/vfx/grimorio/previa';
 import { corDe, ficha, prepararForma, resolver as resolverForma } from './render/vfx/grimorio/cena';
 // Galeria de efeitos (marco 26, 29/10/2026, D-124): ?galeria=efeitos[&visao=iso]. Ferramenta para revisar as
@@ -128,7 +131,18 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   const botaoTodas = el('button', 'galeria-todas', 'Tocar todas');
   botaoTodas.type = 'button';
   const atual = el('output', 'galeria-atual');
-  topo.append(el('strong', '', 'Galeria de efeitos'), rotulo, botaoTodas, atual);
+  const runas: readonly PontaElemental[] = PONTAS_ELEMENTAIS;
+  const seletor = el('select', 'galeria-runa');
+  seletor.setAttribute('aria-label', 'Runa da habilidade de classe');
+  const opcoes = { fisico: 'Físico', fogo: 'Fogo', gelo: 'Gelo', raio: 'Raio', veneno: 'Veneno',
+    psiquico: 'Psíquico', terra: 'Terra', trevas: 'Trevas', sagrado: 'Sagrado', vento: 'Vento' };
+  seletor.add(new Option('Sem troca', ''));
+  for (const r of runas) seletor.add(new Option(opcoes[r], r));
+  const inicial = runas.find(r => r === params.get('runa'));
+  if (inicial) seletor.value = inicial;
+  const legenda = el('label', '', 'Runa de classe ');
+  legenda.append(seletor);
+  topo.append(el('strong', '', 'Galeria de efeitos'), rotulo, botaoTodas, legenda, atual);
   const listaEl = el('div', 'galeria-grupos');
   lateral.append(topo, listaEl);
   tela.append(host, lateral);
@@ -187,9 +201,19 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   const { grupos: gs, habilidade, ultimate: ultimateDe, estilosDa } = grupos();
   // Marco 59 (D-214): `rank` (1 a 5) e `estilo` (o id; vazio: nenhum) mudam o círculo da ultimate.
   const rankDaGaleria = Math.max(1, Math.min(5, Number(params.get('rank') ?? 3) || 3));
+  const ctx = { conteudo: conteudoOficial(), balance: BALANCE_PADRAO };
+  let ultima = '';
+  const comRuna = (id: string) => {
+    const base = habilidade(id);
+    const runa = runas.find(r => r === seletor.value);
+    if (!base || !runa || !levaRuna(ctx, base.id)) return base;
+    const chave = formatarChave({ id: base.id, rank: base.rank, caminhos: [], mods: [], runa: { runa, faixa: 5 } });
+    return resolverHabilidade(ctx, chave) ?? base;
+  };
   const tocar = (id: string) => {
-    const h = habilidade(id);
+    const h = comRuna(id);
     if (!h) return;
+    ultima = id;
     agenda.length = 0;
     estados.length = 0;
     const postura = ehPosturaElemental(h.id);
@@ -200,6 +224,8 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     const def = ASSINATURAS[nome];
     const tier = Number(id.split('#')[1] ?? 0) || 0;
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
+    if (h.runa) atual.value += ' · ' + opcoes[h.runa];
+    else if (seletor.value) atual.value += ' · sem encaixe';
     boneco = { ...BONECO_INICIAL };
     const u = ultimateDe(h.id);
     const conjuraMs = u || postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
@@ -246,12 +272,15 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     depois(conjuraMs + viagem, () => { acerto(); return undefined; });
     for (const ef of h.efeitos) {
       if (ef.tipo !== 'fase' || !ef.ref) continue;
-      const etapa = habilidade(ef.ref);
+      const etapa = comRuna(ef.ref);
       if (!etapa) continue;
       depois(conjuraMs + ef.duracaoMs, () => { resolverNo(etapa); return undefined; });
     }
   };
 
+  seletor.addEventListener('change', () => { if (ultima) tocar(ultima); });
+  const primeiro = params.get('skill');
+  if (primeiro && gs.some(g => g.ids.includes(primeiro))) tocar(primeiro);
   for (const g of gs) {
     const secao = el('section', '');
     secao.append(el('h3', '', `${g.titulo} (${g.ids.length})`));

@@ -1,3 +1,4 @@
+import { particula, prender, redemoinho } from './materia';
 import { CELULA_PX } from '../../camera-calculo';
 // Palco independente da câmera. Um quadro usa posições projetadas e a escala
 // do mundo do Pixi. Só as camadas da figura se animam, o ator é sempre real.
@@ -45,7 +46,7 @@ function preparar(p: Tela, f: Forma, q: Quadro, cor: number, luz: number): void 
     const figura = f.visual?.figura;
     const b = polar(no, ang, baixo || alto ? 0 : 21);
     if (figura === 'prisao' || figura === 'mira') {
-      p.desenhar(figura === 'mira' ? 'iris' : 'coroa', b.x, b.y - 32, { sx: 1.36, cor: luz, alpha: op, aditivo: true });
+      p.desenhar(figura === 'mira' ? 'iris' : 'orbital', b.x, b.y - 32, { sx: 1.36, cor: luz, alpha: op, aditivo: true });
     } else if (figura === 'cone' || figura === 'linha') {
       const n = figura === 'cone' ? 5 : 1;
       for (let i = 0; i < n; i++) {
@@ -59,6 +60,8 @@ function preparar(p: Tela, f: Forma, q: Quadro, cor: number, luz: number): void 
   }
   if (f.trajetoria === 'varredura' && !portais) {
     varrer(p, de, ang - 1.24 + t * 0.5, 26 + t * 11, 1, cor, luz, t * 0.8, simples);
+    const brilho = polar(de, ang - 1.24 + t * 0.5, 26 + t * 11);
+    p.desenhar(particula(f), brilho.x, brilho.y, { sx: 0.95, cor, alpha: op });
     return;
   }
   for (let i = 0; i < n; i++) {
@@ -108,7 +111,7 @@ function casca(p: Tela, f: Forma, q: Quadro, cor: number, luz: number, alpha: nu
   for (let i = 0; i < n; i++) {
     const b = a + i * TAU / n;
     const u = polar(em, b, r, 0.4);
-    p.desenhar(ossos ? 'osso' : f.visual?.tinta === 'raio' ? 'fenda' : 'prisma', u.x, u.y, {
+    p.desenhar(ossos ? 'osso' : particula(f), u.x, u.y, {
       cor: i % 2 === 0 ? cor : luz, sx: 0.34, sy: 0.58, rot: Math.cos(b) * 0.37,
       alpha: alpha * (Math.sin(b) > 0 ? 0.85 : 0.49), aditivo: true,
     });
@@ -119,6 +122,12 @@ function casca(p: Tela, f: Forma, q: Quadro, cor: number, luz: number, alpha: nu
 export function pintar(p: Tela, f: Forma, q: Quadro): void {
   const { de, em, t, piso } = q;
   const [cor, luz] = tons(f, q.cor);
+  if (f.giro && q.fase !== 'veste') {
+    const centro = q.fase === 'preparo' ? de : em;
+    redemoinho(p, f, centro, t, Math.min(148, (q.raio ?? 1) * CELULA_PX + 8),
+      q.iso, q.fase === 'preparo', !!q.minimo || q.reduzido, q.reduzido);
+    return;
+  }
   if (q.fase === 'preparo') { preparar(p, f, q, cor, luz); return; }
   const figura = f.visual?.figura;
   const motivos = f.visual?.motivos;
@@ -139,8 +148,8 @@ export function pintar(p: Tela, f: Forma, q: Quadro): void {
   if (f.trajetoria === 'varredura' || motivos?.includes('corte')) {
     const redor = figura === 'anel' || figura === 'onda';
     const giro = redor ? u * TAU * 1.2 - 0.86 : ang - 1.05 + u * 2.19;
-    varrer(p, em, giro, raio, 1, cor, luz, a, simples);
-    if (redor && !simples) varrer(p, em, giro + Math.PI, raio * 0.84, 1, luz, cor, a * 0.68, true);
+    varrer(p, em, giro, raio, redor ? k : 1, cor, luz, a, simples);
+    if (redor && !simples) varrer(p, em, giro + Math.PI, raio * 0.84, k, luz, cor, a * 0.68, true);
   }
   if (radial || figura === 'onda' || figura === 'anel' || motivos?.includes('onda')) {
     const r = raio * escala;
@@ -152,8 +161,7 @@ export function pintar(p: Tela, f: Forma, q: Quadro): void {
     }
   }
   if (figura === 'prisao' || motivos?.includes('prisao') || figura === 'arm') {
-    const h = 2.16 * abrir(limitar(t * 5));
-    p.desenhar('coroa', piso.x, piso.y - 12 * h, { sx: 2.15 - 0.48 * u, sy: h, alpha: a, cor });
+    prender(p, f, em, piso, t, cor, a);
   } else if (figura === 'parede') {
     p.desenhar('dente', piso.x, piso.y - u * 16, { sx: 1.34, sy: u * 1.32, alpha: a, cor });
   } else if (figura === 'pilar' || f.origem === 'ceu' || f.permanencia === 'erupcao') {
