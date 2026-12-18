@@ -1,0 +1,199 @@
+// Matrizes do palco do Grimório. Os traços claros recebem a cor da matéria
+// no Pixi. São pintados uma vez no atlas, nunca num canvas novo por quadro.
+import { branco, type C2D } from '../pintura-base';
+
+export const ESTAMPAS = [
+  'lobo_lunar', 'urso_lunar', 'tatu_lunar', 'falcao_lunar', 'cervo_lunar', 'sapo_lunar',
+  'disco', 'shuriken', 'bumerangue', 'machado',
+  'glifo', 'orla', 'faceta', 'dardo', 'estrela', 'iris', 'prisma', 'arco_luz',
+  'coroa', 'anteparo', 'cauda', 'vertice', 'glifo_interno', 'fenda', 'dente',
+] as const;
+const volta = 2 * Math.PI;
+
+export function estampar(g: C2D, nome: string): void {
+  g.save();
+  g.translate(32, 32);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
+  const linha = (p: number[], largura: number, alfa: number, fundo = 0): void => {
+    g.beginPath();
+    for (let i = 0; i + 1 < p.length; i += 2) g.lineTo(p[i] ?? 0, p[i + 1] ?? 0);
+    if (fundo) {
+      g.closePath();
+      g.fillStyle = branco(fundo);
+      g.fill();
+    }
+    g.lineWidth = largura;
+    g.strokeStyle = branco(alfa);
+    g.stroke();
+  };
+  const poligono = (r: number, n: number, ang: number, a: number): void => {
+    const pontos: number[] = [];
+    for (let j = 0; j <= n; j++) {
+      const b = ang + j * volta / n;
+      pontos.push(Math.cos(b) * r, Math.sin(b) * r);
+    }
+    linha(pontos, 1.1, a);
+  };
+  const arco = (r: number, inicio: number, comprimento: number, largura: number, a: number): void => {
+    g.beginPath();
+    g.arc(0, 0, r, inicio, inicio + comprimento);
+    g.strokeStyle = branco(a);
+    g.lineWidth = largura;
+    g.stroke();
+  };
+  switch (nome) {
+    case 'lobo_lunar':
+    case 'urso_lunar':
+    case 'cervo_lunar': {
+      const urso = nome === 'urso_lunar', cervo = nome === 'cervo_lunar';
+      const m = cervo ? -11 : urso ? -8 : 0;
+      const h = urso ? -5 : 2;
+      for (const l of [-1, 1]) for (const j of [-1, 1]) {
+        const x = 11 * l + 4 * j;
+        linha([x, h, x + 4, h, x + 5 * l + 3, 21, x + 5 * l, 21], 1, 1, 0.3);
+      }
+      linha([-15, h - 3, -30, h - 13, -24, h, -14, h + 6], 1.2, 1, 0.42);
+      linha([-21, h, -10, h - 9, 8, h - 7, 12, m - 3, 19, m - 5, 18, m + 6, 8, h + 6, -9, h + 8], 1, 1, 0.33);
+      linha([9, m + 1, 6, m - 9, 13, m - 5, 16, m - 7, 20, m - 1, 28, m, 24, m + 4, 15, m + 5], 1.3, 1, 0.45);
+      linha([17, m - 1, 19, m - 2], 2, 1);
+      if (urso) { g.save(); g.translate(10, m - 7); arco(4, 0, volta, 1.5, 1); g.restore(); }
+      if (cervo) for (const l of [-1, 1]) {
+        linha([14, -15, 14 + 7 * l, -20, 14 + 10 * l, -25, 14 + 8 * l, -31], 1.4, 1);
+        linha([14 + 7 * l, -21, 14 + 13 * l, -23, 14 + 15 * l, -28], 1.2, 1);
+      }
+      break;
+    }
+    case 'sapo_lunar':
+      for (const l of [-1, 1]) {
+        g.save(); g.translate(l * 16, 11); arco(10, 0, volta, 2, 0.9); g.restore();
+        g.save(); g.translate(l * 10, -12); arco(6, 0, volta, 3, 1); g.restore();
+      }
+      g.beginPath(); g.ellipse(0, 4, 23, 15, 0, 0, volta); g.strokeStyle = branco(1); g.lineWidth = 2; g.stroke();
+      linha([-14, 3, 2, 7, 15, 3], 2, 1);
+      break;
+    case 'tatu_lunar':
+      for (let i = 0; i < 9; i++) { g.rotate(volta / 9); linha([-9, -21, 0, -29, 9, -21, 0, 0], 1.5, 1, 0.3); }
+      break;
+    case 'falcao_lunar':
+      for (const l of [-1, 1]) linha([0, -5, 30 * l, -20, 23 * l, -6, 16 * l, -3, 20 * l, 0, 9 * l, 7, 0, 4], 1.5, 1, 0.43);
+      linha([-4, 3, -3, -9, 1, -13, 7, -10, 10, -6, 5, -6, 0, 11, 5, 18, -6, 18], 1.5, 1, 0.72);
+      break;
+    case 'disco':
+      arco(23, 0, volta, 8, 0.88);
+      arco(28, 0, volta, 1.5, 1);
+      for (let i = 0; i < 6; i++) { g.rotate(volta / 6); linha([1, 20, 13, 28, 6, 19], 1, 1, 0.75); }
+      break;
+    case 'shuriken':
+      for (let i = 0; i < 4; i++) { g.rotate(volta / 4); linha([0, 6, 10, 6, 0, 30, -7, 7, -4, 1], 1, 1, 0.88); }
+      break;
+    case 'machado':
+      linha([-26, 12, 24, -11], 5, 0.95);
+      linha([6, -15, 1, -23, 20, -22, 29, -7, 27, 8, 6, 11, 12, -3], 1.6, 1, 0.65);
+      break;
+    case 'bumerangue':
+      linha([-29, -19, -18, -20, 13, 0, -18, 20, -29, 19, -4, 0], 2, 1, 0.64);
+      break;
+    case 'glifo':
+      // Três órbitas, dois triângulos opostos e trinta entalhes, como em runes().
+      for (const r of [29, 26.4, 19.4]) arco(r, 0, volta, r === 29 ? 1.6 : 1, 0.87);
+      for (const b of [0, Math.PI]) poligono(25.8, 3, b, 0.86);
+      for (let i = 0; i < 30; i++) {
+        g.rotate(volta / 30);
+        if (i % 5 === 0) linha([-1.6, 26, 0, 23, 1.6, 26, 0, 29], 0.6, 1, 1);
+        else if (i % 3 === 0) linha([-1.4, 23, 0, 20, 1.4, 23, -0.6, 24], 0.8, 1);
+        else linha([0, 22, 0, 24], 1, 0.9);
+      }
+      break;
+    case 'glifo_interno':
+      poligono(25, 6, 0, 1);
+      arco(22, 0, volta, 1, 0.85);
+      break;
+    case 'orla':
+      arco(28, 0, volta, 5, 0.18);
+      arco(28, 0, volta, 1.3, 1);
+      arco(25.6, 0, volta, 0.8, 0.64);
+      break;
+    case 'faceta':
+      linha([-17, 0, -9, -10, 30, 0, -9, 10], 1.6, 1, 0.72);
+      linha([-9, -10, 30, 0, -4, 0], 0.6, 1, 1);
+      linha([-9, 10, 30, 0, -4, 0], 0.6, 0.6, 0.14);
+      break;
+    case 'dardo':
+      linha([-27, 0, 28, 0], 2.6, 1);
+      linha([6, -8, 30, 0, 6, 8, 11, 0], 1.1, 1, 0.91);
+      for (const l of [-1, 1]) linha([-28, 0, -31, 6 * l, -17, 6 * l, -12, 0], 1, 1, 0.8);
+      break;
+    case 'prisma':
+      poligono(29, 4, 0, 1);
+      poligono(20, 4, Math.PI / 4, 0.9);
+      linha([-14, 0, 0, -23, 14, 0, 0, 23], 1, 1, 0.66);
+      break;
+    case 'estrela':
+      linha([-29, 0, -4, -4, 0, -30, 4, -4, 29, 0, 4, 4, 0, 30, -4, 4], 1.1, 1, 0.98);
+      break;
+    case 'vertice':
+      linha([-15, 0, 0, -27, 15, 0, 0, 27], 1.4, 1, 0.95);
+      break;
+    case 'iris':
+      for (let i = 0; i < 4; i++) {
+        g.rotate(Math.PI / 2);
+        arco(24, 0.16, 1.2, 1.6, 1);
+        linha([0, 19, 0, 30], 2, 1);
+      }
+      linha([-20, 0, -9, -9, 0, -11, 10, -8, 20, 0, 10, 8, 0, 11, -9, 9], 1.8, 1, 0.25);
+      arco(6, 0, volta, 4, 0.95);
+      break;
+    case 'arco_luz': {
+      const pontos: number[] = [];
+      for (let i = 0; i <= 40; i++) {
+        const a = (i / 40 - 1) * 1.75;
+        pontos.push(28 * Math.cos(a), 28 * Math.sin(a));
+      }
+      linha(pontos, 6, 0.22);
+      linha(pontos, 2, 0.98);
+      for (let i = 40; i >= 0; i--) {
+        const a = (i / 40 - 1) * 1.75;
+        const r = 28 - 4 * Math.sin(Math.PI * i / 40);
+        pontos.push(r * Math.cos(a), r * Math.sin(a));
+      }
+      linha(pontos, 0.5, 1, 0.61);
+      break;
+    }
+    case 'anteparo':
+      for (let i = 0; i < 8; i++) {
+        const a = i * volta / 8;
+        arco(26, a, 0.65, 2, 0.9);
+        arco(29, a + 0.18, 0.28, 1, 1);
+      }
+      break;
+    case 'coroa':
+      for (let i = 0; i < 6; i++) {
+        const a = i * volta / 6;
+        const x = 23 * Math.cos(a), y = 7 * Math.sin(a) + 18;
+        linha([x - 7, y, x * 0.76, y - 43, x + 7, y], 1, 1, 0.55);
+        linha([x * 0.76, y - 43, x + 5, y, x, y - 4], 1.6, 1, 0.78);
+      }
+      break;
+    case 'dente':
+      linha([-18, 25, -18, -19, 4, -30, 18, -17, 18, 25, 0, 30], 1.4, 1, 0.52);
+      linha([-18, -19, 0, -15, 18, -17, 4, -30], 1, 1, 0.87);
+      linha([0, -15, 0, 30], 1.2, 1);
+      break;
+    case 'cauda':
+      for (const [espessura, a] of [[18, 0.12], [9, 0.38], [3, 0.9]] as const) {
+        const gr = g.createLinearGradient(-32, 0, 32, 0);
+        gr.addColorStop(0, branco(0));
+        gr.addColorStop(1, branco(a));
+        g.fillStyle = gr;
+        g.beginPath();
+        g.moveTo(-32, 0); g.lineTo(32, -espessura); g.lineTo(32, espessura);
+        g.fill();
+      }
+      break;
+    case 'fenda':
+      for (const w of [6, 2, 1]) linha([-30, 0, -14, 5, -8, -8, 13, 7, 16, -4, 30, 0], w, w > 2 ? 0.22 : 1);
+      break;
+  }
+  g.restore();
+}

@@ -1,3 +1,5 @@
+import { identidade, type Identidade } from './identidade';
+import { arte, type Arte } from './arte';
 // As sete escolhas descrevem o que desenhar, não são instruções para resolver o golpe.
 // A rota física, o alvo, as células e o instante de cada acerto vêm da simulação.
 import { CADENCIAS, CORPOS, MARCAS, ORIGENS, PERMANENCIAS, SENTIDOS, TRAJETORIAS, type Entrega } from '../../../combat/entrega/tipos';
@@ -19,6 +21,9 @@ export type Forma = { [K in keyof typeof EIXOS]: (typeof EIXOS)[K][number] } & {
   /** A direção da única trajetória radial. */
   contrair?: boolean;
   circulos?: number;
+  visual?: Arte;
+  escala?: number;
+  identidade?: Identidade;
   textura: TexturaRica;
 };
 
@@ -40,6 +45,8 @@ function deduzir(h: Habilidade): Forma {
   const corta = h.tipoAtaque === 'fisico' && (h.politicaImpacto === 'contato' || area === 'cone');
   const textura = MATERIA[h.elemento ?? 'fisico'];
   return {
+    visual: arte(protege ? 'casca' : puxa ? 'prisao' : area === 'cone' ? 'cone' :
+      area === 'ao_redor' ? 'anel' : area === 'linha' ? 'linha' : area === 'quadrado' ? 'area' : 'ponta', h.elemento ?? 'fisico'),
     origem: h.circulo ? 'selo' : area === 'quadrado' ? 'sob_alvo' : 'mao',
     trajetoria: v?.guiado ? 'perseguicao' : v?.ricocheteParede || v?.ricochetes ? 'ricochete' :
       v?.porCima ? 'parabola' : v?.orbita ? 'orbita' : puxa || area === 'ao_redor' ? 'radial' :
@@ -74,13 +81,16 @@ function misturar(h: Habilidade): Forma {
     permanencia: guarda ? 'revestimento' : 'nenhuma',
     sentido: f.ancora === 'servo' ? 'invocacao_alvo' : 'ida',
     corpo: f.traco === 'lascas' || chuva ? 'graos' : f.traco === 'dilatacao' ? 'grande' : 'medio',
+    visual: arte(guarda ? 'casca' : fecha ? 'prisao' : desenho === 'aro' ? 'anel' :
+      f.traco === 'parede' ? 'parede' : fio ? 'linha' : 'area', h.elemento ?? 'fisico',
+      h.elementosFusao?.find(el => el !== h.elemento), ...(chuva ? ['chuva' as const] : [])),
     textura: base.textura,
   };
 }
 
 const cache = new WeakMap<Habilidade, Forma>();
 
-/** As opções decorativas só mudam o preparo e a resolução. O voo é amostrado em pontoEm. */
+/** A receita veste a trajetória física. O voo é amostrado em pontoEm. */
 export function formaDe(h: Habilidade): Forma {
   const anterior = cache.get(h);
   if (anterior) return anterior;
@@ -104,6 +114,18 @@ export function formaDe(h: Habilidade): Forma {
     forma = { ...forma };
     delete forma.contrair;
   }
+  if (h.escalaVisual > 1 || h.tags.includes('ultimate') || h.raridadeFusao) {
+    forma = { ...forma, escala: Math.min(1.65, Math.max(1, h.escalaVisual) + (h.tags.includes('ultimate') ? 0.26 : 0) + (h.raridadeFusao ?? 0) * 0.12) };
+  }
+  // A runa do encaixe aparece na filigrana. O corpo da ficha autoral
+  // continua reconhecível quando a encarnação do mago troca de elemento.
+  if (autoral && h.runa && forma.visual) {
+    forma = { ...forma, visual: { ...forma.visual, runa: h.runa } };
+  } else if (h.runa && forma.visual) {
+    forma = { ...forma, textura: materia(h, forma), visual: { ...forma.visual, tinta: h.runa, reflexo: forma.visual.tinta } };
+  }
+  const desenho = identidade(h);
+  if (desenho) forma = { ...forma, identidade: desenho };
   cache.set(h, forma);
   return forma;
 }
