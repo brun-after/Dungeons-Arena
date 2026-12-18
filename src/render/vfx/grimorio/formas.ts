@@ -1,3 +1,5 @@
+import { GESTOS } from './gestos';
+import type { PontaElemental } from '../../../progression/vinculo';
 import { identidade, type Identidade } from './identidade';
 import { arte, type Arte } from './arte';
 // As sete escolhas descrevem o que desenhar, não são instruções para resolver o golpe.
@@ -23,6 +25,9 @@ export type Forma = { [K in keyof typeof EIXOS]: (typeof EIXOS)[K][number] } & {
   circulos?: number;
   visual?: Arte;
   escala?: number;
+  giro?: boolean;
+  gesto?: NonNullable<(typeof GESTOS)[string]>;
+  tumulo?: boolean;
   identidade?: Identidade;
   textura: TexturaRica;
 };
@@ -88,6 +93,15 @@ function misturar(h: Habilidade): Forma {
   };
 }
 
+/** Tanto a chave da skill quanto o movimento de classe podem carregar a matéria. */
+export function comMateria(f: Forma, elemento: PontaElemental): Forma {
+  if (!f.visual) return f;
+  const troca = f.visual.tinta !== elemento;
+  const visual = { ...f.visual, tinta: elemento };
+  if (troca || elemento === 'raio') delete visual.reflexo;
+  return { ...f, textura: troca ? MATERIA[elemento] : f.textura, visual };
+}
+
 const cache = new WeakMap<Habilidade, Forma>();
 
 /** A receita veste a trajetória física. O voo é amostrado em pontoEm. */
@@ -117,13 +131,14 @@ export function formaDe(h: Habilidade): Forma {
   if (h.escalaVisual > 1 || h.tags.includes('ultimate') || h.raridadeFusao) {
     forma = { ...forma, escala: Math.min(1.65, Math.max(1, h.escalaVisual) + (h.tags.includes('ultimate') ? 0.26 : 0) + (h.raridadeFusao ?? 0) * 0.12) };
   }
-  // A runa do encaixe aparece na filigrana. O corpo da ficha autoral
-  // continua reconhecível quando a encarnação do mago troca de elemento.
-  if (autoral && h.runa && forma.visual) {
-    forma = { ...forma, visual: { ...forma.visual, runa: h.runa } };
-  } else if (h.runa && forma.visual) {
-    forma = { ...forma, textura: materia(h, forma), visual: { ...forma.visual, tinta: h.runa, reflexo: forma.visual.tinta } };
-  }
+  // O elemento compilado governa o corpo, o rastro e a resolução.
+  // O visual de uma fusão já inclui os ingredientes da liga.
+  const elemento = h.runa ?? h.elemento;
+  if (elemento && !h.fenomeno) forma = comMateria(forma, elemento);
+  if (h.id === 'redemoinho') forma = { ...forma, giro: true };
+  if (h.id === 'prisao_gelo') forma = { ...forma, tumulo: true };
+  const gesto = GESTOS[h.id];
+  if (gesto) forma = { ...forma, gesto };
   const desenho = identidade(h);
   if (desenho) forma = { ...forma, identidade: desenho };
   cache.set(h, forma);

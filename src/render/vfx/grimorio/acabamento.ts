@@ -1,3 +1,5 @@
+import { gesto } from './gestos';
+import { particula } from './materia';
 import type { P } from '../cena';
 import { CELULA_PX } from '../../camera-calculo';
 import type { Forma } from './formas';
@@ -23,8 +25,10 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
     if (muralha) p.desenhar('dente', no.x, no.y - r * cresce, { sx: 1.24, sy: 1.84 * cresce, alpha: alfa, cor });
     else {
       const peso = 0.55 + 0.33 * Math.cos(a - i * 1.71);
-      p.desenhar('prisma', no.x, no.y, { sx: 1.4, sy: 1.4 * k, cor, alpha: peso * alfa, aditivo: true });
-      if (!simples) p.desenhar('vertice', no.x, no.y - 18 * fase, { sx: 0.24, cor: luz, alpha: alfa, aditivo: true });
+      const base = v?.tinta === 'terra' ? 'rachadura' : v?.tinta === 'gelo' ? 'geada' :
+        v?.tinta === 'veneno' ? 'poca_veneno' : v?.tinta === 'fogo' ? 'queimado' : 'orla';
+      p.desenhar(base, no.x, no.y, { sx: 1.36, sy: 1.36 * k, cor, alpha: peso * alfa, aditivo: base === 'orla' });
+      if (!simples) p.desenhar(particula(f), no.x, no.y - 19 * fase, { sx: 0.65, cor, rot: v?.tinta === 'fogo' ? 0 : i, alpha: alfa });
     }
   }
   for (const detalhe of v?.motivos ?? []) {
@@ -50,6 +54,7 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
         p.desenhar('rachadura', piso.x, piso.y, { cor, sx: 2.8 * cresce, sy: 2.8 * k * cresce, alpha: alfa });
         break;
       case 'raio':
+        if (v?.tinta !== 'raio') break;
         for (const lado of [-1, 1]) p.esticar('fenda', em, soma(em, lado * r, -r), 28, { cor: luz, alpha: alfa, aditivo: true });
         break;
       case 'cura':
@@ -65,7 +70,7 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
       case 'chuva':
         for (let i = -1; i <= 1; i++) {
           const b = soma(piso, i * 12, -Math.max(0, 1 - fase * 2.6) * (61 + 12 * i));
-          p.desenhar('faceta', b.x, b.y, { cor, rot: Math.PI / 2, sx: 0.62, alpha: Math.max(0, 1 - fase * 2.6) });
+          p.desenhar(v?.tinta === 'arco' ? 'dardo' : particula(f), b.x, b.y, { cor, rot: v?.tinta === 'fogo' ? 0 : Math.PI / 2, sx: 0.92, alpha: Math.max(0, 1 - fase * 2.6) });
         }
         break;
       case 'vigia':
@@ -78,13 +83,18 @@ export function acabamento(p: Tela, f: Forma, de: P, em: P, piso: P, fase: numbe
       default: break; // Corte, prisão, olho, sinal, guarda, costelas e onda são a figura principal.
     }
   }
+  if (f.gesto) {
+    gesto(p, f, f.gesto, de, em, fase, simples);
+    return;
+  }
   if (simples) return;
-  // Estilhaços curtos com queda. Não substituem a forma principal na qualidade mínima.
+  // A matéria determina tanto a silhueta quanto o movimento depois do contato.
+  const sobe = v?.tinta === 'fogo' || v?.tinta === 'trevas' || v?.tinta === 'veneno';
   for (let i = 0; i < 7; i++) {
     const b = polar(em, i * 2.4, (17 + 11 * Math.sin(i * 73)) * (1 - (1 - fase) ** 3), 0.68);
-    const y = b.y - 34 * fase * (1 - fase);
-    p.desenhar(i % 3 ? 'vertice' : 'estrela', b.x, y, {
-      sx: 0.2, sy: 0.34, rot: i, cor: i % 2 ? cor : luz, alpha: alfa, aditivo: true,
+    const y = b.y - (sobe ? (29 + i * 4) * fase : 53 * fase * (1 - fase));
+    p.desenhar(i % 3 ? particula(f) : 'estrela', b.x, y, {
+      sx: i % 3 ? 0.48 : 0.21, sy: 0.45, rot: sobe ? 0 : i + fase, cor: i % 3 ? cor : luz, alpha: alfa, aditivo: i % 3 === 0,
     });
   }
 }

@@ -1,8 +1,8 @@
+import { eletricidade } from './materia';
 import { totem } from './identidade';
 import type { P } from '../cena';
 import type { Forma } from './formas';
 import { glifo, polar, ponta, porte, rastro, soma, TAU, tons, varrer, type Tela } from './tracos';
-import { PALETA } from './arte';
 
 const interpolar = (a: P, b: P, t: number): P => soma(a, (b.x - a.x) * t, (b.y - a.y) * t);
 
@@ -22,19 +22,15 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
   const dist = Math.hypot(em.x - de.x, em.y - de.y);
   const forte = porte[f.corpo] * (f.escala ?? 1);
   totem(p, f, em, t, simples);
-  if (v.runa) {
-    const tinta = PALETA[v.runa][0];
-    const no = polar(em, giro, 19, k);
-    p.desenhar('glifo_interno', no.x, no.y, { rot: -giro, sx: 0.86, cor: tinta, alpha: a, aditivo: true });
-  }
+  if (v.tinta === 'raio') eletricidade(p, f, em, piso, t, simples, iso);
   if (!viajou && dist > 18 && (f.cadencia === 'feixe' || v.figura === 'linha' || v.figura === 'rede')) {
-    const eletrico = v.tinta === 'raio' || v.figura === 'rede';
+    const eletrico = v.tinta === 'raio';
     const n = simples ? 1 : f.circulos ?? (f.origem === 'circulos_atras' ? 3 : f.origem === 'circulos_frente' ? 2 : 1);
     for (let i = 0; i < n; i++) {
       const inicio = polar(de, ang + Math.PI / 2, (i - (n - 1) / 2) * 24);
       const origem = f.origem === 'ceu' ? soma(em, i * 9, -115) : inicio;
       const fim = interpolar(origem, em, Math.min(1, 0.45 + t * 6));
-      p.esticar(eletrico ? 'fenda' : 'feixe', origem, fim, (eletrico ? 47 : 28) * forte, { cor, alpha: a, aditivo: true });
+      p.esticar(eletrico ? 'voltaico' : 'feixe', origem, fim, (eletrico ? 47 : 28) * forte, { cor, alpha: a, aditivo: true });
       if (!simples) p.esticar('feixe', origem, fim, 6, { cor: luz, alpha: a, aditivo: true });
     }
   }
@@ -73,7 +69,7 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
     case 'rede':
       for (let i = 0; i < 3; i++) {
         const no = polar(em, i * TAU / 3 + giro * 0.12, 36 * u);
-        p.esticar('fenda', em, no, 21, { cor: luz, alpha: a, aditivo: true });
+        p.esticar(v.tinta === 'raio' ? 'voltaico' : 'cauda', em, no, 21, { cor: luz, alpha: a, aditivo: true });
       }
       break;
     case 'area':

@@ -5,7 +5,7 @@ import { CELULA_PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 
 const luz: Record<ElementoDeSelo, number> = {
-  fogo: 0xff853c, gelo: 0x98efff, raio: 0xc3a3ff, terra: 0xdfac64, sagrado: 0xffed96,
+  fogo: 0xff853c, gelo: 0x98efff, raio: 0xffd21a, terra: 0xdfac64, sagrado: 0xffed96,
   trevas: 0x9161e0, veneno: 0x83df70, psiquico: 0xf88ae4, vento: 0x87efcc,
 };
 

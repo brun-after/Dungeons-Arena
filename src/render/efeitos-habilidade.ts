@@ -47,7 +47,7 @@ const cor = (hex: string) => Number.parseInt(hex.slice(1), 16);
 const ENCARNACAO: Record<ElementoEncarnado, { textura: NomeTextura; cor: number }> = {
   fogo: { textura: 'chama2', cor: 0xff6b3d },
   gelo: { textura: 'gelo', cor: 0x85c1e9 },
-  raio: { textura: 'arco', cor: 0xbb8fce },
+  raio: { textura: 'arco', cor: 0xffd21a },
   terra: { textura: 'rocha', cor: 0xb08d57 },
   veneno: { textura: 'bolha', cor: 0x58d68d },
   trevas: { textura: 'fumaca2', cor: 0x6c3483 },
@@ -170,7 +170,7 @@ export class EfeitosDeHabilidade {
       celulasDaForma(a.raio ? { ...h, raioArea: a.raio } : h, a.origem, a.mira, this.o.fase);
     if (h.politicaImpacto !== 'proprio' && !celulas.length) return;
     const centro = proprio || celulas.some(no => no.x === em.x && no.y === em.y) ? em : celulas.at(-1) ?? em;
-    resolver(this.o.diretor.cena(), ficha(h), a.origem, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou);
+    resolver(this.o.diretor.cena(), ficha(h), a.origem, centro, corDe(h), a.raio ?? h.raioArea, celulas, 0, viajou, a.atorId);
   }
 
   quadro(estado: EstadoJogo, agoraMs: number, posicao: (e: Entidade) => PontoVisual): void {

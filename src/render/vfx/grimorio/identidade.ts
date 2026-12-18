@@ -1,3 +1,4 @@
+import { particula } from './materia';
 import type { Habilidade } from '../../../combat/habilidades';
 import type { TexturaRica } from '../texturas';
 import type { P } from '../cena';
@@ -24,25 +25,27 @@ export function identidade(h: Habilidade): Identidade | undefined {
   if (animal && animais[animal]) return { animal: animais[animal], bando: animal === 'revoada' };
   if (h.politicaImpacto !== 'projetil') return undefined;
   if (v?.retorna) {
-    if (v.ricochetes) return { ponta: 'disco', rastro: 'faceta' };
+    if (v.ricochetes) return { ponta: 'disco', rastro: 'lamina' };
     if (v.orbita) return { ponta: 'shuriken' };
     if (v.puxaNaVolta) return { ponta: 'gancho', rastro: 'elo' };
     if (v.voltaAoFalcao) return { ponta: 'asa', rastro: 'pena' };
     if (v.rastro) return { ponta: 'disco', rastro: 'fatia_aro' };
     if (v.guiado) return { ponta: 'machado' };
     if (v.divisor) return { ponta: 'lamina', rastro: 'lamina' };
-    if (v.ricocheteParede) return { ponta: 'faceta', rastro: 'caco' };
+    if (v.ricocheteParede) return { ponta: 'lamina', rastro: 'caco' };
     return { ponta: 'bumerangue' };
   }
   if (v?.estilhacos) return { rastro: 'estilhaco' };
   if (v?.cravarMs) return { rastro: 'prisma' };
+  if (h.id === 'projetil_raio') return { ponta: 'dardo', rastro: 'pena' };
+  if (h.id === 'raio_em_cadeia') return { ponta: 'runa2', rastro: 'orbital' };
   if (h.id === 'flecha_de_vento') return { rastro: 'onda_som' };
   if (h.id === 'flecha_arcana') return { rastro: 'runa2' };
   if (h.id === 'flecha_perfurante') return { ponta: 'lamina' };
   if (h.id === 'basico_espada') return { ponta: 'lamina' };
-  if (h.id === 'basico_besta') return { ponta: 'dardo', rastro: 'faceta' };
+  if (h.id === 'basico_besta') return { ponta: 'dardo', rastro: 'lamina' };
   if (h.id === 'dardo_arcano') return { ponta: 'prisma', rastro: 'runa2' };
-  if (h.id === 'agulha_mental') return { ponta: 'faceta', rastro: 'olho' };
+  if (h.id === 'agulha_mental') return { ponta: 'lamina', rastro: 'olho' };
   if (h.id === 'toque_funesto') return { rastro: 'mao_ossea' };
   if (h.id === 'faisca_da_bobina') return { rastro: 'orla' };
   return undefined;
@@ -72,6 +75,18 @@ export function esteira(p: Tela, f: Forma, pontos: readonly P[], ang: number, fa
   const forma = f.visual?.figura;
   const lado = ang + Math.PI / 2;
   const cauda = f.identidade?.rastro;
+  // O míssil carrega um núcleo rúnico entre dois satélites da mesma matéria.
+  // A descarga só une os satélites quando a runa vigente é elétrica.
+  if (cauda === 'orbital') {
+    const angulo = simples ? ang : fase * 2;
+    p.desenhar('orbital', b.x, b.y, { sx: 1.6, rot: angulo, cor, alpha: 0.86 });
+    for (const sentido of [-1, 1]) {
+      const satelite = polar(b, angulo, 21 * sentido, 0.75);
+      p.desenhar(particula(f), satelite.x, satelite.y, { sx: 0.79, rot: angulo, cor: luz });
+      if (!simples) p.esticar(f.visual?.tinta === 'raio' ? 'voltaico' : 'cauda', a, satelite, 18, { cor });
+    }
+    return;
+  }
   if (cauda) for (const s of [-1, 1]) {
     const no = polar(polar(b, ang, -16), lado, 6 * s);
     p.desenhar(cauda, no.x, no.y, { sx: 0.51, rot: ang + s * 0.48, cor: luz, aditivo: true });
@@ -80,7 +95,7 @@ export function esteira(p: Tela, f: Forma, pontos: readonly P[], ang: number, fa
   if (forma === 'rede' || f.trajetoria === 'convergente') {
     for (const s of [-1, 1]) {
       const no = polar(a, lado, s * 12);
-      p.esticar(forma === 'rede' ? 'fenda' : 'cauda', no, b, 16, { cor: luz, aditivo: true });
+      p.esticar(f.visual?.tinta === 'raio' ? 'voltaico' : 'cauda', no, b, 16, { cor: luz, aditivo: true });
     }
   }
   if (forma === 'cone') {

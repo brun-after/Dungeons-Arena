@@ -5,6 +5,8 @@ import { branco, type C2D } from '../pintura-base';
 export const ESTAMPAS = [
   'lobo_lunar', 'urso_lunar', 'tatu_lunar', 'falcao_lunar', 'cervo_lunar', 'sapo_lunar',
   'disco', 'shuriken', 'bumerangue', 'machado',
+  'bolha', 'teia', 'voltaico', 'labareda', 'rajada_de_ar', 'sol', 'espectro', 'blocos',
+  'grilhoes', 'atordoado', 'mandibula', 'cipo', 'orbital', 'tufao',
   'glifo', 'orla', 'faceta', 'dardo', 'estrela', 'iris', 'prisma', 'arco_luz',
   'coroa', 'anteparo', 'cauda', 'vertice', 'glifo_interno', 'fenda', 'dente',
 ] as const;
@@ -93,6 +95,99 @@ export function estampar(g: C2D, nome: string): void {
       break;
     case 'bumerangue':
       linha([-29, -19, -18, -20, 13, 0, -18, 20, -29, 19, -4, 0], 2, 1, 0.64);
+      break;
+    case 'bolha':
+      arco(22, 0, volta, 3.8, 1);
+      arco(15, -2.7, 1, 6, 0.95);
+      arco(11, 0, volta, 20, 0.34);
+      break;
+    case 'teia':
+      for (let i = 0; i < 8; i++) {
+        linha([0, 0, 31, 0], 1.6, 1);
+        g.rotate(volta / 8);
+      }
+      for (const r of [9, 17, 26]) poligono(r, 8, 0, 0.9);
+      break;
+    case 'voltaico': {
+      const raio = [-32, 0, -22, 3, -17, -6, -10, -4, -4, -12, -7, 4, 2, 0, 10, 10, 14, -2, 21, 3, 32, 0];
+      linha(raio, 11, 0.13);
+      linha(raio, 5, 0.43);
+      linha(raio, 2.6, 1);
+      linha([-10, -4, -12, -17, -20, -14, -23, -25], 1.8, 0.93);
+      linha([10, 10, 14, 16, 23, 15, 25, 27], 1.8, 0.98);
+      linha([14, 16, 10, 24], 1.1, 0.9);
+      break;
+    }
+    case 'labareda':
+      linha([-4, 29, -17, 22, -22, 7, -16, -9, -12, 1, -5, -12, -8, -29, 6, -15, 9, 0, 18, -12, 20, 10, 14, 23], 2, 1, 0.84);
+      linha([-6, 24, -11, 11, 1, -6, 8, 8, 4, 23], 1, 1, 1);
+      break;
+    case 'rajada_de_ar':
+      for (const i of [-1, 0, 1]) {
+        g.save(); g.translate(-5 * Math.abs(i), i * 13); g.scale(1, 0.45);
+        arco(23, -1.24, 2.6, 4, 1); g.restore();
+      }
+      break;
+    case 'sol':
+      arco(12, 0, volta, 2.5, 1);
+      for (let j = 0; j < 8; j++) {
+        g.rotate(volta / 8);
+        linha([-3, 15, 0, j % 2 ? 31 : 22, 3, 15], 1, 1, 0.9);
+      }
+      break;
+    case 'espectro':
+      linha([-28, 11, -17, -8, 0, -18, 15, -15, 26, -5, 21, 13, 7, 19, 12, 8, -14, 21, -5, 7], 1.8, 1, 0.76);
+      linha([8, -7, 18, -1, 9, 1], 2, 1, 1);
+      break;
+    case 'blocos':
+      for (const l of [-1, 1]) {
+        g.save(); g.scale(l, 1);
+        linha([8, 28, 5, 15, 14, 4, 13, -8, 19, -20, 28, -13, 30, 19, 23, 28], 2, 1, 0.74);
+        linha([8, 15, 23, 18, 28, 8], 2, 1);
+        linha([13, -8, 24, -3, 29, -6], 2, 1); g.restore();
+      }
+      break;
+    case 'grilhoes':
+      for (const l of [-1, 1]) {
+        g.save(); g.rotate(l * 0.6);
+        for (let j = -3; j <= 3; j++) {
+          g.beginPath(); g.ellipse(j * 9, 0, 6, j % 2 ? 2 : 4, 0, 0, volta);
+          g.strokeStyle = branco(1); g.lineWidth = 2.5; g.stroke();
+        }
+        g.restore();
+      }
+      break;
+    case 'atordoado':
+      g.save(); g.scale(1, 0.55); arco(25, 0, volta, 1.6, 0.83); g.restore();
+      for (const [x, y] of [[-22, 6], [1, -14], [22, 6]] as const) {
+        g.save(); g.translate(x, y); linha([0, -11, 3, -3, 9, 0, 3, 3, 0, 11, -3, 3, -9, 0, -3, -3], 1, 1, 1); g.restore();
+      }
+      break;
+    case 'mandibula':
+      for (const l of [-1, 1]) {
+        g.save(); g.scale(1, l);
+        arco(25, 0.18, 2.79, 5, 1);
+        for (const x of [-13, 0, 13]) linha([x - 5, 20, x, 7, x + 5, 20], 1, 1, 0.83);
+        g.restore();
+      }
+      break;
+    case 'cipo':
+      for (const l of [-1, 1]) {
+        g.save(); g.scale(l, 1);
+        linha([16, 29, 19, 15, -13, 4, -21, -9, -19, -24], 4, 1);
+        linha([-17, 1, -29, -5, -25, -15], 1, 1, 0.88);
+        linha([13, 16, 28, 5, 27, 15], 1, 1, 0.9); g.restore();
+      }
+      break;
+    case 'orbital':
+    case 'tufao':
+      for (let i = 0; i < 3; i++) {
+        g.save();
+        if (nome === 'orbital') g.rotate(i * volta / 3);
+        else g.translate(0, (i - 1) * 14);
+        g.scale(1, 0.37);
+        arco(30 - (nome === 'tufao' ? 6 * i : 0), i * 2, 5.67, 4, 1); g.restore();
+      }
       break;
     case 'glifo':
       // Três órbitas, dois triângulos opostos e trinta entalhes, como em runes().

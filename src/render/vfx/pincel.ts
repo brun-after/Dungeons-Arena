@@ -12,6 +12,8 @@ export type NomeTextura = TexturaParticula | TexturaRica;
 
 export interface Traco {
   rot?: number;
+  /** Encurtamento em y no mundo, aplicado após a rotação. */
+  plano?: number;
   sx?: number;
   sy?: number;
   alpha?: number;
@@ -58,8 +60,20 @@ export class Pincel {
     s.visible = true;
     s.anchor.set(t.ax ?? 0.5, t.ay ?? 0.5);
     s.position.set(x, y);
-    s.rotation = t.rot ?? 0;
-    s.scale.set(t.sx ?? 1, t.sy ?? t.sx ?? 1);
+    const ang = t.rot ?? 0, k = t.plano ?? 1;
+    const sx = t.sx ?? 1, sy = t.sy ?? sx;
+    if (k === 1) {
+      s.skew.set(0, 0);
+      s.rotation = ang;
+      s.scale.set(sx, sy);
+    } else {
+      // Colunas da matriz diag(1, k) × rotação. Uma escala local faria
+      // o eixo curto girar junto com a lâmina e o arco ficaria em pé.
+      const cos = Math.cos(ang), sin = Math.sin(ang);
+      s.rotation = 0;
+      s.skew.set(-Math.atan2(sin, k * cos), Math.atan2(k * sin, cos));
+      s.scale.set(sx * Math.hypot(cos, k * sin), sy * Math.hypot(sin, k * cos));
+    }
     s.alpha = t.alpha ?? 1;
     s.tint = t.cor ?? 0xffffff;
   }

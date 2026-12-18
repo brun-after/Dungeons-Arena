@@ -13,13 +13,14 @@ export const polar = (a: P, ang: number, r: number, k = 1): P => soma(a, Math.co
 export function tons(f: Forma, cor: number): readonly [number, number] {
   const visual = f.visual;
   if (!visual) return [cor, 0xfff4db];
+  if (visual.tinta === 'raio') return PALETA.raio;
   const [principal, luz] = PALETA[visual.tinta];
   return [principal, visual.reflexo ? PALETA[visual.reflexo][0] : luz];
 }
 
 const pecas: Partial<Record<Tinta, TexturaRica>> = {
-  gelo: 'faceta', arco: 'dardo', fisico: 'faceta', osso: 'faceta', fogo: 'chama4', sangue: 'gota_viva',
-  terra: 'rocha', raio: 'fenda', psiquico: 'prisma', sagrado: 'prisma', vento: 'onda_som',
+  gelo: 'faceta', arco: 'dardo', fisico: 'lamina', osso: 'osso', fogo: 'labareda', sangue: 'gota_viva',
+  terra: 'rocha', raio: 'voltaico', psiquico: 'olho', sagrado: 'sol', vento: 'rajada_de_ar', trevas: 'espectro', veneno: 'bolha',
 };
 
 /** A ponta e o reflexo são duas camadas da mesma peça. A cor escura
@@ -30,7 +31,7 @@ export function ponta(p: Tela, f: Forma, em: P, ang: number, cor: number, luz: n
   const material = tinta && f.visual?.figura !== 'bicho' && !['elo', 'elo_lado', 'caco', 'chama3', 'frasco', 'folha', 'olho', 'cranio'].includes(f.textura)
     ? pecas[tinta] ?? f.textura : f.textura;
   const nome = f.identidade?.ponta ?? material;
-  const rot = ang + (nome.startsWith('chama') ? Math.PI / 2 : 0);
+  const rot = ang + (nome === 'labareda' || nome.startsWith('chama') ? Math.PI / 2 : 0);
   p.desenhar(nome, em.x, em.y, { cor, rot, sx: tamanho, alpha });
   if (!simples) {
     const brilho = nome === 'faceta' || nome === 'dardo' ? nome : 'estrela';
@@ -61,7 +62,7 @@ export function varrer(p: Tela, centro: P, ang: number, r: number, k: number,
   cor: number, luz: number, alpha: number, simples: boolean): void {
   const borda = polar(centro, ang, r, k);
   const escala = r / 14;
-  p.desenhar('arco_luz', centro.x, centro.y, { sx: escala, sy: escala, cor, rot: ang, alpha, aditivo: true });
-  if (!simples) p.desenhar('arco_luz', centro.x, centro.y, { sx: escala * 0.9, sy: escala * 0.9, cor: luz, rot: ang - 0.16, alpha: alpha * 0.67, aditivo: true });
+  p.desenhar('arco_luz', centro.x, centro.y, { sx: escala, sy: escala, cor, rot: ang, plano: k, alpha, aditivo: true });
+  if (!simples) p.desenhar('arco_luz', centro.x, centro.y, { sx: escala * 0.9, sy: escala * 0.9, cor: luz, rot: ang - 0.16, plano: k, alpha: alpha * 0.67, aditivo: true });
   p.desenhar('estrela', borda.x, borda.y, { sx: 0.69, cor: luz, alpha, aditivo: true });
 }
