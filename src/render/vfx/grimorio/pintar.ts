@@ -40,6 +40,23 @@ function preparar(p: Tela, f: Forma, q: Quadro, cor: number, luz: number): void 
   if (baixo || alto || f.visual?.figura === 'anel') {
     glifo(p, piso, 19 + 21 * abrir(t), q.iso ? 0.42 : 0.85, cor, luz, fase, op, false, simples);
   }
+  if (!simples && (f.escala ?? 1) > 1) {
+    const no = baixo || alto ? base : de;
+    const figura = f.visual?.figura;
+    const b = polar(no, ang, baixo || alto ? 0 : 21);
+    if (figura === 'prisao' || figura === 'mira') {
+      p.desenhar(figura === 'mira' ? 'iris' : 'coroa', b.x, b.y - 32, { sx: 1.36, cor: luz, alpha: op, aditivo: true });
+    } else if (figura === 'cone' || figura === 'linha') {
+      const n = figura === 'cone' ? 5 : 1;
+      for (let i = 0; i < n; i++) {
+        const a = ang + (i - (n - 1) / 2) * 0.39;
+        const extremidade = polar(b, a, 31 + 15 * t);
+        p.esticar('cauda', b, extremidade, n > 1 ? 11 : 28, { cor: luz, alpha: op, aditivo: true });
+      }
+    } else {
+      p.desenhar(f.textura, b.x, b.y - 22, { sx: 1.36 * t, rot: fase, cor: luz, alpha: op, aditivo: true });
+    }
+  }
   if (f.trajetoria === 'varredura' && !portais) {
     varrer(p, de, ang - 1.24 + t * 0.5, 26 + t * 11, 1, cor, luz, t * 0.8, simples);
     return;

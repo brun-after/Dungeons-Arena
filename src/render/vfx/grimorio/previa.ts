@@ -1,3 +1,4 @@
+import { alturaDoArco, ehFrasco } from '../../frasco-em-voo';
 import { areaVoa } from '../../../combat/entrega/tipos';
 import { planejarTiros, rotaDe } from '../../../combat/entrega/projetil';
 import { pontoEm } from '../../../combat/entrega/rota';
@@ -5,7 +6,7 @@ import type { Habilidade } from '../../../combat/habilidades';
 import { BALANCE_PADRAO } from '../../../core/contexto';
 import { CELULA_PX } from '../../camera-calculo';
 import type { CenaVfx, P } from '../cena';
-import { canal, voo } from './continuos';
+import { canal, seloDeSaida, voo } from './continuos';
 import { formaDe } from './formas';
 import { soma, TAU } from './tracos';
 
@@ -27,21 +28,34 @@ export function previaDeVoo(c: CenaVfx, h: Habilidade, origem: P, mira: P, atras
   if (h.politicaImpacto !== 'projetil' && !(e && h.politicaImpacto === 'area' && areaVoa(e))) return 0;
   const tiros = e ? planejarTiros(e, regras, origem, mira, 1, h.raioArea) : [];
   const rotas = tiros.map((tiro, i) => ({ rota: rotaDe(tiro, regras, i + 1), atraso: tiro.saiEmMs }));
-  const fim = duracao + Math.max(0, ...rotas.map(r => r.atraso));
+  // As armas sem entrega em sete eixos usam o leque e o recuo de projeteis.ts.
+  const multiplos = h.variacao?.multiplos;
+  const nTiros = multiplos?.quantidade ?? 1;
+  const dx = mira.x - origem.x, dy = mira.y - origem.y;
+  const distancia = Math.hypot(dx, dy);
+  const altura = ehFrasco(h.id) ? alturaDoArco(distancia) : f.trajetoria === 'parabola' || h.variacao?.porCima ? Math.min(48, 11 * distancia) : 0;
+  const basicos = Array.from({ length: nTiros }, (_, i) => {
+    const a = nTiros > 1 && multiplos ? (i / (nTiros - 1) - 0.5) * multiplos.aberturaGraus * Math.PI / 180 : 0;
+    return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a),
+      atraso: (multiplos?.recuo ?? 0) * i * 1000 / Math.max(1, h.velocidadeProjetil) };
+  });
+  const planos = rotas.length ? rotas : basicos;
+  const fim = duracao + Math.max(0, ...planos.map(r => r.atraso));
   c.tocar({ atrasoMs, ms: fim, desenhar(_t, ms, p) {
-    for (const r of rotas.length ? rotas : [null]) {
-      const t = (ms - (r?.atraso ?? 0)) / duracao;
+    for (const r of planos) {
+      const t = (ms - r.atraso) / duracao;
       if (t < 0 || t > 1) continue;
       const pontos: P[] = [];
       const n = simples ? 1 : 5;
       for (let i = n; i >= 0; i--) {
         const u = t - Math.min(t, 0.32) * i / n;
-        const ponto = r ? pontoEm(r.rota, u) : {
-          x: origem.x + (mira.x - origem.x) * u, y: origem.y + (mira.y - origem.y) * u,
-          z: f.trajetoria === 'parabola' ? Math.sin(u * Math.PI) * 2 : 0,
+        const ponto = 'rota' in r ? pontoEm(r.rota, u) : {
+          x: origem.x + r.x * u, y: origem.y + r.y * u,
+          z: altura * Math.sin(u * Math.PI) / (CELULA_PX * 0.6),
         };
         pontos.push(soma(c.tela(ponto), 0, -ponto.z * CELULA_PX * 0.6));
       }
+      if ('rota' in r) seloDeSaida(p, f, c.tela({ x: r.rota.ox, y: r.rota.oy }), t, simples);
       voo(p, f, pontos, t * TAU, simples);
     }
     return undefined;

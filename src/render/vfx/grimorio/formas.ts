@@ -1,3 +1,4 @@
+import { identidade, type Identidade } from './identidade';
 import { arte, type Arte } from './arte';
 // As sete escolhas descrevem o que desenhar, não são instruções para resolver o golpe.
 // A rota física, o alvo, as células e o instante de cada acerto vêm da simulação.
@@ -22,6 +23,7 @@ export type Forma = { [K in keyof typeof EIXOS]: (typeof EIXOS)[K][number] } & {
   circulos?: number;
   visual?: Arte;
   escala?: number;
+  identidade?: Identidade;
   textura: TexturaRica;
 };
 
@@ -122,6 +124,8 @@ export function formaDe(h: Habilidade): Forma {
   } else if (h.runa && forma.visual) {
     forma = { ...forma, textura: materia(h, forma), visual: { ...forma.visual, tinta: h.runa, reflexo: forma.visual.tinta } };
   }
+  const desenho = identidade(h);
+  if (desenho) forma = { ...forma, identidade: desenho };
   cache.set(h, forma);
   return forma;
 }

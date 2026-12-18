@@ -27,7 +27,9 @@ const pecas: Partial<Record<Tinta, TexturaRica>> = {
 export function ponta(p: Tela, f: Forma, em: P, ang: number, cor: number, luz: number,
   tamanho: number, alpha: number, simples = false): void {
   const tinta = f.visual?.tinta;
-  const nome = tinta && f.visual?.figura !== 'bicho' && f.textura !== 'elo' ? pecas[tinta] ?? f.textura : f.textura;
+  const material = tinta && f.visual?.figura !== 'bicho' && !['elo', 'elo_lado', 'caco', 'chama3', 'frasco', 'folha', 'olho', 'cranio'].includes(f.textura)
+    ? pecas[tinta] ?? f.textura : f.textura;
+  const nome = f.identidade?.ponta ?? material;
   const rot = ang + (nome.startsWith('chama') ? Math.PI / 2 : 0);
   p.desenhar(nome, em.x, em.y, { cor, rot, sx: tamanho, alpha });
   if (!simples) {

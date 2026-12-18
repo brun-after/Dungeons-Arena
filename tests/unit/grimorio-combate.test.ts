@@ -12,6 +12,7 @@ import { ControladorImpacto } from '../../src/render/impacto';
 import type { SistemaParticulas } from '../../src/render/particulas';
 import { PRESETS_QUALIDADE } from '../../src/render/qualidade';
 import { DiretorVfx } from '../../src/render/vfx/diretor';
+import { previaDeVoo } from '../../src/render/vfx/grimorio/previa';
 import { ficha, prepararForma } from '../../src/render/vfx/grimorio/cena';
 import { COMBOS, RECEITAS } from '../../src/render/vfx/grimorio/receitas';
 import type { NomeTextura } from '../../src/render/vfx/pincel';
@@ -91,6 +92,21 @@ describe('Grimório no caminho da partida', () => {
       bus.emitir('movimentoClasse', { t: 'movimentoClasse', tick: 0, id: ator.id, mov, fase: 'inicio' });
       expect(desenhar().length, mov).toBeGreaterThan(0);
     }
+  });
+
+  it('mantém o leque dos frascos e os contornos da arma e do animal', () => {
+    const { diretor, ator, alvo, desenhar, reiniciar } = montar(300);
+    const voo = (id: string) => {
+      reiniciar();
+      const h = obter(CONTEUDO.habilidades.get(id));
+      previaDeVoo(diretor.cena(), h, ator, alvo, 0);
+      return desenhar(220);
+    };
+    expect(voo('frasco_cobre').filter(n => n === 'frasco')).toHaveLength(2);
+    expect(voo('frasco_bandoleira').filter(n => n === 'frasco')).toHaveLength(3);
+    expect(voo('basico_chakram')).toContain('disco');
+    expect(voo('basico_shuriken')).toContain('shuriken');
+    expect(ficha(obter(CONTEUDO.habilidades.get('fera_cervo_2'))).identidade?.animal).toBe('cervo_lunar');
   });
 
   it('desenha o gesto instantâneo e preserva a paleta da prévia quando recebe uma runa', () => {

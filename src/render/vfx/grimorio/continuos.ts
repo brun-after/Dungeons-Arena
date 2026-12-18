@@ -1,3 +1,4 @@
+import { esteira } from './identidade';
 import { ehArmadilhaDeLivro } from '../../armadilhas-visual';
 import { CELULA_PX } from '../../camera-calculo';
 import type { BuscaHabilidade } from '../../../combat/habilidades';
@@ -51,7 +52,9 @@ export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simpl
       p.desenhar('vertice', no.x, no.y, { sx: 0.13, sy: 0.22, rot: ang, cor: luz, aditivo: true });
     }
   }
-  ponta(p, f, b, ang, cor, luz, escala, 1, simples);
+  esteira(p, f, pontos, ang, fase, simples);
+  const gira = f.textura === 'frasco' || (f.identidade?.ponta && ['disco', 'machado', 'shuriken', 'bumerangue'].includes(f.identidade.ponta));
+  ponta(p, f, b, gira ? ang + fase * 2 : ang, cor, luz, escala, 1, simples);
   if (acendeu) p.desenhar('estrela', b.x, b.y, { sx: 1.42, cor: luz, aditivo: true });
 }
 
@@ -67,6 +70,14 @@ export function canal(p: Tela, f: Forma, a: P, b: P, t: number, simples: boolean
     p.desenhar('vertice', no.x, no.y, { sx: 0.16, cor: luz, aditivo: true });
   }
   p.desenhar('estrela', b.x, b.y, { cor: luz, sx: 0.78, aditivo: true });
+}
+
+/** Os selos se apagam junto com a cauda, na posição em que cada tiro nasceu. */
+export function seloDeSaida(p: Tela, f: Forma, no: P, t: number, simples: boolean): void {
+  if (f.origem !== 'circulos_atras' && f.origem !== 'circulos_frente') return;
+  const [cor, luz] = tons(f, 0xffffff);
+  const alpha = Math.min(1, (1 - t) * 2.1);
+  if (alpha > 0) glifo(p, no, 16 + 6 * alpha, 0.58, cor, luz, t * TAU, alpha, true, simples);
 }
 
 function altura(pr: Projetil, a: Amostra): number {
@@ -127,9 +138,7 @@ export class Continuos {
         }
         const no = soma(c.tela(pr), 0, -altura(pr, a));
         pontos.push(no);
-        if (pr.t < 0.25 && (f.origem === 'circulos_atras' || f.origem === 'circulos_frente')) {
-          glifo(p, c.tela({ x: r.ox, y: r.oy }), 16, 0.52, cor, luz, fase, 1 - pr.t * 4, true, simples);
-        }
+        seloDeSaida(p, f, c.tela({ x: r.ox, y: r.oy }), pr.t, simples);
       } else {
         for (const am of a.posicoes) pontos.push(soma(c.tela(am.no), 0, -am.altura));
         if (pontos.length < 2) pontos.unshift(c.tela({ x: pr.x - pr.dirX * 0.25, y: pr.y - pr.dirY * 0.25 }));

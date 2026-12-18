@@ -1,3 +1,4 @@
+import { totem } from './identidade';
 import type { P } from '../cena';
 import type { Forma } from './formas';
 import { glifo, polar, ponta, porte, rastro, soma, TAU, tons, varrer, type Tela } from './tracos';
@@ -20,6 +21,7 @@ export function figura(p: Tela, f: Forma, de: P, em: P, piso: P, t: number, pont
   const giro = simples ? 0 : TAU * t;
   const dist = Math.hypot(em.x - de.x, em.y - de.y);
   const forte = porte[f.corpo] * (f.escala ?? 1);
+  totem(p, f, em, t, simples);
   if (v.runa) {
     const tinta = PALETA[v.runa][0];
     const no = polar(em, giro, 19, k);
