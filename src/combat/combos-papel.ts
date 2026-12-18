@@ -20,7 +20,7 @@ import type { Habilidade } from './habilidades';
 import { normalizarEfeitos } from './normalizar-efeito';
 import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico } from './registro-efeitos';
 
-const CONDICOES = ['alvo_controlado', 'mesmo_alvo', 'abateu'] as const;
+const CONDICOES = ['alvo_controlado', 'mesmo_alvo', 'abateu', 'aliado_proximo', 'com_escudo', 'fileira'] as const;
 type Condicao = (typeof CONDICOES)[number];
 
 export interface ComboDePapel {
@@ -129,6 +129,10 @@ export function comboDePapelDe(estado: EstadoJogo, ctx: ContextoSimulacao, ator:
     if (k.antes !== u.papel || k.depois !== agora) continue;
     if (k.condicao === 'alvo_controlado' && !(alvo && controlado(alvo, estado.tick))) continue;
     if (k.condicao === 'mesmo_alvo' && !(alvo && u.alvoId === alvo.id)) continue;
+    if ((k.condicao === 'aliado_proximo' || k.condicao === 'com_escudo' || k.condicao === 'fileira') && !hab.papel) continue;
+    if (k.condicao === 'aliado_proximo' && (!alvo || alvo === ator || !podeAjudar(ator, alvo, ctx.modo) || chebyshev(ator, alvo) > 2 || !hab.formulaCura)) continue;
+    if (k.condicao === 'com_escudo' && !ator.efeitos.some(f => f.ateTick > estado.tick && f.valor > 0 && REGISTRO_EFEITOS[f.tipo].escudo)) continue;
+    if (k.condicao === 'fileira' && (u.atingidos < 2 || !hab.formulaDano)) continue;
     if (k.condicao === 'abateu' && !u.abateu) continue;
     return k;
   }

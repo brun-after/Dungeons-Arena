@@ -146,6 +146,8 @@ export interface Habilidade {
   velocidadeProjetil: number;
   /** Já normalizados (§2.8): uma entrada canônica por componente. */
   efeitos: EfeitoCanonico[];
+  /** Alterações da sequência que a chave permanente da habilidade não contém. */
+  efeitosDoCombo?: EfeitoCanonico[];
   /** Marco 12: aparência (só apresentação); null = deduzida dos efeitos (render/visual-habilidade.ts). */
   visual: VisualHabilidade | null;
   // Marco 14: camadas novas e o resultado da compilação.

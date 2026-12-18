@@ -18,6 +18,9 @@
     {"id": "presa_entregue", "nome": "Presa entregue", "antes": "controle", "depois": "invocacao", "texto": "As invocações nascem do lado do preso.", "especiais": [{"tipo": "invocar_junto", "valor": 0}], "visual": "anel"},
     {"id": "cerco", "nome": "Cerco", "antes": "invocacao", "depois": "controle", "texto": "As invocações prendem por 0,5 s quando batem, por 3 s.", "especiais": [{"tipo": "cerco", "valor": 3000}], "visual": "correntes"},
     {"id": "ritmo", "nome": "Ritmo", "antes": "mobilidade", "depois": "mobilidade", "texto": "O segundo movimento custa metade.", "especiais": [{"tipo": "reembolso", "valor": 50}], "visual": "rastro"},
+    {"id": "resgate", "nome": "Resgate", "antes": "mobilidade", "depois": "cura", "condicao": "aliado_proximo", "texto": "Depois de se mover, cure um aliado a até 2 células para dar a ele uma janela de velocidade.", "efeitos": [{"tipo": "acelerado", "pct": 25, "duracaoMs": 2000}], "visual": "fio"},
+    {"id": "retirada_coberta", "nome": "Retirada coberta", "antes": "defesa", "depois": "mobilidade", "condicao": "com_escudo", "texto": "Mova-se com escudo para resistir a controle durante 2 s.", "especiais": [{"tipo": "firmar", "valor": 2000}], "visual": "casca"},
+    {"id": "passo_de_flanco", "nome": "Passo de flanco", "antes": "dano", "depois": "dano", "condicao": "fileira", "texto": "Atingir dois inimigos com a primeira habilidade permite acelerar os passos ao lançar outra ofensiva.", "especiais": [{"tipo": "reposicionar", "valor": 1800}], "visual": "rastro"},
     {"id": "provocacao", "nome": "Provocação", "antes": "defesa", "depois": "controle", "texto": "O controle também provoca o alvo por 2 s.", "efeitos": [{"tipo": "desafiado", "pct": 15, "duracaoMs": 2000}], "visual": "anel"}
   ],
   "desdobramentos": {

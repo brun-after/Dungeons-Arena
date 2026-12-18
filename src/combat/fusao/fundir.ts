@@ -9,7 +9,9 @@ import { ENTREGA_PADRAO, lerEntrega, type Entrega } from '../entrega/tipos';
 import { GRAUS, type DefinicaoHabilidade, type Grau, type Habilidade } from '../habilidades';
 import { encontroDosIngredientes } from './encontros';
 import { familiaDaParte, type Fenomeno } from './fenomenos';
-import { fenomenoDoPar } from './doacoes';
+import { doacoesDoPar, fenomenoDoPar } from './doacoes';
+import { domDe } from './dons';
+import { TATICAS } from '../taticas-comuns';
 import { construirEfeito, type EfeitoCanonico } from '../registro-efeitos';
 import { chaveDoPar, type Assinatura, type TipoPar } from './catalogo';
 import { lerIdDaFusao, type Receita } from './receita';
@@ -121,6 +123,19 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const nomeDoPar = desenho ? desenho.nome : `${nucleo.nome} · ${ctx.conteudo.itens.get(receita.material ?? '')?.nome ?? ''}`;
   const nome = eco && !m.assinatura ? nomeDoPar + " · " + (defs[2]?.base.nome ?? eco) : nomeDoPar;
   const fenomeno: Fenomeno | undefined = desenho && { ...desenho, nome, ...(eco && !m.assinatura && { eco }) };
+  if (fenomeno && doado && dForma && !m.assinatura) {
+    const idDoador = defs[2]?.base.id ?? doacoesDoPar(dNucleo, dForma).doador;
+    const tatica = TATICAS.get(idDoador);
+    if (tatica) {
+      const doador = defs.find(d => d.base.id === idDoador);
+      const soGuarda = defs.every(d => familiaDaParte(d) === 'guarda');
+      const dom = domDe(tatica.dom);
+      // Sem alvo hostil, converte o controle ofensivo de um grito em firmeza.
+      const tipo = soGuarda && (dom?.efeito?.em === 'alvo' || tatica.dom === 'sulco') ? 'firmeza' : tatica.dom;
+      fenomeno.dom = tipo;
+      fenomeno.texto += ' ' + (doador?.base.nome ?? '') + ' — ' + domDe(tipo)?.texto;
+    }
+  }
   const entrega = fenomeno && !material?.entrega ? undefined : formaValida(fenomeno ? { ...material?.entrega } : { ...(nucleo.entrega ?? ctx.conteudo.alquimia.formas.get(dNucleo.nucleo ?? '')), ...material?.entrega });
   const efeitos: EfeitoCanonico[] = fenomeno ? [] : nucleo.efeitos.map(e => naFatia(e, fatia));
   if (fenomeno?.efeito && fenomeno.efeito !== 'roubo_de_vida') {
@@ -170,7 +185,7 @@ export function definicaoDaFusao(ctx: Ctx, id: string, resolver: Resolver): Defi
   const elementosFusao: ('fisico' | Elemento)[] = [];
   for (const el of [...defs.map((d) => d.base.elemento ?? 'fisico'), ...receita.runas]) if (!elementosFusao.includes(el)) elementosFusao.push(el);
   const saltosBase = fenomeno ? null : nucleo.saltos;
-  const saltosExtra = (fenomeno?.traco === 'salto' ? 1 : 0) + (material?.saltos ?? 0) + (assinatura?.saltos ?? 0);
+  const saltosExtra = (fenomeno?.traco === 'salto' || fenomeno?.dom === 'salto' ? 1 : 0) + (material?.saltos ?? 0) + (assinatura?.saltos ?? 0);
   const simbolos = defs.map((d) => d.base.icone);
   const iconeMaterial = receita.material && ctx.conteudo.itens.get(receita.material)?.icone;
   if (iconeMaterial) simbolos.push(iconeMaterial);

@@ -93,7 +93,9 @@ export function fatorDeConjuracaoDoCombo(estado: EstadoJogo, ctx: ContextoSimula
 
 /** No lançamento: o combo assinado (ou, sem ele, o de papel) e depois o elo de forma (D-212), que soma com os dois. */
 export function comCombosDoLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]): Habilidade {
-  return aplicarElos(estado, ctx, ator, combosDoLancamento(estado, ctx, ator, hab, alvo, mira, saida), alvo, mira, saida);
+  const comCombo = combosDoLancamento(estado, ctx, ator, hab, alvo, mira, saida);
+  const final = aplicarElos(estado, ctx, ator, comCombo, alvo, mira, saida);
+  return hab.papel && final.efeitos !== hab.efeitos ? { ...final, efeitosDoCombo: final.efeitos } : final;
 }
 
 function combosDoLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]): Habilidade {

@@ -188,7 +188,13 @@ export function aplicarImpacto(
   const mira = impacto.mira ?? { x: alvo.x, y: alvo.y };
   // Marco 40 (13/11/2026, D-162): o golpe físico sem elemento reage como Físico (o mágico sem elemento não reage).
   const ponta = hab.elemento ?? (hab.tipoAtaque === 'fisico' ? 'fisico' : null);
-  const sinergias = hab.formulaDano !== null && ponta ? sinergiasAtivas(alvo, ponta, ctx.conteudo.interacoes.sinergias, tick) : [];
+  // A defesa, colisão e rolagem são por parcela. Marcas, passivas e estados são
+  // por lançamento e vítima. Não gastar o benefício em um tiro perdido.
+  const entrega = hab.entrega;
+  const parcelada = !!hab.papel && !hab.fenomeno && !!entrega &&
+    (entrega.cadencia !== 'golpe' || entrega.corpo === 'graos' || entrega.circulos > 1 || entrega.trajetoria === 'convergente');
+  const repetida = parcelada && alvo.parcelasRecebidas?.includes(impacto.acaoId);
+  const sinergias = !repetida && hab.formulaDano !== null && ponta ? sinergiasAtivas(alvo, ponta, ctx.conteudo.interacoes.sinergias, tick) : [];
   const piso = Math.max(0, ...sinergias.map((s) => s.d20Minimo));
   if (piso > (fonte.d20Minimo ?? 0)) fonte = { ...fonte, d20Minimo: piso };
   // Marco 18: os estados do alvo antes do golpe (os ganchos "se o alvo estava…" olham estes).
@@ -258,7 +264,7 @@ export function aplicarImpacto(
       alvo.ultimoGolpe = { fonteId: fonte.id, chave: hab.chave };
       if (atacante) registrarDardo(ctx, atacante, alvo, hab, tick, Math.min(hpAntes, dano));
       // Marco 50 (21/11/2026, D-196): o acerto ensina a skill (a compreensão para a alquimia).
-      compreender(ctx, atacante, alvo, hab, impacto.indice);
+      if (!repetida) compreender(ctx, atacante, alvo, hab, impacto.indice);
       // Marco 22 (D-089): o Mago encarnado em gelo resfria quem o golpeia de perto.
       if (hab.politicaImpacto === 'contato') reagirAoGolpe(estado, ctx, alvo, atacante, saida);
       // Marco 27 (D-126): a Rapieira deixa a riposta pronta em quem levou o golpe.
@@ -266,7 +272,7 @@ export function aplicarImpacto(
       // D-164: ser atingido tira o bônus de viagem do movimento da classe.
       if (atacante && atacante !== alvo) aoSerAtingido(estado, alvo, saida);
       // D-173: as ressonâncias (o eixo do estilo com o elemento da sintonia).
-      if (atacante?.bolsa && atacante !== alvo && !impacto.secundario) dispararRessonancias(estado, ctx, atacante, alvo, hab, saida);
+      if (!repetida && atacante?.bolsa && atacante !== alvo && !impacto.secundario) dispararRessonancias(estado, ctx, atacante, alvo, hab, saida);
       // Marco 61 (D-223): as garras curam o Druida pelo golpe de perto.
       if (atacante && atacante !== alvo && hab.politicaImpacto === 'contato') curarAoBater(estado, ctx, atacante, Math.min(hpAntes, dano), saida);
       // D-223: o golpe do básico da fera primordial leva o efeito do corpo (o urso arremessa, o lobo faz sangrar).
@@ -314,7 +320,12 @@ export function aplicarImpacto(
 
   // Efeitos dependentes de acerto não se aplicam na falha crítica nem com imunidade (§2.7, passo 7). Marco 23: nem
   // no golpe absorvido (o estado do elemento não pega no afim).
-  if (falha || imune || absorveu) return;
+  if (falha || imune || absorveu || repetida) return;
+  if (parcelada && hab.formulaDano !== null) {
+    const ids = alvo.parcelasRecebidas ??= [];
+    if (ids.length >= 24) ids.shift();
+    ids.push(impacto.acaoId);
+  }
   // Marco 58 (D-212): a maldição e a marca (sem dano) também ensinam a skill quando pegam no inimigo.
   if (hab.formulaDano === null && hab.politicaAlvo === 'hostil') compreender(ctx, atacante, alvo, hab, impacto.indice);
   // D-078 (17/10/2026): só o básico recupera vida, sobre dano efetivo após defesa/escudo e sem excesso letal.
@@ -378,6 +389,8 @@ export function aplicarImpacto(
     if (conjurador && conjurador !== alvo) aoGolpeDoMorto(estado, ctx, conjurador, alvo, saida);
   }
   // Dispatcher único (§2.8); `em: 'conjurador'` cai sobre quem lançou (ex.: avanço, roubo de vida).
+  const apoio = conjurador?.bolsa && hab.papel && hab.formulaDano === null && (hab.formulaCura || hab.efeitos.some(e => REGISTRO_EFEITOS[e.tipo].escudo));
+  const escudoAntes = apoio ? escudoAtivo(alvo, tick) : 0;
   for (const efeito of hab.efeitos) {
     // Armadilha e invocação saem uma vez no lançamento (acao.ts), não por alvo atingido.
     // Marco 26 (D-125): nem o avanço e o teleporte de quem conjura (saem uma vez, no lançamento).
@@ -399,6 +412,9 @@ export function aplicarImpacto(
       const drena = efeito.tipo === 'cura' && efeito.em === 'conjurador' && sobre !== alvo && (hab.politicaAlvo === 'hostil' || hab.tags.includes('ultimate'));
       aplicarEfeito(estado, ctx, sobre, pronto, drena ? { ...origem, presaDoDreno: alvo.id } : origem, mira, saida);
     }
+  }
+  if (apoio && conjurador && (cura > 0 || escudoAtivo(alvo, tick) > escudoAntes)) {
+    dispararRessonancias(estado, ctx, conjurador, alvo, hab, saida, 'apoio');
   }
   aposEfeitosDaCriatura(estado, ctx, alvo, atacante, hab);
   // Marco 48 (D-193): o que cada elemento faz com o estado que já estava no alvo, e a natureza dele reagindo.
@@ -423,6 +439,10 @@ export function aplicarImpacto(
 }
 
 /** Marco 40 (12/11/2026, D-157): os aliados vivos em volta de quem conjurou (sem ele), no raio da forma de grupo. */
+function escudoAtivo(e: Entidade, tick: number): number {
+  return e.efeitos.reduce((s, f) => s + (f.ateTick > tick && REGISTRO_EFEITOS[f.tipo].escudo ? f.valor : 0), 0);
+}
+
 export function aliadosEmVolta(estado: EstadoJogo, ctx: ContextoSimulacao, conjurador: Entidade | null): Entidade[] {
   if (!conjurador) return [];
   const raio = ctx.balance.habilidades.eixos.grupo.raio;

@@ -465,6 +465,8 @@ export interface Entidade {
   aoQuebrarEscudo?: EfeitoCanonico[];
   /** Marco 40 (13/11/2026, D-162): até que tick cada reação elemental espera para disparar de novo neste alvo. */
   reacoesAte?: Record<string, number>;
+  /** Últimas ações parceladas que já ativaram os efeitos de acerto nesta vítima. */
+  parcelasRecebidas?: number[];
   /** Marco 18: a última habilidade que usou (combos e a Lâmina rúnica). */
   tatica?: MemoriaTatica;
   ultimaHabilidade: { id: string; chave: string; tick: number; alvoId: EntidadeId | null } | null;
@@ -739,11 +741,12 @@ export function clonarEntidade(e: Entidade): Entidade {
   return {
     ...e,
     ...(e.encontro ? { encontro: { ...e.encontro } } : {}),
-    ...(e.canal ? { canal: { ...e.canal, exposicao: { ...e.canal.exposicao } } } : {}),
+    ...(e.canal ? { canal: { ...e.canal, ...(e.canal.efeitosDoCombo && { efeitosDoCombo: e.canal.efeitosDoCombo.map(f => ({ ...f, interno: f.interno && { ...f.interno } })) }), exposicao: { ...e.canal.exposicao } } } : {}),
     ...(e.escalada ? { escalada: { ...e.escalada } } : {}),
     ...(e.concentracaoArcana ? { concentracaoArcana: { ...e.concentracaoArcana } } : {}),
     ...(e.auraFracoes ? { auraFracoes: { ...e.auraFracoes } } : {}),
     ...(e.furia ? { furia: { ...e.furia } } : {}),
+    ...(e.parcelasRecebidas && { parcelasRecebidas: [...e.parcelasRecebidas] }),
     ...(e.reacoesAte ? { reacoesAte: { ...e.reacoesAte } } : {}),
     ...(e.movimentoClasse ? { movimentoClasse: {
       ativo: e.movimentoClasse.ativo,

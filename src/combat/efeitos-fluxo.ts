@@ -305,7 +305,7 @@ export function processarGatilhos(estado: EstadoJogo, ctx: ContextoSimulacao, ap
       const existente = estado.rastros.find((r) => r.x === e.x && r.y === e.y && r.donoId === e.id && r.tipo === tipo);
       if (existente) existente.ateTick = tick + duracao;
       else {
-        estado.rastros.push({ x: e.x, y: e.y, donoId: e.id, equipeDono: e.equipe, tipo, valor: f.valor, interno: f.interno, ateTick: tick + duracao, atingidos: [] });
+        estado.rastros.push({ x: e.x, y: e.y, donoId: e.id, equipeDono: e.equipe, ...(f.habilidadeId && { habilidadeId: f.habilidadeId }), tipo, valor: f.valor, interno: f.interno, ateTick: tick + duracao, atingidos: [] });
       }
     }
   }

@@ -40,12 +40,15 @@ import { comecarDeslize } from './deslize';
 import { aplicarInstantaneoNovo } from './efeitos-novos';
 import { agendarFase } from './fases';
 import { fatorDoTique } from './estado-do-golpe';
-import { REGISTRO_EFEITOS, type DefinicaoEfeito, type EfeitoCanonico } from './registro-efeitos';
+import { dispararRessonancias } from './ressonancias';
+import { aleatorio } from '../core/rng';
+import { construirEfeito, REGISTRO_EFEITOS, type DefinicaoEfeito, type EfeitoCanonico } from './registro-efeitos';
 
 export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } from './registro-efeitos';
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  invocadora?: import('./habilidades').Habilidade;
   presaDoDreno?: EntidadeId;
   raioCampo?: number;
   habilidadeId?: string;
@@ -350,7 +353,14 @@ export function aplicarEfeito(
         if (!excedeLimite(estado, ctx, alvo, [ef])) armarArmadilha(estado, ctx, alvo, ef, mira, saida, origem.habilidadeId);
         break;
       case 'invocar':
-        if (!excedeLimite(estado, ctx, alvo, [ef])) invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
+        if (!excedeLimite(estado, ctx, alvo, [ef])) {
+          const antes = estado.entidades.length;
+          invocar(estado, ctx, alvo, ef, saida, origem.habilidadeId);
+          const servo = estado.entidades[antes];
+          if (servo && origem.invocadora?.papel === 'invocacao') {
+            dispararRessonancias(estado, ctx, alvo, servo, origem.invocadora, saida, 'invocacao');
+          }
+        }
         break;
       case 'fase':
         // Marco 24: a fase vinda de gancho ou de outro efeito sai de quem aplicou, na célula mirada.
@@ -437,6 +447,14 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
           const quem = buscarEntidade(estado, f.origemId);
           // Marco 48 (20/11/2026, D-193): o tique passa pela resistência do alvo ao elemento do estado.
           const dano = sofrerDano(e, f.valor, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick));
+          // Espasmo da Praga. Uma tentativa por tique com canal ativo e
+          // imunidade temporária compartilhada entre fontes de veneno.
+          if (dano > 0 && f.tipo === 'envenenado' && f.habilidadeId === 'maldicao_veneno' && e.canal &&
+              (e.reacoesAte?.espasmo ?? 0) <= tick && aleatorio(estado.rng) < 0.4) {
+            (e.reacoesAte ??= {}).espasmo = tick + ticksDe(3000);
+            aplicarEfeito(estado, ctx, e, construirEfeito('atordoar', { duracaoMs: 160 }),
+              { id: f.origemId, x: e.x, y: e.y, habilidadeId: f.habilidadeId }, e, saida);
+          }
           if (quem) pulsarAura(estado, ctx, quem, e, dano, saida);
           if (dano > 0) registrarParticipacao(e, f.origemId, tick, ctx);
           resultado(saida, tick, e, f.origemId, f, { dano }, f.habilidadeId);

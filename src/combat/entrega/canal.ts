@@ -21,6 +21,7 @@ import { celulasDaLinha } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
 import { aplicarImpacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
+import { ritmoDoCanal } from './cadencias';
 import { criarProjetil } from './projetil';
 import type { CanalAtivo } from './tipos';
 
@@ -78,7 +79,7 @@ function alvoDoCanal(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade,
     trocarAlvoDoFeixe(estado, ctx, ator, ator.alvoSelecionado);
   }
   const alvo = buscarEntidade(estado, c.alvoId);
-  if (alvo && vivo(alvo)) return alvo;
+  if (alvo && vivo(alvo)) return hostilVisivel(estado, ctx, ator, alvo) ? alvo : null;
   if (c.tipo !== 'feixe') return null;
   const proximo = proximoDoFeixe(estado, ctx, ator, c, hab.alcanceCelulas);
   if (proximo) c.alvoId = proximo.id;
@@ -107,17 +108,23 @@ export function iniciarCanal(estado: EstadoJogo, ator: Entidade, hab: Habilidade
     multDano: fonte.multDano,
     multCura: fonte.multCura,
     exposicao: {},
+    alcance: hab.alcanceCelulas,
+    ...(hab.efeitosDoCombo && { efeitosDoCombo: hab.efeitosDoCombo }),
+    ...(fonte.d20Minimo && { d20Minimo: fonte.d20Minimo }),
+    ultimoX: ator.px,
+    ultimoY: ator.py,
   };
 }
 
 function fonteDoCanal(ator: Entidade, c: CanalAtivo, mult: number): FonteDeDano {
-  return { id: ator.id, equipe: ator.equipe, bonusAtributo: c.bonusAtributo, carisma: c.carisma, multRolagem: c.multRolagem, potencia: c.potencia, multDano: c.multDano * mult, multCura: c.multCura };
+  return { id: ator.id, equipe: ator.equipe, bonusAtributo: c.bonusAtributo, carisma: c.carisma, multRolagem: c.multRolagem, potencia: c.potencia, multDano: c.multDano * mult, multCura: c.multCura, ...(c.d20Minimo && { d20Minimo: c.d20Minimo }) };
 }
 
 /** Os hostis na linha do feixe, do mais perto ao mais longe (o primeiro, ou todos se a skill atravessa). */
 function naLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, destino: { x: number; y: number }): { alvos: Entidade[]; ponta: NonNullable<CanalAtivo['ponta']> } {
   const de = celulaOcupada(ator);
-  const linha = celulasDaLinha(de, destino, Math.max(1, chebyshev(de, destino)), ctx.fase);
+  const comprimento = hab.id === 'feixe_raio' ? hab.alcanceCelulas : Math.max(1, chebyshev(de, destino));
+  const linha = celulasDaLinha(de, destino, comprimento, ctx.fase);
   const achados: Entidade[] = [];
   let ponta: NonNullable<CanalAtivo['ponta']> = de;
   for (const c of linha) {
@@ -141,12 +148,24 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
   const r = ctx.balance.entrega;
   if (c.tipo === 'rajada') {
     const e = hab.entrega;
-    const fonte = fonteDoCanal(ator, c, r.rajada.pulsoPct / 100);
-    criarProjetil(estado, ctx, ator, hab, c.acaoId, fonte, { de: celulaOcupada(ator), para: destino, tipo: e?.trajetoria ?? 'reta', lado: c.pulsos % 2 === 0 ? 1 : -1, desvio: 0, mult: 1, saiEmMs: 0 }, saida);
+    const pct = ritmoDoCanal(hab, r)?.partes?.[c.pulsos - 1] ?? r.rajada.pulsoPct;
+    const fonte = fonteDoCanal(ator, c, pct / 100);
+    const tiro = criarProjetil(estado, ctx, ator, hab, c.acaoId, fonte, { de: celulaOcupada(ator), para: destino, tipo: e?.trajetoria ?? 'reta', lado: c.pulsos % 2 === 0 ? 1 : -1, desvio: 0, mult: 1, saiEmMs: 0 }, saida);
+    tiro.pulso = c.pulsos;
+    if (hab.id === 'fragmentos_gelo' && c.alvoId) tiro.perseguirId = c.alvoId;
     return;
   }
   const { alvos, ponta } = naLinha(estado, ctx, ator, hab, destino);
   c.ponta = ponta;
+  const gelo = hab.id === 'feixe_gelo';
+  const parado = ator.px === c.ultimoX && ator.py === c.ultimoY;
+  [c.ultimoX, c.ultimoY] = [ator.px, ator.py];
+  // Romper a linha desfaz a concentração. Mover-se ainda permite frear a presa.
+  if (gelo || hab.id === 'feixe_raio') {
+    for (const id of Object.keys(c.exposicao)) {
+      if (!alvos.some(a => a.id === id) || (gelo && !parado)) delete c.exposicao[id];
+    }
+  }
   alvos.forEach((alvo, indice) => {
     const exp = c.exposicao[alvo.id] ?? 0;
     const volta = hab.entrega?.sentido === 'volta';
@@ -156,7 +175,16 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
     // Marco 58 (D-212): o feixe que volta (o dreno) traz a cada pulso parte do que tirou, como a volta do golpe.
     const tirou = Math.max(0, antes - alvo.hp);
     if (volta && tirou > 0 && vivo(ator)) aplicarEfeito(estado, ctx, ator, construirEfeito('cura', { valor: Math.round((tirou * r.volta.trazPct) / 100) }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
-    c.exposicao[alvo.id] = Math.min(r.feixe.exposicaoMaxPct, exp + r.feixe.exposicaoPorPulsoPct);
+    if (gelo && (tirou === 0 || !parado)) {
+      delete c.exposicao[alvo.id];
+      return;
+    }
+    const carga = Math.min(r.feixe.exposicaoMaxPct, exp + r.feixe.exposicaoPorPulsoPct);
+    c.exposicao[alvo.id] = carga;
+    if (gelo && carga >= 4 * r.feixe.exposicaoPorPulsoPct && !c.congelou && vivo(alvo)) {
+      c.congelou = true;
+      aplicarEfeito(estado, ctx, alvo, construirEfeito('congelado', { duracaoMs: 850 }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
+    }
     registrarExposicao(ator, c.habilidadeId, c.exposicao[alvo.id] ?? 0);
   });
 }
@@ -167,10 +195,12 @@ export function processarCanais(estado: EstadoJogo, ctx: ContextoSimulacao, said
   for (const ator of estado.entidades) {
     const c = ator.canal;
     if (!c) continue;
-    const hab = resolverHabilidade(ctx, c.chave);
+    const original = resolverHabilidade(ctx, c.chave);
+    const base = original && c.efeitosDoCombo ? { ...original, efeitos: c.efeitosDoCombo, efeitosDoCombo: c.efeitosDoCombo } : original;
+    const hab = base && c.alcance !== undefined && c.alcance !== base.alcanceCelulas ? { ...base, alcanceCelulas: c.alcance } : base;
     const alvo = hab && vivo(ator) ? alvoDoCanal(estado, ctx, ator, c, hab) : null;
     const destino = alvo && alvo !== 'chao' ? celulaOcupada(alvo) : { x: c.miraX, y: c.miraY };
-    const longe = !!hab && chebyshev(celulaOcupada(ator), destino) > hab.alcanceCelulas + 2;
+    const longe = !!hab && chebyshev(celulaOcupada(ator), destino) > hab.alcanceCelulas + (hab.id.startsWith('feixe_') || hab.id === 'fragmentos_gelo' ? 0 : 2);
     if (!hab || !alvo || estado.tick >= c.ateTick || !!ator.acao || acaoBloqueada(ator, estado.tick, hab.tipoAtaque) || longe) {
       delete ator.canal;
       continue;
@@ -178,10 +208,11 @@ export function processarCanais(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // Onde o alvo está agora (para o salto, se ele cair).
     [c.miraX, c.miraY] = [destino.x, destino.y];
     if (estado.tick < c.proximoTick) continue;
-    const regra = c.tipo === 'rajada' ? r.rajada : r.feixe;
+    const ritmo = ritmoDoCanal(hab, r);
+    if (!ritmo || c.pulsos >= ritmo.quantidade) { delete ator.canal; continue; }
     // O primeiro pulso já foi pago no lançamento; os seguintes custam parte da mana da skill.
     if (c.pulsos > 0) {
-      const custo = Math.max(1, Math.round((hab.custoRecurso * regra.custoPorPulsoPct) / 100));
+      const custo = ritmo.custo;
       if (ator.mana < custo) {
         delete ator.canal;
         continue;
@@ -189,7 +220,7 @@ export function processarCanais(estado: EstadoJogo, ctx: ContextoSimulacao, said
       ator.mana -= custo;
     }
     c.pulsos++;
-    c.proximoTick = estado.tick + Math.max(1, ticksDe(regra.intervaloMs));
+    c.proximoTick = estado.tick + ritmo.intervalo;
     pulsar(estado, ctx, ator, c, hab, destino, saida);
   }
 }

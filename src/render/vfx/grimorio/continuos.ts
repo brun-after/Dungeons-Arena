@@ -25,6 +25,18 @@ interface Amostra {
 
 const entre = (a: P, b: P, t: number): P => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
+/** A chama cresce com o peso real do pulso, inclusive em efeitos reduzidos. */
+export function formaDoPulso(f: Forma, id: string, pulso: number): Forma {
+  return id === 'feixe_fogo' ? { ...f, escala: (f.escala ?? 1) * (0.83 + 0.2 * pulso) } : f;
+}
+
+export function avisoDeQueda(p: Tela, em: P, restantes: number): void {
+  p.desenhar('orla', em.x, em.y, { sx: 3.1, sy: 1.55, cor: 0xda873a, alpha: 0.72 });
+  for (let i = 0; i < restantes; i++) {
+    p.desenhar('brasa', em.x + (i - (restantes - 1) / 2) * 10, em.y - 8, { sx: 0.48, cor: 0xffac51, alpha: 0.95 });
+  }
+}
+
 /** A mesma peça em voo na galeria e na partida. O último ponto é sempre a cabeça. */
 export function voo(p: Tela, f: Forma, pontos: readonly P[], fase: number, simples: boolean, acendeu = false): void {
   const b = pontos.at(-1), a = pontos.at(-2);
@@ -131,7 +143,13 @@ export class Continuos {
     const simples = minimo || c.reduzido || estado.projeteis.length > 15;
     const tempo = c.reduzido ? 0 : tick / 60;
     const fase = tempo * TAU;
+    const quedas = new Map<number, { ponto: P; n: number }>();
     for (const pr of estado.projeteis) {
+      if (pr.habilidadeId === 'fragmentos_fogo' && !pr.invisivel) {
+        const aviso = quedas.get(pr.acaoId);
+        if (aviso) aviso.n++;
+        else quedas.set(pr.acaoId, { ponto: c.tela(pr), n: 1 });
+      }
       if (pr.invisivel || ehArmadilhaDeLivro(pr.habilidadeId) || (pr.saiEm ?? 0) > tick || (pr.var?.esperaAte ?? 0) > tick) continue;
       const h = buscar(pr.chave);
       if (!h) continue;
@@ -164,7 +182,7 @@ export class Continuos {
       }
       const pontos: P[] = [];
       const r = pr.rota;
-      if (r && pr.t && !pr.traz) {
+      if (r && pr.t && !pr.traz && !pr.perseguirId) {
         // Inclusive em baixa taxa de quadros, a cauda repassa a curva já percorrida.
         const n = simples ? 1 : 5;
         for (let i = n; i > 0; i--) {
@@ -180,8 +198,9 @@ export class Continuos {
         for (const am of a.posicoes) pontos.push(soma(c.tela(am.no), 0, -am.altura));
         if (pontos.length < 2) pontos.unshift(c.tela({ x: pr.x - pr.dirX * 0.25, y: pr.y - pr.dirY * 0.25 }));
       }
-      voo(p, f, pontos, fase, simples, tick - a.acendeu < 5);
+      voo(p, formaDoPulso(f, h.id, pr.pulso ?? 1), pontos, fase, simples, tick - a.acendeu < 5);
     }
+    for (const aviso of quedas.values()) avisoDeQueda(p, aviso.ponto, aviso.n);
     for (const e of estado.entidades) {
       if (e.morto || (!e.efeitos.length && !e.canal)) continue;
       const pos = c.ondeEsta(e.id);
@@ -197,7 +216,14 @@ export class Continuos {
           else if (ch.ponta) {
             const alvo = ch.ponta.alvoId;
             const ate = alvo ? c.ondeEsta(alvo) : ch.ponta;
-            if (ate) canal(p, f, em, c.tela(ate), tempo, simples, alvo ? (ch.exposicao[alvo] ?? 0) / 60 : 0);
+            const carga = alvo ? (ch.exposicao[alvo] ?? 0) : 0;
+            if (ate) canal(p, f, em, c.tela(ate), tempo, simples, carga / 60);
+            if (ate && h.id === 'feixe_gelo') {
+              const ponto = c.tela(ate);
+              for (let i = 0; i < Math.min(4, Math.floor(carga / 8)); i++) {
+                p.desenhar('faceta', ponto.x + (i - 1.5) * 7, ponto.y - 22, { sx: 0.36, cor: luz, alpha: 0.9 });
+              }
+            }
           }
         }
       }

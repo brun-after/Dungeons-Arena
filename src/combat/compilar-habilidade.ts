@@ -274,7 +274,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
     conjuracaoMs: Math.max(0, Math.round(b.conjuracaoMs * conjuracao)),
     elemento,
     rank,
-    perfura: b.perfura,
+    perfura: b.perfura || b.id === 'feixe_raio',
     saltos: b.saltos,
     escalaVisual: 1 + 0.15 * (rank - 1),
   };

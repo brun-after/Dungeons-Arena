@@ -1,6 +1,7 @@
 import { formatarChave } from './combat/chave-habilidade';
 import { levaRuna } from './combat/encaixe-runa';
 import { PONTAS_ELEMENTAIS, type PontaElemental } from './progression/vinculo';
+import { ritmoDoCanal } from './combat/entrega/cadencias';
 import { previaDeVoo } from './render/vfx/grimorio/previa';
 import { corDe, ficha, prepararForma, resolver as resolverForma } from './render/vfx/grimorio/cena';
 // Galeria de efeitos (marco 26, 29/10/2026, D-124): ?galeria=efeitos[&visao=iso]. Ferramenta para revisar as
@@ -269,7 +270,15 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       }
     };
     const viagem = previaDeVoo(c, h, CONJURADOR, alvo(), conjuraMs);
-    depois(conjuraMs + viagem, () => { acerto(); return undefined; });
+    const ritmo = ritmoDoCanal(h, ctx.balance.entrega);
+    const n = h.id === 'fragmentos_fogo' ? 3 : ritmo?.quantidade ?? 1;
+    for (let i = 0; i < n; i++) {
+      depois(conjuraMs + viagem + i * (ritmo?.intervaloMs ?? 400), () => {
+        if (i === 0) acerto();
+        else resolverNo(h);
+        return undefined;
+      });
+    }
     for (const ef of h.efeitos) {
       if (ef.tipo !== 'fase' || !ef.ref) continue;
       const etapa = comRuna(ef.ref);

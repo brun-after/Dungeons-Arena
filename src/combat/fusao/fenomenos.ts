@@ -1,5 +1,6 @@
 // 02/12/2026. Uma reação entre duas famílias tem uma âncora, uma figura que evolui no tempo
 // e uma consequência no alvo. O eco modifica a mesma reação. Tudo se reconstrói da receita.
+import type { TipoDom } from './dons';
 import type { Operacao } from './encontros';
 import type { DefinicaoHabilidade } from '../habilidades';
 import type { TipoEfeito } from '../registro-efeitos';
@@ -42,6 +43,7 @@ export interface Fenomeno {
   traco?: Traco;
   /** Marco 59 (D-214): nasceu de uma doação; a própria história já conta o caminho e a chegada. */
   doado?: boolean;
+  dom?: TipoDom;
 }
 // Marco 59 (06/12/2026, D-214): a matriz dos 36 encontros entre famílias saiu: o par é uma doação (doacoes.ts).
 

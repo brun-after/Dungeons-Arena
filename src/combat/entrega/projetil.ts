@@ -145,6 +145,7 @@ export function criarProjetil(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     donoId: ator.id,
     equipeDono: ator.equipe,
     habilidadeId: hab.id,
+    ...(hab.efeitosDoCombo && { efeitosDoCombo: hab.efeitosDoCombo }),
     chave: hab.chave,
     x: rota.ox,
     y: rota.oy,

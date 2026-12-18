@@ -110,6 +110,12 @@ export interface CanalAtivo {
   multCura: number;
   /** O feixe: a exposição de cada alvo, em % (cresce por pulso, até o teto). */
   exposicao: Record<string, number>;
+  efeitosDoCombo?: import('../registro-efeitos').EfeitoCanonico[];
+  ultimoX?: number;
+  ultimoY?: number;
+  congelou?: boolean;
+  d20Minimo?: number;
+  alcance?: number;
   /** O alvo que o jogador tinha escolhido no tick anterior: o feixe troca quando ele escolhe outro (D-194). */
   escolhido?: string | null;
 }

@@ -19,7 +19,7 @@ import { construirEfeito, REGISTRO_EFEITOS, type EfeitoCanonico } from './regist
 
 export const ESPECIAIS = [
   // combos de papel
-  'estender_controle', 'resistir_depois', 'controle_em_volta', 'escudo_em_dano', 'curar_mais_ferido', 'escudo_no_curado', 'renovar_escudo', 'invocar_junto', 'cerco', 'reembolso',
+  'firmar', 'reposicionar', 'estender_controle', 'resistir_depois', 'controle_em_volta', 'escudo_em_dano', 'curar_mais_ferido', 'escudo_no_curado', 'renovar_escudo', 'invocar_junto', 'cerco', 'reembolso',
   // combos assinados
   'executar_em_volta', 'critico', 'prender_silenciados', 'area_dobrada', 'elemento_encarnado', 'invocar_por_atingido', 'detonar_recentes', 'puxar_para_armadilha', 'execucao_nos_anteriores',
 ] as const;
@@ -49,6 +49,12 @@ export function aplicarEspeciais(estado: EstadoJogo, ctx: ContextoSimulacao, ato
   const anterior = ator.ultimaDePapel;
   for (const s of especiais) {
     switch (s.tipo) {
+      case 'firmar':
+        aplicar(ator, construirEfeito('firme', { duracaoMs: s.valor, pct: 40 }));
+        break;
+      case 'reposicionar':
+        aplicar(ator, construirEfeito('acelerado', { duracaoMs: s.valor, pct: 20 }));
+        break;
       case 'estender_controle':
         for (const f of alvo?.efeitos ?? []) if (f.ateTick > tick && ESTADOS_DE_CONTROLE.includes(f.tipo)) f.ateTick += ticksDe(s.valor);
         break;

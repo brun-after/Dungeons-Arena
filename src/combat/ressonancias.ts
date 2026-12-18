@@ -48,9 +48,13 @@ export function efeitoNaFaixa(e: EfeitoCanonico, faixa: number, duracaoMinPct: n
 }
 
 /** Depois do golpe que feriu: dispara as ressonâncias dele (cada uma na sua recarga). */
-export function dispararRessonancias(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade, saida: EventoSimulacao[]): void {
+export function dispararRessonancias(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade, saida: EventoSimulacao[], gatilho: 'dano' | 'apoio' | 'invocacao' = 'dano'): void {
   const regras = ctx.balance.habilidades.ressonancias;
   for (const { r, faixa } of ressonanciasDoGolpe(ctx, ator, hab, estado.tick)) {
+    // Cura, escudo e invocação podem não causar dano. Evite aplicar efeitos
+    // hostis ao aliado ou gastar a recarga por uma tentativa sem resultado.
+    if (gatilho === 'apoio' && (r.efeito.em === 'alvo' || (r.eixo !== 'grupo' && r.eixo !== 'sustento'))) continue;
+    if (gatilho === 'invocacao' && (r.eixo !== 'invocacao' || r.efeito.em === 'alvo')) continue;
     const chave = `res:${ator.id}:${r.id}`;
     if ((estado.recargas[chave] ?? 0) > estado.tick) continue;
     estado.recargas[chave] = estado.tick + ticksDe(regras.recargaMs);
