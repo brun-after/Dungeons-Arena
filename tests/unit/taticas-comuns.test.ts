@@ -201,6 +201,14 @@ describe('decisões por skill', () => {
 });
 
 describe('doações e sequências', () => {
+  it('cada uma das 105 comuns transmite seu dom ao ocupar a terceira posição de uma reação comum', () => {
+    for (const [id, tatica] of TATICAS) {
+      const partes = ['feixe_raio', 'fragmentos_gelo', 'projetil_fogo'].filter(p => p !== id).slice(0, 2);
+      const h = skill('f__' + [...partes, id].join('__'));
+      expect(h.fenomeno?.dom, id).toBe(tatica.dom);
+    }
+  });
+
   it('a forma do doador muda o destino dos pulsos e o total é repartido', () => {
     for (const ingrediente of ['fragmentos_gelo', 'fragmentos_fogo']) {
       const c = cena('f__feixe_raio__' + ingrediente, 5);

@@ -438,11 +438,11 @@ export function aplicarImpacto(
   }
 }
 
-/** Marco 40 (12/11/2026, D-157): os aliados vivos em volta de quem conjurou (sem ele), no raio da forma de grupo. */
 function escudoAtivo(e: Entidade, tick: number): number {
   return e.efeitos.reduce((s, f) => s + (f.ateTick > tick && REGISTRO_EFEITOS[f.tipo].escudo ? f.valor : 0), 0);
 }
 
+/** Marco 40 (12/11/2026, D-157): os aliados vivos em volta de quem conjurou (sem ele), no raio da forma de grupo. */
 export function aliadosEmVolta(estado: EstadoJogo, ctx: ContextoSimulacao, conjurador: Entidade | null): Entidade[] {
   if (!conjurador) return [];
   const raio = ctx.balance.habilidades.eixos.grupo.raio;

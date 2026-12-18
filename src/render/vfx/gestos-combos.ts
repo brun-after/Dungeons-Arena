@@ -1,4 +1,4 @@
-// D-173 (14/11/2026): o desenho dos 17 combos de papel e dos 30 combos assinados das classes (data/combos-papel.json).
+// D-173. Gestos dos combos de papel e dos combos assinados em data/combos-papel.json.
 // O combo de papel desenha a troca de função (o controle que vira dano, a defesa que vira revide); o assinado desenha
 // a frase da classe (o Moedor puxa para o giro; a Órbita deixa o orbe pulsando sobre o círculo; a Pinça fecha as duas
 // garras). Antes, o combo só subia como texto.

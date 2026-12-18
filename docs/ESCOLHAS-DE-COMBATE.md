@@ -46,6 +46,12 @@ Os 20 combos de papel usam a janela de 2,5 s. Os 120 combos assinados das classe
 
 As 30 ressonâncias combinam eixo de estilo e sintonia, limitadas pelo menor dos dois valores e pela recarga. Cura efetiva e aumento de escudo também podem ativar os benefícios de grupo e sustento. Uma invocação que realmente nasce pode ativar os benefícios de invocação. Vento mantém as regras de deslocamento e não tem runa própria.
 
+## Cobertura do catálogo
+
+A bancada aceitou os 10.920 pares ordenados de duas comuns diferentes no primeiro rank, sem material nem runas, com os livros já aprendidos. Há 10.472 pares com dom e 448 com receita própria. Cada uma das 105 comuns transmitiu o dom indicado em pelo menos um par e em um trio de teste. A verificação cobre a montagem e a ficha resolvida. A chance de sucesso depende da compreensão do personagem.
+
+Os sete eixos visuais permitem 50.400 combinações teóricas (7 × 10 × 4 × 3 × 5 × 4 × 3). As 143 habilidades de base usam 128 combinações distintas. Há 96 nas comuns e 37 nas exclusivas, com cinco em comum. A contagem considera a forma resolvida no primeiro rank, antes de runas. Ignora textura, cor, sentido de expansão ou contração da mesma forma radial e variações de acabamento. Nem toda permutação corresponde a um comportamento viável. Armas, ultimates, habilidades de criaturas, fusões e livros gerados ficam fora dessa contagem.
+
 ## Como ler as fichas
 
 Os números são do rank inicial sem equipamento ou modificadores. Alcance em células, recarga em segundos, custo inicial em mana. Um canal cobra também os pulsos seguintes. O jogo calcula a ficha equipada e a prévia de fusão com os modificadores do personagem. A coluna de doação se aplica às reações comuns quando a skill é doadora.
