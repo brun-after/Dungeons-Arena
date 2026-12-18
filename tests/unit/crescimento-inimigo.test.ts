@@ -14,6 +14,19 @@ const goblin = () => {
 };
 
 describe('crescimento do inimigo por nível', () => {
+  it('antecipa cinco pontos de Constituição até o nível 10 e reencontra a curva anterior no 15', () => {
+    const b = BALANCE_PADRAO;
+    const anterior = { ...b, inimigos: { ...b.inimigos, crescimento: [
+      { atributo: 'constituicao' as const, porNivel: 4, aPartirDoNivel: 2 },
+      { atributo: 'constituicao' as const, porNivel: 2, aPartirDoNivel: 6 },
+    ] } };
+    for (let n = 1; n <= 100; n++) {
+      const antes = atributosDoInimigo(n, anterior).constituicao;
+      const extra = Math.max(0, 5 - Math.abs(10 - n));
+      expect(atributosDoInimigo(n, b).constituicao, String(n)).toBe(antes + extra);
+    }
+  });
+
   it('nível 1 é o neutro; os atributos entram nos níveis da regra', () => {
     expect(atributosDoInimigo(1, BALANCE_PADRAO)).toEqual({ vontade: 10, destreza: 10, constituicao: 10, inteligencia: 10, sabedoria: 10, carisma: 10 });
     const n5 = atributosDoInimigo(5, BALANCE_PADRAO);

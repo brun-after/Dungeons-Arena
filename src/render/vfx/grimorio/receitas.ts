@@ -2,11 +2,9 @@
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
 import { arte, type Arte } from './arte';
 import type { Forma } from './formas';
-function receita(
-  origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
+function receita(origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
   marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],
-  corpo: Forma['corpo'], textura: Forma['textura'], visual: Arte, contrair = false,
-): Forma {
+  corpo: Forma['corpo'], textura: Forma['textura'], visual: Arte, contrair = false): Forma {
   return { origem, trajetoria, cadencia, marca, permanencia, sentido, corpo, textura, visual, ...(contrair ? { contrair } : {}) };
 }
 
@@ -357,6 +355,8 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   circulo_de_amparo: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'folha', arte('area', 'cura', undefined, 'cura')),
   purificacao: receita('ceu', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'runa0', arte('arco', 'fisico')),
   dardo_toxico: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gota_viva', arte('ponta', 'veneno')),
+  cuspe_de_gosma: receita('mao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gota_viva', arte('ponta', 'veneno')),
+  ninhada_viscosa: receita('chao', 'espiral', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'gota_viva', arte('bicho', 'veneno')),
   nevoa_venenosa: receita('chao', 'radial', 'golpe', 'chao', 'nenhuma', 'ida', 'grande', 'gota_viva', arte('area', 'veneno')),
   corte_dilacerante: receita('mao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'lamina', arte('arco', 'fisico')),
   postura_de_aparo: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'hexagono', arte('casca', 'fisico')),

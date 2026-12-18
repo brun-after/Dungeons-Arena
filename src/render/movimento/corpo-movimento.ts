@@ -83,7 +83,7 @@ export class CorpoEmMovimento {
       const de = { x: ev.deX, y: ev.deY };
       const para = { x: ev.paraX, y: ev.paraY };
       this.ultimoDesloc.set(ev.id, { de, para, causa: ev.causa, tick: ev.tick });
-      if (ev.habilidadeId === 'salto_do_duende' && ev.causa === 'avanco') {
+      if ((ev.habilidadeId === 'salto_do_duende' || ev.habilidadeId === 'runa_do_medroso') && ev.causa === 'avanco') {
         this.lances.set(ev.id, { mov: ev.habilidadeId, tipo: 'avanco', inicioMs: agora(), de, para, durMs: duracaoDoAvancoVisual(de, para, ev.ms), fimMs: null });
         return;
       }
@@ -215,7 +215,7 @@ export class CorpoEmMovimento {
       const t = l.durMs > 0 ? desde / l.durMs : 1;
       if (t < 1 && l.tipo === 'avanco') {
         mudou = true;
-        if (l.mov === 'salto_do_duende') {
+        if (l.mov === 'salto_do_duende' || l.mov === 'runa_do_medroso') {
           a.alturaPx = 36 * Math.sin(Math.PI * t);
           a.inclina = .19 * Math.sin(2 * Math.PI * t);
           a.estado = 'saltar';

@@ -34,7 +34,7 @@ import { processarRiosDePrata } from '../combat/movimento-alquimista';
 import { processarCanais } from '../combat/entrega/canal';
 import { vivo } from '../entities/entidade';
 import { skinValida } from '../entities/skins';
-import { filtroDeAtivacao, processarIa } from '../entities/ia';
+import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
 import { processarTracos } from '../entities/criaturas/tracos';
 import { processarChefes } from '../entities/criaturas/chefes';
 import { desequipar, distribuirPonto, equipar, moverItem, usarItem } from '../progression/inventario';
@@ -158,6 +158,7 @@ export function simular(
   // Marco 46 (16/11/2026, D-189): as botas que leem o chão do elemento.
   processarPecas(estado, ctx, saida);
   processarGatilhosDeEfeito(estado, ctx, saida);
+  alertarNinhos(estado, ctx, saida, inicio);
   const abates = processarMortes(estado, ctx, saida);
   // Marco 18 (D-070): missões e o diário de descobertas.
   processarMissoes(estado, ctx, saida.slice(inicio), abates, saida);

@@ -9,6 +9,7 @@ import { areasEfetivasEm } from '../../world/terrenos-vivos';
 import type { Entidade } from '../entidade';
 import type { PresetInimigo } from '../presets';
 import { REACAO_NEUTRA, type ReacaoNaFenda } from './tipos';
+import { formaDeChefe } from './generais';
 
 /** O tipo do terreno na célula (o vivo por cima do fixo), ou null. */
 export function terrenoNa(estado: EstadoJogo, ctx: ContextoSimulacao, x: number, y: number): TipoTerrenoVivo | null {
@@ -23,7 +24,8 @@ export function terrenoSob(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
 }
 
 export function presetDe(ctx: ContextoSimulacao, e: Entidade): PresetInimigo | undefined {
-  return ctx.conteudo.presets.get(e.preset);
+  const p = ctx.conteudo.presets.get(e.preset);
+  return p && e.arquetipo === 'boss' ? formaDeChefe(p) : p;
 }
 
 /** A reação da criatura ao terreno em que está agora (a neutra fora de um terreno que ela leia). */

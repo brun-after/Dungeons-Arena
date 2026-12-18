@@ -10,6 +10,9 @@ import { clonarEstado } from '../../src/core/estado';
 import { criarJogador } from '../../src/entities/fabrica';
 import { passavel } from '../../src/world/fase';
 import { caminho } from '../../src/world/navegacao';
+import { ninhoDe } from '../../src/world/ninhos';
+import { idDoInimigo } from '../../src/world/populacao';
+import { aleatorio, criarRng } from '../../src/core/rng';
 
 const conteudo = conteudoOficial();
 const reino = reinoDoConteudo(conteudo);
@@ -18,6 +21,32 @@ const mundo = montarMundoContinuo(conteudo, reino, conteudo.modos.get('mundo') ?
 const ms = performance.now() - inicio;
 
 describe('Mundo contínuo montado', () => {
+  it('cada região mantém os ninhos e todos os chefes sorteados, mesmo abaixo do nível da espécie', () => {
+    const { fase, balance } = mundo.ctx;
+    const porId = new Map(mundo.estado.entidades.map(e => [e.id, e]));
+    for (const r of reino.regioes) {
+      const b = r.bosses;
+      const previstos = b && aleatorio(criarRng(r.semente + 104729)) * 100 < b.chancePct ? b.quantidade : 0;
+      const naZona = (p: { x: number; y: number }) => zonaEm(mundo.zonas, p.x, p.y) === r.id;
+      const chefes = mundo.estado.entidades.filter(e => e.arquetipo === 'boss' && naZona(e));
+      expect(chefes, r.id).toHaveLength(previstos);
+      expect(new Set(chefes.map(e => e.preset)).size, r.id).toBe(Math.min(previstos, new Set(b?.presets).size));
+      if (r.id === 'eclipse_exilados') expect(chefes.map(e => e.preset)).toContain('rei_das_mascaras');
+      if (r.id === 'eclipse_tempestade') expect(chefes.map(e => e.preset)).toContain('harpia_soberana');
+      const ninhos = fase.ninhos?.filter(naZona) ?? [];
+      expect(ninhos, r.id).toHaveLength(r.ninhos?.length ?? 0);
+      for (const n of ninhos) {
+        const guardas = mundo.estado.entidades.filter(e => ninhoDe([n], e.preset, e.x, e.y));
+        expect(guardas.length, n.nome).toBeGreaterThanOrEqual(balance.engaste.ninho.guardioes);
+      }
+    }
+    fase.inimigos.forEach((p, i) => {
+      if (conteudo.presets.get(p.preset)?.arquetipo === 'boss') {
+        expect(porId.get(idDoInimigo(i))).toMatchObject({ preset: p.preset, x: p.x, y: p.y, arquetipo: 'boss' });
+        expect(passavel(fase, p.x, p.y)).toBe(true);
+      }
+    });
+  });
   it('a fase tem o tamanho do atlas e começa na Vila do Centro', () => {
     const f = mundo.ctx.fase;
     expect(f.largura).toBe(mundo.atlas.largura);

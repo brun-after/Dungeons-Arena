@@ -21,6 +21,8 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  /** Uma faísca do Tiçãozinho só reforça o primeiro aliado atravessado. */
+  acendeu?: boolean;
   /** A agulha só corrige a direção durante a primeira metade do voo. */
   perseguirId?: string;
   efeitosDoCombo?: EfeitoCanonico[];
@@ -235,6 +237,8 @@ export interface Armadilha {
    */
   elemento?: Elemento;
   runa?: boolean;
+  /** Minas da mesma fileira são consumidas juntas pela primeira pisada. */
+  fileira?: number;
   /** D-170: quem pisou e a armadilha espera o retardo dele para disparar (o Arqueiro pode saltar para trás a tempo). */
   pisada?: { id: EntidadeId; desdeTick: number; ateTick: number };
   /** Marco 40 (13/11/2026, D-161): quantas vezes ainda arma de novo sozinha depois de disparar. */

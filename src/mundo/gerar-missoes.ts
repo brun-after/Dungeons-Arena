@@ -35,7 +35,8 @@ export function gerarContratos(c: ContextoDaOferta, quantidade: number): MissaoD
     const d = escolher(rng, interiores);
     const destino = entradas.find(e => e.id === d.id);
     pedidos.push({ nome: d.nome, texto: `Ninguém da primeira expedição voltou. Conclua ${d.nome} em ${regiao.nome}.`, alvo: destino?.tipo === 'covil' ? { tipo: 'covil', covil: d.id } : { tipo: 'masmorra', masmorra: d.id } });
-    const nome = conteudo.presets.get(d.boss)?.nome ?? d.boss;
+    const guardiao = conteudo.presets.get(d.boss);
+    const nome = guardiao?.general?.nome ?? guardiao?.nome ?? d.boss;
     pedidos.push({ nome: 'A cabeça do guardião', texto: `Procure ${nome}, visto em ${d.nome}. Derrote um chefe dessa espécie para receber a recompensa.`, alvo: { tipo: 'cacar', preset: d.boss, regiao: null, qtd: 1, somenteChefe: true } });
     if (d.dimensao) pedidos.push({ nome: 'Além da fenda', texto: `Derrote ${qtd} criaturas de ${conteudo.dimensoes.get(d.dimensao)?.nome ?? d.dimensao}. A entrada de ${d.nome} é um bom lugar para procurar.`, alvo: { tipo: 'dimensao', dimensao: d.dimensao, qtd } });
   }

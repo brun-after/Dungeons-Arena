@@ -9108,12 +9108,12 @@
       "tipoAtaque": "magico",
       "formulaDano": null,
       "formulaCura": null,
-      "alcanceCelulas": 2,
+      "alcanceCelulas": 3,
       "tipoArea": "quadrado",
       "raioArea": 0,
       "custoRecurso": 0,
-      "recargaMs": 350,
-      "conjuracaoMs": 150,
+      "recargaMs": 3000,
+      "conjuracaoMs": 550,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "interrupcao": "interrompivel",
@@ -9122,7 +9122,7 @@
         {
           "armadilha": {
             "valor": 8,
-            "duracaoMs": 22000,
+            "duracaoMs": 8500,
             "efeito": {
               "atordoar": 350
             }
@@ -10627,6 +10627,66 @@
       "visual": {
         "cor": "#b49b7a",
         "impacto": "pedra",
+        "som": "invocacao",
+        "assinatura": "invocacao"
+      }
+    },
+    {
+      "id": "cuspe_de_gosma",
+      "familiaEvolucao": "veneno",
+      "grau": "B",
+      "nome": "Cuspe de gosma",
+      "icone": "hab_cuspe_de_gosma",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 6,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 4500,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 7,
+      "elemento": "veneno",
+      "efeitos": [
+        { "tipo": "atolado", "pct": 35, "duracaoMs": 2000 }
+      ],
+      "visual": {
+        "cor": "#7bd639",
+        "impacto": "bolhas",
+        "conjuracao": "bolhas",
+        "som": "magia",
+        "assinatura": "dardo_toxico"
+      }
+    },
+    {
+      "id": "ninhada_viscosa",
+      "familiaEvolucao": "suporte",
+      "grau": "A",
+      "nome": "Ninhada viscosa",
+      "icone": "hab_ninhada_viscosa",
+      "tipoAtaque": "magico",
+      "formulaDano": null,
+      "formulaCura": null,
+      "alcanceCelulas": 0,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 15000,
+      "conjuracaoMs": 900,
+      "politicaAlvo": "proprio",
+      "politicaImpacto": "proprio",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        { "tipo": "invocar", "valor": 2, "duracaoMs": 14000, "ref": "slime" }
+      ],
+      "visual": {
+        "cor": "#98de52",
+        "impacto": "bolhas",
         "som": "invocacao",
         "assinatura": "invocacao"
       }

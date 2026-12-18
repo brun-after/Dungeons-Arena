@@ -126,14 +126,15 @@ export function registrarDescobertas(estado: EstadoJogo, ctx: ContextoSimulacao,
       case 'morreu': {
         // Marco 45 (D-182): derrotar uma criatura de Filo revela a página inteira; os chefes contam as vitórias.
         const morto = estado.entidades.find((x) => x.id === ev.id);
-        const preset = morto ? ctx.conteudo.presets.get(morto.preset) : undefined;
+        // O processamento de mortes já pode ter removido a criatura e o servo que deu o golpe.
+        const preset = ctx.conteudo.presets.get(ev.preset ?? morto?.preset ?? '');
         if (!preset?.dimensao || !ev.porId) break;
         const fonte = estado.entidades.find((x) => x.id === ev.porId);
-        const quem = fonte?.bolsa ? fonte : porId(fonte?.invocacao?.donoId ?? '');
+        const quem = fonte?.bolsa ? fonte : porId(ev.creditado ?? fonte?.invocacao?.donoId ?? '');
         if (!quem?.bolsa) break;
         anotar(estado, quem, `criatura:${preset.id}`, saida);
         anotar(estado, quem, `criatura:${preset.id}:caiu`, saida);
-        if (preset.arquetipo === 'boss') quem.bolsa.vitorias = { ...quem.bolsa.vitorias, [preset.id]: (quem.bolsa.vitorias?.[preset.id] ?? 0) + 1 };
+        if (ev.chefe || morto?.arquetipo === 'boss') quem.bolsa.vitorias = { ...quem.bolsa.vitorias, [preset.id]: (quem.bolsa.vitorias?.[preset.id] ?? 0) + 1 };
         break;
       }
       default:

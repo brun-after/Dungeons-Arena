@@ -2,8 +2,11 @@ import { dropsDaForja } from './moldes';
 import { voltarAHumano } from '../combat/druida/formas';
 import { lootPctEm, perigoEm } from '../modos/regras-por-zona';
 import { ninhoDe } from '../world/ninhos';
+import { idDoInimigo, opcoesDoPosicionado } from '../world/populacao';
+import { formaDeChefe } from '../entities/criaturas/generais';
 import { aplicaAntifarmDeFase, xpDeCriatura, xpDoChefeDaDungeon } from './xp-antifarm';
 import { morteSemTumulo, PREFIXO_NOITE, recompensaDaNoite } from '../mundo/noite';
+import { PREFIXO_FOCO } from '../mundo/focos';
 import { criarTumulo } from '../mundo/objetos-mundo';
 import { novaMemoria } from '../combat/estado-tatico';
 import { colherMorto } from '../combat/necromancia';
@@ -170,7 +173,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     const origem = porId && buscarEntidade(estado, porId.id);
     const autor = origem?.invocacao?.donoId ?? origem?.criatura?.donoId ?? porId?.id;
     saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null,
-      ...(abate && { preset: e.preset, x: e.x, y: e.y, ...(autor && { creditado: autor }) }) });
+      ...(abate && { preset: e.preset, x: e.x, y: e.y, ...(e.arquetipo === 'boss' && { chefe: true }), ...(autor && { creditado: autor }) }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.
     espalharAoMorrer(estado, ctx, e, saida);
     // Marco 18: os ganchos "ao abater" de quem derrubou (com a habilidade do último golpe, se foi dele).
@@ -247,8 +250,8 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       // Dominação já transforma o original: a passiva não cria uma segunda cópia da mesma morte.
       if (!e.invocacao) colherMorto(estado, ctx, e, quemAbateu, saida);
       removidos.add(e.id);
-      // Marco 42 (D-176): os monstros da noite não renascem (a noite traz outros).
-      if (e.preset && !e.invocacao && !ctx.fase.eventos.includes('enxame') && !e.id.startsWith(PREFIXO_NOITE)) {
+      // Os encontros temporários só voltam pelo sorteio da noite ou do próprio foco.
+      if (e.preset && !e.invocacao && !ctx.fase.eventos.includes('enxame') && !e.id.startsWith(PREFIXO_NOITE) && !e.id.startsWith(PREFIXO_FOCO)) {
         const segundos = e.arquetipo === 'boss' ? ctx.balance.respawn.bossS : ctx.balance.respawn.inimigoS;
         estado.respawns.push({
           id: e.id,
@@ -448,6 +451,8 @@ function reviverJogadores(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Eve
     zerarMovimento(e);
     // Invisível para inimigos por alguns segundos, para se reposicionar (§2.12; duração do modo).
     e.invisivelAteTick = estado.tick + protecaoDeRespawnTicks(ctx.modo);
+    // O patch de rede transmite o zero. Remover o campo deixaria o prazo anterior no cliente.
+    if (e.imuneTeiaAteTick !== undefined) e.imuneTeiaAteTick = 0;
     saida.push({ t: 'reviveu', tick: estado.tick, id: e.id });
   }
 }
@@ -461,12 +466,16 @@ function processarRespawns(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Ev
   if (estado.respawns.length === 0) return;
   const pendentes = [];
   for (const r of estado.respawns) {
-    const preset = ctx.conteudo.presets.get(r.preset);
+    const base = ctx.conteudo.presets.get(r.preset);
+    const indice = ctx.fase.portaSaida?.bossIndice;
+    const preset = base && indice !== undefined && r.id === idDoInimigo(indice) ? formaDeChefe(base) : base;
     if (estado.tick < r.noTick || !preset) {
       if (preset) pendentes.push(r);
       continue;
     }
-    const e = criarInimigo(preset, r.id, r.x, r.y, ctx.balance, { nivel: r.nivel, habilidadesExtras: r.habilidades });
+    const pos = indice !== undefined && r.id === idDoInimigo(indice) ? ctx.fase.inimigos[indice] : undefined;
+    const opcoes = pos ? opcoesDoPosicionado(ctx, preset, pos) : { habilidadesExtras: r.habilidades };
+    const e = criarInimigo(preset, r.id, r.x, r.y, ctx.balance, { ...opcoes, nivel: r.nivel });
     // Origem ocupada por quem bloqueia: o respawn espera a célula liberar.
     if (!celulaLivrePara(e, r.x, r.y, estado.entidades, ctx.balance.colisao)) {
       pendentes.push(r);

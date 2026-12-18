@@ -10,6 +10,7 @@ import { reinoDoConteudo } from '../../src/mundo/reino';
 import { dimensaoDoChefe, ehChefeDaFase } from '../../src/render/marca-de-chefe';
 import { textoDoChefe } from '../../src/ui/chefe-da-fase';
 import { idDoInimigo } from '../../src/world/populacao';
+import { caminho } from '../../src/world/navegacao';
 import { CONTEUDO } from '../apoio/fases';
 
 const REINO = reinoDoConteudo(CONTEUDO);
@@ -33,7 +34,24 @@ describe('dungeons dominadas por uma dimensão', () => {
       const lugar = lerLugar(REINO, id);
       if (!lugar || (lugar.tipo !== 'masmorra' && lugar.tipo !== 'covil')) throw new Error(`${id} não existe`);
       const d = lugar.tipo === 'masmorra' ? lugar.masmorra : lugar.covil;
-      const f = montarLugar(CONTEUDO, REINO, lugar, MODO).ctx.fase;
+      const { ctx, estado } = montarLugar(CONTEUDO, REINO, lugar, MODO);
+      const f = ctx.fase;
+      const final = lugar.tipo === 'covil' || (lugar.andar ?? 1) === andaresDe(lugar.masmorra);
+      const chefes = estado.entidades.filter(e => ehChefeDaFase(ctx, e));
+      expect(chefes.map(e => e.preset), id).toEqual(final ? [d.boss] : []);
+      if (final) {
+        const chefe = chefes[0], inicio = f.spawns[0];
+        if (!chefe || !inicio) throw new Error(id);
+        expect(f.portaSaida?.tranca, id).toBe('boss');
+        expect(chefe.arquetipo, id).toBe('boss');
+        const base = CONTEUDO.presets.get(d.boss);
+        if (base?.general) {
+          expect(chefe.nome, id).toContain(base.general.nome);
+          expect(chefe.habilidades, id).toContain(base.general.habilidade);
+        }
+        expect(chefe.id, id).toBe(idDoInimigo(f.portaSaida?.bossIndice ?? -1));
+        expect(caminho(f, inicio, chefe, f.largura * f.altura).status, id).toBe('alcancado');
+      }
       expect(f.dimensaoDominante).toBe(d.dimensao);
       expect(f.inimigos.length, `${id}: sem monstros`).toBeGreaterThan(0);
       for (const i of f.inimigos) expect(CONTEUDO.presets.get(i.preset)?.dimensao, `${id}: ${i.preset} não é de ${d.dimensao ?? '?'}`).toBe(d.dimensao);
@@ -50,7 +68,7 @@ describe('dungeons dominadas por uma dimensão', () => {
     }
   });
 
-  it('o chefe do último andar é reconhecido (ainda que não seja de arquétipo boss), com a dimensão e o texto da saída', () => {
+  it('o general do último andar é reconhecido com a dimensão e o texto da saída', () => {
     const lugar = lerLugar(REINO, 'masmorra:toca_dos_goblins:3');
     if (!lugar) throw new Error('andar ausente');
     const m = montarLugar(CONTEUDO, REINO, lugar, MODO);

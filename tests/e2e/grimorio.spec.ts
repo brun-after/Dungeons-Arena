@@ -4,6 +4,43 @@ import type { RegistroProgresso } from '../../src/save/esquema';
 
 test.skip(({ isMobile }) => isMobile, 'só desktop');
 
+test('Monstruário mostra as técnicas de Filo e o general só após derrotar a espécie', async ({ page }) => {
+  await page.goto('./?jogo=campanha&slot=1&diag=1&classe=mago');
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
+  await page.getByRole('button', { name: 'Salvar e voltar aos slots' }).click();
+  const download = page.waitForEvent('download');
+  await page.locator('[data-slot="1"]').getByRole('button', { name: 'Exportar' }).click();
+  const salvo = JSON.parse(await readFile(await (await download).path(), 'utf8')) as { registro: RegistroProgresso };
+  const bolsa = salvo.registro.estado.entidades.find(e => e.bolsa)?.bolsa;
+  if (!bolsa) throw new Error('Personagem ausente');
+  const tecnicas = [
+    ['ignarea', 'ticaozinho', '30%'], ['fulguria', 'bobinadora', '1,25 s'], ['umbralia', 'breuzinho', 'fragmento'],
+    ['litia', 'obelisco_vigia', 'passagem verde'], ['halonia', 'candelinha', 'revelam teias'],
+  ] as const;
+  bolsa.diario = ['criatura:goblin', ...[...tecnicas.map(t => t[1]), 'slime'].flatMap(id => [`criatura:${id}`, `criatura:${id}:caiu`])];
+  await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({
+    name: 'monstruario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(salvo)),
+  });
+  await page.goto('./?jogo=campanha&slot=2&diag=1');
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
+  await page.keyboard.press('KeyI');
+  const mochila = page.getByRole('dialog', { name: 'Mochila' });
+  await mochila.getByRole('button', { name: 'Diário' }).click();
+  for (const [dimensao, id, texto] of tecnicas) {
+    await mochila.locator(`.grupo-monstruario[data-dimensao="${dimensao}"] > summary`).click();
+    const ficha = mochila.locator(`.pagina-monstro[data-entrada="criatura:${id}"]`);
+    await expect(ficha.locator('.tecnica-monstro')).toContainText(texto);
+    await expect(ficha.locator('.dica-monstro')).toBeVisible();
+  }
+  await expect(mochila.locator('.pagina-monstro[data-entrada="criatura:goblin"]')).toContainText('Derrote uma');
+  await expect(mochila.locator('.pagina-monstro[data-entrada="criatura:goblin"] .general-monstro')).toHaveCount(0);
+  await mochila.locator('.grupo-monstruario[data-dimensao="putrevia"] > summary').click();
+  const general = mochila.locator('.pagina-monstro[data-entrada="criatura:slime"] .general-monstro');
+  await expect(general.locator('summary')).toContainText('Gosma Colossal');
+  await general.locator('summary').click();
+  await expect(general).toContainText('Gruta das Três Luas');
+});
+
 // Marco 18 (D-068, D-070): o "?" de cada atributo explica com os números do personagem; o diário lista o que falta.
 test('ficha: a dica rápida do atributo e a aba Diário', async ({ page }) => {
   const erros: string[] = [];

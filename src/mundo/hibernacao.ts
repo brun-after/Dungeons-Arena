@@ -11,6 +11,9 @@
 import type { Balance } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo, RespawnPendente } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
+import { PREFIXO_FOCO } from './focos';
+import { ID_CHEFE_NOTURNO } from './noite';
+import { REF_NOTURNO } from './vila-noite';
 
 type Regras = Balance['mundo']['hibernacao'];
 
@@ -90,7 +93,8 @@ export class Hibernacao {
     const ficam: Entidade[] = [];
     for (const e of estado.entidades) {
       const objetivo = this.prefixoAtivo && e.id.startsWith(this.prefixoAtivo);
-      const dorme = !objetivo && !e.id.startsWith('encontro-') && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
+      const temporario = e.id.startsWith(PREFIXO_FOCO) || e.id.startsWith(ID_CHEFE_NOTURNO) || e.id.startsWith('encontro-');
+      const dorme = !objetivo && !temporario && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
       if (dorme) this.bloco(e.x, e.y).entidades.push(e);
       else ficam.push(e);
     }
@@ -98,7 +102,8 @@ export class Hibernacao {
     const objetos: ObjetoNoMundo[] = [];
     for (const o of estado.objetos) {
       const objetivo = this.prefixoAtivo && o.objetoId.startsWith(this.prefixoAtivo);
-      if (!objetivo && !o.objetoId.startsWith('encontro_') && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
+      const temporario = o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === REF_NOTURNO;
+      if (!objetivo && !temporario && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);
     }
     estado.objetos = objetos;

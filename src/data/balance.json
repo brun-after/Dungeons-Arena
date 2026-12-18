@@ -517,7 +517,9 @@
   "inimigos": {
     "crescimento": [
       { "atributo": "constituicao", "porNivel": 4, "aPartirDoNivel": 2 },
-      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 6 },
+      { "atributo": "constituicao", "porNivel": 3, "aPartirDoNivel": 6, "ateNivel": 10 },
+      { "atributo": "constituicao", "porNivel": 1, "aPartirDoNivel": 11, "ateNivel": 15 },
+      { "atributo": "constituicao", "porNivel": 2, "aPartirDoNivel": 16 },
       { "atributo": "vontade", "porNivel": 1, "aPartirDoNivel": 2 },
       { "atributo": "inteligencia", "porNivel": 1, "aPartirDoNivel": 3 },
       { "atributo": "destreza", "porNivel": 1, "aPartirDoNivel": 7 },
@@ -583,7 +585,7 @@
     "armadilhasLembradas": 8,
     "arquetiposFirmes": ["boss"],
     "saltador": { "distanciaMin": 2, "folgaCorrida": 2, "corridaMs": 650, "corridaPct": 80 },
-    "armadilheiro": { "fugaMs": 3800, "descansoMs": 1500, "fugaPct": 110, "raioCerco": 4, "passoRad": 0.9, "plantarACadaCelulas": 2 }
+    "armadilheiro": { "raioCerco": 4, "passoRad": 0.9 }
   },
   "tatica": {
     "janelaEtapaMs": 3000,
@@ -772,7 +774,7 @@
     "noite": {
       "densidadePct": 50, "maxExtras": 60, "porConferencia": 2, "distancia": [14, 28], "niveisExtra": [2, 5],
       "percepcaoMenosPct": 50, "sonoDoCovilPct": 50, "noturnos": ["vampiro", "esqueleto"], "noturnosPct": 35, "recompensaPct": 40, "semTumuloDesde": 0.5, "porMata": 4, "presetsDaMata": ["lobo", "aranha"],
-      "chefeChancePorMinPct": 6, "chefes": ["necromante_ancestral", "vampiro"], "someLongeDe": 14,
+      "chefeChancePorMinPct": 6, "chefes": ["necromante_ancestral", "bruxa_do_pantano"], "someLongeDe": 14,
       "camuflagem": { "raioSombra": 0.9, "areaNaMata": 5, "desdeCopa": 0.3 },
       "calma": { "raioVila": 48, "raioEntrada": 36, "nivelBaixoAte": 2, "fortePct": 15 }
     },

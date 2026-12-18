@@ -18,6 +18,9 @@ import { emPasso, posicionar, vivo, type Entidade } from '../entidade';
 import { reacaoAgora, presetDe, terrenoNa, terrenoSob } from './terreno';
 import { porNaArena } from './chefes-base';
 import type { EstadoCriatura, Traco } from './tipos';
+import { naTrilha } from './trilhas';
+import { atualizarDisputas } from './disputas';
+import { vizinhosDe } from '../vizinhanca';
 
 /** De quanto em quanto tempo os estados de manutenção (lento, invisível, sem ação) são renovados, e por quanto. */
 const PULSO_MS = 500;
@@ -219,8 +222,15 @@ const regenParado: Manipulador<'regenParado'> = (estado, _ctx, e, t) => {
 };
 
 const estase: Manipulador<'estase'> = (estado, ctx, e, t, saida) => {
-  if (!vez(estado, e, 'estase', PULSO_MS) || reacaoAgora(estado, ctx, e).marcas.includes('semCampo')) return;
-  for (const h of hostis(estado, ctx, e, t.raio)) renovar(estado, ctx, e, h, 'atolado', t.lentidaoPct, saida);
+  const pulso = vez(estado, e, 'estase', PULSO_MS);
+  if ((!pulso && !e.criatura?.trilha) || reacaoAgora(estado, ctx, e).marcas.includes('semCampo')) return;
+  for (const h of vizinhosDe(estado, e.x, e.y, t.raio)) {
+    if (e === h || !vivo(h) || chebyshev(e, h) > t.raio || !podeFerir(e, h, ctx.modo)) continue;
+    if (naTrilha(e, h, estado.tick)) {
+      const i = h.efeitos.findIndex(f => f.tipo === 'atolado' && f.origemId === e.id);
+      if (i >= 0) h.efeitos.splice(i, 1);
+    } else if (pulso) renovar(estado, ctx, e, h, 'atolado', t.lentidaoPct, saida);
+  }
 };
 
 /** A redução de dano que os obeliscos dão a quem está no campo deles (%). */
@@ -229,7 +239,8 @@ export function protecaoDaEstase(estado: EstadoJogo, ctx: ContextoSimulacao, alv
   for (const o of estado.entidades) {
     if (o === alvo || !vivo(o) || o.controlador !== 'ia') continue;
     const t = presetDe(ctx, o)?.tracos.find((x): x is Extract<Traco, { tipo: 'estase' }> => x.tipo === 'estase');
-    if (t && chebyshev(o, alvo) <= t.raio && !podeFerir(o, alvo, ctx.modo) && !reacaoAgora(estado, ctx, o).marcas.includes('semCampo')) pct = Math.max(pct, t.reducaoAliadosPct);
+    if (t && chebyshev(o, alvo) <= t.raio && !naTrilha(o, alvo, estado.tick) && !podeFerir(o, alvo, ctx.modo)
+      && !reacaoAgora(estado, ctx, o).marcas.includes('semCampo')) pct = Math.max(pct, t.reducaoAliadosPct);
   }
   return pct;
 }
@@ -341,7 +352,8 @@ const anelDeRunas: Manipulador<'anel'> = (estado, ctx, e, t, saida) => {
   // Sobre um terreno, as runas novas herdam o elemento dele.
   const herda = reacaoAgora(estado, ctx, e).marcas.includes('herdaElemento') ? estadoDoTerreno(estado, ctx, celulaOcupada(e)) : null;
   if (herda) for (const a of estado.armadilhas) if (a.donoId === e.id && a.origem === 'habilidade' && a.interno?.tipo !== herda.tipo && a.interno?.tipo !== 'aterrorizado') a.interno = { ...herda };
-  const minhas = estado.armadilhas.filter((a) => a.donoId === e.id && chebyshev(a, alvo) <= t.raio);
+  // Uma fileira aberta não forma o antigo anel de aprisionamento.
+  const minhas = estado.armadilhas.filter((a) => a.donoId === e.id && a.fileira === undefined && chebyshev(a, alvo) <= t.raio);
   if (minhas.length < t.runas) return;
   estado.armadilhas = estado.armadilhas.filter((a) => !minhas.includes(a));
   saida.push({ t: 'anelDeGizFechado', tick: estado.tick, fonteId: e.id, alvoId: alvo.id, celulas: minhas.map(({ x, y }) => ({ x, y })) });
@@ -406,6 +418,7 @@ export function processarTracos(estado: EstadoJogo, ctx: ContextoSimulacao, acor
     if (e.controlador !== 'ia' || !acordada(e)) continue;
     // O objeto com prazo (a pedra do Fundeiro) se desfaz.
     if (e.criatura?.someTick !== undefined && estado.tick >= e.criatura.someTick && vivo(e)) { e.hp = 0; continue; }
+    if (e.criatura && vivo(e)) atualizarDisputas(estado, ctx, e, saida);
     const p = presetDe(ctx, e);
     if (!p || (p.tracos.length === 0 && Object.keys(p.naFenda).length === 0)) continue;
     // O desmontado espera no chão (só o relógio da remontagem anda).

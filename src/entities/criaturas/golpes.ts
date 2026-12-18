@@ -18,6 +18,7 @@ import { protecaoDoChefe } from './chefes';
 import { devolucaoDaMascara } from './chefes-mecanicas';
 import { presetDe, reacaoAgora, terrenoSob, tracoDe } from './terreno';
 import { bloqueiaPelaFrente, criaturaDe, enrolado, flutuando, largarPedra, protecaoDaEstase } from './tracos';
+import { soltarFragmento } from './disputas';
 
 const emArea = (hab: Habilidade): boolean => hab.tipoArea !== 'nenhuma' || hab.raioArea > 0;
 
@@ -83,7 +84,8 @@ export function aposGolpeDaCriatura(estado: EstadoJogo, ctx: ContextoSimulacao, 
   }
 }
 
-function aposGolpeDado(estado: EstadoJogo, ctx: ContextoSimulacao, atacante: Entidade, alvo: Entidade, _hab: Habilidade, dano: number, saida: EventoSimulacao[]): void {
+function aposGolpeDado(estado: EstadoJogo, ctx: ContextoSimulacao, atacante: Entidade, alvo: Entidade, hab: Habilidade, dano: number, saida: EventoSimulacao[]): void {
+  if (hab.id === 'toque_funesto' && dano > 0) soltarFragmento(estado, ctx, atacante, alvo);
   const r = reacaoAgora(estado, ctx, atacante);
   const origem = { id: atacante.id, x: atacante.x, y: atacante.y };
   if (dano > 0) for (const ef of r.golpe) aplicarEfeito(estado, ctx, alvo, ef, origem, null, saida);

@@ -165,7 +165,7 @@ export function ligarResultadosDoBestiario(bus: Barramento<EventosDaSimulacao>, 
         tween(c, { textura: 'elo', de: elo, para: ate, cor: 0xe5c5a4, ms: 250, s: [0.44,0.18] });
       }
     }
-    if (ev.habilidadeId === 'salto_do_duende' && ev.causa === 'avanco') {
+    if ((ev.habilidadeId === 'salto_do_duende' || ev.habilidadeId === 'runa_do_medroso') && ev.causa === 'avanco') {
       const c = diretor.cena();
       const atrasoMs = diretor.deslizes.duracao('avanco', de, ate, ev.ms);
       c.tocar({ ms: atrasoMs + 240, desenhar(_t, ms, pincel) {

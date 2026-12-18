@@ -1,8 +1,10 @@
 // 02/11/2026: exército próprio do boss e atenção atraída por combate recente no Mundo.
 import { vizinhosDe } from './vizinhanca';
 import { fogoAceso } from '../world/fogo-aceso';
+import { ninhoDe } from '../world/ninhos';
 import { fatorDaNoite, percepcaoNoEscuro } from '../mundo/noite';
 import { temLuzPropria } from '../combat/luz-propria';
+import { naTrilhaDeLuz } from './criaturas/trilhas';
 import { hashTexto } from '../core/rng';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
@@ -55,7 +57,9 @@ export function processarExercitoNecromante(estado: EstadoJogo, ctx: ContextoSim
 export function raioDeAtencao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, base0: number): number {
   if(!ctx.fase.exterior) return base0;
   // Marco 44 (D-178): o escuro entra por alvo (raioContra), porque quem está iluminado é visto de longe.
-  const base=base0;
+  // Quem guarda o ninho percebe a aproximação até o raio dele, inclusive na hesitação.
+  const ninho = ninhoDe(ctx.fase.ninhos, e.preset, e.origemX, e.origemY);
+  const base = ninho && Math.hypot(e.x - ninho.x, e.y - ninho.y) <= ninho.raio ? Math.max(base0, ninho.raio) : base0;
   const r=ctx.balance.mundo.atencaoBatalha, desde=estado.tick-ticksDe(r.memoriaMs);
   // Marco 44 (15/11/2026, D-178): à noite, a batalha por perto é notada de mais perto (50% na noite fechada). O bônus
   // fica inteiro aqui: o raio todo já cai pela noite em raioContra (16/11/2026: antes caía duas vezes, ~32% do dia).
@@ -77,7 +81,7 @@ export function raioDeAtencao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
  * de uma fogueira. No escuro, quem está iluminado vê e é visto como de dia.
  */
 export function iluminado(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): boolean {
-  if (temLuzPropria(e)) return true;
+  if (temLuzPropria(e) || naTrilhaDeLuz(estado, e)) return true;
   const r = ctx.balance.mundo.tocha.raioDoFogo;
   return estado.objetos.some((o) => fogoAceso(o, estado.tick) && chebyshev(o, e) <= r);
 }

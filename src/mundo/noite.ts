@@ -19,6 +19,10 @@ import { vivo, type Entidade } from '../entities/entidade';
 import { criarInimigo } from '../entities/fabrica';
 import { presetNaFenda } from '../world/populacao';
 import { passavel } from '../world/fase';
+import { temTronco } from '../world/troncos';
+import { ninhoDe } from '../world/ninhos';
+import { caminho } from '../world/navegacao';
+import type { AreaNoAtlas } from './atlas';
 import { emPassagem } from '../world/passagem';
 import { emRefugio, pertoDoSpawnDaVila } from '../world/refugio';
 import { ehDragao } from '../world/porte-dragoes';
@@ -30,7 +34,7 @@ import type { RegiaoDoMundo } from './reino';
 
 /** Os monstros da noite (nunca renascem: a noite traz outros). */
 export const PREFIXO_NOITE = 'noite:';
-const ID_CHEFE = `${PREFIXO_NOITE}chefe`;
+export const ID_CHEFE_NOTURNO = `${PREFIXO_NOITE}chefe`;
 
 export interface RegrasDaNoite {
   /** Os extras na noite fechada, em % dos monstros da região (a meia-luz, proporcional). */
@@ -139,20 +143,19 @@ function lugarLivre(ctx: ContextoSimulacao, c: Celula): boolean {
 }
 
 /** Uma célula livre entre `de` e `ate` do centro (num círculo de `raio` se dado). */
-function sortearPerto(ctx: ContextoSimulacao, centro: Celula, de: number, ate: number, sorte: () => number): Celula | null {
+function sortearPerto(ctx: ContextoSimulacao, centro: Celula, de: number, ate: number, sorte: () => number, aceita?: (p: Celula) => boolean): Celula | null {
   for (let t = 0; t < 40; t++) {
     const d = de + sorte() * (ate - de);
     const a = sorte() * Math.PI * 2;
     const c = { x: Math.round(centro.x + Math.cos(a) * d), y: Math.round(centro.y + Math.sin(a) * d) };
-    if (lugarLivre(ctx, c)) return c;
+    if (lugarLivre(ctx, c) && !temTronco(ctx.fase, c.x, c.y) && (!aceita || aceita(c))) return c;
   }
   return null;
 }
 
 function nascer(estado: EstadoJogo, ctx: ContextoSimulacao, id: string, preset: string, c: Celula, nivel: number): boolean {
   if (estado.entidades.length >= ctx.modo.limites.npcs) return false;
-  // Marco 45 (D-182): a fenda da noite também respeita o pico de nível.
-  const p = presetNaFenda(ctx, preset, Math.min(100, nivel), c.x, c.y);
+  const p = id.startsWith(ID_CHEFE_NOTURNO) ? ctx.conteudo.presets.get(preset) : presetNaFenda(ctx, preset, Math.min(100, nivel), c.x, c.y);
   if (!p || estado.entidades.some((e) => e.id === id)) return false;
   estado.entidades.push(criarInimigo(p, id, c.x, c.y, ctx.balance, { nivel: Math.min(100, nivel) }));
   return true;
@@ -164,7 +167,8 @@ function nascer(estado: EstadoJogo, ctx: ContextoSimulacao, id: string, preset: 
  */
 export interface ZonaDaConferencia {
   naZona?: (p: { x: number; y: number }) => boolean;
-  semAcampamentos?: boolean;
+  area?: AreaNoAtlas;
+  semRotinasGlobais?: boolean;
 }
 
 /**
@@ -177,6 +181,7 @@ export function conferirNoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao
   const sorte = () => aleatorio(rng);
   const naZona = zona.naZona ?? (() => true);
   const sufixo = zona.naZona ? `@${regiao.id}` : '';
+  const idChefe = ID_CHEFE_NOTURNO + sufixo;
   const jogadores = estado.entidades.filter((e) => vivo(e) && e.arquetipo === 'jogador' && !e.invocacao && !emRefugio(ctx.fase, e.x, e.y) && naZona(e));
   const presets = regiao.inimigos.length > 0 ? regiao.inimigos : r.presetsDaMata;
   const nivel = (c: Celula) => nivelDaNoite(ctx, regiao, c, sorte);
@@ -191,7 +196,7 @@ export function conferirNoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao
     for (let k = 0; k < r.porMata && cabe(); k++) {
       const id = `${PREFIXO_NOITE}mata${String(i)}:${String(k)}`;
       if (estado.entidades.some((e) => e.id === id)) continue;
-      const c = sortearPerto(ctx, m, 0, m.raio, sorte);
+      const c = sortearPerto(ctx, m, 0, m.raio, sorte, naZona);
       if (c && !jogadores.some((j) => chebyshev(j, c) < 8) && nascer(estado, ctx, id, presets[Math.floor(sorte() * presets.length)] ?? 'lobo', c, nivel(c))) nasceram++;
     }
   }
@@ -199,11 +204,11 @@ export function conferirNoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao
   // A horda da noite: só nas regiões com monstros, proporcional ao escuro.
   const base = regiao.inimigos.length > 0 ? estado.entidades.filter((e) => vivo(e) && e.arquetipo !== 'jogador' && !e.invocacao && !e.id.startsWith(PREFIXO_NOITE) && naZona(e)).length : 0;
   const alvo = Math.min(r.maxExtras, Math.floor((base * r.densidadePct * escuro) / 100));
-  const extras = vivos.filter((e) => !e.id.includes(':mata') && e.id !== ID_CHEFE && naZona(e));
+  const extras = vivos.filter((e) => !e.id.includes(':mata') && !e.id.startsWith(ID_CHEFE_NOTURNO) && naZona(e));
   if (escuro > 0 && jogadores.length > 0) {
     for (let k = 0; k < r.porConferencia && extras.length + k < alvo && cabe(); k++) {
       const quem = jogadores[Math.floor(sorte() * jogadores.length)];
-      const c = quem ? sortearPerto(ctx, quem, r.distancia[0], r.distancia[1], sorte) : null;
+      const c = quem ? sortearPerto(ctx, quem, r.distancia[0], r.distancia[1], sorte, naZona) : null;
       // Marco 44 (15/11/2026, D-178): a caça noturna: parte da horda é dos que só saem à noite.
       const noturno = sorte() * 100 < r.noturnosPct ? r.noturnos[Math.floor(sorte() * r.noturnos.length)] : undefined;
       const preset = noturno ?? regiao.inimigos[Math.floor(sorte() * regiao.inimigos.length)];
@@ -212,20 +217,26 @@ export function conferirNoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao
   }
 
   // O chefe da noite: só na noite fechada, por chance a cada conferência.
-  const chefes = (regiao.bosses?.presets ?? r.chefes).filter((p) => !ehDragao(p));
-  const lista = chefes.length > 0 ? chefes : r.chefes;
-  if (escuro >= 1 && regiao.inimigos.length > 0 && jogadores.length > 0 && cabe() && sorte() * 100 * 60 < r.chefeChancePorMinPct) {
+  if (escuro >= 1 && regiao.inimigos.length > 0 && jogadores.length > 0 && cabe() && !vivos.some(e => e.id === idChefe) && sorte() * 100 * 60 < r.chefeChancePorMinPct) {
+    const valido = (p: string) => !ehDragao(p) && ctx.conteudo.presets.get(p)?.arquetipo === 'boss';
+    const chefes = regiao.bosses?.presets.filter(valido) ?? [];
+    const lista = chefes.length > 0 ? chefes : r.chefes.filter(valido);
     const quem = jogadores[Math.floor(sorte() * jogadores.length)];
-    const c = quem ? sortearPerto(ctx, quem, r.distancia[0] + 4, r.distancia[1] + 6, sorte) : null;
+    // Nasce do mesmo lado da fronteira, a uma caminhada possível e dentro da área
+    // enviada ao jogador. A visibilidade no escuro continua valendo.
+    const ate = Math.min(r.distancia[1] + 6, ctx.modo.areaDeInteresse?.raio ?? Infinity);
+    const c = quem ? sortearPerto(ctx, quem, Math.min(ate, r.distancia[0] + 4), ate, sorte, p =>
+      naZona(p) && !estado.entidades.some(e => vivo(e) && e.x === p.x && e.y === p.y)
+      && caminho(ctx.fase, quem, p, ctx.balance.ia.maxPassosPerseguicao).status === 'alcancado') : null;
     const preset = lista[Math.floor(sorte() * lista.length)];
     // Marco 44 (D-178): na calma da vila e das entradas, o chefe da noite quase não vem.
-    if (c && preset && sorte() >= calmaEm(ctx, regiao, c) * (1 - r.calma.fortePct / 100) && nascer(estado, ctx, ID_CHEFE, preset, c, regiao.nivel[1] + r.niveisExtra[1])) nasceram++;
+    if (c && preset && sorte() >= calmaEm(ctx, regiao, c) * (1 - r.calma.fortePct / 100) && nascer(estado, ctx, idChefe, preset, c, regiao.nivel[1] + r.niveisExtra[1])) nasceram++;
   }
 
   // Ao clarear: vão embora os extras da horda e o chefe que ninguém feriu e que estão longe de todos.
-  if (escuro <= 0) {
+  if (escuro <= 0 && !zona.semRotinasGlobais) {
     const longe = (e: Entidade) => !estado.entidades.some((j) => vivo(j) && j.arquetipo === 'jogador' && chebyshev(j, e) < r.someLongeDe);
-    estado.entidades = estado.entidades.filter((e) => !e.id.startsWith(PREFIXO_NOITE) || e.id.includes(':mata') || !vivo(e) || e.hp < e.hpMax || !longe(e));
+    estado.entidades = estado.entidades.filter((e) => !e.id.startsWith(PREFIXO_NOITE) || e.id.includes(':mata') || !vivo(e) || e.hp < e.hpMax || e.ia?.alvoId || e.acao || !longe(e));
   }
   return nasceram;
 }
@@ -237,8 +248,8 @@ export function conferirNoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao
 export function conferirFocosENoite(estado: EstadoJogo, ctx: ContextoSimulacao, regiao: RegiaoDoMundo, agoraMs: number, zona: ZonaDaConferencia = {}): ContextoSimulacao {
   for (const foco of regiao.focos ?? []) {
     const aceso = focoAceso(regiao.id, foco, agoraMs);
-    if (aceso) acenderFoco(estado, ctx, regiao, foco, aceso, agoraMs, zona.naZona);
-    else apagarFoco(estado, foco);
+    if (aceso) acenderFoco(estado, ctx, regiao, foco, aceso, agoraMs, zona.naZona, zona.area);
+    else apagarFoco(estado, regiao.id, foco);
   }
   const hora = horaDoMundo(agoraMs, ctx.balance.mundo.ciclo);
   // Marco 44 (D-178): o escuro da região é o da hora; a mata fechada esconde pela sombra das árvores (escondeEm).
@@ -246,9 +257,9 @@ export function conferirFocosENoite(estado: EstadoJogo, ctx: ContextoSimulacao, 
   const novo = (ctx.modo.escuro ?? 0) === escuro && (ctx.modo.noite ?? 0) === hora.noite ? ctx : { ...ctx, modo: { ...ctx.modo, escuro, noite: hora.noite } };
   conferirVilaANoite(estado, novo, regiao);
   // Marco 47 (20/11/2026, D-190): a vitrine do ferreiro renova a cada dia do Mundo.
-  marcarVitrinesDaVila(estado.objetos, novo, diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo), regiao.nivel);
+  marcarVitrinesDaVila(zona.naZona ? estado.objetos.filter(zona.naZona) : estado.objetos, novo, diaDoCiclo(agoraMs, ctx.balance.mundo.ciclo), regiao.nivel);
   conferirNoite(estado, novo, regiao, escuro, zona);
-  if (!zona.semAcampamentos) conferirSonoDoCovil(estado, novo, agoraMs, new Set(ctx.balance.mundo.noite.noturnos));
+  if (!zona.semRotinasGlobais) conferirSonoDoCovil(estado, novo, agoraMs, new Set(ctx.balance.mundo.noite.noturnos));
   // Marco 44 (15/11/2026, D-178): o descanso junto ao fogo e os monstros que o fogo de acampamento chama.
   const r = ctx.balance.mundo.noite;
   const presets = regiao.inimigos.length > 0 ? regiao.inimigos : r.presetsDaMata;
@@ -272,7 +283,7 @@ export function conferirSonoDoCovil(estado: EstadoJogo, ctx: ContextoSimulacao, 
   for (const e of estado.entidades) {
     if (!vivo(e) || e.controlador !== 'ia' || e.arquetipo === 'jogador' || e.invocacao || (so && !so.has(e.preset))) continue;
     const dorme = e.efeitos.find((f) => f.tipo === 'adormecido');
-    if (!dia) {
+    if (!dia || (so && ninhoDe(ctx.fase.ninhos, e.preset, e.origemX, e.origemY))) {
       if (dorme) e.efeitos = e.efeitos.filter((f) => f !== dorme);
       continue;
     }

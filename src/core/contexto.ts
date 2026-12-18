@@ -686,7 +686,7 @@ export interface Balance {
     minutosMaxPorCertificado: number;
   };
   inimigos: {
-    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number }[];
+    crescimento: { atributo: keyof Atributos; porNivel: number; aPartirDoNivel: number; ateNivel?: number }[];
     xpPorNivelPct: number;
     /** A vida de todo inimigo, em % da fórmula (§2.5): o ajuste fino do ritmo sem mexer em cada preset. */
     vidaPct: number;
@@ -775,11 +775,8 @@ export interface RegrasIa {
    * `folgaCorrida` além do alcance do salto; a corrida dura `corridaMs` com `corridaPct` de velocidade e acaba no salto.
    */
   saltador: { distanciaMin: number; folgaCorrida: number; corridaMs: number; corridaPct: number };
-  /**
-   * 06/11/2026 (D-135): o armadilheiro foge por `fugaMs` (com `fugaPct` de velocidade) girando em volta do alvo a
-   * `raioCerco` células (`passoRad` por trecho), planta uma runa a cada `plantarACadaCelulas` e descansa `descansoMs`.
-   */
-  armadilheiro: { fugaMs: number; descansoMs: number; fugaPct: number; raioCerco: number; passoRad: number; plantarACadaCelulas: number };
+  /** O intervalo entre saltos vem da recarga de runa_do_medroso. */
+  armadilheiro: { raioCerco: number; passoRad: number };
 }
 
 // O JSON importado tipa `raridadeMinBoss` como string e as tuplas como listas; o leitor de conteúdo e os testes conferem.

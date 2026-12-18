@@ -14,7 +14,7 @@ import { REF_NOTURNO } from '../mundo/vila-noite';
 import { t, type ChaveTexto } from '../i18n';
 import { FONTE_DO_JOGO } from './runa-texto';
 
-export type TipoDeMarco = 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'acampamento' | 'noturno' | 'ninho' | 'saida' | 'caca';
+export type TipoDeMarco = 'portao' | 'casa' | TipoPredio | 'masmorra' | 'pedra_save' | 'pedra_portal' | 'fogueira' | 'acampamento' | 'noturno' | 'ninho' | 'chefe' | 'saida' | 'caca';
 
 // Silhueta com entrada aberta, compartilhada pelo canvas do terreno e pelo atlas SVG.
 export const TRACADO_BARRACA = 'M -10 8 L -2 -8 L 4 -9 L 11 6 L 5 9 L -2 -3 L -6 8 Z';
@@ -40,7 +40,7 @@ export function marcosDaFase(fase: Fase, nomeDoDestino: (lugar: string) => strin
     const y = c.y + (c.altura - 1) / 2;
     marcos.push(c.predio ? { tipo: c.predio, x, y, rotulo: t(`mapa.predio.${c.predio}` as ChaveTexto) } : { tipo: 'casa', x, y });
   }
-  for (const n of fase.ninhos ?? []) marcos.push({ tipo: 'ninho', x: n.x, y: n.y, rotulo: n.nome });
+  for (const n of fase.ninhos ?? []) marcos.push({ tipo: 'ninho', x: n.x, y: n.y, rotulo: t('mapa.marco.ninho', { nome: n.nome }) });
   if (fase.portaSaida) marcos.push({ tipo: 'saida', x: fase.portaSaida.x, y: fase.portaSaida.y, rotulo: t('mapa.marco.saida') });
   if (fase.portaRetorno) marcos.push({ tipo: 'saida', x: fase.portaRetorno.x, y: fase.portaRetorno.y, rotulo: t('mapa.marco.retorno') });
   return marcos;
@@ -99,7 +99,8 @@ export function corDoMarco(tipo: TipoDeMarco): string {
   if (tipo === 'acampamento') return AZUL_BARRACA;
   if (tipo === 'portao') return '#ffd77a';
   if (tipo === 'noturno') return '#c9a0ff';
-  if (tipo === 'ninho') return '#ff8a6a';
+  if (tipo === 'ninho') return '#f3c598';
+  if (tipo === 'chefe') return '#ffdc58';
   if (tipo === 'saida') return '#9af1d4';
   if (tipo === 'caca') return '#f0cc8c';
   return '#e6dccb';
@@ -209,19 +210,32 @@ export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x:
     g.quadraticCurveTo(x - h * 0.8, y, x, y - h);
     g.fill();
     g.stroke();
+  } else if (tipo === 'chefe') {
+    g.fillStyle = corDoMarco(tipo);
+    g.beginPath();
+    g.moveTo(x - h, y - h * .6);
+    g.lineTo(x - h * .4, y - h * .12);
+    g.lineTo(x, y - h);
+    g.lineTo(x + h * .4, y - h * .12);
+    g.lineTo(x + h, y - h * .6);
+    g.lineTo(x + h * .72, y + h * .8);
+    g.lineTo(x - h * .72, y + h * .8);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#9b3020';
+    g.beginPath(); g.arc(x, y + h * .33, h * .18, 0, Math.PI * 2); g.fill();
   } else if (tipo === 'ninho') {
-    // Marco 53 (D-203): o ninho, três garras vermelhas (a toca de quem guarda a receita).
-    g.fillStyle = '#ff5a3c';
-    g.lineWidth = Math.max(1, l / 16);
-    for (const dx of [-0.6, 0, 0.6]) {
-      g.beginPath();
-      g.moveTo(x + dx * h - h * 0.34, y + h * 0.85);
-      g.quadraticCurveTo(x + dx * h - h * 0.2, y - h * 0.2, x + dx * h + h * 0.2, y - h * (dx === 0 ? 1 : 0.75));
-      g.quadraticCurveTo(x + dx * h + h * 0.12, y + h * 0.1, x + dx * h + h * 0.3, y + h * 0.85);
-      g.closePath();
-      g.fill();
-      g.stroke();
+    // O cesto e os ovos identificam um lugar fixo mesmo quando está desocupado.
+    g.lineWidth = Math.max(1, l / 13);
+    g.fillStyle = '#fff1cf';
+    for (const dx of [-.35, .35]) {
+      g.beginPath(); g.ellipse(x + dx * h, y - h * .2, h * .36, h * .55, dx, 0, Math.PI * 2);
+      g.fill(); g.stroke();
     }
+    g.fillStyle = '#bc7542';
+    g.beginPath(); g.moveTo(x - h, y);
+    g.quadraticCurveTo(x, y + .4 * h, x + h, y);
+    g.bezierCurveTo(x + h * .85, y + h, x - h * .85, y + h, x - h, y);
+    g.fill(); g.stroke();
   }
   g.restore();
 }

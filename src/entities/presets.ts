@@ -28,7 +28,10 @@ export interface PresetInimigo {
   classe: ClasseCombate;
   defesa: number;
   ataqueBasico: string;
+  /** Técnicas de classe da espécie, presentes desde o primeiro nível. */
   habilidades: string[];
+  /** Forma que a espécie assume quando comanda a dungeon. Mantém o id para missões e materiais. */
+  general?: { nome: string; habilidade: string; comum: string };
   intervaloAtaqueMs: number;
   /** 08/11/2026 (D-139): skills que o inimigo ganha a partir de um nível (somadas às `habilidades` ao nascer). */
   habilidadesPorNivel: readonly HabilidadePorNivel[];
@@ -39,7 +42,7 @@ export interface PresetInimigo {
   imunidades: readonly TipoEfeito[];
   /**
    * 06/11/2026 (D-135): o jeito próprio de caçar (entities/ia-especiais.ts) — o saltador corre e pula no alvo; o
-   * armadilheiro foge em volta dele plantando runas e para para descansar. null: a IA do arquétipo.
+   * armadilheiro circula e salta deixando fileiras de runas. null: a IA do arquétipo.
    */
   comportamento: ComportamentoEspecial | null;
   /** 06/11/2026 (D-135): só nasce onde os dados do Mundo o põem (fora da geração da campanha). */
@@ -189,6 +192,17 @@ export function lerPresets(json: unknown): { presets: Map<string, PresetInimigo>
       naFenda: lerNaFenda(l, o.naFenda),
       chefe: lerChefe(l, o.chefe),
     };
+    if (o.general !== undefined) {
+      const g = l.objeto(o.general, 'general');
+      p.general = { nome: l.texto(g, 'nome'), habilidade: l.texto(g, 'habilidade'), comum: l.texto(g, 'comum') };
+    }
+    if (p.dimensao && !p.invocacao && p.arquetipo !== 'boneco') {
+      if (p.arquetipo === 'boss') {
+        if (p.habilidades.length < 1 || p.habilidades.length > 3) l.erro('um chefe precisa de 1 a 3 habilidades de classe');
+      } else if (!p.general || p.habilidades.length !== 1 || p.habilidades.includes(p.general.habilidade)) {
+        l.erro('a espécie precisa de uma habilidade de classe e outra própria da forma de general');
+      }
+    }
     if (presets.has(p.id)) l.erro('id repetido');
     erros.push(...l.erros);
     presets.set(p.id, p);

@@ -10,6 +10,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { nomeComAfinidade } from '../combat/afinidade';
 import { criarInimigo, type OpcoesInimigo } from '../entities/fabrica';
 import { presetNoNivel } from '../entities/criaturas/dimensoes';
+import { formaDeChefe } from '../entities/criaturas/generais';
 import type { PresetInimigo } from '../entities/presets';
 import { passavel, type Fase, type InimigoPosicionado } from './fase';
 import { largarItem, largarObjeto, largarOrbeEfeito, novoObjeto } from './objetos';
@@ -29,7 +30,7 @@ export function idDoInimigo(indice: number): string {
   return `i${String(indice).padStart(3, '0')}`;
 }
 
-/** As opções do inimigo posicionado (nível, vida, habilidades e, marco 23, a afinidade com nome e habilidade). */
+/** As opções do inimigo posicionado (nível, vida, habilidades e afinidade). */
 export function opcoesDoPosicionado(ctx: ContextoSimulacao, preset: PresetInimigo, pos: InimigoPosicionado): OpcoesInimigo {
   const a = pos.afinidade;
   const dados = a ? ctx.conteudo.afinidades.elementos.get(a.elemento) : undefined;
@@ -37,7 +38,7 @@ export function opcoesDoPosicionado(ctx: ContextoSimulacao, preset: PresetInimig
     ...(pos.nivel !== undefined && { nivel: pos.nivel }),
     ...(pos.hpBase !== undefined && { hpBase: pos.hpBase }),
     ...(pos.habilidades && { habilidadesExtras: pos.habilidades }),
-    ...(a && dados && { afinidade: { ...a, nome: nomeComAfinidade(preset.nome, ctx.conteudo.afinidades, a), habilidade: dados.habilidade } }),
+    ...(a && dados && { afinidade: { ...a, nome: nomeComAfinidade(preset.nome, ctx.conteudo.afinidades, a) } }),
   };
 }
 
@@ -68,7 +69,7 @@ export function reforcosDaFase(ctx: ContextoSimulacao, comuns: number, total: nu
 
 /** Os reforços nascem perto de inimigos comuns sorteados, com o mesmo preset e nível (PRNG próprio da fase). */
 function reforcar(estado: EstadoJogo, ctx: ContextoSimulacao): void {
-  const comuns = ctx.fase.inimigos.filter((p) => ctx.conteudo.presets.get(p.preset)?.arquetipo !== 'boss');
+  const comuns = ctx.fase.inimigos.filter((p, i) => i !== ctx.fase.portaSaida?.bossIndice && ctx.conteudo.presets.get(p.preset)?.arquetipo !== 'boss');
   const quantos = reforcosDaFase(ctx, comuns.length, ctx.fase.inimigos.length);
   if (quantos <= 0) return;
   const rng = criarRng(hashTexto(`${ctx.fase.id}:reforco`));
@@ -107,8 +108,12 @@ export function povoarQuebraveis(estado: EstadoJogo, ctx: ContextoSimulacao): vo
 export function povoarFase(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[] = []): void {
   if (ctx.modo.inimigosDeIA === 'da_fase') {
     ctx.fase.inimigos.forEach((pos, indice) => {
-      // Sem nível posto (a campanha), o preset fica como está.
-      const preset = pos.nivel === undefined ? ctx.conteudo.presets.get(pos.preset) : presetNaFenda(ctx, pos.preset, pos.nivel, pos.x, pos.y);
+      // O chefe escolhido pelo gerador usa o nível do encontro. A substituição pela
+      // fauna comum da dimensão nunca deve trocar um chefe por um monstro comum.
+      const pedido = ctx.conteudo.presets.get(pos.preset);
+      if (!pedido) return;
+      const chefe = pedido.arquetipo === 'boss' || indice === ctx.fase.portaSaida?.bossIndice;
+      const preset = chefe ? formaDeChefe(pedido) : pos.nivel === undefined ? pedido : presetNaFenda(ctx, pos.preset, pos.nivel, pos.x, pos.y);
       if (!preset) return;
       if (ctx.fase.eventos.includes('enxame') && indice >= ctx.balance.ambiente.enxameInicio && preset.arquetipo !== 'boss') {
         (estado.reservaEnxame ??= []).push(indice);

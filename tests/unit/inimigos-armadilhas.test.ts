@@ -1,7 +1,10 @@
 // 06/11/2026 (D-135): o básico de projétil não atira na parede, as armadilhas novas (dano pela vida atual, puxão,
 // Passo leve, runas), os três inimigos novos (pedra encantada, saltador, armadilheiro) e o vínculo do Necromante.
 import { describe, expect, it } from 'vitest';
-import { iniciarAcao } from '../../src/combat/acao';
+import { fonteDaHabilidade, iniciarAcao } from '../../src/combat/acao';
+import { aplicarImpacto } from '../../src/combat/golpe';
+import { ticksDe } from '../../src/core/tempo';
+import { posicionar } from '../../src/entities/entidade';
 import { exigeLinha, tiroLivre } from '../../src/combat/linha-de-tiro';
 import { curaDoBasico, vinculoDosMortos } from '../../src/combat/necromancia';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
@@ -12,6 +15,8 @@ import { DT_MS } from '../../src/core/loop';
 import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { processarMortes } from '../../src/progression/morte';
+import { personagemNoInicio } from '../../src/save/transicao';
 import { catalogoDeGeracao } from '../../src/world/gerador';
 import { gerarExterior } from '../../src/world/gerador-exterior';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -126,22 +131,93 @@ describe('inimigos novos (D-135)', () => {
     expect(eventos.some((e) => e.t === 'deslocado' && e.id === 'd' && e.causa === 'avanco')).toBe(true);
   });
 
-  it('o runista foge plantando runas de pé e para para descansar', () => {
-    const { ctx, estado, tick } = cena(SALA_ABERTA, 'mundo');
+  it('o Riscador circula sem descanso, salta com intervalo e deixa três minas alinhadas', () => {
+    const { ctx, estado, tick, eventos } = cena(SALA_ABERTA, 'mundo');
     const j = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'j', 6, 6, ctx.balance);
     j.autoAtaque = false;
     const r = criarInimigo(preset('runista_medroso'), 'r', 3, 6, ctx.balance);
     estado.entidades.push(j, r);
-    const fases = new Set<string>();
-    // Marco 45 (D-182): com seis runas em volta do alvo, o anel do Riscador se fecha e as gasta; conta o máximo.
-    let runas = 0;
-    for (let i = 0; i < 60 * 10; i++) {
-      tick();
-      if (r.ia?.especial) fases.add(r.ia.especial);
-      runas = Math.max(runas, estado.armadilhas.filter((a) => a.runa && a.donoId === 'r').length);
+    j.hp = j.hpMax = 5000;
+    tick(ticksDe(12000));
+    const saltos = eventos.filter(e => e.t === 'deslocado' && e.habilidadeId === 'runa_do_medroso');
+    expect(saltos.length).toBeGreaterThanOrEqual(2);
+    expect(saltos.length).toBeLessThanOrEqual(4);
+    let anterior = -Infinity;
+    for (const s of saltos) {
+      expect(s.tick - anterior).toBeGreaterThanOrEqual(ticksDe(3000));
+      anterior = s.tick;
+      const minas = eventos.filter(e => e.t === 'armadilhaArmada' && e.tick === s.tick && e.donoId === r.id);
+      expect(minas).toHaveLength(3);
+      if (s.t !== 'deslocado') throw new Error('Salto ausente');
+      const dx = (s.paraX - s.deX) / 3, dy = (s.paraY - s.deY) / 3;
+      expect(Math.max(Math.abs(dx), Math.abs(dy))).toBe(1);
+      minas.forEach((m, i) => { expect(m).toMatchObject({ x: s.deX + i * dx, y: s.deY + i * dy }); });
     }
-    expect(runas).toBeGreaterThan(1);
-    expect(fases.has('fuga') && fases.has('descanso')).toBe(true);
+    expect(r.ia?.especial).toBeUndefined();
+    expect(eventos.some(e => e.t === 'anelDeGizFechado')).toBe(false);
+  });
+
+  it.each([0, 1, 2])('pisar na mina %i limpa só sua fileira e causa um único disparo com dano', i => {
+    const { ctx, estado, tick, eventos } = cena(SALA_ABERTA, 'mundo');
+    const j = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'j', 2 + i, 5, ctx.balance);
+    estado.entidades.push(j);
+    for (let k = 0; k < 6; k++) estado.armadilhas.push(armadilha(k, 2 + k, 5, {
+      donoId: 'r', equipeDono: 'inimigos', runa: true, habilidadeId: 'runa_do_medroso',
+      fileira: k < 3 ? 1 : 2, origem: 'habilidade', permanente: false, ateTick: 600,
+    }));
+    tick();
+    expect(estado.armadilhas.map(a => a.id)).toEqual([3, 4, 5]);
+    expect(eventos.filter(e => e.t === 'armadilhaDisparou')).toHaveLength(3);
+    expect(eventos.filter(e => e.t === 'armadilhaDisparou' && !e.protegido)).toHaveLength(1);
+    expect(j.hp).toBeLessThan(j.hpMax);
+  });
+
+  it('teias de outras aranhas e de chão ainda ferem, sem renovar a raiz nem puxar nos 2 s livres', () => {
+    const { ctx, estado, eventos } = cena(SALA_ABERTA, 'mundo');
+    const j = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'j', 6, 5, ctx.balance);
+    j.hp = j.hpMax = 5000;
+    const a = criarInimigo(preset('aranha'), 'a', 3, 5, ctx.balance);
+    const b = criarInimigo(preset('aranha'), 'b', 9, 5, ctx.balance);
+    estado.entidades.push(j, a, b);
+    const hab = obter(CONTEUDO.habilidades.get('teia'));
+    let acaoId = 0;
+    const acertar = (e: Entidade) => {
+      aplicarImpacto(estado, ctx, j, { acaoId: ++acaoId, hab, indice: 0, fonte: { ...fonteDaHabilidade(e, ctx, estado.tick, hab), d20Minimo: 20 } }, eventos);
+    };
+    acertar(a);
+    const fim = obter(j.efeitos.find(f => f.tipo === 'sem_movimento')).ateTick;
+    const volta = fim + ticksDe(2000);
+    expect(j.imuneTeiaAteTick).toBe(volta);
+    posicionar(j, 6, 5);
+    acertar(b);
+    expect(j.x).toBe(6);
+    estado.tick = volta - 1;
+    const hp = j.hp;
+    acertar(b);
+    expect(j.hp).toBeLessThan(hp);
+    const terra = armadilha(8, 6, 5, { habilidadeId: 'armar_teia', donoId: b.id, equipeDono: b.equipe,
+      interno: construirEfeito('sem_movimento', { duracaoMs: 1500 }) });
+    dispararArmadilhaEm(estado, ctx, terra, j, eventos);
+    expect(j.x).toBe(6);
+    expect(j.imuneTeiaAteTick).toBe(volta);
+    expect(j.efeitos.some(f => f.ateTick > estado.tick && (f.tipo === 'sem_movimento' || f.tipo === 'atordoar'))).toBe(false);
+    estado.tick = volta;
+    dispararArmadilhaEm(estado, ctx, terra, j, eventos);
+    expect(j.imuneTeiaAteTick).toBeGreaterThan(volta);
+  });
+
+  it('não leva a imunidade da teia a outra fase e envia o prazo zerado ao reviver', () => {
+    const { ctx, estado, eventos } = cena(SALA_ABERTA, 'mundo');
+    const j = criarJogador(obter(CONTEUDO.classes.get('guerreiro')), 'j', 6, 5, ctx.balance);
+    j.imuneTeiaAteTick = 640;
+    expect(personagemNoInicio(j, { x: 3, y: 3 }).imuneTeiaAteTick).toBeUndefined();
+    estado.entidades.push(j);
+    estado.tick = j.reviverEmTick = 576;
+    j.hp = 0;
+    j.morto = true;
+    processarMortes(estado, ctx, eventos);
+    expect(j.morto).toBe(false);
+    expect(j.imuneTeiaAteTick).toBe(0);
   });
 
   it('o runista é só do Mundo; o exterior do Mundo tem armadilhas', () => {

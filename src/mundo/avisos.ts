@@ -153,7 +153,7 @@ export type AvisoDoMundo =
   | { tipo: 'troca'; estado: 'convite' | 'aberta' | 'feita' | 'cancelada'; com: string; comId: string; minha: OfertaVista; dele: OfertaVista; confirmei: boolean; confirmou: boolean }
   | { tipo: 'mercado'; anuncios: AnuncioVisto[]; pagina: number; total: number; meus: AnuncioVisto[]; aReceber: number }
   /** Marco 30: o evento da região começou (até `fim`, em ms) ou acabou (null). */
-  | { tipo: 'evento'; evento: EventoDaRegiao | null; fim: number }
+  | { tipo: 'evento'; evento: EventoDaRegiao | null; fim: number; mercador?: { x: number; y: number } }
   | { tipo: 'recusa'; motivo: MotivoDoMundo }
   /** Marco 38 (D-142): a Pedra de retorno começou a conjurar (`fim` null) ou acabou (concluída, cancelada, desviada). */
   | { tipo: 'retorno'; fim: 'concluido' | 'cancelado' | 'desviado' | null }

@@ -99,13 +99,10 @@ describe('inimigo em alcance ataca sem parar', () => {
     expect(contagem[2]).toBeGreaterThanOrEqual(esperado - 1);
   });
 
-  it('as skills ganham espaço com o nível', () => {
-    const fracao = (nivel: number) => {
-      const acoes = duelo('vampiro', { nivel });
-      return acoes.filter((a) => a.habilidadeId !== obter(CONTEUDO.presets.get('vampiro'), 'vampiro').ataqueBasico).length / acoes.length;
-    };
-    expect(fracao(1)).toBe(0);
-    expect(fracao(60)).toBeGreaterThan(0.25);
+  it('o vampiro já usa sua marca no primeiro nível e intercala as comuns ao subir', () => {
+    const usadas = (nivel: number) => new Set(duelo('vampiro', { nivel }).map(a => a.habilidadeId));
+    expect(usadas(1)).toEqual(new Set(['sorver_seiva', 'raio_vampirico']));
+    expect(usadas(60)).toEqual(new Set(['sorver_seiva', 'raio_vampirico', 'dreno_veneno', 'cadeia_veneno']));
   });
 
   it('a skill da vez de alcance menor que o básico cede a vez ao básico (antes, o inimigo parava de atacar)', () => {

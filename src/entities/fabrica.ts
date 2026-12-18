@@ -43,10 +43,10 @@ export interface OpcoesInimigo {
   nivel?: number;
   /** Override de HP base da instância (§2.5: precede o da fase e o do preset). */
   hpBase?: number;
-  /** Marco 14: habilidades a mais da instância (as geradas por semente nas fases geradas). */
+  /** Habilidades explícitas de uma instância criada pelo editor. */
   habilidadesExtras?: readonly string[];
-  /** Marco 23 (D-092): a afinidade elemental, já com o nome e a habilidade do elemento (world/populacao.ts). */
-  afinidade?: Afinidade & { nome: string; habilidade: string };
+  /** A afinidade altera a resistência e o nome, preservando as técnicas da espécie. */
+  afinidade?: Afinidade & { nome: string };
 }
 
 /** Marco 15 (§2.5, D-061): os atributos do inimigo no nível, a partir do neutro, pelo crescimento do balance. */
@@ -56,7 +56,11 @@ export function atributosDoInimigo(nivel: number, balance: Balance): Atributos {
   // (até o 30, igual a antes), para o nível 100 não ter atributos de centenas.
   const r = balance.atributos.rendimentoAcima;
   const util = nivel <= r.aPartirDe ? nivel : r.aPartirDe + ((nivel - r.aPartirDe) * r.pct) / 100;
-  for (const c of balance.inimigos.crescimento) a[c.atributo] += Math.round(c.porNivel * Math.max(0, util - c.aPartirDoNivel + 1));
+  for (const c of balance.inimigos.crescimento) {
+    // Uma faixa encerrada conserva os pontos já ganhos quando a próxima começa.
+    const ultimo = Math.min(util, c.ateNivel ?? util);
+    a[c.atributo] += Math.round(c.porNivel * Math.max(0, ultimo - c.aPartirDoNivel + 1));
+  }
   return a;
 }
 
@@ -91,7 +95,7 @@ export function criarInimigo(
     manaMax: manaMaxima(atributos.sabedoria),
     ataqueBasico: preset.ataqueBasico,
     // 08/11/2026 (D-139): as skills que o preset ganha com o nível entram junto das fixas.
-    habilidades: [...new Set([...preset.habilidades, ...habilidadesDoNivel(preset, nivel), ...(opcoes.habilidadesExtras ?? []), ...(af ? [af.habilidade] : [])])],
+    habilidades: [...new Set([...preset.habilidades, ...habilidadesDoNivel(preset, nivel), ...(opcoes.habilidadesExtras ?? [])])],
     autoAtaque: false,
     preset: preset.id,
     arquetipo: preset.arquetipo,

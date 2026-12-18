@@ -153,7 +153,7 @@ describe('inimigos afins', () => {
   it('gelo cura o inimigo de gelo, e o estado de gelo não pega nele', () => {
     const c = cenario(undefined, { elemento: 'gelo', extrema: false });
     expect(c.alvo.nome).toBe('Fagulheiro de Gelo');
-    expect(c.alvo.habilidades).toContain('lanca_de_gelo');
+    expect(c.alvo.habilidades).toEqual(cenario(undefined).alvo.habilidades);
     c.alvo.hp = Math.floor(c.alvo.hpMax / 2);
     const antes = c.alvo.hp;
     const ev = golpear(c, 'lanca_de_gelo');

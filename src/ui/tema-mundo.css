@@ -144,7 +144,14 @@ dialog.modal.mapa-expandido .modal-corpo { gap: .5rem; }
 /* 26/11/2026 (D-067): as marcas desenhadas com forma, sem pictograma no texto. */
 .chaves-cartografia li::before { content: ''; width: .5em; height: .5em; flex: none; background: currentColor; transform: rotate(45deg); color: #edb85d; }
 .chaves-cartografia [data-simbolo='eu']::before { transform: none; border-radius: 50%; color: #fff6df; }
-.chaves-cartografia [data-simbolo='ninho']::before { content: '×'; width: auto; height: auto; background: none; transform: none; color: #ff8a6a; font-weight: 900; }
+.chaves-cartografia [data-simbolo='ninho']::before {
+  width: 1em; height: .85em; transform: none; border-radius: 0 0 50% 50%;
+  background: linear-gradient(transparent 50%, #dc955c 50%), radial-gradient(ellipse .2em .3em at 30% 36%, #fff1cf 95%, transparent), radial-gradient(ellipse .2em .3em at 70% 36%, #fff1cf 95%, transparent);
+}
+.chaves-cartografia [data-simbolo='chefe']::before {
+  width: 1em; height: .9em; transform: none; color: #ffdc58;
+  clip-path: polygon(0 22%, 30% 49%, 50% 0, 70% 49%, 100% 22%, 86% 100%, 14% 100%);
+}
 .chaves-cartografia [data-simbolo='saida']::before { color: #a9d499; }
 .chaves-cartografia [data-simbolo='portao']::before { content: '∩'; width: auto; height: auto; background: none; transform: none; font-weight: 900; }
 .chaves-cartografia [data-simbolo='acampamento']::before { background: #58baff; transform: none; width: 1em; height: .9em; clip-path: polygon(0 100%, 38% 4%, 67% 0, 100% 88%, 71% 100%, 38% 35%, 20% 100%); }

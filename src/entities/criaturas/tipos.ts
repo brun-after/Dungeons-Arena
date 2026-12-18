@@ -69,6 +69,11 @@ export interface MecanicaDeChefe {
 
 /** O estado da criatura na entidade (só dados; clonado por `clonarCriatura`). */
 export interface EstadoCriatura {
+  /** Células efetivamente percorridas pela pedra do Obelisco ou pela lança da Candelinha. */
+  trilha?: (Celula & { ateTick: number })[];
+  repeticao?: { origem: Celula; mira: Celula; tick: number };
+  fragmento?: Celula & { alvoId: string; disputaTick: number; ateTick: number };
+  brasaAteTick?: number;
   placas?: number;
   furia?: boolean;
   fugiu?: boolean;
@@ -125,6 +130,9 @@ export interface EstadoCriatura {
 export function clonarCriatura(c: EstadoCriatura): EstadoCriatura {
   return {
     ...c,
+    ...(c.trilha && { trilha: c.trilha.map(p => ({ ...p })) }),
+    ...(c.repeticao && { repeticao: { ...c.repeticao, origem: { ...c.repeticao.origem }, mira: { ...c.repeticao.mira } } }),
+    ...(c.fragmento && { fragmento: { ...c.fragmento } }),
     ...(c.fios ? { fios: [...c.fios] } : {}),
     ...(c.proximoTracoTick ? { proximoTracoTick: { ...c.proximoTracoTick } } : {}),
     ...(c.faixas ? { faixas: c.faixas.map((f) => ({ ...f })) } : {}),

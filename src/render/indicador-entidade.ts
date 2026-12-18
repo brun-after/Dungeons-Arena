@@ -5,7 +5,7 @@ export function textoIndicador(e: Entidade, tick: number): string {
   if (!e.ia || e.morto) return '';
   if (e.ia.modo === 'hesitando') return '?';
   if (e.ia.modo === 'perseguindo' && tick - e.ia.modoDesdeTick < 60) return '!';
-  return e.ia.especial === 'descanso' ? 'z' : ''; // D-135: o armadilheiro descansando (a hora de bater nele).
+  return '';
 }
 
 /**

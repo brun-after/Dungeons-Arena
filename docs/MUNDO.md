@@ -72,9 +72,12 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
     uma vez. Desde o D-205 a janela mostra os dois lados como inventários; em vez de dar ouro, um lado pode **cobrar**
     um valor (o outro paga, faz uma contraproposta ou recusa), e a troca tem um chat próprio que cada um pode
     silenciar só nela ou para sempre.
-- **Eventos por região** (sorteados a cada hora, valem 20 min): a **lua sangrenta** dobra o loot das regiões normais
-  e perigosas; o **mercador errante** aparece perto da entrada da região com um estoque próprio. O começo vai para o
-  chat.
+- **Eventos por região.** O sorteio é a cada hora e o evento dura 20 minutos. A **lua sangrenta** dobra o saque
+  nas regiões normais e perigosas. O **mercador errante** anuncia a posição onde conseguiu abrir a loja.
+  Quem entra durante o evento recebe o aviso pelo tempo que resta.
+- **Ninhos e chefes no mapa.** Os ovos indicam um ninho permanente. Os guardiões patrulham a área e reagem
+  em grupo quando um deles é ferido. A coroa acompanha um chefe vivo e visível para você. A faixa usa a mesma
+  regra de visibilidade. A visão de um aliado distante não dispara o aviso.
 - **Regiões:**
   - **seguras**: as das vilas, com poucos monstros fora dos muros;
   - **normais**: com monstros da faixa da região, alguns de elite (mais fortes e com mais loot);
@@ -422,15 +425,29 @@ Ligado em `mundo.json → continuo` desde o marco 55 (D-208), com 100 jogadores 
 
 ## As criaturas de Filo (marco 45, 16/11/2026)
 
+O [guia das criaturas e dos generais](CRIATURAS-E-GENERAIS.md) reúne as habilidades por espécie, os níveis de
+desbloqueio, os guardiões das masmorras e as opções de resposta a cada encontro.
+
 - **As fendas.** Todo monstro do Mundo vem de uma das nove dimensões e sobe por uma rachadura no chão, na cor dela. Isso
   vale para a população da região, os reforços da noite e os lacaios dos chefes. Cada região pesa mais algumas
   dimensões no sorteio (a tabela está no Monstruário).
-- **A faixa de nível.** Toda criatura tem um nível de entrada. Algumas também têm um pico: acima dele, a fenda traz
-  outra da mesma dimensão. As fofas vão até o nível 30.
+- **A faixa de nível.** A fenda pode trocar uma criatura comum fora da faixa por outra da sua dimensão.
+  O chefe mantém a espécie escolhida e assume o nível do encontro.
+- **Constituição.** Entre os níveis 6 e 10, os inimigos ganham sete pontos por nível. Entre 11 e 15,
+  ganham cinco. Do nível 16 em diante, voltam a ganhar seis antes do ajuste de rendimento dos níveis altos.
+- **Habilidades.** As 36 espécies comuns têm uma técnica de classe própria além do ataque básico.
+  As habilidades comuns são fixas por espécie e liberadas por nível. O Monstruário revela a sequência após o abate,
+  junto da resposta tática. As fichas de espécies com general mostram seus atributos e as masmorras que ele guarda.
+  O mapa, o tema e a afinidade elemental não sorteiam técnicas extras.
 - **Os terrenos.** Brasas, gelo fino, campo elétrico, miasma, lama, névoa sombria, luz sagrada e água mudam algo em
   cada criatura. O Tiçãozinho cresce nas brasas, o Floquinho rola mais rápido no gelo e a luz sagrada impede o
   Arqueiro de Osso de se remontar. Os terrenos em si não mudaram.
-- **Os chefes.** Cada um tem a sua mecânica de arena, e a regra do momento aparece na tela (as máscaras do Rei, os
-  pecados do Hierofante).
+- **Os chefes.** Cada chefe pode ter de uma a três técnicas de classe. As 18 espécies exclusivas usam uma ou duas e aprendem habilidades comuns
+  nos níveis 10, 30 e 55. Os encontros da região priorizam espécies diferentes antes de repetir uma delas.
+  O Rei das Máscaras aparece na Floresta dos Exilados e a Harpia Soberana na Coroa da Tempestade.
+- **Generais.** Quando uma espécie comum guarda a saída, o general tem nome, porte e atributos próprios.
+  Ele mantém a técnica da espécie, ganha uma segunda de classe e aprende uma comum extra no nível 10.
+  A Gruta das Três Luas abriga a Gosma Colossal. Ela cospe gosma e invoca dois filhotes temporários.
+  Só a derrota do general conta como vitória sobre um chefe dessa espécie.
 - **O monstruário.** Fica no fim do diário, na mochila. Ver de perto revela a criatura, derrotar revela o resto, e os
   chefes contam as vitórias.

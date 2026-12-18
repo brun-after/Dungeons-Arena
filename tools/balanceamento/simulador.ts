@@ -4,6 +4,8 @@
 import { construirFichaDeSessao } from '../../src/arena/ficha-sessao';
 import { entrarNaArena } from '../../src/arena/entrada';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
+import { preparoDoInimigo } from '../../src/entities/ia-cadencia';
+import { formaDeChefe } from '../../src/entities/criaturas/generais';
 import { chaveServo } from '../../src/combat/necromancia';
 import { passavel } from '../../src/world/fase';
 import type { ContextoSimulacao } from '../../src/core/contexto';
@@ -238,11 +240,14 @@ export function avisos(ctx: ContextoSimulacao = contextoDoCenario()): AvisoDeHab
   const porHabilidade = new Map<string, { presets: string[]; conjuracaoMs: number; viagemMs: number }>();
   for (const p of CONTEUDO.presets.values()) {
     if (FORA_DO_AVISO.has(p.id)) continue;
-    for (const id of [p.ataqueBasico, ...p.habilidades]) {
+    const forma = formaDeChefe(p);
+    for (const id of [p.ataqueBasico, ...forma.habilidades, ...forma.habilidadesPorNivel.map(h => h.id)]) {
       const h = resolverHabilidade(ctx, id);
       if (!h || h.formulaDano === null) continue;
       const viagemMs = h.politicaImpacto === 'projetil' && h.velocidadeProjetil > 0 ? 1000 / h.velocidadeProjetil : 0;
-      const atual = porHabilidade.get(h.id) ?? { presets: [], conjuracaoMs: h.conjuracaoMs, viagemMs };
+      const preparo = preparoDoInimigo(h, p.ataqueBasico);
+      const atual = porHabilidade.get(h.id) ?? { presets: [], conjuracaoMs: preparo, viagemMs };
+      atual.conjuracaoMs = Math.min(atual.conjuracaoMs, preparo);
       atual.presets.push(p.id);
       porHabilidade.set(h.id, atual);
     }

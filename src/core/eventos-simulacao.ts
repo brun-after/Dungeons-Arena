@@ -283,7 +283,7 @@ export type EventoSimulacao =
   | { t: 'armadilhaDesarmada'; tick: number; id: EntidadeId; armadilhaId: number; sucesso: boolean }
   /** Marco 8A: o que um efeito periódico ou instantâneo fez (números na tela). */
   | { t: 'efeitoResultado'; executou?: boolean; de?: Celula; presaDaSeiva?: EntidadeId; presaDoDreno?: EntidadeId; tick: number; alvoId: EntidadeId; origemId: EntidadeId; habilidadeId?: string; tipo: TipoEfeito; dano: number; cura: number; mana: number }
-  | { t: 'morreu'; tick: number; id: EntidadeId; porId: EntidadeId | null; preset?: string; x?: number; y?: number; creditado?: string }
+  | { t: 'morreu'; tick: number; id: EntidadeId; porId: EntidadeId | null; preset?: string; chefe?: boolean; x?: number; y?: number; creditado?: string }
   | { t: 'xpGanho'; tick: number; id: EntidadeId; xp: number }
   | { t: 'iaNotou'; tick: number; id: EntidadeId; alvoId: EntidadeId; hesitacaoAteTick: number }
   | { t: 'iaPerseguindo'; tick: number; id: EntidadeId; alvoId: EntidadeId }

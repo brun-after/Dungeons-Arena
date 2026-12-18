@@ -11,6 +11,7 @@ import { posicionar, type Entidade } from '../../src/entities/entidade';
 import { podeFerir } from '../../src/modos/relacao';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
+import { eventoDaRegiao } from '../../src/mundo/eventos-mundo';
 import { montarMundoContinuo } from '../../src/mundo/mundo-continuo';
 import { reinoDoConteudo } from '../../src/mundo/reino';
 import { SalaMundoContinuo } from '../../src/mundo/sala-continua';
@@ -55,6 +56,33 @@ const rodar = (s: SalaMundoContinuo, n = 1) => {
 };
 
 describe('sala do Mundo contínuo', () => {
+  it('só anuncia a loja real, inclusive ao entrar em uma zona sem vila, e a retira mesmo longe de todos', () => {
+    const regiao = 'campos_do_oeste';
+    const area = obter(MUNDO.atlas.areas.get(regiao), 'área');
+    let agora = 0;
+    const evento = () => eventoDaRegiao(regiao, 'normal', agora, BALANCE_PADRAO.mundo.eventos);
+    for (; agora < 100 * 3_600_000 && evento()?.evento !== 'mercador_errante'; agora += 60_000) { /* primeira visita */ }
+    const fim = obter(evento(), 'mercador').fim;
+    const s = new SalaMundoContinuo(REINO, CONTEUDO, MUNDO, { semente: 9, agora: () => agora });
+    entrar(s, 'distante');
+    rodar(s, 60);
+    const lojas = () => s.estado.objetos.filter(o => o.objetoId === `evento-mercador:${regiao}`);
+    expect(lojas()).toHaveLength(1);
+    const loja = obter(lojas()[0], 'loja');
+    const c = entrar(s, 'visitante', regiao);
+    expect(c.avisos().filter(a => a.tipo === 'evento')).toEqual([{
+      tipo: 'evento', evento: 'mercador_errante', fim, mercador: { x: loja.x - area.x, y: loja.y - area.y },
+    }]);
+    const inicio = obter(s.chegadaNoAtlas(REINO.inicio, null), 'vila');
+    posicionar(c.e(), inicio.x, inicio.y);
+    rodar(s, 60);
+    agora = fim;
+    rodar(s, 60);
+    expect(lojas()).toHaveLength(0);
+    entrar(s, 'outro', regiao);
+    expect(lojas()).toHaveLength(0);
+  });
+
   it('na caça aos baús os monstros distantes acordam perto da party sem acordar o mapa público', () => {
     class SalaTeste extends SalaMundoContinuo {
       partida(id: string) { return this.sessaoDaEntidade(id)?.partida; }

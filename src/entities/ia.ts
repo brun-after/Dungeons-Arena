@@ -4,6 +4,7 @@
 // Alvo, detecção e dano passam sempre por `relacao()` (via alvoOfensivoValido).
 
 import { vizinhosDe } from './vizinhanca';
+import { presetDe } from './criaturas/terreno';
 import { npcCercado } from './npc-aliado';
 import type { Celula, Dir8 } from '../core/comandos';
 import type { ContextoSimulacao, RegrasIa } from '../core/contexto';
@@ -20,6 +21,7 @@ import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { ordemRotativa } from '../world/colisao';
 import { passavel } from '../world/fase';
 import { temTronco } from '../world/troncos';
+import { ninhoDe } from '../world/ninhos';
 import { celulaDeParada, celulaLivre, pararMovimento, planejarCaminho, VETOR_DIR } from '../world/movimento';
 import { emPasso, vivo, type Entidade, type EstadoIa, type ModoIa } from './entidade';
 import { emCamuflagem } from '../combat/movimento-classe';
@@ -35,7 +37,7 @@ import { perseguirEspecial } from './ia-especiais';
 import { cacarComoCriatura, COM_SKILLS_PROPRIAS } from './criaturas/comportamentos';
 import { semLinha } from '../combat/linha-de-tiro';
 import { ehBasico } from '../combat/basico';
-import { fracaoHabilidadePct, intervaloDeAtaqueMs, vezDaHabilidade } from './ia-cadencia';
+import { fracaoHabilidadePct, intervaloComAura, intervaloDeAtaqueMs, vezDaHabilidade } from './ia-cadencia';
 import { alvoDaIa, sortearEstranhamento } from './ia-estranhamento';
 import type { Habilidade } from '../combat/habilidades';
 
@@ -89,7 +91,7 @@ export function criarEstadoIa(estado: EstadoJogo, e: Entidade, regras: RegrasIa)
     alvoCacheY: -1,
     proximoAtaqueTick: 0,
     ataquesFeitos: 0,
-    ultimaAgressaoVista: estado.tick,
+    ultimaAgressaoVista: estado.tick - 2, // um golpe pode anteceder o primeiro tique de IA
     rng: criarRng(hashTexto(`${estado.faseId}:${e.id}:${e.geracao}`)),
   };
 }
@@ -139,7 +141,7 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
     if (e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco') continue;
     const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick));
     if (!fogueira && !acordada(e)) continue;
-    const preset = ctx.conteudo.presets.get(e.preset);
+    const preset = presetDe(ctx, e);
     if (!preset) continue;
     e.ia ??= criarEstadoIa(estado, e, ctx.balance.ia);
     const ia = e.ia;
@@ -209,6 +211,33 @@ function revidar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
   comecarPerseguicao(estado, ctx, e, ia, agressor.id, saida);
 }
 
+/** O golpe avisa os demais guardiões antes de a vítima sair da sala, mesmo se for fatal.
+ * Não inventa participação no dano nem propaga o alerta para outras hordas. */
+export function alertarNinhos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], inicio: number): void {
+  const ninhos = ctx.fase.ninhos;
+  if (!ninhos?.length || !ctx.balance.ia.revide) return;
+  const fim = saida.length;
+  for (let i = inicio; i < fim; i++) {
+    const ev = saida[i];
+    if (!ev || (ev.t !== 'impacto' && ev.t !== 'efeitoResultado') || ev.dano <= 0) continue;
+    const vitima = buscarEntidade(estado, ev.alvoId);
+    if (!vitima || vitima.controlador !== 'ia' || vitima.invocacao) continue;
+    const n = ninhoDe(ninhos, vitima.preset, vitima.x, vitima.y);
+    if (!n) continue;
+    const alvo = buscarEntidade(estado, ev.t === 'impacto' ? ev.fonteId : ev.origemId);
+    if (!alvo) continue;
+    for (const e of vizinhosDe(estado, n.x, n.y, n.raio)) {
+      if (e === vitima || e.preset !== n.preset || e.controlador !== 'ia' || e.invocacao || e.emDialogo || !vivo(e)) continue;
+      if (Math.hypot(e.x - n.x, e.y - n.y) > n.raio || chebyshev(e, alvo) > ctx.balance.ia.perseguicaoMaxCelulas) continue;
+      if (e.ia?.modo === 'perseguindo' || !alvoDaIa(estado, ctx, e, alvo) || npcCercado(estado, ctx, e, alvo)) continue;
+      e.efeitos = e.efeitos.filter(f => f.tipo !== 'adormecido' || f.origemId !== e.id);
+      e.ia ??= criarEstadoIa(estado, e, ctx.balance.ia);
+      pararMovimento(e);
+      comecarPerseguicao(estado, ctx, e, e.ia, alvo.id, saida);
+    }
+  }
+}
+
 /**
  * Marco 24 (24/10/2026, D-097): os estados que mandam na IA. Aterrorizado foge de quem aplicou; confuso vaga sem
  * atacar; desafiado persegue quem desafiou (e só ele). Devolve se o estado tomou o tick (a IA normal não roda).
@@ -261,7 +290,7 @@ function tentarDetectar(
   preset: PresetInimigo,
   saida: EventoSimulacao[],
 ): boolean {
-  const alvo = detectar(estado, ctx, e, raioDeAtencao(estado,ctx,e,preset.deteccao));
+  const alvo = detectar(estado, ctx, e, raioDeAtencao(estado, ctx, e, preset.deteccao));
   if (!alvo) return false;
   pararMovimento(e);
   if (ia.detectados.includes(alvo.id)) {
@@ -309,6 +338,14 @@ function hesitar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: Es
 
 function patrulhar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa): void {
   const regras = ctx.balance.ia;
+  const ninho = ninhoDe(ctx.fase.ninhos, e.preset, e.origemX, e.origemY);
+  if (ninho && Math.hypot(e.x - ninho.x, e.y - ninho.y) > ninho.raio) {
+    if (estado.tick >= ia.proximoPassoTick && !emPasso(e) && !e.caminho.length && !e.waypoints.length) {
+      ia.proximoPassoTick = estado.tick + ticksDe(regras.patrulhaPassoMs);
+      planejarCaminho(e, { x: e.origemX, y: e.origemY }, ctx, estado.tick, [], regras.maxPassosPerseguicao);
+    }
+    return;
+  }
   if (estado.tick >= ia.proximaAvaliacaoTick) {
     ia.proximaAvaliacaoTick = estado.tick + ticksDe(regras.patrulhaAvaliacaoMs);
     ia.direcaoPatrulha = escolherDirecaoPatrulha(estado, ctx, e, ia);
@@ -319,6 +356,10 @@ function patrulhar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: 
   if (!ia.direcaoPatrulha) return;
   const [dx, dy] = VETOR_DIR[ia.direcaoPatrulha];
   const destino = { x: e.x + dx, y: e.y + dy };
+  if (ninho && Math.hypot(destino.x - ninho.x, destino.y - ninho.y) > ninho.raio) {
+    ia.direcaoPatrulha = null;
+    return;
+  }
   // Marco 25 (25/10/2026, D-100): a patrulha não pisa em chão que fere (antes pisava, mesmo sem perseguir).
   if (!celulaDeParada(e, destino.x, destino.y, estado, ctx) || emPerigo(estado, ctx, e, destino.x, destino.y)) {
     ia.direcaoPatrulha = null;
@@ -471,7 +512,8 @@ function perseguir(
     // encurta com o nível do inimigo (entities/ia-cadencia.ts).
     const iniciou = iniciarAcao(estado, ctx, e, hab.id, alvo.id, saida) || (hab.id !== basico.id && distancia <= basico.alcanceCelulas && !semVisao && iniciarAcao(estado, ctx, e, basico.id, alvo.id, saida));
     if (iniciou) {
-      ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia));
+      const intervalo = intervaloDeAtaqueMs(e, preset.intervaloAtaqueMs, regras.cadencia);
+      ia.proximoAtaqueTick = estado.tick + ticksDe(intervaloComAura(e, estado.tick, intervalo));
       ia.ataquesFeitos++;
     }
   }

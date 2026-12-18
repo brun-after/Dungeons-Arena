@@ -43,7 +43,7 @@ export function aplicaAntifarmDeFase(ctx: ContextoSimulacao, jogador: Entidade, 
  */
 export function xpDoChefeDaDungeon(ctx: ContextoSimulacao, jogador: Entidade, morto: Entidade, xp: number): number {
   const chefe = jogador.bolsa?.dungeonChefe;
-  if (!chefe || chefe.preset !== morto.preset || xp <= 0) return xp;
+  if (!chefe || morto.arquetipo !== 'boss' || chefe.preset !== morto.preset || xp <= 0) return xp;
   const r = ctx.balance.mundo.repeticaoDungeon;
   const d = morto.nivel - jogador.nivel;
   const nivel = d >= 0 ? 1 + Math.min(r.bonusMaxPct, d * r.bonusPorNivelPct) / 100 : 0.5 ** (-d / Math.max(1, r.niveisPorMetade));

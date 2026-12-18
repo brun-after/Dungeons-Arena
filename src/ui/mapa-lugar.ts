@@ -163,15 +163,24 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       }
       g.closePath(); g.fill();
     }
+    const chefes: MarcoDoMapa[] = [];
     for (const entidade of atual?.entidades ?? []) {
       if (entidade.id === idLocal) continue;
       const marcador = marcadorDaEntidade(ctx, idLocal, entidade, eu, atual ?? undefined);
       if (!marcador) continue;
       const p = mapa.ponto(entidade.x, entidade.y);
+      if (marcador.chefe) {
+        chefes.push({ tipo: 'chefe', x: p.x, y: p.y, rotulo: t('mapa.marco.chefe', { nome: entidade.nome, nivel: entidade.nivel }) });
+        continue;
+      }
       g.fillStyle = marcador.cor;
       g.beginPath();
       g.arc(p.x, p.y, marcador.r * 1.8, 0, Math.PI * 2);
       g.fill();
+    }
+    for (const p of chefes) {
+      desenharMarco(g, 'chefe', p.x, p.y - 10, 24);
+      if (p.rotulo) rotulo(p.rotulo, p.x, p.y - 20, '#802615');
     }
     for (const p of barracas) {
       g.strokeStyle = '#183d5e';

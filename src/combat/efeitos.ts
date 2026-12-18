@@ -33,7 +33,8 @@ import { fatorDoGolpe } from '../modos/dificuldade';
 import { fatorDoNpcAliado } from '../entities/npc-aliado';
 import { registrarEfeitoAtivo } from './acumulo';
 import { efeitoDaPostura, janelasDaPostura } from './posturas-elementais';
-import { avancar, empurrar, puxar, teleportar, trocarLugar } from './efeitos-instantaneos';
+import { avancar, empurrar, puxar, reposicionar, teleportar, trocarLugar } from './efeitos-instantaneos';
+import { consumirFileira, linhaDeMinas } from './minas-riscador';
 import { registrarParticipacao } from './participacao';
 import { sustentarLuzComMana } from './luz-propria';
 import { comecarDeslize } from './deslize';
@@ -351,6 +352,17 @@ export function aplicarEfeito(
         agendarAtrasado(estado, alvo, ef, origem);
         break;
       case 'armadilha':
+        if (origem.habilidadeId === 'runa_do_medroso' && alvo.preset === 'runista_medroso' && mira) {
+          // Confere de novo no pouso. Uma interrupção, parede ou falta de espaço cancela o salto inteiro.
+          const linha = linhaDeMinas(estado, ctx, alvo, mira);
+          if (!linha || movimentoBloqueado(alvo, tick) || excedeLimite(estado, ctx, alvo, linha.map(() => ef))) return;
+          const { x, y } = alvo;
+          const fileira = estado.proximoId;
+          reposicionar(alvo, mira.x, mira.y);
+          anotarDeslocamento(saida, tick, alvo, x, y, origem, 'avanco', ctx);
+          for (const c of linha) armarArmadilha(estado, ctx, alvo, ef, c, saida, origem.habilidadeId, fileira);
+          break;
+        }
         if (!excedeLimite(estado, ctx, alvo, [ef])) armarArmadilha(estado, ctx, alvo, ef, mira, saida, origem.habilidadeId);
         break;
       case 'invocar':
@@ -493,7 +505,11 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
 /** Marco 18: a falha no desarme dispara a armadilha em quem tentou (e a tira, se não rearma). */
 export function dispararArmadilhaEm(estado: EstadoJogo, ctx: ContextoSimulacao, a: Armadilha, alvo: Entidade, saida: EventoSimulacao[]): void {
   const some = dispararArmadilha(estado, ctx, a, alvo, (x, ef, origem, mira) => { aplicarEfeito(estado, ctx, x, ef, origem, mira, saida); }, saida);
-  if (some) estado.armadilhas = estado.armadilhas.filter((x) => x.id !== a.id);
+  if (some) {
+    const removidas = new Set([a.id]);
+    consumirFileira(estado, a, alvo.id, removidas, saida);
+    estado.armadilhas = estado.armadilhas.filter(x => !removidas.has(x.id));
+  }
 }
 
 export function processarGatilhosDeEfeito(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {

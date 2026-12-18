@@ -20,6 +20,8 @@ export interface RegrasDeEventos {
 
 export interface EventoAtivo {
   evento: EventoDaRegiao;
+  /** Posição local da loja confirmada pela sala. */
+  mercador?: { x: number; y: number };
   /** Hora (ms) em que o evento acaba. */
   fim: number;
 }

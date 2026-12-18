@@ -359,7 +359,9 @@ export class CamadaEntidades {
       }
       // 03/11/2026: o atlas do dragão já tem porte próprio; não somar o aumento genérico de boss.
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
-      const escala = porte ? porte.altura/ctx.balance.dragoes.alturaMin : (e.arquetipo === 'boss' ? 1.35 : 1) * escalaDoNivel(e); // D-135: o porte do nível.
+      const general = e.arquetipo === 'boss' && ctx.conteudo.presets.get(e.preset)?.general;
+      const porteBase = general ? (e.preset === 'slime' ? 2.6 : 1.85) : e.arquetipo === 'boss' ? 1.35 : 1;
+      const escala = porte ? porte.altura / ctx.balance.dragoes.alturaMin : porteBase * escalaDoNivel(e);
       // Marco 61 (D-223): a Forma Primordial do Druida deixa a forma gigante.
       m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? escalaDoGigante(ctx, e) : 1); // 13/12/2026: pelo nível
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
