@@ -1,0 +1,109 @@
+// As sete escolhas descrevem o que desenhar, não são instruções para resolver o golpe.
+// A rota física, o alvo, as células e o instante de cada acerto vêm da simulação.
+import { CADENCIAS, CORPOS, MARCAS, ORIGENS, PERMANENCIAS, SENTIDOS, TRAJETORIAS, type Entrega } from '../../../combat/entrega/tipos';
+import type { Habilidade } from '../../../combat/habilidades';
+import type { TexturaRica } from '../texturas';
+import { RECEITAS } from './receitas';
+
+export const EIXOS = {
+  origem: [...ORIGENS, 'selo'],
+  trajetoria: [...TRAJETORIAS, 'varredura', 'radial', 'ricochete', 'perseguicao'],
+  cadencia: CADENCIAS,
+  marca: MARCAS,
+  permanencia: [...PERMANENCIAS, 'revestimento'],
+  sentido: SENTIDOS,
+  corpo: CORPOS,
+} as const;
+
+export type Forma = { [K in keyof typeof EIXOS]: (typeof EIXOS)[K][number] } & {
+  /** A direção da única trajetória radial. */
+  contrair?: boolean;
+  circulos?: number;
+  textura: TexturaRica;
+};
+
+export const MATERIA = {
+  fisico: 'lamina', fogo: 'brasa', gelo: 'gelo', terra: 'rocha', raio: 'cintilar',
+  vento: 'pena', psiquico: 'olho', sagrado: 'clarao', trevas: 'alma', veneno: 'gota_viva',
+} as const;
+
+/** A silhueta acompanha o elemento resolvido (inclusive runas), preservando os símbolos das armas. */
+export function materia(h: Habilidade, f: Forma): TexturaRica {
+  return h.runa ? MATERIA[h.runa] : f.textura;
+}
+
+function deduzir(h: Habilidade): Forma {
+  const v = h.variacao;
+  const area = h.tipoArea;
+  const protege = h.efeitos.some(e => e.tipo === 'escudo' || e.tipo === 'intercepta');
+  const puxa = h.efeitos.some(e => e.tipo === 'puxao');
+  const corta = h.tipoAtaque === 'fisico' && (h.politicaImpacto === 'contato' || area === 'cone');
+  const textura = MATERIA[h.elemento ?? 'fisico'];
+  return {
+    origem: h.circulo ? 'selo' : area === 'quadrado' ? 'sob_alvo' : 'mao',
+    trajetoria: v?.guiado ? 'perseguicao' : v?.ricocheteParede || v?.ricochetes ? 'ricochete' :
+      v?.porCima ? 'parabola' : v?.orbita ? 'orbita' : puxa || area === 'ao_redor' ? 'radial' :
+        corta ? 'varredura' : 'reta',
+    ...(puxa && !v ? { contrair: true } : {}),
+    cadencia: v?.multiplos?.recuo ? 'salva' : 'golpe',
+    marca: v?.rastro ? 'trilha' : 'nenhuma',
+    permanencia: protege ? 'revestimento' : 'nenhuma',
+    sentido: 'ida', corpo: v?.estilhacos ? 'graos' : 'medio', textura,
+  };
+}
+
+function misturar(h: Habilidade): Forma {
+  const f = h.fenomeno;
+  const base = deduzir(h);
+  if (!f) return base;
+  const viaja = f.ancora === 'travessia' || f.eco === 'passo';
+  const fecha = f.ancora === 'presa' || f.traco === 'vinculo';
+  const desenho = f.figuras[0];
+  const chuva = f.traco === 'queda';
+  const guarda = f.sustento || f.eco === 'guarda';
+  const fio = desenho === 'trilho' || f.traco === 'filamento' || f.operacao === 'prisma';
+  return {
+    origem: chuva ? 'ceu' : viaja ? 'mao' : f.ancora === 'vigia' ? 'selo' :
+      fio ? 'circulos_frente' : f.ancora === 'presa' ? 'sob_alvo' : 'mao',
+    trajetoria: viaja || fio || chuva ? 'reta' : f.ancora === 'caça' ? 'perseguicao' :
+      f.operacao === 'moinho' ? 'varredura' : desenho === 'asas' ? 'convergente' :
+        desenho === 'aro' && !fecha ? 'orbita' : 'radial',
+    ...(!viaja && !fio && !chuva && fecha ? { contrair: true } : {}),
+    cadencia: fio ? 'feixe' : 'golpe',
+    marca: f.traco === 'sulco' || f.eco === 'terreno' ? 'trilha' : 'nenhuma',
+    permanencia: guarda ? 'revestimento' : 'nenhuma',
+    sentido: f.ancora === 'servo' ? 'invocacao_alvo' : 'ida',
+    corpo: f.traco === 'lascas' || chuva ? 'graos' : f.traco === 'dilatacao' ? 'grande' : 'medio',
+    textura: base.textura,
+  };
+}
+
+const cache = new WeakMap<Habilidade, Forma>();
+
+/** As opções decorativas só mudam o preparo e a resolução. O voo é amostrado em pontoEm. */
+export function formaDe(h: Habilidade): Forma {
+  const anterior = cache.get(h);
+  if (anterior) return anterior;
+  const autoral = Object.hasOwn(RECEITAS, h.id) ? RECEITAS[h.id] : undefined;
+  const receita = h.fenomeno ? misturar(h) : autoral ?? deduzir(h);
+  const e: Entrega | undefined = h.entrega;
+  let forma = receita;
+  if (e) {
+    // Entregas vindas de material ou de livro por semente podem mudar qualquer eixo.
+    // Conserve a ornamentação de entrada só para as fichas autorais.
+    const fixa = !!autoral && !h.fenomeno;
+    forma = {
+      ...receita, ...(e.circulos ? { circulos: e.circulos } : {}),
+      origem: fixa && e.sentido === 'ida' && e.origem === 'mao' ? receita.origem : e.origem,
+      trajetoria: fixa && e.trajetoria === 'reta' ? receita.trajetoria : e.trajetoria,
+      cadencia: e.cadencia, sentido: e.sentido, corpo: fixa ? receita.corpo : e.corpo,
+      marca: e.marca, permanencia: e.permanencia === 'nenhuma' && fixa ? receita.permanencia : e.permanencia,
+    };
+  }
+  if (forma.trajetoria !== 'radial' && forma.contrair) {
+    forma = { ...forma };
+    delete forma.contrair;
+  }
+  cache.set(h, forma);
+  return forma;
+}

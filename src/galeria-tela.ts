@@ -1,3 +1,4 @@
+import { ficha, prepararForma, resolver as resolverForma } from './render/vfx/grimorio/cena';
 // Galeria de efeitos (marco 26, 29/10/2026, D-124): ?galeria=efeitos[&visao=iso]. Ferramenta para revisar as
 // assinaturas das 419 skills sem jogar: a lista por classe (com as ultimates), as gerais, as dos inimigos e uma gerada
 // por elemento e forma; tocar numa skill solta o efeito de quem conjura (à esquerda) num boneco (à direita), na visão
@@ -209,6 +210,14 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
     atual.value = `${h.nome} › ${nome}${h.visual?.variante ? ` + ${h.visual.variante}` : ''}${id.includes('#') ? ` · ${FORMAS[tier] ?? ''}` : ''}`;
     boneco = { ...BONECO_INICIAL };
     const u = ultimateDe(h.id);
+    const conjuraMs = u || postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
+    const forma = formaVfx(h);
+    const receita = ficha(h);
+    const emSi = forma === 'proprio' || h.tipoArea === 'ao_redor';
+    if (diretor.ativo) prepararForma(diretor.cena(), h, conjuraMs, () => CONJURADOR, () => emSi ? CONJURADOR : boneco);
+    const resolverNo = (em: P) => {
+      if (diretor.ativo) resolverForma(diretor.cena(), receita, CONJURADOR, em, cor, h.raioArea);
+    };
     if (u) {
       // Marco 59 (D-214): a ultimate é o espetáculo inteiro (o círculo e o roteiro), na conjuração de verdade.
       const pedido = params.get('estilo');
@@ -219,7 +228,6 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
         inicio: CONJURADOR, mira: boneco, conjuraMs: h.conjuracaoMs, estilos, cor }, reduzido), null);
       return;
     }
-    const conjuraMs = postura || h.id === 'postura_trevas' ? h.conjuracaoMs : 360;
     // D-206 (26/11/2026): a fusão mostra a mescla dos elementos em cada fase (manifestacao-mistura.ts).
     const els = h.elementosFusao;
     const naLiga = (fn: (c: number) => void) => { diretor.naRuna(nome, h.runa, cor, fn, els); };
@@ -228,7 +236,6 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       diretor.misturaNaConjuracao(els, CONJURADOR);
       return undefined;
     });
-    const forma = formaVfx(h);
     const mostrarEstados = () => {
       if (postura) espectral.aplicarPostura(h.id, h.efeitos, relogio);
       for (const ef of h.efeitos) {
@@ -241,6 +248,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       }
     };
     const acerto = () => {
+      if (forma === 'projetil' || forma === 'contato') resolverNo(boneco);
       const a = { chave: h.id, fonteId: 'conjurador', alvoId: 'boneco', de: CONJURADOR, ate: boneco, cor, escala: 1, critico: false, indice: 0, tier };
       naLiga((c) => { diretor.acertar(nome, { ...a, cor: c }, h.visual?.variante, true); });
       diretor.misturaNoAcerto(els, a);
@@ -291,6 +299,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
       });
     } else if (forma === 'contato') depois(conjuraMs, () => (acerto(), undefined));
     else if (forma === 'proprio') depois(conjuraMs, () => {
+      resolverNo(CONJURADOR);
       const a = { chave: h.id, id: 'conjurador', pos: CONJURADOR, cor, escala: 1 };
       if (!postura) naLiga((c) => { diretor.emSi(nome, { ...a, cor: c }, h.visual?.variante); });
       diretor.misturaEmSi(els, a);
@@ -302,6 +311,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
         const mira = h.tipoArea === 'ao_redor' ? CONJURADOR : boneco;
         const celulas = celulasDe(h, CONJURADOR, mira);
         const centro = celulas.length ? { x: celulas.reduce((s, c) => s + c.x, 0) / celulas.length, y: celulas.reduce((s, c) => s + c.y, 0) / celulas.length } : mira;
+        resolverNo(centro);
         const area = { chave: h.id, atorId: 'conjurador', origem: CONJURADOR, mira, centro, celulas, cor, escala: 1, tipoArea: h.tipoArea, raio: h.raioArea };
         naLiga((c) => { if (!diretor.area(nome, { ...area, cor: c }, h.visual?.variante)) diretor.rajada(nome, { ...area, cor: c }); });
         diretor.misturaNaArea(els, area);
