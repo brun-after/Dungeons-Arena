@@ -922,7 +922,7 @@
       "tipoAtaque": "fisico",
       "efeitos": [
        { "tipo": "avanco", "valor": 3, "em": "conjurador" },
-       { "tipo": "desafiado", "duracaoMs": 2300, "pct": 10 }
+       { "tipo": "desafiado", "duracaoMs": 1500, "pct": 5 }
       ]
      }
     },
