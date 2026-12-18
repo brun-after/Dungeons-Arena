@@ -25,6 +25,27 @@ const desfechos = new Map(dados.assinados.map(c => [c.id, c.depois]));
 
 type Posicao = (id: string) => P | null;
 
+/** O mesmo gesto no combate e na galeria. A posição viva também decide se o
+ * desenho ainda pode ser visto depois de um cancelamento ou de uma camuflagem. */
+export function prepararForma(c: CenaVfx, h: Habilidade, ms: number, origem: () => P | null,
+  alvo: () => P | null, aoFim?: () => void): void {
+  const f = ficha(h);
+  if (ms <= 0 || f.origem === 'selo') return;
+  const cor = corDe(h);
+  c.tocar({
+    ms, enfeite: true, ...(aoFim && { aoFim }),
+    desenhar(t, _tempo, p) {
+      const de = origem();
+      const em = alvo();
+      if (!de || !em) return false;
+      pintar(p, f, { fase: 'preparo', t, de: c.tela(de), em: c.tela(em),
+        piso: c.chao(f.origem === 'sob_alvo' || f.sentido === 'invocacao_alvo' ? em : de),
+        cor, iso: c.iso, reduzido: c.reduzido });
+      return undefined;
+    },
+  });
+}
+
 export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio = 0.7): void {
   c.tocar({
     ms: f.trajetoria === 'radial' || f.permanencia === 'erupcao' ? 365 : 246, enfeite: true,
@@ -45,28 +66,13 @@ export function ligarFormas(bus: Barramento<EventosDaSimulacao>, diretor: Direto
     for (const [id, fim] of preparos) if (fim <= ev.tick) preparos.delete(id);
     const h = buscar(ev.chave);
     if (!h || !pos(ev.atorId)) return;
-    const f = ficha(h);
-    if (f.origem === 'selo') return; // A fonte só existe depois da inscrição.
     const ms = (ev.lancamentoTick - ev.tick) * DT_MS;
+    if (ms <= 0 || formaDe(h).origem === 'selo') return;
     const c = diretor.cena();
-    const cor = corDe(h);
     const mira = { x: ev.alvoX, y: ev.alvoY };
-    if (ms <= 0) return;
     preparos.set(ev.acaoId, ev.lancamentoTick);
-    c.tocar({
-      ms, enfeite: true,
-      desenhar(t, _tempo, p) {
-        const de = c.ondeEsta(ev.atorId);
-        if (!de || !preparos.has(ev.acaoId)) return false;
-        const em = ev.alvoId ? c.ondeEsta(ev.alvoId) : mira;
-        if (!em) return false;
-        pintar(p, f, { fase: 'preparo', t, de: c.tela(de), em: c.tela(em),
-          piso: c.chao(f.origem === 'sob_alvo' || f.sentido === 'invocacao_alvo' ? em : de),
-          cor, iso: c.iso, reduzido: c.reduzido });
-        return undefined;
-      },
-      aoFim: () => { preparos.delete(ev.acaoId); },
-    });
+    prepararForma(c, h, ms, () => preparos.has(ev.acaoId) ? c.ondeEsta(ev.atorId) : null,
+      () => ev.alvoId ? c.ondeEsta(ev.alvoId) : mira, () => { preparos.delete(ev.acaoId); });
   });
   function noEvento(id: string | undefined, de: P | null, em: P | null, raio = 0.7): void {
     if (!diretor.ativo || !id || !em) return;
