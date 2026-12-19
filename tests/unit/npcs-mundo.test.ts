@@ -22,6 +22,14 @@ describe('Figuras do mundo', () => {
     expect(figuraDoNpc(voz)?.aviso).toBe(true);
   });
 
+  it('mantém a carga grande do ambulante durante o comércio e a partida', () => {
+    for (const ref of ['errante', 'noturno', 'saida_mercador']) {
+      const o = novoObjeto(ref, ref === 'saida_mercador' ? 'npc' : 'loja', 1, 1, { ref });
+      const fig = figuraDoNpc(o);
+      expect(fig && modeloDoNpc(o, fig)).toBe('npc:ambulante');
+    }
+  });
+
   it('abre a passagem antes da saída, para junto do jogador e retorna pela mesma passagem', () => {
     const o = novoObjeto('m3', 'lobo_entregador', 5, 8, { abertoTick: 10, valor: 110 });
     const cena = (tick: number) => entregaDoBanco(o, tick);

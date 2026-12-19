@@ -51,7 +51,7 @@ export function entregaDoBanco(o: ObjetoNoMundo, tick: number) {
 
 export function modeloDoNpc(o: ObjetoNoMundo, fig: FiguraDeNpc): string | null {
   if (o.objetoId.startsWith('encontro_emissario_')) return 'npc:alvorada';
-  if (fig.mochila) return 'npc:mensageiro';
+  if (fig.mochila) return o.tipo === 'lobo_entregador' ? 'npc:mensageiro' : 'npc:ambulante';
   if (fig.atlas !== 'vendedor') return null;
   if (o.ref === 'missoes') return 'arqueiro';
   if (o.ref === 'banco') return 'npc:banqueiro';
