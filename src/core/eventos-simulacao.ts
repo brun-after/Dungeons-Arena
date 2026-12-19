@@ -24,6 +24,7 @@ export type MotivoRecusa =
   | 'sem_companheiro'
   | 'sem_habilidade'
   | 'vida_cheia'
+  | 'sem_destrocos'
   | 'sem_invocacao'
   | 'ocupado'
   | 'bloqueado'

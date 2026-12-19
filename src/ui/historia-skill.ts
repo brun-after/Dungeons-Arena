@@ -1,3 +1,4 @@
+import { TELECINESE } from '../combat/telecinese-catalogo';
 import { historiaDoFenomeno } from '../combat/fusao/fenomenos';
 // D-175 (15/11/2026): a história de uma skill ou ultimate para este personagem, em três partes:
 // - a narrativa: o que ela é no mundo (o núcleo com a matéria do elemento, a da classe ou a da família de ultimate);
@@ -45,7 +46,7 @@ function compilada(ctx: ContextoSimulacao, j: Entidade, id: string, tick: number
 function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string {
   if (h.fenomeno) return historiaDoFenomeno(h.fenomeno);
   if (ctx.conteudo.ultimates.has(id)) return tOu(`narrativa.ultimate.${id}`, t('narrativa.padrao'));
-  const propria = historiasComuns[id] ?? tOu(`narrativa.skill.${id}`, '');
+  const propria = TELECINESE.get(id)?.descricao ?? historiasComuns[id] ?? tOu(`narrativa.skill.${id}`, '');
   if (propria) return propria;
   const def = definicaoDe(ctx, id);
   if (def?.nucleo) {
@@ -60,7 +61,7 @@ function narrativaDe(ctx: ContextoSimulacao, id: string, h: Habilidade): string 
 function visualDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidade, tick: number): string {
   if (h.passiva || h.fenomeno) return '';
   const nome = assinaturaDe(h);
-  const especifica = visuaisComuns[id];
+  const especifica = TELECINESE.has(id) ? 'Veios violetas unem os fragmentos que se desprendem das ruínas.' : visuaisComuns[id];
   const partes = [especifica ?? (ehIdDeArma(nome) ? t('visual.arma') : tOu(`visual.${nome}`, t('visual.padrao')))];
   const troca = trocaDe(ASSINATURAS[nome].familia, h.runa);
   if (troca) partes.push(t('visualExtra.runa', { elemento: nomeDoElemento(troca.para), materia: materia(troca.para) }));

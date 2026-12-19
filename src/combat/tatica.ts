@@ -49,7 +49,7 @@ function criarCampo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, 
   const campos = estado.camposTaticos ??= [];
   const meus = campos.filter((c) => c.donoId === ator.id && c.tipo === tipo && c.ateTick > estado.tick);
   if (meus.length >= ctx.balance.tatica.tetoCampos) return false;
-  campos.push({ ...(acaoId !== undefined && { acaoId }), ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : raio,
+  campos.push({ ...(acaoId !== undefined && { acaoId }), ...(habilidadeId && { habilidadeId }), id: novoId(estado), tipo, ...((habilidadeId === 'muro_terra' || habilidadeId === 'muralha_de_pedra') && { elemento: 'terra' as const }), donoId: ator.id, equipe: ator.equipe, x: p.x, y: p.y, raio: tipo === 'muralha' ? 0 : raio,
     ateTick: estado.tick + ticksDe(Math.min(ef.duracaoMs, tipo === 'muralha' ? ctx.balance.tatica.muralhaMaxMs : ctx.balance.tatica.campoMaxMs)), proximoPulso: estado.tick, intervaloTicks: ticksDe(1000),
     // Marco 40 (12/11/2026, D-158): o campo hostil pode levar o estado do elemento (`efeito`); sem ele, o veneno.
     efeito: tipo === 'muralha' ? null : tipo === 'veneno' && ef.interno ? ef.interno

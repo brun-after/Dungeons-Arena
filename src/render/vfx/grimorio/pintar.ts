@@ -130,6 +130,17 @@ function casca(p: Tela, f: Forma, q: Quadro, cor: number, luz: number, alpha: nu
 export function pintar(p: Tela, f: Forma, q: Quadro): void {
   const { de, em, t, piso } = q;
   const [cor, luz] = tons(f, q.cor);
+  if (f.visual?.tinta === 'terra' && q.fase !== 'resolucao') {
+    if (q.fase === 'preparo') {
+      for (let i = 0; i < numeroDePortais(f); i++) {
+        const b = q.portais?.[i] ?? portal(f, de, em, i);
+        glifo(p, b, 16 + 7 * t, 0.58, cor, luz, 0, 1, true, true);
+      }
+    }
+    const escala = q.fase === 'veste' ? 1 : 0.4 + 0.7 * t;
+    p.desenhar('rachadura', piso.x, piso.y, { sx: escala, sy: escala * (q.iso ? 0.5 : 1), cor });
+    return;
+  }
   if (!f.giro && f.visual?.tinta === 'psiquico' && !q.minimo && !q.reduzido && q.fase !== 'resolucao') {
     const no = q.fase === 'veste' || f.origem === 'sob_alvo' ? em : de;
     p.espaco?.lente(no.x, no.y, 36, q.fase === 'veste' ? 0.35 : t * 0.72);

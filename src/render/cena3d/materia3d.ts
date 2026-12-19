@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import type { CampoTatico } from '../../combat/estado-tatico';
+import { ticksDe } from '../../core/tempo';
 import type { Frente } from '../vfx/grimorio/espaco';
 import type { FonteDeLuz } from './luz3d';
 
@@ -48,7 +50,9 @@ function lote(g: THREE.BufferGeometry, op: THREE.MeshStandardMaterialParameters)
 }
 
 export class Materia3d {
-  private readonly rochas = lote(mineral(false), { color: 0xb7906b, vertexColors: true, roughness: 0.91 });
+  private readonly rochas = new THREE.InstancedMesh(mineral(false), new THREE.MeshStandardMaterial({
+    color: 0xb7906b, vertexColors: true, roughness: 0.91,
+  }), 512);
   private readonly cristais = lote(mineral(true), {
     color: 0xa3d5e6, emissive: 0x274758, roughness: 0.19, vertexColors: true, transparent: true, opacity: 0.84,
   });
@@ -59,11 +63,41 @@ export class Materia3d {
   private readonly objeto = new THREE.Object3D();
 
   constructor(cena: THREE.Scene, private readonly altura: (x: number, y: number) => number) {
+    this.rochas.frustumCulled = false;
+    this.rochas.receiveShadow = this.rochas.castShadow = true;
+    this.rochas.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     cena.add(...this.lotes);
   }
 
-  quadro(frentes: readonly Frente[], luzes: FonteDeLuz[]): void {
+  /** Três placas saem do subsolo, travam e afundam na célula que bloqueia o movimento. */
+  private relevo(campos: readonly CampoTatico[], tick: number, vista: readonly number[]): void {
+    const necessarias = campos.length * 3;
+    if (necessarias > this.rochas.instanceMatrix.count) {
+      this.rochas.dispose();
+      this.rochas.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(necessarias * 16), 16).setUsage(THREE.DynamicDrawUsage);
+    }
+    for (const c of campos) {
+      if (c.tipo !== 'muralha' || c.elemento !== 'terra' || c.ateTick <= tick) continue;
+      if (c.x < (vista[0] ?? -Infinity) - 2 || c.x > (vista[2] ?? Infinity) + 2 ||
+          c.y < (vista[1] ?? -Infinity) - 2 || c.y > (vista[3] ?? Infinity) + 2) continue;
+      const base = this.altura(c.x, c.y);
+      const s = Math.sin(c.x * 23 + c.y * 17);
+      const sobe = Math.min(1, (tick - c.proximoPulso + 1) / ticksDe(280), (c.ateTick - tick) / ticksDe(360));
+      for (let i = -1; i <= 1; i++) {
+        const placa = this.objeto;
+        const h = (1.14 - Math.abs(i) * 0.32 + s * 0.14) * (0.15 + 0.85 * sobe);
+        placa.position.set(c.x + 0.5 + i * 0.25, base - 0.08, c.y + 0.5 + i * s * 0.17);
+        placa.rotation.set(s * 0.13, s + i * 1.9, i * -0.13);
+        placa.scale.set(0.33, h, 0.44);
+        placa.updateMatrix();
+        this.rochas.setMatrixAt(this.rochas.count++, placa.matrix);
+      }
+    }
+  }
+
+  quadro(frentes: readonly Frente[], luzes: FonteDeLuz[], campos: readonly CampoTatico[] = [], tick = 0, vista: readonly number[] = []): void {
     for (const m of this.lotes) m.count = 0;
+    this.relevo(campos, tick, vista);
     for (const f of frentes) {
       const { tinta, t, giro, muralha } = f;
       const x = f.x + 0.5, z = f.y + 0.5, y = this.altura(f.x, f.y);
@@ -72,9 +106,9 @@ export class Materia3d {
         const cor = tinta === 'fogo' ? 0xffaa64 : tinta === 'sagrado' ? 0xffedc4 : 0xffdf85;
         luzes.push({ x, y: z, z: y + 0.9, cor, forca: op * (tinta === 'sagrado' ? 2.3 : 1.55), raio: 2.6 });
       }
-      if (tinta !== 'terra' && tinta !== 'gelo' && tinta !== 'veneno') continue;
+      if (tinta !== 'gelo' && tinta !== 'veneno') continue;
       const gelo = tinta === 'gelo', liquido = tinta === 'veneno';
-      const m = gelo ? this.cristais : liquido ? this.gotas : this.rochas;
+      const m = gelo ? this.cristais : this.gotas;
       const solto = !giro && !muralha && !f.tumulo && !f.fincado;
       const n = giro ? 8 : muralha ? 5 : f.tumulo ? 7 : liquido ? 10 : 4;
       const r = Math.min(1.18, Math.max(0.42, f.raio * 0.71));

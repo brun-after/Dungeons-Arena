@@ -4,6 +4,9 @@
 // nada, de 1 a 3 de ouro, um orbe de vida, de recurso ou de efeito. O saque sai de um sorteio próprio, semeado pela
 // fase e pelo objeto: não gasta o RNG do estado, então as metas do balanceamento não se mexem.
 
+import type { Elemento } from './elementos';
+import type { Habilidade } from './habilidades';
+import { inicioDaVolta } from '../world/reconstrucao';
 import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo, ObjetoNoMundo } from '../core/estado';
@@ -62,21 +65,76 @@ export function saqueDe(ctx: ContextoSimulacao, faseId: string, objetoId: string
   return { tipo, ouro: tipo === 'ouro' ? inteiro(rng, q.ouroMin, q.ouroMax) : 0 };
 }
 
+export function elementoDoCenario(ctx: ContextoSimulacao, h: Habilidade): Elemento | 'fisico' | null {
+  // As técnicas físicas de pedra também erguem o piso, sem mudar o tipo do dano.
+  const elemento = h.runa ?? h.elemento;
+  if (elemento && elemento !== 'fisico') return elemento;
+  const base = ctx.conteudo.definicoes.get(h.id);
+  return base?.familiaGeral === 'terra' || base?.familiaEvolucao === 'terra' ? 'terra' : elemento;
+}
+
+function vegetacao(o: ObjetoNoMundo): boolean {
+  return o.ref === 'arbusto' || o.ref === 'cogumelo' || (o.tipo === 'coleta' && !o.itemId?.startsWith('minerio') && !o.itemId?.startsWith('cristal'));
+}
+
+function reagir(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, ator: Entidade, elemento?: Elemento | 'fisico' | null): void {
+  o.destrocos = vegetacao(o) ? 3 : 5;
+  if (!elemento || elemento === 'fisico' || elemento === 'veneno' || elemento === 'psiquico' || elemento === 'vento' || (elemento === 'trevas' && !vegetacao(o))) return;
+  o.reacao = elemento;
+  if (elemento === 'sagrado') o.reconstruirEm = estado.tick;
+  if (elemento !== 'raio') return;
+  // Os saltos chamuscam vizinhos, sem repetir o saque da quebra original.
+  const candidatos = new Set(estado.objetos.filter(p => !p.abertoTick && (p.tipo === 'coleta' || p.tipo === 'quebravel')
+    && Math.abs(p.x - o.x) <= 6 && Math.abs(p.y - o.y) <= 6).map(p => p.y * ctx.fase.largura + p.x));
+  const pontos = [{ x: o.x, y: o.y }];
+  for (let salto = 0; salto < 2; salto++) {
+    const de = pontos[salto];
+    if (!de) break;
+    let proximo: Celula | undefined;
+    let menor = 3.1;
+    for (let y = de.y - 3; y <= de.y + 3; y++) for (let x = de.x - 3; x <= de.x + 3; x++) {
+      const distancia = Math.hypot(x - de.x, y - de.y);
+      if (x < 0 || y < 0 || x >= ctx.fase.largura || y >= ctx.fase.altura || distancia >= menor || pontos.some(p => p.x === x && p.y === y)) continue;
+      const obstaculos = ctx.fase.obstaculos;
+      const tipo = obstaculos?.[y * ctx.fase.largura + x];
+      if (tipo !== OBSTACULO.arvore && tipo !== OBSTACULO.rochedo && tipo !== OBSTACULO.arbusto &&
+          !candidatos.has(y * ctx.fase.largura + x)) continue;
+      const vizinho = quebravelEm(estado, x, y, ctx, ator);
+      if (!vizinho || vizinho.tipo === 'fogueira') continue;
+      proximo = { x, y };
+      menor = distancia;
+    }
+    if (!proximo) break;
+    pontos.push(proximo);
+  }
+  o.arcos = pontos.slice(1);
+}
+
+/** A luz pode reunir também os restos de uma quebra anterior. */
+export function restaurarEm(estado: EstadoJogo, x: number, y: number): boolean {
+  const o = estado.objetos.find(i => i.x === x && i.y === y && i.abertoTick && (i.tipo === 'quebravel' || i.ref === 'fonte_natural'));
+  if (!o || estado.tick >= inicioDaVolta(o)) return false;
+  o.reconstruirEm = estado.tick;
+  o.reacao = 'sagrado';
+  return true;
+}
+
 /** Quebra o que houver nas células (o golpe de `ator`). Devolve quantos quebrou. */
-export function quebrarEm(estado: EstadoJogo, ctx: ContextoSimulacao, celulas: readonly Celula[], ator: Entidade, saida: EventoSimulacao[]): number {
+export function quebrarEm(estado: EstadoJogo, ctx: ContextoSimulacao, celulas: readonly Celula[], ator: Entidade, saida: EventoSimulacao[], elemento?: Elemento | 'fisico' | null): number {
   if (!quebraQuem(estado, ator)) return 0;
   let n = 0;
   for (const c of celulas) {
+    if (elemento === 'sagrado' && restaurarEm(estado, c.x, c.y)) continue;
     const o = quebravelEm(estado, c.x, c.y, ctx, ator);
     if (!o) continue;
-    quebrar(estado, ctx, o, ator.id, saida);
+    quebrar(estado, ctx, o, ator.id, saida, elemento);
     n++;
   }
   return n;
 }
 
 /** Tira o objeto do mundo, avisa e solta o saque na célula (ou numa vizinha, se ela já tiver outro objeto). */
-export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, porId: string, saida: EventoSimulacao[]): void {
+export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoMundo, porId: string, saida: EventoSimulacao[], elemento?: Elemento | 'fisico' | null): void {
   if (o.tipo === 'fogueira') {
     if (!saida.some(ev => ev.t === 'golpeNoEscudo' && ev.objetoId === o.objetoId && ev.porId === porId && ev.tick === estado.tick)) {
       saida.push({ t: 'golpeNoEscudo', tick: estado.tick, objetoId: o.objetoId, porId });
@@ -89,9 +147,16 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
     if (!e?.bolsa || e.controlador === 'ia' || o.abertoTick || o.abridorId || !o.itemId) return;
     let itemId = o.itemId;
     let qtd = o.valor * rendimentoDaFonte(ctx.modo, o.x, o.y);
-    if (o.ref === 'fonte_natural') {
-      estado.objetos.push(o);
+    if (o.ref === 'fonte_natural') estado.objetos.push(o);
+    reagir(estado, ctx, o, e, elemento);
+    if (o.ref === 'fonte_natural' || o.reacao) {
       saida.push({ t: 'quebrou', tick: estado.tick, objetoId: o.objetoId, forma: o.itemId, x: o.x, y: o.y, porId });
+    }
+    if (o.ref !== 'fonte_natural') {
+      // A colheita fica invisível ao fim do impacto e segue o relógio próprio da fonte.
+      delete o.destrocos;
+      delete o.reconstruirEm;
+    } else {
       const perigo = perigoEm(ctx.modo, o.x, o.y);
       const sorte = criarRng(hashTexto(`${estado.faseId}/${o.objetoId}/${estado.tick}`));
       if (aleatorio(sorte) > { seguro: 0.18, normal: 0.55, perigoso: 0.9 }[perigo]) qtd = 0;
@@ -110,6 +175,8 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
     return;
   }
   o.abertoTick = Math.max(1, estado.tick);
+  const ator = estado.entidades.find(e => e.id === porId);
+  if (ator) reagir(estado, ctx, o, ator, elemento);
   saida.push({ t: 'quebrou', tick: estado.tick, objetoId: o.objetoId, forma: o.ref ?? '', x: o.x, y: o.y, porId });
   const saque = saqueDe(ctx, estado.faseId, o.objetoId);
   const d = ctx.balance.drops;

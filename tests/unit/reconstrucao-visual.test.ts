@@ -6,6 +6,27 @@ import { ticksDe } from '../../src/core/tempo';
 import { INICIO_RECONSTRUCAO } from '../../src/world/reconstrucao';
 
 describe('fragmentos na câmera', () => {
+  it('ao se aproximar vê só a pilha atual e só em câmera', () => {
+    const camada = new FragmentosDoCenario();
+    const o = novoObjeto('madeira', 'quebravel', 6, 8, { abertoTick: 30, ref: 'barril' });
+    o.destrocos = 5;
+    const poly = vi.fn(() => ({ fill: vi.fn() }));
+    const g = { poly } as unknown as Graphics;
+    camada.testemunhar(o.objetoId, 30, false);
+    camada.desenhar(g, o, 42, undefined, () => false);
+    expect(poly).not.toHaveBeenCalled();
+    camada.desenhar(g, o, 42, undefined, () => true);
+    const perto = [...poly.mock.calls];
+    expect(perto.length).toBeGreaterThan(0);
+    poly.mockClear();
+    camada.desenhar(g, o, 50, undefined, () => true);
+    expect(poly.mock.calls).toEqual(perto);
+    poly.mockClear();
+    o.destrocos = 0;
+    camada.desenhar(g, o, 51, undefined, () => true);
+    expect(poly).not.toHaveBeenCalled();
+  });
+
   it('não repete a quebra ao chegar e refaz a trajetória original na reconstrução', () => {
     const camada = new FragmentosDoCenario();
     const o = novoObjeto('barril', 'quebravel', 5, 7, { abertoTick: 100, ref: 'barril' });

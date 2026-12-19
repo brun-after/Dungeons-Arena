@@ -1,0 +1,189 @@
+import type { Celula } from '../core/comandos';
+import type { ContextoSimulacao } from '../core/contexto';
+import { buscarEntidade, type EstadoJogo } from '../core/estado';
+import type { EventoSimulacao } from '../core/eventos-simulacao';
+import { msDe } from '../core/tempo';
+import { vivo, type Entidade } from '../entities/entidade';
+import { inicioDaVolta } from '../world/reconstrucao';
+import { resolverHabilidade } from './compilar-habilidade';
+import type { FonteDeDano } from './dano';
+import { alvosDaForma } from './formas';
+import { celulaOcupada } from './geometria';
+import { aplicarImpacto } from './golpe';
+import type { Habilidade } from './habilidades';
+import { tiroLivre } from './linha-de-tiro';
+import { anelDePedra, erguerRelevo } from './relevo-temporario';
+import { muralhaEm } from './tatica';
+import { RAIO_DESTROCOS } from './telecinese-catalogo';
+
+export interface OrigemDeDestrocos extends Celula {
+  quantidade: number;
+}
+
+export interface Telecinese extends Celula {
+  id: string;
+  chave: string;
+  acaoId: number;
+  fonte: FonteDeDano;
+  origens: readonly OrigemDeDestrocos[];
+  quantidade: number;
+  mira: Celula;
+  inicio: number;
+  atingidos: string[];
+}
+
+/** O servidor escolhe as pilhas e reserva todas de uma vez, antes de cobrar mana. */
+export function recolherDestrocos(estado: EstadoJogo, ctx: ContextoSimulacao, de: Celula, mira: Celula, id: string,
+  regra: { minimo: number; limite: number }): OrigemDeDestrocos[] | undefined {
+  const perto = id === 'telecinese_puxao' ? mira : de;
+  const distancia = (o: Celula) => Math.hypot(o.x - perto.x, o.y - perto.y);
+  const pilhas = estado.objetos.filter(o => o.destrocos && o.abertoTick && estado.tick < inicioDaVolta(o)
+    && Math.hypot(o.x - de.x, o.y - de.y) <= RAIO_DESTROCOS && tiroLivre(estado, ctx, o, de))
+    .sort((a, b) => distancia(a) - distancia(b) || a.y - b.y || a.x - b.x);
+  if (pilhas.reduce((n, o) => n + (o.destrocos ?? 0), 0) < regra.minimo) return;
+  let resta = regra.limite;
+  const origens: OrigemDeDestrocos[] = [];
+  for (const o of pilhas) {
+    if (!o.destrocos || resta <= 0) break;
+    const quantidade = Math.min(resta, o.destrocos);
+    origens.push({ x: o.x, y: o.y, quantidade });
+    o.destrocos -= quantidade;
+    resta -= quantidade;
+  }
+  return origens;
+}
+
+export function lancarDestrocos(estado: EstadoJogo, ator: Entidade, hab: Habilidade, acaoId: number, fonte: FonteDeDano,
+  mira: Celula, origens: readonly OrigemDeDestrocos[]): void {
+  const quantidade = origens.reduce((n, o) => n + o.quantidade, 0);
+  (estado.telecineses ??= []).push({ id: hab.id, chave: hab.chave, acaoId, fonte, ...celulaOcupada(ator), mira, origens, quantidade,
+    inicio: estado.tick, atingidos: [] });
+}
+
+export const raioDoCerco = (n: number) => Math.min(4, 1 + Math.floor(n / 6));
+export const porteDaLanca = (n: number) => Math.sqrt(n);
+export const REUNIR_MS = 480;
+
+export interface Voo extends Celula {
+  altura: number;
+  onda: number;
+  angulo: number;
+  raio: number;
+}
+
+/** O cliente amostra a mesma trajetória do impacto. Somente o servidor registra acertos. */
+export function voos(t: Telecinese, ms: number): Voo[] {
+  const tempo = ms - REUNIR_MS;
+  if (tempo < 0) return [];
+  const lista: Voo[] = [];
+  const rumo = Math.atan2(t.mira.y - t.y, t.mira.x - t.x);
+  const raio = Math.min(2.2, 1.3 + 0.1 * t.quantidade);
+  const escrever = (x: number, y: number, angulo: number, altura = 0.55, onda = 0, r = 0.56) => {
+    lista.push({ x, y, angulo, altura, onda, raio: r });
+  };
+  const disparar = (angulo: number, distancia: number, lateral = 0, onda = 0, largura = 0.56) => {
+    if (distancia < 0 || distancia > 7.5) return;
+    const dx = Math.cos(angulo), dy = Math.sin(angulo);
+    escrever(t.x + dx * distancia - dy * lateral, t.y + dy * distancia + dx * lateral, angulo, 0.63, onda, largura);
+  };
+  switch (t.id) {
+    case 'telecinese_redemoinho': {
+      if (tempo >= 2100) break;
+      const fase = tempo / 700;
+      const n = Math.min(12, t.quantidade);
+      for (let i = 0; i < n; i++) {
+        const a = (fase + i / n) * Math.PI * 2;
+        escrever(t.x + raio * Math.cos(a), t.y + raio * Math.sin(a), a + Math.PI / 2, 0.65 + Math.sin(a * 2) * 0.3, Math.floor(fase), 0.8);
+      }
+      break;
+    }
+    case 'telecinese_arremesso': {
+      const n = Math.min(t.quantidade, 21);
+      for (let i = 0; i < n; i++) disparar(rumo, tempo / 95, (i - (n - 1) / 2) * Math.min(0.6, 5 / n));
+      break;
+    }
+    case 'telecinese_lanca':
+      disparar(rumo, Math.max(0, tempo - 220) / 78, 0, 0, 0.48 + porteDaLanca(t.quantidade) * 0.1);
+      break;
+    case 'telecinese_trinca':
+    case 'telecinese_rajada': {
+      const forte = t.id === 'telecinese_trinca';
+      for (let i = 0; i < t.quantidade; i++) disparar(rumo, (tempo - i * (forte ? 420 : 125)) / (forte ? 102 : 56), 0, i);
+      break;
+    }
+    case 'telecinese_leque':
+      for (const a of [-0.43, 0, 0.43]) disparar(rumo + a, tempo / 82);
+      break;
+    case 'telecinese_puxao': {
+      const de = t.origens[0];
+      if (de && tempo <= 500) escrever(de.x + (t.x - de.x) * tempo / 500, de.y + (t.y - de.y) * tempo / 500,
+        Math.atan2(t.y - de.y, t.x - de.x));
+      break;
+    }
+    case 'telecinese_prensa': {
+      if (tempo > 460) break;
+      for (const lado of [-1, 1]) {
+        const d = lado * 2 * (1 - tempo / 460);
+        for (let i = -1; i <= 1; i++) escrever(t.mira.x + d, t.mira.y + i, lado === 1 ? Math.PI : 0);
+      }
+      break;
+    }
+    case 'telecinese_chuva': {
+      for (let i = 0; i < Math.min(16, t.quantidade); i++) {
+        const q = (tempo - i * 45) / 440;
+        if (q < 0 || q > 1.08) continue;
+        const d = i === 0 ? 0 : 1 + (i % 3) * 0.36;
+        escrever(t.mira.x + d * Math.cos(i * 2.4), t.mira.y + d * Math.sin(i * 2.4), 0, Math.max(0, 4 * (1 - q * q)), 0, 1);
+      }
+      break;
+    }
+  }
+  return lista;
+}
+
+function multiplicador(t: Telecinese): number {
+  if (t.id === 'telecinese_rajada') return 0.32;
+  if (t.id === 'telecinese_trinca') return 0.6;
+  if (t.id === 'telecinese_redemoinho') return 0.48;
+  return 1 + Math.min(0.8, (t.quantidade - 1) * 0.06);
+}
+
+export function processarTelecineses(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
+  if (!estado.telecineses) return;
+  estado.telecineses = estado.telecineses.filter(t => {
+    const ator = buscarEntidade(estado, t.fonte.id);
+    if (!ator || !vivo(ator)) return false;
+    const ms = msDe(estado.tick - t.inicio);
+    if (ms < REUNIR_MS) return true;
+    if (t.id === 'telecinese_cerco') {
+      erguerRelevo(estado, ctx, ator, t.id, t.acaoId, anelDePedra(t.mira, raioDoCerco(t.quantidade)), true);
+      return false;
+    }
+    const hab = resolverHabilidade(ctx, t.chave);
+    if (!hab) return false;
+    const trajetos = voos(t, ms);
+    if (!trajetos.length) return false;
+    const fonte = { ...t.fonte, multDano: t.fonte.multDano * multiplicador(t) };
+    const ondas = new Map<number, Celula[]>();
+    for (const p of trajetos) {
+      if (p.altura > 1 || (t.id === 'telecinese_lanca' && ms < REUNIR_MS + 220)) continue;
+      const celulas = ondas.get(p.onda) ?? [];
+      const raio = p.raio + 0.15;
+      for (let y = Math.ceil(p.y - raio); y <= p.y + raio; y++) for (let x = Math.ceil(p.x - raio); x <= p.x + raio; x++) {
+        if (Math.hypot(x - p.x, y - p.y) <= raio) celulas.push({ x, y });
+      }
+      ondas.set(p.onda, celulas);
+    }
+    for (const [onda, celulas] of ondas) {
+      for (const alvo of alvosDaForma(estado, ctx, ator, hab, celulas)) {
+        const chave = String(onda) + '/' + alvo.id;
+        const pos = celulaOcupada(alvo);
+        if (t.atingidos.includes(chave) || muralhaEm(estado, pos.x, pos.y) || !tiroLivre(estado, ctx, t, pos)) continue;
+        t.atingidos.push(chave);
+        aplicarImpacto(estado, ctx, alvo, { fonte, hab, acaoId: t.acaoId, indice: t.atingidos.length - 1, mira: t.mira }, saida);
+      }
+    }
+    return true;
+  });
+  if (!estado.telecineses.length) delete estado.telecineses;
+}

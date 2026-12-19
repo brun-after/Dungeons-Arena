@@ -18,7 +18,6 @@ export type { EstadoMovimento, ModoDeMovimento } from './movimento-estado';
 import type { Slot } from '../modos/modo';
 import { clonarAparencia, type AparenciaEquipada } from './aparencia-equipada';
 export type { AparenciaEquipada } from './aparencia-equipada';
-
 export type TipoEntidade = 'jogador' | 'inimigo' | 'invocacao' | 'avatar';
 export type EquipeId = string;
 export type TipoControlador = 'local' | 'remoto' | 'ia';
@@ -137,6 +136,7 @@ export interface EstadoArmas {
 }
 
 export interface AcaoEmCurso {
+  destrocos?: readonly import('../combat/telecinese').OrigemDeDestrocos[];
   preparaGiro?: boolean;
   maoSecundaria?: boolean;
   raioCombo?: number;

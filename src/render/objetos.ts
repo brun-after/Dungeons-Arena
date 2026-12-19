@@ -5,9 +5,6 @@
 // tampa aberta até sumir) e loja (barraca com toldo).
 // Marco 13 (14/10/2026), D-058: no isométrico, baú e loja ficam em pé (na camada das entidades, com
 // profundidade); o resto continua no chão, sob a matriz do plano.
-// Ajuste de 16/10/2026 (D-067): sem anel de progresso (o `arc` sem `moveTo` puxava uma linha de outro objeto até o
-// baú). No lugar, um halo suave pulsando no baú ou na loja em uso, como um brilho de CSS; no baú, ele fica mais
-// forte conforme abre. O anel do descanso saiu com o descanso.
 // Marco 26 (25/10/2026, D-109): no isométrico, ouro, orbes e santuário também ficam em pé (as moedas de pé, o orbe
 // flutuando sobre a sombra, o cristal sobre a base), com profundidade; só os halos seguem no chão.
 // Marco 26 (29/10/2026, D-122): só desenha o que está na vista da câmera (com folga); os de fora ficam escondidos,
@@ -92,8 +89,8 @@ export class CamadaObjetos {
   private readonly modelos3d = new Map<string, Sprite>();
   /** Marco 38 (D-142): onde a figura do NPC está desenhada (o errante desliza entre as células) e para onde olha. */
   private readonly posicoesDeFigura = new Map<string, { x: number; y: number; direcao: number }>();
-  /** O nível do jogador local neste quadro (o brilho da luz de XP é pela fração do nível dele). */
   readonly fragmentos = new FragmentosDoCenario();
+  private readonly lascas = new Graphics();
   private nivelLocal = 1;
   private tMs = 0;
   /** D-184: as luzes de XP, sprites de luz pura (render/orbe-xp.ts). */
@@ -121,6 +118,7 @@ export class CamadaObjetos {
   ) {
     this.camadaHalo = camada;
     camada.addChild(this.g);
+    (emPe?.camada ?? camada).addChild(this.lascas);
   }
 
   /** Gradiente radial (como um box-shadow de CSS), gerado uma vez. */
@@ -440,6 +438,7 @@ export class CamadaObjetos {
       if (naVista(p.x, p.y)) auraRunica(g, p.x, p.y, 1, undefined, 1 - (estado.tick - golpe.tick) / 20, tempo, iso);
     }
     this.fragmentos.atualizar(estado.tick);
+    this.lascas.clear().zIndex = Number.MAX_SAFE_INTEGER;
     const vistos = new Set<string>();
     const local = estado.entidades.find(e => e.id === this.idLocal);
     this.nivelLocal = local?.nivel ?? 1;
@@ -459,7 +458,7 @@ export class CamadaObjetos {
       if ((o.tipo === 'coleta' || o.tipo === 'quebravel') && o.abertoTick) {
         this.mostrarProprios(o.objetoId, false);
         vistos.add(o.objetoId);
-        if (!movimentoReduzido) this.fragmentos.desenhar(g, o, estado.tick, proj, this.emPe?.emCamera);
+        this.fragmentos.desenhar(this.lascas, o, estado.tick, proj, this.emPe?.emCamera, movimentoReduzido);
         continue;
       }
       if (o.protecao && fogoAceso(o, estado.tick)) {
@@ -795,6 +794,7 @@ export class CamadaObjetos {
     for (const s of this.halos.values()) s.destroy();
     this.halos.clear();
     this.texturaHalo?.destroy(true);
+    this.lascas.destroy();
     this.g.destroy();
   }
 }

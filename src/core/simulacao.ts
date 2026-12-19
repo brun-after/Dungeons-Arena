@@ -5,6 +5,7 @@ import { processarPassagens } from '../world/passagem';
 import { processarTerrenosVivos } from '../world/terrenos-vivos';
 import { processarEnxame } from '../world/enxame';
 import { processarPantanos } from '../combat/sequencias';
+import { processarTelecineses } from '../combat/telecinese';
 import { processarCampos } from '../combat/tatica';
 // `simular(dt)`: um tick da simulação (§2.2). Não toca DOM nem a camada gráfica e não sabe
 // se está em rede. Recebe o contexto (fase, conteúdo, modo e balanceamento) e os comandos do
@@ -100,6 +101,7 @@ export function simular(
     processarChefes(estado, ctx, acordada, saida);
   }
   processarAcoes(estado, ctx, saida);
+  processarTelecineses(estado, ctx, saida);
   // Marco 49 (21/11/2026, D-194): a rajada e o feixe pulsam.
   processarCanais(estado, ctx, saida);
   moverProjeteis(estado, ctx, saida, dtMs);

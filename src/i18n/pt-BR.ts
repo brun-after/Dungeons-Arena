@@ -602,6 +602,7 @@ export const ptBR = {
   'recusa.recurso': 'Mana insuficiente',
   'recusa.sem_alvo': 'Nenhum alvo no alcance',
   'recusa.vida_cheia': 'Sua vida já está cheia',
+  'recusa.sem_destrocos': 'Faltam destroços soltos por perto',
   'recusa.sem_invocacao': 'Nenhuma invocação sua no alcance do ritual',
   'recusa.fora_de_alcance': 'Alvo fora de alcance',
   'recusa.nadando': 'Não é possível atacar enquanto nada. Volte à margem.',

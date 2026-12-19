@@ -3,10 +3,12 @@ import type { NomePreset } from './presets-particula';
 // Marco 19 (17/10/2026): 35 composições exclusivas e campos reais; lê apenas eventos e estado.
 import { Graphics, type Container } from 'pixi.js';
 import dados from '../data/combos.json';
+import { ticksDe } from '../core/tempo';
 import type { EstadoJogo } from '../core/estado';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { centroDaCelula, type Projecao } from './projecao';
+import { desenharTelecinese } from './telecinese';
 import { desenharMuralha } from './campos-comuns';
 import { PisosDosCampos } from './pisos-dos-campos';
 import { desenharFormaCombo } from './desenhos-combo';
@@ -17,7 +19,7 @@ export class CamadaCombosTaticos {
   private readonly g = new Graphics();
   private ativos: Ativo[] = [];
   private readonly pisos: PisosDosCampos;
-  constructor(camada: Container, private readonly projecao: () => Projecao, private readonly reduzido: () => boolean, private readonly simples: () => boolean, private readonly limite = 24, private readonly particulas?: SistemaParticulas, chao = camada, private readonly chaoNo3d: () => boolean = () => false) {
+  constructor(camada: Container, private readonly projecao: () => Projecao, private readonly reduzido: () => boolean, private readonly simples: () => boolean, private readonly limite = 24, private readonly particulas?: SistemaParticulas, chao = camada, private readonly chaoNo3d: () => boolean = () => false, private readonly emCamera?: (x: number, y: number) => boolean) {
     this.pisos = new PisosDosCampos(chao);
     camada.addChild(this.g);
   }
@@ -36,13 +38,17 @@ export class CamadaCombosTaticos {
   desenhar(estado: EstadoJogo, agora: number): void {
     const g = this.g.clear();
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
+    for (const t of estado.telecineses ?? []) desenharTelecinese(g, t, estado.tick, projetar, this.reduzido(), this.emCamera);
     const campos = estado.camposTaticos ?? [];
     // 14/12/2026 (D-226): com a cena 3D, o chão dos campos é desenhado no mundo (render/cena3d/chao-elemental3d.ts).
     this.pisos.desenhar(this.chaoNo3d() ? [] : campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples());
     const paredes = campos.filter(c => c.tipo === 'muralha' && c.ateTick > estado.tick);
     paredes.sort((a,b) => projetar(a.x,a.y).y - projetar(b.x,b.y).y);
     for (const c of paredes) {
-      desenharMuralha(g, c.habilidadeId, c.x, c.y, projetar);
+      if (c.elemento === 'terra' && this.chaoNo3d()) continue;
+      const altura = c.elemento === 'terra' && !this.reduzido()
+        ? Math.min(1, (estado.tick - c.proximoPulso + 1) / ticksDe(280), (c.ateTick - estado.tick) / ticksDe(360)) : 1;
+      desenharMuralha(g, c.habilidadeId, c.x, c.y, projetar, altura);
     }
     this.ativos = this.ativos.filter((a) => agora - a.inicio < (VISUAIS_COMBO.get(a.id)?.duracaoMs ?? 800));
     for (const a of this.ativos) {
