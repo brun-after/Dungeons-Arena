@@ -94,7 +94,10 @@ export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): Pain
     if (!ultimo) lista.append(paragrafo(t('acampamentos.carregando')));
     else if (ultimo.length === 0) lista.append(paragrafo(t('acampamentos.vazio')));
     else for (const r of ultimo) lista.append(cartao(r, o));
-    aberto.corpo.replaceChildren(acampar, lista);
+    const n = o.fragmentos();
+    const viagem = n >= o.custo ? 'Você tem ' + String(n) + ' fragmentos.' : (o.custo - n === 1 ? 'Falta 1 fragmento.' : 'Faltam ' + String(o.custo - n) + ' fragmentos.');
+    aberto.corpo.replaceChildren(paragrafo(acampar.title,'detalhe-acampamento'), acampar,
+      paragrafo('Viajar até uma barraca custa ' + String(o.custo) + ' fragmentos de portal. ' + viagem,'viagem-acampamento'), lista);
   };
   const abrir = () => {
     if (aberto) return;

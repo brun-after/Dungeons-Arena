@@ -28,7 +28,6 @@ test.describe('arena com o personagem e a nuvem', () => {
     // Ficha inteira: a mochila do slot está lá (o arqueiro começa com poções).
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
-    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
     await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await expect(mochila).toContainText('Poção');
     await page.keyboard.press('Escape');

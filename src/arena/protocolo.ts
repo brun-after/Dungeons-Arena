@@ -143,6 +143,7 @@ export function lerComando(v: unknown): Comando | null {
       if (v.travar === undefined) return { t: 'selecionarAlvo', alvo: v.alvo };
       return typeof v.travar === 'boolean' ? { t: 'selecionarAlvo', alvo: v.alvo, travar: v.travar } : null;
     case 'usarItem':
+      if (v.estudar !== undefined) return v.estudar === true && id(v.invId) && v.alvo === undefined ? { t: 'usarItem', invId: v.invId, estudar: true } : null;
       if (v.alvo !== undefined && !id(v.alvo)) return null;
       return id(v.invId) ? { t: 'usarItem', invId: v.invId, ...(v.alvo !== undefined && { alvo: v.alvo }) } : null;
     case 'criarPortais':
@@ -168,12 +169,17 @@ export function lerComando(v: unknown): Comando | null {
         && v.primeira.length <= 64 && v.segunda.length <= 64 && v.primeira !== v.segunda
         ? { t: 'escolherFormas', primeira: v.primeira, segunda: v.segunda } : null;
     // Marco 39 (D-149): só atributos conhecidos, inteiros e não negativos (a simulação confere o orçamento e o teto).
+    case 'distribuirPontos':
     case 'atualizarSistema': {
       if (typeof v.pontos !== 'object' || v.pontos === null || Array.isArray(v.pontos)) return null;
       const pontos: Partial<Record<NomeAtributo, number>> = {};
       for (const [k, n] of Object.entries(v.pontos as Record<string, unknown>)) {
         if (!ehAtributo(k) || !inteiro(n) || n < 0 || n > 1000) return null;
         pontos[k] = n;
+      }
+      if (v.t === 'distribuirPontos') {
+        if (!Object.keys(pontos).length || Object.values(pontos).some(n => !n)) return null;
+        return { t: 'distribuirPontos', pontos };
       }
       return { t: 'atualizarSistema', pontos };
     }

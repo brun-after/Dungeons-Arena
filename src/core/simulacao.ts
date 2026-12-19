@@ -38,7 +38,7 @@ import { skinValida } from '../entities/skins';
 import { alertarNinhos, filtroDeAtivacao, processarIa } from '../entities/ia';
 import { processarTracos } from '../entities/criaturas/tracos';
 import { processarChefes } from '../entities/criaturas/chefes';
-import { desequipar, distribuirPonto, equipar, moverItem, usarItem } from '../progression/inventario';
+import { desequipar, distribuirPonto, distribuirPontos, equipar, moverItem, usarItem } from '../progression/inventario';
 import { escolherFormas } from '../progression/escolha-druida';
 import { aplicarAtualizacao } from '../progression/atualizacao-39';
 import { ehDificuldade } from '../modos/dificuldade';
@@ -260,7 +260,7 @@ function aplicarComandos(
         desequipar(ator, ctx, cmd.slot, estado.tick, saida);
         break;
       case 'usarItem':
-        usarItem(estado, ator, ctx, cmd.invId, saida, cmd.alvo);
+        usarItem(estado, ator, ctx, cmd.invId, saida, cmd.alvo, cmd.estudar);
         break;
       case 'criarPortais':
         criarPortais(estado, ator, ctx, cmd.qtd, saida);
@@ -293,6 +293,9 @@ function aplicarComandos(
         break;
       case 'extrair':
         extrair(estado, ctx, ator, cmd.peca, cmd.indice, saida);
+        break;
+      case 'distribuirPontos':
+        distribuirPontos(ator, ctx, cmd.pontos, estado.tick, saida);
         break;
       case 'distribuirPonto':
         distribuirPonto(ator, ctx, cmd.atributo, estado.tick, saida);

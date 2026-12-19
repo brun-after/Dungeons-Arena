@@ -128,7 +128,7 @@ test.describe('desktop', () => {
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     await expect(mochila).toBeVisible();
-    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
     await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
@@ -150,7 +150,7 @@ test.describe('desktop', () => {
     const { diag, erros } = await abrir(page);
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
-    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
     await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await expect(diag).toHaveAttribute('data-equipados', '0');
@@ -251,7 +251,6 @@ test.describe('desktop', () => {
     await expect(log).toContainText('Baú: Poção de vida, Poção de mana, +25 de ouro', { timeout: 10_000 });
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
-    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
     await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await expect(mochila.locator('.saldo-loja')).toHaveAttribute('data-ouro', '40');
     await expect(mochila.getByText('Poção de mana')).toBeVisible();
@@ -499,6 +498,7 @@ test.describe('desktop', () => {
     await mochila.getByText('Ultimate, sintonia e combos', { exact: true }).click();
     await expect(mochila.getByTestId('painel-sintonia')).toBeVisible();
     // Ajuste de 16/10/2026 (D-067): o botão da carta põe direto na tecla (aqui, a 4).
+    await mochila.locator('[data-chave="abrir-maldicao_trevas"]').click();
     await mochila.locator('[data-chave="tecla-maldicao_trevas-3"]').click();
     await expect(mochila.locator('[data-tecla="4"]')).toContainText('Maldição');
     await page.keyboard.press('Escape');
@@ -655,7 +655,7 @@ test.describe('celular (emulação)', () => {
     const { diag, erros } = await abrir(page);
     await page.getByRole('button', { name: /Abrir a mochila/ }).click();
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
-    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
     await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();

@@ -14,24 +14,48 @@ function atualizar(el: HTMLElement, texto: string) {
   if (el.textContent !== texto) el.textContent = texto;
 }
 
-/** Só cria WebGL quando o leitor pede a primeira demonstração. */
+/** A comparação e a ficha compartilham o mesmo palco. O segundo só é criado sob demanda. */
 export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
+  const principal = visor(ctx,op);
+  let segundo: ReturnType<typeof visor> | undefined;
+  const modal = criarModal({
+    titulo: 'Habilidade em ação', rotuloFechar: 'Voltar à ficha', classe: 'previa-golpe',
+    aoFechar: principal.encerrar,
+  });
+  return {
+    abrir: (p: Demonstracao) => {
+      modal.dialogo.dataset.texto = document.querySelector<HTMLElement>('dialog.mochila[open]')?.dataset.texto ?? '0';
+      principal.montar(modal.corpo);
+      modal.abrir();
+      void principal.carregar(p, op.reduzido());
+    },
+    ladoALado: () => [principal, segundo ??= visor(ctx,op)] as const,
+    destruir: () => {
+      modal.fechar();
+      principal.destruir();
+      segundo?.destruir();
+      modal.dialogo.remove();
+    },
+  };
+}
+
+function visor(ctx: ContextoSimulacao, op: OpcoesSala) {
   let sala: Promise<Sala> | undefined;
   let atual: Execucao;
   let pedido: Demonstracao;
   let quadro = 0, geracao = 0, tempo = 0, anterior = 0;
   let espera: ReturnType<typeof setTimeout> | undefined;
-  const modal = criarModal({
-    titulo: 'Habilidade em ação', rotuloFechar: 'Voltar à ficha', classe: 'previa-golpe',
-    aoFechar: () => {
-      geracao++;
-      parar();
-      atual = undefined;
-      document.removeEventListener('visibilitychange', visibilidade);
-      void sala?.then(s => { if (!modal.aberto()) s.recolher(); }, () => {});
-      espera = setTimeout(liberar, 30000);
-    },
-  });
+  let avisar: (() => void) | undefined;
+  function encerrar() {
+    avisar = undefined;
+    const versao = ++geracao;
+    parar();
+    atual = undefined;
+    document.removeEventListener('visibilitychange', visibilidade);
+    void sala?.then(s => { if (versao === geracao) s.recolher(); }, () => {});
+    clearTimeout(espera);
+    espera = setTimeout(liberar, 30000);
+  }
   const nome = elemento('h3', 'titulo-golpe');
   const janela = elemento('div', 'janela-3d');
   const host = elemento('div', 'palco-treino');
@@ -53,13 +77,20 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
   const terreno = elemento('p', 'estado-terreno');
   const alvo = elemento('p', 'estado-alvo');
   notas.append(terreno, alvo);
-  modal.corpo.append(nome, janela, controles, notas);
+  function montar(pai: HTMLElement, dupla = false, mudou?: () => void) {
+    avisar = mudou;
+    if (dupla) pai.replaceChildren(janela, etapa, notas);
+    else {
+      controles.append(etapa);
+      pai.replaceChildren(nome, janela, controles, notas);
+    }
+  }
   function parar() {
     cancelAnimationFrame(quadro);
     quadro = 0;
     pausa.textContent = tempo ? 'Continuar' : 'Ver em ação';
   }
-  function visibilidade() { if (document.hidden) parar(); }
+  function visibilidade() { if (document.hidden) { parar(); avisar?.(); } }
   function liberar() {
     void sala?.then(s => { s.destruir(); }, () => {});
     sala = undefined;
@@ -87,6 +118,7 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
     if (info.acabou) {
       parar();
       pausa.hidden = true;
+      avisar?.();
       const versao = geracao;
       void sala?.then(s => { if (versao === geracao) s.recolher(); });
     }
@@ -99,7 +131,7 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
     } catch { falha(); }
   }
   function jogar() {
-    if (!atual || quadro || document.hidden) return;
+    if (!atual || quadro || document.hidden || pausa.hidden) return;
     anterior = performance.now();
     pausa.textContent = 'Pausar';
     quadro = requestAnimationFrame(animar);
@@ -113,6 +145,7 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
     pausa.hidden = true;
     repetir.disabled = false;
     repetir.textContent = 'Tentar novamente';
+    avisar?.();
   }
   async function carregar(p: Demonstracao, manual: boolean) {
     clearTimeout(espera);
@@ -127,32 +160,31 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
     pausa.disabled = repetir.disabled = true;
     repetir.textContent = 'Repetir';
     nome.textContent = etapa.textContent = alvo.textContent = terreno.textContent = '';
-    modal.dialogo.dataset.texto = document.querySelector<HTMLElement>('dialog.mochila[open]')?.dataset.texto ?? '0';
-    modal.abrir();
     document.addEventListener('visibilitychange', visibilidade);
     try {
       const cena = await (sala ??= import('./sala').then(m => m.criarSala(host, ctx, op)));
-      if (versao !== geracao) return;
+      if (versao !== geracao) return false;
       const execucao = await cena.selecionar(p);
-      if (!execucao || versao !== geracao) return;
+      if (!execucao || versao !== geracao) return false;
       atual = execucao;
       nome.textContent = atual.golpe.h.nome + ' · ' + (p.criatura?.preset.nome ?? p.jogador.nome);
       mensagem.hidden = true;
       pausa.disabled = repetir.disabled = false;
       desenhar(0);
       if (!manual) jogar();
-    } catch { if (versao === geracao) falha(); }
+      return true;
+    } catch { if (versao === geracao) falha(); return false; }
   }
   pausa.onclick = () => { if (quadro) parar(); else jogar(); };
   repetir.onclick = () => { void carregar(pedido, false); };
   return {
-    abrir: (p: Demonstracao) => { void carregar(p, op.reduzido()); },
+    montar, carregar, jogar, parar, encerrar,
+    terminou: () => pausa.hidden, rodando: () => !!quadro,
     destruir: () => {
-      modal.fechar();
+      encerrar();
       clearTimeout(espera);
       observador.disconnect();
       liberar();
-      modal.dialogo.remove();
     },
   };
 }

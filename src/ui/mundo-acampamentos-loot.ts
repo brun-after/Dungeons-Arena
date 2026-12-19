@@ -63,7 +63,12 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   let lista: { destruir: () => void } | null = null;
   return {
     party,
-    botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [missoes, party.botao, painel.botao, config.botao])],
+    botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [
+      [missoes, 'Acompanhar objetivos e entregas'],
+      [party.botao, 'Formar um grupo e lançar desafios'],
+      [painel.botao, 'Montar uma barraca ou viajar'],
+      [config.botao, 'Escolher o que coletar automaticamente'],
+    ])],
     receber: painel.receber,
     ligar: (c, estado, idLocal) => {
       lista?.destruir();
@@ -81,7 +86,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
  * 07/12/2026: um botão do cabeçalho com uma lista suspensa: abre ao passar o mouse (ou com o foco) e, no toque, a
  * cada clique; escolher um item fecha a lista.
  */
-function menuSuspenso(rotulo: string, dica: string, itens: readonly HTMLElement[]): HTMLElement {
+function menuSuspenso(rotulo: string, dica: string, opcoes: readonly [HTMLElement, string][]): HTMLElement {
   const menu = document.createElement('div');
   menu.className = 'menu-suspenso';
   const abrir = Object.assign(document.createElement('button'), { type: 'button', className: 'botao-cabecalho', textContent: rotulo, title: dica });
@@ -90,19 +95,38 @@ function menuSuspenso(rotulo: string, dica: string, itens: readonly HTMLElement[
   const lista = document.createElement('div');
   lista.className = 'lista-suspensa';
   lista.setAttribute('role', 'menu');
+  let fixado = false;
   const marcar = (aberto: boolean) => {
+    if (!aberto) fixado = false;
     menu.classList.toggle('aberto', aberto);
     abrir.setAttribute('aria-expanded', String(aberto));
   };
-  for (const item of itens) {
+  const itens = opcoes.map(([item]) => item);
+  for (const [item, ajuda] of opcoes) {
+    item.setAttribute('aria-label', item.getAttribute('aria-label') ?? item.textContent.trim());
+    item.append(Object.assign(document.createElement('small'), { textContent: ajuda }));
     item.setAttribute('role', 'menuitem');
     item.addEventListener('click', () => {
       marcar(false);
       if (document.activeElement instanceof HTMLElement && menu.contains(document.activeElement)) document.activeElement.blur();
     });
   }
-  abrir.addEventListener('click', () => { marcar(!menu.classList.contains('aberto')); });
-  menu.addEventListener('mouseleave', () => { marcar(false); });
+  abrir.addEventListener('click', () => { fixado = !fixado; marcar(fixado); });
+  menu.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') marcar(true); });
+  menu.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'mouse' && !lista.contains(document.activeElement)) { fixado = false; marcar(false); }
+  });
+  menu.addEventListener('keydown', e => {
+    if (!['ArrowDown', 'ArrowUp', 'Escape', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === 'Escape') { fixado = false; marcar(false); abrir.focus(); return; }
+    marcar(true);
+    const i = itens.findIndex(item => item === document.activeElement);
+    const indice = e.key === 'Home' ? 0 : e.key === 'End' ? itens.length - 1
+      : e.key === 'ArrowUp' ? (i <= 0 ? itens.length - 1 : i - 1) : (i + 1) % itens.length;
+    itens[indice]?.focus();
+  });
   menu.addEventListener('focusout', (ev) => { if (!(ev.relatedTarget instanceof Node && menu.contains(ev.relatedTarget))) marcar(false); });
   lista.append(...itens);
   menu.append(abrir, lista);

@@ -1,6 +1,5 @@
-import { custoDaHabilidade } from '../combat/acao';
 import { tempoDePreparo } from '../combat/preparo';
-import { leituraHabilidade } from './leitura-habilidade';
+import { leituraHabilidade, linhasAvancadas } from './leitura-habilidade';
 import type { VerGolpe } from './treino/janela';
 import { catalogoCombos } from './combos';
 // Aba "Habilidades" da mochila (D-057, D-059). Marco 14 (14/10/2026). Só lê o estado e emite comandos.
@@ -15,7 +14,7 @@ import { catalogoCombos } from './combos';
 
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import type { Habilidade } from '../combat/habilidades';
-import { chaveDoAtor, perfilPara } from '../combat/perfil';
+import { chaveDoAtor } from '../combat/perfil';
 import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { MotivoHabilidade } from '../core/eventos-simulacao';
@@ -26,7 +25,7 @@ import { aprendiveisDa, caminhosDoRank, motivoParaNaoSubir, reaprendivel, nivelP
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { familiaDaHabilidade } from '../progression/itens-progressao';
 import { duracaoLegivel } from './tempo';
-import { descreverBonus, descreverCaminho, descreverHabilidade, linhasDeEscala, nomeDoElemento } from './descrever';
+import { descreverBonus, descreverCaminho, descreverHabilidade, nomeDoElemento } from './descrever';
 import { contagemPorPasta, organizar, type SkillParaOrganizar } from './grimorio-organizacao';
 import { carregarOrganizacao, desenharOrganizador, gravarOrganizacao, rotuloDoGrupo, seletorDePasta, type EstadoDoOrganizador } from './grimorio-pastas';
 import { icone } from './icones';
@@ -50,8 +49,9 @@ export interface EstadoAbaHabilidades {
   /** Mantido para a mochila (D-067: a escolha agora é direta, pelos botões 1 2 3 4 da carta). */
   escolhendo: string | null;
   essenciaInvId?: string | null;
-  /** Marco 53 (22/11/2026, D-203): as cartas abertas (as outras ficam compactas, e cabem mais na tela). */
-  expandidas?: Set<string>;
+  editarBarra?: boolean;
+  aberta?: string | null;
+  organizar?: boolean;
   secoesAbertas?: Set<string>;
   /** 04/12/2026: a busca e a pasta em edição do organizador; os grupos fechados (por chave). */
   organizador?: EstadoDoOrganizador;
@@ -105,8 +105,7 @@ export function desenharHabilidades(
   // D-205 (25/11/2026): a barra do grimório aceita arrastar (entre teclas e dos cartões), com os botões ainda valendo;
   // a ultimate, a sintonia e os combos ficam recolhidos abaixo dos cartões.
   const barra = el('section', 'grimorio-barra');
-  barra.append(el('h3', 'subtitulo-modal', t('habilidades.barra')));
-  barra.append(el('p', 'grimorio-dica', t('habilidades.dicaArrastar')));
+  barra.append(el('p', 'grimorio-dica', 'Abra uma habilidade para testar ou trocar de tecla. As duas primeiras são da classe.'));
   const status = el('p', 'grimorio-status');
   status.setAttribute('role', 'status');
   let arrastando: string | null = null;
@@ -156,7 +155,7 @@ export function desenharHabilidades(
     if (id) {
       arrastar(li, id);
       const consultar = botao(h?.nome ?? id, 'consultar-' + id, () => {
-        (ui.expandidas ??= new Set()).add(id);
+        ui.aberta = ui.aberta === id ? null : id;
         ui.organizador = { busca: '', editando: null };
         ui.gruposFechados?.clear();
         redesenhar();
@@ -173,7 +172,15 @@ export function desenharHabilidades(
     teclas.append(li);
   }
   barra.append(teclas, status);
-  corpo.append(barra);
+  if (!ui.essenciaInvId) {
+    const editar = el('details','apoio-menu editar-barra');
+    editar.open = !!ui.editarBarra;
+    editar.ontoggle = () => { if (editar.isConnected) ui.editarBarra = editar.open; };
+    editar.append(el('summary','','Reorganizar a barra de atalhos'),barra);
+    const titulo = el('div','titulo-habilidades');
+    titulo.append(el('h3','subtitulo-modal','Em uso'),pontos);
+    corpo.append(titulo,editar);
+  }
   const avancado = el('details', 'grimorio-secao');
   avancado.append(el('summary', undefined, t('habilidades.avancado')));
   if (!ui.essenciaInvId) desenharUltimate(avancado, j, ctx, tick, emitir, redesenhar, ui.ver);
@@ -200,7 +207,7 @@ export function desenharHabilidades(
     const h = conhecida ? compilada(id) : resolverHabilidade(ctx, id);
     if (!h) return null;
     // Marco 53 (D-203): a carta compacta mostra o nome, o grau, a 1ª linha e as teclas; o clique no nome a abre.
-    const aberta = !!ui.essenciaInvId || (ui.expandidas?.has(id) ?? false);
+    const aberta = ui.aberta === id;
     const li = el('li', `linha-item cartao-habilidade${aberta ? ' aberta' : ' compacta'}`);
     li.dataset.habilidade = id;
     const textos = el('div', 'textos-item');
@@ -223,61 +230,62 @@ export function desenharHabilidades(
     abrir.setAttribute('aria-expanded', String(aberta));
     abrir.setAttribute('aria-label', t(aberta ? 'habilidades.fecharCarta' : 'habilidades.abrirCarta', { nome: h.nome }));
     const alternar = () => {
-      const abertas = (ui.expandidas ??= new Set());
-      if (abertas.has(id)) abertas.delete(id);
-      else abertas.add(id);
+      ui.aberta = aberta ? null : id;
       redesenhar();
-      if (abertas.has(id)) document.querySelector<HTMLElement>('dialog.mochila[open] [data-chave="abrir-' + CSS.escape(id) + '"]')?.closest('li')?.scrollIntoView({ block: 'start' });
+      if (!aberta) document.querySelector<HTMLElement>('dialog.mochila[open] [data-chave="abrir-' + CSS.escape(id) + '"]')?.closest('li')?.scrollIntoView({ block: 'start' });
     };
     abrir.addEventListener('click', alternar);
-    titulo.addEventListener('click', (ev) => { if (ev.target === titulo) alternar(); });
+    titulo.addEventListener('click', ev => { if (!(ev.target instanceof Node && abrir.contains(ev.target))) alternar(); });
     titulo.append(abrir);
     textos.append(titulo);
     leituraHabilidade(textos,h,j,ctx,ui,aberta,redesenhar);
-    // D-175 (15/11/2026): a história, o que se vê e a receita (o botão +) de toda skill.
-    const historia = blocoDaHistoria(ctx, j, id, tick);
-    if (historia) textos.append(historia);
-    const perfil = perfilPara(ctx, j, h);
-    const linhas = descreverHabilidade(h, { mana: custoDaHabilidade(ctx, j, h).custoMana, preparoMs: tempoDePreparo(ctx, j, h), rankMax, perfilDanoPct: perfil.danoPct });
-    // Marco 28 (D-127): com o que a skill escala e o efeito atual na ficha.
-    if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
-    const desc = el('ul', 'descricao-habilidade');
-    for (const linha of linhas) desc.append(el('li', undefined, linha));
-    const primeira = desc.firstElementChild;
-    if (primeira instanceof HTMLElement) comRuna(primeira, classeDona, 12);
-    textos.append(desc);
-    // Marco 50 (21/11/2026, D-196): a fusão mostra as partes de que nasceu; a skill que pode entrar numa fórmula, a
-    // compreensão (o sigilo que se completa com os acertos).
-    const partes = definicaoDe(ctx, id)?.fusao;
-    if (partes) textos.append(el('p', 'detalhe-item receita-fusao', receitaDaFusao(ctx, partes)));
-    if (conhecida && fundivel(ctx, id)) {
-      textos.append(sigiloDeCompreensao(compreensaoDe(bolsa, id)));
-      if (aberta && textos.dataset.nivel === '2' && ui.combinar) textos.append(botao('Simular transmutação', 'combinar-' + id, () => ui.combinar?.(id)));
-    } else if (aberta && classeDona && textos.dataset.nivel === '2') {
-      textos.append(el('p','detalhe-item','Habilidades de classe formam a ultimate e não entram na transmutação.'));
+    li.dataset.nome = h.nome.toLocaleLowerCase('pt-BR');
+    const posicao = bolsa.barra.indexOf(id);
+    if (posicao >= 0) titulo.prepend(el('span', 'numero-em-uso', String(posicao + 1)));
+    if (conhecida?.caminhos.length) {
+      const nomes = conhecida.caminhos.map(c => ctx.conteudo.caminhos.get(c)?.nome ?? c).join(', ');
+      textos.append(el('span','caminho-atual', nomes));
     }
-    // Marco 18 (D-068): os marcos de nível (o do 2 e o do 4); os já alcançados aparecem acesos.
-    const marcos = definicaoDe(ctx, id)?.marcos ?? {};
-    const listaMarcos = Object.entries(marcos);
-    if (listaMarcos.length > 0) {
-      const ul = el('ul', 'marcos-habilidade');
-      for (const [n, m] of listaMarcos) {
-        const li = el('li', (conhecida?.rank ?? 0) >= Number(n) ? 'marco alcancado' : 'marco', t('habilidades.marco', { n, texto: m.texto }));
-        ul.append(li);
-      }
-      textos.append(ul);
-    }
-    // Marco 40 (D-159): o que cada estilo da classe faz nesta skill.
-    const leituras = listaDeLeituras(ctx, j, id);
-    if (leituras) textos.append(leituras);
-    if (conhecida && conhecida.caminhos.length > 0) {
-      const nomes = conhecida.caminhos.map((c) => ctx.conteudo.caminhos.get(c)?.nome ?? c).join(', ');
-      textos.append(el('p', 'detalhe-item', t('habilidades.caminhosEscolhidos', { lista: nomes })));
-    }
-    // Marco 39 (D-151): o encaixe de runa das skills de classe conhecidas.
-    const runa = conhecida ? seletorDeRuna(ctx, j, id, tick, emitir, redesenhar) : null;
-    if (runa) textos.append(runa);
     li.append(textos);
+    if (!aberta && bolsa.estudo?.id !== id && !h.passiva) return li;
+    if (textos.dataset.nivel === '2' || h.passiva) {
+      const historia = blocoDaHistoria(ctx, j, id, tick);
+      if (historia) textos.append(historia);
+      const linhas = linhasAvancadas(ctx, j, h);
+      const desc = el('ul', 'descricao-habilidade');
+      for (const linha of linhas) desc.append(el('li', undefined, linha));
+      const primeira = desc.firstElementChild;
+      if (primeira instanceof HTMLElement) comRuna(primeira, classeDona, 12);
+      textos.append(desc);
+      // Marco 50 (21/11/2026, D-196): a fusão mostra as partes de que nasceu; a skill que pode entrar numa fórmula, a
+      // compreensão (o sigilo que se completa com os acertos).
+      const partes = definicaoDe(ctx, id)?.fusao;
+      if (partes) textos.append(el('p', 'detalhe-item receita-fusao', receitaDaFusao(ctx, partes)));
+      if (conhecida && fundivel(ctx, id)) {
+        textos.append(sigiloDeCompreensao(compreensaoDe(bolsa, id)));
+        if (aberta && textos.dataset.nivel === '2' && ui.combinar) textos.append(botao('Simular transmutação', 'combinar-' + id, () => ui.combinar?.(id)));
+      } else if (aberta && classeDona && textos.dataset.nivel === '2') {
+        textos.append(el('p','detalhe-item','Habilidades de classe formam a ultimate e não entram na transmutação.'));
+      }
+      // Marco 18 (D-068): os marcos de nível (o do 2 e o do 4); os já alcançados aparecem acesos.
+      const marcos = definicaoDe(ctx, id)?.marcos ?? {};
+      const listaMarcos = Object.entries(marcos);
+      if (listaMarcos.length > 0) {
+        const ul = el('ul', 'marcos-habilidade');
+        for (const [n, m] of listaMarcos) {
+          const li = el('li', (conhecida?.rank ?? 0) >= Number(n) ? 'marco alcancado' : 'marco', t('habilidades.marco', { n, texto: m.texto }));
+          ul.append(li);
+        }
+        textos.append(ul);
+      }
+      // Marco 40 (D-159): o que cada estilo da classe faz nesta skill.
+      const leituras = listaDeLeituras(ctx, j, id);
+      if (leituras) textos.append(leituras);
+      // Marco 39 (D-151): o encaixe de runa das skills de classe conhecidas.
+      const runa = conhecida ? seletorDeRuna(ctx, j, id, tick, emitir, redesenhar) : null;
+      if (runa) textos.append(runa);
+    }
+    if (!aberta && bolsa.estudo?.id !== id) return li;
 
     const acoes = el('div', 'acoes-habilidade');
     const proximo = (conhecida?.rank ?? 0) + 1;
@@ -338,7 +346,6 @@ export function desenharHabilidades(
     if (conhecida && !h.passiva) acoes.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
     const pasta = conhecida && !ui.essenciaInvId ? seletorDePasta(org, id, h.nome, mudouOrg) : null;
     if (pasta) acoes.append(pasta);
-    li.dataset.nome = h.nome.toLocaleLowerCase('pt-BR');
     li.append(acoes);
     return li;
   };
@@ -347,6 +354,7 @@ export function desenharHabilidades(
   if (ui.essenciaInvId && conhecidasVisiveis.length === 0) corpo.append(el('p', 'detalhe-item', t('progressao.semCompativeis')));
   const ativas = conhecidasVisiveis.filter((c) => !resolverHabilidade(ctx, c.id)?.passiva);
   const passivas = conhecidasVisiveis.filter((c) => resolverHabilidade(ctx, c.id)?.passiva);
+  const equipadas = bolsa.barra;
   function desenharConhecidasOrganizadas(): void {
     const estado = (ui.organizador ??= { busca: '', editando: null });
     const skills: SkillParaOrganizar[] = [];
@@ -363,17 +371,33 @@ export function desenharHabilidades(
     const bloco = el('div', 'grimorio-conhecidas');
     const filtrar = (termo: string) => {
       const busca = termo.trim().toLocaleLowerCase('pt-BR');
-      for (const li of bloco.querySelectorAll<HTMLElement>('li[data-habilidade]')) li.hidden = !!busca && !(li.dataset.nome ?? '').includes(busca);
+      for (const li of corpo.querySelectorAll<HTMLElement>('.cartas-em-uso li[data-habilidade],.grimorio-conhecidas li[data-habilidade]')) li.hidden = !!busca && !(li.dataset.nome ?? '').includes(busca);
       for (const g of bloco.querySelectorAll<HTMLElement>('.grupo-grimorio')) g.hidden = !g.querySelector('li[data-habilidade]:not([hidden])');
     };
-    corpo.append(el('h3', 'subtitulo-modal', t('habilidades.conhecidas')), desenharOrganizador({
+    const porId = new Map(conhecidasVisiveis.map(c => [c.id, c]));
+    const emUso = new Set(equipadas.filter((id): id is string => !!id && porId.has(id)));
+    const usadas = el('ul', 'lista-itens cartas-em-uso');
+    for (const id of emUso) {
+      const li = cartao(id, porId.get(id) ?? null);
+      if (li) usadas.append(li);
+    }
+    if (usadas.childElementCount) corpo.querySelector('.editar-barra')?.before(usadas);
+    else corpo.append(el('p', 'detalhe-item', 'Sua barra está vazia. Abra uma habilidade conhecida e escolha uma tecla.'));
+    const ferramentas = el('details', 'apoio-menu ferramentas-grimorio');
+    ferramentas.open = !!ui.organizar || !!estado.busca || !!org.filtro;
+    ferramentas.ontoggle = () => { if (ferramentas.isConnected) ui.organizar = ferramentas.open; };
+    ferramentas.append(el('summary', '', 'Buscar e organizar habilidades'), desenharOrganizador({
       org, estado, total: skills.length, contagem: contagemPorPasta(skills, org), conhecidas: new Set(skills.map((x) => x.id)),
       mudou: mudouOrg, redesenhar, filtrar,
     }));
-    const grupos = organizar(skills, org);
+    corpo.append(ferramentas);
+    // As equipadas têm lugar fixo, mesmo com uma pasta selecionada. Sem duplicar os cartões.
+    const reserva = skills.filter(s => !emUso.has(s.id));
+    if (!reserva.length) { if (estado.busca) filtrar(estado.busca); return; }
+    corpo.append(el('h3', 'subtitulo-modal', 'Na reserva e passivas'));
+    const grupos = organizar(reserva, org);
     const fechados = (ui.gruposFechados ??= new Set(['tipo:passiva']));
     if (grupos.length === 0) bloco.append(el('p', 'detalhe-item', t('grimorio.nada')));
-    const porId = new Map(conhecidasVisiveis.map((c) => [c.id, c]));
     for (const g of grupos) {
       const ul = el('ul', 'lista-itens');
       for (const id of g.ids) {
@@ -408,6 +432,7 @@ export function desenharHabilidades(
     corpo.append(bloco);
   };
   if (ui.essenciaInvId) {
+    if (ui.aberta === undefined && conhecidasVisiveis.length === 1) ui.aberta = conhecidasVisiveis[0]?.id ?? null;
     secao(t('habilidades.conhecidas'), ativas.map((c) => cartao(c.id, c)));
     secao(t('habilidades.passivas'), passivas.map((c) => cartao(c.id, c)));
   } else desenharConhecidasOrganizadas();

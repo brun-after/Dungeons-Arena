@@ -5,15 +5,8 @@ import capaSelecao from './assets/dungeons-portao.webp';
 import { normalizarCodigo } from './input/atalhos';
 import { lerPreferencias } from './plataforma/preferencias';
 import { ConsultaParty } from './plataforma/consulta-party';
-// O modo Mundo no navegador (marco 29, 30/10/2026, D-128): `?jogo=mundo`. Exige a conta (o personagem mora no
-// servidor); sem nuvem no build, vale a conta local do servidor de desenvolvimento. Fluxo:
-// - a lista dos personagens do Mundo (separados da campanha), com jogar, excluir ou criar;
-// - a entrada na vila salva; a sala do servidor decide tudo (a mesma cena da campanha, com o estado da rede);
-// - a troca de sala (borda, porta, saída da dungeon, portal, renascer na vila) sem recarregar a página: a cena é
-//   desmontada, a conexão nova entra com o bilhete e o contexto do lugar é gerado aqui pela mesma semente.
-// Marco 30 (30/10/2026, D-129): o painel social (grupo e chat) e os diálogos do quadro, do banco, do mercado e da
-// troca, todos respondendo aos avisos da sala.
-
+import { viagemCidade } from './ui/viagem-cidade';
+// O modo Mundo usa o mesmo calendário e guia em cada troca de sala.
 import { conteudoOficial, modoPorId } from './core/conteudo';
 import { buscarEntidade, criarEstado } from './core/estado';
 import { t, type ChaveTexto } from './i18n';
@@ -507,13 +500,18 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     },
     agoraMs: () => Date.now(),
   });
-  // Marco 42 (15/11/2026, D-176): o relógio do dia e da noite.
-  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas });
+  const viagem = viagemCidade({ ctx, reino, agora:horaDaSala, lugar:()=>lugarAgora(), jogador:()=>euAgora(), enviar:enviarAcao,
+    emitir:cmd=>{ eu.enviarComando(cmd); }, marcar:d=>{
+      const a = noAtlas?.areaDe(d.lugar);
+      if (a && d.ponto) d.ponto = { x:d.ponto.x+a.dx, y:d.ponto.y+a.dy };
+      orientacao.definir(d); verMapa();
+    } });
+  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas, ir:()=>{ viagem.abrir(); } });
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
   const extras = criarAcampamentosELoot({ ctx, reino, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {
     clearInterval(pollingParty.timer);
-    relogio.destruir();
+    viagem.fechar(); relogio.destruir();
     pararLaco?.();
     cena?.desmontar(); extras.destruir();
     cena = null;
@@ -548,6 +546,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {
+    viagem.receber(a);
     if (a.tipo === 'desafio' || a.tipo === 'erroDesafio') {
       if (a.tipo === 'desafio' && a.placar.fase === 'jogando' && !extras.party.jogando()) condutor.conduzir(null);
       extras.party.receber(a);
@@ -599,7 +598,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       avisar(texto, 6000);
     } else if (a.tipo === 'portalAberto') {
       const nome = reino.regioes.find((r) => a.destino === `regiao:${r.id}`)?.nome ?? a.destino;
-      avisar(t('mundo.portalT.aberto', { nome, s: Math.max(1, Math.round((a.fim - Date.now()) / 1000)) }), 5000);
+      avisar(t('mundo.portalT.aberto', { nome, s: Math.max(1, Math.round((a.fim - horaDaSala()) / 1000)) }), 5000);
     } else if (a.tipo === 'trocarSala') {
       if (saindo) return;
       saindo = true;
@@ -637,8 +636,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       location.href = './?jogo=mundo';
     });
   });
-  // 09/11/2026 (D-143): o Portal temporário: escolhe a região e o ponto no mapa e confirma. 07/12/2026: sai do
-  // cabeçalho (com o Mapa, que o minimapa abre, e o Retornar à vila); os dois se usam pela mochila e pelas teclas.
   function usarPortal(): void {
     const j = euAgora();
     const quantos = j?.bolsa?.mochila.filter((m) => m.itemId === PORTAL_TEMPORARIO).reduce((s, m) => s + m.qtd, 0) ?? 0;
@@ -714,7 +711,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   addEventListener('keydown', teclaMapa);
   eu.aoEventos = (eventos) => {
     for (const ev of eventos) {
-      c.bus.emitir(ev.t, ev);
+      viagem.evento(ev); c.bus.emitir(ev.t, ev);
       const meu = 'id' in ev && ev.id === eu.entidadeId;
       if (ev.t === 'morreu' && meu) renascer.abrir();
       if (ev.t === 'tumuloCriado' && meu) {

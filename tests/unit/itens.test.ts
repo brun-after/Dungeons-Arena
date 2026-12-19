@@ -289,3 +289,54 @@ describe('rede e privacidade', () => {
     expect(c.de('itemRecusado')).toMatchObject([{ motivo: 'sem_mochila' }]);
   });
 });
+
+describe('ações do menu do personagem', () => {
+  it('confere o lote completo contra os pontos e o teto antes de alterar qualquer atributo', () => {
+    const c = cenario();
+    const j = c.j();
+    j.nivel = 20;
+    const b = obter(j.bolsa, 'bolsa');
+    const base = { ...b.atributosBase };
+    const lote = { t:'distribuirPontos', pontos:{ inteligencia:2, destreza:1 } } as const;
+    expect(lerComando(lote)).toEqual(lote);
+    for (const pontos of [{}, { sorte:1 }, { inteligencia:0 }, { destreza:-1 }, { destreza:0.5 }]) {
+      expect(lerComando({ t:'distribuirPontos', pontos })).toBeNull();
+    }
+    b.pontosAtributo = 2;
+    c.tick(lote);
+    expect(b.atributosBase).toEqual(base);
+    expect(b.pontosAtributo).toBe(2);
+    b.pontosAtributo = 1000;
+    c.tick({ t:'distribuirPontos', pontos:{ inteligencia:1, destreza:999 } });
+    expect(b.atributosBase).toEqual(base);
+    expect(b.pontosAtributo).toBe(1000);
+    b.pontosAtributo = 3;
+    c.tick(lote);
+    expect(b.pontosAtributo).toBe(0);
+    expect(b.atributosBase).toEqual({ ...base, inteligencia:base.inteligencia+2, destreza:base.destreza+1 });
+  });
+
+  it('o livro inicia o estudo com um único comando e só é gasto quando o estudo é possível', () => {
+    const c = cenario();
+    const j = c.j();
+    j.nivel = 20;
+    const b = obter(j.bolsa,'bolsa');
+    const id = 'projetil_raio';
+    const invId = 'livro-teste';
+    b.mochila.push({ itemId:'livro_raro', invId, qtd:1, ref:id });
+    const cmd = { t:'usarItem', invId, estudar:true } as const;
+    expect(lerComando(cmd)).toEqual(cmd);
+    expect(lerComando({ ...cmd, alvo:'outro' })).toBeNull();
+    expect(lerComando({ ...cmd, estudar:'sim' })).toBeNull();
+    b.pontosHabilidade = 0;
+    c.tick(cmd);
+    expect(b.mochila.some(i=>i.invId === invId)).toBe(true);
+    expect(b.liberadas ?? []).not.toContain(id);
+    b.pontosHabilidade = 1;
+    c.tick(cmd);
+    expect(b.mochila.some(i=>i.invId === invId)).toBe(false);
+    expect(b.liberadas).toContain(id);
+    expect(b.estudo?.id).toBe(id);
+    expect(b.pontosHabilidade).toBe(0);
+  });
+});

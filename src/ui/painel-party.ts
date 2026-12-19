@@ -208,7 +208,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
     if (!corpo) return;
     corpo.replaceChildren();
     if (atual) { placar(atual, detalhe, true); corpo.append(detalhe); }
-    if (ultimo && !atual) corpo.append(subtitulo(t('party.anterior')), paragrafo(ultimo));
+    if (!atual && !grupo.id) corpo.append(paragrafo(t('party.vazia')));
     if (o.abrirAmigos && !atual && (!grupo.id || grupo.membros.some(m => m.eu && m.lider))) {
       corpo.append(acao(t('social.chamarAmigos'), () => { fechar(); o.abrirAmigos?.(); }));
     }
@@ -219,7 +219,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
       entrada.maxLength = 12;
       entrada.required = true;
       entrada.pattern = '[a-zA-Z0-9]{12}';
-      corpo.append(paragrafo(t('party.vazia')), botao(t('mundo.grupo.criarCodigo'), () => { o.enviar({ a: 'grupo', op: 'criar_codigo' }); }),
+      corpo.append(subtitulo('Criar ou entrar por código'), botao(t('mundo.grupo.criarCodigo'), () => { o.enviar({ a: 'grupo', op: 'criar_codigo' }); }),
         linhaDeAcoes(entrada, acao(t('mundo.grupo.entrarCodigo'), () => {
           if (entrada.reportValidity()) o.enviar({ a: 'grupo', op: 'entrar_codigo', codigo: entrada.value.trim().toUpperCase() });
         })));
@@ -248,6 +248,12 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
       }
     }
     corpo.append(aviso);
+    if (ultimo && !atual) {
+      const anteriores = document.createElement('details');
+      anteriores.className = 'detalhes-missao';
+      anteriores.append(Object.assign(document.createElement('summary'),{ textContent: t('party.anterior') }),paragrafo(ultimo));
+      corpo.append(anteriores);
+    }
   }
 
   function fechar() {

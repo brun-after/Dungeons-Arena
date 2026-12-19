@@ -41,8 +41,10 @@ test('quebráveis em pé no isométrico, no chão de cima, e somem ao quebrar', 
         const chao = new Container(); plano.addChild(chao);
         const camada = new CamadaObjetos(chao, () => undefined, 1, { camada: altos, projecao: () => proj }, () => undefined, null);
         camada.desenhar(estado, 0, true);
-        const contar = () => (visao === 'iso' ? altos : chao).children.filter(f => f.visible).length;
-        const antes = contar();
+        // Durante a reconstrução o objeto fica em cache, invisível, até reaparecer.
+        const visiveis = () => (visao === 'iso' ? altos : chao).children.filter(o => o.visible);
+        const originais = visiveis();
+        const antes = originais.length;
         // Quebra o primeiro com o golpe de um jogador: o desenho dele sai no próximo quadro.
         // Cada vista recebe objetos próprios. A quebra agora mantém o objeto com o relógio de reconstrução.
         const copia = structuredClone(estado);
@@ -51,7 +53,9 @@ test('quebráveis em pé no isométrico, no chão de cima, e somem ao quebrar', 
         const eventos = [];
         quebrarEm(copia, ctx, [{ x: 1, y: 3 }], j, eventos);
         camada.desenhar(copia, 0, true);
-        resultados[visao] = { antes, depois: contar(), quebrou: eventos.some((e) => e.t === 'quebrou') };
+        const agora = visiveis();
+        const sumiram = originais.filter(o => !agora.includes(o)).length;
+        resultados[visao] = { antes, depois: agora.length, sumiram, quebrou: eventos.some((e) => e.t === 'quebrou') };
         camada.desenhar(estado, 0, true);
         const titulo = new Text({ text: visao === 'cima' ? 'Vista de cima' : 'Vista isométrica', style: { fontSize: 22, fill: '#f4e6cf' } });
         titulo.position.set(0, -30); grupo.addChild(titulo);
@@ -66,10 +70,11 @@ test('quebráveis em pé no isométrico, no chão de cima, e somem ao quebrar', 
   await page.addScriptTag({ content: script.outputFiles[0]?.text ?? '' });
   await expect(page.locator('body')).toHaveAttribute('data-galeria', 'sim');
   await page.screenshot({ path: info.outputPath('quebraveis.png') });
-  const r = JSON.parse((await page.locator('body').getAttribute('data-resultados')) ?? '{}') as Record<string, { antes: number; depois: number; quebrou: boolean }>;
+  const r = JSON.parse((await page.locator('body').getAttribute('data-resultados')) ?? '{}') as Record<string, { antes: number; depois: number; sumiram: number; quebrou: boolean }>;
   for (const visao of ['cima', 'iso']) {
     const v = r[visao];
     expect(v?.quebrou, visao).toBe(true);
+    expect(v?.sumiram, visao).toBe(1);
     // O quebrável saiu; o saque (se houve) entra no lugar: no máximo o mesmo número de desenhos.
     expect(v?.depois ?? 99, visao).toBeLessThanOrEqual((v?.antes ?? 0));
   }

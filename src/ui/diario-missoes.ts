@@ -80,6 +80,7 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
     return vilas.length ? t('diarioMissoes.entregarEm', { vilas: vilas.join(', ') }) : t('diarioMissoes.entregarQuadro');
   };
 
+  const abertas = new Set<string>();
   const desenhar = () => {
     const a = ultimo;
     p.mostrar((corpo) => {
@@ -93,6 +94,7 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
         return;
       }
       const lista = el('ul', 'diario-missoes lista-itens');
+      const prontas: HTMLElement[] = [];
       for (const ativa of a.ativas) {
         const m = ativa.contrato ?? base.get(ativa.id);
         if (!m) continue;
@@ -114,16 +116,27 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
         preenchido.style.width = `${String(Math.round((feito / meta) * 100))}%`;
         barra.append(preenchido);
         const rodape = el('div', 'rodape-missao');
+        const detalhes = el('details','detalhes-missao');
+        detalhes.open = abertas.has(m.id);
+        detalhes.ontoggle = () => { if (!detalhes.isConnected) return; if (detalhes.open) abertas.add(m.id); else abertas.delete(m.id); };
+        detalhes.append(el('summary',undefined,'Recompensa e detalhes'));
         rodape.append(
           el('span', undefined, completa ? t('diarioMissoes.pronta', { onde: ondeEntregar(m) }) : t('diarioMissoes.progresso', { feito, meta })),
+        );
+        detalhes.append(
           el('span', undefined, t('diarioMissoes.recompensa', { ouro: m.recompensa.ouro, xp: m.recompensa.xp }) + (m.recompensa.itens.length ? ` · ${m.recompensa.itens.map((i) => itens.get(i)?.nome ?? i).join(', ')}` : '')),
         );
         li.append(topo, el('p', undefined, objetivo(m)));
-        if (m.texto) li.append(el('p', 'detalhe-item', m.texto));
+        if (m.texto) detalhes.append(el('p', 'detalhe-item', m.texto));
         if (m.amostra && !amostraOk) li.append(el('p', 'detalhe-item', t('diarioMissoes.amostra', { qtd: m.amostra.qtd, item: itens.get(m.amostra.itemId)?.nome ?? m.amostra.itemId })));
-        if (!completa) li.append(el('p', 'detalhe-item', ondeEntregar(m)));
-        li.append(barra, rodape);
-        lista.append(li);
+        if (!completa) detalhes.append(el('p', 'detalhe-item', ondeEntregar(m)));
+        li.append(barra, rodape, detalhes);
+        if (completa) prontas.push(li);
+        else lista.append(li);
+      }
+      if (prontas.length) {
+        lista.prepend(...prontas);
+        corpo.append(paragrafo(prontas.length === 1 ? '1 missão pronta para entregar' : String(prontas.length) + ' missões prontas para entregar'));
       }
       corpo.append(lista);
     });

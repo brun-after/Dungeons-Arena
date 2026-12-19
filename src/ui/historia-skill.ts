@@ -154,10 +154,10 @@ export function historiaDaSkill(ctx: ContextoSimulacao, j: Entidade, id: string,
   return { narrativa: narrativaDe(ctx, id, h), visual: visualDe(ctx, j, id, h, tick), receita: receitaDe(ctx, j, id, h) };
 }
 
-/** A história no cartão do menu: a narrativa, o visual e a receita atrás do botão "+". */
+/** No cartão, a simulação demonstra o visual. A história e a composição ficam para consulta. */
 export function blocoDaHistoria(ctx: ContextoSimulacao, j: Entidade, id: string, tick: number): HTMLElement | null {
-  const historia = historiaDaSkill(ctx, j, id, tick);
-  if (!historia) return null;
+  const h = compilada(ctx, j, id, tick);
+  if (!h) return null;
   const bloco = document.createElement('div');
   bloco.className = 'historia-habilidade';
   const paragrafo = (classe: string, rotulo: string, texto: string) => {
@@ -169,8 +169,7 @@ export function blocoDaHistoria(ctx: ContextoSimulacao, j: Entidade, id: string,
     p.append(forte, texto);
     bloco.append(p);
   };
-  paragrafo('narrativa-habilidade', t('historia.narrativa'), historia.narrativa);
-  paragrafo('visual-habilidade', t('historia.visual'), historia.visual);
+  paragrafo('narrativa-habilidade', t('historia.narrativa'), narrativaDe(ctx, id, h));
   const receita = document.createElement('details');
   receita.className = 'receita-habilidade';
   receita.dataset.receita = id;
@@ -183,7 +182,7 @@ export function blocoDaHistoria(ctx: ContextoSimulacao, j: Entidade, id: string,
   mais.textContent = '+';
   resumo.append(mais, ` ${t('historia.receita')}`);
   const lista = document.createElement('ul');
-  for (const linha of historia.receita) {
+  for (const linha of receitaDe(ctx, j, id, h)) {
     const li = document.createElement('li');
     li.textContent = linha;
     lista.append(li);

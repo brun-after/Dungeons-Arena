@@ -1,5 +1,6 @@
 // 17/12/2026. A sala valida o Portal temporário pela região do personagem. O registro e a
 // sincronização no chão usam a sala de cada ponta, que no Mundo contínuo é o atlas inteiro.
+import { mediasRegionais, type MediaRegional } from './viagem-cidade';
 import type { Sessao } from '../arena/sala';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import type { Celula } from '../core/comandos';
@@ -15,6 +16,18 @@ import type { Presenca } from './sala-mundo';
 
 export abstract class SalaDePortais extends SalaDeDesafios {
   private readonly portais = this.opcoesMundo.portais ?? new PortaisTemporarios();
+
+  private ultimaConsulta: { ate: number; medias: MediaRegional[] } | undefined;
+
+  /** A leitura é compartilhada pela sala, sem recalcular por jogador ou a cada tique. */
+  protected informarNiveis(s: Sessao) {
+    const agora = this.opcoesMundo.agora();
+    if (!this.ultimaConsulta || agora >= this.ultimaConsulta.ate) {
+      const medias = mediasRegionais([this.estado, ...this.populacoesAdormecidas()], e => this.regiaoDe(e));
+      this.ultimaConsulta = { ate:agora + 5000, medias };
+    }
+    this.avisar(s, { tipo:'niveisCidades', medias:this.ultimaConsulta.medias });
+  }
 
   get idLugar(): string {
     return idDoLugar(this.lugar);

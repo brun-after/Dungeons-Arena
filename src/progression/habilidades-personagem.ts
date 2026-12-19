@@ -163,13 +163,28 @@ export function equiparHabilidade(e: Entidade, ctx: ContextoSimulacao, id: strin
  * Livro. Marco 24 (D-094): o de skill de classe ensina na hora, no rank do nível, e só serve para a dona; o de geral
  * libera a skill, que se aprende com um ponto (e o estudo de sempre). Recusado sem gastar quando não serve.
  */
-export function aprenderPorLivro(e: Entidade, ctx: ContextoSimulacao, id: string, tick: number, saida: EventoSimulacao[]): 'ok' | 'ja_conhece' | 'outra_classe' {
+export function leituraDoLivro(e: Entidade, ctx: ContextoSimulacao, id: string) {
   const bolsa = e.bolsa;
-  if (!bolsa || !definicaoDe(ctx, id) || bolsa.conhecidas.some((c) => c.id === id) || bolsa.estudo?.id === id) return 'ja_conhece';
+  if (!bolsa || !definicaoDe(ctx, id) || bolsa.conhecidas.some(c => c.id === id) || bolsa.estudo?.id === id) return 'ja_conhece';
   const assinatura = assinaturaDoLivro(ctx, id);
   if (assinatura && assinaturasNaBolsa(ctx, bolsa).has(assinatura)) return 'ja_conhece';
-  if (ehDeAlgumaClasse(ctx, id)) {
-    if (!ehDaClasse(ctx, bolsa, id)) return 'outra_classe';
+  if (ehDeAlgumaClasse(ctx, id)) return ehDaClasse(ctx, bolsa, id) ? 'classe' : 'outra_classe';
+  return bolsa.liberadas?.includes(id) ? 'ja_conhece' : 'geral';
+}
+
+/** Valida antes de consumir o livro. A simulação e a ficha usam a mesma previsão. */
+export function motivoParaNaoEstudarLivro(ctx: ContextoSimulacao, e: Entidade, id: string) {
+  if (!e.bolsa) return 'sem_ficha';
+  const bolsa = { ...e.bolsa, liberadas: [...(e.bolsa.liberadas ?? []), id] };
+  return motivoParaNaoSubir(ctx, { ...e, bolsa }, id);
+}
+
+export function aprenderPorLivro(e: Entidade, ctx: ContextoSimulacao, id: string, tick: number, saida: EventoSimulacao[]): 'ok' | 'ja_conhece' | 'outra_classe' {
+  const bolsa = e.bolsa;
+  if (!bolsa) return 'ja_conhece';
+  const leitura = leituraDoLivro(e, ctx, id);
+  if (leitura === 'outra_classe' || leitura === 'ja_conhece') return leitura;
+  if (leitura === 'classe') {
     const rank = Math.max(1, rankDeClassePeloNivel(ctx, id, e.nivel, []));
     bolsa.conhecidas.push({ id, rank, caminhos: [] });
     ocuparTeclaLivre(ctx, bolsa, id);
@@ -177,7 +192,6 @@ export function aprenderPorLivro(e: Entidade, ctx: ContextoSimulacao, id: string
     saida.push({ t: 'habilidadeMudou', tick, id: e.id, habilidadeId: id, rank, caminho: null });
     return 'ok';
   }
-  if (bolsa.liberadas?.includes(id)) return 'ja_conhece';
   (bolsa.liberadas ??= []).push(id);
   saida.push({ t: 'habilidadeLiberada', tick, id: e.id, habilidadeId: id });
   return 'ok';
