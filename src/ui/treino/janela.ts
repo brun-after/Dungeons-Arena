@@ -15,14 +15,15 @@ function atualizar(el: HTMLElement, texto: string) {
 }
 
 /** A comparação e a ficha compartilham o mesmo palco. O segundo só é criado sob demanda. */
-export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
+export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala, selo = false) {
   const principal = visor(ctx,op);
   let segundo: ReturnType<typeof visor> | undefined;
   const modal = criarModal({
-    titulo: 'Habilidade em ação', rotuloFechar: 'Voltar à ficha', classe: 'previa-golpe',
+    titulo: selo ? 'Selo em ação' : 'Habilidade em ação', rotuloFechar: selo ? 'Voltar ao totem' : 'Voltar à ficha', classe: selo ? 'previa-golpe previa-selo' : 'previa-golpe',
     aoFechar: principal.encerrar,
   });
   return {
+    dialogo: modal.dialogo,
     abrir: (p: Demonstracao) => {
       modal.dialogo.dataset.texto = document.querySelector<HTMLElement>('dialog.mochila[open]')?.dataset.texto ?? '0';
       principal.montar(modal.corpo);
@@ -114,6 +115,10 @@ function visor(ctx: ContextoSimulacao, op: OpcoesSala) {
     const dano = alvoAtual.hpMax - alvoAtual.hp;
     atualizar(alvo, (info.emSi ? 'Em quem lança' : 'No espantalho') + ' · ' + (efeitos.join(' · ') || (info.impacto ? dano > 0 && !info.emSi ? 'Atingido' : 'Sem efeito contínuo' : info.emArea || info.acabou ? 'Sem efeito contínuo' : 'Aguardando o golpe')));
     const fase = info.recusada ? 'Este golpe exige uma condição especial de combate.' : info.acabou ? 'Fim da demonstração' : info.impacto ? 'Depois do impacto' : info.emArea ? 'Área ativa' : tempo < 400 ? 'Preparação' : 'Lançamento';
+    if (pedido.selo && 'protecao' in atual.golpe) {
+      atualizar(terreno, 'Resistência do selo · ' + String(atual.golpe.protecao.vida) + ' · Círculo esgotado');
+      atualizar(alvo, [info.emSi ? 'Aliado' : 'Espantalho', 'Vida ' + String(alvoAtual.hp), ...efeitos].join(' · '));
+    }
     atualizar(etapa, fase);
     if (info.acabou) {
       parar();

@@ -81,6 +81,7 @@ export interface OfertaVista {
 
 export interface MembroVisto {
   personagemId?: string;
+  socialId?: string;
   eu?: boolean;
   atual?: { id?: string; hp: number; hpMax: number; x: number; y: number; lugar: string; nivel: number };
   nome: string;
@@ -110,11 +111,12 @@ export interface VisaoExternaParty { lugar: string; idLocal: string; estado: Est
  * muda e levanta); os membros da party por perto, com o acesso, se têm acampamento próprio e se estão mesclados aqui.
  */
 export interface PartyNoTotem {
+  nomeParty?: string;
   dono: string;
   meu: boolean;
   raio: number;
   barracas: number;
-  membros: { nome: string; acesso: import('./acampamento-party').NivelDeAcesso; temAcampamento: boolean; mesclado: boolean; convidado: boolean }[];
+  membros: { nome: string; chave?: string; ausente?: boolean; acesso: import('./acampamento-party').NivelDeAcesso; temAcampamento: boolean; mesclado: boolean; convidado: boolean }[];
 }
 
 export type AvisoDoMundo =
@@ -130,7 +132,7 @@ export type AvisoDoMundo =
   | { tipo: 'lugar'; lugar: string; nome: string; perigo: Perigo | 'dungeon'; pvp: boolean; canal: number; vilaSalva: string; descobertas: string[]; andar?: { numero: number; total: number; torre?: boolean } }
   | { tipo: 'encontroMissao'; nome: string; regiao: string; vagas: number; ate: number }
   | { tipo: 'salvo'; vila: string }
-  | { tipo: 'destinosRetorno'; central: string; salva: string; acampamentos: { destino: string; regiao: string; party: boolean }[] }
+  | { tipo: 'destinosRetorno'; central: string; salva: string; acampamentos: { destino: string; regiao: string; party: boolean; nome?: string }[] }
   | { tipo: 'portais'; destinos: DestinoDePortal[]; livreEm: number; temPergaminho: boolean }
   | { tipo: 'descoberta'; lugar: string; nome: string }
   /** A sessão vai para outra sala: o cliente entra no `lugar` com o bilhete (que o servidor confere). */
@@ -150,7 +152,7 @@ export type AvisoDoMundo =
   | import('./vinculos').VinculosVistos
   | { tipo: 'conviteEnviado'; nome: string }
   | { tipo: 'chat'; canal: CanalDoChat | 'sistema' | 'troca'; de: string; texto: string; personagemId?: string }
-  | { tipo: 'grupo'; id: string | null; codigo?: string; membros: MembroVisto[] }
+  | { tipo: 'grupo'; id: string | null; codigo?: string; nome?: string; membros: MembroVisto[] }
   | { tipo: 'convite'; grupo: string; de: string }
   /**
    * A troca direta: `convite` (alguém propôs: aceitar com o `comId`), `aberta` (as duas ofertas e quem confirmou),

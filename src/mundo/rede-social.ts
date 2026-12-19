@@ -74,26 +74,41 @@ export class RedeSocial {
   private convites(id: string) {
     return this.vinculos(id).filter((v): v is Guilda => v.tipo === 'guilda' && contem(v.convidados, id));
   }
+  // Uma conta pode ter herdado várias guildas dos antigos slots. Preserva todas,
+  // mas mantém a regra de uma guilda para novas adesões e um só canal ativo.
+  private readonly escolhidas = new Map<string, string>();
+  private guildas(id: string) {
+    return this.vinculos(id).filter((v): v is Guilda => v.tipo === 'guilda' && contem(v.membros, id))
+      .sort((a, b) => Number(b.membros[0]?.id === id) - Number(a.membros[0]?.id === id) || a.id.localeCompare(b.id));
+  }
   guilda(id: string) {
-    return this.vinculos(id).find((v): v is Guilda => v.tipo === 'guilda' && contem(v.membros, id));
+    const lista = this.guildas(id);
+    return lista.find(g => g.id === this.escolhidas.get(id)) ?? lista[0];
+  }
+  selecionarGuilda(id: string, guilda: string) {
+    if (!this.guildas(id).some(g => g.id === guilda)) return false;
+    this.escolhidas.set(id, guilda);
+    return true;
   }
   contatos(id: string): Pessoa[] {
-    return [...this.amizades(id).filter(a => a.aceita).map(a => outro(a, id)), ...(this.guilda(id)?.membros ?? [])];
+    return [...this.amizades(id).filter(a => a.aceita).map(a => outro(a, id)), ...this.guildas(id).flatMap(g => g.membros)];
   }
 
-  ver(id: string, online: (id: string) => boolean): VinculosVistos {
-    const estado = (p: Pessoa) => ({ ...p, online: online(p.id) });
+  ver(id: string, online: (id: string) => boolean, atual: (p: Pessoa) => Pessoa = p => p): VinculosVistos {
+    const estado = (p: Pessoa) => ({ ...atual(p), online: online(p.id) });
     const a = this.amizades(id);
     const g = this.guilda(id);
     const lider = g?.membros[0]?.id;
+    const outras = this.guildas(id).filter(v => v !== g).map(v => ({ id: v.id, nome: v.nome }));
     return {
       tipo: 'vinculos', eu: id,
+      ...(outras.length && { guildasAnteriores: outras }),
       amigos: a.filter(v => v.aceita).map(v => estado(outro(v, id))),
-      recebidos: a.filter(v => !v.aceita && v.para.id === id).map(v => v.de),
-      enviados: a.filter(v => !v.aceita && v.de.id === id).map(v => v.para),
+      recebidos: a.filter(v => !v.aceita && v.para.id === id).map(v => atual(v.de)),
+      enviados: a.filter(v => !v.aceita && v.de.id === id).map(v => atual(v.para)),
       convites: this.convites(id).map(v => ({ id: v.id, nome: v.nome, lider: v.membros[0]?.nome ?? '' })),
       guilda: g && lider ? { id: g.id, nome: g.nome, lider, membros: g.membros.map(estado),
-        convidados: id === lider ? g.convidados : [] } : null,
+        convidados: id === lider ? g.convidados.map(atual) : [] } : null,
     };
   }
 
@@ -113,7 +128,7 @@ export class RedeSocial {
     const cheia = (p: string) => this.amizades(p).filter(v => v.aceita).length >= r.amigos;
     const lotada = (p: string) => this.amizades(p).filter(v => !v.aceita).length >= r.pendentes;
     switch (a.op) {
-      case 'consultar': return gravar();
+      case 'selecionarGuilda': case 'consultar': return gravar();
       case 'pedir': {
         if (!alvo) return 'nao_encontrado';
         if (alvo.id === id) return 'proprio_personagem';

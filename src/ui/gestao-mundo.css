@@ -114,3 +114,30 @@
 .membro-vazio { color: #cbb593; font-size: .85rem; }
 .acoes-acampamento { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem; }
 .acoes-acampamento .botao-selo { padding: 0 .7rem; }
+
+.gestao-acampamento .topo-selos { position: sticky; top: 0; z-index: 3; background: var(--arena-madeira); padding: .4rem; border: 1px solid var(--arena-metal); border-radius: 6px; }
+.gestao-acampamento .paginas-totem { margin: .35rem 0 0; padding: 0; border: none; display: flex; gap: .35rem; }
+.gestao-acampamento .paginas-totem button { flex:1; min-width:0; padding:.5rem; }
+.cobertura-geral,.tempo-camp { color:#f4cb86; font-variant-numeric: tabular-nums; }
+.gestao-acampamento .cartas-acampamento article,.painel-acampamentos .cartao-acampamento {
+  background:linear-gradient(135deg,#36271d,var(--arena-madeira)); border:1px solid var(--arena-metal); color:var(--arena-papel); padding:.8rem; border-radius:6px;
+}
+.gestao-acampamento .cartas-acampamento article.indisponivel { opacity:1; }
+.ganho-selo { padding:.55rem; background:#131e19; border-left:3px solid #85ca96; color:#c1f4c7; }
+.efeito-selo,.ganho-selo { font-size:.87rem; line-height:1.4; }
+.cartas-acampamento article > .botao-selo { margin-top:.45rem; width:100%; }
+.gestao-acampamento .info-selo .botao-selo { justify-self:start; }
+.legenda-acampamentos { display:flex; gap:.4rem; overflow:auto; flex-shrink:0; max-width:100%; padding:.2rem; }
+.legenda-acampamentos button { color:var(--arena-papel); white-space:nowrap; border:1px solid var(--arena-metal); background:var(--arena-madeira); padding:.5rem; cursor:pointer; border-radius:.35rem; }
+
+.gestao-acampamento .paginas-totem .aba-pagina-totem {
+  color:var(--arena-papel); background:linear-gradient(#433328,#261c16); border:1px solid var(--arena-metal);
+  border-radius:.35rem; cursor:pointer; font:inherit;
+}
+.gestao-acampamento .paginas-totem .aba-pagina-totem:hover { border-color:#e3bf80; }
+.gestao-acampamento .paginas-totem .aba-pagina-totem[aria-selected=true] {
+  color:#2a1a10; background:linear-gradient(#efcc90,#ba894e); border-color:#f5cb86; font-weight:bold;
+}
+.gestao-acampamento .cartas-acampamento article strong { color:var(--arena-papel); }
+.modal.previa-golpe.previa-selo { background:var(--arena-madeira); border-color:var(--arena-metal); color:var(--arena-papel); }
+.estado-atual .estado-linha.recursos span { white-space:pre-line; font-variant-numeric:tabular-nums; line-height:1.5; }

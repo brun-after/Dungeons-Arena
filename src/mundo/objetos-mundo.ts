@@ -40,7 +40,7 @@ export const FRAGMENTO_DE_PORTAL = 'fragmento_portal';
 /** O objeto de cada papel que não é loja. */
 const OBJETO_DO_PAPEL: Readonly<Partial<Record<PapelNpc, TipoObjeto>>> = { missoes: 'npc', save: 'pedra_save', portal: 'pedra_portal' };
 /** Os que só pedem ao servidor (sem efeito no tick). */
-const PEDIDOS: ReadonlySet<TipoObjeto> = new Set(['npc', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'totem_acampamento', 'caixa_acampamento']);
+const PEDIDOS: ReadonlySet<TipoObjeto> = new Set(['npc', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'totem_acampamento', 'caixa_acampamento', 'barraca_acampamento']);
 /** Interagíveis do Mundo sempre disponíveis (sem reserva nem estado de aberto). */
 export const SEMPRE_DISPONIVEIS: ReadonlySet<TipoObjeto> = new Set([...PEDIDOS, 'poste_tocha', 'fogueira', 'tumulo']);
 /** Marco 42 (15/11/2026, D-176): os que acendem a tocha de quem interage (com a duração do item Tocha). */
@@ -89,7 +89,7 @@ export function chaveDoDono(e: Entidade): string {
 export function interagirNoMundo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: ObjetoNoMundo, saida: EventoSimulacao[]): MotivoItem | null {
   const tick = estado.tick;
   if (PEDIDOS.has(o.tipo)) {
-    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', ...((o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento') && { objetoId: o.objetoId }) });
+    saida.push({ t: 'pedidoDoMundo', tick, id: e.id, tipo: o.tipo, ref: o.ref ?? '', ...((o.tipo === 'barraca_acampamento' || o.tipo === 'caixa_acampamento' || o.tipo === 'totem_acampamento') && { objetoId: o.objetoId }) });
     return null;
   }
   if (o.tipo === 'tumulo') return abrirTumulo(estado, ctx, e, o, saida);

@@ -104,8 +104,7 @@ export class ChipsEfeito {
     restante.className = 'restante';
     botao.append(simbolo, restante);
     botao.addEventListener('click', () => {
-      if (this.aberto === tipo) this.fechar();
-      else this.abrir(tipo);
+      this.abrir(tipo);
     });
     botao.addEventListener('mouseenter', () => {
       this.abrir(tipo);

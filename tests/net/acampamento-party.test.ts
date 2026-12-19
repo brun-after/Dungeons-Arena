@@ -59,6 +59,79 @@ function montar() {
 }
 
 describe('acampamento da party', () => {
+  it('só dorme após interagir com a própria barraca e acorda ao interagir outra vez', () => {
+    const { entrar, acampar, doAcampamento, rodar } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    const outro = entrar('u2#1', 'Sol', 'personagem-sol');
+    acampar(dona, 0);
+    const tenda = obter(doAcampamento('barraca_acampamento', 'personagem-lia')[0], 'barraca');
+    outro.interagir(tenda);
+    expect(outro.e().sono).toBeUndefined();
+    posicionar(outro.e(), tenda.x + 4, tenda.y);
+    dona.interagir(tenda);
+    expect(dona.e().sono?.objetoId).toBe(tenda.objetoId);
+    rodar(65);
+    dona.interagir(tenda);
+    expect(dona.e().sono).toBeUndefined();
+    expect(dona.e().descanso?.carga).toBeGreaterThan(0);
+  });
+
+  it('a barreira cresce, uma segunda ficha usa a vaga e a revogação encerra o sono', () => {
+    const { s, entrar, acampar, doAcampamento, rodar } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    const visita = entrar('u2#1', 'Sol', 'personagem-sol');
+    acampar(dona, 0);
+    const fogo = obter(doAcampamento('fogueira', 'personagem-lia')[0], 'fogo');
+    const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    const { raioBase, raioPorBarraca } = s.ctx.balance.mundo.acampamento.party;
+    expect(fogo.protecao?.raio).toBe(raioBase);
+    s.definirGrupo('u1#1', 'g');
+    s.definirGrupo('u2#1', 'g');
+    dona.interagir(totem);
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'bau', nome: 'Sol' });
+    expect(fogo.protecao?.raio).toBe(raioBase + raioPorBarraca);
+    s.definirGrupo('u2#1', null);
+    posicionar(visita.e(), totem.x + 5, totem.y);
+    const alt = entrar('u2#2', 'Lua', 'personagem-lua');
+    const tenda = obter(doAcampamento('barraca_acampamento', 'personagem-lia').find(o => o.inquilino === 'personagem-sol'), 'barraca');
+    alt.interagir(tenda);
+    expect(alt.e().sono?.objetoId).toBe(tenda.objetoId);
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Sol', chave: 'personagem-sol' });
+    rodar(30);
+    expect(fogo.protecao?.raio).toBe(raioBase);
+    expect(alt.e().sono).toBeUndefined();
+    expect(doAcampamento('barraca_acampamento', 'personagem-lia')).toHaveLength(1);
+  });
+
+  it('mesclar com outro personagem reutiliza a vaga e a revogação vale para toda a conta', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    entrar('u2#1', 'Sol', 'personagem-sol');
+    acampar(dona, 0);
+    s.definirGrupo('u1#1', 'g');
+    s.definirGrupo('u2#1', 'g');
+    const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    dona.interagir(totem);
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'gestao', nome: 'Sol' });
+    s.definirGrupo('u2#1', null);
+    const alt = entrar('u2#2', 'Lua', 'personagem-lua');
+    acampar(alt, 1);
+    s.definirGrupo('u2#2', 'g');
+    dona.acao({ a: 'acampamento', op: 'mesclar', nome: 'Lua' });
+    alt.acao({ a: 'acampamento', op: 'aceitarMescla', nome: 'Lia' });
+    expect(alt.f.acampamento?.mesclado?.dono).toBe('personagem-lia');
+    const c = obter(dona.f.acampamento?.compartilhado, 'compartilhado');
+    expect(c.acessos).toEqual({ 'personagem-sol': 'gestao' });
+    expect(c.barracas).toHaveLength(2);
+    // Mesmo uma segunda permissão antiga deve ser removida quando o membro estiver ausente.
+    (c.contas ??= {})['personagem-lua'] = obter(c.contas['personagem-sol'], 'conta');
+    (c.acessos ??= {})['personagem-lua'] = 'bau';
+    s.definirGrupo('u2#2', null);
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Sol', chave: 'personagem-sol' });
+    expect(c.acessos).toEqual({});
+    expect(c.contas).toEqual({});
+  });
+
   it('a gestão liberada abre o totem, e a manutenção usa o baú da party', () => {
     const { s, entrar, acampar, doAcampamento } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona'), membro = entrar('u2', 'Membro', 'pers-membro');

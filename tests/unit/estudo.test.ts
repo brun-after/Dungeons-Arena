@@ -9,6 +9,7 @@ import { simular, type EventoSimulacao } from '../../src/core/simulacao';
 import type { Comando, ComandoDoTick } from '../../src/core/comandos';
 import { ticksDe } from '../../src/core/tempo';
 import { criarJogador } from '../../src/entities/fabrica';
+import { acordar } from '../../src/progression/descanso';
 import { ticksDeEstudo } from '../../src/progression/habilidades-personagem';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -32,6 +33,34 @@ function cena(modoId = 'campanha') {
 }
 
 describe('estudo de habilidades', () => {
+  it('o estudo realmente avança com as fases do sono, e mana e estudo voltam ao normal depois do bônus', () => {
+    const c = cena();
+    c.bolsa.pontosHabilidade = 1;
+    c.bolsa.liberadas = ['pedregulho'];
+    c.tick({ t: 'subirRank', id: 'pedregulho' });
+    const estudo = obter(c.bolsa.estudo ?? undefined, 'estudo');
+    const medir = (segundos: number) => {
+      const antes = estudo.restanteTicks;
+      c.j.mana = 0;
+      c.j.manaMax = 10000;
+      for (let n = 0; n < ticksDe(1000 * segundos); n++) c.tick();
+      return { progresso: antes - estudo.restanteTicks, mana: c.j.mana };
+    };
+    const normal = medir(10);
+    for (const [segundos, pct] of [[0, 10], [120, 20], [300, 30]] as const) {
+      c.estado.tick = ticksDe(1000 * segundos);
+      c.j.sono = { inicio: 0, objetoId: 'tenda' };
+      expect(medir(10).progresso).toBe(normal.progresso * (100 + pct) / 100);
+    }
+    c.estado.tick = ticksDe(480000);
+    acordar(c.j, c.estado.tick);
+    const depois = medir(10);
+    expect(depois.progresso).toBe(normal.progresso * 110 / 100);
+    expect(depois.mana).toBeGreaterThan(normal.mana);
+    c.estado.tick = ticksDe(1080000);
+    expect(medir(10)).toEqual(normal);
+  });
+
   it('o grau decide o tempo, e a Inteligência encurta', () => {
     const c = cena();
     const b = c.ctx.balance.habilidades.estudo;

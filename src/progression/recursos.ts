@@ -5,6 +5,7 @@ import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { regeneraPorCelula } from '../modos/regras';
+import { beneficio } from './descanso';
 import { manaPorSegundo, vidaPorCelula } from './efeitos-atributo';
 
 export function regenerarRecursos(estado: EstadoJogo, ctx: ContextoSimulacao): void {
@@ -13,7 +14,16 @@ export function regenerarRecursos(estado: EstadoJogo, ctx: ContextoSimulacao): v
   // Marco 17: a Sabedoria acima de 10 regenera mais (em mana inteira, distribuída pelos segundos).
   const segundo = (estado.tick + 1) / ticksDe(1000);
   for (const e of estado.entidades) {
-    if (vivo(e) && e.mana < e.manaMax) e.mana = Math.min(e.manaMax, e.mana + manaPorSegundo(e.atributos, segundo, ctx.balance));
+    if (e.descanso && e.descanso.fim <= estado.tick) delete e.descanso;
+    if (vivo(e) && e.mana < e.manaMax) {
+      let ganho = manaPorSegundo(e.atributos, segundo, ctx.balance);
+      if (e.descanso && !e.sono) {
+        const bonus = e.descanso.fracaoMana + ganho * (beneficio(e, estado.tick)?.mana ?? 0) / 100;
+        ganho += Math.floor(bonus);
+        e.descanso.fracaoMana = bonus % 1;
+      }
+      e.mana = Math.min(e.manaMax, e.mana + ganho);
+    }
     // D-071 (17/10/2026): o chefe se recupera após a retirada, nunca durante perseguição ou dano periódico.
     if (!vivo(e) || e.controlador !== 'ia' || e.arquetipo !== 'boss' || e.invocacao || e.hp >= e.hpMax) continue;
     const espera = ticksDe(ctx.balance.recursos.regenBossEsperaMs);

@@ -194,7 +194,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const [limiteSlots, resumos] = await Promise.all([persistencia.limiteDeSlots(conta), persistencia.listar(conta)]);
     const personagens = await Promise.all(resumos.filter(r => r.slot <= limiteSlots).map(async resumo => {
       const ficha = await coordenador.carregar(conta, resumo.slot);
-      if (ficha?.barraca) await coordenador.prepararAcampamentos();
+      if (ficha) await coordenador.prepararAcampamentos();
       if (ficha) coordenador.sincronizarAcampamentos(ficha, conta, resumo.slot, false);
       const e = ficha ? conferirPersonagem(ficha.personagem, ctxCertificacao, 'previa', 'previa')?.entidade : null;
       // 14/12/2026: os acampamentos e o estado de cada um, para a tela de escolha.

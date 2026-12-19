@@ -7,6 +7,7 @@ import { DT_MS } from '../core/loop';
 import { ticksRestantesDoEstudo } from '../progression/habilidades-personagem';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
+import { descreverEfeito } from './descrever';
 import { icone } from './icones';
 import { gravura } from './gravuras/icone';
 import { relogio } from './tempo';
@@ -25,7 +26,7 @@ export class BuffsPendentes {
 
   atualizar(e: Entidade | undefined, tick: number): void {
     if (!e) return;
-    const armados = e.buffsArmados.map((b) => ({ tipo: b.efeito.tipo, s: Math.max(0, Math.ceil(((b.ateTick - tick) * DT_MS) / 1000)) }));
+    const armados = e.buffsArmados.map((b) => ({ efeito: b.efeito, tipo: b.efeito.tipo, s: Math.max(0, Math.ceil(((b.ateTick - tick) * DT_MS) / 1000)) }));
     const estudo = e.bolsa?.estudo ?? null;
     const restante = estudo ? relogio(ticksRestantesDoEstudo(estudo) * DT_MS) : '';
     const chave = `${armados.map((a) => `${a.tipo}:${a.s}`).join(',')}|${e.refugio}|${estudo?.id ?? ''}:${restante}`;
@@ -38,7 +39,7 @@ export class BuffsPendentes {
       chip.className = 'chip-pendente armado';
       chip.style.setProperty('--cor', d.cor);
       chip.dataset.armado = a.tipo;
-      chip.title = t('hud.buffArmado', { s: a.s });
+      chip.title = descreverEfeito(a.efeito) + ' · ' + t('hud.buffArmado', { s: a.s });
       chip.setAttribute('role', 'img');
       chip.setAttribute('aria-label', t('hud.buffArmado', { s: a.s }));
       const s = document.createElement('span');

@@ -507,7 +507,7 @@ export interface Balance {
     acampamento: {
       lenhaPorNoite: number; duraMin: number; raioFogo: number; raioDescanso: number; noiteDesde: number; curaPctPorS: number;
       descansoMinS: number; marcaMin: number; bonusDanoPct: number; bonusMin: number; atraiChancePorMinPct: number;
-      atraiDistancia: [number, number]; /** D-217 (06/12/2026): a party no acampamento. */ party: { raioBase: number; raioPorBarraca: number; estudoDormindoPct: number; mesclaExpiraS: number };
+      atraiDistancia: [number, number]; /** D-217 (06/12/2026): a party no acampamento. */ party: { raioBase: number; raioPorBarraca: number; mesclaExpiraS: number };
       /** 14/12/2026: quantos selos (ou reforços) o totem inscreve de uma vez. */
       inscricaoMax: number;
     };

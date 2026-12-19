@@ -24,7 +24,7 @@ export interface EscolhaNoMapa {
  * D-205 (25/11/2026): a cartografia em pergaminho da entrega visual: papel, moldura, bússola num medalhão, rótulos
  * que não se sobrepõem, clique num marco para segui-lo e o índice dos pontos (`indice`) ao lado do mapa.
  */
-export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, acampamento?: { x: number; y: number }): HTMLCanvasElement {
+export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | null, idLocal: string, lugar: string, descobertas: readonly string[], orientacao?: OrientacaoMundo, escolha?: EscolhaNoMapa, andar?: (ponto: { x: number; y: number }) => void, indice?: HTMLElement, acampamentos: readonly import('./mundo-continuo-tela').PontoDeAcampamento[] = []): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.className = 'mapa-terreno'; c.width = 1000; c.height = 520; c.tabIndex = 0;
   c.setAttribute('aria-label', t('mundo.mapa.pontos'));
@@ -137,12 +137,9 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       g.strokeRect(b.x - 7, b.y - 7, 14, 14);
     }
     const marcos = [...destinos, ...(atual ? marcosDoEstado(atual).filter((x) => x.tipo !== 'masmorra') : [])];
-    if (acampamento && !marcos.some(m => m.tipo === 'acampamento' && m.x === acampamento.x && m.y === acampamento.y)) {
-      marcos.push({ tipo: 'acampamento', x: acampamento.x, y: acampamento.y, rotulo: t('mapa.marco.acampamento') });
-    }
-    const barracas = marcos.filter(m => m.tipo === 'acampamento').map(m => mapa.ponto(m.x, m.y));
+    const barracas = acampamentos.map(a => ({ ...mapa.ponto(a.x, a.y), a }));
     for (const p of barracas) ocupados.push({ x: p.x - 12, y: p.y - 25, largura: 24 });
-    for (const p of barracas) rotulo(t('mapa.marco.acampamento'), p.x, p.y - 22, '#164e80');
+    for (const p of barracas) rotulo([p.a.nomeParty, p.a.criador].filter(Boolean).join(' · ') || t('mapa.marco.acampamento'), p.x, p.y - 22, '#164e80');
     for (const m of marcos) {
       if (m.tipo === 'acampamento') continue;
       const p = mapa.ponto(m.x, m.y);
@@ -187,7 +184,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       g.strokeStyle = '#183d5e';
       g.lineWidth = 2;
       g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.y - 6); g.stroke();
-      desenharMarco(g, 'acampamento', p.x, p.y - 15, 24);
+      desenharMarco(g, 'acampamento', p.x, p.y - 15, 24, p.a.cor);
     }
     if (eu) {
       const p = mapa.ponto(eu.x, eu.y);
@@ -249,6 +246,11 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   };
   c.addEventListener('click', e => {
     const r = c.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * c.width, y = (e.clientY - r.top) / r.height * c.height;
+    for (const a of acampamentos) {
+      const pos = mapa.ponto(a.x, a.y);
+      if (a.abrir && Math.hypot(pos.x - x, pos.y - 15 - y) < 17) { a.abrir(); return; }
+    }
     const p = mapa.celula((e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height);
     marcar(p.x, p.y);
   });

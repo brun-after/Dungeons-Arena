@@ -116,9 +116,11 @@ function lerDaParty(c: Record<string, unknown>): Partial<NonNullable<Acampamento
   const texto = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80;
   const acessos = ehObjeto(c.acessos) ? Object.fromEntries(Object.entries(c.acessos).filter((e): e is [string, 'bau' | 'gestao'] => e[1] === 'bau' || e[1] === 'gestao')) : {};
   const cotas = ehObjeto(c.cotas) ? Object.fromEntries(Object.entries(c.cotas).flatMap(([quem, v]) => ehObjeto(v) ? [[quem, Object.fromEntries(Object.entries(v).flatMap(([k, n]) => inteiroNaoNegativo(n) > 0 ? [[k, inteiroNaoNegativo(n)]] : []))]] : [])) : {};
-  const barracas = (Array.isArray(c.barracas) ? c.barracas : []).flatMap((b) => ehObjeto(b) && texto(b.dono) && typeof b.nome === 'string' ? [{ dono: b.dono, nome: b.nome.slice(0, 40), dx: Math.max(-3, Math.min(3, Math.trunc(numero(b.dx)))), dy: Math.max(-3, Math.min(3, Math.trunc(numero(b.dy)))) }] : []);
+  const barracas = (Array.isArray(c.barracas) ? c.barracas : []).flatMap((b) => ehObjeto(b) && texto(b.dono) && typeof b.nome === 'string' ? [{ dono: b.dono, nome: b.nome.slice(0, 40), dx: Math.max(-8, Math.min(8, Math.trunc(numero(b.dx)))), dy: Math.max(-8, Math.min(8, Math.trunc(numero(b.dy)))) }] : []);
   const mesclados = (Array.isArray(c.mesclados) ? c.mesclados : []).filter(texto);
-  return { acessos, cotas, barracas, mesclados };
+  const contas = ehObjeto(c.contas) ? Object.fromEntries(Object.entries(c.contas)
+    .filter((e): e is [string, string] => texto(e[1]) && !!acessos[e[0]])) : {};
+  return { acessos, cotas, barracas, mesclados, contas, ...(texto(c.nomeParty) && { nomeParty: c.nomeParty }) };
 }
 
 /** Marco 44 (D-178): o acampamento guardado (o que vier torto some; a caixa segue as regras do banco). */

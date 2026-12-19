@@ -1,5 +1,6 @@
-// 17/12/2026. O protocolo usa o UUID do personagem, nunca a conta ou o slot.
+// 17/12/2026. O protocolo usa um identificador social público, nunca a conta ou o slot.
 export interface Pessoa {
+  personagemId?: string;
   id: string;
   nome: string;
 }
@@ -15,6 +16,7 @@ export interface VinculosVistos {
   recebidos: Pessoa[];
   enviados: Pessoa[];
   convites: { id: string; nome: string; lider: string }[];
+  guildasAnteriores?: { id: string; nome: string }[];
   guilda: { id: string; nome: string; lider: string; membros: Contato[]; convidados: Pessoa[] } | null;
 }
 
@@ -22,7 +24,7 @@ export type AcaoVinculos =
   | { a: 'vinculos'; op: 'consultar' | 'sair' }
   | { a: 'vinculos'; op: 'criar'; nome: string }
   | { a: 'vinculos'; op: 'pedir' | 'convidar'; nome: string; id?: string }
-  | { a: 'vinculos'; op: 'aceitar' | 'recusar' | 'cancelar' | 'remover' | 'entrar' | 'ignorar' | 'revogar' | 'expulsar' | 'transferir'; id: string };
+  | { a: 'vinculos'; op: 'aceitar' | 'recusar' | 'cancelar' | 'remover' | 'entrar' | 'ignorar' | 'revogar' | 'expulsar' | 'transferir' | 'selecionarGuilda'; id: string };
 
 export type RecusaSocial =
   | 'nome_guilda' | 'nome_ocupado' | 'nao_lider_guilda' | 'ja_na_guilda' | 'sem_guilda'
@@ -41,7 +43,7 @@ export function lerVinculos(v: Record<string, unknown>): AcaoVinculos | null {
   }
   switch (op) {
     case 'aceitar': case 'recusar': case 'cancelar': case 'remover':
-    case 'entrar': case 'ignorar': case 'revogar': case 'expulsar': case 'transferir':
+    case 'entrar': case 'ignorar': case 'revogar': case 'expulsar': case 'transferir': case 'selecionarGuilda':
       return id ? { a: 'vinculos', op, id } : null;
     default: return null;
   }

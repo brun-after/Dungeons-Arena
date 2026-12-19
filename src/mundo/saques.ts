@@ -154,7 +154,8 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     }
   }
   fogo.nivelFogueira = a.nivelFogueira ?? fogo.nivelFogueira ?? 1;
-  const raio = fogoAceso(fogo, estado.tick) ? ALCANCE_DA_FOGUEIRA : 6;
+  const limite = raioDoAcampamento(a, ctx.balance.mundo.acampamento.party);
+  const raio = Math.max(limite + 1, fogoAceso(fogo, estado.tick) ? ALCANCE_DA_FOGUEIRA : 6);
   for (const e of estado.entidades) {
     if (!vivo(e) || e.invocacao || e.criatura?.donoId) continue;
     const jogador = e.controlador !== 'ia';
@@ -167,6 +168,7 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     const elemento = selo && SELOS[selo.tipo].elemento;
     if (d <= 6 && selo && elemento) {
       if (SELOS[selo.tipo].modo === 'ataque') {
+        fogo.ataqueRunicoTick = estado.tick;
         atacarPeloSelo(estado, ctx, fogo, e, elemento, saida);
         if (!e.hp) continue;
       } else if (elemento !== 'sagrado' && elemento !== 'trevas' && elemento !== 'raio') {
@@ -180,9 +182,9 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
       }
     }
     if (jogador || recuaDaFogueira(e, fogo, estado.tick)) continue;
-    if (d <= 4 && atingirDefesa(a, selo, e.nivel, false, agora)) {
+    if (d <= limite + 1 && atingirDefesa(a, selo, e.nivel, false, agora)) {
       fogo.impactoRunicoTick = estado.tick;
-      const borda = Math.min(3, d * 0.85) / Math.max(d, 0.01);
+      const borda = Math.min(limite, d * 0.95) / Math.max(d, 0.01);
       saida.push({ t: 'investidaNoEscudo', tick: estado.tick, fonteId: e.id,
         x: fogo.x + (e.px - fogo.x) * borda, y: fogo.y + (e.py - fogo.y) * borda, ...(elemento && { elemento }) });
       e.caminho = [];
@@ -201,5 +203,5 @@ export function defenderAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
     else if (d > 2 && (temSaque || fogoAceso(fogo, estado.tick) || selo || a.circulo) && !e.ia?.alvoId && !e.caminho.length) planejarCaminho(e, fogo, ctx, estado.tick, []);
 
   }
-  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: raioDoAcampamento(a, ctx.balance.mundo.acampamento.party), ...(aliados.length && { aliados: [...aliados] }) };
+  fogo.protecao = { grupo: grupoDoDono === undefined ? estado.entidades.find(e => e.bolsa?.personagemId === donoDoAcampamento(fogo))?.grupo ?? null : grupoDoDono, circulo: (a.circulo ?? 0) > 0, selos: atual && atual.vida > 0 ? [atual.tipo] : [], raio: limite, ...(aliados.length && { aliados: [...aliados] }) };
 }

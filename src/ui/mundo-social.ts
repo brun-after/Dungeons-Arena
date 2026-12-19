@@ -115,7 +115,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
       nome.title = m.nome;
       const detalhes = t('social.detalhes', { classe, nivel: m.nivel, lugar: nomeDoLugar(m.lugar) });
       li.append(nome, paragrafo(m.lider ? t('social.lider') + ' · ' + detalhes : detalhes, 'detalhes-social'));
-      const acoes = !m.eu && m.personagemId ? contatos.atalhos({ nome: m.nome, id: m.personagemId }, true, true) : [];
+      const acoes = !m.eu && m.personagemId ? contatos.atalhos({ nome: m.nome, id: m.socialId ?? m.personagemId }, !!m.lugar, true) : [];
       const aqui = o.estado()?.entidades.some(e => e.nome === m.nome && e.controlador !== 'ia');
       if (o.seguir && !m.eu && aqui) {
         const seguindo = o.seguindo?.() === m.nome;

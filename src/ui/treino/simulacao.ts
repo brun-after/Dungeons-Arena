@@ -1,3 +1,8 @@
+import { defenderAcampamento } from '../../mundo/saques';
+import { diaDoCiclo } from '../../mundo/ciclo';
+import { SELOS, VIDA_DO_SELO, type Selo } from '../../mundo/selos';
+import { novoObjeto } from '../../world/objeto-novo';
+import { ticksDe } from '../../core/tempo';
 import type { ContextoSimulacao } from '../../core/contexto';
 import { modoPorId } from '../../core/conteudo';
 import { criarEstado } from '../../core/estado';
@@ -13,6 +18,7 @@ import { carregarFase } from '../../world/fase';
 
 export interface Demonstracao {
   id: string;
+  selo?: { tipo: Selo; grau: number };
   jogador: Entidade;
   criatura?: { preset: PresetInimigo; nivel: number };
 }
@@ -24,7 +30,7 @@ export function contextoTreino({ balance, conteudo }: ContextoSimulacao): Contex
 }
 
 /** Um combate descartável. Não usa o estado, o relógio, os comandos nem o barramento da partida. */
-export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura }: Demonstracao) {
+export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo }: Demonstracao) {
   const estado = criarEstado({ semente: 8, faseId: ctx.fase.id });
   const classe = ctx.conteudo.classes.get(jogador.classeId ?? jogador.bolsa?.classeId ?? '');
   const boneco = ctx.conteudo.presets.get('espantalho');
@@ -48,6 +54,38 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura }:
   autor.autoAtaque = false;
   autor.hpMax = autor.manaMax = autor.mana = 10000;
   autor.hp = 7500;
+  if (selo) {
+    const { tipo, grau } = selo;
+    const def = SELOS[tipo];
+    const alvo = criarInimigo(boneco, 'alvo', 8, 6, ctx.balance, { nivel: def.nivel });
+    alvo.hpMax = alvo.hp = 200;
+    autor.hpMax = 200;
+    autor.hp = 100;
+    if (autor.bolsa) autor.bolsa.personagemId = autor.id;
+    estado.entidades.push(autor, alvo);
+    const fogo = novoObjeto('treino', 'fogueira', 4, 6, { ref: 'acampamento:autor', protecao: { circulo: false, selos: [tipo] } });
+    estado.objetos.push(fogo, novoObjeto('tenda', 'barraca_acampamento', 3, 4, { ref: fogo.ref ?? '' }));
+    const protecao = { tipo, vida: VIDA_DO_SELO + grau, inicio: 0, ate: 60000 };
+    const camp = { regiao: ctx.fase.id, x: 4, y: 6, ateMs: 60000, acesoAteMs: 0, caixa: { itens: [], ouro: 0 },
+      selos: [protecao], dia: diaDoCiclo(0, ctx.balance.mundo.ciclo), circulo: 0, grau };
+    const treino = { ...ctx, modo: { ...ctx.modo, acampamento: true } };
+    const eventos: EventoSimulacao[] = [];
+    const emSi = tipo === 'santuario' || tipo === 'eclipse';
+    function avancar(ms: number, emitir: (e: EventoSimulacao) => void) {
+      while (estado.tick < Math.round(ms / DT_MS)) {
+        if (estado.tick % ticksDe(1000) === ticksDe(400)) {
+          defenderAcampamento(estado, treino, fogo, camp, estado.tick * DT_MS, eventos);
+          if (tipo === 'tempestade') iniciarAcao(estado, treino, autor, 'bola_de_fogo', alvo.id, eventos);
+        }
+        simular(estado, treino, [], eventos, DT_MS, true);
+        for (const ev of eventos) emitir(ev);
+        eventos.length = 0;
+      }
+      return { campos: [], circulos: [], solos: [], emArea: true, emSi, impacto: ms >= 400, recusada: false,
+        efeitos: (emSi ? autor : alvo).efeitos.filter(f => f.ateTick > estado.tick), acabou: ms >= 5200 };
+    }
+    return { autor, alvo, estado, h: { id, nome: def.nome }, avancar, protecao };
+  }
   const h = habilidadeDoAtor(ctx, autor, id, 0);
   if (!h || h.passiva) throw new Error('Esta habilidade não tem um lançamento ativo.');
   const alcance = h.tipoArea === 'ao_redor' ? h.raioArea : h.alcanceCelulas;

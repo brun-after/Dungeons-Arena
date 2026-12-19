@@ -16,6 +16,7 @@ import { versaoDoConteudo } from '../../src/arena/protocolo';
 import type { Celula } from '../../src/core/comandos';
 import { conteudoOficial, type Conteudo } from '../../src/core/conteudo';
 import { simularAusencia } from '../../src/mundo/saques';
+import { acampamentosDaConta } from '../../src/mundo/painel-acampamentos';
 import { acampamentosValidos } from '../../src/mundo/acampamento-sala';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { ehObjeto } from '../../src/core/validar';
@@ -37,6 +38,7 @@ import { DT_MS } from '../../src/core/loop';
 import { MercadoEmMemoria, type LojaDoMercado } from '../mercado-mundo';
 import { registrarLog } from '../metricas';
 import { atenderMercado, atenderSocial, publicarGrupo } from '../mundo-servicos';
+import { contaSocial } from '../conta-social';
 import { VinculosMundo } from '../vinculos-mundo';
 import { slotPermitido, slotValido, type PersistenciaMundo } from '../persistencia-mundo';
 import { SalaColyseusBase, type MetadataDaSala } from './sala-base';
@@ -154,13 +156,15 @@ export class CoordenadorDoMundo {
   }
 
   hostDaBarraca(ficha: FichaDoMundo, conta: string, slot: number) {
+    const acessiveis = acampamentosDaConta(this.acampados, ficha.personagem.bolsa.personagemId, conta, contaSocial(conta), this.horaDoMundo());
+    const base = { ficha, jogador: ficha.personagem.nome, acessiveis };
     const b = ficha.barraca;
     const host = b && this.acampados.get(b.dono);
-    if (!b || !host) return;
+    if (!b || !host) return base;
     const proprietario = separar(host.identidade).conta;
     if (proprietario !== conta && (this.grupos.grupoDe(host.identidade)?.id !== b.grupo ||
-      this.grupos.grupoDe(conta + '#' + String(slot))?.id !== b.grupo)) return;
-    return { ficha: host.ficha, jogador: this.codigoDoJogador(proprietario) };
+      this.grupos.grupoDe(conta + '#' + String(slot))?.id !== b.grupo)) return base;
+    return { ficha: host.ficha, jogador: host.ficha.personagem.nome, acessiveis };
   }
 
   readonly acampados = new Map<string, import('../../src/mundo/sala-mundo').RegistroDeAcampamentos>();
@@ -306,7 +310,7 @@ export class CoordenadorDoMundo {
     this.reino = reinoDoMundo(conteudo);
     this.continuo = modoPorId(conteudo, MODO_MUNDO).continuo === true || process.env.MUNDO_CONTINUO === '1';
     const g = BALANCE_PADRAO.mundo.grupo;
-    this.grupos = new GruposDoMundo(g.max, g.conviteS * 1000);
+    this.grupos = new GruposDoMundo(g.max, g.conviteS * 1000, randomUUID);
     this.vinculos = new VinculosMundo(persistencia, (id, aviso) => this.entregarA(id, aviso));
   }
 
@@ -314,11 +318,18 @@ export class CoordenadorDoMundo {
   registrarPerfil(identidade: string, ficha: FichaDoMundo, lugar: string): void {
     const p = ficha.personagem;
     this.perfis.set(identidade, { personagemId: p.bolsa.personagemId, nome: p.nome, classeId: p.bolsa.classeId, nivel: p.nivel });
-    this.vinculos.entrou(identidade, { id: p.bolsa.personagemId, nome: p.nome });
+    this.vinculos.entrou(identidade, { id: p.bolsa.personagemId, nome: p.nome }, contaSocial(separar(identidade).conta));
+    const anterior = this.grupos.ativar(identidade);
+    if (anterior && anterior !== identidade) {
+      this.definirGrupoDe(anterior, null);
+      if (!this.online.has(anterior)) this.perfis.delete(anterior);
+    }
     this.lugares.set(identidade, lugar);
     const grupo = this.grupos.grupoDe(identidade);
     if (grupo) publicarGrupo(this, grupo);
   }
+
+  socialId(identidade: string) { return contaSocial(separar(identidade).conta); }
 
   perfil(identidade: string): Perfil | undefined {
     return this.perfis.get(identidade);
@@ -346,12 +357,13 @@ export class CoordenadorDoMundo {
     if (!this.online.has(identidade)) return undefined;
     const membros = this.grupos.grupoDe(identidade)?.membros ?? [identidade];
     let soma = 0;
-    for (const membro of membros) {
+    const presentes = membros.filter(id => this.online.has(id));
+    for (const membro of presentes) {
       const nivel = this.salaDe(membro)?.nivelAtual?.(membro) ?? this.perfil(membro)?.nivel;
       if (nivel === undefined) return undefined;
       soma += nivel;
     }
-    return soma / membros.length;
+    return presentes.length ? soma / presentes.length : undefined;
   }
 
   entregarA(identidade: string, aviso: AvisoDoMundo): boolean {
@@ -397,13 +409,14 @@ export class CoordenadorDoMundo {
     });
   }
 
-  /** Saiu do jogo de vez (não é troca de sala): sai do grupo, e os outros ficam sabendo. */
+  /** Saiu do jogo de vez (não é troca de sala): mantém a vaga da conta na party. */
   saiuDoJogo(identidade: string): void {
     this.vinculos.saiu(identidade);
+    this.grupos.desconectar(identidade);
     this.ultimaVisaoParty.delete(identidade);
-    const r = this.grupos.sair(identidade);
-    if (r) publicarGrupo(this, r.desfeito ? null : r.grupo, r.desfeito ? r.grupo.membros : []);
-    this.perfis.delete(identidade);
+    const grupo = this.grupos.grupoDe(identidade);
+    if (grupo) publicarGrupo(this, grupo);
+    else this.perfis.delete(identidade);
     this.lugares.delete(identidade);
   }
 
@@ -568,6 +581,8 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       codigoDoJogador: (conta: string) => this.coordenador.codigoDoJogador(conta),
       acampados: this.coordenador.acampados,
       nivelDoAcampamento: (identidade: string) => this.coordenador.nivelDoAcampamento(identidade),
+      contaSocial,
+      nomeDaParty: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.nome,
       grupoDoAcampado: (identidade: string) => this.coordenador.grupos.grupoDe(identidade)?.id ?? null,
       gravarAcampamentosAusentes: (r: import('../../src/mundo/sala-mundo').RegistroDeAcampamentos) => {
         void this.coordenador.gravarAcampamentosAusentes(r).catch(() => { registrarLog('mundo_gravacao_falhou', { motivo: 'acampamento' }); });

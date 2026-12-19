@@ -38,10 +38,11 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
     const camera = new Camera(criarProjecao('iso', ctx.fase.largura, ctx.fase.altura), lerPreferencias().camera, false);
     const projecao = () => camera.projecaoAtual;
     palco.definirMatrizPlano(projecao().matriz);
+    let mostraSelo = false;
     const ajustar = () => {
       camera.definirVista({ largura: palco.largura(), altura: palco.altura() });
-      camera.zoom = 1.54;
-      camera.centralizar({ x: 4.58, y: 5.35 });
+      camera.zoom = mostraSelo ? 1.16 : 1.54;
+      camera.centralizar(mostraSelo ? { x: 3.95, y: 4.9 } : { x: 4.58, y: 5.35 });
     };
     ajustar();
     palco.aoRedimensionar(ajustar);
@@ -99,6 +100,8 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
       return info;
     }
     async function selecionar(pedido: Demonstracao) {
+      mostraSelo = !!pedido.selo;
+      ajustar();
       recolher();
       const versao = geracao;
       preferencias();

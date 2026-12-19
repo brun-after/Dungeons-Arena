@@ -1,3 +1,4 @@
+import { beneficio } from './descanso';
 // Habilidades do personagem (D-057, D-059). Marco 14 (14/10/2026). Tudo chega por comando (§3.3).
 // Marco 24 (24/10/2026, D-094): as skills de classe não gastam ponto (sobem com o nível; o livro de classe ensina na
 // hora) e as gerais pedem o livro (que libera) e um ponto; as teclas 1–2 são de classe e as 3–6, gerais
@@ -264,6 +265,7 @@ export function acelerarEstudo(e: Entidade, _ctx: ContextoSimulacao, tick: numbe
   return false;
 }
 
+const SEGUNDO = ticksDe(1000);
 export const velocidadeDoEstudo = (estudo: NonNullable<Entidade['bolsa']>['estudo']): number => (estudo?.velocidade12 ?? 12) / 12;
 export const ticksRestantesDoEstudo = (estudo: NonNullable<Entidade['bolsa']>['estudo']): number => estudo ? Math.ceil((estudo.restanteTicks * 12 - (estudo.fracao12 ?? 0)) / (estudo.velocidade12 ?? 12)) : 0;
 
@@ -285,6 +287,9 @@ export function avancarEstudos(estado: EstadoJogo, ctx: ContextoSimulacao, saida
   for (const e of estado.entidades) {
     const estudo = e.bolsa?.estudo;
     if (!estudo) continue;
+    if ((e.sono || e.descanso) && (estado.tick + 1) % SEGUNDO === 0) {
+      acelerarEstudoPor(e, SEGUNDO, beneficio(e, estado.tick)?.estudo ?? 0);
+    }
     const progresso = (estudo.fracao12 ?? 0) + (estudo.velocidade12 ?? 12);
     estudo.restanteTicks -= Math.floor(progresso / 12);
     estudo.fracao12 = progresso % 12;
