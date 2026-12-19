@@ -3891,6 +3891,14 @@ dialog.mochila[open] { display: flex; flex-direction: column; }
 
 /* Marco 39 (12/11/2026, D-147): o radar do pentagrama de estilos na ficha. */
 .painel-estilos { margin-top: 10px; }
+.trilha-subclasse { margin: 5px 0 10px; padding-left: 8px; border-left: 2px solid #9c8555; }
+.trilha-subclasse summary { color: #f3cc84; cursor: pointer; font-size: .88em; }
+.trilha-subclasse p { margin: 5px 0; line-height: 1.4; }
+.via-atual, .via-ativa { color: #93e7cf; }
+.via-ativa { font-size: .88em; }
+.chip-estilo { font-size: 11px; padding: 2px 6px; border-radius: 5px; color: #ffe1ad; background: #252031e6; white-space: nowrap; }
+.chip-estilo[data-cheio='true'] { color: #17252a; background: #93e7cf; }
+
 .radar-estilos { display: block; width: min(100%, 300px); margin: 4px auto; overflow: visible; }
 .radar-grade { fill: none; stroke: var(--borda, #444); stroke-width: 0.6; opacity: 0.6; }
 .radar-borda { fill: none; stroke: var(--texto-suave, #999); stroke-width: 1; }

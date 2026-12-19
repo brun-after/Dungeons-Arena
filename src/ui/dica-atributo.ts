@@ -13,6 +13,7 @@ import {
   descontoNaLojaPct,
   perfilDestreza,
   raioDeRevelar,
+  reducaoConjuracaoPct,
   reducaoEstudoPct,
   reducaoRecargaBasicoPct,
   tenacidadeDaVontadePct,
@@ -65,6 +66,7 @@ function linhasProprias(nome: NomeAtributo, a: Atributos, ctx: ContextoSimulacao
       return [t('dica.constituicao.1', { hp: hpMax }), t('dica.constituicao.2', { vida: vidaPorCelula(a, b) })];
     case 'inteligencia':
       return [
+        t('dica.inteligencia.conjuracao', { pct: fmt(reducaoConjuracaoPct(a), 1), ult: fmt(reducaoConjuracaoPct(a, true), 1) }),
         t('dica.inteligencia.3', { pct: fmt(reducaoEstudoPct(a, b), 0) }),
         ...(j.bolsa?.classeId === 'necromante' ? [t('dica.inteligencia.mortos')] : []),
       ];

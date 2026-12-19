@@ -83,6 +83,7 @@ export function lancarProjetil(
       dirY,
       restante: Math.max(distancia, carregado?.alcance ?? 0) + FOLGA,
       velocidade: hab.velocidadeProjetil,
+      ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
       bonusAtributo: fonte.bonusAtributo,
       carisma: fonte.carisma,
       multRolagem: fonte.multRolagem,
@@ -226,6 +227,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         const fonte: FonteDeDano = {
           id: p.donoId,
           equipe: dono?.equipe ?? p.equipeDono,
+          ...(p.poderesEstilo && { poderesEstilo: p.poderesEstilo }),
           bonusAtributo: p.bonusAtributo,
           carisma: p.carisma,
           multRolagem: p.multRolagem,

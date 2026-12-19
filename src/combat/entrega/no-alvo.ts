@@ -132,6 +132,7 @@ export function deixarNoChao(estado: EstadoJogo, ctx: ContextoSimulacao, hab: Ha
       id: novoId(estado), acaoId, donoId: dono.id, equipeDono: dono.equipe, chave: hab.chave, habilidadeId: hab.id,
       x: Math.round(c.x), y: Math.round(c.y), dirX: 0, dirY: 0, raio: def.raio, pulsosRestantes: def.pulsos, pulsados: 0,
       proximoTick: estado.tick + ticksDe(def.atrasoMs), saltos: 0, entrega: tipo,
+      ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
       bonusAtributo: fonte.bonusAtributo, carisma: fonte.carisma, multRolagem: fonte.multRolagem, potencia: fonte.potencia,
       multDano: fonte.multDano, multCura: fonte.multCura, ...(fonte.d20Minimo ? { d20Minimo: fonte.d20Minimo } : {}),
     }, saida);

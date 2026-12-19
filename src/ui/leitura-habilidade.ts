@@ -1,4 +1,5 @@
 import { TATICAS } from '../combat/taticas-comuns';
+import { tempoDePreparo } from '../combat/preparo';
 import { custoDaHabilidade } from '../combat/acao';
 import type { Habilidade } from '../combat/habilidades';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -57,7 +58,8 @@ export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, 
   if (nivel === 1) {
     const area = elemento('section','forma-skill');
     const linhas = elemento('div','');
-    linhas.append(elemento('strong','',forma), elemento('p','',h.conjuracaoMs ? 'Lançamento em ' + segundos(h.conjuracaoMs) + ' s' : 'Lançamento imediato'));
+    const preparo = tempoDePreparo(ctx, j, h);
+    linhas.append(elemento('strong','',forma), elemento('p','',preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
     for (const e of h.efeitos) linhas.append(elemento('p','',descreverEfeito(e)));
     if (!h.fenomeno) {
       area.append(esquema(h));
