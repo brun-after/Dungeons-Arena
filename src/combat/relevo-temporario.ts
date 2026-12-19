@@ -36,10 +36,12 @@ export function erguerRelevo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
 }
 
 export function moldarTerra(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, habilidadeId: string, acaoId: number, centro: Celula, raio = 1): void {
-  // A proteção própria deixa espaço para o conjurador sair do centro.
-  const minimo = ator.x === centro.x && ator.y === centro.y ? 2 : 1;
-  const r = Math.min(3, Math.max(minimo, Math.round(raio)));
-  const pontos = [{ x: centro.x - r, y: centro.y }, { x: centro.x + r, y: centro.y },
-    { x: centro.x, y: centro.y - r }, { x: centro.x, y: centro.y + r }];
+  // Eleva as laterais do impacto, mantendo o caminho entre o atacante e o alvo livre.
+  // Quando a técnica é centrada no corpo, ficam duas saídas no eixo horizontal.
+  const dx = Math.sign(centro.x - ator.x);
+  const dy = Math.sign(centro.y - ator.y);
+  const r = Math.min(3, Math.max(1, Math.round(raio)));
+  const x = dy * r, y = (dx || (dy ? 0 : 1)) * r;
+  const pontos = [{ x: centro.x - x, y: centro.y + y }, { x: centro.x + x, y: centro.y - y }];
   erguerRelevo(estado, ctx, ator, habilidadeId, acaoId, pontos);
 }

@@ -90,14 +90,18 @@ describe('cenário elemental', () => {
 
   it('a terra impede passagem e disparos por 3 s, preservando a célula ocupada', () => {
     const { estado, ctx, ator } = montar();
-    const destino = { x: 7, y: 4 };
-    expect(tiroLivre(estado, ctx, ator, destino)).toBe(true);
+    const origem = { x: 4, y: 2 }, destino = { x: 4, y: 6 };
+    const caminho = () => tiroLivre(estado, ctx, origem, destino);
+    expect(caminho()).toBe(true);
     moldarTerra(estado, ctx, ator, 'pedregulho', 17, { x: 4, y: 4 });
-    expect(muralhaEm(estado, 3, 4)).toBeTruthy();
-    expect(muralhaEm(estado, 5, 4)).toBeFalsy();
-    expect(tiroLivre(estado, ctx, ator, destino)).toBe(false);
+    expect(muralhaEm(estado, 4, 3)).toBeTruthy();
+    expect(muralhaEm(estado, 4, 5)).toBeTruthy();
+    expect(caminho()).toBe(false);
+    expect(tiroLivre(estado, ctx, ator, { x: 5, y: 4 })).toBe(true);
+    moldarTerra(estado, ctx, ator, 'forma_urso', 18, ator);
+    expect(muralhaEm(estado, 2, 5)).toBeFalsy(); // O segundo jogador já está nesta célula.
     estado.tick += ticksDe(3000);
-    expect(tiroLivre(estado, ctx, ator, destino)).toBe(true);
+    expect(caminho()).toBe(true);
   });
 });
 
