@@ -1,3 +1,4 @@
+import { moldarTerra } from './relevo-temporario';
 import { muralhaEm } from './tatica';
 import { marcarTrajeto } from '../entities/criaturas/trilhas';
 // Projéteis (§2.7, etapa 4): ação pendente da simulação. Seguem em linha reta a partir do
@@ -26,7 +27,7 @@ import { aplicarImpacto } from './golpe';
 import type { Habilidade } from './habilidades';
 import { quantidadeDeSaltos, saltar } from './saltos';
 import { aoAcertarTiroCheio, aoFimDoTiroCheio, noCaminhoDoTiroCheio } from './sintonia-arqueiro';
-import { quebrar, quebraQuem, quebravelEm } from './quebraveis';
+import { elementoDoCenario, quebrar, quebraQuem, quebravelEm, restaurarEm } from './quebraveis';
 import { aindaNoAr, aoAcertarVariacao, aoChegarNaMao, guiar, iniciarVolta, naParede, orbitar, prepararVariacao } from './projeteis-variacoes';
 import { aoPararOTiroCarregado, cacadaEmCadeia } from './marcos-arqueiro';
 import { alvoDoPortador } from './entrega/portador';
@@ -60,6 +61,7 @@ export function lancarProjetil(
   const dirY = distancia > 0 ? dy / distancia : 0;
   const quantidade = multiplos?.quantidade ?? 1;
   const criados: Projetil[] = [];
+  const elemento = hab.runa ?? hab.elemento;
   for (let i = 0; i < quantidade; i++) {
     // O leque abre simétrico; a salva e a imagem saem em sequência, cada uma `recuo` células depois da anterior.
     const graus = quantidade > 1 && multiplos ? -multiplos.aberturaGraus / 2 + (multiplos.aberturaGraus * i) / (quantidade - 1) : 0;
@@ -69,6 +71,7 @@ export function lancarProjetil(
       ...(hab.saltosExtrasCombo ? { saltosExtrasCombo: hab.saltosExtrasCombo } : {}),
       id: novoId(estado),
       acaoId,
+      ...(elemento && elemento !== 'fisico' && { elementoCenario: elemento }),
       donoId: ator.id,
       equipeDono: ator.equipe,
       habilidadeId: hab.id,
@@ -116,12 +119,13 @@ function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, c
 /** O quebrável na célula do projétil, fora da célula de quem atirou (quem atira de cima de um barril). */
 function quebrouNoCaminho(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, cx: number, cy: number, saida: EventoSimulacao[]): boolean {
   const dono = buscarEntidade(estado, p.donoId);
+  if (dono && p.elementoCenario === 'sagrado' && restaurarEm(estado, cx, cy)) return true;
   const o = quebravelEm(estado, cx, cy, ctx, dono);
   if (!o) return false;
   if (!dono || !quebraQuem(estado, dono)) return false;
   const daqui = celulaOcupada(dono);
   if (daqui.x === cx && daqui.y === cy) return false;
-  quebrar(estado, ctx, o, dono.id, saida);
+  quebrar(estado, ctx, o, dono.id, saida, p.elementoCenario);
   return true;
 }
 
@@ -153,6 +157,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
     // 29/11/2026: o tiro de uma emissão da fusão anda e impacta pela forma dela, não pela principal da skill.
     const hab = comSaltos && p.entrega ? { ...comSaltos, entrega: p.entrega } : comSaltos;
     // Marco 27 (D-126): a variação vale só para quem nasceu com ela (o estilhaço é um projétil simples).
+    const elemento = hab && elementoDoCenario(ctx, hab);
+    if (elemento && elemento !== 'fisico') p.elementoCenario ??= elemento;
     const variacao = p.var ? hab?.variacao : undefined;
     // Marco 27 (D-126): a flecha da salva que ainda espera na mão fica onde está.
     if ((p.var?.esperaAte ?? 0) > estado.tick) {
@@ -278,6 +284,10 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       }
       distancia -= passo;
       ultimoPasso = passo;
+    }
+    if (fim && p.elementoCenario === 'terra' && !interceptacao) {
+      const dono = buscarEntidade(estado, p.donoId);
+      if (dono) moldarTerra(estado, ctx, dono, p.habilidadeId, p.acaoId, { x: Math.round(p.x), y: Math.round(p.y) });
     }
     if (fim) saida.push({ t: 'projetilFim', tick: estado.tick, projetilId: p.id, motivo: fim, ...interceptacao });
     else restantes.push(p);

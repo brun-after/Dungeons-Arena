@@ -24,7 +24,7 @@ export const GESTOS_DO_VENTO: Readonly<Record<string, Gesto>> = {
   /** Vertigem: o ar gira em volta da cabeça exposta e o olho roda junto. */
   vertigem: (c, g) => { orbitar(c, () => acima(g.em, 1), 'corte', AR, { n: 3, raio: 0.4, ms: 700, voltas: 3, tamanho: 0.5, aditivo: true, tangente: true }); tween(c, { textura: 'olho', de: acima(g.em, 1), s: [0.8, 0.8], a: [1, 0], rot: [0, 6], cor: K.psiquico, aditivo: true, ms: 700 }); },
   /** Tempestade de areia: a terra sobe com o vento numa parede de poeira que cobre o alvo. */
-  tempestade_de_areia: (c, g) => { soltar(c, g.em, [poeira(16, { cor: 0xd8b878, raio: 22 })], K.terra); orbitar(c, () => g.em, 'rocha', 0xb89868, { n: 4, raio: 0.8, ms: 600, voltas: 1.5, tamanho: 0.35 }); },
+  tempestade_de_areia: (c, g) => { soltar(c, g.em, [poeira(16, { cor: 0xd8b878, raio: 22 })], K.terra); c.marca('rachadura', g.em.x, g.em.y, 0x594136, 1.4, 1200); },
   /** Vento fúnebre: as almas uivam no vento e passam pelo alvo marcado. */
   vento_funebre: (c, g) => { for (const lado of [-1, 1]) tween(c, { textura: 'alma', de: { x: g.em.x - lado * 1.2, y: g.em.y - 0.6 }, para: { x: g.em.x + lado * 1.2, y: g.em.y - 0.8 }, s: [0.6, 0.9], a: [0.9, 0], cor: 0xb8a0e0, aditivo: true, ms: 560, curva: sai }); ondaDeChoque(c, g.em, K.trevas, 1.1, 400); },
   /** Brisa sagrada: o ar acalma e o arrasto se desfaz em cintilar. */

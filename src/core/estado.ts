@@ -21,6 +21,7 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  elementoCenario?: Elemento;
   /** Uma faísca do Tiçãozinho só reforça o primeiro aliado atravessado. */
   acendeu?: boolean;
   /** A agulha só corrige a direção durante a primeira metade do voo. */
@@ -128,6 +129,11 @@ export type TipoObjeto =
  * tick (§3.6): verifica, consome e transfere sem pausa entre os passos.
  */
 export interface ObjetoNoMundo {
+  reacao?: Elemento;
+  reconstruirEm?: number;
+  destrocos?: number;
+  /** Até dois saltos elétricos, em coordenadas do mundo. */
+  arcos?: readonly { x: number; y: number }[];
   biomaColeta?: string;
   nivelFogueira?: number;
   impactoRunicoTick?: number;
@@ -312,6 +318,7 @@ export interface RespawnPendente {
 }
 
 export interface EstadoJogo {
+  telecineses?: import('../combat/telecinese').Telecinese[];
   camposTaticos?: CampoTatico[];
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado do Necromante e a runa do Mago (combat/solos.ts). */
   solos?: Solo[];
@@ -406,6 +413,9 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
     ...(estado.circulos ? { circulos: estado.circulos.map(clonarCirculo) } : {}),
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
+    ...(estado.telecineses && { telecineses: estado.telecineses.map(t => ({
+      ...t, mira: { ...t.mira }, atingidos: [...t.atingidos], fonte: { ...t.fonte }, origens: t.origens.map(o => ({ ...o })),
+    })) }),
     ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, ...(c.doses && { doses: { ...c.doses } }), efeito: copiaEfeito(c.efeito) })) } : {}),
     versao: estado.versao,
     faseId: estado.faseId,

@@ -1,3 +1,4 @@
+import { moldarTerra } from './relevo-temporario';
 // O solo amaldiçoado (marco 27, 29/10/2026, D-126): o básico do Necromante é uma área sob o alvo que pulsa algumas
 // vezes e some, sem projétil. A runa do Códice das runas é o mesmo solo, com um pulso só e um atraso. Cada cajado muda
 // o solo pela variação (`variacao.solo`): cresce, salta, sai em meia-lua, enraíza, solta uma alma, drena, persegue,
@@ -18,7 +19,7 @@ import { aplicarEfeito } from './efeitos';
 import { celulaOcupada, chebyshev } from './geometria';
 import { aplicarImpacto } from './golpe';
 import type { Habilidade } from './habilidades';
-import { quebrarEm } from './quebraveis';
+import { elementoDoCenario, quebrarEm } from './quebraveis';
 import { construirEfeito } from './registro-efeitos';
 import type { SoloDaVariacao } from './variacoes';
 
@@ -162,7 +163,8 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, s: Solo, def: SoloDa
   // Correção de 31/10/2026 (D-113): o solo quebra os quebráveis que cobre, como a área (o básico do Necromante é
   // um solo e, antes, passava pelos barris sem quebrar).
   const dono = buscarEntidade(estado, s.donoId);
-  if (dono) quebrarEm(estado, ctx, celulas, dono, saida);
+  if (dono && elementoDoCenario(ctx, hab) === 'terra') moldarTerra(estado, ctx, dono, hab.id, s.acaoId, s);
+  if (dono) quebrarEm(estado, ctx, celulas, dono, saida, elementoDoCenario(ctx, hab));
   let drenado = 0;
   const fonte = fonteDoSolo(estado, s, def.pctPulso);
   alvos.forEach((alvo, indice) => {

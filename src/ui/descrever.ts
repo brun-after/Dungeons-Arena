@@ -1,3 +1,4 @@
+import { TELECINESE, RAIO_DESTROCOS } from '../combat/telecinese-catalogo';
 import { TATICAS } from '../combat/taticas-comuns';
 import { DONS } from '../combat/fusao/dons';
 import { ritmoDoCanal } from '../combat/entrega/cadencias';
@@ -103,9 +104,12 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     if (o.rankMax !== undefined) linhas.push(t('desc.rank', { rank: h.rank, max: o.rankMax }));
     return linhas;
   }
+  const tele = TELECINESE.get(h.id);
+  if (tele) linhas.push('Telecinese · ' + tele.descricao, `Requer ${tele.minimo} ou mais destroços a até ${RAIO_DESTROCOS} células.`);
   const tatica = TATICAS.get(h.id);
   if (tatica) linhas.push(tatica.uso);
-  linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
+  if (tele && h.alcanceCelulas) linhas.push(`Alcance da mira · ${h.alcanceCelulas} células`);
+  if (!tele) linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
   const mult = h.multDano * (1 + (o.perfilDanoPct ?? 0) / 100);
   if (h.formulaDano !== null) linhas.push(t('desc.dano', { formula: h.formulaDano, media: numero(media(h.formulaDano) * mult) }));
   if (h.formulaCura !== null) linhas.push(t('desc.cura', { formula: h.formulaCura, media: numero(media(h.formulaCura) * h.multCura) }));

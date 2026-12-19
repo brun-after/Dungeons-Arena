@@ -1,3 +1,4 @@
+import { moldarTerra } from '../relevo-temporario';
 // 02/12/2026. A reação tem uma única ação e uma única fonte de poder. As fases guardam a
 // célula real e a fonte do lançamento para replay, reconexão e impactos que ainda podem ser esquivados.
 import type { Celula } from '../../core/comandos';
@@ -18,7 +19,7 @@ import { alvosDaForma, bresenham } from '../formas';
 import { celulaOcupada, chebyshev } from '../geometria';
 import { aplicarImpacto, type Impacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
-import { quebrarEm } from '../quebraveis';
+import { elementoDoCenario, quebrarEm } from '../quebraveis';
 import { construirEfeito } from '../registro-efeitos';
 import { saltar } from '../saltos';
 import { tiroLivre } from '../linha-de-tiro';
@@ -177,7 +178,8 @@ export function pulsarFenomeno(st: EstadoJogo, ctx: ContextoSimulacao, ator: Ent
   if (destino && presente && vivo(destino)) {
     aplicarEfeito(st, ctx, destino, presente, { id: ator.id, x: ator.x, y: ator.y, habilidadeId: h.id, acaoId: fase.acaoId }, centro, saida);
   }
-  if (hostil.formulaDano) quebrarEm(st, ctx, celulas, ator, saida);
+  if (elementoDoCenario(ctx, hostil) === 'terra') moldarTerra(st, ctx, ator, h.id, fase.acaoId, centro);
+  if (hostil.formulaDano) quebrarEm(st, ctx, celulas, ator, saida, elementoDoCenario(ctx, hostil));
   if (atingidos[0] && h.saltos) saltar(st, ctx, ator, hostil, atingidos[0], h.saltos.quantidade, impacto, atingidos.map(e => e.id), saida);
   if (ceifado > 0 && (f.dom === 'dreno' || f.efeito === 'roubo_de_vida' || f.eco === 'espirito' || f.traco === 'sifao' || f.operacao === 'enxerto') && vivo(ator)) {
     const fontes = f.eco === 'espirito' && (f.efeito === 'roubo_de_vida' || f.traco === 'sifao' || f.operacao === 'enxerto') ? 2 : 1;

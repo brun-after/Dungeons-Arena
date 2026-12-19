@@ -14201,6 +14201,326 @@
       "elemento": "sagrado",
       "interna": true,
       "nivelMinimo": 1
+    },
+    {
+      "id": "telecinese_redemoinho",
+      "nome": "Redemoinho de Destroços",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_redemoinho",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "alcanceCelulas": 0,
+      "tipoArea": "ao_redor",
+      "raioArea": 2,
+      "custoRecurso": 4,
+      "recargaMs": 8000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "proprio",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "redemoinho"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_arremesso",
+      "nome": "Arremesso em Massa",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_arremesso",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 7000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "abalo_sismico"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_lanca",
+      "nome": "Lança de Ruínas",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_lanca",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d12",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 8000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "estaca_de_pedra"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_cerco",
+      "nome": "Cerco de Destroços",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_cerco",
+      "tipoAtaque": "magico",
+      "formulaDano": null,
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 4,
+      "recargaMs": 13000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "muralha_de_pedra"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_trinca",
+      "nome": "Trinca Demolidora",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_trinca",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 9000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "pedregulho"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_rajada",
+      "nome": "Rajada Relâmpago",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_rajada",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d4",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 9500,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "leque_de_flechas"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_puxao",
+      "nome": "Tração Reversa",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_puxao",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "linha",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 4000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "pedregulho"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_chuva",
+      "nome": "Chuva de Entulho",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_chuva",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 4,
+      "recargaMs": 9000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "chuva_de_flechas"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_leque",
+      "nome": "Leque de Estilhaços",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_leque",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "cone",
+      "raioArea": 5,
+      "custoRecurso": 4,
+      "recargaMs": 6000,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "leque_de_flechas"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
+    },
+    {
+      "id": "telecinese_prensa",
+      "nome": "Prensa de Escombros",
+      "grau": "B",
+      "nivelMinimo": 1,
+      "familiaEvolucao": "arcana",
+      "icone": "hab_telecinese_prensa",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 4,
+      "recargaMs": 8500,
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#b399c0",
+        "impacto": "pedra",
+        "som": "magia",
+        "assinatura": "abalo_sismico"
+      },
+      "mobilidade": "livre",
+      "tags": [
+        "telecinese"
+      ]
     }
   ]
 }

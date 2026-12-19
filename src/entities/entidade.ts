@@ -134,6 +134,7 @@ export interface EstadoArmas {
 }
 
 export interface AcaoEmCurso {
+  destrocos?: readonly import('../combat/telecinese').OrigemDeDestrocos[];
   preparaGiro?: boolean;
   maoSecundaria?: boolean;
   raioCombo?: number;
