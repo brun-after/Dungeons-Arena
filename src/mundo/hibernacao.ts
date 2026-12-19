@@ -1,3 +1,4 @@
+import { SAIDA_MERCADOR } from './partida-mercador';
 // Marco 54 (26/11/2026, D-207): a hibernação do Mundo contínuo. Com as 24 regiões numa sala só, o estado teria ~6 mil
 // monstros e ~1 mil objetos; o tique (`simular`, a cópia do estado público e o recorte por interesse) ficaria do
 // tamanho do atlas. Aqui o que está longe de todo jogador sai do estado para um depósito por bloco e volta quando
@@ -102,7 +103,7 @@ export class Hibernacao {
     const objetos: ObjetoNoMundo[] = [];
     for (const o of estado.objetos) {
       const objetivo = this.prefixoAtivo && o.objetoId.startsWith(this.prefixoAtivo);
-      const temporario = o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === REF_NOTURNO;
+      const temporario = o.objetoId.startsWith('encontro_') || o.objetoId.startsWith('evento-mercador:') || o.ref === SAIDA_MERCADOR || o.ref === REF_NOTURNO;
       if (!objetivo && !temporario && !SEMPRE_ACORDADOS.has(o.tipo) && longe(o)) this.bloco(o.x, o.y).objetos.push(o);
       else objetos.push(o);
     }

@@ -5,7 +5,8 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { t } from '../i18n';
-import { capitalDoAtlas, territorioDoLugar, type Reino } from '../mundo/reino';
+import type { Reino } from '../mundo/reino';
+import { destinosDosPortais } from '../mundo/destinos-portais';
 import { mapaDoLugar } from './mapa-lugar';
 import { dialogo, paragrafo } from './mundo-dialogos';
 import { lapideAtiva, type OrientacaoMundo } from './orientacao-mundo';
@@ -20,8 +21,9 @@ export interface OpcoesDoPortal {
   estado: () => EstadoJogo | null;
   /** Quantos Portais temporários há na mochila. */
   quantos: number;
+  vilasFechadas?: readonly string[];
   /** O contexto (o terreno) de uma região; null se não der para montar. */
-  ctxDe: (lugar: string) => ContextoSimulacao | null;
+  ctxDe: (lugar: string) => Promise<ContextoSimulacao | null>;
   abrir: (lugar: string, x: number, y: number) => void;
 }
 
@@ -40,19 +42,19 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   const resumo = document.createElement('summary');
   resumo.textContent = t('mundo.portalT.resumo', { n: o.quantos });
   ajuda.append(resumo, paragrafo(t('mundo.portalT.instrucoes')));
-  const regioes = o.reino.regioes.filter((r) => o.descobertas.includes(`regiao:${r.id}`) || capitalDoAtlas(o.reino, r.id));
+  const destinos = destinosDosPortais(o.reino, undefined, o.descobertas, o.vilasFechadas ?? [], () => 0);
   const lapide = lapideAtiva(o.orientacao, Date.now());
   const rotulo = document.createElement('label');
   rotulo.className = 'campo-mundo';
   rotulo.textContent = t('mundo.portalT.regiao');
   const escolha = document.createElement('select');
-  for (const r of regioes) {
+  for (const destino of destinos) {
     const op = document.createElement('option');
-    op.value = `regiao:${r.id}`;
-    op.textContent = `${territorioDoLugar(o.reino, r.id).nome} · ${r.nome}${lapide?.lugar === op.value ? ` · ${t('mundo.lapide.nome')}` : ''}`;
+    op.value = destino.regiao.includes(':') ? destino.regiao : 'regiao:' + destino.regiao;
+    op.textContent = (destino.preferida ? 'Preferencial · ' : '') + destino.nome + (lapide?.lugar === op.value ? ' · ' + t('mundo.lapide.nome') : '');
     escolha.append(op);
   }
-  escolha.value = lapide && regioes.some((r) => `regiao:${r.id}` === lapide.lugar) ? lapide.lugar : o.lugar;
+  escolha.value = lapide && Array.from(escolha.options).some(op => op.value === lapide.lugar) ? lapide.lugar : o.lugar;
   rotulo.append(escolha);
   const status = paragrafo('', 'destino-mapa');
   status.setAttribute('role', 'status');
@@ -68,10 +70,21 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     const nome = escolha.selectedOptions[0]?.textContent ?? '';
     status.textContent = ponto ? t('mundo.portalT.destino', { nome, x: ponto.x, y: ponto.y }) : t('mundo.portalT.toque');
   };
-  const montar = () => {
+  let versao = 0;
+  const montar = async () => {
+    const pedido = ++versao;
     const lugar = escolha.value;
     ponto = lapide?.lugar === lugar ? { ...lapide.ponto } : null;
-    const ctx = o.ctxDe(lugar);
+    confirmar.disabled = true;
+    area.replaceChildren();
+    if (!lugar.startsWith('regiao:')) {
+      ponto = { x: 0, y: 0 };
+      confirmar.disabled = false;
+      status.textContent = 'Destino: entrada de ' + (escolha.selectedOptions[0]?.textContent ?? lugar);
+      return;
+    }
+    const ctx = await o.ctxDe(lugar);
+    if (pedido !== versao || !area.isConnected) return;
     area.textContent = '';
     if (!ctx) {
       area.append(paragrafo(t('mundo.portalT.semMapa')));
@@ -85,12 +98,12 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     }
     atualizar();
   };
-  escolha.addEventListener('change', montar);
+  escolha.addEventListener('change', () => { void montar(); });
   confirmar.addEventListener('click', () => {
     if (!ponto) return;
     o.abrir(escolha.value, ponto.x, ponto.y);
     d.fechar();
   });
   d.corpo.append(ajuda, rotulo, status, area, confirmar);
-  montar();
+  void montar();
 }

@@ -11,6 +11,7 @@
 
 import { skinPorId, skinValida } from '../entities/skins';
 import { normalizarTeclas, TECLAS_PADRAO, type MapaTeclas } from '../input/atalhos';
+import { lerOpcao, perfilConectado, revisaoDoPerfil, salvarOpcao } from './perfil-da-conta';
 import { gravarNoBanco, lerDoBanco } from './banco';
 
 export type TipoControle = 'joystick' | 'dpad';
@@ -202,11 +203,33 @@ export async function prepararPreferencias(): Promise<void> {
   }
 }
 
+let revisaoLida = -1;
+let daConta: Preferencias = { ...PADRAO };
 export function lerPreferencias(): Preferencias {
+  if (perfilConectado()) {
+    if (revisaoDoPerfil() === revisaoLida) return { ...daConta, servidor: cache.servidor, atalhos: { ...daConta.atalhos } };
+    const dados: Record<string, unknown> = {};
+    for (const chave of Object.keys(PADRAO)) {
+      const valor = lerOpcao('config:' + chave);
+      if (valor !== null) {
+        try { dados[chave] = JSON.parse(valor) as unknown; } catch { /* Usa o padrão deste campo. */ }
+      }
+    }
+    daConta = normalizarPreferencias(dados);
+    revisaoLida = revisaoDoPerfil();
+    return { ...daConta, servidor: cache.servidor, atalhos: { ...daConta.atalhos } };
+  }
   return { ...cache, atalhos: { ...cache.atalhos } };
 }
 
 export function gravarPreferencias(p: Preferencias): void {
+  if (perfilConectado()) {
+    const anterior = lerPreferencias();
+    for (const chave of Object.keys(PADRAO) as (keyof Preferencias)[]) {
+      if (chave !== 'servidor' && JSON.stringify(anterior[chave]) !== JSON.stringify(p[chave])) salvarOpcao('config:' + chave, JSON.stringify(p[chave]));
+    }
+    p = { ...cache, servidor: p.servidor };
+  }
   cache = { ...p, atalhos: { ...p.atalhos } };
   if (usarBanco) {
     gravarNoBanco('perfil', { chave: CHAVE_PERFIL, valor: cache }).catch(() => {

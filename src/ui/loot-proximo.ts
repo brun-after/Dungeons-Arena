@@ -1,3 +1,4 @@
+import { indicadorDeEquipamento } from './comparacao-equipamento';
 // O loot do chão na tela do Mundo (06/12/2026, D-218):
 // - a lista de loots próximos: os itens a até `coletaLoot.raioLista` células, com o ícone da mochila, o nome e a marca
 //   do que está fora do filtro; tocar num deles pede à sala (`pegarLoot`), que confere a distância e a mochila;
@@ -58,7 +59,7 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   };
 
   const desenharLista = (j: Entidade, perto: readonly ObjetoNoMundo[]) => {
-    const chave = perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(pega(j, x))}`).join('|');
+    const chave = (perto.length ? JSON.stringify(j.bolsa?.equipamento) : '') + perto.map((x) => `${x.objetoId}:${String(x.valor)}:${String(pega(j, x))}`).join('|');
     if (chave === chaveDaLista) return;
     chaveDaLista = chave;
     painel.hidden = perto.length === 0;
@@ -73,8 +74,14 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.setAttribute('aria-label', t('loot.pegar', { nome: nome(obj) }));
       b.title = nome(obj); // 07/12/2026: o nome inteiro ao passar o mouse (a linha corta os longos).
       const texto = document.createElement('span');
+      const indicador = indicadorDeEquipamento(ctx, j, item);
       texto.textContent = nome(obj);
       b.append(iconeDoItem(item?.icone ?? 'circulo', item), texto);
+      if (indicador) {
+        b.title += ' · ' + indicador.title;
+        b.setAttribute('aria-label', t('loot.pegar', { nome: b.title }));
+        b.append(indicador);
+      }
       if (!pega(j, obj)) {
         const fora = document.createElement('small');
         fora.textContent = t('loot.foraDoFiltro');
@@ -83,7 +90,15 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.addEventListener('click', () => { o.emitir({ t: 'pegarLoot', objetoId: obj.objetoId }); });
       return b;
     });
-    painel.replaceChildren(titulo, ...linhas);
+    painel.replaceChildren(titulo);
+    if (perto.length > 1) {
+      const todos = document.createElement('button');
+      todos.type = 'button';
+      todos.textContent = 'Pegar todos (' + String(perto.length) + ')';
+      todos.onclick = () => { for (const obj of perto) o.emitir({ t: 'pegarLoot', objetoId: obj.objetoId }); };
+      painel.append(todos);
+    }
+    painel.append(...linhas);
   };
 
   const desenharDica = (j: Entidade, estado: EstadoJogo) => {

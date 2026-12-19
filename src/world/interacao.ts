@@ -40,7 +40,7 @@ export function alvoDeInteracao(estado: EstadoJogo, ctx: ContextoSimulacao, e: E
   let melhor: ObjetoNoMundo | null = null;
   let melhorDist = Infinity;
   for (const o of estado.objetos) {
-    if ((objetoId !== undefined && o.objetoId !== objetoId) || !interagivel(o) || !disponivel(o)) continue;
+    if (o.ref === 'saida_mercador' || (objetoId !== undefined && o.objetoId !== objetoId) || !interagivel(o) || !disponivel(o)) continue;
     const d = chebyshev(origem, o);
     if (d > ctx.balance.economia.alcanceInteracao) continue;
     // D-079: em empate, um santuário novo não toma a interação de um baú/loja existente.

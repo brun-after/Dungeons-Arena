@@ -5,6 +5,8 @@ import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import type { Celula } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { fichaAtualizada } from './ficha-mundo';
+import { estruturaDoDestino } from './reino';
+import { instanciaDaEntrada } from './escadas';
 import { idDoLugar } from './lugares';
 import { chaveDoDono } from './objetos-mundo';
 import { celulaDoPortal, destinoDaPonta, gastarPortal, PortaisTemporarios, recusaDoPortal, sincronizarPortais, type PontaDoPortal } from './portais-temporarios';
@@ -19,7 +21,7 @@ export abstract class SalaDePortais extends SalaDeDesafios {
   }
 
   protected sincronizarPortais(): void {
-    sincronizarPortais(this.estado, this.ctx, this.portais, this.idLugar, this.opcoesMundo.agora());
+    sincronizarPortais(this.estado, this.ctx, this.portais, this.idLugar, this.opcoesMundo.agora(), this.opcoesMundo.instancia);
   }
 
   /** A ponta fica nas coordenadas da sala que a recebe. No Mundo contínuo, essa sala é o atlas inteiro. */
@@ -32,7 +34,10 @@ export abstract class SalaDePortais extends SalaDeDesafios {
     const lugar = regiao ? 'regiao:' + regiao.id : this.idLugar;
     const motivo = vivo(e) ? recusaDoPortal({ reino: this.reino, lugar, e, ficha: p.ficha, destino }) : 'destino_invalido';
     if (motivo) { this.avisar(s, { tipo: 'recusa', motivo }); return; }
-    const ponta = this.destinoDoPortal(destino);
+    const entrada = destino.lugar.startsWith('regiao:') ? null : estruturaDoDestino(this.reino, destino.lugar.split(':')[1] ?? '');
+    if (!entrada && !destino.lugar.startsWith('regiao:')) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); return; }
+    const instancia = entrada && instanciaDaEntrada(entrada.estrutura, p, this.estado.tick);
+    const ponta = entrada ? { ...destino, entrada: true, ...(instancia && { instancia }) } : this.destinoDoPortal(destino);
     if (!ponta) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); return; }
     gastarPortal(e);
     const fim = this.opcoesMundo.agora() + this.ctx.balance.mundo.portalTemporario.duracaoS * 1000;
@@ -57,6 +62,6 @@ export abstract class SalaDePortais extends SalaDeDesafios {
       return;
     }
     p.ficha = fichaAtualizada(p.ficha, e);
-    this.trocar(s, p, alvo.lugar, { x: alvo.x, y: alvo.y }, null);
+    this.trocar(s, p, alvo.lugar, alvo.entrada ? null : { x: alvo.x, y: alvo.y }, alvo.instancia ?? null);
   }
 }

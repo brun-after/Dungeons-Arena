@@ -1,3 +1,4 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { marcadorDaEntidade } from './minimapa';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -41,7 +42,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
   const chave = `mapa:pontos:${lugar}`;
   let pontos: { x: number; y: number }[] = [];
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(chave) ?? '[]');
+    const v: unknown = JSON.parse(lerOpcao(chave) ?? '[]');
     if (Array.isArray(v)) pontos = v.filter((p: unknown): p is { x: number; y: number } => typeof p === 'object' && p !== null && 'x' in p && 'y' in p && typeof p.x === 'number' && typeof p.y === 'number' && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x < fase.largura && p.y < fase.altura).slice(0, 50);
   } catch { /* Armazenamento opcional. */ }
   // A cartografia é calculada uma vez; só posições, rótulos e o rumo são atualizados.
@@ -243,7 +244,7 @@ export function mapaDoLugar(ctx: ContextoSimulacao, estado: () => EstadoJogo | n
       orientacao?.definir({ lugar, nome: t('mundo.mapa.ponto', { x, y }), ponto: { x, y } });
       andar?.({ x, y });
     }
-    try { localStorage.setItem(chave, JSON.stringify(pontos)); } catch { /* Armazenamento opcional. */ }
+    try { salvarOpcao(chave, JSON.stringify(pontos)); } catch { /* Armazenamento opcional. */ }
     desenhar();
   };
   c.addEventListener('click', e => {

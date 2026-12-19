@@ -26,6 +26,16 @@ export function pontuacaoDoItem(item: Item, r: RegrasDoEquiparAuto): number {
   return pontos + item.bonusDefesa * r.porDefesa + item.nivelMinimo * r.porNivel + raridade * r.porRaridade;
 }
 
+export function compararEquipamento(ctx: ContextoSimulacao, e: Entidade, item?: Item): number | null {
+  if (!e.bolsa || item?.tipo !== 'equipamento' || !item.slotPadrao) return null;
+  const vestida = e.bolsa.equipamento[item.slotPadrao];
+  const atual = vestida && ctx.conteudo.itens.get(vestida.itemId);
+  if (!atual) return 1;
+  const regras = ctx.balance.coletaLoot.equiparAuto;
+  const diferenca = pontuacaoDoItem(item, regras) - pontuacaoDoItem(atual, regras);
+  return Math.sign(diferenca);
+}
+
 const MAOS: ReadonlySet<Slot> = new Set<Slot>(['arma_principal', 'arma_secundaria']);
 
 /** O jeito da peça de mão: a família da arma, ou o desenho (escudo), ou o ícone (aljava, tomo). */

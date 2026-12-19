@@ -1,3 +1,4 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { xpParaProximo } from '../progression/nivel';
@@ -20,19 +21,19 @@ const chave = 'dungeons.mochila.leitura.v1';
 export function lerLeitura(personagem: string): Leitura {
   const opcoes = { tamanho: 0, nivel: 0, dicas: true, objetivo: '' };
   try {
-    const salvo = JSON.parse(localStorage.getItem(chave) ?? '{}') as Partial<Leitura>;
+    const salvo = JSON.parse(lerOpcao(chave) ?? '{}') as Partial<Leitura>;
     if (salvo.tamanho === 1 || salvo.tamanho === 2) opcoes.tamanho = salvo.tamanho;
     if (salvo.nivel === 1 || salvo.nivel === 2) opcoes.nivel = salvo.nivel;
     opcoes.dicas = salvo.dicas !== false;
-    opcoes.objetivo = localStorage.getItem(chave + '.' + personagem) ?? '';
+    opcoes.objetivo = lerOpcao(chave + '.' + personagem) ?? '';
   } catch { /* O navegador pode bloquear o armazenamento. */ }
   return opcoes;
 }
 
 export function salvarLeitura(p: Leitura, personagem: string) {
   try {
-    localStorage.setItem(chave, JSON.stringify({ tamanho: p.tamanho, nivel: p.nivel, dicas: p.dicas }));
-    localStorage.setItem(chave + '.' + personagem, p.objetivo);
+    salvarOpcao(chave, JSON.stringify({ tamanho: p.tamanho, nivel: p.nivel, dicas: p.dicas }));
+    salvarOpcao(chave + '.' + personagem, p.objetivo);
   } catch { /* As preferências continuam valendo nesta sessão. */ }
 }
 

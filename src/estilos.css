@@ -2983,6 +2983,21 @@ body.toque .botao-habilidade.de-classe {
      jogador no celular em pé e o toque no mapa caía no botão (e2e fases-vivas). */
 }
 
+@media (max-width: 600px) and (orientation: portrait) {
+  .faixa-controles .movimentos-classe {
+    position: absolute;
+    left: calc(8px + var(--seguro-esq));
+    bottom: calc(157px + var(--seguro-base));
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 360px) and (orientation: portrait) {
+  .faixa-controles .movimentos-classe {
+    bottom: calc(250px + var(--seguro-base));
+  }
+}
+
 .botao-acao.movimento-classe {
   width: 48px;
   height: 48px;

@@ -1,3 +1,4 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 import { janelaComZoom } from './zoom-mapa';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
@@ -29,7 +30,7 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, a
     const ouro = document.createElement('button');
     ouro.type = 'button';
     ouro.className = 'botao-menu';
-    ouro.textContent = t('mundo.portal.ouro', { nome: destino.nome, custo: destino.custo }) + ` · ${t(destino.fechada ? 'mundo.portal.fechada' : 'mundo.portal.aberta')}`;
+    ouro.textContent = (destino.preferida ? 'Preferencial · ' : '') + t('mundo.portal.ouro', { nome: destino.nome, custo: destino.custo }) + (destino.vila === false ? '' : ` · ${t(destino.fechada ? 'mundo.portal.fechada' : 'mundo.portal.aberta')}`);
     if (destino.fechada) ouro.title = t('mundo.portal.fechadaDica');
     ouro.disabled = espera > 0;
     ouro.addEventListener('click', () => {
@@ -104,7 +105,8 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   }
   ajuda.append(bussola);
   if (!terreno) d.corpo.append(ajuda);
-  const statusDestino = paragrafo('', 'destino-mapa');
+  const destinoAtivo = terreno?.orientacao?.destino;
+  const statusDestino = paragrafo(destinoAtivo ? t('mundo.mapa.destino', { nome: destinoAtivo.nome }) : '', 'destino-mapa');
   statusDestino.setAttribute('role', 'status');
   const selecionar = (id: string, nome: string) => {
     terreno?.orientacao?.definir({ lugar: id, nome });
@@ -114,7 +116,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   const chave = `mapa:${reino.id}:marcas`;
   let marcasSalvas: string[] = [];
   try {
-    const valor: unknown = JSON.parse(localStorage.getItem(chave) ?? '[]');
+    const valor: unknown = JSON.parse(lerOpcao(chave) ?? '[]');
     if (Array.isArray(valor)) marcasSalvas = valor.filter((x): x is string => typeof x === 'string');
   } catch { /* Armazenamento indisponível: marcas funcionam nesta abertura. */ }
   const marcar = (b: HTMLButtonElement, id: string, nome: string) => {
@@ -125,7 +127,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
       atualizar();
       if (marcasSalvas.includes(id)) selecionar(id, nome);
       else if (terreno?.orientacao?.destino?.lugar === id) { terreno.orientacao.definir(null); statusDestino.textContent = ''; }
-      try { localStorage.setItem(chave, JSON.stringify(marcasSalvas)); } catch { /* sem persistência local */ }
+      try { salvarOpcao(chave, JSON.stringify(marcasSalvas)); } catch { /* sem persistência local */ }
     });
   };
   const grade = document.createElement('div');

@@ -232,7 +232,7 @@ export function levantarAcampamento(sala: SalaDaParty, host: JogadorNaSala, a: A
   const ponto = fogo ? { x: fogo.x, y: fogo.y } : { x: host.e.x, y: host.e.y };
   for (const m of membrosDoAcampamento(a.compartilhado, host.chave)) separarMembro(sala, host.chave, a, m);
   const itens = [...a.caixa.itens, ...(a.compartilhado?.bau.itens ?? [])];
-  if (host.e.bolsa) host.e.bolsa.ouro += a.caixa.ouro;
+  if (host.e.bolsa) host.e.bolsa.ouro += a.caixa.ouro + (a.compartilhado?.bau.ouro ?? 0);
   sala.tirarObjetos(host.chave);
   host.ficha.acampamentos = (host.ficha.acampamentos ?? []).filter((x) => x !== a);
   if (host.ficha.acampamento === a) delete host.ficha.acampamento;

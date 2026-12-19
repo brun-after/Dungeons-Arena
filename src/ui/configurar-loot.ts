@@ -1,3 +1,4 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 // O « Loot » com a engrenagem, no cabeçalho do Mundo (06/12/2026, D-218): o jogador escolhe o que o personagem pega sozinho ao pisar
 // (progression/filtro-loot.ts). Fica guardado por personagem neste aparelho (`localStorage`, opcional) e vai à sala
 // pelo comando `filtroLoot`; a tela confere de tempos em tempos se a entidade do servidor tem o mesmo filtro (a
@@ -28,7 +29,7 @@ export interface ConfiguracaoDeLoot {
 
 function carregar(personagem: string, regras: RegrasDaColetaDeLoot): FiltroDeLoot {
   try {
-    const bruto = localStorage.getItem(PREFIXO + personagem);
+    const bruto = lerOpcao(PREFIXO + personagem);
     const lido = bruto ? lerFiltroDeLoot(JSON.parse(bruto)) : null;
     if (lido) return lido;
   } catch { /* Sem armazenamento (ou estragado): o padrão. */ }
@@ -36,7 +37,7 @@ function carregar(personagem: string, regras: RegrasDaColetaDeLoot): FiltroDeLoo
 }
 
 function gravar(personagem: string, f: FiltroDeLoot): void {
-  try { localStorage.setItem(PREFIXO + personagem, JSON.stringify(f)); } catch { /* Armazenamento opcional. */ }
+  try { salvarOpcao(PREFIXO + personagem, JSON.stringify(f)); } catch { /* Armazenamento opcional. */ }
 }
 
 const iguais = (a: FiltroDeLoot | undefined, b: FiltroDeLoot): boolean => !!a && (Object.keys(b) as (keyof FiltroDeLoot)[]).every((k) => a[k] === b[k]);

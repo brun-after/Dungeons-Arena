@@ -1,3 +1,4 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 // O social do Mundo no cliente (marco 30, 30/10/2026, D-129):
 // - o painel ao lado do jogo: o grupo (os membros, onde estão, convidar pelo nome, sair, expulsar) e o chat (os
 //   canais local, região e grupo; o nome de quem fala abre "silenciar" e "denunciar"). Silenciar é só deste
@@ -25,7 +26,7 @@ const CHAVE_SILENCIADOS = 'dungeons-arena:mundo-silenciados';
 
 function lerSilenciados(): Set<string> {
   try {
-    const v: unknown = JSON.parse(localStorage.getItem(CHAVE_SILENCIADOS) ?? '[]');
+    const v: unknown = JSON.parse(lerOpcao(CHAVE_SILENCIADOS) ?? '[]');
     return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
   } catch {
     return new Set();
@@ -34,7 +35,7 @@ function lerSilenciados(): Set<string> {
 
 function gravarSilenciados(s: ReadonlySet<string>): void {
   try {
-    localStorage.setItem(CHAVE_SILENCIADOS, JSON.stringify([...s]));
+    salvarOpcao(CHAVE_SILENCIADOS, JSON.stringify([...s]));
   } catch {
     // Sem o armazenamento (aba privada), silenciar vale só nesta visita.
   }

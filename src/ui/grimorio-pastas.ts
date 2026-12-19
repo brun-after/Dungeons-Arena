@@ -1,3 +1,4 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
 // As pastas, o agrupamento e a ordem do grimório na tela (04/12/2026). A barra fica acima das skills conhecidas:
 // a busca, "agrupar por" e "ordenar por"; abaixo, as pastas como botões de filtro (clicar filtra, soltar uma skill
 // arrastada põe nela) com criar, renomear, mover e apagar. Cada carta ganha a escolha da pasta. Tudo fica guardado
@@ -18,7 +19,7 @@ export function carregarOrganizacao(personagem: string): OrganizacaoDoGrimorio {
   if (guardada) return guardada;
   let o = organizacaoPadrao();
   try {
-    const bruto = localStorage.getItem(PREFIXO + personagem);
+    const bruto = lerOpcao(PREFIXO + personagem);
     if (bruto) o = lerOrganizacao(JSON.parse(bruto));
   } catch { /* Sem armazenamento (ou estragado): começa do padrão. */ }
   naMemoria.set(personagem, o);
@@ -27,7 +28,7 @@ export function carregarOrganizacao(personagem: string): OrganizacaoDoGrimorio {
 
 export function gravarOrganizacao(personagem: string, o: OrganizacaoDoGrimorio): void {
   naMemoria.set(personagem, o);
-  try { localStorage.setItem(PREFIXO + personagem, JSON.stringify(o)); } catch { /* Armazenamento opcional. */ }
+  try { salvarOpcao(PREFIXO + personagem, JSON.stringify(o)); } catch { /* Armazenamento opcional. */ }
 }
 
 /** O que a barra lembra entre os redesenhos (a busca e a pasta em edição). */

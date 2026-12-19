@@ -20,6 +20,7 @@ import { novoObjeto } from '../world/objeto-novo';
 export type FimDoRetorno = 'concluido' | 'cancelado' | 'desviado';
 
 interface Conjuracao {
+  destino?: string;
   entidadeId: EntidadeId;
   x: number;
   y: number;
@@ -39,11 +40,11 @@ export class RetornosDaSala {
   }
 
   /** Começa a conjuração (quem chama já gastou a pedra). */
-  iniciar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[]): void {
+  iniciar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida: EventoSimulacao[], destino?: string): void {
     const r = ctx.balance.mundo.retorno;
     const fimTick = estado.tick + ticksDe(r.conjuracaoMs);
     const { x, y } = posicaoNoPasso(e);
-    this.conjuracoes.set(e.id, { entidadeId: e.id, x, y, inicioTick: estado.tick, fimTick, invisivelAntes: e.invisivelAteTick });
+    this.conjuracoes.set(e.id, { ...(destino && { destino }), entidadeId: e.id, x, y, inicioTick: estado.tick, fimTick, invisivelAntes: e.invisivelAteTick });
     e.invisivelAteTick = Math.max(e.invisivelAteTick, fimTick);
     aplicarEfeito(estado, ctx, e, construirEfeito('imune_dano', { duracaoMs: r.conjuracaoMs }), { id: e.id, x: e.x, y: e.y }, null, saida);
     estado.objetos = estado.objetos.filter((o) => o.objetoId !== idDoCirculo(e.id));
@@ -51,9 +52,9 @@ export class RetornosDaSala {
   }
 
   /** Confere as conjurações do tick; devolve as que acabaram (e como). */
-  conferir(estado: EstadoJogo, ctx: ContextoSimulacao): { entidadeId: EntidadeId; fim: FimDoRetorno }[] {
+  conferir(estado: EstadoJogo, ctx: ContextoSimulacao): { entidadeId: EntidadeId; destino?: string; fim: FimDoRetorno }[] {
     const r = ctx.balance.mundo.retorno;
-    const acabaram: { entidadeId: EntidadeId; fim: FimDoRetorno }[] = [];
+    const acabaram: { entidadeId: EntidadeId; destino?: string; fim: FimDoRetorno }[] = [];
     for (const c of this.conjuracoes.values()) {
       const e = buscarEntidade(estado, c.entidadeId);
       let fim: FimDoRetorno | null = null;
@@ -62,7 +63,7 @@ export class RetornosDaSala {
       else if (estado.tick >= c.fimTick) fim = 'concluido';
       if (!fim) continue;
       this.encerrar(estado, c, e, fim);
-      acabaram.push({ entidadeId: c.entidadeId, fim });
+      acabaram.push({ entidadeId: c.entidadeId, ...(c.destino && { destino: c.destino }), fim });
     }
     return acabaram;
   }

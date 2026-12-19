@@ -5,6 +5,7 @@ import type { ContextoSimulacao } from '../../src/core/contexto';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { lerLugar, montarLugar } from '../../src/mundo/lugares';
 import { MODO_MUNDO } from '../../src/mundo/sala-mundo';
+import { andarMercadoresDeSaida, SAIDA_MERCADOR } from '../../src/mundo/partida-mercador';
 import { conferirVilaANoite, lojaFechadaANoite, REF_NOTURNO } from '../../src/mundo/vila-noite';
 import { podePisarNoRefugio, refugioProtege } from '../../src/world/refugio';
 import { CONTEUDO } from '../apoio/fases';
@@ -33,6 +34,16 @@ describe('a vila pela hora (D-178)', () => {
     expect(lojas.some((o) => lojaFechadaANoite(dia, o))).toBe(false);
     conferirVilaANoite(estado, dia, regiao);
     expect(estado.objetos.some((o) => o.ref === REF_NOTURNO)).toBe(false);
+    const portal = estado.objetos.find(o => o.ref === SAIDA_MERCADOR && o.tipo === 'portal_temporario');
+    if (!portal || !vendedor) throw new Error('Partida sem portal');
+    const inicio = { x: vendedor.x, y: vendedor.y };
+    for (let i = 0; i < 300; i++) {
+      estado.tick++;
+      andarMercadoresDeSaida(estado);
+    }
+    expect(vendedor).toMatchObject({ x: portal.x, y: portal.y });
+    expect(vendedor).not.toMatchObject(inicio);
+    expect(estado.objetos.some(o => o.ref === SAIDA_MERCADOR)).toBe(false);
   });
 
   it('à noite, os portões fecham: o monstro em combate não entra nem fere quem está dentro', () => {

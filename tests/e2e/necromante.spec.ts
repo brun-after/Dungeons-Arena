@@ -84,3 +84,20 @@ test('passiva, reanimado e eco funcionam e persistem no save', async ({ page }, 
   await expect(page.getByTestId('habilidade-ceifa_de_almas')).toBeVisible({ timeout: 30000 });
   expect(erros).toEqual([]);
 });
+
+test('a simulação continua após ativar a Forma de Névoa com servos', async ({ page }) => {
+  const erros: string[] = [];
+  page.on('pageerror', erro => erros.push(erro.message));
+  await page.goto('/');
+  await page.addScriptTag({ content: semear });
+  await expect(page.locator('body')).toHaveAttribute('data-semeado', 'sim');
+  await page.goto('/?jogo=campanha&slot=1&diag=1');
+  const botao = page.getByTestId('movimento-classe-2');
+  await expect(botao).toHaveAttribute('title', /Forma de Névoa/, { timeout: 30000 });
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-pressed', 'true');
+  const tick = () => page.locator('#diag').getAttribute('data-tick').then(Number);
+  const inicio = await tick();
+  await expect.poll(tick, { timeout: 30000 }).toBeGreaterThan(inicio + 60);
+  expect(erros).toEqual([]);
+});

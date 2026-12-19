@@ -27,7 +27,7 @@ describe('D-143: Portal temporário', () => {
     return { j, ficha };
   }
 
-  it('recusa sem o item, em dungeon e para região não descoberta; aceita com o item', () => {
+  it('recusa sem o item, em dungeon e para interior; aceita região mesmo antes da descoberta', () => {
     const { j, ficha } = jogador();
     const destino = { lugar: inicio, x: 10, y: 10 };
     expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino })).toBe('sem_item');
@@ -37,8 +37,9 @@ describe('D-143: Portal temporário', () => {
     const masmorra = obter(reino.masmorras[0]);
     expect(recusaDoPortal({ reino, lugar: `masmorra:${masmorra.id}`, e: j, ficha, destino })).toBe('portal_dungeon');
     expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `masmorra:${masmorra.id}`, x: 1, y: 1 } })).toBe('destino_invalido');
+    expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `masmorra:${masmorra.id}`, x: 0, y: 0 } })).toBeNull();
     const longe = reino.regioes.find((r) => r.id !== reino.inicio && !ficha.descobertas.includes(`regiao:${r.id}`) && !capitalDoAtlas(reino, r.id));
-    if (longe) expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `regiao:${longe.id}`, x: 1, y: 1 } })).toBe('nao_descoberto');
+    if (longe) expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `regiao:${longe.id}`, x: 1, y: 1 } })).toBeNull();
     gastarPortal(j);
     expect(obter(j.bolsa).mochila.some((m) => m.itemId === PORTAL_TEMPORARIO)).toBe(false);
   });
@@ -55,6 +56,19 @@ describe('D-143: Portal temporário', () => {
     expect(destinoDaPonta(portais, idDaPonta(p.id, 0), 'p1', null, 60_000)).toBe('portal_fechado');
     sincronizarPortais(estado, ctx, portais, inicio, 60_000);
     expect(estado.objetos.some((o) => o.tipo === 'portal_temporario')).toBe(false);
+  });
+
+  it('a volta da masmorra aparece na entrada e somente na instância de destino', () => {
+    const portais = new PortaisTemporarios();
+    const interior = 'masmorra:' + obter(reino.masmorras[0]).id;
+    const destino = { lugar: interior, x: 0, y: 0, entrada: true, instancia: 'grupo-a' };
+    const p = portais.abrir('dono', 'a', [{ lugar: inicio, x: 4, y: 4 }, destino], 60000);
+    const estado = criarEstado({ semente: 1, faseId: 'teste' });
+    sincronizarPortais(estado, ctx, portais, interior, 0, 'grupo-b');
+    expect(estado.objetos).toHaveLength(0);
+    sincronizarPortais(estado, ctx, portais, interior, 0, 'grupo-a');
+    expect(estado.objetos[0]).toMatchObject({ ref: idDaPonta(p.id, 1), ...ctx.fase.spawns[0] });
+    expect(destinoDaPonta(portais, idDaPonta(p.id, 1), 'dono', 'a', 0)).toMatchObject({ lugar: inicio, x: 4, y: 4 });
   });
 
   it('abrir outro fecha o anterior do mesmo dono', () => {

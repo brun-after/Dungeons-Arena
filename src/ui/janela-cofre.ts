@@ -126,14 +126,14 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
 
   const bau = coluna('bau', t(a.caixa ? 'mundo.cofre.caixa' : 'mundo.cofre.banco'), a.itens, a.slots);
   const sua = coluna('mochila', t('mundo.cofre.mochila'), mochila, capacidade);
-  if (!a.caixa) {
+  if (!a.gestao) {
     const valor = campoNumero(t('mundo.banco.valor'), Math.min(100, Math.max(1, o.ouro())), 1, 100_000_000);
     const ouroBanco = el('div', 'ouro-troca');
     ouroBanco.append(
-      el('span', 'saldo-troca', t('mundo.cofre.ouroBanco', { ouro: a.ouro })),
+      el('span', 'saldo-troca', a.caixa ? `Ouro no baú: ${String(a.ouro)}` : t('mundo.cofre.ouroBanco', { ouro: a.ouro })),
       valor.el,
-      comChave(botao(t('mundo.banco.tirarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'tirar', valor: valor.valor() }); }, a.ouro <= 0, 'botao-cabecalho botao-ouro'), 'tirar-ouro'),
-      comChave(botao(t('mundo.banco.guardarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'guardar', valor: valor.valor() }); }, o.ouro() <= 0, 'botao-cabecalho botao-ouro'), 'guardar-ouro'),
+      comChave(botao(t('mundo.banco.tirarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'tirar', valor: valor.valor(), ...caixa }); }, a.ouro <= 0, 'botao-cabecalho botao-ouro'), 'tirar-ouro'),
+      comChave(botao(t('mundo.banco.guardarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'guardar', valor: valor.valor(), ...caixa }); }, o.ouro() <= 0, 'botao-cabecalho botao-ouro'), 'guardar-ouro'),
     );
     bau.append(ouroBanco);
     const ouroMochila = el('div', 'ouro-troca');
