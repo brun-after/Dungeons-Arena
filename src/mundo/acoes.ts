@@ -44,6 +44,7 @@ export type AcaoDoMundo =
   | { a: 'acampamento'; op: 'levantar' | 'mudar' }
   /** D-217: o Pergaminho do entregador leva estas pilhas do baú do acampamento ao banco. */
   | { a: 'entregador'; invIds: string[] }
+  | { a: 'remessa'; itens: ItemDaRemessa[] }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
   /** 04/12/2026: as missões em andamento, de qualquer lugar (só leitura). */
   | { a: 'missao'; op: 'listar' }
@@ -75,6 +76,14 @@ export type AcaoDoMundo =
   | { a: 'portal'; lugar: string; x: number; y: number }
   /** Marco 53 (22/11/2026, D-203): morto, onde renascer (o acampamento, a vila salva ou a vila central). */
   | { a: 'renascer'; onde: LugarDeRenascer };
+
+export interface ItemDaRemessa {
+  origem: 'bau' | 'mochila';
+  invId: string;
+  itemId: string;
+  ref: string | null;
+  qtd: number;
+}
 
 const MAX_ID = 64;
 const MAX_TEXTO = 500;
@@ -115,6 +124,15 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (!id(v.recurso)) return null;
       if (v.qtd === undefined) return { a: 'manter', recurso: v.recurso };
       return inteiro(v.qtd, 1, MAX_QTD) ? { a: 'manter', recurso: v.recurso, qtd: v.qtd } : null;
+    case 'remessa': {
+      if (!Array.isArray(v.itens) || !v.itens.length || v.itens.length > MAX_ENTREGA) return null;
+      const itens: ItemDaRemessa[] = [];
+      for (const i of v.itens) {
+        if (!ehObjeto(i) || (i.origem !== 'bau' && i.origem !== 'mochila') || !id(i.invId) || !id(i.itemId) || !(i.ref === null || texto(i.ref)) || !inteiro(i.qtd, 1, MAX_QTD)) return null;
+        itens.push({ origem: i.origem, invId: i.invId, itemId: i.itemId, ref: i.ref, qtd: i.qtd });
+      }
+      return { a: 'remessa', itens };
+    }
     case 'entregador':
       return Array.isArray(v.invIds) && v.invIds.length > 0 && v.invIds.length <= MAX_ENTREGA && v.invIds.every(id) ? { a: 'entregador', invIds: v.invIds } : null;
     case 'acampamento':

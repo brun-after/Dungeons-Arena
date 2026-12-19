@@ -1,3 +1,4 @@
+import { FIM_RECONSTRUCAO } from '../world/reconstrucao';
 import { povoarFontes, renovarFonte } from './fontes';
 import { rendimentoDaFonte } from '../modos/regras-por-zona';
 // Os objetos do Mundo (marco 29, 30/10/2026, D-128), montados a partir do exterior gerado:
@@ -194,10 +195,11 @@ export function processarObjetosDoMundo(estado: EstadoJogo, ctx: ContextoSimulac
   const dura = ticksDe(regras.tumulo.duracaoS * 1000);
   let some = false;
   for (const o of estado.objetos) {
-    if (o.tipo === 'coleta' && o.abertoTick > 0 && estado.tick >= o.abertoTick + renascer) {
+    const cenario = o.tipo === 'quebravel' || o.ref === 'fonte_natural';
+    if ((cenario || o.tipo === 'coleta') && o.abertoTick > 0 && estado.tick >= o.abertoTick + (cenario ? FIM_RECONSTRUCAO : renascer)) {
       o.abertoTick = 0;
       if (o.ref === 'fonte_natural') some = true;
-      else renovarFonte(estado, ctx, o);
+      else if (!cenario) renovarFonte(estado, ctx, o);
     }
     if (o.tipo === 'tumulo' && (o.itens.length === 0 || estado.tick >= (o.largadoTick ?? 0) + dura)) some = true;
   }

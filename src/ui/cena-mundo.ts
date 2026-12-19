@@ -31,6 +31,7 @@ export interface CenaDoMundo {
 }
 
 export interface MeiosDaCenaDoMundo {
+  fontesOcultas?: import('../render/fontes-ocultas').FontesOcultas | undefined;
   palco: Palco;
   camera: Camera;
   terreno: Terreno | null;
@@ -50,7 +51,7 @@ export interface MeiosDaCenaDoMundo {
 }
 
 export function criarCenaDoMundo(m: MeiosDaCenaDoMundo): CenaDoMundo {
-  const noAtlas = m.atlas?.montar({ palco: m.palco, projecao: () => m.camera.projecaoAtual, balance: m.balance, escalaSolo: m.escalaSolo, pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }) ?? null;
+  const noAtlas = m.atlas?.montar({ fontesOcultas: m.fontesOcultas, palco: m.palco, projecao: () => m.camera.projecaoAtual, balance: m.balance, escalaSolo: m.escalaSolo, pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }) ?? null;
   const avisoZoom = m.avisoZoom ? criarAvisoDeZoom({ ...m.avisoZoom, zoom: () => m.camera.zoom }) : null;
   const pos = () => {
     const j = m.jogador();

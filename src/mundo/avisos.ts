@@ -117,6 +117,7 @@ export interface PartyNoTotem {
 }
 
 export type AvisoDoMundo =
+  | { tipo: 'remessaConcluida' }
   | { tipo: 'desafio'; placar: import('./desafio').PlacarDesafio }
   | { tipo: 'erroDesafio'; motivo: import('./desafio').ErroDesafio }
   | { tipo: 'visoesParty'; visoes: VisaoExternaParty[] }

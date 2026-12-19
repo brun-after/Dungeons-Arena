@@ -40,7 +40,7 @@ export function interagivel(o: ObjetoNoMundo): boolean {
 /** Ninguém coleta: interagíveis e a porta temporária do boss (marco 10A-1, world/portas.ts). */
 // 16/11/2026 (D-184): a luz de XP tem coleta própria (só o dono, de perto; progression/orbe-xp.ts).
 function coletavel(o: ObjetoNoMundo): boolean {
-  return !interagivel(o) && o.tipo !== 'saida' && o.tipo !== 'quebravel' && o.tipo !== 'orbe_xp';
+  return o.tipo !== 'lobo_entregador' && !interagivel(o) && o.tipo !== 'saida' && o.tipo !== 'quebravel' && o.tipo !== 'orbe_xp';
 }
 
 /**

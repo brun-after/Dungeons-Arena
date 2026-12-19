@@ -33,6 +33,7 @@ export interface OpcoesDaEconomia {
 }
 
 export interface PaineisDaEconomia {
+  fecharCaixa: () => void;
   quadro(a: Aviso<'quadro'>): void;
   banco(a: Aviso<'banco'>): void;
   mercado(a: Aviso<'mercado'>): void;
@@ -265,5 +266,5 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
     });
   };
 
-  return { quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); }, mescla };
+  return { fecharCaixa: () => { pCaixa.fechar(); }, quadro, banco, mercado, missao, missoes: (a) => { diario.missoes(a); }, abrirDiario: () => { diario.abrir(); }, mescla };
 }

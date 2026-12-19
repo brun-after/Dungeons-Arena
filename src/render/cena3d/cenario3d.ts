@@ -186,7 +186,7 @@ export function criarModelosDoCenario() {
   };
 }
 
-export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean, itens = itensDoCenario(fase, fase.cenario ?? []), compartilhados?: ReturnType<typeof criarModelosDoCenario>): Cenario3d | null {
+export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: number, y: number) => number, sombras: boolean, itens = itensDoCenario(fase, fase.cenario ?? []), compartilhados?: ReturnType<typeof criarModelosDoCenario>, ocultas?: import('../fontes-ocultas').FontesOcultas, dx = 0, dy = 0): Cenario3d | null {
   if (itens.length === 0) return null;
   const grupo = new THREE.Group();
   grupo.name = 'cenario-3d';
@@ -210,6 +210,10 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
     b.itens.push(it);
     blocos.set(k, b);
   }
+  const revisoes = new WeakMap<THREE.Object3D[], number>();
+  const fontes = new WeakMap<THREE.Object3D, ItemDoCenario[]>();
+  const originais = new WeakMap<THREE.Object3D, Map<number, THREE.Matrix4>>();
+  const invisivel = new THREE.Matrix4().makeScale(0, 0, 0);
   let instancias = 0;
   const matriz = new THREE.Matrix4();
   const giro = new THREE.Quaternion();
@@ -236,6 +240,7 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
           s.position.set(it.x + 0.5, altura(it.x, it.y), it.y + 0.5);
           grupo.add(s);
           objetos.push(s);
+          if (it.natural) fontes.set(s, [it]);
         }
         continue;
       }
@@ -261,6 +266,7 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
         im.computeBoundingSphere();
         grupo.add(im);
         objetos.push(im);
+        if (lista.some(it => it.natural)) fontes.set(im, lista);
         instancias += lista.length;
       }
     }
@@ -291,6 +297,28 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
           montar(b);
           montados++;
         } else if (b.objetos && !perto(BLOCO * 3)) soltar(b);
+        if (ocultas && b.objetos && revisoes.get(b.objetos) !== ocultas.revisao) {
+          revisoes.set(b.objetos, ocultas.revisao);
+          for (const obj of b.objetos) fontes.get(obj)?.forEach((it, i) => {
+            if (!it.natural) return;
+            const esconder = ocultas.em(dx + it.x, dy + it.y);
+            if (!(obj instanceof THREE.InstancedMesh)) { obj.visible = !esconder; return; }
+            const salvas = originais.get(obj);
+            const original = salvas?.get(i);
+            if (esconder && !original) {
+              const copia = new THREE.Matrix4();
+              obj.getMatrixAt(i, copia);
+              const mapa = salvas ?? new Map<number, THREE.Matrix4>();
+              mapa.set(i, copia);
+              originais.set(obj, mapa);
+              obj.setMatrixAt(i, invisivel);
+            } else if (!esconder && original) {
+              obj.setMatrixAt(i, original);
+              salvas?.delete(i);
+            } else return;
+            obj.instanceMatrix.needsUpdate = true;
+          });
+        }
       }
     },
     contagem: () => ({ blocos: [...blocos.values()].filter((b) => b.objetos).length, instancias }),

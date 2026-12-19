@@ -13,6 +13,8 @@ import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { contextoDaFase, estadoInicialDaFase, faseOficialOuGerada, faseSeguinte } from '../../src/save/fases-campanha';
 import { TIPOS_DECORACAO } from '../../src/world/decoracao';
+import { FIM_RECONSTRUCAO, INICIO_RECONSTRUCAO } from '../../src/world/reconstrucao';
+import { processarObjetosDoMundo } from '../../src/mundo/objetos-mundo';
 import { passavel } from '../../src/world/fase';
 import { novoObjeto } from '../../src/world/objetos';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -97,6 +99,21 @@ describe('quebráveis', () => {
     c.avancar(120);
     expect(c.j().y).toBe(8);
     expect(quebravelEm(c.estado, 3, 6)).toBeDefined();
+  });
+
+  it('só aceita outro golpe depois de reunir o último fragmento', () => {
+    const c = cenario();
+    const barril = c.barril(4, 5);
+    const golpear = () => quebrarEm(c.estado, c.ctx, [barril], c.j(), c.eventos);
+    expect(golpear()).toBe(1);
+    for (const idade of [INICIO_RECONSTRUCAO - 1, INICIO_RECONSTRUCAO, FIM_RECONSTRUCAO - 1]) {
+      c.estado.tick = barril.abertoTick + idade;
+      processarObjetosDoMundo(c.estado, c.ctx);
+      expect(golpear()).toBe(0);
+    }
+    c.estado.tick = barril.abertoTick + FIM_RECONSTRUCAO;
+    processarObjetosDoMundo(c.estado, c.ctx);
+    expect(golpear()).toBe(1);
   });
 
   it('o protocolo aceita o básico mirado numa célula', () => {

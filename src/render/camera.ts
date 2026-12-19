@@ -289,6 +289,11 @@ export class Camera {
   }
 
   /** Centro de uma posição (em células) em px de tela. */
+  emCamera(cx: number, cy: number): boolean {
+    const tela = this.paraTela(cx, cy);
+    return tela.x >= 0 && tela.y >= 0 && tela.x < this.vista.largura && tela.y < this.vista.altura;
+  }
+
   paraTela(cx: number, cy: number): { x: number; y: number } {
     const c = this.centro(cx, cy);
     return { x: (c.x - this.vx) * this.zoom, y: (c.y - this.vy) * this.zoom };

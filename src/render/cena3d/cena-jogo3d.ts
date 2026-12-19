@@ -31,6 +31,7 @@ import { ehFungo } from '../bestiario-chao';
 const PRETO = new THREE.Color(0x030305);
 
 export interface OpcoesCenaJogo3d {
+  fontesOcultas?: import('../fontes-ocultas').FontesOcultas | undefined;
   host: HTMLElement;
   balance: Balance;
   /** As fases a desenhar (uma, ou as regiões do Mundo contínuo). */
@@ -108,7 +109,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   // 14/12/2026 (D-226): o chão tomado pelos elementos (campos táticos e o chão amaldiçoado) no mundo, não no Pixi.
   const chaos = new ChaosElementais3d(palco.cena, altura);
   const vis = o.balance.visual.luz;
-  const regioes = criarRegioes3d(palco.cena, { balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
+  const regioes = criarRegioes3d(palco.cena, { fontesOcultas: o.fontesOcultas, balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
   const luz = criarLuz3d(palco.cena, null, o.sombras);
   // A luz de frente (do lado da câmera): a do palco vivo deixava o personagem claro; com só o sol do alto, o couro e o
   // metal ficavam escuros. Fraca, para o chão quase não mudar; mais forte à noite (quem joga se vê).
