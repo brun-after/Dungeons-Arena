@@ -41,6 +41,13 @@ function cena(cacador = false) {
 }
 
 describe('Chuva de flechas por pressão', () => {
+  it('a Inteligência encurta a pressão até o alcance máximo', () => {
+    const normal = cena(), rapida = cena();
+    normal.ator.atributos.inteligencia = 10;
+    rapida.ator.atributos.inteligencia = 100;
+    expect(rapida.mirar().ticksAteMaximo).toBeLessThan(normal.mirar().ticksAteMaximo);
+  });
+
   it('parte dos pés, para no alcance do básico carregado e dispara uma única salva ao soltar', () => {
     const c = cena(), basico = cena();
     basico.estado.tick = 1000;

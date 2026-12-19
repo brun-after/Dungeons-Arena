@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { iniciarAcao, chaveRecarga, processarAcoes } from '../../src/combat/acao';
+import { moverProjeteis } from '../../src/combat/projeteis';
+import { DT_MS } from '../../src/core/loop';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
 import { tempoDePreparo } from '../../src/combat/preparo';
 import { defenderEstilo, impactoEstilo, lancarEstilo } from '../../src/combat/subclasses';
@@ -67,14 +69,14 @@ describe('vias do pentagrama', () => {
         const r = { ...radar, lider: i, inclinacao: 0 };
         for (const grau of [24, 25, 45, 65, 85, 100]) {
           r.base[i] = grau / 100;
-          expect(especializacao(r)?.grau ?? 0).toBe(grau < 25 ? 0 : grau);
+          expect(especializacao(r)?.grau ?? 0).toBe(grau < 25 ? 0 : grau === 100 ? 115 : grau);
         }
         // Exercita o lançamento em cada classe com atributos reais.
         for (const a of Object.keys(estilo.pesos) as (keyof typeof neutro)[]) bolsa.atributosBase[a] = 100;
         j.atributos = { ...bolsa.atributosBase };
         const s = exigir(subclasseDe(ctx, j));
         expect(s.estilo.id).toBe(estilo.id);
-        expect(s.grau).toBe(100);
+        expect(s.grau).toBe(115);
         j.recursoEstilo = { id: estilo.id, ate: 100, proximo: 100, cargas: 3 };
         lancarEstilo(estado, ctx, j, { ...h, tags: ['ultimate'] }, 1, []);
         expect(j.recursoEstilo.cargas).toBe(3);
@@ -117,8 +119,27 @@ describe('vias do pentagrama', () => {
     expect(exigir(subclasseDe(ctx, j)).grau).toBeLessThan(100);
     bolsa.atributosBase.inteligencia = 90;
     expect(exigir(subclasseDe(ctx, j))).toMatchObject({ grau: 115, max: 2 });
+    bolsa.atributosBase.inteligencia++;
+    expect(exigir(subclasseDe(ctx, j))).toMatchObject({ grau: 115, max: 2 });
     j.atributos = { ...bolsa.atributosBase };
     expect(exigir(subclasseDe(ctx, j))).toMatchObject({ grau: 100, max: 3 });
+  });
+
+  it('leva a descarga da Seta Arcana até o alvo mesmo após a troca de estilo', () => {
+    const { estado, j, alvo, bolsa, h } = arena();
+    bolsa.atributosBase.inteligencia = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    j.recursoEstilo = { id: 'artilheiro', cargas: 3, ate: 1000, proximo: 1000 };
+    expect(iniciarAcao(estado, ctx, j, h.id, alvo.id, [])).toBe(true);
+    estado.tick = exigir(j.acao).lancamentoTick;
+    processarAcoes(estado, ctx, []);
+    expect(estado.projeteis[0]?.poderesEstilo).toContain('fogo');
+    bolsa.atributosBase = { ...neutro };
+    for (let n = 0; n < 60 && estado.projeteis.length; n++) {
+      estado.tick++;
+      moverProjeteis(estado, ctx, [], DT_MS);
+    }
+    expect(alvo.efeitos.some(f => f.tipo === 'queimando')).toBe(true);
   });
 
   it('o guardião carrega ao defender e empresta a segunda via ao atingir 65/45', () => {

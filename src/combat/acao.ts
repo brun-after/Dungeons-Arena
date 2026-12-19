@@ -242,7 +242,7 @@ export function iniciarAcao(
   if (pressao === 'iniciar') {
     if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
     ator.miraChuva = {
-      desdeTick: estado.tick, ticksAteMaximo: Math.max(1, ticksDe(hab.conjuracaoMs)),
+      desdeTick: estado.tick, ticksAteMaximo: Math.max(1, ticksDe(tempoDePreparo(ctx, ator, hab, 1, false, estado.tick))),
       alcance: Math.floor(alcance),
       raio: (hab.tipoArea === 'quadrado' ? hab.raioArea : 0) + ctx.balance.entrega.ceu.raioExtra,
     };

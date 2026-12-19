@@ -116,6 +116,7 @@ export interface CanalAtivo {
   congelou?: boolean;
   /** Pulsos de Sorver brasa que chegaram a tirar vida. */
   brasas?: number;
+  poderesEstilo?: readonly import('../../progression/subclasses').Poder[];
   d20Minimo?: number;
   alcance?: number;
   /** O alvo que o jogador tinha escolhido no tick anterior: o feixe troca quando ele escolhe outro (D-194). */

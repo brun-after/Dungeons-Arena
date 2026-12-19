@@ -124,7 +124,9 @@ export function disparo(id: string): keyof typeof DESCARGAS {
 export function progresso(r: RadarDeEstilos, k: number): number {
   const pontos = (r.base[k] ?? 0) + (k === r.lider ? r.inclinacao : 0);
   // A ficha limita os atributos efetivos a 100. A inclinação de 15 p.p. permite chegar a 115%.
-  return pontos >= 1 - 1e-9 && (r.total[k] ?? 0) >= 1.15 - 1e-9 ? 115 : Math.floor(pontos * 100 + 1e-8);
+  // A inclinação do radar diminui perto do teto. Não perder a Transcendência ao investir mais um ponto.
+  const plena = (r.base[k] ?? 0) + (r.itens[k] ?? 0) >= 1 - 1e-9;
+  return k === r.lider && pontos >= 1 - 1e-9 && plena ? 115 : Math.floor(pontos * 100 + 1e-8);
 }
 
 export function especializacao(r: RadarDeEstilos) {
