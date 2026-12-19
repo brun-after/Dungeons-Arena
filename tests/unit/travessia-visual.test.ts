@@ -71,7 +71,7 @@ describe('travessia do relevo', () => {
         const piso = (x: number) => x < 2.5 ? 0 : 12 * s.niveis;
         for (let i = 0; i <= 100; i++) {
           const v = travessiaVisual(e, s, ponto(s, i / 100), piso, true);
-          expect(v.alturaPx, classe + ' ' + s.tipo + ' ' + i).toBeGreaterThanOrEqual(-.01);
+          expect(v.alturaPx, [classe, s.tipo, i].join(' ')).toBeGreaterThanOrEqual(-.01);
         }
       }
     }
