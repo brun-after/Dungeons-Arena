@@ -20,7 +20,7 @@ export const GATILHOS = {
 
 export const PODERES = {
   eco: 'Magias ofensivas ecoam por 4 s a 35% do dano base.',
-  sobrecarga: 'Magias ofensivas que gastam mana custam mais 2 de mana, ou mais 1 a partir de 45%. Ultimates são isentas. A magia de área ganha +1 de raio.',
+  sobrecarga: 'Magias ofensivas pagas custam +1 de mana. Até atingir 45%, as de custo base 4 ou maior custam +2. Ataques básicos e ultimates são isentos. Magias de área ganham +1 de raio.',
   area: 'A próxima magia de área em até 6 s ganha +1 de raio.',
   fogo: 'Os alvos atingidos queimam por 3 s.',
   praga: 'Envenena os atingidos por 5 s e reduz a cura deles.',

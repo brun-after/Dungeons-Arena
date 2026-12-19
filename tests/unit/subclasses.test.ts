@@ -145,12 +145,16 @@ describe('vias do pentagrama', () => {
   it('só cobra Sobrecarga nas magias ofensivas pagas do Artilheiro', () => {
     const { j, bolsa, h } = arena();
     const anterior = custoDaHabilidade(ctx, j, h).custoMana;
+    const pesada = { ...h, custoRecurso: 4 };
+    const custoPesada = custoDaHabilidade(ctx, j, pesada).custoMana;
     bolsa.atributosBase.inteligencia = 30;
     j.atributos = { ...bolsa.atributosBase };
-    expect(custoDaHabilidade(ctx, j, h).custoMana).toBe(anterior + 2);
+    expect(custoDaHabilidade(ctx, j, h).custoMana).toBe(anterior + 1);
+    expect(custoDaHabilidade(ctx, j, pesada).custoMana).toBe(custoPesada + 2);
     bolsa.atributosBase.inteligencia = 60;
     j.atributos = { ...bolsa.atributosBase };
     expect(custoDaHabilidade(ctx, j, h).custoMana).toBe(anterior + 1);
+    expect(custoDaHabilidade(ctx, j, pesada).custoMana).toBe(custoPesada + 1);
     expect(custoDaHabilidade(ctx, j, { ...h, tags: ['ultimate'] }).custoMana).toBe(anterior);
     expect(custoDaHabilidade(ctx, j, { ...h, custoRecurso: 0 }).custoMana).toBe(0);
     expect(custoDaHabilidade(ctx, j, { ...h, formulaDano: null }).custoMana).toBe(anterior);
