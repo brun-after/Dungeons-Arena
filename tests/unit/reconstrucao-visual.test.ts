@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Graphics } from 'pixi.js';
 import { FragmentosDoCenario } from '../../src/render/fragmentos-do-cenario';
 import { novoObjeto } from '../../src/world/objeto-novo';
-import { DURACAO_RECONSTRUCAO, INICIO_RECONSTRUCAO } from '../../src/world/reconstrucao';
+import { ticksDe } from '../../src/core/tempo';
+import { INICIO_RECONSTRUCAO } from '../../src/world/reconstrucao';
 
 describe('fragmentos na câmera', () => {
   it('não repete a quebra ao chegar e refaz a trajetória original na reconstrução', () => {
@@ -10,20 +11,21 @@ describe('fragmentos na câmera', () => {
     const o = novoObjeto('barril', 'quebravel', 5, 7, { abertoTick: 100, ref: 'barril' });
     const poly = vi.fn(() => ({ fill: vi.fn() }));
     const g = { poly } as unknown as Graphics;
-    const metade = DURACAO_RECONSTRUCAO / 2;
+    const metadeDaQuebra = ticksDe(800);
+    const metadeDaReconstrucao = ticksDe(1500);
     const quadro = (idade: number, visivel: boolean) => {
       poly.mockClear();
       camada.desenhar(g, o, o.abertoTick + idade, undefined, () => visivel);
       return [...poly.mock.calls];
     };
     camada.testemunhar(o.objetoId, o.abertoTick, false);
-    expect(quadro(metade, true)).toHaveLength(0);
+    expect(quadro(metadeDaQuebra, true)).toHaveLength(0);
     camada.testemunhar(o.objetoId, o.abertoTick, true);
-    expect(quadro(metade, false)).toHaveLength(0);
-    const destruicao = quadro(metade, true);
+    expect(quadro(metadeDaQuebra, false)).toHaveLength(0);
+    const destruicao = quadro(metadeDaQuebra, true);
     expect(destruicao.length).toBeGreaterThan(0);
     camada.atualizar(o.abertoTick + INICIO_RECONSTRUCAO);
-    expect(quadro(INICIO_RECONSTRUCAO + metade, false)).toHaveLength(0);
-    expect(quadro(INICIO_RECONSTRUCAO + metade, true)).toEqual(destruicao);
+    expect(quadro(INICIO_RECONSTRUCAO + metadeDaReconstrucao, false)).toHaveLength(0);
+    expect(quadro(INICIO_RECONSTRUCAO + metadeDaReconstrucao, true)).toEqual(destruicao);
   });
 });
