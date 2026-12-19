@@ -59,7 +59,10 @@ test('arrastar solta a câmera; andar não recentraliza; o toque duplo no botão
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 30000 });
   const botao = page.getByTestId('centralizar');
   await expect(botao).toHaveAttribute('data-solta', 'false');
-  const caixa = await page.locator('canvas').first().boundingBox();
+  // O primeiro canvas pode ser o cenário 3D sem eventos. Aguarde a superfície de entrada do Pixi.
+  const entrada = page.locator('.palco > canvas:not(.palco-3d-jogo)').first();
+  await entrada.hover({ timeout: 30000 });
+  const caixa = await entrada.boundingBox();
   if (!caixa) throw new Error('canvas sem caixa');
   const x = caixa.x + caixa.width / 2;
   const y = caixa.y + caixa.height / 2;
