@@ -54,6 +54,11 @@ export class DiretorVfx {
     this.marcas = new Marcas(o.chao, (n) => p.textura(n));
   }
 
+  reservar(): void {
+    this.pincel.reservar(this.o.particulas.limite);
+    this.marcas.reservar();
+  }
+
   definirPosicoes(f: (id: string) => PontoVisual | null): void {
     this.ondeEsta = f;
   }

@@ -31,6 +31,7 @@ export class Pincel {
   private readonly aditiva = new Container({ label: 'vfx-aditiva' });
   private readonly pool: Sprite[] = [];
   private usados = 0;
+  private anteriores = 0;
   readonly espaco: Espaco;
   /** Teto de sprites por quadro (a silhueta de várias skills ao mesmo tempo). */
   limite = 400;
@@ -44,8 +45,16 @@ export class Pincel {
     pai.addChild(this.normal, this.aditiva);
   }
 
+  /** Reserva sem anexar centenas de sprites invisíveis à árvore a cada quadro. */
+  reservar(n: number): void {
+    const tex = this.textura('ponto');
+    if (!tex) return;
+    while (this.pool.length < Math.min(n, this.limite)) this.pool.push(new Sprite(tex));
+  }
+
   comecar(): void {
     this.espaco.limpar();
+    this.anteriores = this.usados;
     this.usados = 0;
   }
 
@@ -97,7 +106,7 @@ export class Pincel {
   }
 
   terminar(): void {
-    for (let i = this.usados; i < this.pool.length; i++) {
+    for (let i = this.usados; i < this.anteriores; i++) {
       const s = this.pool[i];
       if (s?.visible) s.visible = false;
     }
@@ -108,6 +117,7 @@ export class Pincel {
   }
 
   destruir(): void {
+    for (const s of this.pool) if (!s.parent) s.destroy();
     this.normal.destroy({ children: true });
     this.aditiva.destroy({ children: true });
     this.pool.length = 0;

@@ -43,7 +43,21 @@ interface Viva {
   turbulencia: number;
   fase: number;
   aoMorrer: readonly Emissao[] | null;
+  detalhe: boolean;
+  acumuladoMs: number;
 }
+
+type Ponto = { x: number; y: number };
+interface Rajada {
+  e: Emissao;
+  a: Ponto;
+  cor: number;
+  total: number;
+  partes: number;
+  parte: number;
+}
+
+const DETALHES = new Set(['fumaca', 'fumaca1', 'fumaca2', 'fumaca3', 'cinza', 'brasa', 'cintilar', 'folha', 'faisca']);
 
 const LADO = 32;
 const entre = (a: number, b: number) => a + Math.random() * (b - a);
@@ -195,6 +209,10 @@ export class SistemaParticulas {
   private readonly texturasHd = new Map<string, Texture>();
   private readonly vivas: Viva[] = [];
   private readonly livres: Particle[] = [];
+  private readonly rajadas: Rajada[] = [];
+  private pendentes = 0;
+  private economiaMs = 0;
+  private intervaloMs = 0;
   /** Teto de partículas vivas, da qualidade atual. */
   limite = 300;
   /** Movimento reduzido: metade das partículas e sem giro. */
@@ -249,7 +267,7 @@ export class SistemaParticulas {
 
   /** Executado na montagem da cena, depois de aplicar a qualidade inicial. */
   preparar(renderer: Renderer): void {
-    const reserva = Math.ceil(this.limite / (this.reduzido ? 8 : 4));
+    const reserva = this.limite;
     if (!reserva || this.livres.length || this.vivas.length) return;
     const camadas = [this.normal, this.aditiva, this.normalRica, this.aditivaRica]
       .filter((c): c is ParticleContainer => c !== null);
@@ -334,17 +352,51 @@ export class SistemaParticulas {
     // D-067: a direção do voo na tela (projetada), para as emissões orientadas.
     const d = dir ? this.naTela(x + dir.x, y + dir.y) : null;
     const anguloVoo = d ? Math.atan2(d.y - a.y, d.x - a.x) : null;
-    for (const e of lista) this.nascer(e, a, b, anguloVoo, cor);
+    this.distribuir(lista, a, b, anguloVoo, cor);
   }
 
   /** Marco 26 (D-124): emite em px de tela (as peças e fitas que já sabem onde estão). */
   emitirNaTela(lista: readonly Emissao[], x: number, y: number, cor: number, ate?: { x: number; y: number }, angulo?: number): void {
     if (this.limite <= 0) return;
-    for (const e of lista) this.nascer(e, { x, y }, ate ?? null, angulo ?? null, cor);
+    this.distribuir(lista, { x, y }, ate ?? null, angulo ?? null, cor);
   }
 
-  private nascer(e: Emissao, a: { x: number; y: number }, b: { x: number; y: number } | null, anguloVoo: number | null, cor: number, filha = false): void {
-    const quantidade = this.reduzido ? Math.ceil(e.quantidade / 2) : e.quantidade;
+  // Intercalar índices deixa o anel completo desde o impacto. Linhas e rastros não esperam.
+  private distribuir(lista: readonly Emissao[], a: Ponto, b: Ponto | null, angulo: number | null, cor: number): void {
+    let n = 0;
+    if (!b && angulo === null) for (const e of lista) n += this.contar(e);
+    const quadros = n >= 48 ? 3 : n >= 18 ? 2 : 1;
+    for (const e of lista) {
+      const total = Math.min(this.contar(e), this.limite - this.vivas.length - this.pendentes);
+      if (total <= 0) continue;
+      const partes = total >= 6 && e.vidaMs[0] >= 120 && e.direcao !== 'orientada' ? quadros : 1;
+      this.nascer(e, a, b, angulo, cor, false, total, 0, partes);
+      if (partes > 1) {
+        this.pendentes += total - Math.ceil(total / partes);
+        this.rajadas.push({ e, a, cor, total, partes, parte: 0 });
+      }
+    }
+  }
+
+  private contar(e: Emissao): number {
+    return this.reduzido ? Math.ceil(e.quantidade / 2) : e.quantidade;
+  }
+
+  private continuarRajadas(): void {
+    for (let i = this.rajadas.length - 1; i >= 0; i--) {
+      const r = this.rajadas[i];
+      if (!r) continue;
+      // O primeiro atualizar() ainda pertence ao quadro da emissão.
+      const inicio = r.parte++;
+      if (inicio === 0) continue;
+      this.pendentes -= Math.ceil((r.total - inicio) / r.partes);
+      this.nascer(r.e, r.a, null, null, r.cor, false, r.total, inicio, r.partes);
+      if (r.parte === r.partes) this.rajadas.splice(i, 1);
+    }
+  }
+
+  private nascer(e: Emissao, a: Ponto, b: Ponto | null, anguloVoo: number | null, cor: number, filha = false,
+    quantidade = this.contar(e), inicio = 0, passo = 1): void {
     // O cone vale com `ate` (aponta para lá); as outras formas com `ate` correm ao longo do segmento.
     const forma = e.forma === 'cone' ? 'cone' : b ? 'linha' : (e.forma ?? 'ponto');
     const fim = b ?? a;
@@ -352,7 +404,11 @@ export class SistemaParticulas {
     if (!tex) return;
     const destino = tex.rica ? (e.aditivo ? this.aditivaRica : this.normalRica) : e.aditivo ? this.aditiva : this.normal;
     if (!destino) return;
-    for (let i = 0; i < quantidade && this.vivas.length < this.limite; i++) {
+    const sobe = ehChama(e.textura) || !!e.quadros?.some(ehChama);
+    const cores = e.cores?.map((c) => c ?? cor);
+    const quadros = e.quadros?.map((q) => this.texturas.get(q)?.t ?? tex.t) ?? null;
+    const detalhe = DETALHES.has(e.textura) && e.vidaMs[0] >= 200 && !b && e.direcao !== 'orientada';
+    for (let i = inicio; i < quantidade && this.vivas.length < this.limite; i += passo) {
       let ox = a.x;
       let oy = a.y;
       let angulo: number;
@@ -395,9 +451,7 @@ export class SistemaParticulas {
       // Faísca, lasca, gota e flecha apontam para onde voam (a orientada, para a direção pedida, mesmo parada).
       // Marco 24 (D-098): o corte em anel ou espiral sai tangente (as lâminas do giro em volta do corpo).
       const aponta = APONTAM.has(e.textura) || (e.textura === 'corte' && (forma === 'anel' || forma === 'espiral'));
-      const sobe = ehChama(e.textura) || !!e.quadros?.some(ehChama);
       p.rotation = sobe || ERETAS.has(e.textura) ? entre(-0.12, 0.12) : aponta || e.direcao === 'orientada' || e.esticar ? angulo + Math.PI / 2 : e.textura === 'corte' ? entre(-0.6, 0.6) : entre(0, Math.PI * 2);
-      const cores = e.cores?.map((c) => c ?? cor);
       const corInicial = cores?.[0] ?? e.cor ?? cor;
       p.tint = corInicial;
       p.alpha = e.alpha[0];
@@ -416,7 +470,9 @@ export class SistemaParticulas {
         corFinal: e.corFinal ?? null,
         giro: e.giro && !sobe && !this.reduzido ? entre(e.giro[0], e.giro[1]) : 0,
         arrasto: e.arrasto ?? 0,
-        quadros: e.quadros ? e.quadros.map((q) => this.texturas.get(q)?.t ?? tex.t) : null,
+        quadros,
+        detalhe,
+        acumuladoMs: 0,
         quadro0: Math.floor(Math.random() * 8),
         esticar: sobe ? 0 : e.esticar ?? 0,
         curvaEscala: e.curvaEscala,
@@ -434,8 +490,15 @@ export class SistemaParticulas {
     this.livres.push(v.p);
   }
 
-  atualizar(dtMs: number): void {
-    const dt = dtMs / 1000;
+  /** Sob carga, só os adornos passam a 30 Hz. A idade e o descarte seguem em tempo real. */
+  atualizar(dtMs: number): boolean {
+    if (this.rajadas.length) this.continuarRajadas();
+    this.economiaMs = dtMs > 20 || (this.limite > 0 && this.vivas.length >= this.limite * 0.75)
+      ? 500 : Math.max(0, this.economiaMs - dtMs);
+    const periodo = 1000 / 30;
+    this.intervaloMs += dtMs;
+    const detalhes = !this.economiaMs || dtMs >= 30 || this.intervaloMs >= periodo - 0.5;
+    if (detalhes) this.intervaloMs = this.economiaMs && dtMs < 30 ? Math.max(0, this.intervaloMs - periodo) : 0;
     for (let i = this.vivas.length - 1; i >= 0; i--) {
       const v = this.vivas[i];
       if (!v) continue;
@@ -447,6 +510,12 @@ export class SistemaParticulas {
         if (v.aoMorrer) for (const e of v.aoMorrer) this.nascer(e, { x: v.p.x, y: v.p.y }, null, null, v.cor, true);
         continue;
       }
+      if (!detalhes && v.detalhe) {
+        v.acumuladoMs += dtMs;
+        continue;
+      }
+      const dt = (v.acumuladoMs + dtMs) / 1000;
+      v.acumuladoMs = 0;
       const f = v.idadeMs / v.vidaMs;
       if (v.arrasto > 0) {
         const freio = Math.max(0, 1 - v.arrasto * dt);
@@ -481,18 +550,24 @@ export class SistemaParticulas {
         if (q && p.texture !== q) p.texture = q;
       }
     }
+    return detalhes;
   }
 
   /** Some com todas as partículas (qualidade "mínimo" ou troca de fase). */
   limpar(): void {
     for (const v of this.vivas) this.soltar(v);
     this.vivas.length = 0;
+    this.rajadas.length = 0;
+    this.pendentes = this.economiaMs = this.intervaloMs = 0;
   }
 
   destruir(): void {
     this.limpar();
     this.livres.length = 0;
     for (const t of this.texturas.values()) t.t.destroy(false);
+    const fonteHd = this.texturasHd.get('glifo')?.source;
+    for (const t of this.texturasHd.values()) t.destroy(false);
+    fonteHd?.destroy();
     this.atlas.destroy(true);
     this.atlasRico?.destroy(true);
     this.camada.destroy({ children: true });

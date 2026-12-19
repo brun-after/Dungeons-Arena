@@ -21,6 +21,7 @@ import { BALANCE_PADRAO } from './core/contexto';
 import { CELULA_PX } from './render/camera-calculo';
 import { desenharEstadoDoBestiario, sinalDoEstado } from './render/estados-bestiario';
 import { ControladorImpacto } from './render/impacto';
+import { prepararEfeitos } from './render/vfx/preparar';
 import { SistemaParticulas } from './render/particulas';
 import { centroDaCelula, criarProjecao, type Projecao } from './render/projecao';
 import { criarPalco } from './render/stage';
@@ -164,6 +165,7 @@ export async function iniciarGaleria(raiz: HTMLElement, params: URLSearchParams)
   particulas.limite = 600;
   const impacto = new ControladorImpacto(() => true);
   const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido: () => false });
+  prepararEfeitos(palco.app, particulas, diretor);
   const chao = new Graphics();
   const corpos = new Graphics();
   palco.terreno.addChild(chao);
