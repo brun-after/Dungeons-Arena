@@ -119,6 +119,7 @@ const SIMBOLOS = {
   tocar_dois: '<path d="M3 5v14l8-7ZM12 5v14l9-7Z"/>',
   interagir: '<path d="M7 20c-2-2-3-4-3-7v-3a1.5 1.5 0 0 1 3 0v2V5a1.5 1.5 0 0 1 3 0v6V4a1.5 1.5 0 0 1 3 0v7V6a1.5 1.5 0 0 1 3 0v8c0 3-1 5-3 6Z"/>',
   ataque: '<path d="M4 4l10 10M4 4h4v4M14 14l-2 3 2 2 3-2Z"/><path d="M20 4 10 14M20 4h-4v4M10 14l2 3-2 2-3-2Z"/>',
+  cadeado_aberto: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2M12 14v3"/>',
   cadeado: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
   fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
   ok: '<path d="m4 12 5 5L20 6"/>',

@@ -202,7 +202,7 @@ export const textosMundo = {
   'mundo.portalT.aberto': 'Portal aberto até {nome} por {s} s.',
 
   'mundo.portal.titulo': 'Portal',
-  'mundo.portal.texto': 'Escolha uma região do mapa. A estrela indica cidades abertas e regiões já visitadas.',
+  'mundo.portal.texto': 'Escolha uma região do mapa. Cidades abertas e locais já visitados aparecem primeiro.',
   'mundo.portal.vazio': 'Você ainda não descobriu outra vila. Explore o reino a pé.',
   'mundo.portal.ouro': '{nome}: {custo} de ouro',
   'mundo.portal.pergaminho': 'Usar pergaminho de retorno',

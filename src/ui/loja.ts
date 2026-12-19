@@ -1,5 +1,5 @@
 import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
-import { indicadorDeEquipamento } from '../progression/equipar-auto';
+import { indicadorDeEquipamento } from './comparacao-equipamento';
 // Modal da loja (§2.10). Marco 9A (14/10/2026). Só lê o estado e emite comandos: abre sozinho
 // quando a simulação abre a janela da loja para o jogador local e fecha quando ela acaba. Fechar
 // pelo modal (botão fechar, Esc, toque no fundo) emite `fecharLoja`, que arma a recarga.
@@ -25,7 +25,7 @@ import { fatorDaNoite } from '../mundo/vila-noite';
 import { horaDoMundo } from '../mundo/ciclo';
 import { agoraDoMundo } from './hora-do-mundo';
 import { seletorDeQuantidade } from './mundo-dialogos';
-import { iconeDoItem } from './icones';
+import { icone, iconeDoItem } from './icones';
 import { classeDoItem, comRuna } from './runa-dom';
 import { vitrineDaLoja } from '../progression/vitrine';
 import { chipsDoFiltro, filtrarVitrine, filtrosVazios, FILTROS_DA_VITRINE, textoDaRenovacao, type FiltrosDaVitrine } from './vitrine-loja';
@@ -161,7 +161,10 @@ export function criarLoja(o: OpcoesLoja): Loja {
     const linhaDeCompra = (item: Item, rotulo: string) => {
       // Marco 53 (D-203): à noite, o vendedor da noite e o andarilho cobram mais (o relógio do cliente, como no aviso).
       const preco = precoDoItem(item, j, o.ctx, fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0));
-      return linha(item, rotulo + indicadorDeEquipamento(ctx, j, item), 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      const oferta = linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      const indicador = indicadorDeEquipamento(ctx, j, item);
+      if (indicador) oferta.querySelector('.nome-item')?.append(' ', indicador);
+      return oferta;
     };
     for (const id of estoqueDaLoja(o.estado(), o.ctx, loja)) {
       const item = itens.get(id);
@@ -194,7 +197,8 @@ export function criarLoja(o: OpcoesLoja): Loja {
           pode ? undefined : t('loja.naoCompra'),
         );
       if (pode) {
-        const trava = el('button', 'botao-cabecalho', protegido ? '🔒' : '🔓');
+        const trava = el('button', 'botao-cabecalho');
+        trava.append(icone(protegido ? 'cadeado' : 'cadeado_aberto'));
         trava.type = 'button';
         trava.title = (protegido ? 'Liberar venda de ' : 'Proteger contra venda de ') + (item?.nome ?? entrada.itemId);
         trava.setAttribute('aria-label', trava.title);

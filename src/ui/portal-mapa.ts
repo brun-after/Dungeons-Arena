@@ -51,7 +51,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   for (const destino of destinos) {
     const op = document.createElement('option');
     op.value = destino.regiao.includes(':') ? destino.regiao : 'regiao:' + destino.regiao;
-    op.textContent = (destino.preferida ? '★ ' : '') + destino.nome + (lapide?.lugar === op.value ? ' · ' + t('mundo.lapide.nome') : '');
+    op.textContent = (destino.preferida ? 'Preferencial · ' : '') + destino.nome + (lapide?.lugar === op.value ? ' · ' + t('mundo.lapide.nome') : '');
     escolha.append(op);
   }
   escolha.value = lapide && Array.from(escolha.options).some(op => op.value === lapide.lugar) ? lapide.lugar : o.lugar;

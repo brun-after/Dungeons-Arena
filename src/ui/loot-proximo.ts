@@ -1,4 +1,4 @@
-import { indicadorDeEquipamento } from '../progression/equipar-auto';
+import { indicadorDeEquipamento } from './comparacao-equipamento';
 // O loot do chão na tela do Mundo (06/12/2026, D-218):
 // - a lista de loots próximos: os itens a até `coletaLoot.raioLista` células, com o ícone da mochila, o nome e a marca
 //   do que está fora do filtro; tocar num deles pede à sala (`pegarLoot`), que confere a distância e a mochila;
@@ -74,14 +74,11 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.setAttribute('aria-label', t('loot.pegar', { nome: nome(obj) }));
       b.title = nome(obj); // 07/12/2026: o nome inteiro ao passar o mouse (a linha corta os longos).
       const texto = document.createElement('span');
-      const comparacao = indicadorDeEquipamento(ctx, j, item).trim();
+      const indicador = indicadorDeEquipamento(ctx, j, item);
       texto.textContent = nome(obj);
       b.append(iconeDoItem(item?.icone ?? 'circulo', item), texto);
-      if (comparacao) {
-        const indicador = document.createElement('strong');
-        indicador.textContent = comparacao;
-        const detalhe = comparacao === '↑' ? 'Melhor que o equipado' : comparacao === '↓' ? 'Pior que o equipado' : 'Equivalente ao equipado';
-        b.title += ' · ' + detalhe;
+      if (indicador) {
+        b.title += ' · ' + indicador.title;
         b.setAttribute('aria-label', t('loot.pegar', { nome: b.title }));
         b.append(indicador);
       }
