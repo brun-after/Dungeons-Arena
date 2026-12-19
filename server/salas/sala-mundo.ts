@@ -38,7 +38,7 @@ import { MercadoEmMemoria, type LojaDoMercado } from '../mercado-mundo';
 import { registrarLog } from '../metricas';
 import { atenderMercado, atenderSocial, publicarGrupo } from '../mundo-servicos';
 import { VinculosMundo } from '../vinculos-mundo';
-import { slotValido, type PersistenciaMundo } from '../persistencia-mundo';
+import { slotPermitido, slotValido, type PersistenciaMundo } from '../persistencia-mundo';
 import { SalaColyseusBase, type MetadataDaSala } from './sala-base';
 
 const VALIDADE_BILHETE_MS = 60_000;
@@ -715,7 +715,7 @@ export class SalaMundoColyseus extends SalaColyseusBase {
       const chegada = this.mundo instanceof SalaMundoContinuo && b.regiao ? this.mundo.chegadaNoAtlas(b.regiao, b.chegada) : b.chegada;
       return { slot: b.slot, ficha: b.ficha, chegada, comitiva: b.comitiva ?? [], viagem: b.viagem ?? null, decorridoTicks };
     }
-    if (!slotValido(o.slot)) throw new ServerError(400, 'slot_invalido');
+    if (!slotValido(o.slot) || !await slotPermitido(this.coordenador.persistencia, conta, o.slot)) throw new ServerError(400, 'slot_invalido');
     const slot = o.slot;
     let ficha = await this.coordenador.carregar(conta, slot);
     if (!ficha && ehObjeto(o.criar) && typeof o.criar.classeId === 'string') {

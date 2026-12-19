@@ -30,7 +30,7 @@ import { SalaLivreColyseus } from './salas/sala-livre';
 import { CoordenadorDoMundo, reinoDoMundo, SalaMundoColyseus } from './salas/sala-mundo';
 import { conteudoOficial } from '../src/core/conteudo';
 import { resumoDosAcampamentos } from '../src/mundo/resumo-acampamentos';
-import { PersistenciaEmMemoria, PersistenciaSupabase, slotValido, type PersistenciaMundo } from './persistencia-mundo';
+import { PersistenciaEmMemoria, PersistenciaSupabase, slotPermitido, slotValido, type PersistenciaMundo } from './persistencia-mundo';
 
 export interface OpcoesServidor {
   porta: number;
@@ -191,7 +191,8 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const token = req?.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
     const conta = token ? await persistencia.autenticar(token) : null;
     if (!conta) return resposta(401, { ok: false, motivo: 'sem_conta' });
-    const personagens = await Promise.all((await persistencia.listar(conta)).map(async resumo => {
+    const [limiteSlots, resumos] = await Promise.all([persistencia.limiteDeSlots(conta), persistencia.listar(conta)]);
+    const personagens = await Promise.all(resumos.filter(r => r.slot <= limiteSlots).map(async resumo => {
       const ficha = await coordenador.carregar(conta, resumo.slot);
       if (ficha?.barraca) await coordenador.prepararAcampamentos();
       if (ficha) coordenador.sincronizarAcampamentos(ficha, conta, resumo.slot, false);
@@ -200,7 +201,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
       const acampamentos = ficha ? resumoDosAcampamentos(ficha, coordenador.horaDoMundo(), ctxCertificacao.balance, coordenador.hostDaBarraca(ficha, conta, resumo.slot)) : [];
       return { ...resumo, acampamentos, previa: e ? { aparencia: aparenciaDe(ctxCertificacao, e), nivel: e.nivel, hpMax: e.hpMax, defesa: e.defesa, atributos: e.atributos, manaMax: e.manaMax, xp: e.xp, habilidades: e.habilidades } : undefined };
     }));
-    return resposta(200, { ok: true, personagens, agora: coordenador.horaDoMundo() });
+    return resposta(200, { ok: true, personagens, limiteSlots, agora: coordenador.horaDoMundo() });
   });
 
   const excluirPersonagemMundo = createEndpoint('/mundo/personagens/:slot/excluir', { method: 'POST', disableBody: true }, async (ctx) => {
@@ -211,7 +212,7 @@ export async function iniciarServidor(o: OpcoesServidor): Promise<{ porta: numbe
     const conta = token ? await persistencia.autenticar(token) : null;
     if (!conta) return resposta(401, { ok: false, motivo: 'sem_conta' });
     const slot = Number(ctx.params.slot);
-    if (!slotValido(slot)) return resposta(400, { ok: false, motivo: 'slot_invalido' });
+    if (!slotValido(slot) || !await slotPermitido(persistencia, conta, slot)) return resposta(400, { ok: false, motivo: 'slot_invalido' });
     // Nome digitado na confirmação; texto simples dispensa serialização de uma ficha no cliente.
     const nome = await req?.text() ?? '';
     if (!nome || nome.length > 24) return resposta(400, { ok: false, motivo: 'nome_diferente' });

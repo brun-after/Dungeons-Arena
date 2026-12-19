@@ -21,7 +21,6 @@ import { nuvemDoBuild } from './plataforma/nuvem';
 import { enderecoDoServidor } from './plataforma/servidor';
 import { sairDaTelaCheia } from './plataforma/sessao-tela';
 import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type PedidoDoMundo, type PersonagemDoMundo } from './plataforma/transporte-colyseus';
-import { SLOTS_DO_MUNDO } from './mundo/ficha-mundo';
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
 import { acampamentosCurto, blocoDeAcampamentos, escolhaDeNascimento } from './ui/acampamentos-selecao';
 import { criarEntradaDaCena } from './ui/entrada-da-cena';
@@ -161,15 +160,16 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
   carregando.textContent = t('mundo.carregando');
   el.append(carregando);
   let lista: PersonagemDoMundo[];
+  let limiteSlots: number;
   try {
-    lista = await personagensDoMundo(servidor, token);
+    ({ personagens: lista, limiteSlots } = await personagensDoMundo(servidor, token));
   } catch {
     mostrarErro(raiz, t('mundo.falhaLista'));
     return;
   }
   carregando.remove();
   // D-205 (25/11/2026): a sala de seleção (entrega visual da VPS): o palco com o retrato do escolhido e o cartão dele
-  // (jogar, excluir, a ficha e a aparência num recolhível), e os cinco espaços embaixo para escolher ou criar.
+  // (jogar, excluir, a ficha e a aparência num recolhível), e os espaços da conta embaixo para escolher ou criar.
   el.classList.add('sala-selecao-mundo');
   el.style.setProperty('--capa-selecao', `url("${capaSelecao}")`);
   const grade = document.createElement('div');
@@ -182,7 +182,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
   grade.append(palco, selecao);
   el.append(grade);
   const inicial = lista[0]?.slot ?? 1;
-  for (let slot = 1; slot <= SLOTS_DO_MUNDO; slot++) {
+  for (let slot = 1; slot <= limiteSlots; slot++) {
     const p = lista.find((x) => x.slot === slot);
     const cartao = document.createElement('div');
     cartao.className = 'cartao-slot';
@@ -190,7 +190,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
     h.textContent = p?.nome ?? t('mundo.selecao.criar');
     cartao.append(h);
     const classeEnivel = p ? t('mundo.selecao.classe', { classe: conteudo.classes.get(p.classeId)?.nome ?? p.classeId, nivel: p.nivel }) : '';
-    let montar = () => { palco.replaceChildren(cartao); };
+    let montar: () => void;
     if (p) {
       cartao.append(paragrafo(classeEnivel, 'mundo-classe-selecionada'));
       const resumo = document.createElement('p');
@@ -256,9 +256,15 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
         else palco.replaceChildren(retrato, cartao);
       };
     } else {
-      cartao.append(formularioDeCriacao(slot, (classeId, nome) => {
-        void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(reino.inicio), slot, criar: { classeId, nome } });
-      }));
+      // Só renderiza a prévia dos espaços visitados e preserva o nome ao trocar de espaço.
+      montar = () => {
+        if (!cartao.querySelector('form')) {
+          cartao.append(formularioDeCriacao(slot, (classeId, nome) => {
+            void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(reino.inicio), slot, criar: { classeId, nome } });
+          }));
+        }
+        palco.replaceChildren(cartao);
+      };
     }
     const seletor = botao(p?.nome ?? t('mundo.selecao.vazio'), () => {
       for (const outro of selecao.querySelectorAll('button')) outro.setAttribute('aria-pressed', String(outro === seletor));

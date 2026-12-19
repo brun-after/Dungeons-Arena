@@ -4,6 +4,7 @@
 
 import { Client, type Room } from '@colyseus/sdk';
 import type { Dificuldade } from '../modos/dificuldade';
+import { limiteDeSlotsMundo } from '../mundo/ficha-mundo';
 import type { Transporte } from '../net/transporte';
 import { lerRefFase, type RefFase } from '../save/esquema';
 
@@ -111,12 +112,13 @@ export interface PersonagemDoMundo {
 }
 
 /** Os personagens do Mundo da conta (a tela de escolha). */
-export async function personagensDoMundo(url: string, token: string): Promise<PersonagemDoMundo[]> {
+export async function personagensDoMundo(url: string, token: string): Promise<{ personagens: PersonagemDoMundo[]; limiteSlots: number }> {
   const r = await fetch(`${url.replace(/^ws/, 'http')}/mundo/personagens`, { cache: 'no-store', headers: { authorization: `Bearer ${token}` } });
   if (!r.ok) throw new Error(r.status === 401 ? 'sem_conta' : `mundo: ${String(r.status)}`);
-  const corpo = (await r.json()) as { personagens?: unknown; agora?: number };
+  const corpo = (await r.json()) as { personagens?: unknown; agora?: number; limiteSlots?: unknown };
   const diferencaRelogioMs = typeof corpo.agora === 'number' ? corpo.agora - Date.now() : 0;
-  return Array.isArray(corpo.personagens) ? (corpo.personagens as PersonagemDoMundo[]).map(p => ({ ...p, diferencaRelogioMs })) : [];
+  const personagens = Array.isArray(corpo.personagens) ? (corpo.personagens as PersonagemDoMundo[]).map(p => ({ ...p, diferencaRelogioMs })) : [];
+  return { personagens, limiteSlots: limiteDeSlotsMundo(corpo.limiteSlots) };
 }
 
 export async function excluirPersonagemDoMundo(url: string, token: string, slot: number, nome: string): Promise<void> {
