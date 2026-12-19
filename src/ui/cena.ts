@@ -361,10 +361,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     else trocarAlvo(1);
   };
 
-  const dadosHabilidade = (id: string) => {
-    const h = resolverHabilidade(ctx, id);
-    return h ? { nome: h.nome, icone: h.icone } : null;
-  };
+  const dadosHabilidade = (id: string) => resolverHabilidade(ctx, id) ?? null;
   // Marco 18: as cores dos elementos para o brilho da arma elemental.
   definirCoresDosElementos((el) => {
     const cor = ctx.conteudo.elementos.get(el as never)?.cor;
@@ -384,7 +381,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       .filter((c) => teclaRecusa(ctx, bolsa, slot, c.id) === null)
       .map((c) => resolverHabilidade(ctx, c.id))
       .filter((h): h is Habilidade => !!h && !h.passiva)
-      .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id) }));
+      .map((h) => ({ id: h.id, nome: h.nome, icone: h.icone, fonte: h, classe: classeDaHabilidade(ctx.conteudo, h.id), descricao: linhasDaSkill(ctx, j, h.id) }));
     seletor.abrir(slot, id, opcoes, ancora);
   };
   const barra = criarBarraHabilidades(controleSkill.usar, corDoElemento, pedirTroca);
@@ -681,7 +678,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     botaoBasico?.marcar(j?.autoAtaque ?? true, aparencia.atalhos.alternarBasico);
     if (j) {
       const u = ultimateDe(ctx, j);
-      botaoUltimate.atualizar(cargaDe(j) / ctx.balance.ultimate.max, u ? (ctx.conteudo.definicoes.get(u.id)?.base.nome ?? u.id) : null, u ? ctx.conteudo.definicoes.get(u.id)?.base.icone : undefined);
+      const habilidade = u ? ctx.conteudo.definicoes.get(u.id)?.base : undefined;
+      botaoUltimate.atualizar(cargaDe(j) / ctx.balance.ultimate.max, habilidade?.nome ?? u?.id ?? null, habilidade);
     }
     dado.atualizar(q.agoraMs);
     mochila.atualizar();

@@ -8,6 +8,7 @@ import { ticksRestantesDoEstudo } from '../progression/habilidades-personagem';
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
 import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { relogio } from './tempo';
 
 export class BuffsPendentes {
@@ -17,7 +18,7 @@ export class BuffsPendentes {
   constructor(
     /** Marco 18: nome e ícone de uma habilidade (para o chip do estudo). */
     private readonly nomeDe: (id: string) => string = (id) => id,
-    private readonly iconeDe: (id: string) => string = () => 'livro',
+    private readonly iconeDe: (id: string) => import('./gravuras/plano').Fonte | null = () => null,
   ) {
     this.elemento.className = 'buffs-pendentes';
   }
@@ -58,7 +59,8 @@ export class BuffsPendentes {
       const s = document.createElement('span');
       s.className = 'restante';
       s.textContent = restante;
-      chip.append(icone(this.iconeDe(estudo.id)), icone('livro', 'icone mini'), s);
+      const fonte = this.iconeDe(estudo.id);
+      chip.append(fonte ? gravura(fonte) : icone('livro'), icone('livro', 'icone mini'), s);
       this.elemento.append(chip);
     }
     if (e.refugio) {
