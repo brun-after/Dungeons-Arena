@@ -11,6 +11,7 @@ import { AtlasDePersonagens } from '../../render/personagens-3d';
 import { CamadaEntidades, prepararPersonagens } from '../../render/sprites';
 import { CamadaFluxo } from '../../render/fluxo';
 import { CamadaTelegrafia } from '../../render/telegrafia';
+import { prepararEfeitos } from '../../render/vfx/preparar';
 import { SistemaParticulas } from '../../render/particulas';
 import { DiretorVfx } from '../../render/vfx/diretor';
 import { ControladorImpacto } from '../../render/impacto';
@@ -59,9 +60,9 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
       particulas.reduzido = reduzido();
     };
     preferencias();
-    particulas.preparar(palco.app.renderer);
     const impacto = new ControladorImpacto(() => false);
     const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
+    prepararEfeitos(palco.app, particulas, diretor);
     const habilidades = (chave: string) => resolverHabilidade(ctx, chave);
     const entrega = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades, reduzido, projecao, no3d: () => true });
     const avisos = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => true, particulas, true);

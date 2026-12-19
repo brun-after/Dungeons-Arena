@@ -65,13 +65,14 @@ export interface OpcoesRastros {
 export class RastrosDeMovimento {
   private readonly chao = new Graphics();
   private readonly ar = new Graphics();
+  private readonly adornos = new Graphics();
   private efemeros: Efemero[] = [];
   private readonly nevoa: NuvemDaNevoa;
   private readonly ultimaPoeira = new Map<string, { x: number; y: number; ms: number }>();
 
   constructor(camadaChao: Container, camadaAr: Container, private readonly corpo: CorpoEmMovimento, private readonly o: OpcoesRastros) {
     camadaChao.addChild(this.chao);
-    camadaAr.addChild(this.ar);
+    camadaAr.addChild(this.ar, this.adornos);
     this.nevoa = new NuvemDaNevoa(camadaAr);
   }
 
@@ -137,7 +138,21 @@ export class RastrosDeMovimento {
     return this.o.projecao().projetar(c.x, c.y); 
   }
 
-  quadro(estado: EstadoJogo, agoraMs: number): void {
+  /** Amostra fora da tela com os mesmos traços da queda, camuflagem, âncora e névoa. */
+  preparar(): void {
+    const p = { x: 8, y: 8 };
+    this.nuvemDePoeira(this.adornos, p, 0.3, 0);
+    this.folha(this.adornos, p, 0.3, 0);
+    this.faisca(this.adornos, p, { x: 24, y: 16 }, 0.3, COR_ARCANA, 1);
+    this.estouroDeTreva(this.ar, p, 0.3);
+    sigilo(this.chao, p, 0.5, 1, COR_ARCANA, 0);
+    anelDePoeira(this.chao, p, 0.3);
+    rachaduras(this.chao, p, 0.5, 0.5);
+    this.nevoa.quadro([{ id: 'amostra', membros: [p], cor: CINZA }], 0, false);
+  }
+
+  quadro(estado: EstadoJogo, agoraMs: number, detalhes = true): void {
+    if (detalhes) this.adornos.clear();
     const chao = this.chao.clear();
     const ar = this.ar.clear();
     const reduzido = this.o.reduzido();
@@ -212,12 +227,13 @@ export class RastrosDeMovimento {
         rachaduras(chao, c, 1 - u, f.semente);
         anelDePoeira(chao, c, u);
       } else {
+        if (!detalhes && (f.t === 'poeira' || f.t === 'folha' || f.t === 'faisca')) continue;
         const p = this.tela(f.x, f.y);
         if (f.t === 'treva') this.estouroDeTreva(ar, p, u);
         else if (f.t === 'risco') this.risco(ar, p, this.tela(f.x2, f.y2), u);
-        else if (f.t === 'poeira') this.nuvemDePoeira(ar, p, u, f.dx);
-        else if (f.t === 'folha') this.folha(ar, p, u, f.dx);
-        else this.faisca(ar, p, this.tela(f.x2, f.y2), u, f.cor, f.inicio);
+        else if (f.t === 'poeira') this.nuvemDePoeira(this.adornos, p, u, f.dx);
+        else if (f.t === 'folha') this.folha(this.adornos, p, u, f.dx);
+        else this.faisca(this.adornos, p, this.tela(f.x2, f.y2), u, f.cor, f.inicio);
       }
     }
   }
@@ -338,6 +354,9 @@ export class RastrosDeMovimento {
   }
 
   limpar(): void {
+    this.ar.clear();
+    this.chao.clear();
+    this.adornos.clear();
     this.efemeros = [];
     this.nevoa.limpar();
     this.ultimaPoeira.clear();
@@ -346,6 +365,7 @@ export class RastrosDeMovimento {
   destruir(): void {
     this.chao.destroy();
     this.ar.destroy();
+    this.adornos.destroy();
     this.nevoa.destruir();
   }
 }

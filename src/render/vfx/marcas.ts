@@ -44,6 +44,10 @@ export class Marcas {
     );
   }
 
+  reservar(): void {
+    this.pincel.reservar(TETO_MARCAS);
+  }
+
   quadro(agoraMs: number): void {
     this.anim.quadro(agoraMs);
   }

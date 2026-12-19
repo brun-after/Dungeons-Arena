@@ -72,6 +72,7 @@ import { temaDaFase } from '../combat/clima';
 import type { Elemento } from '../combat/elementos';
 import { decoracoesDaFase } from '../world/decoracao';
 import { CamadaLuz, cintilacao, type PontoDeLuz } from '../render/luz';
+import { prepararEfeitos } from '../render/vfx/preparar';
 import { SistemaParticulas } from '../render/particulas';
 import { escalaDaResolucao, fpsAlvo, PuladorDeQuadros, resolucao3d } from '../render/desempenho';
 import { ECONOMIA_RESOLUCAO, limitesAutomaticos, MonitorDeQualidade, presetComEconomia, PRESETS_QUALIDADE, qualidadePadrao, type PresetQualidade } from '../render/qualidade';
@@ -365,7 +366,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     medidor.mostrar(prefs.medidor);
   };
   aplicarPreferencias();
-  particulas.preparar(palco.app.renderer);
+  prepararEfeitos(palco.app, particulas, diretor, rastrosMovimento);
   sistema.addEventListener('change', aplicarPreferencias);
 
   const pausa = criarPausa({
@@ -495,6 +496,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       combos.destruir();
       entregaTela.destruir();
       diretor.destruir();
+      particulas.destruir();
       rastrosMovimento.destruir();
       motor.destruir();
       sistema.removeEventListener('change', aplicarPreferencias);
@@ -548,13 +550,13 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       camera.enquadrar(focoDoQuadro(estado, posicao), agoraMs);
       efeitos.quadro(estado, agoraMs, posicao);
       entregaTela.quadro(estado, agoraMs, posicao, e => visivelParaLocal(e, estado, eu));
-      rastrosMovimento.quadro(estado, agoraMs);
       efeitosClasse.quadro(estado, agoraMs, posicao);
       efeitosDominio.quadro(estado, agoraMs, posicao);
       terrenosVivos.quadro(estado, agoraMs, pos);
       efeitosArma.quadro(estado, agoraMs, posicao);
       combos.desenhar(estado, agoraMs);
-      particulas.atualizar(Math.min(100, dtMs));
+      const detalhes = particulas.atualizar(Math.min(100, dtMs));
+      rastrosMovimento.quadro(estado, agoraMs, detalhes);
       pontosDoQuadro = pontosDeLuz(estado, posicao);
       luz?.desenhar(pontosDoQuadro, agoraMs, qualidade().luz, reduzido());
       minimapa.atualizar(estado, agoraMs);
