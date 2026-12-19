@@ -1,3 +1,5 @@
+import { InstancedMesh, Scene } from 'three';
+import { Destrocos3d } from '../../src/render/cena3d/destrocos3d';
 import { describe, expect, it, vi } from 'vitest';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { FragmentosDoCenario } from '../../src/render/fragmentos-do-cenario';
@@ -36,9 +38,13 @@ describe('fragmentos na câmera', () => {
       quadro(220, false);
       quadro(230);
       expect(pintar).not.toHaveBeenCalled();
+      // O modelo agora é compartilhado por peça. Mudar a quantidade só oculta as excedentes.
+      const visiveis = () => raiz.children[0]?.children.filter(c => c instanceof Graphics && c.visible).length;
+      expect(visiveis()).toBe(10); // Cinco peças com suas sombras.
       o.destrocos = 2;
       quadro(240);
-      expect(pintar).toHaveBeenCalled();
+      expect(visiveis()).toBe(4);
+      expect(pintar).not.toHaveBeenCalled();
       o.destrocos = 5;
       pintar.mockClear();
       quadro(250);
@@ -94,4 +100,35 @@ describe('fragmentos na câmera', () => {
     expect(quadro(INICIO_RECONSTRUCAO + metadeDaReconstrucao, false)).toHaveLength(0);
     expect(quadro(INICIO_RECONSTRUCAO + metadeDaReconstrucao, true)).toEqual(destruicao);
   });
+});
+
+it('desenha sólidos e sombras apenas no Three, reaproveita as malhas e limpa a vista seguinte', () => {
+  const cena = new Scene();
+  const lote = new Destrocos3d(cena, () => 1);
+  const camada = new FragmentosDoCenario();
+  camada.cena3d = lote;
+  const raiz = new Container();
+  camada.montar(raiz);
+  const g = new Graphics();
+  const o = novoObjeto('q', 'quebravel', 5, 4, { abertoTick: 1, ref: 'barril' });
+  o.destrocos = 5;
+  const desenhar = (n: number) => {
+    lote.iniciar();
+    camada.atualizar(200);
+    for (let i = 0; i < n; i++) camada.desenhar(g, o, 200);
+    camada.terminar();
+    lote.finalizar();
+    return cena.children.filter((c): c is InstancedMesh => c instanceof InstancedMesh && c.visible);
+  };
+  const malhas = desenhar(1);
+  expect(malhas.map(m => m.count)).toEqual([5, 5]);
+  expect(malhas[0]?.geometry.getAttribute('normal').count).toBeGreaterThan(12);
+  expect(raiz.children[0]?.children).toHaveLength(0);
+  expect(desenhar(30)[0]).toBe(malhas[0]);
+  expect(malhas[0]?.count).toBe(150);
+  expect(desenhar(0)).toHaveLength(0);
+  camada.destruir();
+  g.destroy();
+  lote.destruir();
+  expect(cena.children).toHaveLength(0);
 });

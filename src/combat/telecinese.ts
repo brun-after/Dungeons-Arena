@@ -18,6 +18,16 @@ import { RAIO_DESTROCOS } from './telecinese-catalogo';
 
 export interface OrigemDeDestrocos extends Celula {
   quantidade: number;
+  /** A reserva retira as últimas peças. A pilha pode até se regenerar durante o voo. */
+  primeira?: number;
+  forma?: string;
+  reacao?: import('./elementos').Elemento;
+  abertoTick?: number;
+}
+
+export function formaDoDestroco(o: Pick<import('../core/estado').ObjetoNoMundo, 'ref' | 'itemId'>): string {
+  if (o.ref !== 'fonte_natural') return o.ref ?? 'pedra';
+  return o.itemId === 'erva_lunar' ? 'arbusto' : o.itemId === 'minerio_ferro' ? 'minerio' : 'madeira';
 }
 
 export interface Telecinese extends Celula {
@@ -46,8 +56,9 @@ export function recolherDestrocos(estado: EstadoJogo, ctx: ContextoSimulacao, de
   for (const o of pilhas) {
     if (!o.destrocos || resta <= 0) break;
     const quantidade = Math.min(resta, o.destrocos);
-    origens.push({ x: o.x, y: o.y, quantidade });
     o.destrocos -= quantidade;
+    origens.push({ x: o.x, y: o.y, quantidade, primeira: o.destrocos, forma: formaDoDestroco(o),
+      abertoTick: o.abertoTick, ...(o.reacao && { reacao: o.reacao }) });
     resta -= quantidade;
   }
   return origens;
@@ -65,6 +76,9 @@ export const porteDaLanca = (n: number) => Math.sqrt(n);
 export const REUNIR_MS = 480;
 
 export interface Voo extends Celula {
+  /** Mantém a identidade mesmo quando outra peça já saiu da trajetória. */
+  indice: number;
+  partida: number;
   altura: number;
   onda: number;
   angulo: number;
@@ -72,19 +86,20 @@ export interface Voo extends Celula {
 }
 
 /** O cliente amostra a mesma trajetória do impacto. Somente o servidor registra acertos. */
-export function voos(t: Telecinese, ms: number): Voo[] {
-  const tempo = ms - REUNIR_MS;
-  if (tempo < 0) return [];
+export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] {
+  if (!incluirEmEspera && ms < REUNIR_MS) return [];
+  const tempo = Math.max(0, ms - REUNIR_MS);
   const lista: Voo[] = [];
   const rumo = Math.atan2(t.mira.y - t.y, t.mira.x - t.x);
   const raio = Math.min(2.2, 1.3 + 0.1 * t.quantidade);
-  const escrever = (x: number, y: number, angulo: number, altura = 0.55, onda = 0, r = 0.56) => {
-    lista.push({ x, y, angulo, altura, onda, raio: r });
+  const escrever = (x: number, y: number, angulo: number, altura = 0.55, onda = 0, r = 0.56, indice = lista.length, atraso = 0) => {
+    lista.push({ x, y, angulo, altura, onda, raio: r, indice, partida: REUNIR_MS + atraso });
   };
-  const disparar = (angulo: number, distancia: number, lateral = 0, onda = 0, largura = 0.56) => {
-    if (distancia < 0 || distancia > 7.5) return;
+  const disparar = (angulo: number, distancia: number, lateral = 0, onda = 0, largura = 0.56, indice = lista.length, atraso = 0) => {
+    if ((!incluirEmEspera && distancia < 0) || distancia > 7.5) return;
+    distancia = Math.max(0, distancia);
     const dx = Math.cos(angulo), dy = Math.sin(angulo);
-    escrever(t.x + dx * distancia - dy * lateral, t.y + dy * distancia + dx * lateral, angulo, 0.63, onda, largura);
+    escrever(t.x + dx * distancia - dy * lateral, t.y + dy * distancia + dx * lateral, angulo, 0.63, onda, largura, indice, atraso);
   };
   switch (t.id) {
     case 'telecinese_redemoinho': {
@@ -103,12 +118,15 @@ export function voos(t: Telecinese, ms: number): Voo[] {
       break;
     }
     case 'telecinese_lanca':
-      disparar(rumo, Math.max(0, tempo - 220) / 78, 0, 0, 0.48 + porteDaLanca(t.quantidade) * 0.1);
+      disparar(rumo, Math.max(0, tempo - 220) / 78, 0, 0, 0.48 + porteDaLanca(t.quantidade) * 0.1, 0, 220);
       break;
     case 'telecinese_trinca':
     case 'telecinese_rajada': {
       const forte = t.id === 'telecinese_trinca';
-      for (let i = 0; i < t.quantidade; i++) disparar(rumo, (tempo - i * (forte ? 420 : 125)) / (forte ? 102 : 56), 0, i);
+      for (let i = 0; i < t.quantidade; i++) {
+        const atraso = i * (forte ? 420 : 125);
+        disparar(rumo, (tempo - atraso) / (forte ? 102 : 56), 0, i, 0.56, i, atraso);
+      }
       break;
     }
     case 'telecinese_leque':
@@ -131,9 +149,9 @@ export function voos(t: Telecinese, ms: number): Voo[] {
     case 'telecinese_chuva': {
       for (let i = 0; i < Math.min(16, t.quantidade); i++) {
         const q = (tempo - i * 45) / 440;
-        if (q < 0 || q > 1.08) continue;
+        if ((!incluirEmEspera && q < 0) || q > 1.08) continue;
         const d = i === 0 ? 0 : 1 + (i % 3) * 0.36;
-        escrever(t.mira.x + d * Math.cos(i * 2.4), t.mira.y + d * Math.sin(i * 2.4), 0, Math.max(0, 4 * (1 - q * q)), 0, 1);
+        escrever(t.mira.x + d * Math.cos(i * 2.4), t.mira.y + d * Math.sin(i * 2.4), 0, Math.max(0, 4 * (1 - Math.max(0, q) ** 2)), 0, 1, i, i * 45);
       }
       break;
     }

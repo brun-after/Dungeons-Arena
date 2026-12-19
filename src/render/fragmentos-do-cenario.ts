@@ -6,12 +6,15 @@ import { DURACAO_DESTRUICAO, DURACAO_RECONSTRUCAO, inicioDaVolta } from '../worl
 import { msDe } from '../core/tempo';
 import { chama } from './objetos-mundo';
 import { centroDaCelula, type Projecao } from './projecao';
-import { PRESETS_MUNDO, presetDaQuebra } from './presets-mundo';
+import { formaDoDestroco } from '../combat/telecinese';
+import { ALTURA_PX, materialDaPeca, pecaDaPilha, pecaNoPixi } from './pecas-de-cenario';
+import type { Destrocos3d } from './cena3d/destrocos3d';
 
 /** As duas animações percorrem a mesma trajetória em sentidos opostos. */
 export class FragmentosDoCenario {
   private readonly testemunhadas = new Map<string, number>();
 
+  cena3d: Destrocos3d | undefined;
   private lote?: LoteDestrocos;
 
   montar(pai: Container, particulas?: Pick<SistemaParticulas, 'texturaDoPincel'>): void {
@@ -53,6 +56,20 @@ export class FragmentosDoCenario {
         this.lote.usar('fuligem', ponto.x, ponto.y, marcaDeRaio);
       }
     }
+    const material = materialDaPeca(formaDoDestroco(o), o.reacao);
+    for (let i = 0; i < (o.destrocos ?? 0); i++) {
+      const peca = pecaDaPilha(o, i, material, progresso);
+      if (this.cena3d) this.cena3d.desenhar(peca);
+      else if (this.lote) pecaNoPixi(this.lote, peca, projetar);
+      else {
+        const base = projetar(peca.x, peca.y);
+        const x = base.x, y = base.y - peca.altura * ALTURA_PX;
+        g.poly([x - 7, y, x - 3, y - 5, x + 6, y - 3, x + 5, y + 4, x - 4, y + 3]).fill(peca.cor);
+        g.poly([x - 7, y, x - 3, y - 5, x + 6, y - 3, x, y]).fill({ color: 0xffedc6, alpha: 0.55 });
+        g.poly([x - 7, y, x, y, x + 5, y + 4, x - 4, y + 3]).fill({ color: 0x1c1220, alpha: 0.45 });
+      }
+    }
+    if (!animar && !o.reacao) return;
     if (!animar && this.lote) {
       const chave = `${o.ref === 'fonte_natural' ? o.itemId : o.ref}/${o.destrocos}/${o.reacao ?? ''}/${o.x % 6}`;
       this.lote.usar(chave, p.x, p.y, modelo => { this.pintar(modelo, o, 0, 0, 1, false, false, 0, projetar); });
@@ -64,17 +81,16 @@ export class FragmentosDoCenario {
   private pintar(g: Graphics, o: ObjetoNoMundo, x: number, y: number, progresso: number, animar: boolean, reverso: boolean, tempo: number,
     projetar: (x: number, y: number) => { x: number; y: number }, emCamera?: (x: number, y: number) => boolean): void {
     const p = { x, y };
-    const forma = o.ref === 'fonte_natural' ? o.itemId === 'erva_lunar' ? 'arbusto' : o.itemId === 'minerio_ferro' ? 'cristal' : 'madeira' : o.ref;
-    const base = PRESETS_MUNDO[presetDaQuebra(forma ?? '')][0]?.cor ?? 0x9baec5;
-    const cor = o.reacao === 'gelo' ? 0x97d7ee : o.reacao === 'fogo' ? 0x552d21 : o.reacao === 'trevas' ? 0x76553c : o.reacao === 'sagrado' ? 0xffdf91 : base;
-    const n = animar ? 9 : (o.destrocos ?? 0);
-    for (let i = 0; i < n; i++) {
+    const forma = formaDoDestroco(o);
+    const { cor } = materialDaPeca(forma, o.reacao);
+    // Partículas pequenas são independentes das peças que podem sair da pilha durante a quebra.
+    for (let i = 5; animar && i < 9; i++) {
       const angulo = i * 2.4 + o.x % 6;
       const raio = 4 + progresso * (9 + i * 1.7);
       const x = p.x + Math.cos(angulo) * raio;
       const y = p.y + Math.sin(angulo) * raio * 0.52 - Math.sin(progresso * Math.PI) * (12 + i);
-      const alpha = i < (o.destrocos ?? 0) ? 1 : 1 - progresso;
-      if (animar && this.lote?.pincel) {
+      const alpha = 1 - progresso;
+      if (this.lote?.pincel) {
         this.lote.pincel.desenhar('lasca', x, y, { sx: 0.65, rot: angulo * progresso, cor, alpha });
         continue;
       }

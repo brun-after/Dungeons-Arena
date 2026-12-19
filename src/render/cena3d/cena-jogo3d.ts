@@ -1,3 +1,4 @@
+import { Destrocos3d } from './destrocos3d';
 import { espacoDo } from '../vfx/grimorio/espaco';
 import { Lente3d } from './lente3d';
 import { Materia3d } from './materia3d';
@@ -69,6 +70,7 @@ export interface CenaJogo3d {
   programasProntos: Promise<void>;
   /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
   vivos: Vivos3d;
+  destrocos: Destrocos3d;
   portais: Portais3d;
   /** 12/12/2026: os monstros comuns do atlas, em placas no mundo 3D (placas3d.ts). */
   placas: Placas3d;
@@ -101,6 +103,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   palco.renderer.info.autoReset = false;
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
+  const destrocos = new Destrocos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
   const lente = new Lente3d();
   const portais = new Portais3d(palco.cena, altura);
@@ -128,6 +131,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     programasProntos: programas.pronto,
     portais,
     vivos,
+    destrocos,
     placas,
     quadro: (q) => {
       palco.renderer.info.reset();
@@ -170,6 +174,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
       chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
+      destrocos.finalizar();
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       palco.desenhar();
@@ -186,6 +191,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
+      destrocos.destruir();
       materia.destruir();
       lente.destruir();
       portais.destruir();

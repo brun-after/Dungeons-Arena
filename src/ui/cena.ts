@@ -291,6 +291,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ref => [...ctx.conteudo.reinos.values()].flatMap(r => r.regioes).flatMap(r => r.estruturas).find(e => e.id === ref)?.nome,
     idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? iconeDoItem(i.icone, i) : undefined; },
   );
+  objetos.fragmentos.cena3d = c3d?.cena.destrocos;
   bus.on('quebrou', ev => { objetos.fragmentos.testemunhar(ev.objetoId, ev.tick, camera.emCamera(ev.x, ev.y)); });
   const fluxo = new CamadaFluxo(palco.chao, () => ap.particulas.limite > 0, () => ticksDe(ctx.balance.armadilhas.desarmeMs), () => ticksDe(ctx.balance.portas.esperaMs), { camada: palco.entidades, projecao }, (chave) => resolverHabilidade(ctx, chave), (dono) => donoHostil(o.estado(), ctx, jogador(), dono));
   bus.on('armadilhaDisparou', (ev) => {
@@ -711,6 +712,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       mundo.desenhar(vista, j ? posicaoVisual : null, q.agoraMs, dtMs, reduzido);
       terreno?.animar(q.agoraMs, reduzido);
       visao.esmaecer(grupo?.[0] ? q.posicao(grupo[0]) : j ? posicaoVisual : null, grupo ? 10000 : dtMs);
+      c3d?.cena.destrocos.iniciar();
+      ap.combos.desenhar(estado, q.agoraMs, q.alpha, c3d?.cena.destrocos);
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios?.filter((r) => ctx.modo.vilasFechadas?.includes(r.regiao ?? '') ?? false) : undefined);
       if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       const g0 = performance.now(); palco.renderizar();

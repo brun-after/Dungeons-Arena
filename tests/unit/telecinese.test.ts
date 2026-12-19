@@ -4,10 +4,12 @@ import { tiroLivre } from '../../src/combat/linha-de-tiro';
 import { quebrarEm } from '../../src/combat/quebraveis';
 import { moldarTerra } from '../../src/combat/relevo-temporario';
 import { muralhaEm } from '../../src/combat/tatica';
-import { porteDaLanca, processarTelecineses, raioDoCerco } from '../../src/combat/telecinese';
+import { porteDaLanca, processarTelecineses, raioDoCerco, REUNIR_MS, voos, type Telecinese } from '../../src/combat/telecinese';
 import { TELECINESE } from '../../src/combat/telecinese-catalogo';
 import { criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
+import { coreografia } from '../../src/render/coreografia-telecinese';
+import { materialDaPeca, pecaDaPilha } from '../../src/render/pecas-de-cenario';
 import { ticksDe } from '../../src/core/tempo';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarObjetosDoMundo } from '../../src/mundo/objetos-mundo';
@@ -119,6 +121,10 @@ describe('telecinese', () => {
     expect(usar()).toBe(true);
     expect(ator.mana).toBeLessThan(mana);
     expect(barril.destrocos).toBe(3);
+    expect(ator.acao?.destrocos).toMatchObject([
+      { forma: 'arbusto', primeira: 0, quantidade: 3 },
+      { forma: 'barril', primeira: 3, quantidade: 2 },
+    ]);
     expect(usar(outro)).toBe(false);
     expect(outro.mana).toBe(mana);
   });
@@ -149,6 +155,56 @@ describe('telecinese', () => {
       const forte = id === 'telecinese_trinca';
       expect(acertos).toHaveLength(forte ? 3 : 5);
       expect(Math.abs((acertos[1] ?? 0) - (acertos[0] ?? 0) - ticksDe(forte ? 420 : 125))).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+function cena(id: string, quantidade = 5): Telecinese {
+  return { id: 'telecinese_' + id, chave: 'telecinese_' + id, acaoId: 1, atingidos: [],
+    fonte: { id: 'm', equipe: 'jogadores', bonusAtributo: 0, multRolagem: 1, potencia: 1, carisma: 1, multDano: 1, multCura: 1 },
+    x: 3, y: 5, mira: { x: 7, y: 5 }, inicio: 150, quantidade,
+    origens: [{ x: 3, y: 2, quantidade, forma: 'barril', reacao: 'gelo', abertoTick: 1, primeira: 0 }] };
+}
+
+describe('continuidade dos destroços', () => {
+  it('apanha a mesma peça de uma pilha parcial, inclusive durante a quebra', () => {
+    const t = cena('puxao', 1);
+    t.origens = [{ x: 3, y: 2, quantidade: 1, forma: 'vaso', reacao: 'fogo', primeira: 4, abertoTick: 102 }];
+    const p = coreografia(t, 0, false)[0];
+    const de = pecaDaPilha({ x: 3, y: 2 }, 4, materialDaPeca('vaso', 'fogo'), 0.5);
+    expect(p).toMatchObject({ x: de.x, y: de.y, cor: de.cor, modelo: de.modelo, tamanho: de.tamanho, altura: de.altura });
+    expect(coreografia(t, REUNIR_MS + 200, false)[0]).toMatchObject({ modelo: de.modelo, cor: de.cor });
+  });
+
+  it.each([['trinca', 3, 420], ['rajada', 5, 125], ['chuva', 5, 45]] as const)('%s mantém a fila sem adiantar os acertos', (id, n, intervalo) => {
+    const t = cena(id, n);
+    const antes = coreografia(t, REUNIR_MS - 140, false);
+    expect(new Set(antes.map(p => [p.x, p.y, p.altura].join('/'))).size).toBe(n);
+    for (let i = 0; i < n; i++) {
+      const ms = REUNIR_MS + intervalo * i;
+      expect(voos(t, ms - 1).some(v => v.indice === i)).toBe(false);
+      expect(coreografia(t, ms - 1, false).find(p => p.indice === i)?.disparada).toBe(false);
+      const v = voos(t, ms).find(v => v.indice === i);
+      expect(coreografia(t, ms, false).find(p => p.indice === i)).toMatchObject({
+        x: v?.x, y: v?.y, altura: v?.altura, disparada: true,
+      });
+    }
+  });
+
+  it('separa as duas fileiras da prensa e preserva a formação com movimento reduzido', () => {
+    const t = cena('prensa', 2);
+    expect(coreografia(t, 0, false)).toHaveLength(2);
+    const filas = coreografia(t, REUNIR_MS - 120, true);
+    expect(filas).toHaveLength(6);
+    expect(filas.filter(p => p.x === 5)).toHaveLength(3);
+    expect(filas.filter(p => p.x === 9)).toHaveLength(3);
+    expect(filas.every(p => p.giro === 0)).toBe(true);
+  });
+
+  it('não troca o índice dos últimos projéteis ao sair o primeiro', () => {
+    for (const id of ['chuva', 'rajada']) {
+      const pecas = coreografia(cena(id), REUNIR_MS + 501, false);
+      expect(pecas.map(p => p.indice)).toEqual([1, 2, 3, 4]);
     }
   });
 });

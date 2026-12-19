@@ -2,7 +2,7 @@ import { Container, Graphics, GraphicsContext } from 'pixi.js';
 import type { SistemaParticulas } from './particulas';
 import { Pincel } from './vfx/pincel';
 
-/** As formas persistentes compartilham geometria. O voo usa o atlas e o pool de sprites das skills. */
+/** As formas persistentes compartilham geometria. O pincel reutiliza o atlas das skills para os rastros. */
 export class LoteDestrocos {
   private readonly raiz = new Container();
   private readonly modelos = new Map<string, GraphicsContext>();
