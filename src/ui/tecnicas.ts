@@ -1,3 +1,4 @@
+import { AJUSTES_DUPLAS, AJUSTES_VIAS } from '../progression/ajustes-vias';
 import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { msDe } from '../core/tempo';
@@ -49,7 +50,11 @@ export function painelTecnicas(ui: HTMLElement, ctx: ContextoSimulacao, emitir: 
     const ativo = (t?.ate ?? 0) > tick;
     const soltar = ativo && ['mira_firme', 'artilheiro', 'guardiao', 'condensador', 'ocultista'].includes(id);
     titulo.textContent = s.estilo.nome + ' · ' + via.nome;
-    dica.textContent = via.dica;
+    const ajuste = AJUSTES_VIAS[id];
+    const dupla = par && AJUSTES_DUPLAS[par.nome];
+    const bonus = (a: { dano: number; protecao: number }) =>
+      'Por 8 s, +' + String(a.dano) + '% de dano e ' + String(a.protecao) + '% de proteção.';
+    dica.textContent = via.dica + (ajuste ? ' ' + bonus(ajuste) : '');
     const info: string[] = [];
     if (ativo) info.push(t?.ate === Number.MAX_SAFE_INTEGER ? 'Vínculo ativo' : 'Ativo por ' + String(segundos(t?.ate)) + ' s');
     if (t?.carga) info.push('Carga ' + String(Math.min(100, Math.round(msDe(t.carga) / 15))) + '%');
@@ -59,7 +64,10 @@ export function painelTecnicas(ui: HTMLElement, ctx: ContextoSimulacao, emitir: 
     if (id === 'pergaminhista') info.push('Páginas ' + String(e.bolsa?.paginas?.length ?? 0) + '/3');
     if (t?.modo && ['flecheiro_arcano', 'runico'].includes(id)) info.push(['', 'Gelo', 'Raio', 'Fogo'][t.modo] ?? '');
     status.textContent = info.join(' · ');
-    sinergia.textContent = par ? [par.especial, ...par.poderes.map(p => PODERES[p])].filter(Boolean).join(' ') : '';
+    sinergia.textContent = par && dupla ? [par.especial, ...par.poderes.map(p => PODERES[p]),
+      bonus(dupla), 'Substitui o bônus da via principal.',
+      par.reacao ? 'Intervalo entre reações de ' + String(dupla.intervaloMs / 1000).replace('.', ',') + ' s.' : '',
+    ].filter(Boolean).join(' ') : '';
     const nomes: Partial<Record<AcaoTecnica, string>> = { principal: soltar ? 'Liberar' : via.botao };
     if (id === 'mestre_de_elite') { nomes.segunda = 'Carapaça'; nomes.terceira = 'Pernas'; }
     if (id === 'senhor_da_horda') { nomes.segunda = 'Defender'; nomes.terceira = 'Sacrificar servos'; }

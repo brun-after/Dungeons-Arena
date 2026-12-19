@@ -17,6 +17,7 @@
     "relatorios:desempenho": "tsx tools/relatorios/desempenho.ts",
     "balancear": "tsx tools/balanceamento/balancear.ts",
     "fonte": "tsx tools/fonte/gerar.ts src/assets/fontes/runas-de-filo.otf",
+    "balancear:vias": "tsx tools/balanceamento/medir-vias.ts",
     "balancear:diagnostico": "tsx tools/balanceamento/balancear.ts --diagnostico",
     "balancear:completo": "npm run balancear && npm run balancear:diagnostico",
     "bench": "npm run build && tsx tools/bench/bench.ts",
