@@ -116,7 +116,10 @@ function menuSuspenso(rotulo: string, dica: string, opcoes: readonly [HTMLElemen
     });
   }
   abrir.addEventListener('click', () => { fixado = !fixado; marcar(fixado); });
-  menu.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') marcar(true); });
+  // Em telas de toque o navegador pode sintetizar uma entrada de mouse ao fechar um diálogo.
+  menu.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) marcar(true);
+  });
   menu.addEventListener('pointerleave', e => {
     if (e.pointerType === 'mouse' && !lista.contains(document.activeElement)) { fixado = false; marcar(false); }
   });

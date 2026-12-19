@@ -18,7 +18,8 @@
   --controle: rgba(236, 232, 244, 0.1);
   --controle-ativo: rgba(236, 232, 244, 0.3);
   --altura-faixa: 160px;
-  --largura-barra-vida: 60px;
+  --largura-barra-vida: clamp(194px, 16vw, 250px);
+  --altura-barra-vida: 17px;
   --seguro-topo: env(safe-area-inset-top, 0px);
   --seguro-base: env(safe-area-inset-bottom, 0px);
   --seguro-esq: env(safe-area-inset-left, 0px);
@@ -573,9 +574,10 @@ body.toque .faixa-controles {
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 760px), (pointer: coarse) {
   :root {
-    --largura-barra-vida: 40px;
+    --largura-barra-vida: clamp(108px, 23vw, 146px);
+    --altura-barra-vida: 13px;
   }
 }
 
@@ -817,7 +819,7 @@ body.toque .mensagens-topo {
 .quadro-alvo .barra {
   /* O cabeçalho respeita a escala escolhida; a barra do alvo acompanha a mesma medida visível. */
   width: calc(var(--largura-barra-vida) * var(--escala-ui, 1));
-  height: calc(8px * var(--escala-ui, 1));
+  height: calc(var(--altura-barra-vida) * var(--escala-ui, 1));
   flex: none;
 }
 
@@ -4366,7 +4368,7 @@ button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b
 .status-jogador .barras:focus-visible,.status-jogador .barras:hover { outline: 2px solid #e5b674; }
 .status-jogador .numeros-vida { display: none; }
 .status-jogador .barras .barra {
-  width: clamp(194px,16vw,250px); height: 17px; position: relative; overflow: hidden;
+  height: var(--altura-barra-vida); position: relative; overflow: hidden;
   background: #151311; outline: none; border-radius: 3px;
 }
 .status-jogador .barras .barra::after {
@@ -4384,7 +4386,6 @@ button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b
 .estado-linha.positivo :is(strong,svg) { color:#8fdfbc; }
 .estado-linha.negativo :is(strong,svg) { color:#ffa88d; }
 @media (max-width: 760px), (pointer: coarse) {
-  .status-jogador .barras .barra { width: 146px; height: 13px; }
   .status-jogador .barras .barra::after { font-size: 9px; }
   .status-jogador .barras { gap:1px; padding:2px; }
   .status-jogador { gap:3px; }
