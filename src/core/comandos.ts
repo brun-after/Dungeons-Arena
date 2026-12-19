@@ -26,7 +26,7 @@ export type Comando =
   // Ajuste de 15/10/2026 (D-065): `travar` (padrão true com alvo): a escolha manual trava; false destrava.
   // Marco 60 (D-215): `circulo` escolhe um círculo do Alquimista como alvo (o `alvo` fica null).
   | { t: 'selecionarAlvo'; alvo: EntidadeId | null; travar?: boolean; circulo?: number }
-  | { t: 'usarItem'; invId: string; alvo?: string }
+  | { t: 'usarItem'; invId: string; alvo?: string; estudar?: true }
   | { t: 'criarPortais'; qtd: number }
   | { t: 'prepararPocao'; itemId: string }
   | { t: 'soltarItem'; invId: string; qtd: number }
@@ -35,6 +35,7 @@ export type Comando =
   | { t: 'pegarLoot'; objetoId: string }
   | { t: 'equipar'; invId: string; slot: Slot }
   | { t: 'desequipar'; slot: Slot }
+  | { t: 'distribuirPontos'; pontos: Partial<Atributos> }
   | { t: 'distribuirPonto'; atributo: keyof Atributos }
   | { t: 'interagir'; objetoId?: string }
   /** Ajuste de 16/10/2026 (D-067): abriu a mochila (gasta a carga de refúgio, se houver). */
@@ -106,6 +107,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'equipar',
   'desequipar',
   'distribuirPonto',
+  'distribuirPontos',
   'interagir',
   'abrirMenu',
   'fecharMochila',

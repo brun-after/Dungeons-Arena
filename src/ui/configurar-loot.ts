@@ -77,10 +77,10 @@ function numero(rotulo: ChaveTexto, inicial: number, min: number, max: number): 
 }
 
 /** Um grupo do menu, com o título. */
-function grupo(titulo: ChaveTexto, ...filhos: HTMLElement[]): HTMLFieldSetElement {
-  const f = document.createElement('fieldset');
+function grupo(titulo: ChaveTexto, ...filhos: HTMLElement[]): HTMLDetailsElement {
+  const f = document.createElement('details');
   f.className = 'grupo-loot';
-  const legenda = document.createElement('legend');
+  const legenda = document.createElement('summary');
   legenda.textContent = t(titulo);
   f.append(legenda, ...filhos);
   return f;
@@ -162,11 +162,11 @@ export function criarConfiguracaoDeLoot(o: { personagem: () => string; nivel: ()
       const cancelar = botao(t('loot.cancelar'), d.fechar);
       d.corpo.replaceChildren(
         paragrafo(t('loot.explica'), 'detalhe-acampamento'),
+        resumo,
         grupo('loot.grupoEquipamento', equiparAuto.el, equipamentos.el, faixa),
         grupo('loot.grupoMagias', magias.el),
         grupo('loot.grupoReceitas', novas.el, aprender.el, conhecidas.el),
         grupo('loot.grupoMochila', consumiveis.el, materiais.el, outros.el, umaPilha.el, limites),
-        resumo,
         linhaDeAcoes(salvar, padrao, cancelar),
       );
       d.corpo.oninput = atualizar;

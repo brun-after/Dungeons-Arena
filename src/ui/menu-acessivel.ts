@@ -6,7 +6,10 @@ import { caminhosDoRank, motivoParaNaoSubir } from '../progression/habilidades-p
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { icone } from './icones';
 import { retratoPersonagem } from './retrato-personagem';
+import { nomeCurtoDaTecla } from '../input/atalhos';
+import { lerPreferencias } from '../plataforma/preferencias';
 import './menu-acessivel.css';
+import './atalhos-jornada.css';
 
 export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'descobertas' | 'monstruario' | 'preferencias';
 export const LEITURAS = ['Básico', 'Intermediário', 'Avançado'] as const;
@@ -53,13 +56,15 @@ export function acao(texto: string, id: string, executar: () => void, marcado?: 
   return b;
 }
 
-const destinos = [
-  ['ficha', 'Personagem', 'Ficha, equipamentos e itens', 'escudo'],
-  ['habilidades', 'Habilidades', 'Barra de combate, magias e evolução', 'estrela'],
+export const destinos = [
+  ['ficha', 'Ficha', 'Atributos e pontos', 'escudo'],
+  ['itens', 'Itens', 'Usar, aprender e equipar', 'mochila'],
+  ['habilidades', 'Habilidades', 'Barra, treino e evolução', 'estrela'],
   ['alquimia', 'Criar', 'Poções, portais e transmutação', 'pocao'],
-  ['diario', 'Diário', 'Missões, descobertas e Monstruário', 'livro'],
+  ['diario', 'Diário', 'Objetivos e Monstruário', 'livro'],
 ] as const;
-const personagem = [['ficha', 'Ficha'], ['equipamentos', 'Equipamentos'], ['itens', 'Itens']] as const;
+export type Destino = (typeof destinos)[number][0];
+const personagem = [['itens', 'Mochila'], ['equipamentos', 'Equipamentos']] as const;
 const diario = [['diario', 'Em andamento'], ['descobertas', 'Descobertas'], ['monstruario', 'Monstruário']] as const;
 type Ir = (pagina: Aba) => void;
 
@@ -117,7 +122,7 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
   const perfil = elemento('section','perfil-menu');
   const info = elemento('div','resumo-personagem');
   info.append(elemento('span','local-menu',ctx.fase.nome), elemento('h3','', j.nome),
-    elemento('span','', (ctx.conteudo.classes.get(b.classeId)?.nome ?? '') + ' · Nível ' + String(j.nivel)));
+    elemento('span','', (j.nome === ctx.conteudo.classes.get(b.classeId)?.nome ? '' : (ctx.conteudo.classes.get(b.classeId)?.nome ?? '') + ' · ') + 'Nível ' + String(j.nivel) + ' · ' + String(b.ouro) + ' de ouro'));
   for (const [id,nome,n,max] of [
     ['vida','Vida',j.hp,j.hpMax], ['mana','Mana',j.mana,j.manaMax], ['xp','EXP',j.xp,xpParaProximo(j.nivel,ctx.balance.xp)],
   ] as const) {
@@ -154,6 +159,7 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
   if (pista.childElementCount) pai.append(pista);
   const opcoes = elemento('nav','destinos-menu');
   opcoes.setAttribute('aria-label','Destinos da mochila');
+  const teclas = lerPreferencias().atalhos;
   for (const [id, nome, desc, ic] of destinos) {
     const destino = acao('', 'aba-' + id, () => { ir(id); });
     destino.className = 'destino-menu';
@@ -162,7 +168,9 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
     texto.append(elemento('strong','',nome), elemento('span','',id === 'alquimia' && ctx.modo.id !== 'mundo' ? 'Poções e transmutação' : desc));
     const pontos = id === 'ficha' ? b.pontosAtributo : id === 'habilidades' ? b.pontosHabilidade : 0;
     if (pontos) texto.append(elemento('small','',pontos === 1 ? '1 ponto disponível' : String(pontos) + ' pontos disponíveis'));
-    destino.append(icone(ic), texto, elemento('span','seta-menu','›'));
+    const tecla = teclas[id];
+    destino.append(icone(ic), texto);
+    if (tecla) destino.append(elemento('kbd', 'tecla-menu', nomeCurtoDaTecla(tecla)));
     opcoes.append(destino);
   }
   pai.append(opcoes);

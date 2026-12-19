@@ -56,7 +56,7 @@ test('ficha: a dica rápida do atributo e a aba Diário', async ({ page }) => {
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
-  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+  await mochila.getByRole('button', { name: 'Ficha', exact: true }).click();
   await mochila.locator('[data-chave="dica-inteligencia"]').click();
   const dica = mochila.locator('.dica-atributo');
   await expect(dica).toBeVisible();
@@ -113,7 +113,6 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
-  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   // Marco 25 (D-103): a rara corta metade do tempo total do estudo (sobra uma; a segunda concluiria).
   await mochila.locator('[data-chave="inv-teste-acelerador"]').click();
@@ -122,10 +121,11 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await expect(mochila.getByText(/cortar o tempo do estudo/)).toBeVisible();
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '4');
   await expect(mochila.locator('[data-chave^="acelerar-"]')).toHaveCount(0);
-  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   await mochila.locator('[data-chave="inv-teste-essencia"]').click();
   await expect(mochila.getByText('Escolha uma habilidade compatível', { exact: false })).toBeVisible();
+  const escolha = mochila.locator('[data-habilidade="projetil_fogo"]');
+  if (await escolha.locator('.abrir-carta').getAttribute('aria-expanded') === 'false') await escolha.locator('.abrir-carta').click();
   await mochila.locator('[data-chave="caminho-projetil_fogo-eficiente-teste-essencia"]').click();
   await mochila.locator('[data-chave="confirmar-eficiente"]').click();
   await expect(mochila.locator('[data-habilidade="projetil_fogo"]')).toContainText('Eficiente');
@@ -159,7 +159,56 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await expect(mochila.locator('[data-estudo-restante="projetil_raio"]')).toHaveCount(0, { timeout: 30000 });
   // As teclas 1 e 2 são de classe: a geral estudada entra na primeira geral livre (a 4) e o botão a leva para a 5.
   await expect(mochila.locator('[data-tecla="4"]')).toContainText('Dardo voltaico');
+  await mochila.locator('[data-chave="abrir-projetil_raio"]').click();
   await mochila.locator('[data-chave="tecla-projetil_raio-4"]').click();
   await expect(mochila.locator('[data-tecla="5"]')).toContainText('Dardo voltaico');
   expect(erros).toEqual([]);
+});
+
+test('ficha guarda prévias por linha, cancela ou confirma o conjunto e inicia estudo pela mochila', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.goto('./?jogo=campanha&slot=1&diag=1&classe=mago');
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout:30000 });
+  await page.getByRole('button',{name:'Salvar e voltar aos slots'}).click();
+  const download = page.waitForEvent('download');
+  await page.locator('[data-slot="1"]').getByRole('button',{name:'Exportar'}).click();
+  const salvo = JSON.parse(await readFile(await (await download).path(),'utf8')) as { registro: RegistroProgresso };
+  const j = salvo.registro.estado.entidades.find(e=>e.bolsa);
+  if (!j?.bolsa) throw new Error('Personagem ausente');
+  j.nivel = 20;
+  j.bolsa.pontosAtributo = 4;
+  j.bolsa.pontosHabilidade = 2;
+  j.bolsa.mochila.push({ invId:'livro-teste', itemId:'livro_raro', qtd:1, ref:'projetil_raio' });
+  await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({
+    name:'livro.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(salvo)),
+  });
+  await expect(page.locator('[data-slot="2"]').getByRole('button',{name:'Exportar'})).toBeVisible();
+  await page.goto('./?jogo=campanha&slot=2&diag=1');
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout:30000 });
+  await page.keyboard.press('KeyG');
+  const m = page.locator('dialog.mochila[open]');
+  const botao = (chave:string)=>m.locator('[data-chave="' + chave + '"]');
+  const pontos = m.locator('[data-pontos]');
+  await botao('ponto-inteligencia').click();
+  await botao('ponto-inteligencia').click();
+  await botao('ponto-destreza').click();
+  await botao('ponto-destreza').click();
+  await expect(pontos).toHaveAttribute('data-pontos','4');
+  await expect(botao('ponto-destreza')).toBeDisabled();
+  await botao('cancelar-destreza').click();
+  await expect(botao('aplicar-todos')).toHaveText('Confirmar tudo (2)');
+  await botao('ponto-destreza').click();
+  await botao('confirmar-inteligencia').click();
+  await expect(pontos).toHaveAttribute('data-pontos','2');
+  await expect(botao('aplicar-todos')).toHaveText('Confirmar tudo (1)');
+  await botao('cancelar-todos').click();
+  await botao('ponto-inteligencia').click();
+  await botao('ponto-destreza').click();
+  await botao('aplicar-todos').click();
+  await expect(pontos).toHaveAttribute('data-pontos','0');
+  await page.keyboard.press('KeyB');
+  await expect(botao('inv-livro-teste-extra')).toHaveText('Liberar para depois');
+  await botao('inv-livro-teste').click();
+  await expect(m.locator('[data-estudo-restante="projetil_raio"]')).toBeVisible();
+  await expect(botao('inv-livro-teste')).toHaveCount(0);
 });

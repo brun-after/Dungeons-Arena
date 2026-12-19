@@ -5,7 +5,7 @@ test('menu mantém navegação e equipamento visíveis e atualiza o retrato ao d
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 30000 });
   await page.getByRole('button', { name: /Abrir.*mochila/i }).click();
   const modal = page.getByRole('dialog', { name: 'Mochila', exact: true });
-  await modal.getByRole('button', { name: 'Personagem', exact: true }).click();
+  await modal.getByRole('button', { name: 'Itens', exact: true }).click();
   await modal.getByRole('button', { name: 'Equipamentos', exact: true }).click();
   const retrato = modal.locator('.retrato-personagem');
   await expect(retrato).toHaveAttribute('data-pronto', '1');
@@ -58,5 +58,60 @@ test('leitura em três níveis, demonstração e retorno à habilidade', async (
   await page.keyboard.press('Escape');
   await expect(cena).toBeHidden();
   await expect(carta.getByRole('button', { name: 'Avançado' })).toHaveAttribute('aria-pressed', 'true');
+  expect(erros).toEqual([]);
+});
+
+test('atalhos, cartas em uso, comparação e troca confirmada nas teclas compatíveis', async ({ page }, info) => {
+  test.setTimeout(180000);
+  const erros: string[] = [];
+  page.on('pageerror', e=>{ erros.push(e.message); });
+  await page.goto('./?jogo=campanha&slot=1&diag=1&classe=mago');
+  await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout:30000 });
+  const atalhos = page.locator('.atalhos-jornada');
+  await expect(atalhos.locator('.destinos-rapidos')).toBeHidden();
+  await atalhos.getByRole('button',{name:'Expandir atalhos'}).click();
+  await atalhos.getByRole('button',{name:'Habilidades'}).click();
+  const m = page.locator('dialog.mochila[open]');
+  const usadas = m.locator('.cartas-em-uso .cartao-habilidade');
+  await expect(usadas.locator('.numero-em-uso')).toHaveText(['1','2','3']);
+  await usadas.nth(2).locator('.abrir-carta').click();
+  await expect(usadas.nth(2).locator('.botao-tecla')).toHaveText(['3','4','5','6']);
+  await usadas.first().locator('.abrir-carta').click();
+  await expect(m.locator('.cartao-habilidade.aberta')).toHaveCount(1);
+  await expect(usadas.first().locator('.botao-tecla')).toHaveText(['1','2']);
+  const original = await usadas.first().getAttribute('data-habilidade');
+  const outra = await usadas.nth(1).getAttribute('data-habilidade');
+  const comparar = page.getByRole('dialog',{name:'Comparar habilidades'});
+  const ocupado = usadas.first().locator('.botao-tecla').nth(1);
+  await ocupado.click();
+  await expect(comparar.locator('.carta-comparar')).toHaveCount(2);
+  await comparar.getByRole('button',{name:'Intermediário'}).click();
+  await expect(comparar.locator('.forma-skill')).toHaveCount(2);
+  await comparar.getByRole('button',{name:'Cancelar',exact:true}).click();
+  await expect(usadas.first()).toHaveAttribute('data-habilidade',original ?? '');
+  await ocupado.click();
+  await comparar.getByRole('button',{name:'Simular as duas'}).click();
+  await expect(comparar.getByRole('button',{name:'Repetir as duas'})).toBeVisible({ timeout:60000 });
+  for (const carta of await comparar.locator('.carta-comparar').all()) {
+    await expect(carta.locator('canvas').first()).toBeVisible();
+    await expect(carta.locator('.estado-alvo')).not.toBeEmpty();
+  }
+  for (const botao of await comparar.locator('.acoes-comparar button').all()) {
+    expect(await botao.evaluate(b=>b.scrollWidth <= b.clientWidth + 1)).toBe(true);
+  }
+  await page.screenshot({ path:info.outputPath('troca-de-habilidades.png') });
+  await comparar.getByRole('button',{name:'Confirmar troca'}).click();
+  await expect(usadas.first()).toHaveAttribute('data-habilidade',outra ?? '');
+  await page.keyboard.press('KeyL');
+  await expect(m).toHaveAttribute('data-pagina','diario');
+  await page.keyboard.press('KeyK');
+  await expect(m.locator('.cartao-habilidade.aberta')).toHaveCount(0);
+  await page.keyboard.press('KeyU');
+  await expect(m.getByText('O que você quer criar?')).toBeVisible();
+  await m.getByRole('button',{name:'Poção',exact:true}).click();
+  await expect(m.getByRole('button',{name:'Beber'}).first()).toBeVisible();
+  await m.getByRole('button',{name:'Trocar objetivo'}).click();
+  await m.getByRole('button',{name:'Habilidade',exact:true}).click();
+  await expect(m.locator('.bancada-alquimia')).toBeVisible();
   expect(erros).toEqual([]);
 });

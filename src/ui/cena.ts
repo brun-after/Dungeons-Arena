@@ -376,7 +376,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const hud = new Hud(ui, (id) => o.estado().entidades.find((e) => e.id === id)?.nome ?? null, dadosHabilidade, { ctx, estado: o.estado });
   const corDoElemento = (h: Habilidade) => (h.elemento ? (ctx.conteudo.elementos.get(h.elemento)?.cor ?? null) : null);
   // D-067: o seletor rápido põe uma habilidade ativa conhecida na tecla do botão (clique direito ou toque longo).
-  const seletor = criarSeletorBarra(ui, (slot, id) => { emitir({ t: 'equiparHabilidade', id, slot }); });
+  const seletor = criarSeletorBarra(ui, (slot, id) => { mochila.equipar(slot,id); });
   const pedirTroca = (slot: number, ancora: HTMLElement) => {
     const j = jogador(); const bolsa = j?.bolsa;
     if (!j || !bolsa) return;
@@ -417,7 +417,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); };
   const mochila = criarMochila({
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.abrirMissoes && { abrirMissoes: o.abrirMissoes }),
-    ctx, jogador, bus, emitir: miraPocao.emitir,
+    ui, ctx, jogador, bus, emitir: miraPocao.emitir,
     estado: o.estado,
     toque,
     ...(o.usosDoItem && { usosDoItem: o.usosDoItem }),
@@ -580,7 +580,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     isometrico,
     iniciais: o.troca?.teclas() ?? [],
     teclas: () => aparencia.teclasMovimento, atalhos: () => aparencia.atalhos,
-    aoMochila: mochila.alternar, aoPocoes: mochila.abrirPocoes,
+    menus: mochila.menus, aoMochila: mochila.alternar, aoPocoes: mochila.abrirPocoes,
     // Marco 30 (30/10/2026, D-129): qualquer diálogo modal aberto (os do Mundo: quadro, banco, mercado, troca, portal)
     // fica com o teclado; o Esc dele fecha o diálogo, não abre a pausa.
     bloqueado: () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null,

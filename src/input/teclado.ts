@@ -22,6 +22,7 @@ export interface OpcoesTeclado {
   /** Abre a mochila (marco 6). */
   aoPocoes?: () => void;
   aoMochila?: () => void;
+  menus?: Partial<Record<AcaoTeclado, () => void>>;
   /** Interage com baú ou loja (marco 9A). */
   aoInteragir?: () => void;
   /** Marco 26 (D-117): recentraliza a câmera (quem a usa decide o toque duplo). */
@@ -98,6 +99,7 @@ export function ligarTeclado(opcoes: OpcoesTeclado): Teclado {
     alvoAnterior: trocar(-1),
     travarAlvo: opcoes.aoTravarAlvo,
     interagir: opcoes.aoInteragir,
+    ...opcoes.menus,
     mochila: opcoes.aoMochila,
     pocoes: opcoes.aoPocoes,
     dispensar: opcoes.aoDispensar,

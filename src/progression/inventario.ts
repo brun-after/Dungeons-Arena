@@ -15,7 +15,7 @@ import type { ClasseJogador } from '../entities/presets';
 import { SLOTS_DE_EQUIPAMENTO, type Slot } from '../modos/modo';
 import { recalcularFicha } from './derivados';
 import { aplicarItemDeProgressao } from './itens-progressao';
-import { aprenderPorLivro } from './habilidades-personagem';
+import { aprenderPorLivro, leituraDoLivro, motivoParaNaoEstudarLivro, subirRank } from './habilidades-personagem';
 import { cabeNoSlot, NOMES_ATRIBUTOS, type Item, type NomeAtributo } from './itens';
 import { ehPergaminho, marcarPergaminhos } from './passiva-aventureiro';
 import { tetoDoAtributo } from './nivel';
@@ -176,7 +176,7 @@ function serviria(e: Entidade, ef: EfeitoCanonico): boolean {
  * Consumível: aplica os efeitos pelo dispatcher único (§2.8, marco 8A) e gasta uma unidade. Se
  * nenhum efeito serviria agora, recusa sem gastar.
  */
-export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, invId: string, saida: EventoSimulacao[], alvoId?: string): void {
+export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, invId: string, saida: EventoSimulacao[], alvoId?: string, estudar = false): void {
   const tick = estado.tick;
   const r = ((): Resultado => {
     const bolsa = e.bolsa;
@@ -185,6 +185,7 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
     const entrada = bolsa.mochila[indice];
     const item = entrada ? ctx.conteudo.itens.get(entrada.itemId) : undefined;
     if (!entrada || !item) return recusa('nao_encontrado');
+    if (estudar && item.tipo !== 'livro') return recusa('nao_consumivel');
     if (item.tipo === 'receita' && item.pocaoEnsinada) {
       if (!aprenderReceita(bolsa, item.pocaoEnsinada)) return recusa('receita_conhecida');
       if (--entrada.qtd === 0) bolsa.mochila.splice(indice, 1);
@@ -196,8 +197,18 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
       const ensina = item.ensina ?? entrada.ref;
       if (!ensina) return recusa('ja_conhece');
       // Marco 24 (D-094): o livro de classe ensina na hora (só a dona lê); o de geral libera a skill.
+      if (estudar) {
+        const leitura = leituraDoLivro(e, ctx, ensina);
+        if (leitura !== 'geral') return recusa(leitura === 'outra_classe' ? leitura : 'ja_conhece');
+        const motivo = motivoParaNaoEstudarLivro(ctx, e, ensina);
+        if (motivo) {
+          saida.push({ t: 'habilidadeRecusada', tick, id: e.id, habilidadeId: ensina, motivo });
+          return OK;
+        }
+      }
       const r = aprenderPorLivro(e, ctx, ensina, tick, saida);
       if (r !== 'ok') return recusa(r);
+      if (estudar) subirRank(e, ctx, ensina, undefined, tick, saida, undefined, 1);
       entrada.qtd--;
       if (entrada.qtd <= 0) bolsa.mochila.splice(indice, 1);
       saida.push({ t: 'usouItem', tick, id: e.id, itemId: item.id, hp: 0, mana: 0 });
@@ -240,16 +251,29 @@ export function usarItem(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao
 }
 
 export function distribuirPonto(e: Entidade, ctx: ContextoSimulacao, atributo: NomeAtributo, tick: number, saida: EventoSimulacao[]): void {
+  distribuirPontos(e, ctx, { [atributo]: 1 }, tick, saida);
+}
+
+/** Uma confirmação equivale a um comando. Só aplica depois de validar todo o lote. */
+export function distribuirPontos(e: Entidade, ctx: ContextoSimulacao, pontos: Partial<Record<NomeAtributo, number>>, tick: number, saida: EventoSimulacao[]): void {
   const r = ((): Resultado => {
     const bolsa = e.bolsa;
     if (!bolsa) return recusa('sem_mochila');
-    if (!NOMES_ATRIBUTOS.includes(atributo)) return recusa('nao_encontrado');
-    if (bolsa.pontosAtributo <= 0) return recusa('sem_pontos');
-    if (bolsa.atributosBase[atributo] >= ctx.balance.atributos.maximo) return recusa('atributo_no_maximo');
-    // Marco 28 (D-127): o ponto gasto não leva o atributo acima de nível + 20 (itens podem levar).
-    if (bolsa.atributosBase[atributo] >= tetoDoAtributo(e.nivel, ctx.balance, ctx.conteudo.classes.get(bolsa.classeId)?.atributos[atributo])) return recusa('atributo_acima_do_nivel');
-    bolsa.pontosAtributo--;
-    bolsa.atributosBase[atributo]++;
+    const nomes = Object.keys(pontos) as NomeAtributo[];
+    let total = 0;
+    for (const nome of nomes) {
+      const n = pontos[nome];
+      if (!NOMES_ATRIBUTOS.includes(nome) || !n || !Number.isSafeInteger(n) || n < 1) return recusa('nao_encontrado');
+      total += n;
+      if (total > bolsa.pontosAtributo) return recusa('sem_pontos');
+      const valor = bolsa.atributosBase[nome] + n;
+      if (valor > ctx.balance.atributos.maximo) return recusa('atributo_no_maximo');
+      const inicial = ctx.conteudo.classes.get(bolsa.classeId)?.atributos[nome];
+      if (valor > tetoDoAtributo(e.nivel, ctx.balance, inicial)) return recusa('atributo_acima_do_nivel');
+    }
+    if (!total) return recusa('sem_pontos');
+    bolsa.pontosAtributo -= total;
+    for (const nome of nomes) bolsa.atributosBase[nome] += pontos[nome] ?? 0;
     recalcularFicha(e, ctx);
     return OK;
   })();

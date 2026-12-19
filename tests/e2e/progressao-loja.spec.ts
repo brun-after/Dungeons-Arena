@@ -55,18 +55,17 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   }
   await page.getByRole('button', { name: /Abrir a mochila/ }).click();
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
-  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   await mochila.getByRole('button', { name: 'Usar: Tomo do potencial', exact: true }).click();
   if (isMobile) await page.getByRole('button', { name: /Abrir a mochila/ }).click();
   await mochila.getByRole('button', { name: /^Habilidades/ }).click();
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '1');
   await expect(page.locator('.barra-consumiveis [data-item="tomo_potencial"]')).toHaveCount(0);
-  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   await expect(mochila.locator('[data-chave="inv-teste-elmo"]')).toBeEnabled();
   await mochila.locator('[data-chave="inv-teste-elmo"]').click();
   await expect(mochila).toBeVisible();
+  await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
   await expect(mochila.locator('[data-chave="slot-cabeca"]')).toBeVisible();
   await mochila.locator('[data-chave="inv-teste-escudo"]').click();
   await expect(mochila).toBeVisible();
@@ -74,6 +73,7 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   await mochila.locator('[data-chave="slot-cabeca"]').click();
   await expect(mochila).toBeVisible();
   await expect(mochila.getByRole('button', { name: 'Equipar: Elmo de ferro', exact: true })).toBeVisible();
+  await mochila.getByRole('button', { name: 'Organizar e soltar' }).click();
   await mochila.getByRole('button', { name: 'Soltar 1: Elmo de ferro', exact: true }).click();
   await expect(mochila).toBeVisible();
   await expect(mochila.getByRole('button', { name: 'Equipar: Elmo de ferro', exact: true })).toHaveCount(0);

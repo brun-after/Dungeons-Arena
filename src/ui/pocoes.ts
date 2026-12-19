@@ -64,7 +64,8 @@ const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliad
 
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
   type Aba = 'Magias' | 'Poções' | 'Portais';
-  let aba: Aba = 'Poções';
+  let aba: Aba | null = null;
+  const escolher = () => { aba = null; retorno = null; quantidade = 1; filtro = ''; mostrar = ''; };
   let quantidade = 1;
   let filtro = '';
   let mostrar: '' | 'estoque' | 'preparo' = '';
@@ -76,6 +77,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
   };
   function resultado(id: string, texto: string, ok: boolean, destino: Aba) {
     if (jogador()?.id !== id) return;
+    if (tentativa === 'prepararPocao' && ok && mostrar === 'preparo') mostrar = 'estoque';
     tentativa = null;
     retorno = { texto, ok, aba: destino };
     atualizar();
@@ -93,13 +95,32 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
 
   function cabecalho(pai: HTMLElement) {
     const barra = el('div', 'escolha-alquimia');
-    for (const nome of ['Poções', 'Portais', 'Magias'] as const) {
-      if (nome === 'Portais' && ctx.modo.id !== 'mundo') continue;
-      const b = botao(nome === 'Magias' ? 'Transmutação' : nome, () => { aba = nome; pai.scrollTop = 0; atualizar(); });
-      b.dataset.chave = 'criar-' + nome;
-      b.setAttribute('aria-pressed', String(nome === aba));
-      barra.append(b);
+    pai.append(barra);
+    const objetivos = [
+      ['Magias','Habilidade','estrela','Combine habilidades ou use um material. Confira o risco antes de transmutar.'],
+      ['Poções','Poção','pocao','Escolha uma receita, veja o que falta e use um frasco pronto.'],
+      ['Portais','Portal','teleporte','Junte fragmentos e abra um caminho para uma região descoberta.'],
+    ] as const;
+    if (!aba) {
+      barra.classList.add('escolher-resultado');
+      barra.append(el('h3','', 'O que você quer criar?'));
+      for (const [id, titulo, simbolo, descricao] of objetivos) {
+        if (id === 'Portais' && ctx.modo.id !== 'mundo') continue;
+        const b = botao('', () => { aba = id; pai.scrollTop = 0; atualizar(); });
+        b.setAttribute('aria-label',titulo);
+        b.dataset.chave = 'criar-' + id;
+        b.append(icone(simbolo), el('strong','',titulo), el('span','',descricao));
+        barra.append(b);
+      }
+      return null;
     }
+    const objetivo = botao(aba === 'Magias' ? 'Habilidade' : aba, () => { escolher(); pai.scrollTop = 0; atualizar(); });
+    objetivo.dataset.chave = 'criar-' + aba;
+    objetivo.setAttribute('aria-pressed','true');
+    objetivo.title = 'Trocar objetivo';
+    const trocar = botao('Trocar objetivo', () => { objetivo.click(); });
+    trocar.dataset.chave = 'trocar-objetivo';
+    barra.append(objetivo, trocar);
     const msg = el('div', 'resultado-alquimia');
     msg.setAttribute('role', 'status');
     if (retorno && retorno.aba === aba) {
@@ -107,7 +128,6 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       msg.append(icone(retorno.ok ? 'ok' : 'aviso', 'icone-resultado-alquimia'), retorno.texto);
     } else msg.textContent = aba === 'Portais' ? 'Combine fragmentos fora de combate.' : aba === 'Poções' ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
     barra.append(msg);
-    pai.append(barra);
     return aba;
   }
 
@@ -159,11 +179,14 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
       }
       if (conhecida) {
         const ingredientes = el('div', 'ingredientes-pocao');
+        const onde = el('details','apoio-menu fontes-pocao');
+        onde.append(el('summary','','Onde encontrar o que falta'));
         for (const { id, qtd } of r.ingredientes) {
           const n = quantidades.get(id) ?? 0;
           const fonte = fontes.recursos.find((f) => f.id === id);
           const parte = el('span', n < qtd ? 'falta' : 'tem', (ctx.conteudo.itens.get(id)?.nome ?? id) + ' ' + String(n) + '/' + String(qtd));
           if (fonte) parte.title = 'Mais frequente em ' + fonte.bioma + ' · ' + fonte.dimensao;
+          if (fonte && n < qtd) onde.append(el('p','', (ctx.conteudo.itens.get(id)?.nome ?? id) + ' · ' + fonte.bioma + ' · ' + fonte.dimensao));
           ingredientes.append(parte);
         }
         const b = botao(pode ? 'Preparar ×1' : 'Faltam ingredientes', () => {
@@ -173,6 +196,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
         });
         b.disabled = !pode;
         card.append(ingredientes);
+        if (onde.childElementCount > 1) card.append(onde);
         acoes.append(b);
       } else card.append(el('p', 'receita-a-descobrir', 'Encontre a receita no loot para preparar esta poção.'));
       card.append(acoes);
@@ -180,7 +204,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     }
     if (!lista.childElementCount) lista.append(el('p', 'detalhe-item', mostrar === 'estoque' ? 'Nenhum frasco na mochila para este filtro.' : 'Nenhuma receita disponível com estes filtros.'));
   }
-  function portais(pai: HTMLElement, j: Entidade, emitir: Emitir) {
+  function portais(pai: HTMLElement, j: Entidade, emitir: Emitir, usar?: () => void) {
     const contar = (id: string) => j.bolsa?.mochila.reduce((n, i) => n + (i.itemId === id && i.ref === null ? i.qtd : 0), 0) ?? 0;
     const tem = contar('fragmento_portal');
     const { fragmentosAcampamento: custo, duracaoS } = ctx.balance.mundo.portalTemporario;
@@ -213,8 +237,15 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     criar.disabled = max === 0;
     card.append(titulo, el('small', '', 'Fragmentos disponíveis · ' + String(tem) + '  |  Portais na mochila · ' + String(contar('portal_temporario'))),
       pedras, el('strong', '', String(custo) + ' fragmentos por portal'),
-      el('p', '', 'Abra pela mochila e escolha no mapa uma região descoberta. Você e sua party podem atravessar por ' + String(duracaoS) + ' s. Não abre em dungeons.'),
-      lote, criar, el('p', '', 'Só quer voltar à barraca? Viaje direto pelo painel Acampamentos pelo mesmo custo em fragmentos.'));
+      el('p', '', 'Escolha no mapa uma região descoberta. Você e sua party podem atravessar por ' + String(duracaoS) + ' s. Não abre em dungeons.'),
+      lote, criar);
+    if (max) card.append(el('p','','Após criar · ' + String(tem - quantidade * custo) + ' fragmentos restantes'));
+    if (usar && contar('portal_temporario') > 0) {
+      const abrir = botao('Usar portal',usar);
+      abrir.dataset.chave = 'usar-portal';
+      card.append(abrir);
+    }
+    card.append(el('p','','Para voltar à barraca, use Acampamentos em Jornada pelo mesmo custo em fragmentos.'));
     pai.append(card);
   }
 
@@ -224,5 +255,5 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     mostrar = '';
     filtro = '';
   }
-  return { abrirMistura: () => { aba = 'Magias'; retorno = null; }, cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
+  return { escolher, abrirMistura: () => { aba = 'Magias'; retorno = null; }, cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
 }

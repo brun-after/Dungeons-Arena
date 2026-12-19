@@ -33,8 +33,8 @@
 .painel-loot .campo-marcar input { flex: none; width: 1.1rem; height: 1.1rem; margin: .1rem 0 0; accent-color: #d4ac0d; }
 .textos-marcar { display: flex; flex-direction: column; gap: 1px; }
 .dica-loot { font-size: .78rem; opacity: .75; }
-.grupo-loot { display: flex; flex-direction: column; gap: .3rem; margin: 0; padding: .4rem .65rem .55rem; border: 1px solid var(--borda); border-radius: 8px; }
-.grupo-loot legend { padding: 0 .3rem; font: 700 .85rem/1.2 var(--fonte-titulo); opacity: .9; }
+.grupo-loot { display: block; margin: 0; padding: .4rem .65rem .55rem; border: 1px solid var(--borda); border-radius: 8px; }
+.grupo-loot summary { font: 700 .95rem/1.25 var(--fonte-titulo); }
 .faixa-loot { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .3rem .6rem; }
 .painel-loot .campo-mundo input[type='number'] { width: 4.5em; margin-left: auto; }
 .painel-loot .campo-mundo input:disabled { opacity: .45; }
@@ -114,7 +114,11 @@ body.toque .loot-proximo { bottom: auto; top: calc(96px + var(--seguro-topo, 0px
   padding: 6px 0 0;
   pointer-events: auto;
 }
-.menu-suspenso:hover .lista-suspensa,
-.menu-suspenso:has(:focus-visible) .lista-suspensa,
 .menu-suspenso.aberto .lista-suspensa { display: flex; }
-.lista-suspensa .botao-cabecalho { width: 100%; text-align: left; white-space: nowrap; }
+.lista-suspensa .botao-cabecalho { width: 100%; text-align: left; white-space: normal; display:block; padding:9px 12px; }
+.menu-suspenso .lista-suspensa { width:min(16rem,62vw); max-height:70dvh; overflow-y:auto; }
+.lista-suspensa small { color:#c6d8d3; font:400 13px/1.35 'Segoe UI',sans-serif; display:block; margin-top:2px; }
+.grupo-loot > summary,.detalhes-missao > summary { padding:6px; cursor:pointer; color:#f3d59e; }
+.painel-loot .modal-corpo > * { flex:none; }
+.painel-loot .acoes-slot { position:sticky; bottom:0; background:#172125; padding:8px; border-radius:8px; }
+.painel-acampamentos .viagem-acampamento { color:#b9ead7; margin:.5em 0; }
