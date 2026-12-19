@@ -25,13 +25,37 @@ const COM_BALCAO: ReadonlySet<string> = new Set(['missoes', 'banco']);
 export function figuraDoNpc(o: ObjetoNoMundo): FiguraDeNpc | null {
   // Marco 44 (D-178): o vendedor da noite tem a figura do errante.
   if (o.ref === 'saida_mercador' && o.tipo === 'npc' || o.tipo === 'loja' && (o.ref === REF_ERRANTE || o.ref === 'noturno')) return { atlas: 'vendedor', balcao: false, mochila: true, aviso: false };
-  if (o.tipo !== 'npc' || !o.ref) return null;
-  if (COM_BALCAO.has(o.ref)) return { atlas: 'vendedor', balcao: true, mochila: false, aviso: false };
-  if (o.ref.startsWith(PREFIXO_ANDARILHO)) {
-    const aparencia = o.itemId ?? 'gente';
-    return { atlas: aparencia === 'gente' ? 'vendedor' : aparencia, balcao: false, mochila: false, aviso: true };
+  if (o.tipo === 'lobo_entregador' && o.itemId === 'mensageiro_banco') {
+    return { atlas: 'aventureiro', balcao: false, mochila: true, aviso: false };
   }
-  return null;
+  if (o.tipo !== 'npc') return null;
+  const ref = o.ref ?? '';
+  const aviso = ref.startsWith(PREFIXO_ANDARILHO);
+  const atlas = aviso && o.itemId && o.itemId !== 'gente' ? o.itemId : 'vendedor';
+  return { atlas, balcao: COM_BALCAO.has(ref), mochila: false, aviso };
+}
+
+/** O portal e o mensageiro usam o mesmo relógio da entrega, inclusive ao entrar no meio da cena. */
+export function entregaDoBanco(o: ObjetoNoMundo, tick: number) {
+  const u = (tick - o.abertoTick) / Math.max(1, o.valor - o.abertoTick);
+  const abertura = Math.max(0, Math.min(1, u / 0.12, (1 - u) / 0.14));
+  const volta = u > 0.62;
+  const d = Math.min(1, Math.max(0, (0.47 - u) / 0.35, (u - 0.62) / 0.25));
+  return {
+    portalX: o.x + 1, portalY: o.y - 1.65, abertura,
+    x: o.x + 0.42 + d * 0.58, y: o.y - 0.54 - d * 1.11,
+    escala: Math.min(1, (1 - d) * 5), andando: d > 0,
+    angulo: Math.atan2(1.11, -0.58) + (volta ? Math.PI : 0),
+  };
+}
+
+export function modeloDoNpc(o: ObjetoNoMundo, fig: FiguraDeNpc): string | null {
+  if (o.objetoId.startsWith('encontro_emissario_')) return 'npc:alvorada';
+  if (fig.mochila) return 'npc:mensageiro';
+  if (fig.atlas !== 'vendedor') return null;
+  if (o.ref === 'missoes') return 'arqueiro';
+  if (o.ref === 'banco') return 'npc:banqueiro';
+  return 'aventureiro';
 }
 
 /** O balcão na frente de quem atende, com os pés em (0, 0): o tampo, a frente em tábuas e a caneca (ou o livro). */

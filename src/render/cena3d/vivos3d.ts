@@ -6,6 +6,7 @@
 // Os monstros comuns continuam no atlas pré-renderizado, desenhados pela cena 2D por cima, como hoje: em tempo real
 // (a chave `filo:<modelo>` do protótipo), 60 deles na vista pesavam mais que a cena 2D inteira (D-221).
 
+import { LuzAlvorada } from './luz-alvorada';
 import * as THREE from 'three';
 import { Texture } from 'pixi.js';
 import { CELULA_PX } from '../camera-calculo';
@@ -23,6 +24,7 @@ const ESQUECER_APOS = 45;
 
 interface NoMundo {
   ator: Ator;
+  alvorada?: LuzAlvorada;
   escalaBase: THREE.Vector3;
   semPedido: number;
   sombraPosta: boolean;
@@ -102,12 +104,17 @@ export class Vivos3d implements PalcoDosVivos {
     if (!chave || !base) return null;
     let a = this.atores.get(p.id);
     if (a && a.ator.base !== base) {
+      a.alvorada?.destruir();
       this.elenco.soltar(a.ator);
       a = undefined;
     }
     if (!a) {
       const ator = this.elenco.novoAtor(base);
       a = { ator, escalaBase: ator.raiz.scale.clone(), semPedido: 0, sombraPosta: false, tinta: 0xffffff, alfa: 1, brilho: 0, transformacao: null, altura: 1, translucidos: null };
+      if (chave === 'npc:alvorada') {
+        a.alvorada = new LuzAlvorada();
+        this.cena.add(a.alvorada);
+      }
       this.atores.set(p.id, a);
     }
     a.semPedido = 0;
@@ -117,6 +124,10 @@ export class Vivos3d implements PalcoDosVivos {
     // A altura do voo vem em px de tela (como na cena 2D): em unidades, dividida pelo cos30°.
     this.origem.set(x, this.altura(lugar.x, lugar.y) + lugar.alturaPx / (CELULA_PX * COS_ELEVACAO), y);
     this.elenco.atualizar(a.ator, pedido, this.origem);
+    if (a.alvorada) {
+      a.alvorada.visible = true;
+      a.alvorada.atualizar(this.origem, p.tempoMs);
+    }
     a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
     a.ator.raiz.visible = true;
     a.brilho = lugar.brilho ?? 0;
@@ -227,10 +238,14 @@ export class Vivos3d implements PalcoDosVivos {
   desenhar(): void {
     for (const [id, a] of this.atores) {
       a.semPedido++;
-      if (a.semPedido > 1) a.ator.raiz.visible = false;
+      if (a.semPedido > 1) {
+        a.ator.raiz.visible = false;
+        if (a.alvorada) a.alvorada.visible = false;
+      }
       if (a.semPedido > ESQUECER_APOS) {
         for (const m of a.translucidos?.values() ?? []) m.dispose();
         this.elenco.soltar(a.ator);
+        a.alvorada?.destruir();
         this.atores.delete(id);
       }
     }
@@ -256,6 +271,7 @@ export class Vivos3d implements PalcoDosVivos {
   destruir(): void {
     this.destruido = true;
     for (const a of this.atores.values()) {
+      a.alvorada?.destruir();
       for (const m of a.translucidos?.values() ?? []) m.dispose();
       this.elenco.soltar(a.ator);
     }

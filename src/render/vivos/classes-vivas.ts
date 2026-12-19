@@ -3,6 +3,7 @@
 // (elenco-vivo.ts) servir ao atlas do palco vivo e à cena 3D do protótipo. Ali, as criaturas de Filo também entram
 // pela chave `filo:<modelo>` (só a cena 3D pede).
 
+import { alvorada, banqueiro, mensageiro } from './trajes-npcs';
 import * as THREE from 'three';
 import { assar, CLIPES_DA_FERA, loboDruida, ursoDruida, type Fera } from './feras-vivas';
 import { cervoDruida, falcaoDruida, revoadaDruida, sapoDruida, tatuDruida } from './druida/animais';
@@ -68,6 +69,9 @@ const FERAS: Record<string, Classe> = Object.fromEntries(Object.entries(FORMAS_A
 /** As alturas e os clipes como nas receitas do atlas (tools/sprites/receitas.ts). */
 const classe = (glb: string, altura: number, clipes: Classe['clipes']): Classe => ({ glb, altura, largura: 1, clipes, veste: null, arma: null });
 export const CLASSES: Record<string, Classe> = {
+  'npc:mensageiro': { ...classe('aventureiro', 1.1, HUMANO), veste: mensageiro, tingir: { Peasant: 0x55bdb4 } },
+  'npc:banqueiro': { ...classe('alquimista', 1.13, HUMANO), veste: banqueiro, tingir: { Peasant: 0x6686bd } },
+  'npc:alvorada': { ...classe('mago', 1.18, HUMANO), veste: alvorada, tingir: { Peasant: 0xffeac3, Hair: 0xfff3bc } },
   guerreiro: classe('guerreiro', 1.14, { ...HUMANO, parado: 'Sword_Idle' }),
   mago: classe('mago', 1.12, MAGIA),
   arqueiro: classe('arqueiro', 1.08, MAGIA),

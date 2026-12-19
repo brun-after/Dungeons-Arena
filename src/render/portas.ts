@@ -22,6 +22,7 @@ import type { OpcoesEmPe } from './objetos';
 import type { ObjetosPreRenderizados } from './objetos-3d';
 import type { SistemaParticulas } from './particulas';
 import { centroDaCelula } from './projecao';
+import { entregaDoBanco } from './npcs-mundo';
 import { paletaDe } from './terreno';
 
 const P = CELULA_PX;
@@ -43,6 +44,7 @@ function tingir(cor: number, k: number): number {
 }
 
 export interface OpcoesPortas {
+  idLocal?: string;
   portais3d?: import('./cena3d/portais3d').Portais3d | null;
   emPe?: OpcoesEmPe | null;
   /** O tema de destino da saída e do retorno, e o desta fase (o portal neutro usa a paleta dela). */
@@ -52,6 +54,7 @@ export interface OpcoesPortas {
 }
 
 interface Portal {
+  escala?: number;
   x: number;
   y: number;
   desenho: DesenhoPortal;
@@ -100,6 +103,11 @@ export class CamadaPortas {
       lista.push({ x: s.x, y: s.y, par: false, trancado: trancada, desenho: { ...this.estiloDe(d?.saida ?? null), tMs, aceso: !trancada } });
     }
     for (const o of estado.objetos) {
+      if (o.tipo === 'lobo_entregador' && o.itemId === 'mensageiro_banco' && (!o.ref || o.ref === this.o.idLocal)) {
+        const { portalX, portalY, abertura } = entregaDoBanco(o, estado.tick);
+        if (abertura > 0) lista.push({ x: portalX, y: portalY, escala: abertura * 0.84, par: false, trancado: false,
+          desenho: { estilo: 'psiquico', cor: 0x5ce1ff, tMs, aceso: true } });
+      }
       if (this.o.portais3d && (o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) {
         const cor = o.tipo === 'portal_temporario' ? 0x5ce1ff : 0xc77dff;
         lista.push({ x: o.x, y: o.y, par: false, trancado: false, desenho: { estilo: 'psiquico', cor, tMs, aceso: true } });
