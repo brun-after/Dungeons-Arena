@@ -437,7 +437,7 @@ export class CamadaObjetos {
     this.nivelLocal = local?.nivel ?? 1;
     this.tMs = movimentoReduzido ? 0 : agoraMs;
     for (const o of estado.objetos) {
-      if (this.emPe?.portais3d && (o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) continue;
+      if (this.emPe?.portais3d && (o.tipo === 'barraca_acampamento' || o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) continue;
 
       const cx = (o.x + 0.5) * CELULA_PX;
       const cy = (o.y + 0.5) * CELULA_PX;
@@ -461,7 +461,7 @@ export class CamadaObjetos {
       if (o.protecao && (o.protecao.circulo || o.protecao.selos.length || estado.tick - (o.impactoRunicoTick ?? -1000) < 20)) {
         const p = centroNoChao(proj, o.x, o.y);
         const impacto = Math.max(0, 1 - (estado.tick - (o.impactoRunicoTick ?? -1000)) / 20);
-        auraRunica(g, p.x, p.y, 3, o.protecao.selos[0], impacto, tempo, iso);
+        auraRunica(g, p.x, p.y, o.protecao.raio ?? 3, o.protecao.selos[0], impacto, tempo, iso);
       }
       if (o.tipo === 'caixa_acampamento' && o.ref === `acampamento:${local?.bolsa?.personagemId || this.idLocal}`) {
         const p = centroNoChao(proj, o.x, o.y);

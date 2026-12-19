@@ -18,7 +18,8 @@
   --controle: rgba(236, 232, 244, 0.1);
   --controle-ativo: rgba(236, 232, 244, 0.3);
   --altura-faixa: 160px;
-  --largura-barra-vida: 60px;
+  --largura-barra-vida: clamp(194px, 16vw, 250px);
+  --altura-barra-vida: 17px;
   --seguro-topo: env(safe-area-inset-top, 0px);
   --seguro-base: env(safe-area-inset-bottom, 0px);
   --seguro-esq: env(safe-area-inset-left, 0px);
@@ -573,9 +574,10 @@ body.toque .faixa-controles {
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 760px), (pointer: coarse) {
   :root {
-    --largura-barra-vida: 40px;
+    --largura-barra-vida: clamp(108px, 23vw, 146px);
+    --altura-barra-vida: 13px;
   }
 }
 
@@ -817,7 +819,7 @@ body.toque .mensagens-topo {
 .quadro-alvo .barra {
   /* O cabeçalho respeita a escala escolhida; a barra do alvo acompanha a mesma medida visível. */
   width: calc(var(--largura-barra-vida) * var(--escala-ui, 1));
-  height: calc(8px * var(--escala-ui, 1));
+  height: calc(var(--altura-barra-vida) * var(--escala-ui, 1));
   flex: none;
 }
 
@@ -4358,3 +4360,34 @@ button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b
 .painel-tecnicas div { display: flex; flex-wrap: wrap; gap: 6px; }
 .painel-tecnicas button { padding: 7px 10px; min-height: 36px; }
 .painel-tecnicas button[hidden] { display: none; }
+
+.status-jogador .barras {
+  cursor: pointer; pointer-events: auto; padding: 4px; gap: 3px;
+  background: linear-gradient(120deg,#251914ed,#130f0ce8); border: 1px solid #88623f; border-radius: 7px;
+}
+.status-jogador .barras:focus-visible,.status-jogador .barras:hover { outline: 2px solid #e5b674; }
+.status-jogador .numeros-vida { display: none; }
+.status-jogador .barras .barra {
+  height: var(--altura-barra-vida); position: relative; overflow: hidden;
+  background: #151311; outline: none; border-radius: 3px;
+}
+.status-jogador .barras .barra::after {
+  content: attr(data-valor); position: absolute; inset: 0; transform: none; display: grid; place-items: center;
+  font: 700 12px/1 system-ui; letter-spacing: 0; font-variant-numeric: tabular-nums;
+  color: #fff7e5; white-space: nowrap; text-shadow: 0 1px 2px #000,0 0 4px #000;
+}
+.status-jogador .barra .preenchimento { box-shadow: inset 0 1px #fff4, inset 0 -7px 10px #0005; }
+.status-jogador .cartao-efeito { top: 100%; left: 0; color: #ffeacb; background: #241912; border-color: #ac8152; }
+.status-jogador { position: relative; }
+.status-jogador .buffs-pendentes,.sono-hud { pointer-events: auto; }
+.sono-hud { max-width: 10rem; padding: 5px; color: #c1e9ff; background: #172434; border: 1px solid #678ba6; border-radius: 6px; cursor:pointer; }
+.estado-atual .estado-linha { display:grid; grid-template-columns: 2rem 1fr; padding:.8rem; gap: .25rem .6rem; border-bottom:1px solid #735337; color:#efdbb8; line-height:1.4; }
+.estado-linha svg { grid-row:span 2; font-size:1.65rem; }
+.estado-linha.positivo :is(strong,svg) { color:#8fdfbc; }
+.estado-linha.negativo :is(strong,svg) { color:#ffa88d; }
+@media (max-width: 760px), (pointer: coarse) {
+  .status-jogador .barras .barra::after { font-size: 9px; }
+  .status-jogador .barras { gap:1px; padding:2px; }
+  .status-jogador { gap:3px; }
+  .sono-hud { max-width: 6rem; font-size:10px; }
+}

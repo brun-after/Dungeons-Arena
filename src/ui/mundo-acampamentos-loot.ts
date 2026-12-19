@@ -33,6 +33,7 @@ export interface OpcoesAcampamentosELoot {
 }
 
 export interface AcampamentosELoot {
+  detalhe: (destino: string) => void;
   party: ReturnType<typeof criarPainelParty>;
   /** O menu suspenso do cabeçalho (Missões, Acampamentos e Loot). */
   jornada: import('./atalhos-jornada').BotoesJornada;
@@ -64,6 +65,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   let lista: { destruir: () => void } | null = null;
   return {
     party,
+    detalhe: painel.detalhe,
     jornada: { missoes, party: party.botao, acampamentos: painel.botao, loot: config.botao },
     botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [
       [missoes, 'Acompanhar objetivos e entregas'],
@@ -114,7 +116,10 @@ function menuSuspenso(rotulo: string, dica: string, opcoes: readonly [HTMLElemen
     });
   }
   abrir.addEventListener('click', () => { fixado = !fixado; marcar(fixado); });
-  menu.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') marcar(true); });
+  // Em telas de toque o navegador pode sintetizar uma entrada de mouse ao fechar um diálogo.
+  menu.addEventListener('pointerenter', e => {
+    if (e.pointerType === 'mouse' && matchMedia('(hover: hover)').matches) marcar(true);
+  });
   menu.addEventListener('pointerleave', e => {
     if (e.pointerType === 'mouse' && !lista.contains(document.activeElement)) { fixado = false; marcar(false); }
   });

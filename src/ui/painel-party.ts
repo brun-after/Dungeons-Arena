@@ -225,9 +225,23 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
         })));
     } else {
       corpo.append(subtitulo(t('party.membros', { n: grupo.membros.length, max: o.ctx.balance.mundo.grupo.max })));
+      if (grupo.nome) corpo.append(subtitulo(grupo.nome));
+      if (grupo.membros.some(m => m.eu && m.lider)) {
+        const nome = document.createElement('input');
+        nome.setAttribute('aria-label', 'Nome da party');
+        nome.maxLength = 28;
+        nome.required = true;
+        nome.pattern = '[\\p{L}\\p{N}][\\p{L}\\p{N} \\-]{2,27}';
+        nome.title = 'Use de 3 a 28 letras, números, espaços ou hífens.';
+        nome.value = grupo.nome ?? '';
+        corpo.append(linhaDeAcoes(nome, acao('Renomear party', () => {
+          if (nome.reportValidity()) o.enviar({ a: 'grupo', op: 'nomear', nome: nome.value.trim() });
+        })));
+      }
       if (grupo.codigo) corpo.append(texto(t('mundo.grupo.codigo', { codigo: grupo.codigo })));
       membros();
       corpo.append(fichas);
+      if (!atual) corpo.append(acao('Sair da party', () => { o.enviar({ a: 'grupo', op: 'sair' }); }));
       if (!atual && grupo.membros.length < 2) corpo.append(paragrafo(t('party.solo')));
       else if (!atual) {
         const modos = bloco('party-modos');
@@ -275,7 +289,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
 
   function receber(a: Aviso) {
     if (a.tipo === 'grupo') {
-      const mudou = grupo.id !== a.id || grupo.codigo !== a.codigo || grupo.membros.length !== a.membros.length;
+      const mudou = grupo.id !== a.id || grupo.nome !== a.nome || grupo.codigo !== a.codigo || grupo.membros.length !== a.membros.length;
       grupo = a;
       if (mudou) aviso.textContent = '';
       if (janela) { if (mudou) montar(); else membros(); }

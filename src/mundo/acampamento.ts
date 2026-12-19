@@ -11,7 +11,6 @@ import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { construirEfeito } from '../combat/registro-efeitos';
 import { vivo, type Entidade } from '../entities/entidade';
 import { emCombate } from '../progression/buffs';
-import { acelerarEstudoPor } from '../progression/habilidades-personagem';
 import { passavel } from '../world/fase';
 import { ehDeAcampamento, fogoAceso, PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
 import { novoObjeto } from '../world/objeto-novo';
@@ -108,18 +107,16 @@ export function conferirAcampamentos(
   const a = ctx.balance.mundo.acampamento;
   const noite = escuro >= a.noiteDesde;
   const fogos = estado.objetos.filter((o) => o.tipo === 'fogueira' && ehDeAcampamento(o) && naZona(o) && fogoAceso(o, estado.tick));
-  // D-217: as barracas da party. Quem fica parado na própria, fora de combate, dorme: descansa como junto ao fogo
+  // D-217: as barracas da party. Quem interage com a própria, fora de combate, dorme: descansa como junto ao fogo
   // (de dia também) e o estudo de skill anda mais depressa.
   const barracas = estado.objetos.filter((o) => o.tipo === 'barraca_acampamento' && naZona(o));
   const tick = estado.tick;
   for (const e of estado.entidades) {
     if (!naZona(e) || !vivo(e) || e.controlador === 'ia' || e.arquetipo !== 'jogador') continue;
-    const chave = e.bolsa?.personagemId || e.id;
-    const dorme = barracas.some((o) => o.inquilino === chave && chebyshev(o, e) <= 1) && e.caminho.length === 0 && !emCombate(estado, ctx, e);
+    const dorme = !!e.sono && barracas.some(o => o.objetoId === e.sono?.objetoId && chebyshev(o, e) === 0) && e.caminho.length === 0 && !emCombate(estado, ctx, e);
     if (dorme) {
       e.hp = Math.min(e.hpMax, e.hp + Math.ceil((e.hpMax * a.curaPctPorS) / 100));
       e.mana = Math.min(e.manaMax, e.mana + Math.ceil((e.manaMax * a.curaPctPorS) / 100));
-      acelerarEstudoPor(e, ticksDe(1000), a.party.estudoDormindoPct);
     }
     const marca = e.efeitos.find((f) => f.tipo === 'descansado');
     if (!noite) {

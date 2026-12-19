@@ -107,7 +107,7 @@ export function corDoMarco(tipo: TipoDeMarco): string {
 }
 
 /** Desenha o ícone com o centro em (x, y), cabendo num quadrado de lado `l` (px da tela). */
-export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x: number, y: number, l: number): void {
+export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x: number, y: number, l: number, corCamp?: string): void {
   const h = l / 2;
   g.save();
   g.lineJoin = 'round';
@@ -197,7 +197,7 @@ export function desenharMarco(g: CanvasRenderingContext2D, tipo: TipoDeMarco, x:
     g.translate(x, y);
     g.scale(l / 21, l / 21);
     const barraca = new Path2D(TRACADO_BARRACA);
-    g.fillStyle = AZUL_BARRACA;
+    g.fillStyle = corCamp ?? AZUL_BARRACA;
     g.lineWidth = 2;
     g.stroke(barraca);
     g.fill(barraca);

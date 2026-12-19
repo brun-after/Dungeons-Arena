@@ -167,3 +167,13 @@ que têm modelo em tempo real. As placas de criaturas sem modelo e os elementos 
   Safari, o relatório sai sem eles.
 - No jogo publicado, os scripts aparecem com o nome do arquivo empacotado (`assets/index-….js`). Em `npm run dev`, aparecem
   com o arquivo de origem.
+
+## Primeiro uso das habilidades
+
+Na montagem da partida, do treino e da galeria, `prepararEfeitos` reserva as partículas até o teto da qualidade e os sprites do pincel até o menor entre esse teto e 400. Renderiza uma amostra fora da tela com os três atlas, marcas, explosão, raio, projétil, círculo de ultimate e frasco do Alquimista. Na partida também passa pelos traços dos movimentos de classe. No mínimo, a preparação é dispensada.
+
+Emissões pontuais a partir de 18 partículas usam dois quadros e a partir de 48 usam três. Cada material com pelo menos seis partículas e vida mínima de 120 ms distribui seus índices entre os quadros. Linhas e emissões direcionadas saem imediatamente. O limite inclui a reserva dos lotes seguintes. Trocar de cena ou limpar os efeitos cancela esses lotes.
+
+Um quadro acima de 20 ms ou 75% do teto ocupado ativa por 500 ms a atualização a cerca de 30 Hz de alguns adornos, como fumaça, brasas e folhas. A posição do corpo, os indicadores, as silhuetas e a idade das partículas continuam no ritmo da partida. O tempo dos golpes e as pausas de impacto permanecem iguais.
+
+Para comparar com uma revisão anterior compatível, rode `node tools/bench/primeiro-efeito.mjs <ref>`. O teste alterna cinco páginas novas por versão, apresenta um quadro comum e mede a mediana do tempo no navegador para preparar e enviar o desenho de oito explosões simultâneas com efeitos de habilidade. Os tempos de preparação não incluem a geração dos atlas. O teste não espera a GPU terminar e não mede os FPS do jogo completo.

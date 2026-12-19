@@ -31,7 +31,7 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
     return secao;
   }
   if (party) {
-    secao.append(subtitulo(t('partyTotem.titulo')), paragrafo(t('partyTotem.resumo', { barracas: party.barracas, raio: party.raio })));
+    secao.append(subtitulo(party.nomeParty ?? t('partyTotem.titulo')), paragrafo(t('partyTotem.resumo', { barracas: party.barracas, raio: party.raio })));
     const lista = el('ul', 'membros-party-totem');
     if (party.membros.length === 0) lista.append(el('li', 'membro-vazio', t('partyTotem.ninguem')));
     for (const m of party.membros) {
@@ -42,8 +42,10 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
       const niveis = el('div', 'niveis-acesso');
       niveis.setAttribute('role', 'group');
       niveis.setAttribute('aria-label', t('partyTotem.acessoDe', { nome: m.nome }));
+      if (m.ausente) nome.append(' · Fora da party ativa');
       for (const n of NIVEIS) {
-        const b = comChave(botao(t(`partyTotem.nivel.${n}`), () => { enviar({ a: 'acampamento', op: 'acesso', nome: m.nome, nivel: n }); }, false, 'botao-selo nivel-acesso'), `acesso-${m.nome}-${n}`);
+        if (m.ausente && n !== 'nenhum') continue;
+        const b = comChave(botao(t(`partyTotem.nivel.${n}`), () => { enviar({ a: 'acampamento', op: 'acesso', nome: m.nome, ...(m.chave && { chave: m.chave }), nivel: n }); }, false, 'botao-selo nivel-acesso'), `acesso-${m.nome}-${n}`);
         b.setAttribute('aria-pressed', String(m.acesso === n));
         niveis.append(b);
       }
@@ -55,7 +57,7 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
       }
       lista.append(li);
     }
-    secao.append(lista, paragrafo(t('partyTotem.dica')));
+    secao.append(lista, paragrafo('A barraca continua disponível à conta ao trocar de party. Baú e gestão exigem a party ativa. Escolha “Nenhum” para revogar. A mescla termina ao desfazer a party.'));
   }
   // Mudar de lugar e levantar (só o dono vê esta parte).
   const acoes = el('div', 'acoes-acampamento');

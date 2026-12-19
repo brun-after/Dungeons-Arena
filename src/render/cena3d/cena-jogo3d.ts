@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
 import { criarLuz3d, type FonteDeLuz } from './luz3d';
 import { prepararProgramas3d } from './programas3d';
+import { Acampamentos3d } from './acampamentos3d';
 import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Portais3d } from './portais3d';
@@ -104,6 +105,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const destrocos = new Destrocos3d(palco.cena, altura);
+  const acampamentos = new Acampamentos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
   const lente = new Lente3d();
   const portais = new Portais3d(palco.cena, altura);
@@ -177,6 +179,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       destrocos.finalizar();
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
+      acampamentos.quadro(q.estado, a, q.agoraMs);
       palco.desenhar();
       vivos.depoisDoQuadro();
       // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
@@ -192,6 +195,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     },
     destruir: () => {
       destrocos.destruir();
+      acampamentos.destruir();
       materia.destruir();
       lente.destruir();
       portais.destruir();

@@ -15,14 +15,23 @@ import type { MotivoDoMundo } from './avisos';
 import { diaDoCiclo } from './ciclo';
 import type { FichaDoMundo } from './ficha-mundo';
 import { FRAGMENTO_DE_PORTAL } from './objetos-mundo';
-import { seloAtual, type Selo } from './selos';
+import { filaDeSelos, seloAtual, type Selo } from './selos';
 
 /** Quanto depois do último golpe o acampamento ainda conta como sob ataque. */
 export const JANELA_MS = 10_000;
 /** O menor intervalo do ritmo (um golpe só não vira uma projeção de zero segundo). */
 const RITMO_MIN_MS = 5_000;
 
-export interface ResumoDeAcampamento {
+export interface IdentificacaoCamp {
+  criador?: string;
+  nomeParty?: string;
+  destino?: string;
+  cor?: string;
+}
+
+export interface ResumoDeAcampamento extends IdentificacaoCamp {
+  protegidoMs?: number;
+  selos?: number;
   regiao: string;
   x: number;
   y: number;
@@ -65,6 +74,7 @@ export function registrarGolpeNoAcampamento(a: AcampamentoDaFicha, agora: number
 export function resumoDoAcampamento(a: AcampamentoDaFicha, agora: number, ctx: Regras): ResumoDeAcampamento {
   const c = circuloDe(a, agora, ctx);
   const s = seloAtual(a, agora);
+  const fila = filaDeSelos(a, agora);
   const vidaMax = 60 + (a.grau ?? 0);
   const selo = s ? { tipo: s.tipo, vida: Math.round(s.vida), vidaMax: Math.max(vidaMax, Math.round(s.vida)) } : null;
   const resta = c.atual + (s?.vida ?? 0);
@@ -73,6 +83,7 @@ export function resumoDoAcampamento(a: AcampamentoDaFicha, agora: number, ctx: R
   const ritmo = atacado && a.ataque && a.ataque.perda > 0 ? a.ataque.perda / Math.max(RITMO_MIN_MS, a.ataque.ultimoMs - a.ataque.inicioMs) : 0;
   return {
     regiao: a.regiao, x: a.x, y: a.y,
+    protegidoMs: Math.max(0, (fila.at(-1)?.ate ?? agora) - agora), selos: fila.length,
     saudePct: max > 0 ? Math.round((100 * resta) / max) : 0,
     circulo: Math.round(c.atual), circuloMax: c.max, selo,
     aceso: a.acesoAteMs > agora, atacado,
@@ -83,6 +94,51 @@ export function resumoDoAcampamento(a: AcampamentoDaFicha, agora: number, ctx: R
 export interface Hospedeiro {
   ficha: FichaDoMundo;
   jogador: string;
+  acessiveis?: AcessoCamp[];
+}
+
+export interface AcessoCamp {
+  a: AcampamentoDaFicha;
+  criador: string;
+  donoId: string;
+  daConta: boolean;
+}
+
+/** Concessões explícitas são do acampamento. A party de combate pode mudar. */
+export function acampamentosDaConta(registros: ReadonlyMap<string, { ficha: FichaDoMundo; identidade: string }>,
+  personagem: string, conta: string, social: string, agora: number): AcessoCamp[] {
+  const saida: AcessoCamp[] = [];
+  for (const [donoId, r] of registros) {
+    if (donoId === personagem) continue;
+    const daConta = r.identidade.replace(/#\d+$/, '') === conta;
+    for (const a of acampamentosValidos({ ...r.ficha }, agora)) {
+      if (a.mesclado) continue;
+      const c = a.compartilhado;
+      if (!daConta && !Object.entries(c?.contas ?? {}).some(([k, id]) =>
+        id === social && c?.acessos?.[k] && c.barracas?.some(b => b.dono === k))) continue;
+      saida.push({ a, criador: r.ficha.personagem.nome, donoId, daConta });
+    }
+  }
+  return saida;
+}
+
+export function locaisAcessiveis(ficha: FichaDoMundo, agora: number, host?: Hospedeiro) {
+  const locais = acampamentosValidos({ ...ficha }, agora).filter(a => !a.mesclado)
+    .map(a => ({ a, criador: ficha.personagem.nome, donoId: ficha.personagem.bolsa.personagemId, daConta: true }));
+  const outros = [...host?.acessiveis ?? []];
+  const legado = daParty(ficha, agora, host);
+  if (legado && host && !outros.some(o => o.a === legado.a)) outros.push({ a: legado.a,
+    donoId: host.ficha.personagem.bolsa.personagemId, criador: legado.dono.personagem, daConta: false });
+  const todos = [...locais, ...outros];
+  const ordem = todos.map(o => o.donoId + '/' + o.a.regiao).sort();
+  return todos.map(({ a, criador, donoId, daConta }) => {
+    const nomeParty = a.compartilhado?.nomeParty;
+    const indice = ordem.indexOf(donoId + '/' + a.regiao);
+    const cor = 'hsl(' + String((198 + indice * 137) % 360) + ' 78% 68%)';
+    const destino = donoId === ficha.personagem.bolsa.personagemId ? 'acampamento:' + a.regiao : 'barraca:' + donoId + ':' + a.regiao;
+    return { a, info: { destino, criador, cor, ...(nomeParty && { nomeParty }),
+      ...(!daConta && { barraca: true as const, dono: legado?.a === a ? legado.dono : { jogador: criador, personagem: criador } }) } };
+  });
 }
 
 /** Confere o vínculo nas duas fichas, inclusive depois de revogar uma barraca. */
@@ -91,17 +147,16 @@ export function daParty(ficha: FichaDoMundo, agora: number, host?: Hospedeiro) {
   if (!b || !host || host.ficha.personagem.bolsa.personagemId !== b.dono) return;
   const membro = ficha.personagem.bolsa.personagemId;
   const a = acampamentosValidos({ ...host.ficha }, agora).find(a => !a.mesclado && a.regiao === b.regiao &&
-    a.compartilhado?.barracas?.some(x => x.dono === membro));
+    a.compartilhado?.barracas?.some(x => x.dono === membro) && (!a.compartilhado.acessos || !!a.compartilhado.acessos[membro]));
   if (!a) return;
   return { a, dono: { jogador: host.jogador, personagem: host.ficha.personagem.nome } };
 }
 
 /** Os acampamentos do jogador no painel (os mesclados não estão no mapa) e a barraca na party, se houver. */
 export function resumoDosAcampamentos(ficha: FichaDoMundo, agora: number, ctx: Regras, host?: Hospedeiro): ResumoDeAcampamento[] {
-  const proprios = acampamentosValidos(ficha, agora).filter((a) => !a.mesclado).map((a) => resumoDoAcampamento(a, agora, ctx));
-  const party = daParty(ficha, agora, host);
-  if (party) proprios.push({ ...resumoDoAcampamento(party.a, agora, ctx), barraca: true, dono: party.dono });
-  return proprios;
+  return locaisAcessiveis(ficha, agora, host).map(({ a, info }) => ({
+    ...resumoDoAcampamento({ ...a, selos: (a.selos ?? []).map(s => ({ ...s })) }, agora, ctx), ...info,
+  }));
 }
 
 /** Quantos fragmentos de portal há na mochila. */
@@ -113,9 +168,9 @@ export function fragmentosNaMochila(e: Entidade): number {
  * A ida a um acampamento: o ponto de chegada (coordenadas da região) ou o motivo da recusa. Não gasta nada. `foraDeDungeon`:
  * quem está numa dungeon sai primeiro (como o Portal temporário).
  */
-export function idaAoAcampamento(ficha: FichaDoMundo, e: Entidade, regiao: string, agora: number, foraDeDungeon: boolean, ctx: Regras, host?: Hospedeiro, party = false): { regiao: string; x: number; y: number } | MotivoDoMundo {
+export function idaAoAcampamento(ficha: FichaDoMundo, e: Entidade, regiao: string, agora: number, foraDeDungeon: boolean, ctx: Regras, host?: Hospedeiro, party = false, destino?: string): { regiao: string; x: number; y: number } | MotivoDoMundo {
   if (!foraDeDungeon) return 'portal_dungeon';
-  const alvo = resumoDosAcampamentos(ficha, agora, ctx, host).find((r) => r.regiao === regiao && !!r.barraca === party);
+  const alvo = resumoDosAcampamentos(ficha, agora, ctx, host).find((r) => r.regiao === regiao && (destino ? r.destino === destino : !!r.barraca === party));
   if (!alvo) return 'destino_invalido';
   if (fragmentosNaMochila(e) < ctx.balance.mundo.portalTemporario.fragmentosAcampamento) return 'sem_item';
   return { regiao: alvo.regiao, x: alvo.x, y: alvo.y };

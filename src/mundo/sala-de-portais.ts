@@ -40,8 +40,8 @@ export abstract class SalaDePortais extends SalaDeDesafios {
 
   protected acampamentosDeRetorno(p: Presenca) {
     return resumoDosAcampamentos(p.ficha, this.opcoesMundo.agora(), this.ctx, this.hospedeiro(p.ficha))
-      .map(({ regiao, x, y, barraca }) => ({
-        destino: (barraca ? 'barraca:' : 'acampamento:') + regiao, regiao, x, y, party: !!barraca,
+      .map(({ regiao, x, y, barraca, destino, criador, nomeParty }) => ({
+        destino: destino ?? (barraca ? 'barraca:' : 'acampamento:') + regiao, regiao, x, y, party: !!barraca, nome: [nomeParty, criador].filter(Boolean).join(' · '),
       }));
   }
 
@@ -66,7 +66,7 @@ export abstract class SalaDePortais extends SalaDeDesafios {
       this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
       return;
     }
-    const acampamentos = this.acampamentosDeRetorno(p).map(({ destino, regiao, party }) => ({ destino, regiao, party }));
+    const acampamentos = this.acampamentosDeRetorno(p).map(({ destino, regiao, party, nome }) => ({ destino, regiao, party, nome }));
     this.avisar(s, { tipo: 'destinosRetorno', central: this.reino.inicio, salva: p.ficha.vilaSalva, acampamentos });
   }
 

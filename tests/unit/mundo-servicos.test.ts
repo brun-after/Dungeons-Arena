@@ -122,14 +122,20 @@ describe('o grupo entre salas', () => {
     expect(vila.ultimo(ANA, 'recusa')).toEqual({ tipo: 'recusa', motivo: 'sem_grupo' });
   });
 
-  it('quem sai do jogo deixa o grupo', () => {
-    const { c, campos, social } = montar();
+  it('mantém a party nomeada e a liderança quando a conta troca de personagem', () => {
+    const { c, vila, campos, social } = montar();
+    const alt = 'local:ana#2';
     social(ANA, 'Ana', { a: 'grupo', op: 'convidar', nome: 'Bia' });
     social(BIA, 'Bia', { a: 'grupo', op: 'aceitar', grupo: campos.ultimo(BIA, 'convite')?.grupo ?? '' });
+    social(ANA, 'Ana', { a: 'grupo', op: 'nomear', nome: 'Guardiões' });
     c.sair(ANA);
     c.saiuDoJogo(ANA);
-    expect(c.grupos.grupoDe(BIA)).toBeUndefined();
-    expect(campos.ultimo(BIA, 'grupo')).toEqual({ tipo: 'grupo', id: null, membros: [] });
+    vila.presentes.add(alt);
+    c.entrar(alt, 'vila');
+    c.registrarPerfil(alt, ficha('Luz'), 'regiao:vila_do_centro');
+    expect(c.grupos.grupoDe(BIA)).toMatchObject({ nome: 'Guardiões', membros: [alt, BIA], lider: alt });
+    expect(campos.ultimo(BIA, 'grupo')?.membros[0]).toMatchObject({ nome: 'Luz', lider: true });
+    expect(vila.grupos.get(alt)).toBe(c.grupos.grupoDe(BIA)?.id);
   });
 });
 

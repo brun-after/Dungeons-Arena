@@ -11,6 +11,7 @@ import { AtlasDePersonagens } from '../../render/personagens-3d';
 import { CamadaEntidades, prepararPersonagens } from '../../render/sprites';
 import { CamadaFluxo } from '../../render/fluxo';
 import { CamadaTelegrafia } from '../../render/telegrafia';
+import { prepararEfeitos } from '../../render/vfx/preparar';
 import { SistemaParticulas } from '../../render/particulas';
 import { DiretorVfx } from '../../render/vfx/diretor';
 import { ControladorImpacto } from '../../render/impacto';
@@ -37,10 +38,11 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
     const camera = new Camera(criarProjecao('iso', ctx.fase.largura, ctx.fase.altura), lerPreferencias().camera, false);
     const projecao = () => camera.projecaoAtual;
     palco.definirMatrizPlano(projecao().matriz);
+    let mostraSelo = false;
     const ajustar = () => {
       camera.definirVista({ largura: palco.largura(), altura: palco.altura() });
-      camera.zoom = 1.54;
-      camera.centralizar({ x: 4.58, y: 5.35 });
+      camera.zoom = mostraSelo ? 1.16 : 1.54;
+      camera.centralizar(mostraSelo ? { x: 3.95, y: 4.9 } : { x: 4.58, y: 5.35 });
     };
     ajustar();
     palco.aoRedimensionar(ajustar);
@@ -59,9 +61,9 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
       particulas.reduzido = reduzido();
     };
     preferencias();
-    particulas.preparar(palco.app.renderer);
     const impacto = new ControladorImpacto(() => false);
     const diretor = new DiretorVfx({ efeitos: palco.efeitos, chao: palco.chao, particulas, impacto, reduzido });
+    prepararEfeitos(palco.app, particulas, diretor);
     const habilidades = (chave: string) => resolverHabilidade(ctx, chave);
     const entrega = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades, reduzido, projecao, no3d: () => true });
     const avisos = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => true, particulas, true);
@@ -98,6 +100,8 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
       return info;
     }
     async function selecionar(pedido: Demonstracao) {
+      mostraSelo = !!pedido.selo;
+      ajustar();
       recolher();
       const versao = geracao;
       preferencias();

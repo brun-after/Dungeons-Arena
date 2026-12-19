@@ -321,7 +321,7 @@ export function lerMensagemCliente(texto: string): LeituraCliente {
     case 'pedirCertificado':
       return { ok: true, msg: { t: 'pedirCertificado' } };
     case 'viajar':
-      if (!id(bruto.destino) || (bruto.pagamento !== 'ouro' && bruto.pagamento !== 'pergaminho')) return malformada();
+      if ((typeof bruto.destino !== 'string' || !bruto.destino || bruto.destino.length > (bruto.destino.startsWith('barraca:') ? 128 : MAX_ID)) || (bruto.pagamento !== 'ouro' && bruto.pagamento !== 'pergaminho')) return malformada();
       return { ok: true, msg: { t: 'viajar', destino: bruto.destino, pagamento: bruto.pagamento } };
     case 'acaoMundo': {
       const acao = lerAcaoDoMundo(bruto.acao);

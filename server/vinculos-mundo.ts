@@ -1,5 +1,6 @@
 // 17/12/2026. Um coordenador atende todas as salas do Mundo. Só os vínculos
 // persistem. Cada entrada associa o UUID público à sessão atual, inclusive em viagens.
+import { consolidar } from './conta-social';
 import { randomUUID } from 'node:crypto';
 import { BALANCE_PADRAO } from '../src/core/contexto';
 import type { AvisoDoMundo, MotivoDoMundo } from '../src/mundo/avisos';
@@ -12,6 +13,7 @@ import type { PersistenciaMundo } from './persistencia-mundo';
 const regras = BALANCE_PADRAO.mundo.social;
 type Pedido = AcaoVinculos | { a: 'chat'; texto: string };
 export class VinculosMundo {
+  private readonly personagens = new Map<string, string>();
   private readonly online = new Map<string, string>();
   private readonly pessoas = new Map<string, Pessoa>();
   private readonly limite = new LimiteDoChat(regras.acoes, regras.janelaS * 1000);
@@ -23,18 +25,22 @@ export class VinculosMundo {
     private readonly entregar: (identidade: string, aviso: AvisoDoMundo) => boolean,
   ) {}
 
-  entrou(identidade: string, pessoa: Pessoa) {
-    const nova = !this.online.has(pessoa.id);
+  entrou(identidade: string, personagem: Pessoa, id = personagem.id) {
+    const pessoa = { id, nome: personagem.nome };
+    this.personagens.set(identidade, personagem.id);
     this.pessoas.set(identidade, pessoa);
     this.online.set(pessoa.id, identidade);
-    if (nova) this.presenca(pessoa.id);
+    this.presenca(pessoa.id);
   }
 
   saiu(identidade: string) {
     const p = this.pessoas.get(identidade);
     if (!p) return;
     this.pessoas.delete(identidade);
+    this.personagens.delete(identidade);
+    if (this.online.get(p.id) !== identidade) return;
     this.online.delete(p.id);
+    for (const [s, outro] of this.pessoas) if (outro.id === p.id) this.online.set(p.id, s);
     this.limite.esquecer(identidade);
     this.presenca(p.id);
   }
@@ -44,17 +50,24 @@ export class VinculosMundo {
   }
 
   private publicar(id: string) {
-    const sessao = this.online.get(id);
-    if (sessao && this.rede) this.entregar(sessao, this.rede.ver(id, p => this.online.has(p)));
+    if (!this.rede || !this.online.has(id)) return;
+    const aviso = this.rede.ver(id, p => this.online.has(p), p => {
+      const sessao = this.online.get(p.id) ?? '';
+      const atual = this.pessoas.get(sessao);
+      const personagemId = this.personagens.get(sessao);
+      return atual && personagemId && personagemId !== atual.id ? { ...atual, personagemId } : atual ?? p;
+    });
+    for (const [s, p] of this.pessoas) if (p.id === id) this.entregar(s, aviso);
   }
 
   /** Nunca adivinhar entre homônimos nem trocar um UUID offline por outro de mesmo nome. */
   buscar(nome: string, id?: string): Pessoa | MotivoDoMundo {
-    if (id) return this.pessoas.get(this.online.get(id) ?? '') ?? 'nao_encontrado';
+    if (id) return this.pessoas.get(this.online.get(id) ?? [...this.personagens].find(([, chave]) => chave === id)?.[0] ?? '') ?? 'nao_encontrado';
     const chave = nome.trim().toLowerCase();
     const lista = [...this.pessoas.values()].filter(p => p.nome.toLowerCase() === chave);
     return lista.length > 1 ? 'homonimos' : lista[0] ?? 'nao_encontrado';
   }
+
 
   sessao(id: string) { return this.online.get(id); }
 
@@ -64,7 +77,16 @@ export class VinculosMundo {
     const trabalho = this.fila.then(async () => {
       if (!this.rede) {
         const rede = new RedeSocial(regras);
-        rede.aplicar({ gravar: await this.banco.lerVinculos(), excluir: [] });
+        const lista = await this.banco.lerVinculos();
+        rede.aplicar({ gravar: lista, excluir: [] });
+        if (this.banco.contasDosPersonagens && lista.some(v => (v.tipo === 'amizade'
+          ? [v.de, v.para] : [...v.membros, ...v.convidados]).some(p => !p.id.startsWith('u-')))) {
+          const lote = consolidar(lista, await this.banco.contasDosPersonagens());
+          if (lote.gravar.length || lote.excluir.length) {
+            await this.banco.gravarVinculos(lote);
+            rede.aplicar(lote);
+          }
+        }
         this.rede = rede;
       }
       await acao(this.rede);
@@ -103,8 +125,13 @@ export class VinculosMundo {
           if (!g) { recusar('sem_guilda'); return; }
           for (const p of g.membros) {
             const sessao = this.online.get(p.id);
-            if (sessao) this.entregar(sessao, { tipo: 'chat', canal: 'guilda', de: eu.nome, personagemId: eu.id, texto: a.texto });
+            if (sessao && rede.guilda(p.id)?.id === g.id) this.entregar(sessao, { tipo: 'chat', canal: 'guilda', de: eu.nome, personagemId: this.personagens.get(identidade) ?? eu.id, texto: a.texto });
           }
+          return;
+        }
+        if (a.op === 'selecionarGuilda') {
+          if (!rede.selecionarGuilda(eu.id, a.id)) { recusar('sem_guilda'); return; }
+          this.publicar(eu.id);
           return;
         }
         if (a.op === 'consultar') { this.publicar(eu.id); return; }

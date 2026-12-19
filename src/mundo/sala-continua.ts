@@ -1,5 +1,5 @@
 import { partirMercador } from './partida-mercador';
-import { daParty, type Hospedeiro } from './painel-acampamentos';
+import { locaisAcessiveis, daParty, type Hospedeiro } from './painel-acampamentos';
 // Marco 54 (26/11/2026, D-207): a sala do Mundo contínuo. Um canal é o atlas inteiro numa sala só
 // (mundo/mundo-continuo.ts); tudo o que a sala de uma região fazia pela região dela, esta faz pela zona onde cada um
 // está (mundo/zonas.ts):
@@ -130,6 +130,10 @@ export class SalaMundoContinuo extends SalaMundo {
    */
   chegadaInicial(ficha: FichaDoMundo, nascer?: unknown, host?: Hospedeiro): Celula | null {
     const agora = this.opcoesMundo.agora();
+    if (typeof nascer === 'string' && nascer.startsWith('barraca:')) {
+      const camp = locaisAcessiveis(ficha, agora, host).find(o => o.info.destino === nascer)?.a;
+      if (camp) return this.chegadaNoAtlas(camp.regiao, camp);
+    }
     if (nascer === 'party') {
       const camp = daParty(ficha, agora, host)?.a;
       if (camp) return this.chegadaNoAtlas(camp.regiao, camp);

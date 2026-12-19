@@ -137,6 +137,7 @@ export interface ObjetoNoMundo {
   arcos?: readonly { x: number; y: number }[];
   biomaColeta?: string;
   nivelFogueira?: number;
+  ataqueRunicoTick?: number;
   impactoRunicoTick?: number;
   /** D-217: `raio`, o alcance da barreira (cresce com as barracas da party; ausente = 3). */
   protecao?: { grupo?: string | null; circulo: boolean; selos: import('../mundo/selos').Selo[]; raio?: number; aliados?: string[] };

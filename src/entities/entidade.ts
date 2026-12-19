@@ -323,10 +323,8 @@ export interface Estudo {
   /** Marco 50 (D-196): o rank em que a fusão nasce (a média das partes); ausente = 1. */
   rank?: number;
 }
-
 // 22/11/2026 (marco 53): a interação em curso mora em interacao-tipos.ts (só tipos).
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
-
 export interface Entidade {
   id: EntidadeId;
   nome: string;
@@ -378,6 +376,8 @@ export interface Entidade {
   defesa: number;
   /** Marco 28 (D-127): o % de dano dos itens equipados (derivado em recalcularFicha). */
   danoItensPct?: number;
+  sono?: { objetoId: string; inicio: number };
+  descanso?: { fim: number; carga: number; fracaoMana: number };
   agressaoAcampamento?: { objetoId: string; tick: number };
   impactoVila?: { x: number; y: number; tick: number };
   nascimentoNoPortao?: { x: number; y: number };
@@ -768,6 +768,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     caminho: copiarCelulas(e.caminho),
     atributos: { ...e.atributos },
     habilidades: [...e.habilidades],
+    ...(e.descanso && { descanso: { ...e.descanso } }),
     efeitos: e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null })),
     ...(e.paralelo && { paralelo: { ...e.paralelo } }),
     acao: e.acao ? { ...e.acao } : null,

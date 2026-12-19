@@ -20,6 +20,7 @@ export interface ResumoDoMundo {
 }
 
 export interface PersistenciaMundo {
+  contasDosPersonagens?(): Promise<Map<string, string>>;
   lerVinculos(): Promise<Vinculo[]>;
   gravarVinculos(mudancas: Mudancas): Promise<void>;
   /** A conta do token, ou null se não confere. */
@@ -61,6 +62,11 @@ export class PersistenciaEmMemoria implements PersistenciaMundo {
 
   private readonly fichas = new Map<string, FichaDoMundo>();
 
+  contasDosPersonagens() {
+    return Promise.resolve(new Map([...this.fichas].map(([id, f]) =>
+      [f.personagem.bolsa.personagemId, id.split('#')[0] ?? ''])));
+  }
+
   listarAcampados(): Promise<{ identidade: string; ficha: FichaDoMundo }[]> {
     return Promise.resolve([...this.fichas].filter(([, f]) => f.acampamento || f.acampamentos?.length).map(([identidade, ficha]) => ({ identidade, ficha: structuredClone(ficha) })));
   }
@@ -100,6 +106,19 @@ export class PersistenciaEmMemoria implements PersistenciaMundo {
 
 export class PersistenciaSupabase implements PersistenciaMundo {
   private readonly cliente;
+
+  async contasDosPersonagens() {
+    const contas = new Map<string, string>();
+    for (let inicio = 0; ; inicio += 500) {
+      const { data, error } = await this.cliente.from('personagens_mundo')
+        .select('user_id,personagem:ficha->personagem->bolsa->>personagemId')
+        .order('user_id').order('slot').range(inicio, inicio + 499)
+        .overrideTypes<{ user_id: string; personagem: string }[], { merge: false }>();
+      if (error) throw new Error(error.message);
+      for (const l of data) if (l.personagem) contas.set(l.personagem, l.user_id);
+      if (data.length < 500) return contas;
+    }
+  }
 
   async lerVinculos(): Promise<Vinculo[]> {
     const lista: Vinculo[] = [];
@@ -145,7 +164,7 @@ export class PersistenciaSupabase implements PersistenciaMundo {
     const pagina = 200;
     for (let inicio = 0; ; inicio += pagina) {
       const { data, error } = await this.cliente.from('personagens_mundo').select('user_id,slot,ficha')
-        .not('ficha->acampamento', 'is', null).order('user_id').order('slot').range(inicio, inicio + pagina - 1);
+        .or('ficha->acampamento.not.is.null,ficha->acampamentos->0.not.is.null').order('user_id').order('slot').range(inicio, inicio + pagina - 1);
       if (error) throw new Error(error.message);
       for (const linha of data) {
         const ficha = lerFichaDoMundo(linha.ficha, this.reino);

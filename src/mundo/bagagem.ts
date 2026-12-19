@@ -20,6 +20,7 @@ export const ORIGEM_DE_FORA = 'de_fora';
 const SEM_PRAZO = Number.MAX_SAFE_INTEGER / 2;
 
 export interface EstadoQueViaja {
+  descanso?: Entidade["descanso"];
   hp: number;
   mana: number;
   /** Ticks que faltam de cada recarga, pelo id da habilidade. */
@@ -95,6 +96,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
   const cargas: Record<string, number[]> = {};
   if (mc) for (const [id, lista] of Object.entries(mc.cargas)) cargas[id] = lista.filter((t) => t > base).map((t) => t - base);
   return {
+    ...(e.descanso && { descanso: { ...e.descanso, fim: e.descanso.fim - base } }),
     hp: e.hp,
     mana: e.mana,
     recargas,
@@ -128,6 +130,7 @@ export function recolherBagagem(estado: EstadoJogo, e: Entidade, daComitiva: Rea
  */
 export function aplicarBagagem(estado: EstadoJogo, ctx: Pick<ContextoSimulacao, 'conteudo'>, e: Entidade, b: EstadoQueViaja, decorridoTicks: number, origem: (id: EntidadeId) => EntidadeId = (id) => id): void {
   const base = estado.tick - Math.max(0, Math.floor(decorridoTicks));
+  if (b.descanso && b.descanso.fim + base > estado.tick) e.descanso = { ...b.descanso, fim: b.descanso.fim + base };
   const vivoAinda = (t: number) => t > estado.tick;
   e.hp = Math.max(1, Math.min(e.hpMax, b.hp));
   e.mana = Math.max(0, Math.min(e.manaMax, b.mana));

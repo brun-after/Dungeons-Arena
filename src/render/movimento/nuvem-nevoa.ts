@@ -150,6 +150,8 @@ export class NuvemDaNevoa {
   }
 
   limpar(): void {
+    this.massa.clear();
+    this.nitido.clear();
     this.pedacos = [];
     this.ultimo.clear();
   }

@@ -170,7 +170,7 @@ export function gastarMaterial(b: Bolsa, id: string, unidades: number): boolean 
   return true;
 }
 
-const reforcos = { madeira_antiga: 4, minerio_ferro: 6, cristal_arcano: 10 };
+export const reforcos = { madeira_antiga: 4, minerio_ferro: 6, cristal_arcano: 10 };
 
 const contar = (itens: readonly ItemNaMochila[], id: string): number => itens.reduce((n, i) => n + (i.itemId === id ? i.qtd : 0), 0);
 

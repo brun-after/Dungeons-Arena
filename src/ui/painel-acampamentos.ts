@@ -7,6 +7,7 @@ import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import type { ResumoDeAcampamento } from '../mundo/painel-acampamentos';
+import { duracaoLegivel } from './tempo';
 import { SELOS } from '../mundo/selos';
 import { botao, dialogo, paragrafo, type Dialogo } from './mundo-dialogos';
 
@@ -26,6 +27,7 @@ export interface OpcoesDoPainelDeAcampamentos {
 }
 
 export interface PainelDeAcampamentos {
+  detalhe: (destino: string) => void;
   botao: HTMLButtonElement;
   receber: (a: Extract<AvisoDoMundo, { tipo: 'acampamentos' }>) => void;
 }
@@ -47,7 +49,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto
 function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos): HTMLElement {
   const c = el('section', `cartao-acampamento${r.atacado ? ' atacado' : ''}`);
   c.append(el('h3', 'subtitulo-modal', `${o.nomeDaRegiao(r.regiao)} (${String(r.x)}, ${String(r.y)})`));
-  if (r.dono) c.append(paragrafo(t('acampamentos.barraca', r.dono)));
+  if (r.cor) c.style.borderLeft = '4px solid ' + r.cor;
+  c.append(paragrafo([r.nomeParty ?? (r.barraca ? 'Party' : 'Sua conta'), r.criador ?? r.dono?.personagem].filter(Boolean).join(' · ')),
+    el('strong', 'tempo-camp', r.protegidoMs ? 'Proteção dos selos · ' + duracaoLegivel(r.protegidoMs) + ' · ' + String(r.selos) + ' na fila' : 'Sem proteção de selos'));
   const barra = el('div', 'saude-acampamento');
   barra.setAttribute('role', 'meter');
   barra.setAttribute('aria-valuemin', '0');
@@ -69,7 +73,7 @@ function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos): HTMLEl
   const tem = o.fragmentos();
   if (o.regiaoAqui() === r.regiao) c.append(paragrafo(t('acampamentos.aqui'), 'detalhe-acampamento'));
   else {
-    const ir = botao(t('acampamentos.ir', { n: o.custo }), () => { o.enviar({ a: 'acampamentos', op: 'ir', regiao: r.regiao, ...(r.barraca && { party: true }) }); }, tem < o.custo);
+    const ir = botao(t('acampamentos.ir', { n: o.custo }), () => { o.enviar({ a: 'acampamentos', op: 'ir', regiao: r.regiao, ...(r.destino && { destino: r.destino }), ...(r.barraca && { party: true }) }); }, tem < o.custo);
     ir.title = t('acampamentos.irDica', { tem });
     c.append(ir);
   }
@@ -77,6 +81,7 @@ function cartao(r: ResumoDeAcampamento, o: OpcoesDoPainelDeAcampamentos): HTMLEl
 }
 
 export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): PainelDeAcampamentos {
+  let foco: string | null = null;
   let aberto: Dialogo | null = null;
   let relogio: ReturnType<typeof setInterval> | null = null;
   let ultimo: ResumoDeAcampamento[] | null = null;
@@ -85,12 +90,19 @@ export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): Pain
     if (relogio) clearInterval(relogio);
     relogio = null;
     aberto = null;
+    foco = null;
   };
   const desenhar = () => {
     if (!aberto) return;
     const acampar = botao(t('acampamentos.acampar'), () => { o.enviar({ a: 'acampar' }); setTimeout(pedir, 300); }, !o.podeAcampar());
     acampar.title = t('acampamentos.acamparDica');
     const lista = el('div', 'lista-acampamentos');
+    if (foco) {
+      const camp = ultimo?.find(r => r.destino === foco);
+      aberto.corpo.replaceChildren(camp ? cartao(camp, o) : paragrafo('Acampamento indisponível.'),
+        botao('Todos os acampamentos', () => { foco = null; desenhar(); }));
+      return;
+    }
     if (!ultimo) lista.append(paragrafo(t('acampamentos.carregando')));
     else if (ultimo.length === 0) lista.append(paragrafo(t('acampamentos.vazio')));
     else for (const r of ultimo) lista.append(cartao(r, o));
@@ -113,6 +125,7 @@ export function criarPainelDeAcampamentos(o: OpcoesDoPainelDeAcampamentos): Pain
   const b = botao(t('acampamentos.botao'), abrir, false, 'botao-cabecalho');
   b.title = t('acampamentos.dica');
   return {
+    detalhe: destino => { foco = destino; abrir(); },
     botao: b,
     receber: (a) => {
       if (!a.resumo) return;

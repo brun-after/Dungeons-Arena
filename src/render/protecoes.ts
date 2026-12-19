@@ -4,7 +4,7 @@ import { raioDoMuro, type Refugio } from '../world/refugio';
 import { CELULA_PX } from './camera-calculo';
 import { centroNoChao, type Projecao } from './projecao';
 
-const luz: Record<ElementoDeSelo, number> = {
+export const luzDoSelo: Record<ElementoDeSelo, number> = {
   fogo: 0xff853c, gelo: 0x98efff, raio: 0xefd16a, terra: 0xdfac64, sagrado: 0xffed96,
   trevas: 0x9161e0, veneno: 0x83df70, psiquico: 0xf88ae4, vento: 0x87efcc,
 };
@@ -12,7 +12,7 @@ const luz: Record<ElementoDeSelo, number> = {
 export function auraRunica(g: Graphics, x: number, y: number, raio: number, selo: Selo | undefined,
   impacto: number, tempo: number, iso: boolean): void {
   const elemento = selo && SELOS[selo].elemento;
-  const cor = elemento ? luz[elemento] : 0xaddcff;
+  const cor = elemento ? luzDoSelo[elemento] : 0xaddcff;
   const r = raio * CELULA_PX;
   const pulso = 0.5 + 0.5 * Math.sin(tempo / 640);
   g.circle(x, y, r).fill({ color: cor, alpha: 0.035 + impacto * 0.08 });

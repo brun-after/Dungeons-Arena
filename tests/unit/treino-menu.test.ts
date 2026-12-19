@@ -6,6 +6,7 @@ import { criarInimigo, criarJogador, habilidadesDoNivel } from '../../src/entiti
 import { clonarEntidade } from '../../src/entities/entidade';
 import { registrarDescobertas } from '../../src/progression/diario';
 import { processarMortes } from '../../src/progression/morte';
+import { SELOS, type Selo } from '../../src/mundo/selos';
 import { contextoTreino, prepararGolpe } from '../../src/ui/treino/simulacao';
 
 const ctx = contexto(faseDeTexto(SALA_ABERTA));
@@ -67,6 +68,16 @@ describe('Monstruário por personagem', () => {
 });
 
 describe('Demonstração isolada', () => {
+  it.each(Object.keys(SELOS) as Selo[])('simula a defesa do selo %s sem alterar o personagem', tipo => {
+    const jogador = mago(), antes = JSON.stringify(jogador);
+    const g = prepararGolpe(sala, { jogador, id: 'bola_de_fogo', selo: { tipo, grau: 4 } });
+    expect(g.avancar(5300, () => {}).acabou).toBe(true);
+    expect(g.estado.objetos[0]?.protecao?.selos).toContain(tipo);
+    if (SELOS[tipo].modo === 'ataque') expect(g.alvo.hp).toBeLessThan(g.alvo.hpMax);
+    if (tipo === 'santuario') expect(g.autor.hp).toBeGreaterThan(100);
+    expect(JSON.stringify(jogador)).toBe(antes);
+  });
+
   it('prepara o servo para as lanças e mantém o círculo visível após a inscrição', () => {
     const jogador = mago();
     const lancas = prepararGolpe(sala, { jogador, id: 'dizimo_vital' });

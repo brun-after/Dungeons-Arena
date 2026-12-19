@@ -8,7 +8,7 @@ import interacoes from '../../data/interacoes.json';
 import ressonancias from '../../data/ressonancias.json';
 import type { PontoVisual } from '../../entities/entidade';
 import type { DiretorVfx } from './diretor';
-import { CORES, lancar, type Gesto } from './gestos-base';
+import { CORES, lancar, faiscar, cercar, type Gesto } from './gestos-base';
 import { GESTOS_DOS_COMBOS } from './gestos-combos';
 import { GESTOS_DOS_ELOS } from './gestos-oficios';
 import { GESTOS_DAS_REACOES } from './gestos-reacoes';
@@ -32,12 +32,13 @@ export function gestoDoCombo(id: string): Gesto | undefined {
 export function ligarGestos(bus: Barramento<EventosDaSimulacao>, diretor: DiretorVfx, pos: (id: string) => PontoVisual | null): void {
   bus.on('investidaNoEscudo', ev => {
     const tinta = ev.elemento ? cor(ev.elemento) : 0xc3e7ff;
-    diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 0.8, 130); },
+    diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 0.8, 130, () => { faiscar(c, g.em, tinta, 5, .8, 240); }); },
       { de: pos(ev.fonteId), em: { x: ev.x, y: ev.y }, cor: tinta });
   });
   bus.on('orbeDeSelo', ev => {
     const tinta = ev.elemento === 'vento' ? 0xcfe8f2 : cor(ev.elemento);
-    diretor.gesto((c, g) => { lancar(c, g, 'brilho', tinta, 1, ev.viagemMs); }, { de: ev.origem, em: { x: ev.x, y: ev.y }, cor: tinta });
+    diretor.gesto((c, g) => { cercar(c, ev.origem, 'brilho', tinta, 4, .45, .4, 290, true);
+      lancar(c, g, 'brilho', tinta, 1.3, ev.viagemMs, () => { faiscar(c, g.em, tinta, 4, .7, 180); }); }, { de: ev.origem, em: { x: ev.x, y: ev.y }, cor: tinta });
   });
   bus.on('pulsoDeSelo', ev => {
     const visual = { terra: 'estaca_de_pedra', fogo: 'bola_de_fogo', gelo: 'estilhaco_de_gelo', raio: 'relampago', sagrado: 'lanca_radiante', cura: 'cura', psiquico: 'agulha_mental', veneno: 'dardo_toxico', trevas: 'golpe_sombrio', vento: 'lufada' } as const;
