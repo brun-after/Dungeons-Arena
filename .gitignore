@@ -18,6 +18,9 @@ dados/
 
 # Marco 21: APK baixado à mão para instalar no celular
 apk/
+*.p12
+*.jks
+*.keystore
 
 # Marco 31 (D-130): pacotes CC0 brutos (fora do git; só os sprites processados entram)
 .brutos/

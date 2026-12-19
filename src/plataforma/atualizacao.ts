@@ -1,8 +1,9 @@
 // Aviso de versão nova do app Android (marco 21, 23/10/2026, D-088). O APK leva o número da execução do workflow
 // (VITE_VERSAO_APP); a Release mais recente do GitHub se chama `android-vN` e traz o APK. Ao abrir o menu, o app
 // pergunta uma vez à API pública do GitHub (sem conta, sem dado do jogador) e, se houver versão maior, mostra o
-// aviso com o link do APK. O Android não deixa um app de fora da loja se atualizar sozinho: a pessoa toca em instalar.
+// aviso. Só o plugin nativo baixa o APK e abre a confirmação do Android.
 
+import type { PluginListenerHandle } from '@capacitor/core';
 import { ehAppNativo } from './nativo';
 
 const API_ULTIMA = 'https://api.github.com/repos/brun-after/Dungeons-Arena/releases/latest';
@@ -23,14 +24,15 @@ export function versaoDoApp(): number {
 export function lerRelease(json: unknown): VersaoPublicada | null {
   if (typeof json !== 'object' || json === null) return null;
   const r = json as { tag_name?: unknown; assets?: unknown };
-  const m = typeof r.tag_name === 'string' ? /^android-v(\d+)$/.exec(r.tag_name) : null;
+  const m = typeof r.tag_name === 'string' ? /^android-v([1-9]\d{0,9})$/.exec(r.tag_name) : null;
   if (!m || !Array.isArray(r.assets)) return null;
+  const versao = Number(m[1]);
+  if (versao > 2147483647) return null;
+  const urlApk = `https://github.com/brun-after/Dungeons-Arena/releases/download/android-v${versao}/dungeons-arena.apk`;
   for (const a of r.assets as unknown[]) {
     if (typeof a !== 'object' || a === null) continue;
     const { name, browser_download_url: url } = a as { name?: unknown; browser_download_url?: unknown };
-    if (typeof name === 'string' && name.endsWith('.apk') && typeof url === 'string' && url.startsWith('https://github.com/brun-after/Dungeons-Arena/releases/download/')) {
-      return { versao: Number(m[1]), urlApk: url };
-    }
+    if (name === 'dungeons-arena.apk' && url === urlApk) return { versao, urlApk };
   }
   return null;
 }
@@ -61,8 +63,24 @@ export async function procurarAtualizacao(): Promise<VersaoPublicada | null> {
   return atualizacaoDisponivel(versaoDoApp(), publicada);
 }
 
-/** Abre o download do APK no navegador do sistema (o Android cuida da instalação). */
-export async function baixarAtualizacao(url: string): Promise<void> {
-  const { Browser } = await import('@capacitor/browser');
-  await Browser.open({ url });
+interface AtualizacaoApp {
+  atualizar(opcoes: { versao: number }): Promise<void>;
+  addListener(evento: 'progresso', aoProgredir: (dados: { percentual: number }) => void): Promise<PluginListenerHandle>;
+}
+
+let plugin: AtualizacaoApp | undefined;
+
+/** A ponte recebe só a versão. O destino e a validação do pacote ficam no Android. */
+export async function baixarAtualizacao(versao: number, aoProgredir: (percentual: number) => void): Promise<void> {
+  if (!ehAppNativo() || !Number.isInteger(versao) || versao <= versaoDoApp() || versaoDoApp() === 0) {
+    throw new Error('Versão indisponível');
+  }
+  const { registerPlugin } = await import('@capacitor/core');
+  plugin ??= registerPlugin<AtualizacaoApp>('AtualizacaoApp');
+  const evento = await plugin.addListener('progresso', ({ percentual }) => { aoProgredir(percentual); });
+  try {
+    await plugin.atualizar({ versao });
+  } finally {
+    await evento.remove().catch(() => undefined);
+  }
 }
