@@ -21,7 +21,7 @@ function esquema(h: Habilidade) {
       const acerto = h.tipoArea === 'linha' ? d > 0 && d <= alcance && !y :
         h.tipoArea === 'cone' ? d > 0 && d <= alcance && Math.abs(y) < d :
         Math.max(Math.abs(x - mira), Math.abs(y)) <= raio;
-      grade.append(elemento('span', acerto ? 'atingida' : '', !y && x === x0 ? '◆' : !y && x === mira ? '◎' : ''));
+      grade.append(elemento('span', acerto ? 'atingida' : '', !y && x === x0 ? 'V' : !y && x === mira ? 'M' : ''));
     }
   }
   return grade;
@@ -61,7 +61,7 @@ export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, 
     for (const e of h.efeitos) linhas.append(elemento('p','',descreverEfeito(e)));
     if (!h.fenomeno) {
       area.append(esquema(h));
-      linhas.append(elemento('small','','Esquema aproximado · ◆ Você · ◎ Mira'));
+      linhas.append(elemento('small','','Esquema aproximado · V = você · M = mira'));
     }
     area.append(linhas);
     pai.append(area);

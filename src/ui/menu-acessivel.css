@@ -15,7 +15,7 @@ dialog.modal.mochila[data-pagina] .botao-cabecalho,dialog.previa-golpe .botao-ca
 }
 dialog.modal.mochila[data-pagina] .botao-cabecalho:not(:disabled):hover,dialog.previa-golpe button:not(:disabled):hover { border-color:var(--menta); background:#26443f }
 dialog.modal.mochila[data-pagina] .botao-cabecalho[aria-pressed="true"],dialog.modal.mochila[data-pagina] .ver-golpe,dialog.previa-golpe .controles-treino button:first-child { background:var(--menta); color:#102b26; border-color:var(--menta); font-weight:700 }
-dialog.modal.mochila[data-pagina] .botao-cabecalho[aria-pressed="true"]:hover,dialog.modal.mochila[data-pagina] .ver-golpe:hover,dialog.previa-golpe .controles-treino button:first-child:hover { color:#f6f1e5 }
+dialog.modal.mochila[data-pagina] .botao-cabecalho[aria-pressed="true"]:hover,dialog.modal.mochila[data-pagina] .ver-golpe:hover,dialog.previa-golpe .controles-treino button:first-child:hover { background:#26443f; color:#f6f1e5 }
 dialog.modal.mochila[data-pagina] :is(button,summary,input,select):focus-visible,dialog.previa-golpe button:focus-visible { outline:3px solid var(--ouro-claro); outline-offset:2px }
 dialog.modal.mochila[data-pagina] :disabled { opacity:.62 }
 dialog.modal.mochila[data-pagina] :is(.nome-item,.linha-item,.textos-item,.detalhe-item,.linha-diario,.descricao-habilidade,.tabela-ficha,.subtitulo-modal,.botao-tecla,.cartao-caminho,.dica-atributo,.texto-ficha,.estado-missao,.grupo-diario,.conteudo-alquimia) { font-size:var(--texto-menu); line-height:1.45 }

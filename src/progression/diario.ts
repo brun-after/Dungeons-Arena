@@ -159,7 +159,7 @@ export function registrarDescobertas(estado: EstadoJogo, ctx: ContextoSimulacao,
 
 /** Os desbloqueios só aumentam com o nível. Uma ficha antiga não revela golpes futuros. */
 export function registrarEncontro(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Entidade, saida: EventoSimulacao[], fatal = false): void {
-  if (!j.bolsa || c.tipo !== 'inimigo' || c.invocacao || c.criatura?.donoId) return;
+  if (!j.bolsa || c.bolsa || c.equipe !== 'inimigos' || c.invocacao || c.criatura?.donoId) return;
   const p = ctx.conteudo.presets.get(c.preset);
   if (!p?.dimensao) return;
   const forma = p.general && p.arquetipo !== 'boss' && c.arquetipo === 'boss' ? 'general' : 'nivel';

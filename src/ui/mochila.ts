@@ -466,7 +466,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       if (bolsa.pontosAtributo > 0) {
         const mais = botao('+', `ponto-${nome}`, () => {
           const previa = previaDoPonto(ctx, bolsa, efetiva.atributos, j.nivel, nome);
-          const texto = rotulo + ' · ' + String(valor) + ' → ' + String(valor + 1) + (previa ? ' · ' + previa : '');
+          const texto = rotulo + ' · ' + String(valor) + ' para ' + String(valor + 1) + (previa ? ' · ' + previa : '');
           const confirmar = acao('Confirmar ponto','confirmar-' + nome, () => {
             confirmar.disabled = true;
             emitir({ t: 'distribuirPonto', atributo: nome });

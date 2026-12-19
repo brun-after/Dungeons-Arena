@@ -175,7 +175,7 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // Só após resolver renascimento e outras defesas. Ambos podem sair da sala neste tick.
     if (e.bolsa && origem) registrarEncontro(estado, ctx, e, origem, saida, true);
     const autor = origem?.invocacao?.donoId ?? origem?.criatura?.donoId ?? porId?.id;
-    if (autor && e.tipo === 'inimigo' && !e.invocacao) {
+    if (autor && !e.bolsa && !e.invocacao) {
       const jogador = buscarEntidade(estado, autor);
       if (jogador?.bolsa) registrarEncontro(estado, ctx, jogador, e, saida);
     }
