@@ -57,6 +57,8 @@ test('a entrada alterna as runas e revela a classe escolhida no fim', async ({ p
 test('arrastar solta a câmera; andar não recentraliza; o toque duplo no botão sim', async ({ page }) => {
   await page.goto('./?jogo=campanha&slot=1&diag=1&classe=mago');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 30000 });
+  // O diagnóstico já informa a célula enquanto a tela de entrada ainda pode interceptar o arrasto.
+  await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30000 });
   const botao = page.getByTestId('centralizar');
   await expect(botao).toHaveAttribute('data-solta', 'false');
   const caixa = await page.locator('canvas').first().boundingBox();
