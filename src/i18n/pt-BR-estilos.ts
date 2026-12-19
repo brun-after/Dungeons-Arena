@@ -2,8 +2,9 @@
 // principal (pt-BR.ts) por espalhamento.
 
 export const textosEstilos = {
+  'estilos.subclasses': 'A ponta que mais cresceu com seus pontos é a principal. Seus marcos contam atributos e inclinação. O último marco exige 100% antes da inclinação, contando os itens. A inclinação vale os 15% finais. A passiva ativa até uma vez por segundo. A partir de 45%, o mesmo gatilho dá cargas que duram 12 s. Com 3 cargas, o próximo ataque compatível libera os poderes acumulados. Efeitos ofensivos exigem dano. Aos 65%, uma segunda ponta com 45% empresta um poder.',
   'estilos.radar': 'Pentagrama de estilos',
-  'estilos.explicacao': 'Cada ponto de atributo enche, na hora, as pontas que usam aquele atributo. A ponta cheia (100%) entrega o efeito máximo; os itens podem levá-la além, até 120%.',
+  'estilos.explicacao': 'Cada ponto de atributo enche, na hora, as pontas que usam aquele atributo. A ponta cheia (100%) entrega o efeito máximo; os itens podem levá-la além, até 115%.',
   'estilos.dosItens': '(+{n} dos itens)',
   'estilos.forma': 'Forma: {mod}, nas skills {alvo}. Aparece com {inicio}% e cresce até {plena}%, quando cobra {dano}% do dano por alvo.',
   'estilos.formaAtiva': 'Forma {faixa}/10: {mod}, nas skills {alvo}: {agora}; {dano}% menos dano por alvo.',

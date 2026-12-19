@@ -52,6 +52,7 @@ export interface Solo {
   potencia: number;
   multDano: number;
   multCura: number;
+  poderesEstilo?: readonly import('../progression/subclasses').Poder[];
   d20Minimo?: number;
   /** Marco 49 (21/11/2026, D-194): o chão amaldiçoado e a erupção da entrega (a definição sai do balance). */
   entrega?: 'marca' | 'erupcao';
@@ -87,6 +88,7 @@ function fonteDoSolo(estado: EstadoJogo, s: Solo, pct: number): FonteDeDano {
   return {
     id: s.donoId,
     equipe: dono?.equipe ?? s.equipeDono,
+    ...(s.poderesEstilo && { poderesEstilo: s.poderesEstilo }),
     bonusAtributo: s.bonusAtributo,
     carisma: s.carisma,
     multRolagem: s.multRolagem,
@@ -123,6 +125,7 @@ export function lancarSolo(estado: EstadoJogo, ator: Entidade, hab: Habilidade, 
     proximoTick: estado.tick + ticksDe(def.atrasoMs),
     saltos: def.salta,
     ...(alvo && def.persegueMs > 0 && { alvoId: alvo.id, persegueAteTick: estado.tick + ticksDe(def.persegueMs) }),
+    ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
     bonusAtributo: fonte.bonusAtributo,
     carisma: fonte.carisma,
     multRolagem: fonte.multRolagem,
@@ -232,6 +235,7 @@ function soltarAlma(estado: EstadoJogo, s: Solo, alvo: Entidade, pct: number, sa
     dirY: dy / n,
     restante: n + 0.5,
     velocidade: ALMA_VELOCIDADE,
+    ...(s.poderesEstilo && { poderesEstilo: s.poderesEstilo }),
     bonusAtributo: s.bonusAtributo,
     carisma: s.carisma,
     multRolagem: s.multRolagem,

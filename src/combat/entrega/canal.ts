@@ -111,6 +111,7 @@ export function iniciarCanal(estado: EstadoJogo, ator: Entidade, hab: Habilidade
     ateTick: estado.tick + ticksDe(e.duracaoMs),
     proximoTick: estado.tick,
     pulsos: 0,
+    ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
     bonusAtributo: fonte.bonusAtributo,
     carisma: fonte.carisma,
     multRolagem: fonte.multRolagem,
@@ -127,7 +128,7 @@ export function iniciarCanal(estado: EstadoJogo, ator: Entidade, hab: Habilidade
 }
 
 function fonteDoCanal(ator: Entidade, c: CanalAtivo, mult: number): FonteDeDano {
-  return { id: ator.id, equipe: ator.equipe, bonusAtributo: c.bonusAtributo, carisma: c.carisma, multRolagem: c.multRolagem, potencia: c.potencia, multDano: c.multDano * mult, multCura: c.multCura, ...(c.d20Minimo && { d20Minimo: c.d20Minimo }) };
+  return { id: ator.id, equipe: ator.equipe, ...(c.poderesEstilo && { poderesEstilo: c.poderesEstilo }), bonusAtributo: c.bonusAtributo, carisma: c.carisma, multRolagem: c.multRolagem, potencia: c.potencia, multDano: c.multDano * mult, multCura: c.multCura, ...(c.d20Minimo && { d20Minimo: c.d20Minimo }) };
 }
 
 /** Os hostis na linha do feixe, do mais perto ao mais longe (o primeiro, ou todos se a skill atravessa). */

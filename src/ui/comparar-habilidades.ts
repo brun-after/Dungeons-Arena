@@ -1,11 +1,10 @@
-import { habilidadeDoAtor, perfilPara } from '../combat/perfil';
+import { habilidadeDoAtor } from '../combat/perfil';
 import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { teclaRecusa } from '../progression/habilidades-classe';
-import { descreverHabilidade, linhasDeEscala } from './descrever';
 import { icone } from './icones';
-import { conteudoDaLeitura } from './leitura-habilidade';
+import { conteudoDaLeitura, linhasAvancadas } from './leitura-habilidade';
 import { acao, elemento, LEITURAS } from './menu-acessivel';
 import { criarModal } from './modal';
 import type { janelaDeTreino } from './treino/janela';
@@ -70,8 +69,7 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
         conteudo.replaceChildren();
         conteudoDaLeitura(conteudo,h,j,ctx,n);
         if (n === 2) {
-          const linhas = descreverHabilidade(h, { rankMax:ctx.balance.habilidades.rankMax, perfilDanoPct:perfilPara(ctx,j,h).danoPct });
-          if (h.formulaDano || h.formulaCura) linhas.push(...linhasDeEscala(ctx,j,h));
+          const linhas = linhasAvancadas(ctx, j, h);
           if (conhecida?.caminhos.length) linhas.unshift(conhecida.caminhos.map(c=>ctx.conteudo.caminhos.get(c)?.nome ?? c).join(', '));
           for (const linha of linhas) conteudo.append(elemento('p','',linha));
         }

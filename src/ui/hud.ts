@@ -61,6 +61,7 @@ export class Hud {
   private readonly forma = document.createElement('span');
   private readonly tema = document.createElement('span');
   /** 09/11/2026 (D-143): quantos mortos o Necromante tem de pé, ao lado da vida. */
+  private readonly estilo = document.createElement('span');
   private readonly invocacoes = document.createElement('span');
   private readonly numeros = document.createElement('span');
   private readonly rede = document.createElement('span');
@@ -112,7 +113,9 @@ export class Hud {
     this.invocacoes.setAttribute('role', 'status');
     this.tema.className = 'chip-tema';
     this.tema.hidden = true;
-    this.status.append(barras, this.numeros, this.invocacoes, this.tema, this.encarnacao, this.forma, this.efeitos, this.pendentes.elemento, this.rede);
+    this.estilo.className = 'chip-estilo';
+    this.estilo.hidden = true;
+    this.status.append(barras, this.numeros, this.invocacoes, this.estilo, this.tema, this.encarnacao, this.forma, this.efeitos, this.pendentes.elemento, this.rede);
     this.chips = new ChipsEfeito(this.efeitos, nomeDe);
 
     this.log = document.createElement('ol');
@@ -167,7 +170,7 @@ export class Hud {
     const { barra: bc, encarnacao, encarnacaoS = 0, invocacoes: inv = null, forma = null } = identidade;
     const pct = bc ? Math.round(bc.fracao * 100) : -1;
     const textoInv = inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '';
-    const chave = `${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
+    const chave = `${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${identidade.estilo?.texto ?? ''}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
     if (chave === this.ultimo) return;
     this.ultimo = chave;
     this.atualizarXp(jogador);
@@ -209,6 +212,10 @@ export class Hud {
       this.forma.setAttribute('aria-label', t('hud.forma', { nome: forma }));
     }
     this.numeros.textContent = `${jogador.hp}/${jogador.hpMax}`;
+    this.estilo.hidden = !identidade.estilo;
+    this.estilo.title = identidade.estilo?.dica ?? '';
+    this.estilo.textContent = identidade.estilo?.texto ?? '';
+    this.estilo.dataset.cheio = String(identidade.estilo?.cheio ?? false);
     this.invocacoes.hidden = !inv;
     if (inv) {
       this.invocacoes.replaceChildren(icone('caveira'), document.createTextNode(textoInv));

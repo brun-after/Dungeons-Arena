@@ -24,7 +24,6 @@ export type TipoControlador = 'local' | 'remoto' | 'ia';
 /** Marco 14: `atirador` soma a Destreza ao dano (arqueiro). */
 export type ClasseCombate = 'corpo_a_corpo' | 'conjurador' | 'atirador';
 export type Arquetipo = 'jogador' | 'perseguidor' | 'atirador' | 'controlador' | 'boss' | 'boneco';
-
 export interface Atributos {
   vontade: number;
   destreza: number;
@@ -33,7 +32,6 @@ export interface Atributos {
   sabedoria: number;
   carisma: number;
 }
-
 /**
  * Marco 39 (12/11/2026, D-155): a classe que se manifesta nos estilos (progression/dominio.ts): o valor de cada chave de
  * melhoria e os degraus somados das cinco pontas.
@@ -462,6 +460,7 @@ export interface Entidade {
   aparencia: AparenciaEquipada | null;
   /** Marco 39 (D-147): os estilos que já despertaram (ids; ponta com a intensidade mínima do diário). */
   estilos: string[];
+  recursoEstilo?: { id: string; cargas: number; ate: number; proximo: number; acao?: number; alvo?: string; skill?: string };
   /** Marco 18: o último golpe com dano que a entidade levou (quem e com qual habilidade) — o "ao abater" lê. */
   ultimoGolpe: { fonteId: EntidadeId; chave: string } | null;
   /** Marco 40 (13/11/2026, D-161): o que os escudos quebrados neste tick deixam (aplicado no ciclo dos efeitos). */
@@ -793,6 +792,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     buffsArmados: e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } })),
     aparencia: clonarAparencia(e.aparencia),
     estilos: [...e.estilos],
+    ...(e.recursoEstilo && { recursoEstilo: { ...e.recursoEstilo } }),
     ultimoGolpe: e.ultimoGolpe ? { ...e.ultimoGolpe } : null,
     ...(e.tatica ? { tatica: { ...e.tatica, aparou: e.tatica.aparou ? { ...e.tatica.aparou } : null, etapas: e.tatica.etapas.map((a) => ({ ...a, alvos: [...a.alvos], fatos: [...a.fatos], concluidos: [...a.concluidos] })) } } : {}),
     ultimaHabilidade: e.ultimaHabilidade ? { ...e.ultimaHabilidade } : null,

@@ -1,11 +1,25 @@
 import { TATICAS } from '../combat/taticas-comuns';
+import { tempoDePreparo } from '../combat/preparo';
+import { perfilPara } from '../combat/perfil';
 import { custoDaHabilidade } from '../combat/acao';
 import type { Habilidade } from '../combat/habilidades';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { acao, elemento, LEITURAS } from './menu-acessivel';
-import { descreverEfeito, linhaDaForma, nomeDoElemento, segundos } from './descrever';
+import { descreverEfeito, descreverHabilidade, linhaDaForma, linhasDeEscala, nomeDoElemento, segundos } from './descrever';
 import type { EstadoAbaHabilidades } from './mochila-habilidades';
+
+/** A carta e a comparação mostram os mesmos custos e tempos para o personagem atual. */
+export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilidade) {
+  const linhas = descreverHabilidade(h, {
+    mana: custoDaHabilidade(ctx, j, h).custoMana,
+    preparoMs: tempoDePreparo(ctx, j, h),
+    rankMax: ctx.balance.habilidades.rankMax,
+    perfilDanoPct: perfilPara(ctx, j, h).danoPct,
+  });
+  if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
+  return linhas;
+}
 
 export function leituraHabilidade(pai: HTMLElement, h: Habilidade, j: Entidade, ctx: ContextoSimulacao, ui: EstadoAbaHabilidades, aberta: boolean, redesenhar: () => void) {
   const nivel = aberta ? ui.niveis?.get(h.id) ?? ui.padrao ?? 0 : 0;
@@ -47,7 +61,8 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
   if (nivel === 1) {
     const area = elemento('section','forma-skill');
     const linhas = elemento('div','');
-    linhas.append(elemento('strong','',forma), elemento('p','',h.conjuracaoMs ? 'Lançamento em ' + segundos(h.conjuracaoMs) + ' s' : 'Lançamento imediato'));
+    const preparo = tempoDePreparo(ctx, j, h);
+    linhas.append(elemento('strong','',forma), elemento('p','',preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
     for (const e of h.efeitos) linhas.append(elemento('p','',descreverEfeito(e)));
     area.append(linhas);
     pai.append(area);

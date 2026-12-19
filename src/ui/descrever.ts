@@ -89,6 +89,8 @@ export function descreverBonus(b: Partial<Passiva> & { duracaoPct?: number; raio
 }
 
 export interface OpcoesDescricao {
+  mana?: number;
+  preparoMs?: number;
   rankMax?: number;
   /** Dano e cura já com o perfil (afinidade e passivas), em % extra. */
   perfilDanoPct?: number;
@@ -125,17 +127,19 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   }
   if (h.perfura) linhas.push(t('desc.perfura'));
   if (h.saltos) linhas.push(t('desc.saltos', { n: h.saltos.quantidade, pct: h.saltos.pct }));
-  const custos = [h.custoRecurso > 0 ? t('desc.custo', { mana: h.custoRecurso }) : '', h.custoVida > 0 ? t('desc.custoVida', { vida: h.custoVida }) : ''].filter((x) => x !== '');
+  const mana = o.mana ?? h.custoRecurso;
+  const custos = [mana > 0 ? t('desc.custo', { mana }) : '', h.custoVida > 0 ? t('desc.custoVida', { vida: h.custoVida }) : ''].filter((x) => x !== '');
   linhas.push(custos.length > 0 ? custos.join(' · ') : t('desc.semCusto'));
   const ritmo = !h.fenomeno && ritmoDoCanal(h, BALANCE_PADRAO.entrega);
   if (ritmo) {
-    const total = h.custoRecurso + (ritmo.quantidade - 1) * ritmo.custo;
+    const total = mana + (ritmo.quantidade - 1) * ritmo.custo;
     linhas.push(`${ritmo.quantidade} pulsos em ${segundos(h.entrega?.duracaoMs ?? 0)} s · +${ritmo.custo} de mana por pulso após o primeiro · ${total} no total antes de descontos.`);
     if (ritmo.partes) linhas.push('Parcelas da rolagem base em % · ' + ritmo.partes.join(' / '));
   }
   if (tatica) linhas.push('Quando doa em uma fusão comum — ' + DONS[tatica.dom].texto);
   linhas.push(t(`desc.mobilidade.${h.mobilidade}`));
-  linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj: segundos(h.conjuracaoMs), recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj: segundos(h.conjuracaoMs) }));
+  const conj = String(Math.round((o.preparoMs ?? h.conjuracaoMs) / 10) / 100).replace('.', ',');
+  linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj, recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj }));
   // 07/11/2026 (D-136): cargas, o círculo no ar e a lança dos mortos.
   if (h.cargas) linhas.push(t('desc.cargas', { n: h.cargas }));
   if (h.disparoMs) linhas.push(t('desc.disparo', { s: segundos(h.disparoMs) }));

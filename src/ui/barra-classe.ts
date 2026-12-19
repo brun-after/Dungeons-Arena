@@ -3,6 +3,7 @@
 
 import { encarnacaoDe, restanteEncarnacaoMs, type ElementoEncarnado } from '../combat/encarnacao';
 import { sobrecargaDe } from '../combat/sobrecarga';
+import { cargasAtivas, DESCARGAS, disparo, GATILHOS, subclasseDe } from '../progression/subclasses';
 import { fracaoFuria } from '../combat/furia';
 import { fracaoMira } from '../combat/mira';
 import type { ContextoSimulacao } from '../core/contexto';
@@ -20,6 +21,7 @@ export interface BarraClasse {
 }
 
 export interface IdentidadeClasse {
+  estilo?: { texto: string; cheio: boolean; dica: string };
   barra: BarraClasse | null;
   encarnacao: ElementoEncarnado | null;
   /** Ajuste de 24/10/2026 (D-091): segundos que faltam da encarnação. */
@@ -44,7 +46,11 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   const el = encarnacaoDe(j);
   const sobre: BarraClasse | null = el ? { tipo: 'sobrecarga', fracao: sobrecargaDe(j) / 100, elemento: el } : null;
   const barra: BarraClasse | null = furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : sobre;
-  return { barra, encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: textoDaForma(j, tick) };
+  const s = subclasseDe(ctx, j);
+  const n = s && vivo(j) ? cargasAtivas(j, s, tick) : 0;
+  const estilo = s && s.grau >= 45 ? s.caminho.recurso + ' ' + String(n) + '/' + String(s.max) : '';
+  return { barra, ...(estilo && s && { estilo: { texto: estilo, cheio: n === s.max,
+    dica: s.estilo.nome + ' · ' + GATILHOS[s.caminho.gatilho] + ' · Descarga em ' + DESCARGAS[disparo(s.estilo.id)] } }), encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: textoDaForma(j, tick) };
 }
 
 /** 09/11/2026 (D-143): a contagem de invocações do Necromante, ao lado da vida (null nas outras classes). */
