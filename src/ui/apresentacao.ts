@@ -1,3 +1,4 @@
+import { animalAstral } from '../combat/druida/movimento-forma';
 import { perfilVisualDe } from '../render/perfil-visual';
 import { podeAjudar } from '../modos/relacao';
 import { luzDoAndar } from '../mundo/andares';
@@ -207,6 +208,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const tiposDoMovimento = new Map([...ctx.conteudo.movimentos.values()].flat().map((m) => [m.id, m.tipo] as const));
   let posicaoDoQuadro: (e: Entidade) => PontoVisual = (e) => ({ x: e.px, y: e.py });
   const corpoMovimento = new CorpoEmMovimento({
+    no3d: () => !palco.terreno.visible, animalDe: e => animalAstral(ctx, e, true), reduzido,
     tipoDe: (id) => tiposDoMovimento.get(id) ?? null, posicao: (e) => posicaoDoQuadro(e),
     aliadoDoLocal: (e) => {
       const eu = o.estado().entidades.find((x) => x.id === idLocal);
@@ -223,6 +225,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const corDaPonta = (p: PontaElemental) => Number.parseInt((p === 'fisico' ? '#d8cfc0' : ctx.conteudo.elementos.get(p)?.cor ?? '#ffffff').slice(1), 16);
   const rastrosMovimento = new RastrosDeMovimento(palco.chao, palco.efeitos, corpoMovimento, {
     projecao: () => camera.projecaoAtual, posicao: (e) => posicaoDoQuadro(e), reduzido,
+    borda2d: e => palco.terreno.visible && visivelParaLocal(e, o.estado()),
     // D-168: a cor da ponta (o Físico, a do aço) e quem o jogador local vê como aliado (o rastro do Piscar com eco).
     corDaPonta,
     // D-181 (16/11/2026): as cinzas da névoa na mistura das afinidades, cada uma pelo quanto participa.

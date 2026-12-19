@@ -10,6 +10,9 @@
 // - quem chega de um teletransporte se materializa em vez de surgir de uma vez.
 // Só apresentação: lê os eventos e o estado; a simulação não muda.
 
+import { travessiaVisual } from './travessia-visual';
+import type { Animal } from '../../combat/druida/dados';
+import { arcoDruida } from '../../combat/druida/movimento-forma';
 import type { TipoMovimento } from '../../combat/movimento-classe';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
@@ -34,6 +37,9 @@ export interface Lance {
 }
 
 export interface OpcoesCorpoMovimento {
+  no3d?: () => boolean;
+  animalDe?: (e: Entidade) => Animal;
+  reduzido?: () => boolean;
   tipoDe: (mov: string) => TipoMovimento | null;
   /** A posição desenhada (com os deslizes). */
   posicao: (e: Entidade) => PontoVisual;
@@ -143,6 +149,7 @@ export class CorpoEmMovimento {
     const desde = m ? (estado.tick - m.desdeTick) * DT_MS : l ? agoraMs - l.inicioMs : Infinity;
     if (m && !e.morto) {
       mudou = true;
+      if (m.astral) a.tinta = 0x78efda;
       switch (m.tipo) {
         case 'voo': {
           // O Mago voa deitado e alto.
@@ -155,6 +162,13 @@ export class CorpoEmMovimento {
         }
         case 'salto': {
           const falta = m.x !== undefined && m.y !== undefined ? Math.hypot(m.x - e.px, m.y - e.py) : 0;
+          if (m.saltosV !== undefined) {
+            a.alturaPx = 56 * arcoDruida(m, falta);
+            a.estado = 'saltar';
+            a.desdeMs = desde;
+            a.zMais = NO_AR;
+            break;
+          }
           let s = this.saltos.get(e.id);
           if (s?.desdeTick !== m.desdeTick) {
             // Visto pela primeira vez já no ar: a distância já percorrida volta pela velocidade do salto.
@@ -234,7 +248,19 @@ export class CorpoEmMovimento {
       }
     }
     // 20/11/2026 (D-191): a escalada do muro e o pulo curto da queda.
-    if (!m && e.escalada && !e.morto) mudou = this.travessia(e, pos, estado, angulo, agoraMs, a) || mudou;
+    if (e.escalada && !e.morto && this.o.chaoPx && m?.tipo !== 'salto' && m?.tipo !== 'voo' && m?.tipo !== 'tirolesa') {
+      const v = travessiaVisual(e, e.escalada, pos, this.o.chaoPx, this.o.reduzido?.() ?? false);
+      if (v.classe === 'aventureiro' && this.o.animalDe && !m?.astral) v.animal = this.o.animalDe(e);
+      if (v.animal && this.o.no3d?.() === false) {
+        const k = suave((v.t - .23) / .2) * (1 - suave((v.t - .62) / .25));
+        if (k > .05) a.acompanhante = { modelo: 'forma_' + v.animal, x: v.x, y: v.y, alturaPx: v.alturaPx - 22 * k, angulo, tinta: 0x71ffdb };
+      }
+      a.travessia = v;
+      a.alturaPx = v.alturaPx;
+      a.estado = 'saltar';
+      a.zMais = NO_AR;
+      mudou = true;
+    }
     const chegada = this.chegadas.get(e.id);
     if (chegada && agoraMs - chegada.ms < MATERIALIZAR_MS) {
       mudou = true;
@@ -243,42 +269,6 @@ export class CorpoEmMovimento {
       a.escala = 0.82 + 0.18 * u;
     }
     return mudou ? a : null;
-  }
-
-  /**
-   * 20/11/2026 (D-191): o corpo na travessia do relevo. Subindo, as mãos acham a borda e o corpo se ergue rente à face
-   * do muro (a altura sobe antes de o corpo avançar), com o balanço do esforço; descendo, o pulo curto em arco.
-   */
-  private travessia(e: Entidade, pos: PontoVisual, estado: EstadoJogo, angulo: number, agoraMs: number, a: AjusteVisual): boolean {
-    const s = e.escalada;
-    const chao = this.o.chaoPx;
-    if (!s || !chao) return false;
-    const dx = s.paraX - s.deX;
-    const dy = s.paraY - s.deY;
-    const d2 = dx * dx + dy * dy;
-    // O avanço visto pela posição desenhada (a mesma interpolação do corpo); o tempo, pelos ticks.
-    const avanco = d2 > 0 ? Math.min(1, Math.max(0, ((pos.x - s.deX) * dx + (pos.y - s.deY) * dy) / d2)) : 1;
-    const total = Math.max(1, s.ateTick - s.desdeTick);
-    const tempo = Math.min(1, Math.max(0, (estado.tick - s.desdeTick) / total));
-    const de = chao(s.deX, s.deY);
-    const para = chao(s.paraX, s.paraY);
-    const aqui = chao(pos.x, pos.y);
-    const lado = Math.cos(angulo) >= 0 ? 1 : -1;
-    if (s.tipo === 'subir') {
-      const sobe = suave(Math.min(1, tempo / 0.8));
-      a.alturaPx = Math.max(0, de + (para - de) * sobe - aqui);
-      // Inclinado contra o muro, com o puxão de cada braço (some ao chegar em cima).
-      a.inclina = (0.22 + 0.05 * Math.sin(agoraMs / 90)) * (1 - sobe * 0.7) * lado;
-      a.escala = 1 + 0.03 * Math.sin(agoraMs / 90);
-      a.estado = 'saltar';
-      a.desdeMs = 0;
-    } else {
-      const arco = 10 + 2 * s.niveis;
-      a.alturaPx = Math.max(0, de + (para - de) * avanco - aqui + 4 * arco * avanco * (1 - avanco));
-      a.inclina = 0.12 * (1 - 2 * avanco) * lado;
-      a.estado = 'saltar';
-    }
-    return true;
   }
 
   /** Os servos na névoa somem do corpo próprio (a nuvem é deles). */

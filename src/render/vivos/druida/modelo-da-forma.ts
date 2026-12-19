@@ -15,6 +15,7 @@ export function modeloDaForma(e: Entidade, tick: number): string | null {
   if (e.formaPocao && tick < e.formaPocao.ateTick) return 'forma:' + e.formaPocao.animal;
   const corpo = e.formaCorpo;
   if (!corpo) return null;
+  if (corpo === 'revoada') return 'forma:revoada';
   const doador = e.formaDoador ?? null;
   const magico = comSkinMagico(e) ? SUFIXO_MAGICO : '';
   if (doador || giganteAgora(e, tick)) return chaveDaQuimera(corpo, doador) + magico;

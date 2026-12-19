@@ -22,7 +22,7 @@ export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, a
   const refugiado = refugioProtege(estado, ctx, ator, alvo);
   // Marco 40 (14/11/2026, D-168): o servo do Posto dos Mortos não chama a atenção dos monstros.
   // Marco 49 (D-195): sem visão, ninguém é alvo.
-  return vivo(alvo) && visivel && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
+  return vivo(alvo) && !alvo.movimentoClasse?.modo?.astral && visivel && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
 }
 
 /** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */

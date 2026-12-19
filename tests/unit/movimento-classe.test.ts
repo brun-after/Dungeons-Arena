@@ -197,47 +197,130 @@ describe('movimento da classe (D-164)', () => {
     expect(veloz(true)).toBeLessThan(corrida * 1.5);
   });
 
-  // Marco 61 (12/12/2026, D-223): os três movimentos do Druida são os mesmos em qualquer forma; a forma ajusta um pouco.
-  it('a Disparada do Druida: o lobo corre mais; a bola do tatu atravessa e atropela uma vez cada', () => {
-    const humano = cena('aventureiro');
-    humano.passo([{ t: 'movimentoClasse' }]);
-    expect(modo(humano.j)).toBe('marcha');
-    const base = fatorDeVelocidade(ctx, humano.j);
-    const lobo = cena('aventureiro');
-    lobo.j.formaCorpo = 'lobo';
-    lobo.passo([{ t: 'movimentoClasse' }]);
-    expect(fatorDeVelocidade(ctx, lobo.j)).toBeGreaterThan(base);
+  const v: Comando = { t: 'movimentoClasse', botao: 1, dx: 1, dy: 0 };
+  const x: Comando = { ...v, botao: 2 };
+  const shift: Comando = { t: 'movimentoClasse', botao: 0 };
+  const campo = contexto(faseDeTexto(['#'.repeat(80), ...Array<string>(10).fill('#' + '.'.repeat(78) + '#'), '#'.repeat(80)]));
 
-    const tatu = cena('aventureiro');
-    tatu.j.formaCorpo = 'tatu';
-    tatu.passo([{ t: 'movimentoClasse' }]);
-    expect(atravessaCorpos(tatu.j)).toBe(true);
-    const o = tatu.orc(2, 5);
+  it('corre como o animal de 1 sem atacar, atropelar ou alertar o monstro', () => {
+    const c = cena('aventureiro');
+    const o = c.orc(3, 5);
     const hp = o.hp;
-    tatu.passo([], 200);
-    tatu.passo([], 200);
-    expect(o.hp).toBeLessThan(hp);
-    expect(tatu.j.movimentoClasse?.modo?.atingidos).toEqual([o.id]);
+    const bolsa = obter(c.j.bolsa);
+    bolsa.barra[0] = 'forma_cervo';
+    c.passo([shift], 400);
+    expect(c.j.movimentoClasse?.modo?.astral).toBe('cervo');
+    expect(atravessaCorpos(c.j)).toBe(true);
+    expect(fatorDeVelocidade(ctx, c.j)).toBeGreaterThan(1);
+    expect(o.hp).toBe(hp);
+    expect(o.ia?.alvoId).toBeNull();
+    expect(alvoOfensivoValido(c.estado, ctx, o, c.j)).toBe(false);
+    expect(c.j.formaCorpo).toBeFalsy();
   });
 
-  it('a Esquiva desvia e dá um instante sem dano; o tatu fechado aguenta mais', () => {
-    const humano = cena('aventureiro');
-    humano.passo([{ t: 'movimentoClasse', botao: 2, dx: 1, dy: 0 }]);
-    const imune = obter(humano.j.efeitos.find((f) => f.tipo === 'imune_dano'));
-    const tatu = cena('aventureiro');
-    tatu.j.formaCorpo = 'tatu';
-    tatu.passo([{ t: 'movimentoClasse', botao: 2, dx: 1, dy: 0 }]);
-    const fechado = obter(tatu.j.efeitos.find((f) => f.tipo === 'imune_dano'));
-    expect(fechado.ateTick - tatu.estado.tick).toBeGreaterThan(imune.ateTick - humano.estado.tick);
-    expect(humano.j.x).toBeGreaterThan(2);
+  it('dois saltos no total, uma carga e impulso do outro animal, exceto na quimera', () => {
+    for (const forma of [null, 'revoada', 'urso', 'quimera'] as const) {
+      const c = cena('aventureiro', 1, campo);
+      const bolsa = obter(c.j.bolsa);
+      bolsa.barra[0] = 'forma_revoada';
+      bolsa.barra[1] = 'forma_urso';
+      c.j.formaCorpo = forma === 'quimera' ? 'urso' : forma;
+      if (forma === 'quimera') c.j.formaDoador = 'revoada';
+      c.passo([v], 250);
+      expect(noAr(c.j)).toBe(true);
+      c.passo([v]);
+      const m = obter(c.j.movimentoClasse?.modo);
+      expect(m.saltosV).toBe(2);
+      expect(m.alturaInicial).toBeGreaterThan(0);
+      expect(m.impulso).toBe(forma === 'quimera' ? undefined : forma === 'revoada' ? 'urso' : 'revoada');
+      c.passo([v]);
+      expect(c.j.movimentoClasse?.modo?.desdeTick).toBe(m.desdeTick);
+      expect(c.j.movimentoClasse?.cargas.salto_druida).toHaveLength(1);
+      c.passo([], 900);
+      expect(noAr(c.j)).toBe(false);
+    }
   });
 
-  it('o Salto da revoada se desfaz e se refaz na queda (sem voo pelo caminho)', () => {
-    const r = cena('aventureiro');
-    r.j.formaCorpo = 'revoada';
-    r.passo([{ t: 'movimentoClasse', botao: 1, dx: 1, dy: 0 }]);
-    expect(r.j.x).toBeGreaterThan(2);
-    expect(modo(r.j)).toBeUndefined();
+  it('X recusa a 3 células sem gastar carga, mas pode começar a 5 no ar', () => {
+    const c = cena('aventureiro', 1, campo);
+    const o = c.orc(5, 5);
+    c.passo([x]);
+    expect(c.j.movimentoClasse?.cargas.esquiva).toBeUndefined();
+    c.passo([v], 100);
+    posicionar(o, c.j.x + 5, 5);
+    c.passo([x]);
+    expect(c.j.movimentoClasse?.modo?.apoioId).toBe(o.id);
+  });
+
+  it.each([[1, 3], [22, 6], [50, 10], [100, 10]])('nível %i suporta %i apoios distintos', (nivel, total) => {
+    const c = cena('aventureiro', nivel, campo);
+    for (let i = 0; i < 11; i++) c.orc(4 + 5 * i, 5).arquetipo = 'boneco';
+    c.passo([x]);
+    let mais = 0;
+    for (let i = 0; i < 300 && noAr(c.j); i++) {
+      const ids = c.j.movimentoClasse?.modo?.atingidos ?? [];
+      expect(new Set(ids).size).toBe(ids.length);
+      mais = Math.max(mais, ids.length);
+      c.passo();
+    }
+    expect(mais).toBe(total);
+    expect(noAr(c.j)).toBe(false);
+  });
+
+  it('V atravessa o intervalo de 6 células sem reiniciar a contagem do X', () => {
+    for (const usar of [false, true]) {
+      const c = cena('aventureiro', 1, campo);
+      for (const i of [4, 10, 15, 20]) c.orc(i, 5).arquetipo = 'boneco';
+      c.passo([x], 150);
+      c.passo(usar ? [v] : [], 2300);
+      expect(c.j.x).toBe(usar ? 16 : 5);
+    }
+  });
+
+  it('cada apoio entra em perseguição, salvo ao iniciar sob Shift', () => {
+    for (const sigilo of [false, true]) {
+      const c = cena('aventureiro', 1, campo);
+      c.j.formaCorpo = 'tatu';
+      const o = c.orc(4, 5);
+      if (sigilo) {
+        c.passo([shift]);
+        const m = obter(c.j.movimentoClasse?.modo);
+        expect(m.astral).toBe('tatu');
+        m.ateTick = c.estado.tick + 2;
+      }
+      c.passo([x], 390);
+      expect(o.ia?.modo === 'perseguindo').toBe(!sigilo);
+      expect(o.ia?.alvoId).toBe(sigilo ? null : 'j');
+      expect(c.j.movimentoClasse?.modo?.atingidos).toEqual([o.id]);
+      expect(o.efeitos.some(f => f.tipo === 'atordoar')).toBe(false);
+    }
+  });
+
+  it('mantém a corrida que ainda tem tempo ao pousar e restaura a detecção ao desligar', () => {
+    const c = cena('aventureiro', 1, campo);
+    const alvo = c.orc(4, 5);
+    c.passo([shift]);
+    const ate = c.j.movimentoClasse?.modo?.ateTick;
+    c.passo([x], 750);
+    expect(modo(c.j)).toBe('marcha');
+    expect(c.j.movimentoClasse?.modo?.ateTick).toBe(ate);
+    expect(alvoOfensivoValido(c.estado, campo, alvo, c.j)).toBe(false);
+    c.passo([shift]);
+    expect(alvoOfensivoValido(c.estado, campo, alvo, c.j)).toBe(true);
+  });
+
+  it('não ganha outra carga de V quando intercala X e muda o rumo no ar', () => {
+    const c = cena('aventureiro', 1, campo);
+    c.orc(6, 5).arquetipo = 'boneco';
+    c.passo([v], 120);
+    c.passo([x], 100);
+    c.passo([{ ...v, dx: 0, dy: 1 }], 340);
+    const salto = obter(c.j.movimentoClasse?.modo);
+    expect(salto.y).toBe(10);
+    expect(salto.saltosV).toBe(2);
+    expect(salto.atingidos).toHaveLength(1);
+    expect(c.j.movimentoClasse?.cargas.salto_druida).toHaveLength(1);
+    expect(c.j.movimentoClasse?.cargas.esquiva).toHaveLength(1);
   });
 
   it('a Forma de Névoa deixa intocável; o clone copia o estado; a rede aceita os comandos', () => {

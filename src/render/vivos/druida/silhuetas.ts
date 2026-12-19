@@ -53,32 +53,6 @@ export function pelagemDoTronco(g: THREE.Group, urso: boolean) {
   a.montar(g);
 }
 
-export function sombraDeCorvos(g: THREE.Group) {
-  const a = new Escultura();
-  for (const s of [-1, 1]) {
-    a.arco(0x191923, [0, 0.25, 0], [s * 0.16, 0.17, 0], [s * 0.068, -0.075, 0], 0.126, 0.098, 0.45);
-    a.arco(0x272833, [s * 0.055, -0.02, 0], [s * 0.13, -0.25, 0.07], [s * 0.19, -0.53, 0], 0.066, 0.074, 0.45);
-    a.volume(0x19191f, s * 0.19, -0.515, 0.054, 0.05, 0.035, 0.119);
-    for (const i of [-1, 0, 1]) {
-      const x = s * 0.19 + i * 0.039;
-      a.arco(0x36353b, [s * 0.19, -0.51, 0.087], [x, -0.49, 0.155], [x, -0.55, 0.208], 0.018, 0.021);
-    }
-    for (let k = 0; k < 8; k++) {
-      a.arco(k % 2 ? 0x191923 : 0x2d2f3e, [s * 0.146, 0.216, 0], [s * 0.248, 0.118 - k * 0.027, 0.038], [s * (0.28 + 0.053 * Math.sin(k)), -0.283 - k * 0.032, -0.146], 0.047, 0.019);
-    }
-    a.arco(0x171722, [s * 0.166, 0.239, 0], [s * 0.318, 0.114, -0.04], [s * 0.302, -0.104, 0.066], 0.071, 0.066, 0.35);
-    for (let i = 0; i < 19; i++) {
-      const t = i / 18;
-      a.arco(i % 3 ? 0x242435 : 0x38394b, [s * t * 0.18, 0.2, 0.03], [s * t * 0.3, 0.052, 0.123], [s * t * 0.357, -0.25 + 0.25 * t + 0.058 * Math.sin(9 * i), 0.031], 0.042, 0.018);
-    }
-  }
-  a.montar(g);
-  const cabeca = new THREE.Group();
-  cabeca.position.set(0, 0.254, 0.04);
-  g.add(cabeca);
-  cabecaAnimal(cabeca, 'revoada', 0.67);
-}
-
 /** Asa em leque dos corvos, com a origem no ombro para o batimento. */
 export function asaDeCorvo(ombro: THREE.Group, s: number) {
   const a = new Escultura();
