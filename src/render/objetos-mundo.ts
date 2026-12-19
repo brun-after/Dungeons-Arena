@@ -249,3 +249,12 @@ export function desenharObjetoDoMundo(g: Graphics, o: ObjetoNoMundo, cx: number,
       return false;
   }
 }
+
+/** Marco 31 (D-130): o orbe com volume: a sombra na borda de baixo, o corpo, a luz de cima e o reflexo. */
+export function esfera(g: Graphics, cx: number, cy: number, r: number, cor: number): void {
+  const escuro = (c: number, k: number) => (Math.round(((c >> 16) & 0xff) * k) << 16) | (Math.round(((c >> 8) & 0xff) * k) << 8) | Math.round((c & 0xff) * k);
+  g.circle(cx, cy, r).fill(escuro(cor, 0.45));
+  g.circle(cx - r * 0.12, cy - r * 0.14, r * 0.82).fill(escuro(cor, 0.8));
+  g.circle(cx - r * 0.25, cy - r * 0.3, r * 0.5).fill(cor);
+  g.circle(cx - r * 0.38, cy - r * 0.42, r * 0.2).fill({ color: 0xffffff, alpha: 0.75 });
+}

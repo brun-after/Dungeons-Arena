@@ -83,6 +83,7 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
     }
     return;
   }
+  if (o.abertoTick || o.abridorId) return;
   if (o.tipo === 'coleta') {
     const e = estado.entidades.find(e => e.id === porId);
     if (!e?.bolsa || e.controlador === 'ia' || o.abertoTick || o.abridorId || !o.itemId) return;
@@ -90,6 +91,7 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
     let qtd = o.valor * rendimentoDaFonte(ctx.modo, o.x, o.y);
     if (o.ref === 'fonte_natural') {
       estado.objetos.push(o);
+      saida.push({ t: 'quebrou', tick: estado.tick, objetoId: o.objetoId, forma: o.itemId, x: o.x, y: o.y, porId });
       const perigo = perigoEm(ctx.modo, o.x, o.y);
       const sorte = criarRng(hashTexto(`${estado.faseId}/${o.objetoId}/${estado.tick}`));
       if (aleatorio(sorte) > { seguro: 0.18, normal: 0.55, perigoso: 0.9 }[perigo]) qtd = 0;
@@ -107,7 +109,7 @@ export function quebrar(estado: EstadoJogo, ctx: ContextoSimulacao, o: ObjetoNoM
     }
     return;
   }
-  estado.objetos = estado.objetos.filter((x) => x !== o);
+  o.abertoTick = Math.max(1, estado.tick);
   saida.push({ t: 'quebrou', tick: estado.tick, objetoId: o.objetoId, forma: o.ref ?? '', x: o.x, y: o.y, porId });
   const saque = saqueDe(ctx, estado.faseId, o.objetoId);
   const d = ctx.balance.drops;

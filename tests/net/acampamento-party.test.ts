@@ -141,6 +141,42 @@ describe('acampamento da party', () => {
     expect(s.estado.objetos.some(o => o.tipo === 'item' && o.itemId === 'erva_lunar' && o.valor === 2)).toBe(true);
   });
 
+  it('envia baú e mochila em uma cobrança e recusa remessas incompletas ou repetidas', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dono = entrar('u1', 'Dona', 'pers-dona');
+    acampar(dono, 0);
+    dono.interagir(obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa'));
+    const bolsa = obter(dono.e().bolsa, 'bolsa');
+    const bau = obter(dono.f.acampamento, 'acampamento').caixa;
+    const madeira = { invId: 'igual', itemId: 'lenha', ref: null, qtd: 4 };
+    const pocao = { invId: 'igual', itemId: 'pocao_vida', ref: null, qtd: 2 };
+    bau.itens.push(madeira);
+    bolsa.mochila.push(pocao);
+    const itens = [{ ...madeira, origem: 'bau' as const }, { ...pocao, origem: 'mochila' as const }];
+    bolsa.ouro = 159;
+    dono.acao({ a: 'remessa', itens });
+    expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'sem_ouro' });
+    bolsa.ouro = 200;
+    dono.acao({ a: 'remessa', itens: [obter(itens[0], 'madeira'), obter(itens[0], 'madeira')] });
+    expect(bolsa.ouro).toBe(200);
+    const slots = s.ctx.balance.mundo.banco.mochilas * s.ctx.balance.inventario.capacidade;
+    dono.f.banco.itens = Array.from({ length: slots - 1 }, (_, i) => ({ ...pocao, itemId: 'pedra', invId: 'b' + String(i) }));
+    dono.acao({ a: 'remessa', itens });
+    expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'banco_cheio' });
+    expect(bau.itens).toContainEqual(madeira);
+    expect(bolsa.mochila).toContainEqual(pocao);
+    expect(bolsa.ouro).toBe(200);
+    dono.f.banco.itens = [];
+    dono.acao({ a: 'remessa', itens });
+    dono.acao({ a: 'remessa', itens });
+    expect(bolsa.ouro).toBe(40);
+    expect(dono.f.banco.itens).toMatchObject([{ itemId: 'lenha', qtd: 4 }, { itemId: 'pocao_vida', qtd: 2 }]);
+    expect(bau.itens).not.toContainEqual(madeira);
+    expect(bolsa.mochila).not.toContainEqual(pocao);
+    expect(dono.avisos()).toContainEqual({ tipo: 'remessaConcluida' });
+    expect(s.estado.objetos.some(o => o.itemId === 'mensageiro_banco')).toBe(true);
+  });
+
   it('o Pergaminho do entregador leva ao banco o que foi marcado, com o lobo só para quem usa e a cidade aberta', () => {
     const { s, entrar, rodar, acampar, doAcampamento } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona'), outro = entrar('u2', 'Outro', 'pers-outro');

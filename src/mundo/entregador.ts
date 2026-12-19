@@ -17,6 +17,39 @@ import { chaveDoDono } from './objetos-mundo';
 import type { FichaDoMundo } from './ficha-mundo';
 import { gastarMaterial } from './selos';
 
+import type { ItemDaRemessa } from './acoes';
+
+export const taxaDaRemessa = (quantidade: number): number => 100 + 10 * quantidade;
+
+export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaRemessa[]): MotivoDoMundo | null {
+  const { ficha, ctx, bolsa, a } = p;
+  const bau = p.compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  const banco = { ouro: ficha.banco.ouro, itens: ficha.banco.itens.map(i => ({ ...i })) };
+  const selecionadas = new Set<ItemNaMochila>();
+  const doBau: ItemNaMochila[] = [];
+  let quantidade = 0;
+  if (!itens.length) return 'sem_item';
+  for (const pedido of itens) {
+    const lista = pedido.origem === 'bau' ? bau.itens : bolsa.mochila;
+    const pilha = lista.find(i => i.invId === pedido.invId);
+    if (!pilha || selecionadas.has(pilha) || pilha.itemId !== pedido.itemId || pilha.ref !== pedido.ref || pilha.qtd !== pedido.qtd) return 'sem_item';
+    const item = ctx.conteudo.itens.get(pilha.itemId);
+    if (!item || !guardarDropNoBanco(banco, item, pilha.ref, pilha.qtd, slotsDoBanco(ctx.balance), ctx.balance.inventario.pilhaMax)) return 'banco_cheio';
+    selecionadas.add(pilha);
+    quantidade += pilha.qtd;
+    if (pedido.origem === 'bau') doBau.push(pilha);
+  }
+  const taxa = taxaDaRemessa(quantidade);
+  if (bolsa.ouro < taxa) return 'sem_ouro';
+  bolsa.ouro -= taxa;
+  ficha.banco.itens = banco.itens;
+  bau.itens = bau.itens.filter(i => !selecionadas.has(i));
+  bolsa.mochila = bolsa.mochila.filter(i => !selecionadas.has(i));
+  if (p.compartilhada && a.compartilhado) for (const i of doBau) registrarSaida(a.compartilhado, chaveDoDono(p.e), i, i.qtd);
+  chamarLobo(p.estado, ctx, p.e, true);
+  return null;
+}
+
 export const ITEM_ENTREGADOR = 'pergaminho_entregador';
 export const idDoLobo = (entidadeId: string): string => `entregador-${entidadeId}`;
 
@@ -58,10 +91,10 @@ export function enviarPeloEntregador(p: EnvioPeloEntregador, invIds: readonly st
 }
 
 /** O lobo aparece ao lado do dono (`ref`), de `abertoTick` a `valor` (o tick em que some). */
-function chamarLobo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade): void {
+function chamarLobo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, portal = false): void {
   const id = idDoLobo(e.id);
   estado.objetos = estado.objetos.filter((o) => o.objetoId !== id);
-  estado.objetos.push(novoObjeto(id, 'lobo_entregador', e.x, e.y, { ref: e.id, abertoTick: estado.tick, valor: estado.tick + ticksDe(ctx.balance.mundo.entregador.duracaoMs) }));
+  estado.objetos.push(novoObjeto(id, 'lobo_entregador', e.x, e.y, { ref: e.id, ...(portal && { itemId: 'mensageiro_banco' }), abertoTick: estado.tick, valor: estado.tick + ticksDe(ctx.balance.mundo.entregador.duracaoMs) }));
 }
 
 /** Tira os lobos que já partiram. */

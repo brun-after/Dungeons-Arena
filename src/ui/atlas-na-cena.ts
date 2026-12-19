@@ -25,6 +25,7 @@ const MARGEM_CELULAS = 48;
 type Vista = readonly [number, number, number, number];
 
 export interface MeiosDoAtlasNaCena {
+  fontesOcultas?: import('../render/fontes-ocultas').FontesOcultas | undefined;
   palco: Palco;
   projecao: () => Projecao;
   balance: Balance;
@@ -126,7 +127,7 @@ export function desenhoDoAtlas(atlas: AtlasDoCliente, acompanharParty: DesenhoDo
             if (ultimaEtapa === agoraMs || !perto(r, vista, MARGEM_CELULAS)) continue;
             if (!camada) {
               // Uma por quadro: montar as paredes, as fachadas e os enfeites de uma região leva dezenas de ms.
-              camadas.set(r.regiaoId, criarCamadaDaRegiao({ palco: m.palco, projecao: m.projecao(), balance: m.balance, escalaSolo: m.escalaSolo(), pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }, r.ctx.fase, temaDaFase(r.ctx), r.area.x, r.area.y));
+              camadas.set(r.regiaoId, criarCamadaDaRegiao({ fontesOcultas: m.fontesOcultas, palco: m.palco, projecao: m.projecao(), balance: m.balance, escalaSolo: m.escalaSolo(), pintor: m.pintor, modelos3d: m.modelos3d, quebraveis: m.quebraveis, ...(m.camuflagem && { camuflagem: m.camuflagem }), ...(m.mundo3d && { mundo3d: true }) }, r.ctx.fase, temaDaFase(r.ctx), r.area.x, r.area.y));
               ultimaEtapa = agoraMs;
             } else if (camada.avancar()) ultimaEtapa = agoraMs;
           }

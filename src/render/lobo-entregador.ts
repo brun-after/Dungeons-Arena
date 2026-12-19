@@ -21,6 +21,26 @@ const SENTADO_MS = 1300;
 export function desenharLoboEntregador(g: Graphics, o: ObjetoNoMundo, cx: number, cy: number, tick: number, tMs: number): void {
   const total = Math.max(1, msDe(o.valor - o.abertoTick));
   const t = Math.max(0, msDe(tick - o.abertoTick));
+  if (o.itemId === 'mensageiro_banco') {
+    const u = Math.min(1, t / total);
+    const portal = Math.max(0, Math.min(1, u / 0.12, (1 - u) / 0.14));
+    if (portal > 0) {
+      g.ellipse(cx + 62, cy - 34, 12 * portal, 23 * portal).fill(0x34224e).stroke({ color: 0xae88ff, width: 3 * portal });
+      g.ellipse(cx + 62, cy - 34, 8 * portal, 19 * portal).stroke({ color: 0x73daff, width: portal });
+    }
+    if (u < 0.12 || u >= 0.87) return;
+    const distancia = Math.max(0, 1 - (u - 0.12) / 0.35, (u - 0.62) / 0.25);
+    const x = cx + 8 + 54 * distancia, y = cy - 13 * distancia;
+    const passo = (u < 0.47 || u > 0.62) ? Math.sin(tMs / (u > 0.62 ? 52 : 90)) : 0;
+    const tronco = y - 14 - Math.abs(passo) * 2;
+    g.moveTo(x - 3, tronco).lineTo(x - 4 + passo * 6, y).moveTo(x + 3, tronco).lineTo(x + 4 - passo * 6, y).stroke({ width: 4, color: 0x433546 });
+    g.roundRect(x - 6, tronco - 14, 12, 17, 4).fill(0x428b89);
+    g.circle(x, tronco - 19, 6).fill(0xdaaa83);
+    g.roundRect(x - 16, tronco - 20, 16, 23, 5).fill(COURO).stroke({ width: 2, color: COURO_ESCURO });
+    g.roundRect(x - 18, tronco - 24, 20, 7, 3).fill(0xc4a375);
+    g.rect(x - 10, tronco - 14, 4, 5).fill(FIVELA);
+    return;
+  }
   const correndo = t > SENTADO_MS;
   const corrida = correndo ? t - SENTADO_MS : 0;
   // Sai para o alto e à direita (para longe da câmera), cada vez mais rápido.

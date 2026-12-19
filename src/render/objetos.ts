@@ -33,7 +33,7 @@ import { desenharDecoracao } from './decoracao';
 import { paletaDe } from './terreno';
 import { texturaDoIcone } from './icones-textura';
 import { texturaDoLoot } from './icone-do-chao';
-import { chama, desenharObjetoDoMundo, desenharVendedor, desenharVendedorDeLoja } from './objetos-mundo';
+import { chama, esfera, desenharObjetoDoMundo, desenharVendedor, desenharVendedorDeLoja } from './objetos-mundo';
 import { aplicarLuzDoMundo, chamaDaLuz, ehLuzDoMundo } from './luzes-do-mundo';
 import type { ObjetosPreRenderizados } from './objetos-3d';
 import type { AtlasDePersonagens } from './personagens-3d';
@@ -42,6 +42,7 @@ import { varianteEmPassos, type PintorDeDesenhos } from './pintura';
 import { desenharAviso, desenharBalcao, desenharMochila, direcaoDoPasso, figuraDoNpc, type FiguraDeNpc } from './npcs-mundo';
 import { desenharCirculoDeRetorno, progressoDoCirculo } from './circulo-retorno';
 import { BALANCE_PADRAO } from '../core/contexto';
+import { FragmentosDoCenario } from './fragmentos-do-cenario';
 import { ticksDe } from '../core/tempo';
 import { brilhoDoOrbeXp } from '../progression/orbe-xp';
 import { LuzesDeXp } from './orbe-xp';
@@ -50,15 +51,6 @@ const COR_ORBE: Readonly<Record<'orbe_hp' | 'orbe_recurso', number>> = {
   orbe_hp: 0x2ecc71,
   orbe_recurso: 0x5dade2,
 };
-
-/** Marco 31 (D-130): o orbe com volume: a sombra na borda de baixo, o corpo, a luz de cima e o reflexo. */
-function esfera(g: Graphics, cx: number, cy: number, r: number, cor: number): void {
-  const escuro = (c: number, k: number) => (Math.round(((c >> 16) & 0xff) * k) << 16) | (Math.round(((c >> 8) & 0xff) * k) << 8) | Math.round((c & 0xff) * k);
-  g.circle(cx, cy, r).fill(escuro(cor, 0.45));
-  g.circle(cx - r * 0.12, cy - r * 0.14, r * 0.82).fill(escuro(cor, 0.8));
-  g.circle(cx - r * 0.25, cy - r * 0.3, r * 0.5).fill(cor);
-  g.circle(cx - r * 0.38, cy - r * 0.42, r * 0.2).fill({ color: 0xffffff, alpha: 0.75 });
-}
 
 /** Cores de raridade da §2.10. */
 export const COR_RARIDADE: Readonly<Record<Raridade, number>> = {
@@ -77,6 +69,7 @@ const EM_PE: ReadonlySet<TipoObjeto> = new Set<TipoObjeto>(['bau', 'loja', 'ouro
 /** Onde desenhar os objetos altos no isométrico. */
 export interface OpcoesEmPe {
   portais3d?: boolean;
+  emCamera?: (x: number, y: number) => boolean;
   camada: Container;
   projecao: () => Projecao;
 }
@@ -100,6 +93,7 @@ export class CamadaObjetos {
   /** Marco 38 (D-142): onde a figura do NPC está desenhada (o errante desliza entre as células) e para onde olha. */
   private readonly posicoesDeFigura = new Map<string, { x: number; y: number; direcao: number }>();
   /** O nível do jogador local neste quadro (o brilho da luz de XP é pela fração do nível dele). */
+  readonly fragmentos = new FragmentosDoCenario();
   private nivelLocal = 1;
   private tMs = 0;
   /** D-184: as luzes de XP, sprites de luz pura (render/orbe-xp.ts). */
@@ -445,13 +439,14 @@ export class CamadaObjetos {
       const p = centroNoChao(proj, golpe.x, golpe.y);
       if (naVista(p.x, p.y)) auraRunica(g, p.x, p.y, 1, undefined, 1 - (estado.tick - golpe.tick) / 20, tempo, iso);
     }
+    this.fragmentos.atualizar(estado.tick);
     const vistos = new Set<string>();
     const local = estado.entidades.find(e => e.id === this.idLocal);
     this.nivelLocal = local?.nivel ?? 1;
     this.tMs = movimentoReduzido ? 0 : agoraMs;
     for (const o of estado.objetos) {
       if (this.emPe?.portais3d && (o.tipo === 'portal_temporario' || o.tipo === 'pedra_portal')) continue;
-      if (o.ref === 'fonte_natural') continue;
+
       const cx = (o.x + 0.5) * CELULA_PX;
       const cy = (o.y + 0.5) * CELULA_PX;
       // D-184: a luz de XP de outro jogador não aparece (some como se estivesse fora da vista).
@@ -459,6 +454,12 @@ export class CamadaObjetos {
       this.mostrarProprios(o.objetoId, visivel);
       if (!visivel) {
         vistos.add(o.objetoId);
+        continue;
+      }
+      if ((o.tipo === 'coleta' || o.tipo === 'quebravel') && o.abertoTick) {
+        this.mostrarProprios(o.objetoId, false);
+        vistos.add(o.objetoId);
+        if (!movimentoReduzido) this.fragmentos.desenhar(g, o, estado.tick, proj, this.emPe?.emCamera);
         continue;
       }
       if (o.protecao && fogoAceso(o, estado.tick)) {

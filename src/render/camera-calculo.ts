@@ -3,7 +3,7 @@
 // A câmera guarda o canto superior esquerdo visível, em mundo, como float; arredonda só no desenho.
 
 export const CELULA_PX = 48;
-export const ZOOM_MIN = 0.3;
+export const ZOOM_MIN = 0.375;
 export const ZOOM_MAX = 3;
 export const MARGEM_DESKTOP = 0.2;
 export const MARGEM_TOQUE = 0.3;
@@ -30,7 +30,7 @@ export interface LimitesZoom {
   max: number;
 }
 
-/** O jogo usa 0.3–3; o editor, 0.1–6 (§3.10). */
+/** O jogo usa 0.375–3; o editor, 0.1–6 (§3.10). */
 export const LIMITES_JOGO: LimitesZoom = { min: ZOOM_MIN, max: ZOOM_MAX };
 
 export function limitarZoom(zoom: number, limites: LimitesZoom = LIMITES_JOGO): number {

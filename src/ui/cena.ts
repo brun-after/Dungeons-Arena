@@ -34,6 +34,7 @@ import { detectarToque, mostrarDirecional, sinaisDoNavegador } from '../platafor
 import { lerPreferencias, type Preferencias } from '../plataforma/preferencias';
 import { sincronizarSkin as sincronizarSkinLocal } from './sincronizar-skin';
 import { prepararSessaoDeTela } from '../plataforma/sessao-tela';
+import { FontesOcultas } from '../render/fontes-ocultas';
 import { Camera } from '../render/camera';
 import { criarProjecao, longeDaVista } from '../render/projecao';
 import { relevoDaFase } from '../render/relevo-tela';
@@ -93,7 +94,6 @@ import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
 import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
 import { classeDaHabilidade } from './runa-dom';
-import { presetDaQuebra } from '../render/presets-mundo';
 
 const LEITURA_FAIXA_MS = 1000;
 
@@ -247,7 +247,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   // Marco 32 (31/10/2026, D-131): os personagens pré-renderizados (cada atlas carrega quando o modelo aparece).
   const personagens = o.tileset ? null : new AtlasDePersonagens();
   if (com3d) await proximaEtapa();
-  const c3d = com3d ? montarCena3dNoJogo({ host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null;
+  const fontesOcultas = new FontesOcultas();
+  const c3d = com3d ? montarCena3dNoJogo({ fontesOcultas, host, palco, camera, ctx, atlas: o.atlas ?? null, escalaSolo: ap.qualidade().soloEscala, resolucao: ap.resolucao3d, escuroInicial: ap.escuro(), sombras: ap.qualidade().luz }) : null;
   const faseDoChao = o.atlas?.faseVazia ?? fase;
   const solo: SoloDoTerreno | null = c3d || o.tileset ? null : soloDaFase(faseDoChao, temaDaFase(ctx), ctx.balance.visual, ap.qualidade().soloEscala, pintor);
   if (solo) await solo.texturas;
@@ -284,7 +285,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     palco.chao,
     (id) => ctx.conteudo.itens.get(id)?.raridade,
     ticksDe(ctx.balance.economia.bauCongelaMs),
-    { camada: palco.entidades, projecao, portais3d: !!c3d },
+    { camada: palco.entidades, projecao, emCamera: (x, y) => camera.emCamera(x, y), portais3d: !!c3d },
     (id) => ctx.conteudo.itens.get(id)?.icone,
     temaDaFase(ctx)?.paleta ?? null,
     pintor,
@@ -293,9 +294,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ref => [...ctx.conteudo.reinos.values()].flatMap(r => r.regioes).flatMap(r => r.estruturas).find(e => e.id === ref)?.nome,
     idLocal, (id) => { const i = ctx.conteudo.itens.get(id); return i ? iconeDoItem(i.icone, i) : undefined; },
   );
-  bus.on('quebrou', (ev) => {
-    ap.particulas.emitir(presetDaQuebra(ev.forma), ev.x, ev.y, 0x9ad8ff);
-  });
+  bus.on('quebrou', ev => { objetos.fragmentos.testemunhar(ev.objetoId, ev.tick, camera.emCamera(ev.x, ev.y)); });
   const fluxo = new CamadaFluxo(palco.chao, () => ap.particulas.limite > 0, () => ticksDe(ctx.balance.armadilhas.desarmeMs), () => ticksDe(ctx.balance.portas.esperaMs), { camada: palco.entidades, projecao }, (chave) => resolverHabilidade(ctx, chave), (dono) => donoHostil(o.estado(), ctx, jogador(), dono));
   bus.on('armadilhaDisparou', (ev) => {
     if (armadilhaDoBestiario(ev.habilidadeId)) return;
@@ -310,7 +309,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     modelos: o.tileset ? null : modelos3d,
   });
   const numeros = new CamadaNumeros(palco.efeitos, ap.movimentoReduzido, projecao);
-  visao = montarVisao({
+  visao = montarVisao({ fontesOcultas,
     palco,
     camera,
     fase: o.atlas?.faseVazia ?? fase,
@@ -710,6 +709,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       if (grupo) enquadrarGrupoParty(camera, grupo, palco.largura(), palco.altura(), zoomAntesParty ?? camera.zoom, q.posicao);
       ap.aplicarCamera(q.agoraMs);
       const vista = camera.retanguloVisivel(palco.altura()); vistaAtual = vista;
+      fontesOcultas.atualizar(estado);
       terreno?.atualizarVisibilidade(...vista);
       mundo.desenhar(vista, j ? posicaoVisual : null, q.agoraMs, dtMs, reduzido);
       terreno?.animar(q.agoraMs, reduzido);
@@ -772,7 +772,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     });
   };
   marcarModais();
-  const mundo: CenaDoMundo = criarCenaDoMundo({ palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d, avisoZoom: { ui, ctx, estado: o.estado, idLocal } });
+  const mundo: CenaDoMundo = criarCenaDoMundo({ fontesOcultas, palco, camera, terreno, atlas: o.atlas ?? null, quebraveis, camuflagem: ctx.balance.mundo.noite.camuflagem, balance: ctx.balance, escalaSolo: () => ap.qualidade().soloEscala, pintor: o.tileset ? null : pintor, modelos3d: o.tileset ? null : modelos3d, jogador, teclas: () => teclado.mantidas(), mundo3d: !!c3d, avisoZoom: { ui, ctx, estado: o.estado, idLocal } });
   if (c3d) { const chao2d = mundo.chaoPronto; mundo.chaoPronto = () => chao2d() && c3d.cena.pronto(); } // D-221: a cena nova aparece com o chão 3D
   return {
     bus, hud, quadro,

@@ -59,6 +59,7 @@ type Bioma = keyof typeof CENARIO.arvores;
 const ehBioma = (b: string | undefined): b is Bioma => b !== undefined && Object.hasOwn(CENARIO.arvores, b);
 
 export interface ItemDoCenario {
+  natural?: boolean;
   nome: NomeCenario;
   /** Posição em células (o centro da célula é o inteiro). */
   x: number;
@@ -89,7 +90,7 @@ export function itensDoCenario(fase: Fase, pecas: readonly PecaDoCenario[] = [])
   const por = (serie: string | undefined, x: number, y: number, s: number, jitter: number, escala: [number, number]) => {
     const nome = serie ? escolher(VARIANTES.get(serie) ?? [], hash(x, y, s + 1)) : undefined;
     if (!nome) return;
-    itens.push({ nome, x: x + (hash(x, y, s + 2) - 0.5) * jitter, y: y + (hash(x, y, s + 3) - 0.5) * jitter, escala: escala[0] + hash(x, y, s + 4) * (escala[1] - escala[0]) });
+    itens.push({ nome, natural: true, x: x + (hash(x, y, s + 2) - 0.5) * jitter, y: y + (hash(x, y, s + 3) - 0.5) * jitter, escala: escala[0] + hash(x, y, s + 4) * (escala[1] - escala[0]) });
   };
   if (obst) {
     for (let y = 0; y < fase.altura; y++) {
@@ -136,7 +137,7 @@ export interface CenarioIso {
   destruir: () => void;
 }
 
-export function criarCenarioIso(camada: Container, chao: Container, fase: Fase, p: Projecao, pecas: readonly PecaDoCenario[] = [], camuflagem?: RegrasDaCamuflagem): CenarioIso | null {
+export function criarCenarioIso(camada: Container, chao: Container, fase: Fase, p: Projecao, pecas: readonly PecaDoCenario[] = [], camuflagem?: RegrasDaCamuflagem, ocultas?: import('./fontes-ocultas').FontesOcultas, dx = 0, dy = 0): CenarioIso | null {
   const itens = itensDoCenario(fase, pecas);
   if (itens.length === 0) return null;
   const porLinha = Math.ceil(fase.largura / BLOCO);
@@ -149,6 +150,7 @@ export function criarCenarioIso(camada: Container, chao: Container, fase: Fase, 
     b.itens.push(it);
     blocos.set(k, b);
   }
+  const revisoes = new WeakMap<Sprite[], number>();
   const texturas = new Map<NomeCenario, Texture>();
   let destruido = false;
   const pedidas = new Set<NomeCenario>();
@@ -248,6 +250,16 @@ export function criarCenarioIso(camada: Container, chao: Container, fase: Fase, 
         const perto = (folga: number) => bx + lado > x0 - folga && bx < x1 + folga && by + lado > y0 - folga && by < y1 + folga;
         if (!b.sprites && perto(m)) montar(b);
         else if (b.sprites && !perto(m * 3)) soltar(b);
+        if (ocultas && b.sprites && revisoes.get(b.sprites) !== ocultas.revisao) {
+          revisoes.set(b.sprites, ocultas.revisao);
+          b.itens.forEach((it, i) => {
+            if (!it.natural) return;
+            const mostrar = !ocultas.em(it.x + dx, it.y + dy);
+            const corpo = b.sprites?.[2 * i], sombra = b.sprites?.[2 * i + 1];
+            if (corpo) corpo.renderable = mostrar;
+            if (sombra) sombra.renderable = mostrar;
+          });
+        }
       }
       esmaecer(jogador, dtMs);
     },

@@ -12,7 +12,7 @@ import { svgDoIcone } from '../data/icones';
 import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
-import { ITEM_ENTREGADOR } from '../mundo/entregador';
+import { ITEM_ENTREGADOR, taxaDaRemessa } from '../mundo/entregador';
 import { tornarArrastavel } from './arrasto-cofre';
 import { iconeDoItem } from './icones';
 import { botao, campoNumero, comChave, paragrafo, seletorDeQuantidade, subtitulo } from './mundo-dialogos';
@@ -34,6 +34,7 @@ export interface OpcoesDoCofre {
 export interface EstadoDoCofre {
   escolhido: { lado: Lado; invId: string } | null;
   entrega: Set<string> | null;
+  paga?: boolean;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto?: string): HTMLElementTagNameMap[K] => {
@@ -69,9 +70,17 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
   if (!escolhido) estado.escolhido = null;
   // D-217: o modo de entrega só vale no baú e com o pergaminho; as marcas de pilhas que saíram caem.
   const pergaminhos = mochila.reduce((n, i) => n + (i.itemId === ITEM_ENTREGADOR ? i.qtd : 0), 0);
-  if (!a.caixa || pergaminhos === 0) estado.entrega = null;
+  if (!a.caixa || (!estado.paga && pergaminhos === 0)) estado.entrega = null;
   const entrega = estado.entrega;
-  if (entrega) for (const id of entrega) if (!a.itens.some((i) => i.invId === id)) entrega.delete(id);
+  const opcoes = [
+    ...a.itens.map(i => ({ ...i, origem: 'bau' as const })),
+    ...mochila.map(i => ({ ...i, origem: 'mochila' as const })),
+  ];
+  const chave = (lado: Lado, id: string) => estado.paga ? lado + '/' + id : id;
+  if (entrega && estado.paga) for (const id of entrega) {
+    if (!opcoes.some(i => chave(i.origem, i.invId) === id)) entrega.delete(id);
+  }
+  if (entrega && !estado.paga) for (const id of entrega) if (!a.itens.some((i) => i.invId === id)) entrega.delete(id);
 
   // Marco 44 (D-178): a caixa do acampamento traz o título, a defesa e a manutenção por cima.
   if (a.titulo) corpo.append(subtitulo(a.titulo));
@@ -85,12 +94,12 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
 
   const casa = (lado: Lado, i: ItemNaMochila): HTMLElement => {
     const item = itemDe(i.itemId);
-    const naEntrega = !!entrega && lado === 'bau';
-    const marcado = naEntrega ? entrega.has(i.invId) : estado.escolhido?.lado === lado && estado.escolhido.invId === i.invId;
+    const naEntrega = !!entrega && (estado.paga || lado === 'bau');
+    const marcado = naEntrega ? entrega.has(chave(lado, i.invId)) : estado.escolhido?.lado === lado && estado.escolhido.invId === i.invId;
     const b = comChave(botao('', () => {
       if (naEntrega) {
-        if (marcado) entrega.delete(i.invId);
-        else entrega.add(i.invId);
+        if (marcado) entrega.delete(chave(lado, i.invId));
+        else entrega.add(chave(lado, i.invId));
       } else estado.escolhido = marcado ? null : { lado, invId: i.invId };
       redesenhar();
     }, false, `item-mochila-troca casa-cofre${marcado ? (naEntrega ? ' posto entrega' : ' posto') : ''}`), `${lado}-${i.invId}`);
@@ -100,7 +109,7 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
     b.append(iconeDoItem(item?.icone ?? i.itemId, item));
     if (i.qtd > 1) b.append(el('span', 'qtd-casa', `×${String(i.qtd)}`));
     if (!naEntrega) tornarArrastavel({ el: b, lado, soltar: () => { mover(lado, i, i.qtd); } }, colunaDe);
-    b.title = t(lado === 'bau' ? 'mundo.cofre.dicaTirar' : 'mundo.cofre.dicaGuardar', { nome: nome(i) });
+    b.title = naEntrega ? nome(i) : t(lado === 'bau' ? 'mundo.cofre.dicaTirar' : 'mundo.cofre.dicaGuardar', { nome: nome(i) });
     b.setAttribute('aria-label', b.title);
     b.setAttribute('aria-pressed', String(marcado));
     return b;
@@ -145,9 +154,25 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
   const seta = el('div', 'seta-troca', '');
   seta.innerHTML = svgDoIcone('troca', '#c39356', 28);
   grade.append(bau, seta, sua);
-  if (entrega) corpo.append(grade, barraDaEntrega(entrega, a, o, redesenhar, () => { estado.entrega = null; }));
+  if (entrega && estado.paga) {
+    const itens = opcoes.filter(i => entrega.has(chave(i.origem, i.invId)));
+    const qtd = itens.reduce((n, i) => n + i.qtd, 0);
+    const taxa = taxaDaRemessa(qtd);
+    const barra = el('div', 'barra-cofre barra-entrega');
+    const fechar = () => { estado.entrega = null; estado.paga = false; redesenhar(); };
+    barra.append(el('span', 'nome-cofre', qtd ? `${qtd} item(ns) · ${taxa} de ouro` : 'Marque as pilhas do baú e da mochila. Taxa de 100 de ouro + 10 por unidade.'),
+      botao('Confirmar envio', () => { o.enviar({ a: 'remessa', itens }); fechar(); }, !qtd || o.ouro() < taxa, 'botao-menu'),
+      botao('Cancelar', fechar, false, 'botao-cabecalho'));
+    corpo.append(grade, barra);
+  } else if (entrega) corpo.append(grade, barraDaEntrega(entrega, a, o, redesenhar, () => { estado.entrega = null; }));
   else corpo.append(grade, barraDoEscolhido(escolhido, estado.escolhido?.lado, nome, itemDe, mover));
-  if (a.caixa && pergaminhos > 0 && !entrega) corpo.append(chamadaDoEntregador(pergaminhos, o, () => { estado.entrega = new Set(); estado.escolhido = null; redesenhar(); }));
+  if (a.caixa && !entrega) corpo.append(botao('Enviar ao banco', () => {
+    estado.paga = true;
+    estado.entrega = new Set();
+    estado.escolhido = null;
+    redesenhar();
+  }, false, 'botao-cabecalho botao-ouro'));
+  if (a.caixa && pergaminhos > 0 && !entrega) corpo.append(chamadaDoEntregador(pergaminhos, o, () => { estado.paga = false; estado.entrega = new Set(); estado.escolhido = null; redesenhar(); }));
 }
 
 /** D-217: o botão que liga o modo de entrega (com a cidade fechada, só diz por que não dá). */

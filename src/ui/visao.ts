@@ -24,6 +24,7 @@ import type { Fase } from '../world/fase';
 import type { Tema } from '../world/temas';
 
 export interface OpcoesVisao {
+  fontesOcultas?: import('../render/fontes-ocultas').FontesOcultas | undefined;
   palco: Palco;
   camera: Camera;
   fase: Fase;
@@ -99,7 +100,7 @@ export function montarVisao(o: OpcoesVisao): ControleVisao {
     // Marco 29 (D-128): as fachadas altas das estruturas do Mundo.
     estruturas = no2d ? criarEstruturasIso(palco.entidades, fase, p, pedra) : null;
     enfeites = iso ? criarDecoracaoIso(palco.entidades, fase, o.tema ?? null, p, o.quebraveis, o.pintor ?? null, o.modelos3d ?? null, o.mundo3d) : null;
-    cenario = no2d ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, enfeites?.pecas ?? [], o.camuflagem) : null;
+    cenario = no2d ? criarCenarioIso(palco.entidades, palco.terreno, fase, p, enfeites?.pecas ?? [], o.camuflagem, o.fontesOcultas) : null;
     o.terreno?.definirVisao(iso);
     document.body.dataset.visao = p.visao;
   };

@@ -80,6 +80,7 @@ export interface Regioes3d {
 }
 
 export interface MeiosDasRegioes {
+  fontesOcultas?: import('../fontes-ocultas').FontesOcultas | undefined;
   balance: Balance;
   escalaSolo: number;
   sombras: boolean;
@@ -119,7 +120,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
         const decoracao = decoracaoDoTema(f.fase, f.tema, m.quebraveis);
         r.itens = itensDoCenario(f.fase, decoracao.pecas);
         r.altas = null;
-        r.cenario = criarCenario3d(grupo, f.fase, chao.altura, m.sombras, r.itens, modelos);
+        r.cenario = criarCenario3d(grupo, f.fase, chao.altura, m.sombras, r.itens, modelos, m.fontesOcultas, f.x, f.y);
         for (const l of r.cenario?.luzes ?? []) r.luzes.push({ ...l, x: l.x + f.x, y: l.y + f.y, raio: m.raioTocha });
         r.etapas.push(() => { r.enfeites = criarEnfeites3d(grupo, decoracao.enfeites, f.tema, chao.altura); });
       },

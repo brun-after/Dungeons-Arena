@@ -39,8 +39,8 @@ describe('limites e conversões', () => {
     expect(limitarEixo(300, 600, 1000)).toBe(-200);
   });
 
-  it('zoom fica entre 0.3 e 3.0 e SZ = round(48 × zoom)', () => {
-    expect(limitarZoom(0.1)).toBe(0.3);
+  it('zoom fica entre 0.375 e 3.0 e SZ = round(48 × zoom)', () => {
+    expect(limitarZoom(0.1)).toBe(0.375);
     expect(limitarZoom(5)).toBe(3);
     expect(tamanhoCelulaTela(1.1)).toBe(53);
   });
