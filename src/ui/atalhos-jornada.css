@@ -32,6 +32,8 @@
 dialog.modal.mochila[data-pagina="itens"] .inventario-paineis { display:block; overflow:auto }
 dialog.modal.mochila[data-pagina="itens"] .bolsa-rolavel { overflow:visible }
 dialog.modal.mochila[data-pagina="itens"] .bolsa-rolavel .linha-item > :is(.conteudo-item,.linha-toque) { flex:1 1 220px }
+.mochila .soltar-item { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto }
+dialog.modal.mochila[data-pagina] .soltar-item .botao-cabecalho { color:var(--ouro-claro); margin:0 }
 .busca-item { min-width:0; border:1px solid var(--borda-menu); color:#f5f6f0; padding:.5em .8em; border-radius:8px; background:#102025; font:inherit }
 .busca-item::placeholder { color:#bdc9c5 }
 .estudo-item,.valor-previsto { display:block; color:var(--menta); font-weight:600 }

@@ -350,17 +350,19 @@ export function criarMochila(o: OpcoesMochila): Mochila {
         grupo.append(b);
       }
       li.append(grupo);
-      if (ctx.modo.objetosDeFase) {
-        const soltar = (qtd: number) => { emitir({ t: 'soltarItem', invId: ordem.invId, qtd }); };
-        const b = botao(t('mochila.soltar'), `soltar-${ordem.invId}`, () => { soltar(1); });
-        b.setAttribute('aria-label', `${t('mochila.soltar')}: ${opcoes.rotulo}`);
-        li.append(b);
-        if (opcoes.qtd > 1) {
-          const pilha = botao(t('mochila.soltarPilha'), `soltar-pilha-${ordem.invId}`, () => { soltar(opcoes.qtd); });
-          pilha.setAttribute('aria-label', `${t('mochila.soltarPilha')}: ${opcoes.rotulo}`);
-          li.append(pilha);
-        }
-      }
+    }
+    // Só entradas da mochila têm ordem e invId. Os slots equipados precisam ser desequipados primeiro.
+    if (ordem && ctx.modo.objetosDeFase) {
+      const grupo = el('span', 'soltar-item');
+      const adicionar = (texto: string, chave: string, qtd: number) => {
+        const b = botao(texto, chave, () => { emitir({ t: 'soltarItem', invId: ordem.invId, qtd }); });
+        b.setAttribute('aria-label', `${texto}: ${opcoes.rotulo}`);
+        b.title = t('mochila.dicaSoltar');
+        grupo.append(b);
+      };
+      adicionar(t('mochila.soltar'), `soltar-${ordem.invId}`, 1);
+      if (opcoes.qtd > 1) adicionar(t('mochila.soltarPilha'), `soltar-pilha-${ordem.invId}`, opcoes.qtd);
+      li.append(grupo);
     }
     return li;
   };
@@ -381,7 +383,6 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       el('h3', 'subtitulo-modal', somenteEquip ? 'Equipamentos disponíveis' : t('mochila.itens', { n: bolsa.mochila.length, max: ctx.balance.inventario.capacidade })),
     );
     if (somenteEquip) bolsaPainel.append(el('p','detalhe-item','Compare as peças disponíveis com o que você já usa.'));
-    if (organizar && ctx.modo.objetosDeFase && bolsa.mochila.length > 0) bolsaPainel.append(el('p', 'detalhe-item', t('mochila.dicaSoltar')));
     const lista = el('ul', 'lista-itens');
     if (!somenteEquip && bolsa.estudo) {
       const aviso = el('p','estudo-item', (resolverHabilidade(ctx,bolsa.estudo.id)?.nome ?? 'Habilidade') + ' · ');
@@ -410,10 +411,11 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     });
     if (!lista.childElementCount) bolsaPainel.append(el('p','vazio-modal', somenteEquip ? 'Nenhuma peça na reserva.' : t('mochila.semItens')));
     if (lista.childElementCount || buscaItem) {
-      buscaItens(bolsaPainel,lista,{ equipamento:somenteEquip, soltar:ctx.modo.objetosDeFase, busca:buscaItem, organizar,
+      buscaItens(bolsaPainel,lista,{ equipamento:somenteEquip, busca:buscaItem, organizar,
         filtrar: texto=>{ buscaItem=texto; }, alternar:()=>{ organizar=!organizar; desenhar(); } });
     }
     bolsaPainel.append(lista);
+    if (ctx.modo.objetosDeFase && lista.childElementCount) bolsaPainel.append(el('p', 'detalhe-item', t('mochila.dicaSoltar')));
     if (!somenteEquip) return;
 
     equipamentoPainel.append(el('h3', 'subtitulo-modal', t('mochila.equipado')));
