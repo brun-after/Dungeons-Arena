@@ -39,7 +39,8 @@ import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
 import { RetornosDaSala } from './retorno';
 import type { PortaisTemporarios } from './portais-temporarios';
-import { destinosDaPedra, celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
+import { destinosDosPortais } from './destinos-portais';
+import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
 import { aplicarBagagem, type EstadoQueViaja } from './bagagem';
 import { naPassagem } from '../world/passagem';
 import { abateDeMissao, progredirMissoes, type FatoDeMissao } from './missoes-mundo';
@@ -471,7 +472,7 @@ export class SalaMundo extends SalaDePortais {
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
       this.avisar(s, { tipo: 'salvo', vila: regiao.id });
     } else if (tipo === 'pedra_portal') {
-      const destinos = destinosDaPedra(this.reino, regiao?.id, p.ficha.descobertas, this.ctx.modo.vilasFechadas ?? [], r => this.custoDoPortal(r, e));
+      const destinos = destinosDosPortais(this.reino, regiao?.id, p.ficha.descobertas, this.ctx.modo.vilasFechadas ?? [], r => this.custoDoPortal(r, e));
       const temPergaminho = e.bolsa?.mochila.some((m) => m.itemId === PERGAMINHO_RETORNO) ?? false;
       this.avisar(s, { tipo: 'portais', destinos, livreEm: p.ficha.portalLivreEm, temPergaminho });
     } else if (tipo === 'porta_estrutura' && regiao) {

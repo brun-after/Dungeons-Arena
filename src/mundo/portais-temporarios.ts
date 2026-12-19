@@ -1,7 +1,7 @@
 import { SAIDA_MERCADOR } from './partida-mercador';
 // O Portal temporário do Mundo (09/11/2026, D-143). Quem tem o item marca no mapa um ponto de uma região descoberta e
 // confirma: o portal abre por `duracaoS` (30 s desde 06/12/2026, D-218) entre onde está e o ponto marcado. Ele e os aliados do mesmo grupo
-// atravessam pelas duas pontas (E). Não abre de dentro de dungeons nem para elas.
+// atravessam pelas duas pontas (E). Abre do exterior para outra região ou para a entrada de um interior.
 // - o registro é do processo (o coordenador do servidor guarda um só; as salas das duas pontas leem o mesmo), com o
 //   relógio de parede do servidor, como a recarga do portal das vilas: as pontas podem estar em salas diferentes;
 // - cada sala põe no chão um objeto `portal_temporario` por ponta dela (`ref`: `<id>:<ponta>`), na célula andável mais
@@ -17,7 +17,7 @@ import { passavel } from '../world/fase';
 import { novoObjeto } from '../world/objeto-novo';
 import type { MotivoDoMundo } from './avisos';
 import type { FichaDoMundo } from './ficha-mundo';
-import { lerLugar } from './lugares';
+import { idDoLugar, lerLugar } from './lugares';
 import type { Reino } from './reino';
 
 import { PORTAL_TEMPORARIO } from './objetos-mundo';
@@ -25,6 +25,8 @@ import { PORTAL_TEMPORARIO } from './objetos-mundo';
 export { FRAGMENTO_DE_PORTAL, PORTAL_TEMPORARIO } from './objetos-mundo';
 
 export interface PontaDoPortal {
+  entrada?: boolean;
+  instancia?: string;
   lugar: string;
   x: number;
   y: number;
@@ -88,9 +90,11 @@ export function recusaDoPortal(p: PedidoDePortal): MotivoDoMundo | null {
   const aqui = lerLugar(p.reino, p.lugar);
   const ali = lerLugar(p.reino, p.destino.lugar);
   if (aqui?.tipo !== 'regiao') return 'portal_dungeon';
-  if (ali?.tipo !== 'regiao') return 'destino_invalido';
-  const tamanho = ali.regiao.tamanho ?? p.reino.tamanhoRegiao;
-  if (p.destino.x < 0 || p.destino.y < 0 || p.destino.x >= tamanho || p.destino.y >= tamanho) return 'destino_invalido';
+  if (!ali || ali.tipo === 'mundo' || idDoLugar(ali) !== p.destino.lugar) return 'destino_invalido';
+  if (ali.tipo === 'regiao') {
+    const tamanho = ali.regiao.tamanho ?? p.reino.tamanhoRegiao;
+    if (p.destino.x < 0 || p.destino.y < 0 || p.destino.x >= tamanho || p.destino.y >= tamanho) return 'destino_invalido';
+  } else if (p.destino.x !== 0 || p.destino.y !== 0 || (ali.tipo === 'masmorra' && ali.andar)) return 'destino_invalido';
   if (!p.e.bolsa?.mochila.some((m) => m.itemId === PORTAL_TEMPORARIO && m.qtd > 0)) return 'sem_item';
   return null;
 }
@@ -128,12 +132,14 @@ export function celulaDoPortal(ctx: ContextoSimulacao, c: Celula): Celula {
 }
 
 /** Põe no chão as pontas abertas deste lugar e tira as que fecharam. */
-export function sincronizarPortais(estado: EstadoJogo, ctx: ContextoSimulacao, portais: PortaisTemporarios, lugar: string, agoraMs: number): void {
+export function sincronizarPortais(estado: EstadoJogo, ctx: ContextoSimulacao, portais: PortaisTemporarios, lugar: string, agoraMs: number, instancia?: string): void {
   const queridos = new Map<string, { c: Celula; soPara: { dono: string; grupo: string | null } }>();
   for (const p of portais.ativos(agoraMs)) {
     p.pontas.forEach((ponta, i) => {
       // 06/12/2026 (D-218): a ponta só é vista por quem pode atravessar (quem abriu e o grupo dele).
-      if (ponta.lugar === lugar) queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, ponta), soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
+      if (ponta.lugar !== lugar || ponta.instancia !== instancia) return;
+      const chegada = ponta.entrada ? ctx.fase.spawns[0] ?? ponta : ponta;
+      queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, chegada), soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
     });
   }
   estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || o.ref === SAIDA_MERCADOR || (o.ref !== null && queridos.has(o.ref)));

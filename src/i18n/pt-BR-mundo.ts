@@ -193,7 +193,7 @@ export const textosMundo = {
   'mundo.portalT.titulo': 'Portal temporário',
   'mundo.portalT.semItem': 'Você não tem um Portal temporário. Use três fragmentos na aba Portais da Alquimia ou viaje diretamente com três pelo painel Acampamentos.',
   'mundo.portalT.resumo': 'Como funciona ({n} na mochila)',
-  'mundo.portalT.instrucoes': 'Escolha a região e toque no ponto da outra ponta. Ao confirmar, um portal abre por 30 segundos entre onde você está e esse ponto; só você e o seu grupo o veem e atravessam, com a tecla de interagir. A lápide, se ainda estiver marcada, já vem escolhida. Não abre em dungeons.',
+  'mundo.portalT.instrucoes': 'Escolha uma região e toque no ponto da outra ponta, ou selecione a entrada de um covil ou masmorra. Ao confirmar, um portal abre por 30 segundos entre onde você está e esse ponto; só você e o seu grupo o veem e atravessam, com a tecla de interagir. A lápide, se ainda estiver marcada, já vem escolhida. Não abre em dungeons.',
   'mundo.portalT.regiao': 'Região da outra ponta',
   'mundo.portalT.toque': 'Toque no mapa para marcar a outra ponta.',
   'mundo.portalT.destino': 'Outra ponta: {nome} ({x}, {y})',
