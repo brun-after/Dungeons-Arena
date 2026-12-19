@@ -257,11 +257,13 @@ export class SistemaParticulas {
     try {
       for (let i = 0; i < reserva; i++) {
         const camada = camadas[i % camadas.length]!;
-        camada.addParticle(new Particle({ texture: camada.texture, anchorX: 0.5, anchorY: 0.5 }));
+        const particula = new Particle({ texture: camada.texture, anchorX: 0.5, anchorY: 0.5 });
+        this.livres.push(particula);
+        camada.addParticle(particula);
       }
       renderer.render({ container: this.camada, target: alvo, clear: true });
     } finally {
-      for (const camada of camadas) this.livres.push(...camada.removeParticles());
+      for (const camada of camadas) camada.removeParticles();
       alvo.destroy(true);
     }
   }
