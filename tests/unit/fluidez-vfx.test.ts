@@ -9,6 +9,10 @@ import { criarProjecao } from '../../src/render/projecao';
 import { DiretorVfx } from '../../src/render/vfx/diretor';
 import { prepararEfeitos } from '../../src/render/vfx/preparar';
 
+function ehCamada(c: Container | undefined): c is ParticleContainer {
+  return c instanceof ParticleContainer;
+}
+
 function montar(limite = 600) {
   const stage = new Container();
   const efeitos = stage.addChild(new Container());
@@ -103,9 +107,8 @@ describe('Aquecimento e ritmo dos efeitos', () => {
       direcao: 'cima', abertura: 0, gravidade: 0, escala: [1, 1], alpha: [1, 1], aditivo: false, raio: 0, cor: null };
     p.emitirNaTela([base, { ...base, textura: 'flecha' }], 0, 0, 0);
     const camada = efeitos.getChildByLabel('particulas')?.children[0];
-    if (!(camada instanceof ParticleContainer)) throw new Error('Camada de partículas ausente');
-    const camadaNormal: ParticleContainer = camada;
-    const [fumaca, flecha] = camadaNormal.particleChildren;
+    if (!ehCamada(camada)) throw new Error('Camada de partículas ausente');
+    const [fumaca, flecha] = camada.particleChildren;
     expect(p.atualizar(1000 / 60)).toBe(false);
     expect(fumaca?.y).toBe(0);
     expect(flecha?.y).toBeCloseTo(-1);
