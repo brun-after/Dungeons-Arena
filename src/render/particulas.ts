@@ -11,7 +11,7 @@ import { ehChama } from './vfx/grimorio/pigmentos';
 // contêineres; flipbook (`quadros`), `esticar`, curvas de vida, cores em paradas, turbulência e `aoMorrer`. As peças,
 // fitas e marcas pegam as texturas daqui (`textura`) e emitem em px de tela (`emitirNaTela`).
 
-import { CanvasSource, Container, Graphics, Particle, ParticleContainer, Rectangle, Texture, type Renderer } from 'pixi.js';
+import { CanvasSource, Container, Graphics, Particle, ParticleContainer, Rectangle, RenderTexture, Texture, type Renderer } from 'pixi.js';
 import { CELULA_PX } from './camera-calculo';
 import { centroDaCelula, type Projecao } from './projecao';
 import { PRESETS_PARTICULA, TEXTURAS_PARTICULA, type CurvaVida, type Emissao, type NomePreset, type TexturaParticula } from './presets-particula';
@@ -245,6 +245,27 @@ export class SistemaParticulas {
     if (this.normalRica) this.camada.addChild(this.normalRica);
     this.camada.addChild(this.aditiva);
     if (this.aditivaRica) this.camada.addChild(this.aditivaRica);
+  }
+
+  /** Executado na montagem da cena, depois de aplicar a qualidade inicial. */
+  preparar(renderer: Renderer): void {
+    const reserva = Math.ceil(this.limite / (this.reduzido ? 8 : 4));
+    if (!reserva || this.livres.length || this.vivas.length) return;
+    const camadas = [this.normal, this.aditiva, this.normalRica, this.aditivaRica]
+      .filter((c): c is ParticleContainer => c !== null);
+    const alvo = RenderTexture.create({ width: 2, height: 2 });
+    try {
+      for (let i = 0; i < reserva; i++) {
+        const camada = camadas[i % camadas.length] ?? this.normal;
+        const particula = new Particle({ texture: camada.texture, anchorX: 0.5, anchorY: 0.5 });
+        this.livres.push(particula);
+        camada.addParticle(particula);
+      }
+      renderer.render({ container: this.camada, target: alvo, clear: true });
+    } finally {
+      for (const camada of camadas) camada.removeParticles();
+      alvo.destroy(true);
+    }
   }
 
   /** Quantas estão vivas (para o teto e para o diagnóstico/e2e). */
