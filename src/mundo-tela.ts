@@ -1,6 +1,7 @@
 import { msDe } from './core/tempo';
 import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
+import { formularioDeCriacao } from './ui/mundo-criar-personagem';
 import capaSelecao from './assets/dungeons-portao.webp';
 import { normalizarCodigo } from './input/atalhos';
 import { lerPreferencias } from './plataforma/preferencias';
@@ -259,7 +260,7 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
       // Só renderiza a prévia dos espaços visitados e preserva o nome ao trocar de espaço.
       montar = () => {
         if (!cartao.querySelector('form')) {
-          cartao.append(formularioDeCriacao(slot, (classeId, nome) => {
+          cartao.append(formularioDeCriacao(slot, conteudo.classes, (classeId, nome) => {
             void jogarNoMundo(raiz, servidor, token, { lugar: lugarDaVila(reino.inicio), slot, criar: { classeId, nome } });
           }));
         }
@@ -278,43 +279,6 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
     selecao.append(seletor);
     if (slot === inicial) seletor.click();
   }
-}
-
-function formularioDeCriacao(slot: number, criar: (classeId: string, nome: string) => void): HTMLElement {
-  const form = document.createElement('form');
-  form.className = 'form-mundo';
-  const rotuloNome = document.createElement('label');
-  rotuloNome.textContent = t('mundo.nome');
-  const nome = document.createElement('input');
-  nome.maxLength = 24;
-  nome.id = `mundo-nome-${String(slot)}`;
-  rotuloNome.htmlFor = nome.id;
-  const rotuloClasse = document.createElement('label');
-  rotuloClasse.textContent = t('mundo.classe');
-  const classe = document.createElement('select');
-  classe.id = `mundo-classe-${String(slot)}`;
-  rotuloClasse.htmlFor = classe.id;
-  for (const c of conteudo.classes.values()) {
-    const op = document.createElement('option');
-    op.value = c.id;
-    op.textContent = c.nome;
-    classe.append(op);
-  }
-  const enviar = document.createElement('button');
-  enviar.type = 'submit';
-  enviar.className = 'botao-menu';
-  enviar.textContent = t('mundo.comecar');
-  const previa = document.createElement('div');
-  const atualizarPrevia = () => { previa.replaceChildren(painelPersonagem(classe.value, undefined, { escolherSkin: true })); };
-  classe.addEventListener('change', atualizarPrevia);
-  atualizarPrevia();
-  form.append(previa, rotuloNome, nome, rotuloClasse, classe, enviar);
-  form.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    enviar.disabled = true;
-    criar(classe.value, nome.value);
-  });
-  return form;
 }
 
 /**
