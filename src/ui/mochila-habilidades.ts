@@ -1,3 +1,4 @@
+import { custoDaHabilidade } from '../combat/acao';
 import { tempoDePreparo } from '../combat/preparo';
 import { leituraHabilidade } from './leitura-habilidade';
 import type { VerGolpe } from './treino/janela';
@@ -237,7 +238,7 @@ export function desenharHabilidades(
     const historia = blocoDaHistoria(ctx, j, id, tick);
     if (historia) textos.append(historia);
     const perfil = perfilPara(ctx, j, h);
-    const linhas = descreverHabilidade(h, { preparoMs: tempoDePreparo(ctx, j, h), rankMax, perfilDanoPct: perfil.danoPct });
+    const linhas = descreverHabilidade(h, { mana: custoDaHabilidade(ctx, j, h).custoMana, preparoMs: tempoDePreparo(ctx, j, h), rankMax, perfilDanoPct: perfil.danoPct });
     // Marco 28 (D-127): com o que a skill escala e o efeito atual na ficha.
     if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
     const desc = el('ul', 'descricao-habilidade');

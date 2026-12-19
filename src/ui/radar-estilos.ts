@@ -180,8 +180,8 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
       const detalhes = el('details', 'trilha-subclasse');
       const lider = radar.lider === k;
       const etapas = [
-        [25, 'Despertar', GATILHOS[via.gatilho] + ' → ' + PODERES[via.passiva]],
-        [45, via.recurso, DESCARGAS[disparo(e.id)] + ' → ' + PODERES[via.descarga]],
+        [25, 'Despertar', GATILHOS[via.gatilho] + ' — ' + PODERES[via.passiva]],
+        [45, via.recurso, DESCARGAS[disparo(e.id)] + ' — ' + PODERES[via.descarga]],
         [65, 'Domínio', PODERES[via.dominio]],
         [85, 'Maestria', 'A ultimate ativa a descarga sem gastar cargas. ' + PODERES[via.maestria]],
         [100, 'Ascensão', PODERES[via.ascensao]],
@@ -190,10 +190,10 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
       const proximo = etapas.find(([min]) => grau < min);
       const papel = lider ? 'Principal' : principal?.parceiro === e ? 'Sinergia' : 'Alternativa';
       detalhes.append(el('summary', undefined, papel + ' · ' + String(grau) + '%' +
-        (proximo ? ' → ' + proximo[1] + ' ' + String(proximo[0]) + '%' : ' · Transcendência')));
+        (proximo ? ' · Próximo marco · ' + proximo[1] + ' ' + String(proximo[0]) + '%' : ' · Transcendência')));
       for (const [min, nome, texto] of etapas) {
         const ativa = lider && grau >= min;
-        detalhes.append(el('p', ativa ? 'via-ativa' : 'detalhe-item', (ativa ? '✓ ' : '') + String(min) + '% · ' + nome + ' — ' + texto));
+        detalhes.append(el('p', ativa ? 'via-ativa' : 'detalhe-item', (ativa ? 'Ativo · ' : '') + String(min) + '% · ' + nome + ' — ' + texto));
       }
       li.append(detalhes);
     }

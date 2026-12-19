@@ -50,7 +50,7 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   const n = s && vivo(j) ? cargasAtivas(j, s, tick) : 0;
   const estilo = s && s.grau >= 45 ? s.caminho.recurso + ' ' + String(n) + '/' + String(s.max) : '';
   return { barra, ...(estilo && s && { estilo: { texto: estilo, cheio: n === s.max,
-    dica: s.estilo.nome + ' · ' + GATILHOS[s.caminho.gatilho] + ' → ' + DESCARGAS[disparo(s.estilo.id)] } }), encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: textoDaForma(j, tick) };
+    dica: s.estilo.nome + ' · ' + GATILHOS[s.caminho.gatilho] + ' · Descarga em ' + DESCARGAS[disparo(s.estilo.id)] } }), encarnacao: encarnacaoDe(j), encarnacaoS: Math.ceil(restanteEncarnacaoMs(j, tick) / 1000), forma: textoDaForma(j, tick) };
 }
 
 /** 09/11/2026 (D-143): a contagem de invocações do Necromante, ao lado da vida (null nas outras classes). */

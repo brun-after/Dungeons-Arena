@@ -88,6 +88,7 @@ export function descreverBonus(b: Partial<Passiva> & { duracaoPct?: number; raio
 }
 
 export interface OpcoesDescricao {
+  mana?: number;
   preparoMs?: number;
   rankMax?: number;
   /** Dano e cura já com o perfil (afinidade e passivas), em % extra. */
@@ -122,11 +123,12 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   }
   if (h.perfura) linhas.push(t('desc.perfura'));
   if (h.saltos) linhas.push(t('desc.saltos', { n: h.saltos.quantidade, pct: h.saltos.pct }));
-  const custos = [h.custoRecurso > 0 ? t('desc.custo', { mana: h.custoRecurso }) : '', h.custoVida > 0 ? t('desc.custoVida', { vida: h.custoVida }) : ''].filter((x) => x !== '');
+  const mana = o.mana ?? h.custoRecurso;
+  const custos = [mana > 0 ? t('desc.custo', { mana }) : '', h.custoVida > 0 ? t('desc.custoVida', { vida: h.custoVida }) : ''].filter((x) => x !== '');
   linhas.push(custos.length > 0 ? custos.join(' · ') : t('desc.semCusto'));
   const ritmo = !h.fenomeno && ritmoDoCanal(h, BALANCE_PADRAO.entrega);
   if (ritmo) {
-    const total = h.custoRecurso + (ritmo.quantidade - 1) * ritmo.custo;
+    const total = mana + (ritmo.quantidade - 1) * ritmo.custo;
     linhas.push(`${ritmo.quantidade} pulsos em ${segundos(h.entrega?.duracaoMs ?? 0)} s · +${ritmo.custo} de mana por pulso após o primeiro · ${total} no total antes de descontos.`);
     if (ritmo.partes) linhas.push('Parcelas da rolagem base em % · ' + ritmo.partes.join(' / '));
   }

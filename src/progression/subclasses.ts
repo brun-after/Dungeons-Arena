@@ -9,7 +9,7 @@ export const GATILHOS = {
   apoio: 'lançar uma skill de suporte', defesa: 'receber um golpe na vida ou no escudo',
   basico: 'acertar ataque básico', longe: 'acertar a 4 ou mais células',
   parado: 'acertar sem se mover', presa: 'repetir acerto na mesma presa',
-  alternar: 'alternar habilidades ou ataques diferentes', perto: 'ferir a até 2 células ou receber dano',
+  alternar: 'alternar habilidades ou ataques diferentes', perto: 'com menos de metade da vida, ferir a até 2 células ou sofrer dano',
   duelo: 'aparar, esquivar ou acertar um crítico', ordem: 'lançar uma skill',
   servo: 'acertar com invocação ou lançar uma skill', toxina: 'acertar magia ou inimigo envenenado',
   sangue: 'causar dano com menos de 70% de vida ou sofrer dano',
@@ -20,6 +20,7 @@ export const GATILHOS = {
 
 export const PODERES = {
   eco: 'Magias ofensivas ecoam por 4 s a 35% do dano base.',
+  sobrecarga: 'Magias ofensivas que gastam mana custam mais 2 de mana, ou mais 1 a partir de 45%. Ultimates são isentas. A magia de área ganha +1 de raio.',
   area: 'A próxima magia de área em até 6 s ganha +1 de raio.',
   fogo: 'Os alvos atingidos queimam por 3 s.',
   praga: 'Envenena os atingidos por 5 s e reduz a cura deles.',
@@ -40,6 +41,7 @@ export const PODERES = {
   curar: 'Cura 6% da vida do grupo em 4 células.',
   limpar: 'Purifica o grupo em 4 células.',
   vinculo: 'Protege o aliado mais ferido em 6 células com escudo de 15% por 6 s. Sozinho, protege você.',
+  sede: 'Recupera 2% da vida.',
   vigor: 'Recupera 5% da vida.',
   mana: 'Recupera 5% da mana.',
   pressa: 'Ganha 25% de velocidade por 3 s.',
@@ -70,7 +72,7 @@ function caminho(recurso: string, gatilho: Gatilho, passiva: Poder, descarga: Po
 
 // A ordem dos poderes segue as etapas do pentagrama. Os textos da ficha usam o mesmo catálogo do combate.
 export const CAMINHOS: Readonly<Record<string, ReturnType<typeof caminho>>> = {
-  artilheiro: caminho('Sobrecarga', 'magia', 'area', 'eco', 'fogo', 'repulsao', 'perfurar'),
+  artilheiro: caminho('Sobrecarga', 'magia', 'sobrecarga', 'eco', 'fogo', 'repulsao', 'perfurar'),
   ocultista: caminho('Maldição', 'maldicao', 'expor', 'praga', 'silencio', 'raiz', 'roubo'),
   encantador: caminho('Inspiração', 'apoio', 'inspirar', 'vinculo', 'marcha', 'limpar', 'curar'),
   guardiao: caminho('Absorção', 'defesa', 'escudo', 'barreira', 'repulsao', 'limpar', 'curar'),
@@ -80,7 +82,7 @@ export const CAMINHOS: Readonly<Record<string, ReturnType<typeof caminho>>> = {
   inabalavel: caminho('Postura', 'parado', 'firme', 'interceptar', 'escudo', 'barreira', 'rajada'),
   cacador: caminho('Rastro', 'presa', 'marca', 'raiz', 'corte', 'praga', 'mira'),
   flecheiro_arcano: caminho('Centelhas', 'alternar', 'mana', 'raio', 'perfurar', 'frio', 'multi'),
-  carniceiro: caminho('Sede', 'perto', 'vigor', 'furor', 'roubo', 'multi', 'corte'),
+  carniceiro: caminho('Sede', 'perto', 'sede', 'furor', 'roubo', 'multi', 'corte'),
   duelista: caminho('Riposta', 'duelo', 'pressa', 'critico', 'aparo', 'desvio', 'corte'),
   runico: caminho('Inscrições', 'alternar', 'escudo', 'tecer', 'raio', 'silencio', 'eco'),
   comandante: caminho('Moral', 'ordem', 'marcha', 'inspirar', 'barreira', 'limpar', 'curar'),

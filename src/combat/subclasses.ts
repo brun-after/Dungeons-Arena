@@ -56,8 +56,9 @@ function ativar(u: Uso, p: Poder, impactos: Poder[]) {
   switch (p) {
     case 'tecer': return; // já computado em tempoDePreparo
     case 'eco': aplicar(u, e, 'ecoando', 4000, 35); return;
-    case 'area': aplicar(u, e, 'area_ampliada', 6000, 0, 1); return;
+    case 'sobrecarga': case 'area': aplicar(u, e, 'area_ampliada', 6000, 0, 1); return;
     case 'escudo': escudo(u, e, 8, 4000); return;
+    case 'sede': aplicar(u, e, 'cura', 0, 2); return;
     case 'vigor': aplicar(u, e, 'cura', 0, 5); return;
     case 'mana': aplicar(u, e, 'recuperar_recurso', 0, 5); return;
     case 'pressa': aplicar(u, e, 'acelerado', 3000, 25); return;
@@ -173,7 +174,7 @@ export function defenderEstilo(estado: EstadoJogo, ctx: ContextoSimulacao, e: En
   const s = subclasseDe(ctx, e);
   if (!s) return;
   const g = s.caminho.gatilho;
-  if ((g === 'duelo' && aparou) || (ferido && (g === 'defesa' || g === 'sangue' || g === 'risco' || g === 'perto'))) {
+  if ((g === 'duelo' && aparou) || (ferido && (g === 'defesa' || g === 'sangue' || g === 'risco' || (g === 'perto' && e.hp < e.hpMax / 2)))) {
     carregar({ estado, ctx, e, acaoId, saida }, s);
   }
 }
@@ -205,7 +206,7 @@ export function impactoEstilo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     }
     case 'basico': ganha = ehBasico(e, h.id); break;
     case 'longe': ganha = distancia(e, alvo) >= 4; break;
-    case 'perto': ganha = distancia(e, alvo) <= 2; break;
+    case 'perto': ganha = e.hp < e.hpMax / 2 && distancia(e, alvo) <= 2; break;
     case 'parado': ganha = e.direcao === 'parado' && !e.waypoints.length && !e.caminho.length; break;
     case 'duelo': ganha = critico; break;
     case 'maldicao': ganha = magia || alvo.efeitos.some(f => f.ateTick > estado.tick && !REGISTRO_EFEITOS[f.tipo].positivo); break;

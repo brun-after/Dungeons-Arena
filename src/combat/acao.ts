@@ -4,6 +4,7 @@ export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } f
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
+import { subclasseDe } from '../progression/subclasses';
 import { lancarEstilo } from './subclasses';
 import { tempoDePreparo } from './preparo';
 import { classeDe } from './ajustes-classes';
@@ -90,9 +91,12 @@ export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): stri
  */
 export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): { custoMana: number; custoVida: number; semMana: boolean } {
   const perfil = perfilPara(ctx, ator, hab);
+  const via = hab.custoRecurso > 0 && hab.tipoAtaque === 'magico' && hab.formulaDano && !ehBasico(ator, hab.id)
+    && !hab.tags.includes('ultimate') ? subclasseDe(ctx, ator) : null;
+  const sobrecarga = via?.estilo.id === 'artilheiro' ? (via.grau >= 45 ? 1 : 2) : 0;
   const semMana = !!ator.classeSemMana && !!ctx.conteudo.classes.get(ator.bolsa?.classeId ?? ator.classeId ?? '')?.exclusivas.includes(hab.id);
   return {
-    custoMana: semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100))),
+    custoMana: semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100)) + sobrecarga),
     custoVida: Math.max(0, Math.round(hab.custoVida * (1 + perfil.custoPct / 100))),
     semMana,
   };

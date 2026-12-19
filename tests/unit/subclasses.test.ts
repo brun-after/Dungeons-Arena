@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iniciarAcao, chaveRecarga, processarAcoes } from '../../src/combat/acao';
+import { custoDaHabilidade, iniciarAcao, chaveRecarga, processarAcoes } from '../../src/combat/acao';
 import { moverProjeteis } from '../../src/combat/projeteis';
 import { DT_MS } from '../../src/core/loop';
 import { habilidadeDoAtor } from '../../src/combat/perfil';
@@ -140,6 +140,33 @@ describe('vias do pentagrama', () => {
       moverProjeteis(estado, ctx, [], DT_MS);
     }
     expect(alvo.efeitos.some(f => f.tipo === 'queimando')).toBe(true);
+  });
+
+  it('só cobra Sobrecarga nas magias ofensivas pagas do Artilheiro', () => {
+    const { j, bolsa, h } = arena();
+    const anterior = custoDaHabilidade(ctx, j, h).custoMana;
+    bolsa.atributosBase.inteligencia = 30;
+    j.atributos = { ...bolsa.atributosBase };
+    expect(custoDaHabilidade(ctx, j, h).custoMana).toBe(anterior + 2);
+    bolsa.atributosBase.inteligencia = 60;
+    j.atributos = { ...bolsa.atributosBase };
+    expect(custoDaHabilidade(ctx, j, h).custoMana).toBe(anterior + 1);
+    expect(custoDaHabilidade(ctx, j, { ...h, tags: ['ultimate'] }).custoMana).toBe(anterior);
+    expect(custoDaHabilidade(ctx, j, { ...h, custoRecurso: 0 }).custoMana).toBe(0);
+    expect(custoDaHabilidade(ctx, j, { ...h, formulaDano: null }).custoMana).toBe(anterior);
+  });
+
+  it('a Sede do Carniceiro exige menos da metade da vida', () => {
+    const { j, bolsa, estado, alvo } = arena('guerreiro');
+    bolsa.atributosBase.vontade = 90;
+    j.atributos = { ...bolsa.atributosBase };
+    j.hpMax = 100;
+    j.hp = 50;
+    defenderEstilo(estado, ctx, j, alvo, 1, false, true, []);
+    expect(j.hp).toBe(50);
+    j.hp = 49;
+    defenderEstilo(estado, ctx, j, alvo, 2, false, true, []);
+    expect(j.hp).toBe(51);
   });
 
   it('o guardião carrega ao defender e empresta a segunda via ao atingir 65/45', () => {
