@@ -8,7 +8,7 @@ import { relacao } from '../modos/relacao';
 
 /** Vida, mana e runa acompanham a altura projetada da figura durante o voo. */
 export function topoDosRotulosEmVoo(e: Entidade, topo: number, alturaProjetada: number): number {
-  return e.movimentoClasse?.modo?.tipo === 'voo' ? topo - alturaProjetada : topo;
+  return e.escalada || e.movimentoClasse?.modo?.tipo === 'voo' ? topo - alturaProjetada : topo;
 }
 
 /** D-170: o invisível (o Arqueiro camuflado) some para o jogador hostil; o aliado o vê translúcido. */

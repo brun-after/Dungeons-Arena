@@ -3,6 +3,7 @@
 // vestir, posar, inclinar e endireitar as armas. O palco vivo (o atlas dos jogadores) e a cena 3D do protótipo
 // (render/cena3d/atores3d.ts) usam o mesmo elenco: lá cada ator vai para a vaga do atlas; aqui, para o lugar dele.
 
+import { posarNaBorda } from './pose-relevo';
 import { ajustarPecaDruida, prepararDruidaHumano } from './druida/humano';
 import { ajustarClipe } from './druida/ossos';
 import { desenhoDeAljava, instrumentoDoDesenho } from '../../data/instrumentos';
@@ -344,6 +345,7 @@ export class ElencoVivo {
   posar(a: Ator, p: PedidoVivo): void {
     const classe = CLASSES[p.modelo];
     if (!classe) return;
+    if (p.travessia && p.estado === 'saltar' && posarNaBorda(a.mixer, a.base.clipes, classe.clipes.parado, p.travessia)) return;
     const base = p.estado === 'andarGolpe' ? 'golpe' : p.estado === 'andarConjurar' ? 'conjurar' : p.estado;
     const doMovimento = classe.voo && p.estado === 'correr' ? undefined : CLIPES_DO_MOVIMENTO[p.estado]?.find((n) => a.base.clipes.has(n)); // quem voa não corre
     const reserva = SEM_PASSO[p.estado];

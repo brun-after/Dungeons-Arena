@@ -6,6 +6,7 @@
 // Os monstros comuns continuam no atlas pré-renderizado, desenhados pela cena 2D por cima, como hoje: em tempo real
 // (a chave `filo:<modelo>` do protótipo), 60 deles na vista pesavam mais que a cena 2D inteira (D-221).
 
+import { Passagens3d } from './passagens3d';
 import { AnimaisAstrais } from './animais-astrais';
 import { LuzAlvorada } from './luz-alvorada';
 import * as THREE from 'three';
@@ -49,6 +50,7 @@ function trocarMateriais(raiz: THREE.Object3D, trocar: (m: THREE.Material) => TH
 }
 
 export class Vivos3d implements PalcoDosVivos {
+  private readonly passagens: Passagens3d;
   private readonly astrais: AnimaisAstrais;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
@@ -78,6 +80,7 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly sombras: boolean,
   ) {
     this.astrais = new AnimaisAstrais(cena);
+    this.passagens = new Passagens3d(cena, altura);
     this.elenco = new ElencoVivo(renderer, cena, camera);
     this.fumaca = new FumacaIra(cena);
     this.rastros = new RastrosDaLamina(cena);
@@ -133,13 +136,15 @@ export class Vivos3d implements PalcoDosVivos {
       a.ator.raiz.visible = false;
       return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: 1.22 * CELULA_PX };
     }
-    this.elenco.atualizar(a.ator, pedido, this.origem);
+    const v = lugar.travessia;
+    this.elenco.atualizar(a.ator, v ? { ...pedido, travessia: v } : pedido, this.origem);
     if (a.alvorada) {
       a.alvorada.visible = true;
       a.alvorada.atualizar(this.origem, p.tempoMs);
     }
     a.ator.raiz.scale.copy(a.escalaBase).multiplyScalar(lugar.escala);
     a.ator.raiz.visible = true;
+    if (v) this.passagens.desenhar(v, a.ator.raiz, lugar.escala, this.astrais, p.angulo);
     a.brilho = lugar.brilho ?? 0;
     if (lugar.ira) this.fumaca.corpo(a.ator.raiz, performance.now(), lugar.escala, lugar.ira.reduzido);
     // O rastro: a lâmina da mão que golpeia, já na pose deste quadro.
@@ -247,6 +252,7 @@ export class Vivos3d implements PalcoDosVivos {
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. */
   desenhar(): void {
     this.astrais.finalizarPedidos();
+    this.passagens.finalizarPedidos();
     for (const [id, a] of this.atores) {
       a.semPedido++;
       if (a.semPedido > 1) {
@@ -287,6 +293,7 @@ export class Vivos3d implements PalcoDosVivos {
       this.elenco.soltar(a.ator);
     }
     this.astrais.destruir();
+    this.passagens.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();
     this.tingir.dispose();

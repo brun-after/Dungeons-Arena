@@ -169,7 +169,7 @@ export interface OpcoesEntidades {
 }
 
 /** Marco 24 (D-098): quem voa solto (o falcão). Marco 40 (13/11/2026): `estado`, a pose do movimento; `alfa`, multiplica a do corpo. */
-export interface AjusteVisual { estado?: MovimentoDoAtlas | null; alfa?: number; desdeMs?: number;
+export interface AjusteVisual { travessia?: import('./movimento/travessia-visual').TravessiaVisual; estado?: MovimentoDoAtlas | null; alfa?: number; desdeMs?: number;
   /** D-215 (05/12/2026): virou estátua: o corpo todo em cinza de pedra (filtro, render/tom-dos-mortos.ts). */ pedra?: boolean;
   /** Altura extra do desenho, em px de mundo. */
   alturaPx: number;
@@ -386,14 +386,14 @@ export class CamadaEntidades {
       if (m.lancada) [m.lancada.viva, m.ataqueDesdeMs, m.angulo] = [viva, sustentarGolpe(m.ataqueDesdeMs, agoraMs, m.conjuraMs >= 150, viva), viva ? anguloDaMagia(e, estado, m.lancada.angulo) : m.angulo];
 
       const voo = !e.morto ? travessias?.find(f => f.atorId === e.id) : undefined;
-      const p = voo ? posicaoDaTravessia(voo, tickVisual) : posicao(e);
+      const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
+      const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.travessia ?? posicao(e);
       // Marco 26 (25/10/2026, D-108): o primeiro quadro só guarda a posição (com NaN, nunca contava como andando).
       if (Number.isNaN(m.visualX) || Math.abs(p.x - m.visualX) > 0.001 || Math.abs(p.y - m.visualY) > 0.001) {
         if (!Number.isNaN(m.visualX)) m.andandoAteMs = agoraMs + ANDANDO_MS;
         m.visualX = p.x;
         m.visualY = p.y;
       }
-      const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
       // 12/12/2026: só no desenho, o recuo de quem apanhou e a investida de quem golpeia de perto (reacao-ao-golpe.ts).
       const recuo = ajuste?.golpeado ? recuoDoGolpeado(ajuste.golpeado, agoraMs) : null;
       const avanco = e.morto ? 0 : investidaDoGolpe(m.golpe, e.acao ? m.preparoAcao : null, e.acao ? null : agoraMs - m.ataqueDesdeMs, m.conjuraMs);
@@ -407,7 +407,7 @@ export class CamadaEntidades {
       const [dtx, dty] = [frente.x - pt.x, frente.y - pt.y];
       const norma = Math.hypot(dtx, dty) || 1;
       if (Math.abs(dtx) > 0.01) m.sentido = dtx > 0 ? 1 : -1;
-      m.raiz.alpha = alfaDoCorpo(e, estado.tick) * (ajuste?.alfa ?? 1);
+      m.raiz.alpha = alfaDoCorpo(e, estado.tick) * (ajuste?.alfa ?? 1) * (ajuste?.travessia?.alfa ?? 1);
       m.raiz.visible = e.id === this.o.idLocal || (!sumidoPara(e, local, estado.tick, ctx.modo) && !(this.o.oculto?.(p.x, p.y) ?? false));
       if (this.o.rotulos) {
         m.sobre.position.set(pt.x, pt.y);
@@ -557,7 +557,7 @@ export class CamadaEntidades {
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
-        druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
+        travessia: q.ajuste?.travessia, druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
