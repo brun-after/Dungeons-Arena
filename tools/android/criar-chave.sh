@@ -18,6 +18,13 @@ command -v openssl >/dev/null || { echo "Falta o openssl (vem com o Git para Win
 command -v gh >/dev/null || { echo "Falta o GitHub CLI (gh)." >&2; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "Entre no GitHub antes: gh auth login" >&2; exit 1; }
 
+# A assinatura oficial já existe. Nunca a substitua ao configurar outro computador.
+existentes="$(gh secret list --env android-release --json name --jq '.[].name')"
+if grep -q '^ANDROID_CHAVE_' <<< "$existentes"; then
+  echo "O ambiente android-release já possui segredos de assinatura. Use a cópia original."
+  exit 1
+fi
+
 read -r -s -p "Senha da chave (mínimo 8 caracteres): " senha; echo
 read -r -s -p "Repita a senha: " confirmacao; echo
 [ "$senha" = "$confirmacao" ] || { echo "As senhas não conferem." >&2; exit 1; }
@@ -31,8 +38,8 @@ openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes \
 SENHA_CHAVE="$senha" openssl pkcs12 -export -inkey "$temp/chave.pem" -in "$temp/cert.pem" \
   -name dungeons-arena -out "$destino" -passout env:SENHA_CHAVE
 
-base64 -w0 "$destino" | gh secret set ANDROID_CHAVE_B64
-printf '%s' "$senha" | gh secret set ANDROID_CHAVE_SENHA
+base64 -w0 "$destino" | gh secret set ANDROID_CHAVE_B64 --env android-release
+printf '%s' "$senha" | gh secret set ANDROID_CHAVE_SENHA --env android-release
 unset senha confirmacao
 
 echo

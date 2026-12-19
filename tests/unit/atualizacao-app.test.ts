@@ -1,6 +1,6 @@
 // Marco 21 (23/10/2026, D-088): aviso de versão nova do app Android a partir da Release do GitHub.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { atualizacaoDisponivel, lerRelease, procurarAtualizacao, versaoDoApp } from '../../src/plataforma/atualizacao';
+import { atualizacaoDisponivel, baixarAtualizacao, lerRelease, procurarAtualizacao, versaoDoApp } from '../../src/plataforma/atualizacao';
 
 const URL_APK = 'https://github.com/brun-after/Dungeons-Arena/releases/download/android-v42/dungeons-arena.apk';
 const release = (tag: string, url = URL_APK) => ({ tag_name: tag, assets: [{ name: 'notas.txt', browser_download_url: 'x' }, { name: 'dungeons-arena.apk', browser_download_url: url }] });
@@ -21,6 +21,23 @@ describe('Release do app', () => {
     expect(lerRelease({ tag_name: 'android-v1' })).toBeNull();
     expect(lerRelease(null)).toBeNull();
     expect(lerRelease('android-v1')).toBeNull();
+  });
+
+  it('exige o nome do APK, o caminho exato e a versão da mesma publicação', () => {
+    expect(lerRelease(release('android-v43'))).toBeNull();
+    expect(lerRelease(release('android-v42', URL_APK + '?redirect=1'))).toBeNull();
+    expect(lerRelease(release('android-v42', URL_APK.replace('dungeons-arena.apk', 'outro.apk')))).toBeNull();
+    expect(lerRelease(release('android-v2147483648', URL_APK.replace('v42', 'v2147483648')))).toBeNull();
+    expect(lerRelease({ tag_name: 'android-v42', assets: [{ name: 'outro.apk', browser_download_url: URL_APK }] })).toBeNull();
+  });
+
+  it('não tenta instalar na web, em builds sem versão ou sem atualização', async () => {
+    vi.stubEnv('VITE_VERSAO_APP', '41');
+    await expect(baixarAtualizacao(42, vi.fn())).rejects.toThrow('Versão indisponível');
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true });
+    await expect(baixarAtualizacao(41, vi.fn())).rejects.toThrow('Versão indisponível');
+    vi.stubEnv('VITE_VERSAO_APP', '');
+    await expect(baixarAtualizacao(42, vi.fn())).rejects.toThrow('Versão indisponível');
   });
 
   it('só avisa quando a publicada é maior que a instalada (e o app tem versão)', () => {

@@ -21,12 +21,32 @@ function criarAvisoDeAtualizacao(nova: VersaoPublicada): HTMLElement {
   botao.type = 'button';
   botao.className = 'botao-menu';
   botao.textContent = t('atualizacao.baixar');
-  botao.addEventListener('click', () => {
-    void baixarAtualizacao(nova.urlApk).catch(() => undefined);
-  });
   const dica = document.createElement('p');
   dica.className = 'dica-atualizacao';
   dica.textContent = t('atualizacao.dica');
+  async function atualizar(): Promise<void> {
+    botao.disabled = true;
+    botao.textContent = t('atualizacao.preparando');
+    dica.textContent = t('atualizacao.autorizacao');
+    try {
+      await baixarAtualizacao(nova.versao, (percentual) => {
+        botao.textContent = t('atualizacao.progresso', { percentual });
+        dica.textContent = t('atualizacao.aguarde');
+      });
+      botao.textContent = t('atualizacao.reabrir');
+      dica.textContent = t('atualizacao.confirmacao');
+    } catch (erro) {
+      const codigo = (erro as { code?: string } | null)?.code;
+      botao.textContent = t('atualizacao.repetir');
+      dica.textContent = t(codigo === 'PERMISSAO' ? 'atualizacao.permissao'
+        : codigo === 'INVALIDO' ? 'atualizacao.invalida'
+        : codigo === 'INSTALADOR' ? 'atualizacao.instalador'
+        : 'atualizacao.erro');
+    } finally {
+      botao.disabled = false;
+    }
+  }
+  botao.addEventListener('click', () => { void atualizar(); });
   aviso.append(texto, botao, dica);
   return aviso;
 }

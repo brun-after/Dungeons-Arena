@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 // Marco 21 (23/10/2026, D-088): versão vinda do CI (o número da execução do workflow, sempre crescente) e a chave fixa
-// de assinatura (arquivo PKCS12 decodificado do secret ANDROID_CHAVE_B64). Sem a chave, assina com a de depuração.
+// de assinatura opcional para builds locais. O CI assina a release em um job separado, sem expor a chave ao build.
 def versaoDoApp = (System.getenv('VERSAO_APP') ?: '1') as Integer
 def arquivoDaChave = System.getenv('ANDROID_CHAVE_ARQUIVO')
 
@@ -36,7 +36,9 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig arquivoDaChave ? signingConfigs.fixa : signingConfigs.debug
+            if (arquivoDaChave) {
+                signingConfig signingConfigs.fixa
+            }
         }
     }
 }

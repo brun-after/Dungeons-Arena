@@ -2348,6 +2348,13 @@ instalar por cima, obrigando a desinstalar e perder os saves locais.
 - **Transição:** o APK de depuração já instalado não aceita o primeiro APK com a chave fixa. É preciso desinstalá-lo
   uma vez; antes, convém enviar o slot para a nuvem.
 
+**Revisão de 19/12/2026.** A assinatura oficial fica no ambiente `android-release` do GitHub Actions, restrito à
+branch `main`. O build produz um APK sem assinatura. Um job separado assina com `apksigner` e verifica o certificado
+público esperado, o pacote e a versão antes de publicar. Os APKs de PR são de teste e não oferecem a atualização.
+O botão **Atualizar** no menu inicia o download no cache privado. O plugin Android confere pacote, versão e assinatura
+e abre o instalador do sistema. O jogador confirma a atualização. A primeira troca de um APK de teste pelo oficial
+continua exigindo a migração acima. A chave é permanente e o script de criação não deve ser repetido.
+
 ## D-089 — Identidade do Aventureiro, do Mago e do Arqueiro (marco 22, 23/10/2026)
 
 **Contexto.** O Guerreiro (fúria, aura, cura ao abater) e o Necromante (servos) têm mecânicas marcantes. As outras três
