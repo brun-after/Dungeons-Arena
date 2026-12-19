@@ -5,7 +5,7 @@ import { movimentosDosBotoes, movimentosLiberados, type MovimentoDaClasse } from
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
-import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { teclaDaAcao } from './nome-tecla';
 
 const ACOES = ['movimento1', 'movimento2', 'movimento3'] as const;
@@ -32,7 +32,7 @@ export function desenharMovimentos(corpo: HTMLElement, j: Entidade, ctx: Context
     li.dataset.testid = `cartao-movimento-${m.id}`;
     const textos = el('div', 'textos-item');
     const titulo = el('strong', 'nome-item');
-    titulo.append(icone(m.icone), ` ${nomeDoMovimento(m)}`);
+    titulo.append(gravura(m), ` ${nomeDoMovimento(m)}`);
     titulo.style.color = m.cor;
     const tecla = teclaDaAcao(ACOES[botoes.indexOf(m.id)] ?? null);
     if (tecla) titulo.append(el('span', 'grimorio-rank', tecla));

@@ -106,7 +106,7 @@ function aproximar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, alvo
 
 export function processarSeguirAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   for (const e of estado.entidades) {
-    if (!e.seguirAlvo || !vivo(e)) continue;
+    if (e.movimentoClasse?.modo?.astral || e.movimentoClasse?.modo?.saltosV !== undefined || !e.seguirAlvo || !vivo(e)) continue;
     if (ctx.modo.acampamento && dentroDoAcampamento(estado, e)) {
       if (e.seguindo?.andando) pararMovimento(e);
       delete e.seguindo;

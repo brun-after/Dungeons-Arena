@@ -169,7 +169,7 @@ export interface OpcoesEntidades {
 }
 
 /** Marco 24 (D-098): quem voa solto (o falcão). Marco 40 (13/11/2026): `estado`, a pose do movimento; `alfa`, multiplica a do corpo. */
-export interface AjusteVisual { estado?: MovimentoDoAtlas | null; alfa?: number; desdeMs?: number;
+export interface AjusteVisual { travessia?: import('./movimento/travessia-visual').TravessiaVisual; estado?: MovimentoDoAtlas | null; alfa?: number; desdeMs?: number;
   /** D-215 (05/12/2026): virou estátua: o corpo todo em cinza de pedra (filtro, render/tom-dos-mortos.ts). */ pedra?: boolean;
   /** Altura extra do desenho, em px de mundo. */
   alturaPx: number;
@@ -318,6 +318,8 @@ export class CamadaEntidades {
 
   /** O modelo da entidade (null: silhueta). */
   private fonteDe(e: Entidade, ctx: ContextoSimulacao, trocado?: string): EscolhaDeFonte | null {
+    const astral = e.movimentoClasse?.modo?.astral;
+    if (astral && !this.o.vivos?.aparencia && this.o.personagens?.existe('forma_' + astral)) return { modelo: 'forma_' + astral };
     if (e.formaPocao && this.o.personagens?.existe('forma_' + e.formaPocao.animal)) return { modelo: 'forma_' + e.formaPocao.animal };
     // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
@@ -325,7 +327,7 @@ export class CamadaEntidades {
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
     // Marco 61 (12/12/2026, D-223): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
     // e o gigante ficam no atlas humano quando não há o 3D.
-    if (nome === 'aventureiro' && e.formaCorpo && !e.formaDoador && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
+    if (nome === 'aventureiro' && e.formaCorpo && (!e.formaDoador || e.formaCorpo === 'revoada') && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
     return nome ? { modelo: nome } : null;
   }
 
@@ -384,14 +386,14 @@ export class CamadaEntidades {
       if (m.lancada) [m.lancada.viva, m.ataqueDesdeMs, m.angulo] = [viva, sustentarGolpe(m.ataqueDesdeMs, agoraMs, m.conjuraMs >= 150, viva), viva ? anguloDaMagia(e, estado, m.lancada.angulo) : m.angulo];
 
       const voo = !e.morto ? travessias?.find(f => f.atorId === e.id) : undefined;
-      const p = voo ? posicaoDaTravessia(voo, tickVisual) : posicao(e);
+      const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
+      const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.travessia ?? posicao(e);
       // Marco 26 (25/10/2026, D-108): o primeiro quadro só guarda a posição (com NaN, nunca contava como andando).
       if (Number.isNaN(m.visualX) || Math.abs(p.x - m.visualX) > 0.001 || Math.abs(p.y - m.visualY) > 0.001) {
         if (!Number.isNaN(m.visualX)) m.andandoAteMs = agoraMs + ANDANDO_MS;
         m.visualX = p.x;
         m.visualY = p.y;
       }
-      const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
       // 12/12/2026: só no desenho, o recuo de quem apanhou e a investida de quem golpeia de perto (reacao-ao-golpe.ts).
       const recuo = ajuste?.golpeado ? recuoDoGolpeado(ajuste.golpeado, agoraMs) : null;
       const avanco = e.morto ? 0 : investidaDoGolpe(m.golpe, e.acao ? m.preparoAcao : null, e.acao ? null : agoraMs - m.ataqueDesdeMs, m.conjuraMs);
@@ -405,7 +407,7 @@ export class CamadaEntidades {
       const [dtx, dty] = [frente.x - pt.x, frente.y - pt.y];
       const norma = Math.hypot(dtx, dty) || 1;
       if (Math.abs(dtx) > 0.01) m.sentido = dtx > 0 ? 1 : -1;
-      m.raiz.alpha = alfaDoCorpo(e, estado.tick) * (ajuste?.alfa ?? 1);
+      m.raiz.alpha = alfaDoCorpo(e, estado.tick) * (ajuste?.alfa ?? 1) * (ajuste?.travessia?.alfa ?? 1);
       m.raiz.visible = e.id === this.o.idLocal || (!sumidoPara(e, local, estado.tick, ctx.modo) && !(this.o.oculto?.(p.x, p.y) ?? false));
       if (this.o.rotulos) {
         m.sobre.position.set(pt.x, pt.y);
@@ -552,8 +554,11 @@ export class CamadaEntidades {
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda, conjuraMs: m.conjuraMs };
     const golpeado = q.ajuste?.golpeado ? { desdeMs: q.agoraMs - q.ajuste.golpeado.desdeMs, forte: q.ajuste.golpeado.forte, variacao: q.ajuste.golpeado.variacao } : undefined;
     const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
+    const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
+        travessia: q.ajuste?.travessia, druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
+        astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
       : null;

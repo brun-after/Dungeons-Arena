@@ -3,11 +3,12 @@
 
 import { t } from '../i18n';
 import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 
 export interface BotaoUltimate {
   elemento: HTMLButtonElement;
-  /** `fracao` da carga em [0, 1]; `nome` da ultimate do par (null: sem par); `iconeId`, o sigilo da família (D-175). */
-  atualizar: (fracao: number, nome: string | null, iconeId?: string) => void;
+  /** `fracao` da carga em [0, 1]; `nome` da ultimate do par (null: sem par); `fonte`, a habilidade da dupla (D-175). */
+  atualizar: (fracao: number, nome: string | null, fonte?: import('./gravuras/plano').Fonte) => void;
 }
 
 export function criarBotaoUltimate(aoUsar: () => void): BotaoUltimate {
@@ -21,7 +22,7 @@ export function criarBotaoUltimate(aoUsar: () => void): BotaoUltimate {
   const tecla = document.createElement('span');
   tecla.className = 'tecla';
   tecla.textContent = 'R';
-  let simbolo = icone('coroa');
+  let simbolo: Element = icone('coroa');
   let iconeAtual = 'coroa';
   b.append(anel, simbolo, tecla);
   b.addEventListener('pointerdown', (ev) => {
@@ -34,11 +35,12 @@ export function criarBotaoUltimate(aoUsar: () => void): BotaoUltimate {
   let ultimo = '';
   return {
     elemento: b,
-    atualizar: (fracao, nome, iconeId = 'coroa') => {
-      // D-175 (15/11/2026): o botão mostra o sigilo da família de ultimate do par.
+    atualizar: (fracao, nome, fonte) => {
+      const iconeId = fonte?.id ?? 'coroa';
+      // A carga muda a cada quadro, mas a arte permanece até a próxima troca de dupla.
       if (iconeId !== iconeAtual) {
         iconeAtual = iconeId;
-        const novo = icone(iconeId);
+        const novo = fonte ? gravura(fonte) : icone('coroa');
         simbolo.replaceWith(novo);
         simbolo = novo;
       }

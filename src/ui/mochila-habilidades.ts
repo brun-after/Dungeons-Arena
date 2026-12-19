@@ -31,6 +31,7 @@ import { descreverBonus, descreverCaminho, descreverHabilidade, nomeDoElemento }
 import { contagemPorPasta, organizar, type SkillParaOrganizar } from './grimorio-organizacao';
 import { carregarOrganizacao, desenharOrganizador, gravarOrganizacao, rotuloDoGrupo, seletorDePasta, type EstadoDoOrganizador } from './grimorio-pastas';
 import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { classeDaHabilidade, comRuna } from './runa-dom';
 import { desenharPassivasGerais, desenharSintonia } from './painel-sintonia';
 import { parDaUltimate, ultimateDe } from '../combat/carga-ultimate';
@@ -152,7 +153,7 @@ export function desenharHabilidades(
       }
       if (id !== arrastando) emitir({ t: 'equiparHabilidade', id: arrastando, slot });
     });
-    li.append(el('span', 'numero-tecla', String(slot + 1)), h ? icone(h.icone) : el('span', 'icone-vazio'), el('span', 'nome-tecla', h ? h.nome : t('habilidades.livre')));
+    li.append(el('span', 'numero-tecla', String(slot + 1)), h ? gravura(h) : el('span', 'icone-vazio'), el('span', 'nome-tecla', h ? h.nome : t('habilidades.livre')));
     li.setAttribute('aria-label', h ? t('habilidades.tecla', { n: slot + 1 }) + `: ${h.nome}` : t('habilidades.teclaVazia', { n: slot + 1 }));
     if (id) {
       arrastar(li, id);
@@ -216,7 +217,7 @@ export function desenharHabilidades(
     if (h.passiva) textos.classList.add('skill-passiva');
     const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
     const titulo = el('strong', 'nome-item');
-    titulo.append(icone(h.icone), ` ${h.nome}`);
+    titulo.append(gravura(h, aberta), ` ${h.nome}`);
     if (conhecida && !h.passiva && !ui.essenciaInvId) arrastar(titulo, id);
     if (conhecida) titulo.append(el('span', 'grimorio-rank', t('habilidades.rank', { n: conhecida.rank })));
     if (cor) titulo.style.color = cor;
@@ -493,7 +494,7 @@ function desenharUltimate(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulaca
   li.dataset.testid = 'cartao-ultimate';
   const textos = el('div', 'textos-item');
   const titulo = el('strong', 'nome-item');
-  titulo.append(icone(h.icone), ` ${h.nome}`);
+  titulo.append(gravura(h), ` ${h.nome}`);
   const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
   if (cor) titulo.style.color = cor;
   textos.append(titulo, el('p', 'detalhe-item', u.texto));

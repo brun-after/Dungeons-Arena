@@ -11,7 +11,8 @@ import type { ContextoSimulacao } from '../../core/contexto';
 import type { Entidade, ItemNaMochila } from '../../entities/entidade';
 import { t, type ChaveTexto } from '../../i18n';
 import { chanceDeFusao, compreensaoDe, elementoDaRuna, encaixesDeRuna, fundivel, ID_RUNA_CURINGA, montarFusao } from '../../progression/alquimia';
-import { icone, iconeDoItem } from '../icones';
+import { iconeDoItem } from '../icones';
+import { gravura } from '../gravuras/icone';
 import { tornarAlvo, tornarArrastavel } from './arrastar';
 import { conferirBancada, misturaProvisoria, partesDa, type EstadoBancada } from './bancada-estado';
 import { desenharCaderno } from './caderno';
@@ -80,7 +81,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     orbe.style.setProperty('--cor-elemento', corDe(c.id) ?? '#d8d0e8');
     orbe.style.setProperty('--compreensao', `${String(pct)}%`);
     orbe.title = t('alquimia.orbe', { nome: h.nome, pct });
-    orbe.append(icone(h.icone), el('span', 'nome-orbe', h.nome));
+    orbe.append(gravura(h), el('span', 'nome-orbe', h.nome));
     tornarArrastavel(orbe, {
       tipo: 'skill',
       aoTocar: () => { colocar(b, c.id); redesenhar(); },
@@ -112,7 +113,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     v.setAttribute('aria-label', h ? t('alquimia.tirar', { nome: h.nome }) : t('alquimia.verticeVazio', { vertice: nomeVertice }));
     if (h) {
       v.style.setProperty('--cor-elemento', corDe(id) ?? '#d8d0e8');
-      v.append(icone(h.icone));
+      v.append(gravura(h));
     }
     v.append(el('span', 'rotulo-vertice', nomeVertice));
     v.addEventListener('click', () => {
@@ -136,7 +137,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     const item = invId ? bolsa.mochila.find((i) => i.invId === invId) : undefined;
     const def = item ? ctx.conteudo.itens.get(item.itemId) : undefined;
     if (def) {
-      e.append(iconeDoItem(def.id), el('span', 'detalhe-item', def.nome));
+      e.append(ctx.conteudo.alquimia.materiais.has(def.id) ? gravura(def) : iconeDoItem(def.id), el('span', 'detalhe-item', def.nome));
       e.title = t('alquimia.tirar', { nome: def.nome });
       e.addEventListener('click', () => { aoTirar(); redesenhar(); });
     } else e.append(el('span', 'detalhe-item', t('alquimia.encaixeVazio')));
@@ -207,7 +208,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     const elemento = elementoDaRuna(i.itemId);
     const cor = elemento ? ctx.conteudo.elementos.get(elemento)?.cor : undefined;
     if (cor) p.style.setProperty('--cor-elemento', cor);
-    p.append(iconeDoItem(i.itemId), el('span', 'detalhe-item', `${def?.nome ?? i.itemId}${i.qtd > 1 ? ` ×${String(i.qtd)}` : ''}`));
+    p.append(tipo === 'material' && def ? gravura(def) : iconeDoItem(i.itemId), el('span', 'detalhe-item', `${def?.nome ?? i.itemId}${i.qtd > 1 ? ` ×${String(i.qtd)}` : ''}`));
     const texto = tipo === 'material' ? ctx.conteudo.alquimia.materiais.get(i.itemId)?.texto : def?.descricao;
     if (texto) p.title = texto;
     const por = () => {

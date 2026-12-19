@@ -655,11 +655,10 @@ export interface PontoVisual {
   y: number;
 }
 
-/**
- * Posição contínua em células. Marco 26 (D-104): a célula `x`, `y` manda — a posição contínua é a dela enquanto
- * arredonda para ela; se alguém mudou só a célula (um teletransporte escrito direto), vale o centro da célula.
- */
-export function posicaoNoPasso(e: Pick<Entidade, 'x' | 'y' | 'px' | 'py'>): PontoVisual {
+/** Sem travessia, uma troca direta da célula leva o corpo ao centro dela. */
+export function posicaoNoPasso(e: Pick<Entidade, 'x' | 'y' | 'px' | 'py' | 'escalada'>): PontoVisual {
+  // Na travessia a célula só troca ao pousar. A posição contínua já pode ter cruzado a borda.
+  if (e.escalada) return { x: e.px, y: e.py };
   return Math.round(e.px) === e.x && Math.round(e.py) === e.y ? { x: e.px, y: e.py } : { x: e.x, y: e.y };
 }
 
@@ -680,6 +679,7 @@ export function emPasso(e: Entidade): boolean {
  * contínua no ponto, a célula no arredondamento, e o movimento em curso descartado.
  */
 export function posicionar(e: Entidade, x: number, y: number): void {
+  if (e.escalada) e.escalada = null;
   e.px = x;
   e.py = y;
   e.x = Math.round(x);
@@ -744,7 +744,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.movimentoClasse ? { movimentoClasse: {
       ativo: e.movimentoClasse.ativo,
       cargas: Object.fromEntries(Object.entries(e.movimentoClasse.cargas).map(([k, v]) => [k, [...v]])),
-      ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
+      ...(e.movimentoClasse.modo ? { modo: { ...e.movimentoClasse.modo, ...(e.movimentoClasse.modo.prolongar && { prolongar: { ...e.movimentoClasse.modo.prolongar } }), ...(e.movimentoClasse.modo.atingidos && { atingidos: [...e.movimentoClasse.modo.atingidos] }) } } : {}),
       ...(e.movimentoClasse.ancora ? { ancora: { ...e.movimentoClasse.ancora } } : {}),
       ...(e.movimentoClasse.circulo ? { circulo: { ...e.movimentoClasse.circulo } } : {}),
       ...(e.movimentoClasse.tiroElemental ? { tiroElemental: { ...e.movimentoClasse.tiroElemental } } : {}),

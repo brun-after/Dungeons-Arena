@@ -5,6 +5,8 @@
 // Marco 13 (14/10/2026), D-058: a câmera opera no mundo projetado (`Projecao`); de cima, a projeção é a
 // identidade e tudo fica como antes. O toque vira célula por `desprojetar`, nas duas visões.
 
+import type { Escalada } from '../world/escalada';
+import { compensarBorda } from './movimento/travessia-visual';
 import type { Container } from 'pixi.js';
 import type { Celula } from '../core/comandos';
 import type { ModoCamera } from '../plataforma/preferencias';
@@ -113,9 +115,9 @@ export class Camera {
     return this.projecao.projetar(c.x, c.y);
   }
 
-  private origemPara(cx: number, cy: number): { x: number; y: number } {
+  private origemPara(cx: number, cy: number, alturaPx = 0): { x: number; y: number } {
     const c = this.centro(cx, cy);
-    return { x: this.limitarX(c.x - this.larguraVistaMundo / 2), y: this.limitarY(c.y - this.alturaVistaMundo / 2) };
+    return { x: this.limitarX(c.x - this.larguraVistaMundo / 2), y: this.limitarY(c.y - alturaPx - this.alturaVistaMundo / 2) };
   }
 
   /** Centraliza imediatamente numa célula (entrada na fase). */
@@ -232,7 +234,7 @@ export class Camera {
   }
 
   /** Avança a suavização. `posicaoJogador` em células (posição de render). */
-  atualizar(dtS: number, posicaoJogador: { x: number; y: number }, velocidadeJogador: number): void {
+  atualizar(dtS: number, posicaoJogador: { x: number; y: number }, velocidadeJogador: number, borda?: Escalada | null): void {
     this.avancarOlhar(dtS);
     if (this.foco) {
       const o = this.origemPara(this.foco.x, this.foco.y);
@@ -244,7 +246,7 @@ export class Camera {
       return;
     }
     if (this.modo === 'centralizada') {
-      const o = this.origemPara(posicaoJogador.x, posicaoJogador.y);
+      const o = this.origemPara(posicaoJogador.x, posicaoJogador.y, borda ? compensarBorda(this.projecao, borda, posicaoJogador) : 0);
       this.x = this.alvoX = o.x;
       this.y = this.alvoY = o.y;
       return;

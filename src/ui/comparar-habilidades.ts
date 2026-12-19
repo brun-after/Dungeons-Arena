@@ -3,7 +3,7 @@ import type { Comando } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Entidade } from '../entities/entidade';
 import { teclaRecusa } from '../progression/habilidades-classe';
-import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { conteudoDaLeitura, linhasAvancadas } from './leitura-habilidade';
 import { acao, elemento, LEITURAS } from './menu-acessivel';
 import { criarModal } from './modal';
@@ -59,7 +59,7 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
       const chave = i ? id : antes;
       const conhecida = b.conhecidas.find(c=>c.id === chave);
       const titulo = elemento('h3','',h.nome);
-      titulo.prepend(icone(h.icone));
+      titulo.prepend(gravura(h, true));
       const nivel = 'Rank ' + String(conhecida?.rank ?? 1) + ' · Grau ' + h.grau;
       const palco = elemento('div','ensaio-duplo');
       const conteudo = elemento('div','leitura-comparar');

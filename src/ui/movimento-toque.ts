@@ -18,7 +18,7 @@ import { movimentosDosBotoes, type MovimentoDaClasse } from '../combat/movimento
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
 import { comandoDoMovimento, PARADO, type Rumo } from '../input/direcao';
-import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { teclaDaAcao } from './nome-tecla';
 import { nomeDoMovimento, textoDoMovimento } from './movimentos-grimorio';
 
@@ -122,7 +122,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         b.id = m.id;
         b.resta = document.createElement('span');
         b.resta.className = 'resta';
-        b.botao.replaceChildren(icone(m.icone), b.resta);
+        b.botao.replaceChildren(gravura(m), b.resta);
         if (o.teclas) {
           b.tecla = document.createElement('span');
           b.tecla.className = 'tecla';
@@ -141,7 +141,9 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         if (mirando === i) armar(null);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
-      const ativo = emCurso(m);
+      const salto = eu.movimentoClasse?.modo;
+      const ativo = m.forma === 'salto' && salto?.saltosV !== undefined
+        ? salto.saltosV < 2 && !salto.prolongar : emCurso(m);
       if (b.botao.getAttribute('aria-pressed') !== String(ativo)) b.botao.setAttribute('aria-pressed', String(ativo));
       const carregando = String(cargas.length > 0 && !ativo);
       if (b.botao.dataset.recarga !== carregando) b.botao.dataset.recarga = carregando;

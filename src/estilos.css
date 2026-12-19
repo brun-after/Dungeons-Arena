@@ -3980,6 +3980,28 @@ svg.icone.sigilo { width: 1.7em; height: 1.7em; vertical-align: -0.5em; }
 .botao-habilidade .icone svg.icone.sigilo { width: 2.3em; height: 2.3em; }
 .botao-ultimate svg.icone.sigilo { width: 74%; height: 74%; }
 
+/* A moldura, a tecla e o tempo de recarga continuam pertencendo ao botão. */
+.gravura {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  width: 1.75em;
+  height: 1.75em;
+  background: #100e0d;
+  border-radius: 12%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gravura > canvas, .gravura > svg.icone { display: block; width: 100%; height: 100%; }
+.gravura-detalhe { width: 3.25em; height: 3.25em; }
+.botao-habilidade > .icone:has(.gravura) { display: grid; place-items: center; }
+.botao-habilidade .gravura { width: 52px; height: 52px; }
+.botao-ultimate .gravura { width: 74%; height: 74%; border-radius: 50%; }
+.movimento-classe .gravura { width: 36px; height: 36px; border-radius: 50%; }
+.chip-pendente .gravura { width: 20px; height: 20px; }
+.botao-habilidade .rank, .botao-habilidade .cargas, .movimento-classe .resta { text-shadow: 0 1px 2px #000, 1px 0 2px #000; }
+body.toque .botao-habilidade .gravura { width: 45px; height: 45px; border-radius: 50%; }
+
 /* 15/11/2026: as estatísticas do personagem (dano do básico, velocidade de ataque e de movimento), só no computador. */
 .painel-estatisticas {
   position: absolute;

@@ -112,6 +112,7 @@ export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CH
 export const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  travessia?: import('../movimento/travessia-visual').TravessiaVisual;
   grauDoApoio?: number;
   desenhos?: AparenciaEquipada['desenhos'];
   acabamentos?: AparenciaEquipada['acabamentos'];

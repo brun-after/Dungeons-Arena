@@ -13,6 +13,7 @@
 // - a Chegada (D-170): a corda esticada do alto até as mãos, no pêndulo do corpo; a camuflagem solta folhas.
 // D-170: o que fica no chão está em chao-movimento.ts (nas coordenadas do plano); aqui, o que sobe no ar (projetado).
 
+import { tempoNaBorda, rampa } from './travessia-visual';
 import { Graphics, type Container } from 'pixi.js';
 import type { EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
@@ -47,6 +48,7 @@ const LIMITE = 160;
 const DURACAO_DO_RASTRO = { poeira: 560, folha: 900, ondula: 700 } as const;
 
 export interface OpcoesRastros {
+  borda2d?: (e: Entidade) => boolean;
   projecao: () => Projecao;
   posicao: (e: Entidade) => PontoVisual;
   reduzido: () => boolean;
@@ -108,7 +110,7 @@ export class RastrosDeMovimento {
         const cor = this.o.corDaPonta(ev.ponta);
         for (let i = 0; i < 7; i++) this.por({ t: 'faisca', x: l.de.x, y: l.de.y, x2: quem.px, y2: quem.py, inicio: ms + i * 25, dur: 900 + i * 60, cor });
       }
-      if (ev.fase === 'fim' && l?.tipo === 'salto') {
+      if (ev.fase === 'fim' && l?.tipo === 'salto' && ev.mov !== 'salto_druida') {
         this.por({ t: 'pouso', x: quem.px, y: quem.py, inicio: ms, dur: 1400, semente: (ms % 997) / 997 });
         for (let i = 0; i < 5; i++) this.por({ t: 'poeira', x: quem.px, y: quem.py, inicio: ms, dur: 700, dx: (i - 2) * 0.35 });
       }
@@ -143,6 +145,24 @@ export class RastrosDeMovimento {
     const nuvens: NuvemNoQuadro[] = [];
     for (const e of estado.entidades) {
       if (e.morto) continue;
+      if (e.escalada && this.o.borda2d?.(e)) {
+        const s = e.escalada, t = tempoNaBorda(s, this.o.posicao(e));
+        const classe = e.bolsa?.classeId ?? e.classeId;
+        const de = this.tela(s.deX, s.deY), para = this.tela(s.paraX, s.paraY);
+        if (classe === 'mago') sigilo(chao, this.noChao(s.paraX, s.paraY), .58, Math.sin(Math.PI * t), giro, COR_ARCANA);
+        if (classe === 'arqueiro') {
+          const alto = s.tipo === 'subir' ? para : de;
+          const k = rampa(.2, .94, t);
+          ar.moveTo(de.x + (para.x - de.x) * k, de.y + (para.y - de.y) * k - 32).lineTo(alto.x, alto.y).stroke({ width: 1.5, color: 0xebc38d });
+        }
+        const po = classe === 'alquimista';
+        if (po || classe === 'necromante') {
+          for (let i = 0; i < (reduzido ? 8 : 22); i++) {
+            const f = 2.4 * i + t * 5, k = rampa(.1 + i * .008, .7 + i * .008, t);
+            ar.circle(de.x + (para.x - de.x) * k + 10 * Math.cos(f), de.y + (para.y - de.y) * k - 24 + Math.sin(f) * 18, po ? 1.8 : 9).fill({ color: po ? 0xffbd58 : TREVA, alpha: .72 * Math.sin(Math.PI * t) });
+          }
+        }
+      }
       const mc = e.movimentoClasse;
       const aliado = this.o.aliadoDoLocal(e);
       if (mc?.ancora && mc.ancora.ateTick > estado.tick) this.totemDaAncora(chao, ar, mc.ancora, agoraMs, reduzido, aliado);
@@ -175,9 +195,8 @@ export class RastrosDeMovimento {
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
       } else if (m.tipo === 'tirolesa') {
         this.cordaDoBalanco(ar, e, pos, m);
-      } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
+      } else if (!reduzido && !m.astral && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
-        // D-223: a Disparada do Druida em forma levanta mais (a bola do tatu, o galope do lobo).
         this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.forma ? 70 : 110, ultima);
       }
     }

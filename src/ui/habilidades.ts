@@ -11,6 +11,7 @@ import type { Habilidade } from '../combat/habilidades';
 import type { Celula, Comando } from '../core/comandos';
 import { t } from '../i18n';
 import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { acaoDoAtalho } from '../input/atalhos';
 import { teclaDaAcao } from './nome-tecla';
 
@@ -121,7 +122,7 @@ export function criarBarraHabilidades(
       b.setAttribute('aria-label', nomeTecla ? t('controles.habilidade', { nome: h.nome, tecla: nomeTecla }) : h.nome);
       const simbolo = document.createElement('span');
       simbolo.className = 'icone';
-      simbolo.append(icone(h.icone));
+      simbolo.append(gravura(h));
       const tecla = document.createElement('span');
       tecla.className = 'tecla';
       tecla.textContent = nomeTecla;
@@ -219,7 +220,7 @@ export function criarBarraHabilidades(
         const [, , iconeAntes = '', , dicaAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
         if ((s.icone ?? '') !== iconeAntes) {
-          item.b.querySelector('.icone')?.replaceChildren(icone(s.icone ?? item.h.icone));
+          item.b.querySelector('.icone')?.replaceChildren(s.icone ? gravura({ id: s.icone.replace(/^hab_/, ''), icone: s.icone }) : gravura(item.h));
           item.b.dataset.modo = s.icone ?? '';
         }
         if ((s.dica ?? '') !== dicaAntes) {

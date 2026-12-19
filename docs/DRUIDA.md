@@ -88,29 +88,29 @@ e o instante sem dano de toda ultimate. Depois, a forma atual fica **humanoide e
 
 ## O movimento
 
-Três movimentos fixos, iguais em todos os estados:
+- **Shift · Corrida astral** — O druida assume a aparência astral do animal da tecla 1 ou da forma atual.
+  Pode atravessar inimigos sem ser detectado. O ataque automático e a perseguição automática ficam suspensos.
+  Atacar manualmente ou sofrer dano durante a corrida quebra o sigilo.
+- **V · Salto duplo** — O primeiro toque inicia o salto. Um novo toque no ar dá um impulso mais alto e permite
+  mudar a direção. O animal de 1 aparece sob os pés do druida. Se ele já estiver nessa forma, o de 2 dá o impulso.
+  A quimera faz os mesmos dois saltos sozinha. O segundo toque usa a carga do primeiro.
+- **X · Travessia selvagem** — Um toque inicia a sequência automática. O primeiro inimigo precisa estar a até
+  2 células no chão ou 5 se o druida já saltou com V. A partir daí, cada apoio busca outro inimigo em até 5 células.
+  O limite começa em 3 e ganha um a cada 7 níveis, até 10 no nível 50. Cada inimigo só pode servir de apoio uma vez.
+  V entre apoios prolonga a trajetória e mantém a contagem. Monstros usados como apoio entram em perseguição,
+  exceto nas sequências iniciadas durante a Corrida astral. Nesse caso, o sigilo dura até o pouso, mesmo se
+  o tempo original da corrida se esgotar no ar.
 
-- **Shift, Disparada:** corre bem mais rápido.
-- **V, Salto:** salta ao ponto mirado e atordoa na queda.
-- **X, Esquiva:** um desvio curto com um instante sem dano.
-
-A forma muda a animação e no máximo um ajuste (`druida.json → movimento`):
-
-| Forma | Ajuste |
-|---|---|
-| Lobo | corre mais e cai em bote que sangra |
-| Urso | fica firme e faz o chão tremer |
-| Falcão | atravessa os corpos e plana por cima do muro alto |
-| Sapo | não perde o passo na água e salta o muro alto |
-| Tatu | vira bola, atropela e quica |
-| Revoada | se desfaz e se refaz no Salto |
-| Cervo | apressa e cura os aliados |
+A Revoada como corpo é sempre um bando de nove corvos, inclusive na Forma Primordial. Como doadora de outra
+forma, mantém o manto. As auras usam uma malha por animal com as poses da corrida pré-calculadas.
+Após alterar os modelos, execute `node --import tsx tools/sprites/animais-astrais.ts` para atualizar o pacote
+e `npx tsx tools/sprites/render.ts --so forma_revoada --so-corpo` para atualizar o atlas da Revoada.
 
 ## A aparência
 
 - **O animal puro** é de geometria, sem equipamento (`render/vivos/druida/animais.ts` e `feras-vivas.ts`). O atlas de
   reserva sem GPU é `forma_<animal>` (`tools/sprites`).
-- **A quimera e o gigante** usam o rig do Druida humano, montados por `render/vivos/druida/quimera.ts`:
+- **A quimera e o gigante**, exceto com corpo de Revoada, usam o rig do Druida humano, montados por `render/vivos/druida/quimera.ts`:
   - a **postura** do corpo vai nos clipes (`ossos.ts`): o lobo inclinado, o urso corcunda e largo, o sapo agachado, o
     cervo alto;
   - a **cabeça inteira** do animal (`cabecas.ts`) e o **corpo** dele (`corpos.ts`): pelo, penas ou placas nos braços e

@@ -4,7 +4,7 @@
 // marca do Druida acesa (é ele, transformado). Os números são do tamanho do corpo, não de jogo.
 
 import * as THREE from 'three';
-import { asaDeCorvo, cabecaAnimal, plumagem, sombraDeCorvos } from './silhuetas';
+import { asaDeCorvo, cabecaAnimal, plumagem } from './silhuetas';
 import { Escultura } from './escultura';
 import { bola, ciclo, em, marcaDoDruida, mat, pernas, pivo, suave, type Fera } from '../feras-vivas';
 
@@ -364,7 +364,7 @@ function corvo(pai: THREE.Object3D, i: number, penas: THREE.Material, bicoM: THR
 const N_CORVOS = 9;
 
 /**
- * A revoada de corvos: o Druida desfeito num bando em volta de um núcleo de sombra com a marca acesa. O bando gira
+ * A revoada de corvos: o Druida desfeito num bando sem corpo central. O bando gira
  * frouxo parado, corre em fila, converge no golpe e sobe em espiral no grito.
  */
 export function revoadaDruida(): Fera {
@@ -372,9 +372,6 @@ export function revoadaDruida(): Fera {
   const raiz = pivo('raiz', grupo);
   const penas = mat(0x1c1a22, { roughness: 0.5 });
   const bicoM = mat(0x0c0c0e, { roughness: 0.3 });
-  const nucleo = pivo('nucleo', raiz, 0, 0.6, 0);
-  sombraDeCorvos(nucleo);
-  marcaDoDruida(nucleo, 0.077, 0.319, 0.137);
   const bando = Array.from({ length: N_CORVOS }, (_, i) => corvo(raiz, i, penas, bicoM));
   /** Põe cada corvo no anel (raio, altura e giro do bando), de frente para o rumo do voo. */
   const anel = (raio: number, altura: number, giro: number, alto: number, frente = 0) => {
@@ -390,19 +387,17 @@ export function revoadaDruida(): Fera {
     animar(estado, f) {
       raiz.position.set(0, 0, 0);
       raiz.rotation.set(0, 0, 0);
-      nucleo.position.set(0, 0.6, 0);
-      nucleo.scale.setScalar(1);
       for (const c of bando) c.asas.forEach((a, k) => a.rotation.set(0, 0, (k ? 1 : -1) * 0.7 * ciclo(f * 4, c.voo.id)));
       const giro = f * Math.PI * 2;
       if (estado === 'parado') {
         anel(0.51, 0.64, giro, 0.258);
       } else if (estado === 'andar') {
-        anel(0.36, 0.6, giro * 1.5, 0.1, 0.06);
+        anel(0.41, 0.62, giro, 0.18, 0.06);
       } else if (estado === 'correr') {
         // A fila: o bando se estica no rumo da corrida.
         bando.forEach((c, i) => {
-          c.voo.position.set(0.18 * Math.sin(giro + i), 0.55 + 0.08 * Math.sin(giro * 2 + i), 0.4 - i * 0.1);
-          c.voo.rotation.set(0, 0, 0);
+          c.voo.position.set(0.26 * Math.sin(giro + i), 0.6 + 0.16 * Math.sin(giro * 2 + i), 0.52 - i * 0.13);
+          c.voo.rotation.set(0, 0.16 * Math.cos(giro + i), -0.24 * Math.sin(giro + i));
         });
       } else if (estado === 'golpe' || estado === 'golpe3') {
         // O bando converge à frente e volta.
@@ -420,10 +415,8 @@ export function revoadaDruida(): Fera {
           c.voo.position.set(Math.cos(a) * 0.45, 0.4 + (i / N_CORVOS) * 0.8 * u, Math.sin(a) * 0.45);
           c.voo.rotation.set(0, -a, 0);
         });
-        nucleo.scale.setScalar(1 + 0.6 * u);
       } else {
         anel(0.42 + 0.6 * f, 0.6 - 0.55 * f, giro * 0.3, 0.02);
-        nucleo.scale.setScalar(Math.max(0.05, 1 - f));
       }
     },
   };
