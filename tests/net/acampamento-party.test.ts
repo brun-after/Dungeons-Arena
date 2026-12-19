@@ -7,6 +7,7 @@ import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade, type ObjetoNoMundo } from '../../src/core/estado';
 import { DT_MS } from '../../src/core/loop';
 import { posicionar, type Entidade } from '../../src/entities/entidade';
+import { lerAcaoDoMundo } from '../../src/mundo/acoes';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
 import { fichaNova, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
 import { lerLugar } from '../../src/mundo/lugares';
@@ -141,6 +142,34 @@ describe('acampamento da party', () => {
     expect(s.estado.objetos.some(o => o.tipo === 'item' && o.itemId === 'erva_lunar' && o.valor === 2)).toBe(true);
   });
 
+  it('recusa remessa vazia e valores inválidos', () => {
+    const pedido = { a: 'remessa', itens: [] };
+    expect(lerAcaoDoMundo(pedido)).toBeNull();
+    for (const valor of [-1, 1.5, '1', null, 100_000_001]) {
+      expect(lerAcaoDoMundo({ ...pedido, ouroBau: valor, ouroMochila: 1 })).toBeNull();
+      expect(lerAcaoDoMundo({ ...pedido, ouroMochila: valor, ouroBau: 1 })).toBeNull();
+    }
+  });
+
+  it('envia só ouro das duas origens e reserva a taxa na mochila antes de debitar', () => {
+    const { entrar, acampar, doAcampamento } = montar();
+    const dono = entrar('u1', 'Dona', 'pers-dona');
+    acampar(dono, 0);
+    dono.interagir(obter(doAcampamento('caixa_acampamento', 'pers-dona')[0], 'caixa'));
+    const bolsa = obter(dono.e().bolsa, 'bolsa');
+    const bau = obter(dono.f.acampamento, 'acampamento').caixa;
+    bau.ouro = 50;
+    bolsa.ouro = 120;
+    dono.f.banco.ouro = 7;
+    const pedido = { a: 'remessa' as const, itens: [], ouroBau: 50, ouroMochila: 20 };
+    dono.acao({ ...pedido, ouroBau: 51 });
+    dono.acao({ ...pedido, ouroMochila: 21 });
+    expect([bau.ouro, bolsa.ouro, dono.f.banco.ouro]).toEqual([50, 120, 7]);
+    dono.acao(pedido);
+    expect([bau.ouro, bolsa.ouro, dono.f.banco.ouro]).toEqual([0, 0, 77]);
+    expect(dono.avisos()).toContainEqual({ tipo: 'remessaConcluida' });
+  });
+
   it('envia baú e mochila em uma cobrança e recusa remessas incompletas ou repetidas', () => {
     const { s, entrar, acampar, doAcampamento } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona');
@@ -153,6 +182,8 @@ describe('acampamento da party', () => {
     bau.itens.push(madeira);
     bolsa.mochila.push(pocao);
     const itens = [{ ...madeira, origem: 'bau' as const }, { ...pocao, origem: 'mochila' as const }];
+    bau.ouro = 30;
+    const saldo = dono.f.banco.ouro;
     bolsa.ouro = 159;
     dono.acao({ a: 'remessa', itens });
     expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'sem_ouro' });
@@ -161,14 +192,16 @@ describe('acampamento da party', () => {
     expect(bolsa.ouro).toBe(200);
     const slots = s.ctx.balance.mundo.banco.mochilas * s.ctx.balance.inventario.capacidade;
     dono.f.banco.itens = Array.from({ length: slots - 1 }, (_, i) => ({ ...pocao, itemId: 'pedra', invId: 'b' + String(i) }));
-    dono.acao({ a: 'remessa', itens });
+    dono.acao({ a: 'remessa', itens, ouroBau: 30 });
+    expect([bau.ouro, dono.f.banco.ouro]).toEqual([30, saldo]);
     expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'banco_cheio' });
     expect(bau.itens).toContainEqual(madeira);
     expect(bolsa.mochila).toContainEqual(pocao);
     expect(bolsa.ouro).toBe(200);
     dono.f.banco.itens = [];
-    dono.acao({ a: 'remessa', itens });
-    dono.acao({ a: 'remessa', itens });
+    dono.acao({ a: 'remessa', itens, ouroBau: 30 });
+    dono.acao({ a: 'remessa', itens, ouroBau: 30 });
+    expect([bau.ouro, dono.f.banco.ouro]).toEqual([0, saldo + 30]);
     expect(bolsa.ouro).toBe(40);
     expect(dono.f.banco.itens).toMatchObject([{ itemId: 'lenha', qtd: 4 }, { itemId: 'pocao_vida', qtd: 2 }]);
     expect(bau.itens).not.toContainEqual(madeira);

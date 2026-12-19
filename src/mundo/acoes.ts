@@ -44,7 +44,7 @@ export type AcaoDoMundo =
   | { a: 'acampamento'; op: 'levantar' | 'mudar' }
   /** D-217: o Pergaminho do entregador leva estas pilhas do baú do acampamento ao banco. */
   | { a: 'entregador'; invIds: string[] }
-  | { a: 'remessa'; itens: ItemDaRemessa[] }
+  | { a: 'remessa'; itens: ItemDaRemessa[]; ouroBau?: number; ouroMochila?: number }
   | { a: 'missao'; op: 'aceitar' | 'entregar' | 'abandonar'; id: string }
   /** 04/12/2026: as missões em andamento, de qualquer lugar (só leitura). */
   | { a: 'missao'; op: 'listar' }
@@ -126,13 +126,16 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (v.qtd === undefined) return { a: 'manter', recurso: v.recurso };
       return inteiro(v.qtd, 1, MAX_QTD) ? { a: 'manter', recurso: v.recurso, qtd: v.qtd } : null;
     case 'remessa': {
-      if (!Array.isArray(v.itens) || !v.itens.length || v.itens.length > MAX_ENTREGA) return null;
+      if (!Array.isArray(v.itens) || v.itens.length > MAX_ENTREGA) return null;
+      const { ouroBau = 0, ouroMochila = 0 } = v;
+      if (!inteiro(ouroBau, 0, MAX_OURO) || !inteiro(ouroMochila, 0, MAX_OURO)) return null;
+      if (!v.itens.length && !ouroBau && !ouroMochila) return null;
       const itens: ItemDaRemessa[] = [];
       for (const i of v.itens) {
         if (!ehObjeto(i) || (i.origem !== 'bau' && i.origem !== 'mochila') || !id(i.invId) || !id(i.itemId) || !(i.ref === null || texto(i.ref)) || !inteiro(i.qtd, 1, MAX_QTD)) return null;
         itens.push({ origem: i.origem, invId: i.invId, itemId: i.itemId, ref: i.ref, qtd: i.qtd });
       }
-      return { a: 'remessa', itens };
+      return { a: 'remessa', itens, ouroBau, ouroMochila };
     }
     case 'entregador':
       return Array.isArray(v.invIds) && v.invIds.length > 0 && v.invIds.length <= MAX_ENTREGA && v.invIds.every(id) ? { a: 'entregador', invIds: v.invIds } : null;

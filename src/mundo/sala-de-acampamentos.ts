@@ -169,7 +169,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
         const acesso = this.acessoCaixa(e);
         if (!acesso || acesso.totem || !b) { this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) }); break; }
         const envio = { ctx: this.ctx, estado: this.estado, e, bolsa: b.bolsa, ficha: b.ficha, a: acesso.a, compartilhada: acesso.compartilhada };
-        const motivo = acao.a === 'remessa' ? enviarRemessa(envio, acao.itens) : enviarPeloEntregador(envio, acao.invIds);
+        const motivo = acao.a === 'remessa' ? enviarRemessa(envio, acao.itens, acao.ouroBau, acao.ouroMochila) : enviarPeloEntregador(envio, acao.invIds);
         if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
         else if (acao.a === 'remessa') {
           this.avisar(s, { tipo: 'remessaConcluida' });
