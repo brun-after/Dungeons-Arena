@@ -153,7 +153,7 @@ export function criarProjetil(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     dirY: d.y,
     restante: rota.comp,
     velocidade: velocidadeDaEntrega(hab, r),
-    ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
+    ...(fonte.varianteEstilo && { varianteEstilo: fonte.varianteEstilo }), ...(fonte.poderesEstilo && { poderesEstilo: fonte.poderesEstilo }),
     bonusAtributo: fonte.bonusAtributo,
     carisma: fonte.carisma,
     multRolagem: fonte.multRolagem,

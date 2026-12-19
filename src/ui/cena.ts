@@ -1,3 +1,4 @@
+import { painelTecnicas } from './tecnicas';
 import { precarregarDescidas } from '../render/descidas-iso';
 import { criarPaineisParty } from './party-paineis';
 import { montarCena3dNoJogo } from './cena-3d-no-jogo';
@@ -9,7 +10,6 @@ import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
 // Marco 13 (14/10/2026): visão de cima ou isométrica (ui/visao.ts).
 // Marco 14 (14/10/2026): a barra de habilidades segue a barra escolhida do jogador (compilada pela chave dele)
 // e os efeitos do HUD ganham duração e cartão.
-
 import { chaveRecarga, proximoHostil, recargaRestante } from '../combat/acao';
 import { celulaOcupada } from '../combat/geometria';
 import type { Habilidade } from '../combat/habilidades';
@@ -94,9 +94,7 @@ import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
 import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
 import { classeDaHabilidade } from './runa-dom';
-
 const LEITURA_FAIXA_MS = 1000;
-
 export interface OpcoesCena {
   raiz: HTMLElement;
   entrada?: EntradaDaCena | null;
@@ -130,7 +128,6 @@ export interface OpcoesCena {
   atlas?: DesenhoDoAtlas | null; // Marco 55 (D-208): o Mundo contínuo (o chão e o que fica em pé são de cada região)
   zoomInicial?: number; // 09/12/2026 (D-220): o zoom de partida (o bench compara a cena 2D e a 3D no mesmo zoom)
 }
-
 export interface QuadroCena {
   alpha: number;
   agoraMs: number;
@@ -374,6 +371,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     return cor ? Number.parseInt(cor.slice(1), 16) : null;
   });
   const hud = new Hud(ui, (id) => o.estado().entidades.find((e) => e.id === id)?.nome ?? null, dadosHabilidade, { ctx, estado: o.estado });
+  const atualizarTecnicas = painelTecnicas(ui, ctx, emitir);
   const corDoElemento = (h: Habilidade) => (h.elemento ? (ctx.conteudo.elementos.get(h.elemento)?.cor ?? null) : null);
   // D-067: o seletor rápido põe uma habilidade ativa conhecida na tecla do botão (clique direito ou toque longo).
   const seletor = criarSeletorBarra(ui, (slot, id) => { mochila.equipar(slot,id); });
@@ -673,6 +671,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);
     golpeQuebravel.atualizar(performance.now());
     centralizar.marcar(camera.estaSolta);
+    atualizarTecnicas(j, estado.tick);
     hud.atualizar(j, estado.tick, { ...identidadeDaClasse(ctx, j, estado.tick), invocacoes: invocacoesDoNecromante(estado, ctx, j) });
     feedback.conferirBasico();
     const alvo = j?.alvoSelecionado ? estado.entidades.find((e) => e.id === j.alvoSelecionado) : undefined;

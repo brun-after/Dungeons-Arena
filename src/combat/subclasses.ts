@@ -12,7 +12,7 @@ import { celulaOcupada, chebyshev } from './geometria';
 import type { Habilidade } from './habilidades';
 import { construirEfeito, type TipoEfeito } from './registro-efeitos';
 
-interface Uso {
+export interface Uso {
   estado: EstadoJogo;
   ctx: ContextoSimulacao;
   e: Entidade;
@@ -20,20 +20,20 @@ interface Uso {
   saida: EventoSimulacao[];
 }
 
-const distancia = (a: Entidade, b: Entidade) => chebyshev(celulaOcupada(a), celulaOcupada(b));
+export const distancia = (a: Entidade, b: Entidade) => chebyshev(celulaOcupada(a), celulaOcupada(b));
 
-function aplicar(u: Uso, alvo: Entidade, tipo: TipoEfeito, duracaoMs: number, pct = 0, valor = 0) {
+export function aplicar(u: Uso, alvo: Entidade, tipo: TipoEfeito, duracaoMs: number, pct = 0, valor = 0) {
   const { estado, ctx, e, acaoId, saida } = u;
   aplicarEfeito(estado, ctx, alvo, construirEfeito(tipo, { duracaoMs, pct, valor }),
     { id: e.id, x: e.x, y: e.y, acaoId }, celulaOcupada(alvo), saida);
 }
 
-function escudo(u: Uso, alvo: Entidade, pct: number, ms: number) {
+export function escudo(u: Uso, alvo: Entidade, pct: number, ms: number) {
   aplicar(u, alvo, 'escudo', ms, 0, Math.max(1, Math.round(alvo.hpMax * pct / 100)));
 }
 
 // Poderes ofensivos viajam com a fonte. Assim um erro, uma esquiva ou uma imunidade não aplica a descarga.
-function noImpacto(u: Uso, p: Poder, alvo: Entidade, dano: number) {
+export function noImpacto(u: Uso, p: Poder, alvo: Entidade, dano: number) {
   const valor = 1 + Math.ceil(u.e.nivel / 15);
   switch (p) {
     case 'fogo': aplicar(u, alvo, 'queimando', 3000, 0, valor); return;
@@ -51,7 +51,7 @@ function noImpacto(u: Uso, p: Poder, alvo: Entidade, dano: number) {
   }
 }
 
-function ativar(u: Uso, p: Poder, impactos: Poder[]) {
+export function ativar(u: Uso, p: Poder, impactos: Poder[]) {
   const { estado, ctx, e } = u;
   switch (p) {
     case 'tecer': return; // já computado em tempoDePreparo

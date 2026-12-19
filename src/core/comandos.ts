@@ -72,6 +72,7 @@ export type Comando =
   /** Marco 39 (D-149): a tela de atualização confirma a build nova (os pontos pedidos sobre a base da classe). */
   | { t: 'atualizarSistema'; pontos: Partial<Record<keyof Atributos, number>> }
   /** Marco 39 (D-151): a runa do encaixe de uma skill de classe ou ultimate (null = volta para a padrão). */
+  | { t: 'tecnicaEstilo'; acao: import('../progression/tecnicas').AcaoTecnica; habilidade?: string }
   | { t: 'escolherRuna'; habilidade: string; runa: 'fisico' | Elemento | null }
   /** Marco 50 (21/11/2026, D-196): transmuta 2 ou 3 skills (núcleo, forma, eco), com runas (invIds) e 1 material (invId). */
   | { t: 'fundir'; partes: string[]; runas: string[]; material: string | null }
@@ -127,7 +128,7 @@ export const TIPOS_DE_COMANDO: readonly Comando['t'][] = [
   'skin',
   'atualizarSistema',
   'escolherFormas',
-  'escolherRuna',
+  'escolherRuna', 'tecnicaEstilo',
   'fundir',
   'prepararPocao',
   'criarPortais',

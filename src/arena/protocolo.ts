@@ -2,6 +2,7 @@
 // o que chega do cliente. Estado recebido de cliente nunca é confiado: o servidor deriva o jogador
 // da sessão e rejeita, com motivo, mensagens grandes, malformadas ou com números não finitos.
 
+import { acaoTecnica } from '../progression/tecnicas';
 import { lerAcaoDoMundo, type AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import type { Celula, Comando, ComandoEmpacotado, Dir8 } from '../core/comandos';
@@ -250,6 +251,14 @@ export function lerComando(v: unknown): Comando | null {
     case 'skin':
       return v.id === null || (typeof v.id === 'string' && v.id.length <= 64) ? { t: 'skin', id: v.id } : null;
     // Marco 39 (D-151): a simulação confere se a skill tem encaixe e se há vínculo com a runa.
+    case 'tecnicaEstilo': {
+      const acao = v.acao;
+      if (!acaoTecnica(acao)) return null;
+      if (acao === 'variante' || acao === 'original' || acao === 'gravar') {
+        return idDeSkill(v.habilidade) ? { t: 'tecnicaEstilo', acao, habilidade: v.habilidade } : null;
+      }
+      return { t: 'tecnicaEstilo', acao };
+    }
     case 'escolherRuna':
       return id(v.habilidade) && (v.runa === null || ehPonta(v.runa)) ? { t: 'escolherRuna', habilidade: v.habilidade, runa: v.runa } : null;
     // Marco 50 (D-196): a simulação confere as partes, a compreensão, as runas e o material.

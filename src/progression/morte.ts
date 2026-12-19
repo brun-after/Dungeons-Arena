@@ -1,3 +1,4 @@
+import { morteTecnica } from '../combat/tecnicas';
 import { registrarEncontro } from './diario';
 import { dropsDaForja } from './moldes';
 import { voltarAHumano } from '../combat/druida/formas';
@@ -160,8 +161,13 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
       (ultimo, p) => (!ultimo || p.tick >= ultimo.tick ? p : ultimo),
       null,
     );
+    morteTecnica(estado, ctx, e, porId?.id, saida);
     e.morto = true;
     delete e.recursoEstilo;
+    delete e.tecnica;
+    delete e.paralelo;
+    delete e.marcasEstilo;
+    delete e.brasasAte;
     voltarAHumano(e); // Marco 61 (D-223): o Druida morre (e renasce) em humano.
     // 09/11/2026 (D-144): a morte limpa sempre a perseguição (antes ela seguia depois do renascimento).
     esquecerPerseguidores(estado, e);

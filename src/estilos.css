@@ -4304,3 +4304,18 @@ body.movimento-reduzido .borda-controle {
 .barra.classe[data-tipo='sobrecarga'][data-cheia='true'] .preenchimento { animation: sobrecarga-pulso 0.5s ease-in-out infinite alternate; }
 @keyframes sobrecarga-pulso { from { filter: brightness(1); } to { filter: brightness(1.7); } }
 @media (prefers-reduced-motion: reduce) { .barra.classe[data-tipo='sobrecarga'][data-cheia='true'] .preenchimento { animation: none; filter: brightness(1.4); } }
+
+button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b89b67; }
+.painel-tecnicas {
+  position: absolute; z-index: 16; top: max(80px, 12%); left: 10px;
+  box-sizing: border-box; width: min(318px, 94%); max-height: 55%; overflow: auto;
+  pointer-events: auto; touch-action: pan-y; padding: 12px;
+  color: #fff4df; background: #171825f5; border: 1px solid #b89b67; border-radius: 10px;
+  box-shadow: 0 4px 18px #0007; font-size: 13px; line-height: 1.4;
+}
+.painel-tecnicas > button { float: right; margin-left: 6px; }
+.painel-tecnicas strong { color: #ffda99; }
+.painel-tecnicas p { margin: 6px 0; }
+.painel-tecnicas div { display: flex; flex-wrap: wrap; gap: 6px; }
+.painel-tecnicas button { padding: 7px 10px; min-height: 36px; }
+.painel-tecnicas button[hidden] { display: none; }

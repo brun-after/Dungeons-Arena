@@ -1,3 +1,4 @@
+import { defenderTecnica, impactoTecnica } from './tecnicas';
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
 import { ehRetorno } from './buffs-de-leitura';
 import { aoSerAtingido, noAr } from './movimento-classe';
@@ -254,6 +255,9 @@ export function aplicarImpacto(
     const antesDoEscudo = defesa.esquivou || absorve > 0 ? 0 : Math.round(r.dano * defesa.fator);
     dano = absorverEscudo(alvo, antesDoEscudo, tick);
     absorvidoEscudo = antesDoEscudo - dano;
+    if (atacante && atacante !== alvo && (antesDoEscudo || defesa.esquivou || defesa.fator < 1)) {
+      dano = defenderTecnica({ estado, ctx, e: alvo, acaoId: impacto.acaoId, saida }, atacante, dano, absorvidoEscudo, defesa.fator < 1);
+    }
     const efetivo = retirarVida(alvo, dano);
     if (atacante && (antesDoEscudo > 0 || defesa.esquivou)) {
       defenderEstilo(estado, ctx, alvo, atacante, impacto.acaoId, defesa.esquivou || defesa.fator < 1, antesDoEscudo > 0, saida);
@@ -364,6 +368,7 @@ export function aplicarImpacto(
   // Marco 24 (D-096): a sinergia de sequência no primeiro atingido (Avalanche humana).
   if (conjurador && impacto.indice === 0 && dano > 0 && conjurador.habilidadeAnterior) aoFecharSequencia(estado, ctx, conjurador, alvo, hab, conjurador.habilidadeAnterior.id, conjurador.habilidadeAnterior.tick, saida);
   // A do Mago: as encarnações novas e as duplas nas magias que acertam.
+  if (conjurador && dano > 0) impactoTecnica({ estado, ctx, e: conjurador, acaoId: impacto.acaoId, saida }, alvo, hab, Math.min(hpAntes, dano), costas, fonte.varianteEstilo);
   if (conjurador && dano > 0) impactoEstilo(estado, ctx, conjurador, alvo, hab, impacto.acaoId, critico, costas, Math.min(hpAntes, dano), fonte.poderesEstilo, saida);
   if (conjurador) aoAcertarMagia(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), cura, impacto.indice === 0, saida);
   // Marco 24 (D-095): a sintonia do suporte do Necromante leva as curas e os escudos gerais aos mortos.

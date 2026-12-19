@@ -116,6 +116,7 @@ export interface CanalAtivo {
   congelou?: boolean;
   /** Pulsos de Sorver brasa que chegaram a tirar vida. */
   brasas?: number;
+  varianteEstilo?: string;
   poderesEstilo?: readonly import('../../progression/subclasses').Poder[];
   d20Minimo?: number;
   alcance?: number;

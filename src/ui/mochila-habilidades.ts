@@ -1,3 +1,5 @@
+import { subclasseDe } from '../progression/subclasses';
+import { TECNICAS } from '../progression/tecnicas';
 import { tempoDePreparo } from '../combat/preparo';
 import { leituraHabilidade, linhasAvancadas } from './leitura-habilidade';
 import type { VerGolpe } from './treino/janela';
@@ -248,6 +250,25 @@ export function desenharHabilidades(
     }
     li.append(textos);
     if (!aberta && bolsa.estudo?.id !== id && !h.passiva) return li;
+    const via = conhecida && !h.passiva ? subclasseDe(ctx, j) : null;
+    const tecnica = via && TECNICAS[via.estilo.id];
+    if (via && tecnica && via.grau >= 65) {
+      const usa = bolsa.variantes?.[id] === via.estilo.id;
+      textos.append(el('p', 'detalhe-item', (usa ? 'Ativa · ' : 'Variante · ') + tecnica.variante + ' · ' + tecnica.efeito),
+        botao(usa ? 'Restaurar original' : 'Usar ' + tecnica.variante, 'variante-' + id, () => {
+          emitir({ t: 'tecnicaEstilo', acao: usa ? 'original' : 'variante', habilidade: id });
+          redesenhar();
+        }));
+    }
+    if (via?.estilo.id === 'pergaminhista' && via.grau >= 45) {
+      const pagina = bolsa.paginas?.indexOf(id) ?? -1;
+      const gravar = botao(pagina >= 0 ? 'Remover página ' + String(pagina + 1) : 'Gravar no códice', 'pagina-' + id, () => {
+        emitir({ t: 'tecnicaEstilo', acao: 'gravar', habilidade: id });
+        redesenhar();
+      });
+      gravar.disabled = pagina < 0 && (posicao < 0 || (bolsa.paginas?.length ?? 0) >= 3);
+      textos.append(gravar);
+    }
     if (textos.dataset.nivel === '2' || h.passiva) {
       const historia = blocoDaHistoria(ctx, j, id, tick);
       if (historia) textos.append(historia);

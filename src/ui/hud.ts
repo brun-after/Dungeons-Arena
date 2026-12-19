@@ -61,7 +61,7 @@ export class Hud {
   private readonly forma = document.createElement('span');
   private readonly tema = document.createElement('span');
   /** 09/11/2026 (D-143): quantos mortos o Necromante tem de pé, ao lado da vida. */
-  private readonly estilo = document.createElement('span');
+  private readonly estilo = document.createElement('button');
   private readonly invocacoes = document.createElement('span');
   private readonly numeros = document.createElement('span');
   private readonly rede = document.createElement('span');
@@ -114,6 +114,7 @@ export class Hud {
     this.tema.className = 'chip-tema';
     this.tema.hidden = true;
     this.estilo.className = 'chip-estilo';
+    this.estilo.type = 'button';
     this.estilo.hidden = true;
     this.status.append(barras, this.numeros, this.invocacoes, this.estilo, this.tema, this.encarnacao, this.forma, this.efeitos, this.pendentes.elemento, this.rede);
     this.chips = new ChipsEfeito(this.efeitos, nomeDe);
@@ -214,7 +215,7 @@ export class Hud {
     this.numeros.textContent = `${jogador.hp}/${jogador.hpMax}`;
     this.estilo.hidden = !identidade.estilo;
     this.estilo.title = identidade.estilo?.dica ?? '';
-    this.estilo.textContent = identidade.estilo?.texto ?? '';
+    this.estilo.textContent = identidade.estilo ? identidade.estilo.texto + ' · Técnicas' : '';
     this.estilo.dataset.cheio = String(identidade.estilo?.cheio ?? false);
     this.invocacoes.hidden = !inv;
     if (inv) {

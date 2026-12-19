@@ -57,6 +57,7 @@ export interface Projetil {
   multCura: number;
   atravessa: boolean;
   /** Marco 22 (D-089): o tiro carregado da Mira firme leva o crítico garantido até o impacto. */
+  varianteEstilo?: string;
   poderesEstilo?: readonly import('../progression/subclasses').Poder[];
   d20Minimo?: number;
   /** Quem já foi atingido (o projétil que atravessa não acerta o mesmo alvo duas vezes). */

@@ -9,6 +9,7 @@ import { multiplicadorD20, rolarD20, type FaixaCritico } from './critico';
 import { rolar } from './dados';
 
 export interface FonteDeDano {
+  varianteEstilo?: string;
   poderesEstilo?: readonly import('../progression/subclasses').Poder[];
   id: string;
   equipe: string;

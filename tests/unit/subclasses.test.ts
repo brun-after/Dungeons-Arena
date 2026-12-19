@@ -1,3 +1,6 @@
+import { lerComando } from '../../src/arena/protocolo';
+import { defenderTecnica, impactoTecnica, lancarTecnica, processarTecnicas, usarTecnica } from '../../src/combat/tecnicas';
+import { hibrido, TECNICAS } from '../../src/progression/tecnicas';
 import { describe, expect, it } from 'vitest';
 import { custoDaHabilidade, iniciarAcao, chaveRecarga, processarAcoes } from '../../src/combat/acao';
 import { moverProjeteis } from '../../src/combat/projeteis';
@@ -189,5 +192,202 @@ describe('vias do pentagrama', () => {
     expect(j.efeitos.some(f => f.tipo === 'escudo')).toBe(true);
     bolsa.atributosBase = { ...neutro };
     expect(subclasseDe(ctx, j)).toBeNull();
+  });
+});
+
+describe('técnicas de subclasse', () => {
+  it('todas as 30 vias permitem personalizar uma skill conhecida e desfazer a escolha', () => {
+    const nomes = new Set<string>();
+    for (const [classe, estilos] of CONTEUDO.estilos) {
+      for (const estilo of estilos) {
+        const { estado, bolsa, j, h, alvo } = arena(classe);
+        for (const a of Object.keys(estilo.pesos) as (keyof typeof neutro)[]) bolsa.atributosBase[a] = 100;
+        j.atributos = { ...bolsa.atributosBase };
+        nomes.add(exigir(TECNICAS[estilo.id]).variante);
+        usarTecnica(estado, ctx, j, [], 'variante', h.id);
+        const u = { estado, ctx, e: j, acaoId: 1, saida: [] };
+        const r = lancarTecnica(u, h, [], alvo);
+        expect(r.variante, estilo.id).toBe(estilo.id);
+        usarTecnica(estado, ctx, j, [], 'principal');
+        impactoTecnica(u, alvo, h, 8, false, r.variante);
+        processarTecnicas(estado, ctx, [], () => false);
+        const copia = clonarEntidade(j);
+        usarTecnica(estado, ctx, j, [], 'original', h.id);
+        expect(copia.bolsa?.variantes?.[h.id]).toBe(estilo.id);
+        expect(lancarTecnica(u, h, [], alvo).variante).toBeUndefined();
+        expect(copia.tecnica).not.toBe(j.tecnica);
+      }
+    }
+    expect(nomes.size).toBe(30);
+  });
+
+  it('os 60 pares têm identidade única e independem da ordem', () => {
+    const nomes = new Set<string>();
+    for (const [classe, estilos] of CONTEUDO.estilos) {
+      const { bolsa, j } = arena(classe);
+      const radar = exigir(radarDe(ctx, bolsa, j.atributos, 100));
+      for (let i = 0; i < 5; i++) for (let k = i + 1; k < 5; k++) {
+        const base = estilos.map((_, n) => n === i || n === k ? 0.65 : 0);
+        const par = (lider: number) => exigir(hibrido(exigir(especializacao({ ...radar, lider, base }))));
+        expect(par(i)).toBe(par(k));
+        nomes.add(par(i).nome);
+      }
+    }
+    expect(nomes.size).toBe(60);
+  });
+
+  it('alcança e ativa os 60 híbridos com 144 pontos distribuídos entre os dois atributos principais', () => {
+    const vistas = new Set<string>();
+    for (const [classe, estilos] of CONTEUDO.estilos) {
+      for (const [i, a] of estilos.entries()) for (const b of estilos.slice(i + 1)) {
+        const { j, bolsa, estado, alvo, h } = arena(classe);
+        for (const via of [a, b]) {
+          const principal = exigir(Object.entries(via.pesos).find(([, peso]) => peso > 0.5));
+          bolsa.atributosBase[principal[0] as keyof typeof neutro] = 82;
+        }
+        j.atributos = { ...bolsa.atributosBase };
+        const s = exigir(subclasseDe(ctx, j));
+        expect([s.estilo.id, s.parceiro?.id].sort()).toEqual([a.id, b.id].sort());
+        usarTecnica(estado, ctx, j, [], 'hibrido');
+        const par = exigir(hibrido(s));
+        expect(j.tecnica?.par).toBe(par.nome);
+        expect(j.tecnica?.dupla).toBe(ticksDe(20000));
+        vistas.add(par.especial);
+        const u = { e: j, estado, ctx, acaoId: 1, saida: [] };
+        impactoTecnica(u, alvo, h, 5, false);
+        defenderTecnica(u, alvo, 3, 2, true);
+      }
+    }
+    expect(vistas.size).toBe(60);
+  });
+
+  it('executa o básico da arma em paralelo sem substituir a conjuração', () => {
+    const { estado, j, alvo, bolsa } = arena();
+    bolsa.atributosBase.destreza = 100;
+    bolsa.atributosBase.vontade = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    alvo.x = j.x + 1;
+    expect(subclasseDe(ctx, j)?.estilo.id).toBe('lamina_runica');
+    usarTecnica(estado, ctx, j, [], 'principal');
+    expect(iniciarAcao(estado, ctx, j, 'bola_de_fogo', { x: alvo.x, y: alvo.y }, [])).toBe(true);
+    const magia = exigir(j.acao);
+    expect(iniciarAcao(estado, ctx, j, j.ataqueBasico, alvo.id, [])).toBe(true);
+    expect(j.acao).toBe(magia);
+    expect(j.paralelo?.habilidadeId).toBe(j.ataqueBasico);
+    expect(iniciarAcao(estado, ctx, j, j.ataqueBasico, alvo.id, [])).toBe(false);
+    estado.tick = Math.max(magia.lancamentoTick, exigir(j.paralelo).lancamentoTick);
+    processarAcoes(estado, ctx, []);
+    expect(j.paralelo).toBeUndefined();
+    expect(j.acao).toBeNull();
+  });
+
+  it('transforma Bola de Fogo em proteção mesmo sem inimigos no alcance', () => {
+    const { estado, j, alvo, bolsa } = arena();
+    bolsa.atributosBase.constituicao = 100;
+    bolsa.atributosBase.sabedoria = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    estado.entidades = [j];
+    usarTecnica(estado, ctx, j, [], 'variante', 'bola_de_fogo');
+    expect(iniciarAcao(estado, ctx, j, 'bola_de_fogo', undefined, [])).toBe(true);
+    estado.tick = exigir(j.acao).lancamentoTick;
+    processarAcoes(estado, ctx, []);
+    expect(j.tecnica?.escudo).toBeGreaterThan(estado.tick);
+    expect(estado.projeteis).toHaveLength(0);
+    estado.entidades.push(alvo);
+    defenderTecnica({ e: j, estado, ctx, acaoId: 1, saida: [] }, alvo, 0, 2, false);
+    expect(j.tecnica?.escudo).toBeUndefined();
+  });
+
+  it('o Eclipse consome as marcas e leva as condições existentes aos vizinhos', () => {
+    const { j, bolsa, estado, alvo, h } = arena();
+    bolsa.atributosBase.sabedoria = 100;
+    bolsa.atributosBase.inteligencia = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    const vizinho = criarInimigo(exigir(CONTEUDO.presets.get('boneco')), 'c', 6, 5, ctx.balance);
+    usarTecnica(estado, ctx, j, [], 'principal');
+    impactoEstilo(estado, ctx, j, alvo, h, 1, false, false, 5, ['fogo'], []);
+    estado.entidades.push(vizinho);
+    const hp = vizinho.hp;
+    usarTecnica(estado, ctx, j, [], 'principal');
+    expect(vizinho.hp).toBeLessThan(hp);
+    expect(vizinho.efeitos.some(f => f.tipo === 'queimando')).toBe(true);
+    expect(vizinho.marcasEstilo?.[0]?.dono).toBe(j.id);
+    expect(alvo.marcasEstilo?.[0]?.ate).toBe(0);
+  });
+
+  it('a variante do artilheiro pulsa no terreno duas vezes e não compartilha estado entre cópias', () => {
+    const { j, bolsa, estado, alvo, h } = arena();
+    bolsa.atributosBase.inteligencia = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    usarTecnica(estado, ctx, j, [], 'variante', h.id);
+    const u = { e: j, estado, ctx, acaoId: 1, saida: [] };
+    const variante = lancarTecnica(u, h, [], alvo).variante;
+    impactoTecnica(u, alvo, h, 10, false, variante);
+    const copia = clonarEntidade(j);
+    const inicial = alvo.hp;
+    const pulsar = (ms: number) => {
+      estado.tick = ticksDe(ms);
+      processarTecnicas(estado, ctx, [], () => false);
+    };
+    pulsar(500);
+    expect(alvo.hp).toBe(inicial);
+    pulsar(750);
+    const depois = alvo.hp;
+    expect(depois).toBeLessThan(inicial);
+    expect(copia.tecnica?.zonas?.[0]?.pulso).toBe(ticksDe(700));
+    pulsar(1800);
+    expect(alvo.hp).toBeLessThan(depois);
+    pulsar(2500);
+    expect(j.tecnica?.zonas).toHaveLength(0);
+  });
+
+  it('o servidor rejeita comandos inválidos, acesso precoce e skills desconhecidas', () => {
+    const { estado, j, h, bolsa } = arena();
+    expect(lerComando({ t: 'tecnicaEstilo', acao: 'falsa' })).toBeNull();
+    expect(lerComando({ t: 'tecnicaEstilo', acao: 'gravar' })).toBeNull();
+    const cmd = { t: 'tecnicaEstilo', acao: 'variante', habilidade: h.id } as const;
+    expect(lerComando(cmd)).toEqual(cmd);
+    usarTecnica(estado, ctx, j, [], 'variante', h.id);
+    expect(bolsa.variantes).toBeUndefined();
+    bolsa.atributosBase.inteligencia = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    usarTecnica(estado, ctx, j, [], 'variante', 'inexistente');
+    expect(bolsa.variantes).toBeUndefined();
+  });
+
+  it('retém uma magia depois do preparo, libera por comando e preserva a variante no projétil', () => {
+    const { estado, j, alvo, h, bolsa } = arena();
+    bolsa.atributosBase.inteligencia = 100;
+    j.atributos = { ...bolsa.atributosBase };
+    usarTecnica(estado, ctx, j, [], 'principal');
+    usarTecnica(estado, ctx, j, [], 'variante', h.id);
+    expect(iniciarAcao(estado, ctx, j, h.id, alvo.id, [])).toBe(true);
+    estado.tick = exigir(j.acao).lancamentoTick;
+    processarAcoes(estado, ctx, []);
+    expect(j.tecnica?.carga).toBe(1);
+    usarTecnica(estado, ctx, j, [], 'principal');
+    estado.tick++;
+    processarAcoes(estado, ctx, []);
+    expect(j.acao).toBeNull();
+    expect(estado.projeteis[0]?.varianteEstilo).toBe('artilheiro');
+    usarTecnica(estado, ctx, j, [], 'original', h.id);
+    expect(estado.projeteis[0]?.varianteEstilo).toBe('artilheiro');
+  });
+
+  it('a barreira armazena dano pago com mana e impede só uma morte na janela', () => {
+    const { estado, j, alvo, bolsa } = arena();
+    bolsa.atributosBase.constituicao = 100;
+    bolsa.atributosBase.sabedoria = 76;
+    j.atributos = { ...bolsa.atributosBase };
+    expect(subclasseDe(ctx, j)?.estilo.id).toBe('guardiao');
+    j.mana = 20;
+    j.hp = 5;
+    const u = { estado, ctx, e: j, acaoId: 1, saida: [] };
+    usarTecnica(estado, ctx, j, [], 'principal');
+    expect(defenderTecnica(u, alvo, 10, 0, false)).toBe(4);
+    expect(j.mana).toBe(0);
+    expect(j.tecnica?.valor).toBe(4);
+    j.mana = 20;
+    expect(defenderTecnica(u, alvo, 10, 0, false)).toBe(6);
   });
 });
