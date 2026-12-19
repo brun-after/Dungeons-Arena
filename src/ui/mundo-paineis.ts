@@ -15,9 +15,34 @@ import { icone } from './icones';
 import { t, type ChaveTexto } from '../i18n';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { nomeDaEntrada, limitesDasCriaturas, territorioDoLugar, type Reino } from '../mundo/reino';
-import { dialogo, paragrafo } from './mundo-dialogos';
+import { botao, dialogo, paragrafo } from './mundo-dialogos';
 
-/** O portal: um botão por vila descoberta (pagando ouro) e o pergaminho de retorno, quando há. */
+export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetorno' }>, reino: Reino, viajar: (destino: string) => void): void {
+  if (document.querySelector('dialog.escolher-retorno[open]')) return;
+  const d = dialogo(t('mundo.retorno.botao'));
+  d.el.classList.add('escolher-retorno');
+  d.corpo.append(paragrafo('Escolha o destino. A viagem consome uma pedra de retorno.'));
+  const opcao = (rotulo: string, destino: string) => {
+    const linha = document.createElement('div');
+    linha.className = 'acoes-slot';
+    linha.append(botao(rotulo, () => { d.fechar(); viajar(destino); }));
+    d.corpo.append(linha);
+  };
+  const cidade = (id: string) => {
+    const r = reino.regioes.find(r => r.id === id);
+    return r?.vila?.nome ?? r?.nome ?? id;
+  };
+  const mesma = aviso.central === aviso.salva;
+  opcao((mesma ? 'Vila central · Último save em cidade' : 'Vila central') + ' · ' + cidade(aviso.central), aviso.central);
+  if (!mesma) opcao('Último save em cidade · ' + cidade(aviso.salva), aviso.salva);
+  for (const a of aviso.acampamentos) {
+    const regiao = reino.regioes.find(r => r.id === a.regiao);
+    opcao((a.party ? 'Barraca da party' : 'Acampamento') + ' · ' + (regiao?.nome ?? a.regiao), a.destino);
+  }
+  if (!aviso.acampamentos.length) d.corpo.append(paragrafo('Nenhum acampamento disponível.'));
+}
+
+/** Os demais destinos do portal exigem ouro, mesmo com a pedra na mochila. */
 export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, agoraMs: number, viajar: (destino: string, pagamento: 'ouro' | 'pergaminho') => void): void {
   const d = dialogo(t('mundo.portal.titulo'));
   d.corpo.append(paragrafo(t('mundo.portal.texto')));
@@ -38,7 +63,7 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, a
       viajar(destino.regiao, 'ouro');
     });
     linha.append(ouro);
-    if (aviso.temPergaminho) {
+    if (aviso.temPergaminho && destino.aceitaPedra) {
       const perg = document.createElement('button');
       perg.type = 'button';
       perg.className = 'botao-menu';

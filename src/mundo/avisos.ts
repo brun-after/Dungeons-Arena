@@ -10,6 +10,7 @@ import type { MissaoAtiva } from './ficha-mundo';
 import type { Perigo } from './reino';
 
 export interface DestinoDePortal {
+  aceitaPedra?: boolean;
   preferida?: boolean;
   vila?: boolean;
   regiao: string;
@@ -129,6 +130,7 @@ export type AvisoDoMundo =
   | { tipo: 'lugar'; lugar: string; nome: string; perigo: Perigo | 'dungeon'; pvp: boolean; canal: number; vilaSalva: string; descobertas: string[]; andar?: { numero: number; total: number; torre?: boolean } }
   | { tipo: 'encontroMissao'; nome: string; regiao: string; vagas: number; ate: number }
   | { tipo: 'salvo'; vila: string }
+  | { tipo: 'destinosRetorno'; central: string; salva: string; acampamentos: { destino: string; regiao: string; party: boolean }[] }
   | { tipo: 'portais'; destinos: DestinoDePortal[]; livreEm: number; temPergaminho: boolean }
   | { tipo: 'descoberta'; lugar: string; nome: string }
   /** A sessão vai para outra sala: o cliente entra no `lugar` com o bilhete (que o servidor confere). */

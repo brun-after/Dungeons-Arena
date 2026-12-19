@@ -11,7 +11,7 @@ import { lerPreferencias } from '../plataforma/preferencias';
 import './menu-acessivel.css';
 import './atalhos-jornada.css';
 
-export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'descobertas' | 'monstruario' | 'preferencias';
+export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'desafios' | 'monstruario' | 'preferencias';
 export const LEITURAS = ['Básico', 'Intermediário', 'Avançado'] as const;
 export interface Leitura {
   tamanho: number;
@@ -61,11 +61,11 @@ export const destinos = [
   ['itens', 'Itens', 'Usar, aprender e equipar', 'mochila'],
   ['habilidades', 'Habilidades', 'Barra, treino e evolução', 'estrela'],
   ['alquimia', 'Criar', 'Poções, portais e transmutação', 'pocao'],
-  ['diario', 'Diário', 'Objetivos e Monstruário', 'livro'],
+  ['diario', 'Diário', 'Descobertas e Monstruário', 'livro'],
 ] as const;
 export type Destino = (typeof destinos)[number][0];
 const personagem = [['itens', 'Mochila'], ['equipamentos', 'Equipamentos']] as const;
-const diario = [['diario', 'Em andamento'], ['descobertas', 'Descobertas'], ['monstruario', 'Monstruário']] as const;
+const diario = [['diario', 'Descobertas'], ['monstruario', 'Monstruário']] as const;
 type Ir = (pagina: Aba) => void;
 
 export function navegacao(aba: Aba, ir: Ir) {
@@ -143,7 +143,7 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
     const n = Math.min(progresso(j,fixado.id),fixado.meta);
     const status = b.missoesConcluidas.includes(fixado.id) ? 'Concluído' : String(n) + '/' + String(fixado.meta);
     pista.append(elemento('strong','',fixado.nome + ' · ' + status), elemento('span','',fixado.texto),
-      acao('Ver objetivo','ver-objetivo',() => { ir('diario'); }), acao('Desafixar','desafixar',() => { p.objetivo = ''; salvar(); }));
+      acao('Ver objetivo','ver-objetivo',() => { ir('desafios'); }), acao('Desafixar','desafixar',() => { p.objetivo = ''; salvar(); }));
   } else if (p.dicas) {
     const proxima = b.conhecidas.find(c => caminhosDoRank(ctx,c.id,c.rank+1).length && motivoParaNaoSubir(ctx,j,c.id,undefined) === 'caminho_invalido');
     if (proxima && b.pontosHabilidade) {
@@ -156,7 +156,8 @@ export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entid
     }
     pista.append(acao('Dispensar','dispensar',dispensar));
   }
-  if (pista.childElementCount) pai.append(pista);
+  pista.append(acao('Desafios do personagem','desafios',() => { ir('desafios'); }));
+  pai.append(pista);
   const opcoes = elemento('nav','destinos-menu');
   opcoes.setAttribute('aria-label','Destinos da mochila');
   const teclas = lerPreferencias().atalhos;

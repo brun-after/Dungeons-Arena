@@ -80,7 +80,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       if (a.falante) corpo.append(paragrafo(t('mundo.quadro.falante', { nome: a.falante.nome, fala: a.falante.fala })));
       corpo.append(paragrafo(t('mundo.quadro.texto', { ativas: a.ativas.length, max: regras.ativasMax })));
       corpo.append(subtitulo(t('mundo.quadro.aceitas')));
-      const ul = lista();
+      const ul = lista('lista-itens quadro-missoes');
       if (a.ativas.length === 0) corpo.append(paragrafo(t('mundo.quadro.nenhuma')));
       for (const ativa of a.ativas) {
         const m = missoes.get(ativa.id);
@@ -116,7 +116,7 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
       }
       corpo.append(ul);
       corpo.append(subtitulo(t('mundo.quadro.ofertas')));
-      const ofertas = lista();
+      const ofertas = lista('lista-itens quadro-missoes');
       for (const id of a.ofertas) {
         const m = missoes.get(id);
         if (!m) continue;

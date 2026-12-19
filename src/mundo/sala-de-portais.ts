@@ -5,7 +5,9 @@ import type { Sessao } from '../arena/sala';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
 import type { Celula } from '../core/comandos';
 import { vivo, type Entidade } from '../entities/entidade';
-import { fichaAtualizada } from './ficha-mundo';
+import { RetornosDaSala } from './retorno';
+import { resumoDosAcampamentos } from './painel-acampamentos';
+import { descobrir, fichaAtualizada } from './ficha-mundo';
 import { estruturaDoDestino } from './reino';
 import { instanciaDaEntrada } from './escadas';
 import { idDoLugar } from './lugares';
@@ -14,7 +16,10 @@ import { celulaDoPortal, destinoDaPonta, gastarPortal, PortaisTemporarios, recus
 import { SalaDeDesafios } from './sala-de-desafios';
 import type { Presenca } from './sala-mundo';
 
+export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
+
 export abstract class SalaDePortais extends SalaDeDesafios {
+  protected readonly retornos = new RetornosDaSala();
   private readonly portais = this.opcoesMundo.portais ?? new PortaisTemporarios();
 
   private ultimaConsulta: { ate: number; medias: MediaRegional[] } | undefined;
@@ -27,6 +32,42 @@ export abstract class SalaDePortais extends SalaDeDesafios {
       this.ultimaConsulta = { ate:agora + 5000, medias };
     }
     this.avisar(s, { tipo:'niveisCidades', medias:this.ultimaConsulta.medias });
+  }
+
+  protected cidadeDeRetorno(p: Presenca, destino: string): boolean {
+    return destino === this.reino.inicio || destino === p.ficha.vilaSalva;
+  }
+
+  protected acampamentosDeRetorno(p: Presenca) {
+    return resumoDosAcampamentos(p.ficha, this.opcoesMundo.agora(), this.ctx, this.hospedeiro(p.ficha))
+      .map(({ regiao, x, y, barraca }) => ({
+        destino: (barraca ? 'barraca:' : 'acampamento:') + regiao, regiao, x, y, party: !!barraca,
+      }));
+  }
+
+  protected entradaDoDestino(destino: string) {
+    const [tipo, id] = destino.split(':');
+    if (!id || (tipo !== 'masmorra' && tipo !== 'covil')) return null;
+    const entrada = estruturaDoDestino(this.reino, id);
+    return entrada && destino === entrada.estrutura.destino.tipo + ':' + entrada.estrutura.destino.id ? entrada : null;
+  }
+
+  protected chegarPeloPortal(s: Sessao, p: Presenca, destino: string): void {
+    const entrada = this.entradaDoDestino(destino);
+    if (entrada) {
+      descobrir(p.ficha, destino);
+      this.trocar(s, p, destino, null, instanciaDaEntrada(entrada.estrutura, p, this.estado.tick));
+    } else this.trocar(s, p, 'regiao:' + destino, null, null);
+  }
+
+  protected informarRetornos(s: Sessao, e: Entidade, p: Presenca): void {
+    if (!vivo(e) || this.retornos.conjurando(e.id)) return;
+    if (!e.bolsa?.mochila.some(m => m.itemId === PERGAMINHO_RETORNO && m.qtd > 0)) {
+      this.avisar(s, { tipo: 'recusa', motivo: 'sem_item' });
+      return;
+    }
+    const acampamentos = this.acampamentosDeRetorno(p).map(({ destino, regiao, party }) => ({ destino, regiao, party }));
+    this.avisar(s, { tipo: 'destinosRetorno', central: this.reino.inicio, salva: p.ficha.vilaSalva, acampamentos });
   }
 
   get idLugar(): string {

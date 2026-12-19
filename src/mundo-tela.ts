@@ -29,7 +29,7 @@ import { mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
 import { criarPaineisDaEconomia } from './ui/mundo-economia';
-import { abrirMapa, abrirPortal, criarFaixaDoLugar, textoDoAviso } from './ui/mundo-paineis';
+import { abrirMapa, abrirPortal, abrirRetorno, criarFaixaDoLugar, textoDoAviso } from './ui/mundo-paineis';
 import { criarAnuncioDeChefe } from './ui/anuncio-chefe';
 import { criarRelogioDoMundo } from './ui/relogio-mundo';
 import { criarPainelSocial } from './ui/mundo-social';
@@ -540,7 +540,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
     const codigo = normalizarCodigo(ev.code), atalhos = lerPreferencias().atalhos;
     if (codigo === atalhos.mapa) verMapa();
-    else if (codigo === atalhos.missoes) economia.abrirDiario(); // 04/12/2026: o diário das missões.
     else if (codigo === atalhos.portal) usarPortal(); // 07/12/2026: o Portal temporário e a Pedra de retorno.
     else if (codigo === atalhos.retorno) usarRetorno();
   };
@@ -554,6 +553,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     }
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
     if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; extras.receber(a); return; }
+    if (a.tipo === 'salvo' && ultimoLugar) ultimoLugar.vilaSalva = a.vila;
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
       enviarAcao({ a: 'grupo', op: 'consultar' });
@@ -561,6 +561,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       faixa.mostrar(a);
       anuncioChefe.chegou();
       if (a.pvp) avisar(t('mundo.perigo.perigoso'), 6000);
+    } else if (a.tipo === 'destinosRetorno') {
+      abrirRetorno(a, reino, destino => { eu.viajar(destino, 'pergaminho'); });
     } else if (a.tipo === 'portais') {
       abrirPortal(a, Date.now(), (destino, pagamento) => {
         eu.viajar(destino, pagamento);
@@ -649,7 +651,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       },
     });
   }
-  function usarRetorno(): void { eu.viajar('ultima_vila_salva', 'pergaminho'); }
+  function usarRetorno(): void { enviarAcao({ a: 'destinosRetorno' }); }
 
   const idLocal = eu.entidadeId ?? 'p1';
   cena = await montarCena({
@@ -661,7 +663,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     },
     acoesExtras: [...extras.botoes, sair],
     usosDoItem: { [PORTAL_TEMPORARIO]: usarPortal, [PERGAMINHO_RETORNO]: usarRetorno },
-    abrirMissoes: () => { economia.abrirDiario(); },
+    jornada: extras.jornada,
     pausaOJogo: false, partyMundo: true,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),
     atlas: noAtlas?.desenho ?? null,

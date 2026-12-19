@@ -270,7 +270,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   }
 
   /** Na mesma região, o passo até o acampamento; senão, a troca (no atlas contínuo, a sala só leva ao ponto). */
-  private irAoAcampamento(s: Sessao, e: Entidade, p: Presenca, ponto: { regiao: string; x: number; y: number }): void {
+  protected irAoAcampamento(s: Sessao, e: Entidade, p: Presenca, ponto: { regiao: string; x: number; y: number }): void {
     if (this.lugar.tipo === 'regiao' && this.lugar.regiao.id === ponto.regiao) { colocarEm(e, celulaDeEntrada(this.estado, this.ctx, e, { x: ponto.x, y: ponto.y })); return; }
     this.trocar(s, p, `regiao:${ponto.regiao}`, { x: ponto.x, y: ponto.y }, null);
   }
