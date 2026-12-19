@@ -9,6 +9,7 @@ import { multiplicadorD20, rolarD20, type FaixaCritico } from './critico';
 import { rolar } from './dados';
 
 export interface FonteDeDano {
+  poderesEstilo?: readonly import('../progression/subclasses').Poder[];
   id: string;
   equipe: string;
   /** `floor(atributo × multiplicador)`, já calculado (§2.7, passo 5); o atributo é o da habilidade (marco 18). */

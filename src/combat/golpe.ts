@@ -27,6 +27,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { buscarEntidade } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
 import { rolar } from './dados';
+import { defenderEstilo, impactoEstilo } from './subclasses';
 import { resolverGolpe, type FonteDeDano } from './dano';
 import { absorverEscudo, aplicarEfeito, imuneADano, multiplicadorCuraRecebida, multiplicadorDanoRecebido, REGISTRO_EFEITOS } from './efeitos';
 import { ferirPeloElemento } from './elementos-ferem';
@@ -254,6 +255,9 @@ export function aplicarImpacto(
     dano = absorverEscudo(alvo, antesDoEscudo, tick);
     absorvidoEscudo = antesDoEscudo - dano;
     const efetivo = retirarVida(alvo, dano);
+    if (atacante && (antesDoEscudo > 0 || defesa.esquivou)) {
+      defenderEstilo(estado, ctx, alvo, atacante, impacto.acaoId, defesa.esquivou || defesa.fator < 1, antesDoEscudo > 0, saida);
+    }
     if (alvo.invocacao?.resistenciaRestante !== undefined) dano = efetivo;
     // 06/11/2026 (D-135): o Necromante se cura com o que os mortos dele causam e levam.
     vinculoDosMortos(estado, ctx, atacante, alvo, efetivo, saida);
@@ -360,6 +364,7 @@ export function aplicarImpacto(
   // Marco 24 (D-096): a sinergia de sequência no primeiro atingido (Avalanche humana).
   if (conjurador && impacto.indice === 0 && dano > 0 && conjurador.habilidadeAnterior) aoFecharSequencia(estado, ctx, conjurador, alvo, hab, conjurador.habilidadeAnterior.id, conjurador.habilidadeAnterior.tick, saida);
   // A do Mago: as encarnações novas e as duplas nas magias que acertam.
+  if (conjurador && dano > 0) impactoEstilo(estado, ctx, conjurador, alvo, hab, impacto.acaoId, critico, costas, Math.min(hpAntes, dano), fonte.poderesEstilo, saida);
   if (conjurador) aoAcertarMagia(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), cura, impacto.indice === 0, saida);
   // Marco 24 (D-095): a sintonia do suporte do Necromante leva as curas e os escudos gerais aos mortos.
   if (conjurador && impacto.indice === 0 && conjurador.bolsa) curaGeralNosMortos(estado, ctx, conjurador, alvo, hab, cura, saida);

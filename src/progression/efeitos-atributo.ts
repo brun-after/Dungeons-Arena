@@ -90,6 +90,11 @@ export function potenciaDeEfeito(atributos: Atributos, b: Balance): number {
   return Math.min(e.potenciaMax, Math.max(e.potenciaMin, 1 + ((atributos.inteligencia - 10) * e.efeitoPorIntPct) / 100));
 }
 
+/** Só o preparo da skill, inclusive com INT dos itens. */
+export function reducaoConjuracaoPct(a: Atributos, ultimate = false): number {
+  return Math.min(40, acimaDe10(a.inteligencia) * 0.4) * (ultimate ? 0.5 : 1);
+}
+
 /** Marco 18 (D-068): redução do tempo de estudo pela Inteligência, em % (até o teto). */
 export function reducaoEstudoPct(atributos: Atributos, b: Balance): number {
   const e = b.habilidades.estudo;

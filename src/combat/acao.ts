@@ -4,7 +4,9 @@ export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } f
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
-import { classeDe, conjuracaoDaClasse, tetoDeConjuracao } from './ajustes-classes';
+import { lancarEstilo } from './subclasses';
+import { tempoDePreparo } from './preparo';
+import { classeDe } from './ajustes-classes';
 import { andarCabeNoDeslize } from './deslize';
 import { clonarEntidade } from '../entities/entidade';
 import { velocidadeFrenesiPct } from './furia';
@@ -323,8 +325,11 @@ export function iniciarAcao(
   // 14/11/2026 (D-171): o Arqueiro conjura as skills mais rápido (menos que o encadeio do guerreiro).
   // Marco 59 (06/12/2026, D-214): a ultimate conjura no tempo dela (o espetáculo tem no mínimo 2 s; nada o encurta).
   // 13/12/2026: na Forma Primordial, as skills comuns saem na hora.
-  const lancamentoTick = pressao === 'soltar' || comumNoPrimordial(ctx, ator, hab) ? estado.tick : ultimate || hab.tags.includes('ultimate') ? estado.tick + ticksDe(hab.conjuracaoMs + avisoExtra)
-    : estado.tick + ticksDe((Math.min(hab.conjuracaoMs * (ehBasico(ator, hab.id) ? 1 : fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) * conjuracaoDaClasse(ctx, ator)), ehBasico(ator, hab.id) ? Infinity : tetoDeConjuracao(ctx, ator, hab.id)) + avisoExtra) / pressa);
+  const suprema = ultimate || hab.tags.includes('ultimate');
+  const instantanea = pressao === 'soltar' || comumNoPrimordial(ctx, ator, hab) ||
+    (!suprema && !ehBasico(ator, hab.id) && fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) === 0);
+  const preparo = tempoDePreparo(ctx, ator, hab, pressa, suprema, estado.tick);
+  const lancamentoTick = estado.tick + (instantanea ? 0 : ticksDe(preparo + avisoExtra / (suprema ? 1 : pressa)));
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
   // D-164: atacar tira o bônus de viagem do movimento da classe.
@@ -494,13 +499,15 @@ function lancar(
     return;
   }
   // Marco 40 (13/11/2026, D-161): a área ampliada e o eco (os estados das leituras de estilo) mudam a magia de agora.
+  if (nadando(ctx, ator) && !deSuporte(habilidadeBase)) return;
+  if (habilidadeBase.formulaDano) ator.efeitos = ator.efeitos.filter((f) => f.tipo !== 'veu_noturno');
+  const poderes = daFase ? undefined : lancarEstilo(estado, ctx, ator, habilidadeBase, acaoId, saida);
   const lida = comBuffsDeLeitura(ator, daFase ? habilidadeBase : basicoElemental(estado, ctx, ator, basicoComVariacao(estado, ator, prepararSequencia(estado, ctx, ator, habilidadeBase, acaoId, alvo, mira)), ehBasico(ator, habilidadeBase.id)), estado.tick);
   // Marco 40 (13/11/2026, D-163): o combo de papel (a skill anterior de um papel, esta de outro) muda esta.
   const semPapel = daFase || ehBasico(ator, lida.id);
   const habLida = semPapel ? lida : comCombosDoLancamento(estado, ctx, ator, lida, alvo, mira, saida);
   const hab = habLida;
   if (hab.formulaDano && !consumirAtaque(ator, acaoId)) return;
-  if (nadando(ctx, ator) && !deSuporte(hab)) return;
   // 04/11/2026 (D-132): atacar de longe deixa um pouco lento, mais quanto mais longe está o alvo.
   if (!daFase && !falcaoChegou && hab.formulaDano && hab.politicaAlvo === 'hostil') aplicarRecuoDeDistancia(ator, mira, estado.tick, ctx);
   const multiplos = multiplosDaVez(ator, hab);
@@ -508,10 +515,10 @@ function lancar(
     saida.push({ t: 'variacaoDeArma', tick: estado.tick, fonteId: ator.id, variacao: 'giro', ...celulaOcupada(ator) });
   }
   if (!daFase) contarBasico(ator, hab.id);
-  if (hab.formulaDano) ator.efeitos = ator.efeitos.filter((f) => f.tipo !== 'veu_noturno');
   // Marco 18 (D-068, D-069): o combo (a habilidade anterior em até a janela) fortalece esta; os ganchos "ao usar"
   // disparam; e esta vira a última.
   let fonte = daFase ? fonteDaHabilidade(ator, ctx, estado.tick, hab) : comCombo(fonteDaHabilidade(ator, ctx, estado.tick, hab), fazerCombo(estado, ctx, ator, hab, alvo, mira, saida, false));
+  if (poderes?.length) fonte.poderesEstilo = poderes;
   // Marco 24 (D-095): o crítico garantido (Presságio) sai no próximo golpe; a sobrecarga sai na magia que fortaleceu.
   if (hab.formulaDano) {
     const tick = estado.tick;

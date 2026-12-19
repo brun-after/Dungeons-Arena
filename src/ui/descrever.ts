@@ -88,6 +88,7 @@ export function descreverBonus(b: Partial<Passiva> & { duracaoPct?: number; raio
 }
 
 export interface OpcoesDescricao {
+  preparoMs?: number;
   rankMax?: number;
   /** Dano e cura já com o perfil (afinidade e passivas), em % extra. */
   perfilDanoPct?: number;
@@ -131,7 +132,8 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   }
   if (tatica) linhas.push('Quando doa em uma fusão comum — ' + DONS[tatica.dom].texto);
   linhas.push(t(`desc.mobilidade.${h.mobilidade}`));
-  linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj: segundos(h.conjuracaoMs), recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj: segundos(h.conjuracaoMs) }));
+  const conj = String(Math.round((o.preparoMs ?? h.conjuracaoMs) / 10) / 100).replace('.', ',');
+  linhas.push(h.recargaMs > 0 ? t('desc.tempo', { conj, recarga: segundos(h.recargaMs) }) : t('desc.tempoSemRecarga', { conj }));
   // 07/11/2026 (D-136): cargas, o círculo no ar e a lança dos mortos.
   if (h.cargas) linhas.push(t('desc.cargas', { n: h.cargas }));
   if (h.disparoMs) linhas.push(t('desc.disparo', { s: segundos(h.disparoMs) }));

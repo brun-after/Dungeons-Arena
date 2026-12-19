@@ -9,6 +9,7 @@ import { t, type ChaveTexto } from '../i18n';
 import { degrausDaPonta, pontaConquistada, trilhaDoRadar, valorDaMelhoria } from '../progression/dominio';
 import { areaDaForma, ecoDaForma, faixaDaForma, perfuracaoDaForma, saltosDaForma } from '../combat/forma-do-estilo';
 import { formaDoEixo, type FormaId } from '../combat/eixos';
+import { CAMINHOS, DESCARGAS, disparo, especializacao, GATILHOS, PODERES, progresso } from '../progression/subclasses';
 import { radarDe, type ComponenteDeEstilo, type Estilo, type MelhoriaDeClasse, type RadarDeEstilos } from '../progression/estilos';
 import type { NomeAtributo } from '../progression/itens';
 
@@ -150,6 +151,14 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
   painel.append(el('p', 'detalhe-item estilo-classe-resumo', t('estilos.classeSkills', {
     passo: ctx.balance.dominio.degrauPct, pct: Math.round(trilha.degraus * ctx.balance.dominio.skillsPorDegrauPct), d: trilha.degraus, sem: ctx.balance.dominio.semFamiliaridadePct,
   })));
+  const principal = especializacao(radar);
+  if (principal) {
+    const { estilo, caminho, parceiro, extra } = principal;
+    const nome = parceiro ? estilo.nome + ' + ' + parceiro.nome : estilo.nome;
+    painel.append(el('strong', 'via-atual', nome), el('p', 'detalhe-item', caminho.recurso + ' · ' + GATILHOS[caminho.gatilho]));
+    if (extra) painel.append(el('p', 'estilo-classe', 'Sinergia · ' + PODERES[extra]));
+  }
+  painel.append(el('p', 'detalhe-item', t('estilos.subclasses')));
   const lista = el('ul', 'lista-estilos');
   radar.estilos.forEach((e, k) => {
     const i = radar.total[k] ?? 0;
@@ -165,6 +174,29 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
     if (e.melhorias.length > 0) li.append(el('div', 'estilo-classe', linhaDaClasse(ctx, e, pontaConquistada(radar, k))));
     // Marco 39 (D-156): a forma do estilo, que aparece com 10% e cresce em faixas até 100% (o medidor enche).
     li.append(linhaDaForma(ctx, e, i));
+    const via = CAMINHOS[e.id];
+    if (via) {
+      const grau = progresso(radar, k);
+      const detalhes = el('details', 'trilha-subclasse');
+      const lider = radar.lider === k;
+      const etapas = [
+        [25, 'Despertar', GATILHOS[via.gatilho] + ' → ' + PODERES[via.passiva]],
+        [45, via.recurso, DESCARGAS[disparo(e.id)] + ' → ' + PODERES[via.descarga]],
+        [65, 'Domínio', PODERES[via.dominio]],
+        [85, 'Maestria', 'A ultimate ativa a descarga sem gastar cargas. ' + PODERES[via.maestria]],
+        [100, 'Ascensão', PODERES[via.ascensao]],
+        [115, 'Transcendência', 'Bastam 2 cargas para a descarga.'],
+      ] as const;
+      const proximo = etapas.find(([min]) => grau < min);
+      const papel = lider ? 'Principal' : principal?.parceiro === e ? 'Sinergia' : 'Alternativa';
+      detalhes.append(el('summary', undefined, papel + ' · ' + String(grau) + '%' +
+        (proximo ? ' → ' + proximo[1] + ' ' + String(proximo[0]) + '%' : ' · Transcendência')));
+      for (const [min, nome, texto] of etapas) {
+        const ativa = lider && grau >= min;
+        detalhes.append(el('p', ativa ? 'via-ativa' : 'detalhe-item', (ativa ? '✓ ' : '') + String(min) + '% · ' + nome + ' — ' + texto));
+      }
+      li.append(detalhes);
+    }
     lista.append(li);
   });
   painel.append(lista);

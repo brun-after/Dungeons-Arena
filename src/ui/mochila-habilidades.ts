@@ -1,3 +1,4 @@
+import { tempoDePreparo } from '../combat/preparo';
 import { leituraHabilidade } from './leitura-habilidade';
 import type { VerGolpe } from './treino/janela';
 import { catalogoCombos } from './combos';
@@ -236,7 +237,7 @@ export function desenharHabilidades(
     const historia = blocoDaHistoria(ctx, j, id, tick);
     if (historia) textos.append(historia);
     const perfil = perfilPara(ctx, j, h);
-    const linhas = descreverHabilidade(h, { rankMax, perfilDanoPct: perfil.danoPct });
+    const linhas = descreverHabilidade(h, { preparoMs: tempoDePreparo(ctx, j, h), rankMax, perfilDanoPct: perfil.danoPct });
     // Marco 28 (D-127): com o que a skill escala e o efeito atual na ficha.
     if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
     const desc = el('ul', 'descricao-habilidade');
@@ -456,7 +457,7 @@ function desenharUltimate(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulaca
   const nome = (id: string) => resolverHabilidade(ctx, id)?.nome ?? id;
   // Marco 40 (D-160): a família vem das duas skills das teclas 1 e 2.
   const par = parDaUltimate(j);
-  for (const linha of [...descreverHabilidade(h, {}), ...(par ? [t('habilidades.ultimatePar', { a: nome(par[0]), b: nome(par[1]) })] : []), t('habilidades.ultimateCarga')]) desc.append(el('li', undefined, linha));
+  for (const linha of [...descreverHabilidade(h, { preparoMs: tempoDePreparo(ctx, j, h, 1, true) }), ...(par ? [t('habilidades.ultimatePar', { a: nome(par[0]), b: nome(par[1]) })] : []), t('habilidades.ultimateCarga')]) desc.append(el('li', undefined, linha));
   textos.append(desc);
   const runa = seletorDeRuna(ctx, j, u.id, tick, emitir, redesenhar);
   if (runa) textos.append(runa);
