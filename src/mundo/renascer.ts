@@ -4,7 +4,7 @@ import type { FichaDoMundo } from './ficha-mundo';
 
 // 13/12/2026: `dungeon`, morto numa masmorra, renasce no começo do andar dela para tentar de novo (sala-mundo.ts).
 export const LUGARES_DE_RENASCER = ['acampamento', 'save', 'dungeon'] as const;
-export type LugarDeRenascer = (typeof LUGARES_DE_RENASCER)[number] | `acampamento:${string}`;
+export type LugarDeRenascer = `barraca:${string}` | (typeof LUGARES_DE_RENASCER)[number] | `acampamento:${string}`;
 
 /** A região e o ponto de chegada (null: a entrada da região, como na viagem). */
 export function ondeRenascer(ficha: FichaDoMundo, escolha: LugarDeRenascer | undefined, agoraMs: number): { regiao: string; chegada: Celula | null } {

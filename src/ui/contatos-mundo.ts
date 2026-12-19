@@ -79,9 +79,13 @@ export function criarContatos(o: OpcoesDoSocial, grupo: () => Grupo, mudar: (aba
     const itens: HTMLButtonElement[] = [];
     const d = dados;
     if (!d || p.id === d.eu) return itens;
-    const { nome, id } = p;
+    const nome = p.nome;
     const g = grupo();
-    if (online && !naParty && !g.membros.some(m => m.personagemId === id) &&
+    const id = g.membros.find(m => m.personagemId === p.id)?.socialId ??
+      [...d.amigos, ...d.recebidos, ...d.enviados, ...d.guilda?.membros ?? [], ...d.guilda?.convidados ?? []]
+        .find(x => x.personagemId === p.id)?.id ?? p.id;
+    if (id === d.eu) return itens;
+    if (online && !naParty && !g.membros.some(m => (m.socialId ?? m.personagemId) === id) &&
         (!g.id || g.membros.some(m => m.eu && m.lider)) && g.membros.length < o.ctx.balance.mundo.grupo.max) {
       itens.push(acao(t('social.pedirParty'), () => { o.enviar({ a: 'grupo', op: 'convidar', nome, id }); }));
     }
@@ -103,7 +107,7 @@ export function criarContatos(o: OpcoesDoSocial, grupo: () => Grupo, mudar: (aba
       const legenda = [t(p.online ? 'social.online' : 'social.offline')];
       if (id === d.eu) legenda.push(t('social.eu'));
       if (guilda && d.guilda?.lider === id) legenda.push(t('social.lider'));
-      if (grupo().membros.some(m => m.personagemId === id)) legenda.push(t('social.naParty'));
+      if (grupo().membros.some(m => (m.socialId ?? m.personagemId) === id)) legenda.push(t('social.naParty'));
       const acoes = atalhos(p, p.online);
       if (!guilda) {
         acoes.push(executar(t('social.remover'), { a: 'vinculos', op: 'remover', id }, t('social.confirmarRemover', { nome })));
@@ -141,6 +145,10 @@ export function criarContatos(o: OpcoesDoSocial, grupo: () => Grupo, mudar: (aba
   function guilda(d: VinculosVistos) {
     const g = d.guilda;
     if (g) {
+      if (d.guildasAnteriores?.length) {
+        el.append(subtitulo('Outras guildas da sua conta'), paragrafo('Escolha qual guilda administrar e acompanhar no chat.'));
+        for (const outra of d.guildasAnteriores) el.append(executar(outra.nome, { a: 'vinculos', op: 'selecionarGuilda', id: outra.id }));
+      }
       el.append(subtitulo(g.nome), paragrafo(contagem(g.membros), 'detalhes-social'),
         acao(t('social.chatGuilda'), () => { abrir('chat'); falar(); }));
       if (g.lider === d.eu) el.append(convidar);

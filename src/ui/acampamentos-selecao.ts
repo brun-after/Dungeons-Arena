@@ -59,7 +59,8 @@ function linhaDoAcampamento(a: ResumoDoAcampamento, nomeDaRegiao: (id: string) =
   detalhes.push(a.selos ? t('mundo.acampamentos.selos', { n: a.selos, tempo: duracaoLegivel(a.protegidoMs) }) : t('mundo.acampamentos.semSelos'));
   if (a.itensNoBau) detalhes.push(t('mundo.acampamentos.bau', { n: a.itensNoBau }));
   detalhes.push(prazoDoAcampamento(a));
-  if (a.dono) li.append(el('strong', 'dono-party', t('acampamentos.barraca', a.dono)));
+  if (a.cor) li.style.borderLeft = '4px solid ' + a.cor;
+  if (a.criador || a.dono) li.append(el('strong', 'dono-party', [a.nomeParty, a.criador ?? a.dono?.personagem].filter(Boolean).join(' · ')));
   li.append(topo, saude, el('p', 'detalhe-acampamento', detalhes.join(' · ')));
   return li;
 }
@@ -115,11 +116,11 @@ export function escolhaDeNascimento(
   cidade(reino.inicio, true);
   if (p.vilaSalva !== reino.inicio) cidade(p.vilaSalva, false);
   for (const a of p.acampamentos ?? []) {
-    const card = destino(a.dono ? 'party' : 'acampamento:' + a.regiao, 'camp',
-      a.dono ? 'Acampamento da party' : 'Seu acampamento', reino.regioes.find(r => r.id === a.regiao)?.nome ?? a.regiao,
+    const card = destino(a.destino ?? (a.dono ? 'party' : 'acampamento:' + a.regiao), 'camp',
+      a.nomeParty ?? (a.dono ? 'Acampamento da party' : 'Seu acampamento'), reino.regioes.find(r => r.id === a.regiao)?.nome ?? a.regiao,
       t(a.fogoAceso ? 'mundo.acampamentos.aceso' : 'mundo.acampamentos.apagado'),
-      (a.dono ? 'Jogador #' + a.dono.jogador + ' · ' + a.dono.personagem + ' · ' : '') +
-      prazoDoAcampamento(a), !a.fogoAceso);
+      [a.criador ?? a.dono?.personagem, a.protegidoMs ? 'Selos por ' + duracaoLegivel(a.protegidoMs) : 'Sem selos', prazoDoAcampamento(a)].filter(Boolean).join(' · '), !a.fogoAceso);
+    if (a.cor) card.style.borderLeft = '4px solid ' + a.cor;
     const { atual, max, escudo } = a.saude;
     card.append(el('span', 'destino-vida', t('mundo.acampamentos.saude', { atual: numero(atual), max: numero(max) })),
       barra(atual, max, 'saude'),

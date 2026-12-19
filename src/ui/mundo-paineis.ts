@@ -37,7 +37,7 @@ export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetor
   if (!mesma) opcao('Último save em cidade · ' + cidade(aviso.salva), aviso.salva);
   for (const a of aviso.acampamentos) {
     const regiao = reino.regioes.find(r => r.id === a.regiao);
-    opcao((a.party ? 'Barraca da party' : 'Acampamento') + ' · ' + (regiao?.nome ?? a.regiao), a.destino);
+    opcao((a.nome || (a.party ? 'Barraca da party' : 'Acampamento')) + ' · ' + (regiao?.nome ?? a.regiao), a.destino);
   }
   if (!aviso.acampamentos.length) d.corpo.append(paragrafo('Nenhum acampamento disponível.'));
 }
@@ -113,7 +113,7 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
 }
 
 /** O mapa do reino: a grade das regiões, com névoa nas que o personagem ainda não viu. */
-export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { acampamentos?: readonly { regiao: string; x: number; y: number }[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
+export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly string[], vilaSalva: string, terreno?: { acampamentos?: readonly import('./mundo-continuo-tela').PontoDeAcampamento[]; ctxDe?: (id: string) => Promise<ContextoSimulacao | null>; ctx: ContextoSimulacao; estado: () => EstadoJogo | null; idLocal: string; membros?: readonly import('../mundo/avisos').MembroVisto[]; orientacao?: OrientacaoMundo; andar?: (ponto: { x: number; y: number }) => void }): void {
   if (document.querySelector('.mapa-expandido')) return;
   const d = dialogo(t('mundo.mapa.titulo'));
   d.el.classList.add('mapa-expandido');
@@ -138,6 +138,19 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     statusDestino.textContent = t('mundo.mapa.destino', { nome });
   };
   d.corpo.append(statusDestino);
+  if (terreno?.acampamentos?.length) {
+    const locais = document.createElement('div');
+    locais.className = 'legenda-acampamentos';
+    for (const a of terreno.acampamentos) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = [a.nomeParty, a.criador, reino.regioes.find(r => r.id === a.regiao)?.nome ?? a.regiao].filter(Boolean).join(' · ');
+      if (a.cor) b.style.borderLeft = '4px solid ' + a.cor;
+      if (a.abrir) b.addEventListener('click', a.abrir);
+      locais.append(b);
+    }
+    d.corpo.append(locais);
+  }
   const chave = `mapa:${reino.id}:marcas`;
   let marcasSalvas: string[] = [];
   try {
@@ -161,7 +174,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   const botoesReinos = new Map<string,HTMLButtonElement>();
   const desenharReino = (mapa: Reino) => {
   grade.textContent='';
-  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, terreno?.acampamentos?.map(a => a.regiao)));
+  atlas.replaceChildren(atlasDoReino(mapa, lugar, descobertas, (id, nome) => { void abrirRegiao(id, nome); }, terreno?.acampamentos));
   for(const [id,b] of botoesReinos)b.setAttribute('aria-pressed',String(id===mapa.id));
   grade.style.gridTemplateColumns = `repeat(${String(mapa.largura)}, 1fr)`;
   for (let gy = 0; gy < mapa.altura; gy++) {
@@ -258,7 +271,7 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
     const indice = document.createElement('aside');
     indice.className = 'indice-cartografia';
     indice.setAttribute('aria-label', t('mundo.mapa.pontosTerreno'));
-    const canvas = mapaDoLugar(contexto, id === lugar ? terreno.estado : () => null, terreno.idLocal, id, descobertas, terreno.orientacao, undefined, id === lugar ? terreno.andar : undefined, indice, terreno.acampamentos?.find(a => id === `regiao:${a.regiao}`));
+    const canvas = mapaDoLugar(contexto, id === lugar ? terreno.estado : () => null, terreno.idLocal, id, descobertas, terreno.orientacao, undefined, id === lugar ? terreno.andar : undefined, indice, terreno.acampamentos?.filter(a => id === `regiao:${a.regiao}`));
     // 09/11/2026 (D-143): a janela com zoom é a mesma do Portal temporário (ampliada no celular, o mapa ocupa a tela).
     const { janela, zoom } = janelaComZoom(canvas, d.el, { reduzir: t('mundo.mapa.reduzir'), ampliar: t('mundo.mapa.ampliar') });
     // D-205 (25/11/2026): o mapa e o índice dos pontos lado a lado; a chave curta dos símbolos acima.

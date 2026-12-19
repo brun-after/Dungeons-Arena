@@ -4,6 +4,7 @@
 
 import { t } from '../i18n';
 import type { Entidade } from '../entities/entidade';
+import { EstadoAtual } from './estado-atual';
 import { ChipsEfeito } from './chips-efeito';
 import { BuffsPendentes } from './buffs-pendentes';
 import { icone } from './icones';
@@ -74,6 +75,7 @@ export class Hud {
   /** 15/11/2026: o dano, a velocidade de ataque e a de movimento no canto inferior esquerdo (só no computador). */
   private readonly estatisticas = criarPainelEstatisticas();
   /** Marco 53 (22/11/2026, D-203): o selo grande do controle de grupo. */
+  private readonly atual: EstadoAtual;
   private readonly controle: AlertaDeControle;
   private proximaEstatistica = 0;
   /** Marco 53 (D-203): o modo não põe o registro na tela; os destaques (o importante, por alguns segundos) ficam. */
@@ -116,7 +118,9 @@ export class Hud {
     this.estilo.className = 'chip-estilo';
     this.estilo.type = 'button';
     this.estilo.hidden = true;
-    this.status.append(barras, this.numeros, this.invocacoes, this.estilo, this.tema, this.encarnacao, this.forma, this.efeitos, this.pendentes.elemento, this.rede);
+    this.atual = new EstadoAtual(barras, nomeDe, () => [this.encarnacao, this.estilo, this.forma, this.invocacoes]
+      .filter(c => !c.hidden).map(c => [c.textContent, c.title].filter(Boolean).join(' · ')));
+    this.status.append(barras, this.numeros, this.atual.sono, this.invocacoes, this.estilo, this.tema, this.encarnacao, this.forma, this.efeitos, this.pendentes.elemento, this.rede);
     this.chips = new ChipsEfeito(this.efeitos, nomeDe);
 
     this.log = document.createElement('ol');
@@ -157,6 +161,7 @@ export class Hud {
   }
   /** Marco 16: desmonta o que prende a página (o ouvinte de teclado dos chips de efeito). */
   destruir(): void {
+    this.atual.destruir();
     this.chips.destruir();
   }
 
@@ -172,6 +177,8 @@ export class Hud {
     const pct = bc ? Math.round(bc.fracao * 100) : -1;
     const textoInv = inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '';
     const chave = `${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${identidade.estilo?.texto ?? ''}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
+    const recurso = bc ? ({ mira: 'Mira', furia: 'Fúria', sobrecarga: 'Sobrecarga' })[bc.tipo] : '';
+    this.atual.atualizar(jogador, tick, recurso + ' ' + String(pct) + '%');
     if (chave === this.ultimo) return;
     this.ultimo = chave;
     this.atualizarXp(jogador);
@@ -185,6 +192,10 @@ export class Hud {
     this.mana.raiz.setAttribute('aria-valuemax', String(jogador.manaMax));
     this.mana.raiz.setAttribute('aria-valuenow', String(jogador.mana));
     this.mana.raiz.setAttribute('aria-label', t('hud.mana', { atual: jogador.mana, maximo: jogador.manaMax }));
+    const valor = (nome: string, atual: number, max: number) =>
+      nome + ' ' + String(Math.ceil(atual)) + '/' + String(max) + ' · ' + String(Math.round(100 * atual / Math.max(1, max))) + '%';
+    this.vida.raiz.dataset.valor = valor('Vida', jogador.hp, jogador.hpMax);
+    this.mana.raiz.dataset.valor = valor('Mana', jogador.mana, jogador.manaMax);
     this.classe.raiz.hidden = !bc;
     if (bc) {
       const cheia = pct >= 100;
@@ -196,9 +207,7 @@ export class Hud {
       this.classe.raiz.setAttribute('aria-valuenow', String(pct));
       const rotulo = ROTULOS_DA_BARRA[bc.tipo][cheia ? 1 : 0];
       this.classe.raiz.setAttribute('aria-label', t(rotulo, { pct }));
-      // D-225: a sobrecarga se lê dentro da barra (a carga e, cheia, que o próximo básico solta a Descarga).
-      if (bc.tipo === 'sobrecarga') this.classe.raiz.dataset.rotulo = t(cheia ? 'hud.sobrecargaRotuloCheia' : 'hud.sobrecargaRotulo', { pct });
-      else delete this.classe.raiz.dataset.rotulo;
+      this.classe.raiz.dataset.valor = (bc.tipo === 'sobrecarga' ? 'ϟ' : recurso) + ' ' + String(pct) + '%';
     }
     this.encarnacao.hidden = !encarnacao;
     if (encarnacao) {
@@ -228,12 +237,21 @@ export class Hud {
     this.morte.hidden = !jogador.morto;
   }
 
-  /** Marco 53 (D-203): a barra fina do XP, com o número no título e no leitor de tela. No nível máximo, some. */
+  /** Mantém o XP visível inclusive ao atingir o limite de nível. */
   private atualizarXp(jogador: Entidade): void {
     const regras = this.mundo?.ctx.balance.xp;
-    const temXp = !!regras && !!jogador.bolsa && jogador.nivel < regras.nivelMax;
+    const temXp = !!regras && !!jogador.bolsa;
     this.xp.raiz.hidden = !temXp;
     if (!temXp) return;
+    if (jogador.nivel >= regras.nivelMax) {
+      const texto = 'Nv. ' + String(jogador.nivel) + ' · XP ' + String(jogador.xp) + ' · 100% (Máx.)';
+      this.xp.preenchimento.style.width = '100%';
+      this.xp.raiz.title = this.xp.raiz.dataset.valor = this.xp.raiz.dataset.pct = texto;
+      this.xp.raiz.setAttribute('aria-label', texto);
+      this.xp.raiz.setAttribute('aria-valuemax', '100');
+      this.xp.raiz.setAttribute('aria-valuenow', '100');
+      return;
+    }
     const proximo = xpParaProximo(jogador.nivel, regras);
     const pct = Math.min(100, Math.floor((jogador.xp / Math.max(1, proximo)) * 100));
     this.xp.preenchimento.style.width = `${pct}%`;
@@ -242,6 +260,7 @@ export class Hud {
     this.xp.raiz.setAttribute('aria-valuemax', String(proximo));
     this.xp.raiz.setAttribute('aria-valuenow', String(jogador.xp));
     this.xp.raiz.setAttribute('aria-label', texto);
+    this.xp.raiz.dataset.valor = 'Nv. ' + String(jogador.nivel) + ' · XP ' + String(jogador.xp) + '/' + String(proximo) + ' · ' + String(pct) + '%';
     this.xp.raiz.dataset.pct = t('hud.xpCurto', { nivel: jogador.nivel, pct });
   }
 

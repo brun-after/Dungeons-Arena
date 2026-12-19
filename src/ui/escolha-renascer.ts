@@ -46,7 +46,7 @@ export function criarEscolhaDeRenascer(raiz: HTMLElement, enviar: (a: AcaoDoMund
       const n = nomes();
       // 13/12/2026: morto numa masmorra, renascer dentro dela (no começo do andar) vem primeiro.
       if (n.dungeon) criarBotao('dungeon', t('renascer.dungeon', { nome: n.dungeon }));
-      for (const a of n.acampamentos) criarBotao(`acampamento:${a.id}`, `Acampamento · ${a.nome}`);
+      for (const a of n.acampamentos) criarBotao(a.id as LugarDeRenascer, `Acampamento · ${a.nome}`);
       criarBotao('save', t('renascer.save', { nome: n.save }));
     };
   return { abrir,

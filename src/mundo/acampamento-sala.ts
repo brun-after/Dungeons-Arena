@@ -6,7 +6,7 @@ import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { msDe, ticksDe } from '../core/tempo';
 import { PREFIXO_ACAMPAMENTO } from '../world/fogo-aceso';
-import { barracasNoChao, membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
+import { barracasNoChao, raioDoAcampamento, membrosDoAcampamento, registrarEntrada, registrarSaida, slotsDoBauDaParty, type BarracaDoAcampamento } from './acampamento-party';
 import { chaveDoDono } from './objetos-mundo';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
@@ -35,6 +35,8 @@ export interface AcampamentoDaFicha {
    */
   compartilhado?: {
     grupo: string; usuarios: string[]; bau: AcampamentoDaFicha['caixa'];
+    nomeParty?: string;
+    contas?: Record<string, string>;
     acessos?: Record<string, 'bau' | 'gestao'>;
     cotas?: import('./acampamento-party').Cotas;
     barracas?: import('./acampamento-party').BarracaDoAcampamento[];
@@ -110,25 +112,32 @@ export function garantirAcampamento(estado: EstadoJogo, ctx: ContextoSimulacao, 
   sincronizarBarracas(estado, ctx, a, dono, ficha.personagem.nome);
 }
 
-/** As células em volta da fogueira para a barraca que não cabe no lugar dela (do anel de 2 ao de 3). */
-const EM_VOLTA: readonly Celula[] = [2, 3].flatMap(r => Array.from({ length: 8 * r }, (_, i) => {
+/** As células em volta da fogueira para a barraca que não cabe no lugar dela (do anel de 2 ao de 8). */
+const EM_VOLTA: readonly Celula[] = [2, 3, 4, 5, 6, 7, 8].flatMap(r => Array.from({ length: 8 * r }, (_, i) => {
   const lado = Math.floor(i / (2 * r)), passo = (i % (2 * r)) - r;
   return lado === 0 ? { x: passo, y: -r } : lado === 1 ? { x: r, y: passo } : lado === 2 ? { x: -passo, y: r } : { x: -r, y: -passo };
 }));
 
 /** D-217: as barracas da party em volta da fogueira, como estão no acampamento (sai a de quem saiu, entra a nova). */
-export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, a: AcampamentoDaFicha, dono: string, nomeDono = ''): void {
+export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, a: AcampamentoDaFicha, dono: string, nomeDono = '', nestaRegiao?: (o: Celula) => boolean): void {
   const ref = `${PREFIXO_ACAMPAMENTO}${dono}`;
-  const fogo = estado.objetos.find(o => o.tipo === 'fogueira' && o.ref === ref);
-  const barracas = fogo ? barracasNoChao(a, dono, nomeDono) : []; // D-218: a do dono existe mesmo sem party
-  const lugar = (b: BarracaDoAcampamento) => ({ x: (fogo?.x ?? a.x) + b.dx, y: (fogo?.y ?? a.y) + b.dy });
-  estado.objetos = estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || o.ref !== ref || barracas.some(b => b.dono === o.inquilino));
+  const fogo = estado.objetos.find(o => o.tipo === 'fogueira' && o.ref === ref &&
+    (nestaRegiao ? nestaRegiao(o) : o.x === a.x && o.y === a.y));
+  if (!fogo) return;
+  const raio = raioDoAcampamento(a, ctx.balance.mundo.acampamento.party);
+  if (fogo.protecao) fogo.protecao.raio = raio;
+  const prefixo = 'acamp_' + a.regiao + '_' + dono + '_barraca_';
+  const barracas = barracasNoChao(a, dono, nomeDono); // D-218: a do dono existe mesmo sem party
+  const lugar = (b: BarracaDoAcampamento) => ({ x: fogo.x + b.dx, y: fogo.y + b.dy });
+  estado.objetos = estado.objetos.filter(o => o.tipo !== 'barraca_acampamento' || !o.objetoId.startsWith(prefixo) || barracas.some(b => b.dono === o.inquilino));
   for (const b of barracas) {
-    if (estado.objetos.some(o => o.tipo === 'barraca_acampamento' && o.ref === ref && o.inquilino === b.dono)) continue;
+    if (estado.objetos.some(o => o.objetoId === prefixo + b.dono)) continue;
     // O lugar dela; se for árvore, rocha ou já tiver objeto, a célula livre mais perto em volta da fogueira.
-    const ocupada = (x: number, y: number) => !passavel(ctx.fase, x, y) || estado.objetos.some(o => o.x === x && o.y === y);
+    const ocupada = (x: number, y: number) => Math.hypot(fogo.x - x, fogo.y - y) >= raio || !passavel(ctx.fase, x, y) ||
+      (nestaRegiao && !nestaRegiao({ x, y })) || estado.objetos.some(o =>
+        o.tipo === 'barraca_acampamento' ? Math.hypot(o.x - x, o.y - y) < 2 : o.x === x && o.y === y);
     const base = lugar(b);
-    const c = !ocupada(base.x, base.y) ? base : EM_VOLTA.map(d => ({ x: (fogo?.x ?? a.x) + d.x, y: (fogo?.y ?? a.y) + d.y })).find(p => !ocupada(p.x, p.y));
+    const c = !ocupada(base.x, base.y) ? base : EM_VOLTA.map(d => ({ x: fogo.x + d.x, y: fogo.y + d.y })).find(p => !ocupada(p.x, p.y));
     if (!c) continue;
     estado.objetos.push(novoObjeto(`acamp_${a.regiao}_${dono}_barraca_${b.dono}`, 'barraca_acampamento', c.x, c.y, { ref, inquilino: b.dono, nomeInquilino: b.nome }));
   }

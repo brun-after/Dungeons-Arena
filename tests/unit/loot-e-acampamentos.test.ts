@@ -166,7 +166,7 @@ describe('o painel Acampamentos (D-218)', () => {
     definirAcesso(a, 'g', dono, membro, 'bau');
     atingirDefesa(a, undefined, 8, false, 500);
     const ler = () => resumoDosAcampamentos(eu, 600, ctx, { ficha: host, jogador: 'AB12' });
-    expect(ler()[1]).toEqual({ ...resumoDoAcampamento(a, 600, ctx), barraca: true, dono: { jogador: 'AB12', personagem: 'Sol' } });
+    expect(ler()[1]).toEqual({ ...resumoDoAcampamento(a, 600, ctx), barraca: true, destino: 'barraca:h:' + a.regiao, cor: 'hsl(198 78% 68%)', criador: 'Sol', dono: { jogador: 'AB12', personagem: 'Sol' } });
     definirAcesso(a, 'g', dono, membro, 'nenhum');
     expect(ler()).toHaveLength(1);
   });

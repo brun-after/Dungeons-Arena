@@ -33,6 +33,7 @@ export interface OpcoesAcampamentosELoot {
 }
 
 export interface AcampamentosELoot {
+  detalhe: (destino: string) => void;
   party: ReturnType<typeof criarPainelParty>;
   /** O menu suspenso do cabeçalho (Missões, Acampamentos e Loot). */
   jornada: import('./atalhos-jornada').BotoesJornada;
@@ -64,6 +65,7 @@ export function criarAcampamentosELoot(o: OpcoesAcampamentosELoot): Acampamentos
   let lista: { destruir: () => void } | null = null;
   return {
     party,
+    detalhe: painel.detalhe,
     jornada: { missoes, party: party.botao, acampamentos: painel.botao, loot: config.botao },
     botoes: [menuSuspenso(t('menuMundo.botao'), t('menuMundo.dica'), [
       [missoes, 'Acompanhar objetivos e entregas'],

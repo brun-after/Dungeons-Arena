@@ -30,7 +30,7 @@ export type AcaoDoMundo =
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
   | { a: 'destinosRetorno' }
   | { a: 'acampamentos'; op: 'ver' }
-  | { a: 'acampamentos'; op: 'ir'; regiao: string; party?: true }
+  | { a: 'acampamentos'; op: 'ir'; regiao: string; party?: true; destino?: string }
   /** 14/12/2026: `qtd` inscreve vários selos (ou reforços) de uma vez; o material sai da mochila e depois do baú. */
   | { a: 'manter'; recurso: string; qtd?: number }
   /** 04/12/2026: mexer na fila de selos pelo totem (a posição e o tipo que o jogador via). */
@@ -40,7 +40,7 @@ export type AcaoDoMundo =
    * 06/12/2026 (D-217): o acampamento da party pelo totem: o dono libera o baú ou a gestão a um membro (pelo nome),
    * convida a mesclar, levanta ou muda o acampamento de lugar; o convidado aceita ou recusa a mescla.
    */
-  | { a: 'acampamento'; op: 'acesso'; nome: string; nivel: NivelDeAcesso }
+  | { a: 'acampamento'; op: 'acesso'; nome: string; chave?: string; nivel: NivelDeAcesso }
   | { a: 'acampamento'; op: 'mesclar' | 'aceitarMescla' | 'recusarMescla'; nome: string }
   | { a: 'acampamento'; op: 'levantar' | 'mudar' }
   /** D-217: o Pergaminho do entregador leva estas pilhas do baú do acampamento ao banco. */
@@ -56,6 +56,7 @@ export type AcaoDoMundo =
   | { a: 'grupo'; op: 'convidar' | 'expulsar'; nome: string; id?: string }
   | { a: 'grupo'; op: 'aceitar'; grupo: string }
   | { a: 'grupo'; op: 'sair' }
+  | { a: 'grupo'; op: 'nomear'; nome: string }
   | { a: 'grupo'; op: 'criar_codigo' }
   | { a: 'grupo'; op: 'visoes' }
   | { a: 'grupo'; op: 'consultar' }
@@ -122,7 +123,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
       if (v.op === 'ver') return { a: 'acampamentos', op: 'ver' };
-      return v.op === 'ir' && id(v.regiao) ? { a: 'acampamentos', op: 'ir', regiao: v.regiao, ...(v.party === true && { party: true as const }) } : null;
+      return v.op === 'ir' && id(v.regiao) ? { a: 'acampamentos', op: 'ir', regiao: v.regiao, ...(typeof v.destino === 'string' && v.destino.length <= 128 && { destino: v.destino }), ...(v.party === true && { party: true as const }) } : null;
     case 'manter':
       if (!id(v.recurso)) return null;
       if (v.qtd === undefined) return { a: 'manter', recurso: v.recurso };
@@ -144,7 +145,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'acampamento':
       if (v.op === 'levantar' || v.op === 'mudar') return { a: 'acampamento', op: v.op };
       if (!texto(v.nome) || typeof v.nome !== 'string' || v.nome.length === 0 || v.nome.length > 40) return null;
-      if (v.op === 'acesso') return umDe(NIVEIS_DE_ACESSO, v.nivel) ? { a: 'acampamento', op: 'acesso', nome: v.nome, nivel: v.nivel } : null;
+      if (v.op === 'acesso') return umDe(NIVEIS_DE_ACESSO, v.nivel) ? { a: 'acampamento', op: 'acesso', nome: v.nome, ...(id(v.chave) && { chave: v.chave }), nivel: v.nivel } : null;
       return v.op === 'mesclar' || v.op === 'aceitarMescla' || v.op === 'recusarMescla' ? { a: 'acampamento', op: v.op, nome: v.nome } : null;
     case 'fila':
       if (!inteiro(v.i, 0, 999) || !id(v.tipo)) return null;
@@ -164,6 +165,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'grupo':
       if (v.op === 'consultar') return { a: 'grupo', op: 'consultar' };
       if (v.op === 'visoes') return { a: 'grupo', op: 'visoes' };
+      if (v.op === 'nomear' && typeof v.nome === 'string' && /^[\p{L}\p{N}][\p{L}\p{N} -]{2,27}$/u.test(v.nome.trim())) return { a: 'grupo', op: 'nomear', nome: v.nome.trim() };
       if (v.op === 'criar_codigo') return { a: 'grupo', op: 'criar_codigo' };
       if (v.op === 'entrar_codigo' && typeof v.codigo === 'string' && /^[A-Z0-9]{12}$/.test(v.codigo)) return { a: 'grupo', op: 'entrar_codigo', codigo: v.codigo };
       if ((v.op === 'convidar' || v.op === 'expulsar') && id(v.nome) && (v.id === undefined || id(v.id)))
@@ -188,6 +190,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
       if (v.op === 'cancelar' && id(v.id)) return { a: 'mercado', op: 'cancelar', id: v.id };
       return v.op === 'receber' ? { a: 'mercado', op: 'receber' } : null;
     case 'renascer':
+      if (typeof v.onde === 'string' && v.onde.startsWith('barraca:') && v.onde.length <= 128) return { a: 'renascer', onde: v.onde as LugarDeRenascer };
       if (id(v.onde) && v.onde.startsWith('acampamento:') && v.onde.length > 12) return { a: 'renascer', onde: `acampamento:${v.onde.slice(12)}` };
       return umDe(LUGARES_DE_RENASCER, v.onde) ? { a: 'renascer', onde: v.onde } : null;
     case 'niveisCidades': return { a:'niveisCidades' };

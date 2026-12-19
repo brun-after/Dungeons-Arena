@@ -1,3 +1,4 @@
+import { telaMundo } from './ui/tela-mundo';
 import { msDe } from './core/tempo';
 import { aplicarCalendario } from './mundo/calendario-vilas';
 import { painelPersonagem, retratoPersonagem } from './ui/retrato-personagem';
@@ -77,22 +78,6 @@ function terrenoDe(id: string): ContextoSimulacao | null {
   return ctx;
 }
 
-function tela(raiz: HTMLElement): HTMLElement {
-  raiz.textContent = '';
-  const el = document.createElement('section');
-  el.className = 'tela-menu tela-mundo';
-  const h = document.createElement('h1');
-  h.textContent = t('mundo.titulo');
-  const sub = document.createElement('p');
-  sub.className = 'subtitulo-menu';
-  sub.textContent = t('mundo.subtitulo');
-  const voltar = voltarAoMenu();
-  voltar.classList.add('voltar-selecao');
-  el.append(voltar, h, sub);
-  raiz.append(el);
-  return el;
-}
-
 function botao(texto: string, fazer: () => void, classe = 'botao-menu'): HTMLButtonElement {
   const b = document.createElement('button');
   b.type = 'button';
@@ -111,7 +96,7 @@ function voltarAoMenu(): HTMLAnchorElement {
 }
 
 function mostrarErro(raiz: HTMLElement, texto: string): void {
-  const el = tela(raiz);
+  const el = telaMundo(raiz, voltarAoMenu);
   const p = document.createElement('p');
   p.setAttribute('role', 'alert');
   p.textContent = texto;
@@ -150,13 +135,13 @@ export async function iniciarMundo(raiz: HTMLElement): Promise<void> {
   }
   const token = await tokenDaConta();
   if (token === null) {
-    const el = tela(raiz);
+    const el = telaMundo(raiz, voltarAoMenu);
     const p = document.createElement('p');
     p.textContent = t('mundo.precisaConta');
     el.append(p, botao(t('mundo.entrarConta'), () => void nuvemDoBuild()?.entrar()));
     return;
   }
-  const el = tela(raiz);
+  const el = telaMundo(raiz, voltarAoMenu);
   const carregando = document.createElement('p');
   carregando.textContent = t('mundo.carregando');
   el.append(carregando);
@@ -436,8 +421,8 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   let membrosParty: Extract<AvisoDoMundo, { tipo: 'grupo' }>['membros'] = [];
   let diferencaRelogioMs = 0;
   const horaDaSala = () => Date.now() + diferencaRelogioMs;
-  let regioesAcampadas: string[] = [];
-  let pontosAcampados: { regiao: string; x: number; y: number }[] = [];
+  let pontosAcampados: import('./ui/mundo-continuo-tela').PontoDeAcampamento[] = [];
+  let mapaPendente = false;
   let ultimoLugar: Extract<AvisoDoMundo, { tipo: 'lugar' }> | null = null;
   const avisosAntes: AvisoDoMundo[] = [];
   eu.aoMundo = (a) => avisosAntes.push(a);
@@ -526,6 +511,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   const etapaDe = (d: DestinoNoMapa) => (noAtlas ? etapaNoAtlas(reino, noAtlas.atlas.atlas, lugarAgora(), d) : proximaEtapa(reino, pedido.lugar, d, ctx.fase));
   const verMapa = () => {
+    if (mapaPendente || document.querySelector('.mapa-expandido')) return;
+    mapaPendente = true;
+    enviarAcao({ a: 'acampamentos', op: 'ver' });
+    window.setTimeout(() => { if (mapaPendente) mostrarMapa(); }, 700);
+  };
+  const mostrarMapa = () => {
+    mapaPendente = false;
     if (!ultimoLugar) return;
     const lugarDoMapa = lugarAgora();
     // Marco 55 (D-208): no Mundo contínuo, o mapa do terreno é o da região da zona, em coordenadas da área dela.
@@ -552,7 +544,12 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       return;
     }
     if (a.tipo === 'calendario') { diferencaRelogioMs = a.agora - Date.now(); return; }
-    if (a.tipo === 'acampamentos') { regioesAcampadas = a.regioes; pontosAcampados = a.pontos ?? []; extras.receber(a); return; }
+    if (a.tipo === 'acampamentos') { pontosAcampados = a.resumo?.map(r => ({
+      ...r, abrir: () => { if (r.destino) extras.detalhe(r.destino); },
+    })) ?? a.pontos ?? [];
+      extras.receber(a);
+      if (mapaPendente) mostrarMapa();
+      return; }
     if (a.tipo === 'salvo' && ultimoLugar) ultimoLugar.vilaSalva = a.vila;
     if (a.tipo === 'lugar') {
       ultimoLugar = a;
@@ -689,7 +686,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
   const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
   const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({
-    save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), acampamentos: regioesAcampadas.map(id => ({ id, nome: nomeDaRegiao(id) })),
+    save: nomeDaRegiao(vilaSalvaAgora() ?? undefined), acampamentos: pontosAcampados.map(a => ({ id: a.destino ?? 'acampamento:' + a.regiao, nome: [a.nomeParty, a.criador, nomeDaRegiao(a.regiao)].filter(Boolean).join(' · ') })),
     ...(ultimoLugar?.perigo === 'dungeon' && { dungeon: ultimoLugar.nome }),
   }));
   camada.querySelector('.cabecalho h1')?.remove();

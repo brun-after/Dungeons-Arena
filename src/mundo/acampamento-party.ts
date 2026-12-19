@@ -28,6 +28,8 @@ export type Cotas = Record<string, Record<string, number>>;
 /** As barracas em volta da fogueira, na ordem em que os integrantes chegam. */
 const LUGARES_DAS_BARRACAS: readonly Celula[] = [
   { x: 2, y: 0 }, { x: 0, y: 2 }, { x: -2, y: 0 }, { x: 0, y: -2 }, { x: 2, y: 2 }, { x: -2, y: 2 }, { x: 2, y: -2 }, { x: -2, y: -2 },
+  ...[4, 6, 8].flatMap(r => Array.from({ length: r }, (_, i) => 2 * i - r).flatMap(x =>
+    [{ x, y: -r }, { x: r, y: x }, { x: -x, y: r }, { x: -r, y: -x }])),
 ];
 
 /** A chave de um item nas cotas (o livro raro e a peça com `ref` contam à parte). */
@@ -75,6 +77,7 @@ export function definirAcesso(a: AcampamentoDaFicha, grupo: string, dono: { chav
   c.acessos ??= {};
   if (nivel === 'nenhum') {
     c.acessos = semChave(c.acessos, membro.chave);
+    if (c.contas) c.contas = semChave(c.contas, membro.chave);
     if (!c.mesclados?.includes(membro.chave)) tirarBarraca(c, membro.chave);
   } else {
     c.acessos[membro.chave] = nivel;
@@ -96,6 +99,7 @@ export function tirarBarraca(c: Compartilhado, chave: string): void {
 
 /** Tira o membro da party do acampamento: acesso, barraca e mescla (a cota é separada à parte). */
 export function tirarMembro(c: Compartilhado, chave: string, dono: string): void {
+  if (c.contas) c.contas = semChave(c.contas, chave);
   if (c.acessos) {
     c.acessos = semChave(c.acessos, chave);
   }
@@ -118,7 +122,10 @@ export function barracasNoChao(a: AcampamentoDaFicha, dono: string, nomeDono: st
 }
 
 function arrumarBarracaDoDono(c: Compartilhado, dono: string): void {
-  if ((c.barracas ?? []).every((b) => b.dono === dono)) c.barracas = [];
+  if ((c.barracas ?? []).every((b) => b.dono === dono)) {
+    c.barracas = [];
+    delete c.nomeParty;
+  }
 }
 
 /** Quem tem algo neste acampamento além do dono: acesso, barraca, mescla ou cota no baú. */

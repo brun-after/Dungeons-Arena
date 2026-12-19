@@ -4,13 +4,14 @@ import { AZUL_BARRACA, TRACADO_BARRACA } from './marcos-do-mapa';
 import { cartografia } from './cartografia';
 
 /** Atlas vetorial: os eixos seguem a mesma projeção do terreno local. */
-export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly string[], escolher: (id: string, nome: string) => void, acampamentos: readonly string[] = []): SVGSVGElement {
+export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly string[], escolher: (id: string, nome: string) => void, acampamentos: readonly import('./mundo-continuo-tela').PontoDeAcampamento[] = []): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 1000 550');
   svg.setAttribute('aria-label', t('mundo.mapa.atlas'));
   svg.classList.add('atlas-reino');
   const mapa = cartografia(reino.largura, reino.altura, 1000, 550, 50);
+  const marcadores = document.createDocumentFragment();
   for (const r of reino.regioes) {
     const vista = descobertas.includes(`regiao:${r.id}`);
     const grupo = document.createElementNS(ns, 'g');
@@ -28,16 +29,26 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
     const [min, max] = limitesDasCriaturas(reino, r);
     detalhe.textContent = vista ? t('mundo.mapa.niveis', { min, max }) : '· · ·';
     grupo.append(texto, detalhe);
-    if (vista && acampamentos.includes(r.id)) {
+    const locais = acampamentos.filter(a => a.regiao === r.id);
+    for (const [i, a] of locais.entries()) {
       const barraca = document.createElementNS(ns, 'path');
       barraca.setAttribute('d', TRACADO_BARRACA);
-      barraca.setAttribute('transform', `translate(${p.x} ${p.y - 28})`);
-      barraca.setAttribute('fill', AZUL_BARRACA);
+      barraca.setAttribute('transform', `translate(${p.x + (i - (locais.length - 1) / 2) * 24} ${p.y - 28})`);
+      barraca.setAttribute('fill', a.cor ?? AZUL_BARRACA);
+      barraca.style.pointerEvents = 'all';
+      barraca.style.cursor = 'pointer';
+      barraca.addEventListener('click', e => { e.stopPropagation(); a.abrir?.(); });
       barraca.setAttribute('stroke', '#162438');
       const titulo = document.createElementNS(ns, 'title');
-      titulo.textContent = t('mapa.marco.acampamento');
+      titulo.textContent = [t('mapa.marco.acampamento'), a.nomeParty, a.criador].filter(Boolean).join(' · ');
       barraca.append(titulo);
-      grupo.append(barraca);
+      barraca.setAttribute('aria-label', titulo.textContent);
+      barraca.setAttribute('role', 'button');
+      barraca.setAttribute('tabindex', '0');
+      barraca.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); a.abrir?.(); }
+      });
+      marcadores.append(barraca);
     }
     if (vista) {
       grupo.setAttribute('role', 'button'); grupo.setAttribute('tabindex', '0');
@@ -48,5 +59,6 @@ export function atlasDoReino(reino: Reino, lugar: string, descobertas: readonly 
     }
     svg.append(grupo);
   }
+  svg.append(marcadores);
   return svg;
 }

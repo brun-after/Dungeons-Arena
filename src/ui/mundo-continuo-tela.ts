@@ -34,13 +34,13 @@ export interface MundoContinuoNaTela {
   aoMedirRegiao: ((regiaoId: string, ms: number) => void) | null;
 }
 
-type PontoDeAcampamento = { regiao: string; x: number; y: number };
+export type PontoDeAcampamento = import('../mundo/painel-acampamentos').IdentificacaoCamp & { abrir?: () => void; regiao: string; x: number; y: number };
 
 export function acampamentosNoMapa(pontos: readonly PontoDeAcampamento[], atlas: Pick<MundoContinuoNaTela, 'areaDe'> | null): readonly PontoDeAcampamento[] {
   if (!atlas) return pontos;
   return pontos.map(p => {
     const area = atlas.areaDe(`regiao:${p.regiao}`);
-    return area ? { regiao: p.regiao, x: p.x + area.dx, y: p.y + area.dy } : p;
+    return area ? { ...p, x: p.x + area.dx, y: p.y + area.dy } : p;
   });
 }
 

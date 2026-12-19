@@ -10,7 +10,11 @@ import type { ContextoSimulacao } from '../core/contexto';
 import { t, type ChaveTexto } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
-import { SELOS, type Selo, type SeloNaFila } from '../mundo/selos';
+import { duracaoDoCiclo } from '../mundo/ciclo';
+import { criarJogador } from '../entities/fabrica';
+import { PRESETS_QUALIDADE } from '../render/qualidade';
+import { janelaDeTreino } from './treino/janela';
+import { SELOS, VIDA_DO_SELO, reforcos, type Selo, type SeloNaFila } from '../mundo/selos';
 import { botao, comChave, linhaDeAcoes, paragrafo, subtitulo } from './mundo-dialogos';
 import { duracaoLegivel } from './tempo';
 import { nomeDoElemento } from './descrever';
@@ -85,6 +89,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   // A fila.
   const fila = gestao.fila;
   const total = fila.reduce((soma, s) => soma + s.restanteMs, 0);
+  const cobertura = el('strong', 'cobertura-geral');
   const cabecalho = el('div', 'cabecalho-fila');
   cabecalho.append(subtitulo(t('totem.fila')), el('span', 'cobertura-fila', fila.length ? t('totem.cobertura', { tempo: duracaoLegivel(total), n: fila.length }) : ''));
   const relogios: { span: HTMLElement; s: SeloNaFila }[] = [];
@@ -121,7 +126,13 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const prazo = el('span', 'prazo-selo');
     relogios.push({ span: prazo, s });
     const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { nivel: s.nivel, vida: s.vida }));
-    info.append(titulo, prazo, detalhes);
+    info.append(titulo, prazo, detalhes, botao('Inscrever mais deste selo', () => {
+      abrir('inscrever');
+      escolher(s.modo);
+      const campo = cartas.querySelector<HTMLInputElement>('[data-chave="qtd-' + s.tipo + '"]');
+      campo?.closest('article')?.scrollIntoView({ block: 'nearest' });
+      campo?.focus({ preventScroll: true });
+    }, false, 'botao-selo'));
     const acoes = el('div', 'acoes-selo');
     // Ícones do jogo (sem pictograma, D-067): setas para subir e descer, texto curto para topo e fim.
     const mover = (para: number, rotulo: string, conteudo: string | Element, desligado: boolean) => {
@@ -162,7 +173,9 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
   abas.setAttribute('role', 'tablist');
   const cartas = el('div', 'cartas-acampamento');
   const rotuloCategoria = (c: Categoria) => t(`totem.categoria.${c}` as ChaveTexto);
+  const atualizarGanhos: (() => void)[] = [];
   const escolher = (modo: Categoria) => {
+    atualizarGanhos.length = 0;
     ui.categoria = modo;
     cartas.replaceChildren();
     for (const tab of abas.querySelectorAll('button')) tab.setAttribute('aria-pressed', String(tab.dataset.chave === modo));
@@ -170,7 +183,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       if (op.chave === 'acender' || op.chave === 'recolher' || categoriaDe(op.chave) !== modo) continue;
       const [nome, ...detalhes] = op.nome.split(' · ');
       const carta = el('article', op.indisponivel ? 'indisponivel' : undefined);
-      carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), ...pedidoDeQuantidade(op, modo === 'melhoria', ui, o));
+      carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), ...pedidoDeQuantidade(op, modo === 'melhoria', ui, o, gestao, atualizarGanhos));
       cartas.append(carta);
     }
   };
@@ -202,6 +215,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     party: t('totem.pagina.party'),
   };
   const abrir = (p: PaginaDoTotem) => {
+    if (ui.pagina !== p) corpo.scrollTop = 0;
     ui.pagina = p;
     for (const [chave, pagina] of Object.entries(paginas)) pagina.hidden = chave !== p;
     for (const b of seletor.querySelectorAll('button')) {
@@ -215,12 +229,21 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     b.setAttribute('role', 'tab');
     seletor.append(b);
   }
-  corpo.append(resumo, seletor, paginas.fila, paginas.inscrever, ...(temParty ? [paginas.party] : []));
+  cabecalho.append(botao('Adicionar selos', () => { abrir('inscrever'); }, false, 'botao-selo'));
+  paginas.inscrever.append(botao('Ver fila completa', () => { abrir('fila'); }, false, 'botao-selo'));
+  const topo = el('div', 'topo-selos');
+  topo.append(cobertura, seletor);
+  corpo.append(resumo, topo, paginas.fila, paginas.inscrever, ...(temParty ? [paginas.party] : []));
   abrir(ui.pagina === 'party' && !temParty ? 'fila' : ui.pagina);
 
   // Os relógios: a fogueira e os prazos da fila correm enquanto o painel está aberto.
   const contar = () => {
     const passou = Date.now() - recebidoEm;
+    const tempo = Math.max(0, total - passou);
+    cobertura.textContent = tempo ? 'Proteção total dos selos · ' + duracaoLegivel(tempo) : 'Sem selos ativos';
+    if (ui.pagina === 'inscrever') for (const atualizar of atualizarGanhos) atualizar();
+    const contador = cabecalho.querySelector('.cobertura-fila');
+    if (contador) contador.textContent = tempo ? duracaoLegivel(tempo) : '';
     const vivo = o.fogoLocal?.();
     const restante = Math.max(0, vivo?.restante ?? gestao.fogoMs - passou);
     if (valorFogo) valorFogo.textContent = restante > 0 ? duracaoLegivel(restante) : t('totem.apagada');
@@ -266,7 +289,7 @@ function chipsDeSaude(gestao: Gestao): HTMLElement[] {
  * 14/12/2026: o número de selos (ou reforços) a inscrever, digitado, e o estoque que permite: a mochila e o baú do
  * acampamento (o material sai primeiro da mochila). O máximo é o estoque, até o teto do balance.
  */
-function pedidoDeQuantidade(op: Opcao, reforco: boolean, ui: EstadoDoTotem, o: OpcoesDoTotem): HTMLElement[] {
+function pedidoDeQuantidade(op: Opcao, reforco: boolean, ui: EstadoDoTotem, o: OpcoesDoTotem, gestao: Gestao, atualizarGanhos: (() => void)[]): HTMLElement[] {
   const estoque = op.estoque ?? { mochila: 0, bau: 0 };
   const total = estoque.mochila + estoque.bau;
   const maximo = Math.max(0, Math.min(total, o.ctx.balance.mundo.acampamento.inscricaoMax));
@@ -281,8 +304,8 @@ function pedidoDeQuantidade(op: Opcao, reforco: boolean, ui: EstadoDoTotem, o: O
   campo.max = String(Math.max(1, maximo));
   campo.step = '1';
   campo.disabled = !!op.indisponivel || maximo < 1;
-  const lido = () => Math.floor(Number(campo.value));
-  const valido = () => Number.isFinite(lido()) && lido() >= 1 && lido() <= maximo;
+  const lido = () => Number(campo.value);
+  const valido = () => Number.isInteger(lido()) && lido() >= 1 && lido() <= maximo;
   campo.value = String(Math.min(Math.max(1, ui.quantidades.get(op.chave) ?? 1), Math.max(1, maximo)));
   rotulo.append(el('span', undefined, t('totem.quantidade')), campo);
   const texto = () => (reforco ? t('totem.reforcarN', { n: valido() ? lido() : 0 }) : t('totem.inscreverN', { n: valido() ? lido() : 0 }));
@@ -291,13 +314,54 @@ function pedidoDeQuantidade(op: Opcao, reforco: boolean, ui: EstadoDoTotem, o: O
     ui.quantidades.set(op.chave, lido());
     o.enviar({ a: 'manter', recurso: op.chave, qtd: lido() });
   }, campo.disabled), `inscrever-${op.chave}`);
+  const previa = el('p', 'ganho-selo');
+  previa.setAttribute('aria-live', 'polite');
+  const tipo = op.chave as Selo;
+  const ganho = () => {
+    const n = valido() ? lido() : 1;
+    if (reforco) {
+      const pontos = reforcos[op.chave as keyof typeof reforcos] * n;
+      previa.textContent = '+' + String(pontos) + ' no círculo e em cada selo. Reforço total +' + String(gestao.grau + pontos) + '.';
+      return;
+    }
+    const extra = n * duracaoDoCiclo(o.ctx.balance.mundo.ciclo);
+    const atual = Math.max(0, gestao.fila.reduce((s, f) => s + f.restanteMs, 0) - (Date.now() - o.recebidoEm));
+    previa.textContent = '+' + duracaoLegivel(extra) + ' · +' + String(n * (VIDA_DO_SELO + gestao.grau)) +
+      ' de resistência. ' + (atual ? 'Começa em ' + duracaoLegivel(atual) : 'Ativação imediata') +
+      ' · Total previsto ' + duracaoLegivel(atual + extra) + ' se nenhum selo romper.';
+  };
+  ganho();
+  if (!reforco) atualizarGanhos.push(ganho);
   campo.addEventListener('input', () => {
     if (lido() > maximo) campo.value = String(maximo);
+    ganho();
     enviar.disabled = campo.disabled || !valido();
     enviar.textContent = texto();
     if (valido()) ui.quantidades.set(op.chave, lido());
   });
   campo.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !enviar.disabled) enviar.click(); });
   linha.append(rotulo, enviar);
-  return [info, linha];
+  if (reforco) return [info, previa, linha];
+  const simular = botao('Ver em ação', () => {
+    const classe = o.ctx.conteudo.classes.get('mago');
+    if (!classe) return;
+    const jogador = criarJogador(classe, 'autor', 3, 6, o.ctx.balance);
+    jogador.nome = 'Demonstração';
+    const treino = janelaDeTreino(o.ctx, {
+      qualidade: () => PRESETS_QUALIDADE.medio, reduzido: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+    }, true);
+    treino.dialogo.addEventListener('close', () => { treino.destruir(); }, { once: true });
+    treino.abrir({ id: 'bola_de_fogo', jogador, selo: { tipo, grau: gestao.grau } });
+  }, false, 'botao-selo');
+  return [info, el('p', 'efeito-selo', descricaoSelo(tipo)), previa, linha, simular];
+}
+
+function descricaoSelo(tipo: Selo) {
+  const s = SELOS[tipo];
+  if (s.modo === 'neutra') return 'Bloqueia invasores e projéteis. Sofre metade do desgaste de um selo elemental.';
+  if (s.modo === 'ataque') return 'Ataca a até 6 células. Dano base de 12 por monstro ou 24 em retaliação PvP, antes das resistências.';
+  if (tipo === 'santuario') return 'Cura 12 de vida por segundo em aliados a até 10 células, antes dos modificadores.';
+  if (tipo === 'eclipse') return 'Aliados a até 6 células causam 25% mais dano.';
+  if (tipo === 'tempestade') return 'Aliados a até 6 células têm 25% de chance de disparar uma descarga em cadeia ao acertar monstros.';
+  return 'Aplica ' + (s.nome.split(' · ').at(-1) ?? s.nome) + ' aos invasores a até 6 células.';
 }

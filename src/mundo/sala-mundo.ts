@@ -60,6 +60,8 @@ export type { RegistroDeAcampamentos } from './sala-de-acampamentos';
 
 export interface OpcoesSalaMundo {
   nivelDoAcampamento?: (identidade: string) => number | undefined;
+  contaSocial?: (conta: string) => string;
+  nomeDaParty?: (identidade: string) => string | undefined;
   grupoDoAcampado?: (identidade: string) => string | null;
   codigoDoJogador?: (conta: string) => string;
   acampados?: Map<string, RegistroDeAcampamentos>;
@@ -231,6 +233,7 @@ export class SalaMundo extends SalaDePortais {
       const e = buscarEntidade(this.estado, s.entidadeId);
       const p = this.presencas.get(s.entidadeId);
       if (!e || !p) continue;
+      this.conferirSono(e);
       if (e.nascimentoNoPortao && (Math.hypot(e.px - e.nascimentoNoPortao.x, e.py - e.nascimentoNoPortao.y) > 10 || this.eventosDoTick.some(ev => (ev.t === 'impacto' && ev.fonteId === e.id && ev.alvoId !== e.id) || (ev.t === 'acaoIniciada' && ev.atorId === e.id && ev.alvoId !== null && ev.alvoId !== e.id && resolverHabilidade(this.ctx, ev.chave)?.politicaAlvo === 'hostil')))) delete e.nascimentoNoPortao;
       if (this.estado.tick % CONFERIR_EVENTO_TICKS === 0 && !e.morto) this.pedraDaAbertura(e, p.ficha);
       p.ficha = fichaAtualizada(p.ficha, e);
@@ -470,6 +473,8 @@ export class SalaMundo extends SalaDePortais {
       descobrir(p.ficha, `${estrutura.destino.tipo}:${estrutura.destino.id}`);
       // A masmorra é instanciada: a do grupo (todos entram na mesma) ou a de quem está só; o covil é um só.
       this.trocar(s, p, `${estrutura.destino.tipo}:${estrutura.destino.id}`, null, instanciaDaEntrada(estrutura, p, this.estado.tick));
+    } else if (tipo === 'barraca_acampamento' && objetoId) {
+      this.descansar(s, e, objetoId);
     } else if ((tipo === 'caixa_acampamento' || tipo === 'totem_acampamento') && objetoId) {
       const dono = donoDoAcampamento({ ref });
       this.caixaSelecionada.set(e.id, { dono, objetoId, compartilhada: dono !== chaveDoDono(e) });
@@ -505,7 +510,8 @@ export class SalaMundo extends SalaDePortais {
     const naDungeon = p.renascerEm === 'dungeon' && this.lugar.tipo === 'masmorra', entrada = naDungeon ? this.ctx.fase.spawns[0] : undefined;
     const aqui = this.lugar.tipo === 'regiao' ? this.lugar.regiao.id : null;
     // Marco 44 (D-178): o acampamento (a fogueira); marco 53 (D-203): ou o que o jogador escolheu na tela da morte.
-    const d = naDungeon ? { regiao: aqui, chegada: entrada ?? null } : ondeRenascer(p.ficha, p.renascerEm, this.opcoesMundo.agora());
+    const camp = p.renascerEm?.startsWith('barraca:') && this.acampamentosDeRetorno(p).find(a => a.destino === p.renascerEm);
+    const d = camp ? { regiao: camp.regiao, chegada: { x: camp.x, y: camp.y } } : naDungeon ? { regiao: aqui, chegada: entrada ?? null } : ondeRenascer(p.ficha, p.renascerEm, this.opcoesMundo.agora());
     p.renascerEm = undefined;
     if (d.regiao === aqui) {
       const alvo = d.chegada ?? this.chegadaDaCidade(chegadaNaPedra(this.exterior));

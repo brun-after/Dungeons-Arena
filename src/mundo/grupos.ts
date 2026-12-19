@@ -13,6 +13,7 @@ export interface GrupoDoMundo {
   /** Identidades, na ordem de entrada. */
   membros: string[];
   codigo?: string;
+  nome?: string;
 }
 
 interface Convite {
@@ -21,6 +22,8 @@ interface Convite {
   para: string;
   expira: number;
 }
+
+const conta = (id: string) => id.replace(/#\d+$/, '');
 
 export class GruposDoMundo {
   private readonly grupos = new Map<string, GrupoDoMundo>();
@@ -31,10 +34,26 @@ export class GruposDoMundo {
   constructor(
     private readonly max: number,
     private readonly validadeMs: number,
+    private readonly novoId?: () => string,
   ) {}
 
+  /** A party reserva uma vaga por conta. Só a sessão ativa representa a vaga. */
+  ativar(id: string) {
+    for (const c of this.convites) {
+      if (conta(c.de) === conta(id)) c.de = id;
+      if (conta(c.para) === conta(id)) c.para = id;
+    }
+    const g = this.grupoDe(id);
+    const anterior = g?.membros.find(m => conta(m) === conta(id));
+    if (g && anterior && anterior !== id) {
+      g.membros[g.membros.indexOf(anterior)] = id;
+      if (g.lider === anterior) g.lider = id;
+    }
+    return anterior;
+  }
+
   grupoDe(identidade: string): GrupoDoMundo | undefined {
-    const id = this.deQuem.get(identidade);
+    const id = this.deQuem.get(conta(identidade));
     return id ? this.grupos.get(id) : undefined;
   }
 
@@ -42,9 +61,9 @@ export class GruposDoMundo {
   criarPorCodigo(quem: string, codigo: string): GrupoDoMundo {
     const existente = this.grupoDe(quem);
     if (existente) { if (!existente.codigo && existente.lider === quem) existente.codigo = codigo; return existente; }
-    const g: GrupoDoMundo = { id: `g${String(this.proximo++)}`, lider: quem, membros: [quem], codigo };
+    const g: GrupoDoMundo = { id: this.novoId?.() ?? `g${String(this.proximo++)}`, lider: quem, membros: [quem], codigo };
     this.grupos.set(g.id, g);
-    this.deQuem.set(quem, g.id);
+    this.deQuem.set(conta(quem), g.id);
     return g;
   }
 
@@ -54,14 +73,14 @@ export class GruposDoMundo {
     if (!g) return 'nao_encontrado';
     if (g.membros.length >= this.max) return 'grupo_cheio';
     g.membros.push(quem);
-    this.deQuem.set(quem, g.id);
+    this.deQuem.set(conta(quem), g.id);
     return g;
   }
 
   /** O convite (devolve o id dele) ou o motivo da recusa. */
   convidar(de: string, para: string, agora: number): { convite: string } | MotivoDoMundo {
     this.convites = this.convites.filter((c) => c.expira > agora && !(c.de === de && c.para === para));
-    if (de === para) return 'nao_encontrado';
+    if (conta(de) === conta(para)) return 'nao_encontrado';
     if (this.grupoDe(para)) return 'ja_em_grupo';
     const meu = this.grupoDe(de);
     if (meu && meu.lider !== de) return 'nao_lider';
@@ -81,26 +100,31 @@ export class GruposDoMundo {
     if (g && g.lider !== c.de) return 'convite_expirado';
     if (g && g.membros.length >= this.max) return 'grupo_cheio';
     if (!g) {
-      g = { id: `g${String(this.proximo++)}`, lider: c.de, membros: [c.de] };
+      g = { id: this.novoId?.() ?? `g${String(this.proximo++)}`, lider: c.de, membros: [c.de] };
       this.grupos.set(g.id, g);
-      this.deQuem.set(c.de, g.id);
+      this.deQuem.set(conta(c.de), g.id);
     }
     g.membros.push(quem);
-    this.deQuem.set(quem, g.id);
+    this.deQuem.set(conta(quem), g.id);
     return g;
   }
 
-  /** Tira do grupo (saiu, foi expulso ou deixou o jogo de vez); devolve o grupo como ficou (ou desfeito). */
+  desconectar(quem: string) {
+    this.convites = this.convites.filter(c => c.de !== quem);
+  }
+
+  /** Tira do grupo (saiu ou foi expulso); devolve o grupo como ficou (ou desfeito). */
   sair(quem: string): { grupo: GrupoDoMundo; desfeito: boolean } | null {
     // 17/12/2026. Um convite anterior à saída não pode recriar uma party com um líder offline.
     this.convites = this.convites.filter(c => c.de !== quem && c.para !== quem);
     const g = this.grupoDe(quem);
     if (!g) return null;
+    quem = g.membros.find(m => conta(m) === conta(quem)) ?? quem;
     g.membros = g.membros.filter((m) => m !== quem);
-    this.deQuem.delete(quem);
+    this.deQuem.delete(conta(quem));
     if (g.lider === quem) g.lider = g.membros[0] ?? '';
     if (g.membros.length === 0 || g.membros.length === 1 && !g.codigo) {
-      for (const m of g.membros) this.deQuem.delete(m);
+      for (const m of g.membros) this.deQuem.delete(conta(m));
       this.grupos.delete(g.id);
       return { grupo: g, desfeito: true };
     }

@@ -27,15 +27,16 @@ function avisoDoGrupo(c: CoordenadorDoMundo, g: GrupoDoMundo | null, observador:
   const membros: MembroVisto[] = (g?.membros ?? []).map((id) => {
     const p = c.perfil(id);
     const atual = c.situacaoParty(id, observador);
-    return { eu: id === observador, ...(p && { personagemId: p.personagemId }),
+    return { eu: id === observador, socialId: c.socialId(id), ...(p && { personagemId: p.personagemId }),
       nome: p?.nome ?? '?', classeId: p?.classeId ?? '', nivel: atual?.nivel ?? p?.nivel ?? 1,
       lugar: atual?.lugar ?? c.lugarDe(id), lider: g?.lider === id, ...(atual && { atual }) };
   });
-  return { tipo: 'grupo', id: g?.id ?? null, ...(g?.codigo && { codigo: g.codigo }), membros };
+  return { tipo: 'grupo', id: g?.id ?? null, ...(g?.nome && { nome: g.nome }), ...(g?.codigo && { codigo: g.codigo }), membros };
 }
 
 /** Avisa e marca a entidade de cada membro (e de quem saiu, sem grupo). */
 export function publicarGrupo(c: CoordenadorDoMundo, g: GrupoDoMundo | null, fora: readonly string[] = []): void {
+  if (g && !g.nome) g.nome = 'Companhia de ' + (c.perfil(g.lider)?.nome ?? 'aventureiros');
   for (const id of g?.membros ?? []) {
     c.definirGrupoDe(id, g?.id ?? null);
     c.entregarA(id, avisoDoGrupo(c, g, id));
@@ -73,6 +74,16 @@ export function atenderSocial(c: CoordenadorDoMundo, p: Social): void {
     c.entregarA(quem, avisoDoGrupo(c, c.grupos.grupoDe(quem) ?? null, quem));
   } else if (acao.op === 'visoes') {
     c.visoesParty(quem);
+  } else if (acao.op === 'nomear') {
+    const g = c.grupos.grupoDe(quem);
+    if (!g || g.lider !== quem) { c.entregarA(quem, recusa('nao_lider')); return; }
+    g.nome = acao.nome;
+    for (const r of c.acampados.values()) {
+      for (const a of [r.ficha.acampamento, ...r.ficha.acampamentos ?? []]) {
+        if (a?.compartilhado?.grupo === g.id) a.compartilhado.nomeParty = g.nome;
+      }
+    }
+    publicarGrupo(c, g);
   } else if (acao.op === 'criar_codigo') {
     const g = c.grupos.criarPorCodigo(quem, randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase());
     publicarGrupo(c, g);
