@@ -1897,7 +1897,7 @@
       "id": "pergaminho_retorno",
       "nome": "Pedra de retorno",
       "tipo": "chave",
-      "descricao": "No Mundo, use pela mochila (ou a tecla H) para voltar ao último save. Consome uma pedra; também pode pagar viagens pelo portal. A cada abertura dos portões, você ganha uma pedra. Também pode obtê-la de monstros ou com o alquimista.",
+      "descricao": "Use pela mochila ou pela tecla H para voltar à vila central, ao último save em cidade ou a um acampamento. No portal da cidade, a pedra só vale para a vila central e a última cidade salva. A cada abertura dos portões, você ganha uma pedra. Também pode obtê-la de monstros ou com o alquimista.",
       "icone": "pergaminho",
       "raridade": "incomum",
       "valorBase": 40,

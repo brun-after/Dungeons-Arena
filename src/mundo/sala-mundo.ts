@@ -5,7 +5,7 @@ import { atenderCaixa } from './acampamento-sala';
 import { ondeRenascer, type LugarDeRenascer } from './renascer';
 import { versaoDoConteudo, type MensagemCliente } from '../arena/protocolo';
 import type { RegistroDeAcampamentos } from './sala-de-acampamentos';
-import { SalaDePortais } from './sala-de-portais';
+import { PERGAMINHO_RETORNO, SalaDePortais } from './sala-de-portais';
 import { type EntradaDePersonagem, type OpcoesSala, type Sessao } from '../arena/sala';
 import { estadoPublico } from '../arena/estado-publico';
 import { celulaDeEntrada, colocarEm } from '../coop/sala-campanha';
@@ -37,7 +37,6 @@ import { reservaDoMercado } from './mercado';
 import { EncontrosDeMissao } from './encontros-de-missao';
 import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
-import { RetornosDaSala } from './retorno';
 import type { PortaisTemporarios } from './portais-temporarios';
 import { destinosDosPortais } from './destinos-portais';
 import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
@@ -55,7 +54,7 @@ import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type 
 import type { ExteriorGerado } from '../world/gerador-exterior';
 
 export const MODO_MUNDO = 'mundo';
-export const PERGAMINHO_RETORNO = 'pergaminho_retorno';
+export { PERGAMINHO_RETORNO };
 
 export type { RegistroDeAcampamentos } from './sala-de-acampamentos';
 
@@ -111,7 +110,6 @@ export class SalaMundo extends SalaDePortais {
   private readonly errantes: ErrantesDaRegiao;
   private readonly encontros = new EncontrosDeMissao();
   private readonly escoltas: EscoltasDaRegiao;
-  private readonly retornos = new RetornosDaSala();
   private semanaDaLoja = Number.NaN; // D-144: a semana do estoque aplicado à loja da dungeon
   /** Marco 54 (26/11/2026, D-207): no Mundo contínuo, as estruturas de todas as regiões (em coordenadas do atlas). */
   protected readonly regiaoDoAtlas: RegiaoDoMundo | null;
@@ -316,15 +314,20 @@ export class SalaMundo extends SalaDePortais {
         },
       });
     }
-    for (const { entidadeId, fim, destino } of this.retornos.conferir(this.estado, this.ctx)) {
+    for (const { entidadeId, fim: resultado, destino } of this.retornos.conferir(this.estado, this.ctx)) {
       const s = this.sessaoDaEntidade(entidadeId);
       const p = this.presencas.get(entidadeId);
       const e = buscarEntidade(this.estado, entidadeId);
       if (!s || !p || !e) continue;
+      // A barraca pode expirar ou deixar de ser compartilhada durante a conjuração.
+      const acampando = resultado === 'concluido' && (destino?.startsWith('acampamento:') || destino?.startsWith('barraca:'));
+      const ponto = acampando ? this.acampamentosDeRetorno(p).find(a => a.destino === destino) : undefined;
+      const fim = acampando && !ponto ? 'cancelado' : resultado;
       this.avisar(s, { tipo: 'retorno', fim });
       if (fim !== 'concluido') this.dar(e, PERGAMINHO_RETORNO);
       p.ficha = fichaAtualizada(p.ficha, e);
-      if (fim === 'concluido') this.chegarPeloPortal(s, p, destino ?? p.ficha.vilaSalva);
+      if (ponto) this.irAoAcampamento(s, e, p, ponto);
+      else if (fim === 'concluido') this.chegarPeloPortal(s, p, destino ?? p.ficha.vilaSalva);
       else if (fim === 'desviado') {
         const destino = lugarAoAcaso(this.reino, this.regiaoAtual(e)?.id ?? p.ficha.vilaSalva, `${p.identidade}:${this.estado.tick}`);
         if (destino) this.trocar(s, p, `regiao:${destino.regiao.id}`, destino.chegada, null);
@@ -355,7 +358,6 @@ export class SalaMundo extends SalaDePortais {
     if (motivo) this.avisar(s, { tipo: 'recusa', motivo });
   }
 
-  /** O portal: a vila descoberta, pagando ouro na pedra (com recarga) ou gastando o pergaminho de retorno onde for. */
   private viajar(s: Sessao, destino: string, pagamento: 'ouro' | 'pergaminho'): MotivoDoMundo | null {
     const e = buscarEntidade(this.estado, s.entidadeId);
     const p = this.presencas.get(s.entidadeId);
@@ -363,12 +365,8 @@ export class SalaMundo extends SalaDePortais {
     if (!e || !p || !bolsa || !vivo(e)) return null;
     if (this.despedidos.has(s.sessaoId) || this.pendencias.some(x => x.tipo === 'trocar' && x.sessaoId === s.sessaoId)) return null;
     if (pagamento === 'pergaminho' && destino === 'ultima_vila_salva') destino = p.ficha.vilaSalva;
-    const interior = this.entradaDoDestino(destino);
-    const alvo = interior?.regiao ?? this.reino.regioes.find(r => r.id === destino);
-    if (!alvo) return 'destino_invalido';
-    if (!interior && this.regiaoDe(e)?.id === alvo.id && pagamento !== 'pergaminho') return 'mesmo_lugar';
-    const agora = this.opcoesMundo.agora();
     if (pagamento === 'pergaminho') {
+      if (!this.cidadeDeRetorno(p, destino) && !this.acampamentosDeRetorno(p).some(a => a.destino === destino)) return 'destino_invalido';
       const i = bolsa.mochila.findIndex((m) => m.itemId === PERGAMINHO_RETORNO);
       const m = bolsa.mochila[i];
       if (!m || m.qtd <= 0) return 'sem_item';
@@ -381,6 +379,11 @@ export class SalaMundo extends SalaDePortais {
       this.avisar(s, { tipo: 'retorno', fim: null });
       return null;
     } else {
+      const interior = this.entradaDoDestino(destino);
+      const alvo = interior?.regiao ?? this.reino.regioes.find(r => r.id === destino);
+      if (!alvo) return 'destino_invalido';
+      if (!interior && this.regiaoDe(e)?.id === alvo.id) return 'mesmo_lugar';
+      const agora = this.opcoesMundo.agora();
       if (!this.pertoDe(e, 'pedra_portal')) return 'destino_invalido';
       if (agora < p.ficha.portalLivreEm) return 'portal_em_recarga';
       const custo = this.custoDoPortal(alvo, e);
@@ -391,21 +394,6 @@ export class SalaMundo extends SalaDePortais {
     p.ficha = fichaAtualizada(p.ficha, e);
     this.chegarPeloPortal(s, p, destino);
     return null;
-  }
-
-  private entradaDoDestino(destino: string) {
-    const [tipo, id] = destino.split(':');
-    if (!id || (tipo !== 'masmorra' && tipo !== 'covil')) return null;
-    const entrada = estruturaDoDestino(this.reino, id);
-    return entrada && destino === entrada.estrutura.destino.tipo + ':' + entrada.estrutura.destino.id ? entrada : null;
-  }
-
-  private chegarPeloPortal(s: Sessao, p: Presenca, destino: string): void {
-    const entrada = this.entradaDoDestino(destino);
-    if (entrada) {
-      descobrir(p.ficha, destino);
-      this.trocar(s, p, destino, null, instanciaDaEntrada(entrada.estrutura, p, this.estado.tick));
-    } else this.trocar(s, p, 'regiao:' + destino, null, null);
   }
 
   private nomeDoLugar(): string {
@@ -473,6 +461,7 @@ export class SalaMundo extends SalaDePortais {
       this.avisar(s, { tipo: 'salvo', vila: regiao.id });
     } else if (tipo === 'pedra_portal') {
       const destinos = destinosDosPortais(this.reino, regiao?.id, p.ficha.descobertas, this.ctx.modo.vilasFechadas ?? [], r => this.custoDoPortal(r, e));
+      for (const d of destinos) if (this.cidadeDeRetorno(p, d.regiao)) d.aceitaPedra = true;
       const temPergaminho = e.bolsa?.mochila.some((m) => m.itemId === PERGAMINHO_RETORNO) ?? false;
       this.avisar(s, { tipo: 'portais', destinos, livreEm: p.ficha.portalLivreEm, temPergaminho });
     } else if (tipo === 'porta_estrutura' && regiao) {
@@ -621,6 +610,7 @@ export class SalaMundo extends SalaDePortais {
       case 'acampar':
       case 'manter':
       case 'fila': case 'acampamento': case 'remessa': case 'entregador': this.acaoDeAcampamento(s, e, p, b, acao); break;
+      case 'destinosRetorno': this.informarRetornos(s, e, p); break;
       case 'acampamentos': this.painelDeAcampamentos(s, e, p, acao); break; // D-218
       case 'missao':
         if (b && atenderMissao(b, acao)) {

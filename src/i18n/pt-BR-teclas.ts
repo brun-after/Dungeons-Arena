@@ -48,7 +48,7 @@ export const textosTeclas = {
   'acaoTecla.diario': 'Diário e Monstruário',
   'acaoTecla.pocoes': 'Alquimia · Poções',
   'acaoTecla.portal': 'Portal temporário (Mundo)',
-  'acaoTecla.retorno': 'Pedra de retorno à vila (Mundo)',
+  'acaoTecla.retorno': 'Pedra de retorno (Mundo)',
   'acaoTecla.dispensar': 'Dispensar as invocações',
   'acaoTecla.centralizar': 'Centralizar a câmera',
   'acaoTecla.pausar': 'Limpar o alvo e pausar',

@@ -196,6 +196,46 @@ describe('sala do Mundo', () => {
     expect(j.efeitos.some((x) => x.tipo === 'tregua')).toBe(true);
   });
 
+  it('a pedra só paga a central e a última cidade salva no portal', () => {
+    const s = sala('regiao:vila_do_centro');
+    const f = ficha();
+    f.vilaSalva = 'encosta_do_leste';
+    const c = entrar(s, 'retorno-cidade', f);
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    guardarItem(bolsa, obter(CONTEUDO.itens.get('pergaminho_retorno'), 'pedra'), 1, BALANCE_PADRAO.inventario);
+    interagirCom(s, c, 'pedra_portal');
+    const portal = c.avisos().find(a => a.tipo === 'portais');
+    expect(portal?.destinos.filter(d => d.aceitaPedra).map(d => d.regiao)).toEqual(['encosta_do_leste']);
+    c.enviar({ t: 'acaoMundo', acao: { a: 'destinosRetorno' } });
+    expect(c.avisos()).toContainEqual({ tipo: 'destinosRetorno', central: REINO.inicio, salva: f.vilaSalva, acampamentos: [] });
+    for (const destino of ['campos_do_oeste', 'masmorra:toca_dos_goblins', 'acampamento:campos_do_oeste']) {
+      c.enviar({ t: 'viajar', destino, pagamento: 'pergaminho' });
+      expect(c.avisos().at(-1)).toEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
+    }
+    expect(bolsa.mochila.find(m => m.itemId === 'pergaminho_retorno')?.qtd).toBe(1);
+    c.enviar({ t: 'viajar', destino: f.vilaSalva, pagamento: 'pergaminho' });
+    rodar(s, Math.ceil(BALANCE_PADRAO.mundo.retorno.conjuracaoMs / DT_MS) + 2);
+    expect(s.retirarPendencias().find(x => x.tipo === 'trocar')?.destino).toBe('regiao:encosta_do_leste');
+  });
+
+  it('a pedra leva à posição do acampamento sem cobrar fragmentos nem ouro', () => {
+    const s = sala('regiao:vila_do_centro');
+    const f = ficha();
+    f.acampamento = { regiao: 'campos_do_oeste', x: 30, y: 32, ateMs: relogio + 3600000, acesoAteMs: 0, caixa: { itens: [], ouro: 0 } };
+    const c = entrar(s, 'retorno-barraca', f);
+    const bolsa = obter(c.e().bolsa, 'bolsa');
+    const ouro = bolsa.ouro;
+    guardarItem(bolsa, obter(CONTEUDO.itens.get('pergaminho_retorno'), 'pedra'), 1, BALANCE_PADRAO.inventario);
+    c.enviar({ t: 'acaoMundo', acao: { a: 'destinosRetorno' } });
+    const destino = 'acampamento:campos_do_oeste';
+    expect(c.avisos().at(-1)).toMatchObject({ tipo: 'destinosRetorno', acampamentos: [{ destino }] });
+    c.enviar({ t: 'viajar', destino, pagamento: 'pergaminho' });
+    expect(bolsa.mochila.some(m => m.itemId === 'pergaminho_retorno')).toBe(false);
+    rodar(s, Math.ceil(BALANCE_PADRAO.mundo.retorno.conjuracaoMs / DT_MS) + 2);
+    expect(s.retirarPendencias().find(x => x.tipo === 'trocar')).toMatchObject({ destino: 'regiao:campos_do_oeste', chegada: { x: 30, y: 32 } });
+    expect(bolsa.ouro).toBe(ouro);
+  });
+
   it('o portal pago leva à vila descoberta, cobra ouro e arma a recarga', () => {
     const s = sala('regiao:vila_do_centro');
     const f = ficha();
@@ -205,6 +245,8 @@ describe('sala do Mundo', () => {
     bolsa.ouro = 500;
     interagirCom(s, c, 'pedra_portal');
     expect(c.avisos().find(a => a.tipo === 'portais')?.destinos.some(d => d.regiao === 'encosta_do_leste')).toBe(true);
+    c.enviar({ t: 'viajar', destino: 'encosta_do_leste', pagamento: 'pergaminho' });
+    expect(c.avisos().at(-1)).toEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
     c.enviar({ t: 'viajar', destino: 'regiao_inexistente', pagamento: 'ouro' });
     expect(c.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
     c.enviar({ t: 'viajar', destino: 'encosta_do_leste', pagamento: 'ouro' });

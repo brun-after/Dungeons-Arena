@@ -28,6 +28,7 @@ export type AcaoDoMundo =
   | AcaoDesafio
   | { a: 'acampar' }
   /** 06/12/2026 (D-218): o painel Acampamentos (a saúde e o ataque de cada um) e a ida a um deles por fragmentos. */
+  | { a: 'destinosRetorno' }
   | { a: 'acampamentos'; op: 'ver' }
   | { a: 'acampamentos'; op: 'ir'; regiao: string; party?: true }
   /** 14/12/2026: `qtd` inscreve vários selos (ou reforços) de uma vez; o material sai da mochila e depois do baú. */
@@ -117,6 +118,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
   switch (v.a) {
     case 'vinculos': return lerVinculos(v);
     case 'desafio': return lerDesafio(v);
+    case 'destinosRetorno': return { a: 'destinosRetorno' };
     case 'acampar': return { a: 'acampar' };
     case 'acampamentos':
       if (v.op === 'ver') return { a: 'acampamentos', op: 'ver' };
