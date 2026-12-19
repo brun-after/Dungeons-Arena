@@ -21,14 +21,15 @@ import type { ItemDaRemessa } from './acoes';
 
 export const taxaDaRemessa = (quantidade: number): number => 100 + 10 * quantidade;
 
-export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaRemessa[]): MotivoDoMundo | null {
+export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaRemessa[], ouroBau = 0, ouroMochila = 0): MotivoDoMundo | null {
   const { ficha, ctx, bolsa, a } = p;
   const bau = p.compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   const banco = { ouro: ficha.banco.ouro, itens: ficha.banco.itens.map(i => ({ ...i })) };
   const selecionadas = new Set<ItemNaMochila>();
   const doBau: ItemNaMochila[] = [];
   let quantidade = 0;
-  if (!itens.length) return 'sem_item';
+  if (!Number.isSafeInteger(ouroBau) || ouroBau < 0 || !Number.isSafeInteger(ouroMochila) || ouroMochila < 0) return 'sem_ouro';
+  if (!itens.length && !ouroBau && !ouroMochila) return 'sem_item';
   for (const pedido of itens) {
     const lista = pedido.origem === 'bau' ? bau.itens : bolsa.mochila;
     const pilha = lista.find(i => i.invId === pedido.invId);
@@ -40,8 +41,11 @@ export function enviarRemessa(p: EnvioPeloEntregador, itens: readonly ItemDaReme
     if (pedido.origem === 'bau') doBau.push(pilha);
   }
   const taxa = taxaDaRemessa(quantidade);
-  if (bolsa.ouro < taxa) return 'sem_ouro';
-  bolsa.ouro -= taxa;
+  const credito = ficha.banco.ouro + ouroBau + ouroMochila;
+  if (bau.ouro < ouroBau || bolsa.ouro < taxa + ouroMochila || !Number.isSafeInteger(credito)) return 'sem_ouro';
+  bau.ouro -= ouroBau;
+  bolsa.ouro -= taxa + ouroMochila;
+  ficha.banco.ouro = credito;
   ficha.banco.itens = banco.itens;
   bau.itens = bau.itens.filter(i => !selecionadas.has(i));
   bolsa.mochila = bolsa.mochila.filter(i => !selecionadas.has(i));

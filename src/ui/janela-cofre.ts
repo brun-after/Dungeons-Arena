@@ -35,6 +35,8 @@ export interface EstadoDoCofre {
   escolhido: { lado: Lado; invId: string } | null;
   entrega: Set<string> | null;
   paga?: boolean;
+  ouroBau?: string;
+  ouroMochila?: string;
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto?: string): HTMLElementTagNameMap[K] => {
@@ -135,7 +137,8 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
 
   const bau = coluna('bau', t(a.caixa ? 'mundo.cofre.caixa' : 'mundo.cofre.banco'), a.itens, a.slots);
   const sua = coluna('mochila', t('mundo.cofre.mochila'), mochila, capacidade);
-  if (!a.gestao) {
+  const remessa = entrega && estado.paga;
+  if (!a.gestao && !remessa) {
     const valor = campoNumero(t('mundo.banco.valor'), Math.min(100, Math.max(1, o.ouro())), 1, 100_000_000);
     const ouroBanco = el('div', 'ouro-troca');
     ouroBanco.append(
@@ -160,13 +163,49 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
     const taxa = taxaDaRemessa(qtd);
     const barra = el('div', 'barra-cofre barra-entrega');
     const fechar = () => { estado.entrega = null; estado.paga = false; redesenhar(); };
-    barra.append(el('span', 'nome-cofre', qtd ? `${qtd} item(ns) · ${taxa} de ouro` : 'Marque as pilhas do baú e da mochila. Taxa de 100 de ouro + 10 por unidade.'),
-      botao('Confirmar envio', () => { o.enviar({ a: 'remessa', itens }); fechar(); }, !qtd || o.ouro() < taxa, 'botao-menu'),
-      botao('Cancelar', fechar, false, 'botao-cabecalho'));
+    const resumo = el('span', 'nome-cofre');
+    const campoOuro = (col: HTMLElement, saldo: number, origem: 'ouroBau' | 'ouroMochila') => {
+      const linha = el('div', 'ouro-troca');
+      const label = el('label', 'campo-mundo', origem === 'ouroBau' ? 'Enviar do baú' : 'Enviar da mochila');
+      const input = el('input', '');
+      input.type = 'number';
+      input.min = '0';
+      input.max = String(Math.min(saldo, 100_000_000));
+      input.placeholder = '0';
+      input.value = estado[origem] ?? '';
+      input.addEventListener('input', () => {
+        estado[origem] = input.value;
+        atualizar();
+      });
+      label.append(input);
+      linha.append(el('span', 'saldo-troca', `Saldo: ${saldo} de ouro`), label);
+      col.append(linha);
+      return input;
+    };
+    const doBau = campoOuro(bau, a.ouro, 'ouroBau');
+    const daMochila = campoOuro(sua, o.ouro(), 'ouroMochila');
+    const confirmar = botao('Confirmar envio', () => {
+      atualizar();
+      if (confirmar.disabled) return;
+      o.enviar({ a: 'remessa', itens, ouroBau: Number(doBau.value), ouroMochila: Number(daMochila.value) });
+      fechar();
+    });
+    function atualizar() {
+      const ouro = Number(doBau.value) + Number(daMochila.value);
+      const invalido = !doBau.validity.valid || !daMochila.validity.valid;
+      const falta = Number(daMochila.value) + taxa > o.ouro();
+      confirmar.disabled = invalido || falta || (!qtd && !ouro);
+      resumo.textContent = invalido ? 'Confira os valores de ouro e os saldos disponíveis.'
+        : falta ? `Reserve ${taxa} de ouro na mochila para a taxa.`
+        : `${qtd} item(ns) e ${ouro} de ouro · Taxa na mochila: ${taxa} (100 + 10 por item)`;
+    }
+    atualizar();
+    barra.append(resumo, confirmar, botao('Cancelar', fechar, false, 'botao-cabecalho'));
     corpo.append(grade, barra);
   } else if (entrega) corpo.append(grade, barraDaEntrega(entrega, a, o, redesenhar, () => { estado.entrega = null; }));
   else corpo.append(grade, barraDoEscolhido(escolhido, estado.escolhido?.lado, nome, itemDe, mover));
   if (a.caixa && !entrega) corpo.append(botao('Enviar ao banco', () => {
+    estado.ouroBau = estado.ouroMochila = '';
     estado.paga = true;
     estado.entrega = new Set();
     estado.escolhido = null;
