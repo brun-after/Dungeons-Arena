@@ -715,10 +715,7 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...b,
     atributosBase: { ...b.atributosBase },
     ...(b.xpPorFase ? { xpPorFase: Object.fromEntries(Object.entries(b.xpPorFase).map(([id, r]) => [id, { ...r }])) } : {}),
-    equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Record<
-      Slot,
-      ItemNaMochila | null
-    >,
+    equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Bolsa['equipamento'],
     mochila: b.mochila.map((i) => ({ ...i })),
     conhecidas: b.conhecidas.map((c) => ({ ...c, caminhos: [...c.caminhos] })),
     barra: [...b.barra],

@@ -75,12 +75,14 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
       return nomeDoEfeito(e.tipo) + pct;
     }))];
     const campo = info.campos[0];
+    const circulo = info.circulos[0];
     const chao = campo ? (h.id === 'campo_fogo' ? 'Brasas' : campo.tipo === 'cura' ? 'Cura' : campo.tipo === 'veneno' ? 'Poça tóxica' : 'Área ativa') + ' · ' + segundos((campo.ateTick - estado.tick) * DT_MS) + ' s'
-      : estado.solos?.length ? 'Área ativa' : 'Sem área persistente';
+       : circulo ? h.nome + ' · ' + segundos((circulo.ateTick - estado.tick) * DT_MS) + ' s'
+      : info.solos.length ? h.nome + ' · Área ativa' : estado.armadilhas.length ? 'Armadilha' : 'Sem área persistente';
     atualizar(terreno, 'No terreno · ' + chao);
     const dano = alvoAtual.hpMax - alvoAtual.hp;
-    atualizar(alvo, (info.emSi ? 'Em quem lança' : 'No espantalho') + ' · ' + (efeitos.join(' · ') || (info.impacto ? dano > 0 && !info.emSi ? 'Atingido' : 'Sem efeito contínuo' : 'Aguardando o golpe')));
-    const fase = info.recusada ? 'Este golpe exige uma condição especial de combate.' : info.acabou ? 'Fim da demonstração' : info.impacto || campo ? 'Depois do impacto' : tempo < 400 ? 'Preparação' : 'Lançamento';
+    atualizar(alvo, (info.emSi ? 'Em quem lança' : 'No espantalho') + ' · ' + (efeitos.join(' · ') || (info.impacto ? dano > 0 && !info.emSi ? 'Atingido' : 'Sem efeito contínuo' : info.emArea || info.acabou ? 'Sem efeito contínuo' : 'Aguardando o golpe')));
+    const fase = info.recusada ? 'Este golpe exige uma condição especial de combate.' : info.acabou ? 'Fim da demonstração' : info.impacto ? 'Depois do impacto' : info.emArea ? 'Área ativa' : tempo < 400 ? 'Preparação' : 'Lançamento';
     atualizar(etapa, fase);
     if (info.acabou) {
       parar();
@@ -125,6 +127,7 @@ export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
     pausa.disabled = repetir.disabled = true;
     repetir.textContent = 'Repetir';
     nome.textContent = etapa.textContent = alvo.textContent = terreno.textContent = '';
+    modal.dialogo.dataset.texto = document.querySelector<HTMLElement>('dialog.mochila[open]')?.dataset.texto ?? '0';
     modal.abrir();
     document.addEventListener('visibilitychange', visibilidade);
     try {

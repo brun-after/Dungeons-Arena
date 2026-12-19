@@ -9,6 +9,7 @@ import { criarPalco } from '../../render/stage';
 import { prepararAmbiente } from '../../render/cena3d/ambiente3d';
 import { AtlasDePersonagens } from '../../render/personagens-3d';
 import { CamadaEntidades, prepararPersonagens } from '../../render/sprites';
+import { CamadaFluxo } from '../../render/fluxo';
 import { CamadaTelegrafia } from '../../render/telegrafia';
 import { SistemaParticulas } from '../../render/particulas';
 import { DiretorVfx } from '../../render/vfx/diretor';
@@ -64,6 +65,9 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
     const habilidades = (chave: string) => resolverHabilidade(ctx, chave);
     const entrega = new EntregaNaTela({ vooNoGrimorio: true, chao: palco.marcas, ar: palco.efeitos, particulas, habilidades, reduzido, projecao, no3d: () => true });
     const avisos = new CamadaTelegrafia(palco.marcas, palco.voo, projecao, () => true, particulas, true);
+    const fluxo = new CamadaFluxo(palco.chao, () => particulas.limite > 0, undefined, undefined,
+      { camada: palco.entidades, projecao }, habilidades);
+    soltar.push(() => { fluxo.destruir(); });
     const idLocal = 'autor';
     const sprites = new CamadaEntidades(palco.entidades, {
       idLocal, rotulos: palco.rotulos, personagens, vivos: tres.cena.vivos, placas: tres.cena.placas,
@@ -84,6 +88,7 @@ export async function criarSala(host: HTMLElement, origem: ContextoSimulacao, op
       const posicao = (e: typeof g.autor) => diretor.ponto(e.id, { x: e.px, y: e.py });
       efeitos.quadro(g.estado, agora, posicao);
       entrega.quadro(g.estado, agora, posicao, () => true);
+      fluxo.desenhar(g.estado, idLocal, reduzido(), posicao);
       avisos.desenhar(g.estado, ctx, idLocal, 1);
       particulas.atualizar(dt);
       camera.aplicar(palco.mundo);

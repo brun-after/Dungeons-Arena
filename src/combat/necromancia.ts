@@ -33,7 +33,7 @@ function lugarPerto(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade):
 }
 
 /** Todos os mortos têm o mesmo orçamento de atributos. Chefes só emprestam a aparência. */
-function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, tipo: 'servo' | 'reanimado' | 'eco', fonte: Entidade | null, saida: EventoSimulacao[], duracaoMs?: number): boolean {
+export function erguer(estado: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, tipo: 'servo' | 'reanimado' | 'eco', fonte: Entidade | null, saida: EventoSimulacao[], duracaoMs?: number): boolean {
   const r = ctx.balance.necromancia;
   const meus = estado.entidades.filter((e) => vivo(e) && e.invocacao?.donoId === dono.id);
   const temServo = meus.some((e) => e.invocacao?.necromancia === 'servo');

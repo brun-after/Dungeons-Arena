@@ -22,6 +22,7 @@ test('Monstruário mostra as técnicas de Filo e o general só após derrotar a 
   await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({
     name: 'monstruario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(salvo)),
   });
+  await expect(page.locator('[data-slot="2"]').getByRole('button', { name: 'Exportar' })).toBeVisible();
   await page.goto('./?jogo=campanha&slot=2&diag=1');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
@@ -107,6 +108,7 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({
     name: 'personagem-progressao.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(salvo)),
   });
+  await expect(page.locator('[data-slot="2"]').getByRole('button', { name: 'Exportar' })).toBeVisible();
   await page.goto('./?jogo=campanha&slot=2&diag=1');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
@@ -148,6 +150,7 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await page.locator('[data-slot="3"] input[type="file"]').setInputFiles({
     name: 'estudo-curto.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(final)),
   });
+  await expect(page.locator('[data-slot="3"]').getByRole('button', { name: 'Exportar' })).toBeVisible();
   await page.goto('./?jogo=campanha&slot=3&diag=1');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');

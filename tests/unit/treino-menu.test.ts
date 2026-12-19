@@ -67,6 +67,14 @@ describe('Monstruário por personagem', () => {
 });
 
 describe('Demonstração isolada', () => {
+  it('prepara o servo para as lanças e mantém o círculo visível após a inscrição', () => {
+    const jogador = mago();
+    const lancas = prepararGolpe(sala, { jogador, id: 'dizimo_vital' });
+    expect(lancas.avancar(3200, () => {})).toMatchObject({ recusada: false, impacto: true, emSi: false });
+    const circulo = prepararGolpe(sala, { jogador, id: 'circulo_natureza' });
+    expect(circulo.avancar(3600, () => {})).toMatchObject({ emArea: true, acabou: false });
+  });
+
   it.each(['campo_fogo', 'orbe_instavel', 'lanca_de_gelo', 'bola_de_fogo', 'campo_veneno', 'cuspe_de_gosma', 'golpe_viscoso'])('executa %s e devolve o terreno ao estado inicial', id => {
     const jogador = mago();
     const antes = JSON.stringify(jogador);
