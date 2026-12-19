@@ -22,7 +22,9 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
     c.translate(x, y);
     c.rotate(angulo * Math.PI / 180);
     c.globalAlpha = opacidade;
-    c.globalCompositeOperation = 'screen';
+    // Ao repetir projéteis, não some o fundo de cada recorte ao anterior.
+    c.globalCompositeOperation = p.gesto === 'queda' || p.gesto === 'leque' || p.gesto === 'anel' || p.gesto === 'par'
+      ? 'lighten' : 'screen';
     // A margem de meio pixel impede que a interpolação amostre a gravura vizinha.
     c.drawImage(atlas, (i % 11) * n + .5, Math.floor(i / 11) * n + .5, n - 1, n - 1, -w / 2, -h / 2, w, h);
     c.restore();
@@ -49,9 +51,81 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
     c.fillRect(x, y, lado, lado);
     c.restore();
   };
+  // O plano do chão fica separado do efeito vertical até na miniatura de 64 px.
+  const sigilo = () => {
+    c.save();
+    c.translate(50, 76);
+    c.scale(1, .39);
+    const ouro = c.createLinearGradient(-40, -28, 40, 28);
+    ouro.addColorStop(0, '#997346');
+    ouro.addColorStop(.3, '#ffebb6');
+    ouro.addColorStop(.58, '#b98e53');
+    ouro.addColorStop(.88, '#ffe3ad');
+    ouro.addColorStop(1, '#a47a42');
+    c.strokeStyle = ouro;
+    for (const raio of [45, 35, 16]) {
+      c.lineWidth = raio === 45 ? 3.6 : 2.6;
+      c.beginPath();
+      c.arc(0, 0, raio, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.beginPath();
+    for (let i = 0; i < 24; i++) {
+      c.rotate(Math.PI / 12);
+      c.moveTo(0, i % 3 === 0 ? 26 : 37);
+      c.lineTo(0, 42);
+    }
+    c.stroke();
+    c.restore();
+  };
   const moldura = p.eco === 'selo' || p.eco === 'guarda';
   const rastro = p.rastro ?? p.base;
   switch (p.gesto) {
+    case 'toque':
+      camada(p.base, 34, 61, 65, 74, 24);
+      sombra(59, 35, 38, 28);
+      camada(rastro, 66, 33, 70);
+      tingir(p.tinta, 32, 0, 68);
+      break;
+    case 'sigilo': {
+      sigilo();
+      if (p.rastro) camada(rastro, 50, 58, 81, 60, 0, .52);
+      // A descarga converge para o centro da elipse. O feixe parte da ponta oposta.
+      const angulo = p.base === 'raio' || p.base === 'arpao' ? -43 : p.base === 'feixe' ? 135 : 0;
+      const lado = angulo ? 62 : 74;
+      camada(p.base, 50, 39, lado, lado, angulo);
+      tingir(p.tinta);
+      break;
+    }
+    case 'leque':
+      for (const lado of [-1, 1]) camada(p.base, 50 + lado * 28, 49, 49, 58, lado * 32 - 42);
+      sombra(50, 44, 24, 42);
+      camada(p.base, 50, 44, 62, 64, -42);
+      tingir(p.tinta);
+      break;
+    case 'queda': {
+      const angulo = p.base === 'espada' || p.base === 'bola' ? 169 : p.base === 'gosma' ? 23 : -13;
+      camada(p.base, 24, 39, 43, 51, angulo, .84);
+      camada(p.base, 77, 62, 44, 52, angulo, .84);
+      sombra(50, 50, 22, 37);
+      camada(p.base, 50, 50, 59, 73, angulo);
+      tingir(p.tinta);
+      break;
+    }
+    case 'anel':
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3;
+        camada(p.base, 50 + Math.sin(a) * 29, 50 - Math.cos(a) * 29, 34, 40, i * 60 - 12);
+      }
+      sombra(50, 50, 20, 20);
+      tingir(p.tinta);
+      break;
+    case 'par':
+      camada(p.base, 34, 42, 62, 68, -16);
+      sombra(66, 58, 32, 37);
+      camada(p.base, 66, 58, 62, 68, 16);
+      tingir(p.tinta);
+      break;
     case 'dardo':
       camada(rastro, moldura ? 57 : 63, moldura ? 31 : 35, moldura ? 65 : 79);
       tingir(p.tinta);
@@ -73,10 +147,10 @@ export function pintarGravura(atlas: HTMLImageElement, p: Plano, circular: boole
       camada(p.base,50,50,77,88);
       break;
     case 'terreno':
-      camada(rastro,52,26,50,61,-35);
+      camada(rastro,57,32,81,74,-25);
       tingir(p.tinta);
-      sombra(50,50,37,23);
-      camada(p.base,50,45,70);
+      sombra(45,63,35,29);
+      camada(p.base,45,61,68);
       break;
     case 'coroa':
       for (let i = 0; i < 6; i++) {
