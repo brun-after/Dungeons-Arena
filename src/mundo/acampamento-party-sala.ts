@@ -184,18 +184,23 @@ function membroPeloNome(sala: SalaDaParty, host: JogadorNaSala, nome: string): J
 /** O dono libera ou tira o acesso de um membro (a barraca vem e vai junto). */
 export function mudarAcesso(sala: SalaDaParty, host: JogadorNaSala, a: AcampamentoDaFicha, nome: string, nivel: NivelDeAcesso, chave?: string): MotivoDoMundo | null {
   const c = a.compartilhado;
+  const alterar = (grupo: string, membro: { chave: string; nome: string }) => {
+    const id = c?.contas?.[membro.chave];
+    const chaves = id ? Object.keys(c?.contas ?? {}).filter(k => c?.contas?.[k] === id) : [membro.chave];
+    for (const k of chaves) definirAcesso(a, grupo, { chave: host.chave, nome: host.e.nome }, { chave: k, nome: membro.nome }, nivel);
+  };
   const m = sala.jogadores().find(j => j.chave !== host.chave && !!host.e.grupo && host.e.grupo === j.e.grupo &&
     j.e.nome === nome && (!chave || chave === j.chave || (c?.contas?.[chave] && c.contas[chave] === sala.social?.(j.chave))));
   if (!m || !host.e.grupo) {
     if (nivel !== 'nenhum' || !c || !chave || !c.contas?.[chave] || !c.barracas?.some(b => b.dono === chave && b.nome === nome)) return 'nao_encontrado';
-    definirAcesso(a, c.grupo, { chave: host.chave, nome: host.e.nome }, { chave, nome }, nivel);
+    alterar(c.grupo, { chave, nome });
     sala.arrumarBarracas(host.chave, a);
     return null;
   }
   const conta = sala.social?.(m.chave);
   const vaga = conta && Object.keys(c?.contas ?? {}).find(k => c?.contas?.[k] === conta);
   const membro = { chave: vaga || m.chave, nome: m.e.nome };
-  definirAcesso(a, host.e.grupo, { chave: host.chave, nome: host.e.nome }, membro, nivel);
+  alterar(host.e.grupo, membro);
   const atual = a.compartilhado;
   if (atual && nivel !== 'nenhum') {
     atual.nomeParty = sala.nomeParty?.(host.chave) ?? 'Companhia de ' + host.e.nome;
@@ -238,11 +243,13 @@ export function aceitarMescla(sala: SalaDaParty, convidado: JogadorNaSala, nome:
   const c = garantirCompartilhado(a, grupo);
   c.nomeParty = sala.nomeParty?.(host.chave) ?? 'Companhia de ' + host.e.nome;
   const conta = sala.social?.(convidado.chave);
-  if (conta) (c.contas ??= {})[convidado.chave] = conta;
+  // A mescla pertence ao personagem. A vaga e a permissão são únicas para a conta.
+  const vaga = (conta && Object.keys(c.contas ?? {}).find(k => c.contas?.[k] === conta)) || convidado.chave;
+  if (conta) (c.contas ??= {})[vaga] = conta;
   c.mesclados = [...new Set([...(c.mesclados ?? []), convidado.chave])];
-  if (nivelDe(a, convidado.chave) === 'nenhum') (c.acessos ??= {})[convidado.chave] = 'bau';
+  if (nivelDe(a, vaga) === 'nenhum') (c.acessos ??= {})[vaga] = 'bau';
   garantirBarraca(c, host.chave, host.e.nome);
-  garantirBarraca(c, convidado.chave, convidado.e.nome);
+  garantirBarraca(c, vaga, convidado.e.nome);
   convidado.ficha.barraca = pontoDaBarraca(a, host.chave, grupo);
   sala.arrumarBarracas(host.chave, a);
   sala.avisarAcampamentos(convidado.chave);

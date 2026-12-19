@@ -103,6 +103,35 @@ describe('acampamento da party', () => {
     expect(doAcampamento('barraca_acampamento', 'personagem-lia')).toHaveLength(1);
   });
 
+  it('mesclar com outro personagem reutiliza a vaga e a revogação vale para toda a conta', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    entrar('u2#1', 'Sol', 'personagem-sol');
+    acampar(dona, 0);
+    s.definirGrupo('u1#1', 'g');
+    s.definirGrupo('u2#1', 'g');
+    const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    dona.interagir(totem);
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'gestao', nome: 'Sol' });
+    s.definirGrupo('u2#1', null);
+    const alt = entrar('u2#2', 'Lua', 'personagem-lua');
+    acampar(alt, 1);
+    s.definirGrupo('u2#2', 'g');
+    dona.acao({ a: 'acampamento', op: 'mesclar', nome: 'Lua' });
+    alt.acao({ a: 'acampamento', op: 'aceitarMescla', nome: 'Lia' });
+    expect(alt.f.acampamento?.mesclado?.dono).toBe('personagem-lia');
+    const c = obter(dona.f.acampamento?.compartilhado, 'compartilhado');
+    expect(c.acessos).toEqual({ 'personagem-sol': 'gestao' });
+    expect(c.barracas).toHaveLength(2);
+    // Mesmo uma segunda permissão antiga deve ser removida quando o membro estiver ausente.
+    (c.contas ??= {})['personagem-lua'] = obter(c.contas?.['personagem-sol'], 'conta');
+    (c.acessos ??= {})['personagem-lua'] = 'bau';
+    s.definirGrupo('u2#2', null);
+    dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Sol', chave: 'personagem-sol' });
+    expect(c.acessos).toEqual({});
+    expect(c.contas).toEqual({});
+  });
+
   it('a gestão liberada abre o totem, e a manutenção usa o baú da party', () => {
     const { s, entrar, acampar, doAcampamento } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona'), membro = entrar('u2', 'Membro', 'pers-membro');

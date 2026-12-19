@@ -1,6 +1,7 @@
 // 14/12/2026 (D-229): onde nasce quem entra no Mundo contínuo: a escolha da tela (a cidade do centro, a vila salva ou
 // um acampamento) e o padrão quando a vila salva está de portões fechados.
 
+import { ondeRenascer } from '../../src/mundo/renascer';
 import { describe, expect, it } from 'vitest';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { modoPorId } from '../../src/core/conteudo';
@@ -63,6 +64,12 @@ describe('nascer no Mundo', () => {
     expect(s.chegadaInicial(f, 'acampamento:' + a.regiao, host)).toEqual(s.chegadaNoAtlas(a.regiao, a));
     expect(s.chegadaInicial(f, 'party', host)).toEqual(s.chegadaNoAtlas(b.regiao, b));
     a.caixa.itens = [];
+    expect(ondeRenascer(f, 'acampamento', agora, host).chegada).toEqual({ x: b.x, y: b.y });
+    b.compartilhado.acessos = {};
+    expect(destinos()).toEqual([]);
+    expect(ondeRenascer(f, undefined, agora, host).chegada).toBeNull();
+    expect(ondeRenascer(f, 'acampamento', agora, host).chegada).toBeNull();
+    expect(ondeRenascer(f, `barraca:pers-2:${b.regiao}`, agora, host).chegada).toBeNull();
     b.compartilhado.barracas = [];
     expect(destinos()).toEqual([]);
     const centro = s.chegadaInicial(f, 'centro');

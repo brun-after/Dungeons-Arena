@@ -510,8 +510,8 @@ export class SalaMundo extends SalaDePortais {
     const naDungeon = p.renascerEm === 'dungeon' && this.lugar.tipo === 'masmorra', entrada = naDungeon ? this.ctx.fase.spawns[0] : undefined;
     const aqui = this.lugar.tipo === 'regiao' ? this.lugar.regiao.id : null;
     // Marco 44 (D-178): o acampamento (a fogueira); marco 53 (D-203): ou o que o jogador escolheu na tela da morte.
-    const camp = p.renascerEm?.startsWith('barraca:') && this.acampamentosDeRetorno(p).find(a => a.destino === p.renascerEm);
-    const d = camp ? { regiao: camp.regiao, chegada: { x: camp.x, y: camp.y } } : naDungeon ? { regiao: aqui, chegada: entrada ?? null } : ondeRenascer(p.ficha, p.renascerEm, this.opcoesMundo.agora());
+    const d = naDungeon ? { regiao: aqui, chegada: entrada ?? null } :
+      ondeRenascer(p.ficha, p.renascerEm, this.opcoesMundo.agora(), this.hospedeiro(p.ficha));
     p.renascerEm = undefined;
     if (d.regiao === aqui) {
       const alvo = d.chegada ?? this.chegadaDaCidade(chegadaNaPedra(this.exterior));

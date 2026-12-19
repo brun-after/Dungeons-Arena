@@ -147,7 +147,7 @@ export function daParty(ficha: FichaDoMundo, agora: number, host?: Hospedeiro) {
   if (!b || !host || host.ficha.personagem.bolsa.personagemId !== b.dono) return;
   const membro = ficha.personagem.bolsa.personagemId;
   const a = acampamentosValidos({ ...host.ficha }, agora).find(a => !a.mesclado && a.regiao === b.regiao &&
-    a.compartilhado?.barracas?.some(x => x.dono === membro));
+    a.compartilhado?.barracas?.some(x => x.dono === membro) && (!a.compartilhado.acessos || !!a.compartilhado.acessos[membro]));
   if (!a) return;
   return { a, dono: { jogador: host.jogador, personagem: host.ficha.personagem.nome } };
 }

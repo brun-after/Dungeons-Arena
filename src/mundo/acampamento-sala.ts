@@ -145,10 +145,9 @@ export function sincronizarBarracas(estado: EstadoJogo, ctx: ContextoSimulacao, 
 
 /** Onde renasce quem morreu: o acampamento que vale, ou null (a vila). */
 export function renascerNoAcampamento(ficha: FichaDoMundo, agoraMs: number): (Celula & { regiao: string }) | null {
-  // D-217: o acampamento guardado numa mescla não está no mapa; quem tem barraca na party renasce nela.
-  const a = acampamentosValidos(ficha, agoraMs).find(x => !x.mesclado);
-  if (a) return { regiao: a.regiao, x: a.x, y: a.y };
-  return ficha.barraca ? { regiao: ficha.barraca.regiao, x: ficha.barraca.x, y: ficha.barraca.y } : null;
+  // Uma barraca na ficha é só uma referência. O anfitrião precisa confirmar o acesso.
+  const a = acampamentoValido(ficha, agoraMs);
+  return a ? { regiao: a.regiao, x: a.x, y: a.y } : null;
 }
 
 export interface CaixaAberta {
