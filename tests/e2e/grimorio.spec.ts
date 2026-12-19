@@ -13,6 +13,7 @@ test('Monstruário mostra as técnicas de Filo e o general só após derrotar a 
   const salvo = JSON.parse(await readFile(await (await download).path(), 'utf8')) as { registro: RegistroProgresso };
   const bolsa = salvo.registro.estado.entidades.find(e => e.bolsa)?.bolsa;
   if (!bolsa) throw new Error('Personagem ausente');
+  bolsa.encontros = { slime: { nivel: 20, general: 0, mortes: 2 } };
   const tecnicas = [
     ['ignarea', 'ticaozinho', '30%'], ['fulguria', 'bobinadora', '1,25 s'], ['umbralia', 'breuzinho', 'fragmento'],
     ['litia', 'obelisco_vigia', 'passagem verde'], ['halonia', 'candelinha', 'revelam teias'],
@@ -21,11 +22,13 @@ test('Monstruário mostra as técnicas de Filo e o general só após derrotar a 
   await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({
     name: 'monstruario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(salvo)),
   });
+  await expect(page.locator('[data-slot="2"]').getByRole('button', { name: 'Exportar' })).toBeVisible();
   await page.goto('./?jogo=campanha&slot=2&diag=1');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
   await mochila.getByRole('button', { name: 'Diário' }).click();
+  await mochila.getByRole('button', { name: 'Monstruário', exact: true }).click();
   for (const [dimensao, id, texto] of tecnicas) {
     await mochila.locator(`.grupo-monstruario[data-dimensao="${dimensao}"] > summary`).click();
     const ficha = mochila.locator(`.pagina-monstro[data-entrada="criatura:${id}"]`);
@@ -35,6 +38,10 @@ test('Monstruário mostra as técnicas de Filo e o general só após derrotar a 
   await expect(mochila.locator('.pagina-monstro[data-entrada="criatura:goblin"]')).toContainText('Derrote uma');
   await expect(mochila.locator('.pagina-monstro[data-entrada="criatura:goblin"] .general-monstro')).toHaveCount(0);
   await mochila.locator('.grupo-monstruario[data-dimensao="putrevia"] > summary').click();
+  const slime = mochila.locator('.pagina-monstro[data-entrada="criatura:slime"]');
+  await expect(slime.locator('.mortes-especie')).toHaveText('Mortes causadas por esta espécie · 2');
+  await expect(slime.locator('.golpes-avistados')).toContainText('visto até o nível 20');
+  await expect(slime.locator('[data-chave$="-campo_veneno"]')).toHaveCount(1);
   const general = mochila.locator('.pagina-monstro[data-entrada="criatura:slime"] .general-monstro');
   await expect(general.locator('summary')).toContainText('Gosma Colossal');
   await general.locator('summary').click();
@@ -49,7 +56,7 @@ test('ficha: a dica rápida do atributo e a aba Diário', async ({ page }) => {
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
-  await mochila.getByRole('button', { name: 'Ficha' }).click();
+  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.locator('[data-chave="dica-inteligencia"]').click();
   const dica = mochila.locator('.dica-atributo');
   await expect(dica).toBeVisible();
@@ -63,6 +70,7 @@ test('ficha: a dica rápida do atributo e a aba Diário', async ({ page }) => {
   await mochila.getByRole('button', { name: 'Diário' }).click();
   await expect(mochila.getByText(/Descobertas: \d+ de \d+/)).toBeVisible();
   await expect(mochila.locator('.missao')).toHaveCount(4);
+  await mochila.getByRole('button', { name: 'Descobertas', exact: true }).click();
   await expect(mochila.locator('.grupo-diario[data-tipo="reacao"] summary')).toContainText('Reações');
   expect(erros).toEqual([]);
 });
@@ -100,10 +108,13 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await page.locator('[data-slot="2"] input[type="file"]').setInputFiles({
     name: 'personagem-progressao.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(salvo)),
   });
+  await expect(page.locator('[data-slot="2"]').getByRole('button', { name: 'Exportar' })).toBeVisible();
   await page.goto('./?jogo=campanha&slot=2&diag=1');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
+  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+  await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   // Marco 25 (D-103): a rara corta metade do tempo total do estudo (sobra uma; a segunda concluiria).
   await mochila.locator('[data-chave="inv-teste-acelerador"]').click();
   await mochila.locator('[data-chave="inv-teste-tomo"]').click();
@@ -111,10 +122,12 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await expect(mochila.getByText(/cortar o tempo do estudo/)).toBeVisible();
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '4');
   await expect(mochila.locator('[data-chave^="acelerar-"]')).toHaveCount(0);
+  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   await mochila.locator('[data-chave="inv-teste-essencia"]').click();
   await expect(mochila.getByText('Escolha uma habilidade compatível', { exact: false })).toBeVisible();
   await mochila.locator('[data-chave="caminho-projetil_fogo-eficiente-teste-essencia"]').click();
+  await mochila.locator('[data-chave="confirmar-eficiente"]').click();
   await expect(mochila.locator('[data-habilidade="projetil_fogo"]')).toContainText('Eficiente');
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '4');
   await page.keyboard.press('Escape');
@@ -137,6 +150,7 @@ test('progressão: acelerar estudo por item, consumir tomo e escolher evolução
   await page.locator('[data-slot="3"] input[type="file"]').setInputFiles({
     name: 'estudo-curto.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(final)),
   });
+  await expect(page.locator('[data-slot="3"]').getByRole('button', { name: 'Exportar' })).toBeVisible();
   await page.goto('./?jogo=campanha&slot=3&diag=1');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('KeyI');

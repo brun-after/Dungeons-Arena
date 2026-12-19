@@ -1,3 +1,5 @@
+import { leituraHabilidade } from './leitura-habilidade';
+import type { VerGolpe } from './treino/janela';
 import { catalogoCombos } from './combos';
 // Aba "Habilidades" da mochila (D-057, D-059). Marco 14 (14/10/2026). Só lê o estado e emite comandos.
 // - Pontos de habilidade (1 por nível) e as 4 teclas (pôr e tirar habilidades);
@@ -39,6 +41,10 @@ import { teclaRecusa } from '../progression/habilidades-classe';
 import { desenharMovimentos } from './movimentos-grimorio';
 
 export interface EstadoAbaHabilidades {
+  padrao?: number;
+  niveis?: Map<string, number>;
+  ver?: VerGolpe;
+  combinar?: (id: string) => void;
   /** Mantido para a mochila (D-067: a escolha agora é direta, pelos botões 1 2 3 4 da carta). */
   escolhendo: string | null;
   essenciaInvId?: string | null;
@@ -147,6 +153,16 @@ export function desenharHabilidades(
     li.setAttribute('aria-label', h ? t('habilidades.tecla', { n: slot + 1 }) + `: ${h.nome}` : t('habilidades.teclaVazia', { n: slot + 1 }));
     if (id) {
       arrastar(li, id);
+      const consultar = botao(h?.nome ?? id, 'consultar-' + id, () => {
+        (ui.expandidas ??= new Set()).add(id);
+        ui.organizador = { busca: '', editando: null };
+        ui.gruposFechados?.clear();
+        redesenhar();
+        document.querySelector<HTMLButtonElement>('dialog.mochila[open] [data-chave="abrir-' + CSS.escape(id) + '"]')?.focus();
+      });
+      consultar.className = 'consultar-tecla';
+      consultar.setAttribute('aria-label', 'Consultar ' + (h?.nome ?? id));
+      li.querySelector('.nome-tecla')?.replaceChildren(consultar);
       const tirar = botao('', `limpar-${slot}`, () => { emitir({ t: 'equiparHabilidade', id: null, slot }); });
       tirar.append(icone('fechar'));
       tirar.setAttribute('aria-label', t('habilidades.tirarDaTecla', { n: slot + 1 }));
@@ -158,7 +174,7 @@ export function desenharHabilidades(
   corpo.append(barra);
   const avancado = el('details', 'grimorio-secao');
   avancado.append(el('summary', undefined, t('habilidades.avancado')));
-  if (!ui.essenciaInvId) desenharUltimate(avancado, j, ctx, tick, emitir, redesenhar);
+  if (!ui.essenciaInvId) desenharUltimate(avancado, j, ctx, tick, emitir, redesenhar, ui.ver);
   // 06/12/2026: os movimentos da classe, com o que cada um faz.
   if (!ui.essenciaInvId) desenharMovimentos(avancado, j, ctx);
   // Marco 24 (D-095): a Sintonia das gerais de tecla e as passivas gerais ligadas.
@@ -182,10 +198,11 @@ export function desenharHabilidades(
     const h = conhecida ? compilada(id) : resolverHabilidade(ctx, id);
     if (!h) return null;
     // Marco 53 (D-203): a carta compacta mostra o nome, o grau, a 1ª linha e as teclas; o clique no nome a abre.
-    const aberta = ui.expandidas?.has(id) ?? false;
+    const aberta = !!ui.essenciaInvId || (ui.expandidas?.has(id) ?? false);
     const li = el('li', `linha-item cartao-habilidade${aberta ? ' aberta' : ' compacta'}`);
     li.dataset.habilidade = id;
     const textos = el('div', 'textos-item');
+    if (h.passiva) textos.classList.add('skill-passiva');
     const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
     const titulo = el('strong', 'nome-item');
     titulo.append(icone(h.icone), ` ${h.nome}`);
@@ -208,11 +225,13 @@ export function desenharHabilidades(
       if (abertas.has(id)) abertas.delete(id);
       else abertas.add(id);
       redesenhar();
+      if (abertas.has(id)) document.querySelector<HTMLElement>('dialog.mochila[open] [data-chave="abrir-' + CSS.escape(id) + '"]')?.closest('li')?.scrollIntoView({ block: 'start' });
     };
     abrir.addEventListener('click', alternar);
     titulo.addEventListener('click', (ev) => { if (ev.target === titulo) alternar(); });
     titulo.append(abrir);
     textos.append(titulo);
+    leituraHabilidade(textos,h,j,ctx,ui,aberta,redesenhar);
     // D-175 (15/11/2026): a história, o que se vê e a receita (o botão +) de toda skill.
     const historia = blocoDaHistoria(ctx, j, id, tick);
     if (historia) textos.append(historia);
@@ -229,7 +248,12 @@ export function desenharHabilidades(
     // compreensão (o sigilo que se completa com os acertos).
     const partes = definicaoDe(ctx, id)?.fusao;
     if (partes) textos.append(el('p', 'detalhe-item receita-fusao', receitaDaFusao(ctx, partes)));
-    if (conhecida && fundivel(ctx, id)) textos.append(sigiloDeCompreensao(compreensaoDe(bolsa, id)));
+    if (conhecida && fundivel(ctx, id)) {
+      textos.append(sigiloDeCompreensao(compreensaoDe(bolsa, id)));
+      if (aberta && textos.dataset.nivel === '2' && ui.combinar) textos.append(botao('Simular transmutação', 'combinar-' + id, () => ui.combinar?.(id)));
+    } else if (aberta && classeDona && textos.dataset.nivel === '2') {
+      textos.append(el('p','detalhe-item','Habilidades de classe formam a ultimate e não entram na transmutação.'));
+    }
     // Marco 18 (D-068): os marcos de nível (o do 2 e o do 4); os já alcançados aparecem acesos.
     const marcos = definicaoDe(ctx, id)?.marcos ?? {};
     const listaMarcos = Object.entries(marcos);
@@ -281,6 +305,7 @@ export function desenharHabilidades(
         if (motivo === 'caminho_invalido' && opcoes.length > 0) {
           acoes.append(el('p', 'detalhe-item', rotulo), el('p', 'detalhe-item', t('habilidades.caminhos', { rank: proximo })));
           const grade = el('div', 'caminhos');
+          const escolha = el('div','confirmar-caminho');
           for (const cid of opcoes) {
             const c = ctx.conteudo.caminhos.get(cid);
             if (!c) continue;
@@ -290,10 +315,16 @@ export function desenharHabilidades(
             cartaoCaminho.append(nomeCaminho);
             const lista = el('ul');
             for (const linha of descreverCaminho(c)) lista.append(el('li', undefined, linha));
-            cartaoCaminho.append(lista, botao(t('habilidades.escolherCaminho', { nome: c.nome }), `caminho-${id}-${cid}${invId ? '-' + invId : ''}`, () => { emitirSubida(cid); }));
+            const escolher = botao(t('habilidades.escolherCaminho', { nome: c.nome }), 'caminho-' + id + '-' + cid + (invId ? '-' + invId : ''), () => {
+              const confirmar = botao('Confirmar ' + c.nome, 'confirmar-' + cid, () => { confirmar.disabled = true; emitirSubida(cid); });
+              const cancelar = botao('Cancelar', 'cancelar-' + cid, () => { escolha.replaceChildren(); escolher.focus(); });
+              escolha.replaceChildren(el('strong', '', 'Escolha permanente · ' + c.nome), confirmar, cancelar);
+              confirmar.focus();
+            });
+            cartaoCaminho.append(lista, escolher);
             grade.append(cartaoCaminho);
           }
-          acoes.append(grade);
+          acoes.append(grade, escolha);
         } else {
           const b = botao(rotulo, `subir-${id}${invId ? '-' + invId : ''}`, () => { emitirSubida(); });
           b.disabled = motivo !== null;
@@ -400,7 +431,7 @@ function sigiloDeCompreensao(pct: number): HTMLElement {
 }
 
 /** 08/11/2026: a ultimate de agora no topo da aba, como a carta de uma skill (o texto, o que faz e o par). */
-function desenharUltimate(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, tick: number, emitir: (cmd: Comando) => void, redesenhar: () => void): void {
+function desenharUltimate(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, tick: number, emitir: (cmd: Comando) => void, redesenhar: () => void, ver?: VerGolpe): void {
   corpo.append(el('h3', 'subtitulo-modal', t('habilidades.ultimate')));
   const u = ultimateDe(ctx, j);
   const h = u ? resolverHabilidade(ctx, chaveDoAtor(ctx, j, u.id, tick)) : undefined;
@@ -418,6 +449,7 @@ function desenharUltimate(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulaca
   const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
   if (cor) titulo.style.color = cor;
   textos.append(titulo, el('p', 'detalhe-item', u.texto));
+  if (ver) textos.append(botao('Ver em ação','simular-' + u.id,() => { ver({id: u.id, jogador:j}); }));
   const historia = blocoDaHistoria(ctx, j, u.id, tick);
   if (historia) textos.append(historia);
   const desc = el('ul', 'descricao-habilidade');

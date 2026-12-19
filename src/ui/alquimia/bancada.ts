@@ -161,6 +161,18 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   const pode = !!provisoria && montagem !== null && typeof montagem !== 'string' && !bolsa.estudo;
   const transmutar = botao(t('alquimia.transmutar'), 'transmutar', () => {
     if (!pode) return;
+    if (transmutar.dataset.confirmar !== 'sim') {
+      transmutar.dataset.confirmar = 'sim';
+      transmutar.textContent = 'Confirmar transmutação';
+      const cancelar = botao('Cancelar', 'cancelar-mistura', () => {
+        delete transmutar.dataset.confirmar;
+        transmutar.textContent = t('alquimia.transmutar');
+        cancelar.remove();
+        transmutar.focus();
+      }, 'botao-cabecalho');
+      acoes.append(cancelar);
+      return;
+    }
     circulo.transmutar();
     transmutar.disabled = true;
     transmutar.textContent = t('alquimia.transmutando');
@@ -174,6 +186,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     const pct = chanceDeFusao(bolsa, pedido.partes, j.atributos.inteligencia);
     acoes.append(el('span', 'detalhe-item', t('alquimia.chance', { pct: Math.floor(pct * 10) / 10 })));
   }
+  if (pode) acoes.append(el('span','detalhe-item','A tentativa consome as magias e runas mesmo se falhar.'));
   acoes.append(transmutar);
   roda.append(acoes);
 

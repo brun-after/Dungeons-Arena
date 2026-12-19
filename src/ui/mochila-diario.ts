@@ -1,3 +1,5 @@
+import { acao, progresso } from './menu-acessivel';
+import type { VerGolpe } from './treino/janela';
 // Aba "Diário" da mochila (marco 18, 17/10/2026, D-070). Mostra o que o personagem já descobriu — reações, combos,
 // ressonâncias, marcos de nível, fusões, variações de item, conjuntos, regras de buff, missões, origens raras e eventos
 // de fase — e o que falta como silhueta ("???", com o tipo à vista). As missões aparecem com a contagem. Um rumor
@@ -25,7 +27,8 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, text
 const RUMORES = 12;
 const PISTAS_DE_RESSONANCIA = 3;
 
-export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao): void {
+export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, secao: 'diario' | 'descobertas' | 'monstruario', ver: VerGolpe, objetivo: string, fixar: (id: string) => void): void {
+  if (secao === 'monstruario') { desenharMonstruario(corpo, j, ctx, ver); return; }
   const bolsa = j.bolsa;
   if (!bolsa) return;
   const todas = entradasDoDiario(ctx);
@@ -36,20 +39,36 @@ export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSim
   const rumor = el('p', 'rumor', t(`rumor.${1 + (Math.floor(Date.now() / 60_000) % RUMORES)}` as ChaveTexto));
   corpo.append(rumor);
 
-  // Missões: a contagem (as que zeram por fase mostram a desta fase).
-  corpo.append(el('h3', 'subtitulo-modal', t('diario.missoes')));
-  const missoes = el('ul', 'lista-itens');
-  for (const m of ctx.conteudo.missoes.values()) {
-    const li = el('li', 'linha-item missao');
-    li.dataset.missao = m.id;
-    const feita = bolsa.missoesConcluidas.includes(m.id);
-    const contagem = Object.entries(bolsa.missoes).filter(([k]) => k === m.id || k.startsWith(`${m.id}@`)).reduce((s, [, v]) => Math.max(s, v), 0);
-    const textos = el('div', 'textos-item');
-    textos.append(el('strong', 'nome-item', m.nome), el('span', 'detalhe-item', m.texto));
-    li.append(textos, el('span', feita ? 'estado-missao feita' : 'estado-missao', feita ? t('diario.concluida') : `${Math.min(contagem, m.meta)}/${m.meta}`));
-    missoes.append(li);
+  if (secao === 'diario') {
+    corpo.append(el('h3', 'subtitulo-modal', t('diario.missoes')));
+    const missoes = el('ul', 'lista-itens');
+    const completas = el('details', 'grupo-diario');
+    completas.append(el('summary', undefined, 'Concluídas'));
+    const feitas = el('ul', 'lista-itens');
+    for (const m of ctx.conteudo.missoes.values()) {
+      const li = el('li', 'linha-item missao');
+      li.dataset.missao = m.id;
+      const feita = bolsa.missoesConcluidas.includes(m.id);
+      const n = Math.min(m.meta, progresso(j,m.id));
+      const textos = el('div', 'textos-item');
+      textos.append(el('strong', 'nome-item', m.nome), el('span', 'detalhe-item', m.texto));
+      const medidor = el('progress');
+      medidor.max = m.meta;
+      medidor.value = feita ? m.meta : n;
+      medidor.setAttribute('aria-label', m.nome);
+      textos.append(medidor);
+      li.append(textos, el('span', feita ? 'estado-missao feita' : 'estado-missao', feita ? t('diario.concluida') : String(n) + '/' + String(m.meta)));
+      const ativo = objetivo === m.id;
+      if (!feita || ativo) li.append(acao(ativo ? 'Desafixar' : 'Fixar no início','fixar-' + m.id,() => { fixar(ativo ? '' : m.id); },ativo));
+      if (ativo) missoes.prepend(li);
+      else (feita ? feitas : missoes).append(li);
+    }
+    if (missoes.childElementCount) corpo.append(missoes);
+    else corpo.append(el('p','detalhe-item','Todos os desafios foram concluídos.'));
+    completas.append(feitas);
+    if (feitas.childElementCount) corpo.append(completas);
+    return;
   }
-  corpo.append(missoes);
 
   // As entradas por tipo, cada grupo dobrável; o que falta é silhueta.
   const porTipo = new Map<TipoDeEntrada, EntradaDoDiario[]>();
@@ -93,6 +112,4 @@ export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSim
     grupo.append(ul);
     corpo.append(grupo);
   }
-  // Marco 45 (16/11/2026, D-182): o monstruário de Filo fecha o diário.
-  desenharMonstruario(corpo, j, ctx);
 }

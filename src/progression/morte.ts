@@ -1,3 +1,4 @@
+import { registrarEncontro } from './diario';
 import { dropsDaForja } from './moldes';
 import { voltarAHumano } from '../combat/druida/formas';
 import { lootPctEm, perigoEm } from '../modos/regras-por-zona';
@@ -171,7 +172,13 @@ export function processarMortes(estado: EstadoJogo, ctx: ContextoSimulacao, said
     // 16/12/2026. A criatura e a invocação que deu o último golpe podem sair da lista neste mesmo tick.
     const abate = ctx.modo.id === 'mundo' && e.equipe === 'inimigos' && !e.invocacao && !e.bolsa;
     const origem = porId && buscarEntidade(estado, porId.id);
+    // Só após resolver renascimento e outras defesas. Ambos podem sair da sala neste tick.
+    if (e.bolsa && origem) registrarEncontro(estado, ctx, e, origem, saida, true);
     const autor = origem?.invocacao?.donoId ?? origem?.criatura?.donoId ?? porId?.id;
+    if (autor && !e.bolsa && !e.invocacao) {
+      const jogador = buscarEntidade(estado, autor);
+      if (jogador?.bolsa) registrarEncontro(estado, ctx, jogador, e, saida);
+    }
     saida.push({ t: 'morreu', tick: estado.tick, id: e.id, porId: porId?.id ?? null,
       ...(abate && { preset: e.preset, x: e.x, y: e.y, ...(e.arquetipo === 'boss' && { chefe: true }), ...(autor && { creditado: autor }) }) });
     // Marco 48 (20/11/2026, D-193): quem morre queimando passa o fogo aos vizinhos.

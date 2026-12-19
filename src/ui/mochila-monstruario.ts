@@ -1,7 +1,12 @@
+import { habilidadesDoNivel } from '../entities/fabrica';
+import { descreverHabilidade } from './descrever';
+import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { acao } from './menu-acessivel';
+import type { VerGolpe } from './treino/janela';
 // Marco 45 (16/11/2026, D-182): o monstruário de Filo, a última parte do diário. Agrupa as 54 criaturas pelas nove
 // dimensões (cada grupo com a cor da fenda e a contagem "x/6"). A criatura que ainda não foi vista é sombra; vista,
 // mostra o nome e o desenho pré-renderizado; derrotada, a lore, a faixa de nível, a dica de luta, o que faz no terreno
-// e, nos chefes, quantas vezes você venceu. Só lê o estado; todo texto entra por textContent.
+// e os golpes liberados nos níveis encontrados. Só lê o estado; todo texto entra por textContent.
 // Marco 47 (20/11/2026, D-190): vista, a criatura já mostra a ficha (vida, XP, elemento, resistências) e o loot: a
 // chance de item e de peça de armadura, o elemento que a peça puxa, as peças do chefe e os materiais do lugar.
 
@@ -12,7 +17,6 @@ import { formaDeChefe } from '../entities/criaturas/generais';
 import { t, tOu, type ChaveTexto } from '../i18n';
 import { retrato3d } from '../render/retrato';
 import { lootDaCriatura } from '../progression/loot-pecas';
-import { nomeDaHabilidade } from './diario-detalhes';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, texto?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -57,7 +61,27 @@ function fichaDaCriatura(preset: PresetInimigo, ctx: ContextoSimulacao): HTMLEle
   return linhas;
 }
 
-function pagina(preset: PresetInimigo, bolsa: NonNullable<Entidade['bolsa']>, vistas: ReadonlySet<string>, ctx: ContextoSimulacao): HTMLElement {
+export function golpesAvistados(p: PresetInimigo, nivel: number) {
+  return [...new Set([p.ataqueBasico, ...p.habilidades, ...habilidadesDoNivel(p, nivel)])];
+}
+
+function tecnicas(p: PresetInimigo, nivel: number, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe) {
+  const bloco = el('section', 'golpes-avistados');
+  bloco.append(el('strong', '', nivel ? p.nome + ' · visto até o nível ' + String(nivel) : 'Golpes básicos · aviste novamente para registrar o nível'));
+  for (const id of golpesAvistados(p, nivel)) {
+    const h = resolverHabilidade(ctx,id);
+    if (!h) continue;
+    const ficha = el('details','golpe-monstro');
+    ficha.append(el('summary', '', h.nome));
+    for (const linha of descreverHabilidade(h)) ficha.append(el('p', 'linha-diario', linha));
+    if (!h.passiva) ficha.append(acao('Ver em ação', 'ver-' + p.id + '-' + p.arquetipo + '-' + id,
+      () => { ver({ id, jogador: j, criatura: { preset: p, nivel: nivel || p.nivelMin } }); }));
+    bloco.append(ficha);
+  }
+  return bloco;
+}
+
+function pagina(preset: PresetInimigo, j: Entidade, bolsa: NonNullable<Entidade['bolsa']>, vistas: ReadonlySet<string>, ctx: ContextoSimulacao, ver: VerGolpe): HTMLElement {
   const id = `criatura:${preset.id}`;
   const vista = vistas.has(id);
   const caiu = vistas.has(`${id}:caiu`);
@@ -74,30 +98,28 @@ function pagina(preset: PresetInimigo, bolsa: NonNullable<Entidade['bolsa']>, vi
   const titulo = el('strong', undefined, preset.nome);
   if (chefe) titulo.append(' ', el('span', 'marca-chefe', t('monstro.chefe')));
   textos.append(titulo, ...fichaDaCriatura(preset, ctx));
+  const registro = bolsa.encontros?.[preset.id];
+  textos.append(el('span', 'linha-diario mortes-especie', 'Mortes causadas por esta espécie · ' + (registro ? String(registro.mortes) : 'Sem registro')));
+  if (registro?.nivel || !registro?.general) textos.append(tecnicas(preset, registro?.nivel ?? 0, j, ctx, ver));
+  if (registro?.general) textos.append(tecnicas(formaDeChefe(preset), registro.general, j, ctx, ver));
   if (!caiu) {
     textos.append(el('span', 'linha-diario', t('monstro.derrote')));
     return li;
   }
   const chave = (k: string) => `monstro.${preset.id}.${k}` as ChaveTexto;
   textos.append(el('span', 'lore-monstro', t(chave('lore'))));
-  const nome = (id: string) => nomeDaHabilidade(ctx, id);
   const tecnica = (texto: string) => el('span', 'linha-diario', texto);
   const classe = el('div', 'tecnica-monstro');
-  classe.append(el('strong', undefined, t('monstro.classe', { lista: preset.habilidades.map(nome).join(' · ') })));
   const descricao = tOu(chave('tecnica'), '');
   if (descricao) classe.append(tecnica(descricao));
   textos.append(classe);
-  if (preset.habilidadesPorNivel.length) {
-    const lista = preset.habilidadesPorNivel.map(h => t('monstro.desbloqueio', { nivel: h.aPartirDoNivel, nome: nome(h.id) }));
-    textos.append(tecnica(t('monstro.comuns', { lista: lista.join(' · ') })));
-  }
   const general = preset.general;
   if (general) {
     const locais = new Set([...ctx.conteudo.reinos.values()].flatMap(r => [...r.masmorras, ...r.covis].filter(d => d.boss === preset.id).map(d => d.nome)));
     if (locais.size) {
       const forma = formaDeChefe(preset);
       const bloco = el('details', 'general-monstro');
-      bloco.append(el('summary', undefined, t('monstro.general', { nome: general.nome, tecnica: nome(general.habilidade), comum: nome(general.comum) })),
+      bloco.append(el('summary', undefined, general.nome),
         tecnica(t('monstro.atributosGeneral', { hp: forma.hpBase, xp: forma.xp })),
         tecnica(t('monstro.guarda', { lista: [...locais].join(' · ') })));
       textos.append(bloco);
@@ -109,12 +131,10 @@ function pagina(preset: PresetInimigo, bolsa: NonNullable<Entidade['bolsa']>, vi
   }
   textos.append(el('span', 'linha-diario dica-monstro', `${t('monstro.dica')} · ${t(chave('dica'))}`));
   if (!chefe) textos.append(el('span', 'linha-diario', `${t('monstro.fenda')} · ${t(chave('fenda'))}`));
-  const vitorias = bolsa.vitorias?.[preset.id] ?? 0;
-  if (vitorias > 0) textos.append(el('span', 'linha-diario vitorias', t('monstro.vitorias', { n: vitorias })));
   return li;
 }
 
-export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao): void {
+export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, ver: VerGolpe): void {
   const bolsa = j.bolsa;
   if (!bolsa) return;
   const vistas = new Set(bolsa.diario);
@@ -138,7 +158,7 @@ export function desenharMonstruario(corpo: HTMLElement, j: Entidade, ctx: Contex
     grupo.addEventListener('toggle', () => {
       if (aberto || !grupo.open) return;
       aberto = true;
-      for (const p of lista) ul.append(pagina(p, bolsa, vistas, ctx));
+      for (const p of lista) ul.append(pagina(p, j, bolsa, vistas, ctx, ver));
     });
     grupo.append(ul);
     corpo.append(grupo);

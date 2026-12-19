@@ -157,6 +157,20 @@ export function registrarDescobertas(estado: EstadoJogo, ctx: ContextoSimulacao,
   }
 }
 
+/** Os desbloqueios só aumentam com o nível. Uma ficha antiga não revela golpes futuros. */
+export function registrarEncontro(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Entidade, saida: EventoSimulacao[], fatal = false): void {
+  if (!j.bolsa || c.bolsa || c.equipe !== 'inimigos' || c.invocacao || c.criatura?.donoId) return;
+  const p = ctx.conteudo.presets.get(c.preset);
+  if (!p?.dimensao) return;
+  const forma = p.general && p.arquetipo !== 'boss' && c.arquetipo === 'boss' ? 'general' : 'nivel';
+  const registros = j.bolsa.encontros ??= {};
+  const registro = registros[p.id] ??= { nivel: 0, general: 0, mortes: 0 };
+  if (!fatal && registro[forma] >= c.nivel) return;
+  registro[forma] = Math.max(registro[forma], c.nivel);
+  if (fatal) registro.mortes++;
+  anotar(estado, j, `criatura:${p.id}`, saida);
+}
+
 /** Marco 45 (D-182): ver uma criatura de Filo de perto revela o nome e o desenho dela no monstruário. */
 function avistar(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const r2 = RAIO_DE_AVISTAR * RAIO_DE_AVISTAR;
@@ -164,7 +178,7 @@ function avistar(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimula
     if (!j.bolsa || j.morto) continue;
     for (const c of estado.entidades) {
       if (c.morto || (c.x - j.x) ** 2 + (c.y - j.y) ** 2 > r2) continue;
-      if (ctx.conteudo.presets.get(c.preset)?.dimensao) anotar(estado, j, `criatura:${c.preset}`, saida);
+      registrarEncontro(estado, ctx, j, c, saida);
     }
   }
 }

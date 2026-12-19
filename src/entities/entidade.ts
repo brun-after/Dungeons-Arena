@@ -308,7 +308,9 @@ export interface Bolsa {
   missoesConcluidas: string[];
   /** Marco 18 (D-070): as entradas do diário de descobertas. */
   diario: string[];
-  vitorias?: Record<string, number>; // Marco 45 (16/11/2026, D-182): as vitórias sobre cada chefe de Filo.
+  vitorias?: Record<string, number>; // Usado na garantia da primeira recompensa de chefe.
+  /** Maior nível visto em cada forma. O número de mortes é da espécie inteira. */
+  encontros?: Record<string, { nivel: number; general: number; mortes: number }>;
   /** Marco 47 (20/11/2026, D-190): a garantia contra azar no loot de armadura (abates sem peça e sem peça rara). */
   azarDePeca?: { semPeca: number; semRara: number };
   /** Marco 50 (21/11/2026, D-196): a compreensão de cada skill (0 a 100%); com 100%, ela entra numa fórmula. */
@@ -713,10 +715,7 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...b,
     atributosBase: { ...b.atributosBase },
     ...(b.xpPorFase ? { xpPorFase: Object.fromEntries(Object.entries(b.xpPorFase).map(([id, r]) => [id, { ...r }])) } : {}),
-    equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Record<
-      Slot,
-      ItemNaMochila | null
-    >,
+    equipamento: Object.fromEntries(Object.entries(b.equipamento).map(([slot, i]) => [slot, copiarItem(i)])) as Bolsa['equipamento'],
     mochila: b.mochila.map((i) => ({ ...i })),
     conhecidas: b.conhecidas.map((c) => ({ ...c, caminhos: [...c.caminhos] })),
     barra: [...b.barra],
@@ -724,6 +723,7 @@ function clonarBolsa(b: Bolsa): Bolsa {
     missoes: { ...b.missoes },
     missoesConcluidas: [...b.missoesConcluidas],
     diario: [...b.diario],
+    ...(b.encontros ? { encontros: Object.fromEntries(Object.entries(b.encontros).map(([id, r]) => [id, { ...r }])) } : {}),
     ...(b.vitorias ? { vitorias: { ...b.vitorias } } : {}),
     ...(b.azarDePeca ? { azarDePeca: { ...b.azarDePeca } } : {}),
     ...(b.runas ? { runas: { ...b.runas } } : {}),

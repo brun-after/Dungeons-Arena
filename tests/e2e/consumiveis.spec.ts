@@ -16,12 +16,12 @@ test('consumíveis mostram recurso, potência e estoque nos dois dispositivos', 
   }
 });
 
-test('P abre as quatro receitas iniciais dentro de Alquimia', async ({ page }) => {
+test('P abre as quatro receitas iniciais dentro de Criar', async ({ page }) => {
   await page.goto('./?jogo=campanha&slot=1&diag=1&classe=aventureiro');
   await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/);
   await page.keyboard.press('p');
   const modal = page.locator('dialog.mochila[open]');
-  await expect(modal.locator('.abas-modal [aria-pressed=true]')).toHaveText('Alquimia');
+  await expect(modal.locator('.abas-modal [aria-pressed=true]')).toHaveText('Criar');
   await expect(modal.locator('.abas-modal').getByText('Poções', { exact: true })).toHaveCount(0);
   await expect(modal.locator('.escolha-alquimia [aria-pressed=true]')).toHaveText('Poções');
   const cards = modal.locator('[data-pocao]');
