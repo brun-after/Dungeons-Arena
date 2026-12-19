@@ -256,7 +256,7 @@ export class SistemaParticulas {
     const alvo = RenderTexture.create({ width: 2, height: 2 });
     try {
       for (let i = 0; i < reserva; i++) {
-        const camada = camadas[i % camadas.length]!;
+        const camada = camadas[i % camadas.length] ?? this.normal;
         const particula = new Particle({ texture: camada.texture, anchorX: 0.5, anchorY: 0.5 });
         this.livres.push(particula);
         camada.addParticle(particula);
