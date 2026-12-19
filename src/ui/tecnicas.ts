@@ -14,8 +14,7 @@ function botao(pai: HTMLElement, nome: string, clicar: () => void) {
   return b;
 }
 
-export function painelTecnicas(ui: HTMLElement, ctx: ContextoSimulacao, emitir: (c: Comando) => void) {
-  const chip = ui.querySelector<HTMLButtonElement>('.chip-estilo');
+export function painelTecnicas(ui: HTMLElement, ctx: ContextoSimulacao, emitir: (c: Comando) => void, chip: HTMLButtonElement) {
   const painel = document.createElement('section');
   painel.className = 'painel-tecnicas';
   painel.hidden = true;
@@ -26,9 +25,9 @@ export function painelTecnicas(ui: HTMLElement, ctx: ContextoSimulacao, emitir: 
   const sinergia = document.createElement('p');
   function mostrar(aberto: boolean) {
     painel.hidden = !aberto;
-    chip?.setAttribute('aria-expanded', String(aberto));
+    chip.setAttribute('aria-expanded', String(aberto));
   }
-  if (chip) chip.onclick = () => { mostrar(!!painel.hidden); };
+  chip.onclick = () => { mostrar(!!painel.hidden); };
   botao(painel, 'Fechar', () => { mostrar(false); });
   painel.append(titulo, dica, status, botoes, sinergia);
   ui.append(painel);

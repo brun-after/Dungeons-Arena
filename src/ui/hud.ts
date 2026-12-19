@@ -61,7 +61,7 @@ export class Hud {
   private readonly forma = document.createElement('span');
   private readonly tema = document.createElement('span');
   /** 09/11/2026 (D-143): quantos mortos o Necromante tem de pé, ao lado da vida. */
-  private readonly estilo = document.createElement('button');
+  readonly estilo = document.createElement('button');
   private readonly invocacoes = document.createElement('span');
   private readonly numeros = document.createElement('span');
   private readonly rede = document.createElement('span');
