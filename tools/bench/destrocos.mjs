@@ -39,7 +39,7 @@ try {
         import { criarProjecao } from './src/render/projecao';
         import { criarEstado } from './src/core/estado';
         import { novoObjeto } from './src/world/objeto-novo';
-        window.medir = async (antigo) => {
+        globalThis.medir = async (antigo) => {
           const app = new Application();
           await app.init({ width: 800, height: 520, preference: 'webgl', autoStart: false });
           const proj = criarProjecao('cima', 80, 60);
@@ -87,7 +87,19 @@ try {
               tempos.push((performance.now()-inicio)/48);
             }
             tempos.sort((a,b)=>a-b);
-            resultados.push({caso,n,poligonos,medianaMs:+tempos[10].toFixed(4),p95Ms:+tempos[19].toFixed(4)});
+            // Também prepara e submete quadros ao WebGL, sem bloquear a GPU com readPixels.
+            const envios = [];
+            for (let k=0;k<11;k++) {
+              const inicio = performance.now();
+              for (let i=0;i<6;i++) {
+                quadro(k*6+i);
+                app.render();
+              }
+              envios.push((performance.now()-inicio)/6);
+            }
+            envios.sort((a,b)=>a-b);
+            resultados.push({caso,n,poligonos,medianaMs:+tempos[10].toFixed(4),p95Ms:+tempos[19].toFixed(4),
+              comEnvioMs:+envios[5].toFixed(4)});
             combos.destruir();
             camada.destruir();
             grupo.destroy({children:true});
@@ -100,7 +112,7 @@ try {
     });
     const pagina = await browser.newPage();
     await pagina.addScriptTag({ content: pacote.outputFiles[0].text });
-    const quadros = await pagina.evaluate(a => window.medir(a), antigo);
+    const quadros = await pagina.evaluate(a => globalThis.medir(a), antigo);
     console.log(JSON.stringify({ ref, quadros }));
     await pagina.close();
   }

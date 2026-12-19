@@ -55,7 +55,7 @@ export class FragmentosDoCenario {
     }
     if (!animar && this.lote) {
       const chave = `${o.ref === 'fonte_natural' ? o.itemId : o.ref}/${o.destrocos}/${o.reacao ?? ''}/${o.x % 6}`;
-      this.lote.usar(chave, p.x, p.y, modelo => this.pintar(modelo, o, 0, 0, 1, false, false, 0, projetar));
+      this.lote.usar(chave, p.x, p.y, modelo => { this.pintar(modelo, o, 0, 0, 1, false, false, 0, projetar); });
       return;
     }
     this.pintar(g, o, p.x, p.y, progresso, animar, reverso, tempo, projetar, emCamera);
@@ -82,36 +82,39 @@ export class FragmentosDoCenario {
       g.poly([x - 5, y + 1, x + 1, y - 6, x - 1, y]).fill({ color: 0xeac896, alpha: alpha * 0.5 });
     }
     if (!o.reacao || (!o.destrocos && o.tipo !== 'coleta' && o.reacao !== 'sagrado')) return;
+    const lote = animar ? this.lote : undefined;
     if (o.reacao === 'sagrado' && animar) {
-      g.ellipse(x, y, 23 * progresso, 10 * progresso).stroke({ width: 2, color: 0xffefb6, alpha: 0.85 });
+      if (lote) lote.usar('luz', x, y, luz, 0, progresso);
+      else luz(g, x, y, progresso);
     } else if (o.reacao === 'trevas') {
-      const h = 14 + (1 - progresso) * 19;
-      g.moveTo(x, y).lineTo(x - 4, y - h).lineTo(x + 7, y - h - 4)
-        .moveTo(x - 2, y - h * 0.55).lineTo(x - 12, y - h * 0.77).lineTo(x - 14, y - h)
-        .stroke({ width: 2.5, color: 0x694937 });
+      const escala = 1 + (1 - progresso) * 1.36;
+      if (lote) lote.usar('seco', x, y, seco, 0, 1, escala);
+      else seco(g, x, y, escala);
     } else if (o.reacao === 'gelo') {
-      for (const lado of [-1, 0, 1]) {
-        const a = x + 7 * lado;
-        const h = (24 - 8 * Math.abs(lado)) * Math.min(1, 3.5 * progresso);
-        g.poly([a - 6, y, a + lado * 4, y - h, a + 6, y]).fill({ color: 0x71b5da, alpha: 0.83 });
-        g.poly([a - 6, y, a + lado * 4, y - h, a, y - 3]).fill(0xc5f6ff);
-      }
+      const escala = Math.min(1, 3.5 * progresso);
+      if (lote) lote.usar('gelo', x, y, gelo, 0, 1, escala);
+      else gelo(g, x, y, escala);
     } else if (o.reacao === 'terra') {
-      const a = Math.min(1, progresso * 1.8) * Math.PI * 0.5;
-      const dx = Math.sin(a), dy = -Math.cos(a);
-      const galho = (d: number, lado: number) => [x + dx * d - dy * lado, y + dy * d + dx * lado];
+      const rot = (Math.min(1, progresso * 1.8) - 1) * Math.PI * 0.5;
       const planta = forma === 'madeira' || forma === 'arbusto' || forma === 'cogumelo';
-      g.ellipse(x + 13 * dx, y + 1, 8 + 12 * dx, 4).fill({ color: 0x1c1512, alpha: 0.35 });
-      g.poly([...galho(0, -4), ...galho(27, -2), ...galho(25, 3), ...galho(0, 4)]).fill(planta ? 0x704830 : cor);
-      g.poly([...galho(0, -3), ...galho(24, -2), ...galho(0, 0)]).fill(0xc0925e);
-      if (planta) {
-        g.poly([...galho(12, -9), ...galho(25, -10), ...galho(33, 0), ...galho(24, 9), ...galho(11, 6), ...galho(17, 0)]).fill(cor);
-        g.poly([...galho(12, -9), ...galho(25, -10), ...galho(33, 0), ...galho(21, -3)]).fill({ color: 0xcdcf76, alpha: 0.53 });
+      if (lote) {
+        const dx = Math.cos(rot);
+        lote.usar('sombra', x + 13 * dx, y + 1, sombra, 0, (8 + 12 * dx) / 20, 1);
+        lote.usar(`queda/${forma}`, x, y, modelo => { queda(modelo, planta, cor); }, rot);
+      } else {
+        sombra(g, x + 13, y + 1);
+        queda(g, planta, cor, x, y);
       }
     } else if (o.reacao === 'fogo' || o.reacao === 'raio') {
-      g.ellipse(x, y, 14, 6).fill({ color: 0x301815, alpha: 0.68 });
+      if (lote) lote.usar('cinza', x, y, cinza);
+      else cinza(g, x, y);
       if (!animar || reverso) return;
-      chama(g, x, y, (o.reacao === 'fogo' ? 29 : 13) * (1 - progresso), tempo);
+      const queimar = (x: number, y: number, altura: number) => {
+        const h = altura * (1 - progresso);
+        if (lote?.pincel) lote.pincel.desenhar('labareda', x, y - h * 0.48, { sx: h / 22, rot: tempo / 65 });
+        else chama(g, x, y, h, tempo);
+      };
+      queimar(x, y, o.reacao === 'fogo' ? 29 : 13);
       let de = p;
       for (const [i, destino] of (o.arcos ?? []).entries()) {
         if (tempo < 180 * i) break;
@@ -121,12 +124,15 @@ export class FragmentosDoCenario {
           continue;
         }
         if (tempo < 180 * i + 440) {
-          g.moveTo(de.x, de.y - 8);
-          for (let j = 1; j <= 6; j++) g.lineTo(de.x + (ate.x - de.x) * j / 6,
-            de.y + (ate.y - de.y) * j / 6 - 8 + Math.sin(j * 17 + tempo * 0.055) * 5);
-          g.stroke({ color: 0xe5f5ff, width: 2 });
+          if (lote?.pincel) lote.pincel.esticar('voltaico', { x: de.x, y: de.y - 8 }, { x: ate.x, y: ate.y - 8 }, 24, { cor: 0xe5f5ff });
+          else {
+            g.moveTo(de.x, de.y - 8);
+            for (let j = 1; j <= 6; j++) g.lineTo(de.x + (ate.x - de.x) * j / 6,
+              de.y + (ate.y - de.y) * j / 6 - 8 + Math.sin(j * 17 + tempo * 0.055) * 5);
+            g.stroke({ color: 0xe5f5ff, width: 2 });
+          }
         }
-        chama(g, ate.x, ate.y, 13 * (1 - progresso), tempo);
+        queimar(ate.x, ate.y, 13);
         de = ate;
       }
     }
@@ -135,4 +141,41 @@ export class FragmentosDoCenario {
 
 function marcaDeRaio(g: Graphics): void {
   g.ellipse(0, 0, 10, 4).fill({ color: 0x3b2119, alpha: 0.5 });
+}
+
+function luz(g: Graphics, x = 0, y = 0, escala = 1): void {
+  g.ellipse(x, y, 23 * escala, 10 * escala).stroke({ width: 2, color: 0xffefb6, alpha: 0.85 });
+}
+
+function cinza(g: Graphics, x = 0, y = 0): void {
+  g.ellipse(x, y, 14, 6).fill({ color: 0x301815, alpha: 0.68 });
+}
+
+function seco(g: Graphics, x = 0, y = 0, escala = 1): void {
+  const h = 14 * escala;
+  g.moveTo(x, y).lineTo(x - 4, y - h).lineTo(x + 7, y - h - 4)
+    .moveTo(x - 2, y - h * 0.55).lineTo(x - 12, y - h * 0.77).lineTo(x - 14, y - h)
+    .stroke({ width: 2.5, color: 0x694937 });
+}
+
+function gelo(g: Graphics, x = 0, y = 0, escala = 1): void {
+  for (const lado of [-1, 0, 1]) {
+    const a = x + 7 * lado;
+    const h = (24 - 8 * Math.abs(lado)) * escala;
+    g.poly([a - 6, y, a + lado * 4, y - h, a + 6, y]).fill({ color: 0x71b5da, alpha: 0.83 });
+    g.poly([a - 6, y, a + lado * 4, y - h, a, y - 3]).fill(0xc5f6ff);
+  }
+}
+
+function sombra(g: Graphics, x = 0, y = 0): void {
+  g.ellipse(x, y, 20, 4).fill({ color: 0x1c1512, alpha: 0.35 });
+}
+
+function queda(g: Graphics, planta: boolean, cor: number, x = 0, y = 0): void {
+  g.poly([x, y - 4, x + 27, y - 2, x + 25, y + 3, x, y + 4]).fill(planta ? 0x704830 : cor);
+  g.poly([x, y - 3, x + 24, y - 2, x, y]).fill(0xc0925e);
+  if (planta) {
+    g.poly([x + 12, y - 9, x + 25, y - 10, x + 33, y, x + 24, y + 9, x + 11, y + 6, x + 17, y]).fill(cor);
+    g.poly([x + 12, y - 9, x + 25, y - 10, x + 33, y, x + 21, y - 3]).fill({ color: 0xcdcf76, alpha: 0.53 });
+  }
 }
