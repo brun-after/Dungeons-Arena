@@ -3,6 +3,7 @@
 // máximo prometido, e a mecânica. O "+" de cada atributo ganha a prévia do próximo ponto (qual ponta sobe e quanto).
 // Textos sempre por textContent (sem HTML montado a partir de dados).
 
+import { hibrido, TECNICAS } from '../progression/tecnicas';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Atributos, Bolsa } from '../entities/entidade';
 import { t, type ChaveTexto } from '../i18n';
@@ -156,6 +157,8 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
     const { estilo, caminho, parceiro, extra } = principal;
     const nome = parceiro ? estilo.nome + ' + ' + parceiro.nome : estilo.nome;
     painel.append(el('strong', 'via-atual', nome), el('p', 'detalhe-item', caminho.recurso + ' · ' + GATILHOS[caminho.gatilho]));
+    const par = hibrido(principal);
+    if (par) painel.append(el('p', 'via-ativa', [par.nome, par.especial, ...par.poderes.map(p => PODERES[p])].filter(Boolean).join(' ')));
     if (extra) painel.append(el('p', 'estilo-classe', 'Sinergia · ' + PODERES[extra]));
   }
   painel.append(el('p', 'detalhe-item', t('estilos.subclasses')));
@@ -179,10 +182,12 @@ export function painelDeEstilos(ctx: CtxPainel, bolsa: Bolsa, efetivos: Atributo
       const grau = progresso(radar, k);
       const detalhes = el('details', 'trilha-subclasse');
       const lider = radar.lider === k;
+      const tecnica = TECNICAS[e.id];
       const etapas = [
         [25, 'Despertar', GATILHOS[via.gatilho] + ' — ' + PODERES[via.passiva]],
         [45, via.recurso, DESCARGAS[disparo(e.id)] + ' — ' + PODERES[via.descarga]],
-        [65, 'Domínio', PODERES[via.dominio]],
+        [45, tecnica?.nome ?? 'Técnica', tecnica?.dica ?? ''],
+        [65, 'Domínio', PODERES[via.dominio] + (tecnica ? ' No grimório, ' + tecnica.variante + ' · ' + tecnica.efeito : '')],
         [85, 'Maestria', 'A ultimate ativa a descarga sem gastar cargas. ' + PODERES[via.maestria]],
         [100, 'Ascensão', PODERES[via.ascensao]],
         [115, 'Transcendência', 'Bastam 2 cargas para a descarga.'],

@@ -48,6 +48,9 @@ function escolherAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d
     if (inv.comportamento === 'protetor') {
       if (!dono || chebyshev(celulaOcupada(dono), celulaOcupada(x)) > r.raioProtetor || !ameacaODono(estado, x, dono, janela)) continue;
     }
+    const ordem = dono?.tecnica;
+    if (ordem && ordem.ate > estado.tick && ordem.alvo === x.id &&
+        (ordem.id === 'senhor_da_horda' || (ordem.id === 'mestre_de_feras' && ordem.vinculo === e.id))) return x;
     const chave = inv.comportamento === 'assassino' ? [prioridadeDeAlvo(x), x.hp, d] : [prioridadeDeAlvo(x), d, x.hp];
     const c = melhor ? compara(chave, chaveMelhor) : -1;
     if (!melhor || c < 0 || (c === 0 && x.id < melhor.id)) {
@@ -151,7 +154,14 @@ export function processarInvocacao(estado: EstadoJogo, ctx: ContextoSimulacao, e
     seguirDono(estado, ctx, e, dono);
     return;
   }
+  const ordem = dono?.tecnica;
+  const guarda = dono && ordem?.id === 'senhor_da_horda' && ordem.modo === 2 && ordem.ate > estado.tick;
   const alvo = escolherAlvo(estado, ctx, e, dono);
+  if (guarda && (!alvo || chebyshev(celulaOcupada(dono), celulaOcupada(alvo)) > 2)) {
+    mudarModo(ia, 'patrulha', null, estado.tick);
+    seguirDono(estado, ctx, e, dono);
+    return;
+  }
   // O protetor não se afasta do dono além do raio dele.
   const longeDemais = inv.comportamento === 'protetor' && dono !== undefined && chebyshev(celulaOcupada(e), celulaOcupada(dono)) > ctx.balance.invocacoes.raioProtetor;
   if (!alvo || longeDemais) {

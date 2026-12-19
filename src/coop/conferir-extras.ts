@@ -3,6 +3,7 @@
 // vínculo, o companheiro do Aventureiro, as missões, o diário e as vitórias sobre os chefes. Cada um é conferido
 // contra o conteúdo (o save do aparelho não prova nada, §3.7) e só passa o que cabe. Puro.
 
+import { TECNICAS } from '../progression/tecnicas';
 import { receitasPocoes } from '../progression/receitas-pocao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { levaRuna, idDoEncaixe } from '../combat/encaixe-runa';
@@ -87,6 +88,12 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   }
   // Marco 50 (21/11/2026, D-196): a compreensão (0 a 100) e as acelerações, só das skills que a bolsa conhece.
   const conhece = (id: string) => bolsa.conhecidas.some((c) => c.id === id);
+  if (ehObjeto(b.variantes)) {
+    for (const [id, via] of Object.entries(b.variantes)) {
+      if (conhece(id) && typeof via === 'string' && Object.hasOwn(TECNICAS, via)) (bolsa.variantes ??= {})[id] = via;
+    }
+  }
+  if (Array.isArray(b.paginas)) bolsa.paginas = b.paginas.filter((id): id is string => typeof id === 'string' && conhece(id)).slice(0, 3);
   if (ehObjeto(b.compreensao)) {
     const compreensao: Record<string, number> = {};
     for (const [k, n] of Object.entries(b.compreensao)) {

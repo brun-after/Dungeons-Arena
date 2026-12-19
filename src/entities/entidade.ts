@@ -40,7 +40,6 @@ export interface TrilhaDeClasse {
   chaves: Record<string, number>;
   degraus: number;
 }
-
 export interface EfeitoAtivo {
   /** Célula na última pulsação do sangramento da armadilha. */
   feridaX?: number;
@@ -65,11 +64,9 @@ export interface EfeitoAtivo {
   inicioTick: number;
   acumulos: number;
 }
-
 /** Comportamento da invocação (§2.9, marco 10A-3). */
 // Marco 38 (08/11/2026, D-142): `escoltado`, o protegido da missão de escolta (só segue o dono, nunca ataca).
 export type ComportamentoInvocacao = 'agressivo' | 'assassino' | 'protetor' | 'curador' | 'isca' | 'torre' | 'escoltado';
-
 /** Invocação ou dominado (§2.9): de quem é, até quando, e se foi dominado (sobrevive ao dono). */
 export interface DadosInvocacao {
   donoId: EntidadeId;
@@ -111,7 +108,6 @@ export interface DadosInvocacao {
   /** Marco 40 (14/11/2026, D-168): o servo vai na névoa do Necromante até este tick (em volta dele, sem lutar). */
   nevoaAteTick?: number;
 }
-
 /** Ação em conjuração (§2.7, etapa 3). Ticks publicados para a telegrafia (§3.6). */
 /**
  * Marco 27 (29/10/2026, D-126): o estado das armas de classe na entidade. Só primitivos. O básico da mão secundária é
@@ -132,7 +128,6 @@ export interface EstadoArmas {
   /** Rapieira: levar um golpe deixa o próximo básico crítico até o tick. */
   ripostaAteTick?: number;
 }
-
 export interface AcaoEmCurso {
   destrocos?: readonly import('../combat/telecinese').OrigemDeDestrocos[];
   preparaGiro?: boolean;
@@ -150,13 +145,11 @@ export interface AcaoEmCurso {
   lancamentoTick: number;
   impactoPrevistoTick: number;
 }
-
 /**
  * Só o falcão do Aventureiro: `pousado` no ombro do dono (marco 24, D-098); `mergulho` voando ao alvo do golpe e
  * `dash` cortando a linha de um projétil (marco 25, D-102), os dois mais rápidos que a patrulha.
  */
 export type ModoIa = 'patrulha' | 'hesitando' | 'perseguindo' | 'pousado' | 'mergulho' | 'dash';
-
 /** Estado da IA (§2.6). Só dados, com PRNG próprio: reproduzível no harness. */
 export interface EstadoIa {
   modo: ModoIa;
@@ -210,13 +203,11 @@ export interface EstadoIa {
   estranhoAteTick?: number;
   proximoEstranhamentoTick?: number;
 }
-
 /** Quem causou dano e quando, para dividir XP entre participantes (§2.7, morte). */
 export interface Participacao {
   id: EntidadeId;
   tick: number;
 }
-
 /** Uma entrada da mochila. `invId` é estável enquanto o item existir (§2.10). */
 export interface ItemNaMochila {
   invId: string;
@@ -225,18 +216,15 @@ export interface ItemNaMochila {
   /** Marco 14: o conteúdo do livro raro (o id da habilidade gerada); null nos demais. */
   ref: string | null;
 }
-
 /** Marco 24 (24/10/2026, D-094): a barra tem 6 teclas — 1 e 2 só de classe, 3 a 6 só gerais (eram 4 livres). */
 export const SLOTS_BARRA = 6;
 export const SLOTS_CLASSE = 2;
-
 /** Marco 14: uma habilidade que o personagem conhece, no rank e com os caminhos escolhidos (definitivos). */
 export interface HabilidadeConhecida {
   id: string;
   rank: number;
   caminhos: string[];
 }
-
 /**
  * Ficha de quem tem progressão (§2.10, §2.12): atributos-base e fontes de modificador. Os campos
  * `atributos`, `defesa`, `hpMax` e `manaMax` da entidade são sempre derivados daqui
@@ -248,7 +236,6 @@ export interface HabilidadeConhecida {
  * volta também os pontos que tinha posto nele.
  */
 export const SISTEMA_DO_PERSONAGEM = 40;
-
 export interface Bolsa {
   atributosBase: Atributos;
   defesaBase: number;
@@ -298,6 +285,8 @@ export interface Bolsa {
   /** Marco 39 (D-150): o uso de cada elemento para o vínculo (valor no `tick`; esfria na leitura). */
   vinculoUso?: Partial<Record<'fisico' | Elemento, { valor: number; tick: number }>>;
   /** Marco 39 (D-151): a runa escolhida em cada encaixe (id da skill de classe ou da ultimate); ausente = a padrão. */
+  variantes?: Record<string, string>;
+  paginas?: string[];
   runas?: Partial<Record<string, 'fisico' | Elemento>>;
   /** Marco 18 (17/10/2026, D-068): a habilidade sendo estudada (aprender não é instantâneo); null = nenhuma. */
   estudo: Estudo | null;
@@ -321,7 +310,6 @@ export interface Bolsa {
   tentativasFusao?: Record<string, number>;
   receitasPocao?: string[];
 }
-
 /** Marco 18 (D-068): estudo de uma habilidade nova. Só anda com o jogo rodando (um tick por tick de simulação). */
 export interface Estudo {
   id: string;
@@ -409,6 +397,7 @@ export interface Entidade {
   colhidoPor?: EntidadeId;
   habilidades: string[];
   efeitos: EfeitoAtivo[];
+  paralelo?: AcaoEmCurso;
   acao: AcaoEmCurso | null;
   alvoSelecionado: EntidadeId | null;
   /** Ajuste de 15/10/2026 (D-065): travado, o alvo só muda por escolha do jogador. Ausente em saves antigos = false. */
@@ -460,6 +449,9 @@ export interface Entidade {
   aparencia: AparenciaEquipada | null;
   /** Marco 39 (D-147): os estilos que já despertaram (ids; ponta com a intensidade mínima do diário). */
   estilos: string[];
+  tecnica?: import('../progression/tecnicas').EstadoTecnica;
+  brasasAte?: number;
+  marcasEstilo?: { dono: string; tipo: string; ate: number; nivel: number; pulso: number }[];
   recursoEstilo?: { id: string; cargas: number; ate: number; proximo: number; acao?: number; alvo?: string; skill?: string };
   /** Marco 18: o último golpe com dano que a entidade levou (quem e com qual habilidade) — o "ao abater" lê. */
   ultimoGolpe: { fonteId: EntidadeId; chave: string } | null;
@@ -725,6 +717,8 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.encontros ? { encontros: Object.fromEntries(Object.entries(b.encontros).map(([id, r]) => [id, { ...r }])) } : {}),
     ...(b.vitorias ? { vitorias: { ...b.vitorias } } : {}),
     ...(b.azarDePeca ? { azarDePeca: { ...b.azarDePeca } } : {}),
+    ...(b.variantes && { variantes: { ...b.variantes } }),
+    ...(b.paginas && { paginas: [...b.paginas] }),
     ...(b.runas ? { runas: { ...b.runas } } : {}),
     ...(b.vinculoUso ? { vinculoUso: Object.fromEntries(Object.entries(b.vinculoUso).map(([k, r]) => [k, { ...r }])) } : {}),
     ...(b.compreensao ? { compreensao: { ...b.compreensao } } : {}),
@@ -775,6 +769,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     atributos: { ...e.atributos },
     habilidades: [...e.habilidades],
     efeitos: e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null })),
+    ...(e.paralelo && { paralelo: { ...e.paralelo } }),
     acao: e.acao ? { ...e.acao } : null,
     participacao: e.participacao.map((p) => ({ ...p })),
     ia: e.ia
@@ -792,6 +787,9 @@ export function clonarEntidade(e: Entidade): Entidade {
     buffsArmados: e.buffsArmados.map((b) => ({ ateTick: b.ateTick, efeito: { ...b.efeito, interno: b.efeito.interno ? { ...b.efeito.interno } : null } })),
     aparencia: clonarAparencia(e.aparencia),
     estilos: [...e.estilos],
+    ...(e.marcasEstilo && { marcasEstilo: e.marcasEstilo.map(m => ({ ...m })) }),
+    ...(e.tecnica && { tecnica: { ...e.tecnica, ...(e.tecnica.zonas && { zonas: e.tecnica.zonas.map(z => ({ ...z })) }),
+      ...(e.tecnica.fila && { fila: [...e.tecnica.fila] }) } }),
     ...(e.recursoEstilo && { recursoEstilo: { ...e.recursoEstilo } }),
     ultimoGolpe: e.ultimoGolpe ? { ...e.ultimoGolpe } : null,
     ...(e.tatica ? { tatica: { ...e.tatica, aparou: e.tatica.aparou ? { ...e.tatica.aparou } : null, etapas: e.tatica.etapas.map((a) => ({ ...a, alvos: [...a.alvos], fatos: [...a.fatos], concluidos: [...a.concluidos] })) } } : {}),

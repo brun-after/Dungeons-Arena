@@ -69,6 +69,7 @@ import { registrarDescobertas } from '../progression/diario';
 import { coletarObjetos, expirarDrops } from '../world/objetos';
 import { processarPortas } from '../world/portas';
 import { processarSpawner } from '../world/spawner';
+import { processarTecnicas, usarTecnica } from '../combat/tecnicas';
 import { escolherRuna } from '../combat/runas';
 import { criarPortais, prepararPocao } from '../progression/preparo-pocao';
 import { fundir } from '../progression/alquimia';
@@ -110,6 +111,7 @@ export function simular(
   // Marco 60 (05/12/2026, D-215): os círculos do Alquimista (alimentações que chegam, o tempo, o espelho).
   processarCirculosAlquimicos(estado, ctx, saida);
   processarRiosDePrata(estado, ctx, saida);
+  processarTecnicas(estado, ctx, saida, (e, id) => iniciarAcao(estado, ctx, e, id, undefined, saida));
   processarAutoAtaque(estado, ctx, saida);
   // Marco 26 (D-121): o personagem anda atrás do alvo selecionado (opção seguir alvo).
   processarSeguirAlvo(estado, ctx, saida);
@@ -278,6 +280,9 @@ function aplicarComandos(
         break;
       case 'atualizarSistema':
         aplicarAtualizacao(ator, ctx, cmd.pontos, estado.tick, saida);
+        break;
+      case 'tecnicaEstilo':
+        usarTecnica(estado, ctx, ator, saida, cmd.acao, cmd.habilidade);
         break;
       case 'escolherRuna':
         escolherRuna(ctx, ator, cmd.habilidade, cmd.runa, estado.tick);
