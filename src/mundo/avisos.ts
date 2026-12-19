@@ -122,6 +122,7 @@ export type AvisoDoMundo =
   | { tipo: 'erroDesafio'; motivo: import('./desafio').ErroDesafio }
   | { tipo: 'visoesParty'; visoes: VisaoExternaParty[] }
   /** Onde a sessão está: o nome, o perigo, se há PvP e o canal (a mesma região pode ter mais de uma sala). */
+  | { tipo: 'niveisCidades'; medias: import('./viagem-cidade').MediaRegional[] }
   | { tipo: 'calendario'; agora: number }
   // D-218: `resumo` é o painel Acampamentos (a saúde, o ataque e a projeção de cada um).
   | { tipo: 'acampamentos'; regioes: string[]; pontos?: { regiao: string; x: number; y: number }[]; resumo?: import('./painel-acampamentos').ResumoDeAcampamento[] }

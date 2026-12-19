@@ -21,14 +21,14 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
   });
 
   function emitir(cmd: Comando) {
-    if (cmd.t !== 'equiparHabilidade' || !cmd.id) return enviar(cmd);
+    if (cmd.t !== 'equiparHabilidade' || !cmd.id) { enviar(cmd); return; }
     const j = jogador();
     const { id, slot } = cmd;
     if (!j?.bolsa || teclaRecusa(ctx,j.bolsa,slot,id)) return;
     const b = j.bolsa;
     const antes = b.barra[slot];
     if (antes === id) return;
-    if (!antes) return enviar(cmd);
+    if (!antes) { enviar(cmd); return; }
     const atual = habilidadeDoAtor(ctx,j,antes);
     const nova = habilidadeDoAtor(ctx,j,id);
     if (!atual || !nova || modal.aberto()) return;
@@ -50,6 +50,8 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
     const acoes = elemento('div','acoes-comparar');
     acoes.append(resumo, acao('Cancelar','cancelar-troca',modal.fechar), confirmar);
     const grade = elemento('div','cartoes-comparar');
+    grade.tabIndex = 0;
+    grade.setAttribute('aria-label','Cartas e simulações das habilidades');
     const niveis = elemento('div','niveis-leitura');
     niveis.setAttribute('role','group');
     niveis.setAttribute('aria-label','Informação nas duas cartas');
@@ -77,6 +79,7 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
     });
     const mostrar = (n:number) => {
       cartoes.forEach(c=>{ c.mostrar(n); });
+      grade.scrollTop = 0;
       [...niveis.children].forEach((e,i)=>{ e.setAttribute('aria-pressed',String(n===i)); });
     };
     LEITURAS.forEach((nome,i)=>{ niveis.append(acao(nome,'comparar-' + String(i),()=>{ mostrar(i); })); });
@@ -100,13 +103,14 @@ export function compararHabilidades(ctx: ContextoSimulacao, jogador: () => Entid
     }
     async function iniciar() {
       if (!j) return;
+      grade.scrollTop = 0;
       simular.disabled = true;
       pausa.hidden = true;
       simular.textContent = 'Preparando…';
       const visores = dupla ??= treino.ladoALado();
       const prontas = await Promise.all(cartoes.map((c,i) => {
         const v = visores[i];
-        if (!v) return false;
+        if (!v) return Promise.resolve(false);
         v.montar(c.palco,true,atualizar);
         return v.carregar({ jogador:j, id:c.chave },true);
       }));

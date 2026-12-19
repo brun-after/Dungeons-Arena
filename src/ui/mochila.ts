@@ -388,7 +388,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       const tempo = el('strong');
       tempo.dataset.estudoRestante = bolsa.estudo.id;
       aviso.append(tempo);
-      aviso.setAttribute('role', 'status');
+      aviso.setAttribute('aria-live', 'off');
       bolsaPainel.append(aviso);
     }
     const teclas = lerPreferencias().atalhos;
@@ -410,7 +410,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     });
     if (!lista.childElementCount) bolsaPainel.append(el('p','vazio-modal', somenteEquip ? 'Nenhuma peça na reserva.' : t('mochila.semItens')));
     if (lista.childElementCount || buscaItem) {
-      buscaItens(bolsaPainel,lista,{ equipamento:somenteEquip, soltar:!!ctx.modo.objetosDeFase, busca:buscaItem, organizar,
+      buscaItens(bolsaPainel,lista,{ equipamento:somenteEquip, soltar:ctx.modo.objetosDeFase, busca:buscaItem, organizar,
         filtrar: texto=>{ buscaItem=texto; }, alternar:()=>{ organizar=!organizar; desenhar(); } });
     }
     bolsaPainel.append(lista);

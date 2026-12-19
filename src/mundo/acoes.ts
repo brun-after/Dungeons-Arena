@@ -73,6 +73,7 @@ export type AcaoDoMundo =
   | { a: 'mercado'; op: 'cancelar'; id: string }
   | { a: 'mercado'; op: 'receber' }
   /** 09/11/2026 (D-143): abrir o Portal temporário daqui até o ponto marcado no mapa. */
+  | { a: 'niveisCidades' }
   | { a: 'portal'; lugar: string; x: number; y: number }
   /** Marco 53 (22/11/2026, D-203): morto, onde renascer (o acampamento, a vila salva ou a vila central). */
   | { a: 'renascer'; onde: LugarDeRenascer };
@@ -184,6 +185,7 @@ export function lerAcaoDoMundo(v: unknown): AcaoDoMundo | null {
     case 'renascer':
       if (id(v.onde) && v.onde.startsWith('acampamento:') && v.onde.length > 12) return { a: 'renascer', onde: `acampamento:${v.onde.slice(12)}` };
       return umDe(LUGARES_DE_RENASCER, v.onde) ? { a: 'renascer', onde: v.onde } : null;
+    case 'niveisCidades': return { a:'niveisCidades' };
     case 'portal':
       return id(v.lugar) && inteiro(v.x, 0, 1000) && inteiro(v.y, 0, 1000) ? { a: 'portal', lugar: v.lugar, x: v.x, y: v.y } : null;
     default:

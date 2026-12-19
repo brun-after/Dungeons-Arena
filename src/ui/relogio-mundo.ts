@@ -2,7 +2,7 @@
 // noite cai ou o dia nasce. A hora sai de mundo/ciclo.ts (a mesma conta do servidor).
 
 import { horaDoMundo, type FaseDoDia, type RegrasDoCiclo } from '../mundo/ciclo';
-import { proximasAberturas, type RegrasDoCalendario } from '../mundo/calendario-vilas';
+import { calendarioDasVilas, proximasAberturas, type RegrasDoCalendario } from '../mundo/calendario-vilas';
 import type { Reino } from '../mundo/reino';
 import { t } from '../i18n';
 import { agoraDoMundo } from './hora-do-mundo';
@@ -25,21 +25,32 @@ export function textoDosPortoes(agora: number, reino: Reino, ciclo: RegrasDoCicl
   return { curto, completo };
 }
 
-export function criarRelogioDoMundo(ciclo: RegrasDoCiclo, avisar: (texto: string) => void, relogio = agoraDoMundo, portoes?: { reino: Reino; calendario: RegrasDoCalendario }): { elemento: HTMLElement; destruir: () => void } {
+export function criarRelogioDoMundo(ciclo: RegrasDoCiclo, avisar: (texto: string) => void, relogio = agoraDoMundo, portoes?: { reino: Reino; calendario: RegrasDoCalendario; ir?: () => void }): { elemento: HTMLElement; destruir: () => void } {
   const el = document.createElement('div');
   el.className = 'relogio-mundo';
-  el.setAttribute('role', 'timer');
+  const texto = document.createElement('span');
+  texto.setAttribute('role','timer');
+  const ir = document.createElement('button');
+  ir.type = 'button';
+  ir.className = 'ir-cidade';
+  ir.textContent = 'Ir';
+  ir.title = 'Ver cidades abertas, rotas e portais';
+  ir.hidden = true;
+  ir.onclick = () => { portoes?.ir?.(); };
+  el.append(texto,ir);
   let anterior: FaseDoDia | null = null;
   const atualizar = () => {
     const agora = relogio();
     const hora = horaDoMundo(agora, ciclo);
     const min = Math.max(1, Math.ceil((hora.fim - agora) / 60_000));
-    el.textContent = `${t(`mundo.hora.${hora.fase}`)} · ${t('mundo.hora.falta', { min })}`;
+    let linha = `${t(`mundo.hora.${hora.fase}`)} · ${t('mundo.hora.falta', { min })}`;
     if (portoes) {
       const p = textoDosPortoes(agora, portoes.reino, ciclo, portoes.calendario);
-      if (p.curto) el.textContent += ` · ${p.curto}`;
+      if (p.curto) linha += ` · ${p.curto}`;
+      ir.hidden = !portoes.ir || !calendarioDasVilas(agora,portoes.reino,ciclo,portoes.calendario).abertas.length;
       el.title = p.completo;
     }
+    if (texto.textContent !== linha) texto.textContent = linha;
     el.dataset.fase = hora.fase;
     if (anterior !== null && anterior !== hora.fase && (hora.fase === 'noite' || hora.fase === 'dia')) avisar(t(`mundo.hora.aviso.${hora.fase}`));
     anterior = hora.fase;
