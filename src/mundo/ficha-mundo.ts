@@ -17,7 +17,13 @@ import { pedidoDoPersonagem, type PedidoDePersonagem } from '../coop/personagem'
 import type { Reino } from './reino';
 
 export const VERSAO_FICHA_MUNDO = 2;
-export const SLOTS_DO_MUNDO = 5;
+export const SLOTS_BASE_MUNDO = 5;
+export const MAX_SLOTS_MUNDO = 10;
+
+export function limiteDeSlotsMundo(valor: unknown): number {
+  return typeof valor === 'number' && Number.isInteger(valor) && valor >= SLOTS_BASE_MUNDO && valor <= MAX_SLOTS_MUNDO
+    ? valor : SLOTS_BASE_MUNDO;
+}
 const MAX_NOME = 24;
 
 export interface FichaDoMundo {

@@ -34,8 +34,9 @@ D-129 ([DECISOES.md](DECISOES.md)); aqui fica como jogar, como rodar e onde mexe
 
 ## Para jogar
 
-- Menu **Mundo** (ou `?jogo=mundo`). É preciso entrar com a conta Google. Cada conta tem até 5 personagens, e todo
-  personagem novo começa no nível 1, na Vila do Centro.
+- Menu **Mundo** (ou `?jogo=mundo`). É preciso entrar com a conta Google. Contas criadas até 19/12/2026 às
+  18h17min23s (Brasília) têm 10 espaços, mesmo sem personagem anterior. As demais têm 5.
+  Todo personagem novo começa no nível 1, na Vila do Centro.
 - **Gerenciar personagens:** na seleção, **Excluir** pede o nome exato antes de apagar permanentemente o
   personagem, incluindo mochila, equipamento, progresso e banco. É preciso sair do jogo e resolver os anúncios
   e recebimentos do mercado antes. O espaço fica livre para criar outro personagem.
@@ -145,6 +146,9 @@ npm run dev
    - a variável `SUPABASE_URL` já existe desde o marco 17.
 2. **Tabela:** a migração `supabase/migrations/20261030120000_personagens_mundo.sql` sobe pela integração do
    Supabase com o GitHub, como a tabela `saves` ([IMPLANTACAO.md](IMPLANTACAO.md)).
+   A migração `20261219211723_slots_mundo.sql` registra a ampliação em `slots_mundo` para contas existentes
+   até o corte. O servidor consulta o limite pela conta autenticada. Sem registro, valem os 5 espaços básicos.
+   A seleção, a entrada e a exclusão usam esse limite. A campanha tem seus próprios espaços.
 3. **Deploy:** o próximo deploy grava as duas no `.env` da VM. O log `mundo_sem_nuvem` na partida diz que a chave não
    chegou.
 

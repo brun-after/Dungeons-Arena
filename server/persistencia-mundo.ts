@@ -6,7 +6,8 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { ehObjeto } from '../src/core/validar';
-import { lerFichaDoMundo, SLOTS_DO_MUNDO, type FichaDoMundo } from '../src/mundo/ficha-mundo';
+import { lerFichaDoMundo, limiteDeSlotsMundo, MAX_SLOTS_MUNDO, SLOTS_BASE_MUNDO, type FichaDoMundo } from '../src/mundo/ficha-mundo';
+import { registrarLog } from './metricas';
 import type { Reino } from '../src/mundo/reino';
 import type { Mudancas, Vinculo } from '../src/mundo/rede-social';
 
@@ -23,6 +24,7 @@ export interface PersistenciaMundo {
   gravarVinculos(mudancas: Mudancas): Promise<void>;
   /** A conta do token, ou null se não confere. */
   autenticar(token: string): Promise<string | null>;
+  limiteDeSlots(conta: string): Promise<number>;
   listar(conta: string): Promise<ResumoDoMundo[]>;
   listarAcampados?(): Promise<{ identidade: string; ficha: FichaDoMundo }[]>;
   carregar(conta: string, slot: number): Promise<FichaDoMundo | null>;
@@ -31,7 +33,12 @@ export interface PersistenciaMundo {
 }
 
 export function slotValido(v: unknown): v is number {
-  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= SLOTS_DO_MUNDO;
+  return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= MAX_SLOTS_MUNDO;
+}
+
+/** Para os cinco slots básicos a entrada continua sem consulta adicional. */
+export async function slotPermitido(p: PersistenciaMundo, conta: string, slot: number): Promise<boolean> {
+  return slot <= SLOTS_BASE_MUNDO || slot <= await p.limiteDeSlots(conta);
 }
 
 export function resumoDaFicha(slot: number, f: FichaDoMundo): ResumoDoMundo {
@@ -63,13 +70,17 @@ export class PersistenciaEmMemoria implements PersistenciaMundo {
     this.fichas.delete(`${conta}#${String(slot)}`);
   }
 
+  limiteDeSlots(): Promise<number> {
+    return Promise.resolve(SLOTS_BASE_MUNDO);
+  }
+
   autenticar(token: string): Promise<string | null> {
     return Promise.resolve(/^local:[\w-]{1,40}$/.test(token) ? token : null);
   }
 
   listar(conta: string): Promise<ResumoDoMundo[]> {
     const lista: ResumoDoMundo[] = [];
-    for (let slot = 1; slot <= SLOTS_DO_MUNDO; slot++) {
+    for (let slot = 1; slot <= MAX_SLOTS_MUNDO; slot++) {
       const f = this.fichas.get(`${conta}#${String(slot)}`);
       if (f) lista.push(resumoDaFicha(slot, f));
     }
@@ -118,6 +129,15 @@ export class PersistenciaSupabase implements PersistenciaMundo {
   async autenticar(token: string): Promise<string | null> {
     const { data, error } = await this.cliente.auth.getUser(token);
     return error ? null : data.user.id;
+  }
+
+  async limiteDeSlots(conta: string): Promise<number> {
+    const { data, error } = await this.cliente.from('slots_mundo').select('limite').eq('user_id', conta).maybeSingle();
+    if (error) {
+      registrarLog('slots_mundo_indisponiveis', { codigo: error.code });
+      return SLOTS_BASE_MUNDO;
+    }
+    return limiteDeSlotsMundo(data?.limite);
   }
 
   async listarAcampados(): Promise<{ identidade: string; ficha: FichaDoMundo }[]> {

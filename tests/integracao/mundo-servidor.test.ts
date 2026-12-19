@@ -2,7 +2,7 @@
 // testes): criar o personagem na vila de início, a lista da conta, a troca de sala pelo bilhete ao passar pela
 // borda, a recusa de quem entra fora da vila salva e a ficha gravada ao sair.
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { MensagemServidor } from '../../src/arena/protocolo';
 import { versaoDoConteudo } from '../../src/arena/protocolo';
 import type { AvisoDoMundo } from '../../src/mundo/avisos';
@@ -56,18 +56,39 @@ describe('Mundo (servidor real)', () => {
       await expect(excluirPersonagemDoMundo(url(), 'invalido', 5, 'Quinto')).rejects.toThrow('sem_conta');
     } finally { await a.conexao.encerrar(); }
     await expect(excluirPersonagemDoMundo(url(), token, 5, 'Outro')).rejects.toThrow('nome_diferente');
-    expect(await personagensDoMundo(url(), token)).toEqual([expect.objectContaining({ slot: 5, nome: 'Quinto' })]);
+    expect(await personagensDoMundo(url(), token)).toMatchObject({ limiteSlots: 5, personagens: [{ slot: 5, nome: 'Quinto' }] });
     await excluirPersonagemDoMundo(url(), token, 5, 'Quinto');
-    expect(await personagensDoMundo(url(), token)).toEqual([]);
+    expect(await personagensDoMundo(url(), token)).toEqual({ limiteSlots: 5, personagens: [] });
     const b = await entrarNoLugar(token, { lugar: 'regiao:vila_do_centro', slot: 5, criar: { classeId: 'guerreiro', nome: 'Novo' } });
     await b.conexao.encerrar();
     await expect(conectarMundo(url(), token, { lugar: 'regiao:vila_do_centro', slot: 6, criar: { classeId: 'mago', nome: 'Sexto' } })).rejects.toThrow('slot_invalido');
+  });
+  it('a ampliação pertence à conta, vale sem personagens e permanece após excluir o décimo', async () => {
+    const token = 'local:dez-slots';
+    const coord = SalaMundoColyseus.coordenador;
+    if (!coord) throw new Error('sem coordenador');
+    const limite = vi.spyOn(coord.persistencia, 'limiteDeSlots').mockImplementation(conta => Promise.resolve(conta === token ? 10 : 5));
+    const lugar = 'regiao:vila_do_centro';
+    const criar = { classeId: 'mago', nome: 'Decimo' };
+    try {
+      expect(await personagensDoMundo(url(), token)).toEqual({ limiteSlots: 10, personagens: [] });
+      const a = await entrarNoLugar(token, { lugar, slot: 10, criar });
+      await a.conexao.encerrar();
+      expect(await personagensDoMundo(url(), token)).toMatchObject({ limiteSlots: 10, personagens: [{ slot: 10, nome: 'Decimo' }] });
+      const b = await entrarNoLugar(token, { lugar, slot: 10 });
+      await b.conexao.encerrar();
+      await expect(conectarMundo(url(), token, { lugar, slot: 11, criar })).rejects.toThrow('slot_invalido');
+      await expect(conectarMundo(url(), 'local:nova', { lugar, slot: 10, criar })).rejects.toThrow('slot_invalido');
+      await expect(excluirPersonagemDoMundo(url(), 'local:nova', 10, 'Decimo')).rejects.toThrow('slot_invalido');
+      await excluirPersonagemDoMundo(url(), token, 10, 'Decimo');
+      expect(await personagensDoMundo(url(), token)).toEqual({ limiteSlots: 10, personagens: [] });
+    } finally { limite.mockRestore(); }
   });
   it('cria o personagem na vila, lista na conta e não deixa entrar duas vezes', async () => {
     const token = 'local:conta-a';
     const a = await entrarNoLugar(token, { lugar: 'regiao:vila_do_centro', slot: 1, criar: { classeId: 'mago', nome: 'Merlin' } });
     expect(a.aviso('lugar')).toMatchObject({ lugar: 'regiao:vila_do_centro', canal: 1 });
-    const lista = await personagensDoMundo(url(), token);
+    const { personagens: lista } = await personagensDoMundo(url(), token);
     expect(lista).toEqual([expect.objectContaining({ slot: 1, nome: 'Merlin', classeId: 'mago', vilaSalva: 'vila_do_centro' })]);
     await expect(conectarMundo(url(), token, { lugar: 'regiao:vila_do_centro', slot: 1 })).rejects.toThrow();
     await a.conexao.encerrar();
@@ -84,7 +105,7 @@ describe('Mundo (servidor real)', () => {
     const id = ficha.personagem.bolsa.personagemId;
     coord.acampados.set(id, { identidade: token + '#1', ficha, salas: new Map() });
     try {
-      const [p] = await personagensDoMundo(url(), token);
+      const { personagens: [p] } = await personagensDoMundo(url(), token);
       expect(p?.acampamentos).toMatchObject([{ estado: 'ativo', regiao: 'campos_do_oeste' }]);
     } finally { coord.acampados.delete(id); }
   });
