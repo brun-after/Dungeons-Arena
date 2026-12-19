@@ -1,14 +1,15 @@
 // Capítulo I. O acabamento usa o atlas existente e não constitui mais um eixo.
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
 import { arte, type Arte } from './arte';
+import { FORMAS_TELECINESE } from './telecinese';
 import type { Forma } from './formas';
 function receita(origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
   marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],
   corpo: Forma['corpo'], textura: Forma['textura'], visual: Arte, contrair = false): Forma {
   return { origem, trajetoria, cadencia, marca, permanencia, sentido, corpo, textura, visual, ...(contrair ? { contrair } : {}) };
 }
-
 export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
+  ...FORMAS_TELECINESE,
   // Primária de classe
   forma_lobo: receita('mao', 'parabola', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'garra', arte('bicho', 'sangue', 'verde', 'salto')),
   forma_urso: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rocha', arte('onda', 'terra', 'verde')),
@@ -427,7 +428,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   chamar_enxame: receita('circulos_frente', 'espiral', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'asa', arte('bicho', 'fogo')),
   chamar_escultores: receita('circulos_atras', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'runa0', arte('bicho', 'fogo')),
   // Passiva histórica
-  pele_de_pedra: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'rocha', arte('casca', 'terra')),
+  pele_de_pedra: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'rocha', arte('casca', 'terra')),
   tenacidade: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'hexagono', arte('casca', 'fisico')),
   disciplina_marcial: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'hexagono', arte('casca', 'fisico')),
   fluxo_restaurador: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'folha', arte('casca', 'cura')),
@@ -438,7 +439,7 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   brasa_interior: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'brasa', arte('casca', 'fogo')),
   imunidade_adquirida: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'alma', arte('casca', 'trevas')),
   toxinas_potentes: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'gota_viva', arte('casca', 'veneno')),
-  peso_da_rocha: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'hexagono', arte('casca', 'fisico')),
+  peso_da_rocha: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rachadura', arte('casca', 'terra')),
   silhueta_esquiva: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'hexagono', arte('casca', 'fisico')),
   golpe_traicoeiro: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'hexagono', arte('casca', 'fisico')),
   graca: receita('mao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'graos', 'alma', arte('casca', 'trevas')),
@@ -655,7 +656,6 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   caminho_de_prata: receita('selo', 'reta', 'golpe', 'trilha', 'nenhuma', 'ida', 'grande', 'caco', arte('linha', 'prata', 'gelo', 'salto')),
   vestir_filo: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'rocha', arte('casca', 'terra', 'prata'), true),
 };
-
 export const COMBOS: Readonly<Partial<Record<string, Forma>>> = {
   moedor_de_ferro: receita('mao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'arco_golpe', arte('anel', 'fisico', 'sagrado', 'espiral'), true),
   ariete: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'rocha', arte('area', 'terra', 'fisico', 'fissura', 'prisao')),

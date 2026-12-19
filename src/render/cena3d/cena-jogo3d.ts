@@ -156,7 +156,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fontes.push(fonte);
       }
       const espaco = espacoDo(q.mundo);
-      materia.quadro(espaco.frentes, fontes);
+      materia.quadro(espaco.frentes, fontes, q.estado.camposTaticos, q.estado.tick, q.vista.map(v => v / CELULA_PX));
       const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
       luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
       const dir = direcaoDaCamera();

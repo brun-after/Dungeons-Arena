@@ -68,14 +68,28 @@ describe('Matéria no espaço da câmera', () => {
       x: 3, y: 5, t: 0.42, raio: 1, giro: true, tumulo: false, muralha: false, fincado: false, tinta,
     }));
     sistema.quadro(frentes, []);
+    const pedra = cena.children[0];
+    if (!(pedra instanceof InstancedMesh)) throw new Error('Malha de terra ausente');
+    expect(pedra.count).toBe(0); // Nenhuma órbita solta, só há relevo onde existe colisão.
+    const campo = { tipo: 'muralha' as const, elemento: 'terra' as const, x: 3, y: 5, id: 1,
+      donoId: 'm', equipe: 'grupo', raio: 0, ateTick: 180, proximoPulso: 0, intervaloTicks: 0, efeito: null };
+    sistema.quadro(frentes, [], [campo], 30, [0, 0, 10, 10]);
     expect(cena.children).toHaveLength(3);
     for (const obj of cena.children) {
       if (!(obj instanceof InstancedMesh)) throw new Error('Lote ausente');
-      expect(obj.count).toBe(8);
-      expect(obj.instanceMatrix.array[13]).toBeGreaterThan(2);
+      if (obj === pedra) {
+        expect(obj.count).toBe(3);
+        expect(obj.instanceMatrix.array[13]).toBeCloseTo(1.92);
+        expect(obj.instanceMatrix.array[5]).toBeGreaterThan(0.5);
+      } else {
+        expect(obj.count).toBe(8);
+        expect(obj.instanceMatrix.array[13]).toBeGreaterThan(2);
+      }
       expect((obj.geometry as BufferGeometry).getAttribute('normal').count).toBeGreaterThan(20);
     }
-    sistema.quadro([], []);
+    sistema.quadro([], [], [campo], 35, [10, 10, 20, 20]);
+    expect(pedra.visible).toBe(false);
+    sistema.quadro([], [], [campo], 180);
     expect(cena.children.every(o => !o.visible)).toBe(true);
     sistema.destruir();
     expect(cena.children).toHaveLength(0);

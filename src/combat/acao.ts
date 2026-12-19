@@ -1,3 +1,6 @@
+import { lancarDestrocos, recolherDestrocos, type OrigemDeDestrocos } from './telecinese';
+import { TELECINESE } from './telecinese-catalogo';
+import { moldarTerra } from './relevo-temporario';
 import { dentroDoAcampamento } from '../mundo/selos';
 import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
 export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
@@ -35,7 +38,7 @@ import type { FonteDeDano } from './dano';
 import { acaoBloqueada, aplicarEfeito, bonusAtaqueBasico, multiplicadorDanoCausado, REGISTRO_EFEITOS } from './efeitos';
 import { excedeLimite } from './efeitos-fluxo';
 import { alvosDaForma, celulasDaLinha, deSuporte } from './formas';
-import { quebrarEm } from './quebraveis';
+import { elementoDoCenario, quebrarEm } from './quebraveis';
 import { celulaOcupada, chebyshev } from './geometria';
 import { aplicarImpacto } from './golpe';
 import { construirEfeito } from './registro-efeitos';
@@ -291,6 +294,9 @@ export function iniciarAcao(
   // cortaria a animação do salto para trás). No mesmo rumo (o dash até o alvo) e as skills saem na hora: segurar tudo
   // deixava o guerreiro forte demais nas metas.
   if (ehBasico(ator, hab.id) && !andarCabeNoDeslize(ctx, ator, estado.tick, mira.x - origem.x, mira.y - origem.y)) return recusar('movimento');
+  const tele = TELECINESE.get(hab.id);
+  const destrocos = tele && recolherDestrocos(estado, ctx, origem, mira, hab.id, tele);
+  if (tele && !destrocos) return recusar('sem_destrocos');
   if (ator.miraChuva) ator.miraChuva = null;
   if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
   // Marco 24 (D-097): quem ataca olha para o alvo (decide o "pelas costas" de quem bate nele).
@@ -337,6 +343,7 @@ export function iniciarAcao(
   const fixa = hab.id === 'fragmentos_fogo' || (hab.politicaImpacto === 'area' && !(canal && hab.politicaAlvo === 'hostil'));
   const alvoId = fixa ? null : (alvo?.id ?? null);
   ator.acao = {
+    ...(destrocos && { destrocos }),
     ...(preparaGiro(ator, hab) && { preparaGiro: true }),
     acaoId: novoId(estado),
     ...(hab.id === ator.armas?.secundario && (hab.id !== ator.ataqueBasico || (ator.armas.contador+1) % ctx.balance.armas.secundariaACada === 0) && { maoSecundaria: true }),
@@ -461,7 +468,7 @@ export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       (estado.fases ??= []).push({ atorId: ator.id, chave: a.chave, alvoId: a.alvoId, x: a.alvoX, y: a.alvoY, tick: a.impactoPrevistoTick, acaoId: a.acaoId });
       continue;
     }
-    lancar(estado, ctx, ator, hab, a.acaoId, { x: a.alvoX, y: a.alvoY }, alvo ?? null, saida);
+    lancar(estado, ctx, ator, hab, a.acaoId, { x: a.alvoX, y: a.alvoY }, alvo ?? null, saida, false, false, undefined, a.destrocos);
   }
 }
 
@@ -483,6 +490,7 @@ function lancar(
   falcaoChegou = false,
   /** 07/11/2026 (D-136): de onde o tiro sai (o círculo no ar do Dardo funesto, parado onde foi conjurado). */
   origemFixa?: Celula,
+  destrocos?: readonly OrigemDeDestrocos[],
 ): void {
   // Marco 27 (D-126): o básico com a variação da arma (o giro do Montante, o elemento emprestado do tomo).
   // 07/11/2026 (D-136): o projétil com `disparoMs` fica no círculo no ar e sai depois (o lançamento inteiro, adiado,
@@ -550,6 +558,10 @@ function lancar(
     const descarregou = aoAgirComSobrecarga(estado, ctx, ator, hab, ehBasico(ator, hab.id), trocou, alvo ?? mira, saida);
     if (encarnadoAntes && !descarregou) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
   }
+  if (TELECINESE.has(hab.id)) {
+    if (destrocos) lancarDestrocos(estado, ator, hab, acaoId, fonte, mira, destrocos);
+    return;
+  }
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;
   const alcance = alcanceDe(ctx, ator, hab, estado.tick);
@@ -611,6 +623,9 @@ function lancar(
     aplicarEfeito(estado, ctx, ator, construirEfeito('rastro_dano', { valor: 3, duracaoMs: 3500 }), { id: ator.id, x: ator.x, y: ator.y, habilidadeId: hab.id }, null, saida);
   }
   if (hab.entrega && lancarEntrega(estado, ctx, ator, hab, base, partida, alvo, mira, saida)) return;
+  if (elementoDoCenario(ctx, hab) === 'terra' && (hab.politicaImpacto === 'proprio' || hab.politicaImpacto === 'contato') && !hab.efeitos.some(ef => ef.tipo === 'muralha_pedra')) {
+    moldarTerra(estado, ctx, ator, hab.id, acaoId, mira);
+  }
   switch (hab.politicaImpacto) {
     case 'proprio':
       aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
@@ -618,7 +633,7 @@ function lancar(
     case 'contato': {
       // Marco 26 (D-113): o golpe mirado numa célula (sem alvo) quebra o que houver nela.
       if (!alvo) {
-        quebrarEm(estado, ctx, [mira], ator, saida);
+        quebrarEm(estado, ctx, [mira], ator, saida, elementoDoCenario(ctx, hab));
         break;
       }
       const origem = celulaOcupada(ator);

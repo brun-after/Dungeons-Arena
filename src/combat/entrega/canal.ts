@@ -15,6 +15,8 @@ import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
 import { acaoBloqueada, aplicarEfeito } from '../efeitos';
 import { construirEfeito } from '../registro-efeitos';
+import { elementoDoCenario, quebrarEm } from '../quebraveis';
+import { moldarTerra } from '../relevo-temporario';
 import { muralhaEm } from '../tatica';
 import { registrarExposicao } from '../elos-forma';
 import { celulasDaLinha } from '../formas';
@@ -165,6 +167,11 @@ function pulsar(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, c: C
   }
   const { alvos, ponta } = naLinha(estado, ctx, ator, hab, destino);
   c.ponta = ponta;
+  const de = celulaOcupada(ator);
+  if (hab.formulaDano && chebyshev(de, ponta) > 0) {
+    if (elementoDoCenario(ctx, hab) === 'terra') moldarTerra(estado, ctx, ator, hab.id, c.acaoId, ponta);
+    quebrarEm(estado, ctx, celulasDaLinha(de, ponta, chebyshev(de, ponta), ctx.fase), ator, saida, elementoDoCenario(ctx, hab));
+  }
   const gelo = hab.id === 'feixe_gelo';
   const parado = ator.px === c.ultimoX && ator.py === c.ultimoY;
   [c.ultimoX, c.ultimoY] = [ator.px, ator.py];

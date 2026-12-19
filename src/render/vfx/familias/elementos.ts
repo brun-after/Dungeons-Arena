@@ -346,7 +346,7 @@ export const ELEMENTOS_VFX = {
     familia: 'terra',
     impacto: [PEDRAS(2)],
     emSi: (c, a) => {
-      orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'rocha', 0xa08468, { n: 6, raio: 0.9, ms: 520, voltas: 0.4, tamanho: 0.5 });
+      c.marca('rachadura', a.pos.x, a.pos.y, 0x453426, 1.8, 2800);
       tween(c, { textura: 'choque', de: a.pos, s: [2.6, 0.8], a: [0.2, 0.8], cor: 0xc8b090, aditivo: true, ms: 420 });
       c.particulas.emitirLista([poeira(8, { direcao: 'livre', velocidade: [10, 30] })], a.pos.x, a.pos.y, a.cor);
     },

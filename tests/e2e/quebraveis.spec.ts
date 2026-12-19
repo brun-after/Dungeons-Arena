@@ -12,7 +12,7 @@ test('quebráveis em pé no isométrico, no chão de cima, e somem ao quebrar', 
     import { Application, Container, Matrix, Text } from 'pixi.js';
     import { conteudoOficial, modoPorId } from './src/core/conteudo';
     import { BALANCE_PADRAO } from './src/core/contexto';
-    import { clonarEstado, criarEstado } from './src/core/estado';
+    import { criarEstado } from './src/core/estado';
     import { quebrarEm } from './src/combat/quebraveis';
     import { criarJogador } from './src/entities/fabrica';
     import { CamadaObjetos } from './src/render/objetos';
@@ -46,8 +46,8 @@ test('quebráveis em pé no isométrico, no chão de cima, e somem ao quebrar', 
         const originais = visiveis();
         const antes = originais.length;
         // Quebra o primeiro com o golpe de um jogador: o desenho dele sai no próximo quadro.
-        // A quebra marca abertoTick no próprio objeto. Cada projeção precisa dele intacto.
-        const copia = clonarEstado(estado);
+        // Cada vista recebe objetos próprios. A quebra agora mantém o objeto com o relógio de reconstrução.
+        const copia = structuredClone(estado);
         const j = criarJogador(conteudo.classes.get('guerreiro'), 'j', 0, 0, BALANCE_PADRAO);
         copia.entidades = [j];
         const eventos = [];
