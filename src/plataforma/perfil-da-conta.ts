@@ -32,6 +32,14 @@ export async function conectarPerfil(cliente: SupabaseClient, iniciais: Record<s
   prefixo = 'perfil-conta:' + conta + ':';
   const fila = prefixo + 'pendente:';
   const chavesLocais = () => Object.keys(localStorage);
+  const antigas = migrar ? { ...iniciais } : {};
+  if (migrar) {
+    for (const chave of chavesLocais().filter(k => chaveLegada.test(k))) antigas[chave] = localStorage.getItem(chave) ?? '';
+    for (const [chave, valor] of Object.entries(antigas)) {
+      if (lerOpcao(chave) === null) localStorage.setItem(prefixo + chave, valor);
+    }
+    revisao++;
+  }
   let ocupado = false;
   let carregado = false;
   const sincronizar = async () => {
@@ -42,7 +50,8 @@ export async function conectarPerfil(cliente: SupabaseClient, iniciais: Record<s
         const { data: linhas, error } = await cliente.from(tabela).select('chave,valor').eq('conta', conta).abortSignal(AbortSignal.timeout(4000));
         if (error) return;
         const existentes = new Set<string>();
-        for (const linha of linhas) {
+        const registros: readonly unknown[] = linhas;
+        for (const linha of registros) {
           if (!ehObjeto(linha)) continue;
           const { chave, valor } = linha;
           if (typeof chave !== 'string' || typeof valor !== 'string') continue;
@@ -50,15 +59,13 @@ export async function conectarPerfil(cliente: SupabaseClient, iniciais: Record<s
           if (localStorage.getItem(fila + chave) === null) localStorage.setItem(prefixo + chave, valor);
         }
         if (migrar) {
-          const antigas = { ...iniciais };
-          for (const chave of chavesLocais().filter(k => chaveLegada.test(k))) antigas[chave] = localStorage.getItem(chave) ?? '';
           for (const [chave, valor] of Object.entries(antigas)) {
             if (chave === 'config:skinsLiberadas' && existentes.has(chave)) {
               const antigasSkins: unknown = JSON.parse(valor);
               const daConta: unknown = JSON.parse(lerOpcao(chave) ?? '[]');
               if (Array.isArray(antigasSkins) && Array.isArray(daConta)) salvarOpcao(chave, JSON.stringify([...new Set([...daConta.filter((v): v is string => typeof v === 'string'), ...antigasSkins.filter((v): v is string => typeof v === 'string')])]));
             }
-            if (!existentes.has(chave) && lerOpcao(chave) === null) salvarOpcao(chave, valor);
+            if (!existentes.has(chave) && localStorage.getItem(fila + chave) === null) localStorage.setItem(fila + chave, lerOpcao(chave) ?? valor);
           }
           localStorage.setItem(migracao, conta);
         }

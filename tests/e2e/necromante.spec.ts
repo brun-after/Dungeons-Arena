@@ -95,7 +95,7 @@ test('a simulação continua após ativar a Forma de Névoa com servos', async (
   const botao = page.getByTestId('movimento-classe-2');
   await expect(botao).toHaveAttribute('title', /Forma de Névoa/, { timeout: 30000 });
   await botao.click();
-  await expect(page.locator('.log-combate')).toContainText('Forma de Névoa');
+  await expect(botao).toHaveAttribute('aria-pressed', 'true');
   const tick = () => page.locator('#diag').getAttribute('data-tick').then(Number);
   const inicio = await tick();
   await expect.poll(tick, { timeout: 30000 }).toBeGreaterThan(inicio + 60);

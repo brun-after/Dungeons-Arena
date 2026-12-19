@@ -74,8 +74,17 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
       b.setAttribute('aria-label', t('loot.pegar', { nome: nome(obj) }));
       b.title = nome(obj); // 07/12/2026: o nome inteiro ao passar o mouse (a linha corta os longos).
       const texto = document.createElement('span');
-      texto.textContent = nome(obj) + indicadorDeEquipamento(ctx, j, item);
+      const comparacao = indicadorDeEquipamento(ctx, j, item).trim();
+      texto.textContent = nome(obj);
       b.append(iconeDoItem(item?.icone ?? 'circulo', item), texto);
+      if (comparacao) {
+        const indicador = document.createElement('strong');
+        indicador.textContent = comparacao;
+        const detalhe = comparacao === '↑' ? 'Melhor que o equipado' : comparacao === '↓' ? 'Pior que o equipado' : 'Equivalente ao equipado';
+        b.title += ' · ' + detalhe;
+        b.setAttribute('aria-label', t('loot.pegar', { nome: b.title }));
+        b.append(indicador);
+      }
       if (!pega(j, obj)) {
         const fora = document.createElement('small');
         fora.textContent = t('loot.foraDoFiltro');

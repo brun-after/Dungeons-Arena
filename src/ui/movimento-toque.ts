@@ -141,7 +141,9 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         if (mirando === i) armar(null);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
-      const carregando = String(cargas.length > 0 && !emCurso(m));
+      const ativo = emCurso(m);
+      if (b.botao.getAttribute('aria-pressed') !== String(ativo)) b.botao.setAttribute('aria-pressed', String(ativo));
+      const carregando = String(cargas.length > 0 && !ativo);
       if (b.botao.dataset.recarga !== carregando) b.botao.dataset.recarga = carregando;
       // Os segundos até a próxima carga voltar.
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;

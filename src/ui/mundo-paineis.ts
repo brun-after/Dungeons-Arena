@@ -105,7 +105,8 @@ export function abrirMapa(reino: Reino, lugar: string, descobertas: readonly str
   }
   ajuda.append(bussola);
   if (!terreno) d.corpo.append(ajuda);
-  const statusDestino = paragrafo('', 'destino-mapa');
+  const destinoAtivo = terreno?.orientacao?.destino;
+  const statusDestino = paragrafo(destinoAtivo ? t('mundo.mapa.destino', { nome: destinoAtivo.nome }) : '', 'destino-mapa');
   statusDestino.setAttribute('role', 'status');
   const selecionar = (id: string, nome: string) => {
     terreno?.orientacao?.definir({ lugar: id, nome });

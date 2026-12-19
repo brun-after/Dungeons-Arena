@@ -487,7 +487,7 @@ export class SalaMundo extends SalaDePortais {
       if (b && acesso) this.avisarCaixa(s, b, acesso);
       else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });
     } else if (tipo === 'portal_temporario') {
-      this.atravessar(s, e, p, ref);
+      if (ref !== 'saida_mercador') this.atravessar(s, e, p, ref);
     } else if (tipo === 'npc') {
       p.interlocutor = ref;
       // Marco 30: o NPC atende pelo papel (o quadro de missões, o banco e o quadro de mercado).

@@ -176,7 +176,10 @@ export function criarLoja(o: OpcoesLoja): Loja {
     const mochila = el('ul', 'lista-itens');
     const chaveProtecao = 'loja:protegidos:' + (bolsa.personagemId || j.id);
     let protegidos: string[] = [];
-    try { protegidos = JSON.parse(lerOpcao(chaveProtecao) ?? '[]') as string[]; } catch { /* Sem preferências salvas. */ }
+    try {
+      const lista: unknown = JSON.parse(lerOpcao(chaveProtecao) ?? '[]');
+      if (Array.isArray(lista)) protegidos = lista.filter((id): id is string => typeof id === 'string');
+    } catch { /* Sem preferências salvas. */ }
     for (const entrada of bolsa.mochila) {
       const idProtegido = entrada.itemId + (entrada.ref ? '/' + entrada.ref : '');
       const protegido = protegidos.includes(idProtegido);
