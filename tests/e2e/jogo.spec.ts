@@ -517,6 +517,9 @@ test.describe('desktop', () => {
     // 07/11/2026 (D-136): Numpad1 = tecla 1 do necromante (o Dardo funesto): sai uma carga, a outra fica pronta.
     await page.keyboard.press('Numpad1');
     await expect(page.getByTestId('habilidade-dardo_funesto').locator('.cargas')).toHaveText('1', { timeout: 10_000 });
+    // A recarga usa a cortina do botão. A gravura e o atalho continuam visíveis.
+    await expect(page.getByTestId('habilidade-dardo_funesto').locator('.gravura-pronta canvas')).toHaveAttribute('width', '64');
+    await expect(page.getByTestId('ultimate').locator('.gravura-pronta canvas')).toHaveCount(1);
     // O dardo básico no boneco rola o d20: o dado ao lado da barra mostra o número (D-185: o Espaço não ataca mais;
     // o Q seleciona o boneco e o básico automático o ataca).
     await page.keyboard.press('KeyQ');

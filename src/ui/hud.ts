@@ -84,11 +84,11 @@ export class Hud {
     raiz: HTMLElement,
     nomeDe: (id: string) => string | null = () => null,
     /** Marco 18: nome e ícone de uma habilidade (o chip do estudo). */
-    habilidade: (id: string) => { nome: string; icone: string } | null = () => null,
+    habilidade: (id: string) => { nome: string } & import('./gravuras/plano').Fonte | null = () => null,
     /** O contexto e o estado, para o painel de estatísticas (sem eles, o painel não aparece). */
     private readonly mundo?: { ctx: ContextoSimulacao; estado: () => EstadoJogo },
   ) {
-    this.pendentes = new BuffsPendentes((id) => habilidade(id)?.nome ?? id, (id) => habilidade(id)?.icone ?? 'livro');
+    this.pendentes = new BuffsPendentes((id) => habilidade(id)?.nome ?? id, habilidade);
     this.status = document.createElement('div');
     this.status.className = 'status-jogador';
     this.numeros.className = 'numeros-vida';

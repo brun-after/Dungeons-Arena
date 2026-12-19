@@ -1,3 +1,4 @@
+import { gravura } from '../gravuras/icone';
 import { historiaDoFenomeno } from '../../combat/fusao/fenomenos';
 // Marco 50 (21/11/2026, D-196): a prévia da magia nova, comparada com as partes de forma honesta (dano por mana,
 // recarga e custo), com os pares de elementos, a assinatura, o orçamento e o que o material faz. Textos por
@@ -58,6 +59,7 @@ export function desenharPrevia(ctx: ContextoSimulacao, j: Entidade, p: Provisori
   const nome = el('strong', 'nome-item nome-fusao', h.nome);
   const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
   if (cor) nome.style.color = cor;
+  nome.prepend(gravura(h, true), ' ');
   caixa.append(nome);
   const ul = el('ul', 'descricao-habilidade');
   const linha = (texto: string, classe?: string) => { ul.append(el('li', classe, texto)); };

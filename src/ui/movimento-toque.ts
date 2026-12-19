@@ -18,7 +18,7 @@ import { movimentosDosBotoes, type MovimentoDaClasse } from '../combat/movimento
 import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
 import { comandoDoMovimento, PARADO, type Rumo } from '../input/direcao';
-import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { teclaDaAcao } from './nome-tecla';
 import { nomeDoMovimento, textoDoMovimento } from './movimentos-grimorio';
 
@@ -122,7 +122,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         b.id = m.id;
         b.resta = document.createElement('span');
         b.resta.className = 'resta';
-        b.botao.replaceChildren(icone(m.icone), b.resta);
+        b.botao.replaceChildren(gravura(m), b.resta);
         if (o.teclas) {
           b.tecla = document.createElement('span');
           b.tecla.className = 'tecla';

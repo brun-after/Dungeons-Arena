@@ -4,12 +4,14 @@
 
 import { t } from '../i18n';
 import { icone } from './icones';
+import { gravura } from './gravuras/icone';
 import { comRuna } from './runa-dom';
 
 export interface OpcaoSeletor {
   id: string;
   nome: string;
   icone: string;
+  fonte?: import('./gravuras/plano').Fonte;
   /** Marco 26 (28/10/2026, D-116): a classe da skill de classe (leva a runa), ou null. */
   classe?: string | null;
   /** 09/11/2026 (D-144): a descrição (a mesma do menu de habilidades), mostrada ao passar o mouse ou o foco. */
@@ -63,14 +65,14 @@ export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, 
     }
   };
 
-  const opcao = (texto: string, idIcone: string, chave: string, marcado: boolean, aoClicar: () => void, classe: string | null = null, linhas?: readonly string[]) => {
+  const opcao = (texto: string, idIcone: string | OpcaoSeletor, chave: string, marcado: boolean, aoClicar: () => void, classe: string | null = null, linhas?: readonly string[]) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'opcao-seletor';
     b.setAttribute('role', 'menuitemradio');
     b.setAttribute('aria-checked', String(marcado));
     b.dataset.chave = chave;
-    b.append(icone(idIcone));
+    b.append(typeof idIcone === 'string' ? icone(idIcone) : gravura(idIcone.fonte ?? idIcone));
     const nome = document.createElement('span');
     nome.textContent = texto;
     b.append(comRuna(nome, classe, 12));
@@ -94,7 +96,7 @@ export function criarSeletorBarra(raiz: HTMLElement, aoEscolher: (slot: number, 
     const daTecla = opcoes.find((o) => o.id === atual);
     descrever(daTecla?.nome ?? '', daTecla?.descricao);
     caixa.append(titulo, descricao);
-    for (const o of opcoes) caixa.append(opcao(o.nome, o.icone, `barra-${o.id}`, o.id === atual, () => { aoEscolher(slot, o.id); }, o.classe ?? null, o.descricao));
+    for (const o of opcoes) caixa.append(opcao(o.nome, o, `barra-${o.id}`, o.id === atual, () => { aoEscolher(slot, o.id); }, o.classe ?? null, o.descricao));
     if (atual) caixa.append(opcao(t('habilidades.tirarDaTecla', { n: slot + 1 }), 'fechar', 'barra-tirar', false, () => { aoEscolher(slot, null); }));
     caixa.hidden = false;
     // Acima do botão, sem sair da tela.
