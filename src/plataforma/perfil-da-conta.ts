@@ -1,3 +1,4 @@
+import { ehObjeto } from '../core/validar';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const tabela = 'preferencias_jogador';
@@ -42,7 +43,8 @@ export async function conectarPerfil(cliente: SupabaseClient, iniciais: Record<s
         if (error) return;
         const existentes = new Set<string>();
         for (const linha of linhas) {
-          const { chave, valor }: { chave: unknown; valor: unknown } = linha;
+          if (!ehObjeto(linha)) continue;
+          const { chave, valor } = linha;
           if (typeof chave !== 'string' || typeof valor !== 'string') continue;
           existentes.add(chave);
           if (localStorage.getItem(fila + chave) === null) localStorage.setItem(prefixo + chave, valor);
@@ -54,7 +56,7 @@ export async function conectarPerfil(cliente: SupabaseClient, iniciais: Record<s
             if (chave === 'config:skinsLiberadas' && existentes.has(chave)) {
               const antigasSkins: unknown = JSON.parse(valor);
               const daConta: unknown = JSON.parse(lerOpcao(chave) ?? '[]');
-              if (Array.isArray(antigasSkins) && Array.isArray(daConta)) salvarOpcao(chave, JSON.stringify([...new Set([...daConta, ...antigasSkins])]));
+              if (Array.isArray(antigasSkins) && Array.isArray(daConta)) salvarOpcao(chave, JSON.stringify([...new Set([...daConta.filter((v): v is string => typeof v === 'string'), ...antigasSkins.filter((v): v is string => typeof v === 'string')])]));
             }
             if (!existentes.has(chave) && lerOpcao(chave) === null) salvarOpcao(chave, valor);
           }

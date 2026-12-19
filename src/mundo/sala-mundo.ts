@@ -29,7 +29,7 @@ import { conferirFocosENoite, conferirSonoDoCovil } from './noite';
 import type { ModoDeJogo } from '../modos/modo';
 import { largarItem, largarPerto } from '../world/objetos';
 import type { AcaoDoMundo } from './acoes';
-import type { AvisoDoMundo, DestinoDePortal, MotivoDoMundo } from './avisos';
+import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
 import { idDoInimigo } from '../world/populacao';
 import { interlocutorDoBalcao, atenderBanco, atenderMissao, avisoDoBanco, avisoDoQuadro, missoesPorId, type Balcao } from './balcao';
 import { LimiteDoChat } from './chat';
@@ -39,7 +39,7 @@ import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
 import { RetornosDaSala } from './retorno';
 import type { PortaisTemporarios } from './portais-temporarios';
-import { celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
+import { destinosDaPedra, celulaDoMercador, chegadaNaPedra, escondidasReveladas, lugarAoAcaso, pendenciaDeTroca, travessia, vizinhaDaPassagem } from './sala-viagem';
 import { aplicarBagagem, type EstadoQueViaja } from './bagagem';
 import { naPassagem } from '../world/passagem';
 import { abateDeMissao, progredirMissoes, type FatoDeMissao } from './missoes-mundo';
@@ -471,21 +471,7 @@ export class SalaMundo extends SalaDePortais {
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
       this.avisar(s, { tipo: 'salvo', vila: regiao.id });
     } else if (tipo === 'pedra_portal') {
-      const destinos: DestinoDePortal[] = [];
-      for (const r of this.reino.regioes) {
-        const custo = this.custoDoPortal(r, e);
-        const nome = territorioDoLugar(this.reino, r.id).nome + ' · ';
-        const fechada = this.ctx.modo.vilasFechadas?.includes(r.id) ?? false;
-        if (r.id !== regiao?.id) destinos.push({
-          regiao: r.id, nome: nome + (r.vila?.nome ?? r.nome), custo, vila: !!r.vila, fechada,
-          preferida: (!!r.vila && !fechada) || p.ficha.descobertas.includes('regiao:' + r.id),
-        });
-        for (const porta of r.estruturas) {
-          const id = porta.destino.tipo + ':' + porta.destino.id;
-          destinos.push({ regiao: id, nome: nome + porta.nome, custo, vila: false, preferida: p.ficha.descobertas.includes(id) });
-        }
-      }
-      destinos.sort((a, b) => Number(!!b.preferida) - Number(!!a.preferida) || Number(!!a.fechada) - Number(!!b.fechada));
+      const destinos = destinosDaPedra(this.reino, regiao?.id, p.ficha.descobertas, this.ctx.modo.vilasFechadas ?? [], r => this.custoDoPortal(r, e));
       const temPergaminho = e.bolsa?.mochila.some((m) => m.itemId === PERGAMINHO_RETORNO) ?? false;
       this.avisar(s, { tipo: 'portais', destinos, livreEm: p.ficha.portalLivreEm, temPergaminho });
     } else if (tipo === 'porta_estrutura' && regiao) {
