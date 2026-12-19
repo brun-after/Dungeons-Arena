@@ -3,37 +3,58 @@ import { lerPreferencias } from '../plataforma/preferencias';
 import { icone } from './icones';
 import { acao, destinos, elemento, type Destino } from './menu-acessivel';
 
-/** Os cinco destinos usam as mesmas ações na seta, na mochila e no teclado. */
-export function atalhosJornada(ui: HTMLElement, abrir: (destino: Destino) => void) {
+const itensJornada = [
+  ['missoes', 'pergaminho'],
+  ['party', 'grupo'],
+  ['acampamentos', 'mapa'],
+  ['loot', 'ouro'],
+] as const;
+type ItemJornada = (typeof itensJornada)[number][0];
+export type BotoesJornada = Record<ItemJornada, HTMLButtonElement>;
+
+/** A barra e o teclado acionam os mesmos botões do menu Jornada. */
+export function atalhosJornada(ui: HTMLElement, abrir: (destino: Destino) => void, jornada?: BotoesJornada) {
   const nav = elemento('nav', 'atalhos-jornada');
   nav.setAttribute('aria-label', 'Acesso rápido do personagem');
   const grupo = elemento('div','destinos-rapidos');
-  const menus = {} as Record<Destino, () => void>;
+  const menus = {} as Record<Destino, () => void> & Partial<Record<ItemJornada, () => void>>;
   const seta = acao('', 'mostrar-menus', () => { expandir(!!grupo.hidden); });
   function expandir(aberto: boolean) {
     grupo.hidden = !aberto;
     seta.setAttribute('aria-expanded', String(aberto));
     seta.setAttribute('aria-label', aberto ? 'Recolher atalhos' : 'Expandir atalhos');
-    seta.title = aberto ? 'Recolher atalhos' : 'Ficha, itens, habilidades, criação e diário';
+    seta.title = aberto ? 'Recolher atalhos' : 'Expandir atalhos';
     seta.replaceChildren(icone(aberto ? 'seta_esquerda' : 'seta_direita'));
     if (aberto) {
       const mapa = lerPreferencias().atalhos;
-      for (const [id] of destinos) {
+      for (const [id] of [...destinos, ...itensJornada]) {
         const k = grupo.querySelector('kbd[data-atalho="' + id + '"]');
         const codigo = mapa[id];
         if (k) k.textContent = codigo ? nomeCurtoDaTecla(codigo) : '';
       }
     }
   }
-  for (const [id, nome, ajuda, simbolo] of destinos) {
-    menus[id] = () => { expandir(false); abrir(id); };
-    const b = acao('', 'rapido-' + id, menus[id]);
+  function adicionar(id: Destino | ItemJornada, nome: string, ajuda: string, simbolo: string, executar: () => void) {
+    const atalho = () => { expandir(false); executar(); };
+    menus[id] = atalho;
+    const b = acao('', 'rapido-' + id, atalho);
     const tecla = elemento('kbd','tecla-menu');
     tecla.dataset.atalho = id;
     b.title = ajuda;
     b.setAttribute('aria-label', nome);
     b.append(icone(simbolo), elemento('span','', nome), tecla);
     grupo.append(b);
+  }
+  for (const [id, nome, ajuda, simbolo] of destinos) {
+    adicionar(id, nome, ajuda, simbolo, () => { abrir(id); });
+  }
+  if (jornada) {
+    grupo.classList.add('com-jornada');
+    for (const [id, simbolo] of itensJornada) {
+      const botao = jornada[id];
+      const nome = botao.getAttribute('aria-label') ?? botao.textContent;
+      adicionar(id, nome, botao.querySelector('small')?.textContent ?? nome, simbolo, () => { botao.click(); });
+    }
   }
   expandir(false);
   nav.append(seta, grupo);
@@ -56,6 +77,7 @@ export function atalhosJornada(ui: HTMLElement, abrir: (destino: Destino) => voi
     if (!chat) return;
     const base = ui.getBoundingClientRect();
     const topo = chat.getBoundingClientRect().bottom - base.top + 6;
+    nav.style.setProperty('--altura-atalhos', String(Math.floor(base.height - topo - 4)) + 'px');
     nav.style.top = String(Math.round(topo)) + 'px';
     nav.classList.toggle('sem-espaco', topo + 42 > base.height);
   };

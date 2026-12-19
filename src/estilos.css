@@ -3558,6 +3558,23 @@ body.movimento-reduzido .cinematica-ultimate {
   min-width: 0;
 }
 
+.quadro-missoes .linha-mundo {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  padding: 12px 0;
+}
+
+.quadro-missoes .linha-mundo > span {
+  flex-basis: 100%;
+}
+
+.quadro-missoes .linha-mundo > button {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 44px;
+  white-space: normal;
+}
+
 .linha-mundo > button {
   flex: 0 0 auto;
   width: 9.5em;

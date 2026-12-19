@@ -69,9 +69,12 @@ test('ficha: a dica rápida do atributo e a aba Diário', async ({ page }) => {
   await expect(dica).toContainText('Armadilhas');
   await mochila.getByRole('button', { name: 'Diário' }).click();
   await expect(mochila.getByText(/Descobertas: \d+ de \d+/)).toBeVisible();
-  await expect(mochila.locator('.missao')).toHaveCount(4);
+  await expect(mochila.locator('.missao')).toHaveCount(0);
   await mochila.getByRole('button', { name: 'Descobertas', exact: true }).click();
   await expect(mochila.locator('.grupo-diario[data-tipo="reacao"] summary')).toContainText('Reações');
+  await mochila.getByRole('button', { name: 'Início', exact: true }).click();
+  await mochila.getByRole('button', { name: 'Desafios do personagem' }).click();
+  await expect(mochila.locator('.missao')).toHaveCount(4);
   expect(erros).toEqual([]);
 });
 

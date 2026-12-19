@@ -106,7 +106,7 @@ export interface OpcoesCena {
   acoesExtras?: HTMLElement[];
   /** 07/12/2026: o uso de itens que a tela trata (usosDoItem em ui/mochila.ts). */
   usosDoItem?: Readonly<Partial<Record<string, () => void>>>;
-  abrirMissoes?: () => void;
+  jornada?: import('./atalhos-jornada').BotoesJornada;
   /** Marco 12: a pausa para a simulação (campanha) ou só abre o menu (arena). */
   pausaOJogo?: boolean;
   /** Ações extras no menu de pausa (ex.: "Salvar e sair"). */
@@ -414,7 +414,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let teclado: Teclado | null = null;
   const cancelarControles = () => { barra.soltar(); teclado?.soltarTudo(); };
   const mochila = criarMochila({
-    qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.abrirMissoes && { abrirMissoes: o.abrirMissoes }),
+    qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
     ui, ctx, jogador, bus, emitir: miraPocao.emitir,
     estado: o.estado,
     toque,

@@ -14,6 +14,16 @@
 .atalhos-jornada .botao-cabecalho:hover,.atalhos-jornada .botao-cabecalho:focus-visible { background:#254842; outline:2px solid #f2c48b }
 .atalhos-jornada .icone { width:19px; height:19px; color:#a2efd1; flex:none }
 .destinos-rapidos { display:flex; gap:4px; min-width:0 }
+.destinos-rapidos.com-jornada:not([hidden]) {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); width:min(850px,100%);
+  max-height:var(--altura-atalhos,60dvh); overflow-y:auto; overscroll-behavior:contain;
+}
+.destinos-rapidos.com-jornada button { overflow-wrap:anywhere }
+.destinos-rapidos.com-jornada [data-chave=rapido-acampamentos] { grid-column:span 2 }
+@media(max-width:520px) {
+  .destinos-rapidos.com-jornada:not([hidden]) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .destinos-rapidos.com-jornada [data-chave=rapido-acampamentos] { grid-column:auto }
+}
 .tecla-menu,.numero-em-uso {
   border-radius:5px; border:1px solid #58736d; color:#bfe6d9; background:#132322; padding:3px 6px;
   font:600 .88em/1.15 'Segoe UI',sans-serif; text-align:center;
@@ -91,7 +101,7 @@ dialog.modal.mochila[data-pagina] .escolher-resultado button {
   .destinos-rapidos { flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)) }
   .atalhos-jornada .destinos-rapidos .botao-cabecalho { flex-direction:column; font-size:11px; letter-spacing:-.3px; gap:3px; padding:4px 0 }
   .atalhos-jornada { width:calc(100% - 12px - env(safe-area-inset-left)); pointer-events:none }
-  .destinos-rapidos { pointer-events:auto }
+  .destinos-rapidos,.atalhos-jornada > button { pointer-events:auto }
   .destinos-menu { grid-template-columns:1fr }
   .destinos-menu .destino-menu { gap:12px; padding:9px 12px; min-height:60px }
   dialog.modal.mochila[data-pagina] .navegacao-mochila .abas-modal { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }

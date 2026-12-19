@@ -53,7 +53,7 @@ import { classeDoItem, comRuna } from './runa-dom';
 
 export interface OpcoesMochila extends OpcoesSala {
   ui: HTMLElement;
-  abrirMissoes?: () => void;
+  jornada?: import('./atalhos-jornada').BotoesJornada;
   bus?: Barramento<EventosDaSimulacao>;
   ctx: ContextoSimulacao;
   jogador: () => Entidade | undefined;
@@ -234,7 +234,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       aba = destino;
       modal.abrir();
     }
-  });
+  }, o.jornada);
   function abrirPocoes() {
     recolherCartas();
     aba = 'alquimia';
@@ -730,7 +730,6 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       else if (modo === 'Magias') desenharAlquimia(conteudo, j, ctx, alquimia.acompanhar(emitir), bancada, desenhar);
     }
     else {
-      if (aba === 'diario' && o.abrirMissoes) conteudo.append(acao('Missões do Mundo','missoes-mundo',o.abrirMissoes));
       desenharDiario(conteudo, j, ctx, aba, treino.abrir, leitura.objetivo, id => { leitura.objetivo = id; salvar(); });
     }
     corpo.append(conteudo);

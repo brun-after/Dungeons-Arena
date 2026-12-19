@@ -27,20 +27,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, classe?: string, text
 const RUMORES = 12;
 const PISTAS_DE_RESSONANCIA = 3;
 
-export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, secao: 'diario' | 'descobertas' | 'monstruario', ver: VerGolpe, objetivo: string, fixar: (id: string) => void): void {
+export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSimulacao, secao: 'diario' | 'desafios' | 'monstruario', ver: VerGolpe, objetivo: string, fixar: (id: string) => void): void {
   if (secao === 'monstruario') { desenharMonstruario(corpo, j, ctx, ver); return; }
   const bolsa = j.bolsa;
   if (!bolsa) return;
-  const todas = entradasDoDiario(ctx);
-  const vistas = new Set(bolsa.diario);
-  const total = el('p', 'linha-pontos', t('diario.contagem', { n: todas.filter((e) => vistas.has(e.id)).length, total: todas.length }));
-  total.dataset.descobertas = String(vistas.size);
-  corpo.append(total);
-  const rumor = el('p', 'rumor', t(`rumor.${1 + (Math.floor(Date.now() / 60_000) % RUMORES)}` as ChaveTexto));
-  corpo.append(rumor);
-
-  if (secao === 'diario') {
-    corpo.append(el('h3', 'subtitulo-modal', t('diario.missoes')));
+  if (secao === 'desafios') {
+    corpo.append(el('h3', 'subtitulo-modal', 'Desafios do personagem'));
     const missoes = el('ul', 'lista-itens');
     const completas = el('details', 'grupo-diario');
     completas.append(el('summary', undefined, 'Concluídas'));
@@ -69,13 +61,21 @@ export function desenharDiario(corpo: HTMLElement, j: Entidade, ctx: ContextoSim
     if (feitas.childElementCount) corpo.append(completas);
     return;
   }
+  const todas = entradasDoDiario(ctx).filter(e => e.tipo !== 'missao');
+  const vistas = new Set(bolsa.diario);
+  const n = todas.filter(e => vistas.has(e.id)).length;
+  const total = el('p', 'linha-pontos', t('diario.contagem', { n, total: todas.length }));
+  total.dataset.descobertas = String(n);
+  corpo.append(total);
+  const rumor = el('p', 'rumor', t(`rumor.${1 + (Math.floor(Date.now() / 60_000) % RUMORES)}` as ChaveTexto));
+  corpo.append(rumor);
 
   // As entradas por tipo, cada grupo dobrável; o que falta é silhueta.
   const porTipo = new Map<TipoDeEntrada, EntradaDoDiario[]>();
   for (const e of todas) porTipo.set(e.tipo, [...(porTipo.get(e.tipo) ?? []), e]);
   for (const tipo of TIPOS_DE_ENTRADA) {
     const lista = porTipo.get(tipo) ?? [];
-    if (lista.length === 0 || tipo === 'missao' || tipo === 'criatura') continue;
+    if (lista.length === 0 || tipo === 'criatura') continue;
     const vistasDoTipo = lista.filter((e) => vistas.has(e.id));
     const grupo = el('details', 'grupo-diario');
     grupo.dataset.tipo = tipo;

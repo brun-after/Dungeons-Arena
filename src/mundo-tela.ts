@@ -540,7 +540,6 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
     const codigo = normalizarCodigo(ev.code), atalhos = lerPreferencias().atalhos;
     if (codigo === atalhos.mapa) verMapa();
-    else if (codigo === atalhos.missoes) economia.abrirDiario(); // 04/12/2026: o diário das missões.
     else if (codigo === atalhos.portal) usarPortal(); // 07/12/2026: o Portal temporário e a Pedra de retorno.
     else if (codigo === atalhos.retorno) usarRetorno();
   };
@@ -661,7 +660,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     },
     acoesExtras: [...extras.botoes, sair],
     usosDoItem: { [PORTAL_TEMPORARIO]: usarPortal, [PERGAMINHO_RETORNO]: usarRetorno },
-    abrirMissoes: () => { economia.abrirDiario(); },
+    jornada: extras.jornada,
     pausaOJogo: false, partyMundo: true,
     destinoMapa: () => (orientacao.destino ? (etapaDe(orientacao.destino)?.ponto ?? null) : null),
     atlas: noAtlas?.desenho ?? null,
