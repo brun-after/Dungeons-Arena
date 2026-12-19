@@ -1,7 +1,7 @@
 import { acao, elemento as el } from './menu-acessivel';
 
 export function buscaItens(bolsaPainel: HTMLElement,lista: HTMLElement,opcoes: {
-  equipamento:boolean; soltar:boolean; busca:string; organizar:boolean; filtrar:(texto:string)=>void; alternar:()=>void;
+  equipamento:boolean; busca:string; organizar:boolean; filtrar:(texto:string)=>void; alternar:()=>void;
 }) {
   const barra = el('div','opcoes-ficha');
   const filtro = el('input','busca-item');
@@ -19,6 +19,6 @@ export function buscaItens(bolsaPainel: HTMLElement,lista: HTMLElement,opcoes: {
   };
   filtro.oninput = filtrar;
   filtrar();
-  barra.append(filtro,acao(opcoes.organizar ? 'Concluir' : opcoes.soltar ? 'Organizar e soltar' : 'Organizar','organizar-itens', opcoes.alternar,opcoes.organizar));
+  barra.append(filtro,acao(opcoes.organizar ? 'Concluir' : 'Organizar','organizar-itens', opcoes.alternar,opcoes.organizar));
   bolsaPainel.append(barra, vazio);
 }

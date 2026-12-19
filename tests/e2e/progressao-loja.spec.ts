@@ -20,6 +20,7 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   j.nivel = 2;
   j.bolsa.ouro = 100000;
   j.bolsa.mochila.push({ invId: 'teste-elmo', itemId: 'elmo_ferro', qtd: 1, ref: null }, { invId: 'teste-escudo', itemId: 'escudo_madeira', qtd: 1, ref: null });
+  j.bolsa.mochila.push({ invId: 'teste-erva', itemId: 'erva_lunar', qtd: 3, ref: null });
   j.bolsa.proximoInv = 1000;
   salvo.registro.estado.entidades = [j];
   salvo.registro.estado.objetos = [novoObjeto('loja-progresso', 'loja', j.x, j.y)];
@@ -62,6 +63,14 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '1');
   await expect(page.locator('.barra-consumiveis [data-item="tomo_potencial"]')).toHaveCount(0);
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
+  // Soltar fica disponível ao entrar em Itens, sem abrir os controles de ordenação.
+  await expect(mochila.locator('.ordem-item')).toHaveCount(0);
+  const erva = mochila.locator('.linha-item').filter({ has: page.locator('[data-chave="soltar-teste-erva"]') });
+  await expect(erva.locator('.qtd-item')).toHaveText('×3');
+  await erva.getByRole('button', { name: /^Soltar 1:/ }).click();
+  await expect(erva.locator('.qtd-item')).toHaveText('×2');
+  await erva.getByRole('button', { name: /^Soltar pilha:/ }).click();
+  await expect(erva).toHaveCount(0);
   await expect(mochila.locator('[data-chave="inv-teste-elmo"]')).toBeEnabled();
   await mochila.locator('[data-chave="inv-teste-elmo"]').click();
   await expect(mochila).toBeVisible();
@@ -73,7 +82,7 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   await mochila.locator('[data-chave="slot-cabeca"]').click();
   await expect(mochila).toBeVisible();
   await expect(mochila.getByRole('button', { name: 'Equipar: Elmo de ferro', exact: true })).toBeVisible();
-  await mochila.getByRole('button', { name: 'Organizar e soltar' }).click();
+  await expect(mochila.getByRole('button', { name: /^Soltar pilha: Elmo de ferro/ })).toHaveCount(0);
   await mochila.getByRole('button', { name: 'Soltar 1: Elmo de ferro', exact: true }).click();
   await expect(mochila).toBeVisible();
   await expect(mochila.getByRole('button', { name: 'Equipar: Elmo de ferro', exact: true })).toHaveCount(0);
@@ -85,5 +94,6 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   const arquivo = await (await exportado).path();
   if (!arquivo) throw new Error('Exportação ausente');
   const registro = JSON.parse(await readFile(arquivo, 'utf8')) as { registro: RegistroProgresso };
+  expect(registro.registro.estado.objetos.filter(o => o.itemId === 'erva_lunar').map(o => o.valor).sort()).toEqual([1, 2]);
   expect(registro.registro.estado.objetos.some((o) => o.itemId === 'elmo_ferro' && o.valor === 1)).toBe(true);
 });
