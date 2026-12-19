@@ -108,7 +108,7 @@ export class RastrosDeMovimento {
         const cor = this.o.corDaPonta(ev.ponta);
         for (let i = 0; i < 7; i++) this.por({ t: 'faisca', x: l.de.x, y: l.de.y, x2: quem.px, y2: quem.py, inicio: ms + i * 25, dur: 900 + i * 60, cor });
       }
-      if (ev.fase === 'fim' && l?.tipo === 'salto') {
+      if (ev.fase === 'fim' && l?.tipo === 'salto' && ev.mov !== 'salto_druida') {
         this.por({ t: 'pouso', x: quem.px, y: quem.py, inicio: ms, dur: 1400, semente: (ms % 997) / 997 });
         for (let i = 0; i < 5; i++) this.por({ t: 'poeira', x: quem.px, y: quem.py, inicio: ms, dur: 700, dx: (i - 2) * 0.35 });
       }
@@ -175,9 +175,8 @@ export class RastrosDeMovimento {
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
       } else if (m.tipo === 'tirolesa') {
         this.cordaDoBalanco(ar, e, pos, m);
-      } else if (!reduzido && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
+      } else if (!reduzido && !m.astral && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
-        // D-223: a Disparada do Druida em forma levanta mais (a bola do tatu, o galope do lobo).
         this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.forma ? 70 : 110, ultima);
       }
     }

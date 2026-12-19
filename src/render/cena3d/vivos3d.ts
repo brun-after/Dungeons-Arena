@@ -6,6 +6,7 @@
 // Os monstros comuns continuam no atlas pré-renderizado, desenhados pela cena 2D por cima, como hoje: em tempo real
 // (a chave `filo:<modelo>` do protótipo), 60 deles na vista pesavam mais que a cena 2D inteira (D-221).
 
+import { AnimaisAstrais } from './animais-astrais';
 import { LuzAlvorada } from './luz-alvorada';
 import * as THREE from 'three';
 import { Texture } from 'pixi.js';
@@ -48,6 +49,7 @@ function trocarMateriais(raiz: THREE.Object3D, trocar: (m: THREE.Material) => TH
 }
 
 export class Vivos3d implements PalcoDosVivos {
+  private readonly astrais: AnimaisAstrais;
   private readonly elenco: ElencoVivo;
   private readonly atores = new Map<string, NoMundo>();
   private readonly origem = new THREE.Vector3();
@@ -75,6 +77,7 @@ export class Vivos3d implements PalcoDosVivos {
     private readonly altura: (x: number, y: number) => number,
     private readonly sombras: boolean,
   ) {
+    this.astrais = new AnimaisAstrais(cena);
     this.elenco = new ElencoVivo(renderer, cena, camera);
     this.fumaca = new FumacaIra(cena);
     this.rastros = new RastrosDaLamina(cena);
@@ -90,6 +93,7 @@ export class Vivos3d implements PalcoDosVivos {
   }
 
   preparar(modelo: string): void {
+    if (modelo === 'aventureiro') void this.astrais.preparar(this.renderer, this.camera);
     if (this.suporta(modelo)) this.elenco.base(modelo);
   }
 
@@ -123,6 +127,12 @@ export class Vivos3d implements PalcoDosVivos {
     const y = lugar.y + 0.5;
     // A altura do voo vem em px de tela (como na cena 2D): em unidades, dividida pelo cos30°.
     this.origem.set(x, this.altura(lugar.x, lugar.y) + lugar.alturaPx / (CELULA_PX * COS_ELEVACAO), y);
+    if (lugar.druida || lugar.astral || lugar.impulso) void this.astrais.preparar(this.renderer, this.camera);
+    if (lugar.impulso) this.astrais.mostrar(lugar.impulso, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000, (lugar.impulsoMs ?? 0) / 460);
+    if (lugar.astral && this.astrais.mostrar(lugar.astral, this.origem, p.angulo, lugar.escala, p.tempoMs / 1000)) {
+      a.ator.raiz.visible = false;
+      return { textura: Texture.EMPTY, ancoraX: 0.5, ancoraY: 1, escala: 1, topo: 1.22 * CELULA_PX };
+    }
     this.elenco.atualizar(a.ator, pedido, this.origem);
     if (a.alvorada) {
       a.alvorada.visible = true;
@@ -236,6 +246,7 @@ export class Vivos3d implements PalcoDosVivos {
 
   /** Esconde quem não foi pedido neste quadro e solta quem sumiu há tempo. */
   desenhar(): void {
+    this.astrais.finalizarPedidos();
     for (const [id, a] of this.atores) {
       a.semPedido++;
       if (a.semPedido > 1) {
@@ -275,6 +286,7 @@ export class Vivos3d implements PalcoDosVivos {
       for (const m of a.translucidos?.values() ?? []) m.dispose();
       this.elenco.soltar(a.ator);
     }
+    this.astrais.destruir();
     this.fumaca.destruir();
     this.rastros.destruir();
     this.tingir.dispose();

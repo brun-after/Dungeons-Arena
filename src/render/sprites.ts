@@ -318,6 +318,8 @@ export class CamadaEntidades {
 
   /** O modelo da entidade (null: silhueta). */
   private fonteDe(e: Entidade, ctx: ContextoSimulacao, trocado?: string): EscolhaDeFonte | null {
+    const astral = e.movimentoClasse?.modo?.astral;
+    if (astral && !this.o.vivos?.aparencia && this.o.personagens?.existe('forma_' + astral)) return { modelo: 'forma_' + astral };
     if (e.formaPocao && this.o.personagens?.existe('forma_' + e.formaPocao.animal)) return { modelo: 'forma_' + e.formaPocao.animal };
     // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
@@ -325,7 +327,7 @@ export class CamadaEntidades {
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
     // Marco 61 (12/12/2026, D-223): o Druida em forma animal tem o atlas da forma (a reserva sem o 3D); a quimera
     // e o gigante ficam no atlas humano quando não há o 3D.
-    if (nome === 'aventureiro' && e.formaCorpo && !e.formaDoador && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
+    if (nome === 'aventureiro' && e.formaCorpo && (!e.formaDoador || e.formaCorpo === 'revoada') && this.o.personagens?.existe(`forma_${e.formaCorpo}`)) return { modelo: `forma_${e.formaCorpo}` };
     return nome ? { modelo: nome } : null;
   }
 
@@ -552,8 +554,11 @@ export class CamadaEntidades {
     const golpe = { preparo: golpeando ? null : m.preparoAcao, desdeMs: golpeando ? ataqueMs : null, comPreparo, variacao: m.golpes, habilidade, esquerda, conjuraMs: m.conjuraMs };
     const golpeado = q.ajuste?.golpeado ? { desdeMs: q.agoraMs - q.ajuste.golpeado.desdeMs, forte: q.ajuste.golpeado.forte, variacao: q.ajuste.golpeado.variacao } : undefined;
     const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
+    const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const vivo = emVivo && this.o.vivos
       ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
+        druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
+        astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,
         rastro: m.golpe && RASTRO_DE_PERTO.has(m.golpe) ? (ira ? COR_FRENESI : m.corRastro) : null }) // D-221: a cena 3D põe no lugar
       : null;

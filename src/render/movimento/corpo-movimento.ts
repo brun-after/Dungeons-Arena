@@ -10,6 +10,7 @@
 // - quem chega de um teletransporte se materializa em vez de surgir de uma vez.
 // Só apresentação: lê os eventos e o estado; a simulação não muda.
 
+import { arcoDruida } from '../../combat/druida/movimento-forma';
 import type { TipoMovimento } from '../../combat/movimento-classe';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { Barramento } from '../../core/events';
@@ -143,6 +144,7 @@ export class CorpoEmMovimento {
     const desde = m ? (estado.tick - m.desdeTick) * DT_MS : l ? agoraMs - l.inicioMs : Infinity;
     if (m && !e.morto) {
       mudou = true;
+      if (m.astral) a.tinta = 0x78efda;
       switch (m.tipo) {
         case 'voo': {
           // O Mago voa deitado e alto.
@@ -155,6 +157,13 @@ export class CorpoEmMovimento {
         }
         case 'salto': {
           const falta = m.x !== undefined && m.y !== undefined ? Math.hypot(m.x - e.px, m.y - e.py) : 0;
+          if (m.saltosV !== undefined) {
+            a.alturaPx = 56 * arcoDruida(m, falta);
+            a.estado = 'saltar';
+            a.desdeMs = desde;
+            a.zMais = NO_AR;
+            break;
+          }
           let s = this.saltos.get(e.id);
           if (s?.desdeTick !== m.desdeTick) {
             // Visto pela primeira vez já no ar: a distância já percorrida volta pela velocidade do salto.

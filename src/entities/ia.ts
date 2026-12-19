@@ -268,7 +268,7 @@ function voltarAPatrulhar(estado: EstadoJogo, e: Entidade, ia: EstadoIa): void {
   pararMovimento(e);
 }
 
-function comecarPerseguicao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvoId: string, saida: EventoSimulacao[]): void {
+export function comecarPerseguicao(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, ia: EstadoIa, alvoId: string, saida: EventoSimulacao[]): void {
   // Ajuste de 15/10/2026: quem já foi perseguido volta a ser perseguido sem hesitar.
   if (!ia.detectados.includes(alvoId)) ia.detectados.push(alvoId);
   ia.foraDaZonaTicks = 0;

@@ -27,7 +27,17 @@ export interface ModoDeMovimento {
   forma?: import('../combat/druida/dados').Animal;
   /** D-223: a Disparada do Druida na forma que atravessa corpos (o falcão, a bola do tatu). */
   atravessa?: boolean;
-  /** D-223: quem a Disparada do tatu já atropelou (uma vez cada). */
+  /** Corrida astral ou sequência iniciada sob o efeito dela. */
+  astral?: import('../combat/druida/dados').Animal;
+  fimAstral?: number;
+  impulso?: import('../combat/druida/dados').Animal;
+  saltosV?: number;
+  distanciaInicial?: number;
+  alturaInicial?: number;
+  apoioId?: string;
+  pousando?: boolean;
+  prolongar?: { dx: number; dy: number; alcance: number };
+  /** Apoios já usados pelo X, na ordem. */
   atingidos?: string[];
   /** Marco 60 (05/12/2026, D-215): o deslize no mercúrio do Caminho de Prata (a tirolesa sem corda, rente ao chão). */
   prata?: boolean;
