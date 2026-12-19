@@ -1,3 +1,4 @@
+import { TELECINESE } from '../combat/telecinese-catalogo';
 import { tierDaArma } from './solos-visual';
 // Um único emissor de habilidades. A simulação continua sendo a fonte dos
 // tempos de lançamento, posições, células, desvios e interrupções.
@@ -105,6 +106,8 @@ export class EfeitosDeHabilidade {
     bus.on('acaoIniciada', ev => {
       const h = habilidades(ev.chave);
       if (!h || !pos(ev.atorId) || h.circulo || h.passiva || h.fenomeno || h.tags.includes('ultimate')) return;
+      // A própria reserva desenha a coleta e o disparo. Evita antecipar uma segunda área genérica.
+      if (TELECINESE.has(h.id)) return;
       if (h.politicaImpacto !== 'area' && h.politicaImpacto !== 'proprio') return;
       if (h.entrega && (areaVoa(h.entrega) || h.entrega.cadencia === 'feixe' || h.entrega.cadencia === 'rajada')) return;
       if (/^(armadilha_|campo_|invocar_|forma_|postura_|investida_|recuo_)/.test(h.id)) return;

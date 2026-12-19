@@ -52,6 +52,8 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   }
   incluir(new THREE.MeshLambertMaterial({ map, alphaTest: 0.4, vertexColors: true }), 'flora');
   incluir(new THREE.MeshLambertMaterial({ flatShading: true, vertexColors: true }), 'lote');
+  incluir(new THREE.MeshLambertMaterial({ vertexColors: true }), 'flora');
+  incluir(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 'flora');
   const onda = geometria.clone().deleteAttribute('normal');
   const agua = materialDaAgua().clone();
   materiais.push(agua);

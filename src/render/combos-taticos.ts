@@ -1,3 +1,4 @@
+import type { Destrocos3d } from './cena3d/destrocos3d';
 import type { SistemaParticulas } from './particulas';
 import type { NomePreset } from './presets-particula';
 // Marco 19 (17/10/2026): 35 composições exclusivas e campos reais; lê apenas eventos e estado.
@@ -38,11 +39,11 @@ export class CamadaCombosTaticos {
       if (visual && desenho && !this.reduzido()) this.particulas?.emitir(emissao[desenho] ?? 'faiscas', ev.x ?? alvo?.x ?? ator?.x ?? 0, ev.y ?? alvo?.y ?? ator?.y ?? 0, Number.parseInt(visual.cor.slice(1), 16));
     });
   }
-  desenhar(estado: EstadoJogo, agora: number): void {
+  desenhar(estado: EstadoJogo, agora: number, alpha = 0, cena3d?: Destrocos3d): void {
     const g = this.g.clear();
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
     this.fragmentos.comecar();
-    for (const t of estado.telecineses ?? []) desenharTelecinese(this.fragmentos, t, estado.tick, projetar, this.reduzido(), this.emCamera);
+    for (const t of estado.telecineses ?? []) desenharTelecinese(this.fragmentos, t, estado.tick + alpha, projetar, this.reduzido(), this.emCamera, cena3d);
     this.fragmentos.terminar();
     const campos = estado.camposTaticos ?? [];
     // 14/12/2026 (D-226): com a cena 3D, o chão dos campos é desenhado no mundo (render/cena3d/chao-elemental3d.ts).

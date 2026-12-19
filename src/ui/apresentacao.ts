@@ -127,6 +127,7 @@ export interface Apresentacao {
   anotarSalvamento: (ms: number) => void;
   /** Marco 11A: as partículas, para a telegrafia e os rastros também serem partícula. */
   particulas: SistemaParticulas;
+  combos: CamadaCombosTaticos;
   botaoPausa: HTMLButtonElement;
   abrirPausa: () => void;
   pausado: () => boolean;
@@ -491,7 +492,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   const deslizando = (f: (e: Entidade) => PontoVisual) => (e: Entidade) => diretor.ponto(e.id, f(e));
 
   return {
-    particulas,
+    particulas, combos,
     encerrar: () => {
       combos.destruir();
       entregaTela.destruir();
@@ -554,7 +555,6 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       efeitosDominio.quadro(estado, agoraMs, posicao);
       terrenosVivos.quadro(estado, agoraMs, pos);
       efeitosArma.quadro(estado, agoraMs, posicao);
-      combos.desenhar(estado, agoraMs);
       const detalhes = particulas.atualizar(Math.min(100, dtMs));
       rastrosMovimento.quadro(estado, agoraMs, detalhes);
       pontosDoQuadro = pontosDeLuz(estado, posicao);
