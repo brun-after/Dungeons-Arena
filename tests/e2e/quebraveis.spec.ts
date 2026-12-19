@@ -41,10 +41,11 @@ test('quebráveis em pé no isométrico, no chão de cima, e somem ao quebrar', 
         const chao = new Container(); plano.addChild(chao);
         const camada = new CamadaObjetos(chao, () => undefined, 1, { camada: altos, projecao: () => proj }, () => undefined, null);
         camada.desenhar(estado, 0, true);
-        const contar = () => (visao === 'iso' ? altos.children.length : chao.children.length);
+        const contar = () => (visao === 'iso' ? altos : chao).children.filter(f => f.visible).length;
         const antes = contar();
         // Quebra o primeiro com o golpe de um jogador: o desenho dele sai no próximo quadro.
-        const copia = { ...estado, objetos: [...estado.objetos] };
+        // Cada vista recebe objetos próprios. A quebra agora mantém o objeto com o relógio de reconstrução.
+        const copia = structuredClone(estado);
         const j = criarJogador(conteudo.classes.get('guerreiro'), 'j', 0, 0, BALANCE_PADRAO);
         copia.entidades = [j];
         const eventos = [];

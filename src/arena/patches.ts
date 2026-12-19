@@ -17,6 +17,7 @@ export interface EntidadeAlterada {
 }
 
 export interface PatchDeEstado {
+  telecineses?: import('../combat/telecinese').Telecinese[] | null;
   camposTaticos?: CampoTatico[] | null;
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado e a runa; ausente = sem mudança, null = nenhum. */
   solos?: Solo[] | null;
@@ -82,6 +83,7 @@ export class GeradorDePatches {
   private respawns = '';
   private rastros = '';
   private atrasados = '';
+  private telecineses = '';
   private camposTaticos = '';
   private solos = '';
   private circulos = '';
@@ -120,7 +122,9 @@ export class GeradorDePatches {
       const texto = JSON.stringify(valor);
       return [texto === anterior ? null : valor, texto];
     };
+    const textoTelecineses = JSON.stringify(publico.telecineses ?? null);
     const textoCampos = JSON.stringify(publico.camposTaticos ?? null);
+    const telecineses = textoTelecineses === this.telecineses ? undefined : publico.telecineses ?? null;
     const camposTaticos = textoCampos === this.camposTaticos ? undefined : publico.camposTaticos ?? null;
     const textoSolos = JSON.stringify(publico.solos ?? null);
     const solos = textoSolos === this.solos ? undefined : publico.solos ?? null;
@@ -143,6 +147,7 @@ export class GeradorDePatches {
       Object.keys(recargasAlteradas).length > 0 || recargasRemovidas.length > 0 ? { alteradas: recargasAlteradas, removidas: recargasRemovidas } : null;
 
     const patch: PatchDeEstado = {
+      ...(telecineses !== undefined ? { telecineses } : {}),
       ...(camposTaticos !== undefined ? { camposTaticos } : {}),
       ...(solos !== undefined ? { solos } : {}),
       ...(circulos !== undefined ? { circulos } : {}),
@@ -161,6 +166,7 @@ export class GeradorDePatches {
       atrasados,
       recargas,
     };
+    this.telecineses = textoTelecineses;
     this.camposTaticos = textoCampos;
     this.solos = textoSolos;
     this.circulos = textoCirculos;
@@ -199,6 +205,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   }
   const resultado: EstadoJogo = {
     ...base,
+    ...(patch.telecineses ? { telecineses: patch.telecineses } : {}),
     ...(patch.camposTaticos ? { camposTaticos: patch.camposTaticos } : {}),
     ...(patch.solos ? { solos: patch.solos } : {}),
     ...(patch.circulos ? { circulos: patch.circulos } : {}),
@@ -216,6 +223,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     atrasados: patch.atrasados ?? base.atrasados,
     recargas,
   };
+  if (patch.telecineses === null) delete resultado.telecineses;
   if (patch.camposTaticos === null) delete resultado.camposTaticos;
   if (patch.solos === null) delete resultado.solos;
   if (patch.circulos === null) delete resultado.circulos;

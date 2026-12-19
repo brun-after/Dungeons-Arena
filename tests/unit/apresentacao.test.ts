@@ -176,7 +176,9 @@ describe('efeitos visuais como dado (D-055)', () => {
     // as etapas); entram as 7 formas, os 21 golpes dos animais, as 7 peças doadas, os 9 básicos das garras e a Forma Primordial.
     // Marco 62 (13/12/2026, D-225): mais as 7 Descargas elementais do Mago (internas).
     // Cuspe de gosma e Ninhada viscosa.
-    expect(CONTEUDO.habilidades.size).toBe(613);
+    // Dez técnicas de Telecinese com livros e ícones próprios.
+    expect([...CONTEUDO.habilidades.values()].filter(h => h.tags.includes('telecinese'))).toHaveLength(10);
+    expect(CONTEUDO.habilidades.size).toBe(623);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

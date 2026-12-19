@@ -86,7 +86,11 @@ function materias(c: CenaVfx, r: Retrato, em: P, forca: number): void {
 function tranca(c: CenaVfx, r: Retrato, em: P, e: number): void {
   if (c.reduzido || r.elementos.length < 3) return;
   r.elementos.forEach((el, i) => {
-    orbitar(c, () => em, FIO_DO_ELEMENTO[el], COR_DA_RUNA[el], { n: 2, raio: (0.55 + 0.18 * i) * e, ms: 560, voltas: i % 2 === 0 ? 1.1 : -1.1, tamanho: 0.4, aditivo: el !== 'trevas' && el !== 'terra', rastro: 1 });
+    if (el === 'terra') {
+      c.marca('rachadura', em.x, em.y, 0x453426, 1.5 * e, 1500);
+      return;
+    }
+    orbitar(c, () => em, FIO_DO_ELEMENTO[el], COR_DA_RUNA[el], { n: 2, raio: (0.55 + 0.18 * i) * e, ms: 560, voltas: i % 2 === 0 ? 1.1 : -1.1, tamanho: 0.4, aditivo: el !== 'trevas', rastro: 1 });
   });
 }
 

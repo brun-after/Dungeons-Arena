@@ -1,4 +1,4 @@
-import { portaisDaRota } from './origens';
+import { numeroDePortais, portal, portaisDaRota } from './origens';
 import { figura } from './figuras';
 import { CELULA_PX } from '../../camera-calculo';
 import { acabamento } from './acabamento';
@@ -68,6 +68,21 @@ export function prepararForma(c: CenaVfx, h: Habilidade, ms: number, origem: () 
 }
 
 export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio = 0.7, celulas: readonly P[] = [], tier = 0, viajou = false, atorId?: string): void {
+  if (f.visual?.tinta === 'terra') {
+    c.tocar({ ms: 850, desenhar(t, _ms, p) {
+      const piso = c.chao(em);
+      if (!viajou && t < 0.36 && f.visual?.figura === 'linha') {
+        for (let i = 0; i < numeroDePortais(f); i++) {
+          const origem = portal(f, c.tela(de), c.tela(em), i);
+          p.esticar('feixe', origem, piso, 8, { cor, alpha: 1 - t / 0.36 });
+        }
+      }
+      const escala = Math.max(1, raio * 1.4) * Math.min(1, 0.4 + 3 * t);
+      p.desenhar('rachadura', piso.x, piso.y, { sx: escala, sy: escala * (c.iso ? 0.5 : 1), cor: 0x533a28, alpha: 1 - t * t });
+    } });
+    if (!c.reduzido) c.tremor('leve');
+    return;
+  }
   c.tocar({
     ms: f.giro ? 620 : f.trajetoria === 'radial' || f.permanencia === 'erupcao' ? 540 : 390,
     desenhar(t, _ms, p) {

@@ -168,6 +168,17 @@ function emblema(motivo: keyof typeof SIMBOLOS, marca: keyof typeof SIMBOLOS): s
 
 export const ICONES = {
   ...SIMBOLOS,
+  // Telecinese
+  hab_telecinese_redemoinho: emblema('redemoinho', 'mao'),
+  hab_telecinese_arremesso: emblema('empurrar', 'mao'),
+  hab_telecinese_lanca: emblema('lanca', 'mao'),
+  hab_telecinese_cerco: emblema('circulo', 'mao'),
+  hab_telecinese_trinca: emblema('martelo', 'mao'),
+  hab_telecinese_rajada: emblema('multi', 'mao'),
+  hab_telecinese_puxao: emblema('puxar', 'mao'),
+  hab_telecinese_chuva: emblema('chuva', 'mao'),
+  hab_telecinese_leque: emblema('leque', 'mao'),
+  hab_telecinese_prensa: emblema('centralizar', 'mao'),
   hab_golpe: emblema('ataque', 'espada'),
   // Marco 60 (05/12/2026, D-215): o Alquimista.
   hab_circulo_refracao: emblema('transmutacao', 'leque'),

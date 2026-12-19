@@ -24,7 +24,7 @@ function face(g: Graphics, cor: number, ...vertices: Ponto[]): void {
   g.poly(vertices.flatMap(p => [p.x,p.y])).fill(cor);
 }
 
-export function desenharMuralha(g: Graphics, id: string | undefined, cx: number, cy: number, projetar: Projetar): void {
+export function desenharMuralha(g: Graphics, id: string | undefined, cx: number, cy: number, projetar: Projetar, escala = 1): void {
   const {x,y} = projetar(cx,cy);
   if (id === 'muro_sagrado') {
     g.poly([x-18,y+6,x-18,y-15,x,y-27,x+18,y-15,x+18,y+6]).fill({ color: 0xe4ba62, alpha: .43 }).stroke({ color: 0xffe29b, width: 2 });
@@ -34,7 +34,7 @@ export function desenharMuralha(g: Graphics, id: string | undefined, cx: number,
   const variacao = Math.sin(cx*19 + cy*7);
   const ponto = (dx: number, dy: number, altura = 0): Ponto => {
     const p = projetar(cx+dx,cy+dy);
-    return {x:p.x, y:p.y-altura};
+    return {x:p.x, y:p.y-altura*escala};
   };
   const sombra = [[-.43,-.42],[.46,-.42],[.52,.46],[-.4,.53]].flatMap(([dx=0,dy=0]) => { const p=ponto(dx,dy); return [p.x+2,p.y+2]; });
   g.poly(sombra).fill({ color:0x272a28, alpha:.38 });

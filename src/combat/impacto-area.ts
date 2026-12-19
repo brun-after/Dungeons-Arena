@@ -1,3 +1,4 @@
+import { moldarTerra } from './relevo-temporario';
 import { areaVoa } from './entrega/tipos';
 // O impacto em área de uma skill (antes dentro de `lancar`, em acao.ts). Marco 49 (21/11/2026, D-194): fica à parte
 // para a entrega usá-lo quando a magia chega (o céu que cai e o círculo sob o alvo que sobe), com a mesma regra.
@@ -12,7 +13,7 @@ import { alvosDaForma, celulasDaForma, deSuporte, deslocaQuemConjura } from './f
 import { chebyshev, celulaOcupada } from './geometria';
 import { aplicarImpacto, type Impacto } from './golpe';
 import type { Habilidade } from './habilidades';
-import { quebrarEm } from './quebraveis';
+import { elementoDoCenario, quebrarEm, restaurarEm } from './quebraveis';
 import { saltar } from './saltos';
 import { muralhaEm } from './tatica';
 
@@ -44,7 +45,12 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   }
   const atingidos = alvosDaForma(estado, ctx, ator, hab, celulas);
   // Marco 26 (D-113): a área quebra os quebráveis que pega.
-  if (!deSuporte(hab)) quebrarEm(estado, ctx, celulas, ator, saida);
+  const elemento = elementoDoCenario(ctx, hab);
+  if (!deSuporte(hab)) quebrarEm(estado, ctx, celulas, ator, saida, elemento);
+  else if (elemento === 'sagrado') for (const c of celulas) restaurarEm(estado, c.x, c.y);
+  if (elemento === 'terra' && !hab.efeitos.some(ef => ef.tipo === 'muralha_pedra')) {
+    moldarTerra(estado, ctx, ator, hab.id, base.acaoId, hab.tipoArea === 'ao_redor' ? partida : mira, hab.raioArea);
+  }
   const principal = [...atingidos].sort((a, b) => chebyshev(celulaOcupada(a), mira) - chebyshev(celulaOcupada(b), mira) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
   atingidos.forEach((e, indice) => {
     aplicarImpacto(estado, ctx, e, { ...base, hab, indice, secundario: e !== principal }, saida);
