@@ -8,10 +8,10 @@ export const TECNICAS: Readonly<Record<string, ReturnType<typeof via>>> = {
   artilheiro: via('Sobrecarga manual', 'Carregar', 'Retenha a próxima magia por até mais 1,5 s. Solte para aumentar o dano e a área conforme a carga.', 'Meteoro', 'Amplia a área e deixa um terreno que explode duas vezes.', 'area', 'fogo'),
   ocultista: via('Eclipse', 'Amaldiçoar', 'Seus golpes amaldiçoam. Transfira as marcas ao matar ou detone para espalhar. Combine fogo e veneno, gelo e raio ou sangue e maldição.', 'Chama maldita', 'Marca dupla e explosão na morte ou detonação.', 'mana', 'praga'),
   encantador: via('Elo arcano', 'Vincular', 'Conecte-se ao aliado mais próximo. Suas magias ecoam a partir dele. Sozinho, um familiar arcano dispara junto. Reative para trocar.', 'Aura de brasas', 'Imbui ataques de aliados próximos com fogo.', 'inspirar', 'fogo'),
-  guardiao: via('Domo de mana', 'Erguer domo', 'Por 8 s proteja o grupo e armazene dano em troca de mana. Reative para repelir. Evite um golpe fatal gastando a mana restante a cada 90 s.', 'Barreira explosiva', 'Ganha escudo que explode ao absorver dano.', 'escudo', 'repulsao'),
+  guardiao: via('Domo de mana', 'Erguer domo', 'Por 8 s proteja o grupo e absorva até 40% do dano por mana. Reative para repelir. Evite um golpe fatal gastando a mana restante a cada 90 s.', 'Barreira explosiva', 'Ganha escudo que explode ao absorver dano.', 'escudo', 'repulsao'),
   lamina_runica: via('Fio encantado', 'Imbuir', 'Por 8 s ataque de perto durante a conjuração e descarregue a magia pelo próximo golpe de lâmina.', 'Onda flamejante', 'O próximo básico lança uma onda de fogo.', 'pressa', 'fogo'),
   atirador: via('Fogo contínuo', 'Disparar', 'Básicos consecutivos acumulam velocidade. Cada terceiro dispara uma salva.', 'Saraivada', 'Básicos divididos e perfuração.', 'multi', 'perfurar'),
-  mira_firme: via('Disparo preciso', 'Carregar', 'Retenha o próximo tiro por até mais 1,5 s. Carga completa garante crítico e executa inimigos frágeis.', 'Ponto vital', 'Aumenta alcance e expõe a vítima.', 'mira', 'expor'),
+  mira_firme: via('Disparo preciso', 'Carregar', 'Ganha escudo de 12% por 2,2 s. Retenha o próximo tiro por até mais 1,5 s. Meia carga garante crítico e um primeiro impacto reforçado contra a presa.', 'Ponto vital', 'Aumenta alcance e expõe a vítima.', 'mira', 'expor'),
   inabalavel: via('Sentinela', 'Firmar', 'Parado, resista a controles e acelere os disparos. Mover encerra a postura.', 'Linha de frente', 'Firmeza e repulsão.', 'firme', 'repulsao'),
   cacador: via('Laço de caça', 'Armar', 'Monte uma armadilha sob a presa próxima ou aos pés. Ataques contra a presa capturada causam mais dano.', 'Farpa', 'Velocidade e sangramento.', 'pressa', 'corte'),
   flecheiro_arcano: via('Aljava elemental', 'Trocar flecha', 'Alterne gelo, raio e fogo. Combinar elementos sucessivos na mesma presa provoca uma reação.', 'Arco voltaico', 'Perfura e eletriza.', 'perfurar', 'raio'),
@@ -23,8 +23,8 @@ export const TECNICAS: Readonly<Record<string, ReturnType<typeof via>>> = {
   senhor_da_horda: via('Marcha dos mortos', 'Atacar', 'Ordene ataque coordenado, defesa em torno de você ou sacrifício explosivo dos servos próximos.', 'Legião', 'Fortalece os servos e marca inimigos.', 'horda', 'marca'),
   mestre_de_elite: via('Enxerto', 'Garras', 'Concentre os enxertos no servo mais forte. Abates rendem garras que sangram, carapaça que protege ou pernas velozes. Três enxertos liberam um golpe em área.', 'Campeão', 'Fortalece seu campeão e expõe inimigos.', 'elite', 'expor'),
   pestilento: via('Contágio', 'Infectar', 'Golpes agravam a doença até três estágios. Doentes contaminam vizinhos e espalham a praga ao morrer.', 'Febre', 'Amplia a área e envenena.', 'area', 'praga'),
-  pacto_de_sangue: via('Transfusão', 'Pactuar', 'Pague 10% da vida máxima por mana e vincule o primeiro inimigo para drenar vida.', 'Sanguessuga', 'Recupera mana e drena vida.', 'mana', 'roubo'),
-  ceifador: via('Foice das almas', 'Ceifar', 'Colha almas de inimigos mortos próximos. Consuma-as num arco ao redor e execute alvos enfraquecidos.', 'Último suspiro', 'Acelera básicos e drena vida.', 'rajada', 'roubo'),
+  pacto_de_sangue: via('Transfusão', 'Pactuar', 'Pague 7% da vida máxima por mana e drene a primeira presa a cada 1,8 s. O vínculo troca quando ela morre.', 'Sanguessuga', 'Recupera mana e drena vida.', 'mana', 'roubo'),
+  ceifador: via('Foice das almas', 'Ceifar', 'Colha almas de inimigos mortos próximos. Consuma-as num arco de 4 células. Golpes abaixo de meia vida da presa disparam a foice a cada 1,5 s.', 'Último suspiro', 'Acelera básicos e drena vida.', 'rajada', 'roubo'),
   mestre_de_feras: via('Caçada conjunta', 'Vincular', 'Ligue-se à fera mais forte. Ataquem a mesma presa para reforçar o vínculo e curar ambos.', 'Matilha', 'Acelera o bando e marca a presa.', 'bando', 'marca'),
   batedor: via('Tocaia', 'Ocultar', 'Marque adversários próximos e entre em furtividade. O primeiro golpe causa dano extra, dobrado pelas costas.', 'Emboscada', 'Véu e sangramento.', 'veu', 'corte'),
   implacavel: via('Ofensiva alternada', 'Encadear', 'Alterne três golpes diferentes em sequência para uma finalização em área.', 'Ímpeto', 'Básicos rápidos e repulsão.', 'rajada', 'repulsao'),
@@ -46,9 +46,14 @@ const CONDICOES = {
 export type Condicao = keyof typeof CONDICOES;
 
 function par(nome: string, a: Poder, b: Poder, efeito: string | [Condicao, Poder]) {
-  const especial = typeof efeito === 'string' ? efeito :
-    CONDICOES[efeito[0]] + ' nos próximos 8 s, uma vez a cada 2 s · ' + PODERES[efeito[1]];
-  return { nome, poderes: [a, b], especial, reacao: typeof efeito === 'string' ? undefined : efeito };
+  // A descrição depende do catálogo de poderes, que pode ainda estar sendo carregado pelo motor.
+  return {
+    nome, poderes: [a, b], reacao: typeof efeito === 'string' ? undefined : efeito,
+    get especial() {
+      return typeof efeito === 'string' ? efeito :
+        CONDICOES[efeito[0]] + ' nos próximos 8 s · ' + PODERES[efeito[1]];
+    },
+  };
 }
 
 export const HIBRIDOS: Readonly<Record<string, ReturnType<typeof par>>> = {
@@ -91,7 +96,7 @@ export const HIBRIDOS: Readonly<Record<string, ReturnType<typeof par>>> = {
   'ceifador+mestre_de_elite': par('Carrasco Imortal', 'elite', 'critico', ['abate', 'reforco']),
   'pacto_de_sangue+pestilento': par('Sangue Tóxico', 'vigor', 'praga', ['ferido', 'praga']),
   'ceifador+pestilento': par('Arauto da Ruína', 'praga', 'silencio', ['abate', 'silencio']),
-  'ceifador+pacto_de_sangue': par('Lorde Vampírico', 'roubo', 'corte', 'Almas próximas restauram vida e mana.'),
+  'ceifador+pacto_de_sangue': par('Lorde Vampírico', 'roubo', 'corte', 'Drena até 6% da sua vida máxima por pulso. Almas próximas restauram vida e mana.'),
   'batedor+mestre_de_feras': par('Garra Fantasma', 'bando', 'veu', ['movimento', 'bando']),
   'implacavel+mestre_de_feras': par('Alfa', 'bando', 'furor', ['perto', 'bando']),
   'mestre_de_feras+sobrevivente': par('Guardião da Alcateia', 'bando', 'barreira', ['ferido', 'legiao']),
@@ -143,6 +148,7 @@ export interface EstadoTecnica {
   salvacao?: number;
   reacao?: number;
   par?: string;
+  posturaAte?: number;
   parAte?: number;
   aura?: string;
   elemento?: string;

@@ -1,0 +1,35 @@
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Entidade } from '../entities/entidade';
+import { AJUSTES_DUPLAS, AJUSTES_VIAS } from '../progression/ajustes-vias';
+import { subclasseDe } from '../progression/subclasses';
+
+function postura(e: Entidade, tick: number) {
+  const t = e.tecnica;
+  if (t?.par && (t.parAte ?? 0) > tick) return AJUSTES_DUPLAS[t.par];
+  return t && (t.posturaAte ?? 0) > tick ? AJUSTES_VIAS[t.id] : undefined;
+}
+
+// Em confrontos equivalentes, o excesso de um pico tem retorno decrescente.
+// O primeiro trecho é integral. A curva é contínua, crescente e sem degraus de dano.
+export function ajustarGolpe(ctx: ContextoSimulacao, fonte: Entidade | null | undefined, alvo: Entidade, tick: number, valor: number) {
+  if (!fonte || fonte === alvo || valor <= 0) return valor;
+  const ofensiva = postura(fonte, tick);
+  const defensiva = postura(alvo, tick);
+  const ataque = ofensiva?.dano ?? 0;
+  const defesa = defensiva?.protecao ?? 0;
+  const dano = valor * (1 + ataque / 100) * (1 - defesa / 100);
+  const chefe = alvo.arquetipo === 'boss';
+  if (!fonte.bolsa || (!chefe && !alvo.bolsa) || Math.abs(fonte.nivel - alvo.nivel) >= 10) return Math.round(dano);
+  const base = alvo.hpMax * (chefe ? 0.10 : 0.16);
+  if (dano <= base) return Math.round(dano);
+  // No PvP ambos ficam sujeitos à mesma curva, mesmo se apenas um se especializou.
+  // Contra um chefe importa a via do atacante. Entre jogadores, proteger os
+  // dois durante a técnica ou, fora dela, conforme o domínio comum aos dois.
+  const origem = subclasseDe(ctx, fonte)?.grau ?? 0;
+  const destino = chefe ? origem : subclasseDe(ctx, alvo)?.grau ?? 0;
+  const grau = ofensiva || defensiva ? Math.max(origem, destino) : Math.min(origem, destino);
+  const peso = Math.max(0, Math.min(1, (grau - 45) / 20, (10 - Math.abs(alvo.nivel - fonte.nivel)) / 10));
+  const excesso = dano - base;
+  const margem = alvo.hpMax * (chefe ? 0.16 : 0.23);
+  return Math.round(dano - peso * excesso * excesso / (margem + excesso));
+}
