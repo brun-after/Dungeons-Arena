@@ -506,7 +506,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       if (a && d.ponto) d.ponto = { x:d.ponto.x+a.dx, y:d.ponto.y+a.dy };
       orientacao.definir(d); verMapa();
     } });
-  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas, ir:viagem.abrir });
+  const relogio = criarRelogioDoMundo(ctx.balance.mundo.ciclo, (texto) => { avisar(texto, 4000); }, horaDaSala, { reino, calendario: ctx.balance.mundo.calendarioVilas, ir:()=>{ viagem.abrir(); } });
   // 06/12/2026 (D-218): os botões Acampamentos e Loot (engrenagem) e, com a cena, a lista de loots próximos.
   const extras = criarAcampamentosELoot({ ctx, reino, enviar: enviarAcao, emitir: (c) => { eu.enviarComando(c); }, euAgora: () => euAgora(), lugarAgora: () => lugarAgora(), camada, abrirAmigos: social.abrirAmigos, abrirMissoes: () => { economia.abrirDiario(); } });
   const desmontar = () => {

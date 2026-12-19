@@ -21,8 +21,14 @@
 .viagem-cidade .acoes-slot button { flex:1 1 150px; white-space:normal; min-height:42px }
 .viagem-cidade button:disabled { opacity:.64 }
 @media (max-width:670px) {
-  .relogio-mundo:has(.ir-cidade:not([hidden])) { font-size:12px; line-height:1.25; gap:4px; right:6px; padding:2px 3px 2px 6px }
+  .relogio-mundo:has(.ir-cidade:not([hidden])) { box-sizing:border-box; max-width:calc(100% - 152px); font-size:12px; line-height:1.25; gap:4px; right:6px; padding:2px 3px 2px 6px }
   .relogio-mundo:has(.ir-cidade:not([hidden]))::before { display:none }
   .relogio-mundo .ir-cidade { min-height:40px; min-width:44px }
+  .relogio-mundo:has(.ir-cidade:not([hidden])) > span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
   .viagem-cidade .modal-corpo { width:auto; max-width:calc(95vw - 30px) }
+}
+
+body.toque .camada-ui:has(.ir-cidade:not([hidden])) .barra-consumiveis { top:calc(102px + var(--seguro-topo)) }
+@media(max-width:600px) {
+  body.toque .camada-ui:has(.ir-cidade:not([hidden])) .barra-consumiveis { top:calc(145px + var(--seguro-topo)) }
 }

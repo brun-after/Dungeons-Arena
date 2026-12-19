@@ -94,9 +94,11 @@ export function viagemCidade(o: Opcoes) {
       const titulo = document.createElement('h3');
       titulo.textContent = vila.nome;
       const distancia = distancias.get(r.id);
-      const trecho = distancia === undefined ? 'Sem rota a pé' : distancia === 0 ? 'Na mesma região' : distancia === 1 ? '1 região de distância' : String(distancia) + ' regiões de distância';
+      const mesmaRegiao = exterior ? '0 regiões de distância · Você já está nesta região' : '0 regiões de distância a partir da saída';
+      const trecho = distancia === undefined ? 'Sem rota a pé' : distancia === 0 ? mesmaRegiao
+        : distancia === 1 ? '1 região de distância' : String(distancia) + ' regiões de distância';
       const media = medias.find(m=>m.regiao === r.id);
-      const nome = territorioDoLugar(reino,r.id).nome + ' · ' + r.nome;
+      const nome = territorioDoLugar(reino,r.id).nome + (r.nome === vila.nome ? '' : ' · ' + r.nome);
       const nivel = 'Nível médio dos inimigos · ' + numero.format(media?.nivel ?? estimativaDaRegiao(r)) +
         (media ? ' (' + String(media.quantidade) + (media.quantidade === 1 ? ' inimigo)' : ' inimigos)') : ' (estimativa pelas faixas da região)');
       const marcar = botao('Marcar no mapa',()=>{
@@ -133,10 +135,13 @@ export function viagemCidade(o: Opcoes) {
       medias = [];
       janela = dialogo('Cidades abertas hoje',fechar);
       janela.el.classList.add('viagem-cidade');
+      timer = setInterval(()=>{
+        if (!janela?.el.isConnected) { fechar(); return; }
+        if (Date.now() - consulta >= 15000) consultar();
+        desenhar();
+      },500);
       desenhar();
-      if (!janela) return;
       consultar();
-      timer = setInterval(()=>{ if (!janela?.el.isConnected) { fechar(); return; } desenhar(); if (janela && Date.now() - consulta >= 15000) consultar(); },500);
     },
     receber(a: AvisoDoMundo) {
       if (!janela) return;
