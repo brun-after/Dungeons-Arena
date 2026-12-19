@@ -598,7 +598,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       avisar(texto, 6000);
     } else if (a.tipo === 'portalAberto') {
       const nome = reino.regioes.find((r) => a.destino === `regiao:${r.id}`)?.nome ?? a.destino;
-      avisar(t('mundo.portalT.aberto', { nome, s: Math.max(1, Math.round((a.fim - Date.now()) / 1000)) }), 5000);
+      avisar(t('mundo.portalT.aberto', { nome, s: Math.max(1, Math.round((a.fim - horaDaSala()) / 1000)) }), 5000);
     } else if (a.tipo === 'trocarSala') {
       if (saindo) return;
       saindo = true;
