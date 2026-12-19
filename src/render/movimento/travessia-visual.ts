@@ -58,7 +58,7 @@ export function travessiaVisual(e: Entidade, s: Escalada, pos: PontoVisual, chao
     case 'arqueiro': {
       const puxao = sobe ? rampa(.22, .94, t) : rampa(.43, .98, t);
       u = sobe ? puxao * puxao : rampa(.03, .56, t);
-      z = de + h * (sobe ? 1 - (1 - puxao) ** 2 : puxao) + vigor * (sobe ? 10 : 4) * Math.sin(Math.PI * (sobe ? puxao : t));
+      z = de + h * (sobe ? 1 - (1 - puxao) ** 3 : puxao) + vigor * (sobe ? 10 : 4) * Math.sin(Math.PI * (sobe ? puxao : t));
       break;
     }
     case 'necromante':
@@ -74,7 +74,7 @@ export function travessiaVisual(e: Entidade, s: Escalada, pos: PontoVisual, chao
       if (sobe) {
         u = .14 * rampa(0, .35, t) + .86 * rampa(.39, .99, t);
         const salto = rampa(0, .39, t);
-        z = de + h * (.16 * salto + .84 * (1 - (1 - apoio) ** 2))
+        z = de + h * (.16 * salto + .84 * (1 - (1 - apoio) ** 3))
           + vigor * (12 * Math.sin(Math.PI * salto) + 24 * Math.sin(Math.PI * apoio));
       } else {
         u = rampa(0, .64, t);

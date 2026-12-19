@@ -63,6 +63,20 @@ describe('travessia do relevo', () => {
     }
   });
 
+  it('mantém os pés acima da borda nos desníveis máximos mesmo com movimento reduzido', () => {
+    for (const classe of ['arqueiro', 'aventureiro', 'guerreiro']) {
+      const e = jogador(classe);
+      for (const sobe of [true, false]) {
+        const s = { ...percurso(sobe), paraX: sobe ? 2.90 : 2.10, niveis: sobe ? 6 : 10 };
+        const piso = (x: number) => x < 2.5 ? 0 : 12 * s.niveis;
+        for (let i = 0; i <= 100; i++) {
+          const v = travessiaVisual(e, s, ponto(s, i / 100), piso, true);
+          expect(v.alturaPx, classe + ' ' + s.tipo + ' ' + i).toBeGreaterThanOrEqual(-.01);
+        }
+      }
+    }
+  });
+
   it('a runa recebe o mago, a corda puxa depois do lançamento e a névoa e o pó ocultam o corpo', () => {
     const s = percurso(true);
     for (const id of ['mago', 'alquimista', 'necromante']) expect(amostra(jogador(id), s, .5).alfa).toBe(0);
