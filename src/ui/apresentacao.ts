@@ -362,6 +362,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     medidor.mostrar(prefs.medidor);
   };
   aplicarPreferencias();
+  particulas.preparar(palco.app.renderer);
   sistema.addEventListener('change', aplicarPreferencias);
 
   const pausa = criarPausa({
