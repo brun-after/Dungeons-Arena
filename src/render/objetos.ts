@@ -29,13 +29,13 @@ import { desenharDecoracao } from './decoracao';
 import { paletaDe } from './terreno';
 import { texturaDoIcone } from './icones-textura';
 import { texturaDoLoot } from './icone-do-chao';
-import { chama, esfera, desenharObjetoDoMundo, desenharVendedor, desenharVendedorDeLoja } from './objetos-mundo';
+import { chama, esfera, desenharObjetoDoMundo } from './objetos-mundo';
 import { aplicarLuzDoMundo, chamaDaLuz, ehLuzDoMundo } from './luzes-do-mundo';
 import type { ObjetosPreRenderizados } from './objetos-3d';
 import type { AtlasDePersonagens } from './personagens-3d';
 import { quadroDoEstado } from './quadros-personagem';
 import { varianteEmPassos, type PintorDeDesenhos } from './pintura';
-import { desenharAviso, desenharBalcao, desenharMochila, direcaoDoPasso, figuraDoNpc, type FiguraDeNpc } from './npcs-mundo';
+import { desenharAviso, desenharBalcao, desenharMochila, direcaoDoPasso, entregaDoBanco, modeloDoNpc, figuraDoNpc, type FiguraDeNpc } from './npcs-mundo';
 import { desenharCirculoDeRetorno, progressoDoCirculo } from './circulo-retorno';
 import { BALANCE_PADRAO } from '../core/contexto';
 import { FragmentosDoCenario } from './fragmentos-do-cenario';
@@ -63,6 +63,8 @@ const EM_PE: ReadonlySet<TipoObjeto> = new Set<TipoObjeto>(['bau', 'loja', 'ouro
 export interface OpcoesEmPe {
   particulas?: import('./particulas').SistemaParticulas;
   portais3d?: boolean;
+  vivos?: Pick<import('./cena3d/vivos3d').Vivos3d, 'pedir'> | null;
+  modeloDe?: (id: string) => string | undefined;
   emCamera?: (x: number, y: number) => boolean;
   camada: Container;
   projecao: () => Projecao;
@@ -204,6 +206,13 @@ export class CamadaObjetos {
     const c = centroDaCelula(o.x, o.y);
     const atras = 0.32 * CELULA_PX;
     const p = proj.projetar(c.x - Math.sin(Math.PI / 8) * atras, c.y - Math.cos(Math.PI / 8) * atras);
+    const modelo = o.ref === 'ferreiro' ? 'guerreiro' : o.ref === 'alquimista' ? 'alquimista' : 'aventureiro';
+    const anterior = this.modelos3d.get(id);
+    if (anterior) anterior.visible = false;
+    if (this.emPe?.vivos?.pedir({
+      id: 'npc:' + id, modelo, pecas: {}, arma: null, secundaria: null, estado: 'parado',
+      tempoMs: tMs + o.x * 137, fracao: 0, angulo: Math.PI / 4,
+    }, { x: o.x - Math.sin(Math.PI / 8) * 0.32, y: o.y - Math.cos(Math.PI / 8) * 0.32, escala: 1, alturaPx: 0 })) return;
     // Marco 32 (D-131): o vendedor pré-renderizado (o atlas `vendedor`, parado e conversando, de frente para a câmera).
     const atlas = this.personagens;
     const quadro = atlas?.quadro('vendedor', 'parado', 1, quadroDoEstado('parado', atlas.quadrosDe('vendedor', 'parado'), tMs + o.x * 137, null));
@@ -223,34 +232,18 @@ export class CamadaObjetos {
       v.visible = true;
       return;
     }
-    const ref = o.ref ?? 'mercador';
-    const pintura = this.pintor?.pintura(`vendedor:${ref}`, (g) => {
-      desenharVendedorDeLoja(g, ref);
-    });
-    if (!pintura) return;
-    let s = this.modelos3d.get(id);
-    if (!s) {
-      s = new Sprite(pintura.textura);
-      this.modelos3d.set(id, s);
-    }
-    if (s.parent !== camada) camada.addChild(s);
-    s.anchor.set(0, 0);
-    s.scale.set(1);
-    s.position.set(p.x + pintura.x, p.y + pintura.y);
-    s.width = pintura.largura;
-    s.height = pintura.altura;
-    s.zIndex = p.z;
-    s.visible = true;
   }
 
   /**
    * Marco 38 (08/11/2026, D-142): a figura pré-renderizada do NPC (render/npcs-mundo.ts), com o balcão, a mochila ou o
-   * balão desenhados em `alto`. false enquanto o atlas carrega (quem chama desenha como antes).
+   * balão em `alto`. O atlas só aparece enquanto o ator 3D não está pronto ou na visão clássica.
    */
-  private figuraDoMundo(o: ObjetoNoMundo, fig: FiguraDeNpc, proj: Projecao, camada: Container, alto: Graphics, tMs: number, pulso: number): boolean {
-    const atlas = this.personagens;
-    const medidas = atlas?.medidas(fig.atlas);
-    if (!atlas || !medidas) return false;
+  private figuraDoMundo(o: ObjetoNoMundo, fig: FiguraDeNpc, proj: Projecao, camada: Container, alto: Graphics, tMs: number, pulso: number, tick: number): void {
+    alto.clear();
+    const anterior = this.modelos3d.get(o.objetoId);
+    if (anterior) anterior.visible = false;
+    const entrega = o.tipo === 'lobo_entregador' ? entregaDoBanco(o, tick) : null;
+    if (entrega && entrega.escala <= 0) return;
     const alvo = centroDaCelula(o.x, o.y);
     const antes = this.posicoesDeFigura.get(o.objetoId) ?? { x: alvo.x, y: alvo.y, direcao: 1 };
     const dx = alvo.x - antes.x;
@@ -260,44 +253,47 @@ export class CamadaObjetos {
     const salto = Math.hypot(dx, dy) > CELULA_PX * 3;
     const pos = { x: salto ? alvo.x : antes.x + dx * 0.12, y: salto ? alvo.y : antes.y + dy * 0.12, direcao: andando ? direcaoDoPasso(dx, dy) : antes.direcao };
     this.posicoesDeFigura.set(o.objetoId, pos);
-    const estadoAtlas = andando ? 'andar' : 'parado';
-    const quadro = atlas.quadro(fig.atlas, estadoAtlas, fig.balcao ? 1 : pos.direcao, quadroDoEstado(estadoAtlas, atlas.quadrosDe(fig.atlas, estadoAtlas), tMs + o.x * 137, null));
-    if (!quadro) return false;
-    const p = proj.projetar(pos.x, pos.y);
-    let v = this.modelos3d.get(o.objetoId);
-    if (!v) {
-      v = new Sprite(quadro);
-      this.modelos3d.set(o.objetoId, v);
+    const x = entrega?.x ?? pos.x / CELULA_PX - 0.5;
+    const y = entrega?.y ?? pos.y / CELULA_PX - 0.5;
+    const escala = entrega?.escala ?? 1;
+    const angulo = entrega?.angulo ?? pos.direcao * Math.PI / 4;
+    const estado = (entrega?.andando ?? andando) ? 'andar' : 'parado';
+    const p = proj.projetar((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX);
+    const modelo = modeloDoNpc(o, fig);
+    const tempoMs = tMs + o.x * 137;
+    const vivo = modelo && this.emPe?.vivos?.pedir({
+      id: 'npc:' + o.objetoId, modelo, pecas: {}, arma: null, secundaria: null,
+      estado, tempoMs, fracao: 0, angulo,
+    }, { x, y, escala, alturaPx: 0 });
+    let topo = vivo ? vivo.topo : 0;
+    if (!vivo) {
+      const atlas = this.personagens;
+      if (!atlas) return;
+      const nome = this.emPe?.modeloDe?.(fig.atlas) ?? fig.atlas;
+      const escolhido = atlas.existe(nome) && nome !== 'generico' ? nome : 'vendedor';
+      const medidas = atlas.medidas(escolhido);
+      const direcao = direcaoDoPasso(Math.cos(angulo), Math.sin(angulo));
+      const quadro = atlas.quadro(escolhido, estado, direcao, quadroDoEstado(estado, atlas.quadrosDe(escolhido, estado), tempoMs, null));
+      if (!quadro || !medidas) return;
+      const v = anterior ?? new Sprite(quadro);
+      if (!anterior) this.modelos3d.set(o.objetoId, v);
+      if (v.parent !== camada) camada.addChild(v);
+      v.texture = quadro;
+      v.anchor.set(medidas.ancoraX, medidas.ancoraY);
+      v.scale.set(medidas.escala * escala);
+      v.position.set(p.x, p.y - (fig.balcao ? 4 : 0));
+      v.zIndex = p.z;
+      v.visible = true;
+      topo = medidas.topo;
     }
-    if (v.parent !== camada) camada.addChild(v);
-    v.texture = quadro;
-    const emissario = o.objetoId.startsWith('encontro_emissario_');
-    v.blendMode = emissario ? 'add' : 'normal';
-    v.tint = emissario ? 0xffe9a9 : 0xffffff;
-    v.anchor.set(medidas.ancoraX, medidas.ancoraY);
-    v.scale.set(medidas.escala);
-    v.position.set(p.x, p.y - (fig.balcao ? 4 : 0));
-    v.zIndex = p.z;
-    v.visible = true;
-    alto.clear();
     alto.position.set(p.x, p.y);
-    if (fig.balcao) {
-      // O balcão fica à frente de quem atende.
-      alto.zIndex = p.z + 0.002;
-      desenharBalcao(alto, o.ref ?? '');
-    } else if (fig.mochila) {
-      alto.zIndex = p.z - 0.002;
-      alto.ellipse(0, 0, 14, 6).fill({ color: 0x000000, alpha: 0.3 });
-      desenharMochila(alto, medidas.topo);
-    } else {
-      alto.zIndex = p.z + 0.002;
-      if (emissario) {
-        alto.ellipse(0, -medidas.topo * .45, 21, medidas.topo * .65).fill({ color: 0xffeda0, alpha: .15 });
-        alto.ellipse(0, -medidas.topo, 12, 4).stroke({ color: 0xfff4ba, width: 2 });
-      }
-      desenharAviso(alto, medidas.topo, pulso / 2);
+    alto.zIndex = p.z + 0.002;
+    if (fig.balcao) desenharBalcao(alto, o.ref ?? '');
+    else if (fig.mochila && !vivo && !entrega) desenharMochila(alto, topo);
+    else if (fig.aviso) {
+      if (modelo === 'npc:alvorada') alto.x += 24;
+      desenharAviso(alto, topo, pulso / 2);
     }
-    return true;
   }
 
   /** A chave do desenho repintado do objeto (o que muda o desenho entra nela), ou null para os que animam. */
@@ -308,7 +304,7 @@ export class CamadaObjetos {
     if (o.tipo === 'ouro') return 'ouro';
     if (o.tipo === 'santuario') return `santuario:${o.abertoTick === 0 ? 'aceso' : 'apagado'}`;
     if (o.tipo === 'coleta') return `fonte:${o.itemId}:${o.ref}:${o.abertoTick > 0}`;
-    if (o.tipo === 'npc' || o.tipo === 'tumulo' || o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'porta_estrutura') {
+    if (o.tipo === 'tumulo' || o.tipo === 'pedra_save' || o.tipo === 'pedra_portal' || o.tipo === 'porta_estrutura') {
       return `mundo:${o.tipo}:${o.ref ?? ''}:${o.escondido ? 1 : 0}`;
     }
     return null;
@@ -319,7 +315,6 @@ export class CamadaObjetos {
     if (o.tipo === 'bau' || o.tipo === 'caixa_acampamento') this.bau(g, estado, o, 0, -10);
     else if (o.tipo === 'loja') {
       this.loja(g, 0, -12);
-      desenharVendedor(g, o, 0, -12);
     } else if (o.tipo === 'ouro') {
       g.ellipse(2, -2, 8, 3.2).fill(0xd4ac0d).stroke({ width: 1.2, color: 0x9a7d0a });
       g.ellipse(-5, -8, 5, 7.5).fill(0xd4ac0d).stroke({ width: 1.5, color: 0x9a7d0a });
@@ -516,9 +511,9 @@ export class CamadaObjetos {
         desenharObjetoDoMundo(g, o, cx, cy, pulso, movimentoReduzido ? 0 : agoraMs);
         continue;
       }
-      if (iso && this.emPe && EM_PE.has(o.tipo)) {
+      if (proj && ((iso && EM_PE.has(o.tipo)) || o.tipo === 'npc' || o.tipo === 'loja' || o.itemId === 'mensageiro_banco')) {
         vistos.add(o.objetoId);
-        this.desenharEmPe(o, estado, proj, this.emPe.camada, movimentoReduzido ? 0 : agoraMs, pulso);
+        this.desenharEmPe(o, estado, proj, this.emPe?.camada ?? this.camadaHalo, movimentoReduzido ? 0 : agoraMs, pulso);
         continue;
       }
       if (o.tipo === 'item') {
@@ -548,7 +543,6 @@ export class CamadaObjetos {
       }
       if (o.tipo === 'loja') {
         this.loja(g, cx, cy);
-        desenharVendedor(g, o, cx, cy);
         continue;
       }
       if (desenharObjetoDoMundo(g, o, cx, cy + CELULA_PX * 0.3, pulso, movimentoReduzido ? 0 : agoraMs, estado.tick)) continue;
@@ -568,6 +562,7 @@ export class CamadaObjetos {
       if (vistos.has(id)) continue;
       alto.destroy();
       this.altos.delete(id);
+      this.posicoesDeFigura.delete(id);
     }
     for (const [id, item] of this.itens) {
       if (vistos.has(id)) continue;
@@ -682,7 +677,10 @@ export class CamadaObjetos {
       return;
     }
     const fig = figuraDoNpc(o);
-    if (fig && this.figuraDoMundo(o, fig, proj, camada, alto, tMs, pulso)) return;
+    if (fig) {
+      this.figuraDoMundo(o, fig, proj, camada, alto, tMs, pulso, estado.tick);
+      return;
+    }
     // Marco 43 (15/11/2026, D-177): o poste de tocha e a fogueira com o modelo do cenário e a chama viva por cima.
     if (ehLuzDoMundo(o.tipo)) {
       let s = this.modelos3d.get(o.objetoId);
@@ -705,12 +703,12 @@ export class CamadaObjetos {
       }
     }
     // Ajuste de 31/10/2026 (D-130): o modelo pré-renderizado, com a sombra macia no Graphics.
+    if (o.tipo === 'loja') this.vendedorDaLoja(o, proj, camada, tMs);
     const nome = this.nomeModelo(o);
     const medidas = nome ? this.modelos?.medidas(nome) : null;
     if (nome && medidas && this.modelo(o.objetoId, nome, p.x, p.y, camada, p.z + 0.001)) {
       const r = Math.min(medidas.largura * 0.42, CELULA_PX * 1.3);
       alto.clear().ellipse(0, 0, r, r * 0.42).fill({ color: 0x000000, alpha: 0.32 });
-      if (o.tipo === 'loja') this.vendedorDaLoja(o, proj, camada, tMs);
       return;
     }
     // Marco 31 (D-130): a sombra no Graphics e o desenho repintado num sprite logo à frente dela.
@@ -730,7 +728,6 @@ export class CamadaObjetos {
       if (o.tipo === 'bau') this.bau(alto, estado, o, 0, -10);
       else {
         this.loja(alto, 0, -12);
-        desenharVendedor(alto, o, 0, -12);
       }
     } else if (o.tipo === 'ouro') {
       // D-109: duas moedas de pé (de perfil, elipses altas) e uma deitada atrás.
@@ -765,6 +762,8 @@ export class CamadaObjetos {
     if (q) q.visible = visivel;
     const pintura = this.pinturas.get(id);
     if (pintura) pintura.sprite.visible = visivel;
+    const vendedor = this.modelos3d.get(id + '#v');
+    if (vendedor) vendedor.visible = visivel;
     const m = this.modelos3d.get(id);
     if (m) m.visible = visivel;
   }

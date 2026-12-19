@@ -285,7 +285,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     palco.chao,
     (id) => ctx.conteudo.itens.get(id)?.raridade,
     ticksDe(ctx.balance.economia.bauCongelaMs),
-    { camada: palco.entidades, projecao, particulas: ap.particulas, emCamera: (x, y) => camera.emCamera(x, y), portais3d: !!c3d },
+    { camada: palco.entidades, projecao, particulas: ap.particulas, emCamera: (x, y) => camera.emCamera(x, y), portais3d: !!c3d, vivos: c3d?.cena.vivos ?? null, modeloDe: id => ctx.conteudo.presets.get(id)?.modelo },
     (id) => ctx.conteudo.itens.get(id)?.icone,
     temaDaFase(ctx)?.paleta ?? null,
     pintor,
@@ -303,7 +303,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const temaPorId = (id: string | null | undefined) => (id ? (ctx.conteudo.temas.get(id) ?? null) : null);
   const portas = new CamadaPortas(palco.chao, o.atlas?.faseVazia ?? fase, ticksDe(ctx.balance.portas.janelaPortaBossMs), {
     emPe: { camada: palco.entidades, projecao },
-    portais3d: c3d?.cena.portais ?? null,
+    idLocal, portais3d: c3d?.cena.portais ?? null,
     destinos: { saida: temaPorId(o.portais?.saida), retorno: temaPorId(o.portais?.retorno), aqui: temaDaFase(ctx) },
     particulas: ap.particulas,
     modelos: o.tileset ? null : modelos3d,

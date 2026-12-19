@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 interface Boca {
+  escala?: number;
   x: number;
   y: number;
   par: boolean;
@@ -93,7 +94,7 @@ export class Portais3d {
 
   quadro(lista: readonly Boca[]): void {
     const vistos = new Set<string>();
-    for (const { x, y, par, desenho } of lista) {
+    for (const { x, y, par, desenho, escala } of lista) {
       const chave = String(x) + ',' + String(y);
       vistos.add(chave);
       let portal = this.ativos.get(chave);
@@ -106,7 +107,7 @@ export class Portais3d {
         this.ativos.set(chave, portal);
       }
       portal.grupo.position.set(x + 0.5, this.altura(x, y), y + 0.5);
-      portal.grupo.scale.setScalar(par ? 0.72 : 1);
+      portal.grupo.scale.setScalar(escala ?? (par ? 0.72 : 1));
       const u = portal.efeito.uniforms;
       if (u.tom && u.tempo && u.aberto) {
         (u.tom.value as THREE.Color).setHex(desenho.cor);
