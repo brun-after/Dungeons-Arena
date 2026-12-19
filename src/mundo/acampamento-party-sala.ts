@@ -186,7 +186,7 @@ export function mudarAcesso(sala: SalaDaParty, host: JogadorNaSala, a: Acampamen
   const c = a.compartilhado;
   const alterar = (grupo: string, membro: { chave: string; nome: string }) => {
     const id = c?.contas?.[membro.chave];
-    const chaves = id ? Object.keys(c?.contas ?? {}).filter(k => c?.contas?.[k] === id) : [membro.chave];
+    const chaves = id ? Object.keys(c.contas ?? {}).filter(k => c.contas?.[k] === id) : [membro.chave];
     for (const k of chaves) definirAcesso(a, grupo, { chave: host.chave, nome: host.e.nome }, { chave: k, nome: membro.nome }, nivel);
   };
   const m = sala.jogadores().find(j => j.chave !== host.chave && !!host.e.grupo && host.e.grupo === j.e.grupo &&

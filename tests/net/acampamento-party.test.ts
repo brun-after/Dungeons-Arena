@@ -124,7 +124,7 @@ describe('acampamento da party', () => {
     expect(c.acessos).toEqual({ 'personagem-sol': 'gestao' });
     expect(c.barracas).toHaveLength(2);
     // Mesmo uma segunda permissão antiga deve ser removida quando o membro estiver ausente.
-    (c.contas ??= {})['personagem-lua'] = obter(c.contas?.['personagem-sol'], 'conta');
+    (c.contas ??= {})['personagem-lua'] = obter(c.contas['personagem-sol'], 'conta');
     (c.acessos ??= {})['personagem-lua'] = 'bau';
     s.definirGrupo('u2#2', null);
     dona.acao({ a: 'acampamento', op: 'acesso', nivel: 'nenhum', nome: 'Sol', chave: 'personagem-sol' });
