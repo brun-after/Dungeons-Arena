@@ -1,3 +1,4 @@
+import { AJUSTES_DUPLAS, AJUSTES_VIAS } from '../progression/ajustes-vias';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, novoId, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -194,12 +195,15 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     t.ate = tick;
     return;
   }
-  if (id === 'pacto_de_sangue' && e.hp <= Math.ceil(e.hpMax / 10)) return;
+  if (id === 'pacto_de_sangue' && e.hp <= Math.ceil(e.hpMax * 0.07)) return;
   if (id === 'pergaminhista' && !e.bolsa?.paginas?.length) return;
   if (['senhor_da_horda', 'mestre_de_elite'].includes(id) && !servos(u).length) return;
   const alterna = ['runico', 'flecheiro_arcano'].includes(id);
   const permanente = ['encantador', 'mestre_de_feras', 'mestre_de_elite'].includes(id);
-  t.pronta = tick + ticksDe(alterna ? 1000 : permanente ? 4000 : carregavel ? 5000 : id === 'duelista' ? 6000 : 12000);
+  const ajuste = AJUSTES_VIAS[id];
+  if (!ajuste) return;
+  t.pronta = tick + ticksDe(ajuste.recargaMs);
+  t.posturaAte = tick + ticksDe(8000);
   t.ate = permanente ? Number.MAX_SAFE_INTEGER : tick + ticksDe(id === 'duelista' ? 1000 : 8000);
   t.pulso = tick;
   if (!alterna) {
@@ -210,8 +214,18 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     delete t.penultima;
   }
   switch (id) {
-    case 'artilheiro': case 'mira_firme': delete t.retendo; delete t.carga; break;
-    case 'ocultista': for (const a of inimigos(u, ponto, 6)) marcar(u, a, 'maldicao'); break;
+    case 'artilheiro': case 'mira_firme':
+      delete t.retendo;
+      delete t.carga;
+      escudo(u, e, id === 'mira_firme' ? 12 : 6, 2200);
+      if (id === 'mira_firme') aplicar(u, e, 'firme', 2000, 60);
+      break;
+    case 'ocultista': {
+      const alvos = inimigos(u, ponto, 6);
+      for (const a of alvos) marcar(u, a, 'maldicao');
+      if (alvos.length) escudo(u, e, Math.min(12, alvos.length * 6), 4000);
+      break;
+    }
     case 'encantador': {
       const aliado = amigos(u, ponto, 6).filter(a => a !== e && !a.invocacao).sort((a, b) => distancia(e, a) - distancia(e, b))[0];
       t.vinculo = aliado?.id ?? e.id;
@@ -219,14 +233,17 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
       break;
     }
     case 'guardiao': ativar(u, 'barreira', []); break;
-    case 'lamina_runica': ativar(u, 'pressa', []); break;
+    case 'lamina_runica': ativar(u, 'pressa', []); escudo(u, e, 12, 4000); break;
     case 'atirador': ativar(u, 'rajada', []); break;
     case 'inabalavel': zona(u, t, id, ponto); break;
     case 'cacador': zona(u, t, 'laco', celulaOcupada(presa(u, 5) ?? e)); break;
     case 'flecheiro_arcano': case 'runico': t.modo = t.modo % (id === 'runico' ? 2 : 3) + 1; break;
     case 'carniceiro': ativar(u, 'furor', []); break;
     case 'duelista': ativar(u, 'aparo', []); break;
-    case 'comandante': zona(u, t, modo === 1 ? 'ataque' : 'defesa', ponto); break;
+    case 'comandante':
+      zona(u, t, modo === 1 ? 'ataque' : 'defesa', ponto);
+      if (modo === 1) ativar(u, 'firme', []);
+      break;
     case 'baluarte': ativar(u, 'interceptar', []); ativar(u, 'escudo', []); break;
     case 'senhor_da_horda': ordenar(u, t, modo); break;
     case 'mestre_de_elite': enxertar(u, t, modo); break;
@@ -235,11 +252,12 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
       if (alvo) { marcar(u, alvo, 'praga'); noImpacto(u, 'praga', alvo, 0); }
       break;
     }
-    case 'pacto_de_sangue': e.hp -= Math.ceil(e.hpMax / 10); aplicar(u, e, 'recuperar_recurso', 0, 30); break;
+    case 'pacto_de_sangue': e.hp -= Math.ceil(e.hpMax * 0.07); aplicar(u, e, 'recuperar_recurso', 0, 30); break;
     case 'ceifador':
-      for (const a of inimigos(u, ponto, 3)) {
-        const n = potencia(e) * (1 + (t.partes ?? 0));
-        ferir(u, a, a.hp * 5 <= a.hpMax ? n * 3 : n);
+      escudo(u, e, 10, 4000);
+      for (const a of inimigos(u, ponto, 4)) {
+        const n = potencia(e) * (3 + (t.partes ?? 0));
+        ferir(u, a, a.hp * 4 <= a.hpMax ? n * 3 : n);
       }
       t.partes = 0;
       break;
@@ -308,7 +326,10 @@ export function lancarTecnica(u: Uso, h: Habilidade, poderes: Poder[], mira: Pon
     const carga = (t.carga ?? 0) / ticksDe(1500);
     h = { ...h, multDano: h.multDano * (1 + carga * 0.6), raioArea: h.raioArea + Math.floor(carga * 2) };
     if (id === 'artilheiro' && s.grau >= 85 && h.tags.includes('ultimate')) zona(u, t, 'meteoro', mira, potencia(e) * 2, 3500);
-    if (id === 'mira_firme' && carga >= 1) { ativar(u, 'critico', []); t.ultima = acaoId; }
+    if (id === 'mira_firme' && carga >= 0.5) {
+      ativar(u, 'critico', []);
+      t.ultima = acaoId;
+    }
     delete t.retendo;
     delete t.carga;
   }
@@ -328,7 +349,7 @@ export function lancarTecnica(u: Uso, h: Habilidade, poderes: Poder[], mira: Pon
         t.pulso = tick;
       }
     }
-    if (id === 'lamina_runica') t.valor = potencia(e) * 2;
+    if (id === 'lamina_runica') t.valor = potencia(e) * 3;
     if (id === 'encantador' && t.vinculo) {
       const aliado = buscarEntidade(estado, t.vinculo);
       if (aliado && vivo(aliado) && distancia(e, aliado) <= 8 && podeAjudar(e, aliado, ctx.modo)) {
@@ -354,7 +375,7 @@ function reagir(u: Uso, t: EstadoTecnica, alvo: Entidade, dano: number, ...condi
   const s = subclasseDe(u.ctx, u.e);
   const par = s ? hibrido(s) : undefined;
   if (!par?.reacao || par.nome !== t.par || !condicoes.includes(par.reacao[0])) return;
-  t.reacao = tick + ticksDe(2000);
+  t.reacao = tick + ticksDe(AJUSTES_DUPLAS[par.nome]?.intervaloMs ?? 2000);
   const impactos: Poder[] = [];
   ativar(u, par.reacao[1], impactos);
   for (const p of impactos) {
@@ -408,8 +429,12 @@ export function defenderTecnica(u: Uso, agressor: Entidade, dano: number, bloque
       m.forca = Math.floor(Math.min(a.hpMax / 4, (m.forca ?? 0) + n));
     }
     if (m.id !== 'guardiao') continue;
-    const n = Math.min(Math.floor(a.mana), Math.ceil(dano * 0.4));
-    a.mana -= n;
+    // A reserva de mana cresce bem menos que a vida. Converta por nível e
+    // limite o custo por golpe para sobrar mana para conjurar e evitar a morte.
+    const taxa = 1 + Math.floor(a.nivel / 6);
+    const gasto = Math.min(Math.floor(a.mana), Math.max(4, Math.ceil(a.manaMax / 4)), Math.ceil(dano * 0.4 / taxa));
+    const n = Math.min(Math.ceil(dano * 0.4), gasto * taxa);
+    a.mana -= gasto;
     dano -= n;
     m.valor = Math.floor(Math.min(a.hpMax / 3, m.valor + n));
     if (a === e && dano >= e.hp && e.mana > 0 && tick >= (m.salvacao ?? 0)) {
@@ -467,7 +492,15 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
       t.ultima = acaoId;
       eclipse(u, false);
     }
-    if (ativa(t, tick, 'Predador Elemental') && basico && a.id === t.alvo) {
+    if (ativa(t, tick, 'Lorde Vampírico') && tick >= (t.reacao ?? 0)) {
+      // Funciona também contra uma única presa, sem depender da morte de lacaios.
+      const dreno = Math.min(dano, Math.ceil(e.hpMax * 0.06));
+      ferir(u, a, dreno);
+      aplicar(u, e, 'cura', 0, 0, dreno);
+      t.reacao = tick + ticksDe(AJUSTES_DUPLAS[t.par ?? '']?.intervaloMs ?? 1600);
+    }
+    if (ativa(t, tick, 'Predador Elemental') && basico && a.id === t.alvo && tick >= (t.reacao ?? 0)) {
+      t.reacao = tick + ticksDe(AJUSTES_DUPLAS[t.par ?? '']?.intervaloMs ?? 2500);
       noImpacto(u, 'raio', a, dano);
       combinar(u, a);
     }
@@ -488,11 +521,14 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
     ferir(u, a, t.forca);
     delete t.forca;
   }
-  if (t.id === 'mira_firme' && t.ultima === acaoId && a.hp * 5 <= a.hpMax) ferir(u, a, Math.min(a.hp, dano * 3));
+  if (t.id === 'mira_firme' && t.ultima === acaoId) {
+    delete t.ultima;
+    ferir(u, a, a.hp * 5 <= a.hpMax ? Math.min(a.hp, dano * 3) : dano * 0.35);
+  }
   if (t.ate <= tick) return;
   switch (t.id) {
     case 'lamina_runica':
-      if (basico && t.valor && distancia(e, a) <= 2) {
+      if (basico && t.valor && distancia(e, a) <= 3) {
         explodir(u, p, t.valor, elemento(t.elemento), 1);
         t.valor = 0;
       }
@@ -500,7 +536,7 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
     case 'atirador':
       if (basico && t.ultima !== acaoId) {
         t.ultima = acaoId;
-        aplicar(u, e, 'ab_recarga', 2000, Math.min(50, 20 + ++t.valor * 5));
+        aplicar(u, e, 'ab_recarga', 2000, Math.min(42, 18 + ++t.valor * 4));
         if (t.valor % 3 === 0) explodir(u, p, dano * 0.5);
       }
       break;
@@ -518,9 +554,21 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
       break;
     }
     case 'pestilento': marcar(u, a, 'praga'); noImpacto(u, 'praga', a, 0); break;
+    case 'ceifador':
+      if (a.hp * 2 <= a.hpMax && tick >= t.pulso) {
+        ferir(u, a, potencia(e) * (a.hp * 4 <= a.hpMax ? 3 : 2));
+        t.pulso = tick + ticksDe(1500);
+      }
+      break;
     case 'pacto_de_sangue':
-      t.alvo ??= a.id;
-      if (t.alvo === a.id) aplicar(u, e, 'cura', 0, 0, Math.ceil(dano * 0.3));
+      if (!t.alvo || !estado.entidades.some(x => x.id === t.alvo && vivo(x))) t.alvo = a.id;
+      if (t.alvo === a.id) {
+        aplicar(u, e, 'cura', 0, 0, Math.ceil(dano * 0.3));
+        if (tick >= t.pulso) {
+          ferir(u, a, potencia(e) + Math.ceil(e.hpMax * 0.02));
+          t.pulso = tick + ticksDe(1800);
+        }
+      }
       break;
     case 'mestre_de_feras': {
       t.alvo = a.id;
@@ -529,7 +577,7 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
       if (fera === e && e.formaCorpo) noImpacto(u, 'roubo', a, dano);
       break;
     }
-    case 'batedor': ferir(u, a, dano * (costas ? 1 : 0.5)); t.ate = tick; break;
+    case 'batedor': ferir(u, a, dano * (costas ? 0.75 : 0.35)); t.ate = tick; break;
     case 'implacavel':
       if (t.ultima !== acaoId) {
         t.ultima = acaoId;

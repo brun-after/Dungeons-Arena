@@ -9,6 +9,12 @@ A Inteligência reduz o preparo das habilidades em 0,4% por ponto acima de 10, a
 - Com 65% na principal e 45% em uma segunda via, o mesmo painel oferece uma técnica híbrida com 20 s de recarga. O par usa as duas vias mais fortes. A ordem muda a técnica principal e preserva a identidade híbrida. A ficha mostra a reação do par.
 - O radar mantém os marcos de 25%, 45%, 65%, 85%, 100% e 115%. Acompanhe a progressão na ficha do personagem.
 
+## Balanceamento
+
+Cada ativação abre uma janela de 8 s com dano e proteção próprios. A técnica híbrida tem prioridade sobre os bônus da principal durante essa janela. A recarga aparece no painel. Entre jogadores e contra chefes de nível próximo, os impactos maiores têm rendimento decrescente. Os golpes pequenos preservam o dano integral da postura.
+
+Consulte os [parâmetros e resultados por estilo e dupla](BALANCEAMENTO-VIAS.md).
+
 ## Exemplos em combate
 
 **Bola de Fogo** pode ampliar a área e deixar dois impactos atrasados, aplicar uma maldição, envolver um aliado numa aura, proteger o conjurador ou revestir a arma. As três últimas formas substituem a explosão inicial. A aura prioriza o aliado na célula escolhida, depois o vínculo e por fim um aliado próximo ou o próprio conjurador.

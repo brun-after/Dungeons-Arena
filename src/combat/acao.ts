@@ -587,7 +587,7 @@ function lancar(
   // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
   const partida = origemFixa ?? celulaOcupada(ator);
   if (tecnica?.eco) aplicarImpacto(estado, ctx, tecnica.eco, { ...base, acaoId: novoId(estado), indice: 0, secundario: true,
-    hab: { ...hab, efeitos: [] }, fonte: { ...fonte, multDano: fonte.multDano * 0.35 }, mira: celulaOcupada(tecnica.eco) }, saida);
+    hab: { ...hab, efeitos: [] }, fonte: { ...fonte, multDano: fonte.multDano * 0.25 }, mira: celulaOcupada(tecnica.eco) }, saida);
   if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
     saida.push({ t: 'faseLancada', tick: estado.tick, acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas: hab.politicaImpacto === 'proprio' ? [partida] : [] });
   }
