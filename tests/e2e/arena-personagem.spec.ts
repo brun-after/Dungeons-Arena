@@ -27,7 +27,10 @@ test.describe('arena com o personagem e a nuvem', () => {
     await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 20_000 });
     // Ficha inteira: a mochila do slot está lá (o arqueiro começa com poções).
     await page.keyboard.press('KeyI');
-    await expect(page.getByRole('dialog', { name: 'Mochila' })).toContainText('Poção');
+    const mochila = page.getByRole('dialog', { name: 'Mochila' });
+    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
+    await expect(mochila).toContainText('Poção');
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Gravar o personagem no slot e sair da arena' }).click();
     await expect(page.getByText('Personagem salvo no slot 1.')).toBeVisible({ timeout: 10_000 });

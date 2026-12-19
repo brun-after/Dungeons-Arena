@@ -64,7 +64,7 @@ const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliad
 
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
   type Aba = 'Magias' | 'Poções' | 'Portais';
-  let aba: Aba = 'Magias';
+  let aba: Aba = 'Poções';
   let quantidade = 1;
   let filtro = '';
   let mostrar: '' | 'estoque' | 'preparo' = '';
@@ -93,9 +93,10 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
 
   function cabecalho(pai: HTMLElement) {
     const barra = el('div', 'escolha-alquimia');
-    for (const nome of ['Magias', 'Poções', 'Portais'] as const) {
+    for (const nome of ['Poções', 'Portais', 'Magias'] as const) {
       if (nome === 'Portais' && ctx.modo.id !== 'mundo') continue;
-      const b = botao(nome, () => { aba = nome; pai.scrollTop = 0; atualizar(); });
+      const b = botao(nome === 'Magias' ? 'Transmutação' : nome, () => { aba = nome; pai.scrollTop = 0; atualizar(); });
+      b.dataset.chave = 'criar-' + nome;
       b.setAttribute('aria-pressed', String(nome === aba));
       barra.append(b);
     }
@@ -223,5 +224,5 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     mostrar = '';
     filtro = '';
   }
-  return { cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
+  return { abrirMistura: () => { aba = 'Magias'; retorno = null; }, cabecalho, portais, listar, acompanhar, abrirPocoes, emPocoes: () => aba === 'Poções', limpar: () => { retorno = null; tentativa = null; } };
 }

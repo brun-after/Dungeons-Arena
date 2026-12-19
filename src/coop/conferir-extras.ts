@@ -118,6 +118,18 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
   if (consumidas) bolsa.consumidas = consumidas;
   const tentativas = contagem(b.tentativasFusao, (k) => formulaDaFusao(k) === k);
   if (tentativas) bolsa.tentativasFusao = tentativas;
+  if (ehObjeto(b.encontros)) {
+    for (const [id, r] of Object.entries(b.encontros)) {
+      const p = ctx.conteudo.presets.get(id);
+      if (!p?.dimensao || !ehObjeto(r) || !bolsa.diario.includes(`criatura:${id}`)) continue;
+      const nivel = inteiroEntre(r.nivel, 0, 10_000);
+      const general = inteiroEntre(r.general, 0, 10_000);
+      const mortes = inteiroEntre(r.mortes, 0, 1_000_000);
+      if (nivel === null || general === null || mortes === null || (!nivel && !general) || (general && !p.general)) continue;
+      if (nivel !== r.nivel || general !== r.general || mortes !== r.mortes) continue;
+      (bolsa.encontros ??= {})[id] = { nivel, general, mortes };
+    }
+  }
   if (ehObjeto(b.vitorias)) {
     const vitorias: Record<string, number> = {};
     for (const [k, n] of Object.entries(b.vitorias)) {

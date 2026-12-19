@@ -1,0 +1,168 @@
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Entidade } from '../entities/entidade';
+import { xpParaProximo } from '../progression/nivel';
+import { caminhosDoRank, motivoParaNaoSubir } from '../progression/habilidades-personagem';
+import { resolverHabilidade } from '../combat/compilar-habilidade';
+import { icone } from './icones';
+import { retratoPersonagem } from './retrato-personagem';
+import './menu-acessivel.css';
+
+export type Aba = 'inicio' | 'ficha' | 'equipamentos' | 'itens' | 'habilidades' | 'alquimia' | 'diario' | 'descobertas' | 'monstruario' | 'preferencias';
+export const LEITURAS = ['Básico', 'Intermediário', 'Avançado'] as const;
+export interface Leitura {
+  tamanho: number;
+  nivel: number;
+  dicas: boolean;
+  objetivo: string;
+}
+const chave = 'dungeons.mochila.leitura.v1';
+
+export function lerLeitura(personagem: string): Leitura {
+  const opcoes = { tamanho: 0, nivel: 0, dicas: true, objetivo: '' };
+  try {
+    const salvo = JSON.parse(localStorage.getItem(chave) ?? '{}') as Partial<Leitura>;
+    if (salvo.tamanho === 1 || salvo.tamanho === 2) opcoes.tamanho = salvo.tamanho;
+    if (salvo.nivel === 1 || salvo.nivel === 2) opcoes.nivel = salvo.nivel;
+    opcoes.dicas = salvo.dicas !== false;
+    opcoes.objetivo = localStorage.getItem(chave + '.' + personagem) ?? '';
+  } catch { /* O navegador pode bloquear o armazenamento. */ }
+  return opcoes;
+}
+
+export function salvarLeitura(p: Leitura, personagem: string) {
+  try {
+    localStorage.setItem(chave, JSON.stringify({ tamanho: p.tamanho, nivel: p.nivel, dicas: p.dicas }));
+    localStorage.setItem(chave + '.' + personagem, p.objetivo);
+  } catch { /* As preferências continuam valendo nesta sessão. */ }
+}
+
+export function elemento<K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto = '') {
+  const e = document.createElement(tag);
+  e.className = classe;
+  e.textContent = texto;
+  return e;
+}
+
+export function acao(texto: string, id: string, executar: () => void, marcado?: boolean) {
+  const b = elemento('button', 'botao-cabecalho', texto);
+  b.type = 'button';
+  b.dataset.chave = id;
+  b.onclick = executar;
+  if (marcado !== undefined) b.setAttribute('aria-pressed', String(marcado));
+  return b;
+}
+
+const destinos = [
+  ['ficha', 'Personagem', 'Ficha, equipamentos e itens', 'escudo'],
+  ['habilidades', 'Habilidades', 'Barra de combate, magias e evolução', 'estrela'],
+  ['alquimia', 'Criar', 'Poções, portais e transmutação', 'pocao'],
+  ['diario', 'Diário', 'Missões, descobertas e Monstruário', 'livro'],
+] as const;
+const personagem = [['ficha', 'Ficha'], ['equipamentos', 'Equipamentos'], ['itens', 'Itens']] as const;
+const diario = [['diario', 'Em andamento'], ['descobertas', 'Descobertas'], ['monstruario', 'Monstruário']] as const;
+type Ir = (pagina: Aba) => void;
+
+export function navegacao(aba: Aba, ir: Ir) {
+  const nav = elemento('nav','navegacao-mochila');
+  nav.setAttribute('aria-label', 'Seções da mochila');
+  const barra = elemento('div','abas-modal');
+  const sub = personagem.some(([k]) => k === aba) ? personagem : diario.some(([k]) => k === aba) ? diario : null;
+  if (aba !== 'inicio') {
+    const inicio = acao('Início','aba-inicio', () => { ir('inicio'); });
+    inicio.prepend(icone('mochila'));
+    barra.append(inicio);
+    for (const [id, nome] of destinos) barra.append(acao(nome, 'aba-' + id, () => { ir(id); }, (sub?.[0][0] ?? aba) === id));
+    nav.append(barra);
+  }
+  if (sub) {
+    const links = elemento('div','atalhos-menu');
+    for (const [id, nome] of sub) links.append(acao(nome,'secao-' + id, () => { ir(id); }, aba === id));
+    nav.append(links);
+  }
+  return nav;
+}
+
+export function preferenciasMenu(pai: HTMLElement, p: Leitura, salvar: () => void) {
+  const grupo = (titulo: string, nomes: readonly string[], valor: 'tamanho' | 'nivel') => {
+    const field = elemento('fieldset','opcoes-menu');
+    field.append(elemento('legend','',titulo));
+    nomes.forEach((nome,i) => { field.append(acao(nome, valor + String(i), () => {
+      p[valor] = i;
+      salvar();
+    }, p[valor] === i)); });
+    pai.append(field);
+  };
+  grupo('Tamanho do texto', ['Padrão', 'Grande', 'Maior'], 'tamanho');
+  pai.append(elemento('p','amostra-leitura','Mire no chão entre os inimigos para atingir o grupo.'));
+  grupo('Ao abrir uma habilidade, começar em', LEITURAS, 'nivel');
+  const rotulo = elemento('label','opcoes-menu','Mostrar sugestões na mochila');
+  const caixa = elemento('input','');
+  caixa.type = 'checkbox';
+  caixa.dataset.chave = 'dicas';
+  caixa.checked = p.dicas;
+  caixa.onchange = () => { p.dicas = caixa.checked; salvar(); };
+  rotulo.prepend(caixa);
+  pai.append(rotulo);
+}
+
+export function progresso(j: Entidade, id: string) {
+  return Math.max(0, ...Object.entries(j.bolsa?.missoes ?? {}).filter(([k]) => k === id || k.startsWith(id + '@')).map(([, n]) => n));
+}
+
+export function inicioMochila(pai: HTMLElement, ctx: ContextoSimulacao, j: Entidade, p: Leitura, ir: Ir, abrirSkill: (id: string) => void, dispensar: () => void, salvar: () => void) {
+  const b = j.bolsa;
+  if (!b) return;
+  pai.classList.add('inicio-mochila');
+  const perfil = elemento('section','perfil-menu');
+  const info = elemento('div','resumo-personagem');
+  info.append(elemento('span','local-menu',ctx.fase.nome), elemento('h3','', j.nome),
+    elemento('span','', (ctx.conteudo.classes.get(b.classeId)?.nome ?? '') + ' · Nível ' + String(j.nivel)));
+  for (const [id,nome,n,max] of [
+    ['vida','Vida',j.hp,j.hpMax], ['mana','Mana',j.mana,j.manaMax], ['xp','EXP',j.xp,xpParaProximo(j.nivel,ctx.balance.xp)],
+  ] as const) {
+    const linha = elemento('label','medidor-menu',nome);
+    const barra = elemento('progress',id);
+    barra.max = Math.max(1,max);
+    barra.value = n;
+    const texto = elemento('span','',String(Math.ceil(n)) + ' / ' + String(max));
+    texto.dataset.medidor = id;
+    linha.append(barra, texto);
+    info.append(linha);
+  }
+  perfil.append(info, retratoPersonagem(b.classeId,j));
+  pai.append(perfil);
+  const fixado = ctx.conteudo.missoes.get(p.objetivo);
+  const pista = elemento('section','sugestao-menu');
+  if (fixado) {
+    const n = Math.min(progresso(j,fixado.id),fixado.meta);
+    const status = b.missoesConcluidas.includes(fixado.id) ? 'Concluído' : String(n) + '/' + String(fixado.meta);
+    pista.append(elemento('strong','',fixado.nome + ' · ' + status), elemento('span','',fixado.texto),
+      acao('Ver objetivo','ver-objetivo',() => { ir('diario'); }), acao('Desafixar','desafixar',() => { p.objetivo = ''; salvar(); }));
+  } else if (p.dicas) {
+    const proxima = b.conhecidas.find(c => caminhosDoRank(ctx,c.id,c.rank+1).length && motivoParaNaoSubir(ctx,j,c.id,undefined) === 'caminho_invalido');
+    if (proxima && b.pontosHabilidade) {
+      pista.append(elemento('strong','',(resolverHabilidade(ctx,proxima.id)?.nome ?? 'Uma habilidade') + ' pode evoluir'),
+        acao('Comparar caminhos','comparar', () => { abrirSkill(proxima.id); }));
+    } else if (b.pontosAtributo) {
+      pista.append(elemento('strong','','Você tem pontos de atributo disponíveis.'), acao('Ver ficha','pontos',() => { ir('ficha'); }));
+    } else {
+      pista.append(elemento('span','','Veja como um golpe afeta o chão e o alvo antes de usá-lo.'), acao('Ver golpes','ir-golpes',() => { ir('habilidades'); }));
+    }
+    pista.append(acao('Dispensar','dispensar',dispensar));
+  }
+  if (pista.childElementCount) pai.append(pista);
+  const opcoes = elemento('nav','destinos-menu');
+  opcoes.setAttribute('aria-label','Destinos da mochila');
+  for (const [id, nome, desc, ic] of destinos) {
+    const destino = acao('', 'aba-' + id, () => { ir(id); });
+    destino.className = 'destino-menu';
+    destino.setAttribute('aria-label',nome);
+    const texto = elemento('span','');
+    texto.append(elemento('strong','',nome), elemento('span','',id === 'alquimia' && ctx.modo.id !== 'mundo' ? 'Poções e transmutação' : desc));
+    const pontos = id === 'ficha' ? b.pontosAtributo : id === 'habilidades' ? b.pontosHabilidade : 0;
+    if (pontos) texto.append(elemento('small','',pontos === 1 ? '1 ponto disponível' : String(pontos) + ' pontos disponíveis'));
+    destino.append(icone(ic), texto, elemento('span','seta-menu','›'));
+    opcoes.append(destino);
+  }
+  pai.append(opcoes);
+}

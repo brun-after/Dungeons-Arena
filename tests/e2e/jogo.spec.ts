@@ -128,6 +128,8 @@ test.describe('desktop', () => {
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     await expect(mochila).toBeVisible();
+    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
     await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
     await expect(diag).toHaveAttribute('data-equipados', '1');
@@ -148,6 +150,8 @@ test.describe('desktop', () => {
     const { diag, erros } = await abrir(page);
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
+    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
     await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await expect(diag).toHaveAttribute('data-equipados', '0');
     await page.keyboard.press('Escape');
@@ -210,7 +214,7 @@ test.describe('desktop', () => {
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     const ouroNaMochila = async (ouro: string) => {
       await page.keyboard.press('KeyI');
-      await expect(mochila.locator('.saldo-loja')).toHaveAttribute('data-ouro', ouro);
+      await expect(mochila.locator('.saldo-menu')).toHaveText(ouro + ' de ouro');
       await page.keyboard.press('Escape');
       await expect(mochila).toBeHidden();
     };
@@ -247,6 +251,8 @@ test.describe('desktop', () => {
     await expect(log).toContainText('Baú: Poção de vida, Poção de mana, +25 de ouro', { timeout: 10_000 });
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
+    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await expect(mochila.locator('.saldo-loja')).toHaveAttribute('data-ouro', '40');
     await expect(mochila.getByText('Poção de mana')).toBeVisible();
     expect(erros).toEqual([]);
@@ -649,6 +655,8 @@ test.describe('celular (emulação)', () => {
     const { diag, erros } = await abrir(page);
     await page.getByRole('button', { name: /Abrir a mochila/ }).click();
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
+    await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+    await mochila.getByRole('button', { name: 'Equipamentos', exact: true }).click();
     await mochila.getByRole('button', { name: 'Tirar: Arma: Garras de ferro' }).click();
     await mochila.getByRole('button', { name: 'Equipar: Garras de ferro' }).click();
     await expect(mochila).toBeVisible();

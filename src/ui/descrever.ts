@@ -57,7 +57,7 @@ const media = (formula: string) => {
   return (f.min + f.max) / 2;
 };
 
-function linhaDaForma(h: Habilidade): string {
+export function linhaDaForma(h: Habilidade): string {
   if (h.id === 'fragmentos_fogo') return `Ponto fixo · alcance ${h.alcanceCelulas} · três quedas em área de 3×3`;
   const lado = h.efeitos.find(f => f.tipo === 'armadilha')?.lado;
   if (lado && h.id.startsWith('armadilha_')) return `Gatilho ${lado}×${lado} · alcance ${h.alcanceCelulas}`;

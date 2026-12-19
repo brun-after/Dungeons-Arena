@@ -84,6 +84,7 @@ export function simular(
   comandos: readonly ComandoDoTick[],
   saida: EventoSimulacao[],
   dtMs: number,
+  ensaio = false,
 ): void {
   // Marco 18: o que este tick emitir (missões e diário leem só os eventos dele).
   const inicio = saida.length;
@@ -91,11 +92,13 @@ export function simular(
   // Marco 41 (14/11/2026, D-169): a trégua de quem está numa passagem entre as regiões do Mundo.
   processarPassagens(estado, ctx);
   aplicarComandos(estado, ctx, comandos, saida);
-  processarIa(estado, ctx, saida);
-  // Marco 45 (16/11/2026, D-182): os traços das criaturas de Filo e as mecânicas de arena dos chefes.
-  const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
-  processarTracos(estado, ctx, acordada, saida);
-  processarChefes(estado, ctx, acordada, saida);
+  // Na sala de demonstração só a ação solicitada pelo leitor deve disparar.
+  if (!ensaio) {
+    processarIa(estado, ctx, saida);
+    const acordada = filtroDeAtivacao(estado, ctx.modo.iaRaioAtivacao);
+    processarTracos(estado, ctx, acordada, saida);
+    processarChefes(estado, ctx, acordada, saida);
+  }
   processarAcoes(estado, ctx, saida);
   // Marco 49 (21/11/2026, D-194): a rajada e o feixe pulsam.
   processarCanais(estado, ctx, saida);

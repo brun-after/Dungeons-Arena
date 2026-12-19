@@ -1,0 +1,144 @@
+/* A mochila usa a tipografia do jogo ampliada pelo leitor e a mesma paleta nos dois modos de entrada. */
+dialog.modal.mochila[data-pagina],dialog.previa-golpe {
+  --menta:#9bdec6; --ouro-claro:#f0c68a; --borda-menu:#40555a; --papel:#151e22; --painel:#1d292e; --texto-menu:15px;
+  background:var(--papel); color:#f6f1e5; border:1px solid var(--borda-menu); border-radius:16px;
+  font:var(--texto-menu)/1.45 'Segoe UI',sans-serif; box-shadow:0 20px 64px #0008;
+}
+dialog.modal.mochila[data-pagina][data-texto="1"],dialog.previa-golpe[data-texto="1"] { --texto-menu:17px }
+dialog.modal.mochila[data-pagina][data-texto="2"],dialog.previa-golpe[data-texto="2"] { --texto-menu:19px }
+dialog.modal.mochila[data-pagina] .modal-topo,dialog.previa-golpe .modal-topo { gap:12px; background:#132023; border-color:var(--borda-menu); padding:10px 18px }
+dialog.modal.mochila[data-pagina] .modal-topo h2,dialog.previa-golpe .modal-topo h2 { color:#f6f1e5; font:600 1.35em Georgia,serif; margin:0 auto 0 0 }
+.saldo-menu { color:var(--ouro-claro); font-weight:600 }
+dialog.modal.mochila[data-pagina] .botao-cabecalho,dialog.previa-golpe .botao-cabecalho {
+  background:#223238; color:#f0f5ec; min-height:38px; border:1px solid var(--borda-menu); border-radius:8px; padding:6px 12px;
+  font:600 .96em/1.25 'Segoe UI',sans-serif; white-space:normal;
+}
+dialog.modal.mochila[data-pagina] .botao-cabecalho:not(:disabled):hover,dialog.previa-golpe button:not(:disabled):hover { border-color:var(--menta); background:#26443f }
+dialog.modal.mochila[data-pagina] .botao-cabecalho[aria-pressed="true"],dialog.modal.mochila[data-pagina] .ver-golpe,dialog.previa-golpe .controles-treino button:first-child { background:var(--menta); color:#102b26; border-color:var(--menta); font-weight:700 }
+dialog.modal.mochila[data-pagina] .botao-cabecalho[aria-pressed="true"]:hover,dialog.modal.mochila[data-pagina] .ver-golpe:hover,dialog.previa-golpe .controles-treino button:first-child:hover { color:#f6f1e5 }
+dialog.modal.mochila[data-pagina] :is(button,summary,input,select):focus-visible,dialog.previa-golpe button:focus-visible { outline:3px solid var(--ouro-claro); outline-offset:2px }
+dialog.modal.mochila[data-pagina] :disabled { opacity:.62 }
+dialog.modal.mochila[data-pagina] :is(.nome-item,.linha-item,.textos-item,.detalhe-item,.linha-diario,.descricao-habilidade,.tabela-ficha,.subtitulo-modal,.botao-tecla,.cartao-caminho,.dica-atributo,.texto-ficha,.estado-missao,.grupo-diario,.conteudo-alquimia) { font-size:var(--texto-menu); line-height:1.45 }
+dialog.modal.mochila[data-pagina] :is(.detalhe-item,.linha-diario,.linha-nivel,.descricao-habilidade,.subtitulo-modal,.linha-pontos) { color:#cbdcda }
+dialog.modal.mochila[data-pagina] :is(.linha-item,.grupo-diario,.pagina-monstro,.grimorio-secao,.entrada-diario,.cartao-caminho) { background:var(--painel); border-color:var(--borda-menu); border-radius:10px }
+dialog.modal.mochila[data-pagina] .linha-item { padding:12px; gap:10px }
+dialog.modal.mochila[data-pagina] .conteudo-modal { scrollbar-color:#608179 #151e22; padding:clamp(10px,2vw,24px); overflow-wrap:anywhere }
+dialog.modal.mochila[data-pagina] .abas-modal,.atalhos-menu,.niveis-leitura { background:#121b1e; display:flex; gap:7px; padding:7px 16px; margin:0; border-bottom:1px solid var(--borda-menu); flex-wrap:wrap }
+dialog.modal.mochila[data-pagina] .abas-modal button { display:flex; gap:6px; align-items:center; justify-content:center }
+dialog.modal.mochila[data-pagina] .atalhos-menu button { min-height:34px; padding:5px 12px }
+dialog.modal.mochila[data-pagina] .navegacao-mochila { min-width:0 }
+dialog.modal.mochila[data-pagina] .inicio-mochila { display:flex; flex-direction:column; gap:16px; padding-inline:clamp(16px,5vw,66px) }
+.inicio-mochila > * { flex:none }
+.perfil-menu {
+ display:flex; gap:18px; align-items:center; justify-content:space-between; overflow:hidden; background:radial-gradient(ellipse at 82% 92%,#465446 2%,transparent 51%),linear-gradient(118deg,#1c3439,#18282d);
+ border-radius:13px; border:1px solid #415852; padding:16px 6%;
+}
+.perfil-menu .resumo-personagem { display:block; width:min(60%,460px); min-width:0; text-align:left; color:#d5e6df; background:none; border:0; padding:0; font:inherit }
+.perfil-menu .local-menu { color:var(--ouro-claro); font-size:.88em; font-weight:600; letter-spacing:.05em }
+.perfil-menu h3 { font:600 1.85em Georgia,serif; margin:4px 0; color:#fff8e5 }
+dialog.modal.mochila[data-pagina] .perfil-menu .retrato-personagem { width:32%; min-height:0; height:190px; max-width:260px; background:transparent; border:0; flex:none }
+.medidor-menu { display:grid; grid-template-columns:3em minmax(32px,1fr) 7.5em; gap:8px; align-items:center; font-size:.94em; margin:8px 0 0; font-variant-numeric:tabular-nums }
+.medidor-menu progress,.missao progress { width:100%; height:10px; accent-color:var(--ouro-claro) }
+.medidor-menu progress.vida { accent-color:#f79188 }
+.medidor-menu progress.mana { accent-color:#8bc9ff }
+.destinos-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.destino-menu { --cor:#9bdec6; padding:20px; display:flex; align-items:center; gap:16px; min-height:110px; background:linear-gradient(115deg,color-mix(in srgb,var(--cor) 11%,#172429),#192427); border:1px solid #384d51; color:#f9f5e9; text-align:left; border-radius:12px; font:inherit; cursor:pointer }
+.destino-menu:nth-child(2){--cor:#d2b9fa}.destino-menu:nth-child(3){--cor:#ffae92}.destino-menu:nth-child(4){--cor:#f0c68a}
+.destino-menu:hover { border-color:var(--cor) }
+.destino-menu > .icone { color:var(--cor); width:2.5em; height:2.5em; flex:none }
+.destino-menu strong { display:block; font:600 1.4em Georgia,serif; margin-bottom:4px }
+.destino-menu span span { color:#c9dad8 }
+.destino-menu small { display:block; color:var(--menta); font-size:.9em; margin-top:4px }
+.seta-menu { margin-left:auto; color:var(--cor); font-size:1.7em }
+.sugestao-menu,.opcoes-menu,.controles-treino { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.sugestao-menu,.opcoes-menu { padding:14px 18px; background:#1b3030; border-radius:10px; border:1px solid #3d6059 }
+.sugestao-menu button:first-of-type { margin-left:auto }
+.opcoes-menu { margin-block:16px; max-width:750px }
+.opcoes-menu legend { font-weight:600; color:var(--ouro-claro) }
+.opcoes-menu input { width:22px; height:22px; accent-color:var(--menta) }
+.estatisticas-menu summary,.golpe-monstro summary,.grupo-diario > summary { cursor:pointer; padding:9px 4px; color:var(--menta) }
+.estatisticas-menu .painel-estatisticas { position:static; display:flex; flex-wrap:wrap; gap:8px; margin-top:8px }
+dialog.modal.mochila[data-pagina] .missao { flex-wrap:wrap }
+dialog.modal.mochila[data-pagina] .missao .textos-item { flex:1 1 240px }
+dialog.modal.mochila[data-pagina] .cartao-habilidade { align-items:start; min-width:0 }
+dialog.modal.mochila[data-pagina] .cartao-habilidade .nome-item { display:flex; flex-wrap:wrap; cursor:pointer; color:#f7f2e6; white-space:normal; gap:5px; align-items:center }
+dialog.modal.mochila[data-pagina] .cartao-habilidade .abrir-carta { width:36px; height:36px; margin-left:auto; font-size:22px; color:var(--menta); background:#14272b }
+dialog.modal.mochila[data-pagina] .consultar-tecla { border:0; background:none; color:inherit; padding:0; font:inherit; cursor:pointer; width:100%; overflow:hidden; text-overflow:ellipsis }
+dialog.modal.mochila[data-pagina] .cartao-habilidade.compacta .acoes-habilidade:not(:has(.estudo-restante)) > :not(.teclas-da-carta),
+dialog.modal.mochila[data-pagina] .cartao-habilidade.compacta .acoes-habilidade:has(.estudo-restante) .teclas-da-carta,
+dialog.modal.mochila[data-pagina] .textos-item[data-nivel]:not([data-nivel="2"]) > :is(.historia-habilidade,.marcos-habilidade,.leituras-habilidade,.receita-fusao,.encaixe-runa,.detalhe-item),
+dialog.modal.mochila[data-pagina] .textos-item[data-nivel]:not([data-nivel="2"],.skill-passiva) > .descricao-habilidade { display:none }
+dialog.modal.mochila[data-pagina] .cartao-habilidade.aberta { border:1px solid #66998c; padding:18px; grid-column:1/-1 }
+dialog.modal.mochila[data-pagina] .cartao-habilidade .textos-item { min-width:0; width:100%; overflow-wrap:anywhere }
+.niveis-leitura { justify-content:flex-start; padding:4px 0; margin:7px 0; background:none; border:0 }
+.frase-skill,.custo-skill,.forma-skill p { margin:5px 0 }
+.custo-skill,.mortes-especie { color:var(--ouro-claro) }
+.forma-skill { display:flex; align-items:center; gap:14px; margin:10px 0; flex-wrap:wrap }
+.forma-skill > div:last-child { flex:1 1 190px }
+.alcance-esquema { display:grid; grid-template-columns:repeat(9,17px); gap:2px; font:13px/17px sans-serif; text-align:center }
+.alcance-esquema span { height:17px; background:#101b20; border-radius:2px }
+.alcance-esquema .atingida { background:#438171; border:1px solid var(--menta) }
+dialog.modal.mochila[data-pagina] .ver-golpe { margin-top:6px }
+.golpes-avistados { margin:10px 0; border-block:1px solid var(--borda-menu); padding:10px 0 }
+.golpe-monstro p { margin:4px 0 }
+.golpe-monstro button { margin-block:7px }
+dialog.previa-golpe { width:min(730px,96vw); max-width:96vw; max-height:94dvh; padding:0; overflow:auto }
+dialog.previa-golpe .modal-corpo { display:block; padding:14px; overflow:visible; max-height:none }
+.previa-golpe .titulo-golpe { margin:0 0 10px; font:600 1.3em Georgia,serif }
+.janela-3d { width:100%; position:relative; aspect-ratio:16/9; background:#112123; overflow:hidden; border-radius:9px }
+.palco-treino { position:absolute; inset:0; width:640px; height:360px; transform-origin:0 0; pointer-events:none }
+.palco-treino canvas { position:absolute; inset:0; display:block }
+.aviso-treino:not([hidden]) { position:absolute; inset:0; display:grid; place-items:center; background:#142327; text-align:center; padding:18px }
+.controles-treino { margin-top:10px }
+.fase-treino { margin-left:auto; color:var(--ouro-claro) }
+.notas-treino { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.notas-treino p { margin:12px 0 0; padding:12px; background:var(--painel); border-radius:8px; color:var(--menta) }
+@media(max-width:850px),(max-height:600px) {
+ dialog.modal.mochila[data-pagina] .modal-topo { gap:6px; padding:5px 8px }
+ dialog.modal.mochila[data-pagina] .abas-modal,dialog.modal.mochila[data-pagina] .atalhos-menu { padding:5px 8px; gap:5px; flex-wrap:wrap }
+ dialog.modal.mochila[data-pagina] .abas-modal button,dialog.modal.mochila[data-pagina] .atalhos-menu button { min-height:40px; padding:5px 8px; font-size:.9em }
+ dialog.modal.mochila[data-pagina] .inicio-mochila { padding:10px; gap:9px }
+ .destinos-menu { gap:8px }
+ .destino-menu { padding:10px; gap:9px; min-height:80px }
+ .perfil-menu { padding:10px 14px; gap:5px }
+ .perfil-menu .resumo-personagem { width:72% }
+ dialog.modal.mochila[data-pagina] .perfil-menu .retrato-personagem { height:142px; width:25% }
+ .medidor-menu { grid-template-columns:2.9em minmax(12px,1fr) auto; gap:4px; font-size:.85em }
+ .sugestao-menu { padding:8px; gap:6px }
+ .destino-menu strong { font-size:1.15em }
+ dialog.modal.mochila[data-pagina] .cartao-habilidade { flex-wrap:wrap }
+ dialog.modal.mochila[data-pagina] .cartao-habilidade .acoes-habilidade { max-width:100%; flex-wrap:wrap }
+}
+@media(max-width:610px) {
+ .destinos-menu,.notas-treino { grid-template-columns:1fr }
+ .destino-menu > .icone { width:1.7em; height:1.7em }
+ .saldo-menu { display:none }
+ dialog.modal.mochila[data-pagina] .modal-topo h2 { font-size:1.1em }
+ dialog.modal.mochila[data-pagina] .modal-topo .botao-cabecalho { padding:6px }
+ dialog.modal.mochila[data-pagina] .lista-itens:has(.cartao-habilidade),dialog.modal.mochila[data-pagina] .paginas-monstro { grid-template-columns:1fr }
+ dialog.modal.mochila[data-pagina] .linha-item { padding:9px }
+ dialog.modal.mochila[data-pagina] .teclas-habilidade { grid-template-columns:repeat(3,minmax(0,1fr)) }
+ dialog.modal.mochila[data-pagina] .inventario-paineis { display:flex; flex-direction:column; overflow:auto }
+ dialog.modal.mochila[data-pagina] .inventario-paineis > * { flex:none; overflow:visible }
+ dialog.modal.mochila[data-pagina="equipamentos"] .equipamento-fixo { order:-1 }
+ dialog.modal.mochila[data-pagina="itens"] .retrato-personagem { order:2 }
+ .perfil-menu .resumo-personagem { width:100% }
+ dialog.modal.mochila[data-pagina] .perfil-menu .retrato-personagem { display:none }
+}
+@media(max-height:540px) and (orientation:landscape) {
+ dialog.previa-golpe[open] { width:96vw; max-height:96dvh }
+ dialog.previa-golpe .modal-corpo { display:grid; grid-template-columns:1.8fr 1fr; gap:8px }
+ .janela-3d { grid-column:1; grid-row:1/4 }
+ .notas-treino { grid-template-columns:1fr; gap:4px }
+ .notas-treino p { margin:0; padding:6px }
+ .controles-treino { margin:0; gap:4px }
+}
+
+dialog.modal.mochila .textos-item .niveis-leitura button,dialog.modal.mochila .textos-item button.ver-golpe { margin:0; align-self:flex-start }
+dialog.modal.mochila .cartao-habilidade { scroll-margin:10px }
+dialog.modal.mochila .grupo-grimorio .cartao-habilidade.compacta { background:#172328; border:1px solid #425357 }
+dialog.modal.mochila .mochila-painel, dialog.modal.mochila :is(.grimorio-barra,.organizador-grimorio,.bloco-tecla) { background:#1b2b30; border-color:#395459 }
+dialog.modal.mochila .bloco-tecla .botao-cabecalho { min-width:32px; min-height:32px; padding:3px 5px }
+dialog.modal.mochila .tabela-ficha { width:100%; max-width:100%; }
+dialog.modal.mochila .campos-atributo { max-width:100%; overflow:auto }
+dialog.modal.mochila[data-pagina=preferencias] .opcoes-menu input { accent-color:var(--menta) }

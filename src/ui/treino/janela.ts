@@ -1,0 +1,155 @@
+import type { ContextoSimulacao } from '../../core/contexto';
+import { DT_MS } from '../../core/loop';
+import { nomeDoEfeito, segundos } from '../descrever';
+import { elemento } from '../menu-acessivel';
+import { criarModal } from '../modal';
+import type { Demonstracao } from './simulacao';
+import type { criarSala, OpcoesSala } from './sala';
+
+type Sala = Awaited<ReturnType<typeof criarSala>>;
+type Execucao = Awaited<ReturnType<Sala['selecionar']>>;
+export type VerGolpe = (pedido: Demonstracao) => void;
+
+function atualizar(el: HTMLElement, texto: string) {
+  if (el.textContent !== texto) el.textContent = texto;
+}
+
+/** Só cria WebGL quando o leitor pede a primeira demonstração. */
+export function janelaDeTreino(ctx: ContextoSimulacao, op: OpcoesSala) {
+  let sala: Promise<Sala> | undefined;
+  let atual: Execucao;
+  let pedido: Demonstracao;
+  let quadro = 0, geracao = 0, tempo = 0, anterior = 0;
+  let espera: ReturnType<typeof setTimeout> | undefined;
+  const modal = criarModal({
+    titulo: 'Habilidade em ação', rotuloFechar: 'Voltar à ficha', classe: 'previa-golpe',
+    aoFechar: () => {
+      geracao++;
+      parar();
+      atual = undefined;
+      document.removeEventListener('visibilitychange', visibilidade);
+      void sala?.then(s => { if (!modal.aberto()) s.recolher(); }, () => {});
+      espera = setTimeout(liberar, 30000);
+    },
+  });
+  const nome = elemento('h3', 'titulo-golpe');
+  const janela = elemento('div', 'janela-3d');
+  const host = elemento('div', 'palco-treino');
+  const mensagem = elemento('div', 'aviso-treino');
+  mensagem.setAttribute('role', 'status');
+  host.setAttribute('aria-hidden', 'true');
+  janela.append(host, mensagem);
+  const observador = new ResizeObserver(() => {
+    if (janela.clientWidth) host.style.transform = `scale(${janela.clientWidth / 640})`;
+  });
+  observador.observe(janela);
+  const controles = elemento('div', 'controles-treino');
+  const pausa = elemento('button', 'botao-cabecalho');
+  const repetir = elemento('button', 'botao-cabecalho', 'Repetir');
+  const etapa = elemento('span', 'fase-treino');
+  etapa.setAttribute('aria-live', 'polite');
+  controles.append(pausa, repetir, etapa);
+  const notas = elemento('div', 'notas-treino');
+  const terreno = elemento('p', 'estado-terreno');
+  const alvo = elemento('p', 'estado-alvo');
+  notas.append(terreno, alvo);
+  modal.corpo.append(nome, janela, controles, notas);
+  function parar() {
+    cancelAnimationFrame(quadro);
+    quadro = 0;
+    pausa.textContent = tempo ? 'Continuar' : 'Ver em ação';
+  }
+  function visibilidade() { if (document.hidden) parar(); }
+  function liberar() {
+    void sala?.then(s => { s.destruir(); }, () => {});
+    sala = undefined;
+  }
+  function desenhar(dt: number) {
+    if (!atual) return;
+    tempo += dt;
+    const { estado, h, autor, alvo: boneco } = atual.golpe;
+    const info = atual.desenhar(tempo, dt);
+    const alvoAtual = info.emSi ? autor : boneco;
+    const efeitos = [...new Set(info.efeitos.map(e => {
+      const pct = e.pct && ['exposto','atolado','resfriado','modificar_dano'].includes(e.tipo) ? ' ' + String(Math.abs(e.pct)) + '%' : '';
+      return nomeDoEfeito(e.tipo) + pct;
+    }))];
+    const campo = info.campos[0];
+    const chao = campo ? (h.id === 'campo_fogo' ? 'Brasas' : campo.tipo === 'cura' ? 'Cura' : campo.tipo === 'veneno' ? 'Poça tóxica' : 'Área ativa') + ' · ' + segundos((campo.ateTick - estado.tick) * DT_MS) + ' s'
+      : estado.solos?.length ? 'Área ativa' : 'Sem área persistente';
+    atualizar(terreno, 'No terreno · ' + chao);
+    const dano = alvoAtual.hpMax - alvoAtual.hp;
+    atualizar(alvo, (info.emSi ? 'Em quem lança' : 'No espantalho') + ' · ' + (efeitos.join(' · ') || (info.impacto ? dano > 0 && !info.emSi ? 'Atingido' : 'Sem efeito contínuo' : 'Aguardando o golpe')));
+    const fase = info.recusada ? 'Este golpe exige uma condição especial de combate.' : info.acabou ? 'Fim da demonstração' : info.impacto || campo ? 'Depois do impacto' : tempo < 400 ? 'Preparação' : 'Lançamento';
+    atualizar(etapa, fase);
+    if (info.acabou) {
+      parar();
+      pausa.hidden = true;
+      const versao = geracao;
+      void sala?.then(s => { if (versao === geracao) s.recolher(); });
+    }
+  }
+  function animar(agora: number) {
+    try {
+      desenhar(Math.max(0, Math.min(90, agora - anterior)));
+      anterior = agora;
+      if (quadro) quadro = requestAnimationFrame(animar);
+    } catch { falha(); }
+  }
+  function jogar() {
+    if (!atual || quadro || document.hidden) return;
+    anterior = performance.now();
+    pausa.textContent = 'Pausar';
+    quadro = requestAnimationFrame(animar);
+  }
+  function falha() {
+    parar();
+    liberar();
+    atual = undefined;
+    mensagem.hidden = false;
+    mensagem.textContent = 'Cena 3D indisponível. Consulte os efeitos na ficha ou tente novamente.';
+    pausa.hidden = true;
+    repetir.disabled = false;
+    repetir.textContent = 'Tentar novamente';
+  }
+  async function carregar(p: Demonstracao, manual: boolean) {
+    clearTimeout(espera);
+    tempo = 0;
+    parar();
+    const versao = ++geracao;
+    pedido = p;
+    atual = undefined;
+    mensagem.hidden = false;
+    mensagem.textContent = 'Preparando a demonstração…';
+    pausa.hidden = false;
+    pausa.disabled = repetir.disabled = true;
+    repetir.textContent = 'Repetir';
+    nome.textContent = etapa.textContent = alvo.textContent = terreno.textContent = '';
+    modal.abrir();
+    document.addEventListener('visibilitychange', visibilidade);
+    try {
+      const cena = await (sala ??= import('./sala').then(m => m.criarSala(host, ctx, op)));
+      if (versao !== geracao) return;
+      const execucao = await cena.selecionar(p);
+      if (!execucao || versao !== geracao) return;
+      atual = execucao;
+      nome.textContent = atual.golpe.h.nome + ' · ' + (p.criatura?.preset.nome ?? p.jogador.nome);
+      mensagem.hidden = true;
+      pausa.disabled = repetir.disabled = false;
+      desenhar(0);
+      if (!manual) jogar();
+    } catch { if (versao === geracao) falha(); }
+  }
+  pausa.onclick = () => { if (quadro) parar(); else jogar(); };
+  repetir.onclick = () => { void carregar(pedido, false); };
+  return {
+    abrir: (p: Demonstracao) => { void carregar(p, op.reduzido()); },
+    destruir: () => {
+      modal.fechar();
+      clearTimeout(espera);
+      observador.disconnect();
+      liberar();
+      modal.dialogo.remove();
+    },
+  };
+}

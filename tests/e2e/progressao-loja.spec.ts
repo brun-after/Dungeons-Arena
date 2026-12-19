@@ -55,11 +55,14 @@ test('loja mantém tomo a preço fixo e mochila permanece aberta ao trocar equip
   }
   await page.getByRole('button', { name: /Abrir a mochila/ }).click();
   const mochila = page.getByRole('dialog', { name: 'Mochila' });
+  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
+  await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   await mochila.getByRole('button', { name: 'Usar: Tomo do potencial', exact: true }).click();
   if (isMobile) await page.getByRole('button', { name: /Abrir a mochila/ }).click();
   await mochila.getByRole('button', { name: /^Habilidades/ }).click();
   await expect(mochila.locator('[data-pontos-habilidade]')).toHaveAttribute('data-pontos-habilidade', '1');
   await expect(page.locator('.barra-consumiveis [data-item="tomo_potencial"]')).toHaveCount(0);
+  await mochila.getByRole('button', { name: 'Personagem', exact: true }).click();
   await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
   await expect(mochila.locator('[data-chave="inv-teste-elmo"]')).toBeEnabled();
   await mochila.locator('[data-chave="inv-teste-elmo"]').click();
