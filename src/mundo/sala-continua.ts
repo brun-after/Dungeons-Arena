@@ -1,3 +1,4 @@
+import { partirMercador } from './partida-mercador';
 import { daParty, type Hospedeiro } from './painel-acampamentos';
 // Marco 54 (26/11/2026, D-207): a sala do Mundo contínuo. Um canal é o atlas inteiro numa sala só
 // (mundo/mundo-continuo.ts); tudo o que a sala de uma região fazia pela região dela, esta faz pela zona onde cada um
@@ -238,7 +239,7 @@ export class SalaMundoContinuo extends SalaMundo {
       const antes = this.eventos.get(r.id) ?? null;
       if (agora?.evento === antes?.evento && agora?.fim === antes?.fim) continue;
       const idMercador = `${PREFIXO_MERCADOR}${r.id}`;
-      if (antes?.mercador) this.estado.objetos = this.estado.objetos.filter((o) => o.objetoId !== idMercador);
+      if (antes?.mercador) partirMercador(this.estado, this.ctx, idMercador);
       if (agora?.evento === 'mercador_errante') {
         // As regiões sem vila têm um abrigo central, sem NPC de save.
         const origem = this.pedraDe(r.id) ?? this.ctx.fase.spawns.find(p => zonaEm(this.mundo.zonas, p.x, p.y) === r.id);

@@ -1,3 +1,4 @@
+import { andarMercadoresDeSaida, partirMercador } from './partida-mercador';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { donoDoAcampamento } from './acampamento';
 import { atenderCaixa } from './acampamento-sala';
@@ -49,7 +50,7 @@ import { descobrir, fichaAposMorteNaDungeon, fichaAposChefeDaDungeon, fichaAtual
 import { idBaseDoLugar, montarLugar, type Lugar, type LugarMontado } from './lugares';
 import { chaveDoDono, REF_ERRANTE } from './objetos-mundo';
 import { aplicarEstoqueDaDungeon, semanaDaLoja } from './lojas-mundo';
-import { capitalDoAtlas, territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
+import { territorioDoLugar, estruturaDoDestino, type PapelNpc, type Reino, type RegiaoDoMundo } from './reino';
 import type { ExteriorGerado } from '../world/gerador-exterior';
 
 export const MODO_MUNDO = 'mundo';
@@ -244,6 +245,7 @@ export class SalaMundo extends SalaDePortais {
       this.conferirEvento();
       this.conferirFocos();
     }
+    andarMercadoresDeSaida(this.estado);
     this.servicosDoTick();
     if (this.estado.tick >= this.proximoCheckpoint) {
       this.proximoCheckpoint = this.estado.tick + ticksDe(this.ctx.balance.mundo.checkpointS * 1000);
@@ -259,7 +261,7 @@ export class SalaMundo extends SalaDePortais {
     if (this.lugar.tipo !== 'regiao') return;
     const agora = eventoDaRegiao(this.lugar.regiao.id, this.lugar.regiao.perigo, this.opcoesMundo.agora(), this.ctx.balance.mundo.eventos);
     if (agora?.evento === this.evento?.evento && agora?.fim === this.evento?.fim) return;
-    this.estado.objetos = this.estado.objetos.filter((o) => o.objetoId !== ID_MERCADOR_ERRANTE);
+    partirMercador(this.estado, this.ctx, ID_MERCADOR_ERRANTE);
     this.ctx = { ...this.ctx, modo: { ...this.ctx.modo, lootPct: this.modoDaRegiao.lootPct ?? 100 } };
     const antes = this.evento;
     this.evento = agora;
@@ -313,7 +315,7 @@ export class SalaMundo extends SalaDePortais {
         },
       });
     }
-    for (const { entidadeId, fim } of this.retornos.conferir(this.estado, this.ctx)) {
+    for (const { entidadeId, fim, destino } of this.retornos.conferir(this.estado, this.ctx)) {
       const s = this.sessaoDaEntidade(entidadeId);
       const p = this.presencas.get(entidadeId);
       const e = buscarEntidade(this.estado, entidadeId);
@@ -321,7 +323,7 @@ export class SalaMundo extends SalaDePortais {
       this.avisar(s, { tipo: 'retorno', fim });
       if (fim !== 'concluido') this.dar(e, PERGAMINHO_RETORNO);
       p.ficha = fichaAtualizada(p.ficha, e);
-      if (fim === 'concluido') this.trocar(s, p, `regiao:${p.ficha.vilaSalva}`, null, null);
+      if (fim === 'concluido') this.chegarPeloPortal(s, p, destino ?? p.ficha.vilaSalva);
       else if (fim === 'desviado') {
         const destino = lugarAoAcaso(this.reino, this.regiaoAtual(e)?.id ?? p.ficha.vilaSalva, `${p.identidade}:${this.estado.tick}`);
         if (destino) this.trocar(s, p, `regiao:${destino.regiao.id}`, destino.chegada, null);
@@ -360,11 +362,10 @@ export class SalaMundo extends SalaDePortais {
     if (!e || !p || !bolsa || !vivo(e)) return null;
     if (this.despedidos.has(s.sessaoId) || this.pendencias.some(x => x.tipo === 'trocar' && x.sessaoId === s.sessaoId)) return null;
     if (pagamento === 'pergaminho' && destino === 'ultima_vila_salva') destino = p.ficha.vilaSalva;
-    // Marco 38 (D-142): a pedra de retorno vai à pedra de save de qualquer região; o portal, só às vilas.
-    const alvo = this.reino.regioes.find((r) => r.id === destino && r.vila);
+    const interior = this.entradaDoDestino(destino);
+    const alvo = interior?.regiao ?? this.reino.regioes.find(r => r.id === destino);
     if (!alvo) return 'destino_invalido';
-    if (this.regiaoDe(e)?.id === alvo.id && pagamento !== 'pergaminho') return 'mesmo_lugar';
-    if (!p.ficha.descobertas.includes(`regiao:${alvo.id}`) && !capitalDoAtlas(this.reino,alvo.id)) return 'nao_descoberto';
+    if (!interior && this.regiaoDe(e)?.id === alvo.id && pagamento !== 'pergaminho') return 'mesmo_lugar';
     const agora = this.opcoesMundo.agora();
     if (pagamento === 'pergaminho') {
       const i = bolsa.mochila.findIndex((m) => m.itemId === PERGAMINHO_RETORNO);
@@ -374,7 +375,7 @@ export class SalaMundo extends SalaDePortais {
       m.qtd--;
       if (m.qtd <= 0) bolsa.mochila.splice(i, 1);
       // Marco 38 (D-142): a viagem sai no fim da conjuração (servicosDoTick), se ele ficar no círculo.
-      this.retornos.iniciar(this.estado, this.ctx, e, this.eventosDoTick);
+      this.retornos.iniciar(this.estado, this.ctx, e, this.eventosDoTick, destino);
       p.ficha = fichaAtualizada(p.ficha, e);
       this.avisar(s, { tipo: 'retorno', fim: null });
       return null;
@@ -387,8 +388,23 @@ export class SalaMundo extends SalaDePortais {
       p.ficha.portalLivreEm = agora + this.ctx.balance.mundo.portal.recargaS * 1000;
     }
     p.ficha = fichaAtualizada(p.ficha, e);
-    this.trocar(s, p, `regiao:${alvo.id}`, null, null);
+    this.chegarPeloPortal(s, p, destino);
     return null;
+  }
+
+  private entradaDoDestino(destino: string) {
+    const [tipo, id] = destino.split(':');
+    if (!id || (tipo !== 'masmorra' && tipo !== 'covil')) return null;
+    const entrada = estruturaDoDestino(this.reino, id);
+    return entrada && destino === entrada.estrutura.destino.tipo + ':' + entrada.estrutura.destino.id ? entrada : null;
+  }
+
+  private chegarPeloPortal(s: Sessao, p: Presenca, destino: string): void {
+    const entrada = this.entradaDoDestino(destino);
+    if (entrada) {
+      descobrir(p.ficha, destino);
+      this.trocar(s, p, destino, null, instanciaDaEntrada(entrada.estrutura, p, this.estado.tick));
+    } else this.trocar(s, p, 'regiao:' + destino, null, null);
   }
 
   private nomeDoLugar(): string {
@@ -455,9 +471,21 @@ export class SalaMundo extends SalaDePortais {
       this.pendencias.push({ tipo: 'gravar', identidade: p.identidade, ficha: p.ficha });
       this.avisar(s, { tipo: 'salvo', vila: regiao.id });
     } else if (tipo === 'pedra_portal') {
-      const destinos: DestinoDePortal[] = this.reino.regioes
-        .filter((r) => r.vila && r.id !== regiao?.id && (p.ficha.descobertas.includes(`regiao:${r.id}`) || capitalDoAtlas(this.reino,r.id)))
-        .map((r) => ({ regiao: r.id, nome: `${territorioDoLugar(this.reino,r.id).nome} · ${r.vila?.nome ?? r.nome}`, custo: this.custoDoPortal(r, e), ...(this.ctx.modo.vilasFechadas?.includes(r.id) && { fechada: true }) })).sort((a, b) => Number(!!a.fechada) - Number(!!b.fechada)); // D-229: abertas primeiro
+      const destinos: DestinoDePortal[] = [];
+      for (const r of this.reino.regioes) {
+        const custo = this.custoDoPortal(r, e);
+        const nome = territorioDoLugar(this.reino, r.id).nome + ' · ';
+        const fechada = this.ctx.modo.vilasFechadas?.includes(r.id) ?? false;
+        if (r.id !== regiao?.id) destinos.push({
+          regiao: r.id, nome: nome + (r.vila?.nome ?? r.nome), custo, vila: !!r.vila, fechada,
+          preferida: (!!r.vila && !fechada) || p.ficha.descobertas.includes('regiao:' + r.id),
+        });
+        for (const porta of r.estruturas) {
+          const id = porta.destino.tipo + ':' + porta.destino.id;
+          destinos.push({ regiao: id, nome: nome + porta.nome, custo, vila: false, preferida: p.ficha.descobertas.includes(id) });
+        }
+      }
+      destinos.sort((a, b) => Number(!!b.preferida) - Number(!!a.preferida) || Number(!!a.fechada) - Number(!!b.fechada));
       const temPergaminho = e.bolsa?.mochila.some((m) => m.itemId === PERGAMINHO_RETORNO) ?? false;
       this.avisar(s, { tipo: 'portais', destinos, livreEm: p.ficha.portalLivreEm, temPergaminho });
     } else if (tipo === 'porta_estrutura' && regiao) {
@@ -615,7 +643,7 @@ export class SalaMundo extends SalaDePortais {
         break;
       case 'banco':
       case 'bancoOuro':
-        if (b && acao.a === 'banco' && acao.caixa) {
+        if (b && acao.caixa) {
           const acesso = this.acessoCaixa(e);
           if (acesso) atenderCaixa(b, acao, acesso);
           else this.avisar(s, { tipo: 'recusa', motivo: this.motivoDaCaixa(e) });

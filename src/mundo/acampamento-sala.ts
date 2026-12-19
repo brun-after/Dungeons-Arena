@@ -11,7 +11,7 @@ import { chaveDoDono } from './objetos-mundo';
 import { novoObjeto } from '../world/objeto-novo';
 import { passavel } from '../world/fase';
 import type { AvisoDoMundo, MotivoDoMundo } from './avisos';
-import { guardarNoBanco, tirarDoBanco } from './banco';
+import { moverOuro, guardarNoBanco, tirarDoBanco } from './banco';
 import type { Balcao } from './balcao';
 import type { AcaoDoMundo } from './acoes';
 import type { FichaDoMundo } from './ficha-mundo';
@@ -57,7 +57,7 @@ export const refDoAcampamento = (dono: string): string => `${PREFIXO_ACAMPAMENTO
 
 export function acampamentosValidos(f: FichaDoMundo, agora: number): AcampamentoDaFicha[] {
   const todos = [...(f.acampamento ? [f.acampamento] : []), ...(f.acampamentos ?? [])];
-  const ativos = todos.filter(a => a.ateMs > agora || a.caixa.itens.length || a.caixa.ouro || a.compartilhado?.bau.itens.length || a.mesclado || membrosDoAcampamento(a.compartilhado, '').length);
+  const ativos = todos.filter(a => a.ateMs > agora || a.caixa.itens.length || a.caixa.ouro || a.compartilhado?.bau.itens.length || a.compartilhado?.bau.ouro || a.mesclado || membrosDoAcampamento(a.compartilhado, '').length);
   const [primeiro, ...outros] = ativos;
   if (primeiro) f.acampamento = primeiro;
   else delete f.acampamento;
@@ -167,14 +167,21 @@ export function avisoDaCaixa(b: Balcao, acesso: CaixaAberta): AvisoDoMundo {
   if (acesso.totem) return { tipo: 'banco', caixa: true, itens: [], ouro: 0, slots: 0, titulo: 'Totem do acampamento',
     gestao: { nivelFogueira: a.nivelFogueira ?? 1, fogoMs: Math.max(0, a.acesoAteMs - b.agora), circulo: a.circulo ?? 12, grau: a.grau ?? 0, fila: itensDaFila(a, b.agora), saude: saudeDoAcampamento(a, b.agora, b.ctx.balance.mundo.ciclo) },
     opcoes: [...(a.acesoAteMs && a.acesoAteMs <= b.agora ? [{ chave: 'recolher', nome: 'Recolher as brasas' }] : []), ...opcoes.filter(op => op.chave !== 'party' && op.chave !== 'pessoal')] };
-  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: 0, slots: slots(b, acesso), caixa: true,
+  return { tipo: 'banco', itens: bau.itens.map(i => ({ ...i })), ouro: bau.ouro, slots: slots(b, acesso), caixa: true,
     titulo: compartilhada ? 'Baú da party' : 'Meu baú pessoal', opcoes: opcoes.filter(op => op.chave === 'party' || op.chave === 'pessoal') };
 }
 
-export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' }>, acesso: CaixaAberta): void {
+export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' | 'bancoOuro' }>, acesso: CaixaAberta): void {
   if (acesso.totem) return;
   const { a, compartilhada } = acesso;
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
+  if (acao.a === 'bancoOuro') {
+    const motivo = moverOuro(bau, b.bolsa, acao.op, acao.valor);
+    if (motivo) b.avisar({ tipo: 'recusa', motivo });
+    else a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
+    b.avisar(avisoDaCaixa(b, acesso));
+    return;
+  }
   const lista = acao.op === 'guardar' ? b.bolsa.mochila : bau.itens;
   const pilha = lista.find(i => i.invId === acao.invId);
   const refDaPilha = pilha?.ref ?? null;

@@ -1,3 +1,4 @@
+import { SAIDA_MERCADOR } from './partida-mercador';
 // O Portal temporário do Mundo (09/11/2026, D-143). Quem tem o item marca no mapa um ponto de uma região descoberta e
 // confirma: o portal abre por `duracaoS` (30 s desde 06/12/2026, D-218) entre onde está e o ponto marcado. Ele e os aliados do mesmo grupo
 // atravessam pelas duas pontas (E). Não abre de dentro de dungeons nem para elas.
@@ -17,7 +18,7 @@ import { novoObjeto } from '../world/objeto-novo';
 import type { MotivoDoMundo } from './avisos';
 import type { FichaDoMundo } from './ficha-mundo';
 import { lerLugar } from './lugares';
-import { capitalDoAtlas, type Reino } from './reino';
+import type { Reino } from './reino';
 
 import { PORTAL_TEMPORARIO } from './objetos-mundo';
 
@@ -90,7 +91,6 @@ export function recusaDoPortal(p: PedidoDePortal): MotivoDoMundo | null {
   if (ali?.tipo !== 'regiao') return 'destino_invalido';
   const tamanho = ali.regiao.tamanho ?? p.reino.tamanhoRegiao;
   if (p.destino.x < 0 || p.destino.y < 0 || p.destino.x >= tamanho || p.destino.y >= tamanho) return 'destino_invalido';
-  if (!p.ficha.descobertas.includes(p.destino.lugar) && !capitalDoAtlas(p.reino, ali.regiao.id)) return 'nao_descoberto';
   if (!p.e.bolsa?.mochila.some((m) => m.itemId === PORTAL_TEMPORARIO && m.qtd > 0)) return 'sem_item';
   return null;
 }
@@ -136,7 +136,7 @@ export function sincronizarPortais(estado: EstadoJogo, ctx: ContextoSimulacao, p
       if (ponta.lugar === lugar) queridos.set(idDaPonta(p.id, i), { c: celulaDoPortal(ctx, ponta), soPara: { dono: p.chave ?? p.dono, grupo: p.grupo } });
     });
   }
-  estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || (o.ref !== null && queridos.has(o.ref)));
+  estado.objetos = estado.objetos.filter((o) => o.tipo !== 'portal_temporario' || o.ref === SAIDA_MERCADOR || (o.ref !== null && queridos.has(o.ref)));
   for (const [ref, { c, soPara }] of queridos) {
     if (!estado.objetos.some((o) => o.ref === ref && o.tipo === 'portal_temporario')) estado.objetos.push(novoObjeto(idDoObjeto(ref), 'portal_temporario', c.x, c.y, { ref, soPara }));
   }

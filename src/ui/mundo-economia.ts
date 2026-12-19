@@ -28,6 +28,7 @@ export interface OpcoesDaEconomia {
   eu: () => Entidade | null;
   enviar: (acao: AcaoDoMundo) => void;
   agoraMs: () => number;
+  marcarMissao?: (lugar: string | null, nome: string) => void;
   fogoLocal?: () => { restante: number; usado: boolean } | undefined;
 }
 
@@ -90,6 +91,23 @@ export function criarPaineisDaEconomia(o: OpcoesDaEconomia): PaineisDaEconomia {
         ul.append(
           linhaDeItem(
             t('mundo.quadro.ativa', { nome: m.nome, progresso: Math.min(progresso, meta), meta }) + (ativa.contrato ? ` · ${m.texto} (${textoDaRecompensa(m)})` : ''),
+            botao('Marcar no mapa', () => {
+              const alvo = m.alvo;
+              let lugar: string | null = null;
+              if (alvo.tipo === 'masmorra') lugar = 'masmorra:' + alvo.masmorra;
+              if (alvo.tipo === 'covil') lugar = 'covil:' + alvo.covil;
+              if (alvo.tipo === 'cacar' && alvo.regiao) lugar = 'regiao:' + alvo.regiao;
+              if (alvo.tipo === 'escoltar') {
+                const porta = o.reino.regioes.flatMap(r => r.estruturas).find(e => e.id === alvo.estrutura);
+                if (porta) lugar = porta.destino.tipo + ':' + porta.destino.id;
+              }
+              if (alvo.tipo === 'entregar') {
+                const regiao = o.reino.regioes.find(r => r.id === alvo.comprador || r.andarilhos?.some(n => 'npc:' + n.id === alvo.comprador));
+                if (regiao) lugar = 'regiao:' + regiao.id;
+              }
+              pQuadro.fechar();
+              o.marcarMissao?.(lugar, m.nome);
+            }),
             comChave(botao(m.alvo.tipo === 'entregar' && m.alvo.comprador ? 'Fechar venda' : t('mundo.quadro.entregar'), () => { o.enviar({ a: 'missao', op: 'entregar', id: m.id }); }, !completa), `entregar-${m.id}`),
             comChave(botao(t('mundo.quadro.abandonar'), () => { o.enviar({ a: 'missao', op: 'abandonar', id: m.id }); }), `abandonar-${m.id}`),
           ),

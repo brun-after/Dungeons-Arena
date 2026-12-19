@@ -10,6 +10,8 @@ import type { MissaoAtiva } from './ficha-mundo';
 import type { Perigo } from './reino';
 
 export interface DestinoDePortal {
+  preferida?: boolean;
+  vila?: boolean;
   regiao: string;
   nome: string;
   /** 14/12/2026 (D-229): a vila está de portões fechados hoje (a viagem chega no portão sul, fora dos muros). */

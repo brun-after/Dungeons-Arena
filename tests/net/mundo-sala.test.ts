@@ -204,8 +204,8 @@ describe('sala do Mundo', () => {
     const bolsa = obter(c.e().bolsa, 'bolsa');
     bolsa.ouro = 500;
     interagirCom(s, c, 'pedra_portal');
-    expect(c.avisos()).toContainEqual(expect.objectContaining({ tipo: 'portais', destinos: [expect.objectContaining({ regiao: 'encosta_do_leste' })] }));
-    c.enviar({ t: 'viajar', destino: 'pico_gelado', pagamento: 'ouro' });
+    expect(c.avisos().find(a => a.tipo === 'portais')?.destinos.some(d => d.regiao === 'encosta_do_leste')).toBe(true);
+    c.enviar({ t: 'viajar', destino: 'regiao_inexistente', pagamento: 'ouro' });
     expect(c.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
     c.enviar({ t: 'viajar', destino: 'encosta_do_leste', pagamento: 'ouro' });
     const custo = BALANCE_PADRAO.mundo.portal.ouroBase + BALANCE_PADRAO.mundo.portal.ouroPorRegiao;
@@ -215,11 +215,11 @@ describe('sala do Mundo', () => {
     expect(troca?.ficha.portalLivreEm).toBe(relogio + BALANCE_PADRAO.mundo.portal.recargaS * 1000);
   });
 
-  it('sem ter descoberto, o portal recusa; o pergaminho de retorno vale longe da pedra', () => {
+  it('longe da pedra, o portal pago recusa; o pergaminho de retorno vale longe da pedra', () => {
     const s = sala('regiao:campos_do_oeste');
     const c = entrar(s, 'u1');
     c.enviar({ t: 'viajar', destino: 'encosta_do_leste', pagamento: 'ouro' });
-    expect(c.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'nao_descoberto' });
+    expect(c.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
     const bolsa = obter(c.e().bolsa, 'bolsa');
     expect(guardarItem(bolsa, obter(CONTEUDO.itens.get('pergaminho_retorno'), 'pergaminho'), 1, BALANCE_PADRAO.inventario)).toBe(true);
     c.enviar({ t: 'viajar', destino: 'vila_do_centro', pagamento: 'pergaminho' });
@@ -363,9 +363,9 @@ it('o Portal temporário abre com o item, põe a ponta no chão e leva o dono à
   const f = dono.e();
   obter(f.bolsa, 'bolsa').mochila.push({ invId: 'pt1', itemId: 'portal_temporario', qtd: 1, ref: null });
   const vizinha = obter(REINO.regioes.find((r) => r.id !== 'vila_do_centro'), 'vizinha');
-  // Sem ter descoberto a região: recusa e não gasta.
-  dono.enviar({ t: 'acaoMundo', acao: { a: 'portal', lugar: `regiao:${vizinha.id}`, x: 20, y: 20 } });
-  expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'nao_descoberto' });
+  // Coordenadas fora da região: recusa e não gasta.
+  dono.enviar({ t: 'acaoMundo', acao: { a: 'portal', lugar: `regiao:${vizinha.id}`, x: 999, y: 20 } });
+  expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
   // Na própria região: abre, gasta e a ponta aparece no chão.
   dono.enviar({ t: 'acaoMundo', acao: { a: 'portal', lugar: 'regiao:vila_do_centro', x: 30, y: 30 } });
   expect(dono.avisos().some((a) => a.tipo === 'portalAberto')).toBe(true);
@@ -433,6 +433,15 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', slots: 2 * capacidadeMochila, titulo: 'Meu baú pessoal' });
   acao(dono, { a: 'manter', recurso: 'party' });
   const bolsa = obter(dono.e().bolsa, 'bolsa');
+  bolsa.ouro = 100;
+  acao(dono, { a: 'bancoOuro', op: 'guardar', valor: 75, caixa: true });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', ouro: 75 });
+  expect(bolsa.ouro).toBe(25);
+  acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 80, caixa: true });
+  expect(bolsa.ouro).toBe(25);
+  acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 10, caixa: true });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', ouro: 65 });
+  expect(bolsa.ouro).toBe(35);
   bolsa.mochila.push({ invId: 'deposito', itemId: 'lenha', ref: null, qtd: 3 });
   acao(dono, { a: 'banco', op: 'guardar', invId: 'deposito', qtd: 3, caixa: true });
   acao(dono, { a: 'manter', recurso: 'pessoal' });

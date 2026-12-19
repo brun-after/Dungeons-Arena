@@ -1,3 +1,4 @@
+import { partirMercador } from './partida-mercador';
 // A vila pela hora (marco 44, 15/11/2026, D-178). À noite, as lojas da vila que dependem do dia (o ferreiro, o
 // alquimista, o mercado) fecham, e na praça aparece o vendedor da noite, com o que serve para andar no escuro (tochas,
 // lenha, pó revelador). A taverna fica mais cheia: o quadro ganha as missões da noite (mundo/missoes-mundo.ts). O
@@ -36,7 +37,7 @@ export function conferirVilaANoite(estado: EstadoJogo, ctx: ContextoSimulacao, r
   const id = `vendedor_noturno:${regiao.id}`;
   const aqui = estado.objetos.some((o) => o.objetoId === id);
   if (!ehNoite(ctx)) {
-    if (aqui) estado.objetos = estado.objetos.filter((o) => o.objetoId !== id);
+    if (aqui) partirMercador(estado, ctx, id);
     return;
   }
   if (aqui) return;

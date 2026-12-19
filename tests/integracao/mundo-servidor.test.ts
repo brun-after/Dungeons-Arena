@@ -118,11 +118,11 @@ describe('Mundo (servidor real)', () => {
     await b.conexao.encerrar();
   });
 
-  it('o portal recusa o destino não descoberto; o bilhete leva a ficha para outra sala, uma vez só', async () => {
+  it('o portal recusa um destino inexistente; o bilhete leva a ficha para outra sala, uma vez só', async () => {
     const token = 'local:conta-c';
     const c = await entrarNoLugar(token, { lugar: 'regiao:vila_do_centro', slot: 1, criar: { classeId: 'arqueiro', nome: 'Robin' } });
-    c.conexao.transporte.enviar(JSON.stringify({ t: 'viajar', destino: 'encosta_do_leste', pagamento: 'pergaminho' }));
-    expect(await esperar(() => c.aviso('recusa'))).toEqual({ tipo: 'recusa', motivo: 'nao_descoberto' });
+    c.conexao.transporte.enviar(JSON.stringify({ t: 'viajar', destino: 'regiao_inexistente', pagamento: 'pergaminho' }));
+    expect(await esperar(() => c.aviso('recusa'))).toEqual({ tipo: 'recusa', motivo: 'destino_invalido' });
     await c.conexao.encerrar();
     await new Promise((r) => setTimeout(r, 300));
     // A troca de sala: o coordenador emite o bilhete (como a passagem pela borda faria) e o cliente entra com ele.

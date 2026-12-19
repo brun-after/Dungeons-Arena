@@ -138,7 +138,7 @@ function lerAcampamento(v: unknown, reino: Reino): { acampamento?: AcampamentoDa
     ...(ehObjeto(v.posicaoCaixa) && { posicaoCaixa: { x: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.x)))), y: Math.max(-2, Math.min(2, Math.trunc(numero(v.posicaoCaixa.y)))) } }), selos, grau: inteiroNaoNegativo(v.grau), circulo: v.circulo === undefined ? 12 : Math.max(0, numero(v.circulo)), dia: numero(v.dia),
     ...(ehObjeto(compartilhado) && typeof compartilhado.grupo === 'string' && ehObjeto(compartilhado.bau) && {
       compartilhado: { grupo: compartilhado.grupo, usuarios: Array.isArray(compartilhado.usuarios) ? compartilhado.usuarios.filter((u): u is string => typeof u === 'string') : [],
-        bau: { itens: lerItens(compartilhado.bau.itens), ouro: 0 }, ...lerDaParty(compartilhado) },
+        bau: { itens: lerItens(compartilhado.bau.itens), ouro: inteiroNaoNegativo(compartilhado.bau.ouro) }, ...lerDaParty(compartilhado) },
     }), ...comMescla('mesclado', lerMescla(v.mesclado)), regiao: v.regiao, x: Math.trunc(numero(v.x)), y: Math.trunc(numero(v.y)), ateMs: numero(v.ateMs), acesoAteMs: numero(v.acesoAteMs), caixa: { itens: lerItens(caixa.itens), ouro: inteiroNaoNegativo(caixa.ouro) } } };
 }
 

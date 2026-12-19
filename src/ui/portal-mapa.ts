@@ -5,7 +5,7 @@
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { t } from '../i18n';
-import { capitalDoAtlas, territorioDoLugar, type Reino } from '../mundo/reino';
+import { territorioDoLugar, type Reino } from '../mundo/reino';
 import { mapaDoLugar } from './mapa-lugar';
 import { dialogo, paragrafo } from './mundo-dialogos';
 import { lapideAtiva, type OrientacaoMundo } from './orientacao-mundo';
@@ -20,8 +20,9 @@ export interface OpcoesDoPortal {
   estado: () => EstadoJogo | null;
   /** Quantos Portais temporários há na mochila. */
   quantos: number;
+  vilasFechadas?: readonly string[];
   /** O contexto (o terreno) de uma região; null se não der para montar. */
-  ctxDe: (lugar: string) => ContextoSimulacao | null;
+  ctxDe: (lugar: string) => Promise<ContextoSimulacao | null>;
   abrir: (lugar: string, x: number, y: number) => void;
 }
 
@@ -40,7 +41,8 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   const resumo = document.createElement('summary');
   resumo.textContent = t('mundo.portalT.resumo', { n: o.quantos });
   ajuda.append(resumo, paragrafo(t('mundo.portalT.instrucoes')));
-  const regioes = o.reino.regioes.filter((r) => o.descobertas.includes(`regiao:${r.id}`) || capitalDoAtlas(o.reino, r.id));
+  const preferida = (id: string) => o.descobertas.includes(`regiao:${id}`) || (o.reino.regioes.some(r => r.id === id && r.vila) && !o.vilasFechadas?.includes(id));
+  const regioes = [...o.reino.regioes].sort((a, b) => Number(preferida(b.id)) - Number(preferida(a.id)));
   const lapide = lapideAtiva(o.orientacao, Date.now());
   const rotulo = document.createElement('label');
   rotulo.className = 'campo-mundo';
@@ -49,7 +51,7 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
   for (const r of regioes) {
     const op = document.createElement('option');
     op.value = `regiao:${r.id}`;
-    op.textContent = `${territorioDoLugar(o.reino, r.id).nome} · ${r.nome}${lapide?.lugar === op.value ? ` · ${t('mundo.lapide.nome')}` : ''}`;
+    op.textContent = `${preferida(r.id) ? '★ ' : ''}${territorioDoLugar(o.reino, r.id).nome} · ${r.nome}${lapide?.lugar === op.value ? ` · ${t('mundo.lapide.nome')}` : ''}`;
     escolha.append(op);
   }
   escolha.value = lapide && regioes.some((r) => `regiao:${r.id}` === lapide.lugar) ? lapide.lugar : o.lugar;
@@ -68,10 +70,15 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     const nome = escolha.selectedOptions[0]?.textContent ?? '';
     status.textContent = ponto ? t('mundo.portalT.destino', { nome, x: ponto.x, y: ponto.y }) : t('mundo.portalT.toque');
   };
-  const montar = () => {
+  let versao = 0;
+  const montar = async () => {
+    const pedido = ++versao;
     const lugar = escolha.value;
     ponto = lapide?.lugar === lugar ? { ...lapide.ponto } : null;
-    const ctx = o.ctxDe(lugar);
+    confirmar.disabled = true;
+    area.replaceChildren();
+    const ctx = await o.ctxDe(lugar);
+    if (pedido !== versao || !area.isConnected) return;
     area.textContent = '';
     if (!ctx) {
       area.append(paragrafo(t('mundo.portalT.semMapa')));
@@ -85,12 +92,12 @@ export function abrirPortalTemporario(o: OpcoesDoPortal): void {
     }
     atualizar();
   };
-  escolha.addEventListener('change', montar);
+  escolha.addEventListener('change', () => { void montar(); });
   confirmar.addEventListener('click', () => {
     if (!ponto) return;
     o.abrir(escolha.value, ponto.x, ponto.y);
     d.fechar();
   });
   d.corpo.append(ajuda, rotulo, status, area, confirmar);
-  montar();
+  void montar();
 }

@@ -49,7 +49,7 @@ import { PORTAL_TEMPORARIO } from './mundo/objetos-mundo';
 import type { ContextoSimulacao } from './core/contexto';
 import { proximaEtapa, type DestinoNoMapa } from './mundo/orientacao';
 import { etapaNoAtlas } from './mundo/orientacao-atlas';
-import { acampamentosNoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
+import { marcarLocalDeMissao, carregarTerrenoDoMapa, acampamentosNoMapa, mundoContinuoNaTela, type MundoContinuoNaTela } from './ui/mundo-continuo-tela';
 import { descidaDaTroca, mostrarDescida } from './ui/escada-tela';
 import type { CenaDoMundo } from './ui/cena-mundo';
 import { ENDERECO_DO_MENU } from './ui/menu';
@@ -492,6 +492,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     reino,
     eu: () => (eu.previsto ? (buscarEntidade(eu.previsto, idDoJogador()) ?? null) : null),
     enviar: enviarAcao,
+    marcarMissao: (lugar, nome) => {
+      marcarLocalDeMissao(orientacao, nome, lugar, lugarAgora(), euAgora(), noAtlas);
+      verMapa();
+    },
     fogoLocal: () => {
       const estado = eu.previsto;
       if (!estado) return undefined;
@@ -531,13 +535,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const area = noAtlas?.areaDe(lugarDoMapa) ?? { x: 0, y: 0 };
     const atlasDoMapa = continuo ? noAtlas ?? mundoContinuoNaTela(conteudo, reino, modo) : null;
     const estadoDoMapa = noAtlas ? () => noAtlas.estadoNaRegiao(estadoAtual(), lugarDoMapa) : estadoAtual;
-    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, ctxDoMapa ? { ctx: ctxDoMapa, ctxDe: async (id) => {
-      if (!atlasDoMapa) return terrenoDe(id);
-      const mundo = atlasDoMapa;
-      const a = mundo.atlas.atlas.areas.get(id.slice('regiao:'.length));
-      if (a && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(a.x + a.largura / 2, a.y + a.altura / 2, ESPERA_REGIAO_MS, 'mapa');
-      return mundo.ctxDaRegiao(id);
-    }, acampamentos: acampamentosNoMapa(pontosAcampados, atlasDoMapa), estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
+    abrirMapa(reino, lugarDoMapa, ultimoLugar.descobertas, ultimoLugar.vilaSalva, ctxDoMapa ? { ctx: ctxDoMapa, ctxDe: async id => atlasDoMapa ? carregarTerrenoDoMapa(atlasDoMapa, id, ESPERA_REGIAO_MS) : terrenoDe(id), acampamentos: acampamentosNoMapa(pontosAcampados, atlasDoMapa), estado: estadoDoMapa, idLocal: idDoJogador(), membros: membrosParty, orientacao, andar: (p) => { condutor.conduzir({ tipo: 'ponto', x: p.x + area.x, y: p.y + area.y }); } } : undefined);
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
@@ -643,10 +641,9 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     const j = euAgora();
     const quantos = j?.bolsa?.mochila.filter((m) => m.itemId === PORTAL_TEMPORARIO).reduce((s, m) => s + m.qtd, 0) ?? 0;
     abrirPortalTemporario({
-      reino, lugar: lugarAgora(), descobertas: ultimoLugar?.descobertas ?? [], orientacao, idLocal: idDoJogador(), quantos,
+      reino, ...(ctx.modo.vilasFechadas && { vilasFechadas: ctx.modo.vilasFechadas }), lugar: lugarAgora(), descobertas: ultimoLugar?.descobertas ?? [], orientacao, idLocal: idDoJogador(), quantos,
       estado: noAtlas ? () => noAtlas.estadoNaRegiao(estadoAtual(), lugarAgora()) : estadoAtual,
-      ctxDe: (id) => (noAtlas ? noAtlas.ctxDaRegiao(id) : id === pedido.lugar ? ctx : terrenoDe(id)),
-      // Marco 55 (D-208): o ponto da área vai à sala no local da região (o do reino, que a sala leva ao atlas).
+      ctxDe: async id => noAtlas ? carregarTerrenoDoMapa(noAtlas, id, ESPERA_REGIAO_MS) : id === pedido.lugar ? ctx : terrenoDe(id),
       abrir: (lugar, x, y) => {
         const a = noAtlas?.areaDe(lugar);
         enviarAcao({ a: 'portal', lugar, x: Math.max(0, x - (a?.dx ?? 0)), y: Math.max(0, y - (a?.dy ?? 0)) });

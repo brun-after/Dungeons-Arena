@@ -22,7 +22,7 @@ import { iniciarJogo } from './jogo';
 import './ui/portal.css';
 import './ui/tema-mundo.css';
 import { ehAppNativo, ligarAppNativo } from './plataforma/nativo';
-import { prepararPreferencias } from './plataforma/preferencias';
+import { lerPreferencias, prepararPreferencias } from './plataforma/preferencias';
 import { mostrarMenu } from './ui/menu';
 import { mostrarSlots } from './ui/slots';
 import { FONTE_DO_JOGO } from './ui/runa-texto';
@@ -36,7 +36,14 @@ void ligarAppNativo();
 
 const raiz = document.getElementById('app');
 // Preferências vêm do IndexedDB (marco 6B): carregadas antes de qualquer tela.
-if (raiz) void prepararPreferencias().then(() => {
+if (raiz) void prepararPreferencias().then(async () => {
+  if (import.meta.env.VITE_SUPABASE_URL) {
+    try {
+      const nuvem = (await import('./plataforma/nuvem')).nuvemDoBuild();
+      const iniciais = Object.fromEntries(Object.entries(lerPreferencias()).filter(([k]) => k !== 'servidor').map(([k, v]) => ['config:' + k, JSON.stringify(v)]));
+      await nuvem?.conectarPerfil?.(iniciais);
+    } catch { /* A conta continua com o cache disponível sem rede. */ }
+  }
   rotear(raiz);
 });
 

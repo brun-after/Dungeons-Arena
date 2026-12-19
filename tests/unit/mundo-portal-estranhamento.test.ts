@@ -27,7 +27,7 @@ describe('D-143: Portal temporário', () => {
     return { j, ficha };
   }
 
-  it('recusa sem o item, em dungeon e para região não descoberta; aceita com o item', () => {
+  it('recusa sem o item, em dungeon e para interior; aceita região mesmo antes da descoberta', () => {
     const { j, ficha } = jogador();
     const destino = { lugar: inicio, x: 10, y: 10 };
     expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino })).toBe('sem_item');
@@ -38,7 +38,7 @@ describe('D-143: Portal temporário', () => {
     expect(recusaDoPortal({ reino, lugar: `masmorra:${masmorra.id}`, e: j, ficha, destino })).toBe('portal_dungeon');
     expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `masmorra:${masmorra.id}`, x: 1, y: 1 } })).toBe('destino_invalido');
     const longe = reino.regioes.find((r) => r.id !== reino.inicio && !ficha.descobertas.includes(`regiao:${r.id}`) && !capitalDoAtlas(reino, r.id));
-    if (longe) expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `regiao:${longe.id}`, x: 1, y: 1 } })).toBe('nao_descoberto');
+    if (longe) expect(recusaDoPortal({ reino, lugar: inicio, e: j, ficha, destino: { lugar: `regiao:${longe.id}`, x: 1, y: 1 } })).toBeNull();
     gastarPortal(j);
     expect(obter(j.bolsa).mochila.some((m) => m.itemId === PORTAL_TEMPORARIO)).toBe(false);
   });

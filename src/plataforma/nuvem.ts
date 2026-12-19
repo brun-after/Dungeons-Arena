@@ -28,6 +28,7 @@ export interface UsuarioDaNuvem {
 }
 
 export interface Nuvem {
+  conectarPerfil?: (iniciais: Record<string, string>) => Promise<void>;
   usuario: () => Promise<UsuarioDaNuvem | null>;
   /** Login com Google (sai da página e volta logado). */
   entrar: () => Promise<void>;
@@ -117,6 +118,7 @@ export function criarNuvemSupabase(url: string, chaveAnonima: string): Nuvem {
   );
   const idDoUsuario = async () => (await (await cliente).auth.getSession()).data.session?.user.id ?? null;
   return {
+    conectarPerfil: async iniciais => { await (await import('./perfil-da-conta')).conectarPerfil(await cliente, iniciais); },
     token: async () => (await (await cliente).auth.getSession()).data.session?.access_token ?? null,
     usuario: async () => {
       const sessao = (await (await cliente).auth.getSession()).data.session;
@@ -251,11 +253,12 @@ export function criarNuvemFalsa(): Nuvem {
 }
 
 /** A nuvem deste build: a falsa por `?nuvem=falsa`, a do Supabase com as variáveis do build, ou nenhuma. */
+let nuvemDoCliente: Nuvem | undefined;
 export function nuvemDoBuild(): Nuvem | null {
   if (new URLSearchParams(location.search).get('nuvem') === 'falsa') return criarNuvemFalsa();
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const chave = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-  return url && chave ? criarNuvemSupabase(url, chave) : null;
+  return url && chave ? (nuvemDoCliente ??= criarNuvemSupabase(url, chave)) : null;
 }
 
 /** Envia o slot para a nuvem se houver conta logada; nunca lança (o jogo segue). Devolve se enviou. */

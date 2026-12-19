@@ -4,7 +4,7 @@
 // rastro é a própria nuvem se desfazendo: pedaços que ficam para trás, encolhem e viram cinzas na cor da mistura das
 // afinidades do Necromante (cada uma pesa pelo quanto participa). Só apresentação.
 
-import { BlurFilter, Graphics, type Container } from 'pixi.js';
+import { Graphics, type Container } from 'pixi.js';
 import { PONTAS_ELEMENTAIS, type PontaElemental } from '../../progression/vinculo';
 
 type Ponto = { x: number; y: number };
@@ -72,7 +72,7 @@ export class NuvemDaNevoa {
   private readonly ultimo = new Map<string, { x: number; y: number; ms: number }>();
 
   constructor(camadaAr: Container) {
-    this.massa.filters = [new BlurFilter({ strength: 9, quality: 3 })];
+    // As camadas translúcidas são desenhadas direto no palco, mesmo com servos distantes.
     camadaAr.addChild(this.massa, this.nitido);
   }
 
@@ -98,7 +98,7 @@ export class NuvemDaNevoa {
     const peso = n.membros.length + 1;
     const c = { x: sx / peso, y: sy / peso - ALTURA };
     const maisLonge = Math.max(0, ...n.membros.map((m) => Math.hypot(m.x - c.x, (m.y - ALTURA - c.y) / 0.7)));
-    const rx = raioDaNuvem(n.membros.length, maisLonge);
+    const rx = Math.min(160, raioDaNuvem(n.membros.length, maisLonge));
     const ry = rx * 0.7;
     massa.ellipse(c.x, c.y + ALTURA + 1, rx * 0.95, ry * 0.4).fill({ color: 0x000000, alpha: 0.28 });
     // O contorno sem forma: ondas lentas de frequências diferentes, em três camadas (a de fora rala, a de dentro densa).

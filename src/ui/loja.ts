@@ -1,3 +1,5 @@
+import { lerOpcao, salvarOpcao } from '../plataforma/perfil-da-conta';
+import { indicadorDeEquipamento } from '../progression/equipar-auto';
 // Modal da loja (§2.10). Marco 9A (14/10/2026). Só lê o estado e emite comandos: abre sozinho
 // quando a simulação abre a janela da loja para o jogador local e fecha quando ela acaba. Fechar
 // pelo modal (botão fechar, Esc, toque no fundo) emite `fecharLoja`, que arma a recarga.
@@ -70,7 +72,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
   /** Marco 51 (21/11/2026, D-197): a mesa da forja (o que está posto nela e a cena), só da tela. */
   const mesa = mesaVazia();
   const assinaturaDe = (bolsa: NonNullable<Entidade['bolsa']>, loja: ObjetoNoMundo) =>
-    JSON.stringify([bolsa.mochila, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
+    JSON.stringify([bolsa.mochila, bolsa.equipamento, bolsa.ouro, bolsa.tomosComprados, loja.objetoId, ofertasDoMundo(o.estado(), o.ctx, loja), estoqueDaLoja(o.estado(), o.ctx, loja), filtros, o.jogador()?.interacao?.vendas]);
 
   const modal = criarModal({
     titulo: t('loja.titulo'),
@@ -159,7 +161,7 @@ export function criarLoja(o: OpcoesLoja): Loja {
     const linhaDeCompra = (item: Item, rotulo: string) => {
       // Marco 53 (D-203): à noite, o vendedor da noite e o andarilho cobram mais (o relógio do cliente, como no aviso).
       const preco = precoDoItem(item, j, o.ctx, fatorDaNoite(o.ctx, loja, o.ctx.fase.exterior ? horaDoMundo(agoraDoMundo(), o.ctx.balance.mundo.ciclo).noite : 0));
-      return linha(item, rotulo, 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
+      return linha(item, rotulo + indicadorDeEquipamento(ctx, j, item), 1, { texto: t('loja.comprar', { preco }), chave: `comprar-${item.id}`, desligado: bolsa.ouro < preco, fazer: () => { emitir({ t: 'comprar', itemId: item.id }); } });
     };
     for (const id of estoqueDaLoja(o.estado(), o.ctx, loja)) {
       const item = itens.get(id);
@@ -172,19 +174,36 @@ export function criarLoja(o: OpcoesLoja): Loja {
     listas.append(el('h3', 'subtitulo-modal', t('loja.suaMochila')));
     if (bolsa.mochila.length === 0) listas.append(el('p', 'vazio-modal', t('loja.semItens')));
     const mochila = el('ul', 'lista-itens');
+    const chaveProtecao = 'loja:protegidos:' + (bolsa.personagemId || j.id);
+    let protegidos: string[] = [];
+    try { protegidos = JSON.parse(lerOpcao(chaveProtecao) ?? '[]') as string[]; } catch { /* Sem preferências salvas. */ }
     for (const entrada of bolsa.mochila) {
+      const idProtegido = entrada.itemId + (entrada.ref ? '/' + entrada.ref : '');
+      const protegido = protegidos.includes(idProtegido);
       const item = itens.get(entrada.itemId);
       const pode = item ? vendavel(item) && entrada.ref !== 'resgate_dungeon' : false;
       const preco = item ? precoDeVenda(item, ctx.balance.economia.vendaPct) : 0;
-      mochila.append(
-        linha(
+      const oferta = linha(
           item,
           nomeDaEntrada(ctx, entrada),
           entrada.qtd,
-          pode ? { texto: t('loja.vender', { preco }), chave: `vender-${entrada.invId}`, desligado: false, qtdMax: entrada.qtd, fazer: (qtd) => { emitir({ t: 'vender', invId: entrada.invId, qtd }); } } : null,
+          pode ? { texto: t('loja.vender', { preco }), chave: `vender-${entrada.invId}`, desligado: protegido, qtdMax: entrada.qtd, fazer: (qtd) => { emitir({ t: 'vender', invId: entrada.invId, qtd }); } } : null,
           pode ? undefined : t('loja.naoCompra'),
-        ),
-      );
+        );
+      if (pode) {
+        const trava = el('button', 'botao-cabecalho', protegido ? '🔒' : '🔓');
+        trava.type = 'button';
+        trava.title = (protegido ? 'Liberar venda de ' : 'Proteger contra venda de ') + (item?.nome ?? entrada.itemId);
+        trava.setAttribute('aria-label', trava.title);
+        trava.setAttribute('aria-pressed', String(protegido));
+        trava.onclick = () => {
+          const novos = protegido ? protegidos.filter(id => id !== idProtegido) : [...protegidos, idProtegido];
+          salvarOpcao(chaveProtecao, JSON.stringify(novos));
+          desenhar(j, loja);
+        };
+        oferta.append(trava);
+      }
+      mochila.append(oferta);
     }
     listas.append(mochila);
     // Marco 53 (22/11/2026, D-203): as vendas desta visita, desfazíveis até sair da loja.

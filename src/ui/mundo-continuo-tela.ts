@@ -44,6 +44,18 @@ export function acampamentosNoMapa(pontos: readonly PontoDeAcampamento[], atlas:
   });
 }
 
+export function marcarLocalDeMissao(orientacao: import('./orientacao-mundo').OrientacaoMundo, nome: string, alvo: string | null, atual: string, jogador: { x: number; y: number } | undefined, mundo: MundoContinuoNaTela | null): void {
+  const area = mundo?.areaDe(atual);
+  const ponto = !alvo && jogador ? { x: jogador.x - (area?.x ?? 0), y: jogador.y - (area?.y ?? 0) } : undefined;
+  orientacao.definir({ lugar: alvo ?? atual, nome, ...(ponto && { ponto }) });
+}
+
+export async function carregarTerrenoDoMapa(mundo: MundoContinuoNaTela, id: string, espera: number): Promise<ContextoSimulacao | null> {
+  const area = mundo.atlas.atlas.areas.get(id.slice('regiao:'.length));
+  if (area && !mundo.ctxDaRegiao(id)) await mundo.esperarRegiao(area.x + area.largura / 2, area.y + area.altura / 2, espera, 'mapa');
+  return mundo.ctxDaRegiao(id);
+}
+
 let unico: MundoContinuoNaTela | null = null;
 
 export function mundoContinuoNaTela(conteudo: Conteudo, reino: Reino, modo: ModoDeJogo): MundoContinuoNaTela {
