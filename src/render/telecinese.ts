@@ -1,3 +1,4 @@
+import type { LoteDestrocos } from './lote-destrocos';
 import type { Graphics } from 'pixi.js';
 import { porteDaLanca, raioDoCerco, REUNIR_MS, voos, type Telecinese } from '../combat/telecinese';
 import type { Celula } from '../core/comandos';
@@ -7,38 +8,28 @@ import { PALETA } from './vfx/grimorio/arte';
 type Projetar = (x: number, y: number) => Celula;
 const [violeta, brilho] = PALETA.psiquico;
 
-function lasca(g: Graphics, x: number, y: number, s: number, a: number, indice: number): void {
-  // Três faces de pedra irregulares, com luz na aresta e uma fissura da cor da magia.
-  const n = Math.sin(indice * 42);
-  const u = Math.cos(a) * s, v = Math.sin(a) * s;
-  const ponto = (dx: number, dy: number) => [x + u * dx - v * dy, y + v * dx + u * dy];
-  const topo = ponto(0.26 + n * 0.29, -0.83);
-  const direita = ponto(0.94, -0.26 + n * 0.23);
-  const base = ponto(0.56, 0.57 + n * 0.18);
-  const pe = ponto(-0.48, 0.7);
-  const esquerda = ponto(-0.92, -0.13);
-  const canto = ponto(-0.57 - n * 0.14, -0.59);
-  const veio = ponto(0.13 * n, 0.09);
-  g.poly([...esquerda, ...canto, ...topo, ...direita, ...base, ...pe])
-    .fill(0x554846).stroke({ color: violeta, width: 1.3 });
-  g.poly([...esquerda, ...canto, ...topo, ...veio, ...pe]).fill(indice % 2 ? 0x876e5c : 0x997d65);
-  g.poly([...canto, ...topo, ...direita, ...veio]).fill(0xc1a483);
-  g.poly([...topo, ...veio, ...ponto(0.32, 0.41), ...ponto(0.26, 0.04)]).fill(brilho);
+function lasca(lote: LoteDestrocos, x: number, y: number, s: number, rot: number, i: number): void {
+  if (lote.pincel) {
+    lote.pincel.desenhar(i % 2 ? 'basalto' : 'rocha', x, y, { sx: s / 12, rot, cor: 0xc5ab96 });
+  } else lote.usar('lasca', x, y, pedra, rot, s / 8);
 }
 
-function lanca(g: Graphics, x: number, y: number, a: number, quantidade: number): void {
-  const tamanho = porteDaLanca(quantidade);
-  const l = 26 + 7 * tamanho, r = 3 + 1.3 * tamanho;
-  const dx = Math.cos(a), dy = Math.sin(a);
-  const ponto = (u: number, v: number) => [x + dx * u - dy * v, y + dy * u + dx * v];
-  g.poly([...ponto(-l, -r * 0.42), ...ponto(l * 0.36, -r * 0.42), ...ponto(l * 0.19, -r),
-    ...ponto(l, 0), ...ponto(l * 0.19, r), ...ponto(l * 0.36, r * 0.42), ...ponto(-l, r * 0.42)])
-    .fill(0x776459).stroke({ color: violeta, width: 2 });
-  g.poly([...ponto(l * 0.25, -r), ...ponto(l, 0), ...ponto(-l, 0)]).fill(brilho);
-  g.poly([...ponto(l * 0.25, r), ...ponto(l, 0), ...ponto(l * 0.46, 0)]).fill(0xbda387);
+function pedra(g: Graphics): void {
+  g.poly([-7, -2, 1, -7, 8, -1, 4, 5, -5, 4]).fill(0x70594c).stroke({ color: violeta, width: 1.2 });
+  g.poly([-7, -2, 1, -7, 8, -1, 0, 1]).fill(0xb99d81);
 }
 
-export function desenharTelecinese(g: Graphics, t: Telecinese, tick: number, proj: Projetar, reduzido: boolean, emCamera?: (x: number, y: number) => boolean): void {
+function lanca(g: Graphics): void {
+  g.poly([-36, -2, 13, -2, 7, -5, 36, 0, 7, 5, 13, 2, -36, 2]).fill(0x776459).stroke({ color: violeta, width: 2 });
+  g.poly([9, -5, 36, 0, -36, 0]).fill(brilho);
+  g.poly([9, 5, 36, 0, 17, 0]).fill(0xbda387);
+}
+
+function sombra(g: Graphics): void {
+  g.ellipse(0, 0, 7, 3).fill({ color: 0x241e26, alpha: 0.38 });
+}
+
+export function desenharTelecinese(lote: LoteDestrocos, t: Telecinese, tick: number, proj: Projetar, reduzido: boolean, emCamera?: (x: number, y: number) => boolean): void {
   const ms = msDe(tick - t.inicio);
   const cerco = t.id === 'telecinese_cerco';
   if (ms < REUNIR_MS) {
@@ -55,8 +46,8 @@ export function desenharTelecinese(g: Graphics, t: Telecinese, tick: number, pro
         const p = proj(x, y);
         const altura = q * (cerco ? 4 : 27) + Math.sin(Math.PI * q) * (21 + i % 5 * 4);
         const de = proj(origem.x, origem.y);
-        if (!reduzido) g.moveTo(de.x, de.y).lineTo(p.x, p.y - altura).stroke({ color: violeta, alpha: 0.35 * (1 - q), width: 1.4 });
-        lasca(g, p.x, p.y - altura, 5 + i % 3, a + q * 2, i);
+        if (!reduzido) lote.pincel?.esticar('feixe', de, { x: p.x, y: p.y - altura }, 5, { cor: violeta, alpha: 0.5 * (1 - q) });
+        lasca(lote, p.x, p.y - altura, 5 + i % 3, a + q * 2, i);
       }
     }
     return;
@@ -67,14 +58,15 @@ export function desenharTelecinese(g: Graphics, t: Telecinese, tick: number, pro
     const frente = proj(v.x + Math.cos(v.angulo), v.y + Math.sin(v.angulo));
     const a = Math.atan2(frente.y - p.y, frente.x - p.x);
     const y = p.y - 42 * v.altura;
-    g.ellipse(p.x, p.y, 7, 3).fill({ color: 0x241e26, alpha: 0.38 });
-    if (!reduzido) g.moveTo(p.x, y).lineTo(p.x - 18 * Math.cos(a), y - 18 * Math.sin(a))
-      .stroke({ color: violeta, alpha: 0.52, width: 2.5 });
-    if (t.id === 'telecinese_lanca') lanca(g, p.x, y, a, t.quantidade);
-    else {
+    lote.usar('sombra', p.x, p.y, sombra);
+    if (!reduzido) lote.pincel?.desenhar('feixe', p.x, y, { rot: a + Math.PI, ax: 0, sx: 0.72, sy: 0.27, cor: violeta, alpha: 0.68 });
+    if (t.id === 'telecinese_lanca') {
+      const tamanho = porteDaLanca(t.quantidade);
+      lote.usar('lanca', p.x, y, lanca, a, (26 + 7 * tamanho) / 36, (3 + 1.3 * tamanho) / 5);
+    } else {
       const s = t.id === 'telecinese_trinca' ? 11 : t.id === 'telecinese_rajada' ? 5 : 7 + i % 3;
       const indice = t.id === 'telecinese_trinca' || t.id === 'telecinese_rajada' ? v.onda : i;
-      lasca(g, p.x, y, s, a + indice * 1.7 + (reduzido ? 0 : ms * 0.004), indice);
+      lasca(lote, p.x, y, s, a + indice * 1.7 + (reduzido ? 0 : ms * 0.004), indice);
     }
   }
 }

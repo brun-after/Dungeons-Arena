@@ -61,7 +61,7 @@ export function lancarProjetil(
   const dirY = distancia > 0 ? dy / distancia : 0;
   const quantidade = multiplos?.quantidade ?? 1;
   const criados: Projetil[] = [];
-  const elemento = elementoDoCenario(ctx, hab);
+  const elemento = hab.runa ?? hab.elemento;
   for (let i = 0; i < quantidade; i++) {
     // O leque abre simétrico; a salva e a imagem saem em sequência, cada uma `recuo` células depois da anterior.
     const graus = quantidade > 1 && multiplos ? -multiplos.aberturaGraus / 2 + (multiplos.aberturaGraus * i) / (quantidade - 1) : 0;

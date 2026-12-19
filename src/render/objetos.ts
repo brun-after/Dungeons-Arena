@@ -15,7 +15,6 @@
 // Ajuste de 31/10/2026 (D-130): no isométrico, o baú, a loja (em tamanho real, com o vendedor atrás do balcão), o
 // ouro, o santuário e os quebráveis que têm modelo usam os sprites pré-renderizados de modelos 3D CC0
 // (render/objetos-3d.ts); sem a imagem, o desenho repintado de antes.
-
 import { auraRunica, portaoDaVila } from './protecoes';
 import { fogoAceso } from '../world/fogo-aceso';
 import { CanvasSource, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
@@ -43,12 +42,10 @@ import { FragmentosDoCenario } from './fragmentos-do-cenario';
 import { ticksDe } from '../core/tempo';
 import { brilhoDoOrbeXp } from '../progression/orbe-xp';
 import { LuzesDeXp } from './orbe-xp';
-
 const COR_ORBE: Readonly<Record<'orbe_hp' | 'orbe_recurso', number>> = {
   orbe_hp: 0x2ecc71,
   orbe_recurso: 0x5dade2,
 };
-
 /** Cores de raridade da §2.10. */
 export const COR_RARIDADE: Readonly<Record<Raridade, number>> = {
   comum: 0x888888,
@@ -58,13 +55,13 @@ export const COR_RARIDADE: Readonly<Record<Raridade, number>> = {
   lendario: 0xf39c12,
   ultima: 0xff4d6d,
 };
-
 /** Os que ficam em pé no isométrico (D-058: baú e loja; D-109: ouro, orbes e santuário). */
 // Marco 29 (D-128): os objetos do Mundo também ficam em pé no isométrico.
 const EM_PE: ReadonlySet<TipoObjeto> = new Set<TipoObjeto>(['bau', 'loja', 'ouro', 'santuario', 'orbe_hp', 'orbe_recurso', 'orbe_efeito', 'orbe_refugio', 'npc', 'coleta', 'tumulo', 'pedra_save', 'pedra_portal', 'porta_estrutura', 'portal_temporario', 'poste_tocha', 'fogueira', 'totem_acampamento', 'caixa_acampamento', 'barraca_acampamento', 'lobo_entregador']);
 
 /** Onde desenhar os objetos altos no isométrico. */
 export interface OpcoesEmPe {
+  particulas?: import('./particulas').SistemaParticulas;
   portais3d?: boolean;
   emCamera?: (x: number, y: number) => boolean;
   camada: Container;
@@ -118,6 +115,7 @@ export class CamadaObjetos {
   ) {
     this.camadaHalo = camada;
     camada.addChild(this.g);
+    this.fragmentos.montar(emPe?.camada ?? camada, emPe?.particulas);
     (emPe?.camada ?? camada).addChild(this.lascas);
   }
 
@@ -562,6 +560,7 @@ export class CamadaObjetos {
       if (o.tipo === 'saida') continue;
       this.orbe(g, o, cx, cy, pulso);
     }
+    this.fragmentos.terminar();
     this.halos_(estado, agoraMs, movimentoReduzido);
     this.luzesXp.podar(vistos);
     for (const [id, titulo] of this.titulos) if (!vistos.has(id)) { titulo.destroy(); this.titulos.delete(id); }
@@ -794,6 +793,7 @@ export class CamadaObjetos {
     for (const s of this.halos.values()) s.destroy();
     this.halos.clear();
     this.texturaHalo?.destroy(true);
+    this.fragmentos.destruir();
     this.lascas.destroy();
     this.g.destroy();
   }

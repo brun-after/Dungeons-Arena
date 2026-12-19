@@ -285,7 +285,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     palco.chao,
     (id) => ctx.conteudo.itens.get(id)?.raridade,
     ticksDe(ctx.balance.economia.bauCongelaMs),
-    { camada: palco.entidades, projecao, emCamera: (x, y) => camera.emCamera(x, y), portais3d: !!c3d },
+    { camada: palco.entidades, projecao, particulas: ap.particulas, emCamera: (x, y) => camera.emCamera(x, y), portais3d: !!c3d },
     (id) => ctx.conteudo.itens.get(id)?.icone,
     temaDaFase(ctx)?.paleta ?? null,
     pintor,
