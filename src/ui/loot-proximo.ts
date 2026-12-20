@@ -1,4 +1,5 @@
 import { indicadorDeEquipamento } from './comparacao-equipamento';
+import { faixaDeJogo } from './aviso';
 // O loot do chão na tela do Mundo (06/12/2026, D-218):
 // - a lista de loots próximos: os itens a até `coletaLoot.raioLista` células, com o ícone da mochila, o nome e a marca
 //   do que está fora do filtro; tocar num deles pede à sala (`pegarLoot`), que confere a distância e a mochila;
@@ -41,9 +42,10 @@ export function criarLootProximo(o: OpcoesDoLootProximo): { destruir: () => void
   const dica = document.createElement('div');
   dica.className = 'dica-loot';
   dica.hidden = true;
-  o.raiz.append(painel, dica);
+  faixaDeJogo(o.raiz).append(painel);
+  o.raiz.append(dica);
   let mouse: { x: number; y: number } | null = null;
-  const aoMover = (ev: PointerEvent) => { mouse = { x: ev.clientX, y: ev.clientY }; };
+  const aoMover = (ev: PointerEvent) => { mouse = ev.pointerType === 'touch' ? null : { x: ev.clientX, y: ev.clientY }; };
   window.addEventListener('pointermove', aoMover);
   let chaveDaLista = '';
 

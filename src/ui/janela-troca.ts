@@ -16,6 +16,7 @@ import { t } from '../i18n';
 import type { AcaoDoMundo } from '../mundo/acoes';
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { svgDoIcone } from '../data/icones';
+import { criarConviteHud } from './convite-hud';
 import { iconeDoItem } from './icones';
 import { botao, comChave, painel, paragrafo } from './mundo-dialogos';
 import './troca.css';
@@ -24,6 +25,7 @@ type AvisoTroca = Extract<AvisoDoMundo, { tipo: 'troca' }>;
 type AvisoChat = Extract<AvisoDoMundo, { tipo: 'chat' }>;
 
 export interface OpcoesDaTroca {
+  origem: HTMLElement;
   ctx: ContextoSimulacao;
   eu: () => Entidade | null;
   enviar: (acao: AcaoDoMundo) => void;
@@ -53,6 +55,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
   const itemDe = (id: string) => o.ctx.conteudo.itens.get(id);
   const cancelar = () => { o.enviar({ a: 'troca', op: 'cancelar' }); };
   const p = painel(t('mundo.troca.titulo'), cancelar);
+  const convite = criarConviteHud(o.origem);
 
   let atual: AvisoTroca | null = null;
   /** O que eu ponho: invId -> quantidade (a fonte da minha coluna; a sala só devolve itemId e quantidade). */
@@ -273,6 +276,7 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
   };
 
   function troca(a: AvisoTroca): void {
+    if (a.estado !== 'convite') convite.fechar();
     if (a.estado === 'feita' || a.estado === 'cancelada') {
       p.fechar();
       zerar();
@@ -280,13 +284,21 @@ export function criarJanelaTroca(o: OpcoesDaTroca): JanelaDaTroca {
       return;
     }
     atual = a;
+    // Se a sala recusar por distância, ainda dá para se aproximar e tentar de novo.
+    const aceitar = () => { o.enviar({ a: 'troca', op: 'aceitar', de: a.comId }); };
+    if (a.estado === 'convite' && convite.mostrar({
+      texto: t('mundo.troca.convite', { nome: a.com }),
+      rotulo: t('mundo.troca.aceitar'),
+      aceitar,
+      ignorar: cancelar,
+    })) return;
     p.mostrar((corpo, fechar) => {
       corpo.classList.add('corpo-troca');
       if (a.estado === 'convite') {
         corpo.append(paragrafo(t('mundo.troca.convite', { nome: a.com })));
         const acoes = el('div', 'acoes-slot');
         acoes.append(
-          botao(t('mundo.troca.aceitar'), () => { o.enviar({ a: 'troca', op: 'aceitar', de: a.comId }); }),
+          botao(t('mundo.troca.aceitar'), aceitar),
           botao(t('mundo.grupo.ignorar'), () => { fechar(); cancelar(); }),
         );
         corpo.append(acoes);

@@ -1,6 +1,6 @@
 import { ehChama } from './vfx/grimorio/pigmentos';
 // Sistema de partículas (§2.16). Marco 12 (14/10/2026), D-056. Texturas geradas uma vez (ponto, brilho,
-// fumaça, anel, estrela, faísca) e sprites reaproveitados num pool. Vivem em coordenadas de mundo, então
+// fumaça, anel, estrela, faísca) e partículas reaproveitadas num pool. Vivem em coordenadas de mundo, então
 // acompanham câmera e zoom. O teto vem da qualidade (§4.10): no mínimo, nenhuma partícula. Usa um PRNG
 // visual próprio (Math.random): nunca consome a sequência da simulação (§2.1).
 // Marco 13 (14/10/2026): a origem é projetada (de cima ou isométrica); a partícula voa no espaço da tela.
@@ -11,7 +11,7 @@ import { ehChama } from './vfx/grimorio/pigmentos';
 // contêineres; flipbook (`quadros`), `esticar`, curvas de vida, cores em paradas, turbulência e `aoMorrer`. As peças,
 // fitas e marcas pegam as texturas daqui (`textura`) e emitem em px de tela (`emitirNaTela`).
 
-import { CanvasSource, Container, Graphics, Particle, ParticleContainer, Rectangle, RenderTexture, Texture, type Renderer } from 'pixi.js';
+import { CanvasSource, Container, Graphics, ParticleContainer, Rectangle, RenderTexture, Texture, type IParticle, type Renderer } from 'pixi.js';
 import { CELULA_PX } from './camera-calculo';
 import { centroDaCelula, type Projecao } from './projecao';
 import { PRESETS_PARTICULA, TEXTURAS_PARTICULA, type CurvaVida, type Emissao, type NomePreset, type TexturaParticula } from './presets-particula';
@@ -20,31 +20,33 @@ import { celulaDaTextura, LADO_HD, LADO_RICO, pintarAtlasHd, pintarAtlasRico, TE
 /** A altura (células) das partículas no ar no isométrico: a do corpo e a dos projéteis em voo. */
 export const ALTURA_NO_AR = 0.4;
 
-interface Viva {
-  p: Particle;
-  destino: ParticleContainer;
-  vx: number;
-  vy: number;
-  gravidade: number;
-  idadeMs: number;
-  vidaMs: number;
-  escala: readonly [number, number];
-  alpha: readonly [number, number];
-  cor: number;
-  corFinal: number | null;
-  giro: number;
-  arrasto: number;
-  quadros: Texture[] | null;
-  quadro0: number;
-  esticar: number;
-  curvaEscala: CurvaVida | undefined;
-  curvaAlpha: CurvaVida | undefined;
-  cores: number[] | null;
-  turbulencia: number;
-  fase: number;
-  aoMorrer: readonly Emissao[] | null;
-  detalhe: boolean;
-  acumuladoMs: number;
+/** Um único objeto reutilizado pelo Pixi e pelo movimento. As curvas e os quadros
+ * pertencem à emissão inteira e a reserva não retém a receita do último golpe. */
+class Particula implements IParticle {
+  readonly anchorX = 0.5;
+  readonly anchorY = 0.5;
+  x = 0;
+  y = 0;
+  scaleX = 0;
+  scaleY = 0;
+  rotation = 0;
+  color = 0;
+  emissao: Emissao | null = null;
+  vx = 0;
+  vy = 0;
+  idadeMs = 0;
+  vidaMs = 0;
+  cor = 0;
+  corHabilidade = 0;
+  giro = 0;
+  quadro0 = 0;
+  esticar = 0;
+  fase = 0;
+  filha = false;
+  detalhe = false;
+  acumuladoMs = 0;
+
+  constructor(public texture: Texture) {}
 }
 
 type Ponto = { x: number; y: number };
@@ -61,6 +63,12 @@ const DETALHES = new Set(['fumaca', 'fumaca1', 'fumaca2', 'fumaca3', 'cinza', 'b
 
 const LADO = 32;
 const entre = (a: number, b: number) => a + Math.random() * (b - a);
+
+/** IParticle.color guarda RGBA em um único inteiro, com o vermelho no byte baixo. */
+function corPixi(rgb: number, alpha: number): number {
+  const a = Math.min(1, Math.max(0, alpha)) * 255;
+  return (a << 24) | ((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >>> 16) & 0xff);
+}
 
 function misturar(a: number, b: number, f: number): number {
   const c = (s: number) => Math.round(((a >> s) & 0xff) + (((b >> s) & 0xff) - ((a >> s) & 0xff)) * f);
@@ -182,11 +190,11 @@ export function curva(c: CurvaVida | undefined, f: number): number {
 }
 
 /** Marco 26 (D-124): a cor de uma lista de paradas na fração `f` da vida. */
-export function corNasParadas(cores: readonly number[], f: number): number {
-  if (cores.length === 1) return cores[0] ?? 0xffffff;
+export function corNasParadas(cores: readonly (number | null)[], f: number, cor = 0xffffff): number {
+  if (cores.length === 1) return cores[0] ?? cor;
   const pos = Math.min(0.9999, Math.max(0, f)) * (cores.length - 1);
   const i = Math.floor(pos);
-  return misturar(cores[i] ?? 0xffffff, cores[i + 1] ?? cores[i] ?? 0xffffff, pos - i);
+  return misturar(cores[i] ?? cor, cores[i + 1] ?? cor, pos - i);
 }
 
 /** A textura e a família de atlas dela (os dois atlas não se misturam num ParticleContainer). */
@@ -197,18 +205,20 @@ interface TexturaNoAtlas {
 
 export class SistemaParticulas {
   private readonly camada = new Container({ label: 'particulas' });
-  private readonly normal: ParticleContainer;
-  private readonly aditiva: ParticleContainer;
+  private readonly normal: ParticleContainer<Particula>;
+  private readonly aditiva: ParticleContainer<Particula>;
   /** Marco 26 (D-124): os contêineres do atlas rico (outra textura-base). */
-  private readonly normalRica: ParticleContainer | null = null;
-  private readonly aditivaRica: ParticleContainer | null = null;
+  private readonly normalRica: ParticleContainer<Particula> | null = null;
+  private readonly aditivaRica: ParticleContainer<Particula> | null = null;
+  private readonly camadas: ParticleContainer<Particula>[];
   private readonly atlas: Texture;
   private readonly atlasRico: Texture | null = null;
   private readonly texturas = new Map<string, TexturaNoAtlas>();
   /** 07/12/2026: as cópias grandes do círculo e das runas, só para o pincel. */
   private readonly texturasHd = new Map<string, Texture>();
-  private readonly vivas: Viva[] = [];
-  private readonly livres: Particle[] = [];
+  private readonly vivas: Particula[] = [];
+  private readonly livres: Particula[] = [];
+  private mortas = 0;
   private readonly rajadas: Rajada[] = [];
   private pendentes = 0;
   private economiaMs = 0;
@@ -235,7 +245,8 @@ export class SistemaParticulas {
     TEXTURAS_PARTICULA.forEach((tipo, i) => {
       this.texturas.set(tipo, { t: new Texture({ source: this.atlas.source, frame: new Rectangle(i * LADO, 0, LADO, LADO) }), rica: false });
     });
-    const dinamicas = { position: true, rotation: true, color: true, vertex: true, uvs: true };
+    // Só o atlas rico tem animação de textura. No básico, os UVs só mudam com a composição da camada.
+    const dinamicas = { position: true, rotation: true, color: true, vertex: true, uvs: false };
     this.normal = new ParticleContainer({ texture: this.atlas, dynamicProperties: dinamicas });
     this.aditiva = new ParticleContainer({ texture: this.atlas, dynamicProperties: dinamicas });
     this.aditiva.blendMode = 'add';
@@ -249,8 +260,9 @@ export class SistemaParticulas {
         const k = LADO / LADO_RICO;
         this.texturas.set(nome, { t: new Texture({ source: fonte, frame: new Rectangle(c.x * k, c.y * k, LADO, LADO) }), rica: true });
       }
-      this.normalRica = new ParticleContainer({ texture: this.atlasRico, dynamicProperties: dinamicas });
-      this.aditivaRica = new ParticleContainer({ texture: this.atlasRico, dynamicProperties: dinamicas });
+      const animadas = { ...dinamicas, uvs: true };
+      this.normalRica = new ParticleContainer({ texture: this.atlasRico, dynamicProperties: animadas });
+      this.aditivaRica = new ParticleContainer({ texture: this.atlasRico, dynamicProperties: animadas });
       this.aditivaRica.blendMode = 'add';
     }
     // 07/12/2026: as cópias de 256 px (vistas como 32, a mesma escala), para o círculo grande não pixelar.
@@ -259,36 +271,50 @@ export class SistemaParticulas {
       const fonte = new CanvasSource({ resource: hd, resolution: LADO_HD / LADO });
       TEXTURAS_HD.forEach((nome, i) => this.texturasHd.set(nome, new Texture({ source: fonte, frame: new Rectangle(i * LADO, 0, LADO, LADO) })));
     }
-    this.camada.addChild(this.normal);
-    if (this.normalRica) this.camada.addChild(this.normalRica);
-    this.camada.addChild(this.aditiva);
-    if (this.aditivaRica) this.camada.addChild(this.aditivaRica);
+    this.camadas = [this.normal, this.normalRica, this.aditiva, this.aditivaRica]
+      .filter((c): c is ParticleContainer<Particula> => c !== null);
+    for (const camada of this.camadas) this.camada.addChild(camada);
   }
 
-  /** Executado na montagem da cena, depois de aplicar a qualidade inicial. */
+  /** Na entrada da cena e ao escolher uma qualidade maior no menu. */
   preparar(renderer: Renderer): void {
-    const reserva = this.limite;
-    if (!reserva || this.livres.length || this.vivas.length) return;
-    const camadas = [this.normal, this.aditiva, this.normalRica, this.aditivaRica]
-      .filter((c): c is ParticleContainer => c !== null);
+    // Folga para as filhas que já nascem antes da reciclagem das mães no fim do quadro.
+    const reserva = Math.ceil(this.limite * 1.25);
+    const existentes = this.livres.length + this.vivas.length;
+    if (existentes >= reserva) return;
+    // Uma mudança de qualidade pode ocorrer com uma animação em curso.
+    const tamanhos = this.camadas.map(c => c.particleChildren.length);
     const alvo = RenderTexture.create({ width: 2, height: 2 });
     try {
-      for (let i = 0; i < reserva; i++) {
-        const camada = camadas[i % camadas.length] ?? this.normal;
-        const particula = new Particle({ texture: camada.texture, anchorX: 0.5, anchorY: 0.5 });
-        this.livres.push(particula);
-        camada.addParticle(particula);
+      for (let i = 0; i < reserva - existentes; i++) {
+        const camada = i < this.limite ? this.camadas[i % this.camadas.length] ?? this.normal : this.aditiva;
+        const p = new Particula(camada.texture);
+        this.livres.push(p);
+        camada.particleChildren.push(p);
+      }
+      for (const camada of this.camadas) {
+        // O Pixi dimensiona o buffer de cada camada pelo primeiro desenho. Uma explosão
+        // concentra 54 de 62 partículas na aditiva. Repetir uma referência invisível
+        // no aquecimento reserva os vértices sem duplicar o pool ou as texturas.
+        const lista = camada.particleChildren;
+        const modelo = lista[0];
+        const teto = camada.blendMode === 'add' ? this.limite : Math.ceil(this.limite / this.camadas.length);
+        if (modelo) while (lista.length < teto) lista.push(modelo);
+        camada.update();
       }
       renderer.render({ container: this.camada, target: alvo, clear: true });
     } finally {
-      for (const camada of camadas) camada.removeParticles();
+      this.camadas.forEach((camada, i) => {
+        camada.particleChildren.length = tamanhos[i] ?? 0;
+        camada.update();
+      });
       alvo.destroy(true);
     }
   }
 
   /** Quantas estão vivas (para o teto e para o diagnóstico/e2e). */
   get quantidade(): number {
-    return this.vivas.length;
+    return this.vivas.length - this.mortas;
   }
 
   /** Marco 26 (D-124): a textura pelo nome (as peças, fitas e marcas usam as mesmas do atlas). */
@@ -367,7 +393,7 @@ export class SistemaParticulas {
     if (!b && angulo === null) for (const e of lista) n += this.contar(e);
     const quadros = n >= 48 ? 3 : n >= 18 ? 2 : 1;
     for (const e of lista) {
-      const total = Math.min(this.contar(e), this.limite - this.vivas.length - this.pendentes);
+      const total = Math.min(this.contar(e), this.limite - this.quantidade - this.pendentes);
       if (total <= 0) continue;
       const partes = total >= 6 && e.vidaMs[0] >= 120 && e.direcao !== 'orientada' ? quadros : 1;
       this.nascer(e, a, b, angulo, cor, false, total, 0, partes);
@@ -405,10 +431,12 @@ export class SistemaParticulas {
     const destino = tex.rica ? (e.aditivo ? this.aditivaRica : this.normalRica) : e.aditivo ? this.aditiva : this.normal;
     if (!destino) return;
     const sobe = ehChama(e.textura) || !!e.quadros?.some(ehChama);
-    const cores = e.cores?.map((c) => c ?? cor);
-    const quadros = e.quadros?.map((q) => this.texturas.get(q)?.t ?? tex.t) ?? null;
+    const corInicial = e.cores?.[0] === null ? cor : e.cores?.[0] ?? e.cor ?? cor;
+    const color = corPixi(corInicial, e.alpha[0]);
     const detalhe = DETALHES.has(e.textura) && e.vidaMs[0] >= 200 && !b && e.direcao !== 'orientada';
-    for (let i = inicio; i < quantidade && this.vivas.length < this.limite; i += passo) {
+    const aponta = APONTAM.has(e.textura) || (e.textura === 'corte' && (forma === 'anel' || forma === 'espiral'));
+    const ereta = sobe || ERETAS.has(e.textura);
+    for (let i = inicio; i < quantidade && this.quantidade < this.limite; i += passo) {
       let ox = a.x;
       let oy = a.y;
       let angulo: number;
@@ -442,7 +470,7 @@ export class SistemaParticulas {
       }
       oy -= e.alturaInicial ?? 0;
       const v = entre(e.velocidade[0], e.velocidade[1]);
-      const p = this.livres.pop() ?? new Particle({ texture: tex.t, anchorX: 0.5, anchorY: 0.5 });
+      const p = this.livres.pop() ?? new Particula(tex.t);
       p.texture = tex.t;
       p.x = ox;
       p.y = oy;
@@ -450,44 +478,54 @@ export class SistemaParticulas {
       p.scaleY = e.escala[0];
       // Faísca, lasca, gota e flecha apontam para onde voam (a orientada, para a direção pedida, mesmo parada).
       // Marco 24 (D-098): o corte em anel ou espiral sai tangente (as lâminas do giro em volta do corpo).
-      const aponta = APONTAM.has(e.textura) || (e.textura === 'corte' && (forma === 'anel' || forma === 'espiral'));
-      p.rotation = sobe || ERETAS.has(e.textura) ? entre(-0.12, 0.12) : aponta || e.direcao === 'orientada' || e.esticar ? angulo + Math.PI / 2 : e.textura === 'corte' ? entre(-0.6, 0.6) : entre(0, Math.PI * 2);
-      const corInicial = cores?.[0] ?? e.cor ?? cor;
-      p.tint = corInicial;
-      p.alpha = e.alpha[0];
-      destino.addParticle(p);
-      this.vivas.push({
-        p,
-        destino,
-        vx: Math.cos(angulo) * v,
-        vy: Math.sin(angulo) * v,
-        gravidade: e.gravidade,
-        idadeMs: 0,
-        vidaMs: entre(e.vidaMs[0], e.vidaMs[1]),
-        escala: e.escala,
-        alpha: e.alpha,
-        cor: corInicial,
-        corFinal: e.corFinal ?? null,
-        giro: e.giro && !sobe && !this.reduzido ? entre(e.giro[0], e.giro[1]) : 0,
-        arrasto: e.arrasto ?? 0,
-        quadros,
-        detalhe,
-        acumuladoMs: 0,
-        quadro0: Math.floor(Math.random() * 8),
-        esticar: sobe ? 0 : e.esticar ?? 0,
-        curvaEscala: e.curvaEscala,
-        curvaAlpha: e.curvaAlpha,
-        cores: cores ?? null,
-        turbulencia: e.turbulencia ?? 0,
-        fase: Math.random() * Math.PI * 2,
-        aoMorrer: filha ? null : (e.aoMorrer ?? null),
-      });
+      p.rotation = ereta ? entre(-0.12, 0.12) : aponta || e.direcao === 'orientada' || e.esticar ? angulo + Math.PI / 2 : e.textura === 'corte' ? entre(-0.6, 0.6) : entre(0, Math.PI * 2);
+      p.color = color;
+      p.emissao = e;
+      p.vx = Math.cos(angulo) * v;
+      p.vy = Math.sin(angulo) * v;
+      p.idadeMs = 0;
+      p.vidaMs = entre(e.vidaMs[0], e.vidaMs[1]);
+      p.cor = corInicial;
+      p.corHabilidade = cor;
+      p.giro = e.giro && !sobe && !this.reduzido ? entre(e.giro[0], e.giro[1]) : 0;
+      p.detalhe = detalhe;
+      p.acumuladoMs = 0;
+      p.quadro0 = e.quadros ? Math.floor(Math.random() * 8) : 0;
+      p.esticar = sobe ? 0 : e.esticar ?? 0;
+      p.fase = e.turbulencia ? Math.random() * Math.PI * 2 : 0;
+      p.filha = filha;
+      destino.particleChildren.push(p);
+      this.vivas.push(p);
+    }
+    destino.update();
+  }
+
+  private esvaziarCamadas(): void {
+    for (const camada of this.camadas) {
+      camada.particleChildren.length = 0;
+      camada.update();
     }
   }
 
-  private soltar(v: Viva): void {
-    v.destino.removeParticle(v.p);
-    this.livres.push(v.p);
+  /** Mantém a ordem de pintura. Uma passagem linear substitui uma busca e dois
+   * deslocamentos de vetor por partícula que expira (inclusive em rajadas). */
+  private reciclarMortas(): void {
+    for (const camada of this.camadas) {
+      const lista = camada.particleChildren;
+      let n = 0;
+      for (const p of lista) if (p.emissao) lista[n++] = p;
+      if (n !== lista.length) {
+        lista.length = n;
+        camada.update();
+      }
+    }
+    let n = 0;
+    for (const p of this.vivas) {
+      if (p.emissao) this.vivas[n++] = p;
+      else this.livres.push(p);
+    }
+    this.vivas.length = n;
+    this.mortas = 0;
   }
 
   /** Sob carga, só os adornos passam a 30 Hz. A idade e o descarte seguem em tempo real. */
@@ -500,65 +538,70 @@ export class SistemaParticulas {
     const detalhes = !this.economiaMs || dtMs >= 30 || this.intervaloMs >= periodo - 0.5;
     if (detalhes) this.intervaloMs = this.economiaMs && dtMs < 30 ? Math.max(0, this.intervaloMs - periodo) : 0;
     for (let i = this.vivas.length - 1; i >= 0; i--) {
-      const v = this.vivas[i];
-      if (!v) continue;
-      v.idadeMs += dtMs;
-      if (v.idadeMs >= v.vidaMs) {
-        this.soltar(v);
-        this.vivas.splice(i, 1);
+      const p = this.vivas[i];
+      const e = p?.emissao;
+      if (!e) continue;
+      p.idadeMs += dtMs;
+      if (p.idadeMs >= p.vidaMs) {
+        p.emissao = null;
+        this.mortas++;
         // Marco 26 (D-124): o que nasce quando morre (uma geração só: as filhas não têm `aoMorrer` encadeado).
-        if (v.aoMorrer) for (const e of v.aoMorrer) this.nascer(e, { x: v.p.x, y: v.p.y }, null, null, v.cor, true);
+        if (!p.filha && e.aoMorrer) for (const filha of e.aoMorrer) this.nascer(filha, p, null, null, p.cor, true);
         continue;
       }
-      if (!detalhes && v.detalhe) {
-        v.acumuladoMs += dtMs;
+      if (!detalhes && p.detalhe) {
+        p.acumuladoMs += dtMs;
         continue;
       }
-      const dt = (v.acumuladoMs + dtMs) / 1000;
-      v.acumuladoMs = 0;
-      const f = v.idadeMs / v.vidaMs;
-      if (v.arrasto > 0) {
-        const freio = Math.max(0, 1 - v.arrasto * dt);
-        v.vx *= freio;
-        v.vy *= freio;
+      const dt = (p.acumuladoMs + dtMs) / 1000;
+      p.acumuladoMs = 0;
+      const f = p.idadeMs / p.vidaMs;
+      if (e.arrasto && e.arrasto > 0) {
+        const freio = Math.max(0, 1 - e.arrasto * dt);
+        p.vx *= freio;
+        p.vy *= freio;
       }
-      v.vy += v.gravidade * dt;
-      if (v.turbulencia > 0) {
+      p.vy += e.gravidade * dt;
+      if (e.turbulencia && e.turbulencia > 0) {
         // Ruído barato: senos da posição e da idade, com a fase da partícula (sobe ondulando).
-        v.vx += Math.sin(v.p.y * 0.09 + v.idadeMs * 0.008 + v.fase) * v.turbulencia * dt * 6;
+        p.vx += Math.sin(p.y * 0.09 + p.idadeMs * 0.008 + p.fase) * e.turbulencia * dt * 6;
       }
-      const p = v.p;
-      p.x += v.vx * dt;
-      p.y += v.vy * dt;
-      const s = v.escala[0] + (v.escala[1] - v.escala[0]) * curva(v.curvaEscala, f);
-      if (v.esticar > 0) {
-        const rapidez = Math.hypot(v.vx, v.vy);
-        p.rotation = Math.atan2(v.vy, v.vx) + Math.PI / 2;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const s = e.escala[0] + (e.escala[1] - e.escala[0]) * curva(e.curvaEscala, f);
+      if (p.esticar > 0) {
+        const rapidez = Math.hypot(p.vx, p.vy);
+        p.rotation = Math.atan2(p.vy, p.vx) + Math.PI / 2;
         p.scaleX = s;
-        p.scaleY = s * (1 + (v.esticar * rapidez) / 200);
+        p.scaleY = s * (1 + (p.esticar * rapidez) / 200);
       } else {
         p.scaleX = s;
         p.scaleY = s;
       }
-      p.alpha = v.alpha[0] + (v.alpha[1] - v.alpha[0]) * curva(v.curvaAlpha, f);
-      if (v.giro !== 0) p.rotation += v.giro * dt;
-      if (v.cores) p.tint = corNasParadas(v.cores, f);
-      else if (v.corFinal !== null) p.tint = misturar(v.cor, v.corFinal, f);
-      if (v.quadros) {
+      const alpha = e.alpha[0] + (e.alpha[1] - e.alpha[0]) * curva(e.curvaAlpha, f);
+      if (p.giro !== 0) p.rotation += p.giro * dt;
+      const cor = e.cores ? corNasParadas(e.cores, f, p.corHabilidade) : e.corFinal != null ? misturar(p.cor, e.corFinal, f) : p.cor;
+      p.color = corPixi(cor, alpha);
+      if (e.quadros) {
         // O flipbook roda a ~16 quadros/s, começando de um quadro sorteado (as chamas não tremulam juntas).
-        const q = v.quadros[(v.quadro0 + Math.floor(v.idadeMs / 60)) % v.quadros.length];
-        if (q && p.texture !== q) p.texture = q;
+        const nome = e.quadros[(p.quadro0 + Math.floor(p.idadeMs / 60)) % e.quadros.length];
+        if (nome) p.texture = this.textura(nome) ?? p.texture;
       }
     }
+    if (this.mortas) this.reciclarMortas();
     return detalhes;
   }
 
   /** Some com todas as partículas (qualidade "mínimo" ou troca de fase). */
   limpar(): void {
-    for (const v of this.vivas) this.soltar(v);
+    this.esvaziarCamadas();
+    for (const p of this.vivas) {
+      p.emissao = null;
+      this.livres.push(p);
+    }
     this.vivas.length = 0;
     this.rajadas.length = 0;
-    this.pendentes = this.economiaMs = this.intervaloMs = 0;
+    this.mortas = this.pendentes = this.economiaMs = this.intervaloMs = 0;
   }
 
   destruir(): void {

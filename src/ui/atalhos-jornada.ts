@@ -92,9 +92,12 @@ export function atalhosJornada(ui: HTMLElement, abrir: (destino: Destino) => voi
     posicionar();
   };
   const filhos = new MutationObserver(localizar);
-  filhos.observe(ui, { childList: true });
-  tamanho.observe(ui);
-  localizar();
+  // No celular os dois ficam lado a lado no cabeçalho, no fluxo normal.
+  if (!document.body.classList.contains('toque')) {
+    filhos.observe(ui, { childList: true });
+    tamanho.observe(ui);
+    localizar();
+  }
   return { nav, menus, destruir() {
     filhos.disconnect();
     tamanho.disconnect();

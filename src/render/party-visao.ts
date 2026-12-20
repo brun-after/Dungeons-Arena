@@ -10,7 +10,7 @@ export function enquadrarGrupoParty(camera: Camera, grupo: readonly Entidade[], 
     const lx = Math.max(...pontos.map(p => p.x)) - Math.min(...pontos.map(p => p.x)) + 160;
     const ly = Math.max(...pontos.map(p => p.y)) - Math.min(...pontos.map(p => p.y)) + 200;
     camera.zoom = limitarZoom(Math.min(zoom, largura / lx, altura / ly));
-    camera.centralizar({ x: visuais.reduce((v, p) => v + p.x, 0) / grupo.length, y: visuais.reduce((v, p) => v + p.y, 0) / grupo.length });
+    camera.centralizar({ x: visuais.reduce((v, p) => v + p.x, 0) / grupo.length, y: visuais.reduce((v, p) => v + p.y, 0) / grupo.length }, 'grupo');
 }
 export function agruparParty(membros: readonly Entidade[], local: string, raio = 10): Entidade[][] {
     const grupos: Entidade[][] = [];

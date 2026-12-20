@@ -1,0 +1,227 @@
+/* Uma faixa por cena. Vida, mensagens e atalhos partem da mesma borda segura.
+   O centro não cresce por cima do personagem quando vários avisos coincidem. */
+body.toque .cabecalho {
+  zoom: 1;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) clamp(148px, 29vw, 284px);
+  gap: 6px;
+  align-items: start;
+  padding: calc(var(--seguro-topo) + 4px) calc(var(--seguro-dir) + 6px) 0 calc(var(--seguro-esq) + 6px);
+  background: linear-gradient(#100d09bb, transparent 58px);
+}
+body.toque .titulo-cabecalho {
+  width: calc((var(--largura-barra-vida) + 6px) * var(--escala-ui, 1));
+  flex-flow: row wrap;
+  gap: 2px;
+  align-items: start;
+}
+body.toque .titulo-cabecalho h1 {
+  order: 1;
+  flex-basis: 100%;
+  font-size: 12px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.toque .status-jogador { flex-wrap: wrap; gap: 2px; flex-basis: 100%; }
+body.toque .status-jogador .barras { zoom: var(--escala-ui, 1); padding: 2px; gap: 1px; }
+body.toque .status-jogador > :not(.barras) { font-size: 10px; max-width: 100%; }
+body.toque .status-jogador :is(.chips-efeito, .buffs-pendentes) { flex-wrap: wrap; }
+body.toque .cabecalho .minimapa {
+  position: static;
+  order: 3;
+  zoom: 1;
+  max-width: 100%;
+  object-fit: contain;
+}
+body.toque .cabecalho .atalhos-jornada {
+  position: relative;
+  inset: auto;
+  order: 2;
+  width: auto;
+}
+body.toque .cabecalho .atalhos-jornada > button { min-height: 36px; }
+body.toque .cabecalho .destinos-rapidos {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  width: min(830px, calc(100vw - var(--seguro-esq) - var(--seguro-dir) - 12px));
+  max-height: 50dvh;
+  overflow: auto;
+}
+body.toque .cabecalho .painel-social[data-fechado='1'] {
+  position: static;
+  order: 2;
+  zoom: 1;
+  padding: 0;
+  border: 0;
+  flex: 1 0 60%;
+  min-width: 0;
+}
+body.toque .cabecalho .painel-social[data-fechado='1'] > button {
+  font-size: 11px;
+  width: 100%;
+  padding: 3px;
+}
+body.toque .cabecalho .minimapa-mundo { width: 116px; height: 72px; }
+body.toque .faixa-controles .barra-habilidades { zoom: 1; } /* A faixa já aplica a escala do usuário. */
+
+.atalhos-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+body.toque .atalhos-topo .acoes-cabecalho {
+  justify-content: flex-end;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+body.toque .atalhos-topo .acoes-cabecalho > .botao-cabecalho,
+body.toque .atalhos-topo .menu-suspenso > button {
+  font-size: 11px;
+  padding: 4px;
+  min-width: 36px;
+  min-height: 36px;
+  white-space: nowrap;
+}
+body.toque .atalhos-topo .relogio-mundo {
+  position: static;
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.2;
+  gap: 4px;
+  padding: 2px 3px 2px 6px;
+}
+body.toque .atalhos-topo .barra-consumiveis {
+  position: static;
+  zoom: 1;
+  flex: 0 1 148px;
+  max-width: calc(100% - 48px);
+  max-height: clamp(44px, 24dvh, 156px);
+  padding: 2px;
+}
+body.toque .atalhos-topo .botao-consumivel { font-size: 11px; gap: 2px; padding: 2px; }
+body.toque .atalhos-topo .dado-d20 { position: relative; inset: auto; width: 42px; height: 42px; }
+
+.janela-avisos {
+  min-width: 0;
+  max-height: min(32dvh, 150px);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+.janela-avisos.rolavel { pointer-events: auto; }
+body.toque .janela-avisos .mensagens-topo {
+  position: static;
+  width: 100%;
+  padding: 0 4px 3px;
+  transform: none;
+  gap: 4px 8px;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: flex-start;
+  font-size: clamp(11px, 1.5vw, 13px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+body.toque .mensagens-topo > * {
+  position: relative;
+  inset: auto;
+  zoom: 1;
+  transform: none;
+  min-width: 0;
+  max-width: 100%;
+  font-size: inherit;
+  line-height: inherit;
+}
+body.toque .mensagens-topo :is(.aviso, .aviso-zoom, .prompt-interacao, .faixa-lugar, .faixa-chefe, .indicador-combo) {
+  padding: 3px 9px;
+  gap: 4px;
+  justify-content: center;
+  box-shadow: inset 0 0 5px #36180966, 0 1px 3px #0f0a06aa;
+}
+body.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) { flex-direction: row; align-items: center; }
+body.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) strong { font-size: inherit; letter-spacing: normal; }
+body.toque .mensagens-topo :is(.faixa-lugar, .faixa-chefe) span { border-left: 1px solid currentColor; padding-left: 5px; }
+body.toque .mensagens-topo .aviso { order: -2; }
+body.toque .mensagens-topo .prompt-interacao { order: -1; font-family: inherit; padding-inline: 12px; }
+body.toque .mensagens-topo .prompt-interacao:has(button) { padding: 0; }
+body.toque .prompt-interacao button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 2px 12px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+body.toque .prompt-interacao button .icone { font-size: 18px; flex: none; }
+body.toque .prompt-interacao button:active { background: #86512633; }
+body.toque .mensagens-topo .quadro-alvo { gap: 3px; padding: 2px 5px; }
+body.toque .quadro-alvo .afinidade-alvo { font-size: 10px; }
+body.toque .mensagens-topo .destaques-hud { order: 2; gap: 2px; }
+body.toque .destaques-hud:empty { display: none; }
+body.toque .destaques-hud li { padding: 3px 6px; font-size: inherit; }
+body.toque .mensagens-topo .alerta-controle {
+  order: -4;
+  animation: none;
+  padding: 3px 8px;
+  gap: 6px;
+  border-width: 1px;
+  box-shadow: none;
+}
+body.toque .alerta-controle :is(span, strong) { font-size: inherit; }
+body.toque .alerta-controle-icone .icone { width: 22px; height: 22px; }
+body.toque .mensagens-topo :is(.guia-mundo, .convite-hud, .mira-pocao, .party-placar, .loot-proximo) {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: 7px;
+}
+body.toque .mensagens-topo :is(.convite-hud, .mira-pocao) {
+  order: -3;
+  background: #21170ef5;
+  border: 1px solid #bf9254;
+  color: #ffe9c7;
+}
+body.toque .mensagens-topo :is(.convite-hud, .mira-pocao, .party-placar) button {
+  padding: 3px 6px;
+  min-height: 36px;
+  font: inherit;
+}
+body.toque .guia-mundo .guia-seta .icone { width: 18px; height: 18px; }
+body.toque .guia-mundo button { min-width: 36px; min-height: 36px; }
+body.toque .mensagens-topo .party-placar { flex-wrap: wrap; justify-content: center; max-height: none; }
+body.toque .party-placar .subtitulo-modal { font-size: inherit; }
+body.toque .mensagens-topo .loot-proximo { overflow-x: auto; overscroll-behavior-x: contain; }
+body.toque .loot-proximo > * { flex: none; margin: 0; }
+body.toque .loot-proximo > button { max-width: 95%; min-height: 36px; font-size: 11px; }
+
+@media (max-width: 700px) {
+  body.toque .atalhos-topo .botao-mochila { gap: 2px; }
+  body.toque .atalhos-topo .botao-mochila span:first-of-type { display: none; }
+  body.toque .atalhos-topo .relogio-mundo:has(.ir-cidade:not([hidden])) > span { -webkit-line-clamp: 4; }
+  body.toque .mensagens-topo .quadro-alvo { flex-wrap: wrap; justify-content: center; border-radius: 8px; }
+  body.toque .cabecalho .minimapa { width: 76px; height: 70px; }
+  body.toque .cabecalho .minimapa-mundo { width: 84px; height: 52px; }
+}
+/* Nas telas curtas, a mão e o alvo ficam abaixo da fileira de movimentos. */
+@media (max-width: 740px) and (orientation: landscape) {
+  body.toque .coluna.centro { bottom: calc(5px + var(--seguro-base)); height: 48px; }
+  body.toque .coluna.centro .botao-acao { width: 48px; height: 48px; }
+}
+@media (orientation: portrait) {
+  body.toque .cabecalho { grid-template-columns: max-content minmax(0, 1fr); }
+  body.toque .janela-avisos { grid-row: 2; grid-column: 1 / -1; max-height: 18dvh; }
+}

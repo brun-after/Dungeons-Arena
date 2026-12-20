@@ -87,11 +87,13 @@ export function textoDoPerigo(aviso: Extract<AvisoDoMundo, { tipo: 'lugar' }>): 
 export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: Extract<AvisoDoMundo, { tipo: 'lugar' }>) => void } {
   const el = document.createElement('div');
   el.className = 'faixa-lugar';
+  el.hidden = true;
   el.setAttribute('role', 'status');
   const nome = document.createElement('strong');
   const perigo = document.createElement('span');
   el.append(nome, perigo);
   let lugarAnterior: string | null = null;
+  let sumir: number | undefined;
   return {
     elemento: el,
     mostrar: (a) => {
@@ -99,11 +101,14 @@ export function criarFaixaDoLugar(): { elemento: HTMLElement; mostrar: (aviso: E
       const chave = `${a.lugar}:${String(a.andar?.numero ?? 0)}`;
       if (lugarAnterior === chave) return;
       lugarAnterior = chave;
+      window.clearTimeout(sumir);
+      el.hidden = false;
       el.getAnimations().forEach(animacao => { animacao.cancel(); });
       el.style.opacity = '1';
-      const animacao = el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: 0.4 }, { opacity: 0, offset: 1 }], { duration: 5000, fill: 'forwards' });
+      const duracao = a.pvp && document.body.classList.contains('toque') ? 6000 : 5000;
+      const animacao = el.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: a.pvp ? 0.85 : 0.4 }, { opacity: 0, offset: 1 }], { duration: duracao, fill: 'forwards' });
       // Finaliza também por tempo de apresentação quando o navegador reduz os quadros.
-      window.setTimeout(() => { animacao.cancel(); el.style.opacity = '0'; }, 5000);
+      sumir = window.setTimeout(() => { animacao.cancel(); el.style.opacity = '0'; el.hidden = true; }, duracao);
       const nomeDoLugar = a.andar ? `${a.nome} · ${t('mundo.andar', { numero: a.andar.numero, total: a.andar.total })}` : a.nome;
       nome.textContent = a.canal > 1 ? t('mundo.lugarCanal', { nome: nomeDoLugar, canal: a.canal }) : t('mundo.lugar', { nome: nomeDoLugar });
       perigo.textContent = textoDoPerigo(a);

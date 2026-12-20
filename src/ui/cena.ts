@@ -57,7 +57,7 @@ import { PintorDeDesenhos } from '../render/pintura';
 import type { TemasDosPortais } from '../save/destinos';
 import type { TexturasTileset } from '../render/tileset-textura';
 import { velocidade } from '../world/movimento';
-import { faixaSuperior, mostrarAviso } from './aviso';
+import { faixaSuperior, mostrarAviso, organizarTopoNoToque } from './aviso';
 import { iconeDoItem } from './icones';
 import { criarCabecalho } from './cabecalho';
 import { criarBarraConsumiveis } from './consumiveis';
@@ -94,7 +94,7 @@ import { criarGolpeNoQuebravel } from './golpe-quebravel';
 import { criarBotaoCentralizar } from './botao-centralizar';
 import { criarEntradaDaCena, type EntradaDaCena } from './entrada-da-cena';
 import { classeDaHabilidade } from './runa-dom';
-const LEITURA_FAIXA_MS = 1000;
+
 export interface OpcoesCena {
   raiz: HTMLElement;
   entrada?: EntradaDaCena | null;
@@ -205,6 +205,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   if (o.zoomInicial) camera.zoom = o.zoomInicial; let visao: ControleVisao | null = null;
   const bus = new Barramento<EventosDaSimulacao>();
   let controles: Controles | null = null;
+  const interagir = () => { emitir({ t: 'interagir' }); };
   const ap = montarApresentacao({
     destinoMapa: o.destinoMapa,
     observador: o.partyVisaoForcada === true,
@@ -217,6 +218,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     idLocal,
     habilidades: (chave) => resolverHabilidade(ctx, chave),
     toque,
+    interagir,
     direcional,
     pausaOJogo: o.pausaOJogo ?? false,
     aoAbrirPausa: () => { controleSkill.cancelar(); barra.soltar(); }, mundo3d: com3d,
@@ -468,9 +470,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       aoMudarDirecao: (rumo) => { golpeQuebravel.esquecer(); movToque.rumo(rumo); emitir(comandoMover(rumo)); },
       principal: botaoUltimate.elemento,
       movimento: movToque.botoes,
-      aoInteragir: () => {
-        emitir({ t: 'interagir' });
-      },
+      aoInteragir: interagir,
       aoTrocarAlvo: () => { trocarAlvo(1); }, // D-205: trocar de alvo não religa mais o básico desligado
       aoTravarAlvo: travarAlvo,
       aoPararAtaque: alternarBasico,
@@ -488,13 +488,13 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     centralizar.elemento.classList.add('flutuante');
     ui.append(centralizar.elemento);
   }
-  ui.append(
-    criarCabecalho({
-      nomeFase: fase.nome,
-      status: hud.status,
-      acoesExtras: [mochila.botao, hud.botaoLog, ap.botaoPausa, ...(o.acoesExtras ?? [])],
-    }),
-  );
+  const cabecalho = criarCabecalho({
+    nomeFase: fase.nome,
+    status: hud.status,
+    acoesExtras: [mochila.botao, hud.botaoLog, ap.botaoPausa, ...(o.acoesExtras ?? [])],
+  });
+  ui.append(cabecalho);
+  const desmontarTopo = toque ? organizarTopoNoToque(ui, cabecalho, consumiveis.elemento, dado.elemento) : null;
   const diag = Diagnostico.ativo() ? new Diagnostico() : null;
   const perf = criarPainelDesempenho(palco); // D-219: as fases de cada quadro (`?perf=1`)
   ui.append(...(diag ? [diag.elemento] : []), ...(perf ? [perf.elemento] : []));
@@ -507,42 +507,26 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   let retrato = innerHeight > innerWidth;
   if (toque && retrato) mostrarAviso(ui, t('aviso.girar'));
 
-  // A câmera desconta a faixa de controles (§2.4), lida no máximo uma vez por segundo.
-  let alturaFaixa = 0;
-  let faixaLidaEm = -Infinity;
-  const atualizarVista = () => {
-    camera.definirVista({ largura: palco.largura(), altura: palco.altura() - alturaFaixa });
+  // Os controles ocupam os cantos. A câmera enquadra o jogador na altura inteira do palco, inclusive ao girar.
+  const ajustarVista = () => {
+    const vista = { largura: palco.largura(), altura: palco.altura() };
+    if (!toque) { camera.definirVista(vista); return; }
+    // Lê os mesmos recortes do HUD somente ao montar ou redimensionar. A chegada de um aviso não move a câmera.
+    const css = getComputedStyle(document.documentElement);
+    const px = (lado: string) => parseFloat(css.getPropertyValue('--seguro-' + lado)) || 0;
+    camera.definirVista({ ...vista, seguro: { esq: px('esq'), dir: px('dir'), topo: px('topo'), base: px('base') } });
   };
-  const lerFaixa = (agora: number) => {
-    if (!controles || agora - faixaLidaEm < LEITURA_FAIXA_MS) return;
-    faixaLidaEm = agora;
-    const altura = controles.elemento.getBoundingClientRect().height;
-    if (altura !== alturaFaixa) {
-      alturaFaixa = altura;
-      atualizarVista();
-    }
-  };
-  // Ao mudar o tamanho (inclusive girar o aparelho), a câmera volta a enquadrar o jogador.
   const reenquadrar = () => {
-    atualizarVista();
+    ajustarVista();
     const j = jogador();
     camera.centralizar(j ? { x: j.x, y: j.y } : (fase.spawns[0] ?? { x: 1, y: 1 }));
   };
-  lerFaixa(performance.now());
   reenquadrar();
-  let releitura: ReturnType<typeof setTimeout> | undefined;
   palco.aoRedimensionar(() => {
     reenquadrar();
     const agora = innerHeight > innerWidth;
     if (toque && agora && !retrato) mostrarAviso(ui, t('aviso.girar'));
     retrato = agora;
-    // A faixa de controles muda de colunas ao girar: relê a altura 300 ms depois e enquadra de novo.
-    clearTimeout(releitura);
-    releitura = setTimeout(() => {
-      faixaLidaEm = -Infinity;
-      lerFaixa(performance.now());
-      reenquadrar();
-    }, 300);
   });
 
   teclado = ligarTeclado({
@@ -559,7 +543,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       const h = habilidadesDaBarra[indice];
       return h ? controleSkill.usar(h.id) : undefined;
     },
-    aoInteragir: () => { emitir({ t: 'interagir' }); }, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); }, aoDispensar: () => { emitir({ t: 'dispensar' }); },
+    aoInteragir: interagir, aoAtacar: () => { const alvo = golpeQuebravel.escudoSelecionado(); emitir({ t: 'ataqueBasico', ...(alvo && { alvo }) }); }, aoDispensar: () => { emitir({ t: 'dispensar' }); },
     aoTrocarAlvo: trocarAlvo,
     aoTravarAlvo: travarAlvo,
     aoUltimate: usarUltimate,
@@ -644,7 +628,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const dtMs = q.agoraMs - ultimoQuadroMs;
     const dtS = Math.min(0.1, dtMs / 1000);
     ultimoQuadroMs = q.agoraMs;
-    lerFaixa(q.agoraMs);
     const j = jogador();
     if (j) {
       // Na arena o jogador só existe depois do bemVindo: centraliza na primeira vez.
@@ -741,7 +724,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       if (palco.largura() !== host.clientWidth || palco.altura() !== host.clientHeight) {
         palco.app.renderer.resize(host.clientWidth,host.clientHeight);
         palco.canvas.style.width = '100%'; palco.canvas.style.height = '100%';
-        camera.definirVista({largura:host.clientWidth,altura:host.clientHeight});
+        ajustarVista();
       }
       desenharVista();
     }
@@ -782,9 +765,9 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
       paineisParty.limpar(); perf?.desligar();
-      clearTimeout(releitura);
       mochila.destruir(); teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();
+      desmontarTopo?.();
       hud.destruir(); visao.destruir(); mundo.destruir();
       terreno?.destruir();
       pintor.destruir();

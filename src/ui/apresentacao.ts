@@ -5,7 +5,7 @@ import { luzDoAndar } from '../mundo/andares';
 import { criarLuzesDeMagia } from './luzes-magia';
 import { fogoAceso } from '../world/fogo-aceso';
 import { luzesDosAmbientes } from '../render/solo/ambientes-solo';
-import { faixaSuperior } from './aviso';
+import { faixaDeJogo, faixaSuperior } from './aviso';
 import { IndicadorCombo } from './combos';
 import { corPelaParticipacao } from '../render/movimento/nuvem-nevoa';
 import { vinculoDe, type PontaElemental } from '../progression/vinculo';
@@ -107,6 +107,7 @@ export interface OpcoesApresentacao {
   /** Marco 14: acha a habilidade pela chave do evento (rank, caminhos, geradas). */
   habilidades: BuscaHabilidade;
   toque: boolean;
+  interagir: () => void;
   /** Marco 26 (D-107): o joystick ou o D-pad aparece (toque sem mouse); decide a opção do tipo nas Configurações. */
   direcional?: boolean;
   /** Campanha: a pausa para a simulação. Arena: o menu abre e o mundo segue. */
@@ -339,9 +340,10 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   palco.tela.addChild(flash);
 
   const minimapa = criarMinimapa(ctx, idLocal, toque, o.destinoMapa);
-  const prompt = criarPrompt(ctx, idLocal, toque, () => letraInteragir(prefs.teclasMovimento, camera.projecaoAtual.visao === 'iso', prefs.atalhos));
+  const prompt = criarPrompt(ctx, idLocal, toque, () => letraInteragir(prefs.teclasMovimento, camera.projecaoAtual.visao === 'iso', prefs.atalhos), o);
   const indicadorCombo = new IndicadorCombo();
-  o.ui.append(minimapa.elemento, prompt.elemento, medidor.elemento);
+  o.ui.append(minimapa.elemento, medidor.elemento);
+  faixaDeJogo(o.ui).append(prompt.elemento);
   faixaSuperior(o.ui).append(indicadorCombo.elemento);
 
   let pausaAberta = false;
@@ -382,6 +384,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       prefs = p;
       if (p.qualidade !== 'auto') monitor.nivel = monitor.teto = p.qualidade;
       aplicarPreferencias();
+      particulas.preparar(palco.app.renderer);
       o.aoMudarPreferencias(p);
     },
     aoMudarEstado: (aberta) => {

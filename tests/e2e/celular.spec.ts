@@ -15,6 +15,59 @@ async function abrir(page: Page) {
 test.describe('celular: girar e área segura', () => {
   test.skip(({ isMobile }) => !isMobile, 'só celular');
 
+  test('o corpo acompanha as dimensões úteis do aparelho e as interações ficam no topo', async ({ page }) => {
+    test.setTimeout(150000);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.addInitScript(() => {
+      localStorage.setItem('dungeons-arena:preferencias', JSON.stringify({ camera: 'centralizada', enquadrarDois: false }));
+    });
+    await page.goto('./?jogo=mundo&diag=1');
+    const nome = page.locator('#mundo-nome-1');
+    await nome.fill('Observador');
+    await nome.locator('..').getByRole('button', { name: 'Começar' }).click();
+    await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 60000 });
+    await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30000 });
+    const acao = page.locator('.mensagens-topo .prompt-interacao button');
+    await expect(acao).toBeVisible();
+    for (const tela of [
+      { width: 844, height: 390, esq: 0, dir: 0, topo: 0, base: 0 },
+      { width: 568, height: 320, esq: 0, dir: 0, topo: 0, base: 0 },
+      { width: 915, height: 412, esq: 42, dir: 0, topo: 8, base: 16 },
+      { width: 960, height: 450, esq: 0, dir: 32, topo: 16, base: 0 },
+    ]) {
+      await page.evaluate(({ esq, dir, topo, base }) => {
+        for (const [lado, px] of Object.entries({ esq, dir, topo, base })) {
+          document.documentElement.style.setProperty('--seguro-' + lado, String(px) + 'px');
+        }
+      }, tela);
+      await page.setViewportSize({ width: tela.width, height: tela.height });
+      await expect.poll(async () => {
+        const [x = 0, y = 0] = (await page.locator('#diag').getAttribute('data-tela') ?? '').split(',').map(Number);
+        // O diagnóstico marca os pés. No zoom inicial, o meio do personagem fica 24 px acima.
+        const erroX = x - (tela.width + tela.esq - tela.dir) / 2;
+        const erroY = y - 24 - tela.topo - (tela.height - tela.topo - tela.base) * 0.55;
+        return Math.max(Math.abs(erroX), Math.abs(erroY));
+      }).toBeLessThanOrEqual(1);
+      const faixa = await acao.evaluate(botao => {
+        const r = botao.getBoundingClientRect();
+        const vida = document.querySelector('.status-jogador .vida')?.getBoundingClientRect();
+        const acoes = document.querySelector('.acoes-cabecalho')?.getBoundingClientRect();
+        const chat = document.querySelector('.painel-social > button')?.getBoundingClientRect();
+        const mapa = document.querySelector('.minimapa')?.getBoundingClientRect();
+        if (!vida || !acoes || !chat || !mapa) throw new Error('Cabeçalho ausente');
+        return {
+          abaixo: r.top - vida.top, cabe: r.left >= vida.right && r.right <= acoes.left,
+          chatLivre: chat.width > 60 && chat.bottom <= mapa.top,
+          recebeToque: botao.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+        };
+      });
+      expect(faixa.cabe).toBe(true);
+      expect(faixa.chatLivre).toBe(true);
+      expect(faixa.abaixo).toBeLessThan(45);
+      expect(faixa.recebeToque).toBe(true);
+    }
+  });
+
   test('girar para retrato mostra o aviso toda vez; deitado de novo, o jogador continua na tela', async ({ page }) => {
     const erros = await abrir(page);
     const aviso = page.getByRole('status').filter({ hasText: 'aparelho deitado' });

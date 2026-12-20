@@ -1,5 +1,6 @@
 // 16/12/2026. Party na Jornada. Atualiza as fichas sem apagar a seleção ou roubar o foco de quem digita.
 import { t } from '../i18n';
+import { faixaDeJogo } from './aviso';
 import type { AvisoDoMundo, MembroVisto } from '../mundo/avisos';
 import { isolado, lerDesafio, MODALIDADES, timeDe, type Modalidade, type PlacarDesafio } from '../mundo/desafio';
 import { lerLugar } from '../mundo/lugares';
@@ -303,7 +304,7 @@ export function criarPainelParty(o: OpcoesAcampamentosELoot) {
     if (sumir) clearTimeout(sumir);
     const p = a.placar, mudou = atual?.fase !== p.fase;
     atual = p.fase === 'fim' ? null : p;
-    if (!faixa.isConnected) (o.camada.querySelector('.camada-ui') ?? o.camada).append(faixa);
+    if (!faixa.isConnected) faixaDeJogo(o.camada.querySelector<HTMLElement>('.camada-ui') ?? o.camada).append(faixa);
     if (p.fim) {
       const nomes = p.membros.filter(m => p.vencedores.includes(m.id)).map(m => m.nome).join(', ');
       ultimo = [resumo(p), t(`party.fim.${p.fim}`, { nomes }), p.membros.map(m => m.nome + ' ' + String(m.pontos)).join(' · ')].join(' — ');

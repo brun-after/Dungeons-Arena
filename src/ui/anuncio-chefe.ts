@@ -48,6 +48,7 @@ export function chefesNovos(visiveis: readonly Entidade[], vistos: Map<string, n
 export function criarAnuncioDeChefe(ctx: ContextoSimulacao, idLocal: string): AnuncioDeChefe {
   const el = document.createElement('div');
   el.className = 'faixa-chefe';
+  el.hidden = true;
   el.setAttribute('role', 'alert');
   el.style.opacity = '0';
   const titulo = document.createElement('strong');
@@ -58,6 +59,7 @@ export function criarAnuncioDeChefe(ctx: ContextoSimulacao, idLocal: string): An
   let anunciado: string | null = null;
   const ocultar = () => {
     anunciado = null;
+    el.hidden = true;
     el.getAnimations().forEach(a => { a.cancel(); });
     titulo.textContent = detalhe.textContent = '';
   };
@@ -77,7 +79,9 @@ export function criarAnuncioDeChefe(ctx: ContextoSimulacao, idLocal: string): An
       titulo.textContent = t('chefe.surgiu', { nome: c.nome });
       detalhe.textContent = novos.length > 1 ? t('chefe.surgiramMais', { nivel: c.nivel, n: novos.length - 1 }) : t('chefe.surgiuNivel', { nivel: c.nivel });
       el.getAnimations().forEach((a) => { a.cancel(); });
-      el.animate([{ opacity: 0, transform: 'translateX(-50%) scale(0.92)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)', offset: 0.06 }, { opacity: 1, offset: 0.75 }, { opacity: 0, transform: 'translateX(-50%)' }], { duration: DURACAO_MS, fill: 'forwards' });
+      el.hidden = false;
+      const animacao = el.animate([{ opacity: 0, scale: '0.92' }, { opacity: 1, scale: '1', offset: 0.06 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: DURACAO_MS });
+      animacao.onfinish = ocultar;
     },
   };
 }

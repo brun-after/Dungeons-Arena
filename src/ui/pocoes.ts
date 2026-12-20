@@ -1,4 +1,5 @@
 import type { Comando } from '../core/comandos';
+import { faixaDeJogo } from './aviso';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { Barramento } from '../core/events';
 import type { EventosDaSimulacao } from '../core/eventos-simulacao';
@@ -43,7 +44,7 @@ export function mirarPocao(ui: HTMLElement, jogador: () => Entidade | undefined,
       if (r?.alvo === 'hostil') {
         invId = cmd.invId;
         mira.replaceChildren((ctx.conteudo.itens.get(r.itemId)?.nome ?? r.itemId) + ' · Escolha um inimigo em até ' + String(r.raio) + ' células', botao('Cancelar', cancelar));
-        ui.append(mira);
+        faixaDeJogo(ui).append(mira);
         return;
       }
     }

@@ -1606,7 +1606,11 @@ O ritmo escolhido foi o **médio**:
 - **Celular**:
   - o aviso de girar aparece em toda troca para retrato;
   - o DPR é relido no redimensionamento (zoom, troca de monitor);
-  - a faixa de controles é relida 300 ms depois;
+  - a faixa de controles era relida 300 ms depois. **Revisão de 20/12/2026 (§2.4 e §4.8)**. Como os controles
+    ficam nos cantos, descontar toda a faixa erguia o jogador demais. Ao entrar, girar o aparelho, recentralizar
+    ou seguir o jogador no modo centralizado, a câmera considera a área útil do aparelho, descontando recortes e
+    barras do sistema. O meio do corpo fica em 50% da largura e 55% da altura dessa área, com a compensação de
+    zoom nos pés, respeitando as margens do modo janela e os limites do mapa.
   - sair do jogo solta a orientação e a tela cheia;
   - corrigido `--seguro-direita` → `--seguro-dir` (a roda do d20 no toque ignorava a área segura).
 - **PWA offline**: projeto `offline` do Playwright, com o Service Worker liberado. Depois da primeira visita, sem
