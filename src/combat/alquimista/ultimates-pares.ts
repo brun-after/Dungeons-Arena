@@ -1,7 +1,8 @@
 import type { Celula } from '../../core/comandos';
 import { buscarEntidade } from '../../core/estado';
 import { ehBasico } from '../basico';
-import { apontar, atingir, calor, deslizar, distancia, distanciaAoFio, fio, inimigo, mover, onda, ponto, prender, proximos, quente, rumo, valido, visivel, type Quadro } from './ultimates-impacto';
+import { distanciaAoFio } from './cenario';
+import { apontar, atingir, calor, deslizar, distancia, fio, inimigo, mover, onda, ponto, prender, proximos, quente, rumo, valido, visivel, type Quadro } from './ultimates-impacto';
 import { projetar, type UltimateAlquimica } from './ultimates-tipos';
 
 const LIMITE_TROCAS = 2;

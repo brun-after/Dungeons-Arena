@@ -14,7 +14,7 @@ import { empurrar, puxar } from '../efeitos-instantaneos';
 import { aplicarImpacto } from '../golpe';
 import { tiroLivre } from '../linha-de-tiro';
 import { habilidadeDoAtor } from '../perfil';
-import { quebrarEm } from '../quebraveis';
+import { quebrarNaDetonacao } from './cenario';
 import { construirEfeito } from '../registro-efeitos';
 import { caminhoFormula } from './oficio';
 import { contem, idFormula, par, type Bomba, type Formula, type Preparo } from './tipos';
@@ -133,13 +133,6 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
       aplicarEfeito(s, ctx, o, ef.efeito, { id: e.id, ...local, habilidadeId: idFormula(p.a) }, null, out);
     }
   }
-  if (contem(p, 'fulminato')) {
-    const raio = Math.min(3, Math.ceil(r));
-    const celulas: Celula[] = [];
-    for (let x = -raio; x <= raio; x++) for (let y = -raio; y <= raio; y++) {
-      const alvo = { x: local.x + x, y: local.y + y };
-      if (Math.hypot(x, y) <= r && tiroLivre(s, ctx, local, alvo)) celulas.push(alvo);
-    }
-    quebrarEm(s, ctx, celulas, e, out, 'fogo');
-  }
+  // A fratura central do Cristal usa apenas o dano do cristal, mas a bomba conserva a mistura.
+  quebrarNaDetonacao(s, ctx, e, b ?? p, c, r, out);
 }

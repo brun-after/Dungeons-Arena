@@ -2,6 +2,7 @@ import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import { ticksDe } from '../../core/tempo';
 import { podeFerir } from '../../modos/relacao';
 import { inicioDaVolta } from '../../world/reconstrucao';
+import { quebrarNaDetonacao } from './cenario';
 import { expirarCapturas, livre, registrarCaptura } from './tipos';
 import { aberto, apontar, atingir, calor, deslizar, distancia, fio, inimigo, mover, ponto, proximos, quente, rumo, visivel, type Quadro } from './ultimates-impacto';
 import { projetar, type UltimateAlquimica } from './ultimates-tipos';
@@ -166,6 +167,7 @@ export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
     ? proximos(q,u,raio+3).filter(e=>calor(q,e)>0 && e.id !== u.alvo).slice(0,4).map(ponto)
     : undefined;
   const bonusPct = Math.min(28, 2 * (u.detritos + u.tiros));
+  quebrarNaDetonacao(q.estado, q.ctx, q.ator, u, u, raio, q.saida);
   for (const e of dentro) atingir(q,e,etapa,bonusPct);
   if (aquecidos) for (const e of aquecidos) fio(q,u,e,etapa);
   if (u.tipo === 'orbita') for (const ponta of u.pontos) fio(q,u,ponta,etapa);
