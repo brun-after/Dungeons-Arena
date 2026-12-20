@@ -22,7 +22,7 @@ export function desenhoDaRetorta(p: Preparo, acao = '') {
   svg.setAttribute('viewBox','0 0 48 48');
   svg.setAttribute('aria-hidden','true');
   svg.classList.add('vidraria');
-  const id='elixir-'+(++serial)+'-';
+  const id='elixir-'+String(++serial)+'-';
   const defs=document.createElementNS(ns,'defs');
   svg.append(defs);
   const pintar=(nome:string,cores:string[],radial=false)=>{
@@ -63,7 +63,7 @@ export function desenhoDaRetorta(p: Preparo, acao = '') {
     linha('M16 24 A8 8 0 1 0 32 24 A8 8 0 1 0 16 24',tintura,latao,2);
     for(const angulo of [0,90,180,270]) {
       const d=acao==='Atrair'?'M23 2 H25 L26 9 L32 5 L24 15 L16 5 L22 9 Z':'M23 14 H25 L26 7 L32 11 L24 1 L16 11 L22 7 Z';
-      linha(d,latao,'#ffe3ac',1.1).setAttribute('transform','rotate('+angulo+' 24 24)');
+      linha(d,latao,'#ffe3ac',1.1).setAttribute('transform','rotate('+String(angulo)+' 24 24)');
     }
   } else {
     const corpo=silhuetas[p.a];
