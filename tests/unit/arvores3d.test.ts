@@ -24,7 +24,7 @@ describe('árvores vivas na cena 3D', () => {
     cenario?.atualizar(vista);
     const normal = mata.getObjectByName('cenario-3d')?.children[0];
     const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
-    const quadro = (ms: number) => arvores.quadro({ entidades: [e], tick: 0 }, vista, ms, 0);
+    const quadro = (ms: number) => { arvores.quadro({ entidades: [e], tick: 0 }, vista, ms, 0); };
     quadro(0);
     const base = cena.children[0], tronco = base?.children[0];
     if (!(normal instanceof InstancedMesh && base instanceof Group && tronco instanceof InstancedMesh)) throw new Error('Sem árvores');
@@ -61,7 +61,7 @@ describe('árvores vivas na cena 3D', () => {
     const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
     const e = exemplar('raivosa', 'pinheiro_neve_3');
     e.arvore.modo = 'perseguindo';
-    const quadro = (tick: number) => arvores.quadro({ entidades: [e], tick }, vista, tick * 16, 0);
+    const quadro = (tick: number) => { arvores.quadro({ entidades: [e], tick }, vista, tick * 16, 0); };
     quadro(0);
     const [tronco, face, ramos, folhas] = cena.children[0]?.children ?? [];
     if (!(tronco instanceof InstancedMesh && face instanceof Mesh && ramos instanceof InstancedMesh && folhas instanceof InstancedMesh)) throw new Error('Sem peças');

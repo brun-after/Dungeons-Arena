@@ -88,8 +88,8 @@ it.each(['raivosa', 'pacifica', 'cacadora', 'fujona'] as const)('%s mantém o ex
   quadro(30);
   expect(rosto?.visible).toBe(false);
   expect(viva.getChildByLabel(visual.nome, true)).toBe(imagem);
-  expect(imagem?.parent.rotation).toBeCloseTo(0);
-  expect(imagem?.parent.y).toBeCloseTo(0);
+  expect(imagem?.parent?.rotation).toBeCloseTo(0);
+  expect(imagem?.parent?.y).toBeCloseTo(0);
   estado.entidades.length = 0;
   quadro(31);
   expect(viva.destroyed).toBe(true);

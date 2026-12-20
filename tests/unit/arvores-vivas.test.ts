@@ -25,7 +25,7 @@ function bosque(tipo: TipoArvore, semente = 5) {
   function avancar(ms: number) {
     for (let i = 0; i < ticksDe(ms); i++) simular(s, ctx, [], eventos, DT_MS);
   }
-  const provocar = (agressor = jogador) => registrarParticipacao(arvore, agressor.id, s.tick, ctx);
+  const provocar = (agressor = jogador) => { registrarParticipacao(arvore, agressor.id, s.tick, ctx); };
   const golpes = () => eventos.filter(ev => ev.t === 'acaoIniciada' && ev.atorId === arvore.id);
   const atingidos = () => eventos.flatMap(ev => ev.t === 'impacto' && ev.fonteId === arvore.id ? [ev.alvoId] : []);
   return { s, ctx, arvore, a: arvore.arvore, jogador, monstro, eventos, avancar, provocar, golpes, atingidos };

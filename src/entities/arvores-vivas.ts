@@ -60,7 +60,8 @@ function provocar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Ar
   const r = ctx.balance.ia.arvores;
   if (a.tipo === 'fujona') {
     // O susto fixa a direção do disparo. Quem acertou não guia a fuga andando atrás dela.
-    let dx = e.px - agressor.px, dy = e.py - agressor.py;
+    let dx = e.px - agressor.px;
+    const dy = e.py - agressor.py;
     if (!dx && !dy) dx = 1;
     const escala = ESCALA_RUMO / Math.hypot(dx, dy);
     definirDirecao(e, 'parado', Math.round(escala * dx), Math.round(escala * dy));
@@ -92,10 +93,16 @@ function escolherAlvo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a
 
 function perseguir(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: ArvoreViva, saida: EventoSimulacao[]): void {
   if (e.acao) return;
-  if (a.revidou || estado.tick >= a.proximoTick) return reposicionar(estado, ctx, e, a);
+  if (a.revidou || estado.tick >= a.proximoTick) {
+    reposicionar(estado, ctx, e, a);
+    return;
+  }
   if (estado.tick < (a.reavaliarTick ?? 0)) return;
   const alvo = escolherAlvo(estado, ctx, e, a);
-  if (!alvo) return reposicionar(estado, ctx, e, a);
+  if (!alvo) {
+    reposicionar(estado, ctx, e, a);
+    return;
+  }
   const ia = ctx.balance.ia;
   a.alvoId = alvo.id;
   a.reavaliarTick = estado.tick + ticksDe(ia.arvores.reavaliarMs);
@@ -130,7 +137,9 @@ export function pensarArvore(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
     if (agressor) provocar(estado, ctx, e, a, agressor);
   }
   switch (a.modo) {
-    case 'perseguindo': return perseguir(estado, ctx, e, a, saida);
+    case 'perseguindo':
+      perseguir(estado, ctx, e, a, saida);
+      return;
     case 'dormindo':
       if (estado.tick >= a.proximoTick) reposicionar(estado, ctx, e, a);
       return;

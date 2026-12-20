@@ -702,15 +702,9 @@ export interface CategoriaSpawner {
   max: number;
   chance: number;
 }
-
 /** Números da IA (§2.6). */
 export interface RegrasIa {
-  /** 20/12/2026. Deslocamentos curtos e esporádicos, sem uma rota fixa de patrulha. */
-  arvores: {
-    repousoMinMs: number; repousoMaxMs: number; passoMin: number; passoMax: number; caminhadaMs: number;
-    fugaMs: number; perseguicaoMs: number; reavaliarMs: number;
-    velocidade: { dormindo: number; andando: number; perseguindo: number; fugindo: number };
-  };
+  arvores: typeof balanceJson.ia.arvores;
   /** Marco 18: quem leva golpe persegue o agressor na hora (e troca para o último que bateu). */
   revide: boolean;
   /** Ajuste de 15/10/2026 (D-060): quanto o alvo pode ficar fora da zona durante o "?" antes do inimigo desistir. */
