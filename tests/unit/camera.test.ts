@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { Container } from 'pixi.js';
+import { Camera } from '../../src/render/camera';
+import { centroNoChao } from '../../src/render/cena3d/escala';
+import { criarProjecao } from '../../src/render/projecao';
 import {
   aproximar,
   CELULA_PX,
@@ -70,5 +74,96 @@ describe('suavização', () => {
     expect(aproximar(0, 100, 600, 0.1)).toBe(60);
     expect(aproximar(0, 100, 600, 1)).toBe(100);
     expect(aproximar(100, 0, 600, 0.1)).toBe(40);
+  });
+});
+
+describe('enquadramento no celular', () => {
+  const jogador = { x: 70, y: 70 };
+  const vista = { largura: 844, altura: 390 };
+
+  it('mantém o meio do corpo abaixo do centro ao andar, girar e mudar o zoom, com mira na mesma célula', () => {
+    const cam = new Camera(criarProjecao('iso', 140, 140, () => 12), 'centralizada', true);
+    const p = { x: 70.25, y: 69.75 };
+    for (const [largura, altura] of [[844, 390], [390, 844], [568, 320], [1280, 720]] as const) {
+      cam.definirVista({ largura, altura });
+      cam.centralizar(jogador);
+      for (const zoom of [0.375, 1, 1.75, 3]) {
+        cam.zoomEm(zoom, 250, 180);
+        cam.atualizar(1 / 60, p, 3);
+        const pes = cam.paraTela(p.x, p.y);
+        expect(pes.x).toBeCloseTo(largura / 2);
+        expect(pes.y - CELULA_PX * zoom / 2).toBeCloseTo(altura * 0.55);
+        expect(cam.celulaSob(pes.x, pes.y)).toEqual(jogador);
+        expect(cam.pontoSob(pes.x, pes.y)).toEqual(p);
+      }
+    }
+  });
+
+  it('usa o centro da área segura independentemente do lado do recorte', () => {
+    const cam = new Camera(criarProjecao('iso', 140, 140), 'centralizada', true);
+    for (const esq of [0, 40]) {
+      cam.definirVista({ largura: 900, altura: 420, seguro: { esq, dir: 40 - esq, topo: 12, base: 28 } });
+      cam.centralizar(jogador);
+      const pes = cam.paraTela(jogador.x, jogador.y);
+      expect(pes.x).toBeCloseTo(esq + 430);
+      expect(pes.y).toBeCloseTo(12 + 380 * 0.55 + CELULA_PX / 2);
+      expect(cam.celulaSob(pes.x, pes.y)).toEqual(jogador);
+    }
+  });
+
+  it('o chão da cena 3D coincide com os pés na tela do Pixi, com arredondamento de até meio pixel', () => {
+    const proj = criarProjecao('iso', 140, 140);
+    const cam = new Camera(proj, 'centralizada', true);
+    cam.definirVista(vista);
+    cam.centralizar(jogador);
+    const mundo = new Container();
+    cam.aplicar(mundo);
+    const c = centroNoChao(mundo.scale.x, mundo.x, mundo.y, vista.largura, vista.altura, proj.matriz.tx);
+    const centro = proj.projetar(c.x * CELULA_PX, c.y * CELULA_PX);
+    const pes = proj.projetar((jogador.x + 0.5) * CELULA_PX, (jogador.y + 0.5) * CELULA_PX);
+    const tela = cam.paraTela(jogador.x, jogador.y);
+    expect(Math.abs(vista.largura / 2 + pes.x - centro.x - tela.x)).toBeLessThanOrEqual(0.50001);
+    expect(Math.abs(vista.altura / 2 + pes.y - centro.y - tela.y)).toBeLessThanOrEqual(0.50001);
+    mundo.destroy();
+  });
+
+  it('o duplo toque recupera o enquadramento de entrada sem prender a câmera ao próximo passo', () => {
+    const cam = new Camera(criarProjecao('iso', 140, 140), 'janela', true);
+    cam.definirVista(vista);
+    cam.centralizar(jogador);
+    const inicial = cam.paraTela(jogador.x, jogador.y);
+    expect(inicial.y).toBeCloseTo(238.5);
+    cam.arrastar(90, 80);
+    expect(cam.estaSolta).toBe(true);
+    cam.recentralizar();
+    cam.atualizar(1, jogador, 3);
+    expect(cam.estaSolta).toBe(false);
+    expect(cam.paraTela(jogador.x, jogador.y)).toEqual(inicial);
+    const proximo = { x: jogador.x + 1, y: jogador.y };
+    cam.seguirCelula(proximo);
+    cam.atualizar(1, proximo, 3);
+    expect(cam.paraTela(jogador.x, jogador.y)).toEqual(inicial);
+  });
+
+  it('respeita a margem inferior mesmo no zoom máximo e os limites da fase', () => {
+    const proj = criarProjecao('iso', 140, 140);
+    const cam = new Camera(proj, 'janela', true);
+    cam.definirVista(vista);
+    cam.zoom = 3;
+    cam.centralizar(jogador);
+    expect(cam.paraTela(jogador.x, jogador.y).y).toBeCloseTo(vista.altura * 0.7);
+    cam.centralizar({ x: 0, y: 0 });
+    expect(cam.y).toBe(0);
+    cam.centralizar({ x: 139, y: 139 });
+    expect(cam.y).toBeCloseTo(proj.altura - vista.altura / cam.zoom);
+  });
+
+  it('mantém o centro geométrico no computador e nos painéis da party', () => {
+    for (const toque of [false, true]) {
+      const cam = new Camera(criarProjecao('iso', 140, 140), 'centralizada', toque);
+      cam.definirVista(vista);
+      cam.centralizar(jogador, toque ? 'grupo' : 'jogador');
+      expect(cam.paraTela(jogador.x, jogador.y)).toEqual({ x: 422, y: 195 });
+    }
   });
 });

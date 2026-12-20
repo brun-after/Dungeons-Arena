@@ -10,9 +10,11 @@ export const MARGEM_TOQUE = 0.3;
 export const HISTERESE_CELULA = 0.25;
 
 export interface Vista {
-  /** Tamanho útil em px de tela (no toque, sem a faixa de controles). */
+  /** Tamanho do palco ou painel em px de tela. */
   largura: number;
   altura: number;
+  /** Recortes e barras do sistema que invadem o palco (px CSS). */
+  seguro?: { esq: number; dir: number; topo: number; base: number };
 }
 
 export interface PosicaoCamera {

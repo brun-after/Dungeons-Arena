@@ -15,6 +15,7 @@ import { alvoDeInteracao, podeConverterArmadilha, recargaLojaRestante } from '..
 import { acabouDeSoltar } from '../world/objetos';
 import { destinoDaPorta, esperaNaPorta, naSaidaAberta } from '../world/portas';
 import { textoDoChefe } from './chefe-da-fase';
+import { icone } from './icones';
 
 const INTERVALO_MS = 200;
 
@@ -23,7 +24,8 @@ export interface Prompt {
   atualizar: (estado: EstadoJogo, agoraMs: number) => void;
 }
 
-export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: boolean, letraInteragir: () => string = () => 'E'): Prompt {
+export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: boolean, letraInteragir: () => string,
+  acoes: { estado: () => EstadoJogo; interagir: () => void }): Prompt {
   const el = document.createElement('div');
   el.className = 'prompt-interacao';
   el.setAttribute('role', 'status');
@@ -84,7 +86,16 @@ export function criarPrompt(ctx: ContextoSimulacao, idLocal: string, toque: bool
       el.dataset.texto = novo;
       // Marco 53 (22/11/2026, D-203): a tecla vira um selo destacado à esquerda do pergaminho (antes, só texto).
       const k = tecla();
-      if (novo.startsWith(`${k}: `)) {
+      if (toque && (novo.startsWith(`${k}: `) || novo.startsWith(`${k} · `))) {
+        // A mesma ação do botão da mão. Avisos sem ação deixam o toque passar para o mapa.
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.append(icone('interagir'), novo.slice(k.length + 2).trim());
+        botao.addEventListener('click', () => {
+          if (texto(acoes.estado()) === novo) acoes.interagir();
+        });
+        el.replaceChildren(botao);
+      } else if (novo.startsWith(`${k}: `)) {
         const selo = document.createElement('kbd');
         selo.className = 'tecla-prompt';
         selo.textContent = k;

@@ -31,6 +31,9 @@ const OLHAR_ZONA_MORTA = 0.2;
 const OLHAR_FRACAO = 0.22;
 const OLHAR_SUAVIDADE = 3;
 
+/** Posição do meio do corpo na porção útil da tela, abaixo do cabeçalho. */
+const CENTRO_VERTICAL_TOQUE = 0.55;
+
 /** Depois de mexer na câmera à mão, o "enquadrar dois" espera 4 s (§2.4). */
 export const JANELA_MANUAL_MS = 4000;
 
@@ -82,7 +85,12 @@ export class Camera {
   }
 
   definirVista(vista: Vista): void {
-    this.vista = { largura: Math.max(1, vista.largura), altura: Math.max(1, vista.altura) };
+    this.vista = { ...vista, largura: Math.max(1, vista.largura), altura: Math.max(1, vista.altura) };
+    const s = vista.seguro;
+    const esquerda = s?.esq ?? 0;
+    const topo = s?.topo ?? 0;
+    this.centroToqueX = esquerda + Math.max(1, vista.largura - esquerda - (s?.dir ?? 0)) / 2;
+    this.centroToqueY = topo + Math.max(1, vista.altura - topo - (s?.base ?? 0)) * CENTRO_VERTICAL_TOQUE;
     this.x = this.limitarX(this.x);
     this.y = this.limitarY(this.y);
     this.alvoX = this.limitarX(this.alvoX);
@@ -115,12 +123,23 @@ export class Camera {
     return this.projecao.projetar(c.x, c.y);
   }
 
-  private origemPara(cx: number, cy: number, alturaPx = 0): { x: number; y: number } {
+  private centroToqueX = 0.5;
+  private centroToqueY = CENTRO_VERTICAL_TOQUE;
+
+  private origemPara(cx: number, cy: number, alturaPx = 0, foco: 'jogador' | 'grupo' = 'jogador'): { x: number; y: number } {
     const c = this.centro(cx, cy);
-    return { x: this.limitarX(c.x - this.larguraVistaMundo / 2), y: this.limitarY(c.y - alturaPx - this.alturaVistaMundo / 2) };
+    let x = this.larguraVistaMundo / 2;
+    let y = this.alturaVistaMundo / 2;
+    if (this.toque && this.projecao.visao === 'iso' && foco === 'jogador') {
+      // A célula marca os pés. Enquadra o meio do corpo (meia célula acima) um pouco abaixo do centro.
+      x = this.centroToqueX / this.zoom;
+      y = this.centroToqueY / this.zoom + CELULA_PX / 2;
+      // Em janela o próximo passo não deve puxar a câmera de volta ao sair do arrasto.
+      if (this.modo === 'janela') y = Math.min(y, this.alturaVistaMundo * (1 - MARGEM_TOQUE));
+    }
+    return { x: this.limitarX(c.x - x), y: this.limitarY(c.y - alturaPx - y) };
   }
 
-  /** Centraliza imediatamente numa célula (entrada na fase). */
   /** Marco 41 (14/11/2026, D-169): onde a célula fica em relação ao centro da vista (px do mundo). */
   desvio(c: Celula): { x: number; y: number } {
     const k = this.centro(c.x, c.y);
@@ -138,8 +157,9 @@ export class Camera {
     this.y = this.limitarY(k.y - d.y - this.alturaVistaMundo / 2);
   }
 
-  centralizar(c: Celula): void {
-    const o = this.origemPara(c.x, c.y);
+  /** Na entrada da fase enquadra o jogador. Os painéis da party usam o centro geométrico de cada grupo. */
+  centralizar(c: Celula, foco: 'jogador' | 'grupo' = 'jogador'): void {
+    const o = this.origemPara(c.x, c.y, 0, foco);
     this.x = this.alvoX = o.x;
     this.y = this.alvoY = o.y;
     this.ultimaCelula = { x: c.x, y: c.y };

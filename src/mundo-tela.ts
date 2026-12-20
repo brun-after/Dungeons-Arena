@@ -26,7 +26,7 @@ import { conectarMundo, personagensDoMundo, excluirPersonagemDoMundo, type Pedid
 import { dialogo, paragrafo } from './ui/mundo-dialogos';
 import { acampamentosCurto, blocoDeAcampamentos, escolhaDeNascimento } from './ui/acampamentos-selecao';
 import { criarEntradaDaCena } from './ui/entrada-da-cena';
-import { mostrarAviso } from './ui/aviso';
+import { faixaDeJogo, mostrarAviso } from './ui/aviso';
 import { criarAcampamentosELoot } from './ui/mundo-acampamentos-loot';
 import { montarCena, type Cena } from './ui/cena';
 import { criarPaineisDaEconomia } from './ui/mundo-economia';
@@ -527,7 +527,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
       enviarAcao({ a: 'vinculos', op: 'consultar' });
       faixa.mostrar(a);
       anuncioChefe.chegou();
-      if (a.pvp) avisar(t('mundo.perigo.perigoso'), 6000);
+      if (a.pvp && !document.body.classList.contains('toque')) avisar(t('mundo.perigo.perigoso'), 6000);
     } else if (a.tipo === 'destinosRetorno') {
       abrirRetorno(a, reino, destino => { eu.viajar(destino, 'pergaminho'); });
     } else if (a.tipo === 'portais') {
@@ -652,7 +652,13 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   ligarDesempenhoNoMundo({ painel: c.desempenho, herdado: troca?.desempenho, rede, regioes: noAtlas, lugar: lugarAgora, nomeDoLugar });
   extras.ligar(c, () => eu.previsto ?? vazio, idLocal);
   const guia = criarGuiaMundo(orientacao, etapaDe, idLocal, () => ultimoLugar?.descobertas ?? []);
-  camada.querySelector('.camada-ui')?.append(faixa.elemento, anuncioChefe.elemento, relogio.elemento, social.elemento, guia.elemento);
+  const ui = camada.querySelector<HTMLElement>('.camada-ui') ?? camada;
+  faixaDeJogo(ui).append(faixa.elemento, anuncioChefe.elemento, guia.elemento);
+  const atalhos = ui.querySelector('.atalhos-topo');
+  if (atalhos) {
+    atalhos.querySelector('.acoes-cabecalho')?.after(relogio.elemento);
+    ui.querySelector('.titulo-cabecalho')?.append(social.elemento);
+  } else ui.append(relogio.elemento, social.elemento);
   // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
   const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
   const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({

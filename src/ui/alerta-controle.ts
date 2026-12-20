@@ -10,6 +10,7 @@ import type { Entidade } from '../entities/entidade';
 import { t } from '../i18n';
 import { nomeDoEfeito } from './descrever';
 import { icone } from './icones';
+import { faixaDeJogo } from './aviso';
 
 export class AlertaDeControle {
   readonly elemento = document.createElement('div');
@@ -30,7 +31,8 @@ export class AlertaDeControle {
     this.elemento.append(this.simbolo, textos);
     this.borda.className = 'borda-controle';
     this.borda.hidden = true;
-    raiz.append(this.borda, this.elemento);
+    raiz.append(this.borda);
+    faixaDeJogo(raiz).append(this.elemento);
   }
 
   atualizar(jogador: Entidade, tick: number): void {

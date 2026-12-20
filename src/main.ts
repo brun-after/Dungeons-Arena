@@ -21,6 +21,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { iniciarJogo } from './jogo';
 import './ui/portal.css';
 import './ui/tema-mundo.css';
+import './ui/hud-toque.css';
 import { ehAppNativo, ligarAppNativo } from './plataforma/nativo';
 import { lerPreferencias, prepararPreferencias } from './plataforma/preferencias';
 import { mostrarMenu } from './ui/menu';

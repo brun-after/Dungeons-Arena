@@ -16,6 +16,7 @@ import type { EstadoJogo } from '../core/estado';
 import { criarPainelEstatisticas, estatisticasDoJogador } from './estatisticas';
 import { xpParaProximo } from '../progression/nivel';
 import { AlertaDeControle } from './alerta-controle';
+import { faixaDeJogo } from './aviso';
 
 /** Marco 53 (D-203): os destaques no canto do registro (quantos e por quanto tempo). */
 const MAX_DESTAQUES = 4;
@@ -158,7 +159,8 @@ export class Hud {
 
     this.estatisticas.elemento.hidden = true;
     if (this.semRegistro) this.botaoLog.hidden = true;
-    raiz.append(this.log, this.destaques, this.morte, this.estatisticas.elemento);
+    raiz.append(this.log, this.morte, this.estatisticas.elemento);
+    faixaDeJogo(raiz).append(this.destaques);
     this.controle = new AlertaDeControle(raiz);
   }
   /** Marco 16: desmonta o que prende a página (o ouvinte de teclado dos chips de efeito). */

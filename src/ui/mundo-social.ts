@@ -15,6 +15,7 @@ import { CANAIS_DO_CHAT, type AcaoDoMundo, type CanalDoChat } from '../mundo/aco
 import type { AvisoDoMundo } from '../mundo/avisos';
 import { lerLugar } from '../mundo/lugares';
 import type { Reino } from '../mundo/reino';
+import { criarConviteHud } from './convite-hud';
 import { criarJanelaTroca } from './janela-troca';
 import { botao, linhaDeAcoes, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
 import { criarContatos } from './contatos-mundo';
@@ -278,15 +279,23 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
 
   // O convite de grupo.
   const pConvite = painel(t('mundo.grupo.conviteTitulo'));
+  const conviteGrupo = criarConviteHud(el);
   const convite = (a: Aviso<'convite'>) => {
+    const aceitar = (fechar: () => void) => {
+      o.enviar({ a: 'grupo', op: 'aceitar', grupo: a.grupo });
+      fechar();
+    };
+    if (conviteGrupo.mostrar({
+      texto: a.de + ' · ' + t('mundo.grupo.conviteTitulo'),
+      rotulo: t('mundo.grupo.aceitar'),
+      aceitar,
+      duracaoMs: regras.grupo.conviteS * 1000,
+    })) return;
     pConvite.mostrar((corpo, fechar) => {
       corpo.append(paragrafo(t('mundo.grupo.convite', { de: a.de })));
       corpo.append(
         linhaDeAcoes(
-          botao(t('mundo.grupo.aceitar'), () => {
-            o.enviar({ a: 'grupo', op: 'aceitar', grupo: a.grupo });
-            fechar();
-          }),
+          botao(t('mundo.grupo.aceitar'), () => { aceitar(fechar); }),
           botao(t('mundo.grupo.ignorar'), fechar),
         ),
       );
@@ -294,7 +303,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
   };
 
   // A troca (D-205: a janela própria, em janela-troca.ts, com a cobrança e o chat da troca).
-  const janelaTroca = criarJanelaTroca({ ctx: o.ctx, eu, enviar: o.enviar, avisar: o.avisar, silenciados, gravarSilenciados: () => { gravarSilenciados(silenciados); } });
+  const janelaTroca = criarJanelaTroca({ origem: el, ctx: o.ctx, eu, enviar: o.enviar, avisar: o.avisar, silenciados, gravarSilenciados: () => { gravarSilenciados(silenciados); } });
   function proporTroca(): void {
     const estado = o.estado();
     const meu = eu();
@@ -326,6 +335,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     },
     chat,
     grupo: (a) => {
+      if (a.id && !meuGrupo.id) conviteGrupo.fechar();
       const mudou = meuGrupo.id !== a.id || meuGrupo.codigo !== a.codigo || meuGrupo.membros.length !== a.membros.length;
       meuGrupo = a;
       if (mudou) { el.querySelector('.menu-chat')?.remove(); desenharGrupo(); contatos.desenhar(); }
