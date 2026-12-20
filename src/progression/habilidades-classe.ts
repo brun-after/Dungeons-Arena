@@ -132,7 +132,8 @@ function completarSkillsDeClasse(ctx: Ctx, bolsa: Bolsa): void {
 }
 
 /** Por que a tecla não aceita a skill (null = aceita): 1–2 só de classe, 3–6 só ativas gerais (ou fusões). */
-export function teclaRecusa(ctx: Ctx, bolsa: Pick<Bolsa, 'classeId'>, slot: number, id: string): 'tecla_invalida' | 'tecla_errada' | 'passiva' | null {
+export function teclaRecusa(ctx: Ctx, bolsa: Pick<Bolsa, 'classeId' | 'feridas'>, slot: number, id: string): 'tecla_invalida' | 'tecla_errada' | 'passiva' | 'habilidade_ferida' | null {
+  if (bolsa.feridas?.[id]) return 'habilidade_ferida';
   if (!Number.isInteger(slot) || slot < 0 || slot >= SLOTS_BARRA) return 'tecla_invalida';
   if (definicaoDe(ctx, id)?.base.passiva) return 'passiva';
   // Marco 40 (13/11/2026, D-165): a skill fixa da classe só fica na tecla 1, e a tecla 1 só aceita ela.
@@ -177,7 +178,7 @@ export function sincronizarRanksDeClasse(e: Entidade, ctx: Ctx, tick: number, sa
 
 /** Põe a skill na primeira tecla livre do tipo dela (1–2 de classe, 3–6 gerais); passivas não vão para a barra. */
 export function ocuparTeclaLivre(ctx: Ctx, bolsa: Bolsa, id: string): void {
-  if (definicaoDe(ctx, id)?.base.passiva || bolsa.barra.includes(id)) return;
+  if (bolsa.feridas?.[id] || definicaoDe(ctx, id)?.base.passiva || bolsa.barra.includes(id)) return;
   const deClasse = ehDaClasse(ctx, bolsa, id);
   for (let slot = deClasse ? 0 : SLOTS_CLASSE; slot < (deClasse ? SLOTS_CLASSE : SLOTS_BARRA); slot++) {
     if (bolsa.barra[slot] === null || bolsa.barra[slot] === undefined) {

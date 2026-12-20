@@ -21,7 +21,7 @@ export function botaoDoMago(estado: EstadoJogo, j: Entidade, h: Habilidade): Par
     const fim = preparo ? c.disparo : c.ateTick;
     const dica = c.manual ? 'Clique ou toque nos inimigos na ordem de ataque.' :
       preparo ? 'Toque de novo para escolher os alvos.' : 'A lança persegue alvos diferentes.';
-    return { ligada: true, semMana: false, recarga: 0, cargas: c.limite - c.visitados.length,
+    return { ligada: true, semMana: false, mana: 0, economia: 0, maximo: false, recarga: 0, cargas: c.limite - c.visitados.length,
       duracao: (fim - tick) / (fim - (preparo ? c.inicio : c.disparo)), dica,
       guia: guia + ' ' + String(Math.ceil(msDe(fim - tick) / 1000)) + 's' };
   }

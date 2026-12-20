@@ -126,7 +126,7 @@ export class BotDeDuelo {
         if (eu.flechasProntas && (eu.flechasProntas.some(f => f.id === id) ||
           (eu.acao && !modificadorDoArqueiro(eu, id)))) continue;
         const h = habilidadeDoAtor(ctx, eu, id);
-        if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < h.custoRecurso) continue;
+        if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < custoDaHabilidade(ctx, eu, h).custoMana) continue;
         // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).
         const animal = ctx.conteudo.druida.porSkill.get(h.id);
         if (animal && (eu.formaCorpo === animal || eu.formaDoador === animal)) {
@@ -211,7 +211,21 @@ export class BotDeDuelo {
       const h = habilidadeDoAtor(ctx, eu, id);
       return h?.formulaDano ? resistenciaPct(ctx, alvo, h.elemento) : 0;
     };
-    const barra = alvo.afinidade ? [...eu.habilidades].sort((a, b) => resistencia(a) - resistencia(b)) : eu.habilidades;
+    let barra = alvo.afinidade ? [...eu.habilidades].sort((a, b) => resistencia(a) - resistencia(b)) : eu.habilidades;
+    // Com pouca mana, desempata ataques prontos pelo preço visível na barra.
+    // Mantém as prioridades de fraqueza elemental, cura e suporte.
+    if (eu.bolsa && !alvo.afinidade && eu.mana > 0 && eu.mana <= eu.manaMax / 2) {
+      const ataques = barra.flatMap((id, posicao) => {
+        if (recargaRestante(estado, eu.id, id)) return [];
+        const h = habilidadeDoAtor(ctx, eu, id, estado.tick);
+        return h?.formulaDano ? [{ id, posicao, custo: custoDaHabilidade(ctx, eu, h).custoMana }] : [];
+      });
+      if (ataques.length > 1) {
+        const ordem = [...ataques].sort((a, b) => a.custo - b.custo);
+        barra = [...barra];
+        ataques.forEach(({ posicao, id }, i) => { barra[posicao] = ordem[i]?.id ?? id; });
+      }
+    }
     if (eu.hp > eu.hpMax / 2) return barra;
     const drena = (id: string) => !!habilidadeDoAtor(ctx, eu, id)?.efeitos.some((ef) => ef.tipo === 'drenar_invocacao') && !dizimoErgue(estado, ctx, eu);
     return [...barra.filter(drena), ...barra.filter((id) => !drena(id))];

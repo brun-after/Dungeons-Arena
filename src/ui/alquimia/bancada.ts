@@ -69,7 +69,7 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   const grimorio = el('section', 'grimorio-alquimia');
   grimorio.append(el('h4', 'subtitulo-modal', t('alquimia.grimorio')));
   const orbes = el('div', 'orbes-alquimia');
-  const fundiveis = bolsa.conhecidas.filter((c) => fundivel(ctx, c.id));
+  const fundiveis = bolsa.conhecidas.filter((c) => !bolsa.feridas?.[c.id] && fundivel(ctx, c.id));
   for (const c of fundiveis) {
     const h = resolverHabilidade(ctx, c.id);
     if (!h) continue;
@@ -187,8 +187,11 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
   if (pode) {
     const pct = chanceDeFusao(bolsa, pedido.partes, j.atributos.inteligencia);
     acoes.append(el('span', 'detalhe-item', t('alquimia.chance', { pct: Math.floor(pct * 10) / 10 })));
+    if (podeTransmutar) {
+      acoes.append(el('span', 'detalhe-item', 'No sucesso, as habilidades, as runas e o material são consumidos.'));
+      if (pct < 100) acoes.append(el('strong', 'aviso-ferida', t('alquimia.risco')));
+    }
   }
-  if (pode && podeTransmutar) acoes.append(el('span','detalhe-item','A tentativa consome as magias e runas mesmo se falhar.'));
   acoes.append(transmutar);
   roda.append(acoes);
 

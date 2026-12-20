@@ -24,6 +24,9 @@ export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilida
     perfilDanoPct: perfilPara(ctx, j, h).danoPct,
   });
   const f = formulaDe(h.id);
+  if (j.bolsa?.barra.includes(h.id) && h.custoRecurso > 0) {
+    linhas.push('Variedade · Cada outra habilidade diferente usada em 12 s enquanto esta estiver pronta reduz o custo restante em 10%. Com duas outras e 8 s de espera, poupe pelo menos 1 de mana. Recarga do desconto de 30 s.');
+  }
   if (f) linhas.push(...usosDoFrasco(ctx, f, j));
   if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
   return linhas;

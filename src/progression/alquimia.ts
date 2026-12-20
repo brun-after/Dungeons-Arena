@@ -12,6 +12,7 @@ import type { EventoSimulacao, MotivoHabilidade } from '../core/eventos-simulaca
 import type { Bolsa, Entidade } from '../entities/entidade';
 import type { EstadoJogo } from '../core/estado';
 import { emCombate } from './buffs';
+import { ferir, ticksDeFerida } from './feridas';
 import { recalcularFicha } from './derivados';
 import { ehDeAlgumaClasse } from './habilidades-classe';
 import { ticksDeEstudo } from './habilidades-personagem';
@@ -74,6 +75,7 @@ export function montarFusao(ctx: Ctx, bolsa: Bolsa, pedido: PedidoDeFusao): Mont
   const ids = pedido.partes;
   if (ids.length === 0 || (ids.length === 1 && pedido.material === null) || ids.length > 3 || new Set(ids).size !== ids.length) return 'fusao_partes';
   for (const id of ids) {
+    if (bolsa.feridas?.[id]) return 'habilidade_ferida';
     const c = bolsa.conhecidas.find((k) => k.id === id);
     if (!c || !fundivel(ctx, id)) return 'fusao_partes';
   }
@@ -106,6 +108,7 @@ export function montarFusao(ctx: Ctx, bolsa: Bolsa, pedido: PedidoDeFusao): Mont
   if (!definicaoDe(ctx, id)) return 'fusao_partes';
   // D-198: a mesma fórmula pode ser refeita (para tentar um nível melhor); o nível 1 já é o teto.
   const existente = bolsa.conhecidas.some((c) => c.id === id) ? id : mesmaFormulaConhecida(bolsa, id);
+  if (existente && bolsa.feridas?.[existente]) return 'habilidade_ferida';
   if (existente !== null && raridadeDaFusao(existente) === 1) return 'fusao_maxima';
   if (bolsa.estudo?.id === id) return 'fusao_partes';
   const ranks = ids.map((p) => bolsa.conhecidas.find((c) => c.id === p)?.rank ?? 1);
@@ -135,13 +138,18 @@ export function fundir(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, 
   if (typeof m === 'string') return recusar(m);
   const chance = chanceDeFusao(bolsa, pedido.partes, e.atributos.inteligencia);
   const sucesso = chance >= 100 || aleatorio(estado.rng) * 100 < chance;
-  // As partes saem do personagem (das conhecidas, da barra e da compreensão), mas ficam liberadas para aprender de novo.
+  // Só o sucesso consome as partes. Na falha conservam rank, caminhos e raridade.
   for (const p of pedido.partes) {
-    if ((!sucesso || !ehFusao(p)) && !(bolsa.liberadas ?? []).includes(p)) (bolsa.liberadas ??= []).push(p);
+    if (!sucesso) {
+      ferir(bolsa, p, ticksDeFerida(ctx));
+      continue;
+    }
+    if (bolsa.creditoMana) Reflect.deleteProperty(bolsa.creditoMana, p);
     // D-198: a vez que a skill foi consumida (reaprendê-la sai de graça e com a compreensão adiantada).
-    if (!sucesso || !ehFusao(p)) {
+    if (!ehFusao(p)) {
+      if (!(bolsa.liberadas ?? []).includes(p)) (bolsa.liberadas ??= []).push(p);
       const consumidas = (bolsa.consumidas ??= {});
-      consumidas[p] = sucesso ? (consumidas[p] ?? 0) + 1 : 0;
+      consumidas[p] = (consumidas[p] ?? 0) + 1;
     }
     bolsa.conhecidas = bolsa.conhecidas.filter((c) => c.id !== p);
     bolsa.barra = bolsa.barra.map((b) => (b === p ? null : b));

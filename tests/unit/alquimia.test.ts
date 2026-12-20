@@ -15,7 +15,9 @@ import type { Entidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { chanceDeFusao, compreensaoDe, fundir, montarFusao } from '../../src/progression/alquimia';
 import { compreenderPorUso } from '../../src/progression/compreensao';
-import { equiparHabilidade, subirRank, avancarEstudos } from '../../src/progression/habilidades-personagem';
+import { equiparHabilidade, avancarEstudos } from '../../src/progression/habilidades-personagem';
+import { ticksDeFerida } from '../../src/progression/feridas';
+import { ticksDe } from '../../src/core/tempo';
 import { semSkillsDoLegado } from '../../src/save/migracao-40';
 import { CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -143,8 +145,13 @@ describe('a transmutação (D-196)', () => {
     expect(chanceDeFusao(c.b, ids, 0)).toBe(100);
   });
 
-  it('na falha preserva a pilha de material e permite reaprender com compreensão zero', () => {
-    const c = mago({ projetil_fogo: 2 }, 20);
+  it('na falha preserva material e rank, gasta a runa e exige dois dias de recuperação online', () => {
+    const c = mago({});
+    c.j.nivel = 50;
+    const fogo = obter(c.b.conhecidas.find(k => k.id === 'projetil_fogo'));
+    fogo.rank = 3;
+    fogo.caminhos = ['eficiente'];
+    c.b.compreensao = { projetil_fogo: 20 };
     c.b.pontosHabilidade = 0;
     c.b.consumidas = { projetil_fogo: 4 };
     c.b.barra[2] = 'projetil_fogo';
@@ -157,13 +164,33 @@ describe('a transmutação (D-196)', () => {
     expect(c.saida.some((e) => e.t === 'fusaoFalhou')).toBe(true);
     expect(c.b.estudo).toBeFalsy();
     expect(c.b.barra).not.toContain('projetil_fogo');
-    expect(c.b.conhecidas.some((k) => k.id === 'projetil_fogo')).toBe(false);
+    expect(c.b.conhecidas).toContainEqual({ id: 'projetil_fogo', rank: 3, caminhos: ['eficiente'] });
     expect(c.b.mochila).toContain(material);
     expect(material.qtd).toBe(3);
     expect(c.b.mochila.some((i) => i.invId === 'r')).toBe(false);
-    c.j.nivel = 50;
-    expect(subirRank(c.j, ctx, 'projetil_fogo', undefined, 0, c.saida)).toBe(true);
+    const total = ticksDeFerida(ctx);
+    expect(total).toBe(ticksDe(80 * 60_000));
+    expect(c.b.feridas?.projetil_fogo).toBe(total);
+    expect(equiparHabilidade(c.j, ctx, 'projetil_fogo', 2, 0, c.saida)).toBe(false);
+    expect(montarFusao(ctx, c.b, { partes: ['projetil_fogo'], runas: [], material: 'm' })).toBe('habilidade_ferida');
     expect(compreensaoDe(c.b, 'projetil_fogo')).toBe(0);
+    c.j.desconectada = true;
+    avancarEstudos(c.estado, ctx, c.saida);
+    expect(c.b.feridas?.projetil_fogo).toBe(total);
+    delete c.j.desconectada;
+    avancarEstudos(c.estado, ctx, c.saida);
+    const volta = obter(conferirPersonagem(pedidoDoPersonagem(c.j), ctx, 'p1', 'dono', 950_000)).entidade;
+    const bolsa = obter(volta.bolsa);
+    expect(bolsa.conhecidas).toContainEqual({ id: 'projetil_fogo', rank: 3, caminhos: ['eficiente'] });
+    expect(bolsa.feridas?.projetil_fogo).toBe(total - 1);
+    c.estado.entidades = [volta];
+    obter(bolsa.feridas).projetil_fogo = 1;
+    avancarEstudos(c.estado, ctx, c.saida);
+    expect(bolsa.feridas).toBeUndefined();
+    expect(bolsa.barra).not.toContain('projetil_fogo');
+    expect(equiparHabilidade(volta, ctx, 'projetil_fogo', 2, 0, c.saida)).toBe(true);
+    expect(compreensaoDe(bolsa, 'projetil_fogo')).toBe(0);
+    expect(bolsa.estudo).toBeFalsy();
   });
 
   it('uma skill com compreensão parcial pode receber o efeito do material', () => {

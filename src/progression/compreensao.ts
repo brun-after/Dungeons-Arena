@@ -30,7 +30,7 @@ export function compreenderPorUso(ctx: ContextoSimulacao, ator: Entidade, hab: H
 
 function somarCompreensao(ctx: ContextoSimulacao, atacante: Entidade, hab: Habilidade): void {
   const bolsa = atacante.bolsa;
-  if (!bolsa) return;
+  if (!bolsa || bolsa.feridas?.[hab.id]) return;
   const r = ctx.balance.alquimia.compreensao;
   const atual = bolsa.compreensao?.[hab.id] ?? 0;
   if (atual >= 100 || !bolsa.conhecidas.some((c) => c.id === hab.id) || !fundivel(ctx, hab.id)) return;
@@ -40,7 +40,7 @@ function somarCompreensao(ctx: ContextoSimulacao, atacante: Entidade, hab: Habil
 /** A essência da família acelera a compreensão (uma vez por skill): devolve o novo valor, ou null quando não serve. */
 export function acelerarCompreensao(ctx: Pick<ContextoSimulacao, 'balance'>, e: Entidade, id: string): number | null {
   const bolsa = e.bolsa;
-  if (!bolsa || !bolsa.conhecidas.some((c) => c.id === id) || bolsa.compreensaoAcelerada?.includes(id)) return null;
+  if (!bolsa || bolsa.feridas?.[id] || !bolsa.conhecidas.some((c) => c.id === id) || bolsa.compreensaoAcelerada?.includes(id)) return null;
   const atual = bolsa.compreensao?.[id] ?? 0;
   if (atual >= 100) return null;
   const novo = Math.min(100, atual + ctx.balance.alquimia.compreensao.essenciaPct);

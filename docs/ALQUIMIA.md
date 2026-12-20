@@ -56,10 +56,28 @@ experimentadas no navegador ficam locais.
 3. **Transmutar.** A bancada mostra a chance de sucesso. A base é a média da compreensão das habilidades selecionadas.
    A Inteligência cobre uma fração do que falta, igual a `INT / (50 + INT)`. Com média de 100%, o sucesso é garantido.
    No sucesso, a mistura consome os ingredientes e começa o estudo no rank médio das habilidades, arredondado para baixo.
-   Na falha, o material fica na mochila. As runas são gastas e as skills precisam ser reaprendidas com compreensão zero.
+   Na falha, o material fica na mochila e as runas são gastas. As habilidades da tentativa ficam feridas e saem da
+   barra. Elas mantêm rank, caminhos e raridade. A recuperação exige dois ciclos completos do Mundo com o próprio
+   personagem online (80 minutos na configuração atual). O tempo para durante uma desconexão, inclusive na reserva
+   de reconexão. Depois é possível equipá-las de novo com compreensão zero, sem livro, ponto ou novo estudo.
+
 4. **Equipar.** Depois do estudo, as teclas 3 a 6 ficam disponíveis no caderno de fórmulas e na aba Habilidades.
 
 Ficam de fora das fórmulas as skills de classe, as ultimates, o ataque básico, as passivas e as internas.
+
+### Mana, compreensão e variedade
+
+O custo de lançamento de uma habilidade geral ou fusão começa 20% acima do normal. O acréscimo cai linearmente até
+zero com a compreensão. As duas habilidades de classe participam da variedade sem esse acréscimo. A cobrança
+arredonda para cima uma única vez e guarda o excedente para o próximo uso daquela habilidade. Habilidades gratuitas
+continuam gratuitas e as pagas custam no mínimo 1. A compreensão também afeta os pulsos de feixes e rajadas.
+Só o lançamento inicial aproveita e concede descontos de variedade.
+
+Enquanto uma habilidade da barra estiver pronta, cada outra habilidade diferente escolhida nos últimos 12 segundos
+reduz em 10% o custo restante. A repetição renova apenas a presença daquela escolha na janela. Depois de 8 segundos
+com duas outras escolhas distintas na janela, a economia mínima é de 1 de mana, respeitando o piso. Ao lançar, a
+janela dessa habilidade é consumida. Se houve economia efetiva, por 30 segundos ela pode ser lançada normalmente,
+mas não volta a acumular descontos. O ataque básico, a ultimate e os disparos automáticos não concedem descontos.
 
 ## O id é a receita
 
