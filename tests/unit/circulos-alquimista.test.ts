@@ -148,6 +148,21 @@ describe('Manopla do Alquimista',()=>{
     expect(j.retorta?.mutacoes?.[0]).toMatchObject({a:'resina',b:'eter'});
     expect(a.estado.bombas).toBeUndefined();
   });
+  it('beber as duas fórmulas em ações separadas acumula curas mesmo trocando a mutação',()=>{
+    const a=arena([]), j=a.ent('j');
+    j.hp=10;
+    j.hpMax=1000;
+    a.tick([usar('resina'),movimento(1)]);
+    a.ticks(80);
+    a.tick([usar('eter'),movimento(1)]);
+    a.ticks(45);
+    expect(j.retorta?.mutacoes?.map(m=>m.a)).toEqual(['eter']);
+    expect(j.retorta?.curas?.map(c=>c.a)).toEqual(['resina','eter']);
+    a.ticks(380);
+    const curas=a.de('efeitoResultado').filter(e=>e.alvoId==='j' && e.cura>0);
+    for (const f of ['resina','eter'] as const) expect(curas.filter(c=>c.habilidadeId===idFormula(f))).toHaveLength(6);
+    expect(j.retorta?.curas).toBeUndefined();
+  });
   it('um aliado selecionado recebe o imbuimento e cruzar a linha de fogo não o aplica',()=>{
     const a=arena(), j=a.ent('j');
     const g=criarJogador(obter(CONTEUDO.classes.get('guerreiro'),'classe'),'aliado',4,5,ctx.balance);
@@ -276,6 +291,7 @@ describe('Manopla do Alquimista',()=>{
       expect(escolha.tocar({x:4,y:5})).toBe(true);
       expect(escolha.alvoPara(idFormula(a))).toBe(g.id);
       const preparo=b ? [usar(a),usar(b)] : [usar(a)];
+      z.ent('j').hp = 10;
       z.tick([...preparo,movimento(1)]); z.ticks(24);
       expect(z.ent('j').retorta?.mutacoes?.[0]).toMatchObject(dose);
       u.tick([...preparo,{t:'usarHabilidade',id:idFormula(a),alvo:g.id}]); u.ticks(24);
@@ -287,6 +303,7 @@ describe('Manopla do Alquimista',()=>{
       expect(u.estado.entidades.every(p=>Number.isFinite(p.hp+p.x+p.y))).toBe(true);
       z.ticks(380);
       expect(z.ent('j').retorta?.mutacoes).toHaveLength(0);
+      expect(z.de('efeitoResultado').some(e=>e.alvoId==='j' && e.habilidadeId===idFormula(a) && e.cura>0)).toBe(true);
     });
   }
   it('a mira do cursor é puxada para dentro do alcance', () => {

@@ -1,4 +1,8 @@
-import type { Preparo } from '../combat/alquimista/tipos';
+import { curaDaBebidaPctPorS, duracaoDaBebidaMs } from '../combat/alquimista/bebida';
+import type { Formula, Preparo } from '../combat/alquimista/tipos';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Entidade } from '../entities/entidade';
+import { segundos } from './descrever';
 
 const RECEITAS: Record<string, { nome: string; beber: string; jogar: string; aliado: string }> = {
   'cristal': {"nome":"Cristal de Cisão","beber":"Placas de cristal soltam estilhaços quando você recebe um golpe.","jogar":"A bomba se divide em bombas menores. Detonar no ar permite espalhá-las antes da queda.","aliado":"Ataques lançam estilhaços a partir do ponto de impacto."},
@@ -35,4 +39,12 @@ export function receita({a,b}: Preparo) {
   const r = RECEITAS[b && a!==b ? [a,b].sort().join('+') : a];
   if (!r) throw Error('Fórmula alquímica desconhecida.');
   return r;
+}
+
+export function descricaoCuraAoBeber(ctx: ContextoSimulacao, j: Entidade, a: Formula) {
+  const taxa = curaDaBebidaPctPorS(ctx, j, a);
+  const ms = duracaoDaBebidaMs(ctx, j);
+  const pct = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',') + '%';
+  return 'Recupera ' + pct(taxa * ms / 1000) + ' da vida máxima em ' + segundos(ms) +
+    ' s (' + pct(taxa) + ' por segundo). Acumula até duas doses.';
 }
