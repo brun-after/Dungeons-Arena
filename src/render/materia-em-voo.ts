@@ -2,6 +2,7 @@ import type { Graphics } from 'pixi.js';
 import type { Elemento } from '../combat/elementos';
 import type { Projetil } from '../core/estado';
 import { arcoEletrico } from './materia-da-entrega';
+import { fiaposDeTrevas } from './fumaca-trevas';
 
 type P = { x: number; y: number };
 type Materia = Elemento | 'fisico' | null;
@@ -66,9 +67,7 @@ export function desenharMateria(g: Graphics, elemento: Materia, ponto: P, tamanh
       g.ellipse(x,y,r*.24,r*.45).fill(0xeeafd5);
       break;
     case 'trevas':
-      g.moveTo(x-r,y-r*1.45).quadraticCurveTo(x+r*.9,y-r*.72,x+r*.66,y+r*.12)
-        .quadraticCurveTo(x+r*.1,y+r,x-r*.52,y+r*.34).quadraticCurveTo(x-r,y-r*.05,x-r,y-r*1.45).fill(0x544261);
-      g.ellipse(x+r*.1,y+r*.12,r*.28,r*.15).fill(0xb794bf);
+      fiaposDeTrevas(g, x, y + r, r, fase);
       break;
     case 'vento':
       g.moveTo(x-r,y+r*.2).quadraticCurveTo(x-r*.15,y-r*.85,x+r,y-r*.18)
@@ -125,7 +124,7 @@ export function desenharCanalDeMateria(g: Graphics, elemento: Materia, a: P, b: 
     const lado = Math.sin(i * 2.4 + tempo / 160) * 3.2;
     const p = { x: a.x + dx*t - dy/distancia*lado, y: a.y + dy*t + dx/distancia*lado };
     const tamanho = 2.2 + 1.1*Math.sin(t*Math.PI);
-    desenharMateria(g, elemento, p, tamanho, i);
+    desenharMateria(g, elemento, p, tamanho, elemento === 'trevas' ? i + tempo / 190 : i);
   }
   return true;
 }

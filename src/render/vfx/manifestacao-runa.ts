@@ -1,8 +1,9 @@
+import { fumacaTrevas } from '../fumaca-trevas';
 import { PALETA } from './grimorio/arte';
 // A manifestação da runa (marco 39, 12/11/2026, D-151). A assinatura da skill continua contando o que ela é (a corrente
 // estica, o redemoinho gira); a runa conta de que ela é feita agora. São duas camadas, feitas à mão:
 // - a matéria do elemento (9: o Físico e os 8), com o que cada um deixa no mundo: a brasa sobe e o chão fica queimado,
-//   o gelo estilhaça e deixa geada, o raio salta de volta para quem lançou, a terra racha o chão, as trevas puxam almas;
+//   o gelo estilhaça e deixa geada, o raio salta de volta para quem lançou, a terra racha o chão, as trevas soltam fumaça;
 // - o veículo da classe, o jeito de cada uma carregar o elemento: o Guerreiro na lâmina (o arco do golpe na cor da
 //   runa), o Mago no círculo rúnico que gira sob o alvo, o Arqueiro na mira fechando no impacto, o Necromante nas almas que
 //   sobem do golpe, o Aventureiro nas penas do falcão.
@@ -14,7 +15,7 @@ import type { Elemento } from '../../combat/elementos';
 import type { Emissao } from '../presets-particula';
 import { arcoDeGolpe, brotar, circuloNoChao, clarao, ondaDeChoque, relampago, tween } from './blocos';
 import type { Acerto, CenaVfx, P } from './cena';
-import { brasas, chamaViva, cintilar, em, faiscasMetal, fumacaEscura, nevoa, poeira } from './emissoes';
+import { brasas, chamaViva, cintilar, em, faiscasMetal, nevoa, poeira } from './emissoes';
 import type { TexturaRica } from './texturas';
 
 export type Runa = 'fisico' | Elemento;
@@ -65,7 +66,7 @@ export function materiaDaRuna(runa: Runa, i: number): Emissao[] {
     case 'terra':
       return [em({ textura: 'rocha', quantidade: vezes(5, i), vidaMs: [450, 700], velocidade: [100, 200], direcao: 'cima', abertura: 1.1, gravidade: 620, escala: [0.3 * s, 0.2], alpha: [1, 0.7], raio: 6, cor: 0x8a7258, giro: [-6, 6] }), poeira(vezes(4, i))];
     case 'trevas':
-      return [em({ textura: 'alma', quantidade: vezes(3, i), vidaMs: [600, 900], velocidade: [30, 70], direcao: 'cima', gravidade: -50, escala: [0.35, 0.5 * s], alpha: [0.9, 0], aditivo: true, raio: 8, cor: 0xb08ae8 }), fumacaEscura(vezes(3, i))];
+      return [fumacaTrevas(vezes(6, i), { escala: [0.65, 1.6 * s] })];
     case 'sagrado':
       return [cintilar(vezes(6, i)), em({ textura: 'estrela', quantidade: vezes(4, i), vidaMs: [400, 600], velocidade: [40, 100], direcao: 'cima', gravidade: 160, escala: [0.35 * s, 0.15], alpha: [1, 0], aditivo: true, raio: 6, cor: 0xffe070, giro: [-6, 6] })];
   }

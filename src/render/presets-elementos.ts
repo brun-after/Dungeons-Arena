@@ -1,10 +1,11 @@
 // Materiais de partícula por elemento e estado (marco 24, 25/10/2026, D-094/D-095; pedido de 24/10/2026). Cada
 // elemento tem matéria própria, não só cor: o fogo sobe em chamas que cintilam, com brasas e fumaça; o gelo estala em
 // cristais facetados e geada; o raio pisca em arcos ramificados; o veneno borbulha e pinga; a terra solta lascas e
-// poeira pesada; as trevas sugam fumaça escura para dentro; a luz abre raios e faíscas douradas; o psíquico ondula; o
+// poeira pesada; as trevas soltam fumaça negra e roxa; a luz abre raios e faíscas douradas; o psíquico ondula; o
 // vento corre em espiral; o sangue respinga. Também a ultimate, o Frenesi do Guerreiro e as rachaduras do chão.
 // Dado puro, no mesmo formato de presets-particula.ts (que espalha estes no catálogo).
 
+import { fumacaTrevas } from './fumaca-trevas';
 import type { Emissao } from './presets-particula';
 
 export const MATERIAIS = ['fogo', 'gelo', 'raio', 'veneno', 'terra', 'trevas', 'luz', 'psiquico', 'vento', 'sangue', 'sombra'] as const;
@@ -72,7 +73,7 @@ export const PRESETS_ELEMENTOS: Readonly<Record<NomePresetElemento, Lista>> = {
   mat_raio: [arco, { ...arco, quantidade: 3, vidaMs: [110, 200], raio: 16 }, { textura: 'brilho', quantidade: 4, vidaMs: [90, 160], velocidade: [0, 10], direcao: 'livre', gravidade: 0, escala: [1, 0.3], alpha: [1, 0], aditivo: true, raio: 3, cor: 0xffffff }],
   mat_veneno: [bolha, pingo, { textura: 'fumaca', quantidade: 3, vidaMs: [600, 900], velocidade: [6, 16], direcao: 'cima', gravidade: -6, escala: [0.5, 1.1], alpha: [0.3, 0], aditivo: false, raio: 8, cor: 0x3f8f3a }],
   mat_terra: [lasca, poeiraPesada],
-  mat_trevas: [suga, { textura: 'ponto', quantidade: 8, vidaMs: [380, 620], velocidade: [-90, -50], direcao: 'fora', gravidade: 0, escala: [0.4, 0.05], alpha: [1, 0], aditivo: true, raio: 30, cor: 0x9b59b6, forma: 'espiral' }],
+  mat_trevas: [fumacaTrevas(8, { raio: 14 })],
   mat_luz: [raioDeLuz, fagulhaDourada, { textura: 'brilho', quantidade: 6, vidaMs: [400, 700], velocidade: [30, 60], direcao: 'cima', gravidade: -20, escala: [0.7, 0.1], alpha: [1, 0], aditivo: true, raio: 10, cor: 0xfff3c4 }],
   mat_psiquico: [ondaPsiquica, { textura: 'ponto', quantidade: 6, vidaMs: [400, 700], velocidade: [20, 50], direcao: 'fora', gravidade: 0, escala: [0.35, 0.05], alpha: [0.9, 0], aditivo: true, raio: 14, cor: 0xf0b8ff, forma: 'espiral' }],
   mat_vento: [espiral, { ...nevoaFria, quantidade: 3, cor: 0xe8f8f5, alpha: [0.2, 0] }],
@@ -84,7 +85,7 @@ export const PRESETS_ELEMENTOS: Readonly<Record<NomePresetElemento, Lista>> = {
   con_raio: [{ ...arco, quantidade: 2, escala: [0.5, 0.4], raio: 8 }],
   con_veneno: [{ ...bolha, quantidade: 2, escala: [0.2, 0.45] }],
   con_terra: [{ textura: 'lasca', quantidade: 2, vidaMs: [400, 600], velocidade: [20, 40], direcao: 'cima', gravidade: 80, escala: [0.4, 0.3], alpha: [1, 0], aditivo: false, raio: 10, cor: 0x8d6e63, giro: [-4, 4] }],
-  con_trevas: [{ ...suga, quantidade: 3, escala: [0.8, 0.2], raio: 20 }],
+  con_trevas: [fumacaTrevas(3, { escala: [0.45, 1.05], raio: 12 })],
   con_luz: [{ ...fagulhaDourada, quantidade: 1 }, { textura: 'brilho', quantidade: 2, vidaMs: [300, 500], velocidade: [10, 25], direcao: 'cima', gravidade: 0, escala: [0.5, 0.1], alpha: [0.9, 0], aditivo: true, raio: 8, cor: 0xfff3c4 }],
   con_psiquico: [{ ...ondaPsiquica, quantidade: 1, escala: [0.2, 0.9] }],
   con_vento: [{ ...espiral, quantidade: 4, raio: 14 }],
@@ -98,7 +99,7 @@ export const PRESETS_ELEMENTOS: Readonly<Record<NomePresetElemento, Lista>> = {
   aura_envenenado: [aura(bolha, 2), aura(pingo, 1)],
   aura_molhado: [{ textura: 'gota', quantidade: 2, vidaMs: [400, 600], velocidade: [5, 20], direcao: 'baixo', gravidade: 300, escala: [0.4, 0.25], alpha: [0.9, 0], aditivo: false, raio: 10, cor: 0x85c1e9 }],
   aura_atolado: [{ textura: 'gota', quantidade: 2, vidaMs: [500, 800], velocidade: [5, 15], direcao: 'baixo', gravidade: 200, escala: [0.5, 0.3], alpha: [1, 0], aditivo: false, raio: 10, cor: 0x6d4c41 }],
-  aura_definhando: [aura(suga, 2)],
+  aura_definhando: [fumacaTrevas(2)],
   aura_consagrado: [aura(fagulhaDourada, 1), { textura: 'brilho', quantidade: 1, vidaMs: [500, 800], velocidade: [10, 20], direcao: 'cima', gravidade: 0, escala: [0.4, 0.05], alpha: [0.8, 0], aditivo: true, raio: 12, cor: 0xfff3c4 }],
   aura_sangrando: [aura(respingo, 2)],
   aura_cego: [{ textura: 'fumaca', quantidade: 2, vidaMs: [600, 900], velocidade: [4, 10], direcao: 'livre', gravidade: 0, escala: [0.4, 0.9], alpha: [0.4, 0], aditivo: false, raio: 8, cor: 0xeaeaea, alturaInicial: 10 }],
@@ -150,5 +151,5 @@ export const PRESETS_ELEMENTOS: Readonly<Record<NomePresetElemento, Lista>> = {
   aura_dragao_raio: [{ ...arco, quantidade: 1, raio: 42, alturaInicial: 55, alpha: [.35, 0], escala: [.45, .3], vidaMs: [110, 200] }],
   aura_dragao_veneno: [{ ...fumacaEscura, quantidade: 1, raio: 42, alturaInicial: 55, alpha: [.2, 0], escala: [.6, 1.1], cor: 0x6a9470, vidaMs: [900, 1400] }],
   // A Legião: a fumaça roxa que sobe do servo caído.
-  dominio_legiao: [{ ...suga, quantidade: 10, raio: 24 }, { textura: 'runa', quantidade: 2, vidaMs: [700, 1000], velocidade: [8, 16], direcao: 'cima', gravidade: -6, escala: [0.5, 0.7], alpha: [0.8, 0], aditivo: true, raio: 10, cor: 0x9b59b6 }],
+  dominio_legiao: [fumacaTrevas(10, { raio: 24 }), { textura: 'runa', quantidade: 2, vidaMs: [700, 1000], velocidade: [8, 16], direcao: 'cima', gravidade: -6, escala: [0.5, 0.7], alpha: [0.8, 0], aditivo: true, raio: 10, cor: 0x9b59b6 }],
 };
