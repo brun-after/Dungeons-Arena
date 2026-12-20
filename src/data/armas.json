@@ -48,7 +48,7 @@
       "classe": "alquimista",
       "maos": "qualquer",
       "passiva": "circulos",
-      "emprestimo": "basicoElemental"
+      "emprestimo": "reacaoEmCadeia"
     }
   },
   "armas": {

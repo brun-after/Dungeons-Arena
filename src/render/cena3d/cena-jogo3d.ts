@@ -1,4 +1,5 @@
 import { Destrocos3d } from './destrocos3d';
+import { Retorta3d } from '../vfx/ultimates/retorta3d';
 import { espacoDo } from '../vfx/grimorio/espaco';
 import { Lente3d } from './lente3d';
 import { Materia3d } from './materia3d';
@@ -105,6 +106,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
   const destrocos = new Destrocos3d(palco.cena, altura);
+  const retorta = new Retorta3d(palco.cena, altura);
   const acampamentos = new Acampamentos3d(palco.cena, altura);
   const materia = new Materia3d(palco.cena, altura);
   const lente = new Lente3d();
@@ -177,6 +179,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       }
       chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
+      retorta.quadro(q.estado);
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
@@ -195,6 +198,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
     },
     destruir: () => {
       destrocos.destruir();
+      retorta.destruir();
       acampamentos.destruir();
       materia.destruir();
       lente.destruir();

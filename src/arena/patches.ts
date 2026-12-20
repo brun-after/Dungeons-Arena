@@ -18,6 +18,10 @@ export interface EntidadeAlterada {
 
 export interface PatchDeEstado {
   telecineses?: import('../combat/telecinese').Telecinese[] | null;
+  bombas?: NonNullable<EstadoJogo['bombas']> | null;
+  residuos?: NonNullable<EstadoJogo['residuos']> | null;
+  ultimatesAlquimicas?: NonNullable<EstadoJogo['ultimatesAlquimicas']> | null;
+  cargasEmprestadas?: NonNullable<EstadoJogo['cargasEmprestadas']> | null;
   camposTaticos?: CampoTatico[] | null;
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado e a runa; ausente = sem mudança, null = nenhum. */
   solos?: Solo[] | null;
@@ -84,6 +88,10 @@ export class GeradorDePatches {
   private rastros = '';
   private atrasados = '';
   private telecineses = '';
+  private bombas = '';
+  private residuos = '';
+  private ultimatesAlquimicas = '';
+  private cargasEmprestadas = '';
   private camposTaticos = '';
   private solos = '';
   private circulos = '';
@@ -123,8 +131,16 @@ export class GeradorDePatches {
       return [texto === anterior ? null : valor, texto];
     };
     const textoTelecineses = JSON.stringify(publico.telecineses ?? null);
+    const textoBombas = JSON.stringify(publico.bombas ?? null);
+    const textoResiduos = JSON.stringify(publico.residuos ?? null);
+    const textoUltimatesAlquimicas = JSON.stringify(publico.ultimatesAlquimicas ?? null);
+    const textoCargasEmprestadas = JSON.stringify(publico.cargasEmprestadas ?? null);
     const textoCampos = JSON.stringify(publico.camposTaticos ?? null);
     const telecineses = textoTelecineses === this.telecineses ? undefined : publico.telecineses ?? null;
+    const bombas = textoBombas === this.bombas ? undefined : publico.bombas ?? null;
+    const residuos = textoResiduos === this.residuos ? undefined : publico.residuos ?? null;
+    const ultimatesAlquimicas = textoUltimatesAlquimicas === this.ultimatesAlquimicas ? undefined : publico.ultimatesAlquimicas ?? null;
+    const cargasEmprestadas = textoCargasEmprestadas === this.cargasEmprestadas ? undefined : publico.cargasEmprestadas ?? null;
     const camposTaticos = textoCampos === this.camposTaticos ? undefined : publico.camposTaticos ?? null;
     const textoSolos = JSON.stringify(publico.solos ?? null);
     const solos = textoSolos === this.solos ? undefined : publico.solos ?? null;
@@ -148,6 +164,10 @@ export class GeradorDePatches {
 
     const patch: PatchDeEstado = {
       ...(telecineses !== undefined ? { telecineses } : {}),
+      ...(bombas !== undefined ? { bombas } : {}),
+      ...(residuos !== undefined ? { residuos } : {}),
+      ...(ultimatesAlquimicas !== undefined ? { ultimatesAlquimicas } : {}),
+      ...(cargasEmprestadas !== undefined ? { cargasEmprestadas } : {}),
       ...(camposTaticos !== undefined ? { camposTaticos } : {}),
       ...(solos !== undefined ? { solos } : {}),
       ...(circulos !== undefined ? { circulos } : {}),
@@ -167,6 +187,10 @@ export class GeradorDePatches {
       recargas,
     };
     this.telecineses = textoTelecineses;
+    this.bombas = textoBombas;
+    this.residuos = textoResiduos;
+    this.ultimatesAlquimicas = textoUltimatesAlquimicas;
+    this.cargasEmprestadas = textoCargasEmprestadas;
     this.camposTaticos = textoCampos;
     this.solos = textoSolos;
     this.circulos = textoCirculos;
@@ -206,6 +230,10 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   const resultado: EstadoJogo = {
     ...base,
     ...(patch.telecineses ? { telecineses: patch.telecineses } : {}),
+    ...(patch.bombas ? { bombas: patch.bombas } : {}),
+    ...(patch.residuos ? { residuos: patch.residuos } : {}),
+    ...(patch.ultimatesAlquimicas ? { ultimatesAlquimicas: patch.ultimatesAlquimicas } : {}),
+    ...(patch.cargasEmprestadas ? { cargasEmprestadas: patch.cargasEmprestadas } : {}),
     ...(patch.camposTaticos ? { camposTaticos: patch.camposTaticos } : {}),
     ...(patch.solos ? { solos: patch.solos } : {}),
     ...(patch.circulos ? { circulos: patch.circulos } : {}),
@@ -224,6 +252,10 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     recargas,
   };
   if (patch.telecineses === null) delete resultado.telecineses;
+  if (patch.bombas === null) delete resultado.bombas;
+  if (patch.residuos === null) delete resultado.residuos;
+  if (patch.ultimatesAlquimicas === null) delete resultado.ultimatesAlquimicas;
+  if (patch.cargasEmprestadas === null) delete resultado.cargasEmprestadas;
   if (patch.camposTaticos === null) delete resultado.camposTaticos;
   if (patch.solos === null) delete resultado.solos;
   if (patch.circulos === null) delete resultado.circulos;

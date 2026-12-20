@@ -15,6 +15,8 @@ import type { Habilidade } from './habilidades';
 import { tiroLivre } from './linha-de-tiro';
 import { alvoOfensivoValido } from './selecao-de-alvos';
 import { aplicar, ativar, distancia, escudo, noImpacto, type Uso } from './subclasses';
+import { armarHibrida, impactoDaVia, lancamentoDaVia, processarVia } from './alquimista/vias';
+import { alquimista } from './alquimista/tipos';
 
 function memoria(e: Entidade, id: string): EstadoTecnica {
   const t = e.tecnica;
@@ -106,6 +108,7 @@ function hibrida(u: Uso, t: EstadoTecnica, nome: string, poderes: Poder[]) {
   t.par = nome;
   t.parAte = u.estado.tick + ticksDe(8000);
   t.dupla = u.estado.tick + ticksDe(20000);
+  if (alquimista(u.e)) armarHibrida(u, t, nome);
   if (nome === 'Arauto do Caos') eclipse(u, true);
   if (nome === 'Predador Elemental') zona(u, t, 'elemental', celulaOcupada(presa(u) ?? u.e));
 }
@@ -184,13 +187,13 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     t.ate = tick;
     return;
   }
-  const liberar = (id === 'ocultista' || id === 'guardiao' || id === 'condensador') && t.ate > tick;
+  const liberar = (id === 'ocultista' || id === 'guardiao') && t.ate > tick;
   if (!liberar && tick < t.pronta) return;
   const u = { estado, ctx, e, saida, acaoId: novoId(estado) };
   const ponto = celulaOcupada(e);
   if (liberar) {
     if (id === 'ocultista') { eclipse(u, false); t.ate = tick; return; }
-    explodir(u, ponto, potencia(e) + t.valor, id === 'guardiao' ? 'repulsao' : 'raiz', 3);
+    explodir(u, ponto, potencia(e) + t.valor, 'repulsao', 3);
     t.valor = 0;
     t.ate = tick;
     return;
@@ -270,11 +273,7 @@ export function usarTecnica(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entid
     case 'implacavel': ativar(u, 'pressa', []); break;
     case 'sobrevivente': zona(u, t, e.hp * 2 < e.hpMax ? 'abrigo' : 'laco', ponto); break;
     case 'pergaminhista': t.fila = [...(e.bolsa?.paginas ?? [])]; break;
-    case 'prismatico': ativar(u, 'perfurar', []); break;
-    case 'hermetico': ativar(u, 'limpar', []); zona(u, t, 'selo', ponto); break;
-    case 'artifice': zona(u, t, 'torre', ponto); break;
-    case 'condensador': ativar(u, 'area', []); break;
-    case 'andarilho_de_prata': ativar(u, 'pressa', []); break;
+    // Na Retorta a técnica fica armada até o próximo uso compatível.
   }
 }
 
@@ -302,9 +301,14 @@ export function lancarTecnica(u: Uso, h: Habilidade, poderes: Poder[], mira: Pon
   const { e, ctx, estado, acaoId } = u;
   const tick = estado.tick;
   const s = subclasseDe(ctx, e);
-  if (!s || s.grau < 45) return { h };
+  if (!s) return { h };
   const id = s.estilo.id;
   const variante = s.grau >= 65 && e.bolsa?.variantes?.[h.id] === id ? id : undefined;
+  if (s.estilo.classe === 'alquimista') {
+    lancamentoDaVia(u, memoria(e, id), h, poderes, mira, variante);
+    return { h, variante };
+  }
+  if (s.grau < 45) return { h };
   if (!variante && !e.tecnica && id !== 'ceifador' && id !== 'mestre_de_elite') return { h };
   const t = memoria(e, id);
   if (variante) {
@@ -484,6 +488,7 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
   if (!t) return;
   const basico = ehBasico(e, h.id);
   const p = celulaOcupada(a);
+  if (alquimista(e)) impactoDaVia(u, a, h, variante);
   if ((t.parAte ?? 0) > tick) {
     reagir(u, t, a, dano, basico ? 'basico' : 'magia', e.direcao === 'parado' && !e.caminho.length ? 'parado' : 'movimento');
     if (distancia(e, a) <= 2) reagir(u, t, a, dano, 'perto');
@@ -591,15 +596,6 @@ export function impactoTecnica(u: Uso, a: Entidade, h: Habilidade, dano: number,
         }
       }
       break;
-    case 'prismatico': {
-      const elemento = h.elemento ?? 'fisico';
-      if (t.anterior && t.anterior !== elemento) explodir(u, p, dano * 0.4, 'raio');
-      t.anterior = elemento;
-      break;
-    }
-    case 'condensador':
-      if (!basico && t.ultima !== acaoId) { t.ultima = acaoId; t.valor = Math.min(t.valor + potencia(e), potencia(e) * 5); }
-      break;
   }
 }
 
@@ -661,11 +657,6 @@ function terrenos(u: Uso, t: EstadoTecnica) {
         aplicar(u, u.e, 'firme', 1100, 80);
         aplicar(u, u.e, 'ab_recarga', 1100, 35);
         break;
-      case 'torre': {
-        const a = inimigos(u, z, 5).sort((a, b) => chebyshev(celulaOcupada(a), z) - chebyshev(celulaOcupada(b), z))[0];
-        if (a) ferir(u, a, z.dano);
-        break;
-      }
       case 'eclipse': {
         const grupo = inimigos(u, z, 2);
         for (const a of grupo) {
@@ -675,7 +666,6 @@ function terrenos(u: Uso, t: EstadoTecnica) {
         break;
       }
       case 'meteoro': explodir(u, z, z.dano, 'fogo'); break;
-      case 'prata': explodir(u, z, z.dano, 'frio', 0); break;
       default:
         if (z.tipo.startsWith('solo-')) {
           explodir(u, z, z.dano, elemento(z.tipo.slice(5)));
@@ -687,14 +677,13 @@ function terrenos(u: Uso, t: EstadoTecnica) {
           Object.assign(z, celulaOcupada(aliado));
           explodir(u, z, potencia(u.e), 'fogo', 1);
         }
-        if (z.tipo === 'selo') explodir(u, z, 0, 'frio');
         for (const a of amigos(u, z, 2)) {
           if (z.tipo === 'abrigo') aplicar(u, a, 'cura', 0, 3);
           if (z.tipo === 'ataque') {
             const alinhado = a.x === z.x || a.y === z.y;
             aplicar(u, a, 'bonus_dano', 1200, alinhado ? 25 : 12);
           }
-          if (z.tipo === 'selo' || z.tipo === 'defesa') escudo(u, a, perto(a, z, 1) ? 6 : 3, 1200);
+          if (z.tipo === 'defesa') escudo(u, a, perto(a, z, 1) ? 6 : 3, 1200);
           if (z.tipo === 'brasas') { aplicar(u, a, 'bonus_dano', 1200, 15); a.brasasAte = tick + ticksDe(1200); }
         }
     }
@@ -722,9 +711,10 @@ export function processarTecnicas(estado: EstadoJogo, ctx: ContextoSimulacao, sa
     const t = e.tecnica;
     if (!t) continue;
     const s = subclasseDe(ctx, e);
-    if (!s || s.grau < 45 || s.estilo.id !== t.id) { delete e.tecnica; continue; }
+    if (!s || (s.grau < 45 && !alquimista(e)) || s.estilo.id !== t.id) { delete e.tecnica; continue; }
     const u = { estado, ctx, e, saida, acaoId: 0 };
     if (t.par && t.par !== hibrido(s)?.nome) { delete t.par; delete t.parAte; }
+    if (alquimista(e)) { processarVia(u, t, s); continue; }
     if (t.zonas?.length) terrenos(u, t);
     if (tick >= t.ate || t.pulso > tick || acaoBloqueada(e, tick, 'fisico')) continue;
     if (t.id === 'pergaminhista' && t.fila?.length && !e.acao && !e.canal && !acaoBloqueada(e, tick, 'magico')) {
@@ -744,15 +734,6 @@ export function processarTecnicas(estado: EstadoJogo, ctx: ContextoSimulacao, sa
       }
       t.danca--;
       t.pulso = tick + ticksDe(400);
-    }
-    if (t.id === 'andarilho_de_prata') {
-      const p = celulaOcupada(e);
-      const chave = String(p.x) + '/' + String(p.y);
-      if (t.anterior !== chave) {
-        zona(u, t, 'prata', p, potencia(e), 2500);
-        t.anterior = chave;
-        t.pulso = tick + ticksDe(250);
-      }
     }
   }
 }

@@ -1,5 +1,6 @@
 import { TELECINESE, RAIO_DESTROCOS } from '../combat/telecinese-catalogo';
 import { TATICAS } from '../combat/taticas-comuns';
+import { formulaDe } from '../combat/alquimista/tipos';
 import { DONS } from '../combat/fusao/dons';
 import { ritmoDoCanal } from '../combat/entrega/cadencias';
 import { BALANCE_PADRAO } from '../core/contexto';
@@ -59,6 +60,7 @@ const media = (formula: string) => {
 };
 
 export function linhaDaForma(h: Habilidade): string {
+  if (formulaDe(h.id)) return `Frasco · alcance ${h.alcanceCelulas} · arremesse, beba ou lance em um aliado`;
   if (h.id === 'fragmentos_fogo') return `Ponto fixo · alcance ${h.alcanceCelulas} · três quedas em área de 3×3`;
   const lado = h.efeitos.find(f => f.tipo === 'armadilha')?.lado;
   if (lado && h.id.startsWith('armadilha_')) return `Gatilho ${lado}×${lado} · alcance ${h.alcanceCelulas}`;
@@ -153,6 +155,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
 /** O que o caminho de evolução muda. */
 export function descreverCaminho(c: Caminho): string[] {
   const linhas = [...c.mods.map((m) => t(`mod.${m}` as ChaveTexto)), ...descreverBonus(c)];
+  if (c.descricao) linhas.unshift(c.descricao);
   if (c.elemento) linhas.push(t('desc.bonus.elemento', { nome: nomeDoElemento(c.elemento) }));
   // 07/11/2026 (D-136)
   if (c.cargas) linhas.push(t('desc.bonus.cargas', { n: c.cargas }));

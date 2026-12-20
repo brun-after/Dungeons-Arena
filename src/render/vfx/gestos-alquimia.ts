@@ -1,59 +1,135 @@
-// Marco 60 (05/12/2026, D-215): o desenho dos 20 combos do Alquimista (data/combos-papel.json). Cada um desenha a
-// frase do combo, feito à mão, com o círculo de transmutação no centro: os Cacos no chão espalham os cacos sobre a
-// pedra que nasce; o Peso invertido vira o círculo de cabeça para baixo; o Recuo em par risca o fio de prata entre
-// onde se estava e o par novo. Só desenho.
+// As dez sequências de fórmulas e os dez encontros com habilidades comuns.
+import { cair, clarao, cupula, feixe, ondaDeChoque, orbitar, relampago, tween } from './blocos';
+import { brasas, poeira } from './emissoes';
+import { acima, cercar, chover, emVolta, estourar, fechar, lancar, soltar, type Gesto, type Palco } from './gestos-base';
+import { TINTA as T } from './ultimates/retorta-visual';
 
-import { cair, circuloNoChao, clarao, cupula, ondaDeChoque, orbitar, tween } from './blocos';
-import { cintilar, nevoa, poeira } from './emissoes';
-import { acima, chover, CORES as K, emVolta, estourar, fechar, soltar, subir, type Gesto } from './gestos-base';
-import { elastica } from './pincel';
-
-const MERCURIO = 0xc8d4e0;
-const LATAO = 0xd8b060;
-const VIDRO = 0x9ccc65;
+// Coordenadas em relação ao impacto. Um ricochete continua legível se o autor estiver fora da tela.
+function rumo({ de, em }: Palco) {
+  const x = em.x - (de?.x ?? em.x), y = em.y - (de?.y ?? em.y);
+  const d = Math.hypot(x,y);
+  const dx = d ? x/d : 1, dy = d ? y/d : 0;
+  return (frente: number, lado = 0) => ({ x: em.x + dx*frente - dy*lado, y: em.y + dy*frente + dx*lado });
+}
 
 export const GESTOS_DA_ALQUIMIA: Readonly<Record<string, Gesto>> = {
-  // ===================== Entre os círculos.
-  /** Cacos no chão: os cacos da refração caem sobre o círculo e viram pedra. */
-  cacos_no_chao: (c, g) => { circuloNoChao(c, () => g.em, 'circulo_alquimico', K.terra, 2.6, 800, 0.6); chover(c, g.em, 'caco', 0xe0f0ff, 6, 1.1, 0.5, (p) => { soltar(c, p, [poeira(3)], K.terra); }); },
-  /** Estátua estilhaçada: a pedra racha e solta os cacos para fora. */
-  estatua_estilhacada: (c, g) => { c.marca('rachadura', g.em.x, g.em.y, 0x6a5a48, 1.2, 1600); estourar(c, acima(g.em, 0.4), 'caco', 0xe0f0ff, 9, 1.5, 360, 0.45); },
-  /** Carga dividida: a carga guardada se parte em fatias que giram e saem. */
-  carga_dividida: (c, g) => { orbitar(c, () => g.em, 'fatia_aro', LATAO, { n: 3, raio: 0.9, ms: 600, voltas: 1, tamanho: 0.9, aditivo: true }); estourar(c, g.em, 'caco', 0xffe8a0, 6, 1.2, 320, 0.4); },
-  /** Peso invertido: o círculo gira ao contrário e afunda. */
-  peso_invertido: (c, g) => { circuloNoChao(c, () => g.em, 'circulo_alquimico', K.trevas, 2.4, 700, -2); tween(c, { textura: 'circulo_alquimico', de: acima(g.em, 1.2), para: g.em, s: [1.4, 0.6], a: [0.8, 0], cor: K.trevas, aditivo: true, ms: 520 }); },
-  /** Espelho do outro lado: a parede de mercúrio abre larga a partir do par. */
-  espelho_do_outro_lado: (c, g) => { if (g.de) tween(c, { textura: 'cintilar', de: g.de, para: g.em, s: [0.5, 0.8], a: [1, 0.5], cor: MERCURIO, aditivo: true, ms: 360 }); ondaDeChoque(c, g.em, MERCURIO, 1.8, 480); },
-  /** Reflexo que cura: o brilho do espelho vira folhas verdes sobre os aliados. */
-  reflexo_que_cura: (c, g) => { cupula(c, () => g.em, MERCURIO, 620, 0.9); subir(c, g.em, 'folha', K.vida, 5, 1.3, 760, 0.5); },
-  /** Natureza pesada: o vidro com a natureza nova cai e prende o círculo. */
-  natureza_pesada: (c, g) => { cair(c, g.em, 'frasco', VIDRO, { altura: 5, ms: 320, tamanho: 0.9, aoChegar: () => { estourar(c, g.em, 'caco', VIDRO, 6, 1, 300, 0.4); } }); },
-  /** Troca de natureza: dois círculos trocam de cor, um dentro do outro. */
-  troca_de_natureza: (c, g) => { circuloNoChao(c, () => g.em, 'circulo_alquimico', K.veneno, 2.4, 760, 1.4); circuloNoChao(c, () => g.em, 'runa_alquimista', K.fogo, 1.4, 760, -1.4); },
-  /** Pedra deslocada: a pedra sobe com quem conjura e vira casca. */
-  pedra_deslocada: (c, g) => { const quem = g.de ?? g.em; subir(c, quem, 'caco', K.terra, 5, 1, 600, 0.45, false); cupula(c, () => quem, K.terra, 640, 0.8); },
-  /** Vidro de outra natureza: o espelho nasce com a cor trocada e brilha. */
-  vidro_de_outra_natureza: (c, g) => { tween(c, { textura: 'feixe', de: acima(g.em, 0.6), s: [1.8, 1.8], sy: [0.25, 0.4], a: [0, 1], cor: K.psiquico, aditivo: true, ms: 420, curva: elastica }); clarao(c, acima(g.em, 0.6), MERCURIO, 1.4); },
-  // ===================== De ofício (uma skill comum antes).
-  /** Chuva nos cacos: a chuva molha o chão e o círculo abre. */
-  chuva_nos_cacos: (c, g) => { chover(c, g.em, 'gota_viva', K.veneno, 6, 1.3, 0.4); circuloNoChao(c, () => g.em, 'circulo_alquimico', K.veneno, 2.8, 760, 0.8); },
-  /** Prisão de pedra: os elos da prisão endurecem em pedra. */
-  prisao_de_pedra: (c, g) => { fechar(c, acima(g.em, 0.4), 'elo', K.terra, 6, 1.1, 380, 0.5, () => { soltar(c, g.em, [poeira(6)], K.terra); }); },
-  /** Escudo invertido: o escudo vira do avesso e passa para os aliados. */
-  escudo_invertido: (c, g) => { for (const p of emVolta(g.em, 1.2, 4)) tween(c, { textura: 'hexagono', de: g.em, para: p, s: [0.6, 0.9], a: [1, 0.3], cor: K.sagrado, aditivo: true, ms: 420 }); },
-  /** Maldição da natureza: a marca da maldição desce para o círculo. */
-  maldicao_da_natureza: (c, g) => { tween(c, { textura: 'runa_alquimista', de: acima(g.em, 1.4), para: g.em, s: [0.8, 1.3], a: [1, 0.4], cor: K.trevas, aditivo: true, ms: 460 }); soltar(c, g.em, [nevoa(5)], K.trevas); },
-  /** Recuo em par: o fio de prata entre onde se estava e o par novo. */
-  recuo_em_par: (c, g) => { const de = g.de ?? acima(g.em, 1.5); for (let k = 0; k <= 5; k++) tween(c, { textura: 'cintilar', de: { x: de.x + ((g.em.x - de.x) * k) / 5, y: de.y + ((g.em.y - de.y) * k) / 5 }, s: [0.4, 0.2], a: [1, 0], cor: MERCURIO, aditivo: true, ms: 520, atrasoMs: k * 50 }); },
-  // ===================== De ofício (o círculo antes).
-  /** Explosão condensada: a carga guardada sobe do círculo e estoura junto. */
-  explosao_condensada: (c, g) => { tween(c, { textura: 'circulo_alquimico', de: g.em, s: [0.6, 2], a: [1, 0], cor: LATAO, aditivo: true, ms: 380 }); clarao(c, acima(g.em, 0.3), K.fogo, 1.8); },
-  /** Muro espelhado: o muro ganha a pele de mercúrio. */
-  muro_espelhado: (c, g) => { tween(c, { textura: 'feixe', de: acima(g.em, 0.5), s: [2, 2], sy: [0.3, 0.5], a: [0, 0.9], cor: MERCURIO, aditivo: true, ms: 460, curva: elastica }); soltar(c, g.em, [cintilar(6)], MERCURIO); },
-  /** Cura invertida: o círculo da inversão abre e a cura sai mais larga. */
-  cura_invertida: (c, g) => { circuloNoChao(c, () => g.em, 'circulo_alquimico', K.vida, 3, 820, -0.8); subir(c, g.em, 'folha', K.vida, 6, 1.4, 760, 0.45); },
-  /** Projétil refratado: o projétil se parte em cacos que saltam. */
-  projetil_refratado: (c, g) => { estourar(c, g.em, 'caco', 0xe0f0ff, 7, 1.6, 300, 0.4); clarao(c, g.em, 0xe0f0ff, 1); },
-  /** Campo de pedra: o campo nasce sobre a pedra, com as rachaduras. */
-  campo_de_pedra: (c, g) => { c.marca('rachadura', g.em.x, g.em.y, 0x6a5a48, 1.6, 2200); soltar(c, g.em, [poeira(8)], K.terra); },
+  nucleo_gravitacional: (c,g) => {
+    const centro = acima(g.em,0.38);
+    orbitar(c, () => centro, 'gota_viva', T.resina, { n: 3, raio: 0.42, ms: 590, voltas: 1, tamanho: 0.4 });
+    fechar(c, centro, 'rocha', T.eter, 7, 1.9, 440, 0.52, () => { clarao(c,centro,T.eter,1.1); });
+  },
+  massa_compacta: (c,g) => {
+    fechar(c,g.em,'elo',T.resina,5,1.32,310,0.58,() => {
+      const p = rumo(g);
+      feixe(c,p(-0.75),p(0.75),T.resina,0.55,350);
+      cupula(c,() => g.em,T.eter,380,0.59);
+    });
+  },
+  barril_vivo: (c,g) => {
+    lancar(c,g,'frasco',T.fulminato,0.78,210,() => {
+      const em = acima(g.em,0.5);
+      tween(c,{de:em,textura:'frasco',cor:T.resina,corFim:T.fulminato,s:[0.58,0.96],a:[1,0.2],ms:670});
+      soltar(c,em,[brasas(6)],T.fulminato);
+    });
+  },
+  chuva_de_piche: (c,g) => {
+    chover(c,g.em,'gota_viva',T.resina,5,1.05,0.58,p => { soltar(c,p,[brasas(3)],T.fulminato); });
+  },
+  estilhaco_de_retorno: (c,g) => {
+    const p = rumo(g);
+    tween(c,{de:p(-1.05,0.69),para:g.em,textura:'gota_viva',cor:T.mercurio,ms:160,a:[0.5,1],aoFim:() => {
+      for (const lado of [-0.52,0,0.52]) tween(c,{de:g.em,para:p(1.35,lado-0.68),textura:'caco',cor:T.cristal,ms:300});
+    }});
+  },
+  bilhares_de_vidro: (c,g) => {
+    for (const p of emVolta(g.em,1.12,4)) tween(c,{de:g.em,para:p,textura:'caco',cor:T.cristal,corFim:T.mercurio,
+      ms:260,s:[0.56,0.35],a:[1,0.83],aoFim:() => {
+        const volta = {x:p.x + (g.em.y-p.y),y:p.y - (g.em.x-p.x)};
+        tween(c,{de:p,para:volta,textura:'caco',cor:T.mercurio,ms:250,subir:-10,s:[0.45,0.24]});
+      }});
+  },
+  rastro_de_caca_alquimico: (c,g) => {
+    const p = rumo(g);
+    feixe(c,p(-1.36),g.em,T.oleo,0.58,470);
+    for (let i=0;i<4;i++) tween(c,{de:p(-1.35),para:g.em,textura:'brasa',cor:T.enxofre,ms:270,atrasoMs:i*38,
+      s:[0.38,0.48],a:[0.4,1],aoFim:() => {
+        tween(c,{de:g.em,para:p(0.58,-0.92),textura:'brasa',cor:T.enxofre,ms:230,s:[0.48,0.23]});
+      }});
+  },
+  trilha_marcada: (c,g) => {
+    const p = rumo(g);
+    tween(c,{de:g.em,textura:'mira_alvo',cor:T.enxofre,ms:470,s:[1.4,0.5]});
+    for (let i=0;i<5;i++) tween(c,{de:p(i*0.37),textura:'gota_viva',noChao:true,cor:T.oleo,ms:440,
+      atrasoMs:i*62,s:[0.63,0.26]});
+  },
+  orbita_de_prata: (c,g) => {
+    const p = rumo(g);
+    orbitar(c,() => g.em,'gota_viva',T.mercurio,{n:1,raio:0.82,ms:490,voltas:1,tamanho:0.67,tangente:true,rastro:3});
+    tween(c,{de:p(0,0.82),para:p(1.72,0.82),textura:'gota_viva',cor:T.mercurio,ms:230,atrasoMs:490});
+    ondaDeChoque(c,g.em,T.eter,0.84,470);
+  },
+  varredura: (c,g) => {
+    const p = rumo(g);
+    for (const lado of [-0.86,-0.43,0,0.43,0.86]) tween(c,{de:p(-0.7,lado),para:p(1.54,lado),textura:'caco',
+      cor:T.cristal,corFim:T.oleo,ms:425,noChao:true,s:[0.52,0.25],atrasoMs:Math.abs(lado)*100});
+  },
+
+  gotas_de_ambar: (c,g) => {
+    chover(c,g.em,'gota_viva',0xffca51,4,0.85,0.53,p => { feixe(c,p,g.em,T.resina,0.35,320); });
+  },
+  tabela_de_cerco: (c,g) => {
+    const p = rumo(g);
+    feixe(c,p(0,-0.78),p(0,0.78),0xb79470,1.12,530);
+    lancar(c,g,'gota_viva',T.mercurio,0.8,190,() => {
+      tween(c,{de:g.em,para:p(0.65,1.35),textura:'gota_viva',cor:T.mercurio,ms:280,subir:-14});
+    });
+  },
+  faro_marcado: (c,g) => {
+    const em = acima(g.em,0.45);
+    tween(c,{de:em,textura:'mira_alvo',cor:T.enxofre,s:[1.95,0.63],rot:[1.56,0],ms:540});
+    lancar(c,{...g,em},'brasa',T.enxofre,0.64,410,() => { clarao(c,em,T.enxofre,0.86); });
+  },
+  carcere_de_vidro: (c,g) => {
+    cercar(c,g.em,'caco',T.cristal,8,1.3,0.84,670,true);
+    tween(c,{de:g.em,textura:'algema',cor:0xbfe5ff,noChao:true,ms:600,s:[1.1,0.5]});
+  },
+  veio_condutor: (c,g) => {
+    const p = rumo(g);
+    feixe(c,p(-1.18),p(1.16),T.oleo,0.46,460);
+    tween(c,{de:p(-1.18),para:p(1.16),textura:'cintilar',cor:g.cor,ms:370,a:[0.5,1],
+      aoFim:() => { ondaDeChoque(c,p(1.16),g.cor,0.77,250); }});
+  },
+  queda_de_detritos: (c,g) => {
+    fechar(c,acima(g.em,1.65),'rocha',T.eter,5,1.4,260,0.62,() => {
+      cair(c,g.em,'rocha',0xb69878,{altura:1.65,ms:240,tamanho:1.05,aoChegar:() => {
+        soltar(c,g.em,[poeira(8)],0xab8a61);
+      }});
+    });
+  },
+  pavio_liquido: (c,g) => {
+    const p = rumo(g);
+    feixe(c,p(-0.66,0.7),p(1.03,-0.86),T.oleo,0.44,520);
+    lancar(c,g,'cintilar',g.cor,0.64,240,() => { feixe(c,g.em,p(1.03,-0.86),g.cor,0.81,260); });
+  },
+  segunda_frente: (c,g) => {
+    const p = rumo(g);
+    ondaDeChoque(c,g.em,T.fulminato,1.15,310);
+    tween(c,{de:g.em,para:p(1.24),textura:'brasa',cor:T.fulminato,corFim:g.cor,ms:208,
+      aoFim:() => { ondaDeChoque(c,p(1.24),g.cor,1.45,390); }});
+  },
+  circuito_de_resina: (c,g) => {
+    const p = rumo(g);
+    const a = p(-1.13,-0.48), b = p(0.98,0.6);
+    feixe(c,a,g.em,T.resina,0.38,470);
+    feixe(c,g.em,b,T.resina,0.38,470);
+    relampago(c,() => a,() => g.em,g.cor,260,0.72);
+    relampago(c,() => g.em,() => b,g.cor,390,0.72);
+  },
+  armadura_de_cacos: (c,g) => {
+    const em = g.de ?? g.em;
+    fechar(c,acima(em,0.44),'caco',T.cristal,6,1.52,340,0.62,() => {
+      cupula(c,() => em,T.cristal,620,0.78);
+      estourar(c,em,'hexagono',g.cor,3,0.64,360,0.47);
+    });
+  },
 };

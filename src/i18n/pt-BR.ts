@@ -70,6 +70,8 @@ export const ptBR = {
   'hud.furiaCheia': 'Fúria cheia: curas dobradas',
   'hud.mira': 'Mira firme {pct}%',
   'hud.invocacoes': 'Invocações: {vivas} de {limite} no teto, mais {extras} temporárias ou de pergaminho',
+  'hud.pressao': 'Pressão {pct}%. Use Propulsão para aliviar a Retorta.',
+  'hud.pressaoCheia': 'Pressão crítica {pct}%. Há risco de ruptura.',
   'hud.sobrecarga': 'Sobrecarga {pct}%: magias do elemento enchem; o corpo é tomado a cada estágio',
   'hud.sobrecargaRotulo': 'Sobrecarga {pct}%',
   'hud.sobrecargaRotuloCheia': 'DESCARGA PRONTA: ataque básico',

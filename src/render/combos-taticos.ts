@@ -11,6 +11,7 @@ import type { EventosDaSimulacao } from '../core/eventos-simulacao';
 import { centroDaCelula, type Projecao } from './projecao';
 import { LoteDestrocos } from './lote-destrocos';
 import { desenharTelecinese } from './telecinese';
+import { desenharRetorta } from './vfx/ultimates/retorta2d';
 import { desenharMuralha } from './campos-comuns';
 import { PisosDosCampos } from './pisos-dos-campos';
 import { desenharFormaCombo } from './desenhos-combo';
@@ -45,6 +46,7 @@ export class CamadaCombosTaticos {
     this.fragmentos.comecar();
     for (const t of estado.telecineses ?? []) desenharTelecinese(this.fragmentos, t, estado.tick + alpha, projetar, this.reduzido(), this.emCamera, cena3d);
     this.fragmentos.terminar();
+    desenharRetorta(g, estado, projetar, alpha, !!cena3d, this.reduzido(), this.emCamera);
     const campos = estado.camposTaticos ?? [];
     // 14/12/2026 (D-226): com a cena 3D, o chão dos campos é desenhado no mundo (render/cena3d/chao-elemental3d.ts).
     this.pisos.desenhar(this.chaoNo3d() ? [] : campos, estado.tick, agora, this.projecao(), this.reduzido(), this.simples());

@@ -1,3 +1,7 @@
+import { iniciarUltimateAlquimica } from './alquimista/ultimates';
+import { comboFormula } from './alquimista/oficio';
+import { lancarFormula } from './alquimista/lancar';
+import { idFormula, type Uso } from './alquimista/tipos';
 import { lancarDestrocos, recolherDestrocos, type OrigemDeDestrocos } from './telecinese';
 import { TELECINESE } from './telecinese-catalogo';
 import { moldarTerra } from './relevo-temporario';
@@ -86,10 +90,7 @@ import { aoLancarNoCirculo, celulaDoCirculoMirado, fatorDaUltimateDireta, habDaF
 export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
   return `${entidadeId}_${habilidadeId}`;
 }
-/**
- * O custo de conjurar agora (Marco 26, 29/10/2026: separado de `iniciarAcao` para o seguir alvo saber o que está pronto).
- * Marco 24 (D-096): a ressonância Eco ancestral deixa a próxima skill de classe sem custo de mana.
- */
+/** Custo com perfil, afinidade e efeitos de classe. */
 export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): { custoMana: number; custoVida: number; semMana: boolean } {
   const perfil = perfilPara(ctx, ator, hab);
   const via = hab.custoRecurso > 0 && hab.tipoAtaque === 'magico' && hab.formulaDano && !ehBasico(ator, hab.id)
@@ -109,7 +110,6 @@ export function recargaRestante(estado: EstadoJogo, entidadeId: EntidadeId, habi
   return Math.max(0, (estado.recargas[chaveRecarga(entidadeId, habilidadeId)] ?? 0) - estado.tick);
 }
 export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: Habilidade): FonteDeDano {
-  // Marco 39 (12/11/2026, D-148): quem tem ficha bate pelo poder base (nível, arma, itens, domínio) e pelos estilos;
   // inimigos, invocações e mortos seguem a fórmula de atributos (D-068), com o estilo de invocação do dono.
   const estilos = estilosNaFonte(ctx, e, hab);
   const poder = e.bolsa ? poderBase(e.nivel, ctx.balance, ctx.conteudo.classes.get(e.bolsa.classeId)?.poderPct) : null;
@@ -118,11 +118,9 @@ export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: 
     equipe: e.equipe,
     bonusAtributo: poder ? poder.bonus : bonusDeAtributo(atributosDeFormula(e, ctx.balance), hab.escalaCom, ctx.balance.combate.multiplicadorAtributoPadrao),
     multRolagem: poder ? poder.multRolagem : multiplicadorDeRolagem(atributosDeFormula(e, ctx.balance), ctx.balance, hab.escalaCom, hab.escalaRolagem),
-    // Marco 18: os passivos (as mecânicas dos estilos, os itens) somam à potência dos efeitos.
     potencia: (poder ? poder.potencia * estilos.potencia : potenciaDeEfeito(e.atributos, ctx.balance)) * (1 + passivosDe(ctx, e).potenciaPct / 100),
     carisma: e.atributos.carisma,
     // Marco 10A-3: a rampa da invocação multiplica junto com os efeitos (§2.9).
-    // Marco 28 (D-127): o % de dano dos itens vale para básico, skill e ultimate.
     multDano: multiplicadorDanoCausado(e, tick) * rampaDeInvocacao(e, tick, ctx) * (1 + (e.danoItensPct ?? 0) / 100) * estilos.multDano,
     multCura: estilos.multCura,
   };
@@ -131,7 +129,6 @@ export function fonteDe(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: 
 export function fonteDaHabilidade(e: Entidade, ctx: ContextoSimulacao, tick: number, hab: Habilidade): FonteDeDano {
   const f = fonteDe(e, ctx, tick, hab);
   const p = perfilPara(ctx, e, hab);
-  // Marco 28 (D-127): o atributo de classe fortalece as skills de classe e as ultimates (dano, cura e potência).
   const classe = fatorDeSkillDeClasse(ctx, e, hab.id);
   const direta = fatorDaUltimateDireta(ctx, e, hab); // 06/12/2026 (D-215): a ultimate do Alquimista fora dos círculos.
   return { ...f, potencia: f.potencia * classe, multDano: f.multDano * hab.multDano * (1 + p.danoPct / 100) * classe * direta, multCura: f.multCura * hab.multCura * (1 + p.curaPct / 100) * classe * direta };
@@ -178,6 +175,7 @@ export function iniciarAcao(
   /** Marco 24 (D-094): a ultimate não fica na barra; quem chama já conferiu o par e o medidor. */
   ultimate = false,
   pressao?: 'iniciar' | 'soltar' | 'cancelar',
+  uso?: Uso,
 ): boolean {
   if (ehBasico(ator, habilidadeId) && ator.paralelo) return false;
   if (ator.acao && simultaneo(ator, estado.tick) && ehBasico(ator, habilidadeId)) {
@@ -226,8 +224,7 @@ export function iniciarAcao(
     return true;
   }
   if (nadando(ctx, ator) && !deSuporte(hab)) return recusar('nadando');
-  // Pedir uma habilidade durante a conjuração do ataque básico substitui o básico (D-020):
-  // o automático nunca impede o jogador de usar habilidades.
+  // D-020. Uma habilidade substitui o básico automático em conjuração.
   const substituiBasico = !!ator.acao && ehBasico(ator, ator.acao.habilidadeId) && !ehBasico(ator, habilidadeId);
   if (ator.acao && !substituiBasico) return recusar('ocupado');
   if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
@@ -236,7 +233,9 @@ export function iniciarAcao(
   if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   const perfil = perfilPara(ctx, ator, hab);
-  const { custoMana, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
+  const { custoMana: principal, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
+  const segunda = uso?.b && habilidadeDoAtor(ctx, ator, idFormula(uso.b), estado.tick);
+  const custoMana = principal + (segunda ? custoDaHabilidade(ctx, ator, segunda).custoMana : 0);
   if (!podePagar(ator, custoMana, custoVida)) return recusar('recurso');
   // Limites de invocação e armadilha do modo: recusa antes de cobrar (§5.6, marco 8A-2).
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');
@@ -314,10 +313,8 @@ export function iniciarAcao(
     const chave = chaveRecarga(ator.id, chaveDoBasico(ator, hab.id));
     // `ab_recarga` encurta a recarga do ataque básico (até 75%); o perfil, a de qualquer habilidade.
     // Marco 17: a Destreza acima de 10 também encurta o básico (somada ao `ab_recarga`, dentro do mesmo teto).
-    // Marco 18: o teto passa a 75% só somando buff; a Destreza do arqueiro chega a 50% sozinha.
     // Marco 27 (D-126): sem o arco, o Arqueiro perde parte da cadência da Destreza; o arco de outra classe é lento.
     const reducao = ehBasico(ator, hab.id) ? Math.min(75, bonusAtaqueBasico(ator, estado.tick).recargaPct + reducaoRecargaBasicoPct(ator.atributos, ctx.balance, perfilDestreza(ctx, ator)) * fatorDaVelocidade(ctx, ator) + velocidadeFrenesiPct(ctx, ator, estado.tick)) : 0;
-    // Marco 39 (D-148): a cadência dos estilos acelera o básico (×1/(1 + cadência)).
     const cadencia = ehBasico(ator, hab.id) ? 1 + efeitosDeEstiloDe(ctx, ator).cadencia : 1;
     const ms = (hab.recargaMs * (1 - reducao / 100) * (1 + perfil.recargaPct / 100) * (1 + recargaDoBasicoPct(ctx, ator, hab) / 100) * fatoresDoPrimordial(ctx, ator, hab).recarga) / cadencia;
     // 07/11/2026 (D-136): a skill com cargas acumula usos (combat/cargas.ts).
@@ -335,7 +332,7 @@ export function iniciarAcao(
   const suprema = ultimate || hab.tags.includes('ultimate');
   const instantanea = pressao === 'soltar' || comumNoPrimordial(ctx, ator, hab) ||
     (!suprema && !ehBasico(ator, hab.id) && fatorDeConjuracaoDoCombo(estado, ctx, ator, hab) === 0);
-  const preparo = tempoDePreparo(ctx, ator, hab, pressa, suprema, estado.tick);
+  const preparo = tempoDePreparo(ctx, ator, hab, pressa, suprema, estado.tick) * (uso && (ator.retorta?.pressao ?? 0) >= 31 ? 0.8 : 1);
   const lancamentoTick = estado.tick + (instantanea ? 0 : ticksDe(preparo + avisoExtra / (suprema ? 1 : pressa)));
   // D-171: a skill fora da classe enche a Mira firme.
   if (!ultimate) adiantarMiraPorSkill(ctx, ator, hab.id, ehBasico(ator, hab.id), estado.tick);
@@ -349,6 +346,7 @@ export function iniciarAcao(
   const fixa = hab.id === 'fragmentos_fogo' || (hab.politicaImpacto === 'area' && !(canal && hab.politicaAlvo === 'hostil'));
   const alvoId = fixa ? null : (alvo?.id ?? null);
   ator.acao = {
+    ...(uso && { uso }),
     ...(destrocos && { destrocos }),
     ...(preparaGiro(ator, hab) && { preparaGiro: true }),
     acaoId: novoId(estado),
@@ -484,7 +482,7 @@ function processarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade
     (estado.fases ??= []).push({ atorId: ator.id, chave: a.chave, alvoId: a.alvoId, x: a.alvoX, y: a.alvoY, tick: a.impactoPrevistoTick, acaoId: a.acaoId });
     return;
   }
-  lancar(estado, ctx, ator, hab, a.acaoId, { x: a.alvoX, y: a.alvoY }, alvo ?? null, saida, false, false, undefined, a.destrocos);
+  lancar(estado, ctx, ator, hab, a.acaoId, { x: a.alvoX, y: a.alvoY }, alvo ?? null, saida, false, false, undefined, a.destrocos, a.uso);
 }
 /** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. D-223: o Druida-sapo luta nadando. */
 const nadando = (ctx: ContextoSimulacao, e: Entidade): boolean => tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaNada(ctx, e);
@@ -504,6 +502,7 @@ function lancar(
   /** 07/11/2026 (D-136): de onde o tiro sai (o círculo no ar do Dardo funesto, parado onde foi conjurado). */
   origemFixa?: Celula,
   destrocos?: readonly OrigemDeDestrocos[],
+  uso?: Uso,
 ): void {
   // Marco 27 (D-126): o básico com a variação da arma (o giro do Montante, o elemento emprestado do tomo).
   // 07/11/2026 (D-136): o projétil com `disparoMs` fica no círculo no ar e sai depois (o lançamento inteiro, adiado,
@@ -520,7 +519,9 @@ function lancar(
   const poderes = daFase ? undefined : lancarEstilo(estado, ctx, ator, habilidadeBase, acaoId, saida);
   const lida = comBuffsDeLeitura(ator, daFase ? habilidadeBase : basicoElemental(estado, ctx, ator, basicoComVariacao(estado, ator, prepararSequencia(estado, ctx, ator, habilidadeBase, acaoId, alvo, mira)), ehBasico(ator, habilidadeBase.id)), estado.tick);
   // Marco 40 (13/11/2026, D-163): o combo de papel (a skill anterior de um papel, esta de outro) muda esta.
-  const semPapel = daFase || ehBasico(ator, lida.id);
+  const semPapel = daFase || ehBasico(ator, lida.id) || !!(uso?.b || uso?.beber || uso?.aliado);
+  const combo = uso && !semPapel ? comboFormula(estado, ctx, ator, lida.id) : null;
+  if (uso && semPapel) delete ator.ultimaDePapel;
   const habLida = semPapel ? lida : comCombosDoLancamento(estado, ctx, ator, lida, alvo, mira, saida);
   const tecnica = poderes ? lancarTecnica({ estado, ctx, e: ator, acaoId, saida }, habLida, poderes, mira) : undefined;
   if (tecnica?.substitui) return;
@@ -533,7 +534,6 @@ function lancar(
     saida.push({ t: 'variacaoDeArma', tick: estado.tick, fonteId: ator.id, variacao: 'giro', ...celulaOcupada(ator) });
   }
   if (!daFase) contarBasico(ator, hab.id);
-  // Marco 18 (D-068, D-069): o combo (a habilidade anterior em até a janela) fortalece esta; os ganchos "ao usar"
   // disparam; e esta vira a última.
   let fonte = daFase ? fonteDaHabilidade(ator, ctx, estado.tick, hab) : comCombo(fonteDaHabilidade(ator, ctx, estado.tick, hab), fazerCombo(estado, ctx, ator, hab, alvo, mira, saida, false));
   if (tecnica?.variante) fonte.varianteEstilo = tecnica.variante;
@@ -551,7 +551,6 @@ function lancar(
   }
   if (!daFase) {
     dispararGanchosDe(estado, ctx, ator, 'aoUsarHabilidade', { outro: alvo, hab }, saida);
-    // Marco 39 (D-150): usar a skill alimenta o vínculo com o elemento dela (o básico não conta); D-206: a fusão, com todos.
     if (ator.bolsa && !ehBasico(ator, hab.id)) { registrarUsoDaSkill(ctx, ator.bolsa, hab, estado.tick); compreenderPorUso(ctx, ator, hab); } // D-212
     // Marco 46 (D-189): as botas que aceleram ao usar o elemento (o básico não conta, como no vínculo).
     if (ator.bolsa && !ehBasico(ator, hab.id)) aoUsarHabilidadeDasPecas(estado, ctx, ator, hab, saida);
@@ -565,7 +564,6 @@ function lancar(
     const encarnadoAntes = ator.encarnacao;
     const trocou = encarnar(ctx, ator, hab, estado.tick);
     if (trocou) {
-      // Marco 28 (D-127): a Ressonância do Arcano explode na troca de encarnação.
       if (encarnadoAntes) ressonanciaArcana(estado, ctx, ator, encarnadoAntes, hab, fonte, acaoId, saida);
       saida.push({ t: 'encarnou', tick: estado.tick, id: ator.id, elemento: ator.encarnacao ?? 'fogo', ...(ator.encarnacaoDupla && { dupla: ator.encarnacaoDupla }) });
       // Marco 24 (D-094): trocar de encarnação enche a ultimate (no máximo uma vez a cada 4 s).
@@ -580,6 +578,8 @@ function lancar(
     if (destrocos) lancarDestrocos(estado, ator, hab, acaoId, fonte, mira, destrocos);
     return;
   }
+  if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
+  if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
   const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;
   const alcance = alcanceDe(ctx, ator, hab, estado.tick);
@@ -793,7 +793,6 @@ export function usarUltimate(estado: EstadoJogo, ctx: ContextoSimulacao, ator: E
   saida.push({ t: 'ultimateUsada', tick: estado.tick, id: ator.id, ultimateId: u.id, acaoId: ator.acao.acaoId });
   return true;
 }
-
 /** Marco 28 (D-127): o alcance do tiro carregado com o Instinto (por ponto e a Tempestade de aço). */
 function alcanceCarregado(ctx: ContextoSimulacao, ator: Entidade, alcance: number): number {
   return alcanceDoTiroCarregado(ctx, ator, alcance * fatorDeDominio(ctx, ator, 'alcanceCarregado'));

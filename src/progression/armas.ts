@@ -21,7 +21,7 @@ export const PASSIVAS_DE_FAMILIA = ['cura', 'alcance', 'elemental', 'servos', 'p
 export type PassivaDeFamilia = (typeof PASSIVAS_DE_FAMILIA)[number];
 
 /** A fração da passiva que a arma dá a quem é de outra classe. */
-export const EMPRESTIMOS = ['curaAoAbater', 'recargaLenta', 'basicoElemental', 'reanimar', 'invocacaoDuracao', 'curaAoBater'] as const;
+export const EMPRESTIMOS = ['curaAoAbater', 'recargaLenta', 'basicoElemental', 'reanimar', 'invocacaoDuracao', 'curaAoBater', 'reacaoEmCadeia'] as const;
 export type Emprestimo = (typeof EMPRESTIMOS)[number];
 
 /**

@@ -556,7 +556,7 @@ export class CamadaEntidades {
     const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const vivo = emVivo && this.o.vivos
-      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
+      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,

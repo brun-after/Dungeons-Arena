@@ -14,7 +14,7 @@ import { vivo } from '../entities/entidade';
 import { textoDaForma } from './nome-da-forma';
 
 export interface BarraClasse {
-  tipo: 'furia' | 'mira' | 'sobrecarga';
+  tipo: 'furia' | 'mira' | 'sobrecarga' | 'pressao';
   fracao: number;
   /** Marco 62 (D-225): o elemento que pinta a barra da sobrecarga. */
   elemento?: ElementoEncarnado;
@@ -45,7 +45,9 @@ export function identidadeDaClasse(ctx: ContextoSimulacao, j: Entidade | undefin
   // Marco 62 (13/12/2026, D-225): o Mago encarnado mostra a sobrecarga na barra da classe.
   const el = encarnacaoDe(j);
   const sobre: BarraClasse | null = el ? { tipo: 'sobrecarga', fracao: sobrecargaDe(j) / 100, elemento: el } : null;
-  const barra: BarraClasse | null = furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : sobre;
+  const barra: BarraClasse | null = (j.bolsa?.classeId ?? j.classeId) === 'alquimista'
+    ? { tipo: 'pressao', fracao: (j.retorta?.pressao ?? 0) / 100 }
+    : furia !== null ? { tipo: 'furia', fracao: furia } : mira !== null ? { tipo: 'mira', fracao: mira } : sobre;
   const s = subclasseDe(ctx, j);
   const n = s && vivo(j) ? cargasAtivas(j, s, tick) : 0;
   const estilo = s && s.grau >= 45 ? s.caminho.recurso + ' ' + String(n) + '/' + String(s.max) : '';

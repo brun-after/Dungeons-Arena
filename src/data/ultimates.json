@@ -1,12 +1,6 @@
 {
   "versao": 3,
-  "classes": {
-    "alquimista": {
-      "circulos": {
-        "maiorMs": 5000
-      }
-    }
-  },
+  "classes": {},
   "ultimates": [
     {
       "id": "ult_lanca_do_firmamento",
@@ -866,11 +860,11 @@
         "circulo_refracao",
         "circulo_condensacao"
       ],
-      "nome": "Prisma Condensado",
-      "texto": "Um círculo de pé junta a luz num ponto só e a solta de uma vez, num feixe que atravessa a sala; no caminho, o feixe se parte em leque.",
+      "nome": "Supernova Negra",
+      "texto": "Abre um grande buraco negro. A singularidade engole matéria na mira. Um disco de fogo fica cada vez mais estreito. O núcleo colapsa e expele a matéria em duas ondas, primeiro pelos lados, depois pelo centro. Posicione o centro atrás da linha de frente para varrer os reforços na expulsão.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "frente"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -880,8 +874,8 @@
         "circulo_refracao",
         "circulo_petrificacao"
       ],
-      "nome": "Jardim de Cristal",
-      "texto": "Os cacos da Refração cravam no chão em volta dos inimigos e crescem em cristais; quando fecham, quem ficou dentro vira estátua.",
+      "nome": "Horizonte de Eventos",
+      "texto": "Abre um grande buraco negro. O buraco negro se prende à criatura atingida e viaja com ela. Tudo que chega à borda se aglutina numa crosta de destroços. O núcleo implode e a crosta se rompe para dentro. Escolha um inimigo que vai atravessar a horda. Se ele morrer, o buraco negro continua no último ponto. Uma mira vazia ancora no chão.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -894,11 +888,11 @@
         "circulo_refracao",
         "circulo_inversao"
       ],
-      "nome": "Luz Invertida",
-      "texto": "O círculo sob você parte a luz em dois: o lado claro cura os aliados em volta, o lado escuro corta os inimigos com os cacos.",
+      "nome": "Órbita Partida",
+      "texto": "Abre um grande buraco negro. Um anel de cristal cerca o buraco negro e intercepta disparos. O anel se parte, lança lâminas pelas tangentes e o núcleo suga os fragmentos de volta. Mire no coração da formação. As lâminas atingem quem foge da borda e cruzam o centro na volta.",
       "circulo": {
         "plano": "chao",
-        "onde": "conjurador"
+        "onde": "mira"
       }
     },
     {
@@ -908,8 +902,8 @@
         "circulo_refracao",
         "circulo_transposicao"
       ],
-      "nome": "Estilhaço Errante",
-      "texto": "Dois círculos se ligam: os cacos que caem na mira saem também do círculo sob os seus pés, e voltam para a mira de novo.",
+      "nome": "Disco de Acreção",
+      "texto": "Abre um grande buraco negro. O buraco negro inclina o terreno ao redor e cria uma espiral de óleo. A matéria desliza pela espiral até o centro e o último giro a ejeta pela direção da mira. Escolha a saída do giro para atirar a massa contra uma parede ou outra fileira inimiga.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -922,11 +916,11 @@
         "circulo_refracao",
         "circulo_espelho"
       ],
-      "nome": "Galeria de Espelhos",
-      "texto": "Um espelho de mercúrio se ergue atrás de você e multiplica a luz: os inimigos à frente ficam cegos com os reflexos e você fica protegido pelo espelho.",
+      "nome": "Singularidade Errante",
+      "texto": "Abre um grande buraco negro. O próprio buraco negro atravessa o campo, rebate em obstáculos e arrasta a massa capturada. Na última curva, os destroços escapam pela tangente. Use a parede para fazê-lo passar duas vezes pela mesma formação. Sem parede, ele descreve um arco de retorno.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "conjurador"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -936,11 +930,11 @@
         "circulo_refracao",
         "circulo_natureza"
       ],
-      "nome": "Espectro das Naturezas",
-      "texto": "Um círculo no alto parte a luz nas cores de todos os elementos e a derrama sobre os inimigos, que ficam fracos a tudo por um tempo.",
+      "nome": "Eclipse Térmico",
+      "texto": "Abre um grande buraco negro. O buraco negro persegue a maior fonte de calor. Quando o núcleo se abre, a matéria engolida sai em cometas que buscam os demais alvos aquecidos. Use fogo para mudar o destino da perseguição. Sem calor, vale a presa inicial. Sem outros alvos, os cometas convergem nela.",
       "circulo": {
         "plano": "chao",
-        "onde": "alto"
+        "onde": "mira"
       }
     },
     {
@@ -950,8 +944,8 @@
         "circulo_condensacao",
         "circulo_petrificacao"
       ],
-      "nome": "Coração de Pedra",
-      "texto": "O círculo condensa a pedra num coração pesado que cai no centro da mira: quem está lá vira estátua e a pedra estilhaça em volta.",
+      "nome": "Pavio de Âmbar",
+      "texto": "Fios de resina ligam os alvos na área e o ponto de impacto. O fogo percorre cada fio uma vez e fecha o caminho no último nó. Mire entre grupos. Contra um único chefe, o fio se estende até a manopla e queima o caminho.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -964,11 +958,11 @@
         "circulo_condensacao",
         "circulo_inversao"
       ],
-      "nome": "Destilado Vital",
-      "texto": "O círculo em volta de você destila a vida: os aliados ganham escudo e cura, e o resto da mistura, invertido, apodrece os inimigos perto.",
+      "nome": "Demolição Calculada",
+      "texto": "Estacas de cristal atravessam a área em fileiras. As duas bordas explodem em direção ao centro e a última fileira rompe o solo. Alinhe o eixo com a rota de fuga. O corredor central parece seguro só até o fechamento.",
       "circulo": {
         "plano": "chao",
-        "onde": "conjurador"
+        "onde": "mira"
       }
     },
     {
@@ -978,11 +972,11 @@
         "circulo_condensacao",
         "circulo_transposicao"
       ],
-      "nome": "Golpe Transposto",
-      "texto": "Um portal de pé guarda o golpe; o outro se abre sobre o inimigo mirado e solta tudo de uma vez, atordoando.",
+      "nome": "Estrada de Fogo",
+      "texto": "A manopla abre uma trilha inicial na mira e registra o trajeto do Alquimista. A ignição refaz o caminho de volta, inclusive nas curvas. Cruze a rota dos perseguidores e saia pela lateral. Parado, o fogo percorre a trilha inicial.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "frente"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -992,11 +986,11 @@
         "circulo_condensacao",
         "circulo_espelho"
       ],
-      "nome": "Gota de Mercúrio",
-      "texto": "Um círculo no alto condensa o mercúrio numa gota enorme que cai sobre a mira, empurra quem está perto e espalha ondas que pesam.",
+      "nome": "Aríete de Prata",
+      "texto": "Um pistão de mercúrio dispara em linha, explode no obstáculo e volta pela linha refletida. Em campo aberto, retorna da extremidade do alcance. Escolha o ângulo da parede para atingir quem está atrás da cobertura.",
       "circulo": {
         "plano": "chao",
-        "onde": "alto"
+        "onde": "mira"
       }
     },
     {
@@ -1006,11 +1000,11 @@
         "circulo_condensacao",
         "circulo_natureza"
       ],
-      "nome": "Essência Pura",
-      "texto": "O círculo de pé às suas costas destila o elemento que o inimigo mais teme e dispara um frasco só: ele fica fraco e leva o golpe inteiro.",
+      "nome": "Fornalha Predadora",
+      "texto": "Uma chama percorre os inimigos na ordem em que os ataques básicos os assinalam. Sem novas indicações, busca a fonte mais quente e termina nela. Marque o inimigo prioritário por último ou concentre toda a perseguição no chefe.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "conjurador"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -1020,8 +1014,8 @@
         "circulo_petrificacao",
         "circulo_inversao"
       ],
-      "nome": "Estátuas de Sal",
-      "texto": "O círculo vira os inimigos em estátuas de sal; o sal que sobra sobe para curar os aliados, e depois as estátuas racham.",
+      "nome": "Estufa de Âmbar",
+      "texto": "Cápsulas translúcidas crescem em torno dos alvos. Atacá-las abre uma face e projeta estilhaços na direção do golpe. As demais racham para dentro ao final. Decida de que lado atacar. As cápsulas nunca bloqueiam aliados nem impedem que acertem o alvo.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -1034,11 +1028,11 @@
         "circulo_petrificacao",
         "circulo_transposicao"
       ],
-      "nome": "Troca Pétrea",
-      "texto": "Você troca de lugar com o inimigo mirado; ele chega onde você estava já virando pedra, e o chão em volta de você estoura.",
+      "nome": "Prensa de Resina",
+      "texto": "Duas faixas paralelas conduzem inimigos em sentidos opostos e alternam aderência e deslizamento. As faixas se juntam numa costura que prende os alvos. Trace a costura entre duas frentes para agrupá-las. O fechamento também alcança um alvo isolado.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "frente"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -1048,11 +1042,11 @@
         "circulo_petrificacao",
         "circulo_espelho"
       ],
-      "nome": "Estátua Espelhada",
-      "texto": "Um espelho de mercúrio de pé guarda você; quem olha para ele à sua frente vira pedra, e o espelho ainda devolve o golpe.",
+      "nome": "Cama de Gato",
+      "texto": "Pilares de resina esticam fios elásticos sobre o caminho. Uma criatura que cruza um fio é lançada em direção ao outro. O último fio se fecha sobre a passagem. Tranque uma porta ou jogue o inimigo contra os fios. Os pilares fornecem apoio mesmo sem paredes.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "conjurador"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -1062,8 +1056,8 @@
         "circulo_petrificacao",
         "circulo_natureza"
       ],
-      "nome": "Fóssil Vivo",
-      "texto": "O círculo reescreve a natureza dos inimigos para pedra: atordoados, eles endurecem de dentro para fora e ficam frágeis a tudo.",
+      "nome": "Colmeia Errante",
+      "texto": "Um ninho adere ao alvo e lança parasitas contra outras fontes de calor. Cada parasita regressa uma vez ao hospedeiro e o ninho se rompe. Cole a colmeia no inimigo mais resistente. Se ele estiver isolado, os parasitas voltam diretamente contra ele.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -1076,11 +1070,11 @@
         "circulo_inversao",
         "circulo_transposicao"
       ],
-      "nome": "Balança Invertida",
-      "texto": "O círculo em volta de você troca a sorte de todos: os aliados se curam e ficam velozes, os inimigos definham com o que os aliados perderam.",
+      "nome": "Geleira de Vidro",
+      "texto": "Placas deslizam em linha e erguem uma muralha frágil. Um ataque quebra a seção atingida e lança os cacos para o outro lado. As demais tombam no final. Divida a horda e abra uma passagem onde a equipe quiser atacar. Aliados podem atravessar a parede.",
       "circulo": {
         "plano": "chao",
-        "onde": "conjurador"
+        "onde": "mira"
       }
     },
     {
@@ -1090,11 +1084,11 @@
         "circulo_inversao",
         "circulo_espelho"
       ],
-      "nome": "Reflexo Purificador",
-      "texto": "Um espelho de pé à sua frente limpa os males dos aliados e os devolve, invertidos, aos inimigos: o que era bom neles se desfaz.",
+      "nome": "Galeria de Espelhos",
+      "texto": "Facetas inclinadas transformam o próximo projétil direto do Alquimista em linhas cruzadas. No fim, as facetas se alinham e disparam pela mira original. Escolha qual disparo atravessará a galeria. Na ausência dele, a manopla fornece uma ampola.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "frente"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -1104,8 +1098,8 @@
         "circulo_inversao",
         "circulo_natureza"
       ],
-      "nome": "Natureza Invertida",
-      "texto": "O círculo vira do avesso a natureza dos inimigos: o que os protegia passa a feri-los, e o que eles perdem volta como cura aos aliados.",
+      "nome": "Coroa de Caça",
+      "texto": "Cristais se fincam nas rotas de fuga de uma presa. Cruzar a borda desperta os estilhaços daquele setor. Ao final, os demais se fecham sobre o centro. Use contra grupos em dispersão. Uma presa imóvel recebe o fechamento dos cristais restantes.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -1118,11 +1112,11 @@
         "circulo_transposicao",
         "circulo_espelho"
       ],
-      "nome": "Portal de Mercúrio",
-      "texto": "Você atravessa um portal de mercúrio e sai lá na frente, ferindo quem estava no caminho; atrás de você, o portal desaba e empurra quem chegou perto.",
+      "nome": "Pista de Colisão",
+      "texto": "Duas correntes de óleo lançam inimigos e massas de mercúrio uns contra os outros. O choque central expele destroços perpendicularmente à pista. Escolha a inclinação para atingir também quem ficou nos flancos. A massa de mercúrio substitui um lado vazio.",
       "circulo": {
-        "plano": "vertical",
-        "onde": "frente"
+        "plano": "chao",
+        "onde": "mira"
       }
     },
     {
@@ -1132,8 +1126,8 @@
         "circulo_transposicao",
         "circulo_natureza"
       ],
-      "nome": "Semente Errante",
-      "texto": "O círculo planta a natureza das raízes nos inimigos e a transpõe de um para o outro: as raízes prendem e brotam de novo em quem está perto.",
+      "nome": "Serpente de Combustão",
+      "texto": "Uma serpente de óleo segue a presa. Quando cruza o próprio rastro, a primeira volta fechada incendeia seu interior. Se não cruzar, o rastro inteiro queima no fim. Conduza a perseguição em curva. Com um alvo imóvel, a serpente dá a volta em torno dele.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -1146,8 +1140,8 @@
         "circulo_espelho",
         "circulo_natureza"
       ],
-      "nome": "Mar de Mercúrio",
-      "texto": "O círculo vira o chão em mercúrio líquido: os inimigos ficam molhados e lentos, e uma onda prateada os empurra para fora.",
+      "nome": "Matilha de Prata",
+      "texto": "Esferas cercam a presa. Quando o Alquimista acerta outra criatura com o básico, a matilha cruza o campo para cercá-la. Ao final, ataca por lados opostos. Alterne entre alvos distantes para atravessar um grupo ou mantenha o cerco sobre uma única presa.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -14937,28 +14931,23 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "hostil",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "linha",
-      "raioArea": 1,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
       "alcanceCelulas": 8,
       "formulaDano": "4d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "exposto",
-          "pct": 10,
-          "duracaoMs": 3000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_prisma_condensado_1",
-          "duracaoMs": 600
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_prisma_condensado_2",
-          "duracaoMs": 1000
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -14968,10 +14957,10 @@
         "ultimate"
       ],
       "id": "ult_prisma_condensado",
-      "nome": "Prisma Condensado",
+      "nome": "Supernova Negra",
       "papel": "dano",
       "visual": {
-        "cor": "#c8f0ff",
+        "cor": "#ff7432",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -14979,7 +14968,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -14987,16 +14976,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_prisma_condensado_2",
-              "duracaoMs": 1700
+              "duracaoMs": 2800
             }
           ]
         }
@@ -15004,11 +14993,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Prisma se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
-              "tipo": "definhando",
-              "pct": 20,
+              "tipo": "exposto",
+              "pct": 10,
               "duracaoMs": 3000
             }
           ],
@@ -15019,7 +15008,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Prisma pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -15035,7 +15024,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Prisma cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -15047,7 +15036,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Prisma ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -15061,7 +15050,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Prisma salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -15077,12 +15066,12 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "cone",
-      "raioArea": 4,
-      "alcanceCelulas": 4,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [],
@@ -15092,10 +15081,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Prisma Condensado (leque)",
+      "nome": "Supernova Negra (captura)",
       "papel": "dano",
       "visual": {
-        "cor": "#c8f0ff",
+        "cor": "#ff7432",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15123,8 +15112,8 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 8,
+      "raioArea": 6,
+      "alcanceCelulas": 7,
       "formulaDano": "1d6",
       "formulaCura": null,
       "efeitos": [],
@@ -15134,10 +15123,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Prisma Condensado (cacos)",
+      "nome": "Supernova Negra (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#c8f0ff",
+        "cor": "#ff7432",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15164,20 +15153,15 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 7,
+      "raioArea": 6,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "resfriado",
-          "pct": 40,
-          "duracaoMs": 3000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_jardim_de_cristal_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -15187,10 +15171,10 @@
         "ultimate"
       ],
       "id": "ult_jardim_de_cristal",
-      "nome": "Jardim de Cristal",
-      "papel": "controle",
+      "nome": "Horizonte de Eventos",
+      "papel": "dano",
       "visual": {
-        "cor": "#b8e8f0",
+        "cor": "#edb949",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -15198,7 +15182,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -15206,16 +15190,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_jardim_de_cristal_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -15223,7 +15207,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Jardim se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -15238,7 +15222,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Jardim pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -15254,7 +15238,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Jardim cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -15266,7 +15250,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Jardim ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -15280,7 +15264,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Jardim salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -15300,26 +15284,21 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
+      "raioArea": 6,
       "alcanceCelulas": 7,
       "formulaDano": "3d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "petrificado",
-          "duracaoMs": 1600
-        }
-      ],
+      "efeitos": [],
       "id": "ult_jardim_de_cristal_1",
       "icone": "sig_ult_carcere__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Jardim de Cristal (cristais)",
+      "nome": "Horizonte de Eventos (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#b8e8f0",
+        "cor": "#edb949",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15343,28 +15322,23 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "hostil",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 3,
-      "alcanceCelulas": 0,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "exposto",
-          "pct": 10,
-          "duracaoMs": 3000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_luz_invertida_1",
-          "duracaoMs": 500
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_luz_invertida_2",
-          "duracaoMs": 1000
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -15374,10 +15348,10 @@
         "ultimate"
       ],
       "id": "ult_luz_invertida",
-      "nome": "Luz Invertida",
-      "papel": "cura",
+      "nome": "Órbita Partida",
+      "papel": "dano",
       "visual": {
-        "cor": "#fff0b8",
+        "cor": "#b1f7ff",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -15385,7 +15359,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -15393,16 +15367,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_luz_invertida_2",
-              "duracaoMs": 1700
+              "duracaoMs": 2800
             }
           ]
         }
@@ -15410,11 +15384,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Luz invertida se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
-              "tipo": "definhando",
-              "pct": 20,
+              "tipo": "exposto",
+              "pct": 10,
               "duracaoMs": 3000
             }
           ],
@@ -15425,7 +15399,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Luz invertida pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -15441,7 +15415,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Luz invertida cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -15453,7 +15427,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Luz invertida ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -15467,7 +15441,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Luz invertida salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -15484,30 +15458,24 @@
       "velocidadeProjetil": 0,
       "grau": "S",
       "conjuracaoMs": 0,
-      "papel": "cura",
-      "politicaAlvo": "aliados",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 3,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "2d6",
-      "efeitos": [
-        {
-          "tipo": "cura_periodica",
-          "valor": 3,
-          "duracaoMs": 4000
-        }
-      ],
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
       "id": "ult_luz_invertida_1",
       "icone": "sig_ult_santuario__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Luz Invertida (lado claro)",
+      "nome": "Órbita Partida (captura)",
+      "papel": "dano",
       "visual": {
-        "cor": "#fff0b8",
+        "cor": "#b1f7ff",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15531,12 +15499,12 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 3,
-      "alcanceCelulas": 0,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 7,
       "formulaDano": "1d6",
       "formulaCura": null,
       "efeitos": [],
@@ -15546,10 +15514,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Luz Invertida (lado escuro)",
+      "nome": "Órbita Partida (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#fff0b8",
+        "cor": "#b1f7ff",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15576,21 +15544,20 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 7,
+      "raioArea": 6,
+      "alcanceCelulas": 8,
       "formulaDano": "3d6",
       "formulaCura": null,
       "efeitos": [
         {
           "tipo": "fase",
           "ref": "ult_estilhaco_errante_1",
-          "duracaoMs": 600,
-          "em": "conjurador"
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_estilhaco_errante_2",
-          "duracaoMs": 1000
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -15600,10 +15567,10 @@
         "ultimate"
       ],
       "id": "ult_estilhaco_errante",
-      "nome": "Estilhaço Errante",
+      "nome": "Disco de Acreção",
       "papel": "dano",
       "visual": {
-        "cor": "#d0e0ff",
+        "cor": "#78dcdc",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -15611,7 +15578,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -15619,16 +15586,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_estilhaco_errante_2",
-              "duracaoMs": 1700
+              "duracaoMs": 2800
             }
           ]
         }
@@ -15636,7 +15603,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Estilhaço se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -15651,7 +15618,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Estilhaço pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -15667,7 +15634,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Estilhaço cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -15679,7 +15646,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Estilhaço ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -15693,7 +15660,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Estilhaço salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -15709,12 +15676,12 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 2,
-      "alcanceCelulas": 0,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [],
@@ -15724,10 +15691,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Estilhaço Errante (cacos de volta)",
+      "nome": "Disco de Acreção (captura)",
       "papel": "dano",
       "visual": {
-        "cor": "#d0e0ff",
+        "cor": "#78dcdc",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15755,27 +15722,21 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
+      "raioArea": 6,
       "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "exposto",
-          "pct": 10,
-          "duracaoMs": 3000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_estilhaco_errante_2",
       "icone": "sig_ult_tempestade_de_passos__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Estilhaço Errante (última chuva)",
+      "nome": "Disco de Acreção (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#d0e0ff",
+        "cor": "#78dcdc",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -15799,28 +15760,23 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "hostil",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "cone",
-      "raioArea": 5,
-      "alcanceCelulas": 5,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 8,
       "formulaDano": "3d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "cego",
-          "duracaoMs": 1500
-        },
-        {
           "tipo": "fase",
           "ref": "ult_galeria_de_espelhos_1",
-          "duracaoMs": 100,
-          "em": "conjurador"
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_galeria_de_espelhos_2",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -15830,10 +15786,10 @@
         "ultimate"
       ],
       "id": "ult_galeria_de_espelhos",
-      "nome": "Galeria de Espelhos",
-      "papel": "defesa",
+      "nome": "Singularidade Errante",
+      "papel": "dano",
       "visual": {
-        "cor": "#e0e8f0",
+        "cor": "#83d4ff",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -15841,7 +15797,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -15849,16 +15805,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_galeria_de_espelhos_2",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -15866,7 +15822,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Galeria se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -15881,7 +15837,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Galeria pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -15897,7 +15853,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Galeria cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -15909,7 +15865,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Galeria ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -15923,7 +15879,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Galeria salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -15940,36 +15896,40 @@
       "velocidadeProjetil": 0,
       "grau": "S",
       "conjuracaoMs": 0,
-      "papel": "defesa",
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 7,
+      "formulaDano": "3d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "escudo",
-          "valor": 16,
-          "duracaoMs": 5000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_galeria_de_espelhos_1",
       "icone": "sig_ult_bastiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Galeria de Espelhos (espelho)",
+      "nome": "Singularidade Errante (captura)",
+      "papel": "dano",
       "visual": {
-        "cor": "#e0e8f0",
+        "cor": "#83d4ff",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
         "assinatura": "ult_alquimista"
       },
-      "interna": true
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
     },
     {
       "custoRecurso": 0,
@@ -15977,31 +15937,25 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "cone",
-      "raioArea": 5,
-      "alcanceCelulas": 5,
+      "tipoArea": "quadrado",
+      "raioArea": 6,
+      "alcanceCelulas": 7,
       "formulaDano": "1d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "exposto",
-          "pct": 10,
-          "duracaoMs": 3000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_galeria_de_espelhos_2",
       "icone": "sig_ult_bastiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Galeria de Espelhos (reflexos)",
+      "nome": "Singularidade Errante (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#e0e8f0",
+        "cor": "#83d4ff",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16028,20 +15982,15 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 3,
-      "alcanceCelulas": 7,
+      "raioArea": 6,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "exposto",
-          "pct": 20,
-          "duracaoMs": 5000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_espectro_das_naturezas_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -16051,10 +16000,10 @@
         "ultimate"
       ],
       "id": "ult_espectro_das_naturezas",
-      "nome": "Espectro das Naturezas",
-      "papel": "controle",
+      "nome": "Eclipse Térmico",
+      "papel": "dano",
       "visual": {
-        "cor": "#f0c8ff",
+        "cor": "#ffb743",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -16062,7 +16011,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -16070,16 +16019,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_espectro_das_naturezas_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -16087,11 +16036,11 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Espectro se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
-              "tipo": "definhando",
-              "pct": 20,
+              "tipo": "exposto",
+              "pct": 10,
               "duracaoMs": 3000
             }
           ],
@@ -16102,7 +16051,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Espectro pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -16118,7 +16067,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Espectro cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -16130,7 +16079,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Espectro ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -16144,7 +16093,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Espectro salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -16164,7 +16113,7 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 3,
+      "raioArea": 6,
       "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
@@ -16175,10 +16124,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Espectro das Naturezas (cortina)",
+      "nome": "Eclipse Térmico (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#f0c8ff",
+        "cor": "#ffb743",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16205,19 +16154,15 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 1,
-      "alcanceCelulas": 7,
+      "raioArea": 3,
+      "alcanceCelulas": 8,
       "formulaDano": "5d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "petrificado",
-          "duracaoMs": 2000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_coracao_de_pedra_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -16227,10 +16172,10 @@
         "ultimate"
       ],
       "id": "ult_coracao_de_pedra",
-      "nome": "Coração de Pedra",
+      "nome": "Pavio de Âmbar",
       "papel": "dano",
       "visual": {
-        "cor": "#c8b090",
+        "cor": "#f18c2c",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -16238,7 +16183,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -16246,16 +16191,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_coracao_de_pedra_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -16263,7 +16208,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Coração se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -16278,7 +16223,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Coração pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -16294,7 +16239,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Coração cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -16306,7 +16251,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Coração ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -16320,7 +16265,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Coração salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -16340,27 +16285,21 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
+      "raioArea": 3,
       "alcanceCelulas": 7,
       "formulaDano": "1d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "atolado",
-          "pct": 30,
-          "duracaoMs": 2500
-        }
-      ],
+      "efeitos": [],
       "id": "ult_coracao_de_pedra_1",
       "icone": "sig_ult_cometa__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Coração de Pedra (lascas)",
+      "nome": "Pavio de Âmbar (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#c8b090",
+        "cor": "#f18c2c",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16384,28 +16323,23 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "aliados",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
+      "tipoArea": "quadrado",
       "raioArea": 3,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "2d6",
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
       "efeitos": [
-        {
-          "tipo": "escudo",
-          "valor": 12,
-          "duracaoMs": 5000
-        },
         {
           "tipo": "fase",
           "ref": "ult_destilado_vital_1",
-          "duracaoMs": 600
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_destilado_vital_2",
-          "duracaoMs": 1000
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -16415,10 +16349,10 @@
         "ultimate"
       ],
       "id": "ult_destilado_vital",
-      "nome": "Destilado Vital",
-      "papel": "cura",
+      "nome": "Demolição Calculada",
+      "papel": "dano",
       "visual": {
-        "cor": "#b8ffd0",
+        "cor": "#ff8577",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -16426,7 +16360,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -16434,16 +16368,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_destilado_vital_2",
-              "duracaoMs": 1700
+              "duracaoMs": 2800
             }
           ]
         }
@@ -16451,7 +16385,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Destilado se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -16466,18 +16400,23 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Destilado assenta os aliados no passo (mais rápidos por um tempo).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
-              "tipo": "acelerado",
-              "pct": 25,
-              "duracaoMs": 4000
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
             }
           ]
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Destilado cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -16489,18 +16428,21 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Destilado volta em pulsos de cura sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
-              "tipo": "cura_periodica",
-              "valor": 3,
-              "duracaoMs": 4000
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
             }
           ]
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Destilado salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -16516,31 +16458,25 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
+      "tipoArea": "quadrado",
       "raioArea": 3,
-      "alcanceCelulas": 0,
+      "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "definhando",
-          "pct": 25,
-          "duracaoMs": 4000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_destilado_vital_1",
       "icone": "sig_ult_renascer__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Destilado Vital (resto)",
+      "nome": "Demolição Calculada (captura)",
       "papel": "dano",
       "visual": {
-        "cor": "#b8ffd0",
+        "cor": "#ff8577",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16565,14 +16501,13 @@
       "velocidadeProjetil": 0,
       "grau": "S",
       "conjuracaoMs": 0,
-      "papel": "cura",
-      "politicaAlvo": "aliados",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
+      "tipoArea": "quadrado",
       "raioArea": 3,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "1d6",
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
       "efeitos": [],
       "id": "ult_destilado_vital_2",
       "icone": "sig_ult_renascer__alquimista_1",
@@ -16580,9 +16515,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Destilado Vital (última gota)",
+      "nome": "Demolição Calculada (desfecho)",
+      "papel": "dano",
       "visual": {
-        "cor": "#b8ffd0",
+        "cor": "#ff8577",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16609,7 +16545,7 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 1,
+      "raioArea": 3,
       "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
@@ -16617,7 +16553,7 @@
         {
           "tipo": "fase",
           "ref": "ult_golpe_transposto_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -16627,10 +16563,10 @@
         "ultimate"
       ],
       "id": "ult_golpe_transposto",
-      "nome": "Golpe Transposto",
+      "nome": "Estrada de Fogo",
       "papel": "dano",
       "visual": {
-        "cor": "#a8c8ff",
+        "cor": "#ff723a",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -16638,7 +16574,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -16646,16 +16582,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_golpe_transposto_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -16663,7 +16599,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Golpe transposto se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -16678,7 +16614,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Golpe transposto pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -16694,7 +16630,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Golpe transposto cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -16706,7 +16642,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Golpe transposto ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -16720,7 +16656,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Golpe transposto salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -16740,26 +16676,21 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 8,
+      "raioArea": 3,
+      "alcanceCelulas": 7,
       "formulaDano": "4d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "atordoar",
-          "duracaoMs": 600
-        }
-      ],
+      "efeitos": [],
       "id": "ult_golpe_transposto_1",
       "icone": "sig_ult_execucao_presa__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Golpe Transposto (martelo)",
+      "nome": "Estrada de Fogo (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#a8c8ff",
+        "cor": "#ff723a",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16786,19 +16717,15 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 7,
+      "raioArea": 3,
+      "alcanceCelulas": 8,
       "formulaDano": "4d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "empurrao",
-          "valor": 2
-        },
-        {
           "tipo": "fase",
           "ref": "ult_gota_de_mercurio_1",
-          "duracaoMs": 800
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1200,
@@ -16808,10 +16735,10 @@
         "ultimate"
       ],
       "id": "ult_gota_de_mercurio",
-      "nome": "Gota de Mercúrio",
+      "nome": "Aríete de Prata",
       "papel": "dano",
       "visual": {
-        "cor": "#d8dce8",
+        "cor": "#fde996",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -16819,7 +16746,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -16827,16 +16754,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_gota_de_mercurio_1",
-              "duracaoMs": 1500
+              "duracaoMs": 2800
             }
           ]
         }
@@ -16844,7 +16771,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Gota se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -16859,7 +16786,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Gota pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -16875,7 +16802,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Gota cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -16887,7 +16814,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Gota ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -16901,7 +16828,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Gota salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -16925,23 +16852,17 @@
       "alcanceCelulas": 7,
       "formulaDano": "1d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "resfriado",
-          "pct": 35,
-          "duracaoMs": 2500
-        }
-      ],
+      "efeitos": [],
       "id": "ult_gota_de_mercurio_1",
       "icone": "sig_ult_cometa__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Gota de Mercúrio (ondas)",
+      "nome": "Aríete de Prata (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#d8dce8",
+        "cor": "#fde996",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -16968,20 +16889,15 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 1,
+      "raioArea": 3,
       "alcanceCelulas": 8,
       "formulaDano": "3d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "exposto",
-          "pct": 25,
-          "duracaoMs": 5000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_essencia_pura_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -16991,10 +16907,10 @@
         "ultimate"
       ],
       "id": "ult_essencia_pura",
-      "nome": "Essência Pura",
+      "nome": "Fornalha Predadora",
       "papel": "dano",
       "visual": {
-        "cor": "#ffd8a0",
+        "cor": "#fd572d",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -17002,7 +16918,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -17010,16 +16926,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_essencia_pura_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -17027,189 +16943,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Essência se espalha (+1 de raio) e deixa os atingidos definhando.",
-          "efeitos": [
-            {
-              "tipo": "definhando",
-              "pct": 20,
-              "duracaoMs": 3000
-            }
-          ],
-          "ajustes": {
-            "raio": 1,
-            "desde": 4
-          }
-        },
-        "hermetico": {
-          "eixo": "controle",
-          "texto": "Hermetismo: a Essência pesa sobre quem atinge (lentos e, no auge, presos).",
-          "efeitos": [
-            {
-              "tipo": "resfriado",
-              "pct": 40,
-              "duracaoMs": 3000
-            },
-            {
-              "tipo": "enraizado",
-              "duracaoMs": 1000,
-              "desde": 7
-            }
-          ]
-        },
-        "artifice": {
-          "eixo": "grupo",
-          "texto": "Artifício: a Essência cobre os aliados em volta com um escudo.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 10,
-              "duracaoMs": 5000,
-              "em": "aliados"
-            }
-          ]
-        },
-        "condensador": {
-          "eixo": "eco",
-          "texto": "Condensação: a Essência ecoa; um instante depois, o golpe volta sobre os mesmos.",
-          "efeitos": [
-            {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 900,
-              "interno": {
-                "tipo": "dano_direto",
-                "valor": 8
-              }
-            }
-          ]
-        },
-        "andarilho_de_prata": {
-          "eixo": "alvos",
-          "texto": "Caminho de Prata: a Essência salta para mais dois inimigos fora do alcance.",
-          "efeitos": [],
-          "ajustes": {
-            "saltos": 2,
-            "saltoPct": 40,
-            "desde": 3
-          }
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "conjuracaoMs": 0,
-      "politicaAlvo": "celula",
-      "politicaImpacto": "area",
-      "tipoArea": "quadrado",
-      "raioArea": 1,
-      "alcanceCelulas": 8,
-      "formulaDano": "4d6",
-      "formulaCura": null,
-      "efeitos": [],
-      "id": "ult_essencia_pura_1",
-      "icone": "sig_ult_sangria__alquimista_1",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "nome": "Essência Pura (frasco)",
-      "papel": "dano",
-      "visual": {
-        "cor": "#ffd8a0",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "golpe",
-        "assinatura": "ult_alquimista"
-      },
-      "interna": true,
-      "marcos": {
-        "2": {
-          "texto": "+1 de raio",
-          "raio": 1
-        },
-        "4": {
-          "texto": "+1 de raio",
-          "raio": 1
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "politicaAlvo": "celula",
-      "politicaImpacto": "area",
-      "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 7,
-      "formulaDano": "2d6",
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "petrificado",
-          "duracaoMs": 1800
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_estatuas_de_sal_1",
-          "duracaoMs": 500,
-          "em": "conjurador"
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_estatuas_de_sal_2",
-          "duracaoMs": 1000
-        }
-      ],
-      "conjuracaoMs": 1100,
-      "icone": "sig_ult_fortaleza__alquimista_1",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "id": "ult_estatuas_de_sal",
-      "nome": "Estátuas de Sal",
-      "papel": "controle",
-      "visual": {
-        "cor": "#f4f0e8",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "nivel",
-        "assinatura": "ult_alquimista"
-      },
-      "marcos": {
-        "2": {
-          "texto": "O círculo cresce: +1 de raio.",
-          "raio": 1
-        },
-        "3": {
-          "texto": "Mais funda: +15% de dano e cura.",
-          "danoPct": 15
-        },
-        "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
-          "raio": 1
-        },
-        "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "ult_estatuas_de_sal_2",
-              "duracaoMs": 1700
-            }
-          ]
-        }
-      },
-      "leituras": {
-        "prismatico": {
-          "eixo": "area",
-          "texto": "Prisma: as Estátuas se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -17224,7 +16958,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: as Estátuas pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -17240,7 +16974,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: as Estátuas cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -17252,7 +16986,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: as Estátuas ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -17266,7 +17000,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: as Estátuas salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -17283,14 +17017,190 @@
       "velocidadeProjetil": 0,
       "grau": "S",
       "conjuracaoMs": 0,
-      "papel": "cura",
-      "politicaAlvo": "aliados",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
+      "tipoArea": "quadrado",
       "raioArea": 3,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "2d6",
+      "alcanceCelulas": 7,
+      "formulaDano": "4d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_essencia_pura_1",
+      "icone": "sig_ult_sangria__alquimista_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Fornalha Predadora (desfecho)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#fd572d",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "fase",
+          "ref": "ult_estatuas_de_sal_1",
+          "duracaoMs": 1150
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_estatuas_de_sal_2",
+          "duracaoMs": 2100
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_fortaleza__alquimista_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_estatuas_de_sal",
+      "nome": "Estufa de Âmbar",
+      "papel": "dano",
+      "visual": {
+        "cor": "#ffce65",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_alquimista"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O raio cresce uma célula.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O raio cresce mais uma célula.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O desfecho se repete.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_estatuas_de_sal_2",
+              "duracaoMs": 2800
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
       "efeitos": [],
       "id": "ult_estatuas_de_sal_1",
       "icone": "sig_ult_fortaleza__alquimista_1",
@@ -17298,9 +17208,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Estátuas de Sal (sal que cura)",
+      "nome": "Estufa de Âmbar (captura)",
+      "papel": "dano",
       "visual": {
-        "cor": "#f4f0e8",
+        "cor": "#ffce65",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -17328,7 +17239,7 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
+      "raioArea": 3,
       "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
@@ -17339,10 +17250,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Estátuas de Sal (estátuas racham)",
+      "nome": "Estufa de Âmbar (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#f4f0e8",
+        "cor": "#ffce65",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -17366,26 +17277,18 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "contato",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 6,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
       "formulaDano": "3d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "trocar_lugar"
-        },
-        {
-          "tipo": "petrificado",
-          "duracaoMs": 2000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_troca_petrea_1",
-          "duracaoMs": 900,
-          "em": "conjurador"
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -17395,10 +17298,10 @@
         "ultimate"
       ],
       "id": "ult_troca_petrea",
-      "nome": "Troca Pétrea",
-      "papel": "controle",
+      "nome": "Prensa de Resina",
+      "papel": "dano",
       "visual": {
-        "cor": "#b0a088",
+        "cor": "#58ccbc",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -17406,25 +17309,24 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce e a magia pesa mais (+10%).",
-          "danoPct": 10
+          "texto": "O raio cresce uma célula.",
+          "raio": 1
         },
         "3": {
           "texto": "Mais funda: +15% de dano e cura.",
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +15%.",
-          "danoPct": 15
+          "texto": "O raio cresce mais uma célula.",
+          "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_troca_petrea_1",
-              "duracaoMs": 1600,
-              "em": "conjurador"
+              "duracaoMs": 2800
             }
           ]
         }
@@ -17432,18 +17334,22 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Troca se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
               "pct": 10,
               "duracaoMs": 3000
             }
-          ]
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Troca pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -17459,7 +17365,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Troca cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -17471,7 +17377,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Troca ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -17485,8 +17391,13 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Troca salta para mais dois inimigos fora do alcance.",
-          "efeitos": []
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
         }
       }
     },
@@ -17496,30 +17407,25 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 2,
-      "alcanceCelulas": 0,
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "empurrao",
-          "valor": 1
-        }
-      ],
+      "efeitos": [],
       "id": "ult_troca_petrea_1",
       "icone": "sig_ult_avanco_blindado__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Troca Pétrea (chão estoura)",
+      "nome": "Prensa de Resina (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#b0a088",
+        "cor": "#58ccbc",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -17543,28 +17449,23 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "hostil",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "cone",
-      "raioArea": 4,
-      "alcanceCelulas": 4,
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "petrificado",
-          "duracaoMs": 1500
-        },
-        {
           "tipo": "fase",
           "ref": "ult_estatua_espelhada_1",
-          "duracaoMs": 100,
-          "em": "conjurador"
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_estatua_espelhada_2",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -17574,10 +17475,10 @@
         "ultimate"
       ],
       "id": "ult_estatua_espelhada",
-      "nome": "Estátua Espelhada",
-      "papel": "defesa",
+      "nome": "Cama de Gato",
+      "papel": "dano",
       "visual": {
-        "cor": "#c0c8d0",
+        "cor": "#92e975",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -17585,7 +17486,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -17593,16 +17494,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_estatua_espelhada_2",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -17610,7 +17511,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Estátua espelhada se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -17625,7 +17526,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Estátua espelhada pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -17641,7 +17542,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Estátua espelhada cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -17653,7 +17554,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Estátua espelhada ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -17667,7 +17568,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Estátua espelhada salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -17684,36 +17585,40 @@
       "velocidadeProjetil": 0,
       "grau": "S",
       "conjuracaoMs": 0,
-      "papel": "defesa",
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "escudo",
-          "valor": 18,
-          "duracaoMs": 5000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_estatua_espelhada_1",
       "icone": "sig_ult_inabalavel__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Estátua Espelhada (espelho)",
+      "nome": "Cama de Gato (captura)",
+      "papel": "dano",
       "visual": {
-        "cor": "#c0c8d0",
+        "cor": "#92e975",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
         "assinatura": "ult_alquimista"
       },
-      "interna": true
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
     },
     {
       "custoRecurso": 0,
@@ -17721,12 +17626,12 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "cone",
-      "raioArea": 4,
-      "alcanceCelulas": 4,
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [],
@@ -17736,10 +17641,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Estátua Espelhada (golpe devolvido)",
+      "nome": "Cama de Gato (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#c0c8d0",
+        "cor": "#92e975",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -17766,19 +17671,15 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 7,
+      "raioArea": 3,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "atordoar",
-          "duracaoMs": 500
-        },
-        {
           "tipo": "fase",
           "ref": "ult_fossil_vivo_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -17788,10 +17689,10 @@
         "ultimate"
       ],
       "id": "ult_fossil_vivo",
-      "nome": "Fóssil Vivo",
-      "papel": "controle",
+      "nome": "Colmeia Errante",
+      "papel": "dano",
       "visual": {
-        "cor": "#a89070",
+        "cor": "#ffff6c",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -17799,7 +17700,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -17807,16 +17708,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_fossil_vivo_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -17824,7 +17725,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Fóssil se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -17839,7 +17740,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Fóssil pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -17855,7 +17756,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Fóssil cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -17867,7 +17768,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Fóssil ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -17881,7 +17782,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Fóssil salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -17901,31 +17802,21 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
+      "raioArea": 3,
       "alcanceCelulas": 7,
       "formulaDano": "3d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "petrificado",
-          "duracaoMs": 1500
-        },
-        {
-          "tipo": "exposto",
-          "pct": 15,
-          "duracaoMs": 4000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_fossil_vivo_1",
       "icone": "sig_ult_legiao__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Fóssil Vivo (fóssil)",
+      "nome": "Colmeia Errante (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#a89070",
+        "cor": "#ffff6c",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -17949,28 +17840,23 @@
       "interrupcao": "ininterrupta",
       "velocidadeProjetil": 0,
       "grau": "S",
-      "politicaAlvo": "aliados",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 4,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "2d6",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "1d6",
+      "formulaCura": null,
       "efeitos": [
-        {
-          "tipo": "acelerado",
-          "pct": 20,
-          "duracaoMs": 4000
-        },
         {
           "tipo": "fase",
           "ref": "ult_balanca_invertida_1",
-          "duracaoMs": 500
+          "duracaoMs": 1150
         },
         {
           "tipo": "fase",
           "ref": "ult_balanca_invertida_2",
-          "duracaoMs": 1000
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -17980,10 +17866,10 @@
         "ultimate"
       ],
       "id": "ult_balanca_invertida",
-      "nome": "Balança Invertida",
-      "papel": "cura",
+      "nome": "Geleira de Vidro",
+      "papel": "dano",
       "visual": {
-        "cor": "#e8d0ff",
+        "cor": "#90afff",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -17991,7 +17877,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -17999,16 +17885,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_balanca_invertida_2",
-              "duracaoMs": 1700
+              "duracaoMs": 2800
             }
           ]
         }
@@ -18016,7 +17902,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Balança se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -18031,452 +17917,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Balança assenta os aliados no passo (mais fortes por um tempo).",
-          "efeitos": [
-            {
-              "tipo": "bonus_dano",
-              "pct": 15,
-              "duracaoMs": 4000
-            }
-          ]
-        },
-        "artifice": {
-          "eixo": "grupo",
-          "texto": "Artifício: a Balança cobre os aliados em volta com um escudo.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 10,
-              "duracaoMs": 5000,
-              "em": "aliados"
-            }
-          ]
-        },
-        "condensador": {
-          "eixo": "eco",
-          "texto": "Condensação: a Balança volta em pulsos de cura sobre os mesmos.",
-          "efeitos": [
-            {
-              "tipo": "cura_periodica",
-              "valor": 3,
-              "duracaoMs": 4000
-            }
-          ]
-        },
-        "andarilho_de_prata": {
-          "eixo": "alvos",
-          "texto": "Caminho de Prata: a Balança salta para mais dois inimigos fora do alcance.",
-          "efeitos": [],
-          "ajustes": {
-            "saltos": 2,
-            "saltoPct": 40,
-            "desde": 3
-          }
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 4,
-      "alcanceCelulas": 0,
-      "formulaDano": "1d6",
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "definhando",
-          "pct": 25,
-          "duracaoMs": 4000
-        }
-      ],
-      "id": "ult_balanca_invertida_1",
-      "icone": "sig_ult_peregrino__alquimista_1",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "nome": "Balança Invertida (prato pesado)",
-      "papel": "dano",
-      "visual": {
-        "cor": "#e8d0ff",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "golpe",
-        "assinatura": "ult_alquimista"
-      },
-      "interna": true,
-      "marcos": {
-        "2": {
-          "texto": "+1 de raio",
-          "raio": 1
-        },
-        "4": {
-          "texto": "+1 de raio",
-          "raio": 1
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "conjuracaoMs": 0,
-      "papel": "cura",
-      "politicaAlvo": "aliados",
-      "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 4,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "1d6",
-      "efeitos": [],
-      "id": "ult_balanca_invertida_2",
-      "icone": "sig_ult_peregrino__alquimista_1",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "nome": "Balança Invertida (troca dos pratos)",
-      "visual": {
-        "cor": "#e8d0ff",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "golpe",
-        "assinatura": "ult_alquimista"
-      },
-      "interna": true,
-      "marcos": {
-        "2": {
-          "texto": "+1 de raio",
-          "raio": 1
-        },
-        "4": {
-          "texto": "+1 de raio",
-          "raio": 1
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "politicaAlvo": "aliados",
-      "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 3,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "1d6",
-      "efeitos": [
-        {
-          "tipo": "purificar"
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_reflexo_purificador_1",
-          "duracaoMs": 600
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_reflexo_purificador_2",
-          "duracaoMs": 1000,
-          "em": "conjurador"
-        }
-      ],
-      "conjuracaoMs": 1100,
-      "icone": "sig_ult_santuario__alquimista_2",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "id": "ult_reflexo_purificador",
-      "nome": "Reflexo Purificador",
-      "papel": "cura",
-      "visual": {
-        "cor": "#f0f8ff",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "nivel",
-        "assinatura": "ult_alquimista"
-      },
-      "marcos": {
-        "2": {
-          "texto": "O círculo cresce: +1 de raio.",
-          "raio": 1
-        },
-        "3": {
-          "texto": "Mais funda: +15% de dano e cura.",
-          "danoPct": 15
-        },
-        "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
-          "raio": 1
-        },
-        "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "ult_reflexo_purificador_2",
-              "duracaoMs": 1700,
-              "em": "conjurador"
-            }
-          ]
-        }
-      },
-      "leituras": {
-        "prismatico": {
-          "eixo": "area",
-          "texto": "Prisma: o Reflexo se espalha (+1 de raio) e deixa os atingidos expostos.",
-          "efeitos": [
-            {
-              "tipo": "exposto",
-              "pct": 10,
-              "duracaoMs": 3000
-            }
-          ],
-          "ajustes": {
-            "raio": 1,
-            "desde": 4
-          }
-        },
-        "hermetico": {
-          "eixo": "controle",
-          "texto": "Hermetismo: o Reflexo assenta os aliados no passo (mais rápidos por um tempo).",
-          "efeitos": [
-            {
-              "tipo": "acelerado",
-              "pct": 25,
-              "duracaoMs": 4000
-            }
-          ]
-        },
-        "artifice": {
-          "eixo": "grupo",
-          "texto": "Artifício: o Reflexo cobre os aliados em volta com um escudo.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 10,
-              "duracaoMs": 5000,
-              "em": "aliados"
-            }
-          ]
-        },
-        "condensador": {
-          "eixo": "eco",
-          "texto": "Condensação: o Reflexo volta em pulsos de cura sobre os mesmos.",
-          "efeitos": [
-            {
-              "tipo": "cura_periodica",
-              "valor": 3,
-              "duracaoMs": 4000
-            }
-          ]
-        },
-        "andarilho_de_prata": {
-          "eixo": "alvos",
-          "texto": "Caminho de Prata: o Reflexo salta para mais dois inimigos fora do alcance.",
-          "efeitos": [],
-          "ajustes": {
-            "saltos": 2,
-            "saltoPct": 40,
-            "desde": 3
-          }
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "area",
-      "tipoArea": "cone",
-      "raioArea": 4,
-      "alcanceCelulas": 4,
-      "formulaDano": "2d6",
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "dissipar",
-          "valor": 2
-        }
-      ],
-      "id": "ult_reflexo_purificador_1",
-      "icone": "sig_ult_santuario__alquimista_2",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "nome": "Reflexo Purificador (farpas)",
-      "papel": "dano",
-      "visual": {
-        "cor": "#f0f8ff",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "golpe",
-        "assinatura": "ult_alquimista"
-      },
-      "interna": true,
-      "marcos": {
-        "2": {
-          "texto": "+1 de raio",
-          "raio": 1
-        },
-        "4": {
-          "texto": "+1 de raio",
-          "raio": 1
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "conjuracaoMs": 0,
-      "papel": "defesa",
-      "politicaAlvo": "proprio",
-      "politicaImpacto": "proprio",
-      "tipoArea": "nenhuma",
-      "raioArea": 0,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "escudo",
-          "valor": 12,
-          "duracaoMs": 5000
-        }
-      ],
-      "id": "ult_reflexo_purificador_2",
-      "icone": "sig_ult_santuario__alquimista_2",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "nome": "Reflexo Purificador (espelho que guarda)",
-      "visual": {
-        "cor": "#f0f8ff",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "golpe",
-        "assinatura": "ult_alquimista"
-      },
-      "interna": true
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "politicaAlvo": "celula",
-      "politicaImpacto": "area",
-      "tipoArea": "quadrado",
-      "raioArea": 3,
-      "alcanceCelulas": 7,
-      "formulaDano": "2d6",
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "exposto",
-          "pct": 20,
-          "duracaoMs": 5000
-        },
-        {
-          "tipo": "resfriado",
-          "pct": 35,
-          "duracaoMs": 3000
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_natureza_invertida_1",
-          "duracaoMs": 600,
-          "em": "conjurador"
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_natureza_invertida_2",
-          "duracaoMs": 1000
-        }
-      ],
-      "conjuracaoMs": 1100,
-      "icone": "sig_ult_carcereiros__alquimista_1",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "id": "ult_natureza_invertida",
-      "nome": "Natureza Invertida",
-      "papel": "controle",
-      "visual": {
-        "cor": "#c0f0e0",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "nivel",
-        "assinatura": "ult_alquimista"
-      },
-      "marcos": {
-        "2": {
-          "texto": "O círculo cresce: +1 de raio.",
-          "raio": 1
-        },
-        "3": {
-          "texto": "Mais funda: +15% de dano e cura.",
-          "danoPct": 15
-        },
-        "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
-          "raio": 1
-        },
-        "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "ult_natureza_invertida_2",
-              "duracaoMs": 1700
-            }
-          ]
-        }
-      },
-      "leituras": {
-        "prismatico": {
-          "eixo": "area",
-          "texto": "Prisma: a Natureza invertida se espalha (+1 de raio) e deixa os atingidos definhando.",
-          "efeitos": [
-            {
-              "tipo": "definhando",
-              "pct": 20,
-              "duracaoMs": 3000
-            }
-          ],
-          "ajustes": {
-            "raio": 1,
-            "desde": 4
-          }
-        },
-        "hermetico": {
-          "eixo": "controle",
-          "texto": "Hermetismo: a Natureza invertida pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -18492,7 +17933,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Natureza invertida cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -18504,7 +17945,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Natureza invertida ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -18518,7 +17959,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Natureza invertida salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -18535,14 +17976,451 @@
       "velocidadeProjetil": 0,
       "grau": "S",
       "conjuracaoMs": 0,
-      "papel": "cura",
-      "politicaAlvo": "aliados",
+      "politicaAlvo": "celula",
       "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
+      "tipoArea": "quadrado",
       "raioArea": 3,
-      "alcanceCelulas": 0,
-      "formulaDano": null,
-      "formulaCura": "2d6",
+      "alcanceCelulas": 7,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_balanca_invertida_1",
+      "icone": "sig_ult_peregrino__alquimista_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Geleira de Vidro (captura)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#90afff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "1d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_balanca_invertida_2",
+      "icone": "sig_ult_peregrino__alquimista_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Geleira de Vidro (desfecho)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#90afff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "fase",
+          "ref": "ult_reflexo_purificador_1",
+          "duracaoMs": 1150
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_reflexo_purificador_2",
+          "duracaoMs": 2100
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_santuario__alquimista_2",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_reflexo_purificador",
+      "nome": "Galeria de Espelhos",
+      "papel": "dano",
+      "visual": {
+        "cor": "#7bdeff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_alquimista"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O raio cresce uma célula.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O raio cresce mais uma célula.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O desfecho se repete.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_reflexo_purificador_2",
+              "duracaoMs": 2800
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_reflexo_purificador_1",
+      "icone": "sig_ult_santuario__alquimista_2",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Galeria de Espelhos (captura)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#7bdeff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_reflexo_purificador_2",
+      "icone": "sig_ult_santuario__alquimista_2",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Galeria de Espelhos (desfecho)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#7bdeff",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "fase",
+          "ref": "ult_natureza_invertida_1",
+          "duracaoMs": 1150
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_natureza_invertida_2",
+          "duracaoMs": 2100
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_carcereiros__alquimista_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_natureza_invertida",
+      "nome": "Coroa de Caça",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e5b720",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_alquimista"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O raio cresce uma célula.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O raio cresce mais uma célula.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O desfecho se repete.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_natureza_invertida_2",
+              "duracaoMs": 2800
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "2d6",
+      "formulaCura": null,
       "efeitos": [],
       "id": "ult_natureza_invertida_1",
       "icone": "sig_ult_carcereiros__alquimista_1",
@@ -18550,9 +18428,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Natureza Invertida (névoa clara)",
+      "nome": "Coroa de Caça (captura)",
+      "papel": "dano",
       "visual": {
-        "cor": "#c0f0e0",
+        "cor": "#e5b720",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -18591,194 +18470,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Natureza Invertida (avesso)",
+      "nome": "Coroa de Caça (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#c0f0e0",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "golpe",
-        "assinatura": "ult_alquimista"
-      },
-      "interna": true,
-      "marcos": {
-        "2": {
-          "texto": "+1 de raio",
-          "raio": 1
-        },
-        "4": {
-          "texto": "+1 de raio",
-          "raio": 1
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "area",
-      "tipoArea": "linha",
-      "raioArea": 0,
-      "alcanceCelulas": 6,
-      "formulaDano": "2d6",
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "avanco",
-          "valor": 5,
-          "em": "conjurador"
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_portal_de_mercurio_1",
-          "duracaoMs": 900,
-          "em": "conjurador"
-        }
-      ],
-      "conjuracaoMs": 1100,
-      "icone": "sig_ult_tempestade_de_passos__alquimista_2",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "id": "ult_portal_de_mercurio",
-      "nome": "Portal de Mercúrio",
-      "papel": "mobilidade",
-      "visual": {
-        "cor": "#d8e0f0",
-        "impacto": "runas",
-        "camera": "forte",
-        "som": "nivel",
-        "assinatura": "ult_alquimista"
-      },
-      "marcos": {
-        "2": {
-          "texto": "O círculo cresce: +1 de raio.",
-          "raio": 1
-        },
-        "3": {
-          "texto": "Mais funda: +15% de dano e cura.",
-          "danoPct": 15
-        },
-        "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
-          "raio": 1
-        },
-        "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
-          "efeitos": [
-            {
-              "tipo": "fase",
-              "ref": "ult_portal_de_mercurio_1",
-              "duracaoMs": 1600,
-              "em": "conjurador"
-            }
-          ]
-        }
-      },
-      "leituras": {
-        "prismatico": {
-          "eixo": "area",
-          "texto": "Prisma: o Portal se espalha (+1 de raio) e deixa os atingidos expostos.",
-          "efeitos": [
-            {
-              "tipo": "exposto",
-              "pct": 10,
-              "duracaoMs": 3000
-            }
-          ],
-          "ajustes": {
-            "raio": 1,
-            "desde": 4
-          }
-        },
-        "hermetico": {
-          "eixo": "controle",
-          "texto": "Hermetismo: o Portal pesa sobre quem atinge (lentos e, no auge, presos).",
-          "efeitos": [
-            {
-              "tipo": "resfriado",
-              "pct": 40,
-              "duracaoMs": 3000
-            },
-            {
-              "tipo": "enraizado",
-              "duracaoMs": 1000,
-              "desde": 7
-            }
-          ]
-        },
-        "artifice": {
-          "eixo": "grupo",
-          "texto": "Artifício: o Portal cobre os aliados em volta com um escudo.",
-          "efeitos": [
-            {
-              "tipo": "escudo",
-              "valor": 10,
-              "duracaoMs": 5000,
-              "em": "aliados"
-            }
-          ]
-        },
-        "condensador": {
-          "eixo": "eco",
-          "texto": "Condensação: o Portal ecoa; um instante depois, o golpe volta sobre os mesmos.",
-          "efeitos": [
-            {
-              "tipo": "efeito_atrasado",
-              "duracaoMs": 900,
-              "interno": {
-                "tipo": "dano_direto",
-                "valor": 8
-              }
-            }
-          ]
-        },
-        "andarilho_de_prata": {
-          "eixo": "alvos",
-          "texto": "Caminho de Prata: o Portal salta para mais dois inimigos fora do alcance.",
-          "efeitos": [],
-          "ajustes": {
-            "saltos": 2,
-            "saltoPct": 40,
-            "desde": 3
-          }
-        }
-      }
-    },
-    {
-      "custoRecurso": 0,
-      "recargaMs": 0,
-      "interrupcao": "ininterrupta",
-      "velocidadeProjetil": 0,
-      "grau": "S",
-      "conjuracaoMs": 200,
-      "politicaAlvo": "hostil",
-      "politicaImpacto": "area",
-      "tipoArea": "ao_redor",
-      "raioArea": 2,
-      "alcanceCelulas": 0,
-      "formulaDano": "3d6",
-      "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "empurrao",
-          "valor": 2
-        }
-      ],
-      "id": "ult_portal_de_mercurio_1",
-      "icone": "sig_ult_tempestade_de_passos__alquimista_2",
-      "tipoAtaque": "magico",
-      "tags": [
-        "ultimate"
-      ],
-      "nome": "Portal de Mercúrio (onda de mercúrio)",
-      "papel": "dano",
-      "visual": {
-        "cor": "#d8e0f0",
+        "cor": "#e5b720",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -18805,37 +18500,28 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
-      "alcanceCelulas": 7,
+      "raioArea": 3,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "enraizado",
-          "duracaoMs": 1500
-        },
-        {
           "tipo": "fase",
-          "ref": "ult_semente_errante_1",
-          "duracaoMs": 700
-        },
-        {
-          "tipo": "fase",
-          "ref": "ult_semente_errante_2",
-          "duracaoMs": 1100
+          "ref": "ult_portal_de_mercurio_1",
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
-      "icone": "sig_ult_armadilha_viva__alquimista_1",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_2",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "id": "ult_semente_errante",
-      "nome": "Semente Errante",
-      "papel": "controle",
+      "id": "ult_portal_de_mercurio",
+      "nome": "Pista de Colisão",
+      "papel": "dano",
       "visual": {
-        "cor": "#a8e090",
+        "cor": "#83f4ed",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -18843,7 +18529,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -18851,16 +18537,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
-              "ref": "ult_semente_errante_2",
-              "duracaoMs": 1800
+              "ref": "ult_portal_de_mercurio_1",
+              "duracaoMs": 2800
             }
           ]
         }
@@ -18868,7 +18554,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: a Semente se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -18883,7 +18569,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: a Semente pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -18899,7 +18585,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: a Semente cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -18911,7 +18597,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: a Semente ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -18925,7 +18611,184 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: a Semente salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
+          "efeitos": [],
+          "ajustes": {
+            "saltos": 2,
+            "saltoPct": 40,
+            "desde": 3
+          }
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "conjuracaoMs": 0,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 7,
+      "formulaDano": "3d6",
+      "formulaCura": null,
+      "efeitos": [],
+      "id": "ult_portal_de_mercurio_1",
+      "icone": "sig_ult_tempestade_de_passos__alquimista_2",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "nome": "Pista de Colisão (desfecho)",
+      "papel": "dano",
+      "visual": {
+        "cor": "#83f4ed",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "golpe",
+        "assinatura": "ult_alquimista"
+      },
+      "interna": true,
+      "marcos": {
+        "2": {
+          "texto": "+1 de raio",
+          "raio": 1
+        },
+        "4": {
+          "texto": "+1 de raio",
+          "raio": 1
+        }
+      }
+    },
+    {
+      "custoRecurso": 0,
+      "recargaMs": 0,
+      "interrupcao": "ininterrupta",
+      "velocidadeProjetil": 0,
+      "grau": "S",
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "tipoArea": "quadrado",
+      "raioArea": 3,
+      "alcanceCelulas": 8,
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "efeitos": [
+        {
+          "tipo": "fase",
+          "ref": "ult_semente_errante_1",
+          "duracaoMs": 1150
+        },
+        {
+          "tipo": "fase",
+          "ref": "ult_semente_errante_2",
+          "duracaoMs": 2100
+        }
+      ],
+      "conjuracaoMs": 1100,
+      "icone": "sig_ult_armadilha_viva__alquimista_1",
+      "tipoAtaque": "magico",
+      "tags": [
+        "ultimate"
+      ],
+      "id": "ult_semente_errante",
+      "nome": "Serpente de Combustão",
+      "papel": "dano",
+      "visual": {
+        "cor": "#e6982b",
+        "impacto": "runas",
+        "camera": "forte",
+        "som": "nivel",
+        "assinatura": "ult_alquimista"
+      },
+      "marcos": {
+        "2": {
+          "texto": "O raio cresce uma célula.",
+          "raio": 1
+        },
+        "3": {
+          "texto": "Mais funda: +15% de dano e cura.",
+          "danoPct": 15
+        },
+        "4": {
+          "texto": "O raio cresce mais uma célula.",
+          "raio": 1
+        },
+        "5": {
+          "texto": "O desfecho se repete.",
+          "efeitos": [
+            {
+              "tipo": "fase",
+              "ref": "ult_semente_errante_2",
+              "duracaoMs": 2800
+            }
+          ]
+        }
+      },
+      "leituras": {
+        "prismatico": {
+          "eixo": "area",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 3000
+            }
+          ],
+          "ajustes": {
+            "raio": 1,
+            "desde": 4
+          }
+        },
+        "hermetico": {
+          "eixo": "controle",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "pct": 40,
+              "duracaoMs": 3000
+            },
+            {
+              "tipo": "enraizado",
+              "duracaoMs": 1000,
+              "desde": 7
+            }
+          ]
+        },
+        "artifice": {
+          "eixo": "grupo",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 10,
+              "duracaoMs": 5000,
+              "em": "aliados"
+            }
+          ]
+        },
+        "condensador": {
+          "eixo": "eco",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
+          "efeitos": [
+            {
+              "tipo": "efeito_atrasado",
+              "duracaoMs": 900,
+              "interno": {
+                "tipo": "dano_direto",
+                "valor": 8
+              }
+            }
+          ]
+        },
+        "andarilho_de_prata": {
+          "eixo": "alvos",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -18949,22 +18812,17 @@
       "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "enraizado",
-          "duracaoMs": 1000
-        }
-      ],
+      "efeitos": [],
       "id": "ult_semente_errante_1",
       "icone": "sig_ult_armadilha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Semente Errante (raízes adiante)",
+      "nome": "Serpente de Combustão (captura)",
       "papel": "dano",
       "visual": {
-        "cor": "#a8e090",
+        "cor": "#e6982b",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -18992,7 +18850,7 @@
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
-      "raioArea": 2,
+      "raioArea": 3,
       "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
@@ -19003,10 +18861,10 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Semente Errante (último broto)",
+      "nome": "Serpente de Combustão (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#a8e090",
+        "cor": "#e6982b",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",
@@ -19034,23 +18892,14 @@
       "politicaImpacto": "area",
       "tipoArea": "quadrado",
       "raioArea": 3,
-      "alcanceCelulas": 7,
+      "alcanceCelulas": 8,
       "formulaDano": "2d6",
       "formulaCura": null,
       "efeitos": [
         {
-          "tipo": "molhado",
-          "duracaoMs": 4000
-        },
-        {
-          "tipo": "resfriado",
-          "pct": 35,
-          "duracaoMs": 3000
-        },
-        {
           "tipo": "fase",
           "ref": "ult_mar_de_mercurio_1",
-          "duracaoMs": 900
+          "duracaoMs": 2100
         }
       ],
       "conjuracaoMs": 1100,
@@ -19060,10 +18909,10 @@
         "ultimate"
       ],
       "id": "ult_mar_de_mercurio",
-      "nome": "Mar de Mercúrio",
-      "papel": "controle",
+      "nome": "Matilha de Prata",
+      "papel": "dano",
       "visual": {
-        "cor": "#c8d4e8",
+        "cor": "#e9d5ae",
         "impacto": "runas",
         "camera": "forte",
         "som": "nivel",
@@ -19071,7 +18920,7 @@
       },
       "marcos": {
         "2": {
-          "texto": "O círculo cresce: +1 de raio.",
+          "texto": "O raio cresce uma célula.",
           "raio": 1
         },
         "3": {
@@ -19079,16 +18928,16 @@
           "danoPct": 15
         },
         "4": {
-          "texto": "O segundo anel do círculo abre: +1 de raio.",
+          "texto": "O raio cresce mais uma célula.",
           "raio": 1
         },
         "5": {
-          "texto": "O círculo se abre uma segunda vez: a última etapa volta.",
+          "texto": "O desfecho se repete.",
           "efeitos": [
             {
               "tipo": "fase",
               "ref": "ult_mar_de_mercurio_1",
-              "duracaoMs": 1600
+              "duracaoMs": 2800
             }
           ]
         }
@@ -19096,7 +18945,7 @@
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Prisma: o Mar se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Demolidor projeta cascalho nas rotas abertas.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -19111,7 +18960,7 @@
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Hermetismo: o Mar pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Mutagênico recebe uma carapaça que o acompanha no desfecho.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -19127,7 +18976,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Artifício: o Mar cobre os aliados em volta com um escudo.",
+          "texto": "Artífice ergue um abrigo de Retorta na borda.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -19139,7 +18988,7 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Condensação: o Mar ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Destilador separa os resíduos das duas fórmulas em pontos distintos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -19153,7 +19002,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Caminho de Prata: o Mar salta para mais dois inimigos fora do alcance.",
+          "texto": "Volátil abre uma rota de retirada na direção oposta à mira.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -19177,22 +19026,17 @@
       "alcanceCelulas": 7,
       "formulaDano": "2d6",
       "formulaCura": null,
-      "efeitos": [
-        {
-          "tipo": "empurrao",
-          "valor": 1
-        }
-      ],
+      "efeitos": [],
       "id": "ult_mar_de_mercurio_1",
       "icone": "sig_ult_muralha_viva__alquimista_1",
       "tipoAtaque": "magico",
       "tags": [
         "ultimate"
       ],
-      "nome": "Mar de Mercúrio (onda)",
+      "nome": "Matilha de Prata (desfecho)",
       "papel": "dano",
       "visual": {
-        "cor": "#c8d4e8",
+        "cor": "#e9d5ae",
         "impacto": "runas",
         "camera": "forte",
         "som": "golpe",

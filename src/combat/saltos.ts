@@ -4,6 +4,8 @@
 // Os saltos não saltam de novo. Hostilidade sempre pela relação do modo (§2.5).
 
 import { saltosEncarnacao } from './encarnacao';
+import { buscarEntidade } from '../core/estado';
+import { prioridadeDaResina } from './alquimista/oficio-comum';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
@@ -36,6 +38,8 @@ export function saltar(
   saida: EventoSimulacao[],
 ): void {
   const raio = hab.saltos?.raio ?? RAIO_ELETRIZADO;
+  const circuito = buscarEntidade(estado, dono.id)?.retorta?.circuito;
+  const priorizar = circuito?.id === hab.id && circuito.tick === estado.tick;
   const pct = hab.saltos?.pct ?? PCT_ELETRIZADO;
   const fonte = { ...impacto.fonte, multDano: (impacto.fonte.multDano * pct) / 100 };
   let deId = primeiro.id;
@@ -47,9 +51,10 @@ export function saltar(
       if (e.id === dono.id || atingidos.includes(e.id) || !vivo(e) || e.invisivelAteTick > estado.tick || !podeFerir(dono, e, ctx.modo)) continue;
       const d = chebyshev(de, celulaOcupada(e));
       if (d > raio) continue;
-      if (d < melhor || (d === melhor && proximo && e.id < proximo.id)) {
+      const ordem = priorizar && prioridadeDaResina(estado, e, dono.id) ? d - (raio + 1) : d;
+      if (ordem < melhor || (ordem === melhor && proximo && e.id < proximo.id)) {
         proximo = e;
-        melhor = d;
+        melhor = ordem;
       }
     }
     if (!proximo) return;

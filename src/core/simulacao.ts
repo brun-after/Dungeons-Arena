@@ -1,3 +1,9 @@
+import { processarUltimatesAlquimicas } from '../combat/alquimista/ultimates';
+import { processarCargasEmprestadas } from '../combat/emprestimos';
+import { processarBombas } from '../combat/alquimista/bombas';
+import { processarCampos as processarResiduos } from '../combat/alquimista/campos';
+import { processarCorpo } from '../combat/alquimista/corpo';
+import { pedirFormula, movimentoRetorta } from '../combat/alquimista/comandos';
 import { processarAmbientes } from '../world/ambientes';
 import { resolverOrbesDeSelo, descarregarNosAtaques } from '../mundo/ataques-de-selo';
 import { processarAcampamentos } from '../mundo/acampamento';
@@ -108,6 +114,11 @@ export function simular(
   moverProjeteis(estado, ctx, saida, dtMs);
   // Marco 27 (D-126): o solo amaldiçoado e a runa pulsam.
   processarSolos(estado, ctx, saida);
+  processarUltimatesAlquimicas(estado, ctx, saida);
+  processarBombas(estado, ctx, saida);
+  processarResiduos(estado, ctx, saida);
+  processarCorpo(estado, ctx, saida);
+  processarCargasEmprestadas(estado, ctx, saida);
   // Marco 60 (05/12/2026, D-215): os círculos do Alquimista (alimentações que chegam, o tempo, o espelho).
   processarCirculosAlquimicos(estado, ctx, saida);
   processarRiosDePrata(estado, ctx, saida);
@@ -204,7 +215,7 @@ function aplicarComandos(
         iniciarAcao(estado, ctx, ator, ator.ataqueBasico, cmd.alvo, saida);
         break;
       case 'usarHabilidade':
-        iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida, false, cmd.pressao);
+        if (!pedirFormula(estado, ctx, ator, cmd.id, cmd.alvo, saida)) iniciarAcao(estado, ctx, ator, cmd.id, cmd.alvo, saida, false, cmd.pressao);
         break;
       case 'selecionarAlvo': {
         // Marco 60 (D-215): o círculo do Alquimista como alvo; escolher outra coisa larga o círculo.
@@ -227,7 +238,7 @@ function aplicarComandos(
         break;
       // Marco 40 (13/11/2026, D-164): o movimento da classe.
       case 'movimentoClasse':
-        usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
+        if (!movimentoRetorta(estado, ctx, ator, cmd.botao, saida)) usarMovimento(estado, ctx, ator, saida, cmd.dx, cmd.dy, cmd.alvo, cmd.botao);
         break;
       case 'trocarMovimento':
         trocarMovimento(estado, ctx, ator, saida);

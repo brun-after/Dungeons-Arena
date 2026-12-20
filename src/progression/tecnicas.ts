@@ -30,11 +30,11 @@ export const TECNICAS: Readonly<Record<string, ReturnType<typeof via>>> = {
   implacavel: via('Ofensiva alternada', 'Encadear', 'Alterne três golpes diferentes em sequência para uma finalização em área.', 'Ímpeto', 'Básicos rápidos e repulsão.', 'rajada', 'repulsao'),
   sobrevivente: via('Acampamento de campo', 'Adaptar', 'Ferido, improvise abrigo curativo. Com pelo menos metade da vida, prepare uma armadilha aos pés.', 'Refúgio', 'Escudo e raízes.', 'escudo', 'raiz'),
   pergaminhista: via('Códice', 'Recitar', 'Grave até três habilidades conhecidas e equipadas no grimório, inclusive de outras classes. Recite na ordem, com custos e recargas normais.', 'Releitura', 'Eco mágico e silêncio.', 'eco', 'silencio'),
-  prismatico: via('Espectro', 'Refratar', 'Ao trocar de elemento, refrate parte do golpe em inimigos vizinhos.', 'Reflexo', 'Eco mágico e choque.', 'eco', 'raio'),
-  hermetico: via('Círculo selado', 'Selar', 'Purifique o grupo e mantenha um selo de proteção no chão que desacelera invasores.', 'Lacre', 'Purificação e silêncio.', 'limpar', 'silencio'),
-  artifice: via('Torre automática', 'Montar', 'Monte uma torre que dispara a cada segundo contra o inimigo mais próximo.', 'Autômato', 'Acelera o grupo e eletriza.', 'marcha', 'raio'),
-  condensador: via('Destilação', 'Comprimir', 'Acumule pressão ao acertar habilidades. Libere manualmente uma explosão proporcional às cargas.', 'Implosão', 'Amplia a área e imobiliza.', 'area', 'raiz'),
-  andarilho_de_prata: via('Rastro de mercúrio', 'Deslizar', 'Deixe poças ao mudar de célula. Inimigos que pisam nelas sofrem dano e lentidão.', 'Prata líquida', 'Esquiva e frio.', 'desvio', 'frio'),
+  prismatico: via('Pavio de Demolição', 'Armar pavio', 'O próximo arremesso crava uma carga na primeira superfície. Uma colisão ou X lança cascalho na direção da mira.', 'Estilhaço Dorsal', 'O primeiro impacto lança lascas atrás do alvo. No apoio, as lascas partem do beneficiário.'),
+  hermetico: via('Metabolismo Duplo', 'Transformar', 'Beba uma mistura para manifestar as duas fórmulas puras. Beber uma fórmula preserva a mutação anterior até ela expirar.', 'Muda de Pele', 'Deixa na origem uma casca que intercepta um projétil hostil.'),
+  artifice: via('Distribuidor', 'Montar', 'O próximo arremesso em aliado também imbui outro aliado. Na ofensiva, o autômato dispara junto.', 'Escolta', 'Um drone acompanha o beneficiário ou o próprio Alquimista e intercepta um disparo.'),
+  condensador: via('Decantação', 'Decantar', 'O próximo arremesso de uma mistura ofensiva aplica as duas fórmulas na ordem do preparo.', 'Solvente', 'Transporta um resíduo próprio até o ponto de chegada. Cada resíduo pode ser movido uma vez.'),
+  andarilho_de_prata: via('Bocal Reversível', 'Inverter', 'A próxima Propulsão lança o corpo para trás. O jato à frente empurra inimigos e bombas soltas.', 'Escape Lateral', 'O vapor lateral desvia projéteis hostis que cruzam a trajetória.'),
 };
 
 const CONDICOES = {
@@ -54,6 +54,11 @@ function par(nome: string, a: Poder, b: Poder, efeito: string | [Condicao, Poder
         CONDICOES[efeito[0]] + ' nos próximos 8 s · ' + PODERES[efeito[1]];
     },
   };
+}
+
+// Nas duplas da Retorta, o efeito executa a ação descrita em vez de aplicar dois poderes genéricos.
+function parAlquimico(nome: string, especial: string): ReturnType<typeof par> {
+  return { nome, poderes: [], reacao: undefined, especial };
 }
 
 export const HIBRIDOS: Readonly<Record<string, ReturnType<typeof par>>> = {
@@ -107,16 +112,16 @@ export const HIBRIDOS: Readonly<Record<string, ReturnType<typeof par>>> = {
   'implacavel+sobrevivente': par('Pioneiro', 'vigor', 'multi', ['ferido', 'rajada']),
   'implacavel+pergaminhista': par('Lâmina de Papel', 'eco', 'critico', ['basico', 'eco']),
   'pergaminhista+sobrevivente': par('Ermitão', 'limpar', 'eco', ['ferido', 'mana']),
-  'hermetico+prismatico': par('Vitral Sagrado', 'limpar', 'raio', ['magia', 'limpar']),
-  'artifice+prismatico': par('Óptico', 'multi', 'raio', ['longe', 'raio']),
-  'condensador+prismatico': par('Sol Engarrafado', 'area', 'fogo', ['magia', 'fogo']),
-  'andarilho_de_prata+prismatico': par('Miragem', 'perfurar', 'desvio', ['movimento', 'perfurar']),
-  'artifice+hermetico': par('Arquiteto de Selos', 'interceptar', 'limpar', ['defesa', 'inspirar']),
-  'condensador+hermetico': par('Câmara de Vácuo', 'silencio', 'repulsao', ['parado', 'silencio']),
-  'andarilho_de_prata+hermetico': par('Espelho de Prata', 'desvio', 'silencio', ['movimento', 'limpar']),
-  'artifice+condensador': par('Engenheiro de Cerco', 'multi', 'repulsao', ['longe', 'repulsao']),
-  'andarilho_de_prata+artifice': par('Mecânico Nômade', 'rajada', 'pressa', ['basico', 'pressa']),
-  'andarilho_de_prata+condensador': par('Névoa Metálica', 'area', 'frio', ['movimento', 'frio']),
+  'hermetico+prismatico': parAlquimico('Carne de Cerco', 'Beba e encoste em um inimigo. A primeira colisão lança detritos além da vítima.'),
+  'artifice+prismatico': parAlquimico('Sapador', 'Marque um alvo com o básico. O autômato leva uma carga até ele ou até o obstáculo. X antecipa a detonação.'),
+  'condensador+prismatico': parAlquimico('Fratura Dirigida', 'Use uma habilidade comum, depois uma bomba. A fenda percorre as marcas do golpe ou, sem marcas, segue a mira.'),
+  'andarilho_de_prata+prismatico': parAlquimico('Salto de Mina', 'Detone com X para passar sobre a formação. Sem bomba, recebe uma carga aos pés.'),
+  'artifice+hermetico': parAlquimico('Simbiose', 'Beba para proteger o aliado selecionado ou, sozinho, o próprio corpo.'),
+  'condensador+hermetico': parAlquimico('Antídoto Reverso', 'Purifica uma condição e a converte em uma resposta ofensiva no arremesso. Sem condição, usa a mutação ou a fórmula.'),
+  'andarilho_de_prata+hermetico': parAlquimico('Exalação', 'Beba e use Propulsão. A esteira transmite a propriedade da mutação aos inimigos.'),
+  'artifice+condensador': parAlquimico('Ampola Bipartida', 'A primeira fórmula imbui o aliado ou abastece o autômato. A segunda atinge a presa.'),
+  'andarilho_de_prata+artifice': parAlquimico('Turbina de Escolta', 'A Propulsão guia um drone que intercepta disparos e deixa uma passagem para a equipe.'),
+  'andarilho_de_prata+condensador': parAlquimico('Destilação a Vapor', 'Use Propulsão com uma gota às costas. O jato espalha sua propriedade em cone. Sem gota, vale o último reagente ou vapor.'),
 };
 
 export function hibrido(s: Especializacao) {
@@ -130,6 +135,7 @@ export function acaoTecnica(v: unknown): v is AcaoTecnica {
 }
 
 export interface EstadoTecnica {
+  retorta?: import('../combat/alquimista/vias-estado').EstadoDaVia;
   id: string;
   ate: number;
   pronta: number;

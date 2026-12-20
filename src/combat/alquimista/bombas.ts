@@ -1,0 +1,289 @@
+import { tabelaDeCerco } from './oficio-comum';
+import type { Celula } from '../../core/comandos';
+import type { ContextoSimulacao } from '../../core/contexto';
+import { buscarEntidade, novoId, type EstadoJogo } from '../../core/estado';
+import type { EventoSimulacao } from '../../core/eventos-simulacao';
+import { ticksDe } from '../../core/tempo';
+import { vivo, type Entidade } from '../../entities/entidade';
+import { somaDeSintonia } from '../../progression/sintonia';
+import { podeFerir } from '../../modos/relacao';
+import { atravessavelPorTiro } from '../../world/fase';
+import { fonteDaHabilidade } from '../acao';
+import { ehBasico } from '../basico';
+import { resolverHabilidade } from '../compilar-habilidade';
+import { habilidadeDoAtor } from '../perfil';
+import { muralhaEm } from '../tatica';
+import { atingirCampo, deixarResiduo } from './campos';
+import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
+import { acenderTrilha, emVoo, marcarTrilha, quicarHospedeiro } from './misturas';
+import { aderir, amparar, onda, seguirCalor, toparComPedra } from './marcos';
+import { caminhoFormula, resolverOficio, retortaDe } from './oficio';
+import { contem, idFormula, LIMITE, livre, par, type Bomba, type Formula } from './tipos';
+import { colisaoDaVia } from './vias';
+import { conduzir, decantar, reagir, registrarRumo } from './sequencias';
+
+export function cabemBombas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade) {
+  return (s.bombas?.filter(b => b.donoId === e.id && !b.fragmento).length ?? 0) <
+    (retortaDe(ctx, e) === 'multiplicacao' ? LIMITE.extras : LIMITE.bombas);
+}
+function apontar(b: Bomba, dx: number, dy: number, v: number) {
+  const n = Math.hypot(dx, dy) || 1;
+  b.vx = dx * v / n; b.vy = dy * v / n;
+}
+export function criarBomba(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, mira: Celula): Bomba | undefined {
+  const h = habilidadeDoAtor(ctx, e, idFormula(a), s.tick);
+  if (!h || !cabemBombas(s, ctx, e)) return;
+  const vel = retortaDe(ctx, e) === 'compressao' ? 0.28 : 0.205;
+  const duracao = Math.max(6, Math.ceil(distancia(e, mira) / vel));
+  const bomba: Bomba = { id: novoId(s), donoId: e.id, a, ...(b && { b }), x: e.x, y: e.y, alvoX: mira.x, alvoY: mira.y,
+    desdeTick: s.tick, chegada: s.tick + duracao, ateTick: s.tick + ticksDe(9500 + somaDeSintonia(ctx, e, 'circuloDuracao', 'ms', s.tick)), quicou: 0,
+    vx: (mira.x - e.x) / duracao, vy: (mira.y - e.y) / duracao, chave: h.chave, fonte: fonteDaHabilidade(e, ctx, s.tick, h) };
+  (s.bombas ??= []).push(bomba);
+  return bomba;
+}
+export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean) {
+  for (const b of s.bombas ?? []) {
+    if (b.donoId !== e.id || !livre(b)) continue;
+    const dx = b.x - e.x, dy = b.y - e.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 0.01) apontar(b, dx, dy, atrair ? -0.25 : 0.36);
+    else apontar(b, b.alvoX - e.x || 1, b.alvoY - e.y, 0.36);
+    b.manipulada = true;
+    b.chegada = s.tick + (atrair ? Math.max(1, Math.round(d / 0.25)) : 26);
+  }
+}
+export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x: number; y: number; dirX: number; dirY: number; donoId: string; habilidadeId: string }) {
+  if (!s.bombas) return;
+  const e = buscarEntidade(s, p.donoId);
+  if (!e) return;
+  for (const b of s.bombas) {
+    if (b.donoId !== e.id || distancia(b, p) > 0.48 || b.desdeTick >= s.tick - 1 || b.detonar) continue;
+    if (ehBasico(e, p.habilidadeId)) {
+      if (!livre(b)) continue;
+      apontar(b, p.dirX, p.dirY, 0.32 * (1 + somaDeSintonia(ctx, e, 'circuloPeso', 'pct', s.tick) / 100));
+      b.chegada = s.tick + 18; b.manipulada = true;
+    } else if (habilidadeDoAtor(ctx, e, p.habilidadeId, s.tick)?.tipoAtaque === 'magico') b.detonar = true;
+  }
+}
+
+function dividir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba) {
+  const vagas = LIMITE.cacos - (s.bombas?.filter(c => c.fragmento && c.donoId === b.donoId).length ?? 0);
+  const n = Math.min(vagas, 8);
+  const leque = b.combo === 'estilhaco_de_retorno' || b.combo !== 'carcere_de_vidro' && caminhoFormula(dono, idFormula('cristal'), 3) === 'a';
+  const convergir = caminhoFormula(dono, idFormula('cristal'), 5);
+  const livreAoAbrir = caminhoFormula(dono, idFormula('cristal'), 2);
+  const herdar = b.b && caminhoFormula(dono, idFormula('cristal'), 4);
+  const distribuir = caminhoFormula(dono, idFormula('enxofre'), 5) !== 'b';
+  const presas = contem(b, 'enxofre') ? proximos(s, ctx, dono, b, 8) : [];
+  const rumo = Math.atan2(b.vy, b.vx);
+  for (let i = 0; i < n; i++) {
+    const ang = leque ? rumo + (i / Math.max(1, n - 1) - 0.5) * 1.9 : rumo + i * Math.PI * 2 / n;
+    const c: Bomba = { id: novoId(s), origem: b.id, donoId: b.donoId, a: b.a, ...(b.b && { b: b.b }),
+      x: b.x, y: b.y, vx: Math.cos(ang) * 0.155, vy: Math.sin(ang) * 0.155, quicou: 0,
+      alvoX: b.alvoX, alvoY: b.alvoY, chave: b.chave, fonte: { ...b.fonte }, fragmento: true, desdeTick: s.tick, chegada: s.tick + 22, ateTick: s.tick + ticksDe(8000) };
+    if (livreAoAbrir) {
+      // O lado que bateu na superfície não consome os cacos no instante da abertura.
+      const fecha = (dx: number, dy: number) => {
+        const x = Math.round(b.x + dx), y = Math.round(b.y + dy);
+        return !atravessavelPorTiro(ctx.fase,x,y) || !!muralhaEm(s,x,y);
+      };
+      if (fecha(Math.cos(ang),0)) c.vx *= -1;
+      if (fecha(0,Math.sin(ang))) c.vy *= -1;
+    }
+    // Antes do IV a mistura define a trajetória. No IV os filhos conservam também a matéria no impacto.
+    if (herdar) c.herdou = true;
+    if (contem(c, 'fulminato')) c.ateTick = c.chegada + i * 4;
+    const alvo = presas[distribuir && presas.length ? i % presas.length : 0];
+    if (alvo) c.alvo = alvo.id;
+    if (convergir === 'a') c.combo = 'convergencia';
+    if (convergir === 'b' && i >= n - 2) {
+      c.combo = 'guarda';
+      const lado = i === n - 1 ? 0.55 : -0.55;
+      c.alvoX = dono.x - Math.cos(rumo) + lado * Math.sin(rumo);
+      c.alvoY = dono.y - Math.sin(rumo) - lado * Math.cos(rumo);
+      apontar(c, c.alvoX - b.x, c.alvoY - b.y, 0.36);
+      c.chegada = s.tick + Math.ceil(Math.hypot(c.alvoX - b.x,c.alvoY - b.y)/0.36);
+    }
+    (s.bombas ??= []).push(c);
+  }
+  return n > 0;
+}
+function impulso(s: EstadoJogo, b: Bomba) {
+  for (const o of s.bombas ?? []) {
+    if (o.donoId !== b.donoId || o === b || o.detonar || o.origem === b.id || distancia(o, b) > 2.4) continue;
+    if ((o.fixada || o.presa) && (b.geracao ?? 0) < LIMITE.cadeia && (b.secundarias ?? 0) < LIMITE.secundarias) {
+      b.fila ??= b.id;
+      b.secundarias = (b.secundarias ?? 0) + 1;
+      o.detonar = true; o.geracao = (b.geracao ?? 0) + 1; o.fila = b.fila;
+    } else if (livre(o)) {
+      apontar(o, o.x - b.x, o.y - b.y, 0.34);
+      o.chegada = s.tick + 19; o.manipulada = true;
+    }
+  }
+}
+function detonar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[]) {
+  decantar(s,ctx,e,b,out,dividir);
+  reagir(s,ctx,e,b,out);
+  colisaoDaVia(s, ctx, e, b, out);
+  resolverOficio(s, ctx, b, out);
+  const r = b.fragmento ? 1.45 : Math.min(4, (resolverHabilidade(ctx, b.chave)?.raioArea || 2) + 0.35);
+  if (!b.fragmento) amparar(s, ctx, e, b, r, out);
+  if (!b.fragmento && contem(b, 'cristal') && dividir(s, ctx, e, b)) return;
+  acenderTrilha(s,b);
+  if (contem(b, 'fulminato')) { impulso(s, b); onda(s, ctx, e, b, r, out); }
+  if (!b.fragmento || b.herdou || contem(b, 'eter') || contem(b, 'oleo')) atingirCampo(s, ctx, e, b, out);
+  const v = Math.hypot(b.vx, b.vy);
+  const mult = (b.fragmento ? 0.31 : b.b ? 1.56 : 1) * (1 + b.quicou * 0.14 + Math.max(0, v - 0.18));
+  explosao(s, ctx, e, b, b, r, mult, out, b);
+  // Só as cargas que aguardam a vez conservam o histórico da cadeia, inclusive entre passos.
+  if (b.fila !== undefined) for (const outra of s.bombas ?? []) if (outra.fila === b.fila) {
+    outra.secundarias = b.secundarias ?? 0;
+    if (b.alvos) outra.alvos = b.alvos.slice();
+  }
+}
+
+function rebater(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, vitima: Entidade | undefined, out: EventoSimulacao[], pedra: boolean) {
+  const teto = b.fragmento ? 2 : LIMITE.quicar;
+  const volta = caminhoFormula(e, idFormula('mercurio'), 5);
+  if (b.quicou >= teto) {
+    if (volta === 'b' && vitima && s.tick < b.chegada) {
+      b.ultimo = vitima.id;
+      ferir(s, ctx, e, vitima, 'mercurio', 0.35, out, b, 1);
+    } else b.detonar = true;
+    return;
+  }
+  colisaoDaVia(s, ctx, e, b, out);
+  if (contem(b, 'fulminato')) explosao(s, ctx, e, b, b, 1.9, 0.55, out, b);
+  if (vitima && contem(b, 'oleo')) deslocar(s,ctx,vitima,{x:vitima.x-Math.sign(b.vx),y:vitima.y-Math.sign(b.vy)},2);
+  if (contem(b, 'enxofre')) delete b.alvo;
+  const v = Math.min(0.43, Math.max(0.2, Math.hypot(b.vx, b.vy)) * 1.15);
+  const tabela = caminhoFormula(e, idFormula('mercurio'), 3) === 'a';
+  const preservar = b.quicou === 0 && b.manipulada && caminhoFormula(e, idFormula('mercurio'), 2);
+  const proxima = b.quicou === teto - 1 && volta ? (volta === 'a' ? e : null)
+    : !tabela && !preservar ? presa(s, ctx, e, b, vitima?.id) : null;
+  if (proxima) apontar(b, proxima.x - b.x, proxima.y - b.y, v);
+  else if (volta !== 'b' || b.quicou < teto - 1) {
+    const x = Math.round(b.x + b.vx), y = Math.round(b.y);
+    const paredeX = !atravessavelPorTiro(ctx.fase, x, y) || !!muralhaEm(s, x, y);
+    if (preservar && vitima) apontar(b, b.vx, b.vy, v);
+    else apontar(b, paredeX || vitima || pedra ? -b.vx : b.vx, paredeX && !vitima ? b.vy : -b.vy, v);
+  }
+  if (vitima) b.ultimo = vitima.id;
+  b.quicou++; b.chegada = s.tick + 25;
+}
+
+function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[]) {
+  if (b.detonar || b.captura !== undefined) return;
+  if (b.fragmento && b.fixada && contem(b,'resina')) {
+    const alvo = proximos(s,ctx,e,b,0.8)[0];
+    if (alvo) { delete b.fixada; b.presa = alvo.id; }
+  }
+  if (b.fixada || b.presa) aderir(s, ctx, e, b);
+  if (b.presa) {
+    const alvo = buscarEntidade(s, b.presa);
+    if (alvo && vivo(alvo)) { quicarHospedeiro(s,ctx,b,alvo,out); b.x = alvo.x; b.y = alvo.y; }
+    else if (!b.movida && contem(b, 'resina') && caminhoFormula(e, idFormula('resina'), 5) === 'a') {
+      const outra = presa(s, ctx, e, b);
+      if (outra) { b.presa = outra.id; b.movida = true; } else b.detonar = true;
+    } else b.detonar = true;
+    return;
+  }
+  if (b.fixada || b.desdeTick === s.tick) return;
+  const idade = s.tick - b.desdeTick;
+  if (conduzir(s,ctx,e,b,out)) return;
+  emVoo(s,ctx,e,b,idade);
+  if (b.combo !== 'guarda' && contem(b, 'enxofre') && !b.manipulada && b.trilha === undefined && idade % 3 === 1) {
+    const alvo = seguirCalor(s, ctx, e, b);
+    if (alvo) {
+      apontar(b, alvo.x - b.x, alvo.y - b.y, 0.2);
+      b.chegada = s.tick + 18;
+    }
+  }
+  if (b.combo === 'convergencia' && idade === 14 && !b.manipulada) apontar(b, b.alvoX - b.x, b.alvoY - b.y, 0.24);
+  if (b.combo === 'guarda') {
+    if (s.tick >= b.chegada && !b.manipulada) { b.vx = 0; b.vy = 0; }
+    const i = s.projeteis.findIndex(p => distancia(p,b) < 0.8 && !p.habilidadeId.startsWith('ult_') &&
+      podeFerir(buscarEntidade(s,p.donoId) ?? {id:p.donoId,equipe:p.equipeDono}, e, ctx.modo));
+    const tiro = s.projeteis[i];
+    if (tiro) {
+      s.projeteis.splice(i,1);
+      out.push({t:'projetilFim',tick:s.tick,projetilId:tiro.id,interceptadoPor:e.id,defesa:'guarda',motivo:'acertou'});
+      b.detonar = true;
+      return;
+    }
+    if (!b.vx && !b.vy) return;
+  }
+  if (!b.vx && !b.vy && (b.manipulada || b.fragmento) && !contem(b, 'resina')) return;
+  const x = b.x + b.vx, y = b.y + b.vy;
+  const parede = !atravessavelPorTiro(ctx.fase, Math.round(x), Math.round(y)) || !!muralhaEm(s, Math.round(x), Math.round(y));
+  if (!parede) { b.x = x; b.y = y; }
+  const chegada = s.tick >= b.chegada;
+  const viva = contem(b, 'enxofre') || contem(b, 'mercurio') || contem(b, 'resina');
+  const atingido = (viva || b.fragmento || chegada || b.manipulada) && (!b.fragmento || idade > 5 && b.combo !== 'guarda') ? proximos(s, ctx, e, b, 0.65)[0] : undefined;
+  if (!atingido) delete b.ultimo;
+  if (atingido && atingido.id === b.ultimo && !parede) return;
+  if (contem(b, 'oleo') && !b.sequencia && idade % (b.b ? 5 : 9) === 0) {
+    const r = deixarResiduo(s, e, b, 'oleo');
+    r.rumoX = b.vx; r.rumoY = b.vy;
+    marcarTrilha(s,b,r);
+  }
+  const pedra = !parede && !atingido && toparComPedra(s, e, b);
+  if (!atingido && !parede && !chegada && !pedra) return;
+  decantar(s,ctx,e,b,out,dividir);
+  if (reagir(s,ctx,e,b,out)) return;
+  if (!b.fragmento && contem(b,'cristal')) { b.detonar = true; return; }
+  if (contem(b, 'resina') && !contem(b, 'eter') && !contem(b,'oleo') && (!contem(b,'mercurio') || atingido)
+      && b.combo !== 'massa_compacta' && b.combo !== 'chuva_de_piche') {
+    if (atingido && contem(b,'fulminato')) propriedade(s,ctx,e,atingido,b,b,out);
+    if (atingido) { b.presa = atingido.id; b.ateTick = Math.min(b.ateTick, s.tick + ticksDe(2600)); }
+    else b.fixada = true;
+    b.vx = 0; b.vy = 0;
+    if (!b.fragmento) { const r = deixarResiduo(s, e, b, 'resina'); if (atingido) r.presa = atingido.id; }
+    colisaoDaVia(s,ctx,e,b,out);
+    resolverOficio(s, ctx, b, out);
+    return;
+  }
+  if (parede && tabelaDeCerco(s, ctx, e, b, ponto({ x, y }))) return;
+  if (contem(b, 'mercurio') && (parede || atingido || pedra)) {
+    rebater(s, ctx, e, b, atingido, out, pedra);
+    if (!b.fragmento && !b.b) registrarRumo(s,ctx,e,b,deixarResiduo(s,e,b,'mercurio'));
+    return;
+  }
+  if (contem(b, 'mercurio') && !b.manipulada && b.quicou < 1) { b.chegada = s.tick + 20; b.quicou++; return; }
+  if (!parede && !atingido && (b.manipulada || b.fragmento) && !contem(b,'eter')) { b.vx = 0; b.vy = 0; return; }
+  if (par(b, 'resina', 'eter') && atingido) { b.x = atingido.x; b.y = atingido.y; }
+  b.detonar = true;
+}
+
+export function processarBombas(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[]) {
+  if (!s.bombas?.length) return;
+  const ativas = s.bombas;
+  const pendentes = new Map<string, Bomba[]>();
+  for (const b of [...ativas]) {
+    const e = buscarEntidade(s, b.donoId);
+    if (!e || !vivo(e)) { ativas.splice(ativas.indexOf(b), 1); continue; }
+    if (b.ateTick <= s.tick) b.detonar = true;
+    andar(s, ctx, e, b, out);
+    if (!b.detonar) continue;
+    let fila = pendentes.get(e.id);
+    if (!fila) { fila = []; pendentes.set(e.id, fila); }
+    if (b.fila === undefined) {
+      const secundaria = fila.findIndex(c => c.fila !== undefined);
+      if (secundaria >= 0) { fila.splice(secundaria, 0, b); continue; }
+    }
+    fila.push(b);
+  }
+  let total = 0;
+  const donos = [...pendentes.keys()].sort();
+  for (let i = 0; i < LIMITE.detonar; i++) for (let j = 0; j < donos.length; j++) {
+    const id = donos[(s.tick + j) % donos.length];
+    if (id === undefined) continue;
+    const b = pendentes.get(id)?.[i];
+    if (!b) continue;
+    if (total++ >= LIMITE.porPasso) return;
+    const e = buscarEntidade(s, id);
+    ativas.splice(ativas.indexOf(b), 1);
+    if (e && vivo(e)) detonar(s, ctx, e, b, out);
+  }
+  if (!ativas.length) delete s.bombas;
+}

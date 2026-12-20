@@ -1,3 +1,4 @@
+import { formulaDe } from '../combat/alquimista/tipos';
 // O alvo das habilidades de suporte de alvo único (09/11/2026, D-144): buffs, curas e escudos. Por padrão vão no
 // próprio personagem; com Shift, no aliado ou invocação por perto com a menor vida (jogadores primeiro); e quem tocou
 // ou clicou num aliado (ou invocação) antes da habilidade a manda nele (o jeito do celular, sem Shift). O núcleo só
@@ -73,7 +74,14 @@ export function criarAlvoDeSuporte(o: OpcoesAlvoDeSuporte): AlvoDeSuporte {
       const eu = o.jogador();
       const estado = o.estado();
       const hab = eu ? habilidadeDoAtor(o.ctx, eu, habilidadeId, estado.tick) : undefined;
-      // Marco 60 (05/12/2026, D-215): o círculo do Alquimista também nasce onde o cursor aponta, sem depender de alvo.
+      // Só um aliado selecionado recebe a mistura. A mira livre continua ofensiva.
+      if (eu && hab && formulaDe(habilidadeId)) {
+        const aliado = valido(eu, escolhido);
+        const alcance = alcanceDe(o.ctx,eu,hab,estado.tick);
+        if (aliado) return aliado.id;
+        const c = o.cursor?.();
+        return c ? dentroDoAlcance(celulaOcupada(eu),c,alcance) : eu.alvoSelecionado ?? undefined;
+      }
       if (eu && hab && (hab.efeitos.some((e) => e.tipo === 'armadilha') || (hab.fenomeno && hab.politicaAlvo === 'celula') || !!hab.circulo)) {
         const c = o.cursor?.();
         return c ? dentroDoAlcance(celulaOcupada(eu), c, alcanceDe(o.ctx, eu, hab, estado.tick)) : undefined;

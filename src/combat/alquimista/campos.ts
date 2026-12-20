@@ -1,0 +1,234 @@
+import type { Celula } from '../../core/comandos';
+import type { ContextoSimulacao } from '../../core/contexto';
+import { buscarEntidade, novoId, type EstadoJogo } from '../../core/estado';
+import type { EventoSimulacao } from '../../core/eventos-simulacao';
+import { ticksDe } from '../../core/tempo';
+import { vivo, type Entidade } from '../../entities/entidade';
+import { podeFerir } from '../../modos/relacao';
+import { tiroLivre } from '../linha-de-tiro';
+import { capturar, compactar, elo } from './marcos';
+import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
+import { caminhoFormula } from './oficio';
+import { contem, idFormula, LIMITE, livre, par, type Bomba, type Formula, type Residuo } from './tipos';
+import { reagiuDaVia } from './vias';
+import { registrarRumo } from './sequencias';
+
+export function deixarResiduo(s: EstadoJogo, e: Entidade, c: Celula, a: Formula, b?: Formula): Residuo {
+  const todos = s.residuos ??= [];
+  const local = ponto(c);
+  const eter = a === 'eter' || b === 'eter';
+  const anterior = todos.find(r => r.donoId === e.id && r.ateTick > s.tick && r.a === a && r.b === b && !r.presa && distancia(local, r) <= 0.5);
+  if (anterior) return anterior;
+  const r: Residuo = { ...local, donoId: e.id, id: novoId(s), a, ...(b && { b }), desdeTick: s.tick,
+    raio: eter ? 4 : 1.65,
+    ateTick: s.tick + ticksDe(eter ? 2250 : 4200) };
+  const mesmo = todos.filter(o => o.donoId === e.id && !!o.b === !!b);
+  if (a === 'oleo' && !b && caminhoFormula(e, idFormula('oleo'), 2)) {
+    const faixa = caminhoFormula(e, idFormula('oleo'), 3);
+    if (faixa === 'a') r.raio = 1.25;
+    const trecho = mesmo.findLast(o => o.a === a && o.ateTick > s.tick && distancia(local, o) <= o.raio + r.raio);
+    if (trecho) {
+      r.oleoAnterior = trecho.id;
+      trecho.ateTick = r.ateTick;
+      r.rumoX = r.x - trecho.x;
+      r.rumoY = r.y - trecho.y;
+    }
+  }
+  if (mesmo.length >= (b ? LIMITE.campos : LIMITE.gotas)) {
+    if (b) return r;
+    if (mesmo[0]) todos.splice(todos.indexOf(mesmo[0]), 1);
+  }
+  todos.push(r);
+  return r;
+}
+
+export function ligarOleo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, inicio: Residuo) {
+  const refluxo = caminhoFormula(e, idFormula('oleo'), 5) === 'b';
+  let trecho = inicio;
+  for (let i = 0; i < LIMITE.gotas; i++) {
+    if (trecho.inflamou || trecho.ateTick <= s.tick) break;
+    trecho.inflamou = true;
+    const proximo: Residuo | undefined = s.residuos?.find(r => r.donoId === e.id && !r.b && r.a === 'oleo'
+      && (refluxo ? r.id === trecho.oleoAnterior : r.oleoAnterior === trecho.id));
+    if (!proximo || !tiroLivre(s, ctx, trecho, proximo)) break;
+    trecho = proximo;
+  }
+}
+
+function deslizar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) {
+  const seguir = caminhoFormula(e, idFormula('oleo'), 4);
+  for (const b of s.bombas ?? []) {
+    if (b.donoId !== e.id || !livre(b) || b.faixa === r.id || contem(b, 'oleo')
+        || distancia(b, r) > r.raio || !tiroLivre(s, ctx, ponto(b), r)) continue;
+    const v = Math.hypot(b.vx, b.vy);
+    if (!v) continue;
+    const x = r.rumoX ?? 0, y = r.rumoY ?? 0, n = Math.hypot(x, y);
+    if (seguir && n && Math.abs(x * b.vx + y * b.vy) < 0.8 * n * v) {
+      b.vx = v * x / n;
+      b.vy = v * y / n;
+    }
+    b.chegada = Math.max(b.chegada, s.tick + 12);
+    b.faixa = r.id;
+  }
+}
+
+function interferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, b: Bomba, out: EventoSimulacao[]) {
+  const perto = proximos(s,ctx,e,r,r.raio);
+  switch (b.a) {
+    case 'fulminato':
+      for (const o of perto) deslocar(s,ctx,o,r,4);
+      break;
+    case 'mercurio':
+    case 'oleo': {
+      const hospedeiro = r.presa && buscarEntidade(s,r.presa);
+      if (hospedeiro) deslocar(s,ctx,hospedeiro,e,4);
+      for (const o of perto) if (o !== hospedeiro) deslocar(s,ctx,o,hospedeiro || r,-3);
+      break;
+    }
+    case 'enxofre':
+    case 'cristal':
+      for (const o of proximos(s,ctx,e,r,7).slice(0,8)) ferir(s,ctx,e,o,b.a,0.36,out,b,1);
+      break;
+  }
+  r.ateTick = s.tick;
+}
+
+export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[]) {
+  const vizinho = s.residuos?.find(r => r.ateTick > s.tick && par(r,'eter','resina') && distancia(r,b) <= 1.8);
+  if (vizinho && !b.b && !contem(vizinho,b.a)) {
+    interferir(s,ctx,e,vizinho,b,out);
+    reagiuDaVia(s,ctx,e,out);
+    return;
+  }
+  const primeira = b.combo === 'massa_compacta' ? 'eter' : b.combo === 'nucleo_gravitacional' ? 'resina' :
+    b.combo === 'chuva_de_piche' ? 'fulminato' : undefined;
+  const antes = s.residuos?.find(r => r.donoId === e.id && r.ateTick > s.tick && distancia(r,b) <= r.raio &&
+    !r.b && r.a !== b.a && (primeira ? r.a === primeira : r.a === 'oleo' && !r.inflamou && r.acendeEm === undefined && contem(b,'fulminato')));
+  const f = antes?.a;
+  const a = !b.b && f && (b.combo || f === 'oleo') ? f : b.a;
+  const segunda = b.b ?? (a !== b.a ? b.a : undefined);
+  const r = deixarResiduo(s,e,b,a,segunda);
+  if (!s.residuos?.includes(r)) return;
+  registrarRumo(s,ctx,e,b,r);
+  if (b.combo) r.combo = b.combo;
+  if (antes && (b.combo || (contem(b,'fulminato') && antes.a === 'oleo'))) {
+    if (antes.a === 'oleo' && contem(b,'fulminato')) {
+      ligarOleo(s,ctx,e,antes);
+    }
+    else s.residuos = s.residuos.filter(resto => resto.id !== antes.id);
+    if (!b.ressoou) reagiuDaVia(s,ctx,e,out);
+  }
+  if (r.combo === 'chuva_de_piche') r.raio = 3;
+  if (par(r,'oleo','resina')) r.endureceEm ??= s.tick+ticksDe(800);
+  if (par(r,'resina','eter')) {
+    const host = proximos(s,ctx,e,b,1.6)[0];
+    if (host) r.presa = antes?.presa ?? host.id;
+    if (r.combo === 'massa_compacta') r.corpos = proximos(s,ctx,e,b,r.raio).slice(0,6).map(o=>o.id);
+  }
+  if (contem(r,'eter')) capturar(s,ctx,e,r,b);
+  if (contem(r,'resina') && caminhoFormula(e,idFormula('resina'),5)==='b') {
+    const casulo = deixarResiduo(s,e,b,'resina');
+    casulo.raio = 2.6;
+    casulo.ateTick = s.tick + ticksDe(4200);
+  }
+  if (!b.fragmento && contem(r,'oleo') && !contem(r,'fulminato')) {
+    const faixa = caminhoFormula(e,idFormula('oleo'),3);
+    const n = Math.hypot(b.vx,b.vy) || 1;
+    const x = b.vx/n, y = b.vy/n;
+    if (faixa) for (const i of [1,2]) {
+      const d = faixa === 'a' ? i*2 : 1;
+      const lado = faixa === 'a' ? 0 : i === 1 ? -1.5 : 1.5;
+      const p = ponto({x:r.x+d*x-lado*y,y:r.y+d*y+lado*x});
+      if (!tiroLivre(s,ctx,r,p)) continue;
+      const trecho = deixarResiduo(s,e,p,'oleo');
+      trecho.rumoX = x*d-y*lado; trecho.rumoY = y*d+x*lado;
+    }
+  }
+}
+function atrair(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) {
+  for (const b of s.bombas ?? []) {
+    if (b.polo !== undefined || b.combo === 'orbita_de_prata' && b.ressoou) continue;
+    if (b.donoId !== e.id || !livre(b) || distancia(b,r)>r.raio || !tiroLivre(s,ctx,ponto(b),r)) continue;
+    const d = Math.max(1,distancia(b,r));
+    b.vx = (r.x-b.x)*0.22/d; b.vy = (r.y-b.y)*0.22/d; b.chegada = s.tick+5; b.manipulada=true;
+  }
+  for (const p of s.projeteis) {
+    if (p.donoId === e.id || !podeFerir(e,{id:p.donoId,equipe:p.equipeDono},ctx.modo)) continue;
+    const d = distancia(p,r);
+    if (d<0.5 || d>r.raio) continue;
+    const orbita = caminhoFormula(e,idFormula('eter'),4) && d < 2;
+    p.dirX = (orbita ? r.y-p.y : r.x-p.x)/d;
+    p.dirY = (orbita ? p.x-r.x : r.y-p.y)/d;
+  }
+}
+function fim(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
+  if (!contem(r,'eter')) return;
+  const centro = ponto(r);
+  explosao(s,ctx,e,centro,r,2.6,0.8 + (r.detritos ?? 0)*0.09,out);
+  compactar(s,ctx,e,r);
+}
+function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
+  const lista = proximos(s,ctx,e,r,r.raio).slice(0,8);
+  for (const o of lista) {
+    if (r.endureceEm !== undefined && s.tick >= r.endureceEm) {
+      propriedade(s,ctx,e,o,{a:'resina',b:'oleo'},r,out);
+      continue;
+    }
+    if (contem(r,'eter') && o.id !== r.presa) {
+      const movido = deslocar(s,ctx,o,r,-1);
+      if (movido && r.presa && distancia(o,r)<1.6) {
+        const host = buscarEntidade(s,r.presa);
+        if (host) ferir(s,ctx,e,host,'eter',0.18,out,undefined,1);
+      }
+    }
+    if (contem(r,'resina') && !contem(r,'oleo') && o.id !== r.presa) {
+      propriedade(s,ctx,e,o,{a:'resina'},r,out);
+      if (r.presa || r.corpos?.includes(o.id) || r.elo === o.id) deslocar(s,ctx,o,r,-1);
+    }
+    if (contem(r,'oleo') && !contem(r,'eter') && !r.inflamou && o.arquetipo !== 'boss') {
+      const borda = caminhoFormula(e,idFormula('oleo'),5)==='a' && distancia(o,r)>r.raio-0.7;
+      if (!borda) deslocar(s,ctx,o,r,1);
+    }
+    if (r.inflamou) propriedade(s,ctx,e,o,{a:'oleo',b:'fulminato'},r,out);
+    else if (contem(r,'fulminato') && r.b) propriedade(s,ctx,e,o,r,r,out);
+  }
+}
+export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[]) {
+  if (!s.residuos) return;
+  for (const r of [...s.residuos]) {
+    const e = buscarEntidade(s,r.donoId);
+    if (!e || !vivo(e)) { r.ateTick=s.tick; continue; }
+    if (r.ateTick <= s.tick) { fim(s,ctx,e,r,out); continue; }
+    if (r.presa) {
+      const hospedeiro = buscarEntidade(s,r.presa);
+      if (hospedeiro && vivo(hospedeiro)) {
+        elo(s,ctx,e,r,hospedeiro);
+        if (r.combo === 'massa_compacta' && distancia(hospedeiro,r) >= 1) {
+          for (const id of r.corpos ?? []) {
+            const outro = buscarEntidade(s,id);
+            if (outro && outro !== hospedeiro && distancia(outro,hospedeiro) <= r.raio+1 &&
+                podeFerir(e,outro,ctx.modo) && tiroLivre(s,ctx,outro,hospedeiro)) deslocar(s,ctx,outro,hospedeiro,-1);
+          }
+        }
+        r.x=hospedeiro.x; r.y=hospedeiro.y;
+      }
+      else delete r.presa;
+    }
+    const idade = s.tick - r.desdeTick;
+    if (r.acendeEm !== undefined && s.tick>=r.acendeEm) {
+      delete r.acendeEm;
+      r.inflamou=true;
+    }
+    if (contem(r,'oleo') && idade%3===0 && (r.endureceEm===undefined || s.tick<r.endureceEm)) deslizar(s,ctx,e,r);
+    if (contem(r,'eter') && idade%3===0) {
+      if (contem(r,'enxofre') && idade%12===0) {
+        const alvo = presa(s,ctx,e,r);
+        if (alvo) { r.x+=Math.sign(alvo.x-r.x); r.y+=Math.sign(alvo.y-r.y); }
+      }
+      atrair(s,ctx,e,r);
+    }
+    if (idade%18===0) pulsar(s,ctx,e,r,out);
+  }
+  s.residuos = s.residuos.filter(r => r.ateTick>s.tick);
+  if (!s.residuos.length) delete s.residuos;
+}

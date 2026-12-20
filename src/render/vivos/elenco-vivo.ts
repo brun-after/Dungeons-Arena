@@ -18,6 +18,7 @@ import { posarSaque, type Bainha } from './saque-secundario';
 import { animarInstrumento } from './instrumentos-de-classe';
 import { armarAtor } from './armas-do-ator';
 import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco';
+import { Liquidos, VIDRO_ALQUIMICO } from './retorta-viva';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -57,6 +58,7 @@ export interface PecaFundida {
   esconder: RegExp | null;
 }
 export interface Ator {
+  liquidos?: Liquidos;
   bainha: Bainha | null;
   base: Base;
   raiz: THREE.Object3D;
@@ -275,6 +277,7 @@ export class ElencoVivo {
     a.folios = [];
     for (const x of a.panos) x.dispose();
     a.panos = [];
+    delete a.liquidos;
     a.vento = null;
     for (const [m, mat] of a.originais) {
       m.material = mat;
@@ -302,6 +305,13 @@ export class ElencoVivo {
       for (const { geometria, material } of f.malhas) {
         // o pano da skin leva o vento do ator (um clone do material, com os uniformes dele); D-189: o realce do grau e do elemento
         let mat = realcar(material, grauDaChave(chave), p.realce, a.panos);
+        if (material === VIDRO_ALQUIMICO) {
+          if (!a.liquidos) {
+            a.liquidos = new Liquidos();
+            a.panos.push(a.liquidos.material);
+          }
+          mat = a.liquidos.material;
+        }
         if (mat instanceof THREE.MeshStandardMaterial && typeof mat.userData.couraca === 'string') this.estampas.aplicar(mat.userData.couraca, mat);
         if (material.userData.vento) {
           a.vento ??= { u: novosUniformes(), estado: novoEstadoDeVento() };
@@ -343,6 +353,7 @@ export class ElencoVivo {
 
   /** Posa o ator no estado do pedido. */
   posar(a: Ator, p: PedidoVivo): void {
+    a.liquidos?.atualizar(p.retorta);
     const classe = CLASSES[p.modelo];
     if (!classe) return;
     if (p.travessia && p.estado === 'saltar' && posarNaBorda(a.mixer, a.base.clipes, classe.clipes.parado, p.travessia)) return;

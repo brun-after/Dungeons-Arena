@@ -3,7 +3,12 @@ import type { Entidade } from '../entities/entidade';
 import { radarDe, type RadarDeEstilos } from './estilos';
 
 export const GATILHOS = {
-  forma: 'ferir em forma animal ou lançar uma skill', prisma: 'alternar os elementos dos acertos',
+  forma: 'ferir em forma animal ou lançar uma skill',
+  colisao: 'causar colisões com as bombas',
+  mutacao: 'beber ou encostar em um inimigo sob mutação',
+  assistencia: 'acertar pela primeira vez com um imbuimento ou tiro assistido',
+  residuo: 'fazer outra habilidade reagir com um resíduo próprio',
+  impulso: 'acertar depois de se deslocar',
   movimento: 'acertar em movimento ou pelas costas',
   magia: 'lançar magia ofensiva', maldicao: 'ferir com magia ou atingir um inimigo sob efeito negativo',
   apoio: 'lançar uma skill de suporte', defesa: 'receber um golpe na vida ou no escudo',
@@ -19,6 +24,31 @@ export const GATILHOS = {
 };
 
 export const PODERES = {
+  cascalho: 'Acertar coberturas fornece cascalho para a próxima fenda.',
+  fenda: 'Abre uma fenda na direção da última colisão.',
+  detritos: 'A fenda carrega detritos adiante.',
+  demolicao: 'A ultimate lança cascalho pelas rotas abertas.',
+  retorno: 'Uma onda percorre a fenda de volta.',
+  pele: 'A primeira bebida de uma transformação cria uma pele protetora.',
+  casca: 'Solta uma pele que absorve um projétil.',
+  chamariz: 'A pele atrai um atacante comum.',
+  couraca: 'O final da ultimate cobre o corpo com uma carapaça.',
+  protecao: 'Ao romper, a casca protege os aliados próximos.',
+  designar: 'O ataque básico indica ao autômato qual alvo atacar.',
+  protetor: 'Envia um protetor ao aliado escolhido ou ao próprio Alquimista.',
+  guarda: 'O protetor intercepta um disparo.',
+  abrigo: 'A Retorta cria um abrigo na borda da ultimate.',
+  contraAtaque: 'A interceptação lança uma ampola de volta contra a presa.',
+  gota: 'O primeiro impacto de cada arremesso deixa uma gota recuperável.',
+  concentrar: 'Concentra uma gota no alvo escolhido.',
+  recuperar: 'O próximo contato aproveita a propriedade da gota.',
+  separar: 'O fim da ultimate separa resíduos das duas fórmulas.',
+  evaporar: 'Libera a gota quando o alvo se afasta.',
+  esteira: 'A Propulsão deixa uma esteira de vapor. A partir de 45 de domínio, as habilidades comuns e fórmulas levam 15% menos tempo para conjurar.',
+  corredor: 'Abre um corredor de vapor.',
+  desviar: 'O vapor desvia disparos que atravessam o corredor.',
+  retirada: 'Um jato abre uma rota de retirada oposta à mira da ultimate.',
+  sopro: 'O corredor se fecha com um sopro de repulsão.',
   eco: 'Magias ofensivas ecoam por 4 s a 35% do dano base.',
   sobrecarga: 'Magias ofensivas pagas custam +1 de mana. Até atingir 45%, as de custo base 4 ou maior custam +2. Ataques básicos e ultimates são isentos. Magias de área ganham +1 de raio.',
   area: 'A próxima magia de área em até 6 s ganha +1 de raio.',
@@ -96,11 +126,11 @@ export const CAMINHOS: Readonly<Record<string, ReturnType<typeof caminho>>> = {
   batedor: caminho('Emboscada', 'emboscada', 'desvio', 'veu', 'critico', 'raiz', 'pressa'),
   implacavel: caminho('Sequência', 'alternar', 'pressa', 'rajada', 'repulsao', 'multi', 'furor'),
   sobrevivente: caminho('Adaptação', 'risco', 'escudo', 'limpar', 'vigor', 'barreira', 'desvio'),
-  prismatico: caminho('Refração', 'prisma', 'mana', 'perfurar', 'raio', 'eco', 'fogo'),
-  hermetico: caminho('Selos', 'defesa', 'firme', 'limpar', 'barreira', 'curar', 'interceptar'),
-  artifice: caminho('Engrenagens', 'ordem', 'mana', 'marcha', 'inspirar', 'vinculo', 'multi'),
-  condensador: caminho('Pressão', 'alternar', 'furor', 'area', 'eco', 'critico', 'raiz'),
-  andarilho_de_prata: caminho('Mercúrio', 'movimento', 'pressa', 'desvio', 'frio', 'perfurar', 'rajada'),
+  prismatico: caminho('Cascalho', 'colisao', 'cascalho', 'fenda', 'detritos', 'demolicao', 'retorno'),
+  hermetico: caminho('Mutações', 'mutacao', 'pele', 'casca', 'chamariz', 'couraca', 'protecao'),
+  artifice: caminho('Engrenagens', 'assistencia', 'designar', 'protetor', 'guarda', 'abrigo', 'contraAtaque'),
+  condensador: caminho('Gotas', 'residuo', 'gota', 'concentrar', 'recuperar', 'separar', 'evaporar'),
+  andarilho_de_prata: caminho('Vapor', 'impulso', 'esteira', 'corredor', 'desviar', 'retirada', 'sopro'),
   pergaminhista: caminho('Páginas', 'estudo', 'mana', 'eco', 'area', 'inspirar', 'escudo'),
 };
 
@@ -115,9 +145,9 @@ export const DESCARGAS = {
 export function disparo(id: string): keyof typeof DESCARGAS {
   switch (id) {
     case 'atirador': case 'mira_firme': case 'cacador': case 'duelista': case 'batedor': case 'ceifador': return 'basico';
-    case 'artilheiro': case 'condensador': case 'pergaminhista': return 'magia';
+    case 'artilheiro': case 'pergaminhista': return 'magia';
     case 'encantador': return 'apoio';
-    case 'prismatico': case 'andarilho_de_prata': case 'ocultista': case 'flecheiro_arcano': case 'pestilento': case 'pacto_de_sangue':
+    case 'ocultista': case 'flecheiro_arcano': case 'pestilento': case 'pacto_de_sangue':
     case 'implacavel': case 'baluarte': case 'carniceiro': return 'ofensiva';
     default: return 'skill';
   }

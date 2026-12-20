@@ -1,3 +1,4 @@
+import { receita } from './formulas-alquimicas';
 // HUD do jogador (§2.15): barras de vida e mana com cor por faixa, último d20 (ignorável),
 // registro de combate com aria-live e aviso de morte. Só reescreve o DOM quando o valor muda.
 // Marco 14 (14/10/2026): os efeitos ativos viram chips com anel de duração e cartão (chips-efeito.ts).
@@ -41,6 +42,7 @@ function barra(classe: string): { raiz: HTMLDivElement; preenchimento: HTMLDivEl
 
 /** Os rótulos da barra da classe (vazia ou enchendo, cheia). Marco 62 (D-225): a sobrecarga do Mago. */
 const ROTULOS_DA_BARRA = {
+  pressao: ['hud.pressao', 'hud.pressaoCheia'],
   furia: ['hud.furia', 'hud.furiaCheia'],
   mira: ['hud.mira', 'hud.miraCheia'],
   sobrecarga: ['hud.sobrecarga', 'hud.sobrecargaCheia'],
@@ -176,8 +178,11 @@ export class Hud {
     const { barra: bc, encarnacao, encarnacaoS = 0, invocacoes: inv = null, forma = null } = identidade;
     const pct = bc ? Math.round(bc.fracao * 100) : -1;
     const textoInv = inv ? `${inv.vivas}/${inv.limite}${inv.extras > 0 ? ` +${inv.extras}` : ''}` : '';
-    const chave = `${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${identidade.estilo?.texto ?? ''}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
-    const recurso = bc ? ({ mira: 'Mira', furia: 'Fúria', sobrecarga: 'Sobrecarga' })[bc.tipo] : '';
+    const r = jogador.retorta;
+    const mistura = r?.preparo ?? r?.mutacoes?.[0];
+    const fase = r?.rupturaAte ? 'Ruptura' : mistura ? receita(mistura).nome : '';
+    const chave = `${fase}/${jogador.hp}/${jogador.hpMax}/${jogador.mana}/${jogador.manaMax}/${jogador.morto}/${bc?.tipo ?? ''}${pct}/${encarnacao ?? ''}${encarnacaoS}/${textoInv}/${identidade.estilo?.texto ?? ''}/${forma ?? ''}/${jogador.nivel}/${jogador.xp}`;
+    const recurso = bc ? ({ pressao: 'Pressão', mira: 'Mira', furia: 'Fúria', sobrecarga: 'Sobrecarga' })[bc.tipo] : '';
     this.atual.atualizar(jogador, tick, recurso + ' ' + String(pct) + '%');
     if (chave === this.ultimo) return;
     this.ultimo = chave;
@@ -198,7 +203,7 @@ export class Hud {
     this.mana.raiz.dataset.valor = valor('Mana', jogador.mana, jogador.manaMax);
     this.classe.raiz.hidden = !bc;
     if (bc) {
-      const cheia = pct >= 100;
+      const cheia = pct >= (bc.tipo === 'pressao' ? 86 : 100);
       this.classe.raiz.dataset.tipo = bc.tipo;
       if (bc.elemento) this.classe.raiz.dataset.elemento = bc.elemento;
       else delete this.classe.raiz.dataset.elemento;
@@ -206,8 +211,9 @@ export class Hud {
       this.classe.raiz.dataset.cheia = String(cheia);
       this.classe.raiz.setAttribute('aria-valuenow', String(pct));
       const rotulo = ROTULOS_DA_BARRA[bc.tipo][cheia ? 1 : 0];
-      this.classe.raiz.setAttribute('aria-label', t(rotulo, { pct }));
-      this.classe.raiz.dataset.valor = (bc.tipo === 'sobrecarga' ? '' : recurso + ' ') + String(pct) + '%';
+      this.classe.raiz.toggleAttribute('data-receita', !!fase);
+      this.classe.raiz.setAttribute('aria-label', (fase ? fase + ' · ' : '') + t(rotulo, { pct }));
+      this.classe.raiz.dataset.valor = fase && bc.tipo === 'pressao' ? fase + ' · ' + String(pct) + '%' : (bc.tipo === 'sobrecarga' ? '' : recurso + ' ') + String(pct) + '%';
     }
     this.encarnacao.hidden = !encarnacao;
     if (encarnacao) {

@@ -1,3 +1,5 @@
+import { aoAcertarComManopla } from './emprestimos';
+import { reagirAoAcerto } from './alquimista/corpo';
 import { ajustarGolpe } from './equilibrio-vias';
 import { defenderTecnica, impactoTecnica } from './tecnicas';
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
@@ -370,6 +372,10 @@ export function aplicarImpacto(
   // Marco 24 (D-096): a sinergia de sequência no primeiro atingido (Avalanche humana).
   if (conjurador && impacto.indice === 0 && dano > 0 && conjurador.habilidadeAnterior) aoFecharSequencia(estado, ctx, conjurador, alvo, hab, conjurador.habilidadeAnterior.id, conjurador.habilidadeAnterior.tick, saida);
   // A do Mago: as encarnações novas e as duplas nas magias que acertam.
+  if (conjurador && dano > 0 && !hab.tags.includes('reacao_retorta')) {
+    aoAcertarComManopla(estado, ctx, conjurador, alvo, hab, saida);
+    reagirAoAcerto(estado, ctx, conjurador, alvo, hab, impacto.acaoId, saida);
+  }
   if (conjurador && dano > 0) impactoTecnica({ estado, ctx, e: conjurador, acaoId: impacto.acaoId, saida }, alvo, hab, Math.min(hpAntes, dano), costas, fonte.varianteEstilo);
   if (conjurador && dano > 0) impactoEstilo(estado, ctx, conjurador, alvo, hab, impacto.acaoId, critico, costas, Math.min(hpAntes, dano), fonte.poderesEstilo, saida);
   if (conjurador) aoAcertarMagia(estado, ctx, conjurador, alvo, hab, Math.min(hpAntes, dano), cura, impacto.indice === 0, saida);

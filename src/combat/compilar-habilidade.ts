@@ -28,6 +28,8 @@ import { definicaoDaFusaoMemo } from './fusao/fundir';
 export interface Caminho {
   id: string;
   nome: string;
+  /** Mudanças de comportamento que não aparecem nos atributos numéricos. */
+  descricao?: string;
   icone: string;
   mods: readonly Modificador[];
   danoPct: number;
@@ -95,6 +97,7 @@ export function lerCaminhos(json: unknown): { caminhos: Map<string, Caminho>; er
     const c: Caminho = {
       id: l.texto(o, 'id'),
       nome: l.texto(o, 'nome'),
+      ...(o.descricao !== undefined && { descricao: l.texto(o, 'descricao') }),
       icone: l.icone(o, 'icone'),
       mods,
       danoPct: n('danoPct', -90, 300),
@@ -331,6 +334,11 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
   const leituras = def.leituras ? (op.leituras ?? []).filter((l) => l.faixa > 0 && def.leituras?.[l.estilo]) : [];
   // D-161: e os ajustes da skill (raio, saltos, conjuração...) e os efeitos ao abater que elas prometem.
   if (leituras.length > 0) Object.assign(h, aplicarLeituras(h, def.leituras, leituras));
+  // Só os seis grandes núcleos da Retorta ultrapassam o teto de cinco células. A mira,
+  // o Grimório e a simulação usam o mesmo raio de captura, com os marcos de rank.
+  if (b.tags.includes('ultimate') && b.visual?.assinatura === 'ult_alquimista' && b.raioArea === 6) {
+    h.raioArea = Math.min(8, raio);
+  }
   // Na chave só entram os modificadores de fora (equipamento): os da definição e dos caminhos já estão implícitos.
   h.chave = formatarChave({ id: b.id, rank, caminhos: caminhosValidos, mods: op.mods.filter((m) => aplicados.includes(m)), variantes, ...(formas.length > 0 && { formas }), ...(leituras.length > 0 && { leituras }), ...(op.sintonia !== undefined && !op.runa && { sintonia: op.sintonia }), ...(op.runa && { runa: op.runa }) });
   // Marco 40 (12/11/2026, D-157): na skill comum, a função secundária do papel no elemento dela, na faixa da sintonia, e

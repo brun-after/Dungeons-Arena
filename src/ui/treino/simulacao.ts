@@ -1,3 +1,4 @@
+import { formulaDe } from '../../combat/alquimista/tipos';
 import { defenderAcampamento } from '../../mundo/saques';
 import { diaDoCiclo } from '../../mundo/ciclo';
 import { SELOS, VIDA_DO_SELO, type Selo } from '../../mundo/selos';
@@ -32,7 +33,9 @@ export function contextoTreino({ balance, conteudo }: ContextoSimulacao): Contex
 /** Um combate descartável. Não usa o estado, o relógio, os comandos nem o barramento da partida. */
 export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, selo }: Demonstracao) {
   const estado = criarEstado({ semente: 8, faseId: ctx.fase.id });
-  const classe = ctx.conteudo.classes.get(jogador.classeId ?? jogador.bolsa?.classeId ?? '');
+  // O Grimório também demonstra fórmulas que a ficha aberta não tem como equipar.
+  const formula = !criatura && !selo && formulaDe(id);
+  const classe = ctx.conteudo.classes.get(formula ? 'alquimista' : jogador.classeId ?? jogador.bolsa?.classeId ?? '');
   const boneco = ctx.conteudo.presets.get('espantalho');
   if (!classe || !boneco) throw new Error('Personagem indisponível.');
   const autor = criatura
@@ -40,7 +43,7 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     : criarJogador(classe, 'autor', 3, 6, ctx.balance);
   if (!criatura) {
     const copia = clonarEntidade(jogador);
-    autor.bolsa = copia.bolsa;
+    if (!formula || copia.bolsa?.classeId === 'alquimista') autor.bolsa = copia.bolsa;
     autor.atributos = copia.atributos;
     autor.aparencia = copia.aparencia;
     autor.nivel = jogador.nivel;
@@ -117,11 +120,17 @@ export function prepararGolpe(ctx: ContextoSimulacao, { id, jogador, criatura, s
     const campos = estado.camposTaticos ?? [];
     const circulos = estado.circulos ?? [];
     const solos = estado.solos ?? [];
-    const emArea = campos.length + solos.length + circulos.length + estado.armadilhas.length > 0;
+    const frascos = estado.bombas ?? [];
+    const residuos = estado.residuos ?? [];
+    const fenomenos = estado.ultimatesAlquimicas ?? [];
+    const emArea = campos.length + solos.length + circulos.length + estado.armadilhas.length +
+      frascos.length + residuos.length + fenomenos.length > 0;
     const noAutor = emSi && alvo.hp === alvo.hpMax && !alvo.efeitos.length;
     const atingido = noAutor ? autor : alvo;
     const efeitos = atingido.efeitos.filter(e => e.ateTick > estado.tick);
-    for (const e of [...campos, ...circulos, ...efeitos]) fim = Math.max(fim, e.ateTick * DT_MS + 700);
+    for (const e of [...campos, ...circulos, ...residuos, ...efeitos]) fim = Math.max(fim, e.ateTick * DT_MS + 700);
+    if (frascos.length) fim = Math.max(fim,ms + 700);
+    for (const u of fenomenos) fim = Math.max(fim,(u.repetir ?? u.fim)*DT_MS + 700);
     for (const solo of solos) fim = Math.max(fim, solo.proximoTick * DT_MS + 1200);
     return { campos, circulos, solos, emArea, efeitos, emSi: noAutor, impacto, recusada, acabou: recusada || ms >= Math.min(20000, fim) };
   }

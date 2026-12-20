@@ -10,6 +10,15 @@ const media = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const nota = (rs: Resultado[]) => 25 + 50 * media(rs.map(r => r.saldo));
 const fmt = (n: number) => n.toFixed(1).replace('.', ',');
 const curtos = (rs: Resultado[]) => rs.filter(r => r.tempo < 1).length;
+// A referência histórica identifica as vias pelo nome exibido na época.
+// As posições das cinco vias e dos dez pares do Alquimista foram preservadas.
+const nomeNaReferencia: Readonly<Record<string,string>> = {
+  Demolidor: 'Prismático', Mutagênico: 'Hermético', Destilador: 'Condensador', Volátil: 'Andarilho de Prata',
+  'Carne de Cerco': 'Vitral Sagrado', Sapador: 'Óptico', 'Fratura Dirigida': 'Sol Engarrafado',
+  'Salto de Mina': 'Miragem', Simbiose: 'Arquiteto de Selos', 'Antídoto Reverso': 'Câmara de Vácuo',
+  Exalação: 'Espelho de Prata', 'Ampola Bipartida': 'Engenheiro de Cerco',
+  'Turbina de Escolta': 'Mecânico Nômade', 'Destilação a Vapor': 'Névoa Metálica',
+};
 const titulo = ['Chefe', 'Grupo', 'Duelo'];
 
 export function relatorio(amostras: Amostra[], registrar: boolean) {
@@ -18,7 +27,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
   const linhas = [
     '# Balanceamento de estilos e híbridos',
     '',
-    'Comparação com o combate anterior aos ajustes (c528cba9), usando as mesmas fichas, ações e sementes. Rode `npm run balancear:vias -- --registrar` para atualizar.',
+    'Comparação com o combate anterior aos ajustes (c528cba9), usando as mesmas fichas, ações e sementes. Para o Alquimista, cada via ou dupla é comparada com a que ocupava a mesma posição antes da mudança de classe. Rode `npm run balancear:vias -- --registrar` para atualizar.',
     '',
     'São 30 estilos e 60 pares. Cada estilo joga 24 encontros. Cada híbrido joga 48, com cada uma das vias na liderança em metade deles. A simulação usa o equipamento inicial, ranks pelo nível e a primeira escolha de evolução. As variantes ficam ligadas nas habilidades da barra. O bot aciona a técnica, libera cargas, grava páginas e usa a dupla quando disponível.',
     '',
@@ -69,7 +78,7 @@ export function relatorio(amostras: Amostra[], registrar: boolean) {
       const p = am[0]?.p;
       if (!p || p.classe !== classe) continue;
       const perfil = p.outra ? AJUSTES_DUPLAS[nome] : AJUSTES_VIAS[p.via];
-      const antes = anterior[nome];
+      const antes = anterior[nomeNaReferencia[nome] ?? nome];
       if (!perfil || antes === undefined) throw Error(nome);
       const rs = am.flatMap(a => a.dados);
       if (rs.length !== (p.outra ? 48 : 24) || new Set(am.map(a => a.p.via)).size !== (p.outra ? 2 : 1)) throw Error('Cobertura de ' + nome);

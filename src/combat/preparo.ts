@@ -16,9 +16,10 @@ export function tempoDePreparo(ctx: ContextoSimulacao, e: Entidade, h: Habilidad
   if (!e.bolsa || e.invocacao) return base / ritmo;
   const reducao = reducaoConjuracaoPct(e.atributos, ultimate);
   const s = tick === undefined ? null : subclasseDe(ctx, e);
+  const volatil = !ultimate && s?.estilo.id === 'andarilho_de_prata' && s.grau >= 45;
   const tecer = s && (s.caminho.descarga === 'tecer' || s.extra === 'tecer') &&
     ((ultimate && s.grau >= 85) || cargasAtivas(e, s, tick ?? 0) === s.max);
   // O teto das skills comuns do Guerreiro vem antes da redução por atributos.
   const piso = Math.min(base, h.conjuracaoMs) * 0.4;
-  return Math.max(piso, base / ritmo * (1 - reducao / 100) * (tecer ? 0.75 : 1));
+  return Math.max(piso, base / ritmo * (1 - reducao / 100) * (tecer ? 0.75 : volatil ? 0.85 : 1));
 }

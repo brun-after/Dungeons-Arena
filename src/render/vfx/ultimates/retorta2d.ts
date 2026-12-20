@@ -1,0 +1,136 @@
+import type { Graphics } from 'pixi.js';
+import type { EstadoJogo } from '../../../core/estado';
+import { eter, projetar, type UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
+import type { P } from '../cena';
+import { CELULA_PX } from '../../camera-calculo';
+import { alturaBomba, borda, cores, faseNucleo } from './retorta-visual';
+
+type Projetar = (x:number,y:number)=>P;
+const tau=Math.PI*2;
+function disco(g:Graphics,p:P,r:number,giro:number,tom:number):void {
+  const x=p.x, y=p.y-r*1.7;
+  for (let j=0;j<2;j++) {
+    if (j===1) g.circle(x,y,r).fill(0x080313).stroke({color:0xfff0ca,width:2});
+    for (let i=0;i<6;i++) {
+      const d=r*(1.1+i*0.35);
+      const a=giro+i*2.4;
+      for(let k=0;k<=20;k++) {
+        const ang=(k/20-j)*Math.PI;
+        const dx=Math.cos(ang)*d;
+        const dy=Math.sin(ang)*d*0.32+dx*0.19;
+        if (!k) g.moveTo(x+dx,y+dy);
+        else g.lineTo(x+dx,y+dy);
+      }
+      g.stroke({ color:i%3?tom:0xffdf9a,width:Math.max(0.8,r*(0.16-i*0.016)),alpha:0.72-i*0.09 });
+      if ((Math.sin(a)>0)===(j===1)) {
+        const dx=Math.cos(a)*d;
+        g.circle(x+dx,y+Math.sin(a)*d*0.32+dx*0.19,1.8).fill(0xffedc8);
+      }
+    }
+  }
+}
+
+function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tresD:boolean,reduzido:boolean):void {
+  const p=proj(u.x,u.y);
+  const { t, giro,raio }=faseNucleo(u,tick);
+  const [cor,segunda]=cores(u);
+  const lugar=(d:number,lado=0)=>projetar(u,u.rumo,d,lado);
+  const ligar=(a:P,b:P,c:number,w=2)=>{
+    const x=proj(a.x,a.y),y=proj(b.x,b.y);
+    g.moveTo(x.x,x.y).lineTo(y.x,y.y).stroke({color:c,width:w,alpha:0.76});
+  };
+  if(eter(u)) {
+    // A borda é projetada no terreno e permanece visível em 3D e com movimento reduzido.
+    const tom=borda(u);
+    for(let i=0;i<=36;i++) {
+      const a=i*tau/36;
+      const c=proj(u.x+Math.cos(a)*u.raio,u.y+Math.sin(a)*u.raio);
+      if(!i)g.moveTo(c.x,c.y);
+      else g.lineTo(c.x,c.y);
+    }
+    g.stroke({color:tom,width:t<0.16?2.6:1.2,alpha:t<0.16?0.94:0.5});
+    if(!tresD) disco(g,p,raio*CELULA_PX,reduzido?0:giro,tom);
+    if(!reduzido) for(let i=0;i<5;i++) {
+      const a=giro+i*tau/5;
+      for(let j=0;j<10;j++) {
+        const r=u.raio*(0.94-0.071*j);
+        const f=proj(u.x+Math.cos(a+0.14*j)*r,u.y+Math.sin(a+0.14*j)*r);
+        if(!j)g.moveTo(f.x,f.y);
+        else g.lineTo(f.x,f.y);
+      }
+      g.stroke({color:i%2?tom:0xbc91ff,width:1.4,alpha:0.4});
+    }
+    return;
+  }
+  switch(u.tipo) {
+    case 'pavio': case 'estrada': case 'serpente': case 'matilha': case 'fornalha':
+      for(let i=1;i<u.pontos.length;i++) {
+        const a=u.pontos[i-1], b=u.pontos[i];
+        if(a&&b) ligar(a,b,u.abertos.includes(i-1)?0xff8032:segunda,4);
+      }
+      g.circle(p.x,p.y,6).fill(cor);
+      break;
+    case 'estufa': case 'geleira': case 'galeria':
+      for(const [i,n] of u.pontos.entries()) {
+        if (u.abertos.includes(i)) continue;
+        const c=proj(n.x,n.y),h=u.tipo==='estufa'?37:27;
+        g.poly([c.x-13,c.y,c.x-9,c.y-h,c.x+2,c.y-h-6,c.x+14,c.y-h+2,c.x+12,c.y])
+          .fill({color:cor,alpha:0.22}).stroke({color:segunda,width:1.7,alpha:0.82});
+      }
+      break;
+    case 'demolicao': case 'prensa': case 'pista': case 'cama':
+      for(const lado of [-1,1]) {
+        const d = u.raio*lado*(u.tipo==='cama'?0.65:u.tipo==='pista'?0.35:1-t);
+        ligar(lugar(-u.raio,d),lugar(u.raio,d),lado<0?cor:segunda,u.tipo==='cama'?2:5);
+      }
+      break;
+    case 'ariete':
+      ligar(u,projetar(u,u.dir,-1.2),segunda,9);
+      g.circle(p.x,p.y,10).fill(cor);
+      break;
+    case 'coroa': case 'colmeia':
+      for(let i=0;i<8;i++) {
+        if (u.abertos.includes(i)) continue;
+        const a=tau*i/8;
+        const r = u.tipo==='coroa'? u.raio*(t<0.85?1:(1-t)/0.15):1.2;
+        const n=proj(u.x+Math.cos(a)*r,u.y+Math.sin(a)*r);
+        g.circle(n.x,n.y-7,5).fill(segunda);
+      }
+      for(const alvo of u.pontos) ligar(u,alvo,cor);
+      break;
+  }
+}
+
+export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean):void {
+  const tick=estado.tick+alpha;
+  for(const u of estado.ultimatesAlquimicas ?? []) {
+    if (!perto || perto(u.x,u.y)) trajetoria(g,u,proj,tick,tresD,reduzido);
+  }
+  if(tresD) return;
+  for(const r of estado.residuos ?? []) {
+    if(perto&&!perto(r.x,r.y)) continue;
+    const [a,b]=cores(r);
+    for(let i=0;i<=24;i++) {
+      const ang=i*tau/24;
+      const p=proj(r.x+r.raio*Math.cos(ang),r.y+r.raio*Math.sin(ang));
+      if(!i)g.moveTo(p.x,p.y);
+      else g.lineTo(p.x,p.y);
+    }
+    g.fill({color:a,alpha:0.24}).stroke({color:b,alpha:0.65,width:1.4});
+  }
+  for(const b of estado.bombas ?? []) {
+    if(perto&&!perto(b.x,b.y)) continue;
+    const [cor,outra]=cores(b);
+    const p=proj(b.x,b.y);
+    const h=CELULA_PX*alturaBomba(b,tick)*0.8;
+    const r=b.fragmento?4.5:8;
+    g.ellipse(p.x,p.y,0.9*r,0.36*r).fill({color:0x130b1e,alpha:0.55});
+    if (!reduzido && !b.presa && !b.fixada && b.captura===undefined) {
+      const antes=proj(b.x-b.vx*3,b.y-b.vy*3);
+      g.moveTo(antes.x,antes.y-h).lineTo(p.x,p.y-h).stroke({color:outra,alpha:0.46,width:r*0.7});
+    }
+    g.circle(p.x,p.y-h,r).fill(cor).stroke({color:outra,width:1.8});
+    g.rect(p.x-r*0.4,p.y-h-1.4*r,r*0.82,r*0.53).fill(outra);
+    g.circle(p.x-r*0.38,p.y-h-0.38*r,r*0.22).fill(0xffffdc);
+  }
+}

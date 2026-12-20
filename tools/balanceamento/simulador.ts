@@ -338,7 +338,7 @@ export function dispersar(e: Entidade, ctx: ContextoSimulacao): void {
 // Marco 24 (24/10/2026): o Necromante luta de cajado (o naturalDaClasse de armas.json); com a espada, o básico era o emprestado.
 const ITEM_GERADO_DA_CLASSE: Readonly<Record<string, string>> = { guerreiro: 'espada', aventureiro: 'escudo', mago: 'cajado', arqueiro: 'arco', necromante: 'cajado', alquimista: 'tomo' };
 /**
- * Marco 61 (12/12/2026, D-223): a arma de classe que só existe nos itens com formas (garras e ombreira). Ela vai na mão
+ * A arma de classe que só existe nos itens com formas (garras e manopla, com a chave preservada "ombreira"). Ela vai na mão
  * principal, no nível do personagem (preserva o básico e a passiva da classe), e o escudo ou tomo gerado vai na secundária:
  * o dano por nível das duas somadas fica perto do da arma gerada na principal (1 × 100% + 1,9 × 50% contra 1,9 × 100%).
  */

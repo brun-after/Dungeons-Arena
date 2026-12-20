@@ -1,4 +1,6 @@
+import { clonarRetorta, type Retorta, type Uso } from "../combat/alquimista/tipos";
 import type { EloDeForma } from '../combat/elos-forma';
+import { clonarVia } from '../combat/alquimista/vias-estado';
 import { clonarAlquimico } from '../combat/circulos/tipos';
 import type { Interacao } from './interacao-tipos';
 import type { MemoriaTatica } from '../combat/estado-tatico';
@@ -129,6 +131,7 @@ export interface EstadoArmas {
   ripostaAteTick?: number;
 }
 export interface AcaoEmCurso {
+  uso?: Uso;
   destrocos?: readonly import('../combat/telecinese').OrigemDeDestrocos[];
   preparaGiro?: boolean;
   maoSecundaria?: boolean;
@@ -339,7 +342,6 @@ export interface Entidade {
   controlador: TipoControlador;
   /** Jogador que controla, quando `controlador` não é IA. Vazio para IA. */
   jogadorId: string;
-
   /**
    * A célula ocupada (§2.2): onde valem as regras (armadilhas, áreas, alcance, terreno). Marco 26 (25/10/2026,
    * D-104): é o arredondamento da posição contínua `px`, `py`, mantido pelo integrador e por `posicionar`.
@@ -370,7 +372,6 @@ export interface Entidade {
    * apagada (o patch não leva a chave apagada).
    */
   escalada?: Escalada | null;
-
   atributos: Atributos;
   classe: ClasseCombate;
   defesa: number;
@@ -417,7 +418,6 @@ export interface Entidade {
   morto: boolean;
   /** Tick em que o jogador revive; 0 quando não há revivescência pendente. */
   reviverEmTick: number;
-
   preset: string;
   /** Identidade de classe pública, inclusive em fichas de treino sem bolsa. Opcional em saves antigos. */
   classeId?: string;
@@ -465,6 +465,7 @@ export interface Entidade {
   ultimaHabilidade: { id: string; chave: string; tick: number; alvoId: EntidadeId | null } | null;
   /** Marco 45 (D-182): o estado dos traços da criatura de Filo (entities/criaturas). */
   criatura?: EstadoCriatura;
+  retorta?: Retorta;
   alquimia?: import('../combat/circulos/tipos').EstadoAlquimico; // Marco 60 (05/12/2026, D-215): círculos, sustento, natureza trocada.
   /**
    * Marco 40 (13/11/2026, D-163): a última skill (sem o básico) para os combos de papel: o papel dela, o alvo, quantos
@@ -545,15 +546,12 @@ export interface Entidade {
   /** 18/10/2026: acertos efetivos consecutivos do Dardo no mesmo alvo e vida. */
   concentracaoArcana?: { alvoId: string; geracao: number; abates: number; acertos: number; ultimoTick: number };
 }
-
 export interface BuffArmado {
   efeito: EfeitoCanonico;
   /** Fim do prazo para entrar em combate. */
   ateTick: number;
 }
-
 /** Aparência pelo equipamento: a base da arma e da mão secundária; nas peças, a raridade (ou null). */
-
 
 export const ATRIBUTOS_NEUTROS: Readonly<Atributos> = {
   vontade: 10,
@@ -563,7 +561,6 @@ export const ATRIBUTOS_NEUTROS: Readonly<Atributos> = {
   sabedoria: 10,
   carisma: 10,
 };
-
 export interface NovaEntidade {
   id: EntidadeId;
   tipo: TipoEntidade;
@@ -586,7 +583,6 @@ export interface NovaEntidade {
   nivel?: number;
   xpBase?: number;
 }
-
 export function criarEntidade(n: NovaEntidade): Entidade {
   const hpMax = n.hpMax ?? 100;
   const manaMax = n.manaMax ?? 10;
@@ -649,31 +645,26 @@ export function criarEntidade(n: NovaEntidade): Entidade {
     ultimaSinergia: null,
   };
 }
-
 export interface PontoVisual {
   x: number;
   y: number;
 }
-
 /** Sem travessia, uma troca direta da célula leva o corpo ao centro dela. */
 export function posicaoNoPasso(e: Pick<Entidade, 'x' | 'y' | 'px' | 'py' | 'escalada'>): PontoVisual {
   // Na travessia a célula só troca ao pousar. A posição contínua já pode ter cruzado a borda.
   if (e.escalada) return { x: e.px, y: e.py };
   return Math.round(e.px) === e.x && Math.round(e.py) === e.y ? { x: e.px, y: e.py } : { x: e.x, y: e.y };
 }
-
 /** Marco 26 (D-104): traz a posição contínua para a célula, se ela foi mudada direto (ver `posicaoNoPasso`). */
 export function sincronizarPosicao(e: Entidade): void {
   const p = posicaoNoPasso(e);
   e.px = p.x;
   e.py = p.y;
 }
-
 /** Marco 26 (D-104): indo a um ponto (o waypoint em curso). Quem só segura uma direção não está "em passo". */
 export function emPasso(e: Entidade): boolean {
   return e.waypoints.length > 0;
 }
-
 /**
  * Marco 26 (25/10/2026, D-104): põe a entidade num lugar (teletransporte, respawn, avanço, troca de fase): a posição
  * contínua no ponto, a célula no arredondamento, e o movimento em curso descartado.
@@ -687,20 +678,15 @@ export function posicionar(e: Entidade, x: number, y: number): void {
   e.caminho = [];
   e.waypoints = [];
 }
-
 export function vivo(e: Entidade): boolean {
   return !e.morto && e.hp > 0;
 }
-
 /** Congelada por baú ou loja (§2.2, etapa 5): não começa passo nem ação. */
 export function congelada(e: Entidade): boolean {
   return e.interacao !== null;
 }
-
 const copiarCelulas = (lista: readonly Celula[]): Celula[] => lista.map((c) => ({ x: c.x, y: c.y }));
-
 const copiarItem = (i: ItemNaMochila | null): ItemNaMochila | null => (i ? { ...i } : null);
-
 function clonarBolsa(b: Bolsa): Bolsa {
   return {
     ...b,
@@ -728,7 +714,6 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.tentativasFusao ? { tentativasFusao: { ...b.tentativasFusao } } : {}),
   };
 }
-
 // Clone explícito, campo a campo (§5.3 regra 4).
 export function clonarEntidade(e: Entidade): Entidade {
   return {
@@ -763,6 +748,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.seguindo ? { seguindo: { ...e.seguindo } } : {}),
     ...(e.armas ? { armas: { ...e.armas } } : {}),
     ...(e.criatura ? { criatura: clonarCriatura(e.criatura) } : {}),
+    ...(e.retorta && { retorta: clonarRetorta(e.retorta) }),
     ...(e.alquimia ? { alquimia: clonarAlquimico(e.alquimia) } : {}),
     waypoints: copiarCelulas(e.waypoints),
     caminho: copiarCelulas(e.caminho),
@@ -771,7 +757,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.descanso && { descanso: { ...e.descanso } }),
     efeitos: e.efeitos.map((f) => ({ ...f, interno: f.interno ? { ...f.interno } : null })),
     ...(e.paralelo && { paralelo: { ...e.paralelo } }),
-    acao: e.acao ? { ...e.acao } : null,
+    acao: e.acao ? { ...e.acao, ...(e.acao.uso && { uso: { ...e.acao.uso } }) } : null,
     participacao: e.participacao.map((p) => ({ ...p })),
     ia: e.ia
       ? {
@@ -790,6 +776,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     estilos: [...e.estilos],
     ...(e.marcasEstilo && { marcasEstilo: e.marcasEstilo.map(m => ({ ...m })) }),
     ...(e.tecnica && { tecnica: { ...e.tecnica, ...(e.tecnica.zonas && { zonas: e.tecnica.zonas.map(z => ({ ...z })) }),
+      ...(e.tecnica.retorta && { retorta: clonarVia(e.tecnica.retorta) }),
       ...(e.tecnica.fila && { fila: [...e.tecnica.fila] }) } }),
     ...(e.recursoEstilo && { recursoEstilo: { ...e.recursoEstilo } }),
     ultimoGolpe: e.ultimoGolpe ? { ...e.ultimoGolpe } : null,

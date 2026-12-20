@@ -107,9 +107,11 @@ function visor(ctx: ContextoSimulacao, op: OpcoesSala) {
       return nomeDoEfeito(e.tipo) + pct;
     }))];
     const campo = info.campos[0];
-    const circulo = info.circulos[0];
+    const circulo = estado.residuos?.[0] ?? info.circulos[0];
     const chao = campo ? (h.id === 'campo_fogo' ? 'Brasas' : campo.tipo === 'cura' ? 'Cura' : campo.tipo === 'veneno' ? 'Poça tóxica' : 'Área ativa') + ' · ' + segundos((campo.ateTick - estado.tick) * DT_MS) + ' s'
        : circulo ? h.nome + ' · ' + segundos((circulo.ateTick - estado.tick) * DT_MS) + ' s'
+      : estado.bombas?.length ? h.nome + ' · ' + (estado.bombas.some(b=>b.presa) ? 'Aderida' : 'Em campo')
+      : estado.ultimatesAlquimicas?.length ? h.nome + ' · Em curso'
       : info.solos.length ? h.nome + ' · Área ativa' : estado.armadilhas.length ? 'Armadilha' : 'Sem área persistente';
     atualizar(terreno, 'No terreno · ' + chao);
     const dano = alvoAtual.hpMax - alvoAtual.hp;

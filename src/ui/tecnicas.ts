@@ -48,7 +48,7 @@ export function painelTecnicas(ui: HTMLElement, ctx: ContextoSimulacao, emitir: 
     const t = e.tecnica?.id === id ? e.tecnica : undefined;
     const segundos = (ate = 0) => Math.max(0, Math.ceil(msDe(ate - tick) / 1000));
     const ativo = (t?.ate ?? 0) > tick;
-    const soltar = ativo && ['mira_firme', 'artilheiro', 'guardiao', 'condensador', 'ocultista'].includes(id);
+    const soltar = ativo && ['mira_firme', 'artilheiro', 'guardiao', 'ocultista'].includes(id);
     titulo.textContent = s.estilo.nome + ' · ' + via.nome;
     const ajuste = AJUSTES_VIAS[id];
     const dupla = par && AJUSTES_DUPLAS[par.nome];

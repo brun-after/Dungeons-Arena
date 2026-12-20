@@ -1,3 +1,5 @@
+import { direcaoDaVia, propulsaoDaVia } from './alquimista/vias';
+import { retorta } from './alquimista/tipos';
 // Os movimentos do Alquimista (marco 60, 05/12/2026, D-215). Separado de movimento-classe.ts (o limite de linhas).
 // - Solve et Coagula (05/12/2026): só vai a um círculo próprio. Atira o frasco no círculo, se dissolve e se refaz no
 //   centro dele, e o círculo é liberado na chegada. De fora de um círculo, só alcança um a até `coagula.alcanceSemCirculo`
@@ -21,7 +23,6 @@ import { podeAjudar, podeFerir } from '../modos/relacao';
 import { tipoEm } from '../world/fase';
 import { fonteDaHabilidade } from './acao';
 import { marcoDaMelhoria, melhoria, regrasDosCirculos } from './circulos/nucleo';
-import { alimentar, liberar } from './circulos/respostas';
 import { circuloProprioEm } from './circulos/sustento';
 import { corpoNoCirculo, dentroDoCirculo, type CirculoAlquimico } from './circulos/tipos';
 import { resolverHabilidade } from './compilar-habilidade';
@@ -58,19 +59,14 @@ export function usarMovimentoAlquimico(estado: EstadoJogo, ctx: ContextoSimulaca
   };
   switch (m.tipo) {
     case 'coagula': {
-      const c = circuloDoSolve(estado, ctx, e, f.mira ?? f.destino);
-      if (!c) { f.recusar(estado.circulos?.some((x) => x.donoId === e.id) ? 'circulo_longe' : 'sem_circulo'); return; }
       if (!f.gastar()) { f.recusar('recarga'); return; }
-      const de = celulaOcupada(e);
-      if (!ir({ x: c.x, y: c.y })) { f.recusar('bloqueado'); return; }
-      // Dissolvido no caminho do frasco: nada o fere até se refazer.
-      const ms = (Math.hypot(e.x - de.x, e.y - de.y) / Math.max(1, p.velocidade)) * 1000;
-      aplicarEfeito(estado, ctx, e, construirEfeito('imune_dano', { duracaoMs: Math.max(100, Math.round(ms)) }), { id: e.id, x: de.x, y: de.y }, null, saida, false);
-      saida.push({ t: 'movimentoClasse', tick, id: e.id, mov: m.id, fase: 'inicio' });
-      // O frasco do Solve alimenta o círculo (o Andarilho, como um frasco direto) e o círculo libera na chegada.
-      const peso = marcoDaMelhoria(ctx, e, 'solveAlimenta') > 0 ? r.pesos.direta : r.coagula.alimentaPeso;
-      alimentar(estado, ctx, c, { tick, peso, partes: [c.runa ?? 'neutro'], origemId: e.id, direta: true }, saida);
-      if (estado.circulos?.includes(c)) liberar(estado, ctx, c, saida);
+      const sinal = direcaoDaVia(e, tick);
+      const origem = celulaOcupada(e);
+      const tanque = retorta(e);
+      tanque.pressao = Math.max(0, tanque.pressao - 36);
+      delete tanque.preparo;
+      f.iniciar('tirolesa', { rumoX: f.rumo.dx * sinal, rumoY: f.rumo.dy * sinal, restante: alcance, velocidade: p.velocidade, prata: true });
+      propulsaoDaVia(estado, ctx, e, origem, saida);
       return;
     }
     case 'prata': {

@@ -4,6 +4,7 @@
 // 3 a 6: o livro libera, e aprender (rank 1, com estudo) e subir custam pontos.
 
 import { definicaoDe } from '../combat/compilar-habilidade';
+import { formulaDe } from '../combat/alquimista/tipos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { SLOTS_BARRA, SLOTS_CLASSE, type Bolsa, type Entidade } from '../entities/entidade';
@@ -26,6 +27,22 @@ export function ehDeAlgumaClasse(ctx: Pick<ContextoSimulacao, 'conteudo'>, id: s
  */
 export function fixarSkillDaClasse(ctx: Ctx, bolsa: Bolsa): void {
   tirarSkillsQueSairam(ctx, bolsa);
+  // Os círculos viraram fórmulas com novos caminhos. Mantém o par e os livros
+  // aprendidos e devolve a escolha a partir do primeiro caminho que mudou.
+  if (bolsa.classeId === 'alquimista') {
+    for (const c of bolsa.conhecidas) {
+      if (!formulaDe(c.id) || c.caminhos.length === 0) continue;
+      const evolucoes = definicaoDe(ctx, c.id)?.evolucoes;
+      if (!evolucoes) continue;
+      for (const [i, r] of ctx.balance.habilidades.ranksEvolucao.entries()) {
+        const caminho = c.caminhos[i];
+        if (!caminho || evolucoes[r]?.includes(caminho)) continue;
+        c.caminhos = c.caminhos.slice(0, i);
+        c.rank = Math.min(c.rank, r - 1);
+        break;
+      }
+    }
+  }
   const fixa = ctx.conteudo.classes.get(bolsa.classeId)?.fixa ?? null;
   if (fixa === null || bolsa.barra.length === 0) return;
   if (!bolsa.conhecidas.some((c) => c.id === fixa)) bolsa.conhecidas.push({ id: fixa, rank: 1, caminhos: [] });

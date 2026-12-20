@@ -1,3 +1,4 @@
+import { receita } from './formulas-alquimicas';
 // Marco 40 (14/11/2026, D-168): o movimento da classe pela interface.
 // D-172 (14/11/2026): um botão por movimento, em vez de um só que o G trocava.
 // - Teclado: o Shift usa o movimento principal da classe (o mais usado); o V e o X (D-186; antes, o T e o G), os outros dois, da recarga menor
@@ -47,7 +48,7 @@ export interface MovimentoToque {
   desligar: () => void;
 }
 
-const ATUALIZAR_MS = 200;
+const ATUALIZAR_MS = 80;
 const MAX_BOTOES = 3;
 /** D-187: as ações de cada botão; a tecla vem das Configurações. */
 const ACOES = ['movimento1', 'movimento2', 'movimento3'] as const;
@@ -118,11 +119,17 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const m = lista[i];
       b.botao.hidden = !m;
       if (!m || !eu) return;
-      if (b.id !== m.id) {
-        b.id = m.id;
+      const alquimista = (eu.bolsa?.classeId ?? eu.classeId) === 'alquimista';
+      const bombas = alquimista && i === 2 ? o.estado().bombas?.filter(x=>x.donoId === eu.id && !x.detonar).length ?? 0 : 0;
+      const alternativo = alquimista && i === 1 && eu.retorta?.preparo ? 'Beber' : bombas ? 'Detonar' : '';
+      const dose = i === 1 && eu.retorta?.preparo ? receita(eu.retorta.preparo) : null;
+      const chave = dose?.nome || alternativo || m.id;
+      if (b.id !== chave) {
+        b.id = chave;
         b.resta = document.createElement('span');
         b.resta.className = 'resta';
-        b.botao.replaceChildren(gravura(m), b.resta);
+        b.botao.replaceChildren(gravura(alternativo ? {id: alternativo, icone: bombas ? 'hab_liberar_circulo':'hab_frasco_essencia'} : m), b.resta);
+        b.botao.dataset.retorta = alternativo;
         if (o.teclas) {
           b.tecla = document.createElement('span');
           b.tecla.className = 'tecla';
@@ -130,14 +137,15 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         }
         b.botao.style.setProperty('--cor-movimento', m.cor);
         // 06/12/2026: o que o movimento faz, como as skills (o mouse em cima e o leitor de tela).
-        b.botao.title = `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
-        b.botao.setAttribute('aria-description', textoDoMovimento(m));
+        b.botao.title = dose ? 'Beber ' + dose.nome + ' · ' + dose.beber : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
+        b.botao.setAttribute('aria-description', alternativo || textoDoMovimento(m));
+        b.botao.setAttribute('aria-label', alternativo || nomeDoMovimento(m));
       }
       // D-187: a tecla pode mudar nas Configurações com o jogo aberto.
       if (b.tecla) {
         const nome = teclaDaAcao(ACOES[i] ?? null);
         if (b.tecla.textContent !== nome) b.tecla.textContent = nome;
-        b.botao.setAttribute('aria-label', t('movimento.botao', { nome: nomeDoMovimento(m) }));
+        b.botao.setAttribute('aria-label', t('movimento.botao', { nome: alternativo || nomeDoMovimento(m) }));
         if (mirando === i) armar(null);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
@@ -145,11 +153,11 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const ativo = m.forma === 'salto' && salto?.saltosV !== undefined
         ? salto.saltosV < 2 && !salto.prolongar : emCurso(m);
       if (b.botao.getAttribute('aria-pressed') !== String(ativo)) b.botao.setAttribute('aria-pressed', String(ativo));
-      const carregando = String(cargas.length > 0 && !ativo);
+      const carregando = String(!alternativo && cargas.length > 0 && !ativo);
       if (b.botao.dataset.recarga !== carregando) b.botao.dataset.recarga = carregando;
       // Os segundos até a próxima carga voltar.
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;
-      const texto = carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
+      const texto = bombas ? String(bombas) : carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
       if (b.resta && b.resta.textContent !== texto) b.resta.textContent = texto;
     });
   }, ATUALIZAR_MS);

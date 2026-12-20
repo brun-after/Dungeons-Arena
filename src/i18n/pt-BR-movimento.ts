@@ -105,12 +105,12 @@ export const textosMovimento = {
   'movimento.posto_dos_mortos': 'Posto dos Mortos',
   'movimento.posto_dos_mortos.texto': 'Primeiro uso: manda o servo de vida mais cheia para o ponto mirado (até 10 células, mais 1 a cada 10 níveis). Ele fica ali parado por até 1 min, sem chamar a atenção dos monstros. Segundo uso: troca de lugar com ele, a qualquer distância. Uma rota de fuga preparada antes do desafio.',
   // Marco 60 (05/12/2026, D-215): os movimentos do Alquimista.
-  'movimento.solve_et_coagula': 'Solve et Coagula',
-  'movimento.solve_et_coagula.texto': 'Só vai a um círculo seu: atira o frasco no círculo mirado (ou no mais perto da mira), se desfaz e se refaz no centro dele, e o círculo é liberado na chegada; nada o fere no caminho. De fora de um círculo, alcança um círculo a até 5 células; de dentro de um, vai a outro círculo seu a qualquer distância. A partir do nível 30, guarda 2 usos.',
+  'movimento.solve_et_coagula': 'Propulsão',
+  'movimento.solve_et_coagula.texto': 'Descarga da Retorta que impulsiona na direção do movimento, reduz a pressão e cancela a fórmula em preparo.',
   'movimento.recusa.sem_circulo': 'Sem círculo seu no chão para ir',
   'movimento.recusa.circulo_longe': 'Nenhum círculo seu a até 5 células: parta de dentro de um círculo para ir mais longe',
-  'movimento.caminho_de_prata': 'Caminho de Prata',
-  'movimento.caminho_de_prata.texto': 'Dentro de um círculo seu, com outro no chão: vai até o outro na hora e liga os dois por 6 s (cada golpe que alimenta um alimenta o outro). Fora: desliza no mercúrio por 10 células (mais 1 a cada 10 níveis), e quem está no caminho fica 40% mais lento por 1,5 s.',
-  'movimento.vestir_filo': 'Vestir Filo',
-  'movimento.vestir_filo.texto': 'Veste a matéria do chão por 6 s (8 s no nível 50): os seres das outras dimensões não o veem (o chefe delas sente a até 2 células). Correr não desfaz, e você passa por baixo dos corpos. Atacar desfaz. Sair de propósito (o mesmo botão) ou no fim do tempo embosca quem está a até 2 células com a matéria do chão.',
+  'movimento.caminho_de_prata': 'Deslizamento',
+  'movimento.caminho_de_prata.texto': 'Deslize e deixe uma trilha de mercúrio. Com uma fórmula preparada, beba o conteúdo da manopla.',
+  'movimento.vestir_filo': 'Salto explosivo',
+  'movimento.vestir_filo.texto': 'Salte sobre criaturas e obstáculos baixos. Com bombas ativas, detone todas as suas cargas.',
 };
