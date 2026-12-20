@@ -56,6 +56,33 @@ describe('árvores vivas na cena 3D', () => {
     modelos.destruir();
   });
 
+  it('alterna os painéis da party sem reconstruir a árvore ou animá-la no painel distante', () => {
+    const modelos = criarModelosDoCenario(), cena = new Scene();
+    const arvores = new Arvores3d(cena, modelos.modelo, altura, true);
+    const e = exemplar('raivosa', 'faia_3');
+    e.arvore.modo = 'andando';
+    const estado = { entidades: [e], tick: 0 };
+    const alcance = [0, 0, 5000, 5000] as const;
+    const longe = [80, 80, 96, 96];
+    arvores.quadro(estado, vista, 0, 0, alcance);
+    const base = cena.children[0], ramos = base?.children[2];
+    if (!(ramos instanceof InstancedMesh)) throw new Error('Sem raízes');
+    const matrizes = ramos.instanceMatrix.version, cores = ramos.instanceColor?.version;
+    arvores.quadro(estado, longe, 16, 0, alcance);
+    expect(base?.visible).toBe(false);
+    expect(arvores.cobre(1, 1)).toBe(false);
+    expect(ramos.instanceMatrix.version).toBe(matrizes);
+    arvores.quadro(estado, vista, 32, 0, alcance);
+    expect(cena.children[0]).toBe(base);
+    expect(base?.visible).toBe(true);
+    expect(ramos.instanceMatrix.version).toBeGreaterThan(matrizes);
+    expect(ramos.instanceColor?.version).toBe(cores);
+    arvores.quadro(estado, longe, 48, 0);
+    expect(cena.children).toHaveLength(0);
+    arvores.destruir();
+    modelos.destruir();
+  });
+
   it('as raízes se arrastam, a fujona levanta mais o tronco e a copa ataca sem alterar a geometria compartilhada', () => {
     const modelos = criarModelosDoCenario(), cena = new Scene();
     const arvores = new Arvores3d(cena, modelos.modelo, altura, true);

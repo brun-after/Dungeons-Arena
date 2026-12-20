@@ -94,7 +94,7 @@ export class GestosDaArvore {
     o.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
     o.quaternion.setFromUnitVectors(CIMA, this.eixo.normalize());
     o.updateMatrix();
-    lote.setColorAt(lote.count, this.tom.copy(cor).multiplyScalar(luz));
+    if (!lote.instanceColor?.version) lote.setColorAt(lote.count, this.tom.copy(cor).multiplyScalar(luz));
     lote.setMatrixAt(lote.count++, o.matrix);
   }
 
@@ -117,13 +117,14 @@ export class GestosDaArvore {
       o.scale.setScalar(porte * (0.14 + 0.035 * (i % 3)));
       o.updateMatrix();
       lote.setMatrixAt(i, o.matrix);
-      lote.setColorAt(i, this.tom.setHex(i % 4 === 0 ? 0xffdb60 : tom));
+      if (!lote.instanceColor?.version) lote.setColorAt(i, this.tom.setHex(i % 4 === 0 ? 0xffdb60 : tom));
     }
     this.atualizar(lote);
   }
 
   private atualizar(lote: T.InstancedMesh) {
     lote.instanceMatrix.needsUpdate = true;
-    if (lote.instanceColor) lote.instanceColor.needsUpdate = true;
+    // Os índices, a casca e a luz de cada segmento são fixos durante a vida do lote.
+    if (lote.instanceColor?.version === 0) lote.instanceColor.needsUpdate = true;
   }
 }

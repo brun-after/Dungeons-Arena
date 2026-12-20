@@ -5,6 +5,7 @@ import type { EstadoJogo } from '../../core/estado';
 import { msDe } from '../../core/tempo';
 import type { ArvoreViva } from '../../entities/arvore';
 import type { AcaoEmCurso, Entidade } from '../../entities/entidade';
+import { CELULA_PX } from '../camera-calculo';
 import { variarPlanta } from './cenario3d';
 import type { AlturaDoChao3d } from './chao-elemental3d';
 import type { Regioes3d } from './regioes3d';
@@ -110,15 +111,25 @@ export class Arvores3d {
     };
   }
 
-  quadro(estado: Pick<EstadoJogo, 'entidades' | 'tick'>, vista: readonly number[], ms: number, escuro: number) {
+  quadro(estado: Pick<EstadoJogo, 'entidades' | 'tick'>, vista: readonly number[], ms: number, escuro: number,
+    alcancePx?: readonly [number, number, number, number]) {
     this.desenho++;
     this.escuro = escuro;
     const [x0 = 0, y0 = 0, x1 = 0, y1 = 0] = vista;
     for (const e of estado.entidades) {
       const a = e.arvore;
-      if (!a || e.morto || e.px + 5 < x0 || e.py + 5 < y0 || e.px > x1 + 5 || e.py > y1 + 5) continue;
-      const v = a.visual;
+      if (!a || e.morto) continue;
       const anterior = this.arvores.get(e.id);
+      if (e.px + 5 < x0 || e.py + 5 < y0 || e.px > x1 + 5 || e.py > y1 + 5) {
+        // O outro painel da party pode reutilizar o modelo e o passo. Fora da vista não há animação.
+        if (anterior && alcancePx && (e.px + 5) * CELULA_PX >= alcancePx[0] && (e.py + 5) * CELULA_PX >= alcancePx[1]
+          && (e.px - 5) * CELULA_PX <= alcancePx[2] && (e.py - 5) * CELULA_PX <= alcancePx[3]) {
+          anterior.quadro = this.desenho;
+          anterior.base.visible = false;
+        }
+        continue;
+      }
+      const v = a.visual;
       let t: Exemplar;
       if (!anterior || anterior.tipo !== a.tipo || anterior.visual.nome !== v.nome ||
         anterior.visual.x !== v.x || anterior.visual.y !== v.y || anterior.visual.escala !== v.escala) {
@@ -129,6 +140,7 @@ export class Arvores3d {
         t = nova;
       } else t = anterior;
       t.quadro = this.desenho;
+      t.base.visible = true;
       const x = e.px + v.x - Math.round(v.x), y = e.py + v.y - Math.round(v.y);
       const dx = x + 0.5 - t.base.position.x, dy = y + 0.5 - t.base.position.z;
       if (anterior === t && (dx || dy)) t.rumo = Math.atan2(dx, dy);
@@ -221,6 +233,7 @@ export class Arvores3d {
 
   cobre(x: number, y: number) {
     for (const { base } of this.arvores.values()) {
+      if (!base.visible) continue;
       const dx = base.position.x - x - 0.5, dy = base.position.z - y - 0.5;
       if (dx >= -1 && dy >= -1 && dx <= 3 && dy <= 3) return true;
     }
