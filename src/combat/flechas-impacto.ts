@@ -158,7 +158,8 @@ export function aplicarPontas(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
     const fonte = { ...impacto.fonte, multDano: impacto.fonte.multDano * (longe ? 1 : 0.65) };
     atingir(s, ctx, e, alvo, { ...impacto, fonte }, golpe, indice, saida);
     const clarao = onda(s, e, alvo, impacto, 1, cheia);
-    arremessarCorpo(s, ctx, e, alvo, mistura, impacto, golpe, cheia ? 6 : 4, saida);
+    const distancia = cheia ? 6 : 4;
+    arremessarCorpo(s, ctx, e, alvo, mistura, impacto, golpe, alvo.arquetipo === 'boss' ? distancia / 2 : distancia, saida);
     if (!vivo(alvo) && (alvo.x !== centro.x || alvo.y !== centro.y)) {
       clarao.corpoId = alvo.id;
       clarao.paraX = alvo.x;

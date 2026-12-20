@@ -1,5 +1,7 @@
 // Diagnóstico (18/10/2026): custos, cura sem duplicação, excesso letal, censura e comparação pareada.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as cenarios from '../../tools/balanceamento/cenarios';
+import { causarDano } from '../../src/combat/efeitos-fluxo';
 import { aplicarEfeito } from '../../src/combat/efeitos';
 import { aplicarImpacto } from '../../src/combat/golpe';
 import { fonteDaHabilidade, iniciarAcao } from '../../src/combat/acao';
@@ -169,8 +171,29 @@ describe('integridade da execução completa', () => {
     expect(() => { validarAmostras([base], 1); }).toThrow('vida restaurada entre ondas');
   });
   it('mantém morte simultânea como derrota sem contar a onda como concluída', () => {
-    // Com as técnicas fixas por espécie, nesta série o Arqueiro e o Quebra-gelo caem no mesmo tick.
-    const base = simularDiagnostico({ ...configuracao, cenario: 'atrito', classe: 'arqueiro', nivel: 1, dificuldade: 'normal', semente: 130, intervencao: 'sem_pocoes' });
+    // A primeira onda é jogada normalmente. Na segunda, force a queda simultânea antes
+    // do processamento de mortes, sem depender de uma rolagem específica do Arqueiro.
+    const criar = cenarios.mundo;
+    const mundo = vi.spyOn(cenarios, 'mundo').mockImplementationOnce((...args) => {
+      const m = criar(...args);
+      const rodar = m.rodar;
+      m.rodar = (ticks, parar) => {
+        const orc = m.estado.entidades.find(e => e.id === 'alvo-2');
+        const jogador = m.estado.entidades.find(e => e.arquetipo === 'jogador');
+        if (orc && jogador) {
+          causarDano(m.estado, m.ctx, orc, orc.hpMax * 2, jogador.id, 'armadilha', m.eventos);
+          causarDano(m.estado, m.ctx, jogador, jogador.hpMax * 2, orc.id, 'reflexo', m.eventos);
+        }
+        rodar(ticks, parar);
+      };
+      return m;
+    });
+    let base: AmostraCombate;
+    try {
+      base = simularDiagnostico({ ...configuracao, cenario: 'atrito', classe: 'arqueiro', nivel: 1, dificuldade: 'normal', semente: 130, intervencao: 'sem_pocoes' });
+    } finally {
+      mundo.mockRestore();
+    }
     expect(base.resultado).toBe('morte');
     expect(base.abates).toBe(2);
     expect(base.ondasConcluidas).toBe(base.abates - 1);
