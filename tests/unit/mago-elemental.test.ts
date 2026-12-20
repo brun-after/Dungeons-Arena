@@ -106,6 +106,21 @@ describe('Encantamentos do Mago', () => {
     expect(t).not.toHaveProperty('marcas');
   });
 
+  it('o chão em brasa deixado pelo projétil de fogo não desfaz a Tempestade lançada depois', () => {
+    const c = cena(['olho_do_ciclone','chuva_raio']);
+    c.hit('olho_do_ciclone');
+    c.hit('projetil_gelo');
+    c.hit('projetil_fogo');
+    const t = obter(c.estado.encantos?.find(e => e.tipo === 'tornado'));
+    c.estado.camposTaticos = [{ id: novoId(c.estado), acaoId: novoId(c.estado), tipo: 'veneno', donoId: c.j.id, equipe: c.j.equipe,
+      x: c.a.x, y: c.a.y, raio: 2, habilidadeId: 'campo_fogo', ateTick: 120, proximoPulso: 1, intervaloTicks: 1, efeito: null }];
+    c.rodar(1);
+    expect(t.elemento).toBe('fogo');
+    c.soltar('chuva_raio');
+    c.rodar(60);
+    expect(t.elemento).toBe('raio');
+  });
+
   it('uma única magia de área não faz a estrela saltar em cadeia nem gasta o prisma várias vezes', () => {
     const c = cena(['elo_dos_astros','prisma_de_eco']);
     c.hit('elo_dos_astros');

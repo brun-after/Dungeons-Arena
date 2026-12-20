@@ -51,11 +51,7 @@ export interface Balance {
       encadeioMs: number; encadeioVelocidade: number;
       /** 13/12/2026: a preparação das skills do Guerreiro fora da classe fica quase nada (a fusão herdava a mais longa das partes). */
       conjuracaoMaxMs: number };
-    mago: { inicialPct: number; intermediarioPct: number; nivelIntermediario: number; fimIntermediario: number; nivelFinal: number; dardoInicioMult: number; dardoRecuperacaoNivel: number; dardoPlenoNivel: number; concentracaoAcertos: number; concentracaoJanelaMs: number; concentracaoExtraPct: number;
-      /** Marco 22 (D-089): encarnação elemental. */
-      encarnacao: { fogoDanoPct: number; fogoIntervaloMs: number; geloReducaoPct: number; geloResfriarMs: number; raioVelocidadePct: number; duracaoMs: number; lentidaoPct: number; duplaJanelaMs: number; duplaDuracaoMs: number;
-        /** Marco 62 (13/12/2026, D-225): a sobrecarga (combat/sobrecarga.ts). */
-        sobrecarga: { ganhoMagiaPct: number; ganhoTrocaPct: number; estagiosPct: number[]; instavelMs: number; fogoDanoPctPorEstagio: number; geloReducaoPctPorEstagio: number; raioVelocidadePctPorEstagio: number; lentidaoMenosPctPorEstagio: number; manaDescargaPct: number; toqueIntervaloMs: number; toqueRaio: number; toqueBase: number; toquePctNivel: number; toquePctPorEstagio: number; toqueCuraPct: number; descargaCuraPct: number; toqueEstadoMs: number; toqueEstagioMin: number; ganhoBasicoPct: number; basicoMult: number; ondaRaioBase: number; ondaNiveisPorCelula: number; ondaRaioMax: number; ondaMult: number; descargaPvpPct: number } } };
+    mago: typeof balanceJson.ajustesClasses.mago;
     aventureiro: { nivelCorte: number; danoMult: number;
       /** D-165: o Rosnar e o Rugido (base, por nível de diferença e teto, em ms). */
       gritoDeFera: { baseMs: number; porNivelMs: number; maxMs: number };

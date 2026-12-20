@@ -42,7 +42,8 @@ interface Marca { alvoId: string; elemento: Elemento; skill: string; acaoId: num
 export type Encanto = Base & (
   | { tipo: 'forja'; alvoId: string; despertos: string[] }
   | { tipo: 'olho'; marcas: Marca[] }
-  | { tipo: 'golem' | 'chuva' | 'tornado' | 'onda' | 'explosao' }
+  | { tipo: 'golem' | 'chuva' | 'onda' | 'explosao' }
+  | { tipo: 'tornado'; ultimaInfusao: number }
   | { tipo: 'elo'; alvoId: string; restantes: number; ultima: number }
   | { tipo: 'prisma'; restantes: number }
   | { tipo: 'lanca'; disparo: number; manual: boolean; limite: number; fila: string[]; visitados: string[] }
@@ -116,7 +117,7 @@ function golem(estado: EstadoJogo, r: Regras, origem: Base, p: Celula, elemento:
 }
 
 function tornado(estado: EstadoJogo, r: Regras, origem: Base, p: Celula) {
-  unico(estado, { ...origemDoPulso(origem), tipo: 'tornado', id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
+  unico(estado, { ...origemDoPulso(origem), tipo: 'tornado', ultimaInfusao: -1, id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
     x: p.x, y: p.y, elemento: 'vento', raio: r.raioAura, proximo: estado.tick });
 }
 
@@ -158,7 +159,10 @@ export function combinarComum(estado: EstadoJogo, ctx: ContextoSimulacao, j: Ent
     } else if (outro && c.tipo === 'forja' && c.alvoId !== alvo.id && !c.despertos.includes(alvo.id) && c.despertos.length < r.golens) {
       c.despertos.push(alvo.id);
       golem(estado, r, c, p, outro);
-    } else if (c.tipo === 'chuva' && outro) c.elemento = outro;
+    } else if (c.tipo === 'chuva' && outro) {
+      c.elemento = outro;
+      c.acaoId = acaoId;
+    }
     else if (c.tipo === 'elo' && outro && c.ultima !== acaoId && c.alvoId !== alvo.id) {
       estado.encantos.push({ ...origemDoPulso(c), x: c.x, y: c.y, id: novoId(estado), tipo: 'explosao', elemento: outro, inicio: estado.tick, proximo: estado.tick, ateTick: estado.tick + ticksDe(r.pulsoMs), raio: r.raioAura });
       c.ultima = acaoId;
@@ -179,9 +183,11 @@ export function lancamentoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: 
   if (elementos.length) for (const c of estado.encantos ?? []) {
     if (!ativo(c, j, estado.tick)) continue;
     const outro = elementos.find(e => e !== c.elemento);
+    if (c.tipo === 'tornado' && ctx.conteudo.definicoes.get(h.id)?.nucleo === 'chuva' && distancia(c,mira) <= h.raioArea) {
+      infundir(c, acaoId, outro ?? h.elemento);
+    }
     if (!outro) continue;
     if (c.tipo === 'lanca' && estado.tick < c.disparo) c.elemento = outro;
-    if (c.tipo === 'tornado' && ctx.conteudo.definicoes.get(h.id)?.nucleo === 'chuva' && distancia(c,mira) <= h.raioArea) c.elemento = outro;
     if (c.tipo === 'prisma') {
       const b = base(estado, j, h, acaoId, c.fonte, j, outro, r.raioOnda, r.pulsoMs);
       estado.encantos?.push({ ...b, chave: c.chave, tipo: 'onda' });
@@ -265,24 +271,27 @@ function voar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Lanca,
   if (c.visitados.length >= c.limite) c.ateTick = estado.tick;
 }
 
-/** Em áreas sobrepostas vale a magia mais recente. Ao sair, o vento guarda o elemento. */
-function imbuir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto) {
-  let maisRecente = -1;
+type Tornado = Extract<Encanto, { tipo: 'tornado' }>;
+
+// A ordem é a da conjuração. Brasas e pulsos atrasados de uma magia anterior
+// não podem desfazer a chuva que acabou de mudar o elemento do tornado.
+function infundir(c: Tornado, acaoId: number, elemento: Elemento | null | undefined) {
+  if (!elemento || acaoId < c.ultimaInfusao) return;
+  c.ultimaInfusao = acaoId;
+  c.elemento = elemento;
+}
+
+function imbuir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Tornado) {
   for (const f of estado.camposTaticos ?? []) {
     if (f.donoId !== c.donoId || f.tipo === 'muralha' || f.tipo === 'cura' || f.ateTick <= estado.tick || distancia(c,f) > f.raio) continue;
-    const el = f.elemento ?? (f.habilidadeId && ctx.conteudo.definicoes.get(f.habilidadeId)?.base.elemento);
-    if (el && f.id > maisRecente) { c.elemento = el; maisRecente = f.id; }
+    infundir(c, f.acaoId ?? f.id, f.elemento ?? (f.habilidadeId ? ctx.conteudo.definicoes.get(f.habilidadeId)?.base.elemento : null));
   }
   for (const s of estado.solos ?? []) {
-    if (s.donoId !== c.donoId || !s.entrega || s.id <= maisRecente || s.pulsosRestantes <= 0 || distancia(c,s) > s.raio) continue;
-    const el = resolverHabilidade(ctx, s.chave)?.elemento;
-    if (el) { c.elemento = el; maisRecente = s.id; }
+    if (s.donoId !== c.donoId || !s.entrega || s.acaoId < c.ultimaInfusao || s.pulsosRestantes <= 0 || distancia(c,s) > s.raio) continue;
+    infundir(c, s.acaoId, resolverHabilidade(ctx, s.chave)?.elemento);
   }
   for (const f of estado.encantos ?? []) {
-    if (f.tipo === 'chuva' && f.donoId === c.donoId && f.id > maisRecente && f.ateTick > estado.tick && distancia(c,f) <= f.raio) {
-      c.elemento = f.elemento;
-      maisRecente = f.id;
-    }
+    if (f.tipo === 'chuva' && f.donoId === c.donoId && f.ateTick > estado.tick && distancia(c,f) <= f.raio) infundir(c, f.acaoId, f.elemento);
   }
 }
 

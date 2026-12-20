@@ -1,11 +1,13 @@
 // Capítulo I. O acabamento usa o atlas existente e não constitui mais um eixo.
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
 import { arte } from './arte';
+import { FORMAS_MAGO } from './mago';
 import { FORMAS_TELECINESE } from './telecinese';
 import type { Forma } from './formas';
 import { receita } from './receita';
 export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   ...FORMAS_TELECINESE,
+  ...FORMAS_MAGO,
   // Primária de classe
   forma_lobo: receita('mao', 'parabola', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'garra', arte('bicho', 'sangue', 'verde', 'salto')),
   forma_urso: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rocha', arte('onda', 'terra', 'verde')),
@@ -20,12 +22,6 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   lamina_em_brasa: receita('mao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'chama4', arte('cone', 'fogo', 'fisico', 'sinal')),
   desafio: receita('mao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'lamina', arte('arco', 'sangue', 'fisico', 'olho')),
   salto_esmagador: receita('chao', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'rachadura', arte('area', 'terra', 'fisico', 'prisao', 'fissura')),
-  forja_de_auras: receita('circulos_frente', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'rocha', arte('linha', 'gelo', 'terra', 'fissura')),
-  lanca_errante: receita('circulos_atras', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'cintilar', arte('ponta', 'raio', 'lua', 'sinal')),
-  olho_do_ciclone: receita('mao', 'espiral', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'runa2', arte('anel', 'vento', 'psiquico', 'olho')),
-  prisma_de_eco: receita('chao', 'orbita', 'golpe', 'nenhuma', 'revestimento', 'ida', 'grande', 'runa3', arte('casca', 'sagrado', 'lua')),
-  moncao_arcana: receita('ceu', 'parabola', 'salva', 'nenhuma', 'nenhuma', 'ida', 'graos', 'chama4', arte('area', 'fogo', 'raio', 'chuva')),
-  elo_dos_astros: receita('mao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gelo', arte('ponta', 'gelo', 'lua', 'sinal')),
   lanca_de_gelo: receita('circulos_frente', 'reta', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gelo', arte('linha', 'gelo', 'lua', 'sinal')),
   raio_em_cadeia: receita('circulos_atras', 'caotica', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'cintilar', arte('ponta', 'raio', 'lua', 'sinal')),
   nova_glacial: receita('sob_alvo', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'gelo', arte('area', 'gelo', 'lua', 'sinal')),
