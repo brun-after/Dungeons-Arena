@@ -49,6 +49,23 @@ describe('selos em lote', () => {
     expect(bolsa.mochila).toMatchObject([{ itemId: 'madeira_antiga', qtd: 1 }]);
   });
 
+  it('reconhece a magia da ultimate do gestor só enquanto o par aprendido está ativo', () => {
+    const { bolsa, a, b } = montar();
+    // As duas habilidades são de gelo. A Sentença Rúnica usa a runa de fogo do mago.
+    bolsa.conhecidas = ['lanca_de_gelo', 'nova_glacial'].map(id => ({ id, rank: 1, caminhos: [] }));
+    bolsa.barra = ['lanca_de_gelo', 'nova_glacial', null, null, null, null];
+    bolsa.mochila = [{ itemId: 'pano_cultista', invId: 'pano', qtd: 3, ref: null }];
+    const opcoes = () => opcoesDoAcampamento(b, a, false, true, true).map(o => o.chave);
+    expect(opcoes()).toContain('brasa');
+    expect(opcoes()).toContain('incendio');
+    expect(manterDefesa(b, a, 'brasa', 1, false)).toBe(true);
+    expect(manterDefesa(b, a, 'incendio', 1, false)).toBe(true);
+    bolsa.barra[1] = null;
+    expect(opcoes()).not.toContain('brasa');
+    expect(manterDefesa(b, a, 'incendio', 1, false)).toBe(false);
+    expect(bolsa.mochila[0]?.qtd).toBe(1);
+  });
+
   it('sem habilidade aprendida só oferece reforços e mantém os selos já inscritos', () => {
     const { bolsa, a, b } = montar();
     bolsa.conhecidas = [];

@@ -165,6 +165,11 @@ describe('acampamento da party', () => {
     const a = obter(dona.f.acampamento, 'acampamento');
     const compartilhado = obter(a.compartilhado, 'compartilhado');
     const bolsa = obter(membro.e().bolsa, 'bolsa');
+    obter(dona.e().bolsa, 'bolsa da dona').conhecidas.push({ id: 'escudo_terra', rank: 1, caminhos: [] });
+    dona.interagir(totem);
+    const daDona = dona.avisos().at(-1);
+    if (daDona?.tipo !== 'banco') throw new Error('totem da dona fechado');
+    expect(daDona.opcoes?.some(o => o.chave === 'estaca')).toBe(true);
     bolsa.conhecidas = [{ id: 'f__projetil_fogo__feixe_gelo__explosao_raio', rank: 1, caminhos: [] }];
     a.caixa.itens.push({ itemId: 'pano_cultista', invId: 'pessoal', qtd: 2, ref: null });
     bolsa.mochila.push({ itemId: 'cristal_de_gelo', invId: 'gelo', qtd: 1, ref: null });
