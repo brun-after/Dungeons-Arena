@@ -66,7 +66,40 @@ describe('sinais 3D de Alquimia no personagem', () => {
     quadro({ pressao: 12, preparo: { a: 'resina', b: 'eter' } });
     expect(malhas.luz.count).toBeGreaterThan(um);
     expect(malhas.localToWorld(p).x - origem.x).toBeCloseTo(3);
-    expect(malhas.children).toHaveLength(3);
+    expect(malhas.children).toHaveLength(4);
+    expect(malhas.ampola?.visible).toBe(true);
+  });
+
+  it('compartilha o molde do frasco e só repinta o vidro quando o conteúdo muda', () => {
+    const { quadro, malhas, acervo, efeito } = ator();
+    const outro = ator(acervo);
+    const preparo = { a: 'resina', b: 'eter' } as const;
+    expect(malhas.ampola).toBeUndefined();
+    quadro({ pressao: 0, preparo });
+    outro.quadro({ pressao: 0, preparo });
+    const ampola = malhas.ampola;
+    if (!ampola?.material.map) throw new Error('Vidro sem acabamento');
+    const mapa = ampola.material.map;
+    const versao = mapa.version;
+    expect(ampola.geometry).toBe(outro.malhas.ampola?.geometry);
+    expect(mapa).not.toBe(outro.malhas.ampola?.material.map);
+    expect(ampola.geometry.getAttribute('color').count).toBeGreaterThan(500);
+    quadro({ pressao: 33, preparo }, 100);
+    expect(mapa.version).toBe(versao);
+    quadro({ pressao: 33, preparo: { a: 'resina' } }, 150);
+    expect(mapa.version).toBeGreaterThan(versao);
+    quadro({ pressao: 33 }, 160);
+    expect(ampola.visible).toBe(false);
+    const liberar = vi.spyOn(mapa,'dispose');
+    const molde = vi.spyOn(ampola.geometry,'dispose');
+    const nevoa = vi.spyOn(acervo.fumaca,'dispose');
+    efeito.destruir();
+    expect(liberar).toHaveBeenCalledOnce();
+    expect(molde).not.toHaveBeenCalled();
+    outro.efeito.destruir();
+    acervo.destruir();
+    expect(molde).toHaveBeenCalledOnce();
+    expect(nevoa).toHaveBeenCalledOnce();
   });
 
   it('a mão leva o frasco à boca, a mutação continua e termina junto com a dose', () => {
@@ -75,10 +108,13 @@ describe('sinais 3D de Alquimia no personagem', () => {
     const antes = distancia();
     const r: Retorta = { pressao: 5, mutacoes: [{ a:'cristal', b:'mercurio', ateTick:500 }] };
     quadro(r);
+    const versao = malhas.ampola?.material.map?.version ?? -1;
     quadro(r, 360);
+    expect(malhas.ampola?.material.map?.version).toBeGreaterThan(versao);
     expect(distancia()).toBeLessThan(antes * 0.52);
     const durante = malhas.luz.count;
     quadro(r, 1300);
+    expect(malhas.ampola?.visible).toBe(false);
     expect(malhas.luz.count).toBeLessThan(durante);
     expect(malhas.metal.count).toBeGreaterThan(0);
     quadro(undefined, 1500);

@@ -8,10 +8,17 @@ export class GestoDaRetorta {
   readonly peito = new Vector3();
   readonly boca = new Vector3();
   readonly bico = new Vector3();
+  readonly bracoD = new Vector3();
+  readonly bracoE = new Vector3();
+  readonly peD = new Vector3();
+  readonly peE = new Vector3();
   readonly alvo = new Vector3();
   private readonly maoD: Bone | undefined;
   private readonly maoE: Bone | undefined;
   private readonly cotovelo: Bone | undefined;
+  private readonly cotoveloD: Bone | undefined;
+  private readonly tornozeloD: Bone | undefined;
+  private readonly tornozeloE: Bone | undefined;
   private readonly ombro: Bone | undefined;
   private readonly cranio: Bone | undefined;
   private readonly tronco: Bone | undefined;
@@ -26,6 +33,9 @@ export class GestoDaRetorta {
     this.maoD = esqueleto.getBoneByName('hand_r');
     this.maoE = esqueleto.getBoneByName('hand_l');
     this.cotovelo = esqueleto.getBoneByName('lowerarm_l');
+    this.cotoveloD = esqueleto.getBoneByName('lowerarm_r');
+    this.tornozeloD = esqueleto.getBoneByName('foot_r');
+    this.tornozeloE = esqueleto.getBoneByName('foot_l');
     this.ombro = esqueleto.getBoneByName('upperarm_l');
     this.cranio = esqueleto.getBoneByName('Head') ?? esqueleto.getBoneByName('head');
     this.tronco = esqueleto.getBoneByName('spine_03');
@@ -68,6 +78,20 @@ export class GestoDaRetorta {
       this.maoE.getWorldPosition(this.esquerda);
     }
     this.esquerda.applyMatrix4(this.inversa);
+  }
+
+  antebraco(esquerda: boolean) {
+    const osso = esquerda ? this.cotovelo : this.cotoveloD;
+    const p = esquerda ? this.bracoE : this.bracoD;
+    if (osso) return osso.getWorldPosition(p).applyMatrix4(this.inversa);
+    return p.lerpVectors(this.peito, esquerda ? this.esquerda : this.direita, 0.5);
+  }
+
+  pe(esquerda: boolean) {
+    const osso = esquerda ? this.tornozeloE : this.tornozeloD;
+    const p = esquerda ? this.peE : this.peD;
+    if (osso) return osso.getWorldPosition(p).applyMatrix4(this.inversa);
+    return p.set(esquerda ? 0.14 : -0.14, 0.08, 0);
   }
 
   private apontar(junta: Bone, mao: Bone) {

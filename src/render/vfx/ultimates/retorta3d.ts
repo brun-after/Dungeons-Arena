@@ -72,8 +72,8 @@ export class Retorta3d {
     for(let i=1;i<r.amostras;i++){
       const px=pontos[i*3]??x,py=pontos[i*3+1]??y,ph=pontos[i*3+2]??z;
       const k=1-i/AMOSTRAS, cor=TINTA[i<4||!p.b?p.a:p.b];
-      this.palco.ligar('fita',cor,px,py,ph,x,y,z,(p.fragmento ? 0.027:.058)*k);
-      if(!p.fragmento && i%2===1) this.palco.peca('brilho',cor,px,py,ph+k*.1,k*.076);
+      this.palco.ligar('fita',cor,px,py,ph,x,y,z,(p.fragmento ? 0.014:.033)*k);
+      if(!p.fragmento && i%2===1) this.palco.peca('brilho',cor,px,py,ph+k*.1,k*.052);
       x=px; y=py; z=ph;
     }
   }
@@ -95,11 +95,10 @@ export class Retorta3d {
       return;
     }
     const r=(b.b ? 0.282:.251)*(b.detonar?1.14:1);
+    p.peca('halo',a,x,y,h,r*2.43,r*2.21,r*2.43,0,0,0,outra);
     p.peca(b.a,a,x,y,h,r,r,r,giro,ang,alvo?-.52:0,outra);
     if(alvo) aderencia(p,alvo,x,y,h,t,TINTA.resina);
-    if(b.fixada) for(let i=0;i<3;i++) {
-      p.peca('gota',TINTA.resina,x+.19*Math.sin(i*2.1),y+.19*Math.cos(i*2.1),piso+.071,.18,.097,.15);
-    }
+    if(b.fixada) p.peca('seiva',0x875013,x,y,piso+.041,.63,.12,.47,0,b.id,0,TINTA.resina);
     if(voo && b.controle && !alvo && b.captura===undefined) {
       const dono=s.entidades.find(e=>e.id===b.donoId);
       if(dono && b.controle==='atrair') atracao(p,b,dono,p.altura(dono.x,dono.y)+.8,t*2.6,a,false,h);
@@ -110,12 +109,13 @@ export class Retorta3d {
     const falta=Math.min(1, Math.max(0,(fim-s.tick)/55));
     const intensidade=.052+.026*(1+Math.sin(t*(falta<.5?21:7)));
     if (!voo) {
-      p.ligar('haste',0x945127,x,y,h+.22,x+.09*falta,y,h+.39+.18*falta,.029);
-      p.peca('brilho',falta<.35?0xff6634:outra,x+.09*falta,y,h+.39+.18*falta,intensidade);
+      p.ligar('haste',0x945127,x,y,h+.22,x+.09*falta,y,h+.33+.15*falta,.017);
+      p.peca('brilho',falta<.35?0xff6634:outra,x+.09*falta,y,h+.33+.15*falta,intensidade);
+      p.peca('halo',0xff7828,x+.09*falta,y,h+.33+.15*falta,intensidade*3.7);
     }
     if (voo && b.b) {
       const k=ciclo(t*4+b.id);
-      p.peca('gota',outra,x-b.vx*1.9,y-b.vy*1.9,h+.13*Math.sin(k*6.28),.084,.097,.084);
+      p.peca('gota',outra,x-b.vx*1.9,y-b.vy*1.9,h+.13*Math.sin(k*6.28),.043,.092,.043);
     }
   }
 
