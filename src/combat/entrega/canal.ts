@@ -24,6 +24,7 @@ import { celulaOcupada, chebyshev } from '../geometria';
 import { aliadosEmVolta, aplicarImpacto } from '../golpe';
 import type { Habilidade } from '../habilidades';
 import { ritmoDoCanal } from './cadencias';
+import { pagarPulso } from '../mana';
 import { criarProjetil } from './projetil';
 import type { CanalAtivo } from './tipos';
 
@@ -245,13 +246,9 @@ export function processarCanais(estado: EstadoJogo, ctx: ContextoSimulacao, said
     const ritmo = ritmoDoCanal(hab, r);
     if (!ritmo || c.pulsos >= ritmo.quantidade) { delete ator.canal; continue; }
     // O primeiro pulso já foi pago no lançamento; os seguintes custam parte da mana da skill.
-    if (c.pulsos > 0) {
-      const custo = ritmo.custo;
-      if (ator.mana < custo) {
-        delete ator.canal;
-        continue;
-      }
-      ator.mana -= custo;
+    if (c.pulsos > 0 && !pagarPulso(ctx, ator, hab, ritmo.custo)) {
+      delete ator.canal;
+      continue;
     }
     c.pulsos++;
     c.proximoTick = estado.tick + ritmo.intervalo;
