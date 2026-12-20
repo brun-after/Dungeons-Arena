@@ -105,7 +105,7 @@ function gradeDoChao(c: AreaNoChao3d, altura: AlturaDoChao3d): THREE.BufferGeome
   return g;
 }
 
-function materialDoChao(c: AreaNoChao3d): THREE.ShaderMaterial {
+export function materialDoChao(c: Pick<AreaNoChao3d, 'materia' | 'semente' | 'raio' | 'quadrada'>): THREE.ShaderMaterial {
   const m = c.materia;
   const p = PALETAS_DO_CHAO[m];
   return new THREE.ShaderMaterial({
