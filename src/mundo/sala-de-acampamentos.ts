@@ -125,12 +125,12 @@ export abstract class SalaDeAcampamentos extends SalaArena {
         break;
       }
       case 'manter': {
-        const acesso = this.acessoCaixa(e);
+        const acesso = this.abrirCaixa(e);
+        if (typeof acesso === 'string') { this.avisar(s, { tipo: 'recusa', motivo: acesso }); break; }
         // D-217: o membro com a gestão liberada mantém o acampamento do dono; trocar de baú é só do dono.
-        if (!acesso?.gere || !b) break;
         const trocaDeBau = acao.recurso === 'pessoal' || acao.recurso === 'party';
-        if (acesso.totem ? trocaDeBau : !trocaDeBau) break;
-        if (trocaDeBau && !acesso.propria) break;
+        if (!acesso.gere || !b || (trocaDeBau && !acesso.propria)) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_permissao' }); break; }
+        if (acesso.totem ? trocaDeBau : !trocaDeBau) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); break; }
         const a = acesso.a;
         if (acao.recurso === 'acender' || acao.recurso === 'recolher') {
           const fogo = this.estado.objetos.find(o => o.tipo === 'fogueira' && this.regiaoDe(o)?.id === a.regiao && donoDoAcampamento(o) === acesso.dono);
@@ -156,8 +156,10 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       }
       // 04/12/2026: reordenar ou apagar um selo da fila, pelo totem (D-217: o dono ou quem tem a gestão).
       case 'fila': {
-        const acesso = this.acessoCaixa(e);
-        if (!acesso?.gere || !acesso.totem || !b) break;
+        const acesso = this.abrirCaixa(e);
+        if (typeof acesso === 'string') { this.avisar(s, { tipo: 'recusa', motivo: acesso }); break; }
+        if (!acesso.gere || !b) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_permissao' }); break; }
+        if (!acesso.totem) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); break; }
         if (!mexerNaFila(b, acesso.a, acao.i, acao.tipo, acao.op === 'mover' ? acao.para : 'remover')) this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' });
         this.avisarCaixa(s, b, acesso);
         break;

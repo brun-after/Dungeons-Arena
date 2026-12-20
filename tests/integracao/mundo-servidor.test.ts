@@ -47,6 +47,17 @@ async function entrarNoLugar(token: string, pedido: Parameters<typeof conectarMu
 }
 
 describe('Mundo (servidor real)', () => {
+  it('ao recusar a entrada durante o aquecimento, encerra a sala incompleta sem erro', async () => {
+    const encerrarSala = vi.spyOn(SalaMundoColyseus.prototype, 'onDispose');
+    try {
+      await expect(conectarMundo(url(), 'local:aquecimento', { lugar: 'mundo', slot: 1 })).rejects.toThrow('mundo_aquecendo');
+      await esperar(() => encerrarSala.mock.results[0]);
+      expect(encerrarSala.mock.results.map(r => r.type)).toEqual(['return']);
+    } finally {
+      encerrarSala.mockRestore();
+    }
+  });
+
   it('aceita o quinto personagem e só exclui o slot da conta, com nome correto e fora do jogo', async () => {
     const token = 'local:cinco-slots';
     const a = await entrarNoLugar(token, { lugar: 'regiao:vila_do_centro', slot: 5, criar: { classeId: 'mago', nome: 'Quinto' } });

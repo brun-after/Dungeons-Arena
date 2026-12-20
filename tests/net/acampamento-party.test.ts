@@ -24,8 +24,8 @@ const REINO: Reino = obter(CONTEUDO.reinos.get('reino_central'), 'reino');
 
 function montar() {
   const s = new SalaMundo(REINO, obter(lerLugar(REINO, 'regiao:campos_do_oeste'), 'campos'), CONTEUDO, { semente: 9, agora: () => 1_000_000 });
-  const entrar = (identidade: string, nome: string, id: string) => {
-    const f: FichaDoMundo = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, 'mago', nome, id), 'ficha');
+  const entrar = (identidade: string, nome: string, id: string, classe = 'mago') => {
+    const f: FichaDoMundo = obter(fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, classe, nome, id), 'ficha');
     s.reservar(identidade, f, null);
     const recebidas: MensagemServidor[] = [];
     const conexao = s.conectar((t) => recebidas.push(JSON.parse(t) as MensagemServidor), identidade);
@@ -59,6 +59,26 @@ function montar() {
 }
 
 describe('acampamento da party', () => {
+  it('o arqueiro inscreve orbes com a runa de raio e recebe uma recusa se sair do alcance do totem', () => {
+    const { entrar, acampar, doAcampamento } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia', 'arqueiro');
+    acampar(dona, 0);
+    const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    const bolsa = obter(dona.e().bolsa, 'bolsa');
+    bolsa.mochila.push({ invId: 'escamas', itemId: 'escama_trovejante', qtd: 3, ref: null });
+    dona.interagir(totem);
+    const aviso = dona.avisos().at(-1);
+    if (aviso?.tipo !== 'banco') throw new Error('totem fechado');
+    const orbe = obter(aviso.opcoes?.find(o => o.chave === 'trovao'), 'orbe');
+    expect(orbe).toMatchObject({ indisponivel: false, estoque: { mochila: 3, bau: 0 } });
+    dona.acao({ a: 'manter', recurso: orbe.chave, qtd: 2 });
+    expect(dona.avisos().at(-1)).toMatchObject({ tipo: 'banco', gestao: { fila: [{ tipo: 'trovao', ativo: true }, { tipo: 'trovao', ativo: false }] } });
+    posicionar(dona.e(), totem.x + 10, totem.y);
+    dona.acao({ a: 'manter', recurso: orbe.chave, qtd: 1 });
+    expect(dona.avisos().at(-1)).toEqual({ tipo: 'recusa', motivo: 'longe' });
+    expect(bolsa.mochila.find(i => i.invId === 'escamas')?.qtd).toBe(1);
+  });
+
   it('só dorme após interagir com a própria barraca e acorda ao interagir outra vez', () => {
     const { entrar, acampar, doAcampamento, rodar } = montar();
     const dona = entrar('u1#1', 'Lia', 'personagem-lia');

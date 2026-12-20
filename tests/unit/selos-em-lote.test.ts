@@ -32,6 +32,19 @@ function montar() {
 }
 
 describe('selos em lote', () => {
+  it('aceita cada elemento da fusão conhecida e preserva o material de um elemento desconhecido', () => {
+    const { bolsa, a, b } = montar();
+    bolsa.conhecidas = [{ id: 'f__projetil_fogo__feixe_gelo__explosao_raio', rank: 1, caminhos: [] }];
+    bolsa.mochila = ['pano_cultista', 'cristal_de_gelo', 'escama_trovejante', 'madeira_antiga'].map(itemId => ({ itemId, invId: itemId, qtd: 1, ref: null }));
+    const opcoes = opcoesDoAcampamento(b, a, true, false);
+    for (const tipo of ['brasa', 'geada', 'trovao', 'estaca']) {
+      expect(opcoes.find(o => o.chave === tipo)?.indisponivel).toBe(tipo === 'estaca');
+      expect(manterDefesa(b, a, tipo)).toBe(tipo !== 'estaca');
+    }
+    expect(a.selos?.map(s => s.tipo)).toEqual(['brasa', 'geada', 'trovao']);
+    expect(bolsa.mochila).toMatchObject([{ itemId: 'madeira_antiga', qtd: 1 }]);
+  });
+
   it('conta o estoque da mochila e dos baús e gasta primeiro a mochila', () => {
     const { bolsa, a, b } = montar();
     bolsa.mochila = [{ itemId: 'pano_cultista', invId: 'm1', qtd: 2, ref: null }];
