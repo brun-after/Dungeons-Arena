@@ -74,7 +74,9 @@ describe('preparação dos materiais do WebGL', () => {
       o instanceof THREE.Mesh && o.material instanceof THREE.ShaderMaterial && o.material.fragmentShader === FRAGMENTO_DO_CHAO);
     if (!piso) throw new Error('Faltou a superfície do impacto elemental');
     expect(piso.material.vertexShader).toBe(VERTICE_DO_CHAO);
+    expect(Object.keys(piso.geometry.attributes).sort()).toEqual(['local', 'position']);
     expect(piso.geometry.getAttribute('local').itemSize).toBe(2);
+    const liberarGrade = vi.spyOn(piso.geometry, 'dispose');
     const liberarPiso = vi.spyOn(piso.material, 'dispose');
     expect(renderer.render).not.toHaveBeenCalled();
     await tarefa.pronto;
@@ -86,6 +88,7 @@ describe('preparação dos materiais do WebGL', () => {
     expect(cena.children).toEqual([luz]);
     expect(grupo.children).toHaveLength(0);
     expect(liberar).not.toHaveBeenCalled();
+    expect(liberarGrade).toHaveBeenCalledTimes(1);
     expect(liberarPiso).not.toHaveBeenCalled();
     tarefa.destruir();
     expect(liberar).toHaveBeenCalledTimes(1);

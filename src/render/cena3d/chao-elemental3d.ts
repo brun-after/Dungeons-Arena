@@ -105,7 +105,7 @@ function gradeDoChao(c: AreaNoChao3d, altura: AlturaDoChao3d): THREE.BufferGeome
   return g;
 }
 
-export function materialDoChao(c: Pick<AreaNoChao3d, 'materia' | 'semente' | 'raio' | 'quadrada'>): THREE.ShaderMaterial {
+function materialDoChao(c: AreaNoChao3d): THREE.ShaderMaterial {
   const m = c.materia;
   const p = PALETAS_DO_CHAO[m];
   return new THREE.ShaderMaterial({
@@ -119,6 +119,12 @@ export function materialDoChao(c: Pick<AreaNoChao3d, 'materia' | 'semente' | 'ra
     vertexShader: VERTICE_DO_CHAO,
     fragmentShader: FRAGMENTO_DO_CHAO,
   });
+}
+
+/** A presença de normais também faz parte da chave do programa no Three.js.
+ * O preparo e o impacto precisam dos mesmos atributos de vértice. */
+export function malhaDoChao(area: AreaNoChao3d, altura: AlturaDoChao3d) {
+  return new THREE.Mesh(gradeDoChao(area, altura), materialDoChao(area));
 }
 
 export class ChaosElementais3d {
@@ -201,7 +207,7 @@ export class ChaosElementais3d {
       return atual;
     }
     if (atual) this.soltar(area.chave, atual);
-    const malha = new THREE.Mesh(gradeDoChao(area, this.altura), materialDoChao(area));
+    const malha = malhaDoChao(area, this.altura);
     malha.renderOrder = 1;
     this.cena.add(malha);
     const placa: Placa = { malha, area, nasceu: atual?.nasceu ?? agoraMs, saiu: Number.NaN };
