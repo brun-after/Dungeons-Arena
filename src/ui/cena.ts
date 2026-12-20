@@ -510,6 +510,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const ajustarVista = () => {
     const vista = { largura: palco.largura(), altura: palco.altura() };
     if (!toque) { camera.definirVista(vista); return; }
+    retorta.posicionar(innerWidth > innerHeight ? faixaSuperior(ui) : ui);
     // Lê os mesmos recortes do HUD somente ao montar ou redimensionar. A chegada de um aviso não move a câmera.
     const css = getComputedStyle(document.documentElement);
     const px = (lado: string) => parseFloat(css.getPropertyValue('--seguro-' + lado)) || 0;

@@ -24,7 +24,7 @@ Com o frasco na mão, toque no chão para marcar o local, em um inimigo para tra
 
 O painel antecipa o custo total e o efeito de beber. Em voo, os botões em recarga controlam as cargas soltas, mesmo que o comando chegue durante a animação de saída. Uma bomba em solo livre pode ser redirecionada antes de abrir. Uma carga presa acompanha a vítima. Os botões de atração e repulsão deixam de aparecer quando acaba a última bomba solta.
 
-Uma dica com seta mostra qual fórmula pode reagir com a substância que já está na arena. A confirmação de reação só aparece no contato. O arrasto das criaturas acompanha os deslocamentos permitidos pela colisão. Os detritos e os projéteis que entram no campo têm rastros a partir do ponto de captura.
+Uma dica mostra qual fórmula pode reagir com a substância que já está na arena. A confirmação de reação só aparece no contato. O arrasto das criaturas acompanha os deslocamentos permitidos pela colisão. Os detritos e os projéteis que entram no campo têm rastros a partir do ponto de captura.
 
 ## Como testar o par inicial
 

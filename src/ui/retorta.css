@@ -107,12 +107,28 @@ body.toque .camada-ui button[data-legenda] .vidraria { width: 34px; height: 34px
 @media (orientation:portrait) and (max-width:360px) {
   body.toque .painel-retorta { bottom: calc(308px + var(--seguro-base)); }
 }
-@media (orientation:landscape) and (max-width:900px) {
-  body.toque .painel-retorta { max-width: 35vw; bottom: calc(142px + var(--seguro-base)); }
+/* Em paisagem, a faixa entre a vida e o menu deixa a linha de tiro livre. */
+body.toque .mensagens-topo .painel-retorta {
+  position: relative;
+  inset: auto;
+  transform: none;
+  max-width: 100%;
+  padding: 4px 7px;
+  text-align: left;
+  order: -3;
 }
-@media (orientation:landscape) and (min-width:901px) {
-  body.toque .painel-retorta { max-width: calc(100vw - 660px); }
+body.toque .mensagens-topo .painel-retorta div span { white-space: normal; }
+body.toque .mensagens-topo .painel-retorta em { white-space: normal; }
+@media (orientation:landscape) and (max-width:740px) {
+  body.toque .mensagens-topo .painel-retorta > span { display: none; }
+  body.toque .mensagens-topo .painel-retorta small { padding-left: 4px; }
 }
 
+/* O dado aparece no primeiro impacto. As teclas da Manopla não mudam de posição sob o mouse. */
+.fila-barra:has(.botao-habilidade[data-legenda]) .dado-d20 {
+  position: absolute;
+  left: auto;
+  right: calc(100% + 12px);
+}
 .painel-retorta em { display: block; font-style: normal; color: #94eacd; overflow: hidden; text-overflow: ellipsis; }
 .painel-retorta em:empty { display: none; }

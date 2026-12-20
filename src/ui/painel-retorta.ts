@@ -120,7 +120,7 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       const f = id && formulaDe(id);
       if (!f || f === p.a || recargaRestante(s,j.id,id)) continue;
       const sequencia = nomeDaSequencia(p.a,f);
-      if (sequencia && REACOES[sequencia]) return CURTO[f] + ' → ' + REACOES[sequencia];
+      if (sequencia && REACOES[sequencia]) return CURTO[f] + ' forma ' + REACOES[sequencia];
     }
     return;
   }
@@ -208,5 +208,8 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
     const f = formulaDe(h.id);
     return f && alquimista(j) ? botaoDaFormula(s,j,f,mira,faltaMana) : undefined;
   }
-  return { atualizar, botao, get mira() { return mira; } };
+  function posicionar(pai: HTMLElement) {
+    if (painel.parentElement !== pai) pai.append(painel);
+  }
+  return { atualizar, botao, posicionar, get mira() { return mira; } };
 }
