@@ -291,7 +291,11 @@ export class SalaArena {
           return null;
         }
         sessao.fichas -= 1;
-        const tick = Math.min(this.estado.tick + MAX_ADIANTAMENTO_TICKS, Math.max(this.estado.tick, p.tickCliente));
+        // A distribuição precisa entrar no próximo passo da sala. Esperar o tick previsto do
+        // movimento pode deixar pontos confirmados fora da ficha gravada ao sair.
+        const tick = p.cmd.t === 'distribuirPonto' || p.cmd.t === 'distribuirPontos'
+          ? this.estado.tick
+          : Math.min(this.estado.tick + MAX_ADIANTAMENTO_TICKS, Math.max(this.estado.tick, p.tickCliente));
         this.agendar(sessao, p.cmd, tick, p.seq);
         return null;
       }

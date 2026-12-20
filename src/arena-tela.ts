@@ -63,6 +63,7 @@ async function rodarArena(o: OpcoesArena): Promise<{ avisar: (texto: string) => 
     ctx,
     idLocal,
     estado: () => eu.previsto ?? vazio,
+    retornoDosPontos: () => eu.retornoDosPontos,
     emitir: (cmd) => {
       eu.enviarComando(cmd);
     },

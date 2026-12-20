@@ -601,13 +601,23 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   sair.textContent = t('mundo.sair');
   sair.setAttribute('aria-label', t('mundo.sairRotulo'));
   sair.addEventListener('click', () => {
+    if (saindo) return;
     saindo = true;
     sair.disabled = true;
     sairDaTelaCheia();
-    desmontar();
-    void conexao.encerrar().finally(() => {
-      location.href = './?jogo=mundo';
-    });
+    // Não encerre o transporte entre a confirmação na ficha e o processamento pela sala.
+    const limite = agoraMs() + 3000;
+    const finalizar = () => {
+      if (eu.retornoDosPontos === 'aguardando' && eu.conectado && agoraMs() < limite) {
+        setTimeout(finalizar, 30);
+        return;
+      }
+      desmontar();
+      void conexao.encerrar().finally(() => {
+        location.href = './?jogo=mundo';
+      });
+    };
+    finalizar();
   });
   function usarPortal(): void {
     const j = euAgora();
@@ -628,6 +638,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   cena = await montarCena({
     raiz: camada, entrada, ctx, idLocal,
     estado: () => eu.previsto ?? vazio,
+    retornoDosPontos: () => eu.retornoDosPontos,
     emitir: (cmd) => {
       condutor.comandoDoJogador(cmd);
       eu.enviarComando(cmd);

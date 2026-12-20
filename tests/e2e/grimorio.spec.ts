@@ -192,6 +192,16 @@ test('ficha guarda prévias por linha, cancela ou confirma o conjunto e inicia e
   const m = page.locator('dialog.mochila[open]');
   const botao = (chave:string)=>m.locator('[data-chave="' + chave + '"]');
   const pontos = m.locator('[data-pontos]');
+  // Leia na mesma tarefa do clique, antes do próximo tick da campanha.
+  const confirmar = (chave: string) => botao(chave).evaluate(el => {
+    if (!(el instanceof HTMLButtonElement)) throw new Error('Botão de confirmação ausente');
+    const ficha = el.closest('dialog');
+    el.click();
+    return {
+      saldo: ficha?.querySelector('[data-pontos]')?.textContent,
+      bloqueado: ficha?.querySelector<HTMLButtonElement>('[data-chave="ponto-destreza"]')?.disabled,
+    };
+  });
   await botao('ponto-inteligencia').click();
   await botao('ponto-inteligencia').click();
   await botao('ponto-destreza').click();
@@ -201,13 +211,13 @@ test('ficha guarda prévias por linha, cancela ou confirma o conjunto e inicia e
   await botao('cancelar-destreza').click();
   await expect(botao('aplicar-todos')).toHaveText('Confirmar tudo (2)');
   await botao('ponto-destreza').click();
-  await botao('confirmar-inteligencia').click();
+  expect(await confirmar('confirmar-inteligencia')).toEqual({ saldo: '1 ponto livre · Confirmando…', bloqueado: true });
   await expect(pontos).toHaveAttribute('data-pontos','2');
   await expect(botao('aplicar-todos')).toHaveText('Confirmar tudo (1)');
   await botao('cancelar-todos').click();
   await botao('ponto-inteligencia').click();
   await botao('ponto-destreza').click();
-  await botao('aplicar-todos').click();
+  expect(await confirmar('aplicar-todos')).toEqual({ saldo: '0 pontos livres · Confirmando…', bloqueado: true });
   await expect(pontos).toHaveAttribute('data-pontos','0');
   await page.keyboard.press('KeyB');
   await expect(botao('inv-livro-teste-extra')).toHaveText('Liberar para depois');

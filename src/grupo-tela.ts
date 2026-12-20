@@ -188,6 +188,7 @@ export async function iniciarGrupo(raiz: HTMLElement, o: OpcoesGrupo): Promise<v
       ctx,
       idLocal,
       estado: () => eu.previsto ?? vazio,
+      retornoDosPontos: () => eu.retornoDosPontos,
       emitir: (cmd) => {
         eu.enviarComando(cmd);
       },

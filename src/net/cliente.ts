@@ -8,7 +8,7 @@
 // para a mochila, a loja e a barra funcionarem como no solo) e `novaFase` troca o mundo e o contexto.
 
 import { aplicarPatch } from '../arena/patches';
-import { MAX_ADIANTAMENTO_TICKS, mensagemDaAcaoDoMundo, versaoDoConteudo, type MensagemServidor } from '../arena/protocolo';
+import { MAX_ADIANTAMENTO_TICKS, mensagemDaAcaoDoMundo, versaoDoConteudo, type MensagemServidor, type MotivoRejeicao } from '../arena/protocolo';
 import type { Bolsa } from '../entities/entidade';
 import type { Certificado } from '../integridade/certificado';
 import type { RefFase } from '../save/esquema';
@@ -40,6 +40,8 @@ const ATRASO_REMOTOS_TICKS = ticksDe(100);
 const LIMITE_REPOSICIONAR = 2;
 const SUAVIZACAO_MS = 100;
 const MAX_HISTORICO = 600;
+
+export type RetornoDosPontos = 'aguardando' | 'processado' | 'sem_conexao' | MotivoRejeicao;
 
 export interface OpcoesCliente {
   ctx: ContextoSimulacao;
@@ -96,6 +98,9 @@ export class ClienteArena {
   previaAlteracoes: string[] = [];
 
   private seq = 0;
+  private seqDosPontos = 0;
+  private tickDoAckDosPontos: number | null = null;
+  retornoDosPontos: RetornoDosPontos = 'processado';
   private pendentes: ComandoEmpacotado[] = [];
   private readonly historico = new Map<number, PontoVisual>();
   private alvoTickLocal = 0;
@@ -129,6 +134,11 @@ export class ClienteArena {
 
   /** Intenção do jogador: vai para a fila de pendentes e para o servidor. */
   enviarComando(cmd: Comando): void {
+    if (cmd.t === 'distribuirPontos') {
+      this.retornoDosPontos = this.sessaoId && this.conectado ? 'aguardando' : 'sem_conexao';
+      this.seqDosPontos = this.retornoDosPontos === 'aguardando' ? this.seq + 1 : 0;
+      this.tickDoAckDosPontos = null;
+    }
     if (!this.sessaoId) return;
     if (cmd.t === 'mover') this.direcaoMantida = cmd.dir === 'parado' ? null : cmd;
     else if (cmd.t === 'irPara') this.direcaoMantida = null;
@@ -182,6 +192,7 @@ export class ClienteArena {
         this.reaplicar();
         break;
       case 'novaFase': {
+        this.retornoDosPontos = 'epoca';
         this.ultimoAvancoEmMs = this.o.agoraMs();
         this.ultimoPedidoEmMs = -Infinity;
         this.armadilhasProprias = null;
@@ -222,6 +233,7 @@ export class ClienteArena {
       case 'estado':
         // 16/12/2026. Mesmo mapa e conexão, mas a entrada e a saída do desafio descartam entradas antigas.
         if (msg.epocaSala > this.epoca && this.ctx.modo.areaDeInteresse) {
+          this.retornoDosPontos = 'epoca';
           this.epoca = msg.epocaSala;
           this.pendentes = [];
           this.direcaoMantida = null;
@@ -253,6 +265,7 @@ export class ClienteArena {
         break;
       }
       case 'rejeitado':
+        if (this.retornoDosPontos === 'aguardando' && msg.seq === this.seqDosPontos) this.retornoDosPontos = msg.motivo;
         this.rejeitados++;
         this.motivosRejeicao[msg.motivo] = (this.motivosRejeicao[msg.motivo] ?? 0) + 1;
         break;
@@ -274,6 +287,12 @@ export class ClienteArena {
 
   /** Reconciliação contínua (§3.6): base autoritativa + reaplicação dos pendentes. */
   private reconciliar(tick: number, ackSeq: number, estado: EstadoJogo): void {
+    // A sala transmite o estado e depois a bolsa privada. Só no próximo estado
+    // sabemos que a ficha correspondente ao ack já chegou, mesmo sem alteração.
+    if (this.retornoDosPontos === 'aguardando' && ackSeq >= this.seqDosPontos) {
+      this.tickDoAckDosPontos ??= tick;
+      if (tick > this.tickDoAckDosPontos) this.retornoDosPontos = 'processado';
+    }
     const antes = this.posicaoPropria();
     this.adotarBase(tick, estado);
     this.pendentes = this.pendentes.filter((p) => p.seq > ackSeq);
