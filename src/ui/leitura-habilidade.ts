@@ -1,4 +1,4 @@
-import { usoDaFlecha } from './flechas';
+import { usoDaFlecha, MISTURAR } from './flechas';
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe, type Formula } from '../combat/alquimista/tipos';
@@ -99,7 +99,7 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
     const area = elemento('section','forma-skill');
     const linhas = elemento('div','');
     const preparo = tempoDePreparo(ctx, j, h);
-    linhas.append(elemento('strong','',forma), elemento('p','',flecha ? 'Preparo imediato · uma flecha por vez' : preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
+    linhas.append(elemento('strong','',forma), elemento('p','',flecha ? MISTURAR : preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
     if (f) for (const uso of usosDoFrasco(f, j)) linhas.append(elemento('p', '', uso));
     if (h.id === CIRCULO_RUNICO) linhas.append(elemento('p','',USO_DO_CIRCULO));
     for (const e of h.efeitos) {

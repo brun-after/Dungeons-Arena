@@ -250,7 +250,7 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
         if (p.pontaArqueiro && dono && !volta) {
           impactoDaPonta(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida, emAcao);
-          if (p.pontaArqueiro.id !== 'flecha_perfurante') delete p.pontaArqueiro;
+          if (!p.pontaArqueiro.cheia) delete p.pontaArqueiro;
         }
         p.atingidos.push(alvo.id);
         if (p.carregado) aoAcertarTiroCheio(estado, ctx, p, alvo, saida);

@@ -24,7 +24,7 @@ import { escudoNaFera } from './druida/sintonia';
 import { magoInamovivel } from './encarnacao-efeitos';
 
 /** Marco 24 (D-095): a sintonia deixa inamovível o Guerreiro no Frenesi (terra), os mortos (terra) e o Mago em terra. */
-function inamovivelPelaSintoniaAgora(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade): boolean {
+export function inamovivelPelaSintoniaAgora(estado: EstadoJogo, ctx: ContextoSimulacao, alvo: Entidade): boolean {
   return inamovivelPelaSintonia(ctx, alvo, estado.tick) || mortoInamovivel(estado, ctx, alvo) || magoInamovivel(ctx, alvo, estado.tick);
 }
 import type { CausaDeslocamento, EventoSimulacao } from '../core/eventos-simulacao';

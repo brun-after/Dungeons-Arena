@@ -487,7 +487,7 @@ export interface Entidade {
   encontro?: { faseId: string; inicioTick: number };
   /** Marco 49 (21/11/2026, D-194): a rajada ou o feixe em curso (combat/entrega/canal.ts). */
   canal?: CanalAtivo;
-  flechaPronta?: { id: string; chave: string; acaoId: number; desdeTick: number; ateTick: number; puxada?: number };
+  flechasProntas?: import('../combat/flechas').PreparoFlecha[];
   miraChuva?: MiraDaChuva | null;
   auraFracoes?: Record<string, number>;
   auraCuraFracao?: number;
@@ -743,7 +743,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.ultimaDePapel ? { ultimaDePapel: { ...e.ultimaDePapel, alvos: [...e.ultimaDePapel.alvos] } } : {}),
     ...(e.elo ? { elo: { ...e.elo, sai: [...e.elo.sai] } } : {}),
     ...(e.trilhaClasse ? { trilhaClasse: { chaves: { ...e.trilhaClasse.chaves }, degraus: e.trilhaClasse.degraus } } : {}),
-    ...(e.flechaPronta && { flechaPronta: { ...e.flechaPronta } }),
+    ...(e.flechasProntas && { flechasProntas: e.flechasProntas.map(f => ({ ...f })) }),
     ...(e.mira ? { mira: { ...e.mira } } : {}),
     ...(e.deslize ? { deslize: { ...e.deslize } } : {}),
     ...(e.afinidade ? { afinidade: { ...e.afinidade } } : {}),

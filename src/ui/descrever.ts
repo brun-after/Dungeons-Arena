@@ -1,3 +1,4 @@
+import { MISTURAR } from './flechas';
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TELECINESE, RAIO_DESTROCOS } from '../combat/telecinese-catalogo';
 import { TATICAS } from '../combat/taticas-comuns';
@@ -119,7 +120,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   const tatica = TATICAS.get(h.id);
   if (tatica) linhas.push(tatica.uso);
   if (tele && h.alcanceCelulas) linhas.push(`Alcance da mira · ${h.alcanceCelulas} células`);
-  if (o.flecha) linhas.push(o.flecha);
+  if (o.flecha) linhas.push(o.flecha, MISTURAR);
   else if (!tele) linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
   const mult = h.multDano * (1 + (o.perfilDanoPct ?? 0) / 100);
   if (h.id === CIRCULO_RUNICO) linhas.push(USO_DO_CIRCULO);
