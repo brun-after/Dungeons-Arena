@@ -1,13 +1,13 @@
 # Mago elemental
 
-O Mago começa com Forja de Auras, Lança Errante e a magia comum de fogo. Os livros do Mago ensinam as outras quatro habilidades. As teclas 1 e 2 escolhem a ultimate, em qualquer ordem. Cada habilidade de classe aceita uma runa.
+O Mago começa com Forja de Auras (gelo), Lança Errante (raio) e a magia comum de fogo. Os livros do Mago ensinam as outras quatro habilidades. As teclas 1 e 2 escolhem a ultimate, em qualquer ordem. Cada habilidade de classe aceita uma runa.
 
 | Habilidade | Como jogar |
 | --- | --- |
 | Forja de Auras | Acerte um inimigo. Nos 9 s seguintes, acerte **outros** inimigos dentro do hexágono com uma magia comum de elemento diferente da Forja. Cada vítima distinta ergue um golem desse elemento. Até três golens atacam em área uma vez por segundo durante 6 s. |
 | Lança Errante | Durante os 3 s de invocação, use uma magia comum de outro elemento para mudar a ponta da lança. Sozinha, ela busca os inimigos mais próximos sem repetir alvos. Para escolher a ordem, aperte a habilidade de novo antes do disparo e clique ou toque nos alvos. Você pode continuar indicando inimigos pelos 3 s seguintes à invocação. |
 | Olho do Ciclone | Acerte um inimigo para abrir o círculo. Em até 9 s, acerte o mesmo inimigo dentro dele com duas magias comuns distintas de elementos diferentes. Pode ser qualquer inimigo no círculo. Gelo e fogo funcionam em qualquer ordem. O tornado dura 6 s e persegue o inimigo visível com menos pontos de vida nas proximidades. |
-| Monção Arcana | Chuva de dano elemental por 6 s. Mude seu elemento acertando uma magia comum na área. A chuva e os campos elementais comuns transferem o próprio elemento para o tornado quando ele passa por cima. |
+| Monção Arcana | Chuva de dano elemental por 6 s. Mude seu elemento acertando uma magia comum na área. As chuvas e os campos elementais ofensivos comuns transferem o próprio elemento para o tornado quando ele passa por cima. |
 | Prisma de Eco | Receba um escudo. Durante 8 s, lançar uma magia comum de outro elemento recompõe parte dele e libera uma onda ao seu redor. Funciona também com suporte. Até três ondas. |
 | Elo dos Astros | Marque um inimigo. Ao atingir outro próximo com elemento diferente, a estrela explode na posição anterior e passa ao novo alvo com o novo elemento. Alterne os elementos para conseguir até quatro saltos em 8 s. |
 

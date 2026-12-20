@@ -2,9 +2,10 @@
 // catálogo que tools/grimorio/gerar-doc.mjs gera a partir do Grimório (o mesmo de docs/SKILLS-DE-CLASSE.md).
 import { describe, expect, it } from 'vitest';
 import catalogo from '../../tools/grimorio/catalogo.json';
+import { SUCESSORAS } from '../../src/save/migracao-mago';
 import { CONTEUDO } from '../apoio/fases';
 
-const novaDe = (id: string): string => CONTEUDO.skillsRenomeadas.get(id) ?? id;
+const novaDe = (id: string): string => SUCESSORAS.get(id) ?? CONTEUDO.skillsRenomeadas.get(id) ?? id;
 
 describe('skills de classe e ultimates (Grimório v1.2)', () => {
   // Marco 40 (D-159): das 8 do Grimório, 6 seguem no kit (com o nome e as leituras do catálogo novo) e 2 saíram.
@@ -24,7 +25,7 @@ describe('skills de classe e ultimates (Grimório v1.2)', () => {
     expect(new Set(todas).size).toBe(todas.length);
     for (const c of catalogo.classes) {
       for (const id of c.skills.filter((x) => CONTEUDO.classes.get(c.id)?.exclusivas.includes(novaDe(x)) && x !== CONTEUDO.classes.get(c.id)?.fixa)) {
-        const livro = CONTEUDO.itens.get(`livro_${id}`);
+        const livro = CONTEUDO.itens.get(`livro_${SUCESSORAS.get(id) ?? id}`);
         expect(livro?.ensina, id).toBe(novaDe(id));
         expect(livro?.classe, id).toBe(c.id);
       }

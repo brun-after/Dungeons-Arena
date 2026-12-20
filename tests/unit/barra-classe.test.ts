@@ -27,6 +27,7 @@ describe('migração 23 para 24', () => {
         { id: 'escudo_de_ferro', rank: 2, caminhos: [] },
         { id: 'corrente', rank: 1, caminhos: [] },
         { id: 'lanca_de_gelo', rank: 1, caminhos: [] },
+        { id: 'forja_de_auras', rank: 1, caminhos: [] },
         { id: 'pele_de_pedra', rank: 1, caminhos: [] },
       ],
       barra: ['investida', 'redemoinho', 'grito_de_guerra', 'escudo_de_ferro'],
@@ -50,7 +51,8 @@ describe('migração 23 para 24', () => {
     expect(ids).not.toContain('corrente');
     expect(ids).not.toContain('grito_de_guerra');
     // Skill exclusiva de outra classe sai.
-    expect(ids).not.toContain('lanca_de_gelo');
+    expect(ids).not.toContain('forja_de_auras');
+    expect(ids).toContain('lanca_de_gelo');
     const barra = bolsa.barra as (string | null)[];
     expect(barra).toHaveLength(6);
     expect(barra.slice(0, 2)).toEqual(['redemoinho', 'brado']);

@@ -102,16 +102,21 @@ function comum(ctx: ContextoSimulacao, j: Entidade, h: Habilidade): Elemento[] {
   return pontasDaSkill(h).filter(ehElemento);
 }
 
+// Leva só os dados do golpe original. As filas e marcas continuam no terreno.
+function origemDoPulso({ donoId, acaoId, chave, fonte }: Base) {
+  return { donoId, acaoId, chave, fonte };
+}
+
 function golem(estado: EstadoJogo, r: Regras, origem: Base, p: Celula, elemento: Elemento) {
   const todos = estado.encantos ??= [];
   const meus = todos.filter(c => c.tipo === 'golem' && c.donoId === origem.donoId && c.ateTick > estado.tick);
   if (meus.length >= r.golens) return;
-  todos.push({ ...origem, tipo: 'golem', id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
+  todos.push({ ...origemDoPulso(origem), tipo: 'golem', id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
     x: p.x, y: p.y, elemento, raio: r.raioAura, proximo: estado.tick });
 }
 
 function tornado(estado: EstadoJogo, r: Regras, origem: Base, p: Celula) {
-  unico(estado, { ...origem, tipo: 'tornado', id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
+  unico(estado, { ...origemDoPulso(origem), tipo: 'tornado', id: novoId(estado), inicio: estado.tick, ateTick: estado.tick + ticksDe(r.duracaoMs),
     x: p.x, y: p.y, elemento: 'vento', raio: r.raioAura, proximo: estado.tick });
 }
 
@@ -155,7 +160,7 @@ export function combinarComum(estado: EstadoJogo, ctx: ContextoSimulacao, j: Ent
       golem(estado, r, c, p, outro);
     } else if (c.tipo === 'chuva' && outro) c.elemento = outro;
     else if (c.tipo === 'elo' && outro && c.ultima !== acaoId && c.alvoId !== alvo.id) {
-      estado.encantos.push({ ...c, id: novoId(estado), tipo: 'explosao', elemento: outro, inicio: estado.tick, proximo: estado.tick, ateTick: estado.tick + ticksDe(r.pulsoMs), raio: r.raioAura });
+      estado.encantos.push({ ...origemDoPulso(c), x: c.x, y: c.y, id: novoId(estado), tipo: 'explosao', elemento: outro, inicio: estado.tick, proximo: estado.tick, ateTick: estado.tick + ticksDe(r.pulsoMs), raio: r.raioAura });
       c.ultima = acaoId;
       c.alvoId = alvo.id;
       c.x = p.x;
@@ -176,6 +181,7 @@ export function lancamentoDoMago(estado: EstadoJogo, ctx: ContextoSimulacao, j: 
     const outro = elementos.find(e => e !== c.elemento);
     if (!outro) continue;
     if (c.tipo === 'lanca' && estado.tick < c.disparo) c.elemento = outro;
+    if (c.tipo === 'tornado' && ctx.conteudo.definicoes.get(h.id)?.nucleo === 'chuva' && distancia(c,mira) <= h.raioArea) c.elemento = outro;
     if (c.tipo === 'prisma') {
       const b = base(estado, j, h, acaoId, c.fonte, j, outro, r.raioOnda, r.pulsoMs);
       estado.encantos?.push({ ...b, chave: c.chave, tipo: 'onda' });
@@ -259,14 +265,24 @@ function voar(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, c: Lanca,
   if (c.visitados.length >= c.limite) c.ateTick = estado.tick;
 }
 
+/** Em áreas sobrepostas vale a magia mais recente. Ao sair, o vento guarda o elemento. */
 function imbuir(estado: EstadoJogo, ctx: ContextoSimulacao, c: Encanto) {
+  let maisRecente = -1;
   for (const f of estado.camposTaticos ?? []) {
-    if (f.donoId !== c.donoId || f.tipo === 'muralha' || f.ateTick <= estado.tick || distancia(c,f) > f.raio) continue;
+    if (f.donoId !== c.donoId || f.tipo === 'muralha' || f.tipo === 'cura' || f.ateTick <= estado.tick || distancia(c,f) > f.raio) continue;
     const el = f.elemento ?? (f.habilidadeId && ctx.conteudo.definicoes.get(f.habilidadeId)?.base.elemento);
-    if (el) c.elemento = el;
+    if (el && f.id > maisRecente) { c.elemento = el; maisRecente = f.id; }
+  }
+  for (const s of estado.solos ?? []) {
+    if (s.donoId !== c.donoId || !s.entrega || s.id <= maisRecente || s.pulsosRestantes <= 0 || distancia(c,s) > s.raio) continue;
+    const el = resolverHabilidade(ctx, s.chave)?.elemento;
+    if (el) { c.elemento = el; maisRecente = s.id; }
   }
   for (const f of estado.encantos ?? []) {
-    if (f.tipo === 'chuva' && f.donoId === c.donoId && f.ateTick > estado.tick && distancia(c,f) <= f.raio) c.elemento = f.elemento;
+    if (f.tipo === 'chuva' && f.donoId === c.donoId && f.id > maisRecente && f.ateTick > estado.tick && distancia(c,f) <= f.raio) {
+      c.elemento = f.elemento;
+      maisRecente = f.id;
+    }
   }
 }
 

@@ -1,3 +1,8 @@
+import type { Celula } from '../core/comandos';
+import type { ContextoSimulacao } from '../core/contexto';
+import type { Camera } from '../render/camera';
+import { CELULA_PX } from '../render/camera-calculo';
+import { alvoOfensivoValido } from '../combat/selecao-de-alvos';
 import { lancaDoMago } from '../combat/mago';
 import type { Habilidade } from '../combat/habilidades';
 import type { Entidade } from '../entities/entidade';
@@ -26,4 +31,26 @@ export function botaoDoMago(estado: EstadoJogo, j: Entidade, h: Habilidade): Par
     c.tipo === 'olho' ? 'Alterne duas magias comuns de elementos diferentes no mesmo inimigo.' :
     c.tipo === 'tornado' ? 'Lance um campo ou a Monção sobre o tornado.' : h.nome;
   return { ligada: true, duracao: (c.ateTick - tick) / (c.ateTick - c.inicio), dica };
+}
+
+/** Na visão isométrica o peito e a cabeça ficam acima da célula dos pés. */
+export function alvoDaLanca(estado: EstadoJogo, ctx: ContextoSimulacao, j: Entidade, camera: Camera, ponto: Celula): string | undefined {
+  if (camera.projecaoAtual.visao !== 'iso') return;
+  const toque = camera.paraTela(ponto.x, ponto.y);
+  const escala = CELULA_PX * camera.zoom;
+  let melhor = Infinity;
+  let id: string | undefined;
+  for (const e of estado.entidades) {
+    if (e === j || Math.hypot(e.x - j.x, e.y - j.y) > ctx.balance.mago.busca) continue;
+    const pe = camera.paraTela(e.px, e.py);
+    const dx = (toque.x - pe.x) / escala;
+    const altura = (pe.y - toque.y) / escala;
+    if (altura < -0.2 || altura > 1.15 || Math.abs(dx) > 0.42) continue;
+    const d = Math.hypot(dx, (altura - 0.48) * 0.55);
+    if (d < melhor && alvoOfensivoValido(estado, ctx, j, e)) {
+      melhor = d;
+      id = e.id;
+    }
+  }
+  return id;
 }

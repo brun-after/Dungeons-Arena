@@ -9,6 +9,19 @@ test('o Arqueiro começa com a Mira firme no HUD', async ({ page }) => {
   await expect(barra).toHaveAttribute('aria-label', /Mira firme/);
 });
 
+test('o segundo toque na Lança Errante permite guiar o disparo durante a recarga', async ({ page, isMobile }) => {
+  await page.goto('/?jogo=campanha&slot=2&dificuldade=normal&classe=mago');
+  const lanca = page.getByTestId('habilidade-lanca_errante');
+  await expect(lanca).toBeVisible({ timeout: 30000 });
+  const ativar = () => isMobile ? lanca.tap() : lanca.click();
+  await ativar();
+  await expect(lanca).toHaveAttribute('data-guia', /^Guiar [123]s$/);
+  await ativar();
+  await expect(lanca).toHaveAttribute('data-guia', /^Mire [123]s$/);
+  await expect(lanca).toHaveAttribute('data-cargas', '5');
+  await expect(lanca).not.toHaveAttribute('data-guia', /.+/, { timeout: 40000 });
+});
+
 test('o Mago encarna o elemento da magia lançada', async ({ page }) => {
   await page.goto('/?jogo=campanha&slot=2&dificuldade=normal&classe=mago');
   // Marco 40 (D-158): a geral inicial é a Bola de fogo de núcleo (projétil): o Q escolhe o boneco antes.

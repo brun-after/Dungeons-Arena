@@ -134,6 +134,11 @@ export class BotDeDuelo {
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: eu.id });
           break;
         }
+        // A lança usa o próprio Mago como origem, mas procura inimigos assim que fica pronta.
+        if (h.id === 'lanca_errante' && distancia <= ctx.balance.mago.busca) {
+          cmds.push({ t: 'usarHabilidade', id: h.id, alvo: eu.id });
+          break;
+        }
         const ofensiva = h.politicaAlvo === 'hostil' || h.politicaAlvo === 'celula' || h.tipoArea === 'ao_redor';
         const alcance = alcanceDe(ctx, eu, h, estado.tick);
         // Marco 23 (D-092): nunca o elemento que o alvo absorve ou a que é imune (o afim se curaria).

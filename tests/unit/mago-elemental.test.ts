@@ -49,6 +49,7 @@ describe('Encantamentos do Mago', () => {
     const c = cena();
     c.hit('forja_de_auras');
     c.hit('projetil_fogo');
+    c.hit('projetil_gelo',c.b);
     c.hit('projetil_fogo',c.fora);
     expect(c.estado.encantos?.map(e=>e.tipo)).toEqual(['forja']);
     c.hit('projetil_fogo',c.b);
@@ -88,6 +89,21 @@ describe('Encantamentos do Mago', () => {
     expect(t.elemento).toBe('raio');
     c.rodar(ticksDe(r.duracaoMs));
     expect(c.estado.encantos).toBeUndefined();
+  });
+
+  it('a chuva comum muda o tornado mesmo sem acertar ninguém, e ele mantém a cor ao sair do campo', () => {
+    const c = cena(['olho_do_ciclone','chuva_raio']);
+    c.hit('olho_do_ciclone');
+    c.hit('projetil_gelo');
+    c.hit('projetil_fogo');
+    const t = obter(c.estado.encantos?.find(e => e.tipo === 'tornado'));
+    c.soltar('chuva_raio');
+    expect(t.elemento).toBe('raio');
+    c.estado.camposTaticos = [{ id: novoId(c.estado), tipo: 'veneno', donoId: c.j.id, equipe: c.j.equipe,
+      x: c.a.x, y: c.a.y, raio: 2, habilidadeId: 'campo_fogo', ateTick: 2, proximoPulso: 1, intervaloTicks: 1, efeito: null }];
+    c.rodar(4);
+    expect(t.elemento).toBe('fogo');
+    expect(t).not.toHaveProperty('marcas');
   });
 
   it('uma única magia de área não faz a estrela saltar em cadeia nem gasta o prisma várias vezes', () => {

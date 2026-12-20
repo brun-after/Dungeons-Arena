@@ -115,7 +115,7 @@ describe('Grimório no caminho da partida', () => {
     expect(desenhar().filter(n => n === 'glifo')).toHaveLength(3);
     const h = obter(CONTEUDO.habilidades.get('orbe_instavel'));
     expect(ficha({ ...h, runa: 'fogo' })).toMatchObject({ textura: 'brasa', visual: { tinta: 'fogo' } });
-    expect(ficha(h).visual?.tinta).toBe('lua');
+    expect(ficha(h).visual?.tinta).toBe('psiquico');
   });
 
   it.each([0, 300])('a Lança de gelo em voo nasce em três pontos e respeita a espera e a invisibilidade, limite %i', limite => {

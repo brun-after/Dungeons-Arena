@@ -1066,7 +1066,7 @@
     {
       "id": "forja_de_auras",
       "nome": "Forja de Auras",
-      "icone": "pedra",
+      "icone": "hab_forja_de_auras",
       "familiaEvolucao": "arcana",
       "grau": "A",
       "tipoAtaque": "magico",
@@ -1084,14 +1084,14 @@
       "velocidadeProjetil": 16,
       "efeitos": [],
       "visual": {
-        "cor": "#f2be67",
+        "cor": "#8bddff",
         "conjuracao": "brilho",
         "viagem": "rastro",
         "impacto": "runas",
         "som": "magia",
         "assinatura": "estaca_de_pedra"
       },
-      "elemento": "terra",
+      "elemento": "gelo",
       "papel": "invocacao",
       "marcos": {
         "2": {
@@ -1171,7 +1171,7 @@
     {
       "id": "lanca_errante",
       "nome": "Lança Errante",
-      "icone": "raio",
+      "icone": "hab_lanca_errante",
       "familiaEvolucao": "arcana",
       "grau": "A",
       "tipoAtaque": "magico",
@@ -1268,7 +1268,7 @@
     {
       "id": "olho_do_ciclone",
       "nome": "Olho do Ciclone",
-      "icone": "redemoinho",
+      "icone": "hab_olho_do_ciclone",
       "familiaEvolucao": "arcana",
       "grau": "A",
       "tipoAtaque": "magico",
@@ -1291,7 +1291,7 @@
         "viagem": "rastro",
         "impacto": "runas",
         "som": "magia",
-        "assinatura": "vendaval"
+        "assinatura": "furacao"
       },
       "elemento": "psiquico",
       "papel": "controle",
@@ -1373,7 +1373,7 @@
     {
       "id": "prisma_de_eco",
       "nome": "Prisma de Eco",
-      "icone": "estrela",
+      "icone": "hab_prisma_de_eco",
       "familiaEvolucao": "arcana",
       "grau": "A",
       "tipoAtaque": "magico",
@@ -1476,7 +1476,7 @@
     {
       "id": "moncao_arcana",
       "nome": "Monção Arcana",
-      "icone": "fogo",
+      "icone": "hab_moncao_arcana",
       "familiaEvolucao": "arcana",
       "grau": "A",
       "tipoAtaque": "magico",
@@ -1499,7 +1499,8 @@
         "viagem": "rastro",
         "impacto": "runas",
         "som": "magia",
-        "assinatura": "chuva_de_estrelas"
+        "assinatura": "chuva_de_estrelas",
+        "variante": "brasas"
       },
       "elemento": "fogo",
       "papel": "dano",
@@ -1581,7 +1582,7 @@
     {
       "id": "elo_dos_astros",
       "nome": "Elo dos Astros",
-      "icone": "gelo",
+      "icone": "hab_elo_dos_astros",
       "familiaEvolucao": "arcana",
       "grau": "A",
       "tipoAtaque": "magico",
@@ -5667,7 +5668,8 @@
         "impacto": "runas",
         "conjuracao": "relampago",
         "som": "magia",
-        "assinatura": "cataclismo"
+        "assinatura": "cataclismo",
+        "variante": "brasas"
       },
       "marcos": {
         "2": {

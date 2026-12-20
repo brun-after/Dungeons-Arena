@@ -1,5 +1,5 @@
 import { lancaDoMago } from '../combat/mago';
-import { botaoDoMago } from './mago';
+import { alvoDaLanca, botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
@@ -343,7 +343,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
     });
     if (local && lancaDoMago(o.estado(), local)?.manual) {
-      emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: hostil?.id ?? c });
+      emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: alvoDaLanca(o.estado(), ctx, local, camera, ponto) ?? hostil?.id ?? c });
       return false;
     }
     if (miraPocao.tocar(hostil?.id)) return false;
