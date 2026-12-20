@@ -55,9 +55,9 @@ A mira continua em seis células. A área de impacto é radial e aparece na pré
 | Fórmula | Raio do impacto básico | Comportamento |
 |---|---:|---|
 | Fulminato | 2,85 | Maior área. Uma parede bloqueia a propagação entre cargas. |
-| Éter | 2,05 | Atrai até 3,25 células e implode em 2,25. A combinação com Resina conserva quatro células de atração. |
+| Éter | 2,05 | Atrai até 4,225 células e implode em 2,25. Com Resina, atrai até 5,2. Na faixa interna de 76% do raio, cada pulso puxa até duas casas. Na borda, uma. |
 | Mercúrio | 2,05 | O primeiro ricochete em criatura já causa dano. |
-| Resina | 1,85 | A poça desacelera sem acumular congelamento. |
+| Resina | 1,85 | Cada inimigo coberto espalha a cola a até 1,65 célula, com linha de visão. O vínculo puxa quem se afasta e rompe além de três células. Toda a cadeia expira com a gota de origem. |
 | Óleo | 1,85 | A trilha espera o frasco passar e desloca cada alvo uma vez. |
 | Enxofre | 1,65 | A perseguição tem uma janela curta. O frasco termina o percurso na última direção escolhida. |
 | Cristal | 1,45 | A fratura atinge o centro. Cada caco cobre 1,15 célula. Até três cacos irmãos ferem a mesma vítima, com potência decrescente. |
@@ -69,6 +69,8 @@ Repelir dá até 4,32 células de impulso e não renova o comando para além de 
 Na Matilha de Prata e na Fornalha Predadora, mudar de presa com um ataque básico provoca até duas travessias por conjuração. Nos seis buracos negros, o dano do colapso contra capturados aumenta 2% por destroço ou projétil absorvido, até 28%.
 
 ## Limites e persistência
+
+Os seis buracos negros de Éter começam com raio de 4,225 células. O raio visual e o de atração crescem linearmente até 7 no nível 30 e 8,75 no nível 100. O colapso acompanha até o nível 30 e chega a 8 no 100. A frequência dos puxões aumenta três pontos percentuais a cada dez níveis. Esses valores são fixados no lançamento e preservados no eco.
 
 - Cada dono pode manter quatro bombas principais, seis com Multiplicação, e oito fragmentos de uma única geração. O teto de ricochetes é quatro por frasco e dois por caco.
 - Até três campos mistos e quatro gotas por dono. A ultimate tem sua própria vaga. As cadeias alcançam até três etapas e doze detonações secundárias. A fila processa até quatro detonações por dono e 32 por passo.

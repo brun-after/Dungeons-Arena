@@ -1,5 +1,19 @@
 import * as THREE from 'three';
 
+/** Seção abaulada com extremidades arredondadas que se sobrepõem nas curvas. */
+export function faixaDeResina() {
+  const g=new THREE.PlaneGeometry(2,2,12,8).rotateX(-Math.PI/2);
+  const pos=g.getAttribute('position'), uv=g.getAttribute('uv');
+  for (let i=0;i<pos.count;i++) {
+    const x=pos.getX(i), z=pos.getZ(i);
+    const borda=Math.hypot(Math.max(0,Math.abs(x)-.62)/.38,z);
+    pos.setY(i,Math.max(0,1-borda*borda));
+    uv.setX(i,borda);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Menisco alto junto à margem, com uma franja que volta ao nível do piso.
  * uv.x é a distância até essa margem mesmo nas reentrâncias. */
 export function poca() {

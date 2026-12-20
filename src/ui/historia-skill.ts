@@ -1,4 +1,6 @@
 import { TELECINESE } from '../combat/telecinese-catalogo';
+import { buracoNegro } from '../combat/alquimista/ultimates-tipos';
+import { linhaDaForma } from './descrever';
 import { historiaDoFenomeno } from '../combat/fusao/fenomenos';
 // D-175 (15/11/2026): a história de uma skill ou ultimate para este personagem, em três partes:
 // - a narrativa: o que ela é no mundo (o núcleo com a matéria do elemento, a da classe ou a da família de ultimate);
@@ -141,7 +143,9 @@ function receitaDe(ctx: ContextoSimulacao, j: Entidade, id: string, h: Habilidad
     }
     linhas.push(t(`receita.ultimateCirculo.${ultimate.circulo.plano}` as ChaveTexto));
     linhas.push(t('receita.ultimateNivel', { rank: h.rank, max: ctx.balance.habilidades.rankMax }));
-    const marcos = Object.entries(def?.marcos ?? {}).filter(([n]) => h.rank >= Number(n)).map(([, m]) => m.texto);
+    const singularidade = buracoNegro(id);
+    if (singularidade) linhas.push(linhaDaForma(h,j.nivel));
+    const marcos = Object.entries(def?.marcos ?? {}).filter(([n,m]) => h.rank >= Number(n) && !(singularidade && m.raio)).map(([, m]) => m.texto);
     if (marcos.length > 0) linhas.push(t('receita.marcos', { lista: marcos.join('; ') }));
   }
   return linhas.length > 0 ? linhas : [t('receita.semFatores')];
