@@ -74,13 +74,15 @@ export function tirarDoBanco(banco: Banco, bolsa: Bolsa, item: Item, invId: stri
   return null;
 }
 
-export function moverOuro(banco: Banco, bolsa: Bolsa, op: 'guardar' | 'tirar', valor: number): MotivoDoMundo | null {
+export function moverOuro(banco: Banco, bolsa: Bolsa, op: 'guardar' | 'tirar', valor: number, ouroMax: number): MotivoDoMundo | null {
   if (op === 'guardar') {
     if (bolsa.ouro < valor) return 'sem_ouro';
     bolsa.ouro -= valor;
     banco.ouro += valor;
   } else {
     if (banco.ouro < valor) return 'sem_ouro';
+    // Ao reentrar no Mundo, conferirPersonagem aplica este mesmo teto à mochila.
+    if (bolsa.ouro + valor > ouroMax) return 'limite_ouro';
     banco.ouro -= valor;
     bolsa.ouro += valor;
   }

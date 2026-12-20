@@ -152,6 +152,24 @@ describe('sala do Mundo: social e economia', () => {
     expect(gravada?.tipo === 'gravar' && gravada.ficha.banco).toMatchObject({ ouro: 25, itens: [expect.objectContaining({ itemId: 'erva_curativa', qtd: 2 })] });
   });
 
+  it('o banco preserva o saldo quando um saque ultrapassa o limite de ouro da mochila', () => {
+    const s = sala('regiao:vila_do_centro');
+    const c = entrar(s, 'u1');
+    irAoNpc(s, c, 'banco');
+    const b = obter(c.e().bolsa, 'bolsa');
+    const teto = BALANCE_PADRAO.economia.ouroMax;
+    b.ouro = 50;
+    c.acao({ a: 'bancoOuro', op: 'guardar', valor: 50 });
+    b.ouro = teto - 10;
+    c.acao({ a: 'bancoOuro', op: 'tirar', valor: 11 });
+    expect(c.ultimo('recusa')?.motivo).toBe('limite_ouro');
+    expect([b.ouro, c.ultimo('banco')?.ouro]).toEqual([teto - 10, 50]);
+    c.acao({ a: 'bancoOuro', op: 'tirar', valor: 10 });
+    expect([b.ouro, c.ultimo('banco')?.ouro]).toEqual([teto, 40]);
+    c.acao({ a: 'bancoOuro', op: 'guardar', valor: 1 });
+    expect([b.ouro, c.ultimo('banco')?.ouro]).toEqual([teto - 1, 41]);
+  });
+
   it('o chat local vai a quem está perto; o da região, a todos; o rápido demais é recusado', () => {
     const s = sala('regiao:vila_do_centro');
     const a = entrar(s, 'u1', 'Ana');

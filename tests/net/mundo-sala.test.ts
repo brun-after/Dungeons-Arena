@@ -512,6 +512,12 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   expect(bolsa.ouro).toBe(25);
   acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 80, caixa: true });
   expect(bolsa.ouro).toBe(25);
+  bolsa.ouro = BALANCE_PADRAO.economia.ouroMax;
+  acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 1, caixa: true });
+  expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'limite_ouro' });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', ouro: 75 });
+  expect(bolsa.ouro).toBe(BALANCE_PADRAO.economia.ouroMax);
+  bolsa.ouro = 25;
   acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 10, caixa: true });
   expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', ouro: 65 });
   expect(bolsa.ouro).toBe(35);

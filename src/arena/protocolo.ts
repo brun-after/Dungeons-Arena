@@ -43,6 +43,15 @@ export type MensagemCliente =
   /** Marco 30 (D-129): no Mundo, o banco, as missões, o chat, o grupo, a troca e o mercado (src/mundo/acoes.ts). */
   | { t: 'acaoMundo'; acao: AcaoDoMundo };
 
+/** A prévia da remessa mede a mensagem inteira, incluindo os campos que envolvem a ação. */
+export function mensagemDaAcaoDoMundo(acao: AcaoDoMundo): string {
+  return JSON.stringify({ t: 'acaoMundo', acao } satisfies MensagemCliente);
+}
+
+export function ocupacaoDaRemessa(acao: Extract<AcaoDoMundo, { a: 'remessa' }>): number {
+  return mensagemDaAcaoDoMundo(acao).length / MAX_BYTES_MENSAGEM;
+}
+
 export type MotivoRejeicao =
   | 'grande_demais'
   | 'json_invalido'

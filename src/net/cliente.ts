@@ -8,7 +8,7 @@
 // para a mochila, a loja e a barra funcionarem como no solo) e `novaFase` troca o mundo e o contexto.
 
 import { aplicarPatch } from '../arena/patches';
-import { MAX_ADIANTAMENTO_TICKS, versaoDoConteudo, type MensagemServidor } from '../arena/protocolo';
+import { MAX_ADIANTAMENTO_TICKS, mensagemDaAcaoDoMundo, versaoDoConteudo, type MensagemServidor } from '../arena/protocolo';
 import type { Bolsa } from '../entities/entidade';
 import type { Certificado } from '../integridade/certificado';
 import type { RefFase } from '../save/esquema';
@@ -151,7 +151,7 @@ export class ClienteArena {
 
   /** Marco 30 (D-129): uma ação do Mundo (quadro, banco, chat, grupo, troca, mercado); a sala responde por aviso. */
   acaoDoMundo(acao: AcaoDoMundo): void {
-    this.o.transporte.enviar(JSON.stringify({ t: 'acaoMundo', acao }));
+    this.o.transporte.enviar(mensagemDaAcaoDoMundo(acao));
   }
 
   private ping(): void {

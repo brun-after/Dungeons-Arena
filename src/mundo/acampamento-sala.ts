@@ -184,7 +184,7 @@ export function atenderCaixa(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
   const { a, compartilhada } = acesso;
   const bau = compartilhada && a.compartilhado ? a.compartilhado.bau : a.caixa;
   if (acao.a === 'bancoOuro') {
-    const motivo = moverOuro(bau, b.bolsa, acao.op, acao.valor);
+    const motivo = moverOuro(bau, b.bolsa, acao.op, acao.valor, b.ctx.balance.economia.ouroMax);
     if (motivo) b.avisar({ tipo: 'recusa', motivo });
     else a.ateMs = b.agora + b.ctx.balance.mundo.acampamento.duraMin * 60000;
     b.avisar(avisoDaCaixa(b, acesso));

@@ -144,7 +144,7 @@ export function atenderBanco(b: Balcao, acao: Extract<AcaoDoMundo, { a: 'banco' 
   }
   let motivo: MotivoDoMundo | null;
   if (acao.a === 'bancoOuro') {
-    motivo = moverOuro(b.ficha.banco, b.bolsa, acao.op, acao.valor);
+    motivo = moverOuro(b.ficha.banco, b.bolsa, acao.op, acao.valor, b.ctx.balance.economia.ouroMax);
   } else {
     const lista = acao.op === 'guardar' ? b.bolsa.mochila : b.ficha.banco.itens;
     const item = b.ctx.conteudo.itens.get(lista.find((i) => i.invId === acao.invId)?.itemId ?? '');

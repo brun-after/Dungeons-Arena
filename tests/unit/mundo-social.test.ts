@@ -2,10 +2,11 @@
 // chat, a troca, os grupos, o mercado e a leitura das ações.
 
 import { describe, expect, it } from 'vitest';
+import { lerMensagemCliente, MAX_BYTES_MENSAGEM, mensagemDaAcaoDoMundo, ocupacaoDaRemessa } from '../../src/arena/protocolo';
 import { BALANCE_PADRAO, type ContextoSimulacao } from '../../src/core/contexto';
 import type { Bolsa } from '../../src/entities/entidade';
 import { criarJogador } from '../../src/entities/fabrica';
-import { lerAcaoDoMundo } from '../../src/mundo/acoes';
+import { lerAcaoDoMundo, type ItemDaRemessa } from '../../src/mundo/acoes';
 import { guardarNoBanco, moverOuro, slotsDoBanco, tirarDoBanco } from '../../src/mundo/banco';
 import { limparTexto, LimiteDoChat } from '../../src/mundo/chat';
 import { fichaNova, lerFichaDoMundo, type FichaDoMundo } from '../../src/mundo/ficha-mundo';
@@ -95,6 +96,26 @@ describe('missões do quadro', () => {
 });
 
 describe('banco', () => {
+  it('mede a remessa pelo envelope da rede, incluindo o ouro e o tamanho das referências', () => {
+    const itens = Array.from({ length: 218 }, (_, i): ItemDaRemessa => ({
+      origem: 'bau', invId: 'b' + String(i + 1), itemId: 'espada_curta', ref: null, qtd: 1,
+    }));
+    const pedido = { a: 'remessa' as const, itens, ouroBau: 200, ouroMochila: 33 };
+    const texto = () => mensagemDaAcaoDoMundo(pedido);
+    expect(ocupacaoDaRemessa(pedido)).toBeLessThan(1);
+    expect(lerMensagemCliente(texto()).ok).toBe(true);
+    // Uma referência ocupa os últimos caracteres disponíveis antes de aumentar o ouro em um dígito.
+    const ultima = obter(itens.at(-1), 'pilha');
+    ultima.ref = '';
+    ultima.ref = 'x'.repeat(MAX_BYTES_MENSAGEM - texto().length);
+    expect(texto()).toHaveLength(MAX_BYTES_MENSAGEM);
+    expect(ocupacaoDaRemessa(pedido)).toBe(1);
+    expect(lerMensagemCliente(texto()).ok).toBe(true);
+    pedido.ouroBau = 2000;
+    expect(ocupacaoDaRemessa(pedido)).toBeGreaterThan(1);
+    expect(lerMensagemCliente(texto())).toMatchObject({ ok: false, motivo: 'grande_demais' });
+  });
+
   it('guarda e tira itens (empilhando) e ouro; respeita as pilhas do banco e a mochila', () => {
     const f = ficha();
     const b = bolsa();
@@ -116,10 +137,11 @@ describe('banco', () => {
     const ferro = obter(b.mochila.find((i) => i.itemId === 'minerio_ferro'), 'ferro');
     expect(guardarNoBanco(f.banco, b, obter(CONTEUDO.itens.get('minerio_ferro'), 'item'), ferro.invId, 1, 1, 99)).toBe('banco_cheio');
     b.ouro = 50;
-    expect(moverOuro(f.banco, b, 'guardar', 60)).toBe('sem_ouro');
-    expect(moverOuro(f.banco, b, 'guardar', 30)).toBeNull();
+    const teto = BALANCE_PADRAO.economia.ouroMax;
+    expect(moverOuro(f.banco, b, 'guardar', 60, teto)).toBe('sem_ouro');
+    expect(moverOuro(f.banco, b, 'guardar', 30, teto)).toBeNull();
     expect([b.ouro, f.banco.ouro]).toEqual([20, 30]);
-    expect(moverOuro(f.banco, b, 'tirar', 30)).toBeNull();
+    expect(moverOuro(f.banco, b, 'tirar', 30, teto)).toBeNull();
     expect([b.ouro, f.banco.ouro]).toEqual([50, 0]);
   });
 });
