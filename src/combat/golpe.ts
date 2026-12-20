@@ -197,8 +197,8 @@ export function aplicarImpacto(
   // A defesa, colisão e rolagem são por parcela. Marcas, passivas e estados são
   // por lançamento e vítima. Não gastar o benefício em um tiro perdido.
   const entrega = hab.entrega;
-  const parcelada = !!hab.papel && !hab.fenomeno && !!entrega &&
-    (entrega.cadencia !== 'golpe' || entrega.corpo === 'graos' || entrega.circulos > 1 || entrega.trajetoria === 'convergente');
+  const parcelada = hab.id === 'telecinese_arremesso' || (!!hab.papel && !hab.fenomeno && !!entrega &&
+    (entrega.cadencia !== 'golpe' || entrega.corpo === 'graos' || entrega.circulos > 1 || entrega.trajetoria === 'convergente'));
   const repetida = parcelada && alvo.parcelasRecebidas?.includes(impacto.acaoId);
   const sinergias = !repetida && hab.formulaDano !== null && ponta ? sinergiasAtivas(alvo, ponta, ctx.conteudo.interacoes.sinergias, tick) : [];
   const piso = Math.max(0, ...sinergias.map((s) => s.d20Minimo));

@@ -1,8 +1,9 @@
+import { hash01 } from '../combat/entrega/rota';
 import { porteDaLanca, raioDoCerco, REUNIR_MS, voos, type Telecinese, type Voo } from '../combat/telecinese';
 import { DURACAO_DESTRUICAO } from '../world/reconstrucao';
 import { materialDaPeca, pecaDaPilha, type Peca } from './pecas-de-cenario';
 
-export interface PecaEmVoo extends Peca {
+export interface PecaEmVoo extends Peca, Pick<Voo, 'desvio'> {
   indice: number;
   carga: number;
   disparada: boolean;
@@ -14,6 +15,7 @@ const suave = (q: number) => {
 };
 const misturar = (a: number, b: number, t: number) => a + (b - a) * t;
 const TAU = Math.PI * 2;
+const LIMITE_VISUAL = 32;
 
 function anel(t: Telecinese, n: number): Voo[] {
   const r = raioDoCerco(t.quantidade);
@@ -24,49 +26,48 @@ function anel(t: Telecinese, n: number): Voo[] {
   });
 }
 
-/** A formação termina na própria trajetória de combate. A fila se fecha peça a peça,
- * sem adiantar a colisão de um tiro que ainda está suspenso. */
-function organizar(t: Telecinese, v: Voo, i: number, n: number, ms: number, reduzido: boolean, p: PecaEmVoo): void {
+/** A deriva se desfaz na partida de cada peça. Depois só a orientação varia,
+ * enquanto a posição acompanha o voo calculado pelo combate. */
+function suspender(t: Telecinese, v: Voo, n: number, ms: number, reduzido: boolean, p: PecaEmVoo, semente: number): void {
   const falta = v.partida - ms;
-  const espera = suave(falta / 86);
-  const avanco = Math.max(0, -falta);
-  const dx = Math.cos(v.angulo), dy = Math.sin(v.angulo);
-  const linha = i - (n - 1) / 2;
+  const lanca = t.id === 'telecinese_lanca';
+  const espera = suave(falta / (lanca || reduzido ? 86 : 86 + 52 * hash01(semente, 0)));
+  const i = p.indice;
   p.disparada = falta <= 0;
   p.rumo = v.angulo;
   p.x = v.x;
   p.y = v.y;
   p.altura = v.altura;
+  if (v.desvio) p.desvio = v.desvio;
   switch (t.id) {
     case 'telecinese_lanca': {
       const comprimento = 1.2 + porteDaLanca(t.quantidade) * 0.34;
       const intervalo = comprimento / n;
-      const d = linha * intervalo;
-      p.x += d * dx;
-      p.y += d * dy;
+      const d = (i - (n - 1) / 2) * intervalo;
+      p.x += d * Math.cos(v.angulo);
+      p.y += d * Math.sin(v.angulo);
       p.altura += 0.52 * espera;
       p.comprimento = Math.max(1, intervalo / 0.38);
-      p.tamanho *= i === n - 1 ? 1.18 : 0.83 + 0.22 * (i % 2);
+      p.tamanho *= i === n - 1 ? 1.18 : 0.83 + 0.22 * hash01(semente, 1);
       break;
     }
     case 'telecinese_rajada':
     case 'telecinese_trinca':
     case 'telecinese_leque': {
-      // Um arco visível acima dos ombros, inclusive ao mirar na diagonal da câmera.
-      const abertura = linha * (n === 3 ? 0.57 : 0.45) * espera;
+      // Distribui os tiros pelos dois ombros sem varrer a tela sempre da esquerda para a direita.
+      const coluna = (2 * i + t.acaoId) % n - (n - 1) / 2;
+      const abertura = coluna * (n === 3 ? 0.62 : 0.49) * espera;
       p.x += abertura;
       p.y -= abertura;
-      p.altura += (1.36 - 0.17 * linha ** 2) * espera;
+      p.altura += 1.15 * espera;
       if (t.id === 'telecinese_trinca') p.tamanho *= 1.38;
       break;
     }
     case 'telecinese_arremesso':
-      p.altura += (0.84 + 0.06 * Math.cos(linha * 1.4)) * espera;
-      p.x += linha * 0.095 * espera;
-      p.y -= linha * 0.095 * espera;
+      p.altura += 0.96 * espera;
       break;
-    case 'telecinese_chuva':
-      p.altura += 0.24 * Math.sin(i * 2.4) * espera;
+    case 'telecinese_redemoinho':
+      p.altura += 0.4 * espera;
       break;
     case 'telecinese_prensa':
       p.altura += 0.42 * espera;
@@ -81,16 +82,30 @@ function organizar(t: Telecinese, v: Voo, i: number, n: number, ms: number, redu
       p.rumo += Math.PI / 2;
       break;
   }
-  if (!reduzido && t.id !== 'telecinese_lanca') {
-    p.altura += 0.043 * espera * Math.sin(ms * 0.012 + i);
-    p.giro = avanco * 0.011 + 0.25 * Math.sin(i + ms * 0.009);
+  if (reduzido) return;
+  // A lança se alinha enquanto a ponta se forma e depois avança como uma peça só.
+  const solta = lanca ? suave((REUNIR_MS - ms) / 190) : 1;
+  const fase = TAU * hash01(semente, 2);
+  if (espera > 0) {
+    const a = fase + ms * (hash01(semente, 3) - 0.5) * 0.013;
+    const massa = t.id === 'telecinese_arremesso';
+    // Espalha pelo disco inteiro e abre espaço quando há muitas peças suspensas.
+    const raio = massa ? 0.78 + 0.2 * Math.sqrt(n) : 0.26;
+    const d = (0.12 + Math.sqrt(hash01(semente, 4)) * raio) * espera * solta;
+    p.x += d * Math.cos(a);
+    p.y += d * Math.sin(a);
+    p.altura += espera * solta * ((hash01(semente, 5) - 0.5) * (massa ? 1.36 : 0.86) + 0.12 * Math.sin(fase + ms * 0.012));
   }
+  const sentido = hash01(semente, 6) < 0.5 ? -1 : 1;
+  const velocidade = 0.007 + 0.013 * hash01(semente, 7);
+  const tempo = ms * 0.34 + Math.max(0, -falta) * 0.66;
+  p.giro = solta * (fase - Math.PI + sentido * tempo * velocidade);
 }
 
 /** Uma amostra contínua por quadro, inclusive entre dois ticks. O limite visual é
  * independente da quantidade consumida e do número de trajetórias de colisão. */
 export function coreografia(t: Telecinese, ms: number, reduzido: boolean): PecaEmVoo[] {
-  const n = Math.min(32, t.quantidade);
+  const n = Math.min(LIMITE_VISUAL, t.quantidade);
   if (!n) return [];
   const cerco = t.id === 'telecinese_cerco';
   const caminhos = cerco ? anel(t, n) : voos(t, ms, true);
@@ -108,38 +123,45 @@ export function coreografia(t: Telecinese, ms: number, reduzido: boolean): PecaE
   // A prensa pode dividir duas peças em seis. Em ataques densos, peças excedentes
   // viajam agrupadas na mesma trajetória, sem trocar de lugar quando outra cai.
   const dividir = t.id === 'telecinese_prensa';
-  const salva = t.id === 'telecinese_trinca' || t.id === 'telecinese_rajada';
-  const trilhas = salva ? n : t.id === 'telecinese_chuva' ? Math.min(16, n) : caminhos.length;
+  const trilhas = dividir || t.id === 'telecinese_lanca' ? caminhos.length
+    : t.id === 'telecinese_chuva' ? Math.min(16, n)
+    : t.id === 'telecinese_redemoinho' ? Math.min(12, n) : n;
   const porIndice = new Map(caminhos.map(v => [v.indice, v]));
   for (let i = 0; i < Math.max(n, caminhos.length); i++) {
     const indice = i % trilhas;
     const v = porIndice.get(indice);
     if (!v) continue;
     const de = origens[i % n] ?? pecaDaPilha(t, i, materialDaPeca('pedra', undefined));
-    const atraso = (i % 5) * 9;
-    const tempo = ms - atraso;
-    const subir = reduzido ? 1 : suave(tempo / 107);
-    const reunir = reduzido ? 1 : suave((tempo - 62) / (REUNIR_MS - 246));
+    // O mesmo sorteio por peça ao desenhar o quadro e ao buscar o ponto anterior do rastro.
+    const semente = (t.inicio + 31 * t.acaoId) * LIMITE_VISUAL + i;
+    const tempo = ms - 86 * hash01(semente, 8);
+    const subir = reduzido ? 1 : suave(tempo / (86 + 58 * hash01(semente, 9)));
+    const reunir = reduzido ? 1 : suave((tempo - 44) / (208 + 62 * hash01(semente, 10)));
     const p: PecaEmVoo = { ...de, giro: 0, tamanho: de.tamanho * 1.19, indice: i, carga: subir, disparada: false };
-    organizar(t, v, i, n, ms, reduzido, p);
+    suspender(t, v, n, ms, reduzido, p, semente);
     if (dividir && i >= n) p.tamanho *= reunir;
     if (i >= trilhas && t.id !== 'telecinese_lanca') {
-      p.x += Math.cos(i * 2.4) * 0.19;
-      p.y += Math.sin(i * 2.4) * 0.19;
-      p.altura += 0.19 * (1 + i % 2);
+      const a = TAU * hash01(semente, 11);
+      p.x += Math.cos(a) * 0.19;
+      p.y += Math.sin(a) * 0.19;
+      p.altura += 0.11 + 0.28 * hash01(semente, 12);
       p.tamanho *= 0.74;
     }
     if (reunir < 1) {
-      const lado = (i % 2 ? 1 : -1) * Math.sin(reunir * Math.PI) * 0.14;
+      const arco = Math.sin(reunir * Math.PI);
+      const lado = (hash01(semente, 13) - 0.5) * arco * 0.48;
       const alvoX = p.x;
       p.x = misturar(de.x, alvoX, reunir) - (p.y - de.y) * lado;
       p.y = misturar(de.y, p.y, reunir) + (alvoX - de.x) * lado;
-      p.altura = misturar(de.altura + subir * (0.64 + i % 3 * 0.12), p.altura, reunir) + Math.sin(reunir * Math.PI) * 0.58;
+      const salto = subir * (0.41 + 0.63 * hash01(semente, 14));
+      p.altura = misturar(de.altura + salto, p.altura, reunir) + arco * (0.22 + 0.81 * hash01(semente, 15));
       const delta = p.rumo - de.rumo;
       p.rumo = de.rumo + Math.atan2(Math.sin(delta), Math.cos(delta)) * reunir;
-      p.giro = misturar(de.giro, p.giro, reunir) + TAU * (subir * 0.18 + reunir * 0.82);
+      p.giro = misturar(de.giro, p.giro, subir);
       if (i < n) p.tamanho = misturar(de.tamanho, p.tamanho, subir);
     }
+    // A rotação em torno do eixo longo é quase invisível no Pixi. Incline a peça também no plano.
+    if (!reduzido) p.rumo += 0.72 * subir * Math.sin(p.giro);
     if (p.tamanho > 0.01) pecas.push(p);
   }
   return pecas;

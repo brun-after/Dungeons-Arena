@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
+import { aplicarPatch, GeradorDePatches } from '../../src/arena/patches';
 import { iniciarAcao, processarAcoes } from '../../src/combat/acao';
+import { forcaDoArremesso } from '../../src/combat/arremesso-em-massa';
 import { tiroLivre } from '../../src/combat/linha-de-tiro';
 import { quebrarEm } from '../../src/combat/quebraveis';
 import { moldarTerra } from '../../src/combat/relevo-temporario';
 import { muralhaEm } from '../../src/combat/tatica';
 import { porteDaLanca, processarTelecineses, raioDoCerco, REUNIR_MS, voos, type Telecinese } from '../../src/combat/telecinese';
 import { TELECINESE } from '../../src/combat/telecinese-catalogo';
-import { criarEstado } from '../../src/core/estado';
+import { clonarEstado, criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { coreografia } from '../../src/render/coreografia-telecinese';
 import { materialDaPeca, pecaDaPilha } from '../../src/render/pecas-de-cenario';
 import { ticksDe } from '../../src/core/tempo';
+import { clonarEntidade } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
 import { processarObjetosDoMundo } from '../../src/mundo/objetos-mundo';
 import { novoObjeto } from '../../src/world/objeto-novo';
@@ -156,6 +159,118 @@ describe('telecinese', () => {
       expect(acertos).toHaveLength(forte ? 3 : 5);
       expect(Math.abs((acertos[1] ?? 0) - (acertos[0] ?? 0) - ticksDe(forte ? 420 : 125))).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+function arremessar(quantidade: number) {
+  const sala = montar('telecinese_arremesso');
+  const { estado, ctx, usar, objeto, eventos } = sala;
+  const pilha = objeto(7);
+  pilha.abertoTick = 1;
+  pilha.destrocos = quantidade;
+  expect(usar()).toBe(true);
+  estado.tick++;
+  processarAcoes(estado, ctx, eventos);
+  const t = estado.telecineses?.[0];
+  if (!t) throw new Error('Arremesso não iniciado');
+  return { ...sala, t, pilha };
+}
+
+describe('Arremesso em Massa', () => {
+  it('reserva uma peça por trajetória, sem consumir sobras nem alinhar as saídas', () => {
+    const { t, pilha } = arremessar(26);
+    expect(pilha.destrocos).toBe(5);
+    const ms = REUNIR_MS + 200;
+    const lista = voos(t, ms);
+    expect(lista).toHaveLength(21);
+    expect(new Set(lista.map(p => p.partida)).size).toBeGreaterThan(10);
+    expect(new Set(lista.map(p => p.angulo)).size).toBeGreaterThan(10);
+    expect(Math.max(...lista.map(p => p.x)) - Math.min(...lista.map(p => p.x))).toBeGreaterThan(1);
+    expect(voos(t, ms)).toEqual(lista);
+    expect(voos({ ...t, acaoId: t.acaoId + 1 }, ms)).not.toEqual(lista);
+  });
+
+  it('soma apenas os contatos por vítima e limita os golpes diretos e os desviados', () => {
+    const { ctx, t, avancar, alvo } = arremessar(21);
+    const regra = ctx.balance.arremesso;
+    expect([0, 1, 2, 3, 4, 5, 21].map(n => forcaDoArremesso(regra, n, 0))).toEqual([0, 0.6, 0.75, 0.9, 1.05, 1.2, 1.2]);
+    expect(forcaDoArremesso(regra, 0, 1)).toBe(0.3);
+    expect(forcaDoArremesso(regra, 0, 21)).toBe(0.6);
+    expect(forcaDoArremesso(regra, 2, 2)).toBe(0.9);
+    expect(forcaDoArremesso(regra, 5, 2)).toBe(1.2);
+    const golpes = avancar();
+    const contatos = t.choques?.filter(c => c.alvoId === alvo.id) ?? [];
+    expect(contatos.length).toBeGreaterThan(5);
+    expect(new Set(contatos.map(c => c.indice)).size).toBe(contatos.length);
+    expect(golpes.length).toBeGreaterThan(1);
+    expect(golpes.length).toBeLessThanOrEqual(5);
+    expect(alvo.parcelasRecebidas).toEqual([t.acaoId]);
+  });
+
+  it('uma peça que erra não aumenta o primeiro golpe nem permite perfurar o inimigo', () => {
+    const uma = arremessar(1);
+    const muitas = arremessar(21);
+    const atras = { ...clonarEntidade(uma.alvo), id: 'atras', x: 6, px: 6 };
+    uma.estado.entidades.push(atras);
+    expect(uma.avancar()).toHaveLength(1);
+    muitas.avancar();
+    const primeiro = (s: typeof uma) => s.eventos.find(e => e.t === 'impacto' && e.alvoId === s.alvo.id);
+    expect(primeiro(muitas)).toEqual(primeiro(uma));
+    expect(atras.hp).toBe(9999);
+    expect(uma.t.choques).toHaveLength(1);
+  });
+
+  it('desvia para o lado do contato e atinge um segundo alvo uma única vez, inclusive na réplica', () => {
+    const { ctx, estado, eventos, t, alvo, outro } = arremessar(21);
+    const vizinho = { ...clonarEntidade(alvo), id: 'vizinho', y: 6, py: 6 };
+    estado.entidades.push(vizinho);
+    const gerador = new GeradorDePatches();
+    const base = clonarEstado(estado);
+    gerador.gerar(base);
+    for (let i = 0; i < ticksDe(900); i++) {
+      estado.tick++;
+      processarTelecineses(estado, ctx, eventos);
+    }
+    const replica = aplicarPatch(base, gerador.gerar(clonarEstado(estado)));
+    const copia = clonarEstado(estado);
+    const salvo = copia.telecineses?.[0];
+    expect(salvo?.choques?.length).toBeGreaterThan(0);
+    expect(salvo?.choques?.[0]).not.toBe(t.choques?.[0]);
+    expect(replica.telecineses).toEqual(estado.telecineses);
+    for (let i = 0; i < ticksDe(900); i++) {
+      estado.tick++;
+      processarTelecineses(estado, ctx, eventos);
+    }
+    const c = t.choques?.find(c => c.alvoId === alvo.id && c.segundoId === vizinho.id);
+    if (!c?.fimMs || !salvo) throw new Error('Faltou o segundo contato');
+    expect(c.lateral).toBeGreaterThan(0);
+    const naBatida = voos(t, c.ms).find(p => p.indice === c.indice);
+    const ms = (c.ms + c.fimMs) / 2;
+    const depois = voos(t, ms).find(p => p.indice === c.indice);
+    if (!naBatida || !depois) throw new Error('A peça desapareceu no ricochete');
+    expect(depois.desvio).toEqual({ x: naBatida.x, y: naBatida.y, altura: naBatida.altura, ms: c.ms });
+    expect(depois.y).toBeGreaterThan(naBatida.y);
+    expect(coreografia(t, ms, false).find(p => p.indice === c.indice)).toMatchObject({ x: depois.x, y: depois.y, altura: depois.altura });
+    expect(voos(t, c.fimMs).some(p => p.indice === c.indice)).toBe(false);
+    expect(salvo.choques?.find(p => p.indice === c.indice)?.fimMs).toBeUndefined();
+    expect(vizinho.hp).toBeLessThan(9999);
+    expect(t.choques?.some(p => p.alvoId === outro.id || p.segundoId === outro.id)).toBe(false);
+    expect(estado.telecineses).toBeUndefined();
+  });
+
+  it('interrompe a trajetória na parede antes do alvo', () => {
+    const { estado, ctx, t, alvo, eventos } = arremessar(1);
+    const mapa = SALA_ABERTA.slice();
+    mapa[4] = '#...#......#';
+    const fechado = { ...ctx, fase: faseDeTexto(mapa) };
+    for (let i = 0; i < ticksDe(1500); i++) {
+      estado.tick++;
+      processarTelecineses(estado, fechado, eventos);
+    }
+    expect(t.choques).toHaveLength(1);
+    expect(t.choques?.[0]?.alvoId).toBeUndefined();
+    expect(alvo.hp).toBe(9999);
+    expect(estado.telecineses).toBeUndefined();
   });
 });
 

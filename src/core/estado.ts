@@ -429,6 +429,7 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
     ...(estado.telecineses && { telecineses: estado.telecineses.map(t => ({
       ...t, mira: { ...t.mira }, atingidos: [...t.atingidos], fonte: { ...t.fonte }, origens: t.origens.map(o => ({ ...o })),
+      ...(t.choques && { choques: t.choques.map(c => ({ ...c })) }),
     })) }),
     ...(estado.camposTaticos ? { camposTaticos: estado.camposTaticos.map((c) => ({ ...c, ...(c.doses && { doses: { ...c.doses } }), efeito: copiaEfeito(c.efeito) })) } : {}),
     versao: estado.versao,
