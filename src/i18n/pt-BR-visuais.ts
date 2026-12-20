@@ -33,7 +33,7 @@ export const textosVisuais = {
   'visual.cone_eletrico': 'O cone elétrico: vários relâmpagos curtos em leque.',
   'visual.mergulho_do_trovao': 'Mergulho do trovão: o golpe cai como um raio — relâmpago do céu, estrondo e anel elétrico.',
   'visual.lanca_de_gelo': 'Lança de gelo: a estaca cristalina voa, estilhaça no alvo e deixa geada.',
-  'visual.nova_glacial': 'Nova glacial: a onda de geada que corre pelo chão e cristais brotando em volta.',
+  'visual.nova_glacial': 'Uma onda de geada cobre o chão. Os cristais assinalam a área inicial do Círculo rúnico.',
   'visual.chao_congelado': 'O chão congelado (Zero absoluto): placas de gelo cobrem o chão, cristais e névoa fria.',
   'visual.cometa_de_gelo': 'O cometa de gelo: a rocha de gelo cai em diagonal com cauda de neve e explode em cristais.',
   'visual.estilhaco_de_gelo': 'Estilhaço de gelo (o projétil de gelo): o cristal que gira no voo e quebra.',

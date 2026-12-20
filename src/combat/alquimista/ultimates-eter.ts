@@ -130,7 +130,6 @@ export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
     const e = inimigo(q,id);
     return e && distancia(e,u)<=u.raio && visivel(q,u,e) ? [e] : [];
   });
-  const massa = u.detritos + u.tiros;
   if (u.tipo === 'supernova' && primeiro) {
     for (const e of dentro) {
       const lado = (e.y-u.y)*u.rumo.x - (e.x-u.x)*u.rumo.y;
@@ -152,15 +151,18 @@ export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
     }
     return;
   }
-  if (u.tipo === 'eclipse') {
-    const aquecidos = proximos(q,u,u.raio+3).filter(e=>calor(q,e)>0 && e.id !== u.alvo).slice(0,4);
-    for (const e of aquecidos) fio(q,u,e,etapa);
-  }
+  // O capturado recebe o colapso com a massa acumulada mesmo se estiver sobre um fio.
+  // Os fios só atingem os demais. O deslocamento vem por último para preservar a geometria.
+  const aquecidos = u.tipo === 'eclipse'
+    ? proximos(q,u,u.raio+3).filter(e=>calor(q,e)>0 && e.id !== u.alvo).slice(0,4).map(ponto)
+    : undefined;
+  const bonusPct = Math.min(28, 2 * (u.detritos + u.tiros));
+  for (const e of dentro) atingir(q,e,etapa,bonusPct);
+  if (aquecidos) for (const e of aquecidos) fio(q,u,e,etapa);
   if (u.tipo === 'orbita') for (const ponta of u.pontos) fio(q,u,ponta,etapa);
   if (u.tipo === 'errante') fio(q,u,projetar(u,u.dir,0,u.raio),etapa,1.4);
   if (u.tipo === 'disco') fio(q,u,projetar(u,u.rumo,u.raio+2),etapa,1.3);
   for (const e of dentro) {
-    atingir(q,e,etapa,massa);
     if (u.tipo === 'disco') mover(q,e,projetar(e,u.rumo,1),4);
     if (u.tipo === 'supernova') mover(q,e,projetar(e,u.rumo,1),3);
     if (u.tipo === 'errante') mover(q,e,projetar(e,u.dir,0,1),2);

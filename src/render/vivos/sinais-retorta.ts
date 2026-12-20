@@ -70,14 +70,9 @@ export class SinaisDaRetorta {
     this.lateral.setFromMatrixColumn(camera.matrixWorld, 0).transformDirection(this.local);
     this.frente.setFromMatrixColumn(camera.matrixWorld, 2).transformDirection(this.local);
     const preparo = t.uso ?? r?.preparo;
-    if (preparo && !t.uso?.beber) this.carregar(preparo);
-    if (t.ultimate) this.conjurar(t.ultimate);
     if (bebida) this.beber(bebida, idade, levantar);
-    for (const mutacao of r?.mutacoes ?? []) {
-      if (mutacao.ateTick <= t.tick) continue;
-      this.mutar(mutacao.a, 0, mutacao);
-      if (mutacao.b) this.mutar(mutacao.b, Math.PI, mutacao);
-    }
+    else if (preparo) this.carregar(preparo);
+    if (t.ultimate) this.conjurar(t.ultimate);
     if (banho && banho.ateTick > t.tick && banho.cargas > 0) {
       if (banho.ateTick !== this.ultimoBanho || banho.cargas !== this.cargas) {
         this.revestidoDesde = t.agoraMs;
@@ -87,116 +82,172 @@ export class SinaisDaRetorta {
       this.revestir(banho, t.agoraMs - this.revestidoDesde);
     }
     if (r && (r.pressao >= 31 || (r.rupturaAte ?? 0) > t.tick)) this.alivio(r.pressao, (r.rupturaAte ?? 0) > t.tick);
+    for (const mutacao of r?.mutacoes ?? []) {
+      if (mutacao.ateTick <= t.tick) continue;
+      this.mutar(mutacao.a, 0, mutacao);
+      if (mutacao.b) this.mutar(mutacao.b, Math.PI, mutacao);
+    }
     m.enviar();
+  }
+
+  // Dois vetores de trabalho, segmentos que se sobrepõem e um pulso que
+  // percorre a curva. As extremidades continuam presas aos ossos da pose.
+  private filete(de: Vector3, ate: Vector3, cor: number, inicio: number, raio: number, arco: number, n: number) {
+    const m = this.materia;
+    const passo = fase(this.tempo*1.4 + inicio/TAU);
+    const anterior = this.a.copy(de);
+    for (let j = 1; j <= n; ++j) {
+      const t = j/n, envoltoria = Math.sin(t*Math.PI);
+      const ang = inicio + t*TAU + this.tempo*3.4;
+      const v = this.b.lerpVectors(de, ate, t);
+      v.x += arco*envoltoria*Math.cos(ang);
+      v.z += arco*envoltoria*Math.sin(ang);
+      v.y += arco*envoltoria*0.51;
+      const pulso = Math.max(0, 1 - Math.abs(t-passo)*n*0.61);
+      const espessura = raio*(0.47 + envoltoria*0.56 + pulso*0.64);
+      m.haste(m.luz, cor, anterior, v, espessura, 1.44);
+      anterior.copy(v);
+    }
   }
 
   private conjurar(u: NonNullable<InstanteDaRetorta['ultimate']>) {
     const m = this.materia, g = this.gesto, k = suave(u.progresso);
-    const foco = this.c.copy(g.boca).addScaledVector(this.frente, 0.17);
-    foco.y += 0.24 + 0.17*k;
-    // Dois filetes saem de mãos distintas, se enroscam e se fundem no alto.
-    for (let lado = 0; lado < 2; ++lado) {
-      const tinta = TINTA[lado ? u.a : u.b];
-      const mao = lado ? g.direita : g.esquerda;
-      const n = this.reduzido ? 3 : 8;
-      for (let i = 0; i <= n; ++i) {
-        const t = i === n ? 1 : fase(i/n + this.tempo*0.8);
-        const ponto = this.a.lerpVectors(mao, foco, t);
-        const ang = lado * Math.PI + t * TAU + this.tempo*4;
-        const r = Math.sin(t*Math.PI)*0.22 + t*(0.104 - 0.066*k);
-        ponto.x += Math.cos(ang)*r;
-        ponto.z += Math.sin(ang)*r;
-        const raio = i === n ? 0.082 + 0.049*k : 0.022 + t*0.021;
-        m.volume(m.luz, tinta, ponto.x, ponto.y, ponto.z, raio);
-        if (i === n) m.volume(m.vapor, tinta, ponto.x, ponto.y, ponto.z, raio*1.8);
-      }
+    const foco = this.c.copy(g.boca).addScaledVector(this.frente, 0.16);
+    foco.y += 0.21 + 0.18*k;
+    // As mechas se fecham sobre um par de lascas de vidro em suspensão.
+    for (let i = 0; i < 2; ++i) {
+      const tinta = TINTA[i ? u.a : u.b];
+      const mao = i ? g.direita : g.esquerda;
+      const f = i*Math.PI, ang = f + this.tempo*3.7;
+      const ponta = this.d.copy(foco);
+      ponta.x += Math.cos(ang)*(0.113-0.089*k);
+      ponta.z += Math.sin(ang)*(0.113-0.089*k);
+      this.filete(mao, ponta, tinta, f, 0.016+0.01*k, 0.23-0.07*k, this.reduzido ? 4 : 10);
+      const base = this.a.copy(ponta);
+      base.y -= 0.074;
+      base.x += 0.034*Math.cos(ang);
+      const topo = this.b.copy(ponta);
+      topo.y += 0.12 + k*0.05;
+      m.haste(m.metal, tinta, base, topo, 0.062);
+      m.volume(m.vapor, tinta, ponta.x,ponta.y,ponta.z, 0.14+k*0.056, 0.24);
     }
   }
 
   private carregar(p: Preparo) {
     const m = this.materia, g = this.gesto;
-    // A carga sobe da válvula da Retorta pelo braço e se acumula no bocal.
     const lado = this.a.subVectors(g.direita, g.peito).dot(this.lateral) < 0 ? -1 : 1;
-    const palma = this.b.copy(g.direita).addScaledVector(this.frente, 0.09);
-    const centro = this.c.copy(palma).addScaledVector(this.lateral, lado * 0.13);
-    centro.y += 0.145 + 0.024 * Math.sin(this.tempo * 4);
-    const oculto = this.a.subVectors(centro, g.peito).dot(this.lateral) * lado;
-    if (oculto < 0.29) centro.addScaledVector(this.lateral, lado * (0.29 - oculto));
-    m.haste(m.luz, TINTA[p.a], palma, centro, 0.024);
-    const raio = p.b ? 0.142 : 0.118;
-    m.volume(m.metal, 0x4b3026, centro.x, centro.y, centro.z, raio * 1.28, raio * 1.34);
-    const gargalo = this.d.copy(centro);
-    gargalo.y += 0.19;
-    m.haste(m.luz, 0xffd07a, centro, gargalo, 0.042);
-    m.volume(m.metal, 0xb66b33, gargalo.x, gargalo.y, gargalo.z, 0.063, 0.043);
+    const centro = this.c.copy(g.direita).addScaledVector(this.frente, 0.091).addScaledVector(this.lateral, lado*0.087);
+    centro.y += 0.092 + 0.009*Math.sin(this.tempo*3);
+    const visivel = this.a.subVectors(centro, g.peito).dot(this.lateral)*lado;
+    if (visivel < 0.26) centro.addScaledVector(this.lateral, lado*(0.26-visivel));
+    const gargalo = this.d.copy(centro).addScaledVector(this.lateral, lado*0.044);
+    gargalo.y += p.b ? 0.188 : 0.163;
+    m.frasco().segurar(p, centro, gargalo, p.b ? 0.127 : 0.111);
+    const origem = g.antebraco(false);
     for (let i = 0; i < (p.b ? 2 : 1); i++) {
-      const color = TINTA[i && p.b ? p.b : p.a];
-      const nucleo = this.d.copy(centro).addScaledVector(this.frente, 0.046);
-      if (p.b) nucleo.addScaledVector(this.lateral, (i ? 1 : -1) * 0.06);
-      m.volume(m.luz, color, nucleo.x, nucleo.y, nucleo.z, p.b ? 0.089 : 0.118, 0.11);
-      m.volume(m.vapor, color, nucleo.x, nucleo.y, nucleo.z, 0.18);
-      if (this.reduzido) continue;
-      for (let k = 0; k < 4; k++) {
-        const u = fase(this.tempo * 1.3 + k / 4 + i * 0.115);
-        this.a.lerpVectors(g.peito, nucleo, u).addScaledVector(this.lateral, lado * 0.115 * Math.sin(Math.PI * u));
-        this.a.y += (i ? 0.07 : -0.07) * Math.sin(Math.PI * u);
-        m.volume(m.luz, color, this.a.x, this.a.y, this.a.z, 0.023);
-      }
+      const tinta = TINTA[i && p.b ? p.b : p.a];
+      this.filete(origem, centro, tinta, i*Math.PI, 0.012, 0.072, this.reduzido ? 2 : 5);
+      const u = fase(this.tempo*1.25 + i*0.54);
+      const pingo = this.a.copy(gargalo).addScaledVector(this.lateral, (i ? 1 : -1)*(0.022 + 0.043*u));
+      pingo.y += 0.026 + u*0.119;
+      if (!this.reduzido) m.volume(m.luz, tinta, pingo.x,pingo.y,pingo.z, 0.017*(1-u), 0.032*(1-u));
+      m.volume(m.vapor, tinta, pingo.x,pingo.y,pingo.z, 0.072, 0.116);
     }
-    this.a.copy(centro).addScaledVector(this.frente, 0.155);
-    m.volume(m.luz, 0xfff8d9, this.a.x, this.a.y + 0.052, this.a.z, 0.029);
   }
 
   private beber(p: Preparo, idade: number, levantar: number) {
     const m = this.materia, g = this.gesto;
     const cor = TINTA[p.a], segunda = TINTA[p.b ?? p.a];
-    const gargalo = this.a.copy(g.esquerda);
-    gargalo.y += 0.148;
+    const gargalo = this.d.copy(g.esquerda);
+    gargalo.y += 0.145;
     gargalo.lerp(g.boca, levantar);
-    m.haste(m.luz, 0xffdc93, g.esquerda, gargalo, 0.032);
-    m.volume(m.luz, cor, g.esquerda.x, g.esquerda.y, g.esquerda.z, 0.09);
-    m.volume(m.vapor, segunda, g.esquerda.x, g.esquerda.y, g.esquerda.z, 0.145);
+    m.frasco().segurar(p, g.esquerda, gargalo, 0.092, suave((idade-240)/220));
     if (idade < 190 || idade > 705) return;
-    // O rastro desce da boca ao peito. A onda sai do peito, sem anel no chão.
-    for (let i = 0; i < 5; i++) {
-      const u = (idade - 190) / 310 - i * 0.105;
-      if (u < 0 || u > 1) continue;
-      const gota = this.b.lerpVectors(g.boca, g.peito, u).addScaledVector(this.frente, 0.12);
-      m.volume(m.luz, i % 2 ? cor : segunda, gota.x, gota.y, gota.z, 0.034, 0.046);
-    }
-    const frente = suave((idade - 305) / 400);
+    const garganta = this.c.copy(g.boca).addScaledVector(this.frente, 0.064);
+    const peito = this.d.copy(g.peito).addScaledVector(this.frente, 0.16);
+    const u = suave((idade-190)/240);
+    const passagem = this.a.lerpVectors(garganta, peito, u);
+    const cauda = this.b.lerpVectors(garganta, peito, suave((idade-300)/235));
+    m.haste(m.luz, cor, passagem, cauda, 0.038);
+    m.volume(m.vapor, segunda, passagem.x, passagem.y, passagem.z, 0.119, 0.145);
+    const frente = suave((idade-294)/411);
     if (this.reduzido || !frente) return;
-    for (let i = 0; i < 12; i++) {
-      const ang = i * TAU / 12;
-      const v = this.c.copy(g.peito).addScaledVector(this.lateral, 0.51 * frente * Math.cos(ang));
-      v.y += 0.32 * frente * Math.sin(ang);
-      v.z += 0.15 * Math.sin(ang * 3);
-      m.volume(m.luz, i % 2 ? cor : segunda, v.x, v.y, v.z, 0.045 * (1 - frente));
+    // A dose se ramifica através do peitoral até as duas mãos.
+    for (let i = 0; i < 2; i++) {
+      const destino = this.c.lerpVectors(peito, i ? g.direita : g.esquerda, frente);
+      destino.y += Math.sin(frente*Math.PI)*0.081;
+      this.filete(peito, destino, i ? segunda : cor, i*Math.PI, 0.027*(1-frente), 0.053, 5);
     }
   }
 
   private mutar(f: Formula, faseInicial: number, dose: Dose) {
-    const m = this.materia, c = this.gesto.peito, cor = TINTA[f];
-    const n = this.reduzido ? 3 : 5;
-    for (let i = 0; i < n; i++) {
-      const u = fase(this.tempo * 0.88 + i / n);
-      const ang = faseInicial + i * TAU / n + this.tempo * (f === 'eter' ? -2.6 : 1.7);
-      const x = Math.cos(ang), z = Math.sin(ang);
-      if (f === 'cristal' || f === 'eter') {
-        const r = f === 'cristal' ? 0.255 : 0.34;
-        const alto = c.y - 0.077 + 0.118 * Math.sin(ang * 2);
-        const pedra = f === 'eter' && (dose.armadura ?? 0) > i;
-        m.volume(m.metal, pedra ? 0x906450 : cor, c.x + x*r, alto, c.z + z*r, 0.055, f === 'cristal' ? 0.13 : 0.062);
-        m.volume(m.luz, cor, c.x + x*r, alto + (f === 'cristal' ? 0.096 : 0.045), c.z + z*r, 0.027);
+    const m = this.materia, g = this.gesto, c = g.peito, cor = TINTA[f];
+    if (f === 'eter') {
+      // O vórtice carrega os fragmentos capturados, cada um em sua órbita.
+      const n = Math.max(this.reduzido ? 2 : 3, Math.min(6, dose.armadura ?? 0));
+      for (let i = 0; i < n; ++i) {
+        const a = faseInicial + TAU*i/n - this.tempo*2.26;
+        const de = this.c.set(c.x + 0.31*Math.cos(a), c.y-0.089+0.13*Math.sin(2*a), c.z + 0.31*Math.sin(a));
+        const ate = this.d.set(c.x + 0.32*Math.cos(a+0.6), c.y-0.085+0.13*Math.sin(2*a+1.2), c.z + 0.32*Math.sin(a+0.6));
+        m.haste(m.luz, cor, de, ate, 0.034, 1.25);
+        m.haste(m.vapor, cor, de, ate, 0.094, 1.93);
+        if (i < (dose.armadura ?? 0)) m.haste(m.metal, 0x937451, de, this.a.lerpVectors(de,ate,0.54), 0.064);
+      }
+      return;
+    }
+    for (let i = 0; i < 2; i++) {
+      const lado = i ? 1 : -1;
+      const u = fase(this.tempo*0.93 + i*0.52 + faseInicial);
+      const arco = Math.sin(u*Math.PI);
+      if (f === 'cristal') {
+        for (let j = 0; j < (this.reduzido ? 2 : 3); j++) {
+          const de = this.a.set(c.x+lado*0.15, c.y+0.026-j*0.055, c.z-0.048+j*0.062);
+          const ate = this.b.copy(de);
+          ate.x += lado*(0.124 + j*0.021);
+          ate.y += 0.216 - j*0.066;
+          m.haste(m.metal, cor, de, ate, 0.088 - j*0.011);
+        }
+      } else if (f === 'resina') {
+        const braco = g.antebraco(!!i);
+        const mao = i ? g.esquerda : g.direita;
+        const de = this.c.lerpVectors(braco, mao, 0.26+u*0.66);
+        const ate = this.d.copy(de);
+        ate.y -= 0.039 + 0.15*arco*arco;
+        m.haste(m.luz, cor, mao, braco, 0.082, 1.09);
+        m.haste(m.luz, cor, ate, de, 0.028*arco);
       } else if (f === 'mercurio' || f === 'oleo') {
-        const y = f === 'oleo' ? 0.08 + 0.13 * u : 0.35 + 0.14 * Math.sin(2*ang);
-        m.volume(m.luz, cor, c.x + x*0.28, y, c.z + z*0.28, 0.047, f === 'oleo' ? 0.021 : 0.047);
+        const pe = g.pe(!!i);
+        const de = this.c.copy(pe), ate = this.d.copy(pe);
+        de.x += lado*0.047;
+        if (f === 'oleo') {
+          // O verniz se alonga atrás da bota conforme ela se ergue.
+          ate.z -= 0.29 + 0.11*arco;
+          ate.y = 0.046;
+          m.haste(m.luz, cor, de, ate, 0.056);
+          m.haste(m.vapor, cor, de, ate, 0.097, 1.47);
+        } else {
+          ate.x += lado*0.042;
+          ate.y += 0.28 + 0.11*arco;
+          this.filete(de, ate, cor, lado*Math.PI/2, 0.027, 0.089, this.reduzido ? 2 : 4);
+        }
+      } else if (f === 'fulminato') {
+        const mao = i ? g.esquerda : g.direita;
+        const de = this.c.copy(g.antebraco(!!i));
+        de.x += 0.083*lado;
+        this.filete(de, mao, cor, faseInicial + i*Math.PI, 0.019, 0.087, this.reduzido ? 2 : 4);
+        const faisca = this.a.copy(mao);
+        faisca.y += 0.056 + 0.19*u;
+        faisca.x += lado*0.13*u;
+        m.haste(m.luz, 0xf3c588, this.b.lerpVectors(mao,faisca,0.7), faisca, 0.014*(1-u));
       } else {
-        const cai = f === 'resina';
-        const y = c.y + (cai ? 0.12 - u * 0.57 : u * 0.54 - 0.16);
-        const r = 0.23 + 0.05 * Math.sin(ang * 3);
-        m.volume(m.luz, cor, c.x + x*r, y, c.z + z*r, 0.036, cai ? 0.058 : 0.077 * (1-u));
-        if (!cai && !this.reduzido) m.volume(m.vapor, cor, c.x + x*r, y, c.z + z*r, 0.086 * (1-u));
+        const de = this.c.copy(c), ate = this.d.copy(c);
+        de.x += 0.167*lado;
+        de.y -= 0.14;
+        ate.x += lado*(0.24 + 0.071*arco);
+        ate.y += 0.23 + 0.19*u;
+        m.haste(m.vapor, cor, de, ate, 0.137, 1.29);
+        m.haste(m.luz, cor, de, this.a.lerpVectors(de,ate,0.32+0.18*arco), 0.039);
+        if (!this.reduzido) m.haste(m.vapor, 0xb3592d, c, ate, 0.088, 1.44);
       }
     }
   }
@@ -205,40 +256,42 @@ export class SinaisDaRetorta {
     const m = this.materia, g = this.gesto;
     const cor = TINTA[dose.a], outra = TINTA[dose.b ?? dose.a];
     const pulso = this.reduzido ? 0 : 1 - suave(idade / 410);
-    m.haste(m.vapor, cor, g.direita, g.bico, 0.105 + 0.05*pulso);
-    for (let i = 0; i < Math.min(6, dose.cargas); i++) {
-      const ang = this.tempo * 4 + i * 2.4;
-      const u = (i + 0.5) / Math.min(6, dose.cargas);
-      this.a.lerpVectors(g.direita, g.bico, u).addScaledVector(this.lateral, Math.cos(ang) * 0.056);
-      this.a.y += 0.052 * Math.sin(ang);
-      const tinta = i % 2 ? outra : cor;
-      m.volume(m.luz, tinta, this.a.x, this.a.y, this.a.z, 0.029 + pulso * 0.023);
-      if (!pulso) continue;
-      this.b.copy(this.a).addScaledVector(this.lateral, Math.cos(ang) * 0.29 * pulso);
-      this.b.y += 0.26 * pulso;
-      m.haste(m.luz, tinta, this.b, this.c.lerpVectors(this.b, this.a, 0.24), 0.024);
+    const cargas = Math.min(6, dose.cargas);
+    m.haste(m.vapor, cor, g.direita, g.bico, 0.112 + 0.054*pulso, 1.31);
+    // O verniz cobre a arma e cada carga deixa uma gota correndo pela lâmina.
+    this.filete(g.direita, g.bico, cor, 0, 0.029+0.021*pulso, 0.037, this.reduzido ? 2 : 5);
+    if (dose.b) this.filete(g.direita, g.bico, outra, Math.PI, 0.023, 0.043, this.reduzido ? 2 : 5);
+    for (let i = 0; i < cargas; i++) {
+      const t = (i + 0.34 + 0.21*Math.sin(this.tempo*3+i))/cargas;
+      const ang = t*TAU + this.tempo*2.4;
+      const gota = this.a.lerpVectors(g.direita,g.bico,t).addScaledVector(this.lateral, Math.cos(ang)*0.054);
+      gota.y += Math.sin(ang)*0.047;
+      const cauda = this.b.copy(gota);
+      cauda.y -= 0.074 + 0.043*pulso;
+      m.haste(m.luz, i % 2 ? outra : cor, cauda, gota, 0.027 + pulso*0.014);
     }
-    m.volume(m.luz, outra, g.bico.x, g.bico.y, g.bico.z, 0.05 + pulso * 0.034);
-    m.volume(m.vapor, outra, g.bico.x, g.bico.y, g.bico.z, 0.142);
+    m.volume(m.vapor, outra, g.bico.x, g.bico.y, g.bico.z, 0.131+pulso*0.073, 0.198);
   }
 
   private alivio(pressao: number, ruptura: boolean) {
     const m = this.materia, c = this.gesto.peito;
     const critico = ruptura || pressao >= 86;
-    const cor = critico ? 0xff5724 : pressao >= 61 ? 0xffc441 : 0x88ffe3;
-    const n = this.reduzido ? 1 : critico ? 6 : 3;
-    for (const lado of [-1, 1]) {
-      const valvula = this.a.copy(c).addScaledVector(this.lateral, 0.18 * lado);
-      valvula.z -= 0.11;
-      valvula.y += 0.099;
-      m.volume(m.luz, cor, valvula.x, valvula.y, valvula.z, critico ? 0.04 : 0.026);
-      if (this.reduzido) continue;
+    const cor = critico ? 0xd75f33 : pressao >= 61 ? 0xd4a266 : 0x99b7ae;
+    const n = this.reduzido ? 0 : critico ? 5 : 2;
+    for (let lado = -1; lado <= 1; lado += 2) {
+      const valvula = this.a.copy(c);
+      valvula.x += 0.151*lado;
+      valvula.z -= 0.21;
+      valvula.y += 0.104;
+      m.volume(m.luz, cor, valvula.x, valvula.y, valvula.z, critico ? 0.039 : 0.024);
       for (let i = 0; i < n; i++) {
-        const u = fase(this.tempo * (critico ? 1.9 : 1.05) + i / n + lado * 0.1);
-        const p = this.b.copy(valvula).addScaledVector(this.lateral, lado * u * (ruptura ? 0.45 : 0.13));
-        p.y += (critico ? 0.45 : 0.25) * u;
-        const r = (0.041 + 0.045*u) * Math.sin(Math.PI*u);
-        m.volume(m.vapor, cor, p.x, p.y, p.z, r, r*1.55);
+        const u = fase(this.tempo*(critico ? 1.66 : 0.94) + i/n + lado*0.17);
+        const p = this.b.copy(valvula);
+        p.x += lado*u*(ruptura ? 0.39 : 0.18);
+        p.z += 0.092*Math.sin(7.8*u + this.tempo + lado)*u;
+        p.y += (critico ? 0.43 : 0.23)*u;
+        const r = (0.061 + 0.063*u)*Math.sin(Math.PI*u);
+        m.volume(m.vapor, cor, p.x, p.y, p.z, r, r*1.69);
       }
     }
   }

@@ -1,3 +1,5 @@
+import { potenciaNaDistancia, raioDeRuptura } from '../../src/combat/alquimista/alcance';
+import { beber, processarCorpo } from '../../src/combat/alquimista/corpo';
 import { posicaoTracao } from '../../src/render/vfx/ultimates/retorta-tracao';
 import { deslocar } from '../../src/combat/alquimista/impactos';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +10,7 @@ import { simular } from '../../src/core/simulacao';
 import { ticksDe } from '../../src/core/tempo';
 import { criarJogador, criarInimigo } from '../../src/entities/fabrica';
 import { criarBomba, detonarNoComando, manipular } from '../../src/combat/alquimista/bombas';
-import { deixarResiduo } from '../../src/combat/alquimista/campos';
+import { deixarResiduo, processarCampos } from '../../src/combat/alquimista/campos';
 import { idFormula, type Formula } from '../../src/combat/alquimista/tipos';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
@@ -258,5 +260,102 @@ describe('Origem e direção do arrasto alquímico',()=>{
     expect(deslocar(s,ctx,alvo,j,-2)).toBe(false);
     expect(alvo.tracao).toBeUndefined();
     expect(posicaoTracao(alvo,s.tick)).toBeUndefined();
+  });
+});
+
+describe('Alcance, controle e contato da Retorta',()=>{
+  it('as receitas respeitam a ordem inversa, o raio extra e a queda de potência da borda',()=>{
+    expect(raioDeRuptura({a:'fulminato'})).toBe(2.85);
+    expect(raioDeRuptura({a:'eter',b:'resina'})).toBe(raioDeRuptura({a:'resina',b:'eter'}));
+    expect(raioDeRuptura({a:'resina',ajusteRaio:1})).toBeCloseTo(2.85);
+    expect(raioDeRuptura({a:'fulminato',ajusteRaio:3})).toBe(4);
+    expect(potenciaNaDistancia(1,2)).toBe(1);
+    expect(potenciaNaDistancia(2,2)).toBeCloseTo(.65);
+  });
+
+  it.each(['cristal','mercurio'] as const)('%s acerta a vítima antes de os cacos ou o frasco sumirem',f=>{
+    const {criar,avancar,alvo}=cena(f,'resina',7);
+    criar(f);
+    avancar(34);
+    expect(alvo.hp).toBeLessThan(alvo.hpMax);
+  });
+
+  it('o Fulminato atinge uma diagonal de duas casas e o Enxofre concentra no centro',()=>{
+    for(const f of ['fulminato','enxofre'] as const) {
+      const {criar,passo,alvo}=cena(f,'resina',7);
+      Object.assign(criar(f),{x:5,y:3,detonar:true});
+      passo();
+      expect(alvo.hp<alvo.hpMax).toBe(f==='fulminato');
+    }
+  });
+
+  it('o fogo não dispara uma carga do outro lado da parede',()=>{
+    const {criar,passo,s}=cena('fulminato','resina',undefined,true);
+    Object.assign(criar('fulminato'),{x:4,y:5,detonar:true});
+    const protegida=Object.assign(criar('resina'),{x:6,y:5,fixada:true});
+    passo();
+    expect(protegida.detonar).toBeFalsy();
+    expect(s.bombas).toContain(protegida);
+  });
+
+  it('a repulsão repetida não prorroga indefinidamente o impulso',()=>{
+    const {s,j,criar}=cena('fulminato','resina');
+    const b=criar('fulminato');
+    manipular(s,j,false);
+    expect(b.chegada-s.tick).toBe(12);
+    b.x=j.x+9.5;
+    manipular(s,j,false);
+    expect(b.chegada-s.tick).toBe(1);
+    b.x+=.36;
+    const fim=b.chegada;
+    s.tick++;
+    manipular(s,j,false);
+    expect(b.chegada).toBe(fim);
+    manipular(s,j,true);
+    expect(b.vx).toBeLessThan(0);
+  });
+
+  it('o Éter com Resina desloca uma vez por pulso e conserva o polo de quatro casas',()=>{
+    const {s,ctx,j,alvo}=cena('eter','resina',8);
+    const host=criarInimigo(obter(ctx.conteudo.presets.get('boneco')),'host',4,5,ctx.balance);
+    s.entidades.push(host);
+    const polo=deixarResiduo(s,j,host,'resina','eter');
+    polo.presa=host.id;
+    expect(polo.raio).toBe(4);
+    processarCampos(s,ctx,[]);
+    expect(alvo.x).toBe(7);
+    s.tick+=18;
+    processarCampos(s,ctx,[]);
+    expect(alvo.x).toBe(6);
+  });
+
+  it('beber o núcleo exige caminhar para puxar, sem criar uma cadeia de implosões',()=>{
+    const {s,ctx,j,alvo}=cena('resina','eter',6);
+    beber(s,ctx,j,'resina','eter',[]);
+    s.tick+=12;
+    processarCorpo(s,ctx,[]);
+    expect(alvo.x).toBe(6);
+    j.x=j.px=4;
+    s.tick+=12;
+    processarCorpo(s,ctx,[]);
+    expect(alvo.x).toBe(5);
+    expect(s.residuos).toHaveLength(1);
+    expect(s.residuos?.[0]?.a).toBe('resina');
+    expect(s.residuos?.[0]?.b).toBeUndefined();
+  });
+
+  it('o Verniz prende apenas uma vez e a lentidão da poça não congela por acúmulo',()=>{
+    const {s,ctx,j,alvo}=cena('resina','oleo',6);
+    const r=deixarResiduo(s,j,alvo,'resina','oleo');
+    r.endureceEm=s.tick;
+    processarCampos(s,ctx,[]);
+    const fim=obter(alvo.efeitos.find(f=>f.tipo==='sem_movimento')).ateTick;
+    for(let i=0;i<10;i++) {
+      s.tick+=18;
+      processarCampos(s,ctx,[]);
+      expect(alvo.efeitos.some(f=>f.tipo==='congelado'||f.tipo==='sem_movimento' && f.ateTick>fim)).toBe(false);
+    }
+    expect(fim).toBeLessThan(s.tick);
+    expect(alvo.efeitos.some(f=>f.tipo==='atolado' && f.ateTick>s.tick)).toBe(true);
   });
 });

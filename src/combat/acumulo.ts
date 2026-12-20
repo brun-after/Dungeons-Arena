@@ -128,6 +128,7 @@ export function registrarEfeitoAtivo(
   origemId: string,
   tick: number,
   transformar: (vira: EfeitoCanonico) => void,
+  marcaRunica?: EfeitoAtivo['marcaRunica'],
 ): EfeitoAtivo | null {
   if (imuneAoEfeito(ctx, alvo, ef.tipo)) return null;
   const interacoes = ctx.conteudo.interacoes;
@@ -137,7 +138,9 @@ export function registrarEfeitoAtivo(
   for (const op of interacoes.oposicoes) {
     if (op.efeito === ef.tipo) alvo.efeitos = alvo.efeitos.filter((f) => !op.remove.includes(f.tipo));
   }
-  let ativo = alvo.efeitos.find((f) => f.tipo === ef.tipo && f.ateTick > tick) ?? null;
+  // Cada círculo tem seu próprio saldo. Ele não renova o dano periódico comum
+  // nem transforma outra invocação em um acúmulo com o mesmo autor.
+  let ativo = marcaRunica ? null : alvo.efeitos.find((f) => f.tipo === ef.tipo && !f.marcaRunica && f.ateTick > tick) ?? null;
   if (ativo) {
     switch (regraDe(interacoes, ef.tipo)) {
       case 'ignora':
@@ -180,9 +183,10 @@ export function registrarEfeitoAtivo(
     if (ef.interno) ativo.interno = { ...ef.interno };
   } else {
     // Expirado e ainda não limpo: sai antes de entrar o novo (uma entrada por tipo).
-    alvo.efeitos = alvo.efeitos.filter((f) => f.tipo !== ef.tipo);
+    alvo.efeitos = alvo.efeitos.filter((f) => f.tipo !== ef.tipo || f.ateTick > tick);
     const intervalo = ticksDe(ctx.balance.efeitos.intervaloPeriodicoMs);
     ativo = {
+      ...(marcaRunica && { marcaRunica }),
       tipo: ef.tipo,
       ateTick,
       origemId,

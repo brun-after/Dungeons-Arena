@@ -12,7 +12,7 @@
 /** O número de cada matéria no shader do chão. */
 export const TIPO_DO_CHAO = { fogo: 0, gelo: 1, raio: 2, veneno: 3, psiquico: 4, terra: 5, trevas: 6, sagrado: 7, vento: 8, pantano: 9, nevoa: 10, cura: 11 } as const;
 
-const RUIDO = `
+export const RUIDO = `
   float hash(vec2 v) {
     vec3 q = fract(v.xyx * vec3(.1031, .1030, .0973));
     q += dot(q, q.yzx + 33.33);

@@ -16,6 +16,11 @@ interface Chip {
   ultimo: string;
 }
 
+// Círculos de conjuradores distintos têm saldos, origens e tempos independentes.
+function chaveDoChip(f: EfeitoAtivo): string {
+  return f.tipo === 'marca_runica' ? [f.tipo, f.origemId, f.inicioTick].join('/') : f.tipo;
+}
+
 let proximoId = 1;
 
 export class ChipsEfeito {
@@ -60,7 +65,7 @@ export class ChipsEfeito {
 
   private desenharCartao(): void {
     const e = this.ultimoJogador;
-    const f = e?.efeitos.find((x) => x.tipo === this.aberto && x.ateTick > this.ultimoTick);
+    const f = e?.efeitos.find((x) => chaveDoChip(x) === this.aberto && x.ateTick > this.ultimoTick);
     if (!f) {
       this.fechar();
       return;
@@ -88,7 +93,7 @@ export class ChipsEfeito {
     return f.acumulos > 1 ? t('desc.acumulos', { texto, n: f.acumulos }) : texto;
   }
 
-  private criarChip(tipo: EfeitoAtivo['tipo']): Chip {
+  private criarChip(tipo: EfeitoAtivo['tipo'], chave: string): Chip {
     const d = REGISTRO_EFEITOS[tipo];
     const botao = document.createElement('button');
     botao.type = 'button';
@@ -104,16 +109,16 @@ export class ChipsEfeito {
     restante.className = 'restante';
     botao.append(simbolo, restante);
     botao.addEventListener('click', () => {
-      this.abrir(tipo);
+      this.abrir(chave);
     });
     botao.addEventListener('mouseenter', () => {
-      this.abrir(tipo);
+      this.abrir(chave);
     });
     botao.addEventListener('mouseleave', () => {
       this.fechar();
     });
     botao.addEventListener('focus', () => {
-      this.abrir(tipo);
+      this.abrir(chave);
     });
     botao.addEventListener('blur', () => {
       this.fechar();
@@ -125,18 +130,19 @@ export class ChipsEfeito {
     this.ultimoTick = tick;
     this.ultimoJogador = e;
     const ativos = e.efeitos.filter((f) => f.ateTick > tick);
-    const tipos = new Set(ativos.map((f) => f.tipo));
+    const chaves = new Set(ativos.map(chaveDoChip));
     for (const [tipo, c] of this.chips) {
-      if (tipos.has(tipo as EfeitoAtivo['tipo'])) continue;
+      if (chaves.has(tipo)) continue;
       c.botao.remove();
       this.chips.delete(tipo);
       if (this.aberto === tipo) this.fechar();
     }
     for (const f of ativos) {
-      let c = this.chips.get(f.tipo);
+      const id = chaveDoChip(f);
+      let c = this.chips.get(id);
       if (!c) {
-        c = this.criarChip(f.tipo);
-        this.chips.set(f.tipo, c);
+        c = this.criarChip(f.tipo, id);
+        this.chips.set(id, c);
         this.lista.append(c.botao);
       }
       const total = Math.max(1, f.ateTick - f.inicioTick);

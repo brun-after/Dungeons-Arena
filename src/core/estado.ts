@@ -421,8 +421,10 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
     ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
-    ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, fonte: { ...b.fonte }, ...(b.alvos && { alvos: [...b.alvos] }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
+    ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, fonte: { ...b.fonte }, ...(b.alvos && { alvos: [...b.alvos] }), ...(b.impactosIrmaos && { impactosIrmaos: b.impactosIrmaos.slice() }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
     ...(estado.residuos && { residuos: estado.residuos.map(r => ({ ...r, ...(r.corpos && { corpos: [...r.corpos] }),
+      ...(r.deslizaram && { deslizaram: r.deslizaram.slice() }),
+      ...(r.enraizados && { enraizados: r.enraizados.slice() }),
       ...(r.desviosVisuais && { desviosVisuais: [...r.desviosVisuais] }),
       ...(r.capturasVisuais && { capturasVisuais: r.capturasVisuais.map(c => ({ ...c })) }) })) }),
     ...(estado.ultimatesAlquimicas && { ultimatesAlquimicas: estado.ultimatesAlquimicas.map(clonarUltimateAlquimica) }),

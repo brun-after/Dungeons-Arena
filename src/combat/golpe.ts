@@ -1,5 +1,6 @@
 import { aoAcertarComManopla } from './emprestimos';
 import { reagirAoAcerto } from './alquimista/corpo';
+import { CIRCULO_RUNICO, ecoRunico, POTENCIA_RUNICA, PULSOS_RUNICOS } from './circulo-runico';
 import { ajustarGolpe } from './equilibrio-vias';
 import { defenderTecnica, impactoTecnica } from './tecnicas';
 import { reducaoNoCirculoPct, sustentoAoSofrer } from './circulos';
@@ -209,6 +210,7 @@ export function aplicarImpacto(
   // golpe antes da resistência do alvo (o que os estados guardam).
   const marcadorId = alvo.efeitos.find((f) => f.tipo === 'marcado' && f.ateTick > tick)?.origemId ?? null;
   let golpeBruto = 0;
+  let saldoRunico = 0;
 
   let absorveu = false;
   // Marco 24 (D-097): pelas costas pelo olhar do alvo; a marca vai no evento para o número na tela.
@@ -256,7 +258,13 @@ export function aplicarImpacto(
     const cegou = absorve === 0 && !r.falha && !r.imune && (cegoErra(estado, ctx, atacante) || mortoEsquivou(estado, ctx, alvo) || feraGuardiaAbsorve(ctx, alvo, atacante, hab, tick));
     const defesa = cegou ? { esquivou: true, fator: 1 } : absorve === 0 && !r.falha && !r.imune && atacante ? defenderGolpe(estado, ctx, alvo, atacante, hab.tipoAtaque === 'fisico', saida) : { esquivou: false, fator: 1 };
     if (defesa.esquivou) { falha = true; saida.push({ t: 'esquivou', tick, acaoId: impacto.acaoId, atorId: fonte.id, alvoId: alvo.id }); }
-    const antesDoEscudo = defesa.esquivou || absorve > 0 ? 0 : Math.round(r.dano * defesa.fator);
+    let antesDoEscudo = defesa.esquivou || absorve > 0 ? 0 : Math.round(r.dano * defesa.fator);
+    if (hab.id === CIRCULO_RUNICO && antesDoEscudo > 0) {
+      const entrada = Math.max(1, Math.round(antesDoEscudo / 4));
+      const ecos = hab.efeitos.reduce((soma, ef) => soma + ecoRunico(ef), 0);
+      saldoRunico = antesDoEscudo - entrada + Math.round(ecos * POTENCIA_RUNICA * recebido * defesa.fator);
+      antesDoEscudo = entrada;
+    }
     dano = absorverEscudo(alvo, antesDoEscudo, tick);
     absorvidoEscudo = antesDoEscudo - dano;
     if (atacante && atacante !== alvo && (antesDoEscudo || defesa.esquivou || defesa.fator < 1)) {
@@ -333,6 +341,11 @@ export function aplicarImpacto(
 
   // Efeitos dependentes de acerto não se aplicam na falha crítica nem com imunidade (§2.7, passo 7). Marco 23: nem
   // no golpe absorvido (o estado do elemento não pega no afim).
+  if (saldoRunico > 0) {
+    const duracaoMs = PULSOS_RUNICOS * ctx.balance.efeitos.intervaloPeriodicoMs;
+    const marca = construirEfeito('marca_runica', { valor: Math.ceil(saldoRunico / PULSOS_RUNICOS), duracaoMs });
+    aplicarEfeito(estado, ctx, alvo, marca, { ...origem, marcaRunica: { chave: hab.chave, saldo: saldoRunico } }, null, saida);
+  }
   if (falha || imune || absorveu || repetida) return;
   if (parcelada && hab.formulaDano !== null) {
     const ids = alvo.parcelasRecebidas ??= [];
@@ -421,6 +434,7 @@ export function aplicarImpacto(
   const escudoAntes = apoio ? escudoAtivo(alvo, tick) : 0;
   const protegidoDaTeia = hab.id === 'teia' && imuneATeia(alvo, tick);
   for (const efeito of hab.efeitos) {
+    if (hab.id === CIRCULO_RUNICO && ecoRunico(efeito) > 0) continue;
     if (protegidoDaTeia && (efeito.tipo === 'sem_movimento' || efeito.tipo === 'puxao')) continue;
     // Armadilha e invocação saem uma vez no lançamento (acao.ts), não por alvo atingido.
     // Marco 26 (D-125): nem o avanço e o teleporte de quem conjura (saem uma vez, no lançamento).

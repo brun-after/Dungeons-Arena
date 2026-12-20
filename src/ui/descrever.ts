@@ -1,6 +1,8 @@
+import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TELECINESE, RAIO_DESTROCOS } from '../combat/telecinese-catalogo';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe } from '../combat/alquimista/tipos';
+import { raioDeRuptura, raioDoPolo } from '../combat/alquimista/alcance';
 import { DONS } from '../combat/fusao/dons';
 import { ritmoDoCanal } from '../combat/entrega/cadencias';
 import { BALANCE_PADRAO } from '../core/contexto';
@@ -60,7 +62,12 @@ const media = (formula: string) => {
 };
 
 export function linhaDaForma(h: Habilidade): string {
-  if (formulaDe(h.id)) return `Frasco · alcance ${h.alcanceCelulas} · arremesse, beba ou lance em um aliado`;
+  const formula = formulaDe(h.id);
+  if (formula) {
+    const raio = raioDeRuptura({ a: formula, ajusteRaio: h.raioArea - 2 });
+    const atracao = formula === 'eter' ? ` · atração ${String(raioDoPolo({ a: formula })).replace('.', ',')}` : '';
+    return `Frasco · alcance ${h.alcanceCelulas} · raio do impacto ${String(raio).replace('.', ',')}${atracao} · arremesse, beba ou lance em um aliado`;
+  }
   if (h.id === 'fragmentos_fogo') return `Ponto fixo · alcance ${h.alcanceCelulas} · três quedas em área de 3×3`;
   const lado = h.efeitos.find(f => f.tipo === 'armadilha')?.lado;
   if (lado && h.id.startsWith('armadilha_')) return `Gatilho ${lado}×${lado} · alcance ${h.alcanceCelulas}`;
@@ -113,10 +120,12 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
   if (tele && h.alcanceCelulas) linhas.push(`Alcance da mira · ${h.alcanceCelulas} células`);
   if (!tele) linhas.push(h.fenomeno ? historiaDoFenomeno(h.fenomeno) : linhaDaForma(h));
   const mult = h.multDano * (1 + (o.perfilDanoPct ?? 0) / 100);
+  if (h.id === CIRCULO_RUNICO) linhas.push(USO_DO_CIRCULO);
   if (h.formulaDano !== null) linhas.push(t('desc.dano', { formula: h.formulaDano, media: numero(media(h.formulaDano) * mult) }));
   if (h.formulaCura !== null) linhas.push(t('desc.cura', { formula: h.formulaCura, media: numero(media(h.formulaCura) * h.multCura) }));
   if (h.elemento) linhas.push(t('desc.elemento', { nome: nomeDoElemento(h.elemento) }));
   for (const ef of h.efeitos) {
+    if (h.id === CIRCULO_RUNICO && ecoRunico(ef) > 0) continue;
     if (ef.tipo === 'campo_veneno' && ef.interno) {
       const onde = h.id === 'muro_fogo' ? 'Na entrada em cada trecho' : 'A cada segundo em um raio de 1 célula';
       linhas.push(`${onde} durante ${segundos(ef.duracaoMs)} s · ${descreverEfeito(ef.interno)}`);

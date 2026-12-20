@@ -57,14 +57,15 @@ export function quente(q: Quadro, centro: Celula): Entidade | undefined {
   return fogo[0] ?? (original && candidatos.includes(original) ? original : candidatos[0]);
 }
 
-export function atingir(q: Quadro, alvo: Entidade, etapa: string, extra = 0): void {
+export function atingir(q: Quadro, alvo: Entidade, etapa: string, bonusPct = 0): void {
   const { estado, ctx, u, hab, saida } = q;
   const id = etapa + ':' + alvo.id;
   if (!valido(q, alvo) || q.tocados.has(alvo.id) || u.atingidos.includes(id)) return;
   q.tocados.add(alvo.id);
   u.atingidos.push(id);
-  aplicarImpacto(estado, ctx, alvo, { acaoId: u.id, fonte: u.fonte, hab, indice: q.tocados.size - 1,
-    mira: ponto(alvo), secundario: true, danoExtra: extra }, saida);
+  const fonte = bonusPct ? { ...u.fonte, multDano: u.fonte.multDano * (1 + bonusPct / 100) } : u.fonte;
+  aplicarImpacto(estado, ctx, alvo, { acaoId: u.id, fonte, hab, indice: q.tocados.size - 1,
+    mira: ponto(alvo), secundario: true }, saida);
 }
 
 export function mover(q: Quadro, e: Entidade, destino: Celula, passos = 1, atrair = false): void {

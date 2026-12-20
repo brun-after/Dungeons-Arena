@@ -43,6 +43,38 @@ function montar() {
   return {cena,r,s,e,alvo,ctx,lote,conferir};
 }
 describe('Retorta no palco 3D',()=>{
+  it('conserva a matéria de cada ingrediente nas sete fórmulas e nas 21 misturas',()=>{
+    const {r,s,e,alvo,lote,conferir}=montar();
+    const marca={eter:'fita',resina:'seiva',fulminato:'labareda',mercurio:'azougue',
+      cristal:'gema',oleo:'petroleo',enxofre:'pedra'};
+    const base=deixarResiduo(s,e,alvo,'eter');
+    s.tick+=24;
+    let id=100;
+    for(const [i,a] of FORMULAS.entries()) for(const b of FORMULAS.slice(i)){
+      s.residuos=[{...base,id:++id,a,...(b!==a&&{b})}];
+      const antes=JSON.stringify(s.residuos);
+      r.quadro(s,400);
+      expect(conferir()).toBeGreaterThan(0);
+      for (const f of [a,b]) expect(lote(marca[f]).count, a+' + '+b+' / '+f).toBeGreaterThan(0);
+      expect(JSON.stringify(s.residuos)).toBe(antes);
+    }
+    r.destruir();
+  });
+  it('mantém a superfície do líquido irregular, com relevo e uma margem no piso',()=>{
+    const {r,lote}=montar();
+    for(const nome of ['seiva','petroleo','azougue']){
+      const g=lote(nome).geometry;
+      const uv=g.getAttribute('uv'), pontos=g.getAttribute('position');
+      const raios:number[]=[];
+      for(let i=0;i<pontos.count;i++) if(uv.getX(i)===1){
+        expect(pontos.getY(i)).toBe(0);
+        raios.push(Math.hypot(pontos.getX(i),pontos.getZ(i)));
+      }
+      expect(Math.max(...raios)-Math.min(...raios)).toBeGreaterThan(.25);
+      expect(pontos.getY(0)).toBeGreaterThan(.5);
+    }
+    r.destruir();
+  });
   it('distingue as sete ampolas e a segunda cor sem alterar a simulação',()=>{
     const {cena,r,s,e,alvo,ctx,lote,conferir}=montar();
     const b=precisa(criarBomba(s,ctx,e,'resina','eter',alvo));

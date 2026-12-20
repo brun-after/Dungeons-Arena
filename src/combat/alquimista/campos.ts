@@ -1,3 +1,6 @@
+import { raioDoPolo, RAIO_IMPLOSAO, RAIO_IMPLOSAO_CACO } from './alcance';
+import { aplicarEfeito } from '../efeitos';
+import { construirEfeito } from '../registro-efeitos';
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import { buscarEntidade, novoId, type EstadoJogo } from '../../core/estado';
@@ -21,7 +24,7 @@ export function deixarResiduo(s: EstadoJogo, e: Entidade, c: Celula, a: Formula,
   const anterior = todos.find(r => r.donoId === e.id && r.ateTick > s.tick && r.a === a && r.b === b && !r.presa && distancia(local, r) <= 0.5);
   if (anterior) return anterior;
   const r: Residuo = { ...local, donoId: e.id, id: novoId(s), a, ...(b && { b }), desdeTick: s.tick,
-    raio: eter ? 4 : 1.65,
+    raio: eter ? raioDoPolo({a,...(b && {b})}) : 1.65,
     ateTick: s.tick + ticksDe(eter ? 2250 : 4200) };
   const mesmo = todos.filter(o => o.donoId === e.id && !!o.b === !!b);
   if (a === 'oleo' && !b && caminhoFormula(e, idFormula('oleo'), 2)) {
@@ -112,6 +115,11 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   const segunda = b.b ?? (a !== b.a ? b.a : undefined);
   const r = deixarResiduo(s,e,b,a,segunda);
   if (!s.residuos?.includes(r)) return;
+  if (b.fragmento && contem(r,'eter')) {
+    r.caco=true;
+    r.raio=1.85;
+    r.ateTick=Math.min(r.ateTick,s.tick+ticksDe(1100));
+  }
   registrarRumo(s,ctx,e,b,r);
   if (b.combo) r.combo = b.combo;
   if (antes && (b.combo || (contem(b,'fulminato') && antes.a === 'oleo'))) {
@@ -175,7 +183,9 @@ function atrair(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) 
   for (const p of s.projeteis) {
     if (p.donoId === e.id || !podeFerir(e,{id:p.donoId,equipe:p.equipeDono},ctx.modo)) continue;
     const d = distancia(p,r);
-    if (d<0.5 || d>r.raio) continue;
+    if (d<0.5 || d>r.raio || p.habilidadeId.startsWith('ult_') ||
+        ctx.conteudo.definicoes.get(p.habilidadeId)?.base.tags.includes('ultimate') ||
+        !tiroLivre(s,ctx,ponto(r),ponto(p))) continue;
     const orbita = caminhoFormula(e,idFormula('eter'),4) && d < 2;
     acompanhar(p,'tiro');
     p.dirX = (orbita ? r.y-p.y : r.x-p.x)/d;
@@ -187,17 +197,35 @@ function atrair(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) 
 function fim(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
   if (!contem(r,'eter')) return;
   const centro = ponto(r);
-  explosao(s,ctx,e,centro,r,2.6,0.8 + (r.detritos ?? 0)*0.09,out);
+  const potencia=r.caco ? .21 : .74 + Math.min(5,r.detritos??0)*.075;
+  explosao(s,ctx,e,centro,r,r.caco?RAIO_IMPLOSAO_CACO:RAIO_IMPLOSAO,potencia,out);
   compactar(s,ctx,e,r);
 }
+// O contato repetido com cola não acumula camadas de gelo nem congela a vítima.
+function desacelerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, r: Residuo, out: EventoSimulacao[]) {
+  if (o.efeitos.some(f=>f.ateTick>s.tick && (f.tipo==='atolado' || f.tipo==='resfriado' || f.tipo==='sem_movimento'))) return;
+  aplicarEfeito(s,ctx,o,construirEfeito('atolado',{duracaoMs:650,pct:30}),{id:e.id,...ponto(r)},null,out);
+}
+
 function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
-  const lista = proximos(s,ctx,e,r,r.raio).slice(0,8);
+  const lista = proximos(s,ctx,e,r,r.raio).slice(0,r.caco?3:8);
+  const eter=contem(r,'eter');
+  // O rastro não pode empurrar a presa para fora do impacto antes de o frasco alcançá-la.
+  const lancando=r.trilhaDe!==undefined && s.bombas?.some(b=>(b.origem??b.id)===r.trilhaDe && livre(b) && (b.vx||b.vy));
   for (const o of lista) {
-    if (r.endureceEm !== undefined && s.tick >= r.endureceEm) {
-      propriedade(s,ctx,e,o,{a:'resina',b:'oleo'},r,out);
-      continue;
+    const duro=r.endureceEm!==undefined && s.tick>=r.endureceEm;
+    const ancora=contem(r,'resina') && !contem(r,'oleo') && o.id!==r.presa &&
+      caminhoFormula(e,idFormula('resina'),3)==='a' && !o.rumoX && !o.rumoY && !o.caminho.length;
+    // Âncora e Verniz prendem uma vez por campo. Depois há uma janela para sair a pé.
+    if (duro || ancora) {
+      const presos=r.enraizados??=[];
+      if (!presos.includes(o.id)) {
+        presos.push(o.id);
+        propriedade(s,ctx,e,o,{a:'resina',b:'oleo'},r,out);
+      }
+      if(duro) { desacelerar(s,ctx,e,o,r,out); continue; }
     }
-    if (contem(r,'eter') && o.id !== r.presa) {
+    if (eter && o.id !== r.presa && (o.tracao?.fim??0)<=s.tick) {
       const movido = deslocar(s,ctx,o,r,-1);
       if (movido && r.presa && distancia(o,r)<1.6) {
         const host = buscarEntidade(s,r.presa);
@@ -205,15 +233,20 @@ function pulsar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, 
       }
     }
     if (contem(r,'resina') && !contem(r,'oleo') && o.id !== r.presa) {
-      propriedade(s,ctx,e,o,{a:'resina'},r,out);
-      if (r.presa || r.corpos?.includes(o.id) || r.elo === o.id) deslocar(s,ctx,o,r,-1);
+      desacelerar(s,ctx,e,o,r,out);
+      if (!eter && (o.tracao?.fim??0)<=s.tick && (r.presa || r.corpos?.includes(o.id) || r.elo === o.id)) deslocar(s,ctx,o,r,-1);
     }
-    if (contem(r,'oleo') && !contem(r,'eter') && !r.inflamou && o.arquetipo !== 'boss') {
+    if (contem(r,'oleo') && !eter && r.endureceEm===undefined && !r.inflamou && o.arquetipo !== 'boss') {
       const borda = caminhoFormula(e,idFormula('oleo'),5)==='a' && distancia(o,r)>r.raio-0.7;
-      if (!borda) deslocar(s,ctx,o,r,1);
+      const deslizou=r.deslizaram?.includes(o.id) || r.trilhaDe!==undefined &&
+        s.residuos?.some(c=>c.trilhaDe===r.trilhaDe && c.deslizaram?.includes(o.id));
+      if (!lancando && !borda && !deslizou && deslocar(s,ctx,o,r,1)) (r.deslizaram??=[]).push(o.id);
     }
-    if (r.inflamou) propriedade(s,ctx,e,o,{a:'oleo',b:'fulminato'},r,out);
-    else if (contem(r,'fulminato') && r.b) propriedade(s,ctx,e,o,r,r,out);
+    // Só o impacto empurra. O fogo remanescente mantém a queimadura.
+    if ((r.inflamou || contem(r,'fulminato') && (contem(r,'resina') || contem(r,'oleo'))) &&
+        !o.efeitos.some(f=>f.tipo==='queimando' && f.ateTick>s.tick+18)) {
+      aplicarEfeito(s,ctx,o,construirEfeito('queimando',{duracaoMs:1500,valor:3}),{id:e.id,...ponto(r)},null,out);
+    }
   }
 }
 export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: EventoSimulacao[]) {
@@ -245,9 +278,12 @@ export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     }
     if (contem(r,'oleo') && idade%3===0 && (r.endureceEm===undefined || s.tick<r.endureceEm)) deslizar(s,ctx,e,r);
     if (contem(r,'eter') && idade%3===0) {
-      if (contem(r,'enxofre') && idade%12===0) {
+      if (contem(r,'enxofre') && idade>0 && idade<=36 && idade%12===0) {
         const alvo = presa(s,ctx,e,r);
-        if (alvo) { r.x+=Math.sign(alvo.x-r.x); r.y+=Math.sign(alvo.y-r.y); }
+        if (alvo) {
+          const passo={x:r.x+Math.sign(alvo.x-r.x),y:r.y+Math.sign(alvo.y-r.y)};
+          if (tiroLivre(s,ctx,r,passo)) { r.x=passo.x; r.y=passo.y; }
+        }
       }
       atrair(s,ctx,e,r);
     }

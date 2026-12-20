@@ -142,7 +142,7 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       const alvo = suporte.alvoPara(id);
       const aliado = typeof alvo === 'string' ? buscarEntidade(s,alvo) : null;
       const c = aliado ? celulaOcupada(aliado) : typeof alvo === 'object' ? alvo : null;
-      if (c) mira = { ...p, x:c.x,y:c.y, aliado:!!aliado };
+      if (c) mira = { ...p, x:c.x,y:c.y, aliado:!!aliado, ajusteRaio:(h?.raioArea??2)-2 };
       const total = custo(s,ctx,j,p.a) + (p.b ? custo(s,ctx,j,p.b) : 0);
       faltaMana = j.mana < total;
       const nome = receita(p).nome;

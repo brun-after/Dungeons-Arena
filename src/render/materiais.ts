@@ -23,6 +23,7 @@ export const MATERIAL_DO_ELEMENTO: Readonly<Record<Elemento, Material>> = {
 /** A aura de cada estado no alvo; os que faltam usam a aura genérica na cor do registro. */
 export const AURA_DO_ESTADO: Readonly<Partial<Record<TipoEfeito, NomePreset>>> = {
   dano_periodico: 'brasas',
+  marca_runica: 'aura_vertente',
   atordoar: 'estrelas',
   imune_dano: 'anel',
   sem_movimento: 'fumaca',

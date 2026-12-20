@@ -30,10 +30,11 @@ export function fluxo(p:Palco, de:Celula, ate:Celula, z:number, h:number, k:numb
     const u=Math.max(0,cabeca-(4-i)*passo), arco=4*u*(1-u);
     const a=de.x+dx*u-dy*curva*arco, b=de.y+dy*u+dx*curva*arco;
     const c=z+(h-z)*u+arco*(rocha?.53:.27);
-    if(i && u>0) p.ligar('fita',cor,x,y,altura,a,b,c,.012*i,0xffebb6);
+    if(i && u>0) p.ligar('fita',cor,x,y,altura,a,b,c,.009*i,0xffebb6);
     x=a; y=b; altura=c;
   }
-  const r=(rocha?.168:.094)*Math.min(1,(1-k)*6);
+  const r=(rocha?.129:.084)*Math.min(1,(1-k)*6);
+  p.peca('halo',cor,x,y,altura,r*3.4,r*3.4,r*3.4);
   p.peca(rocha?'pedra':'brilho',rocha?0xb58558:0xffeac5,x,y,altura,r,r*1.17,r,k*6,0,k*5,cor);
 }
 
@@ -56,7 +57,7 @@ export function corposEmTracao(p: Palco, s:EstadoJogo, vista?:readonly number[])
     // A trilha curta acompanha o corpo. O fluxo acima dele aponta para a âncora mesmo se ela andar.
     const altura=p.altura(atual.x,atual.y);
     if (k>.01) {
-      p.ligar('faisca',cor,a.x,a.y,piso+.14,atual.x,atual.y,altura+.28,.085*(1-k),0xffefc8);
+      p.ligar('faisca',cor,a.x,a.y,piso+.14,atual.x,atual.y,altura+.28,.051*(1-k),0xffefc8);
     }
     fluxo(p,a,ancoraVisual(destino),piso+.65,alturaDoCentro(p,s,destino),k,cor);
   }

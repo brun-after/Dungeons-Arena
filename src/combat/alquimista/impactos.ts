@@ -1,3 +1,4 @@
+import { potenciaNaDistancia } from './alcance';
 import { origemTracao, registrarTracao } from './tracao';
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
@@ -105,8 +106,20 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
       if (visitados.includes(o.id)) continue;
       visitados.push(o.id);
     }
-    ferir(s, ctx, e, o, p.a, mult, out, b, i, id);
-    propriedade(s, ctx, e, o, par(p,'resina','oleo') ? {a:'oleo'} : p, c, out);
+    // Um leque pode atingir muitos inimigos. Concentrado, satura no terceiro caco.
+    let anteriores=0;
+    if (b?.fragmento && b.origem!==undefined) {
+      const historico=b.impactosIrmaos??=[];
+      for (const alvo of historico) if (alvo===o.id) anteriores++;
+      if (anteriores>=3) continue;
+      historico.push(o.id);
+    }
+    const queda=b ? potenciaNaDistancia(distancia(o,c),r) : 1;
+    ferir(s, ctx, e, o, p.a, mult*queda*(1-.25*anteriores), out, b, i, id);
+    if (anteriores) continue;
+    // O Verniz dá um passo de deslize e endurece onde a vítima ainda pode pisar.
+    if (par(p,'resina','oleo')) deslocar(s,ctx,o,distancia(c,o)<.7?e:c,1);
+    else propriedade(s,ctx,e,o,p,c,out);
     for (const ef of sintonia) if (ef.efeito && vivo(o)) {
       aplicarEfeito(s, ctx, o, ef.efeito, { id: e.id, ...local, habilidadeId: idFormula(p.a) }, null, out);
     }

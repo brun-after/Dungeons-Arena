@@ -1,3 +1,4 @@
+import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe, type Formula } from '../combat/alquimista/tipos';
 import { receita } from './formulas-alquimicas';
@@ -88,7 +89,7 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
   if (nivel === 0) {
     const efeito = h.efeitos.find(e => e.tipo !== 'efeito_atrasado');
     const resumo = f ? receita({ a: f }).jogar : TATICAS.get(h.id)?.uso ?? ([rotulo, efeito ? descreverEfeito(efeito) : forma].filter(Boolean).join(' · '));
-    pai.append(elemento('p','frase-skill',resumo));
+    pai.append(elemento('p','frase-skill',h.id === CIRCULO_RUNICO ? USO_DO_CIRCULO : resumo));
   }
   if (nivel <= 1) pai.append(elemento('p','custo-skill', (recursos.join(' + ') || 'Sem custo') + ' · ' + (h.recargaMs ? segundos(h.recargaMs) + ' s de recarga' : 'Sem recarga')));
   if (nivel === 1) {
@@ -97,7 +98,11 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
     const preparo = tempoDePreparo(ctx, j, h);
     linhas.append(elemento('strong','',forma), elemento('p','',preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
     if (f) for (const uso of usosDoFrasco(f, j)) linhas.append(elemento('p', '', uso));
-    for (const e of h.efeitos) linhas.append(elemento('p','',descreverEfeito(e)));
+    if (h.id === CIRCULO_RUNICO) linhas.append(elemento('p','',USO_DO_CIRCULO));
+    for (const e of h.efeitos) {
+      if (h.id === CIRCULO_RUNICO && ecoRunico(e) > 0) continue;
+      linhas.append(elemento('p','',descreverEfeito(e)));
+    }
     area.append(linhas);
     pai.append(area);
   }

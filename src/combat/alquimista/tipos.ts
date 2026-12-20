@@ -36,6 +36,7 @@ export interface Retorta {
   escudoCacos?: number;
 }
 export interface Bomba extends Celula, Preparo {
+  ajusteRaio?:number; impactosIrmaos?:string[];
   rumoX?: number; rumoY?: number; impulsoInicial?: number; acionarEm?: number; pousoAte?: number;
   controle?: 'atrair' | 'repelir'; controleAte?: number; reagente?: number;
   orbita?: number; polo?: number; trilha?: number; ressoou?: boolean; herdou?: boolean;
@@ -75,6 +76,7 @@ export function registrarCaptura(foco: FocoDeCaptura, origem: Celula, tick: numb
 export interface Residuo extends Celula, Dose {
   capturasVisuais?: CapturaVisual[];
   desviosVisuais?: number[];
+  caco?: boolean; trilhaDe?: number; enraizados?: string[]; deslizaram?: string[];
   frascoId?: number;
   rumoX?: number; rumoY?: number; rastreado?: string; elo?: string;
   oleoAnterior?: number; inflamou?: boolean; rastro?: number; endureceEm?: number; acendeEm?: number;
