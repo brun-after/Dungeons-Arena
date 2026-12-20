@@ -1180,7 +1180,7 @@
       "alcanceCelulas": 0,
       "tipoArea": "nenhuma",
       "raioArea": 0,
-      "custoRecurso": 5,
+      "custoRecurso": 4,
       "recargaMs": 12000,
       "conjuracaoMs": 250,
       "politicaAlvo": "proprio",

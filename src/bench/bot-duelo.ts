@@ -105,9 +105,9 @@ export class BotDeDuelo {
     if (this.defendeSe && alcanceBasico >= DISTANCIA_DE_KITE + 2 && alcanceDoAlvo <= DISTANCIA_DE_KITE && distancia <= DISTANCIA_DE_KITE) {
       const dx = Math.sign(eu.x - alvo.x) || 1;
       const dy = Math.sign(eu.y - alvo.y);
-      // Se o Mago ficou sem espaço para recuar e precisa de uma poção, use as habilidades
+      // Se o Mago ficou sem espaço para recuar e já perdeu metade da vida, use as habilidades
       // disponíveis em vez de insistir numa direção bloqueada.
-      const encurralado = eu.bolsa?.classeId === 'mago' && eu.hp < eu.hpMax * VIDA_PARA_POCAO
+      const encurralado = eu.bolsa?.classeId === 'mago' && eu.hp <= eu.hpMax / 2
         && !passavel(ctx.fase, eu.x + dx, eu.y + dy);
       if (!encurralado) {
         cmds.push({ t: 'mover', dir: DIRECOES[`${dx},${dy}`] ?? 'E' });
