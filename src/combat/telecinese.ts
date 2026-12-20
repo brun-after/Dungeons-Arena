@@ -6,6 +6,8 @@ import { msDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { inicioDaVolta } from '../world/reconstrucao';
 import { resolverHabilidade } from './compilar-habilidade';
+import { processarArremesso, voosDoArremesso, type ChoqueDeDestroco } from './arremesso-em-massa';
+import { hash01 } from './entrega/rota';
 import type { FonteDeDano } from './dano';
 import { alvosDaForma } from './formas';
 import { celulaOcupada } from './geometria';
@@ -14,7 +16,9 @@ import type { Habilidade } from './habilidades';
 import { tiroLivre } from './linha-de-tiro';
 import { anelDePedra, erguerRelevo } from './relevo-temporario';
 import { muralhaEm } from './tatica';
-import { RAIO_DESTROCOS } from './telecinese-catalogo';
+import { RAIO_DESTROCOS, REUNIR_MS } from './telecinese-catalogo';
+
+export { REUNIR_MS };
 
 export interface OrigemDeDestrocos extends Celula {
   quantidade: number;
@@ -40,6 +44,7 @@ export interface Telecinese extends Celula {
   mira: Celula;
   inicio: number;
   atingidos: string[];
+  choques?: ChoqueDeDestroco[];
 }
 
 /** O servidor escolhe as pilhas e reserva todas de uma vez, antes de cobrar mana. */
@@ -73,7 +78,6 @@ export function lancarDestrocos(estado: EstadoJogo, ator: Entidade, hab: Habilid
 
 export const raioDoCerco = (n: number) => Math.min(4, 1 + Math.floor(n / 6));
 export const porteDaLanca = (n: number) => Math.sqrt(n);
-export const REUNIR_MS = 480;
 
 export interface Voo extends Celula {
   /** Mantém a identidade mesmo quando outra peça já saiu da trajetória. */
@@ -83,12 +87,17 @@ export interface Voo extends Celula {
   onda: number;
   angulo: number;
   raio: number;
+  /** Ponto onde o rastro muda de direção ao ricochetear. */
+  desvio?: { x: number; y: number; altura: number; ms: number };
 }
 
 /** O cliente amostra a mesma trajetória do impacto. Somente o servidor registra acertos. */
 export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] {
   if (!incluirEmEspera && ms < REUNIR_MS) return [];
+  if (t.id === 'telecinese_arremesso') return voosDoArremesso(t, ms, incluirEmEspera);
   const tempo = Math.max(0, ms - REUNIR_MS);
+  const semente = t.inicio + 31 * t.acaoId;
+  const variar = (i: number, canal: number) => hash01(semente, 4 * i + canal) * 2 - 1;
   const lista: Voo[] = [];
   const rumo = Math.atan2(t.mira.y - t.y, t.mira.x - t.x);
   const raio = Math.min(2.2, 1.3 + 0.1 * t.quantidade);
@@ -107,14 +116,11 @@ export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] 
       const fase = tempo / 700;
       const n = Math.min(12, t.quantidade);
       for (let i = 0; i < n; i++) {
-        const a = (fase + i / n) * Math.PI * 2;
-        escrever(t.x + raio * Math.cos(a), t.y + raio * Math.sin(a), a + Math.PI / 2, 0.65 + Math.sin(a * 2) * 0.3, Math.floor(fase), 0.8);
+        const a = (fase + (i + variar(i, 0) * 0.33) / n) * Math.PI * 2;
+        const oscilacao = a * 2 + variar(i, 1) * Math.PI;
+        const r = raio + 0.26 * Math.cos(oscilacao);
+        escrever(t.x + r * Math.cos(a), t.y + r * Math.sin(a), a + Math.PI / 2, 0.65 + Math.sin(oscilacao) * 0.3, Math.floor(fase), 0.8);
       }
-      break;
-    }
-    case 'telecinese_arremesso': {
-      const n = Math.min(t.quantidade, 21);
-      for (let i = 0; i < n; i++) disparar(rumo, tempo / 95, (i - (n - 1) / 2) * Math.min(0.6, 5 / n));
       break;
     }
     case 'telecinese_lanca':
@@ -125,12 +131,18 @@ export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] 
       const forte = t.id === 'telecinese_trinca';
       for (let i = 0; i < t.quantidade; i++) {
         const atraso = i * (forte ? 420 : 125);
-        disparar(rumo, (tempo - atraso) / (forte ? 102 : 56), 0, i, 0.56, i, atraso);
+        const distancia = (tempo - atraso) / (forte ? 102 : 56);
+        const lateral = 0.38 * variar(i, 0) * Math.sin(Math.max(0, distancia) * 0.93 + variar(i, 1) * Math.PI);
+        disparar(rumo, distancia, lateral, i, 0.56, i, atraso);
       }
       break;
     }
     case 'telecinese_leque':
-      for (const a of [-0.43, 0, 0.43]) disparar(rumo + a, tempo / 82);
+      for (let i = 0; i < 3; i++) {
+        const atraso = i === 1 ? 0 : 53 + 40 * variar(i, 0);
+        const angulo = rumo + (i - 1) * 0.43 + 0.05 * variar(i, 1);
+        disparar(angulo, (tempo - atraso) / (82 + 9 * variar(i, 2)), 0, 0, 0.56, i, atraso);
+      }
       break;
     case 'telecinese_puxao': {
       const de = t.origens[0];
@@ -150,8 +162,10 @@ export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] 
       for (let i = 0; i < Math.min(16, t.quantidade); i++) {
         const q = (tempo - i * 45) / 440;
         if ((!incluirEmEspera && q < 0) || q > 1.08) continue;
-        const d = i === 0 ? 0 : 1 + (i % 3) * 0.36;
-        escrever(t.mira.x + d * Math.cos(i * 2.4), t.mira.y + d * Math.sin(i * 2.4), 0, Math.max(0, 4 * (1 - Math.max(0, q) ** 2)), 0, 1, i, i * 45);
+        const d = i === 0 ? 0 : 1.32 + 0.55 * variar(i, 0);
+        const a = i * 2.4 + variar(i, 1) * 0.72;
+        const altura = (4 + variar(i, 2) * 0.9) * (1 - Math.max(0, q) ** 2);
+        escrever(t.mira.x + d * Math.cos(a), t.mira.y + d * Math.sin(a), a, Math.max(0, altura), 0, 1, i, i * 45);
       }
       break;
     }
@@ -179,6 +193,7 @@ export function processarTelecineses(estado: EstadoJogo, ctx: ContextoSimulacao,
     }
     const hab = resolverHabilidade(ctx, t.chave);
     if (!hab) return false;
+    if (t.id === 'telecinese_arremesso') return processarArremesso(estado, ctx, ator, hab, t, ms, saida);
     const trajetos = voos(t, ms);
     if (!trajetos.length) return false;
     const fonte = { ...t.fonte, multDano: t.fonte.multDano * multiplicador(t) };

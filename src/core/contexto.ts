@@ -32,6 +32,7 @@ export type MomentoCargaClasse = 'furiaCheia' | 'encarnacao' | 'miraFirme' | 'se
 
 
 export interface Balance {
+  arremesso: typeof balanceJson.arremesso;
   coletaLoot: import('./regras-loot').RegrasDaColetaDeLoot; npcAliado: import('./regras-loot').RegrasDoNpcAliado; // D-218
   dragoes: { alturaAtlas: number; larguraAtlas: number; alturaMin: number; alturaMax: number; nivelMax: number; folgaCorredor: number; salaMin: number; salaPorCorredor: number; salaExtra: number; areaPorSala: number };
   /** Ajustes de classes (18/10/2026): curvas e passivas de produção. */

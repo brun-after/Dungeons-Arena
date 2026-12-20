@@ -4,10 +4,18 @@ import type { Destrocos3d } from './cena3d/destrocos3d';
 import { coreografia, type PecaEmVoo } from './coreografia-telecinese';
 import type { LoteDestrocos } from './lote-destrocos';
 import { ALTURA_PX, pecaNoPixi, type Projetar } from './pecas-de-cenario';
+import type { Pincel } from './vfx/pincel';
 
-function tela(p: PecaEmVoo, proj: Projetar) {
+const RASTRO_MS = 42;
+
+function tela(p: Pick<PecaEmVoo, 'x' | 'y' | 'altura'>, proj: Projetar) {
   const base = proj(p.x, p.y);
   return { x: base.x, y: base.y - p.altura * ALTURA_PX };
+}
+
+function rastro(pincel: Pincel, de: ReturnType<typeof tela>, ate: ReturnType<typeof tela>, tamanho: number): void {
+  pincel.esticar('feixe', de, ate, 12 * tamanho, { cor: 0x9a57fa, alpha: 0.72, aditivo: true });
+  pincel.esticar('feixe', de, ate, 3.5, { cor: 0xf6dfff, alpha: 0.87, aditivo: true });
 }
 
 export function desenharTelecinese(lote: LoteDestrocos, t: Telecinese, tick: number, proj: Projetar, reduzido: boolean,
@@ -16,7 +24,7 @@ export function desenharTelecinese(lote: LoteDestrocos, t: Telecinese, tick: num
   const pecas = coreografia(t, ms, reduzido);
   const pincel = lote.pincel;
   // A ponta do rastro segue a curva real, inclusive a queda vertical da chuva.
-  const anteriores = !reduzido && pincel ? new Map(coreografia(t, Math.max(0, ms - 42), false).map(p => [p.indice, p])) : null;
+  const anteriores = !reduzido && pincel ? new Map(coreografia(t, Math.max(0, ms - RASTRO_MS), false).map(p => [p.indice, p])) : null;
   const origem = proj(t.x, t.y);
   let ultima;
   for (const p of pecas) {
@@ -27,9 +35,20 @@ export function desenharTelecinese(lote: LoteDestrocos, t: Telecinese, tick: num
     const ponto = tela(p, proj);
     const anterior = anteriores?.get(p.indice);
     if (anterior) {
-      const de = tela(anterior, proj);
-      pincel.esticar('feixe', de, ponto, 12 * p.tamanho, { cor: 0x9a57fa, alpha: 0.72, aditivo: true });
-      pincel.esticar('feixe', de, ponto, 3.5, { cor: 0xf6dfff, alpha: 0.87, aditivo: true });
+      let de = tela(anterior, proj);
+      if (p.desvio && ms - p.desvio.ms < 110) {
+        const idade = ms - p.desvio.ms;
+        const contato = tela(p.desvio, proj);
+        // No ricochete, o rastro dobra na colisão em vez de atravessar o canto.
+        if (idade < RASTRO_MS) {
+          rastro(pincel, de, contato, p.tamanho);
+          de = contato;
+        }
+        pincel.desenhar('clarao', contato.x, contato.y, {
+          sx: 1.5, cor: 0xffd794, alpha: 0.82 * (1 - idade / 110), aditivo: true,
+        });
+      }
+      rastro(pincel, de, ponto, p.tamanho);
       if (!p.disparada && p.indice < 6) {
         pincel.esticar('feixe', { x: origem.x, y: origem.y - 32 }, ponto, 4,
           { cor: 0xc591ff, alpha: 0.48 * p.carga, aditivo: true });
