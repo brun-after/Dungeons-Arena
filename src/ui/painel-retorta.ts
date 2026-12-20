@@ -3,7 +3,7 @@ import { nomeDaSequencia } from '../combat/alquimista/sequencias';
 import { retortaDe } from '../combat/alquimista/oficio';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
 import { cargasDaRetorta, comandoDaFormula, equipadas, nucleosAtivos } from '../combat/alquimista/controles';
-import { alquimista, formulaDe, idFormula, type Formula, type Preparo } from '../combat/alquimista/tipos';
+import { alquimista, formulaDe, idFormula, PAVIO_ALIADO_MS, type Formula, type Preparo } from '../combat/alquimista/tipos';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { tiroLivre } from '../combat/linha-de-tiro';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -149,11 +149,11 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
       const fora = c && aliado && h && chebyshev(celulaOcupada(j),c)>alcanceDe(ctx,j,h,s.tick);
       const bloqueio = c && !tiroLivre(s,ctx,j,c);
       const vitima = c && s.entidades.find(e=>!e.morto && j!==e && e.x===c.x && e.y===c.y);
-      const destino = aliado ? 'Imbuir ' + aliado.nome : (vitima?.nome ?? 'Chão');
+      const destino = aliado ? aliado.nome : (vitima?.nome ?? 'Chão');
       const contato = c && !aliado && !p.b && s.residuos?.find(o=>o.donoId===j.id && !o.b && o.ateTick>s.tick &&
         Math.hypot(o.x-c.x,o.y-c.y)<=o.raio && tiroLivre(s,ctx,o,c) && nomeDaSequencia(o.a,p.a));
       const seq = contato && nomeDaSequencia(contato.a,p.a);
-      const instrucao = aliado ? 'Reveste os ataques' : seq ? 'Pode formar ' + (REACOES[seq] ?? seq) : EFEITO[nome];
+      const instrucao = aliado ? 'Imbuir e prender bomba (' + String(PAVIO_ALIADO_MS / 1000) + ' s)' : seq ? 'Pode formar ' + (REACOES[seq] ?? seq) : EFEITO[nome];
       const texto = fora ? 'Aliado fora de alcance' : bloqueio ? 'Obstáculo na trajetória' : destino + ' · ' + (instrucao ?? '');
       const mana = faltaMana ? 'Falta mana' : String(total) + ' mana';
       const aviso = r.pressao + Math.round((p.b ? 30 : 18)*(retortaDe(ctx,j)==='contencao' ? 0.75 : 1)) >= 100;
@@ -172,7 +172,7 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
     }
     if (bomba) {
       const alvo = bomba.presa && buscarEntidade(s,bomba.presa);
-      const modo = bomba.acionarEm ? 'Detonando' : alvo ? 'Presa em ' + alvo.nome : bomba.fixada ? 'Fixada no cenário'
+      const modo = bomba.acionarEm ? 'Detonando' : alvo ? (bomba.transportada ? 'Com ' : 'Presa em ') + alvo.nome : bomba.fixada ? 'Fixada no cenário'
         : bomba.captura !== undefined ? 'Em órbita' : bomba.pousoAte ? 'No chão' : bomba.controle === 'atrair' ? 'Voltando'
         : bomba.controle === 'repelir' ? 'Repelida' : bomba.fragmento ? 'Fragmentos' : 'Em voo';
       const dica = !cargasDaRetorta(s,j).soltas ? proxima(s,j,bomba) ?? 'Só pode detonar' : 'Controle as bombas soltas';

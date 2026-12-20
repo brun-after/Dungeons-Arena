@@ -1,6 +1,6 @@
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TATICAS } from '../combat/taticas-comuns';
-import { formulaDe, type Formula } from '../combat/alquimista/tipos';
+import { formulaDe, PAVIO_ALIADO_MS, type Formula } from '../combat/alquimista/tipos';
 import { receita } from './formulas-alquimicas';
 import { teclaDaAcao } from './nome-tecla';
 import { tempoDePreparo } from '../combat/preparo';
@@ -39,7 +39,7 @@ function usosDoFrasco(a: Formula, j: Entidade): string[] {
   const linhas = [
     'Repita a fórmula para arremessar. ' + r.jogar,
     tecla('Beber', 'movimento2') + ' · ' + r.beber,
-    'Arremessar em aliado · ' + r.aliado,
+    'Arremessar em aliado · Ele carrega a bomba por até ' + String(PAVIO_ALIADO_MS / 1000) + ' s. ' + r.aliado,
   ];
   if (b && a !== b) {
     const mistura = receita({ a, b });

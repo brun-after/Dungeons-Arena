@@ -10,13 +10,15 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | 1 → 1 ou 2 → 2 | Arremessa a fórmula pura. |
 | 1 → 2 ou 2 → 1 | Mistura as duas. Qualquer uma das duas teclas confirma o arremesso. |
 | V durante o preparo | Bebe a substância. Sem preparo, desliza. |
-| Selecionar um aliado e arremessar | Reveste os ataques desse aliado. Atravessar a trajetória de outro arremesso não transfere a bomba. |
+| Selecionar um aliado e arremessar | Reveste os ataques dele e prende a bomba ao aliado por até 6 s. Atravessar a trajetória de outro arremesso não transfere a bomba. |
 | 1 em recarga | Atrai bombas próprias soltas. |
 | 2 em recarga | Repele bombas próprias soltas. |
 | X | Detona as bombas, inclusive durante o gesto de lançamento. Outro toque alcança os novos cacos. Se só restam núcleos de Éter, antecipa a implosão. Sem cargas ou núcleos, executa Salto explosivo. |
 | Shift | Cancela o preparo. A Propulsão bem-sucedida alivia 36 pontos de pressão. |
 
-As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. Um revestimento normal dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+A bomba acompanha o aliado e explode onde ele estiver ao fim dos 6 s ou quando o Alquimista usar X. Se o aliado morrer ou sair, a bomba explode na última posição conhecida. Atrair e repelir só movem bombas soltas.
+
+As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento independe do pavio e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
 
 ## Mira e leitura do combate
 

@@ -57,7 +57,7 @@ function contato(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba, a: Formula) {
 export function atravessouReagente(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba) {
   if (b.b || b.fragmento || b.ressoou || b.oficio || (b.a !== 'eter' && b.a !== 'resina')) return false;
   if (b.a === 'eter' && s.bombas?.some(o => o.donoId === b.donoId && o.a === 'resina' && !o.b &&
-      !o.fragmento && !o.ressoou && !o.detonar && (o.presa || o.fixada) && distancia(o,b) < 0.6 &&
+      !o.fragmento && !o.transportada && !o.ressoou && !o.detonar && (o.presa || o.fixada) && distancia(o,b) < 0.6 &&
       tiroLivre(s,ctx,ponto(b),ponto(o)))) return true;
   const r = contato(s,ctx,b,b.a === 'eter' ? 'resina' : 'eter');
   if (!r) return false;
@@ -70,7 +70,7 @@ export function atravessouReagente(s: EstadoJogo, ctx: ContextoSimulacao, b: Bom
 function combinarNoContato(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba) {
   if (b.a === 'eter' || b.a === 'fulminato') {
     const cola = s.bombas?.find(o => o.donoId === e.id && !o.b && o.a === 'resina' &&
-      !o.fragmento && !o.ressoou && !o.detonar && (o.presa || o.fixada) &&
+      !o.fragmento && !o.transportada && !o.ressoou && !o.detonar && (o.presa || o.fixada) &&
       distancia(o,b) <= 1 && tiroLivre(s,ctx,ponto(b),ponto(o)));
     // Uma gota antiga pode ter cedido lugar a outra antes de a carga presa expirar.
     if (cola && !s.residuos?.some(r => r.frascoId === cola.id && r.ateTick > s.tick)) {
