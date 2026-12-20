@@ -1,9 +1,10 @@
 // As partículas da transformação elemental do Mago (marco 62, 13/12/2026, D-225): o que sai do corpo tomado pelo
 // elemento, por cima do shader (cena3d/transformacao3d.ts) e também na cena 2D. O fogo envolve em chamas altas, o gelo
 // solta geada e lascas, o raio estala em arcos, a terra solta poeira e cascalho, o veneno pinga e borbulha, as trevas
-// soltam fumaça NEGRA (sem mistura aditiva), a luz irradia. `sobrecarga_cheia` é o anel do aviso; `descarga_*`, o
+// soltam fumaça negra e roxa (sem mistura aditiva), a luz irradia. `sobrecarga_cheia` é o anel do aviso; `descarga_*`, o
 // estouro em volta de quem descarregou. Dado puro, no formato de presets-particula.ts (que espalha estes no catálogo).
 
+import { fumacaTrevas } from './fumaca-trevas';
 import type { Emissao } from './presets-particula';
 
 export type NomePresetTransformacao =
@@ -35,11 +36,7 @@ export const PRESETS_TRANSFORMACAO: Readonly<Record<NomePresetTransformacao, rea
     { ...CORPO, textura: 'gota', quantidade: 1, vidaMs: [400, 700], velocidade: [10, 30], direcao: 'baixo', gravidade: 280, escala: [0.6, 0.4], alpha: [1, 0], aditivo: false, cor: 0x58d68d },
     { ...CORPO, textura: 'bolha', quantidade: 1, vidaMs: [600, 900], velocidade: [10, 25], direcao: 'cima', gravidade: -20, escala: [0.3, 0.6], alpha: [0.8, 0], aditivo: false, cor: 0x8ef06a },
   ],
-  trans_trevas: [
-    // A fumaça negra: escura e sem somar luz, subindo devagar do corpo roxo.
-    { ...CORPO, textura: 'fumaca', quantidade: 2, vidaMs: [900, 1400], velocidade: [12, 30], direcao: 'cima', gravidade: -18, escala: [0.6, 1.8], alpha: [0.7, 0], aditivo: false, cor: 0x07030b, arrasto: 0.5, turbulencia: 25 },
-    { ...CORPO, textura: 'ponto', quantidade: 1, vidaMs: [400, 700], velocidade: [20, 40], direcao: 'cima', gravidade: 0, escala: [0.35, 0.05], alpha: [0.9, 0], aditivo: true, cor: 0xa56cf0 },
-  ],
+  trans_trevas: [fumacaTrevas(2, { ...CORPO, vidaMs: [900, 1400], alpha: [0.7, 0] })],
   trans_sagrado: [
     { ...CORPO, textura: 'brilho', quantidade: 2, vidaMs: [500, 800], velocidade: [30, 60], direcao: 'fora', gravidade: -10, escala: [0.8, 0.1], alpha: [1, 0], aditivo: true, cor: 0xfff3c4 },
     { ...CORPO, textura: 'estrela', quantidade: 1, vidaMs: [500, 800], velocidade: [10, 25], direcao: 'cima', gravidade: 0, escala: [0.5, 0.2], alpha: [1, 0], aditivo: true, cor: 0xffffff, giro: [-2, 2] },

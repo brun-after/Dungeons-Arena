@@ -6,13 +6,16 @@ import { Pincel } from '../../src/render/vfx/pincel';
 import { Espaco, espacoDo, projetarLente, type Frente } from '../../src/render/vfx/grimorio/espaco';
 import { formaDe } from '../../src/render/vfx/grimorio/formas';
 import { voo } from '../../src/render/vfx/grimorio/continuos';
+import { passagem, reacao } from '../../src/render/vfx/grimorio/reacao';
+import type { Tela } from '../../src/render/vfx/grimorio/tracos';
+import { PRESETS_PARTICULA } from '../../src/render/presets-particula';
 import { CONTEUDO } from '../apoio/fases';
 
 describe('Matéria no espaço da câmera', () => {
-  it('as chamas sobem em qualquer direção de tiro e o sprite seguinte recupera a rotação', () => {
+  it('as chamas e a fumaça sobem em qualquer direção de tiro e o sprite seguinte recupera a rotação', () => {
     const pai = new Container();
     const p = new Pincel(pai, () => Texture.WHITE);
-    for (const nome of ['labareda', 'fagulha_alta', 'fagulha_baixa', 'chama3', 'lamina'] as const) {
+    for (const nome of ['labareda', 'fagulha_alta', 'fagulha_baixa', 'chama3', 'espectro', 'lamina'] as const) {
       for (const ang of [Math.PI / 2, -Math.PI / 2, Math.PI, 5.9]) {
         p.comecar();
         p.desenhar(nome, 2, 2, { rot: ang, sy: -1, plano: 0.4 });
@@ -27,6 +30,43 @@ describe('Matéria no espaço da câmera', () => {
       }
     }
     p.destruir();
+  });
+
+  it.each([false, true])('a fumaça de trevas sobe no rastro e se dispersa no impacto (mínimo %s)', simples => {
+    const h = CONTEUDO.habilidades.get('projetil_trevas');
+    if (!h) throw new Error('Projétil ausente');
+    const f = formaDe(h);
+    const em = { x: 60, y: 40 };
+    const amostra = (t: number, impacto: boolean) => {
+      const fios: number[] = [];
+      const p: Tela = {
+        desenhar(nome, _x, y, traco) {
+          expect(nome).toBe('espectro');
+          if (traco?.alpha) fios.push(y);
+        },
+        esticar() { throw new Error('Rastro sólido'); },
+      };
+      if (impacto) reacao(p, f, em, em, t, simples, true);
+      else passagem(p, f, { x: 0, y: 40 }, em, t, simples);
+      return fios;
+    };
+    for (const impacto of [true, false]) {
+      const inicio = amostra(0.1, impacto);
+      expect(inicio.length).toBeGreaterThan(0);
+      expect(amostra(0.2, impacto)[0]).toBeLessThan(inicio[0] ?? 0);
+    }
+    expect(amostra(1, true)).toHaveLength(0);
+  });
+
+  it('as trevas emitem fumaça ascendente que conserva o preto e se apaga', () => {
+    for (const nome of ['mat_trevas', 'con_trevas', 'trans_trevas', 'portal_trevas', 'aura_definhando'] as const) {
+      for (const e of PRESETS_PARTICULA[nome]) {
+        expect(e).toMatchObject({ textura: 'espectro', direcao: 'cima', aditivo: false, cor: 0xffffff });
+        expect(e.velocidade[0]).toBeGreaterThan(0);
+        expect(e.gravidade).toBeLessThan(0);
+        expect(e.alpha[1]).toBe(0);
+      }
+    }
   });
 
   it('a refração acompanha o caminho do disparo e desaparece no quadro seguinte', () => {

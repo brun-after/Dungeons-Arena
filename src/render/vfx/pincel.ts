@@ -68,7 +68,7 @@ export class Pincel {
       this.pool.push(s);
     }
     this.usados++;
-    const chama = ehChama(nome);
+    const sobe = ehChama(nome) || nome === 'espectro';
     const pigmento = pigmentado(nome);
     const pai = t.aditivo && !pigmento ? this.aditiva : this.normal;
     if (s.parent !== pai) pai.addChild(s);
@@ -76,10 +76,10 @@ export class Pincel {
     s.visible = true;
     s.anchor.set(t.ax ?? 0.5, t.ay ?? 0.5);
     s.position.set(x, y);
-    // A chama sobe mesmo quando o emissor viaja para baixo ou gira.
-    const ang = chama ? Math.sin(t.rot ?? 0) * 0.12 : t.rot ?? 0;
-    const k = chama ? 1 : t.plano ?? 1;
-    const sx = t.sx ?? 1, sy = chama ? Math.abs(t.sy ?? sx) : t.sy ?? sx;
+    // A chama e a fumaça sobem mesmo quando o emissor viaja para baixo ou gira.
+    const ang = sobe ? Math.sin(t.rot ?? 0) * 0.12 : t.rot ?? 0;
+    const k = sobe ? 1 : t.plano ?? 1;
+    const sx = t.sx ?? 1, sy = sobe ? Math.abs(t.sy ?? sx) : t.sy ?? sx;
     if (k === 1) {
       s.skew.set(0, 0);
       s.rotation = ang;

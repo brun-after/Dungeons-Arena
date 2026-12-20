@@ -13,6 +13,7 @@
 
 import type { Graphics } from 'pixi.js';
 import { tracarArco } from './arco';
+import { fiaposDeTrevas } from './fumaca-trevas';
 import { hash01 } from '../combat/entrega/rota';
 import type { Elemento } from '../combat/elementos';
 
@@ -158,19 +159,12 @@ function pepitasDeGelo(p: PincelDoChao, area: AreaDoChao, t: number, alfa: numbe
   }
 }
 
-function fumacaRoxa(p: PincelDoChao, area: AreaDoChao, t: number, alfa: number, simples: boolean, cor = 0x7a4aa8, claro = 0xb48ae0): void {
-  const g = p.ar;
+function fumacaRoxa(p: PincelDoChao, area: AreaDoChao, t: number, alfa: number, simples: boolean): void {
   const n = quantos(area, 3, simples, 14);
   for (let i = 0; i < n; i++) {
     const b = pontoDentro(p, area, i);
-    for (let k = 0; k < 3; k++) {
-      const f = (t / 2200 + hash01(area.semente, 500 + i) + k / 3) % 1;
-      const r = 3 + 7 * f;
-      const x = b.x + Math.sin(f * 4 + i) * 4 * f;
-      const y = b.y - 4 - f * 22;
-      const a = Math.sin(f * Math.PI) * 0.42 * alfa;
-      g.circle(x, y, r).fill({ color: k === 1 ? claro : cor, alpha: a });
-    }
+    const fase = t / 2200 + hash01(area.semente, 500 + i);
+    fiaposDeTrevas(p.ar, b.x, b.y, 6 + 3 * hash01(area.semente, i), fase * Math.PI * 2, alfa * 0.8);
   }
 }
 
