@@ -66,6 +66,12 @@ A mira continua em seis células. A área de impacto é radial e aparece na pré
 
 A mistura usa o maior raio básico do par, salvo o Cristal, que se abre no centro. As implosões dos cacos de Éter cobrem 1,55 célula. O Verniz desloca uma casa antes de endurecer. A imobilização do Verniz e da Âncora ocorre uma vez por alvo em cada campo. Beber Éter exige movimento para arrastar criaturas. Apenas a parte material da mistura fica no rastro.
 
+As detonações quebram objetos e atingem fontes naturais do Mundo mesmo sem inimigos por perto. A área parte da posição da bomba, inclusive quando um aliado a carrega. Paredes bloqueiam a explosão. O Fulminato deixa marcas de fogo e o Óleo Glacial deixa gelo. Se a mistura contiver os dois, prevalece o fogo. Várias explosões sobre o mesmo objeto só rendem um saque até ele se recompor.
+
+O Éter puxa escombros, inclusive nas misturas e na ultimate. O Fulminato e a fratura do Cristal espalham até seis peças por explosão. Nas misturas com Éter, a atração tem prioridade. Cada peça que atravessa um alvo válido acrescenta 25% do dano de colisão, até duas peças por alvo no mesmo polo ou explosão.
+
+Uma única peça próxima já permite ativar qualquer uma das dez habilidades de telecinese. Sem alvo, as peças ficam em órbita por até dois segundos. Se nenhum inimigo entrar no alcance e na linha de tiro, elas caem onde o vórtice se formou. Tanto essas peças quanto as espalhadas por explosões podem ser usadas de novo até o prazo original de desaparecimento.
+
 Repelir dá até 4,32 células de impulso e não renova o comando para além de dez células do operador. Atração continua disponível para recuperar a carga. O Éter comum respeita cobertura e projéteis de ultimates.
 
 Na Matilha de Prata e na Fornalha Predadora, mudar de presa com um ataque básico provoca até duas travessias por conjuração. Nos seis buracos negros, o dano do colapso contra capturados aumenta 2% por destroço ou projétil absorvido, até 28%.

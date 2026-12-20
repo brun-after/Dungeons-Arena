@@ -136,10 +136,13 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
     const host = proximos(s,ctx,e,b,1.6)[0];
     const presa = antes?.presa ?? host?.id;
     if (presa) r.presa = presa;
-    if (antes?.detritos) r.detritos = antes.detritos;
+    if (antes?.detritos) {
+      r.detritos = antes.detritos;
+      if (antes.choquesDePedra) r.choquesDePedra = antes.choquesDePedra.slice();
+    }
     if (r.combo === 'massa_compacta') r.corpos = proximos(s,ctx,e,b,r.raio).slice(0,6).map(o=>o.id);
   }
-  if (contem(r,'eter')) capturar(s,ctx,e,r,b);
+  if (contem(r,'eter')) capturar(s,ctx,e,r,b,out);
   if (contem(r,'resina') && caminhoFormula(e,idFormula('resina'),5)==='b') {
     const casulo = deixarResiduo(s,e,b,'resina');
     casulo.raio = 2.6;
@@ -325,6 +328,8 @@ export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
           if (tiroLivre(s,ctx,r,passo)) { r.x=passo.x; r.y=passo.y; }
         }
       }
+      // A explosão inicial pode ter acabado de quebrar objetos. Recolhe também o que entra depois.
+      if (idade % 12 === 0) capturar(s,ctx,e,r,undefined,out);
       atrair(s,ctx,e,r);
     }
     if (idade%6===0 && contem(r,'resina') && !contem(r,'oleo') && (r.presa || r.aderidos || r.escorreAte)) {

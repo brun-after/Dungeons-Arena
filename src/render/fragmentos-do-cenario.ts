@@ -39,6 +39,8 @@ export class FragmentosDoCenario {
     if (emCamera && !emCamera(o.x, o.y)) return;
     const idade = tick - o.abertoTick;
     const volta = inicioDaVolta(o);
+    const soltos = o.tipo === 'destrocos';
+    if (soltos && tick >= volta) return;
     const reverso = tick >= volta;
     const animar = !reduzido && (reverso || (idade < DURACAO_DESTRUICAO && this.testemunhadas.has(o.objetoId)));
     if (!animar && !o.destrocos) return;
@@ -59,6 +61,13 @@ export class FragmentosDoCenario {
     const material = materialDaPeca(formaDoDestroco(o), o.reacao);
     for (let i = 0; i < (o.destrocos ?? 0); i++) {
       const peca = pecaDaPilha(o, i, material, progresso);
+      if (o.dispersao && !reduzido) {
+        const k = Math.max(0, Math.min(1, (tick-o.dispersao.tick)/20));
+        peca.x += (o.dispersao.x-o.x)*(1-k);
+        peca.y += (o.dispersao.y-o.y)*(1-k);
+        peca.altura += 3.2*k*(1-k);
+        peca.giro += (1-k)*Math.PI*2;
+      }
       if (this.cena3d) this.cena3d.desenhar(peca);
       else if (this.lote) pecaNoPixi(this.lote, peca, projetar);
       else {
@@ -69,7 +78,7 @@ export class FragmentosDoCenario {
         g.poly([x - 7, y, x, y, x + 5, y + 4, x - 4, y + 3]).fill({ color: 0x1c1220, alpha: 0.45 });
       }
     }
-    if (!animar && !o.reacao) return;
+    if (soltos || (!animar && !o.reacao)) return;
     if (!animar && this.lote) {
       const chave = `${o.ref === 'fonte_natural' ? o.itemId : o.ref}/${o.destrocos}/${o.reacao ?? ''}/${o.x % 6}`;
       this.lote.usar(chave, p.x, p.y, modelo => { this.pintar(modelo, o, 0, 0, 1, false, false, 0, projetar); });

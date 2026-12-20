@@ -124,7 +124,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     return linhas;
   }
   const tele = TELECINESE.get(h.id);
-  if (tele) linhas.push('Telecinese · ' + tele.descricao, `Requer ${tele.minimo} ou mais destroços a até ${RAIO_DESTROCOS} células.`);
+  if (tele) linhas.push('Telecinese · ' + tele.descricao, `Com ao menos uma peça a até ${RAIO_DESTROCOS} células, o vórtice aguarda um inimigo por até 2 s. Sem alvo, as peças caem e podem ser reutilizadas.`);
   const tatica = TATICAS.get(h.id);
   if (tatica) linhas.push(tatica.uso);
   if (tele && h.alcanceCelulas) linhas.push(`Alcance da mira · ${h.alcanceCelulas} células`);

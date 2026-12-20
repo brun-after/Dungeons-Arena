@@ -13,10 +13,11 @@ import { avancar } from '../efeitos-instantaneos';
 import type { Habilidade } from '../habilidades';
 import { construirEfeito } from '../registro-efeitos';
 import { deixarResiduo } from './campos';
+import { atrairEscombros, vagasDeEscombros } from './escombros';
 import { RAIO_ETER } from './alcance';
 import { aplicarFormula, deslocar, distancia, explosao, ferir, ponto, presa, proximos, puxarPeloEter } from './impactos';
 import { retortaDe } from './oficio';
-import { contem, par, retorta, type Dose, type Formula } from './tipos';
+import { contem, expirarCapturas, par, retorta, type Dose, type Formula } from './tipos';
 import { acertoImbuidoDaVia } from './vias';
 
 export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
@@ -27,7 +28,7 @@ export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: For
   r.anterior = ponto(e);
   r.tocados = [];
   const origem = { id:e.id,...ponto(e) };
-  const pecas = par(dose,'eter','resina') ? blindar(s,ctx,e,dose) : 0;
+  const pecas = par(dose,'eter','resina') ? blindar(s,ctx,e,dose,out) : 0;
   if (contem(dose,'cristal') || par(dose,'eter','resina')) aplicarEfeito(s,ctx,e,construirEfeito('escudo',{valor:Math.ceil(e.hpMax*(0.12+pecas*0.02)),duracaoMs}),origem,null,out);
   if (contem(dose,'oleo') || contem(dose,'mercurio')) aplicarEfeito(s,ctx,e,construirEfeito('acelerado',{pct:45,duracaoMs}),origem,null,out);
   if (contem(dose,'enxofre')) {
@@ -85,6 +86,10 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
     const r = eter ? deixarResiduo(s,e,antes,cola?'resina':'oleo') : deixarResiduo(s,e,antes,d.a,d.b);
     if (cola && distancia(antes,e)<=3 && !r.frascoId) r.escorreAte=ponto(e);
   }
+  if (moveu && eter) {
+    const n = atrairEscombros(s,ctx,e,d,e,RAIO_ETER,vagasDeEscombros(s,e),out);
+    if (n) d.detritos = (d.detritos ?? 0) + n;
+  }
   if (moveu && (eter || cola)) for (const o of proximos(s,ctx,e,e,eter?RAIO_ETER:2.25).slice(0,eter?6:2)) {
     if ((o.tracao?.fim??0)>s.tick) continue;
     if (eter) puxarPeloEter(s,ctx,o,e,RAIO_ETER);
@@ -109,7 +114,10 @@ export function processarCorpo(s:EstadoJogo,ctx:ContextoSimulacao,out:EventoSimu
     if (r.imbuida && (r.imbuida.ateTick<=s.tick || r.imbuida.cargas<=0)) delete r.imbuida;
     if (r.rupturaAte && r.rupturaAte<=s.tick) delete r.rupturaAte;
     if (!r.mutacoes?.length) continue;
-    for (const d of r.mutacoes) if ((d.ateTick-s.tick)%12===0) pulso(s,ctx,e,d,r.anterior??e,out);
+    for (const d of r.mutacoes) {
+      expirarCapturas(d,s.tick);
+      if ((d.ateTick-s.tick)%12===0) pulso(s,ctx,e,d,r.anterior??e,out);
+    }
     if (r.mutacoes.some(d=>(d.ateTick-s.tick)%12===0)) r.anterior=ponto(e);
     if (r.mutacoes.some(m=>m.ateTick<=s.tick)) r.mutacoes=r.mutacoes.filter(m=>m.ateTick>s.tick);
   }

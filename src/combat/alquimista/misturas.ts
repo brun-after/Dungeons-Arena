@@ -1,5 +1,6 @@
 // Só os pares em que uma substância muda o movimento da outra precisam
 // de uma regra aqui. Os demais compõem aderência, mira, divisão e ricochete.
+import { atrairEscombros, vagasDeEscombros } from './escombros';
 import type { ContextoSimulacao } from '../../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
@@ -9,7 +10,7 @@ import { tiroLivre } from '../linha-de-tiro';
 import { aquecido, deslocar, distancia, ponto, proximos } from './impactos';
 import { contem, livre, par, type Bomba, type Residuo } from './tipos';
 
-export function emVoo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, idade: number) {
+export function emVoo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, idade: number, out: EventoSimulacao[]) {
   if (!b.b || b.sequencia || b.fragmento) return;
   if (par(b,'fulminato','enxofre') && idade % 3 === 1 && !b.manipulada) {
     const alvo = b.alvo && buscarEntidade(s,b.alvo);
@@ -17,6 +18,8 @@ export function emVoo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bom
   }
   if (!contem(b,'eter') || !contem(b,'mercurio') && !contem(b,'enxofre') || idade % 12) return;
   const foco = ponto(b);
+  const n = atrairEscombros(s,ctx,e,b,b,3,vagasDeEscombros(s,e),out);
+  if (n) b.detritos = (b.detritos ?? 0) + n;
   for (const o of proximos(s,ctx,e,b,3).slice(0,6)) if (o.id !== b.alvo && (o.tracao?.fim??0)<=s.tick) deslocar(s,ctx,o,foco,-1);
   for (const carga of s.bombas ?? []) {
     if (carga === b || carga.donoId !== e.id || !livre(carga) || (carga.controleAte ?? 0) > s.tick || distancia(carga,b)>3 || !tiroLivre(s,ctx,ponto(carga),foco)) continue;

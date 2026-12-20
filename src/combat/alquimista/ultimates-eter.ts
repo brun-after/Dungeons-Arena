@@ -1,7 +1,8 @@
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import { ticksDe } from '../../core/tempo';
 import { podeFerir } from '../../modos/relacao';
-import { inicioDaVolta } from '../../world/reconstrucao';
+import { atrairEscombros } from './escombros';
+import { quebrarNaDetonacao } from './cenario';
 import { expirarCapturas, livre, registrarCaptura } from './tipos';
 import { aberto, apontar, atingir, calor, deslizar, distancia, fio, inimigo, mover, ponto, proximos, quente, rumo, visivel, type Quadro } from './ultimates-impacto';
 import { projetar, type UltimateAlquimica } from './ultimates-tipos';
@@ -34,17 +35,7 @@ function trajetoria(q: Quadro, t: number): void {
 
 function engolirMateria(q: Quadro): void {
   const { estado, ctx, u, ator } = q;
-  if (u.detritos < LIMITE_CAPTURA.detritos) {
-    const pilhas = estado.objetos.filter(o => o.destrocos && o.abertoTick && estado.tick < inicioDaVolta(o)
-      && distancia(u,o) <= u.raio && visivel(q,u,o)).sort((a,b) => distancia(u,a) - distancia(u,b) || a.y-b.y || a.x-b.x);
-    for (const o of pilhas) {
-      if (!o.destrocos || u.detritos >= LIMITE_CAPTURA.detritos) break;
-      const n = Math.min(o.destrocos,LIMITE_CAPTURA.detritos-u.detritos);
-      for (let i=0; i<n; i++) registrarCaptura(u,o,estado.tick,'pedra');
-      o.destrocos -= n;
-      u.detritos += n;
-    }
-  }
+  u.detritos += atrairEscombros(estado,ctx,ator,u,u,u.raio,LIMITE_CAPTURA.detritos-u.detritos,q.saida,q.hab.id);
   if (u.tiros >= LIMITE_CAPTURA.projeteis) return;
   const tiros = estado.projeteis.filter(p => p.donoId !== ator.id && distancia(u,p) <= u.raio
     && !ctx.conteudo.definicoes.get(p.habilidadeId)?.base.tags.includes('ultimate')
@@ -166,6 +157,7 @@ export function colapsar(q: Quadro, etapa: string, primeiro: boolean): void {
     ? proximos(q,u,raio+3).filter(e=>calor(q,e)>0 && e.id !== u.alvo).slice(0,4).map(ponto)
     : undefined;
   const bonusPct = Math.min(28, 2 * (u.detritos + u.tiros));
+  quebrarNaDetonacao(q.estado, q.ctx, q.ator, u, u, raio, q.saida);
   for (const e of dentro) atingir(q,e,etapa,bonusPct);
   if (aquecidos) for (const e of aquecidos) fio(q,u,e,etapa);
   if (u.tipo === 'orbita') for (const ponta of u.pontos) fio(q,u,ponta,etapa);

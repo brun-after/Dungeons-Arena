@@ -2,7 +2,9 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
-import { msDe } from '../core/tempo';
+import { soltarDestrocos } from './destrocos-soltos';
+import { autoAlvo } from './selecao-de-alvos';
+import { msDe, ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { inicioDaVolta } from '../world/reconstrucao';
 import { resolverHabilidade } from './compilar-habilidade';
@@ -16,7 +18,7 @@ import type { Habilidade } from './habilidades';
 import { tiroLivre } from './linha-de-tiro';
 import { anelDePedra, erguerRelevo } from './relevo-temporario';
 import { muralhaEm } from './tatica';
-import { RAIO_DESTROCOS, REUNIR_MS } from './telecinese-catalogo';
+import { RAIO_DESTROCOS, REUNIR_MS, VORTICE_MS } from './telecinese-catalogo';
 
 export { REUNIR_MS };
 
@@ -27,6 +29,7 @@ export interface OrigemDeDestrocos extends Celula {
   forma?: string;
   reacao?: import('./elementos').Elemento;
   abertoTick?: number;
+  expiraEm?: number;
 }
 
 export function formaDoDestroco(o: Pick<import('../core/estado').ObjetoNoMundo, 'ref' | 'itemId'>): string {
@@ -43,6 +46,9 @@ export interface Telecinese extends Celula {
   quantidade: number;
   mira: Celula;
   inicio: number;
+  esperaAte?: number;
+  alcanceBusca?: number;
+  suspensaDesde?: number;
   atingidos: string[];
   choques?: ChoqueDeDestroco[];
 }
@@ -63,17 +69,28 @@ export function recolherDestrocos(estado: EstadoJogo, ctx: ContextoSimulacao, de
     const quantidade = Math.min(resta, o.destrocos);
     o.destrocos -= quantidade;
     origens.push({ x: o.x, y: o.y, quantidade, primeira: o.destrocos, forma: formaDoDestroco(o),
-      abertoTick: o.abertoTick, ...(o.reacao && { reacao: o.reacao }) });
+      abertoTick: o.abertoTick, expiraEm: inicioDaVolta(o), ...(o.reacao && { reacao: o.reacao }) });
     resta -= quantidade;
   }
   return origens;
 }
 
-export function lancarDestrocos(estado: EstadoJogo, ator: Entidade, hab: Habilidade, acaoId: number, fonte: FonteDeDano,
-  mira: Celula, origens: readonly OrigemDeDestrocos[]): void {
+export function lancarDestrocos(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade, acaoId: number, fonte: FonteDeDano,
+  mira: Celula, origens: readonly OrigemDeDestrocos[], alcance: number): void {
   const quantidade = origens.reduce((n, o) => n + o.quantidade, 0);
-  (estado.telecineses ??= []).push({ id: hab.id, chave: hab.chave, acaoId, fonte, ...celulaOcupada(ator), mira, origens, quantidade,
+  const origem = celulaOcupada(ator);
+  const busca = hab.id === 'telecinese_redemoinho' ? 3 : alcance;
+  const alvo = alvoDoVortice(estado,ctx,ator,origem,busca);
+  const esperar = !alvo;
+  (estado.telecineses ??= []).push({ id: hab.id, chave: hab.chave, acaoId, fonte, ...origem, origens, quantidade,
+    mira: alvo && mira.x === origem.x && mira.y === origem.y && hab.tipoArea !== 'ao_redor' ? celulaOcupada(alvo) : mira,
+    ...(esperar && {esperaAte: estado.tick + ticksDe(VORTICE_MS), alcanceBusca: busca}),
     inicio: estado.tick, atingidos: [] });
+}
+
+function alvoDoVortice(s: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, centro: Celula, alcance: number) {
+  return autoAlvo(s,ctx,ator,alcance,e => Math.hypot(e.x-centro.x,e.y-centro.y) <= alcance
+    && !muralhaEm(s,e.x,e.y) && tiroLivre(s,ctx,centro,celulaOcupada(e)),centro);
 }
 
 export const raioDoCerco = (n: number) => Math.min(4, 1 + Math.floor(n / 6));
@@ -93,6 +110,7 @@ export interface Voo extends Celula {
 
 /** O cliente amostra a mesma trajetória do impacto. Somente o servidor registra acertos. */
 export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] {
+  if (t.esperaAte !== undefined) return [];
   if (!incluirEmEspera && ms < REUNIR_MS) return [];
   if (t.id === 'telecinese_arremesso') return voosDoArremesso(t, ms, incluirEmEspera);
   const tempo = Math.max(0, ms - REUNIR_MS);
@@ -137,21 +155,28 @@ export function voos(t: Telecinese, ms: number, incluirEmEspera = false): Voo[] 
       }
       break;
     }
-    case 'telecinese_leque':
-      for (let i = 0; i < 3; i++) {
-        const atraso = i === 1 ? 0 : 53 + 40 * variar(i, 0);
-        const angulo = rumo + (i - 1) * 0.43 + 0.05 * variar(i, 1);
+    case 'telecinese_leque': {
+      const n = Math.min(3,t.quantidade);
+      for (let i = 0; i < n; i++) {
+        const atraso = i === Math.floor(n/2) ? 0 : 53 + 40 * variar(i, 0);
+        const angulo = rumo + (i - Math.floor(n/2)) * 0.43 + 0.05 * variar(i, 1);
         disparar(angulo, (tempo - atraso) / (82 + 9 * variar(i, 2)), 0, 0, 0.56, i, atraso);
       }
       break;
+    }
     case 'telecinese_puxao': {
-      const de = t.origens[0];
-      if (de && tempo <= 500) escrever(de.x + (t.x - de.x) * tempo / 500, de.y + (t.y - de.y) * tempo / 500,
-        Math.atan2(t.y - de.y, t.x - de.x));
+      const de = t.suspensaDesde === undefined ? t.origens[0] : t;
+      const ate = t.suspensaDesde === undefined ? t : t.mira;
+      if (de && tempo <= 500) escrever(de.x + (ate.x - de.x) * tempo / 500, de.y + (ate.y - de.y) * tempo / 500,
+        Math.atan2(ate.y - de.y, ate.x - de.x));
       break;
     }
     case 'telecinese_prensa': {
       if (tempo > 460) break;
+      if (t.quantidade === 1) {
+        escrever(t.mira.x - 2 * (1 - tempo / 460), t.mira.y, 0);
+        break;
+      }
       for (const lado of [-1, 1]) {
         const d = lado * 2 * (1 - tempo / 460);
         for (let i = -1; i <= 1; i++) escrever(t.mira.x + d, t.mira.y + i, lado === 1 ? Math.PI : 0);
@@ -184,6 +209,20 @@ export function processarTelecineses(estado: EstadoJogo, ctx: ContextoSimulacao,
   if (!estado.telecineses) return;
   estado.telecineses = estado.telecineses.filter(t => {
     const ator = buscarEntidade(estado, t.fonte.id);
+    if (t.esperaAte !== undefined) {
+      if (!ator || !vivo(ator) || estado.tick >= t.esperaAte) {
+        for (const o of t.origens) soltarDestrocos(estado,t,o);
+        return false;
+      }
+      if (estado.tick-t.inicio < ticksDe(REUNIR_MS)) return true;
+      const alvo = alvoDoVortice(estado,ctx,ator,t,t.alcanceBusca ?? 0);
+      if (!alvo) return true;
+      t.mira = celulaOcupada(alvo);
+      t.suspensaDesde = t.inicio;
+      t.inicio = estado.tick - ticksDe(REUNIR_MS);
+      delete t.esperaAte;
+      delete t.alcanceBusca;
+    }
     if (!ator || !vivo(ator)) return false;
     const ms = msDe(estado.tick - t.inicio);
     if (ms < REUNIR_MS) return true;

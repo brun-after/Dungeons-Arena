@@ -1,3 +1,5 @@
+import { VORTICE_MS } from '../combat/telecinese-catalogo';
+import { msDe } from '../core/tempo';
 import { hash01 } from '../combat/entrega/rota';
 import { porteDaLanca, raioDoCerco, REUNIR_MS, voos, type Telecinese, type Voo } from '../combat/telecinese';
 import { DURACAO_DESTRUICAO } from '../world/reconstrucao';
@@ -108,7 +110,8 @@ export function coreografia(t: Telecinese, ms: number, reduzido: boolean): PecaE
   const n = Math.min(LIMITE_VISUAL, t.quantidade);
   if (!n) return [];
   const cerco = t.id === 'telecinese_cerco';
-  const caminhos = cerco ? anel(t, n) : voos(t, ms, true);
+  const esperando = t.esperaAte !== undefined;
+  const caminhos = esperando || cerco ? anel(t, n) : voos(t, ms, true);
   if (!caminhos.length) return [];
   const pecas: PecaEmVoo[] = [];
   const origens: Peca[] = [];
@@ -122,8 +125,8 @@ export function coreografia(t: Telecinese, ms: number, reduzido: boolean): PecaE
   }
   // A prensa pode dividir duas peças em seis. Em ataques densos, peças excedentes
   // viajam agrupadas na mesma trajetória, sem trocar de lugar quando outra cai.
-  const dividir = t.id === 'telecinese_prensa';
-  const trilhas = dividir || t.id === 'telecinese_lanca' ? caminhos.length
+  const dividir = !esperando && t.id === 'telecinese_prensa';
+  const trilhas = esperando ? n : dividir || t.id === 'telecinese_lanca' ? caminhos.length
     : t.id === 'telecinese_chuva' ? Math.min(16, n)
     : t.id === 'telecinese_redemoinho' ? Math.min(12, n) : n;
   const porIndice = new Map(caminhos.map(v => [v.indice, v]));
@@ -138,7 +141,19 @@ export function coreografia(t: Telecinese, ms: number, reduzido: boolean): PecaE
     const subir = reduzido ? 1 : suave(tempo / (86 + 58 * hash01(semente, 9)));
     const reunir = reduzido ? 1 : suave((tempo - 44) / (208 + 62 * hash01(semente, 10)));
     const p: PecaEmVoo = { ...de, giro: 0, tamanho: de.tamanho * 1.19, indice: i, carga: subir, disparada: false };
-    suspender(t, v, n, ms, reduzido, p, semente);
+    if (!esperando) suspender(t, v, n, ms, reduzido, p, semente);
+    if (esperando || (t.suspensaDesde !== undefined && ms < REUNIR_MS+120)) {
+      const tempo = esperando ? ms : ms + msDe(t.inicio - (t.suspensaDesde ?? t.inicio));
+      const fase = TAU * i / n + (reduzido ? 0 : tempo * .006);
+      const queda = esperando ? suave((tempo - VORTICE_MS + 230)/230) : 0;
+      const raio = (.62 + .15*(i%3) + .09*Math.sin(2*fase))*(1-queda);
+      const peso = esperando ? 1 : 1-suave((ms-REUNIR_MS)/120);
+      p.x = misturar(p.x,t.x+Math.cos(fase)*raio,peso);
+      p.y = misturar(p.y,t.y+Math.sin(fase)*raio,peso);
+      p.altura = misturar(p.altura,.08+(1-queda)*(1.1+.35*Math.sin(fase*2+i)),peso);
+      p.giro = misturar(p.giro,fase*1.5,peso);
+      p.rumo = misturar(p.rumo,fase+Math.PI/2,peso);
+    }
     if (dividir && i >= n) p.tamanho *= reunir;
     if (i >= trilhas && t.id !== 'telecinese_lanca') {
       const a = TAU * hash01(semente, 11);

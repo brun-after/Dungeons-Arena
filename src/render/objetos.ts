@@ -448,7 +448,7 @@ export class CamadaObjetos {
         vistos.add(o.objetoId);
         continue;
       }
-      if ((o.tipo === 'coleta' || o.tipo === 'quebravel') && o.abertoTick) {
+      if ((o.tipo === 'coleta' || o.tipo === 'quebravel' || o.tipo === 'destrocos') && o.abertoTick) {
         this.mostrarProprios(o.objetoId, false);
         vistos.add(o.objetoId);
         this.fragmentos.desenhar(this.lascas, o, estado.tick, proj, this.emPe?.emCamera, movimentoReduzido);

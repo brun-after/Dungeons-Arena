@@ -8,16 +8,14 @@ import { aplicarEfeito, movimentoBloqueado } from '../efeitos';
 import { empurrar } from '../efeitos-instantaneos';
 import { tiroLivre } from '../linha-de-tiro';
 import { construirEfeito } from '../registro-efeitos';
-import { recolherDestrocos } from '../telecinese';
+import { RAIO_DESTROCOS } from '../telecinese-catalogo';
+import { atrairEscombros, vagasDeEscombros } from './escombros';
 import { deixarResiduo } from './campos';
 import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
 import { contem, par, type Dose } from './tipos';
 
-export function blindar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d: Dose) {
-  const usados = (s.residuos ?? []).reduce((n,r)=>n+(r.donoId===e.id ? r.detritos ?? 0 : 0),0);
-  if (usados >= 6) return 0;
-  const pecas = recolherDestrocos(s,ctx,e,e,'telecinese_puxao',{minimo:1,limite:6-usados});
-  d.armadura = pecas?.reduce((n,o)=>n+o.quantidade,0) ?? 0;
+export function blindar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d: Dose, out: EventoSimulacao[]) {
+  d.armadura = atrairEscombros(s,ctx,e,d,e,RAIO_DESTROCOS,vagasDeEscombros(s,e),out);
   return d.armadura;
 }
 

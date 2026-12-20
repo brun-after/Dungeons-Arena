@@ -5,6 +5,7 @@
 // Marco 9A (14/10/2026): ouro (vai para a bolsa), loot com quantidade e os interagíveis (baú e loja),
 // que não são coletados ao pisar: abrem pelo comando `interagir` (world/interacao.ts).
 
+import { inicioDaVolta } from './reconstrucao';
 import { chaoAVista } from './geografia';
 import { TIPOS_DO_MUNDO } from '../mundo/objetos-mundo';
 import { armarBuff, EFEITOS_OFENSIVOS } from '../progression/buffs';
@@ -40,7 +41,7 @@ export function interagivel(o: ObjetoNoMundo): boolean {
 /** Ninguém coleta: interagíveis e a porta temporária do boss (marco 10A-1, world/portas.ts). */
 // 16/11/2026 (D-184): a luz de XP tem coleta própria (só o dono, de perto; progression/orbe-xp.ts).
 function coletavel(o: ObjetoNoMundo): boolean {
-  return o.tipo !== 'lobo_entregador' && !interagivel(o) && o.tipo !== 'saida' && o.tipo !== 'quebravel' && o.tipo !== 'orbe_xp';
+  return o.tipo !== 'lobo_entregador' && !interagivel(o) && o.tipo !== 'saida' && o.tipo !== 'quebravel' && o.tipo !== 'destrocos' && o.tipo !== 'orbe_xp';
 }
 
 /**
@@ -48,7 +49,7 @@ function coletavel(o: ObjetoNoMundo): boolean {
  * nasce onde ele estava.
  */
 function ocupada(estado: EstadoJogo, x: number, y: number): boolean {
-  return estado.objetos.some((o) => o.x === x && o.y === y && o.tipo !== 'quebravel' && o.tipo !== 'orbe_xp');
+  return estado.objetos.some((o) => o.x === x && o.y === y && o.tipo !== 'quebravel' && o.tipo !== 'destrocos' && o.tipo !== 'orbe_xp');
 }
 
 /** Quem coleta: entidades controladas por jogadores (local ou remoto), nunca a IA. */
@@ -244,6 +245,7 @@ const CHECAGEM_TICKS = 60;
 export function expirarDrops(estado: EstadoJogo, ctx: ContextoSimulacao): void {
   if (estado.tick % CHECAGEM_TICKS !== 0) return;
   const vencido = (o: ObjetoNoMundo): boolean => {
+    if (o.tipo === 'destrocos') return !o.destrocos || estado.tick >= inicioDaVolta(o);
     if (o.largadoTick === undefined) return false;
     const ms = prazoNoChaoMs(ctx, o);
     return ms !== null && estado.tick - o.largadoTick >= ticksDe(ms);

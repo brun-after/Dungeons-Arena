@@ -14,7 +14,8 @@ import { empurrar, puxar } from '../efeitos-instantaneos';
 import { aplicarImpacto } from '../golpe';
 import { tiroLivre } from '../linha-de-tiro';
 import { habilidadeDoAtor } from '../perfil';
-import { quebrarEm } from '../quebraveis';
+import { quebrarNaDetonacao } from './cenario';
+import { atrairEscombros, espalharEscombros, vagasDeEscombros } from './escombros';
 import { construirEfeito } from '../registro-efeitos';
 import { caminhoFormula } from './oficio';
 import { contem, idFormula, par, type Bomba, type Formula, type Preparo } from './tipos';
@@ -93,6 +94,7 @@ export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, 
 export function aplicarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
   const uso = { a, ...(b && { b }) };
   const foco = ponto(o);
+  if (contem(uso,'eter')) atrairEscombros(s,ctx,e,{},foco,4,vagasDeEscombros(s,e),out);
   const vizinhos = proximos(s, ctx, e, foco, contem(uso, 'eter') ? 4 : 2.5).slice(0, 6);
   for (const [i, alvo] of vizinhos.entries()) {
     if (contem(uso, 'eter')) deslocar(s, ctx, alvo, foco, -2);
@@ -133,13 +135,9 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
       aplicarEfeito(s, ctx, o, ef.efeito, { id: e.id, ...local, habilidadeId: idFormula(p.a) }, null, out);
     }
   }
-  if (contem(p, 'fulminato')) {
-    const raio = Math.min(3, Math.ceil(r));
-    const celulas: Celula[] = [];
-    for (let x = -raio; x <= raio; x++) for (let y = -raio; y <= raio; y++) {
-      const alvo = { x: local.x + x, y: local.y + y };
-      if (Math.hypot(x, y) <= r && tiroLivre(s, ctx, local, alvo)) celulas.push(alvo);
-    }
-    quebrarEm(s, ctx, celulas, e, out, 'fogo');
+  // A fratura central do Cristal usa apenas o dano do cristal, mas a bomba conserva a mistura.
+  quebrarNaDetonacao(s, ctx, e, b ?? p, c, r, out);
+  if (!b?.fragmento && !contem(b ?? p,'eter') && (contem(p,'fulminato') || contem(p,'cristal'))) {
+    espalharEscombros(s,ctx,e,c,r,out,idFormula(p.a));
   }
 }

@@ -3,6 +3,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { lerComando } from '../../src/arena/protocolo';
+import { criarBomba, processarBombas } from '../../src/combat/alquimista/bombas';
+import { FORMULAS, idFormula } from '../../src/combat/alquimista/tipos';
+import { OBSTACULO } from '../../src/world/geografia';
 import { quebrarEm, quebravelEm, saqueDe } from '../../src/combat/quebraveis';
 import type { Comando } from '../../src/core/comandos';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
@@ -44,6 +47,75 @@ function cenario(classeId = 'guerreiro', modo = 'campanha') {
   };
   return { ctx, estado, eventos, j, tick, avancar, barril };
 }
+
+it('a Explosão do Mago espalha os escombros do próprio impacto', () => {
+  const c = cenario('mago');
+  comKit(c.j(), ['explosao']);
+  const barril = c.barril(6,5);
+  c.tick({ t:'usarHabilidade', id:'explosao', alvo:{x:5,y:5} });
+  c.avancar(90);
+  expect(barril.abertoTick).toBeGreaterThan(0);
+  expect(c.estado.objetos.some(o => o.tipo==='destrocos' && o.x>6 && o.destrocos)).toBe(true);
+});
+
+describe('detonações do Alquimista no cenário', () => {
+  it.each(FORMULAS)('%s quebra um barril com X mesmo sem inimigo e sem atingir o que está fora do raio', f => {
+    const c = cenario('alquimista');
+    const id = idFormula(f);
+    comKit(c.j(), [id]);
+    const perto = c.barril(5, 5), longe = c.barril(9, 5);
+    const usar = { t: 'usarHabilidade', id, alvo: { x: 7, y: 5 } } as const;
+    c.tick(usar, usar);
+    for (let i=0; i<40 && !c.estado.bombas?.length; i++) c.tick();
+    c.avancar(15);
+    expect(perto.abertoTick).toBe(0);
+    c.tick({ t: 'movimentoClasse', botao: 2 });
+    expect(c.eventos.filter(ev => ev.t === 'quebrou')).toMatchObject([{ objetoId: perto.objetoId, porId: 'j' }]);
+    expect(longe.abertoTick).toBe(0);
+    expect(perto.reacao).toBe(f === 'fulminato' ? 'fogo' : f === 'oleo' ? 'gelo' : undefined);
+  });
+
+  it('a mistura explode no aliado e só quebra objetos no destino, inclusive quando o Éter implode depois', () => {
+    const c = cenario('alquimista');
+    const g = criarJogador(obter(CONTEUDO.classes.get('guerreiro'), 'classe'), 'g', 4, 5, c.ctx.balance);
+    g.equipe = c.j().equipe;
+    c.estado.entidades.push(g);
+    const origem = c.barril(4, 4), destino = c.barril(8, 4);
+    const a = { t: 'usarHabilidade', id: idFormula('resina'), alvo: g.id } as const;
+    c.tick(a, { ...a, id: idFormula('eter') }, a);
+    c.avancar(40);
+    g.x = 8;
+    c.tick({ t: 'movimentoClasse', botao: 2 });
+    expect(destino.abertoTick).toBeGreaterThan(0);
+    expect(origem.abertoTick).toBe(0);
+    const novo = c.barril(9, 5);
+    c.tick({ t: 'movimentoClasse', botao: 2 });
+    expect(novo.abertoTick).toBeGreaterThan(0);
+    expect(c.eventos.filter(ev => ev.t === 'quebrou')).toHaveLength(2);
+  });
+
+  it('a detonação automática respeita cobertura, posição fracionária e uma única coleta por árvore', () => {
+    const c = cenario('alquimista', 'mundo');
+    const mapa = SALA_ABERTA.slice();
+    mapa[5] = '#.....#....#';
+    const fase = faseDeTexto(mapa);
+    const obstaculos = new Uint8Array(fase.largura * fase.altura);
+    obstaculos[4 * fase.largura + 5] = OBSTACULO.arvore;
+    const ctx = { ...c.ctx, fase: { ...fase, obstaculos } };
+    const coberto = c.barril(7, 5), fora = c.barril(3, 5), dentro = c.barril(5, 7);
+    c.estado.tick = 20;
+    for (let i=0; i<2; i++) {
+      const b = obter(criarBomba(c.estado, ctx, c.j(), 'eter', undefined, dentro), 'bomba');
+      b.x = 5.2; b.y = 5; b.ateTick = c.estado.tick;
+    }
+    processarBombas(c.estado, ctx, c.eventos);
+    expect(coberto.abertoTick).toBe(0);
+    expect(fora.abertoTick).toBe(0);
+    expect(dentro.abertoTick).toBe(20);
+    expect(c.estado.objetos.filter(o => o.ref === 'fonte_natural')).toMatchObject([{ x: 5, y: 4, abertoTick: 20 }]);
+    expect(c.eventos.filter(ev => ev.t === 'quebrou')).toHaveLength(2);
+  });
+});
 
 describe('quebráveis', () => {
   it('os tipos do balance existem e o saque é determinístico e dentro da tabela', () => {

@@ -266,6 +266,9 @@ export function iniciarAcao(
   } else {
     alvo = escolherAlvo(estado, ctx, ator, hab, alvoPedido, origem);
   }
+  const tele = TELECINESE.get(hab.id);
+  const destino = celula ?? alvo;
+  if (tele && (!destino || chebyshev(origem,destino) > alcance)) { alvo = null; celula = origem; }
   if (!alvo && !celula) return animal ? true : recusar('sem_alvo');
   // Marco 24: a regra do ritual é do Dízimo; a ultimate que drena sai mesmo com a vida cheia.
   if (!ultimate && hab.efeitos.some((ef) => ef.tipo === 'drenar_invocacao')) {
@@ -299,7 +302,6 @@ export function iniciarAcao(
   // cortaria a animação do salto para trás). No mesmo rumo (o dash até o alvo) e as skills saem na hora: segurar tudo
   // deixava o guerreiro forte demais nas metas.
   if (ehBasico(ator, hab.id) && !andarCabeNoDeslize(ctx, ator, estado.tick, mira.x - origem.x, mira.y - origem.y)) return recusar('movimento');
-  const tele = TELECINESE.get(hab.id);
   const destrocos = tele && recolherDestrocos(estado, ctx, origem, mira, hab.id, tele);
   if (tele && !destrocos) return recusar('sem_destrocos');
   if (ator.miraChuva) ator.miraChuva = null;
@@ -602,7 +604,7 @@ function lancar(
   if (!usoAtual) return;
   const { hab, fonte, tecnica, combo, multiplos } = usoAtual;
   if (TELECINESE.has(hab.id)) {
-    if (destrocos) lancarDestrocos(estado, ator, hab, acaoId, fonte, mira, destrocos);
+    if (destrocos) lancarDestrocos(estado, ctx, ator, hab, acaoId, fonte, mira, destrocos, alcanceDe(ctx,ator,hab,estado.tick));
     return;
   }
   if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;

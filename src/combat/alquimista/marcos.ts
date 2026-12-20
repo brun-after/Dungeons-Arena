@@ -19,6 +19,7 @@ import { erguerRelevo } from '../relevo-temporario';
 import { muralhaEm } from '../tatica';
 import { deslocar, distancia, ponto, presa, proximos } from './impactos';
 import { caminhoFormula } from './oficio';
+import { atrairEscombros, vagasDeEscombros } from './escombros';
 import { contem, idFormula, livre, registrarCaptura, type Bomba, type Residuo } from './tipos';
 
 function livreParaTiro(s: EstadoJogo, ctx: ContextoSimulacao, de: Celula, alvo: Celula) {
@@ -89,34 +90,29 @@ export function onda(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomb
   }
 }
 
-export function capturar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, b: Bomba) {
+export function capturar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, b?: Bomba, out: EventoSimulacao[] = []) {
+  if (b) {
+    r.rumoX = b.vx || b.alvoX - e.x;
+    r.rumoY = b.vy || b.alvoY - e.y;
+    if (b.detritos) {
+      r.detritos = (r.detritos ?? 0) + b.detritos;
+      if (b.choquesDePedra) (r.choquesDePedra ??= []).push(...b.choquesDePedra);
+      if (b.capturasVisuais) for (const p of b.capturasVisuais) registrarCaptura(r,p,p.tick,'pedra');
+    }
+  }
   const id = idFormula('eter');
-  r.rumoX = b.vx || b.alvoX - e.x;
-  r.rumoY = b.vy || b.alvoY - e.y;
-  const usado = s.residuos?.reduce((n, o) => n + (o.donoId === e.id ? o.detritos ?? 0 : 0), 0) ?? 0;
+  let vagas = vagasDeEscombros(s,e);
+  if (!vagas) return;
   const caminho = caminhoFormula(e, id, 3);
   const raio = caminhoFormula(e, id, 2) ? r.raio + 1 : r.raio;
-  const armadura = e.retorta?.mutacoes?.reduce((n, d) => n + (d.armadura ?? 0), 0) ?? 0;
-  let vagas = 6 - usado - armadura;
-  if (caminho === 'b') {
+  if (b && caminho === 'b') {
     const capturas = proximos(s, ctx, e, r, raio).filter(o => o.id !== r.presa && o.arquetipo !== 'boss').slice(0, 6);
     for (const o of capturas) if (deslocar(s, ctx, o, r, -1)) vagas--;
-  }
-  if (vagas <= 0) return;
-  // Lastro preserva a coleta de pilhas pesadas até cinco casas sem alargar o puxão de criaturas.
+    r.vagasOcupadas = Math.max(0,vagasDeEscombros(s,e)-vagas);
+  } else vagas -= r.vagasOcupadas ?? 0;
   const coleta = caminho === 'a' && !r.caco ? Math.max(raio,5) : raio;
-  const pilhas = s.objetos.filter(o => o.destrocos && o.abertoTick && s.tick < inicioDaVolta(o)
-    && distancia(o, r) <= coleta && tiroLivre(s, ctx, r, o));
-  pilhas.sort((a, b) => (caminho === 'a' ? (b.destrocos ?? 0) - (a.destrocos ?? 0) : 0)
-    || distancia(a, r) - distancia(b, r) || a.y - b.y || a.x - b.x);
-  for (const p of pilhas) {
-    if (!p.destrocos || vagas <= 0) break;
-    const n = Math.min(vagas, p.destrocos);
-    for (let i=0; i<n; i++) registrarCaptura(r,p,s.tick,'pedra');
-    p.destrocos -= n;
-    vagas -= n;
-    r.detritos = (r.detritos ?? 0) + n;
-  }
+  const n = atrairEscombros(s,ctx,e,r,r,coleta,vagas,out,id,caminho === 'a');
+  if (n) r.detritos = (r.detritos ?? 0) + n;
 }
 
 export function compactar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) {

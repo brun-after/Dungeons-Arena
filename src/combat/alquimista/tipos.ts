@@ -16,7 +16,7 @@ export const alquimista = (e: Entidade) => (e.bolsa?.classeId ?? e.classeId) ===
 export interface Preparo { a: Formula; b?: Formula }
 export const contem = (p: Preparo, f: Formula) => p.a === f || p.b === f;
 export const par = (p: Preparo, a: Formula, b: Formula) => contem(p, a) && contem(p, b);
-export interface Dose extends Preparo {
+export interface Dose extends Preparo, FocoDeCaptura {
   ateTick: number;
   rumoX?: number; rumoY?: number; quicou?: number; presa?: string; armadura?: number;
 }
@@ -35,7 +35,7 @@ export interface Retorta {
   tocados?: string[];
   escudoCacos?: number;
 }
-export interface Bomba extends Celula, Preparo {
+export interface Bomba extends Celula, Preparo, FocoDeCaptura {
   ajusteRaio?:number; impactosIrmaos?:string[];
   rumoX?: number; rumoY?: number; impulsoInicial?: number; acionarEm?: number; pousoAte?: number;
   controle?: 'atrair' | 'repelir'; controleAte?: number; reagente?: number;
@@ -48,7 +48,7 @@ export interface Bomba extends Celula, Preparo {
   fonte: FonteDeDano; chave: string; manipulada?: boolean; geracao?: number;
   movida?: boolean; viaX?: number; viaY?: number; alvos?: string[];
   adesivo?: number; pedraX?: number; pedraY?: number; faixa?: number;
-  origem?: number; fila?: number; secundarias?: number; detritos?: number;
+  origem?: number; fila?: number; secundarias?: number;
 }
 export interface CapturaVisual extends Celula {
   tick: number;
@@ -58,7 +58,18 @@ export interface CapturaVisual extends Celula {
 }
 export const MAX_CAPTURAS_VISUAIS = 18;
 export const DURACAO_CAPTURA_VISUAL = 33;
-type FocoDeCaptura = { capturasVisuais?: CapturaVisual[] };
+export interface FocoDeCaptura {
+  capturasVisuais?: CapturaVisual[];
+  choquesDePedra?: string[];
+  detritos?: number;
+}
+
+export function clonarCapturas(f: FocoDeCaptura) {
+  return {
+    ...(f.choquesDePedra && {choquesDePedra: f.choquesDePedra.slice()}),
+    ...(f.capturasVisuais && {capturasVisuais: f.capturasVisuais.map(c=>({...c}))}),
+  };
+}
 
 export function expirarCapturas(foco: FocoDeCaptura, tick: number) {
   const lista = foco.capturasVisuais;
@@ -76,14 +87,14 @@ export function registrarCaptura(foco: FocoDeCaptura, origem: Celula, tick: numb
 export interface Residuo extends Celula, Dose {
   escorreAte?: Celula;
   aderidos?: { id: string; de?: string }[];
-  capturasVisuais?: CapturaVisual[];
   desviosVisuais?: number[];
+  vagasOcupadas?: number;
   caco?: boolean; trilhaDe?: number; enraizados?: string[]; deslizaram?: string[];
   frascoId?: number;
   rumoX?: number; rumoY?: number; rastreado?: string; elo?: string;
   oleoAnterior?: number; inflamou?: boolean; rastro?: number; endureceEm?: number; acendeEm?: number;
   donoId: string; raio: number; id: number; desdeTick: number; presa?: string;
-  combo?: string; movido?: boolean; corpos?: string[]; detritos?: number; ultimo?: number;
+  combo?: string; movido?: boolean; corpos?: string[]; ultimo?: number;
 }
 export const retorta = (e: Entidade): Retorta => e.retorta ??= { pressao: 0 };
 export const PAVIO_ALIADO_MS = 6000;
@@ -92,6 +103,6 @@ export const LIMITE = { bombas: 4, extras: 6, cacos: 8, campos: 3, gotas: 4, qui
 export function clonarRetorta(r: Retorta): Retorta {
   return { ...r, ...(r.reacao && { reacao: { ...r.reacao } }), ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
     ...(r.circuito && { circuito: { ...r.circuito } }), ...(r.pavio && { pavio: { ...r.pavio } }),
-    ...(r.preparo && { preparo: { ...r.preparo } }), ...(r.mutacoes && { mutacoes: r.mutacoes.map(m => ({ ...m })) }),
-    ...(r.imbuida && { imbuida: { ...r.imbuida, ...(r.imbuida.acoes && { acoes: r.imbuida.acoes.slice() }) } }), ...(r.anterior && { anterior: { ...r.anterior } }), ...(r.tocados && { tocados: [...r.tocados] }) };
+    ...(r.preparo && { preparo: { ...r.preparo } }), ...(r.mutacoes && { mutacoes: r.mutacoes.map(m => ({ ...m, ...clonarCapturas(m) })) }),
+    ...(r.imbuida && { imbuida: { ...r.imbuida, ...clonarCapturas(r.imbuida), ...(r.imbuida.acoes && { acoes: r.imbuida.acoes.slice() }) } }), ...(r.anterior && { anterior: { ...r.anterior } }), ...(r.tocados && { tocados: [...r.tocados] }) };
 }

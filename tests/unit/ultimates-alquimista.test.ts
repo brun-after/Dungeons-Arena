@@ -15,6 +15,7 @@ import { clonarEstado, criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { posicionar } from '../../src/entities/entidade';
 import { criarInimigo, criarJogador } from '../../src/entities/fabrica';
+import { novoObjeto } from '../../src/world/objetos';
 import { contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
 
 function obter<T>(v:T|undefined|null):T {
@@ -48,6 +49,15 @@ function cena(mapa = SALA_ABERTA) {
 }
 
 describe('Ultimates da manopla',()=>{
+  it.each(['ult_jardim_de_cristal','ult_natureza_invertida','ult_destilado_vital'])('%s quebra no fechamento mesmo sem criatura na mira', id=>{
+    const {estado,usar,ate,saida}=cena();
+    estado.objetos.push(novoObjeto('barril','quebravel',5,5,{ref:'barril'}));
+    const u=usar(id);
+    ate(u.fim-1);
+    expect(saida.some(ev=>ev.t==='quebrou')).toBe(false);
+    ate(u.fim);
+    expect(saida.filter(ev=>ev.t==='quebrou')).toMatchObject([{objetoId:'barril',porId:'a'}]);
+  });
   it.each(Object.keys(FENOMENOS))('%s funciona nas duas ordens e termina mesmo sem alvo',id=>{
     const {e,estado,usar,ate}=cena();
     e.retorta={preparo:{a:'resina'},pressao:33};

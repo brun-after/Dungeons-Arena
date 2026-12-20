@@ -12,6 +12,9 @@ import type { Habilidade } from '../habilidades';
 import { tiroLivre } from '../linha-de-tiro';
 import { construirEfeito } from '../registro-efeitos';
 import { muralhaEm } from '../tatica';
+import { distanciaAoFio, quebrarNaDetonacao } from './cenario';
+import { espalharEscombros } from './escombros';
+import { contem } from './tipos';
 import { projetar, type UltimateAlquimica } from './ultimates-tipos';
 
 export interface Quadro {
@@ -88,17 +91,17 @@ export function prender(q: Quadro, alvo: Entidade, duracaoMs: number): void {
     { id: q.ator.id, ...ponto(q.u), habilidadeId: q.hab.id, acaoId: q.u.id }, null, q.saida);
 }
 
-export function distanciaAoFio(p: Celula, a: Celula, b: Celula): number {
-  const x = b.x - a.x, y = b.y - a.y;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y) / (x*x + y*y || 1)));
-  return Math.hypot(p.x - a.x - x*t, p.y - a.y - y*t);
-}
 export function fio(q: Quadro, a: Celula, b: Celula, etapa: string, largura = 0.9): void {
+  if (etapa === 'fim' || etapa === 'eco' || etapa === 'abertura' || etapa === 'fogo') {
+    quebrarNaDetonacao(q.estado, q.ctx, q.ator, q.u, a, largura, q.saida, b);
+  }
   for (const e of q.estado.entidades) {
     if (valido(q,e) && distanciaAoFio(e, a, b) <= largura && visivel(q, a, e)) atingir(q, e, etapa);
   }
 }
 export function onda(q: Quadro, p: Celula, r: number, etapa: string): void {
+  quebrarNaDetonacao(q.estado, q.ctx, q.ator, q.u, p, r, q.saida);
+  if (contem(q.u,'fulminato') || contem(q.u,'cristal')) espalharEscombros(q.estado,q.ctx,q.ator,p,r,q.saida,q.hab.id);
   for (const e of proximos(q,p,r)) atingir(q,e,etapa);
 }
 export function apontar(u: UltimateAlquimica, p: Celula): void { u.x = p.x; u.y = p.y; }

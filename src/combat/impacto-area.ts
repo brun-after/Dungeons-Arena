@@ -13,7 +13,8 @@ import { alvosDaForma, celulasDaForma, deSuporte, deslocaQuemConjura } from './f
 import { chebyshev, celulaOcupada } from './geometria';
 import { aplicarImpacto, type Impacto } from './golpe';
 import type { Habilidade } from './habilidades';
-import { elementoDoCenario, quebrarEm, restaurarEm } from './quebraveis';
+import { espalharEscombros } from './alquimista/escombros';
+import { elementoDoCenario, quebrarEm, quebraQuem, restaurarEm } from './quebraveis';
 import { saltar } from './saltos';
 import { muralhaEm } from './tatica';
 
@@ -55,6 +56,9 @@ export function impactoEmArea(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
   atingidos.forEach((e, indice) => {
     aplicarImpacto(estado, ctx, e, { ...base, hab, indice, secundario: e !== principal }, saida);
   });
+  if (hab.id === 'explosao' && quebraQuem(estado,ator)) {
+    espalharEscombros(estado,ctx,ator,mira,celulas,saida,hab.id);
+  }
   // Marco 40 (13/11/2026, D-161): a área que salta (as leituras de estilo) pula do alvo principal para os de fora.
   if (principal && hab.saltos) saltar(estado, ctx, ator, hab, principal, hab.saltos.quantidade, { ...base, hab }, atingidos.map((e) => e.id), saida);
   return atingidos;
