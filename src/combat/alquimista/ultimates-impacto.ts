@@ -13,6 +13,8 @@ import { tiroLivre } from '../linha-de-tiro';
 import { construirEfeito } from '../registro-efeitos';
 import { muralhaEm } from '../tatica';
 import { distanciaAoFio, quebrarNaDetonacao } from './cenario';
+import { espalharEscombros } from './escombros';
+import { contem } from './tipos';
 import { projetar, type UltimateAlquimica } from './ultimates-tipos';
 
 export interface Quadro {
@@ -99,6 +101,7 @@ export function fio(q: Quadro, a: Celula, b: Celula, etapa: string, largura = 0.
 }
 export function onda(q: Quadro, p: Celula, r: number, etapa: string): void {
   quebrarNaDetonacao(q.estado, q.ctx, q.ator, q.u, p, r, q.saida);
+  if (contem(q.u,'fulminato') || contem(q.u,'cristal')) espalharEscombros(q.estado,q.ctx,q.ator,p,r,q.saida,q.hab.id);
   for (const e of proximos(q,p,r)) atingir(q,e,etapa);
 }
 export function apontar(u: UltimateAlquimica, p: Celula): void { u.x = p.x; u.y = p.y; }

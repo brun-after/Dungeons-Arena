@@ -135,18 +135,22 @@ export class Retorta3d {
     p.iniciar(t);
     if (mira && jogador) prever(p,mira,jogador,t);
     corposEmTracao(p,s,vista);
+    for (const e of s.entidades) if (e.retorta?.mutacoes && visivel(vista,e,6)) {
+      for (const d of e.retorta.mutacoes) materiaEmTracao(p,s,e,d);
+    }
     let n=0;
     if(s.bombas) for(const b of s.bombas) {
       if (!visivel(vista,b,3)) continue;
       if (++n>80) break;
       this.bomba(s,b,t);
+      if (b.capturasVisuais) materiaEmTracao(p,s,b,b);
     }
     n=0;
     if(s.ultimatesAlquimicas) for (const u of s.ultimatesAlquimicas) {
       if (!visivel(vista,u,u.raio+3)) continue;
       if (++n>8) break;
       ultimate(p,s,u,t);
-      materiaEmTracao(p,s,u);
+      materiaEmTracao(p,s,u,u);
       this.lembrar(s,u,p.altura(u.x,u.y)+.66,t);
     }
     n=0;
@@ -176,7 +180,7 @@ export class Retorta3d {
         p.peca('gota',0xc47c1b,alvo.x+.22,alvo.y,z+.52-.37*f,.088,.13+.11*f,.087,0,k,.26,TINTA.resina);
         if(de && Math.hypot(alvo.x-de.x,alvo.y-de.y)<=3.1) atracao(p,de,alvo,z+.49,t+k*.27,TINTA.resina,true);
       });
-      materiaEmTracao(p,s,r);
+      materiaEmTracao(p,s,r,r);
       if(contem(r,'eter')) this.lembrar(s,r,p.altura(r.x,r.y)+.65,t);
     }
     this.resina.finalizar();

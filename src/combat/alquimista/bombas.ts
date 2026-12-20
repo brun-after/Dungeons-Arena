@@ -288,7 +288,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
     recolher(s,e,b);
   } else if (b.controle && s.tick >= (b.controleAte ?? 0)) delete b.controle;
   if (!b.controle && conduzir(s,ctx,e,b,out)) return;
-  emVoo(s,ctx,e,b,idade);
+  emVoo(s,ctx,e,b,idade,out);
   if (s.tick < b.chegada && b.combo !== 'guarda' && contem(b, 'enxofre') && !b.manipulada && b.trilha === undefined && idade % 3 === 1) {
     const alvo = idade<=ticksDe(b.fragmento?210:540) ? seguirCalor(s, ctx, e, b) : undefined;
     if (alvo) {

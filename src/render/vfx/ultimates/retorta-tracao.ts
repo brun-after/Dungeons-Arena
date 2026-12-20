@@ -1,4 +1,4 @@
-import { DURACAO_CAPTURA_VISUAL, type Residuo } from '../../../combat/alquimista/tipos';
+import { DURACAO_CAPTURA_VISUAL, type FocoDeCaptura } from '../../../combat/alquimista/tipos';
 import { posicaoTracao } from '../../../combat/alquimista/tracao';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
 import type { Celula } from '../../../core/comandos';
@@ -63,11 +63,11 @@ export function corposEmTracao(p: Palco, s:EstadoJogo, vista?:readonly number[])
   }
 }
 
-export function materiaEmTracao(p:Palco, s:EstadoJogo, alvo:Residuo|UltimateAlquimica) {
-  if (!alvo.capturasVisuais?.length) return;
+export function materiaEmTracao(p:Palco, s:EstadoJogo, alvo:Celula, foco:FocoDeCaptura) {
+  if (!foco.capturasVisuais?.length) return;
   const h=alturaDoCentro(p,s,alvo);
   const ancora=ancoraVisual(alvo);
-  for (const [i,de] of alvo.capturasVisuais.entries()) {
+  for (const [i,de] of foco.capturasVisuais.entries()) {
     const k=(s.tick-de.tick)/DURACAO_CAPTURA_VISUAL;
     if (k<0 || k>=1) continue;
     if (de.id===undefined) {
@@ -80,7 +80,7 @@ export function materiaEmTracao(p:Palco, s:EstadoJogo, alvo:Residuo|UltimateAlqu
       if (!b || (b.controleAte??0)>s.tick) continue;
       // No instante da captura, a trilha liga o ponto real de entrada ao primeiro arco orbital.
       const z=p.altura(b.x,b.y)+alturaBomba(b,s.tick);
-      if (b.captura===alvo.id) fluxo(p,de,b,p.altura(de.x,de.y)+.7,z,Math.min(1,k*2),TINTA[b.a]);
+      if ('id' in alvo && b.captura===alvo.id) fluxo(p,de,b,p.altura(de.x,de.y)+.7,z,Math.min(1,k*2),TINTA[b.a]);
       else fluxo(p,b,ancora,z,h,ciclo(k*1.5),TINTA[b.a]);
     } else {
       const tiro=s.projeteis.find(o=>o.id===de.id);

@@ -54,10 +54,10 @@ export function desenharTelecinese(lote: LoteDestrocos, t: Telecinese, tick: num
           { cor: 0xc591ff, alpha: 0.48 * p.carga, aditivo: true });
       }
     }
-    if (t.id === 'telecinese_lanca' && ultima) {
+    if (t.esperaAte === undefined && t.id === 'telecinese_lanca' && ultima) {
       pincel.esticar('feixe', ultima, ponto, 7, { cor: 0xe1b3ff, alpha: 0.8 * p.carga, aditivo: true });
     }
-    if (t.id === 'telecinese_lanca' && p.indice === pecas.length - 1 && ms > 280) {
+    if (t.esperaAte === undefined && t.id === 'telecinese_lanca' && p.indice === pecas.length - 1 && ms > 280) {
       const ponta = { ...p, modelo: 'prisma' as const, cor: 0xe2c9fc, comprimento: 1.52,
         tamanho: 1.72 * Math.min(1, (ms - 280) / 175) };
       const d = 0.18 * p.comprimento * p.tamanho + 0.14 * ponta.tamanho;

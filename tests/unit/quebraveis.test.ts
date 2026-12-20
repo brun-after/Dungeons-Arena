@@ -48,6 +48,16 @@ function cenario(classeId = 'guerreiro', modo = 'campanha') {
   return { ctx, estado, eventos, j, tick, avancar, barril };
 }
 
+it('a Explosão do Mago espalha os escombros do próprio impacto', () => {
+  const c = cenario('mago');
+  comKit(c.j(), ['explosao']);
+  const barril = c.barril(6,5);
+  c.tick({ t:'usarHabilidade', id:'explosao', alvo:{x:5,y:5} });
+  c.avancar(90);
+  expect(barril.abertoTick).toBeGreaterThan(0);
+  expect(c.estado.objetos.some(o => o.tipo==='destrocos' && o.x>6 && o.destrocos)).toBe(true);
+});
+
 describe('detonações do Alquimista no cenário', () => {
   it.each(FORMULAS)('%s quebra um barril com X mesmo sem inimigo e sem atingir o que está fora do raio', f => {
     const c = cenario('alquimista');

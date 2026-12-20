@@ -7,7 +7,8 @@ import { quebrarEm } from '../../src/combat/quebraveis';
 import { moldarTerra } from '../../src/combat/relevo-temporario';
 import { muralhaEm } from '../../src/combat/tatica';
 import { porteDaLanca, processarTelecineses, raioDoCerco, REUNIR_MS, voos, type Telecinese } from '../../src/combat/telecinese';
-import { TELECINESE } from '../../src/combat/telecinese-catalogo';
+import { TELECINESE, VORTICE_MS } from '../../src/combat/telecinese-catalogo';
+import { expirarDrops } from '../../src/world/objetos';
 import { clonarEstado, criarEstado } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
 import { coreografia } from '../../src/render/coreografia-telecinese';
@@ -111,13 +112,13 @@ describe('cenário elemental', () => {
 });
 
 describe('telecinese', () => {
-  it('reserva no servidor e não gasta mana com pilha insuficiente ou disputada', () => {
+  it('reserva no servidor e não gasta mana sem peças ou quando a pilha está disputada', () => {
     const { estado, ctx, ator, outro, objeto, usar, eventos } = montar();
     const o = objeto(4, 'arbusto');
-    quebrarEm(estado, ctx, [o], ator, eventos);
     const mana = ator.mana;
     expect(usar()).toBe(false);
     expect(ator.mana).toBe(mana);
+    quebrarEm(estado, ctx, [o], ator, eventos);
     expect(o.destrocos).toBe(3);
     const barril = objeto(6);
     quebrarEm(estado, ctx, [barril], ator, eventos);
@@ -128,8 +129,78 @@ describe('telecinese', () => {
       { forma: 'arbusto', primeira: 0, quantidade: 3 },
       { forma: 'barril', primeira: 3, quantidade: 2 },
     ]);
-    expect(usar(outro)).toBe(false);
+    expect(usar(outro)).toBe(true);
+    expect(outro.acao?.destrocos).toMatchObject([{quantidade:3}]);
+    expect(barril.destrocos).toBe(0);
+  });
+
+  it.each([...TELECINESE.keys()])('%s mantém uma peça sem alvo por 2 s e a devolve no vórtice sem renovar o prazo', id => {
+    const {estado,ctx,ator,outro,alvo,objeto,eventos} = montar(id);
+    alvo.hp = 0;
+    const pilha = objeto(6);
+    pilha.abertoTick = 1;
+    pilha.destrocos = 1;
+    expect(iniciarAcao(estado,ctx,ator,id,undefined,eventos)).toBe(true);
+    estado.tick++;
+    processarAcoes(estado,ctx,eventos);
+    const t = estado.telecineses?.[0];
+    if (!t) throw new Error('Faltou o vórtice');
+    expect(t.esperaAte).toBe(t.inicio+ticksDe(VORTICE_MS));
+    expect(coreografia(t,900,false)).toHaveLength(1);
+    expect(coreografia(t,900,false)[0]?.disparada).toBe(false);
+    expect(coreografia(t,1050,false)[0]?.x).not.toBe(coreografia(t,900,false)[0]?.x);
+    expect(voos(t,900)).toHaveLength(0);
+    expect(pilha.destrocos).toBe(0);
+    const mana = outro.mana;
+    expect(iniciarAcao(estado,ctx,outro,id,undefined,eventos)).toBe(false);
     expect(outro.mana).toBe(mana);
+    estado.tick += ticksDe(VORTICE_MS)-1;
+    processarTelecineses(estado,ctx,eventos);
+    expect(estado.telecineses).toHaveLength(1);
+    estado.tick++;
+    processarTelecineses(estado,ctx,eventos);
+    expect(estado.telecineses).toBeUndefined();
+    const solta = estado.objetos.find(o => o.tipo === 'destrocos');
+    expect(solta).toMatchObject({x:2,y:4,destrocos:1,ref:'barril',reconstruirEm:inicioDaVolta(pilha)});
+    expect(iniciarAcao(estado,ctx,outro,id,undefined,eventos)).toBe(true);
+    expect(solta?.destrocos).toBe(0);
+    expect(eventos.some(ev=>ev.t==='quebrou')).toBe(false);
+  });
+
+  it('o vórtice lança a rajada na direção de um inimigo que apareceu durante a espera',()=>{
+    const {estado,ctx,ator,alvo,objeto,eventos,avancar} = montar();
+    alvo.hp=0;
+    quebrarEm(estado,ctx,[objeto(4)],ator,eventos);
+    expect(iniciarAcao(estado,ctx,ator,'telecinese_rajada',undefined,eventos)).toBe(true);
+    estado.tick++;
+    processarAcoes(estado,ctx,eventos);
+    estado.tick+=60;
+    alvo.hp=9999;
+    processarTelecineses(estado,ctx,eventos);
+    expect(estado.telecineses?.[0]?.mira).toEqual({x:5,y:4});
+    expect(avancar()).toHaveLength(5);
+    expect(estado.objetos.some(o=>o.tipo==='destrocos')).toBe(false);
+  });
+
+  it('ignora o alvo atrás da parede e as peças devolvidas expiram no prazo da pilha',()=>{
+    const {estado,ctx,ator,objeto,eventos} = montar();
+    const mapa=SALA_ABERTA.slice();
+    mapa[4]='#...#......#';
+    const fechado={...ctx,fase:faseDeTexto(mapa)};
+    const pilha=objeto(3);
+    quebrarEm(estado,fechado,[pilha],ator,eventos);
+    expect(iniciarAcao(estado,fechado,ator,'telecinese_rajada',undefined,eventos)).toBe(true);
+    estado.tick++;
+    processarAcoes(estado,fechado,eventos);
+    estado.tick+=60;
+    processarTelecineses(estado,fechado,eventos);
+    expect(estado.telecineses?.[0]?.esperaAte).toBeDefined();
+    estado.tick+=60;
+    processarTelecineses(estado,fechado,eventos);
+    expect(estado.objetos.filter(o=>o.tipo==='destrocos')).toHaveLength(1);
+    estado.tick=Math.ceil(inicioDaVolta(pilha)/60)*60;
+    expirarDrops(estado,fechado);
+    expect(estado.objetos.some(o=>o.tipo==='destrocos')).toBe(false);
   });
 
   it('aumenta a lança e o anel conforme a quantidade', () => {
