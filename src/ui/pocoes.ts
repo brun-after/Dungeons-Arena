@@ -92,7 +92,7 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
   });
   bus?.on('itemRecusado', (e) => { if (tentativa === 'criarPortais' || tentativa === 'prepararPocao' || tentativa === 'usarItem') resultado(e.id, t(`item.${e.motivo}` as const), false, tentativa === 'criarPortais' ? 'Portais' : 'Poções'); });
   bus?.on('fusaoCriada', (e) => { resultado(e.id, 'Fusão concluída · Nível ' + String(e.raridade) + (e.melhorou ? ' · Estudo iniciado' : ' · Sem melhoria. A magia anterior foi mantida.'), true, 'Magias'); });
-  bus?.on('fusaoFalhou', (e) => { resultado(e.id, 'A fusão falhou. As partes e runas foram consumidas. O material foi preservado.', false, 'Magias'); });
+  bus?.on('fusaoFalhou', (e) => { resultado(e.id, t('alquimia.falhou'), false, 'Magias'); });
   bus?.on('habilidadeRecusada', (e) => { if (tentativa === 'fundir') resultado(e.id, t(`habilidades.motivo.${e.motivo}` as ChaveTexto, { nivel: '?' }), false, 'Magias'); });
 
   function cabecalho(pai: HTMLElement) {

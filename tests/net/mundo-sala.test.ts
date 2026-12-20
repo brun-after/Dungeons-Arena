@@ -68,6 +68,20 @@ function interagirCom(s: SalaMundo, c: ReturnType<typeof entrar>, tipo: string) 
 }
 
 describe('sala do Mundo', () => {
+  it('a reserva de reconexão não conta como tempo online para habilidades feridas', () => {
+    const s = sala('regiao:vila_do_centro');
+    const c = entrar(s, 'ferida');
+    const b = obter(c.e().bolsa, 'bolsa');
+    b.feridas = { projetil_fogo: 10 };
+    rodar(s, 2);
+    expect(b.feridas.projetil_fogo).toBe(8);
+    c.conexao.fechar();
+    rodar(s, 10);
+    expect(b.feridas.projetil_fogo).toBe(8);
+    c.conexao.retomar();
+    rodar(s, 8);
+    expect(b.feridas).toBeUndefined();
+  });
   it('o portal oferece a capital do segundo reino e permite a primeira visita', () => {
     const atlas = reinoDoConteudo(CONTEUDO);
     const s = new SalaMundo(atlas, obter(lerLugar(atlas,'regiao:vila_do_centro'),'capital'),CONTEUDO,{semente:9,agora:()=>relogio});

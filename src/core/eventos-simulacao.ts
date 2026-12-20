@@ -109,6 +109,7 @@ export type MotivoHabilidade =
    * fusão já existe), falta compreensão, passa de 3 skills, a runa não serve ou não cabe, o material não serve.
    */
   | 'fusao_partes'
+  | 'habilidade_ferida'
   | 'fusao_teto'
   | 'fusao_runa'
   | 'fusao_material'

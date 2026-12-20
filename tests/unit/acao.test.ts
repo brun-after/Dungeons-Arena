@@ -48,7 +48,7 @@ describe('ciclo de uma ação (§2.7)', () => {
     const manaAntes = a.ent('j').mana;
     a.tick([['j', { t: 'usarHabilidade', id: 'seta_arcana', alvo: 'b' }]]);
     const j = a.ent('j');
-    expect(j.mana).toBe(manaAntes - 2);
+    expect(j.mana).toBe(manaAntes - 3); // Seta de custo 2 a 0% de compreensão.
     expect(a.estado.recargas[chaveRecarga('j', 'seta_arcana')]).toBe(ticksDe(2500));
     const [iniciada] = a.de('acaoIniciada');
     expect(iniciada).toMatchObject({ inicioTick: 0, lancamentoTick: ticksDe(600) });
