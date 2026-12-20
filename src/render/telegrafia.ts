@@ -1,4 +1,5 @@
 import { celulaOcupada } from '../combat/geometria';
+import { tracarArco } from './arco';
 import { corpoDeVidro, desenharArmadilhaEspecial } from './bestiario-chao';
 import { desenharFlechaEmVoo, tipoDaFlecha } from './flecha-em-voo';
 import { desenharSerrilhado } from './serrilhado-em-voo';
@@ -208,9 +209,8 @@ export class CamadaTelegrafia {
         for (const lado of [-1, 1]) {
           const ang = rumo + lado * Math.PI * 0.60;
           const abertura = 0.58 + fracao * 0.47;
-          chao.moveTo(centro.x + raio * Math.cos(ang - abertura), centro.y + raio * Math.sin(ang - abertura))
-            .arc(centro.x, centro.y, raio, ang - abertura, ang + abertura)
-            .stroke({ width: 1.6, color: cor, alpha: 0.48 + 0.34 * fracao });
+          tracarArco(chao, centro.x, centro.y, raio, ang - abertura, ang + abertura,
+            { width: 1.6, color: cor, alpha: 0.48 + 0.34 * fracao });
         }
       }
     }

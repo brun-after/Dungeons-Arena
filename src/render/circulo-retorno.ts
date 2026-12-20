@@ -4,6 +4,7 @@
 // isométrico o deita no chão).
 
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from './arco';
 import type { ObjetoNoMundo } from '../core/estado';
 import { CELULA_PX } from './camera-calculo';
 
@@ -40,8 +41,7 @@ export function desenharCirculoDeRetorno(g: Graphics, cx: number, cy: number, ra
   // O progresso: o arco por fora, do topo no sentido horário.
   if (fracao > 0) {
     const ini = -Math.PI / 2;
-    g.moveTo(cx + Math.cos(ini) * (R + 5), cy + Math.sin(ini) * (R + 5));
-    g.arc(cx, cy, R + 5, ini, ini + Math.PI * 2 * Math.min(1, fracao)).stroke({ width: 3, color: 0xffffff, alpha: 0.9 });
+    tracarArco(g, cx, cy, R + 5, ini, ini + Math.PI * 2 * Math.min(1, fracao), { width: 3, color: 0xffffff, alpha: 0.9 });
   }
   // As faíscas subindo (no plano, para o norte; deitado no isométrico, parecem correr em volta).
   for (let i = 0; i < 10; i++) {

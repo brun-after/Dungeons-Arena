@@ -6,6 +6,7 @@ import { Graphics, type Container } from 'pixi.js';
 import { REGISTRO_EFEITOS } from '../combat/registro-efeitos';
 import type { EstadoJogo } from '../core/estado';
 import { centroNoChao } from './projecao';
+import { tracarArco } from './arco';
 import { posicaoNoPasso, type Entidade, type PontoVisual } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
 import { desenharArmadilhaEspecial } from './bestiario-chao';
@@ -136,8 +137,7 @@ export class CamadaFluxo {
       const { x: cx, y: cy } = centroNoChao(proj, ponto.x, ponto.y);
       const inicio = -Math.PI / 2;
       g.circle(cx, cy, p * 0.5).stroke({ width: 3, color: COR_PORTA, alpha: 0.3 });
-      g.moveTo(cx + Math.cos(inicio) * p * 0.5, cy + Math.sin(inicio) * p * 0.5);
-      g.arc(cx, cy, p * 0.5, inicio, inicio + Math.PI * 2 * fracao).stroke({ width: 5, color: COR_PORTA, alpha: 0.95 });
+      tracarArco(g, cx, cy, p * 0.5, inicio, inicio + Math.PI * 2 * fracao, { width: 5, color: COR_PORTA, alpha: 0.95 });
     }
     for (const a of estado.atrasados) {
       const alvo = estado.entidades.find((e) => e.id === a.alvoId);
@@ -146,10 +146,8 @@ export class CamadaFluxo {
       const ponto = posicao(alvo);
       const { x: cx, y: cy } = centroNoChao(proj, ponto.x, ponto.y);
       g.circle(cx, cy, p * 0.45).stroke({ width: 2, color: cor(REGISTRO_EFEITOS.efeito_atrasado.cor), alpha: 0.4 });
-      // Ajuste de 16/10/2026: moveTo antes do arco (sem ele, o Pixi liga o ponto anterior ao arco com uma linha).
       const inicio = -Math.PI / 2;
-      g.moveTo(cx + Math.cos(inicio) * p * 0.45, cy + Math.sin(inicio) * p * 0.45);
-      g.arc(cx, cy, p * 0.45, inicio, inicio + Math.PI * 2 * fracao).stroke({ width: 4, color: cor(REGISTRO_EFEITOS.efeito_atrasado.cor) });
+      tracarArco(g, cx, cy, p * 0.45, inicio, inicio + Math.PI * 2 * fracao, { width: 4, color: cor(REGISTRO_EFEITOS.efeito_atrasado.cor) });
     }
   }
 

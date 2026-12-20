@@ -51,7 +51,8 @@ export function vortice(g: Graphics, cx: number, cy: number, rx: number, ry: num
 
 /** O arco (dois pilares e o semicírculo) com a base em (cx, cy). */
 function arco(g: Graphics, cx: number, cy: number, w: number, h: number, largura: number, cor: number): void {
-  g.moveTo(cx - w, cy).lineTo(cx - w, cy - h + w).arc(cx, cy - h + w, w, Math.PI, 0).lineTo(cx + w, cy);
+  // O primeiro ponto do arco já termina o pilar esquerdo.
+  g.moveTo(cx - w, cy).arc(cx, cy - h + w, w, Math.PI, 0).lineTo(cx + w, cy);
   g.stroke({ width: largura, color: cor, cap: 'round', join: 'round' });
 }
 
