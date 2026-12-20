@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { entrarNaArena } from '../../src/arena/entrada';
 import { construirFichaDeSessao } from '../../src/arena/ficha-sessao';
+import { TIPOS_DE_COMANDO } from '../../src/core/comandos';
 import { FONTES_OFICIAIS, modoPorId } from '../../src/core/conteudo';
 import { BALANCE_PADRAO } from '../../src/core/contexto';
 import { buscarEntidade, criarEstado } from '../../src/core/estado';
@@ -27,6 +28,19 @@ function obter<T>(v: T | undefined, nome: string): T {
 
 describe('descritor de modo (§2.13)', () => {
   const livreJson = (FONTES_OFICIAIS.modos as Record<string, Record<string, unknown>>)['livre.json'] ?? {};
+
+  it('todo comando de rede tem pelo menos um modo oficial que o aceita', () => {
+    const aceitos = new Set([...CONTEUDO.modos.values()].flatMap(m => m.comandosDeRede));
+    expect(TIPOS_DE_COMANDO.filter(t => !aceitos.has(t))).toEqual([]);
+  });
+
+  it('os modos que aceitam um ponto também aceitam a confirmação da ficha em lote', () => {
+    for (const modo of CONTEUDO.modos.values()) {
+      if (modo.comandosDeRede.includes('distribuirPonto')) {
+        expect(modo.comandosDeRede, modo.id).toContain('distribuirPontos');
+      }
+    }
+  });
 
   it('rejeita progressaoContaParaCampanha: true (§3.7)', () => {
     const { erros } = lerModo({ ...livreJson, progressaoContaParaCampanha: true }, 'teste');
