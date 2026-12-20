@@ -13,6 +13,11 @@ export function registrarParticipacao(alvo: Entidade, fonteId: string, tick: num
   const janela = ticksDe(ctx.balance.combate.janelaParticipacaoS * 1000);
   alvo.participacao = alvo.participacao.filter((p) => p.id !== fonteId && tick - p.tick <= janela);
   alvo.participacao.push({ id: fonteId, tick });
+  // 20/12/2026. Só o dano desperta a árvore. A próxima decisão lê o agressor uma vez.
+  if (alvo.arvore && alvo.id !== fonteId) {
+    alvo.arvore.agressorId = fonteId;
+    if (alvo.arvore.modo === 'dormindo') alvo.arvore.proximoTick = tick;
+  }
   contarGolpe(alvo);
   // Marco 22 (D-089): levar dano zera a Mira firme do Arqueiro.
   // Marco 24 (D-095): com a sintonia do suporte, o escudo ativo protege a Mira.

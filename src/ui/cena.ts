@@ -46,6 +46,7 @@ import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
 import { CamadaPortas } from '../render/portas';
 import { CamadaEntidades, prepararPersonagens } from '../render/sprites';
+import { ArvoresNaCena } from '../render/arvores-iso';
 import { criarPalco, type Palco } from '../render/stage';
 import { CamadaTelegrafia } from '../render/telegrafia';
 import { descreverAfinidade, dicaDoClima } from './descrever-elemento';
@@ -267,6 +268,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const projecao = () => camera.projecaoAtual;
   const sprites = new CamadaEntidades(palco.entidades, {
     idLocal,
+    arvores: new ArvoresNaCena(palco, !!c3d),
     rotulos: palco.rotulos,
     personagens,
     vivos: c3d?.cena.vivos ?? null, placas: c3d?.cena.placas ?? null,
@@ -659,7 +661,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     atualizarTecnicas(j, estado.tick);
     hud.atualizar(j, estado.tick, { ...identidadeDaClasse(ctx, j, estado.tick), invocacoes: invocacoesDoNecromante(estado, ctx, j) });
     feedback.conferirBasico();
-    const alvo = j?.alvoSelecionado ? estado.entidades.find((e) => e.id === j.alvoSelecionado) : undefined;
+    const alvo = j?.alvoSelecionado ? estado.entidades.find((e) => e.id === j.alvoSelecionado && e.arvore?.modo !== 'dormindo') : undefined;
     quadroAlvo.atualizar(j, alvo);
     controles?.marcarTrava(!!alvo && j?.alvoTravado === true);
     controles?.marcarBasico(j?.autoAtaque ?? true);

@@ -565,6 +565,11 @@
     "retardoPorClasse": { "arqueiro": 260 }, "semRetardoDepoisDoRecuoMs": 1000
   },
   "ia": {
+    "arvores": {
+      "repousoMinMs": 12000, "repousoMaxMs": 35000, "passoMin": 2, "passoMax": 5, "caminhadaMs": 5200,
+      "fugaMs": 2100, "perseguicaoMs": 15000, "reavaliarMs": 250,
+      "velocidade": { "dormindo": 0, "andando": 0.55, "perseguindo": 1.1, "fugindo": 2.45 }
+    },
     "revide": true,
     "gracaForaDaZonaMs": 1200,
     "patrulhaAvaliacaoMs": 2000,

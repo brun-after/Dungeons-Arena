@@ -35,6 +35,7 @@ import { interlocutorDoBalcao, atenderBanco, atenderMissao, avisoDoBanco, avisoD
 import { LimiteDoChat } from './chat';
 import { reservaDoMercado } from './mercado';
 import { EncontrosDeMissao } from './encontros-de-missao';
+import { conferirArvores, type FloraDoLugar } from './encontros-de-arvores';
 import { ErrantesDaRegiao } from './errantes';
 import { EscoltasDaRegiao } from './escoltas';
 import type { PortaisTemporarios } from './portais-temporarios';
@@ -289,6 +290,8 @@ export class SalaMundo extends SalaDePortais {
     else if (this.lugar.tipo === 'covil') conferirSonoDoCovil(this.estado, this.ctx, this.opcoesMundo.agora()); // D-178
   }
 
+  protected floraEm(p: Celula): FloraDoLugar | null { return this.regiaoDe(p); }
+
   /** Marco 38 (D-142): os errantes andam, as escoltas são conferidas e as conjurações da Pedra de retorno acabam. */
   private servicosDoTick(): void {
     this.errantes.andar(this.estado, this.ctx);
@@ -298,6 +301,7 @@ export class SalaMundo extends SalaDePortais {
         const e = buscarEntidade(this.estado, id);
         return e && vivo(e) ? [e] : [];
       });
+      conferirArvores(this.estado, this.ctx, jogadores, this.opcoesMundo.semente, p => this.floraEm(p));
       this.encontros.atualizar(this.estado, this.ctx, this.lugar, this.idLugar + '/' + String(this.opcoesMundo.instancia ?? this.canal),
         this.opcoesMundo.agora(), jogadores, e => this.lugar.tipo === 'masmorra' ? this.regiaoAtual() : this.regiaoDe(e), (aviso) => {
           for (const s of this.sessoes.values()) this.avisar(s, aviso);

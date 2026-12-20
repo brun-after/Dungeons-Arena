@@ -331,6 +331,7 @@ export interface Estudo {
 // 22/11/2026 (marco 53): a interação em curso mora em interacao-tipos.ts (só tipos).
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
 export interface Entidade {
+  arvore?: import('./arvore').ArvoreViva;
   id: EntidadeId;
   nome: string;
   /** O que é. Nunca decide hostilidade (§2.5): isso é papel de `relacao()`. */
@@ -722,6 +723,7 @@ function clonarBolsa(b: Bolsa): Bolsa {
 export function clonarEntidade(e: Entidade): Entidade {
   return {
     ...e,
+    ...(e.arvore && { arvore: { ...e.arvore, visual: { ...e.arvore.visual } } }),
     ...(e.encontro ? { encontro: { ...e.encontro } } : {}),
     ...(e.canal ? { canal: { ...e.canal, ...(e.canal.efeitosDoCombo && { efeitosDoCombo: e.canal.efeitosDoCombo.map(f => ({ ...f, interno: f.interno && { ...f.interno } })) }), exposicao: { ...e.canal.exposicao } } } : {}),
     ...(e.escalada ? { escalada: { ...e.escalada } } : {}),

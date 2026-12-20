@@ -2,7 +2,7 @@ import type { Celula, EntidadeId } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeAjudar, podeFerir } from '../modos/relacao';
+import { podeAjudar, podeAtingir, podeFerir } from '../modos/relacao';
 import { vizinhosDe } from '../entities/vizinhanca';
 import { REGISTRO_EFEITOS } from './efeitos';
 import { deSuporte } from './formas';
@@ -14,7 +14,7 @@ import { refugioProtege } from '../world/refugio';
 import { semVisao } from './mente';
 
 /** Alvo ofensivo válido: vivo, visível e passível de dano pela relação do modo (§2.5). */
-export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade): boolean {
+export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, manual = false): boolean {
   // Marco 24 (D-094): quem tem a marca do caçador de quem ataca não some para ele.
   const visivel = alvo.invisivelAteTick <= estado.tick || alvo.efeitos.some((f) => f.ateTick > estado.tick && f.origemId === ator.id && REGISTRO_EFEITOS[f.tipo].revela);
   // Marco 30 (30/10/2026, D-129): quem está no refúgio (a vila do Mundo) não é alvo dos monstros. D-138: salvo em
@@ -22,7 +22,8 @@ export function alvoOfensivoValido(estado: EstadoJogo, ctx: ContextoSimulacao, a
   const refugiado = refugioProtege(estado, ctx, ator, alvo);
   // Marco 40 (14/11/2026, D-168): o servo do Posto dos Mortos não chama a atenção dos monstros.
   // Marco 49 (D-195): sem visão, ninguém é alvo.
-  return vivo(alvo) && !alvo.movimentoClasse?.modo?.astral && visivel && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && podeFerir(ator, alvo, ctx.modo);
+  const permitido = manual && ator.controlador !== 'ia' ? podeAtingir : podeFerir;
+  return vivo(alvo) && !alvo.movimentoClasse?.modo?.astral && visivel && !refugiado && !ocultoDosMonstros(ator, alvo) && !veuOculta(estado, ctx, ator, alvo) && !semVisao(ator, estado.tick) && permitido(ator, alvo, ctx.modo);
 }
 
 /** Marco 14: alvo de suporte válido: vivo e o próprio ou aliado, pela relação do modo. */
@@ -32,7 +33,13 @@ export function alvoDeSuporteValido(ctx: ContextoSimulacao, ator: Entidade, alvo
 }
 
 export function alvoValido(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
-  return deSuporte(hab) ? alvoDeSuporteValido(ctx, ator, alvo) : alvoOfensivoValido(estado, ctx, ator, alvo);
+  return deSuporte(hab) ? alvoDeSuporteValido(ctx, ator, alvo) : alvoOfensivoValido(estado, ctx, ator, alvo, true);
+}
+
+/** 20/12/2026. Contato mirado no cenário: a árvore ainda precisa estar ali na hora do golpe. */
+export function arvoreNaMira(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, mira: Celula): Entidade | null {
+  return vizinhosDe(estado, mira.x, mira.y, 0).find(e => e.arvore && e.x === mira.x && e.y === mira.y
+    && alvoOfensivoValido(estado, ctx, ator, e, true)) ?? null;
 }
 
 /** Avatar hostil vem antes de qualquer outro alvo (§2.9): é regra de alvo, não de hostilidade. */

@@ -178,7 +178,8 @@ describe('efeitos visuais como dado (D-055)', () => {
     // Cuspe de gosma e Ninhada viscosa.
     // Dez técnicas de Telecinese com livros e ícones próprios.
     expect([...CONTEUDO.habilidades.values()].filter(h => h.tags.includes('telecinese'))).toHaveLength(10);
-    expect(CONTEUDO.habilidades.size).toBe(623);
+    // 20/12/2026. A cabeçada de tronco e a rajada de folhas das árvores vivas.
+    expect(CONTEUDO.habilidades.size).toBe(625);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

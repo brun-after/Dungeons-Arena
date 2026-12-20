@@ -6,7 +6,7 @@ import { novoId, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { vizinhosDe } from '../../entities/vizinhanca';
-import { podeFerir } from '../../modos/relacao';
+import { podeAtingir, podeFerir } from '../../modos/relacao';
 import { efeitosDeSintonia } from '../../progression/sintonia';
 import { fonteDaHabilidade } from '../acao';
 import { aplicarEfeito } from '../efeitos';
@@ -22,10 +22,10 @@ import { contem, idFormula, par, type Bomba, type Formula, type Preparo } from '
 
 export const ponto = (p: Celula): Celula => ({ x: Math.round(p.x), y: Math.round(p.y) });
 export const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b.y);
-export function proximos(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, raio: number) {
+export function proximos(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, raio: number, afeta = podeFerir) {
   const local = ponto(c);
   return vizinhosDe(s, local.x, local.y, Math.ceil(raio + 1))
-    .filter(o => o !== e && vivo(o) && podeFerir(e, o, ctx.modo) && distancia(o, c) <= raio && tiroLivre(s, ctx, local, o))
+    .filter(o => o !== e && vivo(o) && afeta(e, o, ctx.modo) && distancia(o, c) <= raio && tiroLivre(s, ctx, local, o))
     .sort((a, b) => distancia(a, c) - distancia(b, c) || (a.id < b.id ? -1 : 1));
 }
 export function aquecido(s: EstadoJogo, o: Entidade) {
@@ -66,7 +66,7 @@ export function puxarPeloEter(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade
 
 /** Uma colisão usa a mesma rolagem, defesas, runa, XP e autoria dos demais golpes. */
 export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, mult: number, out: EventoSimulacao[], b?: Bomba, i = 0, id?: number) {
-  if (!vivo(o) || !podeFerir(e, o, ctx.modo)) return;
+  if (!vivo(o) || !podeAtingir(e, o, ctx.modo)) return;
   const h = habilidadeDoAtor(ctx, e, idFormula(a), s.tick);
   if (!h) return;
   const base = b?.fonte ?? fonteDaHabilidade(e, ctx, s.tick, h);
@@ -111,7 +111,7 @@ export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: 
   const local = ponto(c);
   const id = b?.id ?? novoId(s);
   const sintonia = b ? efeitosDeSintonia(ctx, e, 'circuloAplica', s.tick) : [];
-  for (const [i, o] of proximos(s, ctx, e, c, r).entries()) {
+  for (const [i, o] of proximos(s, ctx, e, c, r, podeAtingir).entries()) {
     if (b?.fila !== undefined) {
       const visitados = b.alvos ??= [];
       if (visitados.includes(o.id)) continue;

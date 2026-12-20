@@ -3,7 +3,7 @@
 // - linha: Bresenham de quem conjura em direção à mira, até o alcance, parando na primeira parede;
 // - cone: 90° em direção à mira, com comprimento = raio (teste inteiro, sem trigonometria);
 // - ao redor: em volta de quem conjura, sem ele.
-// Quem é atingido sai da relação do modo: `podeFerir` para ofensivas, `podeAjudar` para as de suporte. A
+// Quem é atingido sai da relação do modo: `podeAtingir` para ofensivas, `podeAjudar` para as de suporte. A
 // telegrafia (render) usa as mesmas células.
 
 import { tiroPassaEntre } from '../world/relevo';
@@ -11,7 +11,7 @@ import type { Celula } from '../core/comandos';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeAjudar, podeFerir } from '../modos/relacao';
+import { podeAjudar, podeAtingir } from '../modos/relacao';
 import { passavel, type Fase } from '../world/fase';
 import { refugioProtege } from '../world/refugio';
 import { celulaOcupada, chebyshev } from './geometria';
@@ -120,7 +120,7 @@ export function deSuporte(hab: Habilidade): boolean {
 /** Quem a habilidade pode afetar, pela relação do modo (nunca pelo tipo da entidade, §2.5). */
 export function afetavel(ctx: ContextoSimulacao, ator: Entidade, alvo: Entidade, hab: Habilidade): boolean {
   if (!vivo(alvo)) return false;
-  return deSuporte(hab) ? podeAjudar(ator, alvo, ctx.modo) : podeFerir(ator, alvo, ctx.modo);
+  return deSuporte(hab) ? podeAjudar(ator, alvo, ctx.modo) : podeAtingir(ator, alvo, ctx.modo);
 }
 
 /** Quem está nas células: os afetáveis, na linha pela distância e depois por id; nos demais, por id. */

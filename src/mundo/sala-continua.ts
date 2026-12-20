@@ -74,6 +74,16 @@ export class SalaMundoContinuo extends SalaMundo {
     return id ? (this.mundo.regioesNoAtlas.get(id) ?? null) : null;
   }
 
+  // A flora segue o retângulo que gerou a mata, inclusive na borda ondulada entre zonas de PvP.
+  protected override floraEm(p: Celula) {
+    for (const [id, area] of this.mundo.atlas.areas) {
+      if (p.x < area.x || p.y < area.y || p.x >= area.x + area.largura || p.y >= area.y + area.altura) continue;
+      const r = this.mundo.regioesNoAtlas.get(id);
+      if (r) return { bioma: r.bioma, nivel: r.nivel, origem: { x: area.x, y: area.y } };
+    }
+    return null;
+  }
+
   protected override pontoDaParty(e: Entidade): Celula {
     const zona = zonaEm(this.mundo.zonas, e.x, e.y);
     const area = zona && this.mundo.atlas.areas.get(zona);

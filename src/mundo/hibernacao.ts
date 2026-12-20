@@ -94,7 +94,7 @@ export class Hibernacao {
     const ficam: Entidade[] = [];
     for (const e of estado.entidades) {
       const objetivo = this.prefixoAtivo && e.id.startsWith(this.prefixoAtivo);
-      const temporario = e.id.startsWith(PREFIXO_FOCO) || e.id.startsWith(ID_CHEFE_NOTURNO) || e.id.startsWith('encontro-');
+      const temporario = e.arvore || e.id.startsWith(PREFIXO_FOCO) || e.id.startsWith(ID_CHEFE_NOTURNO) || e.id.startsWith('encontro-');
       const dorme = !objetivo && !temporario && e.controlador === 'ia' && !e.invocacao && !e.bolsa && !e.ia?.alvoId && !e.acao && longe(e);
       if (dorme) this.bloco(e.x, e.y).entidades.push(e);
       else ficam.push(e);

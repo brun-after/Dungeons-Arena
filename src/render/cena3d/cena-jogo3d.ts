@@ -21,6 +21,7 @@ import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
 import { criarLuz3d, type FonteDeLuz } from './luz3d';
 import { prepararProgramas3d } from './programas3d';
 import { Acampamentos3d } from './acampamentos3d';
+import { Arvores3d } from './arvores3d';
 import { criarPalco3d, type Palco3d } from './palco3d';
 import { criarRegioes3d, type FonteDaRegiao } from './regioes3d';
 import { Portais3d } from './portais3d';
@@ -119,6 +120,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   const vis = o.balance.visual.luz;
   const regioes = criarRegioes3d(palco.cena, { fontesOcultas: o.fontesOcultas, balance: o.balance, escalaSolo: o.escalaSolo, sombras: o.sombras, raioTocha: vis.raioTocha * 1.4, quebraveis: o.quebraveis }, o.regioes);
   const luz = criarLuz3d(palco.cena, null, o.sombras);
+  const arvores = new Arvores3d(palco.cena, regioes.modelo, altura, o.sombras);
   // A luz de frente (do lado da câmera): a do palco vivo deixava o personagem claro; com só o sol do alto, o couro e o
   // metal ficavam escuros. Fraca, para o chão quase não mudar; mais forte à noite (quem joga se vê).
   const frente = new THREE.DirectionalLight(0xffe2c4, 0.5);
@@ -185,10 +187,11 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);
+      arvores.quadro(q.estado, vista, q.agoraMs, q.escuro.nivel);
       palco.desenhar();
       vivos.depoisDoQuadro();
       // O contorno é um desenho a mais do jogador inteiro: só quando há algo alto na frente dele.
-      if (q.jogador && regioes.cobre(q.jogador.x, q.jogador.y)) vivos.contornar(q.jogador.id);
+      if (q.jogador && (regioes.cobre(q.jogador.x, q.jogador.y) || arvores.cobre(q.jogador.x, q.jogador.y))) vivos.contornar(q.jogador.id);
       lente.desenhar(palco.renderer, q.mundo, espaco.lentes);
     },
     pronto: regioes.pronto,
@@ -202,6 +205,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       destrocos.destruir();
       retorta.destruir();
       acampamentos.destruir();
+      arvores.destruir();
       materia.destruir();
       lente.destruir();
       portais.destruir();

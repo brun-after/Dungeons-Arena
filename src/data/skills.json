@@ -14440,6 +14440,67 @@
       "tags": [
         "telecinese"
       ]
+    },
+    {
+      "id": "cabecada_arvore",
+      "interna": true,
+      "basico": true,
+      "familiaEvolucao": "tecnica",
+      "grau": "B",
+      "nome": "Cabeçada de tronco",
+      "icone": "machado",
+      "tipoAtaque": "fisico",
+      "formulaDano": "2d8",
+      "formulaCura": null,
+      "alcanceCelulas": 2,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 0,
+      "recargaMs": 1900,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "contato",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "mobilidade": "trava",
+      "visual": {
+        "cor": "#bf8b55",
+        "impacto": "farpas",
+        "som": "golpe",
+        "assinatura": "golpe_pesado"
+      }
+    },
+    {
+      "id": "folhas_arvore",
+      "interna": true,
+      "familiaEvolucao": "tecnica",
+      "grau": "B",
+      "nome": "Revoada de folhas",
+      "icone": "redemoinho",
+      "tipoAtaque": "magico",
+      "elemento": "vento",
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "alcanceCelulas": 4,
+      "tipoArea": "cone",
+      "raioArea": 4,
+      "custoRecurso": 0,
+      "recargaMs": 4300,
+      "conjuracaoMs": 800,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "mobilidade": "trava",
+      "visual": {
+        "cor": "#a4d357",
+        "conjuracao": "vento",
+        "impacto": "corte",
+        "som": "magia",
+        "assinatura": "rajada"
+      }
     }
   ]
 }

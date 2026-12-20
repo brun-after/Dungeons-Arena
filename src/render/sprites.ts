@@ -1,4 +1,5 @@
 import { corposEmCena } from './vfx/deslizes';
+import type { ArvoresNaCena } from './arvores-iso';
 import { posicaoTracao } from '../combat/alquimista/tracao';
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } from './transformacao-elemental';
@@ -77,7 +78,6 @@ const COR_FERIDA = 0xff5a4a;
 /** Marco 25 (D-103): o pulso do arco branco do Arqueiro. */
 const PULSO_ARMA_MS = 2000;
 
-
 /** Cor da barra de HP por faixa (§2.15). */
 export function corDoHp(fracao: number): number {
   if (fracao > 0.5) return 0x27ae60;
@@ -126,6 +126,7 @@ export function prepararPersonagens(
 ): Promise<void> {
   const modelos: string[] = [], armas: string[] = [];
   for (const e of inicial.entidades) {
+    if (e.arvore) continue;
     const modelo = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo ?? ctx.conteudo.presets.get(e.preset)?.modelo;
     if (!modelo) continue;
     if (vivos) {
@@ -146,10 +147,8 @@ export function prepararPersonagens(
 
 export interface OpcoesEntidades {
   idLocal: string;
-  /**
-   * Marco 31 (31/10/2026, D-130): onde vão as barras, os anéis e o indicador (acima do escuro). Sem ela, ficam na
-   * própria entidade (a galeria e os testes).
-   */
+  arvores?: ArvoresNaCena;
+  /** D-130. Barras, anéis e indicador acima do escuro ou na própria entidade (galeria e testes). */
   rotulos?: Container;
   projecao: () => Projecao;
   reduzido: () => boolean;
@@ -252,10 +251,7 @@ export interface Marcador {
   chaveGolpe: string;
   habilidadeGolpe?: string;
   maoSecundaria?: boolean;
-  /**
-   * Marco 37 (05/11/2026): o tempo do golpe no corpo 3D e no atlas. Quantos golpes já começaram (alterna as
-   * variações), a conjuração da última ação (ms), se ela é física e quanto dela já passou.
-   */
+  /** Marco 37. Variação do golpe, duração, tipo e progresso da última conjuração, no corpo 3D e no atlas. */
   golpes: number;
   conjuraMs: number;
   fisico: boolean;
@@ -354,6 +350,10 @@ export class CamadaEntidades {
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
     for (const e of corposEmCena(estado, this.marcadores)) {
       vistos.add(e.id);
+      if (e.arvore) {
+        this.o.arvores?.desenhar(e, e.arvore, ctx, { local, posicao, proj, agoraMs, tickVisual, reduzido, oculto: this.o.oculto });
+        continue;
+      }
       let m = this.marcadores.get(e.id);
       if (!m) {
         const r = local ? relacao(local, e, ctx.modo) : 'neutro';
@@ -483,6 +483,7 @@ export class CamadaEntidades {
       this.marcadores.delete(id);
       aoRemover?.(id);
     }
+    this.o.arvores?.removerAusentes(vistos, aoRemover);
     this.o.vivos?.desenhar();
     this.armasEmVoo.desenhar(estado, ctx, alpha, agoraMs, proj, this.o.personagens ?? null, id => this.marcadores.get(id)?.dono3d ?? null);
   }
@@ -786,6 +787,7 @@ export class CamadaEntidades {
   }
 
   destruir(): void {
+    this.o.arvores?.removerAusentes();
     this.armasEmVoo.destruir();
     for (const m of this.marcadores.values()) {
       m.formaEspectral.destruir();

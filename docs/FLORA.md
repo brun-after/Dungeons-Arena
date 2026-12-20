@@ -1,5 +1,7 @@
 # Flora do Mundo
 
+**Versão 1.4 · 20/12/2026** · Encontros com árvores vivas
+
 As árvores adultas marcam a mata, as mudas acompanham as trilhas e o sub-bosque ocupa as bordas. A silhueta deve continuar legível com a câmera isométrica a 30° e o zoom de jogo. O catálogo tem 23 variantes de árvores e 5 de arbustos.
 
 ## Guia de campo
@@ -19,9 +21,31 @@ As árvores adultas marcam a mata, as mudas acompanham as trilhas e o sub-bosque
 ## Distribuição e repetição
 
 - [cenario.json](../src/data/mundo/cenario.json) define as listas por bioma. Repetir um nome aumenta seu peso. Os talhões têm cerca de 9 células, com variação na borda e 15% de sorteios independentes. As listas de mata têm prioridade, seguidas pelas de altitude a partir do nível 6 e pelas comuns. O sub-bosque usa lista própria.
-- [cenario-iso.ts](../src/render/cenario-iso.ts) escolhe a espécie, a variante, a posição e a escala pela célula. A mesma semente sempre reconstrói a mesma geometria. Cada série mistura seu nome com a semente da receita para que espécies distintas tenham arquiteturas diferentes.
+- [itens-do-cenario.ts](../src/world/itens-do-cenario.ts) escolhe a espécie, a variante, a posição e a escala pela célula. A mesma semente sempre reconstrói a mesma geometria. Cada série mistura seu nome com a semente da receita para que espécies distintas tenham arquiteturas diferentes.
 - [decoracao-iso.ts](../src/render/decoracao-iso.ts) leva as mudas e os pilares vegetais para o lote do cenário. Uma muda usa 36% do porte adulto e um pilar vegetal usa 56%, com variação de 20% para cada lado. O arbusto quebrável acompanha o objeto da simulação até ser destruído.
 - O modelo é visual. Obstáculos, camuflagem e passagem continuam definidos pela fase. O contorno 3D considera a célula inteira sob cada planta, mesmo com o deslocamento visual do tronco.
+
+## Árvores vivas
+
+Há 23 aparências e quatro temperamentos independentes. O servidor escolhe a aparência com [a mesma função da flora](../src/world/itens-do-cenario.ts), usando a altitude, a mata, o bioma e a posição local do talhão. O exemplar guarda o modelo, a escala e a variação de posição, cor e giro quando muda de lugar. Arbustos e cactos ficam fora do sorteio.
+
+Uma árvore em repouso se confunde com as vizinhas. Um toque no tronco dá a ordem de atacar aquela célula. Projéteis e golpes em área também podem acordá-la. Sem provocação, ela apenas se ergue de vez em quando, anda alguns passos e recolhe o rosto e as raízes. A próxima caminhada começa depois de 12 a 35 segundos de repouso.
+
+| Temperamento | Face ao despertar | Reação ao dano |
+| --- | --- | --- |
+| Raivosa | Sobrancelhas baixas e boca cerrada | Ataca quem estiver mais perto, inclusive outros monstros. |
+| Caçadora | Olhar neutro | Persegue jogadores. Suas folhas passam sem ferir os demais monstros. |
+| Pacífica | Sorriso e olhos serenos | Revida uma vez contra o agressor, procura outro lugar e volta a se disfarçar. |
+| Fujona | Olhos arregalados e boca aberta | Corre para o lado oposto ao golpe sem revidar. É a única que revela braços e pernas. |
+
+As três primeiras se arrastam pelas raízes. Usam **Cabeçada de tronco** de perto e **Revoada de folhas** em cone. As duas ações têm preparação visível.
+
+### Frequência e duração
+
+- A [sala do Mundo](../src/mundo/encontros-de-arvores.ts) faz uma tentativa a cada 30 segundos por grupo de jogadores próximos fora dos refúgios. A chance é de 8%. A árvore precisa encontrar uma clareira junto à mata, a 16–22 células do jogador. O sorteio não dispara avisos.
+- Em 10% dos sorteios favoráveis, a sala tenta acomodar duas ou três árvores de temperamentos distintos entre raivosa, caçadora e pacífica. A fujona aparece sozinha. Um encontro próximo impede uma nova formação na mesma área.
+- Há no máximo 12 exemplares na sala. Passados 150 segundos, o servidor pode retirá-los fora da vista dos jogadores e sem ação em curso. Uma árvore abatida não renasce em ponto fixo. O sorteio usa uma sequência independente do combate.
+- Os limites do encontro ficam em [cenario.json](../src/data/mundo/cenario.json) e os tempos de movimento e perseguição em [balance.json](../src/data/balance.json). Só os exemplares temporários usam o sistema de entidades. As árvores fixas continuam agrupadas nos lotes originais do cenário.
 
 ## Renderização e custo
 

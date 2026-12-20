@@ -21,7 +21,7 @@ import { ticksDe } from '../core/tempo';
 import { resolverHabilidade } from './compilar-habilidade';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeFerir } from '../modos/relacao';
+import { podeAtingir } from '../modos/relacao';
 import { atravessavelPorTiro } from '../world/fase';
 import type { FonteDeDano } from './dano';
 import { projeteisAtravessam, REGISTRO_EFEITOS } from './efeitos';
@@ -112,7 +112,7 @@ function alvoNaCelula(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projetil, c
   const dono = buscarEntidade(estado, p.donoId) ?? { id: p.donoId, equipe: p.equipeDono };
   let escolhido: Entidade | null = null;
   for (const e of estado.entidades) {
-    if (e.id === p.donoId || !vivo(e) || !podeFerir(dono, e, ctx.modo) || p.atingidos.includes(e.id)) continue;
+    if (e.id === p.donoId || !vivo(e) || !podeAtingir(dono, e, ctx.modo) || p.atingidos.includes(e.id)) continue;
     const c = celulaOcupada(e);
     if (c.x !== cx || c.y !== cy) continue;
     if (!escolhido || e.id < escolhido.id) escolhido = e;
