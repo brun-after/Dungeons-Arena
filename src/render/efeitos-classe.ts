@@ -1,7 +1,7 @@
 // Efeitos visuais do marco 24 (25/10/2026, D-094/D-095), separados de efeitos-habilidade.ts. Só leem eventos e estado:
 // - a ultimate: o tremor forte acompanha o lançamento do Grimório;
-// - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, carmesim no Frenesi), a pausa de impacto
-//   de ~50 ms nos golpes de classe e críticos (só no desenho: a simulação não para), as rachaduras incandescentes do
+// - o Guerreiro: o rastro da lâmina na cor da fúria (cinza, vermelho na metade, carmesim no Frenesi), o tremor
+//   nos golpes de classe e críticos, as rachaduras incandescentes do
 //   Salto esmagador, o anel branco do aparo e, no Frenesi (a aura de ira, D-224), a fumaça vermelha saindo do corpo;
 // - o Mago tomado pelo elemento (marco 62, D-225): a matéria que sai do corpo, mais densa a cada estágio da
 //   sobrecarga (na dupla, os dois elementos alternados), o anel da sobrecarga cheia e o estouro da descarga;
@@ -81,7 +81,7 @@ export class EfeitosDeClasse {
       // O rastro da lâmina (na cor da fúria) é do golpe de arma (efeitos-arma.ts); aqui, o que é só do Guerreiro.
       if (alvo && frenesi) p.emitir('brasas', alvo.x, alvo.y, corDaFuria(1, true));
       if (h.id === SALTO && alvo) p.emitir('rachadura', alvo.x, alvo.y, corDaFuria(fracao, frenesi));
-      // A pausa de impacto nos golpes fortes: as skills de classe (nem o básico nem as gerais) e os críticos.
+      // O tremor nos golpes fortes: as skills de classe (nem o básico nem as gerais) e os críticos.
       if (this.o.deClasse(fonte, h.id) || ev.critico) this.o.impacto.pedir('golpe', agora());
     });
     // Marco 62 (D-225): a sobrecarga cheia (o anel no corpo) e a descarga (o estouro no lugar e o tremor).

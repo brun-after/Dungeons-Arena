@@ -1,7 +1,7 @@
 // 12/12/2026: o golpe de perto mais claro (o tempo, a volta do autor, a investida, o arco e a reação de quem apanha).
 import { describe, expect, it } from 'vitest';
 import { faseDoArco } from '../../src/render/arco-do-golpe';
-import { fracaoDaCarga, fracaoDaVolta, GOLPE_MIN_MS, PAUSA_DO_IMPACTO_MS, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe } from '../../src/render/quadros-personagem';
+import { fracaoDaCarga, fracaoDaVolta, GOLPE_MIN_MS, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe } from '../../src/render/quadros-personagem';
 import { investidaDoGolpe, recuoDoGolpeado } from '../../src/render/reacao-ao-golpe';
 
 const A = PERFIS_DE_GOLPE.Sword_Regular_A;
@@ -22,16 +22,15 @@ describe('o tempo do golpe', () => {
       antes = x;
     }
     expect(progressoDoGolpe(A, 1, null, true, 504)).toBeCloseTo(A.impacto);
-    // O impacto segura na pausa do acerto.
-    expect(progressoDoGolpe(A, null, PAUSA_DO_IMPACTO_MS - 1, true, 504)).toBeCloseTo(A.impacto);
+    expect(progressoDoGolpe(A, null, 16, true, 504)).toBeGreaterThan(A.impacto);
   });
 
   it('depois do seguimento entra a volta do autor, até o fim', () => {
     if (!A?.volta) throw new Error('sem volta');
     expect(fracaoDaVolta(A, 10)).toBeNull();
     const seguimento = (1 - A.impacto) * A.dur * 1000;
-    expect(fracaoDaVolta(A, PAUSA_DO_IMPACTO_MS + seguimento + 1)).toBeGreaterThan(0);
-    expect(fracaoDaVolta(A, PAUSA_DO_IMPACTO_MS + voltaDoGolpe(A) + 50)).toBeLessThan(1);
+    expect(fracaoDaVolta(A, seguimento + 1)).toBeGreaterThan(0);
+    expect(fracaoDaVolta(A, voltaDoGolpe(A) + 50)).toBeLessThan(1);
     // O atlas, sem a volta do autor, fica com a volta curta de antes.
     expect(voltaDoGolpe(semAVolta(A))).toBeLessThan(voltaDoGolpe(A));
     expect(fracaoDaVolta(semAVolta(A), 2000)).toBeNull();
@@ -42,7 +41,7 @@ describe('a investida, o arco e a reação', () => {
   it('quem golpeia de perto avança até o impacto e volta', () => {
     expect(investidaDoGolpe('corte', 0.2, null, 504)).toBe(0);
     expect(investidaDoGolpe('corte', 1, null, 504)).toBeCloseTo(0.12);
-    expect(investidaDoGolpe('corte', null, PAUSA_DO_IMPACTO_MS - 5, 504)).toBeCloseTo(0.12);
+    expect(investidaDoGolpe('corte', null, 16, 504)).toBeLessThan(0.12);
     expect(investidaDoGolpe('corte', null, 2000, 504)).toBe(0);
     expect(investidaDoGolpe('disparo', 1, null, 504)).toBe(0);
   });

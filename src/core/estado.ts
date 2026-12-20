@@ -326,6 +326,7 @@ export interface RespawnPendente {
 }
 
 export interface EstadoJogo {
+  encantos?: import('../combat/mago').Encanto[];
   telecineses?: import('../combat/telecinese').Telecinese[];
   camposTaticos?: CampoTatico[];
   /** Marco 27 (29/10/2026, D-126): o solo amaldiçoado do Necromante e a runa do Mago (combat/solos.ts). */
@@ -441,6 +442,12 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     ...(estado.cargasEmprestadas && { cargasEmprestadas: estado.cargasEmprestadas.map(c => ({ ...c })) }),
     ...(estado.circulos ? { circulos: estado.circulos.map(clonarCirculo) } : {}),
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
+    ...(estado.encantos && { encantos: estado.encantos.map(c => ({
+      ...c, fonte: { ...c.fonte },
+      ...(c.tipo === 'lanca' && { fila: c.fila.slice(), visitados: c.visitados.slice() }),
+      ...(c.tipo === 'olho' && { marcas: c.marcas.map(m => ({ ...m })) }),
+      ...(c.tipo === 'forja' && { despertos: c.despertos.slice() }),
+    })) }),
     ...(estado.telecineses && { telecineses: estado.telecineses.map(t => ({
       ...t, mira: { ...t.mira }, atingidos: [...t.atingidos], fonte: { ...t.fonte }, origens: t.origens.map(o => ({ ...o })),
       ...(t.choques && { choques: t.choques.map(c => ({ ...c })) }),

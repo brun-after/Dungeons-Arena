@@ -21,8 +21,8 @@ function obter<T>(v: T | undefined | null, nome = 'valor'): T {
   return v;
 }
 
-function arena(bonecoX = 5) {
-  const estado = criarEstado({ semente: 3, faseId: 'teste' });
+function arena(bonecoX = 5, semente = 3) {
+  const estado = criarEstado({ semente, faseId: 'teste' });
   const j = criarJogador(obter(CONTEUDO.classes.get('mago'), 'mago'), 'j', 3, 5, ctx.balance);
   j.autoAtaque = false;
   const boneco = criarInimigo(obter(CONTEUDO.presets.get('boneco'), 'boneco'), 'b', bonecoX, 5, ctx.balance);
@@ -107,6 +107,65 @@ describe('sobrecarga do Mago (D-225)', () => {
     expect(valorDoToque(ctx, a.j)).toBeGreaterThan(valorDoToque(ctx, longe.j));
   });
 
+  it('cura já no primeiro contato entre pulsos, uma vez por segundo por inimigo', () => {
+    const a = arena(4);
+    a.j.hp = 1;
+    encarnado(a.j, 'gelo', 34);
+    a.estado.tick = 17;
+    processarSobrecarga(a.estado, ctx, a.eventos);
+    const inicial = a.j.hp;
+    expect(inicial).toBe(1 + Math.round(valorDoToque(ctx, a.j) * .5));
+    a.estado.tick += ticksDe(1000) - 1;
+    processarSobrecarga(a.estado, ctx, a.eventos);
+    expect(a.j.hp).toBe(inicial);
+    a.estado.tick++;
+    processarSobrecarga(a.estado, ctx, a.eventos);
+    expect(a.j.hp).toBe(inicial * 2 - 1);
+  });
+
+  it.each([false, true])('a onda e o impacto curam sobre o dano efetivo (instável = %s)', instavel => {
+    const a = arena(4, 4);
+    a.j.hp = 1;
+    encarnado(a.j, 'gelo', 100);
+    a.j.sobrecargaCheiaTick = 0;
+    const antes = a.boneco.hp;
+    if (instavel) {
+      a.estado.tick = ticksDe(S.instavelMs);
+      processarSobrecarga(a.estado, ctx, a.eventos);
+    } else aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
+    const onda = antes - a.boneco.hp;
+    expect(onda).toBeGreaterThan(0);
+    expect(a.j.hp).toBe(1 + Math.round(onda * .2));
+    const depois = a.boneco.hp, vida = a.j.hp;
+    const preparo = obter(ctx.conteudo.habilidades.get(descargaDe('gelo'))).conjuracaoMs;
+    for (let i=0;i<=ticksDe(preparo)+1;i++) simular(a.estado,ctx,[],a.eventos,DT_MS);
+    const impacto = depois - a.boneco.hp;
+    expect(impacto).toBeGreaterThan(0);
+    expect(a.j.hp).toBe(vida + Math.round(impacto * .2));
+  });
+
+  it('errar a explosão após acertar a onda não cura de novo', () => {
+    const a = arena(4, 3);
+    a.j.hp = 1;
+    encarnado(a.j, 'gelo', 100);
+    aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
+    const vida = a.j.hp;
+    const preparo = obter(ctx.conteudo.habilidades.get(descargaDe('gelo'))).conjuracaoMs;
+    for (let i=0;i<=ticksDe(preparo)+1;i++) simular(a.estado,ctx,[],a.eventos,DT_MS);
+    expect(a.de('impacto').at(-1)?.falha).toBe(true);
+    expect(a.j.hp).toBe(vida);
+  });
+
+  it('o excesso letal da onda não vira vida', () => {
+    const a = arena(4);
+    a.boneco.hp = 1;
+    a.j.hp = 1;
+    encarnado(a.j, 'gelo', 100);
+    aoAgirComSobrecarga(a.estado, ctx, a.j, hab('dardo_arcano', a.j), true, false, a.boneco, a.eventos);
+    expect(a.boneco.hp).toBe(0);
+    expect(a.j.hp).toBe(1);
+  });
+
   it('cheia, o básico solta a Descarga no alvo, zera a sobrecarga e enche a mana', () => {
     const a = arena();
     encarnado(a.j, 'raio', 100);
@@ -172,6 +231,9 @@ describe('sobrecarga do Mago (D-225)', () => {
     const a = arena();
     expect(transformacaoDe(ctx, a.j, 0)).toBeNull();
     encarnado(a.j, 'gelo', 0);
+    expect(transformacaoDe(ctx, a.j, 0)).toBeNull();
+    expect(desenhoDaTransformacao(ctx, a.j, 0)).toBeNull();
+    a.j.sobrecarga = 1;
     const fraco = obter(transformacaoDe(ctx, a.j, 0));
     a.j.sobrecarga = 100;
     const forte = obter(transformacaoDe(ctx, a.j, 0));
@@ -183,5 +245,8 @@ describe('sobrecarga do Mago (D-225)', () => {
     const d = obter(desenhoDaTransformacao(ctx, a.j, 0));
     expect(d.b).toBeGreaterThanOrEqual(0);
     expect(d.a).not.toBe(d.b);
+    a.j.sobrecarga = 0;
+    expect(desenhoDaTransformacao(ctx, a.j, 0)).toBeNull();
+    expect(a.j.encarnacao).toBe('gelo');
   });
 });

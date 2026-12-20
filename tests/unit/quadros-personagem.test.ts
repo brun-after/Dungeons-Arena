@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  duracaoVisualDoGolpe, estadoDoPersonagem, PAUSA_DO_IMPACTO_MS, PERFIS_DE_GOLPE, progressoDoGolpe, quadroDoEstado, SEM_PASSO, voltaDoGolpe,
+  duracaoVisualDoGolpe, estadoDoPersonagem, PERFIS_DE_GOLPE, progressoDoGolpe, quadroDoEstado, SEM_PASSO, voltaDoGolpe,
 } from '../../src/render/quadros-personagem';
 
 const base = { morto: false, golpeando: false, conjurando: false, andando: false, golpe: null };
@@ -37,7 +37,7 @@ describe('estado do personagem pré-renderizado', () => {
   });
 });
 
-// Marco 37 (05/11/2026): o golpe em três tempos (carga na conjuração, impacto no lançamento, pausa e volta).
+// Marco 37 (05/11/2026): o golpe em três tempos (carga na conjuração, impacto no lançamento e volta).
 describe('tempo do golpe', () => {
   const espada = PERFIS_DE_GOLPE.Sword_Attack;
   if (!espada) throw new Error('perfil ausente');
@@ -49,10 +49,10 @@ describe('tempo do golpe', () => {
     expect(progressoDoGolpe(espada, 1, null)).toBeCloseTo(espada.impacto, 5);
   });
 
-  it('segura o impacto um instante e volta até o fim do clipe sem recomeçar', () => {
+  it('volta logo após o impacto e segue até o fim do clipe sem recomeçar', () => {
     expect(progressoDoGolpe(espada, null, 0)).toBeCloseTo(espada.impacto, 5);
-    expect(progressoDoGolpe(espada, null, PAUSA_DO_IMPACTO_MS - 1)).toBeCloseTo(espada.impacto, 5);
-    const meio = progressoDoGolpe(espada, null, PAUSA_DO_IMPACTO_MS + voltaDoGolpe(espada) / 2);
+    expect(progressoDoGolpe(espada, null, 16)).toBeGreaterThan(espada.impacto);
+    const meio = progressoDoGolpe(espada, null, voltaDoGolpe(espada) / 2);
     expect(meio).toBeGreaterThan(espada.impacto);
     expect(progressoDoGolpe(espada, null, duracaoVisualDoGolpe(espada, true))).toBeGreaterThan(0.99);
   });

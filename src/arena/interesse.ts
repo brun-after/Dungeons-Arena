@@ -26,7 +26,7 @@ const SO_DO_DONO: ReadonlySet<string> = new Set(['orbe_xp', 'lobo_entregador']);
 /** O recorte do estado público visto por uma sessão; sem a própria entidade no mundo, só as listas vazias. */
 export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, raio: number, personagemId?: string): EstadoJogo {
   const propria = publico.entidades.find((e) => e.id === propriaId);
-  if (!propria) return { ...publico, entidades: [], ...(publico.flechasCravadas && { flechasCravadas: [] }), ...(publico.bombas && { bombas: [] }), ...(publico.residuos && { residuos: [] }), ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: [] }), ...(publico.cargasEmprestadas && { cargasEmprestadas: [] }), ...(publico.telecineses && { telecineses: [] }), objetos: [], projeteis: [], rastros: [], respawns: [] };
+  if (!propria) return { ...publico, entidades: [], ...(publico.flechasCravadas && { flechasCravadas: [] }), ...(publico.bombas && { bombas: [] }), ...(publico.residuos && { residuos: [] }), ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: [] }), ...(publico.cargasEmprestadas && { cargasEmprestadas: [] }), ...(publico.encantos && { encantos: [] }), ...(publico.telecineses && { telecineses: [] }), objetos: [], projeteis: [], rastros: [], respawns: [] };
   const chave = personagemId || propria.bolsa?.personagemId || propriaId;
   // A party recebe as vizinhanças de todos os aliados na mesma sala para as câmeras e o mapa.
   const focos = propria.grupo ? publico.entidades.filter(e => e.id === propriaId || e.grupo === propria.grupo && e.arquetipo === 'jogador') : [propria];
@@ -38,6 +38,7 @@ export function recortarPorInteresse(publico: EstadoJogo, propriaId: string, rai
     ...(publico.bombas && { bombas: publico.bombas.filter(b => b.donoId === propriaId || ve(b)) }),
     ...(publico.residuos && { residuos: publico.residuos.filter(ve) }),
     ...(publico.ultimatesAlquimicas && { ultimatesAlquimicas: publico.ultimatesAlquimicas.filter(u => ve(u) || ve(u.mira) || ve(u.origem)) }),
+    ...(publico.encantos && { encantos: publico.encantos.filter(c => c.donoId === propriaId || ve(c)) }),
     ...(publico.telecineses && { telecineses: publico.telecineses.filter(t => ve(t) || ve(t.mira)) }),
     entidades: publico.entidades.filter((e) => e.id === propriaId || ve(e)),
     // 16/11/2026 (D-184): a luz de XP só vai ao dono; 06/12/2026: o lobo entregador também (D-217), e o objeto

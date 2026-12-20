@@ -3,6 +3,7 @@ import { iniciarUltimateAlquimica } from './alquimista/ultimates';
 import { comboFormula } from './alquimista/oficio';
 import { lancarFormula } from './alquimista/lancar';
 import { idFormula, type Uso } from './alquimista/tipos';
+import { comandarLanca, lancamentoDoMago } from './mago';
 import { lancarDestrocos, recolherDestrocos, type OrigemDeDestrocos } from './telecinese';
 import { TELECINESE } from './telecinese-catalogo';
 import { moldarTerra } from './relevo-temporario';
@@ -20,11 +21,7 @@ import { andarCabeNoDeslize } from './deslize';
 import { clonarEntidade } from '../entities/entidade';
 import { velocidadeFrenesiPct } from './furia';
 import { prepararSequencia, participaDeCombo } from './sequencias';
-// O ciclo de uma ação (§2.7): intenção -> validação -> conjuração -> viagem -> impacto.
-// Custo e recarga são pagos no início da conjuração. Durante a conjuração a ação fica telegrafada
-// (ticks publicados no evento `acaoIniciada`) e pode ser interrompida sem devolver o custo.
-// Contato e área consultam a geometria no tick do impacto: sair do alcance ou da área esquiva.
-// A ação guarda a chave compilada de quem lança (perfil.ts).
+// §2.7. O início da conjuração reserva custo e recarga. O impacto verifica novamente a geometria.
 import { atributosDeFormula, multiplicadorDeRolagem, perfilDestreza, potenciaDeEfeito, reducaoRecargaBasicoPct } from '../progression/efeitos-atributo';
 import { estilosNaFonte, poderBase } from './poder-base';
 import { efeitosDeEstiloDe } from '../progression/estilos';
@@ -155,9 +152,7 @@ function habilidadeDisponivel(ator: Entidade, id: string): boolean {
  * `alvoPedido`: id de entidade, célula (área) ou nada (alvo selecionado, depois auto-alvo).
  */
 export function iniciarAcao(
-  estado: EstadoJogo,
-  ctx: ContextoSimulacao,
-  ator: Entidade,
+  estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade,
   habilidadeId: string,
   alvoPedido: EntidadeId | Celula | undefined,
   saida: EventoSimulacao[],
@@ -177,6 +172,7 @@ export function iniciarAcao(
     ator.acao = magia;
     return iniciou;
   }
+  if (habilidadeId === 'lanca_errante' && !pressao && vivo(ator) && comandarLanca(estado, ctx, ator, alvoPedido)) return true;
   const miraChuva = ator.miraChuva;
   if (pressao && habilidadeId !== 'chuva_de_flechas') return false;
   if (pressao === 'iniciar' && miraChuva) return false;
@@ -602,6 +598,7 @@ function lancar(
     if (destrocos) lancarDestrocos(estado, ctx, ator, hab, acaoId, fonte, mira, destrocos, alcanceDe(ctx,ator,hab,estado.tick));
     return;
   }
+  if (!daFase) lancamentoDoMago(estado, ctx, ator, hab, acaoId, fonte, mira, saida);
   if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
   if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
   if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
@@ -630,6 +627,7 @@ function lancar(
     return;
   }
   efeitosNoDisparo(estado, ctx, ator, hab, acaoId, partida, alvo, mira, saida);
+  if (hab.id === 'lanca_errante') return; // O impacto só acontece quando a lança alcança a vítima.
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {
     lancarSolo(estado, ator, hab, acaoId, fonte, alvo, mira, saida);

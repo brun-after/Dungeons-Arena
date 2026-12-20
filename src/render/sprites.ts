@@ -114,7 +114,7 @@ export function desenharSilhueta(g: Graphics, arquetipo: Arquetipo, cor: number)
 }
 
 /** A mesma escolha para a preparação e o desenho evita baixar a folha 2D do ator 3D. */
-function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
+export function modeloVivoDe(e: Entidade, modelo: string, tick: number): string {
   const chefe = e.arquetipo === 'boss' || e.invocacao?.necromancia === 'servo' ? chaveDoChefe(e.preset) : null;
   return chefe ?? modeloDaForma(e, tick) ?? chaveDaSkin(e.aparencia?.skin, modelo) ?? modelo;
 }
@@ -132,7 +132,7 @@ export function prepararPersonagens(
     if (vivos) {
       const vivo = modeloVivoDe(e, modelo, inicial.tick);
       if (vivos.suporta(vivo)) {
-        if (e.id === idLocal) vivos.preparar(vivo);
+        if (e.id === idLocal) vivos.preparar(vivo, e.bolsa?.classeId ?? e.classeId);
         continue;
       }
     }

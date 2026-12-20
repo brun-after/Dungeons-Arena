@@ -1,3 +1,4 @@
+import { Encantos3d } from './encantos3d';
 import { Destrocos3d } from './destrocos3d';
 import { Retorta3d, type MiraAlquimica } from '../vfx/ultimates/retorta3d';
 import { espacoDo } from '../vfx/grimorio/espaco';
@@ -19,6 +20,7 @@ import type { Projecao } from '../projecao';
 import * as THREE from 'three';
 import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
 import { criarLuz3d, type FonteDeLuz } from './luz3d';
+import { prepararCombate } from './preparo-combate';
 import { prepararProgramas3d } from './programas3d';
 import { Acampamentos3d } from './acampamentos3d';
 import { Arvores3d } from './arvores3d';
@@ -72,6 +74,7 @@ export interface QuadroJogo3d {
 export interface CenaJogo3d {
   palco: Palco3d;
   programasProntos: Promise<void>;
+  prepararCombate: ReturnType<typeof prepararCombate>;
   /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
   vivos: Vivos3d;
   destrocos: Destrocos3d;
@@ -107,6 +110,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   palco.renderer.info.autoReset = false;
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
+  const encantos = new Encantos3d(palco.cena, altura);
   const destrocos = new Destrocos3d(palco.cena, altura);
   const retorta = new Retorta3d(palco.cena, altura);
   const acampamentos = new Acampamentos3d(palco.cena, altura);
@@ -136,6 +140,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   return {
     palco,
     programasProntos: programas.pronto,
+    prepararCombate: prepararCombate(palco, vivos, retorta, materia),
     portais,
     vivos,
     destrocos,
@@ -182,6 +187,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
       chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
+      encantos.quadro(q.estado, vista);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica);
       vivos.antesDoQuadro();
@@ -202,6 +208,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
+      encantos.destruir();
       destrocos.destruir();
       retorta.destruir();
       acampamentos.destruir();

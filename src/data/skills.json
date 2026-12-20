@@ -1064,6 +1064,627 @@
       "familiaGeral": "fogo"
     },
     {
+      "id": "forja_de_auras",
+      "nome": "Forja de Auras",
+      "icone": "hab_forja_de_auras",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "tipoAtaque": "magico",
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 10500,
+      "conjuracaoMs": 650,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 16,
+      "efeitos": [],
+      "visual": {
+        "cor": "#8bddff",
+        "conjuracao": "brilho",
+        "viagem": "rastro",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "estaca_de_pedra"
+      },
+      "elemento": "gelo",
+      "papel": "invocacao",
+      "marcos": {
+        "2": {
+          "texto": "Recarga 10% menor",
+          "recargaPct": -10
+        },
+        "4": {
+          "texto": "Custo 25% menor",
+          "custoPct": -25
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "controle"
+        ]
+      },
+      "leituras": {
+        "artilheiro": {
+          "eixo": "area",
+          "texto": "Amplia o alcance da magia.",
+          "ajustes": {
+            "alcance": 1
+          }
+        },
+        "ocultista": {
+          "eixo": "eco",
+          "texto": "O eco das runas devolve vida ao conjurador.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "em": "conjurador",
+              "valor": 3
+            }
+          ]
+        },
+        "encantador": {
+          "eixo": "controle",
+          "texto": "O golpe também deixa o alvo lento.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "duracaoMs": 1800,
+              "pct": 20
+            }
+          ]
+        },
+        "guardiao": {
+          "eixo": "sustento",
+          "texto": "Protege o conjurador com um escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "lamina_runica": {
+          "eixo": "alvos",
+          "texto": "A lâmina deixa uma marca que expõe o alvo.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lanca_errante",
+      "nome": "Lança Errante",
+      "icone": "hab_lanca_errante",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "tipoAtaque": "magico",
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "alcanceCelulas": 0,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 12000,
+      "conjuracaoMs": 250,
+      "politicaAlvo": "proprio",
+      "politicaImpacto": "proprio",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#74dfff",
+        "conjuracao": "brilho",
+        "viagem": "rastro",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "lanca_radiante"
+      },
+      "elemento": "raio",
+      "papel": "dano",
+      "marcos": {
+        "2": {
+          "texto": "Recarga 10% menor",
+          "recargaPct": -10
+        },
+        "4": {
+          "texto": "Custo 25% menor",
+          "custoPct": -25
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "controle"
+        ]
+      },
+      "leituras": {
+        "artilheiro": {
+          "eixo": "area",
+          "texto": "Reduz a recarga em 10%.",
+          "ajustes": {
+            "recargaPct": 90
+          }
+        },
+        "ocultista": {
+          "eixo": "eco",
+          "texto": "O eco das runas devolve vida ao conjurador.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "em": "conjurador",
+              "valor": 3
+            }
+          ]
+        },
+        "encantador": {
+          "eixo": "controle",
+          "texto": "A conjuração resiste a interrupções.",
+          "ajustes": {
+            "ininterrupta": true
+          }
+        },
+        "guardiao": {
+          "eixo": "sustento",
+          "texto": "Protege o conjurador com um escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "lamina_runica": {
+          "eixo": "alvos",
+          "texto": "Conjura em menos tempo.",
+          "ajustes": {
+            "conjuracaoPct": 75
+          }
+        }
+      }
+    },
+    {
+      "id": "olho_do_ciclone",
+      "nome": "Olho do Ciclone",
+      "icone": "hab_olho_do_ciclone",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d10",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 10500,
+      "conjuracaoMs": 450,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 16,
+      "efeitos": [],
+      "visual": {
+        "cor": "#83f6db",
+        "conjuracao": "brilho",
+        "viagem": "rastro",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "furacao"
+      },
+      "elemento": "psiquico",
+      "papel": "controle",
+      "marcos": {
+        "2": {
+          "texto": "Recarga 10% menor",
+          "recargaPct": -10
+        },
+        "4": {
+          "texto": "Custo 25% menor",
+          "custoPct": -25
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "controle"
+        ]
+      },
+      "leituras": {
+        "artilheiro": {
+          "eixo": "area",
+          "texto": "Amplia o alcance da magia.",
+          "ajustes": {
+            "alcance": 1
+          }
+        },
+        "ocultista": {
+          "eixo": "eco",
+          "texto": "O eco das runas devolve vida ao conjurador.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "em": "conjurador",
+              "valor": 3
+            }
+          ]
+        },
+        "encantador": {
+          "eixo": "controle",
+          "texto": "O golpe também deixa o alvo lento.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "duracaoMs": 1800,
+              "pct": 20
+            }
+          ]
+        },
+        "guardiao": {
+          "eixo": "sustento",
+          "texto": "Protege o conjurador com um escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "lamina_runica": {
+          "eixo": "alvos",
+          "texto": "A lâmina deixa uma marca que expõe o alvo.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "prisma_de_eco",
+      "nome": "Prisma de Eco",
+      "icone": "hab_prisma_de_eco",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "tipoAtaque": "magico",
+      "formulaDano": null,
+      "formulaCura": null,
+      "alcanceCelulas": 0,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 14000,
+      "conjuracaoMs": 300,
+      "politicaAlvo": "proprio",
+      "politicaImpacto": "proprio",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [
+        {
+          "tipo": "escudo",
+          "valor": 9,
+          "duracaoMs": 8000
+        }
+      ],
+      "visual": {
+        "cor": "#fff1ab",
+        "conjuracao": "brilho",
+        "viagem": "rastro",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "prisma"
+      },
+      "elemento": "sagrado",
+      "papel": "defesa",
+      "marcos": {
+        "2": {
+          "texto": "Recarga 10% menor",
+          "recargaPct": -10
+        },
+        "4": {
+          "texto": "Custo 25% menor",
+          "custoPct": -25
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "fortificado",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "controle"
+        ]
+      },
+      "leituras": {
+        "artilheiro": {
+          "eixo": "area",
+          "texto": "Reduz a recarga em 10%.",
+          "ajustes": {
+            "recargaPct": 90
+          }
+        },
+        "ocultista": {
+          "eixo": "eco",
+          "texto": "O eco das runas devolve vida ao conjurador.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "em": "conjurador",
+              "valor": 3
+            }
+          ]
+        },
+        "encantador": {
+          "eixo": "controle",
+          "texto": "A conjuração resiste a interrupções.",
+          "ajustes": {
+            "ininterrupta": true
+          }
+        },
+        "guardiao": {
+          "eixo": "sustento",
+          "texto": "Protege o conjurador com um escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "lamina_runica": {
+          "eixo": "alvos",
+          "texto": "Conjura em menos tempo.",
+          "ajustes": {
+            "conjuracaoPct": 75
+          }
+        }
+      }
+    },
+    {
+      "id": "moncao_arcana",
+      "nome": "Monção Arcana",
+      "icone": "hab_moncao_arcana",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "tipoAtaque": "magico",
+      "formulaDano": "1d8",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "quadrado",
+      "raioArea": 2,
+      "custoRecurso": 5,
+      "recargaMs": 10000,
+      "conjuracaoMs": 600,
+      "politicaAlvo": "celula",
+      "politicaImpacto": "area",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 0,
+      "efeitos": [],
+      "visual": {
+        "cor": "#ff8653",
+        "conjuracao": "brilho",
+        "viagem": "rastro",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "chuva_de_estrelas",
+        "variante": "brasas"
+      },
+      "elemento": "fogo",
+      "papel": "dano",
+      "marcos": {
+        "2": {
+          "texto": "Recarga 10% menor",
+          "recargaPct": -10
+        },
+        "4": {
+          "texto": "Custo 25% menor",
+          "custoPct": -25
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "controle"
+        ]
+      },
+      "leituras": {
+        "artilheiro": {
+          "eixo": "area",
+          "texto": "Amplia o alcance da magia.",
+          "ajustes": {
+            "alcance": 1
+          }
+        },
+        "ocultista": {
+          "eixo": "eco",
+          "texto": "O eco das runas devolve vida ao conjurador.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "em": "conjurador",
+              "valor": 3
+            }
+          ]
+        },
+        "encantador": {
+          "eixo": "controle",
+          "texto": "O golpe também deixa o alvo lento.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "duracaoMs": 1800,
+              "pct": 20
+            }
+          ]
+        },
+        "guardiao": {
+          "eixo": "sustento",
+          "texto": "Protege o conjurador com um escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "lamina_runica": {
+          "eixo": "alvos",
+          "texto": "A lâmina deixa uma marca que expõe o alvo.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "elo_dos_astros",
+      "nome": "Elo dos Astros",
+      "icone": "hab_elo_dos_astros",
+      "familiaEvolucao": "arcana",
+      "grau": "A",
+      "tipoAtaque": "magico",
+      "formulaDano": "2d6",
+      "formulaCura": null,
+      "alcanceCelulas": 7,
+      "tipoArea": "nenhuma",
+      "raioArea": 0,
+      "custoRecurso": 4,
+      "recargaMs": 10500,
+      "conjuracaoMs": 400,
+      "politicaAlvo": "hostil",
+      "politicaImpacto": "projetil",
+      "interrupcao": "interrompivel",
+      "velocidadeProjetil": 16,
+      "efeitos": [],
+      "visual": {
+        "cor": "#a7c5ff",
+        "conjuracao": "brilho",
+        "viagem": "rastro",
+        "impacto": "runas",
+        "som": "magia",
+        "assinatura": "grilhoes"
+      },
+      "elemento": "gelo",
+      "papel": "controle",
+      "marcos": {
+        "2": {
+          "texto": "Recarga 10% menor",
+          "recargaPct": -10
+        },
+        "4": {
+          "texto": "Custo 25% menor",
+          "custoPct": -25
+        }
+      },
+      "evolucoes": {
+        "3": [
+          "brutal",
+          "eficiente"
+        ],
+        "5": [
+          "eco",
+          "controle"
+        ]
+      },
+      "leituras": {
+        "artilheiro": {
+          "eixo": "area",
+          "texto": "Amplia o alcance da magia.",
+          "ajustes": {
+            "alcance": 1
+          }
+        },
+        "ocultista": {
+          "eixo": "eco",
+          "texto": "O eco das runas devolve vida ao conjurador.",
+          "efeitos": [
+            {
+              "tipo": "cura",
+              "em": "conjurador",
+              "valor": 3
+            }
+          ]
+        },
+        "encantador": {
+          "eixo": "controle",
+          "texto": "O golpe também deixa o alvo lento.",
+          "efeitos": [
+            {
+              "tipo": "resfriado",
+              "duracaoMs": 1800,
+              "pct": 20
+            }
+          ]
+        },
+        "guardiao": {
+          "eixo": "sustento",
+          "texto": "Protege o conjurador com um escudo.",
+          "efeitos": [
+            {
+              "tipo": "escudo",
+              "valor": 4,
+              "duracaoMs": 3000,
+              "em": "conjurador"
+            }
+          ]
+        },
+        "lamina_runica": {
+          "eixo": "alvos",
+          "texto": "A lâmina deixa uma marca que expõe o alvo.",
+          "efeitos": [
+            {
+              "tipo": "exposto",
+              "pct": 10,
+              "duracaoMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "lanca_de_gelo",
       "familiaEvolucao": "gelo",
       "grau": "A",
@@ -1118,6 +1739,13 @@
         ]
       },
       "papel": "dano",
+      "eixos": [
+        "area",
+        "eco",
+        "controle",
+        "sustento",
+        "alvos"
+      ],
       "leituras": {
         "artilheiro": {
           "eixo": "area",
@@ -1215,6 +1843,13 @@
         ]
       },
       "papel": "dano",
+      "eixos": [
+        "area",
+        "eco",
+        "controle",
+        "sustento",
+        "alvos"
+      ],
       "leituras": {
         "artilheiro": {
           "eixo": "area",
@@ -1382,6 +2017,13 @@
         ]
       },
       "papel": "controle",
+      "eixos": [
+        "area",
+        "eco",
+        "controle",
+        "sustento",
+        "alvos"
+      ],
       "leituras": {
         "artilheiro": {
           "eixo": "area",
@@ -1584,6 +2226,14 @@
         ]
       },
       "papel": "defesa",
+      "elemento": "sagrado",
+      "eixos": [
+        "area",
+        "eco",
+        "controle",
+        "sustento",
+        "alvos"
+      ],
       "leituras": {
         "artilheiro": {
           "eixo": "area",
@@ -4998,7 +5648,9 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "id": "sobrecarga_arcana",
-      "entrega": { "origem": "ceu" },
+      "entrega": {
+        "origem": "ceu"
+      },
       "nome": "Cataclismo",
       "grau": "A",
       "nivelMinimo": 1,
@@ -5016,7 +5668,8 @@
         "impacto": "runas",
         "conjuracao": "relampago",
         "som": "magia",
-        "assinatura": "cataclismo"
+        "assinatura": "cataclismo",
+        "variante": "brasas"
       },
       "marcos": {
         "2": {
@@ -5044,6 +5697,14 @@
         ]
       },
       "papel": "dano",
+      "elemento": "fogo",
+      "eixos": [
+        "area",
+        "eco",
+        "controle",
+        "sustento",
+        "alvos"
+      ],
       "leituras": {
         "artilheiro": {
           "eixo": "area",
@@ -5299,6 +5960,14 @@
         }
       },
       "papel": "dano",
+      "elemento": "psiquico",
+      "eixos": [
+        "area",
+        "eco",
+        "controle",
+        "sustento",
+        "alvos"
+      ],
       "leituras": {
         "artilheiro": {
           "eixo": "area",

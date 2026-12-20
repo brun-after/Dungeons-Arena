@@ -28,7 +28,7 @@ import { clone as clonarComEsqueleto } from 'three/addons/utils/SkeletonUtils.js
 import { posarNaSela } from './sela';
 import { golpesExtras, noEsqueletoDaBiblioteca, REACOES } from './golpes-extras';
 import { fundirPecas, malhasDe } from './fundir-pecas';
-import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, fracaoDaVolta, PAUSA_DO_IMPACTO_MS, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
+import { BATIDA_DO_VOO_MS, FRACAO_PLANAR, fracaoDaVolta, peloGolpe, SEM_PASSO, PERFIL_PADRAO, PERFIS_DE_GOLPE, progressoDoGolpe, semAVolta, voltaDoGolpe, type PerfilDoGolpe } from '../quadros-personagem';
 const saida = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 2;
 import { PECAS_DE_ARMADURA } from '../equipamento-3d';
 import { definirDetalhe, type PecaSombria } from './armaduras-sombrias';
@@ -408,7 +408,7 @@ export class ElencoVivo {
       else if (perfil.volta) guarda = fVolta === null ? 0 : Math.max(0, (fVolta - 0.72) / 0.28);
       else {
         const volta = voltaDoGolpe(perfil);
-        const inicio = PAUSA_DO_IMPACTO_MS + volta * 0.45;
+        const inicio = volta * 0.45;
         guarda = Math.min(1, Math.max(0, (g.desdeMs - inicio) / (volta * 0.55)));
       }
     }
@@ -480,7 +480,7 @@ export class ElencoVivo {
     if (g.desdeMs === null) angulo = -(magia ? 0.16 : 0.2) * saida((g.preparo ?? 0) / 0.8);
     else {
       const volta = voltaDoGolpe(perfil);
-      const t = g.desdeMs / (PAUSA_DO_IMPACTO_MS + volta);
+      const t = g.desdeMs / volta;
       angulo = (magia ? 0.24 : 0.2) * Math.max(0, 1 - saida(Math.min(1, t * 1.3)));
     }
     // A magia: o catalisador (o cajado, o tomo) sobe enquanto carrega e é lançado para a frente no lançamento.
@@ -488,7 +488,7 @@ export class ElencoVivo {
     if (magia) {
       if (g.desdeMs === null) braco = -1.5 * saida((g.preparo ?? 0) / 0.85);
       else {
-        const t = g.desdeMs / (PAUSA_DO_IMPACTO_MS + voltaDoGolpe(perfil));
+        const t = g.desdeMs / voltaDoGolpe(perfil);
         braco = t < 0.12 ? -1.5 + 0.2 * saida(t / 0.12) : -1.3 * (1 - saida(Math.min(1, (t - 0.12) / 0.88)));
       }
     }

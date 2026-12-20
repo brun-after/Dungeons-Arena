@@ -139,7 +139,7 @@ export class RastrosDeMovimento {
   }
 
   /** Amostra fora da tela com os mesmos traços da queda, camuflagem, âncora e névoa. */
-  preparar(): void {
+  preparar(classe?: string): void {
     const p = { x: 8, y: 8 };
     this.nuvemDePoeira(this.adornos, p, 0.3, 0);
     this.folha(this.adornos, p, 0.3, 0);
@@ -149,12 +149,25 @@ export class RastrosDeMovimento {
     anelDePoeira(this.chao, p, 0.3);
     rachaduras(this.chao, p, 0.5, 0.5);
     this.nevoa.quadro([{ id: 'amostra', membros: [p], cor: CINZA }], 0, false);
+    if (classe === 'mago') {
+      circuloAcelerar(this.chao, p, 2, COR_ARCANA, 1, 1, 300);
+      this.totemDaAncora(this.chao, this.ar, { x: 0, y: 0, raio: 8 }, 300, false, true);
+    } else if (classe === 'necromante') {
+      marcaDoPosto(this.chao, p, 300);
+      linhaDeAlcance(this.chao, p, this.o.limitePosto, true);
+    } else if (classe === 'alquimista') {
+      this.ondula(this.chao, p, 0.5);
+      this.rioDePrata(this.chao, [p], 1, 300);
+    } else if (classe === 'arqueiro') {
+      this.cordaDoBalanco(this.ar, 'amostra', p, { restante: 0.5, rumoX: 1 });
+    }
   }
 
   quadro(estado: EstadoJogo, agoraMs: number, detalhes = true): void {
-    if (detalhes) this.adornos.clear();
-    const chao = this.chao.clear();
-    const ar = this.ar.clear();
+    const { chao, ar, adornos } = this;
+    if (detalhes && adornos.context.instructions.length) adornos.clear();
+    if (chao.context.instructions.length) chao.clear();
+    if (ar.context.instructions.length) ar.clear();
     const reduzido = this.o.reduzido();
     const giro = reduzido ? 0 : agoraMs;
     const nuvens: NuvemNoQuadro[] = [];
@@ -179,6 +192,7 @@ export class RastrosDeMovimento {
         }
       }
       const mc = e.movimentoClasse;
+      if (!mc?.ancora && !mc?.circulo && !mc?.modo && !e.invocacao?.posto && !e.alquimia?.rio) continue;
       const aliado = this.o.aliadoDoLocal(e);
       if (mc?.ancora && mc.ancora.ateTick > estado.tick) this.totemDaAncora(chao, ar, mc.ancora, agoraMs, reduzido, aliado);
       const c = mc?.circulo;
@@ -209,13 +223,14 @@ export class RastrosDeMovimento {
         // D-215: vestido do chão, só a ondulação por onde escorre (para todos: no PvP é o que se vê dele).
         if (!reduzido) this.levantar(e, pos, agoraMs, 'ondula', 150, this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 });
       } else if (m.tipo === 'tirolesa') {
-        this.cordaDoBalanco(ar, e, pos, m);
+        this.cordaDoBalanco(ar, e.id, pos, m);
       } else if (!reduzido && !m.astral && (m.tipo === 'marcha' || m.tipo === 'camuflado')) {
         const ultima = this.ultimaPoeira.get(e.id) ?? { x: pos.x, y: pos.y, ms: 0 };
         this.levantar(e, pos, agoraMs, m.tipo === 'camuflado' ? 'folha' : 'poeira', m.forma ? 70 : 110, ultima);
       }
     }
     this.nevoa.quadro(nuvens, agoraMs, reduzido);
+    if (!this.efemeros.length) return;
     this.efemeros = this.efemeros.filter((f) => agoraMs - f.inicio < f.dur);
     for (const f of this.efemeros) {
       const u = Math.max(0, (agoraMs - f.inicio) / f.dur);
@@ -338,8 +353,8 @@ export class RastrosDeMovimento {
    * reta dela até as mãos, que seguem o pêndulo do corpo (corpo-movimento.ts). No começo do arco, ainda esticando, ela
    * vibra um pouco.
    */
-  private cordaDoBalanco(g: Graphics, e: Entidade, pos: PontoVisual, m: { restante?: number; rumoX?: number; rumoY?: number }): void {
-    const l = this.corpo.lances.get(e.id);
+  private cordaDoBalanco(g: Graphics, id: string, pos: PontoVisual, m: { restante?: number; rumoX?: number; rumoY?: number }): void {
+    const l = this.corpo.lances.get(id);
     const b = balancoDaCorda(m, l?.corda?.total ?? 1);
     const rx = m.rumoX ?? l?.corda?.rumoX ?? 1;
     const ry = m.rumoY ?? l?.corda?.rumoY ?? 0;

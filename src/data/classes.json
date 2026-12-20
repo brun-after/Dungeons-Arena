@@ -152,16 +152,16 @@
       ],
       "armaInicial": "tomo_aprendiz",
       "exclusivas": [
-        "lanca_de_gelo",
-        "raio_em_cadeia",
-        "nova_glacial",
-        "afinidade_elemental",
-        "sobrecarga_arcana",
-        "orbe_instavel"
+        "forja_de_auras",
+        "lanca_errante",
+        "olho_do_ciclone",
+        "prisma_de_eco",
+        "moncao_arcana",
+        "elo_dos_astros"
       ],
       "iniciais": [
-        "lanca_de_gelo",
-        "raio_em_cadeia"
+        "forja_de_auras",
+        "lanca_errante"
       ],
       "geralInicial": "projetil_fogo",
       "saidas": [

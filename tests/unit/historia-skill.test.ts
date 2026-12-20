@@ -70,8 +70,8 @@ describe('a história das skills (D-175)', () => {
   it('a receita diz a runa, a sintonia e o nível da skill de classe', () => {
     const j = mago();
     const b = obter(j.bolsa);
-    b.conhecidas = [...b.conhecidas.filter((c) => c.id !== 'nova_glacial'), { id: 'nova_glacial', rank: 2, caminhos: [] }];
-    const receita = obter(historiaDaSkill(ctx, j, 'nova_glacial', 0)).receita.join('\n');
+    b.conhecidas = [...b.conhecidas.filter((c) => c.id !== 'olho_do_ciclone'), { id: 'olho_do_ciclone', rank: 2, caminhos: [] }];
+    const receita = obter(historiaDaSkill(ctx, j, 'olho_do_ciclone', 0)).receita.join('\n');
     expect(receita).toContain('Runa');
     expect(receita).toContain('Sintonia');
     expect(receita).toContain('Nível 2');

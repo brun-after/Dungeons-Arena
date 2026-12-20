@@ -97,20 +97,21 @@ export function resolver(c: CenaVfx, f: Forma, de: P, em: P, cor: number, raio =
             muralha, tumulo: !!f.tumulo, fincado: f.permanencia === 'erupcao' || f.visual.figura === 'pilar' });
         }
       }
-      pintar(p, f, { fase: 'resolucao', t, de: c.tela(de), em: c.tela(centro), piso: c.chao(centro), cor,
+      const inicio = c.tela(de), fim = c.tela(centro), piso = c.chao(centro);
+      pintar(p, f, { fase: 'resolucao', t, de: inicio, em: fim, piso, cor,
         iso: c.iso, minimo: c.particulas.limite === 0, reduzido: c.reduzido, raio });
       if (f.giro) return undefined;
       const simples = c.reduzido || c.particulas.limite === 0;
       if (tier > 0 && !simples) {
         const luz = tons(f, cor)[1];
         for (let i = 0; i < tier; i++) {
-          const b = polar(c.tela(em), TAU * (i / tier + t), 17 + 19 * t);
+          const b = polar(fim, TAU * (i / tier + t), 17 + 19 * t);
           p.desenhar('estrela', b.x, b.y, { sx: 0.66, rot: i * 2 + t * TAU, cor: luz, alpha: 1 - t });
         }
       }
       const pontos = celulas.map(no => c.chao(no));
-      figura(p, f, c.tela(de), c.tela(em), c.chao(em), t, pontos, simples, c.iso, viajou);
-      acabamento(p, f, c.tela(de), c.tela(em), c.chao(em), t, cor, pontos, simples, c.iso);
+      figura(p, f, inicio, fim, piso, t, pontos, simples, c.iso, viajou);
+      acabamento(p, f, inicio, fim, piso, t, cor, pontos, simples, c.iso);
       return undefined;
     },
   });

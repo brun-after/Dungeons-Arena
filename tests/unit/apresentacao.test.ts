@@ -178,8 +178,9 @@ describe('efeitos visuais como dado (D-055)', () => {
     // Cuspe de gosma e Ninhada viscosa.
     // Dez técnicas de Telecinese com livros e ícones próprios.
     expect([...CONTEUDO.habilidades.values()].filter(h => h.tags.includes('telecinese'))).toHaveLength(10);
-    // 20/12/2026. A cabeçada de tronco e a rajada de folhas das árvores vivas.
-    expect(CONTEUDO.habilidades.size).toBe(625);
+    // As seis antigas do Mago continuam no catálogo como magias comuns.
+    // 20/12/2026. A cabeçada de tronco e a revoada de folhas das árvores vivas.
+    expect(CONTEUDO.habilidades.size).toBe(631);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();
@@ -196,11 +197,11 @@ describe('efeitos visuais como dado (D-055)', () => {
     let ligado = true;
     const c = new ControladorImpacto(() => ligado);
     for (let i = 0; i < 5; i++) c.pedir('forte', 0);
-    expect(c.quadro(10).congelado).toBe(true);
+    expect(c.quadro(10).flash).toBeGreaterThan(0);
     expect(c.ativosAgora).toBe(IMPACTOS_SIMULTANEOS);
     expect(c.quadro(310).dx).not.toBe(0);
     ligado = false;
-    expect(c.quadro(320)).toMatchObject({ dx: 0, dy: 0, flash: 0, congelado: false });
+    expect(c.quadro(320)).toMatchObject({ dx: 0, dy: 0, flash: 0, zoomExtra: 0 });
   });
 });
 

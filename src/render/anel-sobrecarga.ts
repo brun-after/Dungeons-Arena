@@ -21,7 +21,7 @@ export interface OpcoesDoAnel {
 /** Desenha o anel em `g` (já posicionado nos pés), com raio `r` e achatamento `k` da vista. */
 export function desenharAnelDaSobrecarga(g: Graphics, e: Pick<Entidade, 'encarnacao' | 'sobrecarga' | 'morto'>, r: number, k: number, o: OpcoesDoAnel): void {
   const el = e.encarnacao;
-  if (!el || e.morto) return;
+  if (!el || e.morto || !e.sobrecarga) return;
   const pct = Math.max(0, Math.min(100, e.sobrecarga ?? 0));
   const cor = o.cor(el);
   const cor2 = o.segundo ? o.cor(o.segundo) : cor;

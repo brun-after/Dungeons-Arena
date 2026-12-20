@@ -1,3 +1,5 @@
+import { lancaDoMago } from '../combat/mago';
+import { alvoDaLanca, botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
@@ -45,6 +47,7 @@ import { CamadaFluxo } from '../render/fluxo'; import { donoHostil, modoDoCircul
 import { CamadaObjetos } from '../render/objetos';
 import { carregarTexturasDeIcones } from '../render/icones-textura';
 import { CamadaPortas } from '../render/portas';
+import { PreparoJogador } from '../render/vfx/preparo-jogador';
 import { CamadaEntidades, prepararPersonagens } from '../render/sprites';
 import { ArvoresNaCena } from '../render/arvores-iso';
 import { criarPalco, type Palco } from '../render/stage';
@@ -267,10 +270,8 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const terreno = c3d ? null : criarTerreno(palco.terreno, faseDoChao, o.tileset ?? null, temaDaFase(ctx), quebraveis, solo);
   const projecao = () => camera.projecaoAtual;
   const sprites = new CamadaEntidades(palco.entidades, {
-    idLocal,
+    idLocal, rotulos: palco.rotulos, personagens,
     arvores: new ArvoresNaCena(palco, !!c3d),
-    rotulos: palco.rotulos,
-    personagens,
     vivos: c3d?.cena.vivos ?? null, placas: c3d?.cena.placas ?? null,
     projecao,
     reduzido: () => ap.movimentoReduzido(),
@@ -342,6 +343,10 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       const oc = celulaOcupada(e);
       return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
     });
+    if (local && lancaDoMago(o.estado(), local)?.manual) {
+      emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: alvoDaLanca(o.estado(), ctx, local, camera, ponto) ?? hostil?.id ?? c });
+      return false;
+    }
     if (miraPocao.tocar(hostil?.id)) return false;
     if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
     golpeQuebravel.esquecer();
@@ -402,6 +407,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   faixaSuperior(ui).append(quadroAlvo.elemento);
   // Marco 14: a barra é a do jogador (teclas 1–4), refeita quando muda (rank, caminho ou troca de tecla).
   let habilidadesDaBarra: (Habilidade | null)[] = [];
+  const preparo = new PreparoJogador(palco.app.renderer, ap.particulas, ctx);
   const sincronizarBarra = (j: Entidade) => {
     const bolsa = j.bolsa;
     // Marco 24 (25/10/2026, D-094): com bolsa, a barra é posicional (a tecla é o espaço, mesmo com vazios antes).
@@ -411,6 +417,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const livre = bolsa?.barra.findIndex((id, slot) => id === null && bolsa.conhecidas.some((c) =>
       !bolsa.barra.includes(c.id) && teclaRecusa(ctx, bolsa, slot, c.id) === null)) ?? -1;
     const chave = `${habs.map((h) => h?.chave ?? '-').join('|')}/${livre}`;
+    preparo.sincronizar(j, habs, chave, o.estado().tick);
     if (chave === chaveDaBarra) return;
     chaveDaBarra = chave;
     habilidadesDaBarra = habs;
@@ -504,11 +511,11 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const diag = Diagnostico.ativo() ? new Diagnostico() : null;
   const perf = criarPainelDesempenho(palco); // D-219: as fases de cada quadro (`?perf=1`)
   ui.append(...(diag ? [diag.elemento] : []), ...(perf ? [perf.elemento] : []));
-  if (c3d) {
-    const j = jogador();
-    if (j) sincronizarBarra(j);
-    await c3d.cena.programasProntos;
-  }
+  const inicial = jogador();
+  if (inicial) sincronizarBarra(inicial);
+  const repertorio = preparo.inicial;
+  await Promise.all([preparo.carregar(), c3d?.cena.programasProntos]);
+  if (c3d && inicial && repertorio) await c3d.cena.prepararCombate(ctx, inicial, o.estado().tick, repertorio);
   let retrato = innerHeight > innerWidth;
   if (toque && retrato) mostrarAviso(ui, t('aviso.girar'));
 
@@ -652,12 +659,12 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         const custo = custoDaHabilidade(ctx, j, h);
         return {
           recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
-          semMana: j.mana < custo.custoMana,
-          mana: custo.custoMana, economia: custo.desconto, maximo: custo.maximo,
+          semMana: j.mana < custo.custoMana, mana: custo.custoMana, economia: custo.desconto, maximo: custo.maximo,
           ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
           ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
           ...formaDaSkill(ctx, j, h, estado.tick),
           ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
+          ...botaoDoMago(estado, j, h),
         };
       });
     }
@@ -682,17 +689,14 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     loja.atualizar();
     consumiveis.atualizar(j);
     if (q.rede) hud.mostrarRede(q.rede);
-    // Marco 12: efeitos, som, luz, minimapa e prompt; o congelamento de impacto só segura o desenho.
     marca = perf?.ate('interface', marca) ?? marca;
-    const congelado = ap.quadro(estado, q.agoraMs, dtMs, q.posicao);
+    ap.quadro(estado, q.agoraMs, dtMs, q.posicao);
     const reduzido = ap.movimentoReduzido();
     portas.desenhar(estado, q.agoraMs, reduzido);
     const posicaoDosCorpos = ap.posicaoVisual(q.posicao);
-    if (!congelado) {
-      fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
-      telegrafia.desenhar(estado, ctx, idLocal, q.alpha);
-      numeros.atualizar(q.agoraMs);
-    }
+    fluxo.desenhar(estado, idLocal, reduzido, posicaoDosCorpos);
+    telegrafia.desenhar(estado, ctx, idLocal, q.alpha);
+    numeros.atualizar(q.agoraMs);
     marca = perf?.ate('efeitos', marca) ?? marca;
     const aliados = o.partyMundo && (o.partyVisaoForcada || aparencia.visaoParty) && j?.grupo
       ? estado.entidades.filter(e => e.id === idLocal || e.grupo === j.grupo && e.arquetipo === 'jogador') : [];
@@ -710,7 +714,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       c3d?.cena.destrocos.iniciar();
       ap.combos.desenhar(estado, q.agoraMs, q.alpha, c3d?.cena.destrocos);
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios?.filter((r) => ctx.modo.vilasFechadas?.includes(r.regiao ?? '') ?? false) : undefined);
-      if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
+      sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       const g0 = performance.now(); palco.renderizar();
       c3d?.quadro(estado, q.agoraMs, vista, grupo?.[0] ? { id: grupo[0].id, ...q.posicao(grupo[0]) } : j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro(), grupo ? undefined : retorta.mira); // D-221; 12/12/2026: cada painel da party
       perf?.gpu(performance.now() - g0);
@@ -776,6 +780,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     desempenho: perf,
     mundo, celulaDoCursor: () => ponteiro.celulaDoCursor(),
     desmontar: () => {
+      preparo.destruir();
       paineisParty.limpar(); perf?.desligar();
       mochila.destruir(); teclado.desligar(); barra.soltar(); suporte.destruir(); movToque.desligar();
       encerrarSessaoDeTela();

@@ -279,7 +279,7 @@ export class EfeitosDeHabilidade {
       if (e.morto) continue;
       const pos = this.posicoes.get(e.id);
       if (!pos) continue;
-      const el = encarnacaoDe(e);
+      const el = e.sobrecarga ? encarnacaoDe(e) : null;
       if (el) {
         this.encarnacaoVisual(e.id, pos, ENCARNACAO[el].cor, agoraMs);
         continue;

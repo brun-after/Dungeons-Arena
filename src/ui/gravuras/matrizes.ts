@@ -115,6 +115,8 @@ export const TECNICAS: Catalogo = {
   teia: 'teia', golpe_viscoso: 'gosma', golpe_pesado: 'maca', raio_vampirico: ['raio','reacao','sangue'], invocar_lacaios: 'espectro',
   cabecada_arvore: ['arvore','toque','madeira','terra'], folhas_arvore: ['erva','leque','arvore','vento'],
   armar_teia: 'teia', dardo_arcano: 'arpao', tiro: 'besta', investida: 'perna', redemoinho: 'tornado',
+  forja_de_auras: ['rocha','sigilo','estrelas'], lanca_errante: ['lanca','dardo','raio'], olho_do_ciclone: ['tornado','anel','olho'],
+  prisma_de_eco: ['prisma','guarda','cacos'], moncao_arcana: ['chuva','queda','onda'], elo_dos_astros: ['cadeia','par','estrelas'],
   corrente: 'cadeia', pele_de_pedra: 'peito', bola_de_fogo: 'bola', lanca_de_gelo: ['feixe','reacao','estrelas'],
   raio_em_cadeia: ['seta','dardo','raio'], barreira: 'escudo', nova_glacial: ['runa','sigilo','gelo'], mente_partida: 'mascara',
   afinidade_elemental: 'orbes', flecha_perfurante: 'arpao', chuva_de_flechas: 'chuva', flecha_venenosa: ['arpao','dardo','gosma'],

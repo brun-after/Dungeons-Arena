@@ -162,6 +162,21 @@ export class AnimaisAstrais {
     return true;
   }
 
+  /** Mesma malha e mesmo programa da Disparada. Devolve a vaga antes do primeiro pedido real. */
+  amostrar(desenhar: () => void): void {
+    if (!this.modelos || this.usados) return;
+    const origem = new THREE.Vector3(0.5, 0, 0.5);
+    try {
+      for (const animal of ANIMAIS) {
+        if (this.mostrar(animal, origem, 0, 1, 0.3)) desenhar();
+        this.usados = 0;
+      }
+    } finally {
+      this.usados = 0;
+      this.finalizarPedidos();
+    }
+  }
+
   finalizarPedidos() {
     for (let i = this.usados; i < this.livres.length; i++) {
       const m = this.livres[i];
