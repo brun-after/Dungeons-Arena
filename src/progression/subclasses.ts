@@ -44,7 +44,7 @@ export const PODERES = {
   recuperar: 'O próximo contato aproveita a propriedade da gota.',
   separar: 'O fim da ultimate separa resíduos das duas fórmulas.',
   evaporar: 'Libera a gota quando o alvo se afasta.',
-  esteira: 'A Propulsão deixa uma esteira de vapor.',
+  esteira: 'A Propulsão deixa uma esteira de vapor. A partir de 45 de domínio, as habilidades comuns e fórmulas levam 15% menos tempo para conjurar.',
   corredor: 'Abre um corredor de vapor.',
   desviar: 'O vapor desvia disparos que atravessam o corredor.',
   retirada: 'Um jato abre uma rota de retirada oposta à mira da ultimate.',

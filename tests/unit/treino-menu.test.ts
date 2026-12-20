@@ -78,12 +78,18 @@ describe('Demonstração isolada', () => {
     expect(JSON.stringify(jogador)).toBe(antes);
   });
 
-  it('prepara o servo para as lanças e mantém o círculo visível após a inscrição', () => {
+  it('prepara o servo e exibe o frasco e o resíduo até terminarem sem alterar o personagem', () => {
     const jogador = mago();
     const lancas = prepararGolpe(sala, { jogador, id: 'dizimo_vital' });
     expect(lancas.avancar(3200, () => {})).toMatchObject({ recusada: false, impacto: true, emSi: false });
-    const circulo = prepararGolpe(sala, { jogador, id: 'circulo_natureza' });
-    expect(circulo.avancar(3600, () => {})).toMatchObject({ emArea: true, acabou: false });
+    const antes = JSON.stringify(jogador);
+    const golpe = prepararGolpe(sala, { jogador, id: 'circulo_natureza' });
+    golpe.avancar(700, () => {});
+    expect(golpe.estado.bombas?.[0]?.a).toBe('enxofre');
+    expect(golpe.avancar(3600, () => {})).toMatchObject({ emArea: true, acabou: false });
+    expect(golpe.estado.residuos?.[0]?.a).toBe('enxofre');
+    expect(golpe.avancar(7000, () => {})).toMatchObject({ emArea: false, acabou: true });
+    expect(JSON.stringify(jogador)).toBe(antes);
   });
 
   it.each(['campo_fogo', 'orbe_instavel', 'lanca_de_gelo', 'bola_de_fogo', 'campo_veneno', 'cuspe_de_gosma', 'golpe_viscoso'])('executa %s e devolve o terreno ao estado inicial', id => {

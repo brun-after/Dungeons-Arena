@@ -28,3 +28,23 @@ test('o Druida chega com as formas do lobo e do urso', async ({ page }) => {
   await expect(page.getByTestId('habilidade-forma_urso')).toBeVisible();
   await expect(page.locator('.barra.classe')).toBeHidden();
 });
+
+test('Alquimista prepara o Núcleo Gravitacional e só aquece a Retorta ao beber', async ({ page, isMobile }) => {
+  await page.goto('/?jogo=campanha&slot=1&dificuldade=normal&classe=alquimista');
+  const barra = page.locator('.barra.classe[data-tipo="pressao"]');
+  await expect(barra).toBeVisible({ timeout: 30000 });
+  if (isMobile) {
+    await page.getByTestId('habilidade-circulo_petrificacao').tap();
+    await page.getByTestId('habilidade-circulo_refracao').tap();
+  } else {
+    await page.keyboard.press('Digit1');
+    await page.keyboard.press('Digit2');
+  }
+  const v = page.getByTestId('movimento-classe-1');
+  await expect(v).toHaveAttribute('data-retorta', 'Beber');
+  await expect(barra).toHaveAttribute('data-valor', 'Núcleo Gravitacional · 0%');
+  if (isMobile) await v.tap();
+  else await page.keyboard.press('KeyV');
+  await expect(barra).toHaveAttribute('data-valor', 'Núcleo Gravitacional · 30%', { timeout: 10000 });
+  await expect(v).toHaveAttribute('data-retorta', '');
+});

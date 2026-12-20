@@ -211,7 +211,8 @@ export class Hud {
       this.classe.raiz.dataset.cheia = String(cheia);
       this.classe.raiz.setAttribute('aria-valuenow', String(pct));
       const rotulo = ROTULOS_DA_BARRA[bc.tipo][cheia ? 1 : 0];
-      this.classe.raiz.setAttribute('aria-label', t(rotulo, { pct }));
+      this.classe.raiz.toggleAttribute('data-receita', !!fase);
+      this.classe.raiz.setAttribute('aria-label', (fase ? fase + ' · ' : '') + t(rotulo, { pct }));
       this.classe.raiz.dataset.valor = fase && bc.tipo === 'pressao' ? fase + ' · ' + String(pct) + '%' : (bc.tipo === 'sobrecarga' ? '' : recurso + ' ') + String(pct) + '%';
     }
     this.encarnacao.hidden = !encarnacao;

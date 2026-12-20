@@ -112,7 +112,7 @@ export const GESTOS_DOS_COMBOS: Readonly<Record<string, Gesto>> = {
 
   // Marco 58 (29/11/2026, D-212): os 20 assinados novos e os 50 de ofício.
   ...GESTOS_DOS_OFICIOS,
-  // Marco 60 (05/12/2026, D-215): os 20 do Alquimista.
+  // Dez sequências de fórmulas e dez combinações com habilidades comuns.
   ...GESTOS_DA_ALQUIMIA,
   // Marco 61 (12/12/2026, D-223): os 20 do Druida.
   ...GESTOS_DO_DRUIDA,

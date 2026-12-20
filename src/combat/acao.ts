@@ -1,7 +1,7 @@
 import { iniciarUltimateAlquimica } from './alquimista/ultimates';
 import { comboFormula } from './alquimista/oficio';
 import { lancarFormula } from './alquimista/lancar';
-import type { Uso } from './alquimista/tipos';
+import { idFormula, type Uso } from './alquimista/tipos';
 import { lancarDestrocos, recolherDestrocos, type OrigemDeDestrocos } from './telecinese';
 import { TELECINESE } from './telecinese-catalogo';
 import { moldarTerra } from './relevo-temporario';
@@ -224,8 +224,7 @@ export function iniciarAcao(
     return true;
   }
   if (nadando(ctx, ator) && !deSuporte(hab)) return recusar('nadando');
-  // Pedir uma habilidade durante a conjuração do ataque básico substitui o básico (D-020):
-  // o automático nunca impede o jogador de usar habilidades.
+  // D-020. Uma habilidade substitui o básico automático em conjuração.
   const substituiBasico = !!ator.acao && ehBasico(ator, ator.acao.habilidadeId) && !ehBasico(ator, habilidadeId);
   if (ator.acao && !substituiBasico) return recusar('ocupado');
   if (acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) return recusar('bloqueado');
@@ -234,7 +233,9 @@ export function iniciarAcao(
   if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   const perfil = perfilPara(ctx, ator, hab);
-  const { custoMana, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
+  const { custoMana: principal, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
+  const segunda = uso?.b && habilidadeDoAtor(ctx, ator, idFormula(uso.b), estado.tick);
+  const custoMana = principal + (segunda ? custoDaHabilidade(ctx, ator, segunda).custoMana : 0);
   if (!podePagar(ator, custoMana, custoVida)) return recusar('recurso');
   // Limites de invocação e armadilha do modo: recusa antes de cobrar (§5.6, marco 8A-2).
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');

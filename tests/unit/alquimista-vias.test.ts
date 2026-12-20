@@ -1,3 +1,4 @@
+import { tempoDePreparo } from '../../src/combat/preparo';
 import { describe, expect, it } from 'vitest';
 import { criarEstado, type Projetil } from '../../src/core/estado';
 import type { EventoSimulacao } from '../../src/core/eventos-simulacao';
@@ -73,6 +74,13 @@ function luta(via: Via, segunda?: Via) {
 }
 
 describe('Técnicas e variantes da Retorta',()=>{
+  it('Volátil acelera o preparo sem encurtar a ultimate',()=>{
+    const {e,sub}=luta('andarilho_de_prata');
+    expect(sub.grau).toBeGreaterThanOrEqual(45);
+    const h=exigir(habilidadeDoAtor(ctx,e,idFormula('eter')));
+    expect(tempoDePreparo(ctx,e,h,1,false,1)).toBeCloseTo(tempoDePreparo(ctx,e,h,1,false)*0.85);
+    expect(tempoDePreparo(ctx,e,h,1,true,1)).toBe(tempoDePreparo(ctx,e,h,1,true));
+  });
   it('a variante da segunda fórmula também vale para um arremesso misto',()=>{
     const {s,e,out,usar}=luta('artifice');
     usarTecnica(s,ctx,e,out,'variante',idFormula('eter'));

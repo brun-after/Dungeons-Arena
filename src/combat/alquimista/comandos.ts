@@ -7,7 +7,7 @@ import { podeAjudar } from '../../modos/relacao';
 import { tiroLivre } from '../linha-de-tiro';
 import { acaoBloqueada } from '../efeitos';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
-import { chaveRecarga, custoDaHabilidade, iniciarAcao, recargaRestante } from '../acao';
+import { chaveRecarga, iniciarAcao, recargaRestante } from '../acao';
 import { registrarRecarga } from '../cargas';
 import { alquimista, contem, formulaDe, idFormula, livre, retorta, type Uso } from './tipos';
 import { cabemBombas, manipular } from './bombas';
@@ -26,11 +26,8 @@ function usar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, uso: Uso,
   const outro = uso.b && idFormula(uso.b);
   if (!barra.includes(id) || (outro && !barra.includes(outro))) { delete retorta(e).preparo; return; }
   if (outro && recargaRestante(estado, e.id, outro)) { recusar('recarga'); return; }
-  const a = habilidadeDoAtor(ctx, e, id, estado.tick);
   const b = outro && habilidadeDoAtor(ctx, e, outro, estado.tick);
-  if (!a || (outro && !b)) return;
-  const extra = b ? custoDaHabilidade(ctx, e, b).custoMana : 0;
-  if (e.mana < custoDaHabilidade(ctx, e, a).custoMana + extra) { recusar('recurso'); return; }
+  if (outro && !b) return;
   if (uso.beber) alvo = { x: e.x, y: e.y };
   if (typeof alvo === 'string') {
     const escolhido = buscarEntidade(estado, alvo);
@@ -44,7 +41,6 @@ function usar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, uso: Uso,
   if (!uso.beber && !uso.aliado && !cabemBombas(estado, ctx, e)) { recusar('limite'); return; }
   if (!iniciarAcao(estado, ctx, e, id, alvo, saida, false, undefined, uso)) return;
   if (b) {
-    e.mana -= extra;
     registrarRecarga(estado, chaveRecarga(e.id, b.id), b.recargaMs * (1 + perfilPara(ctx, e, b).recargaPct / 100), b);
   }
   delete retorta(e).preparo;

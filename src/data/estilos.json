@@ -1097,6 +1097,7 @@
       },
       "efeitos": {
         "suporte": 0.55,
+        "area": 0.29,
         "ehp": 0.1,
         "dano": 0.1
       },

@@ -53,6 +53,21 @@ function usar(f: Formula, x=6, y=5): Comando { return { t:'usarHabilidade', id:i
 function movimento(botao:number):Comando { return {t:'movimentoClasse', botao}; }
 describe('Manopla do Alquimista',()=>{
   afterEach(()=>{ vi.unstubAllGlobals(); });
+  it('a mistura debita e registra a mana das duas fórmulas em um só evento',()=>{
+    const a=arena(), j=a.ent('j'), mana=j.mana;
+    a.tick([usar('resina'),usar('eter'),usar('eter')]);
+    const eventos=a.de('acaoIniciada').filter(e=>e.atorId===j.id);
+    expect(eventos).toHaveLength(1);
+    expect(eventos[0]?.custoMana).toBe(7);
+    expect(mana-j.mana).toBe(eventos[0]?.custoMana);
+    const b=arena(), semMana=b.ent('j');
+    semMana.mana=5;
+    b.tick([usar('eter'),usar('resina'),movimento(1)]);
+    expect(b.de('acaoRecusada').at(-1)?.motivo).toBe('recurso');
+    expect(semMana.mana).toBe(5);
+    expect(semMana.retorta?.preparo).toEqual({a:'eter',b:'resina'});
+    expect(b.estado.recargas).toEqual({});
+  });
   it('preparar não gasta recurso e a confirmação arremessa uma vez',()=>{
     const a=arena(), j=a.ent('j'), mana=j.mana;
     a.tick([usar('resina')]);
