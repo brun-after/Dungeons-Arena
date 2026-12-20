@@ -4,6 +4,7 @@
 // vida baixa e, atacando de longe, se afasta de quem só bate de perto. Usado pelo simulador de balanceamento
 // (tools/balanceamento) e pelas cenas de benchmark (?bench=). Puro: devolve comandos.
 
+import { passavel } from '../world/fase';
 import { modificadorDoArqueiro } from '../combat/flechas';
 import { resistenciaPct } from '../combat/elementos';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
@@ -104,9 +105,15 @@ export class BotDeDuelo {
     if (this.defendeSe && alcanceBasico >= DISTANCIA_DE_KITE + 2 && alcanceDoAlvo <= DISTANCIA_DE_KITE && distancia <= DISTANCIA_DE_KITE) {
       const dx = Math.sign(eu.x - alvo.x) || 1;
       const dy = Math.sign(eu.y - alvo.y);
-      cmds.push({ t: 'mover', dir: DIRECOES[`${dx},${dy}`] ?? 'E' });
-      this.ultimoCaminho = estado.tick;
-      return cmds;
+      // Se o Mago ficou sem espaço para recuar e precisa de uma poção, use as habilidades
+      // disponíveis em vez de insistir numa direção bloqueada.
+      const encurralado = eu.bolsa?.classeId === 'mago' && eu.hp < eu.hpMax * VIDA_PARA_POCAO
+        && !passavel(ctx.fase, eu.x + dx, eu.y + dy);
+      if (!encurralado) {
+        cmds.push({ t: 'mover', dir: DIRECOES[`${dx},${dy}`] ?? 'E' });
+        this.ultimoCaminho = estado.tick;
+        return cmds;
+      }
     }
     // Habilidades: a primeira pronta da barra que alcança (só quando não está no meio de outra que não seja o básico).
     if (this.usaHabilidades && (!eu.acao || eu.acao.habilidadeId === eu.ataqueBasico)) {
