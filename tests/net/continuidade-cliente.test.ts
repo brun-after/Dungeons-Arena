@@ -34,6 +34,32 @@ function ambiente() {
 }
 
 describe('continuidade dos estados autoritativos', () => {
+  it('aguarda a janela da bolsa privada após o ack e sinaliza quando os pontos não foram enviados', () => {
+    const a = ambiente();
+    const cmd = { t: 'distribuirPontos', pontos: { inteligencia: 1 } } as const;
+    a.cliente.enviarComando(cmd);
+    expect(a.cliente.retornoDosPontos).toBe('aguardando');
+    a.rodar(3);
+    expect(a.cliente.retornoDosPontos).toBe('aguardando');
+    a.rodar(3);
+    expect(a.cliente.retornoDosPontos).toBe('processado');
+    a.rodar(150, false);
+    const antes = a.enviadas.length;
+    a.cliente.enviarComando(cmd);
+    expect(a.cliente.retornoDosPontos).toBe('sem_conexao');
+    expect(a.enviadas).toHaveLength(antes);
+  });
+
+  it('associa a recusa à distribuição certa e libera a próxima tentativa', () => {
+    const a = ambiente();
+    const cmd = { t: 'distribuirPontos', pontos: { inteligencia: 1 } } as const;
+    a.cliente.enviarComando({ t: 'distribuirPontos', pontos: {} });
+    expect(a.cliente.retornoDosPontos).toBe('malformada');
+    a.cliente.enviarComando(cmd);
+    a.cliente.enviarComando({ t: 'definirDificuldade', nivel: 'normal' });
+    expect(a.cliente.retornoDosPontos).toBe('aguardando');
+  });
+
   it('recupera a sequência quando o primeiro snapshot de ressincronização não chega', () => {
     const a = ambiente();
     a.falharRecuperacao();

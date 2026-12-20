@@ -100,6 +100,7 @@ export interface OpcoesCena {
   ctx: ContextoSimulacao;
   idLocal: string;
   estado: () => EstadoJogo; // Estado atual a desenhar (a arena troca o objeto a cada reconciliação).
+  retornoDosPontos?: () => import('../net/cliente').RetornoDosPontos;
   emitir: (cmd: Comando) => void;
   /** Botões extras no cabeçalho (ex.: "Menu" da campanha, que salva antes de sair). */
   acoesExtras?: HTMLElement[];
@@ -418,6 +419,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const mochila = criarMochila({
     qualidade: ap.qualidade, reduzido: ap.movimentoReduzido, ...(o.jornada && { jornada: o.jornada }),
     ui, ctx, jogador, bus, emitir: miraPocao.emitir,
+    ...(o.retornoDosPontos && { retornoDosPontos: o.retornoDosPontos }),
     estado: o.estado,
     toque,
     ...(o.usosDoItem && { usosDoItem: o.usosDoItem }),

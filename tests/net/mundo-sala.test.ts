@@ -120,10 +120,11 @@ describe('sala do Mundo', () => {
     expect(s.retirarPendencias()).toContainEqual(expect.objectContaining({ tipo: 'gravar', identidade: 'u1' }));
   });
 
-  it('confirma atributos por linha e em lote, atualiza a ficha privada e conserva os pontos ao reentrar', () => {
+  it.each(['guerreiro', 'alquimista', 'mago'])('confirma atributos por linha e em lote, atualiza a ficha privada e conserva os pontos ao reentrar (%s)', classe => {
     const lugar = 'regiao:vila_do_centro';
     const s = sala(lugar);
-    const c = entrar(s, 'u1');
+    const nova = fichaNova({ conteudo: CONTEUDO, balance: BALANCE_PADRAO }, REINO, classe, 'Tester', 'pers-0001-teste');
+    const c = entrar(s, 'u1', obter(nova, 'ficha'));
     const j = c.e();
     concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, s.ctx.balance.xp), s.estado.tick, []);
     const bolsa = obter(j.bolsa, 'bolsa');
@@ -148,6 +149,31 @@ describe('sala do Mundo', () => {
     c.conexao.encerrar();
     const gravacao = obter(s.retirarPendencias().find(p => p.tipo === 'gravar'), 'gravação');
     expect(entrar(sala(lugar), 'u1', gravacao.ficha).e().bolsa).toMatchObject(esperada);
+  });
+
+  it('grava os atributos ao sair após um tick mesmo com o cliente 30 ticks à frente', () => {
+    const lugar = 'regiao:vila_do_centro';
+    const s = sala(lugar);
+    const c = entrar(s, 'u1');
+    const j = c.e();
+    concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, s.ctx.balance.xp), s.estado.tick, []);
+    const bolsa = obter(j.bolsa, 'bolsa');
+    const livres = bolsa.pontosAtributo;
+    const base = { ...bolsa.atributosBase };
+    for (const cmd of [
+      { t: 'distribuirPonto', atributo: 'constituicao' },
+      { t: 'distribuirPontos', pontos: { constituicao: 1, destreza: 1 } },
+    ]) {
+      c.enviar({ t: 'cmd', pacote: { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick + 30, cmd } });
+    }
+    expect(bolsa.pontosAtributo).toBe(livres);
+    rodar(s, 1);
+    c.conexao.encerrar();
+    const gravacao = obter(s.retirarPendencias().find(p => p.tipo === 'gravar'), 'gravação');
+    expect(entrar(sala(lugar), 'u1', gravacao.ficha).e().bolsa).toMatchObject({
+      pontosAtributo: livres - 3,
+      atributosBase: { ...base, constituicao: base.constituicao + 2, destreza: base.destreza + 1 },
+    });
   });
 
   it('a região perigosa liga o PvP', () => {

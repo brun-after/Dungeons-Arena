@@ -35,6 +35,7 @@ import { habilidadeDoAtor } from '../combat/perfil';
 import { cabeNoSlot, NOMES_ATRIBUTOS, type Item, type NomeAtributo } from '../progression/itens';
 import { consumiveisComAtalho } from '../progression/inventario';
 import { tetoDoAtributo, xpParaProximo } from '../progression/nivel';
+import { DistribuicaoAtributos } from './distribuicao-atributos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import { desenharHabilidades, type EstadoAbaHabilidades } from './mochila-habilidades';
 import { painelAlquimia } from './pocoes';
@@ -57,6 +58,7 @@ export interface OpcoesMochila extends OpcoesSala {
   bus?: Barramento<EventosDaSimulacao>;
   ctx: ContextoSimulacao;
   jogador: () => Entidade | undefined;
+  retornoDosPontos?: () => import('../net/cliente').RetornoDosPontos;
   emitir: (cmd: Comando) => void;
   /** Marco 10A-3: o estado, para saber se o jogador tem invocações (opcional). */
   estado?: () => EstadoJogo;
@@ -152,7 +154,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const personagem = () => o.jogador()?.bolsa?.personagemId || o.jogador()?.nome || 'local';
   let leitura = lerLeitura(personagem());
   let dispensada = false;
-  const pontosEmEdicao = new Map<NomeAtributo, number>();
+  const distribuicao = new DistribuicaoAtributos();
   let mostrarContas = false;
   let detalhesDaFicha = false;
   let organizar = false;
@@ -210,7 +212,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     // Marco 53 (22/11/2026, D-203): o que se soltou aqui só fica recolhível 5 s depois de fechar.
     aoFechar: () => {
       document.removeEventListener('keydown', teclaNaMochila, true);
-      pontosEmEdicao.clear();
+      distribuicao.limpar();
       organizar = false;
       buscaItem = '';
       recolherCartas();
@@ -509,42 +511,37 @@ export function criarMochila(o: OpcoesMochila): Mochila {
     corpo.append(
       el('p', 'linha-nivel', nivelMax ? t('ficha.nivelMax', { nivel: j.nivel }) : t('ficha.nivel', { nivel: j.nivel, xp: j.xp, proximo })),
     );
-    const iniciais = ctx.conteudo.classes.get(bolsa.classeId)?.atributos;
-    const tetoDe = (nome: NomeAtributo) => Math.min(ctx.balance.atributos.maximo, tetoDoAtributo(j.nivel, ctx.balance, iniciais?.[nome]));
-    const atributosBase = { ...bolsa.atributosBase };
-    let livres = bolsa.pontosAtributo;
-    // A ficha pode ter mudado no servidor desde o último desenho.
-    for (const nome of NOMES_ATRIBUTOS) {
-      const n = Math.max(0, Math.min(livres, tetoDe(nome) - atributosBase[nome], pontosEmEdicao.get(nome) ?? 0));
-      if (n) pontosEmEdicao.set(nome,n);
-      else pontosEmEdicao.delete(nome);
-      livres -= n;
-      atributosBase[nome] += n;
-    }
-    const total = bolsa.pontosAtributo - livres;
+    distribuicao.atualizar(bolsa, o.estado?.().tick ?? 0, o.retornoDosPontos?.());
+    const { iniciais, tetoDe, atributosBase, livres, total } = distribuicao.projetar(bolsa, j.nivel, ctx);
+    const aguardando = distribuicao.aguardando;
     const projetada = { ...bolsa, atributosBase, pontosAtributo: livres };
     const previa = derivarFicha(projetada, j.nivel, ctx);
     const editar = (nome: NomeAtributo, n: number) => {
-      pontosEmEdicao.set(nome,n);
+      distribuicao.editar(nome, n);
       desenhar();
     };
     const confirmar = (nome?: NomeAtributo) => {
-      const pontos = nome ? { [nome]: pontosEmEdicao.get(nome) ?? 0 } : Object.fromEntries(pontosEmEdicao);
-      if (nome) pontosEmEdicao.delete(nome);
-      else pontosEmEdicao.clear();
+      const pontos = distribuicao.confirmar(bolsa, o.estado?.().tick ?? 0, nome);
+      if (!pontos) return;
       emitir({ t: 'distribuirPontos', pontos });
       desenhar();
     };
     const topoFicha = el('div', 'resumo-pontos');
-    const pontos = el('strong', 'linha-pontos', String(livres) + (livres === 1 ? ' ponto livre' : ' pontos livres') + (total ? ' · ' + String(total) + ' em prévia' : ''));
+    const status = aguardando ? ' · Confirmando…' : total ? ' · ' + String(total) + ' em prévia' : '';
+    const pontos = el('strong', 'linha-pontos', String(livres) + (livres === 1 ? ' ponto livre' : ' pontos livres') + status);
     pontos.setAttribute('role','status');
     pontos.dataset.pontos = String(bolsa.pontosAtributo);
     topoFicha.append(pontos);
-    if (total) {
+    if (total && !aguardando) {
       topoFicha.append(acao('Confirmar tudo (' + String(total) + ')','aplicar-todos',() => { confirmar(); }),
-        acao('Cancelar tudo','cancelar-todos', () => { pontosEmEdicao.clear(); desenhar(); }));
+        acao('Cancelar tudo','cancelar-todos', () => { distribuicao.limpar(); desenhar(); }));
     }
     corpo.append(topoFicha);
+    if (distribuicao.aviso) {
+      const alerta = el('p', 'detalhe-item', distribuicao.aviso);
+      alerta.setAttribute('role', 'alert');
+      corpo.append(alerta);
+    }
     const opcoes = el('div','opcoes-ficha');
     opcoes.append(el('span','detalhe-item', bolsa.pontosAtributo
       ? 'Use + para testar. Só a confirmação gasta pontos. Ao fechar, a prévia é descartada.'
@@ -583,18 +580,18 @@ export function criarMochila(o: OpcoesMochila): Mochila {
         el('td', diff > 0 ? 'bonus-positivo' : diff < 0 ? 'bonus-negativo' : undefined, diff === 0 ? '—' : `${diff > 0 ? '+' : ''}${diff}`),
         el('td', 'efetivo', String(valor)),
       );
-      const n = pontosEmEdicao.get(nome) ?? 0;
+      const n = distribuicao.quantidade(nome);
       const celulaMais = el('td', 'ajustar-pontos');
       if (bolsa.pontosAtributo > 0) {
         const linha = el('div','acoes-pontos');
         const mais = acao('+', 'ponto-' + nome, () => { editar(nome, n + 1); });
         mais.setAttribute('aria-label', t('ficha.aumentar', { atributo: rotulo }));
         const limite = atributosBase[nome] >= tetoDe(nome);
-        mais.disabled = limite || !livres;
+        mais.disabled = aguardando || limite || !livres;
         mais.title = limite ? t('ficha.noTeto', { teto: tetoDe(nome) }) : previaDoPonto(ctx, projetada, previa.atributos, j.nivel, nome) ?? '';
         const menos = acao('−', 'menos-' + nome, () => { editar(nome, n - 1); });
         menos.setAttribute('aria-label','Retirar um ponto da prévia de ' + rotulo);
-        menos.disabled = !n;
+        menos.disabled = aguardando || !n;
         linha.append(menos, el('strong','reservados',n ? '+' + String(n) : '0'), mais);
         celulaMais.append(linha);
         if (n) {
@@ -603,6 +600,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
           const aplicar = acao('Confirmar', 'confirmar-' + nome, () => { confirmar(nome); });
           aplicar.setAttribute('aria-label', 'Confirmar ' + String(n) + ' em ' + rotulo);
           const cancelar = acao('Cancelar','cancelar-' + nome, () => { editar(nome, 0); });
+          aplicar.disabled = cancelar.disabled = aguardando;
           cancelar.setAttribute('aria-label','Cancelar prévia de ' + rotulo);
           linha.append(aplicar, cancelar);
         } else if (limite) linha.append(el('small','','No limite'));
@@ -763,7 +761,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       botaoAbrir.setAttribute('aria-label', pontos ? t('mochila.abrirComPontos') : t('mochila.abrir'));
       botaoAbrir.classList.toggle('com-pontos', pontos);
     }
-    if (modal.aberto() && assinaturaDe(j) !== assinatura) desenhar();
+    const mudou = distribuicao.aguardando && distribuicao.atualizar(j.bolsa, o.estado?.().tick ?? 0, o.retornoDosPontos?.());
+    if (modal.aberto() && (mudou || assinaturaDe(j) !== assinatura)) desenhar();
     if (modal.aberto() && aba === 'inicio') {
       for (const [id, n, max] of [['vida', j.hp, j.hpMax], ['mana', j.mana, j.manaMax]] as const) {
         const m = modal.corpo.querySelector<HTMLProgressElement>('progress.' + id);
