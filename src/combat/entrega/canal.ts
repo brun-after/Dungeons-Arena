@@ -10,7 +10,7 @@ import { buscarEntidade, type EstadoJogo } from '../../core/estado';
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
-import { podeFerir } from '../../modos/relacao';
+import { podeAtingir, podeFerir } from '../../modos/relacao';
 import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
 import { acaoBloqueada, aplicarEfeito } from '../efeitos';
@@ -42,8 +42,8 @@ export function soltarCanal(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   return true;
 }
 
-const hostilVisivel = (estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, e: Entidade): boolean =>
-  e !== ator && vivo(e) && podeFerir(ator, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
+const hostilVisivel = (estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, e: Entidade, afeta = podeFerir): boolean =>
+  e !== ator && vivo(e) && afeta(ator, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
 
 /**
  * 21/11/2026 (D-194): a mesma skill do feixe pedida de novo num alvo diferente troca o alvo do feixe (no mesmo, ou sem
@@ -142,7 +142,7 @@ function naLinha(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab
   for (const c of linha) {
     if (muralhaEm(estado, c.x, c.y)) break;
     const aqui = estado.entidades
-      .filter((e) => hostilVisivel(estado, ctx, ator, e))
+      .filter((e) => hostilVisivel(estado, ctx, ator, e, podeAtingir))
       .filter((e) => {
         const k = celulaOcupada(e);
         return k.x === c.x && k.y === c.y;

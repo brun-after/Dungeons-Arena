@@ -9,7 +9,7 @@ import { TELECINESE } from './telecinese-catalogo';
 import { moldarTerra } from './relevo-temporario';
 import { dentroDoAcampamento } from '../mundo/selos';
 import { lancarTecnica, reter, simultaneo, miraDaVariante } from './tecnicas';
-import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, autoAlvo, alvoAtual } from './selecao-de-alvos';
+import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, arvoreNaMira, autoAlvo, alvoAtual } from './selecao-de-alvos';
 export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo, alvoAtual, proximoHostil } from './selecao-de-alvos';
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
@@ -671,7 +671,7 @@ function lancar(
       aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
       break;
     case 'contato': {
-      // Marco 26 (D-113): o golpe mirado numa célula (sem alvo) quebra o que houver nela.
+      if (!alvo && hab.politicaAlvo === 'hostil') alvo = arvoreNaMira(estado, ctx, ator, mira);
       if (!alvo) {
         quebrarEm(estado, ctx, [mira], ator, saida, elementoDoCenario(ctx, hab));
         break;
@@ -684,13 +684,13 @@ function lancar(
       const saltos = quantidadeDeSaltos(hab, alvo, estado.tick, ator, ctx);
       aplicarImpacto(estado, ctx, alvo, { ...base, indice: 0 }, saida);
       if (ponta) impactoDaPonta(estado, ctx, ator, alvo, ponta, 0, saida);
-      const atingidos = [alvo.id];
-      // `ab_multi_alvo` (§2.8): alvos adicionais no alcance, os mais próximos primeiro.
+      const principal = alvo.id;
+      const atingidos = [principal];
       const extras = basico?.alvosExtras ?? 0;
       if (extras > 0) {
         const perto = (e: Entidade) => chebyshev(origem, celulaOcupada(e));
         estado.entidades
-          .filter((e) => e.id !== alvo.id && alvoOfensivoValido(estado, ctx, ator, e) && perto(e) <= alcance)
+          .filter((e) => e.id !== principal && alvoOfensivoValido(estado, ctx, ator, e) && perto(e) <= alcance)
           .sort((a, b) => perto(a) - perto(b) || (a.id < b.id ? -1 : 1))
           .slice(0, extras)
           .forEach((e, i) => {

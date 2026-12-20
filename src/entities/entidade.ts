@@ -334,6 +334,7 @@ export interface Estudo {
 // 22/11/2026 (marco 53): a interação em curso mora em interacao-tipos.ts (só tipos).
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
 export interface Entidade {
+  arvore?: import('./arvore').ArvoreViva;
   desconectada?: boolean; // Corpo na reserva de reconexão.
   variedade?: Record<string, { desde: number; outras: Record<string, number>; minimo?: true }> | null;
   id: EntidadeId;
@@ -560,8 +561,6 @@ export interface BuffArmado {
   /** Fim do prazo para entrar em combate. */
   ateTick: number;
 }
-/** Aparência pelo equipamento: a base da arma e da mão secundária; nas peças, a raridade (ou null). */
-
 export const ATRIBUTOS_NEUTROS: Readonly<Atributos> = {
   vontade: 10,
   destreza: 10,
@@ -729,6 +728,7 @@ function clonarBolsa(b: Bolsa): Bolsa {
 export function clonarEntidade(e: Entidade): Entidade {
   return {
     ...e,
+    ...(e.arvore && { arvore: { ...e.arvore, visual: { ...e.arvore.visual } } }),
     ...(e.encontro ? { encontro: { ...e.encontro } } : {}),
     ...(e.canal ? { canal: { ...e.canal, ...(e.canal.efeitosDoCombo && { efeitosDoCombo: e.canal.efeitosDoCombo.map(f => ({ ...f, interno: f.interno && { ...f.interno } })) }), exposicao: { ...e.canal.exposicao } } } : {}),
     ...(e.escalada ? { escalada: { ...e.escalada } } : {}),

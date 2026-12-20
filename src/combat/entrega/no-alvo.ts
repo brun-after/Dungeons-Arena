@@ -9,7 +9,7 @@ import { buscarEntidade, novoId, type EstadoJogo, type Projetil } from '../../co
 import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
-import { podeFerir } from '../../modos/relacao';
+import { podeAtingir } from '../../modos/relacao';
 import type { FonteDeDano } from '../dano';
 import { faixaDaFormula } from '../dados';
 import { aplicarEfeito, REGISTRO_EFEITOS } from '../efeitos';
@@ -81,7 +81,7 @@ export function alvoPerto(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projeti
   let escolhido: Entidade | null = null;
   let melhor = Infinity;
   for (const e of estado.entidades) {
-    if (e.id === p.donoId || !vivo(e) || !podeFerir(dono, e, ctx.modo) || p.atingidos.includes(e.id)) continue;
+    if (e.id === p.donoId || !vivo(e) || !podeAtingir(dono, e, ctx.modo) || p.atingidos.includes(e.id)) continue;
     const d = Math.hypot(e.x - p.x, e.y - p.y);
     if (d > raio) continue;
     if (d < melhor || (d === melhor && escolhido && e.id < escolhido.id)) {
@@ -171,7 +171,7 @@ export function depoisDoAcerto(estado: EstadoJogo, ctx: ContextoSimulacao, p: Pr
     if (vivo(alvo)) aplicarEfeito(estado, ctx, alvo, construirEfeito('empurrao', { valor: r.grande.empurra }), origem, null, saida);
     const dono = { id: p.donoId, equipe: p.equipeDono };
     estado.entidades
-      .filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && !p.atingidos.includes(x.id) && podeFerir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.grande.raioImpacto)
+      .filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && !p.atingidos.includes(x.id) && podeAtingir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.grande.raioImpacto)
       .sort((a, b) => (a.id < b.id ? -1 : 1))
       .forEach((x, i) => {
         aplicarImpacto(estado, ctx, x, { acaoId: p.acaoId, fonte: fonteDoProjetil(estado, p, r.grande.respingoPct / 100), hab, indice: i + 1, secundario: true }, saida);
@@ -209,7 +209,7 @@ export function permanecer(estado: EstadoJogo, ctx: ContextoSimulacao, p: Projet
   if (tipo === 'gira') {
     const dono = { id: p.donoId, equipe: p.equipeDono };
     const c = celulaOcupada(alvo);
-    alvos.push(...estado.entidades.filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && podeFerir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.gira.raioToque).sort((a, b) => (a.id < b.id ? -1 : 1)));
+    alvos.push(...estado.entidades.filter((x) => x !== alvo && vivo(x) && x.id !== p.donoId && podeAtingir(dono, x, ctx.modo) && chebyshev(c, celulaOcupada(x)) <= r.gira.raioToque).sort((a, b) => (a.id < b.id ? -1 : 1)));
   }
   // Marco 58 (D-212): no portador do contato o estado já entrou no acerto; o giro e o pulso só ferem (sem prender de novo).
   const deVolta = p.portaAlvoId ? { ...hab, efeitos: [] } : hab;

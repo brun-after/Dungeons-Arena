@@ -66,6 +66,8 @@ interface Regiao3d {
 }
 
 export interface Regioes3d {
+  /** As árvores que mudam de lugar compartilham a malha da mata. */
+  modelo: ReturnType<typeof criarModelosDoCenario>['modelo'];
   /** Monta as perto da vista (células do atlas), solta as longe e atualiza o que está à vista. */
   atualizar: (vista: Vista, jogador: { x: number; y: number } | null, agoraMs: number) => void;
   /** As luzes do cenário (as tochas e as fogueiras das receitas) das regiões montadas, no atlas. */
@@ -145,6 +147,7 @@ export function criarRegioes3d(cena: THREE.Scene, m: MeiosDasRegioes, fontes: ()
   const perto = (f: FonteDaRegiao, [x0, y0, x1, y1]: Vista, folga: number) =>
     f.x + f.fase.largura > x0 - folga && f.x < x1 + folga && f.y + f.fase.altura > y0 - folga && f.y < y1 + folga;
   return {
+    modelo: modelos.modelo,
     atualizar: (vista, jogador, agoraMs) => {
       // Todas as vistas da Party dividem uma etapa por quadro, inclusive ao cruzar uma borda.
       const novoQuadro = agoraMs !== ultimoQuadro;

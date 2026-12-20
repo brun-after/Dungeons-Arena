@@ -4,6 +4,7 @@
 // Alvo, detecção e dano passam sempre por `relacao()` (via alvoOfensivoValido).
 
 import { vizinhosDe } from './vizinhanca';
+import { pensarArvore } from './arvores-vivas';
 import { presetDe } from './criaturas/terreno';
 import { npcCercado } from './npc-aliado';
 import type { Celula, Dir8 } from '../core/comandos';
@@ -139,6 +140,10 @@ export function processarIa(estado: EstadoJogo, ctx: ContextoSimulacao, saida: E
   const fogueiras = ctx.modo.acampamento ? estado.objetos.filter(o => ehDeAcampamento(o) && fogoAceso(o, estado.tick)) : [];
   for (const e of ordemRotativa(estado.entidades, estado.tick)) {
     if (e.emDialogo || e.controlador !== 'ia' || !vivo(e) || e.arquetipo === 'boneco') continue;
+    if (e.arvore) {
+      if (e.arvore.modo !== 'dormindo' || estado.tick >= e.arvore.proximoTick) pensarArvore(estado, ctx, e, saida);
+      continue;
+    }
     const fogueira = fogueiras.find(o => recuaDaFogueira(e, o, estado.tick));
     if (!fogueira && !acordada(e)) continue;
     const preset = presetDe(ctx, e);

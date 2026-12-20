@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import CATALOGO from '../../assets/cenario/catalogo.json';
 import type { Fase } from '../../world/fase';
-import { itensDoCenario, type ItemDoCenario } from '../cenario-iso';
+import { itensDoCenario, type ItemDoCenario } from '../../world/itens-do-cenario';
 import { ehFlora } from '../procedural/folhagem';
 import { modeloProcedural } from '../procedural/procedurais';
 import { RECEITAS_CENARIO } from '../procedural/receitas-cenario';
@@ -53,6 +53,17 @@ function hash(x: number, y: number, s: number): number {
   let h = (Math.imul(Math.round(x * 31), 374_761_393) + Math.imul(Math.round(y * 31), 668_265_263) + Math.imul(s, 1_013_904_223)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1_274_126_177);
   return ((h ^ (h >>> 16)) >>> 0) / 4_294_967_296;
+}
+
+// 20/12/2026: mesmo exemplar antes e depois de erguer as raízes. A semente
+// é o ponto original na região, inclusive o deslocamento dentro da célula.
+export function variarPlanta(it: ItemDoCenario, giro: THREE.Quaternion, escala: THREE.Vector3, cor: THREE.Color): void {
+  const vigor = hash(it.x, it.y, 8);
+  const tom = hash(it.x, it.y, 10);
+  const meioGiro = hash(it.x, it.y, 7) * Math.PI;
+  giro.set(0, Math.sin(meioGiro), 0, Math.cos(meioGiro));
+  escala.set(it.escala * (0.85 + hash(it.x, it.y, 9) * 0.3), it.escala * (0.88 + vigor * 0.24), it.escala);
+  cor.setRGB(0.82 + tom * 0.32, 0.86 + vigor * 0.23, 1.09 - tom * 0.25);
 }
 
 /** A chave do material para fundir as malhas que podem ir juntas (mesmo jeito de desenhar). */
@@ -251,14 +262,12 @@ export function criarCenario3d(cena: THREE.Object3D, fase: Fase, altura: (x: num
         im.receiveShadow = sombras;
         lista.forEach((it, i) => {
           posicao.set(it.x + 0.5, altura(it.x, it.y), it.y + 0.5);
-          giro.setFromAxisAngle(eixoY, planta || GIRA.test(nome) ? hash(it.x, it.y, 7) * Math.PI * 2 : 0);
-          escala.setScalar(it.escala);
           if (planta) {
-            const vigor = hash(it.x, it.y, 8);
-            escala.y *= 0.88 + vigor * 0.24;
-            escala.x *= 0.85 + hash(it.x, it.y, 9) * 0.3;
-            const tom = hash(it.x, it.y, 10);
-            im.setColorAt(i, cor.setRGB(0.82 + tom * 0.32, 0.86 + vigor * 0.23, 1.09 - tom * 0.25));
+            variarPlanta(it, giro, escala, cor);
+            im.setColorAt(i, cor);
+          } else {
+            giro.setFromAxisAngle(eixoY, GIRA.test(nome) ? hash(it.x, it.y, 7) * Math.PI * 2 : 0);
+            escala.setScalar(it.escala);
           }
           im.setMatrixAt(i, matriz.compose(posicao, giro, escala));
         });

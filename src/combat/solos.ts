@@ -11,7 +11,7 @@ import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { aleatorio } from '../core/rng';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
-import { podeFerir } from '../modos/relacao';
+import { podeAtingir } from '../modos/relacao';
 import { passavel } from '../world/fase';
 import { resolverHabilidade } from './compilar-habilidade';
 import type { FonteDeDano } from './dano';
@@ -66,7 +66,7 @@ const ALMA_RAIO = 5;
 const PRAGA_RAIO = 4;
 
 const hostil = (estado: EstadoJogo, ctx: ContextoSimulacao, s: Pick<Solo, 'donoId' | 'equipeDono'>, e: Entidade) =>
-  vivo(e) && e.id !== s.donoId && podeFerir({ id: s.donoId, equipe: s.equipeDono }, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
+  vivo(e) && e.id !== s.donoId && podeAtingir({ id: s.donoId, equipe: s.equipeDono }, e, ctx.modo) && e.invisivelAteTick <= estado.tick;
 
 /** As células do solo agora: um quadrado em volta do centro, ou a meia-lua aberta para a frente. */
 export function celulasDoSolo(ctx: Pick<ContextoSimulacao, 'fase'>, s: Pick<Solo, 'raio' | 'dirX' | 'dirY' | 'x' | 'y'>, forma: SoloDaVariacao['forma']): Celula[] {

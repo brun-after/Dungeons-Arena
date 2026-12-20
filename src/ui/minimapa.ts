@@ -78,7 +78,7 @@ function terrenoEmCanvas(fase: Fase): HTMLCanvasElement {
 }
 
 export function marcadorDaEntidade(ctx: ContextoSimulacao, idLocal: string, e: Entidade, eu: Entidade | undefined, estado?: EstadoJogo): { cor: string; r: number; chefe?: boolean } | null {
-    if (!vivo(e)) return null;
+    if (!vivo(e) || (e.arvore && e.arvore.modo !== 'perseguindo')) return null;
     if (estado && ehChefeDaFase(ctx, e) && eu && relacao(eu, e, ctx.modo) === 'hostil') {
       return chefeVisivel(ctx, estado, eu, e) ? { cor: '#f1c40f', r: 4, chefe: true } : null;
     }
@@ -90,7 +90,7 @@ export function marcadorDaEntidade(ctx: ContextoSimulacao, idLocal: string, e: E
     const rel = eu ? relacao(eu, e, ctx.modo) : 'hostil';
     if (e.invocacao && rel !== 'hostil') return { cor: '#b07ef0', r: 2 };
     if (rel === 'aliado' || rel === 'proprio') return { cor: '#27ae60', r: 2 };
-    const ativo = e.ia?.modo === 'perseguindo' || e.controlador !== 'ia';
+    const ativo = e.ia?.modo === 'perseguindo' || e.arvore?.modo === 'perseguindo' || e.controlador !== 'ia';
     return { cor: '#e74c3c', r: ativo ? 2.5 : 1.5 };
 }
 

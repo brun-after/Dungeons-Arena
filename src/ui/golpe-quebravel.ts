@@ -43,6 +43,9 @@ export function criarGolpeNoQuebravel(o: {
   const golpear = (c: Celula) => {
     o.emitir({ t: 'ataqueBasico', alvo: { x: c.x, y: c.y } });
   };
+  // 20/12/2026. A mesma intenção de cortar uma árvore, sem selecionar nem revelar o disfarce.
+  const arvoreEm = (c: Celula) => o.estado().entidades.some(e =>
+    e.arvore && e.arvore.modo !== 'perseguindo' && e.x === c.x && e.y === c.y && !e.morto);
   return {
     escudoSelecionado: () => {
       const e = o.jogador();
@@ -53,8 +56,8 @@ export function criarGolpeNoQuebravel(o: {
       const local = o.jogador();
       if (!local) return false;
       const alvo = quebravelEm(o.estado(), c.x, c.y, o.ctx, local);
-      if (!alvo) return false;
-      if (alvo.protecao) {
+      if (!alvo && !arvoreEm(c)) return false;
+      if (alvo?.protecao) {
         const dx = local.px - alvo.x, dy = local.py - alvo.y;
         const d = Math.max(1, Math.hypot(dx, dy));
         c = { x: alvo.x + Math.round(2.4 * dx / d), y: alvo.y + Math.round(2.4 * dy / d) };
@@ -72,7 +75,7 @@ export function criarGolpeNoQuebravel(o: {
     atualizar: (agoraMs) => {
       if (!pendente) return;
       const local = o.jogador();
-      if (!local || agoraMs > pendente.ateMs || !quebravelEm(o.estado(), pendente.x, pendente.y, o.ctx, local)) {
+      if (!local || agoraMs > pendente.ateMs || (!quebravelEm(o.estado(), pendente.x, pendente.y, o.ctx, local) && !arvoreEm(pendente))) {
         pendente = null;
         return;
       }
