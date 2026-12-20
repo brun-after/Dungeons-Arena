@@ -32,6 +32,8 @@ function combater(classe: string, item: VarianteDeInstrumento, equipado: boolean
   if (!heroi.bolsa) throw Error(classe);
   if (equipado) heroi.bolsa.equipamento.arma_secundaria = { invId: 'reliquia', itemId: item, qtd: 1, ref: null };
   heroi.nivel = 24;
+  // Com a Mira cheia a flecha acerta. A rolagem do básico precede a da ponta preparada.
+  if (classe === 'arqueiro') heroi.mira = { desdeTick: -600 };
   heroi.mana = heroi.manaMax = 200;
   const alvo = criarInimigo(orc, 'alvo', 5, 5, ctx.balance);
   const vizinho = criarInimigo(orc, 'vizinho', 6, 5, ctx.balance);
@@ -48,7 +50,9 @@ function combater(classe: string, item: VarianteDeInstrumento, equipado: boolean
   }
   const mira = ctx.conteudo.habilidades.get(id)?.politicaAlvo === 'hostil' ? {alvo:alvo.id} : {};
   for (let n = 0; n < 150; n++) {
-    const comandos = n === 0 ? [{tick:estado.tick, entidadeId:heroi.id, cmd:{t:'usarHabilidade' as const, id, ...mira}}] : [];
+    // As aljavas dependem do disparo do básico depois de preparar a flecha.
+    const comandos = n === 0 ? [{tick:estado.tick, entidadeId:heroi.id, cmd:{t:'usarHabilidade' as const, id, ...mira}}]
+      : n === 1 && heroi.flechasProntas ? [{tick:estado.tick, entidadeId:heroi.id, cmd:{t:'autoAtaque' as const, ligado:true}}] : [];
     simular(estado,ctx,comandos,[],DT_MS);
     const e = destinatario === 'servo'
       ? estado.entidades.find(x=>x.invocacao?.donoId===heroi.id && x.invocacao.necromancia==='servo')

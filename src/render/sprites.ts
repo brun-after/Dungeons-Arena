@@ -1,3 +1,4 @@
+import { corposEmCena } from './vfx/deslizes';
 import { posicaoTracao } from '../combat/alquimista/tracao';
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } from './transformacao-elemental';
@@ -206,6 +207,7 @@ interface EscolhaDeFonte {
 }
 
 export interface Marcador {
+  anterior?: Entidade;
   materia?: Graphics;
   raiz: Container;
   corpo: Container;
@@ -323,7 +325,6 @@ export class CamadaEntidades {
     const astral = e.movimentoClasse?.modo?.astral;
     if (astral && !this.o.vivos?.aparencia && this.o.personagens?.existe('forma_' + astral)) return { modelo: 'forma_' + astral };
     if (e.formaPocao && this.o.personagens?.existe('forma_' + e.formaPocao.animal)) return { modelo: 'forma_' + e.formaPocao.animal };
-    // Marco 14: o jogador usa o modelo da classe (sem bolsa — arena — o aventureiro).
     const classe = ctx.conteudo.classes.get(e.classeId ?? e.bolsa?.classeId ?? '')?.modelo;
     const modeloDaInvocacao = e.invocacao?.materiaDoLivro === 'terra' ? 'colosso_de_geodo' : e.invocacao?.modeloOriginal;
     const nome = trocado ?? (e.id.startsWith('encontro-') ? classe : undefined) ?? modeloDaInvocacao ?? ctx.conteudo.presets.get(e.preset)?.modelo ?? (e.arquetipo === 'jogador' ? (classe ?? MODELO_JOGADOR) : '');
@@ -351,8 +352,7 @@ export class CamadaEntidades {
     const reduzido = this.o.reduzido();
     const runas = this.o.runaDaClasse?.() ?? true;
     const coresRunas = runas ? coresDasRunas(estado.entidades) : null;
-
-    for (const e of estado.entidades) {
+    for (const e of corposEmCena(estado, this.marcadores)) {
       vistos.add(e.id);
       let m = this.marcadores.get(e.id);
       if (!m) {
@@ -361,15 +361,13 @@ export class CamadaEntidades {
         m = this.criar(e, cor);
         this.marcadores.set(e.id, m);
       }
-      // 03/11/2026: o atlas do dragão já tem porte próprio; não somar o aumento genérico de boss.
+      m.anterior = e;
       const porte=ehDragao(e.invocacao?.modeloOriginal ?? e.preset)?porteDoDragao(e.nivel,ctx.balance):null;
       const general = e.arquetipo === 'boss' && ctx.conteudo.presets.get(e.preset)?.general;
       const porteBase = general ? (e.preset === 'slime' ? 2.6 : 1.85) : e.arquetipo === 'boss' ? 1.35 : 1;
       const escala = porte ? porte.altura / ctx.balance.dragoes.alturaMin : porteBase * escalaDoNivel(e);
-      // Marco 61 (D-223): a Forma Primordial do Druida deixa a forma gigante.
       m.escalaAtlas=(porte?.escala??escala)*(giganteAgora(e, estado.tick) ? escalaDoGigante(ctx, e) : 1); // 13/12/2026: pelo nível
       if(m.escala!==escala){m.escala=escala;m.chaoDesenhado='';m.silhueta.scale.set(escala);m.seta.scale.set(escala);}
-      // Marco 26 (D-104): o rumo é o quanto a posição contínua andou desde o último quadro.
       const dx = e.px - m.ultimoX;
       const dy = e.py - m.ultimoY;
       if (dx * dx + dy * dy > 1e-6) m.angulo = Math.atan2(dy, dx);

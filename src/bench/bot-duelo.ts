@@ -4,6 +4,7 @@
 // vida baixa e, atacando de longe, se afasta de quem só bate de perto. Usado pelo simulador de balanceamento
 // (tools/balanceamento) e pelas cenas de benchmark (?bench=). Puro: devolve comandos.
 
+import { modificadorDoArqueiro } from '../combat/flechas';
 import { resistenciaPct } from '../combat/elementos';
 import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
 import { celulasDaForma } from '../combat/formas';
@@ -114,6 +115,9 @@ export class BotDeDuelo {
       if (comando) cmds.push(comando);
       for (const id of comando ? [] : this.ordemDaBarra(estado, ctx, eu, alvo)) {
         if (retorta && formulaDe(id)) continue;
+        // Durante a puxada, pode combinar pontas. Uma magia comum cancelaria o disparo já preparado.
+        if (eu.flechasProntas && (eu.flechasProntas.some(f => f.id === id) ||
+          (eu.acao && !modificadorDoArqueiro(eu, id)))) continue;
         const h = habilidadeDoAtor(ctx, eu, id);
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < h.custoRecurso) continue;
         // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).

@@ -1,3 +1,4 @@
+import { processarFlechasCravadas } from '../combat/flechas-impacto';
 import { processarUltimatesAlquimicas } from '../combat/alquimista/ultimates';
 import { processarCargasEmprestadas } from '../combat/emprestimos';
 import { processarBombas } from '../combat/alquimista/bombas';
@@ -112,6 +113,7 @@ export function simular(
   // Marco 49 (21/11/2026, D-194): a rajada e o feixe pulsam.
   processarCanais(estado, ctx, saida);
   moverProjeteis(estado, ctx, saida, dtMs);
+  if (estado.flechasCravadas) processarFlechasCravadas(estado, ctx, saida);
   // Marco 27 (D-126): o solo amaldiçoado e a runa pulsam.
   processarSolos(estado, ctx, saida);
   processarUltimatesAlquimicas(estado, ctx, saida);

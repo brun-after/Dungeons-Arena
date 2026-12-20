@@ -1,3 +1,4 @@
+import { impactoDaPonta } from './flechas';
 import { moldarTerra } from './relevo-temporario';
 import { interagirComBomba } from './alquimista/bombas';
 import { conduzirPavio, guiarPeloEnxofre, prepararTiroAlquimico } from './alquimista/oficio-comum';
@@ -244,7 +245,13 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         };
         const volta = p.var?.fase === 'volta';
         const saltos = p.atingidos.length === 0 && !volta ? quantidadeDeSaltos(hab, alvo, estado.tick, dono, ctx) : 0;
+        // O próprio dano do básico pode interromper a ação que deu o bônus da supressão.
+        const emAcao = !!(alvo.acao || alvo.canal);
         aplicarImpacto(estado, ctx, alvo, { acaoId: p.acaoId, fonte, hab, indice: p.atingidos.length, ...(volta && { secundario: true }) }, saida);
+        if (p.pontaArqueiro && dono && !volta) {
+          impactoDaPonta(estado, ctx, dono, alvo, p.pontaArqueiro, p.atingidos.length, saida, emAcao);
+          if (!p.pontaArqueiro.cheia) delete p.pontaArqueiro;
+        }
         p.atingidos.push(alvo.id);
         if (p.carregado) aoAcertarTiroCheio(estado, ctx, p, alvo, saida);
         // Marco 28 (D-127): o Instinto do Arqueiro faz o tiro carregado que abate saltar (Caçada em cadeia).

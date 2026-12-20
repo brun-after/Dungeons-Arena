@@ -23,6 +23,7 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  pontaArqueiro?: import('../combat/flechas').PontaArqueiro;
   faroAlquimico?: string;
   pavioLiquido?: boolean;
   elementoCenario?: Elemento;
@@ -330,6 +331,7 @@ export interface EstadoJogo {
   solos?: Solo[];
   /** Marco 60 (05/12/2026, D-215): os círculos de transmutação do Alquimista (combat/circulos/). */
   circulos?: CirculoAlquimico[];
+  flechasCravadas?: import('../combat/flechas-impacto').FlechaCravada[];
   bombas?: Bomba[];
   residuos?: Residuo[];
   ultimatesAlquimicas?: UltimateAlquimica[];
@@ -416,11 +418,16 @@ export function novoId(estado: EstadoJogo): number {
 
 const copiaEfeito = (e: EfeitoCanonico | null): EfeitoCanonico | null => (e ? { ...e, interno: e.interno ? { ...e.interno } : null } : null);
 
+const copiarPonta = (p: import('../combat/flechas').Ponta) => ({
+  ...p, fonte: { ...p.fonte }, ...(p.efeitos && { efeitos: p.efeitos.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }),
+});
+
 // Clone explícito, campo a campo (§5.3 regra 4): nada de ida e volta por JSON em estado vivo.
 export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
     ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
+    ...(estado.flechasCravadas && { flechasCravadas: estado.flechasCravadas.map(f => ({ ...f, ponta: copiarPonta(f.ponta) })) }),
     ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, fonte: { ...b.fonte }, ...(b.alvos && { alvos: [...b.alvos] }), ...(b.impactosIrmaos && { impactosIrmaos: b.impactosIrmaos.slice() }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
     ...(estado.residuos && { residuos: estado.residuos.map(r => ({ ...r, ...(r.corpos && { corpos: [...r.corpos] }),
       ...(r.escorreAte && { escorreAte: {...r.escorreAte} }),
@@ -444,7 +451,9 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
     rng: clonarRng(estado.rng),
     entidades: estado.entidades.map(clonarEntidade),
     recargas: { ...estado.recargas },
-    projeteis: estado.projeteis.map((p) => ({ ...p, ...(p.efeitosDoCombo && { efeitosDoCombo: p.efeitosDoCombo.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }), atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }) })),
+    projeteis: estado.projeteis.map((p) => ({ ...p, ...(p.pontaArqueiro && { pontaArqueiro: {
+      ...p.pontaArqueiro, pontas: p.pontaArqueiro.pontas.map(copiarPonta), espalhou: [...p.pontaArqueiro.espalhou],
+    } }), ...(p.efeitosDoCombo && { efeitosDoCombo: p.efeitosDoCombo.map(f => ({ ...f, interno: copiaEfeito(f.interno) })) }), atingidos: [...p.atingidos], ...(p.curados && { curados: [...p.curados] }), ...(p.var && { var: { ...p.var } }), ...(p.rota && { rota: { ...p.rota } }), ...(p.traz && { traz: { ...p.traz } }), ...(p.perm && { perm: { ...p.perm } }) })),
     objetos: estado.objetos.map((o) => ({ ...o, efeito: copiaEfeito(o.efeito), itens: [...o.itens] })),
     respawns: estado.respawns.map((r) => ({ ...r, habilidades: [...r.habilidades] })),
     rastros: estado.rastros.map((r) => ({ ...r, interno: copiaEfeito(r.interno), atingidos: [...r.atingidos] })),

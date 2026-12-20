@@ -1,3 +1,4 @@
+import { modificadorDoArqueiro, armarFlecha, limparPreparo, prepararPonta, impactoDaPonta, alcanceDaFlecha } from './flechas';
 import { iniciarUltimateAlquimica } from './alquimista/ultimates';
 import { comboFormula } from './alquimista/oficio';
 import { lancarFormula } from './alquimista/lancar';
@@ -7,8 +8,8 @@ import { TELECINESE } from './telecinese-catalogo';
 import { moldarTerra } from './relevo-temporario';
 import { dentroDoAcampamento } from '../mundo/selos';
 import { lancarTecnica, reter, simultaneo, miraDaVariante } from './tecnicas';
-import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
-export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo } from './selecao-de-alvos';
+import { aliadoMaisFerido, alvoOfensivoValido, alvoValido, autoAlvo, alvoAtual } from './selecao-de-alvos';
+export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo, alvoAtual, proximoHostil } from './selecao-de-alvos';
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
@@ -37,7 +38,6 @@ import type { EventoSimulacao, MotivoCancelamento, MotivoRecusa } from '../core/
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
 import { fatoresDoMundo, ladoDoJogador } from '../modos/dificuldade';
-import { podeFerir } from '../modos/relacao';
 import { bonusDeAtributo } from '../progression/ficha';
 import { ordemRotativa } from '../world/colisao';
 import { resolverHabilidade } from './compilar-habilidade';
@@ -147,7 +147,8 @@ export function alcanceDe(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidad
       return basico.politicaImpacto === 'projetil' ? cheio : Math.round(cheio * ctx.balance.armas.carregadoAlcanceMult);
     }
   }
-  const alcance = alcanceInteiro(ctx, ator, hab, tick);
+  const normal = alcanceInteiro(ctx, ator, hab, tick);
+  const alcance = ator.flechasProntas && ehBasico(ator, hab.id) ? alcanceDaFlecha(ctx, ator, hab, normal) : normal;
   // 05/11/2026 (D-132): o Arqueiro andando alcança menos (parado, o alcance inteiro).
   // 14/11/2026 (D-171): sem a Mira cheia, alcança 30% menos; cheia (o tiro carregado), o alcance inteiro, andando ou não.
   if (deSuporte(hab) || !temMira(ator) || miraCheia(ctx, ator, tick)) return alcance;
@@ -231,6 +232,8 @@ export function iniciarAcao(
   // Marco 40 (D-164): no meio do salto e esperando a âncora não se ataca.
   if (motivoDoMovimento(ator)) return recusar('movimento');
   if (recargaRestante(estado, ator.id, chaveDoBasico(ator, hab.id)) > 0) return recusar('recarga');
+  const preparar = !ultimate && modificadorDoArqueiro(ator, hab.id);
+  if (preparar && (ator.flechasProntas?.some(f => f.id === hab.id) || ator.miraChuva)) return recusar('ocupado');
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   const perfil = perfilPara(ctx, ator, hab);
   const { custoMana: principal, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
@@ -256,7 +259,7 @@ export function iniciarAcao(
   let alvo: Entidade | null = null;
   let celula: Celula | null = null;
   // Em volta de quem conjura (ao redor, aliados) não precisa de alvo: a área sai de onde ele está.
-  if (hab.politicaAlvo === 'proprio' || hab.politicaAlvo === 'aliados' || hab.tipoArea === 'ao_redor') {
+  if (preparar || hab.politicaAlvo === 'proprio' || hab.politicaAlvo === 'aliados' || hab.tipoArea === 'ao_redor') {
     alvo = ator;
   } else if (typeof alvoPedido === 'object') {
     celula = alvoPedido;
@@ -300,7 +303,7 @@ export function iniciarAcao(
   const destrocos = tele && recolherDestrocos(estado, ctx, origem, mira, hab.id, tele);
   if (tele && !destrocos) return recusar('sem_destrocos');
   if (ator.miraChuva) ator.miraChuva = null;
-  if (substituiBasico) cancelar(ator, estado, 'substituido', saida);
+  if (substituiBasico && !preparar) cancelar(ator, estado, 'substituido', saida);
   // Marco 24 (D-097): quem ataca olha para o alvo (decide o "pelas costas" de quem bate nele).
   if (mira.x !== origem.x || mira.y !== origem.y) virarPara(ator, mira);
   // Conjuração (§2.7, etapa 3): custo e recarga descontados aqui, com recarga monotônica.
@@ -321,6 +324,7 @@ export function iniciarAcao(
     registrarRecarga(estado, chave, ms, hab);
     if (hab.circulo) rearmarCirculo(estado, ctx, chave); // Marco 60 (D-215): o segundo aperto libera; a recarga cheia vem depois.
   }
+  if (preparar) return armarFlecha(estado, ator, hab, custoMana, custoVida, saida);
   // Marco 15: na dificuldade fácil, os golpes de quem não é do lado do jogador avisam mais cedo.
   const avisoExtra = ladoDoJogador(estado, ator) ? 0 : fatoresDoMundo(estado, ctx).avisoExtraMs;
   // 08/11/2026 (D-141): a skill do guerreiro logo depois do básico carrega (e chega, fora o voo do projétil) mais rápido.
@@ -436,6 +440,7 @@ function processarFases(estado: EstadoJogo, ctx: ContextoSimulacao, saida: Event
 export function processarAcoes(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   processarFases(estado, ctx, saida);
   for (const ator of ordemRotativa(estado.entidades, estado.tick)) {
+    if (ator.flechasProntas) limparPreparo(ator);
     if (ator.miraChuva) {
       const hab = habilidadeDoAtor(ctx, ator, 'chuva_de_flechas', estado.tick);
       if (!hab || !vivo(ator) || acaoBloqueada(ator, estado.tick, hab.tipoAtaque)) ator.miraChuva = null;
@@ -486,33 +491,9 @@ function processarUma(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade
 }
 /** 14/11/2026 (D-164): nada quem está na água e não está no ar (voo, salto) nem na tirolesa. D-223: o Druida-sapo luta nadando. */
 const nadando = (ctx: ContextoSimulacao, e: Entidade): boolean => tipoEm(ctx.fase, e.x, e.y) === 'agua' && !noAr(e) && !naTirolesa(e) && !formaNada(ctx, e);
-function lancar(
-  estado: EstadoJogo,
-  ctx: ContextoSimulacao,
-  ator: Entidade,
-  habilidadeBase: Habilidade,
-  acaoId: number,
-  mira: Celula,
-  alvo: Entidade | null,
-  saida: EventoSimulacao[],
-  /** Marco 24: lançada por uma fase (sem combo, ganchos de uso nem encarnação). */
-  daFase = false,
-  /** Marco 25 (D-102): o golpe do falcão que chegou ao alvo — o alcance já valeu na conjuração; o dono pode ter andado. */
-  falcaoChegou = false,
-  /** 07/11/2026 (D-136): de onde o tiro sai (o círculo no ar do Dardo funesto, parado onde foi conjurado). */
-  origemFixa?: Celula,
-  destrocos?: readonly OrigemDeDestrocos[],
-  uso?: Uso,
-): void {
-  // Marco 27 (D-126): o básico com a variação da arma (o giro do Montante, o elemento emprestado do tomo).
-  // 07/11/2026 (D-136): o projétil com `disparoMs` fica no círculo no ar e sai depois (o lançamento inteiro, adiado,
-  // como o golpe do falcão: o alcance já valeu na conjuração; quem conjurou pode andar enquanto isso).
-  if (!daFase && !falcaoChegou && (habilidadeBase.disparoMs ?? 0) > 0 && habilidadeBase.politicaImpacto === 'projetil') {
-    agendarFase(estado, ator, habilidadeBase.chave, alvo ?? mira, habilidadeBase.disparoMs ?? 0);
-    const f = estado.fases?.at(-1);
-    if (f) Object.assign(f, { acaoId, origemX: ator.x, origemY: ator.y });
-    return;
-  }
+// A ponta e o básico compartilham as regras de estilo, progressão e combos. Só o básico cria o projétil.
+function prepararLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, habilidadeBase: Habilidade,
+  acaoId: number, mira: Celula, alvo: Entidade | null, saida: EventoSimulacao[], daFase: boolean, falcaoChegou: boolean, uso?: Uso) {
   // Marco 40 (13/11/2026, D-161): a área ampliada e o eco (os estados das leituras de estilo) mudam a magia de agora.
   if (nadando(ctx, ator) && !deSuporte(habilidadeBase)) return;
   if (habilidadeBase.formulaDano) ator.efeitos = ator.efeitos.filter((f) => f.tipo !== 'veu_noturno');
@@ -534,7 +515,6 @@ function lancar(
     saida.push({ t: 'variacaoDeArma', tick: estado.tick, fonteId: ator.id, variacao: 'giro', ...celulaOcupada(ator) });
   }
   if (!daFase) contarBasico(ator, hab.id);
-  // disparam; e esta vira a última.
   let fonte = daFase ? fonteDaHabilidade(ator, ctx, estado.tick, hab) : comCombo(fonteDaHabilidade(ator, ctx, estado.tick, hab), fazerCombo(estado, ctx, ator, hab, alvo, mira, saida, false));
   if (tecnica?.variante) fonte.varianteEstilo = tecnica.variante;
   if (poderes?.length) fonte.poderesEstilo = poderes;
@@ -574,28 +554,10 @@ function lancar(
     const descarregou = aoAgirComSobrecarga(estado, ctx, ator, hab, ehBasico(ator, hab.id), trocou, alvo ?? mira, saida);
     if (encarnadoAntes && !descarregou) aoAgirEncarnado(ctx, ator, ehBasico(ator, hab.id), estado.tick);
   }
-  if (TELECINESE.has(hab.id)) {
-    if (destrocos) lancarDestrocos(estado, ator, hab, acaoId, fonte, mira, destrocos);
-    return;
-  }
-  if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
-  if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
-  if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
-  const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;
-  const alcance = alcanceDe(ctx, ator, hab, estado.tick);
-  const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
-  // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
-  const partida = origemFixa ?? celulaOcupada(ator);
-  if (tecnica?.eco) aplicarImpacto(estado, ctx, tecnica.eco, { ...base, acaoId: novoId(estado), indice: 0, secundario: true,
-    hab: { ...hab, efeitos: [] }, fonte: { ...fonte, multDano: fonte.multDano * 0.25 }, mira: celulaOcupada(tecnica.eco) }, saida);
-  if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
-    saida.push({ t: 'faseLancada', tick: estado.tick, acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas: hab.politicaImpacto === 'proprio' ? [partida] : [] });
-  }
-  if (hab.fenomeno) {
-    if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
-    else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
-    return;
-  }
+  return { hab, fonte, tecnica, combo, multiplos };
+}
+function efeitosNoDisparo(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade,
+  acaoId: number, partida: Celula, alvo: Entidade | null, mira: Celula, saida: EventoSimulacao[]) {
   // Efeitos de lançamento (armadilha, invocação): uma vez, sobre quem conjura, na célula mirada. D-125: o avanço e o
   // teleporte de quem conjura também (antes, só saíam a cada alvo atingido: sem ninguém na linha, nada de avanço).
   for (const ef of hab.efeitos) {
@@ -609,6 +571,68 @@ function lancar(
     else if (ehRetorno(ef)) aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: partida.x, y: partida.y }, mira, saida);
     else aplicarEfeito(estado, ctx, ator, ef, { habilidadeId: hab.id, id: ator.id, x: ator.x, y: ator.y, ...(desloca && { acaoId }), ...(REGISTRO_EFEITOS[ef.tipo].fluxo === 'invocar' && { invocadora: hab }) }, desloca && alvo && alvo !== ator && vivo(alvo) ? celulaOcupada(alvo) : mira, saida);
   }
+}
+function lancar(
+  estado: EstadoJogo,
+  ctx: ContextoSimulacao,
+  ator: Entidade,
+  habilidadeBase: Habilidade,
+  acaoId: number,
+  mira: Celula,
+  alvo: Entidade | null,
+  saida: EventoSimulacao[],
+  /** Marco 24: lançada por uma fase (sem combo, ganchos de uso nem encarnação). */
+  daFase = false,
+  /** Marco 25 (D-102): o golpe do falcão que chegou ao alvo — o alcance já valeu na conjuração; o dono pode ter andado. */
+  falcaoChegou = false,
+  /** 07/11/2026 (D-136): de onde o tiro sai (o círculo no ar do Dardo funesto, parado onde foi conjurado). */
+  origemFixa?: Celula,
+  destrocos?: readonly OrigemDeDestrocos[],
+  uso?: Uso,
+): void {
+  // 07/11/2026 (D-136): o projétil com `disparoMs` fica no círculo no ar e sai depois (o lançamento inteiro, adiado,
+  // como o golpe do falcão: o alcance já valeu na conjuração; quem conjurou pode andar enquanto isso).
+  if (!daFase && !falcaoChegou && (habilidadeBase.disparoMs ?? 0) > 0 && habilidadeBase.politicaImpacto === 'projetil') {
+    agendarFase(estado, ator, habilidadeBase.chave, alvo ?? mira, habilidadeBase.disparoMs ?? 0);
+    const f = estado.fases?.at(-1);
+    if (f) Object.assign(f, { acaoId, origemX: ator.x, origemY: ator.y });
+    return;
+  }
+  const usoAtual = prepararLancamento(estado, ctx, ator, habilidadeBase, acaoId, mira, alvo, saida, daFase, falcaoChegou, uso);
+  if (!usoAtual) return;
+  const { hab, fonte, tecnica, combo, multiplos } = usoAtual;
+  if (TELECINESE.has(hab.id)) {
+    if (destrocos) lancarDestrocos(estado, ator, hab, acaoId, fonte, mira, destrocos);
+    return;
+  }
+  if (!daFase && iniciarUltimateAlquimica(estado, ctx, ator, hab, fonte, mira, saida)) return;
+  if (!daFase && lancarFormula(estado, ctx, ator, hab, fonte, mira, saida, uso, combo)) return;
+  if (!daFase && aoLancarNoCirculo(estado, ctx, ator, hab, fonte, mira, saida)) return; // Marco 60 (D-215): inscreve, ou alimenta o círculo.
+  const basico = ehBasico(ator, hab.id) ? bonusAtaqueBasico(ator, estado.tick) : null;
+  const alcance = alcanceDe(ctx, ator, hab, estado.tick);
+  const pronta = basico && !daFase && !contraSi(ator, estado.tick) ? ator.flechasProntas : undefined;
+  const ponta = pronta && prepararPonta(estado, ctx, ator, pronta, acaoId, fonte, alvo, mira, saida, emMovimento(ator),
+    (h, id, primeira) => {
+      if (!primeira) return { hab: h, fonte: fonteDaHabilidade(ator, ctx, estado.tick, h) };
+      const ponto = alvo ? celulaOcupada(alvo) : mira;
+      const usoFlecha = prepararLancamento(estado, ctx, ator, h, id, ponto, alvo, saida, false, true);
+      if (usoFlecha) efeitosNoDisparo(estado, ctx, ator, usoFlecha.hab, id, celulaOcupada(ator), alvo, ponto, saida);
+      return usoFlecha;
+    });
+  const base = { acaoId, fonte, hab, mira, ...(basico && basico.dano > 0 && { danoExtra: basico.dano }) };
+  // Marco 26 (29/10/2026, D-125): a célula de onde a habilidade sai, antes de quem conjura avançar.
+  const partida = origemFixa ?? celulaOcupada(ator);
+  if (tecnica?.eco) aplicarImpacto(estado, ctx, tecnica.eco, { ...base, acaoId: novoId(estado), indice: 0, secundario: true,
+    hab: { ...hab, efeitos: [] }, fonte: { ...fonte, multDano: fonte.multDano * 0.25 }, mira: celulaOcupada(tecnica.eco) }, saida);
+  if (hab.politicaImpacto !== 'area' && (ctx.conteudo.definicoes.get(hab.id)?.interna || hab.tags.includes('ultimate'))) {
+    saida.push({ t: 'faseLancada', tick: estado.tick, acaoId, fonteId: ator.id, habilidadeId: hab.id, chave: hab.chave, origem: partida, mira, celulas: hab.politicaImpacto === 'proprio' ? [partida] : [] });
+  }
+  if (hab.fenomeno) {
+    if (contraSi(ator, estado.tick) && !deSuporte(hab)) aplicarImpacto(estado, ctx, ator, { ...base, indice: 0 }, saida);
+    else iniciarFenomeno(estado, ctx, ator, hab, base, alvo, mira, alcance, saida);
+    return;
+  }
+  efeitosNoDisparo(estado, ctx, ator, hab, acaoId, partida, alvo, mira, saida);
   // Marco 27 (D-126): o solo amaldiçoado (Necromante) e a runa (Mago) caem sob o alvo e pulsam (combat/solos.ts).
   if (hab.variacao?.solo) {
     lancarSolo(estado, ator, hab, acaoId, fonte, alvo, mira, saida);
@@ -623,6 +647,7 @@ function lancar(
     const linha = celulasDaLinha(partida, celulaOcupada(alvo), Math.round(alcanceCarregado(ctx, ator, alcance) * ctx.balance.armas.carregadoAlcanceMult), ctx.fase);
     alvosDaForma(estado, ctx, ator, hab, linha).forEach((e, indice) => {
       aplicarImpacto(estado, ctx, e, { ...base, fonte: cheia, indice, secundario: indice > 0 }, saida);
+      if (ponta) impactoDaPonta(estado, ctx, ator, e, ponta, indice, saida);
     });
     return;
   }
@@ -663,6 +688,7 @@ function lancar(
       }
       const saltos = quantidadeDeSaltos(hab, alvo, estado.tick, ator, ctx);
       aplicarImpacto(estado, ctx, alvo, { ...base, indice: 0 }, saida);
+      if (ponta) impactoDaPonta(estado, ctx, ator, alvo, ponta, 0, saida);
       const atingidos = [alvo.id];
       // `ab_multi_alvo` (§2.8): alvos adicionais no alcance, os mais próximos primeiro.
       const extras = basico?.alvosExtras ?? 0;
@@ -681,7 +707,9 @@ function lancar(
       break;
     }
     case 'area':
-      impactoEmArea(estado, ctx, ator, hab, base, partida, mira, saida);
+      impactoEmArea(estado, ctx, ator, hab, base, partida, mira, saida).forEach((o, i) => {
+        if (ponta) impactoDaPonta(estado, ctx, ator, o, ponta, i, saida);
+      });
       break;
     case 'projetil': {
       // Mira na célula do alvo no lançamento; daí em diante segue em linha reta e pode ser esquivado.
@@ -694,6 +722,14 @@ function lancar(
       const fonteTiro = carregado ? { ...fonte, d20Minimo: Math.max(fonte.d20Minimo ?? 0, ctx.balance.ajustesClasses.arqueiro.mira.d20Minimo) } : fonte;
       // Marco 27 (D-126): a variação pode lançar vários (leque, salva, imagem); cada um leva o que vale para o tiro.
       const tiros = lancarProjetil(estado, ator, hab, acaoId, fonteTiro, alvo ? celulaOcupada(alvo) : mira, saida, partida, carregado ? { alcance: alcanceCarregado(ctx, ator, alcance) } : null, multiplos);
+      const principal = tiros[0];
+      if (ponta && principal) {
+        principal.pontaArqueiro = ponta;
+        if (ponta.pontas.some(p => p.id === 'flecha_perfurante')) {
+          principal.atravessa = true;
+          principal.restante = Math.max(principal.restante, alcance + 0.5);
+        }
+      }
       if (ator.preset === 'bobinadora' && ator.criatura?.plantada && hab.id === 'raio_em_cadeia') {
         ator.criatura.repeticao = { origem: { x: partida.x, y: partida.y }, mira: celulaOcupada(alvo ?? mira), tick: estado.tick + ticksDe(1250) };
       }
@@ -737,43 +773,6 @@ export function processarAutoAtaque(estado: EstadoJogo, ctx: ContextoSimulacao, 
     ator.alvoSelecionado = alvo.id;
     iniciarAcao(estado, ctx, ator, hab.id, alvo.id, saida);
   }
-}
-/**
- * Ajuste de 15/10/2026 (D-065): o alvo selecionado, se ainda dá para atacá-lo. Morto ou fora do estado, a seleção e a
- * trava se desfazem; invisível, a seleção fica (travado, quem ataca espera a furtividade acabar).
- */
-export function alvoAtual(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade): Entidade | null {
-  if (!ator.alvoSelecionado) return null;
-  const e = buscarEntidade(estado, ator.alvoSelecionado);
-  if (!e || !vivo(e) || !podeFerir(ator, e, ctx.modo)) {
-    ator.alvoSelecionado = null;
-    ator.alvoTravado = false;
-    return null;
-  }
-  return alvoOfensivoValido(estado, ctx, ator, e) ? e : null;
-}
-/**
- * Ajuste de 15/10/2026 (D-065): o hostil seguinte (ou o anterior) ao atual para a troca manual de alvo — os válidos
- * por `relacao()` até `raio` células, avatar primeiro, depois por distância e id; dá a volta na lista.
- */
-export function proximoHostil(
-  estado: EstadoJogo,
-  ctx: ContextoSimulacao,
-  ator: Entidade,
-  atualId: EntidadeId | null,
-  sentido: 1 | -1,
-  raio: number,
-): Entidade | null {
-  const origem = celulaOcupada(ator);
-  const lista = estado.entidades
-    .filter((e) => e.id !== ator.id && alvoOfensivoValido(estado, ctx, ator, e) && chebyshev(origem, celulaOcupada(e)) <= raio)
-    .map((e) => ({ e, p: prioridadeDeAlvo(e), d: chebyshev(origem, celulaOcupada(e)) }))
-    .sort((a, b) => a.p - b.p || a.d - b.d || (a.e.id < b.e.id ? -1 : a.e.id > b.e.id ? 1 : 0))
-    .map((x) => x.e);
-  if (lista.length === 0) return null;
-  const i = atualId ? lista.findIndex((e) => e.id === atualId) : -1;
-  if (i < 0) return sentido === 1 ? (lista[0] ?? null) : (lista[lista.length - 1] ?? null);
-  return lista[(i + sentido + lista.length) % lista.length] ?? null;
 }
 /**
  * Marco 24 (24/10/2026, D-094): a ultimate do par nas teclas 1 e 2. Recusada sem par ou com o medidor abaixo do

@@ -255,6 +255,9 @@ export function criarBarraHabilidades(
           }
           n.textContent = String(s.cargas);
           item.b.dataset.cargas = String(s.cargas);
+        } else if (item.b.dataset.cargas !== undefined) {
+          item.b.querySelector('.cargas')?.remove();
+          delete item.b.dataset.cargas;
         }
         item.b.classList.toggle('sem-mana', s.semMana);
         item.b.classList.toggle('ligada', s.ligada === true);

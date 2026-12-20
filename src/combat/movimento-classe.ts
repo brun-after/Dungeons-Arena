@@ -1,3 +1,5 @@
+import { balancoDaCorda } from './balanco';
+import { soltarComImpulso } from './mira';
 import { explosao } from './alquimista/impactos';
 // Marco 40 (13/11/2026, D-164): o movimento da classe. Cada classe tem três mecânicas (data/movimentos.json), uma
 // ativa por vez: o Shift usa a ativa e o G troca entre as liberadas (todas desde o nível 1, D-167). Sem dano direto.
@@ -88,6 +90,9 @@ function terminar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, saida
   if (!m) return;
   delete mc.modo;
   const tick = estado.tick;
+  if (m.id === 'chegada' && m.ponta && e.acao?.habilidadeId === e.ataqueBasico) {
+    mc.tiroElemental = { ponta: m.ponta, ateTick: e.acao.lancamentoTick + 1 };
+  }
   if (m.tipo === 'camuflado') {
     e.invisivelAteTick = Math.min(e.invisivelAteTick, tick);
     // D-168: no marco elemental, os tiros logo depois de sair da camuflagem levam a ponta.
@@ -271,6 +276,11 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     iniciarSaltoDruida(estado, ctx, e, m, rumoDe(e, dx, dy, alvo), alcance, () => gastarCarga(estado, ctx, e, m, p), recusar, saida);
     return;
   }
+  if (atual?.tipo === 'tirolesa' && atual.id === 'chegada' && m.id === atual.id) {
+    if (balancoDaCorda(atual).impulso) soltarComImpulso(ctx, e, tick);
+    terminar(estado, ctx, e, saida);
+    return;
+  }
   if (atual && (atual.tipo === 'salto' || atual.tipo === 'tirolesa')) return;
   // 15/11/2026: lido antes de a corrida acabar (usar o salto encerra a marcha).
   const extensao = m.tipo === 'salto' ? extensaoDoSalto(estado, ctx, e, atual) : 0;
@@ -351,7 +361,9 @@ export function usarMovimento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
     }
     case 'tirolesa':
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }
-      iniciar('tirolesa', { rumoX: r.dx, rumoY: r.dy, restante: alcance, velocidade: p.velocidade });
+      e.waypoints = [];
+      e.caminho = [];
+      iniciar('tirolesa', { comprimentoCorda: alcance, rumoX: r.dx, rumoY: r.dy, restante: alcance, velocidade: p.velocidade });
       return;
     case 'camuflagem':
       if (!gastarCarga(estado, ctx, e, m, p)) { recusar('recarga'); return; }

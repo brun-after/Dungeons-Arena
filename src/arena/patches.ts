@@ -18,6 +18,7 @@ export interface EntidadeAlterada {
 
 export interface PatchDeEstado {
   telecineses?: import('../combat/telecinese').Telecinese[] | null;
+  flechasCravadas?: NonNullable<EstadoJogo['flechasCravadas']> | null;
   bombas?: NonNullable<EstadoJogo['bombas']> | null;
   residuos?: NonNullable<EstadoJogo['residuos']> | null;
   ultimatesAlquimicas?: NonNullable<EstadoJogo['ultimatesAlquimicas']> | null;
@@ -88,6 +89,7 @@ export class GeradorDePatches {
   private rastros = '';
   private atrasados = '';
   private telecineses = '';
+  private flechasCravadas = '';
   private bombas = '';
   private residuos = '';
   private ultimatesAlquimicas = '';
@@ -131,12 +133,14 @@ export class GeradorDePatches {
       return [texto === anterior ? null : valor, texto];
     };
     const textoTelecineses = JSON.stringify(publico.telecineses ?? null);
+    const textoFlechasCravadas = JSON.stringify(publico.flechasCravadas ?? null);
     const textoBombas = JSON.stringify(publico.bombas ?? null);
     const textoResiduos = JSON.stringify(publico.residuos ?? null);
     const textoUltimatesAlquimicas = JSON.stringify(publico.ultimatesAlquimicas ?? null);
     const textoCargasEmprestadas = JSON.stringify(publico.cargasEmprestadas ?? null);
     const textoCampos = JSON.stringify(publico.camposTaticos ?? null);
     const telecineses = textoTelecineses === this.telecineses ? undefined : publico.telecineses ?? null;
+    const flechasCravadas = textoFlechasCravadas === this.flechasCravadas ? undefined : publico.flechasCravadas ?? null;
     const bombas = textoBombas === this.bombas ? undefined : publico.bombas ?? null;
     const residuos = textoResiduos === this.residuos ? undefined : publico.residuos ?? null;
     const ultimatesAlquimicas = textoUltimatesAlquimicas === this.ultimatesAlquimicas ? undefined : publico.ultimatesAlquimicas ?? null;
@@ -164,6 +168,7 @@ export class GeradorDePatches {
 
     const patch: PatchDeEstado = {
       ...(telecineses !== undefined ? { telecineses } : {}),
+      ...(flechasCravadas !== undefined ? { flechasCravadas } : {}),
       ...(bombas !== undefined ? { bombas } : {}),
       ...(residuos !== undefined ? { residuos } : {}),
       ...(ultimatesAlquimicas !== undefined ? { ultimatesAlquimicas } : {}),
@@ -187,6 +192,7 @@ export class GeradorDePatches {
       recargas,
     };
     this.telecineses = textoTelecineses;
+    this.flechasCravadas = textoFlechasCravadas;
     this.bombas = textoBombas;
     this.residuos = textoResiduos;
     this.ultimatesAlquimicas = textoUltimatesAlquimicas;
@@ -230,6 +236,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   const resultado: EstadoJogo = {
     ...base,
     ...(patch.telecineses ? { telecineses: patch.telecineses } : {}),
+    ...(patch.flechasCravadas ? { flechasCravadas: patch.flechasCravadas } : {}),
     ...(patch.bombas ? { bombas: patch.bombas } : {}),
     ...(patch.residuos ? { residuos: patch.residuos } : {}),
     ...(patch.ultimatesAlquimicas ? { ultimatesAlquimicas: patch.ultimatesAlquimicas } : {}),
@@ -252,6 +259,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     recargas,
   };
   if (patch.telecineses === null) delete resultado.telecineses;
+  if (patch.flechasCravadas === null) delete resultado.flechasCravadas;
   if (patch.bombas === null) delete resultado.bombas;
   if (patch.residuos === null) delete resultado.residuos;
   if (patch.ultimatesAlquimicas === null) delete resultado.ultimatesAlquimicas;

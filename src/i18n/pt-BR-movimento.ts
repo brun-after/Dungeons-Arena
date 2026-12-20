@@ -87,7 +87,7 @@ export const textosMovimento = {
   'movimento.acelerar': 'Acelerar',
   'movimento.acelerar.texto': 'Conjura um círculo grande no chão por 8 s: quem estiver dentro, inimigos também, corre muito mais rápido. A partir do nível 30, o círculo aplica o seu elemento em quem pisa (o Sagrado cura os aliados).',
   'movimento.chegada': 'Chegada',
-  'movimento.chegada.texto': 'Lança a corda no alto e se balança de arco em arco (10 células, mais 1 a cada 10 níveis), até bater numa parede. Balançando, atira sozinho no inimigo mais perto no alcance. A partir do nível 30, esses tiros levam o seu elemento.',
+  'movimento.chegada.texto': 'Balance no arpéu por 10 células e mais 1 a cada 10 níveis. Segure uma direção para virar até 60° a cada novo arco. Aperte de novo para soltar a corda. Se estiver dourada, ganhe 30% da Mira firme. Os básicos priorizam o alvo selecionado e levam seu elemento a partir do nível 30.',
   'movimento.salto_atras': 'Salto para Trás',
   'movimento.salto_atras.texto': 'Pula algumas células para trás (mais longe com o nível). A partir do nível 30, deixa uma armadilha do seu elemento onde estava.',
   'movimento.camuflagem': 'Camuflagem',

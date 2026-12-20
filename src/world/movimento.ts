@@ -1,3 +1,4 @@
+import { balancoDaCorda } from '../combat/balanco';
 import { ehDragao, porteDoDragao } from './porte-dragoes';
 import { renteAoTronco, temTronco, troncoBarra } from './troncos';
 import { alturaEm, barraPorAltura, fatorDeSubida } from './relevo';
@@ -355,14 +356,24 @@ function rumoPretendido(e: Entidade): { dx: number; dy: number } | null {
   return e.rumoX !== 0 || e.rumoY !== 0 ? { dx: e.rumoX, dy: e.rumoY } : rumoDe(e.direcao);
 }
 
-/** Marco 40 (D-164): a tirolesa — reta, sem mudar de rumo, até bater na parede ou no relevo, ou o alcance acabar. */
+/** A Chegada acelera no fundo do arco. Na próxima ancoragem, o direcional corrige até 60 graus. */
 function andarNaTirolesa(e: Entidade, estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[], dtMs: number, grade?: GradeDeCorpos): void {
   const m = e.movimentoClasse?.modo;
   if (!m || m.rumoX === undefined || m.rumoY === undefined) return;
-  const trecho = Math.min(m.restante ?? 0, (dtMs / 1000) * (m.velocidade ?? 12));
+  const b = m.id === 'chegada' ? balancoDaCorda(m) : null;
+  const fator = b ? 1 - 0.3 * Math.cos(2 * Math.PI * b.u) : 1;
+  const trecho = Math.min(m.restante ?? 0, (dtMs / 1000) * (m.velocidade ?? 12) * fator);
   const andou = trecho > EPS ? andar(e, m.rumoX * trecho, m.rumoY * trecho, estado, ctx, saida, grade) : 0;
   m.restante = Math.max(0, (m.restante ?? 0) - trecho);
   if (andou < trecho * 0.9 || m.restante <= EPS) fimDaTirolesa(estado, ctx, e, saida);
+  else if (b && balancoDaCorda(m).arco !== b.arco && e.direcao !== 'parado') {
+    const r = rumoPretendido(e);
+    if (!r) return;
+    const delta = Math.atan2(m.rumoX * r.dy - m.rumoY * r.dx, m.rumoX * r.dx + m.rumoY * r.dy);
+    const angulo = Math.atan2(m.rumoY, m.rumoX) + Math.max(-Math.PI / 3, Math.min(Math.PI / 3, delta));
+    m.rumoX = Math.cos(angulo);
+    m.rumoY = Math.sin(angulo);
+  }
 }
 
 /** Marco 40 (D-164): o salto do Guerreiro, reto até a queda, que atordoa em volta. */

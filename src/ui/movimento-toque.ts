@@ -1,3 +1,4 @@
+import { balancoDaCorda } from '../combat/balanco';
 import { comandoDeMovimento, cargasDaRetorta, nucleosAtivos } from '../combat/alquimista/controles';
 import { alquimista } from '../combat/alquimista/tipos';
 import { desenhoDaRetorta } from './vidraria';
@@ -177,7 +178,9 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       if (b.botao.dataset.recarga !== carregando) b.botao.dataset.recarga = carregando;
       // Os segundos até a próxima carga voltar.
       const proxima = cargas.length > 0 ? Math.min(...cargas) : 0;
-      const texto = bombas ? String(bombas) : carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
+      const soltar = m.id === 'chegada' && salto?.id === m.id && balancoDaCorda(salto).impulso;
+      if (b.botao.dataset.impulso !== String(soltar)) b.botao.dataset.impulso = String(soltar);
+      const texto = soltar ? 'Soltar' : bombas ? String(bombas) : carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
       if (b.resta && b.resta.textContent !== texto) b.resta.textContent = texto;
     });
   };

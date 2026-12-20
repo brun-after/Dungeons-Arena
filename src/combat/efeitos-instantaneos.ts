@@ -17,9 +17,13 @@ import { desnivel, passaDesnivel } from '../world/relevo';
 import { caminho } from '../world/navegacao';
 import { suavizarCaminho } from '../world/corpo';
 
-function livre(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, x: number, y: number): boolean {
+export function terrenoParaDeslocamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, x: number, y: number): boolean {
   // Marco 42 (15/11/2026, D-176): o deslocamento sobe no máximo o muro baixo (como o salto); desce qualquer altura.
-  return !muralhaEm(estado, x, y) && passavel(ctx.fase, x, y) && passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, { x, y }), 'saltar') && celulaLivrePara(e, x, y, estado.entidades, ctx.balance.colisao);
+  return !muralhaEm(estado, x, y) && passavel(ctx.fase, x, y) && passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, { x, y }), 'saltar');
+}
+
+export function livreParaDeslocamento(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, x: number, y: number): boolean {
+  return terrenoParaDeslocamento(estado, ctx, e, x, y) && celulaLivrePara(e, x, y, estado.entidades, ctx.balance.colisao);
 }
 
 /** Coloca a entidade numa célula, parada: o passo em curso e o caminho planejado são descartados. */
@@ -35,7 +39,7 @@ function deslizar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dx: n
   let { x, y } = e;
   let andou = 0;
   for (let i = 0; i < passos; i++) {
-    if (!livre(estado, ctx, e, x + dx, y + dy)) break;
+    if (!livreParaDeslocamento(estado, ctx, e, x + dx, y + dy)) break;
     x += dx;
     y += dy;
     andou++;
@@ -83,7 +87,7 @@ function fimDoAvanco(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, mi
     // Marco 42 (D-176): o muro alto e a montanha param o dash (as paredes do mapa, não).
     if (!passaDesnivel(ctx.balance.relevo, desnivel(ctx.fase, e, c), 'saltar')) return achada;
     if (hostilEm(estado, ctx, e, c)) return achada ?? (i > 0 ? vizinhaLivre(estado, ctx, e, c, celulas) : null);
-    if (livre(estado, ctx, e, c.x, c.y)) achada = c;
+    if (livreParaDeslocamento(estado, ctx, e, c.x, c.y)) achada = c;
   }
   return achada ?? (reta.length > 1 ? vizinhaLivre(estado, ctx, e, mira, celulas) : null);
 }
@@ -107,7 +111,7 @@ function vizinhaLivre(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, m
   for (let y = mira.y - 1; y <= mira.y + 1; y++) {
     for (let x = mira.x - 1; x <= mira.x + 1; x++) {
       const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y));
-      if (d === 0 || d > celulas || d >= melhorD || muralhaEm(estado, x, y) || !livre(estado, ctx, e, x, y)) continue;
+      if (d === 0 || d > celulas || d >= melhorD || muralhaEm(estado, x, y) || !livreParaDeslocamento(estado, ctx, e, x, y)) continue;
       melhor = { x, y };
       melhorD = d;
     }
@@ -117,14 +121,14 @@ function vizinhaLivre(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, m
 
 export function teleportar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, mira: Celula | null): boolean {
   if (!mira) return false;
-  if (livre(estado, ctx, e, mira.x, mira.y)) {
+  if (livreParaDeslocamento(estado, ctx, e, mira.x, mira.y)) {
     reposicionar(e, mira.x, mira.y);
     return true;
   }
   // D-120: mira na parede (ou ocupada): a célula livre mais perto dela, voltando pela reta até quem conjura.
   if (!ctx.balance.movimento.dashAtravessaParedes) return false;
   const volta = linhaAte(mira, { x: e.x, y: e.y }).slice(0, -1);
-  const destino = volta.find((c) => livre(estado, ctx, e, c.x, c.y));
+  const destino = volta.find((c) => livreParaDeslocamento(estado, ctx, e, c.x, c.y));
   if (!destino) return false;
   reposicionar(e, destino.x, destino.y);
   return true;
@@ -181,7 +185,7 @@ export function arremessar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
   if (dx === 0 && dy === 0) return false;
   let { x, y } = e;
   let andou = 0;
-  while (andou < celulas && livre(estado, ctx, e, x + dx, y + dy)) {
+  while (andou < celulas && livreParaDeslocamento(estado, ctx, e, x + dx, y + dy)) {
     x += dx;
     y += dy;
     andou++;

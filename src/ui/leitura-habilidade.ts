@@ -1,3 +1,4 @@
+import { usoDaFlecha, MISTURAR } from './flechas';
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe, type Formula } from '../combat/alquimista/tipos';
@@ -16,6 +17,7 @@ import type { EstadoAbaHabilidades } from './mochila-habilidades';
 /** A carta e a comparação mostram os mesmos custos e tempos para o personagem atual. */
 export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilidade) {
   const linhas = descreverHabilidade(h, {
+    flecha: usoDaFlecha(j, h),
     mana: custoDaHabilidade(ctx, j, h).custoMana,
     preparoMs: tempoDePreparo(ctx, j, h),
     rankMax: ctx.balance.habilidades.rankMax,
@@ -84,22 +86,24 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
   const custo = custoDaHabilidade(ctx,j,h);
   const recursos = [custo.custoMana ? String(custo.custoMana) + ' de mana' : '', custo.custoVida ? String(custo.custoVida) + ' de vida' : ''].filter(Boolean);
   const rotulo = h.formulaCura ? 'Recupera vida' : h.formulaDano ? 'Causa dano' + (h.elemento ? ' de ' + nomeDoElemento(h.elemento).toLocaleLowerCase('pt-BR') : '') : '';
-  const forma = linhaDaForma(h,j.nivel);
+  const flecha = usoDaFlecha(j, h);
+  const forma = flecha ?? linhaDaForma(h, j.nivel);
   const f = formulaDe(h.id);
   if (nivel === 0) {
     const efeito = h.efeitos.find(e => e.tipo !== 'efeito_atrasado');
     const resumo = f ? receita({ a: f }).jogar : TATICAS.get(h.id)?.uso ?? ([rotulo, efeito ? descreverEfeito(efeito) : forma].filter(Boolean).join(' · '));
-    pai.append(elemento('p','frase-skill',h.id === CIRCULO_RUNICO ? USO_DO_CIRCULO : resumo));
+    pai.append(elemento('p','frase-skill',h.id === CIRCULO_RUNICO ? USO_DO_CIRCULO : flecha ?? resumo));
   }
   if (nivel <= 1) pai.append(elemento('p','custo-skill', (recursos.join(' + ') || 'Sem custo') + ' · ' + (h.recargaMs ? segundos(h.recargaMs) + ' s de recarga' : 'Sem recarga')));
   if (nivel === 1) {
     const area = elemento('section','forma-skill');
     const linhas = elemento('div','');
     const preparo = tempoDePreparo(ctx, j, h);
-    linhas.append(elemento('strong','',forma), elemento('p','',preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
+    linhas.append(elemento('strong','',forma), elemento('p','',flecha ? MISTURAR : preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
     if (f) for (const uso of usosDoFrasco(f, j)) linhas.append(elemento('p', '', uso));
     if (h.id === CIRCULO_RUNICO) linhas.append(elemento('p','',USO_DO_CIRCULO));
     for (const e of h.efeitos) {
+      if (flecha && e.tipo === 'critico_garantido') continue;
       if (h.id === CIRCULO_RUNICO && ecoRunico(e) > 0) continue;
       linhas.append(elemento('p','',descreverEfeito(e)));
     }
