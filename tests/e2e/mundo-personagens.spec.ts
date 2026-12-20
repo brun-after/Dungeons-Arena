@@ -19,6 +19,18 @@ test('cinco slots, confirmação de exclusão e recriação pelo menu do Mundo',
   await page.locator('#mundo-nome-5').fill('Quinta');
   await page.locator('#mundo-nome-5').locator('..').getByRole('button', { name: 'Começar' }).click();
   await expect(page.locator('.minimapa')).toBeVisible({ timeout: 30000 });
+  if (testInfo.project.name === 'desktop') {
+    await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30000 });
+    const acoes = page.locator('.acoes-cabecalho');
+    const relogio = page.locator('.relogio-mundo');
+    await expect(relogio).toBeVisible();
+    expect(await relogio.evaluate(el => el.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(await acoes.evaluate(el => el.getBoundingClientRect().bottom));
+    await acoes.getByRole('button', { name: /Abrir.*mochila/i }).click();
+    await page.getByRole('button', { name: 'Ficha', exact: true }).click();
+    await expect(page.locator('.tabela-ficha')).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
   await page.getByRole('button', { name: /^Sair do Mundo/ }).click();
   const excluir = page.getByRole('button', { name: 'Excluir Quinta', exact: true });
   await expect(excluir).toBeVisible();

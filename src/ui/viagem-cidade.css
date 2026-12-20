@@ -1,3 +1,8 @@
+/* No desktop, o relógio acompanha a altura real das ações, inclusive com zoom. */
+.cabecalho > .relogio-mundo {
+  top: 100%;
+  right: calc(12px + var(--seguro-dir));
+}
 .relogio-mundo:has(.ir-cidade:not([hidden])) {
   display:flex; align-items:center; gap:7px; pointer-events:auto; padding:3px 4px 3px 10px;
   max-width:calc(100% - 28px); border-radius:14px; z-index:5;

@@ -658,7 +658,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   if (atalhos) {
     atalhos.querySelector('.acoes-cabecalho')?.after(relogio.elemento);
     ui.querySelector('.titulo-cabecalho')?.append(social.elemento);
-  } else ui.append(relogio.elemento, social.elemento);
+  } else {
+    (ui.querySelector('.cabecalho') ?? ui).append(relogio.elemento);
+    ui.append(social.elemento);
+  }
   // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
   const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
   const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({
