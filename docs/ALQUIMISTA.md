@@ -13,10 +13,18 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | Selecionar um aliado e arremessar | Reveste os ataques desse aliado. Atravessar a trajetória de outro arremesso não transfere a bomba. |
 | 1 em recarga | Atrai bombas próprias soltas. |
 | 2 em recarga | Repele bombas próprias soltas. |
-| X | Detona as bombas já existentes. Um segundo comando alcança os cacos recém-criados. Sem bombas, executa Salto explosivo. |
+| X | Detona as bombas, inclusive durante o gesto de lançamento. Outro toque alcança os novos cacos. Se só restam núcleos de Éter, antecipa a implosão. Sem cargas ou núcleos, executa Salto explosivo. |
 | Shift | Cancela o preparo. A Propulsão bem-sucedida alivia 36 pontos de pressão. |
 
 As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. Um revestimento normal dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+
+## Mira e leitura do combate
+
+Com o frasco na mão, toque no chão para marcar o local, em um inimigo para travar a mira ou em um aliado para imbuir os ataques dele. Trocar de alvo abandona o aliado anterior. Sem marcação, o mouse sobre a arena aponta a trajetória. No toque, o jogo procura um alvo visível ao alcance e, sem inimigos, lança na direção do personagem.
+
+O painel antecipa o custo total e o efeito de beber. Em voo, os botões em recarga controlam as cargas soltas, mesmo que o comando chegue durante a animação de saída. Uma bomba em solo livre pode ser redirecionada antes de abrir. Uma carga presa acompanha a vítima. Os botões de atração e repulsão deixam de aparecer quando acaba a última bomba solta.
+
+Uma dica mostra qual fórmula pode reagir com a substância que já está na arena. A confirmação de reação só aparece no contato. O arrasto das criaturas acompanha os deslocamentos permitidos pela colisão. Os detritos e os projéteis que entram no campo têm rastros a partir do ponto de captura.
 
 ## Como testar o par inicial
 

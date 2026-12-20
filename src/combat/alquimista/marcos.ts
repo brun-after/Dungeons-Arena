@@ -19,7 +19,7 @@ import { erguerRelevo } from '../relevo-temporario';
 import { muralhaEm } from '../tatica';
 import { deslocar, distancia, ponto, presa, proximos } from './impactos';
 import { caminhoFormula } from './oficio';
-import { contem, idFormula, livre, type Bomba, type Residuo } from './tipos';
+import { contem, idFormula, livre, registrarCaptura, type Bomba, type Residuo } from './tipos';
 
 function livreParaTiro(s: EstadoJogo, ctx: ContextoSimulacao, de: Celula, alvo: Celula) {
   return atravessavelPorTiro(ctx.fase, alvo.x, alvo.y) && !muralhaEm(s, alvo.x, alvo.y) && tiroLivre(s, ctx, de, alvo);
@@ -110,6 +110,7 @@ export function capturar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: 
   for (const p of pilhas) {
     if (!p.destrocos || vagas <= 0) break;
     const n = Math.min(vagas, p.destrocos);
+    for (let i=0; i<n; i++) registrarCaptura(r,p,s.tick,'pedra');
     p.destrocos -= n;
     vagas -= n;
     r.detritos = (r.detritos ?? 0) + n;

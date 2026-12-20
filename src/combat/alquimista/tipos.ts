@@ -20,8 +20,9 @@ export interface Dose extends Preparo {
   ateTick: number;
   rumoX?: number; rumoY?: number; quicou?: number; presa?: string; armadura?: number;
 }
-export interface Uso extends Preparo { beber?: boolean; aliado?: string }
+export interface Uso extends Preparo { beber?: boolean; aliado?: string; comando?: 'detonar' | 'atrair' | 'repelir' }
 export interface Retorta {
+  reacao?: { id: string; tick: number };
   oficio?: import('./oficio').OficioNaBomba;
   circuito?: { id: string; tick: number };
   pavio?: { id: string; tick: number };
@@ -35,6 +36,8 @@ export interface Retorta {
   escudoCacos?: number;
 }
 export interface Bomba extends Celula, Preparo {
+  rumoX?: number; rumoY?: number; impulsoInicial?: number; acionarEm?: number; pousoAte?: number;
+  controle?: 'atrair' | 'repelir'; controleAte?: number; reagente?: number;
   orbita?: number; polo?: number; trilha?: number; ressoou?: boolean; herdou?: boolean;
   oficio?: import('./oficio').OficioNaBomba;
   id: number; donoId: string; desdeTick: number; ateTick: number; chegada: number;
@@ -46,7 +49,33 @@ export interface Bomba extends Celula, Preparo {
   adesivo?: number; pedraX?: number; pedraY?: number; faixa?: number;
   origem?: number; fila?: number; secundarias?: number; detritos?: number;
 }
+export interface CapturaVisual extends Celula {
+  tick: number;
+  tipo: 'pedra' | 'tiro' | 'bomba';
+  /** Ausente quando a matéria foi consumida. O render acompanha os demais pelo ID. */
+  id?: number;
+}
+export const MAX_CAPTURAS_VISUAIS = 18;
+export const DURACAO_CAPTURA_VISUAL = 33;
+type FocoDeCaptura = { capturasVisuais?: CapturaVisual[] };
+
+export function expirarCapturas(foco: FocoDeCaptura, tick: number) {
+  const lista = foco.capturasVisuais;
+  if (!lista) return;
+  while (lista[0] && tick - lista[0].tick >= DURACAO_CAPTURA_VISUAL) lista.shift();
+  if (!lista.length) delete foco.capturasVisuais;
+}
+
+export function registrarCaptura(foco: FocoDeCaptura, origem: Celula, tick: number, tipo: CapturaVisual['tipo'], id?: number) {
+  const lista = foco.capturasVisuais ??= [];
+  if (lista.length >= MAX_CAPTURAS_VISUAIS || (id !== undefined && lista.some(c => c.tipo === tipo && c.id === id))) return;
+  lista.push({ x:origem.x, y:origem.y, tick, tipo, ...(id !== undefined && {id}) });
+}
+
 export interface Residuo extends Celula, Dose {
+  capturasVisuais?: CapturaVisual[];
+  desviosVisuais?: number[];
+  frascoId?: number;
   rumoX?: number; rumoY?: number; rastreado?: string; elo?: string;
   oleoAnterior?: number; inflamou?: boolean; rastro?: number; endureceEm?: number; acendeEm?: number;
   donoId: string; raio: number; id: number; desdeTick: number; presa?: string;
@@ -56,7 +85,7 @@ export const retorta = (e: Entidade): Retorta => e.retorta ??= { pressao: 0 };
 export const livre = (b: Bomba) => !b.presa && !b.fixada && !b.detonar && b.captura === undefined;
 export const LIMITE = { bombas: 4, extras: 6, cacos: 8, campos: 3, gotas: 4, quicar: 4, cadeia: 3, secundarias: 12, detonar: 4, porPasso: 32 } as const;
 export function clonarRetorta(r: Retorta): Retorta {
-  return { ...r, ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
+  return { ...r, ...(r.reacao && { reacao: { ...r.reacao } }), ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
     ...(r.circuito && { circuito: { ...r.circuito } }), ...(r.pavio && { pavio: { ...r.pavio } }),
     ...(r.preparo && { preparo: { ...r.preparo } }), ...(r.mutacoes && { mutacoes: r.mutacoes.map(m => ({ ...m })) }),
     ...(r.imbuida && { imbuida: { ...r.imbuida, ...(r.imbuida.acoes && { acoes: r.imbuida.acoes.slice() }) } }), ...(r.anterior && { anterior: { ...r.anterior } }), ...(r.tocados && { tocados: [...r.tocados] }) };

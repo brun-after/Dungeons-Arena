@@ -1,6 +1,6 @@
 import type { Celula } from '../../core/comandos';
 import type { FonteDeDano } from '../dano';
-import type { Formula } from './tipos';
+import type { CapturaVisual, Formula } from './tipos';
 
 // O ID pertence ao par do catálogo legado. Esta chave curta é compartilhada pela simulação e pelos roteiros.
 export const FENOMENOS = {
@@ -53,6 +53,7 @@ export interface UltimateAlquimica extends Celula {
   /** Reservas da singularidade. As peças saem das pilhas e os tiros comuns saem da lista uma única vez. */
   detritos: number;
   tiros: number;
+  capturasVisuais?: CapturaVisual[];
   capturados: string[];
   /** Caminho, fios, placas e cápsulas mantêm só posições e IDs. */
   pontos: Celula[];
@@ -67,6 +68,7 @@ export interface UltimateAlquimica extends Celula {
 }
 export function clonarUltimateAlquimica(u: UltimateAlquimica): UltimateAlquimica {
   return { ...u, fonte: { ...u.fonte }, origem: { ...u.origem }, mira: { ...u.mira },
+    ...(u.capturasVisuais && {capturasVisuais: u.capturasVisuais.map(c=>({...c}))}),
     dir: { ...u.dir }, rumo: { ...u.rumo }, capturados: [...u.capturados], pontos: u.pontos.map(p => ({ ...p })),
     nos: [...u.nos], abertos: [...u.abertos], atingidos: [...u.atingidos] };
 }

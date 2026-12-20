@@ -117,6 +117,9 @@ body.toque .atalhos-topo .dado-d20 { position: relative; inset: auto; width: 42p
   overflow-anchor: none;
 }
 .janela-avisos.rolavel { pointer-events: auto; }
+/* O convite precisa continuar clicável com Amigos aberto (o painel social usa z-index 15). */
+body.toque .cabecalho .janela-avisos:has(.convite-hud) { z-index: 16; }
+body.toque .janela-avisos .mensagens-topo .convite-hud { order: -4; }
 body.toque .janela-avisos .mensagens-topo {
   position: static;
   width: 100%;

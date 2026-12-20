@@ -1,6 +1,6 @@
 // As peças fundidas ficam no catálogo do modelo. Só a textura do líquido pertence a cada ator.
 import * as THREE from 'three';
-import type { Retorta } from '../../combat/alquimista/tipos';
+import type { Preparo, Retorta } from '../../combat/alquimista/tipos';
 import { TINTA } from '../vfx/ultimates/retorta-visual';
 import { anel, caixa, Corpo, grupoEm, liso, seg, torno, V, type Ossos, type PecaSombria } from './sombrio-base';
 
@@ -42,8 +42,8 @@ export class Liquidos {
     this.atualizar();
   }
 
-  atualizar(r?: Retorta): void {
-    const preparo = r?.preparo ?? r?.imbuida;
+  atualizar(r?: Retorta, lancamento?: Preparo): void {
+    const preparo = lancamento ?? r?.preparo ?? r?.imbuida ?? r?.mutacoes?.at(-1);
     const a = preparo ? TINTA[preparo.a] : 0x4dbfa0;
     const b = preparo?.b ? TINTA[preparo.b] : 0x4193b4;
     const ruptura = !!r?.rupturaAte;

@@ -10,7 +10,7 @@ import type { EstadoJogo } from '../core/estado';
 import { temaDaFase } from '../combat/clima';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
 import type { Camera } from '../render/camera';
-import { criarCenaJogo3d, type CenaJogo3d } from '../render/cena3d/cena-jogo3d';
+import { criarCenaJogo3d, type CenaJogo3d, type QuadroJogo3d } from '../render/cena3d/cena-jogo3d';
 import type { FonteDaRegiao } from '../render/cena3d/regioes3d';
 import type { PontoDeLuz } from '../render/luz';
 import type { Palco } from '../render/stage';
@@ -21,7 +21,7 @@ type Vista4 = readonly [number, number, number, number];
 export interface Cena3dNoJogo {
   cena: CenaJogo3d;
   /** Desenha depois da câmera aplicada ao Pixi (mesmo quadro, por baixo). */
-  quadro: (estado: EstadoJogo, agoraMs: number, vista: readonly [number, number, number, number], jogador: { id: string; x: number; y: number } | null, luzes: readonly PontoDeLuz[], escuro: { ambiente: number; nivel: number }) => void;
+  quadro: (estado: EstadoJogo, agoraMs: number, vista: readonly [number, number, number, number], jogador: { id: string; x: number; y: number } | null, luzes: readonly PontoDeLuz[], escuro: { ambiente: number; nivel: number }, miraAlquimica?: QuadroJogo3d['miraAlquimica']) => void;
   destruir: () => void;
 }
 
@@ -62,7 +62,7 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
   if (import.meta.env.DEV || location.search.includes('bench=')) (globalThis as { cena3dJogo?: CenaJogo3d }).cena3dJogo = cena;
   return {
     cena,
-    quadro: (estado, agoraMs, vista, jogador, luzes, escuro) => {
+    quadro: (estado, agoraMs, vista, jogador, luzes, escuro, miraAlquimica) => {
       if (agoraMs !== ultimoMs) {
         ultimoMs = agoraMs;
         somaAnterior = soma;
@@ -70,7 +70,7 @@ export function montarCena3dNoJogo(m: MeiosDaCena3d): Cena3dNoJogo {
       }
       soma = juntar(soma, vista);
       const alcance = juntar(somaAnterior, soma);
-      cena.quadro({ estado, agoraMs, mundo: palco.mundo, largura: palco.largura(), altura: palco.altura(), vista, jogador, luzes, escuro, alcance });
+      cena.quadro({ estado, agoraMs, mundo: palco.mundo, largura: palco.largura(), altura: palco.altura(), vista, jogador, luzes, escuro, alcance, miraAlquimica });
     },
     destruir: () => {
       cena.destruir();

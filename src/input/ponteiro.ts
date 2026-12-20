@@ -79,7 +79,7 @@ export interface Ponteiro {
   /** A cada quadro: o mouse segurado reavalia a direção (o personagem andou). */
   atualizar: (agoraMs: number) => void;
   /** Marco 40 (13/11/2026): a célula sob o cursor (ou o último toque), para mirar as skills postas no campo. */
-  celulaDoCursor: () => Celula | null;
+  celulaDoCursor: (sobreMapa?: boolean) => Celula | null;
   desligar: () => void;
 }
 
@@ -308,7 +308,7 @@ export function ligarPonteiro(alvo: HTMLElement, opcoes: OpcoesPonteiro): Pontei
       if (!mouse.guiando && agoraMs - mouse.desdeMs >= GUIAR_APOS_MS) mouse.guiando = true;
       if (mouse.guiando) guiarAgora();
     },
-    celulaDoCursor: () => (cursor ? camera.celulaSob(cursor.x, cursor.y) : null),
+    celulaDoCursor: (sobreMapa) => (cursor && (!sobreMapa || mouseNaTela) ? camera.celulaSob(cursor.x, cursor.y) : null),
     desligar: () => {
       clearTimeout(temporizador);
       alvo.removeEventListener('pointerleave', aoSairDaTela);

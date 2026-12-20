@@ -33,13 +33,18 @@ test('Alquimista prepara o Núcleo Gravitacional e só aquece a Retorta ao beber
   await page.goto('/?jogo=campanha&slot=1&dificuldade=normal&classe=alquimista');
   const barra = page.locator('.barra.classe[data-tipo="pressao"]');
   await expect(barra).toBeVisible({ timeout: 30000 });
-  if (isMobile) {
-    await page.getByTestId('habilidade-circulo_petrificacao').tap();
-    await page.getByTestId('habilidade-circulo_refracao').tap();
-  } else {
-    await page.keyboard.press('Digit1');
-    await page.keyboard.press('Digit2');
-  }
+  const resina = page.getByTestId('habilidade-circulo_petrificacao');
+  const eter = page.getByTestId('habilidade-circulo_refracao');
+  const painel = page.locator('.painel-retorta');
+  if (isMobile) await resina.tap();
+  else await page.keyboard.press('Digit1');
+  await expect(resina).toHaveAttribute('data-legenda','Lançar');
+  await expect(eter).toHaveAttribute('data-legenda','Misturar');
+  await expect(page.getByTestId('movimento-classe-0')).toHaveAttribute('data-retorta','Cancelar');
+  if (isMobile) await eter.tap();
+  else await page.keyboard.press('Digit2');
+  await expect(eter).toHaveAttribute('data-legenda','Lançar');
+  await expect(painel).toContainText('Núcleo Gravitacional');
   const v = page.getByTestId('movimento-classe-1');
   await expect(v).toHaveAttribute('data-retorta', 'Beber');
   await expect(barra).toHaveAttribute('data-valor', 'Núcleo Gravitacional · 0%');

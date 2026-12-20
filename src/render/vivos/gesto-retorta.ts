@@ -1,0 +1,82 @@
+import { Matrix4, Quaternion, Vector3, type Bone, type Object3D, type Skeleton } from 'three';
+
+// O sistema local tem a altura da classe em unidades da arena. Os ossos do
+// modelo importado, a miniatura e o personagem no mundo podem ter escalas diferentes.
+export class GestoDaRetorta {
+  readonly direita = new Vector3();
+  readonly esquerda = new Vector3();
+  readonly peito = new Vector3();
+  readonly boca = new Vector3();
+  readonly bico = new Vector3();
+  readonly alvo = new Vector3();
+  private readonly maoD: Bone | undefined;
+  private readonly maoE: Bone | undefined;
+  private readonly cotovelo: Bone | undefined;
+  private readonly ombro: Bone | undefined;
+  private readonly cranio: Bone | undefined;
+  private readonly tronco: Bone | undefined;
+  private readonly inversa = new Matrix4();
+  private readonly eixo = new Vector3();
+  private readonly de = new Vector3();
+  private readonly ate = new Vector3();
+  private readonly giro = new Quaternion();
+  private readonly orientacao = new Quaternion();
+
+  constructor(esqueleto: Skeleton) {
+    this.maoD = esqueleto.getBoneByName('hand_r');
+    this.maoE = esqueleto.getBoneByName('hand_l');
+    this.cotovelo = esqueleto.getBoneByName('lowerarm_l');
+    this.ombro = esqueleto.getBoneByName('upperarm_l');
+    this.cranio = esqueleto.getBoneByName('Head') ?? esqueleto.getBoneByName('head');
+    this.tronco = esqueleto.getBoneByName('spine_03');
+  }
+
+  atualizar(grupo: Object3D, arma: Object3D | undefined, levantar: number, inclinar: number) {
+    grupo.updateWorldMatrix(true, false);
+    this.inversa.copy(grupo.matrixWorld).invert();
+    this.peito.set(0, 0.79, 0);
+    this.direita.set(-0.23, 0.57, 0.11);
+    this.esquerda.set(0.23, 0.57, 0.11);
+    if (this.tronco) this.tronco.getWorldPosition(this.peito).applyMatrix4(this.inversa);
+    if (this.maoD) this.maoD.getWorldPosition(this.direita).applyMatrix4(this.inversa);
+    this.boca.copy(this.peito);
+    if (this.cranio) this.cranio.getWorldPosition(this.boca).applyMatrix4(this.inversa);
+    else this.boca.y += 0.14;
+    this.boca.y += 0.052;
+    this.boca.z += 0.092;
+    if (arma) {
+      arma.updateWorldMatrix(true, false);
+      this.bico.set(0, 0.31, 0).applyMatrix4(arma.matrixWorld).applyMatrix4(this.inversa);
+    } else {
+      this.bico.copy(this.direita);
+      this.bico.z += 0.13;
+    }
+    if (!this.maoE) return;
+    this.maoE.getWorldPosition(this.esquerda);
+    if (levantar > 0 && this.ombro && this.cotovelo) {
+      // A garrafa sai da mão esquerda e gira pelo centro do bojo. Primeiro
+      // aproxima o gargalo, depois sobe o fundo enquanto a boca fica no lugar.
+      this.alvo.copy(this.boca);
+      this.alvo.x += 0.058;
+      this.alvo.z += 0.118;
+      this.alvo.y += -0.063 + 0.114 * inclinar;
+      this.alvo.applyMatrix4(grupo.matrixWorld).lerp(this.esquerda, 1 - levantar);
+      for (let i = 0; i < 4; i++) {
+        this.apontar(this.cotovelo, this.maoE);
+        this.apontar(this.ombro, this.maoE);
+      }
+      this.maoE.getWorldPosition(this.esquerda);
+    }
+    this.esquerda.applyMatrix4(this.inversa);
+  }
+
+  private apontar(junta: Bone, mao: Bone) {
+    if (!junta.parent) return;
+    junta.getWorldPosition(this.eixo);
+    mao.getWorldPosition(this.de).sub(this.eixo).normalize();
+    this.ate.copy(this.alvo).sub(this.eixo).normalize();
+    this.giro.setFromUnitVectors(this.de, this.ate);
+    junta.getWorldQuaternion(this.orientacao).premultiply(this.giro);
+    junta.quaternion.copy(junta.parent.getWorldQuaternion(this.giro).invert().multiply(this.orientacao));
+  }
+}

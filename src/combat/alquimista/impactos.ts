@@ -1,3 +1,4 @@
+import { origemTracao, registrarTracao } from './tracao';
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import { novoId, type EstadoJogo } from '../../core/estado';
@@ -41,7 +42,15 @@ export function presa(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Cel
 }
 export function deslocar(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade, centro: Celula, quantas: number) {
   if (o.arquetipo === 'boss' || !vivo(o) || o.efeitos.some(f => f.ateTick > s.tick && (f.tipo === 'imune_dano' || f.tipo === 'firme'))) return false;
-  return (quantas < 0 ? puxar : empurrar)(s, ctx, o, ponto(centro), Math.abs(quantas));
+  if (quantas < 0) {
+    const de = origemTracao(o,s.tick);
+    if (!puxar(s,ctx,o,ponto(centro),-quantas)) return false;
+    registrarTracao(o,s.tick,de,centro);
+    return true;
+  }
+  const moveu = empurrar(s,ctx,o,ponto(centro),quantas);
+  if (moveu) delete o.tracao;
+  return moveu;
 }
 
 /** Uma colisão usa a mesma rolagem, defesas, runa, XP e autoria dos demais golpes. */

@@ -465,6 +465,7 @@ export interface Entidade {
   ultimaHabilidade: { id: string; chave: string; tick: number; alvoId: EntidadeId | null } | null;
   /** Marco 45 (D-182): o estado dos traços da criatura de Filo (entities/criaturas). */
   criatura?: EstadoCriatura;
+  tracao?: import('../combat/alquimista/tracao').Tracao;
   retorta?: Retorta;
   alquimia?: import('../combat/circulos/tipos').EstadoAlquimico; // Marco 60 (05/12/2026, D-215): círculos, sustento, natureza trocada.
   /**
@@ -748,6 +749,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.seguindo ? { seguindo: { ...e.seguindo } } : {}),
     ...(e.armas ? { armas: { ...e.armas } } : {}),
     ...(e.criatura ? { criatura: clonarCriatura(e.criatura) } : {}),
+    ...(e.tracao && { tracao:{ ...e.tracao } }),
     ...(e.retorta && { retorta: clonarRetorta(e.retorta) }),
     ...(e.alquimia ? { alquimia: clonarAlquimico(e.alquimia) } : {}),
     waypoints: copiarCelulas(e.waypoints),

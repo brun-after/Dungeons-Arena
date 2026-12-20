@@ -1,3 +1,4 @@
+import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
 import { precarregarDescidas } from '../render/descidas-iso';
 import { criarPaineisParty } from './party-paineis';
@@ -8,8 +9,6 @@ import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
 // (simulação local ou cliente de rede) e para onde vão os comandos.
 // Marco 12 (14/10/2026): áudio, efeitos, luz, minimapa, prompt, pausa e configurações (ui/apresentacao.ts).
 // Marco 13 (14/10/2026): visão de cima ou isométrica (ui/visao.ts).
-// Marco 14 (14/10/2026): a barra de habilidades segue a barra escolhida do jogador (compilada pela chave dele)
-// e os efeitos do HUD ganham duração e cartão.
 import { chaveRecarga, proximoHostil, recargaRestante } from '../combat/acao';
 import { celulaOcupada } from '../combat/geometria';
 import type { Habilidade } from '../combat/habilidades';
@@ -323,12 +322,11 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     ...(solo && { pedraParede: solo.texturas.then((t) => t.get(solo.tema.parede) ?? null) }), mundo3d: !!c3d,
   });
   const isometrico = () => camera.projecaoAtual.visao === 'iso';
-  const suporte = criarAlvoDeSuporte({ ctx, estado: o.estado, jogador, cursor: () => ponteiro.celulaDoCursor(), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
+  const suporte = criarAlvoDeSuporte({ ctx, toque, estado: o.estado, jogador, cursor: sobreMapa => ponteiro.celulaDoCursor(sobreMapa), aoEscolher: (nome) => { hud.registrar(nome ? t('log.aliadoEscolhido', { nome }) : t('log.aliadoEsquecido')); } });
+  const retorta = criarPainelRetorta(ui,ctx,suporte);
   const controleSkill = controlesDeSkill(emitir, (id) => suporte.alvoPara(id) ?? golpeQuebravel.escudoSelecionado());
-  // Marco 40 (14/11/2026, D-168): o movimento da classe no Shift (as que miram, no ponteiro) e no botão do celular (dois toques).
   const movToque = criarMovimentoToque({ ctx, estado: o.estado, jogador, emitir, teclas: !toque, cursor: () => ponteiro.celulaDoCursor(), avisar: (texto) => { mostrarAviso(ui, texto, 1500); } });
-  // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); em outra célula, vai até ela.
-  // Marco 26 (D-115): devolve se andou (o mouse segurado só guia quando o clique não foi num alvo).
+  // Toque ou clique num hostil seleciona e trava o alvo (no travado, destrava: D-065); no chão, mira o frasco em preparo ou anda.
   const golpeQuebravel = criarGolpeNoQuebravel({ ctx, estado: o.estado, jogador, emitir });
   const cliqueObjeto = criarCliqueEmObjeto(ctx, o.estado, jogador, emitir, isometrico); // Marco 53 (22/11/2026, D-203)
   const miraPocao = mirarPocao(ui, jogador, emitir, ctx);
@@ -342,10 +340,11 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
     golpeQuebravel.esquecer();
     if (!hostil) {
-      if (suporte.tocar(c) || tocarCirculo(o.estado(), ctx, local, c, emitir)) return false; // D-215: o círculo do Alquimista
+      if (suporte.tocar(c) || suporte.mirarChao(c) || tocarCirculo(o.estado(), ctx, local, c, emitir)) return false; // D-215: o círculo do Alquimista
       emitir({ t: 'irPara', x: ponto.x, y: ponto.y });
       return true;
     }
+    suporte.esquecer();
     if (local?.alvoSelecionado === hostil.id && local.alvoTravado) emitir({ t: 'selecionarAlvo', alvo: hostil.id, travar: false });
     else emitir({ t: 'selecionarAlvo', alvo: hostil.id });
     return false;
@@ -354,10 +353,12 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const trocarAlvo = (sentido: 1 | -1) => {
     const local = jogador();
     if (!local) return;
+    suporte.esquecer();
     const proximo = trocarAlvoComCirculos(o.estado(), ctx, local, sentido, ctx.balance.combate.raioTrocaAlvo, emitir) ? null : proximoHostil(o.estado(), ctx, local, local.alvoSelecionado, sentido, ctx.balance.combate.raioTrocaAlvo);
     if (proximo) emitir({ t: 'selecionarAlvo', alvo: proximo.id });
   };
   const travarAlvo = () => {
+    suporte.esquecer();
     const local = jogador();
     const atual = local?.alvoSelecionado ? o.estado().entidades.find((e) => e.id === local.alvoSelecionado && !e.morto) : undefined;
     if (local && atual) emitir({ t: 'selecionarAlvo', alvo: atual.id, travar: !local.alvoTravado });
@@ -453,7 +454,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const entrada = bolsa ? consumiveisComAtalho(bolsa, ctx.conteudo.itens)[n] : undefined;
     if (entrada) miraPocao.emitir({ t: 'usarItem', invId: entrada.invId });
   };
-  // Marco 26 (D-117): centralizar a câmera solta (toque duplo); no computador sem direcional, fica no canto.
   const centralizar = criarBotaoCentralizar({
     aoCentralizar: () => {
       camera.recentralizar();
@@ -503,7 +503,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     if (j) sincronizarBarra(j);
     await c3d.cena.programasProntos;
   }
-  // Marco 16: o aviso de girar aparece em toda troca para retrato (não só ao montar).
   let retrato = innerHeight > innerWidth;
   if (toque && retrato) mostrarAviso(ui, t('aviso.girar'));
 
@@ -511,6 +510,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
   const ajustarVista = () => {
     const vista = { largura: palco.largura(), altura: palco.altura() };
     if (!toque) { camera.definirVista(vista); return; }
+    retorta.posicionar(innerWidth > innerHeight ? faixaSuperior(ui) : ui);
     // Lê os mesmos recortes do HUD somente ao montar ou redimensionar. A chegada de um aviso não move a câmera.
     const css = getComputedStyle(document.documentElement);
     const px = (lado: string) => parseFloat(css.getPropertyValue('--seguro-' + lado)) || 0;
@@ -565,7 +565,6 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     // fica com o teclado; o Esc dele fecha o diálogo, não abre a pausa.
     bloqueado: () => mochila.aberta() || loja.aberta() || ap.menuAberto() || seletor.aberto() || document.querySelector('dialog.modal[open]') !== null,
   });
-  // Marco 26 (26/10/2026, D-115): com mouse, segurar o botão guia como o joystick (o vetor até o cursor).
   let posicaoVisual: { x: number; y: number } | null = null; let vistaAtual: readonly number[] = [];
   const ponteiro = ligarPonteiro(palco.canvas, {
     camera,
@@ -629,6 +628,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
     const dtS = Math.min(0.1, dtMs / 1000);
     ultimoQuadroMs = q.agoraMs;
     const j = jogador();
+    retorta.atualizar(estado,j); movToque.atualizar();
     if (j) {
       // Na arena o jogador só existe depois do bemVindo: centraliza na primeira vez.
       if (!celulaCentralizada) {
@@ -646,7 +646,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
         semMana: j.mana < h.custoRecurso,
         // 07/11/2026 (D-136): as cargas prontas (o Dardo funesto); o Dízimo que erguia um morto virou a Lanças da escuridão.
-        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...modoDoCirculo(estado, j, h), ...formaDaSkill(ctx, j, h, estado.tick),
+        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)), ...formaDaSkill(ctx, j, h, estado.tick),
       }));
     }
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);
@@ -700,7 +700,7 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       objetos.desenhar(estado, q.agoraMs, reduzido, vista, ctx.modo.vilasFechadas ? ctx.fase.refugios?.filter((r) => ctx.modo.vilasFechadas?.includes(r.regiao ?? '') ?? false) : undefined);
       if (!congelado) sprites.desenhar(estado, ctx, posicaoDosCorpos, q.alpha, q.agoraMs, q.aoRemover);
       const g0 = performance.now(); palco.renderizar();
-      c3d?.quadro(estado, q.agoraMs, vista, grupo?.[0] ? { id: grupo[0].id, ...q.posicao(grupo[0]) } : j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro()); // D-221; 12/12/2026: cada painel da party
+      c3d?.quadro(estado, q.agoraMs, vista, grupo?.[0] ? { id: grupo[0].id, ...q.posicao(grupo[0]) } : j && posicaoVisual ? { id: j.id, ...posicaoVisual } : null, ap.luzes(), ap.escuro(), grupo ? undefined : retorta.mira); // D-221; 12/12/2026: cada painel da party
       perf?.gpu(performance.now() - g0);
     };
     if (grupos.length > 0) {

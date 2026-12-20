@@ -1,5 +1,5 @@
 import { Destrocos3d } from './destrocos3d';
-import { Retorta3d } from '../vfx/ultimates/retorta3d';
+import { Retorta3d, type MiraAlquimica } from '../vfx/ultimates/retorta3d';
 import { espacoDo } from '../vfx/grimorio/espaco';
 import { Lente3d } from './lente3d';
 import { Materia3d } from './materia3d';
@@ -51,6 +51,7 @@ export interface OpcoesCenaJogo3d {
 }
 
 export interface QuadroJogo3d {
+  miraAlquimica?: MiraAlquimica | undefined;
   estado: EstadoJogo;
   agoraMs: number;
   /** O container do mundo do Pixi, já com a câmera aplicada (escala e posição). */
@@ -164,7 +165,8 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         fontes.push(fonte);
       }
       const espaco = espacoDo(q.mundo);
-      materia.quadro(espaco.frentes, fontes, q.estado.camposTaticos, q.estado.tick, q.vista.map(v => v / CELULA_PX));
+      const vista = q.vista.map(v => v / CELULA_PX);
+      materia.quadro(espaco.frentes, fontes, q.estado.camposTaticos, q.estado.tick, vista);
       const meia = Math.max(q.largura, q.altura) / 2 / (CELULA_PX * zoom);
       luz.atualizar(q.agoraMs, foco.x + 0.5, foco.y + 0.5, h, meia, fontes, q.escuro);
       const dir = direcaoDaCamera();
@@ -179,7 +181,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       }
       chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
       destrocos.finalizar();
-      retorta.quadro(q.estado);
+      retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica);
       vivos.antesDoQuadro();
       placas.antesDoQuadro();
       acampamentos.quadro(q.estado, a, q.agoraMs);

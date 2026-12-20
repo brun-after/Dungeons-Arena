@@ -9,9 +9,10 @@ import { tiroLivre } from '../linha-de-tiro';
 import { capturar, compactar, elo } from './marcos';
 import { deslocar, distancia, explosao, ferir, ponto, presa, propriedade, proximos } from './impactos';
 import { caminhoFormula } from './oficio';
-import { contem, idFormula, LIMITE, livre, par, type Bomba, type Formula, type Residuo } from './tipos';
+import { contem, expirarCapturas, idFormula, LIMITE, livre, MAX_CAPTURAS_VISUAIS, par, registrarCaptura,
+  type Bomba, type Formula, type Residuo } from './tipos';
 import { reagiuDaVia } from './vias';
-import { registrarRumo } from './sequencias';
+import { registrarReacao, registrarRumo } from './sequencias';
 
 export function deixarResiduo(s: EstadoJogo, e: Entidade, c: Celula, a: Formula, b?: Formula): Residuo {
   const todos = s.residuos ??= [];
@@ -58,7 +59,7 @@ export function ligarOleo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, in
 function deslizar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) {
   const seguir = caminhoFormula(e, idFormula('oleo'), 4);
   for (const b of s.bombas ?? []) {
-    if (b.donoId !== e.id || !livre(b) || b.faixa === r.id || contem(b, 'oleo')
+    if (b.donoId !== e.id || !livre(b) || (b.controleAte ?? 0) > s.tick || b.faixa === r.id || contem(b, 'oleo')
         || distancia(b, r) > r.raio || !tiroLivre(s, ctx, ponto(b), r)) continue;
     const v = Math.hypot(b.vx, b.vy);
     if (!v) continue;
@@ -94,7 +95,8 @@ function interferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Resid
 }
 
 export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[]) {
-  const vizinho = s.residuos?.find(r => r.ateTick > s.tick && par(r,'eter','resina') && distancia(r,b) <= 1.8);
+  if (!b.b && b.a === 'resina' && b.ressoou && !b.combo) return;
+  const vizinho = s.residuos?.find(r => r.donoId === e.id && r.ateTick > s.tick && par(r,'eter','resina') && distancia(r,b) <= 1.8 && tiroLivre(s,ctx,ponto(b),r));
   if (vizinho && !b.b && !contem(vizinho,b.a)) {
     interferir(s,ctx,e,vizinho,b,out);
     reagiuDaVia(s,ctx,e,out);
@@ -102,8 +104,9 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   }
   const primeira = b.combo === 'massa_compacta' ? 'eter' : b.combo === 'nucleo_gravitacional' ? 'resina' :
     b.combo === 'chuva_de_piche' ? 'fulminato' : undefined;
-  const antes = s.residuos?.find(r => r.donoId === e.id && r.ateTick > s.tick && distancia(r,b) <= r.raio &&
-    !r.b && r.a !== b.a && (primeira ? r.a === primeira : r.a === 'oleo' && !r.inflamou && r.acendeEm === undefined && contem(b,'fulminato')));
+  const antes = s.residuos?.find(r => r.donoId === e.id && r.ateTick > s.tick && !r.b && r.a !== b.a &&
+    (primeira ? r.a === primeira && r.id === b.reagente : r.a === 'oleo' && !r.inflamou && r.acendeEm === undefined &&
+      contem(b,'fulminato') && distancia(r,b) <= r.raio && tiroLivre(s,ctx,ponto(b),r)));
   const f = antes?.a;
   const a = !b.b && f && (b.combo || f === 'oleo') ? f : b.a;
   const segunda = b.b ?? (a !== b.a ? b.a : undefined);
@@ -116,13 +119,16 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
       ligarOleo(s,ctx,e,antes);
     }
     else s.residuos = s.residuos.filter(resto => resto.id !== antes.id);
-    if (!b.ressoou) reagiuDaVia(s,ctx,e,out);
+    if (primeira && b.combo) registrarReacao(s,ctx,e,b.combo,out);
+    else if (!b.ressoou) reagiuDaVia(s,ctx,e,out);
   }
   if (r.combo === 'chuva_de_piche') r.raio = 3;
   if (par(r,'oleo','resina')) r.endureceEm ??= s.tick+ticksDe(800);
   if (par(r,'resina','eter')) {
     const host = proximos(s,ctx,e,b,1.6)[0];
-    if (host) r.presa = antes?.presa ?? host.id;
+    const presa = antes?.presa ?? host?.id;
+    if (presa) r.presa = presa;
+    if (antes?.detritos) r.detritos = antes.detritos;
     if (r.combo === 'massa_compacta') r.corpos = proximos(s,ctx,e,b,r.raio).slice(0,6).map(o=>o.id);
   }
   if (contem(r,'eter')) capturar(s,ctx,e,r,b);
@@ -146,20 +152,37 @@ export function atingirCampo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade,
   }
 }
 function atrair(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo) {
+  // Guardar o ID enquanto o desvio continuar impede que o mesmo tiro reinicie
+  // o rastro depois de os 33 ticks da animação passarem.
+  let desviados: number[] | undefined;
+  function acompanhar(p: Celula & {id:number}, tipo: 'bomba' | 'tiro') {
+    if ((desviados?.length ?? 0) >= MAX_CAPTURAS_VISUAIS) return;
+    const chave = p.id * 2 + (tipo === 'tiro' ? 1 : 0);
+    (desviados ??= []).push(chave);
+    if (!r.desviosVisuais?.includes(chave)) registrarCaptura(r,p,s.tick,tipo,p.id);
+  }
   for (const b of s.bombas ?? []) {
-    if (b.polo !== undefined || b.combo === 'orbita_de_prata' && b.ressoou) continue;
+    if (b.polo !== undefined || b.combo === 'orbita_de_prata' && b.ressoou || (b.controleAte ?? 0) > s.tick) continue;
     if (b.donoId !== e.id || !livre(b) || distancia(b,r)>r.raio || !tiroLivre(s,ctx,ponto(b),r)) continue;
-    const d = Math.max(1,distancia(b,r));
-    b.vx = (r.x-b.x)*0.22/d; b.vy = (r.y-b.y)*0.22/d; b.chegada = s.tick+5; b.manipulada=true;
+    // Uma carga na borda conserva o prazo de chegada. Renovar o prazo a cada
+    // pulso mantinha a Resina eternamente a caminho do centro.
+    const passos = Math.max(1,Math.ceil(distancia(b,r)/0.22));
+    if (b.x !== r.x || b.y !== r.y) acompanhar(b,'bomba');
+    b.vx = (r.x-b.x)/passos; b.vy = (r.y-b.y)/passos;
+    b.chegada = Math.min(b.chegada,s.tick+passos);
+    b.manipulada=true;
   }
   for (const p of s.projeteis) {
     if (p.donoId === e.id || !podeFerir(e,{id:p.donoId,equipe:p.equipeDono},ctx.modo)) continue;
     const d = distancia(p,r);
     if (d<0.5 || d>r.raio) continue;
     const orbita = caminhoFormula(e,idFormula('eter'),4) && d < 2;
+    acompanhar(p,'tiro');
     p.dirX = (orbita ? r.y-p.y : r.x-p.x)/d;
     p.dirY = (orbita ? p.x-r.x : r.y-p.y)/d;
   }
+  if (desviados) r.desviosVisuais = desviados;
+  else delete r.desviosVisuais;
 }
 function fim(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: Residuo, out: EventoSimulacao[]) {
   if (!contem(r,'eter')) return;
@@ -199,6 +222,7 @@ export function processarCampos(s: EstadoJogo, ctx: ContextoSimulacao, out: Even
     const e = buscarEntidade(s,r.donoId);
     if (!e || !vivo(e)) { r.ateTick=s.tick; continue; }
     if (r.ateTick <= s.tick) { fim(s,ctx,e,r,out); continue; }
+    expirarCapturas(r,s.tick);
     if (r.presa) {
       const hospedeiro = buscarEntidade(s,r.presa);
       if (hospedeiro && vivo(hospedeiro)) {
