@@ -4391,3 +4391,13 @@ button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b
   .status-jogador { gap:3px; }
   .sono-hud { max-width: 6rem; font-size:10px; }
 }
+
+/* Retorta: o recurso da classe e a ação que ocupa o lugar do movimento. */
+.barra.classe[data-tipo='pressao'] { height:15px; position:relative; overflow:visible; outline:1px solid #ba9861; }
+.barra.classe[data-tipo='pressao'] .preenchimento { background:linear-gradient(90deg,#176963,#298878,#aa6524); }
+.barra.classe[data-tipo='pressao'][data-cheia='true'] .preenchimento { background:#bd4320; box-shadow:0 0 7px #ff7036; }
+.barra.classe[data-tipo='pressao']::after { content:attr(data-valor); position:absolute; inset:0; text-align:center; color:#fff9db; font: bold 11px/15px system-ui; text-shadow: 0 1px 2px #000; }
+.movimento-classe[data-retorta='Beber'] { --cor-movimento:#6cfccc !important; box-shadow:0 0 9px #42c89d; }
+.movimento-classe[data-retorta='Detonar'] { --cor-movimento:#ff9b61 !important; box-shadow:0 0 9px #ef733c; }
+.movimento-classe[data-retorta='Detonar'] .resta { display:block; color:#fff4cc; }
+.botao-habilidade[data-modo='hab_telecinese_puxao'], .botao-habilidade[data-modo='hab_onda_de_repulsao'] { box-shadow:0 0 7px #56d2e9; }

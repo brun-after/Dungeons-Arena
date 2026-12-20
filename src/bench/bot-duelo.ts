@@ -5,7 +5,7 @@
 // (tools/balanceamento) e pelas cenas de benchmark (?bench=). Puro: devolve comandos.
 
 import { resistenciaPct } from '../combat/elementos';
-import { alcanceDe, recargaRestante } from '../combat/acao';
+import { alcanceDe, custoDaHabilidade, recargaRestante } from '../combat/acao';
 import { celulasDaForma } from '../combat/formas';
 import { celulaOcupada, chebyshev } from '../combat/geometria';
 import { habilidadeDoAtor } from '../combat/perfil';
@@ -15,8 +15,9 @@ import { buscarEntidade, type EstadoJogo } from '../core/estado';
 import { vivo, type Entidade } from '../entities/entidade';
 import { podeFerir } from '../modos/relacao';
 import { dizimoErgue, invocacaoParaDrenar, podeErguerNoDizimo } from '../combat/necromancia';
-import { circuloDaSkill } from '../combat/circulos/nucleo';
-import { dentroDoCirculo } from '../combat/circulos/tipos';
+import { cabemBombas } from '../combat/alquimista/bombas';
+import { equipadas } from '../combat/alquimista/comandos';
+import { alquimista, formulaDe, idFormula } from '../combat/alquimista/tipos';
 import { ticksDe } from '../core/tempo';
 
 /** Quanto tempo o bot espera antes de reavaliar o caminho (para não mandar `irPara` a cada tick). */
@@ -25,10 +26,6 @@ const REAVALIAR_CAMINHO_TICKS = 15;
 const DISTANCIA_DE_KITE = 2;
 /** Abaixo desta fração da vida, o bot toma uma poção (quando tem). */
 const VIDA_PARA_POCAO = 0.35;
-/** 06/12/2026 (D-215): o Alquimista libera o círculo com esta fração da carga e o alvo dentro dele. */
-const CARGA_PARA_LIBERAR = 0.35;
-/** ...ou quando falta isto para o círculo apagar sozinho (com o alvo dentro). */
-const LIBERAR_ANTES_DE_APAGAR_MS = 1500;
 /**
  * Marco 61 (12/12/2026, D-223): quanto o Druida do bot fica numa forma antes de sair dela (a recarga começa ao sair, e
  * voltar dá o golpe de entrada de novo). Entra e monta a quimera como qualquer skill pronta; vestida, só sai depois disso.
@@ -59,6 +56,7 @@ function fugaDaArea(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade): D
 
 export class BotDeDuelo {
   private ultimoCaminho = -Infinity;
+  private ultimoToque = -Infinity;
 
   constructor(
     readonly id: string,
@@ -111,22 +109,13 @@ export class BotDeDuelo {
     }
     // Habilidades: a primeira pronta da barra que alcança (só quando não está no meio de outra que não seja o básico).
     if (this.usaHabilidades && (!eu.acao || eu.acao.habilidadeId === eu.ataqueBasico)) {
-      for (const id of this.ordemDaBarra(estado, ctx, eu, alvo)) {
+      const retorta = alquimista(eu);
+      const comando = retorta ? this.formula(estado,ctx,eu,alvo,distancia) : null;
+      if (comando) cmds.push(comando);
+      for (const id of comando ? [] : this.ordemDaBarra(estado, ctx, eu, alvo)) {
+        if (retorta && formulaDe(id)) continue;
         const h = habilidadeDoAtor(ctx, eu, id);
         if (!h || h.passiva || recargaRestante(estado, eu.id, h.id) > 0 || eu.mana < h.custoRecurso) continue;
-        // Marco 22 (D-090): os rituais do Necromante. O Comando vai quando há mortos perto e um hostil no alcance
-        // deles; o Dízimo ergue um morto quando não há nenhum ao alcance, e drena para curar com a vida pela metade.
-        // 06/12/2026 (D-215): o círculo do Alquimista no chão é alimentado pelos golpes que passam por ele; o segundo
-        // aperto libera, então o bot espera a carga (ou o fim do círculo) com o alvo dentro, como faz quem joga.
-        if (h.circulo) {
-          const c = circuloDaSkill(estado, eu.id, h.id);
-          if (c) {
-            const pronto = c.carga >= c.cargaMax * CARGA_PARA_LIBERAR || c.ateTick - estado.tick <= ticksDe(LIBERAR_ANTES_DE_APAGAR_MS);
-            if (!pronto || !dentroDoCirculo(c, celulaOcupada(alvo))) continue;
-            cmds.push({ t: 'usarHabilidade', id: h.id, alvo: celulaOcupada(alvo) });
-            break;
-          }
-        }
         // As formas do Druida: a vestida só sai depois de um tempo nela (apertar de novo tira o animal).
         const animal = ctx.conteudo.druida.porSkill.get(h.id);
         if (animal && (eu.formaCorpo === animal || eu.formaDoador === animal)) {
@@ -134,6 +123,7 @@ export class BotDeDuelo {
           cmds.push({ t: 'usarHabilidade', id: h.id, alvo: alvo.id });
           break;
         }
+        // O Comando exige mortos perto. O Dízimo ergue um morto ou drena para curar.
         const ritual = this.ritual(estado, ctx, eu, h.efeitos.map((ef) => ef.tipo), distancia);
         if (ritual !== null) {
           if (!ritual) continue;
@@ -161,6 +151,34 @@ export class BotDeDuelo {
       cmds.push({ t: 'mover', dir: 'parado' });
     }
     return cmds;
+  }
+
+  /** Um toque de cada vez pelo protocolo do jogador. Só combina diante de um grupo e se
+   * puder pagar as duas fórmulas. O ataque básico e as comuns continuam com a regra geral. */
+  private formula(estado: EstadoJogo, ctx: ContextoSimulacao, eu: Entidade, alvo: Entidade, distancia: number): Comando | null {
+    if (estado.tick - this.ultimoToque < ticksDe(100)) return null;
+    const bombas = estado.bombas?.filter(b=>b.donoId===eu.id && !b.detonar) ?? [];
+    const preparo = eu.retorta?.preparo;
+    if (!preparo && bombas.some(b=>b.presa===alvo.id || (b.fixada && chebyshev(b,alvo)<=1))) {
+      this.ultimoToque=estado.tick;
+      return { t:'movimentoClasse',botao:2 };
+    }
+    if (!cabemBombas(estado,ctx,eu) || (eu.retorta?.rupturaAte ?? 0)>estado.tick) return null;
+    const prontas = equipadas(eu).flatMap(id=>{
+      if (!id || !formulaDe(id) || !eu.habilidades.includes(id) || recargaRestante(estado,eu.id,id)>0) return [];
+      const h = habilidadeDoAtor(ctx,eu,id,estado.tick);
+      if (!h || distancia>alcanceDe(ctx,eu,h,estado.tick) || resistenciaPct(ctx,alvo,h.elemento)>=100) return [];
+      const custo = custoDaHabilidade(ctx,eu,h).custoMana;
+      return custo<=eu.mana ? [{id,custo}] : [];
+    });
+    const primeira = preparo ? prontas.find(h=>h.id===idFormula(preparo.a)) : prontas[0];
+    if (!primeira) return null;
+    const outra = prontas.find(h=>h!==primeira && primeira.custo+h.custo<=eu.mana);
+    if (preparo?.b && !outra) return null;
+    const combinar = preparo && !preparo.b && outra && estado.entidades.some(e=>
+      e!==alvo && vivo(e) && podeFerir(eu,e,ctx.modo) && chebyshev(e,alvo)<=2);
+    this.ultimoToque=estado.tick;
+    return { t:'usarHabilidade',id:combinar ? outra.id : primeira.id,alvo:celulaOcupada(alvo) };
   }
 
   /**

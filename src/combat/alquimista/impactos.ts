@@ -1,0 +1,114 @@
+import type { Celula } from '../../core/comandos';
+import type { ContextoSimulacao } from '../../core/contexto';
+import { novoId, type EstadoJogo } from '../../core/estado';
+import type { EventoSimulacao } from '../../core/eventos-simulacao';
+import { vivo, type Entidade } from '../../entities/entidade';
+import { vizinhosDe } from '../../entities/vizinhanca';
+import { podeFerir } from '../../modos/relacao';
+import { efeitosDeSintonia } from '../../progression/sintonia';
+import { fonteDaHabilidade } from '../acao';
+import { aplicarEfeito } from '../efeitos';
+import { empurrar, puxar } from '../efeitos-instantaneos';
+import { aplicarImpacto } from '../golpe';
+import { tiroLivre } from '../linha-de-tiro';
+import { habilidadeDoAtor } from '../perfil';
+import { quebrarEm } from '../quebraveis';
+import { construirEfeito } from '../registro-efeitos';
+import { caminhoFormula } from './oficio';
+import { contem, idFormula, par, type Bomba, type Formula, type Preparo } from './tipos';
+
+export const ponto = (p: Celula): Celula => ({ x: Math.round(p.x), y: Math.round(p.y) });
+export const distancia = (a: Celula, b: Celula) => Math.hypot(a.x - b.x, a.y - b.y);
+export function proximos(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, raio: number) {
+  const local = ponto(c);
+  return vizinhosDe(s, local.x, local.y, Math.ceil(raio + 1))
+    .filter(o => o !== e && vivo(o) && podeFerir(e, o, ctx.modo) && distancia(o, c) <= raio && tiroLivre(s, ctx, local, o))
+    .sort((a, b) => distancia(a, c) - distancia(b, c) || (a.id < b.id ? -1 : 1));
+}
+export function aquecido(s: EstadoJogo, o: Entidade) {
+  return o.efeitos.some(ef => ef.tipo === 'queimando' && ef.ateTick > s.tick);
+}
+export function presa(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, ignorar?: string) {
+  const lista = proximos(s, ctx, e, c, 8).filter(x => x.id !== ignorar);
+  const escolha = caminhoFormula(e, idFormula('enxofre'), 3);
+  if (escolha === 'a') {
+    const calor = (o: Entidade) => o.efeitos.reduce((n, f) =>
+      f.tipo === 'queimando' && f.ateTick > s.tick ? n + Math.max(1, f.valor) * Math.max(1, f.acumulos) : n, 0);
+    lista.sort((a, b) => calor(b) - calor(a));
+  }
+  return (escolha === 'b' && (lista.find(x => x.id === e.alvoSelecionado) || lista.find(x => x.efeitos.some(ef => ef.tipo === 'marcado' && ef.ateTick > s.tick))))
+    || lista.find(x => aquecido(s, x)) || lista[0];
+}
+export function deslocar(s: EstadoJogo, ctx: ContextoSimulacao, o: Entidade, centro: Celula, quantas: number) {
+  if (o.arquetipo === 'boss' || !vivo(o) || o.efeitos.some(f => f.ateTick > s.tick && (f.tipo === 'imune_dano' || f.tipo === 'firme'))) return false;
+  return (quantas < 0 ? puxar : empurrar)(s, ctx, o, ponto(centro), Math.abs(quantas));
+}
+
+/** Uma colisão usa a mesma rolagem, defesas, runa, XP e autoria dos demais golpes. */
+export function ferir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, mult: number, out: EventoSimulacao[], b?: Bomba, i = 0, id?: number) {
+  if (!vivo(o) || !podeFerir(e, o, ctx.modo)) return;
+  const h = habilidadeDoAtor(ctx, e, idFormula(a), s.tick);
+  if (!h) return;
+  const base = b?.fonte ?? fonteDaHabilidade(e, ctx, s.tick, h);
+  const hab = { ...h, formulaDano: h.formulaDano ?? '1d6', formulaCura: null, efeitos: [], tags: [...h.tags, 'reacao_retorta'] };
+  aplicarImpacto(s, ctx, o, { acaoId: id ?? b?.id ?? novoId(s), fonte: { ...base, multDano: base.multDano * mult }, hab, indice: i,
+    secundario: !!i, mira: ponto(b ?? o) }, out);
+}
+export function propriedade(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, p: Preparo, centro: Celula, out: EventoSimulacao[]) {
+  if (!vivo(o)) return;
+  const origem = { id: e.id, ...ponto(centro) };
+  if (contem(p, 'resina')) {
+    const cola = caminhoFormula(e, idFormula('resina'), 3) === 'a' && !o.rumoX && !o.rumoY && !o.caminho.length || par(p, 'resina', 'oleo');
+    aplicarEfeito(s, ctx, o, construirEfeito(cola ? 'sem_movimento' : 'resfriado', { duracaoMs: cola ? 750 : 2200, pct: 45 }), origem, null, out);
+  }
+  if (contem(p, 'fulminato') && (contem(p, 'resina') || contem(p, 'oleo'))) aplicarEfeito(s, ctx, o, construirEfeito('queimando', { duracaoMs: 2600, valor: 3 }), origem, null, out);
+  const direcional = contem(p, 'fulminato') && caminhoFormula(e, idFormula('fulminato'), 3) === 'a';
+  const de = direcional || distancia(centro, o) < 0.7 ? e : centro;
+  if (par(p,'resina','oleo')) return;
+  if (contem(p, 'oleo') || contem(p, 'mercurio')) {
+    const bateu = !deslocar(s, ctx, o, de, contem(p, 'oleo') ? 3 : 2);
+    if (bateu && contem(p, 'mercurio')) ferir(s, ctx, e, o, 'mercurio', 0.35, out);
+  } else if (contem(p, 'fulminato') && !contem(p, 'eter')) deslocar(s, ctx, o, de, 1);
+}
+
+export function aplicarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, o: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
+  const uso = { a, ...(b && { b }) };
+  const foco = ponto(o);
+  const vizinhos = proximos(s, ctx, e, foco, contem(uso, 'eter') ? 4 : 2.5).slice(0, 6);
+  for (const [i, alvo] of vizinhos.entries()) {
+    if (contem(uso, 'eter')) deslocar(s, ctx, alvo, foco, -2);
+    if (alvo !== o && (contem(uso, 'fulminato') || contem(uso, 'cristal') || contem(uso, 'mercurio'))) ferir(s, ctx, e, alvo, a, 0.34, out, undefined, i + 1);
+    if (contem(uso, 'resina') && alvo !== o) deslocar(s, ctx, alvo, foco, -1);
+    if (alvo === o || contem(uso, 'resina')) propriedade(s, ctx, e, alvo, uso, foco, out);
+  }
+  if (contem(uso, 'enxofre')) {
+    const outro = presa(s, ctx, e, foco, o.id);
+    if (outro) ferir(s, ctx, e, outro, 'enxofre', 0.4, out);
+  }
+}
+export function explosao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, c: Celula, p: Preparo, r: number, mult: number, out: EventoSimulacao[], b?: Bomba) {
+  const local = ponto(c);
+  const id = b?.id ?? novoId(s);
+  const sintonia = b ? efeitosDeSintonia(ctx, e, 'circuloAplica', s.tick) : [];
+  for (const [i, o] of proximos(s, ctx, e, c, r).entries()) {
+    if (b?.fila !== undefined) {
+      const visitados = b.alvos ??= [];
+      if (visitados.includes(o.id)) continue;
+      visitados.push(o.id);
+    }
+    ferir(s, ctx, e, o, p.a, mult, out, b, i, id);
+    propriedade(s, ctx, e, o, par(p,'resina','oleo') ? {a:'oleo'} : p, c, out);
+    for (const ef of sintonia) if (ef.efeito && vivo(o)) {
+      aplicarEfeito(s, ctx, o, ef.efeito, { id: e.id, ...local, habilidadeId: idFormula(p.a) }, null, out);
+    }
+  }
+  if (contem(p, 'fulminato')) {
+    const raio = Math.min(3, Math.ceil(r));
+    const celulas: Celula[] = [];
+    for (let x = -raio; x <= raio; x++) for (let y = -raio; y <= raio; y++) {
+      const alvo = { x: local.x + x, y: local.y + y };
+      if (Math.hypot(x, y) <= r && tiroLivre(s, ctx, local, alvo)) celulas.push(alvo);
+    }
+    quebrarEm(s, ctx, celulas, e, out, 'fogo');
+  }
+}

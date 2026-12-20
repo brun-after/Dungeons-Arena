@@ -1,3 +1,4 @@
+import { explosao } from './alquimista/impactos';
 // Marco 40 (13/11/2026, D-164): o movimento da classe. Cada classe tem três mecânicas (data/movimentos.json), uma
 // ativa por vez: o Shift usa a ativa e o G troca entre as liberadas (todas desde o nível 1, D-167). Sem dano direto.
 // A primeira de cada classe é a de longa distância: o Voo Arcano do Mago, a Tirolesa do Arqueiro, o Salto de Guerra
@@ -138,6 +139,10 @@ export function fimDoSalto(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entida
   }
   const ponta = m?.ponta;
   terminar(estado, ctx, e, saida);
+  if (m?.id === 'vestir_filo') {
+    explosao(estado,ctx,e,e,{a:'fulminato'},2,0.65,saida);
+    return;
+  }
   const s = ctx.balance.movimentoClasse.salto;
   const raio = s.raio;
   for (const o of estado.entidades) {

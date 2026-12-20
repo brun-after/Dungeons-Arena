@@ -321,8 +321,8 @@
         "circulo_natureza"
       ],
       "iniciais": [
-        "circulo_refracao",
-        "circulo_petrificacao"
+        "circulo_petrificacao",
+        "circulo_refracao"
       ],
       "geralInicial": "chuva_veneno",
       "saidas": []

@@ -1,0 +1,55 @@
+# Alquimista bombardeiro
+
+O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de classe dão acesso a mais cinco fórmulas. A barra mantém dois espaços de classe e quatro de habilidades comuns.
+
+## Comandos
+
+| Entrada padrão | Resultado |
+|---|---|
+| 1 ou 2 | Prepara uma fórmula sem custo. |
+| 1 → 1 ou 2 → 2 | Arremessa a fórmula pura. |
+| 1 → 2 ou 2 → 1 | Mistura as duas. Qualquer uma das duas teclas confirma o arremesso. |
+| V durante o preparo | Bebe a substância. Sem preparo, desliza. |
+| Selecionar um aliado e arremessar | Reveste os ataques desse aliado. Atravessar a trajetória de outro arremesso não transfere a bomba. |
+| 1 em recarga | Atrai bombas próprias soltas. |
+| 2 em recarga | Repele bombas próprias soltas. |
+| X | Detona as bombas já existentes. Um segundo comando alcança os cacos recém-criados. Sem bombas, executa Salto explosivo. |
+| Shift | Cancela o preparo. A Propulsão bem-sucedida alivia 36 pontos de pressão. |
+
+As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. Um revestimento normal dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+
+## Como testar o par inicial
+
+1. Misture Resina e Éter e arremesse contra uma criatura. O Núcleo Gravitacional acompanha a vítima e atrai os inimigos e a matéria ao redor.
+2. Em outra luta, arremesse Éter puro e depois Resina pura sobre o grupo reunido. A Massa Compacta mantém o grupo unido. Misturar dentro da Manopla e reagir com o terreno são jogadas diferentes.
+3. Use a ultimate do par. O buraco negro tem espaço próprio. Pode capturar até oito criaturas, oito destroços, seis projéteis e quatro bombas. Cada um dos seis pares com Éter produz um desfecho diferente.
+
+As cinco vias e dez duplas estão no [guia de técnicas](TECNICAS-DE-SUBCLASSE.md). As sequências entre fórmulas e com habilidades comuns estão em [Escolhas de combate](ESCOLHAS-DE-COMBATE.md).
+
+## Custos e pressão
+
+| Fórmula | Dado base | Mana base | Recarga base |
+|---|---|---|---|
+| Resina Viva | 1d6 | 3 | 7,2 s |
+| Éter Abissal | 1d6 | 4 | 7,8 s |
+| Fulminato | 1d8 | 4 | 6,2 s |
+| Cristal de Cisão | 1d6 | 5 | 7,8 s |
+| Óleo Glacial | 1d6 | 3 | 5,6 s |
+| Mercúrio Elástico | 1d8 | 4 | 6,9 s |
+| Enxofre Faminto | 1d6 | 4 | 7,2 s |
+
+O uso puro aquece a Retorta em 18 pontos. A mistura consome as duas recargas, soma os custos e gera 30 pontos. A partir de 31, a conjuração de fórmulas fica 20% mais curta. A partir de 61, a potência dos frascos cresce 12%. A partir de 86, o bônus passa para 25%. Ao atingir 100, a Retorta descarrega ao redor do personagem e bloqueia novos preparos por 1,5 s. As Retortas de Compressão, Fermentação, Destilação, Contenção e Multiplicação modificam o ciclo.
+
+## Limites e persistência
+
+- Cada dono pode manter quatro bombas principais, seis com Multiplicação, e oito fragmentos de uma única geração. O teto de ricochetes é quatro por frasco e dois por caco.
+- Até três campos mistos e quatro gotas por dono. A ultimate tem sua própria vaga. As cadeias alcançam até três etapas e doze detonações secundárias. A fila processa até quatro detonações por dono e 32 por passo.
+- Outras classes recebem Reação em Cadeia ao equipar a Manopla. O limite é de quatro cargas emprestadas por portador, uma por alvo.
+- Os identificadores anteriores permanecem nos livros, fórmulas, pares de ultimate e vias. A ordem da barra permanece. Uma escolha de evolução incompatível volta a ficar pendente a partir daquele marco. O nível do personagem libera os ranks novamente ao escolher o novo caminho, sem exigir outro livro.
+- O preparo, as mutações, a pressão e os objetos em combate fazem parte do estado da partida. O cliente recebe bombas, campos e ultimates por atualização incremental.
+
+## Validação reproduzível
+
+- `npx vitest run --maxWorkers=1 alquimista retorta-viva` verifica controles, combinações, classes, empréstimo, limites e visuais.
+- `npx tsx tools/balanceamento/alquimista.ts` mede os confrontos do Alquimista com as sementes e metas do simulador do projeto.
+- `npm run balancear:vias -- --smoke alquimista` exercita 25 perfis ordenados em três cenários no nível 80. O relatório completo de vias e as metas gerais continuam no CI.

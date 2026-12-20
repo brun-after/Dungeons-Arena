@@ -1,4 +1,6 @@
 import { moldarTerra } from './relevo-temporario';
+import { interagirComBomba } from './alquimista/bombas';
+import { conduzirPavio, guiarPeloEnxofre, prepararTiroAlquimico } from './alquimista/oficio-comum';
 import { muralhaEm } from './tatica';
 import { marcarTrajeto } from '../entities/criaturas/trilhas';
 // Projéteis (§2.7, etapa 4): ação pendente da simulação. Seguem em linha reta a partir do
@@ -97,6 +99,7 @@ export function lancarProjetil(
       atingidos: [],
     };
     prepararVariacao(p, hab, mira, graus, esperaAte);
+    if (ator.retorta) prepararTiroAlquimico(estado, ator, p, mira);
     estado.projeteis.push(p);
     criados.push(p);
     saida.push({ t: 'projetilLancado', tick: estado.tick, projetilId: p.id, acaoId, donoId: ator.id, habilidadeId: hab.id, chave: hab.chave });
@@ -170,7 +173,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
       restantes.push(p);
       continue;
     }
-    if (p.perseguirId) conduzirAgulha(estado, p, dtMs);
+    if (p.faroAlquimico) guiarPeloEnxofre(estado, ctx, p, dtMs);
+    else if (p.perseguirId) conduzirAgulha(estado, p, dtMs);
     if (p.perm) fim = 'expirou';
     if (p.var?.fase === 'orbita' && orbitar(estado, ctx, p, hab, saida) === 'fim') fim = 'expirou';
     let ultimoPasso = 0;
@@ -205,6 +209,8 @@ export function moverProjeteis(estado: EstadoJogo, ctx: ContextoSimulacao, saida
         fim = 'acertou';
         break;
       }
+      if (estado.bombas?.length && !p.chegada) interagirComBomba(estado, ctx, p);
+      if (p.pavioLiquido && !noAr) conduzirPavio(estado, ctx, p, saida);
       if (!noAr) marcarTrajeto(estado, ctx, p, cx, cy);
       // Marco 27 (D-126): o tiro parabólico passa por cima de quem está no caminho.
       // D-194: a espiral e o corpo grande tocam quem está perto da linha.

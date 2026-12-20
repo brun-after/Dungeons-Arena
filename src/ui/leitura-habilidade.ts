@@ -1,4 +1,7 @@
 import { TATICAS } from '../combat/taticas-comuns';
+import { formulaDe, type Formula } from '../combat/alquimista/tipos';
+import { receita } from './formulas-alquimicas';
+import { teclaDaAcao } from './nome-tecla';
 import { tempoDePreparo } from '../combat/preparo';
 import { perfilPara } from '../combat/perfil';
 import { custoDaHabilidade } from '../combat/acao';
@@ -17,7 +20,36 @@ export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilida
     rankMax: ctx.balance.habilidades.rankMax,
     perfilDanoPct: perfilPara(ctx, j, h).danoPct,
   });
+  const f = formulaDe(h.id);
+  if (f) linhas.push(...usosDoFrasco(f, j));
   if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
+  return linhas;
+}
+
+function usosDoFrasco(a: Formula, j: Entidade): string[] {
+  const barra = (j.bolsa?.barra ?? j.habilidades).slice(0, 2).map(id => id && formulaDe(id));
+  const posicao = barra.indexOf(a);
+  const b = posicao >= 0 ? barra[1 - posicao] : undefined;
+  const r = receita({ a });
+  const tecla = (nome: string, atalho: Parameters<typeof teclaDaAcao>[0]) => {
+    const t = teclaDaAcao(atalho);
+    return t ? nome + ' (' + t + ')' : nome;
+  };
+  const linhas = [
+    'Repita a fórmula para arremessar. ' + r.jogar,
+    tecla('Beber', 'movimento2') + ' · ' + r.beber,
+    'Arremessar em aliado · ' + r.aliado,
+  ];
+  if (b && a !== b) {
+    const mistura = receita({ a, b });
+    const outra = receita({ a: b });
+    linhas.push('Misture com ' + outra.nome + ' e confirme com qualquer uma das duas.',
+      mistura.nome + ' · ' + mistura.jogar, 'Beber a mistura · ' + mistura.beber, 'Mistura em aliado · ' + mistura.aliado);
+  }
+  linhas.push(tecla('Propulsão', 'movimento1') + ' cancela o preparo. ' + tecla('Salto explosivo', 'movimento3') + ' detona as bombas ativas.');
+  if (posicao >= 0) linhas.push('Durante a recarga, ' + (posicao === 0
+    ? tecla('a primeira fórmula', 'habilidade1') + ' atrai bombas soltas.'
+    : tecla('a segunda fórmula', 'habilidade2') + ' repele bombas soltas.'));
   return linhas;
 }
 
@@ -52,9 +84,10 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
   const recursos = [custo.custoMana ? String(custo.custoMana) + ' de mana' : '', custo.custoVida ? String(custo.custoVida) + ' de vida' : ''].filter(Boolean);
   const rotulo = h.formulaCura ? 'Recupera vida' : h.formulaDano ? 'Causa dano' + (h.elemento ? ' de ' + nomeDoElemento(h.elemento).toLocaleLowerCase('pt-BR') : '') : '';
   const forma = linhaDaForma(h);
+  const f = formulaDe(h.id);
   if (nivel === 0) {
     const efeito = h.efeitos.find(e => e.tipo !== 'efeito_atrasado');
-    const resumo = TATICAS.get(h.id)?.uso ?? ([rotulo, efeito ? descreverEfeito(efeito) : forma].filter(Boolean).join(' · '));
+    const resumo = f ? receita({ a: f }).jogar : TATICAS.get(h.id)?.uso ?? ([rotulo, efeito ? descreverEfeito(efeito) : forma].filter(Boolean).join(' · '));
     pai.append(elemento('p','frase-skill',resumo));
   }
   if (nivel <= 1) pai.append(elemento('p','custo-skill', (recursos.join(' + ') || 'Sem custo') + ' · ' + (h.recargaMs ? segundos(h.recargaMs) + ' s de recarga' : 'Sem recarga')));
@@ -63,6 +96,7 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
     const linhas = elemento('div','');
     const preparo = tempoDePreparo(ctx, j, h);
     linhas.append(elemento('strong','',forma), elemento('p','',preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
+    if (f) for (const uso of usosDoFrasco(f, j)) linhas.append(elemento('p', '', uso));
     for (const e of h.efeitos) linhas.append(elemento('p','',descreverEfeito(e)));
     area.append(linhas);
     pai.append(area);

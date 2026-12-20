@@ -1,3 +1,5 @@
+import { clonarUltimateAlquimica, type UltimateAlquimica } from '../combat/alquimista/ultimates-tipos';
+import type { Bomba, Residuo } from '../combat/alquimista/tipos';
 import type { PulsoAlquimico } from '../combat/fusao/pulsar';
 import type { CampoTatico } from '../combat/estado-tatico';
 import type { EstadoVariacao } from '../combat/projeteis-variacoes';
@@ -21,6 +23,8 @@ export { criarEntidade, clonarEntidade, type Entidade } from '../entities/entida
 
 /** Projétil em voo (§2.7, etapa 4). Continua mesmo se o lançador morrer ou for atordoado. */
 export interface Projetil {
+  faroAlquimico?: string;
+  pavioLiquido?: boolean;
   elementoCenario?: Elemento;
   /** Uma faísca do Tiçãozinho só reforça o primeiro aliado atravessado. */
   acendeu?: boolean;
@@ -326,6 +330,10 @@ export interface EstadoJogo {
   solos?: Solo[];
   /** Marco 60 (05/12/2026, D-215): os círculos de transmutação do Alquimista (combat/circulos/). */
   circulos?: CirculoAlquimico[];
+  bombas?: Bomba[];
+  residuos?: Residuo[];
+  ultimatesAlquimicas?: UltimateAlquimica[];
+  cargasEmprestadas?: import('../combat/emprestimos').CargaEmprestada[];
   /** 08/11/2026 (D-138): os terrenos vivos (reações dos elementos e focos do Mundo, world/terrenos-vivos.ts). */
   terrenos?: TerrenoVivo[];
   /** Marco 24: fases agendadas (ausente = nenhuma). */
@@ -413,6 +421,10 @@ export function clonarEstado(estado: EstadoJogo): EstadoJogo {
   return {
     ...(estado.fases ? { fases: estado.fases.map(x => ({ ...x, ...(x.pulso && { pulso: { ...x.pulso, fonte: { ...x.pulso.fonte } } }) })) } : {}),
     ...(estado.solos ? { solos: estado.solos.map((s) => ({ ...s })) } : {}),
+    ...(estado.bombas && { bombas: estado.bombas.map(b => ({ ...b, fonte: { ...b.fonte }, ...(b.alvos && { alvos: [...b.alvos] }), ...(b.oficio && { oficio: { ...b.oficio, atingidos: [...b.oficio.atingidos] } }) })) }),
+    ...(estado.residuos && { residuos: estado.residuos.map(r => ({ ...r, ...(r.corpos && { corpos: [...r.corpos] }) })) }),
+    ...(estado.ultimatesAlquimicas && { ultimatesAlquimicas: estado.ultimatesAlquimicas.map(clonarUltimateAlquimica) }),
+    ...(estado.cargasEmprestadas && { cargasEmprestadas: estado.cargasEmprestadas.map(c => ({ ...c })) }),
     ...(estado.circulos ? { circulos: estado.circulos.map(clonarCirculo) } : {}),
     ...(estado.terrenos ? { terrenos: estado.terrenos.map((t) => ({ ...t })) } : {}),
     ...(estado.telecineses && { telecineses: estado.telecineses.map(t => ({

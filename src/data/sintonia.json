@@ -68,15 +68,15 @@
       "psiquico": "A entrada de cada forma também silencia por 0,5 s."
     },
     "alquimista": {
-      "tecnica": "Os golpes alimentam os círculos 25% a mais.",
-      "arcana": "Os círculos ficam 3 s a mais no chão.",
-      "suporte": "Liberar cura os aliados de dentro do círculo em 4% da vida.",
-      "fogo": "As respostas dos círculos queimam.",
-      "veneno": "As respostas dos círculos envenenam.",
-      "terra": "As respostas dos círculos deixam lento.",
-      "sombra": "As respostas dos círculos deixam o hostil exposto.",
-      "sagrado": "Liberar dá a você e aos aliados de dentro um escudo de 5% da vida.",
-      "psiquico": "As respostas dos círculos silenciam por 0,5 s."
+      "tecnica": "O ataque básico impulsiona as bombas com 25% mais força.",
+      "arcana": "O pavio das bombas dura mais 3 s.",
+      "suporte": "Detonar um frasco cura você e os aliados na explosão em 4% da vida.",
+      "fogo": "As explosões das bombas queimam.",
+      "veneno": "As explosões das bombas envenenam.",
+      "terra": "As explosões das bombas deixam os inimigos lentos.",
+      "sombra": "As explosões das bombas deixam os inimigos expostos.",
+      "sagrado": "Detonar um frasco dá a você e aos aliados na explosão um escudo de 5% da vida.",
+      "psiquico": "As explosões das bombas silenciam por 0,5 s."
     }
   },
   "vertentes": [
@@ -238,7 +238,7 @@
         "arcana",
         "fogo"
       ],
-      "texto": "Os círculos ficam 6 s a mais no chão, e cada resposta queima."
+      "texto": "O pavio das bombas dura mais 6 s e as explosões queimam."
     },
     {
       "id": "mestre_do_sal",
@@ -248,7 +248,7 @@
         "suporte",
         "sagrado"
       ],
-      "texto": "Liberar cura os aliados de dentro em 8% da vida e dá a eles um escudo de 8%."
+      "texto": "Detonar um frasco cura você e os aliados na explosão em 8% da vida e concede um escudo de 8%."
     },
     {
       "id": "mercurial",
@@ -258,7 +258,7 @@
         "tecnica",
         "terra"
       ],
-      "texto": "Os golpes alimentam os círculos 50% a mais, e cada resposta enraíza por 0,4 s."
+      "texto": "O ataque básico impulsiona as bombas com 50% mais força e as explosões enraízam por 0,4 s."
     }
   ],
   "encarnacoesDuplas": [

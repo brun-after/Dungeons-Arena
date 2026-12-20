@@ -122,7 +122,7 @@ function memoria(e: Entidade, s: Especializacao, tick: number) {
   return e.recursoEstilo;
 }
 
-function carregar(u: Uso, s: Especializacao, alvo?: Entidade) {
+export function carregar(u: Uso, s: Especializacao, alvo?: Entidade) {
   const tick = u.estado.tick;
   const r = memoria(u.e, s, tick);
   if (tick < r.proximo || r.acao === u.acaoId) return;
@@ -130,6 +130,8 @@ function carregar(u: Uso, s: Especializacao, alvo?: Entidade) {
   r.proximo = tick + ticksDe(1000);
   r.ate = tick + ticksDe(12000);
   r.cargas = s.grau >= 45 ? Math.min(s.max, r.cargas + 1) : 0;
+  // As cinco passivas da Retorta ocorrem no contato com a matéria, inclusive antes das cargas.
+  if (s.estilo.classe === 'alquimista') return;
   const impactos: Poder[] = [];
   ativar(u, s.caminho.passiva, impactos);
   if (alvo) for (const p of impactos) noImpacto(u, p, alvo, 0);
@@ -197,13 +199,6 @@ export function impactoEstilo(estado: EstadoJogo, ctx: ContextoSimulacao, e: Ent
   switch (g) {
     case 'forma': ganha = !!e.formaCorpo; break;
     case 'movimento': ganha = costas || e.direcao !== 'parado' || e.caminho.length > 0; break;
-    case 'prisma': {
-      const r = memoria(e, s, estado.tick);
-      const elemento = h.elemento ?? 'fisico';
-      ganha = !!r.skill && elemento !== r.skill;
-      r.skill = elemento;
-      break;
-    }
     case 'basico': ganha = ehBasico(e, h.id); break;
     case 'longe': ganha = distancia(e, alvo) >= 4; break;
     case 'perto': ganha = e.hp < e.hpMax / 2 && distancia(e, alvo) <= 2; break;

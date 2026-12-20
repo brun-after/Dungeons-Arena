@@ -2061,15 +2061,15 @@
       ],
       "formas": {
         "comum": {
-          "nome": "Ombreira de couro curtido",
+          "nome": "Manopla do Aprendiz",
           "genero": "f"
         },
         "epica": {
-          "nome": "Ombreira do boticário",
+          "nome": "Manopla do Boticário",
           "genero": "f"
         },
         "lendaria": {
-          "nome": "Ombreira das marés verdes",
+          "nome": "Manopla das marés verdes",
           "genero": "f",
           "texto": "O frasco tem 25% de chance de envenenar.",
           "ganchos": [
@@ -2137,15 +2137,15 @@
       ],
       "formas": {
         "comum": {
-          "nome": "Ombreira de latão",
+          "nome": "Manopla de latão",
           "genero": "f"
         },
         "epica": {
-          "nome": "Ombreira do fundidor",
+          "nome": "Manopla do fundidor",
           "genero": "f"
         },
         "lendaria": {
-          "nome": "Ombreira do eco metálico",
+          "nome": "Manopla do eco metálico",
           "genero": "f",
           "texto": "O frasco que quica tem 25% de chance de eletrizar.",
           "ganchos": [
@@ -2215,15 +2215,15 @@
       ],
       "formas": {
         "comum": {
-          "nome": "Ombreira de cobre",
+          "nome": "Manopla de cobre",
           "genero": "f"
         },
         "epica": {
-          "nome": "Ombreira do caldeireiro",
+          "nome": "Manopla do Destilador",
           "genero": "f"
         },
         "lendaria": {
-          "nome": "Ombreira das brasas gêmeas",
+          "nome": "Manopla das brasas gêmeas",
           "genero": "f",
           "texto": "Os frascos gêmeos têm 20% de chance de queimar.",
           "ganchos": [
@@ -2291,15 +2291,15 @@
       ],
       "formas": {
         "comum": {
-          "nome": "Ombreira de prata viva",
+          "nome": "Manopla de prata viva",
           "genero": "f"
         },
         "epica": {
-          "nome": "Ombreira do argentário",
+          "nome": "Manopla do Artífice",
           "genero": "f"
         },
         "lendaria": {
-          "nome": "Ombreira do metal que segue",
+          "nome": "Manopla do metal que segue",
           "genero": "f",
           "texto": "O frasco tem 25% de chance de resfriar.",
           "ganchos": [
@@ -2371,15 +2371,15 @@
       ],
       "formas": {
         "comum": {
-          "nome": "Ombreira de oricalco",
+          "nome": "Manopla de oricalco",
           "genero": "f"
         },
         "epica": {
-          "nome": "Ombreira do transmutador",
+          "nome": "Manopla do transmutador",
           "genero": "f"
         },
         "lendaria": {
-          "nome": "Ombreira do ouro filosofal",
+          "nome": "Manopla do ouro filosofal",
           "genero": "f",
           "texto": "O crítico cura 3% da vida.",
           "ganchos": [
@@ -2392,7 +2392,7 @@
           ]
         },
         "ultima": {
-          "nome": "Braço da grande obra",
+          "nome": "Mão de Hermes",
           "genero": "f",
           "texto": "O crítico cura 5% da vida e devolve 3 de mana.",
           "ganchos": [

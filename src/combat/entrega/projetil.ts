@@ -10,6 +10,7 @@ import { ticksDe } from '../../core/tempo';
 import type { Entidade } from '../../entities/entidade';
 import type { FonteDeDano } from '../dano';
 import { projeteisAtravessam } from '../efeitos';
+import { prepararTiroAlquimico } from '../alquimista/oficio-comum';
 import type { Habilidade } from '../habilidades';
 import type { RegrasEntrega } from './regras';
 import { comprimento, direcaoEm, hash01, type Rota, type TipoRota } from './rota';
@@ -169,6 +170,7 @@ export function criarProjetil(estado: EstadoJogo, ctx: ContextoSimulacao, ator: 
     ...(t.saiEmMs > 0 && { saiEm: estado.tick + ticksDe(t.saiEmMs) }),
     ...(propria && { entrega: propria }),
   };
+  if (ator.retorta) prepararTiroAlquimico(estado, ator, p, t.para);
   estado.projeteis.push(p);
   saida.push({ t: 'projetilLancado', tick: estado.tick, projetilId: p.id, acaoId, donoId: ator.id, habilidadeId: hab.id, chave: hab.chave });
   return p;

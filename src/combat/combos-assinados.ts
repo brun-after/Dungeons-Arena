@@ -20,6 +20,7 @@ import { ajustar, lerAjustes, type AjustesLeitura } from './leituras';
 import { normalizarEfeitos } from './normalizar-efeito';
 import type { EfeitoCanonico } from './registro-efeitos';
 import { runaDoAtor } from './runas';
+import { comboDeOficio } from './alquimista/oficio-comum';
 
 const ONDES = ['alvo', 'mira', 'mira_anterior'] as const;
 
@@ -79,7 +80,7 @@ export function lerAssinados(json: unknown): { assinados: Map<string, ComboAssin
 export const casaPonta = (ctx: ContextoSimulacao, ponta: string, id: string): boolean => ponta === id || (ponta.startsWith('@') && ctx.conteudo.definicoes.get(id)?.nucleo === ponta.slice(1));
 
 /** O assinado que a skill de agora fecha com a anterior (sem olhar o alvo). */
-function assinadoDe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): ComboAssinado | null {
+export function assinadoDe(estado: EstadoJogo, ctx: ContextoSimulacao, ator: Entidade, hab: Pick<Habilidade, 'id'>): ComboAssinado | null {
   const u = ator.ultimaDePapel;
   if (!u || estado.tick - u.tick > ticksDe(ctx.conteudo.combosDePapel.janelaMs)) return null;
   for (const k of ctx.conteudo.combosAssinados.values()) if (casaPonta(ctx, k.antes, u.id) && casaPonta(ctx, k.depois, hab.id)) return k;
@@ -103,6 +104,7 @@ function combosDoLancamento(estado: EstadoJogo, ctx: ContextoSimulacao, ator: En
   const u = ator.ultimaDePapel;
   if (!k || !u || (k.condicao === 'mesmo_alvo' && !(alvo && u.alvoId === alvo.id))) return comComboDePapel(estado, ctx, ator, hab, alvo, mira, saida);
   let h: Habilidade = k.ajustes ? ajustar({ ...hab }, k.ajustes) : { ...hab };
+  if (k.classe === 'alquimista') comboDeOficio(estado, ctx, ator, k.id, h, alvo, mira, saida);
   // Marco 39 (D-151): as duas pontas com a mesma runa batem `parComboPct` a mais.
   if (hab.runa && runaDoAtor(ctx, ator, k.antes, estado.tick)?.runa === hab.runa) h.multDano = h.multDano * (1 + ctx.balance.habilidades.runas.parComboPct / 100);
   h = { ...h, efeitos: [...h.efeitos] };

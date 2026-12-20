@@ -997,7 +997,7 @@
         "alvos"
       ],
       "classe": "alquimista",
-      "nome": "Prismático",
+      "nome": "Demolidor",
       "pesos": {
         "inteligencia": 0.65,
         "destreza": 0.35
@@ -1006,7 +1006,7 @@
         "area": 0.5,
         "dano": 0.3
       },
-      "texto": "Fragmentos e liberações deixam os atingidos expostos (+10% de dano recebido) por 3 s.",
+      "texto": "Golpes mágicos em área deixam os atingidos expostos (+10% de dano recebido) por 3 s.",
       "ganchos": [
         {
           "quando": "aoAcertar",
@@ -1047,7 +1047,7 @@
         "sustento"
       ],
       "classe": "alquimista",
-      "nome": "Hermético",
+      "nome": "Mutagênico",
       "pesos": {
         "sabedoria": 0.65,
         "constituicao": 0.35
@@ -1128,7 +1128,7 @@
         "perfuracao"
       ],
       "classe": "alquimista",
-      "nome": "Condensador",
+      "nome": "Destilador",
       "pesos": {
         "vontade": 0.65,
         "inteligencia": 0.35
@@ -1137,7 +1137,7 @@
         "dano": 0.55,
         "ehp": 0.2
       },
-      "texto": "O crítico tira até 0,5 s da recarga dos círculos.",
+      "texto": "O crítico tira até 0,5 s da recarga das fórmulas.",
       "ganchos": [
         {
           "quando": "aoCritico",
@@ -1167,7 +1167,7 @@
         "eco"
       ],
       "classe": "alquimista",
-      "nome": "Andarilho de Prata",
+      "nome": "Volátil",
       "pesos": {
         "destreza": 0.65,
         "vontade": 0.35
@@ -1177,7 +1177,7 @@
         "dano": 0.25,
         "ehp": 0.2
       },
-      "texto": "Abater tira até 0,7 s da recarga dos círculos.",
+      "texto": "Abater tira até 0,7 s da recarga das fórmulas.",
       "ganchos": [
         {
           "quando": "aoMatar",

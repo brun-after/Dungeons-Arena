@@ -25,6 +25,8 @@ Consulte os [parâmetros e resultados por estilo e dupla](BALANCEAMENTO-VIAS.md)
 
 **Códice** usa até três habilidades equipadas, na ordem de gravação. Remova uma página e grave de novo para mudar a ordem. A execução passa pelas mesmas verificações de custo, alvo e recarga de uma conjuração manual. Uma página indisponível é pulada.
 
+**Decantação** modifica o próximo arremesso de uma mistura ofensiva do Alquimista. Os reagentes atuam na ordem em que foram preparados. Resina seguida de Éter cria um polo de atração na vítima. Éter seguido de Resina junta o grupo e mantém as criaturas ligadas. As duas ordens usam as mesmas [fórmulas da barra](ESCOLHAS-DE-COMBATE.md#alquimista).
+
 ## Técnicas e variantes
 
 | Classe | Estilo | Técnica | Variante |
@@ -54,11 +56,11 @@ Consulte os [parâmetros e resultados por estilo e dupla](BALANCEAMENTO-VIAS.md)
 | Druida | Implacável | Ofensiva alternada | Ímpeto |
 | Druida | Sobrevivente | Acampamento de campo | Refúgio |
 | Druida | Pergaminhista | Códice | Releitura |
-| Alquimista | Prismático | Espectro | Reflexo |
-| Alquimista | Hermético | Círculo selado | Lacre |
-| Alquimista | Artífice | Torre automática | Autômato |
-| Alquimista | Condensador | Destilação | Implosão |
-| Alquimista | Andarilho de Prata | Rastro de mercúrio | Prata líquida |
+| Alquimista | Demolidor | Pavio de Demolição | Estilhaço Dorsal |
+| Alquimista | Mutagênico | Metabolismo Duplo | Muda de Pele |
+| Alquimista | Artífice | Distribuidor | Escolta |
+| Alquimista | Destilador | Decantação | Solvente |
+| Alquimista | Volátil | Bocal Reversível | Escape Lateral |
 
 ## Combinações híbridas
 
@@ -114,13 +116,13 @@ Consulte os [parâmetros e resultados por estilo e dupla](BALANCEAMENTO-VIAS.md)
 | Druida | Implacável + Sobrevivente | Pioneiro |
 | Druida | Implacável + Pergaminhista | Lâmina de Papel |
 | Druida | Sobrevivente + Pergaminhista | Ermitão |
-| Alquimista | Prismático + Hermético | Vitral Sagrado |
-| Alquimista | Prismático + Artífice | Óptico |
-| Alquimista | Prismático + Condensador | Sol Engarrafado |
-| Alquimista | Prismático + Andarilho de Prata | Miragem |
-| Alquimista | Hermético + Artífice | Arquiteto de Selos |
-| Alquimista | Hermético + Condensador | Câmara de Vácuo |
-| Alquimista | Hermético + Andarilho de Prata | Espelho de Prata |
-| Alquimista | Artífice + Condensador | Engenheiro de Cerco |
-| Alquimista | Artífice + Andarilho de Prata | Mecânico Nômade |
-| Alquimista | Condensador + Andarilho de Prata | Névoa Metálica |
+| Alquimista | Demolidor + Mutagênico | Carne de Cerco |
+| Alquimista | Demolidor + Artífice | Sapador |
+| Alquimista | Demolidor + Destilador | Fratura Dirigida |
+| Alquimista | Demolidor + Volátil | Salto de Mina |
+| Alquimista | Mutagênico + Artífice | Simbiose |
+| Alquimista | Mutagênico + Destilador | Antídoto Reverso |
+| Alquimista | Mutagênico + Volátil | Exalação |
+| Alquimista | Artífice + Destilador | Ampola Bipartida |
+| Alquimista | Artífice + Volátil | Turbina de Escolta |
+| Alquimista | Destilador + Volátil | Destilação a Vapor |

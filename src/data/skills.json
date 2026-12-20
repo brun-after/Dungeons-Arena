@@ -10763,7 +10763,7 @@
       "id": "circulo_refracao",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Círculo de Refração",
+      "nome": "Éter Abissal",
       "icone": "hab_circulo_refracao",
       "tipoAtaque": "magico",
       "formulaDano": "1d6",
@@ -10771,8 +10771,8 @@
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",
       "raioArea": 2,
-      "custoRecurso": 3,
-      "recargaMs": 7000,
+      "custoRecurso": 4,
+      "recargaMs": 7800,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -10780,54 +10780,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#7fe0d0",
+        "cor": "#ac79ff",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_refracao"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "Recolhe matéria na borda da atração."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "Os disparos capturados orbitam o núcleo."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_refracao_3a",
+          "formula_refracao_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_refracao_5a",
+          "formula_refracao_5b"
         ]
       },
-      "papel": "dano",
-      "circulo": {
-        "tipo": "refracao",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 4,
-        "quantidade": 3,
-        "respostaPct": 55,
-        "liberarPct": 42
-      },
+      "papel": "controle",
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "O círculo cresce 1 célula e os fragmentos buscam mais longe.",
+          "texto": "Alarga a área de atração.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Os fragmentos deixam lento.",
+          "texto": "A matéria arrastada desacelera os inimigos.",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -10838,7 +10827,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Liberar dá aos aliados em volta +10% de dano.",
+          "texto": "A implosão fortalece os ataques dos aliados próximos.",
           "efeitos": [
             {
               "tipo": "bonus_dano",
@@ -10850,14 +10839,14 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Os fragmentos batem 20% mais.",
+          "texto": "Intensifica a implosão.",
           "ajustes": {
             "danoPct": 120
           }
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Recarrega 20% mais rápido.",
+          "texto": "Antecipa o próximo uso do Éter.",
           "ajustes": {
             "recargaPct": 80
           }
@@ -10868,7 +10857,7 @@
       "id": "circulo_condensacao",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Círculo de Condensação",
+      "nome": "Fulminato",
       "icone": "hab_circulo_condensacao",
       "tipoAtaque": "magico",
       "formulaDano": "1d8",
@@ -10876,8 +10865,8 @@
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",
       "raioArea": 2,
-      "custoRecurso": 3,
-      "recargaMs": 7000,
+      "custoRecurso": 4,
+      "recargaMs": 6200,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -10885,54 +10874,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#c9a0ff",
+        "cor": "#ff6245",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_condensacao"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "Rompe cobertura frágil atrás da vítima."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "A onda recolhe cascalho solto."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_condensacao_3a",
+          "formula_condensacao_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_condensacao_5a",
+          "formula_condensacao_5b"
         ]
       },
       "papel": "dano",
-      "circulo": {
-        "tipo": "condensacao",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 4,
-        "quantidade": 1,
-        "respostaPct": 0,
-        "liberarPct": 55
-      },
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "O golpe concentrado espirra em volta do alvo.",
+          "texto": "Aumenta o raio da explosão.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "O golpe concentrado atordoa por 0,6 s.",
+          "texto": "O impacto atordoa a vítima.",
           "efeitos": [
             {
               "tipo": "atordoar",
@@ -10942,7 +10920,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Liberar protege os aliados em volta com 6 de escudo.",
+          "texto": "A explosão protege aliados próximos com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -10954,14 +10932,14 @@
         },
         "condensador": {
           "eixo": "perfuracao",
-          "texto": "O golpe concentrado bate 25% mais.",
+          "texto": "Intensifica a explosão.",
           "ajustes": {
             "danoPct": 125
           }
         },
         "andarilho_de_prata": {
           "eixo": "eco",
-          "texto": "Alcança 2 células mais longe.",
+          "texto": "Permite atingir um ponto mais distante.",
           "ajustes": {
             "alcance": 2
           }
@@ -10972,16 +10950,16 @@
       "id": "circulo_petrificacao",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Círculo de Petrificação",
+      "nome": "Resina Viva",
       "icone": "hab_circulo_petrificacao",
       "tipoAtaque": "magico",
-      "formulaDano": "1d8",
+      "formulaDano": "1d6",
       "formulaCura": null,
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",
       "raioArea": 2,
       "custoRecurso": 3,
-      "recargaMs": 7000,
+      "recargaMs": 7200,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -10989,55 +10967,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#b9a27a",
+        "cor": "#85e258",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_petrificacao"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "Deixa uma gota quando erra o alvo."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "Uma carga solta acompanha a vítima."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_petrificacao_3a",
+          "formula_petrificacao_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_petrificacao_5a",
+          "formula_petrificacao_5b"
         ]
       },
       "papel": "controle",
-      "circulo": {
-        "tipo": "petrificacao",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 0,
-        "quantidade": 3,
-        "respostaPct": 40,
-        "liberarPct": 60,
-        "estadoMs": 1800
-      },
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "O círculo cresce 1 célula.",
+          "texto": "Aumenta a área coberta por resina.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "A estátua dura mais e enfraquece quem sai dela.",
+          "texto": "A resina deixa o inimigo exposto.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -11048,7 +11014,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Liberar dá aos aliados em volta 6 de escudo.",
+          "texto": "O impacto protege aliados próximos.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -11060,14 +11026,14 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "A pedra quebra com 20% mais força.",
+          "texto": "Intensifica a explosão da resina.",
           "ajustes": {
             "danoPct": 120
           }
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Recarrega 20% mais rápido.",
+          "texto": "Antecipa o próximo uso da Resina.",
           "ajustes": {
             "recargaPct": 80
           }
@@ -11078,16 +11044,16 @@
       "id": "circulo_inversao",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Círculo de Inversão",
+      "nome": "Cristal de Cisão",
       "icone": "hab_circulo_inversao",
       "tipoAtaque": "magico",
       "formulaDano": "1d6",
-      "formulaCura": "1d6",
+      "formulaCura": null,
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",
       "raioArea": 2,
-      "custoRecurso": 3,
-      "recargaMs": 7000,
+      "custoRecurso": 5,
+      "recargaMs": 7800,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -11095,54 +11061,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#f2e6a0",
+        "cor": "#ffe47d",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_inversao"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "Diante de uma barreira, abre do lado livre."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "Os cacos conservam a propriedade do outro componente da mistura."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_inversao_3a",
+          "formula_inversao_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_inversao_5a",
+          "formula_inversao_5b"
         ]
       },
-      "papel": "cura",
-      "circulo": {
-        "tipo": "inversao",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 0,
-        "quantidade": 3,
-        "respostaPct": 100,
-        "liberarPct": 100
-      },
+      "papel": "dano",
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "O círculo cresce 1 célula.",
+          "texto": "Aumenta a área de dispersão.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "sustento",
-          "texto": "Liberar dá 8 de escudo a quem estiver dentro.",
+          "texto": "O impacto dá um escudo aos aliados próximos.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -11154,14 +11109,14 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "A cura do círculo vale 20% mais.",
+          "texto": "Os cacos atingem com mais força.",
           "ajustes": {
             "danoPct": 120
           }
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "Liberar deixa os inimigos expostos.",
+          "texto": "A fragmentação deixa os inimigos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -11172,7 +11127,7 @@
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Recarrega 20% mais rápido.",
+          "texto": "Antecipa o próximo uso do Cristal.",
           "ajustes": {
             "recargaPct": 80
           }
@@ -11183,7 +11138,7 @@
       "id": "circulo_transposicao",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Círculo de Transposição",
+      "nome": "Óleo Glacial",
       "icone": "hab_circulo_transposicao",
       "tipoAtaque": "magico",
       "formulaDano": "1d6",
@@ -11192,7 +11147,7 @@
       "tipoArea": "quadrado",
       "raioArea": 2,
       "custoRecurso": 3,
-      "recargaMs": 7000,
+      "recargaMs": 5600,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -11200,54 +11155,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#8fc1ff",
+        "cor": "#aff0fe",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_transposicao"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "Une os trechos de óleo do mesmo dono."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "Conduz pelo rastro as bombas que entrarem de lado."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_transposicao_3a",
+          "formula_transposicao_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_transposicao_5a",
+          "formula_transposicao_5b"
         ]
       },
-      "papel": "mobilidade",
-      "circulo": {
-        "tipo": "transposicao",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 0,
-        "quantidade": 1,
-        "respostaPct": 80,
-        "liberarPct": 0
-      },
+      "papel": "controle",
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "Os dois círculos crescem 1 célula.",
+          "texto": "Aumenta a área coberta por óleo.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Quem é trocado de lugar fica confuso por 1 s.",
+          "texto": "O alvo atingido fica confuso.",
           "efeitos": [
             {
               "tipo": "confuso",
@@ -11257,7 +11201,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Aliados trocados de lugar ganham pressa.",
+          "texto": "Os aliados próximos ganham pressa.",
           "efeitos": [
             {
               "tipo": "acelerado",
@@ -11269,14 +11213,14 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "O eco do outro lado bate 20% mais.",
+          "texto": "O impacto do frasco fica mais forte.",
           "ajustes": {
             "danoPct": 120
           }
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "O segundo círculo nasce até 2 células mais longe.",
+          "texto": "O óleo alcança áreas mais distantes.",
           "ajustes": {
             "alcance": 2
           }
@@ -11287,7 +11231,7 @@
       "id": "circulo_espelho",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Espelho de Mercúrio",
+      "nome": "Mercúrio Elástico",
       "icone": "hab_circulo_espelho",
       "tipoAtaque": "magico",
       "formulaDano": "1d8",
@@ -11295,8 +11239,8 @@
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",
       "raioArea": 2,
-      "custoRecurso": 3,
-      "recargaMs": 7000,
+      "custoRecurso": 4,
+      "recargaMs": 6900,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -11304,54 +11248,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#c8d3dc",
+        "cor": "#65b6ff",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_espelho"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "O primeiro quique preserva o impulso recebido."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "Uma pedra solta serve de apoio ao ricochete."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_espelho_3a",
+          "formula_espelho_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_espelho_5a",
+          "formula_espelho_5b"
         ]
       },
-      "papel": "defesa",
-      "circulo": {
-        "tipo": "espelho",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 1,
-        "quantidade": 1,
-        "respostaPct": 0,
-        "liberarPct": 60
-      },
+      "papel": "dano",
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "O espelho cresce 1 célula.",
+          "texto": "Alarga a área da colisão.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "sustento",
-          "texto": "Liberar dá 8 de escudo a quem estiver dentro.",
+          "texto": "O impacto protege aliados próximos com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -11363,21 +11296,21 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Recarrega 20% mais rápido.",
+          "texto": "Antecipa o próximo uso do Mercúrio.",
           "ajustes": {
             "recargaPct": 80
           }
         },
         "condensador": {
           "eixo": "perfuracao",
-          "texto": "A parede desaba com 25% mais força.",
+          "texto": "Intensifica o choque.",
           "ajustes": {
             "danoPct": 125
           }
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Alcança 2 células mais longe.",
+          "texto": "Alcança criaturas mais distantes.",
           "ajustes": {
             "alcance": 2
           }
@@ -11388,16 +11321,16 @@
       "id": "circulo_natureza",
       "familiaEvolucao": "arcana",
       "grau": "A",
-      "nome": "Círculo da Natureza",
+      "nome": "Enxofre Faminto",
       "icone": "hab_circulo_natureza",
       "tipoAtaque": "magico",
-      "formulaDano": "1d4",
+      "formulaDano": "1d6",
       "formulaCura": null,
       "alcanceCelulas": 6,
       "tipoArea": "quadrado",
       "raioArea": 2,
-      "custoRecurso": 3,
-      "recargaMs": 7000,
+      "custoRecurso": 4,
+      "recargaMs": 7200,
       "conjuracaoMs": 200,
       "politicaAlvo": "celula",
       "politicaImpacto": "area",
@@ -11405,57 +11338,43 @@
       "velocidadeProjetil": 0,
       "efeitos": [],
       "visual": {
-        "cor": "#9fd36a",
+        "cor": "#ffa843",
         "conjuracao": "brilho",
-        "impacto": "runas",
+        "impacto": "bolhas",
         "som": "magia",
         "assinatura": "circulo_natureza"
       },
       "mobilidade": "livre",
       "marcos": {
         "2": {
-          "texto": "+1 de alcance",
-          "alcance": 1
+          "texto": "Busca outra presa na direção de fuga da anterior."
         },
         "4": {
-          "texto": "+1 de raio",
-          "raio": 1
+          "texto": "Contorna uma cobertura que interrompa a perseguição."
         }
       },
       "evolucoes": {
         "3": [
-          "amplo",
-          "controle"
+          "formula_natureza_3a",
+          "formula_natureza_3b"
         ],
         "5": [
-          "eco",
-          "eficiente"
+          "formula_natureza_5a",
+          "formula_natureza_5b"
         ]
       },
-      "papel": "controle",
-      "circulo": {
-        "tipo": "natureza",
-        "duracaoMs": 12000,
-        "cargaMax": 6,
-        "busca": 0,
-        "quantidade": 1,
-        "respostaPct": 30,
-        "liberarPct": 0,
-        "estadoMs": 5000,
-        "fraquezaPct": 25,
-        "fixarMs": 12000
-      },
+      "papel": "dano",
       "leituras": {
         "prismatico": {
           "eixo": "area",
-          "texto": "O círculo cresce 1 célula.",
+          "texto": "Aumenta a área da explosão.",
           "ajustes": {
             "raio": 1
           }
         },
         "hermetico": {
           "eixo": "controle",
-          "texto": "Quem troca de natureza fica atolado por 1,5 s.",
+          "texto": "A carga desacelera o alvo atingido.",
           "efeitos": [
             {
               "tipo": "atolado",
@@ -11466,7 +11385,7 @@
         },
         "artifice": {
           "eixo": "grupo",
-          "texto": "Liberar dá aos aliados em volta +10% de dano.",
+          "texto": "O impacto fortalece os ataques dos aliados próximos.",
           "efeitos": [
             {
               "tipo": "bonus_dano",
@@ -11478,14 +11397,14 @@
         },
         "condensador": {
           "eixo": "eco",
-          "texto": "O toque do círculo bate 20% mais.",
+          "texto": "Aumenta a força da carga.",
           "ajustes": {
             "danoPct": 120
           }
         },
         "andarilho_de_prata": {
           "eixo": "alvos",
-          "texto": "Recarrega 20% mais rápido.",
+          "texto": "Antecipa o próximo uso do Enxofre.",
           "ajustes": {
             "recargaPct": 80
           }
@@ -11496,7 +11415,7 @@
       "id": "frasco_essencia",
       "familiaEvolucao": "arcana",
       "grau": "B",
-      "nome": "Frasco de essência",
+      "nome": "Ampola pressurizada",
       "icone": "hab_frasco_essencia",
       "tipoAtaque": "magico",
       "formulaDano": "1d10",

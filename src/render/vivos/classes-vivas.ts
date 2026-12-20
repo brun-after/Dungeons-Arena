@@ -19,6 +19,7 @@ import { CHEFES, CHEFES_DE_GEOMETRIA } from './chefes-vivos';
 import { PROCS_FILO } from './filo';
 import { SKINS_VIVAS } from './skins-vivas';
 import { skinPorId } from '../../entities/skins';
+import { montarRetorta } from './retorta-viva';
 
 export const URLS_DOS_MODELOS = import.meta.glob<string>('../../assets/modelos/*.glb', { query: '?url', import: 'default' });
 
@@ -78,7 +79,7 @@ export const CLASSES: Record<string, Classe> = {
   arqueiro: classe('arqueiro', 1.08, MAGIA),
   necromante: classe('necromante', 1.14, MAGIA),
   aventureiro: classe('aventureiro', 1.12, HUMANO),
-  alquimista: classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }),
+  alquimista: { ...classe('alquimista', 1.12, { ...HUMANO, golpe: 'OverhandThrow' }), veste: montarRetorta },
   ...FERAS,
   ...Object.fromEntries(COMBINACOES.flatMap(({ corpo, doador }) => [false, true].map((magico) => [chaveDaQuimera(corpo, doador) + (magico ? SUFIXO_MAGICO : ''), {
     glb: 'aventureiro', ...porteDaQuimera(corpo), clipes: HUMANO, arma: null, postura: posturaDaQuimera(corpo, doador),
@@ -112,6 +113,7 @@ export const chaveDoChefe = (preset: string): string | null => (Object.hasOwn(CH
 export const OSSOS_DAS_PERNAS = /^(root|pelvis|thigh|calf|foot|ball)/i;
 
 export interface PedidoVivo {
+  retorta?: import('../../combat/alquimista/tipos').Retorta | undefined;
   travessia?: import('../movimento/travessia-visual').TravessiaVisual;
   grauDoApoio?: number;
   desenhos?: AparenciaEquipada['desenhos'];

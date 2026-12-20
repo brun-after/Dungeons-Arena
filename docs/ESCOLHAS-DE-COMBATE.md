@@ -358,12 +358,31 @@ A tabela reproduz a narrativa da classe no jogo. Cada identidade serve de refer�
 
 ### Alquimista
 
-| Habilidade | Função na classe |
+Equipe duas fórmulas nas posições **1 e 2**. As posições **3 a 6** continuam reservadas às habilidades comuns. O Alquimista começa com Resina Viva e Éter Abissal na barra e Chuva ácida na terceira posição. Livros de classe ensinam as outras cinco fórmulas.
+
+| Ação | Teclas padrão |
 | --- | --- |
-| **Círculo de Refração** | O círculo desmonta o que entra nele em pedaços menores e devolve os pedaços nos inimigos em volta. Liberado, solta de uma vez tudo o que guardou. |
-| **Círculo de Petrificação** | Cada golpe que alimenta o círculo pesa nas pernas de quem está dentro, até prender. Liberado, quem ficou vira pedra por um instante. |
-| **Círculo de Condensação** | O círculo não devolve nada na hora: aperta cada golpe que recebe num ponto só. Liberado, esse ponto cai inteiro no inimigo mais forte por perto. |
-| **Círculo de Inversão** | O círculo vira o golpe do avesso: o que feriria cura os aliados de dentro, e o elemento sai como o seu contrário. Liberado, limpa os aliados e despe os inimigos. |
-| **Círculo de Transposição** | Dois círculos ligados: um onde ele mira, outro sob os pés. O que entra num sai pelo outro. Liberado, tudo o que está nos dois troca de lugar. |
-| **Espelho de Mercúrio** | Uma parede de mercúrio em volta do círculo segura os tiros de fora e engrossa a cada golpe que recebe. Liberada, desaba para fora e empurra. |
-| **Círculo da Natureza** | O círculo reescreve a matéria de quem está dentro com o elemento do golpe: some a resistência, fica a fraqueza. Liberado, a mudança dura muito mais. |
+| Arremessar uma fórmula | Pressione **1, 1** ou **2, 2**. O primeiro toque prepara o frasco. |
+| Arremessar uma mistura | Pressione **1, 2** ou **2, 1** e confirme com qualquer uma das duas. |
+| Beber | Pressione **V** durante o preparo da fórmula ou da mistura. Sem preparo, V executa o Deslizamento. |
+| Imbuir um aliado | Selecione o aliado e confirme o arremesso na direção dele. Os ataques dele recebem a substância. |
+| Atrair e repelir | Enquanto a respectiva fórmula recarrega, **1** atrai as bombas soltas e **2** as repele. |
+| Detonar | Pressione **X** para detonar suas cargas ativas. Sem cargas, X executa o Salto explosivo. |
+| Cancelar | Pressione **Shift** para descartar o preparo e usar a Propulsão, que alivia a pressão da Retorta. |
+| Usar a ultimate | Pressione **R**. O par equipado determina a ultimate, mesmo que não haja frasco em preparo. |
+
+**Primeira mistura.** Com a barra inicial, pressione **1, 2, 1** para lançar o Núcleo Gravitacional. Acerte um inimigo no meio do grupo. Ele passa a atrair criaturas, cargas soltas, projéteis e destroços. Para produzir a reação em dois tempos, lance a Resina com **1, 1** e acerte o mesmo ponto com o Éter usando **2, 2** enquanto a resina estiver ativa.
+
+| Fórmula | No inimigo ou no chão | Ao beber | Nos ataques de um aliado |
+| --- | --- | --- | --- |
+| **Resina Viva** | Gruda, prende cargas e explode depois. | Deixa um rastro pegajoso e arrasta inimigos pequenos. | Cola vítimas que se tocam. |
+| **Éter Abissal** | Atrai matéria até a implosão. | Leva a atração junto com o corpo. | Puxa inimigos próximos para a vítima. |
+| **Fulminato** | Empurra criaturas e bombas, quebra objetos frágeis. | Provoca explosões ao se mover. | Faz os golpes explodirem no impacto. |
+| **Mercúrio Elástico** | Ricocheteia entre paredes e criaturas. | Faz o corpo quicar e atropelar inimigos. | Faz projéteis ricochetearem e vítimas rebaterem nas paredes. |
+| **Cristal de Cisão** | Espalha cargas menores. Detone no ar para abrir o leque antes da queda. | Solta estilhaços ao sofrer um golpe. | Lança cacos a partir do impacto. |
+| **Enxofre Faminto** | Procura fontes de calor e troca de presa se o alvo morrer. | Revela fontes de calor e permite investir contra elas. | Corrige a trajetória dos disparos e aproxima o atacante no corpo a corpo. |
+| **Óleo Glacial** | Forma uma trilha inflamável onde criaturas e cargas deslizam. | Permite deslizar e atropelar inimigos. | Faz a vítima escorregar na direção do impacto. |
+
+As fórmulas avançam nos níveis **1, 3, 6, 10 e 15**. Escolha um caminho nos níveis **6 e 15**. Uma fórmula aprendida mais tarde já acompanha seu nível até a primeira escolha pendente.
+
+A Manopla Alquímica dispara pequenas ampolas que impulsionam as bombas. Outras classes podem usar a manopla para aplicar cargas adesivas com o ataque básico e detoná-las com uma habilidade ofensiva.
