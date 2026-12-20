@@ -11,6 +11,50 @@ test('a seleção oferece o décimo espaço quando a conta tem a ampliação', a
   await expect(page.locator('#mundo-nome-10')).toHaveValue('Decimo');
 });
 
+test('o status deixa o mapa livre e a Jornada continua clicável em diferentes escalas', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'O celular organiza os controles em outra faixa.');
+  await page.goto('./?jogo=mundo');
+  const nome = page.locator('#mundo-nome-1');
+  await nome.fill('Viajante');
+  await nome.locator('..').getByRole('button', { name: 'Começar' }).click();
+  const mapa = page.locator('.minimapa');
+  await expect(mapa).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.preparando-cena')).toHaveCount(0, { timeout: 30000 });
+  const relogio = page.locator('.relogio-mundo');
+  const jornada = page.getByRole('button', { name: 'Jornada', exact: true });
+  const limites = (seletor: string) => page.locator(seletor).evaluate(el => {
+    const { top, bottom } = el.getBoundingClientRect();
+    return { top, bottom };
+  });
+  for (const escala of [1, 1.5]) {
+    await page.evaluate(valor => document.documentElement.style.setProperty('--escala-ui', String(valor)), escala);
+    await expect(relogio).toBeVisible();
+    const [status, mini, chat, botoes, hora] = await Promise.all([
+      limites('.status-jogador'), limites('.minimapa'), limites('.painel-social'),
+      limites('.acoes-cabecalho'), limites('.relogio-mundo'),
+    ]);
+    expect(mini.top).toBeGreaterThan(status.bottom);
+    expect(chat.top).toBeGreaterThan(mini.bottom);
+    expect(hora.top).toBeGreaterThan(botoes.bottom);
+    await mapa.click({ position: { x: 10, y: 5 } });
+    await expect(page.locator('dialog.mapa-expandido')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await jornada.click();
+    await expect(relogio).toBeHidden();
+    const missoes = page.getByRole('menuitem', { name: 'Missões', exact: true });
+    // Trajeto diagonal até a esquerda da primeira opção, passando pela borda do botão.
+    const alvo = await missoes.evaluate(el => {
+      const { x, y } = el.getBoundingClientRect();
+      return { x: x + 12, y: y + 12 };
+    });
+    await page.mouse.move(alvo.x, alvo.y, { steps: 8 });
+    await page.mouse.click(alvo.x, alvo.y);
+    await expect(page.getByRole('heading', { name: 'Missões em andamento' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(relogio).toBeVisible();
+  }
+});
+
 test('cinco slots, confirmação de exclusão e recriação pelo menu do Mundo', async ({ page }, testInfo) => {
   await page.goto('./?jogo=mundo');
   await expect(page.locator('.mundo-slot-seletor')).toHaveCount(5);

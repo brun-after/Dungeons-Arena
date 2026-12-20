@@ -1,11 +1,27 @@
 /* Atalhos de jogo e leitura progressiva da mochila. */
 
 .atalhos-jornada {
-  position:absolute; top:clamp(88px,20%,155px); left:max(6px,env(safe-area-inset-left));
   display:flex; align-items:center; gap:4px; z-index:8; pointer-events:auto;
   max-width:calc(100% - 12px - env(safe-area-inset-left)); font:14px/1.25 'Segoe UI',sans-serif;
 }
-.atalhos-jornada:is(.sem-espaco,[hidden]),.destinos-rapidos[hidden],dialog.modal.mochila .linha-item[hidden] { display:none }
+.atalhos-jornada[hidden],.destinos-rapidos[hidden],dialog.modal.mochila .linha-item[hidden] { display:none }
+/* A última linha da grade fica com o espaço que sobrou abaixo do chat ou do mapa.
+   Só a seta e os destinos visíveis recebem cliques. */
+body:not(.toque) .camada-ui > .atalhos-jornada {
+  grid-area: 4 / 1;
+  container: atalhos / size;
+  align-items: start;
+  margin: 0 6px 4px calc(12px + var(--seguro-esq));
+  pointer-events: none;
+}
+body:not(.toque) .atalhos-jornada .destinos-rapidos {
+  max-height: 100%;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+@container atalhos (height < 42px) {
+  .atalhos-jornada > :is(button, .destinos-rapidos) { display: none }
+}
 .atalhos-jornada .botao-cabecalho {
   display:flex; align-items:center; gap:6px; justify-content:center; min-width:36px; min-height:42px; margin:0;
   background:#122427f2; color:#fff6dc; border:1px solid #577873; border-radius:9px; padding:6px 9px;
@@ -16,7 +32,7 @@
 .destinos-rapidos { display:flex; gap:4px; min-width:0 }
 .destinos-rapidos.com-jornada:not([hidden]) {
   display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); width:min(850px,100%);
-  max-height:var(--altura-atalhos,60dvh); overflow-y:auto; overscroll-behavior:contain;
+  overflow-y:auto; overscroll-behavior:contain;
 }
 .destinos-rapidos.com-jornada button { overflow-wrap:anywhere }
 .destinos-rapidos.com-jornada [data-chave=rapido-acampamentos] { grid-column:span 2 }
@@ -122,7 +138,6 @@ dialog.modal.mochila[data-pagina] .escolher-resultado button {
   .escolher-resultado button .icone { grid-row:1/3; align-self:center; width:32px; height:32px }
 }
 @media(max-height:480px) {
-  .atalhos-jornada { top:60px }
   .resumo-pontos { position:static }
   dialog.modal.mochila[data-pagina] .navegacao-mochila .abas-modal { display:flex; flex-wrap:nowrap; overflow-x:auto }
   dialog.modal.mochila[data-pagina] .navegacao-mochila .abas-modal button { flex:none }

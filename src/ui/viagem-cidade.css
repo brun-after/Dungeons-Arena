@@ -1,7 +1,26 @@
-/* No desktop, o relógio acompanha a altura real das ações, inclusive com zoom. */
-.cabecalho > .relogio-mundo {
-  top: 100%;
-  right: calc(12px + var(--seguro-dir));
+/* No computador o relógio ocupa uma linha própria abaixo de todos os botões.
+   A lista de Jornada usa esse espaço sem deslocar o cabeçalho ao abrir. */
+body:not(.toque) .cabecalho:has(> .relogio-mundo) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 6px;
+}
+body:not(.toque) .cabecalho:has(> .relogio-mundo) .titulo-cabecalho {
+  grid-row: 1 / 3;
+}
+body:not(.toque) .cabecalho .acoes-cabecalho {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: start;
+}
+body:not(.toque) .cabecalho > .relogio-mundo {
+  position: static;
+  grid-area: 2 / 2;
+  justify-self: end;
+  max-width: 100%;
+}
+body:not(.toque) .cabecalho:has(.menu-suspenso.aberto) > .relogio-mundo {
+  visibility: hidden;
 }
 .relogio-mundo:has(.ir-cidade:not([hidden])) {
   display:flex; align-items:center; gap:7px; pointer-events:auto; padding:3px 4px 3px 10px;

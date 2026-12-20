@@ -2578,7 +2578,29 @@ svg.icone {
   box-shadow: 0 0 6px rgba(201, 214, 232, 0.55);
 }
 
-/* Ajuste de 16/10/2026 (D-067): minimapa à esquerda, logo abaixo do status (antes ficava à direita). */
+/* No computador, a altura real do cabeçalho (barras, efeitos e escala da interface)
+   determina o início do mapa. Chat e grupo seguem o mapa, inclusive na campanha. */
+body:not(.toque) .camada-ui {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: max-content max-content minmax(0, max-content) minmax(0, 1fr);
+}
+body:not(.toque) .camada-ui > .cabecalho {
+  position: relative;
+  grid-area: 1 / 1;
+  align-items: flex-start;
+}
+body:not(.toque) .camada-ui > :is(.minimapa, .painel-social, .painel-grupo) {
+  position: static;
+  grid-area: 3 / 1;
+  place-self: start;
+  margin-left: calc(12px + var(--seguro-esq));
+  margin-bottom: 6px;
+  min-height: 0;
+}
+body:not(.toque) .camada-ui > .minimapa {
+  grid-row: 2;
+}
 .minimapa {
   right: auto;
   left: calc(8px + var(--seguro-esq));
