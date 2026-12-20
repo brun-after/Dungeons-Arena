@@ -214,6 +214,7 @@ export const ICONES = {
   efeito_invocar_temporario: emblema('invocar', 'relogio'),
   efeito_forma_primordial: emblema('urso', 'coroa'),
   efeito_enfeiticado: emblema('amuleto', 'estrela'),
+  efeito_marca_runica: '<circle cx="12" cy="12" r="9"/><path d="M12 1v3M2.5 17.5l2.6-1.5m13.8 0 2.6 1.5M12 6l4 5-4 5-4-5Z M12 11v7"/>',
   efeito_congelado: emblema('gelo', 'cadeado'),
   efeito_sobrecarga: emblema('raio', 'mais'),
   efeito_campo_veneno: emblema('circulo', 'veneno'),
