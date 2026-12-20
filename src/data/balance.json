@@ -13,6 +13,18 @@
   "necromancia": { "ataquesPorInvocacao": 12, "resistenciaPorSabPct": 0.5, "resistenciaSabMaxPct": 25, "danoPct": 75, "servosExtras": 8, "retornoServoMs": 8000, "duracaoMortoMs": 20000, "raioColheita": 6, "ecoRecargaMs": 30000, "vidaBase": 24, "vidaPorNivel": 3, "vidaServoPct": 100, "alcanceRitual": 6, "distanciaRetorno": 10, "atributoPorInt": 1, "perdaPorQuantidade": 0.8 },
   "versao": 39,
   "ajustesClasses": {
+    "alquimista": {
+      "bebida": {
+        "duracaoMs": 6000, "fermentacaoMs": 8400, "maxDoses": 2,
+        "curaTotalPctPorNivel": [
+          { "nivel": 1, "pct": 6 }, { "nivel": 5, "pct": 7 }, { "nivel": 10, "pct": 8 },
+          { "nivel": 15, "pct": 9 }, { "nivel": 20, "pct": 10 }, { "nivel": 25, "pct": 11 },
+          { "nivel": 30, "pct": 12 }, { "nivel": 35, "pct": 13 }, { "nivel": 40, "pct": 14 },
+          { "nivel": 45, "pct": 15 }, { "nivel": 50, "pct": 16 }, { "nivel": 55, "pct": 18 },
+          { "nivel": 60, "pct": 20 }, { "nivel": 65, "pct": 22 }, { "nivel": 70, "pct": 24 }
+        ]
+      }
+    },
     "guerreiro": {
       "contatoMaxPct": 15,
       "contatoNivel": 10,

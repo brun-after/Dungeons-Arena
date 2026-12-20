@@ -10,7 +10,8 @@ import { impactoTecnica, lancarTecnica, processarTecnicas, usarTecnica } from '.
 import { subclasseDe } from '../../src/progression/subclasses';
 import { deixarResiduo } from '../../src/combat/alquimista/campos';
 import { criarBomba } from '../../src/combat/alquimista/bombas';
-import { beber } from '../../src/combat/alquimista/corpo';
+import { beber, processarCorpo } from '../../src/combat/alquimista/corpo';
+import { ticksDe } from '../../src/core/tempo';
 import { idFormula, type Formula } from '../../src/combat/alquimista/tipos';
 import { armarBombaDaVia, colisaoDaVia, detonacaoDaVia, direcaoDaVia, fimDaVia, propulsaoDaVia, usoDaVia } from '../../src/combat/alquimista/vias';
 import { comKit, CONTEUDO, contexto, faseDeTexto, SALA_ABERTA } from '../apoio/fases';
@@ -111,6 +112,20 @@ describe('Técnicas e variantes da Retorta',()=>{
     expect(e.recursoEstilo?.cargas).toBe(1);
     variante(); tiro(); tiro(); andar(); andar();
     expect(s.projeteis).toHaveLength(1);
+  });
+
+  it('Metabolismo Duplo preserva a cura inicial do Mutagênico e regenera uma única vez por segundo',()=>{
+    const {s,e,usar,ativar,out}=luta('hermetico');
+    e.hpMax=1000;
+    e.hp=100;
+    ativar(); usar(true);
+    expect(e.retorta?.mutacoes).toHaveLength(2);
+    expect(e.hp).toBeGreaterThan(100);
+    const antes=e.hp;
+    s.tick+=ticksDe(1000);
+    processarCorpo(s,ctx,out);
+    expect(e.hp).toBeGreaterThan(antes);
+    expect(out.filter(ev=>ev.t==='efeitoResultado' && ev.tick===s.tick && ev.cura>0)).toHaveLength(1);
   });
 
   it('Distribuidor assiste sozinho, o drone protege o dono e o imbuimento alcança outro aliado',()=>{
