@@ -1,3 +1,6 @@
+import { comandoDeMovimento, cargasDaRetorta, nucleosAtivos } from '../combat/alquimista/controles';
+import { alquimista } from '../combat/alquimista/tipos';
+import { desenhoDaRetorta } from './vidraria';
 import { receita } from './formulas-alquimicas';
 // Marco 40 (14/11/2026, D-168): o movimento da classe pela interface.
 // D-172 (14/11/2026): um botão por movimento, em vez de um só que o G trocava.
@@ -45,10 +48,11 @@ export interface MovimentoToque {
   rumo: (r: Rumo) => void;
   /** Toque no mapa: com uma mira armada, escolhe o ponto e devolve true (o toque não anda). */
   tocar: (c: Celula) => boolean;
+  atualizar: () => void;
   desligar: () => void;
 }
 
-const ATUALIZAR_MS = 80;
+
 const MAX_BOTOES = 3;
 /** D-187: as ações de cada botão; a tecla vem das Configurações. */
 const ACOES = ['movimento1', 'movimento2', 'movimento3'] as const;
@@ -80,12 +84,20 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
     botao.className = 'botao-acao movimento-classe';
     botao.dataset.testid = `movimento-classe-${i}`;
     botao.hidden = true;
+    let imediato = false;
     botao.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
       botao.classList.add('pressionado');
+      const eu = o.jogador();
+      imediato = !!eu && !!comandoDeMovimento(o.estado(),eu,i);
+      if (imediato) {
+        armar(null);
+        usar(i);
+      }
     });
     botao.addEventListener('pointerup', () => {
       botao.classList.remove('pressionado');
+      if (imediato) { imediato = false; return; }
       const m = doBotao(i);
       if (!m) return;
       if (mirando === i) {
@@ -99,6 +111,7 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         usar(i);
       }
     });
+    botao.addEventListener('click', ev => { if (!ev.detail) usar(i); });
     const soltar = () => { botao.classList.remove('pressionado'); };
     botao.addEventListener('pointercancel', soltar);
     botao.addEventListener('pointerleave', soltar);
@@ -111,7 +124,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
   }
 
   // O ícone, o nome e a recarga de cada botão (mudam com o nível e, no Aventureiro, com o companheiro).
-  const intervalo = setInterval(() => {
+  let ultimoTick = -1;
+  const atualizar = () => {
+    if (ultimoTick === o.estado().tick) return;
+    ultimoTick = o.estado().tick;
     const eu = o.jogador();
     const lista = eu ? movimentosDosBotoes(o.ctx, eu) : [];
     const tick = o.estado().tick;
@@ -119,16 +135,19 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const m = lista[i];
       b.botao.hidden = !m;
       if (!m || !eu) return;
-      const alquimista = (eu.bolsa?.classeId ?? eu.classeId) === 'alquimista';
-      const bombas = alquimista && i === 2 ? o.estado().bombas?.filter(x=>x.donoId === eu.id && !x.detonar).length ?? 0 : 0;
-      const alternativo = alquimista && i === 1 && eu.retorta?.preparo ? 'Beber' : bombas ? 'Detonar' : '';
-      const dose = i === 1 && eu.retorta?.preparo ? receita(eu.retorta.preparo) : null;
+      const alternativo = comandoDeMovimento(o.estado(),eu,i) ?? '';
+      const bombas = alternativo === 'Detonar' ? cargasDaRetorta(o.estado(),eu).total : alternativo === 'Implodir' ? nucleosAtivos(o.estado(),eu).length : 0;
+      const preparo = alternativo === 'Beber' ? eu.retorta?.preparo : undefined;
+      const dose = preparo && receita(preparo);
       const chave = dose?.nome || alternativo || m.id;
       if (b.id !== chave) {
         b.id = chave;
         b.resta = document.createElement('span');
         b.resta.className = 'resta';
-        b.botao.replaceChildren(gravura(alternativo ? {id: alternativo, icone: bombas ? 'hab_liberar_circulo':'hab_frasco_essencia'} : m), b.resta);
+        const icone = preparo || bombas ? desenhoDaRetorta(preparo ?? { a:alternativo === 'Implodir' ? 'eter' : 'fulminato' },alternativo) : gravura(m);
+        b.botao.replaceChildren(icone,b.resta);
+        if (alquimista(eu)) b.botao.dataset.legenda = alternativo || ['Propulsão','Deslizar','Saltar'][i] || '';
+        else delete b.botao.dataset.legenda;
         b.botao.dataset.retorta = alternativo;
         if (o.teclas) {
           b.tecla = document.createElement('span');
@@ -137,15 +156,16 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         }
         b.botao.style.setProperty('--cor-movimento', m.cor);
         // 06/12/2026: o que o movimento faz, como as skills (o mouse em cima e o leitor de tela).
-        b.botao.title = dose ? 'Beber ' + dose.nome + ' · ' + dose.beber : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
-        b.botao.setAttribute('aria-description', alternativo || textoDoMovimento(m));
+        b.botao.title = dose ? 'Beber ' + dose.nome + ' · ' + dose.beber : alternativo === 'Cancelar' ? 'Descarta o preparo e usa Propulsão se estiver disponível.' : alternativo === 'Implodir' ? 'Antecipa a implosão dos seus campos de Éter.' : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
+        b.botao.setAttribute('aria-description', b.botao.title);
         b.botao.setAttribute('aria-label', alternativo || nomeDoMovimento(m));
       }
       // D-187: a tecla pode mudar nas Configurações com o jogo aberto.
       if (b.tecla) {
         const nome = teclaDaAcao(ACOES[i] ?? null);
         if (b.tecla.textContent !== nome) b.tecla.textContent = nome;
-        b.botao.setAttribute('aria-label', t('movimento.botao', { nome: alternativo || nomeDoMovimento(m) }));
+        const rotulo = t('movimento.botao', { nome: alternativo || nomeDoMovimento(m) });
+        if (b.botao.getAttribute('aria-label') !== rotulo) b.botao.setAttribute('aria-label',rotulo);
         if (mirando === i) armar(null);
       }
       const cargas = (eu.movimentoClasse?.cargas[m.id] ?? []).filter((x) => x > tick);
@@ -160,10 +180,10 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       const texto = bombas ? String(bombas) : carregando === 'true' ? String(Math.ceil(((proxima - tick) * DT_MS) / 1000)) : '';
       if (b.resta && b.resta.textContent !== texto) b.resta.textContent = texto;
     });
-  }, ATUALIZAR_MS);
+  };
 
   return {
-    botoes: caixa,
+    botoes: caixa, atualizar,
     doTeclado: (r, i) => {
       rumo = r;
       const m = doBotao(i);
@@ -180,7 +200,6 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
       return true;
     },
     desligar: () => {
-      clearInterval(intervalo);
       caixa.remove();
     },
   };

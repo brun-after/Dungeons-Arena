@@ -93,6 +93,7 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
 }
 export function processarCorpo(s:EstadoJogo,ctx:ContextoSimulacao,out:EventoSimulacao[]) {
   for (const e of s.entidades) {
+    if (e.tracao && (s.tick >= e.tracao.fim || !vivo(e))) delete e.tracao;
     const r=e.retorta;
     if (!r) continue;
     if (!vivo(e)) { delete e.retorta; continue; }

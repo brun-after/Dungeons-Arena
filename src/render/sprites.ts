@@ -1,3 +1,4 @@
+import { posicaoTracao } from '../combat/alquimista/tracao';
 import { desenharCorpoElemental, posicaoDaTravessia } from './corpo-elemental';
 import { desenhoDaTransformacao, transformacaoDe, type TransformacaoVisual } from './transformacao-elemental';
 import { desenharAnelDaSobrecarga } from './anel-sobrecarga';
@@ -26,6 +27,7 @@ import type { Golpe } from './caminhada';
 import { acaoDePerto, acaoFisica, elementoDaAcao, golpeDaAcao } from './golpe-visual';
 import { ehBasico } from '../combat/basico';
 import { emFrenesi } from '../combat/furia';
+import { instanteDaRetorta, type InstanteDaRetorta } from './vivos/instante-retorta';
 import { COR_FRENESI } from './materiais';
 import { desenharArco, faseDoArco } from './arco-do-golpe';
 import { msDe } from '../core/tempo';
@@ -387,7 +389,7 @@ export class CamadaEntidades {
 
       const voo = !e.morto ? travessias?.find(f => f.atorId === e.id) : undefined;
       const ajuste = this.o.ajuste?.(e, agoraMs) ?? null;
-      const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.travessia ?? posicao(e);
+      const p = voo ? posicaoDaTravessia(voo, tickVisual) : ajuste?.travessia ?? posicaoTracao(e,tickVisual) ?? posicao(e);
       // Marco 26 (25/10/2026, D-108): o primeiro quadro só guarda a posição (com NaN, nunca contava como andando).
       if (Number.isNaN(m.visualX) || Math.abs(p.x - m.visualX) > 0.001 || Math.abs(p.y - m.visualY) > 0.001) {
         if (!Number.isNaN(m.visualX)) m.andandoAteMs = agoraMs + ANDANDO_MS;
@@ -437,6 +439,7 @@ export class CamadaEntidades {
       if (e.acao) m.conjuraMs = msDe(conjura);
       if (m.raiz.visible) this.desenharCorpo(m, e, escolha, { // D-202: escondido (longe ou dentro de casa), sem corpo
         iso, reduzido, agoraMs, andando, preparo, ajuste, tick: estado.tick,
+        instanteRetorta: this.o.vivos?.aparencia ? instanteDaRetorta(ctx, e, estado.tick, agoraMs, reduzido, preparoAcao) : undefined,
         angulo: Math.atan2(dty, dtx), x: p.x + ox, y: p.y + oy,
       });
       m.formaEspectral.atualizar(e, tickVisual, pt, agoraMs, reduzido);
@@ -491,6 +494,7 @@ export class CamadaEntidades {
     e: Entidade,
     escolha: EscolhaDeFonte | null,
     q: {
+      instanteRetorta: InstanteDaRetorta | undefined;
       iso: boolean;
       reduzido: boolean;
       agoraMs: number;
@@ -518,7 +522,7 @@ export class CamadaEntidades {
     m: Marcador,
     e: Entidade,
     escolha: EscolhaDeFonte,
-    q: { iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number; angulo: number },
+    q: { instanteRetorta: InstanteDaRetorta | undefined; iso: boolean; agoraMs: number; andando: boolean; reduzido: boolean; preparo: number | null; ajuste: AjusteVisual | null; tick: number; x: number; y: number; angulo: number },
   ): boolean {
     const atlas = this.o.personagens;
     if (e.morto) {
@@ -556,7 +560,9 @@ export class CamadaEntidades {
     const ira = !e.morto && m.raiz.visible && emFrenesi(e, q.tick);
     const movimento = e.morto ? undefined : e.movimentoClasse?.modo;
     const vivo = emVivo && this.o.vivos
-      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
+      ? this.o.vivos.pedir({ ...pedidoVivo(e.id, modeloVivo, e.aparencia, equipamento, estado, tempo, fracao, m.angulo, golpe), golpeado, retorta: e.retorta,
+        instanteRetorta: q.instanteRetorta,
+      }, { x: q.x, y: q.y, escala: m.escalaAtlas * (q.ajuste?.escala ?? 1), alturaPx: q.ajuste?.alturaPx ?? 0, brilho: m.brilho,
         travessia: q.ajuste?.travessia, druida: (e.bolsa?.classeId ?? e.classeId) === 'aventureiro',
         astral: movimento?.astral, impulso: movimento?.impulso, impulsoMs: q.ajuste?.desdeMs ?? 0,
         ira: ira ? { basico: !!habilidade && ehBasico(e, habilidade), reduzido: q.reduzido } : undefined,

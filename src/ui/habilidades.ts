@@ -1,3 +1,5 @@
+import { formulaDe } from '../combat/alquimista/tipos';
+import { corDaFormula, desenhoDaRetorta } from './vidraria';
 // Barra de habilidades. No desktop, fila com as teclas 1–4; no toque, roda em quarto de
 // círculo ao redor do botão de ataque (§4.6, versão simplificada: D-019). Cada botão mostra a
 // recarga restante e a falta de mana. Dispara no pointerdown, como os botões de ação (D-014).
@@ -25,6 +27,8 @@ export interface EstadoBotao {
   icone?: string;
   /** O que a habilidade faz nesse outro modo (dica e leitor de tela). */
   dica?: string;
+  legenda?: string;
+  tempo?: string;
   /** 07/11/2026 (D-136): as cargas prontas (só nas skills com mais de uma). */
   cargas?: number;
   /** Marco 61 (D-223): a forma do Druida desta skill está vestida agora (a skill fica acesa na barra). */
@@ -215,11 +219,22 @@ export function criarBarraHabilidades(
           item.duracao = duracao;
         }
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}`;
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.legenda ?? ''}/${s.tempo ?? ''}`;
         if (chave === item.ultimo) continue;
         const [, , iconeAntes = '', , dicaAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
-        if ((s.icone ?? '') !== iconeAntes) {
+        const f = s.legenda && formulaDe(item.h.id);
+        if (f && s.legenda) {
+          if (item.b.dataset.legenda !== s.legenda) {
+            item.b.dataset.legenda = s.legenda;
+            item.b.dataset.modo = s.icone ?? '';
+            item.b.style.setProperty('--reagente',corDaFormula(f));
+            const tecla = item.b.querySelector('.tecla')?.textContent;
+            item.b.setAttribute('aria-label',[tecla,s.legenda,item.h.nome].filter(Boolean).join(' · '));
+            item.b.querySelector('.icone')?.replaceChildren(desenhoDaRetorta({a:f},s.legenda));
+          }
+          item.b.dataset.tempo = s.tempo ?? '';
+        } else if ((s.icone ?? '') !== iconeAntes) {
           item.b.querySelector('.icone')?.replaceChildren(s.icone ? gravura({ id: s.icone.replace(/^hab_/, ''), icone: s.icone }) : gravura(item.h));
           item.b.dataset.modo = s.icone ?? '';
         }

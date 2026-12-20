@@ -19,6 +19,8 @@ import { animarInstrumento } from './instrumentos-de-classe';
 import { armarAtor } from './armas-do-ator';
 import { chaveDaOmbreira, ehOmbreira, montarOmbreira } from './ombreira-no-braco';
 import { Liquidos, VIDRO_ALQUIMICO } from './retorta-viva';
+import { AcervoDaRetorta } from './materia-retorta';
+import { retortaAtiva, SinaisDaRetorta } from './sinais-retorta';
 import { posarBracoDeApoio, animarEmpunhadura, faseDoGesto, gestoDoPedido, posarGesto } from './gesto-da-arma';
 import { abrirFolio } from './folio-equipado';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -58,6 +60,7 @@ export interface PecaFundida {
   esconder: RegExp | null;
 }
 export interface Ator {
+  sinaisRetorta?: SinaisDaRetorta;
   liquidos?: Liquidos;
   bainha: Bainha | null;
   base: Base;
@@ -78,6 +81,7 @@ export interface Ator {
 }
 
 export class ElencoVivo {
+  private acervoRetorta?: AcervoDaRetorta;
   readonly estampas: EstampasDeCapa;
   private readonly acervo = new AcervoEquipado(id => this.estampas.ilustracao(id)?.textura);
   private readonly bases = new Map<string, Base | 'carregando' | 'falhou'>();
@@ -353,7 +357,7 @@ export class ElencoVivo {
 
   /** Posa o ator no estado do pedido. */
   posar(a: Ator, p: PedidoVivo): void {
-    a.liquidos?.atualizar(p.retorta);
+    a.liquidos?.atualizar(p.retorta, p.instanteRetorta?.uso ?? p.instanteRetorta?.ultimate);
     const classe = CLASSES[p.modelo];
     if (!classe) return;
     if (p.travessia && p.estado === 'saltar' && posarNaBorda(a.mixer, a.base.clipes, classe.clipes.parado, p.travessia)) return;
@@ -536,10 +540,15 @@ export class ElencoVivo {
     if (p.estado === 'voar') a.raiz.position.y += this.acimaDoChao(a);
     posarNaSela(a.raiz, p.estado === 'montar', this.camera); // D-188, adendo: as pernas abraçam o lobo e o urso.
     if (a.emPe.length > 0 || a.bainha) this.endireitar(a,p);
+    if (!a.sinaisRetorta && retortaAtiva(p.retorta, p.instanteRetorta)) {
+      a.sinaisRetorta = new SinaisDaRetorta(this.acervoRetorta ??= new AcervoDaRetorta(), a.raiz, a.esqueleto, a.base.escala, a.base.largura);
+    }
+    a.sinaisRetorta?.atualizar(p.retorta, p.instanteRetorta, this.camera, a.extras);
   }
 
   /** Solta o ator (a cena, o esqueleto e os panos dele). */
   soltar(a: Ator): void {
+    a.sinaisRetorta?.destruir();
     a.raiz.removeFromParent();
     for (const material of a.panos) material.dispose();
     a.esqueleto.dispose();
@@ -548,6 +557,7 @@ export class ElencoVivo {
   destruir(): void {
     this.destruido = true;
     this.estampas.destruir();
+    this.acervoRetorta?.destruir();
     this.acervo.destruir();
   }
 }

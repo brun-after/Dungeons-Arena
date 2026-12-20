@@ -25,6 +25,10 @@ export function olharDe(e: Entidade): Dir8 {
   return e.olhando ?? 'S';
 }
 
+export function vetorDoOlhar(e: Entidade) {
+  return DIRECOES[olharDe(e)];
+}
+
 /** Vira a entidade para a célula (nada muda se é a própria célula). */
 export function virarPara(e: Entidade, alvo: Celula): void {
   const c = celulaOcupada(e);

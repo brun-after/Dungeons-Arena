@@ -242,6 +242,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
   });
   rastrosMovimento.ligar(o.bus, o.estado, () => performance.now());
   const efeitos = new EfeitosDeHabilidade({
+    retorta3d: () => !!o.mundo3d && !palco.terreno.visible,
     particulas, impacto, habilidades: o.habilidades, idLocal, qualidade, fase: ctx.fase, diretor,
     visivel: visivelParaLocal,
     estilo: id => perfilVisualDe(ctx, o.estado().entidades.find(e => e.id === id), o.estado().tick)?.estilos[0]?.id,

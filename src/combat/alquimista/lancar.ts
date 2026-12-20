@@ -10,7 +10,7 @@ import { vivo, type Entidade } from '../../entities/entidade';
 import { podeAjudar } from '../../modos/relacao';
 import type { FonteDeDano } from '../dano';
 import type { Habilidade } from '../habilidades';
-import { criarBomba } from './bombas';
+import { criarBomba, detonarNoComando, manipular } from './bombas';
 import { imbuir, beber } from './corpo';
 import { explosao } from './impactos';
 import { aplicarOficioNaBomba, retortaDe } from './oficio';
@@ -34,6 +34,7 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
   const tanque = retorta(e);
   const modelo = retortaDe(ctx, e);
   const mult = (tanque.pressao >= 86 ? 1.25 : tanque.pressao >= 61 ? 1.12 : 1) * (b && modelo === 'destilacao' ? 1.16 : 1);
+  const inicio = s.bombas?.length ?? 0;
   if (!usoDaVia(s, ctx, e, a, b, mira, aliado, !!uso?.beber, out)) {
     if (uso?.beber) {
       delete tanque.mutacoes;
@@ -49,6 +50,9 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
       }
     }
   }
+  if (uso?.comando === 'detonar') {
+    for (const b of s.bombas?.slice(inicio) ?? []) if (b.donoId === e.id) detonarNoComando(s,b);
+  } else if (uso?.comando) manipular(s,e,uso.comando === 'atrair',mira,inicio);
   tanque.pressao += Math.round((b ? 30 : 18) * (modelo === 'contencao' ? 0.75 : 1));
   if (tanque.pressao >= 100) {
     tanque.pressao = 0;

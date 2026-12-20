@@ -2,7 +2,7 @@ import type { Bomba, Formula, Preparo } from '../../../combat/alquimista/tipos';
 import type { UltimateAlquimica } from '../../../combat/alquimista/ultimates-tipos';
 
 export const TINTA: Record<Formula,number> = {
-  fulminato:0xff6039, eter:0xc381ff, resina:0x88e44e, mercurio:0x649dff, cristal:0xffe16c, enxofre:0xff9c26, oleo:0x9deffa,
+  eter:0xb094ff, resina:0xabdc59, fulminato:0xff8840, mercurio:0x6ae0e5, cristal:0xfa91ce, oleo:0x78bcff, enxofre:0xffcc5e,
 };
 export const cores = (p: Preparo): [number, number] => [TINTA[p.a],p.b ? TINTA[p.b] : 0xffe0a0];
 export const borda = (u: UltimateAlquimica): number => TINTA[u.a === 'eter' ? u.b : u.a];

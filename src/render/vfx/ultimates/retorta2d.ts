@@ -102,11 +102,11 @@ function trajetoria(g: Graphics,u:UltimateAlquimica,proj:Projetar,tick:number,tr
 }
 
 export function desenharRetorta(g:Graphics,estado:EstadoJogo,proj:Projetar,alpha:number,tresD:boolean,reduzido:boolean,perto?:(x:number,y:number)=>boolean):void {
+  if(tresD) return;
   const tick=estado.tick+alpha;
   for(const u of estado.ultimatesAlquimicas ?? []) {
     if (!perto || perto(u.x,u.y)) trajetoria(g,u,proj,tick,tresD,reduzido);
   }
-  if(tresD) return;
   for(const r of estado.residuos ?? []) {
     if(perto&&!perto(r.x,r.y)) continue;
     const [a,b]=cores(r);

@@ -1,4 +1,6 @@
 import { TELECINESE } from '../combat/telecinese-catalogo';
+import { formulaDe } from '../combat/alquimista/tipos';
+import { fenomenoDe } from '../combat/alquimista/ultimates-tipos';
 import { tierDaArma } from './solos-visual';
 // Um único emissor de habilidades. A simulação continua sendo a fonte dos
 // tempos de lançamento, posições, células, desvios e interrupções.
@@ -56,6 +58,7 @@ const ENCARNACAO: Record<ElementoEncarnado, { textura: NomeTextura; cor: number 
 };
 
 export interface OpcoesEfeitos {
+  retorta3d?: () => boolean;
   fase: Fase;
   particulas: SistemaParticulas;
   impacto: ControladorImpacto;
@@ -91,6 +94,14 @@ export class EfeitosDeHabilidade {
 
   constructor(private readonly o: OpcoesEfeitos) {}
 
+  // O frasco e a ultimate têm preparo, percurso e impacto na cena 3D. A
+  // câmera de impacto, o áudio e os golpes comuns ainda usam a ficha real.
+  private readonly formaNaTela: BuscaHabilidade = chave => {
+    const h = this.o.habilidades(chave);
+    if (h && this.o.retorta3d?.() && (formulaDe(h.id) || fenomenoDe(h.id))) return;
+    return h;
+  };
+
   ligar(bus: Barramento<EventosDaSimulacao>, estado: () => EstadoJogo, agora: () => number): void {
     const pos = (id: string): PontoVisual | null => {
       const st = estado();
@@ -98,13 +109,13 @@ export class EfeitosDeHabilidade {
       return e && this.o.visivel(e, st) ? { x: e.x, y: e.y } : null;
     };
     const { habilidades, diretor } = this.o;
-    ligarFormas(bus, diretor, pos, habilidades, {
+    ligarFormas(bus, diretor, pos, this.formaNaTela, {
       tier: id => tierDaArma(estado().entidades.find(e => e.id === id)),
       estilo: id => this.o.estilo?.(id),
     });
     ligarGestos(bus, diretor, pos);
     bus.on('acaoIniciada', ev => {
-      const h = habilidades(ev.chave);
+      const h = this.formaNaTela(ev.chave);
       if (!h || !pos(ev.atorId) || h.circulo || h.passiva || h.fenomeno || h.tags.includes('ultimate')) return;
       // A própria reserva desenha a coleta e o disparo. Evita antecipar uma segunda área genérica.
       if (TELECINESE.has(h.id)) return;
@@ -118,7 +129,7 @@ export class EfeitosDeHabilidade {
     // A área explicitada no evento tem precedência sobre a reconstrução local.
     bus.on('faseLancada', ev => { this.areas.delete(ev.acaoId); });
     bus.on('projetilLancado', ev => {
-      const h = habilidades(ev.chave);
+      const h = this.formaNaTela(ev.chave);
       if (!h?.entrega || !areaVoa(h.entrega) || h.politicaImpacto !== 'area' || h.fenomeno) return;
       const pr = estado().projeteis.find(x => x.id === ev.projetilId);
       if (!pr?.rota || pr.perm || pr.traz) return;
@@ -164,7 +175,7 @@ export class EfeitosDeHabilidade {
   }
 
   private area(a: Area, viajou = false): void {
-    const h = this.o.habilidades(a.chave);
+    const h = this.formaNaTela(a.chave);
     if (!h) return;
     const proprio = h.politicaImpacto === 'proprio' || h.tipoArea === 'ao_redor';
     const de = viajou ? a.origem : this.posicoes.get(a.atorId) ?? a.origem;
@@ -194,7 +205,7 @@ export class EfeitosDeHabilidade {
     }
     for (const [id, tick] of this.acertos) if (estado.tick - tick > 90) this.acertos.delete(id);
     for (const [id, pr] of this.chegadas) if (estado.tick - pr.ate > 1800) this.chegadas.delete(id);
-    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.o.habilidades); });
+    this.o.diretor.quadro(agoraMs, (c, pincel) => { this.continuos.quadro(c, pincel, estado, this.formaNaTela); });
     if (this.ultimaAura.size > 4 * estado.entidades.length + 64) {
       for (const [chave, ms] of this.ultimaAura) if (agoraMs - ms > LIMPEZA_MS) this.ultimaAura.delete(chave);
     }

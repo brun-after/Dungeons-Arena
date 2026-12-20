@@ -1,0 +1,118 @@
+/* O nome da ação acompanha o botão que a executa em qualquer configuração de teclas. */
+.camada-ui button[data-legenda] {
+  --borda-frasco: var(--reagente, var(--cor-movimento));
+  border-color: var(--borda-frasco);
+  background: radial-gradient(ellipse at 50% 25%, #332f45, #120f1d 78%);
+  isolation: isolate;
+  overflow: visible;
+}
+.camada-ui button[data-legenda] .icone { display: grid; place-items: center; }
+.vidraria { width: 39px; height: 39px; pointer-events: none; filter: drop-shadow(0 2px 2px #090611); }
+.camada-ui .botao-habilidade[data-legenda]::after {
+  content: attr(data-legenda);
+  inset: auto auto -2px 50%;
+  transform: translateX(-50%);
+  border-radius: 5px;
+}
+.camada-ui .movimento-classe[data-legenda]::before {
+  content: attr(data-legenda);
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border-radius: 5px;
+}
+.camada-ui .botao-habilidade[data-legenda]::after,
+.camada-ui .movimento-classe[data-legenda]::before {
+  z-index: 3;
+  padding: 1px 3px;
+  font: 700 10px/1.25 system-ui, sans-serif;
+  color: var(--borda-frasco);
+  background: #110f18;
+  box-shadow: 0 1px 2px #000a;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.camada-ui button[data-legenda] .tecla { top: -4px; right: -3px; bottom: auto; z-index: 4; }
+.camada-ui button[data-legenda] .rank { display: none; }
+.camada-ui button[data-legenda] .vidraria { margin-top: -8px; }
+.camada-ui button[data-legenda].ligada { box-shadow: 0 0 0 2px #ffe4a2, 0 0 13px var(--borda-frasco); }
+.camada-ui button[data-legenda].ligada::after { background: #ffe4a2; color: #251e16; }
+.camada-ui button[data-legenda].em-recarga .vidraria { opacity: .38; }
+.camada-ui button[data-legenda].em-recarga::after {
+  bottom: 50%;
+  transform: translate(-50%,50%);
+  font-size: 14px;
+  color: white;
+}
+.camada-ui button[data-legenda][data-tempo]:not([data-tempo=''])::before {
+  content: attr(data-tempo);
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  z-index: 2;
+  border-radius: 4px;
+  background: #110f18;
+  color: #fff;
+  font: 700 10px/1.3 system-ui, sans-serif;
+  padding: 0 3px;
+}
+.camada-ui .movimento-classe[data-retorta='Implodir'] { --cor-movimento: #ceafff !important; box-shadow: 0 0 8px #825bec; }
+.camada-ui .movimento-classe[data-retorta='Implodir'] .resta,
+.camada-ui .movimento-classe[data-retorta='Detonar'] .resta {
+  inset: -3px auto auto -3px;
+  border-radius: 100%;
+  font-size: 11px;
+  padding: 1px 5px;
+  background: #a33d16;
+}
+
+.painel-retorta {
+  position: absolute;
+  bottom: calc(92px + var(--seguro-base));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 7px;
+  border: 1px solid #9a855b;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #292434f7, #14111df5);
+  box-shadow: 0 3px 10px #09071299;
+  color: #eee9d9;
+  text-shadow: 0 1px 2px #000;
+  font: 12px/1.35 system-ui,sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 18px);
+  zoom: var(--escala-ui,1);
+}
+.painel-retorta[hidden], .painel-retorta small:empty { display: none; }
+.painel-retorta > span { display: grid; border-radius: 50%; background: #15121f; border: 1px solid var(--a); border-right-color: var(--b); }
+.painel-retorta div { min-width: 0; }
+.painel-retorta strong, .painel-retorta div span { display: block; text-overflow: ellipsis; overflow: hidden; }
+.painel-retorta strong { color: #ffe5a7; font-size: 13px; }
+.painel-retorta small { color: #aadfff; font-size: 12px; border-left: 1px solid #857454; padding-left: 10px; }
+.painel-retorta.alerta small { color: #ff926c; }
+body.toque .painel-retorta { bottom: calc(10px + var(--seguro-base)); gap: 6px; font-size: 11px; }
+body.toque .painel-retorta .vidraria { width: 31px; height: 31px; }
+body.toque .camada-ui .botao-habilidade[data-legenda] { border-color: var(--reagente); }
+body.toque .camada-ui .botao-habilidade[data-legenda]::after { bottom: 0; }
+body.toque .camada-ui .botao-habilidade[data-legenda].em-recarga::after { bottom: 50%; }
+body.toque .camada-ui button[data-legenda] .vidraria { width: 34px; height: 34px; }
+@media (orientation:portrait) {
+  body.toque .painel-retorta { bottom: calc(257px + var(--seguro-base)); }
+}
+@media (orientation:portrait) and (max-width:360px) {
+  body.toque .painel-retorta { bottom: calc(308px + var(--seguro-base)); }
+}
+@media (orientation:landscape) and (max-width:900px) {
+  body.toque .painel-retorta { max-width: 35vw; bottom: calc(142px + var(--seguro-base)); }
+}
+@media (orientation:landscape) and (min-width:901px) {
+  body.toque .painel-retorta { max-width: calc(100vw - 660px); }
+}
+
+.painel-retorta em { display: block; font-style: normal; color: #94eacd; overflow: hidden; text-overflow: ellipsis; }
+.painel-retorta em:empty { display: none; }

@@ -19,7 +19,7 @@ export function emVoo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bom
   const foco = ponto(b);
   for (const o of proximos(s,ctx,e,b,3).slice(0,6)) if (o.id !== b.alvo) deslocar(s,ctx,o,foco,-1);
   for (const carga of s.bombas ?? []) {
-    if (carga === b || carga.donoId !== e.id || !livre(carga) || distancia(carga,b)>3 || !tiroLivre(s,ctx,ponto(carga),foco)) continue;
+    if (carga === b || carga.donoId !== e.id || !livre(carga) || (carga.controleAte ?? 0) > s.tick || distancia(carga,b)>3 || !tiroLivre(s,ctx,ponto(carga),foco)) continue;
     const d = Math.max(1,distancia(carga,b));
     carga.vx = (b.x-carga.x)*0.22/d; carga.vy = (b.y-carga.y)*0.22/d;
     carga.chegada = s.tick+8; carga.manipulada = true;

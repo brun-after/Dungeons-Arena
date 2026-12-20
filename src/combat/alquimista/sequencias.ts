@@ -10,7 +10,7 @@ import { tiroLivre } from '../linha-de-tiro';
 import { muralhaEm } from '../tatica';
 import { deixarResiduo } from './campos';
 import { distancia, explosao, ponto, presa, proximos } from './impactos';
-import { livre, type Bomba, type Formula, type Residuo } from './tipos';
+import { livre, retorta, type Bomba, type Formula, type Residuo } from './tipos';
 import { reagiuDaVia } from './vias';
 
 const PARES: Record<string, [Formula, Formula]> = {
@@ -26,9 +26,66 @@ const PARES: Record<string, [Formula, Formula]> = {
   varredura: ['cristal', 'oleo'],
 };
 
+export function nomeDaSequencia(primeira: Formula, segunda: Formula) {
+  return Object.keys(PARES).find(id=>PARES[id]?.[0]===primeira && PARES[id][1]===segunda);
+}
+
+/** A interface só confirma o encontro que alterou de fato uma carga ou um campo. */
+export function registrarReacao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, id: string, out: EventoSimulacao[]) {
+  retorta(e).reacao = { id, tick:s.tick };
+  reagiuDaVia(s,ctx,e,out);
+}
+
 function contato(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba, a: Formula) {
-  return s.residuos?.find(r => r.donoId === b.donoId && !r.b && r.a === a && r.ateTick > s.tick &&
-    distancia(r,b) <= r.raio && tiroLivre(s,ctx,ponto(b),ponto(r)));
+  let melhor: Residuo | undefined;
+  let perto = Infinity;
+  for (const r of s.residuos ?? []) {
+    if (r.donoId !== b.donoId || r.b || r.a !== a || r.ateTick <= s.tick || r.frascoId === b.id) continue;
+    // Bombas são simuladas antes dos campos. Neste passo a vítima pode já ter andado.
+    const o = r.presa && buscarEntidade(s,r.presa);
+    const foco = o && vivo(o) ? o : r;
+    const d = distancia(foco,b);
+    if (d > r.raio || d >= perto || !tiroLivre(s,ctx,ponto(b),ponto(foco))) continue;
+    melhor = r;
+    perto = d;
+  }
+  return melhor;
+}
+
+/** Cruza o centro da matéria antes da célula da mira. Só a passagem pela
+ * borda de um campo não deve roubar a bomba que ia atingir outro alvo. */
+export function atravessouReagente(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba) {
+  if (b.b || b.fragmento || b.ressoou || b.oficio || (b.a !== 'eter' && b.a !== 'resina')) return false;
+  if (b.a === 'eter' && s.bombas?.some(o => o.donoId === b.donoId && o.a === 'resina' && !o.b &&
+      !o.fragmento && !o.ressoou && !o.detonar && (o.presa || o.fixada) && distancia(o,b) < 0.6 &&
+      tiroLivre(s,ctx,ponto(b),ponto(o)))) return true;
+  const r = contato(s,ctx,b,b.a === 'eter' ? 'resina' : 'eter');
+  if (!r) return false;
+  const o = r.presa && buscarEntidade(s,r.presa);
+  return distancia(o && vivo(o) ? o : r,b) < 0.6;
+}
+
+// A janela de combo de uma habilidade não determina quanto dura a matéria no chão.
+// Só um segundo arremesso puro usa essa busca e não há novo lançamento de habilidade.
+function combinarNoContato(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba) {
+  if (b.a === 'eter' || b.a === 'fulminato') {
+    const cola = s.bombas?.find(o => o.donoId === e.id && !o.b && o.a === 'resina' &&
+      !o.fragmento && !o.ressoou && !o.detonar && (o.presa || o.fixada) &&
+      distancia(o,b) <= 1 && tiroLivre(s,ctx,ponto(b),ponto(o)));
+    // Uma gota antiga pode ter cedido lugar a outra antes de a carga presa expirar.
+    if (cola && !s.residuos?.some(r => r.frascoId === cola.id && r.ateTick > s.tick)) {
+      const r = deixarResiduo(s,e,cola,'resina');
+      r.frascoId = cola.id;
+      if (cola.presa) r.presa = cola.presa;
+    }
+  }
+  if (b.combo) return;
+  for (const [id,[a,segunda]] of Object.entries(PARES)) {
+    if (b.a !== segunda || a === 'cristal' || !contato(s,ctx,b,a)) continue;
+    b.combo = id;
+    return;
+  }
+  if (b.a === 'mercurio' || b.a === 'oleo') b.combo = b.a === 'mercurio' ? 'bilhares_de_vidro' : 'varredura';
 }
 
 export function decantar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[],
@@ -114,8 +171,9 @@ export function conduzir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: 
     if (!r) return false;
     b.polo = r.id;
     b.ressoou = true;
-    reagiuDaVia(s,ctx,e,out);
-    return avancarOrbita(s,ctx,e,b,r);
+    const entrou = avancarOrbita(s,ctx,e,b,r);
+    if (entrou) registrarReacao(s,ctx,e,b.combo,out);
+    return entrou;
   }
   if (b.combo !== 'rastro_de_caca_alquimico') return false;
   const r = contato(s,ctx,b,'oleo');
@@ -123,6 +181,7 @@ export function conduzir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: 
   const proxima = s.residuos?.find(o => o.donoId === e.id && o.a === 'oleo' && o.id > (b.trilha ?? r.id)
     && o.ateTick > s.tick && distancia(b,o)<=3 && tiroLivre(s,ctx,ponto(b),ponto(o)));
   if (proxima) {
+    if (b.trilha === undefined) registrarReacao(s,ctx,e,b.combo,out);
     b.trilha ??= r.id;
     if (distancia(b,proxima) < 0.6) b.trilha = proxima.id;
     direcionar(b,proxima.x-b.x,proxima.y-b.y,0.3);
@@ -134,20 +193,22 @@ export function conduzir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: 
     b.alvo = alvo.id;
     direcionar(b,alvo.x-b.x,alvo.y-b.y,0.26);
     b.ressoou = true;
-    reagiuDaVia(s,ctx,e,out);
+    if (b.trilha === undefined) registrarReacao(s,ctx,e,b.combo,out);
   }
   return false;
 }
 
 /** true mantém o frasco em campo, por exemplo aderido à vítima ou em órbita. */
 export function reagir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[]) {
-  if (b.b || b.fragmento || b.ressoou || !b.combo) return false;
+  if (b.b || b.fragmento || b.ressoou || b.oficio) return false;
+  combinarNoContato(s,ctx,e,b);
+  if (!b.combo) return false;
   const par = PARES[b.combo];
   if (!par) return false;
   if (par[0] === 'cristal') {
     if (recolherCacos(s,ctx,b)) {
       b.ressoou = true;
-      reagiuDaVia(s,ctx,e,out);
+      registrarReacao(s,ctx,e,b.combo,out);
     } else delete b.combo;
     return false;
   }
@@ -158,8 +219,12 @@ export function reagir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bo
   }
   if (!b.detonar && conduzir(s,ctx,e,b,out)) return true;
   if (b.combo === 'rastro_de_caca_alquimico') return false;
+  b.reagente = r.id;
+  if (r.frascoId !== undefined) {
+    const cola = s.bombas?.find(o => o.id === r.frascoId);
+    if (cola) cola.ressoou = true;
+  }
   b.ressoou = true;
-  reagiuDaVia(s,ctx,e,out);
   switch (b.combo) {
     case 'barril_vivo': {
       if (b.detonar) break;
@@ -169,6 +234,7 @@ export function reagir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bo
       b.vx = b.vy = 0;
       b.ateTick = Math.min(b.ateTick,s.tick+ticksDe(2600));
       r.ateTick = s.tick;
+      registrarReacao(s,ctx,e,b.combo,out);
       return true;
     }
     case 'trilha_marcada': {
@@ -181,11 +247,13 @@ export function reagir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bo
         deixarResiduo(s,e,p,'oleo');
       }
       r.ateTick = s.tick;
+      registrarReacao(s,ctx,e,b.combo,out);
       break;
     }
     case 'estilhaco_de_retorno':
       direcionar(b,r.rumoX ?? b.vx,r.rumoY ?? b.vy,0.26);
       r.ateTick = s.tick;
+      registrarReacao(s,ctx,e,b.combo,out);
       break;
   }
   return false;

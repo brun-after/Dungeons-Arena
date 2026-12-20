@@ -1,3 +1,4 @@
+import { comandoDaFormula, comandoDeMovimento } from '../../src/combat/alquimista/controles';
 import { receita } from '../../src/ui/formulas-alquimicas';
 import { reagirAoAcerto } from '../../src/combat/alquimista/corpo';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +54,63 @@ function usar(f: Formula, x=6, y=5): Comando { return { t:'usarHabilidade', id:i
 function movimento(botao:number):Comando { return {t:'movimentoClasse', botao}; }
 describe('Manopla do Alquimista',()=>{
   afterEach(()=>{ vi.unstubAllGlobals(); });
+  it.each(['resina','eter'] as const)('os dois botões confirmam a mistura e aceitam controle imediato por %s', botao=>{
+    const a=arena([]), j=a.ent('j');
+    a.tick([usar('resina')]);
+    expect(comandoDaFormula(a.estado,j,'resina')).toBe('lancar');
+    expect(comandoDaFormula(a.estado,j,'eter')).toBe('misturar');
+    expect(comandoDeMovimento(a.estado,j,1)).toBe('Beber');
+    a.tick([usar('eter')]);
+    expect(comandoDaFormula(a.estado,j,'eter')).toBe('lancar');
+    a.tick([usar(botao,7,5),usar(botao,7,5)]);
+    expect(comandoDeMovimento(a.estado,j,1)).toBeUndefined();
+    expect(comandoDeMovimento(a.estado,j,2)).toBe('Detonar');
+    expect(comandoDaFormula(a.estado,j,'resina')).toBe('atrair');
+    expect(comandoDaFormula(a.estado,j,'eter')).toBe('repelir');
+    expect(a.de('acaoIniciada').filter(x=>x.atorId===j.id)).toHaveLength(1);
+    for(let i=0;i<30 && !a.estado.bombas?.length;i++) a.tick();
+    expect(a.estado.bombas?.[0]).toMatchObject({a:'resina',b:'eter',controle:botao==='eter'?'repelir':'atrair'});
+  });
+  it('X antecipa o fechamento do Núcleo e só volta a saltar depois da implosão',()=>{
+    const a=arena(), j=a.ent('j');
+    a.tick([usar('eter'),usar('resina'),usar('eter')]);
+    a.ticks(60);
+    expect(comandoDeMovimento(a.estado,j,2)).toBe('Implodir');
+    expect(j.retorta?.reacao).toBeUndefined();
+    const antes = a.ent('b0').hp;
+    a.tick([movimento(2)]);
+    expect(a.ent('b0').hp).toBeLessThan(antes);
+    expect(a.de('movimentoClasse')).toHaveLength(0);
+    expect(comandoDeMovimento(a.estado,j,2)).toBeUndefined();
+  });
+  it('uma bomba aderida aceita X e preserva a outra fórmula preparada',()=>{
+    const a=arena(), j=a.ent('j');
+    a.tick([usar('resina'),usar('resina')]); a.ticks(52);
+    expect(a.estado.bombas?.[0]?.presa).toBe('b0');
+    expect(comandoDaFormula(a.estado,j,'resina')).toBe('recarga');
+    a.tick([usar('eter'),movimento(2)]);
+    expect(j.retorta?.preparo).toEqual({a:'eter'});
+    expect(comandoDeMovimento(a.estado,j,1)).toBe('Beber');
+    expect(comandoDeMovimento(a.estado,j,2)).toBeUndefined();
+  });
+  it('a mira de toque ignora o último cursor, troca aliado por inimigo e deixa marcar o chão',()=>{
+    vi.stubGlobal('addEventListener',vi.fn());
+    const a=arena(), j=a.ent('j');
+    const g=criarJogador(obter(CONTEUDO.classes.get('guerreiro'),'classe'),'aliado',4,5,ctx.balance);
+    g.equipe=j.equipe;
+    a.estado.entidades.push(g);
+    const m=criarAlvoDeSuporte({ctx,estado:()=>a.estado,jogador:()=>j,toque:true,cursor:()=>({x:3,y:4}),aoEscolher:()=>{}});
+    const id=idFormula('eter');
+    expect(m.mirarChao({x:3,y:2})).toBe(false);
+    a.tick([usar('resina'),usar('eter')]);
+    expect(m.tocar({x:4,y:5})).toBe(true);
+    expect(m.alvoPara(id)).toBe(g.id);
+    m.esquecer();
+    expect(m.alvoPara(id)).toEqual({x:6,y:5});
+    expect(m.mirarChao({x:4,y:3})).toBe(true);
+    expect(m.alvoPara(id)).toEqual({x:4,y:3});
+    expect(m.alvoPara(idFormula('resina'))).toEqual({x:4,y:3});
+  });
   it('a mistura debita e registra a mana das duas fórmulas em um só evento',()=>{
     const a=arena(), j=a.ent('j'), mana=j.mana;
     a.tick([usar('resina'),usar('eter'),usar('eter')]);

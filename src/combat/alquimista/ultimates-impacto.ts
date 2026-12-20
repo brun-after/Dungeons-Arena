@@ -1,3 +1,4 @@
+import { origemTracao, registrarTracao } from './tracao';
 import type { Celula } from '../../core/comandos';
 import type { ContextoSimulacao } from '../../core/contexto';
 import { buscarEntidade, type EstadoJogo } from '../../core/estado';
@@ -66,14 +67,19 @@ export function atingir(q: Quadro, alvo: Entidade, etapa: string, extra = 0): vo
     mira: ponto(alvo), secundario: true, danoExtra: extra }, saida);
 }
 
-export function mover(q: Quadro, e: Entidade, destino: Celula, passos = 1): void {
+export function mover(q: Quadro, e: Entidade, destino: Celula, passos = 1, atrair = false): void {
   // A defesa de inamovível, imunidades, o relevo e a colisão ficam a cargo do fluxo comum.
   if (!valido(q,e) || e.arquetipo === 'boss' || e.efeitos.some(f=>f.ateTick>q.estado.tick && (f.tipo==='firme' || f.tipo==='imune_dano'))) return;
   const d = rumo(e, destino);
   const dx = Math.round(d.x), dy = Math.round(d.y);
   if (distancia(e, destino) < 0.5) return;
+  const de = atrair && origemTracao(e,q.estado.tick);
+  const x = e.x, y = e.y;
   aplicarEfeito(q.estado, q.ctx, e, construirEfeito('empurrao', { valor: passos }),
     { id: q.ator.id, x: e.x - dx, y: e.y - dy, habilidadeId: q.hab.id, acaoId: q.u.id }, null, q.saida);
+  if (x === e.x && y === e.y) return;
+  if (de) registrarTracao(e,q.estado.tick,de,q.u,8);
+  else delete e.tracao;
 }
 export function prender(q: Quadro, alvo: Entidade, duracaoMs: number): void {
   if (!valido(q,alvo) || alvo.arquetipo === 'boss') return;

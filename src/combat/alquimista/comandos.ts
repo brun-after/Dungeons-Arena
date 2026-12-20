@@ -9,14 +9,13 @@ import { acaoBloqueada } from '../efeitos';
 import { habilidadeDoAtor, perfilPara } from '../perfil';
 import { chaveRecarga, iniciarAcao, recargaRestante } from '../acao';
 import { registrarRecarga } from '../cargas';
-import { alquimista, contem, formulaDe, idFormula, livre, retorta, type Uso } from './tipos';
-import { cabemBombas, manipular } from './bombas';
+import { alquimista, formulaDe, idFormula, retorta, type Uso } from './tipos';
+import { cabemBombas, detonarNoComando, manipular } from './bombas';
 import { detonacaoDaVia } from './vias';
 
-export const equipadas = (e: Entidade) => e.bolsa?.barra.slice(0, 2) ?? e.habilidades.slice(0, 2);
-export function possuiBomba(estado: EstadoJogo, e: Entidade, solta = false): boolean {
-  return !!estado.bombas?.some(b => b.donoId === e.id && !b.detonar && (!solta || livre(b)));
-}
+import { arremesso, comandoDaFormula, comandoDeMovimento, equipadas, nucleosAtivos } from './controles';
+export { equipadas } from './controles';
+
 function usar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, uso: Uso, alvo: Celula | string | undefined, saida: EventoSimulacao[]) {
   const id = idFormula(uso.a);
   const recusar = (motivo: 'recurso' | 'limite' | 'recarga' | 'sem_alvo') => {
@@ -53,29 +52,46 @@ export function pedirFormula(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   const barra = equipadas(e);
   if (!vivo(e) || !barra.includes(id) || !e.habilidades.includes(id) || acaoBloqueada(e, estado.tick, 'magico')) return true;
   const r = retorta(e);
-  if (recargaRestante(estado, e.id, id)) {
-    if (possuiBomba(estado, e, true)) manipular(estado, e, barra[0] === id);
-    return true;
-  }
-  if ((r.rupturaAte ?? 0) > estado.tick) return true;
   if (r.preparo && (!barra.includes(idFormula(r.preparo.a)) || (r.preparo.b && !barra.includes(idFormula(r.preparo.b))))) delete r.preparo;
-  if (!r.preparo) r.preparo = { a: f };
-  else if (!contem(r.preparo, f)) r.preparo.b = f;
-  else usar(estado, ctx, e, { ...r.preparo }, alvo, saida);
+  const comando = comandoDaFormula(estado,e,f);
+  if (comando === 'atrair' || comando === 'repelir') {
+    const u = arremesso(e);
+    if (e.acao && u && u.comando !== 'detonar') e.acao.uso = { ...u, comando };
+    const mira = typeof alvo === 'string' ? buscarEntidade(estado,alvo) : alvo;
+    manipular(estado,e,comando === 'atrair',mira);
+  } else if (comando === 'recarga' || comando === 'ruptura') {
+    saida.push({ t:'acaoRecusada', tick:estado.tick, atorId:e.id, habilidadeId:id, motivo:comando === 'ruptura' ? 'bloqueado' : 'recarga' });
+  } else if (comando === 'preparar') r.preparo = { a: f };
+  else if (comando === 'misturar' && r.preparo) r.preparo = { a: r.preparo.a, b: f };
+  else if (r.preparo) usar(estado, ctx, e, { ...r.preparo }, alvo, saida);
   return true;
 }
+
 export function movimentoRetorta(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, botao: number | undefined, saida: EventoSimulacao[]) {
-  if (!alquimista(e) || !vivo(e)) return false;
-  if (botao === 1 && e.retorta?.preparo) {
+  if (!vivo(e)) return false;
+  const comando = comandoDeMovimento(estado,e,botao);
+  if (comando === 'Beber' && e.retorta?.preparo) {
     usar(estado, ctx, e, { ...e.retorta.preparo, beber: true }, undefined, saida);
     return true;
   }
-  if (botao === 2 && possuiBomba(estado, e)) {
+  if (comando === 'Implodir') {
     if (acaoBloqueada(e, estado.tick, 'magico')) return true;
-    for (const b of estado.bombas ?? []) if (b.donoId === e.id) b.detonar = true;
+    // Usa exatamente o fim natural do campo, com o que já foi capturado.
+    for (const r of nucleosAtivos(estado,e)) {
+      const alvo = r.presa && buscarEntidade(estado,r.presa);
+      if (alvo && vivo(alvo)) { r.x = alvo.x; r.y = alvo.y; }
+      r.ateTick = estado.tick;
+    }
+    return true;
+  }
+  if (comando === 'Detonar') {
+    if (acaoBloqueada(e, estado.tick, 'magico')) return true;
+    const u = arremesso(e);
+    if (e.acao && u) e.acao.uso = { ...u, comando: 'detonar' };
+    for (const b of estado.bombas ?? []) if (b.donoId === e.id) detonarNoComando(estado,b);
     detonacaoDaVia(estado, ctx, e, saida);
     return true;
   }
-  if (botao === 0 && e.retorta) delete e.retorta.preparo;
+  if (comando === 'Cancelar' && e.retorta) delete e.retorta.preparo;
   return false;
 }
