@@ -17,8 +17,17 @@ export function potenciaNaDistancia(d:number, raio:number) {
   return 1-.35*Math.min(1,Math.max(0,(d/raio-.52)/.48));
 }
 
+export const RAIO_ETER = 4.225;
 export function raioDoPolo(p: Preparo) {
-  return contem(p,'resina') ? 4 : 3.25;
+  return contem(p,'resina') ? 5.2 : RAIO_ETER;
+}
+
+/** O raio anterior no nível 30 já incluía o primeiro marco de área (6 + 1). */
+export function singularidadeNoNivel(nivel:number) {
+  const n = Math.min(100, Math.max(1, nivel));
+  const depois = Math.max(0, n-30)/70;
+  const raio = n < 30 ? RAIO_ETER + (7-RAIO_ETER)*(n-1)/29 : 7 + 1.75*depois;
+  return { raio, raioDano: n < 30 ? raio : 7 + depois, atracaoPct: 100 + 3*Math.floor(n/10) };
 }
 
 export const RAIO_IMPLOSAO = 2.25;

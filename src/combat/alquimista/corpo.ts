@@ -13,7 +13,8 @@ import { avancar } from '../efeitos-instantaneos';
 import type { Habilidade } from '../habilidades';
 import { construirEfeito } from '../registro-efeitos';
 import { deixarResiduo } from './campos';
-import { aplicarFormula, deslocar, distancia, explosao, ferir, ponto, presa, proximos } from './impactos';
+import { RAIO_ETER } from './alcance';
+import { aplicarFormula, deslocar, distancia, explosao, ferir, ponto, presa, proximos, puxarPeloEter } from './impactos';
 import { retortaDe } from './oficio';
 import { contem, par, retorta, type Dose, type Formula } from './tipos';
 import { acertoImbuidoDaVia } from './vias';
@@ -81,11 +82,13 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
   const eter=contem(d,'eter'), cola=contem(d,'resina');
   if (moveu && (cola || contem(d,'oleo'))) {
     // O polo da dose acompanha quem bebeu. O rastro leva só o material derramado.
-    if (eter) deixarResiduo(s,e,antes,cola?'resina':'oleo');
-    else deixarResiduo(s,e,antes,d.a,d.b);
+    const r = eter ? deixarResiduo(s,e,antes,cola?'resina':'oleo') : deixarResiduo(s,e,antes,d.a,d.b);
+    if (cola && distancia(antes,e)<=3 && !r.frascoId) r.escorreAte=ponto(e);
   }
-  if (moveu && (eter || cola)) for (const o of proximos(s,ctx,e,e,eter?3.25:2.25).slice(0,eter?6:2)) {
-    if ((o.tracao?.fim??0)<=s.tick) deslocar(s,ctx,o,e,-1);
+  if (moveu && (eter || cola)) for (const o of proximos(s,ctx,e,e,eter?RAIO_ETER:2.25).slice(0,eter?6:2)) {
+    if ((o.tracao?.fim??0)>s.tick) continue;
+    if (eter) puxarPeloEter(s,ctx,o,e,RAIO_ETER);
+    else deslocar(s,ctx,o,e,-1);
   }
   if (moveu && (contem(d,'mercurio') || contem(d,'oleo'))) {
     for (const o of proximos(s,ctx,e,e,1.6)) {

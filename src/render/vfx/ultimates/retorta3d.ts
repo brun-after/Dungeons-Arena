@@ -10,6 +10,7 @@ import { alturaBomba, TINTA } from './retorta-visual';
 import { ciclo, LotesAlquimicos, type Altura } from './retorta-lotes';
 import { aderencia, atracao, campo, explodir, prever, type MiraAlquimica, type Ruptura } from './retorta-reacoes';
 import { ultimate } from './retorta-fenomenos';
+import { TrilhasDeResina } from './retorta-resina';
 export type { MiraAlquimica } from './retorta-reacoes';
 
 interface Rastro extends Ruptura {
@@ -29,6 +30,7 @@ function visivel(vista: readonly number[] | undefined, p: Celula, raio: number) 
 
 export class Retorta3d {
   private readonly palco: LotesAlquimicos;
+  private readonly resina = new TrilhasDeResina();
   private readonly rastros = new Map<number,Rastro>();
   private readonly rupturas: Ruptura[]=[];
   private numero=0;
@@ -148,13 +150,36 @@ export class Retorta3d {
       this.lembrar(s,u,p.altura(u.x,u.y)+.66,t);
     }
     n=0;
+    this.resina.iniciar(s.tick);
     if(s.residuos) for (const r of s.residuos) {
       if (!visivel(vista,r,r.raio+1)) continue;
       if(++n>30) break;
       campo(p,s,r,t);
+      this.resina.campo(s,r,(a,b,w,k)=>{
+        const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
+        const ha=p.altura(a.x,a.y), hb=p.altura(b.x,b.y);
+        if (d<.01 || Math.abs(ha-hb)>1) return;
+        const x=(a.x+b.x)/2, y=(a.y+b.y)/2, h=(ha+hb)/2;
+        const ang=-Math.atan2(dy,dx);
+        p.peca('trilha',0x994509,x,y,h+.038,.77*Math.hypot(d,hb-ha),.087*w,w,0,ang,Math.atan2(hb-ha,d),TINTA.resina);
+        const lado=Math.sin(k*2.4), l=w*(.72+.62*Math.abs(lado))*Math.sign(lado);
+        const px=x-dy*l/d, py=y+dx*l/d, gota=w*(.09+.12*Math.abs(lado));
+        p.peca('liquido',0xc77819,px,py,p.altura(px,py)+.04,gota,.073*w,gota*.71,0,ang,0,0xffdb6b);
+        if (w>.36) {
+          const f=ciclo(t*.89+k*.618);
+          const u=x+dx*(f-.5), v=y+dy*(f-.5);
+          p.peca('brilho',0xffda86,u,v,p.altura(u,v)+.11,.052*Math.sin(Math.PI*f),.021,.03,0,ang);
+        }
+      },(alvo,de,k)=>{
+        const z=p.altura(alvo.x,alvo.y);
+        const f=ciclo(.82*t+k*.29);
+        p.peca('gota',0xc47c1b,alvo.x+.22,alvo.y,z+.52-.37*f,.088,.13+.11*f,.087,0,k,.26,TINTA.resina);
+        if(de && Math.hypot(alvo.x-de.x,alvo.y-de.y)<=3.1) atracao(p,de,alvo,z+.49,t+k*.27,TINTA.resina,true);
+      });
       materiaEmTracao(p,s,r);
       if(contem(r,'eter')) this.lembrar(s,r,p.altura(r.x,r.y)+.65,t);
     }
+    this.resina.finalizar();
     // As transições são somente visuais. Mudar a câmera ou voltar no replay não cria uma explosão.
     for(const [id,r] of this.rastros) if (r.quadro!==this.numero) {
       this.rastros.delete(id);

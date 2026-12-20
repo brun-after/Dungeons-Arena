@@ -8,6 +8,7 @@ import { resolverHabilidade } from '../compilar-habilidade';
 import type { FonteDeDano } from '../dano';
 import type { Habilidade } from '../habilidades';
 import { formulaDe } from './tipos';
+import { singularidadeNoNivel } from './alcance';
 import { capturar, colapsar, soltarBombas } from './ultimates-eter';
 import { aberto, ponto, proximos, rumo, visivel, type Quadro } from './ultimates-impacto';
 import { abrirPar, acompanharPar, fecharPar } from './ultimates-pares';
@@ -36,7 +37,7 @@ export function iniciarUltimateAlquimica(estado: EstadoJogo, ctx: ContextoSimula
   const u: UltimateAlquimica = {
     id:novoId(estado), tipo, a,b, chave:hab.chave, fonte, inicio:estado.tick, fim:estado.tick + (fim ?? ticksDe(2100)),
     ...(hab.rank === 5 && { repetir:estado.tick + (tempos.at(-1) ?? ticksDe(2800)) }),
-    raio:hab.raioArea,
+    ...(a==='eter' || b==='eter' ? singularidadeNoNivel(ator.nivel) : { raio:hab.raioArea }),
     origem, mira:ponto(mira), ...ponto(mira), rumo:dir, dir:{...dir},
     detritos:0, tiros:0, capturados:[], pontos:[], nos:[], abertos:[], atingidos:[],
   };

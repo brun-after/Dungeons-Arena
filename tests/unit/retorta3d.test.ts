@@ -60,6 +60,28 @@ describe('Retorta no palco 3D',()=>{
     }
     r.destruir();
   });
+  it('desenha trechos contínuos para a dose e para quem anda com resina, sem atravessar teleportes',()=>{
+    const {r,s,e,alvo,lote,conferir}=montar();
+    const dose=deixarResiduo(s,e,e,'resina');
+    dose.escorreAte={x:3,y:6};
+    const gota=deixarResiduo(s,e,alvo,'resina');
+    gota.presa=alvo.id;
+    r.quadro(s);
+    expect(lote('trilha').count).toBe(1);
+    alvo.y=alvo.py=6;
+    s.tick+=6;
+    r.quadro(s);
+    expect(lote('trilha').count).toBe(2);
+    expect(conferir()).toBeGreaterThan(2);
+    alvo.x=alvo.px=10;
+    s.tick+=6;
+    r.quadro(s);
+    expect(lote('trilha').count).toBe(1);
+    delete s.residuos;
+    r.quadro(s);
+    expect(conferir()).toBe(0);
+    r.destruir();
+  });
   it('mantém a superfície do líquido irregular, com relevo e uma margem no piso',()=>{
     const {r,lote}=montar();
     for(const nome of ['seiva','petroleo','azougue']){

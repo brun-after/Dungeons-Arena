@@ -87,7 +87,7 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
   const recursos = [custo.custoMana ? String(custo.custoMana) + ' de mana' : '', custo.custoVida ? String(custo.custoVida) + ' de vida' : ''].filter(Boolean);
   const rotulo = h.formulaCura ? 'Recupera vida' : h.formulaDano ? 'Causa dano' + (h.elemento ? ' de ' + nomeDoElemento(h.elemento).toLocaleLowerCase('pt-BR') : '') : '';
   const flecha = usoDaFlecha(j, h);
-  const forma = flecha ?? linhaDaForma(h);
+  const forma = flecha ?? linhaDaForma(h, j.nivel);
   const f = formulaDe(h.id);
   if (nivel === 0) {
     const efeito = h.efeitos.find(e => e.tipo !== 'efeito_atrasado');

@@ -3,7 +3,8 @@ import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-run
 import { TELECINESE, RAIO_DESTROCOS } from '../combat/telecinese-catalogo';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe } from '../combat/alquimista/tipos';
-import { raioDeRuptura, raioDoPolo } from '../combat/alquimista/alcance';
+import { raioDeRuptura, raioDoPolo, singularidadeNoNivel } from '../combat/alquimista/alcance';
+import { buracoNegro } from '../combat/alquimista/ultimates-tipos';
 import { DONS } from '../combat/fusao/dons';
 import { ritmoDoCanal } from '../combat/entrega/cadencias';
 import { BALANCE_PADRAO } from '../core/contexto';
@@ -62,7 +63,14 @@ const media = (formula: string) => {
   return (f.min + f.max) / 2;
 };
 
-export function linhaDaForma(h: Habilidade): string {
+export function linhaDaForma(h: Habilidade, nivel?:number): string {
+  if (buracoNegro(h.id)) {
+    const base = `Buraco negro · alcance da mira ${h.alcanceCelulas}`;
+    if (nivel===undefined) return base+' · cresce até o nível 100 · atração mais forte a cada 10 níveis';
+    const {raio,raioDano,atracaoPct} = singularidadeNoNivel(nivel);
+    const formatar=(r:number)=>String(Math.round(r*1000)/1000).replace('.',',');
+    return `${base} · raio de atração ${formatar(raio)} · raio do colapso ${formatar(raioDano)} · frequência de atração ${atracaoPct}%`;
+  }
   const formula = formulaDe(h.id);
   if (formula) {
     const raio = raioDeRuptura({ a: formula, ajusteRaio: h.raioArea - 2 });

@@ -168,7 +168,10 @@ export function campo(p:Palco, estado:EstadoJogo,r:Residuo,t:number) {
   const raio=r.raio*escala*(eter?.44:1);
   if(eter) convergir(p,r,z,t,T[r.a==='eter'?r.b??r.a:r.a],escala);
   if(oleo) oleoFrio(p,r,z,t,raio);
-  if(resina) resinaViva(p,r,z,t,raio*(oleo?.69:1));
+  if(resina && !r.escorreAte) {
+    if (r.presa && !eter) p.peca('seiva',0x974b13,r.x,r.y,z+.031,.54*escala,.09,.41*escala,0,r.id,0,T.resina);
+    else resinaViva(p,r,z,t,raio*(oleo?.69:1));
+  }
   if(mercurio) p.peca('azougue',0x173456,r.x,r.y,z+.052,raio*.73,.128,raio*.63,0,r.id,0,T.mercurio);
   if(fogo||cristal||enxofre) {
     const cor=fogo?T.fulminato:cristal?T.cristal:T.enxofre;

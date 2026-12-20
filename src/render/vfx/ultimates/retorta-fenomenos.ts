@@ -91,7 +91,7 @@ function singularidade(p:Palco,s:EstadoJogo,u:U,t:number) {
     case 'disco':
       for(const lado of lados) {
         const origem=projetar(u,u.rumo,-u.raio*.72,lado*1.33);
-        const ponta=projetar(u,u.rumo,u.raio+2,lado*.16);
+        const ponta=projetar(u,u.rumo,(u.raioDano??u.raio)+2,lado*.16);
         veio(p,'petroleo',origem,u,.44,0x192537,cor);
         fio(p,origem,u,piso(p,origem)+.12,h,t*1.8,cor,prata,.49,lado*.73);
         fio(p,u,ponta,h,piso(p,ponta)+.15,t*1.8,cor,prata,-.43,lado*.47);
