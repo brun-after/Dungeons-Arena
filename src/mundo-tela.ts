@@ -499,11 +499,15 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   };
   const teclaMapa = (ev: KeyboardEvent) => {
     // 19/11/2026 (D-187): a tecla do mapa vem das Configurações (o M, por padrão).
-    if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+    if (ev.repeat || ev.defaultPrevented) return;
+    if (ev.target instanceof HTMLElement && ev.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (document.querySelector('dialog[open]')) return;
     const codigo = normalizarCodigo(ev.code), atalhos = lerPreferencias().atalhos;
     if (codigo === atalhos.mapa) verMapa();
     else if (codigo === atalhos.portal) usarPortal(); // 07/12/2026: o Portal temporário e a Pedra de retorno.
     else if (codigo === atalhos.retorno) usarRetorno();
+    else return;
+    ev.preventDefault();
   };
 
   const tratarAviso = (a: AvisoDoMundo) => {
@@ -531,7 +535,7 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
     } else if (a.tipo === 'destinosRetorno') {
       abrirRetorno(a, reino, destino => { eu.viajar(destino, 'pergaminho'); });
     } else if (a.tipo === 'portais') {
-      abrirPortal(a, Date.now(), (destino, pagamento) => {
+      abrirPortal(a, horaDaSala, (destino, pagamento) => {
         eu.viajar(destino, pagamento);
       });
     } else if (a.tipo === 'visoesParty') {
@@ -658,7 +662,10 @@ async function jogarNoMundo(raiz: HTMLElement, servidor: string, tokenAntigo: st
   if (atalhos) {
     atalhos.querySelector('.acoes-cabecalho')?.after(relogio.elemento);
     ui.querySelector('.titulo-cabecalho')?.append(social.elemento);
-  } else ui.append(relogio.elemento, social.elemento);
+  } else {
+    (ui.querySelector('.cabecalho') ?? ui).append(relogio.elemento);
+    ui.append(social.elemento);
+  }
   // Marco 53 (22/11/2026, D-203): morto fora de dungeon, a escolha de onde renascer.
   const nomeDaRegiao = (id: string | undefined) => reino.regioes.find((r) => r.id === id)?.nome ?? id ?? '';
   const renascer = criarEscolhaDeRenascer(camada.querySelector<HTMLElement>('.camada-ui') ?? camada, enviarAcao, () => ({

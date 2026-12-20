@@ -17,7 +17,7 @@ import { lerLugar } from '../mundo/lugares';
 import type { Reino } from '../mundo/reino';
 import { criarConviteHud } from './convite-hud';
 import { criarJanelaTroca } from './janela-troca';
-import { botao, linhaDeAcoes, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
+import { botao, entradaDaParty, linhaDeAcoes, lista, painel, paragrafo, subtitulo } from './mundo-dialogos';
 import { criarContatos } from './contatos-mundo';
 import './mundo-social.css';
 
@@ -138,10 +138,7 @@ export function criarPainelSocial(o: OpcoesDoSocial): PainelSocial {
     if (meuGrupo.codigo) secaoGrupo.append(paragrafo(t('mundo.grupo.codigo', { codigo: meuGrupo.codigo })));
     if (!meuGrupo.id) {
       secaoGrupo.append(botao(t('mundo.grupo.criarCodigo'), () => { o.enviar({ a: 'grupo', op: 'criar_codigo' }); }));
-      const entrada = document.createElement('input');
-      entrada.maxLength = 12; entrada.placeholder = t('mundo.grupo.digitarCodigo');
-      entrada.setAttribute('aria-label', t('mundo.grupo.digitarCodigo'));
-      secaoGrupo.append(entrada, botao(t('mundo.grupo.entrarCodigo'), () => { o.enviar({ a: 'grupo', op: 'entrar_codigo', codigo: entrada.value.trim().toUpperCase() }); }));
+      secaoGrupo.append(...entradaDaParty(codigo => { o.enviar({ a: 'grupo', op: 'entrar_codigo', codigo }); }));
     }
     desenharMembros();
     secaoGrupo.append(ul);

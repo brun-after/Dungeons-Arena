@@ -30,6 +30,9 @@ test('Jornada mostra vida e localização, envia duelo e aceita a saída de qual
     await b.getByRole('button', { name: 'Fechar' }).click();
     await a.getByRole('button', { name: 'PvP amistoso' }).click();
     await a.getByRole('radio', { name: 'CaioSol' }).check();
+    // Tocar outra vez no modo já selecionado deve manter o participante no pedido.
+    await a.getByRole('button', { name: 'PvP amistoso' }).click();
+    await expect(a.getByRole('radio', { name: 'CaioSol' })).toBeChecked();
     await page.screenshot({ path: info.outputPath('jornada-party.png') });
     await a.getByRole('button', { name: 'Enviar desafio' }).click();
     const placar = outro.locator('.party-placar');

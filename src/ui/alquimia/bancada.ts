@@ -181,13 +181,14 @@ export function desenharAlquimia(corpo: HTMLElement, j: Entidade, ctx: ContextoS
     // O clarão corre antes; a bancada esvazia quando a ficha mudar (as partes saem da bolsa).
     setTimeout(() => { emitir(cmd); }, 700);
   }, 'botao-cabecalho botao-transmutar');
-  transmutar.disabled = !pode;
+  const podeTransmutar = ctx.modo.comandosDeRede.includes('fundir');
+  transmutar.disabled = !podeTransmutar || !pode;
   if (motivo) transmutar.title = t(`habilidades.motivo.${motivo}` as ChaveTexto);
   if (pode) {
     const pct = chanceDeFusao(bolsa, pedido.partes, j.atributos.inteligencia);
     acoes.append(el('span', 'detalhe-item', t('alquimia.chance', { pct: Math.floor(pct * 10) / 10 })));
   }
-  if (pode) acoes.append(el('span','detalhe-item','A tentativa consome as magias e runas mesmo se falhar.'));
+  if (pode && podeTransmutar) acoes.append(el('span','detalhe-item','A tentativa consome as magias e runas mesmo se falhar.'));
   acoes.append(transmutar);
   roda.append(acoes);
 

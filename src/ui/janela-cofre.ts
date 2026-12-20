@@ -6,6 +6,7 @@
 // No baú, com o Pergaminho do entregador na mochila, o modo de entrega marca as pilhas que o lobo leva ao banco.
 // Texto sempre por `textContent`.
 
+import { ocupacaoDaRemessa } from '../arena/protocolo';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { ItemNaMochila } from '../entities/entidade';
 import { svgDoIcone } from '../data/icones';
@@ -139,14 +140,26 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
   const sua = coluna('mochila', t('mundo.cofre.mochila'), mochila, capacidade);
   const remessa = entrega && estado.paga;
   if (!a.gestao && !remessa) {
-    const valor = campoNumero(t('mundo.banco.valor'), Math.min(100, Math.max(1, o.ouro())), 1, 100_000_000);
+    // O mesmo campo serve para depositar. O espaço restante na mochila só limita os saques.
+    const espaco = Math.max(0, o.ctx.balance.economia.ouroMax - o.ouro());
+    const saqueMax = Math.min(a.ouro, espaco);
+    const valor = campoNumero(t('mundo.banco.valor'), Math.min(100, saqueMax || 100, Math.max(1, o.ouro())), 1, 100_000_000);
+    const tirar = comChave(botao(t('mundo.banco.tirarOuro'), () => {
+      o.enviar({ a: 'bancoOuro', op: 'tirar', valor: valor.valor(), ...caixa });
+    }, false, 'botao-cabecalho botao-ouro'), 'tirar-ouro');
+    const atualizarSaque = () => { tirar.disabled = valor.valor() > saqueMax; };
+    valor.el.addEventListener('input', atualizarSaque);
+    atualizarSaque();
     const ouroBanco = el('div', 'ouro-troca');
     ouroBanco.append(
       el('span', 'saldo-troca', a.caixa ? `Ouro no baú: ${String(a.ouro)}` : t('mundo.cofre.ouroBanco', { ouro: a.ouro })),
       valor.el,
-      comChave(botao(t('mundo.banco.tirarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'tirar', valor: valor.valor(), ...caixa }); }, a.ouro <= 0, 'botao-cabecalho botao-ouro'), 'tirar-ouro'),
+      tirar,
       comChave(botao(t('mundo.banco.guardarOuro'), () => { o.enviar({ a: 'bancoOuro', op: 'guardar', valor: valor.valor(), ...caixa }); }, o.ouro() <= 0, 'botao-cabecalho botao-ouro'), 'guardar-ouro'),
     );
+    if (espaco < a.ouro) ouroBanco.append(el('span', 'saldo-troca', espaco
+      ? `Cabem mais ${espaco} de ouro na mochila.`
+      : 'A mochila atingiu o limite de ouro. Deposite antes de sacar.'));
     bau.append(ouroBanco);
     const ouroMochila = el('div', 'ouro-troca');
     ouroMochila.append(el('span', 'saldo-troca', t('mundo.cofre.ouroMochila', { ouro: o.ouro() })));
@@ -184,20 +197,26 @@ export function desenharCofre(corpo: HTMLElement, a: AvisoBanco, estado: EstadoD
     };
     const doBau = campoOuro(bau, a.ouro, 'ouroBau');
     const daMochila = campoOuro(sua, o.ouro(), 'ouroMochila');
+    const pedido = () => ({ a: 'remessa' as const, itens, ouroBau: Number(doBau.value), ouroMochila: Number(daMochila.value) });
+    resumo.setAttribute('role', 'status');
     const confirmar = botao('Confirmar envio', () => {
       atualizar();
       if (confirmar.disabled) return;
-      o.enviar({ a: 'remessa', itens, ouroBau: Number(doBau.value), ouroMochila: Number(daMochila.value) });
+      o.enviar(pedido());
       fechar();
     });
     function atualizar() {
-      const ouro = Number(doBau.value) + Number(daMochila.value);
+      const acao = pedido();
+      const ouro = acao.ouroBau + acao.ouroMochila;
       const invalido = !doBau.validity.valid || !daMochila.validity.valid;
-      const falta = Number(daMochila.value) + taxa > o.ouro();
-      confirmar.disabled = invalido || falta || (!qtd && !ouro);
-      resumo.textContent = invalido ? 'Confira os valores de ouro e os saldos disponíveis.'
+      const falta = acao.ouroMochila + taxa > o.ouro();
+      const ocupacao = ocupacaoDaRemessa(acao);
+      confirmar.disabled = ocupacao > 1 || invalido || falta || (!qtd && !ouro);
+      resumo.textContent = ocupacao > 1 ? 'A remessa passou do limite de envio. Desmarque algumas pilhas para continuar.'
+        : invalido ? 'Confira os valores de ouro e os saldos disponíveis.'
         : falta ? `Reserve ${taxa} de ouro na mochila para a taxa.`
         : `${qtd} item(ns) e ${ouro} de ouro · Taxa na mochila: ${taxa} (100 + 10 por item)`;
+      if (itens.length) resumo.append(` · ${Math.ceil(ocupacao * 100)}% do limite de envio`);
     }
     atualizar();
     barra.append(resumo, confirmar, botao('Cancelar', fechar, false, 'botao-cabecalho'));

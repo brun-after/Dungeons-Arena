@@ -65,6 +65,7 @@ const alvos: Record<string, string> = { proprio: 'Uso próprio', aliados: 'Aliad
 
 export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade | undefined, bus: Barramento<EventosDaSimulacao> | undefined, atualizar: () => void) {
   type Aba = 'Magias' | 'Poções' | 'Portais';
+  const podePreparar = ctx.modo.comandosDeRede.includes('prepararPocao');
   let aba: Aba | null = null;
   const escolher = () => { aba = null; retorno = null; quantidade = 1; filtro = ''; mostrar = ''; };
   let quantidade = 1;
@@ -127,6 +128,10 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
     if (retorno && retorno.aba === aba) {
       msg.classList.add(retorno.ok ? 'sucesso' : 'falha');
       msg.append(icone(retorno.ok ? 'ok' : 'aviso', 'icone-resultado-alquimia'), retorno.texto);
+    } else if (aba === 'Poções' && !podePreparar) {
+      msg.textContent = 'Na arena, use as poções da mochila. Prepare novas poções na campanha.';
+    } else if (aba === 'Magias' && !ctx.modo.comandosDeRede.includes('fundir')) {
+      msg.textContent = 'Na arena, você pode simular combinações. Faça a transmutação na campanha.';
     } else msg.textContent = aba === 'Portais' ? 'Combine fragmentos fora de combate.' : aba === 'Poções' ? 'Prepare fora de combate. Encontre novas receitas no loot.' : 'Combine magias e confira a chance antes de transmutar.';
     barra.append(msg);
     return aba;
@@ -190,12 +195,12 @@ export function painelAlquimia(ctx: ContextoSimulacao, jogador: () => Entidade |
           if (fonte && n < qtd) onde.append(el('p','', (ctx.conteudo.itens.get(id)?.nome ?? id) + ' · ' + fonte.bioma + ' · ' + fonte.dimensao));
           ingredientes.append(parte);
         }
-        const b = botao(pode ? 'Preparar ×1' : 'Faltam ingredientes', () => {
+        const b = botao(!podePreparar ? 'Preparo indisponível' : pode ? 'Preparar ×1' : 'Faltam ingredientes', () => {
           b.disabled = true;
           b.textContent = 'Preparando…';
           tentar({ t: 'prepararPocao', itemId: r.itemId });
         });
-        b.disabled = !pode;
+        b.disabled = !podePreparar || !pode;
         card.append(ingredientes);
         if (onde.childElementCount > 1) card.append(onde);
         acoes.append(b);

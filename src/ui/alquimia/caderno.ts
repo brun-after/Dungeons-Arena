@@ -37,7 +37,7 @@ export function desenharCaderno(ctx: ContextoSimulacao, j: Entidade, emitir: (cm
     pagina.append(el('p', 'detalhe-item', t('alquimia.receita', { partes: partes.map(p => ingredienteDaReceita(ctx, p)?.base.nome ?? p).join(' + ') })));
     pagina.append(el('p', 'detalhe-item', h.fenomeno ? historiaDoFenomeno(h.fenomeno) : t('alquimia.forma', { texto: formaEmPalavras(h.entrega) })));
     if (bolsa.estudo?.id === id) pagina.append(el('p', 'detalhe-item', t('alquimia.aguardeEstudo')));
-    else pagina.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
+    else if (ctx.modo.comandosDeRede.includes('equiparHabilidade')) pagina.append(botoesDeTecla(ctx, bolsa, id, h.nome, emitir));
     paginas.append(pagina);
   }
   if (ids.length === 0) caixa.append(el('p', 'detalhe-item', t('alquimia.cadernoVazio')));

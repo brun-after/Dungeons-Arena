@@ -214,6 +214,7 @@ export const textosMundo = {
   'mundo.portal.fechadaDica': 'Os portões desta cidade estão fechados hoje: a viagem chega no portão sul, fora dos muros, sem loja nem banco.',
 
   'mundo.recusa.sem_ouro': 'Ouro insuficiente.',
+  'mundo.recusa.limite_ouro': 'O saque excede o limite de ouro da mochila. Reduza o valor ou deposite ouro primeiro.',
   'mundo.recusa.portal_em_recarga': 'O portal ainda está recarregando.',
   'mundo.recusa.nao_descoberto': 'Você ainda não descobriu esse lugar.',
   'mundo.recusa.destino_invalido': 'Não dá para viajar daqui para lá.',

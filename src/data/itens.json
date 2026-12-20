@@ -1872,7 +1872,7 @@
       "id": "portal_temporario",
       "nome": "Portal temporário",
       "tipo": "chave",
-      "descricao": "No Mundo, use pela mochila (ou a tecla P) e marque no mapa um ponto de uma região descoberta: por 30 segundos, um portal liga onde você está a esse ponto, visto e usado só por você e o seu grupo. Não abre em dungeons. Crie com três fragmentos na aba Portais da Alquimia.",
+      "descricao": "No Mundo, use pela mochila e marque no mapa um ponto de uma região descoberta. Por 30 segundos, um portal liga onde você está a esse ponto e só você e seu grupo podem usá-lo. Não abre em dungeons. Crie com três fragmentos na aba Portais da Alquimia.",
       "icone": "teleporte",
       "raridade": "epico",
       "valorBase": 2000,

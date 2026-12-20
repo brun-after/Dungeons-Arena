@@ -25,16 +25,44 @@ test.describe('arena com o personagem e a nuvem', () => {
     await expect(page.locator('.salas-da-faixa h2')).toHaveText('Salas da faixa 1-5');
     await page.getByRole('button', { name: 'Criar sala' }).click();
     await expect(page.locator('#diag')).toHaveAttribute('data-celula', /^\d+,\d+$/, { timeout: 20_000 });
-    // Ficha inteira: a mochila do slot está lá (o arqueiro começa com poções).
+    // A bolsa privada pode chegar depois do primeiro quadro da arena.
+    await expect(page.locator('.botao-mochila[aria-label]')).toBeVisible();
     await page.keyboard.press('KeyI');
     const mochila = page.getByRole('dialog', { name: 'Mochila' });
     await mochila.getByRole('button', { name: 'Itens', exact: true }).click();
     await expect(mochila).toContainText('Poção');
+    // A bolsa certificada permite consultar e usar itens, mas segue as permissões da sala.
+    await page.keyboard.press('KeyK');
+    await expect(mochila).toContainText('Para mudar a barra, volte à campanha.');
+    await mochila.locator('[data-chave="abrir-flecha_perfurante"]').click();
+    await expect(mochila.locator('[data-chave="simular-flecha_perfurante"]')).toBeVisible();
+    await expect(mochila.locator('.botao-tecla, [data-chave^="limpar-"], [data-chave^="subir-"], [data-chave^="caminho-"]')).toHaveCount(0);
+    await page.keyboard.press('KeyP');
+    const vida = mochila.locator('[data-pocao="pocao_vida"]');
+    await expect(vida.getByRole('button', { name: 'Beber' })).toBeEnabled();
+    await expect(vida.getByRole('button', { name: 'Preparo indisponível' })).toBeDisabled();
+    await mochila.locator('[data-chave="trocar-objetivo"]').click();
+    await mochila.locator('[data-chave="criar-Magias"]').click();
+    await expect(mochila).toContainText('Faça a transmutação na campanha.');
+    await expect(mochila.locator('[data-chave="transmutar"]')).toBeDisabled();
     await page.keyboard.press('Escape');
+    await page.getByTestId('habilidade-flecha_perfurante').click({ button: 'right' });
+    await expect(page.locator('.seletor-barra')).toBeHidden();
+    await expect(page.getByTestId('habilidade-livre')).toHaveCount(0);
     await page.getByRole('button', { name: 'Gravar o personagem no slot e sair da arena' }).click();
     await expect(page.getByText('Personagem salvo no slot 1.')).toBeVisible({ timeout: 10_000 });
     await expect(page).toHaveURL(/arena=online/);
     expect(erros).toEqual([]);
+  });
+
+  test('no treino sem bolsa, os atalhos não abrem uma mochila vazia', async ({ page }) => {
+    await page.goto('./?arena=loopback&diag=1');
+    await expect(page.locator('#diag')).toHaveAttribute('data-rtt', /^\d+$/, { timeout: 20_000 });
+    await expect(page.locator('.botao-mochila')).toBeHidden();
+    for (const tecla of ['KeyI', 'KeyP', 'KeyG', 'KeyB', 'KeyK', 'KeyU', 'KeyL']) {
+      await page.keyboard.press(tecla);
+      await expect(page.locator('dialog.mochila[open]')).toHaveCount(0);
+    }
   });
 
   test('nuvem: entrar, enviar o slot, apagar o local e baixar de volta', async ({ page }) => {

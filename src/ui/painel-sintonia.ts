@@ -76,7 +76,8 @@ export function desenharPassivasGerais(corpo: HTMLElement, j: Entidade, ctx: Con
   const bloco = el('section', 'painel-passivas');
   bloco.dataset.testid = 'painel-passivas';
   bloco.append(el('h3', 'subtitulo-modal', t('passivas.titulo', { n: ativas.length, max })));
-  bloco.append(el('p', 'detalhe-item', t('passivas.dica')));
+  const podeAlternar = (ligada: boolean) => ctx.modo.comandosDeRede.includes(ligada ? 'desativarPassiva' : 'ativarPassiva');
+  bloco.append(el('p', 'detalhe-item', podeAlternar(true) && podeAlternar(false) ? t('passivas.dica') : 'Altere suas passivas na campanha, antes de entrar na arena.'));
   const ul = el('ul', 'lista-passivas');
   for (const c of gerais) {
     const ligada = ativas.includes(c.id);
@@ -88,8 +89,8 @@ export function desenharPassivasGerais(corpo: HTMLElement, j: Entidade, ctx: Con
     b.type = 'button';
     b.dataset.chave = `passiva-${c.id}`;
     b.setAttribute('aria-pressed', String(ligada));
-    b.disabled = !ligada && ativas.length >= max;
-    if (b.disabled) b.title = t('habilidades.motivo.limite_passivas');
+    b.disabled = !podeAlternar(ligada) || (!ligada && ativas.length >= max);
+    if (b.disabled && podeAlternar(ligada)) b.title = t('habilidades.motivo.limite_passivas');
     b.addEventListener('click', () => {
       emitir(ligada ? { t: 'desativarPassiva', id: c.id } : { t: 'ativarPassiva', id: c.id });
       redesenhar();

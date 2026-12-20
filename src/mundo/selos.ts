@@ -3,6 +3,8 @@ import type { Bolsa, Entidade, ItemNaMochila } from '../entities/entidade';
 import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { Balcao } from './balcao';
 import { definicaoDe } from '../combat/compilar-habilidade';
+import { habilidadeDoAtor } from '../combat/perfil';
+import { pontasDaSkill, type PontaElemental } from '../progression/vinculo';
 import { diaDoCiclo, duracaoDoCiclo, type RegrasDoCiclo } from './ciclo';
 import { gastarParaManter, noBauDaParty } from './acampamento-party';
 import { chaveDoDono } from './objetos-mundo';
@@ -205,11 +207,20 @@ export function gastarDoAcampamento(bolsa: Bolsa, a: AcampamentoDaFicha, chave: 
   return true;
 }
 
-function conheceMagia(b: Balcao, elemento: ElementoDeSelo | null): boolean {
-  return b.bolsa.conhecidas.some(h => {
-    const magia = definicaoDe(b.ctx, h.id);
-    return magia && (elemento === null || magia.base.elemento === elemento);
-  });
+/** O totem aceita o elemento aprendido e os que a habilidade usa com as runas, evoluções e fusões da ficha. */
+function elementosConhecidos(b: Balcao): Set<PontaElemental> {
+  const elementos = new Set<PontaElemental>();
+  for (const { id } of b.bolsa.conhecidas) {
+    const base = definicaoDe(b.ctx, id)?.base;
+    if (!base) continue;
+    if (base.elemento) elementos.add(base.elemento);
+    for (const ponta of pontasDaSkill(habilidadeDoAtor(b.ctx, b.e, id) ?? base)) elementos.add(ponta);
+  }
+  return elementos;
+}
+
+function conheceMagia(elementos: ReadonlySet<PontaElemental>, elemento: ElementoDeSelo | null): boolean {
+  return elemento === null ? elementos.size > 0 : elementos.has(elemento);
 }
 
 /** Uma opção do totem; `estoque` diz quanto do material há (mochila e baú), o máximo que se pode inscrever. */
@@ -231,8 +242,9 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, id, propria);
     ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(id), estoque: { mochila, bau }, nome: `Reforçar +${ganho} · 1 ${nomeDe(id)}` });
   }
+  const elementos = elementosConhecidos(b);
   for (const [id, def] of Object.entries(SELOS)) {
-    const conhece = conheceMagia(b, def.elemento);
+    const conhece = conheceMagia(elementos, def.elemento);
     const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, def.material, propria);
     ops.push({ chave: id, indisponivel: !conhece || total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}${requisito}` });
@@ -257,7 +269,7 @@ export function manterDefesa(b: Balcao, a: AcampamentoDaFicha, id: string, qtd =
   }
   if (!Object.hasOwn(SELOS, id)) return false;
   const tipo = id as Selo, def = SELOS[tipo];
-  if (!conheceMagia(b, def.elemento) || !gastarDoAcampamento(b.bolsa, a, chaveDoDono(b.e), def.material, qtd, dono)) return false;
+  if (!conheceMagia(elementosConhecidos(b), def.elemento) || !gastarDoAcampamento(b.bolsa, a, chaveDoDono(b.e), def.material, qtd, dono)) return false;
   const fila = filaDeSelos(a, b.agora);
   const dia = duracaoDoCiclo(b.ctx.balance.mundo.ciclo);
   for (let n = 0; n < qtd; n++) {

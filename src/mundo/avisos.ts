@@ -24,6 +24,7 @@ export interface DestinoDePortal {
 export type MotivoDoMundo =
   | import('./vinculos').RecusaSocial
   | 'sem_ouro'
+  | 'limite_ouro'
   | 'portal_em_recarga'
   | 'nao_descoberto'
   | 'destino_invalido'

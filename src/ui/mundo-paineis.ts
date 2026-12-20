@@ -43,12 +43,13 @@ export function abrirRetorno(aviso: Extract<AvisoDoMundo, { tipo: 'destinosRetor
 }
 
 /** Os demais destinos do portal exigem ouro, mesmo com a pedra na mochila. */
-export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, agoraMs: number, viajar: (destino: string, pagamento: 'ouro' | 'pergaminho') => void): void {
+export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, horaDaSala: () => number, viajar: (destino: string, pagamento: 'ouro' | 'pergaminho') => void): void {
   const d = dialogo(t('mundo.portal.titulo'));
   d.corpo.append(paragrafo(t('mundo.portal.texto')));
   if (aviso.destinos.length === 0) d.corpo.append(paragrafo(t('mundo.portal.vazio')));
-  const espera = Math.ceil((aviso.livreEm - agoraMs) / 1000);
-  if (espera > 0) d.corpo.append(paragrafo(t('mundo.portal.recarga', { s: espera })));
+  const recarga = paragrafo('');
+  d.corpo.append(recarga);
+  const pagos: HTMLButtonElement[] = [];
   for (const destino of aviso.destinos) {
     const linha = document.createElement('div');
     linha.className = 'acoes-slot';
@@ -57,7 +58,7 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, a
     ouro.className = 'botao-menu';
     ouro.textContent = (destino.preferida ? 'Preferencial · ' : '') + t('mundo.portal.ouro', { nome: destino.nome, custo: destino.custo }) + (destino.vila === false ? '' : ` · ${t(destino.fechada ? 'mundo.portal.fechada' : 'mundo.portal.aberta')}`);
     if (destino.fechada) ouro.title = t('mundo.portal.fechadaDica');
-    ouro.disabled = espera > 0;
+    pagos.push(ouro);
     ouro.addEventListener('click', () => {
       d.fechar();
       viajar(destino.regiao, 'ouro');
@@ -76,6 +77,19 @@ export function abrirPortal(aviso: Extract<AvisoDoMundo, { tipo: 'portais' }>, a
     }
     d.corpo.append(linha);
   }
+
+  // Só as viagens pagas aguardam a recarga. Releia a hora da sala ao voltar de uma aba em segundo plano.
+  let timer: ReturnType<typeof setTimeout>;
+  const atualizar = () => {
+    if (!d.el.isConnected) return;
+    const restante = aviso.livreEm - horaDaSala();
+    for (const b of pagos) b.disabled = restante > 0;
+    if (restante <= 0) { recarga.remove(); return; }
+    recarga.textContent = t('mundo.portal.recarga', { s: Math.ceil(restante / 1000) });
+    timer = setTimeout(atualizar, restante % 1000 || 1000);
+  };
+  d.el.addEventListener('close', () => { clearTimeout(timer); }, { once: true });
+  atualizar();
 }
 
 /** O texto do aviso de perigo do lugar. */

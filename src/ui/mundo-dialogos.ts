@@ -66,6 +66,21 @@ export function botao(texto: string, fazer: () => void, desligado = false, class
   return b;
 }
 
+/** O chat e a Jornada aceitam o mesmo código e exibem o erro antes de pedir entrada à sala. */
+export function entradaDaParty(entrar: (codigo: string) => void, classe?: string) {
+  const campo = document.createElement('input');
+  campo.placeholder = t('mundo.grupo.digitarCodigo');
+  campo.setAttribute('aria-label', campo.placeholder);
+  campo.maxLength = 12;
+  campo.required = true;
+  campo.pattern = '[a-zA-Z0-9]{12}';
+  campo.title = 'Digite os 12 caracteres do código da party, usando apenas letras e números.';
+  const confirmar = botao(t('mundo.grupo.entrarCodigo'), () => {
+    if (campo.reportValidity()) entrar(campo.value.toUpperCase());
+  }, false, classe);
+  return [campo, confirmar] as const;
+}
+
 export function linhaDeAcoes(...filhos: HTMLElement[]): HTMLDivElement {
   const d = document.createElement('div');
   d.className = 'acoes-slot';

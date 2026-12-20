@@ -619,7 +619,8 @@ export class SalaMundoColyseus extends SalaColyseusBase {
   }
 
   override onDispose(): void {
-    this.mundo.liberarAcampamentosDaSala();
+    // O Colyseus também descarta salas cuja criação foi recusada durante o aquecimento.
+    if (this.sala instanceof SalaMundo) this.sala.liberarAcampamentosDaSala();
     SalaMundoColyseus.coordenador?.registrarSala(this.roomId, null);
     super.onDispose();
   }

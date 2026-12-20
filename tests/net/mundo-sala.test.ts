@@ -19,6 +19,7 @@ import { centroDoPasso } from '../../src/world/escadaria';
 import { criarInimigo } from '../../src/entities/fabrica';
 import { atacarPeloSelo } from '../../src/mundo/ataques-de-selo';
 import { guardarItem } from '../../src/progression/inventario';
+import { concederXpDeProgressao, xpParaProximo } from '../../src/progression/nivel';
 import { PROFUNDIDADE_PASSAGEM } from '../../src/world/passagens-exterior';
 import { ORIGEM_DE_FORA } from '../../src/mundo/bagagem';
 import { CONTEUDO } from '../apoio/fases';
@@ -117,6 +118,36 @@ describe('sala do Mundo', () => {
     interagirCom(s, c, 'pedra_save');
     expect(c.avisos()).toContainEqual({ tipo: 'salvo', vila: 'vila_do_centro' });
     expect(s.retirarPendencias()).toContainEqual(expect.objectContaining({ tipo: 'gravar', identidade: 'u1' }));
+  });
+
+  it('confirma atributos por linha e em lote, atualiza a ficha privada e conserva os pontos ao reentrar', () => {
+    const lugar = 'regiao:vila_do_centro';
+    const s = sala(lugar);
+    const c = entrar(s, 'u1');
+    const j = c.e();
+    concederXpDeProgressao(j, s.ctx, xpParaProximo(j.nivel, s.ctx.balance.xp), s.estado.tick, []);
+    const bolsa = obter(j.bolsa, 'bolsa');
+    const livres = bolsa.pontosAtributo;
+    const base = { ...bolsa.atributosBase };
+    const confirmar = (pontos: Partial<typeof base>) => {
+      const pacote = { sessaoId: c.bem.sessaoId, seq: ++c.seq.n, epocaSala: s.epoca, tickCliente: s.estado.tick };
+      c.enviar({ t: 'cmd', pacote: { ...pacote, cmd: { t: 'distribuirPontos', pontos } } });
+      rodar(s, 4);
+      expect(c.recebidas.filter(m => m.t === 'rejeitado')).toEqual([]);
+    };
+    confirmar({ constituicao: 1 });
+    expect(bolsa.pontosAtributo).toBe(livres - 1);
+    confirmar({ constituicao: 1, destreza: 1 });
+    const esperada = {
+      pontosAtributo: livres - 3,
+      atributosBase: { ...base, constituicao: base.constituicao + 2, destreza: base.destreza + 1 },
+    };
+    expect(bolsa).toMatchObject(esperada);
+    expect(c.recebidas.filter(m => m.t === 'privado').at(-1)?.bolsa).toMatchObject(esperada);
+
+    c.conexao.encerrar();
+    const gravacao = obter(s.retirarPendencias().find(p => p.tipo === 'gravar'), 'gravação');
+    expect(entrar(sala(lugar), 'u1', gravacao.ficha).e().bolsa).toMatchObject(esperada);
   });
 
   it('a região perigosa liga o PvP', () => {
@@ -481,6 +512,12 @@ it('baú pessoal e baú compartilhado convivem e a permissão acompanha a party'
   expect(bolsa.ouro).toBe(25);
   acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 80, caixa: true });
   expect(bolsa.ouro).toBe(25);
+  bolsa.ouro = BALANCE_PADRAO.economia.ouroMax;
+  acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 1, caixa: true });
+  expect(dono.avisos()).toContainEqual({ tipo: 'recusa', motivo: 'limite_ouro' });
+  expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', ouro: 75 });
+  expect(bolsa.ouro).toBe(BALANCE_PADRAO.economia.ouroMax);
+  bolsa.ouro = 25;
   acao(dono, { a: 'bancoOuro', op: 'tirar', valor: 10, caixa: true });
   expect(dono.avisos().at(-1)).toMatchObject({ tipo: 'banco', ouro: 65 });
   expect(bolsa.ouro).toBe(35);
