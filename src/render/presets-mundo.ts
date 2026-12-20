@@ -3,6 +3,7 @@
 // (render/portas.ts), e a cor vem do destino quando o preset não fixa uma.
 
 import type { EstiloPortal } from '../world/temas';
+import { fumacaTrevas } from './fumaca-trevas';
 import type { Emissao } from './presets-particula';
 
 export type NomePresetMundo = `portal_${EstiloPortal}` | 'portal_par' | 'quebra_madeira' | 'quebra_barro' | 'quebra_cristal' | 'quebra_folhas';
@@ -24,7 +25,7 @@ export const PRESETS_MUNDO: Readonly<Record<NomePresetMundo, readonly Emissao[]>
   portal_fogo: [{ textura: 'ponto', quantidade: 2, vidaMs: [600, 1000], velocidade: [18, 40], direcao: 'cima', gravidade: -30, escala: [0.45, 0.1], alpha: [1, 0], aditivo: true, raio: 10, cor: 0xffb347, corFinal: 0xc0392b }],
   portal_veneno: [{ textura: 'bolha', quantidade: 1, vidaMs: [900, 1400], velocidade: [6, 14], direcao: 'cima', gravidade: -8, escala: [0.25, 0.4], alpha: [0.7, 0], aditivo: false, raio: 12, cor: null }],
   portal_raio: [{ textura: 'faisca', quantidade: 2, vidaMs: [160, 280], velocidade: [60, 120], direcao: 'livre', gravidade: 0, escala: [0.5, 0.1], alpha: [1, 0], aditivo: true, raio: 12, cor: null, arrasto: 0.7 }],
-  portal_trevas: [{ textura: 'fumaca', quantidade: 1, vidaMs: [1200, 1800], velocidade: [4, 10], direcao: 'cima', gravidade: -3, escala: [0.4, 1.0], alpha: [0.45, 0], aditivo: false, raio: 12, cor: 0x2a1840 }],
+  portal_trevas: [fumacaTrevas(1, { vidaMs: [1200, 1800], velocidade: [9, 16], raio: 12, alpha: [0.6, 0] })],
   portal_sagrado: [{ textura: 'estrela', quantidade: 1, vidaMs: [700, 1100], velocidade: [8, 18], direcao: 'cima', gravidade: -4, escala: [0.4, 0.1], alpha: [0.9, 0], aditivo: true, raio: 12, cor: 0xffe9a8, giro: [-2, 2] }],
   portal_terra: [{ textura: 'ponto', quantidade: 1, vidaMs: [900, 1400], velocidade: [3, 8], direcao: 'baixo', gravidade: 12, escala: [0.3, 0.2], alpha: [0.6, 0], aditivo: false, raio: 14, cor: 0xb89a6a, alturaInicial: 26 }],
   portal_psiquico: [{ textura: 'runa', quantidade: 1, vidaMs: [900, 1300], velocidade: [6, 14], direcao: 'livre', gravidade: 0, escala: [0.35, 0.15], alpha: [0.8, 0], aditivo: true, raio: 14, cor: null, giro: [-2, 2] }],

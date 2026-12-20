@@ -19,14 +19,26 @@ export function passagem(p: Tela, f: Forma, de: P, em: P, t: number, simples: bo
     p.desenhar('dobra', em.x, em.y, { sx: 2.35, rot: simples ? 0 : t * 4 });
   }
   if (tinta === 'trevas') {
-    p.esticar('cauda', de, em, 48, { cor: 0x050409, alpha: 0.96 });
-    p.desenhar('espectro', em.x, em.y, { sx: 1.69, rot: t });
+    // O rastro nasce no trecho já percorrido e se desprende para cima.
+    const n = simples ? 2 : 5;
+    for (let i = 0; i < n; i++) {
+      const u = i / n;
+      const idade = (t * 1.5 + i * 0.618 + 0.18) % 1;
+      const x = em.x + (de.x - em.x) * u;
+      const y = em.y + (de.y - em.y) * u;
+      const deriva = simples ? 0 : Math.sin(idade * TAU + i) * 5 * idade;
+      p.desenhar('espectro', x + deriva, y - u * 12 - idade * 24, {
+        sx: (i % 2 ? -1 : 1) * (1.35 + idade * 0.68), sy: 1.55 + idade * 0.86,
+        alpha: (1 - u * 0.6) * Math.sin(idade * Math.PI),
+      });
+    }
+    return;
   } else if (tinta === 'sagrado') {
     p.desenhar('clarao', em.x, em.y, { sx: 3.4, cor: 0xffefc6, alpha: 0.5, aditivo: true });
   } else if (tinta === 'veneno') {
     p.esticar('resina', de, em, 23, { alpha: 0.85 });
   }
-  if (simples || (tinta !== 'fogo' && tinta !== 'veneno' && tinta !== 'trevas')) return;
+  if (simples || (tinta !== 'fogo' && tinta !== 'veneno')) return;
   for (let i = 1; i <= 3; i++) {
     const u = i / 4;
     const x = em.x + (de.x - em.x) * u;
@@ -34,10 +46,8 @@ export function passagem(p: Tela, f: Forma, de: P, em: P, t: number, simples: bo
     const alpha = 0.95 - 0.67 * u;
     if (tinta === 'veneno') {
       p.desenhar('bolha', x, y + u * u * 28, { sx: 0.49 - 0.16 * u, sy: 0.50, rot: Math.PI / 2, alpha });
-    } else if (tinta === 'fogo') {
-      p.desenhar(fogo(t + i * 0.14), x, y - u * 15, { sx: 1 - 0.55 * u, sy: 1.06 - u * 0.43, alpha });
     } else {
-      p.desenhar('espectro', x, y - u * 10, { sx: 1.23 - u * 0.44, alpha, rot: t + i });
+      p.desenhar(fogo(t + i * 0.14), x, y - u * 15, { sx: 1 - 0.55 * u, sy: 1.06 - u * 0.43, alpha });
     }
   }
 }
@@ -55,10 +65,12 @@ export function reacao(p: Tela, f: Forma, em: P, piso: P, t: number, simples: bo
       p.desenhar('dobra', em.x, em.y, { sx: 1.1 + 2.8 * u, rot: a, alpha });
       break;
     case 'trevas':
-      p.desenhar('fumaca1', piso.x, piso.y, { sx: 4.3, sy: 4.3 * k, cor: 0x020104, alpha });
       for (let i = 0; i < n; i++) {
-        const b = polar(em, i * TAU / n + a * 0.4, 16 + 10 * u, k);
-        p.desenhar('espectro', b.x, b.y - 17 * t, { rot: i - a, sx: 1.42, alpha });
+        const b = polar(em, i * TAU / n, 6 + 13 * u, k);
+        const deriva = simples ? 0 : 6 * Math.sin(a + i) * t;
+        p.desenhar('espectro', b.x + deriva, b.y - (32 + i * 7) * t, {
+          sx: (i % 2 ? -1 : 1) * (1 + t), sy: 1.3 + u, rot: i - a, alpha: alpha * (1 - 0.4 * t),
+        });
       }
       break;
     case 'sagrado':

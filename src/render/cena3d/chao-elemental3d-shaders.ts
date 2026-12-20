@@ -164,8 +164,7 @@ export const FRAGMENTO_DO_CHAO = `
   }
 `;
 
-/** O que sobe do chão: 0 a chama, 1 a fumaça que sobe, 2 a neblina rasteira, 3 a fagulha. */
-export const TIPO_DO_QUE_SOBE = { chama: 0, fumaca: 1, neblina: 2, fagulha: 3 } as const;
+export const TIPO_DO_QUE_SOBE = { chama: 0, fumaca: 1, neblina: 2, fagulha: 3, trevas: 4 } as const;
 
 export const VERTICE_DO_QUE_SOBE = `
   attribute vec4 sobe;
@@ -178,8 +177,14 @@ export const VERTICE_DO_QUE_SOBE = `
     vTinta = tinta;
     p = uv * 2.0 - 1.0;
     vec4 centro = modelViewMatrix * instanceMatrix[3];
-    float alto = sobe.y < .5 ? 1.35 : sobe.y > 1.5 && sobe.y < 2.5 ? .45 : 1.0;
-    centro.xy += position.xy * vec2(1.0, alto) * sobe.w;
+    if (sobe.y > 3.5) {
+      // A base nasce no chão. Esticar a partir dela evita cortar a
+      // metade inferior da fumaça na profundidade do terreno.
+      centro.xy += vec2(position.x * 1.24, uv.y * (1.08 + .42 * sobe.x)) * sobe.w;
+    } else {
+      float alto = sobe.y < .5 ? 1.35 : sobe.y > 1.5 && sobe.y < 2.5 ? .45 : 1.0;
+      centro.xy += position.xy * vec2(1.0, alto) * sobe.w;
+    }
     gl_Position = projectionMatrix * centro;
   }
 `;
@@ -209,6 +214,18 @@ export const FRAGMENTO_DO_QUE_SOBE = `
       q.x += .15 * sin(q.y * 4.0 + semente + uT * 2.0);
       float n = .65 * ruido(q * 2.3 + vec2(semente, -fase * 2.0)) + .35 * ruido(q * 5.0 + uT);
       a = (1.0 - smoothstep(.15, 1.0, length(q))) * smoothstep(.2, .8, n) * vida * (tipo > 1.5 ? .5 : .6);
+    } else if (tipo > 3.5) {
+      // Duas escalas de turbulência sobem pela coluna. A fumaça densa
+      // absorve a luz, o violeta aparece nas dobras mais finas.
+      float y = .5 + .5 * p.y;
+      vec2 q = vec2(p.x * 1.65 + semente, y * 3.8 - fase * 2.4);
+      float curva = fbm(q + semente) - .5;
+      float x = p.x + curva * .8 + sin(y * 6.0 + semente - fase * 4.0) * .15;
+      float n = fbm(q * 1.55 + curva * 1.8);
+      float densidade = n + .22 - abs(x) * (.8 - y * .35);
+      float borda = (1.0 - smoothstep(.52, 1.0, abs(p.x))) * smoothstep(0.0, .28, y) * (1.0 - smoothstep(.42, 1.0, y));
+      cor = mix(cor, vec3(.002, .001, .005), smoothstep(.26, .78, densidade + curva * .72));
+      a = borda * smoothstep(.04, .72, densidade) * (.62 + .38 * n) * vida;
     } else {
       float r = length(p);
       a = (1.0 - smoothstep(0.0, .5, r)) * vida;

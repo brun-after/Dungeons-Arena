@@ -51,6 +51,29 @@ function chama(g: C2D, fase: number): void {
   for (let i = 0; i < 9; i++) mancha(g, rng() * 37 - 18, -rng() * 27, 1.4, '#ffdfac', '#ffc27d94');
 }
 
+/** Fios translúcidos no atlas. O preto se concentra na base e o violeta
+ * acompanha as dobras que se abrem e se desfazem no alto. */
+function fumacaDeTrevas(g: C2D): void {
+  const rng = sorteador(444);
+  g.save();
+  for (let i = 0; i < 13; i++) {
+    const lado = (rng() - 0.5) * 2;
+    const fase = rng() * Math.PI * 2;
+    const altura = 33 + 14 * rng();
+    const roxo = i % 3 === 1;
+    for (let j = 0; j <= 24; j++) {
+      const t = j / 24;
+      const x = lado * (7 + 8 * t) + Math.sin(t * 11 + fase) * (2 + 5 * t) + 4 * Math.sin(8 * t);
+      const y = 19 - altura * t + 2 * Math.cos(t * 12 + fase);
+      const r = (roxo ? 6 : 9) * (1 - 0.58 * t) * (1 + 0.24 * Math.sin(fase + 15 * t));
+      g.globalAlpha = Math.sin(Math.PI * t) ** 0.65;
+      if (roxo) mancha(g, x, y, r, '#c88bffb0', '#8e32ff6b');
+      else mancha(g, x, y, r, '#07030dc7', '#18082958');
+    }
+  }
+  g.restore();
+}
+
 function cristal(g: C2D): void {
   face(g, '#4b758d', -23, 1, -14, -11, 11, -9, 30, 0, 11, 11, -14, 10);
   face(g, '#a6d3de', -23, 1, -14, -11, 11, -9, 15, -1, -9, -2);
@@ -110,17 +133,7 @@ export function pintarPigmento(g: C2D, nome: string): void {
         g.restore();
       }
       break;
-    case 'espectro': {
-      const rng = sorteador(444);
-      mancha(g, 0, 0, 32, '#030209', '#070511fe');
-      for (let i = 0; i < 22; i++) {
-        const x = Math.cos(i * 2.4) * 17, y = Math.sin(i * 2.4) * 16;
-        mancha(g, x, y, 7 + rng() * 8, '#030207f2', '#050309cb');
-      }
-      mancha(g, 0, 0, 21, '#b49adc', '#664099ed');
-      face(g, '#311e49bb', -20, 7, 5, -14, -4, 2, 14, -3, -8, 14, -3, 5);
-      break;
-    }
+    case 'espectro': fumacaDeTrevas(g); break;
     case 'sol':
       mancha(g, 0, 0, 32, '#fffdfa', '#fff1c287');
       for (let i = 0; i < 12; i++) {

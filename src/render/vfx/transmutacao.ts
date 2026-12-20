@@ -13,6 +13,7 @@
 // Só desenho.
 
 import type { Emissao } from '../presets-particula';
+import { fumacaTrevas } from '../fumaca-trevas';
 import type { SistemaParticulas } from '../particulas';
 import type { CenaVfx, FamiliaVfx } from './cena';
 import { COR_DA_RUNA, type Runa } from './manifestacao-runa';
@@ -47,7 +48,7 @@ const MATERIA: Readonly<Record<Runa, Readonly<Record<Papel, readonly Textura[]>>
   raio: { leve: ['faisca'], corpo: ['arco'], fumo: ['faisca'], marca: [] },
   terra: { leve: ['lasca'], corpo: ['rocha'], fumo: ['lasca'], marca: ['rachadura'] },
   veneno: { leve: ['bolha', 'gota'], corpo: ['gota_viva'], fumo: ['bolha'], marca: ['poca_veneno'] },
-  trevas: { leve: ['cinza'], corpo: ['alma'], fumo: ['fumaca2'], marca: ['poca_sangue'] },
+  trevas: { leve: ['cinza'], corpo: ['alma'], fumo: ['espectro', 'fumaca2'], marca: ['poca_sangue'] },
   sagrado: { leve: ['cintilar'], corpo: ['estrela'], fumo: ['cintilar'], marca: [] },
   psiquico: { leve: ['runa1', 'runa', 'runa0', 'runa2', 'runa3'], corpo: ['olho'], fumo: ['runa2'], marca: [] },
   vento: { leve: ['corte', 'folha'], corpo: ['corte'], fumo: ['folha'], marca: [] },
@@ -115,6 +116,9 @@ const OPACAS: ReadonlySet<string> = new Set(['rocha', 'gelo', 'estilhaco', 'gota
 export function emissoesTrocadas(lista: readonly Emissao[], troca: Troca): Emissao[] {
   return lista.flatMap((e) => {
     const textura = (texturaTrocada(e.textura, troca) ?? e.textura);
+    if (textura === 'espectro' && textura !== e.textura) {
+      return [fumacaTrevas(e.quantidade, { raio: e.raio, vidaMs: e.vidaMs, alturaInicial: e.alturaInicial ?? 0 })];
+    }
     // A matéria nova não herda o flipbook da antiga (a labareda tem quadros; o cristal, não).
     const { quadros, ...semQuadros } = e;
     const base: Emissao = textura !== e.textura || !quadros ? semQuadros : e;

@@ -26,7 +26,7 @@ const LIMITE = 320;
 interface Subida { tipo: number; cor: number; alfa: number; porCelula: number; teto: number; cicloMs: number; sobe: number; escala: number }
 const SUBIDAS: Partial<Record<MateriaDoChao, Subida>> = {
   fogo: { tipo: TIPO_DO_QUE_SOBE.chama, cor: 0xff6a1a, alfa: 0.95, porCelula: 0.7, teto: 24, cicloMs: 1100, sobe: 0.2, escala: 0.42 },
-  trevas: { tipo: TIPO_DO_QUE_SOBE.fumaca, cor: 0x7a4aa8, alfa: 0.75, porCelula: 0.45, teto: 16, cicloMs: 2600, sobe: 1.1, escala: 0.55 },
+  trevas: { tipo: TIPO_DO_QUE_SOBE.trevas, cor: 0xaf4dff, alfa: 0.96, porCelula: 0.65, teto: 16, cicloMs: 2100, sobe: 0.64, escala: 1.1 },
   veneno: { tipo: TIPO_DO_QUE_SOBE.fumaca, cor: 0x8fd060, alfa: 0.4, porCelula: 0.25, teto: 10, cicloMs: 2400, sobe: 0.7, escala: 0.45 },
   pantano: { tipo: TIPO_DO_QUE_SOBE.fumaca, cor: 0x9aa860, alfa: 0.35, porCelula: 0.2, teto: 8, cicloMs: 2600, sobe: 0.6, escala: 0.45 },
   nevoa: { tipo: TIPO_DO_QUE_SOBE.neblina, cor: 0xafc69a, alfa: 0.55, porCelula: 0.35, teto: 14, cicloMs: 3600, sobe: 0.1, escala: 1.1 },

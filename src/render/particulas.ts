@@ -59,7 +59,7 @@ interface Rajada {
   parte: number;
 }
 
-const DETALHES = new Set(['fumaca', 'fumaca1', 'fumaca2', 'fumaca3', 'cinza', 'brasa', 'cintilar', 'folha', 'faisca']);
+const DETALHES = new Set(['espectro', 'fumaca', 'fumaca1', 'fumaca2', 'fumaca3', 'cinza', 'brasa', 'cintilar', 'folha', 'faisca']);
 
 const LADO = 32;
 const entre = (a: number, b: number) => a + Math.random() * (b - a);
@@ -620,4 +620,4 @@ export class SistemaParticulas {
 /** Texturas que apontam para onde voam. */
 const APONTAM: ReadonlySet<string> = new Set(['faisca', 'lasca', 'gota', 'flecha', 'gelo', 'pena', 'estilhaco', 'lamina', 'gota_viva']);
 /** Marco 26 (D-124): texturas que ficam de pé (a chama sobe, a mão brota, o olho não gira). */
-const ERETAS: ReadonlySet<string> = new Set(['chama0', 'chama1', 'chama2', 'chama3', 'chama4', 'chama5', 'chama6', 'chama7', 'alma', 'cranio', 'mao_ossea', 'espinho', 'olho', 'mira_alvo', 'onda_som', 'asa']);
+const ERETAS: ReadonlySet<string> = new Set(['espectro', 'chama0', 'chama1', 'chama2', 'chama3', 'chama4', 'chama5', 'chama6', 'chama7', 'alma', 'cranio', 'mao_ossea', 'espinho', 'olho', 'mira_alvo', 'onda_som', 'asa']);

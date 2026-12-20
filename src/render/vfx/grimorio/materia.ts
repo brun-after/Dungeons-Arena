@@ -88,7 +88,7 @@ export function redemoinho(p: Tela, f: Forma, centro: P, t: number, raio: number
       const rot = fogo ? 0 : Math.atan2(Math.cos(ang) * k, -Math.sin(ang));
       const materia = fogo && j > 0 && !reduzido ? chamaDoGiro(t + j * 0.1) :
         tinta === 'fisico' && j === 1 ? 'soco' : particula(f);
-      const altura = fogo ? 10 : tinta === 'veneno' ? -j * j * 0.84 : 0;
+      const altura = fogo ? 10 : tinta === 'trevas' ? 5 + 7 * j + 16 * t : tinta === 'veneno' ? -j * j * 0.84 : 0;
       p.desenhar(materia, no.x, no.y - altura, {
         sx: escala * (tinta === 'trevas' ? 1.43 : 1), sy: fogo ? escala * (1.42 + Math.sin(giro * 4 + j) * 0.25) : escala,
         cor: j === 2 ? luz : cor, alpha: alpha * (0.83 + 0.17 * Math.sin(ang)), rot,

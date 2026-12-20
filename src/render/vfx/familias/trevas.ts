@@ -2,13 +2,13 @@
 // osso que brotam do chão, a foice espectral que arranca almas, o sudário de fumaça, o corpo que estoura em ossos, o
 // círculo de onde os mortos levantam, os fios de vida verdes e os olhos que acendem nos servos.
 
+import { fumacaTrevas as SOMBRA } from '../../fumaca-trevas';
 import type { DefAssinatura } from '../cena';
 import { arcoDeGolpe, brotar, circuloNoChao, clarao, feixe, ondaDeChoque, orbitar, PX, sortear, tremido, tween } from '../blocos';
 import { em, fumacaEscura, nevoa } from '../emissoes';
 import { sai } from '../pincel';
 import type { Emissao } from '../../presets-particula';
 
-const SOMBRA = (n: number, o: Partial<Emissao> = {}) => nevoa(n, { cor: 0x3a1a5a, raio: 10, ...o });
 const ALMAS = (n: number, o: Partial<Emissao> = {}) => em({ textura: 'alma', quantidade: n, vidaMs: [600, 1000], velocidade: [30, 70], direcao: 'cima', abertura: 0.5, gravidade: -50, escala: [0.35, 0.55], alpha: [0.9, 0], curvaAlpha: 'entra', aditivo: true, raio: 8, cor: null, turbulencia: 20, ...o });
 const OSSOS = (n: number, o: Partial<Emissao> = {}) => em({ textura: 'osso', quantidade: n, vidaMs: [450, 750], velocidade: [100, 220], direcao: 'cima', abertura: 1.1, gravidade: 600, escala: [0.3, 0.25], alpha: [1, 0.6], raio: 6, cor: 0xece4d0, giro: [-10, 10], ...o });
 const SANGUE = (n: number, o: Partial<Emissao> = {}) => em({ textura: 'gota_viva', quantidade: n, vidaMs: [300, 500], velocidade: [80, 180], direcao: 'cima', abertura: 1.2, gravidade: 600, escala: [0.22, 0.14], alpha: [1, 0.3], raio: 4, cores: [0xd83040, 0x7a1020], esticar: 0.2, ...o });
@@ -53,7 +53,7 @@ export const TREVAS = {
   lanca_de_osso: {
     familia: 'trevas',
     conjuracao: CONJURA_TREVAS,
-    impacto: [SOMBRA(3, { cor: COR_AURA_LANCA }), ALMAS(2, { cor: COR_AURA_LANCA })],
+    impacto: [SOMBRA(3), ALMAS(2, { cor: COR_AURA_LANCA })],
     naArea: (c, a) => {
       const de = c.tela(a.origem);
       const ate = c.tela(a.mira);
@@ -86,7 +86,7 @@ export const TREVAS = {
       });
       c.particulas.emitirLista([SOMBRA(2, { raio: 6 })], a.origem.x, a.origem.y, a.cor);
       const fim = a.celulas.at(-1);
-      if (fim) c.particulas.emitirLista([SOMBRA(c.reduzido ? 2 : 4, { cor: COR_AURA_LANCA })], fim.x, fim.y, COR_AURA_LANCA);
+      if (fim) c.particulas.emitirLista([SOMBRA(c.reduzido ? 2 : 4)], fim.x, fim.y, COR_AURA_LANCA);
     },
   },
   /**
@@ -96,7 +96,7 @@ export const TREVAS = {
   juizo_das_trevas: {
     familia: 'trevas',
     conjuracao: CONJURA_TREVAS,
-    impacto: [SOMBRA(4, { cor: COR_AURA_LANCA }), ALMAS(2, { cor: COR_AURA_LANCA })],
+    impacto: [SOMBRA(4), ALMAS(2, { cor: COR_AURA_LANCA })],
     naArea: (c, a) => {
       const fim = a.celulas.at(-1);
       if (!fim) return;
@@ -118,7 +118,7 @@ export const TREVAS = {
         },
       });
       a.celulas.forEach((cel, i) => {
-        c.tocar({ ms: 1, atrasoMs: 120 + 40 * i, desenhar: () => undefined, aoFim: () => { c.particulas.emitirLista([fumacaEscura(c.reduzido ? 2 : 5, { cor: COR_AURA_LANCA, raio: 8, velocidade: [10, 30], direcao: 'cima' }), SOMBRA(c.reduzido ? 1 : 2, { cor: COR_AURA_LANCA, raio: 6 })], cel.x, cel.y, COR_AURA_LANCA); } });
+        c.tocar({ ms: 1, atrasoMs: 120 + 40 * i, desenhar: () => undefined, aoFim: () => { c.particulas.emitirLista([fumacaEscura(c.reduzido ? 2 : 5, { cor: COR_AURA_LANCA, raio: 8, velocidade: [10, 30], direcao: 'cima' }), SOMBRA(c.reduzido ? 1 : 2, { raio: 6 })], cel.x, cel.y, COR_AURA_LANCA); } });
       });
     },
   },
@@ -140,12 +140,12 @@ export const TREVAS = {
     conjuracao: CONJURA_TREVAS,
     impacto: [SOMBRA(3)],
     emSi: (c, a) => {
-      orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'fumaca2', 0x2a1440, { n: 6, raio: 0.7, ms: 1000, voltas: 0.8, tamanho: 1.4, tangente: false });
-      c.particulas.emitirLista([SOMBRA(10, { forma: 'espiral', raio: 30, velocidade: [20, 50] }), ALMAS(2)], a.pos.x, a.pos.y, a.cor);
+      orbitar(c, () => c.ondeEsta(a.id) ?? a.pos, 'espectro', 0xffffff, { n: 6, raio: 0.7, ms: 1000, voltas: 0.8, tamanho: 1.4, tangente: false });
+      c.particulas.emitirLista([SOMBRA(10, { raio: 22, velocidade: [20, 50] }), ALMAS(2)], a.pos.x, a.pos.y, a.cor);
     },
     naArea: (c, a) => {
-      orbitar(c, () => c.ondeEsta(a.atorId) ?? a.origem, 'fumaca2', 0x2a1440, { n: 8, raio: Math.max(1, a.raio), ms: 1000, voltas: 0.6, tamanho: 1.8, tangente: false });
-      c.particulas.emitirLista([SOMBRA(14, { forma: 'anel', raio: Math.max(1, a.raio) * PX })], a.origem.x, a.origem.y, a.cor);
+      orbitar(c, () => c.ondeEsta(a.atorId) ?? a.origem, 'espectro', 0xffffff, { n: 8, raio: Math.max(1, a.raio), ms: 1000, voltas: 0.6, tamanho: 1.8, tangente: false });
+      c.particulas.emitirLista([SOMBRA(14, { raio: Math.max(1, a.raio) * PX * 0.7 })], a.origem.x, a.origem.y, a.cor);
     },
   },
   /** Explosão cadavérica: o corpo estoura em ossos, sangue escuro e gosma. */

@@ -34,7 +34,7 @@ export type Forma = { [K in keyof typeof EIXOS]: (typeof EIXOS)[K][number] } & {
 
 export const MATERIA = {
   fisico: 'lamina', fogo: 'brasa', gelo: 'gelo', terra: 'rocha', raio: 'cintilar',
-  vento: 'pena', psiquico: 'olho', sagrado: 'clarao', trevas: 'alma', veneno: 'gota_viva',
+  vento: 'pena', psiquico: 'olho', sagrado: 'clarao', trevas: 'espectro', veneno: 'gota_viva',
 } as const;
 
 /** A silhueta acompanha o elemento resolvido (inclusive runas), preservando os símbolos das armas. */
