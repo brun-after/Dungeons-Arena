@@ -40,6 +40,7 @@ export const textosGestao = {
   'totem.categoria.ataque': 'Ataque',
   'totem.categoria.melhoria': 'Reforços',
   'totem.inscrever': 'Inscrever selo',
+  'totem.semSelosConhecidos': 'Você ainda não conhece uma magia que permita inscrever selos nesta categoria.',
   'totem.reforcar': 'Reforçar',
   // 14/12/2026: o aviso da câmera afastada (ui/aviso-zoom.ts).
   'zoom.aviso.atencao': 'Câmera afastada: aproxime o zoom antes de lutar com muitos inimigos, ou o jogo pode travar.',

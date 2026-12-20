@@ -244,12 +244,12 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
   }
   const elementos = elementosConhecidos(b);
   for (const [id, def] of Object.entries(SELOS)) {
-    const conhece = conheceMagia(elementos, def.elemento);
-    const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
+    if (!conheceMagia(elementos, def.elemento)) continue;
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, def.material, propria);
-    ops.push({ chave: id, indisponivel: !conhece || total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}${requisito}` });
+    ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}` });
   }
-  return ops;
+  // Cada aba preserva a ordem do catálogo dentro dos grupos com e sem material.
+  return ops.sort((a, b) => Number(!!a.indisponivel) - Number(!!b.indisponivel));
 }
 
 /**
