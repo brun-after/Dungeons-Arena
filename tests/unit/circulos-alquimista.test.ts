@@ -276,6 +276,7 @@ describe('Manopla do Alquimista',()=>{
       expect(escolha.tocar({x:4,y:5})).toBe(true);
       expect(escolha.alvoPara(idFormula(a))).toBe(g.id);
       const preparo=b ? [usar(a),usar(b)] : [usar(a)];
+      z.ent('j').hp = 10;
       z.tick([...preparo,movimento(1)]); z.ticks(24);
       expect(z.ent('j').retorta?.mutacoes?.[0]).toMatchObject(dose);
       u.tick([...preparo,{t:'usarHabilidade',id:idFormula(a),alvo:g.id}]); u.ticks(24);
@@ -287,6 +288,7 @@ describe('Manopla do Alquimista',()=>{
       expect(u.estado.entidades.every(p=>Number.isFinite(p.hp+p.x+p.y))).toBe(true);
       z.ticks(380);
       expect(z.ent('j').retorta?.mutacoes).toHaveLength(0);
+      expect(z.de('efeitoResultado').some(e=>e.alvoId==='j' && e.habilidadeId===idFormula(a) && e.cura>0)).toBe(true);
     });
   }
   it('a mira do cursor é puxada para dentro do alcance', () => {

@@ -30,6 +30,8 @@ export interface Retorta {
   pressao: number;
   rupturaAte?: number;
   mutacoes?: Dose[];
+  /** Um único ciclo de cura, mesmo com duas mutações do Metabolismo Duplo. */
+  inicioCuraTick?: number;
   imbuida?: Dose & { donoId: string; cargas: number; acao?: number; acoes?: number[]; avisou?: boolean };
   anterior?: Celula;
   tocados?: string[];

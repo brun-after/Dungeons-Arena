@@ -2,7 +2,7 @@ import { usoDaFlecha, MISTURAR } from './flechas';
 import { CIRCULO_RUNICO, ecoRunico, USO_DO_CIRCULO } from '../combat/circulo-runico';
 import { TATICAS } from '../combat/taticas-comuns';
 import { formulaDe, PAVIO_ALIADO_MS, type Formula } from '../combat/alquimista/tipos';
-import { receita } from './formulas-alquimicas';
+import { descricaoCuraAoBeber, receita } from './formulas-alquimicas';
 import { teclaDaAcao } from './nome-tecla';
 import { tempoDePreparo } from '../combat/preparo';
 import { perfilPara } from '../combat/perfil';
@@ -24,12 +24,12 @@ export function linhasAvancadas(ctx: ContextoSimulacao, j: Entidade, h: Habilida
     perfilDanoPct: perfilPara(ctx, j, h).danoPct,
   });
   const f = formulaDe(h.id);
-  if (f) linhas.push(...usosDoFrasco(f, j));
+  if (f) linhas.push(...usosDoFrasco(ctx, f, j));
   if (!h.passiva && (h.formulaDano !== null || h.formulaCura !== null)) linhas.push(...linhasDeEscala(ctx, j, h));
   return linhas;
 }
 
-function usosDoFrasco(a: Formula, j: Entidade): string[] {
+function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[] {
   const barra = (j.bolsa?.barra ?? j.habilidades).slice(0, 2).map(id => id && formulaDe(id));
   const posicao = barra.indexOf(a);
   const b = posicao >= 0 ? barra[1 - posicao] : undefined;
@@ -40,7 +40,8 @@ function usosDoFrasco(a: Formula, j: Entidade): string[] {
   };
   const linhas = [
     'Repita a fórmula para arremessar. ' + r.jogar,
-    tecla('Beber', 'movimento2') + ' · ' + r.beber,
+    tecla('Beber', 'movimento2') + ' · ' + descricaoCuraAoBeber(ctx, j, a) + ' ' + r.beber,
+    'A cura também vale para misturas e aumenta com seu nível e seus estilos. Duas mutações mantêm uma única regeneração.',
     'Arremessar em aliado · Ele carrega a bomba por até ' + String(PAVIO_ALIADO_MS / 1000) + ' s. ' + r.aliado,
   ];
   if (b && a !== b) {
@@ -100,7 +101,7 @@ export function conteudoDaLeitura(pai: HTMLElement, h: Habilidade, j: Entidade, 
     const linhas = elemento('div','');
     const preparo = tempoDePreparo(ctx, j, h);
     linhas.append(elemento('strong','',forma), elemento('p','',flecha ? MISTURAR : preparo ? 'Lançamento em ' + segundos(preparo) + ' s' : 'Lançamento imediato'));
-    if (f) for (const uso of usosDoFrasco(f, j)) linhas.append(elemento('p', '', uso));
+    if (f) for (const uso of usosDoFrasco(ctx, f, j)) linhas.append(elemento('p', '', uso));
     if (h.id === CIRCULO_RUNICO) linhas.append(elemento('p','',USO_DO_CIRCULO));
     for (const e of h.efeitos) {
       if (flecha && e.tipo === 'critico_garantido') continue;

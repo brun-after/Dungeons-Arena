@@ -2,7 +2,7 @@ import { balancoDaCorda } from '../combat/balanco';
 import { comandoDeMovimento, cargasDaRetorta, nucleosAtivos } from '../combat/alquimista/controles';
 import { alquimista } from '../combat/alquimista/tipos';
 import { desenhoDaRetorta } from './vidraria';
-import { receita } from './formulas-alquimicas';
+import { descricaoCuraAoBeber, receita } from './formulas-alquimicas';
 // Marco 40 (14/11/2026, D-168): o movimento da classe pela interface.
 // D-172 (14/11/2026): um botão por movimento, em vez de um só que o G trocava.
 // - Teclado: o Shift usa o movimento principal da classe (o mais usado); o V e o X (D-186; antes, o T e o G), os outros dois, da recarga menor
@@ -157,7 +157,8 @@ export function criarMovimentoToque(o: OpcoesMovimentoToque): MovimentoToque {
         }
         b.botao.style.setProperty('--cor-movimento', m.cor);
         // 06/12/2026: o que o movimento faz, como as skills (o mouse em cima e o leitor de tela).
-        b.botao.title = dose ? 'Beber ' + dose.nome + ' · ' + dose.beber : alternativo === 'Cancelar' ? 'Descarta o preparo e usa Propulsão se estiver disponível.' : alternativo === 'Implodir' ? 'Antecipa a implosão dos seus campos de Éter.' : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
+        b.botao.title = dose ? 'Beber ' + dose.nome + ' · ' + descricaoCuraAoBeber(o.ctx, eu, preparo.a) + ' ' + dose.beber
+          : alternativo === 'Cancelar' ? 'Descarta o preparo e usa Propulsão se estiver disponível.' : alternativo === 'Implodir' ? 'Antecipa a implosão dos seus campos de Éter.' : alternativo || `${nomeDoMovimento(m)}: ${textoDoMovimento(m)}`;
         b.botao.setAttribute('aria-description', b.botao.title);
         b.botao.setAttribute('aria-label', alternativo || nomeDoMovimento(m));
       }

@@ -9,7 +9,7 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 | 1 ou 2 | Prepara uma fórmula sem custo. |
 | 1 → 1 ou 2 → 2 | Arremessa a fórmula pura. |
 | 1 → 2 ou 2 → 1 | Mistura as duas. Qualquer uma das duas teclas confirma o arremesso. |
-| V durante o preparo | Bebe a substância. Sem preparo, desliza. |
+| V durante o preparo | Bebe a substância e regenera vida enquanto durar a mutação. Sem preparo, desliza. |
 | Selecionar um aliado e arremessar | Reveste os ataques dele e prende a bomba ao aliado por até 6 s. Atravessar a trajetória de outro arremesso não transfere a bomba. |
 | 1 em recarga | Atrai bombas próprias soltas. |
 | 2 em recarga | Repele bombas próprias soltas. |
@@ -19,6 +19,14 @@ O personagem inicia com Resina Viva em 1 e Éter Abissal em 2. Os livros de clas
 A bomba acompanha o aliado e explode onde ele estiver ao fim dos 6 s ou quando o Alquimista usar X. Se o aliado morrer ou sair, a bomba explode na última posição conhecida. Atrair e repelir só movem bombas soltas.
 
 As recargas são independentes. A barra de pressão identifica a receita. O Grimório e as dicas de combate detalham os três usos da substância. O revestimento independe do pavio e normalmente dura até cinco acertos de ações distintas ou dez segundos. Uma rajada consome uma única carga por ação. O próximo revestimento substitui o anterior.
+
+## Cura ao beber
+
+Qualquer fórmula pura ou mistura regenera uma porcentagem da vida máxima por segundo, mesmo com o Alquimista parado. A taxa base cresce linearmente de 1% no nível 1 a 2% no nível 100. Em 6 s, isso dá de 6% a 12% antes dos bônus. A Retorta de Fermentação prolonga a bebida para 8,4 s e a última parcela cobre os 0,4 s restantes.
+
+Cada degrau dos cinco estilos aumenta a cura como nas outras habilidades de classe. O Suporte do Artífice aumenta a cura feita e a Recuperação do Mutagênico aumenta a cura recebida. O Grimório e a dica de Beber mostram a taxa do personagem antes de reduções temporárias, como veneno.
+
+A primeira parcela vem após um segundo. Beber de novo mantém o ritmo até a última mutação acabar. O Metabolismo Duplo mantém uma única regeneração e o Mutagênico conserva a cura imediata sobre a vida perdida ao iniciar a primeira mutação.
 
 ## Mira e leitura do combate
 

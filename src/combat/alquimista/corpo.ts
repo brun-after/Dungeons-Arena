@@ -16,13 +16,14 @@ import { deixarResiduo } from './campos';
 import { atrairEscombros, vagasDeEscombros } from './escombros';
 import { RAIO_ETER } from './alcance';
 import { aplicarFormula, deslocar, distancia, explosao, ferir, ponto, presa, proximos, puxarPeloEter } from './impactos';
-import { retortaDe } from './oficio';
-import { contem, expirarCapturas, par, retorta, type Dose, type Formula } from './tipos';
+import { curaDaBebidaPctPorS, duracaoDaBebidaMs } from './bebida';
+import { contem, expirarCapturas, idFormula, par, retorta, type Dose, type Formula } from './tipos';
 import { acertoImbuidoDaVia } from './vias';
 
 export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
   const r = retorta(e);
-  const duracaoMs = retortaDe(ctx,e)==='fermentacao' ? 8400 : 6000;
+  const duracaoMs = duracaoDaBebidaMs(ctx, e);
+  r.inicioCuraTick ??= s.tick;
   const dose: Dose = { a, ...(b && {b}), ateTick: s.tick + ticksDe(duracaoMs) };
   r.mutacoes = [...(r.mutacoes ?? []).filter(m=>m.a !== a && m.ateTick>s.tick).slice(-1), dose];
   r.anterior = ponto(e);
@@ -105,6 +106,21 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
   }
   if (contem(d,'enxofre') && (d.ateTick-s.tick)%36===0) marcarCalor(s,ctx,e,d,out);
 }
+
+const SEGUNDO = ticksDe(1000);
+
+function regenerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dose: Dose, inicio: number, out: EventoSimulacao[]) {
+  const tempo = s.tick - inicio;
+  if (tempo <= 0 || s.tick > dose.ateTick || e.hp >= e.hpMax) return;
+  const parcial = tempo % SEGUNDO;
+  if (parcial && s.tick !== dose.ateTick) return;
+  // Arredondar os totais preserva frações de HP entre pulsos e os 0,4 s finais da Fermentação.
+  const porSegundo = e.hpMax * curaDaBebidaPctPorS(ctx, e, dose.a) / 100;
+  const anterior = tempo - (parcial || SEGUNDO);
+  const valor = Math.round(porSegundo * tempo / SEGUNDO) - Math.round(porSegundo * anterior / SEGUNDO);
+  if (valor > 0) aplicarEfeito(s, ctx, e, construirEfeito('cura', { valor }), { id: e.id, ...ponto(e), habilidadeId: idFormula(dose.a) }, null, out);
+}
+
 export function processarCorpo(s:EstadoJogo,ctx:ContextoSimulacao,out:EventoSimulacao[]) {
   for (const e of s.entidades) {
     if (e.tracao && (s.tick >= e.tracao.fim || !vivo(e))) delete e.tracao;
@@ -114,11 +130,14 @@ export function processarCorpo(s:EstadoJogo,ctx:ContextoSimulacao,out:EventoSimu
     if (r.imbuida && (r.imbuida.ateTick<=s.tick || r.imbuida.cargas<=0)) delete r.imbuida;
     if (r.rupturaAte && r.rupturaAte<=s.tick) delete r.rupturaAte;
     if (!r.mutacoes?.length) continue;
+    const ultima = r.mutacoes.reduce((a, b) => a.ateTick > b.ateTick ? a : b);
+    if (r.inicioCuraTick !== undefined) regenerar(s, ctx, e, ultima, r.inicioCuraTick, out);
     for (const d of r.mutacoes) {
       expirarCapturas(d,s.tick);
       if ((d.ateTick-s.tick)%12===0) pulso(s,ctx,e,d,r.anterior??e,out);
     }
     if (r.mutacoes.some(d=>(d.ateTick-s.tick)%12===0)) r.anterior=ponto(e);
     if (r.mutacoes.some(m=>m.ateTick<=s.tick)) r.mutacoes=r.mutacoes.filter(m=>m.ateTick>s.tick);
+    if (!r.mutacoes.length) delete r.inicioCuraTick;
   }
 }
