@@ -14,8 +14,8 @@ export function duracaoDaBebidaMs(ctx: ContextoSimulacao, e: Entidade) {
 /** Percentual da vida máxima por segundo, antes de reduções temporárias como veneno. */
 export function curaDaBebidaPctPorS(ctx: ContextoSimulacao, e: Entidade, a: Formula) {
   const b = ctx.balance.ajustesClasses.alquimista.bebida;
-  const progresso = Math.min(1, Math.max(0, e.nivel - 1) / Math.max(1, ctx.balance.xp.nivelMax - 1));
-  const base = b.curaInicialPctPorS + (b.curaFinalPctPorS - b.curaInicialPctPorS) * progresso;
+  const faixa = b.curaTotalPctPorNivel.findLast(f => f.nivel <= Math.max(1, e.nivel));
+  const base = (faixa?.pct ?? 0) * 1000 / b.duracaoMs;
   const classe = fatorDeSkillDeClasse(ctx, e, idFormula(a));
   // Quem bebe é também o alvo. O suporte aumenta a cura feita e a recuperação, a recebida.
   return base * classe * (1 + efeitosDeEstiloDe(ctx, e).suporte) * curaRecebidaPassivas(ctx, e);

@@ -21,6 +21,7 @@ export interface Dose extends Preparo, FocoDeCaptura {
   rumoX?: number; rumoY?: number; quicou?: number; presa?: string; armadura?: number;
 }
 export interface Uso extends Preparo { beber?: boolean; aliado?: string; comando?: 'detonar' | 'atrair' | 'repelir' }
+export interface CuraDaBebida { a: Formula; inicioTick: number; ateTick: number }
 export interface Retorta {
   reacao?: { id: string; tick: number };
   oficio?: import('./oficio').OficioNaBomba;
@@ -30,8 +31,8 @@ export interface Retorta {
   pressao: number;
   rupturaAte?: number;
   mutacoes?: Dose[];
-  /** Um único ciclo de cura, mesmo com duas mutações do Metabolismo Duplo. */
-  inicioCuraTick?: number;
+  /** Uma cura por uso de Beber, independente das mutações que a receita produz. */
+  curas?: CuraDaBebida[];
   imbuida?: Dose & { donoId: string; cargas: number; acao?: number; acoes?: number[]; avisou?: boolean };
   anterior?: Celula;
   tocados?: string[];
@@ -106,5 +107,6 @@ export function clonarRetorta(r: Retorta): Retorta {
   return { ...r, ...(r.reacao && { reacao: { ...r.reacao } }), ...(r.oficio && { oficio: { ...r.oficio, atingidos: r.oficio.atingidos.slice() } }),
     ...(r.circuito && { circuito: { ...r.circuito } }), ...(r.pavio && { pavio: { ...r.pavio } }),
     ...(r.preparo && { preparo: { ...r.preparo } }), ...(r.mutacoes && { mutacoes: r.mutacoes.map(m => ({ ...m, ...clonarCapturas(m) })) }),
+    ...(r.curas && { curas: r.curas.map(c => ({ ...c })) }),
     ...(r.imbuida && { imbuida: { ...r.imbuida, ...clonarCapturas(r.imbuida), ...(r.imbuida.acoes && { acoes: r.imbuida.acoes.slice() }) } }), ...(r.anterior && { anterior: { ...r.anterior } }), ...(r.tocados && { tocados: [...r.tocados] }) };
 }

@@ -41,7 +41,7 @@ function usosDoFrasco(ctx: ContextoSimulacao, a: Formula, j: Entidade): string[]
   const linhas = [
     'Repita a fórmula para arremessar. ' + r.jogar,
     tecla('Beber', 'movimento2') + ' · ' + descricaoCuraAoBeber(ctx, j, a) + ' ' + r.beber,
-    'A cura também vale para misturas e aumenta com seu nível e seus estilos. Duas mutações mantêm uma única regeneração.',
+    'A cura base cresce em etapas até 24% em 6 s no nível 70. Seus estilos aumentam a cura. Beber uma mistura conta como uma dose.',
     'Arremessar em aliado · Ele carrega a bomba por até ' + String(PAVIO_ALIADO_MS / 1000) + ' s. ' + r.aliado,
   ];
   if (b && a !== b) {

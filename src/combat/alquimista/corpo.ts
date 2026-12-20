@@ -17,13 +17,24 @@ import { atrairEscombros, vagasDeEscombros } from './escombros';
 import { RAIO_ETER } from './alcance';
 import { aplicarFormula, deslocar, distancia, explosao, ferir, ponto, presa, proximos, puxarPeloEter } from './impactos';
 import { curaDaBebidaPctPorS, duracaoDaBebidaMs } from './bebida';
-import { contem, expirarCapturas, idFormula, par, retorta, type Dose, type Formula } from './tipos';
+import { contem, expirarCapturas, idFormula, par, retorta, type CuraDaBebida, type Dose, type Formula } from './tipos';
 import { acertoImbuidoDaVia } from './vias';
 
 export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
+  const curas = retorta(e).curas ??= [];
+  if (curas.length >= ctx.balance.ajustesClasses.alquimista.bebida.maxDoses) {
+    // A ação vem antes do processamento do corpo. Preserve a última parcela se vencer agora.
+    const antiga = curas.shift();
+    if (antiga?.ateTick === s.tick) regenerar(s, ctx, e, antiga, out);
+  }
+  const ateTick = aplicarMutacao(s, ctx, e, a, b, out);
+  curas.push({ a, inicioTick: s.tick, ateTick });
+}
+
+/** O Metabolismo Duplo aplica a segunda mutação sem consumir outra bebida. */
+export function aplicarMutacao(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: Formula, b: Formula | undefined, out: EventoSimulacao[]) {
   const r = retorta(e);
   const duracaoMs = duracaoDaBebidaMs(ctx, e);
-  r.inicioCuraTick ??= s.tick;
   const dose: Dose = { a, ...(b && {b}), ateTick: s.tick + ticksDe(duracaoMs) };
   r.mutacoes = [...(r.mutacoes ?? []).filter(m=>m.a !== a && m.ateTick>s.tick).slice(-1), dose];
   r.anterior = ponto(e);
@@ -45,6 +56,7 @@ export function beber(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a: For
       }
     }
   }
+  return dose.ateTick;
 }
 
 export function imbuir(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, aliado: Entidade, a: Formula, b: Formula | undefined) {
@@ -109,8 +121,8 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
 
 const SEGUNDO = ticksDe(1000);
 
-function regenerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dose: Dose, inicio: number, out: EventoSimulacao[]) {
-  const tempo = s.tick - inicio;
+function regenerar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, dose: CuraDaBebida, out: EventoSimulacao[]) {
+  const tempo = s.tick - dose.inicioTick;
   if (tempo <= 0 || s.tick > dose.ateTick || e.hp >= e.hpMax) return;
   const parcial = tempo % SEGUNDO;
   if (parcial && s.tick !== dose.ateTick) return;
@@ -129,15 +141,17 @@ export function processarCorpo(s:EstadoJogo,ctx:ContextoSimulacao,out:EventoSimu
     if (!vivo(e)) { delete e.retorta; continue; }
     if (r.imbuida && (r.imbuida.ateTick<=s.tick || r.imbuida.cargas<=0)) delete r.imbuida;
     if (r.rupturaAte && r.rupturaAte<=s.tick) delete r.rupturaAte;
+    if (r.curas) {
+      for (const cura of r.curas) regenerar(s, ctx, e, cura, out);
+      if (r.curas.some(c => c.ateTick <= s.tick)) r.curas = r.curas.filter(c => c.ateTick > s.tick);
+      if (!r.curas.length) delete r.curas;
+    }
     if (!r.mutacoes?.length) continue;
-    const ultima = r.mutacoes.reduce((a, b) => a.ateTick > b.ateTick ? a : b);
-    if (r.inicioCuraTick !== undefined) regenerar(s, ctx, e, ultima, r.inicioCuraTick, out);
     for (const d of r.mutacoes) {
       expirarCapturas(d,s.tick);
       if ((d.ateTick-s.tick)%12===0) pulso(s,ctx,e,d,r.anterior??e,out);
     }
     if (r.mutacoes.some(d=>(d.ateTick-s.tick)%12===0)) r.anterior=ponto(e);
     if (r.mutacoes.some(m=>m.ateTick<=s.tick)) r.mutacoes=r.mutacoes.filter(m=>m.ateTick>s.tick);
-    if (!r.mutacoes.length) delete r.inicioCuraTick;
   }
 }

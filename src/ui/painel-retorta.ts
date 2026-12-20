@@ -100,7 +100,7 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
   let faltaMana = false;
   const mostrar = (p: Preparo, nome: string, texto: string, fase: string, alerta = false) => {
     painel.hidden = false;
-    const efeito = mira && BEBIDA[nome] ? 'Beber · Regenera vida · ' + BEBIDA[nome] : '';
+    const efeito = mira && BEBIDA[nome] ? 'Beber · Cura até 2× · ' + BEBIDA[nome] : '';
     if (beber.textContent !== efeito) beber.textContent = efeito;
     const chave = p.a + (p.b ?? '');
     if (ultimo !== chave) {
@@ -188,7 +188,8 @@ export function criarPainelRetorta(ui: HTMLElement, ctx: ContextoSimulacao, supo
     }
     if (mutacao) {
       const nome = receita(mutacao).nome;
-      mostrar(mutacao,nome,'Regeneração · ' + (BEBIDA[nome] ?? 'Mutação ativa'),segundos(mutacao.ateTick-s.tick));
+      const dupla = r?.curas?.filter(c => c.ateTick > s.tick).length === 2;
+      mostrar(mutacao,nome,(dupla ? 'Regeneração 2× · ' : 'Regeneração · ') + (BEBIDA[nome] ?? 'Mutação ativa'),segundos(mutacao.ateTick-s.tick));
       return;
     }
     const aliado = s.entidades.find(e=>!e.morto && e.retorta?.imbuida?.donoId===j.id);

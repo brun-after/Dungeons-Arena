@@ -22,11 +22,17 @@ As recargas são independentes. A barra de pressão identifica a receita. O Grim
 
 ## Cura ao beber
 
-Qualquer fórmula pura ou mistura regenera uma porcentagem da vida máxima por segundo, mesmo com o Alquimista parado. A taxa base cresce linearmente de 1% no nível 1 a 2% no nível 100. Em 6 s, isso dá de 6% a 12% antes dos bônus. A Retorta de Fermentação prolonga a bebida para 8,4 s e a última parcela cobre os 0,4 s restantes.
+Qualquer fórmula pura ou mistura regenera vida a cada segundo, mesmo com o Alquimista parado. A primeira parcela vem após um segundo. A cura base por dose em 6 s sobe no nível 5 e depois a cada 5 níveis, até o nível 70.
+
+| Nível | 1 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 ou mais |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vida máxima | 6% | 7% | 8% | 9% | 10% | 11% | 12% | 13% | 14% | 15% | 16% | 18% | 20% | 22% | 24% |
 
 Cada degrau dos cinco estilos aumenta a cura como nas outras habilidades de classe. O Suporte do Artífice aumenta a cura feita e a Recuperação do Mutagênico aumenta a cura recebida. O Grimório e a dica de Beber mostram a taxa do personagem antes de reduções temporárias, como veneno.
 
-A primeira parcela vem após um segundo. Beber de novo mantém o ritmo até a última mutação acabar. O Metabolismo Duplo mantém uma única regeneração e o Mutagênico conserva a cura imediata sobre a vida perdida ao iniciar a primeira mutação.
+Beber duas vezes acumula duas curas com prazos independentes. No nível 70, as duas doses completas somam 48% antes dos bônus. A terceira substitui a mais antiga. A Retorta de Fermentação prolonga cada dose para 8,4 s com a mesma taxa por segundo. A última parcela cobre os 0,4 s restantes.
+
+Cada uso de Beber conta uma vez, mesmo quando o Metabolismo Duplo divide uma mistura em duas mutações. O Mutagênico conserva a cura imediata sobre a vida perdida ao iniciar a primeira mutação.
 
 ## Mira e leitura do combate
 

@@ -42,6 +42,9 @@ export function receita({a,b}: Preparo) {
 }
 
 export function descricaoCuraAoBeber(ctx: ContextoSimulacao, j: Entidade, a: Formula) {
-  const pct = String(Math.round(curaDaBebidaPctPorS(ctx, j, a) * 100) / 100).replace('.', ',');
-  return 'Recupera ' + pct + '% da vida máxima por segundo durante ' + segundos(duracaoDaBebidaMs(ctx, j)) + ' s.';
+  const taxa = curaDaBebidaPctPorS(ctx, j, a);
+  const ms = duracaoDaBebidaMs(ctx, j);
+  const pct = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',') + '%';
+  return 'Recupera ' + pct(taxa * ms / 1000) + ' da vida máxima em ' + segundos(ms) +
+    ' s (' + pct(taxa) + ' por segundo). Acumula até duas doses.';
 }
