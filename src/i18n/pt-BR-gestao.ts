@@ -40,6 +40,7 @@ export const textosGestao = {
   'totem.categoria.ataque': 'Ataque',
   'totem.categoria.melhoria': 'Reforços',
   'totem.inscrever': 'Inscrever selo',
+  'totem.inscreverDicaBau': 'Com acesso ao baú, você pode adicionar selos de ataque e de aura ao fim da fila. Cada selo dura um dia e usa material da sua mochila ou, se faltar, do baú da party.',
   'totem.reforcar': 'Reforçar',
   // 14/12/2026: o aviso da câmera afastada (ui/aviso-zoom.ts).
   'zoom.aviso.atencao': 'Câmera afastada: aproxime o zoom antes de lutar com muitos inimigos, ou o jogo pode travar.',
@@ -127,7 +128,7 @@ export const textosGestao = {
   'partyTotem.mesclado': 'mesclado aqui',
   'partyTotem.acessoDe': 'Acesso de {nome}',
   'partyTotem.nivel.nenhum': 'Sem acesso',
-  'partyTotem.nivel.bau': 'Baú',
+  'partyTotem.nivel.bau': 'Baú e selos',
   'partyTotem.nivel.gestao': 'Baú e gestão',
   'partyTotem.convidado': 'Convite enviado',
   'partyTotem.mesclar': 'Mesclar acampamentos',

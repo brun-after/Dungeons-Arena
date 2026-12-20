@@ -8,6 +8,8 @@ A party de combate tem uma vaga por conta e fica em memória no servidor. Trocar
 
 Cada totem controla suas próprias permissões. O acesso concedido à conta permite localizar o acampamento, ir até ele e usar a barraca mesmo depois de mudar de party. O baú compartilhado e a gestão exigem também a party ativa do dono. O dono pode escolher “Nenhum” para revogar a permissão mesmo com o convidado ausente. A mescla de acampamentos de contas diferentes termina quando a party é desfeita.
 
+Com **Baú e selos**, o membro pode consultar a fila no totem e acrescentar selos de ataque e de aura dos elementos que conhece. O material sai primeiro da mochila de quem inscreve e depois do baú da party. Só o dono usa o próprio baú pessoal. Selos neutros, reforços, ações da fogueira e edição da fila exigem gestão.
+
 O mapa, a viagem e o nascimento distinguem acampamentos de donos diferentes na mesma região. As permissões são conferidas novamente no servidor ao usar o destino. O tempo dos selos corresponde à duração restante de toda a fila. Um ataque pode quebrar a defesa antes desse prazo.
 
 ## Descanso

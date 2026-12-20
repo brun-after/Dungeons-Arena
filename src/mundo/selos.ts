@@ -178,7 +178,7 @@ const contar = (itens: readonly ItemNaMochila[], id: string): number => itens.re
 
 /**
  * 14/12/2026: quanto há do material: na mochila e nos baús do acampamento (o total é o máximo que se inscreve). O baú
- * pessoal do acampamento só conta para o dono; o da party, para quem gere (D-217).
+ * pessoal do acampamento só conta para o dono; o da party, para quem tem acesso ao baú.
  */
 export function estoqueDoMaterial(bolsa: Bolsa, a: AcampamentoDaFicha, id: string, dono: boolean): { mochila: number; bau: number; total: number } {
   const mochila = contar(bolsa.mochila, id);
@@ -226,6 +226,13 @@ function conheceMagia(elementos: ReadonlySet<PontaElemental>, elemento: Elemento
 /** Uma opção do totem; `estoque` diz quanto do material há (mochila e baú), o máximo que se pode inscrever. */
 export interface OpcaoDoAcampamento { chave: string; nome: string; indisponivel?: boolean; material?: string; estoque?: { mochila: number; bau: number } }
 
+/** Quem tem acesso ao baú pode acrescentar ataques e auras, sem editar a fila. */
+export function seloLiberadoComBau(id: string): boolean {
+  if (!Object.hasOwn(SELOS, id)) return false;
+  const modo = SELOS[id as Selo].modo;
+  return modo === 'ataque' || modo === 'efeito';
+}
+
 /**
  * O que o totem oferece. `gere`: o dono ou o membro com a gestão liberada (D-217); só o dono troca entre o baú pessoal
  * e o da party. 14/12/2026: cada selo e reforço leva o estoque do material (mochila e baú), o máximo que se inscreve.
@@ -236,14 +243,14 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
     if (compartilhada) ops.push({ chave: 'pessoal', nome: 'Abrir meu baú pessoal' });
     else if (b.e.grupo || a.compartilhado) ops.push({ chave: 'party', nome: 'Abrir baú compartilhado' });
   }
-  if (!gere) return ops;
   const nomeDe = (id: string) => b.ctx.conteudo.itens.get(id)?.nome ?? id;
-  for (const [id, ganho] of Object.entries(reforcos)) {
+  if (gere) for (const [id, ganho] of Object.entries(reforcos)) {
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, id, propria);
     ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(id), estoque: { mochila, bau }, nome: `Reforçar +${ganho} · 1 ${nomeDe(id)}` });
   }
   const elementos = elementosConhecidos(b);
   for (const [id, def] of Object.entries(SELOS)) {
+    if (!gere && !seloLiberadoComBau(id)) continue;
     const conhece = conheceMagia(elementos, def.elemento);
     const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, def.material, propria);

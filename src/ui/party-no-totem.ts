@@ -1,5 +1,5 @@
 // A party no totem do acampamento (06/12/2026, D-217). Para o dono: cada membro da party por perto com o acesso
-// (sem acesso, só o baú, baú e gestão), o convite para mesclar acampamentos (quando o membro tem o seu), e os botões de
+// (sem acesso, baú e selos, baú e gestão), o convite para mesclar acampamentos (quando o membro tem o seu), e os botões de
 // mudar o acampamento para onde ele está e de levantá-lo (com confirmação: o que não couber na mochila fica no chão).
 // Para o membro com a gestão: de quem é o acampamento. A sala decide (mundo/acampamento-party-sala.ts).
 
@@ -57,7 +57,7 @@ export function desenharPartyNoTotem(party: PartyNoTotem | undefined, ui: Estado
       }
       lista.append(li);
     }
-    secao.append(lista, paragrafo('A barraca continua disponível à conta ao trocar de party. Baú e gestão exigem a party ativa. Escolha “Nenhum” para revogar. A mescla termina ao desfazer a party.'));
+    secao.append(lista, paragrafo('O acesso ao baú permite inscrever selos de ataque e de aura. Baú e gestão exigem a party ativa. A barraca continua disponível à conta ao trocar de party. Escolha “Sem acesso” para revogar. A mescla termina ao desfazer a party.'));
   }
   // Mudar de lugar e levantar (só o dono vê esta parte).
   const acoes = el('div', 'acoes-acampamento');

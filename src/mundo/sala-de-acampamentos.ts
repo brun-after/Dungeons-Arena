@@ -16,7 +16,7 @@ import { depositarNoBanco } from './banco';
 import { destinarDropDoSelo, largarDropDoSelo } from './loot-de-selo';
 import { calendarioDaVila } from './ciclo';
 import { enviarPeloEntregador, enviarRemessa, soltarLobos } from './entregador';
-import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual } from './selos';
+import { aliadoDoEscudo, manterDefesa, mexerNaFila, seloAtual, seloLiberadoComBau } from './selos';
 import { pode, gastarParaManter, garantirBarraca, garantirCompartilhado } from './acampamento-party';
 import { mesclarDaConta } from './acampamento-party-sala';
 import { pvpEm } from '../modos/regras-por-zona';
@@ -127,9 +127,10 @@ export abstract class SalaDeAcampamentos extends SalaArena {
       case 'manter': {
         const acesso = this.abrirCaixa(e);
         if (typeof acesso === 'string') { this.avisar(s, { tipo: 'recusa', motivo: acesso }); break; }
-        // D-217: o membro com a gestão liberada mantém o acampamento do dono; trocar de baú é só do dono.
+        // O acesso ao baú libera apenas a inscrição de ataques e auras no totem.
         const trocaDeBau = acao.recurso === 'pessoal' || acao.recurso === 'party';
-        if (!acesso.gere || !b || (trocaDeBau && !acesso.propria)) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_permissao' }); break; }
+        const permitido = trocaDeBau ? acesso.propria : acesso.gere || seloLiberadoComBau(acao.recurso);
+        if (!b || !permitido) { this.avisar(s, { tipo: 'recusa', motivo: 'sem_permissao' }); break; }
         if (acesso.totem ? trocaDeBau : !trocaDeBau) { this.avisar(s, { tipo: 'recusa', motivo: 'destino_invalido' }); break; }
         const a = acesso.a;
         if (acao.recurso === 'acender' || acao.recurso === 'recolher') {
@@ -303,7 +304,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
 
   /**
    * A caixa ou o totem selecionado, se dá para usar. D-217: o membro da party usa o baú da party só com o acesso que o
-   * dono liberou, e o totem só com a gestão.
+   * dono liberou. O mesmo acesso abre o totem, com ações limitadas para quem não gere.
    */
   private barracaPermitida(e: Entidade, objetoId: string) {
     const o = this.estado.objetos.find(o => o.objetoId === objetoId && o.tipo === 'barraca_acampamento');
@@ -371,7 +372,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
     const vaga = this.vagaDaConta(a, e);
     if (!propria && !daConta) {
       const daParty = !!e.grupo && a.compartilhado?.grupo === e.grupo && this.salaDaParty().grupoAtual(sel.dono) === e.grupo;
-      if (!daParty || !pode(a, vaga ?? quem, false, totem ? 'gestao' : 'bau')) return 'sem_permissao';
+      if (!daParty || !pode(a, vaga ?? quem, false, 'bau')) return 'sem_permissao';
       sel.compartilhada = true;
     }
     if (sel.compartilhada && !a.compartilhado) return 'sem_permissao';
@@ -382,7 +383,7 @@ export abstract class SalaDeAcampamentos extends SalaArena {
   /** O aviso da caixa ou do totem (D-217: o totem leva a party). */
   protected avisarCaixa(s: Sessao, b: Balcao, acesso: CaixaAberta): void {
     const aviso = avisoDaCaixa(b, acesso);
-    if (aviso.tipo === 'banco' && aviso.gestao) {
+    if (aviso.tipo === 'banco' && aviso.gestao?.podeGerir) {
       const party = partyNoTotem(this.salaDaParty(), acesso.dono, acesso.a, chaveDoDono(b.e), this.convitesDeMescla);
       if (party) aviso.gestao.party = party;
       // D-218: o personagem da mesma conta com acampamento próprio pode mesclá-lo a este, sem convite.
