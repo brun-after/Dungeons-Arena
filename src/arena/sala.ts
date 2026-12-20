@@ -222,7 +222,7 @@ export class SalaArena {
         if (!sessao || !this.sessoes.has(sessao.sessaoId)) return;
         sessao.conectada = true;
         const corpo = buscarEntidade(this.estado, sessao.entidadeId);
-        if (corpo) delete corpo.desconectada;
+        if (corpo) corpo.desconectada = false;
         sessao.desconectadaEmTick = 0;
         sessao.precisaCompleto = true;
       },

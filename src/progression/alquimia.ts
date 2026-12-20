@@ -144,7 +144,7 @@ export function fundir(estado: EstadoJogo, e: Entidade, ctx: ContextoSimulacao, 
       ferir(bolsa, p, ticksDeFerida(ctx));
       continue;
     }
-    if (bolsa.creditoMana) delete bolsa.creditoMana[p];
+    if (bolsa.creditoMana) Reflect.deleteProperty(bolsa.creditoMana, p);
     // D-198: a vez que a skill foi consumida (reaprendê-la sai de graça e com a compreensão adiantada).
     if (!ehFusao(p)) {
       if (!(bolsa.liberadas ?? []).includes(p)) (bolsa.liberadas ??= []).push(p);

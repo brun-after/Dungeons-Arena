@@ -12,8 +12,8 @@ export function ferir(bolsa: Bolsa, id: string, ticks: number): void {
   (bolsa.feridas ??= {})[id] = ticks;
   bolsa.barra = bolsa.barra.map(h => h === id ? null : h);
   if (bolsa.paginas) bolsa.paginas = bolsa.paginas.filter(h => h !== id);
-  if (bolsa.compreensao) delete bolsa.compreensao[id];
-  if (bolsa.creditoMana) delete bolsa.creditoMana[id];
+  if (bolsa.compreensao) Reflect.deleteProperty(bolsa.compreensao, id);
+  if (bolsa.creditoMana) Reflect.deleteProperty(bolsa.creditoMana, id);
 }
 
 export function recuperarFeridas(bolsa: Bolsa): void {
@@ -21,7 +21,7 @@ export function recuperarFeridas(bolsa: Bolsa): void {
   if (!feridas) return;
   let restam = false;
   for (const [id, ticks] of Object.entries(feridas)) {
-    if (ticks <= 1) delete feridas[id];
+    if (ticks <= 1) Reflect.deleteProperty(feridas, id);
     else {
       feridas[id] = ticks - 1;
       restam = true;

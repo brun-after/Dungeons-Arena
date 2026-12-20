@@ -70,13 +70,15 @@ Ficam de fora das fórmulas as skills de classe, as ultimates, o ataque básico,
 O custo de lançamento de uma habilidade geral ou fusão começa 20% acima do normal. O acréscimo cai linearmente até
 zero com a compreensão. As duas habilidades de classe participam da variedade sem esse acréscimo. A cobrança
 arredonda para cima uma única vez e guarda o excedente para o próximo uso daquela habilidade. Habilidades gratuitas
-continuam gratuitas e as pagas custam no mínimo 1.
+continuam gratuitas e as pagas custam no mínimo 1. A compreensão também afeta os pulsos de feixes e rajadas.
+Só o lançamento inicial aproveita e concede descontos de variedade.
 
 Enquanto uma habilidade da barra estiver pronta, cada outra habilidade diferente escolhida nos últimos 12 segundos
 reduz em 10% o custo restante. A repetição renova apenas a presença daquela escolha na janela. Depois de 8 segundos
 com duas outras escolhas distintas na janela, a economia mínima é de 1 de mana, respeitando o piso. Ao lançar, a
 janela dessa habilidade é consumida. Se houve economia efetiva, por 30 segundos ela pode ser lançada normalmente,
 mas não volta a acumular descontos. O ataque básico, a ultimate e os disparos automáticos não concedem descontos.
+
 ## O id é a receita
 
 ```

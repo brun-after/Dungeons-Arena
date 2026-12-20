@@ -13,7 +13,6 @@ export { alvoDeSuporteValido, alvoOfensivoValido, autoAlvo, prioridadeDeAlvo, al
 import { iniciarFenomeno, pulsarFenomeno } from './fusao/pulsar';
 import { tipoEm } from '../world/fase';
 import { consumirAtaque } from './reserva-necromante';
-import { subclasseDe } from '../progression/subclasses';
 import { lancarEstilo } from './subclasses';
 import { tempoDePreparo } from './preparo';
 import { classeDe } from './ajustes-classes';
@@ -63,8 +62,8 @@ import { adiantarMiraPorSkill, consumirMira, miraCheia, temMira } from './mira';
 import { prepararTiroCheio } from './sintonia-arqueiro';
 import { comBuffsDeLeitura, ehRetorno } from './buffs-de-leitura';
 import { papelDe } from './combos-papel';
-import { preverMana, registrarMana } from './mana';
-import { ehDaClasse } from '../progression/habilidades-classe';
+import { custoDaHabilidade, registrarMana } from './mana';
+export { custoDaHabilidade } from './mana';
 import { comCombosDoLancamento, fatorDeConjuracaoDoCombo } from './combos-assinados';
 import { aoAgir, motivoDoMovimento, naTirolesa, noAr } from './movimento-classe';
 import { basicoElemental } from './movimento-extras';
@@ -91,23 +90,6 @@ import { forcaDaChuva, pontoDaChuva } from './mira-da-chuva';
 import { aoLancarNoCirculo, celulaDoCirculoMirado, fatorDaUltimateDireta, habDaFaseDoCirculo, herdarDoCirculo, pedidoDeCirculo, rearmarCirculo } from './circulos'; // Marco 60 (D-215)
 export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): string {
   return `${entidadeId}_${habilidadeId}`;
-}
-/** Custo com perfil, afinidade e efeitos de classe. */
-export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade) {
-  const perfil = perfilPara(ctx, ator, hab);
-  const via = hab.custoRecurso > 0 && hab.tipoAtaque === 'magico' && hab.formulaDano && !ehBasico(ator, hab.id)
-    && !hab.tags.includes('ultimate') ? subclasseDe(ctx, ator) : null;
-  const sobrecarga = via?.estilo.id === 'artilheiro' ? (via.grau >= 45 || hab.custoRecurso < 4 ? 1 : 2) : 0;
-  const semMana = !!ator.classeSemMana && !!ctx.conteudo.classes.get(ator.bolsa?.classeId ?? ator.classeId ?? '')?.exclusivas.includes(hab.id);
-  const normal = semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100)) + sobrecarga);
-  const geral = !!ator.bolsa && !ehDaClasse(ctx, ator.bolsa, hab.id) && !ehBasico(ator, hab.id)
-    && !hab.passiva && !ctx.conteudo.ultimates.has(hab.id) && ator.bolsa.conhecidas.some(c => c.id === hab.id);
-  return {
-    id: hab.id,
-    ...preverMana(ator, hab.id, normal, geral),
-    custoVida: Math.max(0, Math.round(hab.custoVida * (1 + perfil.custoPct / 100))),
-    semMana,
-  };
 }
 /** Custo em vida (marco 14): nunca mata quem conjura. */
 export const podePagar = (ator: Entidade, custoMana: number, custoVida: number): boolean => ator.mana >= custoMana && !(custoVida > 0 && ator.hp <= custoVida);

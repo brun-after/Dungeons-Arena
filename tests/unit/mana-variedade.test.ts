@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chaveRecarga, custoDaHabilidade, iniciarAcao } from '../../src/combat/acao';
-import { atualizarVariedade, preverMana, registrarMana } from '../../src/combat/mana';
+import { atualizarVariedade, pagarPulso, preverMana, registrarMana } from '../../src/combat/mana';
 import { resolverHabilidade } from '../../src/combat/compilar-habilidade';
 import { criarEstado, clonarEstado } from '../../src/core/estado';
 import { ticksDe } from '../../src/core/tempo';
@@ -26,12 +26,24 @@ function montar() {
   recalcularFicha(j, ctx);
   estado.entidades.push(j);
   const custo = (id = alvo) => custoDaHabilidade(ctx, j, obter(resolverHabilidade(ctx, id)));
-  const usar = (id: string) => registrarMana(estado, j, [custo(id)]);
+  const usar = (id: string) => { registrarMana(estado, j, [custo(id)]); };
   const ir = (ms: number) => { estado.tick = ticksDe(ms); atualizarVariedade(estado); };
   return { estado, j, bolsa, custo, usar, ir };
 }
 
 describe('mana por compreensão e variedade', () => {
+  it('os pulsos usam a compreensão e o crédito sem dar novas escolhas', () => {
+    const { j, bolsa } = montar();
+    const h = obter(resolverHabilidade(ctx, 'feixe_fogo'));
+    bolsa.conhecidas.push({ id: h.id, rank: 1, caminhos: [] });
+    j.mana = 1;
+    expect(pagarPulso(ctx, j, h, 1)).toBe(false);
+    expect(j.mana).toBe(1);
+    j.mana = 6;
+    for (let i = 0; i < 5; i++) expect(pagarPulso(ctx, j, h, 1)).toBe(true);
+    expect(j.mana).toBe(0);
+    expect(j.variedade).toBeUndefined();
+  });
   it('cobra +20% até o domínio, sem sobretaxa de classe nem cobrança nas consultas', () => {
     const { j, bolsa, custo, estado } = montar();
     bolsa.compreensao = {};

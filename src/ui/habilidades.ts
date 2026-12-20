@@ -250,7 +250,7 @@ export function criarBarraHabilidades(
           mana.classList.toggle('com-desconto', !!s.economia);
           mana.classList.toggle('desconto-maximo', !!s.maximo);
         }
-        const dica = [s.dica, s.mana && s.mana + ' de mana', s.economia && 'Variedade · economia de ' + s.economia].filter(Boolean).join(' · ');
+        const dica = [s.dica, s.mana && String(s.mana) + ' de mana', s.economia && 'Variedade · economia de ' + String(s.economia)].filter(Boolean).join(' · ');
         if (item.b.title !== dica) {
           item.b.title = dica;
           if (dica) item.b.setAttribute('aria-description', dica);

@@ -42,7 +42,7 @@ export const textosAlquimia = {
   'alquimia.orcamento': 'Orçamento de {total}% em {n} funções ({fatia}% cada)',
   'alquimia.compararDano': 'Dano por mana: {fusao} (as partes: {partes})',
   'alquimia.compararRecarga': 'Recarga: {fusao} s (as partes: {partes})',
-  'alquimia.compararCusto': 'Custo: {fusao} (as partes: {partes})',
+  'alquimia.compararCusto': 'Mana base · {fusao} (partes · {partes}). A 0% de compreensão, o custo aumenta 20%.',
   'alquimia.nascimento': 'Nasce no rank {rank}, grau {grau} (estudo de {min} min)',
   'alquimia.efeitos': 'Estados: {lista}',
   'alquimia.forma': 'Forma: {texto}',

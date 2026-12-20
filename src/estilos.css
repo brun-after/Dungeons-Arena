@@ -4155,7 +4155,8 @@ body:not(.toque) .botao-acao.centralizar.flutuante {
 .rotulo-encaixe { font-size: 0.8rem; color: var(--texto-suave); }
 .encaixe-alquimia { min-width: 92px; min-height: 40px; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; border: 1px dashed var(--borda); background: rgba(12, 10, 18, 0.7); color: var(--texto); font: inherit; }
 .encaixe-alquimia.ocupado { border-style: solid; border-color: var(--destaque); }
-.acoes-alquimia { display: flex; gap: 8px; }
+.acoes-alquimia { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; width: min(310px, 78vw); }
+.acoes-alquimia > .aviso-ferida { flex-basis: 100%; padding: 8px; background: #391e20; border-radius: 6px; }
 .aviso-ferida { display: block; color: #ffb69c; font-size: .84rem; line-height: 1.4; }
 .botao-transmutar:not(:disabled) { border-color: #f2c14e; box-shadow: 0 0 10px rgba(242, 193, 78, 0.45); }
 .bancada-alquimia[data-tom='instavel'] .botao-transmutar:not(:disabled) { border-color: #e0503c; box-shadow: 0 0 10px rgba(224, 80, 60, 0.5); }

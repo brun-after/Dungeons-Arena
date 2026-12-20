@@ -80,6 +80,15 @@ function textoDoMotivo(m: MotivoHabilidade, ctx: ContextoSimulacao, id: string, 
   return t(`habilidades.motivo.${m}` as ChaveTexto, { nivel: nivelParaRank(ctx, id, rank) });
 }
 
+export function atualizarFeridas(corpo: HTMLElement, feridas: Record<string, number>): void {
+  for (const aviso of corpo.querySelectorAll<HTMLElement>('[data-ferida]')) {
+    const ticks = feridas[aviso.dataset.ferida ?? ''];
+    if (!ticks) continue;
+    const texto = t('habilidades.ferida', { tempo: duracaoLegivel(ticks * DT_MS) });
+    if (aviso.textContent !== texto) aviso.textContent = texto;
+  }
+}
+
 export function desenharHabilidades(
   corpo: HTMLElement,
   j: Entidade,
