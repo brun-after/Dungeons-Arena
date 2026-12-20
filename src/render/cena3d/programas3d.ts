@@ -4,7 +4,7 @@
 // depois da preparação, em paralelo ao carregamento das texturas e personagens.
 import * as THREE from 'three';
 import { materialDaAgua } from './agua3d';
-import { materialDoChao } from './chao-elemental3d';
+import { malhaDoChao } from './chao-elemental3d';
 
 // O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
 // A cerca sinaliza a conclusão sem bloquear o JS com gl.finish ou leitura de pixels.
@@ -61,8 +61,11 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   grupo.add(new THREE.Mesh(onda, agua));
   // A superfície só nasce no primeiro impacto. Todos os elementos usam o mesmo
   // programa, com cores e tipo nos uniformes. Mantê-lo mesmo entre duas áreas.
-  geometria.setAttribute('local', geometria.getAttribute('uv'));
-  incluir(materialDoChao({ materia: 'fogo', semente: 1, raio: 1, quadrada: false }));
+  const piso = malhaDoChao({ chave: 'preparo', materia: 'fogo', semente: 1, raio: 1,
+    quadrada: false, x: -0.5, y: -0.5, faltaMs: Infinity }, () => 0);
+  piso.rotation.x = Math.PI / 2; // A câmera do recorte olha ao longo de Z.
+  materiais.push(piso.material);
+  grupo.add(piso);
   const placa = new THREE.SpriteMaterial({ map, alphaTest: 0.4, transparent: false });
   materiais.push(placa);
   grupo.add(new THREE.Sprite(placa));
@@ -137,6 +140,7 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
     console.warn('O WebGL vai preparar os materiais no primeiro uso.', erro);
   }).finally(() => {
     onda.dispose();
+    piso.geometry.dispose();
     for (const o of grupo.children) if (o instanceof THREE.InstancedMesh) o.dispose();
     corpo.skeleton.dispose();
     pele.dispose();
