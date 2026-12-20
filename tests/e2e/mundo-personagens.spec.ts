@@ -27,7 +27,7 @@ test('o status deixa o mapa livre e a Jornada continua clicável em diferentes e
     return { top, bottom };
   });
   for (const escala of [1, 1.5]) {
-    await page.evaluate(valor => document.documentElement.style.setProperty('--escala-ui', String(valor)), escala);
+    await page.evaluate(valor => { document.documentElement.style.setProperty('--escala-ui', String(valor)); }, escala);
     await expect(relogio).toBeVisible();
     const [status, mini, chat, botoes, hora] = await Promise.all([
       limites('.status-jogador'), limites('.minimapa'), limites('.painel-social'),
@@ -37,8 +37,7 @@ test('o status deixa o mapa livre e a Jornada continua clicável em diferentes e
     expect(chat.top).toBeGreaterThan(mini.bottom);
     expect(hora.top).toBeGreaterThan(botoes.bottom);
     await mapa.click({ position: { x: 10, y: 5 } });
-    await expect(page.locator('dialog.mapa-expandido')).toBeVisible();
-    await page.keyboard.press('Escape');
+    await page.locator('dialog.mapa-expandido').getByRole('button', { name: 'Fechar', exact: true }).click();
     await jornada.click();
     await expect(relogio).toBeHidden();
     const missoes = page.getByRole('menuitem', { name: 'Missões', exact: true });
@@ -49,8 +48,9 @@ test('o status deixa o mapa livre e a Jornada continua clicável em diferentes e
     });
     await page.mouse.move(alvo.x, alvo.y, { steps: 8 });
     await page.mouse.click(alvo.x, alvo.y);
-    await expect(page.getByRole('heading', { name: 'Missões em andamento' })).toBeVisible();
-    await page.keyboard.press('Escape');
+    const diario = page.getByRole('dialog', { name: 'Missões em andamento' });
+    await diario.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await expect(diario).toBeHidden();
     await expect(relogio).toBeVisible();
   }
 });

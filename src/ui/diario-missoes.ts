@@ -51,7 +51,6 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
   const covis = new Map(o.reino.covis.map((x) => [x.id, x.nome]));
   const itens = o.ctx.conteudo.itens;
   let ultimo: Aviso<'missoes'> | null = null;
-  let esperando = false;
 
   const naMochila = (id: string) => o.mochila().reduce((n, i) => n + (i.itemId === id ? i.qtd : 0), 0);
   const nomeDoPreset = (id: string) => o.ctx.conteudo.presets.get(id)?.nome ?? id;
@@ -145,14 +144,13 @@ export function criarDiarioDeMissoes(o: OpcoesDoDiario): DiarioDeMissoes {
   return {
     abrir: () => {
       if (p.aberto()) { p.fechar(); return; }
-      esperando = true;
       ultimo = null;
       desenhar();
       o.enviar({ a: 'missao', op: 'listar' });
     },
     missoes: (a) => {
-      if (!esperando && !p.aberto()) return;
-      esperando = false;
+      // A resposta da sala pode chegar depois que o jogador já fechou a Jornada.
+      if (!p.aberto()) return;
       ultimo = a;
       desenhar();
     },
