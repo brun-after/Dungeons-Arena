@@ -1,10 +1,8 @@
-// Capítulo I. O acabamento usa o atlas existente e não constitui mais um eixo.
-// Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
+// Capítulo I. Os sete eixos, a textura do atlas e o acabamento visual de cada habilidade.
 import { arte, type Arte } from './arte';
 import { FORMAS_TELECINESE } from './telecinese';
 import type { Forma } from './formas';
-function receita(origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
-  marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],
+function receita(origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'], marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],
   corpo: Forma['corpo'], textura: Forma['textura'], visual: Arte, contrair = false): Forma {
   return { origem, trajetoria, cadencia, marca, permanencia, sentido, corpo, textura, visual, ...(contrair ? { contrair } : {}) };
 }
@@ -390,6 +388,8 @@ export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   teia: receita('mao', 'convergente', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'elo_lado', arte('ponta', 'fisico')),
   golpe_viscoso: receita('mao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gota_viva', arte('arco', 'veneno')),
   golpe_pesado: receita('chao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'grande', 'rocha', arte('arco', 'terra')),
+  cabecada_arvore: receita('chao', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'arco_golpe', arte('arco', 'terra', 'verde')),
+  folhas_arvore: receita('circulos_frente', 'varredura', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'graos', 'folha', arte('cone', 'verde', 'vento')),
   raio_vampirico: receita('mao', 'espiral', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'gota_viva', arte('ponta', 'sangue', undefined, 'cura')),
   invocar_lacaios: receita('chao', 'espiral', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'osso', arte('bicho', 'fogo')),
   armar_teia: receita('chao', 'radial', 'golpe', 'nenhuma', 'nenhuma', 'ida', 'medio', 'teia', arte('arm', 'fisico', undefined, 'vigia')),
