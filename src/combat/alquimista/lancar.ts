@@ -15,7 +15,7 @@ import { imbuir, beber } from './corpo';
 import { explosao } from './impactos';
 import { aplicarOficioNaBomba, retortaDe } from './oficio';
 import { armarBombaDaVia, usoDaVia } from './vias';
-import { alquimista, formulaDe, idFormula, retorta, type Uso } from './tipos';
+import { alquimista, formulaDe, idFormula, PAVIO_ALIADO_MS, retorta, type Uso } from './tipos';
 
 export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, h: Habilidade, fonte: FonteDeDano, mira: Celula, out: EventoSimulacao[], uso: Uso | undefined, combo: string | null) {
   const a = formulaDe(h.id);
@@ -39,14 +39,23 @@ export function lancarFormula(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade
     if (uso?.beber) {
       delete tanque.mutacoes;
       beber(s, ctx, e, a, b, out);
-    } else if (aliado) imbuir(s, ctx, e, aliado, a, b);
-    else {
-      const bomba = criarBomba(s, ctx, e, a, b, mira);
+    } else {
+      const bomba = criarBomba(s, ctx, e, a, b, aliado ?? mira);
       if (bomba) {
         bomba.fonte = { ...fonte, multDano: fonte.multDano * mult };
         if (combo) bomba.combo = combo;
         aplicarOficioNaBomba(s, ctx, e, bomba, combo);
         armarBombaDaVia(e,bomba);
+        if (aliado) {
+          imbuir(s, ctx, e, aliado, a, b);
+          bomba.presa = aliado.id;
+          bomba.transportada = true;
+          bomba.x = aliado.x;
+          bomba.y = aliado.y;
+          bomba.vx = bomba.vy = 0;
+          bomba.chegada = s.tick;
+          bomba.ateTick = s.tick + ticksDe(PAVIO_ALIADO_MS);
+        }
       }
     }
   }

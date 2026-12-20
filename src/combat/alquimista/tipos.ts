@@ -43,7 +43,7 @@ export interface Bomba extends Celula, Preparo {
   oficio?: import('./oficio').OficioNaBomba;
   id: number; donoId: string; desdeTick: number; ateTick: number; chegada: number;
   vx: number; vy: number; alvoX: number; alvoY: number;
-  presa?: string; fixada?: boolean; captura?: number; detonar?: boolean; fragmento?: boolean;
+  presa?: string; transportada?: boolean; fixada?: boolean; captura?: number; detonar?: boolean; fragmento?: boolean;
   quicou: number; ultimo?: string; sequencia?: boolean; combo?: string; alvo?: string;
   fonte: FonteDeDano; chave: string; manipulada?: boolean; geracao?: number;
   movida?: boolean; viaX?: number; viaY?: number; alvos?: string[];
@@ -86,6 +86,7 @@ export interface Residuo extends Celula, Dose {
   combo?: string; movido?: boolean; corpos?: string[]; detritos?: number; ultimo?: number;
 }
 export const retorta = (e: Entidade): Retorta => e.retorta ??= { pressao: 0 };
+export const PAVIO_ALIADO_MS = 6000;
 export const livre = (b: Bomba) => !b.presa && !b.fixada && !b.detonar && b.captura === undefined;
 export const LIMITE = { bombas: 4, extras: 6, cacos: 8, campos: 3, gotas: 4, quicar: 4, cadeia: 3, secundarias: 12, detonar: 4, porPasso: 32 } as const;
 export function clonarRetorta(r: Retorta): Retorta {

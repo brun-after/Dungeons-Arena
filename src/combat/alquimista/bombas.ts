@@ -6,7 +6,7 @@ import type { EventoSimulacao } from '../../core/eventos-simulacao';
 import { ticksDe } from '../../core/tempo';
 import { vivo, type Entidade } from '../../entities/entidade';
 import { somaDeSintonia } from '../../progression/sintonia';
-import { podeFerir } from '../../modos/relacao';
+import { podeAjudar, podeFerir } from '../../modos/relacao';
 import { atravessavelPorTiro } from '../../world/fase';
 import { fonteDaHabilidade } from '../acao';
 import { ehBasico } from '../basico';
@@ -106,7 +106,7 @@ export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x:
   const e = buscarEntidade(s, p.donoId);
   if (!e) return;
   for (const b of s.bombas) {
-    if (b.donoId !== e.id || distancia(b, p) > 0.48 || b.desdeTick >= s.tick - 1 || b.detonar) continue;
+    if (b.donoId !== e.id || b.transportada || distancia(b, p) > 0.48 || b.desdeTick >= s.tick - 1 || b.detonar) continue;
     if (ehBasico(e, p.habilidadeId)) {
       if (!livre(b) || b.acionarEm !== undefined || (b.controleAte ?? 0) > s.tick) continue;
       apontar(b, p.dirX, p.dirY, 0.32 * (1 + somaDeSintonia(ctx, e, 'circuloPeso', 'pct', s.tick) / 100));
@@ -161,7 +161,7 @@ function dividir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba
 }
 function impulso(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba) {
   for (const o of s.bombas ?? []) {
-    if (o.donoId !== b.donoId || o === b || o.detonar || o.origem === b.id || distancia(o, b) > 2.4 || !tiroLivre(s,ctx,ponto(b),ponto(o))) continue;
+    if (o.donoId !== b.donoId || o === b || o.transportada || o.detonar || o.origem === b.id || distancia(o, b) > 2.4 || !tiroLivre(s,ctx,ponto(b),ponto(o))) continue;
     if ((o.fixada || o.presa) && (b.geracao ?? 0) < LIMITE.cadeia && (b.secundarias ?? 0) < LIMITE.secundarias) {
       b.fila ??= b.id;
       b.secundarias = (b.secundarias ?? 0) + 1;
@@ -243,6 +243,17 @@ function rebater(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, v
 }
 
 function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out: EventoSimulacao[]) {
+  // A carga no aliado não aplica aderência, impulso nem troca de hospedeiro da Resina.
+  if (b.transportada && b.presa) {
+    const aliado = buscarEntidade(s, b.presa);
+    if (aliado && vivo(aliado) && podeAjudar(e, aliado, ctx.modo)) {
+      b.x = aliado.x; b.y = aliado.y;
+    } else {
+      delete b.presa;
+      b.detonar = true;
+    }
+    return;
+  }
   if (b.detonar || b.captura !== undefined) return;
   if (b.fragmento && b.fixada && contem(b,'resina')) {
     const alvo = proximos(s,ctx,e,b,0.8)[0];

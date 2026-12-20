@@ -37,7 +37,7 @@ function usar(estado: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, uso: Uso,
       alvo = { x: escolhido.x, y: escolhido.y };
     }
   }
-  if (!uso.beber && !uso.aliado && !cabemBombas(estado, ctx, e)) { recusar('limite'); return; }
+  if (!uso.beber && !cabemBombas(estado, ctx, e)) { recusar('limite'); return; }
   if (!iniciarAcao(estado, ctx, e, id, alvo, saida, false, undefined, uso)) return;
   if (b) {
     registrarRecarga(estado, chaveRecarga(e.id, b.id), b.recargaMs * (1 + perfilPara(ctx, e, b).recargaPct / 100), b);
@@ -56,7 +56,7 @@ export function pedirFormula(estado: EstadoJogo, ctx: ContextoSimulacao, e: Enti
   const comando = comandoDaFormula(estado,e,f);
   if (comando === 'atrair' || comando === 'repelir') {
     const u = arremesso(e);
-    if (e.acao && u && u.comando !== 'detonar') e.acao.uso = { ...u, comando };
+    if (e.acao && u && !u.aliado && u.comando !== 'detonar') e.acao.uso = { ...u, comando };
     const mira = typeof alvo === 'string' ? buscarEntidade(estado,alvo) : alvo;
     manipular(estado,e,comando === 'atrair',mira);
   } else if (comando === 'recarga' || comando === 'ruptura') {

@@ -7,14 +7,14 @@ export const equipadas = (e: Entidade) => e.bolsa?.barra.slice(0, 2) ?? e.habili
 
 export function arremesso(e: Entidade) {
   const u = e.acao?.uso;
-  return u && !u.aliado && !u.beber ? u : undefined;
+  return u && !u.beber ? u : undefined;
 }
 
 /** Inclui a animação de saída. Um comando rápido pertence à bomba que já foi paga. */
 export function cargasDaRetorta(s: EstadoJogo, e: Entidade) {
   const saindo = arremesso(e);
   let total = saindo ? 1 : 0;
-  let soltas = saindo && saindo.comando !== 'detonar' ? 1 : 0;
+  let soltas = saindo && !saindo.aliado && saindo.comando !== 'detonar' ? 1 : 0;
   for (const b of s.bombas ?? []) {
     if (b.donoId !== e.id || b.detonar) continue;
     total++;
