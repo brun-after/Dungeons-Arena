@@ -35,7 +35,7 @@ afterEach(() => {
 describe('preparação visual do jogador', () => {
   it('desenha a barra real, fusão, básico, ultimate e etapa sem interagir com a partida', async () => {
     const fusao = idDaFusao({ partes: ['explosao_sagrado', 'investida_fisico'], runas: [], material: null });
-    const j = comKit(jogador('mago'), ['lanca_de_gelo', 'nova_glacial', fusao]);
+    const j = comKit(jogador('mago'), ['forja_de_auras', 'olho_do_ciclone', fusao]);
     const antes = JSON.stringify(j);
     const barra = j.habilidades.map(id => habilidadeDoAtor(ctx, j, id) ?? null);
     const r = repertorio(ctx, j, [...barra, null, ...barra], 0);
