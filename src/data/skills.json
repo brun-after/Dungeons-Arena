@@ -1385,7 +1385,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Maior e mais lento; explode ao fim.",
+          "texto": "O círculo cresce e demora mais a surgir. Seus pulsos ficam mais fortes.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -1399,7 +1399,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Pulsa de novo e drena.",
+          "texto": "O eco reforça os pulsos e drena vida.",
           "efeitos": [
             {
               "tipo": "cura",
@@ -1410,7 +1410,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Quem entra fica encantado; no alto, luta pelo grupo.",
+          "texto": "Encanta quem foi marcado. Na faixa alta, o alvo abatido luta pelo grupo.",
           "efeitos": [
             {
               "tipo": "confuso",
@@ -1437,7 +1437,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâminas giram dentro do círculo.",
+          "texto": "As lâminas acompanham os alvos marcados e reforçam os pulsos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",

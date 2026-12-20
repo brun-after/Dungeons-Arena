@@ -85,7 +85,7 @@ export const textosNarrativas = {
   // ----- Mago.
   'narrativa.skill.lanca_de_gelo': 'O Mago solta de uma vez tudo o que vinha juntando, numa linha que atravessa a sala.',
   'narrativa.skill.raio_em_cadeia': 'O Mago concentra uma faísca na ponta dos dedos e dispara um míssil arcano contra o alvo.',
-  'narrativa.skill.nova_glacial': 'O Mago escreve um círculo no chão. Dentro dele, vale a lei que ele quiser — de costume, o frio.',
+  'narrativa.skill.nova_glacial': 'O Mago grava uma runa em quem estiver no círculo quando ele surgir. A marca continua pulsando mesmo longe dali.',
   'narrativa.skill.afinidade_elemental': 'O Mago para de lançar o elemento e passa a ser o elemento, por um tempo.',
   'narrativa.skill.sobrecarga_arcana': 'A magia mais cara do livro: junta-se devagar, e quando cai, cai sobre tudo.',
   'narrativa.skill.orbe_instavel': 'Uma esfera de força se contrai na célula escolhida e explode, atingindo quem estiver ao redor.',

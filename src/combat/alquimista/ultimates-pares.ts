@@ -4,6 +4,8 @@ import { ehBasico } from '../basico';
 import { apontar, atingir, calor, deslizar, distancia, distanciaAoFio, fio, inimigo, mover, onda, ponto, prender, proximos, quente, rumo, valido, visivel, type Quadro } from './ultimates-impacto';
 import { projetar, type UltimateAlquimica } from './ultimates-tipos';
 
+const LIMITE_TROCAS = 2;
+
 export function abrirPar(q: Quadro): void {
   const { u } = q;
   if (u.tipo === 'pavio' || u.tipo === 'estufa') {
@@ -53,6 +55,8 @@ function observarAtaques(q: Quadro): void {
     }
     if (ev.fonteId !== ator.id || !ehBasico(ator,ev.habilidadeId) || ev.acaoId === u.ultimoEvento) continue;
     if (u.tipo !== 'fornalha' && u.tipo !== 'matilha') continue;
+    // Cada travessia precisa mudar de presa. A velocidade do básico não aumenta o número de travessias.
+    if (e.id === (u.alvo ?? u.hospedeiro) || u.nos.length >= LIMITE_TROCAS) continue;
     if (distancia(e,u) > u.raio * 3 || !visivel(q,u,e)) continue;
     const p = ponto(u);
     u.ultimoEvento = ev.acaoId;
@@ -115,7 +119,10 @@ function abanar(q: Quadro,t: number): void {
   }
   if (u.tipo === 'colmeia' || u.tipo === 'matilha' || u.tipo === 'fornalha') {
     const alvo = u.tipo === 'fornalha' && !u.ultimoEvento ? quente(q,u.mira) : inimigo(q, u.alvo ?? u.hospedeiro);
-    if (alvo && distancia(u,alvo) < u.raio+3 && visivel(q,u,alvo)) apontar(u,ponto(alvo));
+    if (alvo && distancia(u,alvo) < u.raio+3 && visivel(q,u,alvo)) {
+      if (u.tipo === 'fornalha') u.alvo = alvo.id;
+      apontar(u,ponto(alvo));
+    }
     if (u.tipo === 'colmeia' && t >= 0.44 && u.nos.length === 0) {
       const alvos = proximos(q,u,u.raio+2).filter(e=>e.id !== u.hospedeiro && calor(q,e)>0).slice(0,4);
       u.nos = alvos.map(e=>e.id);

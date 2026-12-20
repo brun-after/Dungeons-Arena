@@ -103,8 +103,10 @@ export function capturar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, r: 
     for (const o of capturas) if (deslocar(s, ctx, o, r, -1)) vagas--;
   }
   if (vagas <= 0) return;
+  // Lastro preserva a coleta de pilhas pesadas até cinco casas sem alargar o puxão de criaturas.
+  const coleta = caminho === 'a' && !r.caco ? Math.max(raio,5) : raio;
   const pilhas = s.objetos.filter(o => o.destrocos && o.abertoTick && s.tick < inicioDaVolta(o)
-    && distancia(o, r) <= raio && tiroLivre(s, ctx, r, o));
+    && distancia(o, r) <= coleta && tiroLivre(s, ctx, r, o));
   pilhas.sort((a, b) => (caminho === 'a' ? (b.destrocos ?? 0) - (a.destrocos ?? 0) : 0)
     || distancia(a, r) - distancia(b, r) || a.y - b.y || a.x - b.x);
   for (const p of pilhas) {

@@ -1,3 +1,4 @@
+import { raioDeRuptura, RAIO_IMPLOSAO, RAIO_IMPLOSAO_CACO } from '../../../combat/alquimista/alcance';
 import { corposEmTracao, materiaEmTracao } from './retorta-tracao';
 import type { Scene } from 'three';
 import type { Celula } from '../../../core/comandos';
@@ -42,7 +43,8 @@ export class Retorta3d {
       if(this.rastros.size>=MAX_RASTROS) return;
       r={
         x:p.x,y:p.y,altura:h,a:p.a,...(p.b && {b:p.b}),grande:'tipo' in p, implosao:'desdeTick' in p && !bomba,
-        semente:p.id,inicio:t,raio:bomba?p.fragmento ? 0.84:contem(p,'fulminato')?2.43:1.64:Math.min(5,p.raio),
+        semente:p.id,inicio:t,raio:bomba ? raioDeRuptura(p) : 'tipo' in p ? Math.min(5,p.raio) :
+          p.caco ? RAIO_IMPLOSAO_CACO : RAIO_IMPLOSAO,
         quadro:this.numero,amostras:0,tick:-1,quicou:0,detona:!bomba || !p.fragmento,
       };
       this.rastros.set(p.id,r);

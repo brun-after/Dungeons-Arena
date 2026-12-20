@@ -10,7 +10,8 @@ import { podeFerir } from '../../modos/relacao';
 import { atravessavelPorTiro } from '../../world/fase';
 import { fonteDaHabilidade } from '../acao';
 import { ehBasico } from '../basico';
-import { resolverHabilidade } from '../compilar-habilidade';
+import { tiroLivre } from '../linha-de-tiro';
+import { raioDeRuptura } from './alcance';
 import { habilidadeDoAtor } from '../perfil';
 import { muralhaEm } from '../tatica';
 import { atingirCampo, deixarResiduo } from './campos';
@@ -49,7 +50,7 @@ export function criarBomba(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, a
   const duracao = Math.max(ticksDe(500), Math.ceil(d / (compressao ? 0.18 : 0.135)));
   const bomba: Bomba = { id: novoId(s), donoId: e.id, a, ...(b && { b }), x: e.x, y: e.y, alvoX: mira.x, alvoY: mira.y,
     desdeTick: s.tick, chegada: s.tick + duracao, ateTick: s.tick + ticksDe(9500 + somaDeSintonia(ctx, e, 'circuloDuracao', 'ms', s.tick)), quicou: 0,
-    rumoX: mira.x - e.x, rumoY: mira.y - e.y, impulsoInicial,
+    ajusteRaio: h.raioArea-2, rumoX: mira.x - e.x, rumoY: mira.y - e.y, impulsoInicial,
     vx: (mira.x - e.x) / duracao, vy: (mira.y - e.y) / duracao, chave: h.chave, fonte: fonteDaHabilidade(e, ctx, s.tick, h) };
   (s.bombas ??= []).push(bomba);
   return bomba;
@@ -74,6 +75,9 @@ export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Ce
   for (let i = desdeIndice; i < bombas.length; i++) {
     const b = bombas[i];
     if (!b || b.donoId !== e.id || !livre(b) || b.acionarEm !== undefined) continue;
+    // A força do comando permite reposicionar a carga, sem renovar o alcance a cada toque.
+    const passos=Math.min(12,Math.floor((10-distancia(e,b))/.36));
+    if (!atrair && passos<=0) continue;
     delete b.pousoAte;
     delete b.polo;
     delete b.orbita;
@@ -94,7 +98,7 @@ export function manipular(s: EstadoJogo, e: Entidade, atrair: boolean, mira?: Ce
     else if (b.rumoX || b.rumoY) apontar(b,b.rumoX ?? 0,b.rumoY ?? 0,0.36);
     else if (e.rumoX || e.rumoY) apontar(b,e.rumoX,e.rumoY,0.36);
     else apontar(b,1,0,0.36);
-    b.chegada = s.tick + 26;
+    b.chegada = s.tick + passos;
   }
 }
 export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x: number; y: number; dirX: number; dirY: number; donoId: string; habilidadeId: string }) {
@@ -107,7 +111,7 @@ export function interagirComBomba(s: EstadoJogo, ctx: ContextoSimulacao, p: { x:
       if (!livre(b) || b.acionarEm !== undefined || (b.controleAte ?? 0) > s.tick) continue;
       apontar(b, p.dirX, p.dirY, 0.32 * (1 + somaDeSintonia(ctx, e, 'circuloPeso', 'pct', s.tick) / 100));
       delete b.pousoAte;
-      b.chegada = s.tick + 18; b.manipulada = true;
+      b.chegada = Math.min(b.desdeTick+ticksDe(b.fragmento?370:680),s.tick + 18); b.manipulada = true;
     } else if (habilidadeDoAtor(ctx, e, p.habilidadeId, s.tick)?.tipoAtaque === 'magico') detonarNoComando(s,b);
   }
 }
@@ -155,9 +159,9 @@ function dividir(s: EstadoJogo, ctx: ContextoSimulacao, dono: Entidade, b: Bomba
   }
   return n > 0;
 }
-function impulso(s: EstadoJogo, b: Bomba) {
+function impulso(s: EstadoJogo, ctx: ContextoSimulacao, b: Bomba) {
   for (const o of s.bombas ?? []) {
-    if (o.donoId !== b.donoId || o === b || o.detonar || o.origem === b.id || distancia(o, b) > 2.4) continue;
+    if (o.donoId !== b.donoId || o === b || o.detonar || o.origem === b.id || distancia(o, b) > 2.4 || !tiroLivre(s,ctx,ponto(b),ponto(o))) continue;
     if ((o.fixada || o.presa) && (b.geracao ?? 0) < LIMITE.cadeia && (b.secundarias ?? 0) < LIMITE.secundarias) {
       b.fila ??= b.id;
       b.secundarias = (b.secundarias ?? 0) + 1;
@@ -177,15 +181,25 @@ function detonar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, o
   reagir(s,ctx,e,b,out);
   colisaoDaVia(s, ctx, e, b, out);
   resolverOficio(s, ctx, b, out);
-  const r = b.fragmento ? 1.45 : Math.min(4, (resolverHabilidade(ctx, b.chave)?.raioArea || 2) + 0.35);
+  const r = raioDeRuptura(b);
   if (!b.fragmento) amparar(s, ctx, e, b, r, out);
-  if (!b.fragmento && contem(b, 'cristal') && dividir(s, ctx, e, b)) return;
+  if (!b.fragmento && contem(b, 'cristal') && dividir(s, ctx, e, b)) {
+    // Os oito cacos começam a colidir depois de saírem do centro. A fratura em si
+    // atinge quem recebeu o frasco, sem aplicar oito vezes o segundo reagente.
+    explosao(s,ctx,e,b,{a:'cristal'},r,b.b ? .81 : .68,out,b);
+    return;
+  }
   acenderTrilha(s,b);
-  if (contem(b, 'fulminato')) { impulso(s, b); onda(s, ctx, e, b, r, out); }
+  if (contem(b, 'fulminato')) { impulso(s, ctx, b); onda(s, ctx, e, b, r, out); }
   if (!b.fragmento || b.herdou || contem(b, 'eter') || contem(b, 'oleo')) atingirCampo(s, ctx, e, b, out);
   const v = velocidadeDeImpacto(b);
   const mult = (b.fragmento ? 0.31 : b.b ? 1.56 : 1) * (1 + b.quicou * 0.14 + Math.max(0, v - 0.18));
   explosao(s, ctx, e, b, b, r, mult, out, b);
+  if (b.fragmento && b.origem!==undefined && b.impactosIrmaos) {
+    for (const outra of s.bombas??[]) if(outra.fragmento && outra.origem===b.origem) {
+      outra.impactosIrmaos=b.impactosIrmaos.slice();
+    }
+  }
   // Só as cargas que aguardam a vez conservam o histórico da cadeia, inclusive entre passos.
   if (b.fila !== undefined) for (const outra of s.bombas ?? []) if (outra.fila === b.fila) {
     outra.secundarias = b.secundarias ?? 0;
@@ -207,6 +221,8 @@ function rebater(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, v
     return;
   }
   colisaoDaVia(s, ctx, e, b, out);
+  // Acertar uma criatura não pode depender de ela também estar na explosão do fim do voo.
+  if (vitima && !b.fragmento) ferir(s,ctx,e,vitima,'mercurio',b.quicou===0 ? .62 : .26,out,b,1);
   if (contem(b, 'fulminato')) explosao(s, ctx, e, b, b, 1.9, 0.55, out, b);
   if (vitima && contem(b, 'oleo')) deslocar(s,ctx,vitima,{x:vitima.x-Math.sign(b.vx),y:vitima.y-Math.sign(b.vy)},2);
   if (contem(b, 'enxofre')) delete b.alvo;
@@ -263,7 +279,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   if (!b.controle && conduzir(s,ctx,e,b,out)) return;
   emVoo(s,ctx,e,b,idade);
   if (s.tick < b.chegada && b.combo !== 'guarda' && contem(b, 'enxofre') && !b.manipulada && b.trilha === undefined && idade % 3 === 1) {
-    const alvo = seguirCalor(s, ctx, e, b);
+    const alvo = idade<=ticksDe(b.fragmento?210:540) ? seguirCalor(s, ctx, e, b) : undefined;
     if (alvo) {
       const vel = Math.min(0.2,distancia(b,alvo)/Math.max(1,ticksDe(350)-idade+1));
       apontar(b, alvo.x - b.x, alvo.y - b.y, vel);
@@ -274,6 +290,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   if (b.combo === 'guarda') {
     if (s.tick >= b.chegada && !b.manipulada) { b.vx = 0; b.vy = 0; }
     const i = s.projeteis.findIndex(p => distancia(p,b) < 0.8 && !p.habilidadeId.startsWith('ult_') &&
+      !ctx.conteudo.definicoes.get(p.habilidadeId)?.base.tags.includes('ultimate') && tiroLivre(s,ctx,ponto(b),ponto(p)) &&
       podeFerir(buscarEntidade(s,p.donoId) ?? {id:p.donoId,equipe:p.equipeDono}, e, ctx.modo));
     const tiro = s.projeteis[i];
     if (tiro) {
@@ -298,6 +315,7 @@ function andar(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bomba, out
   if (atingido && atingido.id === b.ultimo && !parede) return;
   if (contem(b, 'oleo') && !b.sequencia && idade % (b.b ? 5 : 9) === 0) {
     const r = deixarResiduo(s, e, b, 'oleo');
+    r.trilhaDe=b.origem??b.id;
     r.rumoX = b.vx; r.rumoY = b.vy;
     marcarTrilha(s,b,r);
   }

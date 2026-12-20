@@ -13,6 +13,7 @@ import { areaDaForma, ecoDaForma, perfuracaoDaForma, saltosDaForma } from './for
 import type { ContextoSimulacao } from '../core/contexto';
 import { Leitor, ehObjeto } from '../core/validar';
 import { formatarChave, lerChave } from './chave-habilidade';
+import { CIRCULO_RUNICO, POTENCIA_RUNICA } from './circulo-runico';
 import { faixaDaFormula } from './dados';
 import { ehElemento, type DefinicaoElemento, type Elemento } from './elementos';
 import { gerarDefinicao } from './gerar-habilidade';
@@ -179,6 +180,7 @@ export function compilarHabilidade(def: DefinicaoHabilidade, op: OpcoesCompilaca
   const r = regras.ranks[rank - 1] ?? regras.ranks.at(-1) ?? { nivelMinimo: 1, danoPct: 0, efeitoPct: 0 };
   // Marco 50 (21/11/2026, D-196): a base traz o orçamento da fusão (as do catálogo trazem 1).
   let multDano = b.multDano * (1 + r.danoPct / 100);
+  if (b.id === CIRCULO_RUNICO) multDano *= POTENCIA_RUNICA;
   let multCura = b.multCura * (1 + r.danoPct / 100);
   const escalaEfeito = 1 + r.efeitoPct / 100;
   let custo = 1;

@@ -1,4 +1,5 @@
 import { ajustarGolpe } from './equilibrio-vias';
+import { parcelaRunica } from './circulo-runico';
 import { retirarVida } from './reserva-necromante';
 import { extraGuerreiro, protecaoInicial, pulsarAura } from './ajustes-classes';
 import { imuneAoEstado } from './afinidade';
@@ -50,6 +51,7 @@ export { REGISTRO_EFEITOS, TIPOS_EFEITO, type EfeitoCanonico, type TipoEfeito } 
 
 /** Quem originou o efeito e de onde (o empurrão afasta desta posição). */
 export interface OrigemDoEfeito {
+  marcaRunica?: EfeitoAtivo['marcaRunica'];
   saltoDeId?: EntidadeId;
   invocadora?: import('./habilidades').Habilidade;
   presaDoDreno?: EntidadeId;
@@ -416,7 +418,7 @@ export function aplicarEfeito(
   const janelas = janelasDaPostura(anterior);
   const ativo = registrarEfeitoAtivo(ctx, alvo, ef, origem.id, tick, (vira) => {
     aplicarEfeito(estado, ctx, alvo, vira, origem, mira, saida);
-  });
+  }, origem.marcaRunica);
   if (ativo) {
     if (efeitoDaPostura(postura, ef.tipo)) {
       ativo.posturasAte = { ...janelas, [postura]: Math.max(janelas?.[postura] ?? tick, tick + ticksDe(ef.duracaoMs)) };
@@ -459,18 +461,24 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
       for (const f of e.efeitos) {
         const periodico = REGISTRO_EFEITOS[f.tipo].periodico;
         if (!periodico || f.proximoTick === 0 || tick < f.proximoTick) continue;
+        const marca = f.marcaRunica;
+        const pulso = marca ? parcelaRunica(marca.saldo, (f.proximoTick - f.inicioTick) / intervalo) : f.valor;
         f.proximoTick += intervalo;
         if (periodico === 'dano') {
-          if (imuneADano(e, tick) || f.valor <= 0) continue;
+          if (imuneADano(e, tick) || pulso <= 0) continue;
           const quem = buscarEntidade(estado, f.origemId);
           // Marco 48 (20/11/2026, D-193): o tique passa pela resistência do alvo ao elemento do estado.
-          let intensidade = f.valor;
+          let intensidade = pulso;
           if (f.tipo === 'sangrando' && f.habilidadeId === 'armadilha_fisico') {
             if (f.feridaX !== undefined && (f.feridaX !== e.x || f.feridaY !== e.y)) intensidade *= 3;
             f.feridaX = e.x;
             f.feridaY = e.y;
           }
-          const dano = sofrerDano(e, intensidade, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick), ctx, quem);
+          // A defesa, o crítico, o elemento e o ajuste PvP do círculo já entraram uma vez.
+          // Cada pulso ainda respeita a imunidade e o escudo existentes na hora.
+          const dano = marca ? retirarVida(e, absorverEscudo(e, intensidade, tick))
+            : sofrerDano(e, intensidade, tick, (quem ? fatorDoGolpe(estado, ctx, quem, e) * fatorDoNpcAliado(estado, ctx, quem, e) * extraGuerreiro(ctx, quem, e) : 1) * protecaoInicial(estado, ctx, e, quem) * fatorDoTique(ctx, e, f.tipo, tick), ctx, quem);
+          if (marca && dano > 0) e.ultimoGolpe = { fonteId: f.origemId, chave: marca.chave };
           // Espasmo da Praga. Uma tentativa por tique com canal ativo e
           // imunidade temporária compartilhada entre fontes de veneno.
           if (dano > 0 && f.tipo === 'envenenado' && f.habilidadeId === 'maldicao_veneno' && e.canal &&
@@ -479,7 +487,7 @@ export function processarEfeitos(estado: EstadoJogo, ctx: ContextoSimulacao, sai
             aplicarEfeito(estado, ctx, e, construirEfeito('atordoar', { duracaoMs: 160 }),
               { id: f.origemId, x: e.x, y: e.y, habilidadeId: f.habilidadeId }, e, saida);
           }
-          if (quem) pulsarAura(estado, ctx, quem, e, dano, saida);
+          if (quem && !marca) pulsarAura(estado, ctx, quem, e, dano, saida);
           if (dano > 0) registrarParticipacao(e, f.origemId, tick, ctx);
           resultado(saida, tick, e, f.origemId, f, { dano }, f.habilidadeId);
           if (e.hp <= 0) {

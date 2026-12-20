@@ -50,6 +50,7 @@ export function aoMover(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, d: D
   if (contem(d,'oleo') || contem(d,'mercurio')) rolar(s,ctx,e,d,antes,out);
   if (par(d,'eter','cristal')) {
     for (const p of s.projeteis) {
+      if (p.habilidadeId.startsWith('ult_') || ctx.conteudo.definicoes.get(p.habilidadeId)?.base.tags.includes('ultimate')) continue;
       if (!podeFerir(e,{id:p.donoId,equipe:p.equipeDono},ctx.modo) || distancia(e,p)>2.6 || !tiroLivre(s,ctx,e,ponto(p))) continue;
       if (p.dirX*(p.x-e.x) + p.dirY*(p.y-e.y) >= 0) continue;
       const n = Math.max(0.01,distancia(p,e));

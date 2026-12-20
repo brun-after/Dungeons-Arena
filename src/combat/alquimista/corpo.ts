@@ -78,9 +78,15 @@ function pulso(s:EstadoJogo,ctx:ContextoSimulacao,e:Entidade,d:Dose,antes:Celula
     if (par(d,'eter','resina') || par(d,'eter','fulminato')) for (const o of proximos(s,ctx,e,e,3)) deslocar(s,ctx,o,e,3);
     return;
   }
-  if (moveu && (contem(d,'resina') || contem(d,'oleo'))) deixarResiduo(s,e,antes,d.a,d.b);
-  if (contem(d,'eter')) for (const o of proximos(s,ctx,e,e,4).slice(0,6)) deslocar(s,ctx,o,e,-1);
-  if (contem(d,'resina')) for (const o of proximos(s,ctx,e,e,2.25).slice(0,2)) deslocar(s,ctx,o,e,-1);
+  const eter=contem(d,'eter'), cola=contem(d,'resina');
+  if (moveu && (cola || contem(d,'oleo'))) {
+    // O polo da dose acompanha quem bebeu. O rastro leva só o material derramado.
+    if (eter) deixarResiduo(s,e,antes,cola?'resina':'oleo');
+    else deixarResiduo(s,e,antes,d.a,d.b);
+  }
+  if (moveu && (eter || cola)) for (const o of proximos(s,ctx,e,e,eter?3.25:2.25).slice(0,eter?6:2)) {
+    if ((o.tracao?.fim??0)<=s.tick) deslocar(s,ctx,o,e,-1);
+  }
   if (moveu && (contem(d,'mercurio') || contem(d,'oleo'))) {
     for (const o of proximos(s,ctx,e,e,1.6)) {
       if (e.retorta?.tocados?.includes(o.id)) continue;

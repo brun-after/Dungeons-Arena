@@ -1,3 +1,4 @@
+import { raioDeRuptura } from '../../../combat/alquimista/alcance';
 import { ancoraVisual } from './retorta-tracao';
 import type { Celula } from '../../../core/comandos';
 import type { EstadoJogo } from '../../../core/estado';
@@ -7,6 +8,7 @@ import { TINTA as T } from './retorta-visual';
 
 export interface MiraAlquimica extends Celula {
   aliado?: boolean | undefined;
+  ajusteRaio?:number;
   a: Formula; b?: Formula | undefined; alcance?: number | undefined;
 }
 
@@ -28,12 +30,12 @@ export function prever(p: Palco, m: MiraAlquimica, ator: Celula, t: number) {
     p.ligar('fita',0x71ffc4,m.x-.14,m.y+.14,h,m.x+.14,m.y-.14,h,.048);
     return;
   }
-  const raio=.76+.1*Math.sin(t*5);
+  const raio=raioDeRuptura(m);
   for (let i=0;i<4;i++) {
     const ang = i*Math.PI/2+.78;
     const x = m.x+Math.cos(ang)*raio, y = m.y+Math.sin(ang)*raio;
     const z = p.altura(x,y)+.055;
-    p.ligar('faisca',i%2?b:a,x,y,z+.24,x-.32*Math.cos(ang),y-.32*Math.sin(ang),z,.11);
+    p.ligar('faisca',i%2?b:a,x,y,z+.19+.06*Math.sin(t*5),x-.31*Math.cos(ang),y-.31*Math.sin(ang),z,.083);
     p.peca('gota',a,m.x+Math.cos(ang)*.17,m.y+Math.sin(ang)*.17,fim-.03,.05,.1,.05,0,0,0,b);
   }
 }
@@ -249,7 +251,7 @@ export function explodir(p:Palco,r:Ruptura,t:number) {
     p.peca('brilho',T.eter,r.x,r.y,r.altura,raio,raio,raio,0,t*7,0,0xe6afff);
     for (let i=0;i<14 && queda>0;i++) {
       const ang=i*2.4+v*2.6;
-      const d=queda*2.6*(.6+.4*ciclo(i*.28));
+      const d=queda*r.raio*(.6+.4*ciclo(i*.28));
       const dx=Math.cos(ang), dy=Math.sin(ang);
       const z=r.altura+queda*Math.sin(i)*.46;
       p.ligar('faisca',T.eter,r.x+d*dx,r.y+d*dy,z,r.x+.58*d*dx,r.y+.58*d*dy,z,.07,0xffe9c1);

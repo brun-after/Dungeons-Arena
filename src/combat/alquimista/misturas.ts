@@ -15,9 +15,9 @@ export function emVoo(s: EstadoJogo, ctx: ContextoSimulacao, e: Entidade, b: Bom
     const alvo = b.alvo && buscarEntidade(s,b.alvo);
     if (alvo && !aquecido(s,alvo) && proximos(s,ctx,e,b,8).some(o=>aquecido(s,o))) delete b.alvo;
   }
-  if (!contem(b,'eter') || !contem(b,'mercurio') && !contem(b,'enxofre') || idade % 6) return;
+  if (!contem(b,'eter') || !contem(b,'mercurio') && !contem(b,'enxofre') || idade % 12) return;
   const foco = ponto(b);
-  for (const o of proximos(s,ctx,e,b,3).slice(0,6)) if (o.id !== b.alvo) deslocar(s,ctx,o,foco,-1);
+  for (const o of proximos(s,ctx,e,b,3).slice(0,6)) if (o.id !== b.alvo && (o.tracao?.fim??0)<=s.tick) deslocar(s,ctx,o,foco,-1);
   for (const carga of s.bombas ?? []) {
     if (carga === b || carga.donoId !== e.id || !livre(carga) || (carga.controleAte ?? 0) > s.tick || distancia(carga,b)>3 || !tiroLivre(s,ctx,ponto(carga),foco)) continue;
     const d = Math.max(1,distancia(carga,b));

@@ -48,6 +48,26 @@ As cinco vias e dez duplas estão no [guia de técnicas](TECNICAS-DE-SUBCLASSE.m
 
 O uso puro aquece a Retorta em 18 pontos. A mistura consome as duas recargas, soma os custos e gera 30 pontos. A partir de 31, a conjuração de fórmulas fica 20% mais curta. A partir de 61, a potência dos frascos cresce 12%. A partir de 86, o bônus passa para 25%. Ao atingir 100, a Retorta descarrega ao redor do personagem e bloqueia novos preparos por 1,5 s. As Retortas de Compressão, Fermentação, Destilação, Contenção e Multiplicação modificam o ciclo.
 
+## Alcance e controle das fórmulas
+
+A mira continua em seis células. A área de impacto é radial e aparece na prévia do arremesso. O dano conserva a potência até 52% do raio e cai gradualmente até 65% na borda. Os bônus de área da fórmula inicial entram no cálculo, até o limite de quatro células.
+
+| Fórmula | Raio do impacto básico | Comportamento |
+|---|---:|---|
+| Fulminato | 2,85 | Maior área. Uma parede bloqueia a propagação entre cargas. |
+| Éter | 2,05 | Atrai até 3,25 células e implode em 2,25. A combinação com Resina conserva quatro células de atração. |
+| Mercúrio | 2,05 | O primeiro ricochete em criatura já causa dano. |
+| Resina | 1,85 | A poça desacelera sem acumular congelamento. |
+| Óleo | 1,85 | A trilha espera o frasco passar e desloca cada alvo uma vez. |
+| Enxofre | 1,65 | A perseguição tem uma janela curta. O frasco termina o percurso na última direção escolhida. |
+| Cristal | 1,45 | A fratura atinge o centro. Cada caco cobre 1,15 célula. Até três cacos irmãos ferem a mesma vítima, com potência decrescente. |
+
+A mistura usa o maior raio básico do par, salvo o Cristal, que se abre no centro. As implosões dos cacos de Éter cobrem 1,55 célula. O Verniz desloca uma casa antes de endurecer. A imobilização do Verniz e da Âncora ocorre uma vez por alvo em cada campo. Beber Éter exige movimento para arrastar criaturas. Apenas a parte material da mistura fica no rastro.
+
+Repelir dá até 4,32 células de impulso e não renova o comando para além de dez células do operador. Atração continua disponível para recuperar a carga. O Éter comum respeita cobertura e projéteis de ultimates.
+
+Na Matilha de Prata e na Fornalha Predadora, mudar de presa com um ataque básico provoca até duas travessias por conjuração. Nos seis buracos negros, o dano do colapso contra capturados aumenta 2% por destroço ou projétil absorvido, até 28%.
+
 ## Limites e persistência
 
 - Cada dono pode manter quatro bombas principais, seis com Multiplicação, e oito fragmentos de uma única geração. O teto de ricochetes é quatro por frasco e dois por caco.
