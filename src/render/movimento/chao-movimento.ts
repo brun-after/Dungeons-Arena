@@ -4,6 +4,7 @@
 // novo, e os círculos saíam ovais e fora do lugar (o mesmo erro corrigido em render/vfx/marcas.ts, D-138).
 
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from '../arco';
 import { CELULA_PX } from '../camera-calculo';
 
 type Ponto = { x: number; y: number };
@@ -37,12 +38,6 @@ export function sigilo(g: Graphics, p: Ponto, u: number, escala: number, cor: nu
   if (u < 0.25) g.circle(p.x, p.y, r * 0.4).fill({ color: cor, alpha: 0.18 * (1 - u * 4) });
 }
 
-/** Um arco aberto de `ini` a `ini + varre` (sem a linha solta que o `arc` puxa do último ponto). */
-function arco(g: Graphics, c: Ponto, r: number, ini: number, varre: number): Graphics {
-  g.moveTo(c.x + Math.cos(ini) * r, c.y + Math.sin(ini) * r);
-  return g.arc(c.x, c.y, r, ini, ini + varre);
-}
-
 /**
  * O círculo do Acelerar. É parente do da pedra de retorno, mas maior e feito para a pressa: o anel duplo de fora, as
  * divisas (`>`) correndo em volta no sentido do giro, as três espirais de vento no miolo e a runa da ponta no centro.
@@ -57,9 +52,10 @@ export function circuloAcelerar(g: Graphics, c: Ponto, raioCelulas: number, cor:
   const resto = Math.max(0, (formar - 0.55) / 0.45);
   const topo = -Math.PI / 2;
   if (formar >= 1) g.circle(c.x, c.y, R).fill({ color: cor, alpha: 0.07 * a });
-  arco(g, c, R, topo, Math.PI * 2 * traco).stroke({ color: cor, width: 2.6, alpha: 0.85 * a });
-  arco(g, c, R * 0.9, topo, -Math.PI * 2 * traco).stroke({ color: cor, width: 1.3, alpha: 0.65 * a });
-  arco(g, c, R * 0.38, topo, Math.PI * 2 * traco).stroke({ color: cor, width: 1.2, alpha: 0.55 * a });
+  const abertura = Math.PI * 2 * traco;
+  tracarArco(g, c.x, c.y, R, topo, topo + abertura, { color: cor, width: 2.6, alpha: 0.85 * a });
+  tracarArco(g, c.x, c.y, R * 0.9, topo, topo - abertura, { color: cor, width: 1.3, alpha: 0.65 * a });
+  tracarArco(g, c.x, c.y, R * 0.38, topo, topo + abertura, { color: cor, width: 1.2, alpha: 0.55 * a });
   if (formar < 1) {
     // A ponta que traça o anel.
     const ang = topo + Math.PI * 2 * traco;

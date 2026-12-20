@@ -8,6 +8,7 @@
 // - no fim do tempo, o aro pisca antes de liberar sozinho (12/12/2026).
 
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from './arco';
 import { cheioDe as cheio, proporcoes, type CirculoAlquimico, type TipoCirculo } from '../combat/circulos/tipos';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
@@ -48,12 +49,6 @@ function poligono(g: Graphics, cx: number, cy: number, r: number, n: number, gir
     pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
   }
   return g.poly(pts, true);
-}
-
-/** Um arco de `de` a `ate` (radianos), sem ligar ao ponto anterior. */
-function arco(g: Graphics, cx: number, cy: number, r: number, de: number, ate: number): Graphics {
-  g.moveTo(cx + Math.cos(de) * r, cy + Math.sin(de) * r);
-  return g.arc(cx, cy, r, de, ate);
 }
 
 export interface VistaDosCirculos {
@@ -102,7 +97,7 @@ export function desenharCirculosAlquimicos(g: Graphics, brilho: Graphics, v: Vis
     const k = cheio(c);
     if (k > 0) {
       const ini = -Math.PI / 2;
-      arco(brilho, cx, cy, R * 0.3, ini, ini + Math.PI * 2 * k).stroke({ width: 3 + 3 * k, color: cor, alpha: (0.45 + 0.5 * k) * a });
+      tracarArco(brilho, cx, cy, R * 0.3, ini, ini + Math.PI * 2 * k, { width: 3 + 3 * k, color: cor, alpha: (0.45 + 0.5 * k) * a });
       brilho.circle(cx, cy, R * 0.12 * (0.6 + k)).fill({ color: cor, alpha: 0.35 * k * a });
     }
     // A mistura em fatias na borda de fora.
@@ -110,7 +105,7 @@ export function desenharCirculosAlquimicos(g: Graphics, brilho: Graphics, v: Vis
     for (const { parte, pct } of proporcoes(c)) {
       const fim = inicio + Math.PI * 2 * pct;
       const tinta = parte === 'neutro' ? COR_NEUTRA : COR_DA_RUNA[parte];
-      arco(brilho, cx, cy, R * 1.06, inicio + 0.04, Math.max(inicio + 0.05, fim - 0.04)).stroke({ width: 4, color: tinta, alpha: 0.85 * a });
+      tracarArco(brilho, cx, cy, R * 1.06, inicio + 0.04, Math.max(inicio + 0.05, fim - 0.04), { width: 4, color: tinta, alpha: 0.85 * a });
       inicio = fim;
     }
     // O Espelho de Mercúrio: a parede prateada, mais grossa enquanto segura tiros.

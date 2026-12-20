@@ -5,6 +5,7 @@
 // Tudo é sorteado pela semente do solo (o mesmo desenho a cada quadro) e lido do estado.
 
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from './arco';
 import { hash01 } from '../combat/entrega/rota';
 import type { Elemento } from '../combat/elementos';
 import type { Solo } from '../combat/solos';
@@ -215,8 +216,7 @@ export class ChaoDaEntrega {
         const y = b.y - r * 0.6;
         g.ellipse(b.x, y, r, r * 0.78).fill({ color: 0x566a39, alpha: 0.86 });
         const borda = r*0.55;
-        g.moveTo(b.x + borda*Math.cos(3.4), y + borda*Math.sin(3.4)).arc(b.x, y, borda, 3.4, 4.95)
-          .stroke({ width: 1, color: clarear(cor, 0.5), alpha: 0.8 });
+        tracarArco(g, b.x, y, borda, 3.4, 4.95, { width: 1, color: clarear(cor, 0.5), alpha: 0.8 });
       } else {
         const k = (fase - 0.85) / 0.15;
         g.ellipse(b.x, b.y, 5 + 5 * k, 2 + 2 * k).stroke({ width: 1, color: clarear(cor, 0.6), alpha: 0.6 * (1 - k) });
@@ -241,8 +241,7 @@ export class ChaoDaEntrega {
     else for (let i = 0; i < 3; i++) {
       const a = (i / 3 + hash01(s.id, 11) + (reduzido ? 0 : agoraMs / 21000)) * Math.PI * 2;
       const margem = r*0.82;
-      g.moveTo(c.x + Math.cos(a)*margem,c.y + Math.sin(a)*margem).arc(c.x, c.y, margem, a, a + 1.4)
-        .stroke({ width: 1.4, color: clarear(cor, 0.36), alpha: 0.53 });
+      tracarArco(g, c.x, c.y, margem, a, a + 1.4, { width: 1.4, color: clarear(cor, 0.36), alpha: 0.53 });
     }
     this.jorro(s, raio, elemento, cor, agoraMs, reduzido, true);
   }

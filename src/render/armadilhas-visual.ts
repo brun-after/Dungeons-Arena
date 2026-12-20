@@ -10,6 +10,7 @@ import type { Elemento } from '../combat/elementos';
 import type { Armadilha, EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
 import { CELULA_PX } from './camera-calculo';
+import { tracarArco } from './arco';
 import type { OpcoesEmPe } from './objetos';
 import { centroDaCelula, centroNoChao, type Projecao } from './projecao';
 
@@ -86,8 +87,7 @@ function sinal(g: Graphics, cx: number, cy: number, r: number, el: Elemento | 'f
       return;
     }
     case 'trevas':
-      // 07/11/2026: o moveTo antes do arco (sem ele, o Pixi liga o ponto anterior ao arco com uma linha).
-      g.moveTo(...pt(0.6, r)).arc(cx, cy, r, giro + 0.6, giro + Math.PI * 2 - 0.6).stroke(traco);
+      tracarArco(g, cx, cy, r, giro + 0.6, giro + Math.PI * 2 - 0.6, traco);
       g.circle(...pt(0, r * 0.35), r * 0.55).stroke(traco);
       return;
     case 'sagrado':
@@ -184,8 +184,7 @@ export function anelDoDesarme(g: Graphics, a: Armadilha, fracao: number, proj?: 
   const meio = ((a.lado ?? 1) - 1) / 2;
   const { x: cx, y: cy } = centroNoChao(proj, a.x + meio, a.y + meio);
   const inicio = -Math.PI / 2;
-  g.moveTo(cx + Math.cos(inicio) * P * 0.52, cy + Math.sin(inicio) * P * 0.52);
-  g.arc(cx, cy, P * 0.52, inicio, inicio + Math.PI * 2 * fracao).stroke({ width: 3, color: COR_DESARME, alpha: 0.95 });
+  tracarArco(g, cx, cy, P * 0.52, inicio, inicio + Math.PI * 2 * fracao, { width: 3, color: COR_DESARME, alpha: 0.95 });
 }
 
 /**

@@ -1,4 +1,5 @@
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from './arco';
 import type { Celula } from '../core/comandos';
 import { ticksDe } from '../core/tempo';
 import { CELULA_PX } from './camera-calculo';
@@ -39,7 +40,7 @@ export function desenharArmadilhaEspecial(g: Graphics, centro: Celula, id: strin
     return;
   }
   // O giz fica aberto enquanto armado. Só o evento de disparo ou fechamento completa o desenho.
-  g.moveTo(x + 14, y).arc(x, y, 14, 0, 1.65 * Math.PI).stroke(traco);
+  tracarArco(g, x, y, 14, 0, 1.65 * Math.PI, traco);
   g.moveTo(x - 6, y + 5).lineTo(x, y - 8).lineTo(x + 7, y + 5).stroke(traco);
   g.moveTo(x - 3, y).lineTo(x + 3, y).stroke(traco);
 }

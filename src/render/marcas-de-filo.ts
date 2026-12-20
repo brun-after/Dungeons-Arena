@@ -6,6 +6,7 @@
 //   da Harpia e o sonho, cada uma na sua cor, enchendo até o fim.
 
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from './arco';
 import type { ContextoSimulacao } from '../core/contexto';
 import type { EstadoJogo } from '../core/estado';
 import type { Entidade } from '../entities/entidade';
@@ -55,7 +56,7 @@ function marcarZona(g: Graphics, tipo: string, x: number, y: number, r: number, 
     const alvo = r * (0.29 + falta * 0.55);
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI/2;
-      g.moveTo(x+Math.cos(a+0.13)*alvo,y+Math.sin(a+0.13)*alvo).arc(x,y,alvo,a+0.13,a+1.23).stroke({ color: c, alpha: 0.86, width: 2.2 });
+      tracarArco(g, x, y, alvo, a + 0.13, a + 1.23, { color: c, alpha: 0.86, width: 2.2 });
       g.moveTo(x+Math.cos(a)*alvo*0.92,y+Math.sin(a)*alvo*0.92).lineTo(x+Math.cos(a)*alvo*0.64,y+Math.sin(a)*alvo*0.64).stroke({ color: c, alpha: 0.83, width: 2 });
     }
   } else if (tipo === 'sonho') {

@@ -12,6 +12,7 @@
 // Tudo é sorteado pela semente da área (o mesmo desenho a cada quadro) e animado pelo relógio da tela.
 
 import type { Graphics } from 'pixi.js';
+import { tracarArco } from './arco';
 import { hash01 } from '../combat/entrega/rota';
 import type { Elemento } from '../combat/elementos';
 
@@ -183,7 +184,7 @@ function bolhas(p: PincelDoChao, area: AreaDoChao, t: number, alfa: number, simp
       const r = 1.5 + 4.5 * (fase / 0.85);
       const y = b.y - r * 0.6;
       g.ellipse(b.x, y, r, r * 0.78).fill({ color: corPoca, alpha: 0.86 * alfa });
-      g.moveTo(b.x + r * 0.55 * Math.cos(3.4), y + r * 0.55 * Math.sin(3.4)).arc(b.x, y, r * 0.55, 3.4, 4.95).stroke({ width: 1, color: borda, alpha: 0.8 * alfa });
+      tracarArco(g, b.x, y, r * 0.55, 3.4, 4.95, { width: 1, color: borda, alpha: 0.8 * alfa });
     } else {
       const k = (fase - 0.85) / 0.15;
       g.ellipse(b.x, b.y, 5 + 5 * k, 2 + 2 * k).stroke({ width: 1, color: borda, alpha: 0.6 * (1 - k) * alfa });
