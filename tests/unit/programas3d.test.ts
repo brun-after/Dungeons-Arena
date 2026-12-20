@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { ambiente3d, prepararAmbiente } from '../../src/render/cena3d/ambiente3d';
+import { FRAGMENTO_DO_CHAO, VERTICE_DO_CHAO } from '../../src/render/cena3d/chao-elemental3d-shaders';
 import { esperarGpu, prepararProgramas3d } from '../../src/render/cena3d/programas3d';
 
 afterEach(() => {
@@ -69,6 +70,12 @@ describe('preparação dos materiais do WebGL', () => {
     expect(grupo.children.some(o => o instanceof THREE.InstancedMesh)).toBe(true);
     const corpo = grupo.children.find(o => o instanceof THREE.SkinnedMesh) as THREE.SkinnedMesh;
     const liberar = vi.spyOn(corpo.material as THREE.Material, 'dispose');
+    const piso = grupo.children.find((o): o is THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> =>
+      o instanceof THREE.Mesh && o.material instanceof THREE.ShaderMaterial && o.material.fragmentShader === FRAGMENTO_DO_CHAO);
+    if (!piso) throw new Error('Faltou a superfície do impacto elemental');
+    expect(piso.material.vertexShader).toBe(VERTICE_DO_CHAO);
+    expect(piso.geometry.getAttribute('local').itemSize).toBe(2);
+    const liberarPiso = vi.spyOn(piso.material, 'dispose');
     expect(renderer.render).not.toHaveBeenCalled();
     await tarefa.pronto;
     expect(renderer.render.mock.calls.length).toBeGreaterThan(1);
@@ -79,8 +86,10 @@ describe('preparação dos materiais do WebGL', () => {
     expect(cena.children).toEqual([luz]);
     expect(grupo.children).toHaveLength(0);
     expect(liberar).not.toHaveBeenCalled();
+    expect(liberarPiso).not.toHaveBeenCalled();
     tarefa.destruir();
     expect(liberar).toHaveBeenCalledTimes(1);
+    expect(liberarPiso).toHaveBeenCalledTimes(1);
   });
 
   it('encerra a espera se o contexto for perdido e não desenha depois da saída', async () => {

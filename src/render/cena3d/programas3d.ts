@@ -4,6 +4,7 @@
 // depois da preparação, em paralelo ao carregamento das texturas e personagens.
 import * as THREE from 'three';
 import { materialDaAgua } from './agua3d';
+import { materialDoChao } from './chao-elemental3d';
 
 // O ANGLE também pode finalizar o código nativo somente no primeiro desenho.
 // A cerca sinaliza a conclusão sem bloquear o JS com gl.finish ou leitura de pixels.
@@ -58,6 +59,10 @@ export function prepararProgramas3d(renderer: THREE.WebGLRenderer, cena: THREE.S
   const agua = materialDaAgua().clone();
   materiais.push(agua);
   grupo.add(new THREE.Mesh(onda, agua));
+  // A superfície só nasce no primeiro impacto. Todos os elementos usam o mesmo
+  // programa, com cores e tipo nos uniformes. Mantê-lo mesmo entre duas áreas.
+  geometria.setAttribute('local', geometria.getAttribute('uv'));
+  incluir(materialDoChao({ materia: 'fogo', semente: 1, raio: 1, quadrada: false }));
   const placa = new THREE.SpriteMaterial({ map, alphaTest: 0.4, transparent: false });
   materiais.push(placa);
   grupo.add(new THREE.Sprite(placa));
