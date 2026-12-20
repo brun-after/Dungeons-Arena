@@ -27,11 +27,12 @@ export interface Traco {
 }
 
 export class Pincel {
-  private readonly normal = new Container({ label: 'vfx-normal' });
-  private readonly aditiva = new Container({ label: 'vfx-aditiva' });
-  private readonly pool: Sprite[] = [];
-  private usados = 0;
-  private anteriores = 0;
+  private readonly normal = new Container<Sprite>({ label: 'vfx-normal' });
+  private readonly aditiva = new Container<Sprite>({ label: 'vfx-aditiva' });
+  private readonly livres: Sprite[] = [];
+  private readonly tinta = { pai: this.normal, usados: 0, anteriores: 0 };
+  private readonly luz = { pai: this.aditiva, usados: 0, anteriores: 0 };
+  private readonly camadas = [this.tinta, this.luz];
   readonly espaco: Espaco;
   /** Teto de sprites por quadro (a silhueta de várias skills ao mesmo tempo). */
   limite = 400;
@@ -49,30 +50,30 @@ export class Pincel {
   reservar(n: number): void {
     const tex = this.textura('ponto');
     if (!tex) return;
-    while (this.pool.length < Math.min(n, this.limite)) this.pool.push(new Sprite(tex));
+    const faltam = Math.min(n, this.limite) - this.normal.children.length - this.aditiva.children.length;
+    while (this.livres.length < faltam) this.livres.push(new Sprite(tex));
   }
 
   comecar(): void {
     this.espaco.limpar();
-    this.anteriores = this.usados;
-    this.usados = 0;
+    for (const camada of this.camadas) {
+      camada.anteriores = camada.usados;
+      camada.usados = 0;
+    }
   }
 
   desenhar(nome: NomeTextura, x: number, y: number, t: Traco = {}): void {
-    if (this.usados >= this.limite) return;
+    if (this.emUso >= this.limite) return;
     const tex = this.textura(nome);
     if (!tex) return;
-    let s = this.pool[this.usados];
-    if (!s) {
-      s = new Sprite(tex);
-      this.pool.push(s);
-    }
-    this.usados++;
     const sobe = ehChama(nome) || nome === 'espectro';
     const pigmento = pigmentado(nome);
-    const pai = t.aditivo && !pigmento ? this.aditiva : this.normal;
-    if (s.parent !== pai) pai.addChild(s);
-    s.texture = tex;
+    // A ordem dos efeitos muda a cada quadro. Cada camada mantém seus próprios
+    // sprites na ordem de desenho, sem remover e reinserir filhos entre elas.
+    const camada = t.aditivo && !pigmento ? this.luz : this.tinta;
+    const indice = camada.usados++;
+    const s = camada.pai.children[indice] ?? camada.pai.addChild(this.livres.pop() ?? new Sprite(tex));
+    if (s.texture !== tex) s.texture = tex;
     s.visible = true;
     s.anchor.set(t.ax ?? 0.5, t.ay ?? 0.5);
     s.position.set(x, y);
@@ -106,21 +107,20 @@ export class Pincel {
   }
 
   terminar(): void {
-    for (let i = this.usados; i < this.anteriores; i++) {
-      const s = this.pool[i];
-      if (s?.visible) s.visible = false;
+    for (const camada of this.camadas) {
+      for (let i = camada.usados; i < camada.anteriores; i++) camada.pai.getChildAt(i).visible = false;
     }
   }
 
   get emUso(): number {
-    return this.usados;
+    return this.tinta.usados + this.luz.usados;
   }
 
   destruir(): void {
-    for (const s of this.pool) if (!s.parent) s.destroy();
+    for (const s of this.livres) s.destroy();
+    this.livres.length = 0;
     this.normal.destroy({ children: true });
     this.aditiva.destroy({ children: true });
-    this.pool.length = 0;
   }
 }
 

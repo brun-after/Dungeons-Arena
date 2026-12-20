@@ -38,6 +38,16 @@ export class Retorta3d {
 
   constructor(cena: Scene, altura: Altura) { this.palco = new LotesAlquimicos(cena, altura); }
 
+  amostrar(desenhar: () => void): void {
+    try {
+      this.palco.amostrar();
+      desenhar();
+    } finally {
+      this.palco.iniciar(0);
+      this.palco.finalizar();
+    }
+  }
+
   private lembrar(s:EstadoJogo, p:Bomba | UltimateAlquimica | Residuo, h:number, t:number) {
     let r=this.rastros.get(p.id);
     const bomba='chegada' in p;

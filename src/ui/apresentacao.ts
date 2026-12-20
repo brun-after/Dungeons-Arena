@@ -142,8 +142,8 @@ export interface Apresentacao {
   /** Marco 24 (D-098): a posição desenhada (o falcão voa solto) e o ajuste do voo para os sprites. */
   posicaoVisual: (base: (e: Entidade) => PontoVisual) => (e: Entidade) => PontoVisual;
   ajusteVisual: (e: Entidade, agoraMs: number) => AjusteVisual | null;
-  /** Antes de aplicar a câmera: atualiza efeitos, som, minimapa e prompt; devolve se o desenho congela. */
-  quadro: (estado: EstadoJogo, agoraMs: number, dtMs: number, posicao: (e: Entidade) => PontoVisual) => boolean;
+  /** Antes de aplicar a câmera: atualiza efeitos, som, minimapa e prompt. */
+  quadro: (estado: EstadoJogo, agoraMs: number, dtMs: number, posicao: (e: Entidade) => PontoVisual) => void;
   /** Depois de atualizar a câmera: aplica o tremor e o flash. */
   aplicarCamera: (agoraMs: number) => void;
   /** Marco 15: desmonta (fecha o áudio e solta os ouvintes globais). */
@@ -370,7 +370,8 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
     medidor.mostrar(prefs.medidor);
   };
   aplicarPreferencias();
-  prepararEfeitos(palco.app, particulas, diretor, rastrosMovimento);
+  const jogadorInicial = o.estado().entidades.find(e => e.id === idLocal);
+  prepararEfeitos(palco.app, particulas, diretor, rastrosMovimento, jogadorInicial?.bolsa?.classeId ?? jogadorInicial?.classeId);
   sistema.addEventListener('change', aplicarPreferencias);
 
   const pausa = criarPausa({
@@ -567,7 +568,6 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       prompt.atualizar(estado, agoraMs);
       const vivas = String(particulas.quantidade);
       if (document.body.dataset.particulas !== vivas) document.body.dataset.particulas = vivas;
-      return impacto.quadro(agoraMs).congelado;
     },
     luzes: () => pontosDoQuadro,
     escuro: escuroAgora,

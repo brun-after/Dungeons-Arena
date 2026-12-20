@@ -1,15 +1,9 @@
-// Presets de impacto (§2.16, §2.4). Marco 12 (14/10/2026), D-056. Puro: tremor, congelamento de impacto,
-// flash e soco de zoom, combinados num deslocamento de câmera por quadro. Até 3 ativos ao mesmo tempo;
-// o resto espera numa fila (§4.10). Tudo é só apresentação: o congelamento segura o desenho (~60 ms),
-// nunca a simulação. Desligados com movimento reduzido ou com "efeitos de tela" desmarcado.
-
-// Marco 24 (25/10/2026): `golpe` (a pausa de ~50 ms dos golpes fortes do Guerreiro e do aparo) e `ultimate`.
+// Os efeitos de câmera acompanham o impacto sem interromper o desenho da cena.
 export type TipoImpacto = 'leve' | 'forte' | 'dano' | 'golpe' | 'golpe_leve' | 'ultimate';
 
 interface Receita {
   tremorPx: number;
   duracaoMs: number;
-  congelaMs: number;
   flash: number;
   /** Cor do flash: branco no impacto, vermelho no dano recebido. */
   corFlash: number;
@@ -18,12 +12,12 @@ interface Receita {
 
 // Ajuste de 14/10/2026: tremor e flash pela metade (feedback de jogo; D-056).
 export const RECEITAS: Readonly<Record<TipoImpacto, Receita>> = {
-  leve: { tremorPx: 2, duracaoMs: 150, congelaMs: 0, flash: 0, corFlash: 0xffffff, zoom: 0 },
-  forte: { tremorPx: 4.5, duracaoMs: 300, congelaMs: 60, flash: 0.11, corFlash: 0xffffff, zoom: 0.04 },
-  dano: { tremorPx: 2.5, duracaoMs: 200, congelaMs: 0, flash: 0.09, corFlash: 0xe74c3c, zoom: 0 },
-  golpe: { tremorPx: 2, duracaoMs: 140, congelaMs: 50, flash: 0, corFlash: 0xffffff, zoom: 0 },
-  golpe_leve: { tremorPx: 1.2, duracaoMs: 110, congelaMs: 35, flash: 0, corFlash: 0xffffff, zoom: 0 },
-  ultimate: { tremorPx: 5, duracaoMs: 420, congelaMs: 80, flash: 0.16, corFlash: 0xfff3c4, zoom: 0.06 },
+  leve: { tremorPx: 2, duracaoMs: 150, flash: 0, corFlash: 0xffffff, zoom: 0 },
+  forte: { tremorPx: 4.5, duracaoMs: 300, flash: 0.11, corFlash: 0xffffff, zoom: 0.04 },
+  dano: { tremorPx: 2.5, duracaoMs: 200, flash: 0.09, corFlash: 0xe74c3c, zoom: 0 },
+  golpe: { tremorPx: 2, duracaoMs: 140, flash: 0, corFlash: 0xffffff, zoom: 0 },
+  golpe_leve: { tremorPx: 1.2, duracaoMs: 110, flash: 0, corFlash: 0xffffff, zoom: 0 },
+  ultimate: { tremorPx: 5, duracaoMs: 420, flash: 0.16, corFlash: 0xfff3c4, zoom: 0.06 },
 };
 
 export const IMPACTOS_SIMULTANEOS = 3;
@@ -39,10 +33,9 @@ export interface QuadroDeImpacto {
   zoomExtra: number;
   flash: number;
   corFlash: number;
-  congelado: boolean;
 }
 
-const NEUTRO: QuadroDeImpacto = { dx: 0, dy: 0, zoomExtra: 0, flash: 0, corFlash: 0xffffff, congelado: false };
+const NEUTRO: QuadroDeImpacto = { dx: 0, dy: 0, zoomExtra: 0, flash: 0, corFlash: 0xffffff };
 
 export class ControladorImpacto {
   private readonly ativos: Ativo[] = [];
@@ -83,7 +76,6 @@ export class ControladorImpacto {
         q.flash = a.receita.flash * forca;
         q.corFlash = a.receita.corFlash;
       }
-      if (agoraMs - a.inicioMs < a.receita.congelaMs) q.congelado = true;
     }
     return q;
   }

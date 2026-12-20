@@ -100,6 +100,13 @@ export class LotesAlquimicos {
       cena.add(mesh);
     }
   }
+  /** Um exemplar de cada geometria no mesmo lote que será usado nas explosões. */
+  amostrar(): void {
+    this.iniciar(0);
+    for (const [tipo] of this.grupos) this.peca(tipo as keyof typeof this.lotes, 0xffdd99, 0, 0, 0.5, 0.25);
+    this.finalizar();
+  }
+
   iniciar(segundos: number): void {
     for (const [, {mesh}] of this.grupos) mesh.count=0;
     for (const m of this.materiais) if (m.uniforms.tempo) m.uniforms.tempo.value=segundos;

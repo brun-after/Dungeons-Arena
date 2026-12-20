@@ -5,7 +5,7 @@
 // em vista de cima. Golpes seguidos alternam o lado; a estocada é um traço reto para a frente.
 
 import type { Graphics } from 'pixi.js';
-import { fracaoDaCarga, GOLPE_MIN_MS, PAUSA_DO_IMPACTO_MS } from './quadros-personagem';
+import { fracaoDaCarga, GOLPE_MIN_MS } from './quadros-personagem';
 
 /** Quanto o arco fica no ar depois do impacto (ms). */
 const SOME_MS = 340;
@@ -23,9 +23,9 @@ export function faseDoArco(preparo: number | null, desdeMs: number | null, conju
   const semPreparo = conjuraMs < 150 ? GOLPE_MIN_MS : 0;
   if (desdeMs < semPreparo) return { riscado: 0.85 * (desdeMs / semPreparo) ** 1.6, some: 0 };
   const t = desdeMs - semPreparo;
-  // O golpe segue um pouco além do impacto (o corpo acompanha) e o arco some depois da pausa do acerto.
+  // O golpe segue um pouco além do impacto (o corpo acompanha) e o arco some aos poucos.
   const riscado = 0.85 + 0.15 * Math.min(1, t / 140);
-  const some = Math.max(0, (t - PAUSA_DO_IMPACTO_MS * 0.5) / SOME_MS);
+  const some = Math.max(0, t / SOME_MS);
   return some >= 1 ? null : { riscado, some };
 }
 

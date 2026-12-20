@@ -1,4 +1,4 @@
-// Marco 24 (25/10/2026): os materiais de partícula por elemento e estado, a cor da fúria e as pausas de impacto.
+// Marco 24 (25/10/2026): os materiais de partícula por elemento e estado, a cor da fúria e os efeitos de impacto.
 import { describe, expect, it } from 'vitest';
 import { ELEMENTOS } from '../../src/combat/elementos';
 import { REGISTRO_EFEITOS } from '../../src/combat/registro-efeitos';
@@ -53,15 +53,16 @@ describe('fúria, vertente e impacto (marco 24)', () => {
     expect(corDaVertente('druida')).toBe(corDaVertente('druida'));
   });
 
-  it('a pausa do golpe forte e a da ultimate seguram só o desenho, e respeitam o desligado', () => {
-    expect(RECEITAS.golpe.congelaMs).toBeGreaterThanOrEqual(40);
-    expect(RECEITAS.golpe.congelaMs).toBeLessThanOrEqual(60);
+  it('preserva os efeitos de impacto sem travar o desenho e respeita o desligado', () => {
+    for (const receita of Object.values(RECEITAS)) expect(receita).not.toHaveProperty('congelaMs');
     const ligado = new ControladorImpacto(() => true);
     ligado.pedir('ultimate', 0);
-    expect(ligado.quadro(10).congelado).toBe(true);
-    expect(ligado.quadro(RECEITAS.ultimate.duracaoMs + 1).congelado).toBe(false);
+    expect(ligado.quadro(10)).not.toHaveProperty('congelado');
+    expect(ligado.quadro(10).flash).toBeGreaterThan(0);
+    expect(ligado.quadro(10).zoomExtra).toBeGreaterThan(0);
+    expect(ligado.quadro(RECEITAS.ultimate.duracaoMs + 1)).toMatchObject({ dx: 0, dy: 0, flash: 0, zoomExtra: 0 });
     const desligado = new ControladorImpacto(() => false);
     desligado.pedir('golpe', 0);
-    expect(desligado.quadro(10).congelado).toBe(false);
+    expect(desligado.quadro(10)).toMatchObject({ dx: 0, dy: 0, flash: 0, zoomExtra: 0 });
   });
 });

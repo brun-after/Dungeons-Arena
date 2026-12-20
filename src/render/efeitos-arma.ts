@@ -4,7 +4,7 @@
 // - a cor do rastro: o elemento da arma, a fúria (Guerreiro) ou o aço; o material do elemento no alvo;
 // - por cima, a forma da arma (Épica, Lendária, Última), mais intensa quanto mais poderosa;
 // - o giro (Redemoinho e afins): o vento girando junto do corpo enquanto dura e o anel de lâminas no lançamento;
-// - no Guerreiro, a pausa curta também no básico (o golpe pesa mais).
+// - no Guerreiro, o tremor leve também no básico (o golpe pesa mais).
 // O que o golpe de arma desenha substitui o impacto genérico da habilidade (o `corte` e as `faiscas`).
 
 import { ehBasico } from '../combat/basico';
@@ -130,7 +130,7 @@ export class EfeitosDeArma {
         }
       }
       if (arma.forma === 'epica' || arma.forma === 'lendaria' || arma.forma === 'ultima') p.emitir(`forma_${arma.forma}`, alvo.x, alvo.y, cor, undefined, dir);
-      // O Guerreiro: o básico também pesa (a pausa curta), e o crítico treme.
+      // O Guerreiro: o básico também pesa (o tremor leve), e o crítico treme.
       if (ev.indice === 0 && this.o.corDaFuria(fonte, ev.tick) !== null) {
         this.o.impacto.pedir(ev.critico ? 'golpe' : 'golpe_leve', agora());
       }

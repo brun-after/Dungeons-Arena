@@ -11,8 +11,8 @@ import { avisoDeQueda, canal, formaDoPulso, seloDeSaida, voo } from './continuos
 import { formaDe } from './formas';
 import { soma, TAU } from './tracos';
 
-/** Apenas a galeria não recebe uma lista de projéteis do jogo. Reconstrói o
- * plano com a regra oficial e comprime o tempo de voo para a revisão. */
+/** A galeria e a preparação do jogador, sem projéteis reais, reconstroem o
+ * plano com a regra oficial e comprimem o tempo de voo para a revisão. */
 export function previaDeVoo(c: CenaVfx, h: Habilidade, origem: P, mira: P, atrasoMs: number): number {
   const f = formaDe(h);
   const e = h.entrega;

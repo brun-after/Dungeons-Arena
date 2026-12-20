@@ -19,6 +19,7 @@ import type { Projecao } from '../projecao';
 import * as THREE from 'three';
 import { centroNoChao, COS_ELEVACAO, direcaoDaCamera } from './escala';
 import { criarLuz3d, type FonteDeLuz } from './luz3d';
+import { prepararCombate } from './preparo-combate';
 import { prepararProgramas3d } from './programas3d';
 import { Acampamentos3d } from './acampamentos3d';
 import { criarPalco3d, type Palco3d } from './palco3d';
@@ -71,6 +72,7 @@ export interface QuadroJogo3d {
 export interface CenaJogo3d {
   palco: Palco3d;
   programasProntos: Promise<void>;
+  prepararCombate: ReturnType<typeof prepararCombate>;
   /** Quem desenha os personagens vivos (a camada das entidades pede a ela no lugar do atlas). */
   vivos: Vivos3d;
   destrocos: Destrocos3d;
@@ -134,6 +136,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   return {
     palco,
     programasProntos: programas.pronto,
+    prepararCombate: prepararCombate(palco, vivos, retorta, materia),
     portais,
     vivos,
     destrocos,
