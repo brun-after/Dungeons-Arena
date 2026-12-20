@@ -5,15 +5,17 @@
 import { describe, expect, it } from 'vitest';
 import { PRESETS_VISUAIS } from '../../src/combat/habilidades';
 import { PRESETS_PARTICULA, TEXTURAS_PARTICULA } from '../../src/render/presets-particula';
+import { TEXTURAS_RICAS } from '../../src/render/vfx/texturas';
 import { visualDe } from '../../src/render/visual-habilidade';
 import { CONTEUDO } from '../apoio/fases';
 
 describe('presets visuais', () => {
   it('todo preset das habilidades existe e toda emissão usa textura do atlas', () => {
+    const atlas = [...TEXTURAS_PARTICULA, ...TEXTURAS_RICAS];
     for (const nome of PRESETS_VISUAIS) expect(PRESETS_PARTICULA[nome].length).toBeGreaterThan(0);
     for (const emissoes of Object.values(PRESETS_PARTICULA)) {
       for (const e of emissoes) {
-        expect(TEXTURAS_PARTICULA).toContain(e.textura);
+        expect(atlas).toContain(e.textura);
         expect(e.vidaMs[0]).toBeLessThanOrEqual(e.vidaMs[1]);
         expect(e.quantidade).toBeGreaterThan(0);
       }

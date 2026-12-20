@@ -152,6 +152,46 @@ describe('acampamento da party', () => {
     expect(c.contas).toEqual({});
   });
 
+  it('o gestor vê só os elementos conhecidos e primeiro os selos com material acessível', () => {
+    const { s, entrar, acampar, doAcampamento } = montar();
+    const dona = entrar('u1#1', 'Lia', 'personagem-lia');
+    const membro = entrar('u2#1', 'Sol', 'personagem-sol');
+    acampar(dona, 0);
+    s.definirGrupo('u1#1', 'g');
+    s.definirGrupo('u2#1', 'g');
+    const totem = obter(doAcampamento('totem_acampamento', 'personagem-lia')[0], 'totem');
+    dona.interagir(totem);
+    dona.acao({ a: 'acampamento', op: 'acesso', nome: 'Sol', nivel: 'gestao' });
+    const a = obter(dona.f.acampamento, 'acampamento');
+    const compartilhado = obter(a.compartilhado, 'compartilhado');
+    const bolsa = obter(membro.e().bolsa, 'bolsa');
+    obter(dona.e().bolsa, 'bolsa da dona').conhecidas.push({ id: 'escudo_terra', rank: 1, caminhos: [] });
+    dona.interagir(totem);
+    const daDona = dona.avisos().at(-1);
+    if (daDona?.tipo !== 'banco') throw new Error('totem da dona fechado');
+    expect(daDona.opcoes?.some(o => o.chave === 'estaca')).toBe(true);
+    bolsa.conhecidas = [{ id: 'f__projetil_fogo__feixe_gelo__explosao_raio', rank: 1, caminhos: [] }];
+    a.caixa.itens.push({ itemId: 'pano_cultista', invId: 'pessoal', qtd: 2, ref: null });
+    bolsa.mochila.push({ itemId: 'cristal_de_gelo', invId: 'gelo', qtd: 1, ref: null });
+    compartilhado.bau.itens.push({ itemId: 'escama_trovejante', invId: 'raio', qtd: 2, ref: null });
+    const listar = () => {
+      const aviso = membro.avisos().at(-1);
+      if (aviso?.tipo !== 'banco' || !aviso.opcoes) throw new Error('totem fechado');
+      return aviso.opcoes.map(o => o.chave);
+    };
+    membro.interagir(totem);
+    const antes = listar();
+    expect(antes).not.toContain('estaca');
+    expect(antes).not.toContain('raizes');
+    expect(antes.filter(id => ['brasa', 'geada', 'trovao'].includes(id))).toEqual(['geada', 'trovao', 'brasa']);
+    expect(antes.filter(id => ['incendio', 'frio', 'tempestade'].includes(id))).toEqual(['frio', 'tempestade', 'incendio']);
+    membro.acao({ a: 'manter', recurso: 'geada' });
+    expect(listar().filter(id => ['incendio', 'frio', 'tempestade'].includes(id))).toEqual(['tempestade', 'incendio', 'frio']);
+    membro.acao({ a: 'manter', recurso: 'tempestade', qtd: 2 });
+    expect(a.selos?.map(selo => selo.tipo)).toEqual(['geada', 'tempestade', 'tempestade']);
+    expect(a.caixa.itens[0]?.qtd).toBe(2);
+  });
+
   it('a gestão liberada abre o totem, e a manutenção usa o baú da party', () => {
     const { s, entrar, acampar, doAcampamento } = montar();
     const dono = entrar('u1', 'Dona', 'pers-dona'), membro = entrar('u2', 'Membro', 'pers-membro');

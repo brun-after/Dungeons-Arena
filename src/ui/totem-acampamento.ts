@@ -126,7 +126,8 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
     const prazo = el('span', 'prazo-selo');
     relogios.push({ span: prazo, s });
     const detalhes = el('span', 'detalhe-selo', t('totem.detalhe', { nivel: s.nivel, vida: s.vida }));
-    info.append(titulo, prazo, detalhes, botao('Inscrever mais deste selo', () => {
+    info.append(titulo, prazo, detalhes);
+    if (opcoes.some(op => op.chave === s.tipo)) info.append(botao('Inscrever mais deste selo', () => {
       abrir('inscrever');
       escolher(s.modo);
       const campo = cartas.querySelector<HTMLInputElement>('[data-chave="qtd-' + s.tipo + '"]');
@@ -186,6 +187,7 @@ export function desenharTotem(corpo: HTMLElement, gestao: Gestao, opcoes: readon
       carta.append(subtitulo(nome ?? op.nome), paragrafo(detalhes.join(' · ')), ...pedidoDeQuantidade(op, modo === 'melhoria', ui, o, gestao, atualizarGanhos));
       cartas.append(carta);
     }
+    if (!cartas.childElementCount) cartas.append(paragrafo(t('totem.semSelosConhecidos')));
   };
   for (const modo of CATEGORIAS) abas.append(comChave(botao(rotuloCategoria(modo), () => { escolher(modo); }), modo));
 

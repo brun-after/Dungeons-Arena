@@ -6,6 +6,7 @@ import { ControladorImpacto, RECEITAS } from '../../src/render/impacto';
 import { AURA_DO_ESTADO, COR_FRENESI, COR_FURIA_ALTA, COR_FURIA_BAIXA, corDaFuria, corDaVertente, presetDeConjuracao, presetDeImpacto } from '../../src/render/materiais';
 import { MATERIAIS, PRESETS_ELEMENTOS } from '../../src/render/presets-elementos';
 import { PRESETS_PARTICULA, TEXTURAS_PARTICULA } from '../../src/render/presets-particula';
+import { TEXTURAS_RICAS } from '../../src/render/vfx/texturas';
 
 describe('materiais por elemento (marco 24)', () => {
   it('cada elemento do jogo tem matéria própria de impacto e de conjuração, no catálogo', () => {
@@ -36,7 +37,7 @@ describe('materiais por elemento (marco 24)', () => {
   });
 
   it('todas as texturas usadas existem no atlas', () => {
-    const atlas = new Set<string>(TEXTURAS_PARTICULA);
+    const atlas = new Set<string>([...TEXTURAS_PARTICULA, ...TEXTURAS_RICAS]);
     for (const [nome, lista] of Object.entries(PRESETS_PARTICULA)) for (const e of lista) expect(atlas.has(e.textura), nome).toBe(true);
   });
 });

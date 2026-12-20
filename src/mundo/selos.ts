@@ -4,6 +4,7 @@ import type { AcampamentoDaFicha } from './acampamento-sala';
 import type { Balcao } from './balcao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { habilidadeDoAtor } from '../combat/perfil';
+import { ultimateDe } from '../combat/ultimate-do-par';
 import { pontasDaSkill, type PontaElemental } from '../progression/vinculo';
 import { diaDoCiclo, duracaoDoCiclo, type RegrasDoCiclo } from './ciclo';
 import { gastarParaManter, noBauDaParty } from './acampamento-party';
@@ -210,7 +211,11 @@ export function gastarDoAcampamento(bolsa: Bolsa, a: AcampamentoDaFicha, chave: 
 /** O totem aceita o elemento aprendido e os que a habilidade usa com as runas, evoluções e fusões da ficha. */
 function elementosConhecidos(b: Balcao): Set<PontaElemental> {
   const elementos = new Set<PontaElemental>();
-  for (const { id } of b.bolsa.conhecidas) {
+  const conhecidas = new Set(b.bolsa.conhecidas.map(h => h.id));
+  // A ultimate atual é uma magia do próprio personagem, mas não fica salva na lista de aprendidas.
+  const ultimate = ultimateDe(b.ctx, b.e);
+  if (ultimate && conhecidas.size && (!ultimate.par || ultimate.par.every(id => conhecidas.has(id)))) conhecidas.add(ultimate.id);
+  for (const id of conhecidas) {
     const base = definicaoDe(b.ctx, id)?.base;
     if (!base) continue;
     if (base.elemento) elementos.add(base.elemento);
@@ -244,12 +249,12 @@ export function opcoesDoAcampamento(b: Balcao, a: AcampamentoDaFicha, propria: b
   }
   const elementos = elementosConhecidos(b);
   for (const [id, def] of Object.entries(SELOS)) {
-    const conhece = conheceMagia(elementos, def.elemento);
-    const requisito = conhece ? '' : ` · requer magia de ${def.elemento ?? 'qualquer elemento'}`;
+    if (!conheceMagia(elementos, def.elemento)) continue;
     const { mochila, bau, total } = estoqueDoMaterial(b.bolsa, a, def.material, propria);
-    ops.push({ chave: id, indisponivel: !conhece || total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}${requisito}` });
+    ops.push({ chave: id, indisponivel: total <= 0, material: nomeDe(def.material), estoque: { mochila, bau }, nome: `${def.nome} · até nv. ${def.nivel} · inscrever por 1 dia · 1 ${nomeDe(def.material)}` });
   }
-  return ops;
+  // Cada aba preserva a ordem do catálogo dentro dos grupos com e sem material.
+  return ops.sort((a, b) => Number(!!a.indisponivel) - Number(!!b.indisponivel));
 }
 
 /**
