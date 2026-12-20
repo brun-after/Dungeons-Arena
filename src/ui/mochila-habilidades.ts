@@ -226,7 +226,8 @@ export function desenharHabilidades(
     const cor = h.elemento ? ctx.conteudo.elementos.get(h.elemento)?.cor : undefined;
     const titulo = el('strong', 'nome-item');
     titulo.append(gravura(h, aberta), ` ${h.nome}`);
-    if (conhecida && !h.passiva && !ui.essenciaInvId) arrastar(titulo, id);
+    const ferida = bolsa.feridas?.[id];
+    if (conhecida && !ferida && !h.passiva && !ui.essenciaInvId) arrastar(titulo, id);
     if (conhecida) titulo.append(el('span', 'grimorio-rank', t('habilidades.rank', { n: conhecida.rank })));
     if (cor) titulo.style.color = cor;
     // Marco 26 (28/10/2026, D-116): a skill de classe leva a runa no nome e no começo da descrição.
@@ -249,6 +250,11 @@ export function desenharHabilidades(
     titulo.addEventListener('click', ev => { if (!(ev.target instanceof Node && abrir.contains(ev.target))) alternar(); });
     titulo.append(abrir);
     textos.append(titulo);
+    if (ferida) {
+      const aviso = el('strong', 'aviso-ferida', t('habilidades.ferida', { tempo: duracaoLegivel(ferida * DT_MS) }));
+      aviso.dataset.ferida = id;
+      textos.append(aviso);
+    }
     leituraHabilidade(textos,h,j,ctx,ui,aberta,redesenhar);
     li.dataset.nome = h.nome.toLocaleLowerCase('pt-BR');
     const posicao = bolsa.barra.indexOf(id);
@@ -259,7 +265,7 @@ export function desenharHabilidades(
     }
     li.append(textos);
     if (!aberta && bolsa.estudo?.id !== id && !h.passiva) return li;
-    const via = conhecida && !h.passiva ? subclasseDe(ctx, j) : null;
+    const via = conhecida && !ferida && !h.passiva ? subclasseDe(ctx, j) : null;
     const tecnica = via && TECNICAS[via.estilo.id];
     if (via && tecnica && via.grau >= 65) {
       const usa = bolsa.variantes?.[id] === via.estilo.id;
@@ -293,7 +299,8 @@ export function desenharHabilidades(
       if (partes) textos.append(el('p', 'detalhe-item receita-fusao', receitaDaFusao(ctx, partes)));
       if (conhecida && fundivel(ctx, id)) {
         textos.append(sigiloDeCompreensao(compreensaoDe(bolsa, id)));
-        if (aberta && textos.dataset.nivel === '2' && ui.combinar) textos.append(botao('Simular transmutação', 'combinar-' + id, () => ui.combinar?.(id)));
+        textos.append(el('p', 'detalhe-item', 'O custo extra de mana cai de 20% a zero com a compreensão. O arredondamento a mais fica como crédito para o próximo uso desta habilidade.'));
+        if (aberta && !ferida && textos.dataset.nivel === '2' && ui.combinar) textos.append(botao('Simular transmutação', 'combinar-' + id, () => ui.combinar?.(id)));
       } else if (aberta && classeDona && textos.dataset.nivel === '2') {
         textos.append(el('p','detalhe-item','Habilidades de classe formam a ultimate e não entram na transmutação.'));
       }
@@ -314,6 +321,10 @@ export function desenharHabilidades(
       // Marco 39 (D-151): o encaixe de runa das skills de classe conhecidas.
       const runa = conhecida ? seletorDeRuna(ctx, j, id, tick, emitir, redesenhar) : null;
       if (runa) textos.append(runa);
+    }
+    if (ferida) {
+      textos.append(el('p', 'detalhe-item', 'Após a recuperação, equipe novamente com 0% de compreensão. O rank e as evoluções foram preservados.'));
+      return li;
     }
     if (!aberta && bolsa.estudo?.id !== id) return li;
 

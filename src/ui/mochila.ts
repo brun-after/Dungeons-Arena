@@ -663,7 +663,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const assinaturaDe = (j: Entidade): string => {
     const b = j.bolsa;
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
-    return JSON.stringify([b ? { ...b, estudo } : null, j.nivel, j.xp, j.aparencia]);
+    const feridas = b?.feridas && Object.keys(b.feridas);
+    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia]);
   };
 
   const desenhar = () => {
@@ -773,6 +774,14 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       }
     }
     // Marco 18: o que falta do estudo corre sem redesenhar a aba.
+    if (modal.aberto() && j.bolsa.feridas) {
+      for (const aviso of modal.corpo.querySelectorAll<HTMLElement>('[data-ferida]')) {
+        const ticks = j.bolsa.feridas[aviso.dataset.ferida ?? ''];
+        if (!ticks) continue;
+        const texto = t('habilidades.ferida', { tempo: duracaoLegivel(ticks * DT_MS) });
+        if (aviso.textContent !== texto) aviso.textContent = texto;
+      }
+    }
     const estudo = j.bolsa.estudo;
     const falta = estudo && modal.aberto() ? modal.corpo.querySelector<HTMLElement>(`[data-estudo-restante="${CSS.escape(estudo.id)}"]`) : null;
     if (falta && estudo) {

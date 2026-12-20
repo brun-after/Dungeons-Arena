@@ -50,6 +50,7 @@ import { escolherFormas } from '../progression/escolha-druida';
 import { aplicarAtualizacao } from '../progression/atualizacao-39';
 import { ehDificuldade } from '../modos/dificuldade';
 import { acelerarEstudo, avancarEstudos, equiparHabilidade, subirRank } from '../progression/habilidades-personagem';
+import { atualizarVariedade } from '../combat/mana';
 import { definirPassiva } from '../progression/passivas-gerais';
 import { comprar, desfazerVenda, vender } from '../progression/loja';
 import { mochilaFechada, soltarItem } from '../progression/soltar-item';
@@ -124,7 +125,7 @@ export function simular(
   // Marco 60 (05/12/2026, D-215): os círculos do Alquimista (alimentações que chegam, o tempo, o espelho).
   processarCirculosAlquimicos(estado, ctx, saida);
   processarRiosDePrata(estado, ctx, saida);
-  processarTecnicas(estado, ctx, saida, (e, id) => iniciarAcao(estado, ctx, e, id, undefined, saida));
+  processarTecnicas(estado, ctx, saida, (e, id) => iniciarAcao(estado, ctx, e, id, undefined, saida, false, undefined, undefined, false));
   processarAutoAtaque(estado, ctx, saida);
   // Marco 26 (D-121): o personagem anda atrás do alvo selecionado (opção seguir alvo).
   processarSeguirAlvo(estado, ctx, saida);
@@ -190,6 +191,7 @@ export function simular(
   processarEnxame(estado, ctx);
   processarSpawner(estado, ctx, saida);
   estado.tick++;
+  atualizarVariedade(estado);
 }
 
 function aplicarComandos(

@@ -309,6 +309,10 @@ export interface Bolsa {
   compreensao?: Record<string, number>;
   /** D-196: as skills que já levaram a essência que acelera a compreensão (uma vez cada). */
   compreensaoAcelerada?: string[];
+  /** Tempo restante online, em ticks de jogo. A skill continua conhecida. */
+  feridas?: Record<string, number>;
+  /** Fração de mana já paga a mais, por habilidade, em unidades de PRECISAO_MANA. */
+  creditoMana?: Record<string, number>;
   /** D-198: usos em fusões. Uma falha zera a contagem, mas preserva o reaprendizado gratuito. */
   consumidas?: Record<string, number>;
   /** D-198: as tentativas de cada fórmula (o id sem o nível); cada uma sobe a chance do 2º e do 1º nível. */
@@ -331,6 +335,10 @@ export interface Estudo {
 // 22/11/2026 (marco 53): a interação em curso mora em interacao-tipos.ts (só tipos).
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
 export interface Entidade {
+  /** A sessão ainda reserva o corpo durante uma queda de conexão. */
+  desconectada?: true;
+  /** Só usos voluntários durante a disponibilidade de cada tecla. */
+  variedade?: Record<string, { desde: number; outras: Record<string, number>; minimo?: true }>;
   id: EntidadeId;
   nome: string;
   /** O que é. Nunca decide hostilidade (§2.5): isso é papel de `relacao()`. */
@@ -713,6 +721,8 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.vinculoUso ? { vinculoUso: Object.fromEntries(Object.entries(b.vinculoUso).map(([k, r]) => [k, { ...r }])) } : {}),
     ...(b.compreensao ? { compreensao: { ...b.compreensao } } : {}),
     ...(b.compreensaoAcelerada ? { compreensaoAcelerada: [...b.compreensaoAcelerada] } : {}),
+    ...(b.feridas && { feridas: { ...b.feridas } }),
+    ...(b.creditoMana && { creditoMana: { ...b.creditoMana } }),
     ...(b.consumidas ? { consumidas: { ...b.consumidas } } : {}),
     ...(b.receitasPocao && { receitasPocao: [...b.receitasPocao] }),
     ...(b.tentativasFusao ? { tentativasFusao: { ...b.tentativasFusao } } : {}),
@@ -727,6 +737,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.escalada ? { escalada: { ...e.escalada } } : {}),
     ...(e.concentracaoArcana ? { concentracaoArcana: { ...e.concentracaoArcana } } : {}),
     ...(e.auraFracoes ? { auraFracoes: { ...e.auraFracoes } } : {}),
+    ...(e.variedade && { variedade: Object.fromEntries(Object.entries(e.variedade).map(([id, v]) => [id, { ...v, outras: { ...v.outras } }])) }),
     ...(e.furia ? { furia: { ...e.furia } } : {}),
     ...(e.parcelasRecebidas && { parcelasRecebidas: [...e.parcelasRecebidas] }),
     ...(e.reacoesAte ? { reacoesAte: { ...e.reacoesAte } } : {}),

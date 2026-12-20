@@ -1005,6 +1005,22 @@ body.toque .destaques-hud {
   opacity: 0.55;
 }
 
+.botao-habilidade .mana-skill:not(:empty) {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  z-index: 2;
+  padding: 1px 4px;
+  font: 700 0.75rem/1.2 system-ui, sans-serif;
+  color: #fff;
+  background: #0c162cef;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.botao-habilidade .mana-skill.com-desconto { color: #8affac; background: #092b20; }
+.botao-habilidade .mana-skill.desconto-maximo { box-shadow: 0 0 7px 1px #64ff9f; }
+body.toque .botao-habilidade .mana-skill:not(:empty) { left: 50%; transform: translateX(-50%); }
+.camada-ui .botao-habilidade[data-legenda] .mana-skill:not(:empty) { left: 2px; top: 2px; bottom: auto; transform: none; }
 .botao-habilidade .tecla {
   position: absolute;
   right: 2px;
@@ -4140,6 +4156,7 @@ body:not(.toque) .botao-acao.centralizar.flutuante {
 .encaixe-alquimia { min-width: 92px; min-height: 40px; display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; border: 1px dashed var(--borda); background: rgba(12, 10, 18, 0.7); color: var(--texto); font: inherit; }
 .encaixe-alquimia.ocupado { border-style: solid; border-color: var(--destaque); }
 .acoes-alquimia { display: flex; gap: 8px; }
+.aviso-ferida { display: block; color: #ffb69c; font-size: .84rem; line-height: 1.4; }
 .botao-transmutar:not(:disabled) { border-color: #f2c14e; box-shadow: 0 0 10px rgba(242, 193, 78, 0.45); }
 .bancada-alquimia[data-tom='instavel'] .botao-transmutar:not(:disabled) { border-color: #e0503c; box-shadow: 0 0 10px rgba(224, 80, 60, 0.5); }
 .nome-fusao { display: block; font-size: 1.05rem; margin-bottom: 4px; }

@@ -63,6 +63,8 @@ import { adiantarMiraPorSkill, consumirMira, miraCheia, temMira } from './mira';
 import { prepararTiroCheio } from './sintonia-arqueiro';
 import { comBuffsDeLeitura, ehRetorno } from './buffs-de-leitura';
 import { papelDe } from './combos-papel';
+import { preverMana, registrarMana } from './mana';
+import { ehDaClasse } from '../progression/habilidades-classe';
 import { comCombosDoLancamento, fatorDeConjuracaoDoCombo } from './combos-assinados';
 import { aoAgir, motivoDoMovimento, naTirolesa, noAr } from './movimento-classe';
 import { basicoElemental } from './movimento-extras';
@@ -91,14 +93,18 @@ export function chaveRecarga(entidadeId: EntidadeId, habilidadeId: string): stri
   return `${entidadeId}_${habilidadeId}`;
 }
 /** Custo com perfil, afinidade e efeitos de classe. */
-export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade): { custoMana: number; custoVida: number; semMana: boolean } {
+export function custoDaHabilidade(ctx: ContextoSimulacao, ator: Entidade, hab: Habilidade) {
   const perfil = perfilPara(ctx, ator, hab);
   const via = hab.custoRecurso > 0 && hab.tipoAtaque === 'magico' && hab.formulaDano && !ehBasico(ator, hab.id)
     && !hab.tags.includes('ultimate') ? subclasseDe(ctx, ator) : null;
   const sobrecarga = via?.estilo.id === 'artilheiro' ? (via.grau >= 45 || hab.custoRecurso < 4 ? 1 : 2) : 0;
   const semMana = !!ator.classeSemMana && !!ctx.conteudo.classes.get(ator.bolsa?.classeId ?? ator.classeId ?? '')?.exclusivas.includes(hab.id);
+  const normal = semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100)) + sobrecarga);
+  const geral = !!ator.bolsa && !ehDaClasse(ctx, ator.bolsa, hab.id) && !ehBasico(ator, hab.id)
+    && !hab.passiva && !ctx.conteudo.ultimates.has(hab.id) && ator.bolsa.conhecidas.some(c => c.id === hab.id);
   return {
-    custoMana: semMana || comumNoPrimordial(ctx, ator, hab) ? 0 : Math.max(0, Math.round(hab.custoRecurso * (1 + perfil.custoPct / 100)) + sobrecarga),
+    id: hab.id,
+    ...preverMana(ator, hab.id, normal, geral),
     custoVida: Math.max(0, Math.round(hab.custoVida * (1 + perfil.custoPct / 100))),
     semMana,
   };
@@ -177,7 +183,9 @@ export function iniciarAcao(
   ultimate = false,
   pressao?: 'iniciar' | 'soltar' | 'cancelar',
   uso?: Uso,
+  voluntario = true,
 ): boolean {
+  if (ator.bolsa?.feridas?.[habilidadeId]) return false;
   if (ehBasico(ator, habilidadeId) && ator.paralelo) return false;
   if (ator.acao && simultaneo(ator, estado.tick) && ehBasico(ator, habilidadeId)) {
     const magia = ator.acao;
@@ -236,9 +244,11 @@ export function iniciarAcao(
   if (preparar && (ator.flechasProntas?.some(f => f.id === hab.id) || ator.miraChuva)) return recusar('ocupado');
   const circ = ultimate ? undefined : pedidoDeCirculo(estado, ctx, ator, hab, alvoPedido, saida); if (circ === true) return true; if (circ) alvoPedido = circ; // D-215: liberar, ou o golpe no círculo
   const perfil = perfilPara(ctx, ator, hab);
-  const { custoMana: principal, custoVida, semMana } = custoDaHabilidade(ctx, ator, hab);
+  const principal = custoDaHabilidade(ctx, ator, hab);
+  const { custoVida, semMana } = principal;
   const segunda = uso?.b && habilidadeDoAtor(ctx, ator, idFormula(uso.b), estado.tick);
-  const custoMana = principal + (segunda ? custoDaHabilidade(ctx, ator, segunda).custoMana : 0);
+  const adicional = segunda && custoDaHabilidade(ctx, ator, segunda);
+  const custoMana = principal.custoMana + (adicional?.custoMana ?? 0);
   if (!podePagar(ator, custoMana, custoVida)) return recusar('recurso');
   // Limites de invocação e armadilha do modo: recusa antes de cobrar (§5.6, marco 8A-2).
   if (excedeLimite(estado, ctx, ator, hab.efeitos)) return recusar('limite');
@@ -310,6 +320,9 @@ export function iniciarAcao(
   if (mira.x !== origem.x || mira.y !== origem.y) virarPara(ator, mira);
   // Conjuração (§2.7, etapa 3): custo e recarga descontados aqui, com recarga monotônica.
   ator.mana -= custoMana;
+  if (!ultimate && ator.bolsa?.barra.includes(hab.id) && !ehBasico(ator, hab.id)) {
+    registrarMana(estado, ator, adicional ? [principal, adicional] : [principal], voluntario);
+  }
   ator.hp -= custoVida;
   if (semMana) delete ator.classeSemMana;
   // D-223: a recarga da skill de forma começa quando o animal sai (combat/druida/formas.ts).
