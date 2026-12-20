@@ -6,11 +6,11 @@
       "id": "ult_lanca_do_firmamento",
       "classe": "mago",
       "par": [
-        "lanca_de_gelo",
-        "raio_em_cadeia"
+        "forja_de_auras",
+        "lanca_errante"
       ],
-      "nome": "Lança do Firmamento",
-      "texto": "Um portal de pé se abre à sua frente e atira uma descarga que atravessa a sala; no fim da linha, ela se parte em fagulhas que caçam quem sobrou.",
+      "nome": "Guarda do Firmamento",
+      "texto": "Abra um portal que dispara uma descarga em linha e espalha fagulhas. Um golem guarda a mira enquanto a lança caça os inimigos.",
       "circulo": {
         "plano": "vertical",
         "onde": "frente"
@@ -20,11 +20,11 @@
       "id": "ult_sentenca_runica",
       "classe": "mago",
       "par": [
-        "lanca_de_gelo",
-        "nova_glacial"
+        "forja_de_auras",
+        "olho_do_ciclone"
       ],
-      "nome": "Sentença Rúnica",
-      "texto": "O círculo se escreve sob os inimigos e os prende; quando a última runa acende, uma estaca de descarga cai do alto no centro e corre pelas linhas do círculo.",
+      "nome": "Bastião da Tormenta",
+      "texto": "Prenda os inimigos no círculo e crave uma estaca no centro. O golem ataca quem ficou preso e o tornado persegue quem tiver menos vida.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -34,11 +34,11 @@
       "id": "ult_coroa_de_descargas",
       "classe": "mago",
       "par": [
-        "lanca_de_gelo",
-        "afinidade_elemental"
+        "forja_de_auras",
+        "prisma_de_eco"
       ],
-      "nome": "Coroa de Descargas",
-      "texto": "Um halo de pé se acende nas suas costas e você vira o próprio elemento: três descargas varrem à sua frente, uma atrás da outra, e o halo ainda o protege.",
+      "nome": "Coroa dos Guardiões",
+      "texto": "Um halo protege você e dispara três vezes em leque. O golem guarda a mira e o prisma transforma suas próximas magias em ondas e escudo.",
       "circulo": {
         "plano": "vertical",
         "onde": "conjurador"
@@ -48,11 +48,11 @@
       "id": "ult_juizo_celeste",
       "classe": "mago",
       "par": [
-        "lanca_de_gelo",
-        "sobrecarga_arcana"
+        "forja_de_auras",
+        "moncao_arcana"
       ],
-      "nome": "Juízo Celeste",
-      "texto": "Um círculo se abre no céu sobre a mira e solta uma coluna de descarga que cai e se espalha pelo chão em ondas.",
+      "nome": "Dilúvio de Basalto",
+      "texto": "Uma coluna de luz atordoa os inimigos e se espalha em ondas. Um golem pulsa sob a chuva. Mude o elemento da chuva com acertos de magias comuns.",
       "circulo": {
         "plano": "chao",
         "onde": "alto"
@@ -62,11 +62,11 @@
       "id": "ult_nucleo_perfurado",
       "classe": "mago",
       "par": [
-        "lanca_de_gelo",
-        "orbe_instavel"
+        "forja_de_auras",
+        "elo_dos_astros"
       ],
-      "nome": "Núcleo Perfurado",
-      "texto": "Um portal de pé cria um orbe à sua frente; a descarga o atravessa e leva o orbe pela linha até o fim, onde ele estoura.",
+      "nome": "Sentinela Astral",
+      "texto": "Uma descarga arrasta um orbe explosivo em linha. O golem guarda a mira. Alterne alvos e elementos para fazer a estrela saltar e explodir.",
       "circulo": {
         "plano": "vertical",
         "onde": "frente"
@@ -76,11 +76,11 @@
       "id": "ult_constelacao_cativa",
       "classe": "mago",
       "par": [
-        "raio_em_cadeia",
-        "nova_glacial"
+        "lanca_errante",
+        "olho_do_ciclone"
       ],
-      "nome": "Constelação Cativa",
-      "texto": "O círculo cai sobre os inimigos e os segura; acima dele, estrelas giram e soltam mísseis em quem está dentro, em três chuvas.",
+      "nome": "Agulha do Furacão",
+      "texto": "Prenda os inimigos sob três chuvas de mísseis. Uma lança atravessa o grupo enquanto o tornado persegue o inimigo com menos vida.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -90,11 +90,11 @@
       "id": "ult_corpo_de_estrelas",
       "classe": "mago",
       "par": [
-        "raio_em_cadeia",
-        "afinidade_elemental"
+        "lanca_errante",
+        "prisma_de_eco"
       ],
-      "nome": "Corpo de Estrelas",
-      "texto": "Você se encarna em luz dentro de um halo de pé; dele saem mísseis para todos os inimigos em volta, em ondas, enquanto o halo o protege.",
+      "nome": "Estilhaços de Luz",
+      "texto": "Um halo protege você e dispara três ondas de mísseis. A lança parte na hora e o prisma transforma as próximas magias em ondas e escudo.",
       "circulo": {
         "plano": "vertical",
         "onde": "conjurador"
@@ -104,11 +104,11 @@
       "id": "ult_chuva_de_cometas",
       "classe": "mago",
       "par": [
-        "raio_em_cadeia",
-        "sobrecarga_arcana"
+        "lanca_errante",
+        "moncao_arcana"
       ],
-      "nome": "Chuva de Cometas",
-      "texto": "Um círculo se abre no céu e os mísseis, pesados como cometas, caem em ondas por toda a área.",
+      "nome": "Chuva de Relâmpagos",
+      "texto": "Cometas caem em três ondas e a lança salta entre os inimigos. A chuva continua na área e muda de elemento com acertos de magias comuns.",
       "circulo": {
         "plano": "chao",
         "onde": "alto"
@@ -118,11 +118,11 @@
       "id": "ult_orbita_instavel",
       "classe": "mago",
       "par": [
-        "raio_em_cadeia",
-        "orbe_instavel"
+        "lanca_errante",
+        "elo_dos_astros"
       ],
-      "nome": "Órbita Instável",
-      "texto": "O círculo põe três orbes em órbita sobre a mira; os mísseis os alimentam até que eles estouram, um depois do outro, e por fim o centro.",
+      "nome": "Órbita Perfurante",
+      "texto": "Três orbes puxam os inimigos e explodem. A lança atravessa o grupo. Alterne alvos e elementos para saltar com a estrela.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -132,11 +132,11 @@
       "id": "ult_dominio_elemental",
       "classe": "mago",
       "par": [
-        "nova_glacial",
-        "afinidade_elemental"
+        "olho_do_ciclone",
+        "prisma_de_eco"
       ],
-      "nome": "Domínio Elemental",
-      "texto": "O círculo se abre sob você e vira o seu elemento: os inimigos dentro esfriam e travam, os aliados ganham escudo e você fica imune mais um pouco.",
+      "nome": "Coração do Ciclone",
+      "texto": "Prenda os inimigos e proteja os aliados no círculo. O tornado caça o inimigo com menos vida. Converta suas próximas magias em ondas e escudo.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -146,11 +146,11 @@
       "id": "ult_selo_do_fim",
       "classe": "mago",
       "par": [
-        "nova_glacial",
-        "sobrecarga_arcana"
+        "olho_do_ciclone",
+        "moncao_arcana"
       ],
-      "nome": "Selo do Fim",
-      "texto": "Um círculo enorme se escreve sob os inimigos e os prende no lugar; quando ele se fecha, o céu inteiro cai no centro.",
+      "nome": "Tempestade Viva",
+      "texto": "Imobilize os inimigos sob uma tempestade. O tornado absorve a chuva e persegue quem tem menos vida. Acerte magias comuns na área para mudar o elemento da chuva.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -160,11 +160,11 @@
       "id": "ult_prisao_de_esferas",
       "classe": "mago",
       "par": [
-        "nova_glacial",
-        "orbe_instavel"
+        "olho_do_ciclone",
+        "elo_dos_astros"
       ],
-      "nome": "Prisão de Esferas",
-      "texto": "O círculo prende os inimigos e um orbe nasce no centro, puxando todos para ele antes de implodir.",
+      "nome": "Constelação Voraz",
+      "texto": "Um orbe reúne os inimigos e implode. O tornado persegue quem tem menos vida. Alterne alvos e elementos para fazer a estrela saltar e explodir.",
       "circulo": {
         "plano": "chao",
         "onde": "mira"
@@ -174,11 +174,11 @@
       "id": "ult_ascensao",
       "classe": "mago",
       "par": [
-        "afinidade_elemental",
-        "sobrecarga_arcana"
+        "prisma_de_eco",
+        "moncao_arcana"
       ],
-      "nome": "Ascensão",
-      "texto": "Você sobe no centro de um círculo e vira a tempestade: três pulsos de céu caem em volta de você, cada um mais largo.",
+      "nome": "Aurora de Vidro",
+      "texto": "Três pulsos se alargam ao seu redor. Use magias comuns para mudar a chuva e alimentar o prisma, que libera ondas e recompõe seu escudo.",
       "circulo": {
         "plano": "chao",
         "onde": "conjurador"
@@ -188,11 +188,11 @@
       "id": "ult_sol_interior",
       "classe": "mago",
       "par": [
-        "afinidade_elemental",
-        "orbe_instavel"
+        "prisma_de_eco",
+        "elo_dos_astros"
       ],
-      "nome": "Sol Interior",
-      "texto": "O halo se fecha nas suas costas e o seu corpo vira um orbe: ele puxa os inimigos em volta e explode, deixando você coberto pelo que sobrou dele.",
+      "nome": "Espelho das Estrelas",
+      "texto": "Atraia os inimigos e exploda em luz. Suas magias alimentam o prisma. Alterne alvos e elementos para fazer a estrela saltar e explodir.",
       "circulo": {
         "plano": "vertical",
         "onde": "conjurador"
@@ -202,11 +202,11 @@
       "id": "ult_singularidade",
       "classe": "mago",
       "par": [
-        "sobrecarga_arcana",
-        "orbe_instavel"
+        "moncao_arcana",
+        "elo_dos_astros"
       ],
-      "nome": "Singularidade",
-      "texto": "Do círculo no céu desce um orbe enorme; ele puxa todos para o centro e estoura com o peso de um Cataclismo.",
+      "nome": "Eclipse de Marés",
+      "texto": "Um orbe puxa os inimigos para o centro da chuva e explode. Alterne alvos e elementos para mudar a chuva e provocar explosões a cada salto da estrela.",
       "circulo": {
         "plano": "chao",
         "onde": "alto"
@@ -1186,7 +1186,7 @@
         "ultimate"
       ],
       "id": "ult_lanca_do_firmamento",
-      "nome": "Lança do Firmamento",
+      "nome": "Guarda do Firmamento",
       "papel": "dano",
       "visual": {
         "cor": "#7fd0ff",
@@ -1222,7 +1222,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Lança se espalha (+1 de raio) e deixa os atingidos definhando.",
+          "texto": "Artilharia: a Guarda do Firmamento se espalha (+1 de raio) e deixa os atingidos definhando.",
           "efeitos": [
             {
               "tipo": "definhando",
@@ -1237,7 +1237,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Lança ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Guarda do Firmamento ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -1251,7 +1251,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Lança pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Guarda do Firmamento pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -1267,7 +1267,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Lança cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Guarda do Firmamento cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -1279,7 +1279,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Lança salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Guarda do Firmamento salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -1310,7 +1310,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Lança do Firmamento (fagulhas)",
+      "nome": "Guarda do Firmamento (fagulhas)",
       "papel": "dano",
       "visual": {
         "cor": "#7fd0ff",
@@ -1352,7 +1352,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Lança do Firmamento (eco do portal)",
+      "nome": "Guarda do Firmamento (eco do portal)",
       "papel": "dano",
       "visual": {
         "cor": "#7fd0ff",
@@ -1404,7 +1404,7 @@
         "ultimate"
       ],
       "id": "ult_sentenca_runica",
-      "nome": "Sentença Rúnica",
+      "nome": "Bastião da Tormenta",
       "papel": "controle",
       "visual": {
         "cor": "#9fc8ff",
@@ -1440,7 +1440,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Sentença se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: o Bastião da Tormenta se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -1455,7 +1455,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Sentença ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: o Bastião da Tormenta ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -1469,7 +1469,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Sentença pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: o Bastião da Tormenta pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -1485,7 +1485,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Sentença cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: o Bastião da Tormenta cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -1497,7 +1497,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Sentença salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: o Bastião da Tormenta salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -1534,7 +1534,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Sentença Rúnica (estaca)",
+      "nome": "Bastião da Tormenta (estaca)",
       "papel": "dano",
       "visual": {
         "cor": "#9fc8ff",
@@ -1582,7 +1582,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Sentença Rúnica (raios do círculo)",
+      "nome": "Bastião da Tormenta (raios do círculo)",
       "papel": "dano",
       "visual": {
         "cor": "#9fc8ff",
@@ -1641,7 +1641,7 @@
         "ultimate"
       ],
       "id": "ult_coroa_de_descargas",
-      "nome": "Coroa de Descargas",
+      "nome": "Coroa dos Guardiões",
       "papel": "dano",
       "visual": {
         "cor": "#ffb070",
@@ -1678,7 +1678,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Coroa se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Coroa dos Guardiões se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -1693,7 +1693,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Coroa ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Coroa dos Guardiões ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -1707,7 +1707,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Coroa pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Coroa dos Guardiões pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -1723,7 +1723,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Coroa cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Coroa dos Guardiões cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -1735,7 +1735,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Coroa salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Coroa dos Guardiões salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -1766,7 +1766,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Coroa de Descargas (segunda descarga)",
+      "nome": "Coroa dos Guardiões (segunda descarga)",
       "papel": "dano",
       "visual": {
         "cor": "#ffb070",
@@ -1814,7 +1814,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Coroa de Descargas (terceira descarga)",
+      "nome": "Coroa dos Guardiões (terceira descarga)",
       "papel": "dano",
       "visual": {
         "cor": "#ffb070",
@@ -1868,7 +1868,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Coroa de Descargas (halo)",
+      "nome": "Coroa dos Guardiões (halo)",
       "visual": {
         "cor": "#ffb070",
         "impacto": "runas",
@@ -1909,7 +1909,7 @@
         "ultimate"
       ],
       "id": "ult_juizo_celeste",
-      "nome": "Juízo Celeste",
+      "nome": "Dilúvio de Basalto",
       "papel": "dano",
       "visual": {
         "cor": "#c4a0ff",
@@ -1945,7 +1945,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: o Juízo se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: o Dilúvio de Basalto se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -1960,7 +1960,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: o Juízo ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: o Dilúvio de Basalto ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -1974,7 +1974,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: o Juízo pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: o Dilúvio de Basalto pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -1990,7 +1990,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: o Juízo cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: o Dilúvio de Basalto cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -2002,7 +2002,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: o Juízo salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: o Dilúvio de Basalto salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -2039,7 +2039,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Juízo Celeste (ondas)",
+      "nome": "Dilúvio de Basalto (ondas)",
       "papel": "dano",
       "visual": {
         "cor": "#c4a0ff",
@@ -2096,7 +2096,7 @@
         "ultimate"
       ],
       "id": "ult_nucleo_perfurado",
-      "nome": "Núcleo Perfurado",
+      "nome": "Sentinela Astral",
       "papel": "dano",
       "visual": {
         "cor": "#ff9a5a",
@@ -2132,7 +2132,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: o Núcleo se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Sentinela Astral se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -2147,7 +2147,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: o Núcleo ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Sentinela Astral ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -2161,7 +2161,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: o Núcleo pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Sentinela Astral pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -2177,7 +2177,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: o Núcleo cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Sentinela Astral cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -2189,7 +2189,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: o Núcleo salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Sentinela Astral salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -2226,7 +2226,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Núcleo Perfurado (estouro)",
+      "nome": "Sentinela Astral (estouro)",
       "papel": "dano",
       "visual": {
         "cor": "#ff9a5a",
@@ -2268,7 +2268,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Núcleo Perfurado (estilhaços)",
+      "nome": "Sentinela Astral (estilhaços)",
       "papel": "dano",
       "visual": {
         "cor": "#ff9a5a",
@@ -2335,7 +2335,7 @@
         "ultimate"
       ],
       "id": "ult_constelacao_cativa",
-      "nome": "Constelação Cativa",
+      "nome": "Agulha do Furacão",
       "papel": "controle",
       "visual": {
         "cor": "#b0e0ff",
@@ -2371,7 +2371,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Constelação se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Agulha do Furacão se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -2386,7 +2386,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Constelação ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Agulha do Furacão ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -2400,7 +2400,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Constelação pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Agulha do Furacão pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -2416,7 +2416,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Constelação cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Agulha do Furacão cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -2428,7 +2428,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Constelação salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Agulha do Furacão salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -2459,7 +2459,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Constelação Cativa (primeira chuva)",
+      "nome": "Agulha do Furacão (primeira chuva)",
       "papel": "dano",
       "visual": {
         "cor": "#b0e0ff",
@@ -2501,7 +2501,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Constelação Cativa (segunda chuva)",
+      "nome": "Agulha do Furacão (segunda chuva)",
       "papel": "dano",
       "visual": {
         "cor": "#b0e0ff",
@@ -2549,7 +2549,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Constelação Cativa (terceira chuva)",
+      "nome": "Agulha do Furacão (terceira chuva)",
       "papel": "dano",
       "visual": {
         "cor": "#b0e0ff",
@@ -2610,7 +2610,7 @@
         "ultimate"
       ],
       "id": "ult_corpo_de_estrelas",
-      "nome": "Corpo de Estrelas",
+      "nome": "Estilhaços de Luz",
       "papel": "dano",
       "visual": {
         "cor": "#ffd27a",
@@ -2647,7 +2647,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: o Corpo de Estrelas se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a luz do prisma se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -2662,7 +2662,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: o Corpo de Estrelas ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a luz do prisma ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -2676,7 +2676,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: o Corpo de Estrelas pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a luz do prisma pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -2692,7 +2692,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: o Corpo de Estrelas cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a luz do prisma cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -2704,7 +2704,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: o Corpo de Estrelas salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a luz do prisma salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -2735,7 +2735,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Corpo de Estrelas (segunda onda)",
+      "nome": "Estilhaços de Luz (segunda onda)",
       "papel": "dano",
       "visual": {
         "cor": "#ffd27a",
@@ -2783,7 +2783,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Corpo de Estrelas (terceira onda)",
+      "nome": "Estilhaços de Luz (terceira onda)",
       "papel": "dano",
       "visual": {
         "cor": "#ffd27a",
@@ -2832,7 +2832,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Corpo de Estrelas (halo)",
+      "nome": "Estilhaços de Luz (halo)",
       "visual": {
         "cor": "#ffd27a",
         "impacto": "runas",
@@ -2874,7 +2874,7 @@
         "ultimate"
       ],
       "id": "ult_chuva_de_cometas",
-      "nome": "Chuva de Cometas",
+      "nome": "Chuva de Relâmpagos",
       "papel": "dano",
       "visual": {
         "cor": "#ff8a4a",
@@ -2910,7 +2910,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Chuva se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Chuva de Relâmpagos se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -2925,7 +2925,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Chuva ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Chuva de Relâmpagos ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -2939,7 +2939,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Chuva pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Chuva de Relâmpagos pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -2955,7 +2955,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Chuva cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Chuva de Relâmpagos cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -2967,7 +2967,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Chuva salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Chuva de Relâmpagos salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -2998,7 +2998,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Chuva de Cometas (segunda onda)",
+      "nome": "Chuva de Relâmpagos (segunda onda)",
       "papel": "dano",
       "visual": {
         "cor": "#ff8a4a",
@@ -3045,7 +3045,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Chuva de Cometas (terceira onda)",
+      "nome": "Chuva de Relâmpagos (terceira onda)",
       "papel": "dano",
       "visual": {
         "cor": "#ff8a4a",
@@ -3107,7 +3107,7 @@
         "ultimate"
       ],
       "id": "ult_orbita_instavel",
-      "nome": "Órbita Instável",
+      "nome": "Órbita Perfurante",
       "papel": "dano",
       "visual": {
         "cor": "#e07aff",
@@ -3143,7 +3143,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Órbita se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Órbita Perfurante se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -3158,7 +3158,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Órbita ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Órbita Perfurante ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -3172,7 +3172,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Órbita pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Órbita Perfurante pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -3188,7 +3188,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Órbita cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Órbita Perfurante cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -3200,7 +3200,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Órbita salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Órbita Perfurante salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -3231,7 +3231,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Órbita Instável (primeiro estouro)",
+      "nome": "Órbita Perfurante (primeiro estouro)",
       "papel": "dano",
       "visual": {
         "cor": "#e07aff",
@@ -3273,7 +3273,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Órbita Instável (segundo estouro)",
+      "nome": "Órbita Perfurante (segundo estouro)",
       "papel": "dano",
       "visual": {
         "cor": "#e07aff",
@@ -3325,7 +3325,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Órbita Instável (implosão)",
+      "nome": "Órbita Perfurante (implosão)",
       "papel": "dano",
       "visual": {
         "cor": "#e07aff",
@@ -3391,7 +3391,7 @@
         "ultimate"
       ],
       "id": "ult_dominio_elemental",
-      "nome": "Domínio Elemental",
+      "nome": "Coração do Ciclone",
       "papel": "controle",
       "visual": {
         "cor": "#8ff0d0",
@@ -3428,7 +3428,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: o Domínio se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: o Coração do Ciclone se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -3443,7 +3443,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: o Domínio ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: o Coração do Ciclone ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -3457,7 +3457,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: o Domínio pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: o Coração do Ciclone pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -3473,7 +3473,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: o Domínio cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: o Coração do Ciclone cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -3485,7 +3485,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: o Domínio salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: o Coração do Ciclone salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -3523,7 +3523,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Domínio Elemental (guarda)",
+      "nome": "Coração do Ciclone (guarda)",
       "visual": {
         "cor": "#8ff0d0",
         "impacto": "runas",
@@ -3569,7 +3569,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Domínio Elemental (fechar o domínio)",
+      "nome": "Coração do Ciclone (fechar o domínio)",
       "papel": "dano",
       "visual": {
         "cor": "#8ff0d0",
@@ -3617,7 +3617,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Domínio Elemental (corpo do domínio)",
+      "nome": "Coração do Ciclone (corpo do domínio)",
       "visual": {
         "cor": "#8ff0d0",
         "impacto": "runas",
@@ -3658,7 +3658,7 @@
         "ultimate"
       ],
       "id": "ult_selo_do_fim",
-      "nome": "Selo do Fim",
+      "nome": "Tempestade Viva",
       "papel": "dano",
       "visual": {
         "cor": "#b48cff",
@@ -3694,7 +3694,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: o Selo se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Tempestade Viva se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -3709,7 +3709,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: o Selo ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Tempestade Viva ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -3723,7 +3723,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: o Selo pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Tempestade Viva pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -3739,7 +3739,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: o Selo cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Tempestade Viva cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -3751,7 +3751,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: o Selo salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Tempestade Viva salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -3787,7 +3787,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Selo do Fim (queda)",
+      "nome": "Tempestade Viva (queda)",
       "papel": "dano",
       "visual": {
         "cor": "#b48cff",
@@ -3844,7 +3844,7 @@
         "ultimate"
       ],
       "id": "ult_prisao_de_esferas",
-      "nome": "Prisão de Esferas",
+      "nome": "Constelação Voraz",
       "papel": "controle",
       "visual": {
         "cor": "#a8b8ff",
@@ -3880,7 +3880,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Prisão se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Constelação Voraz se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -3895,7 +3895,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Prisão ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Constelação Voraz ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -3909,7 +3909,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Prisão pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Constelação Voraz pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -3925,7 +3925,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Prisão cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Constelação Voraz cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -3937,7 +3937,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Prisão salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Constelação Voraz salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -3973,7 +3973,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Prisão de Esferas (atração)",
+      "nome": "Constelação Voraz (atração)",
       "papel": "dano",
       "visual": {
         "cor": "#a8b8ff",
@@ -4020,7 +4020,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Prisão de Esferas (implosão)",
+      "nome": "Constelação Voraz (implosão)",
       "papel": "dano",
       "visual": {
         "cor": "#a8b8ff",
@@ -4081,7 +4081,7 @@
         "ultimate"
       ],
       "id": "ult_ascensao",
-      "nome": "Ascensão",
+      "nome": "Aurora de Vidro",
       "papel": "dano",
       "visual": {
         "cor": "#ffe08a",
@@ -4118,7 +4118,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Ascensão se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: a Aurora de Vidro se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -4133,7 +4133,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Ascensão ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: a Aurora de Vidro ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -4147,7 +4147,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Ascensão pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: a Aurora de Vidro pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -4163,7 +4163,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Ascensão cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: a Aurora de Vidro cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -4175,7 +4175,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Ascensão salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: a Aurora de Vidro salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -4206,7 +4206,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Ascensão (segundo anel)",
+      "nome": "Aurora de Vidro (segundo anel)",
       "papel": "dano",
       "visual": {
         "cor": "#ffe08a",
@@ -4253,7 +4253,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Ascensão (terceiro anel)",
+      "nome": "Aurora de Vidro (terceiro anel)",
       "papel": "dano",
       "visual": {
         "cor": "#ffe08a",
@@ -4306,7 +4306,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Ascensão (subida)",
+      "nome": "Aurora de Vidro (subida)",
       "visual": {
         "cor": "#ffe08a",
         "impacto": "runas",
@@ -4354,7 +4354,7 @@
         "ultimate"
       ],
       "id": "ult_sol_interior",
-      "nome": "Sol Interior",
+      "nome": "Espelho das Estrelas",
       "papel": "dano",
       "visual": {
         "cor": "#ffb347",
@@ -4391,7 +4391,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: o Sol se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: o Espelho das Estrelas se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -4406,7 +4406,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: o Sol ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: o Espelho das Estrelas ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -4420,7 +4420,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: o Sol pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: o Espelho das Estrelas pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -4436,7 +4436,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: o Sol cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: o Espelho das Estrelas cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -4448,7 +4448,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: o Sol salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: o Espelho das Estrelas salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -4484,7 +4484,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Sol Interior (estouro)",
+      "nome": "Espelho das Estrelas (estouro)",
       "papel": "dano",
       "visual": {
         "cor": "#ffb347",
@@ -4533,7 +4533,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Sol Interior (restos)",
+      "nome": "Espelho das Estrelas (restos)",
       "visual": {
         "cor": "#ffb347",
         "impacto": "runas",
@@ -4579,7 +4579,7 @@
         "ultimate"
       ],
       "id": "ult_singularidade",
-      "nome": "Singularidade",
+      "nome": "Eclipse de Marés",
       "papel": "dano",
       "visual": {
         "cor": "#9a6bff",
@@ -4615,7 +4615,7 @@
       "leituras": {
         "artilheiro": {
           "eixo": "area",
-          "texto": "Artilharia: a Singularidade se espalha (+1 de raio) e deixa os atingidos expostos.",
+          "texto": "Artilharia: o Eclipse de Marés se espalha (+1 de raio) e deixa os atingidos expostos.",
           "efeitos": [
             {
               "tipo": "exposto",
@@ -4630,7 +4630,7 @@
         },
         "ocultista": {
           "eixo": "eco",
-          "texto": "Ocultismo: a Singularidade ecoa; um instante depois, o golpe volta sobre os mesmos.",
+          "texto": "Ocultismo: o Eclipse de Marés ecoa; um instante depois, o golpe volta sobre os mesmos.",
           "efeitos": [
             {
               "tipo": "efeito_atrasado",
@@ -4644,7 +4644,7 @@
         },
         "encantador": {
           "eixo": "controle",
-          "texto": "Encanto: a Singularidade pesa sobre quem atinge (lentos e, no auge, presos).",
+          "texto": "Encanto: o Eclipse de Marés pesa sobre quem atinge (lentos e, no auge, presos).",
           "efeitos": [
             {
               "tipo": "resfriado",
@@ -4660,7 +4660,7 @@
         },
         "guardiao": {
           "eixo": "grupo",
-          "texto": "Guarda arcana: a Singularidade cobre os aliados em volta com um escudo.",
+          "texto": "Guarda arcana: o Eclipse de Marés cobre os aliados em volta com um escudo.",
           "efeitos": [
             {
               "tipo": "escudo",
@@ -4672,7 +4672,7 @@
         },
         "lamina_runica": {
           "eixo": "alvos",
-          "texto": "Lâmina rúnica: a Singularidade salta para mais dois inimigos fora do alcance.",
+          "texto": "Lâmina rúnica: o Eclipse de Marés salta para mais dois inimigos fora do alcance.",
           "efeitos": [],
           "ajustes": {
             "saltos": 2,
@@ -4713,7 +4713,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Singularidade (gravidade)",
+      "nome": "Eclipse de Marés (gravidade)",
       "papel": "dano",
       "visual": {
         "cor": "#9a6bff",
@@ -4760,7 +4760,7 @@
       "tags": [
         "ultimate"
       ],
-      "nome": "Singularidade (estouro)",
+      "nome": "Eclipse de Marés (estouro)",
       "papel": "dano",
       "visual": {
         "cor": "#9a6bff",

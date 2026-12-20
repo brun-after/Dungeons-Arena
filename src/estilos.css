@@ -4456,3 +4456,21 @@ button.chip-estilo { pointer-events: auto; cursor: pointer; border: 1px solid #b
 .movimento-classe[data-retorta='Detonar'] { --cor-movimento:#ff9b61 !important; box-shadow:0 0 9px #ef733c; }
 .movimento-classe[data-retorta='Detonar'] .resta { display:block; color:#fff4cc; }
 .botao-habilidade[data-modo='hab_telecinese_puxao'], .botao-habilidade[data-modo='hab_onda_de_repulsao'] { box-shadow:0 0 7px #56d2e9; }
+
+/* A segunda ativação e a escolha dos alvos usam o mesmo botão no toque e no desktop. */
+.barra-habilidades .botao-habilidade[data-guia] { overflow: visible; }
+.barra-habilidades .botao-habilidade[data-guia]::after {
+  content: attr(data-guia);
+  position: absolute;
+  z-index: 4;
+  inset: auto auto calc(100% + 4px) 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 2px 5px;
+  border: 1px solid var(--cor-elemento, #93e5ed);
+  border-radius: 5px;
+  background: #0a1529f2;
+  color: #f6fcff;
+  font: bold 11px/1.25 system-ui, sans-serif;
+  pointer-events: none;
+}

@@ -39,7 +39,8 @@ describe('runas nas skills de classe (D-151)', () => {
     expect(runaDoAtor(ctx, g, 'lamina_em_brasa', 0)?.runa).toBe('fogo');
     expect(runaDoAtor(ctx, jogador('aventureiro'), 'forma_falcao', 0)?.runa).toBe('terra');
     expect(runaDoAtor(ctx, jogador('arqueiro'), 'flecha_perfurante', 0)?.runa).toBe('raio');
-    expect(runaDoAtor(ctx, jogador('mago'), 'lanca_de_gelo', 0)?.runa).toBe('gelo');
+    expect(runaDoAtor(ctx, jogador('mago'), 'forja_de_auras', 0)?.runa).toBe('gelo');
+    expect(runaDoAtor(ctx, jogador('mago'), 'lanca_de_gelo', 0)).toBeNull();
   });
 
   it('a fração elemental vai de 20% a 60% pela faixa do vínculo', () => {

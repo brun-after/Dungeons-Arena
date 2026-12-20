@@ -52,8 +52,8 @@ describe('leituras fiéis à mecânica (D-161)', () => {
   // Marco 60 (D-215): mais as 35 dos 7 círculos do Alquimista.
   // Marco 59 (D-214): e as 5 de cada uma das ultimates por par. Marco 61 (D-223): o Druida tem 7 formas no lugar das 8
   // skills do Aventureiro e uma ultimate só (a Forma Primordial) no lugar das 21 por par.
-  it('são as 190 leituras das 38 skills de classe e as das 82 ultimates', () => {
-    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength(190);
+  it('preserva as leituras das seis antigas do Mago, além das 38 de classe e 82 ultimates', () => {
+    expect(casos.filter(([id]) => !id.startsWith('ult_'))).toHaveLength((38 + 6) * 5);
     expect(casos.filter(([id]) => id.startsWith('ult_'))).toHaveLength(82 * 5);
   });
 

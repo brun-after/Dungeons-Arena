@@ -1,15 +1,13 @@
 // Capítulo I. O acabamento usa o atlas existente e não constitui mais um eixo.
 // Cada linha declara origem, trajetória, cadência, marca, permanência, sentido, corpo, textura e acabamento do palco.
-import { arte, type Arte } from './arte';
+import { arte } from './arte';
+import { FORMAS_MAGO } from './mago';
 import { FORMAS_TELECINESE } from './telecinese';
 import type { Forma } from './formas';
-function receita(origem: Forma['origem'], trajetoria: Forma['trajetoria'], cadencia: Forma['cadencia'],
-  marca: Forma['marca'], permanencia: Forma['permanencia'], sentido: Forma['sentido'],
-  corpo: Forma['corpo'], textura: Forma['textura'], visual: Arte, contrair = false): Forma {
-  return { origem, trajetoria, cadencia, marca, permanencia, sentido, corpo, textura, visual, ...(contrair ? { contrair } : {}) };
-}
+import { receita } from './receita';
 export const RECEITAS: Readonly<Partial<Record<string, Forma>>> = {
   ...FORMAS_TELECINESE,
+  ...FORMAS_MAGO,
   // Primária de classe
   forma_lobo: receita('mao', 'parabola', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'garra', arte('bicho', 'sangue', 'verde', 'salto')),
   forma_urso: receita('chao', 'radial', 'golpe', 'nenhuma', 'revestimento', 'ida', 'medio', 'rocha', arte('onda', 'terra', 'verde')),

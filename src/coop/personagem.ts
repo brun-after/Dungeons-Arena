@@ -23,6 +23,7 @@ import { ticksDe } from '../core/tempo';
 import { jogadorDoSave, type RegistroProgresso } from '../save/esquema';
 import { vontadeNoLugarDaForca } from '../save/migracao-39';
 import { semSkillsDoLegado } from '../save/migracao-40';
+import { prepararBolsaMago, SUCESSORAS } from '../save/migracao-mago';
 import { prepararBolsaDruida } from '../save/migracao-61';
 import { unificarBolsa } from '../save/magias-unificadas';
 import { conferirExtras, reancorarVinculoUso } from './conferir-extras';
@@ -112,6 +113,9 @@ function conferirHabilidades(b: Objeto, bolsa: Bolsa, nivel: number, ctx: Contex
     const c = conferirConhecida(v, nivel, ctx);
     // Marco 24 (D-094): skill exclusiva de outra classe não entra.
     if (!c || vistas.has(c.id) || (ehDeAlgumaClasse(ctx, c.id) && !ehDaClasse(ctx, bolsa, c.id))) continue;
+    if (bolsa.classeId === 'mago' && SUCESSORAS.has(c.id) && ehObjeto(v) && inteiro(v.rankHerdado)) {
+      c.rankHerdado = limitar(inteiro(v.rankHerdado) ?? 1, 1, c.rank);
+    }
     vistas.add(c.id);
     conhecidas.push(c);
   }
@@ -120,12 +124,12 @@ function conferirHabilidades(b: Objeto, bolsa: Bolsa, nivel: number, ctx: Contex
   // Cada rank acima do 1 de uma geral custou um ponto; o 1 pode ter vindo de livro (antes do marco 24) ou da classe.
   // Marco 24 (D-094): as skills de classe sobem com o nível e não entram na conta.
   const orcamento = (nivel - 1) * ctx.balance.habilidades.pontosPorNivel + (bolsa.pontosPorItens ?? 0) + (bolsa.ranksPorItens ?? 0);
-  let excesso = conhecidas.reduce((s, c) => s + (ehDaClasse(ctx, bolsa, c.id) ? 0 : c.rank - 1), 0) + bolsa.pontosHabilidade - orcamento;
+  let excesso = conhecidas.reduce((s, c) => s + (ehDaClasse(ctx, bolsa, c.id) ? 0 : c.rank - (c.rankHerdado ?? 1)), 0) + bolsa.pontosHabilidade - orcamento;
   const livres = Math.min(Math.max(0, excesso), bolsa.pontosHabilidade);
   bolsa.pontosHabilidade -= livres;
   excesso -= livres;
   for (let guarda = 0; excesso > 0 && guarda < 10_000; guarda++) {
-    const maior = conhecidas.reduce<HabilidadeConhecida | null>((m, c) => (c.rank > 1 && !ehDaClasse(ctx, bolsa, c.id) && (!m || c.rank > m.rank) ? c : m), null);
+    const maior = conhecidas.reduce<HabilidadeConhecida | null>((m, c) => (c.rank > (c.rankHerdado ?? 1) && !ehDaClasse(ctx, bolsa, c.id) && (!m || c.rank > m.rank) ? c : m), null);
     if (!maior) break;
     maior.rank--;
     maior.caminhos = maior.caminhos.slice(0, ctx.balance.habilidades.ranksEvolucao.filter((r) => r <= maior.rank).length);
@@ -179,7 +183,7 @@ function conferirItens(b: Objeto, bolsa: Bolsa, nivel: number, ctx: ContextoSimu
 export function conferirPersonagem(pedido: unknown, ctx: ContextoSimulacao, id: string, jogadorId: string, tickDestino = 0): PersonagemConferido | null {
   if (!ehObjeto(pedido) || !ehObjeto(pedido.bolsa)) return null;
   // Marco 40 (D-158): a ficha antiga (Mundo, grupo, certificado) troca as gerais antigas pelas skills de núcleo.
-  const atual = prepararBolsaDruida(pedido.bolsa, ctx);
+  const atual = prepararBolsaMago(prepararBolsaDruida(pedido.bolsa, ctx), ctx, limitar(inteiro(pedido.nivel) ?? 1, 1, ctx.balance.xp.nivelMax));
   const b = unificarBolsa(semSkillsDoLegado(atual, ctx.conteudo.legadoDeSkills, ctx.conteudo.skillsQueSairam), ctx);
   const classe = typeof b.classeId === 'string' ? ctx.conteudo.classes.get(b.classeId) : undefined;
   if (!classe) return null;

@@ -1,3 +1,4 @@
+import { Encantos3d } from './encantos3d';
 import { Destrocos3d } from './destrocos3d';
 import { Retorta3d, type MiraAlquimica } from '../vfx/ultimates/retorta3d';
 import { espacoDo } from '../vfx/grimorio/espaco';
@@ -108,6 +109,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
   palco.renderer.info.autoReset = false;
   /** O chão em unidades no ponto (células; o centro da célula é o inteiro + 0,5): o relevo da projeção 2D. */
   const altura = (x: number, y: number): number => o.projecao().alturaDoChao((x + 0.5) * CELULA_PX, (y + 0.5) * CELULA_PX) / (CELULA_PX * COS_ELEVACAO);
+  const encantos = new Encantos3d(palco.cena, altura);
   const destrocos = new Destrocos3d(palco.cena, altura);
   const retorta = new Retorta3d(palco.cena, altura);
   const acampamentos = new Acampamentos3d(palco.cena, altura);
@@ -183,6 +185,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
         palco.renderer.setClearColor(corDoFundo.setHex(0x14121a).lerp(PRETO, fundo * 0.75), 1);
       }
       chaos.quadro(areasDoChao(q.estado.camposTaticos ?? [], q.estado.tick, q.estado.solos ?? [], o.materiaDoSolo), q.agoraMs, q.escuro.nivel);
+      encantos.quadro(q.estado, vista);
       destrocos.finalizar();
       retorta.quadro(q.estado, q.agoraMs, vista, q.jogador, q.miraAlquimica);
       vivos.antesDoQuadro();
@@ -202,6 +205,7 @@ export function criarCenaJogo3d(o: OpcoesCenaJogo3d): CenaJogo3d {
       return { chamadas: info.render.calls, triangulos: info.render.triangles, ...r, vivos: vivos.contagem(), placas: placas.contagem(), chaos: chaos.contagem() };
     },
     destruir: () => {
+      encantos.destruir();
       destrocos.destruir();
       retorta.destruir();
       acampamentos.destruir();

@@ -17,6 +17,7 @@ export interface EntidadeAlterada {
 }
 
 export interface PatchDeEstado {
+  encantos?: import('../combat/mago').Encanto[] | null;
   telecineses?: import('../combat/telecinese').Telecinese[] | null;
   flechasCravadas?: NonNullable<EstadoJogo['flechasCravadas']> | null;
   bombas?: NonNullable<EstadoJogo['bombas']> | null;
@@ -88,6 +89,7 @@ export class GeradorDePatches {
   private respawns = '';
   private rastros = '';
   private atrasados = '';
+  private encantos = '';
   private telecineses = '';
   private flechasCravadas = '';
   private bombas = '';
@@ -132,6 +134,7 @@ export class GeradorDePatches {
       const texto = JSON.stringify(valor);
       return [texto === anterior ? null : valor, texto];
     };
+    const textoEncantos = JSON.stringify(publico.encantos ?? null);
     const textoTelecineses = JSON.stringify(publico.telecineses ?? null);
     const textoFlechasCravadas = JSON.stringify(publico.flechasCravadas ?? null);
     const textoBombas = JSON.stringify(publico.bombas ?? null);
@@ -139,6 +142,7 @@ export class GeradorDePatches {
     const textoUltimatesAlquimicas = JSON.stringify(publico.ultimatesAlquimicas ?? null);
     const textoCargasEmprestadas = JSON.stringify(publico.cargasEmprestadas ?? null);
     const textoCampos = JSON.stringify(publico.camposTaticos ?? null);
+    const encantos = textoEncantos === this.encantos ? undefined : publico.encantos ?? null;
     const telecineses = textoTelecineses === this.telecineses ? undefined : publico.telecineses ?? null;
     const flechasCravadas = textoFlechasCravadas === this.flechasCravadas ? undefined : publico.flechasCravadas ?? null;
     const bombas = textoBombas === this.bombas ? undefined : publico.bombas ?? null;
@@ -167,6 +171,7 @@ export class GeradorDePatches {
       Object.keys(recargasAlteradas).length > 0 || recargasRemovidas.length > 0 ? { alteradas: recargasAlteradas, removidas: recargasRemovidas } : null;
 
     const patch: PatchDeEstado = {
+      ...(encantos !== undefined ? { encantos } : {}),
       ...(telecineses !== undefined ? { telecineses } : {}),
       ...(flechasCravadas !== undefined ? { flechasCravadas } : {}),
       ...(bombas !== undefined ? { bombas } : {}),
@@ -191,6 +196,7 @@ export class GeradorDePatches {
       atrasados,
       recargas,
     };
+    this.encantos = textoEncantos;
     this.telecineses = textoTelecineses;
     this.flechasCravadas = textoFlechasCravadas;
     this.bombas = textoBombas;
@@ -235,6 +241,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
   }
   const resultado: EstadoJogo = {
     ...base,
+    ...(patch.encantos ? { encantos: patch.encantos } : {}),
     ...(patch.telecineses ? { telecineses: patch.telecineses } : {}),
     ...(patch.flechasCravadas ? { flechasCravadas: patch.flechasCravadas } : {}),
     ...(patch.bombas ? { bombas: patch.bombas } : {}),
@@ -258,6 +265,7 @@ export function aplicarPatch(base: EstadoJogo, patch: PatchDeEstado): EstadoJogo
     atrasados: patch.atrasados ?? base.atrasados,
     recargas,
   };
+  if (patch.encantos === null) delete resultado.encantos;
   if (patch.telecineses === null) delete resultado.telecineses;
   if (patch.flechasCravadas === null) delete resultado.flechasCravadas;
   if (patch.bombas === null) delete resultado.bombas;

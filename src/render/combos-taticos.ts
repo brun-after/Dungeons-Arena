@@ -1,3 +1,4 @@
+import { desenharEncantos } from './encantos';
 import type { Destrocos3d } from './cena3d/destrocos3d';
 import type { SistemaParticulas } from './particulas';
 import type { NomePreset } from './presets-particula';
@@ -45,6 +46,7 @@ export class CamadaCombosTaticos {
   desenhar(estado: EstadoJogo, agora: number, alpha = 0, cena3d?: Destrocos3d): void {
     const g = this.g.clear();
     const projetar = (x: number, y: number) => { const p = centroDaCelula(x, y); return this.projecao().projetar(p.x, p.y); };
+    desenharEncantos(g, estado, projetar, !!cena3d, this.reduzido(), this.emCamera);
     this.fragmentos.comecar();
     for (const t of estado.telecineses ?? []) desenharTelecinese(this.fragmentos, t, estado.tick + alpha, projetar, this.reduzido(), this.emCamera, cena3d);
     this.fragmentos.terminar();

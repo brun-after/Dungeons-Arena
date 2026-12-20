@@ -123,6 +123,7 @@ export function descreverHabilidade(h: Habilidade, o: OpcoesDescricao = {}): str
     if (o.rankMax !== undefined) linhas.push(t('desc.rank', { rank: h.rank, max: o.rankMax }));
     return linhas;
   }
+  if (["forja_de_auras","lanca_errante","olho_do_ciclone","prisma_de_eco","moncao_arcana","elo_dos_astros"].includes(h.id)) linhas.push(t((`narrativa.skill.${h.id}`) as ChaveTexto));
   const tele = TELECINESE.get(h.id);
   if (tele) linhas.push('Telecinese · ' + tele.descricao, `Com ao menos uma peça a até ${RAIO_DESTROCOS} células, o vórtice aguarda um inimigo por até 2 s. Sem alvo, as peças caem e podem ser reutilizadas.`);
   const tatica = TATICAS.get(h.id);

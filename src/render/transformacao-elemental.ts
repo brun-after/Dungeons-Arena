@@ -30,7 +30,8 @@ export interface TransformacaoVisual {
 
 /** A transformação de `e` agora, ou null (não é Mago encarnado). */
 export function transformacaoDe(ctx: Pick<ContextoSimulacao, 'balance' | 'conteudo'>, e: Entidade, tick: number): TransformacaoVisual | null {
-  if (e.morto) return null;
+  // A encarnação ainda concede seus bônus depois da descarga, mas não veste o corpo a 0%.
+  if (e.morto || sobrecargaDe(e) <= 0) return null;
   const els = elementosDaTransformacao(ctx, e, tick).filter(encarnavel);
   const a = els[0];
   if (!a) return null;

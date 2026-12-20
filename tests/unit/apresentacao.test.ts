@@ -178,7 +178,8 @@ describe('efeitos visuais como dado (D-055)', () => {
     // Cuspe de gosma e Ninhada viscosa.
     // Dez técnicas de Telecinese com livros e ícones próprios.
     expect([...CONTEUDO.habilidades.values()].filter(h => h.tags.includes('telecinese'))).toHaveLength(10);
-    expect(CONTEUDO.habilidades.size).toBe(623);
+    // As seis antigas do Mago continuam no catálogo como magias comuns.
+    expect(CONTEUDO.habilidades.size).toBe(629);
     for (const h of CONTEUDO.habilidades.values()) {
       if (h.passiva) continue;
       expect(h.visual).not.toBeNull();

@@ -1,3 +1,5 @@
+import { lancaDoMago } from '../combat/mago';
+import { alvoDaLanca, botaoDoMago } from './mago';
 import { botaoDaFlecha } from './flechas';
 import { criarPainelRetorta } from './painel-retorta';
 import { painelTecnicas } from './tecnicas';
@@ -341,6 +343,10 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       const oc = celulaOcupada(e);
       return oc.x === c.x && oc.y === c.y && !!local && podeFerir(local, e, ctx.modo) && !e.morto;
     });
+    if (local && lancaDoMago(o.estado(), local)?.manual) {
+      emitir({ t: 'usarHabilidade', id: 'lanca_errante', alvo: alvoDaLanca(o.estado(), ctx, local, camera, ponto) ?? hostil?.id ?? c });
+      return false;
+    }
     if (miraPocao.tocar(hostil?.id)) return false;
     if (movToque.tocar(c) || golpeQuebravel.tocar(c, performance.now()) || cliqueObjeto.tocar(c, performance.now())) return false; // D-203: a loja clicada abre
     golpeQuebravel.esquecer();
@@ -653,12 +659,12 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
         const custo = custoDaHabilidade(ctx, j, h);
         return {
           recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
-          semMana: j.mana < custo.custoMana,
-          mana: custo.custoMana, economia: custo.desconto, maximo: custo.maximo,
+          semMana: j.mana < custo.custoMana, mana: custo.custoMana, economia: custo.desconto, maximo: custo.maximo,
           ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
           ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
           ...formaDaSkill(ctx, j, h, estado.tick),
           ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
+          ...botaoDoMago(estado, j, h),
         };
       });
     }

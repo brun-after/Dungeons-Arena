@@ -16,10 +16,11 @@ import { novoId, type EstadoJogo } from '../core/estado';
 import type { EventoSimulacao } from '../core/eventos-simulacao';
 import { ticksDe } from '../core/tempo';
 import { vivo, type Entidade } from '../entities/entidade';
+import { vizinhosDe } from '../entities/vizinhanca';
 import { podeFerir } from '../modos/relacao';
 import { aplicarEfeito } from './efeitos';
 import { ehElemento, type Elemento } from './elementos';
-import { elementoDaMagia, elementosDaDupla, encarnacaoDe } from './encarnacao';
+import { ehMago, elementoDaMagia, elementosDaDupla, encarnacaoDe } from './encarnacao';
 import { fonteDaHabilidade } from './acao';
 import { agendarFase } from './fases';
 import { aplicarImpacto } from './golpe';
@@ -149,6 +150,14 @@ export function descargaEntrePersonagens(ctx: Pick<ContextoSimulacao, 'balance'>
   return personagem(atacante) && personagem(alvo) && hab.id.startsWith('descarga_') ? regras(ctx).descargaPvpPct / 100 : 1;
 }
 
+/** A onda imediata e o impacto agendado usam a mesma família de descargas.
+ * A vida vem do HP retirado pelo golpe, inclusive depois de zerar a carga. */
+export function curarPelaDescarga(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, alvo: Entidade, h: Habilidade, efetivo: number, saida: EventoSimulacao[]): void {
+  if (efetivo <= 0 || mago === alvo || !ehMago(mago) || !h.elemento || h.id !== descargaDe(h.elemento) || !podeFerir(mago, alvo, ctx.modo)) return;
+  const valor = Math.round(efetivo * regras(ctx).descargaCuraPct / 100);
+  if (valor > 0 && vivo(mago) && mago.hp < mago.hpMax) aplicarEfeito(estado, ctx, mago, construirEfeito('cura', { valor }), mago, null, saida);
+}
+
 /** O valor de um toque: cresce com o nível e com o estágio. */
 export function valorDoToque(ctx: Pick<ContextoSimulacao, 'balance'>, mago: Entidade): number {
   const r = regras(ctx);
@@ -173,8 +182,13 @@ function tocar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, saida
   const origem = { id: mago.id, x: mago.x, y: mago.y };
   const valor = valorDoToque(ctx, mago);
   let causado = 0;
-  for (const e of estado.entidades) {
+  for (const e of vizinhosDe(estado, centro.x, centro.y, r.toqueRaio)) {
     if (!vivo(e) || e === mago || !podeFerir(mago, e, ctx.modo) || chebyshev(centro, celulaOcupada(e)) > r.toqueRaio) continue;
+    // O primeiro contato pode durar menos que um segundo. O intervalo é por vítima.
+    const vistos = mago.sintoniaVistos ??= {};
+    const chave = 'contato:' + e.id;
+    if (estado.tick - (vistos[chave] ?? -Infinity) < ticksDe(r.toqueIntervaloMs)) continue;
+    vistos[chave] = estado.tick;
     const antes = e.hp;
     aplicarEfeito(estado, ctx, e, construirEfeito('dano_direto', { valor }), origem, null, saida);
     causado += Math.max(0, antes - e.hp);
@@ -191,13 +205,12 @@ function tocar(estado: EstadoJogo, ctx: ContextoSimulacao, mago: Entidade, saida
 /** Por tick: o toque de cada Mago encarnado e a descarga instável de quem segurou a sobrecarga cheia demais. */
 export function processarSobrecarga(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   const r = regras(ctx);
-  const toque = estado.tick % Math.max(1, ticksDe(r.toqueIntervaloMs)) === 0;
   for (const mago of estado.entidades) {
     if (!vivo(mago) || !encarnacaoDe(mago)) continue;
     const cheia = mago.sobrecargaCheiaTick;
     if (cheia !== undefined && cheia !== null && sobrecargaDe(mago) >= 100 && estado.tick - cheia >= ticksDe(r.instavelMs)) {
       descarregar(estado, ctx, mago, celulaOcupada(mago), true, saida);
     }
-    if (toque && estagioDaSobrecarga(ctx, mago) >= r.toqueEstagioMin) tocar(estado, ctx, mago, saida);
+    if (estagioDaSobrecarga(ctx, mago) >= r.toqueEstagioMin) tocar(estado, ctx, mago, saida);
   }
 }

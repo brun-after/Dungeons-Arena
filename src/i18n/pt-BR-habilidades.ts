@@ -211,7 +211,7 @@ export const textosHabilidades = {
   'classe.aventureiro.estilo': 'Estilo: troca de corpo no meio da luta. Cada forma entra golpeando, a quimera junta dois animais e as garras curam quem bate.',
   'classe.guerreiro.descricao': 'Os Juramentados do Ferro selam os votos no próprio sangue, e cada golpe que acerta devolve parte do que custou. Cercado, o Juramentado não recua: endurece. A fúria que junta a cada pancada transborda em cura quando a barra enche.',
   'classe.guerreiro.estilo': 'Estilo: linha de frente. Técnicas de sangue pagas com vida, uma aura que fere quem está em volta e fúria que dobra as curas.',
-  'classe.mago.descricao': 'Para o Mago, o elemento não é ferramenta: é pele. Quem conjura fogo, gelo ou raio veste esse elemento por um tempo, e o mundo responde à altura. O poder vem fácil no começo; dominá-lo de novo leva uma vida.',
+  'classe.mago.descricao': 'Encante o terreno e alterne os elementos das magias comuns. Erga golens, guie a lança ou alimente um tornado com a sua chuva. Cada dupla de magias de classe libera uma ultimate própria.',
   'classe.mago.estilo': 'Estilo: magias de área à distância. Trocar de elemento muda a encarnação; repetir o Dardo Arcano no mesmo alvo concentra poder.',
   'classe.arqueiro.descricao': 'Os Vigias da Fronteira aprenderam que o arco obedece ao silêncio. Um fôlego sem ferida enche a mira, e a flecha que nasce dele não erra nem para no primeiro corpo. O ruído de uma ferida desfaz tudo.',
   'classe.arqueiro.estilo': 'Estilo: movimento e posição. Sem a Mira firme cheia, o arco alcança menos: atira andando, salta para trás e reposiciona; as skills de fora da classe enchem a Mira mais rápido; veneno e chuvas de flechas desfazem grupos.',

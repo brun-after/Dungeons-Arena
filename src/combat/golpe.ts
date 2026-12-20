@@ -1,3 +1,4 @@
+import { acertoDoMago } from './mago';
 import { aoAcertarComManopla } from './emprestimos';
 import { reagirAoAcerto } from './alquimista/corpo';
 import { CIRCULO_RUNICO, ecoRunico, POTENCIA_RUNICA, PULSOS_RUNICOS } from './circulo-runico';
@@ -18,7 +19,7 @@ import { comboDoImpacto, confirmarImpactoTatico } from './sequencias';
 import { defenderGolpe, fluxoRestaurador } from './tatica';
 import { comCombo } from './combos';
 import { reagirAoGolpe } from './encarnacao';
-import { descargaEntrePersonagens } from './sobrecarga';
+import { curarPelaDescarga, descargaEntrePersonagens } from './sobrecarga';
 import { acumularFuria, multiplicadorFuria } from './furia';
 import { ticksDe } from '../core/tempo';
 // Aplicação de um impacto num alvo (§2.7, passo 10): dano com HP mínimo 0, cura limitada ao
@@ -79,6 +80,7 @@ export interface Impacto {
   /** Ordem do alvo num impacto em área. */
   indice: number;
   secundario?: boolean;
+  deEncanto?: boolean;
   /** Célula mirada (teleporte e avanço usam). */
   mira?: { x: number; y: number };
   /** Bônus do ataque básico (`ab_dano`), somado à rolagem. */
@@ -271,6 +273,7 @@ export function aplicarImpacto(
       dano = defenderTecnica({ estado, ctx, e: alvo, acaoId: impacto.acaoId, saida }, atacante, dano, absorvidoEscudo, defesa.fator < 1);
     }
     const efetivo = retirarVida(alvo, dano);
+    if (atacante && hab.id.startsWith('descarga_')) curarPelaDescarga(estado, ctx, atacante, alvo, hab, efetivo, saida);
     if (atacante && (antesDoEscudo > 0 || defesa.esquivou)) {
       defenderEstilo(estado, ctx, alvo, atacante, impacto.acaoId, defesa.esquivou || defesa.fator < 1, antesDoEscudo > 0, saida);
     }
@@ -347,6 +350,9 @@ export function aplicarImpacto(
     aplicarEfeito(estado, ctx, alvo, marca, { ...origem, marcaRunica: { chave: hab.chave, saldo: saldoRunico } }, null, saida);
   }
   if (falha || imune || absorveu || repetida) return;
+  if (conjurador && !impacto.deEncanto && conjurador !== alvo && (hab.elemento || hab.elementosFusao || hab.runa)) {
+    acertoDoMago(estado, ctx, conjurador, alvo, hab, impacto.acaoId, fonte);
+  }
   if (parcelada && hab.formulaDano !== null) {
     const ids = alvo.parcelasRecebidas ??= [];
     if (ids.length >= 24) ids.shift();

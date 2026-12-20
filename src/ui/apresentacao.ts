@@ -281,7 +281,7 @@ export function montarApresentacao(o: OpcoesApresentacao): Apresentacao {
       return { raio, cor: corDaAura(brilho), forca: Math.min(4, Math.max(1, Math.floor(brilho / 25))) };
     },
     orbesDe: (e) => {
-      const n = e.encarnacao ? marcoAMostra(ctx, e, 'orbes') : 0;
+      const n = e.encarnacao && e.sobrecarga ? marcoAMostra(ctx, e, 'orbes') : 0;
       return n > 0 ? { n, cor: corDoElemento(e.encarnacao) ?? 0xffffff } : null;
     },
   });
