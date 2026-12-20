@@ -202,6 +202,8 @@ export class SalaArena {
       fechar: () => {
         if (!sessao) return;
         sessao.conectada = false;
+        const corpo = buscarEntidade(this.estado, sessao.entidadeId);
+        if (corpo) corpo.desconectada = true;
         sessao.desconectadaEmTick = this.estado.tick;
         // Personagem desconectado fica parado e vulnerável (§2.13).
         this.agendar(sessao, { t: 'mover', dir: 'parado' }, this.estado.tick);
@@ -219,6 +221,8 @@ export class SalaArena {
       retomar: () => {
         if (!sessao || !this.sessoes.has(sessao.sessaoId)) return;
         sessao.conectada = true;
+        const corpo = buscarEntidade(this.estado, sessao.entidadeId);
+        if (corpo) corpo.desconectada = false;
         sessao.desconectadaEmTick = 0;
         sessao.precisaCompleto = true;
       },

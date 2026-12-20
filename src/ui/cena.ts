@@ -10,7 +10,7 @@ import { agruparParty, enquadrarGrupoParty } from '../render/party-visao';
 // (simulação local ou cliente de rede) e para onde vão os comandos.
 // Marco 12 (14/10/2026): áudio, efeitos, luz, minimapa, prompt, pausa e configurações (ui/apresentacao.ts).
 // Marco 13 (14/10/2026): visão de cima ou isométrica (ui/visao.ts).
-import { chaveRecarga, proximoHostil, recargaRestante } from '../combat/acao';
+import { chaveRecarga, custoDaHabilidade, proximoHostil, recargaRestante } from '../combat/acao';
 import { celulaOcupada } from '../combat/geometria';
 import type { Habilidade } from '../combat/habilidades';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
@@ -648,12 +648,18 @@ export async function montarCena(o: OpcoesCena): Promise<Cena | null> {
       posicaoVisual = q.posicao(j);
       camera.atualizar(dtS, q.focoDaCamera ?? posicaoVisual, velocidade(j.atributos.destreza, ctx.balance.movimento.velocidadeBaseMs, false, ctx.balance.movimento.velocidadeMaxMult), q.focoDaCamera ? null : j.escalada);
       sincronizarBarra(j);
-      barra.atualizar((h) => ({
-        recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
-        semMana: j.mana < h.custoRecurso,
-        // 07/11/2026 (D-136): as cargas prontas (o Dardo funesto); o Dízimo que erguia um morto virou a Lanças da escuridão.
-        ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }), ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)), ...formaDaSkill(ctx, j, h, estado.tick), ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
-      }));
+      barra.atualizar((h) => {
+        const custo = custoDaHabilidade(ctx, j, h);
+        return {
+          recarga: h.recargaMs > 0 ? recargaRestante(estado, j.id, h.id) / ticksDe(h.recargaMs) : 0,
+          semMana: j.mana < custo.custoMana,
+          mana: custo.custoMana, economia: custo.desconto, maximo: custo.maximo,
+          ...(h.cargas && { cargas: cargasProntas(estado, chaveRecarga(j.id, h.id), h) }),
+          ...(retorta.botao(estado,j,h) ?? modoDoCirculo(estado, j, h)),
+          ...formaDaSkill(ctx, j, h, estado.tick),
+          ...botaoDaFlecha(j, h, estado.tick, recargaRestante(estado, j.id, h.id) === 0),
+        };
+      });
     }
     ponteiro.atualizar(q.agoraMs); cliqueObjeto.atualizar(q.agoraMs);
     golpeQuebravel.atualizar(performance.now());

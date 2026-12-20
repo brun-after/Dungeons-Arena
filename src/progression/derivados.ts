@@ -118,7 +118,7 @@ export function recalcularFicha(e: Entidade, ctx: Pick<ContextoSimulacao, 'balan
   const trilha = trilhaDe(ctx, e);
   e.trilhaClasse = { chaves: { ...trilha.chaves }, degraus: trilha.degraus };
   // Marco 14: as teclas 1–4 são as habilidades da entidade.
-  e.habilidades = e.bolsa.barra.filter((id): id is string => id !== null && e.bolsa?.conhecidas.some((c) => c.id === id) === true);
+  e.habilidades = e.bolsa.barra.filter((id): id is string => id !== null && !e.bolsa?.feridas?.[id] && e.bolsa?.conhecidas.some((c) => c.id === id) === true);
   // Marco 27 (D-126): o básico vem da arma principal; o da mão secundária sai a cada 3º (progression/armas.ts).
   e.ataqueBasico = basicoDoPersonagem(ctx, e);
   const secundario = basicoSecundario(ctx, e);

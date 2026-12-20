@@ -37,7 +37,7 @@ import { consumiveisComAtalho } from '../progression/inventario';
 import { tetoDoAtributo, xpParaProximo } from '../progression/nivel';
 import { DistribuicaoAtributos } from './distribuicao-atributos';
 import { resolverHabilidade } from '../combat/compilar-habilidade';
-import { desenharHabilidades, type EstadoAbaHabilidades } from './mochila-habilidades';
+import { atualizarFeridas, desenharHabilidades, type EstadoAbaHabilidades } from './mochila-habilidades';
 import { painelAlquimia } from './pocoes';
 import { conheceReceita, receitasPocoes } from '../progression/receitas-pocao';
 import type { Barramento } from '../core/events';
@@ -663,7 +663,8 @@ export function criarMochila(o: OpcoesMochila): Mochila {
   const assinaturaDe = (j: Entidade): string => {
     const b = j.bolsa;
     const estudo = b?.estudo ? { id: b.estudo.id, velocidade12: b.estudo.velocidade12 } : null;
-    return JSON.stringify([b ? { ...b, estudo } : null, j.nivel, j.xp, j.aparencia]);
+    const feridas = b?.feridas && Object.keys(b.feridas);
+    return JSON.stringify([b ? { ...b, estudo, feridas } : null, j.nivel, j.xp, j.aparencia]);
   };
 
   const desenhar = () => {
@@ -773,6 +774,7 @@ export function criarMochila(o: OpcoesMochila): Mochila {
       }
     }
     // Marco 18: o que falta do estudo corre sem redesenhar a aba.
+    if (modal.aberto() && j.bolsa.feridas) atualizarFeridas(modal.corpo, j.bolsa.feridas);
     const estudo = j.bolsa.estudo;
     const falta = estudo && modal.aberto() ? modal.corpo.querySelector<HTMLElement>(`[data-estudo-restante="${CSS.escape(estudo.id)}"]`) : null;
     if (falta && estudo) {

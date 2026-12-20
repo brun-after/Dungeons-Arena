@@ -23,13 +23,14 @@ import { passivosDe } from './ganchos-do-portador';
 import type { EstadoJogo } from '../core/estado';
 import { ticksDe } from '../core/tempo';
 import { estudoAvanca } from '../modos/regras';
+import { recuperarFeridas } from './feridas';
 import { substituirFusaoAntiga } from './fusao-raridade';
 import { acelerarCompreensao } from './compreensao';
 import { assinaturaDoLivro, assinaturasNaBolsa } from './livros-equivalentes';
 
 /** As habilidades ativas na barra, na ordem das teclas (só as conhecidas). */
 export function habilidadesDaBarra(bolsa: Bolsa): string[] {
-  return bolsa.barra.filter((id): id is string => id !== null && bolsa.conhecidas.some((c) => c.id === id));
+  return bolsa.barra.filter((id): id is string => id !== null && !bolsa.feridas?.[id] && bolsa.conhecidas.some((c) => c.id === id));
 }
 
 /** Marco 24 (D-094): o que se aprende com ponto — as gerais que um livro liberou. */
@@ -53,6 +54,7 @@ export function caminhosDoRank(ctx: ContextoSimulacao, id: string, rank: number)
 export function motivoParaNaoSubir(ctx: ContextoSimulacao, e: Entidade, id: string, caminho?: string, invId?: string): MotivoHabilidade | null {
   const bolsa = e.bolsa;
   if (!bolsa) return 'sem_ficha';
+  if (bolsa.feridas?.[id]) return 'habilidade_ferida';
   const def = definicaoDe(ctx, id);
   if (!def) return 'desconhecida';
   const conhecida = bolsa.conhecidas.find((c) => c.id === id);
@@ -285,6 +287,7 @@ export function acelerarEstudoPor(e: Entidade, ticks: number, pct: number): void
 export function avancarEstudos(estado: EstadoJogo, ctx: ContextoSimulacao, saida: EventoSimulacao[]): void {
   if (!estudoAvanca(ctx.modo)) return;
   for (const e of estado.entidades) {
+    if (!e.desconectada && e.bolsa?.feridas) recuperarFeridas(e.bolsa);
     const estudo = e.bolsa?.estudo;
     if (!estudo) continue;
     if ((e.sono || e.descanso) && (estado.tick + 1) % SEGUNDO === 0) {

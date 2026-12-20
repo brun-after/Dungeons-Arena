@@ -23,6 +23,9 @@ export interface EstadoBotao {
   /** Fração restante da forma ou do círculo ativo, independente da recarga. */
   duracao?: number;
   semMana: boolean;
+  mana?: number;
+  economia?: number;
+  maximo?: boolean;
   /** Marco 22 (D-090): ícone de outro modo da habilidade (o Dízimo vital que ergue um morto); ausente, o próprio. */
   icone?: string;
   /** O que a habilidade faz nesse outro modo (dica e leitor de tela). */
@@ -130,7 +133,9 @@ export function criarBarraHabilidades(
       const tecla = document.createElement('span');
       tecla.className = 'tecla';
       tecla.textContent = nomeTecla;
-      b.append(simbolo, tecla);
+      const mana = document.createElement('span');
+      mana.className = 'mana-skill';
+      b.append(simbolo, tecla, mana);
       if (h.rank > 1) {
         const rank = document.createElement('span');
         rank.className = 'rank';
@@ -219,9 +224,9 @@ export function criarBarraHabilidades(
           item.duracao = duracao;
         }
         // 05/12/2026 (D-215): a dica entra na chave (a do círculo no chão muda com a carga, sem trocar o ícone).
-        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.legenda ?? ''}/${s.tempo ?? ''}`;
+        const chave = `${s.recarga.toFixed(2)}/${s.semMana}/${s.icone ?? ''}/${s.cargas ?? ''}/${s.dica ?? ''}/${s.ligada === true}/${s.legenda ?? ''}/${s.tempo ?? ''}/${s.mana ?? 0}/${s.economia ?? 0}/${s.maximo === true}`;
         if (chave === item.ultimo) continue;
-        const [, , iconeAntes = '', , dicaAntes = ''] = item.ultimo.split('/');
+        const [, , iconeAntes = ''] = item.ultimo.split('/');
         item.ultimo = chave;
         const f = s.legenda && formulaDe(item.h.id);
         if (f && s.legenda) {
@@ -238,9 +243,17 @@ export function criarBarraHabilidades(
           item.b.querySelector('.icone')?.replaceChildren(s.icone ? gravura({ id: s.icone.replace(/^hab_/, ''), icone: s.icone }) : gravura(item.h));
           item.b.dataset.modo = s.icone ?? '';
         }
-        if ((s.dica ?? '') !== dicaAntes) {
-          item.b.title = s.dica ?? '';
-          if (s.dica) item.b.setAttribute('aria-description', s.dica);
+        const mana = item.b.querySelector<HTMLElement>('.mana-skill');
+        if (mana) {
+          const valor = s.mana ? String(s.mana) : '';
+          if (mana.textContent !== valor) mana.textContent = valor;
+          mana.classList.toggle('com-desconto', !!s.economia);
+          mana.classList.toggle('desconto-maximo', !!s.maximo);
+        }
+        const dica = [s.dica, s.mana && String(s.mana) + ' de mana', s.economia && 'Variedade · economia de ' + String(s.economia)].filter(Boolean).join(' · ');
+        if (item.b.title !== dica) {
+          item.b.title = dica;
+          if (dica) item.b.setAttribute('aria-description', dica);
           else item.b.removeAttribute('aria-description');
         }
         item.b.style.setProperty('--recarga', s.recarga.toFixed(3));

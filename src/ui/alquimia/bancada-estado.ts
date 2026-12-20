@@ -55,11 +55,12 @@ export function misturaProvisoria(ctx: ContextoSimulacao, bolsa: Bolsa, b: Estad
 
 /** Tira da bancada o que saiu da bolsa (a skill consumida, a runa gasta). */
 export function conferirBancada(bolsa: Bolsa, b: EstadoBancada): void {
-  if (b.vertices.some((id) => id !== null && !bolsa.conhecidas.some((c) => c.id === id))) {
+  const disponivel = (id: string) => !bolsa.feridas?.[id] && bolsa.conhecidas.some(c => c.id === id);
+  if (b.vertices.some((id) => id !== null && !disponivel(id))) {
     b.material = null;
     b.runas = [];
   }
-  b.vertices = b.vertices.map((v) => (v && bolsa.conhecidas.some((c) => c.id === v) ? v : null));
+  b.vertices = b.vertices.map((v) => (v && disponivel(v) ? v : null));
   const tem = (invId: string) => bolsa.mochila.some((i) => i.invId === invId && i.qtd > 0);
   b.runas = b.runas.filter(tem);
   if (b.material && !tem(b.material)) b.material = null;

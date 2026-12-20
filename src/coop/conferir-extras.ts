@@ -4,6 +4,9 @@
 // contra o conteúdo (o save do aparelho não prova nada, §3.7) e só passa o que cabe. Puro.
 
 import { TECNICAS } from '../progression/tecnicas';
+import { ferir, ticksDeFerida } from '../progression/feridas';
+import { fundivel } from '../progression/alquimia';
+import { PRECISAO_MANA } from '../combat/mana';
 import { receitasPocoes } from '../progression/receitas-pocao';
 import { definicaoDe } from '../combat/compilar-habilidade';
 import { levaRuna, idDoEncaixe } from '../combat/encaixe-runa';
@@ -101,6 +104,19 @@ export function conferirExtras(ctx: Pick<ContextoSimulacao, 'conteudo' | 'balanc
       if (conhece(k) && c) compreensao[k] = c;
     }
     if (Object.keys(compreensao).length) bolsa.compreensao = compreensao;
+  }
+  if (ehObjeto(b.creditoMana)) {
+    for (const [id, valor] of Object.entries(b.creditoMana)) {
+      const credito = inteiroEntre(valor, 0, PRECISAO_MANA - 1);
+      if (credito && conhece(id)) (bolsa.creditoMana ??= {})[id] = credito;
+    }
+  }
+  if (ehObjeto(b.feridas)) {
+    const total = ticksDeFerida(ctx);
+    for (const [id, valor] of Object.entries(b.feridas)) {
+      const restante = inteiroEntre(valor, 0, total);
+      if (restante && conhece(id) && fundivel(ctx, id)) ferir(bolsa, id, restante);
+    }
   }
   if (Array.isArray(b.receitasPocao)) {
     const ids = new Set(b.receitasPocao);

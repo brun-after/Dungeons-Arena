@@ -150,7 +150,8 @@ describe('decisões por skill', () => {
     expect(c.impactos().length).toBeGreaterThan(0);
     expect(c.impactos().length).toBeLessThan(6);
     expect(c.saida.filter(e => e.t === 'projetilLancado')).toHaveLength(6);
-    expect(c.ator.mana).toBe(195);
+    // Cinco pulsos adicionais de 1,2 de mana, incluindo o crédito de arredondamento.
+    expect(c.ator.mana).toBe(194);
     expect(c.alvo.efeitos.some(f => f.tipo === 'congelado')).toBe(false);
   });
 
@@ -164,6 +165,7 @@ describe('decisões por skill', () => {
 
   it('a rajada começa a partir do comando real, custa por pulso e aquece. Sem mana os tiros já pagos continuam', () => {
     const c = cena('feixe_fogo', 5);
+    obter(c.ator.bolsa).compreensao = { feixe_fogo: 100 };
     expect(iniciarAcao(c.estado, ctx, c.ator, c.hab.id, c.alvo.id, c.saida)).toBe(true);
     expect(c.ator.acao?.alvoId).toBe(c.alvo.id);
     c.estado.tick = obter(c.ator.acao).lancamentoTick;

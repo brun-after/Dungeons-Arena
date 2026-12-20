@@ -309,7 +309,9 @@ export interface Bolsa {
   compreensao?: Record<string, number>;
   /** D-196: as skills que já levaram a essência que acelera a compreensão (uma vez cada). */
   compreensaoAcelerada?: string[];
-  /** D-198: usos em fusões. Uma falha zera a contagem, mas preserva o reaprendizado gratuito. */
+  feridas?: Record<string, number>; // Ticks online restantes por habilidade conhecida.
+  creditoMana?: Record<string, number>; // Fração pré-paga em unidades de PRECISAO_MANA.
+  /** D-198: usos em fusões bem-sucedidas para o reaprendizado gratuito. */
   consumidas?: Record<string, number>;
   /** D-198: as tentativas de cada fórmula (o id sem o nível); cada uma sobe a chance do 2º e do 1º nível. */
   tentativasFusao?: Record<string, number>;
@@ -332,6 +334,8 @@ export interface Estudo {
 export type { Interacao, VendaDesfazivel } from './interacao-tipos';
 export interface Entidade {
   arvore?: import('./arvore').ArvoreViva;
+  desconectada?: boolean; // Corpo na reserva de reconexão.
+  variedade?: Record<string, { desde: number; outras: Record<string, number>; minimo?: true }> | null;
   id: EntidadeId;
   nome: string;
   /** O que é. Nunca decide hostilidade (§2.5): isso é papel de `relacao()`. */
@@ -556,8 +560,6 @@ export interface BuffArmado {
   /** Fim do prazo para entrar em combate. */
   ateTick: number;
 }
-/** Aparência pelo equipamento: a base da arma e da mão secundária; nas peças, a raridade (ou null). */
-
 export const ATRIBUTOS_NEUTROS: Readonly<Atributos> = {
   vontade: 10,
   destreza: 10,
@@ -714,6 +716,8 @@ function clonarBolsa(b: Bolsa): Bolsa {
     ...(b.vinculoUso ? { vinculoUso: Object.fromEntries(Object.entries(b.vinculoUso).map(([k, r]) => [k, { ...r }])) } : {}),
     ...(b.compreensao ? { compreensao: { ...b.compreensao } } : {}),
     ...(b.compreensaoAcelerada ? { compreensaoAcelerada: [...b.compreensaoAcelerada] } : {}),
+    ...(b.feridas && { feridas: { ...b.feridas } }),
+    ...(b.creditoMana && { creditoMana: { ...b.creditoMana } }),
     ...(b.consumidas ? { consumidas: { ...b.consumidas } } : {}),
     ...(b.receitasPocao && { receitasPocao: [...b.receitasPocao] }),
     ...(b.tentativasFusao ? { tentativasFusao: { ...b.tentativasFusao } } : {}),
@@ -729,6 +733,7 @@ export function clonarEntidade(e: Entidade): Entidade {
     ...(e.escalada ? { escalada: { ...e.escalada } } : {}),
     ...(e.concentracaoArcana ? { concentracaoArcana: { ...e.concentracaoArcana } } : {}),
     ...(e.auraFracoes ? { auraFracoes: { ...e.auraFracoes } } : {}),
+    ...(e.variedade && { variedade: Object.fromEntries(Object.entries(e.variedade).map(([id, v]) => [id, { ...v, outras: { ...v.outras } }])) }),
     ...(e.furia ? { furia: { ...e.furia } } : {}),
     ...(e.parcelasRecebidas && { parcelasRecebidas: [...e.parcelasRecebidas] }),
     ...(e.reacoesAte ? { reacoesAte: { ...e.reacoesAte } } : {}),
